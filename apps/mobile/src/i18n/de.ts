@@ -1231,6 +1231,9 @@ export const DE: Table = {
   "{count} rest": "{count} Satzpause",
   "{count} rests": "{count} Satzpausen",
   "avg {time} · {total} resting": "Ø {time} · {total} Pause",
+  // TASK-511: the summary at the end of a workout
+  "No sets logged": "Keine Sätze eingetragen",
+  "{load} lifted": "{load} gehoben",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Training starten",
   "No route in the gym: MuW times your workout.":

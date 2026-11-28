@@ -1,6 +1,7 @@
 # TASK-500 — L'app si apre prima: meno codice eseguito all'avvio
 
-**Stato**: In lavorazione — parte 0 (misura) chiusa il 2026-11-28; prossima la parte A
+**Stato**: Done (2026-11-29) — parte 0 (#1745, #1749) e parte A (#1751) in
+`main`; restano l'OTA sulla 1.2.0 e la prova sull'iPhone, vedi «Cosa resta»
 **Fase**: 5 · **Branch**: `docs/TASK-500-part-0` (#1745), `docs/TASK-500-part-0-numbers`,
 poi `feat/TASK-500-a-inline-requires`
 **ADR**: ADR-0404 · numeri dal Coordinatore (fork 3), 2026-11-23
@@ -76,15 +77,48 @@ nostro JavaScript; il carico del Mac è a fianco.
 
 ## Parti
 
-- **0 — Misura** (solo documenti; #1745 e la PR dei numeri). Fatta.
-- **A — `inlineRequires` (O4)**: `apps/mobile/metro.config.js` (nuovo) e
-  il suo test; prima, l'elenco dei moduli che devono girare all'avvio per
-  effetto (task in background, gestori delle notifiche). Esce con un OTA.
-  Poi si rimisura con lo stesso metodo.
-- **B — Caricamento su richiesta**: lingue, testi legali, dati di
-  Explore/Feed, solo se la misura dopo A li mostra ancora pesanti.
+- **0 — Misura** (solo documenti; #1745, #1749). Fatta.
+- **A — `inlineRequires` (O4)** (#1751, in `main` il 2026-11-29,
+  `13a0d8e3`). Fatta. `apps/mobile/metro.config.js` (nuovo),
+  `apps/mobile/src/startupModules.ts` (nuovo: `navigation/runPosition`, che
+  definisce il compito della corsa in background, e `gym/gymIntro`, che
+  ascolta lo sport dall'apertura), una riga in `apps/mobile/index.ts`,
+  `apps/mobile/__tests__/metroConfig.test.ts`. Le altre chiamate al primo
+  livello di `src/` sono `onOwnerChange` che azzerano cache: caricate dopo,
+  non perdono niente.
+- **B — Caricamento su richiesta**: non fatta. Dopo A il primo disegno è a
+  0,18 s; il blocco che resta (~0,85 s dopo il primo disegno) è il lavoro
+  di `App` (disegni ed effetti), non il caricamento dei moduli. Se serve,
+  un task a parte che lo misuri dentro `App`.
 - **O5 (il motore dopo il primo schermo)**: non si fa (ADR-0404 punto 2);
   si riapre se la prova su iPhone mostra il cuore fermo.
+
+## Numeri della parte A (2026-11-29)
+
+Stesso metodo, sul branch della #1751 (`4bfe8edf`), ogni apertura con il
+carico del Mac sotto 12; mediane di 5 aperture.
+
+| | `main` | parte A |
+|---|---|---|
+| Primo disegno | 585 | **179** |
+| Fine animazione corta | 1756 | **1365** |
+| Fine animazione intera | 3479 | **2958** |
+| Thread JS libero | ~1350 | ~950 |
+
+Prove nel simulatore: il compito della corsa è definito al primo disegno
+(10 aperture su 10); la scheda di «Gym» si apre al primo tocco; Draw,
+Feed, Explore (con «Ask for a route»), Profilo, Settings, Workouts e
+Nutrition (accesa solo nella copia) si aprono senza errori.
+
+## Cosa resta
+
+- **OTA**: la preview porta la parte A sulla prova dell'utente (1.2.0); la
+  produzione con un OTA sulla 1.2.0 dopo App Review, col sì dell'utente al
+  Coordinatore.
+- **Da controllare sull'iPhone**: una corsa vera col telefono bloccato (in
+  Expo Go la corsa in background non si può provare); e il blocco del
+  thread JS di ~1,7 s dopo la fine dell'animazione intera, visto in 2
+  aperture su 5 nel simulatore e non nella prova del giorno prima.
 
 ## File toccati
 
@@ -101,3 +135,7 @@ nostro JavaScript; il carico del Mac è a fianco.
 - Impronta iOS misurata; se cambia, il cambio è nel taglio nativo.
 - Test deterministici per ogni modulo caricato su richiesta; `tsc` verde.
 - Nessuna dipendenza nuova; motore Python e server non toccati.
+
+**Esito**: l'app disegna il primo schermo ~0,4 s prima e l'animazione
+finisce 0,4–0,5 s prima (simulatore), senza build nativa; il motore resta
+dov'era.

@@ -563,3 +563,16 @@ test("«Privacy» says the group runs and the groups nearby are found with the p
     expect(all(content.privacy)).toMatch(nearby[language]);
   }
 });
+
+test("«Privacy» says the members of a group see the meeting point and the «Destination» of an outing without a route (TASK-495 C2)", () => {
+  const outing: Record<Language, RegExp> = {
+    en: /its members see the meeting point exactly where you place it on the map and the «Destination» you write/,
+    it: /i membri del gruppo vedono il punto di ritrovo esattamente dove lo metti sulla mappa e la «Meta» che scrivi/,
+    de: /sehen ihre Mitglieder den Treffpunkt genau dort, wo du ihn auf der Karte setzt, und das «Ziel»/,
+    fr: /ses membres voient le point de rendez-vous exactement là où tu le places sur la carte et la «Destination»/,
+    es: /sus miembros ven el punto de encuentro exactamente donde lo pones en el mapa y el «Destino»/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(outing[language]);
+  }
+});

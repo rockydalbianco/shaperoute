@@ -408,6 +408,7 @@ const privacy: AboutDocument = {
       heading: "Grupos",
       blocks: [
         "Si creas un grupo o te unes a uno, sus miembros ven tu nombre, tu foto, tu papel en el grupo y tus publicaciones de sus deportes que ya pueden ver. Quien no es miembro solo ve cuántos miembros tiene. Los administradores del grupo ven quién pidió unirse y a quién se invitó. Tus grupos en tu perfil solo los ves tú. Cuando eliminas tu cuenta, eliminamos tus grupos, tus membresías, tus solicitudes y tus invitaciones; un grupo que administras pasa antes a otro miembro.",
+        "Si organizas una salida de un grupo sin ruta, sus miembros ven el punto de encuentro exactamente donde lo pones en el mapa y el «Destino» que escribes; en un grupo público, si eliges «Todos», los ve cualquiera en MuW.",
       ],
     },
     {

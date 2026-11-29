@@ -39,15 +39,30 @@ e restano come sono.
    (il Feed) resta per prima. Le pagine dello sport proposte:
    Stretching «Routine», Parapendio «Decolli», Fondo / Scialpinismo /
    Alpinismo «Uscite».
+2. **Stretching, Oggi e Routine** (2026-11-29, «Oggi = adesso»): come la
+   Palestra, «Oggi» è quello che si fa adesso: la settimana, la routine
+   consigliata con «Inizia», le mie routine (TASK-466 E), l'ultima
+   sessione. «Routine» è tutto il resto: le categorie Corpo (12), Momenti
+   (7), Sport (14, Prima/Dopo) della home di TASK-520.
+3. **Parapendio, Oggi e Decolli** (2026-11-29, «Decolli = mappa»): «Oggi»
+   ha «Registra il volo», «Pronto al volo», l'ultimo volo, i voli del mese
+   e i migliori voli (quello che oggi è `FlightPage` sotto il pulsante);
+   «Decolli» è la mappa dei decolli col vento a pagina intera (TASK-493),
+   un tocco apre la scheda del decollo.
+4. **Fondo, Scialpinismo, Alpinismo** (2026-11-29, «Stessa struttura»):
+   una struttura comune con i numeri di ogni sport. «Oggi»: «Registra»,
+   l'ultima uscita, la settimana. «Uscite»: i totali della stagione, il
+   calendario del mese, le migliori, lo storico; km e passo per il fondo,
+   dislivello e quota massima per scialpinismo e alpinismo.
 
 ## Parte 0 — senza codice (una domanda per volta all'utente)
 
 - [x] La barra — scelta 1.
-- [ ] Cosa mostra «Oggi» e la pagina dello sport nello Stretching (la home
-      di TASK-520 divisa tra le due).
-- [ ] Cosa mostrano «Oggi» e «Decolli» nel Parapendio.
-- [ ] Cosa mostrano «Oggi» e «Uscite» in Fondo, Scialpinismo, Alpinismo
-      (una pagina comune o una per sport).
+- [x] Cosa mostra «Oggi» e la pagina dello sport nello Stretching (la home
+      di TASK-520 divisa tra le due) — scelta 2.
+- [x] Cosa mostrano «Oggi» e «Decolli» nel Parapendio — scelta 3.
+- [x] Cosa mostrano «Oggi» e «Uscite» in Fondo, Scialpinismo, Alpinismo
+      (una pagina comune o una per sport) — scelta 4.
 - [ ] Bozza delle schermate (canvas) e sì dell'utente.
 - [ ] Testi in inglese dei tab e delle pagine.
 - [ ] Ordine delle parti e lista dei file al Coordinatore.

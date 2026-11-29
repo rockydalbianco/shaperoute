@@ -2,14 +2,17 @@ import { PROFILE_BADGES, type ProfileBadge } from "@shaperoute/shared-types";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
+import { LINE_ICONS } from "../sportSigns/lineIcons";
+import { SportIcon } from "../sportSigns/SportIcon";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { wholeDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import { BADGE_ICONS, badgeText, LONG_DRAWING_M } from "./BadgeRow";
 
-/** A badge still to earn: closed, said by its shape and not by a colour. */
-const LOCK = "🔒";
+/** A badge still to earn: closed, said by its shape and not by a colour; a
+ * line sign, as it is no prize (the user's choice, TASK-510). */
+const LOCK_SIZE = 18;
 
 /** How a badge is earned, as the API counts it (badges.py), in the app's units. */
 export function badgeHow(badge: ProfileBadge, units: Units): string {
@@ -63,7 +66,16 @@ export function BadgesSection({ badges }: Props) {
             }. ${how}`}
           >
             <View style={styles.circle}>
-              <Text style={styles.icon}>{has ? BADGE_ICONS[badge] : LOCK}</Text>
+              {has ? (
+                <Text style={styles.icon}>{BADGE_ICONS[badge]}</Text>
+              ) : (
+                <SportIcon
+                  source={LINE_ICONS.lock}
+                  size={LOCK_SIZE}
+                  tint={color.textMuted}
+                  testID={`badge-lock-${badge}`}
+                />
+              )}
             </View>
             <View style={styles.words}>
               <Text style={styles.name}>{name}</Text>

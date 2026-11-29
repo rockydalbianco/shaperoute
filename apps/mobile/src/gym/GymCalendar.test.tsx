@@ -189,7 +189,7 @@ test("in Draw: the month's tile with the last workout opens the calendar; the st
     /^Last workout: .+ · 1:00:00$/,
   );
   const month = screen.getByTestId("gym-guide-month");
-  expect(month).toHaveTextContent(/^📅 Gym calendarThis month: 3 timesLast workout:/);
+  expect(month).toHaveTextContent(/^Gym calendarThis month: 3 timesLast workout:/);
   await fireEvent.press(month);
   await act(async () => {});
   expect(screen.getByTestId("gym-calendar")).toBeOnTheScreen();

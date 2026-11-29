@@ -63,7 +63,9 @@ e restano come sono.
 - [x] Cosa mostrano «Oggi» e «Decolli» nel Parapendio — scelta 3.
 - [x] Cosa mostrano «Oggi» e «Uscite» in Fondo, Scialpinismo, Alpinismo
       (una pagina comune o una per sport) — scelta 4.
-- [ ] Bozza delle schermate (canvas) e sì dell'utente.
+- [ ] Bozza delle schermate (canvas) e sì dell'utente — bozza:
+      https://claude.ai/artifact/PHJxEQKc72CFBXqxvCsu37 (sorgenti in
+      `out/TASK-526/canvas/` nel checkout principale); in attesa del sì.
 - [ ] Testi in inglese dei tab e delle pagine.
 - [ ] Ordine delle parti e lista dei file al Coordinatore.
 

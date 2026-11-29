@@ -106,7 +106,8 @@ function rangeOf(values: (number | null)[], withZero: boolean): Range | null {
 
 type ChartProps = {
   values: (number | null)[];
-  /** Columns rise from the bottom, or from zero (the vario). */
+  /** Columns rise from the lowest number (the altitude), or from zero:
+   * the vario up and down, the speed up. */
   fromZero: boolean;
   colourOf: (value: number) => string;
   cursor: number;
@@ -268,11 +269,11 @@ export function FlightCharts({ samples, units, cursorMs, onCursor }: Props) {
         />
         <Chart
           values={speed}
-          fromZero={false}
+          fromZero
           colourOf={() => color.textMuted}
           cursor={cursor}
           top={`${speedText(speedEnds?.high ?? null, units.speed)} ${speedUnitLabel}`}
-          bottom={`${speedText(speedEnds?.low ?? null, units.speed)} ${speedUnitLabel}`}
+          bottom={`${speedText(Math.min(0, speedEnds?.low ?? 0), units.speed)} ${speedUnitLabel}`}
           testID="chart-speed"
         />
       </View>

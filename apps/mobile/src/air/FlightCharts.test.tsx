@@ -78,6 +78,9 @@ describe("FlightCharts", () => {
     expect(screen.getByText("1900 m")).toBeOnTheScreen();
     expect(screen.getByText("+2.0 m/s")).toBeOnTheScreen();
     expect(screen.getByText("-1.2 m/s")).toBeOnTheScreen();
+    // The speed from zero, as the vario: no climb or speed made larger.
+    expect(screen.getByText("36 km/h")).toBeOnTheScreen();
+    expect(screen.getByText("0 km/h")).toBeOnTheScreen();
     // No cursor before a finger.
     expect(screen.queryByTestId("chart-vario-cursor")).toBeNull();
   });

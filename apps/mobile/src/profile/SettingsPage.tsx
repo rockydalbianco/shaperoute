@@ -21,7 +21,7 @@ import { StyleSetting } from "../settings/StyleSetting";
 import { ToneSetting } from "../settings/ToneSetting";
 import { UnitsSetting } from "../settings/UnitsSetting";
 import { Vo2MaxSetting } from "../settings/Vo2MaxSetting";
-import { useSettingsGroup } from "../settings/settingsGroup";
+import { InSettingsGroup, useSettingsGroup } from "../settings/settingsGroup";
 import { useFeedbackService } from "../settings/useFeedbackService";
 import { BlockedPeople } from "../social/BlockedPeople";
 import { StravaSetting } from "../strava/StravaSetting";
@@ -74,6 +74,25 @@ function Section({
 }
 
 /**
+ * The rows of a group as one card, as on the iPhone (TASK-523 C1, the
+ * user's «Sì, gruppi come iPhone»): the card wears the group's glass of
+ * TASK-469, each row inside is flat with a hairline on top
+ * (`InSettingsGroup`), and the card's corners hide the first line.
+ */
+function GroupCard({ testID, children }: { testID?: string; children: ReactNode }) {
+  const face = useSettingsGroup();
+  return (
+    <View style={face} testID={testID}>
+      <View style={styles.cardRows}>
+        <View style={styles.firstLineHidden}>
+          <InSettingsGroup.Provider value={true}>{children}</InSettingsGroup.Provider>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/**
  * «Settings» in «Profile» (TASK-177), in sections: the account with its
  * email and phone number (TASK-183), the people it blocked (TASK-121,
  * here since TASK-457) and the ways out of it, the sport
@@ -112,12 +131,14 @@ export function SettingsPage({
             <Text style={styles.username}>{user.username}</Text>
             <Text style={styles.email}>{user.email}</Text>
           </View>
-          <PhotoRow name={user.username} />
-          <EmailSetting user={user} account={account} />
-          <PhoneSetting user={user} account={account} />
-          {/* Whom the account blocked, to unblock (TASK-121); here and not on
-              the profile since TASK-457. */}
-          <BlockedPeople />
+          <GroupCard testID="settings-card-account">
+            <PhotoRow name={user.username} />
+            <EmailSetting user={user} account={account} />
+            <PhoneSetting user={user} account={account} />
+            {/* Whom the account blocked, to unblock (TASK-121); here and not on
+                the profile since TASK-457. */}
+            <BlockedPeople />
+          </GroupCard>
         </Section>
       </Cascade>
       {/* One block: Gear and Strava are nothing when off, and leave no gap. */}
@@ -129,19 +150,21 @@ export function SettingsPage({
       </Cascade>
       <Cascade index={2}>
         <Section label={t("PREFERENCES")} testID="settings-group-preferences">
-          <LanguageSetting />
-          <OfflineMapsSetting />
-          <UnitsSetting />
-          <BodySetting />
-          {/* The reminder after the alarm, kept on this phone (TASK-466 part D). */}
-          <MorningStretchSetting />
-          {/* The yes of the VO₂ max on the profile, kept by the API (TASK-397). */}
-          <Vo2MaxSetting account={account} />
-          {/* Whether the links to one's posts work, kept by the API (TASK-455). */}
-          <PostLinksSetting account={account} />
-          <ToneSetting />
-          {/* MuW Style is advertising: it can be turned off (TASK-384). */}
-          <StyleSetting />
+          <GroupCard testID="settings-card-preferences">
+            <LanguageSetting />
+            <OfflineMapsSetting />
+            <UnitsSetting />
+            <BodySetting />
+            {/* The reminder after the alarm, kept on this phone (TASK-466 part D). */}
+            <MorningStretchSetting />
+            {/* The yes of the VO₂ max on the profile, kept by the API (TASK-397). */}
+            <Vo2MaxSetting account={account} />
+            {/* Whether the links to one's posts work, kept by the API (TASK-455). */}
+            <PostLinksSetting account={account} />
+            <ToneSetting />
+            {/* MuW Style is advertising: it can be turned off (TASK-384). */}
+            <StyleSetting />
+          </GroupCard>
         </Section>
       </Cascade>
       {/* Kept in the account; nothing is sent yet (TASK-185). */}
@@ -237,6 +260,15 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: space.lg,
+  },
+  // The card's own corners clip its rows: the glass stays on the outer view.
+  cardRows: {
+    borderRadius: radius.group,
+    overflow: "hidden",
+  },
+  // The first row's line goes under the card's top edge.
+  firstLineHidden: {
+    marginTop: -StyleSheet.hairlineWidth,
   },
   // The account as a quiet card, the name as a heading (TASK-339 D); its
   // edges are those of the groups (TASK-469 A6b, `group`).

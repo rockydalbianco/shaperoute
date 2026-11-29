@@ -7,7 +7,7 @@ import { segmentTrackFace } from "../screens/Segmented";
 import { color, glass, radius } from "../theme/tokens";
 import { type GlassMode, useGlassMode } from "../ui/useGlassMode";
 import { LanguageSetting } from "./LanguageSetting";
-import { settingsGroupFace } from "./settingsGroup";
+import { InSettingsGroup, settingsGroupFace, settingsRowFace } from "./settingsGroup";
 import { loadSport } from "./sport";
 import { SportSetting } from "./SportSetting";
 import { UnitsSetting } from "./UnitsSetting";
@@ -113,3 +113,38 @@ describe.each(["glass", "solid", "contrast"] as const)("%s", (mode: GlassMode) =
     expect(group.boxShadow).toEqual(settingsGroupFace(mode).boxShadow);
   });
 });
+
+// Inside a group drawn as one card (TASK-523 C1, «Sì, gruppi come iPhone»):
+// the row is flat, the card's glass shows through, a hairline on top.
+
+test("a row inside a card: no face of its own, a hairline on top", () => {
+  const face = settingsRowFace() as Face;
+  expect(face.backgroundColor).toBe("transparent");
+  expect(face.boxShadow).toEqual([]);
+  expect(face.borderWidth).toBe(0);
+  expect(face.borderRadius).toBe(0);
+  expect(face.borderTopWidth).toBe(StyleSheet.hairlineWidth);
+  expect(face.borderTopColor).toBe(color.hairline);
+});
+
+describe.each(["glass", "solid", "contrast"] as const)(
+  "%s, in a card",
+  (mode: GlassMode) => {
+    test.each(SETTINGS)(
+      "«%s» is flat, the card is the group",
+      async (_name, setting) => {
+        jest.mocked(useGlassMode).mockReturnValue(mode);
+        await render(
+          <InSettingsGroup.Provider value={true}>{setting()}</InSettingsGroup.Provider>,
+        );
+        expect(groups()).toHaveLength(0);
+        const flat = nodes(screen.toJSON() as unknown as Json | null, (node) => {
+          const style =
+            StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>) ?? {};
+          return node.type === "View" && style.borderTopColor === color.hairline;
+        });
+        expect(flat.length).toBeGreaterThan(0);
+      },
+    );
+  },
+);

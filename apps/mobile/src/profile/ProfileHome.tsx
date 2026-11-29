@@ -1,5 +1,5 @@
 import type { User } from "@shaperoute/shared-types";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -11,9 +11,13 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { runActivityOf } from "../settings/sport";
+import { useSport } from "../settings/useSport";
 import { useBlocksVersion } from "../social/blockedNow";
 import { FollowLists } from "../social/FollowLists";
 import { useFollowsDoor } from "../social/followsDoor";
+import { LINE_ICONS } from "../sportSigns/lineIcons";
+import { SportIcon } from "../sportSigns/SportIcon";
 import { TAB_ICON_SIZE } from "../tabs/TabBar";
 import { Tap } from "../ui/Tap";
 import { BadgesSection } from "./BadgesSection";
@@ -40,12 +44,14 @@ const GEAR = require("../../assets/ui/tabs/settings.png");
 /** What «Profile» opens from its first page. */
 export type ProfileSection = "favorites" | "activities" | "settings";
 
-/** The pictures of the sections: emoji, the only colour that is not a token. */
-export const SECTION_EMOJI: Record<ProfileSection, string> = {
-  favorites: "❤️",
-  activities: "🏃‍♂️",
-  settings: "⚙️",
-};
+/** The side of a tile's line sign in its circle (TASK-510). */
+const TILE_ICON = 24;
+
+/** «My activities»: the sign of the sport chosen, as the header's button. */
+function OwnSportIcon() {
+  const sport = useSport();
+  return <SportIcon activity={runActivityOf(sport)} size={TILE_ICON} />;
+}
 
 type Props = {
   user: User;
@@ -169,13 +175,19 @@ export function ProfileHome({
       {/* What it keeps. */}
       <View style={styles.tiles}>
         <Tile
-          emoji={SECTION_EMOJI.favorites}
+          icon={
+            <SportIcon
+              source={LINE_ICONS.heart}
+              size={TILE_ICON}
+              testID="profile-favorites-icon"
+            />
+          }
           name={t("Favorites")}
           count={favorites}
           onPress={() => onOpen("favorites")}
         />
         <Tile
-          emoji={SECTION_EMOJI.activities}
+          icon={<OwnSportIcon />}
           name={t("My activities")}
           count={activities}
           onPress={() => onOpen("activities")}
@@ -224,12 +236,13 @@ export function ProfileHome({
 }
 
 function Tile({
-  emoji,
+  icon,
   name,
   count,
   onPress,
 }: {
-  emoji: string;
+  /** Its line sign (TASK-510; an emoji until then). */
+  icon: ReactNode;
   name: string;
   count: number | null;
   onPress: () => void;
@@ -239,13 +252,11 @@ function Tile({
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"
-      // One name for the whole tile: the emoji is not read on its own.
+      // One name for the whole tile: the sign is not read on its own.
       accessibilityLabel={count !== null && count > 0 ? `${name}, ${count}` : name}
     >
       <View style={styles.tileTop}>
-        <View style={styles.badge}>
-          <Text style={styles.emoji}>{emoji}</Text>
-        </View>
+        <View style={styles.badge}>{icon}</View>
         <Text style={styles.rowArrow}>›</Text>
       </View>
       {/* Nothing kept yet: the name alone, not a zero (TASK-457). */}
@@ -342,9 +353,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: radius.pill,
     backgroundColor: color.surfaceRaised,
-  },
-  emoji: {
-    fontSize: fontSize.title - space.xs,
   },
   count: {
     color: color.text,

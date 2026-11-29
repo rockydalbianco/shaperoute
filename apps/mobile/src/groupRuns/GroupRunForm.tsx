@@ -473,7 +473,10 @@ function Form({
           accessibilityState={{ disabled: !ready, busy }}
           testID="group-run-publish"
         >
-          <Text style={[styles.buttonText, styles.primaryText]}>{t("Publish")}</Text>
+          {/* Tap lays its own opacity over the button's: the words dim too. */}
+          <Text style={[styles.buttonText, styles.primaryText, !ready && styles.off]}>
+            {t("Publish")}
+          </Text>
         </Tap>
       </View>
       {picking && mode.kind === "outing" && (

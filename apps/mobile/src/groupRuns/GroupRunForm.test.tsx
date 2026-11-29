@@ -13,6 +13,7 @@ import favorite from "@shaperoute/shared-types/fixtures/favorite-request.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { GroupDetail, GroupOutingDetail, Session } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import type { AccountState } from "../account/useAccount";
 import type { Keepable } from "../favorites/favoriteRoute";
@@ -187,8 +188,9 @@ test("without a route: sport, meeting point on the map, «Destination»", async 
     screen.getByTestId("group-run-destination"),
     " Cima Tosa, normal route ",
   );
-  // No meeting point yet: nothing goes.
+  // No meeting point yet: nothing goes, and the words say so.
   expect(publish().props.accessibilityState.disabled).toBe(true);
+  expect(StyleSheet.flatten(screen.getByText("Publish").props.style).opacity).toBe(0.5);
   await fireEvent.press(screen.getByTestId("group-run-meeting-point"));
   expect(screen.getByTestId("meeting-point-map")).toBeTruthy();
   await fireEvent(screen.getByTestId("map"), "message", {

@@ -4314,6 +4314,25 @@ del 2026-11-10).
   in `packages/shared-types/src/skiDays.ts` (`SkiDayPart`,
   `SkiDayWithParts`) e `skiSeason.ts`.
 
+### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
+
+La pagina «Uscite» della modalità di Sci di fondo, Scialpinismo e Alpinismo:
+solo le proprie attività, solo numeri che l'API tiene già. Nessuna tabella
+nuova, nessuna migrazione.
+
+- **`GET /me/sport-outings?activity=…&from=YYYY-MM-DD&to=YYYY-MM-DD`**, con
+  il token: le proprie attività di `activity` (`xc_skiing`, `ski_touring`,
+  `alpinism`) iniziate fra i due giorni (UTC, compresi), la più recente per
+  prima (`sport-outings.json`). Di ognuna: `id` (la chiave, come `id` del
+  calendario), `started_at`, `distance_m`, `duration_s` (pause escluse),
+  `climb_m` (il dislivello contato dall'API, TASK-324; null senza quote),
+  `top_m` (il punto più alto del profilo mandato dal telefono in
+  `run_stats`; null senza), `title`, `place`. `422` per un altro sport, se
+  `to` viene prima di `from`, o per più di 400 giorni.
+- **Il codice:** `sport_outings.py`; tipi in
+  `packages/shared-types/src/sportOutings.ts`. Le somme della stagione e i
+  record li fa l'app (`sportmode/outingStats.ts`).
+
 ### Flying sites (TASK-493 parte A, ADR-0400)
 
 I decolli e gli atterraggi del volo libero, per la mappa dei decolli. Sono

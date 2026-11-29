@@ -1,15 +1,15 @@
 import type { RunActivity } from "./index.ts";
 
 /**
- * GET /me/outings?activity=&from=YYYY-MM-DD&to=YYYY-MM-DD (TASK-526 part A,
+ * GET /me/sport-outings?activity=&from=YYYY-MM-DD&to=YYYY-MM-DD (TASK-526 part A,
  * ADR-0421): the asker's own outings of one sport without «Draw» (cross-
  * country skiing, ski touring, mountaineering) that began between the two
  * days, both counted, by UTC; the latest first. Only numbers the API already
  * keeps: the climb it counted (runs.climb_m) and the highest point of the
  * elevation profile the phone sent (run_stats). Example:
- * packages/shared-types/fixtures/outings.json.
+ * packages/shared-types/fixtures/sport-outings.json.
  */
-export interface Outing {
+export interface SportOuting {
   /** The run's key, as the calendar's `id`. */
   id: string;
   started_at: string;
@@ -24,14 +24,14 @@ export interface Outing {
   place: string | null;
 }
 
-export interface Outings {
+export interface SportOutings {
   activity: RunActivity;
   from: string;
   to: string;
-  outings: Outing[];
+  outings: SportOuting[];
 }
 
-/** The sports GET /me/outings answers for. */
+/** The sports GET /me/sport-outings answers for. */
 export const OUTING_ACTIVITIES = ["xc_skiing", "ski_touring", "alpinism"] as const;
 
 export type OutingActivity = (typeof OUTING_ACTIVITIES)[number];

@@ -1,10 +1,10 @@
-import type { Outing } from "@shaperoute/shared-types";
+import type { SportOuting } from "@shaperoute/shared-types";
 
 import type { OutingMeasure } from "./sportMode";
 
 /**
- * What the pages of «Outings» show, from the outings of the season the API
- * gave (GET /me/outings, TASK-526 part A, ADR-0421): pure, the phone's own
+ * What the pages of «SportOutings» show, from the outings of the season the API
+ * gave (GET /me/sport-outings, TASK-526 part A, ADR-0421): pure, the phone's own
  * clock for the days. A climb or a top the API did not know counts nothing.
  */
 
@@ -17,7 +17,7 @@ export type SeasonTotals = {
   top_m: number | null;
 };
 
-export function totalsOf(outings: readonly Outing[]): SeasonTotals {
+export function totalsOf(outings: readonly SportOuting[]): SeasonTotals {
   let distance = 0;
   let duration = 0;
   let climb = 0;
@@ -40,7 +40,7 @@ export function totalsOf(outings: readonly Outing[]): SeasonTotals {
 }
 
 /** The value of an outing in the sport's measure: metres climbed, or run. */
-export function valueOf(outing: Outing, measure: OutingMeasure): number {
+export function valueOf(outing: SportOuting, measure: OutingMeasure): number {
   return measure === "climb" ? (outing.climb_m ?? 0) : outing.distance_m;
 }
 
@@ -56,7 +56,7 @@ function mondayOf(day: Date): Date {
  * days, the sum of its outings in the sport's measure, and how many.
  */
 export function weekOf(
-  outings: readonly Outing[],
+  outings: readonly SportOuting[],
   today: Date,
   measure: OutingMeasure,
 ): { value: number; count: number }[] {
@@ -80,7 +80,7 @@ export function weekOf(
 
 /** The days of this month (1…31) with an outing, and the month's length. */
 export function monthOf(
-  outings: readonly Outing[],
+  outings: readonly SportOuting[],
   today: Date,
 ): { length: number; days: ReadonlySet<number>; count: number } {
   const year = today.getFullYear();
@@ -101,7 +101,7 @@ export function monthOf(
 export type OutingBest = {
   kind: "climb" | "top" | "longest" | "farthest";
   value: number;
-  outing: Outing;
+  outing: SportOuting;
 };
 
 /**
@@ -110,10 +110,10 @@ export type OutingBest = {
  * cross-country skis the farthest and the longest. A record nobody holds
  * (no climb known) is left out; on a tie, the earlier outing keeps it.
  */
-export function bestsOf(outings: readonly Outing[], measure: OutingMeasure): OutingBest[] {
+export function bestsOf(outings: readonly SportOuting[], measure: OutingMeasure): OutingBest[] {
   const kinds: OutingBest["kind"][] =
     measure === "climb" ? ["climb", "top", "longest"] : ["farthest", "longest"];
-  const read = (outing: Outing, kind: OutingBest["kind"]): number | null => {
+  const read = (outing: SportOuting, kind: OutingBest["kind"]): number | null => {
     switch (kind) {
       case "climb":
         return outing.climb_m;

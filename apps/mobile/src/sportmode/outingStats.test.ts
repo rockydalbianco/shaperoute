@@ -1,10 +1,10 @@
-import type { Outing } from "@shaperoute/shared-types";
+import type { SportOuting } from "@shaperoute/shared-types";
 
 import { bestsOf, monthOf, totalsOf, valueOf, weekOf } from "./outingStats";
 import { measureOf, outingActivityOf, outingSeasonOf } from "./sportMode";
 
 /** An outing at local `day` of November 2026, 09:00 on the phone's clock. */
-function outing(day: number, over: Partial<Outing> = {}): Outing {
+function outing(day: number, over: Partial<SportOuting> = {}): SportOuting {
   return {
     id: `run-${day}`,
     started_at: new Date(2026, 10, day, 9, 0).toISOString(),
@@ -21,7 +21,7 @@ function outing(day: number, over: Partial<Outing> = {}): Outing {
 // Saturday 28 November 2026; its week starts on Monday 23.
 const TODAY = new Date(2026, 10, 28, 18, 0);
 
-describe("the sports with «Outings» (TASK-526 part A)", () => {
+describe("the sports with «SportOutings» (TASK-526 part A)", () => {
   it("are cross-country skiing, ski touring and mountaineering", () => {
     expect(outingActivityOf("xc_ski")).toBe("xc_skiing");
     expect(outingActivityOf("skimo")).toBe("ski_touring");

@@ -3514,6 +3514,7 @@ export interface OutfitShop {
 export * from "./skiResorts.ts";
 export * from "./skiDays.ts";
 export * from "./skiSeason.ts";
+export * from "./sportOutings.ts";
 export * from "./resortFollows.ts";
 export * from "./skiParts.ts";
 export * from "./flightParts.ts";

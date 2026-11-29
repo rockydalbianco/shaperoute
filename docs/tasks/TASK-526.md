@@ -63,11 +63,40 @@ e restano come sono.
 - [x] Cosa mostrano «Oggi» e «Decolli» nel Parapendio — scelta 3.
 - [x] Cosa mostrano «Oggi» e «Uscite» in Fondo, Scialpinismo, Alpinismo
       (una pagina comune o una per sport) — scelta 4.
-- [ ] Bozza delle schermate (canvas) e sì dell'utente — bozza:
+- [x] Bozza delle schermate (canvas) — **approvata dall'utente il
+      2026-11-29 («Sì, approvo»)** — bozza:
       https://claude.ai/artifact/PHJxEQKc72CFBXqxvCsu37 (sorgenti in
-      `out/TASK-526/canvas/` nel checkout principale); in attesa del sì.
-- [ ] Testi in inglese dei tab e delle pagine.
+      `out/TASK-526/canvas/` nel checkout principale).
+- [ ] Testi in inglese dei tab e delle pagine — Allegato A, in attesa del sì.
 - [ ] Ordine delle parti e lista dei file al Coordinatore.
+
+## Allegato A — testi nuovi in inglese (proposti 2026-11-29)
+
+I tab non hanno testo (scelta di TASK-490 E): il nome serve al lettore di
+schermo e al titolo della pagina. Già nell'app e riusati: «Today»,
+«Takeoffs», «This week», «Your flights», «Your best flights», «Ready to
+fly», «Record your flight»; «My routines» arriva con TASK-466 E. La pagina
+«Takeoffs» è la mappa di TASK-493 così com'è (ricerca e filtri suoi).
+
+| Inglese | Italiano | Dove |
+|---|---|---|
+| Routines | Routine | tab e titolo, Stretching |
+| Right now | Adesso | Oggi, Stretching |
+| Last session | Ultima sessione | Oggi, Stretching |
+| Last flight | Ultimo volo | Oggi, Parapendio |
+| Outings | Uscite | tab e titolo, Fondo/Scialpinismo/Alpinismo |
+| Record your outing | Registra l'uscita | Oggi |
+| Last outing | Ultima uscita | Oggi |
+| Season {years} | Stagione {years} | Uscite |
+| Your best | I tuoi record | Uscite |
+| Most climb | Più dislivello | Uscite |
+| Highest top | Quota più alta | Uscite |
+| Longest outing | Uscita più lunga | Uscite |
+| Farthest | Più lontana | Uscite, Fondo |
+| All outings | Tutte le uscite | Uscite |
+
+Tedesco, francese e spagnolo con ogni parte di codice, col sì
+dell'utente (come TASK-520).
 
 ## Ordine proposto (da confermare col Coordinatore)
 

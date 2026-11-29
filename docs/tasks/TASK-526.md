@@ -1,6 +1,7 @@
 # TASK-526 — Una modalità per ogni sport senza «Disegna»
 
-**Stato**: In corso · parte 0 (domande all'utente, nessun codice)
+**Stato**: In corso · parte 0 chiusa il 2026-11-29 (scelte dell'utente
+fatte); A aspetta il via del Coordinatore sulla lista dei file
 **Fase**: 5 · **Filone**: Allenamento (tocca anche Parapendio)
 **Branch**: parte 0 `docs/TASK-526-part-0`; poi una PR per parte
 **ADR**: ADR-0421 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -67,10 +68,11 @@ e restano come sono.
       2026-11-29 («Sì, approvo»)** — bozza:
       https://claude.ai/artifact/PHJxEQKc72CFBXqxvCsu37 (sorgenti in
       `out/TASK-526/canvas/` nel checkout principale).
-- [ ] Testi in inglese dei tab e delle pagine — Allegato A, in attesa del sì.
-- [ ] Ordine delle parti e lista dei file al Coordinatore.
+- [x] Testi in inglese dei tab e delle pagine — Allegato A, **approvati
+      dall'utente il 2026-11-29 («Sì, approvo»)**.
+- [x] Ordine delle parti e lista dei file al Coordinatore (2026-11-29).
 
-## Allegato A — testi nuovi in inglese (proposti 2026-11-29)
+## Allegato A — testi nuovi in inglese (approvati 2026-11-29)
 
 I tab non hanno testo (scelta di TASK-490 E): il nome serve al lettore di
 schermo e al titolo della pagina. Già nell'app e riusati: «Today»,
@@ -98,22 +100,55 @@ fly», «Record your flight»; «My routines» arriva con TASK-466 E. La pagina
 Tedesco, francese e spagnolo con ogni parte di codice, col sì
 dell'utente (come TASK-520).
 
-## Ordine proposto (da confermare col Coordinatore)
+## Ordine delle parti (proposto al Coordinatore il 2026-11-29)
 
-- **A — il guscio**: un `AppMode` per sport (o uno «sport mode» comune)
-  in un file nuovo accanto a `trainingmode/trainingMode.ts`, la barra con
-  Explore; poche righe in `App.tsx` al suo turno. Non tocca le cartelle
-  degli sport.
-- **B — Stretching**: dopo TASK-466 E, perché tocca `src/stretch/**`.
-- **C — Fondo, Scialpinismo, Alpinismo**: pagine nuove, nessun file
-  occupato noto.
-- **D — Parapendio**: dopo TASK-479 F (F3, F4).
+Ogni sport entra nella sua modalità solo con la parte che disegna le sue
+pagine: fino ad allora resta com'è oggi (un elenco in `sportmode/sportMode.ts`).
+
+- **A — il guscio e le «Uscite»** (Fondo, Scialpinismo, Alpinismo): i modi
+  nuovi in `trainingmode/trainingMode.ts`, la barra con Explore, le pagine
+  «Oggi» e «Uscite». Nessun file occupato noto oltre ad `App.tsx` (turno
+  dal Coordinatore). Si può fare subito.
+- **B — Stretching**: dopo TASK-466 E, perché divide
+  `stretch/StretchHome.tsx` in «Oggi» e «Routine» e ospita «My routines».
+- **C — Parapendio**: dopo TASK-479 F (F3 «Flight analysis», F4 Feed),
+  perché tocca `air/FlightPage.tsx` («Last flight», il pulsante dei decolli
+  che lascia il posto al tab).
+- Le icone dei tab nuovi seguono le linee di TASK-510; se 510 cambia le
+  icone dei tab prima, A si adegua.
 
 ## File toccati
 
-Da definire a fine parte 0; la lista va al Coordinatore prima di ogni
-codice. Parte 0: solo `docs/tasks/TASK-526.md`, poi `docs/STATUS.md`,
-`docs/DECISIONS.md` (ADR-0421), `docs/INDEX.md` nella PR della parte 0.
+**A** (lista al Coordinatore prima del codice):
+
+```
+apps/mobile/src/sportmode/sportMode.ts                (nuovo)
+apps/mobile/src/sportmode/sportMode.test.ts           (nuovo)
+apps/mobile/src/sportmode/SportTabIcon.tsx            (nuovo)
+apps/mobile/src/sportmode/SportTabIcon.test.tsx       (nuovo)
+apps/mobile/src/sportmode/OutingsToday.tsx            (nuovo)
+apps/mobile/src/sportmode/OutingsToday.test.tsx       (nuovo)
+apps/mobile/src/sportmode/OutingsPage.tsx             (nuovo)
+apps/mobile/src/sportmode/OutingsPage.test.tsx        (nuovo)
+apps/mobile/src/sportmode/outingStats.ts              (nuovo)
+apps/mobile/src/sportmode/outingStats.test.ts         (nuovo)
+apps/mobile/src/trainingmode/trainingMode.ts
+apps/mobile/src/trainingmode/trainingMode.test.ts
+apps/mobile/src/settings/SportMenu.tsx                (l'accessibilityHint del modo)
+apps/mobile/src/screens/ChooseScreen.tsx              («Oggi» sotto «Record»)
+apps/mobile/App.tsx                                   (le pagine nuove, al suo turno)
+apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
+```
+
+**B**: `stretch/StretchHome.tsx`, `stretch/StretchRoutinesPage.tsx`
+(nuovo, con test), `sportmode/sportMode.ts`, `App.tsx`, i18n.
+
+**C**: `air/FlightPage.tsx`, `sportmode/TakeoffsTabPage.tsx` (nuovo, la
+mappa di `takeoffs/TakeoffsMap.tsx` a pagina intera), `sportmode/sportMode.ts`,
+`App.tsx`, i18n.
+
+Parte 0: `docs/tasks/TASK-526.md`, `docs/STATUS.md`, `docs/DECISIONS.md`
+(ADR-0421), `docs/INDEX.md`.
 
 ## Fuori scope
 

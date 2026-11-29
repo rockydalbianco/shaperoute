@@ -328,7 +328,13 @@ restano come in `EVENTI.md`.
   the map to put the pin on the meeting point.», «Finish the activity
   under way first.», «With a route», «Without a route», «Choose a
   favorite», nelle cinque lingue col «tu».
-- **Resta di C2**: foto del simulatore all'utente, «#1746 pronta», il
-  merge (Coordinatore, col sì dell'utente), la PR della privacy online,
-  poi l'OTA dopo l'approvazione della 1.2.0 e la prova dell'utente sul
-  telefono. Poi E.
+- 2026-11-29 · prova al simulatore (iPhone 17e, API del worktree con un
+  database di prova, Expo Go): la pagina del gruppo con le uscite, l'uscita
+  senza percorso, «New outing», il modulo e la mappa del ritrovo; foto in
+  `out/TASK-495/c2/` del checkout principale, **approvate dall'utente**
+  («Sì, vanno bene»). Corretto lì: «Publish» spento si vede grigio anche
+  nelle parole. PR della privacy **#1753** (frase approvata, coi nomi dei
+  bottoni tradotti, scelta dell'utente del 2026-11-28; data 29 novembre).
+- **Resta di C2**: il merge di #1746 e #1753 (Coordinatore, col sì
+  dell'utente), la copia del sito, poi l'OTA dopo l'approvazione della
+  1.2.0 e la prova dell'utente sul telefono. Poi E.

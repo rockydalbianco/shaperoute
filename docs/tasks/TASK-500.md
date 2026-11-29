@@ -1,8 +1,9 @@
-# TASK-500 — L'app si apre prima: meno codice all'avvio, il motore dopo il primo schermo
+# TASK-500 — L'app si apre prima: meno codice eseguito all'avvio
 
-**Stato**: In lavorazione — parte 0 (misura) in corso
-**Fase**: 5 · **Branch**: `docs/TASK-500-part-0` (parte 0), poi
-`feat/TASK-500-...`
+**Stato**: Done (2026-11-29) — parte 0 (#1745, #1749) e parte A (#1751) in
+`main`; restano l'OTA sulla 1.2.0 e la prova sull'iPhone, vedi «Cosa resta»
+**Fase**: 5 · **Branch**: `docs/TASK-500-part-0` (#1745), `docs/TASK-500-part-0-numbers`,
+poi `feat/TASK-500-a-inline-requires`
 **ADR**: ADR-0404 · numeri dal Coordinatore (fork 3), 2026-11-23
 
 ## Obiettivo
@@ -45,32 +46,88 @@ taglio nativo.
   posizione, senza aspettare `markFirstPage()`. `bootMs` si misura ma non
   si mostra né si scrive da nessuna parte.
 - `@expo/fingerprint` 0.20.13 non legge `metro.config.js` (conta i file che
-  carica `app.config.ts`): un `metro.config.js` **dovrebbe** lasciare
-  l'impronta iOS a `5e1b5ce5`. Da misurare su copia pulita.
+  carica `app.config.ts`). **Misurato** su copia pulita: `8abaeb92` (runtime
+  1.2.0) con e senza un `metro.config.js` con `inlineRequires`.
 
 Dettagli e metodo: `out/TASK-500/PARTE-0.md` nel checkout principale.
 
+## Numeri della parte 0 (2026-11-28)
+
+iPhone 17e simulato, Expo Go 57 con `--no-dev --minify`, una patch di sola
+misura mai committata (`out/TASK-500/misura.patch`), 5 aperture a freddo
+per condizione (3 per «inline, intera»). Mediane in ms dall'inizio del
+nostro JavaScript; il carico del Mac è a fianco.
+
+| Condizione | carico | primo disegno | thread JS libero | fine animazione | motore pronto · `bootMs` |
+|---|---|---|---|---|---|
+| `main`, corta | 6 | 585 | ~1350 | 1756 | — |
+| `main`, intera | 15 | 670 | ~1450 | 3479 | — |
+| `main` + motore subito, corta | 21 | 660 | ~1460 | 1879 | 8098 · 6123 |
+| `main` + motore subito, intera | 7 | 682 | ~1470 | 3467 | 4892 · 3023 |
+| `inlineRequires`, corta | 9 | 166 | ~1030 | 1375 | — |
+| `inlineRequires`, intera | 6 | 187 | ~1040 | 2968 | — |
+
+- Su `main` ~0,5 s se ne vanno a eseguire i moduli e ~0,75 s in lavoro di
+  `App` dopo il primo disegno.
+- Il motore non allunga i blocchi del thread JS. Nei video ci sono fermi di
+  ~0,23 s all'inizio del cuore **con e senza** motore; il blocco di ~1 s
+  della TASK-505 era a carico 100.
+- I numeri assoluti sono del simulatore, non di un iPhone; i confronti
+  valgono.
+
 ## Parti
 
-- **0 — Misura** (solo documenti). Statico fatto (sopra). Da fare, col
-  turno del simulatore del Coordinatore: i tempi con una patch di sola
-  misura mai committata (avvio nativo, fine dei moduli, primo disegno, fine
-  dell'animazione, motore pronto + `bootMs`, buchi del thread JS, video del
-  cuore), animazione intera e corta, con e senza zona salvata, 5 aperture
-  per condizione. Più l'impronta con e senza `metro.config.js`.
-- **A — Meno codice all'avvio (O4)**: da definire coi numeri della parte 0
-  (`inlineRequires`, lingue e dati caricati su richiesta). Lista dei file
-  al Coordinatore prima del codice.
-- **B — Il motore dopo il primo schermo (O5)**: solo se la misura mostra
-  che il suo avvio pesa sull'animazione. Sposta il primo percorso al
-  massimo di 1,0 s (2,7 s alla prima apertura): è una scelta di prodotto,
-  si chiede all'utente coi numeri.
+- **0 — Misura** (solo documenti; #1745, #1749). Fatta.
+- **A — `inlineRequires` (O4)** (#1751, in `main` il 2026-11-29,
+  `13a0d8e3`). Fatta. `apps/mobile/metro.config.js` (nuovo),
+  `apps/mobile/src/startupModules.ts` (nuovo: `navigation/runPosition`, che
+  definisce il compito della corsa in background, e `gym/gymIntro`, che
+  ascolta lo sport dall'apertura), una riga in `apps/mobile/index.ts`,
+  `apps/mobile/__tests__/metroConfig.test.ts`. Le altre chiamate al primo
+  livello di `src/` sono `onOwnerChange` che azzerano cache: caricate dopo,
+  non perdono niente.
+- **B — Caricamento su richiesta**: non fatta. Dopo A il primo disegno è a
+  0,18 s; il blocco che resta (~0,85 s dopo il primo disegno) è il lavoro
+  di `App` (disegni ed effetti), non il caricamento dei moduli. Se serve,
+  un task a parte che lo misuri dentro `App`.
+- **O5 (il motore dopo il primo schermo)**: non si fa (ADR-0404 punto 2);
+  si riapre se la prova su iPhone mostra il cuore fermo.
+
+## Numeri della parte A (2026-11-29)
+
+Stesso metodo, sul branch della #1751 (`4bfe8edf`), ogni apertura con il
+carico del Mac sotto 12; mediane di 5 aperture.
+
+| | `main` | parte A |
+|---|---|---|
+| Primo disegno | 585 | **179** |
+| Fine animazione corta | 1756 | **1365** |
+| Fine animazione intera | 3479 | **2958** |
+| Thread JS libero | ~1350 | ~950 |
+
+Prove nel simulatore: il compito della corsa è definito al primo disegno
+(10 aperture su 10); la scheda di «Gym» si apre al primo tocco; Draw,
+Feed, Explore (con «Ask for a route»), Profilo, Settings, Workouts e
+Nutrition (accesa solo nella copia) si aprono senza errori.
+
+## Cosa resta
+
+- **OTA**: la preview porta la parte A sulla prova dell'utente (1.2.0); la
+  produzione con un OTA sulla 1.2.0 dopo App Review, col sì dell'utente al
+  Coordinatore.
+- **Da controllare sull'iPhone**: una corsa vera col telefono bloccato (in
+  Expo Go la corsa in background non si può provare); e il blocco del
+  thread JS di ~1,7 s dopo la fine dell'animazione intera, visto in 2
+  aperture su 5 nel simulatore e non nella prova del giorno prima.
 
 ## File toccati
 
-- Parte 0: `docs/tasks/TASK-500.md`.
-- Parti A e B: da chiedere al Coordinatore (`App.tsx`, `i18n/`, `engine/`,
-  `FeedScreen.tsx` sono condivisi).
+- Parte 0: `docs/tasks/TASK-500.md`; con i numeri anche la voce in
+  `docs/STATUS.md` e ADR-0404 in `docs/DECISIONS.md`.
+- Parte A: `apps/mobile/metro.config.js` (nuovo), un test nuovo; altri file
+  solo col via del Coordinatore.
+- Parte B: da chiedere al Coordinatore (`i18n/`, `about/`, `explore/`,
+  `feed/` sono condivisi).
 
 ## Criteri di accettazione
 
@@ -78,3 +135,7 @@ Dettagli e metodo: `out/TASK-500/PARTE-0.md` nel checkout principale.
 - Impronta iOS misurata; se cambia, il cambio è nel taglio nativo.
 - Test deterministici per ogni modulo caricato su richiesta; `tsc` verde.
 - Nessuna dipendenza nuova; motore Python e server non toccati.
+
+**Esito**: l'app disegna il primo schermo ~0,4 s prima e l'animazione
+finisce 0,4–0,5 s prima (simulatore), senza build nativa; il motore resta
+dov'era.

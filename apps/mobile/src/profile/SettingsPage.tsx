@@ -79,11 +79,20 @@ function Section({
  * TASK-469, each row inside is flat with a hairline on top
  * (`InSettingsGroup`), and the card's corners hide the first line.
  */
-function GroupCard({ testID, children }: { testID?: string; children: ReactNode }) {
+function GroupCard({
+  testID,
+  endsInNote = false,
+  children,
+}: {
+  testID?: string;
+  /** Its last row has a note under it: room below, so the words keep off the edge. */
+  endsInNote?: boolean;
+  children: ReactNode;
+}) {
   const face = useSettingsGroup();
   return (
     <View style={face} testID={testID}>
-      <View style={styles.cardRows}>
+      <View style={[styles.cardRows, endsInNote && styles.roomBelow]}>
         <View style={styles.firstLineHidden}>
           <InSettingsGroup.Provider value={true}>{children}</InSettingsGroup.Provider>
         </View>
@@ -150,7 +159,7 @@ export function SettingsPage({
       </Cascade>
       <Cascade index={2}>
         <Section label={t("PREFERENCES")} testID="settings-group-preferences">
-          <GroupCard testID="settings-card-preferences">
+          <GroupCard testID="settings-card-preferences" endsInNote>
             <LanguageSetting />
             <OfflineMapsSetting />
             <UnitsSetting />
@@ -265,6 +274,9 @@ const styles = StyleSheet.create({
   cardRows: {
     borderRadius: radius.group,
     overflow: "hidden",
+  },
+  roomBelow: {
+    paddingBottom: space.md,
   },
   // The first row's line goes under the card's top edge.
   firstLineHidden: {

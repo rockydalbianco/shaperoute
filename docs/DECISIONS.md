@@ -641,6 +641,7 @@ lasciando le righe d'indice.
 - ADR-0419 — «Rifai meglio» (TASK-451): a fine corsa, se almeno 200 m del percorso prima del punto dove ci si è fermati sono rimasti a più di 40 m dalla traccia, «Save & redo» salva la corsa e riapre «Draw» con la stessa forma o parola, gli stessi km e la stessa partenza; il motore ripianifica come sempre; solo sport su strade e sentieri · 2026-11-27 · Attiva
 - ADR-0420 — Il pannello degli sport più fitto (TASK-512): caselle piccole tre per riga con le famiglie, la riga del modo solo per VoiceOver, nessun «ultimi usati»; in «Settings» una riga «Sport» che apre lo stesso pannello (`settings/SportMenu.tsx`) · 2026-11-27 · Attiva
 - ADR-0421 — Una modalità per ogni sport senza «Disegna» (TASK-526): Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo con la barra Home · Oggi · [pagina dello sport] · Explore · Profilo; Explore e Home restano; ogni sport entra nel suo modo con la parte che disegna le sue pagine · 2026-11-29 · Proposta
+- ADR-0422 — La traccia gialla sopra una foto (TASK-525): sui propri post e su quelli degli amici, «Everyone» e «Followers», con «@nome», distanza, tempo e marchio MuW; la foto si compone sul telefono e non va al server; un interruttore dell'account «Photos of my activities», acceso all'inizio, la nasconde sui propri post (`users.track_photos`) · 2026-11-29 · Proposta
 - ADR-0417, precisazione (TASK-523) — La barra delle schede resta il vetro di 469, senza colore di sezione: l'utente ha tolto la capsula colorata dopo averla vista nel simulatore; il colore di sezione sta solo nel contenuto delle pagine · 2026-11-27 · Attiva
 - ADR-0388, aggiunta F (TASK-479) — Dopo il volo: una copia completa di ogni volo resta solo sul telefono (il server non ha orari né quote); «Analisi del volo» con punteggio XC «non ufficiale», termiche, planate, stesso decollo, export IGC/GPX; import IGC con gli altri file (supera TASK-305 E); il Feed col vario e tre numeri dopo un campo nuovo sul server; la miniatura 3D no (1,3–4,2 s a freddo), il Feed resta 2D · 2026-11-28 · Attiva
 - ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro: 3:1 come forme in ogni tono, 4,5:1 come scritte solo nel tono scuro; dove non reggono come scritte il nome del gruppo è nel colore del testo (`inkOn`, tutte le sezioni insieme) · 2026-11-27 · Attiva
@@ -649,6 +650,43 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0422 — La traccia gialla sopra una foto, da condividere fuori dall'app
+
+**Stato**: Proposta · 2026-11-29 · TASK-525. Scelte di prodotto
+dell'utente (parte 0, 2026-11-29); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3). Il codice resta in coda
+dopo i tre filoni.
+
+**Contesto**: l'utente il 2026-11-28 chiede di condividere la traccia
+gialla sopra una foto, come Strava, su un'attività finita o su quella di un
+amico, sempre col nome di chi l'ha fatta. Oggi la foto con la linea resta
+nel post del Feed (ADR-0330) e «Poster and video» vale solo per i propri
+post (ADR-0382).
+
+**Decisione**:
+- **Quali post** (scelta dell'utente): i propri e quelli degli altri che
+  chi legge può vedere, «Everyone» e anche «Followers». Supera, per questa
+  sola immagine, il «solo sui propri post» di TASK-455.
+- **Il rifiuto** (scelta dell'utente): un interruttore dell'account
+  «Photos of my activities», acceso all'inizio; spento, la riga sparisce
+  dai suoi post per tutti. `users.track_photos`, `GET/PUT
+  /me/track-photos` come `/me/post-links`, il campo dell'autore nelle
+  risposte dei post. Frase nuova nella privacy, approvata a parte.
+- **Sulla foto** (scelta dell'utente): traccia gialla, «@nome» di chi ha
+  fatto l'attività, distanza e tempo, marchio MuW; sui post degli altri
+  solo i numeri che il post mostra. Il «@nome» non si toglie.
+- **Come** (deciso dall'agente): file nuovi `share/TrackPhoto.tsx` e
+  `share/TrackPhotoSheet.tsx`, una riga «Photo with track» nel foglietto
+  «Share» di `feed/PostShareSheet.tsx`; 9:16; `postLine` e `fitLines`,
+  `expo-image-picker`, `view-shot`, `expo-sharing` già presenti. La foto
+  si compone sul telefono e non va al server.
+
+**Conseguenze**: una migrazione (numero dal Coordinatore all'avvio di A),
+un passo sul server, la privacy nelle cinque lingue e sul sito prima
+dell'OTA dei post degli amici. Nessuna dipendenza nuova, nessuna build
+nativa. Lo schermo di un amico resta fotografabile: l'interruttore
+nasconde l'opzione nell'app, e la privacy lo dice.
 
 ## ADR-0421 — Una modalità per ogni sport senza «Disegna», con Explore e Home
 

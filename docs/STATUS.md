@@ -248,6 +248,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   approvato): sport, palestra, profilo, lucchetto, meteo, gruppi,
   attrezzatura e righe di «Settings» a linea; i premi restano a colori.
   Cinque PR, una per zona. File: — · `tasks/TASK-510.md`
+- **TASK-525 — La traccia gialla sopra una foto** (ADR-0422) · in coda
+  dopo i filoni, parte 0 fatta il 2026-11-29 (tre scelte dell'utente:
+  anche i post «Followers» degli amici, un interruttore per dire di no,
+  distanza e tempo sulla foto). File: — · `tasks/TASK-525.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

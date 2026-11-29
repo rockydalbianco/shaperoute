@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Keyboard, StyleSheet, Text, View } from "react-native";
 
+import { FlightAnalysisPage } from "../air/FlightAnalysisPage";
+import { type FlightFix, keptFlight } from "../air/flightArchive";
 import { activityFlightOf } from "../air/flightLegs";
 import { postSplitLine } from "../air/flightSplit";
 import { type ActivityDetail, isImported } from "../api/activities";
@@ -55,7 +57,9 @@ type Props = {
  * the Feed shows it; with Strava connected, «Send to Strava» or «View on
  * Strava» (TASK-187); and «Delete», which asks first. A run added from a
  * file of another app says «Imported», and has no «Send to Strava»
- * (TASK-312): it often comes from Strava itself.
+ * (TASK-312): it often comes from Strava itself. A paragliding flight
+ * has «Flight analysis» (TASK-479 part F3b): the whole page from the copy
+ * kept on this phone, or only the XC score from its points.
  */
 export function ActivityCard({ activity, onDelete }: Props) {
   const { choiceOf } = useDrawingsDoor();
@@ -67,6 +71,8 @@ export function ActivityCard({ activity, onDelete }: Props) {
   // «Send to…» closed: the «…» sheet it was opened from goes with it, a
   // new menu in its place (TASK-456 left it open; closed with TASK-455).
   const [menu, setMenu] = useState(0);
+  // «Flight analysis» open, with the copy on this phone read when tapped.
+  const [analysis, setAnalysis] = useState<{ fixes: FlightFix[] | null } | null>(null);
   // The facts are written again when «Settings» changes the units (TASK-182).
   useUnits();
   useEffect(() => {
@@ -88,6 +94,7 @@ export function ActivityCard({ activity, onDelete }: Props) {
   // send as a route nor to Strava.
   const gym = isTrackless(activity.activity);
   const race = activityFlightOf(activity);
+  const flight = activity.activity === "paragliding";
   const when = startedLabel(activity.started_at);
   const where = whereAndWhat(activity, withRoute);
   const shown = title === null || title.trim() === "" ? null : title;
@@ -151,6 +158,16 @@ export function ActivityCard({ activity, onDelete }: Props) {
           )}
         </Text>
       )}
+      {flight && (
+        <Tap
+          style={styles.button}
+          onPress={() => setAnalysis({ fixes: keptFlight(activity.id) })}
+          accessibilityRole="button"
+          testID="activity-flight-analysis"
+        >
+          <Text style={styles.buttonText}>{t("Flight analysis")}</Text>
+        </Tap>
+      )}
       <View style={styles.buttons}>
         <View style={styles.half}>
           {/* The poster has the post's title, as the card (TASK-450). */}
@@ -169,6 +186,14 @@ export function ActivityCard({ activity, onDelete }: Props) {
           </View>
         )}
       </View>
+      {flight && (
+        <FlightAnalysisPage
+          visible={analysis !== null}
+          onClose={() => setAnalysis(null)}
+          fixes={analysis?.fixes ?? null}
+          points={activity.track}
+        />
+      )}
       <ActivitySheet visible={editing} onClose={doneEditing} testID="edit-post-sheet">
         <View style={styles.sheetHead}>
           <Text style={styles.sheetTitle} accessibilityRole="header">

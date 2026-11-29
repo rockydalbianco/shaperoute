@@ -48,6 +48,10 @@ la card «Weather» sul telefono.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
+  parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
+  Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo
+  466 E, C dopo 479 F. File: — · `tasks/TASK-526.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

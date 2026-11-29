@@ -640,6 +640,7 @@ lasciando le righe d'indice.
 - ADR-0416 — Il catalogo di «Explore» guardato a occhio: oltre al filtro, le strade fatte due volte entro 8 punti sopra la mediana della forma, poi un voto a occhio da 0 a 3 su ogni disegno; 499 tolti, 3120 nuovi, la classifica per voto e misura; gli id dei percorsi cambiano · 2026-11-27 · Accettata
 - ADR-0419 — «Rifai meglio» (TASK-451): a fine corsa, se almeno 200 m del percorso prima del punto dove ci si è fermati sono rimasti a più di 40 m dalla traccia, «Save & redo» salva la corsa e riapre «Draw» con la stessa forma o parola, gli stessi km e la stessa partenza; il motore ripianifica come sempre; solo sport su strade e sentieri · 2026-11-27 · Attiva
 - ADR-0420 — Il pannello degli sport più fitto (TASK-512): caselle piccole tre per riga con le famiglie, la riga del modo solo per VoiceOver, nessun «ultimi usati»; in «Settings» una riga «Sport» che apre lo stesso pannello (`settings/SportMenu.tsx`) · 2026-11-27 · Attiva
+- ADR-0421 — Una modalità per ogni sport senza «Disegna» (TASK-526): Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo con la barra Home · Oggi · [pagina dello sport] · Explore · Profilo; Explore e Home restano; ogni sport entra nel suo modo con la parte che disegna le sue pagine · 2026-11-29 · Proposta
 - ADR-0417, precisazione (TASK-523) — La barra delle schede resta il vetro di 469, senza colore di sezione: l'utente ha tolto la capsula colorata dopo averla vista nel simulatore; il colore di sezione sta solo nel contenuto delle pagine · 2026-11-27 · Attiva
 - ADR-0388, aggiunta F (TASK-479) — Dopo il volo: una copia completa di ogni volo resta solo sul telefono (il server non ha orari né quote); «Analisi del volo» con punteggio XC «non ufficiale», termiche, planate, stesso decollo, export IGC/GPX; import IGC con gli altri file (supera TASK-305 E); il Feed col vario e tre numeri dopo un campo nuovo sul server; la miniatura 3D no (1,3–4,2 s a freddo), il Feed resta 2D · 2026-11-28 · Attiva
 - ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro: 3:1 come forme in ogni tono, 4,5:1 come scritte solo nel tono scuro; dove non reggono come scritte il nome del gruppo è nel colore del testo (`inkOn`, tutte le sezioni insieme) · 2026-11-27 · Attiva
@@ -648,6 +649,49 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0421 — Una modalità per ogni sport senza «Disegna», con Explore e Home
+
+**Stato**: Proposta · 2026-11-29 · TASK-526. Scelte di prodotto
+dell'utente (parte 0, 2026-11-28/29); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-11-28: lo stretching rivisto «prendendo
+spunto da quella della palestra», personalizzato, e lo stesso per ogni
+sport che non usa «Disegna», tenendo Explore e la Home. Palestra
+(ADR-0398) e Sci (ADR-0357) hanno già una modalità; Stretching, Sci di
+fondo, Scialpinismo, Parapendio e Alpinismo mostrano in «Draw» un pulsante
+«Record» e poco altro.
+
+**Decisione**:
+- **La barra** (scelta dell'utente): Home (il Feed) · Oggi · pagina dello
+  sport · Explore · Profilo; Messaggi dal pulsante in alto, come in
+  Palestra e Sci. Rispetto a quei due, Explore resta. Tab senza testo
+  (ADR-0398 E).
+- **Stretching** (scelta dell'utente): «Oggi» = la settimana, la routine
+  consigliata con «Start», «My routines» (TASK-466 E), l'ultima sessione;
+  «Routines» = Corpo, Momenti, Sport di ADR-0415.
+- **Parapendio** (scelta dell'utente): «Oggi» = «Record your flight»,
+  «Ready to fly», l'ultimo volo, i voli del mese, i migliori voli;
+  «Takeoffs» = la mappa dei decolli di ADR-0400 a pagina intera.
+- **Fondo, Scialpinismo, Alpinismo** (scelta dell'utente): una struttura
+  comune. «Oggi» = «Record your outing», l'ultima uscita, la settimana;
+  «Outings» = i totali della stagione, il mese, i record, l'elenco. Km e
+  passo per il fondo, dislivello e quota per gli altri due.
+- **Come nel codice** (deciso dall'agente): i modi nuovi accanto a
+  `training` e `ski` in `trainingmode/trainingMode.ts` (`AppMode`,
+  `pagesOfMode`, `OWN_PAGES`, `ModePages`); le pagine nuove in
+  `sportmode/`. Nessun dato nuovo: le uscite e i voli si leggono dalle
+  attività già salvate. Uno sport entra nel suo modo solo con la parte che
+  disegna le sue pagine.
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A
+  guscio + Uscite; B Stretching dopo TASK-466 E; C Parapendio dopo
+  TASK-479 F.
+
+**Conseguenze**: 14 testi nuovi (TASK-526, Allegato A), approvati
+dall'utente; tedesco, francese e spagnolo con ogni parte. Nessuna
+dipendenza, nessuna migrazione, nessuna build nativa: arriva con un OTA.
+Bozza: https://claude.ai/artifact/PHJxEQKc72CFBXqxvCsu37.
 
 ## ADR-0420 — Il pannello degli sport più fitto, e una riga sola in «Settings»
 

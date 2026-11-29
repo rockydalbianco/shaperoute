@@ -408,6 +408,16 @@ test("toward 60 km by bike with bodyweight: the target, today, when, the ladder 
     "long",
   ]);
   expect(kept.program?.sessions[1].name).toBe("Easy ride · 16 km");
+  // «My plans»: the two days of the bike have its sign, the bodyweight days
+  // A, B, A as the guide; no «@» (TASK-510).
+  const program = screen.getByTestId("gym-plan-program");
+  expect(program).toHaveTextContent(/MATWBTFAS/);
+  expect(
+    within(program).getAllByTestId("sport-icon-cycling", {
+      includeHiddenElements: true,
+    }),
+  ).toHaveLength(2);
+  expect(program).not.toHaveTextContent(/@/);
 });
 
 test("a week written by hand, and a plan of before opened in the guide", async () => {

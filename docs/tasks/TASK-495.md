@@ -206,6 +206,7 @@ apps/mobile/src/groups/GroupPage.tsx (+test)           «Next outings» e «Past
 apps/mobile/src/groups/GroupOutings.tsx (+test)        nuovo: le schede due per riga, «New outing», la scelta del Preferito
 apps/mobile/src/notifications/notificationTap.ts (+test)   group_outing_new apre l'uscita
 apps/mobile/src/profile/UserProfileFollow.test.tsx, UserProfileReport.test.tsx   il filtro di /group-runs con ?outings=true
+apps/mobile/src/tabs/TabSwipeOwners.test.ts            la mappa del ritrovo nel registro delle mappe da trascinare (sopra il Modal del modulo)
 apps/mobile/src/i18n/{de,es,fr,it}.ts                  dodici testi
 apps/mobile/App.tsx                                    useRecordAsked (sei righe, turno del Coordinatore)
 docs/GRUPPI.md, questo file                            (PR di soli documenti)

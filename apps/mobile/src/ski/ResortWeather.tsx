@@ -9,6 +9,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-nat
 import { fetchSkiResortWeather } from "../api/skiResorts";
 import { decimal, t } from "../i18n";
 import { appLanguage } from "../i18n/language";
+import { WeatherIcon, weatherKeyOf } from "../sportSigns/WeatherIcon";
 import { color, font, fontWeight, radius, space } from "../theme/tokens";
 import { METRES_PER_FOOT } from "../units/format";
 import type { Units } from "../units/units";
@@ -48,24 +49,6 @@ export function temperatureLabel(celsius: number, units: Units): string {
 /** "4,5 cm", "1.8 in": the snow, in inches with miles. */
 export function snowLabel(cm: number, units: Units): string {
   return units === "mi" ? `${decimal(cm / CM_PER_INCH)} in` : `${decimal(cm)} cm`;
-}
-
-/** MET Norway's symbol_code, as a sign: its name less «_day», «_night». */
-export function symbolSign(symbol: string | null): string {
-  if (symbol === null) {
-    return "";
-  }
-  const name = symbol.replace(/_(day|night|polartwilight)$/, "");
-  if (name.includes("thunder")) return "⛈";
-  if (name.includes("snow")) return "❄️";
-  if (name.includes("sleet")) return "🌨";
-  if (name.includes("rain")) return "🌧";
-  if (name === "fog") return "🌫";
-  if (name === "cloudy") return "☁️";
-  if (name === "partlycloudy") return "⛅";
-  if (name === "fair") return "🌤";
-  if (name === "clearsky") return symbol.endsWith("_night") ? "🌙" : "☀️";
-  return "";
 }
 
 /** The hours of the row: the one now in, then one every HOUR_STEP. */
@@ -179,9 +162,10 @@ function Altitude({
             : `${title} · ${altitudeLabel(side.altitude_m, units)}`}
         </Text>
         {now?.temperature_c != null && (
-          <Text style={styles.now}>
-            {`${symbolSign(now.symbol)} ${temperatureLabel(now.temperature_c, units)}`.trim()}
-          </Text>
+          <View style={styles.nowRow}>
+            <WeatherIcon weather={weatherKeyOf(now.symbol)} size={NOW_ICON} spoken />
+            <Text style={styles.now}>{temperatureLabel(now.temperature_c, units)}</Text>
+          </View>
         )}
       </View>
       <View style={styles.snow}>
@@ -197,7 +181,13 @@ function Altitude({
               <Text style={styles.hourTime}>
                 {String(new Date(hour.time).getHours()).padStart(2, "0")}
               </Text>
-              <Text style={styles.hourSign}>{symbolSign(hour.symbol)}</Text>
+              <View style={styles.hourSign}>
+                <WeatherIcon
+                  weather={weatherKeyOf(hour.symbol)}
+                  size={HOUR_ICON}
+                  spoken
+                />
+              </View>
               <Text style={styles.hourTemp}>
                 {hour.temperature_c === null
                   ? "–"
@@ -210,6 +200,10 @@ function Altitude({
     </View>
   );
 }
+
+/** The weather's line signs (TASK-510): beside «now» and in an hour. */
+const NOW_ICON = 18;
+const HOUR_ICON = 18;
 
 const styles = StyleSheet.create({
   box: {
@@ -242,6 +236,11 @@ const styles = StyleSheet.create({
     color: color.text,
     fontWeight: fontWeight.semibold,
   },
+  nowRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
   now: {
     ...font.body,
     color: color.text,
@@ -271,8 +270,10 @@ const styles = StyleSheet.create({
     ...font.detail,
     color: color.textMuted,
   },
+  /** The hour's sign, its place kept when MET Norway gave none. */
   hourSign: {
-    ...font.body,
+    height: HOUR_ICON + space.xs,
+    justifyContent: "center",
   },
   hourTemp: {
     ...font.small,

@@ -9,7 +9,6 @@ import {
   ResortWeather,
   shownHours,
   snowLabel,
-  symbolSign,
   temperatureLabel,
 } from "./ResortWeather";
 
@@ -32,16 +31,6 @@ test("altitudes, degrees and snow, in metres or with miles in feet", () => {
   expect(snowLabel(5.08, "mi")).toBe("2.0 in");
 });
 
-test("MET Norway's symbols as signs, day or night", () => {
-  expect(symbolSign("heavysnowshowers_day")).toBe("❄️");
-  expect(symbolSign("clearsky_night")).toBe("🌙");
-  expect(symbolSign("clearsky_day")).toBe("☀️");
-  expect(symbolSign("partlycloudy_night")).toBe("⛅");
-  expect(symbolSign("lightrainandthunder")).toBe("⛈");
-  expect(symbolSign(null)).toBe("");
-  expect(symbolSign("something_new")).toBe("");
-});
-
 test("the row of the day shows one hour in three", () => {
   const hours = shownHours(weather.base.hours);
   expect(hours).toHaveLength(Math.ceil(24 / HOUR_STEP));
@@ -56,6 +45,8 @@ test("the base and the top, each with its altitude and the snow expected", async
   expect(screen.getByTestId("weather-base-snow")).toHaveTextContent("0.8 cm");
   expect(screen.getByTestId("weather-top-snow")).toHaveTextContent("4.5 cm");
   expect(screen.getAllByTestId("weather-hour")).toHaveLength(2 * (24 / HOUR_STEP));
+  // The sky of an hour as a line sign, read by its name (TASK-510).
+  expect(screen.getAllByLabelText("Clear").length).toBeGreaterThan(0);
   expect(
     screen.getByText("Estimated from the forecast, not a snow report."),
   ).toBeOnTheScreen();

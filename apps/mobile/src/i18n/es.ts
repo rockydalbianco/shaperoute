@@ -2975,6 +2975,16 @@ export const ES: Table = {
   "Weather unavailable right now.": "Tiempo no disponible en este momento.",
   "Older forecast: MET Norway is not answering.":
     "Pronóstico más antiguo: MET Norway no responde.",
+  // src/sportSigns/WeatherIcon.tsx (TASK-510 part C): the sky of an hour,
+  // read by VoiceOver in place of its emoji («Snow» is above)
+  "Clear@@weather": "Despejado",
+  "Partly cloudy": "Parcialmente nublado",
+  Cloudy: "Nublado",
+  "Light rain": "Llovizna",
+  Rain: "Lluvia",
+  Sleet: "Aguanieve",
+  Thunder: "Tormenta",
+  Fog: "Niebla",
   "Weather: MET Norway (CC BY 4.0) · Resorts: OpenSkiMap.org, © OpenStreetMap contributors":
     "Tiempo: MET Norway (CC BY 4.0) · Estaciones: OpenSkiMap.org, © colaboradores de OpenStreetMap",
   // src/ski/DayResort.tsx, DayChoices.tsx, SkiDayLine.tsx, screens/SnowFinishCard.tsx

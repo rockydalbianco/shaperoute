@@ -6319,3 +6319,16 @@ Regole per chi rifà una pagina:
 La barra delle schede non prende il colore di sezione: resta il vetro di
 «Capsula» con la sua capsula trasparente (scelta dell'utente del
 2026-11-27, ADR-0417 precisazione).
+
+**Le Impostazioni** (parte C1): i nomi dei gruppi sono `SectionHeader`,
+ACCOUNT nel colore dell'account (`explore`), NOTIFICATIONS in quello delle
+notifiche (`feed`), FEEDBACK in quello del feedback (`messages`),
+PREFERENCES e ABOUT grigi. Ogni gruppo è una card sola con le righe dentro,
+separate da linee sottili, come nelle Impostazioni dell'iPhone (scelta
+dell'utente del 2026-11-29, «Sì, gruppi come iPhone»); la card del nome e
+dell'email resta a sé, sopra. Una riga di Impostazioni non sa se è in una
+card: chiede il suo volto a `useSettingsGroup()`
+(`settings/settingsGroup.ts`), che dentro il contesto `InSettingsGroup` dà
+`settingsRowFace` (trasparente, una linea `hairline` in alto) e fuori dà
+il gruppo di «Capsula» come prima. Una riga nuova si mette dentro la card
+del suo gruppo e non deve fare altro.

@@ -1,7 +1,7 @@
-// The Wear OS app of MuW (TASK-527, ADR-0423). Part A1 is only the shell:
-// one screen that says the app runs, built with Compose for Wear OS on top
-// of WearCore. Health Services, the Data Layer and Ongoing Activity come
-// with parts A2 and A3.
+// The Wear OS app of MuW (TASK-527, ADR-0423). Part A2: the sports, the
+// countdown, the workout with Health Services (GPS, heart rate, calories)
+// kept alive by a foreground service with an Ongoing Activity, the numbers
+// and the summary. The Data Layer to the phone comes with part A3.
 //
 // The application id is the phone app's (app.getmuw.android): the Data
 // Layer only joins apps with the same package and the same signing key.
@@ -60,4 +60,33 @@ dependencies {
     implementation(project(":wear-core"))
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.wear.compose:compose-material3:1.5.0")
+    implementation("androidx.health:health-services-client:1.1.0")
+    implementation("androidx.wear:wear-ongoing:1.1.0")
+    testImplementation(kotlin("test"))
+}
+
+// The files the app shares with the Apple Watch, copied into its assets at
+// each build: the sport table and the texts (TASK-527 part A2), so the two
+// watches cannot drift apart. Its own texts are in targets/wear/texts.
+val watchDir = rootDir.resolve("../watch")
+val sharedAssets = layout.buildDirectory.dir("generated/sharedAssets")
+val copySharedAssets by tasks.registering(Sync::class) {
+    from(watchDir.resolve("Core/Sources/WatchCore/Resources/sports.json"))
+    from(watchDir) {
+        include("*.lproj/Localizable.strings")
+        eachFile { path = "texts/watch-${relativePath.segments.first().removeSuffix(".lproj")}.strings" }
+        includeEmptyDirs = false
+    }
+    from(rootDir.resolve("texts")) {
+        include("*.strings")
+        eachFile { path = "texts/wear-$name" }
+    }
+    into(sharedAssets)
+}
+android.sourceSets["main"].assets.srcDir(sharedAssets)
+tasks.named("preBuild") { dependsOn(copySharedAssets) }
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    systemProperty("watchDir", watchDir.canonicalPath)
 }

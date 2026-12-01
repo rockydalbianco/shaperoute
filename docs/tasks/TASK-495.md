@@ -186,13 +186,33 @@ solo `GET /groups`, già sul server; i documenti in una PR a parte):
 apps/mobile/src/groups/groupsApi.ts         (findGroups, isGroupsFound) e il suo test
 apps/mobile/src/groups/ExploreGroups.tsx    (nuovo: la fila e la ricerca dietro «See all») e il suo test
 apps/mobile/src/explore/ExploreScreen.tsx   (la fila nel piede della lista, la ricerca sopra la pagina)
+apps/mobile/src/tabs/TabSwipeOwners.test.ts (la fila nuova nel registro comune; aggiunto col sì del Coordinatore in #1718)
 apps/mobile/src/i18n/{de,es,fr,it}.ts       (sei testi)
 docs/GRUPPI.md, questo file                 (PR di soli documenti)
 ```
 
-Parte C2 (l'app, dopo TASK-309 B2 in `main`): elenco proposto in
-`out/TASK-495/PARTE-0-C-D.md` del checkout principale; si scrive qui col
-sì del Coordinatore. Parte E e la privacy: dopo.
+Parte C2 (l'app, dopo TASK-309 B2 in `main`; lista approvata dal
+Coordinatore il 2026-11-28, con il turno di `App.tsx`; i documenti in una
+PR a parte):
+```
+apps/mobile/src/groupRuns/groupRunsApi.ts (+test)      GroupOuting, outings=true, createGroupOuting, fetchGroupOutings, withoutRoute
+apps/mobile/src/groupRuns/GroupRunForm.tsx (+test)     riga «Group», «Members only», l'uscita senza percorso (sport, ritrovo, «Destination»), avviso alpinismo
+apps/mobile/src/groupRuns/GroupRunPage.tsx (+test)     il gruppo, «Destination», «Start» = registrazione, annullare da admin e co-admin
+apps/mobile/src/groupRuns/GroupRunsRow.tsx (+test)     la scheda senza percorso (icona dello sport, «Destination»)
+apps/mobile/src/groupRuns/ProfileGroupRuns.tsx         i tipi, «Destination» nella scheda del profilo
+apps/mobile/src/groupRuns/MeetingPointMap.tsx (+test)  nuovo: il ritrovo col modo «Pick on map» di MapView
+apps/mobile/src/groupRuns/recordDoor.ts (+test)        nuovo: «Start» senza percorso
+apps/mobile/src/groups/GroupPage.tsx (+test)           «Next outings» e «Past outings», «New outing»
+apps/mobile/src/groups/GroupOutings.tsx (+test)        nuovo: le schede due per riga, «New outing», la scelta del Preferito
+apps/mobile/src/notifications/notificationTap.ts (+test)   group_outing_new apre l'uscita
+apps/mobile/src/profile/UserProfileFollow.test.tsx, UserProfileReport.test.tsx   il filtro di /group-runs con ?outings=true
+apps/mobile/src/tabs/TabSwipeOwners.test.ts            la mappa del ritrovo nel registro delle mappe da trascinare (sopra il Modal del modulo)
+apps/mobile/src/i18n/{de,es,fr,it}.ts                  dodici testi
+apps/mobile/App.tsx                                    useRecordAsked (sei righe, turno del Coordinatore)
+docs/GRUPPI.md, questo file                            (PR di soli documenti)
+```
+`MapView.tsx` e `mapPage.ts` non cambiano: il ritrovo usa il modo `picking`
+che c'è già (scelta dell'utente del 2026-11-28). Parte E: dopo.
 
 ## Fuori scope
 
@@ -284,3 +304,38 @@ restano come in `EVENTI.md`.
   «No group found.», «Write at least {count} letters of a group's name.»,
   «The groups could not load. Check the connection and try again.», nelle
   cinque lingue col «tu».
+- 2026-11-28 · TASK-309 B2 in `main` (#1654, `d43c88a0`): il via del
+  Coordinatore a C2, con il «Sì, avviala» dell'utente.
+- 2026-11-28 · **scelta dell'utente sul ritrovo** («Sì, come Pick on
+  map»): al posto del tocco lungo con il segnaposto da trascinare (Q2), il
+  ritrovo si sceglie come «Pick on map» di Draw: il segnaposto resta al
+  centro e sotto si sposta la mappa, che parte dalla zona del gruppo. Così
+  la pagina della mappa condivisa non cambia.
+- 2026-11-28 · **frase della privacy approvata dall'utente** («Sì,
+  approvo»), in fondo a «Groups»: en «If you plan an outing of a group
+  without a route, its members see the meeting point exactly where you
+  place it on the map and the «Destination» you write; in a public group,
+  if you choose «Everyone», anyone on MuW sees them.», it «Se organizzi
+  un'uscita di un gruppo senza percorso, i membri del gruppo vedono il
+  punto di ritrovo esattamente dove lo metti sulla mappa e la
+  «Destination» che scrivi; in un gruppo Public, se scegli «Everyone», li
+  vede chiunque su MuW.», più de, es, fr. PR della privacy al turno del
+  Coordinatore, dopo 459 C; online prima dell'OTA di C2.
+- 2026-11-28 · parte C2 scritta, PR **#1746**: le uscite nella pagina del
+  gruppo e nel modulo, il ritrovo sulla mappa, la scheda senza percorso,
+  «Start» che registra lo sport. **Dodici testi approvati dall'utente**
+  («Sì, approvo»): «Group», «New outing», «Members only», «Destination»,
+  «e.g. Cima Tosa, normal route», «Meeting point», «Move the pin», «Move
+  the map to put the pin on the meeting point.», «Finish the activity
+  under way first.», «With a route», «Without a route», «Choose a
+  favorite», nelle cinque lingue col «tu».
+- 2026-11-29 · prova al simulatore (iPhone 17e, API del worktree con un
+  database di prova, Expo Go): la pagina del gruppo con le uscite, l'uscita
+  senza percorso, «New outing», il modulo e la mappa del ritrovo; foto in
+  `out/TASK-495/c2/` del checkout principale, **approvate dall'utente**
+  («Sì, vanno bene»). Corretto lì: «Publish» spento si vede grigio anche
+  nelle parole. PR della privacy **#1753** (frase approvata, coi nomi dei
+  bottoni tradotti, scelta dell'utente del 2026-11-28; data 29 novembre).
+- **Resta di C2**: il merge di #1746 e #1753 (Coordinatore, col sì
+  dell'utente), la copia del sito, poi l'OTA dopo l'approvazione della
+  1.2.0 e la prova dell'utente sul telefono. Poi E.

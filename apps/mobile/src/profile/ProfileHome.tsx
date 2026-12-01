@@ -20,7 +20,9 @@ import { LINE_ICONS } from "../sportSigns/lineIcons";
 import { SportIcon } from "../sportSigns/SportIcon";
 import { TAB_ICON_SIZE } from "../tabs/TabBar";
 import { Cascade } from "../ui/Cascade";
-import { IconSquare } from "../ui/IconSquare";
+import { HERO_HALO_SHARE, HeroCard } from "../ui/HeroCard";
+import { ICON_SQUARE } from "../ui/IconSquare";
+import { tintOver } from "../ui/tint";
 import { Tap } from "../ui/Tap";
 import { settingsRowFace, useSettingsGroup } from "../settings/settingsGroup";
 import { BadgesSection } from "./BadgesSection";
@@ -47,8 +49,11 @@ const GEAR = require("../../assets/ui/tabs/settings.png");
 /** What «Profile» opens from its first page. */
 export type ProfileSection = "favorites" | "activities" | "settings";
 
-/** The side of a row's line sign in its violet square (TASK-510, TASK-523 E). */
+/** The side of a row's line sign in its square (TASK-510, TASK-523 E). */
 const ROW_ICON = 22;
+
+/** «Edit profile» on the violet card: its edge, as a share of the violet. */
+const EDIT_EDGE_SHARE = 0.4;
 
 /** «My activities»: the sign of the sport chosen, as the header's button. */
 function OwnSportIcon() {
@@ -57,8 +62,36 @@ function OwnSportIcon() {
     <SportIcon
       activity={runActivityOf(sport)}
       size={ROW_ICON}
-      tint={color.section.profile}
+      tint={color.background}
     />
+  );
+}
+
+/**
+ * A row's square filled with its colour, the sign over it in the page's
+ * colour, as the icons of the iPhone's «Settings» (TASK-523 E, the user's
+ * «Sì, la B colorata»): every colour it takes keeps 3:1 on `background`
+ * (`theme/sectionContrast.test.ts`, `theme/hueContrast.test.ts`). A picture
+ * only: the row says what it is.
+ */
+function FilledSquare({
+  colour,
+  testID,
+  children,
+}: {
+  colour: string;
+  testID?: string;
+  children: ReactNode;
+}) {
+  return (
+    <View
+      style={[styles.square, { backgroundColor: colour }]}
+      testID={testID}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      {children}
+    </View>
   );
 }
 
@@ -98,7 +131,11 @@ type Props = {
  * As the other pages since TASK-523 (ADR-0417; part E, the user's «Sì,
  * così», 2026-12-01): the blocks come one after the other (`Cascade`), and
  * what it keeps is one card with a row each, as the iPhone's groups and as
- * «Settings» (part C1): the sign in a violet square, the name, the number.
+ * «Settings» (part C1): the sign in a square of its colour, the name, the
+ * number. Who it is stands on the profile's violet card (`HeroCard`, «Sì,
+ * la B colorata»); «Favorites» is red, «My activities» violet, the counts
+ * of who follows each of their colour (`social/FollowLists`, «Sì, rosso
+ * arancio blu»).
  */
 export function ProfileHome({
   user,
@@ -134,39 +171,43 @@ export function ProfileHome({
         <Image source={GEAR} style={styles.gearIcon} />
       </Tap>
       <Cascade index={0} style={styles.top}>
-        <ProfileHeader
-          username={user.username}
-          bio={bioOf(user)}
-          photo={photo.uri}
-          detail={user.email}
-          // The profile's count has the gym's monthly wins too (TASK-385 F).
-          winner={(own?.contest_wins ?? user.contest_wins ?? 0) > 0}
-          badges={own?.badges ?? null}
-          gamePrizes={own?.game_prizes ?? null}
-          photoButton={{
-            open: photoOpen,
-            busy: photo.busy !== null,
-            onPress: () => {
-              photo.clearProblem();
-              setPhotoOpen(!photoOpen);
-            },
-          }}
-        />
-        {photoOpen && (
-          // In a box, as under the row of «Settings»: apart from «Edit profile».
-          <View style={styles.photoMenu}>
-            <PhotoChoices photo={photo} onChosen={() => setPhotoOpen(false)} />
-          </View>
-        )}
-        {busyText !== null && <Text style={styles.photoNote}>{busyText}</Text>}
-        {photo.problem !== null && <Text style={styles.problem}>{photo.problem}</Text>}
-        <Pressable
-          style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
-          onPress={onEdit}
-          accessibilityRole="button"
-        >
-          <Text style={styles.editText}>{t("Edit profile")}</Text>
-        </Pressable>
+        <HeroCard colour={color.section.profile} testID="profile-hero">
+          <ProfileHeader
+            username={user.username}
+            bio={bioOf(user)}
+            photo={photo.uri}
+            detail={user.email}
+            // The profile's count has the gym's monthly wins too (TASK-385 F).
+            winner={(own?.contest_wins ?? user.contest_wins ?? 0) > 0}
+            badges={own?.badges ?? null}
+            gamePrizes={own?.game_prizes ?? null}
+            photoButton={{
+              open: photoOpen,
+              busy: photo.busy !== null,
+              onPress: () => {
+                photo.clearProblem();
+                setPhotoOpen(!photoOpen);
+              },
+            }}
+          />
+          {photoOpen && (
+            // In a box, as under the row of «Settings»: apart from «Edit profile».
+            <View style={styles.photoMenu}>
+              <PhotoChoices photo={photo} onChosen={() => setPhotoOpen(false)} />
+            </View>
+          )}
+          {busyText !== null && <Text style={styles.photoNote}>{busyText}</Text>}
+          {photo.problem !== null && (
+            <Text style={styles.problem}>{photo.problem}</Text>
+          )}
+          <Pressable
+            style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
+            onPress={onEdit}
+            accessibilityRole="button"
+          >
+            <Text style={styles.editText}>{t("Edit profile")}</Text>
+          </Pressable>
+        </HeroCard>
         {/* What it did: the totals, then the week and the calendar of every
             sport (TASK-462; nothing from an API without it). */}
         {stage === "active" && totals !== null && <ProfileStats totals={totals} />}
@@ -196,16 +237,20 @@ export function ProfileHome({
               <SportIcon
                 source={LINE_ICONS.heart}
                 size={ROW_ICON}
-                tint={color.section.profile}
+                tint={color.background}
                 testID="profile-favorites-icon"
               />
             }
+            colour={color.hue.red}
+            section="favorites"
             name={t("Favorites")}
             count={favorites}
             onPress={() => onOpen("favorites")}
           />
           <KeptRow
             icon={<OwnSportIcon />}
+            colour={color.section.profile}
+            section="activities"
             name={t("My activities")}
             count={activities}
             onPress={() => onOpen("activities")}
@@ -281,12 +326,18 @@ function KeptCard({ children }: { children: ReactNode }) {
 
 function KeptRow({
   icon,
+  colour,
+  section,
   name,
   count,
   onPress,
 }: {
-  /** Its line sign (TASK-510), in the profile's violet. */
+  /** Its line sign (TASK-510), in the page's colour over its square. */
   icon: ReactNode;
+  /** Its square's colour. */
+  colour: string;
+  /** The page it opens: its square is found as «profile-square-…». */
+  section: ProfileSection;
   name: string;
   count: number | null;
   onPress: () => void;
@@ -303,7 +354,9 @@ function KeptRow({
       // One name for the whole row: the sign is not read on its own.
       accessibilityLabel={count !== null && count > 0 ? `${name}, ${count}` : name}
     >
-      <IconSquare colour={color.section.profile}>{icon}</IconSquare>
+      <FilledSquare colour={colour} testID={`profile-square-${section}`}>
+        {icon}
+      </FilledSquare>
       <Text style={styles.rowName} numberOfLines={1}>
         {name}
       </Text>
@@ -357,15 +410,23 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     textAlign: "center",
   },
-  // Neutral, as «Log out»: the yellow belongs to the route.
+  // On the violet card, a stronger violet (the hero's halo, where the
+  // text keeps 4.5:1); not yellow: the yellow belongs to the route.
   edit: {
     minHeight: MIN_TAP_SIZE,
     borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
+    backgroundColor: tintOver(color.section.profile, color.surface, HERO_HALO_SHARE),
     borderWidth: 1,
-    borderColor: color.borderStrong,
+    borderColor: tintOver(color.section.profile, color.surface, EDIT_EDGE_SHARE),
+  },
+  square: {
+    width: ICON_SQUARE,
+    height: ICON_SQUARE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.md,
   },
   editText: {
     color: color.text,

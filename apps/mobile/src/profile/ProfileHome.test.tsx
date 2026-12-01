@@ -205,16 +205,35 @@ test("a change that failed is said in «Profile»", async () => {
   ).toBeOnTheScreen();
 });
 
-test("what it keeps is one card, a row each, the signs in the profile's violet (TASK-523 E)", async () => {
+test("what it keeps is one card, a row each, its square filled with its colour (TASK-523 E)", async () => {
   await show();
   const card = screen.getByTestId("profile-kept-card");
   expect(within(card).getByRole("button", { name: "Favorites, 2" })).toBeOnTheScreen();
   expect(
     within(card).getByRole("button", { name: "My activities, 5" }),
   ).toBeOnTheScreen();
+  const hidden = { includeHiddenElements: true };
+  // Red for the heart, violet for what it did: «Sì, rosso arancio blu».
+  expect(within(card).getByTestId("profile-square-favorites", hidden)).toHaveStyle({
+    backgroundColor: color.hue.red,
+  });
+  expect(within(card).getByTestId("profile-square-activities", hidden)).toHaveStyle({
+    backgroundColor: color.section.profile,
+  });
+  // The sign over the square in the page's colour, as the iPhone's icons.
   for (const id of ["profile-favorites-icon", "sport-icon-running"]) {
-    expect(within(card).getByTestId(id, { includeHiddenElements: true })).toHaveStyle({
-      tintColor: color.section.profile,
+    expect(within(card).getByTestId(id, hidden)).toHaveStyle({
+      tintColor: color.background,
     });
   }
+});
+
+test("who it is and «Edit profile» stand on the profile's violet card (TASK-523 E)", async () => {
+  await show();
+  const hero = screen.getByTestId("profile-hero");
+  expect(within(hero).getByText("Runner_42")).toBeOnTheScreen();
+  expect(within(hero).getByRole("button", { name: "Edit profile" })).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("profile-hero-halo", { includeHiddenElements: true }),
+  ).toBeTruthy();
 });

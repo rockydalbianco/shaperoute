@@ -3202,7 +3202,8 @@ export const DE: Table = {
   "This post is no longer available.": "Dieser Beitrag ist nicht mehr verfügbar.",
   "🗺️ Post": "🗺️ Beitrag",
   // src/settings/PostLinksSetting.tsx (TASK-455 part E)
-  // «Approve followers» (TASK-459 part B): approved by the user on 2026-11-28.
+  // «Approve followers» (TASK-459 part B): the name approved by the user on
+  // 2026-11-28, the note on 2026-12-01.
   "Approve followers": "Follower bestätigen",
   "Off: anyone can follow you at once and see your «Followers» posts. On: you accept each request.":
     "Aus: Jeder kann dir sofort folgen und deine Beiträge für «Follower» sehen. An: Du nimmst jede Anfrage selbst an.",

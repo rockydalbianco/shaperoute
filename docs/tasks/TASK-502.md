@@ -1,8 +1,12 @@
 # TASK-502 — Feed all'apertura e foto delle mappe
 
-**Stato**: In lavorazione — parte 0 (misura e domande); nessun codice
+**Stato**: Done (2026-12-02) — parte 0 (#1762, #1768, #1775), parte A
+(#1771) e parte B (#1782) in `main`, uscite con l'OTA 28; resta la prova
+sull'iPhone, vedi «Esito»
 **Fase**: 5 · **Branch**: `docs/TASK-502-part-0` (#1762),
-`docs/TASK-502-part-0-numbers`, poi `feat/TASK-502-...`
+`docs/TASK-502-part-0-numbers` (#1768), `docs/TASK-502-answer-1` (#1775),
+`feat/TASK-502-a-map-picture-files` (#1771), `feat/TASK-502-b-saved-feed`
+(#1782), `docs/TASK-502-closing`
 **ADR**: aggiunta ad ADR-0131 (nessun numero nuovo) · assegnata dal
 Coordinatore (fork 3), 2026-11-29
 
@@ -95,6 +99,34 @@ mappa), scorrimento di ~30 schede, Explore ~50 disegni (memoria), riapertura.
   0,62–0,79 s su una connessione nuova. Il Feed vero aspetta questo più il
   lavoro del server; nella misura il Feed finto risponde in ~0,1 s.
 
+### Numeri di dopo (2026-12-02, stessa build del codice dell'OTA 28)
+
+Copia staccata a `3e722ffd` (uguale a `601160d9` nei file del Feed), Expo
+Go `--no-dev --minify`, iPhone 17e simulato, carico 3–33. Il confronto
+giusto è sulla stessa build, coi file salvati e senza (tolti a mano dalla
+cache prima dell'apertura): la copia di prima si apriva in un altro modo e
+i suoi tempi assoluti non si sommano a questi. Feed finto senza rete in
+entrambi i casi.
+
+| Apertura (ms) | Prima scheda | Prima mappa | Pagina mappe | Foto fatte |
+|---|---|---|---|---|
+| senza file, 1 | 591 (dopo lo scheletro) | 2500 | aperta | 5 |
+| senza file, 2 | 552 (dopo lo scheletro) | 2395 | aperta | 5 |
+| coi file, 1 | 431 (Feed salvato a 382) | 431 | mai aperta | 0 |
+| coi file, 2 | 406 (Feed salvato a 358) | 406 | mai aperta | 0 |
+| coi file, 3 | 385 (Feed salvato a 339) | 385 | mai aperta | 0 |
+| 30 schede, senza file | 676 | 4132 (l'ultima a 7273) | aperta | 30 |
+| 30 schede, coi file | 460 | 460, tutte | mai aperta | 0 |
+
+- Riaperta l'app, **la prima mappa arriva con la prima scheda** (0,39–0,43
+  s invece di 2,4–2,5 s) e **nessuna foto si rifà**: la pagina delle mappe
+  non si apre neanche.
+- **Il Feed salvato si vede prima della risposta**, senza scheletro; sul
+  telefono vero la risposta aspetta anche la rete (0,6–0,8 s misurati il
+  2026-11-30), che con la pagina salvata non si vede più.
+- 30 foto erano 4,9 milioni di caratteri in memoria; ora sono file nella
+  cache, al massimo 300 o 30 MB.
+
 ## Proposta tecnica (confermata dai numeri)
 
 Due parti di codice, una PR ciascuna:
@@ -138,8 +170,29 @@ Due parti di codice, una PR ciascuna:
 ## Criteri di accettazione
 
 - [x] Parte 0: numeri di prima (simulatore) scritti qui (2026-12-01).
-- [ ] Riaperta l'app, le foto delle mappe già fatte non si rifanno.
-- [ ] Le foto in memoria e su disco hanno un tetto, coperto da test.
-- [ ] La pagina che scatta non si ricrea fra due ondate entro 30 s.
-- [ ] Numeri di dopo nel simulatore, stessi scenari.
-- [ ] Test deterministici dei file toccati verdi, `tsc` pulito.
+- [x] Riaperta l'app, le foto delle mappe già fatte non si rifanno.
+- [x] Le foto in memoria e su disco hanno un tetto, coperto da test.
+- [x] La pagina che scatta non si ricrea fra due ondate entro 30 s.
+- [x] Numeri di dopo nel simulatore, stessi scenari (2026-12-02).
+- [x] Test deterministici dei file toccati verdi, `tsc` pulito.
+
+## Scelte prese dall'agente su delega dell'utente
+
+- **Privacy: nessuna riga nuova** (d'accordo col Coordinatore, 2026-12-01):
+  il Feed salvato e le foto delle mappe sono una cache locale di ciò che
+  l'utente vede già, che non esce dal telefono e si cancella all'uscita,
+  al cambio d'account e coi dati dell'account.
+- Tetto delle foto a 300 e 30 MB (~120 KB l'una), 20 in memoria quando il
+  telefono non scrive; pagina tenuta 30 s; foto nella cache (il telefono
+  può vuotarla: si rifanno).
+
+## Esito
+
+Fatto. Le foto delle mappe sono file nella cache con un tetto, la pagina
+che le scatta resta 30 s, e il Feed mostra subito la prima pagina salvata
+dell'account (sì dell'utente alla domanda 1). **OTA 28** da `601160d9`
+(con #1771 e #1782, sì dell'utente al Coordinatore): produzione iOS
+`8deabf25-47d3-4a37-96d5-2df12f16d4e3` (runtime 8abaeb92), Android
+`ec59e2fb-a480-4b45-be1d-a08468b8d47e` (3e94d1b9). **Resta**: la prova
+sull'iPhone vero (riaprire l'app con rete lenta: Feed e mappe subito;
+uscire dall'account: niente Feed salvato al rientro di un altro).

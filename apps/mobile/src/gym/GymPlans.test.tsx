@@ -20,7 +20,6 @@ import { GymPlansSheet } from "./GymPlans";
 import { forgetPlans, mergePlans, planForToday, plansOf, workoutPlan } from "./plans";
 import { isoDate } from "./program";
 import { forgetPaceAsked } from "./runPace";
-import { SPORT_BADGES } from "./SportsDoor";
 import { loadSport } from "../settings/sport";
 import { useDrawDistance } from "../units/useDrawDistance";
 import { Alert, Text } from "react-native";
@@ -172,7 +171,11 @@ test("«New plan» is the guide: goal, days, the plan ready, the weeks, the name
   await fireEvent.press(screen.getByTestId("wizard-count-gym-2"));
   await fireEvent.press(screen.getByTestId("wizard-runs-1"));
   expect(screen.getByTestId("wizard-day-4")).toBeChecked();
-  expect(screen.getByTestId("wizard-day-2")).toHaveTextContent(SPORT_BADGES.run);
+  expect(
+    within(screen.getByTestId("wizard-day-2")).getByTestId("sport-icon-running", {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy();
   expect(screen.getByText("Full body A")).toBeOnTheScreen();
   expect(screen.getByText("Full body B")).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("wizard-next"));
@@ -285,7 +288,11 @@ test("a bodyweight plan with running: no kg, A and B, more reps and seconds (TAS
   expect(screen.getByTestId("wizard-day-1")).toHaveTextContent("A");
   expect(screen.getByTestId("wizard-day-3")).toHaveTextContent("B");
   expect(screen.getByTestId("wizard-day-5")).toHaveTextContent("A");
-  expect(screen.getByTestId("wizard-day-6")).toHaveTextContent(SPORT_BADGES.run);
+  expect(
+    within(screen.getByTestId("wizard-day-6")).getByTestId("sport-icon-running", {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy();
   await fireEvent.press(screen.getByTestId("wizard-next"));
   await fireEvent.press(screen.getByTestId("wizard-next"));
   await fireEvent.press(screen.getByTestId("wizard-next"));
@@ -354,8 +361,16 @@ test("toward 60 km by bike with bodyweight: the target, today, when, the ladder 
   // bike Tue and Sat.
   await fireEvent.press(screen.getByTestId("wizard-next"));
   expect(screen.getByTestId("wizard-count-bike-2")).toBeSelected();
-  expect(screen.getByTestId("wizard-day-2")).toHaveTextContent(SPORT_BADGES.bike);
-  expect(screen.getByTestId("wizard-day-6")).toHaveTextContent(SPORT_BADGES.bike);
+  expect(
+    within(screen.getByTestId("wizard-day-2")).getByTestId("sport-icon-cycling", {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy();
+  expect(
+    within(screen.getByTestId("wizard-day-6")).getByTestId("sport-icon-cycling", {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy();
   await fireEvent.press(screen.getByTestId("wizard-next"));
 
   // 4. When I'm ready: the plan counts its weeks.
@@ -393,6 +408,16 @@ test("toward 60 km by bike with bodyweight: the target, today, when, the ladder 
     "long",
   ]);
   expect(kept.program?.sessions[1].name).toBe("Easy ride · 16 km");
+  // «My plans»: the two days of the bike have its sign, the bodyweight days
+  // A, B, A as the guide; no «@» (TASK-510).
+  const program = screen.getByTestId("gym-plan-program");
+  expect(program).toHaveTextContent(/MATWBTFAS/);
+  expect(
+    within(program).getAllByTestId("sport-icon-cycling", {
+      includeHiddenElements: true,
+    }),
+  ).toHaveLength(2);
+  expect(program).not.toHaveTextContent(/@/);
 });
 
 test("a week written by hand, and a plan of before opened in the guide", async () => {
@@ -570,13 +595,25 @@ test("run days in the guide: «And running?», the week, the run's editor (TASK-
 
   // Two runs at first, on Tuesday and Saturday.
   expect(screen.getByTestId("wizard-runs-2")).toBeSelected();
-  expect(screen.getByTestId("wizard-day-2")).toHaveTextContent(SPORT_BADGES.run);
-  expect(screen.getByTestId("wizard-day-6")).toHaveTextContent(SPORT_BADGES.run);
+  expect(
+    within(screen.getByTestId("wizard-day-2")).getByTestId("sport-icon-running", {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy();
+  expect(
+    within(screen.getByTestId("wizard-day-6")).getByTestId("sport-icon-running", {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy();
   expect(screen.getByText("Easy run · 5 km")).toBeOnTheScreen();
   expect(screen.getByText("Long run · 8 km")).toBeOnTheScreen();
   // Saturday touched: rest; Sunday touched: the gym.
   await fireEvent.press(screen.getByTestId("wizard-day-6"));
-  expect(screen.getByTestId("wizard-day-6")).not.toHaveTextContent(SPORT_BADGES.run);
+  expect(
+    within(screen.getByTestId("wizard-day-6")).queryByTestId("sport-icon-running", {
+      includeHiddenElements: true,
+    }),
+  ).toBeNull();
   await fireEvent.press(screen.getByTestId("wizard-day-7"));
   expect(screen.getByTestId("wizard-day-7")).toBeChecked();
   await fireEvent.press(screen.getByTestId("wizard-day-7"));
@@ -622,9 +659,12 @@ test("run days in the guide: «And running?», the week, the run's editor (TASK-
     run: { kind: "easy", distance_m: 7500 },
   });
   expect(kept.program?.runner).toEqual({ pace_10k_s: 325, long_m: 14000 });
-  expect(screen.getByTestId("gym-plan-program")).toHaveTextContent(
-    new RegExp(SPORT_BADGES.run),
-  );
+  expect(
+    within(screen.getByTestId("gym-plan-program")).getAllByTestId(
+      "sport-icon-running",
+      { includeHiddenElements: true },
+    ).length,
+  ).toBeGreaterThan(0);
 });
 
 test("in Draw on a run day: the run of the week, and «Go to the run» turns to Run", async () => {

@@ -35,8 +35,9 @@ type Props = {
 
 /**
  * The button on another member's profile (TASK-211, ADR-0173): «Follow»
- * asks, and the other accepts or declines; «Requested» takes the request
- * back; «Following» stops, after asking. A request declined shows «Follow»
+ * follows at once when the other leaves «Approve followers» off (TASK-459,
+ * ADR-0370: the API answers `following`), else asks, and the other accepts
+ * or declines; «Requested» takes the request back; «Following» stops, after asking. A request declined shows «Follow»
  * again: nothing says it was declined.
  */
 export function FollowButton({

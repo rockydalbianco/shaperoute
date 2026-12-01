@@ -1831,8 +1831,8 @@ export const FR: Table = {
     "Tu as bloqué {user}. Tu peux le débloquer dans Personnes bloquées, dans Réglages.",
 
   // src/settings/NotificationsSetting.tsx, notificationFields.ts (TASK-262: push sent)
-  "Push notifications tell you at once about follow requests, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.":
-    "Les notifications push te préviennent tout de suite des demandes de suivi, des réactions, des commentaires et des identifications. Les Notifications par e-mail envoient les mêmes nouvelles dans un e-mail par jour au plus. E-mail en cas d'absence : un e-mail si tu n'ouvres pas MuW pendant 2 semaines.",
+  "Push notifications tell you at once about follow requests, new followers, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.":
+    "Les notifications push te préviennent tout de suite des demandes de suivi, des nouveaux abonnés, des réactions, des commentaires et des identifications. Les Notifications par e-mail envoient les mêmes nouvelles dans un e-mail par jour au plus. E-mail en cas d'absence : un e-mail si tu n'ouvres pas MuW pendant 2 semaines.",
   "Push notifications are off. Tap to turn them on.":
     "Les notifications push sont désactivées. Touche pour les activer.",
   "Notifications are off for MuW on this phone. Allow them in Settings to turn this on.":
@@ -3200,6 +3200,11 @@ export const FR: Table = {
   "This post is no longer available.": "Cette publication n'est plus disponible.",
   "🗺️ Post": "🗺️ Publication",
   // src/settings/PostLinksSetting.tsx (TASK-455 part E)
+  // «Approve followers» (TASK-459 part B): the name approved by the user on
+  // 2026-11-28, the note on 2026-12-01.
+  "Approve followers": "Approuver les abonnés",
+  "Off: anyone can follow you at once and see your «Followers» posts. On: you accept each request.":
+    "Éteint : tout le monde peut te suivre tout de suite et voir tes publications pour tes «Abonnés». Allumé : tu acceptes chaque demande.",
   "Links to my posts": "Liens vers mes publications",
   "People who see your «Everyone» posts can share a link to them. Anyone with the link sees the drawing on the map, your username, the title, the sport and the distance, even without MuW. Turn this off and the links stop working.":
     "Qui voit tes publications pour «Tout le monde» peut partager leur lien. Qui a le lien voit le dessin sur la carte, ton nom d'utilisateur, le titre, le sport et la distance, même sans MuW. Désactive-le et les liens cessent de fonctionner.",
@@ -4129,4 +4134,25 @@ export const FR: Table = {
   "Not signed: competitions and online contests may not accept it.":
     "Non signé : les compétitions et les classements en ligne peuvent le refuser.",
   "This IGC file has no track points.": "Ce fichier IGC n'a aucun point de trace.",
+  // src/air/FlightAnalysisPage.tsx, src/air/FlightCharts.tsx (TASK-479 part F3b: approved by the user on 2026-11-28)
+  "Flight analysis": "Analyse du vol",
+  "Altitude · Vario · Speed": "Altitude · Vario · Vitesse",
+  "XC score": "Score XC",
+  "{points} pt": "{points} pts",
+  "Free distance": "Distance libre",
+  "Flat triangle": "Triangle plat",
+  "FAI triangle": "Triangle FAI",
+  closed: "fermé",
+  "Calculated on your phone · not an official score":
+    "Calculé sur le téléphone · pas un score officiel",
+  Thermals: "Thermiques",
+  "{percent} of the time in thermals": "{percent} du temps en thermique",
+  "Best climb": "Meilleure montée",
+  "Average climb": "Montée moyenne",
+  "In · Out": "Entrée · Sortie",
+  Glides: "Transitions",
+  "Same takeoff": "Même décollage",
+  "This flight · Average · Best": "Ce vol · Moyenne · Meilleur",
+  "Full analysis for flights recorded from this version or imported from IGC":
+    "Analyse complète pour les vols enregistrés depuis cette version ou importés d'un IGC",
 };

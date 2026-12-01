@@ -16,7 +16,7 @@ import { sessionOn } from "./program";
 import { dayLetter } from "./proposal";
 import { runTitle } from "./runDay";
 import { setsLabel } from "./SessionEditor";
-import { SPORT_BADGES, sportOfSession } from "./SportsDoor";
+import { planSportWord, sportOfSession } from "./SportsDoor";
 
 /** The exercises the card lists; «+ 2 more» for the others. */
 export const SHOWN_ITEMS = 3;
@@ -57,7 +57,7 @@ export function comingTitle(program: GymProgram, coming: Coming, now: Date): str
     session.run !== undefined
       ? t("Run")
       : session.outing !== undefined
-        ? SPORT_BADGES[sportOfSession(session)]
+        ? planSportWord(sportOfSession(session))
         : dayLetter(program.sessions, session.day);
   return `${when} · ${what}`;
 }

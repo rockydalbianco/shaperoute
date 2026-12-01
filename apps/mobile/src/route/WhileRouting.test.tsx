@@ -3,7 +3,7 @@ import imageRequest from "@shaperoute/shared-types/fixtures/image-route-request.
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import { cardMapsCredit } from "../explore/RouteCard";
-import { forgetFeedMaps } from "../feed/FeedMaps";
+import { forgetFeedMaps, KEEP_PAGE_MS } from "../feed/FeedMaps";
 import { SAMPLE_FEED, type SamplePost } from "../feed/sampleFeed";
 import { bearingOf } from "../map/turnedMap";
 import { RouteOutcome } from "./RoutePanel";
@@ -226,7 +226,8 @@ test("the maps are taken one card after the other, by one page loaded once", asy
   expect(
     screen.getAllByTestId("feed-map", { includeHiddenElements: true }),
   ).toHaveLength(shown.length);
-  // All taken: the page goes.
+  // All taken: the page goes, once it has waited for more (TASK-502).
+  await act(() => jest.advanceTimersByTimeAsync(KEEP_PAGE_MS));
   expect(
     screen.queryByTestId("feed-map-page", { includeHiddenElements: true }),
   ).toBeNull();

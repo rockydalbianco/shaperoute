@@ -63,11 +63,16 @@ test("a sport that counts no calories has no calories tile to add", () => {
   expect(kindsFor(GYM)).not.toContain("calories");
 });
 
-test("the colours follow the theme by place; calories stay red; one's own wins", () => {
+test("each tile has its theme's colour, moved or not; calories stay red; one's own wins", () => {
   const layout = defaultLayout(RUN);
   expect(swatchAt(layout, 0)).toBe("violet");
   expect(swatchAt(layout, 1)).toBe("teal");
-  expect(swatchAt(layout, 6)).toBe("violet");
+  // The climb is not the distance's violet.
+  expect(swatchAt(layout, 6)).toBe("teal");
+  // Moved first, the time keeps its lime and the distance its violet.
+  const moved = moveTile(layout, 4, 0);
+  expect(swatchAt(moved, 0)).toBe("lime");
+  expect(swatchAt(moved, 1)).toBe("violet");
   const calories = layout.tiles.findIndex((tile) => tile.kind === "calories");
   expect(swatchAt(layout, calories)).toBe("red");
   expect(swatchAt(recolorTile(layout, 0, "mint"), 0)).toBe("mint");

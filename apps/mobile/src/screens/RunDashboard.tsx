@@ -554,6 +554,7 @@ function DataPage({
   const [layout, setLayout] = useTileLayout(sport, has);
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
   // The page closed, the tiles are left as they are.
   if (!open && editing) {
     setEditing(false);
@@ -646,7 +647,7 @@ function DataPage({
           // A swipe sideways is the page's, not a scroll.
           directionalLockEnabled
           // A tile dragged is not taken by the scroll (TASK-528).
-          canCancelContentTouches={!editing}
+          scrollEnabled={!dragging}
           showsVerticalScrollIndicator={false}
         >
           {editing && (
@@ -674,6 +675,7 @@ function DataPage({
             onEdit={setEditing}
             selected={selected}
             onSelect={setSelected}
+            onDragging={setDragging}
           />
           {!editing && (
             <Pressable

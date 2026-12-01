@@ -70,10 +70,15 @@ type Props = {
   /** The tile chosen while editing, by its place. */
   selected: number | null;
   onSelect: (index: number | null) => void;
+  /** A tile is being dragged: the page's scroll holds still meanwhile. */
+  onDragging?: (on: boolean) => void;
 };
 
 /** How far a finger moves before a held tile is dragged, in points. */
 const DRAG_FROM = 6;
+const NO_DRAGGING = () => {};
+/** How far in from the page the grid is while editing, in points. */
+const EDIT_INSET = space.sm;
 /** How long a tile is held to start editing, in milliseconds. */
 export const HOLD_TO_EDIT_MS = 450;
 
@@ -87,11 +92,15 @@ export function RunTiles({
   onEdit,
   selected,
   onSelect,
+  onDragging = NO_DRAGGING,
 }: Props) {
   const [width, setWidth] = useState(0);
   // Where each tile is in the grid, by its place: where a dragged one lands.
   const frames = useRef<(LayoutRectangle | undefined)[]>([]);
-  const half = width > 0 ? (width - space.sm) / 2 : undefined;
+  // Editing, the grid is drawn a little in from the page's edges, so the
+  // «−» of each tile, out of its corner as on iOS, is not cut.
+  const inner = width - (editing ? 2 * EDIT_INSET : 0);
+  const half = width > 0 ? (inner - space.sm) / 2 : undefined;
   const zone = useHeartZone(bpm);
 
   const onFrame = useCallback((index: number, frame: LayoutRectangle) => {
@@ -121,7 +130,7 @@ export function RunTiles({
 
   return (
     <View
-      style={styles.grid}
+      style={[styles.grid, editing && styles.gridEditing]}
       testID="run-tiles"
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
@@ -137,7 +146,7 @@ export function RunTiles({
             kind={tile.kind}
             name={kindName(tile.kind, numbers)}
             size={tile.size}
-            width={tile.size === "small" ? half : width || undefined}
+            width={tile.size === "small" ? half : width > 0 ? inner : undefined}
             value={value}
             zone={tile.kind === "heart" ? zone : null}
             route={tile.kind === "route" ? route : undefined}
@@ -156,6 +165,7 @@ export function RunTiles({
               onChange(removeTile(layout, index));
             }}
             onDrop={onDrop}
+            onDragging={onDragging}
             onAction={(name) => {
               if (name === "earlier") {
                 onChange(moveTile(layout, index, index - 1));
@@ -210,6 +220,7 @@ type TileProps = {
   /** Let go at `x`, `y` of the grid after a drag. */
   onDrop: (index: number, x: number, y: number) => void;
   onAction: (name: string) => void;
+  onDragging: (on: boolean) => void;
 };
 
 function TileView({
@@ -230,12 +241,16 @@ function TileView({
   onRemove,
   onDrop,
   onAction,
+  onDragging,
 }: TileProps) {
   const reduce = useReduceMotion();
   const [frame, setFrame] = useState<LayoutRectangle | null>(null);
   const [drag] = useState(() => new Animated.ValueXY());
   const [wobble] = useState(() => new Animated.Value(0));
   const [dragging, setDragging] = useState(false);
+  // The hold that starts editing: the finger lifted after it is not a tap
+  // that would choose the tile again, or let it go.
+  const held = useRef(false);
 
   // Editing, the tiles wobble as iOS's do; not with «Reduce Motion».
   useEffect(() => {
@@ -259,12 +274,16 @@ function TileView({
       PanResponder.create({
         onMoveShouldSetPanResponder: (_event, { dx, dy }) =>
           editing && Math.hypot(dx, dy) > DRAG_FROM,
-        onPanResponderGrant: () => setDragging(true),
+        onPanResponderGrant: () => {
+          setDragging(true);
+          onDragging(true);
+        },
         onPanResponderMove: Animated.event([null, { dx: drag.x, dy: drag.y }], {
           useNativeDriver: false,
         }),
         onPanResponderRelease: (_event, { dx, dy }) => {
           setDragging(false);
+          onDragging(false);
           drag.setValue({ x: 0, y: 0 });
           if (frame !== null) {
             onDrop(
@@ -276,12 +295,13 @@ function TileView({
         },
         onPanResponderTerminate: () => {
           setDragging(false);
+          onDragging(false);
           drag.setValue({ x: 0, y: 0 });
         },
         // A drag under way is not given to the page's swipe or its scroll.
         onPanResponderTerminationRequest: () => false,
       }),
-    [drag, editing, frame, index, onDrop],
+    [drag, editing, frame, index, onDrop, onDragging],
   );
 
   const rotate = wobble.interpolate({
@@ -310,9 +330,29 @@ function TileView({
       <Animated.View style={{ transform: [{ rotate }] }}>
         <Pressable
           testID={`run-tile-${kind}`}
-          onLongPress={editing ? undefined : onHold}
+          onLongPress={
+            editing
+              ? undefined
+              : () => {
+                  held.current = true;
+                  onHold();
+                }
+          }
           delayLongPress={HOLD_TO_EDIT_MS}
-          onPress={editing ? onPress : undefined}
+          onPressIn={() => {
+            held.current = false;
+          }}
+          onPress={
+            editing
+              ? () => {
+                  if (held.current) {
+                    held.current = false;
+                    return;
+                  }
+                  onPress();
+                }
+              : undefined
+          }
           accessibilityRole={editing ? "button" : undefined}
           accessibilityState={editing ? { selected: chosen } : undefined}
           accessibilityLabel={spoken}
@@ -413,6 +453,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: space.sm,
+  },
+  gridEditing: {
+    padding: EDIT_INSET,
   },
   place: {
     minHeight: MIN_TAP_SIZE,

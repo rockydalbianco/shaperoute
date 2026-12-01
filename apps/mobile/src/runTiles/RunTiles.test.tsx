@@ -126,6 +126,20 @@ test("held, the tiles edit: theme, size, colour, remove, add, done", async () =>
   ).toBeNull();
 });
 
+test("the finger lifted after the hold leaves the tile chosen", async () => {
+  await render(<Page />);
+  const time = screen.getByTestId("run-tile-time");
+  await fireEvent(time, "pressIn");
+  await fireEvent(time, "longPress");
+  // Some phones send the lift as a press: it is not a second tap.
+  await fireEvent.press(screen.getByTestId("run-tile-time"));
+  expect(screen.getByTestId("run-tile-chosen")).toHaveTextContent(/Time/);
+  // A real tap after it does let it go.
+  await fireEvent(screen.getByTestId("run-tile-time"), "pressIn");
+  await fireEvent.press(screen.getByTestId("run-tile-time"));
+  expect(screen.queryByTestId("run-tile-chosen")).toBeNull();
+});
+
 test("editing, the tiles with no number now are there to move or remove", async () => {
   await render(<Page />);
   await fireEvent(screen.getByTestId("run-tile-time"), "longPress");

@@ -97,18 +97,38 @@ export function defaultLayout(sport: TileSport): TileLayout {
   };
 }
 
+/**
+ * Where each tile takes its theme's colour from: its own place in the
+ * theme, not its place on the page, so a tile moved keeps its colour and
+ * the others keep theirs. Tiles never on the same page share a place (the
+ * climb and the paddler's and swimmer's paces).
+ */
+const THEME_PLACE: Record<TileKind, number> = {
+  distance: 0,
+  route: 1,
+  paceNow: 2,
+  paceAvg: 3,
+  time: 4,
+  lastSplit: 5,
+  heart: 6,
+  climb: 7,
+  pace500: 7,
+  pace100: 7,
+  calories: 8,
+};
+
 /** The colour of the tile at `index`: its own, or the calories' red, or
- * the theme's for its place. */
+ * its colour in the theme. */
 export function swatchAt(layout: TileLayout, index: number): RunTileSwatch {
   const tile = layout.tiles[index];
   if (tile?.swatch !== undefined) {
     return tile.swatch;
   }
-  if (tile?.kind === "calories") {
+  if (tile === undefined || tile.kind === "calories") {
     return "red";
   }
   const colours: readonly RunTileSwatch[] = runTileThemes[layout.theme];
-  return colours[index % colours.length];
+  return colours[THEME_PLACE[tile.kind] % colours.length];
 }
 
 /** `from` taken out and put back at `to`. */

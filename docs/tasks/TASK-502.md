@@ -107,23 +107,33 @@ Due parti di codice, una PR ciascuna:
   tenuta viva 30 s dopo l'ultima foto. Coda in ordine di schermo: una
   scheda smontata prima dello scatto esce dalla coda. Le foto si cancellano
   coi dati dell'account (mostrano dove corre chi si segue).
-- **B — Feed salvato** (solo se l'utente dice sì alla domanda 1): prima
-  pagina di ogni scheda su disco per account, mostrata subito, sostituita
-  quando arriva quella nuova; cancellata coi dati dell'account
-  (`forgetPhoneDataOf`, ADR-0406).
+- **B — Feed salvato** (sì dell'utente alla domanda 1, 2026-12-01): prima
+  pagina di ogni scheda («All», «Following») nella cache per l'account
+  entrato, mostrata subito all'apertura e sostituita quando arriva quella
+  nuova. Finché è quella salvata non legge la pagina dopo (il cursore può
+  essere vecchio); se la pagina nuova non arriva resta quella salvata, come
+  per un «tira giù» che non arriva. Cancellata quando l'account esce
+  (`useFeed` vede la sessione finire), quando entra un altro account, e coi
+  dati dell'account (`forgetPhoneDataOf`, ADR-0406). Deciso dall'agente su
+  delega dell'utente: i dettagli dopo il sì.
 
 ## Domande di prodotto
 
 1. Feed salvato e mostrato subito all'apertura, per l'account entrato e
    cancellato all'uscita o al cambio d'account (per un attimo può
-   comparire un post appena cancellato o nascosto). — *in attesa*
+   comparire un post appena cancellato o nascosto). — **Sì, come
+   proposto** (utente, 2026-12-01).
 
 ## File toccati
 
-Da mandare al Coordinatore prima del codice. Bozza:
-`feed/useFeed.ts`, `feed/FeedMaps.tsx` (+ test), file nuovi in `feed/`;
-`account/phoneOwners.ts` se il Feed salvato si cancella con i dati
-dell'account.
+- Parte A (#1771, via del Coordinatore): `feed/FeedMaps.tsx`,
+  `feed/FeedMaps.test.tsx`, `feed/mapPictureFiles.ts` (+ test, nuovi),
+  `account/phoneOwners.ts` (+ test); in più, solo test e col via del
+  Coordinatore, `route/WhileRouting.test.tsx` e `tabs/TabShellMaps.test.tsx`
+  (la pagina resta 30 s: i timer finti avanzano di `KEEP_PAGE_MS`).
+- Parte B (lista mandata al Coordinatore, in attesa del via):
+  `feed/useFeed.ts`, `feed/useFeed.test.tsx`, `feed/savedFeed.ts` (+ test,
+  nuovi), `account/phoneOwners.ts` (+ test), dopo il merge di A.
 
 ## Criteri di accettazione
 

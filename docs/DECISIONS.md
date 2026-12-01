@@ -649,8 +649,57 @@ lasciando le righe d'indice.
 - ADR-0370 — «Segui subito» (TASK-459): un interruttore dell'account, «Approve followers»; spento si segue subito, acceso la richiesta come oggi; parte spento, acceso per gli account di oggi con almeno un post «Followers»; spegnerlo accetta le richieste in attesa; notifica nuova `new_follower` · 2026-11-28 · Accettata
 - ADR-0415, aggiunta F (TASK-520) — Il video di una routine di stretching è una scena fatta coi disegni che la pagina del video della corsa sa già fare (linee, punti, riquadri, parole): la pagina non si tocca; ogni esercizio una volta sola, 3 secondi che scendono fino a 1,5; si apre dalla pagina della categoria, senza testi nuovi; niente esce dal telefono · 2026-11-28 · Attiva
 - ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
+- ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
 
 ## Voci nuove
+
+## ADR-0131, aggiunta (TASK-502) — Foto delle mappe e prima pagina del Feed restano sul telefono
+
+**Stato**: Attiva · 2026-12-02 · TASK-502 (O12 della lettura del codice
+del 2026-11-23, approvata dall'utente). Il Feed salvato è una **scelta
+dell'utente** («Sì, come proponi», 2026-12-01); il resto deciso
+dall'agente su delega dell'utente, la lista dei file approvata dal
+Coordinatore.
+
+**Contesto**: ADR-0131 teneva le foto delle mappe in memoria per tutta la
+vita dell'app, senza tetto («serve un tetto alle foto in memoria»), e
+smontava la pagina che le scatta appena finita la coda. Misura nel
+simulatore (2026-12-01): la pagina impiega 2,3–3,6 s solo per essere
+pronta, la prima mappa arriva 3,2–4 s dopo la prima scheda a ogni
+apertura, 30 foto sono 4,9 milioni di caratteri in memoria. Il Feed non
+era salvato: a ogni apertura lo scheletro, poi la rete.
+
+**Decisione**:
+- Ogni foto è un **file JPEG nella cache** dell'app
+  (`feed/mapPictureFiles.ts`, cartella `map-pictures`, con un indice),
+  letto da `Image` per indirizzo. **Tetto**: 300 foto o 30 MB, escono le
+  meno usate; se il telefono non scrive, al massimo 20 in memoria. Il
+  telefono può vuotare la cache: la foto si rifà.
+- La **pagina che scatta resta 30 s** dopo l'ultima foto
+  (`KEEP_PAGE_MS`); una scheda che esce dallo schermo prima della sua foto
+  la toglie dalla coda; una pagina che non carica MapLibre va via subito.
+- La **prima pagina di «All» e «Following»** è salvata nella cache per
+  l'account (`feed/savedFeed.ts`) e mostrata subito; quella letta ora la
+  sostituisce. Finché è quella salvata non si legge la pagina dopo (il
+  cursore può essere vecchio); se la prima lettura non arriva resta quella
+  salvata, come per un «tira giù» che non arriva.
+- Foto e Feed salvato si **cancellano** all'uscita dall'account (`useFeed`
+  vede la sessione finire), con l'arrivo di un altro account (il Feed di un
+  altro non si mostra mai) e coi dati dell'account (`forgetPhoneDataOf`,
+  ADR-0406): una mappa mostra dove corre chi si segue.
+- **Privacy**: nessuna riga nuova, d'accordo col Coordinatore: è una cache
+  locale di ciò che l'utente vede già, e non esce dal telefono.
+
+**Scartate**: la foto come data URL su disco (più grande di un terzo e da
+leggere tutta); la pagina sempre viva (WebGL e memoria anche senza foto da
+fare); salvare anche le pagine dopo la prima (il cursore invecchia).
+
+**Conseguenze**: nel simulatore (2026-12-02, stessa build coi file e
+senza) la prima mappa riaprendo l'app passa da 2,4–2,5 s a 0,39–0,43 s,
+con 30 schede tutte le mappe a 0,46 s invece di 7,3 s, e nessuna foto si
+rifà; il Feed salvato si vede prima della risposta del server. Uscito con
+l'OTA 28. I file toccati in `route/WhileRouting.test.tsx` e
+`tabs/TabShellMaps.test.tsx` sono solo test (la pagina resta 30 s).
 
 ## ADR-0424 — La pagina «Data» della corsa a riquadri colorati e personalizzabili
 

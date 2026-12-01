@@ -1159,7 +1159,10 @@ barra qui sopra, e lo swipe è quello qui sopra.
   linea; finché non arriva la scheda è la linea sul fondo scuro, e senza
   rete resta così. In basso a destra di ogni mappa il credito,
   «OpenFreeMap © OpenMapTiles / Data from OpenStreetMap», in due
-  righe. Le foto fatte restano finché l'app è aperta.
+  righe. Le foto fatte restano sul telefono fra un'apertura e l'altra
+  (TASK-502): riaperta l'app, la mappa arriva con la scheda. Anche la prima
+  pagina del Feed resta, per l'account entrato, e si vede subito mentre
+  quella nuova arriva; uscendo dall'account se ne vanno.
 - **«Explore»** chiede i suoi percorsi all'API la prima volta che ci si
   arriva, non all'apertura dell'app; tornandoci l'elenco è ancora lì. Non
   ha più «←»: per tornare c'è lo swipe, o il nome «Draw».

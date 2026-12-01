@@ -9,6 +9,7 @@ import { apiUrl } from "../api/apiUrl";
 import { OfflineMapsSetting } from "../engine/OfflineMapsSetting";
 import { GearSetting } from "../gear/GearSetting";
 import { t } from "../i18n";
+import { ApproveFollowersSetting } from "../settings/ApproveFollowersSetting";
 import { BodySetting } from "../settings/BodySetting";
 import { EmailSetting } from "../settings/EmailSetting";
 import { FeedbackSetting } from "../settings/FeedbackSetting";
@@ -170,6 +171,8 @@ export function SettingsPage({
             <Vo2MaxSetting account={account} />
             {/* Whether the links to one's posts work, kept by the API (TASK-455). */}
             <PostLinksSetting account={account} />
+            {/* Whether a follow waits for a yes, kept by the API (TASK-459). */}
+            <ApproveFollowersSetting account={account} />
             <ToneSetting />
             {/* MuW Style is advertising: it can be turned off (TASK-384). */}
             <StyleSetting />

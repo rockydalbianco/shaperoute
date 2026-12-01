@@ -9,7 +9,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "27 novembre 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "29 novembre 2026";
+const PRIVACY_UPDATED = "1 dicembre 2026";
 
 const help: AboutDocument = {
   title: "Come funziona MuW",
@@ -359,6 +359,7 @@ const privacy: AboutDocument = {
         "Se qualcuno ti tagga nel post di una corsa e tu hai registrato la stessa corsa nello stesso momento, e la tua corsa è visibile a quella persona, può mettere la tua traccia in un video «Insieme». La tua linea si muove al tuo passo vero, con le tue pause, dalla prima partenza all'ultimo arrivo: chi vede il video vede quanto andavi veloce, ma non l'ora né la data. Metti la tua corsa su «Solo io» e non si può più usare; un video già fatto resta com'è.",
         "Chi può vedere una tua corsa può anche seguirla con «Parti» e salvarne la stessa traccia come file GPX, senza orari.",
         "Un post per «Tutti» si può aprire anche con un link. Tu, o qualunque iscritto che vede il post, potete condividerne il link, e chi ha il link vede su una pagina web il disegno sulla mappa, il tuo nome utente, il titolo, lo sport e la distanza, anche senza MuW: mai le tue foto, i commenti o i tuoi orari. Ai motori di ricerca è chiesto di non elencare queste pagine. Spegni «Link ai miei post» in Impostazioni e nessun link ai tuoi post funziona più. Un post per «Follower» o «Solo io» non ha mai un link.",
+        "Qualunque iscritto che può vedere uno dei tuoi post, per «Tutti» o per «Follower», può farne una sua foto con sopra il tuo disegno, il tuo nome utente, la distanza e il tempo, e condividerla fuori da MuW. La foto si fa sul suo telefono e non arriva mai a noi; una volta condivisa, segue le regole dell'app che la riceve. Spegni «Foto delle mie attività» in Impostazioni e nessun altro potrà più farne dai tuoi post; le foto già condivise restano dove sono state mandate.",
         "Una foto che pubblichi può avere dentro l'immagine il disegno della tua corsa. È lo stesso disegno che mostra il Feed.",
         "Per una giornata di sci, il nostro server confronta la traccia salvata con gli impianti e le piste di OpenStreetMap, che tiene da sé, per scrivere quali hai preso e quante volte. I nomi compaiono nel post, per chi può vederlo. Niente va a un altro servizio.",
         "Sulle foto che pubblichi puoi segnare i capi che indossi: cos'è ognuno, la marca e, se vuoi, il modello e il link a un negozio. Li vede chi vede la foto. Se la corsa torna «Solo io», lasciano il nostro server con le sue foto e restano su questo telefono.",

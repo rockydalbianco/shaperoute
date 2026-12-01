@@ -185,7 +185,7 @@ test("the notifications are three switches kept in the account, email and push o
   // The page says what push and the emails send (TASK-262, TASK-284).
   expect(
     screen.getByText(
-      "Push notifications tell you at once about follow requests, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.",
+      "Push notifications tell you at once about follow requests, new followers, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.",
     ),
   ).toBeOnTheScreen();
   // The phone allows them when asked (the mock of expo-notifications).

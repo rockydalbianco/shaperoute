@@ -642,6 +642,7 @@ lasciando le righe d'indice.
 - ADR-0420 — Il pannello degli sport più fitto (TASK-512): caselle piccole tre per riga con le famiglie, la riga del modo solo per VoiceOver, nessun «ultimi usati»; in «Settings» una riga «Sport» che apre lo stesso pannello (`settings/SportMenu.tsx`) · 2026-11-27 · Attiva
 - ADR-0421 — Una modalità per ogni sport senza «Disegna» (TASK-526): Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo con la barra Home · Oggi · [pagina dello sport] · Explore · Profilo; Explore e Home restano; ogni sport entra nel suo modo con la parte che disegna le sue pagine · 2026-11-29 · Proposta
 - ADR-0422 — La traccia gialla sopra una foto (TASK-525): sui propri post e su quelli degli amici, «Everyone» e «Followers», con «@nome», distanza, tempo e marchio MuW; la foto si compone sul telefono e non va al server; un interruttore dell'account «Photos of my activities», acceso all'inizio, la nasconde sui propri post (`users.track_photos`) · 2026-11-29 · Proposta
+- ADR-0423 — L'app per Wear OS (TASK-527): Kotlin + Compose, come l'Apple Watch anche senza telefono e per tutti gli sport, gli stessi messaggi e fixture di ADR-0314 con un nucleo Kotlin puro, il ponte del telefono come modulo Expo sul Data Layer, la mappa solo linea e posizione, una build Android sua dopo il taglio nativo, prove nell'emulatore · 2026-12-01 · Proposta
 - ADR-0417, precisazione (TASK-523) — La barra delle schede resta il vetro di 469, senza colore di sezione: l'utente ha tolto la capsula colorata dopo averla vista nel simulatore; il colore di sezione sta solo nel contenuto delle pagine · 2026-11-27 · Attiva
 - ADR-0388, aggiunta F (TASK-479) — Dopo il volo: una copia completa di ogni volo resta solo sul telefono (il server non ha orari né quote); «Analisi del volo» con punteggio XC «non ufficiale», termiche, planate, stesso decollo, export IGC/GPX; import IGC con gli altri file (supera TASK-305 E); il Feed col vario e tre numeri dopo un campo nuovo sul server; la miniatura 3D no (1,3–4,2 s a freddo), il Feed resta 2D · 2026-11-28 · Attiva
 - ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro: 3:1 come forme in ogni tono, 4,5:1 come scritte solo nel tono scuro; dove non reggono come scritte il nome del gruppo è nel colore del testo (`inkOn`, tutte le sezioni insieme) · 2026-11-27 · Attiva
@@ -650,6 +651,60 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0423 — L'app per Wear OS: come l'Apple Watch, in Kotlin, con gli stessi messaggi
+
+**Stato**: Proposta · 2026-12-01 · TASK-527. Scelte di prodotto
+dell'utente (punti 1, 2, 3, 4, 7); il resto deciso dall'agente su delega
+dell'utente.
+
+**Contesto**: l'utente vuole MuW su Garmin «e altri orologi»; l'Apple
+Watch ha già la sua app (ADR-0314). Tra «Send to watch», Connect IQ,
+Wear OS e il collegamento all'account Garmin ha scelto **Wear OS**. Wear
+OS si accoppia solo con telefoni Android; React Native non gira
+sull'orologio; Expo non ha una ricetta per Wear OS.
+
+**Decisione**:
+1. **Come l'Apple Watch** (utente): anche senza telefono, tutti gli sport;
+   percorsi già decisi al polso, guida, GPS e battito dell'orologio,
+   traccia al telefono quando torna vicino. L'orologio non disegna
+   percorsi.
+2. **App nativa Kotlin + Compose for Wear OS**, Wear OS 4+, `targetSdk`
+   35, 64 bit; allenamento con **Health Services** e **Ongoing Activity**;
+   il collegamento con **play-services-wearable** (utente: le quattro
+   dipendenze approvate).
+3. **Una build Android sua** (utente), dopo il prossimo taglio nativo:
+   il modulo dell'orologio entra con un plugin di configurazione spento
+   finché la build non è pronta.
+4. **La mappa al polso** (utente): solo linea, punto e parte fatta in un
+   `Canvas`, senza tessere né chiavi.
+5. **Un nucleo Kotlin puro** (`WearCore`) con stato, messaggi e guida,
+   legato al TypeScript e allo Swift dagli **stessi fixture JSON**;
+   **gli stessi messaggi** versionati di ADR-0314 A1, così il telefono non
+   distingue i due orologi.
+6. **Il ponte sul telefono** è un modulo Expo locale Android con gli stessi
+   metodi di `WatchNative` (`watchLink.ts`) sul Data Layer; l'allenamento
+   in Health Connect lo scrive il telefono.
+7. **Prove nell'emulatore** (utente: nessun dispositivo Android); prima
+   della revisione su Play l'utente decide se pubblicare provato solo lì.
+
+**Alternative**:
+- **«Send to watch»** (corso FIT/GPX a Garmin Connect e alle altre app),
+  **Connect IQ**, **il collegamento all'account Garmin**: non scelte ora,
+  altri task se l'utente li vuole.
+- **Kotlin Multiplatform per Swift e Kotlin**: una copia in meno, ma
+  riscrive l'orologio Apple già in produzione; scartata.
+- **Google Maps SDK al polso**: chiave, una libreria in più, vuota senza
+  rete; scartata dall'utente per ora.
+
+**Conseguenze**: tre copie della logica di guida (TypeScript, Swift,
+Kotlin) legate dai fixture; il Mac ha bisogno di JDK e SDK Android (sul
+disco T9); l'app Android e quella dell'orologio vanno firmate con la stessa
+chiave; ogni correzione all'orologio vuole una build e una revisione su
+Play; GPS vero, batteria e vibrazioni restano non provati senza un
+orologio vero.
+
+---
 
 ## ADR-0422 — La traccia gialla sopra una foto, da condividere fuori dall'app
 

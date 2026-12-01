@@ -136,7 +136,7 @@ export function NotificationsSetting({ user, account }: Props) {
       )}
       <Text style={styles.note}>
         {t(
-          "Push notifications tell you at once about follow requests, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.",
+          "Push notifications tell you at once about follow requests, new followers, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.",
         )}
       </Text>
       {problem !== null && <Text style={styles.problem}>{problem}</Text>}

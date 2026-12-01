@@ -4877,6 +4877,35 @@ Tipi in `shared-types` (`PostLink`, `PostLinksSwitch`, `POST_LINK_PAGE`, e
   solo allora. Un'app di prima ignora il campo; un'API di prima non lo ha
   (nessun link).
 
+### Track photos (TASK-525 parte A, ADR-0422)
+
+La foto con la linea gialla sopra, da condividere fuori dall'app: la fa il
+telefono di chi la condivide, con la linea, lo `username` dell'autore, la
+distanza e il tempo che il disegno già mostra. **Il server non riceve
+niente della foto**: tiene solo il consenso dell'autore. Tipi in
+`shared-types` (`TrackPhotosSwitch` e `track_photo` nei disegni); il codice
+in `track_photos.py`, la condizione in `drawings.TRACK_PHOTO_SQL`, la
+migrazione `0092_track_photos.sql` (`DATABASE.md`).
+
+| Endpoint | Account | Cosa | Risposta |
+|---|---|---|---|
+| `GET /me/track-photos` | sì | «Photos of my activities» | `200` `{ "track_photos": true }` |
+| `PUT /me/track-photos` | sì | lo accende o lo spegne, corpo `{ "track_photos": false }` | `200` lo stesso corpo, `422` |
+
+- **«Photos of my activities»** (`users.track_photos`) è **acceso
+  all'inizio**, anche per gli account di prima (scelta dell'utente del
+  2026-11-29). È un interruttore a sé: «Links to my posts» non lo tocca.
+- **`track_photo`** è in tutto quello che un iscritto vede di un disegno
+  (`GET /feed`, `GET /users/{id}/drawings`, `GET /drawings/{id}`, la
+  ricerca, i concorsi, i gruppi): vero quando il disegno ha una linea, non
+  è nascosto e il suo autore, non nascosto, lascia l'interruttore acceso.
+  Vale per **«Everyone» e per «Followers»**: chi vede il disegno lo decide
+  la regola di ogni elenco, non questo campo. L'app offre la foto sul
+  disegno di un altro solo allora; sul proprio, sempre.
+- **Compatibilità**: un campo in più, `false` di default. Un'app di prima
+  lo ignora; un'API di prima non lo ha (l'app non offre la foto sui
+  disegni degli altri).
+
 ### Shape game (TASK-296, ADR-0255)
 
 Il gioco delle forme, parte A: che cosa vale una corsa salvata e le forme

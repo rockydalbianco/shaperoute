@@ -17,6 +17,7 @@ import {
   REPLAY_TICK_MS,
   replayStartMs,
   thermalFeatures,
+  TILT_ZOOM_OUT,
 } from "./analysisMapPage";
 import { analysisOf } from "./flightAnalysis";
 import { type FlightFix, flightFixesOf } from "./flightArchive";
@@ -174,6 +175,9 @@ function runPage() {
     setTerrain(value: unknown) {
       terrain = value;
     }
+    getZoom() {
+      return 12;
+    }
     fitBounds(...args: unknown[]) {
       fits.push(args);
     }
@@ -258,7 +262,7 @@ describe("the page", () => {
       flight.bounds,
       { padding: FIT_PADDING_PX, duration: 0 },
     ]);
-    expect(page.eases[0]).toMatchObject({ pitch: PITCH_3D });
+    expect(page.eases[0]).toMatchObject({ pitch: PITCH_3D, zoom: 12 - TILT_ZOOM_OUT });
   });
 
   it("moves the pilot, shown once, turned their way", () => {

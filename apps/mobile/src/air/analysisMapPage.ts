@@ -25,8 +25,8 @@ import type { XcScore } from "./xcScore";
  * flight already flown. It draws:
  * - the hills in 3D (the app's terrain), the whole flight in view, tilted;
  * - the track in the colours of the climb, the flight map's scale;
- * - the XC score (F2): its legs, a triangle's gap dashed, the turnpoints
- *   numbered;
+ * - the XC score (F2): its legs in the text's colour (the track has the
+ *   yellow), a triangle's gap dashed, the turnpoints numbered;
  * - each thermal with its average climb, numbers only;
  * - the take-off, and the pilot as an arrow at the time of the cursor.
  *
@@ -41,6 +41,8 @@ export type ReplaySpeed = (typeof REPLAY_SPEEDS)[number];
 export const REPLAY_TICK_MS = 100;
 /** Around the flight, when the map takes it all in, points. */
 export const FIT_PADDING_PX = 36;
+/** Tilted, the map takes the flight in from this much farther. */
+export const TILT_ZOOM_OUT = 0.6;
 
 type Position = [number, number];
 
@@ -260,6 +262,11 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
     map.addControl(new maplibregl.AttributionControl({ compact: true }));
     map.on("error", function () {});
     map.once("idle", function () {
+      // The credits folded behind their «i», not over the flight.
+      var credits = document.querySelectorAll ? document.querySelectorAll(".maplibregl-compact-show") : [];
+      for (var i = 0; i < credits.length; i += 1) {
+        credits[i].classList.remove("maplibregl-compact-show");
+      }
       post({ type: "loaded" });
     });
     map.on("load", function () {
@@ -278,8 +285,8 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": ${toScript(lineColor)}, "line-width": ${TRACK_WIDTH} },
       });
-      // The XC score (F2), over the track: the legs in the accent, the gap
-      // of a triangle dashed, the turnpoints numbered.
+      // The XC score (F2), over the track: the legs in the text's colour,
+      // the gap of a triangle dashed, the turnpoints numbered.
       map.addSource("analysis-xc", { type: "geojson", data: NONE });
       map.addLayer({
         id: "analysis-xc-leg",
@@ -287,7 +294,7 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
         source: "analysis-xc",
         filter: ["==", ["get", "part"], "leg"],
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": ${toScript(palette.accent)}, "line-width": 2.5, "line-opacity": 0.9 },
+        paint: { "line-color": ${toScript(palette.text)}, "line-width": 2.5, "line-opacity": 0.9 },
       });
       map.addLayer({
         id: "analysis-xc-gap",
@@ -296,7 +303,7 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
         filter: ["==", ["get", "part"], "gap"],
         layout: { "line-cap": "round" },
         paint: {
-          "line-color": ${toScript(palette.accent)},
+          "line-color": ${toScript(palette.text)},
           "line-width": 2,
           "line-dasharray": [1.5, 1.5],
         },
@@ -308,8 +315,8 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
         filter: ["==", ["get", "part"], "turnpoint"],
         paint: {
           "circle-radius": 10,
-          "circle-color": ${toScript(palette.accent)},
-          "circle-stroke-color": ${toScript(palette.onAccent)},
+          "circle-color": ${toScript(palette.text)},
+          "circle-stroke-color": ${toScript(palette.background)},
           "circle-stroke-width": 1.5,
         },
       });
@@ -324,9 +331,10 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
           "text-size": 12,
           "text-allow-overlap": true,
         },
-        paint: { "text-color": ${toScript(palette.onAccent)} },
+        paint: { "text-color": ${toScript(palette.background)} },
       });
-      // The thermals: a dot in the climb's colour, the average climb by it.
+      // The thermals: a dot in the climb's colour, the average climb by it;
+      // under the score, so its numbers stay on top.
       map.addSource("analysis-thermals", { type: "geojson", data: NONE });
       map.addLayer({
         id: "analysis-thermal-dot",
@@ -338,7 +346,7 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
           "circle-stroke-color": ${toScript(palette.background)},
           "circle-stroke-width": 1.5,
         },
-      });
+      }, "analysis-xc-leg");
       map.addLayer({
         id: "analysis-thermal-label",
         type: "symbol",
@@ -355,7 +363,7 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
           "text-halo-color": ${toScript(palette.background)},
           "text-halo-width": 1.5,
         },
-      });
+      }, "analysis-xc-leg");
       map.addSource("analysis-takeoff", { type: "geojson", data: NONE });
       map.addLayer({
         id: "analysis-takeoff",
@@ -394,7 +402,13 @@ export function buildAnalysisMapPage(palette: Palette, language: Language): stri
       geometry: { type: "Point", coordinates: flight.takeoff },
     });
     map.fitBounds(flight.bounds, { padding: ${FIT_PADDING_PX}, duration: 0 });
-    map.easeTo({ pitch: PITCH_3D, duration: 600, essential: true });
+    // Tilted, the far side of the box goes up and out: a little farther.
+    map.easeTo({
+      pitch: PITCH_3D,
+      zoom: map.getZoom() - ${TILT_ZOOM_OUT},
+      duration: 600,
+      essential: true,
+    });
   }
 
   // The pilot at the cursor; the camera stays where the pilot set it.

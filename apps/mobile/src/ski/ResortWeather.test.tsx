@@ -6,10 +6,12 @@ import {
   altitudeLabel,
   grouped,
   HOUR_STEP,
+  precipitationLabel,
   ResortWeather,
   shownHours,
   snowLabel,
   temperatureLabel,
+  windLabel,
 } from "./ResortWeather";
 
 const API = "http://api";
@@ -31,6 +33,16 @@ test("altitudes, degrees and snow, in metres or with miles in feet", () => {
   expect(snowLabel(5.08, "mi")).toBe("2.0 in");
 });
 
+test("an hour's rain or snow and wind, in millimetres or inches, km/h or mph (TASK-510)", () => {
+  expect(precipitationLabel(0.4, "km")).toBe("0.4 mm");
+  expect(precipitationLabel(2.54, "mi")).toBe("0.10 in");
+  expect(precipitationLabel(0, "km")).toBeNull();
+  expect(precipitationLabel(null, "km")).toBeNull();
+  expect(windLabel(5, "km")).toBe("18 km/h");
+  expect(windLabel(5, "mi")).toBe("11 mph");
+  expect(windLabel(null, "km")).toBeNull();
+});
+
 test("the row of the day shows one hour in three", () => {
   const hours = shownHours(weather.base.hours);
   expect(hours).toHaveLength(Math.ceil(24 / HOUR_STEP));
@@ -45,8 +57,11 @@ test("the base and the top, each with its altitude and the snow expected", async
   expect(screen.getByTestId("weather-base-snow")).toHaveTextContent("0.8 cm");
   expect(screen.getByTestId("weather-top-snow")).toHaveTextContent("4.5 cm");
   expect(screen.getAllByTestId("weather-hour")).toHaveLength(2 * (24 / HOUR_STEP));
-  // The sky of an hour as a line sign, read by its name (TASK-510).
+  // The sky of an hour as a line sign, read by its name, and the sky of now
+  // written beside it; each hour has its wind (TASK-510).
   expect(screen.getAllByLabelText("Clear").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("Clear").length).toBeGreaterThan(0);
+  expect(screen.getAllByTestId("weather-hour-wind")[0]).toHaveTextContent(/km\/h$/);
   expect(
     screen.getByText("Estimated from the forecast, not a snow report."),
   ).toBeOnTheScreen();

@@ -9,15 +9,17 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-nat
 import { fetchSkiResortWeather } from "../api/skiResorts";
 import { decimal, t } from "../i18n";
 import { appLanguage } from "../i18n/language";
-import { WeatherIcon, weatherKeyOf } from "../sportSigns/WeatherIcon";
+import { WeatherIcon, weatherKeyOf, weatherName } from "../sportSigns/WeatherIcon";
 import { color, font, fontWeight, radius, space } from "../theme/tokens";
 import { METRES_PER_FOOT } from "../units/format";
+import { speedIn, speedUnit } from "../units/runFormat";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 
 /** One hour in this many is shown in the row of the day. */
 export const HOUR_STEP = 3;
 const CM_PER_INCH = 2.54;
+const MM_PER_INCH = 25.4;
 
 /** What the weather has to show. */
 type Shown =
@@ -44,6 +46,22 @@ export function altitudeLabel(metres: number, units: Units): string {
 export function temperatureLabel(celsius: number, units: Units): string {
   const degrees = Math.round(units === "mi" ? (celsius * 9) / 5 + 32 : celsius);
   return `${degrees < 0 ? "−" : ""}${Math.abs(degrees)}°`;
+}
+
+/** "0.4 mm", "0.02 in": the rain or snow of an hour, as water (MET Norway's
+ * precipitation); in inches with miles. Null for none (TASK-510). */
+export function precipitationLabel(mm: number | null, units: Units): string | null {
+  if (mm === null || mm <= 0) {
+    return null;
+  }
+  return units === "mi" ? `${decimal(mm / MM_PER_INCH, 2)} in` : `${decimal(mm)} mm`;
+}
+
+/** "12 km/h", "7 mph": the wind of an hour (TASK-510); null for none. */
+export function windLabel(ms: number | null, units: Units): string | null {
+  return ms === null
+    ? null
+    : `${Math.round(speedIn(ms, 1000, units))} ${speedUnit(units)}`;
 }
 
 /** "4,5 cm", "1.8 in": the snow, in inches with miles. */
@@ -153,6 +171,8 @@ function Altitude({
   testID: string;
 }) {
   const now = side.hours[0];
+  // The sky of now, written beside its sign (TASK-510).
+  const nowSky = now === undefined ? null : weatherKeyOf(now.symbol);
   return (
     <View style={styles.altitude} testID={testID}>
       <View style={styles.altitudeTop}>
@@ -163,7 +183,10 @@ function Altitude({
         </Text>
         {now?.temperature_c != null && (
           <View style={styles.nowRow}>
-            <WeatherIcon weather={weatherKeyOf(now.symbol)} size={NOW_ICON} spoken />
+            <WeatherIcon weather={nowSky} size={NOW_ICON} />
+            {nowSky !== null && (
+              <Text style={styles.nowName}>{weatherName(nowSky)}</Text>
+            )}
             <Text style={styles.now}>{temperatureLabel(now.temperature_c, units)}</Text>
           </View>
         )}
@@ -192,6 +215,14 @@ function Altitude({
                 {hour.temperature_c === null
                   ? "–"
                   : temperatureLabel(hour.temperature_c, units)}
+              </Text>
+              {/* How much falls and the wind (TASK-510, the user's «Pioggia/neve
+                  e vento»): the fall only when there is some. */}
+              <Text style={styles.hourFall} testID="weather-hour-fall">
+                {precipitationLabel(hour.precipitation_mm, units) ?? " "}
+              </Text>
+              <Text style={styles.hourWind} testID="weather-hour-wind">
+                {windLabel(hour.wind_ms, units) ?? " "}
               </Text>
             </View>
           ))}
@@ -241,6 +272,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.xs,
   },
+  nowName: {
+    ...font.small,
+    color: color.textMuted,
+  },
   now: {
     ...font.body,
     color: color.text,
@@ -264,7 +299,7 @@ const styles = StyleSheet.create({
   },
   hour: {
     alignItems: "center",
-    minWidth: 36,
+    minWidth: 52,
   },
   hourTime: {
     ...font.detail,
@@ -278,5 +313,13 @@ const styles = StyleSheet.create({
   hourTemp: {
     ...font.small,
     color: color.text,
+  },
+  hourFall: {
+    ...font.detail,
+    color: color.text,
+  },
+  hourWind: {
+    ...font.detail,
+    color: color.textMuted,
   },
 });

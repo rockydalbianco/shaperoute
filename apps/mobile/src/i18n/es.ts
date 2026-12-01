@@ -4153,7 +4153,7 @@ export const ES: Table = {
   Mono: "Mono",
   "Color {n}": "Color {n}",
   "Add {name}": "Añadir {name}",
-  // src/runTiles/TileGuide.tsx (TASK-528 part C: to approve with the user)
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
   "Your page, your numbers": "Tu página, tus números",
   "Hold any tile to edit the page: add, remove and resize the tiles.":
     "Mantén pulsado un mosaico para editar la página: añade, quita y cambia el tamaño de los mosaicos.",

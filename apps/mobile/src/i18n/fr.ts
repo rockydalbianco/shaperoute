@@ -4163,7 +4163,7 @@ export const FR: Table = {
   Mono: "Mono",
   "Color {n}": "Couleur {n}",
   "Add {name}": "Ajouter {name}",
-  // src/runTiles/TileGuide.tsx (TASK-528 part C: to approve with the user)
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
   "Your page, your numbers": "Ta page, tes chiffres",
   "Hold any tile to edit the page: add, remove and resize the tiles.":
     "Maintiens une tuile pour modifier la page : ajoute, retire et redimensionne les tuiles.",

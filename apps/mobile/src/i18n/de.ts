@@ -4173,7 +4173,7 @@ export const DE: Table = {
   Mono: "Mono",
   "Color {n}": "Farbe {n}",
   "Add {name}": "{name} hinzufügen",
-  // src/runTiles/TileGuide.tsx (TASK-528 part C: to approve with the user)
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
   "Your page, your numbers": "Deine Seite, deine Zahlen",
   "Hold any tile to edit the page: add, remove and resize the tiles.":
     "Halte eine Kachel gedrückt, um die Seite zu bearbeiten: Kacheln hinzufügen, entfernen und ihre Größe ändern.",

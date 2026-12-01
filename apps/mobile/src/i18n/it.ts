@@ -4138,7 +4138,7 @@ export const IT: Table = {
   Mono: "Mono",
   "Color {n}": "Colore {n}",
   "Add {name}": "Aggiungi {name}",
-  // src/runTiles/TileGuide.tsx (TASK-528 part C: to approve with the user)
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
   "Your page, your numbers": "La tua pagina, i tuoi numeri",
   "Hold any tile to edit the page: add, remove and resize the tiles.":
     "Tieni premuto un riquadro per modificare la pagina: aggiungi, togli e ridimensiona i riquadri.",

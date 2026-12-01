@@ -4092,4 +4092,18 @@ export const ES: Table = {
   "Not signed: competitions and online contests may not accept it.":
     "Sin firmar: las competiciones y clasificaciones en línea pueden no aceptarlo.",
   "This IGC file has no track points.": "Este archivo IGC no tiene puntos de traza.",
+  // src/sportmode/ (TASK-526 part A: the «Outings» mode, approved by the user on 2026-11-29 and 2026-12-01)
+  Outings: "Salidas",
+  "Record your outing": "Registra tu salida",
+  "Last outing": "Última salida",
+  "Your best": "Tus récords",
+  "Most climb": "Más desnivel",
+  "Highest top": "Cota más alta",
+  "Longest outing": "Salida más larga",
+  "Farthest@@outing": "Mayor distancia",
+  "All outings": "Todas las salidas",
+  "{count} outing": "{count} salida",
+  "{count} outings": "{count} salidas",
+  "Outings mode": "Modo salidas",
+  "Turns MuW into your outings app": "Convierte MuW en tu app de salidas",
 };

@@ -1,7 +1,8 @@
 # TASK-526 — Una modalità per ogni sport senza «Disegna»
 
-**Stato**: In corso · parte 0 chiusa il 2026-11-29 (scelte dell'utente
-fatte); A aspetta il via del Coordinatore sulla lista dei file
+**Stato**: In corso · parte 0 chiusa il 2026-11-29; A1 (server, #1760) in
+`main` il 2026-12-01; A2 (app) in PR, `OUTINGS_ON = false`; poi la PR di
+`App.tsx` al turno del Coordinatore
 **Fase**: 5 · **Filone**: Allenamento (tocca anche Parapendio)
 **Branch**: parte 0 `docs/TASK-526-part-0`; poi una PR per parte
 **ADR**: ADR-0421 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -117,11 +118,43 @@ pagine: fino ad allora resta com'è oggi (un elenco in `sportmode/sportMode.ts`)
 - Le icone dei tab nuovi seguono le linee di TASK-510; se 510 cambia le
   icone dei tab prima, A si adegua.
 
+## Parte A — dove siamo
+
+- **A1 (server)**: `GET /me/sport-outings`, PR #1760, in `main` il
+  2026-12-01; al server con un passo del Coordinatore (sì dell'utente).
+- **A2 (app)**, branch `feat/TASK-526-a-outings-mode`: il client
+  (`api/sportOutings.ts`), «Oggi» (`OutingsToday`) e «Uscite»
+  (`OutingsPage`), le icone dei tab (`SportTabIcon`), il modo `"outings"`
+  in `trainingMode.ts`, la riga del modo in `SportMenu`, i testi in
+  it/de/fr/es. Tutto spento (`OUTINGS_ON = false` in
+  `sportmode/outingsOn.ts`): nessuno sport entra nel modo finché la PR di
+  `App.tsx` non disegna le pagine.
+- **Testi** (2026-12-01, «Sì, approvo»): i quattro nuovi «Outings mode» /
+  «Modalità uscite», «Turns MuW into your outings app» / «Trasforma MuW
+  nella tua app per le uscite», «{count} outing(s)» / «{count}
+  uscita/uscite»; tedesco «Touren», francese «Sorties», spagnolo
+  «Salidas» per tutti i testi di A. «Farthest» esisteva già («Distanza
+  massima»): la chiave nuova è «Farthest@@outing» = «Più lontana».
+  «Routines», «Right now», «Last session», «Last flight» entrano con B e C
+  (il test delle traduzioni rifiuta i testi non mostrati).
+- **Scelte dell'agente su delega dell'utente** (da riportare in
+  ADR-0421 con i documenti di chiusura): l'icona di «Uscite» è il
+  calendario di «Giornate» dello sci, quella di «Oggi» il segno dello
+  sport (TASK-510); «Oggi» chiede l'ultimo anno fino a domani (l'API
+  conta i giorni in UTC), «Uscite» la stagione; `BarPage` resta senza
+  `"outings"` (tipo `ModeBarPage`) finché `App.tsx` non ha lo schermo,
+  e `barPagesOf` dà la barra dell'app per il modo spento.
+- **Resta**: foto dal simulatore all'utente, «pronta» al Coordinatore,
+  poi la PR di `App.tsx` (pagine in `shellPagesOf`, `ownBar` con Explore,
+  `OUTINGS_ON = true`) dopo 495 C2 #1746.
+
 ## File toccati
 
 **A** (lista al Coordinatore prima del codice):
 
 ```
+apps/mobile/src/api/sportOutings.ts                   (nuovo)
+apps/mobile/src/api/sportOutings.test.ts              (nuovo)
 apps/mobile/src/sportmode/sportMode.ts                (nuovo)
 apps/mobile/src/sportmode/sportMode.test.ts           (nuovo)
 apps/mobile/src/sportmode/SportTabIcon.tsx            (nuovo)
@@ -132,6 +165,11 @@ apps/mobile/src/sportmode/OutingsPage.tsx             (nuovo)
 apps/mobile/src/sportmode/OutingsPage.test.tsx        (nuovo)
 apps/mobile/src/sportmode/outingStats.ts              (nuovo)
 apps/mobile/src/sportmode/outingStats.test.ts         (nuovo)
+apps/mobile/src/sportmode/outingText.ts               (nuovo)
+apps/mobile/src/sportmode/outingsOn.ts                (nuovo)
+apps/mobile/src/sportmode/useSportOutings.ts          (nuovo)
+apps/mobile/src/sportmode/testing.tsx                 (nuovo, per i test)
+apps/mobile/src/settings/SportMenuOutings.test.tsx    (nuovo)
 apps/mobile/src/trainingmode/trainingMode.ts
 apps/mobile/src/trainingmode/trainingMode.test.ts
 apps/mobile/src/settings/SportMenu.tsx                (l'accessibilityHint del modo)

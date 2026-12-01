@@ -81,7 +81,12 @@ describe("the numbers of the season", () => {
 
   it("puts this week's outings on their days from Monday", () => {
     const week = weekOf(
-      [outing(28, { climb_m: 1240 }), outing(28, { climb_m: 100 }), outing(24), outing(20)],
+      [
+        outing(28, { climb_m: 1240 }),
+        outing(28, { climb_m: 100 }),
+        outing(24),
+        outing(20),
+      ],
       TODAY,
       "climb",
     );
@@ -91,9 +96,17 @@ describe("the numbers of the season", () => {
   });
 
   it("marks the days of this month with an outing", () => {
-    const month = monthOf([outing(28), outing(28), outing(2), outing(30, {
-      started_at: new Date(2026, 9, 30, 9).toISOString(),
-    })], TODAY);
+    const month = monthOf(
+      [
+        outing(28),
+        outing(28),
+        outing(2),
+        outing(30, {
+          started_at: new Date(2026, 9, 30, 9).toISOString(),
+        }),
+      ],
+      TODAY,
+    );
     expect(month.length).toBe(30);
     expect([...month.days].sort((a, b) => a - b)).toEqual([2, 28]);
     expect(month.count).toBe(3);

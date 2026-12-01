@@ -110,7 +110,10 @@ export type OutingBest = {
  * cross-country skis the farthest and the longest. A record nobody holds
  * (no climb known) is left out; on a tie, the earlier outing keeps it.
  */
-export function bestsOf(outings: readonly SportOuting[], measure: OutingMeasure): OutingBest[] {
+export function bestsOf(
+  outings: readonly SportOuting[],
+  measure: OutingMeasure,
+): OutingBest[] {
   const kinds: OutingBest["kind"][] =
     measure === "climb" ? ["climb", "top", "longest"] : ["farthest", "longest"];
   const read = (outing: SportOuting, kind: OutingBest["kind"]): number | null => {

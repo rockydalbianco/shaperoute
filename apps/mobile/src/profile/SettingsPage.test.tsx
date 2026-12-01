@@ -2,11 +2,15 @@ import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
+import { StyleSheet } from "react-native";
 
 import { answers } from "../account/testing";
 import type { Account } from "../account/useAccount";
 import { saveLanguageChoice } from "../i18n/language";
 import { useLanguage } from "../i18n/useLanguage";
+import { settingsGroupFace } from "../settings/settingsGroup";
+import { color, radius } from "../theme/tokens";
+import { inkOn } from "../ui/tint";
 import { SettingsPage } from "./SettingsPage";
 
 // «Push notifications» asks the phone first (TASK-262): the phone faked.
@@ -266,4 +270,51 @@ test("«Language» is among the preferences and turns the whole page at once (TA
   expect(screen.queryByText("Log out")).toBeNull();
   // The account's own words are not translated.
   expect(screen.getByText("Runner_42")).toBeOnTheScreen();
+});
+
+test("the groups' names are headings in their sections' colours, the rest grey (TASK-523 C1)", async () => {
+  const fetchFn: jest.Mock = answers({ status: 204 });
+  await show({}, { baseUrl: "http://api", fetchFn, key: null });
+  await screen.findByRole("button", { name: "Send feedback" });
+  const ink = (name: string) =>
+    StyleSheet.flatten(screen.getByRole("header", { name }).props.style).color;
+  // The account's light blue, the notifications' sand, the feedback's green
+  // (the user's choice of 2026-11-29, «Sì, così»), as the tone writes them.
+  expect(ink("ACCOUNT")).toBe(inkOn(color.section.explore, color.textMuted));
+  expect(ink("NOTIFICATIONS")).toBe(inkOn(color.section.feed, color.textMuted));
+  expect(ink("FEEDBACK")).toBe(inkOn(color.section.messages, color.textMuted));
+  expect(ink("PREFERENCES")).toBe(color.textMuted);
+  expect(ink("ABOUT")).toBe(color.textMuted);
+  for (const group of [
+    "account",
+    "preferences",
+    "notifications",
+    "feedback",
+    "about",
+  ]) {
+    expect(screen.getByTestId(`settings-group-${group}`)).toBeOnTheScreen();
+  }
+});
+
+test("ACCOUNT and PREFERENCES are each one card, its rows flat inside (TASK-523 C1)", async () => {
+  await show();
+  for (const id of ["settings-card-account", "settings-card-preferences"]) {
+    const card = StyleSheet.flatten(screen.getByTestId(id).props.style);
+    // The face of the groups (TASK-469), in whatever mode the phone asks for.
+    expect(card).toMatchObject({
+      borderRadius: radius.group,
+      backgroundColor: color.surface,
+    });
+    expect(
+      (["glass", "solid", "contrast"] as const).map(
+        (mode) => settingsGroupFace(mode).boxShadow,
+      ),
+    ).toContainEqual(card.boxShadow);
+  }
+  // The name and the email stay a card of their own, above.
+  expect(screen.getByTestId("settings-card-account")).not.toHaveTextContent(
+    /Runner_42/,
+  );
+  expect(screen.getByTestId("settings-card-account")).toHaveTextContent(/Change email/);
+  expect(screen.getByTestId("settings-card-preferences")).toHaveTextContent(/Language/);
 });

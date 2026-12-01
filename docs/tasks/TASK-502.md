@@ -1,0 +1,135 @@
+# TASK-502 — Feed all'apertura e foto delle mappe
+
+**Stato**: In lavorazione — parte 0 (misura e domande); nessun codice
+**Fase**: 5 · **Branch**: `docs/TASK-502-part-0` (#1762),
+`docs/TASK-502-part-0-numbers`, poi `feat/TASK-502-...`
+**ADR**: aggiunta ad ADR-0131 (nessun numero nuovo) · assegnata dal
+Coordinatore (fork 3), 2026-11-29
+
+## Obiettivo
+
+Aprendo l'app, «Feed» e le mappe sotto i disegni arrivano prima e costano
+meno memoria: la prima pagina del Feed e le foto delle mappe restano sul
+telefono fra un'apertura e l'altra, la memoria delle foto ha un tetto, la
+pagina che le scatta non viene ricreata a ogni ondata.
+
+## Da dove viene
+
+La lettura del codice del 2026-11-23 (O1–O15, tutte approvate
+dall'utente), **O12**: «Feed non salvato sul telefono; foto delle mappe
+rifatte a ogni apertura, pagina che scatta distrutta e ricreata, memoria
+senza tetto». ADR-0131 diceva già «serve un tetto alle foto in memoria».
+
+## Contesto da leggere
+
+- ADR-0131 (`grep -n "## ADR-0131 —" docs/archive/DECISIONS-fino-al-2026-11.md`)
+  e la sua riga per TASK-332 (foto anche nella griglia del profilo).
+- ADR-0406 (TASK-507): i dati del telefono per account,
+  `account/phoneOwners.ts`.
+- `apps/mobile/src/feed/useFeed.ts`, `feed/FeedMaps.tsx`,
+  `feed/feedMapPage.ts`, `screens/FeedScreen.tsx`, `storage/keptList.ts`.
+
+## Verificato su `main` (`758d78a3`, 2026-11-30)
+
+- `useFeed.ts:52-54`: le pagine lette stanno in una `Map` in memoria per
+  scheda; a ogni apertura a freddo la scheda mostra `FeedSkeleton`
+  (`FeedScreen.tsx:492-494`) finché `GET /feed` non risponde. La lista
+  parte con `initialNumToRender={2}`, `windowSize={5}`.
+- `FeedMaps.tsx:25`: le foto sono data URL JPEG (0,85, alla densità della
+  WebView: ~1083×672 px per una scheda del Feed su un iPhone a 3×) in una
+  `Map` senza tetto, perse a ogni apertura. La chiave contiene misura,
+  rotazione e lingua. Le chiedono Feed (`RouteMap`), profilo
+  (`DrawingsGrid`), Explore (`RouteCard`, ~4800 disegni), `WhileRouting`,
+  `LivePreview` (una foto per ogni contorno provato).
+- `FeedMapShooter` (`FeedMaps.tsx:137-146`) smonta la pagina appena la coda
+  è vuota: ogni ondata ricarica MapLibre, stile e contesto WebGL. La coda
+  segue l'ordine di richiesta, non lo schermo.
+- Per scrivere su disco c'è già `storage/keptList.ts` (`expo-file-system`):
+  nessuna dipendenza nuova.
+- Rete verso la produzione, dal Mac sotto carico, richiesta senza chiave:
+  prima risposta a 0,62–0,79 s su una connessione nuova. È il minimo che lo
+  scheletro aspetta prima del lavoro del server.
+
+## Parte 0 — misura (fatta; resta la domanda 1)
+
+Strumenti, fuori dal repository: patch di misura e note in
+`/Volumes/T9/Progetti/tmp/task502/t502-misure/` (copia staccata di
+`origin/main`, mai committata). Nel simulatore il Feed è finto e risponde
+senza rete (15 disegni di `sampleFeed.json`): si misura la parte dell'app,
+la rete a parte.
+
+Scenari: apertura a freddo del Feed (scheletro → prima scheda → prima
+mappa), scorrimento di ~30 schede, Explore ~50 disegni (memoria), riapertura.
+
+- 2026-11-30, primo turno di simulatore: fallito, carico del Mac fino a 300
+  dopo il boot; spento tutto. Nuovo turno quando il carico è sotto 10.
+- 2026-12-01, secondo turno (12:01–15:29, iPhone 17e simulato, Expo Go 57,
+  `--no-dev --minify`, carico del Mac 9–30): **3 aperture a freddo valide**
+  e **1 con 30 schede montate insieme** (al posto dello scorrimento: lo
+  stesso numero di foto chieste). La copia apre su «Feed» (in `App.tsx`
+  della copia) con lo sport «run»; il device è stato rimesso com'era.
+  Explore non misurato a parte: le sue foto passano dalla stessa pagina, con
+  lo stesso costo per foto.
+
+### Numeri di prima (ms dal caricamento del JavaScript)
+
+| Apertura | Scheletro | Prima scheda | Pagina mappe pronta | Prima mappa | Foto |
+|---|---|---|---|---|---|
+| a freddo, prova | 1912 | 2425 | 4830 | 5631 | 5 |
+| a freddo, 1 | 1669 | 2043 | 5538 | 6071 | 5 |
+| 30 schede | 2474 | 2938 | 10232 | 10681 | 30 |
+
+- **La pagina che scatta impiega 2,3–3,6 s solo per essere pronta**
+  (montata → `ready`: MapLibre, stile, WebGL), e si smonta appena arrivata
+  l'ultima foto: ogni nuova ondata ripaga questo tempo.
+- **La prima mappa arriva 3,2–4,0 s dopo la prima scheda** (7,7 s con 30
+  schede montate), a ogni apertura, anche per foto già fatte la volta prima.
+- Una foto, a pagina pronta: 120–800 ms quando le tile vanno scaricate,
+  30–50 ms quando sono già nella cache della pagina (i 15 disegni ripetuti
+  nella prova da 30).
+- **Peso**: 81–196 mila caratteri di data URL a foto (media ~160 mila);
+  30 foto = 4,9 milioni di caratteri in memoria, senza tetto. Con Explore
+  (~4800 disegni) e il profilo la `Map` cresce finché l'app vive.
+- La RSS di Expo Go (620–650 MB) non separa le foto dal resto: non usata.
+- Rete (2026-11-30, dal Mac, senza chiave → 401): prima risposta a
+  0,62–0,79 s su una connessione nuova. Il Feed vero aspetta questo più il
+  lavoro del server; nella misura il Feed finto risponde in ~0,1 s.
+
+## Proposta tecnica (confermata dai numeri)
+
+Due parti di codice, una PR ciascuna:
+
+- **A — foto delle mappe** (non cambia cosa si vede, solo quando: nessuna
+  domanda di prodotto): ogni foto scritta come file JPEG nella cache
+  (`Paths.cache`), per chiave; in memoria solo l'indirizzo del file, con un
+  tetto a numero di foto e a byte su disco (escono le meno usate). Riaperta
+  l'app, una foto già fatta arriva dal file senza pagina. Pagina che scatta
+  tenuta viva 30 s dopo l'ultima foto. Coda in ordine di schermo: una
+  scheda smontata prima dello scatto esce dalla coda. Le foto si cancellano
+  coi dati dell'account (mostrano dove corre chi si segue).
+- **B — Feed salvato** (solo se l'utente dice sì alla domanda 1): prima
+  pagina di ogni scheda su disco per account, mostrata subito, sostituita
+  quando arriva quella nuova; cancellata coi dati dell'account
+  (`forgetPhoneDataOf`, ADR-0406).
+
+## Domande di prodotto
+
+1. Feed salvato e mostrato subito all'apertura, per l'account entrato e
+   cancellato all'uscita o al cambio d'account (per un attimo può
+   comparire un post appena cancellato o nascosto). — *in attesa*
+
+## File toccati
+
+Da mandare al Coordinatore prima del codice. Bozza:
+`feed/useFeed.ts`, `feed/FeedMaps.tsx` (+ test), file nuovi in `feed/`;
+`account/phoneOwners.ts` se il Feed salvato si cancella con i dati
+dell'account.
+
+## Criteri di accettazione
+
+- [x] Parte 0: numeri di prima (simulatore) scritti qui (2026-12-01).
+- [ ] Riaperta l'app, le foto delle mappe già fatte non si rifanno.
+- [ ] Le foto in memoria e su disco hanno un tetto, coperto da test.
+- [ ] La pagina che scatta non si ricrea fra due ondate entro 30 s.
+- [ ] Numeri di dopo nel simulatore, stessi scenari.
+- [ ] Test deterministici dei file toccati verdi, `tsc` pulito.

@@ -546,7 +546,7 @@ test("in Draw without a plan: «Start workout», «New plan» and the plans' til
     />,
   );
   expect(screen.getByRole("button", { name: "Start workout" })).toBeOnTheScreen();
-  expect(screen.getByTestId("gym-guide-new-plan")).toHaveTextContent("📋 New plan");
+  expect(screen.getByTestId("gym-guide-new-plan")).toHaveTextContent("New plan");
   expect(screen.queryByTestId("gym-guide-plans")).toBeNull();
   await screen.unmount();
 
@@ -556,7 +556,7 @@ test("in Draw without a plan: «Start workout», «New plan» and the plans' til
   ]);
   await shown(<GymDrawGuide fetchFn={api([PUSH]) as unknown as typeof fetch} />);
   expect(screen.getByTestId("gym-guide-plans")).toHaveTextContent(
-    /📋 Plans(2 plans|1 plan)/,
+    /Plans(2 plans|1 plan)/,
   );
 });
 

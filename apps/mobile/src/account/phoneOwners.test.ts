@@ -12,6 +12,7 @@ import { renderHook, waitFor } from "@testing-library/react-native";
 
 import { keepWaiting, loadOutbox } from "../activities/outbox";
 import * as mapPictures from "../feed/mapPictureFiles";
+import * as savedFeed from "../feed/savedFeed";
 import type { ActivityRequest } from "../api/activities";
 import { keepGymWaiting, loadGymOutbox } from "../gym/gymOutbox";
 import { keepPoolWaiting, loadPoolOutbox } from "../pool/poolOutbox";
@@ -159,6 +160,16 @@ test("the pictures of the maps go with an account's data (TASK-502)", () => {
     expect(forgetMapPictures).toHaveBeenCalledTimes(1);
   } finally {
     forgetMapPictures.mockRestore();
+  }
+});
+
+test("the first page of its Feed kept on the phone goes too (TASK-502)", () => {
+  const forgetSavedFeedOf = jest.spyOn(savedFeed, "forgetSavedFeedOf");
+  try {
+    forgetPhoneDataOf(ME.id);
+    expect(forgetSavedFeedOf).toHaveBeenCalledWith(ME.id);
+  } finally {
+    forgetSavedFeedOf.mockRestore();
   }
 });
 

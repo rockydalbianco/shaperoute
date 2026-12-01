@@ -64,6 +64,27 @@ export function weatherKeyOf(symbol: string | null): WeatherKey | null {
   return null;
 }
 
+/** The colour of each sign (TASK-510, the user's «Un colore per tipo»): the
+ * sun's amber where the sun shows, the clouds' grey for the moon. */
+const WEATHER_TINTS: Record<WeatherKey, keyof typeof color.weather> = {
+  sun: "sun",
+  moon: "cloud",
+  "cloud-sun": "sun",
+  "cloud-moon": "cloud",
+  cloud: "cloud",
+  "cloud-drizzle": "rain",
+  "cloud-rain": "rain",
+  "cloud-hail": "snow",
+  "cloud-snow": "snow",
+  "cloud-lightning": "thunder",
+  "cloud-fog": "fog",
+};
+
+/** The token colour of a sign. */
+export function weatherTint(key: WeatherKey): string {
+  return color.weather[WEATHER_TINTS[key]];
+}
+
 /** «Partly cloudy», in the app's language. */
 export function weatherName(key: WeatherKey): string {
   return t(WEATHER_NAMES[key]);
@@ -73,19 +94,14 @@ type Props = {
   /** The sign, from `weatherKeyOf`; nothing is drawn for null. */
   weather: WeatherKey | null;
   size: number;
-  /** A token: `color.text` by default. */
+  /** A token: the sky's own colour by default (`weatherTint`). */
   tint?: string;
   /** Read by VoiceOver where the sign stands alone (an hour of the forecast). */
   spoken?: boolean;
 };
 
 /** The weather's line sign; null draws nothing. */
-export function WeatherIcon({
-  weather,
-  size,
-  tint = color.text,
-  spoken = false,
-}: Props) {
+export function WeatherIcon({ weather, size, tint, spoken = false }: Props) {
   if (weather === null) {
     return null;
   }
@@ -93,7 +109,7 @@ export function WeatherIcon({
     <SportIcon
       source={WEATHER_ICONS[weather]}
       size={size}
-      tint={tint}
+      tint={tint ?? weatherTint(weather)}
       label={spoken ? weatherName(weather) : undefined}
       testID={`weather-icon-${weather}`}
     />

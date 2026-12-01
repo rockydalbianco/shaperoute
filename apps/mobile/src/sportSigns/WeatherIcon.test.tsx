@@ -6,7 +6,13 @@
 import { render, screen } from "@testing-library/react-native";
 
 import { color } from "../theme/tokens";
-import { WEATHER_ICONS, WeatherIcon, weatherKeyOf, weatherName } from "./WeatherIcon";
+import {
+  WEATHER_ICONS,
+  WeatherIcon,
+  weatherKeyOf,
+  weatherName,
+  weatherTint,
+} from "./WeatherIcon";
 
 test("MET Norway's symbols as signs, day or night", () => {
   expect(weatherKeyOf("heavysnowshowers_day")).toBe("cloud-snow");
@@ -31,11 +37,22 @@ test("every sign has its picture and a name", () => {
   expect(weatherName("cloud-sun")).toBe("Partly cloudy");
 });
 
-test("a sign alone is read by its name, in a token's colour", async () => {
+test("a sign alone is read by its name, in its sky's token colour", async () => {
   await render(<WeatherIcon weather="cloud-snow" size={18} spoken />);
   const sign = screen.getByLabelText("Snow");
-  expect(sign).toHaveStyle({ width: 18, tintColor: color.text });
+  expect(sign).toHaveStyle({ width: 18, tintColor: color.weather.snow });
   expect(sign.props.source).toBe(WEATHER_ICONS["cloud-snow"]);
+});
+
+test("each sky its colour: the sun amber, rain blue, thunder violet (TASK-510)", () => {
+  expect(weatherTint("sun")).toBe(color.weather.sun);
+  expect(weatherTint("cloud-sun")).toBe(color.weather.sun);
+  expect(weatherTint("moon")).toBe(color.weather.cloud);
+  expect(weatherTint("cloud-drizzle")).toBe(color.weather.rain);
+  expect(weatherTint("cloud-hail")).toBe(color.weather.snow);
+  expect(weatherTint("cloud-lightning")).toBe(color.weather.thunder);
+  expect(weatherTint("cloud-fog")).toBe(color.weather.fog);
+  expect(weatherTint("sun")).not.toBe(color.accent);
 });
 
 test("no sign, nothing drawn", async () => {

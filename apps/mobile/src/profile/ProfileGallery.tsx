@@ -1,14 +1,14 @@
 import type { UserPhoto, UserPhotosPage } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { accountProblem, sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
-import { drawingPhotoSource } from "../api/drawings";
 import { fetchUserPhotos } from "../api/userPhotos";
 import { t } from "../i18n";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { drawingName, DrawingsGrid } from "../social/DrawingsGrid";
+import { ThumbPhoto } from "../social/ThumbPhoto";
 import {
   color,
   fontSize,
@@ -218,11 +218,11 @@ export function ProfileGallery({
                     })}
                     testID="photo-cell"
                   >
-                    <Image
-                      source={drawingPhotoSource(apiUrl, token, photo)}
+                    <ThumbPhoto
+                      apiUrl={apiUrl}
+                      token={token}
+                      photo={photo}
                       style={[styles.photo, { width: cell, height: cell }]}
-                      resizeMode="cover"
-                      accessibilityIgnoresInvertColors
                       testID="photo-image"
                     />
                   </Tap>

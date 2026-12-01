@@ -1,6 +1,6 @@
 import { type Drawing, isPhotoPost, PLAN_SOURCE } from "@shaperoute/shared-types";
 import { useEffect, useRef, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { accountProblem } from "../account/messages";
 import { dayLabel } from "../activities/activityText";
@@ -24,11 +24,11 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { drawingPhotoSource } from "../api/drawings";
 import { useDrawingsDoor } from "./drawingsDoor";
 import { useFollowsDoor } from "./followsDoor";
 import { PlanGridTile } from "./PlanGridTile";
 import { useSeen } from "./scrollSight";
+import { ThumbPhoto } from "./ThumbPhoto";
 
 /** Three drawings a row, as a profile shows its pictures. */
 const COLUMNS = 3;
@@ -302,10 +302,11 @@ function FirstPhoto({ drawing, size }: { drawing: Drawing; size: number }) {
     return <View style={[styles.photo, { width: size, height: size }]} />;
   }
   return (
-    <Image
-      source={drawingPhotoSource(apiUrl, token, first)}
+    <ThumbPhoto
+      apiUrl={apiUrl}
+      token={token}
+      photo={first}
       style={[styles.photo, { width: size, height: size }]}
-      resizeMode="cover"
       accessible={false}
       testID="drawing-cell-photo"
     />

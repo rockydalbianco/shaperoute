@@ -23,4 +23,10 @@ tasks.test {
         rootDir.resolve("../watch/Core/Fixtures").canonicalPath,
     )
     inputs.dir(rootDir.resolve("../watch/Core/Fixtures"))
+    // The sport table and the texts the Wear OS app shares with the Apple
+    // Watch (part A2), and its own texts.
+    systemProperty("watchDir", rootDir.resolve("../watch").canonicalPath)
+    systemProperty("wearTexts", rootDir.resolve("texts").canonicalPath)
+    inputs.dir(rootDir.resolve("../watch/Core/Sources/WatchCore/Resources"))
+    inputs.dir(rootDir.resolve("texts"))
 }

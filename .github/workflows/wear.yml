@@ -51,5 +51,8 @@ jobs:
       - name: Core tests
         run: ./gradlew --no-daemon :wear-core:test
 
+      - name: Watch app unit tests
+        run: ./gradlew --no-daemon :wear-app:testDebugUnitTest
+
       - name: Watch app build
         run: ./gradlew --no-daemon :wear-app:assembleDebug

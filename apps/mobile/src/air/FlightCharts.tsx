@@ -8,12 +8,21 @@ import {
 } from "react-native";
 
 import { t } from "../i18n";
-import { color, fontSize, fontWeight, radius, space, vario } from "../theme/tokens";
+import {
+  color,
+  font,
+  fontSize,
+  fontWeight,
+  radius,
+  space,
+  vario,
+} from "../theme/tokens";
 import type { ChartSample } from "./flightAnalysis";
 import {
   altitudeText,
   clockText,
   type FlightUnits,
+  NO_VALUE,
   speedText,
   UNIT_LABEL,
   varioText,
@@ -29,8 +38,8 @@ import {
  */
 
 /** At most this many columns a chart: a phone is some 350 points wide. */
-export const MAX_COLUMNS = 120;
-export const CHART_HEIGHT = 72;
+export const MAX_COLUMNS = 140;
+export const CHART_HEIGHT = 64;
 
 /** A vario column's colour: the stops of the flight map (`vario`). */
 export function varioColour(mps: number): string {
@@ -106,74 +115,126 @@ function rangeOf(values: (number | null)[], withZero: boolean): Range | null {
 
 type ChartProps = {
   values: (number | null)[];
-  /** Columns rise from the lowest number (the altitude), or from zero:
-   * the vario up and down, the speed up. */
+  /** «area»: a line with its area under it, from the lowest number (the
+   * altitude) or from zero (the speed); «bars»: up and down from zero (the
+   * vario). */
+  look: "area" | "bars";
   fromZero: boolean;
   colourOf: (value: number) => string;
   cursor: number;
   /** The highest and the lowest number, with their unit. */
   top: string;
   bottom: string;
+  height: number;
   testID: string;
 };
 
+/** The area under a line: this much of its colour. */
+export const AREA_OPACITY = 0.22;
+/** The line over an area. */
+const LINE_WIDTH = 2;
+const DOT = 10;
+
 function Chart({
   values,
+  look,
   fromZero,
   colourOf,
   cursor,
   top,
   bottom,
+  height,
   testID,
 }: ChartProps) {
   const range = rangeOf(values, fromZero);
   if (range === null) {
     return null;
   }
+  // Room over the highest and under the lowest, for the dot and the line.
+  const pad = DOT / 2;
+  const inner = height - pad * 2;
   const span = range.high - range.low;
-  const zero = fromZero ? (range.high / span) * CHART_HEIGHT : CHART_HEIGHT;
+  const yOf = (value: number) => pad + ((range.high - value) / span) * inner;
+  const zero = fromZero ? yOf(0) : height;
+  const base = fromZero ? zero : height;
+  const at = cursor >= 0 ? values[cursor] : null;
+  const atY = at === null || at === undefined || !Number.isFinite(at) ? null : yOf(at);
   return (
     // Not a target: the finger's place is read on the charts' frame.
-    <View style={styles.chart} pointerEvents="none" testID={testID}>
-      <View style={styles.plot}>
-        {fromZero && <View style={[styles.zero, { top: zero }]} />}
-        {values.map((value, i) => {
-          if (value === null || !Number.isFinite(value)) {
-            return <View key={i} style={styles.column} />;
-          }
-          // The vario from zero up or down; the others from the lowest.
-          const height = fromZero
-            ? (Math.abs(value) / span) * CHART_HEIGHT
-            : Math.max(1, ((value - range.low) / span) * CHART_HEIGHT * 0.9 + 4);
-          const offset = fromZero ? (value >= 0 ? zero - height : zero) : null;
+    <View style={[styles.plot, { height }]} pointerEvents="none" testID={testID}>
+      {[pad, height / 2, height - pad].map((y) => (
+        <View key={y} style={[styles.grid, { top: y }]} />
+      ))}
+      {fromZero && <View style={[styles.zero, { top: zero }]} />}
+      {values.map((value, i) => {
+        if (value === null || !Number.isFinite(value)) {
+          return <View key={i} style={styles.column} />;
+        }
+        const y = yOf(value);
+        const colour = colourOf(value);
+        if (look === "bars") {
+          const barTop = Math.min(y, zero);
           return (
             <View key={i} style={styles.column}>
               <View
                 style={[
                   styles.bar,
-                  { height: Math.max(1, height), backgroundColor: colourOf(value) },
-                  offset === null
-                    ? styles.atBottom
-                    : { position: "absolute", top: offset },
+                  {
+                    top: barTop,
+                    height: Math.max(1.5, Math.abs(zero - y)),
+                    backgroundColor: colour,
+                  },
                 ]}
               />
             </View>
           );
-        })}
-        {cursor >= 0 && (
-          <View
-            style={[
-              styles.cursor,
-              { left: `${((cursor + 0.5) / values.length) * 100}%` as `${number}%` },
-            ]}
-            testID={`${testID}-cursor`}
-          />
-        )}
-      </View>
-      <View style={styles.scale}>
-        <Text style={styles.scaleText}>{top}</Text>
-        <Text style={styles.scaleText}>{bottom}</Text>
-      </View>
+        }
+        return (
+          <View key={i} style={styles.column}>
+            <View
+              style={[
+                styles.area,
+                { top: y, height: Math.max(0, base - y), backgroundColor: colour },
+              ]}
+            />
+            <View
+              style={[
+                styles.line,
+                { top: y - LINE_WIDTH / 2, backgroundColor: colour },
+              ]}
+            />
+          </View>
+        );
+      })}
+      <Text style={[styles.scaleText, styles.scaleTop]}>{top}</Text>
+      <Text style={[styles.scaleText, styles.scaleBottom]}>{bottom}</Text>
+      {cursor >= 0 && (
+        <View
+          style={[
+            styles.cursor,
+            { left: `${((cursor + 0.5) / values.length) * 100}%` as `${number}%` },
+          ]}
+          testID={`${testID}-cursor`}
+        >
+          {atY !== null && at !== null && at !== undefined && (
+            <View
+              style={[styles.dot, { top: atY - DOT / 2, borderColor: colourOf(at) }]}
+            />
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** One number of the cursor's line: a dot of its chart's colour, the
+ * number large, its unit small. */
+function Reading({ dot, value, unit }: { dot: string; value: string; unit: string }) {
+  return (
+    <View style={styles.reading}>
+      <View style={[styles.readingDot, { backgroundColor: dot }]} />
+      <Text style={styles.readingValue}>{value}</Text>
+      <Text style={styles.readingUnit}>{unit}</Text>
     </View>
   );
 }
@@ -209,6 +270,8 @@ export function FlightCharts({ samples, units, cursorMs, onCursor }: Props) {
   const altUnit = UNIT_LABEL[units.altitude];
   const varioUnit = UNIT_LABEL[units.vario];
   const speedUnitLabel = UNIT_LABEL[units.speed];
+  const first = columns[0].atMs;
+  const last = columns[columns.length - 1].atMs;
 
   function touch(event: GestureResponderEvent) {
     if (width <= 0) {
@@ -227,20 +290,48 @@ export function FlightCharts({ samples, units, cursorMs, onCursor }: Props) {
       <Text style={styles.heading} accessibilityRole="header">
         {t("Altitude · Vario · Speed")}
       </Text>
-      <Text style={styles.readout} testID="flight-charts-readout">
-        {at === null
-          ? " "
-          : [
-              clockText(at.atMs),
-              `${altitudeText(at.altM, units.altitude)} ${altUnit}`,
-              `${varioText(at.varioMps, units.vario)} ${varioUnit}`,
-              `${speedText(at.speedMps, units.speed)} ${speedUnitLabel}`,
-            ].join(" · ")}
-      </Text>
+      <View
+        style={styles.readout}
+        testID="flight-charts-readout"
+        accessible
+        accessibilityLabel={
+          at === null
+            ? undefined
+            : [
+                clockText(at.atMs),
+                `${altitudeText(at.altM, units.altitude)} ${altUnit}`,
+                `${varioText(at.varioMps, units.vario)} ${varioUnit}`,
+                `${speedText(at.speedMps, units.speed)} ${speedUnitLabel}`,
+              ].join(" · ")
+        }
+      >
+        <Text style={styles.readoutTime}>
+          {at === null ? NO_VALUE : clockText(at.atMs)}
+        </Text>
+        <Reading
+          dot={color.accent}
+          value={altitudeText(at?.altM ?? null, units.altitude)}
+          unit={altUnit}
+        />
+        <Reading
+          dot={
+            at?.varioMps === null || at === null
+              ? vario.level
+              : varioColour(at.varioMps)
+          }
+          value={varioText(at?.varioMps ?? null, units.vario)}
+          unit={varioUnit}
+        />
+        <Reading
+          dot={color.textMuted}
+          value={speedText(at?.speedMps ?? null, units.speed)}
+          unit={speedUnitLabel}
+        />
+      </View>
       <View
         style={styles.touch}
         onLayout={(event: LayoutChangeEvent) =>
-          setWidth(event.nativeEvent.layout.width - SCALE_WIDTH - space.sm)
+          setWidth(event.nativeEvent.layout.width)
         }
         onStartShouldSetResponder={() => true}
         onMoveShouldSetResponder={() => true}
@@ -251,85 +342,124 @@ export function FlightCharts({ samples, units, cursorMs, onCursor }: Props) {
       >
         <Chart
           values={alt}
+          look="area"
           fromZero={false}
           colourOf={() => color.accent}
           cursor={cursor}
           top={`${altitudeText(altEnds?.high ?? null, units.altitude)} ${altUnit}`}
           bottom={`${altitudeText(altEnds?.low ?? null, units.altitude)} ${altUnit}`}
+          height={ALTITUDE_HEIGHT}
           testID="chart-altitude"
         />
         <Chart
           values={climb}
+          look="bars"
           fromZero
           colourOf={varioColour}
           cursor={cursor}
           top={`${varioText(Math.max(0, climbEnds?.high ?? 0), units.vario)} ${varioUnit}`}
           bottom={`${varioText(Math.min(0, climbEnds?.low ?? 0), units.vario)} ${varioUnit}`}
+          height={CHART_HEIGHT}
           testID="chart-vario"
         />
         <Chart
           values={speed}
+          look="area"
           fromZero
           colourOf={() => color.textMuted}
           cursor={cursor}
           top={`${speedText(speedEnds?.high ?? null, units.speed)} ${speedUnitLabel}`}
           bottom={`${speedText(Math.min(0, speedEnds?.low ?? 0), units.speed)} ${speedUnitLabel}`}
+          height={CHART_HEIGHT}
           testID="chart-speed"
         />
       </View>
       <View style={styles.times}>
-        <Text style={styles.scaleText}>{clockText(columns[0].atMs)}</Text>
-        <Text style={styles.scaleText}>
-          {clockText(columns[columns.length - 1].atMs)}
-        </Text>
+        <Text style={styles.timeText}>{clockText(first)}</Text>
+        <Text style={styles.timeText}>{clockText((first + last) / 2)}</Text>
+        <Text style={styles.timeText}>{clockText(last)}</Text>
       </View>
     </View>
   );
 }
 
-/** The numbers at the right of each chart. */
-const SCALE_WIDTH = 64;
+/** The altitude, the chart people look at first, is the tallest. */
+export const ALTITUDE_HEIGHT = 112;
 
 const styles = StyleSheet.create({
   charts: {
-    gap: space.xs,
+    gap: space.md,
   },
   heading: {
+    ...font.cardTitle,
     color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
   },
   readout: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: space.md,
+  },
+  readoutTime: {
+    ...font.small,
+    color: color.textMuted,
+    fontVariant: ["tabular-nums"],
+  },
+  reading: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: 4,
+  },
+  readingDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    alignSelf: "center",
+  },
+  readingValue: {
     color: color.text,
-    fontSize: fontSize.small,
+    fontSize: fontSize.heading,
     fontWeight: fontWeight.semibold,
     fontVariant: ["tabular-nums"],
   },
-  touch: {
-    gap: space.sm,
+  readingUnit: {
+    color: color.textMuted,
+    fontSize: fontSize.detail,
   },
-  chart: {
-    flexDirection: "row",
-    gap: space.sm,
+  touch: {
+    gap: space.lg,
   },
   plot: {
-    flex: 1,
-    height: CHART_HEIGHT,
     flexDirection: "row",
-    overflow: "hidden",
-    borderRadius: radius.sm,
-    backgroundColor: color.surfaceRaised,
   },
   column: {
     flex: 1,
-    height: CHART_HEIGHT,
+  },
+  area: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    opacity: AREA_OPACITY,
+  },
+  line: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: LINE_WIDTH,
   },
   bar: {
-    width: "100%",
-  },
-  atBottom: {
     position: "absolute",
-    bottom: 0,
+    left: 0.75,
+    right: 0.75,
+    borderRadius: 1.5,
+  },
+  grid: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: color.border,
+    opacity: 0.6,
   },
   zero: {
     position: "absolute",
@@ -342,22 +472,44 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     bottom: 0,
-    width: 2,
-    marginLeft: -1,
+    width: 1.5,
+    marginLeft: -0.75,
     backgroundColor: color.text,
   },
-  scale: {
-    width: SCALE_WIDTH,
-    justifyContent: "space-between",
+  dot: {
+    position: "absolute",
+    left: -DOT / 2 + 0.75,
+    width: DOT,
+    height: DOT,
+    borderRadius: DOT / 2,
+    borderWidth: 2.5,
+    backgroundColor: color.background,
   },
   scaleText: {
+    position: "absolute",
+    right: 0,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: radius.sm,
+    overflow: "hidden",
+    backgroundColor: color.surface,
     color: color.textMuted,
-    fontSize: fontSize.detail,
+    fontSize: fontSize.label,
     fontVariant: ["tabular-nums"],
+  },
+  scaleTop: {
+    top: -2,
+  },
+  scaleBottom: {
+    bottom: -2,
   },
   times: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginRight: SCALE_WIDTH + space.sm,
+  },
+  timeText: {
+    color: color.textMuted,
+    fontSize: fontSize.label,
+    fontVariant: ["tabular-nums"],
   },
 });

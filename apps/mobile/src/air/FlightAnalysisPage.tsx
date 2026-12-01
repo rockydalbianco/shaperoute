@@ -13,16 +13,19 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { activityKey } from "../activities/activityKey";
 import { t } from "../i18n";
+import { Tile } from "../screens/RunPanel";
 import {
   color,
+  font,
   fontSize,
   fontWeight,
   MIN_TAP_SIZE,
   radius,
   space,
+  tracking,
 } from "../theme/tokens";
 import { appUnits } from "../units/units";
-import { FlightCharts } from "./FlightCharts";
+import { FlightCharts, varioColour } from "./FlightCharts";
 import { FlightExport } from "./FlightExport";
 import { analysisOf, type FlightAnalysis as Analysis } from "./flightAnalysis";
 import type { FlightFix } from "./flightArchive";
@@ -35,6 +38,7 @@ import {
   durationText,
   type FlightUnits,
   glideText,
+  heightChangeText,
   NO_VALUE,
   speedText,
   UNIT_LABEL,
@@ -108,35 +112,71 @@ export function comparisonHeads(): string[] {
   return parts.length === 3 ? parts : [line, "", ""];
 }
 
+/** A cell: its number, a smaller line under it, or the number on a badge
+ * of a colour (a thermal's climb, in the vario's colours). */
+type Cell = {
+  main: string;
+  sub?: string;
+  badge?: string;
+  /** The number to look at in its row. */
+  strong?: boolean;
+  /** This flight, beside the others. */
+  accent?: boolean;
+};
+
+const cell = (main: string, more: Omit<Cell, "main"> = {}): Cell => ({ main, ...more });
+
 type TableProps = {
   head: string[];
-  rows: string[][];
+  rows: Cell[][];
   testID: string;
 };
 
-/** A first column of words or times, then the numbers on the right. */
+/** A first column of words or times, then the numbers on the right; a
+ * thin line between the rows. */
 function Table({ head, rows, testID }: TableProps) {
   return (
     <View style={styles.table} testID={testID}>
-      <View style={styles.tableRow}>
-        {head.map((cell, i) => (
+      <View style={styles.tableHead}>
+        {head.map((text, i) => (
           <Text
             key={i}
             style={[styles.headCell, i === 0 ? styles.firstCell : styles.numberCell]}
+            numberOfLines={1}
           >
-            {cell}
+            {text}
           </Text>
         ))}
       </View>
       {rows.map((row, r) => (
         <View key={r} style={styles.tableRow}>
-          {row.map((cell, i) => (
-            <Text
-              key={i}
-              style={[styles.cell, i === 0 ? styles.firstCell : styles.numberCell]}
-            >
-              {cell}
-            </Text>
+          {row.map((one, i) => (
+            <View key={i} style={i === 0 ? styles.firstCell : styles.numberBox}>
+              {one.badge === undefined ? (
+                <Text
+                  style={[
+                    styles.cell,
+                    i > 0 && styles.right,
+                    one.strong === true && styles.strong,
+                    one.accent === true && styles.accent,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {one.main}
+                </Text>
+              ) : (
+                <View style={[styles.badge, { backgroundColor: one.badge }]}>
+                  <Text style={styles.badgeText} numberOfLines={1}>
+                    {one.main}
+                  </Text>
+                </View>
+              )}
+              {one.sub !== undefined && (
+                <Text style={[styles.sub, i > 0 && styles.right]} numberOfLines={1}>
+                  {one.sub}
+                </Text>
+              )}
+            </View>
           ))}
         </View>
       ))}
@@ -184,36 +224,48 @@ function ThermalsSection({
   analysis: Analysis;
   units: FlightUnits;
 }) {
-  const vario = UNIT_LABEL[units.vario];
+  const climbUnit = UNIT_LABEL[units.vario];
   const alt = UNIT_LABEL[units.altitude];
+  const percent = Math.round(analysis.thermalShare * 100);
   return (
     <Section title={t("Thermals")} testID="analysis-thermals">
-      <Text style={styles.line}>
-        {t("{percent} of the time in thermals", {
-          percent: `${Math.round(analysis.thermalShare * 100)}%`,
-        })}
-      </Text>
-      <View style={styles.pairs}>
-        <View style={styles.pair}>
-          <Text style={styles.pairLabel}>{t("Best climb")}</Text>
-          <Text style={styles.pairValue}>
-            {`${varioText(analysis.bestClimbMps, units.vario)} ${vario}`}
-          </Text>
-        </View>
-        <View style={styles.pair}>
-          <Text style={styles.pairLabel}>{t("Max altitude")}</Text>
-          <Text style={styles.pairValue}>
-            {`${altitudeText(analysis.maxAltM, units.altitude)} ${alt}`}
-          </Text>
+      <View style={styles.tiles}>
+        <Tile
+          label={t("Best climb")}
+          value={varioText(analysis.bestClimbMps, units.vario)}
+          unit={climbUnit}
+        />
+        <Tile
+          label={t("Max altitude")}
+          value={altitudeText(analysis.maxAltM, units.altitude)}
+          unit={alt}
+        />
+      </View>
+      <View style={styles.share}>
+        <Text style={styles.line}>
+          {t("{percent} of the time in thermals", { percent: `${percent}%` })}
+        </Text>
+        <View style={styles.shareTrack}>
+          <View
+            style={[
+              styles.shareFill,
+              { width: `${Math.max(0, Math.min(100, percent))}%` as `${number}%` },
+            ]}
+          />
         </View>
       </View>
       <Table
         testID="analysis-thermals-table"
         head={["", t("Average climb"), t("In · Out")]}
         rows={analysis.thermals.map((one) => [
-          `${clockText(one.startMs)} · ${durationText(one.endMs - one.startMs)}`,
-          `${varioText(one.avgClimbMps, units.vario)} ${vario}`,
-          `${altitudeText(one.entryAltM, units.altitude)} · ${altitudeText(one.exitAltM, units.altitude)} ${alt}`,
+          cell(clockText(one.startMs), { sub: durationText(one.endMs - one.startMs) }),
+          cell(`${varioText(one.avgClimbMps, units.vario)} ${climbUnit}`, {
+            badge: varioColour(one.avgClimbMps),
+          }),
+          cell(
+            `${altitudeText(one.entryAltM, units.altitude)} · ${altitudeText(one.exitAltM, units.altitude)} ${alt}`,
+            { sub: heightChangeText(one.exitAltM - one.entryAltM, units.altitude) },
+          ),
         ])}
       />
     </Section>
@@ -234,10 +286,12 @@ function GlidesSection({
         testID="analysis-glides-table"
         head={["", t("Distance"), t("Speed"), t("Glide ratio")]}
         rows={analysis.glides.map((one) => [
-          `${clockText(one.startMs)} · ${durationText(one.endMs - one.startMs)}`,
-          `${distanceText(one.distanceM, distances)} ${distanceUnit(one.distanceM, distances)}`,
-          `${speedText(one.speedMps, units.speed)} ${UNIT_LABEL[units.speed]}`,
-          glideText(one.ld),
+          cell(clockText(one.startMs), { sub: durationText(one.endMs - one.startMs) }),
+          cell(
+            `${distanceText(one.distanceM, distances)} ${distanceUnit(one.distanceM, distances)}`,
+          ),
+          cell(`${speedText(one.speedMps, units.speed)} ${UNIT_LABEL[units.speed]}`),
+          cell(glideText(one.ld), { strong: true }),
         ])}
       />
     </Section>
@@ -251,11 +305,11 @@ function SameTakeoffSection({
   comparison: Comparison;
   units: FlightUnits;
 }) {
-  const row = (label: string, write: (one: FlightNumbers) => string) => [
-    label,
-    write(comparison.flight),
-    write(comparison.average),
-    write(comparison.best),
+  const row = (label: string, write: (one: FlightNumbers) => string): Cell[] => [
+    cell(label),
+    cell(write(comparison.flight), { accent: true }),
+    cell(write(comparison.average)),
+    cell(write(comparison.best), { strong: true }),
   ];
   return (
     <Section title={t("Same takeoff")} testID="analysis-same-takeoff">
@@ -382,12 +436,14 @@ export function FlightAnalysisPage({
           ) : (
             <>
               {analysis !== null && (
-                <FlightCharts
-                  samples={analysis.samples}
-                  units={units}
-                  cursorMs={cursorMs}
-                  onCursor={setCursorMs}
-                />
+                <View style={styles.section}>
+                  <FlightCharts
+                    samples={analysis.samples}
+                    units={units}
+                    cursorMs={cursorMs}
+                    onCursor={setCursorMs}
+                  />
+                </View>
               )}
               {shown.xc !== null && <XcSection xc={shown.xc} />}
               {fixes === null && (
@@ -454,72 +510,110 @@ const styles = StyleSheet.create({
     paddingTop: space.sm,
   },
   section: {
-    gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: color.border,
     backgroundColor: color.surface,
   },
   heading: {
+    ...font.cardTitle,
     color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
   },
   big: {
+    ...font.display,
     color: color.text,
-    fontSize: fontSize.title,
-    fontWeight: fontWeight.bold,
     fontVariant: ["tabular-nums"],
   },
   line: {
+    ...font.body,
     color: color.text,
-    fontSize: fontSize.body,
   },
   note: {
+    ...font.small,
     color: color.textMuted,
-    fontSize: fontSize.small,
   },
-  pairs: {
+  tiles: {
     flexDirection: "row",
     gap: space.sm,
   },
-  pair: {
-    flex: 1,
-    gap: 2,
+  share: {
+    gap: space.sm,
   },
-  pairLabel: {
-    color: color.textMuted,
-    fontSize: fontSize.small,
+  shareTrack: {
+    height: 6,
+    borderRadius: radius.pill,
+    overflow: "hidden",
+    backgroundColor: color.surfaceRaised,
   },
-  pairValue: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
-    fontVariant: ["tabular-nums"],
+  shareFill: {
+    height: "100%",
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
   },
   table: {
-    gap: space.xs,
+    gap: 0,
+  },
+  tableHead: {
+    flexDirection: "row",
+    gap: space.sm,
+    paddingBottom: space.sm,
   },
   tableRow: {
     flexDirection: "row",
-    alignItems: "baseline",
+    alignItems: "center",
     gap: space.sm,
+    paddingVertical: space.sm + 2,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.border,
   },
   headCell: {
+    ...font.label,
     color: color.textMuted,
-    fontSize: fontSize.detail,
+    textTransform: "uppercase",
+    letterSpacing: tracking.label / 2,
+  },
+  firstCell: {
+    flex: 1,
+  },
+  numberCell: {
+    flex: 1.2,
+    textAlign: "right",
+  },
+  numberBox: {
+    flex: 1.2,
+    alignItems: "flex-end",
   },
   cell: {
     color: color.text,
-    fontSize: fontSize.small,
+    fontSize: fontSize.body,
     fontVariant: ["tabular-nums"],
   },
-  firstCell: {
-    flex: 1.3,
-  },
-  numberCell: {
-    flex: 1,
+  right: {
     textAlign: "right",
+  },
+  strong: {
+    fontWeight: fontWeight.semibold,
+  },
+  accent: {
+    color: color.accent,
+    fontWeight: fontWeight.semibold,
+  },
+  sub: {
+    color: color.textMuted,
+    fontSize: fontSize.detail,
+    fontVariant: ["tabular-nums"],
+  },
+  badge: {
+    paddingHorizontal: space.sm,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+  },
+  badgeText: {
+    color: color.onAccent,
+    fontSize: fontSize.small,
+    fontWeight: fontWeight.semibold,
+    fontVariant: ["tabular-nums"],
   },
 });

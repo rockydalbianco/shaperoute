@@ -92,8 +92,7 @@ describe("FlightCharts", () => {
       <FlightCharts samples={some} units={UNITS} cursorMs={null} onCursor={onCursor} />,
     );
     const touch = screen.getByTestId("flight-charts-touch");
-    // The plot is the frame less the scale on the right (64 + 8).
-    await fireEvent(touch, "layout", { nativeEvent: { layout: { width: 472 } } });
+    await fireEvent(touch, "layout", { nativeEvent: { layout: { width: 400 } } });
     await fireEvent(touch, "responderGrant", { nativeEvent: { locationX: 100 } });
     // 100 of 400 points: the 11th of 40 columns.
     expect(onCursor).toHaveBeenLastCalledWith(some[10].atMs);
@@ -108,7 +107,10 @@ describe("FlightCharts", () => {
     expect(screen.getByTestId("chart-altitude-cursor")).toBeOnTheScreen();
     expect(screen.getByTestId("chart-speed-cursor")).toBeOnTheScreen();
     const readout = screen.getByTestId("flight-charts-readout");
-    expect(readout).toHaveTextContent(/1700 m · \+2\.0 m\/s · 36 km\/h$/);
+    expect(readout).toHaveTextContent(/1700m\+2\.0m\/s36km\/h$/);
+    expect(readout.props.accessibilityLabel).toMatch(
+      /1700 m · \+2\.0 m\/s · 36 km\/h$/,
+    );
   });
 
   it("the pilot's units", async () => {

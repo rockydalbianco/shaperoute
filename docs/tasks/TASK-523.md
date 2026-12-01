@@ -3,9 +3,10 @@
 **Stato**: In lavorazione · parte 0 chiusa il 2026-11-27; parte A: A1 (i
 colori di sezione, #1700), A2 (il kit, #1707) e A3 (i colori più vivi nel
 tono chiaro, #1728) in `main`; parte B (Accesso, #1734) in `main`; parte
-C1 (Impostazioni, #1755) approvata dall'utente sulle foto, la unisce il
-Coordinatore. La parte T è stata tolta dall'utente: la barra delle schede
-resta com'è. Prossima: D (Disegno) o E (Profilo, «come iPhone» anche lì),
+C1 (Impostazioni, #1755) in `main`; parte E (Profilo «come iPhone» e
+colorato): E0 (tre colori nuovi, #1778) in `main`; E (#1770) approvata
+dall'utente sulle foto, la unisce il Coordinatore. La parte T è stata tolta
+dall'utente: la barra delle schede resta com'è. Prossima: D (Disegno),
 nell'ordine che dà il Coordinatore.
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
@@ -91,6 +92,23 @@ Una domanda alla volta, con la proposta dell'agente; le parole sono sue.
     sottili») → **«Sì, gruppi come iPhone»**. Sulle foto nuove, in chiaro e
     in scuro (2026-12-01): **«Sì, va bene»**. Il Profilo allo stesso modo
     è la parte E.
+11. Il Profilo (parte E, 2026-12-01), su una bozza: «Favorites e My
+    activities diventano due righe in una card sola … gli altri blocchi
+    restano card a sé come oggi ed entrano a cascata. Va bene?» →
+    **«Sì, così»**.
+12. Poi: **«ok continua ma una settimana fa mi avevi fatto una versione
+    colorata bellissima»** (lo schizzo delle Impostazioni del 27
+    novembre). Su una bozza B (riquadro viola in alto, contatori velati,
+    quadratini pieni di colore con il segno scuro sopra) → **«Sì, la B
+    colorata»**.
+13. E: **«poi aggiungi anche altri colori stile apple»**. Su una bozza
+    coi cinque colori dell'app → «Anche colori nuovi»; su una con tre
+    tinte nuove → **«Sì, rosso arancio blu»**: il cuore di Favorites rosso,
+    Requests arancio, Followers blu, Following verde, il riquadro e My
+    activities viola. Niente rosa.
+14. Il Profilo colorato, sulle foto prima/dopo del simulatore in chiaro e
+    in scuro: «Va bene il Profilo colorato com'è nelle foto?» → **«Sì, va
+    bene»**.
 
 Lo schizzo approvato: https://claude.ai/artifact/Lv6FnzHFoF3RkAswzwE2Cn
 (sorgenti nel checkout principale, `out/stile-app/canvas/project/`).
@@ -247,9 +265,32 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
   sono di TASK-510 parte E (dopo 459 B su `SettingsPage.tsx`); «Profile
   78% complete» e le tre scorciatoie non sono promesse.
 - **D — Disegno**: `route/RoutePanel.tsx` e i pezzi del modulo «Draw».
+- **E0 — tre colori nuovi** (#1778): `theme/tokens.ts` (solo aggiunte: il
+  gruppo `hue` con `red`, `orange`, `blue`), `theme/palettes.test.ts`,
+  `theme/hueContrast.test.ts` (nuovo). Valori, dal gradino più scuro al
+  più chiaro: rosso `#FF6961` → `#FFA8A3` in scuro, `#8E1A14` → `#D42A20`
+  in chiaro; arancio `#FFA640` → `#FFC27A`, `#7A3D00` → `#B85400`; blu
+  `#5AA9FF` → `#9CCBFF`, `#0A3F8A` → `#0062CC`. Le stesse regole delle
+  sezioni: 3:1 su fondo, card, `border` e sul loro velo in ogni tono e
+  gradino; nel tono scuro anche il 4,5:1 delle scritte. Nessuno è una
+  sezione, il giallo, un avviso, un errore o il rosso delle calorie.
+- **E — Profilo** (#1770): `profile/ProfileHome.tsx` e il suo test,
+  `social/FollowLists.tsx` (solo gli stili dei tre contatori),
+  `social/FollowListsColours.test.tsx` (nuovo); file approvati dal
+  Coordinatore. Foto, nome e «Edit profile» su una `HeroCard` viola
+  («Edit profile» sul viola dell'alone). Favorites e My activities sono
+  due righe in una card sola col volto dei gruppi delle Impostazioni
+  (`useSettingsGroup`, righe `settingsRowFace`): un quadratino pieno del
+  suo colore (rosso, viola) col segno nel colore del fondo, il nome, il
+  numero in grigio (nessuno zero), «›». I contatori: il velo del loro
+  colore (arancio, blu, verde), quello aperto più forte e bordato del
+  colore stesso, il numero nel colore dove il tono lo regge come scritta
+  (`inkOn`). I blocchi entrano con `Cascade`. Badge, uscite, gruppi,
+  attrezzatura, disegni, record, VO₂ max, sonno, bilancio e palestra
+  restano com'erano: i loro file non sono toccati.
 - **T — la barra delle schede**: tolta dall'utente il 2026-11-27. La
   barra resta di 469, senza colore. Vedi «La barra delle schede».
-- **E — Profilo** · **F — Feed, Explore, Messaggi** · **G — fine attività
+- **F — Feed, Explore, Messaggi** · **G — fine attività
   e pagine degli sport**: liste dei file all'avvio di ciascuna; diverse
   schermate appartengono a task in corso (489, 466, 520, 495, 479).
 
@@ -298,6 +339,10 @@ Parte 0: `docs/tasks/TASK-523.md`. Parte A: vedi «Parti» (A1 tre file in
 `docs/tasks/TASK-523.md`, `docs/DECISIONS.md`, `docs/UI.md`. Parte C1:
 `profile/SettingsPage.tsx`, `profile/SettingsPage.test.tsx`,
 `settings/settingsGroup.ts`, `settings/SettingsGroup.test.tsx`; documenti:
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Parte E0: `theme/tokens.ts`,
+`theme/palettes.test.ts`, `theme/hueContrast.test.ts`. Parte E:
+`profile/ProfileHome.tsx`, `profile/ProfileHome.test.tsx`,
+`social/FollowLists.tsx`, `social/FollowListsColours.test.tsx`; documenti:
 `docs/tasks/TASK-523.md`, `docs/UI.md`. Le altre parti: la lista esatta va
 al Coordinatore prima di ognuna.
 
@@ -327,3 +372,10 @@ al Coordinatore prima di ognuna.
   simulatore in chiaro e in scuro, «Sì, va bene». Provato su un solo
   modello di iPhone, con un account di prova locale; la cascata
   verificata solo nei test.
+- 2026-12-01 — parte E (#1778 colori, #1770 Profilo): tre bozze, tre
+  scelte («Sì, così», «Sì, la B colorata», «Sì, rosso arancio blu»);
+  lista dei file allargata col via del Coordinatore. Foto nel simulatore
+  in chiaro e in scuro (`out/stile-app/shots/TASK-523-E-profilo-*.png`):
+  «Va bene il Profilo colorato com'è nelle foto?» → «Sì, va bene».
+  Provato su un solo modello di iPhone, con un account di prova locale
+  (3 follower, 2 seguiti); la cascata verificata solo nei test.

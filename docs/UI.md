@@ -6332,3 +6332,24 @@ card: chiede il suo volto a `useSettingsGroup()`
 `settingsRowFace` (trasparente, una linea `hairline` in alto) e fuori dà
 il gruppo di «Capsula» come prima. Una riga nuova si mette dentro la card
 del suo gruppo e non deve fare altro.
+
+**I tre colori in più** (`color.hue`, parte E0): `red`, `orange`, `blue`,
+come le icone delle Impostazioni dell'iPhone (scelta dell'utente del
+2026-12-01, «Sì, rosso arancio blu»). Valgono le regole dei colori di
+sezione: 3:1 su fondo, card, `border` e sul loro velo in ogni tono, il
+4,5:1 delle scritte solo nel tono scuro (`theme/hueContrast.test.ts`).
+Vanno dove andrebbe un colore di sezione: un quadratino pieno, un
+contatore velato. Il rosso non è quello degli errori né delle calorie.
+
+**Il Profilo** (parte E): foto, nome e «Edit profile» su una `HeroCard`
+viola (`profile`). Favorites e My activities sono righe di una card sola,
+col volto dei gruppi delle Impostazioni (`useSettingsGroup` e
+`settingsRowFace`); ogni riga ha un quadratino pieno del suo colore (il
+cuore `hue.red`, lo sport `profile`) col segno nel colore del fondo, che
+regge 3:1 su ogni colore di sezione e su ogni `hue`. I tre contatori di
+`social/FollowLists.tsx` hanno il velo del loro colore (Requests
+`hue.orange`, Followers `hue.blue`, Following `messages`); quello aperto è
+più forte e bordato del colore stesso, non solo più tinto. Il numero è nel
+suo colore dove `inkOn` lo regge come scritta. I blocchi della pagina
+entrano con `Cascade`; gli altri (badge, gruppi, disegni…) restano card a
+sé, coi loro titoli.

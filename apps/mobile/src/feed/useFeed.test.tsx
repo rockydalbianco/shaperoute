@@ -7,7 +7,34 @@ import type { ReactNode } from "react";
 import type { AccountState } from "../account/useAccount";
 import { answers, apiError, held } from "../account/testing";
 import { FollowsContext } from "../social/followsDoor";
-import { forgetFeed, useFeed } from "./useFeed";
+import { forgetFeed, reopenFeed, useFeed } from "./useFeed";
+
+// The app's cache, in memory: the first page kept between openings (TASK-502).
+jest.mock("expo-file-system", () => {
+  const files = new Map<string, string>();
+  class File {
+    uri: string;
+    constructor(directory: { uri: string }, name: string) {
+      this.uri = `${directory.uri}${name}`;
+    }
+    get exists(): boolean {
+      return files.has(this.uri);
+    }
+    create(): void {
+      files.set(this.uri, "");
+    }
+    write(text: string): void {
+      files.set(this.uri, text);
+    }
+    textSync(): string {
+      return files.get(this.uri) ?? "";
+    }
+    delete(): void {
+      files.delete(this.uri);
+    }
+  }
+  return { File, files, Paths: { cache: { uri: "file:///cache/" } } };
+});
 
 beforeEach(forgetFeed);
 
@@ -280,4 +307,85 @@ test("a page that does not say its tab comes from an API before the tabs", async
   await waitFor(() =>
     expect(all.current.shown).toMatchObject({ kind: "ready", filtered: true }),
   );
+});
+
+/** The same page, with other posts: what was published since. */
+const NEWER = {
+  ...page,
+  posts: page.posts.map((post) => ({ ...post, id: `${post.id}-newer` })),
+};
+
+/** The first page read once, and the app opened again. */
+async function readOnceAndReopen() {
+  const { result, unmount } = await feedHook(answers({ status: 200, body: page }));
+  await waitFor(() => expect(result.current.shown.kind).toBe("ready"));
+  await unmount();
+  reopenFeed();
+}
+
+test("the app opened again shows the page kept at once, then the one read now (TASK-502)", async () => {
+  await readOnceAndReopen();
+  const { fetchFn, answer } = held();
+  const { result } = await feedHook(fetchFn);
+  expect(result.current.shown).toEqual({
+    kind: "ready",
+    posts: page.posts,
+    next: null,
+    followsAnyone: undefined,
+    filtered: false,
+    saved: true,
+  });
+  expect(asked(fetchFn)).toEqual(["/feed?filter=all"]);
+  await act(async () => answer(200, NEWER));
+  expect(result.current.shown).toMatchObject({ kind: "ready", posts: NEWER.posts });
+  expect(result.current.shown).not.toHaveProperty("saved");
+});
+
+test("no next page is read from the page kept", async () => {
+  await readOnceAndReopen();
+  const { fetchFn } = held();
+  const { result } = await feedHook(fetchFn);
+  await act(async () => result.current.more());
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+});
+
+test("offline, the page kept stays in place of a failure", async () => {
+  await readOnceAndReopen();
+  const offline = answers(new TypeError("Network request failed"));
+  const { result } = await feedHook(offline);
+  await waitFor(() => expect(offline).toHaveBeenCalledTimes(1));
+  await act(async () => {});
+  expect(result.current.shown).toMatchObject({
+    kind: "ready",
+    posts: page.posts,
+    saved: true,
+  });
+});
+
+test("the page kept is only its account's", async () => {
+  await readOnceAndReopen();
+  const other: AccountState = {
+    status: "signedIn",
+    session: {
+      ...SESSION,
+      token: "other",
+      user: { ...SESSION.user, id: SESSION.user.id + 1 },
+    },
+  };
+  const { fetchFn } = held();
+  const { result } = await feedHook(fetchFn, jest.fn(), { state: other });
+  expect(result.current.shown).toEqual({ kind: "loading" });
+});
+
+test("signed out, the page kept goes with the account", async () => {
+  const { result, rerender, signIn } = await feedHook(
+    answers({ status: 200, body: page }),
+  );
+  await waitFor(() => expect(result.current.shown.kind).toBe("ready"));
+  signIn(SIGNED_OUT);
+  await rerender({});
+  reopenFeed();
+  const { fetchFn } = held();
+  const { result: again } = await feedHook(fetchFn);
+  expect(again.current.shown).toEqual({ kind: "loading" });
 });

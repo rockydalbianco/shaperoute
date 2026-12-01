@@ -53,5 +53,6 @@
       "deep_min": 72
     }
   },
-  "linkable": false
+  "linkable": false,
+  "track_photo": false
 }

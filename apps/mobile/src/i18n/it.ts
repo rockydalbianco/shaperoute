@@ -4073,6 +4073,23 @@ export const IT: Table = {
     "Scrivi almeno {count} lettere del nome di un gruppo.",
   "The groups could not load. Check the connection and try again.":
     "Non è stato possibile caricare i gruppi. Controlla la connessione e riprova.",
+  // src/groupRuns/GroupRunForm.tsx (TASK-495 part C2: the outings of a group)
+  Group: "Gruppo",
+  "New outing": "Nuova uscita",
+  "Members only": "Solo i membri",
+  Destination: "Meta",
+  "e.g. Cima Tosa, normal route": "es. Cima Tosa, via normale",
+  "Meeting point": "Punto di ritrovo",
+  "Move the pin": "Sposta il segnaposto",
+  // src/groupRuns/MeetingPointMap.tsx
+  "Move the map to put the pin on the meeting point.":
+    "Sposta la mappa per mettere il segnaposto sul punto di ritrovo.",
+  // src/groupRuns/GroupRunPage.tsx
+  "Finish the activity under way first.": "Prima termina l'attività in corso.",
+  // src/groups/GroupOutings.tsx
+  "With a route": "Con un percorso",
+  "Without a route": "Senza percorso",
+  "Choose a favorite": "Scegli un preferito",
   // src/air/FlightExport.tsx, src/imports/ (TASK-479 part F1: approved by the user on 2026-11-21 and 2026-11-28)
   "Export IGC": "Esporta IGC",
   "Not signed: competitions and online contests may not accept it.":

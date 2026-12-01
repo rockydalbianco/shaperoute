@@ -39,6 +39,9 @@ fare quando capita; i task con solo quella prova sono chiusi.
 di Coach e di un post aperto con la sua mappa.
 **TASK-500** (chiuso): dopo l'OTA, sull'iPhone, una corsa vera col telefono
 bloccato e l'apertura: nessun blocco di ~1,7 s dopo l'animazione intera.
+**TASK-459** (chiuso): dopo l'OTA, sul telefono, con «Approve followers»
+spento un altro account segue subito e arriva «… ha iniziato a seguirti.»;
+acceso, la richiesta come prima.
 **TASK-410** (chiuso): la prima corsa vera col meteo sul server (una
 query in sola lettura dell'utente, `tasks/TASK-410.md`) e, dopo l'OTA,
 la card «Weather» sul telefono.
@@ -50,9 +53,14 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
 - **TASK-528 — La pagina «Data» della corsa a riquadri colorati** · ADR-0424;
   parte 0 chiusa il 2026-12-01 (riquadri come i widget, tre misure, temi +
-  colore per riquadro, per sport). A aspetta il via del Coordinatore sulla
-  lista dei file; B (Live Activity) con la build nativa; C la guida.
-  File: — · `tasks/TASK-528.md`
+  colore per riquadro, per sport). A e i consigli di C in #1780, in attesa
+  delle foto; il testo di «How MuW works» su `docs/TASK-528-c-help`; B con la
+  build nativa. File: `RunDashboard.tsx`, `tokens.ts` · `tasks/TASK-528.md`
+- **TASK-503 — Profilo e schede: miniature, righe «memo», pagine ferme**
+  (O14) · parte 0 dal 2026-12-01: foto del profilo a 1080 px (3,4× i byte
+  di una miniatura), `TabShell` ridisegna tutte le pagine a ogni soglia e
+  cambio di scheda; numeri del simulatore in attesa del turno. File: — ·
+  `tasks/TASK-503.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo

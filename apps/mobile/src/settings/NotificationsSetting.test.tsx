@@ -13,7 +13,7 @@ const phone = jest.requireMock<Phone>("expo-notifications");
 
 const off = session.user as User;
 const NOTE =
-  "Push notifications tell you at once about follow requests, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.";
+  "Push notifications tell you at once about follow requests, new followers, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.";
 const REFUSED =
   "Notifications are off for MuW on this phone. Allow them in Settings to turn this on.";
 const NO_ENDPOINT = "Notifications are not available on this API yet.";

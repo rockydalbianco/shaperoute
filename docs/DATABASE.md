@@ -1594,6 +1594,20 @@ Migrazione `0091_approve_followers.sql` (TASK-459 parte A, ADR-0370,
   tre tipi dei follow) rifatti coi loro nomi. Test in
   `test_approve_followers.py` e `test_follows.py`.
 
+Migrazione `0092_track_photos.sql` (TASK-525 parte A, ADR-0422, `API.md`
+«Track photos»; numero del Coordinatore):
+
+- `users.track_photos` (`boolean NOT NULL DEFAULT true`): «Photos of my
+  activities». Acceso all'inizio anche per gli account di prima (scelta
+  dell'utente del 2026-11-29, detta nella privacy). Finché è vero, chi vede
+  un disegno dell'account con una linea («Everyone» o «Followers») può
+  farne una foto con la linea, il nome, la distanza e il tempo
+  (`track_photos.py`); falso, l'app non la offre a nessun altro. La foto si
+  fa sul telefono: **nessuna tabella e nessun dato della foto** sul
+  server. La condizione si chiede a ogni richiesta
+  (`drawings.TRACK_PHOTO_SQL`). `ADD COLUMN` con un default costante: solo
+  il catalogo, nessuna riga riscritta. Test in `test_track_photos.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

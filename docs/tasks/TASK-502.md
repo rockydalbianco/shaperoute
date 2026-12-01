@@ -1,7 +1,8 @@
 # TASK-502 — Feed all'apertura e foto delle mappe
 
 **Stato**: In lavorazione — parte 0 (misura e domande); nessun codice
-**Fase**: 5 · **Branch**: `docs/TASK-502-part-0`, poi `feat/TASK-502-...`
+**Fase**: 5 · **Branch**: `docs/TASK-502-part-0` (#1762),
+`docs/TASK-502-part-0-numbers`, poi `feat/TASK-502-...`
 **ADR**: aggiunta ad ADR-0131 (nessun numero nuovo) · assegnata dal
 Coordinatore (fork 3), 2026-11-29
 
@@ -49,7 +50,7 @@ senza tetto». ADR-0131 diceva già «serve un tetto alle foto in memoria».
   prima risposta a 0,62–0,79 s su una connessione nuova. È il minimo che lo
   scheletro aspetta prima del lavoro del server.
 
-## Parte 0 — misura (in corso)
+## Parte 0 — misura (fatta; resta la domanda 1)
 
 Strumenti, fuori dal repository: patch di misura e note in
 `/Volumes/T9/Progetti/tmp/task502/t502-misure/` (copia staccata di
@@ -62,17 +63,54 @@ mappa), scorrimento di ~30 schede, Explore ~50 disegni (memoria), riapertura.
 
 - 2026-11-30, primo turno di simulatore: fallito, carico del Mac fino a 300
   dopo il boot; spento tutto. Nuovo turno quando il carico è sotto 10.
+- 2026-12-01, secondo turno (12:01–15:29, iPhone 17e simulato, Expo Go 57,
+  `--no-dev --minify`, carico del Mac 9–30): **3 aperture a freddo valide**
+  e **1 con 30 schede montate insieme** (al posto dello scorrimento: lo
+  stesso numero di foto chieste). La copia apre su «Feed» (in `App.tsx`
+  della copia) con lo sport «run»; il device è stato rimesso com'era.
+  Explore non misurato a parte: le sue foto passano dalla stessa pagina, con
+  lo stesso costo per foto.
 
-## Proposta tecnica (da confermare coi numeri)
+### Numeri di prima (ms dal caricamento del JavaScript)
 
-- Prima pagina di ogni scheda del Feed salvata su disco per account,
-  mostrata subito, sostituita quando arriva quella nuova (se l'utente dice
-  sì, domanda 1).
-- Foto delle mappe in file JPEG nella cache (`Paths.cache`); in memoria solo
-  gli indirizzi, con tetto a numero e a byte (le meno usate escono).
-- Pagina che scatta tenuta viva 30 s dopo l'ultima foto.
-- Coda in ordine di schermo: una scheda smontata prima dello scatto esce
-  dalla coda.
+| Apertura | Scheletro | Prima scheda | Pagina mappe pronta | Prima mappa | Foto |
+|---|---|---|---|---|---|
+| a freddo, prova | 1912 | 2425 | 4830 | 5631 | 5 |
+| a freddo, 1 | 1669 | 2043 | 5538 | 6071 | 5 |
+| 30 schede | 2474 | 2938 | 10232 | 10681 | 30 |
+
+- **La pagina che scatta impiega 2,3–3,6 s solo per essere pronta**
+  (montata → `ready`: MapLibre, stile, WebGL), e si smonta appena arrivata
+  l'ultima foto: ogni nuova ondata ripaga questo tempo.
+- **La prima mappa arriva 3,2–4,0 s dopo la prima scheda** (7,7 s con 30
+  schede montate), a ogni apertura, anche per foto già fatte la volta prima.
+- Una foto, a pagina pronta: 120–800 ms quando le tile vanno scaricate,
+  30–50 ms quando sono già nella cache della pagina (i 15 disegni ripetuti
+  nella prova da 30).
+- **Peso**: 81–196 mila caratteri di data URL a foto (media ~160 mila);
+  30 foto = 4,9 milioni di caratteri in memoria, senza tetto. Con Explore
+  (~4800 disegni) e il profilo la `Map` cresce finché l'app vive.
+- La RSS di Expo Go (620–650 MB) non separa le foto dal resto: non usata.
+- Rete (2026-11-30, dal Mac, senza chiave → 401): prima risposta a
+  0,62–0,79 s su una connessione nuova. Il Feed vero aspetta questo più il
+  lavoro del server; nella misura il Feed finto risponde in ~0,1 s.
+
+## Proposta tecnica (confermata dai numeri)
+
+Due parti di codice, una PR ciascuna:
+
+- **A — foto delle mappe** (non cambia cosa si vede, solo quando: nessuna
+  domanda di prodotto): ogni foto scritta come file JPEG nella cache
+  (`Paths.cache`), per chiave; in memoria solo l'indirizzo del file, con un
+  tetto a numero di foto e a byte su disco (escono le meno usate). Riaperta
+  l'app, una foto già fatta arriva dal file senza pagina. Pagina che scatta
+  tenuta viva 30 s dopo l'ultima foto. Coda in ordine di schermo: una
+  scheda smontata prima dello scatto esce dalla coda. Le foto si cancellano
+  coi dati dell'account (mostrano dove corre chi si segue).
+- **B — Feed salvato** (solo se l'utente dice sì alla domanda 1): prima
+  pagina di ogni scheda su disco per account, mostrata subito, sostituita
+  quando arriva quella nuova; cancellata coi dati dell'account
+  (`forgetPhoneDataOf`, ADR-0406).
 
 ## Domande di prodotto
 
@@ -89,7 +127,7 @@ dell'account.
 
 ## Criteri di accettazione
 
-- [ ] Parte 0: numeri di prima (simulatore) scritti qui.
+- [x] Parte 0: numeri di prima (simulatore) scritti qui (2026-12-01).
 - [ ] Riaperta l'app, le foto delle mappe già fatte non si rifanno.
 - [ ] Le foto in memoria e su disco hanno un tetto, coperto da test.
 - [ ] La pagina che scatta non si ricrea fra due ondate entro 30 s.

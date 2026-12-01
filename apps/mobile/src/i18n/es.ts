@@ -4106,4 +4106,5 @@ export const ES: Table = {
   "{count} outings": "{count} salidas",
   "Outings mode": "Modo salidas",
   "Turns MuW into your outings app": "Convierte MuW en tu app de salidas",
+  "Top@@outing": "Cota máx.",
 };

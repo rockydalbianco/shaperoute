@@ -4092,4 +4092,5 @@ export const IT: Table = {
   "{count} outings": "{count} uscite",
   "Outings mode": "Modalità uscite",
   "Turns MuW into your outings app": "Trasforma MuW nella tua app per le uscite",
+  "Top@@outing": "Quota max",
 };

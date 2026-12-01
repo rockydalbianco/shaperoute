@@ -72,7 +72,7 @@ test("up a mountain, the last outing's time, climb and top", async () => {
   expect(screen.getByText("Tue 1 Dec 2026 · Punta Rossa")).toBeOnTheScreen();
   expect(screen.getByLabelText("Time: 3 h 40 min")).toBeOnTheScreen();
   expect(screen.getByLabelText("Elev. gain: +1,240 m")).toBeOnTheScreen();
-  expect(screen.getByLabelText("Max altitude: 2,861 m")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Top: 2,861 m")).toBeOnTheScreen();
 });
 
 test("this week counts from Monday, a bar a day out", async () => {
@@ -92,7 +92,7 @@ test("a climb the API did not know is left out", async () => {
   );
   expect(screen.getByText("Tue 1 Dec 2026")).toBeOnTheScreen();
   expect(screen.queryByLabelText(/Elev\. gain/)).toBeNull();
-  expect(screen.queryByLabelText(/Max altitude/)).toBeNull();
+  expect(screen.queryByLabelText(/Top/)).toBeNull();
 });
 
 test("on cross-country skis, the distance and the pace", async () => {

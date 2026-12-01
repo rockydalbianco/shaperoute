@@ -144,7 +144,12 @@ pagine: fino ad allora resta com'è oggi (un elenco in `sportmode/sportMode.ts`)
   conta i giorni in UTC), «Uscite» la stagione; `BarPage` resta senza
   `"outings"` (tipo `ModeBarPage`) finché `App.tsx` non ha lo schermo,
   e `barPagesOf` dà la barra dell'app per il modo spento.
-- **Resta**: foto dal simulatore all'utente, «pronta» al Coordinatore,
+- **Foto dal simulatore** (2026-12-01, dati di prova da un'API locale):
+  approvate dall'utente («Sì, approvo»), in `out/TASK-526/shots/` nel
+  checkout principale. Con le foto anche «Top» (`Top@@outing`: «Quota
+  max», «Max. Höhe», «Alt. max», «Cota máx.») al posto di «Max altitude»,
+  che nel riquadro di «Ultima uscita» veniva tagliato.
+- **Resta**: «pronta» al Coordinatore,
   poi la PR di `App.tsx` (pagine in `shellPagesOf`, `ownBar` con Explore,
   `OUTINGS_ON = true`) dopo 495 C2 #1746.
 

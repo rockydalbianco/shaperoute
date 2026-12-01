@@ -4116,4 +4116,5 @@ export const FR: Table = {
   "{count} outings": "{count} sorties",
   "Outings mode": "Mode sorties",
   "Turns MuW into your outings app": "Fait de MuW ton appli de sorties",
+  "Top@@outing": "Alt. max",
 };

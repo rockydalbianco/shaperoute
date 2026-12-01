@@ -4126,4 +4126,5 @@ export const DE: Table = {
   "{count} outings": "{count} Touren",
   "Outings mode": "Touren-Modus",
   "Turns MuW into your outings app": "Macht MuW zu deiner Touren-App",
+  "Top@@outing": "Max. Höhe",
 };

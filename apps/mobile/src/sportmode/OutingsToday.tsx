@@ -116,7 +116,7 @@ export function LastOuting({ outing, measure, units }: LastProps) {
               <Tile label={t("Elev. gain")} value={climbLabel(outing.climb_m)} />
             )}
             {outing.top_m !== null && (
-              <Tile label={t("Max altitude")} value={metresLabel(outing.top_m)} />
+              <Tile label={t("Top@@outing")} value={metresLabel(outing.top_m)} />
             )}
           </>
         ) : (

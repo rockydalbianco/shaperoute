@@ -3,7 +3,8 @@ package app.getmuw.wear.core
 /** A point of a route, in degrees, WGS84. */
 data class LatLon(val lat: Double, val lon: Double)
 
-/** A direction of the engine along a route. */
+/** What to do at one junction of the route, as much of the phone's
+ * `Direction` as the watch needs to follow it. */
 data class GuideDirection(
     /** Along the route from its start, in metres. */
     val distanceM: Double,
@@ -16,7 +17,9 @@ data class GuideDirection(
     /** Name or ref of the road entered; null when OSM has neither. */
     val street: String?,
     /** Roads that meet at the junction. */
-    val branches: Int,
+    val branches: Int = 0,
+    /** Where the junction is; null when the phone did not send it. */
+    val point: LatLon? = null,
 )
 
 /**

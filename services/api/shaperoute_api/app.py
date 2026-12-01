@@ -166,6 +166,7 @@ from shaperoute_api.stroke_matches_api import install_stroke_matches
 from shaperoute_api.style_posts import install_style_posts
 from shaperoute_api.themed import ThemedJobBody, ThemedJobs, ThemedRequestBody
 from shaperoute_api.together import install_together
+from shaperoute_api.track_photos import install_track_photos
 from shaperoute_api.track_scores import score_run
 from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
@@ -395,6 +396,9 @@ def create_app(
     # A drawing for everyone opened by its link, without an account, and
     # the switch that turns the links of an account off (TASK-455 part C).
     install_post_links(app)
+    # «Photos of my activities»: the owner's consent to the photo with the
+    # line (TASK-525 part A).
+    install_track_photos(app)
     # The workouts at the gym, saved without a track, and their sets
     # (TASK-385); they need a token.
     install_gym_sessions(app)

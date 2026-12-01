@@ -69,6 +69,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | La mappa dei decolli: i siti di volo da OpenStreetMap, la scheda del decollo con lo storico dei voli | `tasks/TASK-493.md`, ADR-0400, ADR-0388, ADR-0375, `tasks/TASK-479.md` |
 | Le scadenze della vela: revisione, ripiegatura della riserva, controllo dell'imbrago, l'avviso | `tasks/TASK-494.md`, ADR-0401, ADR-0393, `tasks/TASK-486.md` |
 | L'avvio dell'app: quanto codice gira prima del primo disegno, `metro.config.js` con `inlineRequires`, il motore all'apertura | `tasks/TASK-500.md`, ADR-0404, ADR-0248 |
+| Il profilo e le sue griglie: miniature delle foto, righe «memo», le schede che non si ridisegnano tutte | `tasks/TASK-503.md`, ADR-0170, ADR-0159, `API.md` «Drawings» |
 | L'animazione all'avvio: intera la prima volta e dopo una versione nuova, corta e saltabile le altre | `tasks/TASK-505.md`, ADR-0405, ADR-0147 |
 | Le schede, lo swipe, il tasto indietro, il gesto dal bordo, i fogli, le pagine sopra l'app | `tasks/TASK-470.md`, ADR-0384, `UI.md` «Le pagine e la barra di schede» |
 | La live in chat e nel Feed, anche programmata (una gara) | `tasks/TASK-468.md`, ADR-0381, ADR-0352, `API.md` «Live shares» e «Messages» |
@@ -90,6 +91,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Sci: «Record only», stazioni, meteo | `MAPS.md` «Impianti e piste da sci», ADR-0319, ADR-0338, `tasks/TASK-375.md`, `tasks/TASK-406.md` |
 | La modalità sci: scelto lo sci, l'app diventa un'app per lo sci (schede, giornata, mappa con legenda, stagione) | `tasks/TASK-429.md`, ADR-0357, ADR-0338, ADR-0319 |
 | Apple Watch | `tasks/TASK-370.md`, ADR-0314 |
+| Wear OS (Galaxy Watch, Pixel Watch) | `tasks/TASK-527.md`, ADR-0423, ADR-0314 |
 | Dati dal vivo in registrazione, «Share live activity» (link web a token) | `tasks/TASK-424.md`, ADR-0352, `API.md` «Live shares», `SITO.md` «La pagina dal vivo», `UI.md` «La corsa» («Share live») e «Calories» (le formule di ogni attività), ADR-0352 precisazione C |
 | La corsa in registrazione: le tre pagine «Compass», «Map», «Data», la mappa che gira dove punta il telefono | `UI.md` «La navigazione», ADR-0350, ADR-0137, `tasks/TASK-422.md` |
 | Il file della corsa e il suo diario (`current-run.journal`), la mappa e l'orologio quando nessuno li vede (tasca, app dietro) | `tasks/TASK-496.md`, ADR-0264 e la sua aggiunta, `UI.md` «La traccia della corsa» |

@@ -51,6 +51,11 @@ la card «Weather» sul telefono.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-528 — La pagina «Data» della corsa a riquadri colorati** · ADR-0424;
+  parte 0 chiusa il 2026-12-01 (riquadri come i widget, tre misure, temi +
+  colore per riquadro, per sport). A e i consigli di C in #1780, in attesa
+  delle foto; il testo di «How MuW works» su `docs/TASK-528-c-help`; B con la
+  build nativa. File: `RunDashboard.tsx`, `tokens.ts` · `tasks/TASK-528.md`
 - **TASK-503 — Profilo e schede: miniature, righe «memo», pagine ferme**
   (O14) · parte 0 dal 2026-12-01: foto del profilo a 1080 px (3,4× i byte
   di una miniatura), `TabShell` ridisegna tutte le pagine a ogni soglia e

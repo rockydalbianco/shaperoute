@@ -119,6 +119,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Una modalità per ogni sport senza «Disegna» (Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo) con Explore e Home | `tasks/TASK-526.md`, ADR-0421, ADR-0398, ADR-0357, ADR-0415, ADR-0400 |
 | «Save & redo» a fine corsa: i metri di percorso mancati, dove ci si è fermati su un giro chiuso, «Draw» riaperto con forma, km e partenza | `UI.md` «La fine della corsa», ADR-0419 e la precisazione, `tasks/TASK-451.md` |
 | I segni a linea, secondo giro: gli sport (Lucide e sette disegnati per MuW), palestra, profilo, lucchetto dei badge, meteo, gruppi, attrezzatura, righe di «Settings»; i premi restano emoji | `tasks/TASK-510.md`, `tasks/TASK-444.md` |
+| La pagina «Data» della corsa a riquadri colorati: modifica come i widget, tre misure, temi e colore per riquadro, per sport; la Live Activity con gli stessi colori; la guida | `tasks/TASK-528.md`, ADR-0424, ADR-0350, ADR-0383, ADR-0335, `UI.md` «La navigazione» |
 | Cosa fare dopo | `ROADMAP.md`, `STATUS.md` |
 
 Le righe di prima, con i rimandi ai task chiusi, sono in

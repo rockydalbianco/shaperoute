@@ -6,6 +6,7 @@ import { BODY_FILE } from "../body/bodyProfile";
 import { HEART_FILE } from "../body/heartZones";
 import { WEIGH_INS_FILE } from "../body/weighIns";
 import { forgetMapPictures } from "../feed/mapPictureFiles";
+import { forgetSavedFeedOf } from "../feed/savedFeed";
 import { forgetGymOf } from "../gym/gymOutbox";
 import { forgetHistoriesOf } from "../gym/gymHistoryCache";
 import { forgetPlansOf } from "../gym/plans";
@@ -67,8 +68,9 @@ export function serverOf(baseUrl: string): string {
  * gym plans and the gym history kept, its body, its heart and its
  * weigh-ins, and what it
  * left under way (a run, a workout, a swim, the watch's). With them the
- * pictures of the maps under the drawings it saw (TASK-502): they show where
- * the people it follows run. For an account deleted, and for a number that
+ * pictures of the maps under the drawings it saw and the first page of its
+ * «Feed» kept on the phone (TASK-502): they show where the people it
+ * follows run. For an account deleted, and for a number that
  * now is somebody else's.
  */
 export function forgetPhoneDataOf(owner: number): void {
@@ -96,6 +98,7 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetPoolSwimOf(owner);
   forgetWatchRunsOf(owner);
   forgetMapPictures();
+  forgetSavedFeedOf(owner);
 }
 
 /**

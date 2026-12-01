@@ -171,6 +171,11 @@ function Chart({
           return <View key={i} style={styles.column} />;
         }
         const y = yOf(value);
+        const before = i > 0 ? values[i - 1] : null;
+        const previous =
+          before === null || before === undefined || !Number.isFinite(before)
+            ? y
+            : yOf(before);
         const colour = colourOf(value);
         if (look === "bars") {
           const barTop = Math.min(y, zero);
@@ -197,10 +202,16 @@ function Chart({
                 { top: y, height: Math.max(0, base - y), backgroundColor: colour },
               ]}
             />
+            {/* The line joins this column to the one before: no gap
+                where it climbs or sinks. */}
             <View
               style={[
                 styles.line,
-                { top: y - LINE_WIDTH / 2, backgroundColor: colour },
+                {
+                  top: Math.min(y, previous) - LINE_WIDTH / 2,
+                  height: Math.abs(y - previous) + LINE_WIDTH,
+                  backgroundColor: colour,
+                },
               ]}
             />
           </View>
@@ -445,12 +456,11 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    height: LINE_WIDTH,
   },
   bar: {
     position: "absolute",
-    left: 0.75,
-    right: 0.75,
+    left: 0.4,
+    right: 0.4,
     borderRadius: 1.5,
   },
   grid: {

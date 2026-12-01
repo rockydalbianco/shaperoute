@@ -160,7 +160,8 @@ function Table({ head, rows, testID }: TableProps) {
                     one.strong === true && styles.strong,
                     one.accent === true && styles.accent,
                   ]}
-                  numberOfLines={1}
+                  // A row's name may take two lines; a number one.
+                  numberOfLines={i === 0 ? 2 : 1}
                 >
                   {one.main}
                 </Text>

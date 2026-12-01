@@ -4124,4 +4124,25 @@ export const FR: Table = {
   "Not signed: competitions and online contests may not accept it.":
     "Non signé : les compétitions et les classements en ligne peuvent le refuser.",
   "This IGC file has no track points.": "Ce fichier IGC n'a aucun point de trace.",
+  // src/air/FlightAnalysisPage.tsx, src/air/FlightCharts.tsx (TASK-479 part F3b: approved by the user on 2026-11-28)
+  "Flight analysis": "Analyse du vol",
+  "Altitude · Vario · Speed": "Altitude · Vario · Vitesse",
+  "XC score": "Score XC",
+  "{points} pt": "{points} pts",
+  "Free distance": "Distance libre",
+  "Flat triangle": "Triangle plat",
+  "FAI triangle": "Triangle FAI",
+  closed: "fermé",
+  "Calculated on your phone · not an official score":
+    "Calculé sur le téléphone · pas un score officiel",
+  Thermals: "Thermiques",
+  "{percent} of the time in thermals": "{percent} du temps en thermique",
+  "Best climb": "Meilleure montée",
+  "Average climb": "Montée moyenne",
+  "In · Out": "Entrée · Sortie",
+  Glides: "Transitions",
+  "Same takeoff": "Même décollage",
+  "This flight · Average · Best": "Ce vol · Moyenne · Meilleur",
+  "Full analysis for flights recorded from this version or imported from IGC":
+    "Analyse complète pour les vols enregistrés depuis cette version ou importés d'un IGC",
 };

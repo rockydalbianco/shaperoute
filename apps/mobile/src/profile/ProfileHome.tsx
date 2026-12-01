@@ -19,7 +19,10 @@ import { useFollowsDoor } from "../social/followsDoor";
 import { LINE_ICONS } from "../sportSigns/lineIcons";
 import { SportIcon } from "../sportSigns/SportIcon";
 import { TAB_ICON_SIZE } from "../tabs/TabBar";
+import { Cascade } from "../ui/Cascade";
+import { IconSquare } from "../ui/IconSquare";
 import { Tap } from "../ui/Tap";
+import { settingsRowFace, useSettingsGroup } from "../settings/settingsGroup";
 import { BadgesSection } from "./BadgesSection";
 import { FirstStep, profileStage } from "./FirstStep";
 import { photoBusyText, PhotoChoices } from "./PhotoChoices";
@@ -44,13 +47,19 @@ const GEAR = require("../../assets/ui/tabs/settings.png");
 /** What «Profile» opens from its first page. */
 export type ProfileSection = "favorites" | "activities" | "settings";
 
-/** The side of a tile's line sign in its circle (TASK-510). */
-const TILE_ICON = 24;
+/** The side of a row's line sign in its violet square (TASK-510, TASK-523 E). */
+const ROW_ICON = 22;
 
 /** «My activities»: the sign of the sport chosen, as the header's button. */
 function OwnSportIcon() {
   const sport = useSport();
-  return <SportIcon activity={runActivityOf(sport)} size={TILE_ICON} />;
+  return (
+    <SportIcon
+      activity={runActivityOf(sport)}
+      size={ROW_ICON}
+      tint={color.section.profile}
+    />
+  );
 }
 
 type Props = {
@@ -85,6 +94,11 @@ type Props = {
  * max and gym); who follows; what it keeps; its badges; what it made.
  * «Guide» and «Blocked people» are in «Settings»: this page says only what
  * is of the account.
+ *
+ * As the other pages since TASK-523 (ADR-0417; part E, the user's «Sì,
+ * così», 2026-12-01): the blocks come one after the other (`Cascade`), and
+ * what it keeps is one card with a row each, as the iPhone's groups and as
+ * «Settings» (part C1): the sign in a violet square, the name, the number.
  */
 export function ProfileHome({
   user,
@@ -119,7 +133,7 @@ export function ProfileHome({
       >
         <Image source={GEAR} style={styles.gearIcon} />
       </Tap>
-      <View style={styles.top}>
+      <Cascade index={0} style={styles.top}>
         <ProfileHeader
           username={user.username}
           bio={bioOf(user)}
@@ -169,79 +183,109 @@ export function ProfileHome({
         <OwnBalance />
         {/* The levels at the gym (TASK-385 E): none from an older API. */}
         {own?.gym_levels && <GymLevels levels={own.gym_levels} own />}
-      </View>
+      </Cascade>
       {/* Built again at every block and unblock: it reads its lists anew. */}
-      <FollowLists key={blocks} />
-      {/* What it keeps. */}
-      <View style={styles.tiles}>
-        <Tile
-          icon={
-            <SportIcon
-              source={LINE_ICONS.heart}
-              size={TILE_ICON}
-              testID="profile-favorites-icon"
+      <Cascade index={1}>
+        <FollowLists key={blocks} />
+      </Cascade>
+      {/* What it keeps: one card, a row each. */}
+      <Cascade index={2}>
+        <KeptCard>
+          <KeptRow
+            icon={
+              <SportIcon
+                source={LINE_ICONS.heart}
+                size={ROW_ICON}
+                tint={color.section.profile}
+                testID="profile-favorites-icon"
+              />
+            }
+            name={t("Favorites")}
+            count={favorites}
+            onPress={() => onOpen("favorites")}
+          />
+          <KeptRow
+            icon={<OwnSportIcon />}
+            name={t("My activities")}
+            count={activities}
+            onPress={() => onOpen("activities")}
+          />
+        </KeptCard>
+      </Cascade>
+      {/* The rest in one step: a block with nothing to show leaves no gap. */}
+      <Cascade index={3} style={styles.rest}>
+        {/* The badges of the drawings, with how each is earned (TASK-457). */}
+        <BadgesSection badges={own?.badges ?? null} />
+        {/* Its group runs, coming and past (TASK-309 part B): none, nothing. */}
+        {apiUrl !== null &&
+          account.state.status === "signedIn" &&
+          publicId !== null && (
+            <ProfileGroupRuns
+              apiUrl={apiUrl}
+              token={account.state.session.token}
+              publicId={publicId}
+              onSessionEnded={account.sessionEnded}
             />
+          )}
+        {/* One's groups, invites and «New group» (TASK-495 part B): only here. */}
+        {apiUrl !== null && account.state.status === "signedIn" && (
+          <ProfileGroups
+            apiUrl={apiUrl}
+            token={account.state.session.token}
+            onSessionEnded={account.sessionEnded}
+          />
+        )}
+        {/* Its gear, in use then retired (TASK-486 part D): none, nothing. */}
+        {apiUrl !== null &&
+          account.state.status === "signedIn" &&
+          publicId !== null && (
+            <ProfileGear
+              apiUrl={apiUrl}
+              token={account.state.session.token}
+              publicId={publicId}
+              owner={null}
+              onSessionEnded={account.sessionEnded}
+            />
+          )}
+        {/* What it made. */}
+        <ProfileGallery
+          publicId={publicId}
+          own
+          photos={totals !== null}
+          apiUrl={apiUrl}
+          token={
+            account.state.status === "signedIn" ? account.state.session.token : null
           }
-          name={t("Favorites")}
-          count={favorites}
-          onPress={() => onOpen("favorites")}
-        />
-        <Tile
-          icon={<OwnSportIcon />}
-          name={t("My activities")}
-          count={activities}
-          onPress={() => onOpen("activities")}
-        />
-      </View>
-      {/* The badges of the drawings, with how each is earned (TASK-457). */}
-      <BadgesSection badges={own?.badges ?? null} />
-      {/* Its group runs, coming and past (TASK-309 part B): none, nothing. */}
-      {apiUrl !== null && account.state.status === "signedIn" && publicId !== null && (
-        <ProfileGroupRuns
-          apiUrl={apiUrl}
-          token={account.state.session.token}
-          publicId={publicId}
           onSessionEnded={account.sessionEnded}
         />
-      )}
-      {/* One's groups, invites and «New group» (TASK-495 part B): only here. */}
-      {apiUrl !== null && account.state.status === "signedIn" && (
-        <ProfileGroups
-          apiUrl={apiUrl}
-          token={account.state.session.token}
-          onSessionEnded={account.sessionEnded}
-        />
-      )}
-      {/* Its gear, in use then retired (TASK-486 part D): none, nothing. */}
-      {apiUrl !== null && account.state.status === "signedIn" && publicId !== null && (
-        <ProfileGear
-          apiUrl={apiUrl}
-          token={account.state.session.token}
-          publicId={publicId}
-          owner={null}
-          onSessionEnded={account.sessionEnded}
-        />
-      )}
-      {/* What it made. */}
-      <ProfileGallery
-        publicId={publicId}
-        own
-        photos={totals !== null}
-        apiUrl={apiUrl}
-        token={account.state.status === "signedIn" ? account.state.session.token : null}
-        onSessionEnded={account.sessionEnded}
-      />
+      </Cascade>
     </View>
   );
 }
 
-function Tile({
+/**
+ * The card of what it keeps (TASK-523 E): the face of a group of
+ * «Settings» (`useSettingsGroup`, the glass edges of TASK-469); its corners
+ * hide the first row's line.
+ */
+function KeptCard({ children }: { children: ReactNode }) {
+  const face = useSettingsGroup();
+  return (
+    <View style={face} testID="profile-kept-card">
+      <View style={styles.cardRows}>
+        <View style={styles.firstLineHidden}>{children}</View>
+      </View>
+    </View>
+  );
+}
+
+function KeptRow({
   icon,
   name,
   count,
   onPress,
 }: {
-  /** Its line sign (TASK-510; an emoji until then). */
+  /** Its line sign (TASK-510), in the profile's violet. */
   icon: ReactNode;
   name: string;
   count: number | null;
@@ -249,23 +293,27 @@ function Tile({
 }) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        settingsRowFace(),
+        styles.row,
+        pressed && styles.pressed,
+      ]}
       onPress={onPress}
       accessibilityRole="button"
-      // One name for the whole tile: the sign is not read on its own.
+      // One name for the whole row: the sign is not read on its own.
       accessibilityLabel={count !== null && count > 0 ? `${name}, ${count}` : name}
     >
-      <View style={styles.tileTop}>
-        <View style={styles.badge}>{icon}</View>
-        <Text style={styles.rowArrow}>›</Text>
-      </View>
+      <IconSquare colour={color.section.profile}>{icon}</IconSquare>
+      <Text style={styles.rowName} numberOfLines={1}>
+        {name}
+      </Text>
       {/* Nothing kept yet: the name alone, not a zero (TASK-457). */}
       {count !== 0 && (
         <Text style={[styles.count, count === null && styles.countUnknown]}>
           {count !== null ? String(count) : "–"}
         </Text>
       )}
-      <Text style={styles.tileName}>{name}</Text>
+      <Text style={styles.rowArrow}>›</Text>
     </Pressable>
   );
 }
@@ -324,48 +372,37 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },
-  tiles: {
+  rest: {
+    gap: space.lg,
+  },
+  cardRows: {
+    borderRadius: radius.group,
+    overflow: "hidden",
+  },
+  // The first row's line goes under the card's top edge.
+  firstLineHidden: {
+    marginTop: -StyleSheet.hairlineWidth,
+  },
+  row: {
     flexDirection: "row",
+    alignItems: "center",
     gap: space.md,
+    minHeight: MIN_TAP_SIZE + space.sm,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
   },
-  // The name at the bottom, also in a tile without its number: beside a
-  // tile that has one, the two names stay on one line (TASK-457).
-  tile: {
+  rowName: {
     flex: 1,
-    justifyContent: "space-between",
-    gap: space.xs,
-    padding: space.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-  },
-  tileTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: space.sm,
-  },
-  badge: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
   },
   count: {
-    color: color.text,
-    fontSize: fontSize.display,
-    fontWeight: fontWeight.bold,
+    color: color.textMuted,
+    fontSize: fontSize.body,
   },
   countUnknown: {
     color: color.textFaint,
-  },
-  tileName: {
-    color: color.textMuted,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
   },
   pressed: {
     opacity: 0.6,

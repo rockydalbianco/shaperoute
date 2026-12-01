@@ -648,9 +648,46 @@ lasciando le righe d'indice.
 - ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro: 3:1 come forme in ogni tono, 4,5:1 come scritte solo nel tono scuro; dove non reggono come scritte il nome del gruppo è nel colore del testo (`inkOn`, tutte le sezioni insieme) · 2026-11-27 · Attiva
 - ADR-0370 — «Segui subito» (TASK-459): un interruttore dell'account, «Approve followers»; spento si segue subito, acceso la richiesta come oggi; parte spento, acceso per gli account di oggi con almeno un post «Followers»; spegnerlo accetta le richieste in attesa; notifica nuova `new_follower` · 2026-11-28 · Accettata
 - ADR-0415, aggiunta F (TASK-520) — Il video di una routine di stretching è una scena fatta coi disegni che la pagina del video della corsa sa già fare (linee, punti, riquadri, parole): la pagina non si tocca; ogni esercizio una volta sola, 3 secondi che scendono fino a 1,5; si apre dalla pagina della categoria, senza testi nuovi; niente esce dal telefono · 2026-11-28 · Attiva
-
+- ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
 
 ## Voci nuove
+
+## ADR-0424 — La pagina «Data» della corsa a riquadri colorati e personalizzabili
+
+**Stato**: Proposta · 2026-12-01 · TASK-528. Scelte di prodotto
+dell'utente (parte 0, 2026-12-01); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-01 chiede la parte di registrazione
+«modificabile dall'utente», più bella, «stile Apple liquid island»,
+colorata con più colori, personalizzabile, anche nelle dimensioni, e poi
+una guida. Oggi la pagina «Data» (ADR-0350) è fissa: `Kilometres`,
+`RunGrid`, il battito, i parziali.
+
+**Decisione**:
+- **Ordine** (scelta dell'utente): prima la pagina «Data» nell'app (OTA),
+  poi la Live Activity con gli stessi colori (nativa, prossima build),
+  poi la guida.
+- **Riquadri come i widget di iOS** (scelta dell'utente): tenendo premuto
+  si entra in modifica; aggiungi, togli, trascina; tre misure (piccolo =
+  mezza riga, medio = riga intera, grande = riga intera e alto); una
+  disposizione per sport.
+- **Colori** (scelta dell'utente): 4–5 temi a più colori pronti più un
+  colore per riquadro; testo bianco su vetro scuro tinto.
+- **Come** (deciso dall'agente): senza modifiche gli stessi numeri e lo
+  stesso ordine di oggi, nel primo tema; solo i numeri che
+  `useRunNumbers` ha già; parziali, interruttori e voce restano fissi
+  sotto; la disposizione in un file del telefono con `keptList`, non sul
+  server; i temi in `theme/tokens.ts` con un test di 4,5:1; il vetro di
+  ADR-0383; il trascinamento con `PanResponder`, nessuna dipendenza
+  nuova; in modifica lo scorrimento verso «Map» è spento; ogni gesto ha
+  la sua azione di VoiceOver.
+
+**Conseguenze**: file nuovi in `apps/mobile/src/runTiles/`; `RunDashboard.tsx`
+e `tokens.ts` toccati; parole nuove nelle cinque lingue; foto da una corsa
+simulata con un turno di simulatore. La parte B chiede prima all'utente
+se la Live Activity, oggi solo lungo un percorso (ADR-0335), va anche
+nella corsa libera e quali numeri porta. Nessun passo sul server.
 
 ## ADR-0423 — L'app per Wear OS: come l'Apple Watch, in Kotlin, con gli stessi messaggi
 

@@ -48,6 +48,11 @@ la card «Weather» sul telefono.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-528 — La pagina «Data» della corsa a riquadri colorati** · ADR-0424;
+  parte 0 chiusa il 2026-12-01 (riquadri come i widget, tre misure, temi +
+  colore per riquadro, per sport). A aspetta il via del Coordinatore sulla
+  lista dei file; B (Live Activity) con la build nativa; C la guida.
+  File: — · `tasks/TASK-528.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo

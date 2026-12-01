@@ -3,6 +3,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { useSettingsGroup } from "../settings/settingsGroup";
+import { LINE_ICONS } from "../sportSigns/lineIcons";
+import { SportIcon } from "../sportSigns/SportIcon";
 import {
   color,
   fontSize,
@@ -40,7 +42,7 @@ export function PhotoRow({ name }: { name: string }) {
         }}
         disabled={busy}
         accessibilityRole="button"
-        // One name for the row: the emoji and the picture are not read.
+        // One name for the row: the sign and the picture are not read.
         accessibilityLabel={
           busyText !== null
             ? `${t("Profile picture")}, ${busyText}`
@@ -48,7 +50,7 @@ export function PhotoRow({ name }: { name: string }) {
         }
         accessibilityState={{ expanded: open, disabled: busy, busy }}
       >
-        <Text style={styles.emoji}>📷</Text>
+        <SportIcon source={LINE_ICONS.camera} size={ROW_ICON} tint={color.textMuted} />
         <Text style={styles.rowText}>{t("Profile picture")}</Text>
         {busyText !== null && <Text style={styles.busyText}>{busyText}</Text>}
         <Avatar name={name} size={PHOTO_SIZE} photo={photo.uri} />
@@ -62,6 +64,9 @@ export function PhotoRow({ name }: { name: string }) {
     </View>
   );
 }
+
+/** The row's line sign (TASK-510), as the other rows of «Settings» will have. */
+const ROW_ICON = 22;
 
 const styles = StyleSheet.create({
   // As the other rows of «Settings» (SettingsPage.tsx).
@@ -78,9 +83,6 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

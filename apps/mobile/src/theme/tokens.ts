@@ -224,6 +224,21 @@ export type Shade = {
     readonly feed: string;
     readonly messages: string;
   };
+  /**
+   * Three more hues, as the icons of the iPhone's «Settings» (TASK-523 part
+   * E, ADR-0417; the user's «Sì, rosso arancio blu», 2026-12-01): a red for
+   * the heart of «Favorites», an orange for the follow requests, a blue for
+   * the followers. Where a section's colour would go (a filled square, a
+   * veiled counter), with the same rules: 3:1 at least on `background`,
+   * `surface`, `surfaceRaised`, `border` and on their own veil in every tone,
+   * the 4.5:1 of words in the dark tone (`hueContrast.test.ts`). None is the
+   * route's yellow, a warning, an error or the calories' red.
+   */
+  readonly hue: {
+    readonly red: string;
+    readonly orange: string;
+    readonly blue: string;
+  };
 
   readonly map: {
     readonly background: string;
@@ -314,6 +329,7 @@ export const SHADES: Readonly<
         feed: "#E3C596",
         messages: "#4FD08A",
       },
+      hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
       map: {
         background: "#100F0C",
         water: "#101F29",
@@ -372,6 +388,7 @@ export const SHADES: Readonly<
         feed: "#EED9B5",
         messages: "#7BE3AA",
       },
+      hue: { red: "#FFA8A3", orange: "#FFC27A", blue: "#9CCBFF" },
       map: {
         background: "#2B2925",
         water: "#1F3A4B",
@@ -432,6 +449,7 @@ export const SHADES: Readonly<
         feed: "#5E4712",
         messages: "#095428",
       },
+      hue: { red: "#8E1A14", orange: "#7A3D00", blue: "#0A3F8A" },
       map: {
         background: "#DAD7CF",
         water: "#9CC2D8",
@@ -490,6 +508,7 @@ export const SHADES: Readonly<
         feed: "#9A6F21",
         messages: "#168649",
       },
+      hue: { red: "#D42A20", orange: "#B85400", blue: "#0062CC" },
       map: {
         background: "#F5F4F0",
         water: "#B5D6E8",

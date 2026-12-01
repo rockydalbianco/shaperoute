@@ -39,6 +39,7 @@
       "plan": null,
       "sleep": null,
       "linkable": true,
+      "track_photo": true,
       "reactions": { "total": 0, "mine": null },
       "comments": 0
     }

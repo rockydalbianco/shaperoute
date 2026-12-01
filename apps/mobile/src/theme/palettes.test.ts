@@ -82,6 +82,7 @@ test("with no choice the app is dark at its darkest (ADR-0046), warm (ADR-0293)"
       feed: "#E3C596",
       messages: "#4FD08A",
     },
+    hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
     strava: "#FC5200",
     onStrava: "#FFFFFF",
     ski: { descent: "#FFD02B", lift: "#FF5A4E", onLine: "#0B0A08" },

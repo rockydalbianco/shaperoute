@@ -46,5 +46,6 @@
   "flight_split": null,
   "plan": null,
   "sleep": null,
-  "linkable": false
+  "linkable": false,
+  "track_photo": false
 }

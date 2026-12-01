@@ -336,6 +336,12 @@ restano come in `EVENTI.md`.
   («Sì, vanno bene»). Corretto lì: «Publish» spento si vede grigio anche
   nelle parole. PR della privacy **#1753** (frase approvata, coi nomi dei
   bottoni tradotti, scelta dell'utente del 2026-11-28; data 29 novembre).
-- **Resta di C2**: il merge di #1746 e #1753 (Coordinatore, col sì
-  dell'utente), la copia del sito, poi l'OTA dopo l'approvazione della
-  1.2.0 e la prova dell'utente sul telefono. Poi E.
+- 2026-12-01 · **parte C2 fatta**: col «Sì, unisci tutte e tre»
+  dell'utente al Coordinatore, in `main` il codice (#1746, `d95a4b71`), la
+  privacy (#1753, `34a5f14a`, datata 29 novembre; la copia sul sito la fa
+  l'utente) e i documenti (#1754, `fa3ee132`).
+- **Resta di C2**: l'OTA, che il Coordinatore fa dopo l'approvazione della
+  1.2.0 e con la privacy online, e la prova dell'utente sul telefono (la
+  pagina del gruppo con le uscite, «New outing» con e senza percorso, il
+  ritrovo sulla mappa, «Start» di un'uscita senza percorso). Poi E (la
+  chat del gruppo).

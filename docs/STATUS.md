@@ -52,6 +52,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo
   466 E, C dopo 479 F. File: — · `tasks/TASK-526.md`
+- **TASK-527 — L'app per Wear OS** · ADR-0423; parte 0 chiusa il
+  2026-12-01 (come l'Apple Watch, quattro dipendenze sì, build Android sua
+  dopo il taglio nativo, mappa solo linea, prove nell'emulatore). A0/A1
+  aspettano il via del Coordinatore. File: — · `tasks/TASK-527.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

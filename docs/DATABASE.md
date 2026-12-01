@@ -39,7 +39,7 @@ partenza: ogni task lo crea con la sua migrazione e aggiorna questo file.
 | `favorites` | percorso tenuto fra i preferiti: utente, chiave fatta dall'app sulla linea (unica per utente), città, forma o parola e stile, titolo, distanza chiesta e sulle strade, somiglianza, **linea intera**, data; i tratti a piedi di una parola con la penna alzata (TASK-199); i tratti con la bici a mano (TASK-206) | TASK-171, TASK-199, TASK-206 |
 | `runs` | corsa salvata: utente, chiave fatta dall'app, percorso pianificato, cosa disegna, traccia (`LineStringM`, M = secondi dall'inizio), pause, inizio, distanza, durata, punteggio, fedeltà, luogo (TASK-172); i tratti a piedi del percorso di una parola con la penna alzata (TASK-199); l'attività, a piedi, in bici o in canoa (TASK-208); il post condiviso, emoji e risultati, mai l'immagine (TASK-258); i metri saliti (TASK-324) | TASK-172, TASK-199, TASK-208, TASK-258, TASK-324 |
 | `drawings` | il disegno di una corsa: **traccia intera senza orari** (tagliata di 200 m all'inizio e alla fine fino ad ADR-0330), titolo dato dall'utente (TASK-117); chi lo vede (tutti, chi segue, solo io) e la descrizione (TASK-208) | TASK-117, TASK-208 |
-| `drawing_photos` | fino a 3 foto di un disegno oltre alla mappa: posto 1–3, JPEG al più 1080 px di lato, senza EXIF | TASK-208 |
+| `drawing_photos` | fino a 3 foto di un disegno oltre alla mappa: posto 1–3, JPEG al più 1080 px di lato, senza EXIF, e la sua miniatura (lato corto 360 px, TASK-503) | TASK-208 |
 | `drawing_tags` | gli iscritti taggati in un disegno, in ordine, al più 10 | TASK-208 |
 | `reactions` | disegno, chi reagisce (coppia unica: una a testa), quale delle sei, data | TASK-119 |
 | `comments` | disegno, autore, testo (1–500), data; il commento sotto cui sta una risposta e chi nomina (TASK-454) | TASK-120, TASK-454 |
@@ -1607,6 +1607,18 @@ Migrazione `0092_track_photos.sql` (TASK-525 parte A, ADR-0422, `API.md`
   server. La condizione si chiede a ogni richiesta
   (`drawings.TRACK_PHOTO_SQL`). `ADD COLUMN` con un default costante: solo
   il catalogo, nessuna riga riscritta. Test in `test_track_photos.py`.
+
+Migrazione `0093_drawing_photo_thumbs.sql` (TASK-503 parte A, `API.md`
+«Drawings»; numero del Coordinatore):
+
+- `drawing_photos.thumb` (`bytea`, vuota): la foto col lato corto di
+  360 px, per le celle delle griglie (`?size=thumb`). La scrive
+  `drawing_photos.store_photo` insieme alla foto; per le foto di prima la
+  fa `DrawingPhotos.seen` la prima volta che è chiesta, una per richiesta
+  e al più due insieme, e la tiene solo se la foto è ancora quella
+  (`updated_at` uguale). Nessuno script di recupero. `ADD COLUMN` senza
+  default: solo il catalogo, nessuna riga riscritta. Test in
+  `test_drawing_photos.py`.
 
 ## Come si memorizza una traccia
 

@@ -393,8 +393,9 @@ function TileView({
               : (value?.label ?? name)}
           </Text>
           {kind === "route" && route !== undefined && (
-            <View style={styles.bar} testID="route-done-bar">
+            <View style={styles.bar}>
               <View
+                testID="route-done"
                 style={[
                   styles.done,
                   {

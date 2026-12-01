@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { RunNumbers } from "../screens/RunPanel";
@@ -101,11 +101,9 @@ export function RunTileEditor({
         {t("Drag a tile to move it. Tap it to change its size and color.")}
       </Text>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
-      >
+      {/* The themes wrap, with no scroll sideways: the page's swipe stays
+          the only one there. */}
+      <View style={styles.wrap}>
         {THEME_NAMES.map((theme) => {
           const on = layout.theme === theme;
           return (
@@ -129,7 +127,7 @@ export function RunTileEditor({
             </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
 
       {tile !== undefined && selected !== null && (
         <View style={styles.chosen} testID="run-tile-chosen">

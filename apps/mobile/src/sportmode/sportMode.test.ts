@@ -1,4 +1,9 @@
-import { measureOf, OUTING_SPORTS, outingActivityOf, outingSeasonOf } from "./sportMode";
+import {
+  measureOf,
+  OUTING_SPORTS,
+  outingActivityOf,
+  outingSeasonOf,
+} from "./sportMode";
 
 // The sports of the «Outings» mode (TASK-526 part A, ADR-0421): which, what
 // they count first, and their season.

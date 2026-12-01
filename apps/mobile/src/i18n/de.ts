@@ -4155,4 +4155,6 @@ export const DE: Table = {
   "This flight · Average · Best": "Dieser Flug · Schnitt · Bester",
   "Full analysis for flights recorded from this version or imported from IGC":
     "Volle Analyse für Flüge ab dieser Version oder aus IGC importiert",
+  // src/air/AnalysisMap.tsx (TASK-479 part F3c: approved by the user on 2026-11-28)
+  Replay: "Wiedergabe",
 };

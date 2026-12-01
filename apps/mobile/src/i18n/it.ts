@@ -4138,4 +4138,16 @@ export const IT: Table = {
   Mono: "Mono",
   "Color {n}": "Colore {n}",
   "Add {name}": "Aggiungi {name}",
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: to approve with the user)
+  "Your page, your numbers": "La tua pagina, i tuoi numeri",
+  "Hold any tile to edit the page: add, remove and resize the tiles.":
+    "Tieni premuto un riquadro per modificare la pagina: aggiungi, togli e ridimensiona i riquadri.",
+  "Move and color": "Sposta e colora",
+  "While editing, drag a tile to move it. Tap it to change its size and color.":
+    "Mentre modifichi, trascina un riquadro per spostarlo. Toccalo per cambiarne dimensione e colore.",
+  Themes: "Temi",
+  "Pick a theme to color every tile at once. Each sport keeps its own page.":
+    "Scegli un tema per colorare tutti i riquadri insieme. Ogni sport tiene la sua pagina.",
+  "{n} of {total}": "{n} di {total}",
+  "Next tip": "Avanti",
 };

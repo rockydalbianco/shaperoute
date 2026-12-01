@@ -52,6 +52,7 @@ import {
 } from "../theme/tokens";
 import { RunTileEditor } from "../runTiles/RunTileEditor";
 import { RunTiles } from "../runTiles/RunTiles";
+import { TileGuide } from "../runTiles/TileGuide";
 import { useTileLayout } from "../runTiles/tileStore";
 import { runActivityOf, type Sport } from "../settings/sport";
 import { usePlanToGo } from "../gym/planToGo";
@@ -659,6 +660,8 @@ function DataPage({
               onDone={stopEditing}
             />
           )}
+          {/* The first time, three tips on the tiles (TASK-528 part C). */}
+          {open && !editing && <TileGuide />}
           {/* Every number of the run, the heart rate too (TASK-424 part
               C1, the user's choice), as tiles the runner sets (TASK-528). */}
           <RunTiles

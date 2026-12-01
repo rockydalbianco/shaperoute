@@ -4135,7 +4135,7 @@ export const ES: Table = {
   "This flight · Average · Best": "Este vuelo · Media · Mejor",
   "Full analysis for flights recorded from this version or imported from IGC":
     "Análisis completo para los vuelos grabados desde esta versión o importados de IGC",
-  // src/runTiles/ (TASK-528: to approve with the user)
+  // src/runTiles/ (TASK-528 part A: approved by the user on 2026-12-01)
   "Small tile": "Pequeño",
   "Medium tile": "Mediano",
   "Large tile": "Grande",

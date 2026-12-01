@@ -11,7 +11,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "27. November 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "28. November 2026";
+const PRIVACY_UPDATED = "29. November 2026";
 
 const help: AboutDocument = {
   title: "So funktioniert MuW",
@@ -409,6 +409,7 @@ const privacy: AboutDocument = {
       heading: "Gruppen",
       blocks: [
         "Wenn du eine Gruppe erstellst oder ihr beitrittst, sehen ihre Mitglieder deinen Namen, dein Foto, deine Rolle in der Gruppe und deine Beiträge in ihren Sportarten, die sie ohnehin sehen können. Wer kein Mitglied ist, sieht nur, wie viele Mitglieder sie hat. Die Admins der Gruppe sehen, wer beitreten möchte und wer eingeladen wurde. Deine Gruppen in deinem Profil siehst nur du. Wenn du dein Konto löschst, löschen wir deine Gruppen, Mitgliedschaften, Anfragen und Einladungen; eine Gruppe, die du leitest, geht vorher an ein anderes Mitglied über.",
+        "Wenn du einen Ausflug einer Gruppe ohne Route planst, sehen ihre Mitglieder den Treffpunkt genau dort, wo du ihn auf der Karte setzt, und das «Ziel», das du schreibst; in einer öffentlichen Gruppe sieht sie jeder auf MuW, wenn du «Alle» wählst.",
       ],
     },
     {

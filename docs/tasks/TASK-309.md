@@ -1,6 +1,6 @@
 # TASK-309 — Eventi: le corse di gruppo («Group runs»)
 
-**Stato**: In lavorazione · documenti in `main` (#574) · A (API) in `main` (#581) · B1 (app) in `main` (#1369, 2026-11-22) · poi B2 (la riga nel Feed, dopo 312 C2), C (commenti)
+**Stato**: In lavorazione · documenti in `main` (#574) · A (API) in `main` (#581) · B1 (app) in `main` (#1369, 2026-11-22) · B2 (la fila nel Feed) in `main` (#1654, 2026-11-28) · poi C (commenti)
 **Fase**: 4 · **Branch**: `docs/TASK-309-group-runs` (documenti),
 `feat/TASK-309-a-group-runs-api` (A), `feat/TASK-309-b-group-runs-app` (B),
 `feat/TASK-309-c-group-run-comments` (C)
@@ -418,3 +418,10 @@ runs and groups nearby» (copre anche TASK-495 D). Le **cinque frasi sono
 approvate dall'utente** («Sì, approvo»). La #1725 va dopo la #1722 di
 TASK-466, quando il Coordinatore dice «tocca a te». L'OTA di questa parte
 parte solo con la #1725 online.
+
+2026-11-28 · **parte B2 fatta**: la #1725 è online, la #1654 in `main`
+(`d43c88a0`) col «Sì, unisci» dell'utente al Coordinatore; la sessione di
+B2 è archiviata. **Resta**: l'OTA, che il Coordinatore fa dopo
+l'approvazione della 1.2.0, e la prova dell'utente sul telefono. Dal
+2026-11-28 la fila chiede anche le uscite dei gruppi (`outings=true`,
+TASK-495 C2). Poi C (i commenti).

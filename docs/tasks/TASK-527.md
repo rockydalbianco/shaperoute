@@ -1,16 +1,18 @@
 # TASK-527 — L'app per gli orologi Wear OS
 
-**Stato**: In corso · parte 0 (solo documenti) iniziata il 2026-12-01
+**Stato**: In corso · parte 0 chiusa il 2026-12-01 (sei scelte
+dell'utente); A1 aspetta il via del Coordinatore sulla lista dei file
 **Fase**: 5 · **Filone**: nessuno dei tre del 2026-11-26: entra su
-richiesta esplicita dell'utente, il codice va col prossimo taglio nativo
-(Coordinatore, 2026-12-01)
+richiesta esplicita dell'utente; il codice esce con una build Android sua,
+dopo il prossimo taglio nativo (scelta 3)
 **Branch**: parte 0 `docs/TASK-527-wear-os`; poi una PR per parte
 **ADR**: ADR-0423 · numeri dal Coordinatore (fork 3) il 2026-12-01
 **Dipende da**: TASK-370 (l'app per Apple Watch, ADR-0314: il modello, i
 messaggi, i fixture), TASK-294 (Google Play), TASK-321 (Salute e Health
 Connect)
 **Si incrocia con**: il prossimo taglio nativo (489 G2/C2b, 517
-postinstall, Google Services di 294: vedi «Build nativa»)
+postinstall, Google Services di 294: vedi «Build nativa»), che esce
+senza l'orologio
 
 ## Obiettivo
 
@@ -27,12 +29,44 @@ MuW si scarica su un orologio Wear OS (Samsung Galaxy Watch, Google Pixel
 Watch, gli altri Wear OS) da Google Play, insieme all'app Android, e parla
 con il telefono come l'Apple Watch.
 
+## Le scelte dell'utente
+
+1. **La prima versione** (2026-12-01, «Come l'Apple Watch»): subito anche
+   senza telefono, tutti gli sport. Al polso ci sono i percorsi già fatti,
+   la guida con freccia, metri e vibrazioni, il GPS e il battito
+   dell'orologio; la traccia passa al telefono quando torna vicino (come
+   ADR-0314 punto 1). Scartate «Prima col telefono» e «Solo battito e
+   comandi».
+2. **Le dipendenze nuove** (2026-12-01, «Sì, tutte e quattro»): Kotlin +
+   Compose for Wear OS, Health Services, play-services-wearable (anche
+   nell'app Android, per il ponte) e Ongoing Activity. Le versioni le fissa
+   la parte A1; una libreria in più vuole un'altra domanda.
+3. **La build** (2026-12-01, «Una build sua, dopo»): il taglio nativo in
+   preparazione esce senza aspettare l'orologio; Wear OS arriva in una
+   build Android successiva, quando A e B sono provati.
+4. **La mappa al polso** (2026-12-01, «Solo linea e posizione»): il
+   percorso giallo, il punto e la parte già fatta su fondo scuro,
+   disegnati dall'app con Compose (Canvas), senza tessere, chiavi né
+   servizi: funziona senza telefono e senza rete. Scartata Google Maps SDK
+   sull'orologio (chiave, una libreria in più, vuota senza rete). Le strade
+   eventuali sono un'altra domanda, dopo.
+5. **I testi** (2026-12-01, «Sì, così»): gli stessi dell'Apple Watch,
+   generati dalla stessa fonte `src/watch/watchTexts.ts`, più i quattro
+   nuovi dell'allegato A, tradotti nelle altre quattro lingue come sempre.
+6. **Le prove** (2026-12-01): l'utente non ha né un telefono Android né un
+   orologio Wear OS: «testiamo con simulatori su mac ok?». Sì: telefono e
+   orologio nell'emulatore di Android Studio, accoppiati tra loro; il
+   GPS da un percorso caricato nell'emulatore, il battito dai dati finti di
+   Health Services. Quello che l'emulatore non prova (GPS vero all'aperto,
+   batteria, vibrazioni, un Galaxy Watch vero) resta un rischio scritto:
+   prima di mandare l'orologio in revisione su Play (parte C) l'utente
+   decide se pubblicarlo provato solo nell'emulatore.
+
 ## Fatti che vincolano (verificati il 2026-12-01)
 
 1. **Wear OS si accoppia solo con telefoni Android** (da Wear OS 3 in poi
    niente iPhone). Chi ha un iPhone e un Galaxy Watch non avrà MuW al
-   polso. Per provare servono un telefono Android e un orologio Wear OS
-   veri; per lo sviluppo basta l'emulatore di Android Studio.
+   polso. Le prove si fanno nell'emulatore di Android Studio (scelta 6).
 2. **Stesso pacchetto e stessa firma**: il Data Layer (play-services-wearable)
    parla solo tra app con lo stesso `applicationId` (`app.getmuw.android`)
    e lo stesso certificato. Con la firma delle app di Play le due AAB
@@ -56,7 +90,7 @@ con il telefono come l'Apple Watch.
    il Data Layer (MessageClient, DataClient, ChannelClient,
    CapabilityClient) lascia il resto di `src/watch/` com'è.
 
-## Proposta tecnica (decisa dall'agente su delega, da confermare con le scelte)
+## Proposta tecnica (decisa dall'agente su delega dell'utente, ADR-0423)
 
 - **App nativa Kotlin + Compose for Wear OS**, Wear OS 4+ (API 33+),
   `targetSdk` 35. Allenamento con **Health Services** (`ExerciseClient`:
@@ -77,34 +111,40 @@ con il telefono come l'Apple Watch.
 - **La traccia torna al telefono** come file (ChannelClient) e il telefono
   la salva come fa con quella dell'Apple Watch; l'allenamento in Health
   Connect lo scrive il telefono (su Wear OS Health Connect non c'è).
+- **La mappa** è un `Canvas` di Compose: linea, punto e parte fatta
+  (scelta 4).
 - **CI**: un workflow `wear.yml` su ubuntu con JDK che prova solo
   `WearCore` quando cambia `targets/wear/**`, come `watch.yml`.
 
-### Dipendenze nuove (vanno chieste all'utente, una domanda a parte)
+### Dipendenze nuove (approvate, scelta 2)
 
 Kotlin e Compose for Wear OS (androidx.wear.compose), Health Services
 (androidx.health:health-services-client), play-services-wearable
-(telefono e orologio), Ongoing Activity (androidx.wear:wear-ongoing). Se
-serve la mappa al polso: una scelta a parte (vedi domanda 4).
+(telefono e orologio), Ongoing Activity (androidx.wear:wear-ongoing).
 
-## Parte 0 — senza codice (una domanda per volta all'utente)
+## Parte 0 — chiusa il 2026-12-01
 
-1. **Fin dove arriva la prima versione** (come per l'Apple Watch: anche
-   senza telefono, tutti gli sport / prima col telefono / solo battito e
-   comandi).
-2. **Le dipendenze nuove** dell'elenco sopra.
-3. **Quale build**: col prossimo taglio nativo Android o una build sua
-   dopo.
-4. **La mappa al polso**: solo la linea del percorso disegnata
-   dall'app (nessuna chiave, nessun servizio) o una mappa con le strade
-   (un servizio di mappe sull'orologio, chiave e costi).
-5. **I testi** dell'orologio: gli stessi dell'Apple Watch dove servono
-   (cinque lingue già approvate), i nuovi in un allegato da approvare.
-6. **Le prove**: chi ha un telefono Android e un orologio Wear OS per la
-   prova al polso.
+Le sei domande sono tutte fatte, una alla volta; le risposte sono in «Le
+scelte dell'utente». Niente codice.
 
-## Ordine delle parti (proposta, da confermare dopo le scelte)
+## Allegato A — testi nuovi in inglese (approvati 2026-12-01)
 
+| Dove | Testo |
+|---|---|
+| «Routes» vuota (al posto di «…on your iPhone») | «Send a route from MuW on your phone» |
+| Spiegazione prima del permesso di Android | «MuW uses your location and heart rate during a workout to guide you along your route and to record it.» |
+| Pulsante sotto la spiegazione | «Continue» |
+| Notifica obbligatoria durante l'allenamento | «Recording your activity» |
+
+## Ordine delle parti (proposta al Coordinatore il 2026-12-01)
+
+- **A0** — Gli strumenti sul Mac: oggi non ci sono né Java né l'SDK di
+  Android. JDK 17, gli strumenti da riga di comando dell'SDK e le
+  immagini dell'emulatore (telefono e Wear OS) vanno installati, con l'SDK
+  sul disco T9 (sul disco interno restano 35 GB). Scaricarli vuole il sì
+  dell'utente, chiesto con nomi e dimensioni; l'emulatore gira solo nel
+  turno dato dal Coordinatore, uno per volta (il Mac si blocca sotto
+  carico).
 - **A1** — Il modulo dell'orologio vuoto che compila con `expo prebuild` e
   il profilo EAS, firma uguale al telefono; `WearCore` con stato e
   messaggi sugli stessi fixture; `wear.yml`.
@@ -120,14 +160,20 @@ serve la mappa al polso: una scelta a parte (vedi domanda 4).
 ## Build nativa
 
 Il codice esce solo con una build Android nuova e un rilascio su Play.
-Va nel prossimo taglio nativo insieme a quello che già aspetta (dal
-Coordinatore, 2026-12-01):
+Per scelta dell'utente (3) **non** entra nel prossimo taglio nativo, che
+porta già (dal Coordinatore, 2026-12-01):
 
 - TASK-489 G2/C2b (passaggio in `out/TASK-489/AVVIO-NATIVE.md`);
 - TASK-517, lo script `postinstall` della radice (la toppa dell'orologio,
   in `main`);
 - la configurazione Google Services di Android
   (`out/TASK-294/google-services.json`, fuori da git).
+
+L'orologio arriva nella build Android dopo quella, con le parti A e B
+provate nell'emulatore (scelta 6). Il codice delle parti A e B può entrare in `main` prima:
+il modulo dell'orologio non cambia l'app del telefono finché il plugin non
+è acceso (come A-flip di TASK-370), e il ponte resta `null` senza la sua
+parte nativa.
 
 Ogni build, passo in store e rilascio vuole il sì dell'utente, attraverso
 il Coordinatore.

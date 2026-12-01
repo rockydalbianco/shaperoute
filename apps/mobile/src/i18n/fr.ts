@@ -3190,6 +3190,10 @@ export const FR: Table = {
   "This post is no longer available.": "Cette publication n'est plus disponible.",
   "🗺️ Post": "🗺️ Publication",
   // src/settings/PostLinksSetting.tsx (TASK-455 part E)
+  // «Approve followers» (TASK-459 part B): approved by the user on 2026-11-28.
+  "Approve followers": "Approuver les abonnés",
+  "Off: anyone can follow you at once and see your «Followers» posts. On: you accept each request.":
+    "Éteint : tout le monde peut te suivre tout de suite et voir tes publications pour tes «Abonnés». Allumé : tu acceptes chaque demande.",
   "Links to my posts": "Liens vers mes publications",
   "People who see your «Everyone» posts can share a link to them. Anyone with the link sees the drawing on the map, your username, the title, the sport and the distance, even without MuW. Turn this off and the links stop working.":
     "Qui voit tes publications pour «Tout le monde» peut partager leur lien. Qui a le lien voit le dessin sur la carte, ton nom d'utilisateur, le titre, le sport et la distance, même sans MuW. Désactive-le et les liens cessent de fonctionner.",

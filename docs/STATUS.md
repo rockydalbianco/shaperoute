@@ -39,6 +39,9 @@ fare quando capita; i task con solo quella prova sono chiusi.
 di Coach e di un post aperto con la sua mappa.
 **TASK-500** (chiuso): dopo l'OTA, sull'iPhone, una corsa vera col telefono
 bloccato e l'apertura: nessun blocco di ~1,7 s dopo l'animazione intera.
+**TASK-459** (chiuso): dopo l'OTA, sul telefono, con «Approve followers»
+spento un altro account segue subito e arriva «… ha iniziato a seguirti.»;
+acceso, la richiesta come prima.
 **TASK-410** (chiuso): la prima corsa vera col meteo sul server (una
 query in sola lettura dell'utente, `tasks/TASK-410.md`) e, dopo l'OTA,
 la card «Weather» sul telefono.

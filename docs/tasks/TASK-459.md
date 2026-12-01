@@ -1,10 +1,12 @@
 # TASK-459 — «Segui subito» sui profili aperti
 
-**Stato**: In corso · parte 0 in `main` (#1736); A in `main` (#1740);
-C in #1742; B aspetta (vedi «Dove siamo»)
+**Stato**: Done · 1 dicembre 2026 · esito: «Segui subito» con
+l'interruttore «Approve followers», API sul server col passo 29 e app in
+`main`; restano l'OTA (dopo la 1.2.0) e la prova dell'utente sul telefono
 **Fase**: 5 · **Branch**: `docs/TASK-459-part-0` (#1736),
 `feat/TASK-459-a-approve-followers` (#1740), `docs/TASK-459-c-privacy`
-(#1742), poi `feat/TASK-459-b-…` per l'app
+(#1742), `feat/TASK-459-b-approve-followers` (#1764),
+`feat/TASK-459-b2-push-note` (#1777)
 **ADR**: ADR-0370 · numero di task e di ADR dal Coordinatore il 2026-11-11
 (punto S14 della seconda prova, lato social); aperto dal «Coordinatore
 (fork 3)» il 2026-11-28 col sì dell'utente («Sì, apri la 459»)
@@ -175,6 +177,32 @@ site/privacy/index.html, site/privacy/{it,de,fr,es}/index.html
   mostrata all'utente nella PR di B. Un'API senza
   `/me/approve-followers` risponde 404: la riga non c'è, come «Links to
   my posts».
+
+## Chiusura (2026-12-01)
+
+- **Parte C** (Privacy): in `main` (#1742) e copiata sul sito dal
+  Coordinatore col sì dell'utente, prima del passo 29.
+- **Passo 29 del server** (Coordinatore, 2026-11-29 10:13Z, sì
+  dell'utente «si»): server a `3955acc7` con la migrazione 0091.
+  Nessun account aveva un post «Followers», quindi l'interruttore è
+  rimasto spento per tutti; `accepted_after_0091` ha accettato 5
+  richieste in attesa verso 3 account (con `follow_accepted` a chi le
+  aveva fatte), e il secondo `--count` dice 0. La parte A è attiva.
+- **Parte B** (app): in `main` (#1764, `101b331a`, sì dell'utente «Sì,
+  unisci 1764»). La riga «Approve followers» sta nella card «PREFERENCES»
+  di «Settings», sotto «Links to my posts», con la sua nota; foto nel
+  simulatore approvate dall'utente («Sì, va bene», 2026-12-01; in
+  `out/TASK-459/foto/` nella cartella principale). La nota in DE, FR, ES
+  approvata lo stesso giorno.
+- **Frase delle notifiche push** in «Settings»: nomina anche i nuovi
+  follower, chiesto dall'utente il 2026-12-01 («aggiorna anche la frase
+  delle notifiche push»), con le parole già approvate per la Privacy:
+  #1777.
+- **Resta**: l'OTA di produzione con B e #1777, dopo la 1.2.0
+  (Coordinatore, col sì dell'utente); poi la prova dell'utente sul
+  telefono: con la riga spenta, un altro account tocca «Follow» e segue
+  subito, e arriva «… ha iniziato a seguirti.»; accesa, la richiesta
+  come prima.
 
 ## Criteri di accettazione della parte 0
 

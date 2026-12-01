@@ -11,7 +11,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "27 novembre 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "28 novembre 2026";
+const PRIVACY_UPDATED = "1 décembre 2026";
 
 const help: AboutDocument = {
   title: "Comment fonctionne MuW",
@@ -361,6 +361,7 @@ const privacy: AboutDocument = {
         "Si quelqu'un t'identifie dans la publication d'une course et que tu as enregistré la même course au même moment, et que ta course lui est visible, il peut mettre ton tracé dans une vidéo «Ensemble». Ta ligne avance à ton vrai rythme, avec tes pauses, du premier départ à la dernière arrivée : qui voit la vidéo voit à quelle vitesse tu allais, mais pas l'heure ni la date. Mets ta course sur «Moi seulement» et elle ne peut plus être utilisée ; une vidéo déjà faite reste telle quelle.",
         "Qui peut voir une de tes courses peut aussi la suivre avec «Démarrer» et enregistrer cette même trace comme fichier GPX, sans les temps.",
         "Une publication pour «Tout le monde» peut aussi s'ouvrir avec un lien. Toi, ou tout membre qui voit la publication, pouvez partager son lien, et qui a le lien voit sur une page web le dessin sur la carte, ton nom d'utilisateur, le titre, le sport et la distance, même sans MuW: jamais tes photos, les commentaires ni tes temps. Il est demandé aux moteurs de recherche de ne pas lister ces pages. Désactive «Liens vers mes publications» dans Réglages et plus aucun lien vers tes publications ne fonctionne. Une publication pour «Abonnés» ou «Moi seulement» n'a jamais de lien.",
+        "Tout membre qui peut voir une de tes publications, pour «Tout le monde» ou pour «Abonnés», peut en faire sa propre photo avec ton dessin par-dessus, ton nom d'utilisateur, la distance et le temps, et la partager hors de MuW. La photo est faite sur son téléphone et ne nous parvient jamais ; une fois partagée, elle suit les règles de l'app qui la reçoit. Désactive «Photos de mes activités» dans Réglages et plus personne d'autre ne peut en faire à partir de tes publications ; les photos déjà partagées restent là où elles ont été envoyées.",
         "Une photo que tu publies peut contenir le dessin de ta course dans l'image. C'est le même dessin que celui du Feed.",
         "Pour une journée de ski, notre serveur compare la trace enregistrée aux remontées et pistes d'OpenStreetMap, qu'il garde lui-même, pour noter celles que tu as prises et combien de fois. Les noms apparaissent dans la publication, pour qui peut la voir. Rien ne part vers un autre service.",
         "Sur les photos que tu publies, tu peux identifier les articles que tu portes : ce qu'est chacun, sa marque et, si tu veux, son modèle et un lien vers une boutique. Ceux qui voient la photo les voient. Si la course repasse en «Moi seulement», ils quittent notre serveur avec ses photos et restent sur ce téléphone.",
@@ -409,6 +410,7 @@ const privacy: AboutDocument = {
       heading: "Groupes",
       blocks: [
         "Si tu crées un groupe ou que tu en fais partie, ses membres voient ton nom, ta photo, ton rôle dans le groupe et tes publications dans ses sports qu'ils peuvent déjà voir. Qui n'est pas membre voit seulement combien de membres il compte. Les admins du groupe voient qui a demandé à le rejoindre et qui a été invité. Tes groupes sur ton profil, toi seul les vois. Quand tu supprimes ton compte, nous supprimons tes groupes, tes adhésions, tes demandes et tes invitations ; un groupe que tu gères passe d'abord à un autre membre.",
+        "Si tu organises une sortie d'un groupe sans parcours, ses membres voient le point de rendez-vous exactement là où tu le places sur la carte et la «Destination» que tu écris ; dans un groupe public, si tu choisis «Tout le monde», n'importe qui sur MuW les voit.",
       ],
     },
     {

@@ -11,7 +11,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "27 de noviembre de 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "28 de noviembre de 2026";
+const PRIVACY_UPDATED = "1 de diciembre de 2026";
 
 const help: AboutDocument = {
   title: "Cómo funciona MuW",
@@ -361,6 +361,7 @@ const privacy: AboutDocument = {
         "Si alguien te etiqueta en la publicación de una carrera y tú grabaste esa misma carrera a la misma hora, y tu carrera es visible para esa persona, puede poner tu recorrido en un vídeo «Juntos». Tu línea avanza a tu ritmo real, con tus pausas, desde la primera salida hasta la última llegada: quien vea el vídeo verá lo rápido que ibas, pero no la hora ni la fecha. Pon tu carrera en «Solo yo» y ya no se podrá usar; un vídeo ya hecho se queda como está.",
         "Quien puede ver una de tus carreras también puede seguirla con «Empezar» y guardar ese mismo recorrido como archivo GPX, sin tiempos.",
         "Una publicación para «Todos» también se puede abrir con un enlace. Tú, o cualquier miembro que vea la publicación, podéis compartir su enlace, y quien tiene el enlace ve en una página web el dibujo en el mapa, tu nombre de usuario, el título, el deporte y la distancia, incluso sin MuW: nunca tus fotos, los comentarios ni tus tiempos. A los buscadores se les pide que no listen estas páginas. Desactiva «Enlaces a mis publicaciones» en Ajustes y ningún enlace a tus publicaciones funciona ya. Una publicación para «Seguidores» o «Solo yo» nunca tiene enlace.",
+        "Cualquier miembro que pueda ver una de tus publicaciones, para «Todos» o para «Seguidores», puede hacer con ella una foto suya con tu dibujo encima, tu nombre de usuario, la distancia y el tiempo, y compartirla fuera de MuW. La foto se hace en su teléfono y nunca nos llega; una vez compartida, sigue las reglas de la app que la recibe. Desactiva «Fotos de mis actividades» en Ajustes y nadie más podrá hacer una a partir de tus publicaciones; las fotos ya compartidas se quedan donde se enviaron.",
         "Una foto que publiques puede llevar dentro de la imagen el dibujo de tu carrera. Es el mismo dibujo que muestra el Feed.",
         "En una jornada de esquí, nuestro servidor compara la traza guardada con los remontes y pistas de OpenStreetMap, que guarda él mismo, para anotar cuáles tomaste y cuántas veces. Los nombres aparecen en la publicación, para quien pueda verla. Nada va a otro servicio.",
         "En las fotos que publiques puedes etiquetar las prendas que llevas: qué es cada una, su marca y, si quieres, su modelo y un enlace a una tienda. Las ve quien ve la foto. Si la carrera vuelve a «Solo yo», salen de nuestro servidor con sus fotos y se quedan en este teléfono.",
@@ -409,6 +410,7 @@ const privacy: AboutDocument = {
       heading: "Grupos",
       blocks: [
         "Si creas un grupo o te unes a uno, sus miembros ven tu nombre, tu foto, tu papel en el grupo y tus publicaciones de sus deportes que ya pueden ver. Quien no es miembro solo ve cuántos miembros tiene. Los administradores del grupo ven quién pidió unirse y a quién se invitó. Tus grupos en tu perfil solo los ves tú. Cuando eliminas tu cuenta, eliminamos tus grupos, tus membresías, tus solicitudes y tus invitaciones; un grupo que administras pasa antes a otro miembro.",
+        "Si organizas una salida de un grupo sin ruta, sus miembros ven el punto de encuentro exactamente donde lo pones en el mapa y el «Destino» que escribes; en un grupo público, si eliges «Todos», los ve cualquiera en MuW.",
       ],
     },
     {

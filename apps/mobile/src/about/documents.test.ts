@@ -129,8 +129,10 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for the estimate of a daily target in «Nutrition» (TASK-489 part J).
     // Redated for the paragliding landings nearby and the wind aloft (TASK-479 parts D6, H).
     // Redated for following at once with «Approve followers» off (TASK-459 part C).
+    // Redated for the meeting point and «Destination» of an outing (TASK-495 part C2).
+    // Redated for the photo with the drawing that others may share (TASK-525).
     expect(content.privacy.updated).toMatch(
-      /^28 November 2026$|^28 novembre 2026$|^28\. November 2026$|^28 de noviembre de 2026$/,
+      /^1 December 2026$|^1 dicembre 2026$|^1\. Dezember 2026$|^1 décembre 2026$|^1 de diciembre de 2026$/,
     );
   });
 
@@ -562,5 +564,31 @@ test("«Privacy» says the group runs and the groups nearby are found with the p
   };
   for (const [language, content] of CONTENTS) {
     expect(all(content.privacy)).toMatch(nearby[language]);
+  }
+});
+
+test("«Privacy» says the members of a group see the meeting point and the «Destination» of an outing without a route (TASK-495 C2)", () => {
+  const outing: Record<Language, RegExp> = {
+    en: /its members see the meeting point exactly where you place it on the map and the «Destination» you write/,
+    it: /i membri del gruppo vedono il punto di ritrovo esattamente dove lo metti sulla mappa e la «Meta» che scrivi/,
+    de: /sehen ihre Mitglieder den Treffpunkt genau dort, wo du ihn auf der Karte setzt, und das «Ziel»/,
+    fr: /ses membres voient le point de rendez-vous exactement là où tu le places sur la carte et la «Destination»/,
+    es: /sus miembros ven el punto de encuentro exactamente donde lo pones en el mapa y el «Destino»/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(outing[language]);
+  }
+});
+
+test("«Privacy» says who may share a photo with the drawing and the switch that stops it (TASK-525)", () => {
+  const photo: Record<Language, RegExp> = {
+    en: /can make a photo of their own with your drawing on top, your username, the distance and the time[^]*«Photos of my activities»/,
+    it: /può farne una sua foto con sopra il tuo disegno, il tuo nome utente, la distanza e il tempo[^]*«Foto delle mie attività»/,
+    de: /eigenes Foto mit deiner Zeichnung darauf, deinem Benutzernamen, der Distanz und der Zeit[^]*«Fotos meiner Aktivitäten»/,
+    fr: /sa propre photo avec ton dessin par-dessus, ton nom d'utilisateur, la distance et le temps[^]*«Photos de mes activités»/,
+    es: /una foto suya con tu dibujo encima, tu nombre de usuario, la distancia y el tiempo[^]*«Fotos de mis actividades»/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(photo[language]);
   }
 });

@@ -11,7 +11,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "27. November 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "28. November 2026";
+const PRIVACY_UPDATED = "1. Dezember 2026";
 
 const help: AboutDocument = {
   title: "So funktioniert MuW",
@@ -361,6 +361,7 @@ const privacy: AboutDocument = {
         "Wenn dich jemand im Beitrag eines Laufs markiert und du denselben Lauf zur selben Zeit aufgezeichnet hast und dein Lauf für diese Person sichtbar ist, kann sie deine Strecke in ein «Zusammen»-Video aufnehmen. Deine Linie bewegt sich in deinem echten Tempo, mit deinen Pausen, vom ersten Start bis zum letzten Ziel: Wer das Video sieht, sieht, wie schnell du warst, aber nicht die Uhrzeit oder das Datum. Stell deinen Lauf auf «Nur ich», dann kann er nicht mehr verwendet werden; ein schon gemachtes Video bleibt, wie es ist.",
         "Wer einen deiner Läufe sehen kann, kann ihm auch mit «Start» folgen und dieselbe Spur als GPX-Datei speichern, ohne Zeiten.",
         "Ein Beitrag für «Alle» lässt sich auch mit einem Link öffnen. Du oder jedes Mitglied, das den Beitrag sieht, kann seinen Link teilen, und wer den Link hat, sieht auf einer Webseite die Zeichnung auf der Karte, deinen Benutzernamen, den Titel, die Sportart und die Distanz, auch ohne MuW: nie deine Fotos, die Kommentare oder deine Zeiten. Suchmaschinen werden gebeten, diese Seiten nicht aufzulisten. Schalte «Links zu meinen Beiträgen» in den Einstellungen aus, und kein Link zu deinen Beiträgen funktioniert mehr. Ein Beitrag für «Follower» oder «Nur ich» hat nie einen Link.",
+        "Jedes Mitglied, das einen deiner Beiträge sehen kann, für «Alle» oder für «Follower», kann davon ein eigenes Foto mit deiner Zeichnung darauf, deinem Benutzernamen, der Distanz und der Zeit machen und es außerhalb von MuW teilen. Das Foto entsteht auf seinem Handy und erreicht uns nie; einmal geteilt, gelten die Regeln der App, die es empfängt. Schalte «Fotos meiner Aktivitäten» in den Einstellungen aus, und niemand sonst kann mehr eines aus deinen Beiträgen machen; schon geteilte Fotos bleiben, wohin sie geschickt wurden.",
         "Ein Foto, das du veröffentlichst, kann die Zeichnung deines Laufs im Bild enthalten. Es ist dieselbe Zeichnung wie im Feed.",
         "Bei einem Skitag vergleicht unser Server die gespeicherte Spur mit den Liften und Pisten von OpenStreetMap, die er selbst vorhält, um festzuhalten, welche du genommen hast und wie oft. Die Namen erscheinen im Beitrag, für alle, die ihn sehen können. Nichts geht an einen anderen Dienst.",
         "Auf den Fotos, die du veröffentlichst, kannst du die Teile markieren, die du trägst: was jedes ist, die Marke und, wenn du willst, das Modell und einen Link zu einem Shop. Wer das Foto sieht, sieht sie. Geht der Lauf zurück auf «Nur ich», verlassen sie mit seinen Fotos unseren Server und bleiben auf diesem Telefon.",
@@ -409,6 +410,7 @@ const privacy: AboutDocument = {
       heading: "Gruppen",
       blocks: [
         "Wenn du eine Gruppe erstellst oder ihr beitrittst, sehen ihre Mitglieder deinen Namen, dein Foto, deine Rolle in der Gruppe und deine Beiträge in ihren Sportarten, die sie ohnehin sehen können. Wer kein Mitglied ist, sieht nur, wie viele Mitglieder sie hat. Die Admins der Gruppe sehen, wer beitreten möchte und wer eingeladen wurde. Deine Gruppen in deinem Profil siehst nur du. Wenn du dein Konto löschst, löschen wir deine Gruppen, Mitgliedschaften, Anfragen und Einladungen; eine Gruppe, die du leitest, geht vorher an ein anderes Mitglied über.",
+        "Wenn du einen Ausflug einer Gruppe ohne Route planst, sehen ihre Mitglieder den Treffpunkt genau dort, wo du ihn auf der Karte setzt, und das «Ziel», das du schreibst; in einer öffentlichen Gruppe sieht sie jeder auf MuW, wenn du «Alle» wählst.",
       ],
     },
     {

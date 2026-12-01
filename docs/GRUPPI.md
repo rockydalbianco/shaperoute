@@ -116,6 +116,19 @@ dato personale (§11).
   crea può scegliere **Everyone**. «Followers» non c'è nelle uscite di un
   gruppo.
 - Per dire «I'm going» a un'uscita dei soli membri bisogna essere membri.
+- **Nell'app** (parte C2, scelte dell'utente del 2026-11-27 e del
+  2026-11-28): «New outing» nella pagina del gruppo, per i membri, con
+  «With a route» (uno dei Preferiti) e «Without a route» (quando il gruppo
+  ha uno sport registrato all'aperto); nel modulo «Create group run» sotto
+  il cuore una riga «Group» coi miei gruppi. Il ritrovo senza percorso si
+  sceglie come «Pick on map» di Draw: la mappa parte dalla zona del gruppo,
+  il segnaposto resta al centro e sotto si sposta la mappa. Le schede delle
+  uscite, nella pagina del gruppo (due per riga) e nella fila del Feed,
+  sono quelle di TASK-309 B2; senza percorso hanno l'icona dello sport al
+  posto della linea e la «Destination» al posto dei km. La pagina
+  dell'uscita dice il gruppo, che si apre con un tocco; «Start» di
+  un'uscita senza percorso sceglie lo sport e apre la sua registrazione,
+  mai sopra un'attività in corso.
 
 ## 7. Trovare i gruppi
 

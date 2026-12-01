@@ -2,10 +2,11 @@
 
 **Stato**: In lavorazione · parte 0 chiusa il 2026-11-27; parte A: A1 (i
 colori di sezione, #1700), A2 (il kit, #1707) e A3 (i colori più vivi nel
-tono chiaro, #1728) in `main`; parte B (Accesso, #1734) approvata
-dall'utente sulle foto, la unisce il Coordinatore: è la prima schermata che
-cambia. La parte T è stata tolta dall'utente: la barra delle schede resta
-com'è. Prossima: C (Impostazioni).
+tono chiaro, #1728) in `main`; parte B (Accesso, #1734) in `main`; parte
+C1 (Impostazioni, #1755) approvata dall'utente sulle foto, la unisce il
+Coordinatore. La parte T è stata tolta dall'utente: la barra delle schede
+resta com'è. Prossima: D (Disegno) o E (Profilo, «come iPhone» anche lì),
+nell'ordine che dà il Coordinatore.
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
@@ -79,6 +80,17 @@ Una domanda alla volta, con la proposta dell'agente; le parole sono sue.
    chiaro e in scuro, «Sign up» e «Log in» (2026-11-28): «Va bene il nuovo
    Accesso com'è nelle foto?» → **«Sì, va bene»**. Del giallo più scuro gli
    è stato detto che si può fare a parte: non l'ha chiesto.
+9. I colori dei nomi dei gruppi delle Impostazioni (parte C1, 2026-11-29):
+   ACCOUNT azzurro, NOTIFICATIONS sabbia, FEEDBACK verde, PREFERENCES e
+   ABOUT grigi; il colore solo nel tono scuro → **«Sì, così»**.
+10. Le Impostazioni, sulle prime foto (nomi colorati e cascata, una
+    capsula per riga come prima): «Cambio qualcosa» →
+    **«alcune versioni fa avevano uno stile tipo apple il profilo vorrei
+    così anche le impostazioni e anche il profilo sì»**. Su una bozza
+    («ogni gruppo una sola card con le righe dentro, separate da linee
+    sottili») → **«Sì, gruppi come iPhone»**. Sulle foto nuove, in chiaro e
+    in scuro (2026-12-01): **«Sì, va bene»**. Il Profilo allo stesso modo
+    è la parte E.
 
 Lo schizzo approvato: https://claude.ai/artifact/Lv6FnzHFoF3RkAswzwE2Cn
 (sorgenti nel checkout principale, `out/stile-app/canvas/project/`).
@@ -215,8 +227,25 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
   sotto l'intestazione, che ha già il logo MuW: nel riquadro c'è solo il
   cuore. Il riquadro è basso (104 punti) perché con «Sign up» il pulsante
   resti sullo schermo sopra la barra delle schede.
-- **C — Impostazioni**: `profile/SettingsPage.tsx`, le righe in
-  `settings/*`.
+- **C1 — Impostazioni** (#1755): `profile/SettingsPage.tsx`,
+  `settings/settingsGroup.ts` e i loro test (`SettingsPage.test.tsx`,
+  `SettingsGroup.test.tsx`); file approvati dal Coordinatore. I nomi dei
+  gruppi sono `SectionHeader` nel colore della scelta 9; i blocchi della
+  pagina entrano con `Cascade`; ACCOUNT (sotto la card del nome) e
+  PREFERENCES sono una card sola ciascuno, «come iPhone» (scelta 10).
+  Nessun file di riga toccato: `useSettingsGroup()` legge il contesto
+  `InSettingsGroup` e dentro una card dà alla riga `settingsRowFace`
+  (trasparente, senza bordo, una linea sottile in alto); fuori da una card
+  è come prima. La card ha il volto dei gruppi di 469; una vista interna
+  con gli stessi angoli taglia le righe e nasconde la prima linea. Le
+  preferenze finiscono con una nota: la card ha `space.md` sotto.
+  Restano fuori: le linee delle card nuove vanno da bordo a bordo (quelle
+  di NOTIFICATIONS e ABOUT sono rientrate: servirebbero i file delle
+  righe); SPORT, Gear e Strava restano capsule a sé (componenti di altri
+  task); il rientro di 4 punti di `SectionHeader` rispetto all'etichetta
+  «SPORT», che è dentro `SportSetting`. Le icone quadrate dello schizzo
+  sono di TASK-510 parte E (dopo 459 B su `SettingsPage.tsx`); «Profile
+  78% complete» e le tre scorciatoie non sono promesse.
 - **D — Disegno**: `route/RoutePanel.tsx` e i pezzi del modulo «Draw».
 - **T — la barra delle schede**: tolta dall'utente il 2026-11-27. La
   barra resta di 469, senza colore. Vedi «La barra delle schede».
@@ -266,8 +295,11 @@ Decise dall'agente su delega dell'utente, salvo dove è scritto «utente».
 
 Parte 0: `docs/tasks/TASK-523.md`. Parte A: vedi «Parti» (A1 tre file in
 `theme/`, A2 quattordici file nuovi in `ui/`); documenti:
-`docs/tasks/TASK-523.md`, `docs/DECISIONS.md`, `docs/UI.md`. Le altre
-parti: la lista esatta va al Coordinatore prima di ognuna.
+`docs/tasks/TASK-523.md`, `docs/DECISIONS.md`, `docs/UI.md`. Parte C1:
+`profile/SettingsPage.tsx`, `profile/SettingsPage.test.tsx`,
+`settings/settingsGroup.ts`, `settings/SettingsGroup.test.tsx`; documenti:
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Le altre parti: la lista esatta va
+al Coordinatore prima di ognuna.
 
 ## Registro
 
@@ -290,3 +322,8 @@ parti: la lista esatta va al Coordinatore prima di ognuna.
   simulatore in chiaro e in scuro; «Sì, va bene». Provato su un solo
   modello di iPhone; il cuore che si disegna e la cascata verificati solo
   nei test.
+- 2026-11-29 / 12-01 — parte C1 (#1755): Impostazioni coi nomi dei gruppi
+  del kit, la cascata e i gruppi «come iPhone»; due giri di foto nel
+  simulatore in chiaro e in scuro, «Sì, va bene». Provato su un solo
+  modello di iPhone, con un account di prova locale; la cascata
+  verificata solo nei test.

@@ -3202,6 +3202,11 @@ export const DE: Table = {
   "This post is no longer available.": "Dieser Beitrag ist nicht mehr verfügbar.",
   "🗺️ Post": "🗺️ Beitrag",
   // src/settings/PostLinksSetting.tsx (TASK-455 part E)
+  // «Approve followers» (TASK-459 part B): the name approved by the user on
+  // 2026-11-28, the note on 2026-12-01.
+  "Approve followers": "Follower bestätigen",
+  "Off: anyone can follow you at once and see your «Followers» posts. On: you accept each request.":
+    "Aus: Jeder kann dir sofort folgen und deine Beiträge für «Follower» sehen. An: Du nimmst jede Anfrage selbst an.",
   "Links to my posts": "Links zu meinen Beiträgen",
   "People who see your «Everyone» posts can share a link to them. Anyone with the link sees the drawing on the map, your username, the title, the sport and the distance, even without MuW. Turn this off and the links stop working.":
     "Wer deine Beiträge für «Alle» sieht, kann einen Link dazu teilen. Wer den Link hat, sieht die Zeichnung auf der Karte, deinen Benutzernamen, den Titel, die Sportart und die Distanz, auch ohne MuW. Schalte das aus, und die Links funktionieren nicht mehr.",
@@ -4107,11 +4112,49 @@ export const DE: Table = {
     "Schreibe mindestens {count} Buchstaben eines Gruppennamens.",
   "The groups could not load. Check the connection and try again.":
     "Die Gruppen konnten nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.",
+  // src/groupRuns/GroupRunForm.tsx (TASK-495 part C2: the outings of a group)
+  Group: "Gruppe",
+  "New outing": "Neuer Ausflug",
+  "Members only": "Nur Mitglieder",
+  Destination: "Ziel",
+  "e.g. Cima Tosa, normal route": "z. B. Cima Tosa, Normalweg",
+  "Meeting point": "Treffpunkt",
+  "Move the pin": "Nadel verschieben",
+  // src/groupRuns/MeetingPointMap.tsx
+  "Move the map to put the pin on the meeting point.":
+    "Verschiebe die Karte, bis die Nadel auf dem Treffpunkt ist.",
+  // src/groupRuns/GroupRunPage.tsx
+  "Finish the activity under way first.": "Beende zuerst die laufende Aktivität.",
+  // src/groups/GroupOutings.tsx
+  "With a route": "Mit Route",
+  "Without a route": "Ohne Route",
+  "Choose a favorite": "Favorit auswählen",
   // src/air/FlightExport.tsx, src/imports/ (TASK-479 part F1: approved by the user on 2026-11-21 and 2026-11-28)
   "Export IGC": "IGC exportieren",
   "Not signed: competitions and online contests may not accept it.":
     "Nicht signiert: Wettbewerbe und Online-Contests akzeptieren es eventuell nicht.",
   "This IGC file has no track points.": "Diese IGC-Datei hat keine Trackpunkte.",
+  // src/air/FlightAnalysisPage.tsx, src/air/FlightCharts.tsx (TASK-479 part F3b: approved by the user on 2026-11-28)
+  "Flight analysis": "Fluganalyse",
+  "Altitude · Vario · Speed": "Höhe · Vario · Tempo",
+  "XC score": "XC-Wertung",
+  "{points} pt": "{points} P.",
+  "Free distance": "Freie Strecke",
+  "Flat triangle": "Flaches Dreieck",
+  "FAI triangle": "FAI-Dreieck",
+  closed: "geschlossen",
+  "Calculated on your phone · not an official score":
+    "Auf dem Telefon berechnet · keine offizielle Wertung",
+  Thermals: "Thermik",
+  "{percent} of the time in thermals": "{percent} der Zeit in Thermik",
+  "Best climb": "Bestes Steigen",
+  "Average climb": "Mittleres Steigen",
+  "In · Out": "Ein · Aus",
+  Glides: "Gleitflüge",
+  "Same takeoff": "Gleicher Startplatz",
+  "This flight · Average · Best": "Dieser Flug · Schnitt · Bester",
+  "Full analysis for flights recorded from this version or imported from IGC":
+    "Volle Analyse für Flüge ab dieser Version oder aus IGC importiert",
   // src/sportmode/ (TASK-526 part A: the «Outings» mode, approved by the user on 2026-11-29 and 2026-12-01)
   Outings: "Touren",
   "Record your outing": "Tour aufzeichnen",

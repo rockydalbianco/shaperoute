@@ -11,6 +11,7 @@ import type {
 import { renderHook, waitFor } from "@testing-library/react-native";
 
 import { keepWaiting, loadOutbox } from "../activities/outbox";
+import * as mapPictures from "../feed/mapPictureFiles";
 import type { ActivityRequest } from "../api/activities";
 import { keepGymWaiting, loadGymOutbox } from "../gym/gymOutbox";
 import { keepPoolWaiting, loadPoolOutbox } from "../pool/poolOutbox";
@@ -149,6 +150,16 @@ test("everything of one account goes, nothing of another", () => {
   fill(OTHER);
   forgetPhoneDataOf(ME.id);
   expect(owners()).toEqual([[OTHER], [OTHER], [OTHER], [OTHER]]);
+});
+
+test("the pictures of the maps go with an account's data (TASK-502)", () => {
+  const forgetMapPictures = jest.spyOn(mapPictures, "forgetMapPictures");
+  try {
+    forgetPhoneDataOf(ME.id);
+    expect(forgetMapPictures).toHaveBeenCalledTimes(1);
+  } finally {
+    forgetMapPictures.mockRestore();
+  }
 });
 
 test("the try-out: an app opening on a number now of somebody else sends nothing of the old one", async () => {

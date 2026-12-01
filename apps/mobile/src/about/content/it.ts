@@ -56,6 +56,15 @@ const help: AboutDocument = {
           ],
         },
         "«Corri senza percorso» registra lo stesso la tua corsa, senza una forma da seguire.",
+        "In «Dati», scorrendo a sinistra dalla mappa, ogni numero della corsa è un riquadro colorato:",
+        {
+          bullets: [
+            "Tieni premuto un riquadro, o tocca «Modifica riquadri», per cambiare la pagina.",
+            "Trascina un riquadro per spostarlo. Toccalo per renderlo piccolo, medio o grande e cambiarne il colore; «−» lo toglie.",
+            "«Aggiungi» riporta un riquadro tolto; «Azzera» rimette la pagina com'era.",
+            "Un tema colora tutti i riquadri insieme: Aurora, Tramonto, Oceano, Lime o Mono. Ogni sport tiene la sua pagina, sul telefono.",
+          ],
+        },
         "Un percorso è un suggerimento calcolato dai dati della mappa: tieni gli occhi sulla strada e rispetta il codice della strada.",
       ],
     },

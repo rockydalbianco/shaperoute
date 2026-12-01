@@ -1039,3 +1039,102 @@ export const qrCode = {
   dark: "#000000",
   light: "#FFFFFF",
 } as const;
+
+/**
+ * The tiles of the run's «Data» page (TASK-528, ADR-0424): each a dark
+ * glass tinted with its own colour, its number in white and its name in
+ * the colour, so the page reads in the sun in either tone. The colours a
+ * tile can take, by name; a theme is an order of them, the first tile
+ * taking the first. No brand yellow: that is the route's (ADR-0046); the
+ * calories keep their red (`energyOnScrim`, TASK-424 part C3).
+ */
+export const runTileSwatch = {
+  violet: "#A78BFA",
+  teal: "#2DD4BF",
+  pink: "#F472B6",
+  sky: "#38BDF8",
+  lime: "#A3E635",
+  indigo: "#818CF8",
+  coral: "#FB7185",
+  magenta: "#E879F9",
+  peach: "#FDBA74",
+  mint: "#6EE7B7",
+  blue: "#60A5FA",
+  cyan: "#22D3EE",
+  green: "#4ADE80",
+  red: FIXED.energyOnScrim,
+  silver: "#D4D4D8",
+  white: "#FFFFFF",
+} as const;
+
+export type RunTileSwatch = keyof typeof runTileSwatch;
+
+/** The themes of the tiles, by name: the colours in the order the tiles
+ * take them, again from the first after the last. */
+export const runTileThemes = {
+  aurora: ["violet", "teal", "pink", "sky", "lime", "indigo"],
+  sunset: ["coral", "magenta", "peach", "pink", "violet", "red"],
+  ocean: ["sky", "teal", "indigo", "mint", "blue", "cyan"],
+  lime: ["lime", "green", "mint", "teal", "cyan", "lime"],
+  mono: ["white", "silver"],
+} as const satisfies Record<string, readonly RunTileSwatch[]>;
+
+export type RunTileTheme = keyof typeof runTileThemes;
+
+/** The dark under every tile's tint: the app's dark, as `scrim`. */
+const RUN_TILE_BASE = FIXED.scrim;
+/** How much of its colour a tile's face takes over the dark. */
+export const RUN_TILE_TINT = 0.3;
+
+/** The colours of one tile. */
+export type RunTileFace = {
+  /** The face: the colour at `RUN_TILE_TINT` over the dark, opaque. */
+  fill: string;
+  /** The edge all round: the colour, half seen. */
+  rim: string;
+  /** The light caught by the top edge, as the glass of TASK-469. */
+  rimTop: string;
+  /** The tile's name: its colour, lighter where it would not read. */
+  label: string;
+  /** The number: white. */
+  value: string;
+};
+
+/** `a` and `b` mixed, `share` of `a`, as `#RRGGBB`. */
+function blendHex(a: string, b: string, share: number): string {
+  return `#${[1, 3, 5]
+    .map((at) =>
+      Math.round(
+        parseInt(a.slice(at, at + 2), 16) * share +
+          parseInt(b.slice(at, at + 2), 16) * (1 - share),
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase()}`;
+}
+
+/** The contrast of two opaque colours, as WCAG counts it. */
+export function contrastOf(a: string, b: string): number {
+  const [light, dark] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** A tile's colours for `swatch`. Its name keeps 4.5:1 on the face: a
+ * colour too dark for it is taken towards white, a tenth at a time. */
+export function runTileFaceOf(swatch: RunTileSwatch): RunTileFace {
+  const hue = runTileSwatch[swatch];
+  const fill = blendHex(hue, RUN_TILE_BASE, RUN_TILE_TINT);
+  let label: string = hue;
+  for (let lift = 0.1; contrastOf(label, fill) < 4.5 && lift <= 1; lift += 0.1) {
+    label = blendHex("#FFFFFF", hue, lift);
+  }
+  return {
+    fill,
+    rim: `${hue}${alphaHex(0.5)}`,
+    rimTop: `#FFFFFF${alphaHex(0.22)}`,
+    label,
+    value: "#FFFFFF",
+  };
+}

@@ -4119,4 +4119,22 @@ export const FR: Table = {
   "Not signed: competitions and online contests may not accept it.":
     "Non signé : les compétitions et les classements en ligne peuvent le refuser.",
   "This IGC file has no track points.": "Ce fichier IGC n'a aucun point de trace.",
+  // src/runTiles/ (TASK-528: to approve with the user)
+  "Small tile": "Petite",
+  "Medium tile": "Moyenne",
+  "Large tile": "Grande",
+  "Edit tiles": "Modifier les tuiles",
+  "Hold to edit the tiles.": "Maintiens pour modifier les tuiles.",
+  "{name}: nothing yet": "{name} : rien pour l'instant",
+  "Heart rate · zone {n}": "Fréquence cardiaque · zone {n}",
+  Color: "Couleur",
+  "Drag a tile to move it. Tap it to change its size and color.":
+    "Fais glisser une tuile pour la déplacer. Touche-la pour changer sa taille et sa couleur.",
+  Aurora: "Aurore",
+  Sunset: "Coucher de soleil",
+  Ocean: "Océan",
+  Lime: "Citron vert",
+  Mono: "Mono",
+  "Color {n}": "Couleur {n}",
+  "Add {name}": "Ajouter {name}",
 };

@@ -4095,4 +4095,22 @@ export const IT: Table = {
   "Not signed: competitions and online contests may not accept it.":
     "Non firmato: gare e classifiche online potrebbero non accettarlo.",
   "This IGC file has no track points.": "Questo file IGC non ha punti della traccia.",
+  // src/runTiles/ (TASK-528: to approve with the user)
+  "Small tile": "Piccolo",
+  "Medium tile": "Medio",
+  "Large tile": "Grande",
+  "Edit tiles": "Modifica riquadri",
+  "Hold to edit the tiles.": "Tieni premuto per modificare i riquadri.",
+  "{name}: nothing yet": "{name}: ancora niente",
+  "Heart rate · zone {n}": "Battito · zona {n}",
+  Color: "Colore",
+  "Drag a tile to move it. Tap it to change its size and color.":
+    "Trascina un riquadro per spostarlo. Toccalo per cambiarne dimensione e colore.",
+  Aurora: "Aurora",
+  Sunset: "Tramonto",
+  Ocean: "Oceano",
+  Lime: "Lime",
+  Mono: "Mono",
+  "Color {n}": "Colore {n}",
+  "Add {name}": "Aggiungi {name}",
 };

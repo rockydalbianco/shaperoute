@@ -58,6 +58,15 @@ const help: AboutDocument = {
           ],
         },
         "«Courir sans parcours» enregistre quand même ta course, sans forme à suivre.",
+        "Dans «Données», en glissant vers la gauche depuis la carte, chaque chiffre de la course est une tuile colorée :",
+        {
+          bullets: [
+            "Maintiens une tuile, ou touche «Modifier les tuiles», pour changer la page.",
+            "Fais glisser une tuile pour la déplacer. Touche-la pour la rendre petite, moyenne ou grande et changer sa couleur ; «−» la retire.",
+            "«Ajouter» ramène une tuile retirée ; «Réinitialiser» remet la page comme avant.",
+            "Un thème colore toutes les tuiles d'un coup : Aurore, Coucher de soleil, Océan, Citron vert ou Mono. Chaque sport garde sa propre page, sur ton téléphone.",
+          ],
+        },
         "Un parcours est une suggestion tirée des données de la carte : garde les yeux sur la route et respecte le code de la route.",
       ],
     },

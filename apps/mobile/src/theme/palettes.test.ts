@@ -83,6 +83,14 @@ test("with no choice the app is dark at its darkest (ADR-0046), warm (ADR-0293)"
       messages: "#4FD08A",
     },
     hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
+    weather: {
+      sun: "#FFB547",
+      cloud: "#C9C4BB",
+      rain: "#5CC8FF",
+      snow: "#E3F1FF",
+      thunder: "#B892FF",
+      fog: "#A39C92",
+    },
     strava: "#FC5200",
     onStrava: "#FFFFFF",
     ski: { descent: "#FFD02B", lift: "#FF5A4E", onLine: "#0B0A08" },
@@ -181,6 +189,17 @@ test.each(EVERY)("%s at step %i keeps the contrasts", (_tone, _step, c) => {
   }
   // Text on yellow does not depend on the tone.
   expect(contrast(c.onAccent, c.accent)).toBeGreaterThanOrEqual(7);
+});
+
+test("the weather's signs read on a card in every tone, none the yellow (TASK-510)", () => {
+  for (const [, , c] of EVERY) {
+    for (const sky of Object.values(c.weather)) {
+      expect(sky).not.toBe(c.accent);
+      for (const under of [c.surface, c.surfaceRaised]) {
+        expect(contrast(sky, under)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  }
 });
 
 test("the stretching groups have five colours, none of them the yellow", () => {

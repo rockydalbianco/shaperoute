@@ -239,6 +239,23 @@ export type Shade = {
     readonly orange: string;
     readonly blue: string;
   };
+  /**
+   * The weather's line signs (TASK-510 part C, the user's «Un colore per
+   * tipo», 2026-12-01): an amber for the sun (not the route's yellow), a
+   * light grey for the clouds and the moon, a light blue for rain and
+   * drizzle, an ice white for snow and sleet (a steel blue in the light
+   * tone, where white would not show), a violet for thunder, a grey for fog.
+   * Never the only sign: each sky has its own shape. 3:1 at least on
+   * `surface` and `surfaceRaised` in every tone (`palettes.test.ts`).
+   */
+  readonly weather: {
+    readonly sun: string;
+    readonly cloud: string;
+    readonly rain: string;
+    readonly snow: string;
+    readonly thunder: string;
+    readonly fog: string;
+  };
 
   readonly map: {
     readonly background: string;
@@ -330,6 +347,14 @@ export const SHADES: Readonly<
         messages: "#4FD08A",
       },
       hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
+      weather: {
+        sun: "#FFB547",
+        cloud: "#C9C4BB",
+        rain: "#5CC8FF",
+        snow: "#E3F1FF",
+        thunder: "#B892FF",
+        fog: "#A39C92",
+      },
       map: {
         background: "#100F0C",
         water: "#101F29",
@@ -389,6 +414,14 @@ export const SHADES: Readonly<
         messages: "#7BE3AA",
       },
       hue: { red: "#FFA8A3", orange: "#FFC27A", blue: "#9CCBFF" },
+      weather: {
+        sun: "#FFC266",
+        cloud: "#DAD6CF",
+        rain: "#7DD6FF",
+        snow: "#EEF7FF",
+        thunder: "#CDB3FF",
+        fog: "#C2BCB2",
+      },
       map: {
         background: "#2B2925",
         water: "#1F3A4B",
@@ -450,6 +483,14 @@ export const SHADES: Readonly<
         messages: "#095428",
       },
       hue: { red: "#8E1A14", orange: "#7A3D00", blue: "#0A3F8A" },
+      weather: {
+        sun: "#7A4F00",
+        cloud: "#4A4640",
+        rain: "#005A7A",
+        snow: "#2F5F80",
+        thunder: "#5B34A0",
+        fog: "#55504A",
+      },
       map: {
         background: "#DAD7CF",
         water: "#9CC2D8",
@@ -509,6 +550,14 @@ export const SHADES: Readonly<
         messages: "#168649",
       },
       hue: { red: "#D42A20", orange: "#B85400", blue: "#0062CC" },
+      weather: {
+        sun: "#9A5B00",
+        cloud: "#5C564F",
+        rain: "#00739E",
+        snow: "#3E6F96",
+        thunder: "#7240C0",
+        fog: "#68625A",
+      },
       map: {
         background: "#F5F4F0",
         water: "#B5D6E8",

@@ -5,7 +5,8 @@ import type { ElevationPoint, RunSplit, RunStats } from "../api/runStats";
 import { t } from "../i18n";
 import { CLIMB_STEP_M } from "../navigation/runMetrics";
 import { findProfile } from "../sports";
-import { symbolSign, temperatureLabel } from "../ski/ResortWeather";
+import { temperatureLabel } from "../ski/ResortWeather";
+import { type WeatherKey, weatherKeyOf } from "../sportSigns/WeatherIcon";
 import { postMetrics } from "../sports/postMetrics";
 import {
   METRES_PER_FOOT,
@@ -70,8 +71,9 @@ export type PostSection =
   | {
       kind: "weather";
       title: string;
-      /** MET Norway's symbol as a sign ("⛅"); "" for one it has no sign for. */
-      sign: string;
+      /** MET Norway's symbol as a line sign ("cloud-sun", TASK-510; an emoji
+       * until then); null for one the app has no sign for. */
+      sign: WeatherKey | null;
       /** "14°", in Fahrenheit with miles. */
       temperature: string;
       /** "Wind 12 km/h"; null when MET Norway gave none. */
@@ -352,7 +354,7 @@ export function weatherSection(
   return {
     kind: "weather",
     title: t("Weather"),
-    sign: symbolSign(weather.symbol),
+    sign: weatherKeyOf(weather.symbol),
     temperature,
     wind: speed === null ? null : `${t("Wind")} ${speed}`,
     label:

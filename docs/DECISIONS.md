@@ -1016,6 +1016,46 @@ se la misura sul server dà tempi peggiori della stima, o i percorsi
 rallentano troppo, si torna dall'utente con i numeri. Le parti M2–M6
 restano; fra M2 e M3 entra il passo server della misura.
 
+**Aggiunta di M2 (2026-12-02, PR #1872)**, decisa dall'agente su delega
+dell'utente, col via del Coordinatore; nessun numero nuovo. Come sono
+fatti il provider e i freni del punto 3 e del punto 5:
+
+- **L'interruttore del server è una variabile**, non il compose:
+  `SHAPEROUTE_FOOD_PHOTO_MODEL` in `deploy/.env`, vuota = `503
+  ai_unavailable`. Accendere è un passo server col sì dell'utente; un
+  aggiornamento non avvia Ollama e non scarica modelli. Scartato: il nome
+  del modello scritto nel compose, che avrebbe chiesto una PR per
+  accendere e una per spegnere.
+- **«Mentre un percorso è in calcolo»** si sa contando le chiamate al
+  calcolo dei percorsi dell'API (`RoutesInFlight`, attorno al `planner` in
+  `create_app`), senza toccare `jobs.py`, che sta in `engine.zip`. La
+  lettura in fila guarda ogni 2 s; dopo 300 s di percorsi senza pausa
+  fallisce e non conta nel giorno. Limite accettato: i percorsi a tema
+  hanno un calcolo loro e non si contano.
+- **Una foto per account finché la sua non è finita**: con tre posti in
+  tutto (una in lettura, due in attesa) una persona sola riempirebbe la
+  fila di tutti.
+- **Codici d'errore già esistenti**, perché l'elenco sta in `schemas.py`
+  (in `engine.zip`): `429 too_many_requests` per i limiti dell'account,
+  `503 ai_unavailable` per spento, fila piena e tetto del server, con
+  `Retry-After`.
+- **Il conto del giorno** sale quando la foto è accettata e torna indietro
+  solo se il modello non è mai stato interrogato; una lettura fallita dopo
+  minuti di processore conta.
+- **Righe doppie**: lo stesso nome è una riga sola, coi grammi più alti
+  fra quelli detti. Scartata la somma: nella misura le doppie sono
+  ripetizioni del modello («potato 10 g» otto volte), non porzioni.
+- **Una lettura finita** resta 10 minuti e 60 s dopo il primo ritiro
+  (invece di sparire al ritiro, come scritto in parte 0): una risposta
+  persa per strada si può richiedere.
+- **Nei registri** una riga per lettura con esito, numero di cibi e
+  secondi; mai la foto, i nomi dei cibi o l'account. Gli errori del
+  provider non ripetono le parole del modello.
+- **I numeri** (2 in attesa, 10 al giorno per account, 60 per il server,
+  480 s per lettura, 4 thread) sono costanti provvisorie in un posto
+  solo, in cima a `services/api/shaperoute_api/food_photos.py`: si fissano
+  con la misura sul server.
+
 ## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
 
 **Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto

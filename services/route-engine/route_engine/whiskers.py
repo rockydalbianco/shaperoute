@@ -11,11 +11,12 @@ onto the other pavement is both, and counts in both: the measure the
 user's choices were made on); less what the shape itself draws that way
 (the notch and the tip of a heart, the strokes of a butterfly).
 
-A route is clean with whiskers up to CLEAN_SHARE of its length. For the
-shapes that weigh their whiskers (optimizer.W_DOUBLED) a clean route is
-shown first when its similarity is at least CLEAN_FLOOR, and 1% of
-whiskers costs as much as 1 point of similarity (the user's choices,
-TASK-447 part 0); below the floor the route of before stays.
+For the shapes that weigh their whiskers (optimizer.W_DOUBLED), 1% of
+whiskers costs as much as 1 point of similarity, and a route with fewer
+whiskers takes the place of the route of before only when it is at least
+CLEAN_FLOOR alike (the user's choices, TASK-447 part 0). A route with
+whiskers up to CLEAN_SHARE of its length is clean: the search may stop on
+a good one, and looks on past a good route that is not.
 """
 
 from __future__ import annotations
@@ -70,12 +71,19 @@ def _in_loops(points: Sequence[LatLon]) -> np.ndarray:
     low = int(round(LOOP_MIN_M / LOOP_STEP_M))
     high = int(round(LOOP_MAX_M / LOOP_STEP_M))
     in_loop = np.zeros(n, bool)
+    # For each sample, the furthest offset in low..high back within
+    # LOOP_NEAR_M of it, -1 for none: one array operation an offset.
+    furthest = np.full(n, -1, dtype=int)
+    for k in range(high - low + 1):
+        ahead = low + k
+        if ahead >= n:
+            break
+        near = np.hypot(*(p[ahead:] - p[: n - ahead]).T) < LOOP_NEAR_M
+        furthest[: n - ahead][near] = k
     i = 0
     while i < n - low:
-        window = p[i + low : min(n, i + high + 1)]
-        close = np.nonzero(np.hypot(*(window - p[i]).T) < LOOP_NEAR_M)[0]
-        if len(close):
-            j = i + low + int(close[-1])
+        if furthest[i] >= 0:
+            j = i + low + int(furthest[i])
             closing = i < high and n - j <= high and j - i > n // 2
             if not closing:
                 in_loop[i:j] = True

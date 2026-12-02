@@ -20,6 +20,7 @@ from route_engine.geo import LatLon, local_to_latlon
 from route_engine.models import RouteResult
 from route_engine.nearby_starts import (
     Tried,
+    _choose,
     _choose_clean,
     clean_score,
     plan_nearby,
@@ -124,34 +125,58 @@ def _tried(*plans: Plan) -> list[Tried]:
     ]
 
 
+def _cleaner(tried: list[Tried]) -> int | None:
+    before = _choose(tried)
+    assert before is not None
+    return _choose_clean(tried, 1600.0, before)
+
+
 def test_a_clean_route_goes_first_and_one_point_a_percent() -> None:
     whiskered = _result(PAVEMENTS, 0.94, "heart")
     plain = _result(SQUARE, 0.87, "heart")
     tried = _tried(whiskered, plain)
-    assert _choose_clean(tried, 1600.0) == 1
+    assert _choose(tried) == 0  # before: the more alike
+    assert _cleaner(tried) == 1
     loss = whisker_share(PAVEMENTS)
     assert clean_score(whiskered, 1600.0) == pytest.approx(0.94 - loss)
     assert clean_score(plain, 1600.0) == pytest.approx(0.87)
 
 
-def test_a_route_with_few_whiskers_and_more_alike_still_wins() -> None:
+def test_a_route_with_few_whiskers_and_more_alike_keeps_its_place() -> None:
     """1% of whiskers costs 1 point: a route as many points more alike than
-    the clean one as its whiskers, and 2 more, goes first."""
+    the clean one as its whiskers, and 2 more, stays first."""
     alike = 0.85 + whisker_share(LOOP) + 0.02
     tried = _tried(_result(LOOP, alike, "heart"), _result(SQUARE, 0.85, "heart"))
-    assert _choose_clean(tried, 1600.0) == 0
+    assert _cleaner(tried) is None
+
+
+def test_fewer_whiskers_win_without_being_clean() -> None:
+    """A star's tips always look like whiskers: a route with fewer of them
+    and as alike goes first, though not clean (the user's rule: 1% = 1
+    point, at least 0.85)."""
+    # The same turn back onto the other pavement, 50 m long instead of 100.
+    short = at(
+        (0, 0), (200, 0), (200, 50), (210, 50), (210, 0),
+        (400, 0), (400, 400), (0, 400), (0, 0),
+    )  # fmt: skip
+    fewer = whisker_share(short)
+    assert CLEAN_SHARE < fewer < whisker_share(PAVEMENTS)
+    alike = 0.95 - (whisker_share(PAVEMENTS) - fewer) + 0.03
+    tried = _tried(_result(PAVEMENTS, 0.95, "star"), _result(short, alike, "star"))
+    assert _choose(tried) == 0
+    assert _cleaner(tried) == 1
 
 
 def test_below_the_floor_the_choice_of_before() -> None:
     tried = _tried(_result(PAVEMENTS, 0.94, "heart"), _result(SQUARE, 0.84, "heart"))
-    assert _choose_clean(tried, 1600.0) is None
+    assert _cleaner(tried) is None
 
 
 def test_other_shapes_choose_as_before() -> None:
     for shape in ("cat", "fish", "CIAO", ""):
         assert doubled_weight(shape) == 0.0
         tried = _tried(_result(PAVEMENTS, 0.94, shape), _result(SQUARE, 0.87, shape))
-        assert _choose_clean(tried, 1600.0) is None
+        assert _cleaner(tried) is None
         assert clean_score(tried[0].plan, 1600.0) is None  # type: ignore[arg-type]
 
 
@@ -229,10 +254,12 @@ def test_a_clean_search_result_is_the_search_of_before() -> None:
     assert now.best.route.points == before.best.route.points
 
 
-def test_a_search_with_whiskers_looks_for_a_clean_route() -> None:
+def test_a_search_with_whiskers_looks_for_a_cleaner_route() -> None:
     """The grid's snail at 3 km: the search of before ends on a route with
-    whiskers; looked for, a clean one at least 0.85 alike is the result."""
+    whiskers; looked for, one with fewer, at least 0.85 alike and cheaper
+    with 1% of whiskers for 1 point, is the result."""
     before, now = _search_of("snail", 3000.0, False), _search_of("snail", 3000.0, True)
-    assert whisker_share(before.best.route.points, before.best.shape) > CLEAN_SHARE
-    assert now.best.whiskers is not None and now.best.whiskers <= CLEAN_SHARE
+    was = whisker_share(before.best.route.points, before.best.shape)
+    assert was > CLEAN_SHARE
+    assert now.best.whiskers is not None and now.best.whiskers < was
     assert now.best.similarity >= CLEAN_FLOOR

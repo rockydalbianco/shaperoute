@@ -22,12 +22,13 @@ TRENTO = (46.0671, 11.1214)
 # pen up, as the app asks for every shape), words at 3 km a letter, 6 at
 # least, with the pen down and up. Since TASK-522 the A of the CIAO with the
 # pen up has its apex (ADR-0418): another route, the others the same.
-# Since TASK-447 the horse and the snail, whose routes had whiskers, are
-# drawn clean (ADR-0368): other routes; the other shapes the same.
+# Since TASK-447 the butterfly, the horse and the snail, whose routes had
+# whiskers, are drawn with fewer (ADR-0368): other routes; the other shapes
+# the same.
 ROUTES = {
     "penup:ciao": ("4738f558c0a7d066", 151, [[44, 53], [73, 79], [111, 122]]),
     "penup:io": ("7bddc7e90a0e2be7", 71, [[24, 34]]),
-    "shape:butterfly": ("2b51efb8988b2518", 63, []),
+    "shape:butterfly": ("6416dcc09b024125", 63, []),
     "shape:cat": ("c4bd50e6d09184c5", 63, []),
     "shape:christmas_tree": ("9d2f78b6f94c4bf6", 61, []),
     "shape:circle": ("12030ff9c3393bf1", 61, []),

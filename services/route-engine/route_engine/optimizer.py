@@ -638,10 +638,10 @@ def search(
     asking a good route to be clean as well, and weighing the whiskers as
     the eye sees them (W_WHISKERS) instead of the edges run twice; the
     traces of the first run are not traced again. Of the traces of both
-    runs at least CLEAN_FLOOR alike, the result is the cheapest, as
-    `_done` chooses, when one of them is clean and within
-    DISTANCE_FALLBACK_M of the target; failing that, the result of the
-    search of before, unchanged."""
+    runs at least CLEAN_FLOOR alike and within DISTANCE_FALLBACK_M of the
+    target, the one `_done` chooses is the result
+    when it costs less, so weighed, than the route of before; failing
+    that, the result of the search of before, unchanged."""
 
     def run(
         whiskers: bool, memo: dict[tuple[LatLon, ...], NetworkRoute] | None
@@ -675,16 +675,14 @@ def search(
     if _clean_attempt(before.best):
         return before
     cleaner = run(True, memo)
+    held = _reweighed(before.best, doubled)
     pool = [
         a
         for a in (*(_reweighed(a, doubled) for a in before.attempts), *cleaner.attempts)
         if a.similarity >= CLEAN_FLOOR
-    ]
-    if not any(
-        _clean_attempt(a)
         and abs(drawn_distance(a.route) - distance_m) <= DISTANCE_FALLBACK_M
-        for a in pool
-    ):
+    ]
+    if not pool:
         return before
     found = _done(
         pool,
@@ -693,6 +691,8 @@ def search(
         and _clean_attempt(a),
         distance_m,
     )
+    if found.best.cost >= held.cost or found.best.route.points == held.route.points:
+        return before
     found.upright = cleaner.upright
     found.set_aside = before.set_aside
     return found

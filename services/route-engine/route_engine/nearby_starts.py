@@ -80,7 +80,7 @@ from route_engine.projection import Point, start_at_phase
 from route_engine.retracing import extra_doubled_share
 from route_engine.shapes import get_shape
 from route_engine.validation import check_closed, measure, validate
-from route_engine.whiskers import CLEAN_FLOOR, CLEAN_SHARE, whisker_share
+from route_engine.whiskers import CLEAN_FLOOR, whisker_share
 from route_engine.words import Word, compose
 
 log = logging.getLogger(__name__)
@@ -800,7 +800,7 @@ def plan_nearby(
     if before is None:
         first = tried[0]
         raise first.error or ShapeNotDrawableError(first.note)
-    chosen = _choose_clean(tried, distance_m)
+    chosen = _choose_clean(tried, distance_m, before)
     if chosen is None:
         chosen = before
     plan = tried[chosen].plan
@@ -837,29 +837,33 @@ def _choose(tried: list[Tried]) -> int | None:
     return min(equal, key=lambda i: (tried[i].away_m, i))
 
 
-def _choose_clean(tried: list[Tried], distance_m: float) -> int | None:
+def _choose_clean(tried: list[Tried], distance_m: float, before: int) -> int | None:
     """For a shape that weighs its whiskers, the best of the plans at least
     whiskers.CLEAN_FLOOR alike by `clean_score`, as `_choose` picks, when
-    one of them is clean (whiskers.CLEAN_SHARE); None otherwise, and the
-    choice is the one of before (TASK-447, ADR-0368)."""
+    it scores more than TIE_MARGIN above `before`, the choice of before;
+    None otherwise, and the choice is the one of before (TASK-447,
+    ADR-0368)."""
+    held_plan = tried[before].plan
+    held = None if held_plan is None else clean_score(held_plan, distance_m)
+    if held is None:
+        return None
     scores: dict[int, float] = {}
-    clean = False
     for i, t in enumerate(tried):
         if t.plan is None or t.score is None:
             continue
         if t.plan.result.similarity < CLEAN_FLOOR:
             continue
         value = clean_score(t.plan, distance_m)
-        if value is None:
-            return None
-        scores[i] = value
-        share = whisker_share(t.plan.result.points, _placed(t.plan))
-        clean = clean or share <= CLEAN_SHARE
-    if not clean:
+        if value is not None:
+            scores[i] = value
+    if not scores:
         return None
     top = max(scores.values())
     equal = [i for i, v in scores.items() if v >= top - TIE_MARGIN]
-    return min(equal, key=lambda i: (tried[i].away_m, i))
+    pick = min(equal, key=lambda i: (tried[i].away_m, i))
+    if pick == before or scores[pick] <= held + TIE_MARGIN:
+        return None
+    return pick
 
 
 def _start_tried(

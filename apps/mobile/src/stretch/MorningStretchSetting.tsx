@@ -34,6 +34,7 @@ import {
   type Weekday,
 } from "./morning";
 import { MINUTES } from "./routines";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /** How far a tap on − or + moves the minutes. */
 export const MINUTE_STEP = 5;
@@ -68,10 +69,10 @@ export function MorningStretchSetting({ ask = askPushPermission, notifier }: Pro
         style={styles.row}
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={`${t("Morning stretch")}, ${shown}`}
       >
-        <Text style={styles.emoji}>🌅</Text>
+        <RowIcon name="morningStretch" />
         <Text style={styles.rowText}>{t("Morning stretch")}</Text>
         <Text style={styles.value}>{shown}</Text>
       </Tap>
@@ -323,9 +324,6 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

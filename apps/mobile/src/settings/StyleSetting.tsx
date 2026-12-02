@@ -5,6 +5,7 @@ import { styleWords } from "../feed/styleWords";
 import { color, fontSize, radius, space } from "../theme/tokens";
 import { contactStyles } from "./ContactField";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /**
  * «Style posts in the Feed» in «Settings» (TASK-384, ADR-0326): MuW Style is
@@ -27,7 +28,7 @@ export function StyleSetting() {
           accessibilityState={{ checked: on }}
           testID="style-setting"
         >
-          <Text style={contactStyles.emoji}>👕</Text>
+          <RowIcon name="style" />
           <Text style={contactStyles.rowText}>{words.settingTitle}</Text>
           <View style={[styles.track, on && styles.trackOn]}>
             <View style={[styles.knob, on && styles.knobOn]} />

@@ -75,6 +75,8 @@ type LineProps = {
   textStyle: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
   accessibilityRole?: AccessibilityRole;
+  /** One line cut short, as a title in a narrow row. */
+  numberOfLines?: number;
   testID?: string;
   children: ReactNode;
 };
@@ -91,13 +93,19 @@ export function SportLine({
   textStyle,
   style,
   accessibilityRole,
+  numberOfLines,
   testID,
   children,
 }: LineProps) {
   return (
     <View style={[lineStyles.row, style]}>
       <SportIcon activity={activity} source={source} size={size} tint={tint} />
-      <Text style={textStyle} accessibilityRole={accessibilityRole} testID={testID}>
+      <Text
+        style={[lineStyles.words, textStyle]}
+        accessibilityRole={accessibilityRole}
+        numberOfLines={numberOfLines}
+        testID={testID}
+      >
         {children}
       </Text>
     </View>
@@ -109,5 +117,8 @@ const lineStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.xs,
+  },
+  words: {
+    flexShrink: 1,
   },
 });

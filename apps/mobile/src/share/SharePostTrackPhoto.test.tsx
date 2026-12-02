@@ -91,7 +91,7 @@ function shown(node: ReactNode, state: AccountState = SIGNED_IN) {
 
 test("one's own run opens the photo with its line, with the account's name", async () => {
   await shown(<SharePost run={RUN} onClose={() => {}} />);
-  await fireEvent.press(screen.getByRole("button", { name: "Photo with track" }));
+  await fireEvent.press(screen.getByTestId("share-format-photo"));
   expect(screen.getByText("photo by Runner_42")).toBeOnTheScreen();
 });
 
@@ -100,12 +100,12 @@ test("without an account there is no name to write, and no photo", async () => {
     status: "signedOut",
     notice: null,
   });
-  expect(screen.queryByRole("button", { name: "Photo with track" })).toBeNull();
+  expect(screen.queryByTestId("share-format-photo")).toBeNull();
 });
 
 test("a run without a line has no photo with it", async () => {
   await shown(
     <SharePost run={{ ...RUN, track: RUN.track.slice(0, 1) }} onClose={() => {}} />,
   );
-  expect(screen.queryByRole("button", { name: "Photo with track" })).toBeNull();
+  expect(screen.queryByTestId("share-format-photo")).toBeNull();
 });

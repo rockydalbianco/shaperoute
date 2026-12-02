@@ -6,11 +6,12 @@ import { sessionEnded } from "../account/messages";
 import { fetchPostGear } from "../api/postGear";
 import { t } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
-import { color, font, MIN_TAP_SIZE } from "../theme/tokens";
+import { color, font, fontSize, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { distanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { GearIcon } from "./GearIcon";
 import { gearTitle, hoursLabel, lookOf } from "./gearKinds";
 import { GEAR_ON } from "./gearOn";
 import { GearSheet } from "./GearSheet";
@@ -96,9 +97,12 @@ export function PostGear({ drawingId, author, fetchFn, apiKey, on = GEAR_ON }: P
             accessibilityLabel={`${t(look.name)}, ${title}, ${measure}`}
             testID={`post-gear-${item.id}`}
           >
-            <Text style={styles.text} numberOfLines={1}>
-              {`${look.emoji} ${title} · ${measure}`}
-            </Text>
+            <View style={styles.row}>
+              <GearIcon kind={item.kind} size={fontSize.small} tint={color.textMuted} />
+              <Text style={styles.text} numberOfLines={1}>
+                {`${title} · ${measure}`}
+              </Text>
+            </View>
           </Tap>
         );
       })}
@@ -126,8 +130,14 @@ const styles = StyleSheet.create({
     minHeight: MIN_TAP_SIZE,
     justifyContent: "center",
   },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
   text: {
     ...font.small,
     color: color.textMuted,
+    flexShrink: 1,
   },
 });

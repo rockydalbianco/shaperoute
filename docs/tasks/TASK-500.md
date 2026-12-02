@@ -2,6 +2,7 @@
 
 **Stato**: Done (2026-11-29) — parte 0 (#1745, #1749) e parte A (#1751) in
 `main`; restano l'OTA sulla 1.2.0 e la prova sull'iPhone, vedi «Cosa resta»
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `docs/TASK-500-part-0` (#1745), `docs/TASK-500-part-0-numbers`,
 poi `feat/TASK-500-a-inline-requires`
 **ADR**: ADR-0404 · numeri dal Coordinatore (fork 3), 2026-11-23

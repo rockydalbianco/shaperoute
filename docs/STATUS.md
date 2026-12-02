@@ -56,6 +56,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)
   nella bozza #1798, da unire al taglio nativo. File: `useFreeRun.ts`,
   `RunDashboard.tsx`, `modules/live-activity/**` (#1798) · `tasks/TASK-528.md`
+- **TASK-529 — La pagina «Poster and video» come un editor solo** ·
+  ADR-0425; parte 0 chiusa il 2026-12-02 (video quarto formato, solo
+  «Share», «Climb» quando c'è, sfondo e linea fra otto colori). A0 server
+  e A (`tokens.ts`) aspettano il via del Coordinatore; B dopo 525 B
+  (#1783). File: — · `tasks/TASK-529.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo

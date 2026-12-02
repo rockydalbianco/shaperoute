@@ -3,6 +3,7 @@ import type { LatLon } from "@shaperoute/shared-types";
 import type { ActivityDetail } from "../api/activities";
 import type { Track } from "../navigation/trackRecorder";
 import {
+  climbLabel,
   POST_RESULTS,
   postCaption,
   postLine,
@@ -44,6 +45,58 @@ describe("the results of a post", () => {
 
   it("leave out a pace too short to read", () => {
     expect(resultsOf({ ...RUN, distanceM: 60 })).toEqual(["distance", "time"]);
+  });
+});
+
+describe("the climb of a post (TASK-529)", () => {
+  it("is a number only for a run with one, after the others", () => {
+    expect(resultsOf({ ...RUN, climbM: 120.4 })).toEqual([
+      "distance",
+      "time",
+      "pace",
+      "climb",
+    ]);
+    expect(resultValue({ ...RUN, climbM: 120.4 }, "climb")).toBe("↑ 120 m");
+  });
+
+  it("is none without heights, on a flat run and at the gym", () => {
+    expect(resultValue(RUN, "climb")).toBeNull();
+    expect(resultValue({ ...RUN, climbM: null }, "climb")).toBeNull();
+    expect(resultValue({ ...RUN, climbM: 0.3 }, "climb")).toBeNull();
+    expect(resultValue({ ...RUN, climbM: 300, activity: "gym" }, "climb")).toBeNull();
+  });
+
+  it("is written in feet with miles", () => {
+    expect(climbLabel(120, "mi")).toBe("↑ 394 ft");
+    expect(climbLabel(120, "km")).toBe("↑ 120 m");
+  });
+
+  it("goes to Strava with the others", () => {
+    expect(postCaption({ ...RUN, climbM: 85 }, ["distance", "climb"], [])).toBe(
+      "5.20 km · ↑ 85 m",
+    );
+  });
+
+  it("comes from the API for a run of «My activities»", () => {
+    const activity = {
+      id: "abc",
+      started_at: "2026-10-04T08:00:00Z",
+      place: null,
+      shape: null,
+      word: null,
+      style: null,
+      title: null,
+      distance_m: 5200,
+      duration_s: 1690,
+      score: null,
+      fidelity: null,
+      similarity: null,
+      points: null,
+      track: north(5200),
+    } as ActivityDetail;
+    expect(postOfActivity({ ...activity, climb_m: 140 }).climbM).toBe(140);
+    expect(postOfActivity({ ...activity, climb_m: null }).climbM).toBeNull();
+    expect(postOfActivity(activity).climbM).toBeNull();
   });
 });
 
@@ -145,6 +198,8 @@ describe("a post made of", () => {
       track: points,
       distanceM: 400,
       durationMs: 90_000,
+      // No heights from the phone: no climb (TASK-529).
+      climbM: null,
     });
     // A run with no fix has no day to write.
     expect("startedAt" in postOfTrack({ fixes: [], distanceM: 0 })).toBe(false);

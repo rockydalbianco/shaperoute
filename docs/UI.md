@@ -2114,7 +2114,19 @@ l'app, come «Find friends»:
   «Send to a friend» e, sui propri, «Poster and video» (quello che «Share»
   apriva prima); «Cancel» lo chiude, e chiudere quello che una voce apre
   chiude anche il foglietto. Senza i messaggi (nessun account, o un'API di
-  prima) sui post altrui «Share» non c'è, se il post non ha un link.
+  prima) sui post altrui «Share» non c'è, se il post non ha un link né la
+  foto con la traccia.
+- **«Photo with track»** (TASK-525, ADR-0422; scelte dell'utente del
+  2026-11-29 e 2026-12-02): nel foglietto «Share» sui propri post con una
+  linea e su quelli degli altri, «Everyone» o «Followers», finché il
+  proprietario lascia acceso «Photos of my activities» (`track_photo`); per
+  le proprie attività anche in «Poster and video». Apre
+  `share/TrackPhotoSheet.tsx` con due schede: **«Photo»**, una foto scelta
+  o scattata con sopra la linea gialla, «@nome» del proprietario, distanza,
+  tempo e il marchio MuW (9:16); **«Sticker»**, la sola linea con nome e
+  numeri su fondo trasparente, da copiare e incollare in una Storia di
+  Instagram. La foto non va mai al server. L'interruttore «Photos of my
+  activities» sta in «Settings» dopo «Links to my posts».
 - **«Share link»** (TASK-455 parte E; testi dell'utente del 2026-11-12):
   nel foglietto, tra «Send to a friend» e «Poster and video», solo sui post
   che l'API dice `linkable` (per «Everyone», con la linea, di un autore che
@@ -4829,7 +4841,7 @@ mostra le lettere unite da linee dritte sulla base.
   schermo: il nome dell'esercizio a ogni cambio, «Switch sides», e i
   secondi che restano ogni dieci; la figura non è un elemento. Nessuna
   dipendenza nuova; disegni, nomi e testi sono nostri, non di bEND.
-- **La home dello stretching** (TASK-520 parti D1 e D2, ADR-0415; schizzo
+- **La home dello stretching** (TASK-520 parti D1, D2 e G, ADR-0415; schizzo
   approvato dall'utente il 2026-11-27): in «Draw», con lo sport
   «Stretching», al posto delle tre routine di prima
   (`src/stretch/StretchHome.tsx`). Dall'alto:
@@ -4845,6 +4857,12 @@ mostra le lettere unite da linee dritte sulla base.
     ore («After your activity today»); «Bedtime» dalle 21 alle 4; «Morning»
     dalle 4 alle 10; «Desk break» nei giorni feriali fino alle 18;
     altrimenti «Full body». Il giallo sta solo su «Start».
+  - **Le scorciatoie ai gruppi** (parte G, 2026-12-02; posto scelto
+    dall'utente: sotto «Today»): una fila di cinque pastiglie che scorre di
+    lato, Body · Moments · Sports · Intimacy · More, ognuna col pallino del
+    colore del suo gruppo e il suo nome. Un tocco fa scorrere la pagina di
+    «Draw» fino al titolo di quel gruppo; con «Reduce Motion» ci va subito.
+    L'ultimo gruppo, «More», si ferma alla fine della pagina.
   - **I cinque gruppi**, ognuno col suo colore (`color.stretch`) nel titolo
     e in un alone dietro la figura: **Body** («12 areas») e **More**
     («Goals and gentle starts») a tre colonne; **Moments** («7 moments») in
@@ -6036,7 +6054,8 @@ qui esce dal telefono.
   MuW»: MuW non manda niente da sola e le frasi non promettono niente.
 - **La scheda di una ricetta**: copertina nella tinta del piatto con la
   figura grande, il nome e i tempi in etichette («Preparation: 5 min»,
-  «Cooking: 15 min»; un piatto non cotto ha solo la prima). Sotto, in un
+  «Cooking: 15 min»; un piatto non cotto ha solo la prima); scorre via
+  col resto della scheda. Sotto, in un
   riquadro, «Per serving (est.)» con le kcal che contano fino al valore e
   **tre anelli** (carboidrati, grassi, proteine nei colori `carbs`, `fat`,
   `protein`), ognuno con la sua percentuale dell'energia, il nome e i
@@ -6440,3 +6459,25 @@ pulsante di «Draw on the map» ce l'ha uguale. Sotto il percorso di un
 disegno agganciato alle strade, «Roads follow your drawing: N%» ha
 accanto un anello albicocca (`RingStat`) che si riempie fino al numero
 del motore; si legge una volta sola.
+
+**L'Esplora** (parte F1, scelta dell'utente del 2026-12-02): il titolo e
+il sottotitolo fissi lasciano il posto a una `HeroCard` ciano (`explore`,
+`explore/ExploreHero.tsx`) in testa alla lista, che scorre via con lei:
+«Explore», la riga dei numeri del catalogo che contano da zero dentro la
+stessa frase di prima (ai lettori di schermo la frase intera, una volta),
+e in alto a destra tre figure gialle del percorso — cuore, stella, onda —
+che la penna traccia una dopo l'altra. Nel tono chiaro il giallo non
+regge 3:1 sul velo ciano e le figure stanno su una linea scura
+(`onAccent`), come una traccia su una mappa chiara. Con «Riduci movimento»
+figure intere e numeri subito; le figure sono un disegno, i lettori di
+schermo le saltano. Senza catalogo resta «Starting within…». Le etichette
+dei gruppi («NEAR YOU», «NEAR {city}», «CITY», «RECOMMENDED», «NEARBY
+TOWNS», «FARTHER AWAY», «EXAMPLES IN {city}», «WORDS», «ASK FOR A ROUTE»,
+«OR IN YOUR WORDS», «GROUPS NEAR YOU») sono `SectionHeader` del ciano. La
+città scelta (anche «Near me») è piena di ciano col segno nel colore
+scuro o chiaro che si legge meglio (`inkOnFilled`, ≥ 4,5:1 in ogni tono e
+gradino). Sulle card dei percorsi la capsula di vetro della somiglianza
+(TASK-469) ha davanti al «%» un anellino ciano che si riempie quanto la
+somiglianza, sulla linea `border` (≥ 3:1). «Ask for a route» ha un
+quadratino pieno di ciano col fumetto e la freccia nel cerchio ciano; la
+lente della ricerca è ciano. Card e righe restano neutre.

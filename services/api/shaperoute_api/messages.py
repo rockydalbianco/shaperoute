@@ -421,6 +421,9 @@ class UnreadBody(BaseModel):
     """Conversations of «Messages» with a message not read yet."""
     requests: int
     """Message requests waiting for an answer."""
+    groups: int = 0
+    """Chats of one's groups with a message not read yet (TASK-495 part E,
+    group_chat.py). An API before has no field; an app before ignores it."""
 
 
 # --- In the database ---
@@ -957,7 +960,11 @@ class Messages:
         )
 
     def unread(self, user_id: int) -> UnreadBody:
-        """How many conversations have news, and how many requests wait."""
+        """How many conversations have news, how many requests wait, and how
+        many chats of one's groups have news."""
+        # Here, not at the top: group_chat.py reads this module.
+        from shaperoute_api.group_chat import unread_chats
+
         with self.database.connect() as conn:
             row = conn.execute(
                 f"SELECT count(*) FILTER (WHERE cm.accepted_at IS NOT NULL"
@@ -970,8 +977,9 @@ class Messages:
                 f" WHERE m.conversation_id = cm.conversation_id AND {SEEN})",
                 (user_id,),
             ).fetchone()
+            groups = unread_chats(conn, user_id)
         assert row is not None
-        return UnreadBody(unread=row["unread"], requests=row["requests"])
+        return UnreadBody(unread=row["unread"], requests=row["requests"], groups=groups)
 
     def allowed(
         self, state: State, with_posts: bool = True

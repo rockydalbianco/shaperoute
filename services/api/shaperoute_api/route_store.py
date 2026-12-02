@@ -192,6 +192,12 @@ SAME_ROUTES_AS: dict[str, str] = {
     "71c18b07221b": "030243086cea",  # every route but a swim
     "be0cdba04cc4": "da3da1914fdf",  # the swims
     "6dffc96ddaf5": "f01152178efe",  # the app's paddling examples
+    # TASK-532: the round R, B, D and the block A, B, D, O, Q, R say it too
+    # (ADR-0427); every route of the proof drawn the same, the paddling
+    # examples' fingerprint not moved. The words with the pen up and one of
+    # them are kept apart (`kept_engine`, PEN_LETTERS_3).
+    "09d89aaba640": "71c18b07221b",  # every route but a swim
+    "d92a2a5f3401": "be0cdba04cc4",  # the swims
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

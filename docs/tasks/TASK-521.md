@@ -1,10 +1,10 @@
 # TASK-521 — «Explore»: revisione a occhio del catalogo e 3000 disegni nuovi
 
-**Stato**: In lavorazione — parti 0, A e B fatte; parte C = PR #1685 verde
-(`e31c380a`), **da non unire finché la 1.2.0 con #1664 non è sui telefoni**
-(il Coordinatore la unisce)
+**Stato**: Done — 2026-12-02. Il catalogo nuovo (4782 percorsi: 499 tolti,
+3120 nuovi) è in `main` con #1685 e sul server dal passo 32
 **Fase**: 5 · **Branch**: `feat/TASK-521-feed-posts` (#1664, in `main`),
-`feat/TASK-521-catalogue` (#1685), `docs/TASK-521` (questi documenti)
+`feat/TASK-521-catalogue` (#1685, in `main`), `docs/TASK-521` (#1698),
+`docs/TASK-521-closing` (la chiusura)
 **ADR**: ADR-0416 · numeri dal Coordinatore (fork 3), 2026-11-27
 **Viene da**: TASK-441 (il catalogo a 2000), TASK-516 (le forme nuove; la sua
 D2, le 35 forme nelle altre 59 città, è dentro questo task), TASK-419
@@ -96,7 +96,7 @@ Il motore non è cambiato.
   le strade in più. È in `out/TASK-521/classifica.html` (mandata
   all'utente) e `tenuti.tsv`.
 
-## Parte C — il catalogo (PR #1685, verde, ferma)
+## Parte C — il catalogo (PR #1685, in `main` dal 2026-12-02)
 
 - **Il seme:** 2161 − 499 + 3120 = **4782 percorsi**: 2756 forme, 868 parole,
   1158 uscite in bici.
@@ -118,11 +118,28 @@ Il motore non è cambiato.
   con la 1.2.0 sui telefoni.
 - **Da dove si parte:** il passo 26 ha caricato 2161 percorsi.
 
+## Esito
+
+- **La 1.2.0** con #1664 è sull'App Store dal 2026-11-28 (verificato dal
+  Coordinatore); la condizione per unire il catalogo era quella.
+- **#1685** riallineata a `main` il 2026-12-02 (`main` non aveva toccato
+  `catalog/` né `tools/catalog_kept.json`, quindi il seme non è stato
+  rifatto), CI verde su `42f5818e`, unita lo stesso giorno col sì
+  dell'utente («Sì, unisci 1685»): `main` 797197cf.
+- **Il passo 32 sul server** (solo il catalogo, Coordinatore, col sì
+  dell'utente), 2026-12-02 verso le 15:50Z: server a 797197cf, 4782
+  percorsi raccomandati, «Explore» risponde 200, nessun errore nei log.
+  L'API occupa circa 250 MB in più (se ne stimavano 350); memoria
+  disponibile dopo il caricamento 5455 MB. Per tornare indietro: il tag
+  `before-passo32` e il backup `shaperoute-2026-12-02T1548Z.dump`.
+- **In numeri:** dei 2161 percorsi di prima, 499 tolti a occhio; 3120
+  nuovi tenuti a occhio (1359 forme a piedi, 421 forme nuove, 596
+  parole, 744 uscite in bici); in tutto 4782 in 63 file.
+
 ## Cosa resta
 
-1. La 1.2.0 con #1664 sui telefoni; poi il Coordinatore unisce #1685. Se
-   `main` tocca `catalog/` prima di allora, la PR si riallinea rifacendo
-   `scrivi_catalogo.py` su `main`.
-2. Il passo sul server del catalogo nuovo (Coordinatore, sì dell'utente).
-3. La chiusura: questo file a `Done`, la riga in `archive/COMPLETATI.md`,
-   ADR-0416 a «Attiva», «TASK-521 fatto» al Coordinatore.
+- Uno sguardo dell'utente a «Explore» sul telefono col catalogo nuovo.
+- Lasciate ferme di proposito: le 12 città della fase bici non fatte e
+  i 7 gruppi oltre i 5 GB del pianificatore (`out/TASK-521/over-limit.txt`);
+  pupazzo di neve, palla e racchetta fuori dalla generazione. Se
+  servono, sono un task nuovo.

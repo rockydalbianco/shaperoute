@@ -1187,7 +1187,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingBottom: space.sm,
   },
-  // Neutral, as «Send»: the yellow is one's own bubbles'.
+  // Neutral: the green is «Send»'s and one's own bubbles'.
   starter: {
     minHeight: MIN_TAP_SIZE,
     justifyContent: "center",
@@ -1215,8 +1215,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize.detail,
     fontWeight: fontWeight.semibold,
   },
-  // One's own in the app's yellow, the user's choice (TASK-458): the other's
-  // stay neutral.
+  // One's own in the green of «Messages» (TASK-523 F3a, the user's choice
+  // 21; the yellow, TASK-458's, stays the route's and the logo's): the
+  // other's stay neutral.
   bubble: {
     maxWidth: "80%",
     gap: space.sm,
@@ -1226,15 +1227,15 @@ const styles = StyleSheet.create({
   },
   mine: {
     alignSelf: "flex-end",
-    backgroundColor: color.accent,
+    backgroundColor: color.section.messages,
   },
-  // On the yellow, in every tone: the words and the time.
+  // On the green, in every tone: the words and the time in the page's
+  // colour (`messages/BubbleColours.test.tsx` keeps 4.5:1).
   mineText: {
-    color: color.onAccent,
+    color: color.background,
   },
-  // What one's own message carries sits on a neutral plate, as the bubble
-  // was: a drawing's line is yellow too, and the words of a card are the
-  // tone's.
+  // What one's own message carries sits on a neutral plate: a drawing's
+  // line is yellow, and the words of a card are the tone's.
   mineMedia: {
     padding: space.sm,
     borderRadius: radius.md,
@@ -1302,18 +1303,18 @@ const styles = StyleSheet.create({
     color: color.text,
     fontSize: fontSize.input,
   },
+  // Filled with the green of «Messages», as one's own bubbles (TASK-523
+  // F3a), the word in the page's colour.
   send: {
     minHeight: MIN_TAP_SIZE,
     paddingHorizontal: space.lg,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
+    backgroundColor: color.section.messages,
   },
   sendText: {
-    color: color.text,
+    color: color.background,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },

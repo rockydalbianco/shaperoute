@@ -24,6 +24,12 @@ type Preparer = {
  * drops the one on its way and waits again; the routes that came stay, to
  * go back to. Out of «Create», they are let go; with the app behind, the
  * one on its way stops. At most `EARLY_ROUTES_PER_VISIT` in one visit.
+ *
+ * Only once the user has changed shape, distance or start in this visit
+ * (the user's choice of 2026-12-02): «Create» opens with all three already
+ * chosen, and the route of every opening of the app is not asked for
+ * nothing. A request that only becomes whole (the position found) is no
+ * change of the user's.
  */
 export function useEarlyRoute(
   request: AnyRouteRequest | null,
@@ -36,8 +42,20 @@ export function useEarlyRoute(
     request === null || still === null
       ? request !== still
       : !sameRequest(still, request);
+  // Whether the user changed the request in this visit to «Create».
+  const [touched, setTouched] = useState(false);
+  const [visiting, setVisiting] = useState(active);
+  if (active !== visiting) {
+    setVisiting(active);
+    if (!active) {
+      setTouched(false);
+    }
+  }
   if (changed) {
     setStill(request);
+    if (active && request !== null && still !== null) {
+      setTouched(true);
+    }
   }
   // How many asked in this visit to «Create».
   const asked = useRef(0);
@@ -57,7 +75,7 @@ export function useEarlyRoute(
     }
     // Changed, or nothing to ask yet: the one on its way is not wanted.
     stopPreparing();
-    if (still === null || asked.current >= EARLY_ROUTES_PER_VISIT) {
+    if (!touched || still === null || asked.current >= EARLY_ROUTES_PER_VISIT) {
       return;
     }
     const timer = setTimeout(() => {
@@ -66,7 +84,7 @@ export function useEarlyRoute(
       }
     }, EARLY_ROUTE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [active, inFront, still, prepare, stopPreparing]);
+  }, [active, inFront, touched, still, prepare, stopPreparing]);
 }
 
 /** Whether the app is in front. */

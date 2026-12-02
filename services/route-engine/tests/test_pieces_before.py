@@ -22,21 +22,24 @@ TRENTO = (46.0671, 11.1214)
 # pen up, as the app asks for every shape), words at 3 km a letter, 6 at
 # least, with the pen down and up. Since TASK-522 the A of the CIAO with the
 # pen up has its apex (ADR-0418): another route, the others the same.
+# Since TASK-447 the butterfly, the horse and the snail, whose routes had
+# whiskers, are drawn with fewer (ADR-0368): other routes; the other shapes
+# the same.
 ROUTES = {
     "penup:ciao": ("4738f558c0a7d066", 151, [[44, 53], [73, 79], [111, 122]]),
     "penup:io": ("7bddc7e90a0e2be7", 71, [[24, 34]]),
-    "shape:butterfly": ("2b51efb8988b2518", 63, []),
+    "shape:butterfly": ("6416dcc09b024125", 63, []),
     "shape:cat": ("c4bd50e6d09184c5", 63, []),
     "shape:christmas_tree": ("9d2f78b6f94c4bf6", 61, []),
     "shape:circle": ("12030ff9c3393bf1", 61, []),
     "shape:dog_head": ("adba835fb7c2517e", 65, []),
     "shape:fish": ("87a8ea6eae6c2d7d", 59, []),
     "shape:heart": ("f993c0fa81965b16", 65, []),
-    "shape:horse": ("65a8d1add8e40d24", 59, []),
+    "shape:horse": ("5a380c7ddfa473fa", 61, []),
     "shape:moon": ("3eb1313916fb0d3b", 63, []),
     "shape:pumpkin": ("cd11d4e34298c90b", 63, []),
     "shape:rabbit_head": ("f41b0c982b0fe852", 61, []),
-    "shape:snail": ("0d55cc15e30f2399", 63, []),
+    "shape:snail": ("c7aea710dc3c28be", 57, []),
     "shape:star": ("3962f2514e3ef8ca", 63, []),
     "word:ciao": ("b7bc6d4dc84e9492", 125, []),
     "word:io": ("752db4f68f1a45d8", 65, []),

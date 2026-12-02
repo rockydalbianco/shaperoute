@@ -216,7 +216,9 @@ jobs:
   # La cache di npm ha per chiave package-lock.json.
   mobile:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 20, not 10: with ~1450 test files the job hit 10 minutes and was cancelled
+    # on several PRs on 2026-12-02 (no test had failed).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:

@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { sessionEnded } from "../account/messages";
 import { fetchConversations, messageProblem } from "../api/messages";
 import { personPhotoUri } from "../api/people";
+import { GroupChatRow, inboxItems, useGroupChats } from "../groups/GroupChatRow";
 import { t } from "../i18n";
 import { Avatar } from "../profile/Avatar";
 import {
@@ -62,6 +63,8 @@ export function previewOf(conversation: Conversation): string {
  * many the other wrote since it was read; a dot for a server that does not
  * say how many. In «Messages», «Message requests» at the top, with their
  * number. Read when it opens, and again when it comes back to the screen.
+ * The chats of one's groups are in the inbox too, by their latest message
+ * (TASK-495 part E).
  */
 export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props) {
   const { apiUrl, account, unread, openList } = useMessagesDoor();
@@ -70,6 +73,10 @@ export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props)
   const asked = `${token ?? ""} ${box}`;
   const [shown, setShown] = useState<{ asked: string; shown: Shown } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const chats = useGroupChats(box === "inbox" ? apiUrl : null, token, visit, {
+    fetchFn,
+    key: apiKey,
+  });
 
   useEffect(() => {
     if (token === null || apiUrl === null) {
@@ -151,6 +158,7 @@ export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props)
       {list?.kind === "failed" && <Text style={styles.problem}>{list.problem}</Text>}
       {list?.kind === "ready" &&
         list.conversations.length === 0 &&
+        (chats ?? []).length === 0 &&
         (box === "inbox" ? (
           // A page with nothing in it yet (TASK-339 part C1).
           <EmptyState
@@ -163,14 +171,20 @@ export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props)
           <Text style={styles.note}>{t("No message requests.")}</Text>
         ))}
       {list?.kind === "ready" &&
-        list.conversations.map((conversation, index) => (
-          <Cascade key={conversation.person.public_id} index={index}>
-            <Row
-              conversation={conversation}
-              onPress={() => onOpen(conversation.person)}
-            />
-          </Cascade>
-        ))}
+        inboxItems(list.conversations, list.next, chats).map((item, index) =>
+          item.kind === "group" ? (
+            <Cascade key={`group ${item.chat.group.id}`} index={index}>
+              <GroupChatRow chat={item.chat} />
+            </Cascade>
+          ) : (
+            <Cascade key={item.conversation.person.public_id} index={index}>
+              <Row
+                conversation={item.conversation}
+                onPress={() => onOpen(item.conversation.person)}
+              />
+            </Cascade>
+          ),
+        )}
       {list?.kind === "ready" && list.next !== null && (
         <Pressable
           style={({ pressed }) => [

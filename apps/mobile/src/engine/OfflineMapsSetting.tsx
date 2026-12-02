@@ -29,6 +29,7 @@ import {
 } from "./keptPlaces";
 import { sizeText } from "./sizeText";
 import { deleteZones, NETWORKS, savedBytes, savedZones, watchZones } from "./zones";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 type Props = {
   /** The API that prepares the places; null without one. */
@@ -93,7 +94,7 @@ export function OfflineMapsSetting({
     <View style={styles.setting}>
       <View style={[styles.menu, group]}>
         <View style={styles.row}>
-          <Text style={styles.emoji}>🗺️</Text>
+          <RowIcon name="offlineMaps" />
           <Text style={styles.rowText}>
             {t("Offline maps: {size}", { size: sizeText(bytes) })}
           </Text>
@@ -108,7 +109,7 @@ export function OfflineMapsSetting({
             key={`${place.network} ${place.point.join(" ")}`}
             style={[styles.row, styles.divided]}
           >
-            <Text style={styles.emoji}>{place.status === "ready" ? "📍" : "⏳"}</Text>
+            <RowIcon name={place.status === "ready" ? "zoneReady" : "zoneComing"} />
             <Text style={styles.rowText} numberOfLines={1}>
               {placeLine(place, zoneBytes)}
             </Text>

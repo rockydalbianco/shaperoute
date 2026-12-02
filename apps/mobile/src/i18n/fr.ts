@@ -938,11 +938,8 @@ export const FR: Table = {
     "Fais-le glisser pour le déplacer. Touche-le pour le retirer.",
 
   // src/share/SharePost.tsx
-  "Share your run": "Partage ta course",
   "Drag the emoji to move them. Tap one to take it off.":
     "Fais glisser les emojis pour les déplacer. Touches-en un pour le retirer.",
-  Results: "Résultats",
-  "Add emoji": "Ajouter des emojis",
   "Add {emoji}": "Ajouter {emoji}",
   "Up to {count} emoji: tap one on the post to take it off.":
     "{count} emojis au plus : touches-en un sur la publication pour le retirer.",
@@ -950,6 +947,18 @@ export const FR: Table = {
   "Pick Instagram in the list: Story, Feed or Messages.":
     "Choisis Instagram dans la liste : Story, Feed ou Messages.",
   Share: "Partager",
+
+  // src/share/editor/ (TASK-529: the share page as one editor)
+  Background: "Fond",
+  "Not available on this background": "Indisponible sur ce fond",
+  Poster: "Affiche",
+  Colour: "Couleur",
+  Orange: "Orange",
+  Purple: "Violet",
+  Blue: "Bleu",
+  Black: "Noir",
+  Thin: "Fine",
+  Thick: "Épaisse",
 
   // src/share/StravaPostRow.tsx
   "To send this post to Strava, save the run, then share it from «My activities».":
@@ -2043,6 +2052,115 @@ export const FR: Table = {
   "Hands on hips, draw big slow circles. Change direction halfway.":
     "Mains sur les hanches, dessinez de grands cercles lents. Changez de sens à mi-parcours.",
   // end of TASK-520 part B
+  // src/yoga/exercisesYoga.ts (TASK-531 part A: the yoga poses, approved by the user
+  // on 2026-12-02; Mountain, Chair, Dolphin, Boat and Fish are already above)
+  "Warrior I": "Guerrier I",
+  "Warrior II": "Guerrier II",
+  "Warrior III": "Guerrier III",
+  "Reverse warrior": "Guerrier inversé",
+  Triangle: "Triangle",
+  "Extended side angle": "Angle latéral étiré",
+  Pyramid: "Pyramide",
+  "Low lunge": "Fente basse",
+  "High lunge": "Fente haute",
+  Goddess: "Déesse",
+  Tree: "Arbre",
+  Eagle: "Aigle",
+  "Half moon": "Demi-lune",
+  Dancer: "Danseur",
+  Plank: "Planche",
+  "Low plank": "Planche basse",
+  "Side plank": "Planche latérale",
+  Cobra: "Cobra",
+  "Upward dog": "Chien tête en haut",
+  Locust: "Sauterelle",
+  Bow: "Arc",
+  Camel: "Chameau",
+  "Puppy pose": "Posture du chiot",
+  "Easy seat": "Assise facile",
+  Staff: "Bâton",
+  "Head to knee": "Tête au genou",
+  "Cow face": "Tête de vache",
+  Hero: "Héros",
+  "Reverse table": "Table inversée",
+  "Happy baby": "Bébé heureux",
+  "Reclined butterfly": "Papillon allongé",
+  Crow: "Corbeau",
+  "Stand tall, feet together, arms by your sides. Grow up through the top of your head.":
+    "Tenez-vous bien droit, pieds joints, bras le long du corps. Grandissez-vous par le sommet de la tête.",
+  "Bend your knees as if sitting back on a chair. Reach your arms up.":
+    "Pliez les genoux comme pour vous asseoir sur une chaise. Levez les bras.",
+  "Step one foot back and bend your front knee. Hips face forward, arms up.":
+    "Reculez un pied et pliez le genou avant. Hanches face à l'avant, bras levés.",
+  "Feet wide, bend your front knee. Arms out level, look over your front hand.":
+    "Pieds écartés, pliez le genou avant. Bras tendus à l'horizontale, regardez au-delà de la main avant.",
+  "Stand on one leg and tip forward. Back leg and body in one line.":
+    "Debout sur une jambe, basculez vers l'avant. Jambe arrière et corps sur une même ligne.",
+  "From warrior II, slide your back hand down the back leg. Reach your front arm up and back.":
+    "Depuis le guerrier II, glissez la main arrière le long de la jambe arrière. Tendez le bras avant vers le haut et l'arrière.",
+  "Feet wide, both legs straight. Reach down to your front shin, other arm up.":
+    "Pieds écartés, les deux jambes tendues. Descendez la main vers le tibia avant, l'autre bras vers le haut.",
+  "From warrior II, forearm on your front thigh. Reach your top arm over your ear.":
+    "Depuis le guerrier II, avant-bras sur la cuisse avant. Tendez le bras du haut par-dessus l'oreille.",
+  "Take a short step back, both legs straight. Fold over your front leg with a long back.":
+    "Faites un petit pas en arrière, les deux jambes tendues. Penchez-vous sur la jambe avant, dos long.",
+  "Front knee over the ankle, back knee on the floor. Lift your chest, arms up.":
+    "Genou avant au-dessus de la cheville, genou arrière au sol. Soulevez la poitrine, bras levés.",
+  "Front knee bent, back leg straight, heel up. Reach your arms up.":
+    "Genou avant plié, jambe arrière tendue, talon levé. Levez les bras.",
+  "Feet wide, toes out. Bend your knees over your toes, elbows bent, palms forward.":
+    "Pieds écartés, orteils vers l'extérieur. Pliez les genoux au-dessus des orteils, coudes pliés, paumes vers l'avant.",
+  "Stand on one leg, other foot on your calf or inner thigh, never on the knee. Hands together.":
+    "Debout sur une jambe, l'autre pied sur le mollet ou l'intérieur de la cuisse, jamais sur le genou. Mains jointes.",
+  "Cross one thigh over the other and sink. Cross your arms, elbows up.":
+    "Croisez une cuisse par-dessus l'autre et descendez. Croisez les bras, coudes vers le haut.",
+  "Front hand on the floor, lift your back leg level. Open your chest to the side.":
+    "Main avant au sol, levez la jambe arrière à l'horizontale. Ouvrez la poitrine sur le côté.",
+  "Stand on one leg and hold the other foot behind you. Kick into your hand and tip forward.":
+    "Debout sur une jambe, attrapez l'autre pied derrière vous. Poussez le pied dans la main et basculez vers l'avant.",
+  "Hands under your shoulders, body in one line from head to heels. Keep your belly firm.":
+    "Mains sous les épaules, corps sur une même ligne de la tête aux talons. Gardez le ventre ferme.",
+  "From plank, lower halfway down. Elbows close to your ribs.":
+    "Depuis la planche, descendez à mi-hauteur. Coudes près des côtes.",
+  "From plank, turn onto one hand and the side of one foot. Top arm up.":
+    "Depuis la planche, tournez-vous sur une main et le côté d'un pied. Bras du haut levé.",
+  "Lie on your belly, hands under your shoulders. Lift your chest, elbows soft.":
+    "Allongez-vous sur le ventre, mains sous les épaules. Soulevez la poitrine, coudes souples.",
+  "From your belly, press up with straight arms. Thighs off the floor, chest forward.":
+    "Depuis le ventre, poussez sur les bras tendus. Cuisses décollées du sol, poitrine vers l'avant.",
+  "Lie on your belly, arms by your sides. Lift your chest, arms and legs.":
+    "Allongez-vous sur le ventre, bras le long du corps. Soulevez la poitrine, les bras et les jambes.",
+  "Lie on your belly and hold both ankles. Kick into your hands to lift chest and thighs.":
+    "Allongez-vous sur le ventre et attrapez les deux chevilles. Poussez les pieds dans les mains pour soulever la poitrine et les cuisses.",
+  "Kneel tall, hands on your lower back. Lift your chest and lean back gently.":
+    "À genoux, bien droit, mains sur le bas du dos. Soulevez la poitrine et penchez-vous doucement en arrière.",
+  "Forearms on the floor, hips up and back. Let your head hang between your arms.":
+    "Avant-bras au sol, hanches vers le haut et l'arrière. Laissez la tête pendre entre les bras.",
+  "On all fours, walk your hands forward. Hips over your knees, chest toward the floor.":
+    "À quatre pattes, avancez les mains. Hanches au-dessus des genoux, poitrine vers le sol.",
+  "Sit cross-legged, hands on your knees. Sit tall, shoulders soft.":
+    "Asseyez-vous jambes croisées, mains sur les genoux. Dos bien droit, épaules détendues.",
+  "Sit with your legs straight ahead, hands by your hips. Sit tall, toes up.":
+    "Asseyez-vous jambes tendues devant vous, mains près des hanches. Dos bien droit, orteils vers le haut.",
+  "Sit, lean back and lift your legs. Arms forward, chest open.":
+    "Asseyez-vous, penchez-vous en arrière et levez les jambes. Bras vers l'avant, poitrine ouverte.",
+  "One leg straight, other foot against your inner thigh. Fold over the straight leg.":
+    "Une jambe tendue, l'autre pied contre l'intérieur de la cuisse. Penchez-vous sur la jambe tendue.",
+  "Stack one knee over the other. One arm up, one down, hands meet behind your back.":
+    "Placez un genou par-dessus l'autre. Un bras en haut, un en bas, les mains se rejoignent dans le dos.",
+  "Kneel and sit back between your heels. Sit tall, hands on your thighs.":
+    "À genoux, asseyez-vous entre les talons. Dos bien droit, mains sur les cuisses.",
+  "Sit, hands behind you, feet flat. Lift your hips level with your knees.":
+    "Asseyez-vous, mains derrière vous, pieds à plat. Soulevez les hanches à hauteur des genoux.",
+  "On your back, hold the outsides of your feet. Knees wide, toward your armpits.":
+    "Sur le dos, attrapez l'extérieur des pieds. Genoux écartés, vers les aisselles.",
+  "On your back, soles together, knees fall open. Arms rest by your sides.":
+    "Sur le dos, plantes des pieds jointes, les genoux s'ouvrent. Bras au repos le long du corps.",
+  "On your back, forearms on the floor. Lift your chest; your weight stays on your forearms, not on your head.":
+    "Sur le dos, avant-bras au sol. Soulevez la poitrine ; le poids reste sur les avant-bras, pas sur la tête.",
+  "Squat, hands on the floor, knees on your upper arms. Tip forward until your feet lift.":
+    "Accroupissez-vous, mains au sol, genoux sur le haut des bras. Basculez vers l'avant jusqu'à ce que les pieds décollent.",
+  // end of TASK-531 part A
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un bon début de journée",
   "Wind down before sleep": "Détendez-vous avant de dormir",
@@ -2519,7 +2637,6 @@ export const FR: Table = {
 
   // src/share/ (TASK-408 C1: «Edit video», the line's colour, the video's emoji)
   "2D": "2D",
-  "Edit video": "Modifier la vidéo",
   "Line colour": "Couleur de la ligne",
   "Along the way": "En chemin",
   "At the end": "À la fin",
@@ -3933,8 +4050,9 @@ export const FR: Table = {
   "Accept invite": "Accepter l'invitation",
   Unmute: "Réactiver",
   Mute: "Sourdine",
-  "Mute only stops the news of new outings.":
-    "La sourdine coupe seulement les avis des nouvelles sorties.",
+  Chat: "Chat",
+  "Mute stops the news of new outings and of the chat.":
+    "La sourdine coupe les avis des nouvelles sorties et du chat.",
   "Requests ({count})": "Demandes ({count})",
   "Next outings": "Prochaines sorties",
   "No outings yet.": "Pas encore de sortie.",
@@ -4071,6 +4189,13 @@ export const FR: Table = {
     "Tu as un supermarché ou une épicerie en ligne ? Nous cherchons une collaboration : écris-nous.",
   "Write to MuW": "Écrire à MuW",
   "Working with MuW": "Collaborer avec MuW",
+  "Tap an ingredient to change its grams: the numbers follow.":
+    "Touche un ingrédient pour changer les grammes : les chiffres se mettent à jour.",
+  "Add an ingredient": "Ajouter un ingrédient",
+  "Changed by you": "Modifiée par toi",
+  "Back to MuW's recipe": "Revenir à la recette de MuW",
+  "Cook step by step": "Cuisiner pas à pas",
+  "Step {step} of {steps}": "Étape {step} sur {steps}",
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "C'est l'heure de te peser",
   "Last time: {date}, {weight}": "La dernière fois : {date}, {weight}",
@@ -4244,4 +4369,13 @@ export const FR: Table = {
   "Outings mode": "Mode sorties",
   "Turns MuW into your outings app": "Fait de MuW ton appli de sorties",
   "Top@@outing": "Alt. max",
+
+  // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
+  "Opens the group's page": "Ouvre la page du groupe",
+  "No messages yet. Say hi to the group.":
+    "Pas encore de messages. Dis bonjour au groupe.",
+  "Write to the group…": "Écris au groupe…",
+  "Delete this message for everyone?": "Supprimer ce message pour tout le monde ?",
+  "This chat is only for the group's members.":
+    "Ce chat est réservé aux membres du groupe.",
 };

@@ -1,0 +1,9 @@
+{
+  "id": "3f9a1c2b7d4e",
+  "status": "done",
+  "items": [
+    { "name": "cooked pasta", "grams": 180 },
+    { "name": "tomato sauce", "grams": 90 },
+    { "name": "cheese", "grams": 15 }
+  ]
+}

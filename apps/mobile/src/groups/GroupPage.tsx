@@ -38,9 +38,12 @@ import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Tap } from "../ui/Tap";
 import { GroupPicture } from "./GroupCard";
+import { GroupChat } from "./GroupChat";
 import {
+  closeGroupChat,
   closeGroupForm,
   closeGroupPage,
+  openGroupChat,
   openGroupPage,
   useAskedGroup,
   useAskedGroupForm,
@@ -102,7 +105,8 @@ function isMember(group: GroupDetail): boolean {
  * The page of a group (TASK-495 part B, docs/GRUPPI.md §5), over the app as
  * the page of a group run: its picture, name, sports, city and members, and
  * the button of who looks («Join», «Requested», «Accept invite»; for a
- * member «Mute» and «Leave group»; for the admin «Edit»; for admin and
+ * member «Chat» (TASK-495 part E), «Mute» and «Leave group»; for the
+ * admin «Edit»; for admin and
  * co-admins «Requests» and «Invite»). Then «Next outings», «Members»,
  * «Recent activity» and «Past outings»; the members and the activity only
  * for the members, and of a group one asks to join only the top for the
@@ -410,8 +414,14 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
               {member && (
                 <>
                   <Button
+                    label={t("Chat")}
+                    onPress={() => openGroupChat(group.id)}
+                    primary
+                    testID="group-open-chat"
+                  />
+                  <Button
                     label={group.muted ? t("Unmute") : t("Mute")}
-                    hint={t("Mute only stops the news of new outings.")}
+                    hint={t("Mute stops the news of new outings and of the chat.")}
                     onPress={() => mute(!group.muted)}
                     disabled={busy}
                     testID="group-mute"
@@ -625,14 +635,27 @@ function Button({
 
 /**
  * The page where the app asks for it (`groupDoor`): `ProfileLayer` puts
- * this over the app.
+ * this over the app. The group's chat over it, or alone (TASK-495 part E).
  */
 export function GroupPageHost() {
   const asked = useAskedGroup();
   if (asked === null) {
     return null;
   }
-  return <GroupPage key={asked.id} groupId={asked.id} onBack={closeGroupPage} />;
+  const { id, chat } = asked;
+  return (
+    <>
+      {chat !== "alone" && <GroupPage key={id} groupId={id} onBack={closeGroupPage} />}
+      {chat !== undefined && (
+        <GroupChat
+          key={`chat ${id}`}
+          groupId={id}
+          onBack={closeGroupChat}
+          onOpenGroup={() => openGroupPage(id)}
+        />
+      )}
+    </>
+  );
 }
 
 /**

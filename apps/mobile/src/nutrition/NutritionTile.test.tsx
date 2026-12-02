@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react-n
 
 import { saveSport } from "../settings/sport";
 import { SportButton } from "../settings/SportButton";
+import { saveLanguageChoice } from "../i18n/language";
+import { NutritionFamily, TILE_NAME_MIN_SCALE } from "./NutritionTile";
 import { forgetNutrition } from "./useNutrition";
 
 // The page stands still, as with «Reduce Motion»: its numbers are there at
@@ -63,4 +65,15 @@ test("«Close» takes the page away and the panel is there again", async () => {
   await fireEvent.press(screen.getByTestId("nutrition-close"));
   expect(screen.queryByTestId("nutrition-page")).toBeNull();
   expect(screen.getByTestId("sport-panel")).toBeOnTheScreen();
+});
+
+test("the tile's name stays on one line, smaller when it is long", async () => {
+  await act(async () => saveLanguageChoice("it"));
+  await render(<NutritionFamily size={104} />);
+  // «Alimentazione» broke in two in the simulator («Alimentazio / ne»).
+  const name = within(screen.getByTestId("nutrition-tile")).getByText("Alimentazione");
+  expect(name.props.numberOfLines).toBe(1);
+  expect(name.props.adjustsFontSizeToFit).toBe(true);
+  expect(name.props.minimumFontScale).toBe(TILE_NAME_MIN_SCALE);
+  await act(async () => saveLanguageChoice("phone"));
 });

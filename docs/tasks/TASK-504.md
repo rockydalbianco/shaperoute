@@ -138,20 +138,24 @@ La distanza è già per somma (`track.distanceM`, `addFix`).
 Gli hook restano come sono; cambiano **dove sono chiamati** e **chi
 legge il loro risultato**.
 
-1. **Deposito** `src/navigation/liveRun.ts` (nuovo): `{ free, nav,
-   headingUp }` con `subscribe`/`get` e un `useLiveRun(selettore,
-   uguale?)` su `useSyncExternalStore` di React (nessuna dipendenza
-   nuova).
+1. **Deposito** `src/navigation/liveRun.ts` (nuovo): `{ free,
+   navigation, mapTurn }` con `publishLiveRun`/`subscribeLiveRun`/
+   `liveRun()` e un `useLiveRun(selettore)` su `useSyncExternalStore` di
+   React, come già `stretchChoice.ts` (nessuna dipendenza nuova).
 2. **Motori** `src/navigation/LiveRunDrivers.tsx` (nuovo): tre componenti
    che disegnano `null` e chiamano gli hook di oggi —
    `<FreeRunDriver active>` → `useFreeRun`, `<NavigationDriver …>` →
    `useNavigation` con gli stessi argomenti di oggi,
-   `<HeadingUpDriver turned on>` → `useHeadingUpMap` (prende
-   `trackDeg` e `lastFixMs` dal deposito). Ognuno pubblica il risultato
-   nel deposito in un `useLayoutEffect`. Il `setState` degli hook
-   ridisegna solo il motore, non `MuW`. `useFreeRun.ts`,
-   `useNavigation.ts`, `useHeadingUpMap.ts`, `useCompass.ts` non
-   cambiano.
+   `<MapTurnDriver rotationDeg on navigating>` → `useTurnedMap` e
+   `useHeadingUpMap` (prende `trackDeg` e `lastFixMs` dal deposito).
+   Anche `useTurnedMap` va nel motore: tiene `shown` (`onTurned:
+   setShown`), che sulla pagina «Compass» cambia a ogni giro della mappa;
+   `MuW` passa solo l'angolo del disegno (l'argomento di oggi di
+   `useTurnedMap`). Ognuno pubblica il risultato nel deposito in un
+   `useLayoutEffect`, il motore della mappa solo se un campo è cambiato.
+   Il `setState` degli hook ridisegna solo il motore, non `MuW`.
+   `useFreeRun.ts`, `useNavigation.ts`, `turnedMap.ts`,
+   `useHeadingUpMap.ts`, `useCompass.ts` non cambiano.
 3. **Viste collegate** `src/navigation/LiveRunViews.tsx` (nuovo): involucri
    sottili che leggono dal deposito e passano le stesse props di oggi ai
    componenti di oggi: `LiveRunMap` (le props «vive» di `MapView`:
@@ -163,9 +167,13 @@ legge il loro risultato**.
 4. **`App.tsx`**: al posto delle tre chiamate di hook i tre motori; al
    posto di `MapView`, banner, freccia e pannelli della corsa le viste
    collegate. `MuW` legge dal deposito solo ciò che cambia di rado, con
-   un selettore: lo stato (`starting`/`running`/`denied`/`following`) e
-   il primo punto (`freeStart`). Circa 50 righe cambiate, nessuna
-   aggiunta di schermate.
+   un selettore: il primo punto (`freeStart`) e se la mappa ha la
+   freccia (`mapTurn.arrow`, per la prop `compass` di `MapScreen`).
+   Circa 50 righe cambiate, nessuna aggiunta di schermate.
+
+I file nuovi di B sono già scritti, col via del Coordinatore, sul branch
+`feat/TASK-504-b-live-run` (`b76a0425`, 9 test verdi, `tsc` pulito);
+`App.tsx` si aggiunge al suo turno.
 
 Risultato atteso: a ogni punto si ridisegnano il motore (vuoto) e le
 viste collegate; a ogni lettura della bussola il motore della bussola,
@@ -173,9 +181,11 @@ la mappa e la freccia. `MuW` si ridisegna solo all'inizio e alla fine
 della corsa, e per ciò che la riguarda (un tocco, un cambio di pagina).
 
 Test: `liveRun.test.ts` (il deposito, il selettore che non ridisegna se
-il valore è uguale); `LiveRunDrivers.test.tsx` (un punto finto di
-`expo-location` ridisegna `LiveFreeRunCard` e non il genitore che conta i
-suoi render). Le prove dell'app che già esistono (`__tests__/AppFreeRun`,
+il valore è uguale); `LiveRunDrivers.test.tsx` (un punto della corsa,
+con o senza percorso, e una lettura della bussola finta ridisegnano chi
+legge il deposito e non il genitore che conta i suoi render; un punto che
+non cambia il giro della mappa non ridisegna la freccia; smontati i
+motori, il deposito torna a «nessuna corsa»). Le prove dell'app che già esistono (`__tests__/AppFreeRun`,
 `AppReopenRun`, `AppRunOwner`, `AppStretch`, `AppEditRun`, … con
 `expo-location` finto) restano verdi senza cambiare: sono la rete
 che dice che il comportamento è lo stesso.

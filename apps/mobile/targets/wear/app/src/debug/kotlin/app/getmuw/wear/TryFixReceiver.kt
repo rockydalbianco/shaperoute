@@ -16,11 +16,21 @@ import app.getmuw.wear.core.LatLon
  */
 class TryFixReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // A message as the phone sends it (part B3), JSON in «json»:
+        //   adb shell am broadcast -a app.getmuw.wear.TRY_MESSAGE -p app.getmuw.android --es json '{…}'
+        if (intent.action == TRY_MESSAGE) {
+            intent.getStringExtra("json")?.let { PhoneLink.receive(context, it.toByteArray()) }
+            return
+        }
         val lat = intent.getDoubleExtra("lat", Double.NaN)
         val lon = intent.getDoubleExtra("lon", Double.NaN)
         if (lat.isNaN() || lon.isNaN()) return
         GuideSession.fixesByHand = true
         val bearing = intent.getDoubleExtra("bearing", -1.0).takeIf { it >= 0 }
         WorkoutController.onFix(context, LatLon(lat, lon), bearing, 5.0, System.currentTimeMillis())
+    }
+
+    companion object {
+        const val TRY_MESSAGE = "app.getmuw.wear.TRY_MESSAGE"
     }
 }

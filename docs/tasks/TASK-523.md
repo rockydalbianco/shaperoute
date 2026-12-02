@@ -10,7 +10,9 @@ riquadro collegato in `App.tsx`) è pronta in locale e parte quando il
 Coordinatore dà il turno su `App.tsx`. La parte T è stata tolta
 dall'utente: la barra delle schede resta com'è. Parte F (Feed, Explore,
 Messaggi): parte 0 chiusa il 2026-12-02 (tre tavole approvate, lista dei
-file al Coordinatore); il codice nell'ordine che dà il Coordinatore. Poi G.
+file al Coordinatore); il codice nell'ordine che dà il Coordinatore. Parte G
+(fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
+tavole e i colori per sport approvati, lista dei file al Coordinatore).
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
@@ -146,6 +148,34 @@ Una domanda alla volta, con la proposta dell'agente; le parole sono sue.
     conversazione le proprie bolle passano dal giallo al verde dei
     Messaggi (il giallo resta del percorso e del logo), quelle degli altri
     neutre. Alternativa offerta: tenere il giallo → **«Sì, verde»**.
+22. Il perimetro di G (parte G, 2026-12-02): ora le fini attività (corsa e
+    sport su strada, neve, scialpinismo, vasca, volo, la striscia piegata,
+    le righe del sonno e di Apple Salute) e le pagine degli sport (la vasca
+    mentre si nuota, la modalità sci, la pagina del volo); dopo, quando si
+    liberano, il modulo sotto la corsa (489), la fine della palestra (489,
+    511) e le pagine delle uscite (526). Lo Stretching resta il modello, le
+    pagine della palestra le fanno i loro task → **«Sì, così»**.
+23. Il colore, sulle tavole «Parte G»: la proposta era l'albicocca del
+    Disegno per tutte (ogni attività parte da lì) → **«Un colore per
+    sport»**. Sulla tavola «Un colore per sport»: strada, camminata, bici
+    e acque libere restano albicocca; neve (sci, fondo, ciaspole,
+    scialpinismo e modalità sci) blu ghiaccio; vasca turchese; volo indaco
+    → **«Sì, vanno bene»**. Sono tre token nuovi (vedi le parti).
+24. Gli anelli: la proposta era un anello solo dove una quota c'è già (il
+    punteggio del sonno) e le zone del cuore della vasca come barre della
+    loro durata → **«Anche altri anelli»**: anche i km sciati sul totale
+    della giornata, il tempo in salita sul tempo dello scialpinismo e, nel
+    volo in gara, il tempo in aria sul totale. Sono quote fra numeri che
+    l'app mostra già, non dati nuovi.
+25. L'unico testo nuovo, sotto l'anello dello sci: EN «Skied», IT
+    «Sciati», FR «Skié», ES «Esquiado», DE «Gefahren» (dalla frase «Skied:
+    {distance}» che c'è già); ai lettori di schermo «Skied: 59%» →
+    **«Sì, va bene»**.
+26. Lo schizzo intero di G (riquadro in alto nel colore dello sport col
+    quadratino dell'icona, il numero che conta e l'anello dove c'è; i
+    numeri in riquadri col velo; «Share» e «Keep running» neutri; «Save» e
+    «Record your day» gialli; le calorie rosse; i giorni volati
+    nell'indaco invece che nel giallo) → **«Sì, approvo»**.
 
 Lo schizzo approvato: https://claude.ai/artifact/Lv6FnzHFoF3RkAswzwE2Cn
 (sorgenti nel checkout principale, `out/stile-app/canvas/project/`).
@@ -381,8 +411,34 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
     dopo 495 E2: `messages/ConversationList.tsx` (la riga delle richieste
     col quadratino `hue.orange`, le conversazioni in una card col volto di
     `settingsGroup`). `messagesDoor.ts` (495 E2) non serve.
-- **G — fine attività e pagine degli sport**: lista dei file all'avvio;
-  diverse schermate appartengono a task in corso (489, 466, 520).
+- **G — fine attività e pagine degli sport** (parte 0 chiusa il
+  2026-12-02, scelte 22–26; tavole «Parte G» sul canvas, versione 22; lista
+  dei file `out/stile-app/LISTA-FILE-PARTE-G.md`, l'ordine lo dà il
+  Coordinatore). Proposta:
+  - **G0**, i colori per sport: in `theme/tokens.ts` un gruppo nuovo
+    `sport` (`snow`, `pool`, `air`), al turno del Coordinatore; scuro
+    `#6CB4FF`, `#3DD6C3`, `#8F8CFF`, chiaro (gradino più luminoso)
+    `#1A70D6`, `#00877A`, `#6A62EC`; test nuovo `sportContrast.test.ts`.
+  - **G1**, strada (albicocca, `section.draw`): nuovo
+    `activities/EndHero.tsx` (il riquadro di ogni fine: `HeroCard`,
+    `IconSquare`, `CountUp`, `RingStat` facoltativo);
+    `FreeRunScreen.tsx` (`RunFinishCard`), `FinishScreen.tsx`,
+    `RunPanel.tsx` (`veil` facoltativo su `Tile` e `RunGrid`, senza è
+    com'è oggi), `EndFoldedStrip.tsx`, `health/SleepRunEnd.tsx`
+    (l'anello del sonno), `health/HealthRunEnd.tsx` (il quadratino).
+  - **G2**, neve (dopo G0): `SnowFinishCard.tsx` (anello «Skied»),
+    `SkiTourFinishCard.tsx` (anello «Time up»), `skimode/SkiDaySections.tsx`,
+    `ski/DayChoices.tsx` (colore facoltativo), i18n della parola nuova.
+  - **G3**, vasca (dopo G0): `PoolSwimEnd.tsx`, `PoolHeartLines.tsx` (le
+    barre; senza colore com'è, per la palestra), `PoolSwimScreen.tsx`.
+  - **G4**, volo (dopo G0): `FlightFinishCard.tsx` (anello «In the air»
+    in gara; dopo 479 F3c se la tocca), `FlightPage.tsx`,
+    `ReadyToFly.tsx`, `FlightsMonth.tsx` (giorni volati indaco),
+    `FlightBests.tsx`, `takeoffs/TakeoffsButton.tsx`.
+  - **G5**, modalità sci (dopo G0): `SkiTodayPage.tsx`,
+    `SkiDaysPage.tsx`, `SkiSeason.tsx`, `SkiDayPage.tsx`.
+  - Dopo, quando si liberano: `activities/RunEnd.tsx` (489),
+    `gym/GymEnd.tsx` (489, 511 B), `sportmode/*` (526).
 
 ## Ordine (dal Coordinatore, 2026-11-27)
 
@@ -487,3 +543,12 @@ ognuna.
   file al Coordinatore (`out/stile-app/LISTA-FILE-PARTE-F.md`). Nessun
   codice. Lo schizzo è disegnato a mano sui colori veri dei token, non è
   una foto dell'app.
+- 2026-12-02 — parte 0 di G: censimento delle schermate su `main`
+  (2285c705); cinque tavole «Parte G» sul canvas (versioni 20–22), scuro e
+  chiaro, e la tavola «Un colore per sport». Cinque domande: «Sì, così»
+  (perimetro), «Un colore per sport» e poi «Sì, vanno bene» (i quattro
+  colori), «Anche altri anelli», «Sì, va bene» (la parola «Skied»), «Sì,
+  approvo» (lo schizzo). Lista dei file al Coordinatore
+  (`out/stile-app/LISTA-FILE-PARTE-G.md`). Nessun codice. I valori dei tre
+  colori nuovi sono conti di contrasto sullo schizzo (`out/stile-app/canvas/
+  gen/contrast-g.py`), da rifare nel test di G0.

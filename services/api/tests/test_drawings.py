@@ -108,6 +108,9 @@ SOURCE |= {"plan"}
 # (test_drawing_flight.py).
 NEW_FIELDS |= {"flight"}
 SOURCE |= {"flight"}
+# A flight's numbers in its post, TASK-479 part F4a (test_run_posts.py).
+NEW_FIELDS |= {"flight_numbers"}
+SOURCE |= {"flight_numbers"}
 THIRD_EMAIL = "third@example.com"
 
 

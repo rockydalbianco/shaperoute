@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import type { Activity } from "../api/activities";
 import { t, tPlural } from "../i18n";
 import { AddPastActivity } from "../imports/AddPastActivity";
 import { WatchRunCard } from "../watch/WatchRunCard";
@@ -112,14 +113,14 @@ export function ActivitiesList() {
       {activities.list.length > 0 ? (
         <>
           {activities.list.map((activity) => (
-            <ActivityRow
+            <Row
               key={activity.id}
               activity={activity}
               isPublic={publicKeys.has(activity.id)}
               title={postTitles?.get(activity.id) ?? null}
               opening={activities.opening === activity.id}
-              onOpen={() => activities.open(activity)}
-              onDelete={() => activities.remove(activity.id)}
+              open={activities.open}
+              remove={activities.remove}
             />
           ))}
           {activities.more && (
@@ -160,6 +161,38 @@ export function ActivitiesList() {
     </View>
   );
 }
+
+type RowProps = {
+  activity: Activity;
+  isPublic: boolean;
+  title: string | null;
+  opening: boolean;
+  /** The list's own: the same for every row, so a row with nothing new is
+   * not drawn again when the list is (TASK-503). */
+  open: (activity: Pick<Activity, "id">) => void;
+  remove: (id: string) => void;
+};
+
+/** A row of the list, drawn again only when something of its own changes. */
+const Row = memo(function Row({
+  activity,
+  isPublic,
+  title,
+  opening,
+  open,
+  remove,
+}: RowProps) {
+  return (
+    <ActivityRow
+      activity={activity}
+      isPublic={isPublic}
+      title={title}
+      opening={opening}
+      onOpen={() => open(activity)}
+      onDelete={() => remove(activity.id)}
+    />
+  );
+});
 
 type RefusedProps = {
   run: RefusedRun;

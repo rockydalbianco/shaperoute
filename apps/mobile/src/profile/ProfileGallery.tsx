@@ -1,5 +1,5 @@
 import type { UserPhoto, UserPhotosPage } from "@shaperoute/shared-types";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { accountProblem, sessionEnded } from "../account/messages";
@@ -204,28 +204,16 @@ export function ProfileGallery({
             <>
               <View style={styles.grid}>
                 {shown.photos.map((photo) => (
-                  <Tap
+                  <PhotoCell
                     key={photoKey(photo)}
-                    style={[
-                      { width: cell, height: cell },
-                      opening === photo.drawing_id && styles.dim,
-                    ]}
-                    onPress={() => open({ id: photo.drawing_id })}
+                    photo={photo}
+                    size={cell}
+                    opening={opening === photo.drawing_id}
                     disabled={opening !== null}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("{title}, open on the map", {
-                      title: drawingName(photo),
-                    })}
-                    testID="photo-cell"
-                  >
-                    <ThumbPhoto
-                      apiUrl={apiUrl}
-                      token={token}
-                      photo={photo}
-                      style={[styles.photo, { width: cell, height: cell }]}
-                      testID="photo-image"
-                    />
-                  </Tap>
+                    onOpen={open}
+                    apiUrl={apiUrl}
+                    token={token}
+                  />
                 ))}
               </View>
               {shown.next !== null && (
@@ -260,6 +248,52 @@ function shownOf(outcome: AccountOutcome<UserPhotosPage>): Shown {
 function photoKey(photo: Pick<UserPhoto, "drawing_id" | "n">): string {
   return `${photo.drawing_id}/${photo.n}`;
 }
+
+type PhotoCellProps = {
+  photo: UserPhoto;
+  /** The side of the square. */
+  size: number;
+  /** Its drawing is being opened. */
+  opening: boolean;
+  disabled: boolean;
+  /** Opens a drawing: the same for every cell, so a cell with nothing new
+   * is not drawn again (TASK-503). */
+  onOpen: (drawing: { id: string }) => void;
+  apiUrl: string;
+  token: string;
+};
+
+/** One photo of «Photos»: its thumbnail; a tap opens its drawing on the map. */
+const PhotoCell = memo(function PhotoCell({
+  photo,
+  size,
+  opening,
+  disabled,
+  onOpen,
+  apiUrl,
+  token,
+}: PhotoCellProps) {
+  return (
+    <Tap
+      style={[{ width: size, height: size }, opening && styles.dim]}
+      onPress={() => onOpen({ id: photo.drawing_id })}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={t("{title}, open on the map", {
+        title: drawingName(photo),
+      })}
+      testID="photo-cell"
+    >
+      <ThumbPhoto
+        apiUrl={apiUrl}
+        token={token}
+        photo={photo}
+        style={[styles.photo, { width: size, height: size }]}
+        testID="photo-image"
+      />
+    </Tap>
+  );
+});
 
 function Tab({
   name,

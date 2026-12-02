@@ -8,6 +8,8 @@ import {
   radius,
   space,
 } from "../../theme/tokens";
+import { glassRaise } from "../../ui/glassRaise";
+import { useGlassMode } from "../../ui/useGlassMode";
 import { type PostResult, type PostRun, resultName, resultValue } from "../postRun";
 
 type Props = {
@@ -21,9 +23,11 @@ type Props = {
 /**
  * «Numbers» of the poster (TASK-529, ADR-0425): each number the run has,
  * its name small over its value as Fitness writes them, on or off. The
- * climb is among them only when the run has one (the user's choice).
+ * climb is among them only when the run has one (the user's choice). Each
+ * stands out of the glass as the chips do (TASK-469, ADR-0383).
  */
 export function NumbersPanel({ run, results, shown, onToggle }: Props) {
+  const chipRaise = glassRaise(useGlassMode());
   return (
     <View style={styles.row} testID="share-panel-numbers">
       {results.map((result) => {
@@ -31,7 +35,7 @@ export function NumbersPanel({ run, results, shown, onToggle }: Props) {
         return (
           <Pressable
             key={result}
-            style={[styles.number, on && styles.numberOn]}
+            style={[styles.chip, chipRaise, on && styles.chipOn]}
             onPress={() => onToggle(result)}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: on }}
@@ -55,7 +59,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: space.sm,
   },
-  number: {
+  chip: {
     flexGrow: 1,
     flexBasis: "45%",
     minHeight: MIN_TAP_SIZE + space.md,
@@ -66,7 +70,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.border,
   },
-  numberOn: {
+  chipOn: {
     borderColor: color.text,
     backgroundColor: color.surfaceRaised,
   },

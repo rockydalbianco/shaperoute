@@ -2,6 +2,7 @@
 
 **Stato**: Done (2026-11-24: 0, A, B, C, D ed E in `main`; restano l'OTA, la prova sul telefono e le schermate di «Food»)
 **Prova sul telefono** (B e C: l'omino su «Today», la riga «Coach · next time»): fatta dall'utente il 2026-11-26, prova generale sull'OTA 25: «ok». D (la tab «Food») si prova dopo l'OTA 26.
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: una PR per parte; la parte 0 è
 `docs/TASK-490-training-mode-part-0`
 **Dipende da**: TASK-429 (la modalità sci, ADR-0357: il modello), TASK-411

@@ -31,8 +31,11 @@ dopo l'OTA 26: 450, 506, 486, 490 D, 297 C2, 479 D3.
 OTA di produzione e aggiornamenti del server in sospeso per task già Done:
 li tiene il Coordinatore (`AGENTI.md`, «L'albero»), col sì dell'utente.
 **Usciti con l'OTA 28** (2026-12-01, sulla 1.2.0; visto su EAS il
-2026-12-02): 448, 449, 451, 509, 512, 518, 519. Resta solo la prova
-dell'utente sul telefono, coi passi nel task file di ciascuno.
+2026-12-02): 448, 449, 451, 509, 512, 518, 519; e, già Done con
+l'OTA in sospeso, 343, 408 D2, 410 E, 442, 455 E, 459, 475, 476, 478, 488,
+490–493, 496, 497, 499, 500, 505, 506, 508, 520, 522. Dove non è già
+fatta, resta la prova dell'utente sul telefono, coi passi nel task file.
+Non ancora uscita: 503 (unita dopo `601160d9`).
 **TASK-294**: resta l'uscita su Google Play (test chiuso con 12 tester
 per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 **Le prove sul campo** (neve, volo, corsa vera): una riga per prova in

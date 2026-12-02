@@ -163,6 +163,7 @@ group_messages
 
 group_members, in più:
   chat_read_at timestamptz   — fin dove ha letto, per i non letti
+  chat_pushed_at timestamptz — l'ultima push della chat, per la regola dei 5 minuti
 
 message_media, in più:
   group_message_id → group_messages ON DELETE CASCADE, UNIQUE
@@ -182,10 +183,10 @@ API (un modulo nuovo `group_chat.py`, montato in `app.py`):
 | `GET /me/group-chats` | le chat dei miei gruppi per la scheda «Messages»: gruppo, ultimo messaggio, non letti (al più 10, come ADR-0305) |
 | `GET /me/conversations/unread` | **in più** il campo `groups` (quante chat di gruppo hanno non letti), per il bollino; l'app di oggi lo ignora |
 
-- **Chi legge e scrive**: solo i membri (`member_sql`); per gli altri 404
-  come un gruppo che non c'è, anche per chi è lontano dall'admin
-  (`seen_sql`). Chi esce o è rimosso non legge più; i suoi messaggi restano
-  col suo nome.
+- **Chi legge e scrive**: solo i membri; chi vede il gruppo da fuori ha
+  403 (`ONLY_MEMBERS`, come «Mute»), chi non lo vede (`seen_sql`: lontano
+  dall'admin, un Invite only senza invito) 404 come un gruppo che non c'è.
+  Chi esce o è rimosso non legge più; i suoi messaggi restano col suo nome.
 - **Blocchi fra due membri**: i messaggi dell'uno non si vedono all'altro,
   nei due sensi (`apart_sql`), come nelle uscite (`GRUPPI.md` §10).
 - **Segnalare**: `POST /reports` col tipo `group_message`, solo un membro e
@@ -198,7 +199,8 @@ API (un modulo nuovo `group_chat.py`, montato in `app.py`):
   post o live: testo e foto come dice `GRUPPI.md` §14.
 - **Push**: un tipo nuovo `group_message` con `{ kind, group_id }`, che apre
   la chat; al più una ogni 5 minuti per gruppo e persona finché non legge
-  (`chat_read_at`); «Push notifications», blocchi e «Mute» del gruppo la
+  (`chat_pushed_at`, `chat_read_at`: chi ha letto dopo l'ultima push la
+  riceve subito); «Push notifications», blocchi e «Mute» del gruppo la
   zittiscono (scelta E3). Mai nell'email del giorno.
 - **Account cancellato**: i suoi messaggi e le sue foto se ne vanno
   (`ON DELETE CASCADE`), come nella chat di oggi. **Gruppo cancellato**:
@@ -364,17 +366,20 @@ docs/GRUPPI.md           (§8 la push della chat e «Mute», §11 la privacy, §
 docs/DECISIONS.md        (ADR-0402, precisazione E: la riga nell'Indice e la voce)
 ```
 
-Parte E1 (API e migrazione; lista mandata al Coordinatore il 2026-12-02,
-da approvare; il numero della migrazione lo dà lui):
+Parte E1 (API e migrazione; lista approvata dal Coordinatore il
+2026-12-02 con la `0094`, più `notification_list.py` e `test_messages.py`;
+`index.ts`, fixture e test di `shared-types` al suo turno):
 ```
-services/api/migrations/0094_group_chat.sql          (nuovo: group_messages, chat_read_at, message_media.group_message_id, reports_kind_check)
+services/api/migrations/0094_group_chat.sql          (nuovo: group_messages, chat_read_at, chat_pushed_at, message_media.group_message_id, reports_kind_check)
 services/api/shaperoute_api/group_chat.py            (nuovo: le cinque rotte, chi legge, il filtro, la push rada)
 services/api/shaperoute_api/app.py                   (install_group_chat)
 services/api/shaperoute_api/message_media.py         (stored() per i membri del gruppo, i giri orari guardano le due colonne)
 services/api/shaperoute_api/messages.py              (GET /me/conversations/unread: il campo groups, aggiunto)
 services/api/shaperoute_api/push.py                  (Kind group_message, i testi, fuori dall'email del giorno)
 services/api/shaperoute_api/moderation.py, report_email.py   (il tipo group_message)
+services/api/shaperoute_api/notification_list.py     (group_message fuori dalla campanella)
 services/api/tests/test_group_chat.py                (nuovo), test_moderation.py
+services/api/tests/test_messages.py                  ("groups": 0 nei cinque assert dei non letti)
 packages/shared-types/src/groupChat.ts               (nuovo), src/index.ts (export, REPORT_KINDS, ConversationsUnread.groups)
 packages/shared-types/fixtures/group-chat*.json      (nuove), conversations-unread.json (il campo groups)
 packages/shared-types/test/groupChat.test.ts         (nuovo), moderation.test.ts

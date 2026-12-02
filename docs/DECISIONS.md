@@ -669,7 +669,7 @@ blocchi con l'admin, `hidden_at`.
 
 **Decisione** (`tasks/TASK-495.md`, «Parte E»):
 - tabelle nuove accanto a quelle di oggi: `group_messages`,
-  `group_members.chat_read_at`, `message_media.group_message_id` (con il
+  `group_members.chat_read_at` e `chat_pushed_at`, `message_media.group_message_id` (con il
   `CHECK` che un file sia di un messaggio solo), `group_message` fra i
   tipi delle segnalazioni; un modulo nuovo `group_chat.py`;
 - si riusano i pezzi senza persona dentro: il caricamento delle foto di

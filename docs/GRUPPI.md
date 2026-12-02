@@ -250,7 +250,7 @@ group_runs (TASK-309), in più:
 group_messages (parte E, migrazione dal Coordinatore)
   group_id → groups ON DELETE CASCADE, sender_id → users ON DELETE CASCADE
   text (al più 1000), attachment 'photo' o NULL, created_at, hidden_at
-group_members, in più: chat_read_at
+group_members, in più: chat_read_at, chat_pushed_at
 message_media, in più: group_message_id → group_messages ON DELETE CASCADE
 ```
 

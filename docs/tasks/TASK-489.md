@@ -1,6 +1,6 @@
 # TASK-489 — «Alimentazione»: il diario di quello che mangio e il bilancio delle calorie
 
-**Stato**: In corso (parte 0 chiusa il 2026-11-22; **A1, A2, B1, B2, C1, D e la privacy F in `main`** (#1437, #1460, #1473, #1490, #1501, #1517, #1496), tutte spente (`NUTRITION_ON`); poi, una PR dopo l'altra, **D2, G1, C2a, H, I e J in `main`** (#1547, #1552, #1563, #1652, #1660, #1673); **K1** (il peso) in `main` (#1679), privacy e termini #1713 in fila; in sessione dedicata **L** (le ricette: dati #1678 e colori #1686 in `main`); per la build nativa G2, C2b e l'accensione; la modalità è TASK-514, le storie TASK-513)
+**Stato**: In corso (parte 0 chiusa il 2026-11-22; **A1, A2, B1, B2, C1, D e la privacy F in `main`** (#1437, #1460, #1473, #1490, #1501, #1517, #1496), tutte spente (`NUTRITION_ON`); poi, una PR dopo l'altra, **D2, G1, C2a, H, I e J in `main`** (#1547, #1552, #1563, #1652, #1660, #1673); **K1** (il peso) in `main` (#1679), privacy e termini #1713 in fila; **L** (le ricette) in `main` (#1678, #1686, #1802, #1848); **accesa in `main` il 2026-12-02** (#1849, `NUTRITION_ON = true`), l'aggiornamento lo pubblica il Coordinatore; per la build nativa G2 e C2b; **M** («Fotografa il cibo») in una sessione sua; la modalità è TASK-514, le storie TASK-513)
 **Fase**: 5 · **Branch**: una PR per parte; la parte 0 è
 `docs/TASK-489-nutrition-part-0`
 **Dipende da**: TASK-374 (il mio corpo, `body/energy.ts`), TASK-321 (Apple
@@ -1611,13 +1611,22 @@ D `profile/ProfileHome.tsx` (una riga); F `about/content/**`,
 - [ ] L'avviso «non forniamo diete» è approvato dall'utente e sempre
       raggiungibile.
 - [ ] Test deterministici verdi per conti, piano, diario e tabella.
-- [ ] `NUTRITION_ON` acceso dopo il sì dell'utente sulle schermate. Dal
+- [x] `NUTRITION_ON` acceso dopo il sì dell'utente sulle schermate. Dal
       2026-12-02 senza aspettare la build nativa che legge da Salute
-      (ADR-0397, precisazione 9): bozza #1849.
+      (ADR-0397, precisazione 9): #1849 in `main` (fcccf521).
 - [ ] ADR scritto, task file `Done`, «TASK-489 fatto» al Coordinatore.
 
 ## Registro
 
+- **2026-12-02, accesa**: **#1849 in `main`** (fcccf521), armata dal
+  Coordinatore col sì dell'utente alle foto con l'interruttore acceso
+  («Sì, tutte», detto a lui). `NUTRITION_ON = true`: «Food» è in fondo
+  alla griglia degli sport e nella barra della modalità allenamento, le
+  righe delle attività mostrano le kcal. Senza la lettura da Salute
+  (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici.
+  Restano: l'aggiornamento (lo pubblica il Coordinatore, con `main`
+  verde) e la prova dell'utente sul telefono; per la build nativa G2 e
+  C2b; la parte M nella sua sessione; L2 solo registrata.
 - **2026-12-02, parte M («Fotografa il cibo»), parte 0**: lettera dal
   Coordinatore; sei scelte dell'utente, una alla volta (modello nostro
   con la misura prima, libreria subito e scatto con la nativa, foto

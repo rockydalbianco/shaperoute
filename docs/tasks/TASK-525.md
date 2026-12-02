@@ -1,9 +1,11 @@
 # TASK-525 — La traccia gialla sopra una foto, da condividere fuori dall'app
 
-**Stato**: Proposta · parte 0 chiusa il 2026-11-29 (tre scelte dell'utente)
-· il codice resta **in coda dopo i tre filoni** (scelta dell'utente del
-2026-11-28, «Sì, in coda»); ogni parte parte col via del Coordinatore sulla
-sua lista dei file
+**Stato**: Done · 2026-12-02 · #1758 (parte 0), #1773 (A), #1772
+(privacy), #1783 (B, con lo Sticker), #1824 (C) (documenti: questa) ·
+esito: la foto con la traccia gialla e lo Sticker trasparente si
+condividono fuori dall'app dalle proprie attività e dai post degli amici
+che lasciano acceso «Photos of my activities»; server al passo 30 (0092).
+Restano l'OTA (Coordinatore, col sì dell'utente) e la prova sul telefono.
 **Fase**: 5 · **Branch**: `docs/TASK-525-part-0` (questo file), poi
 `feat/TASK-525-a-track-photos-api`, `feat/TASK-525-b-track-photo-app`,
 `feat/TASK-525-c-friends-track-photo`, `docs/TASK-525-privacy`
@@ -157,4 +159,36 @@ Elenco di partenza, da confermare col Coordinatore parte per parte.
 
 ## Esito
 
-—
+Fatto il 2026-12-02, tutte le parti in `main`:
+
+- **0** (#1758): le tre scelte dell'utente del 2026-11-29, ADR-0422.
+- **A** (#1773): `users.track_photos` (migrazione `0092`, 0,025 s a
+  100.000 account), `GET/PUT /me/track-photos`, `track_photo` nei disegni.
+  Sul server col passo 30 del Coordinatore (601160d9), acceso per tutti.
+- **Privacy** (#1772): la frase approvata dall'utente il 2026-12-01
+  («Approvo così»), cinque lingue e sito, datata 1 dicembre 2026.
+- **B** (#1783): «Photo with track» in «Poster and video»
+  (`share/SharePost.tsx`), lo schermo `share/TrackPhotoSheet.tsx` con le
+  due schede **«Photo»** (`TrackPhoto.tsx`, 9:16) e **«Sticker»**
+  (`TrackSticker.tsx`, PNG a fondo trasparente da incollare in una Storia
+  di Instagram: aggiunta del 2026-12-02 dopo il sì dell'utente al mockup,
+  messa in B dal Coordinatore). Schermate approvate dall'utente.
+- **C** (#1824): la riga «Photo with track» nel foglietto «Share»
+  (`feed/PostShareSheet.tsx`) sui propri post e su quelli degli altri con
+  `track_photo`, col nome del proprietario (`trackPhotoOf` in
+  `feed/PostActions.tsx`); «Share» c'è anche senza i messaggi quando si
+  può fare la foto (scelta dell'utente del 2026-12-02, «Sì, mostralo»);
+  l'interruttore `settings/TrackPhotosRow.tsx` in «Settings» dopo «Links
+  to my posts». Schermate e frase approvate dall'utente.
+
+**Correzione al disegno tecnico**: la scheda dell'attività non usa il
+foglietto «Share» dei post ma `SharePostButton` → `share/SharePost.tsx`;
+per questo la voce delle proprie attività sta in «Poster and video», e la
+riga nel foglietto è arrivata con C (il run resta fatto al tocco).
+`trackPhotoFrame.ts` si chiama così perché `trackPhoto.ts` accanto a
+`TrackPhoto.tsx` si confonde su un disco che non distingue le maiuscole.
+
+**Restano**: l'OTA sulla 1.2.0 (Coordinatore, col sì dell'utente) e la
+prova sul telefono (una foto e uno Sticker in una Storia, l'interruttore
+spento da un altro account). Il ripensamento di «Poster and video» è
+TASK-529 (ADR-0425).

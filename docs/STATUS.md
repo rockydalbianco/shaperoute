@@ -30,6 +30,8 @@ Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
 dopo l'OTA 26: 450, 506, 486, 490 D, 297 C2, 479 D3.
 OTA di produzione e aggiornamenti del server in sospeso per task già Done:
 li tiene il Coordinatore (`AGENTI.md`, «L'albero»), col sì dell'utente.
+**TASK-525** (chiuso): dopo l'OTA, sul telefono una foto con la traccia e
+uno Sticker incollato in una Storia di Instagram.
 **TASK-294**: resta l'uscita su Google Play (test chiuso con 12 tester
 per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 **Le prove sul campo** (neve, volo, corsa vera): una riga per prova in
@@ -218,10 +220,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   pioggia e vento) #1766 pronta. In attesa: D (gruppi dopo 495 C2,
   attrezzatura dopo 486) ed E (righe di «Settings» dopo 523 C1 e 459 B).
   File: #1766 · `tasks/TASK-510.md`
-- **TASK-525 — La traccia gialla sopra una foto** (ADR-0422) · in coda
-  dopo i filoni, parte 0 fatta il 2026-11-29 (tre scelte dell'utente:
-  anche i post «Followers» degli amici, un interruttore per dire di no,
-  distanza e tempo sulla foto). File: — · `tasks/TASK-525.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

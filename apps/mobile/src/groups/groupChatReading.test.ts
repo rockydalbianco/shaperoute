@@ -18,7 +18,9 @@ import {
   openGroupChat,
   openGroupPage,
 } from "./groupDoor";
-import { inboxItems } from "./GroupChatRow";
+import { act, renderHook, waitFor } from "@testing-library/react-native";
+
+import { inboxItems, useGroupChats } from "./GroupChatRow";
 import {
   afterGroupNews,
   afterGroupPage,
@@ -154,4 +156,21 @@ test("the red number of «Messages» counts the group chats with news", () => {
   });
   const before = { unread: 1, requests: 0 };
   expect(withGroups(before)).toBe(before);
+});
+
+test("«Messages» reads the group chats again when a chat over it closes", async () => {
+  const fetchFn = jest.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+    Response.json(chats),
+  );
+  const { result } = await renderHook(() =>
+    useGroupChats("http://api", "tok", 0, { fetchFn, key: null }),
+  );
+  await waitFor(() => expect(result.current).not.toBeNull());
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+  // Read while open: its number is gone when it closes.
+  await act(async () => openGroupChat("g1"));
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+  await act(async () => closeGroupChat());
+  await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
+  expect(result.current).toEqual(chats.chats);
 });

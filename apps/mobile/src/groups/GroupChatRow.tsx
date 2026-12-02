@@ -10,7 +10,7 @@ import { countLabel } from "../messages/MessagesRow";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { GroupPicture } from "./GroupCard";
 import { fetchGroupChats } from "./groupChatApi";
-import { openGroupChat } from "./groupDoor";
+import { openGroupChat, useAskedGroup } from "./groupDoor";
 
 /** The side of a group's picture in the list, as a member's. */
 const PHOTO_SIDE = 48;
@@ -34,8 +34,10 @@ export function useGroupChats(
 ): GroupChat[] | null {
   const [held, setHeld] = useState<{ token: string; chats: GroupChat[] } | null>(null);
   const { fetchFn, key } = options;
+  // A chat read over the list: its number goes when it closes, read again.
+  const chatOpen = useAskedGroup()?.chat !== undefined;
   useEffect(() => {
-    if (apiUrl === null || token === null) {
+    if (apiUrl === null || token === null || chatOpen) {
       return;
     }
     let live = true;
@@ -47,7 +49,7 @@ export function useGroupChats(
     return () => {
       live = false;
     };
-  }, [apiUrl, fetchFn, key, token, visit]);
+  }, [apiUrl, chatOpen, fetchFn, key, token, visit]);
   return held !== null && held.token === token && apiUrl !== null ? held.chats : null;
 }
 

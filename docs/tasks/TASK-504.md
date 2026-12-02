@@ -1,8 +1,7 @@
 # TASK-504 — La corsa senza ridisegnare tutta l'app
 
-**Stato**: In corso — parte 0 fatta (misure, disegno, lista dei file); A
-in `main` (#1813, 2026-12-02); i file nuovi di B su
-`feat/TASK-504-b-live-run`, `App.tsx` al suo turno
+**Stato**: Done (2026-12-02) — parte 0 #1806, A #1813, B #1861; `MuW`
+non si ridisegna più durante la corsa (vedi «Esito»)
 **Fase**: 5 · **Branch**: `docs/TASK-504-part-0` (parte 0)
 **ADR**: nessuno nuovo (il disegno non cambia scelte scritte) · assegnata
 dal Coordinatore (fork 3), 2026-12-02
@@ -232,16 +231,16 @@ Nessun testo nuovo, nessun colore, nessuna scelta di prodotto.
 
 ## Criteri di accettazione
 
-- [ ] A: `climbM`, `unitTimesMs`, `lastKmS`, `splits` danno lo stesso
+- [x] A: `climbM`, `unitTimesMs`, `lastKmS`, `splits` danno lo stesso
       risultato del conto intero su tracce casuali cresciute punto per
       punto (con pause), in un test deterministico.
-- [ ] A: a 3.600 punti un punto nuovo costa a `lastKmS` + `splits` +
+- [x] A: a 3.600 punti un punto nuovo costa a `lastKmS` + `splits` +
       `climbM` meno di 0,2 ms in jest (oggi ~7 ms).
-- [ ] B: in un test, un punto GPS finto non ridisegna `MuW` (contatore di
+- [x] B: in un test, un punto GPS finto non ridisegna `MuW` (contatore di
       render del genitore fermo) e ridisegna mappa e pannello.
-- [ ] B: le prove `__tests__/App*.test.tsx` che toccano la corsa passano
+- [x] B: le prove `__tests__/App*.test.tsx` che toccano la corsa passano
       senza cambiare.
-- [ ] B: nel simulatore (turno del Coordinatore), con la stessa sonda
+- [x] B: nel simulatore (turno del Coordinatore), con la stessa sonda
       della parte 0, `MuW` scende a 0 ridisegni al secondo durante la
       corsa camminata.
 
@@ -269,6 +268,9 @@ apps/mobile/src/navigation/LiveRunDrivers.test.tsx  (nuovo)
 apps/mobile/src/navigation/LiveRunViews.tsx         (nuovo)
 ```
 
+Chiusura (PR docs): `docs/tasks/TASK-504.md`, `docs/STATUS.md` (esce la
+voce), `docs/archive/COMPLETATI.md` (una riga).
+
 Non tocca: `useFreeRun.ts`, `RunDashboard.tsx`,
 `modules/live-activity/**` (bozza #1798 di 528 B), `useNavigation.ts`,
 `useHeadingUpMap.ts`, `useCompass.ts`, `MapView.tsx`, `trackRecorder.ts`,
@@ -286,4 +288,28 @@ Non tocca: `useFreeRun.ts`, `RunDashboard.tsx`,
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-02: parte 0 #1806, A #1813, B #1861 (più un commit che fa
+leggere alla mappa solo `facing`, `turn` e `onTurned` del giro, non
+`shown`). A: un punto nuovo costa a `lastKmS` + `splits` + `climbM` circa
+5 µs a 3.600 punti (prima ~7 ms).
+
+Rimisura al simulatore (iPhone 17e, Expo Go `--no-dev --minify`, stessa
+sonda della parte 0, ultimi 60 s, mediana):
+
+| prova | prima: `MuW` | prima: ms per ridisegno | dopo: `MuW` | dopo: ms per punto |
+|---|---:|---:|---:|---:|
+| corta, «Map» | 1/s | 7,3 | 0 | 7,3 |
+| 1 h, «Map» | 1/s | 14,8 | 0 | 9,7 |
+| 2 h, «Map» | 1/s | 16,6 | 0 | 10,1 |
+| 1 h, «Data» | 1/s | 20,9 | 0 | 22,0 |
+| bussola, «Compass» | 34,4/s · ~248 ms JS/s | 6,5 | 0 | ~50 ms JS/s |
+
+Su «Compass» ora si ridisegnano la freccia (34/s × 0,9 ms), il motore
+della bussola (38/s × 0,3 ms) e la mappa (2,8/s); `MuW` 5–6 volte in tutta
+la corsa, all'avvio. Dati in `/Volumes/T9/Progetti/tmp/task504/misure`
+(`runs-b/`, `riepilogo-b.md`).
+
+**Seguito** (non di questo task): ciò che resta per punto è la scheda dei
+numeri, `RunCard` in `RunDashboard.tsx`: ~6–8 ms su «Map», 18,7 ms su
+«Data» a 1 h. Il file è della bozza #1798 (528 B); da riprendere quando
+#1798 è in `main`.

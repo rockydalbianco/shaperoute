@@ -72,11 +72,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   «Share», «Climb» quando c'è, sfondo e linea fra otto colori). A0 server
   e A (`tokens.ts`) aspettano il via del Coordinatore; B dopo 525 B
   (#1783). File: — · `tasks/TASK-529.md`
-- **TASK-504 — La corsa senza ridisegnare tutta l'app** (O3) · parte 0 chiusa
-  il 2026-12-02: ogni punto ridisegna `MuW` (7–21 ms), la bussola su «Compass»
-  34 volte al secondo. A (conti per somma) in `main` (#1813); B (stato fuori
-  da `MuW`) su `feat/TASK-504-b-live-run`, `App.tsx` al suo turno.
-  File: — · `tasks/TASK-504.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo

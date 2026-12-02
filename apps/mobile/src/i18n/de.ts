@@ -2060,6 +2060,115 @@ export const DE: Table = {
   "Hands on hips, draw big slow circles. Change direction halfway.":
     "Hände an die Hüften, große, langsame Kreise ziehen. Zur Halbzeit die Richtung wechseln.",
   // end of TASK-520 part B
+  // src/yoga/exercisesYoga.ts (TASK-531 part A: the yoga poses, approved by the user
+  // on 2026-12-02; Mountain, Chair, Dolphin, Boat and Fish are already above)
+  "Warrior I": "Krieger I",
+  "Warrior II": "Krieger II",
+  "Warrior III": "Krieger III",
+  "Reverse warrior": "Umgekehrter Krieger",
+  Triangle: "Dreieck",
+  "Extended side angle": "Gestreckter seitlicher Winkel",
+  Pyramid: "Pyramide",
+  "Low lunge": "Tiefer Ausfallschritt",
+  "High lunge": "Hoher Ausfallschritt",
+  Goddess: "Göttin",
+  Tree: "Baum",
+  Eagle: "Adler",
+  "Half moon": "Halbmond",
+  Dancer: "Tänzer",
+  Plank: "Brett",
+  "Low plank": "Tiefes Brett",
+  "Side plank": "Seitliches Brett",
+  Cobra: "Kobra",
+  "Upward dog": "Heraufschauender Hund",
+  Locust: "Heuschrecke",
+  Bow: "Bogen",
+  Camel: "Kamel",
+  "Puppy pose": "Welpenhaltung",
+  "Easy seat": "Einfacher Sitz",
+  Staff: "Stab",
+  "Head to knee": "Kopf zum Knie",
+  "Cow face": "Kuhgesicht",
+  Hero: "Held",
+  "Reverse table": "Umgekehrter Tisch",
+  "Happy baby": "Glückliches Baby",
+  "Reclined butterfly": "Liegender Schmetterling",
+  Crow: "Krähe",
+  "Stand tall, feet together, arms by your sides. Grow up through the top of your head.":
+    "Aufrecht stehen, Füße zusammen, Arme an den Seiten. Über den Scheitel nach oben wachsen.",
+  "Bend your knees as if sitting back on a chair. Reach your arms up.":
+    "Die Knie beugen, als würdest du dich auf einen Stuhl setzen. Die Arme nach oben strecken.",
+  "Step one foot back and bend your front knee. Hips face forward, arms up.":
+    "Einen Fuß zurückstellen und das vordere Knie beugen. Hüfte nach vorn, Arme hoch.",
+  "Feet wide, bend your front knee. Arms out level, look over your front hand.":
+    "Füße weit, das vordere Knie beugen. Arme waagerecht ausstrecken, über die vordere Hand schauen.",
+  "Stand on one leg and tip forward. Back leg and body in one line.":
+    "Auf einem Bein stehen und nach vorn kippen. Hinteres Bein und Körper in einer Linie.",
+  "From warrior II, slide your back hand down the back leg. Reach your front arm up and back.":
+    "Aus dem Krieger II die hintere Hand am hinteren Bein hinabgleiten lassen. Den vorderen Arm nach oben und hinten strecken.",
+  "Feet wide, both legs straight. Reach down to your front shin, other arm up.":
+    "Füße weit, beide Beine gestreckt. Zum vorderen Schienbein hinabreichen, den anderen Arm nach oben.",
+  "From warrior II, forearm on your front thigh. Reach your top arm over your ear.":
+    "Aus dem Krieger II den Unterarm auf den vorderen Oberschenkel legen. Den oberen Arm über das Ohr strecken.",
+  "Take a short step back, both legs straight. Fold over your front leg with a long back.":
+    "Einen kurzen Schritt zurück, beide Beine gestreckt. Mit langem Rücken über das vordere Bein beugen.",
+  "Front knee over the ankle, back knee on the floor. Lift your chest, arms up.":
+    "Vorderes Knie über dem Knöchel, hinteres Knie am Boden. Die Brust heben, Arme hoch.",
+  "Front knee bent, back leg straight, heel up. Reach your arms up.":
+    "Vorderes Knie gebeugt, hinteres Bein gestreckt, Ferse oben. Die Arme nach oben strecken.",
+  "Feet wide, toes out. Bend your knees over your toes, elbows bent, palms forward.":
+    "Füße weit, Zehen nach außen. Die Knie über die Zehen beugen, Ellbogen gebeugt, Handflächen nach vorn.",
+  "Stand on one leg, other foot on your calf or inner thigh, never on the knee. Hands together.":
+    "Auf einem Bein stehen, den anderen Fuß an die Wade oder die Innenseite des Oberschenkels, nie ans Knie. Hände zusammen.",
+  "Cross one thigh over the other and sink. Cross your arms, elbows up.":
+    "Einen Oberschenkel über den anderen kreuzen und sinken. Die Arme kreuzen, Ellbogen hoch.",
+  "Front hand on the floor, lift your back leg level. Open your chest to the side.":
+    "Vordere Hand am Boden, das hintere Bein waagerecht heben. Die Brust zur Seite öffnen.",
+  "Stand on one leg and hold the other foot behind you. Kick into your hand and tip forward.":
+    "Auf einem Bein stehen und den anderen Fuß hinter dir fassen. Den Fuß in die Hand drücken und nach vorn kippen.",
+  "Hands under your shoulders, body in one line from head to heels. Keep your belly firm.":
+    "Hände unter den Schultern, der Körper in einer Linie vom Kopf bis zu den Fersen. Den Bauch fest halten.",
+  "From plank, lower halfway down. Elbows close to your ribs.":
+    "Aus dem Brett halb absenken. Ellbogen nah an den Rippen.",
+  "From plank, turn onto one hand and the side of one foot. Top arm up.":
+    "Aus dem Brett auf eine Hand und die Außenkante eines Fußes drehen. Den oberen Arm nach oben.",
+  "Lie on your belly, hands under your shoulders. Lift your chest, elbows soft.":
+    "Auf den Bauch legen, Hände unter den Schultern. Die Brust heben, Ellbogen weich.",
+  "From your belly, press up with straight arms. Thighs off the floor, chest forward.":
+    "Aus der Bauchlage mit gestreckten Armen hochdrücken. Oberschenkel vom Boden, Brust nach vorn.",
+  "Lie on your belly, arms by your sides. Lift your chest, arms and legs.":
+    "Auf den Bauch legen, Arme an den Seiten. Brust, Arme und Beine heben.",
+  "Lie on your belly and hold both ankles. Kick into your hands to lift chest and thighs.":
+    "Auf den Bauch legen und beide Knöchel fassen. Die Füße in die Hände drücken, um Brust und Oberschenkel zu heben.",
+  "Kneel tall, hands on your lower back. Lift your chest and lean back gently.":
+    "Aufrecht knien, Hände am unteren Rücken. Die Brust heben und sanft zurücklehnen.",
+  "Forearms on the floor, hips up and back. Let your head hang between your arms.":
+    "Unterarme am Boden, Hüfte nach oben und hinten. Den Kopf zwischen den Armen hängen lassen.",
+  "On all fours, walk your hands forward. Hips over your knees, chest toward the floor.":
+    "Im Vierfüßlerstand die Hände nach vorn wandern lassen. Hüfte über den Knien, Brust zum Boden.",
+  "Sit cross-legged, hands on your knees. Sit tall, shoulders soft.":
+    "Im Schneidersitz sitzen, Hände auf den Knien. Aufrecht sitzen, Schultern weich.",
+  "Sit with your legs straight ahead, hands by your hips. Sit tall, toes up.":
+    "Mit gestreckten Beinen nach vorn sitzen, Hände neben der Hüfte. Aufrecht sitzen, Zehen hoch.",
+  "Sit, lean back and lift your legs. Arms forward, chest open.":
+    "Sitzen, zurücklehnen und die Beine heben. Arme nach vorn, Brust offen.",
+  "One leg straight, other foot against your inner thigh. Fold over the straight leg.":
+    "Ein Bein gestreckt, der andere Fuß an der Innenseite des Oberschenkels. Über das gestreckte Bein beugen.",
+  "Stack one knee over the other. One arm up, one down, hands meet behind your back.":
+    "Ein Knie über das andere legen. Ein Arm oben, einer unten, die Hände treffen sich hinter dem Rücken.",
+  "Kneel and sit back between your heels. Sit tall, hands on your thighs.":
+    "Knien und zwischen die Fersen zurücksetzen. Aufrecht sitzen, Hände auf den Oberschenkeln.",
+  "Sit, hands behind you, feet flat. Lift your hips level with your knees.":
+    "Sitzen, Hände hinter dir, Füße flach am Boden. Die Hüfte auf Kniehöhe heben.",
+  "On your back, hold the outsides of your feet. Knees wide, toward your armpits.":
+    "Auf dem Rücken die Außenseiten der Füße fassen. Knie weit, zu den Achseln.",
+  "On your back, soles together, knees fall open. Arms rest by your sides.":
+    "Auf dem Rücken, Fußsohlen aneinander, die Knie sinken nach außen. Die Arme ruhen an den Seiten.",
+  "On your back, forearms on the floor. Lift your chest; your weight stays on your forearms, not on your head.":
+    "Auf dem Rücken, Unterarme am Boden. Die Brust heben; das Gewicht bleibt auf den Unterarmen, nicht auf dem Kopf.",
+  "Squat, hands on the floor, knees on your upper arms. Tip forward until your feet lift.":
+    "In die Hocke gehen, Hände am Boden, Knie an den Oberarmen. Nach vorn kippen, bis die Füße abheben.",
+  // end of TASK-531 part A
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Ein guter Start in den Tag",
   "Wind down before sleep": "Vor dem Schlafen zur Ruhe kommen",

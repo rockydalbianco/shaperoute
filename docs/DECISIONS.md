@@ -658,8 +658,51 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
 - ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
 - ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
+- ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 
 ## Voci nuove
+
+## ADR-0367 — Il calcolo anticipato in Crea
+
+**Stato**: Attiva · 2026-12-02 · TASK-446 (P5 della prova dell'11-11,
+approvata dall'utente). Quattro **scelte dell'utente** (2026-12-02); il
+come deciso dall'agente su delega dell'utente; le liste dei file approvate
+dal Coordinatore.
+
+**Contesto**: al tocco di «Draw» il percorso si chiede solo allora: 4–7 s
+d'attesa nel simulatore col server sul Mac, di più sul server di
+produzione. Forma, distanza e partenza sono spesso scelte secondi prima.
+Il server calcola oggi 0–59 percorsi al giorno (letti dal Coordinatore,
+in parte traffico di prova), col tetto di ~8–9 al minuto (TASK-276).
+
+**Decisione**:
+- In Crea, **dopo che l'utente ha cambiato** forma, distanza o partenza in
+  quella visita, e dopo **1,5 s senza modifiche**, il percorso si chiede in
+  anticipo (`route/useEarlyRoute.ts`): come «Draw», sul telefono se la zona
+  c'è, altrimenti al server, dalla coda dell'app come richiesta
+  dell'utente. Prima di «Draw» non si vede niente. I valori con cui Crea si
+  apre non bastano: senza un cambio il calcolo partirebbe a ogni apertura.
+- Al tocco di «Draw» (`useRouteRequest`, `sameRequest`): pronto → subito;
+  ancora in corso → l'attesa continua da quando è partito, senza una
+  seconda richiesta. Il primo percorso subito e «Il primo resta A»
+  (ADR-0361) restano.
+- Un cambio annulla il calcolo in corso e lo dice al server (ADR-0032); gli
+  **ultimi 3** percorsi arrivati restano finché si è in Crea. Uscendo da
+  Crea si lasciano; con l'app dietro il calcolo in corso si ferma.
+- **Limiti solo nell'app**: uno alla volta per telefono, al massimo 5 per
+  visita a Crea; il server non cambia. Se i numeri crescono, un controllo
+  sul server in un task a parte.
+
+**Scartate**: un segno «percorso pronto» prima di «Draw» (l'utente ha
+preferito niente); il calcolo coi valori d'apertura (un percorso per ogni
+apertura dell'app); una priorità più bassa sul server per i calcoli
+anticipati (tocca il server, non serve ai numeri di oggi).
+
+**Conseguenze**: nel simulatore (2026-12-02) «Draw» dopo un calcolo
+finito mostra il percorso in 0,13–0,20 s invece di 4,4–6,7 s; con il
+calcolo ancora in corso in 1,2 s. Più calcoli sul server per chi prova più
+scelte prima di «Draw» (stima da 2 a 4 volte, molti annullati a metà).
+
 
 ## ADR-0428 — Gli sport d'acqua: vela, windsurf, kitesurf e surf, registrati in nodi, col vento sull'acqua
 

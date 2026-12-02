@@ -3814,6 +3814,13 @@ prima (`api/routes.ts` `onFirst`, `route/useRouteRequest.ts` `more`,
 `route/choices.ts` `withFirst`). Il primo percorso ha già la sua forma
 ideale sotto (TASK-442).
 
+**Il calcolo anticipato** (TASK-446, ADR-0367, scelte dell'utente): dopo
+che l'utente ha cambiato forma, distanza o partenza in Crea e per 1,5 s
+non cambia altro, il percorso si chiede già, senza mostrare niente. Al
+tocco di «Draw» è pronto, o l'attesa continua da dove era arrivata. Un
+cambio annulla il calcolo in corso; gli ultimi 3 percorsi restano finché
+si è in Crea. Al massimo 5 per visita, uno alla volta.
+
 **Dove la forma viene meglio** (TASK-234, ADR-0197, scelta dell'utente):
 quando l'API manda `better_distance_m`, sotto le tessere c'è un riquadro
 grigio come quello di un avviso, «This shape comes out better at about 8

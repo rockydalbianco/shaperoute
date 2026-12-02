@@ -11,9 +11,9 @@ Coordinatore dà il turno su `App.tsx`. La parte T è stata tolta
 dall'utente: la barra delle schede resta com'è. Parte F (Feed, Explore,
 Messaggi): parte 0 chiusa il 2026-12-02 (tre tavole approvate, lista dei
 file al Coordinatore); il codice nell'ordine che dà il Coordinatore: F1
-(Explore, #1834) in `main`; F2 (Feed, #1852) e F3a (Messaggi, #1868)
-approvate dall'utente sulle foto, le unisce il Coordinatore; poi F3b
-(dopo 495 E2). Parte G
+(Explore, #1834) in `main`; F2 (Feed, #1852), F3a (Messaggi, #1868) e
+F3b (l'elenco dei Messaggi, #1875) approvate dall'utente sulle foto, le
+unisce il Coordinatore. Parte G
 (fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
 tavole e i colori per sport approvati, lista dei file al Coordinatore).
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
@@ -441,10 +441,15 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
     `messages/BubbleColours.test.tsx` (`background` sul verde 4,5:1, il
     verde sulla pagina 3:1, in ogni tono e gradino) e
     `tabs/MessagesPage.test.tsx`; `messages/ChatMinor.test.tsx`, fuori lista,
-    approvato dal Coordinatore (si aspettava la bolla gialla). F3b,
-    dopo 495 E2: `messages/ConversationList.tsx` (la riga delle richieste
-    col quadratino `hue.orange`, le conversazioni in una card col volto di
-    `settingsGroup`). `messagesDoor.ts` (495 E2) non serve.
+    approvato dal Coordinatore (si aspettava la bolla gialla). F3b (#1875,
+    dopo 495 E2, fatta così): `messages/ConversationList.tsx` («Message
+    requests» è una riga in una card sua col volto di `settingsGroup`, il
+    quadratino pieno di `hue.orange` col segno a linea `mail-clock` nel
+    colore della pagina, poi il numero rosso e «›»; le conversazioni e le
+    chat dei gruppi in una card sola, una linea sottile fra due righe, anche
+    nella pagina delle richieste; nessuna card vuota quando non c'è niente).
+    Nuovo `messages/ConversationListStyle.test.tsx`. `GroupChatRow.tsx` e
+    `messagesDoor.ts` (495) non toccati.
 - **G — fine attività e pagine degli sport** (parte 0 chiusa il
   2026-12-02, scelte 22–26; tavole «Parte G» sul canvas, versione 22; lista
   dei file `out/stile-app/LISTA-FILE-PARTE-G.md`, l'ordine lo dà il
@@ -531,6 +536,7 @@ Coordinatore. Parte F1: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte F2: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte F3a: vedi «Parti» (con `messages/ChatMinor.test.tsx`,
 approvato dal Coordinatore); documenti: `docs/tasks/TASK-523.md`,
+`docs/UI.md`. Parte F3b: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Le altre parti: la lista esatta va al Coordinatore prima di
 ognuna.
 
@@ -616,3 +622,11 @@ ognuna.
   «Va bene Messaggi com'è nelle foto?» → «Sì, va bene». A campo vuoto
   «Send» resta verde ma spento, come prima restava grigio. Provato su un
   solo modello di iPhone.
+- 2026-12-02 — parte F3b (#1875), dopo 495 E2 (#1860): il file della lista
+  e un test nuovo. Foto nel simulatore in chiaro e in scuro con account di
+  prova su un'API locale, con una chat di gruppo e una richiesta in attesa:
+  la scheda Messaggi e la pagina delle richieste
+  (`out/stile-app/TASK-523-F3b-elenco-{scuro,chiaro}.jpg`): «Va bene
+  l'elenco dei Messaggi com'è nelle foto?» → «Sì, va bene». Nelle foto
+  «New message» è ancora quello di prima: F3a non era in `main` quando è
+  partito il ramo. Provato su un solo modello di iPhone.

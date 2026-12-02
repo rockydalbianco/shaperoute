@@ -6517,4 +6517,10 @@ verde, con parole e ora nel colore della pagina; quello che una bolla porta
 dell'altro restano neutre. «Send» è pieno dello stesso verde, spento finché
 il campo è vuoto. Il colore della pagina sul verde vale 4,5:1 e il verde
 sulla pagina 3:1, in ogni tono e gradino (`messages/BubbleColours.test.tsx`).
-L'elenco delle conversazioni è la parte F3b.
+Nell'elenco, come le Impostazioni dell'iPhone (parte F3b), «Message requests»
+è una riga in una card sua col volto di un gruppo delle Impostazioni: un
+quadratino pieno dell'arancione delle richieste del Profilo (`hue.orange`)
+con la busta a linea nel colore della pagina, poi il numero rosso e «›». Le
+conversazioni e le chat dei gruppi stanno in una card sola, una linea sottile
+fra due righe, anche nella pagina delle richieste; i numeri dei non letti
+restano rossi e, senza niente da mostrare, non c'è una card vuota.

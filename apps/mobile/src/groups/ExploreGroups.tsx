@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { loadSession } from "../account/sessionStore";
 import { t } from "../i18n";
+import { SportLine } from "../sportSigns/SportIcon";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
 import {
   color,
@@ -227,9 +228,14 @@ export function GroupSearch({
                 accessibilityState={{ checked: chosen }}
                 testID={`group-search-sport-${choice.activity}`}
               >
-                <Text style={[styles.chipText, chosen && styles.chosenText]}>
-                  {choice.emoji} {t(choice.name)}
-                </Text>
+                <SportLine
+                  activity={choice.activity}
+                  size={fontSize.body}
+                  tint={chosen ? color.background : color.text}
+                  textStyle={[styles.chipText, chosen && styles.chosenText]}
+                >
+                  {t(choice.name)}
+                </SportLine>
               </Tap>
             );
           })}

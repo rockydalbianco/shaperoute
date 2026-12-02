@@ -78,7 +78,10 @@ test("the items in use are chips; a retired one only when it is the tag's", asyn
   const fetchFn: jest.Mock = answers({ status: 200, body: list });
   await show(fetchFn);
   expect(await screen.findByText("From my gear")).toBeOnTheScreen();
-  expect(screen.getByText("👟 The red ones")).toBeOnTheScreen();
+  expect(screen.getByText("The red ones")).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("gear-icon-shoes", { includeHiddenElements: true }),
+  ).toBeTruthy();
   expect(screen.queryByTestId(`gear-tag-${HELMET?.id}`)).toBeNull();
 });
 

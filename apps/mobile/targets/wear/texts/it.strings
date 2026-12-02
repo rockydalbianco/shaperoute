@@ -1,0 +1,8 @@
+/* The Wear OS app's own texts (TASK-527, approved 2026-12-01, appendix A
+   of docs/tasks/TASK-527.md). The other texts are the Apple Watch's, read
+   from ../watch/<language>.lproj/Localizable.strings. */
+
+"Send a route from MuW on your phone" = "Invia un percorso da MuW sul telefono";
+"MuW uses your location and heart rate during a workout to guide you along your route and to record it." = "MuW usa la tua posizione e il tuo battito durante un allenamento per guidarti lungo il percorso e per registrarlo.";
+"Continue" = "Continua";
+"Recording your activity" = "Registrazione dell'attività in corso";

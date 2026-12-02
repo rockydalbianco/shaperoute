@@ -2562,7 +2562,7 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
 | `GET /me/drawings` | le proprie corse con un disegno, dalla più recente | `200` `{ "drawings": [MyDrawing, …] }` |
 | `GET /users/{public_id}/drawings` | una pagina dei disegni di un profilo che chi chiede può vedere | `200` `DrawingsPage`, o `404 http_error` |
 | `GET /drawings/{id}` | un disegno intero | `200` `DrawingDetail`, o `404 http_error` |
-| `GET /drawings/{id}/photos/{n}` | una foto del disegno | `200` `image/jpeg`, o `404 http_error` |
+| `GET /drawings/{id}/photos/{n}` | una foto del disegno; `?size=thumb` la sua miniatura (TASK-503) | `200` `image/jpeg`, o `404 http_error` |
 
 - **Chi lo vede** (`visibility`, ADR-0170, scelta dell'utente):
   - `everyone`: ogni iscritto;
@@ -2675,6 +2675,16 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
   chi lo vede, un posto vuoto è `404` «This drawing has no photo here.».
   Da TASK-394 ogni foto ha anche `outfit_tags`, i capi segnati sopra
   («Outfit tags»): `[]` se non ce ne sono.
+- **La miniatura** (TASK-503): aggiungendo `&size=thumb` all'`url` la
+  risposta è la stessa foto col **lato corto di 360 px** (quanto serve a
+  una cella di una griglia da tre su un telefono a 3×), mai ingrandita: una
+  foto già così piccola è la sua miniatura. `size=full`, o niente, è la
+  foto intera; un altro valore è `422`. Stessa regola di chi la vede, stesso
+  `Cache-Control`. La miniatura si fa con la foto; per le foto tenute prima
+  di TASK-503 si fa la prima volta che è chiesta, una per richiesta e al
+  più due insieme sul server: chi chiede mentre altre due si fanno riceve
+  la foto intera, e la miniatura si fa a una richiesta dopo. Un'API di
+  prima ignora `size` e risponde la foto intera: l'app la mostra lo stesso.
 - **Cosa vedono gli altri** (ADR-0330, al posto del taglio dei 200 m di
   ADR-0114): la traccia pulita della corsa **intera, partenza e arrivo
   compresi**, tenuta così nel database; senza orari, senza pause, senza

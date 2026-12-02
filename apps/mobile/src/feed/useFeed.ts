@@ -4,6 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sessionEnded } from "../account/messages";
 import { fetchFeed } from "../api/feed";
 import { useFollowsDoor } from "../social/followsDoor";
+import {
+  forgetSavedFeed,
+  reopenSavedFeed,
+  saveFeedPage,
+  savedFeedOf,
+  type SavedPage,
+} from "./savedFeed";
 
 /** What a tab of «Feed» has of the drawings the members publish. */
 export type FeedShown =
@@ -21,6 +28,9 @@ export type FeedShown =
       filtered?: boolean;
       /** The next page did not come: `more` asks again. */
       moreFailed?: boolean;
+      /** The page kept on the phone from before (TASK-502), until the one
+       * read now comes: no next page is read from it. */
+      saved?: boolean;
     }
   /** The first page did not come: the page offers to ask again. */
   | { kind: "failed" }
@@ -53,9 +63,28 @@ type Read = { token: string; shown: FeedShown };
 // again after a drawing on the map, and shows what it had without asking again.
 const kept = new Map<FeedFilter, Read>();
 
-/** Forgets the reads kept: for the tests. */
+/** Forgets the reads kept, and the pages on the phone: for the tests. */
 export function forgetFeed(): void {
   kept.clear();
+  forgetSavedFeed();
+}
+
+/** For tests: as if the app opened again, with the pages on the phone. */
+export function reopenFeed(): void {
+  kept.clear();
+  reopenSavedFeed();
+}
+
+/** A first page kept on the phone, as the tab shows it. */
+function savedShown(page: SavedPage): FeedShown {
+  return {
+    kind: "ready",
+    posts: page.posts,
+    next: null,
+    followsAnyone: page.followsAnyone,
+    filtered: page.filtered,
+    saved: true,
+  };
 }
 
 /**
@@ -64,6 +93,9 @@ export function forgetFeed(): void {
  * once the tab is on the screen (`active`). Each tab has its own read and its
  * own cursor, and a pull reads only its own. Without an account the feed is
  * off; when the first page does not come it has failed, and a pull asks again.
+ * The first page of the account is kept on the phone (TASK-502): the tab
+ * shows it at once, and in place of a failure, until the page read now
+ * comes; the account gone, it goes.
  */
 export function useFeed(
   active: boolean,
@@ -73,6 +105,7 @@ export function useFeed(
   const { apiUrl, account } = useFollowsDoor();
   const { state, sessionEnded: endSession } = account;
   const token = state.status === "signedIn" ? state.session.token : null;
+  const owner = state.status === "signedIn" ? state.session.user.id : null;
   const { fetchFn, key } = options;
   const [read, setRead] = useState<Read | null>(kept.get(filter) ?? null);
   const [refreshing, setRefreshing] = useState(false);
@@ -86,9 +119,21 @@ export function useFeed(
       kept.set(filter, read);
     }
   }, [filter, read]);
+  // The account has left the phone: its pages go with it.
+  const signedOut = state.status === "signedOut";
+  useEffect(() => {
+    if (signedOut) {
+      forgetSavedFeed();
+    }
+  }, [signedOut]);
+  // The page kept on the phone for this account, read once for it.
+  const savedView = useMemo(() => {
+    const page = owner === null ? null : savedFeedOf(owner, filter);
+    return page === null ? null : savedShown(page);
+  }, [owner, filter]);
 
   const first = useCallback(
-    (of: string, url: string, pull: boolean) => {
+    (of: string, url: string, pull: boolean, whose: number | null) => {
       const request = ++asking.current;
       loadingMore.current = false;
       askedFor.current = of;
@@ -101,16 +146,25 @@ export function useFeed(
         }
         setRefreshing(false);
         if (outcome.kind === "ok") {
+          const followsAnyone = outcome.value.follows_anyone;
+          const filtered = outcome.value.filter === filter;
           setRead({
             token: of,
             shown: {
               kind: "ready",
               posts: outcome.value.posts,
               next: outcome.value.next,
-              followsAnyone: outcome.value.follows_anyone,
-              filtered: outcome.value.filter === filter,
+              followsAnyone,
+              filtered,
             },
           });
+          if (whose !== null) {
+            saveFeedPage(whose, filter, {
+              posts: outcome.value.posts,
+              followsAnyone,
+              filtered,
+            });
+          }
           return;
         }
         if (sessionEnded(outcome)) {
@@ -118,9 +172,13 @@ export function useFeed(
           setRead({ token: of, shown: OFF });
           return;
         }
-        // A pull that did not come leaves what was there.
+        // A pull that did not come leaves what was there; so does the
+        // first read when the phone kept a page of this account.
+        const kept = whose === null ? null : savedFeedOf(whose, filter);
         setRead((was) =>
-          pull && was !== null && was.token === of ? was : { token: of, shown: FAILED },
+          pull && was !== null && was.token === of
+            ? was
+            : { token: of, shown: kept !== null ? savedShown(kept) : FAILED },
         );
       });
     },
@@ -134,14 +192,14 @@ export function useFeed(
     if (askedFor.current === token) {
       return;
     }
-    first(token, apiUrl, false);
-  }, [active, apiUrl, first, token]);
+    first(token, apiUrl, false, owner);
+  }, [active, apiUrl, first, owner, token]);
 
   const refresh = useCallback(() => {
     if (token !== null && apiUrl !== null) {
-      first(token, apiUrl, true);
+      first(token, apiUrl, true, owner);
     }
-  }, [apiUrl, first, token]);
+  }, [apiUrl, first, owner, token]);
 
   const more = useCallback(() => {
     if (
@@ -196,12 +254,13 @@ export function useFeed(
 
   const signedIn = token !== null && apiUrl !== null;
   // Nothing read for this account yet: the first page is on its way, or
-  // will be as soon as the tab is on the screen.
+  // will be as soon as the tab is on the screen; meanwhile the page kept on
+  // the phone, when there is one.
   const shown: FeedShown =
     token !== null && read !== null && read.token === token
       ? read.shown
       : signedIn && active
-        ? LOADING
+        ? (savedView ?? LOADING)
         : OFF;
   return useMemo(
     () => ({ shown, signedIn, refreshing, refresh, more }),

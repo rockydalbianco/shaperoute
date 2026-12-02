@@ -9,10 +9,11 @@ from __future__ import annotations
 import base64
 import io
 import json
+import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from argon2 import PasswordHasher
@@ -30,9 +31,12 @@ from shaperoute_api.drawing_photos import (
     MAX_UPLOADS_PER_MINUTE,
     NO_PHOTO,
     PHOTO_SIDE,
+    THUMB_SIDE,
     DrawingOrderRequestBody,
     DrawingPhotoRequestBody,
+    DrawingPhotos,
     fitted_jpeg,
+    thumb_jpeg,
 )
 from shaperoute_api.drawings import (
     MAX_PHOTOS,
@@ -588,3 +592,122 @@ def test_too_many_photos_in_a_minute_wait(client: TestClient) -> None:
     assert answer.status_code == 429
     assert code(answer) == "too_many_requests"
     assert int(answer.headers["retry-after"]) >= 1
+
+
+# --- The thumbnails (TASK-503) ---
+
+
+def test_a_thumbnail_has_its_shorter_side_at_360_px() -> None:
+    kept = fitted_jpeg(PHOTO)
+    thumb = opened(thumb_jpeg(kept.jpeg))
+    assert thumb.size == (480, THUMB_SIDE)
+    assert near(thumb.getpixel((5, 180)), RED)
+    assert near(thumb.getpixel((240, 180)), GREEN)
+    assert near(thumb.getpixel((475, 180)), BLUE)
+    upright = opened(thumb_jpeg(fitted_jpeg(file_of(bands((1200, 1600)))).jpeg))
+    assert upright.size == (THUMB_SIDE, 480)
+
+
+def test_a_photo_no_larger_than_a_thumbnail_is_its_own_thumbnail() -> None:
+    kept = fitted_jpeg(file_of(bands((300, 200)), "PNG"))
+    assert thumb_jpeg(kept.jpeg) == kept.jpeg
+
+
+def thumb_rows(database: Database) -> list[bytes | None]:
+    with database.connect() as conn:
+        rows = conn.execute("SELECT thumb FROM drawing_photos ORDER BY n").fetchall()
+    return [None if row["thumb"] is None else bytes(row["thumb"]) for row in rows]
+
+
+def test_the_thumbnail_is_made_with_the_photo_and_read_by_its_address(
+    client: TestClient, database: Database
+) -> None:
+    me = signed_up(client)
+    saved(client, me)
+    seen_by(client, me, "everyone")
+    url = put_photo(client, me, 1)["photos"][0]["url"]
+    (kept,) = thumb_rows(database)
+    assert kept is not None
+    them = other(client)
+    answer = client.get(f"{url}&size=thumb", headers=them)
+    assert answer.status_code == 200
+    assert answer.headers["content-type"] == "image/jpeg"
+    assert answer.headers["cache-control"] == CACHE_CONTROL
+    assert answer.content == kept
+    assert opened(answer.content).size == (480, THUMB_SIDE)
+    # Without `size`, or with `full`, the photo as before.
+    for full in (url, f"{url}&size=full"):
+        assert opened(client.get(full, headers=them).content).size == (PHOTO_SIDE, 810)
+    # A size the API does not know is refused, not guessed.
+    assert client.get(f"{url}&size=tiny", headers=them).status_code == 422
+
+
+def test_a_thumbnail_follows_who_can_see_the_drawing(client: TestClient) -> None:
+    me = signed_up(client)
+    saved(client, me)
+    seen_by(client, me, "followers")
+    url = put_photo(client, me, 1)["photos"][0]["url"]
+    answer = client.get(f"{url}&size=thumb", headers=other(client))
+    assert answer.status_code == 404
+    assert message(answer) == NO_DRAWING
+
+
+def forgotten_thumbs(database: Database) -> None:
+    """The photos as kept before TASK-503: without their thumbnail."""
+    with database.connect() as conn:
+        conn.execute("UPDATE drawing_photos SET thumb = NULL")
+
+
+def test_a_photo_kept_before_thumbnails_gets_one_the_first_time_asked(
+    client: TestClient, database: Database
+) -> None:
+    me = signed_up(client)
+    saved(client, me)
+    seen_by(client, me, "everyone")
+    put_photo(client, me, 1)
+    url = put_photo(client, me, 2)["photos"][1]["url"]
+    forgotten_thumbs(database)
+    answer = client.get(f"{url}&size=thumb", headers=me)
+    assert answer.status_code == 200
+    assert opened(answer.content).size == (480, THUMB_SIDE)
+    # Only the one asked for is made, and it is kept.
+    assert thumb_rows(database) == [None, answer.content]
+    assert client.get(f"{url}&size=thumb", headers=me).content == answer.content
+
+
+def test_while_others_are_made_the_photo_itself_comes_and_nothing_is_kept(
+    client: TestClient, database: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    me = signed_up(client)
+    saved(client, me)
+    seen_by(client, me, "everyone")
+    url = put_photo(client, me, 1)["photos"][0]["url"]
+    forgotten_thumbs(database)
+    busy = threading.BoundedSemaphore(1)
+    busy.acquire()
+    monkeypatch.setattr("shaperoute_api.drawing_photos._thumbs_now", busy)
+    answer = client.get(f"{url}&size=thumb", headers=me)
+    assert answer.status_code == 200
+    assert opened(answer.content).size == (PHOTO_SIDE, 810)
+    assert thumb_rows(database) == [None]
+
+
+def test_a_thumbnail_of_a_photo_replaced_meanwhile_is_not_kept(
+    client: TestClient, database: Database, wall: WallClock
+) -> None:
+    me = signed_up(client)
+    saved(client, me)
+    seen_by(client, me, "everyone")
+    mine = put_photo(client, me, 1)
+    forgotten_thumbs(database)
+    with database.connect() as conn:
+        row = conn.execute("SELECT jpeg, updated_at FROM drawing_photos").fetchone()
+    assert row is not None
+    # The photo changes between the read and the thumbnail kept.
+    wall.t += timedelta(minutes=1)
+    put_photo(client, me, 1, file_of(bands((900, 1200))))
+    forgotten_thumbs(database)
+    photos = DrawingPhotos(database, wall)
+    old = photos._thumb_of(UUID(mine["id"]), 1, bytes(row["jpeg"]), row["updated_at"])
+    assert opened(old).size == (480, THUMB_SIDE)
+    assert thumb_rows(database) == [None]

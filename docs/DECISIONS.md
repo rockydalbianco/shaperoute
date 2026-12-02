@@ -651,8 +651,64 @@ lasciando le righe d'indice.
 - ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
 - ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
 - ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
+- ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 
 ## Voci nuove
+
+## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
+
+**Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto
+dell'utente (parte 0, 2026-12-02); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-02 ha chiesto altri sport, «più corsi e
+posizioni», e sulla proposta dell'agente ha scelto di cominciare dallo
+yoga. Lo stretching (ADR-0415) ha 65 esercizi disegnati con una figura a
+dodici segmenti, categorie e routine da 3, 5 e 10 minuti; 18 di quegli
+esercizi sono già posizioni di yoga. Non esistono la voce «Yoga», i
+programmi a giorni, le sequenze senza pausa.
+
+**Decisione**:
+- **Yoga è uno sport a sé** (scelta dell'utente), accanto a Stretching nel
+  pannello degli sport, non un gruppo dentro Stretching. Gli esercizi sono
+  in comune: una posizione nuova serve a tutti e due.
+- **La barra** (scelta dell'utente, sullo schizzo): Home · Oggi · Pratica
+  · Explore · Profilo, cinque schede come in ADR-0421. I Corsi non hanno
+  una scheda: stanno dentro «Practice», nel selettore Practices · Courses
+  · Poses; il corso in corso compare in «Oggi». Le pratiche per Goals,
+  Time of day e Level.
+- **I corsi** (scelta dell'utente): nove per cominciare (TASK-531,
+  Allegato A), da 7 a 30 giorni, da 5 a 10 minuti al giorno. Un giorno
+  alla volta: il giorno dopo si apre quando quello prima è fatto; un
+  giorno saltato non azzera niente; un corso finito si può rifare. Quattro
+  corsi si mostrano anche in Stretching. Nessuna promessa medica.
+- **Le posizioni** (scelta dell'utente): 38 nuove (Allegato B), sette solo
+  nelle sessioni intense. Plow, Shoulder stand e Headstand restano fuori:
+  caricano il collo e una figura stilizzata non basta a insegnarle.
+- **I nomi** (scelta dell'utente): il nome comune grande e tradotto; il
+  nome sanscrito su una riga piccola nella sola pagina della posizione,
+  uguale in ogni lingua, solo dove esiste.
+- **Nessuna foto** (deciso dall'agente): una posizione resta una riga di
+  angoli per la figura di ADR-0415, circa 45 KB di sorgente per le 38.
+- **Le sequenze per ultime** (deciso dall'agente): il saluto al sole
+  chiede posizioni in catena senza «Get ready» in mezzo, cioè una modifica
+  allo schermo dello stretching; è la parte D, e il corso «Sun salutation»
+  esce con lei, segnato «Soon» fino ad allora.
+- **I testi** (deciso dall'agente, approvati dall'utente): un testo
+  inglese ha una sola traduzione, quindi l'equilibrio è «Balancing»
+  («Balance» è già «Bilancio») e la schiena riusa «Back care» («Back» è
+  già «Indietro»).
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A le
+  posizioni; B Yoga nel menu e la sua modalità; C i corsi; D le sequenze.
+
+**Conseguenze**: 28 testi nuovi (Allegato C), approvati; le righe «come
+si fa», i nomi sanscriti, i titoli dei giorni e le descrizioni dei corsi
+vanno all'utente prima della parte che li usa. Da verificare prima del
+codice: un'attività `yoga` sul server (forse una migrazione e un passo
+sul server, col sì dell'utente), se il progresso dei corsi sta nel nome
+della routine già salvato, come lo yoga si scrive in Salute. Nessuna
+dipendenza nuova. Gli sport d'acqua restano fuori: l'utente non li ha
+avviati. Schizzo: https://claude.ai/artifact/VpXyRQtHFsMT7XLAq3EBBH.
 
 ## ADR-0424, aggiunta B — I riquadri di «Data» nella Live Activity, anche senza percorso
 

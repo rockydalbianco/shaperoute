@@ -14,19 +14,34 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { NutritionSheet } from "./AddFoodSheet";
+import { AddFoodSheet, NutritionSheet } from "./AddFoodSheet";
+import { CookSteps } from "./CookSteps";
 import { DishFigure, dishLookOf, DishPill } from "./DishFigure";
-import { foodNameIn } from "./foodNames";
 import { type LocalDay, type Weekday, weekdayOf, WEEKDAYS } from "./localDay";
 import { MacroRings } from "./MacroRings";
 import { mealTitle } from "./MealCard";
-import { recipeVersion } from "./ownRecipes";
-import { type Meal, MEALS } from "./plan";
+import { INGREDIENTS_MAX, recipeVersion } from "./ownRecipes";
+import { type Meal, MEALS, type Portion } from "./plan";
 import { weekdayName } from "./PlanView";
 import { perServing, scaledPortions, SERVINGS } from "./recipeMath";
-import type { Recipe } from "./recipes";
+import { RecipeIngredient } from "./RecipeIngredient";
+import type { Recipe, RecipeGroup } from "./recipes";
 import { recipeTextIn } from "./recipeTexts";
-import { addRecipeToDay, addRecipeToPlan, useNutrition } from "./useNutrition";
+import {
+  addRecipeToDay,
+  addRecipeToPlan,
+  resetRecipe,
+  useNutrition,
+  writeRecipe,
+} from "./useNutrition";
+
+/** The meal «Add an ingredient» names on its sheet (AddFoodSheet.tsx asks
+ * for one): the one a dish of the group is most often eaten at. */
+const MEAL_OF: { readonly [G in RecipeGroup]: Meal } = {
+  breakfast: "breakfast",
+  main: "lunch",
+  snacks: "snacks",
+};
 
 type Props = {
   visible: boolean;
@@ -40,14 +55,19 @@ type Props = {
 /**
  * A recipe of MuW (TASK-489 part L, ADR-0397): its cover in the dish's
  * tint, what a serving holds (MacroRings.tsx), the ingredients for as many
- * servings as the user asks, and how to make it, a step a card. «Add to
+ * servings as the user asks, and how to make it, a step a card, or one at a
+ * time on the whole screen (CookSteps.tsx). «Add to
  * diary» and «Add to my plan» ask the meal (and the day of the week) and
  * write the ingredients of one serving, each as a food like any other: the
  * diary and the plan stay what they are, and every gram can be changed
  * there.
  *
- * The servings chosen here only say for how many the list is read: nothing
- * is kept. Changing the recipe itself comes with RecipeIngredient.tsx.
+ * The recipe can be changed (the user's addition of 2026-11-27): other
+ * grams, an ingredient taken out or one added from the app's foods
+ * (RecipeIngredient.tsx, AddFoodSheet.tsx). Each change is written at once
+ * as the user's version, kept on this phone and marked «Changed by you»;
+ * «Back to MuW's recipe» forgets it. The servings alone only say for how
+ * many the list is read: they are kept when an ingredient changes.
  */
 export function RecipeSheet({ visible, recipe, today, onClose }: Props) {
   return (
@@ -73,14 +93,16 @@ function Body({
   onClose: () => void;
 }) {
   const language = useLanguage();
-  const { ownRecipes } = useNutrition();
-  const { version } = recipeVersion(recipe, ownRecipes);
+  const { ownRecipes, ownFoods } = useNutrition();
+  const { version, changed } = recipeVersion(recipe, ownRecipes);
   const text = recipeTextIn(recipe, language);
   const look = dishLookOf(recipe.id);
   const [servings, setServings] = useState(version.servings);
   const [asking, setAsking] = useState<Asking | null>(null);
   const [weekday, setWeekday] = useState<Weekday>(weekdayOf(today));
   const [added, setAdded] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [cooking, setCooking] = useState(false);
 
   // A serving is the same whatever the list is read for.
   const numbers = perServing(version.ingredients, version.servings);
@@ -92,6 +114,16 @@ function Body({
       ? [t("Cooking: {minutes} min", { minutes: String(recipe.cookMin) })]
       : []),
   ];
+
+  /** The list as it is read now, with `next` ingredients, is the user's. */
+  function write(next: readonly Portion[]) {
+    writeRecipe(recipe.id, { servings, ingredients: next });
+  }
+
+  function back() {
+    resetRecipe(recipe.id);
+    setServings(recipe.servings);
+  }
 
   function ask(what: Asking) {
     setAdded(false);
@@ -166,21 +198,65 @@ function Body({
         </View>
 
         <View style={styles.block}>
-          <Text style={styles.heading} accessibilityRole="header">
-            {t("Ingredients")}
+          <View style={styles.line}>
+            <Text style={styles.heading} accessibilityRole="header">
+              {t("Ingredients")}
+            </Text>
+            {changed && (
+              <Text style={styles.changed} testID="recipe-changed">
+                {t("Changed by you")}
+              </Text>
+            )}
+          </View>
+          <Text style={styles.small}>
+            {t("Tap an ingredient to change its grams: the numbers follow.")}
           </Text>
           <View style={styles.card}>
             {ingredients.map((portion, index) => (
               <View
                 key={`${portion.food.key}-${index}`}
-                style={[styles.row, index > 0 && styles.rowBelow]}
-                testID={`recipe-ingredient-${index}`}
+                style={index > 0 && styles.rowBelow}
               >
-                <Text style={styles.food}>{foodNameIn(portion.food, language)}</Text>
-                <Text style={styles.grams}>{`${portion.grams} g`}</Text>
+                <RecipeIngredient
+                  portion={portion}
+                  index={index}
+                  language={language}
+                  onGrams={(grams) =>
+                    write(
+                      ingredients.map((kept, at) =>
+                        at === index ? { ...kept, grams } : kept,
+                      ),
+                    )
+                  }
+                  onRemove={
+                    ingredients.length > 1
+                      ? () => write(ingredients.filter((_, at) => at !== index))
+                      : undefined
+                  }
+                />
               </View>
             ))}
           </View>
+          {ingredients.length < INGREDIENTS_MAX && (
+            <Tap
+              style={styles.link}
+              onPress={() => setAdding(true)}
+              accessibilityRole="button"
+              testID="recipe-add-ingredient"
+            >
+              <Text style={styles.linkText}>{t("Add an ingredient")}</Text>
+            </Tap>
+          )}
+          {changed && (
+            <Tap
+              style={styles.link}
+              onPress={back}
+              accessibilityRole="button"
+              testID="recipe-back-to-muw"
+            >
+              <Text style={styles.linkText}>{t("Back to MuW's recipe")}</Text>
+            </Tap>
+          )}
           <Text style={styles.small}>
             {t("Salt, herbs and spices are in the steps: they are not counted.")}
           </Text>
@@ -201,6 +277,15 @@ function Body({
             </View>
           ))}
         </View>
+
+        <Tap
+          style={[gymStyles.button, styles.cook]}
+          onPress={() => setCooking(true)}
+          accessibilityRole="button"
+          testID="recipe-cook"
+        >
+          <Text style={gymStyles.buttonText}>{t("Cook step by step")}</Text>
+        </Tap>
 
         <Text style={styles.small}>
           {t("Check the ingredients if you have an allergy or an intolerance.")}
@@ -293,6 +378,24 @@ function Body({
           )}
         </Text>
       </ScrollView>
+      <AddFoodSheet
+        visible={adding}
+        meal={MEAL_OF[recipe.group]}
+        ownFoods={ownFoods.foods}
+        language={language}
+        onPortion={(portion) => {
+          write([...ingredients, portion]);
+          setAdding(false);
+        }}
+        onRemove={() => setAdding(false)}
+        onClose={() => setAdding(false)}
+      />
+      <CookSteps
+        visible={cooking}
+        name={text.name}
+        steps={text.steps}
+        onClose={() => setCooking(false)}
+      />
     </>
   );
 }
@@ -417,25 +520,26 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surfaceRaised,
   },
-  row: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: space.sm,
-    paddingVertical: space.md,
-  },
   rowBelow: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: color.hairline,
   },
-  food: {
-    ...font.body,
-    flexShrink: 1,
-    color: color.text,
-  },
-  grams: {
-    ...font.body,
+  changed: {
+    ...font.small,
     color: color.textMuted,
+  },
+  link: {
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    alignSelf: "flex-start",
+  },
+  linkText: {
+    ...font.body,
+    color: color.text,
+    textDecorationLine: "underline",
+  },
+  cook: {
+    flex: 0,
   },
   step: {
     flexDirection: "row",

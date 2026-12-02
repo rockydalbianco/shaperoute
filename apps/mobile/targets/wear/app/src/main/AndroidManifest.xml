@@ -41,6 +41,20 @@
             </intent-filter>
         </activity>
 
+        <!-- What the phone keeps for the watch, also with the app closed
+             (part B3): routes, favorites, settings. -->
+        <service
+            android:name=".PhoneListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/muw/userinfo/"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".WorkoutService"
             android:exported="false"

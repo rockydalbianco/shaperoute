@@ -30,12 +30,13 @@ import java.util.UUID
  * - transferUserInfo → a urgent data item, delivered also later;
  * - getApplicationContext → the watch's data item on CONTEXT;
  * - getIsPaired / getIsWatchAppInstalled → connected nodes / the capability;
- * - the files (getQueuedFiles, dequeueFile) come with part B3.
+ * - getQueuedFiles / dequeueFile → WearFiles, kept by WearFilesService
+ *   also with the app closed (part B3), event «WatchFileReceived».
  *
  * Messages and user infos heard while the app runs become the same events
  * («WatchReceiveMessage», «WatchUserInfoReceived»,
- * «WatchApplicationContextReceived»). Hearing them with the app closed is
- * part B3 (a WearableListenerService).
+ * «WatchApplicationContextReceived»). The watch's files are heard with the
+ * app closed too (part B3).
  */
 class WearLinkModule : Module() {
     private val context: Context
@@ -50,12 +51,14 @@ class WearLinkModule : Module() {
         Events(EVENT_MESSAGE, EVENT_CONTEXT, EVENT_USER_INFO, EVENT_FILE)
 
         OnCreate {
+            WearFiles.onKept = { entry -> sendEvent(EVENT_FILE, entry) }
             Wearable.getNodeClient(context).localNode.addOnSuccessListener { localNode = it.id }
             Wearable.getMessageClient(context).addListener(messages)
             Wearable.getDataClient(context).addListener(data)
         }
 
         OnDestroy {
+            WearFiles.onKept = null
             appContext.reactContext?.let {
                 Wearable.getMessageClient(it).removeListener(messages)
                 Wearable.getDataClient(it).removeListener(data)
@@ -130,10 +133,10 @@ class WearLinkModule : Module() {
                 .addOnCompleteListener { task -> promise.resolve(task.isSuccessful && task.result.nodes.isNotEmpty()) }
         }
 
-        // The watch's files (a finished workout) come with part B3.
-        AsyncFunction("getQueuedFiles") { emptyMap<String, Any?>() }
+        // The watch's files (a finished workout), kept also with the app closed.
+        AsyncFunction("getQueuedFiles") { WearFiles.queued(context) }
 
-        Function("dequeueFile") { _: List<String> -> }
+        AsyncFunction("dequeueFile") { ids: List<String> -> WearFiles.dequeue(context, ids) }
     }
 
     /** The reachable watch nodes that have MuW. */

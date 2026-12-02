@@ -6,6 +6,7 @@ anteprima e «Describe your video»; in produzione con l'OTA del 2026-11-10
 salvo l'elefante (#1066), che esce con il prossimo OTA di produzione dal
 Coordinatore. Resta fuori dal task la pagina dei crediti del sito
 (TASK-237), con il testo qui sotto.
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `docs/TASK-408-video-editor` (documenti); il
 codice `feat/TASK-408-b-…`
 **Dipende da**: TASK-351 (il video con la mappa sotto, i tre stili, il 3D

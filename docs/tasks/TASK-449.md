@@ -3,9 +3,9 @@
 **Stato**: Done · 2026-11-26 · in «Draw» la forma scelta e il contorno di
 un'immagine tracciata stanno su un pezzo di mappa vera attorno alla
 partenza e crescono coi km; in `main` (#1598 parte 0, #1593 A, #1627 B),
-ciò che si vede approvato dall'utente sugli screenshot. Restano l'OTA di
-produzione (Coordinatore, col sì dell'utente), la prova con una foto vera
-sul canale preview e l'occhio sul telefono («Cosa resta», in fondo).
+ciò che si vede approvato dall'utente sugli screenshot. Uscito con l'OTA 27 e con
+l'OTA 28 (2026-12-01, sulla 1.2.0). Restano la prova con una foto vera e
+l'occhio sul telefono («Cosa resta», in fondo).
 **Fase**: 5 · **Branch**: parte 0 `docs/TASK-449-part-0`; parte A
 `feat/TASK-449-a-live-preview`; parte B `feat/TASK-449-b-picture-preview`;
 chiusura `docs/TASK-449-done`
@@ -235,13 +235,13 @@ Documenti (PR di soli documenti): `docs/tasks/TASK-449.md`,
 
 ## Cosa resta
 
-- **OTA di produzione**: del Coordinatore, col sì dell'utente. Solo JS/TS,
-  l'impronta iOS resta `5e1b5ce5`.
-- **Foto vera: da provare sul preview.** Sull'app di prova, prima dell'OTA
-  di produzione: «Image», una foto dalla libreria, e sotto la sua anteprima
+- **OTA di produzione**: **fatto**. A e B sono uscite con l'OTA 27 e sono
+  dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02).
+- **Foto vera: da provare sul telefono.** La prova sul preview prima
+  dell'OTA non risulta scritta da nessuna parte: «Image», una foto dalla libreria, e sotto la sua anteprima
   il pezzo di mappa col contorno tracciato; a penna alzata con una foto che
   ha pezzi.
-- **L'occhio sul telefono** dopo l'OTA: «Draw» con una forma, − e + tenuti
+- **L'occhio sul telefono**: «Draw» con una forma, − e + tenuti
   premuti (la sagoma cresce, la mappa si allontana a scatti e non resta
   vuota), una partenza cercata lontano, senza rete (la sagoma resta sul
   fondo scuro).

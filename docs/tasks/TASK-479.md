@@ -788,6 +788,25 @@ foto all'utente prima):
 - **F4b**: il Feed nell'app, solo dopo F4a sul server (passo del
   Coordinatore, sì dell'utente) e la privacy online.
 
+**Esito di F4** (2026-12-02, F completa nel codice; resta l'OTA sulla
+1.2.0 e la prova sul telefono):
+- **F4a** #1811 (server, `activities.py`, `drawings.py`, shared-types
+  `postFlight.ts` e tre fixture) sul server col passo 31 (225cd916);
+  privacy #1815 online («Privacy» del 2 dicembre 2026, frase approvata
+  dall'utente in 5 lingue).
+- **F4b-1** #1842 (Feed): linea nei colori del vario, un punto per ogni
+  termica, i numeri in riquadri come distanza e tempo, la riga del
+  punteggio XC; foto all'utente e sue scelte del 2026-12-02 dopo le prime
+  foto: «Termiche più visibili», «Numeri in riquadri», Commento e
+  Condividi come in ogni post (c'erano già). Nessun testo nuovo.
+- **F4b-2** #1854 (invio): `postRequestOf` aggiunge `flight_numbers` a un
+  volo salvato che ha la sua copia su questo telefono; `SharePost.tsx`
+  non è cambiato.
+- Deciso dall'agente su delega dell'utente: il `vario` nel post (al più
+  120 valori a passi di distanza) e il campo nelle liste di post
+  (`drawings.py`), lista approvata dal Coordinatore; vedi la nota F4
+  dell'aggiunta F di ADR-0388.
+
 ### Parte G — Live
 
 Task e boe sulla pagina `site/live/` e sulla mappa di chi segue nell'app;

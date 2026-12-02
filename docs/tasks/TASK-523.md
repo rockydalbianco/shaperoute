@@ -10,7 +10,9 @@ riquadro collegato in `App.tsx`) è pronta in locale e parte quando il
 Coordinatore dà il turno su `App.tsx`. La parte T è stata tolta
 dall'utente: la barra delle schede resta com'è. Parte F (Feed, Explore,
 Messaggi): parte 0 chiusa il 2026-12-02 (tre tavole approvate, lista dei
-file al Coordinatore); il codice nell'ordine che dà il Coordinatore. Poi G.
+file al Coordinatore); il codice nell'ordine che dà il Coordinatore: F1
+(Explore, #1834) approvata dall'utente sulle foto, la unisce il
+Coordinatore; poi F2, F3a, F3b. Poi G.
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
@@ -354,17 +356,25 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
   e in chiaro. Nessun testo nuovo, nessun token nuovo. Lista dei file per
   il Coordinatore: `out/stile-app/LISTA-FILE-PARTE-F.md` nel checkout
   principale; l'ordine e la divisione in PR li decide lui. Proposta:
-  - **F1 — Explore** (file liberi): nuovi `explore/ExploreHero.tsx` (il
-    riquadro ciano: `HeroCard`, `CountUp`, forme di `ui/outlines` con
-    `game/ShapeOutline`) e `explore/MatchRing.tsx` (l'anellino della
-    somiglianza, da `nutrition/Ring`), coi loro test; cambiati
-    `explore/ExploreScreen.tsx`, `ExploreTools.tsx` (la card «CITY», la
-    città scelta piena), `RouteCard.tsx` (l'anello al posto della capsula
-    «97%»), `AskLine.tsx` (il quadratino) e, solo per l'etichetta con
-    `SectionHeader`, `NearbyTowns.tsx`, `RecommendedRow.tsx`,
-    `FartherAway.tsx`, `CityExamples.tsx`, `CityWords.tsx`,
-    `AskForRoute.tsx`, `groups/ExploreGroups.tsx`. `route/NearYou.tsx` non
-    è della scheda Explore (è del Disegno) e non si tocca.
+  - **F1 — Explore** (#1834): nuovi `explore/ExploreHero.tsx` (il
+    riquadro ciano: `HeroCard`, i due numeri con `CountUp` dentro la frase
+    tradotta, tre figure gialle — cuore, stella, onda — che la penna
+    traccia una dopo l'altra con `game/ShapeOutline`; nel tono chiaro il
+    giallo non regge 3:1 sul velo e sta su una linea `onAccent`), il suo
+    test e `explore/ExploreColours.test.ts` (i contrasti in ogni tono e
+    gradino). Cambiati `explore/ExploreScreen.tsx` (il riquadro in testa
+    alla lista al posto di titolo e sottotitolo fissi; «NEAR YOU» e «NEAR
+    {city}» con `SectionHeader`; `Cascade`), `ExploreTools.tsx` («CITY»
+    con `SectionHeader`, la città scelta piena di ciano col segno
+    `inkOnFilled`), `RouteCard.tsx` (l'anellino ciano di `nutrition/Ring`
+    dentro la capsula di vetro di 469, prima del «%»; `MatchRing.tsx` non
+    è servito), `AskLine.tsx` (quadratino pieno ciano, freccia nel cerchio
+    ciano), `ExploreSearch.tsx` (la lente ciano) e, solo per l'etichetta,
+    `NearbyTowns.tsx`, `RecommendedRow.tsx`, `FartherAway.tsx`,
+    `CityExamples.tsx`, `CityWords.tsx`, `AskForRoute.tsx`,
+    `groups/ExploreGroups.tsx`. In più, col via del Coordinatore,
+    `ui/glassRaise.test.tsx` (di 469: solo il colore atteso di «Near me»
+    scelto). `route/NearYou.tsx` (del Disegno) non è toccato.
   - **F2 — Feed**: `feed/AddToFeed.tsx` (il «+»), `liveShare/LivesRow.tsx`
     («Plan a live»), `groupRuns/GroupRunsRow.tsx` (le uscite),
     `feed/SummaryBoxes.tsx` (i tre numeri, anche nella pagina del post),
@@ -437,7 +447,8 @@ Parte 0: `docs/tasks/TASK-523.md`. Parte A: vedi «Parti» (A1 tre file in
 in `route/` e `screens/` più le tre PNG di `type`, D2 `App.tsx`); documenti:
 `docs/tasks/TASK-523.md`, `docs/UI.md`. Parte 0 di F:
 `docs/tasks/TASK-523.md`; il codice di F: vedi «Parti», con l'ordine del
-Coordinatore. Le altre parti: la lista esatta va al Coordinatore prima di
+Coordinatore. Parte F1: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
+`docs/UI.md`. Le altre parti: la lista esatta va al Coordinatore prima di
 ognuna.
 
 ## Registro
@@ -487,3 +498,11 @@ ognuna.
   file al Coordinatore (`out/stile-app/LISTA-FILE-PARTE-F.md`). Nessun
   codice. Lo schizzo è disegnato a mano sui colori veri dei token, non è
   una foto dell'app.
+- 2026-12-02 — parte F1 (#1834): file approvati dal Coordinatore, una PR
+  sola (`glassRaise.test.tsx` in più col suo via). Foto nel simulatore in
+  chiaro e in scuro, partenza in Piazza del Duomo, catalogo di prova
+  (`out/stile-app/shots/TASK-523-F1-explore-{scuro,chiaro}.jpg`): «Va bene
+  Explore com'è nelle foto?» → «Sì, va bene». Provato su un solo modello di
+  iPhone, senza account e senza la ricerca delle città (nessuna chiave sul
+  Mac): «Ask for a route» e le etichette più in basso, le figure che si
+  tracciano e i numeri che contano verificati solo nei test.

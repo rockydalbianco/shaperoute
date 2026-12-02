@@ -1,5 +1,6 @@
 import fixture from "@shaperoute/shared-types/fixtures/activities.json";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import type { Activity } from "../api/activities";
@@ -214,6 +215,11 @@ test("the target is the number the user writes, with what is left of it", async 
   await fireEvent.press(screen.getByTestId("target-save"));
   expect(loadSettings().target).toBe(2000);
   expect(screen.getByText("My daily target 2000 (set by you)")).toBeOnTheScreen();
+  // In Italian the line is longer than the card: the name takes a second
+  // line and «Left» stays whole (seen in the simulator, 2026-12-02).
+  expect(
+    StyleSheet.flatten(screen.getByTestId("diary-target-name").props.style).flexShrink,
+  ).toBe(1);
   expect(screen.getByTestId("diary-left")).toHaveTextContent("Left 2000");
 
   await addFood("lunch", "pasta cooked", PASTA, "180");

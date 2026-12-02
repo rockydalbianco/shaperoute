@@ -1,6 +1,7 @@
 # TASK-522 — La A a penna alzata senza punta
 
 **Stato**: Done · **Coordinatore**: fork 3 · 2026-11-27 · ADR-0418
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 
 **Esito**: #1696 in `main` (`b2a6ff46`). A penna alzata la A tonda ha la
 punta e la Q tonda l'anello; le parole chiuse sono le stesse punto per

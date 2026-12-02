@@ -90,6 +90,9 @@ export function NutritionSheet({ visible, onClose, testID, children }: FrameProp
 type Props = {
   visible: boolean;
   meal: Meal;
+  /** What the sheet is called over its search; left out, «Add to» the
+   * meal. A recipe gives its own (TASK-489 part L): «Add an ingredient». */
+  title?: string;
   /** A portion already written: the sheet opens on its grams, with «Remove». */
   portion?: Portion | null;
   ownFoods: readonly Food[];
@@ -127,6 +130,7 @@ type Step =
 
 function Body({
   meal,
+  title,
   portion,
   ownFoods,
   language,
@@ -253,7 +257,7 @@ function Body({
     <View style={styles.step}>
       <View style={styles.head}>
         <Text style={styles.title} accessibilityRole="header">
-          {t(ADD_TO[meal])}
+          {title ?? t(ADD_TO[meal])}
         </Text>
         <Pressable
           style={styles.close}

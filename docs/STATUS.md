@@ -31,8 +31,15 @@ dopo l'OTA 26: 450, 506, 486, 490 D, 297 C2, 479 D3.
 OTA di produzione e aggiornamenti del server in sospeso per task già Done:
 li tiene il Coordinatore (`AGENTI.md`, «L'albero»), col sì dell'utente.
 **Usciti con l'OTA 28** (2026-12-01, sulla 1.2.0; visto su EAS il
-2026-12-02): 448, 449, 451, 509, 512, 518, 519. Resta solo la prova
-dell'utente sul telefono, coi passi nel task file di ciascuno.
+2026-12-02): 448, 449, 451, 509, 512, 518, 519; e, già Done con
+l'OTA in sospeso, 343, 408 D2, 410 E, 442, 455 E, 459, 475, 476, 478, 488,
+490–493, 496, 497, 499, 500, 505, 506, 508, 520, 522. Dove non è già
+fatta, resta la prova dell'utente sul telefono, coi passi nel task file.
+**Usciti con l'OTA 29** (2026-12-02, da `225cd916`, sulla 1.2.0; visto su
+EAS): 503 B–D, 520 G, 523 D ed E, 525 B e C, 528 A, 510 C, 479 F3c e F4a,
+504 A. Resta la prova dell'utente sul telefono. Non nel 29: 526 A3 (#1828).
+**TASK-525** (chiuso, uscito con l'OTA 29): sul telefono una foto con la
+traccia e uno Sticker incollato in una Storia di Instagram.
 **TASK-294**: resta l'uscita su Google Play (test chiuso con 12 tester
 per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 **Le prove sul campo** (neve, volo, corsa vera): una riga per prova in
@@ -48,6 +55,9 @@ acceso, la richiesta come prima.
 **TASK-410** (chiuso): la prima corsa vera col meteo sul server (una
 query in sola lettura dell'utente, `tasks/TASK-410.md`) e, dopo l'OTA,
 la card «Weather» sul telefono.
+**TASK-469** (chiuso): con la 1.2.0 su un telefono vero, uno sguardo al
+vetro di barra, header e fogli, anche con «Aumenta contrasto», e alle
+schede di sci e allenamento (`tasks/TASK-469.md`, «Cosa resta»).
 
 ## In lavorazione
 
@@ -73,18 +83,28 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo
   466 E, C dopo 479 F. File: — · `tasks/TASK-526.md`
-- **TASK-527 — L'app per Wear OS** · ADR-0423; parte 0 chiusa il
-  2026-12-01 (come l'Apple Watch, quattro dipendenze sì, build Android sua
-  dopo il taglio nativo, mappa solo linea, prove nell'emulatore). A0/A1
-  aspettano il via del Coordinatore. File: — · `tasks/TASK-527.md`
+- **TASK-527 — L'app per Wear OS** · ADR-0423; codice completo il
+  2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
+  effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
+  dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
+- **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parte 0 chiusa
+  il 2026-12-02 (Yoga voce a sé nel menu sport, nove corsi a giorni, 38
+  posizioni nuove, nome sanscrito in piccolo, schizzo e 28 testi
+  approvati). A–D aspettano la lista dei file e il via del Coordinatore.
+  File: — · `tasks/TASK-531.md`
+- **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
+  ADR-0428; parte 0 chiusa il 2026-12-02 (i quattro insieme, registrati, in
+  nodi; «Today» + «Spots»; vento a 10 m e mappa degli spot; la vela disegna
+  dopo; schizzo e 18 testi approvati). Filone nuovo: ordine e lista dei
+  file dal Coordinatore. File: — · `tasks/TASK-533.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`
 - **TASK-489 — «Alimentazione»: diario dei pasti e bilancio delle calorie** ·
-  ADR-0397; A1–J e la privacy in `main`, spente (`NUTRITION_ON`). In
-  sessioni loro: K1 (peso) e L (ricette, #1678 e #1686 in `main`). Build
-  nativa successiva: G2, C2b, accensione. File: `nutrition/*`,
-  `activities/RunEnd.tsx`, `gym/GymEnd.tsx` · `tasks/TASK-489.md`
+  ADR-0397; A1–L e la privacy in `main`, spente (`NUTRITION_ON`).
+  Accensione senza Salute né lettore di codici: bozza #1849, aspetta il sì
+  dell'utente. M («Fotografa il cibo») in una sessione sua: misura del
+  modello. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
 - **TASK-521 — «Explore»: revisione a occhio e 3000 disegni nuovi** ·
   ADR-0416; 499 tolti e 3120 nuovi tenuti a occhio (4782 percorsi) in #1685,
   verde, **da unire solo con la 1.2.0 sui telefoni** (gli id cambiano; #1664
@@ -135,9 +155,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   `tasks/TASK-397.md`
 - **TASK-479 — Il parapendio completo, strumento di volo** (ADR-0388) ·
   A1, B1–B3, C, D1–D6, D6b, E1–E3, H1, H2 in `main`; E2b #1711 al
-  Coordinatore. **F**: parte 0 chiusa il 2026-11-28 (6 scelte e testi
-  dell'utente, A2: Feed in 2D), ora F1 → F2 → F3 → F4a → F4b; G ferma.
-  File: — · `tasks/TASK-479.md`
+  Coordinatore. **F** completa nel codice (F4a sul server, passo 31;
+  F4b #1842, #1854): restano l'OTA sulla 1.2.0 e la prova sul telefono;
+  G ferma. File: — · `tasks/TASK-479.md`
 - **TASK-467 — Il punteggio del sonno MuW, da pubblicare** · parte 0 chiusa
   (scelte e testi dell'utente, 2026-11-11); poi A (calcolo sul telefono),
   B (post), C (nativa, dopo la 1.1.0). File: — · `tasks/TASK-467.md`
@@ -176,30 +196,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   riepilogo dopo 511 B, frase di privacy, E. File: — ·
   `tasks/TASK-466.md`
 
-- **TASK-469 — Il look Liquid Glass** (ADR-0383) · «Capsula»: A1 barra di
-  vetro (#1219) e A2 segmenti che scivolano (#1225) in produzione con
-  l'OTA 14; A3 pista di vetro (#1276) e A4a chip (#1290) in produzione al
-  più tardi con l'OTA 17; A4b e A4c card (#1333, #1344) con l'OTA 20; A5
-  cerchi dell'header e A5b header che scorre con l'OTA 21; A5c (Profilo,
-  sci, #1391) e A6 gruppi di Impostazioni (#1403) con l'OTA 22; A6b account
-  (#1407) con l'OTA 23; A7a fogli, A7b isola, A5c-2 Feed, A7c-1 chip con
-  l'OTA 24; A7c-2 chip degli sport (#1494), A7c-3 chip della palestra
-  (#1509) e la correzione dell'header sopra le pagine (#1534, difetto di
-  A5b) con l'OTA 25. Poi A7c-4 (chip del volo). Parte B avviata
-  dall'utente il 2026-11-24: piano B0–B4 nel task file, la dipendenza
-  (B1) col suo sì e nel taglio nativo. B1 (#1557) e B2 (#1562, la barra
-  galleggia solo col vetro vero: scelta dell'utente del 2026-11-26) sono
-  bozze ferme fino al taglio nativo. A7c-4 (#1624) in `main` dal
-  2026-11-26: la parte A è finita. B3 (#1614, #1617) e B4 (#1620, #1621)
-  in bozza; nella prova la barra e i fogli non tengono 4,5:1: la barra
-  velata è da misurare, i fogli sono fermi. 2026-11-27: col vetro velato
-  barra, header e fogli tengono 4,5:1 nel simulatore; l'utente approva
-  la barra e dice avanti coi fogli, tutti o nessuno (#1620 in `main`,
-  gli altri quindici nella #1647). Sera del 2026-11-27: tutta la parte B
-  in `main` per il taglio nativo (#1557, #1562, #1614, #1617, #1621);
-  restano il telefono vero e le date di build e OTA. File: — ·
-  `tasks/TASK-469.md`
-
 - **TASK-482 — Il link di un post apre l'app** (ADR-0391) · B2 e A in
   produzione (OTA 21), provate dall'utente; C: i due file `.well-known`
   online. D (link verificati in `app.json`): bozza #1461, da unire solo al
@@ -216,15 +212,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-11-26: A e A2 sul server (passo 22); privacy online (#1561, sito
   c33f3920); B in `main` (#1560), esce con l'OTA; A3 «Delete group» #1629
   (merge col sì dell'utente). Poi C (uscite), D (Explore e push), E chat.
-- **TASK-510 — Emoji al posto delle icone, secondo giro** · A (sport), B
-  e B2 (palestra, profilo, piano) in `main`; C (meteo coi colori per tipo,
-  pioggia e vento) #1766 pronta. In attesa: D (gruppi dopo 495 C2,
-  attrezzatura dopo 486) ed E (righe di «Settings» dopo 523 C1 e 459 B).
-  File: #1766 · `tasks/TASK-510.md`
-- **TASK-525 — La traccia gialla sopra una foto** (ADR-0422) · in coda
-  dopo i filoni, parte 0 fatta il 2026-11-29 (tre scelte dell'utente:
-  anche i post «Followers» degli amici, un interruttore per dire di no,
-  distanza e tempo sulla foto). File: — · `tasks/TASK-525.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

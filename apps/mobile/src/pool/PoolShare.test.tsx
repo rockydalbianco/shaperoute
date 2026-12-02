@@ -139,11 +139,11 @@ test("without a key nor a post, the tile has no lengths and nothing is asked", a
 
 test("none of a run's: results, emoji, video, Strava; nothing of a run's kept", async () => {
   await show();
-  for (const words of ["Results", "Add emoji", "Export video", "Style", "Music"]) {
+  for (const words of ["Poster", "Video", "Colour", "Numbers", "Emoji", "Music"]) {
     expect(screen.queryByText(words)).toBeNull();
   }
   expect(screen.queryByText(/Strava/)).toBeNull();
-  await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Share" }));
   await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
   expect(keepPost).not.toHaveBeenCalled();
 });

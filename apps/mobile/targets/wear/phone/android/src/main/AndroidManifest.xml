@@ -1,1 +1,19 @@
-<manifest />
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone's side of the Wear OS link (TASK-527): merged into the app
+     only with the Wear build. The service keeps the watch's files (a
+     finished workout) also with the app closed (part B3). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service
+            android:name="app.getmuw.wearlink.WearFilesService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/muw/file/"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

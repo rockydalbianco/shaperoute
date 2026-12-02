@@ -1,5 +1,6 @@
 import type { LatLon } from "@shaperoute/shared-types";
 import { act, renderHook } from "@testing-library/react-native";
+import { Platform } from "react-native";
 
 import {
   controlRun,
@@ -326,6 +327,32 @@ test("an old state, of a workout before this screen, is left out", () => {
   expect(watchSavesWorkout()).toBe(false);
   session.end();
   stop();
+});
+
+test("on Android the phone writes the workout: no watch link today, a Wear OS watch later (TASK-527)", () => {
+  const os = Platform.OS;
+  jest.replaceProperty(Platform, "OS", "android");
+  try {
+    // Today: no link on Android, so the watch never records; as before.
+    const session = beginRun();
+    skipCountdown();
+    expect(watchSavesWorkout()).toBe(false);
+    session.end();
+    clearRun();
+    jest.setSystemTime(NOW + 7_200_000);
+
+    // With a Wear OS watch recording, the phone still writes Health Connect.
+    const link = fakeLink();
+    const followed = follow(link);
+    const run = beginRun();
+    skipCountdown();
+    link.hear(watchState("running"));
+    expect(watchSavesWorkout()).toBe(false);
+    run.end();
+    followed.stop();
+  } finally {
+    jest.replaceProperty(Platform, "OS", os);
+  }
 });
 
 test("the phone does not write the workout the watch recorded, until the next run", () => {

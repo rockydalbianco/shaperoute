@@ -12,6 +12,7 @@ import { HowWeCalculate } from "./HowWeCalculate";
 import { type LocalDay, localDayOf } from "./localDay";
 import { NutritionWelcome } from "./NutritionWelcome";
 import { PlanView } from "./PlanView";
+import { RecipesView } from "./RecipesView";
 import { useNutrition } from "./useNutrition";
 
 type Props = {
@@ -23,8 +24,9 @@ type Props = {
  * «Nutrition» (TASK-489 part B, ADR-0397): the page where the user writes
  * what they eat and sees its calories. The first time it shows its door
  * (NutritionWelcome.tsx, part J), with «Before you start» as its second
- * step, and nothing else; after it, two views: «Diary», what
- * was eaten on a day, and «My plan», the week the user wrote. One line
+ * step, and nothing else; after it, three views: «Diary», what
+ * was eaten on a day, «My plan», the week the user wrote, and «Recipes»,
+ * the dishes MuW wrote (RecipesView.tsx, part L). One line
  * stays at the bottom: every number is an estimate, and MuW gives no diets;
  * «How we calculate» says where the numbers come from.
  *
@@ -38,7 +40,7 @@ export function NutritionPage({ today }: Props) {
   const underHeader = useUnderHeader();
   const barRoom = useTabBarRoom();
   const { settings } = useNutrition();
-  const [view, setView] = useState<"diary" | "plan">("diary");
+  const [view, setView] = useState<"diary" | "plan" | "recipes">("diary");
   const [how, setHow] = useState(false);
   // The door (part J): the first time, and again from «How it works». It
   // stays until its last step, though the rules are read on the way.
@@ -63,11 +65,15 @@ export function NutritionPage({ today }: Props) {
             options={[
               { value: "diary", label: t("Diary") },
               { value: "plan", label: t("My plan") },
+              { value: "recipes", label: t("Recipes") },
             ]}
             value={view}
             onChange={setView}
+            oneLine
           />
-          {view === "diary" ? <DiaryView today={day} /> : <PlanView today={day} />}
+          {view === "diary" && <DiaryView today={day} />}
+          {view === "plan" && <PlanView today={day} />}
+          {view === "recipes" && <RecipesView today={day} />}
           <View>
             <Text style={styles.small}>
               {t("Estimates only. MuW does not provide diets or medical advice.")}

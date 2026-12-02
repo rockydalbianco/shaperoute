@@ -192,10 +192,16 @@ SAME_ROUTES_AS: dict[str, str] = {
     "71c18b07221b": "030243086cea",  # every route but a swim
     "be0cdba04cc4": "da3da1914fdf",  # the swims
     "6dffc96ddaf5": "f01152178efe",  # the app's paddling examples
+    # TASK-532: the round R, B, D and the block A, B, D, O, Q, R say it too
+    # (ADR-0427); every route of the proof drawn the same, the paddling
+    # examples' fingerprint not moved. The words with the pen up and one of
+    # them are kept apart (`kept_engine`, PEN_LETTERS_3).
+    "09d89aaba640": "71c18b07221b",  # every route but a swim
+    "d92a2a5f3401": "be0cdba04cc4",  # the swims
     # TASK-447: the shapes that weigh their whiskers look for a clean route
     # (ADR-0368). Runs, walks and rides are drawn anew (no line for them);
     # the swims draw the same, and the paddling keeps its fingerprint.
-    "b564f05924c6": "be0cdba04cc4",  # the swims
+    "ad566e4cc2c6": "d92a2a5f3401",  # the swims
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those
@@ -203,22 +209,33 @@ SAME_ROUTES_AS: dict[str, str] = {
 # apart (`kept_engine`) and those kept before are drawn again, while every
 # other route keeps its fingerprint (SAME_ROUTES_AS).
 PEN_LETTERS = "+L2"
+# TASK-532 (ADR-0427): the round R, B, D and the block A, B, D, O, Q, R say it
+# too. A word with one of them is drawn otherwise once more, also one kept
+# under PEN_LETTERS for its A or its Q («AMORE»): it takes a mark of its own,
+# while a word whose only letters with a `pen` are those of TASK-522 keeps
+# PEN_LETTERS and its routes.
+PEN_LETTERS_3 = "+L3"
+FIRST_PEN_LETTERS = {"round": frozenset("AQ")}
 
 
 def kept_engine(request: object, engine: str) -> str:
     """The fingerprint a route of `request` is kept by, with `engine` the
     one of every other route: a word written with the pen up with a letter
-    that has its `pen` (TASK-522) adds PEN_LETTERS, so a route of it kept
-    before is not found and is drawn again (the files here, the rows of
+    that has its `pen` adds PEN_LETTERS (TASK-522) or, with a letter that
+    has it since TASK-532, PEN_LETTERS_3, so a route of it kept before is
+    not found and is drawn again (the files here, the rows of
     route_archive)."""
     if not isinstance(request, RouteRequest) or not request.pen_up:
         return engine
     if request.word is None:
         return engine  # a shape in pieces: no letters
     alphabet = STYLES[request.style][0]
-    if any(alphabet[c].pen for c in request.word if c in alphabet):
+    pens = {c for c in request.word if c in alphabet and alphabet[c].pen}
+    if not pens:
+        return engine
+    if pens <= FIRST_PEN_LETTERS.get(request.style, frozenset()):
         return engine + PEN_LETTERS
-    return engine
+    return engine + PEN_LETTERS_3
 
 
 def same_routes_as(fingerprint: str, aliases: dict[str, str] | None = None) -> str:

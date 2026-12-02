@@ -3293,6 +3293,13 @@ export const ES: Table = {
     "MuW no puede leer tu sueño. Permítelo en la app Salud: tu perfil › Apps › MuW.",
   "Stop sharing@@sleep": "Dejar de compartir",
 
+  // src/share/TrackPhotoSheet.tsx, src/share/SharePost.tsx (TASK-525)
+  "Photo with track": "Foto con recorrido",
+  "Change photo": "Cambiar foto",
+  Sticker: "Sticker",
+  "Tap Copy, then paste it on your photo in an Instagram Story.":
+    "Toca Copiar y luego pégalo sobre tu foto en una historia de Instagram.",
+
   // src/sports/alpinism.ts, src/mountain/climbNotice.ts (TASK-463 part B, approved by the user on 2026-11-12)
   Mountaineering: "Alpinismo",
   "No shapes up a mountain: MuW records your day.":

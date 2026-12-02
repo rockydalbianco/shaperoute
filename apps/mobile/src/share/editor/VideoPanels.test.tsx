@@ -1,24 +1,17 @@
 import type { LatLon } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { EditVideoSheet } from "./EditVideoSheet";
-import { POST_RESULTS, type PostRun } from "./postRun";
-import { FIRST_EDIT, type VideoEdit } from "./videoEdit";
-import { videoScene } from "./videoScene";
+import type { PostRun } from "../postRun";
+import { FIRST_EDIT, type VideoEdit } from "../videoEdit";
+import { VideoPanel, type VideoTool } from "./VideoPanels";
 
 jest.mock("react-native-webview");
-jest.mock("./myImage", () => ({
-  ...jest.requireActual<typeof import("./myImage")>("./myImage"),
+jest.mock("../myImage", () => ({
+  ...jest.requireActual<typeof import("../myImage")>("../myImage"),
   myImageUri: jest.fn(() => null),
   pickMyImage: jest.fn(),
   removeMyImage: jest.fn(),
 }));
-
-const METRICS = {
-  frame: { x: 0, y: 0, width: 390, height: 844 },
-  insets: { top: 47, left: 0, right: 0, bottom: 34 },
-};
 
 /** A straight line north, a point every 50 m. */
 function north(metres: number): LatLon[] {
@@ -37,71 +30,58 @@ const RUN: PostRun = {
 };
 
 async function shown(
-  onChange = jest.fn(),
-  onClose = jest.fn(),
+  tool: VideoTool,
   edit: VideoEdit = FIRST_EDIT,
+  onChange = jest.fn(),
 ) {
-  await render(
-    <SafeAreaProvider initialMetrics={METRICS}>
-      <EditVideoSheet
-        visible
-        run={RUN}
-        edit={edit}
-        onChange={onChange}
-        onClose={onClose}
-        sceneOf={(next) => videoScene(RUN, POST_RESULTS, [], next.style, next)}
-      />
-    </SafeAreaProvider>,
-  );
-  return { onChange, onClose };
+  await render(<VideoPanel tool={tool} run={RUN} edit={edit} onChange={onChange} />);
+  return onChange;
 }
 
-describe("EditVideoSheet (TASK-408 C1)", () => {
-  it("shows the video's rows, as the board: style, character, line colour, the two emoji rows", async () => {
-    await shown();
-    expect(screen.getByRole("header", { name: "Edit video" })).toBeOnTheScreen();
-    for (const label of [
-      "Style",
-      "Character",
-      "Line colour",
-      "Emoji",
-      "Along the way",
-      "At the end",
-    ]) {
-      expect(screen.getByText(label)).toBeOnTheScreen();
-    }
-    expect(screen.getByRole("radio", { name: "Night" })).toBeChecked();
-    expect(screen.getByRole("radio", { name: "No animal" })).toBeChecked();
+describe("the video's panels (TASK-529 part B3, the rows of TASK-408 C1)", () => {
+  it("has the line's colour in «Colour», yellow when the post opens", async () => {
+    const onChange = await shown("colour");
+    expect(screen.getByText("Line colour")).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: "Yellow" })).toBeChecked();
-    expect(screen.getByTestId("along-none")).toBeChecked();
-    expect(screen.getByTestId("end-none")).toBeChecked();
-  });
-
-  it("tells each choice at once, the rest as it was", async () => {
-    const { onChange } = await shown();
     await fireEvent.press(screen.getByRole("radio", { name: "Pink" }));
     expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, line: "pink" });
-    await fireEvent.press(screen.getByTestId("along-⭐"));
-    expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, along: "⭐" });
-    await fireEvent.press(screen.getByTestId("end-🎆"));
-    expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, end: "🎆" });
-    await fireEvent.press(screen.getByRole("radio", { name: "Horse" }));
-    expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, character: "horse" });
+  });
+
+  it("has the look and the scenes in «Style», «Night» when the post opens", async () => {
+    const onChange = await shown("style");
+    expect(screen.getByText("Style")).toBeOnTheScreen();
+    expect(screen.getByText("Scenes")).toBeOnTheScreen();
+    expect(screen.getByRole("radio", { name: "Night" })).toBeChecked();
+    // Nothing of the other panels.
+    expect(screen.queryByText("Character")).toBeNull();
+    expect(screen.queryByText("Line colour")).toBeNull();
     await fireEvent.press(screen.getByRole("radio", { name: "3D" }));
     expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, style: "3d" });
   });
 
-  it("closes on «Done»", async () => {
-    const { onClose } = await shown();
-    await fireEvent.press(screen.getByTestId("edit-video-done"));
-    expect(onClose).toHaveBeenCalledTimes(1);
+  it("has the animals in «Character», none when the post opens", async () => {
+    const onChange = await shown("character");
+    expect(screen.getByRole("radio", { name: "No animal" })).toBeChecked();
+    await fireEvent.press(screen.getByRole("radio", { name: "Horse" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, character: "horse" });
+  });
+
+  it("has the emoji along the way and at the end in «Emoji», none when the post opens", async () => {
+    const onChange = await shown("emoji");
+    expect(screen.getByText("Along the way")).toBeOnTheScreen();
+    expect(screen.getByText("At the end")).toBeOnTheScreen();
+    expect(screen.getByTestId("along-none")).toBeChecked();
+    expect(screen.getByTestId("end-none")).toBeChecked();
+    await fireEvent.press(screen.getByTestId("along-⭐"));
+    expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, along: "⭐" });
+    await fireEvent.press(screen.getByTestId("end-🎆"));
+    expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, end: "🎆" });
   });
 });
 
-describe("EditVideoSheet, the scenes (TASK-408 C2)", () => {
+describe("the video's «Style», the scenes (TASK-408 C2)", () => {
   it("shows the three scenes in order, the opening off and the whole drawing at the end, as before", async () => {
-    await shown();
-    expect(screen.getByText("Scenes")).toBeOnTheScreen();
+    await shown("style");
     expect(screen.getByRole("switch", { name: "Opening" })).not.toBeChecked();
     expect(screen.getByRole("switch", { name: "The route" })).toBeChecked();
     expect(screen.getByRole("switch", { name: "Ending" })).toBeChecked();
@@ -112,7 +92,7 @@ describe("EditVideoSheet, the scenes (TASK-408 C2)", () => {
   });
 
   it("turns a scene on and off, and moves it left or right", async () => {
-    const { onChange } = await shown();
+    const onChange = await shown("style");
     await fireEvent.press(screen.getByTestId("scene-opening"));
     expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, off: [] });
     await fireEvent.press(screen.getByTestId("scene-ending"));
@@ -131,20 +111,16 @@ describe("EditVideoSheet, the scenes (TASK-408 C2)", () => {
   });
 
   it("keeps the last scene on, and says so", async () => {
-    const onChange = jest.fn();
-    await shown(onChange, jest.fn(), { ...FIRST_EDIT, off: ["opening", "route"] });
+    const edit = { ...FIRST_EDIT, off: ["opening", "route"] } as VideoEdit;
+    const onChange = await shown("style", edit);
     expect(screen.getByText("At least one scene stays on.")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("scene-ending"));
-    expect(onChange).toHaveBeenLastCalledWith({
-      ...FIRST_EDIT,
-      off: ["opening", "route"],
-    });
+    expect(onChange).toHaveBeenLastCalledWith(edit);
   });
 
   it("chooses what the opening shows and how it gives way, with the opening on", async () => {
-    const onChange = jest.fn();
     const open = { ...FIRST_EDIT, off: [] };
-    await shown(onChange, jest.fn(), open);
+    const onChange = await shown("style", open);
     expect(screen.getByTestId("opening-drawing")).toBeChecked();
     expect(screen.getByTestId("cut-fade")).toBeChecked();
     await fireEvent.press(screen.getByRole("radio", { name: "Title" }));
@@ -154,35 +130,32 @@ describe("EditVideoSheet, the scenes (TASK-408 C2)", () => {
   });
 
   it("chooses the ending", async () => {
-    const { onChange } = await shown();
+    const onChange = await shown("style");
     await fireEvent.press(screen.getByRole("radio", { name: "All three" }));
     expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, ending: "all" });
   });
 
   it("hides the ending's choices with the ending off", async () => {
-    await shown(jest.fn(), jest.fn(), { ...FIRST_EDIT, off: ["ending"] });
+    await shown("style", { ...FIRST_EDIT, off: ["ending"] });
     expect(screen.getByText("Scenes")).toBeOnTheScreen();
     expect(screen.queryByTestId("ending-drawing")).toBeNull();
   });
-});
 
-describe("EditVideoSheet, the camera of the route (TASK-408 C2b)", () => {
   it("offers no camera on the other styles", async () => {
-    await shown();
+    await shown("style");
     expect(screen.getByText("Scenes")).toBeOnTheScreen();
     expect(screen.queryByTestId("camera-behind")).toBeNull();
   });
 
   it("offers no camera on «3D» with the route off", async () => {
-    await shown(jest.fn(), jest.fn(), { ...FIRST_EDIT, style: "3d", off: ["route"] });
+    await shown("style", { ...FIRST_EDIT, style: "3d", off: ["route"] });
     expect(screen.getByText("Scenes")).toBeOnTheScreen();
     expect(screen.queryByTestId("camera-behind")).toBeNull();
   });
 
   it("chooses the camera behind the animal, around the run as before, or the line from above", async () => {
-    const onChange = jest.fn();
     const threeD = { ...FIRST_EDIT, style: "3d" as const };
-    await shown(onChange, jest.fn(), threeD);
+    const onChange = await shown("style", threeD);
     expect(screen.getByTestId("camera-around")).toBeChecked();
     await fireEvent.press(screen.getByRole("radio", { name: "Camera behind" }));
     expect(onChange).toHaveBeenLastCalledWith({ ...threeD, camera: "behind" });
@@ -191,8 +164,8 @@ describe("EditVideoSheet, the camera of the route (TASK-408 C2b)", () => {
   });
 });
 
-describe("EditVideoSheet, with the runner's own image (TASK-417)", () => {
-  const myImage = jest.requireMock<typeof import("./myImage")>("./myImage");
+describe("the video's «Character», with the runner's own image (TASK-417)", () => {
+  const myImage = jest.requireMock<typeof import("../myImage")>("../myImage");
 
   beforeEach(() => {
     jest.mocked(myImage.myImageUri).mockReturnValue(null);
@@ -201,7 +174,7 @@ describe("EditVideoSheet, with the runner's own image (TASK-417)", () => {
   });
 
   it("offers «My image» after «No animal»: empty, it opens the ways to one, and where it stays", async () => {
-    const { onChange } = await shown();
+    const onChange = await shown("character");
     const tile = screen.getByRole("radio", { name: "My image" });
     expect(tile).not.toBeChecked();
     expect(screen.queryByText("Choose a photo")).toBeNull();
@@ -221,7 +194,7 @@ describe("EditVideoSheet, with the runner's own image (TASK-417)", () => {
     jest
       .mocked(myImage.pickMyImage)
       .mockResolvedValueOnce({ kind: "picked", uri: "file:///app/my-image.jpg" });
-    const { onChange } = await shown();
+    const onChange = await shown("character");
     await fireEvent.press(screen.getByRole("radio", { name: "My image" }));
     await fireEvent.press(screen.getByRole("button", { name: "Take a photo" }));
     expect(myImage.pickMyImage).toHaveBeenCalledWith("camera");
@@ -230,7 +203,7 @@ describe("EditVideoSheet, with the runner's own image (TASK-417)", () => {
 
   it("says so when the image cannot be read, and chooses nothing", async () => {
     jest.mocked(myImage.pickMyImage).mockResolvedValueOnce({ kind: "unreadable" });
-    const { onChange } = await shown();
+    const onChange = await shown("character");
     await fireEvent.press(screen.getByRole("radio", { name: "My image" }));
     await fireEvent.press(screen.getByRole("button", { name: "Choose a photo" }));
     expect(myImage.pickMyImage).toHaveBeenCalledWith("library");
@@ -242,7 +215,7 @@ describe("EditVideoSheet, with the runner's own image (TASK-417)", () => {
 
   it("chooses an image kept from before at once", async () => {
     jest.mocked(myImage.myImageUri).mockReturnValue("file:///app/my-image.gif");
-    const { onChange } = await shown();
+    const onChange = await shown("character");
     await fireEvent.press(screen.getByRole("radio", { name: "My image" }));
     expect(onChange).toHaveBeenLastCalledWith({ ...FIRST_EDIT, character: "my_image" });
     expect(screen.queryByText("Choose a photo")).toBeNull();
@@ -250,10 +223,7 @@ describe("EditVideoSheet, with the runner's own image (TASK-417)", () => {
 
   it("opens the ways again with the image chosen, and takes it off when asked", async () => {
     jest.mocked(myImage.myImageUri).mockReturnValue("file:///app/my-image.gif");
-    const { onChange } = await shown(jest.fn(), jest.fn(), {
-      ...FIRST_EDIT,
-      character: "my_image",
-    });
+    const onChange = await shown("character", { ...FIRST_EDIT, character: "my_image" });
     expect(screen.getByRole("radio", { name: "My image" })).toBeChecked();
     await fireEvent.press(screen.getByRole("radio", { name: "My image" }));
     await fireEvent.press(screen.getByRole("button", { name: "Remove image" }));

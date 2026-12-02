@@ -136,11 +136,11 @@ async function exportVideo() {
   await fireEvent.press(shareButton());
 }
 
-/** «Edit video» opened, and `choice` tapped in it, then «Done» (TASK-408). */
-async function choose(choice: string) {
-  await fireEvent.press(screen.getByTestId("share-tool-style"));
+/** A tool's panel opened, and `choice` tapped in it (TASK-408, as panels
+ * since TASK-529 part B3). */
+async function choose(tool: "style" | "character", choice: string) {
+  await fireEvent.press(screen.getByTestId(`share-tool-${tool}`));
   await fireEvent.press(screen.getByRole("radio", { name: choice }));
-  await fireEvent.press(screen.getByTestId("edit-video-done"));
 }
 
 beforeEach(() => {
@@ -185,8 +185,8 @@ describe("Music", () => {
     await shown();
     await musicPanel();
     expect(screen.getByText("Tap a track to hear it.")).toBeOnTheScreen();
-    // «None» and the ten tracks: the video's style and the animal are in
-    // «Edit video» (TASK-408), opened by «Style» (TASK-529).
+    // «None» and the ten tracks: the video's style and the animal have
+    // panels of their own (TASK-529 part B3).
     expect(screen.getAllByRole("radio")).toHaveLength(11);
     expect(screen.getByRole("radio", { name: "None" })).toBeChecked();
     await fireEvent.press(screen.getByRole("radio", { name: "Energy" }));
@@ -304,14 +304,13 @@ describe("Export video", () => {
   it("makes the video in the style chosen: Day after a tap on its tile", async () => {
     await shown();
     await fireEvent.press(screen.getByTestId("share-tool-style"));
-    // The video's «Style», in the sheet: the page has the picture's own,
+    // The video's «Style», in its panel: the page has the picture's own,
     // with a «Night» and a «Day» too (TASK-450).
-    const sheet = within(screen.getByTestId("edit-video"));
-    expect(sheet.getByText("Style")).toBeOnTheScreen();
-    expect(sheet.getByRole("radio", { name: "Night" })).toBeChecked();
-    await fireEvent.press(sheet.getByRole("radio", { name: "Day" }));
-    expect(sheet.getByRole("radio", { name: "Day" })).toBeChecked();
-    await fireEvent.press(screen.getByTestId("edit-video-done"));
+    const panel = within(screen.getByTestId("video-panel-style"));
+    expect(panel.getByText("Style")).toBeOnTheScreen();
+    expect(panel.getByRole("radio", { name: "Night" })).toBeChecked();
+    await fireEvent.press(panel.getByRole("radio", { name: "Day" }));
+    expect(panel.getByRole("radio", { name: "Day" })).toBeChecked();
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     const first = inject.mock.calls[0][0];
@@ -324,7 +323,7 @@ describe("Export video", () => {
 
   it("makes the video in 3D after a tap on its tile: the map leaning on its hills, the turn for the page to try", async () => {
     await shown();
-    await choose("3D");
+    await choose("style", "3D");
     expect(screen.getByRole("radio", { name: "3D" })).toBeChecked();
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
@@ -481,7 +480,7 @@ describe("Export video", () => {
 describe("the animal of the video (TASK-408)", () => {
   it("sends the animal's model to the page first, then the map, then the scene with the animal", async () => {
     await shown();
-    await choose("Fox");
+    await choose("character", "Fox");
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     await act(async () => {});
@@ -501,7 +500,7 @@ describe("the animal of the video (TASK-408)", () => {
 
   it("goes on without the animal when the page cannot make it ready, as with no network", async () => {
     await shown();
-    await choose("Horse");
+    await choose("character", "Horse");
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     await act(async () => {});
@@ -522,7 +521,7 @@ describe("the animal of the video (TASK-408)", () => {
   it("asks the page for no animal when its model cannot be read", async () => {
     model.mockRejectedValueOnce(new Error("no file"));
     await shown();
-    await choose("Wolf");
+    await choose("character", "Wolf");
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     await act(async () => {});
@@ -543,14 +542,29 @@ describe("the animal of the video (TASK-408)", () => {
   });
 });
 
-describe("«Edit video» (TASK-408 C1)", () => {
-  it("makes the video with the line's colour and the emoji chosen in the sheet", async () => {
+describe("the video's panels (TASK-408 C1, TASK-529 part B3)", () => {
+  it("has the choices of «Edit video» as its tools, with no sheet", async () => {
     await shown();
+    const tools = within(screen.getByTestId("share-tools"));
+    for (const name of ["Colour", "Style", "Character", "Music", "Emoji"]) {
+      expect(tools.getByRole("button", { name })).toBeOnTheScreen();
+    }
     await fireEvent.press(screen.getByTestId("share-tool-style"));
+    expect(screen.getByTestId("video-panel-style")).toBeOnTheScreen();
+    expect(screen.queryByText("Edit video")).toBeNull();
+    // One panel at a time: another tool closes it.
+    await fireEvent.press(screen.getByTestId("share-tool-character"));
+    expect(screen.queryByTestId("video-panel-style")).toBeNull();
+    expect(screen.getByRole("radio", { name: "No animal" })).toBeChecked();
+  });
+
+  it("makes the video with the line's colour and the emoji chosen in the panels", async () => {
+    await shown();
+    await fireEvent.press(screen.getByTestId("share-tool-colour"));
     await fireEvent.press(screen.getByRole("radio", { name: "Pink" }));
+    await fireEvent.press(screen.getByTestId("share-tool-emoji"));
     await fireEvent.press(screen.getByTestId("along-⭐"));
     await fireEvent.press(screen.getByTestId("end-🎆"));
-    await fireEvent.press(screen.getByTestId("edit-video-done"));
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     await page({ type: "map", ok: true, why: null, ms: {} });
@@ -562,7 +576,7 @@ describe("«Edit video» (TASK-408 C1)", () => {
 
   it("makes the «2D» video straight away, with no map to wait for", async () => {
     await shown();
-    await choose("2D");
+    await choose("style", "2D");
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     expect(inject).toHaveBeenCalledTimes(1);
@@ -572,14 +586,13 @@ describe("«Edit video» (TASK-408 C1)", () => {
   });
 });
 
-describe("«Edit video», the scenes (TASK-408 C2)", () => {
-  it("makes the video with the opening, the order and the ending chosen in the sheet", async () => {
+describe("the video's scenes (TASK-408 C2)", () => {
+  it("makes the video with the opening, the order and the ending chosen in «Style»", async () => {
     await shown();
     await fireEvent.press(screen.getByTestId("share-tool-style"));
     await fireEvent.press(screen.getByRole("radio", { name: "3D" }));
     await fireEvent.press(screen.getByTestId("scene-opening"));
     await fireEvent.press(screen.getByRole("radio", { name: "Heart" }));
-    await fireEvent.press(screen.getByTestId("edit-video-done"));
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     // The page takes the map from straight above too, for the opening.
@@ -598,13 +611,12 @@ describe("«Edit video», the scenes (TASK-408 C2)", () => {
   });
 });
 
-describe("«Edit video», the camera behind the animal (TASK-408 C2b)", () => {
+describe("the camera behind the animal (TASK-408 C2b)", () => {
   it("asks the page to try the cameras along the run before the video", async () => {
     await shown();
     await fireEvent.press(screen.getByTestId("share-tool-style"));
     await fireEvent.press(screen.getByRole("radio", { name: "3D" }));
     await fireEvent.press(screen.getByRole("radio", { name: "Camera behind" }));
-    await fireEvent.press(screen.getByTestId("edit-video-done"));
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     const prepare = inject.mock.calls.find((call) =>

@@ -90,10 +90,6 @@ import {
   placedTile,
 } from "./src/mapdraw/resultFigure";
 import { useMapCanvas } from "./src/mapdraw/useMapCanvas";
-import { MapView } from "./src/map/MapView";
-import { NorthArrow } from "./src/map/NorthArrow";
-import { useTurnedMap } from "./src/map/turnedMap";
-import { useHeadingUpMap } from "./src/map/useHeadingUpMap";
 import {
   canResume,
   endFreeRun,
@@ -101,7 +97,6 @@ import {
   isFreeRun,
   pendingFreeRun,
 } from "./src/navigation/freeRun";
-import { headingDeg } from "./src/navigation/runStats";
 import {
   clearRun,
   endRun,
@@ -111,8 +106,22 @@ import {
   type SavedRun,
   type ScorableRun,
 } from "./src/navigation/trackStore";
-import { trackOf, useFreeRun } from "./src/navigation/useFreeRun";
-import { trackOfNavigation, useNavigation } from "./src/navigation/useNavigation";
+import { useLiveRun } from "./src/navigation/liveRun";
+import {
+  FreeRunDriver,
+  MapTurnDriver,
+  NavigationDriver,
+} from "./src/navigation/LiveRunDrivers";
+import {
+  LiveFreeRunBanner,
+  LiveFreeRunCard,
+  LiveNavigationBanner,
+  LiveNavigationCard,
+  LiveNorthArrow,
+  LiveRunMap,
+} from "./src/navigation/LiveRunViews";
+import { trackOf } from "./src/navigation/useFreeRun";
+import { bearingOf } from "./src/map/turnedMap";
 import type { Place } from "./src/places/photon";
 import { choicesOf, type Picked, pickedIndex } from "./src/route/choices";
 import { distanceLimitsM } from "./src/route/distance";
@@ -158,16 +167,10 @@ import { checkWord } from "./src/route/wordInput";
 import { ChooseScreen } from "./src/screens/ChooseScreen";
 import { FeedScreen } from "./src/screens/FeedScreen";
 import { FinishBanner, FinishCard } from "./src/screens/FinishScreen";
-import {
-  FreeFinishBanner,
-  FreeFinishCard,
-  FreeRunBanner,
-  FreeRunCard,
-} from "./src/screens/FreeRunScreen";
+import { FreeFinishBanner, FreeFinishCard } from "./src/screens/FreeRunScreen";
 import { MapScreen } from "./src/screens/MapScreen";
 import { showsMap } from "./src/screens/mapOver";
 import { useCoverOverApp } from "./src/screens/overAppContext";
-import { NavigationBanner, NavigationCard } from "./src/screens/NavigateScreen";
 import { pageTitle } from "./src/screens/pageTitles";
 import {
   OwnProfile,
@@ -901,30 +904,25 @@ function MuW() {
       ? (chosen?.rotation_deg ?? null)
       : (exploreRun.rotation_deg ?? null);
   const navigating = screen === "navigate" && followed !== null;
-  const navigation = useNavigation(
-    followed?.points ?? null,
-    followed?.directions ?? NO_DIRECTIONS,
-    navigating,
-    followed?.similarity,
-    {
-      walks: followedWalks ?? undefined,
-      word: exploreRun === null ? chosen?.word : (exploreRun.word ?? null),
-      onFoot: followedOnFoot ?? undefined,
-      activity: followedActivity,
-      // Kept with the run: its drawing in «My activities» and its post are
-      // turned back too (TASK-232 part C).
-      rotationDeg: followedRotation ?? undefined,
-    },
-  );
+  // Its state lives outside this root (TASK-504): `NavigationDriver`
+  // records it, what shows it reads it (`LiveRunViews`).
+  const navigationOptions = {
+    walks: followedWalks ?? undefined,
+    word: exploreRun === null ? chosen?.word : (exploreRun.word ?? null),
+    onFoot: followedOnFoot ?? undefined,
+    activity: followedActivity,
+    // Kept with the run: its drawing in «My activities» and its post are
+    // turned back too (TASK-232 part C).
+    rotationDeg: followedRotation ?? undefined,
+  };
   const finishing = screen === "finish" && finished !== null;
   // A run without a route (TASK-149): the map follows the runner and draws
   // the line run so far.
   const running = screen === "run";
-  const freeRun = useFreeRun(running);
-  const freeTrack = trackOf(freeRun);
-  const freeLine = useMemo(() => freeTrack.fixes.map((fix) => fix.point), [freeTrack]);
-  const freeStart =
-    freeTrack.fixes[0]?.point ?? (position.status === "ok" ? position.point : null);
+  // Its fixes live outside this root (TASK-504, `FreeRunDriver`): here
+  // only its first point, the same for the whole run.
+  const freeFirst = useLiveRun((run) => trackOf(run.free).fixes[0]?.point);
+  const freeStart = freeFirst ?? (position.status === "ok" ? position.point : null);
   const freeFinishing = screen === "runFinish" && freeFinished !== null;
   // The «Save» of the form under the end card, for the folded card's strip
   // (TASK-478 part b).
@@ -973,10 +971,6 @@ function MuW() {
       }
     }
   }
-  // Where the runner is heading, with a route or without (TASK-164): the
-  // arrow on the map.
-  const runTrack = navigating ? trackOfNavigation(navigation) : freeTrack;
-  const heading = useMemo(() => headingDeg(runTrack), [runTrack]);
   // A route of "Explore" on the map, in place of the drawn one (TASK-126).
   const theming =
     screen === "map" &&
@@ -1025,7 +1019,7 @@ function MuW() {
     }
     return prepareExplore(API_URL, [aheadLat, aheadLon]);
   }, [mayWorkAhead, exploreSeen, sport, aheadLat, aheadLon]);
-  const turned = useTurnedMap(
+  const mapRotation =
     reviewing || running || freeFinishing || theming || canvasOn || pickOn
       ? null
       : exploring
@@ -1038,15 +1032,12 @@ function MuW() {
             : null
           : exploreRun === null
             ? (followedRotation ?? move.left?.rotationDeg ?? null)
-            : followedRotation,
-  );
+            : followedRotation;
   // The run's «Compass» page (TASK-422, ADR-0350): the map turned where the
   // phone points, over the drawing's turn; off that page, the drawing's.
-  const mapTurn = useHeadingUpMap(turned, {
-    on: running || navigating,
-    trackDeg: heading,
-    lastFixMs: runTrack.fixes[runTrack.fixes.length - 1]?.timeMs ?? null,
-  });
+  // Worked out by `MapTurnDriver` (TASK-504): here only whether there is
+  // an arrow.
+  const mapArrow = useLiveRun((run) => run.mapTurn.arrow);
   const exploredExport: ExportState =
     explored?.status === "done" &&
     gpx.state.status !== "idle" &&
@@ -1620,6 +1611,20 @@ function MuW() {
 
   return (
     <View style={styles.screen}>
+      {/* The run, recorded outside this root (TASK-504). */}
+      <FreeRunDriver active={running} />
+      <NavigationDriver
+        points={followed?.points ?? null}
+        directions={followed?.directions ?? NO_DIRECTIONS}
+        active={navigating}
+        similarity={followed?.similarity}
+        options={navigationOptions}
+      />
+      <MapTurnDriver
+        rotationDeg={mapRotation}
+        on={running || navigating}
+        navigating={navigating}
+      />
       <MapScreen
         active={
           screen === "map" ||
@@ -1667,28 +1672,16 @@ function MuW() {
           ) : freeFinishing ? (
             <FreeFinishBanner />
           ) : running ? (
-            <FreeRunBanner state={freeRun} />
+            <LiveFreeRunBanner />
           ) : navigating ? (
-            <NavigationBanner state={navigation} />
+            <LiveNavigationBanner />
           ) : undefined
         }
-        compass={
-          mapTurn.arrow ? (
-            <NorthArrow
-              shown={mapTurn.shown}
-              onPress={mapTurn.onArrow}
-              northUp={mapTurn.compass ? mapTurn.northUp : undefined}
-              upHint={mapTurn.compass ? t("Turns the map where you face") : undefined}
-              facing={
-                mapTurn.compass && !mapTurn.northUp
-                  ? (mapTurn.facing ?? undefined)
-                  : undefined
-              }
-            />
-          ) : undefined
-        }
+        compass={mapArrow ? <LiveNorthArrow /> : undefined}
         map={
-          <MapView
+          <LiveRunMap
+            running={running}
+            navigating={navigating}
             key={mapTries}
             style={styles.map}
             start={
@@ -1769,44 +1762,19 @@ function MuW() {
                     : NO_OTHERS
                   : others
             }
-            track={
-              finishing
-                ? finished.line
-                : freeFinishing
-                  ? freeFinished.line
-                  : running
-                    ? freeLine
-                    : null
-            }
+            track={finishing ? finished.line : freeFinishing ? freeFinished.line : null}
             lifts={freeFinishing ? freeFinished.lifts : null}
             flightAir={freeFinishing ? flightAirOf(freeFinished.run) : null}
             liftLabels={freeFinishing ? freeFinished.liftLabels : undefined}
-            following={
-              navigating && navigation.status === "following"
-                ? navigation.position
-                : running && freeRun.status === "running"
-                  ? freeRun.position
-                  : null
-            }
-            heading={heading}
-            // On «Compass», the arrow faces where the map turned (TASK-431).
-            facing={mapTurn.facing}
-            // Running the route: the part run solid, the part left dashed
-            // and blinking (TASK-224).
-            progress={
-              navigating && navigation.status === "following"
-                ? navigation.navigation
-                : null
-            }
             // On a drawing a double tap is its super like, not a zoom (TASK-119).
             onDoubleTap={
               reviewing && drawing !== null ? drawingDoubleTapped : undefined
             }
             moving={movingShape || movingExample}
             onMoved={movingExample ? moveExample.onMoved : move.onMoved}
-            bearing={mapTurn.bearing}
-            turn={mapTurn.turn}
-            onTurned={mapTurn.onTurned}
+            // The drawing's bearing, with the route in the same draw
+            // (TASK-232): the turns after it come from `MapTurnDriver`.
+            bearing={bearingOf(mapRotation)}
             // «Draw on the map» (TASK-281): the figure, and the fingers.
             canvas={canvasOn ? mapDraw.canvas : null}
             onCanvas={mapDraw.onCanvas}
@@ -1887,11 +1855,7 @@ function MuW() {
             onDone={signedIn ? undefined : onFreeDone}
           />
         ) : running ? (
-          <FreeRunCard
-            running={freeRun.status === "running"}
-            track={freeTrack}
-            onStop={onStopFreeRun}
-          />
+          <LiveFreeRunCard onStop={onStopFreeRun} />
         ) : theming ? (
           <ThemedCard
             state={themed.state}
@@ -1966,14 +1930,7 @@ function MuW() {
             redo={redo ? { saves: signedIn, onPress: () => onRedo(redo) } : undefined}
           />
         ) : navigating ? (
-          <NavigationCard
-            navigation={
-              navigation.status === "following" ? navigation.navigation : null
-            }
-            track={trackOfNavigation(navigation)}
-            onStop={onEndRun}
-            activity={followedActivity}
-          />
+          <LiveNavigationCard onStop={onEndRun} activity={followedActivity} />
         ) : movingShape ? (
           <MoveShape onCancel={move.cancel} />
         ) : (

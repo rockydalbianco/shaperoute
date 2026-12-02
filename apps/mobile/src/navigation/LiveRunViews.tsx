@@ -19,14 +19,7 @@ import { trackOfNavigation } from "./useNavigation";
 
 /** The map's props that follow the run and the compass. */
 type LiveMapProps =
-  | "track"
-  | "following"
-  | "heading"
-  | "facing"
-  | "progress"
-  | "bearing"
-  | "turn"
-  | "onTurned";
+  "track" | "following" | "heading" | "facing" | "progress" | "turn" | "onTurned";
 
 type RunMapProps = Omit<ComponentProps<typeof MapView>, LiveMapProps> & {
   /** The run without a route is on the screen: its line is the track. */
@@ -74,7 +67,6 @@ export function LiveRunMap({ running, navigating, track, ...props }: RunMapProps
       progress={
         navigating && navigation.status === "following" ? navigation.navigation : null
       }
-      bearing={mapTurn.bearing}
       turn={mapTurn.turn}
       onTurned={mapTurn.onTurned}
     />

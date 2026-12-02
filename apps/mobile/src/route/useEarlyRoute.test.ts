@@ -55,8 +55,29 @@ async function wait(ms: number) {
   await act(() => jest.advanceTimersByTimeAsync(ms));
 }
 
-test("asked once the choices stay still for the delay, not before", async () => {
+/** «Create» opened on 4 km, then changed by the user to `request`. */
+async function changed(request: AnyRouteRequest, prepare?: jest.Mock) {
+  const hook = await early({ request: km(4), active: true }, prepare);
+  await hook.rerender({ request, active: true });
+  return hook;
+}
+
+test("the request «Create» opens with is not asked ahead", async () => {
   const { prepare } = await early({ request: km(5), active: true });
+  await wait(EARLY_ROUTE_DELAY_MS * 3);
+  expect(prepare).not.toHaveBeenCalled();
+});
+
+test("a request that only becomes whole is no change of the user's", async () => {
+  const { prepare, rerender } = await early({ request: null, active: true });
+  // The position found: the request is whole, nobody changed it.
+  await rerender({ request: km(5), active: true });
+  await wait(EARLY_ROUTE_DELAY_MS * 3);
+  expect(prepare).not.toHaveBeenCalled();
+});
+
+test("once changed, asked when the choices stay still for the delay, not before", async () => {
+  const { prepare } = await changed(km(5));
   await wait(EARLY_ROUTE_DELAY_MS - 1);
   expect(prepare).not.toHaveBeenCalled();
   await wait(1);
@@ -65,10 +86,7 @@ test("asked once the choices stay still for the delay, not before", async () => 
 });
 
 test("a change drops the one on its way and waits again", async () => {
-  const { prepare, stopPreparing, rerender } = await early({
-    request: km(5),
-    active: true,
-  });
+  const { prepare, stopPreparing, rerender } = await changed(km(5));
   await wait(EARLY_ROUTE_DELAY_MS);
   const stopsBefore = stopPreparing.mock.calls.length;
   await rerender({ request: km(6), active: true });
@@ -81,10 +99,7 @@ test("a change drops the one on its way and waits again", async () => {
 });
 
 test("the same values in a new object are no change", async () => {
-  const { prepare, stopPreparing, rerender } = await early({
-    request: km(5),
-    active: true,
-  });
+  const { prepare, stopPreparing, rerender } = await changed(km(5));
   await wait(EARLY_ROUTE_DELAY_MS);
   const stops = stopPreparing.mock.calls.length;
   await rerender({ request: km(5), active: true });
@@ -94,7 +109,8 @@ test("the same values in a new object are no change", async () => {
 });
 
 test("nothing to ask until shape, distance and start are chosen", async () => {
-  const { prepare } = await early({ request: null, active: true });
+  const { prepare, rerender } = await changed(km(5));
+  await rerender({ request: null, active: true });
   await wait(EARLY_ROUTE_DELAY_MS * 2);
   expect(prepare).not.toHaveBeenCalled();
 });
@@ -104,25 +120,41 @@ test("out of «Create» nothing is asked, and what was prepared is let go", asyn
     request: km(5),
     active: false,
   });
+  await rerender({ request: km(6), active: false });
   await wait(EARLY_ROUTE_DELAY_MS * 2);
   expect(prepare).not.toHaveBeenCalled();
-  await rerender({ request: km(5), active: true });
+  // A change out of «Create» is not one made in it.
+  await rerender({ request: km(6), active: true });
+  await wait(EARLY_ROUTE_DELAY_MS);
+  expect(prepare).not.toHaveBeenCalled();
+  await rerender({ request: km(7), active: true });
   await wait(EARLY_ROUTE_DELAY_MS);
   expect(prepare).toHaveBeenCalledTimes(1);
   const forgets = forgetPrepared.mock.calls.length;
-  await rerender({ request: km(5), active: false });
+  await rerender({ request: km(7), active: false });
   expect(forgetPrepared.mock.calls.length).toBe(forgets + 1);
+});
+
+test("a new visit asks nothing until a new change", async () => {
+  const { prepare, rerender } = await changed(km(5));
+  await wait(EARLY_ROUTE_DELAY_MS);
+  expect(prepare).toHaveBeenCalledTimes(1);
+  await rerender({ request: km(5), active: false });
+  await rerender({ request: km(5), active: true });
+  await wait(EARLY_ROUTE_DELAY_MS * 2);
+  expect(prepare).toHaveBeenCalledTimes(1);
 });
 
 test("at most five in one visit; a new visit counts again", async () => {
   const { prepare, rerender } = await early({ request: km(1), active: true });
-  for (let n = 1; n <= EARLY_ROUTES_PER_VISIT + 2; n += 1) {
+  for (let n = 2; n <= EARLY_ROUTES_PER_VISIT + 3; n += 1) {
     await rerender({ request: km(n), active: true });
     await wait(EARLY_ROUTE_DELAY_MS);
   }
   expect(prepare).toHaveBeenCalledTimes(EARLY_ROUTES_PER_VISIT);
   await rerender({ request: km(20), active: false });
   await rerender({ request: km(20), active: true });
+  await rerender({ request: km(21), active: true });
   await wait(EARLY_ROUTE_DELAY_MS);
   expect(prepare).toHaveBeenCalledTimes(EARLY_ROUTES_PER_VISIT + 1);
 });
@@ -130,7 +162,7 @@ test("at most five in one visit; a new visit counts again", async () => {
 test("a route already kept is not counted", async () => {
   const prepare = jest.fn((_asked: AnyRouteRequest) => false);
   const { rerender } = await early({ request: km(1), active: true }, prepare);
-  for (let n = 1; n <= EARLY_ROUTES_PER_VISIT + 2; n += 1) {
+  for (let n = 2; n <= EARLY_ROUTES_PER_VISIT + 3; n += 1) {
     await rerender({ request: km(n), active: true });
     await wait(EARLY_ROUTE_DELAY_MS);
   }
@@ -138,7 +170,7 @@ test("a route already kept is not counted", async () => {
 });
 
 test("with the app behind, the one on its way stops; back in front, it is asked again", async () => {
-  const { prepare, stopPreparing } = await early({ request: km(5), active: true });
+  const { prepare, stopPreparing } = await changed(km(5));
   await wait(EARLY_ROUTE_DELAY_MS);
   const stops = stopPreparing.mock.calls.length;
   await act(async () => appStateListener?.("background"));

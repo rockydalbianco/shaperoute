@@ -120,6 +120,8 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | «Save & redo» a fine corsa: i metri di percorso mancati, dove ci si è fermati su un giro chiuso, «Draw» riaperto con forma, km e partenza | `UI.md` «La fine della corsa», ADR-0419 e la precisazione, `tasks/TASK-451.md` |
 | I segni a linea, secondo giro: gli sport (Lucide e sette disegnati per MuW), palestra, profilo, lucchetto dei badge, meteo, gruppi, attrezzatura, righe di «Settings»; i premi restano emoji | `tasks/TASK-510.md`, `tasks/TASK-444.md` |
 | La pagina «Data» della corsa a riquadri colorati: modifica come i widget, tre misure, temi e colore per riquadro, per sport; la Live Activity con gli stessi colori; la guida | `tasks/TASK-528.md`, ADR-0424, ADR-0350, ADR-0383, ADR-0335, `UI.md` «La navigazione» |
+| La pagina «Poster and video» come un editor solo: Poster · Photo · Sticker · Video, strumenti a icone, otto colori stile Apple per sfondo e linea, «Climb», un solo «Share» | `tasks/TASK-529.md`, ADR-0425, ADR-0194, ADR-0339, ADR-0422, ADR-0417, `UI.md` «Il post da condividere» |
+| La corsa che non ridisegna tutta l'app: lo stato della corsa fuori da `App.tsx` in un deposito, i conti di salita e parziali per somma | `tasks/TASK-504.md`, ADR-0264 e la sua aggiunta (`tasks/TASK-496.md`), ADR-0350 |
 | Cosa fare dopo | `ROADMAP.md`, `STATUS.md` |
 
 Le righe di prima, con i rimandi ai task chiusi, sono in

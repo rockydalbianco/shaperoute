@@ -1,4 +1,6 @@
 import { isPhotoPost } from "@shaperoute/shared-types";
+
+import { isTrackless } from "../activities/snow";
 import { type ReactNode, type Ref, useRef, useState } from "react";
 import { Image, type ImageSourcePropType, StyleSheet, Text, View } from "react-native";
 
@@ -56,6 +58,28 @@ export function postOfDrawing({ drawing }: Pick<ShownPost, "drawing">): PostRun 
   };
 }
 
+/** What «Photo with track» needs from a post (TASK-525, ADR-0422): who ran
+ * it, written on the photo, and the run, made when it is touched. */
+export type TrackPhotoOf = { username: string; run: () => PostRun };
+
+/**
+ * Whether «Share» offers «Photo with track» on `post`, and for whom: a post
+ * with a line, one's own always; another's only while its owner leaves
+ * «Photos of my activities» on (`track_photo`, the user's choices of
+ * 2026-11-29: «Everyone» and «Followers» posts alike). Who sees the post at
+ * all is already the Feed's rule. The run is made only when it is touched.
+ */
+export function trackPhotoOf(post: ShownPost, mine: boolean): TrackPhotoOf | null {
+  const { drawing } = post;
+  if (drawing.track_preview.length < 2 || isTrackless(drawing.activity)) {
+    return null;
+  }
+  if (!mine && drawing.track_photo !== true) {
+    return null;
+  }
+  return { username: drawing.author.username, run: () => postOfDrawing(post) };
+}
+
 type Props = {
   post: ShownPost;
   /** One's own post: «Share» has «Poster and video» too. A drawing of
@@ -102,6 +126,7 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
   const [sharing, setSharing] = useState(false);
   const [shared, setShared] = useState(false);
   const sendable = usePostSendable();
+  const trackPhoto = trackPhotoOf(post, mine);
   // «Share link» (TASK-455 part E): only on a post the API says has a link,
   // and on none of one's own once «Links to my posts» is off.
   const link = usePostLink(post.drawing, mine, usePostReader());
@@ -176,7 +201,7 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
             of sleep the same (TASK-467 part E). */}
         {!isPhotoPost(post.drawing) &&
           !isSleepPost(post.drawing) &&
-          (mine || sendable || link !== null) && (
+          (mine || sendable || link !== null || trackPhoto !== null) && (
             <Action
               icon={ICONS.share}
               label={t("Share")}
@@ -227,6 +252,7 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
           post={postOfFeed(post.drawing)}
           poster={mine ? () => postOfDrawing(post) : undefined}
           link={link}
+          trackPhoto={trackPhoto}
           onClose={() => setSharing(false)}
         />
       )}

@@ -3293,6 +3293,17 @@ export const ES: Table = {
     "MuW no puede leer tu sueño. Permítelo en la app Salud: tu perfil › Apps › MuW.",
   "Stop sharing@@sleep": "Dejar de compartir",
 
+  // src/share/TrackPhotoSheet.tsx, src/share/SharePost.tsx (TASK-525)
+  "Photo with track": "Foto con recorrido",
+  "Change photo": "Cambiar foto",
+  // src/settings/TrackPhotosRow.tsx (TASK-525 part C)
+  "Photos of my activities": "Fotos de mis actividades",
+  "People who can see your posts can share a photo with your track, your username, the distance and the time. Turn this off and they can't.":
+    "Quien puede ver tus publicaciones puede compartir una foto con tu recorrido, tu nombre de usuario, la distancia y el tiempo. Desactívalo y ya no podrá.",
+  Sticker: "Sticker",
+  "Tap Copy, then paste it on your photo in an Instagram Story.":
+    "Toca Copiar y luego pégalo sobre tu foto en una historia de Instagram.",
+
   // src/sports/alpinism.ts, src/mountain/climbNotice.ts (TASK-463 part B, approved by the user on 2026-11-12)
   Mountaineering: "Alpinismo",
   "No shapes up a mountain: MuW records your day.":
@@ -4177,4 +4188,19 @@ export const ES: Table = {
     "Elige un tema para colorear todos los mosaicos a la vez. Cada deporte guarda su propia página.",
   "{n} of {total}": "{n} de {total}",
   "Next tip": "Siguiente",
+  // src/sportmode/ (TASK-526 part A: the «Outings» mode, approved by the user on 2026-11-29 and 2026-12-01)
+  Outings: "Salidas",
+  "Record your outing": "Registra tu salida",
+  "Last outing": "Última salida",
+  "Your best": "Tus récords",
+  "Most climb": "Más desnivel",
+  "Highest top": "Cota más alta",
+  "Longest outing": "Salida más larga",
+  "Farthest@@outing": "Mayor distancia",
+  "All outings": "Todas las salidas",
+  "{count} outing": "{count} salida",
+  "{count} outings": "{count} salidas",
+  "Outings mode": "Modo salidas",
+  "Turns MuW into your outings app": "Convierte MuW en tu app de salidas",
+  "Top@@outing": "Cota máx.",
 };

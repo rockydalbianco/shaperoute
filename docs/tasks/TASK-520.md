@@ -3,6 +3,7 @@
 **Stato**: Done · 2026-11-28 · tutte le parti in `main` (0, A1, A2, B, C,
 D1, D2, E, F): 65 esercizi, 54 categorie con le routine composte, la home
 nuova, la pagina della categoria e dell'esercizio, il video della routine.
+Il 2026-12-02 la parte G (#1823): le scorciatoie ai gruppi sulla home.
 Restano l'OTA sulla 1.2.0 e la prova sul telefono («Cosa resta»)
 **Fase**: 4 · **Filone**: Allenamento (Coordinatore fork 3, 2026-11-27)
 **Branch**: una PR per parte (`feat/TASK-520-a1-figure-moves`,
@@ -275,6 +276,10 @@ aggiungono qui dopo il sì del Coordinatore. Tutti i percorsi sotto
   `stretch/CategoryPage.tsx` (la barra in alto) e `share/RunVideo.tsx` (la
   prop facoltativa `fileName`; file libero, sì del Coordinatore). Nessun
   testo, nessun token, nessuna icona.
+- **G** (#1823, 2026-12-02): nuovi `stretch/groupJump.ts` e il suo test,
+  `stretch/StretchHomeShortcuts.test.tsx`; modificato
+  `stretch/StretchHome.tsx`. `screens/ChooseScreen.tsx` non è toccato.
+  Nessun testo, nessun token, nessuna icona.
 
 ## Dove siamo
 
@@ -369,11 +374,11 @@ task; chi lo riprende parte da qui, non da una conversazione.
 1. **OTA**: tutto lo stretching nuovo esce col primo OTA sulla 1.2.0, che
    decide e pubblica il Coordinatore col sì dell'utente. Non serve nessun
    passo sul server né una build nativa.
-2. **Le scorciatoie ai gruppi** in cima alla home (Body · Moments ·
-   Sports · Intimacy · More), che lo schizzo ha e il codice no: la home
-   sta dentro lo scorrimento di «Draw», quindi serve che `ChooseScreen`
-   la lasci scorrere fino a un gruppo. Piccola, a parte.
-3. **Prova sul telefono** dopo quell'OTA: una tessera apre la sua pagina;
+2. **Le scorciatoie ai gruppi** (Body · Moments · Sports · Intimacy ·
+   More), che lo schizzo aveva e il codice no: **fatte il 2026-12-02**,
+   parte G (#1823), sotto. Escono con lo stesso OTA.
+3. **Prova sul telefono** dopo quell'OTA: una scorciatoia porta al suo
+   gruppo dentro «Draw» vero, sotto l'intestazione; una tessera apre la sua pagina;
    «Start» avvia la routine e la sessione finita compare in «My
    activities» e in «This week»; «Today» propone l'«After» dopo uno sport;
    una riga apre la pagina dell'esercizio, pausa e «Try it» funzionano;
@@ -433,6 +438,33 @@ e generatori in `out/stretching-nuovo/pose/` e `out/stretching-nuovo/c/`;
 tabelle dei testi `out/stretching-nuovo/testi-{d,e}.psv`; schermate e
 attrezzi del simulatore in `out/TASK-520/{b,d,e}/` (l'app di prova
 `Harness520*.tsx.txt`, `rec.sh`, gli script Swift dei fotogrammi).
+
+### Parte G — le scorciatoie ai gruppi (2026-12-02)
+
+Chiesta dall'utente il 2026-12-02 («mancano le scorciatoie ai gruppi in
+cima alla home»); numero e lista dei file dal Coordinatore (fork 3) lo
+stesso giorno. Codice: #1823.
+
+- **Cosa si vede**: sotto «Today», prima dei gruppi, una fila di cinque
+  pastiglie che scorre di lato — Body · Moments · Sports · Intimacy · More
+  — ognuna col pallino del colore del suo gruppo. Un tocco porta la pagina
+  di «Draw» fino al titolo di quel gruppo; con «Reduce Motion» ci va senza
+  scivolare. Nessun testo nuovo: sono i titoli dei gruppi, già approvati
+  come «titoli dei gruppi e scorciatoie» (Allegato C).
+- **Scelta dell'utente** (2026-12-02): la fila sta **«Sotto «Today»»**,
+  come nello schizzo, non in cima a tutto sopra «This week».
+- **Come è fatta** (ADR-0415, aggiunta G): la home non ha uno scorrimento
+  suo; `stretch/groupJump.ts` chiede a quello di «Draw» — che il tour del
+  primo avvio tiene già in `TourScrollContext` — di portare in cima il
+  titolo del gruppo. `ChooseScreen.tsx` non cambia.
+- **Come è stata vista**: test della fila e del salto; nel simulatore
+  (iPhone 17e, Expo Go, tinta scura) la home dentro lo stesso scorrimento
+  di «Draw», coi tocchi: la fila, la fila scorsa fino a «More», «Sports»
+  che porta il suo titolo in cima, «More» che arriva alla fine della
+  pagina (è l'ultimo gruppo: più giù non si va). Schermate in
+  `out/TASK-520/g/` del checkout principale, mandate all'utente.
+- **Non visto**: dentro «Draw» vero con la sua intestazione, le tinte
+  chiare, un telefono vero (punto 3 di «Cosa resta»).
 
 ---
 

@@ -1465,6 +1465,24 @@ forme del catalogo (77 percorsi), cambiano solo luna a Trento 15 km
 (14% → 0%), farfalla a Levico 8 km e lumaca a Levico 12 km (75% → 42%);
 il cavallo non cambia mai.
 
+**I baffi a occhio** (TASK-447, ADR-0368): la quota di oggi vede solo lo
+stesso arco fatto due volte; i baffi che si vedono vanno e tornano sul
+marciapiede di fronte o su una via parallela, o fanno un anellino (anche
+l'avvicinamento a una partenza vicina, §5 «Partenze vicine»).
+`whiskers.py` li misura: la quota entro 20 m da un altro tratto lontano
+almeno 60 m lungo il percorso (la ripercorrenza visiva di §6) più la quota
+negli anelli di 60–400 m, meno le stesse quote della forma piazzata. Per le
+sette forme di `W_DOUBLED`, quando il percorso della ricerca di sempre ha
+più del 3 % di questi baffi, `search` ne fa una seconda che si ferma solo
+su un percorso buono con baffi ≤ 3 % e pesa i baffi `W_WHISKERS` = 3 (1 %
+= 1 punto di somiglianza); un tentativo delle due ricerche prende il posto
+del percorso di sempre solo se costa meno così pesato, ha somiglianza
+≥ 0,85 ed è entro il 15 % e i 2 km dal bersaglio. Lo stesso vale fra le
+partenze vicine (`clean_score`); il percorso sostituito resta fra le
+alternative. Altrimenti il percorso di sempre, identico. Il cuore da 5 km
+di Piazza del Duomo, Trento: 4,72 km · 0,94 con un anellino alla partenza
+diventa 4,45 km · 0,87 senza baffi. Il banco è `tests/measure_whiskers.py`.
+
 ### Misura della somiglianza
 
 Si confronta il percorso con la forma piazzata (ruotata e scalata), in tre

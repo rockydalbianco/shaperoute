@@ -656,8 +656,53 @@ lasciando le righe d'indice.
 - ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
 - ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
+- ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 
 ## Voci nuove
+
+## ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata: «+L3» per le parole che cambiano
+
+**Stato**: Attiva · 2026-12-02 · TASK-532 (#1843). Aperto dall'utente come
+seguito di TASK-522 («aprila e continuala»). Il come è deciso dall'agente
+su delega dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: ADR-0418 ha dato la chiave `pen` alla A e alla Q tonde e ha
+lasciato elencate in `PEN_UP_SHORT` le lettere che a penna alzata perdevano
+ancora un tratto corto, quello che tengono solo in `back`: R, B, D tonde e
+A, B, D, O, Q, R squadrate. La O squadrata senza base si leggeva «∩».
+
+**Decisione**:
+- **`pen` per tutte e nove**, con la regola di ADR-0418: `out` e `back` non
+  si toccano, `pen` va dall'ingresso di `out` alla sua uscita. Dato che
+  ingresso e uscita restano quelli, il tratto che `out` lascia a `back` si
+  fa **andata e ritorno**: fra i ripassi possibili è il più corto (0,25–0,3
+  nelle tonde e nella R squadrata, 0,6–0,8 nella base e nella stanghetta
+  delle squadrate). Spostare l'uscita della lettera avrebbe tolto il
+  ripasso, ma toccava `_pen_up` e le larghezze: scartato.
+- `words.py` non cambia. `PEN_UP_SHORT` sparisce: il test chiede che ogni
+  lettera dei due alfabeti disegni tutti i suoi tratti, e che abbia una
+  `pen` solo chi ne ha bisogno (`PEN_LETTERS` in `test_words.py`).
+- **I percorsi tenuti**: l'impronta del motore cambia e le route di
+  `test_same_routes` vengono uguali, quindi `SAME_ROUTES_AS` prende due
+  righe (09d89aaba640 → 71c18b07221b, d92a2a5f3401 → be0cdba04cc4;
+  l'impronta delle pagaiate non si muove; prova sul Mac). Le parole a penna
+  alzata con una lettera di questo task cambiano davvero. «+L2» da solo non
+  bastava: «AMORE» era già tenuta sotto «+L2» per la sua A, con la R di
+  prima, e si sarebbe trovata ancora. `kept_engine` ora dà **«+L3»** a una
+  parola a penna alzata con almeno una lettera che ha `pen` da questo task,
+  e lascia «+L2» a quelle le cui sole lettere con `pen` sono la A e la Q
+  tonde (`FIRST_PEN_LETTERS`), che non cambiano e non si ridisegnano. Un
+  segno unico per tutte avrebbe ridisegnato anche quelle. Sempre 15
+  caratteri nella colonna da 16.
+
+**Conseguenze**: come per ADR-0418, dopo il deploy le parole toccate si
+ridisegnano alla richiesta e nessun lavoro lo fa in background; con lo
+stile squadrato ora prendono un segno anche le parole a penna alzata con A,
+B, D, O, Q, R. Gli esempi delle città toccati sono AMORE e RUN. Le parole
+chiuse e le forme a pezzi restano senza segno. Le parole del catalogo con
+R, B, D hanno i punti salvati nei semi: restano di TASK-521. Una prossima
+`pen` nuova deve prendere un segno nuovo («+L4») e lasciare «+L3» alle
+parole che hanno solo lettere di ADR-0418 e di questa voce.
 
 ## ADR-0397, precisazione 10 — «Fotografa il cibo»: il modello propone cibi e grammi, l'app calcola, l'utente conferma
 

@@ -300,8 +300,13 @@ pausa la registrazione (TASK-198). `compose(..., pen_up=True)`:
   penna alzata con `pen` (`Letter.pen_line`, TASK-522, ADR-0418), dallo
   stesso ingresso alla stessa uscita: la A tonda con la punta e la
   stanghetta (la stanghetta due volte), la Q tonda con l'anello e poi la
-  coda. Senza `pen` resta `out`. Perdono ancora un tratto corto R, B, D
-  tonde e A, B, D, O, Q, R squadrate (`PEN_UP_SHORT` in `test_words.py`);
+  coda. Senza `pen` resta `out`. Ce l'hanno anche R, B, D tonde e A, B, D,
+  O, Q, R squadrate (TASK-532, ADR-0427): ingresso e uscita restano quelli
+  di `out`, quindi il tratto che `out` lascia a `back` (la chiusura
+  dell'occhiello della R, la base, la stanghetta della A squadrata) si fa
+  andata e ritorno. Nessuna lettera dei due alfabeti perde più un tratto,
+  e una `pen` ce l'ha solo chi ne ha bisogno (`PEN_LETTERS` in
+  `test_words.py`);
 - le lettere stanno dove le mette la parola chiusa senza unioni in cima,
   con lo spazio dello stile (0,6 dell'altezza, 0,3 le squadrate) fra
   l'uscita di una e l'ingresso dell'altra. Niente unioni in cima: la linea

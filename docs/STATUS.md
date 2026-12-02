@@ -52,10 +52,10 @@ Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
 - **TASK-528 — La pagina «Data» della corsa a riquadri colorati** · ADR-0424;
-  parte 0 chiusa il 2026-12-01 (riquadri come i widget, tre misure, temi +
-  colore per riquadro, per sport). A e i consigli di C in #1780, in attesa
-  delle foto; il testo di «How MuW works» su `docs/TASK-528-c-help`; B con la
-  build nativa. File: `RunDashboard.tsx`, `tokens.ts` · `tasks/TASK-528.md`
+  0, A (riquadri) e C (guida) in `main` il 2026-12-02 (#1780, #1788); OTA
+  dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)
+  nella bozza #1798, da unire al taglio nativo. File: `useFreeRun.ts`,
+  `RunDashboard.tsx`, `modules/live-activity/**` (#1798) · `tasks/TASK-528.md`
 - **TASK-504 — La corsa senza ridisegnare tutta l'app** (O3) · parte 0 chiusa
   il 2026-12-02: ogni punto ridisegna `MuW` (7–21 ms), la bussola su «Compass»
   34 volte al secondo. A (conti per somma) nella #1813; B (stato fuori da

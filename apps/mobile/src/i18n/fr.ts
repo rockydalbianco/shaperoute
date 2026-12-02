@@ -4155,6 +4155,8 @@ export const FR: Table = {
   "This flight · Average · Best": "Ce vol · Moyenne · Meilleur",
   "Full analysis for flights recorded from this version or imported from IGC":
     "Analyse complète pour les vols enregistrés depuis cette version ou importés d'un IGC",
+  // src/air/AnalysisMap.tsx (TASK-479 part F3c: approved by the user on 2026-11-28)
+  Replay: "Rejouer",
   // src/runTiles/ (TASK-528 part A: approved by the user on 2026-12-01)
   "Small tile": "Petite",
   "Medium tile": "Moyenne",

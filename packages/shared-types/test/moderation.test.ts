@@ -31,5 +31,6 @@ test("the short list of reasons, «other» last", () => {
     "outfit_tag",
     "gear",
     "group",
+    "group_message",
   ]);
 });

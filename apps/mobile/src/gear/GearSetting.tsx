@@ -19,6 +19,7 @@ import {
 import { Tap } from "../ui/Tap";
 import { GEAR_ON } from "./gearOn";
 import { GearPage } from "./GearPage";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 export type GearApi = {
   baseUrl: string | null;
@@ -86,7 +87,7 @@ export function GearSetting({
         accessibilityRole="button"
         accessibilityLabel={inUse > 0 ? `${t("Gear")}, ${inUse}` : t("Gear")}
       >
-        <Text style={styles.emoji}>👟</Text>
+        <RowIcon name="gear" />
         <Text style={styles.rowText}>{t("Gear")}</Text>
         {inUse > 0 && <Text style={styles.value}>{inUse}</Text>}
       </Tap>
@@ -117,9 +118,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.md,
     paddingHorizontal: space.md,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

@@ -9,6 +9,7 @@ import { t } from "../i18n";
 import { color, fontSize, radius, space } from "../theme/tokens";
 import { contactStyles } from "./ContactField";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 type Props = {
   account: Pick<Account, "state" | "sessionEnded">;
@@ -86,7 +87,7 @@ export function Vo2MaxSetting({ account, api = { baseUrl: apiUrl() } }: Props) {
           accessibilityState={{ checked: on, busy, disabled: busy }}
           testID="vo2max-setting"
         >
-          <Text style={contactStyles.emoji}>🫁</Text>
+          <RowIcon name="vo2max" />
           <Text style={contactStyles.rowText}>{t("Show VO₂ max on my profile")}</Text>
           <View style={[styles.track, on && styles.trackOn]}>
             <View style={[styles.knob, on && styles.knobOn]} />

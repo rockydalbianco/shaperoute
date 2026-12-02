@@ -13,13 +13,15 @@ import {
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import type { AboutId } from "./documents";
+import { RowIcon } from "../sportSigns/RowIcon";
+import type { RowIconName } from "../sportSigns/rowIcons";
 
 /** The texts of «ABOUT», by the name of their row; in English, shown with
  * `t()` (TASK-210). */
-export const ABOUT_ROWS: readonly { id: AboutId; emoji: string; name: string }[] = [
-  { id: "help", emoji: "❓", name: tLater("Help") },
-  { id: "terms", emoji: "📄", name: tLater("Terms") },
-  { id: "privacy", emoji: "🔒", name: tLater("Privacy") },
+export const ABOUT_ROWS: readonly { id: AboutId; icon: RowIconName; name: string }[] = [
+  { id: "help", icon: "help", name: tLater("Help") },
+  { id: "terms", icon: "terms", name: tLater("Terms") },
+  { id: "privacy", icon: "privacy", name: tLater("Privacy") },
 ];
 
 /** The name of the row of `id`, in English. */
@@ -48,10 +50,10 @@ export function AboutRows({ onOpen }: Props) {
             style={styles.row}
             onPress={() => onOpen(row.id)}
             accessibilityRole="button"
-            // One name for the row: the emoji and the arrow are not read.
+            // One name for the row: the sign and the arrow are not read.
             accessibilityLabel={t(row.name)}
           >
-            <Text style={styles.emoji}>{row.emoji}</Text>
+            <RowIcon name={row.icon} />
             <Text style={styles.rowText}>{t(row.name)}</Text>
             <Text style={styles.arrow}>›</Text>
           </Tap>
@@ -80,9 +82,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.md,
     paddingHorizontal: space.md,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

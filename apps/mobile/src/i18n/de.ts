@@ -946,11 +946,8 @@ export const DE: Table = {
     "Ziehen zum Verschieben. Tippen zum Entfernen.",
 
   // src/share/SharePost.tsx
-  "Share your run": "Lauf teilen",
   "Drag the emoji to move them. Tap one to take it off.":
     "Zieh die Emojis, um sie zu verschieben. Tipp auf eines, um es zu entfernen.",
-  Results: "Ergebnisse",
-  "Add emoji": "Emoji hinzufügen",
   "Add {emoji}": "{emoji} hinzufügen",
   "Up to {count} emoji: tap one on the post to take it off.":
     "Höchstens {count} Emojis: Tipp auf eines im Beitrag, um es zu entfernen.",
@@ -958,6 +955,18 @@ export const DE: Table = {
   "Pick Instagram in the list: Story, Feed or Messages.":
     "Wähle Instagram in der Liste: Story, Feed oder Nachrichten.",
   Share: "Teilen",
+
+  // src/share/editor/ (TASK-529: the share page as one editor)
+  Background: "Hintergrund",
+  "Not available on this background": "Auf diesem Hintergrund nicht verfügbar",
+  Poster: "Poster",
+  Colour: "Farbe",
+  Orange: "Orange",
+  Purple: "Lila",
+  Blue: "Blau",
+  Black: "Schwarz",
+  Thin: "Dünn",
+  Thick: "Dick",
 
   // src/share/StravaPostRow.tsx
   "To send this post to Strava, save the run, then share it from «My activities».":
@@ -4050,6 +4059,37 @@ export const DE: Table = {
   "A usual day is the average of what you used in your last seven days. To lose weight MuW takes 600 kcal a day off it, the amount the NHS gives, only for adults with a body mass index of 25 or more, and never below 1,400 kcal a day for women or 1,900 for men (NHS 12-week weight loss plan). To gain weight MuW suggests no number. Sources read on 24 November 2026. MuW is not made by health professionals: better to write your own number, or your dietitian's.":
     "Ein üblicher Tag ist der Durchschnitt dessen, was du in den letzten sieben Tagen verbraucht hast. Zum Abnehmen zieht MuW 600 kcal am Tag ab, die Menge, die der NHS nennt, nur für Erwachsene mit einem Body-Mass-Index ab 25 und nie unter 1.400 kcal am Tag für Frauen oder 1.900 für Männer (12-Wochen-Abnehmplan des NHS). Zum Zunehmen schlägt MuW keine Zahl vor. Quellen gelesen am 24. November 2026. MuW wird nicht von Gesundheitsfachleuten gemacht: Besser schreibst du deine eigene Zahl oder die deiner Ernährungsberatung.",
 
+  // src/nutrition (TASK-489 part L: the recipes; approved by the user on 2026-11-27)
+  Recipes: "Rezepte",
+  "Lunch and dinner": "Mittag- und Abendessen",
+  "1 serving": "1 Portion",
+  "{count} servings": "{count} Portionen",
+  "Preparation: {minutes} min": "Vorbereitung: {minutes} Min.",
+  "Cooking: {minutes} min": "Garzeit: {minutes} Min.",
+  "{kcal} kcal per serving (est.)": "{kcal} kcal pro Portion (gesch.)",
+  "Per serving (est.)": "Pro Portion (gesch.)",
+  Ingredients: "Zutaten",
+  "How to make it": "So geht's",
+  "Salt, herbs and spices are in the steps: they are not counted.":
+    "Salz, Kräuter und Gewürze stehen in den Schritten: Sie werden nicht mitgezählt.",
+  "Check the ingredients if you have an allergy or an intolerance.":
+    "Prüfe die Zutaten, wenn du eine Allergie oder Unverträglichkeit hast.",
+  Servings: "Portionen",
+  "Add to diary": "Zum Tagebuch hinzufügen",
+  "Add to my plan": "Zu meinem Plan hinzufügen",
+  "The ingredients for one serving are added to the meal: you can change the grams.":
+    "Die Zutaten für eine Portion werden zur Mahlzeit hinzugefügt: Du kannst die Gramm ändern.",
+  "Which meal?": "Welche Mahlzeit?",
+  "Which day?": "Welcher Tag?",
+  Added: "Hinzugefügt",
+  "Home recipes written by MuW, not by a chef.":
+    "Hausrezepte, von MuW geschrieben, nicht von einem Koch.",
+  "Are you a chef? Write to us to work together.":
+    "Du kochst als Profi? Schreib uns für eine Zusammenarbeit.",
+  "Do you run a supermarket or an online grocery shop? We're looking for a partner: write to us.":
+    "Du führst einen Supermarkt oder einen Online-Lebensmittelshop? Wir suchen eine Zusammenarbeit: Schreib uns.",
+  "Write to MuW": "An MuW schreiben",
+  "Working with MuW": "Zusammenarbeit mit MuW",
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "Zeit zum Wiegen",
   "Last time: {date}, {weight}": "Letztes Mal: {date}, {weight}",

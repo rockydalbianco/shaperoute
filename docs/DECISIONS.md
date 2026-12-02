@@ -644,7 +644,7 @@ lasciando le righe d'indice.
 - ADR-0422 — La traccia gialla sopra una foto (TASK-525): sui propri post e su quelli degli amici, «Everyone» e «Followers», con «@nome», distanza, tempo e marchio MuW; la foto si compone sul telefono e non va al server; un interruttore dell'account «Photos of my activities», acceso all'inizio, la nasconde sui propri post (`users.track_photos`) · 2026-11-29 · Proposta
 - ADR-0423 — L'app per Wear OS (TASK-527): Kotlin + Compose, come l'Apple Watch anche senza telefono e per tutti gli sport, gli stessi messaggi e fixture di ADR-0314 con un nucleo Kotlin puro, il ponte del telefono come modulo Expo sul Data Layer, la mappa solo linea e posizione, una build Android sua dopo il taglio nativo, prove nell'emulatore · 2026-12-01 · Proposta
 - ADR-0417, precisazione (TASK-523) — La barra delle schede resta il vetro di 469, senza colore di sezione: l'utente ha tolto la capsula colorata dopo averla vista nel simulatore; il colore di sezione sta solo nel contenuto delle pagine · 2026-11-27 · Attiva
-- ADR-0388, aggiunta F (TASK-479) — Dopo il volo: una copia completa di ogni volo resta solo sul telefono (il server non ha orari né quote); «Analisi del volo» con punteggio XC «non ufficiale», termiche, planate, stesso decollo, export IGC/GPX; import IGC con gli altri file (supera TASK-305 E); il Feed col vario e tre numeri dopo un campo nuovo sul server; la miniatura 3D no (1,3–4,2 s a freddo), il Feed resta 2D · 2026-11-28 · Attiva
+- ADR-0388, aggiunta F (TASK-479) — Dopo il volo: una copia completa di ogni volo resta solo sul telefono (il server non ha orari né quote); «Analisi del volo» con punteggio XC «non ufficiale», termiche, planate, stesso decollo, export IGC/GPX; import IGC con gli altri file (supera TASK-305 E); il Feed col vario e tre numeri dopo un campo nuovo sul server; la miniatura 3D no (1,3–4,2 s a freddo), il Feed resta 2D; nota F4: il vario nel post (≤ 120 valori), un punto per termica, numeri in riquadri · 2026-11-28 · Attiva
 - ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro: 3:1 come forme in ogni tono, 4,5:1 come scritte solo nel tono scuro; dove non reggono come scritte il nome del gruppo è nel colore del testo (`inkOn`, tutte le sezioni insieme) · 2026-11-27 · Attiva
 - ADR-0370 — «Segui subito» (TASK-459): un interruttore dell'account, «Approve followers»; spento si segue subito, acceso la richiesta come oggi; parte spento, acceso per gli account di oggi con almeno un post «Followers»; spegnerlo accetta le richieste in attesa; notifica nuova `new_follower` · 2026-11-28 · Accettata
 - ADR-0415, aggiunta F (TASK-520) — Il video di una routine di stretching è una scena fatta coi disegni che la pagina del video della corsa sa già fare (linee, punti, riquadri, parole): la pagina non si tocca; ogni esercizio una volta sola, 3 secondi che scendono fino a 1,5; si apre dalla pagina della categoria, senza testi nuovi; niente esce dal telefono · 2026-11-28 · Attiva
@@ -1378,6 +1378,24 @@ accetta solo `distance`, `time`, `pace`.
 **Conseguenze**: un volo registrato su un altro telefono, o prima di
 questa versione, non ha l'analisi completa; il Feed col vario aspetta il
 passo server (F4a) e la privacy online.
+
+**Nota F4** (2026-12-02, decisa dall'agente su delega dell'utente; lista
+dei file approvata dal Coordinatore; codice #1811, #1842, #1854):
+- **Il vario viaggia nel post**: la linea del Feed la disegna il telefono
+  di chi guarda, che non ha le quote; il post porta quindi `vario`, al più
+  120 valori in m/s (±20, a 0,1) a passi uguali di distanza lungo la
+  linea, oltre ai tre numeri. Scartato: colorare la linea sul server
+  (nessuna quota punto per punto lì) o mandare le quote intere (più dati
+  pubblici del necessario). La frase della privacy lo dice (#1815).
+- **I numeri anche nelle liste di post** (`/feed`, disegni di un profilo,
+  `/drawings/{id}`), letti dal post della corsa e solo per un volo: senza,
+  il Feed non li vedrebbe.
+- **Nel Feed**: a passi di distanza una termica (girata quasi sul posto) è
+  un tratto corto; per questo un punto per ogni tratto che sale, nel
+  colore della salita migliore (scelta dell'utente «Termiche più
+  visibili»), e i numeri in riquadri (scelta «Numeri in riquadri»).
+- **Chi manda**: solo il telefono che ha la copia del volo; un volo
+  registrato altrove si condivide come prima, senza numeri.
 
 ## ADR-0415, aggiunta F (TASK-520) — Il video di una routine: una scena fatta coi disegni che la pagina del video sa già fare
 

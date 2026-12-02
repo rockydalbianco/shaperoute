@@ -8,7 +8,16 @@ import {
 } from "@shaperoute/shared-types";
 import type { Signal } from "@shaperoute/shared-types/src/signals";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  type LayoutChangeEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import {
   color,
@@ -32,6 +41,8 @@ import { milesAtLeast, tenthsToM, unitsNumber } from "../units/distanceInput";
 import { distanceLabel, inUnits, METRES_PER_MILE } from "../units/format";
 import { appUnits, type Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { RingStat } from "../ui/RingStat";
+import { useReduceMotion } from "../ui/useReduceMotion";
 import {
   betterDistanceM,
   betterDistanceText,
@@ -45,6 +56,8 @@ import {
   switchDistance,
 } from "./distance";
 import { DistanceDial } from "./DistanceDial";
+import { shownKindOf } from "./DrawHero";
+import { DrawKinds } from "./DrawKinds";
 import { ImageChoice } from "./ImageChoice";
 import { piecesOf } from "./imagePieces";
 import { LivePreview } from "./LivePreview";
@@ -209,7 +222,7 @@ export function RouteChoice({
   } = profileOf(activity);
   const left = (value: ChoiceKind) =>
     (noWords && value === "word") || (noImages && value === "image");
-  const shownKind = left(kind) ? "shape" : kind;
+  const shownKind = shownKindOf(kind, activity);
   const kinds = DRAW_KINDS.filter((option) => !left(option.value));
   const shownShape = shapeOfSport(shape, activity);
   // No drawing by hand where the sport takes none (sportDraw.drawsByHand).
@@ -218,23 +231,26 @@ export function RouteChoice({
     <View style={styles.panel}>
       {/* The steps of «Draw» (TASK-361): «1 START» is the start's card. */}
       {surprise === null ? (
-        <StepTitle number={2} label={t("WHAT YOU DRAW")} />
+        <StepTitle number={2} label={t("WHAT YOU DRAW")} colour={color.section.draw} />
       ) : (
         // «Surprise me» at the right of the title (TASK-448, the user's
         // choice of 2026-11-26); under it where the two do not fit.
         <View style={styles.titleRow}>
-          <StepTitle number={2} label={t("WHAT YOU DRAW")} />
+          <StepTitle
+            number={2}
+            label={t("WHAT YOU DRAW")}
+            colour={color.section.draw}
+          />
           <SurprisePill onPress={surprise.surprise} busy={surprise.busy} />
         </View>
       )}
       {drawNote !== undefined && <Text style={styles.note}>{t(drawNote)}</Text>}
-      <Segmented<ChoiceKind | "freehand">
+      {/* Cards, two to a row (TASK-523 part D, the user's choice of
+          2026-12-02), in place of the pill switch. */}
+      <DrawKinds<ChoiceKind | "freehand">
         options={translated(freehand ? [FREEHAND, ...kinds] : kinds)}
         value={shownKind}
         onChange={(value) => (value === "freehand" ? freehand?.() : onKind(value))}
-        style={styles.kinds}
-        // Up to four choices: «A mano libera» stays on one line (TASK-508).
-        oneLine
       />
       {shownKind === "shape" ? (
         <>
@@ -343,7 +359,7 @@ export function RouteChoice({
         </>
       )}
       <View style={styles.section}>
-        <StepTitle number={3} label={t("DISTANCE")} />
+        <StepTitle number={3} label={t("DISTANCE")} colour={color.section.draw} />
       </View>
       {/* Half a km a step, held it runs on, the number typed with a tap; the
           time under it for a run (TASK-361), a walk, at the walker's pace
@@ -387,7 +403,20 @@ export function RouteChoice({
   );
 }
 
-/** The one yellow control: it makes the route, and the route is yellow. */
+/** The sheen's pause between two passes, and how long one takes. */
+export const SHEEN_PAUSE_MS = 2600;
+export const SHEEN_PASS_MS = 1100;
+/** The sheen's width, as a share of the button's. */
+const SHEEN_SHARE = 0.35;
+/** How much light the sheen adds. */
+const SHEEN_OPACITY = 0.28;
+
+/**
+ * The one yellow control: it makes the route, and the route is yellow. A
+ * sheen crosses it now and then while it is on (TASK-523 part D, the user's
+ * choice of 2026-12-02: yellow as the route, with the sketch's sheen); none
+ * while it is off, and none with «Reduce Motion».
+ */
 export function DrawButton({
   enabled,
   onDraw,
@@ -402,6 +431,30 @@ export function DrawButton({
   /** «Draw»'s own, for the tests: its words change with the choice. */
   testID?: string;
 }) {
+  const still = useReduceMotion();
+  const [width, setWidth] = useState(0);
+  const [pass] = useState(() => new Animated.Value(0));
+  const shines = enabled && !still && width > 0;
+  useEffect(() => {
+    if (!shines) {
+      pass.setValue(0);
+      return undefined;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(SHEEN_PAUSE_MS),
+        Animated.timing(pass, {
+          toValue: 1,
+          duration: SHEEN_PASS_MS,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [shines, pass]);
+  const band = width * SHEEN_SHARE;
   return (
     <Pressable
       style={[styles.draw, !enabled && styles.off]}
@@ -409,12 +462,70 @@ export function DrawButton({
       disabled={!enabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: !enabled }}
+      onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
       testID={testID}
     >
+      {shines && (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.sheen,
+            {
+              width: band,
+              transform: [
+                {
+                  translateX: pass.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [-band * 1.5, width + band * 0.5],
+                  }),
+                },
+                { skewX: "-20deg" },
+              ],
+            },
+          ]}
+          testID="draw-sheen"
+        />
+      )}
       <Text style={styles.drawText} numberOfLines={1} adjustsFontSizeToFit>
         {label}
       </Text>
     </Pressable>
+  );
+}
+
+/** The ring of the score, in points: small, beside its line. */
+const SCORE_RING = 40;
+const SCORE_STROKE = 5;
+
+/**
+ * How closely the roads follow a drawing left where it was drawn (TASK-347
+ * C3b), as a ring in the colour of «Draw» beside the line that says it
+ * (TASK-523 part D, the user's choice of 2026-12-02): the number is the
+ * engine's, of the route on screen. Read once, as the line.
+ */
+function AnchoredScore({ percent }: { percent: number }) {
+  const text = t("Roads follow your drawing: {percent}%", { percent });
+  return (
+    <View
+      style={styles.score}
+      accessible
+      accessibilityLabel={text}
+      accessibilityLiveRegion="polite"
+    >
+      <RingStat
+        share={percent / 100}
+        value={percent}
+        colour={color.section.draw}
+        label={text}
+        size={SCORE_RING}
+        stroke={SCORE_STROKE}
+        valueStyle={styles.scoreValue}
+        testID="route-score-ring"
+      />
+      <Text style={[styles.target, styles.scoreText]} testID="route-score">
+        {text}
+      </Text>
+    </View>
   );
 }
 
@@ -597,17 +708,9 @@ export function RouteOutcome({
           {isImageRequest(view.request) &&
             view.request.placement === "anchored" &&
             choices.length < 2 && (
-              <Text
-                style={styles.target}
-                testID="route-score"
-                accessibilityLiveRegion="polite"
-              >
-                {t("Roads follow your drawing: {percent}%", {
-                  percent: Math.round(
-                    (choices[chosen] ?? view.result).similarity * 100,
-                  ),
-                })}
-              </Text>
+              <AnchoredScore
+                percent={Math.round((choices[chosen] ?? view.result).similarity * 100)}
+              />
             )}
           {/* The first route is on screen, the others are coming (TASK-435):
               said, so that tiles appearing later are no surprise. */}
@@ -1216,11 +1319,33 @@ const styles = StyleSheet.create({
     minHeight: MIN_TAP_SIZE + space.md,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
     borderRadius: radius.lg,
     backgroundColor: color.accent,
   },
   off: {
     opacity: 0.4,
+  },
+  sheen: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    opacity: SHEEN_OPACITY,
+    // Light over the yellow, in both tones.
+    backgroundColor: color.onScrim,
+  },
+  score: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  scoreText: {
+    flex: 1,
+  },
+  scoreValue: {
+    fontSize: fontSize.detail,
+    lineHeight: fontSize.detail + 2,
   },
   // «Save» and «Start» side by side, as wide each (a route from an edit).
   saveStart: {

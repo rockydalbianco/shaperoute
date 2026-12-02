@@ -159,3 +159,173 @@ test("an image with other details is another request (TASK-079)", () => {
   expect(sameRequest(image, { ...image, strokes: [...strokes] })).toBe(false);
   expect(sameRequest(image, { ...image, strokes: undefined })).toBe(false);
 });
+
+// Asked ahead, before «Draw» (TASK-446, ADR-0367).
+
+const OTHER: RouteRequest = { ...REQUEST, distance_m: REQUEST.distance_m + 1000 };
+const computingJob = { ...jobDone, status: "computing", result: null };
+
+function posts(): number {
+  return fetchSpy.mock.calls.filter(([, init]) => init?.method === "POST").length;
+}
+
+function deletes(): number {
+  return fetchSpy.mock.calls.filter(([, init]) => init?.method === "DELETE").length;
+}
+
+test("a route prepared ahead shows nothing, and «Draw» finds it ready", async () => {
+  jest.useFakeTimers();
+  try {
+    fetchSpy
+      .mockResolvedValueOnce(Response.json(computingJob, { status: 202 }))
+      .mockResolvedValueOnce(Response.json(jobDone));
+    const { result: hook } = await renderHook(() => useRouteRequest("http://pc:8000"));
+    let went = false;
+    await act(async () => {
+      went = hook.current.prepare(REQUEST);
+    });
+    expect(went).toBe(true);
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+    expect(hook.current.state).toEqual({ status: "idle" });
+    expect(posts()).toBe(1);
+
+    await act(async () => hook.current.draw(REQUEST));
+    expect(hook.current.state).toEqual({ status: "done", request: REQUEST, result });
+    // Not asked again.
+    expect(posts()).toBe(1);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("«Draw» while the route prepared is on its way waits on from when it went", async () => {
+  jest.useFakeTimers();
+  try {
+    fetchSpy
+      .mockResolvedValueOnce(Response.json(computingJob, { status: 202 }))
+      .mockResolvedValueOnce(Response.json(computingJob))
+      .mockResolvedValueOnce(Response.json(jobDone));
+    const { result: hook } = await renderHook(() => useRouteRequest("http://pc:8000"));
+    const went = Date.now();
+    await act(async () => {
+      hook.current.prepare(REQUEST);
+    });
+    await act(() => jest.advanceTimersByTimeAsync(300));
+    await act(async () => hook.current.draw(REQUEST));
+    expect(hook.current.state).toMatchObject({
+      status: "waiting",
+      request: REQUEST,
+      startedAt: went,
+      phase: "computing",
+    });
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+    expect(hook.current.state).toEqual({ status: "done", request: REQUEST, result });
+    expect(posts()).toBe(1);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("«Draw» of another request drops the one prepared, and the API is told", async () => {
+  jest.useFakeTimers();
+  try {
+    fetchSpy.mockImplementation(async (_url, init) =>
+      init?.method === "DELETE"
+        ? new Response(null, { status: 204 })
+        : Response.json(computingJob, { status: init?.method === "POST" ? 202 : 200 }),
+    );
+    const { result: hook } = await renderHook(() => useRouteRequest("http://pc:8000"));
+    await act(async () => {
+      hook.current.prepare(REQUEST);
+    });
+    await act(() => jest.advanceTimersByTimeAsync(300));
+    await act(async () => hook.current.draw(OTHER));
+    await act(() => jest.advanceTimersByTimeAsync(600));
+    expect(posts()).toBe(2);
+    expect(deletes()).toBe(1);
+    expect(hook.current.state).toMatchObject({ status: "waiting", request: OTHER });
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("one prepared at a time: a new one drops the one on its way", async () => {
+  jest.useFakeTimers();
+  try {
+    fetchSpy.mockImplementation(async (_url, init) =>
+      init?.method === "DELETE"
+        ? new Response(null, { status: 204 })
+        : Response.json(computingJob, { status: init?.method === "POST" ? 202 : 200 }),
+    );
+    const { result: hook } = await renderHook(() => useRouteRequest("http://pc:8000"));
+    await act(async () => {
+      hook.current.prepare(REQUEST);
+    });
+    await act(() => jest.advanceTimersByTimeAsync(300));
+    let again = true;
+    await act(async () => {
+      again = hook.current.prepare(REQUEST);
+    });
+    // The same request on its way is not asked twice.
+    expect(again).toBe(false);
+    await act(async () => {
+      hook.current.prepare(OTHER);
+    });
+    await act(() => jest.advanceTimersByTimeAsync(600));
+    expect(posts()).toBe(2);
+    expect(deletes()).toBe(1);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("the last three prepared are kept, to go back to; forgotten, «Draw» asks", async () => {
+  jest.useFakeTimers();
+  try {
+    fetchSpy.mockImplementation(async (_url, init) =>
+      init?.method === "POST"
+        ? Response.json(computingJob, { status: 202 })
+        : Response.json(jobDone),
+    );
+    const { result: hook } = await renderHook(() => useRouteRequest("http://pc:8000"));
+    const requests = [0, 1, 2, 3].map((n) => ({
+      ...REQUEST,
+      distance_m: REQUEST.distance_m + n * 1000,
+    }));
+    for (const each of requests) {
+      await act(async () => {
+        hook.current.prepare(each);
+      });
+      await act(() => jest.advanceTimersByTimeAsync(1000));
+    }
+    expect(posts()).toBe(4);
+    // The second is kept: going back to it asks nothing.
+    let went = true;
+    await act(async () => {
+      went = hook.current.prepare(requests[1]);
+    });
+    expect(went).toBe(false);
+    await act(async () => hook.current.draw(requests[1]));
+    expect(hook.current.state).toMatchObject({ status: "done", request: requests[1] });
+    expect(posts()).toBe(4);
+    // The first went when the fourth came.
+    await act(async () => hook.current.draw(requests[0]));
+    expect(posts()).toBe(5);
+
+    await act(async () => hook.current.forgetPrepared());
+    await act(async () => hook.current.draw(requests[3]));
+    expect(posts()).toBe(6);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("without an API address nothing is prepared", async () => {
+  const { result: hook } = await renderHook(() => useRouteRequest(null));
+  let went = true;
+  await act(async () => {
+    went = hook.current.prepare(REQUEST);
+  });
+  expect(went).toBe(false);
+  expect(fetchSpy).not.toHaveBeenCalled();
+});

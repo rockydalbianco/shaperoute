@@ -9,6 +9,7 @@ import { Tap } from "../ui/Tap";
 import { ContactField, contactStyles as styles } from "./ContactField";
 import { checkPhone, phoneOfUser } from "./contactFields";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 type Props = {
   user: User;
@@ -76,11 +77,11 @@ export function PhoneSetting({ user, account }: Props) {
         onPress={toggle}
         disabled={busy !== null}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={`${t("Phone number")}, ${value}`}
         accessibilityState={{ expanded: open, disabled: busy !== null }}
       >
-        <Text style={styles.emoji}>📱</Text>
+        <RowIcon name="phone" />
         <Text style={styles.rowText}>{t("Phone number")}</Text>
         <Text style={styles.value}>{value}</Text>
       </Tap>

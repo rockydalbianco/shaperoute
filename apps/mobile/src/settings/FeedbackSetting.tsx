@@ -16,6 +16,7 @@ import {
   phoneSystem,
 } from "./feedbackFields";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 type Props = {
   account: Pick<Account, "state" | "sessionEnded">;
@@ -99,11 +100,11 @@ export function FeedbackSetting({
         onPress={toggle}
         disabled={sending}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={t("Send feedback")}
         accessibilityState={{ expanded: open, disabled: sending }}
       >
-        <Text style={contactStyles.emoji}>💬</Text>
+        <RowIcon name="feedback" />
         <Text style={contactStyles.rowText}>{t("Send feedback")}</Text>
       </Pressable>
       {sent && !open && (

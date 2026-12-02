@@ -21,6 +21,7 @@ import {
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /**
  * «Language» in «Settings» (TASK-210, ADR-0172): the language the app is
@@ -46,11 +47,11 @@ export function LanguageSetting() {
         style={styles.row}
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={`${t("Language")}, ${shown}`}
         accessibilityState={{ expanded: open }}
       >
-        <Text style={styles.emoji}>🌐</Text>
+        <RowIcon name="language" />
         <Text style={styles.rowText}>{t("Language")}</Text>
         <Text style={styles.value}>{shown}</Text>
       </Tap>
@@ -130,9 +131,6 @@ const styles = StyleSheet.create({
   // The choices start where the row's name does, under it.
   choice: {
     paddingLeft: space.md + space.xl + space.md,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

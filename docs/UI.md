@@ -6488,3 +6488,22 @@ gradino). Sulle card dei percorsi la capsula di vetro della somiglianza
 somiglianza, sulla linea `border` (≥ 3:1). «Ask for a route» ha un
 quadratino pieno di ciano col fumetto e la freccia nel cerchio ciano; la
 lente della ricerca è ciano. Card e righe restano neutre.
+
+**Il Feed** (parte F2, scelta dell'utente del 2026-12-02): il colore è la
+sabbia di `section.feed`. Il «+» è pieno di sabbia col segno nel colore
+della pagina. «Plan a live» è una riga in una card sua, come un gruppo
+delle Impostazioni, col quadratino sabbia e il calendario a linea, poi
+«›». «Group runs» è un `SectionHeader` sabbia; le card delle uscite stanno
+su un velo sabbia (`tintOver` sulla card) e quella a cui si va ha il bordo
+sabbia, con «You're going» in sabbia dove si legge, altrimenti nel colore
+del testo; lo stesso nelle uscite della pagina di un gruppo. I post restano
+card neutre: solo i numeri sotto il titolo (distanza, tempo, passo,
+calorie) stanno ognuno in un riquadro col velo sabbia, anche nella pagina
+del post, e le calorie restano rosse. Il cuore di «Like» è rosso pieno
+(`hue.red`) su ogni post; la propria reazione prende il suo posto con un
+battito (1 → 1,18 → 1), non quando la card arriva già con una reazione e
+mai con «Riduci movimento». «Edit & run» resta giallo. I blocchi in testa al
+Feed (gara, live, uscite) entrano uno dopo l'altro (`Cascade`). I contrasti
+(segno sulla sabbia e sabbia su pagina, card e velo 3:1, parole sul velo
+4,5:1, cuore rosso 3:1) valgono in ogni tono e gradino
+(`feed/FeedColours.test.ts`).

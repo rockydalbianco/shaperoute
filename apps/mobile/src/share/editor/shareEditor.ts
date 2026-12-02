@@ -4,14 +4,14 @@ import type { PostGround, PostLineColour, PostThickness } from "../postStyle";
 /**
  * The share page as one editor (TASK-529, ADR-0425, the direction the user
  * approved on 2026-12-02): the formats at the top, the tools under the
- * picture. «Photo» and «Sticker» are TASK-525's; until part B2 brings them
- * inside, their segment opens TASK-525's own sheet.
+ * picture. «Photo» and «Sticker» are TASK-525's, drawn in the editor since
+ * part B2.
  */
 export type ShareFormat = "poster" | "photo" | "sticker" | "video";
 
 /** What a tool under the picture changes. */
 export type ShareTool =
-  "colour" | "line" | "numbers" | "title" | "emoji" | "style" | "music";
+  "colour" | "line" | "numbers" | "title" | "emoji" | "style" | "music" | "photo";
 
 type Can = {
   /** A workout at the gym or a swim in a pool: its tile alone. */
@@ -28,20 +28,17 @@ export function formatsOf({ tileOnly, trackPhoto }: Can): ShareFormat[] {
   return trackPhoto ? ["poster", "photo", "sticker", "video"] : ["poster", "video"];
 }
 
-/** Whether a format is drawn in the editor; the others open a sheet. */
-export function isInEditor(format: ShareFormat): boolean {
-  return format === "poster" || format === "video";
-}
-
 /** The tools of a format, in the row's order. */
 export function toolsOf(format: ShareFormat): ShareTool[] {
   switch (format) {
     case "poster":
       return ["colour", "line", "numbers", "title", "emoji"];
+    case "photo":
+      return ["colour", "line", "numbers", "photo"];
+    case "sticker":
+      return ["colour", "line", "numbers"];
     case "video":
       return ["colour", "style", "music", "emoji"];
-    default:
-      return [];
   }
 }
 
@@ -84,6 +81,8 @@ export function toolName(tool: ShareTool): string {
       return t("Style");
     case "music":
       return t("Music");
+    case "photo":
+      return t("Change photo");
   }
 }
 

@@ -1,7 +1,15 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../../i18n";
-import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../../theme/tokens";
+import {
+  color,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  type ShareColour,
+  shareColour,
+  space,
+} from "../../theme/tokens";
 import {
   groundHex,
   lineHex,
@@ -53,6 +61,40 @@ export function ColourPanel({ style, onChange }: Props) {
             off={!lineReads(line, style.ground)}
             onPress={() => onChange({ ...style, line })}
             testID={`share-line-${line}`}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+type TrackProps = {
+  line: ShareColour;
+  onChange: (line: ShareColour) => void;
+};
+
+/** The colours of the line on the photo and the sticker: each reads there
+ * on its dark edge, whatever the photo under it (TASK-529 part B2). */
+const TRACK_LINE_COLOURS = Object.keys(shareColour) as ShareColour[];
+
+/**
+ * «Colour» of the photo and the sticker (TASK-529 part B2): the line's
+ * colour alone, the ground being the runner's photo. Each in its bright
+ * shade, as the dark edge under the line keeps it readable.
+ */
+export function TrackColourPanel({ line, onChange }: TrackProps) {
+  return (
+    <View style={styles.panel} testID="share-panel-colour">
+      <Text style={styles.label}>{t("Line")}</Text>
+      <View style={styles.row} accessibilityRole="radiogroup">
+        {TRACK_LINE_COLOURS.map((one) => (
+          <Swatch
+            key={one}
+            hex={shareColour[one].vivid}
+            name={colourName(one)}
+            on={line === one}
+            onPress={() => onChange(one)}
+            testID={`share-track-line-${one}`}
           />
         ))}
       </View>

@@ -637,7 +637,7 @@ lasciando le righe d'indice.
 - ADR-0293, precisazione (TASK-509) — La figura delle pagine vuote si disegna una volta e resta intera; una pagina vuota ha il suo pulsante quando c'è una cosa da fare; una tessera senza percorso mostra la sagoma della forma in grigio · 2026-11-26 · Attiva
 - ADR-0418 — Le lettere dicono cosa disegnano a penna alzata (`pen`, TASK-522): la A tonda con la punta, la Q tonda con l'anello; la parola chiusa resta la stessa; le parole a penna alzata con A o Q tenute a parte con «+L2» sull'impronta, le altre restano (SAME_ROUTES_AS) · 2026-11-27 · Attiva
 - ADR-0417 — Lo stile delle pagine in tutta l'app (TASK-523): il vetro di 469 a barre, tab e fogli e lo stile nuovo al contenuto; un colore per sezione come token suoi (`section`), stesso valore dove la tinta c'è già; un kit di soli file nuovi in `ui/` col velo tinto opaco al 12%; la barra delle schede: vedi la precisazione · 2026-11-27 · Attiva
-- ADR-0416 — Il catalogo di «Explore» guardato a occhio: oltre al filtro, le strade fatte due volte entro 8 punti sopra la mediana della forma, poi un voto a occhio da 0 a 3 su ogni disegno; 499 tolti, 3120 nuovi, la classifica per voto e misura; gli id dei percorsi cambiano · 2026-11-27 · Accettata
+- ADR-0416 — Il catalogo di «Explore» guardato a occhio: oltre al filtro, le strade fatte due volte entro 8 punti sopra la mediana della forma, poi un voto a occhio da 0 a 3 su ogni disegno; 499 tolti, 3120 nuovi, la classifica per voto e misura; gli id dei percorsi cambiano · 2026-11-27 · Attiva; catalogo in `main` (#1685) e sul server col passo 32 dal 2026-12-02
 - ADR-0419 — «Rifai meglio» (TASK-451): a fine corsa, se almeno 200 m del percorso prima del punto dove ci si è fermati sono rimasti a più di 40 m dalla traccia, «Save & redo» salva la corsa e riapre «Draw» con la stessa forma o parola, gli stessi km e la stessa partenza; il motore ripianifica come sempre; solo sport su strade e sentieri · 2026-11-27 · Attiva
 - ADR-0420 — Il pannello degli sport più fitto (TASK-512): caselle piccole tre per riga con le famiglie, la riga del modo solo per VoiceOver, nessun «ultimi usati»; in «Settings» una riga «Sport» che apre lo stesso pannello (`settings/SportMenu.tsx`) · 2026-11-27 · Attiva
 - ADR-0421 — Una modalità per ogni sport senza «Disegna» (TASK-526): Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo con la barra Home · Oggi · [pagina dello sport] · Explore · Profilo; Explore e Home restano; ogni sport entra nel suo modo con la parte che disegna le sue pagine · 2026-11-29 · Proposta
@@ -2038,7 +2038,8 @@ quota) diventa un task nuovo dopo TASK-479 H.
 
 ## ADR-0416 — Il catalogo di «Explore» guardato a occhio: la regola delle strade in più, il voto da 0 a 3, la classifica
 
-**Stato**: Accettata · 2026-11-27 · TASK-521. Precisa ADR-0347 (il catalogo
+**Stato**: Attiva dal 2026-12-02 (#1685 in `main`, passo 32 sul server);
+accettata il 2026-11-27 · TASK-521. Precisa ADR-0347 (il catalogo
 grande) e ADR-0366 (parole a penna alzata e bici): il filtro di quelle resta,
 si aggiungono una regola e l'occhio.
 

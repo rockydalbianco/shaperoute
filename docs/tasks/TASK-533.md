@@ -1,0 +1,322 @@
+# TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf
+
+**Stato**: In corso · parte 0 chiusa il 2026-12-02 (scelte dell'utente
+fatte); nessun codice prima del via del Coordinatore sulla lista dei file
+**Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
+l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
+**Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
+**ADR**: ADR-0428 · numero del task e dell'ADR dal Coordinatore (fork 3)
+il 2026-12-02
+**Dipende da**: TASK-376 (il registro degli sport, ADR-0320), TASK-526 (la
+modalità degli sport senza «Disegna», ADR-0421: la barra e il guscio),
+TASK-479 H (il lavoro del vento sul server, ADR-0388), TASK-493 (la mappa
+dei decolli: il modello della mappa degli spot)
+**Si incrocia con**: TASK-370 C e TASK-527 (l'orologio), TASK-510 (i segni
+a linea degli sport), TASK-528 (i riquadri della pagina «Data»), TASK-530
+(la scheda dello store), TASK-447 e TASK-532 (`engine.zip`), `App.tsx` (i
+turni li dà il Coordinatore), il server (ogni passo col sì dell'utente)
+
+## Obiettivo
+
+L'utente il 2026-12-02: altri sport («surf, barca a vela…»), poi «Ora
+avvia gli sport d'acqua». Oggi sull'acqua MuW ha la canoa (`paddle`, che
+disegna forme) e il nuoto (`swim`).
+
+Alla fine: nel pannello degli sport, sotto «On the water», ci sono
+**Sailing, Windsurf, Kitesurf, Surf**. Si registrano col telefono (in una
+custodia stagna) o con l'orologio; mostrano i loro numeri in nodi; hanno
+la loro modalità con «Today» e «Spots»; prima di uscire si legge il vento
+previsto sull'acqua. Più avanti la vela disegna anche forme.
+
+## Contesto da leggere
+
+- `docs/sports/COME-AGGIUNGERE.md` (la ricetta, sezioni 0–5) e
+  `docs/sports/CONDIVISO.md`.
+- `tasks/TASK-526.md` e ADR-0421: la barra e il guscio delle modalità.
+- `tasks/TASK-479.md` «Parte H» (righe del vento): il lavoro
+  `shaperoute_api.winds`, il cron ogni 6 ore, `GET /winds`.
+- `tasks/TASK-493.md`: la mappa dei decolli da OpenStreetMap
+  (`flying_sites`, `flying_sites_extract.py`, `apps/mobile/src/takeoffs/`).
+- `services/api/migrations/0079_stretching.sql`: come si allarga
+  `runs_activity_check` senza riscriverlo.
+- `apps/mobile/src/watch/watchSports.ts`, `tasks/TASK-370.md` parte C,
+  `tasks/TASK-527.md`.
+
+## Le scelte dell'utente (2026-12-02)
+
+1. **Quali sport** («Tutti e quattro insieme»): vela, windsurf, kitesurf e
+   surf escono insieme. Scartate «prima i tre a vento, poi il surf» e
+   «solo windsurf e kite».
+2. **I numeri di vela, windsurf e kite** («Nodi per tutti, miglia nautiche
+   solo vela»): tempo, distanza, velocità media, velocità massima (la
+   migliore tenuta 10 secondi: uno scatto del GPS non conta). Velocità
+   sempre in **nodi**; distanza in **miglia nautiche** per la vela, in km o
+   miglia (come da «Settings») per windsurf e kite. Nessun interruttore
+   nuovo in «Settings».
+3. **Il surf** («Onde dalla traccia, orologio appena c'è»): onde prese,
+   onda più lunga (metri), velocità massima, tempo in acqua. Le onde si
+   contano dalla traccia GPS, da qualunque parte arrivi (telefono in
+   custodia o orologio): **è una stima** e la pagina lo dice. Sull'Apple
+   Watch arriva con la prossima build nativa, su Wear OS con TASK-527.
+   Il surf scrive velocità in km/h o mph e onde in metri, non in nodi
+   (approvato con lo schizzo).
+4. **Il vento** («Anche la mappa degli spot»): una scheda «Wind» ora per
+   ora in nodi, con le raffiche e la freccia della direzione, per dove si è
+   e per ogni spot; più una **mappa degli spot** presi da OpenStreetMap,
+   come la mappa dei decolli. Solo numeri e frecce: nessun «buono»,
+   «sicuro», «si esce». Il vento del parapendio (850–500 hPa, da 1500 m in
+   su) sull'acqua non serve: si aggiunge il vento a 10 m dal suolo allo
+   stesso lavoro sul nostro server, senza servizi terzi nuovi.
+5. **Le pagine** («Come il parapendio: Oggi + Spot»): scelto uno dei
+   quattro sport, la barra è **Home · Today · Spots · Explore · Profile**.
+   «Today»: «Record your outing», il vento qui, l'ultima uscita, le uscite
+   del mese, i record (velocità massima, uscita più lunga; per il surf più
+   onde e onda più lunga). «Spots»: la mappa a pagina intera, il filtro per
+   sport, un tocco apre la scheda dello spot col vento.
+6. **L'avviso e l'accensione** («Avviso una volta, accesi appena pronti»):
+   «Before you go out» una volta sola, alla prima uscita in uno dei quattro
+   sport. I quattro sport si accendono insieme quando il server ha la
+   migrazione e l'utente ha approvato le foto dal simulatore; il vento e la
+   mappa degli spot si accendono dopo, ognuno col suo passo sul server.
+7. **Si disegnano o si registrano** («La vela disegna, gli altri no»,
+   domanda chiesta dal Coordinatore): windsurf, kitesurf e surf sono solo
+   registrati, fuori dal gioco delle forme. **La vela disegnerà forme**
+   sull'acqua, ma dopo («Vela subito registrata, "Disegna" dopo»): esce
+   registrata con gli altri tre; «Disegna» è una parte a sé (G), con le
+   misure del motore e una sua piccola parte 0 (distanze in miglia
+   nautiche, avviso). Quando arriva si apre da un pulsante «Draw a route»
+   in «Today» della vela, senza cambiare la barra.
+8. **Lo schizzo e i testi** («Sì, approvo tutto»): le quattro schermate
+   del canvas e l'Allegato A; «outing» / «uscita» per tutti e quattro, così
+   si riusano i testi di TASK-526.
+
+## Parte 0 — senza codice (una domanda per volta all'utente)
+
+- [x] Quali sport e in che ordine — scelta 1.
+- [x] Cosa registra ogni sport e in che unità — scelte 2 e 3.
+- [x] Il vento e gli spot — scelta 4.
+- [x] Dove vivono nell'app — scelta 5.
+- [x] L'avviso e l'accensione — scelta 6.
+- [x] Disegnati o registrati — scelta 7.
+- [x] Schizzo delle schermate — approvato il 2026-12-02:
+      https://claude.ai/artifact/C3JvS4fM243wYoj8YL7WFe (sorgenti in
+      `out/TASK-533/canvas/` nel checkout principale). Quattro schermate:
+      «Today» del windsurf, «Spots» con uno spot aperto, la registrazione
+      in barca a vela, la fine di un'uscita di surf.
+- [x] Testi nuovi in inglese — Allegato A, approvati il 2026-12-02.
+- [ ] Lista dei file per parte al Coordinatore (qui sotto, provvisoria) e
+      l'ordine rispetto agli altri filoni.
+
+## Allegato A — testi nuovi in inglese (approvati 2026-12-02)
+
+Già nell'app e riusati: «On the water», «Record your outing», «Last
+outing», «{count} outing(s)», «Longest outing», «Your best», «This month»,
+«Top speed», «Avg speed», «Speed», «Distance», «Time», «Wind», «{source} ·
+run of {time}», «© OpenStreetMap contributors», «Got it», «Outings mode».
+
+| Inglese | Italiano | Dove |
+|---|---|---|
+| Sailing | Vela | nome dello sport («Sail» è già la vela dell'attrezzatura) |
+| Windsurf | Windsurf | nome dello sport |
+| Kitesurf | Kitesurf | nome dello sport |
+| Surf | Surf | nome dello sport |
+| Spots | Spot | tab e titolo |
+| Search spots | Cerca spot | mappa degli spot |
+| Gusts {speed} | Raffiche {speed} | scheda del vento |
+| kn | kn | unità, uguale in ogni lingua |
+| NM | NM | unità, uguale in ogni lingua |
+| Wind not available | Vento non disponibile | scheda del vento senza corsa del modello |
+| Your outings here: {count} | Le tue uscite qui: {count} | scheda dello spot |
+| Waves | Onde | surf |
+| Longest wave | Onda più lunga | surf |
+| Most waves | Più onde | record del surf |
+| Time in the water | Tempo in acqua | surf |
+| Before you go out | Prima di uscire | titolo dell'avviso |
+| Waves are counted from your GPS track: an estimate. Keep your phone on you, in a waterproof case. | Le onde sono contate dalla traccia GPS: è una stima. Tieni il telefono addosso, in una custodia stagna. | fine uscita di surf |
+| MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off. | MuW registra la tua uscita e mostra il vento previsto: non ti dice se uscire. Vai con la tua attrezzatura, la tua esperienza e il tuo giudizio, e controlla le condizioni prima di partire. | testo dell'avviso |
+
+Tedesco, francese e spagnolo con ogni parte di codice, col sì dell'utente.
+I testi per il lettore di schermo (la direzione del vento, i tab) e quelli
+dell'orologio nascono con la loro parte e passano dall'utente. «Draw a
+route» e l'avviso della vela che disegna appartengono alla parte G.
+
+## Ordine delle parti (proposto, da confermare col Coordinatore)
+
+- **A — i quattro sport nel registro** (motore no; contratto, API,
+  migrazione, profilo dell'app nascosto): le attività `sailing`,
+  `windsurfing`, `kitesurfing`, `surfing`, registrate senza forma
+  (`record_only`), con la traccia. **Server prima dell'app**: la
+  migrazione allarga `runs_activity_check` (la traccia c'è, quindi
+  `runs_track_check` resta com'è). Passo sul server col sì dell'utente.
+- **B — registrare, coi numeri** (app): nodi e miglia nautiche, la
+  velocità massima su 10 secondi, le onde del surf dalla traccia, l'avviso
+  «Before you go out», le righe in `settings/sport.ts` e
+  `sportFamilies.ts`, i segni degli sport. Foto dal simulatore, poi
+  l'accensione dei quattro insieme.
+- **C — la modalità «Today»** (app): i quattro sport nel guscio di
+  TASK-526, «Today» con registrare, ultima uscita, mese e record. Dopo
+  TASK-526 A (il guscio in `App.tsx`).
+- **D — il vento a 10 m** (server, poi app): il campo a 10 m e le raffiche
+  nel lavoro `winds`, `GET /winds` che li dà, la scheda «Wind» in «Today».
+  Passo sul server col sì dell'utente.
+- **E — la mappa degli spot** (server, poi app): la tabella degli spot da
+  OpenStreetMap, l'endpoint per riquadro, il tab «Spots», la scheda dello
+  spot col vento e «Your outings here». Migrazione e passo sul server.
+- **F — l'orologio**: i quattro sport sull'Apple Watch con la prossima
+  build nativa (TASK-370 C), il surf registrato dal polso; Wear OS con
+  TASK-527.
+- **G — la vela disegna**: piccola parte 0 sua (distanze, avviso), le
+  misure col banco `tools/sport_bench/`, poi motore, contratto, API e app
+  come uno sport disegnato (`COME-AGGIUNGERE.md`, sezioni 1–4).
+
+A e B portano gli sport agli utenti; C, D, E si possono fare in
+quest'ordine o in parallelo se i file non si toccano; F e G non bloccano
+niente.
+
+## Da verificare prima del codice
+
+1. **Il vento a 10 m nei due modelli**: ICON-D2 ha `u_10m`, `v_10m` e la
+   raffica `vmax_10m`; va controllato che ECMWF open data dia `10u`, `10v`
+   e la raffica (`10fg`) negli stessi file già scaricati, e quanto pesano
+   in più disco e tempo per corsa (oggi ~18 MB + ~4 MB tenuti, ~6 minuti
+   per modello).
+2. **Dove il vento è fine e dove no**: ICON-D2 è ritagliato sulle Alpi
+   (43,5–48,5 N, 4,5–17,5 E: Garda e alto Adriatico sì). Il resto delle
+   coste cade su ECMWF a 0,25° (~25 km), grezzo per le brezze di costa:
+   misurare se allargare il ritaglio di ICON-D2 o aggiungere ICON-EU
+   (~7 km), sempre DWD. La scheda dice comunque fonte e corsa.
+3. **Gli spot su OpenStreetMap**: contare su Europa e USA `sport=sailing`,
+   `sport=windsurfing`, `sport=kitesurfing`, `sport=surfing`,
+   `leisure=marina`, i circoli (`club=sailing`); se sono pochi o sporchi,
+   dirlo all'utente prima di costruire la mappa (scelta 4).
+4. **La privacy**: la frase sul vento (#1636) copre la richiesta del vento
+   per un posto? «Your outings here» usa solo le uscite dell'utente. Ogni
+   frase nuova passa dall'utente prima della produzione.
+5. **Le onde del surf**: soglie di velocità, durata e direzione verso riva
+   da tarare su tracce vere (dell'utente o GPX pubblici con licenza
+   adatta); una riga in `docs/PROVE-SUL-CAMPO.md`. Senza tracce vere il
+   conto resta dichiarato «stima».
+6. **La velocità massima su 10 secondi** col GPS del telefono (un punto al
+   secondo) e con quello dell'orologio.
+7. **`GET /me/sport-outings`** (TASK-526 A1): accetta le quattro attività
+   nuove e dà la velocità massima e, per il surf, onde e onda più lunga?
+   Se servono campi nuovi è una parte server in più (dove si salvano i
+   numeri del surf: `stats` della corsa o una tabella sua).
+8. **Salute, Strava, calorie**: i numeri di Apple (`sailing` 38,
+   `surfingSports` 45; windsurf e kite senza tipo proprio), di Health
+   Connect (vela, surf), i tipi Strava (`Sail`, `Windsurf`, `Kitesurf`,
+   `Surfing`), i MET del Compendium 2024.
+9. **Le app vecchie**: i post dei quattro sport non arrivano a chi non li
+   sa leggere (`X-MuW-Reads`, ADR-0328, `reads.py`).
+10. **`engine.zip`**: i moduli `shaperoute_api/sports/*.py` vanno sul
+    telefono dentro lo zip; si rigenera per ultimo, d'accordo con TASK-447
+    e TASK-532 che lo toccano.
+11. **Il telefono in custodia stagna**: precisione del GPS, schermo
+    bloccato, tocchi con le dita bagnate (pausa e fine).
+12. **L'impronta iOS**: A–E non hanno codice nativo; F sì (orologio).
+13. **L'attrezzatura** (TASK-486): «Sail», «Board», «Boat», «Wetsuit»
+    esistono già; legarle ai quattro sport è fuori da questo task.
+14. **La scheda dello store** (TASK-530): i quattro sport vi entrano solo
+    quando sono accesi, col sì dell'utente.
+
+## File toccati
+
+Parte 0 (questa PR): `docs/tasks/TASK-533.md`, `docs/STATUS.md` (la voce
+del task), `docs/DECISIONS.md` (ADR-0428 e la riga d'indice),
+`docs/INDEX.md` (una riga).
+
+Lista **provvisoria** per parte; quella vera va al Coordinatore prima di
+ogni parte. «(registro)» = una riga in un file condiviso.
+
+**A**
+
+```
+packages/shared-types/src/sports/sailing.ts, windsurfing.ts, kitesurfing.ts, surfing.ts   (nuovi)
+packages/shared-types/src/sports/index.ts                      (registro)
+packages/shared-types/fixtures/contract.json, run-activities.json, reads.json
+services/api/shaperoute_api/sports/sailing.py, windsurfing.py, kitesurfing.py, surfing.py (nuovi)
+services/api/shaperoute_api/sports/__init__.py                 (registro)
+services/api/shaperoute_api/activities.py                      (Literal RunActivity)
+services/api/shaperoute_api/reads.py                           (NEWER_ACTIVITIES)
+services/api/migrations/00NN_water_sports.sql                  (nuovo, numero dal Coordinatore)
+services/api/tests/test_water_sports_api.py                    (nuovo)
+apps/mobile/src/sports/sailing.ts, windsurfing.ts, kitesurfing.ts, surfing.ts            (nuovi, nascosti)
+apps/mobile/src/sports/index.ts                                (registro)
+apps/mobile/assets/engine/engine.zip                           (rigenerato per ultimo)
+i test «di prima» di TASK-376 (una voce ciascuno)
+```
+
+**B**
+
+```
+apps/mobile/src/water/waterUnits.ts            (nuovo: nodi, miglia nautiche)
+apps/mobile/src/water/topSpeed.ts              (nuovo: la migliore su 10 s)
+apps/mobile/src/water/surfWaves.ts             (nuovo: le onde dalla traccia)
+apps/mobile/src/water/outNotice.ts             (nuovo: «Before you go out»)
+apps/mobile/src/water/WaterLive.tsx, WaterEnd.tsx (nuovi: i numeri in corsa e a fine uscita)
+apps/mobile/src/settings/sport.ts              (Sport, ACTIVITY, ALL_SPORTS, withoutRouteLabel)
+apps/mobile/src/settings/sportFamilies.ts      (FAMILY_OF: water)
+apps/mobile/src/screens/RunNoRouteButton.tsx
+apps/mobile/src/imports/fit.ts, imports/fileTrack.ts
+apps/mobile/src/social/PublicParts.tsx
+apps/mobile/src/sportSigns/**                  (quattro segni, con TASK-510)
+apps/mobile/src/watch/watchSports.ts           (NOT_ON_WATCH fino alla parte F) e sports.json
+apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
+```
+
+**C**: `apps/mobile/src/sportmode/sportMode.ts`,
+`sportmode/WaterToday.tsx` (nuovo), `trainingmode/trainingMode.ts`,
+`App.tsx` (al suo turno), i18n.
+
+**D**: `services/api/shaperoute_api/winds/grid.py`, `sources.py`,
+`job.py`, `api.py` e i loro test; `apps/mobile/src/water/surfaceWind.ts`,
+`water/SurfaceWindCard.tsx` (nuovi), i18n. Il cron sul server non cambia.
+
+**E**: `services/api/shaperoute_api/water_spots.py`,
+`water_spots_extract.py` (nuovi), `migrations/00NN_water_spots.sql`,
+`app.py` (il router); `apps/mobile/src/spots/SpotsMap.tsx`,
+`SpotSheet.tsx`, `spotsMapPage.ts` (nuovi), `sportmode/sportMode.ts`,
+`App.tsx`, i18n.
+
+**F**: `apps/mobile/src/watch/watchSports.ts`, `sports.json`,
+`targets/watch/**`, `watch/watchTexts.ts`; per Wear OS i file di TASK-527.
+
+**G**: da scrivere con la sua parte 0 (`services/route-engine/**`,
+contratto, API, `apps/mobile/src/sports/sailing.ts` con `drawKm`).
+
+## Criteri di accettazione
+
+- [x] Parte 0: le scelte dell'utente sono scritte qui, schizzo e testi
+      approvati, una PR di soli documenti.
+- [ ] A: un'uscita di ognuno dei quattro sport si salva sul server e si
+      rilegge; un'app vecchia non riceve i loro post; migrazione provata.
+- [ ] B: a fine uscita i numeri sono quelli della scelta 2 (nodi, miglia
+      nautiche per la vela) e della scelta 3 (surf); l'avviso esce una
+      volta; test deterministici su tracce finte per velocità massima e
+      onde.
+- [ ] C: scelto uno dei quattro sport la barra è Home · Today · Spots ·
+      Explore · Profile.
+- [ ] D: la scheda «Wind» mostra vento e raffiche a 10 m in nodi, con
+      fonte e corsa; senza corsa «Wind not available».
+- [ ] E: la mappa mostra gli spot con «© OpenStreetMap contributors» e la
+      scheda di uno spot col vento.
+- [ ] F: un'uscita di surf registrata dall'Apple Watch senza telefono
+      arriva sul telefono con le onde contate.
+- [ ] G: criteri nella sua parte 0.
+
+## Fuori scope
+
+- Canottaggio, arrampicata, equitazione, pilates: citati il 2026-12-02 e
+  non avviati.
+- Previsioni delle onde (altezza, periodo, marea) e ogni giudizio sul
+  meteo («buono», «si esce», «sicuro»).
+- Servizi meteo terzi (Windy, Windguru, Open-Meteo): solo DWD ed ECMWF dal
+  nostro server.
+- Carte nautiche, fondali, rotte delle navi, avvisi ai naviganti.
+- Salti del kite, virate e strambate contate, regate, boe.
+- Il gioco delle forme e i record di distanza per windsurf, kite e surf.
+- Cambiare la canoa o il nuoto.
+
+## Esito
+
+*(a fine task)*

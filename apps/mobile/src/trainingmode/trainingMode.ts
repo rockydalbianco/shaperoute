@@ -23,7 +23,7 @@ export function isTrainingMode(sport: Sport): boolean {
 /**
  * The «Outings» mode (TASK-526 part A, ADR-0421): cross-country skiing, ski
  * touring and mountaineering, sports without «Draw», each an app of its own
- * outings. Only while `outingsOn` (OUTINGS_ON, off until the server has the
+ * outings. Only while `outingsOn` (OUTINGS_ON, on since the server has the
  * outings to give, the Coordinatore's step 30).
  */
 export function isOutingsMode(sport: Sport, outingsOn: boolean = OUTINGS_ON): boolean {

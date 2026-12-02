@@ -22,28 +22,31 @@ import { GymSharePicture } from "../gym/GymSharePicture";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
 import { isPoolLine } from "../pool/PoolTile";
 import { t } from "../i18n";
+import type { ImageSource } from "../route/pickImage";
+import { pickDrawingPhoto } from "../social/pickDrawingPhoto";
 import {
   color,
   fontSize,
   fontWeight,
   MIN_TAP_SIZE,
   radius,
+  type ShareColour,
   space,
 } from "../theme/tokens";
-import { ColourPanel } from "./editor/ColourPanel";
+import { ColourPanel, TrackColourPanel } from "./editor/ColourPanel";
 import { EmojiPanel } from "./editor/EmojiPanel";
 import { FormatTabs } from "./editor/FormatTabs";
 import { LinePanel } from "./editor/LinePanel";
 import { NumbersPanel } from "./editor/NumbersPanel";
 import {
   formatsOf,
-  isInEditor,
   opensSheet,
   type ShareFormat,
   type ShareTool,
   toolsOf,
 } from "./editor/shareEditor";
 import { ToolBar } from "./editor/ToolBar";
+import { TrackPlacement } from "./editor/TrackPlacement";
 import { EditVideoSheet } from "./EditVideoSheet";
 import { LineColourRow } from "./LineColourRow";
 import { togetherTracks } from "./togetherClock";
@@ -58,7 +61,7 @@ import {
   postRequestOf,
   resultsOf,
 } from "./postRun";
-import { FIRST_STYLE, type PostStyle } from "./postStyle";
+import { FIRST_STYLE, type PostStyle, type PostThickness } from "./postStyle";
 import { RunVideo } from "./RunVideo";
 import { pictureProblem, sharePicture } from "./sharePicture";
 import {
@@ -70,8 +73,17 @@ import {
   stickersOf,
 } from "./stickers";
 import { StravaPostRow } from "./StravaPostRow";
-import { canMakeTrackPhoto } from "./trackPhotoFrame";
-import { TrackPhotoSheet, useOwnName } from "./TrackPhotoSheet";
+import { TrackPhoto } from "./TrackPhoto";
+import {
+  canMakeTrackPhoto,
+  FIRST_PLACE,
+  STICKER_RATIO,
+  TRACK_PHOTO_RATIO,
+  TRACK_PHOTO_RESULTS,
+  type TrackPlace,
+} from "./trackPhotoFrame";
+import { useOwnName } from "./TrackPhotoSheet";
+import { TrackSticker } from "./TrackSticker";
 import { FIRST_EDIT, type VideoEdit } from "./videoEdit";
 import { type VideoOutcome, videoProblem } from "./videoFile";
 import { hearMusic, type Music } from "./videoMusic";
@@ -97,10 +109,14 @@ type Props = {
  * panel: on the poster «Colour» (ground and line), «Line» (thickness),
  * «Numbers», «Title» (a switch) and «Emoji»; on the video its line's
  * colour, «Style» (the sheet of «Edit video», TASK-408), «Music»
- * (TASK-301) and the emoji. At the bottom one yellow «Share», the phone's
- * sheet (Instagram, Save Image, Copy: the user's choice, no other button);
- * under the tools, Strava. «Photo» and «Sticker» open TASK-525's sheet
- * until part B2. Once shared, the post goes to the API with its saved run
+ * (TASK-301) and the emoji; on «Photo» (TASK-525) the line's colour,
+ * thickness and numbers and «Change photo», the line moved and sized on the
+ * photo with the fingers; on «Sticker» the same without a photo (part B2).
+ * At the bottom one yellow «Share», the phone's sheet (Instagram, Save
+ * Image, Copy: the user's choice, no other button); under the tools,
+ * Strava. The photo stays on the phone: shrunk to 1080 px as a post's,
+ * drawn here, made a PNG; nothing of it, nor of the sticker, goes to the
+ * server. Once a poster or a video is shared, it goes to the API with its saved run
  * (TASK-258), and opens as it was the next time: its numbers and emoji,
  * not its colours. A workout at the gym and a swim in a pool share their
  * tile alone (TASK-385 part D, TASK-400 part C): no formats nor tools.
@@ -154,8 +170,18 @@ function SharePage({ run, onClose }: Props) {
   const [format, setFormat] = useState<ShareFormat>("poster");
   const [panel, setPanel] = useState<ShareTool | null>(null);
   const [sharing, setSharing] = useState(false);
-  const [trackPhoto, setTrackPhoto] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The photo and the sticker (TASK-525, inside since part B2): the
+  // runner's photo, once drawn, and the line as the tools set it.
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoReady, setPhotoReady] = useState(false);
+  const [trackLine, setTrackLine] = useState<ShareColour>("yellow");
+  const [trackThickness, setTrackThickness] = useState<PostThickness>("medium");
+  const [place, setPlace] = useState<TrackPlace>(FIRST_PLACE);
+  // The distance and the time when they open, as TASK-525 made them.
+  const [trackShown, setTrackShown] = useState<PostResult[]>(() =>
+    TRACK_PHOTO_RESULTS.filter((r) => results.includes(r)),
+  );
   // The video's music, none when the post opens (TASK-301).
   const [music, setMusic] = useState<Music | null>(null);
   // The video as «Edit video» makes it: «Night», no animal, the yellow
@@ -190,21 +216,44 @@ function SharePage({ run, onClose }: Props) {
     stickers.map((s) => s.emoji),
   );
 
+  const onTrack = format === "photo" || format === "sticker";
+
   function toggle(result: PostResult) {
-    setShown((now) =>
-      now.includes(result) ? now.filter((r) => r !== result) : [...now, result],
-    );
+    const flip = (now: PostResult[]) =>
+      now.includes(result) ? now.filter((r) => r !== result) : [...now, result];
+    if (onTrack) {
+      // In the post's order, whatever order they were turned on in.
+      setTrackShown((now) => results.filter((r) => flip(now).includes(r)));
+    } else {
+      setShown(flip);
+    }
   }
 
   function chooseFormat(next: ShareFormat) {
     setProblem(null);
-    if (!isInEditor(next)) {
-      // TASK-525's own sheet, until part B2 brings it inside.
-      setTrackPhoto(true);
-      return;
-    }
     setFormat(next);
     setPanel(null);
+  }
+
+  /** A photo from the library or the camera, for «Photo» (TASK-525). */
+  async function choosePhoto(source: ImageSource) {
+    setProblem(null);
+    const picked = await pickDrawingPhoto(source);
+    if (picked.kind === "picked") {
+      setPhotoReady(false);
+      setPhoto(picked.base64);
+      setPanel(null);
+    } else if (picked.kind === "denied") {
+      setProblem(
+        t(
+          "The camera is off for this app. Allow it in Settings, or choose a picture instead.",
+        ),
+      );
+    } else if (picked.kind === "too_large") {
+      setProblem(t("This picture is too large. Choose a smaller one."));
+    } else if (picked.kind === "pick_failed") {
+      setProblem(t("Could not open the picture. Try again."));
+    }
   }
 
   function pressTool(tool: ShareTool) {
@@ -233,7 +282,8 @@ function SharePage({ run, onClose }: Props) {
     const outcome = await sharePicture(post);
     setSharing(false);
     setProblem(pictureProblem(outcome));
-    if (outcome === "shared") {
+    // The photo and the sticker stay on the phone (TASK-525).
+    if (outcome === "shared" && !onTrack) {
       keep();
     }
   }
@@ -262,8 +312,21 @@ function SharePage({ run, onClose }: Props) {
     }
   }
 
-  const busy = sharing || video !== null;
   const onVideo = !gym && format === "video";
+  // The photo is shared once it is drawn (TASK-525).
+  const busy =
+    sharing ||
+    video !== null ||
+    (format === "photo" && (photo === null || !photoReady));
+  const photoWidth = Math.min(
+    window.width - 2 * space.lg,
+    (window.height * POST_HEIGHT_SHARE) / TRACK_PHOTO_RATIO,
+  );
+  // The sticker is a layer, not a page: a little smaller, on a ground.
+  const stickerWidth = Math.min(
+    window.width - 4 * space.lg,
+    (window.height * POST_HEIGHT_SHARE * 0.85) / STICKER_RATIO,
+  );
   // The video with an edit, for the previews (part C2c).
   const sceneOf = useCallback(
     (next: VideoEdit) => videoScene(run, shown, stickers, next.style, optionsOf(next)),
@@ -332,6 +395,55 @@ function SharePage({ run, onClose }: Props) {
             />
           ) : onVideo ? (
             <VideoPreview edit={edit} sceneOf={sceneOf} />
+          ) : format === "photo" && ownName !== null ? (
+            photo === null ? (
+              <View
+                style={[
+                  styles.noPhoto,
+                  { width: photoWidth, height: photoWidth * TRACK_PHOTO_RATIO },
+                ]}
+                testID="track-photo-empty"
+              >
+                <PhotoButtons onChoose={(source) => void choosePhoto(source)} />
+              </View>
+            ) : (
+              <View>
+                <TrackPhoto
+                  ref={post}
+                  source={{ uri: `data:image/jpeg;base64,${photo}` }}
+                  run={run}
+                  username={ownName}
+                  width={photoWidth}
+                  line={trackLine}
+                  thickness={trackThickness}
+                  results={trackShown}
+                  place={place}
+                  onLoad={() => setPhotoReady(true)}
+                  onError={() =>
+                    setProblem(t("Could not open the picture. Try again."))
+                  }
+                />
+                <TrackPlacement
+                  width={photoWidth}
+                  height={photoWidth * TRACK_PHOTO_RATIO}
+                  place={place}
+                  onPlace={setPlace}
+                />
+              </View>
+            )
+          ) : format === "sticker" && ownName !== null ? (
+            // A ground under the sticker, not in it: the PNG stays clear.
+            <View style={styles.stickerGround}>
+              <TrackSticker
+                ref={post}
+                run={run}
+                username={ownName}
+                width={stickerWidth}
+                line={trackLine}
+                thickness={trackThickness}
+                results={trackShown}
+              />
+            </View>
           ) : (
             // A thin edge around the picture, not in it: «Night» has the
             // page's own dark, and its edges would not show (TASK-450).
@@ -351,6 +463,16 @@ function SharePage({ run, onClose }: Props) {
             </View>
           )}
         </View>
+        {format === "photo" && photo !== null && (
+          <Text style={styles.hint}>
+            {t("Drag the shape where you want it, then let go.")}
+          </Text>
+        )}
+        {format === "sticker" && (
+          <Text style={styles.hint}>
+            {t("Tap Copy, then paste it on your photo in an Instagram Story.")}
+          </Text>
+        )}
         {problem !== null && (
           <Text style={styles.problem} accessibilityRole="alert">
             {problem}
@@ -373,22 +495,32 @@ function SharePage({ run, onClose }: Props) {
                   line={edit.line}
                   onChange={(line) => setEdit((now) => ({ ...now, line }))}
                 />
+              ) : onTrack ? (
+                <TrackColourPanel line={trackLine} onChange={setTrackLine} />
               ) : (
                 <ColourPanel style={postStyle} onChange={setPostStyle} />
               ))}
-            {panel === "line" && (
-              <LinePanel
-                thickness={postStyle.thickness}
-                onChange={(thickness) => setPostStyle((now) => ({ ...now, thickness }))}
-              />
-            )}
+            {panel === "line" &&
+              (onTrack ? (
+                <LinePanel thickness={trackThickness} onChange={setTrackThickness} />
+              ) : (
+                <LinePanel
+                  thickness={postStyle.thickness}
+                  onChange={(thickness) =>
+                    setPostStyle((now) => ({ ...now, thickness }))
+                  }
+                />
+              ))}
             {panel === "numbers" && (
               <NumbersPanel
                 run={run}
                 results={results}
-                shown={shown}
+                shown={onTrack ? trackShown : shown}
                 onToggle={toggle}
               />
+            )}
+            {panel === "photo" && (
+              <PhotoButtons onChoose={(source) => void choosePhoto(source)} />
             )}
             {panel === "emoji" && (
               <EmojiPanel
@@ -424,13 +556,20 @@ function SharePage({ run, onClose }: Props) {
           together={together.state}
         />
       )}
-      {trackPhoto && ownName !== null && (
-        <TrackPhotoSheet
-          run={run}
-          username={ownName}
-          onClose={() => setTrackPhoto(false)}
-        />
-      )}
+    </View>
+  );
+}
+
+/** «Choose a photo» and «Take a photo», for «Photo» (TASK-525). */
+function PhotoButtons({ onChoose }: { onChoose: (source: ImageSource) => void }) {
+  return (
+    <View style={styles.photoButtons}>
+      <View style={styles.photoButton}>
+        <PostButton text={t("Choose a photo")} onPress={() => onChoose("library")} />
+      </View>
+      <View style={styles.photoButton}>
+        <PostButton text={t("Take a photo")} onPress={() => onChoose("camera")} />
+      </View>
     </View>
   );
 }
@@ -500,6 +639,29 @@ const styles = StyleSheet.create({
   problem: {
     color: color.error,
     fontSize: fontSize.small,
+  },
+  hint: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
+    textAlign: "center",
+  },
+  noPhoto: {
+    justifyContent: "center",
+    padding: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: color.surface,
+  },
+  photoButtons: {
+    alignSelf: "stretch",
+    gap: space.sm,
+  },
+  photoButton: {
+    flexDirection: "row",
+  },
+  stickerGround: {
+    padding: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: color.surfaceRaised,
   },
   panel: {
     padding: space.md,

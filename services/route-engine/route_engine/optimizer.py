@@ -67,6 +67,12 @@ from route_engine.retracing import extra_doubled_share
 from route_engine.shapes import FREE_ROTATION, get_shape
 from route_engine.street_grid import StreetDirections
 from route_engine.validation import check_closed, measure, validate
+from route_engine.whiskers import (
+    CLEAN_DISTANCE,
+    CLEAN_FLOOR,
+    CLEAN_SHARE,
+    whisker_share,
+)
 from route_engine.words import (
     LETTER_DISTANCE_M,
     MAX_SHIFT,
@@ -153,6 +159,10 @@ W_DOUBLED: dict[str, float] = {
     name: 1.5
     for name in ("heart", "circle", "star", "horse", "moon", "butterfly", "snail")
 }
+# For the same shapes, the whiskers as the eye sees them (whiskers.py,
+# TASK-447, ADR-0368): 1% of them costs as much as 1 point of similarity
+# (the user's choice), when a clean route is looked for (`search`).
+W_WHISKERS = W_SHAPE
 # Moving the start by START_OFFSET_M costs as much as 5% of coverage, both
 # when ranking placements by roads and when choosing among traced routes.
 OFFSET_FIT_PENALTY = 0.05
@@ -437,6 +447,9 @@ class Attempt:
     # How far each letter of a word moved (fit_letters), in letter heights:
     # along the base line, then up.
     shifts: tuple[tuple[float, float], ...] = ()
+    # Its whiskers as the eye sees them (whiskers.whisker_share), when the
+    # search weighed them (TASK-447); None otherwise.
+    whiskers: float | None = None
 
     @property
     def rotation_deg(self) -> float:
@@ -622,6 +635,131 @@ def search(
     first: Placement | None = None,
     first_scale_m: float | None = None,
 ) -> Search:
+    """`_search`, and for a shape that weighs its whiskers (`doubled`, the
+    shapes of W_DOUBLED) a clean route first (TASK-447, ADR-0368).
+
+    The search of before runs first. When its route is clean
+    (whiskers.CLEAN_SHARE) it is the result. Otherwise the search runs again
+    asking a good route to be clean as well, and weighing the whiskers as
+    the eye sees them (W_WHISKERS) instead of the edges run twice; the
+    traces of the first run are not traced again. Of the traces of both
+    runs at least CLEAN_FLOOR alike, within CLEAN_DISTANCE and
+    DISTANCE_FALLBACK_M of the target, the one `_done` chooses is the result
+    when it costs less, so weighed, than the route of before; failing
+    that, the result of the search of before, unchanged."""
+
+    def run(
+        whiskers: bool, memo: dict[tuple[LatLon, ...], NetworkRoute] | None
+    ) -> Search:
+        return _search(
+            graph,
+            shape,
+            start,
+            distance_m,
+            max_traces=max_traces,
+            similarity=similarity,
+            trace=trace,
+            reuse_penalty=reuse_penalty,
+            move_start=move_start,
+            max_tilt_deg=max_tilt_deg,
+            starts=starts,
+            phases=phases,
+            word=word,
+            doubled=doubled,
+            tilted_traces=tilted_traces,
+            first=first,
+            first_scale_m=first_scale_m,
+            whiskers=whiskers,
+            memo=memo,
+        )
+
+    if not doubled:
+        return run(False, None)
+    memo: dict[tuple[LatLon, ...], NetworkRoute] = {}
+    before = run(False, memo)
+    if _clean_attempt(before.best):
+        return before
+    cleaner = run(True, memo)
+    held = _reweighed(before.best, doubled)
+    pool = [
+        a
+        for a in (*(_reweighed(a, doubled) for a in before.attempts), *cleaner.attempts)
+        if a.similarity >= CLEAN_FLOOR
+        and abs(drawn_distance(a.route) - distance_m) <= DISTANCE_FALLBACK_M
+        and abs(a.ratio - 1) <= CLEAN_DISTANCE
+    ]
+    if not pool:
+        return before
+    found = _done(
+        pool,
+        lambda a: abs(a.ratio - 1) <= DISTANCE_TOLERANCE
+        and a.similarity >= SIMILARITY_THRESHOLD
+        and _clean_attempt(a),
+        distance_m,
+    )
+    if found.best.cost >= held.cost or found.best.route.points == held.route.points:
+        return before
+    found.upright = cleaner.upright
+    found.set_aside = before.set_aside
+    return found
+
+
+def _clean_attempt(a: Attempt) -> bool:
+    """Whether `a` is clean (whiskers.CLEAN_SHARE), measuring its whiskers
+    when the search did not."""
+    share = a.whiskers
+    if share is None:
+        share = whisker_share(a.route.points, a.shape)
+    return share <= CLEAN_SHARE
+
+
+def _reweighed(a: Attempt, doubled: float) -> Attempt:
+    """`a`, traced by the search of before, with its cost as the search for
+    a clean route weighs it: the whiskers as the eye sees them instead of
+    the edges run twice."""
+    share = whisker_share(a.route.points, a.shape)
+    cost = (
+        a.cost
+        - doubled * extra_doubled_share(a.route.points, a.shape)
+        + W_WHISKERS * share
+    )
+    return replace(a, cost=cost, whiskers=share)
+
+
+def _remembered(trace: Tracer, memo: dict[tuple[LatLon, ...], NetworkRoute]) -> Tracer:
+    """`trace`, giving the route it traced before for the same outline."""
+
+    def remembered(projected: list[LatLon]) -> NetworkRoute:
+        key = tuple((float(lat), float(lon)) for lat, lon in projected)
+        if key not in memo:
+            memo[key] = trace(projected)
+        return memo[key]
+
+    return remembered
+
+
+def _search(
+    graph: Graph,
+    shape: Sequence[Point],
+    start: LatLon,
+    distance_m: float,
+    *,
+    max_traces: int = MAX_TRACES,
+    similarity: Similarity | None = None,
+    trace: Tracer | None = None,
+    reuse_penalty: float = EDGE_REUSE_PENALTY,
+    move_start: bool = True,
+    max_tilt_deg: float = FREE_TILT_DEG,
+    starts: Sequence[tuple[LatLon, float]] | None = None,
+    phases: Sequence[float] = PHASES,
+    word: Word | None = None,
+    doubled: float = 0.0,
+    tilted_traces: int = TILTED_TRACES,
+    first: Placement | None = None,
+    first_scale_m: float | None = None,
+    whiskers: bool = False,
+    memo: dict[tuple[LatLon, ...], NetworkRoute] | None = None,
+) -> Search:
     """Best route for `shape` near `distance_m` on `graph`, starting at
     `start` or, with `move_start`, up to START_OFFSET_M away from it; or
     from the given `starts`, each with its distance from `start`. The shape
@@ -669,6 +807,8 @@ def search(
     if trace is None and word is not None and word.pen_up:
         trace = pen_up.tracer(graph, word, reuse_penalty, retrace)
     trace = trace or _tracer(graph, reuse_penalty, retrace)
+    if memo is not None:
+        trace = _remembered(trace, memo)
     mask = RoadMask(graph, start)
     base_scale = first_scale(shape, distance_m, word)
     low, high = (base_scale * f for f in SCALE_RANGE)
@@ -805,9 +945,13 @@ def search(
             + W_OFFSET * p.offset_m / START_OFFSET_M
             + W_TILT * tilt_share(p.rotation_deg, max_tilt_deg)
         )
-        if doubled:
+        share = None
+        if whiskers:
+            share = whisker_share(route.points, outline)
+            cost += W_WHISKERS * share
+        elif doubled:
             cost += doubled * extra_doubled_share(route.points, outline)
-        result = Attempt(p, scale, outline, route, sim, ratio, cost, shifts)
+        result = Attempt(p, scale, outline, route, sim, ratio, cost, shifts, share)
         attempts.append(result)
         return result
 
@@ -815,6 +959,7 @@ def search(
         return (
             abs(a.ratio - 1) <= DISTANCE_TOLERANCE
             and a.similarity >= SIMILARITY_THRESHOLD
+            and (not whiskers or _clean_attempt(a))
         )
 
     def next_scale(history: list[Attempt]) -> float:

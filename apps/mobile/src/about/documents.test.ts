@@ -132,6 +132,7 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for the meeting point and «Destination» of an outing (TASK-495 part C2).
     // Redated for the photo with the drawing that others may share (TASK-525).
     // Redated for a paragliding flight's numbers in its post (TASK-479 F4a).
+    // And for the chat of a group, its messages and photos (TASK-495 part E).
     expect(content.privacy.updated).toMatch(
       /^2 December 2026$|^2 dicembre 2026$|^2\. Dezember 2026$|^2 décembre 2026$|^2 de diciembre de 2026$/,
     );
@@ -604,5 +605,18 @@ test("«Privacy» says which numbers of a flight its post carries, and who sees 
   };
   for (const [language, content] of CONTENTS) {
     expect(all(content.privacy)).toMatch(numbers[language]);
+  }
+});
+
+test("«Privacy» says what a group's chat keeps, who sees it, who deletes it and what its push carries (TASK-495 E)", () => {
+  const chat: Record<Language, RegExp> = {
+    en: /A group's chat is kept on our server[^]*Only the group's members see it, and only the messages written since they joined[^]*the group's admins and co-admins can delete anyone's, for everyone[^]*the whole chat when the group is deleted/,
+    it: /La chat di un gruppo è sul nostro server[^]*La vedono solo i membri del gruppo, e solo i messaggi scritti da quando sono entrati[^]*gli admin e i co-admin del gruppo possono eliminare quelli di tutti, per tutti[^]*tutta la chat quando il gruppo viene cancellato/,
+    de: /Der Chat einer Gruppe liegt auf unserem Server[^]*Ihn sehen nur die Mitglieder der Gruppe, und nur die Nachrichten, die seit ihrem Beitritt geschrieben wurden[^]*die Admins und Co-Admins der Gruppe können die Nachrichten aller löschen, für alle[^]*den ganzen Chat, wenn die Gruppe gelöscht wird/,
+    fr: /Le chat d'un groupe est gardé sur notre serveur[^]*Seuls les membres du groupe le voient, et seulement les messages écrits depuis qu'ils l'ont rejoint[^]*les admins et co-admins du groupe peuvent supprimer ceux de tout le monde, pour tout le monde[^]*tout le chat quand le groupe est supprimé/,
+    es: /El chat de un grupo se guarda en nuestro servidor[^]*Solo lo ven los miembros del grupo, y solo los mensajes escritos desde que se unieron[^]*los administradores y coadmins del grupo pueden borrar los de todos, para todos[^]*todo el chat cuando se elimina el grupo/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(chat[language]);
   }
 });

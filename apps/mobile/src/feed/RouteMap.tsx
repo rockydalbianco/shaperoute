@@ -8,6 +8,7 @@ import { bearingOf } from "../map/turnedMap";
 import { color, route as routeLine, space } from "../theme/tokens";
 import { useFeedMap } from "./FeedMaps";
 import { turnedLine } from "./turnedLine";
+import { varioSegments } from "./varioSegments";
 
 /** How tall the drawing is, for how wide: most figures are wider than tall. */
 const DRAWING_RATIO = 0.62;
@@ -83,6 +84,9 @@ type Props = {
   /** A dot and a flag at the ends of the line (TASK-355): a member's cut
    * track has two ends to mark, an example of the catalogue is a figure. */
   marks?: boolean;
+  /** A flight's vario along its way (TASK-479 part F4b): the line in the
+   * flight map's colours instead of the route's yellow. */
+  vario?: readonly number[] | null;
 };
 
 /**
@@ -94,13 +98,37 @@ type Props = {
  * colour of the text (ADR-0293 keeps one accent); no words call them start
  * or finish, because they are not.
  */
-export function RouteMap({ id, line, gaps, rotationDeg, width, marks = false }: Props) {
+export function RouteMap({
+  id,
+  line,
+  gaps,
+  rotationDeg,
+  width,
+  marks = false,
+  vario = null,
+}: Props) {
   const height = drawingHeight(width);
   const bearing = bearingOf(rotationDeg);
   const segments = useMemo(
     () => thumbSegments(turnedLine(line, bearing), width, height, DRAWING_PAD, gaps),
     [line, bearing, gaps, width, height],
   );
+  // Each piece in its vario's colour, where the plain line would be.
+  const coloured = useMemo(
+    () =>
+      vario === null || vario.length === 0
+        ? null
+        : varioSegments(
+            turnedLine(line, bearing),
+            vario,
+            width,
+            height,
+            DRAWING_PAD,
+            gaps,
+          ),
+    [vario, line, bearing, gaps, width, height],
+  );
+  const drawn: (Segment & { colour?: string })[] = coloured ?? segments;
   const map = useFeedMap(id, line, width, height, DRAWING_PAD, bearing);
   const ends = marks ? lineEnds(segments) : null;
   return (
@@ -113,9 +141,10 @@ export function RouteMap({ id, line, gaps, rotationDeg, width, marks = false }: 
           accessible={false}
         />
       )}
-      {segments.map((s, i) => (
+      {drawn.map((s, i) => (
         <View
           key={i}
+          testID={coloured === null ? undefined : "feed-vario-segment"}
           style={[
             styles.segment,
             {
@@ -124,6 +153,7 @@ export function RouteMap({ id, line, gaps, rotationDeg, width, marks = false }: 
               width: s.length + LINE_WIDTH / 2,
               transform: [{ rotate: `${s.angle}deg` }],
             },
+            s.colour === undefined ? null : { backgroundColor: s.colour },
           ]}
         />
       ))}

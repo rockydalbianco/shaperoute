@@ -1318,6 +1318,26 @@ D `profile/ProfileHome.tsx` (una riga); F `about/content/**`,
 
 ## Registro
 
+- **2026-12-02, parte L, le schermate**: ripresa su richiesta dell'utente
+  («continuala»). **PR 3 = #1802** (vista «Recipes», elenco, scheda,
+  anelli; 24 dei 31 testi, gli altri sei con la PR 4 perché il test delle
+  tabelle rifiuta i testi che nessuno mostra). Mail di prova a
+  `hello@getmuw.app` arrivata («Mail mandata, è arrivata sulla Gmail»).
+  Foto dal simulatore in `out/TASK-489/shots-l3/`. Sulle foto l'utente ha
+  risposto «Cambio qualcosa» (figure dei piatti, colori, elenco, scheda) e
+  poi «Sì, unisci e poi ridisegna»: #1802 entra com'è, spenta, e il
+  ridisegno è la PR successiva (**L3b**: una figura per piatto come quelle
+  dei pasti, tinte più vive in `color.dish`, kcal in grande, copertina
+  centrata; prova `nutrition_recipes_redesign_v4`). **PR 4** scritta in
+  locale: ingredienti con − e +, «Changed by you», «Back to MuW's
+  recipe», «Add an ingredient» col suo titolo (prop facoltativa `title`
+  in `AddFoodSheet.tsx`), «Cook step by step». Decisioni dell'agente su
+  delega: le porzioni scelte sulla scheda dicono solo per quanti si legge
+  l'elenco e si salvano quando cambia un ingrediente; «Add to diary»
+  scrive nel giorno di oggi; gli anelli nell'ordine carboidrati, grassi,
+  proteine. Da correggere quando arriva il lettore (G2), o prima se
+  l'utente vuole: la riga della privacy su Open Food Facts dice «scan or
+  type» anche se oggi il codice si può solo scrivere.
 - **2026-12-02, accensione senza la nativa**: l'utente ha chiesto dove
   fosse la sezione e ha scelto **«Sì, accendi subito»**: «Nutrition» si
   accende con un aggiornamento, senza la lettura da Salute (C2b) e senza

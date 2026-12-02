@@ -2,6 +2,7 @@ import type {
   ActivityFlight,
   RunActivity,
   LatLon,
+  PostFlightNumbers,
   RunSource,
   TrackFix,
   Walk,
@@ -120,6 +121,13 @@ export type RunPostRequest = {
    * "climb" (TASK-529). */
   results: string[];
   emoji: PostEmoji[];
+  /**
+   * A flight's numbers, worked out on the phone from the flight kept whole
+   * there (TASK-479 part F4b, ADR-0388 addition F): sent only with a
+   * paragliding flight's post, and the API keeps them only on one. Absent
+   * elsewhere: the post as before.
+   */
+  flight_numbers?: PostFlightNumbers;
 };
 
 /** The post kept, with when it was last shared (fixtures/run-post.json). */

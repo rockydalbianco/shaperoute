@@ -1,6 +1,13 @@
-import type { Activity, LatLon, RunActivity } from "@shaperoute/shared-types";
+import type {
+  Activity,
+  LatLon,
+  PostFlightNumbers,
+  RunActivity,
+} from "@shaperoute/shared-types";
 
 import { whereAndWhat } from "../activities/activityText";
+import { type FlightFix, keptFlight } from "../air/flightArchive";
+import { postFlightNumbersOf } from "../air/postFlightNumbers";
 import { isTrackless, routeActivity } from "../activities/snow";
 import type { ActivityDetail, RunPost, RunPostRequest } from "../api/activities";
 import { turnOf } from "../explore/recommendedRoutes";
@@ -87,12 +94,33 @@ export function postRequestOf(
   run: PostRun,
   shown: readonly PostResult[],
   emoji: RunPostRequest["emoji"],
+  flightOf: (key: string) => FlightFix[] | null = keptFlight,
 ): RunPostRequest {
+  const numbers = flightNumbersOf(run, flightOf);
   return {
     title: run.title,
     results: POST_RESULTS.filter((result) => shown.includes(result)),
     emoji,
+    ...(numbers === null ? {} : { flight_numbers: numbers }),
   };
+}
+
+/**
+ * A paragliding flight's numbers for its post (TASK-479 part F4b, ADR-0388
+ * addition F): from the flight kept whole on this phone under the run's
+ * key, so the Feed shows its XC score, highest point, best climb and vario.
+ * Null for any other sport, a run not saved yet, or a flight this phone
+ * does not keep (one recorded on another phone): its post as before.
+ */
+function flightNumbersOf(
+  run: PostRun,
+  flightOf: (key: string) => FlightFix[] | null,
+): PostFlightNumbers | null {
+  if (run.activity !== "paragliding" || run.key === null) {
+    return null;
+  }
+  const fixes = flightOf(run.key);
+  return fixes === null ? null : postFlightNumbersOf(fixes);
 }
 
 /** A run that just ended, before «Save»: no title yet, its day from its

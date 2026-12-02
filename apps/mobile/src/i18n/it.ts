@@ -2042,6 +2042,115 @@ export const IT: Table = {
   "Hands on hips, draw big slow circles. Change direction halfway.":
     "Mani sui fianchi, disegna grandi cerchi lenti. A metà cambia verso.",
   // end of TASK-520 part B
+  // src/yoga/exercisesYoga.ts (TASK-531 part A: the yoga poses, approved by the user
+  // on 2026-12-02; Mountain, Chair, Dolphin, Boat and Fish are already above)
+  "Warrior I": "Guerriero I",
+  "Warrior II": "Guerriero II",
+  "Warrior III": "Guerriero III",
+  "Reverse warrior": "Guerriero rovesciato",
+  Triangle: "Triangolo",
+  "Extended side angle": "Angolo laterale esteso",
+  Pyramid: "Piramide",
+  "Low lunge": "Affondo basso",
+  "High lunge": "Affondo alto",
+  Goddess: "Dea",
+  Tree: "Albero",
+  Eagle: "Aquila",
+  "Half moon": "Mezza luna",
+  Dancer: "Danzatore",
+  Plank: "Plank",
+  "Low plank": "Plank basso",
+  "Side plank": "Plank laterale",
+  Cobra: "Cobra",
+  "Upward dog": "Cane a testa in su",
+  Locust: "Locusta",
+  Bow: "Arco",
+  Camel: "Cammello",
+  "Puppy pose": "Posizione del cucciolo",
+  "Easy seat": "Seduta facile",
+  Staff: "Bastone",
+  "Head to knee": "Testa al ginocchio",
+  "Cow face": "Muso di vacca",
+  Hero: "Eroe",
+  "Reverse table": "Tavolo rovesciato",
+  "Happy baby": "Bambino felice",
+  "Reclined butterfly": "Farfalla sdraiata",
+  Crow: "Corvo",
+  "Stand tall, feet together, arms by your sides. Grow up through the top of your head.":
+    "In piedi, dritto, piedi uniti, braccia lungo i fianchi. Allungati verso l'alto dalla sommità della testa.",
+  "Bend your knees as if sitting back on a chair. Reach your arms up.":
+    "Piega le ginocchia come per sederti su una sedia. Porta le braccia in alto.",
+  "Step one foot back and bend your front knee. Hips face forward, arms up.":
+    "Porta un piede indietro e piega il ginocchio davanti. Bacino rivolto in avanti, braccia in alto.",
+  "Feet wide, bend your front knee. Arms out level, look over your front hand.":
+    "Piedi larghi, piega il ginocchio davanti. Braccia aperte in linea, guarda oltre la mano davanti.",
+  "Stand on one leg and tip forward. Back leg and body in one line.":
+    "In piedi su una gamba, inclinati in avanti. Gamba dietro e corpo su una sola linea.",
+  "From warrior II, slide your back hand down the back leg. Reach your front arm up and back.":
+    "Dal guerriero II, fai scivolare la mano dietro lungo la gamba dietro. Porta il braccio davanti in alto e indietro.",
+  "Feet wide, both legs straight. Reach down to your front shin, other arm up.":
+    "Piedi larghi, tutte e due le gambe tese. Scendi con la mano verso lo stinco davanti, l'altro braccio in alto.",
+  "From warrior II, forearm on your front thigh. Reach your top arm over your ear.":
+    "Dal guerriero II, avambraccio sulla coscia davanti. Allunga il braccio di sopra oltre l'orecchio.",
+  "Take a short step back, both legs straight. Fold over your front leg with a long back.":
+    "Fai un passo corto indietro, tutte e due le gambe tese. Piegati sulla gamba davanti con la schiena lunga.",
+  "Front knee over the ankle, back knee on the floor. Lift your chest, arms up.":
+    "Ginocchio davanti sopra la caviglia, ginocchio dietro a terra. Solleva il petto, braccia in alto.",
+  "Front knee bent, back leg straight, heel up. Reach your arms up.":
+    "Ginocchio davanti piegato, gamba dietro tesa, tallone sollevato. Porta le braccia in alto.",
+  "Feet wide, toes out. Bend your knees over your toes, elbows bent, palms forward.":
+    "Piedi larghi, punte in fuori. Piega le ginocchia sopra le punte, gomiti piegati, palmi in avanti.",
+  "Stand on one leg, other foot on your calf or inner thigh, never on the knee. Hands together.":
+    "In piedi su una gamba, l'altro piede sul polpaccio o all'interno della coscia, mai sul ginocchio. Mani unite.",
+  "Cross one thigh over the other and sink. Cross your arms, elbows up.":
+    "Incrocia una coscia sopra l'altra e scendi. Incrocia le braccia, gomiti in alto.",
+  "Front hand on the floor, lift your back leg level. Open your chest to the side.":
+    "Mano davanti a terra, solleva la gamba dietro in orizzontale. Apri il petto di lato.",
+  "Stand on one leg and hold the other foot behind you. Kick into your hand and tip forward.":
+    "In piedi su una gamba, prendi l'altro piede dietro di te. Spingi il piede nella mano e inclinati in avanti.",
+  "Hands under your shoulders, body in one line from head to heels. Keep your belly firm.":
+    "Mani sotto le spalle, corpo su una sola linea dalla testa ai talloni. Tieni la pancia soda.",
+  "From plank, lower halfway down. Elbows close to your ribs.":
+    "Dal plank, scendi a metà. Gomiti vicini alle costole.",
+  "From plank, turn onto one hand and the side of one foot. Top arm up.":
+    "Dal plank, girati su una mano e sul lato di un piede. Braccio di sopra in alto.",
+  "Lie on your belly, hands under your shoulders. Lift your chest, elbows soft.":
+    "Sdraiati a pancia in giù, mani sotto le spalle. Solleva il petto, gomiti morbidi.",
+  "From your belly, press up with straight arms. Thighs off the floor, chest forward.":
+    "Da pancia in giù, spingiti su a braccia tese. Cosce staccate da terra, petto in avanti.",
+  "Lie on your belly, arms by your sides. Lift your chest, arms and legs.":
+    "Sdraiati a pancia in giù, braccia lungo i fianchi. Solleva petto, braccia e gambe.",
+  "Lie on your belly and hold both ankles. Kick into your hands to lift chest and thighs.":
+    "Sdraiati a pancia in giù e prendi tutte e due le caviglie. Spingi i piedi nelle mani per sollevare petto e cosce.",
+  "Kneel tall, hands on your lower back. Lift your chest and lean back gently.":
+    "In ginocchio, dritto, mani sulla parte bassa della schiena. Solleva il petto e inclinati piano indietro.",
+  "Forearms on the floor, hips up and back. Let your head hang between your arms.":
+    "Avambracci a terra, bacino in alto e indietro. Lascia pendere la testa tra le braccia.",
+  "On all fours, walk your hands forward. Hips over your knees, chest toward the floor.":
+    "A quattro zampe, cammina con le mani in avanti. Bacino sopra le ginocchia, petto verso terra.",
+  "Sit cross-legged, hands on your knees. Sit tall, shoulders soft.":
+    "Siediti a gambe incrociate, mani sulle ginocchia. Schiena dritta, spalle morbide.",
+  "Sit with your legs straight ahead, hands by your hips. Sit tall, toes up.":
+    "Siediti con le gambe tese davanti, mani accanto ai fianchi. Schiena dritta, punte in su.",
+  "Sit, lean back and lift your legs. Arms forward, chest open.":
+    "Siediti, inclinati indietro e solleva le gambe. Braccia in avanti, petto aperto.",
+  "One leg straight, other foot against your inner thigh. Fold over the straight leg.":
+    "Una gamba tesa, l'altro piede contro l'interno della coscia. Piegati sulla gamba tesa.",
+  "Stack one knee over the other. One arm up, one down, hands meet behind your back.":
+    "Metti un ginocchio sopra l'altro. Un braccio in alto, uno in basso, le mani si incontrano dietro la schiena.",
+  "Kneel and sit back between your heels. Sit tall, hands on your thighs.":
+    "In ginocchio, siediti tra i talloni. Schiena dritta, mani sulle cosce.",
+  "Sit, hands behind you, feet flat. Lift your hips level with your knees.":
+    "Siediti, mani dietro di te, piedi a terra. Solleva il bacino all'altezza delle ginocchia.",
+  "On your back, hold the outsides of your feet. Knees wide, toward your armpits.":
+    "Sulla schiena, prendi l'esterno dei piedi. Ginocchia larghe, verso le ascelle.",
+  "On your back, soles together, knees fall open. Arms rest by your sides.":
+    "Sulla schiena, piante dei piedi unite, le ginocchia si aprono. Braccia a riposo lungo i fianchi.",
+  "On your back, forearms on the floor. Lift your chest; your weight stays on your forearms, not on your head.":
+    "Sulla schiena, avambracci a terra. Solleva il petto; il peso resta sugli avambracci, non sulla testa.",
+  "Squat, hands on the floor, knees on your upper arms. Tip forward until your feet lift.":
+    "Accovacciati, mani a terra, ginocchia sulla parte alta delle braccia. Inclinati in avanti finché i piedi si staccano.",
+  // end of TASK-531 part A
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buon inizio di giornata",
   "Wind down before sleep": "Rallenta prima di dormire",
@@ -3918,8 +4027,9 @@ export const IT: Table = {
   "Accept invite": "Accetta l'invito",
   Unmute: "Riattiva",
   Mute: "Silenzia",
-  "Mute only stops the news of new outings.":
-    "Silenzia ferma solo gli avvisi delle nuove uscite.",
+  Chat: "Chat",
+  "Mute stops the news of new outings and of the chat.":
+    "Silenzia ferma gli avvisi delle nuove uscite e della chat.",
   "Requests ({count})": "Richieste ({count})",
   "Next outings": "Prossime uscite",
   "No outings yet.": "Ancora nessuna uscita.",
@@ -4235,4 +4345,12 @@ export const IT: Table = {
   "Outings mode": "Modalità uscite",
   "Turns MuW into your outings app": "Trasforma MuW nella tua app per le uscite",
   "Top@@outing": "Quota max",
+
+  // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
+  "Opens the group's page": "Apre la pagina del gruppo",
+  "No messages yet. Say hi to the group.": "Ancora nessun messaggio. Saluta il gruppo.",
+  "Write to the group…": "Scrivi al gruppo…",
+  "Delete this message for everyone?": "Eliminare questo messaggio per tutti?",
+  "This chat is only for the group's members.":
+    "Questa chat è solo per i membri del gruppo.",
 };

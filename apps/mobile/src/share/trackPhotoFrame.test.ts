@@ -5,6 +5,8 @@ import {
   canMakeTrackPhoto,
   MIN_LINE,
   ownerName,
+  STICKER_RATIO,
+  stickerFrame,
   TRACK_PHOTO_RATIO,
   trackPhotoFrame,
   trackPhotoLine,
@@ -87,5 +89,21 @@ describe("whether the photo can be made", () => {
     expect(trackPhotoLine(RUN)).toEqual(RUN.track);
     expect(trackPhotoLine({ ...RUN, activity: "gym" })).toEqual([]);
     expect(canMakeTrackPhoto({ ...RUN, activity: "gym" }, "cleo")).toBe(false);
+  });
+});
+
+describe("the frame of the sticker", () => {
+  it("is a little taller than wide, the line on top and the words under it", () => {
+    const frame = stickerFrame(300);
+    expect(frame.height / frame.width).toBeCloseTo(STICKER_RATIO);
+    expect(frame.drawing.top + frame.drawing.height).toBeLessThanOrEqual(
+      frame.wordsTop,
+    );
+    expect(frame.wordsTop).toBeLessThan(frame.height);
+  });
+
+  it("has a thicker line than the photo: Instagram shows it small at first", () => {
+    expect(stickerFrame(390).line).toBeGreaterThan(trackPhotoFrame(390).line);
+    expect(stickerFrame(100).line).toBe(MIN_LINE);
   });
 });

@@ -146,3 +146,27 @@ test("«Close» closes it", async () => {
   await fireEvent.press(screen.getByText("Close"));
   expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+test("the sticker needs no photo: it is shared at once, and nothing reaches the server", async () => {
+  const pick = jest.fn(async () => PICKED);
+  const share = jest.fn(async (): Promise<PictureOutcome> => "shared");
+  await shown(pick, share);
+  await fireEvent.press(screen.getByRole("tab", { name: "Sticker" }));
+  expect(screen.getByRole("tab", { name: "Sticker" })).toBeSelected();
+  expect(screen.getByTestId("track-sticker")).toBeTruthy();
+  expect(
+    screen.getByText("Tap Copy, then paste it on your photo in an Instagram Story."),
+  ).toBeTruthy();
+  await fireEvent.press(screen.getByText("Share"));
+  await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+  expect(pick).not.toHaveBeenCalled();
+  expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+test("back on «Photo» it asks for a photo again", async () => {
+  await shown(async () => PICKED);
+  await fireEvent.press(screen.getByRole("tab", { name: "Sticker" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Photo" }));
+  expect(screen.getByText("Choose a photo")).toBeTruthy();
+  expect(screen.queryByTestId("track-sticker")).toBeNull();
+});

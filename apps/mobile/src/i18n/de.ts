@@ -3300,6 +3300,9 @@ export const DE: Table = {
   // src/share/TrackPhotoSheet.tsx, src/share/SharePost.tsx (TASK-525)
   "Photo with track": "Foto mit Strecke",
   "Change photo": "Foto ändern",
+  Sticker: "Sticker",
+  "Tap Copy, then paste it on your photo in an Instagram Story.":
+    "Tippe auf Kopieren und füge ihn dann in einer Instagram-Story auf dein Foto ein.",
 
   // src/sports/alpinism.ts, src/mountain/climbNotice.ts (TASK-463 part B, approved by the user on 2026-11-12)
   Mountaineering: "Bergsteigen",

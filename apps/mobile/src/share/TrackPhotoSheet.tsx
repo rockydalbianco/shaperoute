@@ -18,12 +18,20 @@ import { t } from "../i18n";
 import { useMessagesDoor } from "../messages/messagesDoor";
 import type { ImageSource } from "../route/pickImage";
 import { pickDrawingPhoto, type PickedDrawingPhoto } from "../social/pickDrawingPhoto";
-import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
+import {
+  color,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
 import { PostButton } from "./PostButton";
 import type { PostRun } from "./postRun";
 import { type PictureOutcome, pictureProblem, sharePicture } from "./sharePicture";
 import { TrackPhoto } from "./TrackPhoto";
-import { TRACK_PHOTO_RATIO } from "./trackPhotoFrame";
+import { TrackSticker } from "./TrackSticker";
+import { STICKER_RATIO, TRACK_PHOTO_RATIO } from "./trackPhotoFrame";
 
 /** The name of the account on this phone, as the photo writes it; null
  * without one: no name, no photo (TASK-525, the user's choice). */
@@ -34,6 +42,10 @@ export function useOwnName(): string | null {
 
 /** The share of the screen's height the photo takes at most. */
 const PHOTO_HEIGHT_SHARE = 0.62;
+
+/** What is shared: the runner's photo with the line on it, or the line
+ * alone on a clear ground, to lay on a photo in Instagram (the sticker). */
+export type TrackPhotoKind = "photo" | "sticker";
 
 type PickPhoto = (source: ImageSource) => Promise<PickedDrawingPhoto>;
 type Share = (view: RefObject<View | null>) => Promise<PictureOutcome>;
@@ -85,7 +97,13 @@ function TrackPhotoPage({
     window.width - 2 * space.lg,
     (window.height * PHOTO_HEIGHT_SHARE) / TRACK_PHOTO_RATIO,
   );
+  // The sticker is shown smaller: it is a layer, not a page.
+  const stickerWidth = Math.min(
+    width * 0.8,
+    (window.height * PHOTO_HEIGHT_SHARE) / STICKER_RATIO,
+  );
   const picture = useRef<View>(null);
+  const [kind, setKind] = useState<TrackPhotoKind>("photo");
   const [photo, setPhoto] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -134,7 +152,51 @@ function TrackPhotoPage({
           { paddingBottom: insets.bottom + space.xxl },
         ]}
       >
-        {photo === null ? (
+        <View style={styles.kinds} accessibilityRole="tablist">
+          {(["photo", "sticker"] as const).map((one) => {
+            const on = kind === one;
+            return (
+              <Pressable
+                key={one}
+                style={[styles.kind, on && styles.kindOn]}
+                onPress={() => {
+                  setProblem(null);
+                  setKind(one);
+                }}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+              >
+                <Text style={[styles.kindText, on && styles.kindTextOn]}>
+                  {one === "photo" ? t("Photo") : t("Sticker")}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {kind === "sticker" ? (
+          <>
+            {/* A ground under the sticker, not in it: the PNG stays clear. */}
+            <View style={[styles.center, styles.stickerGround]}>
+              <TrackSticker
+                ref={picture}
+                run={run}
+                username={username}
+                width={stickerWidth}
+              />
+            </View>
+            <View style={styles.buttons}>
+              <PostButton
+                text={sharing ? t("Making the picture…") : t("Share")}
+                onPress={() => void onShare()}
+                busy={sharing}
+                main
+              />
+            </View>
+            <Text style={styles.hint}>
+              {t("Tap Copy, then paste it on your photo in an Instagram Story.")}
+            </Text>
+          </>
+        ) : photo === null ? (
           <View style={styles.buttons}>
             <PostButton
               text={t("Choose a photo")}
@@ -230,6 +292,36 @@ const styles = StyleSheet.create({
   hint: {
     color: color.textMuted,
     fontSize: fontSize.small,
+  },
+  kinds: {
+    flexDirection: "row",
+    padding: 2,
+    borderRadius: radius.md,
+    backgroundColor: color.surfaceRaised,
+  },
+  kind: {
+    flex: 1,
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.md,
+  },
+  kindOn: {
+    backgroundColor: color.surface,
+  },
+  kindText: {
+    color: color.textMuted,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.medium,
+  },
+  kindTextOn: {
+    color: color.text,
+    fontWeight: fontWeight.semibold,
+  },
+  stickerGround: {
+    paddingVertical: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: color.surfaceRaised,
   },
   problem: {
     color: color.error,

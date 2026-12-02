@@ -71,6 +71,43 @@ export function trackPhotoFrame(width: number): TrackPhotoFrame {
   };
 }
 
+/**
+ * The sticker (TASK-525, the user's choice of 2026-12-02): the line alone,
+ * with the owner's «@name» and the numbers under it, on nothing. Shared as
+ * a PNG with a clear ground, it is pasted on a photo of an Instagram Story
+ * as a layer the runner moves and sizes there. A little taller than wide.
+ */
+export const STICKER_RATIO = 1.25;
+
+export type StickerFrame = {
+  width: number;
+  height: number;
+  /** Where the line is drawn, at the top. */
+  drawing: Box;
+  pad: number;
+  line: number;
+  /** Where the words begin, under the line. */
+  wordsTop: number;
+  nameSize: number;
+  numbersSize: number;
+};
+
+export function stickerFrame(width: number): StickerFrame {
+  const height = width * STICKER_RATIO;
+  // Thicker than on a photo: Instagram shows the sticker small at first.
+  const line = Math.max(MIN_LINE, width * 0.02);
+  return {
+    width,
+    height,
+    drawing: { left: 0, top: 0, width, height: width },
+    pad: line * 2,
+    line,
+    wordsTop: width * 1.02,
+    nameSize: width * 0.085,
+    numbersSize: width * 0.065,
+  };
+}
+
 /** The line the photo draws: the whole track, as the post's (ADR-0330). */
 export function trackPhotoLine(run: PostRun): LatLon[] {
   return isTrackless(run.activity) ? [] : postLine(run.track);

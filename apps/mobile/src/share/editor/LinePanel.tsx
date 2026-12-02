@@ -37,7 +37,10 @@ export function LinePanel({ thickness, onChange }: Props) {
             accessibilityState={{ checked: on }}
             testID={`share-thickness-${one}`}
           >
-            <View style={[styles.sample, { height: SAMPLE[one] }]} />
+            {/* The same box for each sample, so the names line up. */}
+            <View style={styles.sampleBox}>
+              <View style={[styles.sample, { height: SAMPLE[one] }]} />
+            </View>
             <Text style={[styles.name, on && styles.nameOn]}>{thicknessName(one)}</Text>
           </Pressable>
         );
@@ -62,6 +65,10 @@ const styles = StyleSheet.create({
   },
   choiceOn: {
     backgroundColor: color.surfaceRaised,
+  },
+  sampleBox: {
+    height: SAMPLE.thick,
+    justifyContent: "center",
   },
   sample: {
     width: 40,

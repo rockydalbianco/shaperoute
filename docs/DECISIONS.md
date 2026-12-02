@@ -641,7 +641,8 @@ lasciando le righe d'indice.
 - ADR-0419 — «Rifai meglio» (TASK-451): a fine corsa, se almeno 200 m del percorso prima del punto dove ci si è fermati sono rimasti a più di 40 m dalla traccia, «Save & redo» salva la corsa e riapre «Draw» con la stessa forma o parola, gli stessi km e la stessa partenza; il motore ripianifica come sempre; solo sport su strade e sentieri · 2026-11-27 · Attiva
 - ADR-0420 — Il pannello degli sport più fitto (TASK-512): caselle piccole tre per riga con le famiglie, la riga del modo solo per VoiceOver, nessun «ultimi usati»; in «Settings» una riga «Sport» che apre lo stesso pannello (`settings/SportMenu.tsx`) · 2026-11-27 · Attiva
 - ADR-0421 — Una modalità per ogni sport senza «Disegna» (TASK-526): Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo con la barra Home · Oggi · [pagina dello sport] · Explore · Profilo; Explore e Home restano; ogni sport entra nel suo modo con la parte che disegna le sue pagine · 2026-11-29 · Proposta
-- ADR-0422 — La traccia gialla sopra una foto (TASK-525): sui propri post e su quelli degli amici, «Everyone» e «Followers», con «@nome», distanza, tempo e marchio MuW; la foto si compone sul telefono e non va al server; un interruttore dell'account «Photos of my activities», acceso all'inizio, la nasconde sui propri post (`users.track_photos`) · 2026-11-29 · Proposta
+- ADR-0422 — La traccia gialla sopra una foto (TASK-525): sui propri post e su quelli degli amici, «Everyone» e «Followers», con «@nome», distanza, tempo e marchio MuW; la foto si compone sul telefono e non va al server; un interruttore dell'account «Photos of my activities», acceso all'inizio, la nasconde sui propri post (`users.track_photos`) · 2026-11-29 · Attiva
+- ADR-0422, aggiunta (TASK-525 B e C) — Lo «Sticker»: la sola linea con «@nome» e numeri su un PNG a fondo trasparente, da incollare in una Storia di Instagram; «Share» anche senza i messaggi quando si può fare la foto; la voce delle proprie attività in «Poster and video», la riga nel foglietto «Share» dei post · 2026-12-02 · Attiva
 - ADR-0423 — L'app per Wear OS (TASK-527): Kotlin + Compose, come l'Apple Watch anche senza telefono e per tutti gli sport, gli stessi messaggi e fixture di ADR-0314 con un nucleo Kotlin puro, il ponte del telefono come modulo Expo sul Data Layer, la mappa solo linea e posizione, una build Android sua dopo il taglio nativo, prove nell'emulatore · 2026-12-01 · Proposta
 - ADR-0423, precisazione (TASK-527) — Il codice delle parti A e B: il modulo del telefono in `targets/wear/phone/` fuori dall'autolink e il plugin non registrato fino alla build Wear (impronta della 1.2.0 ferma); percorsi del Data Layer comuni ai due lati; la traccia come elemento dati con allegato; il telefono scrive Health Connect (`watchSavesWorkout` solo su iOS); prove a mano solo nella build di debug · 2026-12-02 · Attiva
 - ADR-0417, precisazione (TASK-523) — La barra delle schede resta il vetro di 469, senza colore di sezione: l'utente ha tolto la capsula colorata dopo averla vista nel simulatore; il colore di sezione sta solo nel contenuto delle pagine · 2026-11-27 · Attiva
@@ -703,6 +704,35 @@ anticipati (tocca il server, non serve ai numeri di oggi).
 finito mostra il percorso in 0,13–0,20 s invece di 4,4–6,7 s; con il
 calcolo ancora in corso in 1,2 s. Più calcoli sul server per chi prova più
 scelte prima di «Draw» (stima da 2 a 4 volte, molti annullati a metà).
+
+## ADR-0422, aggiunta (TASK-525 B e C) — Lo «Sticker», «Share» senza messaggi, dove sta la voce
+
+**Stato**: Attiva · 2026-12-02 · TASK-525. Scelte dell'utente del
+2026-12-02; il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: viste le schermate di B, l'utente chiede di «estrarre solo la
+traccia» come livello da mettere su una foto in Instagram; il Coordinatore
+la mette in TASK-525 B (stessa richiesta, nessuna dipendenza nuova). Il
+ripensamento di tutta «Poster and video» è invece TASK-529 (ADR-0425).
+
+**Decisione**:
+- **Lo Sticker** (scelta dell'utente, «Sì, vai» al mockup): una seconda
+  scheda di `share/TrackPhotoSheet.tsx`, `share/TrackSticker.tsx`: la linea
+  gialla col bordo scuro pieno, «@nome» e numeri con un'ombra, su fondo
+  trasparente; `view-shot` lo fa PNG e il foglio del telefono lo dà a
+  «Copy» o «Save Image»; in una Storia si incolla e si sposta. L'invio
+  diretto a Instagram come sticker vorrebbe un account sviluppatore
+  Facebook e un modulo nativo: non c'è.
+- **«Share» senza messaggi** (scelta dell'utente, «Sì, mostralo»): sul post
+  di un altro «Share» c'è anche quando c'è solo la foto da fare.
+- **Dove sta la voce** (deciso dall'agente): la scheda dell'attività usa
+  `share/SharePost.tsx`, non il foglietto dei post: la voce delle proprie
+  attività è un pulsante in «Poster and video»; la riga nel foglietto
+  «Share» (`trackPhotoOf`) arriva con C, con il run fatto al tocco.
+
+**Conseguenze**: tre testi in più («Photo», «Sticker», il suggerimento di
+«Copy»), tradotti dall'agente e visti dall'utente nelle schermate. Nessuna
+dipendenza, nessuna build nativa.
 
 ## ADR-0423, precisazione — Il codice delle parti A e B dell'app per Wear OS
 
@@ -1307,7 +1337,7 @@ orologio vero.
 
 ## ADR-0422 — La traccia gialla sopra una foto, da condividere fuori dall'app
 
-**Stato**: Proposta · 2026-11-29 · TASK-525. Scelte di prodotto
+**Stato**: Attiva · 2026-12-02 (proposta il 2026-11-29) · TASK-525. Scelte di prodotto
 dell'utente (parte 0, 2026-11-29); il resto deciso dall'agente su delega
 dell'utente; numero dal Coordinatore (fork 3). Il codice resta in coda
 dopo i tre filoni.

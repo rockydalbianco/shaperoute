@@ -38,6 +38,8 @@ fatta, resta la prova dell'utente sul telefono, coi passi nel task file.
 **Usciti con l'OTA 29** (2026-12-02, da `225cd916`, sulla 1.2.0; visto su
 EAS): 503 B–D, 520 G, 523 D ed E, 525 B e C, 528 A, 510 C, 479 F3c e F4a,
 504 A. Resta la prova dell'utente sul telefono. Non nel 29: 526 A3 (#1828).
+**TASK-525** (chiuso, uscito con l'OTA 29): sul telefono una foto con la
+traccia e uno Sticker incollato in una Storia di Instagram.
 **TASK-294**: resta l'uscita su Google Play (test chiuso con 12 tester
 per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 **Le prove sul campo** (neve, volo, corsa vera): una riga per prova in
@@ -210,10 +212,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-11-26: A e A2 sul server (passo 22); privacy online (#1561, sito
   c33f3920); B in `main` (#1560), esce con l'OTA; A3 «Delete group» #1629
   (merge col sì dell'utente). Poi C (uscite), D (Explore e push), E chat.
-- **TASK-525 — La traccia gialla sopra una foto** (ADR-0422) · in coda
-  dopo i filoni, parte 0 fatta il 2026-11-29 (tre scelte dell'utente:
-  anche i post «Followers» degli amici, un interruttore per dire di no,
-  distanza e tempo sulla foto). File: — · `tasks/TASK-525.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

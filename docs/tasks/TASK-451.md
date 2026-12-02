@@ -2,8 +2,8 @@
 
 **Stato**: Done · 2026-11-28 · #1716 (parte 0), #1717 (A), #1726 (B),
 documenti di chiusura (questa). Esito: «Save & redo» a fine corsa, provato
-nel simulatore; restano l'OTA sulla 1.2.0 (la chiede il Coordinatore
-all'utente) e la prova sul telefono.
+nel simulatore; uscito con l'OTA 28 sulla 1.2.0 (2026-12-01); resta la
+prova sul telefono.
 **Fase**: 5 · **Branch**: `docs/TASK-451-part-0`,
 `feat/TASK-451-a-redo-pick`, `feat/TASK-451-b-redo-button`,
 `docs/TASK-451-closing`
@@ -152,8 +152,7 @@ docs/UI.md                                              («La fine della corsa»
 
 ## Cosa resta
 
-- **L'OTA sulla 1.2.0**, dopo l'approvazione di App Review: la chiede il
-  Coordinatore all'utente.
+- **L'OTA sulla 1.2.0**: **fatto**, con l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02).
 - **La prova dell'utente sul telefono**: una corsa uscita di strada di
   almeno 200 m su una forma o una parola, poi «Save & redo»; le soglie
   (200 m, 40 m) si ritoccano dopo, se serve.

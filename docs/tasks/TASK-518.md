@@ -4,8 +4,8 @@
 (`9b746fa8`) in `main`; documenti nella PR di soli documenti. Esito: su
 «Compass» una riga sola con quanta strada e quanto tempo sopra i pulsanti, e
 sotto la freccia del nord la direzione scritta («NE · 42°»), niente col nord
-in alto. Restano l'OTA di produzione (Coordinatore, col sì dell'utente) e la
-prova sul telefono
+in alto. Uscito con l'OTA 27 e con l'OTA 28 (2026-12-01, sulla 1.2.0); resta
+la prova sul telefono
 **Fase**: 5 · **Branch**: `feat/TASK-518-a-compass-line` (A), poi un branch
 da `main` per la B
 **Dipende da**: TASK-422 (la pagina «Compass», ADR-0350), TASK-431 (la
@@ -91,7 +91,7 @@ Parte A:
 - [x] Schermata dal simulatore (una corsa simulata) approvata dall'utente
       (2026-11-24, «Approvo»).
 - [x] CI verde e merge (#1577, `a6d59645`).
-- [ ] OTA.
+- [x] OTA (27, poi 28 sulla 1.2.0).
 
 Parte B (#1578):
 - [x] «NE · 42°» coi gradi interi, l'italiano «SO», «O»
@@ -100,13 +100,13 @@ Parte B (#1578):
 - [x] Schermate approvate dall'utente, «Niente etichetta» col nord in alto
       (2026-11-24).
 - [x] CI verde e merge (#1578, `9b746fa8`).
-- [ ] OTA.
+- [x] OTA (27, poi 28 sulla 1.2.0).
 
 ## Uscita e prova
 
-- Solo app, nessun testo nuovo, nessun server: esce col prossimo OTA di
-  produzione, pubblicato dal Coordinatore col sì dell'utente.
-- Dopo l'OTA, correndo, sulla pagina «Compass»: la riga «km · tempo» sopra
+- Solo app, nessun testo nuovo, nessun server: uscito con l'OTA 27 e
+  dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02).
+- Da provare correndo, sulla pagina «Compass»: la riga «km · tempo» sopra
   i pulsanti (anche in pausa), «NE · 42°» sotto la freccia del nord che
   cambia girandosi, niente col nord in alto.
 - TASK-431 l'ha chiusa il Coordinatore 3 il 2026-11-26 con la prova sul

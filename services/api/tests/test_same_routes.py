@@ -199,19 +199,93 @@ def _of_kind(kind: str, routes: dict[str, str]) -> dict[str, str]:
     return {k: v for k, v in routes.items() if not k.startswith("swimming-")}
 
 
+def line_fault(moved: str, earlier: str, written: list[dict[str, Any]]) -> str | None:
+    """Why the line `moved: earlier` of SAME_ROUTES_AS does not hold on the
+    proofs `written`; None when it does: both proofs there, the same kind,
+    the same platform, and every route of that kind drawn the same."""
+
+    def of(fingerprint: str) -> dict[str, Any] | None:
+        return next(
+            (p for p in written if fingerprint in p["fingerprints"].values()), None
+        )
+
+    after, before = of(moved), of(earlier)
+    if after is None or before is None:
+        return f"no proof of {moved if after is None else earlier}"
+    kind = next(k for k, v in after["fingerprints"].items() if v == moved)
+    if before["fingerprints"][kind] != earlier:
+        return f"{earlier} is not a fingerprint of the {kind}"
+    if after["platform"] != before["platform"]:
+        return "proofs made on two platforms"
+    mine, theirs = _of_kind(kind, after["routes"]), _of_kind(kind, before["routes"])
+    if mine != theirs:
+        apart = sorted(
+            k for k in mine.keys() | theirs.keys() if mine.get(k) != theirs.get(k)
+        )
+        return f"the {kind} draw otherwise: {', '.join(apart)}"
+    return None
+
+
 def test_every_line_has_the_proof_of_its_two_fingerprints() -> None:
     # No proof, no line: a change of behaviour draws its routes again.
+    written = proofs()
     for moved, earlier in SAME_ROUTES_AS.items():
-        after, before = proof_of(moved), proof_of(earlier)
-        assert after is not None, f"no proof of {moved} in {PROOFS}"
-        assert before is not None, f"no proof of {earlier} in {PROOFS}"
-        kind = next(k for k, v in after["fingerprints"].items() if v == moved)
-        assert before["fingerprints"][kind] == earlier, (moved, earlier)
-        assert after["platform"] == before["platform"], (moved, earlier)
-        assert _of_kind(kind, after["routes"]) == _of_kind(kind, before["routes"]), (
-            moved,
-            earlier,
-        )
+        assert line_fault(moved, earlier, written) is None, (moved, earlier)
+
+
+def _proof(engine: str, swims: str, paddle: str, **changed: str) -> dict[str, Any]:
+    routes = {
+        "running-town-heart-3km": "r",
+        "cycling-town-heart-10km": "c",
+        "paddling-lake-circle-2km": "p",
+        "swimming-lake-star": "s",
+    }
+    routes.update(changed)
+    fingerprints = {"engine": engine, "swims": swims, "paddle": paddle}
+    return {"fingerprints": fingerprints, "platform": "here", "routes": routes}
+
+
+BEFORE = _proof("e1", "s1", "p1")
+
+
+@pytest.mark.parametrize(
+    ("kind", "moved", "earlier"),
+    [("swims", "s2", "s1"), ("paddle", "p2", "p1"), ("engine", "e2", "e1")],
+)
+def test_a_line_fails_when_a_route_of_its_kind_is_drawn_otherwise(
+    kind: str, moved: str, earlier: str
+) -> None:
+    """The check stays tight (TASK-447): a line of the swims fails when a
+    swim changes, of the paddling when a paddle does, of every route but a
+    swim when any of those does."""
+    route = {
+        "swims": "swimming-lake-star",
+        "paddle": "paddling-lake-circle-2km",
+        "engine": "running-town-heart-3km",
+    }[kind]
+    after = _proof("e2", "s2", "p2", **{route: "changed"})
+    fault = line_fault(moved, earlier, [after, BEFORE])
+    assert fault == f"the {kind} draw otherwise: {route}"
+
+
+def test_a_line_of_the_swims_holds_when_only_the_runs_change() -> None:
+    after = _proof(
+        "e2",
+        "s2",
+        "p2",
+        **{"running-town-heart-3km": "x", "cycling-town-heart-10km": "y"},
+    )
+    assert line_fault("s2", "s1", [after, BEFORE]) is None
+    assert line_fault("p2", "p1", [after, BEFORE]) is None
+    # Every route but a swim: the runs and rides count, and fail it.
+    assert line_fault("e2", "e1", [after, BEFORE]) is not None
+
+
+def test_a_line_fails_without_its_proofs_or_across_platforms() -> None:
+    assert line_fault("s2", "s1", [BEFORE]) == "no proof of s2"
+    elsewhere = {**_proof("e2", "s2", "p2"), "platform": "there"}
+    assert line_fault("s2", "s1", [elsewhere, BEFORE]) == "proofs made on two platforms"
+    assert line_fault("s2", "p1", [_proof("e2", "s2", "p2"), BEFORE]) is not None
 
 
 def test_the_engine_of_now_draws_what_its_proof_says(

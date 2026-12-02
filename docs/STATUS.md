@@ -77,6 +77,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-01 (come l'Apple Watch, quattro dipendenze sì, build Android sua
   dopo il taglio nativo, mappa solo linea, prove nell'emulatore). A0/A1
   aspettano il via del Coordinatore. File: — · `tasks/TASK-527.md`
+- **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parte 0 chiusa
+  il 2026-12-02 (Yoga voce a sé nel menu sport, nove corsi a giorni, 38
+  posizioni nuove, nome sanscrito in piccolo, schizzo e 28 testi
+  approvati). A–D aspettano la lista dei file e il via del Coordinatore.
+  File: — · `tasks/TASK-531.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

@@ -19,7 +19,9 @@ members (TASK-495 part C, group_runs.py); two the private messages'
 each writer; three the monthly challenges' (TASK-343, contests.py and
 contest_clock.py): a new one opened, its last days, its results; three a
 group's (TASK-495, groups.py): a request to join, a request accepted, an
-invite, the group deleted. Each to one recipient, and only when:
+invite, the group deleted; and a message in a group's chat, to its
+members (TASK-495 part E, group_chat.py), never in the bell nor in the
+email of the day. Each to one recipient, and only when:
 
 - the recipient has «Push notifications» on (users.notify_push);
 - the recipient is not the one who acted, but for OWN_KINDS;
@@ -121,6 +123,7 @@ Kind = Literal[
     "group_join_accepted",
     "group_invite",
     "group_deleted",
+    "group_message",
 ]
 # The events of what one did oneself, or of nobody's doing: told to
 # oneself too (the shape game, TASK-296; the contest won, TASK-299; the
@@ -623,6 +626,31 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} ha eliminado el grupo {title}.",
         "fr": "{name} a supprimé le groupe {title}.",
     },
+    # A message in a group's chat (TASK-495 part E, GRUPPI.md §15), to its
+    # members but who muted the group: {group} its name, {name} who wrote,
+    # {text} its beginning. TO BE APPROVED BY THE USER before the PR is
+    # ready.
+    "group_message": {
+        "en": "{name} in {group}: {text}",
+        "de": "{name} in {group}: {text}",
+        "it": "{name} in {group}: {text}",
+        "es": "{name} en {group}: {text}",
+        "fr": "{name} dans {group} : {text}",
+    },
+    "group_message_photo": {
+        "en": "{name} in {group}: 📷 Photo",
+        "de": "{name} in {group}: 📷 Foto",
+        "it": "{name} in {group}: 📷 Foto",
+        "es": "{name} en {group}: 📷 Foto",
+        "fr": "{name} dans {group} : 📷 Photo",
+    },
+    "group_message_photo_text": {
+        "en": "{name} in {group}: 📷 {text}",
+        "de": "{name} in {group}: 📷 {text}",
+        "it": "{name} in {group}: 📷 {text}",
+        "es": "{name} en {group}: 📷 {text}",
+        "fr": "{name} dans {group} : 📷 {text}",
+    },
     "message_live_text": {
         language: "{name}" + (" : " if language == "fr" else ": ") + "🔴 {text}"
         for language in ("en", "de", "it", "es", "fr")
@@ -643,8 +671,8 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = "super_like"
     if event.kind == "edition_up" and event.number == GOLD_RUNS:
         which = "edition_up_gold"
-    if event.kind == "message" and event.attachment is not None:
-        which = f"message_{event.attachment}" + ("_text" if event.text else "")
+    if event.kind in ("message", "group_message") and event.attachment is not None:
+        which = f"{event.kind}_{event.attachment}" + ("_text" if event.text else "")
     texts = TEXTS[which]
     template = texts.get(language or "en", texts["en"])
     names = event.names or {}

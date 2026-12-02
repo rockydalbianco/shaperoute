@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
-import { color, font, fontWeight, space } from "../theme/tokens";
+import { color, font, fontWeight, radius, space } from "../theme/tokens";
 import { CountUp } from "./CountUp";
 import { macroShares } from "./intake";
 import type { ServingNumbers } from "./recipeMath";
@@ -19,8 +19,8 @@ type Kind = keyof typeof NAMES;
 const KINDS: readonly Kind[] = ["carbs", "fat", "protein"];
 
 /** A ring's side and line, in points. */
-export const MACRO_RING_SIZE = 76;
-const STROKE = 8;
+export const MACRO_RING_SIZE = 84;
+const STROKE = 9;
 
 type Props = {
   /** What a serving holds; null for a recipe with no ingredient left. */
@@ -99,6 +99,11 @@ export function MacroRings({ numbers }: Props) {
 const styles = StyleSheet.create({
   card: {
     gap: space.sm,
+    padding: space.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surfaceRaised,
   },
   title: {
     ...font.small,

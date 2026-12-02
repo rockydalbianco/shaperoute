@@ -15,7 +15,7 @@ import {
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { NutritionSheet } from "./AddFoodSheet";
-import { DishFigure, dishLookOf } from "./DishFigure";
+import { DishFigure, dishLookOf, DishPill } from "./DishFigure";
 import { foodNameIn } from "./foodNames";
 import { type LocalDay, type Weekday, weekdayOf, WEEKDAYS } from "./localDay";
 import { MacroRings } from "./MacroRings";
@@ -85,7 +85,7 @@ function Body({
   // A serving is the same whatever the list is read for.
   const numbers = perServing(version.ingredients, version.servings);
   const ingredients = scaledPortions(version.ingredients, version.servings, servings);
-  // A line each: side by side they break in the middle of the second.
+  // A label each: they go to a second line whole, never broken.
   const times = [
     t("Preparation: {minutes} min", { minutes: String(recipe.prepMin) }),
     ...(recipe.cookMin > 0
@@ -113,18 +113,14 @@ function Body({
         style={[styles.cover, { backgroundColor: color.dish[look.tint] }]}
         testID="recipe-cover"
       >
-        <DishFigure kind={look.kind} size={FIGURE} />
-        <View style={styles.named}>
-          <Text style={styles.name} accessibilityRole="header" testID="recipe-name">
-            {text.name}
-          </Text>
-          <View testID="recipe-times">
-            {times.map((time) => (
-              <Text key={time} style={styles.onCover}>
-                {time}
-              </Text>
-            ))}
-          </View>
+        <DishFigure figure={look.figure} size={FIGURE} />
+        <Text style={styles.name} accessibilityRole="header" testID="recipe-name">
+          {text.name}
+        </Text>
+        <View style={styles.times} testID="recipe-times">
+          {times.map((time) => (
+            <DishPill key={time}>{time}</DishPill>
+          ))}
         </View>
         <Pressable
           style={styles.close}
@@ -332,32 +328,32 @@ function Step({
 }
 
 /** The dish on the cover, in points. */
-const FIGURE = 64;
+const FIGURE = 96;
 
 const styles = StyleSheet.create({
   cover: {
-    flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-    padding: space.lg,
-    paddingRight: space.xs,
+    padding: space.xl,
     borderRadius: radius.xl,
-  },
-  named: {
-    flex: 1,
-    gap: space.xs,
   },
   // On a tint only the text's own colour is tried for contrast.
   name: {
     ...font.heading,
+    textAlign: "center",
     color: color.text,
   },
-  onCover: {
-    ...font.small,
-    color: color.text,
+  times: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: space.xs,
   },
+  // In the cover's corner, over the tint.
   close: {
-    alignSelf: "flex-start",
+    position: "absolute",
+    top: 0,
+    right: 0,
     width: MIN_TAP_SIZE,
     height: MIN_TAP_SIZE,
     alignItems: "center",

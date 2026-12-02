@@ -7,8 +7,9 @@ import { useLanguage } from "../i18n/useLanguage";
 import { color, font, radius, space } from "../theme/tokens";
 import { Cascade } from "../ui/Cascade";
 import { Tap } from "../ui/Tap";
-import { DishFigure, dishLookOf } from "./DishFigure";
+import { DishFigure, dishLookOf, DishPill } from "./DishFigure";
 import type { LocalDay } from "./localDay";
+import { kcalLabel } from "./MealCard";
 import { recipeVersion } from "./ownRecipes";
 import { perServing } from "./recipeMath";
 import { type Recipe, RECIPE_GROUPS, type RecipeGroup, RECIPES } from "./recipes";
@@ -69,10 +70,11 @@ type Props = {
 
 /**
  * «Recipes» (TASK-489 part L, ADR-0397): the home dishes MuW wrote, as
- * cards in three groups, each in its dish's tint with its figure, how many
- * it serves, how long it takes and the calories estimated for a serving
- * (counted by the app from the table, on the user's version when they
- * changed it). A card opens the recipe (RecipeSheet.tsx).
+ * cards in three groups, each in its dish's tint with its figure, the
+ * calories estimated for a serving in large (counted by the app from the
+ * table, on the user's version when they changed it), and how many it
+ * serves and how long it takes as two small labels. A card opens the
+ * recipe (RecipeSheet.tsx).
  *
  * Under the list it says who wrote them, and two lines ask chefs, and who
  * runs a supermarket or an online grocery shop, to write: one button opens
@@ -106,13 +108,14 @@ export function RecipesView({ today }: Props) {
                 const { version } = recipeVersion(recipe, ownRecipes);
                 const numbers = perServing(version.ingredients, version.servings);
                 const name = recipeTextIn(recipe, language).name;
-                const serves = `${tPlural(
+                const serves = tPlural(
                   version.servings,
                   "1 serving",
                   "{count} servings",
-                )} · ${t("{minutes} min", {
+                );
+                const takes = t("{minutes} min", {
                   minutes: String(recipe.prepMin + recipe.cookMin),
-                })}`;
+                });
                 const kcal =
                   numbers === null
                     ? "—"
@@ -133,16 +136,27 @@ export function RecipesView({ today }: Props) {
                       ]}
                       onPress={() => show(recipe)}
                       accessibilityRole="button"
-                      accessibilityLabel={`${name}, ${serves}, ${kcal}`}
+                      accessibilityLabel={`${name}, ${serves} · ${takes}, ${kcal}`}
                       testID={`recipe-${recipe.id}`}
                     >
-                      <DishFigure kind={look.kind} size={wide ? FIGURE_WIDE : FIGURE} />
+                      <DishFigure
+                        figure={look.figure}
+                        size={wide ? FIGURE_WIDE : FIGURE}
+                      />
                       <View style={[styles.words, wide && styles.wordsWide]}>
                         <Text style={styles.name} numberOfLines={3}>
                           {name}
                         </Text>
-                        <Text style={styles.onCard}>{serves}</Text>
-                        <Text style={styles.onCard}>{kcal}</Text>
+                        <View>
+                          <Text style={styles.kcal}>
+                            {numbers === null ? "—" : kcalLabel(numbers.kcal)}
+                          </Text>
+                          <Text style={styles.onCard}>{t("Per serving (est.)")}</Text>
+                        </View>
+                        <View style={styles.pills}>
+                          <DishPill>{serves}</DishPill>
+                          <DishPill>{takes}</DishPill>
+                        </View>
                       </View>
                     </Tap>
                   </Cascade>
@@ -190,8 +204,8 @@ export function RecipesView({ today }: Props) {
 }
 
 /** The dish on a card, and on the wide one, in points. */
-const FIGURE = 48;
-const FIGURE_WIDE = 72;
+const FIGURE = 56;
+const FIGURE_WIDE = 88;
 
 const styles = StyleSheet.create({
   view: {
@@ -222,7 +236,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   words: {
-    gap: space.xs,
+    gap: space.sm,
   },
   wordsWide: {
     flex: 1,
@@ -232,9 +246,19 @@ const styles = StyleSheet.create({
     ...font.cardTitle,
     color: color.text,
   },
+  // The number people look for on a card.
+  kcal: {
+    ...font.heading,
+    color: color.text,
+  },
   onCard: {
     ...font.small,
     color: color.text,
+  },
+  pills: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: space.xs,
   },
   foot: {
     gap: space.sm,

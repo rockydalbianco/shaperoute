@@ -116,6 +116,22 @@ test("a card says the dish, how many it serves, its time and a serving's calorie
   ).toBeOnTheScreen();
 });
 
+test("a card shows the calories in large, and two labels for servings and time", async () => {
+  await render(<RecipesView today={TODAY} />);
+  const pasta = within(screen.getByTestId("recipe-pasta-tomato"));
+  expect(pasta.getByText("463 kcal")).toBeOnTheScreen();
+  expect(pasta.getByText("Per serving (est.)")).toBeOnTheScreen();
+  expect(pasta.getByText("2 servings")).toBeOnTheScreen();
+  expect(pasta.getByText("20 min")).toBeOnTheScreen();
+});
+
+test("every recipe has a figure of its dish", () => {
+  for (const recipe of RECIPES) {
+    expect(DISH_LOOKS[recipe.id].figure).not.toBe("");
+    expect(DISH_LOOKS[recipe.id].figure).not.toBe(PLAIN_LOOK.figure);
+  }
+});
+
 test("the cards are in the language of the app", async () => {
   await act(async () => saveLanguageChoice("it"));
   await render(<RecipesView today={TODAY} />);

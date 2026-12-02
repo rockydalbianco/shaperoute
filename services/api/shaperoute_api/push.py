@@ -628,8 +628,7 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     # A message in a group's chat (TASK-495 part E, GRUPPI.md §15), to its
     # members but who muted the group: {group} its name, {name} who wrote,
-    # {text} its beginning. TO BE APPROVED BY THE USER before the PR is
-    # ready.
+    # {text} its beginning. Approved by the user 2026-12-02.
     "group_message": {
         "en": "{name} in {group}: {text}",
         "de": "{name} in {group}: {text}",

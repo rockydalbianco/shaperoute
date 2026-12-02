@@ -31,6 +31,7 @@ import { PlaceSearch } from "../places/PlaceSearch";
 import { type PickedPhoto, pickPhoto } from "../profile/pickPhoto";
 import { runActivityOf, SPORTS, type SportOption } from "../settings/sport";
 import { useFollowsDoor } from "../social/followsDoor";
+import { SportLine } from "../sportSigns/SportIcon";
 import {
   color,
   fontSize,
@@ -66,7 +67,7 @@ type Props = {
 };
 
 /** A sport a group can have: the app's sports, each once. */
-type SportChoice = { activity: RunActivity; emoji: string; name: string };
+type SportChoice = { activity: RunActivity; name: string };
 
 /** The sports offered, in the order of «Settings». */
 export function sportChoices(sports: readonly SportOption[] = SPORTS): SportChoice[] {
@@ -76,7 +77,7 @@ export function sportChoices(sports: readonly SportOption[] = SPORTS): SportChoi
     const activity = runActivityOf(option.id);
     if (option.ready && !seen.has(activity)) {
       seen.add(activity);
-      choices.push({ activity, emoji: option.emoji, name: option.name });
+      choices.push({ activity, name: option.name });
     }
   }
   return choices;
@@ -337,15 +338,15 @@ function Form({
                 accessibilityState={{ checked: chosen, disabled: off }}
                 testID={`group-sport-${choice.activity}`}
               >
-                <Text
-                  style={[
-                    styles.chipText,
-                    chosen && styles.chosenText,
-                    off && styles.off,
-                  ]}
+                <SportLine
+                  activity={choice.activity}
+                  size={fontSize.body}
+                  tint={chosen ? color.background : color.text}
+                  textStyle={[styles.chipText, chosen && styles.chosenText]}
+                  style={off && styles.off}
                 >
-                  {choice.emoji} {t(choice.name)}
-                </Text>
+                  {t(choice.name)}
+                </SportLine>
               </Tap>
             );
           })}

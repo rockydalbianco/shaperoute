@@ -9,8 +9,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { sessionEnded } from "../account/messages";
 import { fetchMyGear } from "../api/gear";
 import { t } from "../i18n";
-import { FilterChip } from "../search/FilterChip";
 import { useFollowsDoor } from "../social/followsDoor";
+import { IconChip } from "../sportSigns/IconChip";
 import { color, fontSize, space } from "../theme/tokens";
 import { gearTitle, lookOf } from "./gearKinds";
 import { GEAR_ON } from "./gearOn";
@@ -114,7 +114,7 @@ type Props = {
 
 /**
  * «Gear» in a form (TASK-486 part C, ADR-0393): a chip for each item, with
- * its emoji and its name, the chosen ones yellow. Nothing without items:
+ * its sign and its name, the chosen ones yellow. Nothing without items:
  * the list is made in «Settings», «Gear».
  */
 export function GearPicker({ gear, chosen, toggle, label = true }: Props) {
@@ -126,9 +126,11 @@ export function GearPicker({ gear, chosen, toggle, label = true }: Props) {
       {label && <Text style={styles.label}>{t("Gear")}</Text>}
       <View style={styles.chips}>
         {gear.map((item) => (
-          <FilterChip
+          <IconChip
             key={item.id}
-            label={`${lookOf(item.kind).emoji} ${gearTitle(item)}`}
+            label={gearTitle(item)}
+            source={lookOf(item.kind).icon}
+            iconTestID={`gear-icon-${item.kind}`}
             selected={chosen.includes(item.id)}
             onPress={() => toggle(item.id)}
             testID={`gear-chip-${item.id}`}

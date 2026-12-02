@@ -13,6 +13,7 @@ import {
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { CATEGORIES, exampleFor, requestFor, whereFor } from "./presets";
+import { SectionHeader } from "../ui/SectionHeader";
 
 /** The longest request the API reads (themed.py). */
 export const MAX_REQUEST_LENGTH = 200;
@@ -43,7 +44,7 @@ export function AskForRoute({ city = null, where, onAsk, ideas }: Props) {
   const shown = all ? CATEGORIES : CATEGORIES.slice(0, QUICK_CATEGORIES);
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{t("ASK FOR A ROUTE")}</Text>
+      <SectionHeader title={t("ASK FOR A ROUTE")} colour={color.section.explore} />
       {ideas}
       <Text style={styles.note}>
         {t("A shape through real places {place}. Tap one to make it.", { place })}
@@ -77,7 +78,7 @@ export function AskForRoute({ city = null, where, onAsk, ideas }: Props) {
           </Tap>
         )}
       </View>
-      <Text style={styles.label}>{t("OR IN YOUR WORDS")}</Text>
+      <SectionHeader title={t("OR IN YOUR WORDS")} colour={color.section.explore} />
       <TextInput
         style={styles.input}
         value={text}
@@ -112,12 +113,6 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     backgroundColor: color.surface,
-  },
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
   },
   note: {
     color: color.textMuted,

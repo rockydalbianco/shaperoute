@@ -946,11 +946,8 @@ export const DE: Table = {
     "Ziehen zum Verschieben. Tippen zum Entfernen.",
 
   // src/share/SharePost.tsx
-  "Share your run": "Lauf teilen",
   "Drag the emoji to move them. Tap one to take it off.":
     "Zieh die Emojis, um sie zu verschieben. Tipp auf eines, um es zu entfernen.",
-  Results: "Ergebnisse",
-  "Add emoji": "Emoji hinzufügen",
   "Add {emoji}": "{emoji} hinzufügen",
   "Up to {count} emoji: tap one on the post to take it off.":
     "Höchstens {count} Emojis: Tipp auf eines im Beitrag, um es zu entfernen.",
@@ -958,6 +955,18 @@ export const DE: Table = {
   "Pick Instagram in the list: Story, Feed or Messages.":
     "Wähle Instagram in der Liste: Story, Feed oder Nachrichten.",
   Share: "Teilen",
+
+  // src/share/editor/ (TASK-529: the share page as one editor)
+  Background: "Hintergrund",
+  "Not available on this background": "Auf diesem Hintergrund nicht verfügbar",
+  Poster: "Poster",
+  Colour: "Farbe",
+  Orange: "Orange",
+  Purple: "Lila",
+  Blue: "Blau",
+  Black: "Schwarz",
+  Thin: "Dünn",
+  Thick: "Dick",
 
   // src/share/StravaPostRow.tsx
   "To send this post to Strava, save the run, then share it from «My activities».":

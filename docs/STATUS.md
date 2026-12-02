@@ -35,7 +35,9 @@ li tiene il Coordinatore (`AGENTI.md`, «L'albero»), col sì dell'utente.
 l'OTA in sospeso, 343, 408 D2, 410 E, 442, 455 E, 459, 475, 476, 478, 488,
 490–493, 496, 497, 499, 500, 505, 506, 508, 520, 522. Dove non è già
 fatta, resta la prova dell'utente sul telefono, coi passi nel task file.
-Non ancora uscita: 503 (unita dopo `601160d9`).
+**Usciti con l'OTA 29** (2026-12-02, da `225cd916`, sulla 1.2.0; visto su
+EAS): 503 B–D, 520 G, 523 D ed E, 525 B e C, 528 A, 510 C, 479 F3c e F4a,
+504 A. Resta la prova dell'utente sul telefono. Non nel 29: 526 A3 (#1828).
 **TASK-294**: resta l'uscita su Google Play (test chiuso con 12 tester
 per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 **Le prove sul campo** (neve, volo, corsa vera): una riga per prova in
@@ -88,6 +90,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   posizioni nuove, nome sanscrito in piccolo, schizzo e 28 testi
   approvati). A–D aspettano la lista dei file e il via del Coordinatore.
   File: — · `tasks/TASK-531.md`
+- **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
+  ADR-0428; parte 0 chiusa il 2026-12-02 (i quattro insieme, registrati, in
+  nodi; «Today» + «Spots»; vento a 10 m e mappa degli spot; la vela disegna
+  dopo; schizzo e 18 testi approvati). Filone nuovo: ordine e lista dei
+  file dal Coordinatore. File: — · `tasks/TASK-533.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

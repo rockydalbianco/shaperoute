@@ -1,12 +1,13 @@
 import type { LatLon } from "@shaperoute/shared-types";
 import { type ReactElement, useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 
 import { loadSession } from "../account/sessionStore";
 import { fetchRecommendedRow } from "../api/recommended";
 import { t } from "../i18n";
-import { color, fontSize, fontWeight, space } from "../theme/tokens";
+import { color, space } from "../theme/tokens";
 import type { RecommendedRoute } from "./recommendedRoutes";
+import { SectionHeader } from "../ui/SectionHeader";
 
 /** A card's share of the page: two whole and the edge of the third, as in
  * «NEARBY TOWNS», so the row is seen to go on. */
@@ -90,7 +91,7 @@ export function RecommendedRow({
   const cardWidth = Math.round(width * CARD_SHARE);
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{t("RECOMMENDED")}</Text>
+      <SectionHeader title={t("RECOMMENDED")} colour={color.section.explore} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={styles.row}>{routes.map((route) => card(route, cardWidth))}</View>
       </ScrollView>
@@ -101,13 +102,6 @@ export function RecommendedRow({
 const styles = StyleSheet.create({
   section: {
     gap: space.sm,
-  },
-  // As «NEARBY TOWNS» and «NEAR …».
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
   },
   row: {
     flexDirection: "row",

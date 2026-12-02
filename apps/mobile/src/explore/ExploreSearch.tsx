@@ -59,10 +59,12 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surface,
   },
+  // The lens in the page's cyan (TASK-523 F1, on the sketch the user
+  // approved on 2026-12-02): a shape, 3:1 on the field.
   lens: {
     width: TAB_ICON_SIZE - space.xs,
     height: TAB_ICON_SIZE - space.xs,
-    tintColor: color.textMuted,
+    tintColor: color.section.explore,
   },
   hint: {
     flex: 1,

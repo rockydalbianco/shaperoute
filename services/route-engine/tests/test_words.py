@@ -642,9 +642,22 @@ def test_plan_route_joins_the_letters_along_the_top_unless_told(
     assert composed[-1].tops == (False,)
 
 
-# With the pen up the letters that still lose a stroke of their `back`
-# (TASK-522 mended the A and the Q only; the others are a follow-up).
-PEN_UP_SHORT = {"round": set("BDR"), "block": set("ABDOQR")}
+# The letters whose `out` leaves a stroke to their `back`: they say what they
+# draw with the pen up, `pen` (TASK-522 the round A and Q, TASK-532 the
+# others).
+PEN_LETTERS = {"round": set("ABDQR"), "block": set("ABDOQR")}
+# Those of TASK-532, with the length of the stroke `out` leaves to `back`.
+BACK_STROKES = [
+    ("round", "B", 0.27),
+    ("round", "D", 0.25),
+    ("round", "R", 0.25),
+    ("block", "A", 0.8),
+    ("block", "B", 0.8),
+    ("block", "D", 0.6),
+    ("block", "O", 0.8),
+    ("block", "Q", 0.8),
+    ("block", "R", 0.3),
+]
 
 
 def _on(point: np.ndarray, line: tuple[tuple[float, float], ...]) -> bool:
@@ -671,15 +684,32 @@ def _missing(
 
 @pytest.mark.parametrize("style", sorted(STYLES))
 def test_with_the_pen_up_a_letter_draws_every_stroke_of_its_own(style: Style) -> None:
-    # The A is not an «n» nor the Q a tail (TASK-522): what the pen-up line
-    # leaves out of the closed letter, `out` and `back`, is nothing, but
-    # for the letters still listed.
+    # The A is not an «n» nor the Q a tail (TASK-522), and no letter is left
+    # short any more (TASK-532): what the pen-up line leaves out of the
+    # closed letter, `out` and `back`, is nothing.
     for char, letter in STYLES[style][0].items():
         whole = (*letter.out, *letter.back[1:])
-        lost = _missing(whole, letter.pen_line)
-        assert (lost > 0.1) == (char in PEN_UP_SHORT[style]), char
+        assert _missing(whole, letter.pen_line) == 0.0, char
         # And it draws no stroke the letter has not.
         assert _missing(letter.pen_line, whole) == 0.0, char
+        # Only a letter whose `out` leaves a stroke out has a `pen`.
+        assert bool(letter.pen) == (char in PEN_LETTERS[style]), char
+        assert bool(letter.pen) == (_missing(whole, letter.out) > 0.1), char
+
+
+@pytest.mark.parametrize(("style", "char", "stroke"), BACK_STROKES)
+def test_a_stroke_left_to_the_back_is_drawn_there_and_back(
+    style: Style, char: str, stroke: float
+) -> None:
+    # TASK-532: with the pen up the letter is entered and left where `out`
+    # is, so the stroke `out` leaves to `back` is drawn twice, and no other.
+    letter = STYLES[style][0][char]
+    assert letter.pen[0] == letter.out[0] and letter.pen[-1] == letter.out[-1]
+    lengths = [
+        sum(float(np.hypot(*(b - a))) for a, b in pairwise(np.array(line)))
+        for line in (letter.pen, letter.out)
+    ]
+    assert lengths[0] == pytest.approx(lengths[1] + 2 * stroke)
 
 
 def test_the_a_and_the_q_say_what_they_draw_with_the_pen_up() -> None:
@@ -689,8 +719,7 @@ def test_the_a_and_the_q_say_what_they_draw_with_the_pen_up() -> None:
     assert _missing(a.pen_line, a.out) > 1.0  # the apex
     assert q.pen_line[0] == q.out[0] and q.pen_line[-1] == q.out[-1]
     assert max(y for _, y in q.pen_line) == 1.0
-    # The others draw their `out`, as before.
-    assert {c for c, letter in ALPHABET.items() if letter.pen} == {"A", "Q"}
+    # A letter without a `pen` draws its `out`, as before.
     for style in STYLES:
         for letter in STYLES[style][0].values():
             if not letter.pen:
@@ -701,7 +730,7 @@ def test_the_a_and_the_q_say_what_they_draw_with_the_pen_up() -> None:
 def test_the_closed_word_does_not_draw_the_pen(style: Style) -> None:
     alphabet = STYLES[style][0]
     without = {c: replace(letter, pen=()) for c, letter in alphabet.items()}
-    for text in ("ciao", "quasi", "vai"):
+    for text in ("ciao", "quasi", "vai", "bordo"):
         word = compose(text, style=style)
         before = compose(text, alphabet=without, style=style)
         assert word.units == before.units and word.places == before.places

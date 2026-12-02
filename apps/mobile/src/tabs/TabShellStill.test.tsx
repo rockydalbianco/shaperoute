@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -7,12 +7,12 @@ import { OnScreenContext } from "../ui/backLayers";
 import { HeaderScrollContext, type HeaderScrollReport } from "./headerScroll";
 import { type ShellPage, TabShell } from "./TabShell";
 
-/** How many times each page's body was drawn, by title (TASK-503). */
-let drawn: Record<string, number> = {};
+/** Called each time a page's body is drawn, with its title (TASK-503). */
+const draw = jest.fn();
 const reports = new Map<string, HeaderScrollReport>();
 
 function Body({ name, note }: { name: string; note: string }) {
-  drawn[name] = (drawn[name] ?? 0) + 1;
+  draw(name);
   const report = useContext(HeaderScrollContext);
   if (report !== null) {
     reports.set(name, report);
@@ -32,13 +32,24 @@ function pagesOf(note: string): ShellPage[] {
   }));
 }
 
-/** The pages as the app gives them: the same ones until `note` changes. */
-let setNote: (note: string) => void = () => {};
+/** How many times each page was drawn since the last `draw.mockClear()`. */
+function drawn(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const [name] of draw.mock.calls as [string][]) {
+    counts[name] = (counts[name] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/** The way the test changes the app's state that its pages show. */
+const app = { setNote: (_note: string) => {} };
 
 function Shell() {
   const [page, setPage] = useState(0);
   const [note, changeNote] = useState("first");
-  setNote = changeNote;
+  useEffect(() => {
+    app.setNote = changeNote;
+  }, []);
   // Kept while `note` stays: the app's own render does not change them.
   const [kept, setKept] = useState(() => ({ note, pages: pagesOf(note) }));
   if (kept.note !== note) {
@@ -62,26 +73,26 @@ async function shown() {
   for (const title of [...TITLES.slice(1), "Feed"]) {
     await fireEvent.press(screen.getByRole("tab", { name: title }));
   }
-  drawn = {};
+  draw.mockClear();
 }
 
 beforeEach(() => {
-  drawn = {};
+  draw.mockClear();
   reports.clear();
 });
 
 test("a page leaving its top, or coming back, draws no page again", async () => {
   await shown();
   await act(async () => reports.get("Feed")?.(true));
-  expect(drawn).toEqual({});
+  expect(drawn()).toEqual({});
   await act(async () => reports.get("Feed")?.(false));
-  expect(drawn).toEqual({});
+  expect(drawn()).toEqual({});
 });
 
 test("a tab touched draws again only the page left and the page reached", async () => {
   await shown();
   await fireEvent.press(screen.getByRole("tab", { name: "Explore" }));
-  expect(drawn).toEqual({ Feed: 1, Explore: 1 });
+  expect(drawn()).toEqual({ Feed: 1, Explore: 1 });
   expect(
     screen.getByText("Explore first on screen", { includeHiddenElements: true }),
   ).toBeTruthy();
@@ -90,8 +101,8 @@ test("a tab touched draws again only the page left and the page reached", async 
 
 test("pages the app builds anew are drawn again, out of sight too", async () => {
   await shown();
-  await act(async () => setNote("second"));
-  expect(drawn).toEqual({ Feed: 1, Draw: 1, Explore: 1, Profile: 1 });
+  await act(async () => app.setNote("second"));
+  expect(drawn()).toEqual({ Feed: 1, Draw: 1, Explore: 1, Profile: 1 });
   expect(
     screen.getByText("Profile second", { includeHiddenElements: true }),
   ).toBeTruthy();

@@ -6,6 +6,8 @@ import {
   isSkiMode,
   SKI_PAGES,
 } from "../skimode/skiMode";
+import { OUTINGS_ON } from "../sportmode/outingsOn";
+import { outingActivityOf } from "../sportmode/sportMode";
 
 /**
  * The training mode (TASK-490, ADR-0398): with «Gym» chosen, MuW is an app
@@ -18,14 +20,28 @@ export function isTrainingMode(sport: Sport): boolean {
   return sport === "gym";
 }
 
-/** The three ways the app can be: as always, for skiing, for training. */
-export type AppMode = "app" | "ski" | "training";
+/**
+ * The «Outings» mode (TASK-526 part A, ADR-0421): cross-country skiing, ski
+ * touring and mountaineering, sports without «Draw», each an app of its own
+ * outings. Only while `outingsOn` (OUTINGS_ON, off until App.tsx draws the
+ * pages).
+ */
+export function isOutingsMode(sport: Sport, outingsOn: boolean = OUTINGS_ON): boolean {
+  return outingsOn && outingActivityOf(sport) !== null;
+}
 
-export function modeOf(sport: Sport): AppMode {
+/** The ways the app can be: as always, for skiing, for training, for the
+ * outings of a sport without «Draw». */
+export type AppMode = "app" | "ski" | "training" | "outings";
+
+export function modeOf(sport: Sport, outingsOn: boolean = OUTINGS_ON): AppMode {
   if (isSkiMode(sport)) {
     return "ski";
   }
-  return isTrainingMode(sport) ? "training" : "app";
+  if (isTrainingMode(sport)) {
+    return "training";
+  }
+  return isOutingsMode(sport, outingsOn) ? "outings" : "app";
 }
 
 /** A page of the tab bar, as the app names its screens. */
@@ -49,8 +65,30 @@ export function trainingPagesOf(nutritionOn: boolean): readonly BarPage[] {
 
 export const TRAINING_PAGES: readonly BarPage[] = trainingPagesOf(NUTRITION_ON);
 
-/** The pages of the tab bar in `mode`. */
-export function pagesOfMode(mode: AppMode): readonly BarPage[] {
+/**
+ * A page of a mode's bar: the app's screens, and «Outings» (TASK-526),
+ * which is no screen of App.tsx yet. It joins `BarPage` with the pull
+ * request of App.tsx: in it now, App.tsx's `Screen` would not hold the bar.
+ */
+export type ModeBarPage = BarPage | "outings";
+
+/**
+ * The pages of the «Outings» mode: Feed, Today, Outings, Explore, Profile
+ * (the user's choice of 2026-11-28, ADR-0421). Unlike the gym and the ski
+ * modes, «Explore» stays; «Feed» first and «Profile» last as in every mode.
+ * «Today» is the page «choose» of the app, as in the other modes.
+ * «Messages» opens from its button in the header.
+ */
+export const OUTINGS_PAGES: readonly ModeBarPage[] = [
+  "feed",
+  "choose",
+  "outings",
+  "explore",
+  "profile",
+];
+
+/** The pages of the bar of a mode App.tsx draws. */
+function screenPagesOf(mode: Exclude<AppMode, "outings">): readonly BarPage[] {
   switch (mode) {
     case "ski":
       return SKI_PAGES;
@@ -61,9 +99,19 @@ export function pagesOfMode(mode: AppMode): readonly BarPage[] {
   }
 }
 
-/** The pages of the tab bar for `sport`. */
+/** The pages of the tab bar in `mode`. */
+export function pagesOfMode(mode: AppMode): readonly ModeBarPage[] {
+  return mode === "outings" ? OUTINGS_PAGES : screenPagesOf(mode);
+}
+
+/**
+ * The pages of the tab bar for `sport`, as App.tsx's screens. No sport is
+ * in the «Outings» mode while OUTINGS_ON is off: until the pull request of
+ * App.tsx turns it on and names its page, the app's bar stands for it.
+ */
 export function barPagesOf(sport: Sport): readonly BarPage[] {
-  return pagesOfMode(modeOf(sport));
+  const mode = modeOf(sport);
+  return mode === "outings" ? APP_PAGES : screenPagesOf(mode);
 }
 
 /** The pages only a mode has: what the app has no more when it leaves it. */
@@ -71,13 +119,14 @@ const OWN_PAGES: Readonly<Record<AppMode, readonly string[]>> = {
   app: [],
   ski: ["skiDays", "skiResorts"],
   training: ["trainingWorkouts", "trainingFood"],
+  outings: ["outings"],
 };
 
 /**
- * Where the app goes when the mode changes under it: entering the ski or
- * the training mode opens «Today»; going back to the app as always, a page
- * it has no more («Days», «Resorts», «Workouts», «Food») goes to «Draw». Any other
- * page stays where it is. Null: nothing to do.
+ * Where the app goes when the mode changes under it: entering a mode opens
+ * «Today»; going back to the app as always, a page it has no more («Days»,
+ * «Resorts», «Workouts», «Food», «Outings») goes to «Draw». Any other page
+ * stays where it is. Null: nothing to do.
  */
 export function pageAfterModeChange(
   page: string,
@@ -98,6 +147,8 @@ export type ModePages<P> = {
   ski: { choose: P; skiDays: P; skiResorts: P };
   /** «Food» only where the bar has it (`NUTRITION_ON`). */
   training: { choose: P; trainingWorkouts: P; trainingFood?: P };
+  /** «Today» and «Outings» (TASK-526): given by App.tsx with OUTINGS_ON. */
+  outings?: { choose: P; outings: P };
 };
 
 /**
@@ -109,14 +160,17 @@ export function shellPagesOf<P>(
   sport: Sport,
   appPages: readonly P[],
   own: ModePages<P>,
+  outingsOn: boolean = OUTINGS_ON,
 ): readonly P[] {
-  const mode = modeOf(sport);
-  if (mode === "app") {
+  const mode = modeOf(sport, outingsOn);
+  const mine: Partial<Record<ModeBarPage, P>> | undefined =
+    mode === "app" ? undefined : own[mode];
+  if (mine === undefined) {
+    // The app as always, or a mode whose pages App.tsx does not give yet.
     return appPages;
   }
-  const mine: Partial<Record<BarPage, P>> = own[mode];
   // A page the mode does not draw is one of the app's (APP_PAGES).
-  const appPage = (page: BarPage): P =>
-    appPages[(APP_PAGES as readonly BarPage[]).indexOf(page)];
-  return barPagesOf(sport).map((page) => mine[page] ?? appPage(page));
+  const appPage = (page: ModeBarPage): P =>
+    appPages[(APP_PAGES as readonly ModeBarPage[]).indexOf(page)];
+  return pagesOfMode(mode).map((page) => mine[page] ?? appPage(page));
 }

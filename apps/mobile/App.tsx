@@ -132,6 +132,7 @@ import { drawKindOf, figuresOf, shapeOfSport } from "./src/route/sportDraw";
 import { shapeAsked } from "./src/route/penUpShapes";
 import { DrawHint, drawMissing } from "./src/route/DrawHint";
 import { drawLabel, drawWhat } from "./src/route/drawLabel";
+import { DrawHero } from "./src/route/DrawHero";
 import { DrawButton, RouteChoice, RouteOutcome } from "./src/route/RoutePanel";
 import { averagePace } from "./src/route/runTime";
 import { WaitingShape } from "./src/route/ShapeGhost";
@@ -2210,6 +2211,17 @@ function MuW() {
                     }}
                     runLabel={withoutRouteLabel(sport)}
                     runIcon={withoutRouteIcon(sport)}
+                    // What is chosen, drawn, over «1 START» (TASK-523 part D).
+                    hero={
+                      <DrawHero
+                        kind={drawKind}
+                        activity={sportActivity}
+                        shape={shape}
+                        wordText={wordText}
+                        image={image.state}
+                        distanceM={distanceM}
+                      />
+                    }
                   >
                     <ImageEditsContext.Provider value={imageEdits}>
                       <RouteChoice

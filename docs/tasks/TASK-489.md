@@ -1318,6 +1318,13 @@ D `profile/ProfileHome.tsx` (una riga); F `about/content/**`,
 
 ## Registro
 
+- **2026-12-02, accensione senza la nativa**: l'utente ha chiesto dove
+  fosse la sezione e ha scelto **«Sì, accendi subito»**: «Nutrition» si
+  accende con un aggiornamento, senza la lettura da Salute (C2b) e senza
+  il lettore di codici (G2), che restano per la build nativa (ADR-0397,
+  precisazione 9). Privacy online già a posto. Prima: parte L PR 3 in
+  `main` (#1802), foto dal simulatore con l'interruttore acceso, sì
+  dell'utente al Coordinatore; poi la PR dell'accensione e l'OTA.
 - **2026-11-27, chiusura di H, I e J**: **parte J = #1673 in `main`**
   (37fad30d, 2026-11-26), armata dal Coordinatore; avvisate le sessioni
   di K1 e di L. Della parte L sono già in `main` i dati delle ricette

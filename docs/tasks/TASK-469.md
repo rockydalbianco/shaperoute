@@ -1,19 +1,10 @@
 # TASK-469 — Il look Liquid Glass
 
-**Stato**: In corso (0 fatta: «Capsula»; A1 e A2 in produzione con l'OTA 14;
-A3 e A4a in produzione al più tardi con l'OTA 17; A4b e A4c in produzione
-con l'OTA 20; A5 e A5b con l'OTA 21; A5c e A6 in produzione con l'OTA 22;
-A6b con l'OTA 23; A7a, A7b, A5c-2 e A7c-1 con l'OTA 24; A7c-2, A7c-3 e
-la correzione dell'header sopra le pagine con l'OTA 25; parte B avviata
-dall'utente il 2026-11-24: B1 e B2 sono bozze ferme fino al taglio
-nativo, la stanza per la barra è già in `main`; A7c-4 in `main` dal
-2026-11-26: **la parte A è finita**, esce col prossimo OTA; B3 e B4 in
-bozza; col vetro velato del 2026-11-27 la barra, l'header e i fogli
-tengono 4,5:1 nel simulatore, e l'utente ha approvato la barra e detto
-di andare avanti coi fogli. **La parte B è in `main` dal 2026-11-27**
-ed entra nella build nativa: #1557, #1562, #1614, #1617, #1621, con
-#1620 e #1647 prima; restano la prova su un telefono vero e le date di
-build e OTA)
+**Stato**: Done — 2026-12-02. Parte A (il vetro velato, A1–A7c-4) in
+`main` e uscita con gli OTA dal 14 in poi; parte B (il vetro vero del
+telefono su barra, header e fogli) in `main` dal 2026-11-27 e dentro la
+build nativa 1.2.0, con la correzione delle icone #1702. Resta solo la
+prova dell'utente su un telefono vero: «Cosa resta», in fondo
 **Fase**: 5 · **ADR**: ADR-0383 · **Branch**: una per fetta, da `main`
 (`feat/TASK-469-a1-glass-bar` #1219, `feat/TASK-469-a2-sliding-segments`
 #1225, `feat/TASK-469-a3-glass-segments` #1276,
@@ -774,6 +765,15 @@ La lista di ogni fetta seguente va al Coordinatore prima del codice.
   e allenamento restavano grigie sul vetro vero (corrette dopo, vedi
   sotto); con «Aumenta contrasto» iOS scurisce le icone della barra di
   circa il 20 % (da confermare sul telefono vero).
+- **2026-11-27**, dopo il quarto giro: #1702 in `main` (b9a4f943). Le
+  icone spente delle schede di sci e allenamento erano sempre
+  `color.textFaint`: sul vetro vero velato scendevano a circa 1,5:1.
+  Ora la barra dice alle sue icone, con `useTabIconBright()`, quando
+  vanno nel colore pieno del testo; `SkiTabIcon` e `TrainingTabIcon`
+  lo leggono; test nuovo `TabFacesBright.test.tsx`. «Aumenta
+  contrasto» non è toccato: si guarda sul telefono vero.
+- **2026-12-02**: chiusura. Tutte le PR del task sono in `main`; la
+  prova sul telefono vero resta all'utente (sotto, «Cosa resta»).
 - Imparato (il difetto di A5b): con la nuova architettura uno `zIndex`
   ordina dentro il più vicino antenato che resta una vista sua, non
   dentro il genitore. Una vista con solo posizione e colore di fondo
@@ -1014,12 +1014,35 @@ velato nei due toni:
 
 ## Esito
 
-*(a fine task)* — A1 e A2 in produzione dal 2026-11-12 (OTA 14); A3 e A4a
+A1 e A2 in produzione dal 2026-11-12 (OTA 14); A3 e A4a
 in `main` dal 2026-11-12, in produzione al più tardi con l'OTA 17
 (2026-11-18); A4b e A4c in produzione con l'OTA 20 (2026-11-21); A5 e A5b
 con l'OTA 21 (2026-11-22); A5c e A6 in produzione con l'OTA 22
 (2026-11-22, b4c31f09); A6b con l'OTA 23 (2026-11-23, e427ed2e); A7a, A7b, A5c-2 e A7c-1 con l'OTA 24
 (2026-11-23, 832dc598); A7c-2, A7c-3 e la correzione dell'header sopra le
 pagine con l'OTA 25 (2026-11-24, b532fc17), provata dall'utente sul
-telefono lo stesso giorno («Top funziona tutto»). La parte B è avviata
-dal 2026-11-24: per ora solo il piano.
+telefono lo stesso giorno («Top funziona tutto»). A7c-4 (#1624) in
+`main` dal 2026-11-26: la parte A è finita. La parte B è in `main` dal
+2026-11-27 (#1557, #1562, #1614, #1617, #1621, con #1620 e #1647 prima)
+ed è dentro la build nativa 1.2.0: barra, header e fogli nel vetro
+vero del telefono, velato col fondo del tono, misurati a 4,5:1 nel
+simulatore e approvati dall'utente sulle schermate. #1702 (2026-11-27)
+corregge le icone delle schede di sci e allenamento sul vetro vero.
+Task chiuso il 2026-12-02.
+
+## Cosa resta
+
+La prova dell'utente su un telefono vero con la 1.2.0 (il simulatore
+non basta per il vetro vero):
+
+- la barra in basso, l'header e un foglio dal basso (i commenti) sopra
+  un contenuto chiaro e sopra uno scuro, nei due toni: le scritte e le
+  icone si leggono;
+- con «Aumenta contrasto» acceso nelle impostazioni del telefono: nel
+  simulatore iOS scuriva le icone della barra di circa il 20 % (la
+  più bassa a 3,6:1). Se sul telefono si vede, è una correzione
+  piccola in `TabBar.tsx`, da aprire come task suo;
+- le pagine di sci e di allenamento: le icone delle schede spente si
+  leggono (#1702);
+- «Messages» con delle conversazioni: la lista passa sotto l'header e
+  sotto la barra senza perdere leggibilità.

@@ -1,7 +1,7 @@
 # TASK-504 — La corsa senza ridisegnare tutta l'app
 
 **Stato**: In corso — parte 0 fatta (misure, disegno, lista dei file); A
-nella PR #1813 col via del Coordinatore; i file nuovi di B su
+in `main` (#1813, 2026-12-02); i file nuovi di B su
 `feat/TASK-504-b-live-run`, `App.tsx` al suo turno
 **Fase**: 5 · **Branch**: `docs/TASK-504-part-0` (parte 0)
 **ADR**: nessuno nuovo (il disegno non cambia scelte scritte) · assegnata

@@ -7,7 +7,7 @@ import { t } from "../i18n";
 import { HeartBadge } from "../intro/HeartBadge";
 import { bearingOf } from "../map/turnedMap";
 import { fontWeight } from "../theme/tokens";
-import { FIRST_LOOK, lookColours, type PostLook } from "./postLook";
+import { FIRST_LOOK, lookStyle, type PostLook } from "./postLook";
 import {
   POST_RESULTS,
   postLine,
@@ -16,6 +16,7 @@ import {
   resultName,
   resultValue,
 } from "./postRun";
+import { type PostStyle, styleColours, thicknessShare } from "./postStyle";
 import { isTap, type Sticker } from "./stickers";
 
 /** A story's shape on Instagram: 9 wide, 16 tall. */
@@ -32,7 +33,6 @@ const HEADING_TOP = 0.085;
 /** Every size of the post is a share of its width: the picture made from it
  * looks the same on any phone. */
 const SIDE = 0.08;
-const LINE = 0.02;
 const BADGE = 0.09;
 const NAME = 0.05;
 const TITLE = 0.065;
@@ -51,6 +51,9 @@ type Props = {
   stickers: readonly Sticker[];
   /** Its ground and colours (TASK-450); the logo's yellow when not given. */
   look?: PostLook;
+  /** How it is drawn (TASK-529, ADR-0425): ground, line, thickness, title.
+   * Given, it stands for `look`. */
+  postStyle?: PostStyle;
   /** The post's width in points; its height follows (POST_RATIO). */
   width: number;
   onMoveSticker: (id: number, x: number, y: number) => void;
@@ -62,23 +65,34 @@ type Props = {
  * the title, the day of the run under it (TASK-450), the drawing the run
  * made in black, the results chosen and the emoji where the runner dragged
  * them. On «Night» and «Day» the ground and the colours are the look's
- * (postLook). The whole track is drawn, start and
- * end too (ADR-0330). A run along a turned route is drawn turned back, so the
- * drawing reads upright (TASK-232). The ref is the View the picture is
- * made of.
+ * (postLook); or, given a style, its ground, line, thickness and whether the
+ * title and the day show (postStyle, TASK-529). The whole track is drawn,
+ * start and end too (ADR-0330). A run along a turned route is drawn turned
+ * back, so the drawing reads upright (TASK-232). The ref is the View the
+ * picture is made of.
  */
 export const PostImage = forwardRef<View, Props>(function PostImage(
-  { run, shown, stickers, look = FIRST_LOOK, width, onMoveSticker, onRemoveSticker },
+  {
+    run,
+    shown,
+    stickers,
+    look = FIRST_LOOK,
+    postStyle,
+    width,
+    onMoveSticker,
+    onRemoveSticker,
+  },
   ref,
 ) {
-  const colours = lookColours(look);
+  const drawn = postStyle ?? lookStyle(look);
+  const colours = styleColours(drawn);
   const ink = { color: colours.ink };
   // "" for a run that does not know its day: no line then.
   const day = run.startedAt === undefined ? "" : dayLabel(run.startedAt);
   const height = width * POST_RATIO;
   const boxWidth = width * (1 - 2 * SIDE);
   const boxHeight = height * (DRAWING_BOTTOM - DRAWING_TOP);
-  const line = width * LINE;
+  const line = width * thicknessShare(drawn.thickness);
   const bearing = bearingOf(run.rotationDeg);
   const [segments] = useMemo(
     () => fitLines([postLine(run.track)], boxWidth, boxHeight, line, bearing),
@@ -110,7 +124,7 @@ export const PostImage = forwardRef<View, Props>(function PostImage(
         ]}
         testID="post-heading"
       >
-        {run.title !== null && (
+        {drawn.title && run.title !== null && (
           <Text
             style={[
               styles.title,
@@ -122,7 +136,7 @@ export const PostImage = forwardRef<View, Props>(function PostImage(
             {run.title}
           </Text>
         )}
-        {day !== "" && (
+        {drawn.title && day !== "" && (
           <Text
             style={[
               styles.day,

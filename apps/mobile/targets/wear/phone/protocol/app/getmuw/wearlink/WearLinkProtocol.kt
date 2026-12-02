@@ -27,6 +27,17 @@ object WearLinkProtocol {
      * USER_INFO + a unique part, deleted by the side that reads it. */
     const val USER_INFO = "/muw/userinfo/"
 
+    /** A file from the watch (a finished workout, part B3): FILE + its id,
+     * a data item with the bytes as an asset and the metadata as JSON;
+     * deleted by the phone once kept. */
+    const val FILE = "/muw/file/"
+
+    /** The asset of a file item. */
+    const val FILE_ASSET = "file"
+
+    /** The metadata of a file item, JSON: {"type": "track", "v": 1}. */
+    const val FILE_METADATA = "metadata"
+
     /** The field of a data item that holds the JSON. */
     const val JSON_KEY = "json"
 
@@ -35,6 +46,9 @@ object WearLinkProtocol {
 
     /** The id of a reply path; null when it is not one. */
     fun replyId(path: String): String? = path.removePrefix(REPLY).takeIf { path.startsWith(REPLY) && it.isNotEmpty() }
+
+    /** The id of a file path; null when it is not one. */
+    fun fileId(path: String): String? = path.removePrefix(FILE).takeIf { path.startsWith(FILE) && it.isNotEmpty() && '/' !in it }
 
     /** Whether a data item path is a user info. */
     fun isUserInfo(path: String): Boolean = path.startsWith(USER_INFO) && path.length > USER_INFO.length

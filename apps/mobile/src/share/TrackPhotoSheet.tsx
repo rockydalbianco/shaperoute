@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     padding: 2,
     borderRadius: radius.md,
-    backgroundColor: color.surfaceRaised,
+    backgroundColor: color.surface,
   },
   kind: {
     flex: 1,
@@ -306,8 +306,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: radius.md,
   },
+  // The chosen one is raised, as an Apple segmented control.
   kindOn: {
-    backgroundColor: color.surface,
+    backgroundColor: color.surfaceRaised,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.borderStrong,
   },
   kindText: {
     color: color.textMuted,

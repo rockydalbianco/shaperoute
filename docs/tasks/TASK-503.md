@@ -1,10 +1,10 @@
 # TASK-503 — Profilo e schede: miniature, righe «memo», pagine ferme
 
-**Stato**: In lavorazione — parte 0 chiusa; A e B in `main`; C e D
-aspettano il via del Coordinatore
-**Fase**: 5 · **Branch**: `docs/TASK-503-part-0` (#1784),
-`feat/TASK-503-a-photo-thumbs` (#1786), `feat/TASK-503-b-thumbs-app`
-(#1787), `docs/TASK-503-numbers`, poi `feat/TASK-503-c-...`
+**Stato**: Done (2026-12-02) — miniature dal server e nell'app, pagine
+ferme in `TabShell`, celle e righe del profilo `memo`; restano l'OTA dopo
+la 1.2.0, il passo 31 sul server (migrazione 0093) e la prova sull'iPhone
+**Fase**: 5 · **PR**: #1784, #1792 (parte 0), #1786 (A), #1787 (B), #1793
+(C), #1794 (D), `docs/TASK-503-closing` (chiusura)
 **ADR**: nessuno nuovo (se servisse, il prossimo libero è ADR-0425: lo
 assegna il Coordinatore) · assegnata dal Coordinatore (fork 3), 2026-12-01
 
@@ -162,12 +162,27 @@ pagine che non hanno niente di nuovo (la sonda jest dice quali: tutte).
   post restano a 1080 px. Solo OTA. **#1787 in `main`** (`ThumbPhoto`:
   se la miniatura non si legge, la foto intera una volta).
 - **C — pagine ferme in `TabShell`**: ogni pagina in un contenitore `memo`
-  che si ridisegna solo quando cambia qualcosa di suo (mostrata o no, la
-  sua `render`); lo stato della testata in vetro fuori dallo stato della
-  shell. Solo OTA. File condiviso: va chiesto al Coordinatore.
-- **D — righe `memo`**: `ActivityRow`, `DrawingCell`, la cella delle foto,
-  con le funzioni per id invece che nuove a ogni riga.
+  (`tabs/PageSlot.tsx`) che si ridisegna solo quando cambia la sua `render`
+  o quando diventa, o smette di essere, quella sullo schermo. Lo stato della
+  testata in vetro è rimasto nella shell: con le pagine ferme il suo
+  ridisegno costa solo la shell. Solo OTA. **#1793 in `main`**.
+- **D — righe `memo`**: `DrawingCell`, la cella delle foto (`PhotoCell`),
+  le righe di «My activities» (`Row` intorno ad `ActivityRow`), con le
+  `open`/`remove` delle porte (già `useCallback`) invece di funzioni nuove a
+  ogni riga. Solo OTA. **#1794 in `main`**.
 - **Lista virtualizzata del profilo**: non si fa (numeri sopra).
+
+### Limite di C e seguito proposto (non aperto)
+
+Un tocco su una scheda passa da `App.tsx` (`showPage`), che costruisce le
+`render` delle pagine dentro il suo render: a ogni tocco le funzioni sono
+nuove e tutte le pagine costruite si ridisegnano ancora (36–52 ms con
+quattro pagine, misura della parte 0). C toglie i ridisegni che partono
+dalla shell (soglia in cima, swipe a metà strada, pagina pigra costruita),
+non questo. **Proposta**: in `App.tsx`, `render` stabili per pagina (una
+`useCallback` o un componente per pagina con le sue props), così un tocco
+ridisegna solo le due pagine che cambiano. Non aperto: `App.tsx` è in coda
+per 526 A3 (Coordinatore, 2026-12-02); se si fa, è un task suo.
 
 ## Domande di prodotto
 
@@ -176,7 +191,8 @@ la lista virtualizzata non si fa, quindi «Show more» resta com'è.
 
 ## File toccati
 
-Da mandare al Coordinatore prima del codice. Bozza:
+Approvati dal Coordinatore (fork 3) il 2026-12-01 (A, B) e il
+2026-12-02 (C, D):
 
 - A (fatta, #1786): `services/api/shaperoute_api/drawing_photos.py`,
   `tests/test_drawing_photos.py`, `migrations/0093_drawing_photo_thumbs.sql`,
@@ -184,10 +200,11 @@ Da mandare al Coordinatore prima del codice. Bozza:
 - B (fatta, #1787): `apps/mobile/src/api/drawings.ts`,
   `social/ThumbPhoto.tsx` (nuovo), `profile/ProfileGallery.tsx`,
   `social/DrawingsGrid.tsx` (+ test).
-- C: `apps/mobile/src/tabs/TabShell.tsx` (+ test), forse un file nuovo in
-  `tabs/`.
-- D: `activities/ActivitiesList.tsx`, `social/DrawingsGrid.tsx`,
-  `profile/ProfileGallery.tsx` (+ test).
+- C (fatta, #1793): `apps/mobile/src/tabs/TabShell.tsx`, `tabs/PageSlot.tsx`
+  (nuovo), `tabs/TabShellStill.test.tsx` (nuovo).
+- D (fatta, #1794): `activities/ActivitiesList.tsx`, `social/DrawingsGrid.tsx`,
+  `profile/ProfileGallery.tsx`, e i test nuovi `ActivitiesListRows.test.tsx`,
+  `DrawingsGridCells.test.tsx`, `ProfileGalleryCells.test.tsx`.
 - Sovrapposizioni al 2026-12-01: 523 E (#1770: `ProfileHome.tsx`,
   `FollowLists.tsx`) passa prima; nessuna PR aperta su `ActivitiesList`,
   `DrawingsGrid`, `ProfileGallery`, `TabShell`, `drawing_photos.py`.
@@ -199,12 +216,28 @@ Da mandare al Coordinatore prima del codice. Bozza:
 - [x] Parte 0, simulatore: numeri di prima degli scenari 1–3 (2026-12-02).
 - [x] Le celle del profilo chiedono la miniatura; un'API vecchia manda la
       foto intera e la cella la mostra lo stesso (test; #1786, #1787).
-- [ ] Passo sul server della migrazione 0093 (Coordinatore, col sì
-      dell'utente) e OTA di B.
-- [ ] Una pagina che lascia la cima o un cambio di scheda non ridisegna le
-      altre pagine (test con la sonda di ridisegni).
-- [ ] Le righe delle liste del profilo non si ridisegnano se non cambiano
-      (test).
-- [ ] Numeri di dopo nel simulatore, stessi scenari.
-- [ ] Test deterministici dei file toccati verdi, `tsc` pulito; pytest dei
-      file toccati dell'API.
+- [x] Una pagina che lascia la cima o uno swipe non ridisegna le altre
+      pagine; un cambio di scheda con le stesse `render` ridisegna solo le
+      due pagine che cambiano (`TabShellStill.test.tsx`, #1793).
+- [x] Le celle e le righe del profilo non si ridisegnano se non cambiano
+      (tre test nuovi, #1794).
+- [x] Test deterministici dei file toccati verdi, `tsc` pulito; pytest dei
+      file toccati dell'API (39 test di `test_drawing_photos.py`); CI verde
+      su tutte le PR.
+- [ ] Numeri di dopo nel simulatore: **non presi**. Il simulatore è
+      passato ai video promo; i test dicono quali ridisegni sono tolti, non
+      quanti ms. Si possono prendere con lo stesso kit
+      (`/Volumes/T9/Progetti/tmp/task503/misure/`) a un turno libero.
+
+## Cosa resta
+
+- **OTA**: B, C e D escono con un OTA dopo la 1.2.0 (Coordinatore, col sì
+  dell'utente). B funziona anche prima del passo sul server: un'API senza
+  `size` manda la foto intera.
+- **Server, passo 31**: la migrazione 0093 (`drawing_photos.thumb`) e il
+  codice di #1786, col sì dell'utente, dopo il passo 30 (Coordinatore).
+  Nessuno script: le miniature delle foto vecchie si fanno alla prima
+  richiesta.
+- **Prova sull'iPhone**: «Photos» del profilo con molte foto (celle piene,
+  nitide), un tocco su una foto apre il suo disegno; scorrere una pagina
+  fino a far comparire la testata in vetro e tornare su; cambiare scheda.

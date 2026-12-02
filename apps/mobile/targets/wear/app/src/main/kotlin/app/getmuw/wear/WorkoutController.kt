@@ -11,12 +11,16 @@ import androidx.health.services.client.data.DataType
 import androidx.health.services.client.data.ExerciseConfig
 import androidx.health.services.client.data.ExerciseLapSummary
 import androidx.health.services.client.data.ExerciseUpdate
+import androidx.health.services.client.data.LocationAccuracy
+import androidx.health.services.client.data.LocationData
 import androidx.health.services.client.endExercise
 import androidx.health.services.client.getCapabilities
 import androidx.health.services.client.pauseExercise
 import androidx.health.services.client.resumeExercise
 import androidx.health.services.client.startExercise
+import app.getmuw.wear.core.LatLon
 import app.getmuw.wear.core.WatchCommand
+import app.getmuw.wear.core.WatchRoute
 import app.getmuw.wear.core.WatchPaces
 import app.getmuw.wear.core.WatchSport
 import app.getmuw.wear.core.WatchSports
@@ -62,6 +66,7 @@ object WorkoutController {
     private var workout: Workout? = null
     private val paces = WatchPaces()
     private var appContext: Context? = null
+    private var route: WatchRoute? = null
 
     /** Health Services' calls, one after the other on the main thread. */
     private val scope = MainScope()
@@ -76,10 +81,12 @@ object WorkoutController {
 
     fun paces(): WatchPaces = paces
 
-    /** The countdown, then the exercise. */
-    fun start(context: Context, sport: WatchSport) {
+    /** The countdown, then the exercise; along `route` when there is one
+     * (part B2), with the guide from the end of the countdown. */
+    fun start(context: Context, sport: WatchSport, route: WatchRoute? = null) {
         if (state.value.phase != WorkoutPhase.READY) return
         appContext = context.applicationContext
+        this.route = route
         val next = Workout(sport.activity)
         next.apply(WorkoutEvent.START, now())
         workout = next
@@ -101,6 +108,7 @@ object WorkoutController {
             } else {
                 current.apply(WorkoutEvent.COUNTDOWN_DONE, now())
                 state.value = state.value.copy(phase = current.phase, countdown = 0)
+                route?.let { followed -> appContext?.let { GuideSession.start(it, followed) } }
                 startExercise()
             }
         }, 1000)
@@ -125,6 +133,8 @@ object WorkoutController {
                 add(DataType.HEART_RATE_BPM_STATS)
                 add(DataType.CALORIES_TOTAL)
                 if (sport.gps) add(DataType.DISTANCE_TOTAL)
+                // The fixes the guide follows (part B2).
+                if (sport.gps && route != null) add(DataType.LOCATION)
             }.filter { it in supported }.toSet()
             val config = ExerciseConfig.builder(type)
                 .setDataTypes(wanted)
@@ -155,8 +165,18 @@ object WorkoutController {
                     }
                 }
             }
-            if (command == WatchCommand.END) {
-                context.stopService(Intent(context, WorkoutService::class.java))
+            when (command) {
+                WatchCommand.END -> {
+                    GuideSession.stop()
+                    context.stopService(Intent(context, WorkoutService::class.java))
+                }
+                // The clock on the face stops and goes on with the workout's.
+                WatchCommand.PAUSE, WatchCommand.RESUME -> context.startService(
+                    Intent(context, WorkoutService::class.java)
+                        .setAction(WorkoutService.ACTION_CLOCK)
+                        .putExtra(WorkoutService.PAUSED, command == WatchCommand.PAUSE),
+                )
+                WatchCommand.START -> Unit
             }
         }
         state.value = state.value.copy(phase = current.phase, tick = state.value.tick + 1)
@@ -167,6 +187,8 @@ object WorkoutController {
         val current = workout ?: return
         if (current.apply(WorkoutEvent.RESET, now())) {
             workout = null
+            route = null
+            GuideSession.stop()
             state.value = WorkoutUi(units = state.value.units)
         }
     }
@@ -189,6 +211,22 @@ object WorkoutController {
                 if (average > 0) next = next.copy(heartAvgBpm = Math.round(average).toInt())
             }
             state.value = next.copy(tick = next.tick + 1)
+            if (current.phase == WorkoutPhase.RUNNING && GuideSession.active && !GuideSession.fixesByHand) {
+                val context = appContext ?: return
+                for (point in metrics.getData(DataType.LOCATION)) {
+                    val location: LocationData = point.value
+                    val accuracy = (point.accuracy as? LocationAccuracy)?.horizontalPositionErrorMeters
+                    // Health Services gives -1 when the GPS has no course.
+                    val bearing = location.bearing.takeIf { it >= 0 }
+                    GuideSession.onFix(
+                        context,
+                        LatLon(location.latitude, location.longitude),
+                        bearing,
+                        accuracy?.takeIf { it > 0 },
+                        point.timeDurationFromBoot.toMillis().toDouble(),
+                    )
+                }
+            }
         }
 
         override fun onLapSummaryReceived(lapSummary: ExerciseLapSummary) = Unit

@@ -12,6 +12,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
+import { endColourOf } from "./EndHero";
 
 /**
  * The card at the end of an activity, folded (TASK-478 part b, the user's
@@ -19,7 +21,8 @@ import {
  * it records (TASK-472), only a strip is left, how far and how long, with
  * «Save» beside them, so that the map takes the rest of the screen.
  * Touched, the strip opens the card again. Without an account there is no
- * «Save» in it, as there is none under the card.
+ * «Save» in it, as there is none under the card. On the veil of the
+ * sport's colour (TASK-523 part G1), the numbers as they were.
  */
 export function EndFoldedStrip({
   track,
@@ -35,8 +38,22 @@ export function EndFoldedStrip({
 }) {
   // A run that is over: its clock stands at the last fix.
   const numbers = useRunNumbers(track, false, undefined, activity);
+  // The veil of the sport's colour, as the hero of the open card (TASK-523
+  // part G1); a sport without its colour yet stays as before.
+  const colour = endColourOf(activity);
   return (
-    <View style={styles.row} testID="end-folded">
+    <View
+      style={
+        colour === undefined
+          ? styles.row
+          : [
+              styles.row,
+              styles.veiled,
+              { backgroundColor: tintOver(colour, color.surface) },
+            ]
+      }
+      testID="end-folded"
+    >
       <Pressable
         style={styles.numbers}
         onPress={onOpen}
@@ -71,6 +88,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
+  },
+  // On the veil: a card of its own in the sheet, as the hero.
+  veiled: {
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.card,
   },
   numbers: {
     flex: 1,

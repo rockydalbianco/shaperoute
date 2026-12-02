@@ -85,12 +85,17 @@ describe("the training mode (TASK-490)", () => {
     const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
     const own = {
       ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
-      training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+      training: {
+        choose: "Today gym",
+        trainingWorkouts: "Workouts",
+        trainingFood: "Food",
+      },
     };
     expect(shellPagesOf("gym", app, own)).toEqual([
       "Feed",
       "Today gym",
       "Workouts",
+      "Food",
       "Profile",
     ]);
     expect(shellPagesOf("ski", app, own)).toEqual([

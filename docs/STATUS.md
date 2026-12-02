@@ -153,9 +153,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   `tasks/TASK-397.md`
 - **TASK-479 — Il parapendio completo, strumento di volo** (ADR-0388) ·
   A1, B1–B3, C, D1–D6, D6b, E1–E3, H1, H2 in `main`; E2b #1711 al
-  Coordinatore. **F**: parte 0 chiusa il 2026-11-28 (6 scelte e testi
-  dell'utente, A2: Feed in 2D), ora F1 → F2 → F3 → F4a → F4b; G ferma.
-  File: — · `tasks/TASK-479.md`
+  Coordinatore. **F** completa nel codice (F4a sul server, passo 31;
+  F4b #1842, #1854): restano l'OTA sulla 1.2.0 e la prova sul telefono;
+  G ferma. File: — · `tasks/TASK-479.md`
 - **TASK-467 — Il punteggio del sonno MuW, da pubblicare** · parte 0 chiusa
   (scelte e testi dell'utente, 2026-11-11); poi A (calcolo sul telefono),
   B (post), C (nativa, dopo la 1.1.0). File: — · `tasks/TASK-467.md`
@@ -210,11 +210,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-11-26: A e A2 sul server (passo 22); privacy online (#1561, sito
   c33f3920); B in `main` (#1560), esce con l'OTA; A3 «Delete group» #1629
   (merge col sì dell'utente). Poi C (uscite), D (Explore e push), E chat.
-- **TASK-510 — Emoji al posto delle icone, secondo giro** · A (sport), B
-  e B2 (palestra, profilo, piano) in `main`; C (meteo coi colori per tipo,
-  pioggia e vento) #1766 pronta. In attesa: D (gruppi dopo 495 C2,
-  attrezzatura dopo 486) ed E (righe di «Settings» dopo 523 C1 e 459 B).
-  File: #1766 · `tasks/TASK-510.md`
 - **TASK-525 — La traccia gialla sopra una foto** (ADR-0422) · in coda
   dopo i filoni, parte 0 fatta il 2026-11-29 (tre scelte dell'utente:
   anche i post «Followers» degli amici, un interruttore per dire di no,

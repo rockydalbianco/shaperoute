@@ -42,6 +42,7 @@ import { RunNoRouteButton } from "./RunNoRouteButton";
 import { Segmented } from "./Segmented";
 import { StepTitle } from "./StepTitle";
 import { StretchHome } from "../stretch/StretchHome";
+import { Cascade } from "../ui/Cascade";
 
 /** "My position" also asks the GPS again, as the old button did, so it works
  * after the permission is given in Settings. Translated where shown, with
@@ -77,6 +78,10 @@ type Props = {
   onMapRetry?: () => void;
   /** Shape and distance (RouteChoice). */
   children: ReactNode;
+  /** The large card at the top, over «1 START» (TASK-523 part D): what is
+   * chosen, drawn (`route/DrawHero`). Only where a shape is drawn; none,
+   * the page starts with the start as before. */
+  hero?: ReactNode;
   /** "Draw route", kept at the foot of the screen. */
   footer: ReactNode;
   /** Starts a run without a route, the track only (TASK-149). */
@@ -106,6 +111,7 @@ export function ChooseScreen({
   mapError,
   onMapRetry,
   children,
+  hero,
   footer,
   onRun,
   runLabel = t("Run without a route"),
@@ -213,8 +219,9 @@ export function ChooseScreen({
             </>
           ) : (
             <>
+              {hero !== undefined && <Cascade index={0}>{hero}</Cascade>}
               <TourPartView name={TOUR_PART.start} style={styles.startCard}>
-                <StepTitle number={1} label={t("START")} />
+                <StepTitle number={1} label={t("START")} colour={color.section.draw} />
                 <Segmented
                   options={START_MODES.map((option) => ({
                     ...option,
@@ -371,10 +378,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.sm,
   },
+  // As the cards of the kit (TASK-523 part D, `ui/SectionCard`).
   startCard: {
     gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.lg,
+    padding: space.lg,
+    borderRadius: radius.card,
     backgroundColor: color.surface,
   },
   status: {

@@ -50,7 +50,11 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { runActivityOf } from "../settings/sport";
+import { RunTileEditor } from "../runTiles/RunTileEditor";
+import { RunTiles } from "../runTiles/RunTiles";
+import { TileGuide } from "../runTiles/TileGuide";
+import { useTileLayout } from "../runTiles/tileStore";
+import { runActivityOf, type Sport } from "../settings/sport";
 import { usePlanToGo } from "../gym/planToGo";
 import { useSport } from "../settings/useSport";
 import { metresPer } from "../units/format";
@@ -238,6 +242,7 @@ export function RunCard({
       <DataPage
         open={page === "data"}
         onClose={setRunPage}
+        sport={chosen}
         track={track}
         numbers={numbers}
         bpm={bpm}
@@ -499,6 +504,8 @@ type DataProps = {
   open: boolean;
   /** The page has slid away: the one it leaves for. */
   onClose: (page: RunPage) => void;
+  /** The sport of «Settings»: whose tiles these are (TASK-528). */
+  sport: Sport;
   track: Track;
   numbers: RunNumbers;
   /** The watch's heart rate, as the card has it; null for none. */
@@ -523,6 +530,7 @@ type DataProps = {
 function DataPage({
   open,
   onClose,
+  sport,
   track,
   numbers,
   bpm,
@@ -536,6 +544,26 @@ function DataPage({
   const { width } = useWindowDimensions();
   const insets = useContext(SafeAreaInsetsContext) ?? NO_INSETS;
   const control = useRunControl();
+  // The tiles of the numbers (TASK-528, ADR-0424): the sport's own, held
+  // to edit; while editing the page does not swipe and a drag is a tile's.
+  const has = {
+    paddle: numbers.paddle,
+    swim: numbers.swim,
+    energy: numbers.energy !== null,
+  };
+  const [layout, setLayout] = useTileLayout(sport, has);
+  const [editing, setEditing] = useState(false);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  // The page closed, the tiles are left as they are.
+  if (!open && editing) {
+    setEditing(false);
+    setSelected(null);
+  }
+  const stopEditing = () => {
+    setEditing(false);
+    setSelected(null);
+  };
   // Where the page is: a screen to the right while it is away.
   const [x] = useState(() => new Animated.Value(width));
 
@@ -569,7 +597,8 @@ function DataPage({
     return {
       close,
       pan: PanResponder.create({
-        onMoveShouldSetPanResponder: (_event, { dx, dy }) => dx > 0 && sideways(dx, dy),
+        onMoveShouldSetPanResponder: (_event, { dx, dy }) =>
+          !editing && dx > 0 && sideways(dx, dy),
         // The page follows the finger to the right.
         onPanResponderMove: (_event, { dx }) => x.setValue(Math.max(0, dx)),
         onPanResponderRelease: (_event, { dx, dy }) => {
@@ -585,7 +614,7 @@ function DataPage({
         onPanResponderTerminate: stay,
       }),
     };
-  }, [onClose, width, x]);
+  }, [editing, onClose, width, x]);
 
   return (
     <Modal
@@ -617,14 +646,47 @@ function DataPage({
           contentContainerStyle={styles.numbersContent}
           // A swipe sideways is the page's, not a scroll.
           directionalLockEnabled
+          // A tile dragged is not taken by the scroll (TASK-528).
+          scrollEnabled={!dragging}
           showsVerticalScrollIndicator={false}
         >
-          <Kilometres numbers={numbers} hero />
-          {route && <RouteBar route={route} numbers={numbers} />}
-          <RunGrid numbers={numbers} />
+          {editing && (
+            <RunTileEditor
+              layout={layout}
+              onChange={setLayout}
+              has={has}
+              numbers={numbers}
+              selected={selected}
+              onSelect={setSelected}
+              onDone={stopEditing}
+            />
+          )}
+          {/* The first time, three tips on the tiles (TASK-528 part C). */}
+          {open && !editing && <TileGuide />}
           {/* Every number of the run, the heart rate too (TASK-424 part
-              C1, the user's choice): «Map» keeps it under its three. */}
-          <WatchHeart bpm={bpm} />
+              C1, the user's choice), as tiles the runner sets (TASK-528). */}
+          <RunTiles
+            layout={layout}
+            onChange={setLayout}
+            numbers={numbers}
+            bpm={bpm}
+            route={route}
+            editing={editing}
+            onEdit={setEditing}
+            selected={selected}
+            onSelect={setSelected}
+            onDragging={setDragging}
+          />
+          {!editing && (
+            <Pressable
+              onPress={() => setEditing(true)}
+              style={styles.editTiles}
+              accessibilityRole="button"
+              testID="run-tiles-edit"
+            >
+              <Text style={styles.editTilesText}>{t("Edit tiles")}</Text>
+            </Pressable>
+          )}
           <RunGameLine text={game} />
           {open && share}
           <Splits
@@ -1078,6 +1140,17 @@ const styles = StyleSheet.create({
   },
   numbersContent: {
     gap: space.md,
+  },
+  editTiles: {
+    alignSelf: "center",
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    paddingHorizontal: space.lg,
+  },
+  editTilesText: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
+    fontWeight: fontWeight.semibold,
   },
   splits: {
     minHeight: MIN_TAP_SIZE * 2,

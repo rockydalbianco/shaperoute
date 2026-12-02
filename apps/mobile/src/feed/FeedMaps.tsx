@@ -13,17 +13,29 @@ import {
   parseFeedMapMessage,
   type Shoot,
 } from "./feedMapPage";
+import {
+  forgetMapPictures,
+  keepMapPicture,
+  mapPictureOf,
+  onMapPicturesForgotten,
+  touchMapPicture,
+} from "./mapPictureFiles";
 
 /** A picture that has not come by now is given up on: the next one is asked. */
 export const SHOT_TIMEOUT_MS = 20_000;
+/** The page stays this long after its last picture (TASK-502): a page made
+ * again takes 2–4 s to be ready in the simulator, before any picture. */
+export const KEEP_PAGE_MS = 30_000;
 
 type Want = Omit<Shoot, "type">;
 
-// The pictures taken, and those still to take, in the order they were asked
-// for. Kept for as long as the app runs: «Feed» is taken down and put back
-// every time the map takes the screen, and a picture is not taken twice.
-const images = new Map<string, string>();
+// The pictures still to take, in the order they were asked for. The pictures
+// taken are files on the phone (`mapPictureFiles`, TASK-502): a picture is
+// not taken twice, not even after the app opens again.
 let queue: readonly Want[] = [];
+// How many on screen want each picture: one that leaves the screen before
+// its picture is taken is not waited for (TASK-502).
+const wanted = new Map<string, number>();
 const listeners = new Set<() => void>();
 // The shooters on screen, in the order they came. The first takes the
 // pictures and the others wait: one map page at a time, wherever it is
@@ -44,18 +56,37 @@ function tell() {
   listeners.forEach((listener) => listener());
 }
 
+// Every picture let go with an account's data: the drawings show none.
+onMapPicturesForgotten(tell);
+
 function want(shot: Want) {
-  if (images.has(shot.key) || queue.some((each) => each.key === shot.key)) {
+  wanted.set(shot.key, (wanted.get(shot.key) ?? 0) + 1);
+  touchMapPicture(shot.key);
+  if (mapPictureOf(shot.key) !== null || queue.some((each) => each.key === shot.key)) {
     return;
   }
   queue = [...queue, shot];
   tell();
 }
 
+/** Nothing on screen wants the picture of `key` any more: it is not taken. */
+function unwant(key: string) {
+  const left = (wanted.get(key) ?? 1) - 1;
+  if (left > 0) {
+    wanted.set(key, left);
+    return;
+  }
+  wanted.delete(key);
+  if (queue.some((each) => each.key === key)) {
+    queue = queue.filter((each) => each.key !== key);
+    tell();
+  }
+}
+
 /** The picture came (or, with null, did not): on to the next one. */
 function settle(key: string, image: string | null) {
   if (image !== null) {
-    images.set(key, image);
+    keepMapPicture(key, image);
   }
   queue = queue.filter((each) => each.key !== key);
   tell();
@@ -70,9 +101,9 @@ function giveUp() {
 
 /** For tests: no picture taken, none to take. */
 export function forgetFeedMaps() {
-  images.clear();
   queue = [];
-  tell();
+  wanted.clear();
+  forgetMapPictures();
 }
 
 /** Whether this shooter is the one that takes the pictures now. */
@@ -115,11 +146,13 @@ export function useFeedMap(
     [line, width, height, pad, bearing],
   );
   useEffect(() => {
-    if (camera !== null) {
-      want({ key, ...camera, width, height });
+    if (camera === null) {
+      return;
     }
+    want({ key, ...camera, width, height });
+    return () => unwant(key);
   }, [key, camera, width, height]);
-  return useSyncExternalStore(subscribe, () => images.get(key) ?? null);
+  return useSyncExternalStore(subscribe, () => mapPictureOf(key));
 }
 
 type Props = {
@@ -131,28 +164,51 @@ type Props = {
 /**
  * Takes the pictures `useFeedMap` asks for (TASK-162, ADR-0131), one at a
  * time, with a map page that nobody sees: it goes under something opaque,
- * and is there only while a picture is waited for. With another shooter
- * on screen since before, that one takes them and this one waits (TASK-332).
+ * and is there while a picture is waited for and `KEEP_PAGE_MS` after the
+ * last (TASK-502). With another shooter on screen since before, that one
+ * takes them and this one waits (TASK-332).
  */
 export function FeedMapShooter({ width, height }: Props) {
   // A new language: the pictures still to take are asked again in it.
   useEffect(() => subscribeLanguage(giveUp), []);
   const mine = useTurn();
   const next = useSyncExternalStore(subscribe, () => queue[0] ?? null);
-  if (!mine || next === null) {
+  // The page has taken a picture, and stays a while for the next ones.
+  const [kept, setKept] = useState(false);
+  const working = next !== null;
+  if (working && !kept) {
+    setKept(true);
+  }
+  useEffect(() => {
+    if (working || !kept) {
+      return;
+    }
+    const timer = setTimeout(() => setKept(false), KEEP_PAGE_MS);
+    return () => clearTimeout(timer);
+  }, [working, kept]);
+  if (!mine || (!working && !kept)) {
     return null;
   }
-  return <Page next={next} width={width} height={height} />;
+  return (
+    <Page next={next} width={width} height={height} broken={() => setKept(false)} />
+  );
 }
 
-function Page({ next, width, height }: Props & { next: Want }) {
+type PageProps = Props & {
+  /** The picture to take now; null while the page only waits. */
+  next: Want | null;
+  /** The page cannot take pictures: it goes at once. */
+  broken: () => void;
+};
+
+function Page({ next, width, height, broken }: PageProps) {
   const webView = useRef<WebView>(null);
   const [ready, setReady] = useState(false);
   const language = useLanguage();
   const page = useMemo(() => buildFeedMapPage(language), [language]);
 
   useEffect(() => {
-    if (!ready) {
+    if (!ready || next === null) {
       return;
     }
     webView.current?.injectJavaScript(feedMapScript({ type: "shoot", ...next }));
@@ -185,9 +241,13 @@ function Page({ next, width, height }: Props & { next: Want }) {
             settle(message.key, null);
           } else if (message?.type === "error") {
             giveUp();
+            broken();
           }
         }}
-        onError={giveUp}
+        onError={() => {
+          giveUp();
+          broken();
+        }}
         // iOS may stop the page to free memory: loaded again, it is asked again.
         onContentProcessDidTerminate={() => webView.current?.reload()}
       />

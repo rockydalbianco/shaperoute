@@ -50,6 +50,7 @@ from shaperoute_api.activity_graphs import (
     ground_for,
     source_for,
 )
+from shaperoute_api.approve_followers import install_approve_followers
 from shaperoute_api.avatars import install_avatars
 from shaperoute_api.best_routes import install_best_routes
 from shaperoute_api.cities import CitySearch, SuggestionsBody
@@ -165,10 +166,12 @@ from shaperoute_api.stroke_matches_api import install_stroke_matches
 from shaperoute_api.style_posts import install_style_posts
 from shaperoute_api.themed import ThemedJobBody, ThemedJobs, ThemedRequestBody
 from shaperoute_api.together import install_together
+from shaperoute_api.track_photos import install_track_photos
 from shaperoute_api.track_scores import score_run
 from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
 from shaperoute_api.way_back_api import install_way_back
+from shaperoute_api.winds.api import install_winds
 
 log = logging.getLogger(__name__)
 
@@ -393,6 +396,9 @@ def create_app(
     # A drawing for everyone opened by its link, without an account, and
     # the switch that turns the links of an account off (TASK-455 part C).
     install_post_links(app)
+    # «Photos of my activities»: the owner's consent to the photo with the
+    # line (TASK-525 part A).
+    install_track_photos(app)
     # The workouts at the gym, saved without a track, and their sets
     # (TASK-385); they need a token.
     install_gym_sessions(app)
@@ -439,6 +445,9 @@ def create_app(
     # Members found by name, and following with a request (TASK-211); they
     # need a token.
     install_follows(app)
+    # «Approve followers», the switch of follow at once (TASK-459); it
+    # needs a token.
+    install_approve_followers(app)
     # What the members write under a drawing (TASK-120); they need a token.
     install_comments(app)
     # What the members leave under a drawing with one tap, the super like
@@ -887,5 +896,7 @@ def create_app(
     install_flying_sites(app)
     # How many fly from a takeoff, and its records (TASK-493 part B).
     install_flying_history(app)
+    # The wind aloft for paragliding (TASK-479 part H): no run, no wind (503).
+    install_winds(app)
 
     return app

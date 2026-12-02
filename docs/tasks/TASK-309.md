@@ -1,6 +1,6 @@
 # TASK-309 — Eventi: le corse di gruppo («Group runs»)
 
-**Stato**: In lavorazione · documenti in `main` (#574) · A (API) in `main` (#581) · B1 (app) in `main` (#1369, 2026-11-22) · poi B2 (la riga nel Feed, dopo 312 C2), C (commenti)
+**Stato**: In lavorazione · documenti in `main` (#574) · A (API) in `main` (#581) · B1 (app) in `main` (#1369, 2026-11-22) · B2 (la fila nel Feed) in `main` (#1654, 2026-11-28) · poi C (commenti)
 **Fase**: 4 · **Branch**: `docs/TASK-309-group-runs` (documenti),
 `feat/TASK-309-a-group-runs-api` (A), `feat/TASK-309-b-group-runs-app` (B),
 `feat/TASK-309-c-group-run-comments` (C)
@@ -161,6 +161,36 @@ Coordinatore prima.
    «I'm going» e «Not going»; «Cancelled» e finita; l'organizzatore; la
    push che apre la pagina; i test dell'app intera che contano le
    richieste all'avvio del Feed.
+
+### Parte B2 — la fila nel Feed: le scelte dell'utente (2026-11-26)
+
+Parte 0 fatta il 2026-11-26 (il task era rimasto senza sessione dopo
+l'archivio di quella dei Gruppi; lo ha riaperto il Coordinatore su
+richiesta dell'utente). Quattro domande, tutte risposte sulla proposta:
+
+1. **Il posto**: «Sotto «Live»». In «All», con un account: la scheda del
+   concorso, la fila «Live», poi **«Group runs»**, poi i post. Non in
+   «Following».
+2. **La scheda**: «Solo la linea». La forma come linea gialla sul fondo
+   della mappa (`RouteThumb`, come le miniature di Explore), nessuna foto
+   delle strade; sotto, il titolo, «giorno · ora · km» nell'ora del
+   telefono, le prime tre facce e «{n} going». Una corsa senza percorso
+   (le uscite dei gruppi di TASK-495 C) ha solo le parole.
+3. **Le mie**: «Ci vai in giallo». Le proprie e quelle a cui si va hanno
+   il bordo giallo e, al posto di «{n} going», «You're going · {n}» in
+   giallo.
+4. **La posizione**: «Arrotondata + privacy». La fila manda la posizione
+   del telefono arrotondata a circa 1 km, solo se l'app ha già il
+   permesso (non lo chiede: `knownPoint()` dei Gruppi); senza, nessuna
+   posizione e l'API dà le altre da ovunque (§5). La privacy aggiunge le
+   corse di gruppo all'elenco della posizione arrotondata («towns,
+   drawings and group runs nearby»), nelle cinque lingue, in una **PR a
+   parte che entra prima del codice** (il Coordinatore, 2026-11-26: la
+   fila dei file della privacy è 493, 410 E, 466, poi questa).
+
+Nessun testo nuovo nell'app: «Group runs», «{count} going» e «You're
+going» ci sono già (B1). Il codice si unisce dopo che la privacy è in
+`main` e online.
 
 ## Parte C — I commenti sotto una corsa di gruppo
 
@@ -368,3 +398,30 @@ sopra `PeopleScreen` e `ProfileScreen`. Fuori lista, con l'OK del
 Coordinatore: `PeopleScreen.test.tsx`, perché il profilo ora chiede anche
 le sue corse di gruppo. Com'è fatta: `EVENTI.md` §14 e `UI.md`.
 **Prossimo**: B2 (la riga nel Feed) dopo 312 C2, poi C.
+
+**Parte B2** (branch `feat/TASK-309-b2-feed-row`, 2026-11-26): le scelte
+dell'utente sopra (parte B2). `GroupRunsRow.tsx` (la fila e
+`useGroupRuns`: chiesta una volta per account con il Feed sullo schermo e
+di nuovo a ogni pull; niente con 404, risposta strana o senza account),
+`fetchGroupRuns` in `groupRunsApi.ts` (il punto arrotondato come in
+`feed.ts`), una riga in `FeedScreen.tsx` sotto `LivesRow`. La fila scorre
+di lato come in `EVENTI.md` §5, come le file di Explore e le foto di un
+post, anche se la fila «Live» di TASK-468 ha scelto le schede una sotto
+l'altra. **Resta**: la PR della privacy (quando tocca a questa), le foto
+all'utente con il turno del simulatore, poi il merge dopo la privacy
+online, l'OTA e la prova dell'utente.
+
+2026-11-27 · le foto del simulatore approvate dall'utente («Sì, vanno
+bene»). La PR della privacy è la **#1725**: in «Your position»,
+nell'elenco di quello che parte arrotondato a circa 1 km, entrano «group
+runs and groups nearby» (copre anche TASK-495 D). Le **cinque frasi sono
+approvate dall'utente** («Sì, approvo»). La #1725 va dopo la #1722 di
+TASK-466, quando il Coordinatore dice «tocca a te». L'OTA di questa parte
+parte solo con la #1725 online.
+
+2026-11-28 · **parte B2 fatta**: la #1725 è online, la #1654 in `main`
+(`d43c88a0`) col «Sì, unisci» dell'utente al Coordinatore; la sessione di
+B2 è archiviata. **Resta**: l'OTA, che il Coordinatore fa dopo
+l'approvazione della 1.2.0, e la prova dell'utente sul telefono. Dal
+2026-11-28 la fila chiede anche le uscite dei gruppi (`outings=true`,
+TASK-495 C2). Poi C (i commenti).

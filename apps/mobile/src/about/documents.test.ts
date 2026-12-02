@@ -128,8 +128,12 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     expect(content.privacy.draft).toBe(false);
     // Redated for the estimate of a daily target in «Nutrition» (TASK-489 part J).
     // Redated for the paragliding landings nearby and the wind aloft (TASK-479 parts D6, H).
+    // Redated for following at once with «Approve followers» off (TASK-459 part C).
+    // Redated for the meeting point and «Destination» of an outing (TASK-495 part C2).
+    // Redated for the photo with the drawing that others may share (TASK-525).
+    // Redated for a paragliding flight's numbers in its post (TASK-479 F4a).
     expect(content.privacy.updated).toMatch(
-      /^27 November 2026$|^27 novembre 2026$|^27\. November 2026$|^27 de noviembre de 2026$/,
+      /^2 December 2026$|^2 dicembre 2026$|^2\. Dezember 2026$|^2 décembre 2026$|^2 de diciembre de 2026$/,
     );
   });
 
@@ -272,10 +276,10 @@ test("«Help» and «Privacy» say what push and the emails send (ADR-0206, ADR-
   expect(all(IT.privacy)).toMatch(/Le email che servono al tuo account/);
   expect(all(IT.privacy)).toMatch(/al massimo una email al giorno/);
   expect(all(EN.help)).toMatch(
-    /follow requests, accepted requests, reactions, comments and tags/,
+    /follow requests, accepted requests, new followers, reactions, comments and tags/,
   );
   expect(all(IT.help)).toMatch(
-    /richieste di follow, richieste accettate, reazioni, commenti e tag/,
+    /richieste di follow, richieste accettate, nuovi follower, reazioni, commenti e tag/,
   );
   // Who gets the token, and when it goes.
   expect(all(EN.privacy)).toMatch(
@@ -490,5 +494,115 @@ test("«Privacy» says a saved flight counts, without a name, in the history of 
     const text = all(content.privacy);
     expect(text).toMatch(fromThree[language]);
     expect(text).toMatch(/OpenStreetMap\./);
+  }
+});
+
+test("«Privacy» says the weigh-ins stay on the phone, with the account signed in, and go when it is deleted (TASK-489 K1)", () => {
+  const weighIns: Record<Language, [RegExp, RegExp]> = {
+    en: [
+      /your weigh-ins, your goal weight and your milestones are kept on your phone only/,
+      /deleted from this phone when you delete the account/,
+    ],
+    it: [
+      /le tue pesate, il tuo peso obiettivo e le tue tappe restano solo sul tuo telefono/,
+      /si cancellano da questo telefono quando elimini l'account/,
+    ],
+    de: [
+      /deine Wiegungen, dein Zielgewicht und deine Etappen bleiben nur auf deinem Handy/,
+      /von diesem Handy gelöscht, wenn du das Konto in der App löschst/,
+    ],
+    fr: [
+      /tes pesées, ton poids objectif et tes étapes restent uniquement sur ton téléphone/,
+      /effacés de ce téléphone quand tu supprimes le compte/,
+    ],
+    es: [
+      /tus pesadas, tu peso objetivo y tus etapas se guardan solo en tu teléfono/,
+      /se borran de este teléfono cuando eliminas la cuenta/,
+    ],
+  };
+  for (const [language, content] of CONTENTS) {
+    const text = all(content.privacy);
+    for (const line of weighIns[language]) {
+      expect(text).toMatch(line);
+    }
+    expect(text).toMatch(/18/);
+  }
+});
+
+test("«Terms» say the goal weight's limit comes from public thresholds (TASK-489 K1)", () => {
+  const limit: Record<Language, RegExp> = {
+    en: /below a body mass index of 18\.5, or before you are 18/,
+    it: /sotto un indice di massa corporea di 18,5, né prima dei 18 anni/,
+    de: /unter einem Body-Mass-Index von 18,5 festlegen, und keines, bevor du 18 bist/,
+    fr: /sous un indice de masse corporelle de 18,5, ni avant tes 18 ans/,
+    es: /por debajo de un índice de masa corporal de 18,5, ni antes de los 18 años/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.terms)).toMatch(limit[language]);
+  }
+});
+
+test("«Privacy» says what is kept of a stretching session, on its own or inside a workout at the gym (TASK-466 C)", () => {
+  const stretching: Record<Language, RegExp> = {
+    en: /A stretching session is saved with its routine, its length and how many exercises you did/,
+    it: /Una sessione di stretching si salva con la sua routine/,
+    de: /Eine Stretching-Einheit wird mit ihrer Routine/,
+    fr: /Une séance d'étirements est enregistrée avec sa routine/,
+    es: /Una sesión de estiramientos se guarda con su rutina/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(stretching[language]);
+  }
+});
+
+test("«Privacy» says the group runs and the groups nearby are found with the position rounded to about 1 km (TASK-309 B2, TASK-495 D)", () => {
+  const nearby: Record<Language, RegExp> = {
+    en: /rounded to about 1 km to find [^.]*towns, drawings, group runs and groups nearby/,
+    it: /arrotondata a circa 1 km per trovare [^.]*i paesi, i disegni, le corse di gruppo e i gruppi vicini/,
+    de: /Auf etwa 1 km gerundet [^.]*Orte, Zeichnungen, Gruppenläufe und Gruppen in der Nähe/,
+    fr: /arrondie à environ 1 km pour trouver [^.]*les villes, les dessins, les courses en groupe et les groupes proches/,
+    es: /redondeada a cerca de 1 km para encontrar [^.]*los pueblos, los dibujos, las carreras en grupo y los grupos cercanos/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(nearby[language]);
+  }
+});
+
+test("«Privacy» says the members of a group see the meeting point and the «Destination» of an outing without a route (TASK-495 C2)", () => {
+  const outing: Record<Language, RegExp> = {
+    en: /its members see the meeting point exactly where you place it on the map and the «Destination» you write/,
+    it: /i membri del gruppo vedono il punto di ritrovo esattamente dove lo metti sulla mappa e la «Meta» che scrivi/,
+    de: /sehen ihre Mitglieder den Treffpunkt genau dort, wo du ihn auf der Karte setzt, und das «Ziel»/,
+    fr: /ses membres voient le point de rendez-vous exactement là où tu le places sur la carte et la «Destination»/,
+    es: /sus miembros ven el punto de encuentro exactamente donde lo pones en el mapa y el «Destino»/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(outing[language]);
+  }
+});
+
+test("«Privacy» says who may share a photo with the drawing and the switch that stops it (TASK-525)", () => {
+  const photo: Record<Language, RegExp> = {
+    en: /can make a photo of their own with your drawing on top, your username, the distance and the time[^]*«Photos of my activities»/,
+    it: /può farne una sua foto con sopra il tuo disegno, il tuo nome utente, la distanza e il tempo[^]*«Foto delle mie attività»/,
+    de: /eigenes Foto mit deiner Zeichnung darauf, deinem Benutzernamen, der Distanz und der Zeit[^]*«Fotos meiner Aktivitäten»/,
+    fr: /sa propre photo avec ton dessin par-dessus, ton nom d'utilisateur, la distance et le temps[^]*«Photos de mes activités»/,
+    es: /una foto suya con tu dibujo encima, tu nombre de usuario, la distancia y el tiempo[^]*«Fotos de mis actividades»/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(photo[language]);
+  }
+});
+
+test("«Privacy» says which numbers of a flight its post carries, and who sees them (TASK-479 F4a)", () => {
+  const numbers: Record<Language, RegExp> = {
+    en: /the XC score, the highest altitude, the best climb, and the climb and sink along the flight[^]*Anyone who can see the post sees them/,
+    it: /il punteggio XC, la quota massima, la salita migliore e la salita e la discesa lungo il volo[^]*Li vede chi può vedere il post/,
+    de: /die XC-Wertung, die maximale Höhe, das beste Steigen sowie Steigen und Sinken entlang des Flugs[^]*Wer den Beitrag sehen kann, sieht sie/,
+    fr: /le score XC, l'altitude max, la meilleure montée, et la montée et la descente le long du vol[^]*Qui peut voir la publication les voit/,
+    es: /la puntuación XC, la altitud máxima, el mejor ascenso, y el ascenso y el descenso a lo largo del vuelo[^]*Quien puede ver la publicación los ve/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(numbers[language]);
   }
 });

@@ -1,13 +1,15 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
+import { t } from "../i18n";
 import { profileOf } from "../sports";
 import { color } from "../theme/tokens";
 import { bodyweightSession } from "./bodyweight";
 import {
   countsFor,
   DOOR_CHOSEN,
+  MARK_OF,
+  planSportWord,
   proposalKey,
-  SPORT_BADGES,
   SportsDoor,
   sportsOf,
   spreadDays,
@@ -100,14 +102,16 @@ test("a plan's sports from its days", () => {
   expect(proposalKey("tone", "bar", ["body", "run"])).toBe("tone|bar|body,run");
 });
 
-test("the marks are the sports' own, as the sports' menu shows them (TASK-506 D)", () => {
-  expect(SPORT_BADGES.run).toBe(profileOf("running").emoji);
-  expect(SPORT_BADGES.walk).toBe(profileOf("walking").emoji);
-  expect(SPORT_BADGES.bike).toBe(profileOf("cycling").emoji);
-  expect(SPORT_BADGES.swim).toBe(profileOf("swimming").emoji);
-  expect(SPORT_BADGES.mountain).toBe(profileOf("hiking").emoji);
-  // No word in English left.
-  expect(Object.values(SPORT_BADGES).some((mark) => /[A-Z]{3}/.test(mark))).toBe(false);
+test("a plan's day of a sport says its word, as «Run · Tue» (TASK-510)", () => {
+  expect(planSportWord("run")).toBe(t(profileOf("running").name));
+  expect(planSportWord("bike")).toBe(t(profileOf("cycling").name));
+  expect(planSportWord("swim")).toBe(t(profileOf("swimming").name));
+  expect(planSportWord("mountain")).toBe(t(profileOf("hiking").name));
+  expect(MARK_OF.walk).toBe("walking");
+  // No emoji left in a line of the plan.
+  for (const sport of ["run", "walk", "bike", "swim", "mountain"] as const) {
+    expect(planSportWord(sport)).toMatch(/^[\p{L} &]+$/u);
+  }
 });
 
 test("one colour for every sport chosen: the yellow (TASK-506 D)", async () => {
@@ -115,7 +119,10 @@ test("one colour for every sport chosen: the yellow (TASK-506 D)", async () => {
   for (const sport of ["door-gym", "door-run"]) {
     expect(screen.getByTestId(sport)).toHaveStyle({ borderColor: color.accent });
   }
-  expect(screen.getByTestId("door-run")).toHaveTextContent(
-    new RegExp(SPORT_BADGES.run),
-  );
+  // Its square draws the run's line sign (TASK-510), not the emoji.
+  expect(
+    within(screen.getByTestId("door-run")).getByTestId("sport-icon-running", {
+      includeHiddenElements: true,
+    }),
+  ).toBeOnTheScreen();
 });

@@ -9,6 +9,7 @@ import { apiUrl } from "../api/apiUrl";
 import { OfflineMapsSetting } from "../engine/OfflineMapsSetting";
 import { GearSetting } from "../gear/GearSetting";
 import { t } from "../i18n";
+import { ApproveFollowersSetting } from "../settings/ApproveFollowersSetting";
 import { BodySetting } from "../settings/BodySetting";
 import { EmailSetting } from "../settings/EmailSetting";
 import { FeedbackSetting } from "../settings/FeedbackSetting";
@@ -21,7 +22,7 @@ import { StyleSetting } from "../settings/StyleSetting";
 import { ToneSetting } from "../settings/ToneSetting";
 import { UnitsSetting } from "../settings/UnitsSetting";
 import { Vo2MaxSetting } from "../settings/Vo2MaxSetting";
-import { useSettingsGroup } from "../settings/settingsGroup";
+import { InSettingsGroup, useSettingsGroup } from "../settings/settingsGroup";
 import { useFeedbackService } from "../settings/useFeedbackService";
 import { BlockedPeople } from "../social/BlockedPeople";
 import { StravaSetting } from "../strava/StravaSetting";
@@ -35,6 +36,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { Cascade } from "../ui/Cascade";
+import { SectionHeader } from "../ui/SectionHeader";
 import { Tap } from "../ui/Tap";
 import { PhotoRow } from "./PhotoRow";
 
@@ -47,12 +50,54 @@ type Props = {
   feedbackApi?: { baseUrl: string | null; fetchFn?: typeof fetch; key?: string | null };
 };
 
-/** A group of «Settings» under its name; each new setting joins one. */
-function Section({ label, children }: { label: string; children: ReactNode }) {
+/**
+ * A group of «Settings» under its name; each new setting joins one. The
+ * name is the pages' (TASK-523 C1, ADR-0417): a heading, in the colour of
+ * the section the group belongs to where it has one (`colour`).
+ */
+function Section({
+  label,
+  colour,
+  testID,
+  children,
+}: {
+  label: string;
+  colour?: string;
+  testID?: string;
+  children: ReactNode;
+}) {
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{label}</Text>
+      <SectionHeader title={label} colour={colour} testID={testID} />
       {children}
+    </View>
+  );
+}
+
+/**
+ * The rows of a group as one card, as on the iPhone (TASK-523 C1, the
+ * user's «Sì, gruppi come iPhone»): the card wears the group's glass of
+ * TASK-469, each row inside is flat with a hairline on top
+ * (`InSettingsGroup`), and the card's corners hide the first line.
+ */
+function GroupCard({
+  testID,
+  endsInNote = false,
+  children,
+}: {
+  testID?: string;
+  /** Its last row has a note under it: room below, so the words keep off the edge. */
+  endsInNote?: boolean;
+  children: ReactNode;
+}) {
+  const face = useSettingsGroup();
+  return (
+    <View style={face} testID={testID}>
+      <View style={[styles.cardRows, endsInNote && styles.roomBelow]}>
+        <View style={styles.firstLineHidden}>
+          <InSettingsGroup.Provider value={true}>{children}</InSettingsGroup.Provider>
+        </View>
+      </View>
     </View>
   );
 }
@@ -67,6 +112,8 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
  * feedback» (TASK-308) and the texts of «ABOUT» (TASK-184). Every row
  * works: none says «Soon» any more.
  * «Delete account» asks first, on the screen (ADR-0120: the API does not).
+ * The blocks come one after the other as on the other pages (`Cascade`,
+ * TASK-523 C1); the groups keep the glass of TASK-469.
  */
 export function SettingsPage({
   user,
@@ -83,55 +130,87 @@ export function SettingsPage({
   const deleting = account.busy === "delete";
   return (
     <View style={styles.page}>
-      <Section label={t("ACCOUNT")}>
-        <View style={[styles.card, group]}>
-          <Text style={styles.username}>{user.username}</Text>
-          <Text style={styles.email}>{user.email}</Text>
-        </View>
-        <PhotoRow name={user.username} />
-        <EmailSetting user={user} account={account} />
-        <PhoneSetting user={user} account={account} />
-        {/* Whom the account blocked, to unblock (TASK-121); here and not on
-            the profile since TASK-457. */}
-        <BlockedPeople />
-      </Section>
-      <SportSetting />
-      {/* Shoes, bikes, skis and the rest, with their kilometres (TASK-486). */}
-      <GearSetting account={account} />
-      <StravaSetting />
-      <Section label={t("PREFERENCES")}>
-        <LanguageSetting />
-        <OfflineMapsSetting />
-        <UnitsSetting />
-        <BodySetting />
-        {/* The reminder after the alarm, kept on this phone (TASK-466 part D). */}
-        <MorningStretchSetting />
-        {/* The yes of the VO₂ max on the profile, kept by the API (TASK-397). */}
-        <Vo2MaxSetting account={account} />
-        {/* Whether the links to one's posts work, kept by the API (TASK-455). */}
-        <PostLinksSetting account={account} />
-        <ToneSetting />
-        {/* MuW Style is advertising: it can be turned off (TASK-384). */}
-        <StyleSetting />
-      </Section>
+      {/* The account wears the colour of the account (ADR-0417). */}
+      <Cascade index={0}>
+        <Section
+          label={t("ACCOUNT")}
+          colour={color.section.explore}
+          testID="settings-group-account"
+        >
+          <View style={[styles.card, group]}>
+            <Text style={styles.username}>{user.username}</Text>
+            <Text style={styles.email}>{user.email}</Text>
+          </View>
+          <GroupCard testID="settings-card-account">
+            <PhotoRow name={user.username} />
+            <EmailSetting user={user} account={account} />
+            <PhoneSetting user={user} account={account} />
+            {/* Whom the account blocked, to unblock (TASK-121); here and not on
+                the profile since TASK-457. */}
+            <BlockedPeople />
+          </GroupCard>
+        </Section>
+      </Cascade>
+      {/* One block: Gear and Strava are nothing when off, and leave no gap. */}
+      <Cascade index={1} style={styles.page}>
+        <SportSetting />
+        {/* Shoes, bikes, skis and the rest, with their kilometres (TASK-486). */}
+        <GearSetting account={account} />
+        <StravaSetting />
+      </Cascade>
+      <Cascade index={2}>
+        <Section label={t("PREFERENCES")} testID="settings-group-preferences">
+          <GroupCard testID="settings-card-preferences" endsInNote>
+            <LanguageSetting />
+            <OfflineMapsSetting />
+            <UnitsSetting />
+            <BodySetting />
+            {/* The reminder after the alarm, kept on this phone (TASK-466 part D). */}
+            <MorningStretchSetting />
+            {/* The yes of the VO₂ max on the profile, kept by the API (TASK-397). */}
+            <Vo2MaxSetting account={account} />
+            {/* Whether the links to one's posts work, kept by the API (TASK-455). */}
+            <PostLinksSetting account={account} />
+            {/* Whether a follow waits for a yes, kept by the API (TASK-459). */}
+            <ApproveFollowersSetting account={account} />
+            <ToneSetting />
+            {/* MuW Style is advertising: it can be turned off (TASK-384). */}
+            <StyleSetting />
+          </GroupCard>
+        </Section>
+      </Cascade>
       {/* Kept in the account; nothing is sent yet (TASK-185). */}
-      <Section label={t("NOTIFICATIONS")}>
-        <NotificationsSetting user={user} account={account} />
-      </Section>
+      <Cascade index={3}>
+        <Section
+          label={t("NOTIFICATIONS")}
+          colour={color.section.feed}
+          testID="settings-group-notifications"
+        >
+          <NotificationsSetting user={user} account={account} />
+        </Section>
+      </Cascade>
       {/* A message to whoever runs MuW, kept and emailed (TASK-308). */}
       {takesFeedback && (
-        <Section label={t("FEEDBACK")}>
-          <FeedbackSetting
-            account={account}
-            baseUrl={feedbackUrl}
-            options={{ fetchFn, key }}
-          />
-        </Section>
+        <Cascade index={4}>
+          <Section
+            label={t("FEEDBACK")}
+            colour={color.section.messages}
+            testID="settings-group-feedback"
+          >
+            <FeedbackSetting
+              account={account}
+              baseUrl={feedbackUrl}
+              options={{ fetchFn, key }}
+            />
+          </Section>
+        </Cascade>
       )}
       {/* The guide and the two legal texts, each on its own page (TASK-184). */}
-      <Section label={t("ABOUT")}>
-        <AboutRows onOpen={onAbout} />
-      </Section>
+      <Cascade index={5}>
+        <Section label={t("ABOUT")} testID="settings-group-about">
+          <AboutRows onOpen={onAbout} />
+        </Section>
+      </Cascade>
       {/* The ways out of the account, last. */}
       <View style={styles.section}>
         <Tap
@@ -194,9 +273,17 @@ const styles = StyleSheet.create({
   section: {
     gap: space.lg,
   },
-  label: {
-    ...font.label,
-    color: color.textMuted,
+  // The card's own corners clip its rows: the glass stays on the outer view.
+  cardRows: {
+    borderRadius: radius.group,
+    overflow: "hidden",
+  },
+  roomBelow: {
+    paddingBottom: space.md,
+  },
+  // The first row's line goes under the card's top edge.
+  firstLineHidden: {
+    marginTop: -StyleSheet.hairlineWidth,
   },
   // The account as a quiet card, the name as a heading (TASK-339 D); its
   // edges are those of the groups (TASK-469 A6b, `group`).

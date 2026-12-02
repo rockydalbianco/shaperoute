@@ -68,6 +68,8 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Il Coach MuW: consigli dagli allenamenti fatti, regole e studi, la scheda che cambia con «Apply» | `tasks/TASK-491.md`, ADR-0399, ADR-0396, ADR-0398, ADR-0392 |
 | La mappa dei decolli: i siti di volo da OpenStreetMap, la scheda del decollo con lo storico dei voli | `tasks/TASK-493.md`, ADR-0400, ADR-0388, ADR-0375, `tasks/TASK-479.md` |
 | Le scadenze della vela: revisione, ripiegatura della riserva, controllo dell'imbrago, l'avviso | `tasks/TASK-494.md`, ADR-0401, ADR-0393, `tasks/TASK-486.md` |
+| L'avvio dell'app: quanto codice gira prima del primo disegno, `metro.config.js` con `inlineRequires`, il motore all'apertura | `tasks/TASK-500.md`, ADR-0404, ADR-0248 |
+| Il profilo e le sue griglie: miniature delle foto, righe «memo», le schede che non si ridisegnano tutte | `tasks/TASK-503.md`, ADR-0170, ADR-0159, `API.md` «Drawings» |
 | L'animazione all'avvio: intera la prima volta e dopo una versione nuova, corta e saltabile le altre | `tasks/TASK-505.md`, ADR-0405, ADR-0147 |
 | Le schede, lo swipe, il tasto indietro, il gesto dal bordo, i fogli, le pagine sopra l'app | `tasks/TASK-470.md`, ADR-0384, `UI.md` «Le pagine e la barra di schede» |
 | La live in chat e nel Feed, anche programmata (una gara) | `tasks/TASK-468.md`, ADR-0381, ADR-0352, `API.md` «Live shares» e «Messages» |
@@ -79,6 +81,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Le uscite in bici del catalogo: `activity` nel seme e nelle risposte, il parametro `activity`, le zone da un estratto, le otto forme | `../catalog/README.md` («Le uscite in bici»), `tasks/TASK-441.md` (parte B2), ADR-0366 precisazione, `API.md` «`GET /recommended-routes`», `MAPS.md` «Le zone della bici» |
 | Le forme candidate e quelle approvate: `candidate_outlines/`, `tools/draw_new_shapes.py` (`APPROVED`), `ZONE_SHAPES` | `tasks/TASK-418.md`, ADR-0346 e la precisazione B, ADR-0036 |
 | Le forme nuove d'inverno, delle feste e di sport, i 35 contorni candidati: `tools/draw_theme_shapes.py`, la prova sulle strade, la registrazione di tutte insieme | `tasks/TASK-516.md`, ADR-0411, ADR-0346 e la precisazione B, `tasks/TASK-418.md` |
+| Il catalogo guardato a occhio: la regola delle strade in più, il voto da 0 a 3, i 499 tolti, i 3120 nuovi, la classifica | `tasks/TASK-521.md`, ADR-0416, `../catalog/README.md` («La revisione e i 3000 disegni nuovi»), ADR-0347 |
 | Aggiungere uno sport, il banco `tools/sport_bench/` | `sports/README.md`, `sports/COME-AGGIUNGERE.md`, `sports/CONDIVISO.md`, ADR-0320 |
 | Uno sport in particolare (corsa, bici, canoa, hike, gravel, roller, gym, skimo, wheelchair, snowshoes) | `sports/<sport>.md` e il suo task file se aperto |
 | L'alpinismo registrato senza percorso; uno sport sul server prima del contratto (`SERVER_FIRST`) | `tasks/TASK-463.md`, ADR-0373, ADR-0319, `sports/COME-AGGIUNGERE.md` |
@@ -88,6 +91,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Sci: «Record only», stazioni, meteo | `MAPS.md` «Impianti e piste da sci», ADR-0319, ADR-0338, `tasks/TASK-375.md`, `tasks/TASK-406.md` |
 | La modalità sci: scelto lo sci, l'app diventa un'app per lo sci (schede, giornata, mappa con legenda, stagione) | `tasks/TASK-429.md`, ADR-0357, ADR-0338, ADR-0319 |
 | Apple Watch | `tasks/TASK-370.md`, ADR-0314 |
+| Wear OS (Galaxy Watch, Pixel Watch) | `tasks/TASK-527.md`, ADR-0423, ADR-0314 |
 | Dati dal vivo in registrazione, «Share live activity» (link web a token) | `tasks/TASK-424.md`, ADR-0352, `API.md` «Live shares», `SITO.md` «La pagina dal vivo», `UI.md` «La corsa» («Share live») e «Calories» (le formule di ogni attività), ADR-0352 precisazione C |
 | La corsa in registrazione: le tre pagine «Compass», «Map», «Data», la mappa che gira dove punta il telefono | `UI.md` «La navigazione», ADR-0350, ADR-0137, `tasks/TASK-422.md` |
 | Il file della corsa e il suo diario (`current-run.journal`), la mappa e l'orologio quando nessuno li vede (tasca, app dietro) | `tasks/TASK-496.md`, ADR-0264 e la sua aggiunta, `UI.md` «La traccia della corsa» |
@@ -111,6 +115,12 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | L'attrezzatura: scarpe, bici, sci, caschi… coi km, sul profilo, nel post, dai capi taggati | ADR-0393, `tasks/TASK-486.md` |
 | I gruppi per uscire insieme («Groups»): ingresso, ruoli, la pagina, le uscite del gruppo anche senza percorso, Explore, la chat di gruppo | `GRUPPI.md`, `tasks/TASK-495.md`, ADR-0402, `EVENTI.md` |
 | «Surprise me» in «Draw»: la pastiglia del passo 2, la scelta fra i percorsi del catalogo vicini, le forme di riserva, le sorprese venute male | `UI.md` (il passo 2 di «Draw»), ADR-0413, `tasks/TASK-448.md` |
+| Il pannello degli sport (tre caselle per riga, famiglie) e la riga «Sport» di «Settings» che lo apre | `UI.md` «Lo sport» e «Settings», ADR-0420, ADR-0165, `tasks/TASK-512.md` |
+| Una modalità per ogni sport senza «Disegna» (Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo) con Explore e Home | `tasks/TASK-526.md`, ADR-0421, ADR-0398, ADR-0357, ADR-0415, ADR-0400 |
+| «Save & redo» a fine corsa: i metri di percorso mancati, dove ci si è fermati su un giro chiuso, «Draw» riaperto con forma, km e partenza | `UI.md` «La fine della corsa», ADR-0419 e la precisazione, `tasks/TASK-451.md` |
+| I segni a linea, secondo giro: gli sport (Lucide e sette disegnati per MuW), palestra, profilo, lucchetto dei badge, meteo, gruppi, attrezzatura, righe di «Settings»; i premi restano emoji | `tasks/TASK-510.md`, `tasks/TASK-444.md` |
+| La pagina «Data» della corsa a riquadri colorati: modifica come i widget, tre misure, temi e colore per riquadro, per sport; la Live Activity con gli stessi colori; la guida | `tasks/TASK-528.md`, ADR-0424, ADR-0350, ADR-0383, ADR-0335, `UI.md` «La navigazione» |
+| La pagina «Poster and video» come un editor solo: Poster · Photo · Sticker · Video, strumenti a icone, otto colori stile Apple per sfondo e linea, «Climb», un solo «Share» | `tasks/TASK-529.md`, ADR-0425, ADR-0194, ADR-0339, ADR-0422, ADR-0417, `UI.md` «Il post da condividere» |
 | Cosa fare dopo | `ROADMAP.md`, `STATUS.md` |
 
 Le righe di prima, con i rimandi ai task chiusi, sono in

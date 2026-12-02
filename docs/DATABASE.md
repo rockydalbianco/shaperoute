@@ -39,7 +39,7 @@ partenza: ogni task lo crea con la sua migrazione e aggiorna questo file.
 | `favorites` | percorso tenuto fra i preferiti: utente, chiave fatta dall'app sulla linea (unica per utente), città, forma o parola e stile, titolo, distanza chiesta e sulle strade, somiglianza, **linea intera**, data; i tratti a piedi di una parola con la penna alzata (TASK-199); i tratti con la bici a mano (TASK-206) | TASK-171, TASK-199, TASK-206 |
 | `runs` | corsa salvata: utente, chiave fatta dall'app, percorso pianificato, cosa disegna, traccia (`LineStringM`, M = secondi dall'inizio), pause, inizio, distanza, durata, punteggio, fedeltà, luogo (TASK-172); i tratti a piedi del percorso di una parola con la penna alzata (TASK-199); l'attività, a piedi, in bici o in canoa (TASK-208); il post condiviso, emoji e risultati, mai l'immagine (TASK-258); i metri saliti (TASK-324) | TASK-172, TASK-199, TASK-208, TASK-258, TASK-324 |
 | `drawings` | il disegno di una corsa: **traccia intera senza orari** (tagliata di 200 m all'inizio e alla fine fino ad ADR-0330), titolo dato dall'utente (TASK-117); chi lo vede (tutti, chi segue, solo io) e la descrizione (TASK-208) | TASK-117, TASK-208 |
-| `drawing_photos` | fino a 3 foto di un disegno oltre alla mappa: posto 1–3, JPEG al più 1080 px di lato, senza EXIF | TASK-208 |
+| `drawing_photos` | fino a 3 foto di un disegno oltre alla mappa: posto 1–3, JPEG al più 1080 px di lato, senza EXIF, e la sua miniatura (lato corto 360 px, TASK-503) | TASK-208 |
 | `drawing_tags` | gli iscritti taggati in un disegno, in ordine, al più 10 | TASK-208 |
 | `reactions` | disegno, chi reagisce (coppia unica: una a testa), quale delle sei, data | TASK-119 |
 | `comments` | disegno, autore, testo (1–500), data; il commento sotto cui sta una risposta e chi nomina (TASK-454) | TASK-120, TASK-454 |
@@ -1549,6 +1549,76 @@ scelta dell'utente, «Dentro l'allenamento»), non è una corsa a sé:
   (da 0 a 100), come `stretch_sessions` della 0079 più la durata.
 - Un allenamento senza stretching non ha righe; nessuna riga di prima
   cambia, nessun backfill. Test in `test_gym_stretch.py`.
+
+Migrazione `0090_group_outings.sql` (TASK-495 parte C1, ADR-0402
+precisazione C, `GRUPPI.md` §6 e §12; numero del Coordinatore). **Le
+uscite di un gruppo** sono righe di `group_runs`:
+
+- **`group_id`** (facoltativo, `ON DELETE CASCADE` su `groups`: un gruppo
+  cancellato porta via le sue uscite) e **`destination`** (1–80 o `NULL`,
+  la meta scritta di un'uscita senza percorso). Indice su
+  `(group_id, starts_at)` per la pagina del gruppo.
+- **`visibility`** prende `group` (solo i membri): senza gruppo resta
+  `everyone` o `followers`, con un gruppo è `group` o `everyone`
+  (`group_runs_visibility_check` rifatto).
+- **Un'uscita senza percorso**: `line`, `distance_m`, `route_m` e
+  `similarity` diventano facoltativi; `group_runs_route_check` vuole o un
+  percorso con le sue misure e senza `destination`, o nessuna linea, un
+  gruppo e una `destination`. `start` resta: il primo punto della linea
+  o il ritrovo scelto sulla mappa.
+- **`group_runs_activity_check`** è riletto e allargato come fanno 0055,
+  0068 e 0071, col suo nome, agli sport registrati all'aperto (tutti i
+  `runs.activity` tranne palestra e stretching): la migrazione del
+  prossimo sport lo allarga allo stesso modo. Le attività di un percorso
+  le controlla l'API, come per un Preferito.
+- Nessuna riga di prima cambia, nessun backfill. Test in
+  `test_group_outings.py`.
+
+Migrazione `0091_approve_followers.sql` (TASK-459 parte A, ADR-0370,
+`API.md` «Follow»; numero del Coordinatore):
+
+- `users.approve_followers` (`boolean NOT NULL DEFAULT false`): «Approve
+  followers». Falso: chi chiede di seguire segue subito (`follows`
+  scritta `accepted`); vero: la richiesta aspetta il sì, come da TASK-211.
+  Spento all'inizio, ma la migrazione lo **accende per gli account che
+  hanno almeno un disegno `followers`** (scelta dell'utente del
+  2026-11-28): quei disegni non si aprono a chi chiede senza una scelta
+  del proprietario.
+- Le richieste in attesa verso un account lasciato aperto **non le tocca
+  la migrazione**: le accetta `python -m shaperoute_api.accepted_after_0091`
+  subito dopo, nel passo del server, che avvisa chi aveva chiesto
+  (`follow_accepted`, push e campanella). `--count` le conta soltanto.
+  Rifatto, non trova più niente.
+- `email_notices` prende il tipo `new_follower`:
+  `email_notices_kind_check` ed `email_notices_check` (senza disegno per i
+  tre tipi dei follow) rifatti coi loro nomi. Test in
+  `test_approve_followers.py` e `test_follows.py`.
+
+Migrazione `0092_track_photos.sql` (TASK-525 parte A, ADR-0422, `API.md`
+«Track photos»; numero del Coordinatore):
+
+- `users.track_photos` (`boolean NOT NULL DEFAULT true`): «Photos of my
+  activities». Acceso all'inizio anche per gli account di prima (scelta
+  dell'utente del 2026-11-29, detta nella privacy). Finché è vero, chi vede
+  un disegno dell'account con una linea («Everyone» o «Followers») può
+  farne una foto con la linea, il nome, la distanza e il tempo
+  (`track_photos.py`); falso, l'app non la offre a nessun altro. La foto si
+  fa sul telefono: **nessuna tabella e nessun dato della foto** sul
+  server. La condizione si chiede a ogni richiesta
+  (`drawings.TRACK_PHOTO_SQL`). `ADD COLUMN` con un default costante: solo
+  il catalogo, nessuna riga riscritta. Test in `test_track_photos.py`.
+
+Migrazione `0093_drawing_photo_thumbs.sql` (TASK-503 parte A, `API.md`
+«Drawings»; numero del Coordinatore):
+
+- `drawing_photos.thumb` (`bytea`, vuota): la foto col lato corto di
+  360 px, per le celle delle griglie (`?size=thumb`). La scrive
+  `drawing_photos.store_photo` insieme alla foto; per le foto di prima la
+  fa `DrawingPhotos.seen` la prima volta che è chiesta, una per richiesta
+  e al più due insieme, e la tiene solo se la foto è ancora quella
+  (`updated_at` uguale). Nessuno script di recupero. `ADD COLUMN` senza
+  default: solo il catalogo, nessuna riga riscritta. Test in
+  `test_drawing_photos.py`.
 
 ## Come si memorizza una traccia
 

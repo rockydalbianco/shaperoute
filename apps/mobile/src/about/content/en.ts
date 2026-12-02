@@ -11,8 +11,8 @@ import type { AboutContent, AboutDocument } from "../documents";
  */
 
 const UPDATED = "27 November 2026";
-/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day the contacts (TASK-262 C), the figure drawn by hand (TASK-320), the activities added from a file (TASK-312 B), Apple Health and Health Connect (TASK-321 B) and the drawing inside a published photo (TASK-348) entered; redated for the whole drawing (TASK-390), for the items tagged on photos (TASK-394 B), for the gym (TASK-385 F) for the gym plans (TASK-411 D) for sharing live (TASK-424) and for the heart rate of a swim in a pool (TASK-409 B). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the replies and the reactions to a comment (TASK-454 C). Redated for the group runs among the reports (TASK-309 B). Redated for the posts of photos only (TASK-312 C2). «From a file» for the «+» of the Feed, which also records now (TASK-481 A). A gym plan shared in the Feed (TASK-485 B). Gear (TASK-486). The heart rate of a workout at the gym (TASK-385 G3). The estimate of a daily target in «Nutrition» and the reason given for using it (TASK-489 J). The paragliding landings nearby and the wind aloft for a flight (TASK-479 D6, H). The weather of a post, from MET Norway (TASK-410 E). */
-const PRIVACY_UPDATED = "27 November 2026";
+/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day the contacts (TASK-262 C), the figure drawn by hand (TASK-320), the activities added from a file (TASK-312 B), Apple Health and Health Connect (TASK-321 B) and the drawing inside a published photo (TASK-348) entered; redated for the whole drawing (TASK-390), for the items tagged on photos (TASK-394 B), for the gym (TASK-385 F) for the gym plans (TASK-411 D) for sharing live (TASK-424) and for the heart rate of a swim in a pool (TASK-409 B). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the replies and the reactions to a comment (TASK-454 C). Redated for the group runs among the reports (TASK-309 B). Redated for the posts of photos only (TASK-312 C2). «From a file» for the «+» of the Feed, which also records now (TASK-481 A). A gym plan shared in the Feed (TASK-485 B). Gear (TASK-486). The heart rate of a workout at the gym (TASK-385 G3). The estimate of a daily target in «Nutrition» and the reason given for using it (TASK-489 J). The paragliding landings nearby and the wind aloft for a flight (TASK-479 D6, H). The weather of a post, from MET Norway (TASK-410 E). The group runs and the groups nearby (TASK-309 B2, TASK-495 D). Following at once with «Approve followers» off (TASK-459 C). The meeting point and the «Destination» of a group's outing (TASK-495 C2). The photo with the drawing that others may share, and «Photos of my activities» (TASK-525). A paragliding flight's numbers in its post (TASK-479 F4a). */
+const PRIVACY_UPDATED = "2 December 2026";
 
 const help: AboutDocument = {
   title: "How MuW works",
@@ -59,6 +59,15 @@ const help: AboutDocument = {
           ],
         },
         "«Run without a route» records your run all the same, with no shape to follow.",
+        "On «Data», a swipe left from the map, every number of the run is a colored tile:",
+        {
+          bullets: [
+            "Hold a tile, or tap «Edit tiles», to change the page.",
+            "Drag a tile to move it. Tap it to make it small, medium or large and to change its color; «−» removes it.",
+            "«Add» brings back a tile you removed; «Reset» puts the page back as it was.",
+            "A theme colors every tile at once: Aurora, Sunset, Ocean, Lime or Mono. Each sport keeps its own page, on your phone.",
+          ],
+        },
         "A route is a suggestion made from map data: keep your eyes on the road and follow the traffic rules.",
       ],
     },
@@ -118,7 +127,7 @@ const help: AboutDocument = {
             "Language: English, Deutsch, Italiano, Español or Français. The voice follows it.",
             "Offline maps: the phone keeps the maps around you and draws routes by itself; «Delete» frees the space.",
             "Units: your phone's own, kilometres or miles. With miles the distances, the pace and the voice follow: a call at every mile, the turns in feet.",
-            "Notifications: three switches. «Email notifications» and «Push notifications» are off until you turn them on; «Email when I'm away» is on until you turn it off. With push on, and once your phone allows it, MuW tells you at once of follow requests, accepted requests, reactions, comments and tags; touching one opens the post or the profile. With email on, the same news comes in one email a day at most. «Email when I'm away»: if you do not open MuW for 2 weeks, one email with what is new.",
+            "Notifications: three switches. «Email notifications» and «Push notifications» are off until you turn them on; «Email when I'm away» is on until you turn it off. With push on, and once your phone allows it, MuW tells you at once of follow requests, accepted requests, new followers, reactions, comments and tags; touching one opens the post or the profile. With email on, the same news comes in one email a day at most. «Email when I'm away»: if you do not open MuW for 2 weeks, one email with what is new.",
           ],
         },
       ],
@@ -216,8 +225,8 @@ const terms: AboutDocument = {
       heading: "Nutrition",
       blocks: [
         "«Nutrition» is a diary and a calculator, not a health service. MuW is not made by doctors, dietitians or other health professionals.",
-        "The calories of the foods, the energy you use and, if you ask for it, the estimate of a daily target come from public tables and formulas. They are estimates, for information only: they are not medical or dietary advice and do not replace a professional who knows you.",
-        "If you are under 18, pregnant or breastfeeding, have a medical condition, or have or had an eating disorder, talk to your doctor before counting calories or changing what you eat.",
+        "The calories of the foods, the energy you use and, if you ask for it, the estimate of a daily target come from public tables and formulas. They are estimates, for information only: they are not medical or dietary advice and do not replace a professional who knows you. MuW does not let you set a goal weight below a body mass index of 18.5, or before you are 18: this limit comes from public thresholds and does not tell whether a goal is right for you.",
+        "If you are under 18, pregnant or breastfeeding, have a medical condition, or have or had an eating disorder, talk to your doctor before counting calories, setting a weight goal or changing what you eat.",
       ],
     },
     {
@@ -315,7 +324,7 @@ const privacy: AboutDocument = {
       blocks: [
         {
           bullets: [
-            "With «Email notifications» on, one email a day at most, only on days with news: the follow requests, accepted requests, reactions, comments and tags of the day, as the push notifications say them. Until it is sent our server keeps who did what and on which post, for at most 7 days; what is no longer true when it is written is left out.",
+            "With «Email notifications» on, one email a day at most, only on days with news: the follow requests, accepted requests, new followers, reactions, comments and tags of the day, as the push notifications say them. Until it is sent our server keeps who did what and on which post, for at most 7 days; what is no longer true when it is written is left out.",
             "«Email when I'm away»: if you do not open MuW for 2 weeks, one email with how many new drawings there are from the people you follow, with up to three of their usernames, or else in the Feed. One per absence: the next only after you are back and away again. It is on for every member, those who signed up before this text too; you can say no at sign-up, in «Settings» or with the link in the email.",
             "Each email has the link «Don't send me these emails», which turns that email off. We send them through Resend, from an address of getmuw.app.",
             "Emails your account needs, which no switch turns off: one to confirm your address when you sign up or change it, a notice to your old address when you change it, and a link to set a new password when you ask for one.",
@@ -356,16 +365,19 @@ const privacy: AboutDocument = {
         "Your gym plans (their names, days, exercises and target values) are kept on your phone and on your account, and they are deleted with your account. Only you see them, unless you share one in the Feed: the post is a copy of the plan as it was when you posted it, with its name, goal, days, weeks, exercises and weights. Whoever sees the post can copy the plan into their own plans. Changing or deleting your plan does not change the post; deleting the post takes it off the Feed, while copies already made stay with whoever made them. The calendar of your workouts is seen only by you.",
         "If you add a past activity from a file, we keep its track and times like a run recorded with MuW. We do not keep the file.",
         "If you add a gym workout written by hand, we keep its day, time, duration, exercises, sets and weights like a workout recorded with MuW.",
+        "A stretching session is saved with its routine, its length and how many exercises you did, on its own or inside the workout at the gym it followed.",
         "A post with «Photos only» has no track, no place and no times. Its photos go to our server resized, without the data your phone adds, such as where and when they were taken. They are seen, with the title, the description and the people you tag, by «Everyone» or by your «Followers»: there is no «Only me». The choice starts from your last post, or on «Everyone», and you see it before «Post». The post stays until you delete it or your account.",
         "A run often starts and ends at your door. This is why a run becomes visible to the other members only when «Everyone» or «Followers» is chosen under «Who can see it» when you save it, and then they see the whole track, start and end included, with the title you gave it, and without times, pauses or the planned route, except in a «Together» video (below). Your choice is kept on this phone for your next run: it starts from the last one you saved, you see it before «Save», and you can change it. An activity added from a file in «My activities» starts on «Only me»; one added from a file, or a gym workout written by hand, with the «+» of the Feed starts on «Everyone», and you can change it before «Save».",
         "If someone tags you in the post of a run and you recorded that same run at the same time, and your run is visible to them, they can put your track in a «Together» video. Your line moves at your real pace, with your pauses, from the first start to the last finish: whoever sees the video sees how fast you went, but not the time of day or the date. Make your run «Only me» and it can no longer be used; a video already made stays as it is.",
         "Whoever can see one of your runs can also follow it with «Start» and save that same track as a GPX file, without times.",
         "A post for «Everyone» can also be opened with a link. You, or any member who sees the post, can share its link, and whoever has the link sees the drawing on the map, your username, the title, the sport and the distance on a web page, even without MuW: never your photos, the comments or your times. Search engines are asked not to list these pages. Turn off «Links to my posts» in Settings and no link to your posts works any more. A post for «Followers» or «Only me» never has a link.",
+        "Any member who can see one of your posts, «Everyone» or «Followers», can make a photo of their own with your drawing on top, your username, the distance and the time, and share it outside MuW. The photo is made on their phone and never reaches us; once shared, it follows the rules of the app that receives it. Turn off «Photos of my activities» in Settings and no one else can make one from your posts any more; photos already shared stay where they were sent.",
         "A photo you publish can have the drawing of your run inside the picture. It is the same drawing the Feed shows.",
         "For a day of skiing, our server compares the saved track with the lifts and pistes of OpenStreetMap, which it keeps itself, to write which ones you took and how many times. The names show on the post, for whoever can see it. Nothing goes to another service.",
         "On the photos you publish you can tag the items you are wearing: what each one is, its brand and, if you like, its model and a link to a shop. Whoever sees the photo sees them. If the run goes back to «Only me», they leave our server with its photos and stay on this phone.",
         "You can add your gear: shoes, a bike, skis, a helmet, anything you use. For each item we keep its kind, brand, model, the name you give it, the month you bought it, your note and its photo. The photo is kept resized, without the data your phone adds to it, such as where and when it was taken. The activities you choose for an item add their distance and time to its totals, which our server counts from your saved activities. Other members see your gear on your profile, with its totals, notes and photos, unless you turn on «Hide from profile» for an item. The sports you choose for an item and its limit are seen only by you. Your gear is deleted with your account.",
         "A paragliding flight you save counts, without your name, in the history of the takeoff you left from, on the map of takeoffs: how many flights and how many different pilots, month by month and today. Our server works this out from the takeoff point of the saved flight, even when the flight is private, and shows these numbers only when there are at least three different pilots. Your name and your flight appear in the takeoff's records (the longest flight, the highest, the farthest) only if the flight's post is visible to everyone. While you share a flight live, the takeoff shows that someone is in the air, without your name; your link appears there only if you already share with everyone in the Feed. The takeoffs and landings come from OpenStreetMap.",
+        "When you share a paragliding flight in the Feed, the post also carries numbers worked out on your phone: the XC score, the highest altitude, the best climb, and the climb and sink along the flight, which colour its line. Anyone who can see the post sees them, as they see its distance and time.",
         "For a day of skiing, the app sends our server your position rounded to about 1 km to find the nearest resort; the server asks MET Norway for the weather with the resort's position, never yours. The resort, snow and gear you add show on the post, for whoever can see it, and the snow also counts, without your name, in the resort's snow of the day.",
         "When you save an activity outdoors within 3 hours of its end, our server sends MET Norway its starting point, rounded to about 1 km, to ask for the weather of that hour; MET Norway does not get your name. The weather (temperature, sky and wind) shows on the post, for whoever can see it.",
       ],
@@ -378,6 +390,7 @@ const privacy: AboutDocument = {
             "A route you keep in «Favorites» is stored whole, with its line, which often starts near your home. Only your account sees it, until you remove it or delete the account.",
             "Your comments, replies and reactions under a drawing are seen by the members who see that drawing. A reaction to a comment is shown to them only as a number; the member who wrote that comment reads, in the bell, that it was you. You can delete your own comments and replies, and take back a reaction.",
             "Who you follow, who follows you and the requests to follow are kept with your account.",
+            "With «Approve followers» off, any member can follow you at once, without a request, and from then on sees your «Followers» posts. Turn it on in «Settings» and every new request waits for your yes.",
           ],
         },
       ],
@@ -408,6 +421,7 @@ const privacy: AboutDocument = {
       heading: "Groups",
       blocks: [
         "If you create or join a group, its members see your name, your photo, your role in the group and your posts in its sports that they can already see. Who is not a member sees only how many members it has. The group's admins see who asked to join and who was invited. Your groups appear on your profile only to you. We delete your groups, memberships, requests and invites when you delete your account; a group you run passes to another member first.",
+        "If you plan an outing of a group without a route, its members see the meeting point exactly where you place it on the map and the «Destination» you write; in a public group, if you choose «Everyone», anyone on MuW sees them.",
       ],
     },
     {
@@ -437,7 +451,7 @@ const privacy: AboutDocument = {
     {
       heading: "Your position",
       blocks: [
-        "The phone's position is used on the phone, to start a route where you are and to follow your run. It goes to our server exactly as it is as the start of a route you ask for, as the start of the shapes the app prepares for you nearby when the phone cannot draw them itself, and inside a run you save. Off the route of a run, when the phone cannot find the way back to it by itself, it goes there exactly as it is with the stretch of the route ahead, to find that way on the streets: the server does not keep them. It goes rounded to about 1 km to find the offline map around you, paragliding landings nearby, the wind aloft for a flight, recommended routes, towns and drawings nearby, and to put the places near you first in a search; rounded like this it is not kept with your account. Our server downloads the wind aloft from DWD and ECMWF for whole areas, never with your location. When you share an activity live, your exact position goes to our server and to whoever has the link, as described under «Sharing live».",
+        "The phone's position is used on the phone, to start a route where you are and to follow your run. It goes to our server exactly as it is as the start of a route you ask for, as the start of the shapes the app prepares for you nearby when the phone cannot draw them itself, and inside a run you save. Off the route of a run, when the phone cannot find the way back to it by itself, it goes there exactly as it is with the stretch of the route ahead, to find that way on the streets: the server does not keep them. It goes rounded to about 1 km to find the offline map around you, paragliding landings nearby, the wind aloft for a flight, recommended routes, towns, drawings, group runs and groups nearby, and to put the places near you first in a search; rounded like this it is not kept with your account. Our server downloads the wind aloft from DWD and ECMWF for whole areas, never with your location. When you share an activity live, your exact position goes to our server and to whoever has the link, as described under «Sharing live».",
         "On iPhone, during a run you started, the app keeps following your position also with the phone locked or another app open, until you stop the run; the iPhone shows it with a blue mark at the top of the screen. MuW asks for the position only while you use the app, never «Always».",
         "Like any internet service, our server sees the internet (IP) address a request comes from while it answers it. The server's log does not write positions, and the database holds no IP addresses.",
         "A register of the route requests, with their start, exists to reproduce a defect. It is off on our server; switched on, it holds at most 10 MB, then the oldest lines are lost.",
@@ -473,9 +487,9 @@ const privacy: AboutDocument = {
     {
       heading: "Nutrition",
       blocks: [
-        "«Nutrition» is a diary you keep for yourself. The foods you add, your weekly plan, what you write that you ate each day, your daily target, the reason you gave for using it and the calories you correct by hand are kept on your phone only: they do not reach our server and nobody else can see them. The «Calorie balance» on your profile is worked out on your phone and shown only to you.",
-        "To estimate the energy you use, MuW counts on your phone the activities of your account and the body data you entered in «Settings». If you ask for it, MuW also works out on your phone, from the same data and a public formula, an estimate of a daily calorie target: only a demonstration, never shown to people under 18. Every number is an estimate: MuW is not made by health professionals and does not provide diets or medical advice.",
-        "This data was never on our server, so logging out or deleting your account does not delete it: it stays on your phone until you remove it there or uninstall the app.",
+        "«Nutrition» is a diary you keep for yourself. The foods you add, your weekly plan, what you write that you ate each day, your daily target, the reason you gave for using it, the calories you correct by hand, your weigh-ins, your goal weight and your milestones are kept on your phone only: they do not reach our server and nobody else can see them. The «Calorie balance» on your profile is worked out on your phone and shown only to you.",
+        "To estimate the energy you use, MuW counts on your phone the activities of your account and the body data you entered in «Settings». If you ask for it, MuW also works out on your phone, from the same data and a public formula, an estimate of a daily calorie target: only a demonstration, never shown to people under 18. Every number is an estimate: MuW is not made by health professionals and does not provide diets or medical advice. Your latest weigh-in also becomes your weight in «Settings». Your weigh-ins, goal weight and milestones belong to the account signed in on the phone: another account on the same phone does not see them, and they are deleted from this phone when you delete the account in the app. Weight goals are never offered to people under 18.",
+        "This data was never on our server, so logging out or deleting your account does not delete it, except your weigh-ins, goal weight and milestones, which are deleted when you delete the account: the rest stays on your phone until you remove it there or uninstall the app.",
       ],
     },
     {

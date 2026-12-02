@@ -5,11 +5,16 @@
  * draws nothing. The rest is in TabShell.test.tsx.
  */
 import type { LatLon } from "@shaperoute/shared-types";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { FeedMapShooter, forgetFeedMaps, useFeedMap } from "../feed/FeedMaps";
+import {
+  FeedMapShooter,
+  forgetFeedMaps,
+  KEEP_PAGE_MS,
+  useFeedMap,
+} from "../feed/FeedMaps";
 import { TabShell, type ShellPage } from "./TabShell";
 
 jest.mock("react-native-webview");
@@ -151,9 +156,18 @@ test("with «Feed» on screen there is one map page, laid out, under the cover",
 });
 
 test("no drawing waiting, no map page", async () => {
-  await render(<Shell page={2} />);
-  await pagePosts({ type: "ready" });
-  await pagePosts({ type: "shot", key: "feed:358x222", image: PICTURE });
-  await pagePosts({ type: "shot", key: "draw:358x222", image: PICTURE });
-  expect(mapPages()).toHaveLength(0);
+  jest.useFakeTimers();
+  try {
+    await render(<Shell page={2} />);
+    await pagePosts({ type: "ready" });
+    await pagePosts({ type: "shot", key: "feed:358x222", image: PICTURE });
+    await pagePosts({ type: "shot", key: "draw:358x222", image: PICTURE });
+    // The page waits a while for more pictures (TASK-502), then goes.
+    await act(async () => {
+      jest.advanceTimersByTime(KEEP_PAGE_MS);
+    });
+    expect(mapPages()).toHaveLength(0);
+  } finally {
+    jest.useRealTimers();
+  }
 });

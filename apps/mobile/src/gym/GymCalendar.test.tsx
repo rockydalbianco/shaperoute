@@ -136,7 +136,7 @@ test("the calendar marks the days with a workout; a day lists them, a post opens
   expect(screen.queryByTestId("calendar-workout")).toBeNull();
   await fireEvent.press(screen.getByTestId("calendar-day-2"));
   const quiet = screen.getByTestId("calendar-workout");
-  expect(within(quiet).getByText(/^🏋️ \d\d:\d\d · 55:00$/)).toBeOnTheScreen();
+  expect(within(quiet).getByText(/^\d\d:\d\d · 55:00$/)).toBeOnTheScreen();
   await fireEvent.press(quiet);
   expect(open).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByTestId("calendar-day-5"));
@@ -189,7 +189,7 @@ test("in Draw: the month's tile with the last workout opens the calendar; the st
     /^Last workout: .+ · 1:00:00$/,
   );
   const month = screen.getByTestId("gym-guide-month");
-  expect(month).toHaveTextContent(/^📅 Gym calendarThis month: 3 timesLast workout:/);
+  expect(month).toHaveTextContent(/^Gym calendarThis month: 3 timesLast workout:/);
   await fireEvent.press(month);
   await act(async () => {});
   expect(screen.getByTestId("gym-calendar")).toBeOnTheScreen();

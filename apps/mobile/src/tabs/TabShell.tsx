@@ -25,16 +25,13 @@ import {
 import { FeedMapShooter } from "../feed/FeedMaps";
 import { color } from "../theme/tokens";
 import { pageName, tourPart, useTourPager } from "../tour/tourParts";
-import { closeTopLayer, OnScreenContext } from "../ui/backLayers";
+import { closeTopLayer } from "../ui/backLayers";
 import { AppHeader, appHeaderHeight, headerFloats } from "./AppHeader";
-import {
-  HeaderFloatsContext,
-  HeaderScrollContext,
-  type HeaderScrollReport,
-} from "./headerScroll";
+import { type HeaderScrollReport } from "./headerScroll";
 import { type BarTab, TabBar, tabBarBand, tabBarFloats } from "./TabBar";
 import { TabBarRoomContext } from "./tabBarRoom";
-import { TabReselect, TabReselectContext } from "./tabReselect";
+import { PageSlot } from "./PageSlot";
+import { TabReselect } from "./tabReselect";
 import {
   pagesAround,
   placeAt,
@@ -431,16 +428,15 @@ export function TabShell({ pages, page, onPage, action }: Props) {
                   accessibilityElementsHidden={!onScreen}
                   importantForAccessibility={onScreen ? "auto" : "no-hide-descendants"}
                 >
+                  {/* Built again only when its own things change (TASK-503). */}
                   {isBuilt && (
-                    <OnScreenContext.Provider value={onScreen}>
-                      <TabReselectContext.Provider value={reselectOf(each.title)}>
-                        <HeaderScrollContext.Provider value={reportOf(each.title)}>
-                          <HeaderFloatsContext.Provider value={headerOver}>
-                            {each.render()}
-                          </HeaderFloatsContext.Provider>
-                        </HeaderScrollContext.Provider>
-                      </TabReselectContext.Provider>
-                    </OnScreenContext.Provider>
+                    <PageSlot
+                      render={each.render}
+                      onScreen={onScreen}
+                      reselect={reselectOf(each.title)}
+                      report={reportOf(each.title)}
+                      headerOver={headerOver}
+                    />
                   )}
                 </View>
               );

@@ -7,6 +7,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
 import { profileOf } from "../sports";
+import { SportIcon } from "../sportSigns/SportIcon";
 import {
   color,
   font,
@@ -183,7 +184,7 @@ const OPTIONS: readonly { sport: PlanSport; title: string; line: string }[] = [
 /** The sport profile whose mark each sport of a plan shows: the same the
  * sports' menu shows. Bodyweight has no sport of its own: the door draws
  * its figure, and a day of it has its letter, never this mark. */
-const MARK_OF: Readonly<Record<PlanSport, RunActivity>> = {
+export const MARK_OF: Readonly<Record<PlanSport, RunActivity>> = {
   gym: "gym",
   body: "gym",
   run: "running",
@@ -193,12 +194,13 @@ const MARK_OF: Readonly<Record<PlanSport, RunActivity>> = {
   mountain: "hiking",
 };
 
-/** The mark of each sport of the door, in its square, and of a day of it in
- * the guide (TASK-506 D, in place of «RUN», «BIKE»… in English): taken
- * from the sport profiles, as the sports' menu, so it changes with them. */
-export const SPORT_BADGES: Readonly<Record<PlanSport, string>> = Object.fromEntries(
-  PLAN_SPORTS.map((sport) => [sport, profileOf(MARK_OF[sport]).emoji]),
-) as Record<PlanSport, string>;
+/** The word of a day of each sport in a line of the plan, «Bike · Wed»,
+ * «Tomorrow · Swim», as «Run · Tue» (TASK-510; an emoji until then, TASK-506
+ * D, and «RUN», «BIKE»… in English before): the sport profile's name. The
+ * single-letter squares of the plan draw the line sign of `MARK_OF`. */
+export function planSportWord(sport: PlanSport): string {
+  return t(profileOf(MARK_OF[sport]).name);
+}
 
 const ICON = 44;
 
@@ -239,7 +241,7 @@ export function SportsDoor({
           >
             <View style={styles.icon}>
               {!strength ? (
-                <Text style={styles.mark}>{SPORT_BADGES[one.sport]}</Text>
+                <SportIcon activity={MARK_OF[one.sport]} size={fontSize.heading} />
               ) : (
                 <ExerciseFigure
                   move={one.sport === "gym" ? MOVES.bench : MOVES.push_up}
@@ -305,10 +307,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceRaised,
     alignItems: "center",
     justifyContent: "center",
-  },
-  mark: {
-    color: color.text,
-    fontSize: fontSize.heading,
   },
   optionText: {
     flex: 1,

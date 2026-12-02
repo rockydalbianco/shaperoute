@@ -13,7 +13,8 @@ reaction, a comment, a tag. A sixth, a shape of the game unlocked (TASK-296,
 ADR-0255), is told to the runner who unlocked it; three more are the game's
 teams' (part C): a piece finished, a challenge complete, a day left; three
 a group run's, to who goes (TASK-309, group_runs.py): it starts soon, its
-time or place changed, it was cancelled; two the private messages'
+time or place changed, it was cancelled; a new outing of a group, to its
+members (TASK-495 part C, group_runs.py); two the private messages'
 (TASK-319, messages.py): a message, and a message request once a day for
 each writer; three the monthly challenges' (TASK-343, contests.py and
 contest_clock.py): a new one opened, its last days, its results; three a
@@ -37,6 +38,9 @@ follow twice, or changing a reaction, does not notify again. Kept in
 memory: a restart forgets it, and the receipts not read yet.
 
 The texts are in the language the app said with the token, else English.
+
+A follow at once (TASK-459, ADR-0370) is told as a new follower, to the
+account followed, on the same channels as the five above.
 
 An event let through (not one's own, the first of the day) also goes to
 the listeners, before the push: the email of the notices keeps the five
@@ -89,6 +93,7 @@ Language = Literal["en", "de", "it", "es", "fr"]
 Kind = Literal[
     "follow_request",
     "follow_accepted",
+    "new_follower",
     "reaction",
     "comment",
     "comment_reply",
@@ -107,6 +112,7 @@ Kind = Literal[
     "group_run_soon",
     "group_run_changed",
     "group_run_cancelled",
+    "group_outing_new",
     "message",
     "message_request",
     "planned_live_started",
@@ -292,6 +298,16 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} ha aceptado tu solicitud para seguirle.",
         "fr": "{name} a accepté ta demande de suivi.",
     },
+    # A follow at once, to an account with «Approve followers» off
+    # (TASK-459, ADR-0370): English and Italian approved by the user on
+    # 2026-11-28.
+    "new_follower": {
+        "en": "{name} started following you.",
+        "de": "{name} folgt dir jetzt.",
+        "it": "{name} ha iniziato a seguirti.",
+        "es": "{name} ha empezado a seguirte.",
+        "fr": "{name} a commencé à te suivre.",
+    },
     "reaction": {
         "en": "{name} reacted {emoji} to your post.",
         "de": "{name} hat mit {emoji} auf deinen Beitrag reagiert.",
@@ -472,6 +488,17 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} ha cambiado la hora o el lugar de {title}.",
         "fr": "{name} a changé l'heure ou le lieu de {title}.",
     },
+    # A new outing of a group, to its members but who muted it (TASK-495
+    # part C, GRUPPI.md §8): {title} is the outing's, {group} the group's
+    # name, {name} who created it. TO BE APPROVED BY THE USER before the PR
+    # is ready.
+    "group_outing_new": {
+        "en": "{name} planned a new outing in {group}: {title}",
+        "de": "{name} hat einen neuen Ausflug in {group} geplant: {title}",
+        "it": "{name} ha organizzato una nuova uscita in {group}: {title}",
+        "es": "{name} ha organizado una nueva salida en {group}: {title}",
+        "fr": "{name} a prévu une nouvelle sortie dans {group} : {title}",
+    },
     "group_run_cancelled": {
         "en": "{name} cancelled {title}.",
         "de": "{name} hat {title} abgesagt.",
@@ -629,6 +656,7 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         title=quoted(event.text),
         shape=named,
         theme=named,
+        group=named,
         n="" if event.number is None else event.number,
     )
 

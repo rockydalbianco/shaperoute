@@ -27,6 +27,7 @@ const ICONS: Record<ShareTool, ImageSourcePropType> = {
   emoji: require("../../../assets/ui/icons/smile-plus.png"),
   style: require("../../../assets/ui/icons/sparkles.png"),
   music: require("../../../assets/ui/icons/music.png"),
+  photo: require("../../../assets/ui/icons/images.png"),
 };
 
 const ICON_SIZE = 22;

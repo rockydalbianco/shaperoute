@@ -4,14 +4,19 @@ import { Image, type ImageSourcePropType, StyleSheet, Text, View } from "react-n
 import { fitLines, type Segment } from "../activities/fitLines";
 import { HeartBadge } from "../intro/HeartBadge";
 import { bearingOf } from "../map/turnedMap";
-import { color, fontWeight } from "../theme/tokens";
-import type { PostRun } from "./postRun";
+import { color, fontWeight, type ShareColour, shareColour } from "../theme/tokens";
+import type { PostResult, PostRun } from "./postRun";
+import type { PostThickness } from "./postStyle";
 import {
   type Box,
+  FIRST_PLACE,
   ownerName,
+  placedDrawing,
+  TRACK_PHOTO_RESULTS,
   trackPhotoFrame,
   trackPhotoLine,
   trackPhotoNumbers,
+  type TrackPlace,
 } from "./trackPhotoFrame";
 
 type Props = {
@@ -22,12 +27,20 @@ type Props = {
   username: string;
   /** The picture's width in points; it is TRACK_PHOTO_RATIO tall. */
   width: number;
+  /** The line's colour, thickness, numbers and place, as the editor's
+   * tools set them (TASK-529 part B2); yellow, medium, the distance and the
+   * time, in the middle when it opens. */
+  line?: ShareColour;
+  thickness?: PostThickness;
+  results?: readonly PostResult[];
+  place?: TrackPlace;
   onLoad?: () => void;
   onError?: () => void;
 };
 
 /**
- * The photo with the yellow line on it (TASK-525, ADR-0422): the photo
+ * The photo with the yellow line on it (TASK-525, ADR-0422; its colour,
+ * thickness, numbers and place chosen in the editor, TASK-529): the photo
  * fills the picture, the line of the run lies in the middle with a dark edge
  * under it (it reads on a light sky as on a dark street, as ComposedPhoto's),
  * the MuW mark at the top and the owner's «@name», the distance and the time
@@ -35,17 +48,30 @@ type Props = {
  * made of (view-shot).
  */
 export const TrackPhoto = forwardRef<View, Props>(function TrackPhoto(
-  { source, run, username, width, onLoad, onError },
+  {
+    source,
+    run,
+    username,
+    width,
+    line: colour = "yellow",
+    thickness = "medium",
+    results = TRACK_PHOTO_RESULTS,
+    place = FIRST_PLACE,
+    onLoad,
+    onError,
+  },
   ref,
 ) {
-  const frame = trackPhotoFrame(width);
-  const { drawing, line, pad } = frame;
+  const frame = trackPhotoFrame(width, thickness);
+  const { line, pad } = frame;
+  const drawing = placedDrawing(frame, place);
   const bearing = bearingOf(run.rotationDeg);
   const [segments] = useMemo(
     () => fitLines([trackPhotoLine(run)], drawing.width, drawing.height, pad, bearing),
     [run, drawing.width, drawing.height, pad, bearing],
   );
-  const numbers = trackPhotoNumbers(run);
+  const numbers = trackPhotoNumbers(run, results);
+  const lineColour = { backgroundColor: shareColour[colour].vivid };
   const name = ownerName(username);
   return (
     <View
@@ -80,7 +106,12 @@ export const TrackPhoto = forwardRef<View, Props>(function TrackPhoto(
           <View
             key={i}
             testID="track-photo-line"
-            style={[styles.yellowLine, placed(s, line), { borderRadius: line / 2 }]}
+            style={[
+              styles.trackLine,
+              lineColour,
+              placed(s, line),
+              { borderRadius: line / 2 },
+            ]}
           />
         ))}
       </View>
@@ -109,6 +140,7 @@ export const TrackPhoto = forwardRef<View, Props>(function TrackPhoto(
           <Text
             style={[styles.light, styles.numbers, { fontSize: frame.numbersSize }]}
             numberOfLines={1}
+            adjustsFontSizeToFit
             testID="track-photo-numbers"
           >
             {numbers}
@@ -146,9 +178,8 @@ const styles = StyleSheet.create({
     backgroundColor: color.scrim,
     opacity: 0.45,
   },
-  yellowLine: {
+  trackLine: {
     position: "absolute",
-    backgroundColor: color.accent,
   },
   edge: {
     position: "absolute",

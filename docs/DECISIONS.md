@@ -658,6 +658,7 @@ lasciando le righe d'indice.
 - ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
 - ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
+- ADR-0397, precisazione 11 (TASK-489 M) — «Fotografa il cibo» dopo la misura: nessun modello aperto regge le soglie sul solo processore; l'utente sceglie «Modello nostro, attesa lunga» (`qwen3-vl:2b` sul server di oggi, minuti a foto); una lettura alla volta, fila di 2, mai mentre si disegna un percorso; misura vera sul server prima di aprire a tutti; testo e modo d'attesa da riapprovare · 2026-12-02 · Accettata
 - ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
 - ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
@@ -955,6 +956,65 @@ la misura. Scartati: il servizio esterno (costo
 a foto, foto a terzi), solo i cibi senza grammi (meno comodo), la foto
 tenuta sul server (consenso, tempi, cancellazione), un modello sul
 telefono (dipendenza nativa nuova, e non stima i grammi).
+
+## ADR-0397, precisazione 11 — «Fotografa il cibo» dopo la misura: il modello piccolo sul server di oggi, con l'attesa lunga
+
+**Stato**: Accettata · 2026-12-02 · TASK-489 parte M (M1, la misura).
+Numero dal Coordinatore (fork 3). Quale strada prendere dopo i numeri è
+una **scelta dell'utente** (parole sue: «Modello nostro, attesa lunga»);
+i limiti sul server e l'ordine dei passi sono **decisi dall'agente su
+delega dell'utente**, da confermare col tempo vero del server. Precisa la
+precisazione 10, punto 1 («scelto con una misura») e le soglie che
+proponeva.
+
+**Contesto**: la misura di M1 (`AI.md`, «Le foto del cibo»): 24 foto di
+pubblico dominio, quattro modelli aperti in Ollama, solo processore a 4
+thread di un Mac, modello già caricato. `qwen3-vl:2b`: cibo principale
+giusto in 17 foto su 23, 92 s a foto, 2,2 GB. `qwen3-vl:4b`: 21 su 23,
+ma 367 s e 3,9 GB. `moondream:1.8b`: 4 su 23. `granite3.2-vision:2b`: 15
+su 23, 258 s, 3,1 GB, e inventa. Le soglie proposte (7 su 10, 60 s, 3 GB)
+insieme non le passa nessuno, e le vCPU condivise del server sono più
+lente del Mac. I grammi non sono misurati; a occhio quelli del modello
+piccolo sono deboli.
+
+**Decisione**:
+1. **Il modello** (scelta dell'utente): `qwen3-vl:2b`, Apache 2.0, in
+   Ollama sul server di oggi (CX33). Resta tutto il resto della
+   precisazione 10: il modello propone cibi e grammi, l'app calcola,
+   l'utente conferma, la foto non si conserva sul server.
+2. **Nessun tempo promesso**: la stima detta all'utente è 2–4 minuti a
+   foto. La riga approvata «This can take up to a minute.» non vale più;
+   testo e modo d'attesa (la lettura continua mentre si usa l'app, la
+   lista si ritrova dopo) si ripropongono all'utente dopo la misura sul
+   server.
+3. **Il freno sul server**, perché le 4 vCPU sono le stesse del motore
+   dei percorsi: una lettura alla volta; al massimo 2 in attesa, poi
+   «riprova più tardi»; una lettura non parte mentre un percorso è in
+   calcolo; un tempo massimo per lettura; un tetto di letture al giorno
+   per tutto il server oltre alle 10 per account. I numeri si fissano col
+   tempo vero.
+4. **Una misura sul server prima di aprire a tutti**: tre foto col
+   modello in produzione, a 4 e a 2 thread, e un percorso chiesto durante
+   una lettura. È un passo server col sì dell'utente, scritto dal
+   Coordinatore. Fino ad allora `FOOD_PHOTO_ON` resta spento.
+5. **Il provider** manda a `qwen3-vl` un blocco di pensiero vuoto già
+   scritto oltre a `think` spento (senza, il modello ragiona fino a
+   finire la risposta e non dà la lista), tiene il modello caricato e
+   unisce le righe doppie.
+
+**Alternative scartate**: un servizio esterno (la proposta dell'agente:
+secondi invece di minuti e riconoscimento migliore, ma la foto a
+un'azienda terza, una chiave sul server, privacy e termini da riscrivere;
+non scelto dall'utente); mettere da parte la funzione; `qwen3-vl:4b`, che
+riconosce bene ma non sta in memoria e chiede sei minuti; la CX43 (8
+vCPU, 16 GB, 20,12 € al mese), che accelera poco; una macchina con scheda
+grafica (da 214 € al mese più IVA), l'unica che porta la lettura a
+secondi. Sulle due macchine l'utente ha solo chiesto, non deciso.
+
+**Conseguenze**: la funzione nasce lenta e con liste da correggere molto;
+se la misura sul server dà tempi peggiori della stima, o i percorsi
+rallentano troppo, si torna dall'utente con i numeri. Le parti M2–M6
+restano; fra M2 e M3 entra il passo server della misura.
 
 ## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
 

@@ -109,35 +109,35 @@ function Body({
 
   return (
     <>
-      <View
-        style={[styles.cover, { backgroundColor: color.dish[look.tint] }]}
-        testID="recipe-cover"
-      >
-        <DishFigure figure={look.figure} size={FIGURE} />
-        <Text style={styles.name} accessibilityRole="header" testID="recipe-name">
-          {text.name}
-        </Text>
-        <View style={styles.times} testID="recipe-times">
-          {times.map((time) => (
-            <DishPill key={time}>{time}</DishPill>
-          ))}
-        </View>
-        <Pressable
-          style={styles.close}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Close")}
-          testID="recipe-close"
-        >
-          <Text style={styles.closeMark}>✕</Text>
-        </Pressable>
-      </View>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        <View
+          style={[styles.cover, { backgroundColor: color.dish[look.tint] }]}
+          testID="recipe-cover"
+        >
+          <DishFigure figure={look.figure} size={FIGURE} />
+          <Text style={styles.name} accessibilityRole="header" testID="recipe-name">
+            {text.name}
+          </Text>
+          <View style={styles.times} testID="recipe-times">
+            {times.map((time) => (
+              <DishPill key={time}>{time}</DishPill>
+            ))}
+          </View>
+          <Pressable
+            style={styles.close}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel={t("Close")}
+            testID="recipe-close"
+          >
+            <Text style={styles.closeMark}>✕</Text>
+          </Pressable>
+        </View>
         <MacroRings numbers={numbers} />
 
         <View style={styles.line}>
@@ -366,9 +366,9 @@ const styles = StyleSheet.create({
   scroll: {
     flexShrink: 1,
   },
+  // The cover goes up with the rest: fixed, it would take half the sheet.
   content: {
     gap: space.lg,
-    paddingTop: space.lg,
     paddingBottom: space.lg,
   },
   line: {

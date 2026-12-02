@@ -16,6 +16,7 @@ import {
 } from "./sports/index.ts";
 import type { GymLevel } from "./gym.ts";
 import type { FlightSplit } from "./flightParts.ts";
+import type { PostFlightNumbers } from "./postFlight.ts";
 import type { SkiDescents } from "./skiParts.ts";
 import type { SLEEP_SOURCE, SleepSummary } from "./sleep.ts";
 import type { GymPlanPosted, PLAN_SOURCE } from "./planPosts.ts";
@@ -1479,6 +1480,13 @@ interface DrawingFields {
    * flight with no part on foot; missing from an API before it.
    */
   flight_split?: FlightSplit | null;
+  /**
+   * A flight's numbers as its pilot shared them in the post (TASK-479 part
+   * F4a, postFlight.ts): XC score, highest point, best climb and the vario
+   * along the line. Null for any other run and for a flight whose post has
+   * none; missing from an API before it.
+   */
+  flight_numbers?: PostFlightNumbers | null;
   /**
    * «Sleep last night» (TASK-467 part B1b, sleep.ts): the night before the
    * activity, while its owner shows it in the post, in every list of posts
@@ -3537,6 +3545,7 @@ export * from "./sportOutings.ts";
 export * from "./resortFollows.ts";
 export * from "./skiParts.ts";
 export * from "./flightParts.ts";
+export * from "./postFlight.ts";
 export * from "./sleep.ts";
 export * from "./planPosts.ts";
 export * from "./together.ts";

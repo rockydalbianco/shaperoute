@@ -38,6 +38,8 @@ fatta, resta la prova dell'utente sul telefono, coi passi nel task file.
 **Usciti con l'OTA 29** (2026-12-02, da `225cd916`, sulla 1.2.0; visto su
 EAS): 503 B–D, 520 G, 523 D ed E, 525 B e C, 528 A, 510 C, 479 F3c e F4a,
 504 A. Resta la prova dell'utente sul telefono. Non nel 29: 526 A3 (#1828).
+**TASK-525** (chiuso, uscito con l'OTA 29): sul telefono una foto con la
+traccia e uno Sticker incollato in una Storia di Instagram.
 **TASK-294**: resta l'uscita su Google Play (test chiuso con 12 tester
 per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 **Le prove sul campo** (neve, volo, corsa vera): una riga per prova in
@@ -81,23 +83,28 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo
   466 E, C dopo 479 F. File: — · `tasks/TASK-526.md`
-- **TASK-527 — L'app per Wear OS** · ADR-0423; parte 0 chiusa il
-  2026-12-01 (come l'Apple Watch, quattro dipendenze sì, build Android sua
-  dopo il taglio nativo, mappa solo linea, prove nell'emulatore). A0/A1
-  aspettano il via del Coordinatore. File: — · `tasks/TASK-527.md`
+- **TASK-527 — L'app per Wear OS** · ADR-0423; codice completo il
+  2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
+  effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
+  dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
 - **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parte 0 chiusa
   il 2026-12-02 (Yoga voce a sé nel menu sport, nove corsi a giorni, 38
   posizioni nuove, nome sanscrito in piccolo, schizzo e 28 testi
   approvati). A–D aspettano la lista dei file e il via del Coordinatore.
   File: — · `tasks/TASK-531.md`
+- **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
+  ADR-0428; parte 0 chiusa il 2026-12-02 (i quattro insieme, registrati, in
+  nodi; «Today» + «Spots»; vento a 10 m e mappa degli spot; la vela disegna
+  dopo; schizzo e 18 testi approvati). Filone nuovo: ordine e lista dei
+  file dal Coordinatore. File: — · `tasks/TASK-533.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`
 - **TASK-489 — «Alimentazione»: diario dei pasti e bilancio delle calorie** ·
-  ADR-0397; A1–J e la privacy in `main`, spente (`NUTRITION_ON`). In
-  sessioni loro: K1 (peso), L (ricette), M («Fotografa il cibo»: parte 0
-  chiusa il 2026-12-02, poi la misura del modello). Nativa: G2, C2b. File:
-  `nutrition/*`, `activities/RunEnd.tsx`, `gym/GymEnd.tsx` · `tasks/TASK-489.md`
+  ADR-0397; A1–L e la privacy in `main`, spente (`NUTRITION_ON`).
+  Accensione senza Salute né lettore di codici: bozza #1849, aspetta il sì
+  dell'utente. M («Fotografa il cibo») in una sessione sua: misura del
+  modello. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
 - **TASK-521 — «Explore»: revisione a occhio e 3000 disegni nuovi** ·
   ADR-0416; 499 tolti e 3120 nuovi tenuti a occhio (4782 percorsi) in #1685,
   verde, **da unire solo con la 1.2.0 sui telefoni** (gli id cambiano; #1664
@@ -148,9 +155,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   `tasks/TASK-397.md`
 - **TASK-479 — Il parapendio completo, strumento di volo** (ADR-0388) ·
   A1, B1–B3, C, D1–D6, D6b, E1–E3, H1, H2 in `main`; E2b #1711 al
-  Coordinatore. **F**: parte 0 chiusa il 2026-11-28 (6 scelte e testi
-  dell'utente, A2: Feed in 2D), ora F1 → F2 → F3 → F4a → F4b; G ferma.
-  File: — · `tasks/TASK-479.md`
+  Coordinatore. **F** completa nel codice (F4a sul server, passo 31;
+  F4b #1842, #1854): restano l'OTA sulla 1.2.0 e la prova sul telefono;
+  G ferma. File: — · `tasks/TASK-479.md`
 - **TASK-467 — Il punteggio del sonno MuW, da pubblicare** · parte 0 chiusa
   (scelte e testi dell'utente, 2026-11-11); poi A (calcolo sul telefono),
   B (post), C (nativa, dopo la 1.1.0). File: — · `tasks/TASK-467.md`
@@ -205,15 +212,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-11-26: A e A2 sul server (passo 22); privacy online (#1561, sito
   c33f3920); B in `main` (#1560), esce con l'OTA; A3 «Delete group» #1629
   (merge col sì dell'utente). Poi C (uscite), D (Explore e push), E chat.
-- **TASK-510 — Emoji al posto delle icone, secondo giro** · A (sport), B
-  e B2 (palestra, profilo, piano) in `main`; C (meteo coi colori per tipo,
-  pioggia e vento) #1766 pronta. In attesa: D (gruppi dopo 495 C2,
-  attrezzatura dopo 486) ed E (righe di «Settings» dopo 523 C1 e 459 B).
-  File: #1766 · `tasks/TASK-510.md`
-- **TASK-525 — La traccia gialla sopra una foto** (ADR-0422) · in coda
-  dopo i filoni, parte 0 fatta il 2026-11-29 (tre scelte dell'utente:
-  anche i post «Followers» degli amici, un interruttore per dire di no,
-  distanza e tempo sulla foto). File: — · `tasks/TASK-525.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

@@ -4081,6 +4081,13 @@ export const FR: Table = {
     "Tu as un supermarché ou une épicerie en ligne ? Nous cherchons une collaboration : écris-nous.",
   "Write to MuW": "Écrire à MuW",
   "Working with MuW": "Collaborer avec MuW",
+  "Tap an ingredient to change its grams: the numbers follow.":
+    "Touche un ingrédient pour changer les grammes : les chiffres se mettent à jour.",
+  "Add an ingredient": "Ajouter un ingrédient",
+  "Changed by you": "Modifiée par toi",
+  "Back to MuW's recipe": "Revenir à la recette de MuW",
+  "Cook step by step": "Cuisiner pas à pas",
+  "Step {step} of {steps}": "Étape {step} sur {steps}",
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "C'est l'heure de te peser",
   "Last time: {date}, {weight}": "La dernière fois : {date}, {weight}",

@@ -945,6 +945,8 @@ export const ES: Table = {
   "Up to {count} emoji: tap one on the post to take it off.":
     "Hasta {count} emojis: toca uno en la publicación para quitarlo.",
   "Making the picture…": "Creando la imagen…",
+  "Pick Instagram in the list: Story, Feed or Messages.":
+    "Elige Instagram en la lista: Historia, Feed o Mensajes.",
   Share: "Compartir",
 
   // src/share/editor/ (TASK-529: the share page as one editor)
@@ -3300,7 +3302,8 @@ export const ES: Table = {
     "MuW no puede leer tu sueño. Permítelo en la app Salud: tu perfil › Apps › MuW.",
   "Stop sharing@@sleep": "Dejar de compartir",
 
-  // src/share/SharePost.tsx (TASK-525)
+  // src/share/TrackPhotoSheet.tsx, src/share/SharePost.tsx (TASK-525)
+  "Photo with track": "Foto con recorrido",
   "Change photo": "Cambiar foto",
   // src/settings/TrackPhotosRow.tsx (TASK-525 part C)
   "Photos of my activities": "Fotos de mis actividades",

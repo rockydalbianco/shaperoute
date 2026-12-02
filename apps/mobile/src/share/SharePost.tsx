@@ -22,7 +22,6 @@ import { GymSharePicture } from "../gym/GymSharePicture";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
 import { isPoolLine } from "../pool/PoolTile";
 import { t } from "../i18n";
-import { useMessagesDoor } from "../messages/messagesDoor";
 import type { ImageSource } from "../route/pickImage";
 import { pickDrawingPhoto } from "../social/pickDrawingPhoto";
 import {
@@ -83,6 +82,7 @@ import {
   TRACK_PHOTO_RESULTS,
   type TrackPlace,
 } from "./trackPhotoFrame";
+import { useOwnName } from "./TrackPhotoSheet";
 import { TrackSticker } from "./TrackSticker";
 import { FIRST_EDIT, type VideoEdit } from "./videoEdit";
 import { type VideoOutcome, videoProblem } from "./videoFile";
@@ -95,13 +95,6 @@ const CLOSE_ICON = require("../../assets/ui/icons/x.png");
 
 /** The share of the screen's height the picture takes: the tools fit under it. */
 const POST_HEIGHT_SHARE = 0.46;
-
-/** The name of the account on this phone, as the photo writes it; null
- * without one: no name, no photo (TASK-525, the user's choice). */
-export function useOwnName(): string | null {
-  const { state } = useMessagesDoor().account;
-  return state.status === "signedIn" ? state.session.user.username : null;
-}
 
 type Props = {
   run: PostRun;

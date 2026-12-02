@@ -202,17 +202,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   taglio della build nativa; poi la prova dell'utente sul telefono. Sessione
   archiviata: chi riprende legge il Registro. File: — · `tasks/TASK-482.md`
 
-- **TASK-495 — I gruppi per uscire insieme («Groups»)** (ADR-0402) ·
-  parte 0 il 2026-11-23: tutti i default approvati dall'utente
-  (`GRUPPI.md`). Poi A API, B app, C uscite (anche senza percorso, file di
-  TASK-309 col via del Coordinatore), D Explore e push, privacy prima
-  dell'OTA, E chat di gruppo. File: — · `tasks/TASK-495.md`
-  2026-11-24: A in `main` (#1538, migrazione 0087, sul server col prossimo
-  passo), A2 #1543 armata; poi B (l'app), file approvati dal Coordinatore.
-  2026-11-26: A e A2 sul server (passo 22); privacy online (#1561, sito
-  c33f3920); B in `main` (#1560), esce con l'OTA; A3 «Delete group» #1629
-  (merge col sì dell'utente). Poi C (uscite), D (Explore e push), E chat.
-
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:
 TASK-153 AdMob vero, 237 B il merch, 312 D ed E (le attività da Apple Salute e

@@ -338,3 +338,9 @@ proposta di ognuna); il disegno tecnico è in `tasks/TASK-495.md`, sezione
   membri toglie i messaggi dell'uno all'altro, nei due sensi.
 - Nessuna ricevuta di lettura, niente «sta scrivendo», niente WebSocket:
   la chat si legge come quella a due (ADR-0279, TASK-498).
+- **Nell'app** (parte E2): la chat aperta dalla pagina del gruppo torna
+  alla pagina; aperta da «Messages» o dalla push torna dove si era, e il
+  suo titolo apre la pagina del gruppo. Tenendo premuto un messaggio:
+  «Delete this message for everyone?» quando si può cancellare, «Report
+  this message» per quelli degli altri. Sotto «Mute» la pagina dice «Mute
+  stops the news of new outings and of the chat.».

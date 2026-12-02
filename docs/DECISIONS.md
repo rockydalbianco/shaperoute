@@ -653,7 +653,7 @@ lasciando le righe d'indice.
 - ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
 - ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
 - ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
-- ADR-0402, precisazione E — La chat del gruppo in tabelle sue accanto alla chat a due (`group_messages`, `chat_read_at`, `message_media.group_message_id`), letta come quella a due con `latest`/`?after=`; solo i membri, i messaggi da quando si entra, il filtro su ogni testo, push rade e «Mute», cancellano autore, admin e co-admin · 2026-12-02 · Proposta
+- ADR-0402, precisazione E — La chat del gruppo in tabelle sue accanto alla chat a due (`group_messages`, `chat_read_at`, `message_media.group_message_id`), letta come quella a due con `latest`/`?after=`; solo i membri, i messaggi da quando si entra, il filtro su ogni testo, push rade e «Mute», cancellano autore, admin e co-admin · 2026-12-02 · Attiva
 - ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
 - ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
 - ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
@@ -667,7 +667,7 @@ lasciando le righe d'indice.
 
 ## ADR-0402, precisazione E — La chat del gruppo in tabelle sue, letta come la chat a due
 
-**Stato**: Proposta · 2026-12-02 · TASK-495 parte 0 di E. Le regole di
+**Stato**: Attiva · 2026-12-02 · TASK-495 parte E (E1 #1822, privacy #1850, E2 #1860; server al passo 33). Le regole di
 `GRUPPI.md` §15 sono scelte dell'utente del 2026-12-02; il disegno tecnico
 è **deciso dall'agente su delega dell'utente**.
 
@@ -701,6 +701,14 @@ con le regole del gruppo); WebSocket (ADR-0279 resta).
 **Conseguenze**: una migrazione (numero dal Coordinatore) e un passo
 server prima dell'OTA dell'app; la chat a due non cambia; una frase nuova
 della privacy, online prima dell'OTA.
+
+**Nell'app (E2, deciso dall'agente su delega dell'utente)**: la chat apre
+da `groupDoor` (`chat: "over_page"` sopra la pagina del gruppo, `"alone"`
+da «Messages» e dalla push), così `ProfileLayer.tsx` e `App.tsx` non
+cambiano; il bollino somma `groups` a `unread` in `messagesDoor`
+(`withGroups`), così il numero della barra conta le chat senza toccare
+chi lo disegna; la lista di «Messages» legge `/me/group-chats` con le
+conversazioni e la rilegge quando una chat aperta sopra si chiude.
 
 ## ADR-0367 — Il calcolo anticipato in Crea
 

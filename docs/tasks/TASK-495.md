@@ -1,6 +1,6 @@
 # TASK-495 — I gruppi per uscire insieme («Groups»)
 
-**Stato**: In corso (0, A, A2, A3, B, C1, C2, D e privacy in `main`; E: parte 0 il 2026-12-02, poi E1, privacy, E2)
+**Stato**: Done (2026-12-02: 0, A, A2, A3, B, C1, C2, D, E e le tre privacy in `main`; restano l'OTA 30 e le prove sul telefono)
 **Fase**: 5 · **Branch**: una PR per parte; la parte 0 è
 `docs/TASK-495-groups`
 **Dipende da**: TASK-309 (le corse di gruppo, `EVENTI.md`, ADR-0269),
@@ -386,13 +386,21 @@ packages/shared-types/test/groupChat.test.ts         (nuovo), moderation.test.ts
 docs/API.md («Group chat»), docs/DATABASE.md         (PR di soli documenti)
 ```
 
-Parte E2 (l'app, dopo E1 in `main`; lista da confermare al Coordinatore
-prima del codice, qui solo come stima): `src/groups/GroupChat.tsx` e
-`groupChatApi.ts` (nuovi, coi test), `src/groups/GroupPage.tsx` (+test, il
-bottone «Chat»), `src/messages/ConversationList.tsx` (+test, le chat dei
-gruppi), `src/messages/messagesDoor.ts` (il bollino), `src/api/messages.ts`
-(il tipo dei non letti), `src/notifications/notificationTap.ts` (+test),
-`src/i18n/{de,es,fr,it}.ts`.
+Parte E2 (l'app; lista approvata dal Coordinatore il 2026-12-02, più
+`groupDoor.ts` e `GroupMessageSheet.tsx`):
+```
+apps/mobile/src/groups/GroupChat.tsx, groupChatApi.ts, groupChatReading.ts   (nuovi, coi test)
+apps/mobile/src/groups/GroupChatRow.tsx, GroupMessageSheet.tsx              (nuovi: la riga in «Messages», il foglio del messaggio)
+apps/mobile/src/groups/groupDoor.ts                    (openGroupChat / closeGroupChat: la chat sopra la pagina o da sola)
+apps/mobile/src/groups/GroupPage.tsx (+test)           (il bottone «Chat», la frase di «Mute», GroupPageHost mostra la chat)
+apps/mobile/src/messages/ConversationList.tsx          (le chat dei gruppi fra le conversazioni) · Messages.test.tsx
+apps/mobile/src/messages/messagesDoor.ts               (withGroups: le chat nel bollino)
+apps/mobile/src/notifications/notificationTap.ts, openTarget.ts (+test)   (group_message apre la chat)
+apps/mobile/src/i18n/{de,es,fr,it}.ts                  (sette testi)
+```
+`ProfileLayer.tsx` e `App.tsx` non cambiano: la chat passa da `groupDoor`.
+Privacy di E (PR #1850): `about/content/{en,it,de,fr,es}.ts`,
+`documents.test.ts`, `site/privacy/**`, `site/tests/privacy.test.mjs`.
 
 ## Fuori scope
 
@@ -401,7 +409,13 @@ restano come in `EVENTI.md`.
 
 ## Esito
 
-*(si compila a fine task)*
+**Fatto il 2026-12-02.** I gruppi ci sono tutti: creare, entrare, chiedere
+e invitare, la pagina del gruppo con le uscite (anche senza percorso),
+«Delete group», i gruppi in Explore, le push con «Mute» e la chat del
+gruppo, con testo e foto, in «Messages» fra le conversazioni. Server al
+passo 33 (migrazioni 0087, 0090, 0094); privacy online. **Restano** l'OTA
+30, che porta C2, D ed E2 sui telefoni (la fa il Coordinatore), e le prove
+dell'utente sul telefono elencate nel Registro (C2, D, E).
 
 **Registro**
 
@@ -538,3 +552,32 @@ restano come in `EVENTI.md`.
   {group}: 📷 Photo» o «… 📷 {text}»; it uguale con «📷 Foto», de «in», es
   «en», fr «dans … :». Parte E1 = PR #1822 (migrazione `0094`, turno di
   `shared-types` dal Coordinatore).
+- 2026-12-02 · **parte E1 in `main`** (#1822, `2511b6e8`): le cinque rotte
+  della chat, la migrazione `0094` (0,94 s su 200 mila foto, nessuna
+  riscrittura), la push rada, il tipo `group_message` nelle segnalazioni.
+- 2026-12-02 · **privacy di E in `main`** (#1850, `f4608b3c`), le due
+  frasi della chat in fondo a «Groups» nelle cinque lingue, approvate
+  dall'utente (en e it, poi de, fr, es); data 2 dicembre 2026.
+- 2026-12-02 · **parte E2**, PR **#1860**: la chat del gruppo nell'app.
+  «Chat» nella pagina del gruppo, per i membri; la chat da sola da
+  «Messages» e dalla push; il titolo della chat apre la pagina del gruppo;
+  tenendo premuto un messaggio, «Delete this message for everyone?» (il
+  proprio, o tutti per admin e co-admin) e «Report this message»; la foto
+  dal «+». Lettura come la chat a due (5/15/30 s, `latest`/`?after=`,
+  una pagina intera al minuto). **Sette testi approvati dall'utente**
+  («Sì, approvo»): «Chat», «Write to the group…», «No messages yet. Say hi
+  to the group.», «Delete this message for everyone?», «Opens the group's
+  page», «This chat is only for the group's members.» e la frase di
+  «Mute», ora «Mute stops the news of new outings and of the chat.».
+- 2026-12-02 · prova al simulatore (iPhone 17, API del worktree con un
+  database di prova, Expo Go; `out/TASK-495/e2/` del checkout principale,
+  con `seed.py`): la lista, la chat, il foglio del messaggio, il bottone
+  «Chat». Corretto lì: tornando dalla chat a «Messages» la riga del gruppo
+  teneva il numero dei non letti; ora la lista si rilegge quando la chat
+  si chiude. Passo server 33 del Coordinatore (`b7ae9646`): la `0094` sul
+  server, le rotte rispondono 401 senza utente. #1860 armata dal
+  Coordinatore col «Sì, tutte» dell'utente, unita al verde.
+- **Resta di E**: l'OTA 30 e la prova dell'utente sul telefono, con due
+  account nello stesso gruppo: scrivere e ricevere (anche una foto), la
+  push che apre la chat, il numero in «Messages», «Mute», cancellare e
+  segnalare un messaggio.

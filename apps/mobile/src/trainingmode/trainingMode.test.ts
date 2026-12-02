@@ -142,12 +142,19 @@ describe("the «Outings» mode (TASK-526 part A)", () => {
     outings: { choose: "Today out", outings: "Outings" },
   };
 
-  it("is off until App.tsx draws its pages: the three sports stay in the app", () => {
+  it("is on since the server gives the outings: the three sports enter it", () => {
     for (const sport of ["xc_ski", "skimo", "alpinism"] as const) {
-      expect(isOutingsMode(sport)).toBe(false);
-      expect(modeOf(sport)).toBe("app");
-      expect(barPagesOf(sport)).toBe(APP_PAGES);
-      expect(shellPagesOf(sport, app, own)).toBe(app);
+      expect(isOutingsMode(sport)).toBe(true);
+      expect(modeOf(sport)).toBe("outings");
+      expect(barPagesOf(sport)).toBe(OUTINGS_PAGES);
+    }
+  });
+
+  it("off, the three sports stay in the app", () => {
+    for (const sport of ["xc_ski", "skimo", "alpinism"] as const) {
+      expect(isOutingsMode(sport, false)).toBe(false);
+      expect(modeOf(sport, false)).toBe("app");
+      expect(shellPagesOf(sport, app, own, false)).toBe(app);
     }
   });
 

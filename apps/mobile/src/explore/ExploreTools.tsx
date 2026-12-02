@@ -14,7 +14,9 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { inkOnFilled } from "../route/DrawKinds";
 import { glassRaise } from "../ui/glassRaise";
+import { SectionHeader } from "../ui/SectionHeader";
 import { Tap } from "../ui/Tap";
 import { useGlassMode } from "../ui/useGlassMode";
 import { searchCities, suggestCities } from "./cities";
@@ -24,6 +26,9 @@ import { cityShort, FEATURED_CITIES, isSpot, suggestionDetail } from "./presets"
 export const SUGGEST_DELAY_MS = 250;
 /** The position mark of "Near me": as tall as a capital letter. */
 const MARK_SIZE = 12;
+/** The words and the mark on the chosen chip, filled with the page's cyan:
+ * the page's dark or light, whichever stands out more (TASK-523 F1). */
+const ON_CHOSEN = inkOnFilled(color.section.explore);
 
 type CityProps = {
   apiUrl: string | null;
@@ -178,7 +183,7 @@ export function CityPicker({
 
   return (
     <View style={styles.section}>
-      <Text style={styles.label}>{t("CITY")}</Text>
+      <SectionHeader title={t("CITY")} colour={color.section.explore} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <View style={styles.chips}>
           <Chip label={t("Near me")} on={city === null} here onPress={nearMe} />
@@ -288,17 +293,12 @@ function Chip({
 }
 
 const styles = StyleSheet.create({
+  // A card of the kit (TASK-523 F1): its corners, its room.
   section: {
     gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.lg,
+    padding: space.lg,
+    borderRadius: radius.card,
     backgroundColor: color.surface,
-  },
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
   },
   chips: {
     flexDirection: "row",
@@ -315,16 +315,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.borderStrong,
   },
+  // The city chosen, filled with the page's cyan (the user's choice of
+  // 2026-12-02); said selected too, never the colour alone.
   chipOn: {
-    backgroundColor: color.text,
-    borderColor: color.text,
+    backgroundColor: color.section.explore,
+    borderColor: color.section.explore,
   },
   chipText: {
     color: color.text,
     fontSize: fontSize.body,
   },
   chipTextOn: {
-    color: color.background,
+    color: ON_CHOSEN,
     fontWeight: fontWeight.semibold,
   },
   // "You are here", drawn: a ring and its centre, in the text's colour.
@@ -338,7 +340,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   markOn: {
-    borderColor: color.background,
+    borderColor: ON_CHOSEN,
   },
   markDot: {
     width: MARK_SIZE / 3,
@@ -347,7 +349,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.text,
   },
   markDotOn: {
-    backgroundColor: color.background,
+    backgroundColor: ON_CHOSEN,
   },
   // A light touch: what is pressed dims, nothing moves.
   input: {

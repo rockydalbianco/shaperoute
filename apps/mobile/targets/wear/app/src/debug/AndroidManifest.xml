@@ -9,6 +9,7 @@
             xmlns:tools="http://schemas.android.com/tools">
             <intent-filter>
                 <action android:name="app.getmuw.wear.TRY_FIX" />
+                <action android:name="app.getmuw.wear.TRY_MESSAGE" />
             </intent-filter>
         </receiver>
     </application>

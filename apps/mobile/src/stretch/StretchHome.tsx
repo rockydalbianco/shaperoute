@@ -1,9 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { type Ref, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { startCategorySession } from "../stretchSport/StretchSessionHost";
-import { color, fontSize, fontWeight, space, tracking } from "../theme/tokens";
+import {
+  color,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+  tracking,
+} from "../theme/tokens";
+import { TourScrollContext } from "../tour/tourParts";
+import { Tap } from "../ui/Tap";
 import { useReduceMotion } from "../ui/useReduceMotion";
 import type { Category, CategoryGroup } from "./categories";
 import { CategoryPage } from "./CategoryPage";
@@ -19,6 +29,7 @@ import {
 import { CategoryTile, facesOf } from "./CategoryTile";
 import { category, compose } from "./compose";
 import type { Exercise } from "./exercises";
+import { jumpTo } from "./groupJump";
 import { choiceFor, useChoices } from "./stretchChoices";
 import { StretchWeek } from "./StretchWeek";
 import { todayCategory } from "./today";
@@ -36,10 +47,17 @@ type Props = {
   fetchFn?: typeof fetch;
 };
 
-/** A group's title in its colour, with what it holds beside it. */
-function GroupTitle({ group }: { group: (typeof GROUPS)[number] }) {
+/** A group's title in its colour, with what it holds beside it. `ref` is
+ * the view a shortcut scrolls the page to. */
+function GroupTitle({
+  group,
+  ref,
+}: {
+  group: (typeof GROUPS)[number];
+  ref: Ref<View>;
+}) {
   return (
-    <View style={styles.groupTitle}>
+    <View ref={ref} collapsable={false} style={styles.groupTitle}>
       <Text
         style={[styles.groupName, { color: color.stretch[group.key] }]}
         accessibilityRole="header"
@@ -62,6 +80,9 @@ function GroupTitle({ group }: { group: (typeof GROUPS)[number] }) {
  * the week: the days with a session and their minutes. The parts come in one after the other;
  * with «Reduce Motion» on they are there at once.
  *
+ * Under «Today», a row of shortcuts, one for each group with its colour:
+ * a touch scrolls the page of «Draw» down to that group (`jumpTo`).
+ *
  * The routines someone made (TASK-466 part E, «My routines») go between
  * «Today» and the groups: that part mounts them there.
  */
@@ -69,6 +90,10 @@ export function StretchHome({ now, fetchFn }: Props) {
   const choices = useChoices();
   const reduced = useReduceMotion();
   const [open, setOpen] = useState<string | null>(null);
+  // The page of «Draw» this home scrolls in, and each group's title on it:
+  // a shortcut brings one to the top.
+  const page = useContext(TourScrollContext);
+  const titles = useRef<Partial<Record<CategoryGroup, View | null>>>({});
   // The proposal of the moment the home was opened: it does not change
   // under the finger at ten o'clock sharp. It does once the week is read,
   // when a sport was done in the last hours (part D2).
@@ -164,9 +189,42 @@ export function StretchHome({ now, fetchFn }: Props) {
         />
       </Animated.View>
 
+      {/* The shortcuts to the groups: far down a long page, one touch away. */}
+      <Animated.View style={coming(first)}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.row}
+          testID="stretch-shortcuts"
+        >
+          {GROUPS.map((group) => (
+            <Tap
+              key={group.key}
+              style={styles.shortcut}
+              onPress={() => {
+                void jumpTo(page, titles.current[group.key] ?? null, !reduced);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t(group.title)}
+              testID={`stretch-shortcut-${group.key}`}
+            >
+              <View
+                style={[styles.dot, { backgroundColor: color.stretch[group.key] }]}
+              />
+              <Text style={styles.shortcutName}>{t(group.title)}</Text>
+            </Tap>
+          ))}
+        </ScrollView>
+      </Animated.View>
+
       {GROUPS.map((group, i) => (
         <Animated.View key={group.key} style={[styles.group, coming(entered[i])]}>
-          <GroupTitle group={group} />
+          <GroupTitle
+            group={group}
+            ref={(view) => {
+              titles.current[group.key] = view;
+            }}
+          />
           {group.key === "moments" ? (
             // A row that scrolls to the side: the seven moments of the day.
             <ScrollView
@@ -258,6 +316,27 @@ const styles = StyleSheet.create({
   },
   moment: {
     width: 132,
+  },
+  shortcut: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    minHeight: MIN_TAP_SIZE,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
+  dot: {
+    width: space.sm,
+    height: space.sm,
+    borderRadius: radius.pill,
+  },
+  shortcutName: {
+    color: color.text,
+    fontSize: fontSize.small,
+    fontWeight: fontWeight.semibold,
   },
   stop: {
     color: color.textFaint,

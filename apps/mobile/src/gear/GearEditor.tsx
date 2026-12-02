@@ -42,8 +42,9 @@ import {
 } from "../api/gear";
 import { t } from "../i18n";
 import { pickDrawingPhoto } from "../social/pickDrawingPhoto";
-import { FilterChip } from "../search/FilterChip";
 import { runActivityOf, SPORTS } from "../settings/sport";
+import { IconChip } from "../sportSigns/IconChip";
+import { sportIconOf } from "../sportSigns/sportIcons";
 import { SPORT_PROFILES } from "../sports";
 import {
   color,
@@ -56,6 +57,7 @@ import {
 import { Tap } from "../ui/Tap";
 import { inUnits, metresPer } from "../units/format";
 import { useUnits } from "../units/useUnits";
+import { GearIcon } from "./GearIcon";
 import { GEAR_LOOKS, lookOf } from "./gearKinds";
 import type { GearApi } from "./GearSetting";
 
@@ -360,9 +362,11 @@ function Editor({
         <Field label={t("Kind")}>
           <View style={styles.chips}>
             {GEAR_KINDS.map((each) => (
-              <FilterChip
+              <IconChip
                 key={each}
-                label={`${GEAR_LOOKS[each].emoji} ${t(GEAR_LOOKS[each].name)}`}
+                label={t(GEAR_LOOKS[each].name)}
+                source={GEAR_LOOKS[each].icon}
+                iconTestID={`gear-icon-${each}`}
                 selected={kind === each}
                 onPress={() => setKind(each)}
               />
@@ -380,7 +384,7 @@ function Editor({
               />
             ) : (
               <View style={styles.photo}>
-                <Text style={styles.emoji}>{lookOf(kind).emoji}</Text>
+                <GearIcon kind={kind} size={PHOTO_SIGN} tint={color.textMuted} />
               </View>
             )}
             <View style={styles.photoChoices}>
@@ -479,9 +483,11 @@ function Editor({
             {GEAR_SPORTS.map((sport) => {
               const profile = SPORT_PROFILES.find((each) => each.activity === sport);
               return (
-                <FilterChip
+                <IconChip
                   key={sport}
-                  label={`${profile?.emoji ?? ""} ${t(profile?.name ?? sport)}`}
+                  label={t(profile?.name ?? sport)}
+                  source={sportIconOf(sport)}
+                  iconTestID={`sport-icon-${sport}`}
                   selected={defaults.includes(sport)}
                   onPress={() => toggle(sport)}
                 />
@@ -576,6 +582,8 @@ function Switch({
 }
 
 const PHOTO_SIDE = 96;
+/** The kind's sign where there is no photo yet. */
+const PHOTO_SIGN = 40;
 
 const styles = StyleSheet.create({
   page: {
@@ -640,9 +648,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: color.surfaceRaised,
-  },
-  emoji: {
-    fontSize: fontSize.input * 2,
   },
   photoChoices: {
     flex: 1,

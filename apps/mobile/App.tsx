@@ -132,6 +132,7 @@ import { drawKindOf, figuresOf, shapeOfSport } from "./src/route/sportDraw";
 import { shapeAsked } from "./src/route/penUpShapes";
 import { DrawHint, drawMissing } from "./src/route/DrawHint";
 import { drawLabel, drawWhat } from "./src/route/drawLabel";
+import { DrawHero } from "./src/route/DrawHero";
 import { DrawButton, RouteChoice, RouteOutcome } from "./src/route/RoutePanel";
 import { averagePace } from "./src/route/runTime";
 import { WaitingShape } from "./src/route/ShapeGhost";
@@ -218,6 +219,10 @@ import { drawnOf, followedOf } from "./src/social/drawingRoute";
 import { useDrawingsDoor } from "./src/social/drawingsDoor";
 import { t } from "./src/i18n";
 import { color, statusBarStyle } from "./src/theme/tokens";
+import { OutingsPage } from "./src/sportmode/OutingsPage";
+import { OutingsToday } from "./src/sportmode/OutingsToday";
+import { outingActivityOf } from "./src/sportmode/sportMode";
+import { SportTabIcon } from "./src/sportmode/SportTabIcon";
 import { TrainingTabIcon } from "./src/trainingmode/TrainingTabIcon";
 import { TrainingTodayPage } from "./src/trainingmode/TrainingTodayPage";
 import { TrainingWorkoutsPage } from "./src/trainingmode/TrainingWorkoutsPage";
@@ -265,7 +270,9 @@ type Screen =
   | "skiResorts"
   // The page of the training mode (TASK-490, ADR-0398): «Workouts».
   | "trainingWorkouts"
-  | "trainingFood";
+  | "trainingFood"
+  // The page of the «Outings» mode (TASK-526, ADR-0421).
+  | "outings";
 
 /** The screens that are pages of the tab bar, in the order of their tabs
  * (TASK-367, ADR-0311): «Feed», «Draw», «Messages», «Explore», «Profile».
@@ -476,6 +483,8 @@ function MuW() {
   // «Messages» in the header instead of a tab.
   const mode = modeOf(barSport);
   const ownBar = mode !== "app";
+  // The sport of the «Outings» mode (TASK-526); null in any other.
+  const outingsActivity = mode === "outings" ? outingActivityOf(barSport) : null;
   const pages: readonly Screen[] = barPagesOf(barSport);
   useEffect(() => {
     void refreshGameCatalog(API_URL);
@@ -2210,6 +2219,17 @@ function MuW() {
                     }}
                     runLabel={withoutRouteLabel(sport)}
                     runIcon={withoutRouteIcon(sport)}
+                    // What is chosen, drawn, over «1 START» (TASK-523 part D).
+                    hero={
+                      <DrawHero
+                        kind={drawKind}
+                        activity={sportActivity}
+                        shape={shape}
+                        wordText={wordText}
+                        image={image.state}
+                        distanceM={distanceM}
+                      />
+                    }
                   >
                     <ImageEditsContext.Provider value={imageEdits}>
                       <RouteChoice
@@ -2433,6 +2453,46 @@ function MuW() {
                   render: () => <NutritionPage />,
                 },
               },
+              // The «Outings» mode's own pages (TASK-526 part A, ADR-0421):
+              // only while OUTINGS_ON puts a sport in it.
+              outings:
+                outingsActivity === null
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <SportTabIcon
+                            activity={outingsActivity}
+                            name="today"
+                            selected={selected}
+                          />
+                        ),
+                        render: () => (
+                          <OutingsToday
+                            activity={outingsActivity}
+                            onRecord={() => {
+                              Keyboard.dismiss();
+                              setScreen("run");
+                            }}
+                          />
+                        ),
+                      },
+                      outings: {
+                        title: t("Outings"),
+                        label: t("Outings"),
+                        face: (selected) => (
+                          <SportTabIcon
+                            activity={outingsActivity}
+                            name="outings"
+                            selected={selected}
+                          />
+                        ),
+                        lazy: true,
+                        render: () => <OutingsPage activity={outingsActivity} />,
+                      },
+                    },
             },
           )}
         />

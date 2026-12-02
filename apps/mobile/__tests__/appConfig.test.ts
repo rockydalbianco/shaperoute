@@ -1,4 +1,5 @@
 import { getConfig, type ConfigContext } from "expo/config";
+import fs from "fs";
 import path from "path";
 
 import appConfig from "../app.config";
@@ -49,7 +50,7 @@ it("loads app.config.ts with the Expo Go runtime and every plugin of app.json", 
   });
   expect(dynamicConfigPath).toMatch(/app\.config\.ts$/);
   // The store version (TASK-152) must not move Expo Go off its runtime.
-  expect(exp.version).toBe("1.2.0");
+  expect(exp.version).toBe("1.2.1");
   expect(exp.runtimeVersion).toBe("exposdk:57.0.0");
   expect(exp.runtimeVersion).toBe(appJson.expo.runtimeVersion);
   // iPhone only for the App Store (TASK-152): an iPad runs it as an iPhone app.
@@ -107,4 +108,15 @@ it("keeps the store texts within the App Store limits", () => {
       .map(([field, length]) => `${locale} ${field}: ${length}`),
   );
   expect(tooLong).toEqual([]);
+});
+
+it("lists store screenshots that are in the repo", () => {
+  // `eas metadata:push` uploads these files to App Store Connect (TASK-530
+  // part B): a path without its file stops the push half way.
+  const missing = Object.values(storeConfig.apple.info)
+    .flatMap((info) =>
+      "screenshots" in info ? Object.values(info.screenshots).flat() : [],
+    )
+    .filter((file) => !fs.existsSync(path.join(__dirname, "..", file)));
+  expect(missing).toEqual([]);
 });

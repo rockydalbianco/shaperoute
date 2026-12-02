@@ -6,6 +6,7 @@ campanella passa da 159 906 byte e 3 query a 13 byte e 1 query (database
 di prova); la riga dei «live» non chiede con l'app dietro. Resta l'OTA di
 produzione (Coordinatore, col sì dell'utente): fino ad allora i telefoni
 usano ancora la lista
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `feat/TASK-499-a-bell-unread-count` (A, server),
 poi `feat/TASK-499-b-bell-count-app` (B, app)
 **Dipende da**: TASK-367 parte C (la campanella, ADR-0311), TASK-468 (la

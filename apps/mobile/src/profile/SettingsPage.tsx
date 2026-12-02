@@ -20,6 +20,7 @@ import { PostLinksSetting } from "../settings/PostLinksSetting";
 import { SportSetting } from "../settings/SportSetting";
 import { StyleSetting } from "../settings/StyleSetting";
 import { ToneSetting } from "../settings/ToneSetting";
+import { TrackPhotosRow } from "../settings/TrackPhotosRow";
 import { UnitsSetting } from "../settings/UnitsSetting";
 import { Vo2MaxSetting } from "../settings/Vo2MaxSetting";
 import { InSettingsGroup, useSettingsGroup } from "../settings/settingsGroup";
@@ -171,6 +172,8 @@ export function SettingsPage({
             <Vo2MaxSetting account={account} />
             {/* Whether the links to one's posts work, kept by the API (TASK-455). */}
             <PostLinksSetting account={account} />
+            {/* Whether others may share a photo with one's track, kept by the API (TASK-525). */}
+            <TrackPhotosRow account={account} />
             {/* Whether a follow waits for a yes, kept by the API (TASK-459). */}
             <ApproveFollowersSetting account={account} />
             <ToneSetting />

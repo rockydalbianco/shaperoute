@@ -19,6 +19,9 @@ import androidx.health.services.client.pauseExercise
 import androidx.health.services.client.resumeExercise
 import androidx.health.services.client.startExercise
 import app.getmuw.wear.core.LatLon
+import app.getmuw.wear.core.TrackFixPoint
+import app.getmuw.wear.core.TrackLog
+import app.getmuw.wear.core.WatchTrack
 import app.getmuw.wear.core.WatchCommand
 import app.getmuw.wear.core.WatchRoute
 import app.getmuw.wear.core.WatchPaces
@@ -68,6 +71,15 @@ object WorkoutController {
     private var appContext: Context? = null
     private var route: WatchRoute? = null
 
+    /** The fixes and pauses of the workout, for the track to the phone (part B3). */
+    private var log = TrackLog()
+
+    /** When the clock first ran, milliseconds since 1970. */
+    private var startedAtMs = 0L
+
+    /** Milliseconds since 1970 now. */
+    private fun epochMs(): Long = System.currentTimeMillis()
+
     /** Health Services' calls, one after the other on the main thread. */
     private val scope = MainScope()
 
@@ -91,6 +103,7 @@ object WorkoutController {
         next.apply(WorkoutEvent.START, now())
         workout = next
         paces.clear()
+        log = TrackLog()
         state.value = WorkoutUi(
             phase = next.phase, sport = sport, countdown = COUNTDOWN_S, units = state.value.units,
         )
@@ -107,6 +120,7 @@ object WorkoutController {
                 countDown(left - 1)
             } else {
                 current.apply(WorkoutEvent.COUNTDOWN_DONE, now())
+                startedAtMs = epochMs()
                 state.value = state.value.copy(phase = current.phase, countdown = 0)
                 route?.let { followed -> appContext?.let { GuideSession.start(it, followed) } }
                 startExercise()
@@ -133,8 +147,8 @@ object WorkoutController {
                 add(DataType.HEART_RATE_BPM_STATS)
                 add(DataType.CALORIES_TOTAL)
                 if (sport.gps) add(DataType.DISTANCE_TOTAL)
-                // The fixes the guide follows (part B2).
-                if (sport.gps && route != null) add(DataType.LOCATION)
+                // The fixes the guide follows (part B2) and the track keeps (B3).
+                if (sport.gps) add(DataType.LOCATION)
             }.filter { it in supported }.toSet()
             val config = ExerciseConfig.builder(type)
                 .setDataTypes(wanted)
@@ -166,7 +180,13 @@ object WorkoutController {
                 }
             }
             when (command) {
+                WatchCommand.PAUSE -> log.pause(epochMs())
+                WatchCommand.RESUME -> log.resume(epochMs())
+                else -> Unit
+            }
+            when (command) {
                 WatchCommand.END -> {
+                    sendTrack(context)
                     GuideSession.stop()
                     context.stopService(Intent(context, WorkoutService::class.java))
                 }
@@ -180,6 +200,45 @@ object WorkoutController {
             }
         }
         state.value = state.value.copy(phase = current.phase, tick = state.value.tick + 1)
+    }
+
+    /** The units the runner chose on the phone (part A3): kept for the
+     * next workouts too. */
+    fun setUnits(units: WatchUnits) {
+        state.value = state.value.copy(units = units)
+    }
+
+    /** A fix of the running workout: kept for the track and, along a
+     * route, followed by the guide. From Health Services, or by hand in the
+     * debug build (TryFixReceiver). */
+    fun onFix(context: Context, fix: LatLon, bearingDeg: Double?, accuracyM: Double?, atMs: Long, altitudeM: Double? = null) {
+        if (workout?.phase != WorkoutPhase.RUNNING) return
+        log.add(TrackFixPoint(fix, atMs, accuracyM, altitudeM))
+        if (GuideSession.active) GuideSession.onFix(context, fix, bearingDeg, accuracyM, atMs.toDouble())
+    }
+
+    /** The finished workout to the phone, as the Apple Watch's file. */
+    private fun sendTrack(context: Context) {
+        val current = workout ?: return
+        val sport = state.value.sport ?: return
+        if (startedAtMs == 0L) return
+        val ui = state.value
+        val track = log.track(
+            activity = sport.activity,
+            startedAtMs = startedAtMs,
+            endedAtMs = epochMs(),
+            status = if (GuideSession.ui.value.screen.mode == app.getmuw.wear.core.guide.GuideScreen.Mode.ARRIVED) {
+                WatchTrack.Status.ARRIVED
+            } else {
+                WatchTrack.Status.STOPPED
+            },
+            route = route,
+            distanceM = ui.distanceM,
+            movingMs = current.movingMs(now()),
+            kcal = ui.kcal.takeIf { it > 0 },
+            heartAvgBpm = ui.heartAvgBpm,
+        )
+        PhoneLink.sendTrack(context, track)
     }
 
     /** The summary seen: ready for the next workout. */
@@ -211,19 +270,21 @@ object WorkoutController {
                 if (average > 0) next = next.copy(heartAvgBpm = Math.round(average).toInt())
             }
             state.value = next.copy(tick = next.tick + 1)
-            if (current.phase == WorkoutPhase.RUNNING && GuideSession.active && !GuideSession.fixesByHand) {
+            if (current.phase == WorkoutPhase.RUNNING && !GuideSession.fixesByHand) {
                 val context = appContext ?: return
+                // Health Services dates a point from the boot: to 1970 here.
+                val bootMs = epochMs() - SystemClock.elapsedRealtime()
                 for (point in metrics.getData(DataType.LOCATION)) {
                     val location: LocationData = point.value
                     val accuracy = (point.accuracy as? LocationAccuracy)?.horizontalPositionErrorMeters
-                    // Health Services gives -1 when the GPS has no course.
-                    val bearing = location.bearing.takeIf { it >= 0 }
-                    GuideSession.onFix(
+                    onFix(
                         context,
                         LatLon(location.latitude, location.longitude),
-                        bearing,
+                        // Health Services gives -1 when the GPS has no course.
+                        location.bearing.takeIf { it >= 0 },
                         accuracy?.takeIf { it > 0 },
-                        point.timeDurationFromBoot.toMillis().toDouble(),
+                        bootMs + point.timeDurationFromBoot.toMillis(),
+                        location.altitude.takeIf { it.isFinite() && it != -1.0 },
                     )
                 }
             }

@@ -760,6 +760,13 @@ Salute che non c'è. Le parti di «Nutrition» che entrano in `main` dopo
 l'accensione sono subito visibili: ognuna vuole le sue foto e il sì
 dell'utente prima del merge.
 
+**Aggiunta del 2026-12-02 — la frase su Salute resta**: in «How we
+calculate» il capoverso «Energy you use» finisce con «On days when Apple
+Health has your active energy, that number is used instead.». Con la
+lettura spenta non è ancora vero. Proposto all'utente di mostrarla solo
+nelle build che leggono Salute; ha scelto di **lasciarla** («lasciamola»):
+il testo approvato non cambia, e diventa vero con la parte C2b.
+
 ## ADR-0424, aggiunta B — I riquadri di «Data» nella Live Activity, anche senza percorso
 
 **Stato**: Proposta · 2026-12-02 · TASK-528 parte B. Scelte di prodotto

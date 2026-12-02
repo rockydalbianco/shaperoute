@@ -5,6 +5,7 @@ import {
   linkOn,
   WATCH_EVENTS,
   WATCH_NATIVE_MODULE,
+  WEAR_NATIVE_MODULE,
   type WatchEmitter,
   type WatchNative,
 } from "./watchLink";
@@ -195,8 +196,36 @@ describe("watchLink in an app with and without the native module", () => {
     expect(loadLink(null)).toBeNull();
   });
 
-  test("on Android there is no link", () => {
+  test("on Android without the Wear OS module (every build before the Wear one) there is no link", () => {
+    // Even with Apple's module there, as before TASK-527 A3.
     expect(loadLink(fakeNative().native, "android")).toBeNull();
+  });
+
+  test("on Android with the Wear OS module the link sends and listens through it", async () => {
+    const { native, emitter, emit } = fakeNative();
+    // An Expo module sends its own events.
+    const wear = { ...native, addListener: emitter.addListener };
+    let made: ReturnType<typeof import("./watchLink").watchLink> | undefined;
+    jest.isolateModules(() => {
+      jest.doMock("expo", () => ({
+        requireOptionalNativeModule: (name: string) => (name === WEAR_NATIVE_MODULE ? wear : null),
+      }));
+      const reactNative =
+        jest.requireActual<typeof import("react-native")>("react-native");
+      jest.replaceProperty(reactNative.Platform, "OS", "android");
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { watchLink } = require("./watchLink") as typeof import("./watchLink");
+      made = watchLink();
+    });
+    jest.dontMock("expo");
+    expect(made).not.toBeNull();
+    made?.transfer({ type: "settings", units: "km", at: 1 });
+    await settle();
+    expect(wear.transferUserInfo).toHaveBeenCalledTimes(1);
+    const heard: unknown[] = [];
+    made?.listen((message) => heard.push(message));
+    emit(WATCH_EVENTS.message, { v: 1, type: "heartRate", bpm: 150, at: 7 });
+    expect(heard).toEqual([{ type: "heartRate", bpm: 150, at: 7 }]);
   });
 
   test("with it the link sends through the module", async () => {

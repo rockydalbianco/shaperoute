@@ -1,6 +1,6 @@
 # TASK-495 — I gruppi per uscire insieme («Groups»)
 
-**Stato**: In corso (0, A, A2, B e privacy in `main`; A3 #1629; poi C, D, E)
+**Stato**: In corso (0, A, A2, A3, B, C1, C2, D e privacy in `main`; E: parte 0 il 2026-12-02, poi E1, privacy, E2)
 **Fase**: 5 · **Branch**: una PR per parte; la parte 0 è
 `docs/TASK-495-groups`
 **Dipende da**: TASK-309 (le corse di gruppo, `EVENTI.md`, ADR-0269),
@@ -104,7 +104,150 @@ mergia.
   dell'OTA che accende i gruppi.
 - **E — Chat di gruppo**: una conversazione per gruppo, testo e foto,
   filtro dei testi su ogni messaggio, segnalazione del messaggio, l'admin
-  cancella. Il disegno preciso si scrive qui quando parte.
+  cancella. Il disegno è nella sezione «Parte E» qui sotto (parte 0 del
+  2026-12-02).
+
+## Parte E — la chat del gruppo (parte 0, 2026-12-02)
+
+Parte 0 di E data dal Coordinatore (fork 3) il 2026-12-02: solo documenti e
+domande all'utente. Le regole fisse sono in `GRUPPI.md` §14 (testo e foto,
+filtro dei testi su ogni messaggio, segnalazione, l'admin cancella); le
+domande di prodotto sono in fondo a questa sezione, una alla volta, ognuna
+con la sua proposta.
+
+### Com'è la chat di oggi (TASK-319, 353, 458, 498)
+
+- È fatta per **due persone**: `conversations` ha `low_id`/`high_id` con
+  `UNIQUE` e `CHECK(low_id < high_id)`, `conversation_members` ha
+  `other_id` con `UNIQUE(user_id, other_id)` (migrazione `0033`); in
+  `messages.py` chi vede che cosa (`SEEN`, `UNREAD`, `_box`) passa da
+  `other_id`; le richieste (`_state`) sono un discorso a due.
+- Si legge a polling, mai WebSocket (ADR-0279): la prima pagina porta
+  `latest`, `?after=<latest>` dà solo i nuovi (`MessageNews`, TASK-498);
+  nell'app `conversationReading.ts` tiene il ritmo 5 s → 15 s → 30 s e la
+  pagina intera una volta al minuto. Nessuna ricevuta di lettura.
+- Le foto si caricano prima (`POST /me/message-media`, JPEG rifatto a
+  1080 px senza EXIF) e si legano al messaggio con `media_id`
+  (`message_media.message_id`); limiti 100 foto al giorno, 10 GB in tutto,
+  i caricamenti mai mandati se ne vanno dopo un'ora.
+- Il filtro dei testi (TASK-213) guarda solo il primo messaggio di una
+  richiesta. Un messaggio si segnala già (tipo `message`); «Hide it from
+  everyone else» lo nasconde all'altro. Cancella solo chi l'ha scritto, per
+  tutti e due. Push `message` a ogni messaggio, senza «Mute».
+- `ConversationScreen.tsx` (1348 righe) ha dentro una persona sola: la
+  testata con la sua foto, le bolle «mie» e «sue» senza nome, il piede delle
+  richieste.
+
+### Il disegno (scelte tecniche dell'agente, su delega dell'utente)
+
+**Tabelle nuove accanto a quelle di oggi, non una chat a N persone.**
+Allargare `conversations` a più persone cambierebbe le regole della chat a
+due (vincoli, `other_id`, richieste) e un contratto che l'app di oggi usa;
+la chat del gruppo prende invece le regole che il gruppo ha già (membri,
+ruoli, blocchi con l'admin, `hidden_at`). Si riusano i pezzi senza persona
+dentro: il caricamento delle foto, il filtro, il ritmo di lettura,
+`latest`/`?after=`, le bolle delle foto e il visore.
+
+Migrazione (numero dal Coordinatore con la lista dei file della parte E1,
+oggi la prima libera è la `0094`):
+
+```
+group_messages
+  id           uuid, primaria
+  group_id     → groups ON DELETE CASCADE
+  sender_id    → users ON DELETE CASCADE
+  text         text, al più 1000, vuoto solo con una foto
+  attachment   'photo' o NULL
+  created_at, hidden_at
+  indice (group_id, created_at, id), indice (sender_id)
+
+group_members, in più:
+  chat_read_at timestamptz   — fin dove ha letto, per i non letti
+
+message_media, in più:
+  group_message_id → group_messages ON DELETE CASCADE, UNIQUE
+  CHECK (message_id IS NULL OR group_message_id IS NULL)
+
+reports_kind_check: anche 'group_message'
+```
+
+API (un modulo nuovo `group_chat.py`, montato in `app.py`):
+
+| Metodo e percorso | Cosa fa |
+|---|---|
+| `GET /groups/{id}/messages` | la pagina, dalla più nuova, `cursor`, `latest`; con `?after=<latest>` solo i nuovi, come `MessageNews`; solo i messaggi da quando chi legge è entrato (scelta E2) |
+| `POST /groups/{id}/messages` | `{ text, attachment: { media_id } }`; il filtro dei testi su **ogni** testo (422 `comment_rejected`); 20 al minuto per account |
+| `PUT /groups/{id}/messages/read` | `chat_read_at` a ora |
+| `DELETE /group-messages/{id}` | chi l'ha scritto, l'admin e i co-admin (scelta E4); sparisce per tutti |
+| `GET /me/group-chats` | le chat dei miei gruppi per la scheda «Messages»: gruppo, ultimo messaggio, non letti (al più 10, come ADR-0305) |
+| `GET /me/conversations/unread` | **in più** il campo `groups` (quante chat di gruppo hanno non letti), per il bollino; l'app di oggi lo ignora |
+
+- **Chi legge e scrive**: solo i membri (`member_sql`); per gli altri 404
+  come un gruppo che non c'è, anche per chi è lontano dall'admin
+  (`seen_sql`). Chi esce o è rimosso non legge più; i suoi messaggi restano
+  col suo nome.
+- **Blocchi fra due membri**: i messaggi dell'uno non si vedono all'altro,
+  nei due sensi (`apart_sql`), come nelle uscite (`GRUPPI.md` §10).
+- **Segnalare**: `POST /reports` col tipo `group_message`, solo un membro e
+  mai il proprio; l'email porta «Hide it from everyone else», che mette
+  `hidden_at`: il messaggio lo vede solo chi l'ha scritto, come oggi.
+- **Foto**: lo stesso `POST /me/message-media` di oggi; `stored()` di
+  `message_media.py` le dà anche a un membro del gruppo del messaggio (non
+  lontano da chi l'ha scritto, messaggio non nascosto); il giro orario dei
+  caricamenti mai mandati guarda le due colonne. Niente video, disegni,
+  post o live: testo e foto come dice `GRUPPI.md` §14.
+- **Push**: un tipo nuovo `group_message` con `{ kind, group_id }`, che apre
+  la chat; al più una ogni 5 minuti per gruppo e persona finché non legge
+  (`chat_read_at`); «Push notifications», blocchi e «Mute» del gruppo la
+  zittiscono (scelta E3). Mai nell'email del giorno.
+- **Account cancellato**: i suoi messaggi e le sue foto se ne vanno
+  (`ON DELETE CASCADE`), come nella chat di oggi. **Gruppo cancellato**:
+  tutta la chat con lui.
+- Nessuna dipendenza nuova, nessun modulo nativo: la parte E esce con un
+  OTA dopo il passo server della migrazione.
+
+App (parte E2, dopo E1 in `main`):
+
+- una pagina nuova `src/groups/GroupChat.tsx`: testata con la foto e il
+  nome del gruppo (un tocco apre la pagina del gruppo), bolle con il nome
+  e la foto piccola di chi scrive sopra le bolle degli altri, le mie in
+  giallo (ADR-0403), «+» con la sola foto (`AttachButton` con `kinds`), il
+  tocco lungo con «Delete» (mio, o di tutti per admin e co-admin) e
+  «Report» (degli altri); il ritmo e i riduttori di
+  `conversationReading.ts`; `src/groups/groupChatApi.ts` nuovo;
+- il bottone «Chat» nella pagina del gruppo e la chat del gruppo nella
+  scheda «Messages» con il bollino (scelta E1), la push che apre la chat in
+  `notificationTap.ts`, i testi nelle cinque lingue.
+
+### Le parti di E
+
+- **E0** — questa PR di documenti (questo file, `GRUPPI.md`, la
+  precisazione E di ADR-0402).
+- **E1** — API e migrazione, con i test; poi il passo server del
+  Coordinatore col sì dell'utente.
+- **Privacy** — la frase della chat di gruppo nelle cinque lingue, col sì
+  dell'utente, in una PR a parte, online **prima dell'OTA** di E2.
+- **E2** — l'app.
+
+### Le scelte dell'utente (2026-12-02, una domanda alla volta)
+
+L'utente ha detto sì alla proposta di ognuna delle quattro domande:
+
+- **E1 · Dove si apre la chat** — un bottone «Chat» nella pagina del
+  gruppo, per i membri, e la chat del gruppo anche nella scheda
+  «Messages», in mezzo alle conversazioni, con la foto del gruppo; i non
+  letti nel bollino come oggi.
+- **E2 · Cosa vede chi entra** — i messaggi da quando è entrato
+  (`group_members.joined_at`), non quelli di prima; chi è rimosso e rientra
+  riparte da quando rientra.
+- **E3 · Le notifiche** — una push «{name} in {group}: {text}», al più una
+  ogni 5 minuti per gruppo e persona finché non apre la chat; «Mute» del
+  gruppo zittisce anche la chat (prima zittiva solo `group_outing_new`).
+- **E4 · Chi cancella** — ognuno i suoi messaggi, admin e co-admin quelli
+  di tutti; il messaggio sparisce per tutti, senza segnaposto.
+
+I testi esatti (push, bottoni, pagina) e la frase della privacy si
+approvano con l'utente nella parte E2 e nella PR della privacy.
 
 ## Criteri di accettazione
 
@@ -212,7 +355,39 @@ apps/mobile/App.tsx                                    useRecordAsked (sei righe
 docs/GRUPPI.md, questo file                            (PR di soli documenti)
 ```
 `MapView.tsx` e `mapPage.ts` non cambiano: il ritrovo usa il modo `picking`
-che c'è già (scelta dell'utente del 2026-11-28). Parte E: dopo.
+che c'è già (scelta dell'utente del 2026-11-28).
+
+Parte E0 (documenti, questa PR):
+```
+docs/tasks/TASK-495.md   (la sezione «Parte E», le liste, il registro)
+docs/GRUPPI.md           (§8 la push della chat e «Mute», §11 la privacy, §14 la chat)
+docs/DECISIONS.md        (ADR-0402, precisazione E: la riga nell'Indice e la voce)
+```
+
+Parte E1 (API e migrazione; lista mandata al Coordinatore il 2026-12-02,
+da approvare; il numero della migrazione lo dà lui):
+```
+services/api/migrations/0094_group_chat.sql          (nuovo: group_messages, chat_read_at, message_media.group_message_id, reports_kind_check)
+services/api/shaperoute_api/group_chat.py            (nuovo: le cinque rotte, chi legge, il filtro, la push rada)
+services/api/shaperoute_api/app.py                   (install_group_chat)
+services/api/shaperoute_api/message_media.py         (stored() per i membri del gruppo, i giri orari guardano le due colonne)
+services/api/shaperoute_api/messages.py              (GET /me/conversations/unread: il campo groups, aggiunto)
+services/api/shaperoute_api/push.py                  (Kind group_message, i testi, fuori dall'email del giorno)
+services/api/shaperoute_api/moderation.py, report_email.py   (il tipo group_message)
+services/api/tests/test_group_chat.py                (nuovo), test_moderation.py
+packages/shared-types/src/groupChat.ts               (nuovo), src/index.ts (export, REPORT_KINDS, ConversationsUnread.groups)
+packages/shared-types/fixtures/group-chat*.json      (nuove), conversations-unread.json (il campo groups)
+packages/shared-types/test/groupChat.test.ts         (nuovo), moderation.test.ts
+docs/API.md («Group chat»), docs/DATABASE.md         (PR di soli documenti)
+```
+
+Parte E2 (l'app, dopo E1 in `main`; lista da confermare al Coordinatore
+prima del codice, qui solo come stima): `src/groups/GroupChat.tsx` e
+`groupChatApi.ts` (nuovi, coi test), `src/groups/GroupPage.tsx` (+test, il
+bottone «Chat»), `src/messages/ConversationList.tsx` (+test, le chat dei
+gruppi), `src/messages/messagesDoor.ts` (il bollino), `src/api/messages.ts`
+(il tipo dei non letti), `src/notifications/notificationTap.ts` (+test),
+`src/i18n/{de,es,fr,it}.ts`.
 
 ## Fuori scope
 
@@ -345,3 +520,11 @@ restano come in `EVENTI.md`.
   pagina del gruppo con le uscite, «New outing» con e senza percorso, il
   ritrovo sulla mappa, «Start» di un'uscita senza percorso). Poi E (la
   chat del gruppo).
+- 2026-12-02 · **parte 0 di E** (la chat del gruppo), data dal
+  Coordinatore: il disegno nella sezione «Parte E» (tabelle nuove accanto
+  alla chat a due, riuso di foto, filtro, ritmo e `latest`/`?after=`) e le
+  **quattro scelte dell'utente**, tutte sulla proposta: «Chat» nella pagina
+  e nella scheda «Messages»; i messaggi da quando si entra; push rade
+  (una ogni 5 minuti per gruppo) e «Mute» anche per la chat; cancellano
+  l'autore, l'admin e i co-admin, senza segnaposto. Lista della parte E1
+  mandata al Coordinatore con la richiesta del numero della migrazione.

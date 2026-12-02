@@ -651,8 +651,46 @@ lasciando le righe d'indice.
 - ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
 - ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
 - ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
+- ADR-0402, precisazione E — La chat del gruppo in tabelle sue accanto alla chat a due (`group_messages`, `chat_read_at`, `message_media.group_message_id`), letta come quella a due con `latest`/`?after=`; solo i membri, i messaggi da quando si entra, il filtro su ogni testo, push rade e «Mute», cancellano autore, admin e co-admin · 2026-12-02 · Proposta
 
 ## Voci nuove
+
+## ADR-0402, precisazione E — La chat del gruppo in tabelle sue, letta come la chat a due
+
+**Stato**: Proposta · 2026-12-02 · TASK-495 parte 0 di E. Le regole di
+`GRUPPI.md` §15 sono scelte dell'utente del 2026-12-02; il disegno tecnico
+è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: la chat di oggi (ADR-0279) è fatta per due persone:
+`conversations` con `low_id`/`high_id` unici, `conversation_members` con
+`other_id`, le richieste a due, `SEEN`/`UNREAD` che passano dall'altro. La
+chat del gruppo vuole invece le regole del gruppo: i membri, i ruoli, i
+blocchi con l'admin, `hidden_at`.
+
+**Decisione** (`tasks/TASK-495.md`, «Parte E»):
+- tabelle nuove accanto a quelle di oggi: `group_messages`,
+  `group_members.chat_read_at`, `message_media.group_message_id` (con il
+  `CHECK` che un file sia di un messaggio solo), `group_message` fra i
+  tipi delle segnalazioni; un modulo nuovo `group_chat.py`;
+- si riusano i pezzi senza persona dentro: il caricamento delle foto di
+  `POST /me/message-media`, il filtro dei testi (qui su **ogni** testo),
+  `latest`/`?after=` e il ritmo 5/15/30 s di TASK-498, le bolle delle foto
+  e il visore nell'app;
+- i messaggi si leggono da `group_members.joined_at` in poi; un blocco fra
+  due membri toglie i messaggi dell'uno all'altro;
+- la push `group_message` al più una ogni 5 minuti per gruppo e persona
+  finché non legge; `muted` del gruppo la zittisce; fuori dall'email del
+  giorno;
+- il bollino: un campo `groups` in più in `GET /me/conversations/unread`,
+  che l'app di prima ignora, invece di una seconda richiesta al minuto.
+
+**Alternative scartate**: allargare `conversations` a N persone (cambia i
+vincoli e un contratto che l'app di oggi usa, e mescola le richieste a due
+con le regole del gruppo); WebSocket (ADR-0279 resta).
+
+**Conseguenze**: una migrazione (numero dal Coordinatore) e un passo
+server prima dell'OTA dell'app; la chat a due non cambia; una frase nuova
+della privacy, online prima dell'OTA.
 
 ## ADR-0424, aggiunta B — I riquadri di «Data» nella Live Activity, anche senza percorso
 

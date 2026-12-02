@@ -3953,8 +3953,9 @@ export const DE: Table = {
   "Accept invite": "Einladung annehmen",
   Unmute: "Wieder laut",
   Mute: "Stummschalten",
-  "Mute only stops the news of new outings.":
-    "Stummschalten stoppt nur die Hinweise auf neue Ausflüge.",
+  Chat: "Chat",
+  "Mute stops the news of new outings and of the chat.":
+    "Stummschalten stoppt die Hinweise auf neue Ausflüge und aus dem Chat.",
   "Requests ({count})": "Anfragen ({count})",
   "Next outings": "Nächste Ausflüge",
   "No outings yet.": "Noch keine Ausflüge.",
@@ -4263,4 +4264,13 @@ export const DE: Table = {
   "Outings mode": "Touren-Modus",
   "Turns MuW into your outings app": "Macht MuW zu deiner Touren-App",
   "Top@@outing": "Max. Höhe",
+
+  // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
+  "Opens the group's page": "Öffnet die Seite der Gruppe",
+  "No messages yet. Say hi to the group.":
+    "Noch keine Nachrichten. Sag der Gruppe Hallo.",
+  "Write to the group…": "Schreib der Gruppe…",
+  "Delete this message for everyone?": "Diese Nachricht für alle löschen?",
+  "This chat is only for the group's members.":
+    "Dieser Chat ist nur für die Mitglieder der Gruppe.",
 };

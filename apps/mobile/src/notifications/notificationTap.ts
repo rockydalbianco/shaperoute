@@ -35,6 +35,8 @@ export type TapTarget =
   /** A request to join, a request accepted, an invite (TASK-495 part B):
    * the group's page. */
   | { kind: "group"; id: string }
+  /** A message in a group's chat (TASK-495 part E): the chat. */
+  | { kind: "group_chat"; id: string }
   /** An item of one's gear past its limit (TASK-486 part G): the item. */
   | { kind: "gear"; id: string };
 
@@ -113,6 +115,10 @@ export function tapTarget(data: unknown): TapTarget | null {
   if (kind !== null && (GROUP_KINDS as readonly string[]).includes(kind)) {
     const group = field(data, "group_id");
     return group !== null && ID.test(group) ? { kind: "group", id: group } : null;
+  }
+  if (kind === "group_message") {
+    const group = field(data, "group_id");
+    return group !== null && ID.test(group) ? { kind: "group_chat", id: group } : null;
   }
   if (kind === "gear_limit") {
     const gear = field(data, "gear_id");

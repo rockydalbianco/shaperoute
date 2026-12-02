@@ -46,7 +46,8 @@ export type MessagesDoor = {
   /**
    * Conversations with news and requests waiting; null until the API has
    * said, and for good with an API older than the messages: then the app
-   * shows no «Messages».
+   * shows no «Messages». `unread` counts the chats of one's groups with
+   * news too (TASK-495 part E): they are in the same list.
    */
   unread: ConversationsUnread | null;
   /** Something read, accepted or deleted: the numbers are asked again. */
@@ -108,6 +109,13 @@ type Options = {
   everyMs?: number;
 };
 
+/** The numbers as the red number of «Messages» counts them: a group's chat
+ * with news (`groups`, TASK-495 part E) is one more conversation to read. */
+export function withGroups(unread: ConversationsUnread): ConversationsUnread {
+  const groups = unread.groups ?? 0;
+  return groups === 0 ? unread : { ...unread, unread: unread.unread + groups };
+}
+
 /** The numbers of one account: another token's are nobody's. */
 type Held = { token: string; unread: ConversationsUnread };
 
@@ -147,7 +155,7 @@ export function useMessagesOf(
           return;
         }
         if (outcome.kind === "ok") {
-          setHeld({ token, unread: outcome.value });
+          setHeld({ token, unread: withGroups(outcome.value) });
         } else if (outcome.kind === "api_error" && outcome.code === "http_error") {
           off.current = token;
         } else if (sessionEnded(outcome)) {

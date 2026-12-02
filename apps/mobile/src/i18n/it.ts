@@ -3918,8 +3918,9 @@ export const IT: Table = {
   "Accept invite": "Accetta l'invito",
   Unmute: "Riattiva",
   Mute: "Silenzia",
-  "Mute only stops the news of new outings.":
-    "Silenzia ferma solo gli avvisi delle nuove uscite.",
+  Chat: "Chat",
+  "Mute stops the news of new outings and of the chat.":
+    "Silenzia ferma gli avvisi delle nuove uscite e della chat.",
   "Requests ({count})": "Richieste ({count})",
   "Next outings": "Prossime uscite",
   "No outings yet.": "Ancora nessuna uscita.",
@@ -4228,4 +4229,12 @@ export const IT: Table = {
   "Outings mode": "Modalità uscite",
   "Turns MuW into your outings app": "Trasforma MuW nella tua app per le uscite",
   "Top@@outing": "Quota max",
+
+  // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
+  "Opens the group's page": "Apre la pagina del gruppo",
+  "No messages yet. Say hi to the group.": "Ancora nessun messaggio. Saluta il gruppo.",
+  "Write to the group…": "Scrivi al gruppo…",
+  "Delete this message for everyone?": "Eliminare questo messaggio per tutti?",
+  "This chat is only for the group's members.":
+    "Questa chat è solo per i membri del gruppo.",
 };

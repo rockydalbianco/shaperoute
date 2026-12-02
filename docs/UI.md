@@ -4839,7 +4839,7 @@ mostra le lettere unite da linee dritte sulla base.
   schermo: il nome dell'esercizio a ogni cambio, «Switch sides», e i
   secondi che restano ogni dieci; la figura non è un elemento. Nessuna
   dipendenza nuova; disegni, nomi e testi sono nostri, non di bEND.
-- **La home dello stretching** (TASK-520 parti D1 e D2, ADR-0415; schizzo
+- **La home dello stretching** (TASK-520 parti D1, D2 e G, ADR-0415; schizzo
   approvato dall'utente il 2026-11-27): in «Draw», con lo sport
   «Stretching», al posto delle tre routine di prima
   (`src/stretch/StretchHome.tsx`). Dall'alto:
@@ -4855,6 +4855,12 @@ mostra le lettere unite da linee dritte sulla base.
     ore («After your activity today»); «Bedtime» dalle 21 alle 4; «Morning»
     dalle 4 alle 10; «Desk break» nei giorni feriali fino alle 18;
     altrimenti «Full body». Il giallo sta solo su «Start».
+  - **Le scorciatoie ai gruppi** (parte G, 2026-12-02; posto scelto
+    dall'utente: sotto «Today»): una fila di cinque pastiglie che scorre di
+    lato, Body · Moments · Sports · Intimacy · More, ognuna col pallino del
+    colore del suo gruppo e il suo nome. Un tocco fa scorrere la pagina di
+    «Draw» fino al titolo di quel gruppo; con «Reduce Motion» ci va subito.
+    L'ultimo gruppo, «More», si ferma alla fine della pagina.
   - **I cinque gruppi**, ognuno col suo colore (`color.stretch`) nel titolo
     e in un alone dietro la figura: **Body** («12 areas») e **More**
     («Goals and gentle starts») a tre colonne; **Moments** («7 moments») in

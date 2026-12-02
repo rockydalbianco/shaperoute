@@ -657,6 +657,7 @@ lasciando le righe d'indice.
 - ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
 - ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
+- ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
 
 ## Voci nuove
 
@@ -688,6 +689,41 @@ ripensamento di tutta «Poster and video» è invece TASK-529 (ADR-0425).
 **Conseguenze**: tre testi in più («Photo», «Sticker», il suggerimento di
 «Copy»), tradotti dall'agente e visti dall'utente nelle schermate. Nessuna
 dipendenza, nessuna build nativa.
+
+## ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi: il salto chiesto allo scorrimento di «Draw»
+
+**Stato**: Attiva · 2026-12-02 · TASK-520 parte G. Aggiunta ad ADR-0415,
+che resta com'è. **Scelta dell'utente**: la fila sta sotto «Today», come
+nello schizzo approvato, non in cima a tutto («Sotto «Today»»,
+2026-12-02). **Decise dall'agente su delega dell'utente** le scelte
+tecniche qui sotto. Codice: #1823.
+
+**Contesto**: lo schizzo approvato il 2026-11-27 ha una fila di
+scorciatoie ai cinque gruppi; il codice non l'aveva. La home dello
+stretching non scorre da sé: sta dentro la pagina di «Draw»
+(`screens/ChooseScreen.tsx`), un file che passa per molte mani.
+
+**Decisione**:
+
+1. **`ChooseScreen` non si tocca.** La pagina di «Draw» è già un
+   `TourScrollView`, che tiene sé stesso e di quanto è scorso in
+   `TourScrollContext` per il tour del primo avvio (TASK-266). La home lo
+   legge da lì; `stretch/groupJump.ts` misura sullo schermo il titolo del
+   gruppo e il bordo alto della pagina e la fa scorrere fin lì, con 16
+   punti d'aria sopra. Fuori da una pagina che scorre non fa niente.
+2. **La fila sta in `StretchHome.tsx`**, che è già nel registro delle file
+   che scorrono di lato (`tabs/TabSwipeOwners.test.ts`): nessun file
+   nuovo da registrare. Entra insieme a «Today».
+3. **Nessun testo e nessun token nuovo**: i nomi sono i titoli dei gruppi,
+   approvati anche per le scorciatoie; il pallino prende `color.stretch`.
+   Il colore non è l'unico segno: ogni pastiglia ha il suo nome ed è un
+   pulsante per i lettori di schermo.
+4. Con «Reduce Motion» la pagina va al gruppo senza scivolare.
+
+**Conseguenze**: l'ultimo gruppo, «More», non arriva in cima: la pagina
+finisce prima, ed è giusto così. Se un giorno la home esce da «Draw», le
+serve attorno un `TourScrollView` (o il suo contesto) perché le
+scorciatoie funzionino.
 
 ## ADR-0397, precisazione 10 — «Fotografa il cibo»: il modello propone cibi e grammi, l'app calcola, l'utente conferma
 

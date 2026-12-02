@@ -185,9 +185,12 @@ describe("watchLink in an app with and without the native module", () => {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { watchLink } = require("./watchLink") as typeof import("./watchLink");
       made = watchLink();
-      // Made once: the module is not looked for again.
+      // Made once: the module is not looked for again. (On Android, loading
+      // expo to look for the Wear OS module looks up its own modules.)
       expect(watchLink()).toBe(made);
-      expect(get.mock.calls.length).toBeLessThanOrEqual(1);
+      expect(
+        get.mock.calls.filter(([name]) => name === WATCH_NATIVE_MODULE).length,
+      ).toBeLessThanOrEqual(1);
     });
     return made;
   }
@@ -208,7 +211,8 @@ describe("watchLink in an app with and without the native module", () => {
     let made: ReturnType<typeof import("./watchLink").watchLink> | undefined;
     jest.isolateModules(() => {
       jest.doMock("expo", () => ({
-        requireOptionalNativeModule: (name: string) => (name === WEAR_NATIVE_MODULE ? wear : null),
+        requireOptionalNativeModule: (name: string) =>
+          name === WEAR_NATIVE_MODULE ? wear : null,
       }));
       const reactNative =
         jest.requireActual<typeof import("react-native")>("react-native");

@@ -1,4 +1,3 @@
-import { requireOptionalNativeModule } from "expo";
 import {
   type EmitterSubscription,
   NativeEventEmitter,
@@ -247,7 +246,12 @@ function watchNative(): { native: WatchNative; emitter: WatchEmitter } | null {
     const wear = wearNative();
     return wear === null
       ? null
-      : { native: wear, emitter: { addListener: (event, listener) => wear.addListener(event, listener) } };
+      : {
+          native: wear,
+          emitter: {
+            addListener: (event, listener) => wear.addListener(event, listener),
+          },
+        };
   }
   if (Platform.OS !== "ios") {
     return null;
@@ -263,14 +267,18 @@ function watchNative(): { native: WatchNative; emitter: WatchEmitter } | null {
   }
   const events = new NativeEventEmitter(native as unknown as NativeModule);
   const emitter: WatchEmitter = {
-    addListener: (event, listener): EmitterSubscription => events.addListener(event, listener),
+    addListener: (event, listener): EmitterSubscription =>
+      events.addListener(event, listener),
   };
   return { native, emitter };
 }
 
-/** The Wear OS module on Android; null in a build without it. */
+/** The Wear OS module on Android; null in a build without it. `expo` is
+ * loaded here, on Android only, so that the iPhone's link loads as before. */
 function wearNative(): WearNative | null {
   try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { requireOptionalNativeModule } = require("expo") as typeof import("expo");
     return requireOptionalNativeModule<WearNative>(WEAR_NATIVE_MODULE);
   } catch {
     return null;

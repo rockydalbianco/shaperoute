@@ -79,10 +79,13 @@ def test_out_and_back_on_the_two_pavements_is_a_whisker() -> None:
     assert not clean(PAVEMENTS)
 
 
-def test_a_whisker_counts_once() -> None:
-    """The two pavements close a small loop too: each metre counts once."""
+def test_a_turn_back_onto_the_other_pavement_counts_twice() -> None:
+    """Out on one pavement and back on the other is drawn twice and closes
+    a small loop: both count, as in the measure the user chose on."""
     assert loop_share(PAVEMENTS) > 0.0
-    assert whisker_share(PAVEMENTS) == pytest.approx(200 / 1820, abs=0.02)
+    assert whisker_share(PAVEMENTS) == pytest.approx(
+        drawn_twice_share(PAVEMENTS) + loop_share(PAVEMENTS)
+    )
 
 
 def test_a_small_loop_is_a_whisker() -> None:
@@ -96,7 +99,7 @@ def test_what_the_shape_draws_itself_is_not_a_whisker() -> None:
     # The pavements drawn by the shape too (a stroke out and back): nothing.
     assert whisker_share(PAVEMENTS, PAVEMENTS) == 0.0
     assert whisker_share(PAVEMENTS, SQUARE) == pytest.approx(
-        max(drawn_twice_share(PAVEMENTS), loop_share(PAVEMENTS)), abs=0.02
+        drawn_twice_share(PAVEMENTS) + loop_share(PAVEMENTS)
     )
     # Never below 0: a route cleaner than its shape.
     assert whisker_share(SQUARE, PAVEMENTS) == 0.0
@@ -132,9 +135,10 @@ def test_a_clean_route_goes_first_and_one_point_a_percent() -> None:
 
 
 def test_a_route_with_few_whiskers_and_more_alike_still_wins() -> None:
-    """1% of whiskers costs 1 point: 0.98 with 11% of whiskers is 0.87, more
-    than the clean 0.85."""
-    tried = _tried(_result(PAVEMENTS, 0.98, "heart"), _result(SQUARE, 0.85, "heart"))
+    """1% of whiskers costs 1 point: a route as many points more alike than
+    the clean one as its whiskers, and 2 more, goes first."""
+    alike = 0.85 + whisker_share(LOOP) + 0.02
+    tried = _tried(_result(LOOP, alike, "heart"), _result(SQUARE, 0.85, "heart"))
     assert _choose_clean(tried, 1600.0) == 0
 
 

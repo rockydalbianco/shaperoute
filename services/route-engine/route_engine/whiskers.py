@@ -6,8 +6,10 @@ and back on the other, out along a street and back along the parallel
 one, and small loops, like the way to a nearby start and back by another
 street. Here a whisker is any stretch of the route drawn close to another
 stretch of it (validation.retraced, the visual retrace of §6), and any
-small loop the route closes on itself; less what the shape itself draws
-that way (the notch and the tip of a heart, the strokes of a butterfly).
+small loop the route closes on itself, the two added up (a turn back
+onto the other pavement is both, and counts in both: the measure the
+user's choices were made on); less what the shape itself draws that way
+(the notch and the tip of a heart, the strokes of a butterfly).
 
 A route is clean with whiskers up to CLEAN_SHARE of its length. For the
 shapes that weigh their whiskers (optimizer.W_DOUBLED) a clean route is
@@ -23,16 +25,16 @@ from collections.abc import Sequence
 import numpy as np
 
 from route_engine.geo import LatLon, latlon_to_local_array
-from route_engine.validation import RETRACE_STEP_M, retraced
+from route_engine.validation import retraced
 
 # The user's choices (TASK-447 part 0, 2026-12-02).
 CLEAN_SHARE = 0.03  # a route with whiskers up to this share is clean
 CLEAN_FLOOR = 0.85  # a clean route goes first only this alike or more
 # Small loops: the route comes back within LOOP_NEAR_M of a point it
-# passed LOOP_MIN_M to LOOP_MAX_M before, on the samples of
-# validation.retraced. Under LOOP_MIN_M it is a corner; the whole route
-# closing at its start is not a loop.
-LOOP_STEP_M = RETRACE_STEP_M
+# passed LOOP_MIN_M to LOOP_MAX_M before, on samples LOOP_STEP_M apart.
+# Under LOOP_MIN_M it is a corner; the whole route closing at its start is
+# not a loop.
+LOOP_STEP_M = 5.0
 LOOP_NEAR_M = 15.0
 LOOP_MIN_M = 60.0
 LOOP_MAX_M = 400.0
@@ -100,11 +102,8 @@ def loop_share(points: Sequence[LatLon]) -> float:
 
 def raw_share(points: Sequence[LatLon]) -> float:
     """Whiskers of `points` before taking anything away: the share of the
-    length drawn twice or in a small loop, each sample counted once."""
-    twice, loops = _drawn_twice(points), _in_loops(points)
-    if len(twice) != len(loops):  # the same samples; never, but safe
-        return min(1.0, _share(twice) + _share(loops))
-    return _share(twice | loops)
+    length drawn twice plus the share in small loops."""
+    return drawn_twice_share(points) + loop_share(points)
 
 
 def whisker_share(

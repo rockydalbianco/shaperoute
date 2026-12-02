@@ -56,10 +56,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   colore per riquadro, per sport). A e i consigli di C in #1780, in attesa
   delle foto; il testo di «How MuW works» su `docs/TASK-528-c-help`; B con la
   build nativa. File: `RunDashboard.tsx`, `tokens.ts` · `tasks/TASK-528.md`
-- **TASK-504 — La corsa senza ridisegnare tutta l'app** (O3) · parte 0 del
-  2026-12-02: misure (conti per punto in jest; render nel simulatore col turno
-  del Coordinatore), disegno A (conti per somma) e B (stato fuori da `MuW`,
-  al turno di `App.tsx`). File: — · `tasks/TASK-504.md`
+- **TASK-504 — La corsa senza ridisegnare tutta l'app** (O3) · parte 0 chiusa
+  il 2026-12-02: ogni punto ridisegna `MuW` (7–21 ms), la bussola su «Compass»
+  34 volte al secondo. A (conti per somma) nella #1813; B (stato fuori da
+  `MuW`) su `feat/TASK-504-b-live-run`, `App.tsx` al suo turno.
+  File: `runMetrics.ts` · `tasks/TASK-504.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo

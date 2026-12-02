@@ -1,7 +1,8 @@
 # TASK-504 — La corsa senza ridisegnare tutta l'app
 
-**Stato**: In corso — parte 0 (misura, disegno, lista dei file); niente
-codice prima del via del Coordinatore
+**Stato**: In corso — parte 0 fatta (misure, disegno, lista dei file); A
+nella PR #1813 col via del Coordinatore; i file nuovi di B su
+`feat/TASK-504-b-live-run`, `App.tsx` al suo turno
 **Fase**: 5 · **Branch**: `docs/TASK-504-part-0` (parte 0)
 **ADR**: nessuno nuovo (il disegno non cambia scelte scritte) · assegnata
 dal Coordinatore (fork 3), 2026-12-02
@@ -56,8 +57,9 @@ con essa, tutto ciò che `MuW` disegna.
   tiene una lettura al massimo ogni 250 ms quando l'ago si sposta di 2°
   (`COMPASS_EVERY_MS`, `COMPASS_STEP_DEG`), sulle pagine «Compass» e
   «Map» della corsa (non in tasca). Più `latest` e `facing` (una svolta
-  al massimo ogni 400 ms). Quindi fino a 4 + 2,5 ridisegni di `MuW` al
-  secondo solo dalla bussola, oltre a quello del punto.
+  al massimo ogni 400 ms). E su «Compass» la mappa che gira chiama
+  `onTurned`, che in `useTurnedMap` è `setShown`: un ridisegno di `MuW` a
+  ogni passo del giro. Misurato: 34 ridisegni al secondo (sotto).
 - **Le schede non sono montate** durante la corsa (`page === -1`,
   `App.tsx:2071`): il costo è `MuW` stessa (≈1.200 righe di hook e conti
   prima del `return`) più mappa, `MapScreen`, banner e pannello.
@@ -81,7 +83,7 @@ con essa, tutto ciò che `MuW` disegna.
 
 Un file di prova mai committato (`t504bench.test.ts`), tracce di 600,
 3.600 e 7.200 punti (10 min, 1 h, 2 h a un punto al secondo), µs per
-chiamata, mediana di 200:
+chiamata, media di 200:
 
 | punti | `addFix` | `freeLine` (map) | `headingDeg` | `climbM` | `lastKmS` | `splits` |
 |------:|---------:|-----------------:|-------------:|---------:|----------:|---------:|
@@ -95,17 +97,49 @@ telefono il numero è più alto (la misura nel simulatore, sotto).
 
 ### 2. I ridisegni nel simulatore (Hermes)
 
-*(da compilare col turno di simulatore: copia staccata di `main` in
-`/Volumes/T9/Progetti/tmp/task504/app`, sonde in `misure/misura.patch`:
-cronometro render → `useLayoutEffect` su `MuW` e su `RunCard`, contatori
-di render su `MapView`, `MapScreen`, `FreeRunCard`, `FreeRunBanner`,
-`NorthArrow`; corsa libera camminata con `simctl location` a 5 m/s, un
-punto al secondo; traccia già lunga con `seed`, bussola finta a 10 Hz.)*
+Turno del Coordinatore, 2026-12-02. iPhone 17e, Expo Go, copia staccata
+di `main` (`0eec8619`) in `/Volumes/T9/Progetti/tmp/task504/app`, Metro
+`--no-dev --minify`. Sonde (`misure/misura.patch`, mai committate):
+cronometro render → `useLayoutEffect` su `MuW` (copre tutto ciò che
+disegna) e su `RunCard`, contatori di render. Corsa libera camminata con
+`simctl location` a 5 m/s (un punto al secondo), 60 s per prova; corsa già
+lunga con un `seed` di punti; sport forzato a «run» e file della corsa in
+una cartella a parte, solo nella copia (la corsa di sci di fondo del
+device non è stata toccata). Bussola finta: una lettura ogni 100 ms, l'ago
+gira di 3–7° a lettura (~50°/s, più di quanto giri un telefono in mano).
+
+| prova | ridisegni di `MuW`/s | ms per ridisegno (mediana · p90) | JS in `MuW`, ms/s |
+|---|---:|---:|---:|
+| corta, pagina «Map» | 1,0 | 7,3 · 11,5 | 7 |
+| 3.600 punti (1 h), «Map» | 1,0 | 14,8 · 23,2 | 17 |
+| 7.200 punti (2 h), «Map» | 1,0 | 16,6 · 20,7 | 17 |
+| 3.600 punti, «Data» | 1,0 | 20,9 · 23,8 | 20 |
+| corta, bussola, «Map» (freccia sola) | 5,6 | 4,5 · 6,2 | 29 |
+| corta, bussola, «Compass» (mappa che gira) | **34,4** | 6,5 · 8,4 | **248** |
+
+- **Un punto ridisegna tutta `MuW`**: un ridisegno per punto, 7 ms a
+  corsa appena partita, che crescono con la corsa (i conti della parte A).
+- **Il costo che cresce c'è anche su Hermes**: +7,5 ms a 1 h, +9 ms a 2 h
+  sulla pagina «Map»; su «Data» (`splits` in più) 21 ms per punto a 1 h.
+  Lì anche ogni scatto dell'orologio del pannello, senza punto nuovo,
+  costa 17,4 ms a 3.600 punti (4 ms a corsa corta): con la parte A gli
+  stessi conti trovano la cache e tornano subito.
+- **La bussola è il caso peggiore**: su «Compass» `MuW` si ridisegna 34
+  volte al secondo, un quarto del tempo di JavaScript. Sulla pagina «Map»,
+  dove la mappa non gira, 5,6 volte: le circa 28 in più vengono dal giro
+  della mappa (`onTurned` → `setShown` di `useTurnedMap`). Per questo
+  anche `useTurnedMap` va nel motore della mappa (parte B).
+- I figli di `MuW` (`MapScreen`, `MapView`, `FreeRunBanner`,
+  `FreeRunCard`, `NorthArrow`) si ridisegnano a ogni ridisegno di `MuW`:
+  contatori uguali a quello di `MuW` in tutte le prove.
+
+Dati grezzi e riepilogo: `/Volumes/T9/Progetti/tmp/task504/misure/`
+(`runs/*.json`, `riepilogo.txt`).
 
 ## Disegno
 
 Due parti indipendenti. La A non tocca `App.tsx` e può andare subito; la
-B aspetta il turno di `App.tsx` (coda 526 A3 → 523 D → 504).
+B aspetta il turno di `App.tsx` (coda 526 A3 → 523 D → 446 A → 504 B).
 
 ### A — I conti per somma (`runMetrics.ts`)
 

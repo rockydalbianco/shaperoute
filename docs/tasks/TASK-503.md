@@ -3,6 +3,7 @@
 **Stato**: Done (2026-12-02) — miniature dal server e nell'app, pagine
 ferme in `TabShell`, celle e righe del profilo `memo`; restano l'OTA dopo
 la 1.2.0, il passo 31 sul server (migrazione 0093) e la prova sull'iPhone
+**OTA**: uscito. B, C e D (#1787, #1793, #1794) sono dentro l'OTA 29 di produzione (2026-12-02, da `225cd916`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga. Anche il passo 31 sul server (migrazione 0093) è fatto, il 2026-12-02 (lo dice il Coordinatore): resta la prova sull'iPhone.
 **Fase**: 5 · **PR**: #1784, #1792 (parte 0), #1786 (A), #1787 (B), #1793
 (C), #1794 (D), `docs/TASK-503-closing` (chiusura)
 **ADR**: nessuno nuovo (se servisse, il prossimo libero è ADR-0425: lo

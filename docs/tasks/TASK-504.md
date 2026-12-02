@@ -266,6 +266,9 @@ apps/mobile/src/navigation/liveRun.test.ts          (nuovo)
 apps/mobile/src/navigation/LiveRunDrivers.tsx       (nuovo)
 apps/mobile/src/navigation/LiveRunDrivers.test.tsx  (nuovo)
 apps/mobile/src/navigation/LiveRunViews.tsx         (nuovo)
+apps/mobile/src/tabs/TabSwipeOwners.test.ts         (una riga: la mappa di LiveRunViews
+                                                    fra quelle sotto tutto; sì del
+                                                    Coordinatore, 2026-12-03)
 ```
 
 Chiusura (PR docs): `docs/tasks/TASK-504.md`, `docs/STATUS.md` (esce la

@@ -188,6 +188,17 @@ def record() -> Path:
 # --- SAME_ROUTES_AS ----------------------------------------------------------
 
 
+def _of_kind(kind: str, routes: dict[str, str]) -> dict[str, str]:
+    """The routes of a proof a fingerprint of `kind` draws: every route but
+    a swim, the swims, or the paddling. A line of the swims holds when the
+    swims are the same, while the runs may be drawn anew (TASK-447)."""
+    if kind == "swims":
+        return {k: v for k, v in routes.items() if k.startswith("swimming-")}
+    if kind == "paddle":
+        return {k: v for k, v in routes.items() if k.startswith("paddling-")}
+    return {k: v for k, v in routes.items() if not k.startswith("swimming-")}
+
+
 def test_every_line_has_the_proof_of_its_two_fingerprints() -> None:
     # No proof, no line: a change of behaviour draws its routes again.
     for moved, earlier in SAME_ROUTES_AS.items():
@@ -197,7 +208,10 @@ def test_every_line_has_the_proof_of_its_two_fingerprints() -> None:
         kind = next(k for k, v in after["fingerprints"].items() if v == moved)
         assert before["fingerprints"][kind] == earlier, (moved, earlier)
         assert after["platform"] == before["platform"], (moved, earlier)
-        assert after["routes"] == before["routes"], (moved, earlier)
+        assert _of_kind(kind, after["routes"]) == _of_kind(kind, before["routes"]), (
+            moved,
+            earlier,
+        )
 
 
 def test_the_engine_of_now_draws_what_its_proof_says(

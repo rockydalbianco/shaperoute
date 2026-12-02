@@ -8,6 +8,9 @@ SCALE_RANGE: the known trace stands in, and the budget buys another one. A
 search that converges gives the route of before, point for point. On the
 fake town of test_kept_per_graph, which fits the shapes badly, no road
 graph is read.
+
+This is the search of before (`_search`): for the shapes that weigh their
+whiskers `search` may look on for a clean route (TASK-447, test_whiskers).
 """
 
 import hashlib
@@ -21,17 +24,18 @@ from route_engine.optimizer import (
     SHAPE_POINTS,
     Attempt,
     Search,
+    _search,
     doubled_weight,
-    search,
     tilt_limit,
 )
 from route_engine.shapes import get_shape
 
 
-def _search(graph: object, name: str, distance_m: float) -> Search:
-    """The search as plan_shape calls it for a shape of the catalogue."""
+def _search_of(graph: object, name: str, distance_m: float) -> Search:
+    """The search of before as plan_shape calls it for a shape of the
+    catalogue."""
     shape = tuple(get_shape(name)(SHAPE_POINTS))
-    return search(
+    return _search(
         graph,  # type: ignore[arg-type]
         shape,
         TRENTO,
@@ -63,7 +67,7 @@ def _repeated(attempts: Sequence[Attempt]) -> list[tuple[object, float]]:
 @pytest.mark.parametrize("case", ["cat 5000", "heart 8000", "star 8000", "snail 5000"])
 def test_no_trace_repeats_a_placement_at_a_scale_already_traced(case: str) -> None:
     name, distance = case.split()
-    found = _search(_town(TRENTO), name, float(distance))
+    found = _search_of(_town(TRENTO), name, float(distance))
     assert _repeated(found.attempts) == []
 
 
@@ -72,7 +76,7 @@ def test_the_known_trace_stands_in_for_the_repeated_one() -> None:
     as before, with the trace it already has, and the budget buys another
     trace instead. The cat at 5 km in the town traced one scale twice: 30
     traces, 29 distinct; now 30 distinct."""
-    found = _search(_town(TRENTO), "cat", 5000.0)
+    found = _search_of(_town(TRENTO), "cat", 5000.0)
     assert not found.converged
     assert len(found.attempts) == 30
     assert _repeated(found.attempts) == []
@@ -94,7 +98,7 @@ BEFORE = {
 def test_a_search_that_converges_gives_the_route_of_before(case: str) -> None:
     where, name, distance = case.split()
     graph = _town(TRENTO) if where == "town" else _grid(TRENTO, 60.0, 3000.0)
-    found = _search(graph, name, float(distance))
+    found = _search_of(graph, name, float(distance))
     digest, traces = BEFORE[case]
     assert found.converged
     assert (_digest(found.best.route.points), len(found.attempts)) == (digest, traces)

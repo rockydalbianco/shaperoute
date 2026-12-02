@@ -80,6 +80,7 @@ from route_engine.projection import Point, start_at_phase
 from route_engine.retracing import extra_doubled_share
 from route_engine.shapes import get_shape
 from route_engine.validation import check_closed, measure, validate
+from route_engine.whiskers import CLEAN_FLOOR, CLEAN_SHARE, whisker_share
 from route_engine.words import Word, compose
 
 log = logging.getLogger(__name__)
@@ -466,6 +467,22 @@ def score(plan: Plan, distance_m: float) -> float:
     )
 
 
+def clean_score(plan: Plan, distance_m: float) -> float | None:
+    """`score` with the whiskers as the eye sees them (whiskers.py, TASK-447)
+    in place of the edges run twice: 1% of them costs 1 point of
+    similarity. Counted on the plan's points, the way to a nearby start and
+    back included. None for a shape that does not weigh its whiskers."""
+    if not doubled_weight(plan.result.shape or ""):
+        return None
+    result = plan.result
+    ratio = drawn_m(result.points, result.distance_m, result.walks) / distance_m
+    return (
+        result.similarity
+        - W_DISTANCE / W_SHAPE * max(0.0, abs(ratio - 1) - DISTANCE_TOLERANCE)
+        - whisker_share(result.points, _placed(plan))
+    )
+
+
 def _placed(plan: Plan) -> list[LatLon] | None:
     """The shape as the search placed it, strokes and all; None without a
     search."""
@@ -779,10 +796,13 @@ def plan_nearby(
         what = t.note or f"score {t.score:.3f}, approach {t.approach_m:.0f} m"
         # Not t.start: where the user is stays out of the log (TASK-091).
         log.info("start %d: %s", i, what)
-    chosen = _choose(tried)
-    if chosen is None:
+    before = _choose(tried)
+    if before is None:
         first = tried[0]
         raise first.error or ShapeNotDrawableError(first.note)
+    chosen = _choose_clean(tried, distance_m)
+    if chosen is None:
+        chosen = before
     plan = tried[chosen].plan
     assert plan is not None
     # The other starts' routes, best first, to choose from (TASK-093).
@@ -790,12 +810,16 @@ def plan_nearby(
         (
             (t.score, -t.away_m, -i, t.plan)
             for i, t in enumerate(tried)
-            if i != chosen and t.plan is not None and t.score is not None
+            if i not in (chosen, before) and t.plan is not None and t.score is not None
         ),
         key=lambda other: other[:3],
         reverse=True,
     )
-    kept = alternatives(plan, [o[3] for o in others])
+    shown = [o[3] for o in others]
+    if before != chosen:
+        # The route a clean one took the place of comes next (TASK-447).
+        shown.insert(0, tried[before].plan)
+    kept = alternatives(plan, shown)
     # The better distance is the request's, not its alternatives' (TASK-234).
     kept = [replace(p, result=replace(p.result, better_distance_m=None)) for p in kept]
     plan = replace(plan, alternatives=kept)
@@ -810,6 +834,31 @@ def _choose(tried: list[Tried]) -> int | None:
         return None
     top = max(tried[i].score for i in scored)  # type: ignore[type-var]
     equal = [i for i in scored if tried[i].score >= top - TIE_MARGIN]  # type: ignore[operator]
+    return min(equal, key=lambda i: (tried[i].away_m, i))
+
+
+def _choose_clean(tried: list[Tried], distance_m: float) -> int | None:
+    """For a shape that weighs its whiskers, the best of the plans at least
+    whiskers.CLEAN_FLOOR alike by `clean_score`, as `_choose` picks, when
+    one of them is clean (whiskers.CLEAN_SHARE); None otherwise, and the
+    choice is the one of before (TASK-447, ADR-0368)."""
+    scores: dict[int, float] = {}
+    clean = False
+    for i, t in enumerate(tried):
+        if t.plan is None or t.score is None:
+            continue
+        if t.plan.result.similarity < CLEAN_FLOOR:
+            continue
+        value = clean_score(t.plan, distance_m)
+        if value is None:
+            return None
+        scores[i] = value
+        share = whisker_share(t.plan.result.points, _placed(t.plan))
+        clean = clean or share <= CLEAN_SHARE
+    if not clean:
+        return None
+    top = max(scores.values())
+    equal = [i for i, v in scores.items() if v >= top - TIE_MARGIN]
     return min(equal, key=lambda i: (tried[i].away_m, i))
 
 

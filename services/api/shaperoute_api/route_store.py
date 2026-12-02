@@ -192,6 +192,10 @@ SAME_ROUTES_AS: dict[str, str] = {
     "71c18b07221b": "030243086cea",  # every route but a swim
     "be0cdba04cc4": "da3da1914fdf",  # the swims
     "6dffc96ddaf5": "f01152178efe",  # the app's paddling examples
+    # TASK-447: the shapes that weigh their whiskers look for a clean route
+    # (ADR-0368). Runs, walks and rides are drawn anew (no line for them);
+    # the swims draw the same, and the paddling keeps its fingerprint.
+    "84def1a9c706": "be0cdba04cc4",  # the swims
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

@@ -6488,3 +6488,24 @@ gradino). Sulle card dei percorsi la capsula di vetro della somiglianza
 somiglianza, sulla linea `border` (≥ 3:1). «Ask for a route» ha un
 quadratino pieno di ciano col fumetto e la freccia nel cerchio ciano; la
 lente della ricerca è ciano. Card e righe restano neutre.
+
+**La fine di una corsa** (parte G1, scelte dell'utente del 2026-12-02): in
+cima alla fine di una corsa e degli sport su strada (a piedi, in bici,
+sull'acqua) un `EndHero` albicocca (`draw`, `activities/EndHero.tsx`): il
+segno dello sport in un quadratino pieno d'albicocca col segno nel colore
+del fondo (`EndSquare`, come le righe del Profilo: il velo di `IconSquare`
+non si vedrebbe sul velo del riquadro), la distanza grande che conta da
+zero in metri e si ferma sul numero esatto («4.01 km», anche alla fine su
+un percorso, dove prima era «4.0 km · 23 min»: ora il tempo sta sotto),
+l'anello facoltativo con la sua parola per le fini che ne hanno uno (G2,
+G4). Ai lettori di schermo «Distance: 4.01 km», una volta. I riquadri dei
+numeri stanno sul velo del colore steso sul colore della pagina (`veil` di
+`Tile` e `RunGrid`); le calorie restano rosse (≥ 4,5:1 sul velo in ogni
+tono e gradino, `EndHero.test.tsx`). La striscia della fine piegata ha lo
+stesso velo. Il colore di una fine lo dice `endColourOf`: albicocca, salvo
+neve e volo, che hanno il loro. «Sleep last night» ha accanto l'anello del
+punteggio (0–100), un disegno della riga che lo dice, e «Save to Apple
+Health» il quadratino col cuore: nel colore dello sport quando chi li
+mostra lo passa (`colour`), altrimenti neutri (anello nel colore del
+testo, quadratino rialzato), come ora alla fine della corsa, della
+palestra e della vasca. Share, Keep running, Done e Save restano neutri.

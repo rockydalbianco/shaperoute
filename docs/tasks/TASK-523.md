@@ -14,7 +14,9 @@ file al Coordinatore); il codice nell'ordine che dà il Coordinatore: F1
 (Explore, #1834) approvata dall'utente sulle foto, la unisce il
 Coordinatore; poi F2, F3a, F3b. Parte G
 (fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
-tavole e i colori per sport approvati, lista dei file al Coordinatore).
+tavole e i colori per sport approvati, lista dei file al Coordinatore); G1
+(strada, #1871) approvata dall'utente sulle foto, la unisce il
+Coordinatore.
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
@@ -429,13 +431,23 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
     `sport` (`snow`, `pool`, `air`), al turno del Coordinatore; scuro
     `#6CB4FF`, `#3DD6C3`, `#8F8CFF`, chiaro (gradino più luminoso)
     `#1A70D6`, `#00877A`, `#6A62EC`; test nuovo `sportContrast.test.ts`.
-  - **G1**, strada (albicocca, `section.draw`): nuovo
-    `activities/EndHero.tsx` (il riquadro di ogni fine: `HeroCard`,
-    `IconSquare`, `CountUp`, `RingStat` facoltativo);
-    `FreeRunScreen.tsx` (`RunFinishCard`), `FinishScreen.tsx`,
-    `RunPanel.tsx` (`veil` facoltativo su `Tile` e `RunGrid`, senza è
-    com'è oggi), `EndFoldedStrip.tsx`, `health/SleepRunEnd.tsx`
-    (l'anello del sonno), `health/HealthRunEnd.tsx` (il quadratino).
+  - **G1**, strada (albicocca, `section.draw`, #1871): nuovo
+    `activities/EndHero.tsx` col suo test (il riquadro di ogni fine:
+    `HeroCard`, il segno dello sport in un quadratino pieno `EndSquare` —
+    il velo di `IconSquare` sparirebbe sul velo del riquadro —, il numero
+    con `CountUp`, `RingStat` facoltativo con la sua parola; e
+    `distanceCount`, `endColourOf`: strada albicocca, neve e volo nessun
+    colore finché G2 e G4 non portano i loro); `FreeRunScreen.tsx`
+    (`RunFinishCard`), `FinishScreen.tsx` (la distanza grande con due
+    decimali come la fine libera, il tempo sotto), `RunPanel.tsx` (`veil`
+    facoltativo su `Tile` e `RunGrid`, senza è com'è oggi),
+    `EndFoldedStrip.tsx` (il velo di `endColourOf`),
+    `health/SleepRunEnd.tsx` (l'anello del sonno, 0–100) e
+    `health/HealthRunEnd.tsx` (il quadratino del cuore), coi test nuovi;
+    entrambi prendono `colour` e senza restano neutri: nessun chiamante lo
+    passa ancora (`RunEnd.tsx` di 489, `GymEnd`, `PoolSwimEnd`). Col via
+    del Coordinatore, solo le ricerche della distanza in
+    `__tests__/AppFreeRun.test.tsx` e `__tests__/AppStretch.test.tsx`.
   - **G2**, neve (dopo G0): `SnowFinishCard.tsx` (anello «Skied»),
     `SkiTourFinishCard.tsx` (anello «Time up»), `skimode/SkiDaySections.tsx`,
     `ski/DayChoices.tsx` (colore facoltativo), i18n della parola nuova.
@@ -504,7 +516,10 @@ in `route/` e `screens/` più le tre PNG di `type`, D2 `App.tsx`); documenti:
 `docs/tasks/TASK-523.md`, `docs/UI.md`. Parte 0 di F:
 `docs/tasks/TASK-523.md`; il codice di F: vedi «Parti», con l'ordine del
 Coordinatore. Parte F1: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
-`docs/UI.md`. Le altre parti: la lista esatta va al Coordinatore prima di
+`docs/UI.md`. Parte G1: vedi «Parti» (più i test toccati delle fini:
+`FinishScreen`, `FreeRunScreen`, `RunPanel`, `RunMiles`, `RunFreeRide`,
+`EndFoldedStrip`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`. Le
+altre parti: la lista esatta va al Coordinatore prima di
 ognuna.
 
 ## Registro
@@ -571,3 +586,12 @@ ognuna.
   (`out/stile-app/LISTA-FILE-PARTE-G.md`). Nessun codice. I valori dei tre
   colori nuovi sono conti di contrasto sullo schizzo (`out/stile-app/canvas/
   gen/contrast-g.py`), da rifare nel test di G0.
+- 2026-12-02 — parte G1 (#1871): file approvati dal Coordinatore, una PR
+  sola (le due ricerche nei test di `App` col suo via). Foto nel simulatore
+  in chiaro e in scuro, prima e dopo, su un banco di prova provvisorio con
+  una corsa finta di 4 km sul foglio della fine, senza mappa
+  (`out/TASK-523-g1/G1-{fine-libera,percorso}-{scuro,chiaro}.jpg` nel
+  checkout principale): «Approvi l'aspetto di G1 nelle foto?» → «Sì,
+  approvo». Sonno e Apple Salute restano neutri alla fine della corsa finché
+  `RunEnd.tsx` (489) non passa il colore. Il numero che conta e l'anello che
+  si riempie verificati solo nei test.

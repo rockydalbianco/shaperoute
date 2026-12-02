@@ -11,8 +11,9 @@ Coordinatore dà il turno su `App.tsx`. La parte T è stata tolta
 dall'utente: la barra delle schede resta com'è. Parte F (Feed, Explore,
 Messaggi): parte 0 chiusa il 2026-12-02 (tre tavole approvate, lista dei
 file al Coordinatore); il codice nell'ordine che dà il Coordinatore: F1
-(Explore, #1834) in `main`; F2 (Feed, #1852) approvata dall'utente sulle
-foto, la unisce il Coordinatore; poi F3a, F3b. Parte G
+(Explore, #1834) in `main`; F2 (Feed, #1852) e F3a (Messaggi, #1868)
+approvate dall'utente sulle foto, le unisce il Coordinatore; poi F3b
+(dopo 495 E2). Parte G
 (fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
 tavole e i colori per sport approvati, lista dei file al Coordinatore).
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
@@ -430,10 +431,17 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
     pagina, card e velo, parole 4,5:1 sul velo, cuore rosso 3:1, in ogni
     tono e gradino) e i test dei file toccati. `feed/FeedPost.tsx`,
     `RouteMap.tsx` e `feedPosts.ts` non toccati.
-  - **F3 — Messaggi**, in due pezzi. F3a (file liberi):
-    `tabs/MessagesPage.tsx` («New message»), `messages/ConversationScreen.tsx`
-    (le proprie bolle e «Send» in `section.messages`, la scritta in
-    `color.background`, con un test di contrasto a ogni gradino). F3b,
+  - **F3 — Messaggi**, in due pezzi. F3a (#1868, fatta così):
+    `tabs/MessagesPage.tsx` («New message» pieno di `section.messages`, con
+    la matita a linea di Lucide e la scritta nel colore della pagina; la
+    matita è nascosta ai lettori di schermo), `messages/ConversationScreen.tsx`
+    (le proprie bolle piene di verde, parole e ora in `color.background`;
+    quello che una bolla porta resta su una piastra neutra; le bolle
+    dell'altro non cambiano; «Send» pieno dello stesso verde). Nuovi
+    `messages/BubbleColours.test.tsx` (`background` sul verde 4,5:1, il
+    verde sulla pagina 3:1, in ogni tono e gradino) e
+    `tabs/MessagesPage.test.tsx`; `messages/ChatMinor.test.tsx`, fuori lista,
+    approvato dal Coordinatore (si aspettava la bolla gialla). F3b,
     dopo 495 E2: `messages/ConversationList.tsx` (la riga delle richieste
     col quadratino `hue.orange`, le conversazioni in una card col volto di
     `settingsGroup`). `messagesDoor.ts` (495 E2) non serve.
@@ -521,6 +529,8 @@ in `route/` e `screens/` più le tre PNG di `type`, D2 `App.tsx`); documenti:
 `docs/tasks/TASK-523.md`; il codice di F: vedi «Parti», con l'ordine del
 Coordinatore. Parte F1: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte F2: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
+`docs/UI.md`. Parte F3a: vedi «Parti» (con `messages/ChatMinor.test.tsx`,
+approvato dal Coordinatore); documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Le altre parti: la lista esatta va al Coordinatore prima di
 ognuna.
 
@@ -598,3 +608,11 @@ ognuna.
   (`out/stile-app/LISTA-FILE-PARTE-G.md`). Nessun codice. I valori dei tre
   colori nuovi sono conti di contrasto sullo schizzo (`out/stile-app/canvas/
   gen/contrast-g.py`), da rifare nel test di G0.
+- 2026-12-02 — parte F3a (#1868): i due file della lista, due test nuovi e
+  un test fuori lista (`messages/ChatMinor.test.tsx`, approvato dal
+  Coordinatore). Foto nel simulatore in chiaro e in scuro con quattro
+  account di prova su un'API locale: la scheda Messaggi, una conversazione e
+  «Send» con del testo (`out/stile-app/TASK-523-F3a-messaggi-{scuro,chiaro}.jpg`):
+  «Va bene Messaggi com'è nelle foto?» → «Sì, va bene». A campo vuoto
+  «Send» resta verde ma spento, come prima restava grigio. Provato su un
+  solo modello di iPhone.

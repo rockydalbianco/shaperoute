@@ -6507,3 +6507,14 @@ Feed (gara, live, uscite) entrano uno dopo l'altro (`Cascade`). I contrasti
 (segno sulla sabbia e sabbia su pagina, card e velo 3:1, parole sul velo
 4,5:1, cuore rosso 3:1) valgono in ogni tono e gradino
 (`feed/FeedColours.test.ts`).
+
+**I Messaggi** (parte F3a, scelta 21 dell'utente del 2026-12-02): il colore è
+il verde di `section.messages`; il giallo resta del percorso e del logo.
+«New message» è pieno di verde, con la matita a linea e la scritta nel
+colore della pagina. Nella conversazione le proprie bolle sono piene di
+verde, con parole e ora nel colore della pagina; quello che una bolla porta
+(un disegno, un post, una live) resta su una piastra neutra; le bolle
+dell'altro restano neutre. «Send» è pieno dello stesso verde, spento finché
+il campo è vuoto. Il colore della pagina sul verde vale 4,5:1 e il verde
+sulla pagina 3:1, in ogni tono e gradino (`messages/BubbleColours.test.tsx`).
+L'elenco delle conversazioni è la parte F3b.

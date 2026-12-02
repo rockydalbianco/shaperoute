@@ -251,6 +251,9 @@ test("a change made while reading for four is kept for four", async () => {
 test("«Add an ingredient» takes a food of the app and its grams", async () => {
   await open(PASTA);
   await fireEvent.press(screen.getByRole("button", { name: "Add an ingredient" }));
+  // The sheet of the diary, called by what it does here.
+  expect(screen.getByRole("header", { name: "Add an ingredient" })).toBeOnTheScreen();
+  expect(screen.queryByText("Add to lunch")).toBeNull();
   await fireEvent.changeText(screen.getByTestId("add-food-search"), "pasta cooked");
   await fireEvent.press(screen.getByTestId("add-food-result-usda-169737"));
   await fireEvent.changeText(screen.getByTestId("add-food-grams-input"), "100");

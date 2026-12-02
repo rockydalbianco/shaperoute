@@ -35,8 +35,8 @@ import {
   writeRecipe,
 } from "./useNutrition";
 
-/** The meal «Add an ingredient» names on its sheet (AddFoodSheet.tsx asks
- * for one): the one a dish of the group is most often eaten at. */
+/** The meal AddFoodSheet.tsx asks for: the one a dish of the group is most
+ * often eaten at. The sheet is called «Add an ingredient», not by it. */
 const MEAL_OF: { readonly [G in RecipeGroup]: Meal } = {
   breakfast: "breakfast",
   main: "lunch",
@@ -381,6 +381,7 @@ function Body({
       <AddFoodSheet
         visible={adding}
         meal={MEAL_OF[recipe.group]}
+        title={t("Add an ingredient")}
         ownFoods={ownFoods.foods}
         language={language}
         onPortion={(portion) => {

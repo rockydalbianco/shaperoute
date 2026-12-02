@@ -215,7 +215,8 @@ def test_the_examples_are_the_bodies() -> None:
     GroupMessageNewsBody.model_validate(_load("group-chat-news.json"))
     GroupChatsBody.model_validate(_load("group-chats.json"))
     # An app of before reads the dot without the field of the groups.
-    assert UnreadBody.model_validate(_load("conversations-unread.json")).groups == 0
+    assert UnreadBody.model_validate({"unread": 1, "requests": 2}).groups == 0
+    assert UnreadBody.model_validate(_load("conversations-unread.json")).groups == 1
 
 
 def test_the_migration_rewrites_nothing() -> None:

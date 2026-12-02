@@ -44,9 +44,7 @@
   ],
   "next": null,
   "attachments": {
-    "kinds": [
-      "photo"
-    ],
+    "kinds": ["photo"],
     "photo_max_bytes": 10000000
   },
   "latest": "1796493880000000-9b0c4e1d2a734c58b6f15d8e2a7c3b90"

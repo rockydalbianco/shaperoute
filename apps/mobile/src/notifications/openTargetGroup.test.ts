@@ -1,7 +1,9 @@
 /** A group's push, or its line in the bell, opens the group's page, never
  * «Play» (TASK-495 part B). */
+import groupChatPush from "@shaperoute/shared-types/fixtures/group-chat-push-data.json";
 import groupPushes from "@shaperoute/shared-types/fixtures/group-push-data.json";
 
+import { askedGroup, closeGroupPage } from "../groups/groupDoor";
 import { tapTarget } from "./notificationTap";
 import { type Opens, openTarget } from "./openTarget";
 
@@ -35,4 +37,15 @@ test("without openGroup nothing opens, and nothing breaks", () => {
 
 test("a deleted group's push opens nothing: the group is gone", () => {
   expect(tapTarget({ kind: "group_deleted" })).toBeNull();
+});
+
+test("a group chat's push opens the chat over the app (TASK-495 part E)", () => {
+  const all = opens(jest.fn());
+  const target = tapTarget(groupChatPush);
+  expect(target).not.toBeNull();
+  if (target !== null) openTarget(target, all);
+  expect(askedGroup()).toEqual({ id: groupChatPush.group_id, chat: "alone" });
+  expect(all.openGroup).not.toHaveBeenCalled();
+  expect(all.openPlay).not.toHaveBeenCalled();
+  closeGroupPage();
 });

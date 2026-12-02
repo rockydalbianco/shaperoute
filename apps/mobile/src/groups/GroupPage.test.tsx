@@ -17,6 +17,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import type { AccountState } from "../account/useAccount";
 import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext } from "../social/followsDoor";
+import { askedGroup, closeGroupPage } from "./groupDoor";
 import { GroupPage } from "./GroupPage";
 
 // A card of «Feed» is tried in its own tests: here, its title.
@@ -320,4 +321,23 @@ test("an API without «Delete group» keeps the group and says so", async () => 
   expect(await screen.findByText("Something went wrong.")).toBeTruthy();
   expect(onBack).not.toHaveBeenCalled();
   alert.mockRestore();
+});
+
+test("a member's «Chat» asks for the group's chat, and «Mute» says it silences it (TASK-495 E)", async () => {
+  const { fetchFn } = api([ADMIN], INSIDE);
+  await shown(fetchFn);
+  await fireEvent.press(await screen.findByTestId("group-open-chat"));
+  expect(askedGroup()).toEqual({ id: ID, chat: "alone" });
+  closeGroupPage();
+  expect(screen.getByTestId("group-mute")).toHaveProp(
+    "accessibilityHint",
+    "Mute stops the news of new outings and of the chat.",
+  );
+});
+
+test("who is outside the group has no «Chat»", async () => {
+  const { fetchFn } = api([OUTSIDE]);
+  await shown(fetchFn);
+  await screen.findByTestId("group-join");
+  expect(screen.queryByTestId("group-open-chat")).toBeNull();
 });

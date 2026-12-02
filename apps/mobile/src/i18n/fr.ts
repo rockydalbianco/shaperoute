@@ -4051,8 +4051,9 @@ export const FR: Table = {
   "Accept invite": "Accepter l'invitation",
   Unmute: "Réactiver",
   Mute: "Sourdine",
-  "Mute only stops the news of new outings.":
-    "La sourdine coupe seulement les avis des nouvelles sorties.",
+  Chat: "Chat",
+  "Mute stops the news of new outings and of the chat.":
+    "La sourdine coupe les avis des nouvelles sorties et du chat.",
   "Requests ({count})": "Demandes ({count})",
   "Next outings": "Prochaines sorties",
   "No outings yet.": "Pas encore de sortie.",
@@ -4369,4 +4370,13 @@ export const FR: Table = {
   "Outings mode": "Mode sorties",
   "Turns MuW into your outings app": "Fait de MuW ton appli de sorties",
   "Top@@outing": "Alt. max",
+
+  // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
+  "Opens the group's page": "Ouvre la page du groupe",
+  "No messages yet. Say hi to the group.":
+    "Pas encore de messages. Dis bonjour au groupe.",
+  "Write to the group…": "Écris au groupe…",
+  "Delete this message for everyone?": "Supprimer ce message pour tout le monde ?",
+  "This chat is only for the group's members.":
+    "Ce chat est réservé aux membres du groupe.",
 };

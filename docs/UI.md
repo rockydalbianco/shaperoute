@@ -6378,3 +6378,27 @@ più forte e bordato del colore stesso, non solo più tinto. Il numero è nel
 suo colore dove `inkOn` lo regge come scritta. I blocchi della pagina
 entrano con `Cascade`; gli altri (badge, gruppi, disegni…) restano card a
 sé, coi loro titoli.
+
+**Il Disegno** (parte D, scelte dell'utente del 2026-12-02): in cima,
+sopra «1 START», una `HeroCard` albicocca (`draw`, `route/DrawHero.tsx`)
+dove la penna disegna ciò che è scelto, come lo disegna una corsa: una
+forma del catalogo col nome e le misure (`≈ 1.6 × 1.4 km`, letta come
+l'anteprima in scala), una parola nelle sue lettere grandi (il telefono
+non ha la geometria delle lettere), un'immagine col suo contorno e i
+dettagli; senza scelta il cuore, come all'Accesso. Si ridisegna quando
+cambia la scelta, non la distanza. Nessun percorso giallo e nessun
+punteggio prima del percorso. La scheda START è una card del kit; i
+numeri dei passi sono pieni d'albicocca (`StepTitle` con `colour`, il
+numero scuro o chiaro dove si legge meglio, ≥ 4,5:1). «WHAT YOU DRAW» è
+fatto di card due per riga (`route/DrawKinds.tsx`): il quadratino col
+velo e l'icona a linea albicocca (matita, cuore, «T», immagini), il nome
+sotto; quella scelta ha il bordo albicocca, il velo e il quadratino pieno.
+Restano bottoni col loro nome, detti scelti come le pillole di prima. La
+forma scelta della griglia ha il bordo e il velo albicocca; la distanza
+sta in una card con − e + albicocca sul velo. «Draw route» resta giallo
+(il percorso), con un riflesso che lo attraversa ogni tanto mentre è
+acceso: non quando è spento, non con «Riduci movimento»; lo stesso
+pulsante di «Draw on the map» ce l'ha uguale. Sotto il percorso di un
+disegno agganciato alle strade, «Roads follow your drawing: N%» ha
+accanto un anello albicocca (`RingStat`) che si riempie fino al numero
+del motore; si legge una volta sola.

@@ -255,11 +255,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   fra quelle venute bene in città, dal catalogo di «Explore»; a piedi e in
   bici, motore non toccato. Poi A (la scelta, file nuovi) e B (la
   pastiglia, dopo TASK-449 A). File: — · `tasks/TASK-448.md`
-- **TASK-510 — Emoji al posto delle icone, secondo giro** · parte 0
-  chiusa il 2026-11-28 (cinque scelte dell'utente, foglio di 78 segni
-  approvato): sport, palestra, profilo, lucchetto, meteo, gruppi,
-  attrezzatura e righe di «Settings» a linea; i premi restano a colori.
-  Cinque PR, una per zona. File: — · `tasks/TASK-510.md`
+- **TASK-510 — Emoji al posto delle icone, secondo giro** · A (sport), B
+  e B2 (palestra, profilo, piano) in `main`; C (meteo coi colori per tipo,
+  pioggia e vento) #1766 pronta. In attesa: D (gruppi dopo 495 C2,
+  attrezzatura dopo 486) ed E (righe di «Settings» dopo 523 C1 e 459 B).
+  File: #1766 · `tasks/TASK-510.md`
 - **TASK-525 — La traccia gialla sopra una foto** (ADR-0422) · in coda
   dopo i filoni, parte 0 fatta il 2026-11-29 (tre scelte dell'utente:
   anche i post «Followers» degli amici, un interruttore per dire di no,

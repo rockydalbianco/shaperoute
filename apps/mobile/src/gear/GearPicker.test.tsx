@@ -93,14 +93,14 @@ test("an API without gear shows no row", async () => {
 test("the sport's defaults start chosen and follow the sport until a tap", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: { gear: MINE } });
   await show(fetchFn);
-  expect(await screen.findByText("👟 The red ones")).toBeOnTheScreen();
+  expect(await screen.findByText("The red ones")).toBeOnTheScreen();
   // The retired helmet is not offered.
   expect(screen.queryByText(/Petzl/)).toBeNull();
   expect(screen.getByTestId("chosen")).toHaveTextContent(SHOES.id);
   await fireEvent.press(screen.getByText("Ride"));
   expect(screen.getByTestId("chosen")).toHaveTextContent("bike");
   // A tap: the choice is the user's, a change of sport keeps it.
-  await fireEvent.press(screen.getByText("👟 The red ones"));
+  await fireEvent.press(screen.getByText("The red ones"));
   expect(screen.getByTestId("chosen")).toHaveTextContent(`bike,${SHOES.id}`);
   expect(screen.getByTestId(`gear-chip-${SHOES.id}`)).toBeSelected();
 });
@@ -108,6 +108,6 @@ test("the sport's defaults start chosen and follow the sport until a tap", async
 test("an activity from a file starts with no gear chosen", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: { gear: MINE } });
   await show(fetchFn, true, false);
-  expect(await screen.findByText("👟 The red ones")).toBeOnTheScreen();
+  expect(await screen.findByText("The red ones")).toBeOnTheScreen();
   expect(screen.getByTestId("chosen")).toHaveTextContent("");
 });

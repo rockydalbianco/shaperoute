@@ -656,8 +656,112 @@ lasciando le righe d'indice.
 - ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
 - ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
+- ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
+- ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
 
 ## Voci nuove
+
+## ADR-0428 — Gli sport d'acqua: vela, windsurf, kitesurf e surf, registrati in nodi, col vento sull'acqua
+
+**Stato**: Proposta · 2026-12-02 · TASK-533. Scelte di prodotto
+dell'utente (parte 0, 2026-12-02); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-02 ha chiesto altri sport («surf, barca
+a vela…») e poi «Ora avvia gli sport d'acqua». Sull'acqua MuW ha la canoa,
+che disegna forme, e il nuoto. Gli sport registrati senza forma hanno una
+ricetta (ADR-0320, ADR-0375) e una modalità loro (ADR-0421). Il vento del
+parapendio (ADR-0388, parte H) è in quota: 850–500 hPa, da 1500 m in su.
+L'Apple Watch registra già senza telefono (ADR-0314).
+
+**Decisione**:
+- **Quattro sport insieme** (scelta dell'utente): `sailing`,
+  `windsurfing`, `kitesurfing`, `surfing`, nella famiglia «On the water».
+- **Registrati senza forma** (scelta dell'utente): windsurf, kite e surf
+  restano così, fuori dal gioco delle forme. **La vela disegnerà**, ma in
+  una parte a sé e dopo: esce registrata con gli altri; il disegno chiede
+  misure del motore e un avviso suo (MuW non conosce fondali, scogli né
+  rotte delle navi; controvento la forma si segue a bordi).
+- **I numeri** (scelta dell'utente): tempo, distanza, velocità media e
+  velocità massima, la migliore tenuta 10 secondi. Velocità in nodi;
+  distanza in miglia nautiche per la vela, in km o miglia per windsurf e
+  kite. Nessun interruttore in «Settings». Il surf: onde prese, onda più
+  lunga, velocità massima, tempo in acqua, in km/h (o mph) e metri.
+- **Le onde sono una stima** (scelta dell'utente): contate dalla traccia
+  GPS, del telefono in custodia stagna o dell'orologio; la pagina lo dice.
+  Il conto è una funzione pura sul telefono, tarata su tracce vere.
+- **La modalità** (scelta dell'utente): Home · Today · Spots · Explore ·
+  Profile, come il parapendio in ADR-0421.
+- **Il vento** (scelta dell'utente): ora per ora in nodi con le raffiche,
+  qui e per ogni spot; solo numeri e frecce, nessun giudizio. **Dal nostro
+  server** (deciso dall'agente): il vento a 10 m e le raffiche si
+  aggiungono al lavoro `shaperoute_api.winds` e a `GET /winds`, stessi
+  dati DWD ed ECMWF e stesso cron; nessun servizio terzo nuovo, quindi
+  nessuna posizione dell'utente esce verso altri prima di un'uscita. MET
+  Norway (ADR-0340, precisazione E) resta al meteo a fine attività.
+- **Gli spot** (scelta dell'utente): una mappa da OpenStreetMap, come i
+  decolli di TASK-493, con l'attribuzione sempre visibile. Una tabella
+  sua sul server, estratta dai tag `sport=*` dell'acqua (deciso
+  dall'agente; la copertura va contata prima del codice).
+- **L'avviso** (scelta dell'utente): «Before you go out», una volta sola
+  per i quattro sport.
+- **I testi** (approvati dall'utente): «outing» / «uscita» per tutti e
+  quattro, così si riusano i testi di ADR-0421; 18 testi nuovi (TASK-533,
+  Allegato A); «kn» e «NM» uguali in ogni lingua.
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A il
+  registro e la migrazione, B registrare coi numeri, C «Today», D il
+  vento, E gli spot, F l'orologio, G la vela che disegna.
+
+**Motivo**: i tre sport a vento hanno gli stessi numeri e si fanno in un
+lavoro solo; registrati entrano con la ricetta degli sport senza forma,
+senza toccare il motore. Il surf senza onde contate è quello che fa
+qualsiasi app, e l'utente ha preferito una stima dichiarata. Il vento in
+quota non serve a chi sta sull'acqua, ma il lavoro che lo scarica sì.
+
+**Conseguenze**: una migrazione che allarga `runs_activity_check` e un
+passo sul server prima dell'app; un altro passo per il vento a 10 m e uno
+per gli spot, ognuno col sì dell'utente. Fuori dalle Alpi il vento viene
+da ECMWF a 0,25°, grezzo sulle coste: va misurato se allargare ICON-D2 o
+aggiungere ICON-EU. Le app vecchie non ricevono i post dei quattro sport
+(ADR-0328). L'orologio li ha solo con una build nativa nuova. È un filone
+nuovo rispetto ai tre del 2026-11-26: l'ordine lo decide il Coordinatore
+con l'utente. Quattro sport in più da mantenere in icone, traduzioni,
+Salute, orologio e scheda dello store.
+
+## ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi: il salto chiesto allo scorrimento di «Draw»
+
+**Stato**: Attiva · 2026-12-02 · TASK-520 parte G. Aggiunta ad ADR-0415,
+che resta com'è. **Scelta dell'utente**: la fila sta sotto «Today», come
+nello schizzo approvato, non in cima a tutto («Sotto «Today»»,
+2026-12-02). **Decise dall'agente su delega dell'utente** le scelte
+tecniche qui sotto. Codice: #1823.
+
+**Contesto**: lo schizzo approvato il 2026-11-27 ha una fila di
+scorciatoie ai cinque gruppi; il codice non l'aveva. La home dello
+stretching non scorre da sé: sta dentro la pagina di «Draw»
+(`screens/ChooseScreen.tsx`), un file che passa per molte mani.
+
+**Decisione**:
+
+1. **`ChooseScreen` non si tocca.** La pagina di «Draw» è già un
+   `TourScrollView`, che tiene sé stesso e di quanto è scorso in
+   `TourScrollContext` per il tour del primo avvio (TASK-266). La home lo
+   legge da lì; `stretch/groupJump.ts` misura sullo schermo il titolo del
+   gruppo e il bordo alto della pagina e la fa scorrere fin lì, con 16
+   punti d'aria sopra. Fuori da una pagina che scorre non fa niente.
+2. **La fila sta in `StretchHome.tsx`**, che è già nel registro delle file
+   che scorrono di lato (`tabs/TabSwipeOwners.test.ts`): nessun file
+   nuovo da registrare. Entra insieme a «Today».
+3. **Nessun testo e nessun token nuovo**: i nomi sono i titoli dei gruppi,
+   approvati anche per le scorciatoie; il pallino prende `color.stretch`.
+   Il colore non è l'unico segno: ogni pastiglia ha il suo nome ed è un
+   pulsante per i lettori di schermo.
+4. Con «Reduce Motion» la pagina va al gruppo senza scivolare.
+
+**Conseguenze**: l'ultimo gruppo, «More», non arriva in cima: la pagina
+finisce prima, ed è giusto così. Se un giorno la home esce da «Draw», le
+serve attorno un `TourScrollView` (o il suo contesto) perché le
+scorciatoie funzionino.
 
 ## ADR-0397, precisazione 10 — «Fotografa il cibo»: il modello propone cibi e grammi, l'app calcola, l'utente conferma
 

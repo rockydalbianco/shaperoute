@@ -935,11 +935,8 @@ export const IT: Table = {
     "Trascinala per spostarla. Toccala per toglierla.",
 
   // src/share/SharePost.tsx
-  "Share your run": "Condividi la corsa",
   "Drag the emoji to move them. Tap one to take it off.":
     "Trascina le emoji per spostarle. Toccane una per toglierla.",
-  Results: "Risultati",
-  "Add emoji": "Aggiungi emoji",
   "Add {emoji}": "Aggiungi {emoji}",
   "Up to {count} emoji: tap one on the post to take it off.":
     "Al massimo {count} emoji: toccane una sul post per toglierla.",
@@ -947,6 +944,18 @@ export const IT: Table = {
   "Pick Instagram in the list: Story, Feed or Messages.":
     "Scegli Instagram nell'elenco: Storia, Feed o Messaggi.",
   Share: "Condividi",
+
+  // src/share/editor/ (TASK-529: the share page as one editor)
+  Background: "Sfondo",
+  "Not available on this background": "Non disponibile su questo sfondo",
+  Poster: "Poster",
+  Colour: "Colore",
+  Orange: "Arancione",
+  Purple: "Viola",
+  Blue: "Blu",
+  Black: "Nero",
+  Thin: "Sottile",
+  Thick: "Spessa",
 
   // src/share/StravaPostRow.tsx
   "To send this post to Strava, save the run, then share it from «My activities».":
@@ -4016,6 +4025,44 @@ export const IT: Table = {
   "A usual day is the average of what you used in your last seven days. To lose weight MuW takes 600 kcal a day off it, the amount the NHS gives, only for adults with a body mass index of 25 or more, and never below 1,400 kcal a day for women or 1,900 for men (NHS 12-week weight loss plan). To gain weight MuW suggests no number. Sources read on 24 November 2026. MuW is not made by health professionals: better to write your own number, or your dietitian's.":
     "Una giornata tipo è la media di quello che hai consumato negli ultimi sette giorni. Per perdere peso MuW toglie 600 kcal al giorno, la quantità indicata dall'NHS, solo per adulti con indice di massa corporea da 25 in su, e mai sotto 1.400 kcal al giorno per le donne o 1.900 per gli uomini (piano dell'NHS di 12 settimane per perdere peso). Per prendere peso MuW non propone un numero. Fonti lette il 24 novembre 2026. MuW non è fatta da professionisti della salute: meglio scrivere il tuo numero, o quello del tuo dietista.",
 
+  // src/nutrition (TASK-489 part L: the recipes; approved by the user on 2026-11-27)
+  Recipes: "Ricette",
+  "Lunch and dinner": "Pranzo e cena",
+  "1 serving": "1 porzione",
+  "{count} servings": "{count} porzioni",
+  "Preparation: {minutes} min": "Preparazione: {minutes} min",
+  "Cooking: {minutes} min": "Cottura: {minutes} min",
+  "{kcal} kcal per serving (est.)": "{kcal} kcal a porzione (stima)",
+  "Per serving (est.)": "A porzione (stima)",
+  Ingredients: "Ingredienti",
+  "How to make it": "Come si fa",
+  "Salt, herbs and spices are in the steps: they are not counted.":
+    "Sale, erbe e spezie sono nei passi: non vengono contati.",
+  "Check the ingredients if you have an allergy or an intolerance.":
+    "Controlla gli ingredienti se hai un'allergia o un'intolleranza.",
+  Servings: "Porzioni",
+  "Add to diary": "Aggiungi al diario",
+  "Add to my plan": "Aggiungi al mio piano",
+  "The ingredients for one serving are added to the meal: you can change the grams.":
+    "Gli ingredienti di una porzione vengono aggiunti al pasto: puoi cambiare i grammi.",
+  "Which meal?": "Quale pasto?",
+  "Which day?": "Quale giorno?",
+  Added: "Aggiunta",
+  "Home recipes written by MuW, not by a chef.":
+    "Ricette di casa scritte da MuW, non da uno chef.",
+  "Are you a chef? Write to us to work together.":
+    "Sei uno chef? Scrivici per collaborare.",
+  "Do you run a supermarket or an online grocery shop? We're looking for a partner: write to us.":
+    "Hai un supermercato o un negozio di spesa online? Cerchiamo una collaborazione: scrivici.",
+  "Write to MuW": "Scrivi a MuW",
+  "Working with MuW": "Collaborare con MuW",
+  "Tap an ingredient to change its grams: the numbers follow.":
+    "Tocca un ingrediente per cambiare i grammi: i numeri si aggiornano.",
+  "Add an ingredient": "Aggiungi un ingrediente",
+  "Changed by you": "Modificata da te",
+  "Back to MuW's recipe": "Torna alla ricetta di MuW",
+  "Cook step by step": "Cucina passo per passo",
+  "Step {step} of {steps}": "Passo {step} di {steps}",
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "È ora di pesarti",
   "Last time: {date}, {weight}": "L'ultima volta: {date}, {weight}",

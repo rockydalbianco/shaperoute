@@ -20,6 +20,7 @@ import { Tap } from "../ui/Tap";
 import { markUnblocked } from "./blockedNow";
 import { useFollowsDoor } from "./followsDoor";
 import { moderationProblem } from "./ReportMenu";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /** The side of a member's picture in the list, as in the lists of who follows. */
 const PHOTO_SIDE = 40;
@@ -156,12 +157,12 @@ export function BlockedPeople({ fetchFn, apiKey }: Props) {
           setOpen(!open);
         }}
         accessibilityRole="button"
-        // One name for the row: the emoji and the arrow are not read.
+        // One name for the row: the sign and the arrow are not read.
         accessibilityLabel={t("Blocked people")}
         accessibilityState={{ expanded: open }}
         testID="blocked-people"
       >
-        <Text style={styles.emoji}>🚫</Text>
+        <RowIcon name="blocked" />
         <Text style={styles.rowText}>{t("Blocked people")}</Text>
         <Text style={styles.rowArrow}>{open ? "⌄" : "›"}</Text>
       </Tap>
@@ -226,7 +227,7 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   // As the other rows of «Settings» (`../profile/PhotoRow`), where it sits
-  // since TASK-457: an emoji, the name, and the arrow of a row that opens.
+  // since TASK-457: a sign, the name, and the arrow of a row that opens.
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -240,9 +241,6 @@ const styles = StyleSheet.create({
   },
   dim: {
     opacity: 0.6,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

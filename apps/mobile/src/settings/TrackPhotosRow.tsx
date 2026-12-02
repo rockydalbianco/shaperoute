@@ -9,6 +9,7 @@ import { t, tLater } from "../i18n";
 import { color, fontSize, radius, space } from "../theme/tokens";
 import { contactStyles } from "./ContactField";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /** The words under the switch (TASK-525, ADR-0422): to approve with the
  * user on the screenshots before part C merges. */
@@ -96,7 +97,7 @@ export function TrackPhotosRow({ account, api = { baseUrl: apiUrl() } }: Props) 
           accessibilityState={{ checked: on, busy, disabled: busy }}
           testID="track-photos-setting"
         >
-          <Text style={contactStyles.emoji}>📸</Text>
+          <RowIcon name="trackPhotos" />
           <Text style={contactStyles.rowText}>{t("Photos of my activities")}</Text>
           <View style={[styles.track, on && styles.trackOn]}>
             <View style={[styles.knob, on && styles.knobOn]} />

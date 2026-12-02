@@ -28,8 +28,10 @@ Only when no video of a message is left to take away is a new one refused
 A file is read by who uploaded it and by the other member of its
 message's conversation while that one sees the message (messages.SEEN: not
 deleted from its view, not hidden from a report's email) and no block
-stands between them. Deleting the message, the conversation or either
-account deletes the row; the hourly round (`sweep`) takes from the disk
+stands between them. A photo of a group's chat (TASK-495 part E,
+group_chat.py, `group_message_id`) is read by who uploaded it and by the
+members who see its message. Deleting the message, the conversation, the
+group or either account deletes the row; the hourly round (`sweep`) takes from the disk
 every file no row keeps.
 """
 
@@ -340,6 +342,10 @@ class MessageMedia:
         """The file, or its first picture, for one who may see it: 404 for
         anyone else, as for an id that is not there; 410 for a video
         expired."""
+        # Here, not at the top: group_chat.py reads messages.py, as this
+        # module does, and groups.py with it.
+        from shaperoute_api.group_chat import seen_media_sql
+
         wanted = _uuid(media_id)
         if wanted is None:
             raise HTTPException(404, NO_MEDIA)
@@ -349,11 +355,13 @@ class MessageMedia:
                 " mm.owner_id, m.created_at AS sent_at,"
                 " (mm.owner_id = %s OR EXISTS (SELECT 1 FROM conversation_members cm"
                 " WHERE cm.conversation_id = m.conversation_id AND cm.user_id = %s"
-                f" AND {SEEN} AND NOT {apart_sql('cm.user_id', 'cm.other_id')}))"
+                f" AND {SEEN} AND NOT {apart_sql('cm.user_id', 'cm.other_id')})"
+                f" OR (mm.group_message_id IS NOT NULL"
+                f" AND {seen_media_sql('%s', 'mm.group_message_id')}))"
                 " AS seen"
                 " FROM message_media mm LEFT JOIN messages m ON m.id = mm.message_id"
                 " WHERE mm.id = %s",
-                (viewer_id, viewer_id, wanted),
+                (viewer_id, viewer_id, viewer_id, wanted),
             ).fetchone()
         if row is None or not row["seen"]:
             raise HTTPException(404, NO_MEDIA)
@@ -383,8 +391,8 @@ class MessageMedia:
         with self.database.connect() as conn:
             row = conn.execute(
                 "SELECT id, media_type, poster_bytes FROM message_media"
-                " WHERE message_id = %s AND stored",
-                (message_id,),
+                " WHERE (message_id = %s OR group_message_id = %s) AND stored",
+                (message_id, message_id),
             ).fetchone()
         if row is None or (poster and row["poster_bytes"] is None):
             return None
@@ -405,7 +413,7 @@ class MessageMedia:
         with self.database.connect() as conn:
             conn.execute(
                 "DELETE FROM message_media WHERE message_id IS NULL"
-                " AND created_at < %s",
+                " AND group_message_id IS NULL AND created_at < %s",
                 (now - UNSENT_FOR,),
             )
             conn.execute(

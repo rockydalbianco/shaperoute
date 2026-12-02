@@ -62,7 +62,10 @@ test("a sport chosen in the panel is saved, closes it, and shows on the row", as
   expect(saveSport).toHaveBeenCalledWith("swim");
   expect(screen.queryByTestId("sport-panel")).toBeNull();
   expect(row("Swim")).toBeOnTheScreen();
-  expect(screen.getByText("🏊")).toBeOnTheScreen();
+  // The sport's line sign (TASK-510), not read: the row's label says it.
+  expect(
+    screen.getByTestId("sport-icon-swimming", { includeHiddenElements: true }),
+  ).toBeTruthy();
 
   await fireEvent.press(row("Swim"));
   expect(screen.getByRole("radio", { name: "Swim" })).toBeChecked();

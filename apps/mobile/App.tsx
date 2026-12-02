@@ -155,6 +155,7 @@ import { EditDrawingButton } from "./src/route/EditDrawingButton";
 import { NearYou } from "./src/route/NearYou";
 import { useNearYou } from "./src/route/nearYouShapes";
 import { samplePicture } from "./src/route/samplePictures";
+import { useEarlyRoute } from "./src/route/useEarlyRoute";
 import {
   type AnyRouteRequest,
   type RouteState,
@@ -628,7 +629,8 @@ function MuW() {
   // Past RouteChoice to the image panel (TASK-079).
   const { edits, add, undo } = image;
   const imageEdits = useMemo(() => ({ ...edits, add, undo }), [edits, add, undo]);
-  const { draw, cancel, retry, state } = useRouteRequest(API_URL);
+  const { draw, cancel, retry, state, prepare, stopPreparing, forgetPrepared } =
+    useRouteRequest(API_URL);
   const gpx = useGpxExport(API_URL);
   const {
     explored: exploredRoute,
@@ -740,6 +742,12 @@ function MuW() {
     start && drawn !== null && distanceM !== null
       ? { start: start.point, ...drawn, distance_m: distanceM, activity: sportActivity }
       : null;
+  // The route of «Create» asked before «Draw» (TASK-446, ADR-0367).
+  useEarlyRoute(screen === "choose" ? request : null, screen === "choose", {
+    prepare,
+    stopPreparing,
+    forgetPrepared,
+  });
   // «Draw on the map» (TASK-281): the figure on the map of the start, and
   // its request. The route on the map is the figure's after its «Draw
   // route», until «Draw route» of «Draw».

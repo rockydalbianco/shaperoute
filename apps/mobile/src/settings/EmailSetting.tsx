@@ -10,6 +10,7 @@ import { ContactField, contactStyles as styles } from "./ContactField";
 import { checkEmailChange } from "./contactFields";
 import { EmailConfirmation } from "./EmailConfirmation";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 type Props = {
   user: User;
@@ -80,11 +81,11 @@ export function EmailSetting({ user, account }: Props) {
         onPress={() => (open ? close() : setOpen(true))}
         disabled={saving}
         accessibilityRole="button"
-        // One name for the row: the emoji is not read on its own.
+        // One name for the row: the sign is not read on its own.
         accessibilityLabel={t("Change email")}
         accessibilityState={{ expanded: open, disabled: saving }}
       >
-        <Text style={styles.emoji}>✉️</Text>
+        <RowIcon name="email" />
         <Text style={styles.rowText}>{t("Change email")}</Text>
       </Tap>
       {account.email !== undefined && (

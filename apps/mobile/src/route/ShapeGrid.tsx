@@ -14,6 +14,7 @@ import {
   space,
 } from "../theme/tokens";
 import { useTourPart } from "../tour/tourParts";
+import { tintOver } from "../ui/tint";
 import { TOUR_PART } from "../tour/tourSteps";
 import { ShapeGlyph } from "./ShapeGlyph";
 import { shapeName } from "./shapeWords";
@@ -138,10 +139,12 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
   },
   // Chosen is told by the border, not by yellow: that is the route's.
+  // The colour of «Draw» on the one chosen (TASK-523 part D), as on the
+  // card of what is drawn above it.
   selected: {
-    borderColor: color.text,
+    borderColor: color.section.draw,
     borderWidth: 2,
-    backgroundColor: color.surfaceRaised,
+    backgroundColor: tintOver(color.section.draw, color.surface),
   },
   // textMuted, not textFaint: the names are read, not hinted (WCAG AA).
   // As wide as its tile, not as its own first measure: in a row of four

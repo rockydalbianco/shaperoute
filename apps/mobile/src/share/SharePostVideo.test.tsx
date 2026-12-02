@@ -103,6 +103,18 @@ async function shown() {
       </WithDoor>
     </SafeAreaProvider>,
   );
+  // The video is a format of the editor (TASK-529).
+  await fireEvent.press(screen.getByTestId("share-format-video"));
+}
+
+/** The yellow «Share» at the foot of the page (TASK-529). */
+function shareButton() {
+  return within(screen.getByTestId("post-actions")).getByRole("button");
+}
+
+/** The video's «Music» panel, opened (TASK-529). */
+async function musicPanel() {
+  await fireEvent.press(screen.getByTestId("share-tool-music"));
 }
 
 function base64(bytes: number[]): string {
@@ -121,12 +133,12 @@ async function page(message: VideoPageMessage) {
 }
 
 async function exportVideo() {
-  await fireEvent.press(screen.getByRole("button", { name: "Export video" }));
+  await fireEvent.press(shareButton());
 }
 
 /** «Edit video» opened, and `choice` tapped in it, then «Done» (TASK-408). */
 async function choose(choice: string) {
-  await fireEvent.press(screen.getByTestId("edit-video-open"));
+  await fireEvent.press(screen.getByTestId("share-tool-style"));
   await fireEvent.press(screen.getByRole("radio", { name: choice }));
   await fireEvent.press(screen.getByTestId("edit-video-done"));
 }
@@ -171,12 +183,11 @@ function hasSound(file: Uint8Array): boolean {
 describe("Music", () => {
   it("starts on «None», and plays a track when it is tapped", async () => {
     await shown();
-    expect(screen.getByText("Music")).toBeOnTheScreen();
+    await musicPanel();
     expect(screen.getByText("Tap a track to hear it.")).toBeOnTheScreen();
-    // «None» and the ten tracks, after the three looks of the picture
-    // (TASK-450): the video's style and the animal are in «Edit video»
-    // (TASK-408).
-    expect(screen.getAllByRole("radio")).toHaveLength(3 + 11);
+    // «None» and the ten tracks: the video's style and the animal are in
+    // «Edit video» (TASK-408), opened by «Style» (TASK-529).
+    expect(screen.getAllByRole("radio")).toHaveLength(11);
     expect(screen.getByRole("radio", { name: "None" })).toBeChecked();
     await fireEvent.press(screen.getByRole("radio", { name: "Energy" }));
     expect(screen.getByRole("radio", { name: "Energy" })).toBeChecked();
@@ -189,6 +200,7 @@ describe("Music", () => {
 
   it("puts the chosen track in the video, after the pictures", async () => {
     await shown();
+    await musicPanel();
     await fireEvent.press(screen.getByRole("radio", { name: "Fiesta" }));
     await exportVideo();
     // The track stops while the video is made.
@@ -220,6 +232,7 @@ describe("Music", () => {
   it("fails the video when the track cannot be read, and shares nothing", async () => {
     track.mockRejectedValueOnce(new Error("no file"));
     await shown();
+    await musicPanel();
     await fireEvent.press(screen.getByRole("radio", { name: "Rock" }));
     await exportVideo();
     await twoPictures();
@@ -267,7 +280,7 @@ describe("Export video", () => {
     });
     await page({ type: "progress", frames: 180 });
     expect(screen.getByText("Making the video… 50%")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Instagram" })).toBeDisabled();
+    expect(shareButton()).toBeDisabled();
 
     await page({ type: "done", frames: 360, ms: { encode: 7000 } });
     expect(share).toHaveBeenCalledWith(
@@ -284,12 +297,13 @@ describe("Export video", () => {
     expect(
       screen.queryByTestId("run-video", { includeHiddenElements: true }),
     ).toBeNull();
-    expect(screen.getByRole("button", { name: "Export video" })).toBeEnabled();
+    expect(shareButton()).toBeEnabled();
+    expect(within(shareButton()).getByText("Share")).toBeOnTheScreen();
   });
 
   it("makes the video in the style chosen: Day after a tap on its tile", async () => {
     await shown();
-    await fireEvent.press(screen.getByTestId("edit-video-open"));
+    await fireEvent.press(screen.getByTestId("share-tool-style"));
     // The video's «Style», in the sheet: the page has the picture's own,
     // with a «Night» and a «Day» too (TASK-450).
     const sheet = within(screen.getByTestId("edit-video"));
@@ -297,8 +311,6 @@ describe("Export video", () => {
     expect(sheet.getByRole("radio", { name: "Night" })).toBeChecked();
     await fireEvent.press(sheet.getByRole("radio", { name: "Day" }));
     expect(sheet.getByRole("radio", { name: "Day" })).toBeChecked();
-    // The picture keeps its yellow: the video's style is not its look.
-    expect(screen.getByTestId("post-look-yellow")).toBeChecked();
     await fireEvent.press(screen.getByTestId("edit-video-done"));
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
@@ -534,12 +546,11 @@ describe("the animal of the video (TASK-408)", () => {
 describe("«Edit video» (TASK-408 C1)", () => {
   it("makes the video with the line's colour and the emoji chosen in the sheet", async () => {
     await shown();
-    await fireEvent.press(screen.getByTestId("edit-video-open"));
+    await fireEvent.press(screen.getByTestId("share-tool-style"));
     await fireEvent.press(screen.getByRole("radio", { name: "Pink" }));
     await fireEvent.press(screen.getByTestId("along-⭐"));
     await fireEvent.press(screen.getByTestId("end-🎆"));
     await fireEvent.press(screen.getByTestId("edit-video-done"));
-    expect(screen.getByText("Night · No animal · ⭐ 🎆")).toBeOnTheScreen();
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     await page({ type: "map", ok: true, why: null, ms: {} });
@@ -564,14 +575,11 @@ describe("«Edit video» (TASK-408 C1)", () => {
 describe("«Edit video», the scenes (TASK-408 C2)", () => {
   it("makes the video with the opening, the order and the ending chosen in the sheet", async () => {
     await shown();
-    await fireEvent.press(screen.getByTestId("edit-video-open"));
+    await fireEvent.press(screen.getByTestId("share-tool-style"));
     await fireEvent.press(screen.getByRole("radio", { name: "3D" }));
     await fireEvent.press(screen.getByTestId("scene-opening"));
     await fireEvent.press(screen.getByRole("radio", { name: "Heart" }));
     await fireEvent.press(screen.getByTestId("edit-video-done"));
-    expect(
-      screen.getByText("3D · No animal · Opening › The route › Ending"),
-    ).toBeOnTheScreen();
     await exportVideo();
     await page({ type: "ready", codec: "avc1.42e028" });
     // The page takes the map from straight above too, for the opening.
@@ -593,7 +601,7 @@ describe("«Edit video», the scenes (TASK-408 C2)", () => {
 describe("«Edit video», the camera behind the animal (TASK-408 C2b)", () => {
   it("asks the page to try the cameras along the run before the video", async () => {
     await shown();
-    await fireEvent.press(screen.getByTestId("edit-video-open"));
+    await fireEvent.press(screen.getByTestId("share-tool-style"));
     await fireEvent.press(screen.getByRole("radio", { name: "3D" }));
     await fireEvent.press(screen.getByRole("radio", { name: "Camera behind" }));
     await fireEvent.press(screen.getByTestId("edit-video-done"));

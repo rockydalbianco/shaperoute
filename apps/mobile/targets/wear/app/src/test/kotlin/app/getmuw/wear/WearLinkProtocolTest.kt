@@ -30,6 +30,22 @@ class WearLinkProtocolTest {
     }
 
     @Test
+    fun aFilePathCarriesItsIdAndNothingElse() {
+        assertEquals("track-1", WearLinkProtocol.fileId(WearLinkProtocol.FILE + "track-1"))
+        assertNull(WearLinkProtocol.fileId(WearLinkProtocol.FILE))
+        assertNull(WearLinkProtocol.fileId(WearLinkProtocol.FILE + "a/b"))
+        assertNull(WearLinkProtocol.fileId(WearLinkProtocol.USER_INFO + "x"))
+    }
+
+    @Test
+    fun eachSideListensWithTheAppClosedOnItsOwnPaths() {
+        val watch = wearDir.resolve("app/src/main/AndroidManifest.xml").readText()
+        val phone = wearDir.resolve("phone/android/src/main/AndroidManifest.xml").readText()
+        assertTrue("android:pathPrefix=\"${WearLinkProtocol.USER_INFO}\"" in watch)
+        assertTrue("android:pathPrefix=\"${WearLinkProtocol.FILE}\"" in phone)
+    }
+
+    @Test
     fun eachSideDeclaresTheCapabilityTheOtherLooksFor() {
         val watch = wearDir.resolve("app/src/main/res/values/wear.xml").readText()
         val phone = wearDir.resolve("phone/android/src/main/res/values/wear.xml").readText()

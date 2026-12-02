@@ -4120,4 +4120,34 @@ export const IT: Table = {
   "This flight · Average · Best": "Questo volo · Media · Migliore",
   "Full analysis for flights recorded from this version or imported from IGC":
     "Analisi completa per i voli registrati da questa versione o importati da IGC",
+  // src/runTiles/ (TASK-528 part A: approved by the user on 2026-12-01)
+  "Small tile": "Piccolo",
+  "Medium tile": "Medio",
+  "Large tile": "Grande",
+  "Edit tiles": "Modifica riquadri",
+  "Hold to edit the tiles.": "Tieni premuto per modificare i riquadri.",
+  "{name}: nothing yet": "{name}: ancora niente",
+  "Heart rate · zone {n}": "Battito · zona {n}",
+  Color: "Colore",
+  "Drag a tile to move it. Tap it to change its size and color.":
+    "Trascina un riquadro per spostarlo. Toccalo per cambiarne dimensione e colore.",
+  Aurora: "Aurora",
+  Sunset: "Tramonto",
+  Ocean: "Oceano",
+  Lime: "Lime",
+  Mono: "Mono",
+  "Color {n}": "Colore {n}",
+  "Add {name}": "Aggiungi {name}",
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
+  "Your page, your numbers": "La tua pagina, i tuoi numeri",
+  "Hold any tile to edit the page: add, remove and resize the tiles.":
+    "Tieni premuto un riquadro per modificare la pagina: aggiungi, togli e ridimensiona i riquadri.",
+  "Move and color": "Sposta e colora",
+  "While editing, drag a tile to move it. Tap it to change its size and color.":
+    "Mentre modifichi, trascina un riquadro per spostarlo. Toccalo per cambiarne dimensione e colore.",
+  Themes: "Temi",
+  "Pick a theme to color every tile at once. Each sport keeps its own page.":
+    "Scegli un tema per colorare tutti i riquadri insieme. Ogni sport tiene la sua pagina.",
+  "{n} of {total}": "{n} di {total}",
+  "Next tip": "Avanti",
 };

@@ -4145,4 +4145,34 @@ export const FR: Table = {
   "This flight · Average · Best": "Ce vol · Moyenne · Meilleur",
   "Full analysis for flights recorded from this version or imported from IGC":
     "Analyse complète pour les vols enregistrés depuis cette version ou importés d'un IGC",
+  // src/runTiles/ (TASK-528 part A: approved by the user on 2026-12-01)
+  "Small tile": "Petite",
+  "Medium tile": "Moyenne",
+  "Large tile": "Grande",
+  "Edit tiles": "Modifier les tuiles",
+  "Hold to edit the tiles.": "Maintiens pour modifier les tuiles.",
+  "{name}: nothing yet": "{name} : rien pour l'instant",
+  "Heart rate · zone {n}": "Fréquence cardiaque · zone {n}",
+  Color: "Couleur",
+  "Drag a tile to move it. Tap it to change its size and color.":
+    "Fais glisser une tuile pour la déplacer. Touche-la pour changer sa taille et sa couleur.",
+  Aurora: "Aurore",
+  Sunset: "Coucher de soleil",
+  Ocean: "Océan",
+  Lime: "Citron vert",
+  Mono: "Mono",
+  "Color {n}": "Couleur {n}",
+  "Add {name}": "Ajouter {name}",
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
+  "Your page, your numbers": "Ta page, tes chiffres",
+  "Hold any tile to edit the page: add, remove and resize the tiles.":
+    "Maintiens une tuile pour modifier la page : ajoute, retire et redimensionne les tuiles.",
+  "Move and color": "Déplacer et colorer",
+  "While editing, drag a tile to move it. Tap it to change its size and color.":
+    "En modification, fais glisser une tuile pour la déplacer. Touche-la pour changer sa taille et sa couleur.",
+  Themes: "Thèmes",
+  "Pick a theme to color every tile at once. Each sport keeps its own page.":
+    "Choisis un thème pour colorer toutes les tuiles d'un coup. Chaque sport garde sa propre page.",
+  "{n} of {total}": "{n} sur {total}",
+  "Next tip": "Suivant",
 };

@@ -4155,4 +4155,34 @@ export const DE: Table = {
   "This flight · Average · Best": "Dieser Flug · Schnitt · Bester",
   "Full analysis for flights recorded from this version or imported from IGC":
     "Volle Analyse für Flüge ab dieser Version oder aus IGC importiert",
+  // src/runTiles/ (TASK-528 part A: approved by the user on 2026-12-01)
+  "Small tile": "Klein",
+  "Medium tile": "Mittel",
+  "Large tile": "Groß",
+  "Edit tiles": "Kacheln bearbeiten",
+  "Hold to edit the tiles.": "Halten, um die Kacheln zu bearbeiten.",
+  "{name}: nothing yet": "{name}: noch nichts",
+  "Heart rate · zone {n}": "Puls · Zone {n}",
+  Color: "Farbe",
+  "Drag a tile to move it. Tap it to change its size and color.":
+    "Ziehe eine Kachel, um sie zu verschieben. Tippe sie an, um Größe und Farbe zu ändern.",
+  Aurora: "Aurora",
+  Sunset: "Sonnenuntergang",
+  Ocean: "Ozean",
+  Lime: "Limette",
+  Mono: "Mono",
+  "Color {n}": "Farbe {n}",
+  "Add {name}": "{name} hinzufügen",
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
+  "Your page, your numbers": "Deine Seite, deine Zahlen",
+  "Hold any tile to edit the page: add, remove and resize the tiles.":
+    "Halte eine Kachel gedrückt, um die Seite zu bearbeiten: Kacheln hinzufügen, entfernen und ihre Größe ändern.",
+  "Move and color": "Verschieben und färben",
+  "While editing, drag a tile to move it. Tap it to change its size and color.":
+    "Ziehe beim Bearbeiten eine Kachel, um sie zu verschieben. Tippe sie an, um Größe und Farbe zu ändern.",
+  Themes: "Themen",
+  "Pick a theme to color every tile at once. Each sport keeps its own page.":
+    "Wähle ein Thema, um alle Kacheln auf einmal zu färben. Jede Sportart behält ihre eigene Seite.",
+  "{n} of {total}": "{n} von {total}",
+  "Next tip": "Weiter",
 };

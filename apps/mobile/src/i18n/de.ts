@@ -946,11 +946,8 @@ export const DE: Table = {
     "Ziehen zum Verschieben. Tippen zum Entfernen.",
 
   // src/share/SharePost.tsx
-  "Share your run": "Lauf teilen",
   "Drag the emoji to move them. Tap one to take it off.":
     "Zieh die Emojis, um sie zu verschieben. Tipp auf eines, um es zu entfernen.",
-  Results: "Ergebnisse",
-  "Add emoji": "Emoji hinzufügen",
   "Add {emoji}": "{emoji} hinzufügen",
   "Up to {count} emoji: tap one on the post to take it off.":
     "Höchstens {count} Emojis: Tipp auf eines im Beitrag, um es zu entfernen.",
@@ -958,6 +955,18 @@ export const DE: Table = {
   "Pick Instagram in the list: Story, Feed or Messages.":
     "Wähle Instagram in der Liste: Story, Feed oder Nachrichten.",
   Share: "Teilen",
+
+  // src/share/editor/ (TASK-529: the share page as one editor)
+  Background: "Hintergrund",
+  "Not available on this background": "Auf diesem Hintergrund nicht verfügbar",
+  Poster: "Poster",
+  Colour: "Farbe",
+  Orange: "Orange",
+  Purple: "Lila",
+  Blue: "Blau",
+  Black: "Schwarz",
+  Thin: "Dünn",
+  Thick: "Dick",
 
   // src/share/StravaPostRow.tsx
   "To send this post to Strava, save the run, then share it from «My activities».":
@@ -4081,6 +4090,13 @@ export const DE: Table = {
     "Du führst einen Supermarkt oder einen Online-Lebensmittelshop? Wir suchen eine Zusammenarbeit: Schreib uns.",
   "Write to MuW": "An MuW schreiben",
   "Working with MuW": "Zusammenarbeit mit MuW",
+  "Tap an ingredient to change its grams: the numbers follow.":
+    "Tippe auf eine Zutat, um die Gramm zu ändern: Die Zahlen passen sich an.",
+  "Add an ingredient": "Zutat hinzufügen",
+  "Changed by you": "Von dir geändert",
+  "Back to MuW's recipe": "Zurück zu MuWs Rezept",
+  "Cook step by step": "Schritt für Schritt kochen",
+  "Step {step} of {steps}": "Schritt {step} von {steps}",
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "Zeit zum Wiegen",
   "Last time: {date}, {weight}": "Letztes Mal: {date}, {weight}",

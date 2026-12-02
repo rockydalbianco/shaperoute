@@ -54,6 +54,13 @@ export type Activity = {
    * through `isImported`.
    */
   source?: RunSource;
+  /**
+   * The metres climbed, counted by the API from the heights of the fixes
+   * (TASK-324): the post can show it (TASK-529). Null for a run whose fixes
+   * had no heights and for every run saved before; missing from an API
+   * older than TASK-324.
+   */
+  climb_m?: number | null;
   /** The planned route; null for a run without one. */
   route_preview: LatLon[] | null;
   track_preview: LatLon[];
@@ -109,7 +116,8 @@ export type PostEmoji = {
 export type RunPostRequest = {
   /** What was written over the drawing; null for a post without one. */
   title: string | null;
-  /** The results shown, in the post's order: "distance", "time", "pace". */
+  /** The results shown, in the post's order: "distance", "time", "pace",
+   * "climb" (TASK-529). */
   results: string[];
   emoji: PostEmoji[];
 };
@@ -490,7 +498,8 @@ function hasFields(body: Record<string, unknown>): boolean {
     isNumber(body.score) &&
     isNumber(body.fidelity) &&
     (body.rotation_deg === undefined || isNumber(body.rotation_deg)) &&
-    (body.source === undefined || typeof body.source === "string")
+    (body.source === undefined || typeof body.source === "string") &&
+    (body.climb_m === undefined || isNumber(body.climb_m))
   );
 }
 

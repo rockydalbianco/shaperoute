@@ -73,11 +73,14 @@ ReportKind = Literal[
     "outfit_tag",
     "gear",
     "group",
+    "group_message",
 ]
 """What is reported: a drawing (a post of the feed), a comment, a member, a
 group run (TASK-309), a private message (messages.py), an item tagged on a
 photo (outfit_tags.py), an item of gear (gear.py, TASK-486), a group
-(groups.py, TASK-495): its admin is who it is reported of."""
+(groups.py, TASK-495): its admin is who it is reported of; a message of a
+group's chat (group_chat.py, TASK-495 part E), only by a member who sees
+it."""
 ReportReason = Literal["spam", "offensive", "harassment", "sexual", "other"]
 """The short list the app shows, in this order. Codes, never the words: the
 app says them in its language. The migration's CHECK holds the same list."""
@@ -116,6 +119,12 @@ OWNER_OF: dict[ReportKind, str] = {
         "SELECT user_id AS owner FROM group_members WHERE group_id = %s"
         " AND role = 'admin'"
     ),
+    "group_message": (
+        "SELECT m.sender_id AS owner FROM group_messages m WHERE m.id = %s"
+        " AND EXISTS (SELECT 1 FROM group_members gm"
+        " WHERE gm.group_id = m.group_id AND gm.user_id = %s"
+        " AND m.created_at >= gm.joined_at)"
+    ),
 }
 
 
@@ -130,8 +139,8 @@ class ReportRequestBody(BaseModel):
     kind: ReportKind
     id: UUID
     """The drawing's id, the comment's id, the member's public_id, the
-    group run's id, the message's id, the tagged item's id, the gear's id or
-    the group's id."""
+    group run's id, the message's id, the tagged item's id, the gear's id,
+    the group's id or the group message's id."""
     reason: ReportReason
 
 
@@ -230,7 +239,11 @@ class Moderation:
         for nothing with this id, 422 for oneself or one's own."""
         try:
             with self.database.connect() as conn:
-                asked = (body.id, user_id) if body.kind == "message" else (body.id,)
+                asked = (
+                    (body.id, user_id)
+                    if body.kind in ("message", "group_message")
+                    else (body.id,)
+                )
                 row = conn.execute(OWNER_OF[body.kind], asked).fetchone()
                 if row is None:
                     raise AccountError(404, "http_error", NOTHING_TO_REPORT)

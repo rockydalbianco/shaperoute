@@ -1,8 +1,10 @@
 # TASK-446 — Calcolo anticipato in Crea
 
-**Stato**: In lavorazione — parte 0 fatta (tre scelte dell'utente); codice
-dopo il via del Coordinatore
-**Fase**: 5 · **Branch**: `docs/TASK-446-part-0`, poi `feat/TASK-446-...`
+**Stato**: Done (2026-12-02) — parte 0 (#1805), parte A (#1809, #1844) in
+`main`; restano l'OTA e la prova sull'iPhone, vedi «Esito»
+**Fase**: 5 · **Branch**: `docs/TASK-446-part-0` (#1805),
+`feat/TASK-446-a-early-route` (#1809), `feat/TASK-446-a2-wire-early-route`
+(#1844), `docs/TASK-446-closing`
 **ADR**: ADR-0367 (riservato dal Coordinatore) · assegnata dal Coordinatore
 (fork 3), 2026-12-02
 
@@ -72,6 +74,12 @@ alternative dopo, «Il primo resta A».
    anticipato alla volta per telefono, al massimo 5 per visita a Crea (poi
    si aspetta «Draw» come oggi), sul telefono quando la zona c'è. Se i
    numeri crescono, un controllo sul server in un task a parte.
+4. **Solo dopo un cambio** («Sì, solo dopo un cambio», 2026-12-02, chiesta
+   durante la parte A): Crea si apre con forma, distanza e partenza già
+   scelte, quindi senza questa regola il calcolo partirebbe a ogni apertura
+   dell'app. Parte solo dopo che l'utente ha cambiato forma, distanza o
+   partenza in quella visita a Crea; una richiesta che diventa intera da
+   sola (la posizione trovata) non conta come cambio.
 
 ## Parte A — il codice (dopo il via del Coordinatore)
 
@@ -97,12 +105,47 @@ turno). `route/RoutePanel.tsx` non dovrebbe servire.
 ## Criteri di accettazione
 
 - [x] Parte 0: tre scelte dell'utente e numeri del server scritti qui.
-- [ ] Con forma, distanza e partenza ferme per 1,5 s, «Draw» mostra il
+- [x] Con forma, distanza e partenza ferme per 1,5 s, «Draw» mostra il
       percorso già calcolato senza una nuova richiesta.
-- [ ] Un cambio annulla il calcolo in corso; tornare a una delle ultime 3
+- [x] Un cambio annulla il calcolo in corso; tornare a una delle ultime 3
       scelte è subito pronto.
-- [ ] Al massimo un calcolo anticipato alla volta e 5 per visita a Crea.
-- [ ] Il primo percorso subito, le alternative dopo (TASK-435) restano.
-- [ ] Test deterministici dei file toccati verdi, `tsc` pulito.
-- [ ] Misura nel simulatore: tempo dal tocco di «Draw» al percorso, prima e
-      dopo.
+- [x] Al massimo un calcolo anticipato alla volta e 5 per visita a Crea.
+- [x] Il primo percorso subito, le alternative dopo (TASK-435) restano.
+- [x] Test deterministici dei file toccati verdi, `tsc` pulito.
+- [x] Misura nel simulatore: tempo dal tocco di «Draw» al percorso, prima e
+      dopo (2026-12-02).
+
+## Prova nel simulatore (2026-12-02, sul codice della #1844)
+
+Copia staccata a `b6cd93d1`, Expo Go `--no-dev --minify`, iPhone 17e
+simulato, API locale sulla 8000, partenza Trento (46.0679, 11.1211), carico
+7–19. Un automatismo della copia (mai committato) cambia la distanza 8 s
+dopo l'apertura e tocca «Draw» dopo un tempo dato; ogni apertura ha una
+distanza diversa, così la cache del server non risponde al posto del
+motore. La copia legge e scrive file suoi per la corsa e lo sport: quelli
+del simulatore non si toccano.
+
+| «Draw» dopo il cambio | Calcolo anticipato | Dal tocco al percorso |
+|---|---|---|
+| 0,5 s (come prima) | non partito | 6,7 s · 4,4 s |
+| 5 s | partito a 1,65 s, ancora in corso | 1,2 s (l'attesa continua) |
+| 5 s · 9 s | finito prima del tocco | 0,13 s · 0,20 s |
+
+Una sola richiesta per percorso: al tocco di «Draw» non ne parte una
+seconda. Sul telefono vero i tempi assoluti cambiano (server di
+produzione, rete); il guadagno è il tempo del calcolo già fatto.
+
+## Test locali
+
+I 60 file di test che montano tutta l'app e quelli di `useRouteRequest`
+sono verdi. `__tests__/AppFavorites.test.tsx` fallisce anche su `main`
+senza queste modifiche: dipende dalla data («Kept 1 Oct 2026»); se fa
+arrossare la CI si sistema a parte, come PlanTable (#1761).
+
+## Esito
+
+Fatto. In Crea, dopo un cambio dell'utente e 1,5 s senza modifiche, il
+percorso si calcola prima di «Draw» (sul telefono se c'è la zona,
+altrimenti sul server) e al tocco è pronto; ADR-0367. **Resta**: l'OTA
+(col sì dell'utente al Coordinatore) e la prova sull'iPhone vero (cambiare
+la distanza, aspettare un attimo, toccare «Draw»: il percorso subito).

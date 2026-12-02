@@ -663,7 +663,7 @@ chat (`nutrition_food_photo_mock`).
 | In piccolo, sotto i tasti | 10 photos a day. | 10 foto al giorno. | 10 Fotos pro Tag. | 10 fotos al día. | 10 photos par jour. |
 | Senza account (col tasto «Log in» che l'app ha già) | Log in to add food from a photo. | Accedi per aggiungere cibo da una foto. | Melde dich an, um Lebensmittel aus einem Foto hinzuzufügen. | Inicia sesión para añadir alimentos desde una foto. | Connecte-toi pour ajouter des aliments depuis une photo. |
 | Mentre il server legge | Reading your photo… | Leggo la tua foto… | Dein Foto wird gelesen… | Leyendo tu foto… | Lecture de ta photo… |
-| Sotto, in piccolo (il tempo si ritocca dopo la misura) | This can take up to a minute. | Può volerci fino a un minuto. | Das kann bis zu einer Minute dauern. | Puede tardar hasta un minuto. | Cela peut prendre jusqu'à une minute. |
+| Sotto, in piccolo (**non vale più dopo la misura M1**: testo nuovo da approvare, vedi «Esito di M1») | This can take up to a minute. | Può volerci fino a un minuto. | Das kann bis zu einer Minute dauern. | Puede tardar hasta un minuto. | Cela peut prendre jusqu'à une minute. |
 
 #### La lista da correggere
 
@@ -1300,7 +1300,7 @@ anche dopo una corsa (richiesta dell'utente, solo registrata: compositore,
 Feed, server, privacy); le ricette dell'utente; le ricette di chef; la
 spesa online con un negozio (idea, niente di promesso nell'app).
 
-### M — Fotografa il cibo (richiesta del 2026-12-02; parte 0 chiusa, nessun codice)
+### M — Fotografa il cibo (richiesta del 2026-12-02; parte 0 e misura M1 chiuse, nessun codice di server né di app)
 
 «Aggiungiamo anche la funzione Fotografa cibo e calcola le calorie», con
 «fai tu un algoritmo». Vedi ADR-0397, precisazione 10. Un
@@ -1440,15 +1440,78 @@ confermare con la misura, nessun numero è promesso):
   meno di 3 GB di memoria col modello caricato). Se non regge: macchina
   più grande, servizio esterno o niente, ed è di nuovo una sua scelta.
 
+**Esito di M1 e scelta dell'utente (2026-12-02; ADR-0397, precisazione
+11)**. La misura è fatta: 24 foto di pubblico dominio (23 piatti e una
+senza cibo), solo processore a 4 thread del Mac, modello già caricato.
+Come si è misurato e cosa non si è misurato sta in `AI.md`, «Le foto del
+cibo».
+
+| Modello | Cibo principale giusto | Secondi a foto | Memoria caricato |
+|---|---|---|---|
+| `qwen3-vl:2b` | 17 su 23 | 92 | 2,2 GB |
+| `moondream:1.8b` | 4 su 23 | 15 | 1,3 GB |
+| `granite3.2-vision:2b` | 15 su 23 | 258 (3 foto) | 3,1 GB |
+| `qwen3-vl:4b` | 21 su 23 | 367 (3 foto) | 3,9 GB |
+
+- **Le soglie proposte non reggono per nessuno**: sotto i 60 s sta solo
+  `moondream`, che non riconosce; il modello che riconosce bene
+  (`qwen3-vl:4b`) non sta nei 3 GB e ci mette sei minuti. I grammi non
+  sono misurati (nessun piatto pesato): a occhio quelli di `qwen3-vl:2b`
+  sono spesso senza senso (1 g, 10 g ripetuti).
+- **Scelta dell'utente coi numeri davanti, parole sue: «Modello nostro,
+  attesa lunga»**: `qwen3-vl:2b` sul server di oggi. Le altre due strade
+  proposte: «Servizio esterno» (la proposta dell'agente: pochi secondi,
+  ma la foto a un'azienda terza, una chiave, privacy e termini da
+  riscrivere) e «Mettere da parte». Gli è stato detto: 2–4 minuti a foto
+  (stima: il server non è misurato), grammi spesso da riscrivere,
+  percorsi più lenti mentre il modello legge.
+- **«E se miglioriamo il server?»** (domanda dell'utente, non un ordine).
+  Risposta data: la CX43 (8 vCPU, 16 GB, 20,12 € al mese) accelera poco,
+  stima 1,5–3 minuti a foto; solo una macchina con scheda grafica porta
+  la lettura a secondi (Hetzner GEX45, letto sul sito il 2026-12-02: 214 €
+  al mese più 209 € una volta, IVA esclusa). Nessuna decisione presa.
+- **Il rischio sul server**: le 4 vCPU del CX33 sono le stesse del motore
+  dei percorsi, e una lettura le tiene occupate tutte per minuti, non per
+  secondi. Dieci foto al giorno di una persona sola sono 20–40 minuti di
+  processore. Senza un freno, poche persone che fotografano rallentano i
+  percorsi di tutti. La memoria regge (2,2 GB caricato su 4,6 liberi,
+  senza swap), ma con poco margine quando l'API cresce.
+- **Limiti proposti** (numeri da fissare col tempo vero del server):
+  una lettura alla volta, come già scritto; la fila scende da 5 a **2**
+  in attesa, e alla terza l'app dice di riprovare più tardi; **una
+  lettura non parte mentre il server sta disegnando un percorso** e
+  aspetta che finisca; un tempo massimo per lettura, oltre il quale
+  risulta fallita; oltre alle 10 foto al giorno per account, un tetto
+  di letture al giorno per tutto il server; da misurare anche il modello
+  con 2 thread su 4, che lascia due vCPU ai percorsi al prezzo di una
+  lettura più lenta.
+- **Una misura vera sul server prima di aprire a tutti**: tre foto col
+  modello acceso in produzione, a 4 e a 2 thread, e un percorso chiesto
+  mentre una foto è in lettura. Vuol dire installare Ollama e il modello
+  in produzione: è un **passo server col sì dell'utente**, scritto dal
+  Coordinatore. Finché non c'è, nessun tempo è promesso e
+  l'interruttore dell'app resta spento.
+- **Non vale più**, da riproporre all'utente dopo quella misura: la riga
+  approvata «This can take up to a minute.» (e le sue traduzioni) e il
+  modo di aspettare. Con minuti di attesa non si resta su una schermata:
+  la lettura deve poter continuare mentre si usa l'app e la lista si
+  ritrova dopo. Sono schermate e testi: una scelta dell'utente, con una
+  prova davanti.
+- **Per il provider** (M2): a `qwen3-vl` va mandato un blocco di pensiero
+  vuoto già scritto, oltre a `think` spento, o non arriva mai alla lista;
+  il modello va tenuto caricato; le righe doppie si uniscono prima di
+  rispondere.
+
 **Le parti**, una PR per parte, ognuna con la lista dei file al
 Coordinatore prima di partire:
 
 | Parte | Cosa | Dove va |
 |---|---|---|
 | M0 | Questa: le scelte, i testi, la precisazione | documenti |
-| M1 | La misura sul Mac, i numeri in `AI.md`, il sì dell'utente a proseguire | script nuovo, niente server |
+| M1 | **Fatta il 2026-12-02** (#1864): la misura sul Mac, i numeri in `AI.md`, la scelta dell'utente «Modello nostro, attesa lunga» | script nuovo, niente server |
 | M2 | Il provider e i due indirizzi dell'API, spenti senza modello | `services/ai`, `services/api`, solo file nuovi più il montaggio |
-| M3 | L'app: «Add from a photo» dalla libreria, la lista da correggere, la foto nel diario, spenta (`FOOD_PHOTO_ON`) | app; foto dal simulatore all'utente |
+| M2s | Ollama e `qwen3-vl:2b` in produzione, tre foto e un percorso insieme: il tempo vero, prima di promettere qualcosa | **passo server col sì dell'utente**, scritto dal Coordinatore |
+| M3 | L'app: «Add from a photo» dalla libreria, la lista da correggere, la foto nel diario, spenta (`FOOD_PHOTO_ON`); prima il testo e il modo d'attesa nuovi, approvati dall'utente | app; foto dal simulatore all'utente |
 | M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
 | M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |
 | M6 | «Take a photo» e il testo del permesso della fotocamera | **build nativa**, insieme a G2 |
@@ -1477,7 +1540,10 @@ nelle console all'accensione, col sì dell'utente.
 **Limiti noti**: i grammi da una foto sono la stima più larga di tutta
 «Nutrition», e la pagina lo dice; condimenti, olio e ingredienti nascosti
 non si vedono; i piatti composti dipendono da come il modello li scompone;
-sul server di oggi entra solo un modello piccolo, che riconosce meno.
+sul server di oggi entra solo un modello piccolo, che riconosce meno:
+nella misura `qwen3-vl:2b` trova il cibo principale in tre foto su
+quattro, sbaglia spesso i grammi e a volte vede un altro piatto; la lista
+è una bozza da correggere, e arriva dopo minuti.
 
 Il passaggio per chi fa la misura e il codice è
 `out/TASK-489/AVVIO-M-CODICE.md`.
@@ -1618,6 +1684,18 @@ D `profile/ProfileHome.tsx` (una riga); F `about/content/**`,
 
 ## Registro
 
+- **2026-12-02, parte M, M1: la misura e la scelta**: turno sul Mac dal
+  Coordinatore; quattro modelli aperti che vedono su 24 foto CC0 di
+  Wikimedia Commons (l'utente: «Foto di pubblico dominio»), solo
+  processore. Nessuno regge le soglie proposte; numeri in `AI.md`, PR
+  #1864 (script, test, numeri). L'utente ha scelto **«Modello nostro,
+  attesa lunga»** (ADR-0397, precisazione 11) e ha chiesto se un server
+  migliore sarebbe più veloce: risposta coi prezzi, nessuna decisione.
+  Durante le prove un comando dell'agente ha fermato anche la Ollama del
+  Mac, ripartita da sola; detto al Coordinatore e all'utente. Prossimo:
+  lista dei file di M2 al Coordinatore; il passo server della misura
+  vera lo scrive lui, col sì dell'utente; testo e modo d'attesa nuovi
+  all'utente dopo quella misura.
 - **2026-12-02, parte M («Fotografa il cibo»), parte 0**: lettera dal
   Coordinatore; sei scelte dell'utente, una alla volta (modello nostro
   con la misura prima, libreria subito e scatto con la nativa, foto

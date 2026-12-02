@@ -36,9 +36,41 @@ export type RouteState =
     }
   | { status: "failed"; request: AnyRouteRequest; problem: RouteProblem };
 
+/** What a request ends with. */
+type Answer = RouteOutcome | { kind: "no_api_url" };
+
+/** A request on its way, or ended: drawn, or prepared ahead (TASK-446). */
+type Run = {
+  request: AnyRouteRequest;
+  controller: AbortController;
+  startedAt: number;
+  phase: "sending" | JobStatus;
+  /** The route from the user's own start, before the whole answer. */
+  first: RouteResult | null;
+  /** Its end, once it has come. */
+  answer: Answer | null;
+  /** Who waits for news of it from now on: the screen, once it is drawn. */
+  listen: (watch: Watch) => void;
+};
+
+type Watch = {
+  status?: (phase: JobStatus) => void;
+  first?: (first: RouteResult) => void;
+  answer?: (answer: Answer) => void;
+};
+
+/** The routes prepared ahead and kept, as many as the user may go back to
+ * (TASK-446, the user's choice of 2026-12-02). */
+export const KEPT_AHEAD = 3;
+
 /**
  * One route request at a time: a new one, or `cancel`, stops waiting for the
  * previous and tells the API to drop it (ADR-0032).
+ *
+ * A request may also be prepared before «Draw» (TASK-446, ADR-0367): it is
+ * asked the same way, nothing shows, and `draw` of the same request then
+ * shows what came, or waits on from where it is. One prepared at a time;
+ * the last `KEPT_AHEAD` that came are kept until `forgetPrepared`.
  */
 export function useRouteRequest(baseUrl: string | null): {
   state: RouteState;
@@ -47,48 +79,124 @@ export function useRouteRequest(baseUrl: string | null): {
   /** Sends the last request again, as it was (TASK-256): the «Try again»
    * under an error. Nothing before the first request. */
   retry: () => void;
+  /** Asks for `request` ahead, out of sight; true when a new one went. */
+  prepare: (request: AnyRouteRequest) => boolean;
+  /** Drops the request being prepared; those that came stay. */
+  stopPreparing: () => void;
+  /** Drops the request being prepared and those kept. */
+  forgetPrepared: () => void;
 } {
   const [state, setState] = useState<RouteState>({ status: "idle" });
-  const current = useRef<AbortController | null>(null);
+  const current = useRef<Run | null>(null);
   const last = useRef<AnyRouteRequest | null>(null);
+  const preparing = useRef<Run | null>(null);
+  const kept = useRef<Run[]>([]);
 
-  const draw = useCallback(
-    (request: AnyRouteRequest) => {
-      current.current?.abort();
-      const mine = new AbortController();
-      current.current = mine;
-      last.current = request;
-      setState({ status: "waiting", request, startedAt: Date.now(), phase: "sending" });
-      // Asked again at each poll: the same phase is the same state, and
-      // nothing is drawn again (TASK-287).
-      const onStatus = (phase: JobStatus) => {
-        if (current.current === mine) {
-          setState((now) =>
-            now.status === "waiting" && now.phase !== phase ? { ...now, phase } : now,
-          );
-        }
+  const start = useCallback(
+    (request: AnyRouteRequest): Run => {
+      let watch: Watch = {};
+      const run: Run = {
+        request,
+        controller: new AbortController(),
+        startedAt: Date.now(),
+        phase: "sending",
+        first: null,
+        answer: null,
+        listen: (next) => {
+          watch = next;
+        },
       };
-      // The route from the user's own start, when the API has it before
-      // the whole answer (TASK-435): on screen at once, to start or export,
-      // while the other routes are still coming.
-      const shown: { first: RouteResult | null } = { first: null };
-      const onFirst = (first: RouteResult) => {
-        if (current.current === mine) {
-          shown.first = first;
-          setState({ status: "done", request, result: first, more: true });
-        }
-      };
-      // The user's: first in the app's queue of route requests (TASK-287).
-      const outcome: Promise<RouteOutcome | { kind: "no_api_url" }> = baseUrl
+      const answer: Promise<Answer> = baseUrl
         ? routeQueue.user(() =>
             requestRouteOnPhoneFirst(baseUrl, request, {
-              signal: mine.signal,
-              onStatus,
-              onFirst,
+              signal: run.controller.signal,
+              onStatus: (phase) => {
+                run.phase = phase;
+                watch.status?.(phase);
+              },
+              // The route from the user's own start, when the API has it
+              // before the whole answer (TASK-435).
+              onFirst: (first) => {
+                run.first = first;
+                watch.first?.(first);
+              },
             }),
           )
         : Promise.resolve({ kind: "no_api_url" });
-      void outcome.then((answer) => {
+      void answer.then((end) => {
+        run.answer = end;
+        watch.answer?.(end);
+      });
+      return run;
+    },
+    [baseUrl],
+  );
+
+  const stopPreparing = useCallback(() => {
+    preparing.current?.controller.abort();
+    preparing.current = null;
+  }, []);
+
+  const forgetPrepared = useCallback(() => {
+    stopPreparing();
+    kept.current = [];
+  }, [stopPreparing]);
+
+  const prepare = useCallback(
+    (request: AnyRouteRequest) => {
+      if (baseUrl === null) {
+        return false;
+      }
+      const known = kept.current.find((run) => sameRequest(run.request, request));
+      if (known !== undefined) {
+        // On the way back to it: the last to go.
+        kept.current = [...kept.current.filter((run) => run !== known), known];
+        return false;
+      }
+      if (preparing.current && sameRequest(preparing.current.request, request)) {
+        return false;
+      }
+      stopPreparing();
+      const run = start(request);
+      preparing.current = run;
+      run.listen({
+        answer: (end) => {
+          if (preparing.current === run) {
+            preparing.current = null;
+          }
+          // Kept when there is a route to show: the whole answer, or the
+          // first route when the others never came.
+          if (end.kind === "route" || (end.kind !== "cancelled" && run.first)) {
+            kept.current = [...kept.current, run].slice(-KEPT_AHEAD);
+          }
+        },
+      });
+      return true;
+    },
+    [baseUrl, start, stopPreparing],
+  );
+
+  const draw = useCallback(
+    (request: AnyRouteRequest) => {
+      current.current?.controller.abort();
+      last.current = request;
+      // Prepared ahead: what came, or what is still coming (TASK-446).
+      let run =
+        kept.current.find((each) => sameRequest(each.request, request)) ??
+        (preparing.current && sameRequest(preparing.current.request, request)
+          ? preparing.current
+          : undefined);
+      if (run === undefined) {
+        // Another request: the one prepared is not wanted any more.
+        stopPreparing();
+        run = start(request);
+      } else if (run === preparing.current) {
+        preparing.current = null;
+      }
+      const mine = run;
+      current.current = mine;
+
+      const finish = (answer: Answer) => {
         if (current.current !== mine) {
           return;
         }
@@ -97,22 +205,55 @@ export function useRouteRequest(baseUrl: string | null): {
           setState({ status: "idle" });
         } else if (answer.kind === "route") {
           // The first route stays the one shown (the user's choice).
-          const result = shown.first
-            ? withFirst(shown.first, answer.result)
+          const result = mine.first
+            ? withFirst(mine.first, answer.result)
             : answer.result;
           setState({ status: "done", request, result });
-        } else if (shown.first) {
+        } else if (mine.first) {
           // The others never came: the first route stays, alone.
-          setState({ status: "done", request, result: shown.first });
+          setState({ status: "done", request, result: mine.first });
         } else {
           setState({ status: "failed", request, problem: answer });
         }
+      };
+
+      if (mine.answer !== null) {
+        finish(mine.answer);
+        return;
+      }
+      // Asked again at each poll: the same phase is the same state, and
+      // nothing is drawn again (TASK-287).
+      mine.listen({
+        status: (phase) => {
+          if (current.current === mine) {
+            setState((now) =>
+              now.status === "waiting" && now.phase !== phase ? { ...now, phase } : now,
+            );
+          }
+        },
+        first: (first) => {
+          if (current.current === mine) {
+            setState({ status: "done", request, result: first, more: true });
+          }
+        },
+        answer: finish,
       });
+      // A request prepared ahead waits on from when it went.
+      setState(
+        mine.first
+          ? { status: "done", request, result: mine.first, more: true }
+          : {
+              status: "waiting",
+              request,
+              startedAt: mine.startedAt,
+              phase: mine.phase,
+            },
+      );
     },
-    [baseUrl],
+    [start, stopPreparing],
   );
 
-  const cancel = useCallback(() => current.current?.abort(), []);
+  const cancel = useCallback(() => current.current?.controller.abort(), []);
 
   const retry = useCallback(() => {
     if (last.current) {
@@ -120,7 +261,7 @@ export function useRouteRequest(baseUrl: string | null): {
     }
   }, [draw]);
 
-  return { state, draw, cancel, retry };
+  return { state, draw, cancel, retry, prepare, stopPreparing, forgetPrepared };
 }
 
 /** Same start, shape, word or image, and distance: the state still belongs

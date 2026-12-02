@@ -3,27 +3,29 @@
   "apple": {
     "version": "1.2.0",
     "copyright": "2026 Luca Pallaoro",
-    "categories": ["HEALTH_AND_FITNESS", "NAVIGATION"],
+    "categories": ["HEALTH_AND_FITNESS", "SPORTS"],
     "info": {
       "en-US": {
-        "title": "MuW",
-        "subtitle": "Draw a shape, then run it",
-        "promoText": "Pick a heart, a star or a word, set the distance, and MuW draws it on the real streets around you. Then run it, ride it or paddle it.",
-        "description": "Draw a shape on the map, then run it.\n\nMuW turns a shape into a real route on the streets around you. Pick a shape, a word or your own photo, set the distance, and MuW draws the route for you. Run it, ride it or paddle it, with voice directions turn by turn.\n\nExplore routes already drawn near you, share your drawings in the Feed and follow your friends.\n\nSaves your activities to Apple Health.\n\nMap data © OpenStreetMap contributors.\nRecording a run with the screen locked uses GPS in the background, which uses more battery.",
+        "title": "MuW: All Sports Tracker",
+        "subtitle": "Run, ski, gym, hike & GPS art",
+        "promoText": "One app for every sport: run, ride, ski, hike, swim, paddle, fly or train at the gym. Or pick a heart, a star or a word and MuW draws it on the streets around you.",
+        "description": "One app for all your sports.\n\nRecord your runs, rides, hikes, walks, swims, ski days, ski tours, paddles, paragliding flights and gym workouts.\n\nOr draw your route: pick a shape, a word or your own photo, set the distance, and MuW turns it into a real route on the streets around you, with voice directions turn by turn.\n\nExplore routes already drawn near you, share your activities in the Feed and follow your friends.\n\nSaves your activities to Apple Health.\n\nMap data © OpenStreetMap contributors.\nRecording a run with the screen locked uses GPS in the background, which uses more battery.",
         "keywords": [
-          "gps art",
-          "route planner",
           "running",
-          "jogging",
+          "route",
+          "skiing",
+          "snow",
+          "hiking",
           "cycling",
           "bike",
+          "swim",
+          "workout",
+          "fitness",
           "kayak",
-          "sup",
-          "paddle",
-          "heart",
           "gpx",
-          "map art",
-          "run club"
+          "paragliding",
+          "map",
+          "walking"
         ],
         "marketingUrl": "https://getmuw.app",
         "supportUrl": "https://getmuw.app/support/",
@@ -39,6 +41,30 @@
             "store/screenshots/iphone-69-7-feed.jpg"
           ]
         }
+      },
+      "it": {
+        "title": "MuW: Tutti gli Sport",
+        "subtitle": "Corsa, sci, palestra e GPS art",
+        "promoText": "Un'app per tutti gli sport: corsa, bici, sci, escursioni, nuoto, pagaia, parapendio e palestra. Oppure scegli un cuore o una parola e MuW la disegna sulle strade.",
+        "description": "Un'app per tutti i tuoi sport.\n\nRegistra corse, uscite in bici, escursioni, camminate, nuotate, giornate sugli sci, scialpinismo, uscite in kayak o SUP, voli in parapendio e allenamenti in palestra.\n\nOppure disegna il tuo percorso: scegli una forma, una parola o una tua foto, imposta la distanza e MuW la trasforma in un percorso vero sulle strade intorno a te, con le indicazioni vocali svolta per svolta.\n\nEsplora i percorsi già disegnati vicino a te, condividi le tue attività nel Feed e segui i tuoi amici.\n\nSalva le tue attività in Apple Salute.\n\nDati della mappa © OpenStreetMap contributors.\nRegistrare una corsa a schermo bloccato usa il GPS in background, che consuma più batteria.",
+        "keywords": [
+          "correre",
+          "percorso",
+          "fondo",
+          "neve",
+          "piste",
+          "escursioni",
+          "trekking",
+          "bici",
+          "nuoto",
+          "allenamento",
+          "fitness",
+          "parapendio",
+          "mtb"
+        ],
+        "marketingUrl": "https://getmuw.app",
+        "supportUrl": "https://getmuw.app/support/",
+        "privacyPolicyUrl": "https://getmuw.app/privacy/"
       }
     },
     "release": {

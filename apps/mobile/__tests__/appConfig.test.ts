@@ -90,3 +90,21 @@ it("puts the store texts on the App Store version of the build", () => {
   // takes builds whose version matches it (TASK-152).
   expect(storeConfig.apple.version).toBe(appJson.expo.version);
 });
+
+it("keeps the store texts within the App Store limits", () => {
+  // App Store Connect refuses a longer field when `eas metadata:push` sends
+  // it (TASK-530): name and subtitle 30 characters, keywords 100 with their
+  // commas, promotional text 170, description 4000.
+  const tooLong = Object.entries(storeConfig.apple.info).flatMap(([locale, info]) =>
+    [
+      ["title", info.title.length, 30] as const,
+      ["subtitle", info.subtitle.length, 30] as const,
+      ["keywords", info.keywords.join(",").length, 100] as const,
+      ["promoText", info.promoText.length, 170] as const,
+      ["description", info.description.length, 4000] as const,
+    ]
+      .filter(([, length, limit]) => length > limit)
+      .map(([field, length]) => `${locale} ${field}: ${length}`),
+  );
+  expect(tooLong).toEqual([]);
+});

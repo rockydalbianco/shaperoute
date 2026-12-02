@@ -4,10 +4,12 @@
 colori di sezione, #1700), A2 (il kit, #1707) e A3 (i colori più vivi nel
 tono chiaro, #1728) in `main`; parte B (Accesso, #1734) in `main`; parte
 C1 (Impostazioni, #1755) in `main`; parte E (Profilo «come iPhone» e
-colorato): E0 (tre colori nuovi, #1778) in `main`; E (#1770) approvata
-dall'utente sulle foto, la unisce il Coordinatore. La parte T è stata tolta
-dall'utente: la barra delle schede resta com'è. Prossima: D (Disegno),
-nell'ordine che dà il Coordinatore.
+colorato): E0 (#1778) ed E (#1770) in `main`. Parte D (Disegno): D1
+(#1803) approvata dall'utente sulle foto, la unisce il Coordinatore; D2 (il
+riquadro collegato in `App.tsx`) è pronta in locale e parte quando il
+Coordinatore dà il turno su `App.tsx`. La parte T è stata tolta
+dall'utente: la barra delle schede resta com'è. Poi F e G, nell'ordine che
+dà il Coordinatore.
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
@@ -109,6 +111,22 @@ Una domanda alla volta, con la proposta dell'agente; le parole sono sue.
 14. Il Profilo colorato, sulle foto prima/dopo del simulatore in chiaro e
     in scuro: «Va bene il Profilo colorato com'è nelle foto?» → **«Sì, va
     bene»**.
+15. Il Disegno (parte D, 2026-12-02), il riquadro in alto. Lo schizzo
+    aveva il cuore, il percorso giallo e l'anello «Roads follow your
+    drawing: 92%»; prima di disegnare però percorso e numero non esistono.
+    Proposta: un riquadro albicocca dove si disegna da solo ciò che è
+    scelto, con le misure, ridisegnato quando la scelta cambia; l'anello col
+    numero vero sotto il percorso al posto della riga di oggi → **«Sì,
+    così»**.
+16. «WHAT YOU DRAW»: quattro card due per riga (Freehand, Shape, Word,
+    Image) con il quadratino albicocca, la scelta col bordo e il
+    quadratino pieno, al posto della pillola → **«Sì, quattro card»**.
+17. Il pulsante: nello schizzo albicocca col riflesso; proposta: resta
+    giallo (il colore del percorso e del logo) con le parole di oggi, più
+    il riflesso quando è acceso → **«Sì, giallo + riflesso»**.
+18. Il Disegno rifatto, sulle foto prima/dopo del simulatore in chiaro e in
+    scuro (la versione finale, col riquadro collegato in locale): «Va bene
+    il nuovo Disegno com'è nelle foto?» → **«Sì, va bene»**.
 
 Lo schizzo approvato: https://claude.ai/artifact/Lv6FnzHFoF3RkAswzwE2Cn
 (sorgenti nel checkout principale, `out/stile-app/canvas/project/`).
@@ -264,7 +282,29 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
   «SPORT», che è dentro `SportSetting`. Le icone quadrate dello schizzo
   sono di TASK-510 parte E (dopo 459 B su `SettingsPage.tsx`); «Profile
   78% complete» e le tre scorciatoie non sono promesse.
-- **D — Disegno**: `route/RoutePanel.tsx` e i pezzi del modulo «Draw».
+- **D — Disegno**, in due PR per il turno su `App.tsx` (Coordinatore);
+  file approvati dal Coordinatore.
+  - **D1** (#1803): nuovi `route/DrawHero.tsx` (il riquadro: `HeroCard`
+    albicocca, il disegno tracciato segmento per segmento in
+    `HERO_DRAW_MS`, nome e `≈ l × a km`; una parola nelle sue lettere,
+    un'immagine col suo contorno; senza scelta il cuore) e
+    `route/DrawKinds.tsx` (le quattro card, icone Lucide; per «Word» la
+    nuova `assets/ui/icons/type.png` @1x/2x/3x, perché una «Aa» scritta
+    cambiava il nome letto della card), coi loro test, e
+    `route/DrawButtonSheen.test.tsx`, `screens/ChooseScreenHero.test.tsx`.
+    Cambiati: `route/RoutePanel.tsx` (card al posto della pillola, passi
+    nel colore, riflesso di `DrawButton`, anello `RingStat` del disegno
+    agganciato alle strade), `route/ShapeGrid.tsx` (forma scelta col bordo
+    e il velo albicocca), `route/DistanceDial.tsx` (una card, − e +
+    albicocca), `screens/StepTitle.tsx` (`colour` facoltativo; senza,
+    com'era: la piscina), `screens/ChooseScreen.tsx` (posto `hero` sopra
+    «1 START» e card START come quelle del kit; solo il ramo del disegno).
+    Il nome nelle card sta sotto il quadratino, centrato, così «A mano
+    libera» su due righe resta in mezzo (TASK-508). `DrawOnMap.tsx` non è
+    toccato ma usa `DrawButton`: ha anche lui il riflesso (d'accordo il
+    Coordinatore). `route/NearYou.tsx` (anche di Explore) non è toccato.
+  - **D2**: dodici righe in `App.tsx` che danno a `ChooseScreen` il
+    riquadro, dopo 526 A3 sullo stesso file.
 - **E0 — tre colori nuovi** (#1778): `theme/tokens.ts` (solo aggiunte: il
   gruppo `hue` con `red`, `orange`, `blue`), `theme/palettes.test.ts`,
   `theme/hueContrast.test.ts` (nuovo). Valori, dal gradino più scuro al
@@ -343,6 +383,8 @@ Parte 0: `docs/tasks/TASK-523.md`. Parte A: vedi «Parti» (A1 tre file in
 `theme/palettes.test.ts`, `theme/hueContrast.test.ts`. Parte E:
 `profile/ProfileHome.tsx`, `profile/ProfileHome.test.tsx`,
 `social/FollowLists.tsx`, `social/FollowListsColours.test.tsx`; documenti:
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Parte D: vedi «Parti» (D1 nove file
+in `route/` e `screens/` più le tre PNG di `type`, D2 `App.tsx`); documenti:
 `docs/tasks/TASK-523.md`, `docs/UI.md`. Le altre parti: la lista esatta va
 al Coordinatore prima di ognuna.
 
@@ -379,3 +421,11 @@ al Coordinatore prima di ognuna.
   «Va bene il Profilo colorato com'è nelle foto?» → «Sì, va bene».
   Provato su un solo modello di iPhone, con un account di prova locale
   (3 follower, 2 seguiti); la cascata verificata solo nei test.
+- 2026-12-02 — parte D (#1803, e D2 in locale): tre scelte su proposta
+  («Sì, così», «Sì, quattro card», «Sì, giallo + riflesso»); lista dei
+  file approvata dal Coordinatore, divisa in due PR per il turno su
+  `App.tsx`. Foto nel simulatore in chiaro e in scuro, partenza in Piazza
+  del Duomo (`out/stile-app/shots/TASK-523-D-*.jpg`): «Sì, va bene».
+  Provato su un solo modello di iPhone, senza account; l'anello sotto il
+  percorso e il riflesso sulla mappa del disegno a mano verificati solo
+  nei test.

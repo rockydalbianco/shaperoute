@@ -43,6 +43,11 @@ object GuideSession {
 
     val active: Boolean get() = navigation != null
 
+    /** Fixes come by hand (the debug build's TryFixReceiver, in the
+     * emulator): the GPS's own are left out. Never set in a release build. */
+    @Volatile
+    var fixesByHand = false
+
     fun start(context: Context, route: WatchRoute) {
         val (started, cues, startPen) = route.start()
         navigation = started
@@ -56,6 +61,7 @@ object GuideSession {
     }
 
     fun stop() {
+        fixesByHand = false
         navigation = null
         pen = null
         state.value = GuideUi()

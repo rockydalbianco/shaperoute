@@ -211,7 +211,7 @@ object WorkoutController {
                 if (average > 0) next = next.copy(heartAvgBpm = Math.round(average).toInt())
             }
             state.value = next.copy(tick = next.tick + 1)
-            if (current.phase == WorkoutPhase.RUNNING && GuideSession.active) {
+            if (current.phase == WorkoutPhase.RUNNING && GuideSession.active && !GuideSession.fixesByHand) {
                 val context = appContext ?: return
                 for (point in metrics.getData(DataType.LOCATION)) {
                     val location: LocationData = point.value

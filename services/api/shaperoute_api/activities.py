@@ -159,6 +159,10 @@ RunActivity = Literal[
     "ski_touring",
     "paragliding",
     "alpinism",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
     "gym",
     "stretching",
 ]

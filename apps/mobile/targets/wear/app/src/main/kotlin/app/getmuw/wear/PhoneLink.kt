@@ -111,7 +111,7 @@ object PhoneLink {
             dataMap.putLong(WearLinkProtocol.TIME_KEY, System.currentTimeMillis())
         }.asPutDataRequest().setUrgent()
         Wearable.getDataClient(context).putDataItem(request)
-        android.util.Log.i("MuW", "Track ${'$'}id to the phone: ${'$'}{track.fixes.size} fixes, ${'$'}{track.pauses.size} pauses, ${'$'}{track.status.raw}")
+        android.util.Log.i("MuW", "Track $id to the phone: ${track.fixes.size} fixes, ${track.pauses.size} pauses, ${track.status.raw}")
     }
 
     /** Now, to the phone if it is near and MuW is open there. */

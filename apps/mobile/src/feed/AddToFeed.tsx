@@ -285,15 +285,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surface,
+    // Filled with the Feed's sand, its sign in the page's colour (TASK-523
+    // F2, the user's choice 20): `feed/FeedColours.test.ts` keeps 3:1.
+    backgroundColor: color.section.feed,
   },
   pressed: {
     opacity: 0.6,
   },
   plusText: {
-    color: color.text,
+    color: color.background,
     fontSize: fontSize.title,
-    fontWeight: fontWeight.medium,
+    fontWeight: fontWeight.bold,
   },
   backdrop: {
     flexGrow: 1,

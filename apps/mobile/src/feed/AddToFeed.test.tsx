@@ -3,6 +3,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import {
   ActivitiesContext,
@@ -12,6 +13,7 @@ import {
 import { startedLabel } from "../activities/activityText";
 import type { ActivitiesPage } from "../api/activities";
 import type { PickFile, Picked } from "../imports/pickActivityFile";
+import { color } from "../theme/tokens";
 import { AddToFeed } from "./AddToFeed";
 import { ADD_TO_FEED_ICONS } from "./addToFeedEntries";
 
@@ -70,6 +72,15 @@ async function chooseFile() {
   await openSheet();
   await fireEvent.press(screen.getByText("From a file"));
 }
+
+test("the «+» is filled with the Feed's sand, its sign in the page's colour", async () => {
+  await show(spies(), true, jest.fn());
+  const plus = screen.getByTestId("feed-add");
+  expect(StyleSheet.flatten(plus.props.style).backgroundColor).toBe(color.section.feed);
+  expect(StyleSheet.flatten(screen.getByText("+").props.style).color).toBe(
+    color.background,
+  );
+});
 
 test("the «+» opens «Add to Feed» on the list, in the user's order", async () => {
   await show(spies(), true, jest.fn());

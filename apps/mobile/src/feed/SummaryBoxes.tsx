@@ -1,12 +1,15 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { color, font, fontSize, fontWeight, space } from "../theme/tokens";
+import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import type { PostRow } from "./postSections";
 
 /**
  * The summary of a post in the card of «Feed» (TASK-410 part F), in a row:
  * each value over what it is, as the page of the post shows them. A screen
- * reader hears each as «Distance: 5.20 km».
+ * reader hears each as «Distance: 5.20 km». Each in a box with the veil of
+ * the Feed's sand (TASK-523 F2, the user's choice 20), here and on the
+ * post's page; the rest of the post stays a neutral card.
  */
 export function SummaryBoxes({ rows }: { rows: readonly PostRow[] }) {
   if (rows.length === 0) {
@@ -47,6 +50,9 @@ export const MIN_VALUE_SCALE = 0.8;
 /** Above and below a value, in place of the 22 pt line of `font.body`. */
 export const VALUE_PAD = 2;
 
+/** The boxes' veil: the Feed's sand over the card (`ui/tint`). */
+export const SUMMARY_VEIL = tintOver(color.section.feed, color.surface);
+
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
@@ -57,6 +63,10 @@ const styles = StyleSheet.create({
   box: {
     flex: 1,
     gap: 2,
+    paddingVertical: space.sm,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.lg,
+    backgroundColor: SUMMARY_VEIL,
   },
   // No fixed line height (TASK-474): iOS shrinks a value that does not fit
   // its box, and a fixed line never fits a box a hair shorter than it — a

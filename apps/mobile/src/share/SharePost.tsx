@@ -58,6 +58,8 @@ import {
   stickersOf,
 } from "./stickers";
 import { StravaPostRow } from "./StravaPostRow";
+import { canMakeTrackPhoto } from "./trackPhotoFrame";
+import { TrackPhotoSheet, useOwnName } from "./TrackPhotoSheet";
 import { actorName } from "./videoActor";
 import { FIRST_EDIT, type VideoEdit } from "./videoEdit";
 import { sceneName } from "./videoScenes";
@@ -135,6 +137,8 @@ function SharePage({ run, onClose }: Props) {
   // with the post, as the video's style.
   const [look, setLook] = useState<PostLook>(FIRST_LOOK);
   const [sharing, setSharing] = useState(false);
+  const ownName = useOwnName();
+  const [trackPhoto, setTrackPhoto] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   // The video's music, none when the post opens (TASK-301).
   const [music, setMusic] = useState<Music | null>(null);
@@ -323,6 +327,16 @@ function SharePage({ run, onClose }: Props) {
           <Text style={styles.hint}>
             {t("Pick Instagram in the list: Story, Feed or Messages.")}
           </Text>
+          {/* One's own photo with the line on it (TASK-525, ADR-0422). */}
+          {!gym && canMakeTrackPhoto(run, ownName) && (
+            <View style={styles.buttons}>
+              <PostButton
+                text={t("Photo with track")}
+                onPress={() => setTrackPhoto(true)}
+                busy={busy}
+              />
+            </View>
+          )}
           {problem !== null && (
             <Text style={styles.problem} accessibilityRole="alert">
               {problem}
@@ -410,6 +424,13 @@ function SharePage({ run, onClose }: Props) {
           onClose={() => setEditing(false)}
           sceneOf={sceneOf}
           together={together.state}
+        />
+      )}
+      {trackPhoto && ownName !== null && (
+        <TrackPhotoSheet
+          run={run}
+          username={ownName}
+          onClose={() => setTrackPhoto(false)}
         />
       )}
     </View>

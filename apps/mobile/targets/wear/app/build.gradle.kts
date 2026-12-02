@@ -46,6 +46,8 @@ android {
         compose = true
     }
 
+    sourceSets["main"].java.srcDir(rootDir.resolve("phone/protocol"))
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -62,6 +64,8 @@ dependencies {
     implementation("androidx.wear.compose:compose-material3:1.5.0")
     implementation("androidx.health:health-services-client:1.1.0")
     implementation("androidx.wear:wear-ongoing:1.1.0")
+    // The Data Layer to MuW on the phone (part A3; approved 2026-12-01).
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
     testImplementation(kotlin("test"))
 }
 

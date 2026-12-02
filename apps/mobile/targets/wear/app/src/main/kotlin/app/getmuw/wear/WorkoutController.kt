@@ -182,6 +182,12 @@ object WorkoutController {
         state.value = state.value.copy(phase = current.phase, tick = state.value.tick + 1)
     }
 
+    /** The units the runner chose on the phone (part A3): kept for the
+     * next workouts too. */
+    fun setUnits(units: WatchUnits) {
+        state.value = state.value.copy(units = units)
+    }
+
     /** The summary seen: ready for the next workout. */
     fun done() {
         val current = workout ?: return

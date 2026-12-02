@@ -85,12 +85,13 @@ function Body({
   // A serving is the same whatever the list is read for.
   const numbers = perServing(version.ingredients, version.servings);
   const ingredients = scaledPortions(version.ingredients, version.servings, servings);
+  // A line each: side by side they break in the middle of the second.
   const times = [
     t("Preparation: {minutes} min", { minutes: String(recipe.prepMin) }),
     ...(recipe.cookMin > 0
       ? [t("Cooking: {minutes} min", { minutes: String(recipe.cookMin) })]
       : []),
-  ].join(" · ");
+  ];
 
   function ask(what: Asking) {
     setAdded(false);
@@ -117,9 +118,13 @@ function Body({
           <Text style={styles.name} accessibilityRole="header" testID="recipe-name">
             {text.name}
           </Text>
-          <Text style={styles.onCover} testID="recipe-times">
-            {times}
-          </Text>
+          <View testID="recipe-times">
+            {times.map((time) => (
+              <Text key={time} style={styles.onCover}>
+                {time}
+              </Text>
+            ))}
+          </View>
         </View>
         <Pressable
           style={styles.close}
@@ -312,7 +317,7 @@ function Step({
 }) {
   return (
     <Tap
-      style={[styles.stepButton, disabled && gymStyles.disabled]}
+      style={styles.stepButton}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
@@ -320,7 +325,8 @@ function Step({
       accessibilityState={{ disabled }}
       testID={testID}
     >
-      <Text style={styles.stepMark}>{mark}</Text>
+      {/* Tap lays its own opacity over the button's: the mark dims. */}
+      <Text style={[styles.stepMark, disabled && gymStyles.disabled]}>{mark}</Text>
     </Tap>
   );
 }

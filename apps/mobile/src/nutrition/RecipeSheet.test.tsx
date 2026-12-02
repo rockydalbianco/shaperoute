@@ -67,8 +67,9 @@ test("the cover names the dish and its times; the numbers are a serving's", asyn
   expect(
     screen.getByRole("header", { name: "Pasta with tomato sauce" }),
   ).toBeOnTheScreen();
+  // A line each.
   expect(screen.getByTestId("recipe-times")).toHaveTextContent(
-    "Preparation: 5 min · Cooking: 15 min",
+    "Preparation: 5 minCooking: 15 min",
   );
   expect(screen.getByTestId("recipe-kcal")).toHaveTextContent("463");
   expect(screen.getByLabelText("Protein, 17 g · 14% of the energy")).toBeOnTheScreen();
@@ -171,7 +172,7 @@ test("the recipe is in the language of the app, foods and steps too", async () =
   expect(screen.getByRole("header", { name: "Pasta al pomodoro" })).toBeOnTheScreen();
   expect(screen.getByRole("header", { name: "Come si fa" })).toBeOnTheScreen();
   expect(screen.getByTestId("recipe-times")).toHaveTextContent(
-    "Preparazione: 5 min · Cottura: 15 min",
+    "Preparazione: 5 minCottura: 15 min",
   );
   expect(screen.getByLabelText("Porzioni: più")).toBeOnTheScreen();
 });

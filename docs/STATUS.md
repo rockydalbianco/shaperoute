@@ -56,11 +56,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   colore per riquadro, per sport). A e i consigli di C in #1780, in attesa
   delle foto; il testo di «How MuW works» su `docs/TASK-528-c-help`; B con la
   build nativa. File: `RunDashboard.tsx`, `tokens.ts` · `tasks/TASK-528.md`
-- **TASK-503 — Profilo e schede: miniature, righe «memo», pagine ferme**
-  (O14) · parte 0 dal 2026-12-01: foto del profilo a 1080 px (3,4× i byte
-  di una miniatura), `TabShell` ridisegna tutte le pagine a ogni soglia e
-  cambio di scheda; numeri del simulatore in attesa del turno. File: — ·
-  `tasks/TASK-503.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo

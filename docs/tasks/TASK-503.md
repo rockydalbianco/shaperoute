@@ -1,7 +1,10 @@
 # TASK-503 — Profilo e schede: miniature, righe «memo», pagine ferme
 
-**Stato**: In lavorazione — parte 0 (misura e piano); nessun codice
-**Fase**: 5 · **Branch**: `docs/TASK-503-part-0`, poi `feat/TASK-503-...`
+**Stato**: Done (2026-12-02) — miniature dal server e nell'app, pagine
+ferme in `TabShell`, celle e righe del profilo `memo`; restano l'OTA dopo
+la 1.2.0, il passo 31 sul server (migrazione 0093) e la prova sull'iPhone
+**Fase**: 5 · **PR**: #1784, #1792 (parte 0), #1786 (A), #1787 (B), #1793
+(C), #1794 (D), `docs/TASK-503-closing` (chiusura)
 **ADR**: nessuno nuovo (se servisse, il prossimo libero è ADR-0425: lo
 assegna il Coordinatore) · assegnata dal Coordinatore (fork 3), 2026-12-01
 
@@ -91,19 +94,59 @@ Nessuna di quelle pagine aveva qualcosa di nuovo da mostrare: tutto il
 lavoro è sprecato. Nell'app vera ogni pagina è uno schermo intero (Feed,
 Disegna, Explore, profilo): quanto costa in ms lo dice il simulatore.
 
-### Nel simulatore — *in attesa del turno del Coordinatore*
+### Nel simulatore (2026-12-02, turno del Coordinatore)
 
-Scenari (Expo Go, `--no-dev --minify`, iPhone 17e simulato, 3 aperture
-ciascuno, carico del Mac annotato, watchdog sul carico come per la 502):
+iPhone 17e simulato, Expo Go, `--no-dev --minify`, copia staccata di
+`main` 2a2e00f4 (con #1786 e #1787; #1770 non ancora in `main`, ma le
+scene non usano `ProfileHome`), carico del Mac 2–10. Device rimesso com'era
+(sport `xc_ski`, la corsa lasciata da un'altra sessione mai toccata: nella
+copia `loadRun` era spento).
 
-1. **Galleria, «Photos»**, 30 foto poi 60 («Show more»), a 1080 e a 540 px:
-   tempo dall'apertura all'ultima foto caricata, memoria di Expo Go.
-2. **Galleria, «Drawings»**, 20 poi 40 celle: ms di React per montarle.
-3. **App vera, schede**: ms di React di ogni pagina (un `Profiler` per
-   pagina in `TabShell`) quando Explore lascia la cima e ci torna, e a ogni
-   cambio di scheda.
+**Galleria, «Photos»** (30 foto servite dal Mac, 3 aperture a freddo):
 
-## Proposta tecnica (da confermare coi numeri)
+| Foto | Ultima foto caricata | Memoria di Expo Go |
+|---|---|---|
+| 1080 px | 148–176 ms | 615–630 MB |
+| 540 px | 152–163 ms | 526–629 MB |
+
+Dalla seconda apertura le foto vengono dalla cache, e iOS le decodifica alla
+misura della cella: nel simulatore, in locale, la differenza non si vede.
+Il guadagno di A e B è nei **byte scaricati** (3,4× meno, sopra), su una rete
+vera e sul server, non nel disegno. La memoria di Expo Go non separa le foto
+dal resto (come per la 502).
+
+**Galleria, «Drawings»** (20 disegni, poi «Show more» per altri 20):
+
+- 20 celle: 95–108 ms dalla prima all'ultima cella disegnata (3 aperture);
+  ogni cella si disegna due volte (montata, poi vista sullo schermo).
+- «Show more»: **155 e 162 ms** dalla seconda pagina all'ultima cella; 67
+  ridisegni di cella, fra cui **le 20 celle già montate, senza niente di
+  nuovo** (nessuna è `memo`).
+
+**Schede** (`TabShell`, cronometro dall'inizio del suo render al suo
+`useLayoutEffect`, cioè tutto il sotto-albero; il `Profiler` di React è
+spento in un bundle di produzione):
+
+| Pagine costruite | Evento | ms a commit |
+|---|---|---|
+| 1 (Disegna) | ridisegno della shell | 12–13 |
+| 4 (Feed, Disegna, Explore, Profilo) | cambio di scheda (8 tocchi) | 36–52 |
+| 4 | Explore lascia la cima / ci torna | 41,6 · 41,7 |
+
+Con quattro pagine costruite **ogni tocco su una scheda e ogni passaggio
+della soglia costano 25–40 ms in più**, 2–3 fotogrammi, per ridisegnare
+pagine che non hanno niente di nuovo (la sonda jest dice quali: tutte).
+
+### Esito della parte 0
+
+- A e B (miniature) si fanno: fatte, #1786 e #1787 in `main`.
+- **C sì** (pagine ferme in `TabShell`): 25–40 ms a ogni tocco e soglia.
+- **D sì** (celle e righe `memo`): le celle già montate si ridisegnano a
+  ogni «Show more».
+- **Lista virtualizzata no**: 20 celle ~100 ms, «Show more» ~160 ms. Le
+  pagine da 20/30 con «Show more» bastano; nessuna domanda all'utente.
+
+## Proposta tecnica (confermata dai numeri)
 
 - **A — miniature dal server** (API, una migrazione): `GET
   /drawings/{id}/photos/{n}?size=thumb` manda la foto col lato corto di
@@ -111,40 +154,57 @@ ciascuno, carico del Mac annotato, watchdog sul carico come per la 502):
   sul server, la prima volta che viene chiesta (poi resta nel database:
   nessuno script di recupero). Un'API vecchia ignora `size` e manda la foto
   intera: l'app nuova funziona con entrambe. Passo sul server col sì
-  dell'utente, dal Coordinatore.
+  dell'utente, dal Coordinatore. **#1786 in `main`** (migrazione 0093:
+  9,3 ms con 20 foto, 9,9 ms con 2000 foto, 201 MB, su una copia
+  sintetica; una miniatura 12 ms in mediana, ~28 KB).
 - **B — l'app chiede le miniature** dove la foto sta in una cella
   (`ProfileGallery`, `FirstPhoto` della griglia); il Feed e la pagina del
-  post restano a 1080 px. Solo OTA.
+  post restano a 1080 px. Solo OTA. **#1787 in `main`** (`ThumbPhoto`:
+  se la miniatura non si legge, la foto intera una volta).
 - **C — pagine ferme in `TabShell`**: ogni pagina in un contenitore `memo`
-  che si ridisegna solo quando cambia qualcosa di suo (mostrata o no, la
-  sua `render`); lo stato della testata in vetro fuori dallo stato della
-  shell. Solo OTA. File condiviso: va chiesto al Coordinatore.
-- **D — righe `memo`**: `ActivityRow`, `DrawingCell`, la cella delle foto,
-  con le funzioni per id invece che nuove a ogni riga.
-- **Lista virtualizzata del profilo**: solo se il simulatore dice che 40
-  celle o 60 foto montate costano troppo. Vorrebbe dire rifare la pagina
-  (`ProfileScreen` + `ProfileHome` + le griglie) come una `FlatList`, e
-  probabilmente togliere «Show more» (domanda di prodotto).
+  (`tabs/PageSlot.tsx`) che si ridisegna solo quando cambia la sua `render`
+  o quando diventa, o smette di essere, quella sullo schermo. Lo stato della
+  testata in vetro è rimasto nella shell: con le pagine ferme il suo
+  ridisegno costa solo la shell. Solo OTA. **#1793 in `main`**.
+- **D — righe `memo`**: `DrawingCell`, la cella delle foto (`PhotoCell`),
+  le righe di «My activities» (`Row` intorno ad `ActivityRow`), con le
+  `open`/`remove` delle porte (già `useCallback`) invece di funzioni nuove a
+  ogni riga. Solo OTA. **#1794 in `main`**.
+- **Lista virtualizzata del profilo**: non si fa (numeri sopra).
+
+### Limite di C e seguito proposto (non aperto)
+
+Un tocco su una scheda passa da `App.tsx` (`showPage`), che costruisce le
+`render` delle pagine dentro il suo render: a ogni tocco le funzioni sono
+nuove e tutte le pagine costruite si ridisegnano ancora (36–52 ms con
+quattro pagine, misura della parte 0). C toglie i ridisegni che partono
+dalla shell (soglia in cima, swipe a metà strada, pagina pigra costruita),
+non questo. **Proposta**: in `App.tsx`, `render` stabili per pagina (una
+`useCallback` o un componente per pagina con le sue props), così un tocco
+ridisegna solo le due pagine che cambiano. Non aperto: `App.tsx` è in coda
+per 526 A3 (Coordinatore, 2026-12-02); se si fa, è un task suo.
 
 ## Domande di prodotto
 
-Nessuna per A–D: cosa si vede non cambia (la miniatura riempie la stessa
-cella). Se la lista virtualizzata serve, una domanda all'utente: «Show
-more» resta o la griglia carica da sola scorrendo.
+Nessuna: cosa si vede non cambia (la miniatura riempie la stessa cella), e
+la lista virtualizzata non si fa, quindi «Show more» resta com'è.
 
 ## File toccati
 
-Da mandare al Coordinatore prima del codice. Bozza:
+Approvati dal Coordinatore (fork 3) il 2026-12-01 (A, B) e il
+2026-12-02 (C, D):
 
-- A: `services/api/shaperoute_api/drawing_photos.py` (+ test),
-  `services/api/migrations/0093_drawing_photo_thumbs.sql` (numero da
-  confermare), `docs/API.md`.
-- B: `apps/mobile/src/api/drawings.ts` (`drawingPhotoSource` con la
-  misura), `profile/ProfileGallery.tsx`, `social/DrawingsGrid.tsx` (+ test).
-- C: `apps/mobile/src/tabs/TabShell.tsx` (+ test), forse un file nuovo in
-  `tabs/`.
-- D: `activities/ActivitiesList.tsx`, `social/DrawingsGrid.tsx`,
-  `profile/ProfileGallery.tsx` (+ test).
+- A (fatta, #1786): `services/api/shaperoute_api/drawing_photos.py`,
+  `tests/test_drawing_photos.py`, `migrations/0093_drawing_photo_thumbs.sql`,
+  `docs/API.md`, `docs/DATABASE.md`.
+- B (fatta, #1787): `apps/mobile/src/api/drawings.ts`,
+  `social/ThumbPhoto.tsx` (nuovo), `profile/ProfileGallery.tsx`,
+  `social/DrawingsGrid.tsx` (+ test).
+- C (fatta, #1793): `apps/mobile/src/tabs/TabShell.tsx`, `tabs/PageSlot.tsx`
+  (nuovo), `tabs/TabShellStill.test.tsx` (nuovo).
+- D (fatta, #1794): `activities/ActivitiesList.tsx`, `social/DrawingsGrid.tsx`,
+  `profile/ProfileGallery.tsx`, e i test nuovi `ActivitiesListRows.test.tsx`,
+  `DrawingsGridCells.test.tsx`, `ProfileGalleryCells.test.tsx`.
 - Sovrapposizioni al 2026-12-01: 523 E (#1770: `ProfileHome.tsx`,
   `FollowLists.tsx`) passa prima; nessuna PR aperta su `ActivitiesList`,
   `DrawingsGrid`, `ProfileGallery`, `TabShell`, `drawing_photos.py`.
@@ -153,13 +213,31 @@ Da mandare al Coordinatore prima del codice. Bozza:
 
 - [x] Parte 0, senza simulatore: pesi delle foto e ridisegni di `TabShell`
       scritti qui (2026-12-01).
-- [ ] Parte 0, simulatore: numeri di prima degli scenari 1–3.
-- [ ] Le celle del profilo chiedono la miniatura; un'API vecchia manda la
-      foto intera e la cella la mostra lo stesso (test).
-- [ ] Una pagina che lascia la cima o un cambio di scheda non ridisegna le
-      altre pagine (test con la sonda di ridisegni).
-- [ ] Le righe delle liste del profilo non si ridisegnano se non cambiano
-      (test).
-- [ ] Numeri di dopo nel simulatore, stessi scenari.
-- [ ] Test deterministici dei file toccati verdi, `tsc` pulito; pytest dei
-      file toccati dell'API.
+- [x] Parte 0, simulatore: numeri di prima degli scenari 1–3 (2026-12-02).
+- [x] Le celle del profilo chiedono la miniatura; un'API vecchia manda la
+      foto intera e la cella la mostra lo stesso (test; #1786, #1787).
+- [x] Una pagina che lascia la cima o uno swipe non ridisegna le altre
+      pagine; un cambio di scheda con le stesse `render` ridisegna solo le
+      due pagine che cambiano (`TabShellStill.test.tsx`, #1793).
+- [x] Le celle e le righe del profilo non si ridisegnano se non cambiano
+      (tre test nuovi, #1794).
+- [x] Test deterministici dei file toccati verdi, `tsc` pulito; pytest dei
+      file toccati dell'API (39 test di `test_drawing_photos.py`); CI verde
+      su tutte le PR.
+- [ ] Numeri di dopo nel simulatore: **non presi**. Il simulatore è
+      passato ai video promo; i test dicono quali ridisegni sono tolti, non
+      quanti ms. Si possono prendere con lo stesso kit
+      (`/Volumes/T9/Progetti/tmp/task503/misure/`) a un turno libero.
+
+## Cosa resta
+
+- **OTA**: B, C e D escono con un OTA dopo la 1.2.0 (Coordinatore, col sì
+  dell'utente). B funziona anche prima del passo sul server: un'API senza
+  `size` manda la foto intera.
+- **Server, passo 31**: la migrazione 0093 (`drawing_photos.thumb`) e il
+  codice di #1786, col sì dell'utente, dopo il passo 30 (Coordinatore).
+  Nessuno script: le miniature delle foto vecchie si fanno alla prima
+  richiesta.
+- **Prova sull'iPhone**: «Photos» del profilo con molte foto (celle piene,
+  nitide), un tocco su una foto apre il suo disegno; scorrere una pagina
+  fino a far comparire la testata in vetro e tornare su; cambiare scheda.

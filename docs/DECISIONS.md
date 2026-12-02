@@ -653,6 +653,7 @@ lasciando le righe d'indice.
 - ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
 - ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
 - ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
+- ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
 - ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
 
 ## Voci nuove
@@ -691,6 +692,60 @@ stretching non scorre da sé: sta dentro la pagina di «Draw»
 finisce prima, ed è giusto così. Se un giorno la home esce da «Draw», le
 serve attorno un `TourScrollView` (o il suo contesto) perché le
 scorciatoie funzionino.
+
+## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
+
+**Stato**: Proposta · 2026-12-02 · TASK-447. Scelte di prodotto
+dell'utente (parte 0, 2026-12-02); misura e ricerca decise dall'agente su
+delega dell'utente, da confermare nella parte A; numero riservato dal
+Coordinatore il 2026-11-11.
+
+**Contesto**: nella prova dell'11 novembre il cuore da 5 km da Piazza del
+Duomo, Trento, aveva un mozzicone sotto la punta, un baffo sul ponte e un
+anellino alla partenza. La penalità di ADR-0107/0109/0118 conta solo i
+pezzi dello **stesso arco** fatti due volte: la variante col ponte ne
+misura l'1,6 %, a occhio il 15 % (marciapiede di fronte, vie parallele).
+L'anellino è l'avvicinamento di una partenza vicina (59 m, andata e
+ritorno per strade diverse). E la ricerca si ferma al primo percorso con
+distanza ±10 % e somiglianza ≥ 0,90: cambiare solo la misura non cambia
+nessun percorso, cambia solo l'ordine delle varianti (provato).
+
+**Decisione**:
+- **Prima il percorso senza baffi** (scelta dell'utente): l'1 % di baffi
+  a occhio costa 1 punto di somiglianza; il più simile resta fra le
+  varianti.
+- **Sulle sette forme di oggi** (scelta dell'utente): cuore, cerchio,
+  stella, cavallo, luna, farfalla, lumaca (`W_DOUBLED`). Gatto, pesce,
+  teste di cane e coniglio, parole, immagini e disegni come oggi.
+- **Fino all'85 %** (scelta dell'utente): il percorso pulito esce primo
+  solo con somiglianza ≥ 0,85; sotto, il percorso di oggi, identico. Senza
+  limite, in collina e in campagna (Trento 10 km, Caldonazzo 10 km) il
+  motore trovava percorsi con meno baffi ma più storti (zig-zag sui
+  tornanti, la punta sfatta).
+- **Solo le richieste nuove** (scelta dell'utente): catalogo di «Explore»
+  e percorsi salvati restano; gli esempi delle città si rifanno da soli
+  col deploy, come a ogni cambio del motore.
+- **Come** (deciso dall'agente): baffi a occhio = quota entro 20 m da un
+  tratto lontano almeno 60 m lungo il percorso (`validation.retraced`) più
+  quota negli anelli di 60–400 m, meno le stesse quote della forma
+  piazzata; pulito = ≤ 3 %; la ricerca va avanti oltre un percorso buono
+  coi baffi, con lo stesso budget; senza un pulito ≥ 0,85 sceglie fra i
+  tentativi fino a dove oggi si fermava, col costo di oggi. Dettagli in
+  `docs/tasks/TASK-447.md`.
+
+**Alternative scartate**: solo la misura nuova (non cambia i percorsi);
+nessun limite di somiglianza (percorsi più storti in collina); un limite
+di 7 punti (il cerchio di Trento, più pulito, sarebbe rimasto coi baffi);
+tutte le forme (l'utente aveva già scelto i percorsi di prima per gatto,
+pesce e teste); ridisegnare il catalogo (1034 percorsi già guardati a
+occhio).
+
+**Conseguenze**: cambia l'impronta del motore per corsa e camminata (gli
+esempi delle città si ridisegnano); nuoto e pagaia restano (prova
+`test_same_routes`). La ricerca delle sette forme può fare più
+tracciamenti, entro il budget di oggi: nel banco della prova +0,2…+5 s sul
+Mac. `engine.zip` del telefono rifatto; esce con un OTA. Passo del server
+e OTA col sì dell'utente, dal Coordinatore.
 
 ## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
 

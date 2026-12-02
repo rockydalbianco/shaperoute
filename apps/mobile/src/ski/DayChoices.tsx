@@ -22,9 +22,11 @@ export const SNOW_LABELS: Readonly<Record<SnowType, string>> = {
  * At the end of a day on the snow (TASK-406 part D2, ADR-0338): «How was the
  * snow?», one of five or none, and «Your gear», free text remembered for
  * the next day (the user's choices, questions 2 and 3). Kept on the phone as
- * they change; «Save» sends them with the day.
+ * they change; «Save» sends them with the day. With `colour` (TASK-523 part
+ * G2) the snow chosen is filled with the sport's colour; without it, as
+ * before (the snow of a day, of a resort).
  */
-export function DayChoices() {
+export function DayChoices({ colour }: { colour?: string } = {}) {
   // The chip stands out of the glass (TASK-469 A7c).
   const chipRaise = glassRaise(useGlassMode());
   const [snow, setSnow] = useState<SnowType | null>(loadSnow);
@@ -40,7 +42,14 @@ export function DayChoices() {
           return (
             <Pressable
               key={type}
-              style={[styles.chip, chipRaise, chosen && styles.chosen]}
+              style={[
+                styles.chip,
+                chipRaise,
+                chosen &&
+                  (colour === undefined
+                    ? styles.chosen
+                    : { borderColor: colour, backgroundColor: colour }),
+              ]}
               onPress={() => {
                 const next = chosen ? null : type;
                 setSnow(next);
@@ -50,7 +59,13 @@ export function DayChoices() {
               accessibilityState={{ selected: chosen }}
               testID={`snow-${type}`}
             >
-              <Text style={[styles.chipText, chosen && styles.chosenText]}>
+              <Text
+                style={[
+                  styles.chipText,
+                  chosen && styles.chosenText,
+                  chosen && colour !== undefined && styles.chosenOnColour,
+                ]}
+              >
                 {t(SNOW_LABELS[type])}
               </Text>
             </Pressable>
@@ -109,6 +124,10 @@ const styles = StyleSheet.create({
   chosenText: {
     color: color.surface,
     fontWeight: fontWeight.semibold,
+  },
+  // On the sport's colour, the page's: as the sign in its square.
+  chosenOnColour: {
+    color: color.background,
   },
   input: {
     ...font.body,

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { File, Paths } from "expo-file-system";
 
+import { color } from "../theme/tokens";
 import { DayChoices } from "./DayChoices";
 import { loadGear, loadSnow, saveGear, SKI_DAY_FILE } from "./skiDayStore";
 
@@ -64,4 +65,25 @@ test("the gear of the last day fills the field, and stays as written", async () 
   expect(field.props.placeholder).toBe("Ski or snowboard, brand and model");
   await fireEvent.changeText(field, "Snowboard Burton");
   expect(loadGear()).toBe("Snowboard Burton");
+});
+
+test("with a colour, the snow chosen is filled with it (TASK-523 G2)", async () => {
+  await render(<DayChoices colour={color.sport.snow} />);
+  await fireEvent.press(screen.getByTestId("snow-groomed"));
+  expect(screen.getByTestId("snow-groomed")).toHaveStyle({
+    backgroundColor: color.sport.snow,
+  });
+  expect(screen.getByText("Groomed")).toHaveStyle({ color: color.background });
+  expect(screen.getByTestId("snow-icy")).not.toHaveStyle({
+    backgroundColor: color.sport.snow,
+  });
+});
+
+test("without a colour, the snow chosen is filled as before", async () => {
+  await render(<DayChoices />);
+  await fireEvent.press(screen.getByTestId("snow-groomed"));
+  expect(screen.getByTestId("snow-groomed")).toHaveStyle({
+    backgroundColor: color.text,
+  });
+  expect(screen.getByText("Groomed")).toHaveStyle({ color: color.surface });
 });

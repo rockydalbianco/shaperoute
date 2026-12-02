@@ -129,7 +129,7 @@ export function RecipeIngredient({
               </Tap>
             )}
             <Tap
-              style={[gymStyles.button, grams === null && gymStyles.disabled]}
+              style={gymStyles.button}
               disabled={grams === null}
               onPress={() => {
                 if (grams !== null) {
@@ -141,7 +141,11 @@ export function RecipeIngredient({
               accessibilityState={{ disabled: grams === null }}
               testID={`recipe-ingredient-${index}-save`}
             >
-              <Text style={gymStyles.buttonText}>{t("Save")}</Text>
+              <Text
+                style={[gymStyles.buttonText, grams === null && gymStyles.disabled]}
+              >
+                {t("Save")}
+              </Text>
             </Tap>
           </View>
         </View>
@@ -166,7 +170,7 @@ function Step({
 }) {
   return (
     <Tap
-      style={[styles.step, disabled && gymStyles.disabled]}
+      style={styles.step}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
@@ -174,7 +178,8 @@ function Step({
       accessibilityState={{ disabled }}
       testID={testID}
     >
-      <Text style={styles.mark}>{mark}</Text>
+      {/* Tap lays its own opacity over the button's: the mark dims. */}
+      <Text style={[styles.mark, disabled && gymStyles.disabled]}>{mark}</Text>
     </Tap>
   );
 }

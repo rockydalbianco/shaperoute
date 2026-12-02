@@ -86,14 +86,17 @@ function Steps({ name, steps, onClose }: Omit<Props, "visible">) {
       </ScrollView>
       <View style={[gymStyles.row, styles.buttons]}>
         <Tap
-          style={[gymStyles.button, at === 0 && gymStyles.disabled]}
+          style={gymStyles.button}
           disabled={at === 0}
           onPress={() => setAt(at - 1)}
           accessibilityRole="button"
           accessibilityState={{ disabled: at === 0 }}
           testID="cook-back"
         >
-          <Text style={gymStyles.buttonText}>{t("Back")}</Text>
+          {/* Tap lays its own opacity over the button's: the word dims. */}
+          <Text style={[gymStyles.buttonText, at === 0 && gymStyles.disabled]}>
+            {t("Back")}
+          </Text>
         </Tap>
         <Tap
           style={gymStyles.button}

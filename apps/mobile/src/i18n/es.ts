@@ -939,11 +939,8 @@ export const ES: Table = {
     "Arrástralo para moverlo. Tócalo para quitarlo.",
 
   // src/share/SharePost.tsx
-  "Share your run": "Comparte tu carrera",
   "Drag the emoji to move them. Tap one to take it off.":
     "Arrastra los emojis para moverlos. Toca uno para quitarlo.",
-  Results: "Resultados",
-  "Add emoji": "Añadir emoji",
   "Add {emoji}": "Añadir {emoji}",
   "Up to {count} emoji: tap one on the post to take it off.":
     "Hasta {count} emojis: toca uno en la publicación para quitarlo.",
@@ -951,6 +948,18 @@ export const ES: Table = {
   "Pick Instagram in the list: Story, Feed or Messages.":
     "Elige Instagram en la lista: Historia, Feed o Mensajes.",
   Share: "Compartir",
+
+  // src/share/editor/ (TASK-529: the share page as one editor)
+  Background: "Fondo",
+  "Not available on this background": "No disponible en este fondo",
+  Poster: "Póster",
+  Colour: "Color",
+  Orange: "Naranja",
+  Purple: "Morado",
+  Blue: "Azul",
+  Black: "Negro",
+  Thin: "Fina",
+  Thick: "Gruesa",
 
   // src/share/StravaPostRow.tsx
   "To send this post to Strava, save the run, then share it from «My activities».":
@@ -4064,6 +4073,13 @@ export const ES: Table = {
     "¿Tienes un supermercado o una tienda de alimentación online? Buscamos una colaboración: escríbenos.",
   "Write to MuW": "Escribir a MuW",
   "Working with MuW": "Colaborar con MuW",
+  "Tap an ingredient to change its grams: the numbers follow.":
+    "Toca un ingrediente para cambiar los gramos: los números se actualizan.",
+  "Add an ingredient": "Añadir un ingrediente",
+  "Changed by you": "Modificada por ti",
+  "Back to MuW's recipe": "Volver a la receta de MuW",
+  "Cook step by step": "Cocinar paso a paso",
+  "Step {step} of {steps}": "Paso {step} de {steps}",
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "Es hora de pesarte",
   "Last time: {date}, {weight}": "La última vez: {date}, {weight}",

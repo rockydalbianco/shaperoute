@@ -126,7 +126,7 @@ test("the picture is the tile, with the main exercises", async () => {
 
 test("none of a run's: results, emoji, video, Strava", async () => {
   await show();
-  for (const words of ["Results", "Add emoji", "Export video", "Style", "Music"]) {
+  for (const words of ["Poster", "Video", "Colour", "Numbers", "Emoji", "Music"]) {
     expect(screen.queryByText(words)).toBeNull();
   }
   expect(screen.queryByText(/Strava/)).toBeNull();
@@ -135,7 +135,7 @@ test("none of a run's: results, emoji, video, Strava", async () => {
 
 test("Instagram shares the tile; nothing of a run's post is kept", async () => {
   await show();
-  await fireEvent.press(screen.getByRole("button", { name: "Instagram" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Share" }));
   await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
   expect(capture).toHaveBeenCalledTimes(1);
   expect(keepPost).not.toHaveBeenCalled();

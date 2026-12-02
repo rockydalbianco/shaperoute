@@ -15,7 +15,9 @@ jest.mock(
 
 const STAR = activities.activities[0] as unknown as Activity;
 const WHEN = startedLabel(STAR.started_at);
-const FACTS = "Trento · Star, 4.01 km · 19:00 · 4:45 /km";
+// With «Nutrition» on (TASK-489, since 2026-12-02) the facts end with the
+// calories the day's balance counts for the run: MuW's estimate.
+const FACTS = "Trento · Star, 4.01 km · 19:00 · 4:45 /km · 280 kcal";
 
 function row(title: string | null, isPublic = false) {
   const onOpen = jest.fn();

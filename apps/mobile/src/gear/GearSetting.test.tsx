@@ -81,7 +81,7 @@ test("a new item is sent whole and the list is read again", async () => {
   await fireEvent.changeText(screen.getByLabelText("Month bought"), "3");
   await fireEvent.changeText(screen.getByLabelText("Year bought"), "2025");
   await fireEvent.changeText(screen.getByLabelText("Limit"), "700");
-  await fireEvent.press(screen.getByText(/ Run$/));
+  await fireEvent.press(screen.getByText("Run"));
   await fireEvent.press(screen.getByText("Save"));
   await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(3));
   const [url, init] = fetchFn.mock.calls[1];

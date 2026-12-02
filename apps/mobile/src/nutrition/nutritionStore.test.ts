@@ -1,3 +1,4 @@
+import { HEALTH_ENERGY_ON } from "../health/energyModules";
 import { diaryWithDay, NO_DIARY } from "./diary";
 import { NO_EDITS, withActivityKcal, withRest } from "./energyEdits";
 import type { Food } from "./foods";
@@ -83,8 +84,9 @@ const OATS: Food = {
 };
 const BREAKFAST = withPortion(NO_MEALS, "breakfast", { food: OATS, grams: 60 });
 
-test("«Nutrition» is off in every build until the native build is out", () => {
-  expect(NUTRITION_ON).toBe(false);
+test("«Nutrition» is on; reading from Apple Health waits for the native build", () => {
+  expect(NUTRITION_ON).toBe(true);
+  expect(HEALTH_ENERGY_ON).toBe(false);
 });
 
 test("with nothing kept, everything is as new", () => {

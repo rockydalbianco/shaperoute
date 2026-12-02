@@ -1810,6 +1810,26 @@ tipi dell'app in `apps/mobile/src/api/activities.ts`; il codice in
   **Mai l'immagine**: si rifà dal post e dalla corsa. La corsa intera ha
   `post` (`null` per una corsa mai condivisa, e per ogni corsa salvata
   prima); l'elenco no.
+- **I numeri del volo nel post** (TASK-479 parte F4, aggiunta F di
+  ADR-0388): il post di un volo di parapendio può avere in più
+  `flight_numbers` (`run-post-request-flight.json`), calcolati sul telefono
+  del pilota dalla copia del volo che resta lì: `xc` (`points` fino a
+  10 000, `kind` fra `free`, `flat`, `fai`, `closed`; `free` mai chiuso; o
+  `null`), `max_alt_m`, `best_climb_mps` (fino a 20) e `vario`, al più 120
+  valori in m/s fra −20 e 20, a passi uguali di distanza dal primo
+  all'ultimo punto della linea. Le quattro chiavi ci sono sempre, anche
+  `null`; un valore fuori misura o una chiave in più è `422
+  invalid_request`. Il server arrotonda (punti a 0,01, quota al metro,
+  salita e vario a 0,1) e li tiene **solo per un volo** (`activity =
+  paragliding`): su un altro sport il campo si scarta, non si rifiuta.
+  Senza il campo la chiave non si scrive né torna, e il post è quello di
+  prima (`run-post.json`; con: `run-post-flight.json`). Il Feed, i
+  disegni di un profilo e `/drawings/{id}` rispondono `flight_numbers`
+  (`null` se manca, `drawing-flight.json`): l'app di chi guarda colora la
+  linea col vario (l'i-esimo valore alla frazione i/(n−1) della
+  lunghezza), segna un punto per ogni termica e mette i tre numeri in
+  riquadri sotto la card, il punteggio XC sempre con «Calcolato sul
+  telefono · non è un punteggio ufficiale». Un'app di prima non li legge.
 - **Una corsa dell'elenco** ha `id` (la chiave), `started_at`, `place`,
   `shape`, `word`, `style`, `title`, `distance_m`, `duration_s`, `score`,
   `fidelity`, `activity` (`running`, `cycling` o `paddling`, com'è stata

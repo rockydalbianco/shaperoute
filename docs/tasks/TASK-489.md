@@ -1250,7 +1250,7 @@ Coordinatore (dopo TASK-466 e TASK-309 B2).
   con la stima chiusa; con una prop di apertura si aprirebbe già sulla
   stima, un tocco in meno.
 
-### L — Le ricette (richiesta del 2026-11-27; parte 0 chiusa, codice in una sessione dedicata)
+### L — Le ricette (richiesta del 2026-11-27; codice in `main` il 2026-12-02: #1678, #1686, #1802, #1848)
 
 «Amplia la sezione cibo […] aggiungi le ricette di alcuni piatti così poi
 facciamo un catalogo di ricette e poi magari future collaborazioni […] una
@@ -1611,8 +1611,9 @@ D `profile/ProfileHome.tsx` (una riga); F `about/content/**`,
 - [ ] L'avviso «non forniamo diete» è approvato dall'utente e sempre
       raggiungibile.
 - [ ] Test deterministici verdi per conti, piano, diario e tabella.
-- [ ] `NUTRITION_ON` acceso solo con la build nativa che legge da Salute,
-      dopo il sì dell'utente sulle schermate.
+- [ ] `NUTRITION_ON` acceso dopo il sì dell'utente sulle schermate. Dal
+      2026-12-02 senza aspettare la build nativa che legge da Salute
+      (ADR-0397, precisazione 9): bozza #1849.
 - [ ] ADR scritto, task file `Done`, «TASK-489 fatto» al Coordinatore.
 
 ## Registro
@@ -1628,6 +1629,37 @@ D `profile/ProfileHome.tsx` (una riga); F `about/content/**`,
   solo del disegno (detto al Coordinatore, fuori da questa parte).
   Prossimo: M1, la misura sul Mac, col sì dell'utente allo scarico del
   modello.
+- **2026-12-02, parte L chiusa: le schermate delle ricette**: ripresa su
+  richiesta dell'utente («continuala»). **PR 3 = #1802** in `main`
+  (241f40b3): vista «Recipes», elenco, scheda, anelli; 24 dei 31 testi,
+  perché il test delle tabelle rifiuta i testi che nessuno mostra. Sulle
+  prime foto l'utente ha risposto «Cambio qualcosa» (figure dei piatti,
+  colori, elenco, scheda); il ridisegno è entrato nella stessa PR (una
+  figura per piatto come quelle dei pasti, tinte più vive in
+  `color.dish`, kcal in grande, copertina centrata che scorre) dopo il
+  suo «Sì, vanno bene» alle foto nuove. **PR 4 = #1848** in `main`
+  (ca062353): ingredienti con − e +, «Changed by you», «Back to MuW's
+  recipe», «Add an ingredient» col suo titolo (prop facoltativa `title`
+  in `AddFoodSheet.tsx`), «Cook step by step», e gli altri sei testi.
+  Mail di prova a `hello@getmuw.app` arrivata («Mail mandata, è arrivata
+  sulla Gmail»). Foto dal simulatore in `out/TASK-489/shots-l3/`,
+  `shots-l3b/` e `shots-on/`. Decisioni dell'agente su delega: le
+  porzioni scelte sulla scheda dicono solo per quanti si legge l'elenco e
+  si salvano quando cambia un ingrediente; «Add to diary» scrive nel
+  giorno di oggi; gli anelli nell'ordine carboidrati, grassi, proteine;
+  un tasto che non si può premere si spegne nella scritta. Restano: L2
+  (condividere una ricetta nel Feed), solo registrata; la riga della
+  privacy su Open Food Facts dice «scan or type» anche se oggi il codice
+  si può solo scrivere, da correggere col lettore (G2) o prima se
+  l'utente vuole.
+- **2026-12-02, accensione: la bozza**: #1849, in bozza finché il
+  Coordinatore non ha il sì dell'utente; l'aggiornamento lo pubblica lui.
+  Dentro, oltre all'interruttore: la tessera «Alimentazione» su una riga
+  (in italiano andava a capo a metà parola) e la riga dell'obiettivo del
+  diario che va a capo invece di uscire dal riquadro, tutte e due viste
+  nel simulatore; i test che dicevano com'era da spenta. La frase su
+  Salute in «How we calculate» resta, per scelta dell'utente
+  («lasciamola»).
 - **2026-12-02, accensione senza la nativa**: l'utente ha chiesto dove
   fosse la sezione e ha scelto **«Sì, accendi subito»**: «Nutrition» si
   accende con un aggiornamento, senza la lettura da Salute (C2b) e senza

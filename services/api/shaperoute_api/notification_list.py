@@ -61,8 +61,13 @@ from shaperoute_api.reads import EVERYTHING, Reads, Shown
 
 log = logging.getLogger(__name__)
 
-# Every kind push.py tells but the private messages'.
-BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {"message", "message_request"}
+# Every kind push.py tells but the messages', private or of a group's chat
+# (TASK-495 part E).
+BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
+    "message",
+    "message_request",
+    "group_message",
+}
 KEPT_DAYS = 90
 # The kinds whose event is a comment's: its id is the event's key. A
 # comment and a reply are the row itself, read again for its words; a

@@ -451,7 +451,7 @@ async function openStar(answers: Answers) {
   await fireEvent.press(await screen.findByRole("button", { name: /^My activities/ }));
   await fireEvent.press(
     await screen.findByRole("button", {
-      name: `${STAR_WHEN}, Trento · Star, 4.01 km · 19:00 · 4:45 /km, open on the map`,
+      name: `${STAR_WHEN}, Trento · Star, 4.01 km · 19:00 · 4:45 /km · 280 kcal, open on the map`,
     }),
   );
   // Strava is in the card's «…» (TASK-456).

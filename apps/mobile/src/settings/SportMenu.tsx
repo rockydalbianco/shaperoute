@@ -23,7 +23,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { isTrainingMode } from "../trainingmode/trainingMode";
+import { isOutingsMode, isTrainingMode } from "../trainingmode/trainingMode";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { runActivityOf, type Sport, type SportOption } from "./sport";
@@ -143,17 +143,16 @@ export function SportMenu({ open, sports, chosen, onChoose, onClose, top }: Prop
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          {/* In the ski mode (TASK-429, ADR-0357) or the training mode
-              (TASK-490, ADR-0398), how to leave it. */}
-          {(isSkiMode(chosen) || isTrainingMode(chosen)) && (
+          {/* In the ski mode (TASK-429, ADR-0357), the training mode
+              (TASK-490, ADR-0398) or the «Outings» mode (TASK-526,
+              ADR-0421), how to leave it. */}
+          {modeName(chosen) !== null && (
             <View
               style={styles.mode}
               accessible
-              testID={isSkiMode(chosen) ? "sport-ski-mode" : "sport-training-mode"}
+              testID={`sport-${modeName(chosen)}-mode`}
             >
-              <Text style={styles.familyTitle}>
-                {isSkiMode(chosen) ? t("Ski mode") : t("Training mode")}
-              </Text>
+              <Text style={styles.familyTitle}>{modeTitle(chosen)}</Text>
               <Text style={styles.modeLine}>
                 {t("Choose another sport to go back to MuW as always.")}
               </Text>
@@ -223,13 +222,9 @@ function SportTile({ option, size, chosen, onChoose }: TileProps) {
       </View>
     );
   }
-  // Choosing it changes the app (TASK-429, TASK-490): the screen reader
-  // says so; on the small tile the line is left out (TASK-512).
-  const modeLine = isSkiMode(option.id)
-    ? t("Turns MuW into your ski app")
-    : isTrainingMode(option.id)
-      ? t("Turns MuW into your training app")
-      : undefined;
+  // Choosing it changes the app (TASK-429, TASK-490, TASK-526): the screen
+  // reader says so; on the small tile the line is left out (TASK-512).
+  const modeLine = modeHint(option.id);
   return (
     // It answers the finger through Tap, as the app's other controls.
     <Tap
@@ -249,6 +244,44 @@ function SportTile({ option, size, chosen, onChoose }: TileProps) {
       </Text>
     </Tap>
   );
+}
+
+/** The mode `sport` puts the app in, by its name in the test ids; null for
+ * the app as always. */
+function modeName(sport: Sport): "ski" | "training" | "outings" | null {
+  if (isSkiMode(sport)) {
+    return "ski";
+  }
+  if (isTrainingMode(sport)) {
+    return "training";
+  }
+  return isOutingsMode(sport) ? "outings" : null;
+}
+
+/** The title over the panel in a mode. */
+function modeTitle(sport: Sport): string {
+  switch (modeName(sport)) {
+    case "ski":
+      return t("Ski mode");
+    case "training":
+      return t("Training mode");
+    default:
+      return t("Outings mode");
+  }
+}
+
+/** What choosing a sport does to the app, for the screen reader. */
+function modeHint(sport: Sport): string | undefined {
+  switch (modeName(sport)) {
+    case "ski":
+      return t("Turns MuW into your ski app");
+    case "training":
+      return t("Turns MuW into your training app");
+    case "outings":
+      return t("Turns MuW into your outings app");
+    default:
+      return undefined;
+  }
 }
 
 /** The side of a tile's sign, as the emoji it took the place of. */

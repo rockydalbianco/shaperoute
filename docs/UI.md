@@ -2112,7 +2112,19 @@ l'app, come «Find friends»:
   «Send to a friend» e, sui propri, «Poster and video» (quello che «Share»
   apriva prima); «Cancel» lo chiude, e chiudere quello che una voce apre
   chiude anche il foglietto. Senza i messaggi (nessun account, o un'API di
-  prima) sui post altrui «Share» non c'è, se il post non ha un link.
+  prima) sui post altrui «Share» non c'è, se il post non ha un link né la
+  foto con la traccia.
+- **«Photo with track»** (TASK-525, ADR-0422; scelte dell'utente del
+  2026-11-29 e 2026-12-02): nel foglietto «Share» sui propri post con una
+  linea e su quelli degli altri, «Everyone» o «Followers», finché il
+  proprietario lascia acceso «Photos of my activities» (`track_photo`); per
+  le proprie attività anche in «Poster and video». Apre
+  `share/TrackPhotoSheet.tsx` con due schede: **«Photo»**, una foto scelta
+  o scattata con sopra la linea gialla, «@nome» del proprietario, distanza,
+  tempo e il marchio MuW (9:16); **«Sticker»**, la sola linea con nome e
+  numeri su fondo trasparente, da copiare e incollare in una Storia di
+  Instagram. La foto non va mai al server. L'interruttore «Photos of my
+  activities» sta in «Settings» dopo «Links to my posts».
 - **«Share link»** (TASK-455 parte E; testi dell'utente del 2026-11-12):
   nel foglietto, tra «Send to a friend» e «Poster and video», solo sui post
   che l'API dice `linkable` (per «Everyone», con la linea, di un autore che

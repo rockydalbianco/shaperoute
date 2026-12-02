@@ -641,10 +641,12 @@ lasciando le righe d'indice.
 - ADR-0419 — «Rifai meglio» (TASK-451): a fine corsa, se almeno 200 m del percorso prima del punto dove ci si è fermati sono rimasti a più di 40 m dalla traccia, «Save & redo» salva la corsa e riapre «Draw» con la stessa forma o parola, gli stessi km e la stessa partenza; il motore ripianifica come sempre; solo sport su strade e sentieri · 2026-11-27 · Attiva
 - ADR-0420 — Il pannello degli sport più fitto (TASK-512): caselle piccole tre per riga con le famiglie, la riga del modo solo per VoiceOver, nessun «ultimi usati»; in «Settings» una riga «Sport» che apre lo stesso pannello (`settings/SportMenu.tsx`) · 2026-11-27 · Attiva
 - ADR-0421 — Una modalità per ogni sport senza «Disegna» (TASK-526): Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo con la barra Home · Oggi · [pagina dello sport] · Explore · Profilo; Explore e Home restano; ogni sport entra nel suo modo con la parte che disegna le sue pagine · 2026-11-29 · Proposta
-- ADR-0422 — La traccia gialla sopra una foto (TASK-525): sui propri post e su quelli degli amici, «Everyone» e «Followers», con «@nome», distanza, tempo e marchio MuW; la foto si compone sul telefono e non va al server; un interruttore dell'account «Photos of my activities», acceso all'inizio, la nasconde sui propri post (`users.track_photos`) · 2026-11-29 · Proposta
+- ADR-0422 — La traccia gialla sopra una foto (TASK-525): sui propri post e su quelli degli amici, «Everyone» e «Followers», con «@nome», distanza, tempo e marchio MuW; la foto si compone sul telefono e non va al server; un interruttore dell'account «Photos of my activities», acceso all'inizio, la nasconde sui propri post (`users.track_photos`) · 2026-11-29 · Attiva
+- ADR-0422, aggiunta (TASK-525 B e C) — Lo «Sticker»: la sola linea con «@nome» e numeri su un PNG a fondo trasparente, da incollare in una Storia di Instagram; «Share» anche senza i messaggi quando si può fare la foto; la voce delle proprie attività in «Poster and video», la riga nel foglietto «Share» dei post · 2026-12-02 · Attiva
 - ADR-0423 — L'app per Wear OS (TASK-527): Kotlin + Compose, come l'Apple Watch anche senza telefono e per tutti gli sport, gli stessi messaggi e fixture di ADR-0314 con un nucleo Kotlin puro, il ponte del telefono come modulo Expo sul Data Layer, la mappa solo linea e posizione, una build Android sua dopo il taglio nativo, prove nell'emulatore · 2026-12-01 · Proposta
+- ADR-0423, precisazione (TASK-527) — Il codice delle parti A e B: il modulo del telefono in `targets/wear/phone/` fuori dall'autolink e il plugin non registrato fino alla build Wear (impronta della 1.2.0 ferma); percorsi del Data Layer comuni ai due lati; la traccia come elemento dati con allegato; il telefono scrive Health Connect (`watchSavesWorkout` solo su iOS); prove a mano solo nella build di debug · 2026-12-02 · Attiva
 - ADR-0417, precisazione (TASK-523) — La barra delle schede resta il vetro di 469, senza colore di sezione: l'utente ha tolto la capsula colorata dopo averla vista nel simulatore; il colore di sezione sta solo nel contenuto delle pagine · 2026-11-27 · Attiva
-- ADR-0388, aggiunta F (TASK-479) — Dopo il volo: una copia completa di ogni volo resta solo sul telefono (il server non ha orari né quote); «Analisi del volo» con punteggio XC «non ufficiale», termiche, planate, stesso decollo, export IGC/GPX; import IGC con gli altri file (supera TASK-305 E); il Feed col vario e tre numeri dopo un campo nuovo sul server; la miniatura 3D no (1,3–4,2 s a freddo), il Feed resta 2D · 2026-11-28 · Attiva
+- ADR-0388, aggiunta F (TASK-479) — Dopo il volo: una copia completa di ogni volo resta solo sul telefono (il server non ha orari né quote); «Analisi del volo» con punteggio XC «non ufficiale», termiche, planate, stesso decollo, export IGC/GPX; import IGC con gli altri file (supera TASK-305 E); il Feed col vario e tre numeri dopo un campo nuovo sul server; la miniatura 3D no (1,3–4,2 s a freddo), il Feed resta 2D; nota F4: il vario nel post (≤ 120 valori), un punto per termica, numeri in riquadri · 2026-11-28 · Attiva
 - ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro: 3:1 come forme in ogni tono, 4,5:1 come scritte solo nel tono scuro; dove non reggono come scritte il nome del gruppo è nel colore del testo (`inkOn`, tutte le sezioni insieme) · 2026-11-27 · Attiva
 - ADR-0370 — «Segui subito» (TASK-459): un interruttore dell'account, «Approve followers»; spento si segue subito, acceso la richiesta come oggi; parte spento, acceso per gli account di oggi con almeno un post «Followers»; spegnerlo accetta le richieste in attesa; notifica nuova `new_follower` · 2026-11-28 · Accettata
 - ADR-0415, aggiunta F (TASK-520) — Il video di una routine di stretching è una scena fatta coi disegni che la pagina del video della corsa sa già fare (linee, punti, riquadri, parole): la pagina non si tocca; ogni esercizio una volta sola, 3 secondi che scendono fino a 1,5; si apre dalla pagina della categoria, senza testi nuovi; niente esce dal telefono · 2026-11-28 · Attiva
@@ -657,8 +659,149 @@ lasciando le righe d'indice.
 - ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
 - ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
+- ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
 
 ## Voci nuove
+
+## ADR-0422, aggiunta (TASK-525 B e C) — Lo «Sticker», «Share» senza messaggi, dove sta la voce
+
+**Stato**: Attiva · 2026-12-02 · TASK-525. Scelte dell'utente del
+2026-12-02; il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: viste le schermate di B, l'utente chiede di «estrarre solo la
+traccia» come livello da mettere su una foto in Instagram; il Coordinatore
+la mette in TASK-525 B (stessa richiesta, nessuna dipendenza nuova). Il
+ripensamento di tutta «Poster and video» è invece TASK-529 (ADR-0425).
+
+**Decisione**:
+- **Lo Sticker** (scelta dell'utente, «Sì, vai» al mockup): una seconda
+  scheda di `share/TrackPhotoSheet.tsx`, `share/TrackSticker.tsx`: la linea
+  gialla col bordo scuro pieno, «@nome» e numeri con un'ombra, su fondo
+  trasparente; `view-shot` lo fa PNG e il foglio del telefono lo dà a
+  «Copy» o «Save Image»; in una Storia si incolla e si sposta. L'invio
+  diretto a Instagram come sticker vorrebbe un account sviluppatore
+  Facebook e un modulo nativo: non c'è.
+- **«Share» senza messaggi** (scelta dell'utente, «Sì, mostralo»): sul post
+  di un altro «Share» c'è anche quando c'è solo la foto da fare.
+- **Dove sta la voce** (deciso dall'agente): la scheda dell'attività usa
+  `share/SharePost.tsx`, non il foglietto dei post: la voce delle proprie
+  attività è un pulsante in «Poster and video»; la riga nel foglietto
+  «Share» (`trackPhotoOf`) arriva con C, con il run fatto al tocco.
+
+**Conseguenze**: tre testi in più («Photo», «Sticker», il suggerimento di
+«Copy»), tradotti dall'agente e visti dall'utente nelle schermate. Nessuna
+dipendenza, nessuna build nativa.
+
+## ADR-0423, precisazione — Il codice delle parti A e B dell'app per Wear OS
+
+**Stato**: Attiva · 2026-12-02 · TASK-527, deciso dall'agente su delega
+dell'utente; liste dei file approvate dal Coordinatore parte per parte.
+
+**Decisione**:
+
+1. **Nessun effetto prima della build Wear**: `plugins/withWearApp.js` non
+   è in `app.config.ts`, e il modulo del telefono «WearLink» sta in
+   `apps/mobile/targets/wear/phone/`, non in `modules/` (dove l'autolink
+   lo metterebbe nella build Android e sposterebbe l'impronta della 1.2.0).
+   Impronte misurate a ogni PR su una copia pulita: uguali a `main`.
+2. **Una build Gradle sua** in `targets/wear/` (`:wear-core` Kotlin puro,
+   `:wear-app`), con le versioni di React Native 0.86; il compilatore di
+   Compose sta nel `buildscript` del modulo a `kotlinVersion`, come fa
+   expo-modules-core, così lo stesso file vale nella build del telefono.
+3. **Gli stessi file dell'Apple Watch, mai copiati**: `sports.json`, le
+   `.lproj` e i fixture (`messages`, `transitions`, `format`, `guide/`,
+   `routes`, `tracks`) letti da `targets/watch/` dai test e copiati negli
+   asset a ogni build; il giallo del percorso generato da `tokens.ts`.
+4. **Il Data Layer**: i percorsi e le capacità in `WearLinkProtocol`,
+   compilato dai due lati; messaggi su `/muw/message`, user info come
+   elementi dati su `/muw/userinfo/…` (letti una volta e cancellati),
+   stato su `/muw/context`, la traccia come elemento dati con allegato su
+   `/muw/file/<id>` (il Data Layer la tiene finché il telefono è vicino).
+   Un `WearableListenerService` per lato ascolta ad app chiusa.
+5. **Il telefono scrive Health Connect**: `watchSavesWorkout()` vale solo
+   su iOS; su Android oggi non cambia niente (nessun collegamento).
+6. **Prove nell'emulatore senza toccare la release**: in `src/debug` i
+   percorsi di prova, `TRY_FIX` (il GPS di Health Services nell'emulatore è
+   finto e fermo) e `TRY_MESSAGE`; l'APK di release controllato senza.
+
+**Alternative**:
+- **`modules/wear-link/`** come nel piano: scartato per l'impronta.
+- **ChannelClient per la traccia**: un canale vuole tutti e due i lati
+  vicini; l'elemento dati con allegato aspetta il telefono da solo.
+
+**Conseguenze**: il modulo del telefono non è mai stato compilato (vuole
+la build Android dell'app): è la prima prova della build Wear, con il giro
+completo telefono↔orologio; vibrazioni e orologio del quadrante in pausa
+si vedono solo su un orologio vero.
+
+---
+
+## ADR-0428 — Gli sport d'acqua: vela, windsurf, kitesurf e surf, registrati in nodi, col vento sull'acqua
+
+**Stato**: Proposta · 2026-12-02 · TASK-533. Scelte di prodotto
+dell'utente (parte 0, 2026-12-02); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-02 ha chiesto altri sport («surf, barca
+a vela…») e poi «Ora avvia gli sport d'acqua». Sull'acqua MuW ha la canoa,
+che disegna forme, e il nuoto. Gli sport registrati senza forma hanno una
+ricetta (ADR-0320, ADR-0375) e una modalità loro (ADR-0421). Il vento del
+parapendio (ADR-0388, parte H) è in quota: 850–500 hPa, da 1500 m in su.
+L'Apple Watch registra già senza telefono (ADR-0314).
+
+**Decisione**:
+- **Quattro sport insieme** (scelta dell'utente): `sailing`,
+  `windsurfing`, `kitesurfing`, `surfing`, nella famiglia «On the water».
+- **Registrati senza forma** (scelta dell'utente): windsurf, kite e surf
+  restano così, fuori dal gioco delle forme. **La vela disegnerà**, ma in
+  una parte a sé e dopo: esce registrata con gli altri; il disegno chiede
+  misure del motore e un avviso suo (MuW non conosce fondali, scogli né
+  rotte delle navi; controvento la forma si segue a bordi).
+- **I numeri** (scelta dell'utente): tempo, distanza, velocità media e
+  velocità massima, la migliore tenuta 10 secondi. Velocità in nodi;
+  distanza in miglia nautiche per la vela, in km o miglia per windsurf e
+  kite. Nessun interruttore in «Settings». Il surf: onde prese, onda più
+  lunga, velocità massima, tempo in acqua, in km/h (o mph) e metri.
+- **Le onde sono una stima** (scelta dell'utente): contate dalla traccia
+  GPS, del telefono in custodia stagna o dell'orologio; la pagina lo dice.
+  Il conto è una funzione pura sul telefono, tarata su tracce vere.
+- **La modalità** (scelta dell'utente): Home · Today · Spots · Explore ·
+  Profile, come il parapendio in ADR-0421.
+- **Il vento** (scelta dell'utente): ora per ora in nodi con le raffiche,
+  qui e per ogni spot; solo numeri e frecce, nessun giudizio. **Dal nostro
+  server** (deciso dall'agente): il vento a 10 m e le raffiche si
+  aggiungono al lavoro `shaperoute_api.winds` e a `GET /winds`, stessi
+  dati DWD ed ECMWF e stesso cron; nessun servizio terzo nuovo, quindi
+  nessuna posizione dell'utente esce verso altri prima di un'uscita. MET
+  Norway (ADR-0340, precisazione E) resta al meteo a fine attività.
+- **Gli spot** (scelta dell'utente): una mappa da OpenStreetMap, come i
+  decolli di TASK-493, con l'attribuzione sempre visibile. Una tabella
+  sua sul server, estratta dai tag `sport=*` dell'acqua (deciso
+  dall'agente; la copertura va contata prima del codice).
+- **L'avviso** (scelta dell'utente): «Before you go out», una volta sola
+  per i quattro sport.
+- **I testi** (approvati dall'utente): «outing» / «uscita» per tutti e
+  quattro, così si riusano i testi di ADR-0421; 18 testi nuovi (TASK-533,
+  Allegato A); «kn» e «NM» uguali in ogni lingua.
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A il
+  registro e la migrazione, B registrare coi numeri, C «Today», D il
+  vento, E gli spot, F l'orologio, G la vela che disegna.
+
+**Motivo**: i tre sport a vento hanno gli stessi numeri e si fanno in un
+lavoro solo; registrati entrano con la ricetta degli sport senza forma,
+senza toccare il motore. Il surf senza onde contate è quello che fa
+qualsiasi app, e l'utente ha preferito una stima dichiarata. Il vento in
+quota non serve a chi sta sull'acqua, ma il lavoro che lo scarica sì.
+
+**Conseguenze**: una migrazione che allarga `runs_activity_check` e un
+passo sul server prima dell'app; un altro passo per il vento a 10 m e uno
+per gli spot, ognuno col sì dell'utente. Fuori dalle Alpi il vento viene
+da ECMWF a 0,25°, grezzo sulle coste: va misurato se allargare ICON-D2 o
+aggiungere ICON-EU. Le app vecchie non ricevono i post dei quattro sport
+(ADR-0328). L'orologio li ha solo con una build nativa nuova. È un filone
+nuovo rispetto ai tre del 2026-11-26: l'ordine lo decide il Coordinatore
+con l'utente. Quattro sport in più da mantenere in icone, traduzioni,
+Salute, orologio e scheda dello store.
 
 ## ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi: il salto chiesto allo scorrimento di «Draw»
 
@@ -694,6 +837,8 @@ stretching non scorre da sé: sta dentro la pagina di «Draw»
 finisce prima, ed è giusto così. Se un giorno la home esce da «Draw», le
 serve attorno un `TourScrollView` (o il suo contesto) perché le
 scorciatoie funzionino.
+
+---
 
 ## ADR-0397, precisazione 10 — «Fotografa il cibo»: il modello propone cibi e grammi, l'app calcola, l'utente conferma
 
@@ -1150,7 +1295,7 @@ orologio vero.
 
 ## ADR-0422 — La traccia gialla sopra una foto, da condividere fuori dall'app
 
-**Stato**: Proposta · 2026-11-29 · TASK-525. Scelte di prodotto
+**Stato**: Attiva · 2026-12-02 (proposta il 2026-11-29) · TASK-525. Scelte di prodotto
 dell'utente (parte 0, 2026-11-29); il resto deciso dall'agente su delega
 dell'utente; numero dal Coordinatore (fork 3). Il codice resta in coda
 dopo i tre filoni.
@@ -1310,6 +1455,24 @@ accetta solo `distance`, `time`, `pace`.
 **Conseguenze**: un volo registrato su un altro telefono, o prima di
 questa versione, non ha l'analisi completa; il Feed col vario aspetta il
 passo server (F4a) e la privacy online.
+
+**Nota F4** (2026-12-02, decisa dall'agente su delega dell'utente; lista
+dei file approvata dal Coordinatore; codice #1811, #1842, #1854):
+- **Il vario viaggia nel post**: la linea del Feed la disegna il telefono
+  di chi guarda, che non ha le quote; il post porta quindi `vario`, al più
+  120 valori in m/s (±20, a 0,1) a passi uguali di distanza lungo la
+  linea, oltre ai tre numeri. Scartato: colorare la linea sul server
+  (nessuna quota punto per punto lì) o mandare le quote intere (più dati
+  pubblici del necessario). La frase della privacy lo dice (#1815).
+- **I numeri anche nelle liste di post** (`/feed`, disegni di un profilo,
+  `/drawings/{id}`), letti dal post della corsa e solo per un volo: senza,
+  il Feed non li vedrebbe.
+- **Nel Feed**: a passi di distanza una termica (girata quasi sul posto) è
+  un tratto corto; per questo un punto per ogni tratto che sale, nel
+  colore della salita migliore (scelta dell'utente «Termiche più
+  visibili»), e i numeri in riquadri (scelta «Numeri in riquadri»).
+- **Chi manda**: solo il telefono che ha la copia del volo; un volo
+  registrato altrove si condivide come prima, senza numeri.
 
 ## ADR-0415, aggiunta F (TASK-520) — Il video di una routine: una scena fatta coi disegni che la pagina del video sa già fare
 

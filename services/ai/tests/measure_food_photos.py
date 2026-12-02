@@ -53,8 +53,14 @@ MAX_NAME_CHARS = 40
 TIMEOUT_S = 600.0
 # Eight short rows of JSON; this only stops a runaway answer.
 MAX_ANSWER_TOKENS = 300
-# The production server has four shared vCPUs.
+# The production server has four shared vCPUs and no graphics card: the
+# measure keeps every layer of the model on the CPU, also on a Mac.
 SERVER_THREADS = 4
+SERVER_GPU_LAYERS = 0
+# A model that "thinks" spends the whole answer reasoning aloud and never gets
+# to the list (qwen3-vl, 2026-12-02: 1200 tokens and no JSON, with `think`
+# false too). An empty thinking block, already written, makes it answer.
+NO_THINKING = "<think>\n\n</think>\n\n"
 
 SYSTEM_PROMPT = (
     "You look at a photo of a meal for a food diary. List the foods you can "
@@ -105,23 +111,41 @@ class PhotoScore:
     gram_errors: tuple[float, ...]  # |estimate - weighed| / weighed, per food
 
 
-def request_body(model: str, image_b64: str, threads: int) -> dict[str, Any]:
-    return {
+def model_options(threads: int, gpu_layers: int = SERVER_GPU_LAYERS) -> dict[str, Any]:
+    # Temperature 0 and a fixed seed: the same photo, the same answer.
+    options: dict[str, Any] = {
+        "temperature": 0,
+        "seed": 0,
+        "num_predict": MAX_ANSWER_TOKENS,
+        "num_thread": threads,
+    }
+    if gpu_layers >= 0:  # negative: Ollama decides, and the seconds mean nothing
+        options["num_gpu"] = gpu_layers
+    return options
+
+
+def request_body(
+    model: str,
+    image_b64: str,
+    threads: int,
+    thinks: bool = False,
+    gpu_layers: int = SERVER_GPU_LAYERS,
+) -> dict[str, Any]:
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": QUESTION, "images": [image_b64]},
+    ]
+    body: dict[str, Any] = {
         "model": model,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": QUESTION, "images": [image_b64]},
-        ],
+        "messages": messages,
         "format": ANSWER_SCHEMA,
         "stream": False,
-        # Temperature 0 and a fixed seed: the same photo, the same answer.
-        "options": {
-            "temperature": 0,
-            "seed": 0,
-            "num_predict": MAX_ANSWER_TOKENS,
-            "num_thread": threads,
-        },
+        "options": model_options(threads, gpu_layers),
     }
+    if thinks:
+        body["think"] = False
+        messages.append({"role": "assistant", "content": NO_THINKING})
+    return body
 
 
 def parse_items(reply: Any) -> list[Item] | None:
@@ -207,10 +231,41 @@ def loaded_bytes(url: str, model: str) -> int | None:
     return sizes[0] if sizes and isinstance(sizes[0], int) else None
 
 
+def thinks(url: str, model: str) -> bool:
+    """Whether Ollama lists `thinking` among the model's capabilities."""
+    try:
+        shown = post_json(f"{url.rstrip('/')}/api/show", {"model": model}, 30.0)
+    except ModelUnavailableError:
+        return False
+    capabilities = shown.get("capabilities") if isinstance(shown, dict) else None
+    return isinstance(capabilities, list) and "thinking" in capabilities
+
+
+def warm_up(url: str, model: str, threads: int, gpu_layers: int) -> None:
+    """Load the model before the clock starts: a server keeps it loaded."""
+    body = {
+        "model": model,
+        "messages": [{"role": "user", "content": "hi"}],
+        "stream": False,
+        "options": {**model_options(threads, gpu_layers), "num_predict": 1},
+    }
+    try:
+        post_json(f"{url.rstrip('/')}/api/chat", body, TIMEOUT_S)
+    except ModelUnavailableError:
+        pass  # the first photo will say what is wrong
+
+
 def measure(
-    model: str, url: str, plates: Sequence[dict[str, Any]], folder: Path, threads: int
+    model: str,
+    url: str,
+    plates: Sequence[dict[str, Any]],
+    folder: Path,
+    threads: int,
+    gpu_layers: int = SERVER_GPU_LAYERS,
 ) -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
+    thinking = thinks(url, model)
+    warm_up(url, model, threads, gpu_layers)
     print(f"\nmodel {model}, {threads} threads")
     print(f"{'':1} {'photo':<22} {'s':>6} {'found':>5} {'made up':>7}  answer")
     with tempfile.TemporaryDirectory() as tmp:
@@ -221,7 +276,7 @@ def measure(
             try:
                 reply = post_json(
                     f"{url.rstrip('/')}/api/chat",
-                    request_body(model, image, threads),
+                    request_body(model, image, threads, thinking, gpu_layers),
                     TIMEOUT_S,
                 )
             except ModelUnavailableError as exc:
@@ -230,6 +285,7 @@ def measure(
                 continue
             seconds = time.perf_counter() - started
             items = parse_items(reply)
+            counts = reply if isinstance(reply, dict) else {}
             result = score(items or [], plate["foods"])
             said = ", ".join(f"{item.name} {item.grams} g" for item in items or [])
             mark = " " if result.main_found is not False and items is not None else "x"
@@ -243,6 +299,8 @@ def measure(
                     "photo": plate["photo"],
                     "seconds": round(seconds, 1),
                     "broken": items is None,
+                    "prompt_tokens": counts.get("prompt_eval_count"),
+                    "answer_tokens": counts.get("eval_count"),
                     "items": [asdict(item) for item in items or []],
                     **asdict(result),
                 }
@@ -250,6 +308,7 @@ def measure(
     return {
         "model": model,
         "threads": threads,
+        "gpu_layers": gpu_layers,
         "loaded_bytes": loaded_bytes(url, model),
         "photos": rows,
         "summary": summary(rows),
@@ -282,6 +341,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--model", action="append", required=True)
     parser.add_argument("--url", default=DEFAULT_URL)
     parser.add_argument("--threads", type=int, default=SERVER_THREADS)
+    parser.add_argument(
+        "--gpu-layers",
+        type=int,
+        default=SERVER_GPU_LAYERS,
+        help="0: CPU only, as the server; -1: Ollama decides (answers only, not time)",
+    )
     parser.add_argument("--only", help="substring of the photo's file name")
     parser.add_argument("--out", type=Path, help="write the whole report here, JSON")
     args = parser.parse_args(argv)
@@ -293,7 +358,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.only is None or args.only.casefold() in plate["photo"].casefold()
     ]
     reports = [
-        measure(model, args.url, plates, args.photos, args.threads)
+        measure(model, args.url, plates, args.photos, args.threads, args.gpu_layers)
         for model in args.model
     ]
     for report in reports:

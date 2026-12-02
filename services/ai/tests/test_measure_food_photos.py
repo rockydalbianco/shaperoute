@@ -8,6 +8,7 @@ from typing import Any
 from measure_food_photos import (
     ANSWER_SCHEMA,
     MAX_FOODS,
+    NO_THINKING,
     Item,
     parse_items,
     request_body,
@@ -29,6 +30,23 @@ def test_request_sends_the_photo_and_asks_for_the_schema() -> None:
     assert body["stream"] is False
     assert body["options"]["temperature"] == 0
     assert body["options"]["num_thread"] == 4
+    assert body["options"]["num_gpu"] == 0
+    assert "think" not in body
+    assert len(body["messages"]) == 2
+
+
+def test_the_graphics_card_is_used_only_when_asked() -> None:
+    body = request_body("m", "QUJD", threads=4, gpu_layers=-1)
+
+    assert "num_gpu" not in body["options"]
+
+
+def test_a_thinking_model_is_told_to_answer_at_once() -> None:
+    body = request_body("qwen3-vl:2b", "QUJD", threads=4, thinks=True)
+
+    assert body["think"] is False
+    assert body["messages"][-1] == {"role": "assistant", "content": NO_THINKING}
+    assert body["messages"][1]["images"] == ["QUJD"]
 
 
 def test_the_prompt_never_asks_for_calories() -> None:

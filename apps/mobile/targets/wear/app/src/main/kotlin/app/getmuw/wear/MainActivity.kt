@@ -69,11 +69,16 @@ private fun Root() {
     }
     val ui by WorkoutController.ui.collectAsState()
     when (ui.phase) {
-        WorkoutPhase.READY -> SportListScreen(
-            texts,
-            remember { WorkoutController.sports(context) },
-            remember { TryRoutes.all(context) },
-        ) { sport, route -> WorkoutController.start(context, sport, route) }
+        WorkoutPhase.READY -> {
+            // The phone's routes, newest first; the debug build's to try after them.
+            val kept by RouteStore.routes.collectAsState()
+            val tries = remember { TryRoutes.all(context) }
+            SportListScreen(
+                texts,
+                remember { WorkoutController.sports(context) },
+                kept.map { it.route } + tries.filter { t -> kept.none { it.route.key == t.key } },
+            ) { sport, route -> WorkoutController.start(context, sport, route) }
+        }
         WorkoutPhase.COUNTDOWN -> CountdownScreen(texts, ui)
         WorkoutPhase.RUNNING, WorkoutPhase.PAUSED -> WorkoutScreen(texts, ui)
         WorkoutPhase.FINISHED -> SummaryScreen(texts, ui)

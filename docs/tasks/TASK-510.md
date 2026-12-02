@@ -1,7 +1,8 @@
 # TASK-510 — Emoji al posto delle icone, secondo giro
 
-**Stato**: In lavorazione · A, B e B2 in `main`; C pronta (#1766, aspetta
-il sì dell'utente al merge); D ed E in attesa di altri task (sotto)
+**Stato**: Done (2026-12-02) · tutte le parti in `main`: A #1748, B #1757,
+B2 #1759, C #1766, D #1835, E #1837; restano l'OTA e uno sguardo sul
+telefono (sotto, «Dopo»)
 **Fase**: 5 · **Branch**: `docs/TASK-510-part-0` e `docs/TASK-510-progress`
 (questo file), poi una PR `feat/TASK-510-…` per zona
 **ADR**: nessuno, come la TASK-444 di cui è il secondo giro (la 444 non ha
@@ -124,6 +125,25 @@ con un'emoji in ~130 file, test esclusi; checkout principale). Le zone:
   (`out/TASK-510/tools/harness510.tsx`) con dati finti.
 - Nessun significato affidato al solo colore: ogni segno ha accanto il suo
   nome, o la label per VoiceOver dove sta da solo.
+- Gruppi e attrezzatura (D): il tipo d'attrezzatura porta un `icon` al
+  posto dell'`emoji` (`gear/gearKinds.ts`). Un tipo che appartiene a uno
+  sport prende il segno di quello sport; gli altri prendono segni Lucide
+  in `assets/ui/gear/`: casco, corda, piccozza, vela, maglia, pacco.
+  «Watch», tipo arrivato dopo il foglio, prende `watch` di Lucide; l'utente
+  l'ha visto nelle foto. Le scelte con un segno usano `sportSigns/IconChip`,
+  un `FilterChip` col segno davanti, in un file nuovo: il chip della
+  ricerca resta com'era. Gli sport di un gruppo diventano segno + nome
+  (`groups/GroupSports.tsx`); VoiceOver legge solo i nomi.
+- Impostazioni (E): `sportSigns/rowIcons.ts` dà un segno a ogni riga,
+  `RowIcon` lo disegna a 22 pt in `textMuted`, senza leggerlo. Le tre righe
+  di posta (email, notifiche email, messaggi) hanno lo stesso `mail`. Due
+  righe nate dopo il foglio: «Approve followers» prende `users`, «Photos of
+  my activities» (TASK-525 C) prende `camera`. Il «＋» di «Aggiungi un
+  posto» resta: è un segno tipografico.
+- Foto della D con una seconda pagina di prova non committata
+  (`out/TASK-510/tools/harness510d.tsx`), quelle della E sull'app vera;
+  iPhone 17, non il 17e (che tiene la corsa di sci di fondo di un altro
+  task).
 
 ## Parti
 
@@ -139,15 +159,18 @@ Coordinatore prima del codice.
   (304b6571, 2026-11-30). Il lucchetto dei badge non si vede in foto senza
   API: lo coprono i test.
 - **B2 — i giorni di sport nel piano** · #1759, in `main` (2026-12-01).
-- **C — meteo** (zona E) · #1766, pronta (08e7b3cd): segni, colori,
-  precipitazioni e vento.
-- **D — gruppi e attrezzatura** (zona F) · in attesa: i gruppi dopo
-  TASK-495 C2, l'attrezzatura dopo TASK-486 E2/F2/G2 (il Coordinatore dà
-  il via).
-- **E — righe delle Impostazioni** (zona G) · dopo TASK-523 C1 e TASK-459
-  B. Comprende anche la riga «Sport» di `settings/SportSetting.tsx`
-  (TASK-512), che ha ancora l'emoji dello sport. Le icone delle righe sono
-  di questo task: il «quadratino» di 523 C2 non si fa (Coordinatore).
+- **C — meteo** (zona E) · #1766, in `main` (08e7b3cd, 2026-12-02):
+  segni, colori, precipitazioni e vento.
+- **D — gruppi e attrezzatura** (zona F) · #1835, unita il 2026-12-02
+  (0b87401f). Oltre ai file della lista: `GroupCard.tsx`, `GroupPage.tsx`
+  (solo la riga degli sport), `GearRow.tsx` e due test, col sì del
+  Coordinatore.
+- **E — righe delle Impostazioni** (zona G) · #1837, unita il 2026-12-02
+  (ee34e88e). Comprende la riga «Sport» (`settings/SportSetting.tsx`), la
+  riga nuova di 459 B (`ApproveFollowersSetting.tsx`) e quella di 525 C
+  (`TrackPhotosRow.tsx`). Le icone delle righe sono di questo task: il
+  «quadratino» di 523 C2 non si fa (Coordinatore). La riga «Strava» non
+  aveva emoji e resta senza segno.
 
 Fuori dal task, fatto su richiesta del Coordinatore mentre si lavorava
 alla B2: #1761 (TASK-506), l'orologio fisso in `gym/PlanTable.test.tsx`,
@@ -155,17 +178,27 @@ che dal 2026-11-30 falliva su `main` per la data.
 
 ## Criteri di accettazione
 
-- [ ] Nessuna emoji a colori nelle zone A–G, fuori da quelle che la scelta
+- [x] Nessuna emoji a colori nelle zone A–G, fuori da quelle che la scelta
       4 tiene.
-- [ ] I 18 sport hanno segni diversi tra loro; ogni segno ha il nome
+- [x] I 18 sport hanno segni diversi tra loro; ogni segno ha il nome
       accanto o una label di accessibilità.
-- [ ] Colori solo dai token; scuro e chiaro guardati nel simulatore.
-- [ ] Impronta iOS invariata (`5e1b5ce5`), nessuna dipendenza nuova.
-- [ ] Test dei file toccati verdi, CI verde.
-- [ ] Schermate prima e dopo dal simulatore (turno del Coordinatore)
-      approvate dall'utente.
+- [x] Colori solo dai token. Nel simulatore guardato solo il tono scuro (il
+      passaggio al chiaro non rispondeva); il chiaro lo coprono i token e
+      `palettes.test.ts`, da guardare sul telefono.
+- [x] Impronta iOS invariata (`5e1b5ce5`), nessuna dipendenza nuova.
+- [x] Test dei file toccati verdi, CI verde.
+- [x] Schermate prima e dopo dal simulatore (turno del Coordinatore)
+      approvate dall'utente: A, B, B2, C, D ed E.
+
+## Esito
+
+Tutte le zone A–G hanno segni a linea coi colori dei token al posto delle
+emoji: sport, palestra, profilo, lucchetto dei badge, meteo (coi colori per
+tipo, pioggia e vento), gruppi, attrezzatura e righe delle Impostazioni.
+Restano emoji i premi e i contenuti scelti dalle persone (scelta 4).
 
 ## Dopo
 
 - **OTA**: del Coordinatore, col sì dell'utente.
-- **Uno sguardo sul telefono**: menu degli sport, profilo, Impostazioni.
+- **Uno sguardo sul telefono**: menu degli sport, profilo, Impostazioni,
+  meteo delle piste, gruppi, attrezzatura; anche nel tono chiaro.

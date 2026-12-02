@@ -1,7 +1,7 @@
 # TASK-528 — La pagina dati della corsa a riquadri, colorata e personalizzabile
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-01 (scelte dell'utente
-fatte); A aspetta il via del Coordinatore sulla lista dei file
+**Stato**: In corso · 0, A e C in `main` il 2026-12-02 (#1774, #1780,
+#1788); B scritta nella bozza #1798, «DO NOT MERGE until the native cut»
 **Fase**: 5 · **Filone**: fuori dai tre filoni del 2026-11-26, chiesto
 direttamente dall'utente (ok del Coordinatore il 2026-12-01)
 **Branch**: parte 0 `docs/TASK-528-part-0`; poi una PR per parte
@@ -64,19 +64,29 @@ stessi colori; poi una guida.
 - **Colori**: i temi stanno in `theme/tokens.ts` come ogni colore
   dell'app; un test controlla 4,5:1 del testo bianco sul vetro tinto di
   ogni colore, sopra la mappa scura e chiara (come `glass.test.ts`).
-- **Vetro**: il vetro di TASK-469 (`expo-glass-effect`, già presente),
-  tinto col colore del riquadro; dove il vetro vero non c'è, lo stesso
-  colore a tinta piena, come fa già 469.
+- **Vetro**: una faccia scura opaca, il colore al 30 % sul nero
+  dell'app (`runTileFaceOf`), con l'orlo del colore e la luce in alto: si
+  legge uguale in tono chiaro e scuro. Il vetro vero di 469 non serve, la
+  pagina è un `Modal` a tinta piena.
+- **Il colore di un riquadro** è quello del tema per il suo tipo
+  (`THEME_PLACE` in `tiles.ts`), non per il posto: spostato, lo tiene
+  (visto nel simulatore). Le calorie restano rosse (TASK-424 C3); niente
+  giallo del marchio.
 - **Trascinare** con `PanResponder` di React Native: niente dipendenze
   nuove. In modifica lo scorrimento di lato verso «Map» è spento, per non
   confondere i due gesti; «Done» in alto chiude la modifica.
 - **Accessibilità**: in modifica ogni riquadro ha le azioni di VoiceOver
-  «Move up», «Move down», «Size», «Colour», «Remove»: si fa tutto anche
+  «Move up», «Move down», «Size», «Color», «Remove»: si fa tutto anche
   senza trascinare. «Reduce Motion» toglie il tremolio.
 
 ## Parte A — la pagina «Data» a riquadri (OTA)
 
-Lista dei file al Coordinatore **prima** del codice. Prevista:
+**Fatta** (#1780, 97eeb104, 2026-12-02; via del Coordinatore il
+2026-12-01). Testi approvati dall'utente il 2026-12-01, foto del
+simulatore il 2026-12-02 (`out/TASK-528/`). Il simulatore ha mostrato
+tre difetti, corretti prima della merge: i «−» tagliati al bordo, lo
+scorrimento fermo in modifica, i colori che cambiavano spostando. File
+(previsti all'inizio, con le differenze sotto):
 
 ```
 apps/mobile/src/runTiles/tiles.ts            (nuovo: i riquadri, le disposizioni di partenza)
@@ -87,39 +97,58 @@ apps/mobile/src/runTiles/*.test.ts(x)        (nuovi)
 apps/mobile/src/screens/RunDashboard.tsx     (DataPage usa RunTiles al posto di Kilometres/RunGrid/WatchHeart)
 apps/mobile/src/theme/tokens.ts              (i temi dei riquadri)
 apps/mobile/src/theme/runTileContrast.test.ts (nuovo)
-apps/mobile/locales/*                        (le parole nuove, cinque lingue)
+apps/mobile/src/i18n/{it,de,fr,es}.ts        (le parole nuove; non locales/, che è del sistema)
+apps/mobile/src/screens/RunDataHeart.test.tsx (in più, ok del Coordinatore: il battito è un riquadro)
 docs/UI.md                                   («La navigazione»: la pagina «Data»; nella PR di chiusura)
 ```
 
-Le foto da una corsa simulata servono un turno di simulatore dal
-Coordinatore.
+In più nei nuovi: `tileValues.ts` (nome e numero di ogni riquadro),
+`TileGuide.tsx` e `tileGuideSteps.ts` (i consigli di C; non `tileGuide.ts`,
+che sul disco del Mac si confonde con `TileGuide.tsx`).
 
 ## Parte B — la Live Activity con gli stessi colori (nativa)
 
-Va con la prossima build nativa, col sì dell'utente. Prima del codice, una
-domanda per volta all'utente: oggi la Live Activity c'è solo lungo un
-percorso, con le indicazioni (ADR-0335); se deve esserci anche nella corsa
-libera e quali numeri porta (i primi due riquadri della pagina «Data»?).
-File: `targets/live-activity/*.swift`, `src/navigation/liveActivity.ts`,
-`modules/live-activity/**`.
+**Scritta**, bozza #1798 «DO NOT MERGE until the native cut» (il
+Coordinatore: il prossimo taglio nativo non ha data, raccoglie 527, 528 B,
+489 G2/C2b, 482 D). Scelte dell'utente del 2026-12-02: «Sempre, anche
+corsa libera» (rivede il «solo con percorso» di ADR-0335) e «I primi
+riquadri di Dati»: i primi tre riquadri con un numero, nei loro colori,
+sulla schermata di blocco; nella pillola il primo a sinistra e il secondo
+a destra. Deciso dall'agente: lungo un percorso le indicazioni restano in
+cima e nella pillola, i riquadri sotto; il riquadro «Route» non va
+nell'isola; niente attività a nuoto; un aggiornamento al secondo al più.
+`ContentState` ha `tiles` e `route` opzionali, il modulo `supportsTiles()`:
+con un OTA sulla 1.2.0 il JS vede che manca e tiene l'attività di oggi.
+File: `targets/live-activity/{MuWRunAttributes,RunLiveActivity}.swift`,
+`modules/live-activity/{index.ts,ios/*.swift}`, `src/navigation/liveActivity.ts`
+(+test), `src/navigation/useFreeRun.ts`, `src/screens/RunDashboard.tsx` (la
+disposizione sale alla scheda), `src/runTiles/liveTiles.ts` (+test).
+Restano: la merge al taglio nativo, uno sguardo su un iPhone vero alla
+schermata di blocco e all'isola, poi la chiusura del task.
 
 ## Parte C — la guida
 
-A fine A (e B), una domanda all'utente su dove sta la guida (un aiuto la
-prima volta che si apre «Data» nell'app, una pagina in «About», il sito).
+**Fatta**. Scelta dell'utente del 2026-12-01 «Prima volta + How MuW
+works»: tre consigli sopra i riquadri la prima volta che si apre «Data»
+(in #1780) e un paragrafo con quattro punti in «Run a route» di «How MuW
+works», nelle cinque lingue (#1788, 2026-12-02: la guida ha già 12
+sezioni, il massimo di `documents.test.ts`). Testi approvati dall'utente
+il 2026-12-01.
 
 ## Criteri di accettazione
 
-- [ ] A: senza modifiche, ogni sport mostra gli stessi numeri di oggi
+- [x] A: senza modifiche, ogni sport mostra gli stessi numeri di oggi
       nello stesso ordine (test per corsa, bici, canoa, nuoto).
-- [ ] A: tenendo premuto si entra in modifica; si aggiunge, si toglie, si
+- [x] A: tenendo premuto si entra in modifica; si aggiunge, si toglie, si
       sposta, si ridimensiona (3 misure) e si ricolora un riquadro; «Done»
-      salva; riaperta l'app la disposizione di quello sport è la stessa.
-- [ ] A: 4,5:1 del testo su ogni colore di ogni tema (test).
-- [ ] A: tutto si fa anche con VoiceOver; «Reduce Motion» senza tremolio.
-- [ ] A: nessuna dipendenza nuova; nessun colore fuori da `tokens.ts`.
-- [ ] B: la Live Activity usa il tema scelto (dopo le scelte dell'utente).
-- [ ] C: la guida dove l'utente l'ha scelta.
+      salva; riaperta l'app la disposizione di quello sport è la stessa
+      (anche nel simulatore).
+- [x] A: 4,5:1 del testo su ogni colore di ogni tema (test).
+- [x] A: tutto si fa anche con VoiceOver; «Reduce Motion» senza tremolio.
+- [x] A: nessuna dipendenza nuova; nessun colore fuori da `tokens.ts`.
+- [ ] B: la Live Activity mostra i primi riquadri nei loro colori, anche
+      nella corsa libera (codice e test in #1798; manca la build nativa).
+- [x] C: la guida dove l'utente l'ha scelta.
 
 ## Fuori scope
 

@@ -4067,15 +4067,37 @@ cui tiene i numeri.
   («Stop», «Resume»); ripartiti torna piegata. Prima del primo fix, su
   «Compass» e su «Data» niente maniglia.
 - **«Data»**: nessuna mappa. In alto quello che dice il banner (la svolta
-  resta leggibile anche qui), poi i km in grande («2.34», «kilometres»),
-  la barra del percorso, e sei riquadri: «Pace now», «Avg pace», «Time»,
-  «Last km» (il passo dell'ultimo km intero), «Elev. gain» (i metri di
-  salita) e «Calories». Sotto, i km uno per uno («Km · Pace · Change»:
-  «2 · 5:14 · -0:06», l'ultimo in cima; prima del primo km «Your first
-  kilometre will show here.»). Poi i due interruttori della corsa,
-  «Auto-pause» e «Voice». Con un orologio, sotto i sei riquadri, la riga
-  del battito di «Map» («♥ 142 bpm» e la zona; TASK-424 parte C1, scelta
-  dell'utente del 2026-11-08: «Data» ha tutti i numeri, battito compreso).
+  resta leggibile anche qui), poi **i riquadri** (TASK-528, ADR-0424):
+  vetro scuro tinto del colore del riquadro, il numero in bianco e il nome
+  e l'unità nel colore. Piccolo = mezza riga, medio = riga intera, grande =
+  riga intera e alto. Senza modifiche ogni sport ha i numeri di prima, nello
+  stesso ordine e nel tema Aurora: «Distance» grande («2.34», «kilometres»),
+  «Route» (quanto manca e la barra, solo lungo un percorso), «Pace now»,
+  «Avg pace», «Time», «Last km», «Elev. gain» (in canoa «Avg /500 m» e
+  «Last 500 m», a nuoto «/100 m»), «Calories» (sempre rosse, TASK-424 C3) e
+  «Heart rate» con la zona («Heart rate · zone 2», solo con un orologio). Un
+  riquadro senza numero (il percorso senza percorso, il battito senza
+  orologio) non si vede, ma in modifica sì.
+  **Modifica**: tenendo premuto un riquadro (o con «Edit tiles» sotto la
+  griglia) i riquadri tremano come le icone di iOS, ognuno con un «−» per
+  toglierlo; trascinato, un riquadro prende il posto di quello dove lo si
+  lascia (lo scorrimento della pagina si ferma solo mentre si trascina).
+  In alto «Edit tiles», «Reset» (la pagina di prima), «Done», i cinque temi
+  (Aurora, Sunset, Ocean, Lime, Mono, su due righe) e, toccato un riquadro,
+  la sua dimensione («Small tile», «Medium tile», «Large tile»), 16 colori
+  e «Remove»; sotto, «Add» coi riquadri tolti. Ogni riquadro ha il colore
+  del tema per il suo tipo, non per il posto: spostato, tiene il suo. Un
+  tema scelto ricolora tutti, anche quelli col colore proprio. Ogni gesto ha
+  la sua azione di VoiceOver («Move up», «Move down», «Size», «Color»,
+  «Remove»); con «Reduce Motion» niente tremolio. La disposizione è una per
+  sport, sul telefono (`run-tiles.json`), mai sul server.
+  **La prima volta** che si apre «Data», sopra i riquadri, tre consigli
+  («1 of 3»…: «Your page, your numbers», «Move and color», «Themes») con
+  «Skip», «Next tip» e «Got it»; saltati o visti, non tornano
+  (`run-tiles-guide.json`). «How MuW works» lo dice in «Run a route».
+  Sotto i riquadri, i km uno per uno («Km · Pace · Change»: «2 · 5:14 ·
+  -0:06», l'ultimo in cima; prima del primo km «Your first kilometre will
+  show here.»), poi i due interruttori della corsa, «Auto-pause» e «Voice».
 - **La riga del gioco** (TASK-296 parte E, ADR-0255; `GIOCO.md` §9,
   «Durante la corsa»; codice in `src/game/RunGameStrip.tsx` e
   `runStripData.ts`): su una corsa a piedi, con l'account e il gioco sul

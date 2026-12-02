@@ -58,6 +58,7 @@ import { useDrawingsDoor } from "../social/drawingsDoor";
 import { usePeopleDoor } from "../social/peopleDoor";
 import { onPhotoPostsSent, usePhotoPostOutbox } from "../social/usePhotoPostOutbox";
 import { color, font, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { Cascade } from "../ui/Cascade";
 import { EmptyState } from "../ui/EmptyState";
 import { HEART } from "../ui/outlines";
 import { Tap } from "../ui/Tap";
@@ -283,19 +284,32 @@ export function FeedScreen({
           onRefresh={onRefreshAll}
           header={
             <View style={styles.header}>
+              {/* The blocks of the head come in one after the other
+                  (TASK-523 F2, `ui/Cascade`); a block that is not there
+                  leaves no room. */}
               {contest.contest !== null && (
-                <FeedContest
-                  contest={contest.contest}
-                  mine={contest.mine}
-                  width={cardWidth}
-                  onOpen={signedIn ? open : undefined}
-                />
+                <Cascade index={0}>
+                  <FeedContest
+                    contest={contest.contest}
+                    mine={contest.mine}
+                    width={cardWidth}
+                    onOpen={signedIn ? open : undefined}
+                  />
+                </Cascade>
               )}
               {/* The «Live» row (TASK-468 part B2a): one's own and the
                   followed accounts' lives. */}
-              {signedIn && <LivesRow active={active} />}
+              {signedIn && (
+                <Cascade index={1}>
+                  <LivesRow active={active} />
+                </Cascade>
+              )}
               {/* Under «Live» (TASK-309 part B2, the user's choice 1). */}
-              {signedIn && <GroupRunsRow runs={groupRuns.runs} />}
+              {signedIn && groupRuns.runs.length > 0 && (
+                <Cascade index={2}>
+                  <GroupRunsRow runs={groupRuns.runs} />
+                </Cascade>
+              )}
               {problem}
             </View>
           }

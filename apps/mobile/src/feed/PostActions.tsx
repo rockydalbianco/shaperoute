@@ -1,8 +1,16 @@
 import { isPhotoPost } from "@shaperoute/shared-types";
 
 import { isTrackless } from "../activities/snow";
-import { type ReactNode, type Ref, useRef, useState } from "react";
-import { Image, type ImageSourcePropType, StyleSheet, Text, View } from "react-native";
+import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
+import {
+  Animated,
+  Easing,
+  Image,
+  type ImageSourcePropType,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { t, tPlural } from "../i18n";
 import { postOfFeed } from "../messages/messagePost";
@@ -21,6 +29,7 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { useReduceMotion } from "../ui/useReduceMotion";
 import type { ShownPost } from "./feedPosts";
 import { PostReactions, type PostReactionsHandle, type RowBox } from "./PostReactions";
 import { usePostLink } from "./postLink";
@@ -145,6 +154,7 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
   const reactionsReady = reactions.status === "ready";
   const reaction = reactionsReady ? reactions.mine : null;
   const reactionCount = reactionsReady ? reactions.total : 0;
+  const beat = useReactionBeat(reaction, reactionsReady);
 
   function onLike() {
     // Nobody signed in, an API without reactions, no answer yet: no bar.
@@ -162,9 +172,17 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
       <View ref={row} style={styles.actions} collapsable={false} testID="feed-actions">
         <Action
           icon={ICONS.like}
+          // The heart in red on every post (TASK-523 F2, the user's choice
+          // of 2026-12-02); one's own reaction comes in its place with a beat.
+          iconColour={color.hue.red}
           mark={
             reaction === null ? undefined : (
-              <ReactionMark kind={reaction} side={ICON_SIZE} />
+              <Animated.View
+                style={{ transform: [{ scale: beat }] }}
+                testID="post-like-beat"
+              >
+                <ReactionMark kind={reaction} side={ICON_SIZE} />
+              </Animated.View>
             )
           }
           label={`${t("Like")}${reactionCount > 0 ? ` · ${reactionCount}` : ""}`}
@@ -260,9 +278,59 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
   );
 }
 
+/** How much the reaction grows on its beat, and how long each half lasts. */
+export const BEAT_SCALE = 1.18;
+export const BEAT_MS = 160;
+
+/**
+ * The beat of one's own reaction when it changes (TASK-523 F2): it grows and
+ * goes back, as a heart beats. Not when the card's reactions come with one
+ * already left (`ready`: they have been read), and never with «Reduce
+ * Motion».
+ */
+function useReactionBeat(kind: string | null, ready: boolean): Animated.Value {
+  const still = useReduceMotion();
+  const [scale] = useState(() => new Animated.Value(1));
+  // What was read first, then each one left; undefined until read.
+  const seen = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!ready) {
+      return undefined;
+    }
+    if (seen.current === undefined || seen.current === kind) {
+      seen.current = kind;
+      return undefined;
+    }
+    seen.current = kind;
+    if (kind === null || still) {
+      scale.setValue(1);
+      return undefined;
+    }
+    const beating = Animated.sequence([
+      Animated.timing(scale, {
+        toValue: BEAT_SCALE,
+        duration: BEAT_MS,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.timing(scale, {
+        toValue: 1,
+        duration: BEAT_MS,
+        easing: Easing.in(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]);
+    beating.start();
+    return () => beating.stop();
+  }, [kind, ready, scale, still]);
+  return scale;
+}
+
 type ActionProps = {
   /** Drawn over the word, hidden from a screen reader: the word says it. */
   icon: ImageSourcePropType;
+  /** The icon's colour where it has one of its own; the text's if not. */
+  iconColour?: string;
   /** Drawn in place of the icon, in its box: one's own reaction on «Like». */
   mark?: ReactNode;
   label: string;
@@ -281,6 +349,7 @@ type ActionProps = {
 
 function Action({
   icon,
+  iconColour,
   mark,
   label,
   spoken = label,
@@ -306,7 +375,11 @@ function Action({
       {mark === undefined ? (
         <Image
           source={icon}
-          style={[styles.icon, strong && styles.iconStrong]}
+          style={[
+            styles.icon,
+            iconColour !== undefined && { tintColor: iconColour },
+            strong && styles.iconStrong,
+          ]}
           accessible={false}
           importantForAccessibility="no"
           testID={`${testID}-icon`}

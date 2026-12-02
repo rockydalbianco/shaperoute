@@ -69,11 +69,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)
   nella bozza #1798, da unire al taglio nativo. File: `useFreeRun.ts`,
   `RunDashboard.tsx`, `modules/live-activity/**` (#1798) · `tasks/TASK-528.md`
-- **TASK-529 — La pagina «Poster and video» come un editor solo** ·
-  ADR-0425; parte 0 chiusa il 2026-12-02 (video quarto formato, solo
-  «Share», «Climb» quando c'è, sfondo e linea fra otto colori). A0 server
-  e A (`tokens.ts`) aspettano il via del Coordinatore; B dopo 525 B
-  (#1783). File: — · `tasks/TASK-529.md`
 - **TASK-504 — La corsa senza ridisegnare tutta l'app** (O3) · parte 0 chiusa
   il 2026-12-02: ogni punto ridisegna `MuW` (7–21 ms), la bussola su «Compass»
   34 volte al secondo. A (conti per somma) in `main` (#1813); B (stato fuori

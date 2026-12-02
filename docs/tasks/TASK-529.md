@@ -1,11 +1,12 @@
 # TASK-529 — La pagina «Poster and video» ripensata: un editor solo, stile Apple
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-02 (scelte dell'utente
-fatte); il codice aspetta il via del Coordinatore sulla lista dei file, il
-turno di `tokens.ts` e, per `SharePost.tsx`, il merge di TASK-525 B (#1783)
+**Stato**: Done · 2026-12-02 · parti 0, A, A0, B1, B2, B3 in `main`
+(#1804, #1808, #1821, #1827, #1857, #1869); restano l'OTA (Coordinatore)
+e la prova sul telefono dell'utente
 **Fase**: 5 · **Filone**: fuori dai tre filoni del 2026-11-26, chiesto
 direttamente dall'utente (task a sé per il Coordinatore, 2026-12-02)
-**Branch**: parte 0 `docs/TASK-529-part-0`; poi una PR per parte
+**Branch**: parte 0 `docs/TASK-529-part-0`; poi una PR per parte;
+chiusura `docs/TASK-529-closing`
 **ADR**: ADR-0425 · numero del task e dell'ADR dal Coordinatore (fork 3)
 il 2026-12-02
 **Dipende da**: TASK-231 / ADR-0194 (il post), TASK-450 (gli aspetti
@@ -231,23 +232,23 @@ server) e prova sul telefono dell'utente.
 
 ## Criteri di accettazione
 
-- [ ] A0: l'API accetta «climb» fra i numeri del post, al massimo 4, ognuno
+- [x] A0: l'API accetta «climb» fra i numeri del post, al massimo 4, ognuno
       una volta (test).
-- [ ] A: tavolozza in `tokens.ts`, nessun colore scritto a mano; 4,5:1
+- [x] A: tavolozza in `tokens.ts`, nessun colore scritto a mano; 4,5:1
       delle scritte e 3:1 della linea per ogni coppia offerta (test).
-- [ ] A: senza toccare niente il poster è uguale a oggi (test).
-- [ ] B1: quattro segmenti, strumenti a icone, un solo «Share» giallo; via
+- [x] A: senza toccare niente il poster è uguale a oggi (test).
+- [x] B1: quattro segmenti, strumenti a icone, un solo «Share» giallo; via
       i testi tolti; Colour, Line, Numbers, Title, Emoji cambiano il poster.
-- [ ] B1: «Climb» c'è solo quando la corsa ha il dislivello, acceso
+- [x] B1: «Climb» c'è solo quando la corsa ha il dislivello, acceso
       all'apertura; va nel testo per Strava; il post si riapre coi numeri
       tenuti.
-- [ ] B1: i testi confermati dall'utente sulle schermate del simulatore.
-- [ ] B2: foto e sticker di 525 dentro l'editor con colore, spessore,
+- [x] B1: i testi confermati dall'utente sulle schermate del simulatore.
+- [x] B2: foto e sticker di 525 dentro l'editor con colore, spessore,
       numeri; la traccia si sposta e si ridimensiona sulla foto, anche con
       VoiceOver.
-- [ ] B3: il video come quarto formato, con le scelte di «Edit video» e
+- [x] B3: il video come quarto formato, con le scelte di «Edit video» e
       «Music» negli strumenti.
-- [ ] Nessuna dipendenza nuova; gym e piscina condividono il riquadro come
+- [x] Nessuna dipendenza nuova; gym e piscina condividono il riquadro come
       oggi.
 
 ## Fuori scope
@@ -259,6 +260,52 @@ server) e prova sul telefono dell'utente.
 - Il post dentro il Feed (come lo vedono gli altri) e i post degli amici
   (TASK-525 C).
 
+## Come è uscito, dove è cambiato rispetto a sopra
+
+Le precisazioni di chiusura di ADR-0425 (2026-12-02) in breve:
+
+- Ogni colore ha due toni (vivo e scuro), la linea prende quello che regge;
+  «Background» è Night, Day e **sette** colori (niente bianco: «Day» è
+  bianco), visto dall'utente su B1; le scritte sono nere o bianche per
+  contrasto (`inkOf` di `share/postStyle.ts`), non `inkOn`.
+- Sul Video lo strumento è **«Character»** («Personaggio», testo che
+  c'era), non «Animal»; il foglio «Edit video» è tolto e le sue righe sono
+  i pannelli di `share/editor/VideoPanels.tsx`; la linea del video tiene i
+  suoi cinque colori (`videoLine`).
+- Sulla foto: un dito sposta, due dita ridimensionano (50–160 %), niente
+  doppio tocco per il centro; con VoiceOver «Move the shape» con «Bigger
+  shape», «Smaller shape», «Move up/down/left/right». Senza foto il
+  riquadro ha «Choose a photo» / «Take a photo»; «Change photo» è uno
+  strumento. Foto e sticker hanno numeri loro (distanza e tempo
+  all'apertura).
+- Nel Feed la voce «Photo with track» (TASK-525 C) apre ancora
+  `TrackPhotoSheet`, che resta col suo test.
+- Il pulsante di palestra e piscina dice «Share» (prima «Instagram»).
+- **Icone**: PNG bianche di Lucide (licenza ISC,
+  `apps/mobile/assets/ui/icons/LICENSE-lucide.txt`): `palette`, `spline`,
+  `hash`, `smile-plus`, `music`, `sparkles`, `x`, `rabbit`, in 1x/2x/3x;
+  `type` (di TASK-523) e `images` riusate; `film` non è servita.
+- File fuori dalle liste, col sì del Coordinatore: `gym/GymShare.test`,
+  `pool/PoolShare.test`, `ui/ChipGlass.test` (B1); `editor/ColourPanel`,
+  `ToolBar`, `shareEditor` (B2); `SharePost.test.tsx`,
+  `ui/SheetGlass.test`, `ui/SheetFace.test`, `tabs/TabSwipeOwners.test`
+  (B3).
+
+## Cosa resta
+
+- **OTA** col tutto (il Coordinatore; «climb» è sul server dal passo 31).
+- **La prova sul telefono** dell'utente: aprire «Share» da una corsa
+  salvata; sul Poster cambiare fondo, linea, spessore, numeri (con
+  «Climb» su una corsa in salita), titolo ed emoji e condividere; su
+  Photo scegliere una foto, spostare e ingrandire la forma con le dita e
+  condividere; su Sticker copiarlo in una Storia; sul Video scegliere
+  colore, stile, un animale, la musica e le emoji, poi condividere il
+  video. Riaprendo «Share» il poster torna coi numeri e le emoji tenuti.
+- **Una domanda per l'utente, più avanti**: anche «Photo with track» del
+  Feed deve aprire l'editor invece del foglio di TASK-525?
+
 ## Esito
 
-*(a fine task)*
+Done il 2026-12-02: la pagina «Poster and video» è un editor solo con
+quattro formati, strumenti a icone e un solo «Share»; testi e schermate
+di B1, B2 e B3 confermati dall'utente sul simulatore.

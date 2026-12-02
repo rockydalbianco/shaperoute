@@ -1,0 +1,21 @@
+{
+  "title": "Monte Avena · 38 km",
+  "results": ["distance", "time"],
+  "emoji": [
+    {
+      "emoji": "🪂",
+      "x": 0.82,
+      "y": 0.2
+    }
+  ],
+  "flight_numbers": {
+    "xc": {
+      "points": 38.42,
+      "kind": "fai",
+      "closed": false
+    },
+    "max_alt_m": 2741.0,
+    "best_climb_mps": 3.4,
+    "vario": [2.1, 3.4, 2.8, 0.6, -1.2, -1.5, -0.9, 1.8, 2.6, 1.1, -1.4, -2.0]
+  }
+}

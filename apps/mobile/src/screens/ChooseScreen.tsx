@@ -26,6 +26,7 @@ import { isRecordOnly } from "../settings/sport";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
 import { useSport } from "../settings/useSport";
+import { SportIcon } from "../sportSigns/SportIcon";
 import {
   color,
   fontSize,
@@ -40,7 +41,8 @@ import { TOUR_PART } from "../tour/tourSteps";
 import { RunNoRouteButton } from "./RunNoRouteButton";
 import { Segmented } from "./Segmented";
 import { StepTitle } from "./StepTitle";
-import { StretchRoutines } from "../stretchSport/StretchRoutines";
+import { StretchHome } from "../stretch/StretchHome";
+import { Cascade } from "../ui/Cascade";
 
 /** "My position" also asks the GPS again, as the old button did, so it works
  * after the permission is given in Settings. Translated where shown, with
@@ -76,13 +78,18 @@ type Props = {
   onMapRetry?: () => void;
   /** Shape and distance (RouteChoice). */
   children: ReactNode;
+  /** The large card at the top, over «1 START» (TASK-523 part D): what is
+   * chosen, drawn (`route/DrawHero`). Only where a shape is drawn; none,
+   * the page starts with the start as before. */
+  hero?: ReactNode;
   /** "Draw route", kept at the foot of the screen. */
   footer: ReactNode;
   /** Starts a run without a route, the track only (TASK-149). */
   onRun?: () => void;
   /** Its button's words: «Bike» has its own (TASK-190). */
   runLabel?: string;
-  /** Its button's sign beside the words (TASK-361): a bike rides. */
+  /** Its button's sign beside the words (TASK-361): the sport's activity,
+   * drawn as its line sign (TASK-510). */
   runIcon?: string;
 };
 
@@ -104,6 +111,7 @@ export function ChooseScreen({
   mapError,
   onMapRetry,
   children,
+  hero,
   footer,
   onRun,
   runLabel = t("Run without a route"),
@@ -188,18 +196,8 @@ export function ChooseScreen({
               hint={t("No route in the gym: MuW times your workout.")}
             />
           ) : recordOnly && stretch ? (
-            // The routines of TASK-466, one ticked, and «Start stretching».
-            <>
-              <StretchRoutines />
-              <RecordDay
-                label={runLabel}
-                icon={runIcon}
-                onPress={onRun}
-                hint={t(
-                  "No route for stretching: choose a routine and MuW guides you.",
-                )}
-              />
-            </>
+            // The stretching home: «Today» and every category (TASK-520).
+            <StretchHome />
           ) : recordOnly ? (
             <>
               <RecordDay
@@ -221,8 +219,9 @@ export function ChooseScreen({
             </>
           ) : (
             <>
+              {hero !== undefined && <Cascade index={0}>{hero}</Cascade>}
               <TourPartView name={TOUR_PART.start} style={styles.startCard}>
-                <StepTitle number={1} label={t("START")} />
+                <StepTitle number={1} label={t("START")} colour={color.section.draw} />
                 <Segmented
                   options={START_MODES.map((option) => ({
                     ...option,
@@ -306,6 +305,7 @@ export function RecordDay({
   hint,
 }: {
   label: string;
+  /** The sport's activity, drawn as its line sign (TASK-510). */
   icon?: string;
   onPress: () => void;
   /** The line under it; absent, the slopes'. */
@@ -321,9 +321,7 @@ export function RecordDay({
         testID="run-no-route"
       >
         {icon !== undefined && (
-          <Text style={styles.recordText} importantForAccessibility="no">
-            {icon}
-          </Text>
+          <SportIcon activity={icon} size={RECORD_ICON} tint={color.onAccent} />
         )}
         <Text style={styles.recordText}>{label}</Text>
       </Pressable>
@@ -359,6 +357,9 @@ export function MapError({ onRetry }: { reason?: string; onRetry?: () => void })
   );
 }
 
+/** The sign beside «Record your day»: as the words, a little taller. */
+const RECORD_ICON = 18;
+
 const styles = StyleSheet.create({
   screen: {
     backgroundColor: color.background,
@@ -377,10 +378,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.sm,
   },
+  // As the cards of the kit (TASK-523 part D, `ui/SectionCard`).
   startCard: {
     gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.lg,
+    padding: space.lg,
+    borderRadius: radius.card,
     backgroundColor: color.surface,
   },
   status: {

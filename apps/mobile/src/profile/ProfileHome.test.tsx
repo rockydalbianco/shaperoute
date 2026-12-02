@@ -1,7 +1,8 @@
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { User } from "@shaperoute/shared-types";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
+import { color } from "../theme/tokens";
 import { ProfileHome } from "./ProfileHome";
 import { ProfilePhotoContext, type ProfilePhotoState } from "./useProfilePhoto";
 
@@ -52,12 +53,22 @@ test("with a picture (TASK-178) the circle shows it instead of the letter", asyn
   expect(screen.getByText("Runner_42")).toBeOnTheScreen();
 });
 
-test("a heart by «Favorites», a running man by «My activities», each with its number", async () => {
+test("a heart by «Favorites», the sport's sign by «My activities», each with its number", async () => {
   await show();
   const favorites = screen.getByRole("button", { name: "Favorites, 2" });
-  expect(favorites).toHaveTextContent("❤️›2Favorites");
+  expect(favorites).toHaveTextContent("Favorites2›");
+  expect(
+    within(favorites).getByTestId("profile-favorites-icon", {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy();
   const activities = screen.getByRole("button", { name: "My activities, 5" });
-  expect(activities).toHaveTextContent("🏃‍♂️›5My activities");
+  expect(activities).toHaveTextContent("My activities5›");
+  expect(
+    within(activities).getByTestId("sport-icon-running", {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy();
 });
 
 test("each tile and «Settings» open their page", async () => {
@@ -71,10 +82,10 @@ test("each tile and «Settings» open their page", async () => {
 test("a tile with nothing in it says its name alone, not a zero (TASK-457)", async () => {
   await show({ favorites: 0, activities: 0 });
   expect(screen.getByRole("button", { name: "Favorites" })).toHaveTextContent(
-    "❤️›Favorites",
+    "Favorites›",
   );
   expect(screen.getByRole("button", { name: "My activities" })).toHaveTextContent(
-    "🏃‍♂️›My activities",
+    "My activities›",
   );
   expect(screen.queryByText("0")).toBeNull();
 });
@@ -192,4 +203,37 @@ test("a change that failed is said in «Profile»", async () => {
   expect(
     screen.getByText("Profile pictures are not available on this API yet."),
   ).toBeOnTheScreen();
+});
+
+test("what it keeps is one card, a row each, its square filled with its colour (TASK-523 E)", async () => {
+  await show();
+  const card = screen.getByTestId("profile-kept-card");
+  expect(within(card).getByRole("button", { name: "Favorites, 2" })).toBeOnTheScreen();
+  expect(
+    within(card).getByRole("button", { name: "My activities, 5" }),
+  ).toBeOnTheScreen();
+  const hidden = { includeHiddenElements: true };
+  // Red for the heart, violet for what it did: «Sì, rosso arancio blu».
+  expect(within(card).getByTestId("profile-square-favorites", hidden)).toHaveStyle({
+    backgroundColor: color.hue.red,
+  });
+  expect(within(card).getByTestId("profile-square-activities", hidden)).toHaveStyle({
+    backgroundColor: color.section.profile,
+  });
+  // The sign over the square in the page's colour, as the iPhone's icons.
+  for (const id of ["profile-favorites-icon", "sport-icon-running"]) {
+    expect(within(card).getByTestId(id, hidden)).toHaveStyle({
+      tintColor: color.background,
+    });
+  }
+});
+
+test("who it is and «Edit profile» stand on the profile's violet card (TASK-523 E)", async () => {
+  await show();
+  const hero = screen.getByTestId("profile-hero");
+  expect(within(hero).getByText("Runner_42")).toBeOnTheScreen();
+  expect(within(hero).getByRole("button", { name: "Edit profile" })).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("profile-hero-halo", { includeHiddenElements: true }),
+  ).toBeTruthy();
 });

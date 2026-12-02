@@ -98,7 +98,9 @@ test("«Badges» lists the three badges, those to earn behind a lock", async () 
   await show(1);
   expect(await screen.findByTestId("badges-section")).toBeOnTheScreen();
   expect(screen.getByTestId("badges-first_drawing")).toHaveTextContent(/^✏️/);
-  expect(screen.getByTestId("badges-long_drawing")).toHaveTextContent(/^🔒/);
+  expect(
+    screen.getByTestId("badge-lock-long_drawing", { includeHiddenElements: true }),
+  ).toBeTruthy();
   // Under the name, only the one earned.
   expect(screen.getByTestId("badge-first_drawing")).toBeOnTheScreen();
   expect(screen.queryByTestId("badge-long_drawing")).toBeNull();

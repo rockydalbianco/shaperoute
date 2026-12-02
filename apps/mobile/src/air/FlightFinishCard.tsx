@@ -1,5 +1,5 @@
 import type { RecordActivity } from "@shaperoute/shared-types";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { appBody } from "../body/bodyProfile";
@@ -20,7 +20,10 @@ import {
 import { runDistanceLabel } from "../units/format";
 import { speedUnit } from "../units/runFormat";
 import { AirspaceLogCard } from "./AirspaceLogCard";
+import { FlightAnalysisPage } from "./FlightAnalysisPage";
+import { FlightExport } from "./FlightExport";
 import { flightNow, topSpeedMps } from "./flight";
+import { flightFixesOf } from "./flightArchive";
 import { flightParts, flightSplit, type FlightSide } from "./flightParts";
 import { airTopSpeedMps, flightKcal } from "./flightSplit";
 import { phaseMarksOf } from "./phaseMarks";
@@ -35,6 +38,9 @@ import { phaseMarksOf } from "./phaseMarks";
  * time and a line for each kind, «On foot» with its time, distance and
  * metres climbed, «In the air» with its time, distance and highest point;
  * the calories counted part by part. A flight alone shows as before.
+ *
+ * Over «Export IGC» and «Export GPX», «Flight analysis» (TASK-479 part
+ * F3b) opens the page of the flight's charts, score and thermals.
  */
 
 type Props = {
@@ -55,6 +61,9 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
     return last === undefined ? null : flightNow(track, last.timeMs).maxAltM;
   }, [track]);
   const top = useMemo(() => topSpeedMps(track), [track]);
+  // The flight whole, for «Export IGC» and «Export GPX» (TASK-479 F1).
+  const fixes = useMemo(() => flightFixesOf(track), [track]);
+  const [analysing, setAnalysing] = useState(false);
   const total = runDistanceLabel(track.distanceM, numbers.units);
   const parts = useMemo(() => {
     const first = track.fixes[0]?.timeMs;
@@ -155,6 +164,22 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
         </View>
       )}
       <AirspaceLogCard track={track} windows={airWindows} units={numbers.units} />
+      {fixes.length >= 2 && (
+        <Pressable
+          style={styles.wide}
+          onPress={() => setAnalysing(true)}
+          accessibilityRole="button"
+          testID="flight-analysis-open"
+        >
+          <Text style={styles.buttonText}>{t("Flight analysis")}</Text>
+        </Pressable>
+      )}
+      <FlightExport fixes={fixes} />
+      <FlightAnalysisPage
+        visible={analysing}
+        onClose={() => setAnalysing(false)}
+        fixes={fixes}
+      />
       <View style={styles.buttons}>
         <SharePostButton makeRun={() => postOfTrack(track)} />
         {onResume && (
@@ -224,6 +249,17 @@ const styles = StyleSheet.create({
     minHeight: MIN_TAP_SIZE,
     justifyContent: "center",
     paddingHorizontal: space.xl,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
+    backgroundColor: color.surfaceRaised,
+  },
+  // «Flight analysis», as wide as the two exports under it.
+  wide: {
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: space.md,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: color.borderStrong,

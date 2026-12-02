@@ -363,8 +363,11 @@ class RunPauseBody(TypedDict):
 
 # --- The post of a run (TASK-258, ADR-0222) ---
 
-# The numbers a post can show, in its order (the app's POST_RESULTS).
-PostResult = Literal["distance", "time", "pace"]
+# The numbers a post can show, in its order (the app's POST_RESULTS); the
+# climb since TASK-529 (ADR-0425), only on a run that has one. An app before
+# it reads a post with the climb and leaves it out: it filters on its own.
+PostResult = Literal["distance", "time", "pace", "climb"]
+MAX_POST_RESULTS = 4
 MAX_POST_EMOJI = 5
 MAX_POST_TITLE = 120
 
@@ -380,6 +383,75 @@ class PostEmojiBody(BaseModel):
     y: float = Field(ge=0, le=1, allow_inf_nan=False)
 
 
+# --- The numbers of a flight in its post (TASK-479 part F4a, ADR-0388 F) ---
+
+# The only activity whose post keeps them; any other run's post drops them.
+POST_FLIGHT_ACTIVITY = "paragliding"
+MAX_XC_POINTS = 10_000.0
+MAX_CLIMB_MPS = 20.0
+# The vario along the line, at even steps of distance: at most this many
+# values, each within ±MAX_VARIO_MPS, kept to a decimal.
+MAX_POST_VARIO = 120
+MAX_VARIO_MPS = 20.0
+
+XcKind = Literal["free", "flat", "fai"]
+VarioMps = Annotated[
+    float, Field(ge=-MAX_VARIO_MPS, le=MAX_VARIO_MPS, allow_inf_nan=False)
+]
+
+
+class PostXcBody(BaseModel):
+    """The flight's XC score as the pilot's phone worked it out
+    (apps/mobile/src/air/xcScore.ts): never an official score."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    points: float = Field(ge=0, le=MAX_XC_POINTS, allow_inf_nan=False)
+    kind: XcKind
+    closed: bool
+    """A triangle closed within 5 %; always false for free distance."""
+
+    @model_validator(mode="after")
+    def free_is_never_closed(self) -> PostXcBody:
+        if self.kind == "free" and self.closed:
+            raise ValueError("free distance is never closed")
+        self.points = round(self.points, 2)
+        return self
+
+
+class PostFlightNumbersBody(BaseModel):
+    """The numbers of a flight shown under its line in the Feed (TASK-479
+    part F4a, the user's choice 3 of part F): each null when the pilot's
+    phone has none. The server keeps them as sent, only for a flight, and
+    never works them out itself: packages/shared-types/fixtures/
+    run-post-request-flight.json."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    xc: PostXcBody | None
+    max_alt_m: float | None = Field(
+        ge=MIN_ALTITUDE_M, le=MAX_ALTITUDE_M, allow_inf_nan=False
+    )
+    """The highest point, from the GPS; kept to the metre."""
+    best_climb_mps: float | None = Field(ge=0, le=MAX_CLIMB_MPS, allow_inf_nan=False)
+    """The best thermal's average climb; kept to a decimal."""
+    vario: list[VarioMps] | None = Field(max_length=MAX_POST_VARIO)
+    """The vario along the flight at even steps of distance, from the first
+    point of the line to the last, for the colours of the line on the phone
+    of whoever looks; kept to a decimal. Null without heights."""
+
+    @model_validator(mode="after")
+    def rounded(self) -> PostFlightNumbersBody:
+        if self.max_alt_m is not None:
+            self.max_alt_m = float(round(self.max_alt_m))
+        if self.best_climb_mps is not None:
+            self.best_climb_mps = round(self.best_climb_mps, 1)
+        if self.vario is not None:
+            # + 0.0: a -0.0 is written as 0.0.
+            self.vario = [round(value, 1) + 0.0 for value in self.vario]
+        return self
+
+
 class RunPostRequestBody(BaseModel):
     """PUT /me/activities/{key}/post: the post as the app shared it, enough
     to make the same picture again from the run:
@@ -391,9 +463,13 @@ class RunPostRequestBody(BaseModel):
     title: str | None = Field(default=None, max_length=MAX_POST_TITLE)
     """What was written over the drawing: the run's title, or where it
     was and what it drew; null for a post without one."""
-    results: list[PostResult] = Field(default_factory=list, max_length=3)
+    results: list[PostResult] = Field(default_factory=list, max_length=MAX_POST_RESULTS)
     """The results shown, in the post's order."""
     emoji: list[PostEmojiBody] = Field(default_factory=list, max_length=MAX_POST_EMOJI)
+    flight_numbers: PostFlightNumbersBody | None = None
+    """A flight's numbers (TASK-479 part F4a): kept only for a flight, and
+    left out of the post kept and answered when null, so a post without
+    them is the same as before; an app before F4a never reads them."""
 
     @field_validator("results")
     @classmethod
@@ -401,6 +477,15 @@ class RunPostRequestBody(BaseModel):
         if len(set(results)) != len(results):
             raise ValueError("a result is shown once")
         return results
+
+    @model_serializer(mode="wrap")
+    def _without_flight_numbers(self, handler: SerializerFunctionWrapHandler):
+        # No return type, so the schema stays the post's own fields: with
+        # one it would be any object.
+        answer: dict[str, Any] = handler(self)
+        if answer.get("flight_numbers") is None:
+            answer.pop("flight_numbers", None)
+        return answer
 
 
 class RunPostBody(RunPostRequestBody):
@@ -974,13 +1059,22 @@ class Activities:
         self, user_id: int, key: str, body: RunPostRequestBody
     ) -> RunPostBody | None:
         """The post of the run, as shared now (TASK-258): written whole,
-        over the one before. None for a run the account does not have."""
+        over the one before. None for a run the account does not have. A
+        flight's numbers (TASK-479 part F4a) are kept only for a flight."""
         post = RunPostBody(**body.model_dump(), shared_at=self.now())
+        kept = post.model_dump(mode="json")
+        without_numbers = {k: v for k, v in kept.items() if k != "flight_numbers"}
         with self.database.connect() as conn:
             row = conn.execute(
-                "UPDATE runs SET post = %s WHERE user_id = %s AND key = %s"
-                " RETURNING post",
-                (Jsonb(post.model_dump(mode="json")), user_id, key),
+                "UPDATE runs SET post = CASE WHEN activity = %s THEN %s ELSE %s END"
+                " WHERE user_id = %s AND key = %s RETURNING post",
+                (
+                    POST_FLIGHT_ACTIVITY,
+                    Jsonb(kept),
+                    Jsonb(without_numbers),
+                    user_id,
+                    key,
+                ),
             ).fetchone()
         return None if row is None else _kept_post(row["post"])
 

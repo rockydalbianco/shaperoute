@@ -86,9 +86,23 @@ async function shownPlans(remote: GymPlan[]) {
   await act(async () => {});
 }
 
+/**
+ * The table shows the weeks of the cycle in progress «today», and the
+ * fixtures' plans start on 2026-11-02: a fixed day, Monday 2026-11-23 (week
+ * 4 of «Lift and run», the lighter one), keeps the columns the same every day
+ * the tests run (on 2026-11-30 a new cycle began and «5 km» became «5.5 km»).
+ */
+const TODAY = new Date("2026-11-23T10:00:00");
+
 beforeEach(() => {
+  jest.useFakeTimers({ now: TODAY });
+  jest.setSystemTime(TODAY);
   files.clear();
   forgetPlans();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
 });
 
 test("«Table» shows the plan: a tab a workout, a row an exercise, a column a week", async () => {

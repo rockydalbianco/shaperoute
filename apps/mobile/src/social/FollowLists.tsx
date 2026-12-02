@@ -26,6 +26,7 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { inkOn, tintOver } from "../ui/tint";
 import { useFollowsDoor } from "./followsDoor";
 
 /** What the app has of one list. */
@@ -46,6 +47,39 @@ const LOADING: Lists = {
 const NAME_MIN_SCALE = 0.8;
 
 /** In English: shown with `t()` (TASK-210). */
+/**
+ * A colour for each count, as the icons of the iPhone's «Settings» (TASK-523
+ * part E, ADR-0417; the user's «Sì, rosso arancio blu», 2026-12-01): the
+ * requests orange, the followers blue, those it follows green.
+ */
+export const LIST_COLOUR: Record<FollowList, string> = {
+  requests: color.hue.orange,
+  followers: color.hue.blue,
+  following: color.section.messages,
+};
+
+/** The edge of a count over its veil, as a share of its colour. */
+const COUNT_EDGE_SHARE = 0.32;
+/** The open count's veil, stronger: the halo of the kit's hero. */
+const COUNT_OPEN_SHARE = 0.24;
+
+/**
+ * A count's face: the veil of its colour (`ui/tint`), its edge a little
+ * stronger; the open one stronger still and edged in the colour itself, so
+ * it is told apart by more than a tint (and VoiceOver says «expanded»).
+ */
+function countFace(colour: string, open: boolean) {
+  return open
+    ? {
+        backgroundColor: tintOver(colour, color.surface, COUNT_OPEN_SHARE),
+        borderColor: colour,
+      }
+    : {
+        backgroundColor: tintOver(colour, color.surface),
+        borderColor: tintOver(colour, color.surface, COUNT_EDGE_SHARE),
+      };
+}
+
 const NAMES: Record<FollowList, string> = {
   requests: tLater("Requests"),
   followers: tLater("Followers"),
@@ -324,7 +358,7 @@ export function FollowLists({ fetchFn, apiKey }: Props) {
           return (
             <Tap
               key={list}
-              style={[styles.count, open === list && styles.countOpen]}
+              style={[styles.count, countFace(LIST_COLOUR[list], open === list)]}
               onPress={() => {
                 setProblem(null);
                 setRemoving(null);
@@ -336,7 +370,15 @@ export function FollowLists({ fetchFn, apiKey }: Props) {
               accessibilityState={{ expanded: open === list }}
             >
               <View style={styles.numberRow}>
-                <Text style={[styles.number, count === null && styles.numberUnknown]}>
+                <Text
+                  style={[
+                    styles.number,
+                    // In its colour where the tone holds it as words, else the text's.
+                    { color: inkOn(LIST_COLOUR[list], color.text) },
+                    count === null && styles.numberUnknown,
+                  ]}
+                  testID={`follow-count-number-${list}`}
+                >
                   {count !== null ? String(count) : "–"}
                 </Text>
                 {list === "requests" && count !== null && count > 0 && (
@@ -518,7 +560,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.md,
   },
-  // As the tiles of «Favorites» and «My activities», smaller.
+  // Its veil and edge are those of its colour (`countFace`).
   count: {
     flex: 1,
     minHeight: MIN_TAP_SIZE,
@@ -527,12 +569,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-  },
-  countOpen: {
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
   },
   dim: {
     opacity: 0.6,

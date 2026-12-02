@@ -1,8 +1,9 @@
 # TASK-520 — Lo stretching rifatto: home a categorie, routine per zona, momento e sport
 
-**Stato**: In corso · parte 0 chiusa il 2026-11-27 (tutte le scelte
-approvate dall'utente); A1 in `main` (#1666); parte B in corso a blocchi
-(B1 #1672, B2 pronto in locale)
+**Stato**: Done · 2026-11-28 · tutte le parti in `main` (0, A1, A2, B, C,
+D1, D2, E, F): 65 esercizi, 54 categorie con le routine composte, la home
+nuova, la pagina della categoria e dell'esercizio, il video della routine.
+Restano l'OTA sulla 1.2.0 e la prova sul telefono («Cosa resta»)
 **Fase**: 4 · **Filone**: Allenamento (Coordinatore fork 3, 2026-11-27)
 **Branch**: una PR per parte (`feat/TASK-520-a1-figure-moves`,
 `feat/TASK-520-b1-side-holds`, …); i documenti in PR a sé
@@ -212,11 +213,12 @@ quelli di TASK-466 (`exercises.ts`, `poses.ts`, `routines.ts`,
 ## Criteri di accettazione
 
 - [x] Parte 0 approvata dall'utente e scritta qui (2026-11-27).
-- [ ] Ogni parte di codice con test deterministici (`docs/TESTING.md`).
-- [ ] Testi nuovi in cinque lingue, col sì dell'utente.
-- [ ] Niente consigli medici: «Stop if it hurts» resta; nelle categorie
+- [x] Ogni parte di codice con test deterministici (`docs/TESTING.md`).
+- [x] Testi nuovi in cinque lingue, col sì dell'utente (parti B, D ed E;
+      la F non ne ha).
+- [x] Niente consigli medici: «Stop if it hurts» resta; nelle categorie
       per la schiena una riga che non sostituisce un medico.
-- [ ] Nessuna dipendenza nuova.
+- [x] Nessuna dipendenza nuova.
 
 ## File toccati
 
@@ -232,13 +234,47 @@ aggiungono qui dopo il sì del Coordinatore. Tutti i percorsi sotto
   `FigureFront.test.tsx`, `allExercises.test.ts`, `FigureMove.test.tsx`,
   `StretchScreenMove.test.tsx`. I tre file modificati sono di TASK-466:
   ordine concordato con la sua sessione (520 passa per prima).
-- **B, tutti i blocchi**: nuovi `stretch/posesMore.ts`,
-  `stretch/exercisesMore.ts` (B1–B3), `stretch/posesFrontMore.ts` (B4) e i
-  loro test; modificati `stretch/allExercises.ts` e il suo test (di 520) e
-  le quattro tabelle `i18n/{it,de,fr,es}.ts` (un solo blocco segnato
-  «TASK-520 part B», che cresce a ogni blocco).
-- **A2**: `theme/tokens.ts` e `theme/palettes.test.ts`, dopo l'avviso del
-  Coordinatore (li tiene TASK-469).
+- **B, tutti i blocchi** (#1672, #1681, #1684, #1687, in `main` il
+  2026-11-27): nuovi `stretch/posesMore.ts`, `stretch/exercisesMore.ts`,
+  `stretch/posesFrontMore.ts` (B4) e i loro test (`posesMore.test.ts`,
+  `exercisesMore.test.ts`, `posesFrontMore.test.tsx`); modificati
+  `stretch/allExercises.ts` e il suo test (di 520) e le quattro tabelle
+  `i18n/{it,de,fr,es}.ts` (un solo blocco segnato «TASK-520 part B»). Il
+  blocco 4 ha toccato anche quattro file della A1, col sì del Coordinatore:
+  `stretch/posesFront.ts`, `stretch/posesFront.test.ts`,
+  `stretch/FigureFront.tsx`, `stretch/FigureFront.test.tsx` (i piedi che
+  restano fermi, la sfumatura quando il busto si capovolge).
+- **A2** (#1691): `theme/tokens.ts` e `theme/palettes.test.ts`, col turno
+  dato dal Coordinatore dopo la #1686 di TASK-489.
+- **C** (#1693): nuovi `stretch/categories.ts`, `stretch/compose.ts`,
+  `stretch/today.ts` e i loro tre test; modificato `stretch/exercises.ts`
+  (di TASK-466, d'accordo con la sua sessione): tre righe,
+  `position: "floor"` su `hipFlexor`, `cat` e `child`.
+- **D1** (#1710, in `main` il 2026-11-27): nuovi `stretch/categoryText.ts`,
+  `stretch/stretchChoices.ts`, `stretch/categoryIcons.ts`,
+  `stretch/CategoryTile.tsx`, `stretch/TodayCard.tsx`,
+  `stretch/CategoryPage.tsx`, `stretch/StretchHome.tsx` e i loro test; 54
+  PNG nuovi in `apps/mobile/assets/ui/icons/` (18 icone Lucide, licenza ISC
+  già lì). Modificati: `screens/ChooseScreen.tsx` (solo il blocco dello
+  sport «Stretching»), `stretchSport/StretchSessionHost.tsx` e il suo test
+  (di TASK-475, chiuso), `stretch/StretchScreen.tsx` (di TASK-466: la prop
+  facoltativa `session`), `i18n/{it,de,fr,es}.ts`,
+  `tabs/TabSwipeOwners.test.ts` (il registro delle file che scorrono di
+  lato: una riga).
+- **D2** (#1714): nuovi `stretch/useStretchWeek.ts`,
+  `stretch/StretchWeek.tsx` e i loro test; modificati
+  `stretch/StretchHome.tsx`, `stretch/categoryText.ts`, i loro test e
+  `stretch/TodayCard.test.tsx`, `i18n/{it,de,fr,es}.ts`.
+- **E** (#1721): nuovi `stretch/ExercisePage.tsx`, `stretch/DotRing.tsx`,
+  `stretch/goodFor.ts` e i loro test; modificati `stretch/CategoryPage.tsx`
+  e il suo test, `stretch/CategoryTile.tsx` (la prop facoltativa `mirrored`
+  di `PoseFigure`), `i18n/{it,de,fr,es}.ts`.
+- **F** (#1732, in `main` il 2026-11-28): nuovi `stretch/routineVideo.ts`,
+  `stretch/RoutineVideoButton.tsx` e i loro test, più
+  `stretch/CategoryPageVideo.test.tsx`; modificati
+  `stretch/CategoryPage.tsx` (la barra in alto) e `share/RunVideo.tsx` (la
+  prop facoltativa `fileName`; file libero, sì del Coordinatore). Nessun
+  testo, nessun token, nessuna icona.
 
 ## Dove siamo
 
@@ -249,22 +285,154 @@ come ultima parte — tutti col sì dell'utente.
 2026-11-27, codice: **A1 in `main`** (#1666). **Traduzioni dei 50 esercizi
 approvate** dall'utente in una volta («Sì, approvo»): nomi e «How to» in
 italiano, tedesco, francese, spagnolo (it ed es col «tu», fr col «vous»,
-de all'infinito); entrano nelle tabelle blocco per blocco, insieme agli
-esercizi. **B1** (12 tenute di lato) nella #1672. **B2** (12 tenute seduti,
-in ginocchio, sdraiati) scritto e provato in locale sul branch
-`feat/TASK-520-b2-floor-holds`, sopra B1: la PR si apre quando B1 è in
-`main`.
+de all'infinito).
 
-Le pose si disegnano prima su un foglio, con un aiuto in Python che ripete
-la geometria di `poses.ts` (`out/stretching-nuovo/pose/` nel checkout
-principale, fuori dal repository), a riposo e in fondo al respiro; poi si
-scrivono nel codice coi loro test.
+2026-11-27, **parte B chiusa: i 50 esercizi nuovi sono in `main`**, in
+quattro blocchi: B1 12 tenute di lato (#1672), B2 12 tenute seduti, in
+ginocchio e sdraiati (#1681), B3 12 movimenti di lato (#1684), B4 14
+esercizi visti di fronte o dall'alto (#1687). Nessuna schermata li mostra
+ancora: la home nuova è la parte D. Le pose si disegnano prima su un
+foglio, con un aiuto in Python che ripete la geometria della figura
+(`out/stretching-nuovo/pose/` nel checkout principale, fuori dal
+repository), poi si scrivono nel codice coi loro test.
 
-Prossimo: turno del simulatore dal Coordinatore a fine B2 (le 24 tenute
-viste sul telefono, schermate all'utente), poi B3 e B4, poi A2 e la parte
-C. Tre pose di B2 si leggono peggio di lato (Figure four, 90/90 hips,
-Side-lying quad): detto all'utente il 2026-11-27, se non convincono si
-provano viste dall'alto.
+Scelte dell'utente durante la parte B (2026-11-27), scritte negli allegati:
+
+- **«Di fronte»**: cinque movimenti che l'elenco aveva di lato (Arm
+  openers, Open book, Trunk turns, Knee sways, Hip circles) si disegnano di
+  fronte, i due da sdraiati dall'alto: il gesto va verso chi guarda e di
+  lato non si capiva.
+- **«Sì, dall'alto»**: «90/90 hips» e «Side-lying quad» si disegnano
+  dall'alto; le pose di lato restano nel codice. «Figure four» resta di
+  lato.
+
+**Simulatore** (iPhone 17e, Expo Go, turno del Coordinatore, 2026-11-27):
+visti tutti i 50 in una galleria e quattro nella schermata vera; fogli in
+`out/TASK-520/b/` del checkout principale. Due correzioni nate dalla prova,
+dentro la #1687: l'ingresso del «Wide-leg forward fold» sfuma invece di far
+ruotare il busto di lato, e «Chin tuck» è più ampio. Le due pose dall'alto
+aggiunte per ultime non sono state viste al simulatore.
+
+Limiti noti, detti all'utente: «Neck turn» si inclina appena (una testa
+senza faccia non gira); «Pelvic tilt» e «Chin tuck» sono gesti piccoli; a
+metà dei «Knee sways» le gambe passano per dritte (i segmenti non si
+accorciano); «Figure four» di lato si legge poco; il «90/90» dall'alto ha
+il busto lungo come da sdraiati.
+
+2026-11-27, **A2** nella #1691 (i cinque colori dei gruppi) e **parte C**
+nella #1693 (catalogo delle 54 categorie, composizione, regola di
+«Today»), tutte e due «pronta» al Coordinatore. Sul telefono vero non è
+stato ancora provato niente.
+
+2026-11-27, **A2 e parte C in `main`** (#1691, #1693).
+
+2026-11-27, **parte D1 in `main`** (#1710): la home nuova dello stretching
+e la pagina della categoria, in «Draw» al posto delle tre routine. Sì
+dell'utente, tutti del 2026-11-27: i 61 testi con le quattro traduzioni
+(«Sì, approvo»), il download delle icone Lucide («Sì, scaricale»), le
+schermate dal simulatore («Sì, approvo»), l'unione («sì unisci entrambe»,
+detto al Coordinatore). Viste al simulatore (iPhone 17e, Expo Go) aprendo
+ogni schermata direttamente; fogli in `out/TASK-520/d/` del checkout
+principale. **Parte D2** nella #1714 («This week» e «Today» dopo uno
+sport), col sì dell'utente all'unione; la striscia non è stata vista al
+simulatore, perché vuole un account con attività.
+
+Rispetto allo schizzo restano fuori, detti all'utente: la fila di
+scorciatoie ai gruppi in cima alla home; il tocco su un esercizio della
+lista (apre la pagina dell'esercizio: parte E). I promemoria («Morning
+stretch», dopo la corsa, dopo la palestra) aprono ancora le tre routine di
+TASK-466; `stretchSport/StretchRoutines.tsx` resta nel codice, non più
+montato. Il pulsante «Start stretching» in fondo a «Draw» e la sua riga
+«No route for stretching: choose a routine and MuW guides you.» non ci
+sono più: si parte da «Today» o da una categoria.
+
+Da provare sul telefono dopo l'OTA che porta D1 e D2: una tessera apre la
+sua pagina, «Start» avvia la routine, la sessione finita compare in «My
+activities» e la settimana dopo in «This week»; le tinte chiare.
+
+2026-11-27, **parte D2 in `main`** (#1714) e documenti di D1 e D2 (#1715).
+
+2026-11-27, **parte E** nella #1721 (pagina dell'esercizio): 14 testi con
+le quattro traduzioni («Sì, approvo») e schermate dal simulatore («Sì,
+approvo»), aperta direttamente con tre esercizi; fogli in
+`out/TASK-520/e/` del checkout principale. «Play» esiste già come «Gioca»:
+qui ha il segno `Play@@timer`. Per i movimenti il primo riquadro dice
+comunque «Hold»: è il testo approvato, detto all'utente.
+
+### Cosa resta (consegna per chi continua)
+
+Il task è chiuso il 2026-11-28: tutto il codice è in `main` (l'ultima, la
+parte F, con la #1732). Le parti dalla 0 alla E le ha scritte una sola
+sessione, la F una sessione sua. Quello che resta non è codice di questo
+task; chi lo riprende parte da qui, non da una conversazione.
+
+1. **OTA**: tutto lo stretching nuovo esce col primo OTA sulla 1.2.0, che
+   decide e pubblica il Coordinatore col sì dell'utente. Non serve nessun
+   passo sul server né una build nativa.
+2. **Le scorciatoie ai gruppi** in cima alla home (Body · Moments ·
+   Sports · Intimacy · More), che lo schizzo ha e il codice no: la home
+   sta dentro lo scorrimento di «Draw», quindi serve che `ChooseScreen`
+   la lasci scorrere fino a un gruppo. Piccola, a parte.
+3. **Prova sul telefono** dopo quell'OTA: una tessera apre la sua pagina;
+   «Start» avvia la routine e la sessione finita compare in «My
+   activities» e in «This week»; «Today» propone l'«After» dopo uno sport;
+   una riga apre la pagina dell'esercizio, pausa e «Try it» funzionano;
+   «Export video» nella pagina di una categoria fa il video e apre il
+   foglio di condivisione, e il video salvato in Foto si vede intero (anche
+   di una routine lunga); le tinte chiare. Nel simulatore home, pagine ed
+   esercizi sono stati visti senza tocchi; il video coi tocchi, su una
+   routine sola e nella tinta scura.
+4. **Da sapere**: i promemoria («Morning stretch», dopo la corsa, dopo la
+   palestra) aprono ancora le tre routine di TASK-466 (`routines.ts`);
+   `stretchSport/StretchRoutines.tsx` non è più montato e resta nel
+   codice; «My routines» di TASK-466 parte E si monta in
+   `StretchHome.tsx`, tra «Today» e i gruppi.
+5. **Chiusura** fatta il 2026-11-28: stato `Done` qui, una riga in
+   `docs/archive/COMPLETATI.md`. In `STATUS.md` il task non aveva una voce
+   da togliere.
+
+### Parte F — il video della routine (2026-11-27 e 28)
+
+Fatta in una sessione sua. **Scelte dell'utente**: il video si apre dalla
+pagina della categoria, con una pastiglia «Export video» in alto accanto
+alla ✕ («Pagina categoria», 2026-11-27); nessun testo nuovo, si riusano
+quelli del video della corsa e dello stretching («Sì, nessun testo
+nuovo», 2026-11-27); i fotogrammi e tre video interi («Sì, approvo»,
+2026-11-28). Le scelte tecniche sono in ADR-0415, aggiunta F: la pagina
+del video non si tocca, il video è una scena fatta coi suoi disegni; ogni
+esercizio una volta sola, tre secondi che scendono fino a 1,5.
+
+Rispetto alla parte 0: di un esercizio «each side» si vede un lato solo;
+fra un esercizio e l'altro la figura sfuma e torna, non si alza in piedi;
+una routine che fa due giri mostra ogni esercizio una volta. Detto
+all'utente coi fotogrammi.
+
+**Privacy ricontrollata**: il video si fa sul telefono, non passa dal
+server, non entra nel Feed e non mostra dati della persona; nessuna riga
+nuova nell'informativa.
+
+**Come è stato visto**: gli script veri della pagina del video fatti
+girare in Chrome sul Mac hanno prodotto tre MP4 interi (Running · Before,
+Neck, Hips & pelvis), che si aprono e si leggono fotogramma per
+fotogramma; fogli, video e attrezzi in `out/TASK-520/f/` del checkout
+principale (`tools/README.txt` dice come rifarlo).
+
+**Simulatore** (iPhone 17e, Expo Go, turno del Coordinatore, 2026-11-28):
+nella pagina vera di «Running · Before» la pastiglia «Export video» passa
+a «Making the video… 0%» fino a 100%, poi si apre il foglio di
+condivisione con «MuW-stretching · Video · 2,6 MB»; chiuso il foglio la
+pastiglia torna com'era, senza righe d'errore. Il WebView del simulatore
+ha codificato il video in circa 12 secondi: 19,2 secondi, 1080 × 1920,
+H.264, tirato fuori dalla cache dell'app e guardato fotogramma per
+fotogramma, uguale a quello fatto in Chrome. Schermate e video in
+`out/TASK-520/f/` (`sim-*`). Non visti: le tinte chiare, una routine
+lunga (16 esercizi), il video salvato in Foto su un telefono vero.
+
+Strumenti fuori dal repository, nel checkout principale: fogli delle pose
+e generatori in `out/stretching-nuovo/pose/` e `out/stretching-nuovo/c/`;
+tabelle dei testi `out/stretching-nuovo/testi-{d,e}.psv`; schermate e
+attrezzi del simulatore in `out/TASK-520/{b,d,e}/` (l'app di prova
+`Harness520*.tsx.txt`, `rec.sh`, gli script Swift dei fotogrammi).
 
 ---
 
@@ -369,10 +537,17 @@ In ordine, la prima che vale:
 
 1. Hai finito un'attività di uno sport in lista nelle ultime 3 ore →
    «After {sport}».
-2. Prima delle 10 → «Morning».
-3. Dopo le 21 → «Bedtime».
+2. Dalle 21 alle 4 di notte → «Bedtime».
+3. Dalle 4 alle 10 → «Morning».
 4. Giorno feriale tra le 10 e le 18 → «Desk break».
 5. Altrimenti → «Full body» 5 min.
+
+La notte fino alle 4 è una scelta dell'utente dello stesso giorno («Sì,
+fino alle 4»): la prima versione diceva «prima delle 10 → Morning» e
+all'una di notte avrebbe proposto il risveglio. Gli sport dell'app che
+hanno una tessera: corsa, bici (anche gravel e mountain bike), nuoto, sci,
+scialpinismo, palestra, trekking, canoa e paddle (`STRETCH_SPORT` in
+`stretch/today.ts`); dopo gli altri decide l'ora.
 
 («Before {sport}» per un'attività pianificata: solo se l'app sa cosa farai,
 oggi lo sa per gli allenamenti in calendario di Training — da vedere.)
@@ -548,6 +723,20 @@ tutto.
 Nessun esercizio nuovo solo per questa categoria: sono esercizi comuni di
 anche e schiena; testi sobri.
 
+### Viste cambiate dopo l'approvazione (2026-11-27)
+
+La colonna «Vista» delle tabelle qui sopra è quella approvata all'inizio.
+Durante la parte B l'utente ne ha cambiate sette:
+
+- **di fronte** invece che di lato: Arm openers (8), Trunk turns (17), Hip
+  circles (27);
+- **dall'alto** invece che di lato: Open book (15), Knee sways (22),
+  90/90 hips (28), Side-lying quad (39). Delle ultime due resta nel codice
+  anche la posa di lato.
+
+In tutto 16 esercizi hanno una vista di fronte o dall'alto (erano 9).
+Nomi, «How to» e categorie non cambiano.
+
 ### Note tecniche (da sapere prima di dire sì)
 
 1. **Vista di fronte**: 8 esercizi (Neck side tilt, Neck turn, Standing
@@ -596,7 +785,7 @@ quella parte aggiunge, col sì dell'utente su ognuna.
 |---|---|---|
 | Stretching | titolo | c'è già |
 | This week | striscia in cima | c'è già |
-| {count} sessions · {minutes} min | striscia in cima | singolare «1 session» |
+| {count} sessions · {minutes} min | striscia in cima | singolare «1 session · {minutes} min» |
 | Today | scheda del giorno | c'è già |
 | After your activity today | Today, dopo uno sport | nuovo |
 | A good start to the day | Today, mattino | nuovo |

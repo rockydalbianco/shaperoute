@@ -1,0 +1,58 @@
+name: Wear
+
+# The Wear OS app (TASK-527 part A1, ADR-0423): WearCore's tests on the
+# fixtures the Apple Watch and the phone read too, and the watch app's
+# debug build, in targets/wear's own Gradle build, with no prebuild and no
+# node_modules. The plugin that puts it in the phone's build runs in the
+# "mobile" job of ci.yml (targets/wear/withWearApp.test.ts).
+# It runs only when the Wear files, the shared fixtures or this file
+# change. It is not one of the checks the ruleset of main asks for, so the
+# filter in `on:` leaves no check «Expected».
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/mobile/targets/wear/**"
+      - "apps/mobile/targets/watch/Core/Fixtures/**"
+      - ".github/workflows/wear.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/targets/wear/**"
+      - "apps/mobile/targets/watch/Core/Fixtures/**"
+      - ".github/workflows/wear.yml"
+
+# As in ci.yml and watch.yml: a new push on a PR cancels the run still
+# going on the same PR; on main each run has a group of its own.
+concurrency:
+  group: wear-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  wear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile/targets/wear
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            apps/mobile/targets/wear/**/*.gradle.kts
+            apps/mobile/targets/wear/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Core tests
+        run: ./gradlew --no-daemon :wear-core:test
+
+      - name: Watch app unit tests
+        run: ./gradlew --no-daemon :wear-app:testDebugUnitTest
+
+      - name: Watch app build
+        run: ./gradlew --no-daemon :wear-app:assembleDebug

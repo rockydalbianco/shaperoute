@@ -21,8 +21,13 @@ const ROWS = [
   // And the photos of a post of photos only (TASK-312 part C2).
   "feed/PhotoFeedPost.tsx",
   "feed/StyleLens.tsx",
+  // And the row «Group runs» under «Live» (TASK-309 part B2).
+  "groupRuns/GroupRunsRow.tsx",
   // In «Draw»: «NEAR YOU».
   "route/NearYou.tsx",
+  // And, for the sport «Stretching», the moments of the day on the
+  // stretching home (TASK-520 part D1).
+  "stretch/StretchHome.tsx",
   // In «Explore», on land and on the water, and its search.
   "explore/CityWords.tsx",
   "explore/ExploreTools.tsx",
@@ -31,6 +36,8 @@ const ROWS = [
   "explore/RecommendedRow.tsx",
   "explore/RideItYourself.tsx",
   "paddle/PaddleExplore.tsx",
+  // And, at the very end of «Explore», the groups near you (TASK-495 D).
+  "groups/ExploreGroups.tsx",
   "search/SearchScreen.tsx",
   "search/StartState.tsx",
   // Out of the pages: on the map («Draw on the map», a card over the map,
@@ -160,8 +167,16 @@ test("no map to drag lies in a page: the map takes the whole screen, without the
     )
     .filter((file) => !file.startsWith("map/"));
   // The canvas of «Draw on the map» only drives the map App lays under it;
-  // the live view (TASK-468) is a Modal over the whole screen, never a page.
-  expect(withMap).toEqual(["liveShare/LiveViewScreen.tsx", "mapdraw/useMapCanvas.ts"]);
+  // the live view (TASK-468) is a Modal over the whole screen, never a page;
+  // so is the form of a group run, under the meeting point's map (TASK-495
+  // part C2).
+  expect(withMap).toEqual([
+    "groupRuns/MeetingPointMap.tsx",
+    "liveShare/LiveViewScreen.tsx",
+    "mapdraw/useMapCanvas.ts",
+  ]);
   expect(read("liveShare/LiveViewScreen.tsx")).toMatch(/<Modal\b/);
+  expect(read("groupRuns/GroupRunForm.tsx")).toMatch(/<Modal\b/);
+  expect(read("groupRuns/GroupRunForm.tsx")).toMatch(/<MeetingPointMap\b/);
   expect(read("mapdraw/useMapCanvas.ts")).not.toMatch(/<MapView\b/);
 });

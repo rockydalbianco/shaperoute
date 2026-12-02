@@ -1,9 +1,17 @@
 # TASK-523 — Lo stile di Alimentazione e Stretching in tutta l'app
 
-**Stato**: In lavorazione · parte 0 chiusa il 2026-11-27 (approccio, colori
-e schizzo di tre schermate approvati dall'utente). Nessun codice. La parte
-A aspetta il suo turno su `tokens.ts` (vedi «Ordine»).
-**Fase**: 5 · **Branch**: parte 0 `docs/TASK-523-part-0`
+**Stato**: In lavorazione · parte 0 chiusa il 2026-11-27; parte A: A1 (i
+colori di sezione, #1700), A2 (il kit, #1707) e A3 (i colori più vivi nel
+tono chiaro, #1728) in `main`; parte B (Accesso, #1734) in `main`; parte
+C1 (Impostazioni, #1755) in `main`; parte E (Profilo «come iPhone» e
+colorato): E0 (#1778) ed E (#1770) in `main`. Parte D (Disegno): D1
+(#1803) approvata dall'utente sulle foto, la unisce il Coordinatore; D2 (il
+riquadro collegato in `App.tsx`) è pronta in locale e parte quando il
+Coordinatore dà il turno su `App.tsx`. La parte T è stata tolta
+dall'utente: la barra delle schede resta com'è. Poi F e G, nell'ordine che
+dà il Coordinatore.
+**Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
+`feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
 `main`), TASK-520 (lo schizzo v2 dello Stretching, approvato, non ancora
 codice), TASK-469 (il vetro «Capsula» di barre, tab e fogli)
@@ -50,6 +58,75 @@ Una domanda alla volta, con la proposta dell'agente; le parole sono sue.
    - «Cambio ancora»: «nella prima tieni solo il cuore e stile sempre
      giallo un po ma poco più scuro»;
    - sulla quarta versione: **«Sì, approvo»**.
+4. La barra delle schede (dopo le misure, vedi «La barra delle schede»):
+   «Va bene la capsula colorata sulla scheda aperta?» → «Sì, la capsula».
+   **Cambiata lo stesso giorno, viste le foto del simulatore**: vedi la
+   scelta 6.
+5. I valori veri dei cinque colori, su una tavola in chiaro e in scuro col
+   viola accanto a quello dei carboidrati e l'albicocca accanto al corallo
+   degli avvisi: «Vanno bene i cinque colori, in chiaro e in scuro?» →
+   **«Sì, vanno bene»**.
+6. La barra delle schede, sulle foto del simulatore in chiaro e in scuro:
+   «Va bene la barra delle schede com'è nelle foto?» → «Cambio qualcosa»:
+   **«manca il liquid glass della versione precedente forse meglio tenere senza i colori le icone del feed disegna ma teniamo solamente il liquid glass con le animazioni trasparenti»**. Quindi la barra resta quella di 469,
+   il vetro con la sua capsula trasparente e le sue animazioni, **senza
+   colore di sezione**. Ha anche chiesto di rivedere i colori nel tono
+   chiaro: vedi la scelta 7.
+7. I colori nel tono chiaro, su una tavola con quelli di allora accanto a
+   una proposta più accesa (nomi dei gruppi in nero, colore solo su forme,
+   anelli e icone): «Va bene la proposta più viva?» → **«Sì, più vivi»**.
+   I valori entrati (A3) sono il 4–11% più scuri di quelli della tavola:
+   quelli esatti scendevano sotto 3:1 sulla traccia dell'anello (2,34),
+   sul velo (2,97) e sull'alone (2,57). Detto all'utente, con le tre
+   colonne a confronto, e tavola aggiornata.
+8. L'Accesso rifatto (parte B), sulle foto prima/dopo del simulatore, in
+   chiaro e in scuro, «Sign up» e «Log in» (2026-11-28): «Va bene il nuovo
+   Accesso com'è nelle foto?» → **«Sì, va bene»**. Del giallo più scuro gli
+   è stato detto che si può fare a parte: non l'ha chiesto.
+9. I colori dei nomi dei gruppi delle Impostazioni (parte C1, 2026-11-29):
+   ACCOUNT azzurro, NOTIFICATIONS sabbia, FEEDBACK verde, PREFERENCES e
+   ABOUT grigi; il colore solo nel tono scuro → **«Sì, così»**.
+10. Le Impostazioni, sulle prime foto (nomi colorati e cascata, una
+    capsula per riga come prima): «Cambio qualcosa» →
+    **«alcune versioni fa avevano uno stile tipo apple il profilo vorrei
+    così anche le impostazioni e anche il profilo sì»**. Su una bozza
+    («ogni gruppo una sola card con le righe dentro, separate da linee
+    sottili») → **«Sì, gruppi come iPhone»**. Sulle foto nuove, in chiaro e
+    in scuro (2026-12-01): **«Sì, va bene»**. Il Profilo allo stesso modo
+    è la parte E.
+11. Il Profilo (parte E, 2026-12-01), su una bozza: «Favorites e My
+    activities diventano due righe in una card sola … gli altri blocchi
+    restano card a sé come oggi ed entrano a cascata. Va bene?» →
+    **«Sì, così»**.
+12. Poi: **«ok continua ma una settimana fa mi avevi fatto una versione
+    colorata bellissima»** (lo schizzo delle Impostazioni del 27
+    novembre). Su una bozza B (riquadro viola in alto, contatori velati,
+    quadratini pieni di colore con il segno scuro sopra) → **«Sì, la B
+    colorata»**.
+13. E: **«poi aggiungi anche altri colori stile apple»**. Su una bozza
+    coi cinque colori dell'app → «Anche colori nuovi»; su una con tre
+    tinte nuove → **«Sì, rosso arancio blu»**: il cuore di Favorites rosso,
+    Requests arancio, Followers blu, Following verde, il riquadro e My
+    activities viola. Niente rosa.
+14. Il Profilo colorato, sulle foto prima/dopo del simulatore in chiaro e
+    in scuro: «Va bene il Profilo colorato com'è nelle foto?» → **«Sì, va
+    bene»**.
+15. Il Disegno (parte D, 2026-12-02), il riquadro in alto. Lo schizzo
+    aveva il cuore, il percorso giallo e l'anello «Roads follow your
+    drawing: 92%»; prima di disegnare però percorso e numero non esistono.
+    Proposta: un riquadro albicocca dove si disegna da solo ciò che è
+    scelto, con le misure, ridisegnato quando la scelta cambia; l'anello col
+    numero vero sotto il percorso al posto della riga di oggi → **«Sì,
+    così»**.
+16. «WHAT YOU DRAW»: quattro card due per riga (Freehand, Shape, Word,
+    Image) con il quadratino albicocca, la scelta col bordo e il
+    quadratino pieno, al posto della pillola → **«Sì, quattro card»**.
+17. Il pulsante: nello schizzo albicocca col riflesso; proposta: resta
+    giallo (il colore del percorso e del logo) con le parole di oggi, più
+    il riflesso quando è acceso → **«Sì, giallo + riflesso»**.
+18. Il Disegno rifatto, sulle foto prima/dopo del simulatore in chiaro e in
+    scuro (la versione finale, col riquadro collegato in locale): «Va bene
+    il nuovo Disegno com'è nelle foto?» → **«Sì, va bene»**.
 
 Lo schizzo approvato: https://claude.ai/artifact/Lv6FnzHFoF3RkAswzwE2Cn
 (sorgenti nel checkout principale, `out/stile-app/canvas/project/`).
@@ -67,10 +144,12 @@ Lo schizzo approvato: https://claude.ai/artifact/Lv6FnzHFoF3RkAswzwE2Cn
 - **Disegno**: riquadro in alto col segno dell'utente e poi il percorso
   giallo sulle strade, l'anello «Roads follow your drawing»; «WHAT YOU
   DRAW» in quattro card a due colonne; la distanza con − e +; «Draw route».
-- **L'isola in basso**: resta la capsula di vetro di 469 con le icone
-  grandi di oggi (casa, lente, matita, aeroplanino, foto del profilo), ma
-  ognuna col colore della sua sezione; quella della pagina aperta ha il
-  tratto più spesso, come oggi.
+- **La barra delle schede** (nelle parole dell'utente «l'isola»; nell'app
+  l'isola è la capsula della corsa in registrazione): resta la capsula di
+  vetro di 469 con le icone grandi di oggi (casa, lente, matita,
+  aeroplanino, foto del profilo). Lo schizzo approvato le mostrava ognuna
+  col colore della sua sezione: le misure hanno detto di no, vedi «La barra
+  delle schede».
 - **In tutte**: righe a cascata, numeri che contano, anelli che si
   riempiono; con «Riduci movimento» tutto è fermo e già al suo posto.
 
@@ -85,17 +164,74 @@ Lo schizzo approvato: https://claude.ai/artifact/Lv6FnzHFoF3RkAswzwE2Cn
 | Feed, Notifiche | sabbia | `#E3C596` |
 | Messaggi, Feedback | verde | `#4FD08A` |
 
-Niente rosa e niente sfumature tra due colori diversi. I valori sono dello
-schizzo in tono scuro: quelli veri si fissano nella parte A, coi test di
-contrasto in chiaro e in scuro. Il rosa del gruppo «Intimacy» dello
-Stretching (520) è un'altra decisione e qui non si tocca.
+Niente rosa e niente sfumature tra due colori diversi. Il rosa del gruppo
+«Intimacy» dello Stretching (520) è un'altra decisione e qui non si tocca.
+
+I valori veri (`color.section`: parte A1, e A3 per il tono chiaro al
+gradino più luminoso), dal più scuro al più chiaro gradino di ogni tono;
+approvati dall'utente sulle tavole:
+
+| Token | Tono scuro | Tono chiaro | Tinta |
+|---|---|---|---|
+| `draw` | `#F5A066` → `#FFBC8F` | `#7A3A08` → `#BA5B16` | albicocca, nuova |
+| `profile` | `#A99BFF` → `#C4BAFF` | `#3F2FA3` → `#7563E6` | viola (in scuro quello di `stretch.moments`) |
+| `explore` | `#4DD2FF` → `#6EDBFF` | `#005370` → `#007DAB` | ciano (in scuro quello di `stretch.sports`) |
+| `feed` | `#E3C596` → `#EED9B5` | `#5E4712` → `#9A6F21` | sabbia, nuova |
+| `messages` | `#4FD08A` → `#7BE3AA` | `#095428` → `#168649` | verde (in scuro quello di `food`) |
+
+Nel tono scuro i colori tengono il 4,5:1 delle scritte: il nome di un
+gruppo è nel suo colore. Nel tono chiaro al gradino più luminoso sono più
+vivi e tengono il 3:1 delle forme (fondo, card, `border`, velo, alone) ma
+non il 4,5:1 sulle card: lì il nome del gruppo e il titolo della card sono
+nel colore del testo. Lo decide `inkOn` in `ui/tint.ts`, per tutte le
+sezioni insieme: una pagina non ha mai un nome colorato e uno no.
+
+Il peso (489 K1) non ha un colore: l'utente ha scelto il colore del testo,
+perché il viola era troppo vicino a quello dei carboidrati (`carbs`).
+
+## La barra delle schede: resta il vetro, senza colore (parte T tolta)
+
+Scelta dell'utente del 2026-11-27, sulle foto del simulatore (scelta 6):
+la barra delle schede non prende il colore di sezione. Resta com'è in
+`main`: il vetro di 469, la capsula trasparente (`glass.selected`) e le
+sue animazioni. `tabs/TabBar.tsx`, `App.tsx` e `theme/tokens.ts` non
+vengono toccati per questo; il token `onSection` non esiste.
+
+Come ci si è arrivati, perché non si rifaccia la strada:
+- **Icone colorate** (lo schizzo approvato): non reggono. Coi conti di
+  `theme/glass.test.ts`, sul vetro vero il fondo è la tinta del tono
+  (60–68%) sopra la foto; in tono scuro con foto bianca serve un colore
+  con L ≥ 0,893, in chiaro con foto nera L ≤ 0,012. I colori dello schizzo
+  in scuro su foto bianca: sabbia 3,03, ciano 2,86, verde 2,56, albicocca
+  2,41, viola 2,10.
+- **Capsula piena del colore, icona sopra** (scelta 4, d'accordo la
+  sessione di 469): scritta e provata nel simulatore, non pubblicata. Le
+  misure passavano (icona sulla capsula 9,5–12:1 in scuro, 6,1–7,5:1 in
+  chiaro, uguali con «Aumenta contrasto»), ma la capsula piena copre
+  proprio il vetro della scheda aperta: all'utente è mancato il Liquid
+  Glass, e l'ha tolta.
+
+Il colore di sezione resta nel contenuto delle pagine.
+
+## Le pagine e il vetro (da 469, per le parti B–G)
+
+- Niente di proprio nella fascia della barra o dell'header: la velatura è
+  del vetro. In fondo `useTabBarRoom()`, sotto l'header `useUnderHeader()`.
+- I colori del contenuto possono passare sotto il vetro.
+- Fogli: `useGlassSheet()`, `{glassBack}` primo figlio, nessun
+  `backgroundColor` dopo `glassSheet`; sul vetro solo `color.text` e
+  `color.textMuted`.
+- Mai un genitore con l'opacità che parte da 0 sopra del vetro vero (le
+  entrate a cascata).
+- `expo-glass-effect` solo via `ui/NativeGlass.tsx`. Tutto in `docs/UI.md`.
 
 ## Che cosa non è deciso (si chiede all'utente nella parte che lo tocca)
 
-- Il giallo «appena più scuro» dell'Accesso: token nuovo o `accent` com'è.
-  Si decide con le foto del simulatore della parte B.
-- La riga di benvenuto sotto il logo: è un testo nuovo (cinque lingue). Lo
-  schizzo ha un segnaposto; senza un sì la riga non c'è.
+- Il giallo «appena più scuro» dell'Accesso: la parte B usa `accent` com'è,
+  e così l'utente l'ha approvata. Se lo chiede, è un token nuovo in una PR
+  sua, con le sue foto.
+- La riga di benvenuto sotto il logo: è un testo nuovo (cinque lingue).
+  Nella parte B non c'è; senza un sì non si aggiunge.
 - «Profile 78% complete» nella card delle Impostazioni: nello schizzo è
   solo un esempio. Sarebbe una funzione nuova: non è promessa e non si fa
   senza una scelta dell'utente.
@@ -109,19 +245,92 @@ Stretching (520) è un'altra decisione e qui non si tocca.
 Ogni parte: lista dei file al Coordinatore **prima** del codice; foto del
 simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
 
-- **A — il kit condiviso.** Solo file nuovi in `apps/mobile/src/ui/`
-  (card, intestazione di sezione, icona quadrata, riquadro in alto, anello
-  e numero che conta per tutte le pagine) coi loro test, più i token nuovi
-  dei colori di sezione in `theme/tokens.ts` (solo aggiunte, nessun valore
-  esistente cambia) e i test di contrasto. `nutrition/Ring.tsx` e
-  `CountUp.tsx` restano di 489: il kit non li sposta.
-- **B — Accesso**: `screens/SignInScreen.tsx` e il suo test.
-- **C — Impostazioni**: `profile/SettingsPage.tsx`, le righe in
-  `settings/*`.
-- **D — Disegno**: `route/RoutePanel.tsx` e i pezzi del modulo «Draw».
-- **T — le icone colorate dell'isola**: `tabs/TabBar.tsx` è di 469: la
-  parte si fa d'accordo con quella sessione, o la fa lei.
-- **E — Profilo** · **F — Feed, Explore, Messaggi** · **G — fine attività
+- **A — il kit condiviso**, in due PR.
+  - **A1, i colori** (#1700, in `main`): `theme/tokens.ts` (solo aggiunte:
+    il gruppo `section`), `theme/palettes.test.ts`,
+    `theme/sectionContrast.test.ts` (nuovo).
+  - **A2, i pezzi** (#1707): solo file nuovi in `apps/mobile/src/ui/`,
+    ognuno col suo test: `tint.ts`, `SectionHeader.tsx`, `SectionCard.tsx`,
+    `IconSquare.tsx`, `HeroCard.tsx`, `Tile.tsx`, `RingStat.tsx`.
+    `nutrition/Ring.tsx` e `CountUp.tsx` restano di 489: `RingStat` li
+    importa, non li sposta.
+- **B — Accesso** (#1734): `screens/SignInHero.tsx` col suo test (nuovi:
+  il riquadro giallo pieno col cuore del logo che si disegna una volta,
+  scuro sul giallo, uguale in ogni tono) e `screens/SignInScreen.tsx` (il
+  riquadro in cima, i campi su una `SectionCard`, quattro pezzi a cascata).
+  Testi, campi, comportamento, selettore e pulsante giallo come prima;
+  nessun testo nuovo, nessun token. L'Accesso sta dentro la scheda Profilo
+  sotto l'intestazione, che ha già il logo MuW: nel riquadro c'è solo il
+  cuore. Il riquadro è basso (104 punti) perché con «Sign up» il pulsante
+  resti sullo schermo sopra la barra delle schede.
+- **C1 — Impostazioni** (#1755): `profile/SettingsPage.tsx`,
+  `settings/settingsGroup.ts` e i loro test (`SettingsPage.test.tsx`,
+  `SettingsGroup.test.tsx`); file approvati dal Coordinatore. I nomi dei
+  gruppi sono `SectionHeader` nel colore della scelta 9; i blocchi della
+  pagina entrano con `Cascade`; ACCOUNT (sotto la card del nome) e
+  PREFERENCES sono una card sola ciascuno, «come iPhone» (scelta 10).
+  Nessun file di riga toccato: `useSettingsGroup()` legge il contesto
+  `InSettingsGroup` e dentro una card dà alla riga `settingsRowFace`
+  (trasparente, senza bordo, una linea sottile in alto); fuori da una card
+  è come prima. La card ha il volto dei gruppi di 469; una vista interna
+  con gli stessi angoli taglia le righe e nasconde la prima linea. Le
+  preferenze finiscono con una nota: la card ha `space.md` sotto.
+  Restano fuori: le linee delle card nuove vanno da bordo a bordo (quelle
+  di NOTIFICATIONS e ABOUT sono rientrate: servirebbero i file delle
+  righe); SPORT, Gear e Strava restano capsule a sé (componenti di altri
+  task); il rientro di 4 punti di `SectionHeader` rispetto all'etichetta
+  «SPORT», che è dentro `SportSetting`. Le icone quadrate dello schizzo
+  sono di TASK-510 parte E (dopo 459 B su `SettingsPage.tsx`); «Profile
+  78% complete» e le tre scorciatoie non sono promesse.
+- **D — Disegno**, in due PR per il turno su `App.tsx` (Coordinatore);
+  file approvati dal Coordinatore.
+  - **D1** (#1803): nuovi `route/DrawHero.tsx` (il riquadro: `HeroCard`
+    albicocca, il disegno tracciato segmento per segmento in
+    `HERO_DRAW_MS`, nome e `≈ l × a km`; una parola nelle sue lettere,
+    un'immagine col suo contorno; senza scelta il cuore) e
+    `route/DrawKinds.tsx` (le quattro card, icone Lucide; per «Word» la
+    nuova `assets/ui/icons/type.png` @1x/2x/3x, perché una «Aa» scritta
+    cambiava il nome letto della card), coi loro test, e
+    `route/DrawButtonSheen.test.tsx`, `screens/ChooseScreenHero.test.tsx`.
+    Cambiati: `route/RoutePanel.tsx` (card al posto della pillola, passi
+    nel colore, riflesso di `DrawButton`, anello `RingStat` del disegno
+    agganciato alle strade), `route/ShapeGrid.tsx` (forma scelta col bordo
+    e il velo albicocca), `route/DistanceDial.tsx` (una card, − e +
+    albicocca), `screens/StepTitle.tsx` (`colour` facoltativo; senza,
+    com'era: la piscina), `screens/ChooseScreen.tsx` (posto `hero` sopra
+    «1 START» e card START come quelle del kit; solo il ramo del disegno).
+    Il nome nelle card sta sotto il quadratino, centrato, così «A mano
+    libera» su due righe resta in mezzo (TASK-508). `DrawOnMap.tsx` non è
+    toccato ma usa `DrawButton`: ha anche lui il riflesso (d'accordo il
+    Coordinatore). `route/NearYou.tsx` (anche di Explore) non è toccato.
+  - **D2**: dodici righe in `App.tsx` che danno a `ChooseScreen` il
+    riquadro, dopo 526 A3 sullo stesso file.
+- **E0 — tre colori nuovi** (#1778): `theme/tokens.ts` (solo aggiunte: il
+  gruppo `hue` con `red`, `orange`, `blue`), `theme/palettes.test.ts`,
+  `theme/hueContrast.test.ts` (nuovo). Valori, dal gradino più scuro al
+  più chiaro: rosso `#FF6961` → `#FFA8A3` in scuro, `#8E1A14` → `#D42A20`
+  in chiaro; arancio `#FFA640` → `#FFC27A`, `#7A3D00` → `#B85400`; blu
+  `#5AA9FF` → `#9CCBFF`, `#0A3F8A` → `#0062CC`. Le stesse regole delle
+  sezioni: 3:1 su fondo, card, `border` e sul loro velo in ogni tono e
+  gradino; nel tono scuro anche il 4,5:1 delle scritte. Nessuno è una
+  sezione, il giallo, un avviso, un errore o il rosso delle calorie.
+- **E — Profilo** (#1770): `profile/ProfileHome.tsx` e il suo test,
+  `social/FollowLists.tsx` (solo gli stili dei tre contatori),
+  `social/FollowListsColours.test.tsx` (nuovo); file approvati dal
+  Coordinatore. Foto, nome e «Edit profile» su una `HeroCard` viola
+  («Edit profile» sul viola dell'alone). Favorites e My activities sono
+  due righe in una card sola col volto dei gruppi delle Impostazioni
+  (`useSettingsGroup`, righe `settingsRowFace`): un quadratino pieno del
+  suo colore (rosso, viola) col segno nel colore del fondo, il nome, il
+  numero in grigio (nessuno zero), «›». I contatori: il velo del loro
+  colore (arancio, blu, verde), quello aperto più forte e bordato del
+  colore stesso, il numero nel colore dove il tono lo regge come scritta
+  (`inkOn`). I blocchi entrano con `Cascade`. Badge, uscite, gruppi,
+  attrezzatura, disegni, record, VO₂ max, sonno, bilancio e palestra
+  restano com'erano: i loro file non sono toccati.
+- **T — la barra delle schede**: tolta dall'utente il 2026-11-27. La
+  barra resta di 469, senza colore. Vedi «La barra delle schede».
+- **F — Feed, Explore, Messaggi** · **G — fine attività
   e pagine degli sport**: liste dei file all'avvio di ciascuna; diverse
   schermate appartengono a task in corso (489, 466, 520, 495, 479).
 
@@ -137,7 +346,8 @@ Decise dall'agente su delega dell'utente, salvo dove è scritto «utente».
 
 1. **Vetro e contenuto** (utente, d'accordo il Coordinatore): il vetro di
    469 è di barre, tab e fogli; lo stile di questo task è del contenuto
-   delle pagine. Dove si toccano (intestazioni, fogli, isola) decide 469.
+   delle pagine. Dove si toccano (intestazioni, fogli, barra delle schede)
+   decide 469.
 2. **Un colore per sezione** (utente): token nuovi in `tokens.ts`, in
    chiaro e in scuro, ognuno col suo test di contrasto (testo 4,5:1 sul
    velo tinto; icone e anelli 3:1). Nessun colore scritto a mano.
@@ -152,8 +362,9 @@ Decise dall'agente su delega dell'utente, salvo dove è scritto «utente».
 
 ## Criteri di accettazione
 
-- [ ] Parte A: il kit in `ui/` coi test; i token nuovi coi test di
-      contrasto in chiaro e in scuro; nessun valore esistente cambiato.
+- [ ] Parte A: il kit in `ui/` coi test (A2, #1707, fatto); i token nuovi
+      coi test di contrasto in chiaro e in scuro, nessun valore esistente
+      cambiato (A1, #1700, fatto).
 - [ ] Ogni schermata rifatta usa solo il kit e i token (nessun colore a
       mano) e passa i suoi test.
 - [ ] «Riduci movimento»: nessuna animazione, contenuto completo.
@@ -163,10 +374,58 @@ Decise dall'agente su delega dell'utente, salvo dove è scritto «utente».
 
 ## File toccati
 
-Parte 0: `docs/tasks/TASK-523.md`. Le parti di codice: vedi «Parti»; la
-lista esatta va al Coordinatore prima di ogni parte.
+Parte 0: `docs/tasks/TASK-523.md`. Parte A: vedi «Parti» (A1 tre file in
+`theme/`, A2 quattordici file nuovi in `ui/`); documenti:
+`docs/tasks/TASK-523.md`, `docs/DECISIONS.md`, `docs/UI.md`. Parte C1:
+`profile/SettingsPage.tsx`, `profile/SettingsPage.test.tsx`,
+`settings/settingsGroup.ts`, `settings/SettingsGroup.test.tsx`; documenti:
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Parte E0: `theme/tokens.ts`,
+`theme/palettes.test.ts`, `theme/hueContrast.test.ts`. Parte E:
+`profile/ProfileHome.tsx`, `profile/ProfileHome.test.tsx`,
+`social/FollowLists.tsx`, `social/FollowListsColours.test.tsx`; documenti:
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Parte D: vedi «Parti» (D1 nove file
+in `route/` e `screens/` più le tre PNG di `type`, D2 `App.tsx`); documenti:
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Le altre parti: la lista esatta va
+al Coordinatore prima di ognuna.
 
 ## Registro
 
 - 2026-11-27 — parte 0: tre domande, quattro giri di schizzo, «Sì,
   approvo». Numeri TASK-523 / ADR-0417 dal Coordinatore. Nessun codice.
+- 2026-11-27 — barra delle schede: misure sul vetro, risposta di 469,
+  schizzo aggiornato, «Sì, la capsula».
+- 2026-11-27 — parte A: elenco dei file approvato dal Coordinatore; tavola
+  dei colori, «Sì, vanno bene»; A1 #1700 e A2 #1707 in `main`; ADR-0417
+  scritto (#1708).
+- 2026-11-27 — parte T: capsula colorata scritta in locale e fotografata
+  nel simulatore (chiaro, scuro, «Aumenta contrasto»); sulle foto l'utente
+  l'ha tolta: la barra resta il vetro di 469. Nessuna PR di codice.
+  Documenti corretti in #1724.
+- 2026-11-27 — parte A3 (#1728): colori di sezione più vivi nel tono
+  chiaro, «Sì, più vivi»; `inkOn` nel kit; file: `theme/tokens.ts`,
+  `theme/sectionContrast.test.ts`, `ui/tint.ts`, `ui/SectionHeader.tsx`,
+  `ui/SectionCard.tsx` coi loro test. Documenti in #1731.
+- 2026-11-28 — parte B (#1734): Accesso rifatto; foto prima/dopo nel
+  simulatore in chiaro e in scuro; «Sì, va bene». Provato su un solo
+  modello di iPhone; il cuore che si disegna e la cascata verificati solo
+  nei test.
+- 2026-11-29 / 12-01 — parte C1 (#1755): Impostazioni coi nomi dei gruppi
+  del kit, la cascata e i gruppi «come iPhone»; due giri di foto nel
+  simulatore in chiaro e in scuro, «Sì, va bene». Provato su un solo
+  modello di iPhone, con un account di prova locale; la cascata
+  verificata solo nei test.
+- 2026-12-01 — parte E (#1778 colori, #1770 Profilo): tre bozze, tre
+  scelte («Sì, così», «Sì, la B colorata», «Sì, rosso arancio blu»);
+  lista dei file allargata col via del Coordinatore. Foto nel simulatore
+  in chiaro e in scuro (`out/stile-app/shots/TASK-523-E-profilo-*.png`):
+  «Va bene il Profilo colorato com'è nelle foto?» → «Sì, va bene».
+  Provato su un solo modello di iPhone, con un account di prova locale
+  (3 follower, 2 seguiti); la cascata verificata solo nei test.
+- 2026-12-02 — parte D (#1803, e D2 in locale): tre scelte su proposta
+  («Sì, così», «Sì, quattro card», «Sì, giallo + riflesso»); lista dei
+  file approvata dal Coordinatore, divisa in due PR per il turno su
+  `App.tsx`. Foto nel simulatore in chiaro e in scuro, partenza in Piazza
+  del Duomo (`out/stile-app/shots/TASK-523-D-*.jpg`): «Sì, va bene».
+  Provato su un solo modello di iPhone, senza account; l'anello sotto il
+  percorso e il riflesso sulla mappa del disegno a mano verificati solo
+  nei test.

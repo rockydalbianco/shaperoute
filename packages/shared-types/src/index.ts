@@ -16,6 +16,7 @@ import {
 } from "./sports/index.ts";
 import type { GymLevel } from "./gym.ts";
 import type { FlightSplit } from "./flightParts.ts";
+import type { PostFlightNumbers } from "./postFlight.ts";
 import type { SkiDescents } from "./skiParts.ts";
 import type { SLEEP_SOURCE, SleepSummary } from "./sleep.ts";
 import type { GymPlanPosted, PLAN_SOURCE } from "./planPosts.ts";
@@ -1244,6 +1245,16 @@ export interface Follow {
   follow: Exclude<FollowState, "none">;
 }
 
+/**
+ * GET and PUT /me/approve-followers: «Approve followers» (TASK-459,
+ * ADR-0370). Off, whoever asks to follow follows at once and `Follow` is
+ * `following`; on, a request waits for the account's yes. Off from the
+ * start. Turning it off accepts the requests waiting.
+ */
+export interface ApproveFollowersSwitch {
+  approve_followers: boolean;
+}
+
 /** The fewest characters GET /users?q= looks for, spaces at the ends left out. */
 export const PEOPLE_QUERY_MIN_LENGTH = 2;
 /** The most members GET /users?q= gives. */
@@ -1470,6 +1481,13 @@ interface DrawingFields {
    */
   flight_split?: FlightSplit | null;
   /**
+   * A flight's numbers as its pilot shared them in the post (TASK-479 part
+   * F4a, postFlight.ts): XC score, highest point, best climb and the vario
+   * along the line. Null for any other run and for a flight whose post has
+   * none; missing from an API before it.
+   */
+  flight_numbers?: PostFlightNumbers | null;
+  /**
    * «Sleep last night» (TASK-467 part B1b, sleep.ts): the night before the
    * activity, while its owner shows it in the post, in every list of posts
    * and in the drawing whole, so that nothing more is asked for it. Null
@@ -1491,6 +1509,15 @@ interface DrawingFields {
    * then, on one's own post too. Missing from an API before it: no link.
    */
   linkable?: boolean;
+  /**
+   * Other members who see the drawing may make a photo with its line, its
+   * owner's username, the distance and the time, and share it outside the
+   * app (TASK-525 part A, ADR-0422): it has a line, it is not hidden, and
+   * its owner leaves «Photos of my activities» on. The app offers it on
+   * another's post only then; on one's own, always. Missing from an API
+   * before it: not offered on another's post.
+   */
+  track_photo?: boolean;
 }
 
 /** One drawing of GET /users/{public_id}/drawings. */
@@ -2017,15 +2044,23 @@ export interface PushTokenRequest {
 
 /**
  * What a push notification tells of (TASK-262). `contest_won` (TASK-299)
- * goes to the winner of a contest and opens its post.
+ * goes to the winner of a contest and opens its post. `new_follower`
+ * (TASK-459) goes to an account followed at once and opens the profile of
+ * who follows.
  */
 export type PushKind =
-  "follow_request" | "follow_accepted" | "reaction" | "comment" | "tag" | "contest_won";
+  | "follow_request"
+  | "follow_accepted"
+  | "new_follower"
+  | "reaction"
+  | "comment"
+  | "tag"
+  | "contest_won";
 
 /**
  * The `data` of a push notification (TASK-262): what the app opens when it
  * is touched. A drawing for a reaction, a comment or a tag; the profile of
- * who acted for a follow request or a request accepted.
+ * who acted for a follow request, a request accepted or a new follower.
  */
 export type PushData =
   | { kind: PushKind; drawing_id: string }
@@ -2642,7 +2677,10 @@ export interface GroupRunRequest {
   /** «Where exactly», one line. */
   meeting_note?: string | null;
   description?: string | null;
-  visibility: GroupRunVisibility;
+  /** `group` only with `group_id` (TASK-495 part C). */
+  visibility: GroupRunVisibility | GroupOutingVisibility;
+  /** An outing of this group, by one of its members (TASK-495 part C). */
+  group_id?: string | null;
 }
 
 /**
@@ -2656,6 +2694,9 @@ export interface GroupRunChange {
   starts_at: string;
   meeting_note?: string | null;
   description?: string | null;
+  /** Needed for an outing without a route, refused for the others
+   * (TASK-495 part C). */
+  destination?: string | null;
 }
 
 /** A group run on a card: the Feed's row, a profile. */
@@ -2726,12 +2767,94 @@ export interface ProfileGroupRuns {
  * the app opens the group run. Nobody is told of a new «I'm going».
  */
 export type GroupRunPushKind =
-  "group_run_soon" | "group_run_changed" | "group_run_cancelled";
+  | "group_run_soon"
+  | "group_run_changed"
+  | "group_run_cancelled"
+  /** A new outing of one of my groups (TASK-495 part C), to the members
+   * but who created it and who muted the group. */
+  | "group_outing_new";
 
 /** The `data` of a group run's notification. */
 export interface GroupRunPushData {
   kind: GroupRunPushKind;
   group_run_id: string;
+}
+
+// --- The outings of a group (TASK-495 part C, ADR-0402; docs/GRUPPI.md §6) ---
+
+/** An outing of a group: for its members only, or for everyone in a
+ * public group. Never `followers`. */
+export type GroupOutingVisibility = "group" | "everyone";
+
+/** «Destination» of an outing without a route, one line. */
+export const GROUP_OUTING_DESTINATION_MAX = 80;
+
+/**
+ * POST /group-runs (201 `GroupOutingDetail`), an outing of a group without
+ * a route: alpinism and the sports recorded without one (not the gym nor
+ * the stretching). The meeting point is picked on the map; the city is the
+ * group's. Only a member creates it: 404 as for a group that is not there
+ * for the others; `everyone` only in a public group (422). It tells the
+ * members (`group_outing_new`). An outing with a route is a
+ * `GroupRunRequest` with `group_id`.
+ */
+export interface GroupOutingRequest {
+  group_id: string;
+  activity: string;
+  meeting_point: LatLon;
+  destination: string;
+  title: string;
+  starts_at: string;
+  meeting_note?: string | null;
+  description?: string | null;
+  visibility: GroupOutingVisibility;
+}
+
+/**
+ * A group run or an outing as the API answers since TASK-495 part C: what
+ * a route measures is null without a route, and the group is beside it.
+ * The lists hold outings without a route, or for the members only, only
+ * when the app asks with `outings=true`; without it they are `GroupRun`s.
+ */
+export interface GroupOuting extends Omit<
+  GroupRun,
+  "visibility" | "distance_m" | "route_m" | "similarity"
+> {
+  visibility: GroupRunVisibility | GroupOutingVisibility;
+  distance_m: number | null;
+  route_m: number | null;
+  similarity: number | null;
+  /** The meeting point: the route's first point, or the one picked on the
+   * map; `preview` is empty without a route. */
+  group_id: string | null;
+  group_name: string | null;
+  destination: string | null;
+}
+
+/** GET /group-runs/{id} of an outing; `points`, `walks` and `on_foot` are
+ * empty without a route. */
+export interface GroupOutingDetail extends GroupOuting {
+  description: string | null;
+  points: LatLon[];
+  walks: Walk[];
+  on_foot: Stretch[];
+  people: Person[];
+  next: string | null;
+}
+
+/** GET /group-runs?outings=true: the Feed's row, with the outings of my
+ * groups wherever they are. */
+export interface GroupOutingsPage {
+  group_runs: GroupOuting[];
+}
+
+/** GET /groups/{id}/outings: «Next outings» and «Past outings» of a
+ * group's page, those not over the nearest first, the last 20 over the
+ * latest first; never the cancelled. 404 as for the group itself. Also GET
+ * /users/{public_id}/group-runs?outings=true. */
+export interface GroupOutings {
+  upcoming: GroupOuting[];
+  past: GroupOuting[];
 }
 
 /**
@@ -3040,6 +3163,16 @@ export interface PostLink {
  */
 export interface PostLinksSwitch {
   post_links: boolean;
+}
+
+/**
+ * GET and PUT /me/track-photos: «Photos of my activities» (TASK-525 part A,
+ * ADR-0422), on from the start. Off, no other member is offered a photo with
+ * the line of the account's drawings: none of them is `track_photo`. The
+ * photo is made on the phone and never reaches the server.
+ */
+export interface TrackPhotosSwitch {
+  track_photos: boolean;
 }
 
 // --- A post in a private message (TASK-455, ADR-0382) ---
@@ -3408,9 +3541,11 @@ export interface OutfitShop {
 export * from "./skiResorts.ts";
 export * from "./skiDays.ts";
 export * from "./skiSeason.ts";
+export * from "./sportOutings.ts";
 export * from "./resortFollows.ts";
 export * from "./skiParts.ts";
 export * from "./flightParts.ts";
+export * from "./postFlight.ts";
 export * from "./sleep.ts";
 export * from "./planPosts.ts";
 export * from "./together.ts";

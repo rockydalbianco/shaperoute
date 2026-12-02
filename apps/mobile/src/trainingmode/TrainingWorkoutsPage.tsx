@@ -31,6 +31,8 @@ import { clockLabel } from "../navigation/freeRun";
 import { useFollowsDoor } from "../social/followsDoor";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
+import { LINE_ICONS } from "../sportSigns/lineIcons";
+import { SportLine } from "../sportSigns/SportIcon";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
@@ -187,7 +189,14 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                 accessibilityRole="button"
                 testID="training-new-plan"
               >
-                <Text style={styles.name}>{`📋 ${t("New plan")}`}</Text>
+                <SportLine
+                  source={LINE_ICONS.plan}
+                  size={ROW_ICON}
+                  tint={color.textMuted}
+                  textStyle={styles.name}
+                >
+                  {t("New plan")}
+                </SportLine>
               </Tap>
             </View>
 
@@ -201,7 +210,14 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                 accessibilityRole="button"
                 testID="training-month"
               >
-                <Text style={styles.name}>{`📅 ${t("Gym calendar")}`}</Text>
+                <SportLine
+                  source={LINE_ICONS.calendar}
+                  size={ROW_ICON}
+                  tint={color.textMuted}
+                  textStyle={styles.name}
+                >
+                  {t("Gym calendar")}
+                </SportLine>
                 {shown !== null && (
                   <Text style={styles.small}>{monthLine(shown.count)}</Text>
                 )}
@@ -242,7 +258,14 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                 accessibilityRole="button"
                 testID="training-find-exercise"
               >
-                <Text style={styles.name}>{`🔍 ${t("Find an exercise")}`}</Text>
+                <SportLine
+                  source={LINE_ICONS.search}
+                  size={ROW_ICON}
+                  tint={color.textMuted}
+                  textStyle={styles.name}
+                >
+                  {t("Find an exercise")}
+                </SportLine>
               </Tap>
             </View>
           </>
@@ -356,6 +379,9 @@ function HistoryLayer({
 
 /** The round number of a step, as in the guide of «Draw». */
 const NUMBER_SIZE = 24;
+
+/** A row's sign, beside the body text (TASK-510). */
+const ROW_ICON = 18;
 
 const styles = StyleSheet.create({
   page: {

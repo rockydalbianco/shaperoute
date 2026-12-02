@@ -55,6 +55,7 @@ ciano di «Start here».
 | `error` | `#FF6B6B` | una richiesta fallita |
 | `badge`, `onBadge` | `#E02D2D`, `#FFFFFF` | qualcuno aspetta una risposta: il numero delle richieste di follow sul pulsante di «Profile» e il pallino di «Requests» (TASK-239, rosso per scelta dell'utente); il numero è bianco, 4,6:1 |
 | `energy` | `#FF6363` (scuro, fino a `#FFA3A3` al passo più chiaro); `#8F1216`–`#B71C1C` nel tono chiaro | le calorie, ovunque si vedano: riquadri della corsa e della neve, piscina, palestra, la riga del post e dell'attività, i riquadri e le righe della pagina del post (TASK-424 parte C3, scelta dell'utente del 2026-11-10: «segnate con colore rosso in tutte»); almeno 4,5:1 su `background`, `surface` e `surfaceRaised` a ogni passo. Sul giallo della palestra `energyOnAccent` `#8F1216` (6,3:1), sopra una foto `energyOnScrim` `#FF6363` (6,8:1 sul velo) |
+| `food` | `#4FD08A` (scuro, fino a `#7BE3AA` al passo più chiaro); `#095428`–`#0F6B35` nel tono chiaro | quello che si è mangiato, in «Nutrition»: il suo anello, le sue colonne della settimana e il puntino accanto al suo numero, vicino al rosso di `energy` per quello che si è consumato (TASK-489 parte H, scelta dell'utente del 2026-11-26: «rosso e verde»); almeno 4,5:1 su `background`, `surface` e `surfaceRaised` a ogni passo e 3:1 su `border`, la traccia dell'anello (`theme/foodContrast.test.ts`). Mai l'unico segno: ogni anello ha la sua etichetta e il suo numero |
 | `scrim`, `onScrim` | `#0B0A08`, `#FFFFFF` | il buio del tour (TASK-266) e il velo sotto le parole sulle foto (`Scrim`, TASK-339); il bordo della luce |
 | `startHere` | `#4DD2FF` | il segnaposto «Start here» (ADR-0040) |
 | `you` | `#3D9BFF` | chi corre sulla mappa: l'anello della freccia e il suo cono su «Compass» e «Map» (TASK-519); il disegno e la linea della pagina aperta della corsa (TASK-431); nel tono chiaro `#1565C0` |
@@ -173,11 +174,24 @@ https://claude.ai/artifact/XRMFiZ9BWbWnKkdJ9Udtjf. Sei regole, tutte in
 6. **I dettagli.** Le divisioni sono `Hairline`: un pixel fisico di
    `hairline`, il testo al 20 %; i comandi tengono il bordo a 1 pt
    `borderStrong`, per trovarsi al sole (TASK-086). Una pagina vuota è
-   `EmptyState`: una sagoma del catalogo in `border`, i primi tratti in
-   giallo come una corsa appena cominciata, un titolo `heading`, una
-   frase `body` in `textMuted` e al più un'azione; niente scatole né
-   punti esclamativi. Il cuore (per «Favorites») sta in
+   `EmptyState`: una sagoma del catalogo in `border` che la penna
+   ripassa in giallo una volta sola (1,4 s) e lascia intera — intera
+   subito con «Riduci movimento» — un titolo `heading` quando la pagina
+   non ha già il suo nome in alto, una frase `body` in `textMuted` e al
+   più un'azione; niente scatole né punti esclamativi (TASK-509,
+   precisazione ad ADR-0293: i pochi tratti gialli fermi di prima
+   sembravano un caricamento bloccato). Il cuore (per «Favorites») sta in
    `src/ui/outlines.ts`; le altre sagome vengono dal catalogo.
+   Le pagine vuote con un pulsante (TASK-509): il Feed «All» senza post
+   ha «Record now», senza account «Log in» (apre «Profile»); il Coach
+   senza allenamenti non mostra la scheda del corpo né «Based on your
+   last 4 weeks» e ha «Go to your workouts» (torna a «Today»); «Explore»
+   senza partenza ha «My position», che chiede la posizione come «Draw»,
+   e nasconde il sottotitolo finché la partenza non c'è.
+   Nel foglio «Add to Feed» ogni voce ha a sinistra un'icona a linea
+   bianca (TASK-509): `circle-dot` «Record now», `history` «Already
+   recorded», `images` «Photos only», `file-up` «From a file», `moon`
+   «Sleep», `dumbbell` «Gym workout», `clipboard-list` «Workout plan».
 
 Arriva in parti, una PR ciascuna (`tasks/TASK-339.md`): A le fondamenta
 e i tre nomi in alto (in `main` dal 2026-10-30); B Feed ed Explore (in `main` dal
@@ -462,8 +476,12 @@ pagine»):
    5 km, sotto «City» compare **«EXAMPLES IN VERCELLI»**: cuore, cerchio e
    stella da 5 km dal centro, chiesti da soli, uno alla volta, il cuore per
    primo. Sono schede come quelle di «Best near you», due per riga
-   (TASK-167): una scheda dice «Drawing…» o «Next» con il posto del
-   disegno vuoto, poi ha il disegno, i km e la somiglianza, il nome del
+   (TASK-167): una scheda dice «Drawing…» o «Next» e nel posto del
+   disegno ha la sagoma della forma in grigio (`borderStrong`, il
+   contorno del catalogo; TASK-509 — lo stesso per «Not drawn», per la
+   forma in arrivo fra le schede di una città, per «NEAR YOU» in «Draw» e
+   per l'«Explore» della pagaia; le parole restano col posto vuoto), poi
+   ha il disegno, i km e la somiglianza, il nome del
    paese sotto («Vercelli») e la mappa sotto la linea come in «Best near
    you» (TASK-174), con il credito della mappa una volta sotto le schede;
    un tocco apre il
@@ -1141,7 +1159,10 @@ barra qui sopra, e lo swipe è quello qui sopra.
   linea; finché non arriva la scheda è la linea sul fondo scuro, e senza
   rete resta così. In basso a destra di ogni mappa il credito,
   «OpenFreeMap © OpenMapTiles / Data from OpenStreetMap», in due
-  righe. Le foto fatte restano finché l'app è aperta.
+  righe. Le foto fatte restano sul telefono fra un'apertura e l'altra
+  (TASK-502): riaperta l'app, la mappa arriva con la scheda. Anche la prima
+  pagina del Feed resta, per l'account entrato, e si vede subito mentre
+  quella nuova arriva; uscendo dall'account se ne vanno.
 - **«Explore»** chiede i suoi percorsi all'API la prima volta che ci si
   arriva, non all'apertura dell'app; tornandoci l'elenco è ancora lì. Non
   ha più «←»: per tornare c'è lo swipe, o il nome «Draw».
@@ -1193,8 +1214,19 @@ Un tocco su uno sport lo sceglie e chiude il menu; un tocco fuori lo chiude
 senza cambiare niente. È la stessa scelta della sezione «Sport» di
 «Settings» (sotto): cambiata in un posto, cambia anche nell'altro, e
 «Draw» la segue subito. Dove non c'è il profilo non c'è nemmeno lo sport.
+**Dal TASK-512** (ADR-0420, scelte dell'utente): il pannello ha caselle
+piccole, **tre per riga** (emoji e nome), divise per famiglia come prima;
+la riga «Turns MuW into your ski/training app» di Sci e Palestra non è più
+scritta nella casella e resta solo per VoiceOver. Nessuna riga «ultimi
+usati». Il pannello è uno solo (`settings/SportMenu.tsx`) e lo apre anche
+la riga «Sport» di «Settings».
 
-**«Profile» senza account**: «Sign up» e «Log in», due pulsanti affiancati.
+**«Profile» senza account**: in cima un riquadro giallo pieno col cuore
+del logo, scuro, che si disegna da solo una volta (TASK-523 parte B,
+ADR-0417; fermo e intero con «Riduci movimento»; è un disegno, i lettori
+di schermo lo saltano); sotto «Sign up» e «Log in», due pulsanti
+affiancati, e i campi su una card. Riquadro, pulsanti, card e comando
+entrano uno dopo l'altro.
 «Sign up» chiede email, nome (da 3 a 20 fra lettere, cifre, `_` e `.`),
 password (almeno 8 caratteri; nel campo, anche in «Log in», un occhio la
 mostra e la nasconde senza perdere il testo, VoiceOver «Show password» /
@@ -1532,7 +1564,11 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
 
 - **«Account»**: nome ed email; poi **«Profile picture»** (TASK-178,
   sotto); poi **«Change email»** e **«Phone number»** (TASK-183, sotto).
-- **«Sport»** (TASK-189, ADR-0152): per cosa sono i percorsi. Tre righe:
+- **«Sport»** (TASK-189, ADR-0152): per cosa sono i percorsi. **Dal
+  TASK-512** (ADR-0420) è una riga sola, «🏃‍♂️ Sport · Run ›», con lo
+  sport scelto in fondo: toccata apre lo stesso pannello del pulsante
+  accanto al profilo (sopra), e il resto di «Settings» non scende più di
+  una schermata e mezza. Prima, una riga per sport. Tre righe all'inizio:
   «Run» (🏃‍♂️), scelto all'inizio, con un «✓» bianco; «Bike» (🚴), che
   si sceglie dal TASK-190; «Paddle» (🛶: canoa, kayak, SUP, nome scelto
   dall'utente), che si sceglie dal TASK-191 (sotto, «Sull'acqua»). Uno
@@ -4031,15 +4067,37 @@ cui tiene i numeri.
   («Stop», «Resume»); ripartiti torna piegata. Prima del primo fix, su
   «Compass» e su «Data» niente maniglia.
 - **«Data»**: nessuna mappa. In alto quello che dice il banner (la svolta
-  resta leggibile anche qui), poi i km in grande («2.34», «kilometres»),
-  la barra del percorso, e sei riquadri: «Pace now», «Avg pace», «Time»,
-  «Last km» (il passo dell'ultimo km intero), «Elev. gain» (i metri di
-  salita) e «Calories». Sotto, i km uno per uno («Km · Pace · Change»:
-  «2 · 5:14 · -0:06», l'ultimo in cima; prima del primo km «Your first
-  kilometre will show here.»). Poi i due interruttori della corsa,
-  «Auto-pause» e «Voice». Con un orologio, sotto i sei riquadri, la riga
-  del battito di «Map» («♥ 142 bpm» e la zona; TASK-424 parte C1, scelta
-  dell'utente del 2026-11-08: «Data» ha tutti i numeri, battito compreso).
+  resta leggibile anche qui), poi **i riquadri** (TASK-528, ADR-0424):
+  vetro scuro tinto del colore del riquadro, il numero in bianco e il nome
+  e l'unità nel colore. Piccolo = mezza riga, medio = riga intera, grande =
+  riga intera e alto. Senza modifiche ogni sport ha i numeri di prima, nello
+  stesso ordine e nel tema Aurora: «Distance» grande («2.34», «kilometres»),
+  «Route» (quanto manca e la barra, solo lungo un percorso), «Pace now»,
+  «Avg pace», «Time», «Last km», «Elev. gain» (in canoa «Avg /500 m» e
+  «Last 500 m», a nuoto «/100 m»), «Calories» (sempre rosse, TASK-424 C3) e
+  «Heart rate» con la zona («Heart rate · zone 2», solo con un orologio). Un
+  riquadro senza numero (il percorso senza percorso, il battito senza
+  orologio) non si vede, ma in modifica sì.
+  **Modifica**: tenendo premuto un riquadro (o con «Edit tiles» sotto la
+  griglia) i riquadri tremano come le icone di iOS, ognuno con un «−» per
+  toglierlo; trascinato, un riquadro prende il posto di quello dove lo si
+  lascia (lo scorrimento della pagina si ferma solo mentre si trascina).
+  In alto «Edit tiles», «Reset» (la pagina di prima), «Done», i cinque temi
+  (Aurora, Sunset, Ocean, Lime, Mono, su due righe) e, toccato un riquadro,
+  la sua dimensione («Small tile», «Medium tile», «Large tile»), 16 colori
+  e «Remove»; sotto, «Add» coi riquadri tolti. Ogni riquadro ha il colore
+  del tema per il suo tipo, non per il posto: spostato, tiene il suo. Un
+  tema scelto ricolora tutti, anche quelli col colore proprio. Ogni gesto ha
+  la sua azione di VoiceOver («Move up», «Move down», «Size», «Color»,
+  «Remove»); con «Reduce Motion» niente tremolio. La disposizione è una per
+  sport, sul telefono (`run-tiles.json`), mai sul server.
+  **La prima volta** che si apre «Data», sopra i riquadri, tre consigli
+  («1 of 3»…: «Your page, your numbers», «Move and color», «Themes») con
+  «Skip», «Next tip» e «Got it»; saltati o visti, non tornano
+  (`run-tiles-guide.json`). «How MuW works» lo dice in «Run a route».
+  Sotto i riquadri, i km uno per uno («Km · Pace · Change»: «2 · 5:14 ·
+  -0:06», l'ultimo in cima; prima del primo km «Your first kilometre will
+  show here.»), poi i due interruttori della corsa, «Auto-pause» e «Voice».
 - **La riga del gioco** (TASK-296 parte E, ADR-0255; `GIOCO.md` §9,
   «Durante la corsa»; codice in `src/game/RunGameStrip.tsx` e
   `runStripData.ts`): su una corsa a piedi, con l'account e il gioco sul
@@ -4769,10 +4827,108 @@ mostra le lettere unite da linee dritte sulla base.
   schermo: il nome dell'esercizio a ogni cambio, «Switch sides», e i
   secondi che restano ogni dieci; la figura non è un elemento. Nessuna
   dipendenza nuova; disegni, nomi e testi sono nostri, non di bEND.
+- **La home dello stretching** (TASK-520 parti D1 e D2, ADR-0415; schizzo
+  approvato dall'utente il 2026-11-27): in «Draw», con lo sport
+  «Stretching», al posto delle tre routine di prima
+  (`src/stretch/StretchHome.tsx`). Dall'alto:
+  - **«This week»**, solo con un account: i sette giorni da lunedì, quelli
+    con una sessione di stretching pieni e con la spunta, oggi col bordo
+    chiaro, e «3 sessions · 24 min». Letto dal calendario delle attività
+    (`GET /me/activity-calendar`); se l'API non risponde non si mostra.
+  - **«Today»**: una scheda con la routine di questo momento, la figura
+    che fa il primo esercizio dentro due anelli che pulsano piano, tre
+    etichette (minuti, esercizi, «Gentle» o «Intense»), il pulsante giallo
+    **«Start»** e sotto «See the N exercises», che apre la pagina della
+    categoria. Cosa propone: l'«After» di uno sport finito nelle ultime tre
+    ore («After your activity today»); «Bedtime» dalle 21 alle 4; «Morning»
+    dalle 4 alle 10; «Desk break» nei giorni feriali fino alle 18;
+    altrimenti «Full body». Il giallo sta solo su «Start».
+  - **I cinque gruppi**, ognuno col suo colore (`color.stretch`) nel titolo
+    e in un alone dietro la figura: **Body** («12 areas») e **More**
+    («Goals and gentle starts») a tre colonne; **Moments** («7 moments») in
+    una fila che scorre di lato; **Sports** («Before and after») a due
+    colonne, una tessera per sport; **Intimacy** una scheda larga. Ogni
+    tessera ha la figura in una posa tipica, il nome e le durate («3 · 5 ·
+    10 min», «3–20 min» quando sono più di tre) o «Before · After»; i
+    momenti e gli sport hanno anche un'icona Lucide nell'angolo (i «Racket
+    sports» no: Lucide non ha una racchetta). L'icona e il colore non sono
+    mai l'unico segno: ogni tessera ha il suo nome.
+  - in fondo «Stop if it hurts.».
+  Le parti entrano una dopo l'altra; con «Reduce Motion» ci sono subito e
+  gli anelli stanno fermi. Tra «Today» e i gruppi c'è lo spazio per «My
+  routines» di TASK-466 parte E.
+- **La pagina di una categoria** (TASK-520 parte D1;
+  `src/stretch/CategoryPage.tsx`): a tutto schermo, con ✕ in alto a destra
+  e, in alto a sinistra, la pastiglia **«Export video»** (parte F, sotto).
+  Il nome; per uno sport e per «Intimacy» l'interruttore **«Before» /
+  «After»**; **«Length»** con le durate della categoria; **«Gentle» /
+  «Intense»**; **«Standing only» / «Standing + floor»**. Una scelta che la
+  categoria non ha con le altre fatte è spenta. Sotto, il riepilogo
+  («5 min · 6 exercises», «Held stretches» o «Moving warm-up», una barra
+  con la parte di tempo di ogni esercizio), poi gli esercizi numerati
+  lungo una linea, ognuno col suo tempo («25 s», «25 s each side»). Nelle
+  due categorie della schiena la riga «This is not medical advice. If your
+  back hurts, see a doctor.». In fondo **«Start»**: ricorda la scelta per
+  la prossima volta, chiude la pagina e apre la schermata dello stretching
+  su quella routine; la sessione finita va in «My activities» come le
+  altre, col nome della categoria.
+- **La pagina di un esercizio** (TASK-520 parte E;
+  `src/stretch/ExercisePage.tsx`): si apre toccando un esercizio nella
+  lista di una categoria, a tutto schermo, con ✕ in alto a destra. Il
+  nome; la figura che ripete l'esercizio dentro un **anello di 48
+  puntini** del colore del gruppo, che si spengono coi secondi (l'ultimo
+  acceso è più grande); il tempo in grande con il tasto pausa («Pause» /
+  «Play» al lettore di schermo); sotto, il lato («Right side», «Left
+  side») e **«Breathe in» / «Breathe out»**, quattro secondi l'uno. Un
+  movimento ha il suo ritmo e non ha la riga del respiro. A fine tempo
+  ricomincia, sull'altro lato se ne ha due. Poi tre riquadri — **Hold**
+  (i secondi che ha nella routine da cui è stato aperto), **Sides**
+  («Both» o «One»), **Position** («Standing», «Chair», «Floor») —,
+  **«How to»** e **«Good for»**, con tutte le categorie che hanno
+  quell'esercizio. In fondo il pulsante giallo **«Try it · 1 min»**: apre
+  la schermata dello stretching su quel solo esercizio per un minuto
+  (mezzo minuto per lato se ne ha due) e non salva nessuna sessione.
+  L'anello è una decorazione: il tempo è scritto accanto e il lettore di
+  schermo non trova i puntini.
+- **Il video di una routine** (TASK-520 parte F, ADR-0415 aggiunta F;
+  `src/stretch/routineVideo.ts`, `src/stretch/RoutineVideoButton.tsx`):
+  nella pagina di una categoria la pastiglia **«Export video»** fa un
+  video verticale (1080 × 1920, 16–28 secondi, senza musica) della routine
+  com'è scelta in quel momento e apre il foglio di condivisione del
+  telefono. Mentre lo fa la pastiglia dice «Making the video… 42%» e non
+  si può premere di nuovo; se non riesce, sotto compare la riga del video
+  della corsa («The video could not be made. Try again.», «This phone
+  cannot make the video.», «This phone cannot open the share sheet.»).
+  Il video: in apertura la figura in piedi vista di fronte, «Stretching ·
+  5 min · 6 exercises» nel colore del gruppo e il nome della categoria;
+  poi ogni esercizio una volta, tre secondi l'uno (meno quando sono
+  tanti), con la figura che lo fa dentro un cerchio tenue del colore del
+  gruppo, il suo tempo («35 s», «35 s each side») e il suo nome; in alto
+  il logo MuW e una barra che si riempie, tagliata a ogni esercizio; in
+  chiusura il logo MuW grande. Il quinto in basso resta vuoto, per i
+  comandi di chi lo pubblica. Il video non entra nel Feed e non passa dal
+  server. Nessun testo nuovo: sono quelli del video della corsa e dello
+  stretching.
 - **Senza rete o senza API** la schermata è la stessa: non chiede niente
   a nessuno.
 - **«Keep running»**, dopo uno «Stop» e con il percorso ancora sullo
   schermo: torna alla navigazione, e la traccia continua (ADR-0091).
+- **«Save & redo»** (TASK-451, ADR-0419; scelte e testi dell'utente del
+  2026-11-27): nella stessa riga di «Share» e «Keep running» (la riga va a
+  capo se non ci stanno), solo se la corsa ha lasciato il percorso:
+  almeno **200 m** del percorso, prima del punto dove ci si è fermati,
+  rimasti a più di **40 m** dalla traccia. Smettere prima della fine non
+  conta. Solo per un percorso fatto da una forma del catalogo o da una
+  parola (da «Draw», da «Explore», da un preferito), mai foto e disegni a
+  mano, e solo negli sport su strade e sentieri (non canoa e nuoto). Con un
+  account il tocco fa ciò che fa «Save» (modulo e visibilità come sono) e
+  poi apre «Draw» con la stessa forma o parola, gli stessi km e la stessa
+  partenza come posto scelto sulla mappa; se la corsa non si tiene, si
+  resta qui. Senza account il pulsante si chiama **«Redo»** e la corsa
+  lascia il telefono come con «Done». Al lettore di schermo: «Save the run
+  and draw the same shape again» (senza account «Draw the same shape
+  again»). Non è giallo. «Draw route» chiede il percorso al motore come
+  sempre.
 - **«Done»**: torna al risultato, o alla prima schermata se il percorso
   non c'è più, e la traccia si cancella dal file della corsa. «Done» c'è
   solo senza account.
@@ -5680,7 +5836,7 @@ salva come `alpinism`.
 - Nel modulo del post non è un giorno sulla neve: resta alpinismo. Sull'orologio non
   c'è, finché una sua build non lo conosce.
 
-## Il contacalorie: «Nutrition» (TASK-489 parti B, C1, D, G e C2, ADR-0397)
+## Il contacalorie: «Nutrition» (TASK-489 parti B, C1, D, D2, G, C2, H, I e J, ADR-0397)
 
 **Spenta in ogni build di oggi** dalla costante `NUTRITION_ON`
 (`nutrition/nutritionOn.ts`): si accende con la build nativa che legge
@@ -5694,29 +5850,82 @@ qui esce dal telefono.
   Non è uno sport: il tocco apre la pagina sopra il pannello e lo sport
   scelto non cambia; la ✕ riporta al pannello. Nella modalità allenamento la
   stessa pagina è la tab «Food» (TASK-490 D).
-- **L'avviso**, la prima volta su quel telefono: «Before you start» — «MuW
-  does not provide diets, meal plans or medical advice. The plan here is
-  the one you write: your own, or the one your dietitian gave you.»,
-  «Every number is an estimate, from food composition tables and from
-  formulas for the energy you use.», «If you have a medical condition, are
-  pregnant or have a history of eating disorders, talk to a doctor or a
-  dietitian before counting calories.», un solo pulsante «I understand».
-  Prima del tocco non si può scrivere niente; dopo non torna più.
+- **La porta della prima volta** su quel telefono (parte J,
+  `nutrition/NutritionWelcome.tsx`), quattro passi; prima della fine non
+  si può scrivere niente, dopo non torna più da sola:
+  1. cosa fa: «Your food diary: what you eat, what you use, and the
+     balance.», i due anelli con numeri finti e la scritta «Example», tre
+     righe («Write your plan», «Log what you eat», «See your balance») e
+     «Next»;
+  2. **l'avviso** «Before you start» — «MuW does not provide diets, meal
+     plans or medical advice. The plan here is the one you write: your
+     own, or the one your dietitian gave you.», «Every number is an
+     estimate, from food composition tables and from formulas for the
+     energy you use.», «If you have a medical condition, are pregnant or
+     have a history of eating disorders, talk to a doctor or a dietitian
+     before counting calories.», un solo pulsante «I understand»;
+  3. «What brings you here?» con quattro scelte («Keep track of what I
+     eat», «Lose weight», «Gain weight», «Follow my dietitian's plan») e
+     «Skip»: la risposta resta sul telefono;
+  4. il punto di partenza: «You use about {kcal} kcal a day (est.)», il
+     campo di «My daily target» sotto «Best: write your own number, or your
+     dietitian's.», e chiuso, in secondo piano, **«See MuW's estimate
+     (demo)»**. Aperto: il numero, «A rough estimate from a public formula,
+     only a demonstration. MuW is not made by health professionals: this is
+     not medical advice.», l'avviso per gravidanza, allattamento, malattie
+     e disturbi alimentari, «Use this number» e «I'll write my own». La
+     stima è il consumo di un giorno solito (la media degli ultimi sette
+     giorni interi) per chi tiene il conto o non ha risposto; per «Lose
+     weight» 600 kcal al giorno in meno, solo con un indice di massa
+     corporea di 25 o più e mai sotto 1400 kcal per le donne e 1900 per
+     gli uomini (NHS, fonti lette il 2026-11-24); per «Gain weight» nessun
+     numero, e accanto al piano del dietista il collegamento non c'è.
+     Servono i dati del corpo («To estimate, MuW needs your weight, height,
+     year of birth and sex. They stay on your phone.»). Sotto i 18 anni «MuW suggests no calorie number to people
+     under 18.», negli altri casi in cui non propone «From your data MuW
+     suggests no number for this. Talk to your doctor or a dietitian.»; MuW
+     conosce solo l'anno di nascita, quindi anche chi compie 18 anni
+     nell'anno in corso non riceve un numero. La stessa stima si apre dal
+     foglio di «My daily target». Poi «Start».
+
+  In fondo alla pagina «How it works» riapre il primo passo.
 - **Due viste**, «Diary» | «My plan», e sotto sempre «Estimates only. MuW
   does not provide diets or medical advice.» col collegamento **«How we
   calculate»**.
 - **«Diary»** (`nutrition/DiaryView.tsx`): il giorno in cima, «Today»,
-  «Yesterday» o la data, con le frecce; dopo oggi non si va. Tre numeri:
-  «Eaten», «Used (est.)» e «Balance». «Used (est.)» è il riposo più le
+  «Yesterday» o la data, con le frecce; dopo oggi non si va. **Due anelli**
+  (parte H, `nutrition/EnergyRings.tsx`) e accanto tre numeri che contano
+  fino al valore: «Eaten», «Used (est.)» e «Balance». Fuori l'anello di
+  «Used (est.)», nel rosso delle calorie (`energy`); dentro quello di
+  «Eaten», in verde (`food`); lo stesso colore è nel puntino davanti
+  all'etichetta, così il colore non è mai l'unico segno (scelta
+  dell'utente del 2026-11-26, «rosso e verde»). Una scala sola: il più
+  grande tra mangiato, consumato e l'obiettivo dell'utente fa il giro
+  intero, e l'obiettivo è una tacca sull'anello di dentro. Con «Riduci
+  movimento» tutto è al suo posto subito. «Used (est.)» è il riposo più le
   attività della lista privata partite quel giorno; **oggi il riposo è
   contato fino a adesso**, e sotto i numeri c'è «Today the energy at rest
   is counted up to now.». «Balance» è mangiate meno consumate, col segno e
   sotto «Surplus» o «Deficit» («−660», «Deficit»); senza niente di
   mangiato scritto è «—». Sotto, **«My daily target»**: un numero
-  di kcal che scrive solo l'utente, e quante ne restano; MuW non ne propone
-  mai uno. Poi i quattro pasti, «Breakfast», «Lunch», «Dinner», «Snacks»,
-  ognuno coi suoi cibi (nome, grammi, kcal), il totale e «Add food». Un
-  pasto vuoto mostra «—», non zero.
+  di kcal che scrive l'utente, e quante ne restano; MuW ne propone uno solo
+  come stima «demo», a chi la chiede (la porta della prima volta, passo 4).
+  Poi i quattro pasti, «Breakfast», «Lunch», «Dinner», «Snacks»,
+  ognuno coi suoi cibi (nome, grammi, kcal), il totale e «Add food»; i cibi
+  entrano in cascata. Un pasto vuoto mostra «—», non zero.
+- **«Protein, carbs and fat (est.)»** (parte H, `nutrition/MacroBars.tsx`),
+  sotto i pasti: tre barre, «Protein», «Carbs», «Fat», coi grammi e
+  «{percent}% of the energy» (4, 4 e 9 kcal al grammo). Nessun obiettivo e
+  nessun giudizio. Le barre hanno i tre colori di `protein`, `carbs` e
+  `fat` (parte L, #1686: gli stessi degli anelli delle ricette, scelta
+  dell'utente del 2026-11-27; nella parte H erano nel colore del testo),
+  mai come unico segno: ogni barra ha etichetta e numero. Se un cibo del giorno non ha
+  questi numeri: «Counted only for the foods that have these numbers.»; se
+  nessuno li ha: «No protein, carbs or fat to count for this day.».
+- **«This week»** (parte H, `nutrition/WeekStrip.tsx`), in fondo: sette
+  coppie di colonne da lunedì a domenica, verde il mangiato e rosso il
+  consumato, sulla stessa scala; il giorno aperto ha il bordo, i giorni
+  dopo oggi sono spenti. Un tocco porta la pagina a quel giorno.
 - **«Eaten as planned»**: copia nel giorno il piano di quel giorno della
   settimana. C'è **solo finché il giorno è vuoto** e il piano ha quel
   giorno: non scrive mai sopra quello che è stato segnato a mano (scelta
@@ -5748,7 +5957,19 @@ qui esce dal telefono.
   over.»); un giorno senza diario è «—» e non entra nel totale. Sotto il
   totale «Surplus» o «Deficit», nello stesso colore. Il riquadro compare
   solo dopo l'avviso letto; sul profilo degli altri non esiste, e niente
-  va all'API.
+  va all'API. In fondo «Open Nutrition» apre la pagina. Chi non ha ancora
+  letto l'avviso vede al suo posto una riga «Nutrition» con «Write what
+  you eat and see your calorie balance.», che apre la stessa pagina
+  (parte D2).
+- **Alla fine di un'attività** (parte I, `nutrition/NutritionInvite.tsx`),
+  in fondo a «Your run» e alla fine di un allenamento in palestra, mai
+  durante. Chi non ha mai aperto «Nutrition» vede l'invito: due anelli
+  piccoli, «Count what you eat too», «Write your own diet and what you
+  eat: MuW estimates the calories you eat and the ones you use, this
+  activity included.», «Open Nutrition» e «Not now». «Not now» lo toglie
+  per sempre; senza, si vede tre volte al massimo. Chi la usa vede «This
+  activity: {kcal} kcal (est.)», quando la schermata le conosce, e «Add
+  what you ate», che apre il diario di oggi.
 - **Aggiungere un cibo** (`nutrition/AddFoodSheet.tsx`): si cerca per nome
   fra i cibi propri e i 314 della tabella (USDA FoodData Central, SR
   Legacy), nella lingua dell'app; si scrivono i grammi e si vede la stima
@@ -5770,6 +5991,10 @@ qui esce dal telefono.
   you write here stays on your phone; a barcode you look up goes to Open
   Food Facts.». Per i prodotti trovati col codice a barre nomina Open Food
   Facts e la Open Database License, col collegamento a openfoodfacts.org.
+  Con la parte J un capoverso in più, «MuW's estimate of a daily target
+  (demo)»: da dove viene la stima, le soglie, «To gain weight MuW suggests
+  no number.», la data in cui le fonti sono state lette e i collegamenti
+  alle due pagine dell'NHS.
 - **Un cibo dal codice a barre** (parte G, `nutrition/BarcodeStep.tsx`):
   nella ricerca, sotto «Add my own food», «Type the code» apre il campo
   «Barcode» con «Only the barcode goes to Open Food Facts, to find the
@@ -6075,3 +6300,105 @@ altri pezzi) si aggancia alle strade mentre lo disegni, tratto per tratto,
   somiglianza del motore del percorso sullo schermo (stesso testo, già
   tradotto). Solo con un percorso: con più percorsi le tessere A, B, C
   dicono già ognuna la sua.
+
+## Il kit delle pagine (TASK-523, ADR-0417)
+
+I pezzi con cui si rifanno le pagine perché abbiano l'aspetto di
+«Nutrition» e del nuovo stretching. Stanno in `apps/mobile/src/ui/`; il
+vetro di barre, tab e fogli resta quello di «Capsula» (TASK-469), questo è
+per il contenuto.
+
+**I colori di sezione** (`color.section`): `draw` albicocca, `profile`
+viola, `explore` ciano (anche l'account), `feed` sabbia (anche le
+notifiche), `messages` verde (anche il feedback). Si usano sul riquadro in
+alto, sugli anelli e sulle icone delle card; le liste lunghe restano
+neutre. Ognuno tiene 3:1 su fondo, card e `border`, in chiaro e in scuro:
+quanto serve a una forma. Nel tono scuro tengono anche il 4,5:1 delle
+scritte, e il nome di un gruppo è nel suo colore; nel tono chiaro sono più
+vivi (scelta dell'utente del 2026-11-27) e il nome del gruppo è nel colore
+del testo (`inkOn` in `ui/tint.ts`: tutte le sezioni insieme, mai una sì e
+una no). Il giallo resta del percorso, del logo e dell'Accesso.
+
+| Pezzo | Che cosa fa |
+|---|---|
+| `tintOver` (`tint.ts`) | il «velo»: il colore di sezione steso su una card, reso come colore pieno. Al 12% (`TINT_SHARE`) testo, testo secondario e il colore stesso si leggono sul velo. |
+| `SectionHeader` | l'etichetta sopra un gruppo («ACCOUNT»), intestazione per i lettori di schermo; nel colore della sezione se il gruppo ne ha una e il tono lo regge come scritta (tono scuro), altrimenti nel grigio delle etichette. |
+| `SectionCard` | la card: angoli `radius.card`, titolo facoltativo, velo facoltativo. Il titolo è nel colore della sezione nel tono scuro, nel colore del testo nel chiaro. Sempre opaca. |
+| `IconSquare` | il quadrato col velo dietro un'icona (36 punti); è un disegno, i lettori di schermo lo saltano. |
+| `HeroCard` | il riquadro grande in cima alla pagina: il velo e un alone più forte nell'angolo, a colori pieni. Titolo e anello possono passarci sopra; il testo secondario sta sul velo. |
+| `Tile` | la card piccola da toccare delle griglie a due colonne, alta almeno 88 punti. Quella scelta ha velo, bordo e nome più marcato, e lo dice ai lettori di schermo: mai il solo colore. |
+| `RingStat` | un anello che si riempie col numero che conta in mezzo (l'anello e il contatore di «Nutrition»); ai lettori di schermo dice una frase sola. |
+
+Regole per chi rifà una pagina:
+- nessun colore scritto a mano: token e `tintOver`;
+- le righe entrano con `ui/Cascade`; con «Riduci movimento» tutto è fermo
+  e già al suo posto;
+- niente di proprio nella fascia della barra o dell'header; in fondo
+  `useTabBarRoom()`, sotto l'header `useUnderHeader()` (vedi «La barra in
+  vetro vero»);
+- sul vetro di un foglio solo `color.text` e `color.textMuted`: le card
+  del kit non si posano sul vetro;
+- mai un genitore con l'opacità che parte da 0 sopra del vetro vero (vedi
+  «Il vetro vero e l'opacità»).
+
+La barra delle schede non prende il colore di sezione: resta il vetro di
+«Capsula» con la sua capsula trasparente (scelta dell'utente del
+2026-11-27, ADR-0417 precisazione).
+
+**Le Impostazioni** (parte C1): i nomi dei gruppi sono `SectionHeader`,
+ACCOUNT nel colore dell'account (`explore`), NOTIFICATIONS in quello delle
+notifiche (`feed`), FEEDBACK in quello del feedback (`messages`),
+PREFERENCES e ABOUT grigi. Ogni gruppo è una card sola con le righe dentro,
+separate da linee sottili, come nelle Impostazioni dell'iPhone (scelta
+dell'utente del 2026-11-29, «Sì, gruppi come iPhone»); la card del nome e
+dell'email resta a sé, sopra. Una riga di Impostazioni non sa se è in una
+card: chiede il suo volto a `useSettingsGroup()`
+(`settings/settingsGroup.ts`), che dentro il contesto `InSettingsGroup` dà
+`settingsRowFace` (trasparente, una linea `hairline` in alto) e fuori dà
+il gruppo di «Capsula» come prima. Una riga nuova si mette dentro la card
+del suo gruppo e non deve fare altro.
+
+**I tre colori in più** (`color.hue`, parte E0): `red`, `orange`, `blue`,
+come le icone delle Impostazioni dell'iPhone (scelta dell'utente del
+2026-12-01, «Sì, rosso arancio blu»). Valgono le regole dei colori di
+sezione: 3:1 su fondo, card, `border` e sul loro velo in ogni tono, il
+4,5:1 delle scritte solo nel tono scuro (`theme/hueContrast.test.ts`).
+Vanno dove andrebbe un colore di sezione: un quadratino pieno, un
+contatore velato. Il rosso non è quello degli errori né delle calorie.
+
+**Il Profilo** (parte E): foto, nome e «Edit profile» su una `HeroCard`
+viola (`profile`). Favorites e My activities sono righe di una card sola,
+col volto dei gruppi delle Impostazioni (`useSettingsGroup` e
+`settingsRowFace`); ogni riga ha un quadratino pieno del suo colore (il
+cuore `hue.red`, lo sport `profile`) col segno nel colore del fondo, che
+regge 3:1 su ogni colore di sezione e su ogni `hue`. I tre contatori di
+`social/FollowLists.tsx` hanno il velo del loro colore (Requests
+`hue.orange`, Followers `hue.blue`, Following `messages`); quello aperto è
+più forte e bordato del colore stesso, non solo più tinto. Il numero è nel
+suo colore dove `inkOn` lo regge come scritta. I blocchi della pagina
+entrano con `Cascade`; gli altri (badge, gruppi, disegni…) restano card a
+sé, coi loro titoli.
+
+**Il Disegno** (parte D, scelte dell'utente del 2026-12-02): in cima,
+sopra «1 START», una `HeroCard` albicocca (`draw`, `route/DrawHero.tsx`)
+dove la penna disegna ciò che è scelto, come lo disegna una corsa: una
+forma del catalogo col nome e le misure (`≈ 1.6 × 1.4 km`, letta come
+l'anteprima in scala), una parola nelle sue lettere grandi (il telefono
+non ha la geometria delle lettere), un'immagine col suo contorno e i
+dettagli; senza scelta il cuore, come all'Accesso. Si ridisegna quando
+cambia la scelta, non la distanza. Nessun percorso giallo e nessun
+punteggio prima del percorso. La scheda START è una card del kit; i
+numeri dei passi sono pieni d'albicocca (`StepTitle` con `colour`, il
+numero scuro o chiaro dove si legge meglio, ≥ 4,5:1). «WHAT YOU DRAW» è
+fatto di card due per riga (`route/DrawKinds.tsx`): il quadratino col
+velo e l'icona a linea albicocca (matita, cuore, «T», immagini), il nome
+sotto; quella scelta ha il bordo albicocca, il velo e il quadratino pieno.
+Restano bottoni col loro nome, detti scelti come le pillole di prima. La
+forma scelta della griglia ha il bordo e il velo albicocca; la distanza
+sta in una card con − e + albicocca sul velo. «Draw route» resta giallo
+(il percorso), con un riflesso che lo attraversa ogni tanto mentre è
+acceso: non quando è spento, non con «Riduci movimento»; lo stesso
+pulsante di «Draw on the map» ce l'ha uguale. Sotto il percorso di un
+disegno agganciato alle strade, «Roads follow your drawing: N%» ha
+accanto un anello albicocca (`RingStat`) che si riempie fino al numero
+del motore; si legge una volta sola.

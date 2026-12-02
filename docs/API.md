@@ -2246,6 +2246,7 @@ servizio push di Expo. Tutti e due gli endpoint vogliono il token: senza,
   |---|---|---|---|
   | `follow_request` | qualcuno chiede di seguire | chi è chiesto | il profilo di chi chiede |
   | `follow_accepted` | una richiesta è accettata | chi aveva chiesto | il profilo di chi accetta |
+  | `new_follower` | qualcuno segue subito (TASK-459) | chi è seguito | il profilo di chi segue |
   | `reaction` | una reazione a un disegno (il super like con l'inizio del suo commento) | il proprietario | il disegno |
   | `comment` | un commento a un disegno, con il suo inizio | il proprietario | il disegno |
   | `tag` | un tag in un disegno | chi è taggato | il disegno |
@@ -2561,7 +2562,7 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
 | `GET /me/drawings` | le proprie corse con un disegno, dalla più recente | `200` `{ "drawings": [MyDrawing, …] }` |
 | `GET /users/{public_id}/drawings` | una pagina dei disegni di un profilo che chi chiede può vedere | `200` `DrawingsPage`, o `404 http_error` |
 | `GET /drawings/{id}` | un disegno intero | `200` `DrawingDetail`, o `404 http_error` |
-| `GET /drawings/{id}/photos/{n}` | una foto del disegno | `200` `image/jpeg`, o `404 http_error` |
+| `GET /drawings/{id}/photos/{n}` | una foto del disegno; `?size=thumb` la sua miniatura (TASK-503) | `200` `image/jpeg`, o `404 http_error` |
 
 - **Chi lo vede** (`visibility`, ADR-0170, scelta dell'utente):
   - `everyone`: ogni iscritto;
@@ -2674,6 +2675,16 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
   chi lo vede, un posto vuoto è `404` «This drawing has no photo here.».
   Da TASK-394 ogni foto ha anche `outfit_tags`, i capi segnati sopra
   («Outfit tags»): `[]` se non ce ne sono.
+- **La miniatura** (TASK-503): aggiungendo `&size=thumb` all'`url` la
+  risposta è la stessa foto col **lato corto di 360 px** (quanto serve a
+  una cella di una griglia da tre su un telefono a 3×), mai ingrandita: una
+  foto già così piccola è la sua miniatura. `size=full`, o niente, è la
+  foto intera; un altro valore è `422`. Stessa regola di chi la vede, stesso
+  `Cache-Control`. La miniatura si fa con la foto; per le foto tenute prima
+  di TASK-503 si fa la prima volta che è chiesta, una per richiesta e al
+  più due insieme sul server: chi chiede mentre altre due si fanno riceve
+  la foto intera, e la miniatura si fa a una richiesta dopo. Un'API di
+  prima ignora `size` e risponde la foto intera: l'app la mostra lo stesso.
 - **Cosa vedono gli altri** (ADR-0330, al posto del taglio dei 200 m di
   ADR-0114): la traccia pulita della corsa **intera, partenza e arrivo
   compresi**, tenuta così nel database; senza orari, senza pause, senza
@@ -2836,17 +2847,20 @@ tipi in `shared-types` (`PlanPostRequest`, `MyPlanPost`, `GymPlanPosted`,
   link pubblico e chat; non è in «My activities». Le rotte
   `/me/photo-posts` non la vedono.
 
-### Follow (TASK-211, ADR-0173)
+### Follow (TASK-211, ADR-0173; TASK-459, ADR-0370)
 
-Un iscritto ne cerca un altro per nome e gli chiede di seguirlo; l'altro
-accetta o rifiuta. **Conta solo una richiesta accettata**: nei numeri del
+Un iscritto ne cerca un altro per nome e gli chiede di seguirlo. Se
+l'altro tiene spento «Approve followers» (TASK-459) lo **segue subito**;
+acceso, l'altro accetta o rifiuta. **Conta solo una richiesta accettata**
+(o un follow subito): nei numeri del
 profilo, negli elenchi e per chi vedrà i disegni «Followers» (TASK-208).
 Tutti gli endpoint vogliono il token: senza, `401 not_signed_in`; senza
 database, `503 accounts_unavailable`. Tipi in `shared-types` (`Person`,
 `PeopleFound`, `PeoplePage`, `Follow`, `FollowState`,
 `PEOPLE_QUERY_MIN_LENGTH`, `PEOPLE_FOUND_MAX`, `PERSON_PHOTO_SIDE`), esempi
 in `fixtures/people.json`, `people-page.json`, `follow.json`; il codice in
-`follows.py`.
+`follows.py`. L'interruttore: `ApproveFollowersSwitch`,
+`fixtures/approve-followers.json`, `approve_followers.py`.
 
 | Endpoint | Cosa | Risposta |
 |---|---|---|
@@ -2859,6 +2873,8 @@ in `fixtures/people.json`, `people-page.json`, `follow.json`; il codice in
 | `GET /me/followers` | chi mi segue | `200` `PeoplePage` |
 | `DELETE /me/followers/{public_id}` | togliere qualcuno da chi mi segue | `204` |
 | `GET /me/following` | chi seguo | `200` `PeoplePage` |
+| `GET /me/approve-followers` | «Approve followers» | `200` `{ "approve_followers": bool }` |
+| `PUT /me/approve-followers` | accenderlo o spegnerlo | `200` `{ "approve_followers": bool }` |
 
 - **`Person`** è solo `public_id`, `username` e `photo`: la foto del
   profilo a **128 px** di lato (`PERSON_PHOTO_SIDE`, metà di quella di
@@ -2895,6 +2911,19 @@ in `fixtures/people.json`, `people-page.json`, `follow.json`; il codice in
   il `public_id` dell'ultimo della pagina.
 - **Cancellare un account** (`DELETE /me`) lo toglie da ogni elenco e da
   ogni numero, nei due versi.
+- **«Approve followers»** (`users.approve_followers`, TASK-459, ADR-0370):
+  **spento all'inizio**; la migrazione 0091 lo accende per gli account
+  che avevano già un disegno «Followers». Spento, `POST
+  /users/{public_id}/follow` scrive subito il follow e risponde
+  `following`, e chi è seguito riceve `new_follower` (push, campanella,
+  email delle novità: «ada started following you.»); acceso, `requested`
+  e `follow_request`, come prima. Una richiesta rimasta in attesa verso
+  un account ora aperto diventa un follow quando chi l'aveva fatta chiede
+  di nuovo. Il corpo del `PUT` è solo `{ "approve_followers": bool }`
+  (altro: `422`). **Spegnerlo accetta le richieste in attesa**, e
+  ciascuno che aveva chiesto riceve `follow_accepted` come dopo un sì a
+  mano; le rifiutate prima non tornano. Accenderlo non toglie nessun
+  follow. Un'API precedente risponde `404` a `/me/approve-followers`.
 - **Un'API precedente** non ha questi endpoint (`404 http_error`; `GET
   /users` senza id è `404` anche lui) e il suo `PublicProfile` non ha
   `followers`, `following` né `follow`.
@@ -4295,6 +4324,25 @@ del 2026-11-10).
   in `packages/shared-types/src/skiDays.ts` (`SkiDayPart`,
   `SkiDayWithParts`) e `skiSeason.ts`.
 
+### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
+
+La pagina «Uscite» della modalità di Sci di fondo, Scialpinismo e Alpinismo:
+solo le proprie attività, solo numeri che l'API tiene già. Nessuna tabella
+nuova, nessuna migrazione.
+
+- **`GET /me/sport-outings?activity=…&from=YYYY-MM-DD&to=YYYY-MM-DD`**, con
+  il token: le proprie attività di `activity` (`xc_skiing`, `ski_touring`,
+  `alpinism`) iniziate fra i due giorni (UTC, compresi), la più recente per
+  prima (`sport-outings.json`). Di ognuna: `id` (la chiave, come `id` del
+  calendario), `started_at`, `distance_m`, `duration_s` (pause escluse),
+  `climb_m` (il dislivello contato dall'API, TASK-324; null senza quote),
+  `top_m` (il punto più alto del profilo mandato dal telefono in
+  `run_stats`; null senza), `title`, `place`. `422` per un altro sport, se
+  `to` viene prima di `from`, o per più di 400 giorni.
+- **Il codice:** `sport_outings.py`; tipi in
+  `packages/shared-types/src/sportOutings.ts`. Le somme della stagione e i
+  record li fa l'app (`sportmode/outingStats.ts`).
+
 ### Flying sites (TASK-493 parte A, ADR-0400)
 
 I decolli e gli atterraggi del volo libero, per la mappa dei decolli. Sono
@@ -4839,6 +4887,35 @@ Tipi in `shared-types` (`PostLink`, `PostLinksSwitch`, `POST_LINK_PAGE`, e
   solo allora. Un'app di prima ignora il campo; un'API di prima non lo ha
   (nessun link).
 
+### Track photos (TASK-525 parte A, ADR-0422)
+
+La foto con la linea gialla sopra, da condividere fuori dall'app: la fa il
+telefono di chi la condivide, con la linea, lo `username` dell'autore, la
+distanza e il tempo che il disegno già mostra. **Il server non riceve
+niente della foto**: tiene solo il consenso dell'autore. Tipi in
+`shared-types` (`TrackPhotosSwitch` e `track_photo` nei disegni); il codice
+in `track_photos.py`, la condizione in `drawings.TRACK_PHOTO_SQL`, la
+migrazione `0092_track_photos.sql` (`DATABASE.md`).
+
+| Endpoint | Account | Cosa | Risposta |
+|---|---|---|---|
+| `GET /me/track-photos` | sì | «Photos of my activities» | `200` `{ "track_photos": true }` |
+| `PUT /me/track-photos` | sì | lo accende o lo spegne, corpo `{ "track_photos": false }` | `200` lo stesso corpo, `422` |
+
+- **«Photos of my activities»** (`users.track_photos`) è **acceso
+  all'inizio**, anche per gli account di prima (scelta dell'utente del
+  2026-11-29). È un interruttore a sé: «Links to my posts» non lo tocca.
+- **`track_photo`** è in tutto quello che un iscritto vede di un disegno
+  (`GET /feed`, `GET /users/{id}/drawings`, `GET /drawings/{id}`, la
+  ricerca, i concorsi, i gruppi): vero quando il disegno ha una linea, non
+  è nascosto e il suo autore, non nascosto, lascia l'interruttore acceso.
+  Vale per **«Everyone» e per «Followers»**: chi vede il disegno lo decide
+  la regola di ogni elenco, non questo campo. L'app offre la foto sul
+  disegno di un altro solo allora; sul proprio, sempre.
+- **Compatibilità**: un campo in più, `false` di default. Un'app di prima
+  lo ignora; un'API di prima non lo ha (l'app non offre la foto sui
+  disegni degli altri).
+
 ### Shape game (TASK-296, ADR-0255)
 
 Il gioco delle forme, parte A: che cosa vale una corsa salvata e le forme
@@ -5216,6 +5293,64 @@ accounts_unavailable`. Tipi in `shared-types` (`GroupRunRequest`,
   risposte se ne vanno con l'account (`ON DELETE CASCADE`).
 - **Un'API precedente** non ha questi endpoint (`404 http_error`): l'app
   non mostra la fila né il bottone.
+
+#### Le uscite di un gruppo (TASK-495 parte C1, ADR-0402 precisazione C)
+
+Un'uscita è una corsa di gruppo con il gruppo accanto (`GRUPPI.md` §6).
+Tipi in `shared-types` (`GroupOutingRequest`, `GroupOuting`,
+`GroupOutingDetail`, `GroupOutingsPage`, `GroupOutings`,
+`GroupOutingVisibility`, `GROUP_OUTING_DESTINATION_MAX`), esempi in
+`fixtures/group-outing-request.json`, `group-outing.json`,
+`group-outings.json`.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /group-runs` con `group_id` | un'uscita con un percorso: il corpo di sempre più `group_id` | `201` `GroupOutingDetail` |
+| `POST /group-runs` (`GroupOutingRequest`) | un'uscita senza percorso | `201` `GroupOutingDetail` |
+| `GET /groups/{id}/outings` | «Next outings» e «Past outings» della pagina del gruppo | `200` `GroupOutings` |
+| `GET /group-runs?outings=true`, `GET /users/{public_id}/group-runs?outings=true` | la fila e il profilo con le uscite | `200` |
+
+- **Le crea un membro**: chi non è nel gruppo, o è lontano dal suo admin
+  (blocco, nascosto), riceve `404` «No group with this id.», come per un
+  gruppo che non c'è.
+- **Per chi**: `visibility` `group` (solo i membri) o, in un gruppo
+  Public, `everyone`. `group` senza gruppo: `422` «Only an outing of a
+  group is for its members.»; `followers` con un gruppo, o `everyone` in
+  un gruppo che non è Public: `422` «An outing of a group is for its
+  members, or for everyone in a public group.».
+- **Senza percorso** (`GroupOutingRequest`): `group_id`, `activity` (uno
+  sport registrato all'aperto, non `gym` né `stretching`: altrimenti `422`
+  «An outing without a route is of one of the app's sports, done
+  outdoors.»), `meeting_point` `(lat, lon)` scelto sulla mappa,
+  `destination` (una riga di al più 80, filtrata come i testi: `422` ««Destination»
+  is one line of 80 characters at most.» o `comment_rejected`), e i campi
+  di sempre (`title`, `starts_at`, `meeting_note`, `description`). La
+  città è quella del gruppo; nella risposta `points` e `preview` sono
+  vuoti, `distance_m`, `route_m` e `similarity` `null`, `start` il ritrovo.
+- **Nella risposta**, per ogni corsa di gruppo: `group_id`, `group_name`
+  e `destination` (`null` senza gruppo, o con un percorso).
+- **Chi la vede**: l'organizzatore; gli altri se non è nascosta, nessun
+  blocco sta fra loro e l'organizzatore né l'admin del gruppo, e sono nel
+  gruppo, o è `everyone` e il gruppo è Public e non nascosto. Un gruppo
+  che smette di essere Public riporta le sue uscite `everyone` ai soli
+  membri. Chi non la vede: `404` come sempre, anche per «I'm going».
+- **La push `group_outing_new`** ai membri, non a chi la crea né a chi ha
+  messo «Mute» sul gruppo; `data` `{ kind, group_run_id }`, testo
+  «{name} planned a new outing in {group}: {title}» (da approvare
+  dall'utente). Non entra nell'email del giorno.
+- **Annullare**: l'organizzatore, oppure l'admin o un co-admin del gruppo;
+  chi va riceve `group_run_cancelled`, e anche l'organizzatore quando
+  l'ha annullata un altro. Cambiare resta dell'organizzatore.
+  `destination` in `PUT /group-runs/{id}` serve per un'uscita senza
+  percorso e non è ammessa per le altre (`422`).
+- **Chi esce dal gruppo o è rimosso**: le sue uscite in arrivo lì si
+  annullano, con `group_run_cancelled` a chi va. Un gruppo cancellato
+  porta via le sue uscite.
+- **La fila del Feed** prende anche le uscite in arrivo dei miei gruppi,
+  ovunque siano.
+- **Un'app di prima** (senza `outings=true`) non legge un'uscita senza
+  percorso né una dei soli membri: la fila e il profilo le lasciano fuori.
+  `GET /group-runs/{id}` le risponde comunque.
 
 ### Groups (TASK-495, ADR-0402)
 

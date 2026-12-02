@@ -1821,8 +1821,8 @@ export const IT: Table = {
     "Hai bloccato {user}. Puoi sbloccarlo da Persone bloccate nelle Impostazioni.",
 
   // src/settings/NotificationsSetting.tsx, notificationFields.ts (TASK-262: push sent)
-  "Push notifications tell you at once about follow requests, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.":
-    "Le notifiche push ti avvisano subito di richieste di follow, reazioni, commenti e tag. Le Notifiche email mandano le stesse novità in una email al giorno al massimo. Email quando sono via: una email se non apri MuW per 2 settimane.",
+  "Push notifications tell you at once about follow requests, new followers, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.":
+    "Le notifiche push ti avvisano subito di richieste di follow, nuovi follower, reazioni, commenti e tag. Le Notifiche email mandano le stesse novità in una email al giorno al massimo. Email quando sono via: una email se non apri MuW per 2 settimane.",
   "Push notifications are off. Tap to turn them on.":
     "Le notifiche push sono spente. Tocca per accenderle.",
   "Notifications are off for MuW on this phone. Allow them in Settings to turn this on.":
@@ -2956,6 +2956,16 @@ export const IT: Table = {
   "Weather unavailable right now.": "Meteo non disponibile in questo momento.",
   "Older forecast: MET Norway is not answering.":
     "Previsione meno recente: MET Norway non risponde.",
+  // src/sportSigns/WeatherIcon.tsx (TASK-510 part C): the sky of an hour,
+  // read by VoiceOver in place of its emoji («Snow» is above)
+  "Clear@@weather": "Sereno",
+  "Partly cloudy": "Poco nuvoloso",
+  Cloudy: "Nuvoloso",
+  "Light rain": "Pioviggine",
+  Rain: "Pioggia",
+  Sleet: "Nevischio",
+  Thunder: "Temporale",
+  Fog: "Nebbia",
   "Weather: MET Norway (CC BY 4.0) · Resorts: OpenSkiMap.org, © OpenStreetMap contributors":
     "Meteo: MET Norway (CC BY 4.0) · Stazioni: OpenSkiMap.org, © i contributori di OpenStreetMap",
   // src/ski/DayResort.tsx, DayChoices.tsx, SkiDayLine.tsx, screens/SnowFinishCard.tsx
@@ -4120,6 +4130,36 @@ export const IT: Table = {
   "This flight · Average · Best": "Questo volo · Media · Migliore",
   "Full analysis for flights recorded from this version or imported from IGC":
     "Analisi completa per i voli registrati da questa versione o importati da IGC",
+  // src/runTiles/ (TASK-528 part A: approved by the user on 2026-12-01)
+  "Small tile": "Piccolo",
+  "Medium tile": "Medio",
+  "Large tile": "Grande",
+  "Edit tiles": "Modifica riquadri",
+  "Hold to edit the tiles.": "Tieni premuto per modificare i riquadri.",
+  "{name}: nothing yet": "{name}: ancora niente",
+  "Heart rate · zone {n}": "Battito · zona {n}",
+  Color: "Colore",
+  "Drag a tile to move it. Tap it to change its size and color.":
+    "Trascina un riquadro per spostarlo. Toccalo per cambiarne dimensione e colore.",
+  Aurora: "Aurora",
+  Sunset: "Tramonto",
+  Ocean: "Oceano",
+  Lime: "Lime",
+  Mono: "Mono",
+  "Color {n}": "Colore {n}",
+  "Add {name}": "Aggiungi {name}",
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
+  "Your page, your numbers": "La tua pagina, i tuoi numeri",
+  "Hold any tile to edit the page: add, remove and resize the tiles.":
+    "Tieni premuto un riquadro per modificare la pagina: aggiungi, togli e ridimensiona i riquadri.",
+  "Move and color": "Sposta e colora",
+  "While editing, drag a tile to move it. Tap it to change its size and color.":
+    "Mentre modifichi, trascina un riquadro per spostarlo. Toccalo per cambiarne dimensione e colore.",
+  Themes: "Temi",
+  "Pick a theme to color every tile at once. Each sport keeps its own page.":
+    "Scegli un tema per colorare tutti i riquadri insieme. Ogni sport tiene la sua pagina.",
+  "{n} of {total}": "{n} di {total}",
+  "Next tip": "Avanti",
   // src/sportmode/ (TASK-526 part A: the «Outings» mode, approved by the user on 2026-11-29 and 2026-12-01)
   Outings: "Uscite",
   "Record your outing": "Registra l'uscita",

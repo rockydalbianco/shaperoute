@@ -224,6 +224,38 @@ export type Shade = {
     readonly feed: string;
     readonly messages: string;
   };
+  /**
+   * Three more hues, as the icons of the iPhone's «Settings» (TASK-523 part
+   * E, ADR-0417; the user's «Sì, rosso arancio blu», 2026-12-01): a red for
+   * the heart of «Favorites», an orange for the follow requests, a blue for
+   * the followers. Where a section's colour would go (a filled square, a
+   * veiled counter), with the same rules: 3:1 at least on `background`,
+   * `surface`, `surfaceRaised`, `border` and on their own veil in every tone,
+   * the 4.5:1 of words in the dark tone (`hueContrast.test.ts`). None is the
+   * route's yellow, a warning, an error or the calories' red.
+   */
+  readonly hue: {
+    readonly red: string;
+    readonly orange: string;
+    readonly blue: string;
+  };
+  /**
+   * The weather's line signs (TASK-510 part C, the user's «Un colore per
+   * tipo», 2026-12-01): an amber for the sun (not the route's yellow), a
+   * light grey for the clouds and the moon, a light blue for rain and
+   * drizzle, an ice white for snow and sleet (a steel blue in the light
+   * tone, where white would not show), a violet for thunder, a grey for fog.
+   * Never the only sign: each sky has its own shape. 3:1 at least on
+   * `surface` and `surfaceRaised` in every tone (`palettes.test.ts`).
+   */
+  readonly weather: {
+    readonly sun: string;
+    readonly cloud: string;
+    readonly rain: string;
+    readonly snow: string;
+    readonly thunder: string;
+    readonly fog: string;
+  };
 
   readonly map: {
     readonly background: string;
@@ -314,6 +346,15 @@ export const SHADES: Readonly<
         feed: "#E3C596",
         messages: "#4FD08A",
       },
+      hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
+      weather: {
+        sun: "#FFB547",
+        cloud: "#C9C4BB",
+        rain: "#5CC8FF",
+        snow: "#E3F1FF",
+        thunder: "#B892FF",
+        fog: "#A39C92",
+      },
       map: {
         background: "#100F0C",
         water: "#101F29",
@@ -371,6 +412,15 @@ export const SHADES: Readonly<
         explore: "#6EDBFF",
         feed: "#EED9B5",
         messages: "#7BE3AA",
+      },
+      hue: { red: "#FFA8A3", orange: "#FFC27A", blue: "#9CCBFF" },
+      weather: {
+        sun: "#FFC266",
+        cloud: "#DAD6CF",
+        rain: "#7DD6FF",
+        snow: "#EEF7FF",
+        thunder: "#CDB3FF",
+        fog: "#C2BCB2",
       },
       map: {
         background: "#2B2925",
@@ -432,6 +482,15 @@ export const SHADES: Readonly<
         feed: "#5E4712",
         messages: "#095428",
       },
+      hue: { red: "#8E1A14", orange: "#7A3D00", blue: "#0A3F8A" },
+      weather: {
+        sun: "#7A4F00",
+        cloud: "#4A4640",
+        rain: "#005A7A",
+        snow: "#2F5F80",
+        thunder: "#5B34A0",
+        fog: "#55504A",
+      },
       map: {
         background: "#DAD7CF",
         water: "#9CC2D8",
@@ -489,6 +548,15 @@ export const SHADES: Readonly<
         explore: "#007DAB",
         feed: "#9A6F21",
         messages: "#168649",
+      },
+      hue: { red: "#D42A20", orange: "#B85400", blue: "#0062CC" },
+      weather: {
+        sun: "#9A5B00",
+        cloud: "#5C564F",
+        rain: "#00739E",
+        snow: "#3E6F96",
+        thunder: "#7240C0",
+        fog: "#68625A",
       },
       map: {
         background: "#F5F4F0",
@@ -1039,3 +1107,102 @@ export const qrCode = {
   dark: "#000000",
   light: "#FFFFFF",
 } as const;
+
+/**
+ * The tiles of the run's «Data» page (TASK-528, ADR-0424): each a dark
+ * glass tinted with its own colour, its number in white and its name in
+ * the colour, so the page reads in the sun in either tone. The colours a
+ * tile can take, by name; a theme is an order of them, the first tile
+ * taking the first. No brand yellow: that is the route's (ADR-0046); the
+ * calories keep their red (`energyOnScrim`, TASK-424 part C3).
+ */
+export const runTileSwatch = {
+  violet: "#A78BFA",
+  teal: "#2DD4BF",
+  pink: "#F472B6",
+  sky: "#38BDF8",
+  lime: "#A3E635",
+  indigo: "#818CF8",
+  coral: "#FB7185",
+  magenta: "#E879F9",
+  peach: "#FDBA74",
+  mint: "#6EE7B7",
+  blue: "#60A5FA",
+  cyan: "#22D3EE",
+  green: "#4ADE80",
+  red: FIXED.energyOnScrim,
+  silver: "#D4D4D8",
+  white: "#FFFFFF",
+} as const;
+
+export type RunTileSwatch = keyof typeof runTileSwatch;
+
+/** The themes of the tiles, by name: the colours in the order the tiles
+ * take them, again from the first after the last. */
+export const runTileThemes = {
+  aurora: ["violet", "teal", "pink", "sky", "lime", "indigo"],
+  sunset: ["coral", "magenta", "peach", "pink", "violet", "red"],
+  ocean: ["sky", "teal", "indigo", "mint", "blue", "cyan"],
+  lime: ["lime", "green", "mint", "teal", "cyan", "lime"],
+  mono: ["white", "silver"],
+} as const satisfies Record<string, readonly RunTileSwatch[]>;
+
+export type RunTileTheme = keyof typeof runTileThemes;
+
+/** The dark under every tile's tint: the app's dark, as `scrim`. */
+const RUN_TILE_BASE = FIXED.scrim;
+/** How much of its colour a tile's face takes over the dark. */
+export const RUN_TILE_TINT = 0.3;
+
+/** The colours of one tile. */
+export type RunTileFace = {
+  /** The face: the colour at `RUN_TILE_TINT` over the dark, opaque. */
+  fill: string;
+  /** The edge all round: the colour, half seen. */
+  rim: string;
+  /** The light caught by the top edge, as the glass of TASK-469. */
+  rimTop: string;
+  /** The tile's name: its colour, lighter where it would not read. */
+  label: string;
+  /** The number: white. */
+  value: string;
+};
+
+/** `a` and `b` mixed, `share` of `a`, as `#RRGGBB`. */
+function blendHex(a: string, b: string, share: number): string {
+  return `#${[1, 3, 5]
+    .map((at) =>
+      Math.round(
+        parseInt(a.slice(at, at + 2), 16) * share +
+          parseInt(b.slice(at, at + 2), 16) * (1 - share),
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase()}`;
+}
+
+/** The contrast of two opaque colours, as WCAG counts it. */
+export function contrastOf(a: string, b: string): number {
+  const [light, dark] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** A tile's colours for `swatch`. Its name keeps 4.5:1 on the face: a
+ * colour too dark for it is taken towards white, a tenth at a time. */
+export function runTileFaceOf(swatch: RunTileSwatch): RunTileFace {
+  const hue = runTileSwatch[swatch];
+  const fill = blendHex(hue, RUN_TILE_BASE, RUN_TILE_TINT);
+  let label: string = hue;
+  for (let lift = 0.1; contrastOf(label, fill) < 4.5 && lift <= 1; lift += 0.1) {
+    label = blendHex("#FFFFFF", hue, lift);
+  }
+  return {
+    fill,
+    rim: `${hue}${alphaHex(0.5)}`,
+    rimTop: `#FFFFFF${alphaHex(0.22)}`,
+    label,
+    value: "#FFFFFF",
+  };
+}

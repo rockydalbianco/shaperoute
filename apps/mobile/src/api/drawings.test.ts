@@ -15,6 +15,7 @@ import {
   descriptionOf,
   type DrawingChoice,
   drawingPhotoSource,
+  drawingThumbSource,
   drawingProblem,
   fetchDrawing,
   fetchMyDrawing,
@@ -204,6 +205,19 @@ test("a photo on the API is shown from its address, with the token", () => {
     uri: `http://api${photo.url}`,
     headers: AUTH,
   });
+});
+
+test("its thumbnail is the same address with size=thumb (TASK-503)", () => {
+  const photo = MY_DETAILS.photos?.[0] as DrawingPhoto;
+  expect(photo.url).toContain("?v=");
+  expect(drawingThumbSource(URL, TOKEN, photo)).toEqual({
+    uri: `http://api${photo.url}&size=thumb`,
+    headers: AUTH,
+  });
+  // An address without its version still gets a query of its own.
+  expect(
+    drawingThumbSource(URL, TOKEN, { ...photo, url: "/drawings/d/photos/1" }).uri,
+  ).toBe("http://api/drawings/d/photos/1?size=thumb");
 });
 
 test("the runs with a title or public come as a list", async () => {

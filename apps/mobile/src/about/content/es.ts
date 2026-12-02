@@ -58,6 +58,15 @@ const help: AboutDocument = {
           ],
         },
         "«Correr sin ruta» registra tu carrera igualmente, sin ninguna forma que seguir.",
+        "En «Datos», deslizando a la izquierda desde el mapa, cada número de la carrera es un mosaico de color:",
+        {
+          bullets: [
+            "Mantén pulsado un mosaico, o toca «Editar mosaicos», para cambiar la página.",
+            "Arrastra un mosaico para moverlo. Tócalo para hacerlo pequeño, mediano o grande y cambiar su color; «−» lo quita.",
+            "«Añadir» recupera un mosaico quitado; «Restablecer» deja la página como estaba.",
+            "Un tema colorea todos los mosaicos a la vez: Aurora, Atardecer, Océano, Lima o Mono. Cada deporte guarda su propia página, en tu teléfono.",
+          ],
+        },
         "Una ruta es una sugerencia hecha con datos del mapa: mantén la vista en la calle y respeta las normas de tráfico.",
       ],
     },

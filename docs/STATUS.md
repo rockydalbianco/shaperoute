@@ -39,6 +39,9 @@ fare quando capita; i task con solo quella prova sono chiusi.
 di Coach e di un post aperto con la sua mappa.
 **TASK-500** (chiuso): dopo l'OTA, sull'iPhone, una corsa vera col telefono
 bloccato e l'apertura: nessun blocco di ~1,7 s dopo l'animazione intera.
+**TASK-459** (chiuso): dopo l'OTA, sul telefono, con «Approve followers»
+spento un altro account segue subito e arriva «… ha iniziato a seguirti.»;
+acceso, la richiesta come prima.
 **TASK-410** (chiuso): la prima corsa vera col meteo sul server (una
 query in sola lettura dell'utente, `tasks/TASK-410.md`) e, dopo l'OTA,
 la card «Weather» sul telefono.
@@ -48,6 +51,11 @@ la card «Weather» sul telefono.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-528 — La pagina «Data» della corsa a riquadri colorati** · ADR-0424;
+  0, A (riquadri) e C (guida) in `main` il 2026-12-02 (#1780, #1788); OTA
+  dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)
+  nella bozza #1798, da unire al taglio nativo. File: `useFreeRun.ts`,
+  `RunDashboard.tsx`, `modules/live-activity/**` (#1798) · `tasks/TASK-528.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo
@@ -247,11 +255,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   fra quelle venute bene in città, dal catalogo di «Explore»; a piedi e in
   bici, motore non toccato. Poi A (la scelta, file nuovi) e B (la
   pastiglia, dopo TASK-449 A). File: — · `tasks/TASK-448.md`
-- **TASK-510 — Emoji al posto delle icone, secondo giro** · parte 0
-  chiusa il 2026-11-28 (cinque scelte dell'utente, foglio di 78 segni
-  approvato): sport, palestra, profilo, lucchetto, meteo, gruppi,
-  attrezzatura e righe di «Settings» a linea; i premi restano a colori.
-  Cinque PR, una per zona. File: — · `tasks/TASK-510.md`
+- **TASK-510 — Emoji al posto delle icone, secondo giro** · A (sport), B
+  e B2 (palestra, profilo, piano) in `main`; C (meteo coi colori per tipo,
+  pioggia e vento) #1766 pronta. In attesa: D (gruppi dopo 495 C2,
+  attrezzatura dopo 486) ed E (righe di «Settings» dopo 523 C1 e 459 B).
+  File: #1766 · `tasks/TASK-510.md`
 - **TASK-525 — La traccia gialla sopra una foto** (ADR-0422) · in coda
   dopo i filoni, parte 0 fatta il 2026-11-29 (tre scelte dell'utente:
   anche i post «Followers» degli amici, un interruttore per dire di no,

@@ -94,12 +94,13 @@ test("the drawings first; the photos only once «Photos» is touched", async () 
   expect(fetchFn).toHaveBeenCalledTimes(1);
 });
 
-test("each photo is read with the token, and opens its drawing", async () => {
+test("each photo is read with the token as its thumbnail, and opens its drawing", async () => {
   const { open } = await show(answers(page(PAGE.photos)));
   await fireEvent.press(screen.getByRole("tab", { name: "Photos" }));
   const [cell] = await screen.findAllByTestId("photo-cell");
   expect(screen.getAllByTestId("photo-image")[0]).toHaveProp("source", {
-    uri: `${URL}${FIRST.url}`,
+    // The cell's thumbnail, not the photo at 1080 px (TASK-503).
+    uri: `${URL}${FIRST.url}&size=thumb`,
     headers: { Authorization: `Bearer ${TOKEN}` },
   });
   expect(cell).toHaveProp(

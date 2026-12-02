@@ -274,6 +274,20 @@ export function drawingPhotoSource(
   };
 }
 
+/** The same photo as its thumbnail, the shorter side 360 px, for a cell of
+ * a grid (TASK-503): `size=thumb` on its address. An API older than the
+ * thumbnails ignores it and answers the photo itself. */
+export function drawingThumbSource(
+  baseUrl: string,
+  token: string,
+  photo: DrawingPhoto,
+  key: string | null = apiKey(),
+): { uri: string; headers: Record<string, string> } {
+  const whole = drawingPhotoSource(baseUrl, token, photo, key);
+  const joiner = photo.url.includes("?") ? "&" : "?";
+  return { ...whole, uri: `${whole.uri}${joiner}size=thumb` };
+}
+
 /**
  * GET /me/drawings: the runs with a title or made public. An API older
  * than TASK-117 has no such endpoint and says 404: none, there.

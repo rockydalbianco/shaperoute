@@ -1501,6 +1501,15 @@ interface DrawingFields {
    * then, on one's own post too. Missing from an API before it: no link.
    */
   linkable?: boolean;
+  /**
+   * Other members who see the drawing may make a photo with its line, its
+   * owner's username, the distance and the time, and share it outside the
+   * app (TASK-525 part A, ADR-0422): it has a line, it is not hidden, and
+   * its owner leaves «Photos of my activities» on. The app offers it on
+   * another's post only then; on one's own, always. Missing from an API
+   * before it: not offered on another's post.
+   */
+  track_photo?: boolean;
 }
 
 /** One drawing of GET /users/{public_id}/drawings. */
@@ -3146,6 +3155,16 @@ export interface PostLink {
  */
 export interface PostLinksSwitch {
   post_links: boolean;
+}
+
+/**
+ * GET and PUT /me/track-photos: «Photos of my activities» (TASK-525 part A,
+ * ADR-0422), on from the start. Off, no other member is offered a photo with
+ * the line of the account's drawings: none of them is `track_photo`. The
+ * photo is made on the phone and never reaches the server.
+ */
+export interface TrackPhotosSwitch {
+  track_photos: boolean;
 }
 
 // --- A post in a private message (TASK-455, ADR-0382) ---

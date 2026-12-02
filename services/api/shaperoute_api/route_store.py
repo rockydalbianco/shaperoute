@@ -198,6 +198,10 @@ SAME_ROUTES_AS: dict[str, str] = {
     # them are kept apart (`kept_engine`, PEN_LETTERS_3).
     "09d89aaba640": "71c18b07221b",  # every route but a swim
     "d92a2a5f3401": "be0cdba04cc4",  # the swims
+    # TASK-447: the shapes that weigh their whiskers look for a clean route
+    # (ADR-0368). Runs, walks and rides are drawn anew (no line for them);
+    # the swims draw the same, and the paddling keeps its fingerprint.
+    "ad566e4cc2c6": "d92a2a5f3401",  # the swims
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

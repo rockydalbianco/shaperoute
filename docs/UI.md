@@ -56,6 +56,8 @@ ciano di «Start here».
 | `badge`, `onBadge` | `#E02D2D`, `#FFFFFF` | qualcuno aspetta una risposta: il numero delle richieste di follow sul pulsante di «Profile» e il pallino di «Requests» (TASK-239, rosso per scelta dell'utente); il numero è bianco, 4,6:1 |
 | `energy` | `#FF6363` (scuro, fino a `#FFA3A3` al passo più chiaro); `#8F1216`–`#B71C1C` nel tono chiaro | le calorie, ovunque si vedano: riquadri della corsa e della neve, piscina, palestra, la riga del post e dell'attività, i riquadri e le righe della pagina del post (TASK-424 parte C3, scelta dell'utente del 2026-11-10: «segnate con colore rosso in tutte»); almeno 4,5:1 su `background`, `surface` e `surfaceRaised` a ogni passo. Sul giallo della palestra `energyOnAccent` `#8F1216` (6,3:1), sopra una foto `energyOnScrim` `#FF6363` (6,8:1 sul velo) |
 | `food` | `#4FD08A` (scuro, fino a `#7BE3AA` al passo più chiaro); `#095428`–`#0F6B35` nel tono chiaro | quello che si è mangiato, in «Nutrition»: il suo anello, le sue colonne della settimana e il puntino accanto al suo numero, vicino al rosso di `energy` per quello che si è consumato (TASK-489 parte H, scelta dell'utente del 2026-11-26: «rosso e verde»); almeno 4,5:1 su `background`, `surface` e `surfaceRaised` a ogni passo e 3:1 su `border`, la traccia dell'anello (`theme/foodContrast.test.ts`). Mai l'unico segno: ogni anello ha la sua etichetta e il suo numero |
+| `protein`, `carbs`, `fat` | `#6FA8FF`, `#B892FF`, `#FF8AC4` nel tono scuro; `#0F3F8F`–`#1A4FA8`, `#4B2696`–`#5A2FB0`, `#86174F`–`#9E1C5E` nel tono chiaro | proteine, carboidrati e grassi in «Nutrition»: gli anelli di una ricetta e le barre del diario (TASK-489 parte L, scelta dell'utente del 2026-11-27: «Sì, stessi colori»). Non sono il giallo del percorso né il rosso e il verde di consumate e mangiate; almeno 4,5:1 su `background`, `surface` e `surfaceRaised` e 3:1 su `border` a ogni passo (`theme/macroContrast.test.ts`). Mai l'unico segno: ogni anello e ogni barra ha nome e numero |
+| `dish.amber`, `.tomato`, `.leaf`, `.sea`, `.plum`, `.sand` | scuro `#8A5A00`, `#A8321F`, `#2E6B2A`, `#1F5F7A`, `#6A3585`, `#6B5A3A`; chiaro `#F5C453`, `#F59A80`, `#A3D683`, `#84C8E6`, `#CDA3E8`, `#DDC59A` (un po' più chiare al passo più luminoso) | le tinte delle schede e delle copertine delle ricette (TASK-489 parte L; rese più vive il 2026-12-02 su richiesta dell'utente). Il testo ci sta sopra nel suo colore (`text`) con almeno 4,5:1 su ognuna, in ogni tono e a ogni passo (`theme/macroContrast.test.ts`); le etichette sulla tinta hanno sotto un velo del colore della pagina, che il contrasto lo aumenta soltanto |
 | `scrim`, `onScrim` | `#0B0A08`, `#FFFFFF` | il buio del tour (TASK-266) e il velo sotto le parole sulle foto (`Scrim`, TASK-339); il bordo della luce |
 | `startHere` | `#4DD2FF` | il segnaposto «Start here» (ADR-0040) |
 | `you` | `#3D9BFF` | chi corre sulla mappa: l'anello della freccia e il suo cono su «Compass» e «Map» (TASK-519); il disegno e la linea della pagina aperta della corsa (TASK-431); nel tono chiaro `#1565C0` |
@@ -6045,6 +6047,43 @@ qui esce dal telefono.
   nell'elenco con «from Apple Health». In fondo «Stop using Apple Health».
   Mentre Salute risponde «Used (est.)» è «—». Gli allenamenti delle altre
   app non entrano in «My activities».
+- **Le ricette** (parte L, ADR-0397 precisazione 7): la terza vista,
+  «Diary | My plan | **Recipes**». Dodici piatti di casa scritti da MuW, in
+  tre gruppi («Breakfast», «Lunch and dinner», «Snacks»), a schede su due
+  colonne (la prima di un gruppo dispari è larga). Ogni scheda ha la tinta
+  del suo piatto (`dish`), la sua figura su un piattino tondo (una figura
+  come quelle dei pasti: niente foto), il nome, le **kcal a porzione in
+  grande** con sotto «Per serving (est.)», e due etichette: «2 servings» e
+  «20 min». Le schede entrano in cascata. In fondo: «Home recipes written
+  by MuW, not by a chef.», le due frasi per chef e per supermercati e
+  negozi di spesa online, e un solo tasto **«Write to MuW»**, che apre la
+  posta del telefono verso `hello@getmuw.app` con l'oggetto «Working with
+  MuW»: MuW non manda niente da sola e le frasi non promettono niente.
+- **La scheda di una ricetta**: copertina nella tinta del piatto con la
+  figura grande, il nome e i tempi in etichette («Preparation: 5 min»,
+  «Cooking: 15 min»; un piatto non cotto ha solo la prima); scorre via
+  col resto della scheda. Sotto, in un
+  riquadro, «Per serving (est.)» con le kcal che contano fino al valore e
+  **tre anelli** (carboidrati, grassi, proteine nei colori `carbs`, `fat`,
+  `protein`), ognuno con la sua percentuale dell'energia, il nome e i
+  grammi: il colore non è mai l'unico segno. Poi «Servings» con − e +
+  (da 1 a 12; dicono solo per quanti si legge l'elenco), «Ingredients»,
+  «How to make it» con un passo per scheda, la riga su sale, erbe e
+  spezie e quella sulle allergie. **«Add to diary»** chiede «Which meal?»
+  e scrive nel giorno di oggi; **«Add to my plan»** chiede anche «Which
+  day?». Tutti e due scrivono gli ingredienti di **una porzione**, uno per
+  riga, come cibi normali, e poi dicono «Added».
+- **Cambiare la ricetta**: ogni ingrediente ha − e + sui grammi (un grammo
+  sotto i 20, cinque sotto i 100, dieci sopra); toccando il nome si apre
+  il campo «Grams» con «Save» e «Remove» (l'ultimo ingrediente non si
+  toglie). «Add an ingredient» apre il foglio dei cibi del diario, col suo
+  titolo. Ogni modifica è salvata subito sul telefono: compare «Changed by
+  you» e sotto l'elenco «Back to MuW's recipe». È la versione cambiata che
+  va nel diario e nel piano. **«Cook step by step»** mostra un passo alla
+  volta a tutto schermo, «Step 1 of 4», con «Back», «Next» e alla fine
+  «Done».
+- Un tasto che non si può premere si vede spento nella scritta, non nel
+  bordo: `Tap` mette la sua opacità sopra quella del tasto.
 - I pulsanti sono quelli neutri dell'app, mai gialli; i numeri non hanno il
   separatore delle migliaia.
 

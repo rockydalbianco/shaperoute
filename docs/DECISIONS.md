@@ -630,7 +630,7 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 8 — Il controllo del peso (TASK-489 K1): pesate, obiettivo e tappe dell'account e non del telefono, l'ultima pesata diventa il peso del corpo da quel giorno, obiettivo mai sotto un BMI di 18,5 né prima dei 18 anni, congratulazioni per le tappe dell'utente e la costanza, mai per la velocità · 2026-11-27 · Attiva
 - ADR-0340, precisazione E — Il meteo del post: MET Norway chiesto dal server al salvataggio, entro 3 ore dalla fine, col punto di partenza a ~1 km; neve esclusa; chiesto una volta · 2026-11-27 · Attiva
 - ADR-0397, precisazione 6 — Gli anelli di «Nutrition» in rosso e verde: consumate nel rosso delle calorie (`energy`), mangiate in un verde nuovo (`food`), mai come unico segno e mai come giudizio su surplus e deficit; anelli disegnati con le viste, senza dipendenze nuove; nessuna stima dell'obiettivo nell'anno in cui si compiono 18 anni · 2026-11-26 · Attiva
-- ADR-0397, precisazione 7 — Le ricette in «Nutrition»: un ricettario di MuW fatto dei cibi della tabella, numeri calcolati dall'app, la ricetta si cambia e resta sul telefono, entra nel diario come i suoi ingredienti; frasi per chef e supermercati che aprono la posta; niente copiato, niente promesso · 2026-11-27 · Proposta
+- ADR-0397, precisazione 7 — Le ricette in «Nutrition»: un ricettario di MuW fatto dei cibi della tabella, numeri calcolati dall'app, la ricetta si cambia e resta sul telefono, entra nel diario come i suoi ingredienti; frasi per chef e supermercati che aprono la posta; niente copiato, niente promesso · 2026-11-27 · Attiva
 - ADR-0415, aggiunta B e C (TASK-520) — La figura di fronte tiene i piedi fermi mentre il bacino si sposta e sfuma quando il busto si capovolge; un braccio verso chi guarda si piega; sette viste cambiate dall'utente; le routine composte con una tenuta sola, più lunga prima di un secondo giro; chiavi delle categorie senza punto, come le vuole il server; «Today» con la notte fino alle 4 · 2026-11-27 · Attiva
 - ADR-0400, precisazione (TASK-493) — La mappa dei decolli com'è uscita: estrazione una volta al mese nelle Alpi, un volo è di un decollo solo per i 300 m (le tracce non hanno quota), lo storico in una rotta a sé con la cache di 10 minuti, record più lungo, più alto e più lontano dai post per tutti, niente «Fly from here»; il vento (D) in un task nuovo dopo TASK-479 H · 2026-11-27 · Attiva
 - ADR-0388, aggiunta E2b (TASK-479) — La quota sul mare su Android: in volo si toglie il geoide EGM96 da una tabella a 1° nel codice (griglia 15' di NGA, pubblico dominio, copia di PROJ), interpolata bilineare; nelle Alpi al massimo 2,4 m dalla griglia piena; iOS e gli altri sport invariati · 2026-11-27 · Attiva
@@ -1168,6 +1168,13 @@ dell'accensione va controllato che nessun testo prometta una lettura da
 Salute che non c'è. Le parti di «Nutrition» che entrano in `main` dopo
 l'accensione sono subito visibili: ognuna vuole le sue foto e il sì
 dell'utente prima del merge.
+
+**Aggiunta del 2026-12-02 — la frase su Salute resta**: in «How we
+calculate» il capoverso «Energy you use» finisce con «On days when Apple
+Health has your active energy, that number is used instead.». Con la
+lettura spenta non è ancora vero. Proposto all'utente di mostrarla solo
+nelle build che leggono Salute; ha scelto di **lasciarla** («lasciamola»):
+il testo approvato non cambia, e diventa vero con la parte C2b.
 
 ## ADR-0424, aggiunta B — I riquadri di «Data» nella Live Activity, anche senza percorso
 
@@ -2512,8 +2519,10 @@ riepilogo di fine palestra (`GymEnd.tsx`) arriva dopo TASK-489 I e
 TASK-511 B. Diventa «Attiva» con il codice.
 ## ADR-0397, precisazione 7 — Le ricette in «Nutrition»
 
-**Stato**: Proposta · 2026-11-27 · TASK-489 parte L (parte 0 chiusa; codice in
-una sessione dedicata: dati #1678 e colori #1686 in `main`). Le scelte di prodotto sono **dell'utente** (2026-11-27, sei
+**Stato**: Attiva · 2026-11-27, codice in `main` il 2026-12-02 · TASK-489
+parte L (dati #1678, colori #1686, schermate #1802, modifica della ricetta
+e passo per passo #1848; spenta con `NUTRITION_ON` fino all'accensione
+della precisazione 9). Le scelte di prodotto sono **dell'utente** (2026-11-27, sei
 risposte in `tasks/TASK-489.md`, sezione «L»); il come è **deciso
 dall'agente su delega dell'utente**.
 
@@ -2564,6 +2573,32 @@ diario e del piano, e nasconde i grammi); calorie scritte nella ricetta
 **Conseguenze**: il codice in una sessione dedicata, da `main` dopo la
 parte J. Dopo: condividere una ricetta nel Feed con le foto (L2), che
 tocca server e privacy e avrà la sua decisione.
+
+**Com'è uscita (2026-12-02)**, deciso dall'agente su delega dell'utente
+dove non è una sua scelta:
+- **L'aspetto l'ha scelto l'utente sulle foto**: alle prime ha risposto
+  «Cambio qualcosa» (figure, colori, elenco, scheda), alle seconde «Sì,
+  vanno bene». La figura di un piatto è una figura come quelle dei pasti
+  del diario, su un piattino tondo (niente foto, niente disegni fatti a
+  viste); le sei tinte di `color.dish` sono state rese più vive, sempre
+  con 4,5:1 col testo in ogni tono e a ogni passo; sulla scheda le kcal a
+  porzione sono in grande, porzioni e tempo in due etichette; la copertina
+  della ricetta è centrata e scorre col resto.
+- **Le porzioni scelte sulla scheda dicono solo per quanti si legge
+  l'elenco**: non si salvano da sole, e «Add to…» scrive sempre una
+  porzione. Si salvano quando l'utente cambia un ingrediente, insieme
+  alla sua versione.
+- **«Add to diary» scrive nel giorno di oggi**: il giorno aperto nel
+  diario non esiste fuori dalla sua vista, e riaprendola è di nuovo oggi.
+- **Ogni modifica è salvata subito** (`writeRecipe`): nessun tasto
+  «salva la ricetta». L'ultimo ingrediente non si può togliere.
+- **I passi di − e +** sui grammi: un grammo sotto i 20, cinque sotto i
+  100, dieci sopra.
+- «Add an ingredient» riusa il foglio dei cibi del diario con un titolo
+  suo (prop facoltativa `title` in `AddFoodSheet.tsx`).
+- Dei 31 testi approvati, 24 sono entrati con le schermate e 6 con la
+  modifica della ricetta, perché il test delle tabelle rifiuta un testo
+  che nessuno mostra; «{minutes} min» c'era già.
 
 ## ADR-0397, precisazione 6 — Gli anelli di «Nutrition» in rosso e verde; la stima e i 18 anni
 

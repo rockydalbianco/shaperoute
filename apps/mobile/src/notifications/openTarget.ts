@@ -1,5 +1,6 @@
 import type { Person } from "@shaperoute/shared-types";
 
+import { openGroupChat } from "../groups/groupDoor";
 import type { TapTarget } from "./notificationTap";
 
 /** What a notification can open: the doors «Profile» hands out. */
@@ -53,6 +54,9 @@ export function openTarget(target: TapTarget, opens: Opens): void {
     opens.openGear?.(target.id);
   } else if (target.kind === "group") {
     opens.openGroup?.(target.id);
+  } else if (target.kind === "group_chat") {
+    // The chat of a group (TASK-495 part E) over the app, as its page.
+    openGroupChat(target.id);
   } else if (target.kind === "live") {
     opens.openLive?.(target.shareId, target.plannedLiveId);
   } else {

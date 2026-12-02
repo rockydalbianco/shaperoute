@@ -171,7 +171,7 @@ test("«Stretch» opens the five exercises, and «End» leaves them for «Your r
   await fireEvent.press(screen.getByRole("button", { name: "End" }));
   expect(screen.queryByText("1 of 5")).toBeNull();
   expect(await screen.findByText("Your run")).toBeOnTheScreen();
-  expect(screen.getByText("0.30 km")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 0.30 km")).toBeOnTheScreen();
 });
 
 test("the exercises go on to the end by themselves, then «Your run»", async () => {

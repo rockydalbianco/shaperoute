@@ -1,3 +1,4 @@
+import groupChatPush from "@shaperoute/shared-types/fixtures/group-chat-push-data.json";
 import groupPushes from "@shaperoute/shared-types/fixtures/group-push-data.json";
 import examples from "@shaperoute/shared-types/fixtures/push-data.json";
 
@@ -102,4 +103,12 @@ test("a group run's notifications, and a new outing's, open its page", () => {
     expect(tapTarget({ kind, group_run_id: "nope" })).toBeNull();
     expect(tapTarget({ kind })).toBeNull();
   }
+});
+
+test("a message in a group's chat opens the chat (TASK-495 part E)", () => {
+  expect(tapTarget(groupChatPush)).toEqual({
+    kind: "group_chat",
+    id: groupChatPush.group_id,
+  });
+  expect(tapTarget({ ...groupChatPush, group_id: "nope" })).toBeNull();
 });

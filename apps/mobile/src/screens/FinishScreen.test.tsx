@@ -1,8 +1,11 @@
 import scoreRequest from "@shaperoute/shared-types/fixtures/track-score-request.json";
 import type { LatLon } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import type { ScorableRun } from "../navigation/trackStore";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { durationLabel, FinishBanner, FinishCard } from "./FinishScreen";
 
 const RUN: ScorableRun = {
@@ -23,7 +26,8 @@ const RUN: ScorableRun = {
 test("how far and how long, and never a score", async () => {
   const onDone = jest.fn();
   await render(<FinishCard run={RUN} onDone={onDone} />);
-  expect(screen.getByText("4.0 km · 20 min")).toBeTruthy();
+  expect(screen.getByLabelText("Distance: 4.01 km")).toBeTruthy();
+  expect(screen.getByText("20 min")).toBeTruthy();
   expect(screen.queryByText(/out of 100/)).toBeNull();
   expect(screen.queryByLabelText(/^Score/)).toBeNull();
   expect(screen.queryByText(/score/i)).toBeNull();
@@ -68,6 +72,14 @@ test("durations read in minutes, then hours and minutes", () => {
 
 test("without a way out of its own the card has no Done: Save and Discard are under it", async () => {
   await render(<FinishCard run={RUN} />);
-  expect(screen.getByText("4.0 km · 20 min")).toBeTruthy();
+  expect(screen.getByLabelText("Distance: 4.01 km")).toBeTruthy();
   expect(screen.queryByText("Done")).toBeNull();
+});
+
+test("the distance large in the road's apricot hero, how long under it (TASK-523 G1)", async () => {
+  await render(<FinishCard run={RUN} onDone={jest.fn()} />);
+  expect(StyleSheet.flatten(screen.getByTestId("end-hero").props.style)).toMatchObject({
+    backgroundColor: tintOver(color.section.draw, color.surface),
+  });
+  expect(screen.getByTestId("end-hero-under")).toHaveTextContent("20 min");
 });

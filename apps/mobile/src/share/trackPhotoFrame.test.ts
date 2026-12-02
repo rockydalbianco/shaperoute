@@ -3,8 +3,15 @@ import type { LatLon } from "@shaperoute/shared-types";
 import type { PostRun } from "./postRun";
 import {
   canMakeTrackPhoto,
+  dragged,
+  FIRST_PLACE,
+  keptPlace,
+  MAX_SCALE,
   MIN_LINE,
+  MIN_SCALE,
   ownerName,
+  pinched,
+  placedDrawing,
   STICKER_RATIO,
   stickerFrame,
   TRACK_PHOTO_RATIO,
@@ -105,5 +112,66 @@ describe("the frame of the sticker", () => {
   it("has a thicker line than the photo: Instagram shows it small at first", () => {
     expect(stickerFrame(390).line).toBeGreaterThan(trackPhotoFrame(390).line);
     expect(stickerFrame(100).line).toBe(MIN_LINE);
+  });
+});
+
+describe("the line's thickness and numbers, as the editor sets them (TASK-529 B2)", () => {
+  it("draws «Medium» as the photo and the sticker always had, thinner and thicker around it", () => {
+    for (const frameOf of [trackPhotoFrame, stickerFrame]) {
+      const thin = frameOf(1080, "thin").line;
+      const medium = frameOf(1080, "medium").line;
+      const thick = frameOf(1080, "thick").line;
+      expect(medium).toBe(frameOf(1080).line);
+      expect(thin).toBeLessThan(medium);
+      expect(thick).toBeGreaterThan(medium);
+    }
+    // Never thinner than a busy photo allows.
+    expect(trackPhotoFrame(100, "thin").line).toBe(MIN_LINE);
+  });
+
+  it("writes the numbers chosen, in the order given, and nothing without one", () => {
+    expect(trackPhotoNumbers(RUN, ["distance", "pace"])).toBe(
+      `${trackPhotoNumbers(RUN, ["distance"])} · ${trackPhotoNumbers(RUN, ["pace"])}`,
+    );
+    expect(trackPhotoNumbers(RUN, [])).toBeNull();
+    expect(trackPhotoNumbers({ ...RUN, climbM: 84 }, ["climb"])).toBe("↑ 84 m");
+  });
+});
+
+describe("the line's place on the photo (TASK-529 B2)", () => {
+  const frame = trackPhotoFrame(300);
+
+  it("is the photo's own box when nobody moved it", () => {
+    const box = placedDrawing(frame, FIRST_PLACE);
+    for (const side of ["left", "top", "width", "height"] as const) {
+      expect(box[side]).toBeCloseTo(frame.drawing[side]);
+    }
+  });
+
+  it("follows the finger, as a share of the picture", () => {
+    const moved = dragged(FIRST_PLACE, 30, -frame.height / 10, 300, frame.height);
+    expect(moved.dx).toBeCloseTo(0.1);
+    expect(moved.dy).toBeCloseTo(-0.1);
+    const box = placedDrawing(frame, moved);
+    expect(box.left - frame.drawing.left).toBeCloseTo(30);
+    expect(box.width).toBeCloseTo(frame.drawing.width);
+  });
+
+  it("grows and shrinks around its middle with two fingers", () => {
+    const box = placedDrawing(frame, pinched(FIRST_PLACE, 1.5));
+    expect(box.width).toBeCloseTo(frame.drawing.width * 1.5);
+    expect(box.left + box.width / 2).toBeCloseTo(
+      frame.drawing.left + frame.drawing.width / 2,
+    );
+  });
+
+  it("never leaves the picture, nor grows or shrinks past its bounds", () => {
+    const far = dragged(FIRST_PLACE, 10_000, 10_000, 300, frame.height);
+    const box = placedDrawing(frame, far);
+    expect(box.left + box.width / 2).toBeLessThanOrEqual(300);
+    expect(box.top + box.height / 2).toBeLessThanOrEqual(frame.height);
+    expect(pinched(FIRST_PLACE, 10).scale).toBe(MAX_SCALE);
+    expect(pinched(FIRST_PLACE, 0.01).scale).toBe(MIN_SCALE);
+    expect(keptPlace({ dx: -9, dy: -9, scale: 1 }).dx).toBe(-0.5);
   });
 });

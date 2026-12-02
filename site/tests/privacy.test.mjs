@@ -118,6 +118,19 @@ test("texts are escaped, places to fill marked", () => {
   );
 });
 
+test("the pages say what a group's chat keeps and when it goes (TASK-495 E)", () => {
+  const chat = {
+    "privacy/index.html": "and for each member up to when they read it",
+    "privacy/it/index.html": "e per ogni membro fin dove ha letto",
+    "privacy/de/index.html": "und für jedes Mitglied, bis wohin es gelesen hat",
+    "privacy/fr/index.html": "et tout le chat quand le groupe est supprimé",
+    "privacy/es/index.html": "y todo el chat cuando se elimina el grupo",
+  };
+  for (const [path, html] of Object.entries(pages)) {
+    assert.ok(html.includes(chat[path]), path);
+  }
+});
+
 test("the home page links to the privacy page", () => {
   const html = readFileSync(join(SITE, "index.html"), "utf8");
   assert.ok(html.includes('<a class="foot__link" href="privacy/">Privacy</a>'));

@@ -1,6 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { EndSquare } from "../activities/EndHero";
 import { t } from "../i18n";
+import { LINE_ICONS } from "../sportSigns/lineIcons";
 import {
   color,
   fontSize,
@@ -15,6 +17,9 @@ import type { HealthState } from "./useHealth";
 type Props = {
   store: HealthStore;
   health: HealthState;
+  /** The sport's colour, for the square of the heart (TASK-523 part G);
+   * none: the square neutral, as at the gym and the pool. */
+  colour?: string;
 };
 
 /**
@@ -23,9 +28,10 @@ type Props = {
  * «Connect with Strava» until Strava is connected; then a line says the
  * activity goes there with «Save», or that the phone's permission is off
  * and where to turn it on. Nothing without the native module. In the
- * words of Apple's rules: «Apple Health», never «HealthKit».
+ * words of Apple's rules: «Apple Health», never «HealthKit». The heart
+ * in its square beside the button (TASK-523 part G1).
  */
-export function HealthRunEnd({ store, health }: Props) {
+export function HealthRunEnd({ store, health, colour }: Props) {
   const apple = store === "apple";
   const { line, asking, turnOn } = health;
   if (line === "hidden") {
@@ -33,30 +39,34 @@ export function HealthRunEnd({ store, health }: Props) {
   }
   if (line === "ask") {
     return (
-      <View style={styles.block}>
-        <View style={styles.row}>
-          <Pressable
-            style={styles.button}
-            onPress={turnOn}
-            disabled={asking}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: asking, busy: asking }}
-          >
-            <Text style={styles.buttonText}>
-              {t(apple ? "Save to Apple Health" : "Save to Health Connect")}
-            </Text>
-          </Pressable>
-          {asking && (
-            <ActivityIndicator testID="health-wheel" color={color.textMuted} />
-          )}
+      <View style={styles.ask}>
+        {/* The heart in its square (TASK-523 part G1), beside the button. */}
+        <EndSquare colour={colour} source={LINE_ICONS.heart} testID="health-square" />
+        <View style={styles.block}>
+          <View style={styles.row}>
+            <Pressable
+              style={styles.button}
+              onPress={turnOn}
+              disabled={asking}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: asking, busy: asking }}
+            >
+              <Text style={styles.buttonText}>
+                {t(apple ? "Save to Apple Health" : "Save to Health Connect")}
+              </Text>
+            </Pressable>
+            {asking && (
+              <ActivityIndicator testID="health-wheel" color={color.textMuted} />
+            )}
+          </View>
+          <Text style={styles.line}>
+            {t(
+              apple
+                ? "Your activities also go to the Fitness app, with the route."
+                : "Your activities also go to Health Connect, with the route.",
+            )}
+          </Text>
         </View>
-        <Text style={styles.line}>
-          {t(
-            apple
-              ? "Your activities also go to the Fitness app, with the route."
-              : "Your activities also go to Health Connect, with the route.",
-          )}
-        </Text>
       </View>
     );
   }
@@ -83,7 +93,13 @@ export function HealthRunEnd({ store, health }: Props) {
 }
 
 const styles = StyleSheet.create({
+  ask: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: space.md,
+  },
   block: {
+    flex: 1,
     gap: space.sm,
   },
   row: {

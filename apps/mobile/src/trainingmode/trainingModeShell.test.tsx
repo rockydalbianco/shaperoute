@@ -64,7 +64,8 @@ function tabs(): string[] {
     .map((tab) => String(tab.props.accessibilityLabel ?? ""));
 }
 
-const TRAINING = ["Feed", "Today", "Workouts", "Profile"];
+// «Food» is «Nutrition», on since 2026-12-02 (TASK-489).
+const TRAINING = ["Feed", "Today", "Workouts", "Food", "Profile"];
 
 test("with «Gym» the app opens on «Today», with the training mode's tabs", async () => {
   jest.mocked(loadSport).mockReturnValue("gym");

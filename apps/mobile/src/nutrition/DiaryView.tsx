@@ -247,7 +247,12 @@ export function DiaryView({ today, now }: Props) {
             <Text style={styles.link}>{t("Set my daily target")}</Text>
           ) : (
             <>
-              <Text style={styles.targetText}>
+              {/* Long in some languages: it takes a second line, and what
+                  is left stays whole beside it. */}
+              <Text
+                style={[styles.targetText, styles.targetName]}
+                testID="diary-target-name"
+              >
                 {`${t("My daily target")} ${target} ${t("(set by you)")}`}
               </Text>
               <Text style={styles.targetText} testID="diary-left">
@@ -448,6 +453,7 @@ const styles = StyleSheet.create({
   },
   target: {
     minHeight: MIN_TAP_SIZE,
+    paddingVertical: space.xs,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -456,6 +462,9 @@ const styles = StyleSheet.create({
   targetText: {
     ...font.small,
     color: color.textMuted,
+  },
+  targetName: {
+    flexShrink: 1,
   },
   link: {
     ...font.body,

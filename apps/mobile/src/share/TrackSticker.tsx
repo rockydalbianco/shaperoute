@@ -3,11 +3,13 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { fitLines, type Segment } from "../activities/fitLines";
 import { bearingOf } from "../map/turnedMap";
-import { color, fontWeight } from "../theme/tokens";
-import type { PostRun } from "./postRun";
+import { color, fontWeight, type ShareColour, shareColour } from "../theme/tokens";
+import type { PostResult, PostRun } from "./postRun";
+import type { PostThickness } from "./postStyle";
 import {
   ownerName,
   stickerFrame,
+  TRACK_PHOTO_RESULTS,
   trackPhotoLine,
   trackPhotoNumbers,
 } from "./trackPhotoFrame";
@@ -18,10 +20,16 @@ type Props = {
   username: string;
   /** The sticker's width in points; it is STICKER_RATIO tall. */
   width: number;
+  /** The line's colour, thickness and numbers, as the editor's tools set
+   * them (TASK-529 part B2); yellow, medium, the distance and the time. */
+  line?: ShareColour;
+  thickness?: PostThickness;
+  results?: readonly PostResult[];
 };
 
 /**
- * The sticker (TASK-525, ADR-0422, the user's choice of 2026-12-02): the
+ * The sticker (TASK-525, ADR-0422, the user's choice of 2026-12-02; its
+ * colour, thickness and numbers chosen in the editor, TASK-529): the
  * yellow line of the run with its dark edge, the owner's «@name», the
  * distance and the time, on a clear ground. Shared as a PNG, it keeps the
  * clear ground, so in an Instagram Story it lies on the runner's own photo
@@ -29,17 +37,25 @@ type Props = {
  * is the View the picture is made of (view-shot).
  */
 export const TrackSticker = forwardRef<View, Props>(function TrackSticker(
-  { run, username, width },
+  {
+    run,
+    username,
+    width,
+    line: colour = "yellow",
+    thickness = "medium",
+    results = TRACK_PHOTO_RESULTS,
+  },
   ref,
 ) {
-  const frame = stickerFrame(width);
+  const frame = stickerFrame(width, thickness);
   const { drawing, line, pad } = frame;
   const bearing = bearingOf(run.rotationDeg);
   const [segments] = useMemo(
     () => fitLines([trackPhotoLine(run)], drawing.width, drawing.height, pad, bearing),
     [run, drawing.width, drawing.height, pad, bearing],
   );
-  const numbers = trackPhotoNumbers(run);
+  const numbers = trackPhotoNumbers(run, results);
+  const lineColour = { backgroundColor: shareColour[colour].vivid };
   const name = ownerName(username);
   return (
     <View
@@ -74,7 +90,12 @@ export const TrackSticker = forwardRef<View, Props>(function TrackSticker(
           <View
             key={i}
             testID="track-sticker-line"
-            style={[styles.yellowLine, placed(s, line), { borderRadius: line / 2 }]}
+            style={[
+              styles.trackLine,
+              lineColour,
+              placed(s, line),
+              { borderRadius: line / 2 },
+            ]}
           />
         ))}
       </View>
@@ -90,6 +111,7 @@ export const TrackSticker = forwardRef<View, Props>(function TrackSticker(
           <Text
             style={[styles.light, styles.numbers, { fontSize: frame.numbersSize }]}
             numberOfLines={1}
+            adjustsFontSizeToFit
             testID="track-sticker-numbers"
           >
             {numbers}
@@ -114,9 +136,8 @@ const styles = StyleSheet.create({
   absolute: {
     position: "absolute",
   },
-  yellowLine: {
+  trackLine: {
     position: "absolute",
-    backgroundColor: color.accent,
   },
   // Solid, not see-through as on a photo of ours: on a photo nobody chose
   // for it, the line needs its whole edge.

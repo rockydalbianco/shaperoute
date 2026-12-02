@@ -55,7 +55,15 @@ test("the panel has a title, a «Close», and the sports by family, in order", a
   expect(screen.getByText("Sport")).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
   const titles = screen.getAllByRole("header").map((h) => h.props.children);
-  expect(titles).toEqual(["On foot", "On wheels", "On the water", "On snow", "Other"]);
+  // «Food» is last: «Nutrition» is not a sport (TASK-489, on since 2026-12-02).
+  expect(titles).toEqual([
+    "On foot",
+    "On wheels",
+    "On the water",
+    "On snow",
+    "Other",
+    "Food",
+  ]);
   const foot = within(screen.getByTestId("sport-family-foot"));
   expect(foot.getByRole("radio", { name: "Walk" })).toBeOnTheScreen();
   expect(foot.getByRole("radio", { name: "Run" })).toBeChecked();

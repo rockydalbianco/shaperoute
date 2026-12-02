@@ -119,6 +119,12 @@ services:
       # keeps the rate limit per phone, not one for everybody. Nothing
       # else reaches the API: its port is on 127.0.0.1 only.
       FORWARDED_ALLOW_IPS: "*"
+      # «Add from a photo» of the food diary (TASK-489 M, ADR-0397): where
+      # the model that sees answers. Off, 503, until deploy/.env names it
+      # in SHAPEROUTE_FOOD_PHOTO_MODEL, with the ai profile on and the model
+      # pulled by hand (docs/DEPLOY.md, F.6): nothing here starts Ollama or
+      # downloads a model.
+      SHAPEROUTE_FOOD_PHOTO_URL: http://ollama:11434
     # Without the ai profile the name ollama does not resolve, and words
     # outside the table answer ai_unavailable, as with Ollama off.
     command:
@@ -147,6 +153,11 @@ services:
     image: ollama/ollama
     profiles: ["ai"]
     restart: unless-stopped
+    environment:
+      # The server has no swap: a second model in memory, or two answers
+      # at once, could push the API or the database out (TASK-489 M).
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
     volumes:
       - ollama:/root/.ollama
     logging: *logging

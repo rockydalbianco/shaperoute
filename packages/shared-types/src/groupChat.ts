@@ -1,0 +1,99 @@
+import type { GroupRole, MessageAttachment, Person } from "./index.ts";
+
+/**
+ * The chat of a group (TASK-495 part E, ADR-0402 precisazione E,
+ * docs/GRUPPI.md §15, docs/API.md «Group chat»): one for each group, read
+ * and written by its members only, from when they joined; words, a photo,
+ * or both; every text through the filter of the comments. Read as the
+ * private messages are: a page with `latest`, then `?after=` for what is new
+ * (TASK-498). Mirrors services/api/shaperoute_api/group_chat.py.
+ */
+
+/** At most this many characters in a message, as a private one. */
+export const GROUP_MESSAGE_MAX_LENGTH = 1000;
+
+/**
+ * POST /groups/{id}/messages. `text` may be empty with a photo uploaded
+ * first (POST /me/message-media). 403 from outside the group, 404 for a
+ * group not seen, 422 `comment_rejected` for a text the filter refuses.
+ */
+export interface GroupMessageRequest {
+  text: string;
+  attachment?: { media_id: string } | null;
+}
+
+/** One message of a group's chat, as who asks sees it. */
+export interface GroupMessage {
+  id: string;
+  /** Plain text: shown as text, never as a link or HTML. */
+  text: string;
+  created_at: string;
+  /** Who wrote it: its name and small picture, never the email. */
+  sender: Person;
+  /** Who asks wrote it, and may delete it. */
+  mine: boolean;
+  /** A photo (`kind` "photo"); null for words only. */
+  attachment: MessageAttachment | null;
+}
+
+/** The group of a chat, as its header and the list show it. */
+export interface GroupChatGroup {
+  id: string;
+  name: string;
+  /** The small square photo in base64; null without one. */
+  photo: string | null;
+}
+
+/** GET /groups/{id}/messages: a page, the latest first. */
+export interface GroupMessagesPage {
+  group: GroupChatGroup;
+  /** An admin or a co-admin deletes every message (DELETE
+   * /group-messages/{id}); a member its own. */
+  role: GroupRole;
+  messages: GroupMessage[];
+  /** The `cursor` of the page of older ones; null on the oldest. */
+  next: string | null;
+  attachments: {
+    /** Empty while the server takes no photos. */
+    kinds: "photo"[];
+    photo_max_bytes: number;
+  };
+  /** The `after` of the next check; null on a page of older ones. */
+  latest: string | null;
+}
+
+/** GET /groups/{id}/messages?after=: what came after a place. */
+export interface GroupMessageNews {
+  /** Those after `after`, the latest first. */
+  messages: GroupMessage[];
+  /** More came than a page holds: read the first page again. */
+  more: boolean;
+  /** The `after` of the next check. */
+  latest: string;
+}
+
+/** One chat in the list of «Messages». */
+export interface GroupChat {
+  group: GroupChatGroup;
+  last: GroupMessage;
+  unread: boolean;
+  /** Up to CONVERSATION_UNREAD_COUNT_MAX, as a private conversation. */
+  unread_count: number;
+}
+
+/** GET /me/group-chats: the chats with a message who asks sees, the latest
+ * message first. */
+export interface GroupChats {
+  chats: GroupChat[];
+  next: string | null;
+}
+
+/**
+ * The push of a message in a group's chat: `{ kind, group_id }`, and the app
+ * opens the chat. At most one every five minutes for each group and member
+ * while it has not read since; «Mute» of the group silences it.
+ */
+export interface GroupMessagePushData {
+  kind: "group_message";
+  group_id: string;
+}

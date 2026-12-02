@@ -35,9 +35,11 @@ li tiene il Coordinatore (`AGENTI.md`, «L'albero»), col sì dell'utente.
 l'OTA in sospeso, 343, 408 D2, 410 E, 442, 455 E, 459, 475, 476, 478, 488,
 490–493, 496, 497, 499, 500, 505, 506, 508, 520, 522. Dove non è già
 fatta, resta la prova dell'utente sul telefono, coi passi nel task file.
-Non ancora uscita: 503 (unita dopo `601160d9`).
-**TASK-525** (chiuso): dopo l'OTA, sul telefono una foto con la traccia e
-uno Sticker incollato in una Storia di Instagram.
+**Usciti con l'OTA 29** (2026-12-02, da `225cd916`, sulla 1.2.0; visto su
+EAS): 503 B–D, 520 G, 523 D ed E, 525 B e C, 528 A, 510 C, 479 F3c e F4a,
+504 A. Resta la prova dell'utente sul telefono. Non nel 29: 526 A3 (#1828).
+**TASK-525** (chiuso, uscito con l'OTA 29): sul telefono una foto con la
+traccia e uno Sticker incollato in una Storia di Instagram.
 **TASK-294**: resta l'uscita su Google Play (test chiuso con 12 tester
 per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 **Le prove sul campo** (neve, volo, corsa vera): una riga per prova in

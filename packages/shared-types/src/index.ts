@@ -1984,7 +1984,8 @@ export interface DrawingSearchPage extends FeedPage {
  * (a post of the feed), a comment, a member, a group run (TASK-309), a
  * private message (TASK-319: only the one it was sent to reports it), an
  * item tagged on a photo (TASK-394), an item of gear (TASK-486), or a
- * group (TASK-495: reported of its admin).
+ * group (TASK-495: reported of its admin), or a message of a group's chat
+ * (TASK-495 part E: only a member who sees it reports it).
  */
 export const REPORT_KINDS = [
   "drawing",
@@ -1995,6 +1996,7 @@ export const REPORT_KINDS = [
   "outfit_tag",
   "gear",
   "group",
+  "group_message",
 ] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
@@ -3013,6 +3015,9 @@ export interface ConversationsUnread {
   unread: number;
   /** Message requests waiting for an answer. */
   requests: number;
+  /** Chats of one's groups with a message not read yet (TASK-495 part E);
+   * missing from an API before. */
+  groups?: number;
 }
 
 /**
@@ -3552,4 +3557,5 @@ export * from "./together.ts";
 export * from "./gymHistory.ts";
 export * from "./gear.ts";
 export * from "./groups.ts";
+export * from "./groupChat.ts";
 export * from "./flyingSites.ts";

@@ -1,0 +1,37 @@
+{
+  "chats": [
+    {
+      "group": {
+        "id": "7a1c2f0e-5b4d-4e8a-9c3b-2d1e0f9a8b7c",
+        "name": "Dolomites Saturday Hikers",
+        "photo": null
+      },
+      "last": {
+        "id": "9b0c4e1d-2a73-4c58-b6f1-5d8e2a7c3b90",
+        "text": "The view from the top last time",
+        "created_at": "2026-12-05T18:04:40Z",
+        "sender": {
+          "public_id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+          "username": "bob",
+          "photo": null
+        },
+        "mine": false,
+        "attachment": {
+          "kind": "photo",
+          "media_id": "5d2c8e71-0b4f-4a96-8c3e-7f19a6d2b451",
+          "width": 1080,
+          "height": 810,
+          "duration_ms": null,
+          "poster": false,
+          "expired": false,
+          "drawing": null,
+          "post": null,
+          "live": null
+        }
+      },
+      "unread": true,
+      "unread_count": 1
+    }
+  ],
+  "next": null
+}

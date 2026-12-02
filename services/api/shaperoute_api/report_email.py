@@ -22,10 +22,11 @@ group_runs.seen_sql (TASK-309), a hidden message out of messages.SEEN, a
 hidden item of a photo out of outfit_tags.tags_on_photos (TASK-394: only
 that item, never its post), a hidden item of gear out of gear._seen_sql
 (TASK-486), a hidden group out of groups.seen_sql for all but its members
-(TASK-495), and a hidden member is kept apart from everyone as across a
-block (follows.apart_sql). Nothing is deleted. Of a private message
-(TASK-319) the email holds that message only, never the rest of its
-conversation. A message with a photo, a video or a drawing (TASK-333)
+(TASK-495), a hidden message of a group's chat out of group_chat.SEEN
+(TASK-495 part E, with its photo), and a hidden member is kept apart
+from everyone as across a block (follows.apart_sql). Nothing is deleted.
+Of a private message (TASK-319) the email holds that message only, never
+the rest of its conversation. A message with a photo, a video or a drawing (TASK-333)
 says so, and the page of the link shows it: the file comes from the same
 address, `?t=…&part=media`, so whoever runs MuW needs no account; «Hide»
 hides the attachment with its message.
@@ -91,6 +92,7 @@ Kind = Literal[
     "outfit_tag",
     "gear",
     "group",
+    "group_message",
 ]
 ACTIONS: tuple[Action, ...] = get_args(Action)
 KINDS: tuple[Kind, ...] = get_args(Kind)
@@ -104,6 +106,7 @@ NOUN: dict[Kind, str] = {
     "outfit_tag": "tagged item",
     "gear": "gear item",
     "group": "group",
+    "group_message": "group chat message",
 }
 
 # The row of each kind, by the id a report keeps (a member: its public_id).
@@ -116,6 +119,7 @@ TABLE_OF: dict[Kind, tuple[str, str]] = {
     "outfit_tag": ("drawing_outfit_tags", "id"),
     "gear": ("gear", "id"),
     "group": ("groups", "id"),
+    "group_message": ("group_messages", "id"),
 }
 
 
@@ -268,6 +272,19 @@ def _message(conn: Connection[DictRow], target: UUID) -> DictRow | None:
         " mm.duration_ms, mm.stored, u.username, u.public_id FROM messages m"
         " JOIN users u ON u.id = m.sender_id"
         " LEFT JOIN message_media mm ON mm.message_id = m.id WHERE m.id = %s",
+        (target,),
+    ).fetchone()
+
+
+def _group_message(conn: Connection[DictRow], target: UUID) -> DictRow | None:
+    """A message of a group's chat (TASK-495 part E), with its group's
+    name; a photo is its only attachment."""
+    return conn.execute(
+        "SELECT m.text, m.hidden_at, m.attachment, NULL AS drawing_card,"
+        " NULL AS post_id, NULL AS duration_ms, mm.stored, u.username,"
+        " u.public_id, g.name AS group_name FROM group_messages m"
+        " JOIN users u ON u.id = m.sender_id JOIN groups g ON g.id = m.group_id"
+        " LEFT JOIN message_media mm ON mm.group_message_id = m.id WHERE m.id = %s",
         (target,),
     ).fetchone()
 
@@ -448,6 +465,15 @@ def reported(conn: Connection[DictRow], report_id: UUID) -> Reported | None:
                 f"Message: {row['text'] or '(no text)'}",
                 *attachment_lines(row),
                 "A private message to who reported it: only this one is here.",
+            )
+    elif kind == "group_message":
+        row = _group_message(conn, target)
+        if row is not None:
+            lines = (
+                f"Message: {row['text'] or '(no text)'}",
+                *attachment_lines(row),
+                f"In the chat of the group {row['group_name']}: only this message"
+                " is here.",
             )
     else:
         row = _user(conn, target)
@@ -714,7 +740,7 @@ def attached(request: Request, link: Link) -> Response:
     media: MessageMedia | None = getattr(request.app.state, "message_media", None)
     stored = (
         None
-        if media is None or link.kind != "message"
+        if media is None or link.kind not in ("message", "group_message")
         else media.of_message(link.target)
     )
     if stored is None:
@@ -743,9 +769,10 @@ def report_link_routes() -> APIRouter:
         if part is not None:
             return attached(request, link)
         shown = ""
-        if link.kind == "message":
+        if link.kind in ("message", "group_message"):
+            read = _message if link.kind == "message" else _group_message
             with emails.database.connect() as conn:
-                shown = shown_html(_message(conn, link.target), t)
+                shown = shown_html(read(conn, link.target), t)
         url = emails.setup.links.url(link)
         return HTMLResponse(ask_page(link, url, shown), 200, PAGE_HEADERS)
 

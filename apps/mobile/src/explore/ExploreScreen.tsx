@@ -11,16 +11,11 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { decimal, t } from "../i18n";
 
-import {
-  color,
-  fontSize,
-  fontWeight,
-  MIN_TAP_SIZE,
-  radius,
-  space,
-} from "../theme/tokens";
+import { color, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { Cascade } from "../ui/Cascade";
 import { EmptyState } from "../ui/EmptyState";
 import { HEART } from "../ui/outlines";
+import { SectionHeader } from "../ui/SectionHeader";
 import { distanceLabel, nearDistanceLabel, wholeDistanceLabel } from "../units/format";
 import { type Units, appUnits } from "../units/units";
 import { useUnits } from "../units/useUnits";
@@ -61,6 +56,7 @@ import { useTabBarRoom } from "../tabs/tabBarRoom";
 import { useScrollToTopOnReselect } from "../tabs/tabReselect";
 import { postRoute } from "../feed/feedRoute";
 import type { SamplePost } from "../feed/sampleFeed";
+import { ExploreHero } from "./ExploreHero";
 import { ExploreSearch } from "./ExploreSearch";
 import { AskLine } from "./AskLine";
 import { type FarRow, farRows, groupByCity, useCatalog } from "./catalogList";
@@ -314,13 +310,10 @@ export function ExploreScreen({
           />
         </View>
       )}
-      <View
-        style={[
-          styles.header,
-          { paddingTop: onBack ? insets.top + space.sm : space.sm },
-        ]}
-      >
-        {onBack && (
+      {/* Opened as a page of its own (TASK-154): the way back over the
+          card. As a tab, the card is the top of the list. */}
+      {onBack && (
+        <View style={[styles.header, { paddingTop: insets.top + space.sm }]}>
           <Pressable
             style={styles.back}
             onPress={onBack}
@@ -329,29 +322,8 @@ export function ExploreScreen({
           >
             <Text style={styles.backText}>←</Text>
           </Pressable>
-        )}
-        <View style={styles.titles}>
-          <Text style={styles.title} testID="explore-title">
-            {t("Explore")}
-          </Text>
-          {/* With no start there is nothing to be near (TASK-509). */}
-          {(near !== null || catalog.total !== null) && (
-            <Text style={styles.subtitle} testID="explore-subtitle">
-              {catalog.total !== null && catalog.cities !== null
-                ? t("{count} drawings in {cities} cities · the nearest first", {
-                    count: catalog.total,
-                    cities: catalog.cities,
-                  })
-                : catalog.total !== null
-                  ? t("{count} drawings · the nearest first", { count: catalog.total })
-                  : t("Starting within {distance} of {place}", {
-                      distance: kmOrMiles(NEAR_RADIUS_M, units),
-                      place: city?.label ?? t("your start"),
-                    })}
-            </Text>
-          )}
         </View>
-      </View>
+      )}
       <FlatList
         ref={scroll}
         {...headerScroll}
@@ -391,8 +363,32 @@ export function ExploreScreen({
         }
         ListHeaderComponent={
           <View style={styles.header_}>
+            {/* The page's card (TASK-523 part F1, the user's choice of
+            2026-12-02): its name and the catalog's numbers counting up.
+            With no start there is nothing to be near (TASK-509). */}
+            <Cascade index={0}>
+              <ExploreHero
+                count={catalog.total}
+                cities={catalog.total !== null ? catalog.cities : null}
+                fallback={
+                  near !== null
+                    ? t("Starting within {distance} of {place}", {
+                        distance: kmOrMiles(NEAR_RADIUS_M, units),
+                        place: city?.label ?? t("your start"),
+                      })
+                    : null
+                }
+              />
+            </Cascade>
             {onCity && (
-              <CityPicker apiUrl={apiUrl} city={city} onCity={onCity} recent={recent} />
+              <Cascade index={1}>
+                <CityPicker
+                  apiUrl={apiUrl}
+                  city={city}
+                  onCity={onCity}
+                  recent={recent}
+                />
+              </Cascade>
             )}
             {/* Under «Near me», the towns around the start (TASK-236); the page
             has the maps' credit when it has routes. */}
@@ -461,13 +457,18 @@ export function ExploreScreen({
             start, under their label, since the page goes on (TASK-420). */}
             {own.length > 0 && city === null && (
               <View style={styles.section}>
-                <Text style={styles.label}>{t("NEAR YOU")}</Text>
-                <Text style={styles.sectionDetail}>
-                  {t("within {distance} · {count}", {
-                    distance: kmOrMiles(NEAR_RADIUS_M, units),
-                    count: own.length,
-                  })}
-                </Text>
+                <SectionHeader
+                  title={t("NEAR YOU")}
+                  colour={color.section.explore}
+                  trailing={
+                    <Text style={styles.sectionDetail}>
+                      {t("within {distance} · {count}", {
+                        distance: kmOrMiles(NEAR_RADIUS_M, units),
+                        count: own.length,
+                      })}
+                    </Text>
+                  }
+                />
               </View>
             )}
             {own.length > 0 && (
@@ -496,9 +497,14 @@ export function ExploreScreen({
             {/* The neighbours' routes, under the city's own: alternatives a short
             run away (TASK-192). */}
             {city !== null && nearby.length > 0 && (
-              <Text style={styles.label}>
-                {t("NEAR {city}", { city: cityShort(city.label).toUpperCase() })}
-              </Text>
+              <View style={styles.section}>
+                <SectionHeader
+                  title={t("NEAR {city}", {
+                    city: cityShort(city.label).toUpperCase(),
+                  })}
+                  colour={color.section.explore}
+                />
+              </View>
             )}
             {nearby.length > 0 && (
               <View style={styles.grid}>{nearby.map((route) => routeCard(route))}</View>
@@ -581,31 +587,18 @@ const styles = StyleSheet.create({
     color: color.text,
     fontSize: fontSize.title,
   },
-  titles: {
-    flex: 1,
-  },
-  title: {
-    color: color.text,
-    fontSize: fontSize.title,
-    fontWeight: fontWeight.bold,
-  },
-  subtitle: {
-    color: color.textMuted,
-    fontSize: fontSize.small,
-  },
   list: {
     paddingHorizontal: space.lg,
+    paddingTop: space.sm,
     gap: space.sm,
   },
   // What is above the catalog's rows: the page as it was, with its gaps.
   header_: {
     gap: space.sm,
   },
+  // A group's name over its cards, with room above as the label had.
   section: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: space.sm,
+    marginTop: space.sm,
   },
   sectionDetail: {
     color: color.textFaint,
@@ -615,14 +608,6 @@ const styles = StyleSheet.create({
     color: color.textMuted,
     fontSize: fontSize.body,
     paddingVertical: space.lg,
-  },
-  // As the label of the examples' section (CityExamples).
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
-    marginTop: space.sm,
   },
   grid: {
     flexDirection: "row",

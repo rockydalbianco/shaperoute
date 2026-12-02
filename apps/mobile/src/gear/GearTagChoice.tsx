@@ -2,7 +2,7 @@ import type { Gear, OutfitItem } from "@shaperoute/shared-types";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
-import { FilterChip } from "../search/FilterChip";
+import { IconChip } from "../sportSigns/IconChip";
 import { color, fontSize, space } from "../theme/tokens";
 import { gearTitle, lookOf } from "./gearKinds";
 import { GEAR_ON } from "./gearOn";
@@ -73,9 +73,11 @@ export function GearTagChoice({ chosen, onChoose, api, on = GEAR_ON }: Props) {
       <Text style={styles.label}>{t("From my gear")}</Text>
       <View style={styles.chips}>
         {shown.map((item) => (
-          <FilterChip
+          <IconChip
             key={item.id}
-            label={`${lookOf(item.kind).emoji} ${gearTitle(item)}`}
+            label={gearTitle(item)}
+            source={lookOf(item.kind).icon}
+            iconTestID={`gear-icon-${item.kind}`}
             selected={item.id === chosen}
             onPress={() => onChoose(item.id === chosen ? null : item)}
             testID={`gear-tag-${item.id}`}

@@ -4,8 +4,9 @@
 (privacy), #1783 (B, con lo Sticker), #1824 (C) (documenti: questa) ·
 esito: la foto con la traccia gialla e lo Sticker trasparente si
 condividono fuori dall'app dalle proprie attività e dai post degli amici
-che lasciano acceso «Photos of my activities»; server al passo 30 (0092).
-Restano l'OTA (Coordinatore, col sì dell'utente) e la prova sul telefono.
+che lasciano acceso «Photos of my activities»; server al passo 30 (0092);
+B e C usciti con l'OTA 29 (2026-12-02, da `225cd916`, sulla 1.2.0).
+Resta la prova sul telefono.
 **Fase**: 5 · **Branch**: `docs/TASK-525-part-0` (questo file), poi
 `feat/TASK-525-a-track-photos-api`, `feat/TASK-525-b-track-photo-app`,
 `feat/TASK-525-c-friends-track-photo`, `docs/TASK-525-privacy`
@@ -188,7 +189,7 @@ riga nel foglietto è arrivata con C (il run resta fatto al tocco).
 `trackPhotoFrame.ts` si chiama così perché `trackPhoto.ts` accanto a
 `TrackPhoto.tsx` si confonde su un disco che non distingue le maiuscole.
 
-**Restano**: l'OTA sulla 1.2.0 (Coordinatore, col sì dell'utente) e la
-prova sul telefono (una foto e uno Sticker in una Storia, l'interruttore
+**Resta**: B e C sono usciti con l'OTA 29 (2026-12-02, da `225cd916`,
+sulla 1.2.0); resta la prova sul telefono (una foto e uno Sticker in una Storia, l'interruttore
 spento da un altro account). Il ripensamento di «Poster and video» è
 TASK-529 (ADR-0425).

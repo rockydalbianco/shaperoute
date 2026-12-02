@@ -52,19 +52,22 @@ test("an item one does not see, or an API without gear, shows nothing", async ()
   expect(screen.queryByTestId("tag-gear")).toBeNull();
 });
 
-test("one line: its emoji, its name and its measure", async () => {
+test("one line: its sign, its name and its measure", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: item });
   await show(fetchFn);
   expect(await screen.findByTestId("tag-gear")).toBeOnTheScreen();
   expect(String(fetchFn.mock.calls[0][0])).toBe(`http://api/gear/${item.id}`);
-  expect(screen.getByText("👟 The red ones · 412.3 km")).toBeOnTheScreen();
+  expect(screen.getByText("The red ones · 412.3 km")).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("gear-icon-shoes", { includeHiddenElements: true }),
+  ).toBeTruthy();
   expect(screen.getByLabelText("Shoes, The red ones, 412.3 km")).toBeOnTheScreen();
 });
 
 test("a worn item tells its hours", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: HELMET });
   await show(fetchFn);
-  expect(await screen.findByText("⛑️ Petzl · 2 h")).toBeOnTheScreen();
+  expect(await screen.findByText("Petzl · 2 h")).toBeOnTheScreen();
 });
 
 test("a touch opens the item, which the others can report", async () => {

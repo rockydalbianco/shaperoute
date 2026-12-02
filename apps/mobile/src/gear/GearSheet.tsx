@@ -7,7 +7,8 @@ import { gearPhotoSource } from "../api/gear";
 import { t } from "../i18n";
 import { appLanguage } from "../i18n/language";
 import { ReportMenu } from "../social/ReportMenu";
-import { color, font, radius, space } from "../theme/tokens";
+import { SportLine } from "../sportSigns/SportIcon";
+import { color, font, fontSize, radius, space } from "../theme/tokens";
 import { SheetModal } from "../ui/SheetModal";
 import { useUnits } from "../units/useUnits";
 import { gearTitle, lookOf, totalsLabel } from "./gearKinds";
@@ -76,10 +77,16 @@ export function GearSheet({
         testID="gear-sheet"
       >
         <View style={styles.top}>
-          <Text style={styles.small}>
-            {`${look.emoji} ${t(look.name)}`}
+          <SportLine
+            source={look.icon}
+            size={fontSize.small}
+            tint={color.textMuted}
+            textStyle={styles.small}
+            style={styles.kind}
+          >
+            {t(look.name)}
             {item.retired ? ` · ${t("Retired")}` : ""}
-          </Text>
+          </SportLine>
           {owner !== null && (
             <ReportMenu
               apiUrl={apiUrl}
@@ -166,6 +173,9 @@ const styles = StyleSheet.create({
   small: {
     ...font.small,
     color: color.textMuted,
+  },
+  kind: {
+    flexShrink: 1,
   },
   line: {
     gap: 2,

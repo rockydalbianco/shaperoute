@@ -69,6 +69,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | La mappa dei decolli: i siti di volo da OpenStreetMap, la scheda del decollo con lo storico dei voli | `tasks/TASK-493.md`, ADR-0400, ADR-0388, ADR-0375, `tasks/TASK-479.md` |
 | Le scadenze della vela: revisione, ripiegatura della riserva, controllo dell'imbrago, l'avviso | `tasks/TASK-494.md`, ADR-0401, ADR-0393, `tasks/TASK-486.md` |
 | L'avvio dell'app: quanto codice gira prima del primo disegno, `metro.config.js` con `inlineRequires`, il motore all'apertura | `tasks/TASK-500.md`, ADR-0404, ADR-0248 |
+| Il profilo e le sue griglie: miniature delle foto, righe «memo», le schede che non si ridisegnano tutte | `tasks/TASK-503.md`, ADR-0170, ADR-0159, `API.md` «Drawings» |
 | L'animazione all'avvio: intera la prima volta e dopo una versione nuova, corta e saltabile le altre | `tasks/TASK-505.md`, ADR-0405, ADR-0147 |
 | Le schede, lo swipe, il tasto indietro, il gesto dal bordo, i fogli, le pagine sopra l'app | `tasks/TASK-470.md`, ADR-0384, `UI.md` «Le pagine e la barra di schede» |
 | La live in chat e nel Feed, anche programmata (una gara) | `tasks/TASK-468.md`, ADR-0381, ADR-0352, `API.md` «Live shares» e «Messages» |
@@ -118,6 +119,8 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Una modalità per ogni sport senza «Disegna» (Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo) con Explore e Home | `tasks/TASK-526.md`, ADR-0421, ADR-0398, ADR-0357, ADR-0415, ADR-0400 |
 | «Save & redo» a fine corsa: i metri di percorso mancati, dove ci si è fermati su un giro chiuso, «Draw» riaperto con forma, km e partenza | `UI.md` «La fine della corsa», ADR-0419 e la precisazione, `tasks/TASK-451.md` |
 | I segni a linea, secondo giro: gli sport (Lucide e sette disegnati per MuW), palestra, profilo, lucchetto dei badge, meteo, gruppi, attrezzatura, righe di «Settings»; i premi restano emoji | `tasks/TASK-510.md`, `tasks/TASK-444.md` |
+| La pagina «Data» della corsa a riquadri colorati: modifica come i widget, tre misure, temi e colore per riquadro, per sport; la Live Activity con gli stessi colori; la guida | `tasks/TASK-528.md`, ADR-0424, ADR-0350, ADR-0383, ADR-0335, `UI.md` «La navigazione» |
+| La pagina «Poster and video» come un editor solo: Poster · Photo · Sticker · Video, strumenti a icone, otto colori stile Apple per sfondo e linea, «Climb», un solo «Share» | `tasks/TASK-529.md`, ADR-0425, ADR-0194, ADR-0339, ADR-0422, ADR-0417, `UI.md` «Il post da condividere» |
 | Cosa fare dopo | `ROADMAP.md`, `STATUS.md` |
 
 Le righe di prima, con i rimandi ai task chiusi, sono in

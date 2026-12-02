@@ -1830,8 +1830,8 @@ export const ES: Table = {
     "Has bloqueado a {user}. Puedes desbloquearlo en Personas bloqueadas, en Ajustes.",
 
   // src/settings/NotificationsSetting.tsx, notificationFields.ts (TASK-262: push sent)
-  "Push notifications tell you at once about follow requests, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.":
-    "Las notificaciones push te avisan al momento de solicitudes para seguirte, reacciones, comentarios y etiquetas. Las Notificaciones por correo envían las mismas novedades en un correo al día como mucho. Correo cuando no estoy: un correo si no abres MuW durante 2 semanas.",
+  "Push notifications tell you at once about follow requests, new followers, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.":
+    "Las notificaciones push te avisan al momento de solicitudes para seguirte, nuevos seguidores, reacciones, comentarios y etiquetas. Las Notificaciones por correo envían las mismas novedades en un correo al día como mucho. Correo cuando no estoy: un correo si no abres MuW durante 2 semanas.",
   "Push notifications are off. Tap to turn them on.":
     "Las notificaciones push están desactivadas. Toca para activarlas.",
   "Notifications are off for MuW on this phone. Allow them in Settings to turn this on.":
@@ -2975,6 +2975,16 @@ export const ES: Table = {
   "Weather unavailable right now.": "Tiempo no disponible en este momento.",
   "Older forecast: MET Norway is not answering.":
     "Pronóstico más antiguo: MET Norway no responde.",
+  // src/sportSigns/WeatherIcon.tsx (TASK-510 part C): the sky of an hour,
+  // read by VoiceOver in place of its emoji («Snow» is above)
+  "Clear@@weather": "Despejado",
+  "Partly cloudy": "Parcialmente nublado",
+  Cloudy: "Nublado",
+  "Light rain": "Llovizna",
+  Rain: "Lluvia",
+  Sleet: "Aguanieve",
+  Thunder: "Tormenta",
+  Fog: "Niebla",
   "Weather: MET Norway (CC BY 4.0) · Resorts: OpenSkiMap.org, © OpenStreetMap contributors":
     "Tiempo: MET Norway (CC BY 4.0) · Estaciones: OpenSkiMap.org, © colaboradores de OpenStreetMap",
   // src/ski/DayResort.tsx, DayChoices.tsx, SkiDayLine.tsx, screens/SnowFinishCard.tsx
@@ -4135,6 +4145,38 @@ export const ES: Table = {
   "This flight · Average · Best": "Este vuelo · Media · Mejor",
   "Full analysis for flights recorded from this version or imported from IGC":
     "Análisis completo para los vuelos grabados desde esta versión o importados de IGC",
+  // src/air/AnalysisMap.tsx (TASK-479 part F3c: approved by the user on 2026-11-28)
+  Replay: "Reproducir",
+  // src/runTiles/ (TASK-528 part A: approved by the user on 2026-12-01)
+  "Small tile": "Pequeño",
+  "Medium tile": "Mediano",
+  "Large tile": "Grande",
+  "Edit tiles": "Editar mosaicos",
+  "Hold to edit the tiles.": "Mantén pulsado para editar los mosaicos.",
+  "{name}: nothing yet": "{name}: aún nada",
+  "Heart rate · zone {n}": "Pulso · zona {n}",
+  Color: "Color",
+  "Drag a tile to move it. Tap it to change its size and color.":
+    "Arrastra un mosaico para moverlo. Tócalo para cambiar su tamaño y color.",
+  Aurora: "Aurora",
+  Sunset: "Atardecer",
+  Ocean: "Océano",
+  Lime: "Lima",
+  Mono: "Mono",
+  "Color {n}": "Color {n}",
+  "Add {name}": "Añadir {name}",
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
+  "Your page, your numbers": "Tu página, tus números",
+  "Hold any tile to edit the page: add, remove and resize the tiles.":
+    "Mantén pulsado un mosaico para editar la página: añade, quita y cambia el tamaño de los mosaicos.",
+  "Move and color": "Mover y colorear",
+  "While editing, drag a tile to move it. Tap it to change its size and color.":
+    "Mientras editas, arrastra un mosaico para moverlo. Tócalo para cambiar su tamaño y color.",
+  Themes: "Temas",
+  "Pick a theme to color every tile at once. Each sport keeps its own page.":
+    "Elige un tema para colorear todos los mosaicos a la vez. Cada deporte guarda su propia página.",
+  "{n} of {total}": "{n} de {total}",
+  "Next tip": "Siguiente",
   // src/sportmode/ (TASK-526 part A: the «Outings» mode, approved by the user on 2026-11-29 and 2026-12-01)
   Outings: "Salidas",
   "Record your outing": "Registra tu salida",

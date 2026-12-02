@@ -24,19 +24,33 @@ The owner puts and deletes them through its run in My activities, or
 through its post of photos only (photo_posts.py, TASK-312 part C); whoever
 may see the drawing (drawings.drawing_seen_sql) reads them, as JPEG files.
 Deleting the run, the drawing's run, or the account deletes them.
+
+Each photo has a thumbnail too, its shorter side THUMB_SIDE pixels, for the
+cells of a grid (TASK-503): `?size=thumb` asks for it. It is made with the
+photo, and for a photo kept before it, the first time it is asked for, one
+photo per request and at most THUMBS_AT_ONCE at a time (thumb_of).
 """
 
 from __future__ import annotations
 
 import io
 import math
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Response
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Path,
+    Query,
+    Response,
+)
 from PIL import Image, ImageOps
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from route_engine.models import InvalidRequestError
@@ -77,11 +91,26 @@ MAX_UPLOADS_PER_MINUTE = 20
 # The address of a photo changes when the photo does (drawings.photo_url):
 # a day in the phone's own cache, never in a shared one.
 CACHE_CONTROL = "private, max-age=86400"
+# The shorter side of a thumbnail, in pixels: a cell of a grid of three is
+# about 120 points, 360 pixels on a phone at 3x (TASK-503).
+THUMB_SIDE = 360
+# The thumbnails of the photos kept before TASK-503 are made when asked for:
+# at most this many at once, the photo itself to whoever asks meanwhile.
+THUMBS_AT_ONCE = 2
 
 NO_PHOTO = "This drawing has no photo here."
 TOO_MANY_PHOTOS = "Too many photos in a minute: wait a moment and try again."
 
 Place = Annotated[int, Path(ge=1, le=MAX_PHOTOS, description="Its place, 1-10.")]
+Size = Annotated[
+    Literal["full", "thumb"],
+    Query(
+        description=(
+            f"`thumb`: the photo with its shorter side {THUMB_SIDE} px, for a "
+            "cell of a grid; never larger than the photo."
+        )
+    ),
+]
 
 
 class DrawingPhotoRequestBody(BaseModel):
@@ -175,6 +204,26 @@ def fitted_jpeg(image: bytes) -> Photo:
     return Photo(out.getvalue(), picture.width, picture.height)
 
 
+def thumb_jpeg(jpeg: bytes) -> bytes:
+    """The photo kept (fitted_jpeg) with its shorter side THUMB_SIDE pixels;
+    the photo itself when it is not larger than that."""
+    picture = Image.open(io.BytesIO(jpeg))
+    width, height = picture.size
+    shorter = min(width, height)
+    if shorter <= THUMB_SIDE:
+        return jpeg
+    size = (
+        max(1, round(width * THUMB_SIDE / shorter)),
+        max(1, round(height * THUMB_SIDE / shorter)),
+    )
+    # Decoded near the size wanted, in a fraction of the time.
+    picture.draft("RGB", size)
+    picture = picture.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    picture.save(out, "JPEG", quality=JPEG_QUALITY, optimize=True)
+    return out.getvalue()
+
+
 def _opaque(picture: Image.Image) -> Image.Image:
     """RGB, with BACKGROUND where the picture was transparent."""
     if picture.mode in ("RGBA", "LA") or "transparency" in picture.info:
@@ -188,16 +237,29 @@ def _opaque(picture: Image.Image) -> Image.Image:
 def store_photo(
     conn: Connection, drawing_id: UUID, n: int, photo: Photo, now: datetime
 ) -> None:
-    """The photo in place `n` of the drawing, the one there replaced: of a
-    run's drawing here, of a post of photos only in photo_posts.py."""
+    """The photo in place `n` of the drawing, with its thumbnail, the one
+    there replaced: of a run's drawing here, of a post of photos only in
+    photo_posts.py."""
     conn.execute(
-        "INSERT INTO drawing_photos (drawing_id, n, jpeg, width, height,"
-        " updated_at) VALUES (%s, %s, %s, %s, %s, %s)"
+        "INSERT INTO drawing_photos (drawing_id, n, jpeg, thumb, width, height,"
+        " updated_at) VALUES (%s, %s, %s, %s, %s, %s, %s)"
         " ON CONFLICT (drawing_id, n) DO UPDATE SET jpeg = EXCLUDED.jpeg,"
-        " width = EXCLUDED.width, height = EXCLUDED.height,"
-        " updated_at = EXCLUDED.updated_at",
-        (drawing_id, n, photo.jpeg, photo.width, photo.height, now),
+        " thumb = EXCLUDED.thumb, width = EXCLUDED.width,"
+        " height = EXCLUDED.height, updated_at = EXCLUDED.updated_at",
+        (
+            drawing_id,
+            n,
+            photo.jpeg,
+            thumb_jpeg(photo.jpeg),
+            photo.width,
+            photo.height,
+            now,
+        ),
     )
+
+
+# The thumbnails being made for photos kept before them (DrawingPhotos.seen).
+_thumbs_now = threading.BoundedSemaphore(THUMBS_AT_ONCE)
 
 
 @dataclass
@@ -245,17 +307,19 @@ class DrawingPhotos:
             )
         return True
 
-    def seen(self, viewer_id: int, drawing_id: str, n: int) -> bytes:
-        """The JPEG in place `n`, for one who may see the drawing; 404 when
-        it may not, as for a drawing that is not there, or when the place is
-        empty."""
+    def seen(
+        self, viewer_id: int, drawing_id: str, n: int, size: str = "full"
+    ) -> bytes:
+        """The JPEG in place `n`, or with `size` "thumb" its thumbnail, for
+        one who may see the drawing; 404 when it may not, as for a drawing
+        that is not there, or when the place is empty."""
         try:
             wanted = UUID(drawing_id)
         except ValueError:
             raise HTTPException(404, NO_DRAWING) from None
         with self.database.connect() as conn:
             row = conn.execute(
-                "SELECT p.jpeg FROM drawings d"
+                "SELECT p.jpeg, p.thumb, p.updated_at FROM drawings d"
                 " LEFT JOIN drawing_photos p ON p.drawing_id = d.id AND p.n = %s"
                 f" WHERE d.id = %s AND {drawing_seen_sql('%s')}",
                 (n, wanted, viewer_id),
@@ -264,7 +328,32 @@ class DrawingPhotos:
             raise HTTPException(404, NO_DRAWING)
         if row["jpeg"] is None:
             raise HTTPException(404, NO_PHOTO)
-        return bytes(row["jpeg"])
+        if size != "thumb":
+            return bytes(row["jpeg"])
+        if row["thumb"] is not None:
+            return bytes(row["thumb"])
+        return self._thumb_of(wanted, n, bytes(row["jpeg"]), row["updated_at"])
+
+    def _thumb_of(
+        self, drawing_id: UUID, n: int, jpeg: bytes, updated_at: datetime
+    ) -> bytes:
+        """The thumbnail of a photo kept before TASK-503, made now and kept;
+        the photo itself while THUMBS_AT_ONCE others are being made. Kept
+        only if the photo is still the one it was made of."""
+        if not _thumbs_now.acquire(blocking=False):
+            return jpeg
+        try:
+            thumb = thumb_jpeg(jpeg)
+        finally:
+            _thumbs_now.release()
+        with self.database.connect() as conn:
+            conn.execute(
+                "UPDATE drawing_photos SET thumb = %s"
+                " WHERE drawing_id = %s AND n = %s AND updated_at = %s"
+                " AND thumb IS NULL",
+                (thumb, drawing_id, n, updated_at),
+            )
+        return thumb
 
 
 def drawing_photos_of(
@@ -344,9 +433,11 @@ def drawing_photo_routes() -> APIRouter:
             404: {"model": ErrorBody},
         },
     )
-    def get_photo(drawing_id: str, n: Place, photos: Photos, user: Me) -> Response:
+    def get_photo(
+        drawing_id: str, n: Place, photos: Photos, user: Me, size: Size = "full"
+    ) -> Response:
         return Response(
-            photos.seen(user.id, drawing_id, n),
+            photos.seen(user.id, drawing_id, n, size),
             media_type="image/jpeg",
             headers={"Cache-Control": CACHE_CONTROL},
         )

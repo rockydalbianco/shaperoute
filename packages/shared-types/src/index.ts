@@ -16,6 +16,7 @@ import {
 } from "./sports/index.ts";
 import type { GymLevel } from "./gym.ts";
 import type { FlightSplit } from "./flightParts.ts";
+import type { PostFlightNumbers } from "./postFlight.ts";
 import type { SkiDescents } from "./skiParts.ts";
 import type { SLEEP_SOURCE, SleepSummary } from "./sleep.ts";
 import type { GymPlanPosted, PLAN_SOURCE } from "./planPosts.ts";
@@ -1480,6 +1481,13 @@ interface DrawingFields {
    */
   flight_split?: FlightSplit | null;
   /**
+   * A flight's numbers as its pilot shared them in the post (TASK-479 part
+   * F4a, postFlight.ts): XC score, highest point, best climb and the vario
+   * along the line. Null for any other run and for a flight whose post has
+   * none; missing from an API before it.
+   */
+  flight_numbers?: PostFlightNumbers | null;
+  /**
    * «Sleep last night» (TASK-467 part B1b, sleep.ts): the night before the
    * activity, while its owner shows it in the post, in every list of posts
    * and in the drawing whole, so that nothing more is asked for it. Null
@@ -1501,6 +1509,15 @@ interface DrawingFields {
    * then, on one's own post too. Missing from an API before it: no link.
    */
   linkable?: boolean;
+  /**
+   * Other members who see the drawing may make a photo with its line, its
+   * owner's username, the distance and the time, and share it outside the
+   * app (TASK-525 part A, ADR-0422): it has a line, it is not hidden, and
+   * its owner leaves «Photos of my activities» on. The app offers it on
+   * another's post only then; on one's own, always. Missing from an API
+   * before it: not offered on another's post.
+   */
+  track_photo?: boolean;
 }
 
 /** One drawing of GET /users/{public_id}/drawings. */
@@ -3148,6 +3165,16 @@ export interface PostLinksSwitch {
   post_links: boolean;
 }
 
+/**
+ * GET and PUT /me/track-photos: «Photos of my activities» (TASK-525 part A,
+ * ADR-0422), on from the start. Off, no other member is offered a photo with
+ * the line of the account's drawings: none of them is `track_photo`. The
+ * photo is made on the phone and never reaches the server.
+ */
+export interface TrackPhotosSwitch {
+  track_photos: boolean;
+}
+
 // --- A post in a private message (TASK-455, ADR-0382) ---
 
 /**
@@ -3518,6 +3545,7 @@ export * from "./sportOutings.ts";
 export * from "./resortFollows.ts";
 export * from "./skiParts.ts";
 export * from "./flightParts.ts";
+export * from "./postFlight.ts";
 export * from "./sleep.ts";
 export * from "./planPosts.ts";
 export * from "./together.ts";

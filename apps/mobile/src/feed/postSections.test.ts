@@ -249,7 +249,7 @@ test("the weather: the sky, the temperature, the wind; none without", () => {
   expect(weatherSection(stats, "km")).toEqual({
     kind: "weather",
     title: "Weather",
-    sign: "⛅",
+    sign: "cloud-sun",
     temperature: "14°",
     wind: "Wind 12 km/h",
     label: "Weather: 14°, wind 12 km/h",
@@ -266,7 +266,7 @@ test("the weather: the sky, the temperature, the wind; none without", () => {
     weather: { temperature_c: -2.6, symbol: "new", wind_ms: null },
   };
   expect(weatherSection(bare, "km")).toMatchObject({
-    sign: "",
+    sign: null,
     temperature: "−3°",
     wind: null,
     label: "Weather: −3°",

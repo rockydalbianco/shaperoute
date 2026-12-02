@@ -648,9 +648,229 @@ lasciando le righe d'indice.
 - ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro: 3:1 come forme in ogni tono, 4,5:1 come scritte solo nel tono scuro; dove non reggono come scritte il nome del gruppo è nel colore del testo (`inkOn`, tutte le sezioni insieme) · 2026-11-27 · Attiva
 - ADR-0370 — «Segui subito» (TASK-459): un interruttore dell'account, «Approve followers»; spento si segue subito, acceso la richiesta come oggi; parte spento, acceso per gli account di oggi con almeno un post «Followers»; spegnerlo accetta le richieste in attesa; notifica nuova `new_follower` · 2026-11-28 · Accettata
 - ADR-0415, aggiunta F (TASK-520) — Il video di una routine di stretching è una scena fatta coi disegni che la pagina del video della corsa sa già fare (linee, punti, riquadri, parole): la pagina non si tocca; ogni esercizio una volta sola, 3 secondi che scendono fino a 1,5; si apre dalla pagina della categoria, senza testi nuovi; niente esce dal telefono · 2026-11-28 · Attiva
-
+- ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
+- ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
+- ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
+- ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
+- ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
 
 ## Voci nuove
+
+## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
+
+**Stato**: Proposta · 2026-12-02 · TASK-529. Direzione e cinque scelte
+di prodotto dell'utente (2026-12-02); il resto deciso dall'agente su
+delega dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: guardando le schermate di TASK-525 B l'utente chiede la
+sezione «migliore», i tasti sistemati, «colori stile Apple» e più cose da
+modificare sul post. Oggi `SharePost.tsx` è un modulo di nove blocchi in
+colonna (Instagram, Export video, un suggerimento, la foto con la
+traccia, Style, Results, Add emoji, Edit video, Music, Strava) con tre
+stili di pulsante, solo testo, tre aspetti fissi (ADR-0194, TASK-450) e
+le uscite sparse.
+
+**Decisione**:
+- **Un editor solo** (direzione approvata, «Sì, vai»): in alto i
+  segmenti «Poster» · «Photo» · «Sticker» · «Video»; al centro l'anteprima
+  grande; sotto una riga di strumenti a icone con etichetta, ognuno con un
+  pannello piccolo; in fondo un solo pulsante giallo; Strava una riga
+  sotto; in alto solo la X.
+- **Il video è il quarto formato** (scelta dell'utente): le scelte di
+  «Edit video» (ADR-0339) e «Music» diventano strumenti del formato.
+- **Solo «Share»** (scelta dell'utente): il foglio di iOS ha già «Save
+  Image» e «Copy»; niente `expo-media-library` né `expo-clipboard`; tutto
+  va con OTA.
+- **«Climb»** (scelta dell'utente): fra i numeri solo quando la corsa ha
+  il dislivello, acceso all'apertura, anche nel testo per Strava. L'API
+  oggi accetta solo `distance`, `time`, `pace`: una parte server aggiunge
+  `climb` (al massimo 4, campo JSON, nessuna migrazione); l'OTA che lo
+  manda esce dopo quel passo del server.
+- **Colori** (scelta dell'utente): «Background» = Night, Day e otto
+  colori stile Apple (giallo MuW, arancione, rosa, viola, blu, azzurro,
+  verde, bianco); «Line» = gli otto e il nero; all'apertura giallo con
+  linea nera, come oggi.
+- **Come** (deciso dall'agente): la tavolozza `shareColour` in
+  `theme/tokens.ts`, i colori della linea del video (`videoLine`) dentro
+  di essa; un test di 4,5:1 delle scritte e 3:1 della linea per ogni
+  coppia offerta, una linea che non regge su quel fondo non si sceglie;
+  le scritte col colore che `inkOn` dà sul fondo; tre spessori; colori,
+  spessore, titolo sì/no e posizione sulla foto non si tengono col post
+  (come oggi l'aspetto), numeri ed emoji sì; foto e sticker di ADR-0422
+  dentro l'editor con colore, spessore, numeri e, sulla foto, la traccia
+  da trascinare e ridimensionare con due dita (`PanResponder`); le icone
+  sono PNG di Lucide in `assets/ui/icons/` come le altre; gym e piscina
+  restano il loro riquadro con «Share».
+
+**Conseguenze**: `SharePost.tsx` rifatta dopo il merge di TASK-525 B;
+file nuovi in `apps/mobile/src/share/editor/`; `tokens.ts`, `PostImage.tsx`,
+`postRun.ts`, `TrackPhoto.tsx`, `TrackSticker.tsx`, `EditVideoSheet.tsx`
+toccati; parole nuove nelle quattro traduzioni; un passo del server per
+«climb»; schermate dal simulatore con un turno del Coordinatore, dove
+l'utente conferma i testi. `TrackPhotoSheet` resta usabile da solo per i
+post degli amici (TASK-525 C).
+
+## ADR-0397, precisazione 9 — «Nutrition» si accende subito, senza la lettura da Salute e senza il lettore di codici
+
+**Stato**: Accettata · 2026-12-02 · TASK-489. Numero dal Coordinatore
+(fork 3). La scelta è **dell'utente** (2026-12-02); l'ordine dei passi e
+cosa resta spento sono **decisi dall'agente su delega dell'utente**.
+Cambia l'ottava scelta di ADR-0397 («Tutto insieme, con la nativa»).
+
+**Contesto**: il 2026-11-22 l'utente aveva scelto di non mostrare niente
+di «Nutrition» fino alla build nativa che legge allenamenti ed energia
+attiva da Salute: per questo `NUTRITION_ON` è `false` e le parti A1–J, K1
+e L sono in `main` spente. La build 1.2.0 è stata tagliata senza la
+lettura da Salute (C2b) e senza il lettore di codici a barre (G2), e la
+build nativa successiva non ha una data. Il 2026-12-02 l'utente ha
+chiesto dove fosse finita la sezione; alla domanda «Vuoi accendere
+Alimentazione subito, senza la lettura da Salute e lo scanner?» ha
+risposto **«Sì, accendi subito»**.
+
+**Decisione**:
+1. **«Nutrition» si accende con un aggiornamento dell'app**, senza
+   aspettare la build nativa: `NUTRITION_ON = true`
+   (`nutrition/nutritionOn.ts`). Con l'interruttore compaiono la tessera
+   nel pannello degli sport, la scheda «Food» della modalità allenamento,
+   il bilancio sul profilo, l'invito a fine attività e le calorie nella
+   lista privata delle attività.
+2. **La lettura da Salute resta spenta** (`HEALTH_ENERGY_ON = false`,
+   `health/energyModules.ts`): il consumo del giorno è il riposo più le
+   attività dell'account, e ogni numero si corregge a mano, come dalla
+   parte C1. La parte C2b arriva con la build nativa, col suo testo del
+   permesso e il capoverso di privacy sulla lettura da Salute, che oggi
+   non serve.
+3. **Il lettore di codici a barre resta fuori** (G2, `expo-camera`): il
+   codice si scrive a mano («Type the code», parte G1).
+4. **La privacy non cambia**: quella pubblicata dice già che il diario, il
+   piano, l'obiettivo, le correzioni e le pesate restano sul telefono, che
+   la stima è una dimostrazione e che a Open Food Facts va solo il codice
+   a barre (verificato il 2026-12-02: la pagina online è uguale a
+   `site/privacy/index.html`, «Last updated: 1 December 2026»).
+5. **L'ordine**: prima le ricette in `main` (parte L, PR 3), poi le foto
+   dal simulatore con l'interruttore acceso in locale, poi il sì
+   dell'utente dato al Coordinatore, poi la PR dell'accensione (in bozza
+   fino ad allora) e l'aggiornamento, che pubblica il Coordinatore.
+
+**Conseguenze**: C2b e G2 non sono più una condizione dell'accensione. Le
+schermate approvate della parte C2 («Use Apple Health», l'energia attiva
+di Salute) non si vedono finché la lettura è spenta; nelle foto prima
+dell'accensione va controllato che nessun testo prometta una lettura da
+Salute che non c'è. Le parti di «Nutrition» che entrano in `main` dopo
+l'accensione sono subito visibili: ognuna vuole le sue foto e il sì
+dell'utente prima del merge.
+
+## ADR-0424, aggiunta B — I riquadri di «Data» nella Live Activity, anche senza percorso
+
+**Stato**: Proposta · 2026-12-02 · TASK-528 parte B. Scelte di prodotto
+dell'utente del 2026-12-02; il resto deciso dall'agente su delega
+dell'utente. Rivede ADR-0335, che voleva la Live Activity «solo con
+percorso» e con le sole indicazioni.
+
+**Decisione**:
+- **Quando** (scelta dell'utente, «Sempre, anche corsa libera»): in ogni
+  corsa registrata, non a nuoto (come lungo un percorso).
+- **Cosa** (scelta dell'utente, «I primi riquadri di Dati»): i primi tre
+  riquadri della pagina «Data» che hanno un numero, nei loro colori, sulla
+  schermata di blocco e nell'isola aperta; nella pillola il primo a
+  sinistra e il secondo a destra. Cambiata la pagina, cambia l'isola.
+- **Lungo un percorso** (deciso dall'agente): le indicazioni di ADR-0335
+  restano in cima e nella pillola; i riquadri sotto la barra del disegno.
+  Il riquadro «Route» non va nell'isola, la barra c'è già.
+- **Compatibilità** (deciso dall'agente): `ContentState` prende `tiles` e
+  `route` opzionali; il modulo ha `supportsTiles()`. Un OTA sulla 1.2.0
+  non la trova e tiene l'attività di oggi, solo lungo un percorso.
+- Al più un aggiornamento al secondo; la scheda della corsa pubblica i
+  riquadri (`runTiles/liveTiles.ts`), l'attività li legge.
+
+**Conseguenze**: cambia la fingerprint iOS: la PR #1798 si unisce solo al
+prossimo taglio nativo, col sì dell'utente. Da guardare su un iPhone vero
+prima di chiudere il task.
+
+## ADR-0131, aggiunta (TASK-502) — Foto delle mappe e prima pagina del Feed restano sul telefono
+
+**Stato**: Attiva · 2026-12-02 · TASK-502 (O12 della lettura del codice
+del 2026-11-23, approvata dall'utente). Il Feed salvato è una **scelta
+dell'utente** («Sì, come proponi», 2026-12-01); il resto deciso
+dall'agente su delega dell'utente, la lista dei file approvata dal
+Coordinatore.
+
+**Contesto**: ADR-0131 teneva le foto delle mappe in memoria per tutta la
+vita dell'app, senza tetto («serve un tetto alle foto in memoria»), e
+smontava la pagina che le scatta appena finita la coda. Misura nel
+simulatore (2026-12-01): la pagina impiega 2,3–3,6 s solo per essere
+pronta, la prima mappa arriva 3,2–4 s dopo la prima scheda a ogni
+apertura, 30 foto sono 4,9 milioni di caratteri in memoria. Il Feed non
+era salvato: a ogni apertura lo scheletro, poi la rete.
+
+**Decisione**:
+- Ogni foto è un **file JPEG nella cache** dell'app
+  (`feed/mapPictureFiles.ts`, cartella `map-pictures`, con un indice),
+  letto da `Image` per indirizzo. **Tetto**: 300 foto o 30 MB, escono le
+  meno usate; se il telefono non scrive, al massimo 20 in memoria. Il
+  telefono può vuotare la cache: la foto si rifà.
+- La **pagina che scatta resta 30 s** dopo l'ultima foto
+  (`KEEP_PAGE_MS`); una scheda che esce dallo schermo prima della sua foto
+  la toglie dalla coda; una pagina che non carica MapLibre va via subito.
+- La **prima pagina di «All» e «Following»** è salvata nella cache per
+  l'account (`feed/savedFeed.ts`) e mostrata subito; quella letta ora la
+  sostituisce. Finché è quella salvata non si legge la pagina dopo (il
+  cursore può essere vecchio); se la prima lettura non arriva resta quella
+  salvata, come per un «tira giù» che non arriva.
+- Foto e Feed salvato si **cancellano** all'uscita dall'account (`useFeed`
+  vede la sessione finire), con l'arrivo di un altro account (il Feed di un
+  altro non si mostra mai) e coi dati dell'account (`forgetPhoneDataOf`,
+  ADR-0406): una mappa mostra dove corre chi si segue.
+- **Privacy**: nessuna riga nuova, d'accordo col Coordinatore: è una cache
+  locale di ciò che l'utente vede già, e non esce dal telefono.
+
+**Scartate**: la foto come data URL su disco (più grande di un terzo e da
+leggere tutta); la pagina sempre viva (WebGL e memoria anche senza foto da
+fare); salvare anche le pagine dopo la prima (il cursore invecchia).
+
+**Conseguenze**: nel simulatore (2026-12-02, stessa build coi file e
+senza) la prima mappa riaprendo l'app passa da 2,4–2,5 s a 0,39–0,43 s,
+con 30 schede tutte le mappe a 0,46 s invece di 7,3 s, e nessuna foto si
+rifà; il Feed salvato si vede prima della risposta del server. Uscito con
+l'OTA 28. I file toccati in `route/WhileRouting.test.tsx` e
+`tabs/TabShellMaps.test.tsx` sono solo test (la pagina resta 30 s).
+
+## ADR-0424 — La pagina «Data» della corsa a riquadri colorati e personalizzabili
+
+**Stato**: Proposta · 2026-12-01 · TASK-528. Scelte di prodotto
+dell'utente (parte 0, 2026-12-01); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-01 chiede la parte di registrazione
+«modificabile dall'utente», più bella, «stile Apple liquid island»,
+colorata con più colori, personalizzabile, anche nelle dimensioni, e poi
+una guida. Oggi la pagina «Data» (ADR-0350) è fissa: `Kilometres`,
+`RunGrid`, il battito, i parziali.
+
+**Decisione**:
+- **Ordine** (scelta dell'utente): prima la pagina «Data» nell'app (OTA),
+  poi la Live Activity con gli stessi colori (nativa, prossima build),
+  poi la guida.
+- **Riquadri come i widget di iOS** (scelta dell'utente): tenendo premuto
+  si entra in modifica; aggiungi, togli, trascina; tre misure (piccolo =
+  mezza riga, medio = riga intera, grande = riga intera e alto); una
+  disposizione per sport.
+- **Colori** (scelta dell'utente): 4–5 temi a più colori pronti più un
+  colore per riquadro; testo bianco su vetro scuro tinto.
+- **Come** (deciso dall'agente): senza modifiche gli stessi numeri e lo
+  stesso ordine di oggi, nel primo tema; solo i numeri che
+  `useRunNumbers` ha già; parziali, interruttori e voce restano fissi
+  sotto; la disposizione in un file del telefono con `keptList`, non sul
+  server; i temi in `theme/tokens.ts` con un test di 4,5:1; il vetro di
+  ADR-0383; il trascinamento con `PanResponder`, nessuna dipendenza
+  nuova; in modifica lo scorrimento verso «Map» è spento; ogni gesto ha
+  la sua azione di VoiceOver.
+
+**Conseguenze**: file nuovi in `apps/mobile/src/runTiles/`; `RunDashboard.tsx`
+e `tokens.ts` toccati; parole nuove nelle cinque lingue; foto da una corsa
+simulata con un turno di simulatore. La parte B chiede prima all'utente
+se la Live Activity, oggi solo lungo un percorso (ADR-0335), va anche
+nella corsa libera e quali numeri porta. Nessun passo sul server.
 
 ## ADR-0423 — L'app per Wear OS: come l'Apple Watch, in Kotlin, con gli stessi messaggi
 

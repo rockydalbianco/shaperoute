@@ -197,7 +197,10 @@ test("the weather of the end, without its credit (TASK-410 part E)", async () =>
   detailWith({ ...runStats, ...runStatsWeather });
   await show(OTHERS);
   const weather = within(await screen.findByTestId("post-weather"));
-  expect(weather.getByText("⛅")).toBeOnTheScreen();
+  // The sky as a line sign (TASK-510), no more an emoji.
+  expect(
+    weather.getByTestId("weather-icon-cloud-sun", { includeHiddenElements: true }),
+  ).toBeTruthy();
   expect(weather.getByText("14°")).toBeOnTheScreen();
   expect(weather.getByText("Wind 12 km/h")).toBeOnTheScreen();
   expect(screen.getByLabelText("Weather: 14°, wind 12 km/h")).toBeOnTheScreen();

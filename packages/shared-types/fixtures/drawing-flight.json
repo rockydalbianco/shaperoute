@@ -1,0 +1,45 @@
+{
+  "id": "8c41e7d2-5f3a-4b19-9e06-d7a2b4c81f53",
+  "title": "Monte Avena",
+  "started_at": "2026-08-14T10:02:00Z",
+  "published_at": "2026-08-14T17:30:00Z",
+  "place": "Feltre",
+  "shape": null,
+  "word": null,
+  "style": null,
+  "route_title": null,
+  "distance_m": 41200,
+  "duration_s": 13800,
+  "score": null,
+  "fidelity": null,
+  "visibility": "everyone",
+  "description": "Three thermals over the ridge, then out to the valley.",
+  "activity": "paragliding",
+  "tags": [],
+  "photos": [],
+  "rotation_deg": null,
+  "track_preview": [
+    [46.0312, 11.8391],
+    [46.079, 11.9604],
+    [45.9871, 12.0313],
+    [46.0298, 11.8402]
+  ],
+  "source": "muw",
+  "order": null,
+  "ski_descents": null,
+  "flight_split": null,
+  "flight_numbers": {
+    "xc": {
+      "points": 38.42,
+      "kind": "fai",
+      "closed": false
+    },
+    "max_alt_m": 2741.0,
+    "best_climb_mps": 3.4,
+    "vario": [2.1, 3.4, 2.8, 0.6, -1.2, -1.5, -0.9, 1.8, 2.6, 1.1, -1.4, -2.0]
+  },
+  "plan": null,
+  "sleep": null,
+  "linkable": false,
+  "track_photo": false
+}

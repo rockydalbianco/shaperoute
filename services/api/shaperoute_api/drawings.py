@@ -63,9 +63,11 @@ from shaperoute_api.accounts import (
 from shaperoute_api.activities import (
     EPOCH,
     MICROSECOND,
+    POST_FLIGHT_ACTIVITY,
     TRACKLESS_ACTIVITIES,
     UNKNOWN_ACTIVITY,
     Key,
+    PostFlightNumbersBody,
     RunActivity,
     RunSource,
     turn_kept,
@@ -419,6 +421,12 @@ class SeenFields(BaseModel):
     """A race on foot and in the air (hike & fly, TASK-305 part R6a,
     run_stats.py): each kind added up; null for any other run, and for a
     flight with no part on foot."""
+    flight_numbers: PostFlightNumbersBody | None = None
+    """A flight's numbers as its pilot shared them in the post (TASK-479
+    part F4a, activities.py): XC score, highest point, best climb and the
+    vario along the line, for the Feed; null for any other run and for a
+    flight whose post has none. Always answered; the default is for the
+    examples written before."""
     linkable: bool = False
     """The drawing can be opened by its link on the site, without an account
     (TASK-455 part C, post_links.py): it is for everyone, it has a line, and
@@ -552,6 +560,9 @@ _SEEN_FIELDS = (
     # On foot and in the air, a flight's (TASK-305 part R6a): the same row.
     " (SELECT s.stats -> 'flight_split' FROM run_stats s WHERE s.run_id = r.id)"
     " AS flight_split,"
+    # A flight's numbers in its post (TASK-479 part F4a): on the run itself.
+    f" CASE WHEN r.activity = '{POST_FLIGHT_ACTIVITY}'"
+    " THEN r.post -> 'flight_numbers' END AS flight_numbers,"
     # The night shown in the post (TASK-467 part B1b): one row of
     # sleep_nights, by its primary key.
     f" {SEEN_SLEEP_SQL} AS sleep,"
@@ -696,6 +707,7 @@ def _seen(row: DictRow, details: Details) -> dict[str, Any]:
         "rotation_deg": turn_kept(row["route_rotation_deg"]),
         "ski_descents": row.get("ski_descents"),
         "flight_split": row.get("flight_split"),
+        "flight_numbers": row.get("flight_numbers"),
         "plan": row.get("plan"),
         "sleep": seen_sleep(row.get("sleep")),
         "linkable": bool(row.get("linkable")),

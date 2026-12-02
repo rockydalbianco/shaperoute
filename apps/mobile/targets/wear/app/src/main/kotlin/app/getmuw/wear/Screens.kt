@@ -29,6 +29,7 @@ import app.getmuw.wear.core.WatchCommand
 import app.getmuw.wear.core.WatchFormat
 import app.getmuw.wear.core.WatchPace
 import app.getmuw.wear.core.WatchPaces
+import app.getmuw.wear.core.WatchRoute
 import app.getmuw.wear.core.WatchSport
 import app.getmuw.wear.core.WatchUnits
 import app.getmuw.wear.core.WorkoutPhase
@@ -71,12 +72,35 @@ fun PermissionScreen(texts: Texts, onContinue: () -> Unit) {
 }
 
 @Composable
-fun SportListScreen(texts: Texts, sports: List<WatchSport>, onStart: (WatchSport) -> Unit) {
+fun SportListScreen(
+    texts: Texts,
+    sports: List<WatchSport>,
+    routes: List<WatchRoute>,
+    onStart: (WatchSport, WatchRoute?) -> Unit,
+) {
     Page {
         Text("MuW", style = MaterialTheme.typography.titleMedium)
         for (sport in sports) {
-            Button(onClick = { onStart(sport) }, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { onStart(sport, null) }, modifier = Modifier.fillMaxWidth()) {
                 Text("${sport.emoji}  ${texts.tr(sport.name)}")
+            }
+        }
+        // The routes on the watch, with the sport each was drawn for (part
+        // B2: only the debug build's routes to try; the phone's come in B3).
+        val byActivity = sports.associateBy { it.activity }
+        val followed = routes.mapNotNull { route -> byActivity[route.activity]?.takeIf { it.gps }?.let { route to it } }
+        if (followed.isNotEmpty()) {
+            Text(texts.tr("Routes"), style = MaterialTheme.typography.titleSmall)
+            for ((route, sport) in followed) {
+                Button(onClick = { onStart(sport, route) }, modifier = Modifier.fillMaxWidth()) {
+                    Column {
+                        Text("${sport.emoji}  ${route.title}")
+                        Text(
+                            WatchFormat.distance(route.distanceM),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
             }
         }
     }
@@ -94,14 +118,18 @@ fun CountdownScreen(texts: Texts, ui: WorkoutUi) {
     }
 }
 
-/** The pages of a workout: the controls on the left, the numbers first. */
+/** The pages of a workout: the controls on the left, then, along a route,
+ * the arrow and the small map before the numbers (part B2). */
 @Composable
 fun WorkoutScreen(texts: Texts, ui: WorkoutUi) {
-    val pager = rememberPagerState(initialPage = 1) { 3 }
+    val guided = GuideSession.active
+    val pager = rememberPagerState(initialPage = 1) { if (guided) 5 else 3 }
     HorizontalPager(state = pager) { page ->
-        when (page) {
-            0 -> ControlsPage(texts, ui)
-            1 -> MetricsPage(texts, ui)
+        when {
+            page == 0 -> ControlsPage(texts, ui)
+            guided && page == 1 -> GuidePage(texts, ui.units)
+            guided && page == 2 -> RouteMapPage()
+            guided && page == 3 || !guided && page == 1 -> MetricsPage(texts, ui)
             else -> DetailsPage(texts, ui)
         }
     }

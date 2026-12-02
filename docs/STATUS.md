@@ -88,10 +88,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
 - **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parte 0 chiusa
-  il 2026-12-02 (Yoga voce a sé nel menu sport, nove corsi a giorni, 38
-  posizioni nuove, nome sanscrito in piccolo, schizzo e 28 testi
-  approvati). A–D aspettano la lista dei file e il via del Coordinatore.
-  File: — · `tasks/TASK-531.md`
+  il 2026-12-02; parte A fatta lo stesso giorno: le 37 posizioni come dati
+  in `src/yoga/` (#1819, in `main`) e il nome sanscrito nella pagina della
+  posizione (#1873). B (Yoga nel menu, con una migrazione), C e D aspettano
+  la lista dei file e il via del Coordinatore. File: — · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; parte 0 chiusa il 2026-12-02 (i quattro insieme, registrati, in
   nodi; «Today» + «Spots»; vento a 10 m e mappa degli spot; la vela disegna

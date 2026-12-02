@@ -1620,6 +1620,28 @@ Migrazione `0093_drawing_photo_thumbs.sql` (TASK-503 parte A, `API.md`
   default: solo il catalogo, nessuna riga riscritta. Test in
   `test_drawing_photos.py`.
 
+Migrazione `0095_water_sports.sql` (TASK-533 parte A, ADR-0428; numero del
+Coordinatore). **Gli sport d'acqua**:
+
+- `runs_activity_check` prende anche `'sailing'`, `'windsurfing'`,
+  `'kitesurfing'` e `'surfing'`: un'uscita in vela, in windsurf, in
+  kitesurf o in surf si salva come corsa, registrata senza percorso e con
+  la sua traccia, come l'alpinismo (`0076`). `runs_track_check` resta
+  com'è: la traccia c'è sempre.
+- `group_runs_activity_check` prende gli stessi quattro nomi: un'uscita di
+  gruppo senza percorso è di qualunque sport registrato all'aperto
+  (`0090`, `group_runs.OUTING_SPORTS`), e la `0090` chiede alla migrazione
+  di ogni sport nuovo di allargarlo.
+- La migrazione rilegge i due vincoli che trova e li riscrive coi nomi in
+  più, in fondo. `favorites` e `run_bests` no: nessun percorso da rifare,
+  nessun record personale sul server.
+- Il server li ha prima del contratto (`shared-types`): nessuna app li
+  legge finché la parte B non porta contratto e profili insieme.
+- Nessuna riga cambia e nessuna tabella è riscritta: PostgreSQL rilegge
+  `activity` di ogni riga di `runs` e di `group_runs` per convalidare i
+  vincoli nuovi, con le due tabelle bloccate per quel tempo (misura su
+  righe finte in `tasks/TASK-533.md`). Test in `test_water_sports_api.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

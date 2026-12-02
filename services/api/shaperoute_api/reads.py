@@ -4,7 +4,8 @@ An app says in X-MuW-Reads the kinds it reads besides running, cycling and
 paddling, separated by commas: `swimming`, `hiking`, `mountain_biking`,
 `inline_skating`, `snowshoeing` (TASK-413), `wheelchair` (TASK-414),
 `walking`, `gravel_biking`, `skiing`, `xc_skiing`, `ski_touring` (TASK-415),
-`paragliding` (TASK-305 parts R), `alpinism` (TASK-463), `gym`,
+`paragliding` (TASK-305 parts R), `alpinism` (TASK-463), `sailing`,
+`windsurfing`, `kitesurfing`, `surfing` (TASK-533), `gym`,
 `trackless` for a run or a drawing without a track (TASK-385): a workout at
 the gym, which has none, needs both; and `pool` for a swim in a pool
 (TASK-400), which needs `swimming`, `trackless` and `pool`; and `photos`
@@ -55,6 +56,11 @@ NEWER_ACTIVITIES: tuple[str, ...] = (
     "paragliding",
     # A day of alpinism (TASK-463), in the same order.
     "alpinism",
+    # The water sports (TASK-533), in the same order.
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
     # A workout at the gym (TASK-385): shown only with `trackless` too.
     "gym",
     # A stretching session (TASK-475): shown only with `trackless` too.

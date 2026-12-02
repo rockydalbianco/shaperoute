@@ -1,7 +1,8 @@
 # TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-02 (scelte dell'utente
-fatte); nessun codice prima del via del Coordinatore sulla lista dei file
+fatte); parte A (solo server) nella PR #1858, pronta il 2026-12-02: merge
+e passo sul server del Coordinatore, poi la parte B in una sessione nuova
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
@@ -218,6 +219,78 @@ niente.
     esistono già; legarle ai quattro sport è fuori da questo task.
 14. **La scheda dello store** (TASK-530): i quattro sport vi entrano solo
     quando sono accesi, col sì dell'utente.
+
+## Parte A — dove siamo (2026-12-02)
+
+**PR #1858** (`feat/TASK-533-a-water-sports-api`): i quattro sport sul solo
+server, prima del contratto, sulla strada dell'alpinismo (TASK-463 parte A,
+ADR-0373). L'utente il 2026-12-02: «Avvia la parte A»; via del Coordinatore
+lo stesso giorno, migrazione `0095_water_sports`.
+
+File veri della parte A (la lista provvisoria più sotto aveva anche
+`shared-types` e l'app: entrano con la parte B):
+
+```
+services/api/shaperoute_api/sports/sailing.py, windsurfing.py, kitesurfing.py, surfing.py   (nuovi)
+services/api/shaperoute_api/sports/__init__.py     (API_SPORTS: dopo alpinism, prima di gym)
+services/api/shaperoute_api/activities.py          (Literal RunActivity)
+services/api/shaperoute_api/reads.py               (NEWER_ACTIVITIES)
+services/api/migrations/0095_water_sports.sql      (nuovo)
+services/api/tests/test_water_sports_api.py        (nuovo)
+services/api/tests/test_sport_registry_api.py      (SINCE_*, SERVER_FIRST, in_the_contract)
+services/api/tests/test_reads.py, test_record_only.py, test_alpinism_api.py,
+  test_paragliding_api.py, test_ski_touring_api.py, test_wheelchair_api.py,
+  test_gravel_mtb_api.py, test_inline_skating_api.py, test_snowshoeing_api.py
+apps/mobile/assets/engine/engine.zip               (rigenerato per ultimo, dopo #1843 e #1839)
+docs/DATABASE.md
+```
+
+Cosa è venuto fuori facendola:
+
+- **La `0095` allarga due vincoli**, `runs_activity_check` e
+  `group_runs_activity_check`. Dalla `0090` un'uscita di gruppo senza
+  percorso è di qualunque sport registrato all'aperto, e
+  `test_group_outings.py` tiene il database a quella lista: ogni sport
+  registrato che arriva dopo deve fare lo stesso. Confermato dal
+  Coordinatore il 2026-12-02. `favorites`, `run_bests` e `runs_track_check`
+  restano com'erano.
+- **I quattro sport entrano da soli** fra gli sport di un gruppo
+  (`groups.SPORTS`), nelle uscite di gruppo senza percorso
+  (`group_runs.OUTING_SPORTS`) e nell'attrezzatura (`gear.ACTIVITIES`): le
+  tre liste sono il Literal `RunActivity`. Nessun file di quei moduli è
+  toccato. Le app di oggi non mandano quei nomi: niente si vede prima della
+  parte B.
+- **La deroga `SERVER_FIRST`** è tornata in `test_sport_registry_api.py`:
+  i test che confrontano l'API col contratto passano da `in_the_contract`.
+  La parte B la toglie, da quel file e dai dieci che la importano, quando
+  porta contratto e profili dell'app insieme.
+- `test_reads.py` usava `surfing` come esempio di valore sconosciuto: ora è
+  `curling`.
+
+Valori tecnici (decisi dall'agente su delega dell'utente, cambiabili prima
+del passo sul server): Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`
+(controllati il 2026-12-02 sugli elenchi `SportType` e `ActivityType` di
+Strava); `<type>` del GPX uguale al nome dell'attività; nessun
+`SportBests`. **I nomi delle attività non si cambiano più** una volta che
+la migrazione è sul server.
+
+Misura della migrazione, su righe finte (PostGIS 16 in locale, una
+transazione come la fa l'API; nessuna tabella riscritta, `runs` e
+`group_runs` bloccate per quel tempo):
+
+| Corse | Uscite di gruppo | Durata |
+|---:|---:|---:|
+| 1 000 | 10 | 0,19 s |
+| 10 000 | 100 | 0,22 s |
+| 100 000 | 1 000 | 0,34 s |
+| 1 000 000 | 10 000 | 4,2 s |
+
+Circa 0,19 s sono il costo fisso di `migrate`. Script e JSON in
+`out/TASK-533/parte-A/` del checkout principale (non nel repository).
+
+Resta, nell'ordine: il merge della #1858 (Coordinatore); il passo sul
+server con la `0095` (Coordinatore, col sì dell'utente); la voce in
+`STATUS.md`; poi la **parte B** in una sessione nuova, che parte da qui.
 
 ## File toccati
 

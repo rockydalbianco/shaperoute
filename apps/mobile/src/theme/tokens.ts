@@ -240,6 +240,24 @@ export type Shade = {
     readonly blue: string;
   };
   /**
+   * One colour per sport (TASK-523 part G, ADR-0417; the user's «Un colore
+   * per sport» and «Sì, vanno bene», 2026-12-02): an ice blue for the snow
+   * (ski, cross-country, snowshoes, ski touring and the ski mode), a teal for
+   * the pool, an indigo for flying. Road, walking, cycling and open water
+   * keep `section.draw`. On the hero, the rings, the squares, the veils and
+   * the chosen item of an activity's end and of a sport's pages, never the
+   * only sign. The rules of a section: 3:1 at least on `background`,
+   * `surface`, `surfaceRaised`, `border` and on their own veil in every tone,
+   * the 4.5:1 of words in the dark tone (`sportContrast.test.ts`). None is
+   * a section, a hue, a warning, an error or the calories' red; the yellow
+   * stays the route's.
+   */
+  readonly sport: {
+    readonly snow: string;
+    readonly pool: string;
+    readonly air: string;
+  };
+  /**
    * The weather's line signs (TASK-510 part C, the user's «Un colore per
    * tipo», 2026-12-01): an amber for the sun (not the route's yellow), a
    * light grey for the clouds and the moon, a light blue for rain and
@@ -347,6 +365,7 @@ export const SHADES: Readonly<
         messages: "#4FD08A",
       },
       hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
+      sport: { snow: "#6CB4FF", pool: "#3DD6C3", air: "#8F8CFF" },
       weather: {
         sun: "#FFB547",
         cloud: "#C9C4BB",
@@ -414,6 +433,7 @@ export const SHADES: Readonly<
         messages: "#7BE3AA",
       },
       hue: { red: "#FFA8A3", orange: "#FFC27A", blue: "#9CCBFF" },
+      sport: { snow: "#91C7FF", pool: "#6EE0D2", air: "#BEBCFF" },
       weather: {
         sun: "#FFC266",
         cloud: "#DAD6CF",
@@ -483,6 +503,7 @@ export const SHADES: Readonly<
         messages: "#095428",
       },
       hue: { red: "#8E1A14", orange: "#7A3D00", blue: "#0A3F8A" },
+      sport: { snow: "#114B8F", pool: "#00564E", air: "#454099" },
       weather: {
         sun: "#7A4F00",
         cloud: "#4A4640",
@@ -550,6 +571,7 @@ export const SHADES: Readonly<
         messages: "#168649",
       },
       hue: { red: "#D42A20", orange: "#B85400", blue: "#0062CC" },
+      sport: { snow: "#1A70D6", pool: "#00877A", air: "#6A62EC" },
       weather: {
         sun: "#9A5B00",
         cloud: "#5C564F",

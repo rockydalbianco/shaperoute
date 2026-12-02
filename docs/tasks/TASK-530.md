@@ -1,8 +1,10 @@
 # TASK-530 — La scheda App Store per tutti gli sport
 
 **Stato**: In corso · testi approvati dall'utente il 2026-12-02 («Sì, testi
-ok»); in attesa di una versione nuova in App Store Connect
-**Fase**: 5 · **Branch**: `chore/TASK-530-store-listing`
+ok», poi al Coordinatore «Sì, testi e 1.2.1») e in `main` con #1801;
+versione 1.2.1 «solo scheda» in questa PR; poi parte B (immagini)
+**Fase**: 5 · **Branch**: `chore/TASK-530-store-listing` (testi, #1801),
+`chore/TASK-530-version-1-2-1` (versione), poi la parte B
 **ADR**: nessuno · numero di task dal «Coordinatore (fork 3)», 2026-12-02
 
 ## Obiettivo
@@ -42,6 +44,34 @@ Letto in App Store Connect e uguale a `apps/mobile/store.config.json`
    oppure i campi a mano in App Store Connect.
 4. Controllo sulla pagina pubblica dell'App Store, in italiano e in inglese.
 
+### Versione 1.2.1 «solo scheda» (scelta dell'utente, 2026-12-02)
+
+`version` passa a 1.2.1 in `app.json` e in `store.config.json` (il test
+`appConfig` le lega). Nessun cambio nativo: l'impronta resta quella della
+1.2.0, quindi gli aggiornamenti OTA raggiungono anche la 1.2.1. Misurata
+su una copia pulita (`APP_VARIANT=production npx expo-updates
+runtimeversion:resolve --workflow managed`), prima e dopo il cambio:
+
+| | prima (1.2.0) | dopo (1.2.1) |
+|---|---|---|
+| iOS | `8abaeb9226a59757fdd01d3d72c67fb8b96fc617` | uguale |
+| Android | `3e94d1b9bcea64205facd5c65f7210b80a4a00e4` | uguale |
+
+Creare la 1.2.1 in App Store Connect, salvare i testi, fare la build e
+mandarla ad Apple restano passi separati, ognuno con il sì dell'utente
+dato al Coordinatore.
+
+### Parte B — le immagini dello store
+
+Chiesta dall'utente il 2026-12-02 («pensa di essere capo del marketing»).
+Otto immagini 1320×2868 nello stile bianco e nero + giallo già approvato
+(v4), la prima con tutti gli sport. Bozza e compositore nel checkout
+principale, `out/TASK-530/posters/`. Le schermate nuove (menu sport, sci,
+palestra, stretching) si catturano nel turno del simulatore dato dal
+Coordinatore. PR a parte: `apps/mobile/store/screenshots/*` +
+`store.config.json`. Caricarle in App Store Connect è un passo col sì
+dell'utente.
+
 ## Criteri di accettazione
 
 - [ ] `store.config.json`: categorie `HEALTH_AND_FITNESS` + `SPORTS`, testi
@@ -51,6 +81,8 @@ Letto in App Store Connect e uguale a `apps/mobile/store.config.json`
       uguale ad `app.json`, e un test nuovo controlla i limiti di lunghezza
       di ogni lingua.
 - [x] L'utente ha detto sì ai testi esatti (2026-12-02, «Sì, testi ok»).
+- [ ] `app.json` e `store.config.json` a 1.2.1 con l'impronta iOS e Android
+      invariata (valori sopra).
 - [ ] La pagina pubblica dell'App Store mostra nome, sottotitolo e categoria
       nuovi, e la scheda italiana.
 
@@ -58,7 +90,9 @@ Letto in App Store Connect e uguale a `apps/mobile/store.config.json`
 
 ```
 apps/mobile/store.config.json
+apps/mobile/app.json
 apps/mobile/__tests__/appConfig.test.ts
+apps/mobile/store/screenshots/*   (parte B, file nuovi)
 docs/tasks/TASK-530.md
 ```
 
@@ -67,9 +101,7 @@ docs/tasks/TASK-530.md
 - La parola «slopes» (nome di un'altra app) nelle parole chiave: linea
   guida 2.3.7 di Apple.
 - Apple Search Ads (a pagamento): scelta dell'utente, non fatta qui.
-- Screenshot nuovi di sci e palestra: servono con il nome «All Sports
-  Tracker», ma sono un task a parte (simulatore, sì dell'utente).
-- Il numero di versione in `app.json` e la build: sono del taglio.
+- La build 1.2.1 e l'invio ad Apple: passi dell'utente col Coordinatore.
 - Google Play.
 
 ## Esito

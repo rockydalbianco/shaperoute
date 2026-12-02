@@ -3419,6 +3419,10 @@ export const DE: Table = {
   // src/share/TrackPhotoSheet.tsx, src/share/SharePost.tsx (TASK-525)
   "Photo with track": "Foto mit Strecke",
   "Change photo": "Foto ändern",
+  // src/settings/TrackPhotosRow.tsx (TASK-525 part C)
+  "Photos of my activities": "Fotos meiner Aktivitäten",
+  "People who can see your posts can share a photo with your track, your username, the distance and the time. Turn this off and they can't.":
+    "Wer deine Beiträge sehen kann, kann ein Foto mit deiner Strecke, deinem Benutzernamen, der Distanz und der Zeit teilen. Schalte es aus, und das geht nicht mehr.",
   Sticker: "Sticker",
   "Tap Copy, then paste it on your photo in an Instagram Story.":
     "Tippe auf Kopieren und füge ihn dann in einer Instagram-Story auf dein Foto ein.",

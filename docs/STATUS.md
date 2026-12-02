@@ -58,6 +58,8 @@ la card «Weather» sul telefono.
 **TASK-469** (chiuso): con la 1.2.0 su un telefono vero, uno sguardo al
 vetro di barra, header e fogli, anche con «Aumenta contrasto», e alle
 schede di sci e allenamento (`tasks/TASK-469.md`, «Cosa resta»).
+**TASK-521** (chiuso): sul telefono, uno sguardo a «Explore» col catalogo
+nuovo (4782 percorsi, sul server dal passo 32).
 
 ## In lavorazione
 
@@ -105,11 +107,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   Accensione senza Salute né lettore di codici: bozza #1849, aspetta il sì
   dell'utente. M («Fotografa il cibo») in una sessione sua: misura del
   modello. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
-- **TASK-521 — «Explore»: revisione a occhio e 3000 disegni nuovi** ·
-  ADR-0416; 499 tolti e 3120 nuovi tenuti a occhio (4782 percorsi) in #1685,
-  verde, **da unire solo con la 1.2.0 sui telefoni** (gli id cambiano; #1664
-  in `main`). File: `catalog/seed/**`, `tools/catalog_kept.json`,
-  `catalog/README.md` · `tasks/TASK-521.md`
 - **TASK-513 — «Longevity»: cinquanta storie animate** · ADR-0407; parte 0
   chiusa il 2026-11-24, nessun codice; il codice in una sessione sua.
   File: — · `tasks/TASK-513.md`

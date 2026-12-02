@@ -81,10 +81,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo
   466 E, C dopo 479 F. File: — · `tasks/TASK-526.md`
-- **TASK-527 — L'app per Wear OS** · ADR-0423; parte 0 chiusa il
-  2026-12-01 (come l'Apple Watch, quattro dipendenze sì, build Android sua
-  dopo il taglio nativo, mappa solo linea, prove nell'emulatore). A0/A1
-  aspettano il via del Coordinatore. File: — · `tasks/TASK-527.md`
+- **TASK-527 — L'app per Wear OS** · ADR-0423; codice completo il
+  2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
+  effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
+  dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
 - **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parte 0 chiusa
   il 2026-12-02 (Yoga voce a sé nel menu sport, nove corsi a giorni, 38
   posizioni nuove, nome sanscrito in piccolo, schizzo e 28 testi

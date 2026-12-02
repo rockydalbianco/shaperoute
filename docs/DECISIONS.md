@@ -643,6 +643,7 @@ lasciando le righe d'indice.
 - ADR-0421 — Una modalità per ogni sport senza «Disegna» (TASK-526): Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo con la barra Home · Oggi · [pagina dello sport] · Explore · Profilo; Explore e Home restano; ogni sport entra nel suo modo con la parte che disegna le sue pagine · 2026-11-29 · Proposta
 - ADR-0422 — La traccia gialla sopra una foto (TASK-525): sui propri post e su quelli degli amici, «Everyone» e «Followers», con «@nome», distanza, tempo e marchio MuW; la foto si compone sul telefono e non va al server; un interruttore dell'account «Photos of my activities», acceso all'inizio, la nasconde sui propri post (`users.track_photos`) · 2026-11-29 · Proposta
 - ADR-0423 — L'app per Wear OS (TASK-527): Kotlin + Compose, come l'Apple Watch anche senza telefono e per tutti gli sport, gli stessi messaggi e fixture di ADR-0314 con un nucleo Kotlin puro, il ponte del telefono come modulo Expo sul Data Layer, la mappa solo linea e posizione, una build Android sua dopo il taglio nativo, prove nell'emulatore · 2026-12-01 · Proposta
+- ADR-0423, precisazione (TASK-527) — Il codice delle parti A e B: il modulo del telefono in `targets/wear/phone/` fuori dall'autolink e il plugin non registrato fino alla build Wear (impronta della 1.2.0 ferma); percorsi del Data Layer comuni ai due lati; la traccia come elemento dati con allegato; il telefono scrive Health Connect (`watchSavesWorkout` solo su iOS); prove a mano solo nella build di debug · 2026-12-02 · Attiva
 - ADR-0417, precisazione (TASK-523) — La barra delle schede resta il vetro di 469, senza colore di sezione: l'utente ha tolto la capsula colorata dopo averla vista nel simulatore; il colore di sezione sta solo nel contenuto delle pagine · 2026-11-27 · Attiva
 - ADR-0388, aggiunta F (TASK-479) — Dopo il volo: una copia completa di ogni volo resta solo sul telefono (il server non ha orari né quote); «Analisi del volo» con punteggio XC «non ufficiale», termiche, planate, stesso decollo, export IGC/GPX; import IGC con gli altri file (supera TASK-305 E); il Feed col vario e tre numeri dopo un campo nuovo sul server; la miniatura 3D no (1,3–4,2 s a freddo), il Feed resta 2D; nota F4: il vario nel post (≤ 120 valori), un punto per termica, numeri in riquadri · 2026-11-28 · Attiva
 - ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro: 3:1 come forme in ogni tono, 4,5:1 come scritte solo nel tono scuro; dove non reggono come scritte il nome del gruppo è nel colore del testo (`inkOn`, tutte le sezioni insieme) · 2026-11-27 · Attiva
@@ -660,6 +661,50 @@ lasciando le righe d'indice.
 - ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
 
 ## Voci nuove
+
+## ADR-0423, precisazione — Il codice delle parti A e B dell'app per Wear OS
+
+**Stato**: Attiva · 2026-12-02 · TASK-527, deciso dall'agente su delega
+dell'utente; liste dei file approvate dal Coordinatore parte per parte.
+
+**Decisione**:
+
+1. **Nessun effetto prima della build Wear**: `plugins/withWearApp.js` non
+   è in `app.config.ts`, e il modulo del telefono «WearLink» sta in
+   `apps/mobile/targets/wear/phone/`, non in `modules/` (dove l'autolink
+   lo metterebbe nella build Android e sposterebbe l'impronta della 1.2.0).
+   Impronte misurate a ogni PR su una copia pulita: uguali a `main`.
+2. **Una build Gradle sua** in `targets/wear/` (`:wear-core` Kotlin puro,
+   `:wear-app`), con le versioni di React Native 0.86; il compilatore di
+   Compose sta nel `buildscript` del modulo a `kotlinVersion`, come fa
+   expo-modules-core, così lo stesso file vale nella build del telefono.
+3. **Gli stessi file dell'Apple Watch, mai copiati**: `sports.json`, le
+   `.lproj` e i fixture (`messages`, `transitions`, `format`, `guide/`,
+   `routes`, `tracks`) letti da `targets/watch/` dai test e copiati negli
+   asset a ogni build; il giallo del percorso generato da `tokens.ts`.
+4. **Il Data Layer**: i percorsi e le capacità in `WearLinkProtocol`,
+   compilato dai due lati; messaggi su `/muw/message`, user info come
+   elementi dati su `/muw/userinfo/…` (letti una volta e cancellati),
+   stato su `/muw/context`, la traccia come elemento dati con allegato su
+   `/muw/file/<id>` (il Data Layer la tiene finché il telefono è vicino).
+   Un `WearableListenerService` per lato ascolta ad app chiusa.
+5. **Il telefono scrive Health Connect**: `watchSavesWorkout()` vale solo
+   su iOS; su Android oggi non cambia niente (nessun collegamento).
+6. **Prove nell'emulatore senza toccare la release**: in `src/debug` i
+   percorsi di prova, `TRY_FIX` (il GPS di Health Services nell'emulatore è
+   finto e fermo) e `TRY_MESSAGE`; l'APK di release controllato senza.
+
+**Alternative**:
+- **`modules/wear-link/`** come nel piano: scartato per l'impronta.
+- **ChannelClient per la traccia**: un canale vuole tutti e due i lati
+  vicini; l'elemento dati con allegato aspetta il telefono da solo.
+
+**Conseguenze**: il modulo del telefono non è mai stato compilato (vuole
+la build Android dell'app): è la prima prova della build Wear, con il giro
+completo telefono↔orologio; vibrazioni e orologio del quadrante in pausa
+si vedono solo su un orologio vero.
+
+---
 
 ## ADR-0428 — Gli sport d'acqua: vela, windsurf, kitesurf e surf, registrati in nodi, col vento sull'acqua
 
@@ -762,6 +807,8 @@ stretching non scorre da sé: sta dentro la pagina di «Draw»
 finisce prima, ed è giusto così. Se un giorno la home esce da «Draw», le
 serve attorno un `TourScrollView` (o il suo contesto) perché le
 scorciatoie funzionino.
+
+---
 
 ## ADR-0397, precisazione 10 — «Fotografa il cibo»: il modello propone cibi e grammi, l'app calcola, l'utente conferma
 

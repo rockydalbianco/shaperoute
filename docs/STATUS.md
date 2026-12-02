@@ -80,9 +80,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   da `MuW`) su `feat/TASK-504-b-live-run`, `App.tsx` al suo turno.
   File: — · `tasks/TASK-504.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
-  parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
-  Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo
-  466 E, C dopo 479 F. File: — · `tasks/TASK-526.md`
+  A fatta il 2026-12-02: «Uscite» accesa per fondo, scialpinismo e
+  alpinismo (#1760, #1767, #1828, #1841); restano OTA e prova sul
+  telefono. B (Stretching) dopo 466 E, C (Parapendio) dopo 479 F.
+  File: — · `tasks/TASK-526.md`
 - **TASK-527 — L'app per Wear OS** · ADR-0423; codice completo il
   2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì

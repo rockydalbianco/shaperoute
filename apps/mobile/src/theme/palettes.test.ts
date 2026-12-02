@@ -83,6 +83,7 @@ test("with no choice the app is dark at its darkest (ADR-0046), warm (ADR-0293)"
       messages: "#4FD08A",
     },
     hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
+    sport: { snow: "#6CB4FF", pool: "#3DD6C3", air: "#8F8CFF" },
     weather: {
       sun: "#FFB547",
       cloud: "#C9C4BB",

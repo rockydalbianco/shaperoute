@@ -533,3 +533,8 @@ restano come in `EVENTI.md`.
   (una ogni 5 minuti per gruppo) e «Mute» anche per la chat; cancellano
   l'autore, l'admin e i co-admin, senza segnaposto. Lista della parte E1
   mandata al Coordinatore con la richiesta del numero della migrazione.
+- 2026-12-02 · **testi della push della chat approvati dall'utente** («Sì,
+  approvo»): en «{name} in {group}: {text}», con una foto «{name} in
+  {group}: 📷 Photo» o «… 📷 {text}»; it uguale con «📷 Foto», de «in», es
+  «en», fr «dans … :». Parte E1 = PR #1822 (migrazione `0094`, turno di
+  `shared-types` dal Coordinatore).

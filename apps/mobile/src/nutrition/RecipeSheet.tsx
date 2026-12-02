@@ -1,0 +1,512 @@
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+
+import { gymStyles } from "../gym/gymStyles";
+import { t } from "../i18n";
+import { useLanguage } from "../i18n/useLanguage";
+import {
+  color,
+  font,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
+import { Tap } from "../ui/Tap";
+import { NutritionSheet } from "./AddFoodSheet";
+import { DishFigure, dishLookOf } from "./DishFigure";
+import { foodNameIn } from "./foodNames";
+import { type LocalDay, type Weekday, weekdayOf, WEEKDAYS } from "./localDay";
+import { MacroRings } from "./MacroRings";
+import { mealTitle } from "./MealCard";
+import { recipeVersion } from "./ownRecipes";
+import { type Meal, MEALS } from "./plan";
+import { weekdayName } from "./PlanView";
+import { perServing, scaledPortions, SERVINGS } from "./recipeMath";
+import type { Recipe } from "./recipes";
+import { recipeTextIn } from "./recipeTexts";
+import { addRecipeToDay, addRecipeToPlan, useNutrition } from "./useNutrition";
+
+type Props = {
+  visible: boolean;
+  /** The recipe the sheet shows; it keeps it while it goes down. */
+  recipe: Recipe | null;
+  /** The phone's day, now: where «Add to diary» writes. */
+  today: LocalDay;
+  onClose: () => void;
+};
+
+/**
+ * A recipe of MuW (TASK-489 part L, ADR-0397): its cover in the dish's
+ * tint, what a serving holds (MacroRings.tsx), the ingredients for as many
+ * servings as the user asks, and how to make it, a step a card. «Add to
+ * diary» and «Add to my plan» ask the meal (and the day of the week) and
+ * write the ingredients of one serving, each as a food like any other: the
+ * diary and the plan stay what they are, and every gram can be changed
+ * there.
+ *
+ * The servings chosen here only say for how many the list is read: nothing
+ * is kept. Changing the recipe itself comes with RecipeIngredient.tsx.
+ */
+export function RecipeSheet({ visible, recipe, today, onClose }: Props) {
+  return (
+    <NutritionSheet visible={visible} onClose={onClose} testID="recipe-sheet">
+      {/* Mounted with the sheet: MuW's servings at every opening. */}
+      {recipe !== null && (
+        <Body key={recipe.id} recipe={recipe} today={today} onClose={onClose} />
+      )}
+    </NutritionSheet>
+  );
+}
+
+/** What the two buttons ask before they write. */
+type Asking = "diary" | "plan";
+
+function Body({
+  recipe,
+  today,
+  onClose,
+}: {
+  recipe: Recipe;
+  today: LocalDay;
+  onClose: () => void;
+}) {
+  const language = useLanguage();
+  const { ownRecipes } = useNutrition();
+  const { version } = recipeVersion(recipe, ownRecipes);
+  const text = recipeTextIn(recipe, language);
+  const look = dishLookOf(recipe.id);
+  const [servings, setServings] = useState(version.servings);
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const [weekday, setWeekday] = useState<Weekday>(weekdayOf(today));
+  const [added, setAdded] = useState(false);
+
+  // A serving is the same whatever the list is read for.
+  const numbers = perServing(version.ingredients, version.servings);
+  const ingredients = scaledPortions(version.ingredients, version.servings, servings);
+  const times = [
+    t("Preparation: {minutes} min", { minutes: String(recipe.prepMin) }),
+    ...(recipe.cookMin > 0
+      ? [t("Cooking: {minutes} min", { minutes: String(recipe.cookMin) })]
+      : []),
+  ].join(" · ");
+
+  function ask(what: Asking) {
+    setAdded(false);
+    setAsking(what);
+  }
+
+  function add(meal: Meal) {
+    const written =
+      asking === "plan"
+        ? addRecipeToPlan(weekday, meal, version)
+        : addRecipeToDay(today, meal, version);
+    setAsking(null);
+    setAdded(written);
+  }
+
+  return (
+    <>
+      <View
+        style={[styles.cover, { backgroundColor: color.dish[look.tint] }]}
+        testID="recipe-cover"
+      >
+        <DishFigure kind={look.kind} size={FIGURE} />
+        <View style={styles.named}>
+          <Text style={styles.name} accessibilityRole="header" testID="recipe-name">
+            {text.name}
+          </Text>
+          <Text style={styles.onCover} testID="recipe-times">
+            {times}
+          </Text>
+        </View>
+        <Pressable
+          style={styles.close}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={t("Close")}
+          testID="recipe-close"
+        >
+          <Text style={styles.closeMark}>✕</Text>
+        </Pressable>
+      </View>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <MacroRings numbers={numbers} />
+
+        <View style={styles.line}>
+          <Text style={styles.heading} accessibilityRole="header">
+            {t("Servings")}
+          </Text>
+          <View style={styles.stepper}>
+            <Step
+              mark="−"
+              label={t("Less {field}", { field: t("Servings") })}
+              disabled={servings <= SERVINGS.min}
+              onPress={() => setServings(servings - 1)}
+              testID="recipe-servings-less"
+            />
+            <Text style={styles.count} testID="recipe-servings">
+              {servings}
+            </Text>
+            <Step
+              mark="+"
+              label={t("More {field}", { field: t("Servings") })}
+              disabled={servings >= SERVINGS.max}
+              onPress={() => setServings(servings + 1)}
+              testID="recipe-servings-more"
+            />
+          </View>
+        </View>
+
+        <View style={styles.block}>
+          <Text style={styles.heading} accessibilityRole="header">
+            {t("Ingredients")}
+          </Text>
+          <View style={styles.card}>
+            {ingredients.map((portion, index) => (
+              <View
+                key={`${portion.food.key}-${index}`}
+                style={[styles.row, index > 0 && styles.rowBelow]}
+                testID={`recipe-ingredient-${index}`}
+              >
+                <Text style={styles.food}>{foodNameIn(portion.food, language)}</Text>
+                <Text style={styles.grams}>{`${portion.grams} g`}</Text>
+              </View>
+            ))}
+          </View>
+          <Text style={styles.small}>
+            {t("Salt, herbs and spices are in the steps: they are not counted.")}
+          </Text>
+        </View>
+
+        <View style={styles.block}>
+          <Text style={styles.heading} accessibilityRole="header">
+            {t("How to make it")}
+          </Text>
+          {text.steps.map((step, index) => (
+            <View
+              key={index}
+              style={[styles.card, styles.step]}
+              testID={`recipe-step-${index}`}
+            >
+              <Text style={styles.stepNumber}>{index + 1}</Text>
+              <Text style={styles.stepText}>{step}</Text>
+            </View>
+          ))}
+        </View>
+
+        <Text style={styles.small}>
+          {t("Check the ingredients if you have an allergy or an intolerance.")}
+        </Text>
+
+        {asking === null ? (
+          <View style={gymStyles.row}>
+            <Tap
+              style={gymStyles.button}
+              onPress={() => ask("diary")}
+              accessibilityRole="button"
+              testID="recipe-to-diary"
+            >
+              <Text style={[gymStyles.buttonText, styles.centred]}>
+                {t("Add to diary")}
+              </Text>
+            </Tap>
+            <Tap
+              style={gymStyles.button}
+              onPress={() => ask("plan")}
+              accessibilityRole="button"
+              testID="recipe-to-plan"
+            >
+              <Text style={[gymStyles.buttonText, styles.centred]}>
+                {t("Add to my plan")}
+              </Text>
+            </Tap>
+          </View>
+        ) : (
+          <View style={[styles.card, styles.ask]} testID="recipe-ask">
+            {asking === "plan" && (
+              <>
+                <Text style={styles.heading} accessibilityRole="header">
+                  {t("Which day?")}
+                </Text>
+                <View style={styles.week}>
+                  {WEEKDAYS.map((day) => (
+                    <Tap
+                      key={day}
+                      style={[styles.day, day === weekday && styles.dayOn]}
+                      onPress={() => setWeekday(day)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: day === weekday }}
+                      testID={`recipe-day-${day}`}
+                    >
+                      <Text style={styles.dayText}>{weekdayName(day)}</Text>
+                    </Tap>
+                  ))}
+                </View>
+              </>
+            )}
+            <Text style={styles.heading} accessibilityRole="header">
+              {t("Which meal?")}
+            </Text>
+            <View style={styles.meals}>
+              {MEALS.map((meal) => (
+                <Tap
+                  key={meal}
+                  style={[gymStyles.button, styles.meal]}
+                  onPress={() => add(meal)}
+                  accessibilityRole="button"
+                  testID={`recipe-meal-${meal}`}
+                >
+                  <Text style={gymStyles.buttonText}>{mealTitle(meal)}</Text>
+                </Tap>
+              ))}
+            </View>
+            <Tap
+              style={styles.cancel}
+              onPress={() => setAsking(null)}
+              accessibilityRole="button"
+              testID="recipe-ask-cancel"
+            >
+              <Text style={styles.cancelText}>{t("Cancel")}</Text>
+            </Tap>
+          </View>
+        )}
+        {added && (
+          <Text
+            style={styles.added}
+            accessibilityLiveRegion="polite"
+            testID="recipe-added"
+          >
+            {t("Added")}
+          </Text>
+        )}
+        <Text style={styles.small}>
+          {t(
+            "The ingredients for one serving are added to the meal: you can change the grams.",
+          )}
+        </Text>
+      </ScrollView>
+    </>
+  );
+}
+
+/** «−» or «+» beside a number: a round button a finger finds. */
+function Step({
+  mark,
+  label,
+  disabled,
+  onPress,
+  testID,
+}: {
+  mark: string;
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+  testID: string;
+}) {
+  return (
+    <Tap
+      style={[styles.stepButton, disabled && gymStyles.disabled]}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      testID={testID}
+    >
+      <Text style={styles.stepMark}>{mark}</Text>
+    </Tap>
+  );
+}
+
+/** The dish on the cover, in points. */
+const FIGURE = 64;
+
+const styles = StyleSheet.create({
+  cover: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    padding: space.lg,
+    paddingRight: space.xs,
+    borderRadius: radius.xl,
+  },
+  named: {
+    flex: 1,
+    gap: space.xs,
+  },
+  // On a tint only the text's own colour is tried for contrast.
+  name: {
+    ...font.heading,
+    color: color.text,
+  },
+  onCover: {
+    ...font.small,
+    color: color.text,
+  },
+  close: {
+    alignSelf: "flex-start",
+    width: MIN_TAP_SIZE,
+    height: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  closeMark: {
+    ...font.body,
+    color: color.text,
+  },
+  scroll: {
+    flexShrink: 1,
+  },
+  content: {
+    gap: space.lg,
+    paddingTop: space.lg,
+    paddingBottom: space.lg,
+  },
+  line: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.sm,
+  },
+  block: {
+    gap: space.sm,
+  },
+  heading: {
+    ...font.cardTitle,
+    color: color.text,
+  },
+  stepper: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  stepButton: {
+    width: MIN_TAP_SIZE,
+    height: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
+    backgroundColor: color.surfaceRaised,
+  },
+  stepMark: {
+    color: color.text,
+    fontSize: fontSize.heading,
+    fontWeight: fontWeight.medium,
+  },
+  count: {
+    ...font.heading,
+    minWidth: space.xl,
+    textAlign: "center",
+    color: color.text,
+  },
+  card: {
+    paddingHorizontal: space.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surfaceRaised,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: space.sm,
+    paddingVertical: space.md,
+  },
+  rowBelow: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: color.hairline,
+  },
+  food: {
+    ...font.body,
+    flexShrink: 1,
+    color: color.text,
+  },
+  grams: {
+    ...font.body,
+    color: color.textMuted,
+  },
+  step: {
+    flexDirection: "row",
+    gap: space.md,
+    paddingVertical: space.md,
+  },
+  stepNumber: {
+    ...font.heading,
+    minWidth: space.lg,
+    color: color.textMuted,
+  },
+  stepText: {
+    ...font.body,
+    flex: 1,
+    color: color.text,
+  },
+  small: {
+    ...font.small,
+    color: color.textMuted,
+  },
+  centred: {
+    textAlign: "center",
+  },
+  ask: {
+    gap: space.md,
+    paddingVertical: space.lg,
+  },
+  week: {
+    flexDirection: "row",
+    gap: space.xs,
+  },
+  day: {
+    flex: 1,
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
+  // The day chosen: a stronger edge, never yellow (that is the route's).
+  dayOn: {
+    borderWidth: 2,
+    borderColor: color.text,
+  },
+  dayText: {
+    color: color.text,
+    fontSize: fontSize.small,
+    fontWeight: fontWeight.medium,
+  },
+  meals: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: space.sm,
+  },
+  meal: {
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: "45%",
+  },
+  cancel: {
+    minHeight: MIN_TAP_SIZE,
+    alignSelf: "center",
+    justifyContent: "center",
+  },
+  cancelText: {
+    ...font.body,
+    color: color.textMuted,
+  },
+  added: {
+    ...font.body,
+    textAlign: "center",
+    color: color.text,
+  },
+});

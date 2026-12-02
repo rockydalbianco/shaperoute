@@ -1,7 +1,7 @@
 # TASK-530 — La scheda App Store per tutti gli sport
 
-**Stato**: In corso · testi pronti, in attesa del sì dell'utente e di una
-versione nuova in App Store Connect
+**Stato**: In corso · testi approvati dall'utente il 2026-12-02 («Sì, testi
+ok»); in attesa di una versione nuova in App Store Connect
 **Fase**: 5 · **Branch**: `chore/TASK-530-store-listing`
 **ADR**: nessuno · numero di task dal «Coordinatore (fork 3)», 2026-12-02
 
@@ -47,9 +47,10 @@ Letto in App Store Connect e uguale a `apps/mobile/store.config.json`
 - [ ] `store.config.json`: categorie `HEALTH_AND_FITNESS` + `SPORTS`, testi
       en-US nuovi, localizzazione `it`; nome e sottotitolo ≤ 30 caratteri,
       parole chiave ≤ 100, testo promozionale ≤ 170.
-- [ ] `apps/mobile/__tests__/appConfig.test.ts` verde senza modifiche
-      (`apple.version` resta uguale ad `app.json`).
-- [ ] L'utente ha detto sì ai testi esatti.
+- [ ] `apps/mobile/__tests__/appConfig.test.ts` verde: `apple.version` resta
+      uguale ad `app.json`, e un test nuovo controlla i limiti di lunghezza
+      di ogni lingua.
+- [x] L'utente ha detto sì ai testi esatti (2026-12-02, «Sì, testi ok»).
 - [ ] La pagina pubblica dell'App Store mostra nome, sottotitolo e categoria
       nuovi, e la scheda italiana.
 
@@ -57,6 +58,7 @@ Letto in App Store Connect e uguale a `apps/mobile/store.config.json`
 
 ```
 apps/mobile/store.config.json
+apps/mobile/__tests__/appConfig.test.ts
 docs/tasks/TASK-530.md
 ```
 

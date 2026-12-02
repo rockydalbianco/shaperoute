@@ -161,12 +161,12 @@ Coordinatore prima del codice.
 - **B2 — i giorni di sport nel piano** · #1759, in `main` (2026-12-01).
 - **C — meteo** (zona E) · #1766, in `main` (08e7b3cd, 2026-12-02):
   segni, colori, precipitazioni e vento.
-- **D — gruppi e attrezzatura** (zona F) · #1835, unita il 2026-12-02
-  (0b87401f). Oltre ai file della lista: `GroupCard.tsx`, `GroupPage.tsx`
+- **D — gruppi e attrezzatura** (zona F) · #1835, in `main` (283ca536,
+  2026-12-02). Oltre ai file della lista: `GroupCard.tsx`, `GroupPage.tsx`
   (solo la riga degli sport), `GearRow.tsx` e due test, col sì del
   Coordinatore.
-- **E — righe delle Impostazioni** (zona G) · #1837, unita il 2026-12-02
-  (ee34e88e). Comprende la riga «Sport» (`settings/SportSetting.tsx`), la
+- **E — righe delle Impostazioni** (zona G) · #1837, in `main` (ed0f58c4,
+  2026-12-02). Comprende la riga «Sport» (`settings/SportSetting.tsx`), la
   riga nuova di 459 B (`ApproveFollowersSetting.tsx`) e quella di 525 C
   (`TrackPhotosRow.tsx`). Le icone delle righe sono di questo task: il
   «quadratino» di 523 C2 non si fa (Coordinatore). La riga «Strava» non

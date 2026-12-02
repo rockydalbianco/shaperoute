@@ -416,16 +416,15 @@ test("the end of a run without a route in miles", async () => {
     status: "stopped",
   };
   await render(<FreeFinishCard run={run} onDone={jest.fn()} />);
-  expect(screen.getByText("2.62 mi")).toBeOnTheScreen();
   expect(screen.getByLabelText("Distance: 2.62 mi")).toBeOnTheScreen();
   expect(screen.getByLabelText("Time: 25:00")).toBeOnTheScreen();
   // 5:56 /km is 9:33 a mile.
   expect(screen.getByLabelText("Avg pace: 9:33 /mi")).toBeOnTheScreen();
-  expect(screen.queryByText("4.21 km")).toBeNull();
+  expect(screen.queryByLabelText("Distance: 4.21 km")).toBeNull();
   await act(async () => {
     saveUnitsChoice("km");
   });
-  expect(screen.getByText("4.21 km")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 4.21 km")).toBeOnTheScreen();
   expect(screen.getByLabelText("Avg pace: 5:56 /km")).toBeOnTheScreen();
 });
 
@@ -445,9 +444,10 @@ test("the end of a run along a route says how far in miles", async () => {
     },
   };
   await render(<FinishCard run={run} onDone={jest.fn()} />);
-  expect(screen.getByText("2.5 mi · 20 min")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 2.49 mi")).toBeOnTheScreen();
+  expect(screen.getByText("20 min")).toBeOnTheScreen();
   await act(async () => {
     saveUnitsChoice("km");
   });
-  expect(screen.getByText("4.0 km · 20 min")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Distance: 4.01 km")).toBeOnTheScreen();
 });

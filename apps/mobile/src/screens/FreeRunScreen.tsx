@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { distanceCount, EndHero } from "../activities/EndHero";
 import { isOnSnow } from "../activities/snow";
 import { isFlight } from "../air/flight";
 import { FlightFinishCard } from "../air/FlightFinishCard";
@@ -38,6 +39,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { Cascade } from "../ui/Cascade";
 import { runDistanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { RunCard } from "./RunDashboard";
@@ -270,16 +272,26 @@ function RunFinishCard({ run, onResume, onDone }: FinishProps) {
   const numbers = useRunNumbers(track, false, undefined, run.activity);
   // "4.01 km" or, with miles, "2.49 mi" (TASK-182).
   const total = runDistanceLabel(track.distanceM, numbers.units);
+  const distance = distanceCount(track.distanceM, numbers.units);
+  // The road's apricot (TASK-523 part G1): what reaches here is on the
+  // road, on foot, by bike or on the water.
+  const colour = color.section.draw;
   return (
     <View style={styles.finish}>
-      <Text
-        style={styles.total}
-        accessibilityLabel={t("Distance: {distance}", { distance: total })}
-      >
-        {total}
-      </Text>
-      <RunGrid numbers={numbers} />
-      <View style={styles.finishButtons}>
+      <Cascade index={0}>
+        <EndHero
+          colour={colour}
+          activity={run.activity}
+          count={distance.count}
+          format={distance.format}
+          unit={numbers.units}
+          label={t("Distance: {distance}", { distance: total })}
+        />
+      </Cascade>
+      <Cascade index={1}>
+        <RunGrid numbers={numbers} veil={colour} />
+      </Cascade>
+      <Cascade index={2} style={styles.finishButtons}>
         {/* The post of the run (TASK-231). */}
         <SharePostButton makeRun={() => postOfTrack(track, run.activity)} />
         {onResume && (
@@ -296,7 +308,7 @@ function RunFinishCard({ run, onResume, onDone }: FinishProps) {
             <Text style={styles.buttonText}>{t("Done")}</Text>
           </Pressable>
         )}
-      </View>
+      </Cascade>
     </View>
   );
 }
@@ -364,11 +376,6 @@ const styles = StyleSheet.create({
   },
   finish: {
     gap: space.md,
-  },
-  total: {
-    color: color.text,
-    fontSize: fontSize.display,
-    fontWeight: fontWeight.bold,
   },
   finishButtons: {
     flexDirection: "row",

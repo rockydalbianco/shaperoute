@@ -19,6 +19,7 @@ import { sportChoices } from "./GroupForm";
 import { GroupSubPage } from "./GroupSubPage";
 import { openGroupPage } from "./groupDoor";
 import { findGroups, GROUP_QUERY_MIN, type GroupsWanted } from "./groupsApi";
+import { SectionHeader } from "../ui/SectionHeader";
 
 /** The share of the page's width a card of the row takes: the next peeks. */
 const CARD_SHARE = 0.8;
@@ -119,19 +120,20 @@ export function ExploreGroups({
   const cardWidth = Math.round(width * CARD_SHARE);
   return (
     <View style={styles.section} testID="explore-groups">
-      <View style={styles.heading}>
-        <Text style={styles.label} accessibilityRole="header">
-          {t("GROUPS NEAR YOU")}
-        </Text>
-        <Tap
-          style={styles.seeAll}
-          onPress={onSeeAll}
-          accessibilityRole="button"
-          testID="explore-groups-all"
-        >
-          <Text style={styles.seeAllText}>{t("See all@@groups")}</Text>
-        </Tap>
-      </View>
+      <SectionHeader
+        title={t("GROUPS NEAR YOU")}
+        colour={color.section.explore}
+        trailing={
+          <Tap
+            style={styles.seeAll}
+            onPress={onSeeAll}
+            accessibilityRole="button"
+            testID="explore-groups-all"
+          >
+            <Text style={styles.seeAllText}>{t("See all@@groups")}</Text>
+          </Tap>
+        }
+      />
       {found?.status === "done" && found.groups.length === 0 && (
         <Text style={styles.note}>{t("No groups near you yet.")}</Text>
       )}
@@ -268,19 +270,6 @@ const styles = StyleSheet.create({
   section: {
     gap: space.sm,
     marginTop: space.lg,
-  },
-  heading: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  // As «RECOMMENDED» and «NEAR YOU».
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
   },
   seeAll: {
     minHeight: MIN_TAP_SIZE,

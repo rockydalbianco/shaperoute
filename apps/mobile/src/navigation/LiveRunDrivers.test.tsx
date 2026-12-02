@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { FreeRunDriver, MapTurnDriver, NavigationDriver } from "./LiveRunDrivers";
 import { liveRun, NO_LIVE_RUN, publishLiveRun, useLiveRun } from "./liveRun";
+import { useMapTurnOfMap } from "./LiveRunViews";
 import { setPocketOn } from "./pocketOn";
 import { FIRST_PAGE, setRunPage } from "./runPage";
 import { addFix, emptyTrack, type Track } from "./trackRecorder";
@@ -113,6 +114,13 @@ function NavigationReader() {
 function TurnReader() {
   drew("turn");
   useLiveRun((run) => run.mapTurn);
+  return null;
+}
+
+/** Reads the map's turn as the map does. */
+function MapReader() {
+  drew("map");
+  useMapTurnOfMap();
   return null;
 }
 
@@ -231,4 +239,25 @@ test("gone with the app, the run is no run again", async () => {
   expect(liveRun().free.status).toBe("running");
   await screen.unmount();
   expect(liveRun()).toEqual(NO_LIVE_RUN);
+});
+
+test("the page telling each turn of the map draws the arrow, not the map", async () => {
+  await render(
+    <Root>
+      <MapTurnDriver rotationDeg={30} on={false} navigating={false} />
+      <TurnReader />
+      <MapReader />
+    </Root>,
+  );
+  await settle();
+  const turn = draws("turn");
+  const map = draws("map");
+  for (const bearing of [10, 20, 25]) {
+    await act(async () => {
+      liveRun().mapTurn.onTurned(bearing);
+    });
+  }
+  expect(liveRun().mapTurn.shown).toBe(25);
+  expect(draws("turn")).toBe(turn + 3);
+  expect(draws("map")).toBe(map);
 });

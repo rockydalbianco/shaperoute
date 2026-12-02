@@ -4,6 +4,7 @@ import { type ComponentProps, useMemo } from "react";
 import { t } from "../i18n";
 import { MapView } from "../map/MapView";
 import { NorthArrow } from "../map/NorthArrow";
+import type { HeadingUpMap } from "../map/useHeadingUpMap";
 import { FreeRunBanner, FreeRunCard } from "../screens/FreeRunScreen";
 import { NavigationBanner, NavigationCard } from "../screens/NavigateScreen";
 import { useLiveRun } from "./liveRun";
@@ -39,7 +40,7 @@ type RunMapProps = Omit<ComponentProps<typeof MapView>, LiveMapProps> & {
 export function LiveRunMap({ running, navigating, track, ...props }: RunMapProps) {
   const free = useLiveRun((run) => run.free);
   const navigation = useLiveRun((run) => run.navigation);
-  const mapTurn = useLiveRun((run) => run.mapTurn);
+  const mapTurn = useMapTurnOfMap();
   const freeTrack = trackOf(free);
   // The points once per fix, and only while they are drawn.
   const freeLine = useMemo(
@@ -71,6 +72,18 @@ export function LiveRunMap({ running, navigating, track, ...props }: RunMapProps
       onTurned={mapTurn.onTurned}
     />
   );
+}
+
+/**
+ * What of the map's turn the map takes, field by field: not how far the
+ * page says it is turned (`shown`), which changes with each turn the page
+ * makes (some 35 a second on «Compass») and only the arrow shows.
+ */
+export function useMapTurnOfMap(): Pick<HeadingUpMap, "facing" | "turn" | "onTurned"> {
+  const facing = useLiveRun((run) => run.mapTurn.facing);
+  const turn = useLiveRun((run) => run.mapTurn.turn);
+  const onTurned = useLiveRun((run) => run.mapTurn.onTurned);
+  return { facing, turn, onTurned };
 }
 
 /** The north arrow over the map, while the map has one. */

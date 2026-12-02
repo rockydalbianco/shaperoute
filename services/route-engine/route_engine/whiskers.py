@@ -24,9 +24,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import numpy as np
+import shapely
 
 from route_engine.geo import LatLon, latlon_to_local_array
-from route_engine.validation import retraced
+from route_engine.validation import RETRACE_GAP_M, RETRACE_NEAR_M, RETRACE_STEP_M
 
 # The user's choices (TASK-447 part 0, 2026-12-02).
 CLEAN_SHARE = 0.03  # a route with whiskers up to this share is clean
@@ -52,10 +53,26 @@ def _samples(points: Sequence[LatLon], step_m: float) -> np.ndarray:
 
 def _drawn_twice(points: Sequence[LatLon]) -> np.ndarray:
     """For each sample, whether it is within reach of another stretch of
-    the route (validation.retraced)."""
+    the route: validation.retraced, the same samples and the same answer,
+    with the pairs of near samples from a tree instead of every pair (the
+    search measures every trace)."""
     if len(points) < 3:
         return np.zeros(0, bool)
-    return retraced(points)
+    pts = _samples(points, RETRACE_STEP_M)
+    n = len(pts)
+    if n == 0:
+        return np.zeros(0, bool)
+    s = np.arange(n) * RETRACE_STEP_M
+    length = s[-1] + RETRACE_STEP_M
+    tree = shapely.STRtree(shapely.points(pts))
+    i, j = tree.query(shapely.points(pts), predicate="dwithin", distance=RETRACE_NEAR_M)
+    near = np.hypot(*(pts[i] - pts[j]).T) < RETRACE_NEAR_M
+    along = np.abs(s[i] - s[j])
+    along = np.minimum(along, length - along)  # the route is a loop
+    keep = near & (along >= RETRACE_GAP_M)
+    result = np.zeros(n, bool)
+    result[i[keep]] = True
+    return result
 
 
 def _in_loops(points: Sequence[LatLon]) -> np.ndarray:

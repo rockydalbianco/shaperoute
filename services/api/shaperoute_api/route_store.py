@@ -195,7 +195,7 @@ SAME_ROUTES_AS: dict[str, str] = {
     # TASK-447: the shapes that weigh their whiskers look for a clean route
     # (ADR-0368). Runs, walks and rides are drawn anew (no line for them);
     # the swims draw the same, and the paddling keeps its fingerprint.
-    "65d91dc86a84": "be0cdba04cc4",  # the swims
+    "ac433fb4e66d": "be0cdba04cc4",  # the swims
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

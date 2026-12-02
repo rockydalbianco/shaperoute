@@ -4033,6 +4033,37 @@ export const ES: Table = {
   "A usual day is the average of what you used in your last seven days. To lose weight MuW takes 600 kcal a day off it, the amount the NHS gives, only for adults with a body mass index of 25 or more, and never below 1,400 kcal a day for women or 1,900 for men (NHS 12-week weight loss plan). To gain weight MuW suggests no number. Sources read on 24 November 2026. MuW is not made by health professionals: better to write your own number, or your dietitian's.":
     "Un día habitual es la media de lo que gastaste en tus últimos siete días. Para perder peso MuW le quita 600 kcal al día, la cantidad que indica el NHS, solo para adultos con un índice de masa corporal de 25 o más, y nunca por debajo de 1.400 kcal al día para mujeres o 1.900 para hombres (plan de 12 semanas del NHS para perder peso). Para ganar peso MuW no propone ningún número. Fuentes leídas el 24 de noviembre de 2026. MuW no está hecha por profesionales de la salud: mejor escribe tu propio número, o el de tu dietista.",
 
+  // src/nutrition (TASK-489 part L: the recipes; approved by the user on 2026-11-27)
+  Recipes: "Recetas",
+  "Lunch and dinner": "Comida y cena",
+  "1 serving": "1 ración",
+  "{count} servings": "{count} raciones",
+  "Preparation: {minutes} min": "Preparación: {minutes} min",
+  "Cooking: {minutes} min": "Cocción: {minutes} min",
+  "{kcal} kcal per serving (est.)": "{kcal} kcal por ración (est.)",
+  "Per serving (est.)": "Por ración (est.)",
+  Ingredients: "Ingredientes",
+  "How to make it": "Cómo se hace",
+  "Salt, herbs and spices are in the steps: they are not counted.":
+    "La sal, las hierbas y las especias están en los pasos: no se cuentan.",
+  "Check the ingredients if you have an allergy or an intolerance.":
+    "Revisa los ingredientes si tienes una alergia o una intolerancia.",
+  Servings: "Raciones",
+  "Add to diary": "Añadir al diario",
+  "Add to my plan": "Añadir a mi plan",
+  "The ingredients for one serving are added to the meal: you can change the grams.":
+    "Los ingredientes de una ración se añaden a la comida: puedes cambiar los gramos.",
+  "Which meal?": "¿Qué comida?",
+  "Which day?": "¿Qué día?",
+  Added: "Añadida",
+  "Home recipes written by MuW, not by a chef.":
+    "Recetas caseras escritas por MuW, no por un chef.",
+  "Are you a chef? Write to us to work together.":
+    "¿Eres chef? Escríbenos para colaborar.",
+  "Do you run a supermarket or an online grocery shop? We're looking for a partner: write to us.":
+    "¿Tienes un supermercado o una tienda de alimentación online? Buscamos una colaboración: escríbenos.",
+  "Write to MuW": "Escribir a MuW",
+  "Working with MuW": "Colaborar con MuW",
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "Es hora de pesarte",
   "Last time: {date}, {weight}": "La última vez: {date}, {weight}",

@@ -63,14 +63,52 @@ dato al Coordinatore.
 
 ### Parte B — le immagini dello store
 
-Chiesta dall'utente il 2026-12-02 («pensa di essere capo del marketing»).
-Otto immagini 1320×2868 nello stile bianco e nero + giallo già approvato
-(v4), la prima con tutti gli sport. Bozza e compositore nel checkout
-principale, `out/TASK-530/posters/`. Le schermate nuove (menu sport, sci,
-palestra, stretching) si catturano nel turno del simulatore dato dal
-Coordinatore. PR a parte: `apps/mobile/store/screenshots/*` +
-`store.config.json`. Caricarle in App Store Connect è un passo col sì
-dell'utente.
+Chiesta dall'utente il 2026-12-02 («pensa di essere capo del marketing»);
+dopo due giri («più colore», «più foto di sport», l'immagine con tutti gli
+sport «più aesthetic» e per ultima) l'utente ha approvato la versione 3
+(«Sì, vanno bene»). Otto immagini 1320×2868, ognuna in un colore dell'app
+(`src/theme/tokens.ts`: `stretch.*`, `section.*`, `accent`):
+
+| # | File | Titolo | Schermata |
+|---|---|---|---|
+| 1 | `iphone-69-v5-1-draw.jpg` | Draw a shape. Run it. | corsa sul disegno (2026-11-04) |
+| 2 | `iphone-69-v5-2-ski.jpg` | Ski days, in numbers. | pagina «Data» di una giornata di sci |
+| 3 | `iphone-69-v5-3-gym.jpg` | Gym plans, made for you. | il piano della palestra |
+| 4 | `iphone-69-v5-4-stretch.jpg` | Stretch it out. | la pagina dello stretching |
+| 5 | `iphone-69-v5-5-sports.jpg` | Pick your sport. | il pannello «Sport» |
+| 6 | `iphone-69-v5-6-ride.jpg` | Ride it. Paddle it. | cuore in bici (2026-11-04) |
+| 7 | `iphone-69-v5-7-crew.jpg` | Move with your crew. | Feed (2026-11-04) |
+| 8 | `iphone-69-v5-8-all-sports.jpg` | One app. Every sport. | i 18 sport, senza telefono |
+
+Le schermate 2–5 sono del 2026-12-02 (simulatore iPhone 17, Expo Go, codice
+di `main`); la discesa di sci è simulata. Le tre del 2026-11-04 hanno
+l'aspetto di prima della 1.2.0: rifarle chiede un turno di simulatore con
+API e database locali. Compositore e sorgenti nel checkout principale,
+`out/TASK-530/posters/` (non nel repository).
+
+Foto, tutte da Pexels con la **Pexels License** (uso libero anche
+commerciale, senza attribuzione: https://www.pexels.com/license/), scelte
+senza marchi in vista:
+
+| Immagine | Pagina della foto |
+|---|---|
+| 1 | https://www.pexels.com/photo/33995259/ (già nel set v4) |
+| 2 | https://www.pexels.com/photo/20225388/ (scaricata il 2026-12-02) |
+| 3 | https://www.pexels.com/photo/29228559/ (scaricata il 2026-12-02) |
+| 6 | https://www.pexels.com/photo/39103371/ (già nel set v4) |
+| 7 | https://www.pexels.com/photo/5319371/ (già nel set v4) |
+
+La scheda italiana non ha immagini sue: App Store Connect mostra quelle
+inglesi. I sette file `iphone-69-1…7` del set precedente restano nel
+repository, non più elencati.
+
+**In App Store Connect (2026-12-02, su parola dell'utente):** versione 1.2.1
+«Prepare for Submission» con nome, sottotitolo, categoria Sport, parole
+chiave, testo promozionale, descrizione, «What's New» (en, it), le note per
+la revisione (3997 caratteri su 4000) e le otto immagini nel set iPhone
+6,9" inglese; il set 6,1"/6,3" e la scheda italiana usano le stesse. Le
+immagini v4 di prima sono state tolte solo dalla bozza: restano nella
+Libreria di risorse. Mancano la build 1.2.1 e l'invio ad Apple.
 
 ## Criteri di accettazione
 
@@ -83,6 +121,9 @@ dell'utente.
 - [x] L'utente ha detto sì ai testi esatti (2026-12-02, «Sì, testi ok»).
 - [ ] `app.json` e `store.config.json` a 1.2.1 con l'impronta iOS e Android
       invariata (valori sopra).
+- [ ] `store.config.json` elenca le otto immagini `iphone-69-v5-*` e un test
+      controlla che ogni file elencato esista.
+- [x] L'utente ha approvato le immagini (2026-12-02, versione 3).
 - [ ] La pagina pubblica dell'App Store mostra nome, sottotitolo e categoria
       nuovi, e la scheda italiana.
 

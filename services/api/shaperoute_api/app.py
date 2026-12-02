@@ -72,6 +72,7 @@ from shaperoute_api.follows import install_follows
 from shaperoute_api.game import install_game
 from shaperoute_api.gear import install_gear
 from shaperoute_api.graphs import MapDataUnavailableError
+from shaperoute_api.group_chat import install_group_chat
 from shaperoute_api.group_runs import install_group_runs
 from shaperoute_api.groups import install_groups
 from shaperoute_api.gym_calendar import install_gym_calendar
@@ -481,6 +482,7 @@ def create_app(
     # Groups to go out together: members, requests, invites, roles
     # (TASK-495); they need a token.
     install_groups(app)
+    install_group_chat(app)
     # A stroke drawn on the map, anchored to the roads as the finger lifts
     # (TASK-347 A), and the probe that says this server does it.
     install_stroke_matches(app, source)

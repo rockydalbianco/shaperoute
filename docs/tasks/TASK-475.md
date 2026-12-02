@@ -1,6 +1,7 @@
 # TASK-475 — Lo stretching come sport
 
 **Stato**: Done · 2026-11-22 · parte 0 (#1283), A (#1340, server al passo 15, `0079`), B (#1348) e C (#1376, `f5bccf82`) in `main`; esce col prossimo OTA
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `docs/TASK-475-stretching-sport` (parte 0); A, B
 ciascuna col suo branch e la sua PR
 **ADR**: ADR-0386

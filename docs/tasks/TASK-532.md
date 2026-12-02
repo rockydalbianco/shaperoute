@@ -1,9 +1,10 @@
 # TASK-532 — R, B, D tonde e le lettere squadrate a penna alzata
 
-**Stato**: In lavorazione · **Coordinatore**: fork 3 · 2026-12-02 · ADR-0427
+**Stato**: Done · **Coordinatore**: fork 3 · 2026-12-02 · ADR-0427
 
-**A che punto**: PR del codice #1843 aperta il 2 dicembre, aspetta il sì
-dell'utente (è una PR del motore).
+**Esito**: #1843 in `main` (`f0fe6430`). A penna alzata R, B, D tonde e A,
+B, D, O, Q, R squadrate disegnano tutti i loro tratti; le parole chiuse
+sono le stesse punto per punto. Restano il passo sul server e l'OTA.
 
 Seguito di TASK-522 (ADR-0418), aperto dall'utente il 2 dicembre.
 
@@ -49,9 +50,8 @@ l'immagine prima/dopo `lettere-prima-dopo.png`.
 
 TASK-447 A (#1839) aggiunge anche lei righe a `SAME_ROUTES_AS`, una prova in
 `fixtures/same_routes` e un `engine.zip` ricostruito. Per scelta dell'utente
-(2 dicembre, «Sì, prima 532») questa PR è fatta sopra `main` senza 447 A;
-quella delle due che entra per seconda rifà righe, prova ed `engine.zip`
-sopra l'altra.
+(2 dicembre, «Sì, prima 532») questa PR è entrata per prima, sopra `main`
+senza 447 A: è 447 A a rifare righe, prova ed `engine.zip` sopra questa.
 
 ## File toccati
 

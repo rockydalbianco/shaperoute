@@ -5,12 +5,11 @@ import app.getmuw.wear.core.Json
 import app.getmuw.wear.core.WatchMessage
 import app.getmuw.wear.core.WatchMessageException
 import app.getmuw.wear.core.WatchSide
+import app.getmuw.wear.core.WatchTrack
 import app.getmuw.wear.core.WorkoutPhase
 import app.getmuw.wearlink.WearLinkProtocol
+import com.google.android.gms.wearable.Asset
 import com.google.android.gms.wearable.CapabilityClient
-import com.google.android.gms.wearable.DataClient
-import com.google.android.gms.wearable.DataEvent
-import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
@@ -20,8 +19,9 @@ import kotlinx.coroutines.launch
 /**
  * The watch's side of the link to MuW on the phone (TASK-527 part A3), the
  * Apple Watch's PhoneLink on the Data Layer. From the phone: a start (with
- * its sport), pause, resume, end, and the settings, by message while the
- * app is open or as a user info kept for later. To the phone: the state at
+ * its sport), pause, resume, end, the settings, the routes and favorites,
+ * by message while the app is open or as a user info kept for later
+ * (PhoneListenerService). The finished workout goes back as a file. To the phone: the state at
  * each change and every [STATE_EVERY_MS] while running, also kept as the
  * context for a phone that was away, and the heart rate every
  * [HEART_EVERY_MS]. The messages are WearCore's, the Apple Watch's.
@@ -41,20 +41,9 @@ object PhoneLink {
         Wearable.getMessageClient(app).addListener(MessageClient.OnMessageReceivedListener { event ->
             if (event.path == WearLinkProtocol.MESSAGE) receive(app, event.data)
         })
-        Wearable.getDataClient(app).addListener(DataClient.OnDataChangedListener { events ->
-            for (event in events) {
-                val item = event.dataItem
-                val path = item.uri.path ?: continue
-                if (event.type != DataEvent.TYPE_CHANGED || !WearLinkProtocol.isUserInfo(path)) continue
-                val json = DataMapItem.fromDataItem(item).dataMap.getString(WearLinkProtocol.JSON_KEY) ?: continue
-                // The phone's user infos only: ours are for the phone.
-                if (item.uri.host == localNode) continue
-                receive(app, json.toByteArray())
-                Wearable.getDataClient(app).deleteDataItems(item.uri)
-            }
-            events.release()
-        })
-        Wearable.getNodeClient(app).localNode.addOnSuccessListener { localNode = it.id }
+        // The phone's user infos (routes, favorites, settings) come through
+        // PhoneListenerService, also with the app closed (part B3).
+        RouteStore.load(app)
         var lastPhase: WorkoutPhase? = null
         var lastStateMs = 0L
         var lastHeartMs = 0L
@@ -79,9 +68,6 @@ object PhoneLink {
         }
     }
 
-    @Volatile
-    private var localNode: String? = null
-
     /** A message of the phone, read with the messages' rules: one this
      * watch cannot read (a newer version) is left out. */
     internal fun receive(context: Context, bytes: ByteArray) {
@@ -102,11 +88,30 @@ object PhoneLink {
             }
             is WatchMessage.Command -> WorkoutController.command(message.command)
             is WatchMessage.Settings -> WorkoutController.setUnits(message.units)
-            // Routes and favorites from the phone: part B3.
-            is WatchMessage.Route, is WatchMessage.Routes -> Unit
+            // «Send to watch» and the favorites (part B3).
+            is WatchMessage.Route, is WatchMessage.Routes -> RouteStore.receive(context, message)
             // The phone's own state and a heart rate are not for the watch.
             is WatchMessage.State, is WatchMessage.HeartRate -> Unit
         }
+    }
+
+    /**
+     * A finished workout to the phone (part B3), the Apple Watch's file: a
+     * data item with the track as an asset and its metadata. The Data Layer
+     * keeps it until the phone is near; the phone deletes it once kept.
+     */
+    fun sendTrack(context: Context, track: WatchTrack) {
+        val id = "track-${track.startedAtMs}"
+        val request = PutDataMapRequest.create(WearLinkProtocol.FILE + id).apply {
+            dataMap.putAsset(WearLinkProtocol.FILE_ASSET, Asset.createFromBytes(track.toJson()))
+            dataMap.putString(
+                WearLinkProtocol.FILE_METADATA,
+                Json.write(linkedMapOf("type" to "track", "v" to WatchTrack.VERSION.toLong())),
+            )
+            dataMap.putLong(WearLinkProtocol.TIME_KEY, System.currentTimeMillis())
+        }.asPutDataRequest().setUrgent()
+        Wearable.getDataClient(context).putDataItem(request)
+        android.util.Log.i("MuW", "Track $id to the phone: ${track.fixes.size} fixes, ${track.pauses.size} pauses, ${track.status.raw}")
     }
 
     /** Now, to the phone if it is near and MuW is open there. */

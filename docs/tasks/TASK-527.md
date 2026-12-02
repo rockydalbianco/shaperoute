@@ -1,11 +1,14 @@
 # TASK-527 — L'app per gli orologi Wear OS
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-01 (sei scelte
-dell'utente); A1 aspetta il via del Coordinatore sulla lista dei file
+**Stato**: In corso · parte 0 chiusa il 2026-12-01; **codice completo il
+2026-12-02** (A1–A3, B1–B3 in `main`, nessun effetto sugli utenti); resta
+la build Wear dopo il taglio nativo, col sì dell'utente
 **Fase**: 5 · **Filone**: nessuno dei tre del 2026-11-26: entra su
 richiesta esplicita dell'utente; il codice esce con una build Android sua,
 dopo il prossimo taglio nativo (scelta 3)
-**Branch**: parte 0 `docs/TASK-527-wear-os`; poi una PR per parte
+**Branch**: parte 0 `docs/TASK-527-wear-os`; una PR per parte (#1781,
+#1785, #1790, #1800, #1817, #1830); chiusura del codice
+`docs/TASK-527-code-closing`
 **ADR**: ADR-0423 · numeri dal Coordinatore (fork 3) il 2026-12-01
 **Dipende da**: TASK-370 (l'app per Apple Watch, ADR-0314: il modello, i
 messaggi, i fixture), TASK-294 (Google Play), TASK-321 (Salute e Health
@@ -136,26 +139,43 @@ scelte dell'utente». Niente codice.
 | Pulsante sotto la spiegazione | «Continue» |
 | Notifica obbligatoria durante l'allenamento | «Recording your activity» |
 
-## Ordine delle parti (proposta al Coordinatore il 2026-12-01)
+## Le parti del codice (2026-12-01 / 2026-12-02)
 
-- **A0** — Gli strumenti sul Mac: oggi non ci sono né Java né l'SDK di
-  Android. JDK 17, gli strumenti da riga di comando dell'SDK e le
-  immagini dell'emulatore (telefono e Wear OS) vanno installati, con l'SDK
-  sul disco T9 (sul disco interno restano 35 GB). Scaricarli vuole il sì
-  dell'utente, chiesto con nomi e dimensioni; l'emulatore gira solo nel
-  turno dato dal Coordinatore, uno per volta (il Mac si blocca sotto
-  carico).
-- **A1** — Il modulo dell'orologio vuoto che compila con `expo prebuild` e
-  il profilo EAS, firma uguale al telefono; `WearCore` con stato e
-  messaggi sugli stessi fixture; `wear.yml`.
-- **A2** — L'app Compose: sport, conto alla rovescia, allenamento con
-  Health Services, pausa, fine.
-- **A3** — Il ponte sul telefono: `modules/wear-link/` (Android) e
-  `watchLink.ts` che lo sceglie su Android.
-- **B** — Percorsi all'orologio, guida (frecce, metri, vibrazioni), traccia
-  al telefono, preferiti: le parti B di TASK-370 in Kotlin.
-- **C** — La scheda di Google Play (formato Wear OS, screenshot) e la
-  revisione: ogni passo con il sì dell'utente, attraverso il Coordinatore.
+Ogni parte con la lista dei file approvata dal Coordinatore prima del
+codice, l'impronta misurata su una copia pulita (iOS `8abaeb92`, Android
+`5ecefa14`, Android con `GOOGLE_SERVICES_JSON` `3e94d1b9` della 1.2.0:
+sempre uguali a `main`) e l'emulatore solo nel turno del Coordinatore.
+
+- **A0** — Gli strumenti sul Mac in `/Volumes/T9/Progetti/tmp/android-sdk`
+  (quelli di TASK-294 più, col sì dell'utente, Gradle 9.3.1, la cache Maven
+  in `gradle-home`, SDK Platform e Build-Tools 36, l'immagine «Wear OS 5»
+  e l'AVD `muwwear34`). `source env.sh` e `GRADLE_USER_HOME` lì.
+- **A1** (#1781) — `targets/wear/`: una build Gradle sua (`:wear-core`
+  Kotlin puro, `:wear-app` Compose), `plugins/withWearApp.js` (aggiunge i
+  due progetti al `settings.gradle` del prebuild, **non registrato**),
+  `.github/workflows/wear.yml` (solo sui file dell'orologio e sui fixture
+  condivisi).
+- **A2** (#1785) — L'allenamento: spiegazione dei permessi, sport da
+  `sports.json` dell'Apple Watch, 3-2-1, Health Services, tre pagine,
+  servizio in primo piano con Ongoing Activity, riepilogo; testi dalle
+  `.lproj` dell'Apple Watch più `targets/wear/texts/`.
+- **B1** (#1790) — La guida in WearCore, porto riga per riga dello Swift:
+  i 26 tracciati di `Fixtures/guide/` danno gli stessi risultati del
+  telefono al centimetro.
+- **B2** (#1800) — Pagina della freccia, mappa a `Canvas`, vibrazioni,
+  orologio del quadrante fermo in pausa; il giallo generato da `tokens.ts`.
+  Testi già dell'Apple Watch; «Sì, unisci» dell'utente il 2026-12-02.
+- **A3** (#1817) — Il ponte sul Data Layer: il modulo Expo «WearLink» in
+  `targets/wear/phone/` (fuori dall'autolink), `PhoneLink` sull'orologio,
+  `watchLink.ts` che su Android prende «WearLink» (senza modulo, come oggi).
+- **B3** (#1830) — «Send to watch» e preferiti (`RouteShelf`), traccia al
+  telefono (`WatchTrack` sui `tracks.json`), ascolto ad app chiusa sui due
+  lati; `useWatch.ts`: `watchSavesWorkout()` solo su iOS.
+- **Solo nella build di debug** (`src/debug`, verificato assente dall'APK
+  di release in #1800 e #1830): i percorsi di prova, `TRY_FIX` (posizioni
+  a mano: il GPS di Health Services nell'emulatore è finto e fermo) e
+  `TRY_MESSAGE` (un messaggio come lo manda il telefono).
+- **C** — La scheda di Google Play: con la build Wear, sotto.
 
 ## Build nativa
 
@@ -170,25 +190,49 @@ porta già (dal Coordinatore, 2026-12-01):
   (`out/TASK-294/google-services.json`, fuori da git).
 
 L'orologio arriva nella build Android dopo quella, con le parti A e B
-provate nell'emulatore (scelta 6). Il codice delle parti A e B può entrare in `main` prima:
-il modulo dell'orologio non cambia l'app del telefono finché il plugin non
-è acceso (come A-flip di TASK-370), e il ponte resta `null` senza la sua
-parte nativa.
+provate nell'emulatore (scelta 6). Il codice è in `main` dal 2026-12-02 e
+non cambia l'app del telefono: il plugin non è registrato, il modulo del
+telefono non è nell'autolink, il ponte resta `null` senza la sua parte
+nativa.
+
+**La build Wear** (una parte sua, ogni passo col sì dell'utente):
+
+1. registrare `plugins/withWearApp.js` in `app.config.ts` e mettere
+   `targets/wear/phone` nell'autolink di Android (sposta l'impronta
+   Android: è la build nuova);
+2. in `eas.json` un profilo per l'orologio (`gradleCommand`
+   `:wear-app:bundleRelease`, `versionCode` suo), firmato con la stessa
+   chiave del telefono (il Data Layer lo vuole);
+3. **da provare con quella build**: che il modulo del telefono compili
+   (oggi non è mai stato compilato: serve la build Android dell'app); il
+   giro completo telefono↔orologio (un emulatore del telefono con il Play
+   Store accoppiato all'orologio: un'immagine in più da chiedere); il
+   testo «Send a route from MuW on your phone» con la lista vuota;
+4. **su un orologio vero** (l'utente non ne ha: scelta 6): le vibrazioni,
+   l'orologio del quadrante fermo in pausa, il GPS all'aperto, la
+   batteria. Prima della revisione su Play l'utente decide se pubblicare
+   provato solo nell'emulatore;
+5. la scheda Wear OS su Play (parte C).
 
 Ogni build, passo in store e rilascio vuole il sì dell'utente, attraverso
 il Coordinatore.
 
 ## File toccati
 
-Parte 0: `docs/tasks/TASK-527.md`, `docs/DECISIONS.md` (ADR-0423 e riga
-d'indice), `docs/STATUS.md` (la voce di TASK-527), `docs/INDEX.md` (una
-riga).
+Parte 0: `docs/tasks/TASK-527.md`, `docs/DECISIONS.md`, `docs/STATUS.md`,
+`docs/INDEX.md`.
 
-Parti A–C: la lista va al Coordinatore prima di ogni codice. Previsti:
-nuovi `apps/mobile/targets/wear/**`, `apps/mobile/modules/wear-link/**`,
-`apps/mobile/plugins/withWearApp.js`, `.github/workflows/wear.yml`;
-esistenti `apps/mobile/app.config.ts`, `apps/mobile/eas.json`,
-`apps/mobile/package.json`, `apps/mobile/src/watch/watchLink.ts`.
+Codice (in `main`): `apps/mobile/targets/wear/**` (nuovo: `core`, `app`,
+`phone`, `texts`), `apps/mobile/plugins/withWearApp.js` (nuovo),
+`.github/workflows/wear.yml` (nuovo), `apps/mobile/src/watch/watchLink.ts`
+e `useWatch.ts` con i loro test. `modules/wear-link/` del piano non c'è:
+il modulo è in `targets/wear/phone/` per l'impronta.
+
+Build Wear (dopo): `apps/mobile/app.config.ts`, `apps/mobile/eas.json`,
+l'autolink di Android, la lista va al Coordinatore prima.
+
+Chiusura del codice: `docs/tasks/TASK-527.md`, `docs/DECISIONS.md`
+(precisazione di ADR-0423), `docs/STATUS.md` (la voce di TASK-527).
 
 ## Fuori scope
 
@@ -200,4 +244,6 @@ esistenti `apps/mobile/app.config.ts`, `apps/mobile/eas.json`,
 
 ## Esito
 
-—
+Codice completo il 2026-12-02 (sei PR, tutte in `main`). Il task resta
+aperto per la build Wear, le prove con essa e su un orologio vero, e la
+scheda di Play (vedi «Build nativa»).

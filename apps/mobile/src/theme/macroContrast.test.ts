@@ -74,7 +74,7 @@ test("with no choice they are the dark tone's at its darkest", () => {
     "#B892FF",
     "#FF8AC4",
   ]);
-  expect(color.dish.amber).toBe("#5A3D0C");
+  expect(color.dish.amber).toBe("#8A5A00");
 });
 
 test("the contrast is the WCAG one", () => {

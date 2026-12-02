@@ -84,7 +84,7 @@ const CHIPS = [
   "pool/PoolDraw.tsx",
   "share/MusicRow.tsx",
   "share/ScenesRows.tsx",
-  "share/SharePost.tsx",
+  "share/editor/NumbersPanel.tsx",
   "ski/DayChoices.tsx",
   "social/PublicParts.tsx",
   "social/composer/PostComposer.tsx",

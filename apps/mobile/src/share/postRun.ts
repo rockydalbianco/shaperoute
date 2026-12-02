@@ -7,9 +7,11 @@ import { turnOf } from "../explore/recommendedRoutes";
 import { t } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
 import { isPaddle, paddlePaceLabel } from "../navigation/paddle";
+import { climbM } from "../navigation/runMetrics";
 import { isSwim, swimPaceLabel } from "../navigation/swim";
 import { durationMs, type Track } from "../navigation/trackRecorder";
 import { paceLabel, runDistanceLabel } from "../units/format";
+import { appUnits, type Units } from "../units/units";
 
 /**
  * A run as its post shows it (TASK-231, ADR-0194): the picture to share on
@@ -32,6 +34,10 @@ export type PostRun = {
   distanceM: number;
   /** The time of the run, its pauses left out. */
   durationMs: number;
+  /** The metres climbed (TASK-529): the API's for a saved run, the fixes'
+   * heights for one that just ended. Absent or null: the phone gave no
+   * heights, and the post offers no climb. */
+  climbM?: number | null;
   /** What the run was, when the post knows: on the water its pace is of
    * 500 m (TASK-251). Absent, a run's. */
   activity?: RunActivity;
@@ -66,6 +72,7 @@ export function postOfActivity(
     track: activity.track,
     distanceM: activity.distance_m,
     durationMs: activity.duration_s * 1000,
+    climbM: activity.climb_m ?? null,
     ...(activity.activity === undefined ? {} : { activity: activity.activity }),
     ...turned(activity),
     post: activity.post ?? null,
@@ -105,17 +112,33 @@ export function postOfTrack(
     track: track.fixes.map((fix) => fix.point),
     distanceM: track.distanceM,
     durationMs: durationMs(track),
+    climbM: climbM(track),
     ...(activity === undefined ? {} : { activity }),
     ...turned({ rotation_deg: rotationDeg }),
   };
 }
 
 /** A number of the run the post can show, each one on or off. Never its
- * score: the post has none (TASK-241, the user's choice). */
-export type PostResult = "distance" | "time" | "pace";
+ * score: the post has none (TASK-241, the user's choice). The climb since
+ * TASK-529 (ADR-0425), only on a run that has one. */
+export type PostResult = "distance" | "time" | "pace" | "climb";
 
 /** In the order the post shows them. */
-export const POST_RESULTS: readonly PostResult[] = ["distance", "time", "pace"];
+export const POST_RESULTS: readonly PostResult[] = [
+  "distance",
+  "time",
+  "pace",
+  "climb",
+];
+
+const FEET_IN_A_METRE = 3.28084;
+
+/** «↑ 120 m», «↑ 394 ft»: the metres climbed, in the app's units. */
+export function climbLabel(metres: number, units: Units = appUnits()): string {
+  return units === "mi"
+    ? `↑ ${Math.round(metres * FEET_IN_A_METRE)} ft`
+    : `↑ ${Math.round(metres)} m`;
+}
 
 /** The name of a result, as the post writes it over its number. */
 export function resultName(result: PostResult): string {
@@ -126,6 +149,8 @@ export function resultName(result: PostResult): string {
       return t("Time");
     case "pace":
       return t("Pace");
+    case "climb":
+      return t("Climb");
   }
 }
 
@@ -148,6 +173,15 @@ export function resultValue(run: PostRun, result: PostResult): string | null {
       return isPaddle(routeActivity(run.activity))
         ? paddlePaceLabel(run.distanceM, run.durationMs)
         : paceLabel(run.distanceM, run.durationMs);
+    case "climb":
+      // Only a climb the phone measured, of a metre at least: a flat run
+      // and one without heights show none (TASK-529, the user's choice).
+      return isTrackless(run.activity) ||
+        run.climbM === undefined ||
+        run.climbM === null ||
+        Math.round(run.climbM) < 1
+        ? null
+        : climbLabel(run.climbM);
   }
 }
 

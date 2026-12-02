@@ -5,10 +5,11 @@ import { StyleSheet, Text, View } from "react-native";
 import { sessionEnded } from "../account/messages";
 import { fetchGearItem } from "../api/gearItem";
 import { t } from "../i18n";
-import { color, font, MIN_TAP_SIZE } from "../theme/tokens";
+import { color, font, fontSize, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { distanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
+import { GearIcon } from "./GearIcon";
 import { gearTitle, hoursLabel, lookOf } from "./gearKinds";
 import { GEAR_ON } from "./gearOn";
 import { GearSheet } from "./GearSheet";
@@ -90,9 +91,12 @@ export function TagGear({
         accessibilityLabel={`${t(look.name)}, ${title}, ${measure}`}
         testID="tag-gear-line"
       >
-        <Text style={styles.text} numberOfLines={1}>
-          {`${look.emoji} ${title} · ${measure}`}
-        </Text>
+        <View style={styles.row}>
+          <GearIcon kind={item.kind} size={fontSize.small} tint={color.textMuted} />
+          <Text style={styles.text} numberOfLines={1}>
+            {`${title} · ${measure}`}
+          </Text>
+        </View>
       </Tap>
       {opened && (
         <GearSheet
@@ -116,8 +120,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignSelf: "flex-start",
   },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
   text: {
     ...font.small,
     color: color.textMuted,
+    flexShrink: 1,
   },
 });

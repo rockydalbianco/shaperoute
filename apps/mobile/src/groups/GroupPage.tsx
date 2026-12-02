@@ -62,7 +62,8 @@ import {
   setGroupMuted,
 } from "./groupsApi";
 import { LineButton, PersonLine } from "./GroupSubPage";
-import { ACCESS_TEXTS, groupProblem, roleLabel, sportsLabel } from "./groupText";
+import { GroupSports } from "./GroupSports";
+import { ACCESS_TEXTS, groupProblem, roleLabel } from "./groupText";
 
 /** The members the page shows before «All members». */
 export const MEMBERS_SHOWN = 5;
@@ -349,7 +350,13 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
             <View style={styles.top}>
               <GroupPicture group={group} size={PICTURE} big />
               <Text style={styles.title}>{group.name}</Text>
-              <Text style={styles.facts}>{sportsLabel(group.sports)}</Text>
+              <GroupSports
+                sports={group.sports}
+                textStyle={styles.facts}
+                tint={color.textMuted}
+                size={fontSize.body}
+                centred
+              />
               <Text style={styles.facts}>
                 {group.city} ·{" "}
                 {tPlural(group.members, "{count} member", "{count} members")} ·{" "}

@@ -4137,4 +4137,34 @@ export const ES: Table = {
     "Análisis completo para los vuelos grabados desde esta versión o importados de IGC",
   // src/air/AnalysisMap.tsx (TASK-479 part F3c: approved by the user on 2026-11-28)
   Replay: "Reproducir",
+  // src/runTiles/ (TASK-528 part A: approved by the user on 2026-12-01)
+  "Small tile": "Pequeño",
+  "Medium tile": "Mediano",
+  "Large tile": "Grande",
+  "Edit tiles": "Editar mosaicos",
+  "Hold to edit the tiles.": "Mantén pulsado para editar los mosaicos.",
+  "{name}: nothing yet": "{name}: aún nada",
+  "Heart rate · zone {n}": "Pulso · zona {n}",
+  Color: "Color",
+  "Drag a tile to move it. Tap it to change its size and color.":
+    "Arrastra un mosaico para moverlo. Tócalo para cambiar su tamaño y color.",
+  Aurora: "Aurora",
+  Sunset: "Atardecer",
+  Ocean: "Océano",
+  Lime: "Lima",
+  Mono: "Mono",
+  "Color {n}": "Color {n}",
+  "Add {name}": "Añadir {name}",
+  // src/runTiles/TileGuide.tsx (TASK-528 part C: approved by the user on 2026-12-01)
+  "Your page, your numbers": "Tu página, tus números",
+  "Hold any tile to edit the page: add, remove and resize the tiles.":
+    "Mantén pulsado un mosaico para editar la página: añade, quita y cambia el tamaño de los mosaicos.",
+  "Move and color": "Mover y colorear",
+  "While editing, drag a tile to move it. Tap it to change its size and color.":
+    "Mientras editas, arrastra un mosaico para moverlo. Tócalo para cambiar su tamaño y color.",
+  Themes: "Temas",
+  "Pick a theme to color every tile at once. Each sport keeps its own page.":
+    "Elige un tema para colorear todos los mosaicos a la vez. Cada deporte guarda su propia página.",
+  "{n} of {total}": "{n} de {total}",
+  "Next tip": "Siguiente",
 };

@@ -58,6 +58,15 @@ const help: AboutDocument = {
           ],
         },
         "«Ohne Route laufen» zeichnet deinen Lauf trotzdem auf, ohne Form, der du folgst.",
+        "Auf «Daten», mit einem Wisch nach links von der Karte, ist jede Zahl des Laufs eine farbige Kachel:",
+        {
+          bullets: [
+            "Halte eine Kachel gedrückt oder tippe auf «Kacheln bearbeiten», um die Seite zu ändern.",
+            "Ziehe eine Kachel, um sie zu verschieben. Tippe sie an, um sie klein, mittel oder groß zu machen und ihre Farbe zu ändern; «−» entfernt sie.",
+            "«Hinzufügen» holt eine entfernte Kachel zurück; «Zurücksetzen» stellt die Seite wieder her, wie sie war.",
+            "Ein Thema färbt alle Kacheln auf einmal: Aurora, Sonnenuntergang, Ozean, Limette oder Mono. Jede Sportart behält ihre eigene Seite, auf deinem Telefon.",
+          ],
+        },
         "Eine Route ist ein Vorschlag aus Kartendaten: Behalte die Straße im Blick und halte dich an die Verkehrsregeln.",
       ],
     },

@@ -59,6 +59,15 @@ const help: AboutDocument = {
           ],
         },
         "«Run without a route» records your run all the same, with no shape to follow.",
+        "On «Data», a swipe left from the map, every number of the run is a colored tile:",
+        {
+          bullets: [
+            "Hold a tile, or tap «Edit tiles», to change the page.",
+            "Drag a tile to move it. Tap it to make it small, medium or large and to change its color; «−» removes it.",
+            "«Add» brings back a tile you removed; «Reset» puts the page back as it was.",
+            "A theme colors every tile at once: Aurora, Sunset, Ocean, Lime or Mono. Each sport keeps its own page, on your phone.",
+          ],
+        },
         "A route is a suggestion made from map data: keep your eyes on the road and follow the traffic rules.",
       ],
     },

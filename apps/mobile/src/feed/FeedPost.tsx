@@ -56,7 +56,7 @@ import { useUnits } from "../units/useUnits";
 import { useEditRunDoor } from "./editRunDoor";
 import { postSplit, postSplitLine } from "../air/flightSplit";
 import { defaultFlightUnits } from "../air/flightUnits";
-import { feedFlightNumbers, heightsLine, xcLine } from "../air/postFlightNumbers";
+import { feedFlightNumbers, flightRows, xcNote } from "../air/postFlightNumbers";
 import { isImportedPost, isShown } from "./feedPosts";
 import { PhotoViewer } from "./PhotoViewer";
 import { PlanPost } from "./PlanPostTile";
@@ -322,18 +322,18 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const split = postSplit(post);
   const splitText = split === null ? null : postSplitLine(split);
   const facts = postFacts(post, exercises);
-  // A flight's numbers in its post (TASK-479 part F4b): the XC score, always
-  // with the line that says whose it is, the highest point and the best
-  // climb, in the viewer's units; the line takes the vario's colours.
+  // A flight's numbers in its post (TASK-479 part F4b): boxes under the card
+  // as its distance and time, in the viewer's units, the XC score always
+  // with the line that says whose it is; the line takes the vario's colours
+  // and a dot for each thermal.
   const flight = isShown(post) ? feedFlightNumbers(post.drawing) : null;
-  const xcText = flight?.xc ? xcLine(flight.xc) : null;
-  const heightsText =
-    flight === null ? null : heightsLine(flight, defaultFlightUnits(units));
-  const xcNote =
-    xcText === null ? null : t("Calculated on your phone · not an official score");
-  const flightTexts = [xcText, xcNote, heightsText].filter(
-    (text): text is string => text !== null,
-  );
+  const flightBoxes =
+    flight === null ? [] : flightRows(flight, defaultFlightUnits(units));
+  const flightNote = flight?.xc ? xcNote(flight.xc) : null;
+  const flightTexts = [
+    ...flightBoxes.map((row) => `${row.label} ${row.value}`),
+    ...(flightNote === null ? [] : [flightNote]),
+  ];
   const withSplit = [facts, splitText, ...flightTexts]
     .filter((text): text is string => text !== null)
     .join(" · ");
@@ -390,21 +390,6 @@ export function FeedPost({ post, width, onOpen }: Props) {
       {splitText !== null && (
         <Text style={styles.facts} testID="feed-flight-split">
           {splitText}
-        </Text>
-      )}
-      {xcText !== null && (
-        <Text style={styles.facts} testID="feed-flight-xc">
-          {xcText}
-        </Text>
-      )}
-      {heightsText !== null && (
-        <Text style={styles.facts} testID="feed-flight-heights">
-          {heightsText}
-        </Text>
-      )}
-      {xcNote !== null && (
-        <Text style={styles.note} testID="feed-flight-xc-note">
-          {xcNote}
         </Text>
       )}
       {!shown && (
@@ -684,6 +669,16 @@ export function FeedPost({ post, width, onOpen }: Props) {
       {who}
       {card}
       <SummaryBoxes rows={summaryRows(post, units, exercises)} />
+      {flightBoxes.length > 0 && (
+        <View testID="feed-flight-numbers">
+          <SummaryBoxes rows={flightBoxes} />
+        </View>
+      )}
+      {flightNote !== null && (
+        <Text style={styles.note} testID="feed-flight-xc-note">
+          {flightNote}
+        </Text>
+      )}
       <SleepLine drawingId={post.drawing.id} sleep={post.drawing.sleep} />
       {menu !== null && <View style={styles.menu}>{menu}</View>}
       {onOpen !== undefined && (
@@ -817,6 +812,8 @@ const styles = StyleSheet.create({
   note: {
     ...font.small,
     color: color.textFaint,
+    paddingHorizontal: space.md,
+    paddingBottom: space.md,
   },
   thumb: {
     position: "absolute",

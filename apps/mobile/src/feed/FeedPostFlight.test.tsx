@@ -58,63 +58,65 @@ afterEach(() => {
   saveUnitsChoice("phone");
 });
 
-test("a flight's card has its numbers under the title, the XC score with its line", async () => {
+test("a flight's card has its numbers in boxes, the XC score with its line", async () => {
   await card();
-  expect(screen.getByTestId("feed-flight-xc")).toHaveTextContent(
-    "XC score · FAI triangle · 38.42 pt",
+  const boxes = screen.getByTestId("feed-flight-numbers");
+  expect(boxes).toHaveTextContent(
+    "38.42 ptXC score2741 mMax altitude+3.4 m/sBest climb",
   );
-  expect(screen.getByTestId("feed-flight-heights")).toHaveTextContent(
-    "Max altitude 2741 m · Best climb +3.4 m/s",
-  );
+  expect(screen.getByLabelText("XC score: 38.42 pt")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Max altitude: 2741 m")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Best climb: +3.4 m/s")).toBeOnTheScreen();
   expect(screen.getByTestId("feed-flight-xc-note")).toHaveTextContent(
-    "Calculated on your phone · not an official score",
+    "FAI triangle · Calculated on your phone · not an official score",
   );
 });
 
-test("its line takes the vario's colours, climbing and sinking", async () => {
+test("its line takes the vario's colours, with a dot for each thermal", async () => {
   await card();
   const shown = colours("feed-vario-segment");
   expect(shown.length).toBeGreaterThan(0);
   // The example climbs past 2 m/s and sinks past −0.5 m/s.
   expect(shown).toContain(vario.climbStrong);
   expect(shown.some((c) => c === vario.sink || c === vario.sinkStrong)).toBe(true);
+  // Its vario climbs in two runs: 2.1 3.4 2.8 0.6, then 1.8 2.6 1.1.
+  const dots = colours("feed-thermal-dot");
+  expect(dots.length).toBeGreaterThan(0);
+  expect(dots.every((c) => c === vario.climb || c === vario.climbStrong)).toBe(true);
 });
 
 test("in feet and feet a minute when the app counts in miles", async () => {
   saveUnitsChoice("mi");
   await card();
-  expect(screen.getByTestId("feed-flight-heights")).toHaveTextContent(
-    "Max altitude 8993 ft · Best climb +670 ft/min",
-  );
+  expect(screen.getByLabelText("Max altitude: 8993 ft")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Best climb: +670 ft/min")).toBeOnTheScreen();
 });
 
 test("in Italian, with the texts already approved", async () => {
   saveLanguageChoice("it");
   await card();
-  expect(screen.getByTestId("feed-flight-xc")).toHaveTextContent(
-    "Punteggio XC · Triangolo FAI · 38.42 pt",
-  );
+  expect(screen.getByLabelText("Punteggio XC: 38.42 pt")).toBeOnTheScreen();
   expect(screen.getByTestId("feed-flight-xc-note")).toHaveTextContent(
-    "Calcolato sul telefono · non è un punteggio ufficiale",
+    "Triangolo FAI · Calcolato sul telefono · non è un punteggio ufficiale",
   );
 });
 
-test("a flight without an XC score has no XC line and no note", async () => {
+test("a flight without an XC score has no XC box and no note", async () => {
   await card({
     ...DRAWING,
     flight_numbers: { ...flight.flight_numbers, xc: null },
   } as unknown as ApiFeedPost);
-  expect(screen.queryByTestId("feed-flight-xc")).toBeNull();
+  expect(screen.queryByLabelText("XC score: 38.42 pt")).toBeNull();
   expect(screen.queryByTestId("feed-flight-xc-note")).toBeNull();
-  expect(screen.getByTestId("feed-flight-heights")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Max altitude: 2741 m")).toBeOnTheScreen();
 });
 
-test("a post without numbers is the card as before: a yellow line, no lines", async () => {
+test("a post without numbers is the card as before: a yellow line, no boxes", async () => {
   await card({ ...DRAWING, flight_numbers: null } as ApiFeedPost);
-  expect(screen.queryByTestId("feed-flight-xc")).toBeNull();
-  expect(screen.queryByTestId("feed-flight-heights")).toBeNull();
+  expect(screen.queryByTestId("feed-flight-numbers")).toBeNull();
   expect(screen.queryByTestId("feed-flight-xc-note")).toBeNull();
   expect(screen.queryAllByTestId("feed-vario-segment")).toHaveLength(0);
+  expect(screen.queryAllByTestId("feed-thermal-dot")).toHaveLength(0);
 });
 
 test("numbers the phone cannot read are not shown", async () => {
@@ -122,6 +124,6 @@ test("numbers the phone cannot read are not shown", async () => {
     ...DRAWING,
     flight_numbers: { ...flight.flight_numbers, vario: [99] },
   } as unknown as ApiFeedPost);
-  expect(screen.queryByTestId("feed-flight-xc")).toBeNull();
+  expect(screen.queryByTestId("feed-flight-numbers")).toBeNull();
   expect(screen.queryAllByTestId("feed-vario-segment")).toHaveLength(0);
 });

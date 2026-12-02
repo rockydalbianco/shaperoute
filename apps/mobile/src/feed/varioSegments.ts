@@ -87,3 +87,56 @@ export function varioSegments(
     );
   });
 }
+
+/** A thermal on the drawn line: where it is in the box, and its colour. */
+export type ThermalDot = { x: number; y: number; colour: string };
+
+/** A climb this strong or more is a thermal's dot (the flight map's
+ * `vario.climb` stop). */
+export const THERMAL_MIN_MPS = 0.5;
+
+/**
+ * The thermals on the drawn line (the user's choice of 2026-12-02,
+ * «Termiche più visibili»): each run of pieces in a row that climb at
+ * THERMAL_MIN_MPS or more is one dot, in the middle piece's place and in
+ * the colour of the run's best climb. A thermal is flown in circles, so on
+ * a line by distance it is short: the dot keeps it in sight.
+ */
+export function thermalDots(
+  line: LatLon[],
+  vario: readonly number[],
+  width: number,
+  height: number,
+  pad: number,
+  gaps: readonly number[] = [],
+): ThermalDot[] {
+  const values = pieceVario(line, vario);
+  const runs: { from: number; to: number; best: number }[] = [];
+  for (let i = 1; i < values.length; i += 1) {
+    if (values[i] < THERMAL_MIN_MPS || gaps.includes(i)) {
+      continue;
+    }
+    const last = runs[runs.length - 1];
+    if (last !== undefined && last.to === i - 1) {
+      last.to = i;
+      last.best = Math.max(last.best, values[i]);
+    } else {
+      runs.push({ from: i, to: i, best: values[i] });
+    }
+  }
+  return runs.flatMap((run) => {
+    const middle = Math.round((run.from + run.to) / 2);
+    // The middle piece alone, laid out as the whole line is.
+    const others = values.flatMap((_, i) => (i > 0 && i !== middle ? [i] : []));
+    const [piece] = thumbSegments(line, width, height, pad, others);
+    return piece === undefined
+      ? []
+      : [
+          {
+            x: piece.left + piece.length / 2,
+            y: piece.top,
+            colour: varioColour(run.best),
+          },
+        ];
+  });
+}

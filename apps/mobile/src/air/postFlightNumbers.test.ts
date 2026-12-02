@@ -6,10 +6,10 @@ import {
 
 import type { FlightFix } from "./flightArchive";
 import {
-  heightsLine,
+  flightRows,
   postFlightNumbersOf,
   varioAlong,
-  xcLine,
+  xcNote,
 } from "./postFlightNumbers";
 
 const T0 = 1_790_000_000_000;
@@ -62,21 +62,23 @@ test("the post's numbers are ones the API keeps and a viewer reads", () => {
   expect(numbers?.xc?.closed).toBe(false);
 });
 
-test("the lines under the card, in the pilot's units", () => {
+test("the boxes under the card and the XC note, in the viewer's units", () => {
   const numbers = {
     xc: { points: 84.3, kind: "flat" as const, closed: true },
     max_alt_m: 2741,
     best_climb_mps: 3.4,
     vario: null,
   };
-  expect(xcLine(numbers.xc)).toBe("XC score · Flat triangle · closed · 84.30 pt");
-  expect(heightsLine(numbers, { altitude: "m", vario: "mps", speed: "kmh" })).toBe(
-    "Max altitude 2741 m · Best climb +3.4 m/s",
+  const metric = { altitude: "m", vario: "mps", speed: "kmh" } as const;
+  expect(flightRows(numbers, metric)).toEqual([
+    { label: "XC score", value: "84.30 pt" },
+    { label: "Max altitude", value: "2741 m" },
+    { label: "Best climb", value: "+3.4 m/s" },
+  ]);
+  expect(xcNote(numbers.xc)).toBe(
+    "Flat triangle · closed · Calculated on your phone · not an official score",
   );
   expect(
-    heightsLine(
-      { ...numbers, max_alt_m: null, best_climb_mps: null },
-      { altitude: "m", vario: "mps", speed: "kmh" },
-    ),
-  ).toBeNull();
+    flightRows({ ...numbers, xc: null, max_alt_m: null, best_climb_mps: null }, metric),
+  ).toEqual([]);
 });

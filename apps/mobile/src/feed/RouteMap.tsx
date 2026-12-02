@@ -8,7 +8,7 @@ import { bearingOf } from "../map/turnedMap";
 import { color, route as routeLine, space } from "../theme/tokens";
 import { useFeedMap } from "./FeedMaps";
 import { turnedLine } from "./turnedLine";
-import { varioSegments } from "./varioSegments";
+import { thermalDots, varioSegments } from "./varioSegments";
 
 /** How tall the drawing is, for how wide: most figures are wider than tall. */
 const DRAWING_RATIO = 0.62;
@@ -21,6 +21,8 @@ export const CREDIT_SIZE = 10;
 export const CREDIT_LINE = 13;
 /** The dot at one end of the line, the flag at the other. */
 const DOT = 10;
+/** A thermal's dot on a flight's line (TASK-479 part F4b). */
+const THERMAL_DOT = 9;
 const POLE_WIDTH = 4;
 const POLE_HEIGHT = 16;
 const PENNANT_WIDTH = 11;
@@ -128,6 +130,21 @@ export function RouteMap({
           ),
     [vario, line, bearing, gaps, width, height],
   );
+  // The thermals, a dot each over the line (TASK-479 part F4b).
+  const thermals = useMemo(
+    () =>
+      vario === null || vario.length === 0
+        ? []
+        : thermalDots(
+            turnedLine(line, bearing),
+            vario,
+            width,
+            height,
+            DRAWING_PAD,
+            gaps,
+          ),
+    [vario, line, bearing, gaps, width, height],
+  );
   const drawn: (Segment & { colour?: string })[] = coloured ?? segments;
   const map = useFeedMap(id, line, width, height, DRAWING_PAD, bearing);
   const ends = marks ? lineEnds(segments) : null;
@@ -154,6 +171,20 @@ export function RouteMap({
               transform: [{ rotate: `${s.angle}deg` }],
             },
             s.colour === undefined ? null : { backgroundColor: s.colour },
+          ]}
+        />
+      ))}
+      {thermals.map((dot, i) => (
+        <View
+          key={`thermal-${i}`}
+          testID="feed-thermal-dot"
+          style={[
+            styles.thermal,
+            {
+              left: dot.x - THERMAL_DOT / 2,
+              top: dot.y - THERMAL_DOT / 2,
+              backgroundColor: dot.colour,
+            },
           ]}
         />
       ))}
@@ -200,6 +231,14 @@ const styles = StyleSheet.create({
     height: LINE_WIDTH,
     borderRadius: LINE_WIDTH / 2,
     backgroundColor: routeLine.color,
+  },
+  thermal: {
+    position: "absolute",
+    width: THERMAL_DOT,
+    height: THERMAL_DOT,
+    borderRadius: THERMAL_DOT / 2,
+    borderWidth: 1.5,
+    borderColor: color.scrim,
   },
   dot: {
     position: "absolute",

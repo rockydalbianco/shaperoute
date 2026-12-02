@@ -2,7 +2,7 @@ import type { LatLon } from "@shaperoute/shared-types";
 
 import { thumbSegments } from "../explore/RouteThumb";
 import { vario } from "../theme/tokens";
-import { pieceVario, varioSegments } from "./varioSegments";
+import { pieceVario, thermalDots, varioSegments } from "./varioSegments";
 
 // Four equal steps east along a parallel, then nothing else.
 const LINE: LatLon[] = [
@@ -43,4 +43,19 @@ test("a gap of the line stays a gap in every colour", () => {
   const coloured = varioSegments(LINE, [1, 1, 1, 1, 1], 300, 200, 20, [2]);
   expect(coloured).toHaveLength(3);
   expect(coloured.every((s) => s.colour === vario.climb)).toBe(true);
+});
+
+test("each run of climbing pieces is one dot, in its best climb's colour", () => {
+  // Pieces read values 1, 3, 5, 7 of nine: climb, sink, climb strong, climb.
+  const dots = thermalDots(LINE, [0, 1, 0, -1, 0, 3, 0, 0.8, 0], 300, 200, 20);
+  expect(dots.map((d) => d.colour)).toEqual([vario.climb, vario.climbStrong]);
+  // The second run is pieces 3 and 4: its middle is piece 4 (rounded up).
+  const plain = thumbSegments(LINE, 300, 200, 20);
+  expect(dots[0].x).toBeCloseTo(plain[0].left + plain[0].length / 2, 3);
+  expect(dots[1].x).toBeCloseTo(plain[3].left + plain[3].length / 2, 3);
+});
+
+test("no climb, no dot; a gap is never a dot", () => {
+  expect(thermalDots(LINE, [-1, -1, -1], 300, 200, 20)).toEqual([]);
+  expect(thermalDots(LINE, [2, 2, 2, 2, 2], 300, 200, 20, [1, 2, 3, 4])).toEqual([]);
 });

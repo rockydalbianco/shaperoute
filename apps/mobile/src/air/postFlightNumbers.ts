@@ -7,6 +7,7 @@ import {
   type PostXc,
 } from "@shaperoute/shared-types";
 
+import type { PostRow } from "../feed/postSections";
 import { t } from "../i18n";
 import { analysisOf, CHART_VARIO_MS } from "./flightAnalysis";
 import type { FlightFix } from "./flightArchive";
@@ -135,8 +136,37 @@ export function feedFlightNumbers(drawing: Drawing): PostFlightNumbers | null {
   return isPostFlightNumbers(numbers) ? numbers : null;
 }
 
-/** «FAI triangle · closed · 38.42 pt». */
-export function xcLine(xc: PostXc): string {
+/**
+ * The flight's numbers as boxes under the card, as its distance and time
+ * (the user's choice of 2026-12-02, «Numeri in riquadri»): «XC score»
+ * «38.42 pt», «Max altitude» «2741 m», «Best climb» «+3.4 m/s», in the
+ * viewer's units; each only when the post has it.
+ */
+export function flightRows(numbers: PostFlightNumbers, units: FlightUnits): PostRow[] {
+  const rows: PostRow[] = [];
+  if (numbers.xc !== null) {
+    rows.push({
+      label: t("XC score"),
+      value: t("{points} pt", { points: numbers.xc.points.toFixed(2) }),
+    });
+  }
+  const alt = altitudeText(numbers.max_alt_m, units.altitude);
+  if (alt !== NO_VALUE) {
+    rows.push({
+      label: t("Max altitude"),
+      value: `${alt} ${UNIT_LABEL[units.altitude]}`,
+    });
+  }
+  const climb = varioText(numbers.best_climb_mps, units.vario);
+  if (climb !== NO_VALUE) {
+    rows.push({ label: t("Best climb"), value: `${climb} ${UNIT_LABEL[units.vario]}` });
+  }
+  return rows;
+}
+
+/** «FAI triangle · closed · Calculated on your phone · not an official
+ * score»: what the XC score was, and whose it is. */
+export function xcNote(xc: PostXc): string {
   const kind =
     xc.kind === "free"
       ? t("Free distance")
@@ -144,28 +174,10 @@ export function xcLine(xc: PostXc): string {
         ? t("Flat triangle")
         : t("FAI triangle");
   return [
-    t("XC score"),
     kind,
     xc.closed ? t("closed") : null,
-    t("{points} pt", { points: xc.points.toFixed(2) }),
+    t("Calculated on your phone · not an official score"),
   ]
     .filter((part): part is string => part !== null)
     .join(" · ");
-}
-
-/** «Max altitude 2741 m · Best climb +3.4 m/s»; null without either. */
-export function heightsLine(
-  numbers: PostFlightNumbers,
-  units: FlightUnits,
-): string | null {
-  const parts: string[] = [];
-  const alt = altitudeText(numbers.max_alt_m, units.altitude);
-  if (alt !== NO_VALUE) {
-    parts.push(`${t("Max altitude")} ${alt} ${UNIT_LABEL[units.altitude]}`);
-  }
-  const climb = varioText(numbers.best_climb_mps, units.vario);
-  if (climb !== NO_VALUE) {
-    parts.push(`${t("Best climb")} ${climb} ${UNIT_LABEL[units.vario]}`);
-  }
-  return parts.length === 0 ? null : parts.join(" · ");
 }

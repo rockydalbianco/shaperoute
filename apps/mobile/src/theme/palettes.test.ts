@@ -61,12 +61,12 @@ test("with no choice the app is dark at its darkest (ADR-0046), warm (ADR-0293)"
     carbs: "#B892FF",
     fat: "#FF8AC4",
     dish: {
-      amber: "#5A3D0C",
-      tomato: "#5E2218",
-      leaf: "#21401F",
-      sea: "#143A4A",
-      plum: "#40214F",
-      sand: "#4A3F2C",
+      amber: "#8A5A00",
+      tomato: "#A8321F",
+      leaf: "#2E6B2A",
+      sea: "#1F5F7A",
+      plum: "#6A3585",
+      sand: "#6B5A3A",
     },
     stretch: {
       body: "#FF8A5C",

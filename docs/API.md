@@ -4363,6 +4363,90 @@ nuova, nessuna migrazione.
   `packages/shared-types/src/sportOutings.ts`. Le somme della stagione e i
   record li fa l'app (`sportmode/outingStats.ts`).
 
+### Le foto del cibo (TASK-489 parte M, ADR-0397 precisazioni 10 e 11)
+
+«Add from a photo» del diario dell'alimentazione: l'app manda la foto di
+un piatto, un modello aperto che vede (in Ollama, sul server di MuW)
+propone **cibi e grammi**. Mai calorie: quelle le calcola l'app dalla sua
+tabella, e niente entra nel diario senza la conferma dell'utente. In due
+richieste come `/route-jobs`, perché una lettura dura minuti.
+
+**Spento finché non c'è un modello**: senza `SHAPEROUTE_FOOD_PHOTO_MODEL`
+(`DEPLOY.md`, F.6) i due indirizzi rispondono `503 ai_unavailable`, con o
+senza token. Oggi in produzione è così.
+
+- **`POST /me/food-photo-readings`**, con il token:
+  `{"image": "<JPEG in base64>"}`. La foto è quella che l'app ha già
+  ridotto e riscritto: **solo JPEG, al massimo 1024 px sul lato lungo e
+  1 MB** prima del base64 (altro: `422 invalid_request`, e non conta nel
+  giorno). Risponde subito `202` con
+  `{"id", "status": "queued", "items": null}`.
+- **`GET /me/food-photo-readings/{id}`**, con il token di chi l'ha mandata:
+  la lettura di adesso (`food-photo-reading.json`). `status` è uno di:
+
+  | `status` | Vuol dire |
+  |---|---|
+  | `queued` | in fila: un'altra foto è in lettura, o il server sta disegnando un percorso |
+  | `reading` | il modello sta guardando la foto |
+  | `done` | `items` è la lista: `[{"name", "grams"}]`, vuota se nella foto non c'è cibo |
+  | `failed` | nessuna lista: modello spento o troppo lento, risposta rotta, percorsi senza pausa |
+
+  `items` è `null` in ogni stato tranne `done`. Un `id` sconosciuto, di un
+  altro account, già ritirato da più di un minuto, finito da più di 10
+  minuti, o dopo un riavvio dell'API: `404 http_error`.
+- **Cosa c'è in `items`**: al massimo 8 righe. `name` sono poche parole
+  inglesi semplici, in minuscolo, al massimo 40 caratteri («cooked pasta»):
+  l'app le abbina alla sua tabella. `grams` è un intero fra 1 e 1500: una
+  **stima da correggere**, spesso sbagliata (`AI.md`, «Le foto del cibo»).
+  Tutto il resto della risposta del modello si scarta sul server; un cibo
+  detto due volte è una riga sola.
+
+**I freni.** Il modello legge sulle stesse 4 vCPU che disegnano i percorsi.
+I numeri sono **provvisori**, scelti dalla misura sul Mac, da rifare col
+tempo vero del server; stanno tutti in cima a
+`services/api/shaperoute_api/food_photos.py`, e in nessun altro posto del
+codice.
+
+| Freno | Oggi | Costante | Cosa risponde |
+|---|---|---|---|
+| Una lettura alla volta, e in attesa al massimo | 2 | `MAX_WAITING` | alla quarta `503 ai_unavailable`, `Retry-After: 180` (`BUSY_RETRY_S`) |
+| Una foto per account finché la sua non è finita | 1 | — | `429 too_many_requests`, `Retry-After: 30` |
+| Foto al giorno per account (giorno UTC) | 10 | `PHOTOS_PER_ACCOUNT_PER_DAY` | `429 too_many_requests`, `Retry-After` fino a mezzanotte UTC |
+| Foto al giorno per tutto il server | 60 | `PHOTOS_PER_DAY` | `503 ai_unavailable`, `Retry-After` fino a mezzanotte UTC |
+| Tempo massimo di una lettura | 480 s | `READING_TIMEOUT_S` | la lettura finisce `failed` |
+| Attesa massima dietro i percorsi | 300 s | `ROUTE_WAIT_S` | la lettura finisce `failed` e **non conta** nel giorno |
+| Thread del modello | 4 | `MODEL_THREADS` | — |
+| Lettura finita tenuta per | 600 s, 60 s dopo il primo ritiro | `KEEP_S`, `KEEP_AFTER_READ_S` | poi `404` |
+
+- Per l'app: `429` vuol dire «hai finito le tue foto di oggi» (o «aspetta
+  la tua foto»); `503` vuol dire «adesso il server non può», da riprovare
+  dopo `Retry-After`.
+- **Una lettura non parte mentre il server disegna un percorso**: resta
+  `queued`, guarda di nuovo ogni 2 s, e se dopo 300 s i percorsi non hanno
+  mai fatto pausa finisce `failed`. Il contrario non si può impedire: un
+  percorso chiesto mentre il modello legge parte subito, e rallenta. Si
+  contano i percorsi di `/route-jobs`, `/image-route-jobs` e `/routes`;
+  **non** quelli a tema (`/themed-route-jobs`), che hanno un calcolo loro.
+- Una lettura in cui il modello è stato interrogato conta nel giorno anche
+  se fallisce: i minuti di processore li ha presi.
+- I conti del giorno e la fila sono in memoria: un riavvio dell'API li
+  azzera e perde le letture in corso. È un argine per i percorsi, non una
+  contabilità. Nessuna tabella, nessuna migrazione.
+
+**La foto non si conserva.** Sta in memoria dall'arrivo alla risposta del
+modello, poi si butta, anche quando la lettura fallisce; non va mai su
+disco né nelle copie di sicurezza. Il registro delle richieste
+(`request_log.py`) registra solo i percorsi; il registro degli accessi e
+Caddy non scrivono i corpi. Nel log dell'API una riga per lettura:
+identificativo della lettura, esito, **numero** di cibi, secondi di lettura
+e di fila. Mai la foto, i nomi dei cibi o l'account; di un errore
+imprevisto solo il tipo.
+
+**Il codice:** `food_photos.py` (indirizzi, fila, freni, tipi: non in
+`schemas.py`), `shaperoute_ai/food_photo.py` (la domanda al modello e il
+controllo della risposta). Fuori da qui: l'app (M3), privacy e termini
+(M4), l'accensione (M5).
+
 ### Flying sites (TASK-493 parte A, ADR-0400)
 
 I decolli e gli atterraggi del volo libero, per la mappa dei decolli. Sono
@@ -5826,6 +5910,7 @@ motore, in una parola.
 | Forma non disponibile in quella zona (ADR-0025); nessuna strada attorno alla partenza (ADR-0148: prima era `engine_error`); in canoa, nessun'acqua vicino o la forma che non ci sta (TASK-191) | 422 | `shape_not_drawable` |
 | Zona, o acqua della canoa, non in cache e dati OSM non scaricabili | 503 | `map_data_unavailable` |
 | Il modello che legge le parole della forma non risponde (`AI.md`) | 503 | `ai_unavailable` |
+| «Fotografa il cibo» senza modello configurato, con la fila piena o col tetto del giorno del server raggiunto (TASK-489 M; con `Retry-After` negli ultimi due casi) | 503 | `ai_unavailable` |
 | Un'immagine senza un contorno chiaro (TASK-073) | 422 | `image_not_usable` |
 | Una linea disegnata che non dà un contorno solo (TASK-079) | 422 | `outline_edit_rejected` |
 | Immagine non in base64 o oltre 10 MB; contorno di `/image-route-jobs` non valido | 422 | `invalid_request` |

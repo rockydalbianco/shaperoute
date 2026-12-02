@@ -105,7 +105,7 @@ const API = "http://192.168.1.23:8000";
 const SESSION_KEY = "shaperoute.session";
 const [STAR] = activities.activities;
 const STAR_WHEN = startedLabel(STAR.started_at);
-const STAR_ROW = `${STAR_WHEN}, Trento · Star, 4.01 km · 19:00 · 4:45 /km`;
+const STAR_ROW = `${STAR_WHEN}, Trento · Star, 4.01 km · 19:00 · 4:45 /km · 280 kcal`;
 
 let fetchSpy: jest.SpiedFunction<typeof fetch>;
 

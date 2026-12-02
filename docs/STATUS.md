@@ -30,6 +30,9 @@ Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
 dopo l'OTA 26: 450, 506, 486, 490 D, 297 C2, 479 D3.
 OTA di produzione e aggiornamenti del server in sospeso per task già Done:
 li tiene il Coordinatore (`AGENTI.md`, «L'albero»), col sì dell'utente.
+**Usciti con l'OTA 28** (2026-12-01, sulla 1.2.0; visto su EAS il
+2026-12-02): 448, 449, 451, 509, 512, 518, 519. Resta solo la prova
+dell'utente sul telefono, coi passi nel task file di ciascuno.
 **TASK-294**: resta l'uscita su Google Play (test chiuso con 12 tester
 per 14 giorni, poi la produzione), coi sì dell'utente nella Play Console.
 **Le prove sul campo** (neve, volo, corsa vera): una riga per prova in
@@ -61,6 +64,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   «Share», «Climb» quando c'è, sfondo e linea fra otto colori). A0 server
   e A (`tokens.ts`) aspettano il via del Coordinatore; B dopo 525 B
   (#1783). File: — · `tasks/TASK-529.md`
+- **TASK-504 — La corsa senza ridisegnare tutta l'app** (O3) · parte 0 chiusa
+  il 2026-12-02: ogni punto ridisegna `MuW` (7–21 ms), la bussola su «Compass»
+  34 volte al secondo. A (conti per somma) in `main` (#1813); B (stato fuori
+  da `MuW`) su `feat/TASK-504-b-live-run`, `App.tsx` al suo turno.
+  File: — · `tasks/TASK-504.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
   parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
   Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo
@@ -213,11 +221,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-11-26: A e A2 sul server (passo 22); privacy online (#1561, sito
   c33f3920); B in `main` (#1560), esce con l'OTA; A3 «Delete group» #1629
   (merge col sì dell'utente). Poi C (uscite), D (Explore e push), E chat.
-- **TASK-448 — «Surprise me»** · parte 0 chiusa il 2026-11-26 (sei scelte
-  dell'utente): una pastiglia nel passo 2 di «Draw» mette forma e distanza
-  fra quelle venute bene in città, dal catalogo di «Explore»; a piedi e in
-  bici, motore non toccato. Poi A (la scelta, file nuovi) e B (la
-  pastiglia, dopo TASK-449 A). File: — · `tasks/TASK-448.md`
 - **TASK-510 — Emoji al posto delle icone, secondo giro** · A (sport), B
   e B2 (palestra, profilo, piano) in `main`; C (meteo coi colori per tipo,
   pioggia e vento) #1766 pronta. In attesa: D (gruppi dopo 495 C2,

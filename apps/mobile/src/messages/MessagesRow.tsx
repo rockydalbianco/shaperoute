@@ -10,6 +10,7 @@ import {
   space,
 } from "../theme/tokens";
 import { useMessagesDoor } from "./messagesDoor";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 /** The most the row counts: beyond it, «9+», as the badge of «Profile». */
 const COUNT_MAX = 9;
@@ -42,7 +43,7 @@ export function MessagesRow() {
       testID="messages-row"
     >
       <View style={styles.badge}>
-        <Text style={styles.emoji}>✉️</Text>
+        <RowIcon name="messages" />
       </View>
       <Text style={styles.rowText}>{name}</Text>
       {count > 0 && (
@@ -77,9 +78,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: radius.pill,
     backgroundColor: color.surfaceRaised,
-  },
-  emoji: {
-    fontSize: fontSize.title - space.xs,
   },
   rowText: {
     flex: 1,

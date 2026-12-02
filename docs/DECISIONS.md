@@ -703,7 +703,6 @@ finito mostra il percorso in 0,13–0,20 s invece di 4,4–6,7 s; con il
 calcolo ancora in corso in 1,2 s. Più calcoli sul server per chi prova più
 scelte prima di «Draw» (stima da 2 a 4 volte, molti annullati a metà).
 
-
 ## ADR-0428 — Gli sport d'acqua: vela, windsurf, kitesurf e surf, registrati in nodi, col vento sull'acqua
 
 **Stato**: Proposta · 2026-12-02 · TASK-533. Scelte di prodotto

@@ -1,10 +1,9 @@
 # TASK-510 — Emoji al posto delle icone, secondo giro
 
-**Stato**: In lavorazione · parte 0 chiusa il 2026-11-28 (scelte
-dell'utente fatte, foglio dei segni approvato); codice dopo il via del
-Coordinatore sui file
-**Fase**: 5 · **Branch**: `docs/TASK-510-part-0` (questo file), poi una PR
-`feat/TASK-510-…` per zona
+**Stato**: In lavorazione · A, B e B2 in `main`; C pronta (#1766, aspetta
+il sì dell'utente al merge); D ed E in attesa di altri task (sotto)
+**Fase**: 5 · **Branch**: `docs/TASK-510-part-0` e `docs/TASK-510-progress`
+(questo file), poi una PR `feat/TASK-510-…` per zona
 **ADR**: nessuno, come la TASK-444 di cui è il secondo giro (la 444 non ha
 ADR: le scelte stanno nel task file) · numero di task dal «Coordinatore
 (fork 3)» (punto U6 di `out/prova-app-2026-11-23/PROPOSTE.md`)
@@ -71,16 +70,58 @@ con un'emoji in ~130 file, test esclusi; checkout principale). Le zone:
    `out/TASK-510/foglio.html`, nei colori dell'app in scuro, approvati
    prima del codice. SVG in `out/TASK-510/icons/` (`lucide/` da
    lucide-static 1.83.0, ISC; `muw/` i sette disegnati).
+6. **Ogni parte: «Sì, vanno bene»** sulle schermate prima e dopo del
+   simulatore (A il 2026-11-29, B il 2026-11-30, B2 il 2026-12-01; coppie
+   in `out/TASK-510/TASK-510-*-prima-dopo*.jpg`, checkout principale).
+7. **Meteo: «metti più colori per cortesia ed informazioni»** (2026-12-01,
+   sulle prime schermate della parte C), chiarito con due domande:
+   - **colori: «Un colore per tipo»** — sole ambra (non il giallo del
+     percorso), luna e nuvole grigio chiaro, pioggia e pioviggine azzurro,
+     neve e nevischio bianco-ghiaccio (blu acciaio nel tono chiaro, dove il
+     bianco non si vedrebbe), temporale viola, nebbia grigio; proposte
+     anche: colore solo a sole e pioggia, tornare alle emoji;
+   - **informazioni: «Pioggia/neve e vento»** — sotto ogni ora delle
+     previsioni delle piste i millimetri di precipitazione (solo se ce
+     n'è; pollici con le miglia) e il vento (km/h o mph), e accanto ad
+     «adesso» il nome del tempo scritto; proposte anche: solo il nome,
+     tutto anche nella card del post. Dati già nelle previsioni che l'app
+     riceve (`WeatherHour.precipitation_mm`, `wind_ms`): nessuna API nuova.
+   Sulle schermate nuove: «Sì, va bene» (2026-12-02).
 
 ## Come (deciso dall'agente su delega dell'utente)
 
 - I segni sono PNG bianchi in `assets/ui/icons/` colorati da `tintColor`
   coi token, come nella TASK-444 (`out/TASK-444/tools/icon.swift`): niente
   `react-native-svg`. I sette disegnati portano il nome del file SVG.
-- Un modulo nuovo, `sports/sportIcons.ts`, dà il segno di ogni sport, e
-  un componente nuovo lo disegna con la label di accessibilità del nome
-  dello sport; il campo `emoji` dei profili resta per il testo puro (Apple
-  Watch, anteprime, notifiche).
+- Una cartella nuova, `src/sportSigns/` (non `src/sports/`, il cui test
+  vuole quei file senza React): `sportIcons.ts` dà il segno di ogni sport
+  (PNG da 48 pt in `assets/ui/sports/`), `SportIcon.tsx` lo disegna
+  (`SportIcon`, `SportLine` per «segno + parole»), `lineIcons.ts` i segni
+  dell'interfaccia, `WeatherIcon.tsx` quelli del meteo. Il campo `emoji`
+  dei profili resta per il testo puro (Apple Watch, anteprime, notifiche,
+  nomi dei gruppi).
+- `withoutRouteIcon(sport)` restituisce l'attività dello sport invece
+  dell'emoji: `App.tsx` la passa avanti com'era, chi la disegna usa
+  `SportIcon`.
+- Nel piano della palestra (B2): nelle righe di testo il **nome** dello
+  sport («Bike · Wed», «Tomorrow · Swim», come già «Run · Tue»), nei
+  quadratini di una lettera il **segno** a linea nel blu `runDay`.
+  `SPORT_BADGES` tolto. Corretto anche un difetto che c'era già: in «My
+  plans» i giorni d'uscita e a corpo libero mostravano «@» (la lettera
+  prima della «A»); ora uscita = segno dello sport, corpo libero = A/B
+  come nella procedura guidata (`dayLetter`).
+- Meteo (C): i simboli di MET Norway diventano i segni del foglio
+  (`weatherKeyOf`; di notte la luna), ognuno col suo nome per VoiceOver
+  dove sta da solo (8 testi nuovi in it/de/fr/es; «Clear@@weather»
+  perché «Clear» c'era già come verbo, «Snow» riusato). I colori sono un
+  gruppo nuovo di token, `color.weather` (sun, cloud, rain, snow, thunder,
+  fog) nelle quattro palette, con contrasto ≥3:1 su `surface` e
+  `surfaceRaised` in ogni tono e passo (`palettes.test.ts`, minimo 3,78).
+  Il campo `sign` della card meteo del post tiene la chiave del segno:
+  `PostPage.tsx` non cambia.
+- Foto dal simulatore: dove serve un server (previsioni delle piste, card
+  meteo) una pagina di prova non committata
+  (`out/TASK-510/tools/harness510.tsx`) con dati finti.
 - Nessun significato affidato al solo colore: ogni segno ha accanto il suo
   nome, o la label per VoiceOver dove sta da solo.
 
@@ -89,11 +130,28 @@ con un'emoji in ~130 file, test esclusi; checkout principale). Le zone:
 Una PR per zona, in quest'ordine; la lista dei file di ciascuna va al
 Coordinatore prima del codice.
 
-- **A — segni degli sport** (zona A).
-- **B — palestra, profilo, lucchetto** (zone B, C, D).
-- **C — meteo** (zona E).
-- **D — gruppi e attrezzatura** (zona F).
-- **E — righe delle Impostazioni** (zona G), dopo TASK-523 C.
+- **A — segni degli sport** (zona A) · #1748, in `main` (dcbe43cf,
+  2026-11-29). Menu degli sport, pulsante in alto, pulsanti gialli,
+  calendario, porta di «New plan», caselle Palestra e Piscina, righe
+  «Gym»/«Pool swim», «Changeover», avvisi di nuoto, ciaspole e pagaia.
+  `gym/GymEnd.tsx` lasciato fuori (altri task in coda).
+- **B — palestra, profilo, lucchetto** (zone B, C, D) · #1757, in `main`
+  (304b6571, 2026-11-30). Il lucchetto dei badge non si vede in foto senza
+  API: lo coprono i test.
+- **B2 — i giorni di sport nel piano** · #1759, in `main` (2026-12-01).
+- **C — meteo** (zona E) · #1766, pronta (08e7b3cd): segni, colori,
+  precipitazioni e vento.
+- **D — gruppi e attrezzatura** (zona F) · in attesa: i gruppi dopo
+  TASK-495 C2, l'attrezzatura dopo TASK-486 E2/F2/G2 (il Coordinatore dà
+  il via).
+- **E — righe delle Impostazioni** (zona G) · dopo TASK-523 C1 e TASK-459
+  B. Comprende anche la riga «Sport» di `settings/SportSetting.tsx`
+  (TASK-512), che ha ancora l'emoji dello sport. Le icone delle righe sono
+  di questo task: il «quadratino» di 523 C2 non si fa (Coordinatore).
+
+Fuori dal task, fatto su richiesta del Coordinatore mentre si lavorava
+alla B2: #1761 (TASK-506), l'orologio fisso in `gym/PlanTable.test.tsx`,
+che dal 2026-11-30 falliva su `main` per la data.
 
 ## Criteri di accettazione
 

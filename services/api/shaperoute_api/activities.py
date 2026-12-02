@@ -363,8 +363,11 @@ class RunPauseBody(TypedDict):
 
 # --- The post of a run (TASK-258, ADR-0222) ---
 
-# The numbers a post can show, in its order (the app's POST_RESULTS).
-PostResult = Literal["distance", "time", "pace"]
+# The numbers a post can show, in its order (the app's POST_RESULTS); the
+# climb since TASK-529 (ADR-0425), only on a run that has one. An app before
+# it reads a post with the climb and leaves it out: it filters on its own.
+PostResult = Literal["distance", "time", "pace", "climb"]
+MAX_POST_RESULTS = 4
 MAX_POST_EMOJI = 5
 MAX_POST_TITLE = 120
 
@@ -460,7 +463,7 @@ class RunPostRequestBody(BaseModel):
     title: str | None = Field(default=None, max_length=MAX_POST_TITLE)
     """What was written over the drawing: the run's title, or where it
     was and what it drew; null for a post without one."""
-    results: list[PostResult] = Field(default_factory=list, max_length=3)
+    results: list[PostResult] = Field(default_factory=list, max_length=MAX_POST_RESULTS)
     """The results shown, in the post's order."""
     emoji: list[PostEmojiBody] = Field(default_factory=list, max_length=MAX_POST_EMOJI)
     flight_numbers: PostFlightNumbersBody | None = None

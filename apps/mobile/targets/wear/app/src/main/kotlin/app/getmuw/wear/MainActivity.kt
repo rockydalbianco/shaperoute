@@ -27,6 +27,8 @@ import app.getmuw.wear.core.WorkoutPhase
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The link to MuW on the phone (part A3).
+        PhoneLink.start(this)
         setContent {
             MaterialTheme {
                 Root()

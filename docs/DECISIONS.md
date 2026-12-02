@@ -653,8 +653,44 @@ lasciando le righe d'indice.
 - ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
 - ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
 - ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
+- ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
 
 ## Voci nuove
+
+## ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi: il salto chiesto allo scorrimento di «Draw»
+
+**Stato**: Attiva · 2026-12-02 · TASK-520 parte G. Aggiunta ad ADR-0415,
+che resta com'è. **Scelta dell'utente**: la fila sta sotto «Today», come
+nello schizzo approvato, non in cima a tutto («Sotto «Today»»,
+2026-12-02). **Decise dall'agente su delega dell'utente** le scelte
+tecniche qui sotto. Codice: #1823.
+
+**Contesto**: lo schizzo approvato il 2026-11-27 ha una fila di
+scorciatoie ai cinque gruppi; il codice non l'aveva. La home dello
+stretching non scorre da sé: sta dentro la pagina di «Draw»
+(`screens/ChooseScreen.tsx`), un file che passa per molte mani.
+
+**Decisione**:
+
+1. **`ChooseScreen` non si tocca.** La pagina di «Draw» è già un
+   `TourScrollView`, che tiene sé stesso e di quanto è scorso in
+   `TourScrollContext` per il tour del primo avvio (TASK-266). La home lo
+   legge da lì; `stretch/groupJump.ts` misura sullo schermo il titolo del
+   gruppo e il bordo alto della pagina e la fa scorrere fin lì, con 16
+   punti d'aria sopra. Fuori da una pagina che scorre non fa niente.
+2. **La fila sta in `StretchHome.tsx`**, che è già nel registro delle file
+   che scorrono di lato (`tabs/TabSwipeOwners.test.ts`): nessun file
+   nuovo da registrare. Entra insieme a «Today».
+3. **Nessun testo e nessun token nuovo**: i nomi sono i titoli dei gruppi,
+   approvati anche per le scorciatoie; il pallino prende `color.stretch`.
+   Il colore non è l'unico segno: ogni pastiglia ha il suo nome ed è un
+   pulsante per i lettori di schermo.
+4. Con «Reduce Motion» la pagina va al gruppo senza scivolare.
+
+**Conseguenze**: l'ultimo gruppo, «More», non arriva in cima: la pagina
+finisce prima, ed è giusto così. Se un giorno la home esce da «Draw», le
+serve attorno un `TourScrollView` (o il suo contesto) perché le
+scorciatoie funzionino.
 
 ## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
 

@@ -653,6 +653,7 @@ lasciando le righe d'indice.
 - ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
 - ADR-0402, precisazione E — La chat del gruppo in tabelle sue accanto alla chat a due (`group_messages`, `chat_read_at`, `message_media.group_message_id`), letta come quella a due con `latest`/`?after=`; solo i membri, i messaggi da quando si entra, il filtro su ogni testo, push rade e «Mute», cancellano autore, admin e co-admin · 2026-12-02 · Proposta
 - ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
+- ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
 
 ## Voci nuove
 
@@ -692,6 +693,60 @@ con le regole del gruppo); WebSocket (ADR-0279 resta).
 **Conseguenze**: una migrazione (numero dal Coordinatore) e un passo
 server prima dell'OTA dell'app; la chat a due non cambia; una frase nuova
 della privacy, online prima dell'OTA.
+
+## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
+
+**Stato**: Proposta · 2026-12-02 · TASK-529. Direzione e cinque scelte
+di prodotto dell'utente (2026-12-02); il resto deciso dall'agente su
+delega dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: guardando le schermate di TASK-525 B l'utente chiede la
+sezione «migliore», i tasti sistemati, «colori stile Apple» e più cose da
+modificare sul post. Oggi `SharePost.tsx` è un modulo di nove blocchi in
+colonna (Instagram, Export video, un suggerimento, la foto con la
+traccia, Style, Results, Add emoji, Edit video, Music, Strava) con tre
+stili di pulsante, solo testo, tre aspetti fissi (ADR-0194, TASK-450) e
+le uscite sparse.
+
+**Decisione**:
+- **Un editor solo** (direzione approvata, «Sì, vai»): in alto i
+  segmenti «Poster» · «Photo» · «Sticker» · «Video»; al centro l'anteprima
+  grande; sotto una riga di strumenti a icone con etichetta, ognuno con un
+  pannello piccolo; in fondo un solo pulsante giallo; Strava una riga
+  sotto; in alto solo la X.
+- **Il video è il quarto formato** (scelta dell'utente): le scelte di
+  «Edit video» (ADR-0339) e «Music» diventano strumenti del formato.
+- **Solo «Share»** (scelta dell'utente): il foglio di iOS ha già «Save
+  Image» e «Copy»; niente `expo-media-library` né `expo-clipboard`; tutto
+  va con OTA.
+- **«Climb»** (scelta dell'utente): fra i numeri solo quando la corsa ha
+  il dislivello, acceso all'apertura, anche nel testo per Strava. L'API
+  oggi accetta solo `distance`, `time`, `pace`: una parte server aggiunge
+  `climb` (al massimo 4, campo JSON, nessuna migrazione); l'OTA che lo
+  manda esce dopo quel passo del server.
+- **Colori** (scelta dell'utente): «Background» = Night, Day e otto
+  colori stile Apple (giallo MuW, arancione, rosa, viola, blu, azzurro,
+  verde, bianco); «Line» = gli otto e il nero; all'apertura giallo con
+  linea nera, come oggi.
+- **Come** (deciso dall'agente): la tavolozza `shareColour` in
+  `theme/tokens.ts`, i colori della linea del video (`videoLine`) dentro
+  di essa; un test di 4,5:1 delle scritte e 3:1 della linea per ogni
+  coppia offerta, una linea che non regge su quel fondo non si sceglie;
+  le scritte col colore che `inkOn` dà sul fondo; tre spessori; colori,
+  spessore, titolo sì/no e posizione sulla foto non si tengono col post
+  (come oggi l'aspetto), numeri ed emoji sì; foto e sticker di ADR-0422
+  dentro l'editor con colore, spessore, numeri e, sulla foto, la traccia
+  da trascinare e ridimensionare con due dita (`PanResponder`); le icone
+  sono PNG di Lucide in `assets/ui/icons/` come le altre; gym e piscina
+  restano il loro riquadro con «Share».
+
+**Conseguenze**: `SharePost.tsx` rifatta dopo il merge di TASK-525 B;
+file nuovi in `apps/mobile/src/share/editor/`; `tokens.ts`, `PostImage.tsx`,
+`postRun.ts`, `TrackPhoto.tsx`, `TrackSticker.tsx`, `EditVideoSheet.tsx`
+toccati; parole nuove nelle quattro traduzioni; un passo del server per
+«climb»; schermate dal simulatore con un turno del Coordinatore, dove
+l'utente conferma i testi. `TrackPhotoSheet` resta usabile da solo per i
+post degli amici (TASK-525 C).
 
 ## ADR-0397, precisazione 9 — «Nutrition» si accende subito, senza la lettura da Salute e senza il lettore di codici
 

@@ -2,7 +2,9 @@ import { NUTRITION_ON } from "../nutrition/nutritionOn";
 import { APP_PAGES, SKI_PAGES } from "../skimode/skiMode";
 import {
   barPagesOf,
+  isOutingsMode,
   isTrainingMode,
+  OUTINGS_PAGES,
   modeOf,
   pageAfterModeChange,
   pagesOfMode,
@@ -124,5 +126,59 @@ test("with «Nutrition» on, the bar of «Gym» has «Food» drawn by the mode",
         },
       }),
     ).toEqual(["Feed", "Today gym", "Workouts", "Food", "Profile"]);
+  });
+});
+
+describe("the «Outings» mode (TASK-526 part A)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    outings: { choose: "Today out", outings: "Outings" },
+  };
+
+  it("is off until App.tsx draws its pages: the three sports stay in the app", () => {
+    for (const sport of ["xc_ski", "skimo", "alpinism"] as const) {
+      expect(isOutingsMode(sport)).toBe(false);
+      expect(modeOf(sport)).toBe("app");
+      expect(barPagesOf(sport)).toBe(APP_PAGES);
+      expect(shellPagesOf(sport, app, own)).toBe(app);
+    }
+  });
+
+  it("on, takes cross-country skiing, ski touring and mountaineering only", () => {
+    expect(modeOf("xc_ski", true)).toBe("outings");
+    expect(modeOf("skimo", true)).toBe("outings");
+    expect(modeOf("alpinism", true)).toBe("outings");
+    expect(modeOf("stretch", true)).toBe("app");
+    expect(modeOf("paragliding", true)).toBe("app");
+    expect(modeOf("ski", true)).toBe("ski");
+    expect(modeOf("gym", true)).toBe("training");
+  });
+
+  it("keeps Explore: Feed, Today, Outings, Explore, Profile", () => {
+    expect(OUTINGS_PAGES).toEqual(["feed", "choose", "outings", "explore", "profile"]);
+    expect(pagesOfMode("outings")).toBe(OUTINGS_PAGES);
+    expect(OUTINGS_PAGES).not.toContain("messages");
+  });
+
+  it("builds its bar from its two pages and the app's Feed, Explore and Profile", () => {
+    expect(shellPagesOf("skimo", app, own, true)).toEqual([
+      "Feed",
+      "Today out",
+      "Outings",
+      "Explore",
+      "Profile",
+    ]);
+    // Without its pages given, the app's bar as always.
+    const { outings: _, ...withoutOutings } = own;
+    expect(shellPagesOf("skimo", app, withoutOutings, true)).toBe(app);
+  });
+
+  it("opens «Today» coming on, sends «Outings» to «Draw» going off", () => {
+    expect(pageAfterModeChange("explore", "app", "outings")).toBe("choose");
+    expect(pageAfterModeChange("outings", "outings", "app")).toBe("choose");
+    expect(pageAfterModeChange("explore", "outings", "app")).toBeNull();
+    expect(pageAfterModeChange("outings", "outings", "training")).toBe("choose");
   });
 });

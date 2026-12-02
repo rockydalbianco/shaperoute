@@ -650,8 +650,63 @@ lasciando le righe d'indice.
 - ADR-0415, aggiunta F (TASK-520) — Il video di una routine di stretching è una scena fatta coi disegni che la pagina del video della corsa sa già fare (linee, punti, riquadri, parole): la pagina non si tocca; ogni esercizio una volta sola, 3 secondi che scendono fino a 1,5; si apre dalla pagina della categoria, senza testi nuovi; niente esce dal telefono · 2026-11-28 · Attiva
 - ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
 - ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
+- ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
 
 ## Voci nuove
+
+## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
+
+**Stato**: Proposta · 2026-12-02 · TASK-447. Scelte di prodotto
+dell'utente (parte 0, 2026-12-02); misura e ricerca decise dall'agente su
+delega dell'utente, da confermare nella parte A; numero riservato dal
+Coordinatore il 2026-11-11.
+
+**Contesto**: nella prova dell'11 novembre il cuore da 5 km da Piazza del
+Duomo, Trento, aveva un mozzicone sotto la punta, un baffo sul ponte e un
+anellino alla partenza. La penalità di ADR-0107/0109/0118 conta solo i
+pezzi dello **stesso arco** fatti due volte: la variante col ponte ne
+misura l'1,6 %, a occhio il 15 % (marciapiede di fronte, vie parallele).
+L'anellino è l'avvicinamento di una partenza vicina (59 m, andata e
+ritorno per strade diverse). E la ricerca si ferma al primo percorso con
+distanza ±10 % e somiglianza ≥ 0,90: cambiare solo la misura non cambia
+nessun percorso, cambia solo l'ordine delle varianti (provato).
+
+**Decisione**:
+- **Prima il percorso senza baffi** (scelta dell'utente): l'1 % di baffi
+  a occhio costa 1 punto di somiglianza; il più simile resta fra le
+  varianti.
+- **Sulle sette forme di oggi** (scelta dell'utente): cuore, cerchio,
+  stella, cavallo, luna, farfalla, lumaca (`W_DOUBLED`). Gatto, pesce,
+  teste di cane e coniglio, parole, immagini e disegni come oggi.
+- **Fino all'85 %** (scelta dell'utente): il percorso pulito esce primo
+  solo con somiglianza ≥ 0,85; sotto, il percorso di oggi, identico. Senza
+  limite, in collina e in campagna (Trento 10 km, Caldonazzo 10 km) il
+  motore trovava percorsi con meno baffi ma più storti (zig-zag sui
+  tornanti, la punta sfatta).
+- **Solo le richieste nuove** (scelta dell'utente): catalogo di «Explore»
+  e percorsi salvati restano; gli esempi delle città si rifanno da soli
+  col deploy, come a ogni cambio del motore.
+- **Come** (deciso dall'agente): baffi a occhio = quota entro 20 m da un
+  tratto lontano almeno 60 m lungo il percorso (`validation.retraced`) più
+  quota negli anelli di 60–400 m, meno le stesse quote della forma
+  piazzata; pulito = ≤ 3 %; la ricerca va avanti oltre un percorso buono
+  coi baffi, con lo stesso budget; senza un pulito ≥ 0,85 sceglie fra i
+  tentativi fino a dove oggi si fermava, col costo di oggi. Dettagli in
+  `docs/tasks/TASK-447.md`.
+
+**Alternative scartate**: solo la misura nuova (non cambia i percorsi);
+nessun limite di somiglianza (percorsi più storti in collina); un limite
+di 7 punti (il cerchio di Trento, più pulito, sarebbe rimasto coi baffi);
+tutte le forme (l'utente aveva già scelto i percorsi di prima per gatto,
+pesce e teste); ridisegnare il catalogo (1034 percorsi già guardati a
+occhio).
+
+**Conseguenze**: cambia l'impronta del motore per corsa e camminata (gli
+esempi delle città si ridisegnano); nuoto e pagaia restano (prova
+`test_same_routes`). La ricerca delle sette forme può fare più
+tracciamenti, entro il budget di oggi: nel banco della prova +0,2…+5 s sul
+Mac. `engine.zip` del telefono rifatto; esce con un OTA. Passo del server
+e OTA col sì dell'utente, dal Coordinatore.
 
 ## ADR-0131, aggiunta (TASK-502) — Foto delle mappe e prima pagina del Feed restano sul telefono
 

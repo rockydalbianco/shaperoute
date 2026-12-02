@@ -650,6 +650,7 @@ lasciando le righe d'indice.
 - ADR-0415, aggiunta F (TASK-520) — Il video di una routine di stretching è una scena fatta coi disegni che la pagina del video della corsa sa già fare (linee, punti, riquadri, parole): la pagina non si tocca; ogni esercizio una volta sola, 3 secondi che scendono fino a 1,5; si apre dalla pagina della categoria, senza testi nuovi; niente esce dal telefono · 2026-11-28 · Attiva
 - ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
 - ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
+- ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
 - ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
 
 ## Voci nuove
@@ -707,6 +708,33 @@ esempi delle città si ridisegnano); nuoto e pagaia restano (prova
 tracciamenti, entro il budget di oggi: nel banco della prova +0,2…+5 s sul
 Mac. `engine.zip` del telefono rifatto; esce con un OTA. Passo del server
 e OTA col sì dell'utente, dal Coordinatore.
+
+## ADR-0424, aggiunta B — I riquadri di «Data» nella Live Activity, anche senza percorso
+
+**Stato**: Proposta · 2026-12-02 · TASK-528 parte B. Scelte di prodotto
+dell'utente del 2026-12-02; il resto deciso dall'agente su delega
+dell'utente. Rivede ADR-0335, che voleva la Live Activity «solo con
+percorso» e con le sole indicazioni.
+
+**Decisione**:
+- **Quando** (scelta dell'utente, «Sempre, anche corsa libera»): in ogni
+  corsa registrata, non a nuoto (come lungo un percorso).
+- **Cosa** (scelta dell'utente, «I primi riquadri di Dati»): i primi tre
+  riquadri della pagina «Data» che hanno un numero, nei loro colori, sulla
+  schermata di blocco e nell'isola aperta; nella pillola il primo a
+  sinistra e il secondo a destra. Cambiata la pagina, cambia l'isola.
+- **Lungo un percorso** (deciso dall'agente): le indicazioni di ADR-0335
+  restano in cima e nella pillola; i riquadri sotto la barra del disegno.
+  Il riquadro «Route» non va nell'isola, la barra c'è già.
+- **Compatibilità** (deciso dall'agente): `ContentState` prende `tiles` e
+  `route` opzionali; il modulo ha `supportsTiles()`. Un OTA sulla 1.2.0
+  non la trova e tiene l'attività di oggi, solo lungo un percorso.
+- Al più un aggiornamento al secondo; la scheda della corsa pubblica i
+  riquadri (`runTiles/liveTiles.ts`), l'attività li legge.
+
+**Conseguenze**: cambia la fingerprint iOS: la PR #1798 si unisce solo al
+prossimo taglio nativo, col sì dell'utente. Da guardare su un iPhone vero
+prima di chiudere il task.
 
 ## ADR-0131, aggiunta (TASK-502) — Foto delle mappe e prima pagina del Feed restano sul telefono
 

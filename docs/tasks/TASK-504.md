@@ -1,0 +1,245 @@
+# TASK-504 — La corsa senza ridisegnare tutta l'app
+
+**Stato**: In corso — parte 0 (misura, disegno, lista dei file); niente
+codice prima del via del Coordinatore
+**Fase**: 5 · **Branch**: `docs/TASK-504-part-0` (parte 0)
+**ADR**: nessuno nuovo (il disegno non cambia scelte scritte) · assegnata
+dal Coordinatore (fork 3), 2026-12-02
+
+## Obiettivo
+
+Durante una corsa un punto GPS, o una lettura della bussola, ridisegna
+solo ciò che li mostra (mappa, pannello, striscia in alto, freccia) e non
+la radice dell'app. I numeri che crescono con la corsa (salita, tempo
+dell'ultimo km, parziali) si aggiornano per somma, senza ripassare tutta
+la traccia a ogni punto.
+
+## Da dove viene
+
+La lettura del codice del 2026-11-23 (O1–O15, tutte approvate
+dall'utente), **O3** in `out/prova-app-2026-11-23/PROPOSTE.md`: «lo stato
+della corsa vive in `App.tsx`: ogni punto, e la bussola fino a 4 volte al
+secondo, ridisegna tutto e ricopia l'intero elenco dei punti». Proposta:
+lo stato della corsa in un deposito a parte, letto solo dal pannello e
+dalla mappa; salita e distanza aggiornate per somma.
+
+## Contesto da leggere
+
+- `apps/mobile/App.tsx`, funzione `MuW`: righe ~893–1040 (gli hook della
+  corsa) e ~1655–1965 (dove lo stato arriva a banner, freccia, mappa,
+  pannelli).
+- `src/navigation/useFreeRun.ts`, `src/navigation/useNavigation.ts`,
+  `src/map/useHeadingUpMap.ts`, `src/navigation/useCompass.ts`.
+- `src/navigation/trackRecorder.ts` (`addFix`), `runMetrics.ts`
+  (`climbM`, `unitTimesMs`, `splits`), `runStats.ts` (`lastKmS`).
+- `src/screens/RunPanel.tsx` (`useRunNumbers`),
+  `src/screens/RunDashboard.tsx` (`RunCard`, i parziali).
+- `src/map/MapView.tsx` righe ~460–550: la linea della corsa già mandata
+  alla pagina della mappa a pezzi (TASK-496, `grownFrom`/`extendTrack`).
+- `docs/tasks/TASK-496.md` e l'aggiunta ad ADR-0264 (il file e il diario
+  della corsa: questo task non li tocca).
+
+## Verificato su `main` (`0eec8619`, 2026-12-02)
+
+Il codice è cambiato dal 23-11: lo stato non è più scritto a mano in
+`App.tsx`, ma sta in tre hook **chiamati dentro `MuW`**, la radice
+dell'app (sotto `ProfileLayer`). Ogni loro `setState` ridisegna `MuW` e,
+con essa, tutto ciò che `MuW` disegna.
+
+- **Corsa libera**: `useFreeRun` fa `setState({ status: "running", track,
+  position })` a ogni punto (`useFreeRun.ts:153`); in `MuW`
+  `freeLine = freeTrack.fixes.map(...)` (`App.tsx:916`) e
+  `heading = headingDeg(runTrack)` (`App.tsx:970`).
+- **Corsa su un percorso**: `useNavigation` fa lo stesso a ogni punto
+  (`useNavigation.ts:219–300`).
+- **Bussola**: `useHeadingUpMap` (`App.tsx:1036`) usa `useCompass`, che
+  tiene una lettura al massimo ogni 250 ms quando l'ago si sposta di 2°
+  (`COMPASS_EVERY_MS`, `COMPASS_STEP_DEG`), sulle pagine «Compass» e
+  «Map» della corsa (non in tasca). Più `latest` e `facing` (una svolta
+  al massimo ogni 400 ms). Quindi fino a 4 + 2,5 ridisegni di `MuW` al
+  secondo solo dalla bussola, oltre a quello del punto.
+- **Le schede non sono montate** durante la corsa (`page === -1`,
+  `App.tsx:2071`): il costo è `MuW` stessa (≈1.200 righe di hook e conti
+  prima del `return`) più mappa, `MapScreen`, banner e pannello.
+- **Mappa già a pezzi**: `MapView` manda alla pagina solo i punti nuovi
+  della linea (TASK-496). Il problema non è il ponte verso la mappa.
+- **La copia dei punti costa poco**: `addFix` ricopia l'elenco
+  (`[...track.fixes, fix]`, `trackRecorder.ts:239,243`) ma a 7.200 punti
+  sono ~5 µs (sotto). Non vale la pena cambiarla.
+- **Il costo che cresce sta nei conti**: a ogni punto, con la traccia
+  nuova, `useRunNumbers` rifà `lastKmS` (→ `unitTimesMs`) e `climbM`
+  (`RunPanel.tsx:168–169`), e `RunCard` rifà `climbM` e `splits` (→
+  `unitTimesMs`, `RunDashboard.tsx:144,801`). Ognuno ripassa tutta la
+  traccia, con `stepAt` → `activeBetween` per ogni passo.
+- `endRun()` / `endFreeRun()` (`App.tsx:1110,1122`) leggono la corsa dal
+  registratore (`trackStore`), non dallo stato di React: `MuW` non ha
+  bisogno della traccia per chiudere la corsa.
+
+## Parte 0 — misura
+
+### 1. Il lavoro per punto, in Node (jest, V8)
+
+Un file di prova mai committato (`t504bench.test.ts`), tracce di 600,
+3.600 e 7.200 punti (10 min, 1 h, 2 h a un punto al secondo), µs per
+chiamata, mediana di 200:
+
+| punti | `addFix` | `freeLine` (map) | `headingDeg` | `climbM` | `lastKmS` | `splits` |
+|------:|---------:|-----------------:|-------------:|---------:|----------:|---------:|
+|   600 |        5 |               10 |            5 |       55 |       525 |      530 |
+| 3.600 |       10 |               20 |            5 |      315 |     3.280 |    3.270 |
+| 7.200 |        5 |               50 |            0 |      655 |     7.470 |    6.905 |
+
+A ogni punto girano `lastKmS` + `splits` + 2 × `climbM`: **~7,5 ms a 1 h,
+~15,7 ms a 2 h** in V8 con JIT. Hermes interpreta (niente JIT): sul
+telefono il numero è più alto (la misura nel simulatore, sotto).
+
+### 2. I ridisegni nel simulatore (Hermes)
+
+*(da compilare col turno di simulatore: copia staccata di `main` in
+`/Volumes/T9/Progetti/tmp/task504/app`, sonde in `misure/misura.patch`:
+cronometro render → `useLayoutEffect` su `MuW` e su `RunCard`, contatori
+di render su `MapView`, `MapScreen`, `FreeRunCard`, `FreeRunBanner`,
+`NorthArrow`; corsa libera camminata con `simctl location` a 5 m/s, un
+punto al secondo; traccia già lunga con `seed`, bussola finta a 10 Hz.)*
+
+## Disegno
+
+Due parti indipendenti. La A non tocca `App.tsx` e può andare subito; la
+B aspetta il turno di `App.tsx` (coda 526 A3 → 523 D → 504).
+
+### A — I conti per somma (`runMetrics.ts`)
+
+`climbM` e `unitTimesMs` (e con essa `lastKmS`, `kmTimesMs`, `splits`)
+ricordano dove erano arrivati e, se la traccia nuova è la stessa di prima
+con punti in più in fondo, ripartono da lì.
+
+- Una cache per corsa: `WeakMap` con chiave **l'oggetto del primo punto**
+  (`addFix` ricopia l'elenco ma tiene gli stessi oggetti, quindi il primo
+  punto è lo stesso per tutta la corsa; corse diverse hanno primi punti
+  diversi). Dentro: l'indice e l'oggetto dell'ultimo punto contato,
+  l'elenco `pauses` visto, e lo stato del conto (per `climbM`: `from`,
+  `climbed`; per `unitTimesMs`, per ogni `unitM`: `metres`, `ms`,
+  `times`).
+- Si riparte dalla cache solo se `track.fixes[indice] === ultimo punto`
+  e `track.pauses === pauses viste`; altrimenti (pausa nuova o chiusa,
+  diario riletto, traccia diversa) il conto si rifà intero, come oggi.
+- Le funzioni restano pure per chi le chiama: stesso risultato, stessa
+  firma. Nessun chiamante cambia, quindi né `RunPanel.tsx` né
+  `RunDashboard.tsx` (che è della bozza #1798 di 528 B).
+- Test deterministici: tracce casuali con seme fisso, cresciute punto per
+  punto con pause, auto-pause, `gap`; a ogni passo il risultato con la
+  cache è identico al conto intero (la funzione di oggi, tenuta nel test
+  come riferimento).
+
+La distanza è già per somma (`track.distanceM`, `addFix`).
+
+### B — Lo stato della corsa fuori da `MuW`
+
+Gli hook restano come sono; cambiano **dove sono chiamati** e **chi
+legge il loro risultato**.
+
+1. **Deposito** `src/navigation/liveRun.ts` (nuovo): `{ free, nav,
+   headingUp }` con `subscribe`/`get` e un `useLiveRun(selettore,
+   uguale?)` su `useSyncExternalStore` di React (nessuna dipendenza
+   nuova).
+2. **Motori** `src/navigation/LiveRunDrivers.tsx` (nuovo): tre componenti
+   che disegnano `null` e chiamano gli hook di oggi —
+   `<FreeRunDriver active>` → `useFreeRun`, `<NavigationDriver …>` →
+   `useNavigation` con gli stessi argomenti di oggi,
+   `<HeadingUpDriver turned on>` → `useHeadingUpMap` (prende
+   `trackDeg` e `lastFixMs` dal deposito). Ognuno pubblica il risultato
+   nel deposito in un `useLayoutEffect`. Il `setState` degli hook
+   ridisegna solo il motore, non `MuW`. `useFreeRun.ts`,
+   `useNavigation.ts`, `useHeadingUpMap.ts`, `useCompass.ts` non
+   cambiano.
+3. **Viste collegate** `src/navigation/LiveRunViews.tsx` (nuovo): involucri
+   sottili che leggono dal deposito e passano le stesse props di oggi ai
+   componenti di oggi: `LiveRunMap` (le props «vive» di `MapView`:
+   `track`, `following`, `heading`, `facing`, `progress`, `bearing`,
+   `turn`, `onTurned`; le altre arrivano da `MuW` come ora),
+   `LiveFreeRunBanner`, `LiveNavigationBanner`, `LiveNorthArrow`,
+   `LiveFreeRunCard`, `LiveNavigationCard`. `freeLine` e `headingDeg` si
+   calcolano qui, una volta per punto.
+4. **`App.tsx`**: al posto delle tre chiamate di hook i tre motori; al
+   posto di `MapView`, banner, freccia e pannelli della corsa le viste
+   collegate. `MuW` legge dal deposito solo ciò che cambia di rado, con
+   un selettore: lo stato (`starting`/`running`/`denied`/`following`) e
+   il primo punto (`freeStart`). Circa 50 righe cambiate, nessuna
+   aggiunta di schermate.
+
+Risultato atteso: a ogni punto si ridisegnano il motore (vuoto) e le
+viste collegate; a ogni lettura della bussola il motore della bussola,
+la mappa e la freccia. `MuW` si ridisegna solo all'inizio e alla fine
+della corsa, e per ciò che la riguarda (un tocco, un cambio di pagina).
+
+Test: `liveRun.test.ts` (il deposito, il selettore che non ridisegna se
+il valore è uguale); `LiveRunDrivers.test.tsx` (un punto finto di
+`expo-location` ridisegna `LiveFreeRunCard` e non il genitore che conta i
+suoi render). Le prove dell'app che già esistono (`__tests__/AppFreeRun`,
+`AppReopenRun`, `AppRunOwner`, `AppStretch`, `AppEditRun`, … con
+`expo-location` finto) restano verdi senza cambiare: sono la rete
+che dice che il comportamento è lo stesso.
+
+### Cosa non cambia
+
+Il file e il diario della corsa (ADR-0264 e la sua aggiunta), la voce,
+la Live Activity, la mappa nella pagina web, ciò che l'utente vede.
+Nessun testo nuovo, nessun colore, nessuna scelta di prodotto.
+
+## Criteri di accettazione
+
+- [ ] A: `climbM`, `unitTimesMs`, `lastKmS`, `splits` danno lo stesso
+      risultato del conto intero su tracce casuali cresciute punto per
+      punto (con pause), in un test deterministico.
+- [ ] A: a 3.600 punti un punto nuovo costa a `lastKmS` + `splits` +
+      `climbM` meno di 0,2 ms in jest (oggi ~7 ms).
+- [ ] B: in un test, un punto GPS finto non ridisegna `MuW` (contatore di
+      render del genitore fermo) e ridisegna mappa e pannello.
+- [ ] B: le prove `__tests__/App*.test.tsx` che toccano la corsa passano
+      senza cambiare.
+- [ ] B: nel simulatore (turno del Coordinatore), con la stessa sonda
+      della parte 0, `MuW` scende a 0 ridisegni al secondo durante la
+      corsa camminata.
+
+## File toccati
+
+Parte 0 (questa PR): `docs/tasks/TASK-504.md`, `docs/STATUS.md` (la voce
+del task), `docs/INDEX.md` (una riga).
+
+Parte A:
+
+```
+apps/mobile/src/navigation/runMetrics.ts
+apps/mobile/src/navigation/growingTrack.ts        (nuovo)
+apps/mobile/src/navigation/growingTrack.test.ts   (nuovo)
+```
+
+Parte B (al turno di `App.tsx`):
+
+```
+apps/mobile/App.tsx
+apps/mobile/src/navigation/liveRun.ts               (nuovo)
+apps/mobile/src/navigation/liveRun.test.ts          (nuovo)
+apps/mobile/src/navigation/LiveRunDrivers.tsx       (nuovo)
+apps/mobile/src/navigation/LiveRunDrivers.test.tsx  (nuovo)
+apps/mobile/src/navigation/LiveRunViews.tsx         (nuovo)
+```
+
+Non tocca: `useFreeRun.ts`, `RunDashboard.tsx`,
+`modules/live-activity/**` (bozza #1798 di 528 B), `useNavigation.ts`,
+`useHeadingUpMap.ts`, `useCompass.ts`, `MapView.tsx`, `trackRecorder.ts`,
+`trackStore.ts`.
+
+## Fuori scope
+
+- `addFix` che ricopia l'elenco dei punti: costa microsecondi, la
+  struttura immutabile della traccia resta.
+- La mappa e l'orologio in tasca (TASK-496), il file della corsa.
+- `TabShell` che ridisegna le pagine quando `App.tsx` crea le funzioni di
+  render ogni volta (rimasto da TASK-503): è fuori dalla corsa, le schede
+  non sono montate mentre si corre.
+- Spezzare `App.tsx` in più file oltre a ciò che serve qui.
+
+## Esito
+
+*(a fine task)*

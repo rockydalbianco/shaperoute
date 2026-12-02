@@ -2528,7 +2528,6 @@ export const FR: Table = {
 
   // src/share/ (TASK-408 C1: «Edit video», the line's colour, the video's emoji)
   "2D": "2D",
-  "Edit video": "Modifier la vidéo",
   "Line colour": "Couleur de la ligne",
   "Along the way": "En chemin",
   "At the end": "À la fin",

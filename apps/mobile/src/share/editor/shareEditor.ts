@@ -11,7 +11,15 @@ export type ShareFormat = "poster" | "photo" | "sticker" | "video";
 
 /** What a tool under the picture changes. */
 export type ShareTool =
-  "colour" | "line" | "numbers" | "title" | "emoji" | "style" | "music" | "photo";
+  | "colour"
+  | "line"
+  | "numbers"
+  | "title"
+  | "emoji"
+  | "style"
+  | "character"
+  | "music"
+  | "photo";
 
 type Can = {
   /** A workout at the gym or a swim in a pool: its tile alone. */
@@ -38,18 +46,14 @@ export function toolsOf(format: ShareFormat): ShareTool[] {
     case "sticker":
       return ["colour", "line", "numbers"];
     case "video":
-      return ["colour", "style", "music", "emoji"];
+      // The choices of «Edit video» as panels since part B3.
+      return ["colour", "style", "character", "music", "emoji"];
   }
 }
 
 /** Whether a tool turns something on and off instead of opening a panel. */
 export function isSwitch(tool: ShareTool): boolean {
   return tool === "title";
-}
-
-/** Whether a tool opens a sheet of its own instead of a panel. */
-export function opensSheet(tool: ShareTool): boolean {
-  return tool === "style";
 }
 
 export function formatName(format: ShareFormat): string {
@@ -79,6 +83,8 @@ export function toolName(tool: ShareTool): string {
       return t("Emoji");
     case "style":
       return t("Style");
+    case "character":
+      return t("Character");
     case "music":
       return t("Music");
     case "photo":

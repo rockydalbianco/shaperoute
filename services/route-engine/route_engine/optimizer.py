@@ -67,7 +67,12 @@ from route_engine.retracing import extra_doubled_share
 from route_engine.shapes import FREE_ROTATION, get_shape
 from route_engine.street_grid import StreetDirections
 from route_engine.validation import check_closed, measure, validate
-from route_engine.whiskers import CLEAN_FLOOR, CLEAN_SHARE, whisker_share
+from route_engine.whiskers import (
+    CLEAN_DISTANCE,
+    CLEAN_FLOOR,
+    CLEAN_SHARE,
+    whisker_share,
+)
 from route_engine.words import (
     LETTER_DISTANCE_M,
     MAX_SHIFT,
@@ -638,8 +643,8 @@ def search(
     asking a good route to be clean as well, and weighing the whiskers as
     the eye sees them (W_WHISKERS) instead of the edges run twice; the
     traces of the first run are not traced again. Of the traces of both
-    runs at least CLEAN_FLOOR alike and within DISTANCE_FALLBACK_M of the
-    target, the one `_done` chooses is the result
+    runs at least CLEAN_FLOOR alike, within CLEAN_DISTANCE and
+    DISTANCE_FALLBACK_M of the target, the one `_done` chooses is the result
     when it costs less, so weighed, than the route of before; failing
     that, the result of the search of before, unchanged."""
 
@@ -681,6 +686,7 @@ def search(
         for a in (*(_reweighed(a, doubled) for a in before.attempts), *cleaner.attempts)
         if a.similarity >= CLEAN_FLOOR
         and abs(drawn_distance(a.route) - distance_m) <= DISTANCE_FALLBACK_M
+        and abs(a.ratio - 1) <= CLEAN_DISTANCE
     ]
     if not pool:
         return before

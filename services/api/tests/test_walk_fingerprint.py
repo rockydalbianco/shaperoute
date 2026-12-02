@@ -30,7 +30,7 @@ LEFT_OUT = NOT_ROUTES | SWIM_ONLY | ANCHORED_ONLY | DRAWN_WATER_ONLY | WALK_ONLY
 # gates out, ADR-0349: runs and walks are drawn anew, the swims are not)
 # and by TASK-447 (a clean route first for the shapes that weigh their
 # whiskers, ADR-0368: the same).
-ROUTES = "4eb98587cab9"
+ROUTES = "58b3d2315e0b"
 SWIMS = "b9d00c37d28d"
 
 

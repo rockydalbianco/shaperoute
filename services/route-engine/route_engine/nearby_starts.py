@@ -80,7 +80,7 @@ from route_engine.projection import Point, start_at_phase
 from route_engine.retracing import extra_doubled_share
 from route_engine.shapes import get_shape
 from route_engine.validation import check_closed, measure, validate
-from route_engine.whiskers import CLEAN_FLOOR, whisker_share
+from route_engine.whiskers import CLEAN_DISTANCE, CLEAN_FLOOR, whisker_share
 from route_engine.words import Word, compose
 
 log = logging.getLogger(__name__)
@@ -839,7 +839,8 @@ def _choose(tried: list[Tried]) -> int | None:
 
 def _choose_clean(tried: list[Tried], distance_m: float, before: int) -> int | None:
     """For a shape that weighs its whiskers, the best of the plans at least
-    whiskers.CLEAN_FLOOR alike by `clean_score`, as `_choose` picks, when
+    whiskers.CLEAN_FLOOR alike and within whiskers.CLEAN_DISTANCE of
+    `distance_m`, by `clean_score`, as `_choose` picks, when
     it scores more than TIE_MARGIN above `before`, the choice of before;
     None otherwise, and the choice is the one of before (TASK-447,
     ADR-0368)."""
@@ -852,6 +853,10 @@ def _choose_clean(tried: list[Tried], distance_m: float, before: int) -> int | N
         if t.plan is None or t.score is None:
             continue
         if t.plan.result.similarity < CLEAN_FLOOR:
+            continue
+        result = t.plan.result
+        ratio = drawn_m(result.points, result.distance_m, result.walks) / distance_m
+        if abs(ratio - 1) > CLEAN_DISTANCE:
             continue
         value = clean_score(t.plan, distance_m)
         if value is not None:

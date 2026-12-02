@@ -14,7 +14,8 @@ user's choices were made on); less what the shape itself draws that way
 For the shapes that weigh their whiskers (optimizer.W_DOUBLED), 1% of
 whiskers costs as much as 1 point of similarity, and a route with fewer
 whiskers takes the place of the route of before only when it is at least
-CLEAN_FLOOR alike (the user's choices, TASK-447 part 0). A route with
+CLEAN_FLOOR alike and within CLEAN_DISTANCE of the distance asked (the
+user's choices, TASK-447 part 0 and part A). A route with
 whiskers up to CLEAN_SHARE of its length is clean: the search may stop on
 a good one, and looks on past a good route that is not.
 """
@@ -32,6 +33,9 @@ from route_engine.validation import RETRACE_GAP_M, RETRACE_NEAR_M, RETRACE_STEP_
 # The user's choices (TASK-447 part 0, 2026-12-02).
 CLEAN_SHARE = 0.03  # a route with whiskers up to this share is clean
 CLEAN_FLOOR = 0.85  # a clean route goes first only this alike or more
+# ... and only this close to the distance asked, either way (the user's
+# choice on part A's bench: the horse of Levico at 11.8 km of 10 stayed).
+CLEAN_DISTANCE = 0.15
 # Small loops: the route comes back within LOOP_NEAR_M of a point it
 # passed LOOP_MIN_M to LOOP_MAX_M before, on samples LOOP_STEP_M apart.
 # Under LOOP_MIN_M it is a corner; the whole route closing at its start is

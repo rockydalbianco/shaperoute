@@ -38,6 +38,7 @@ from route_engine.optimizer import (
 )
 from route_engine.shapes import get_shape
 from route_engine.whiskers import (
+    CLEAN_DISTANCE,
     CLEAN_FLOOR,
     CLEAN_SHARE,
     clean,
@@ -109,13 +110,16 @@ def test_what_the_shape_draws_itself_is_not_a_whisker() -> None:
 def test_the_choices_of_the_user() -> None:
     assert CLEAN_SHARE == 0.03
     assert CLEAN_FLOOR == 0.85
+    assert CLEAN_DISTANCE == 0.15
 
 
 # --- The choice among the starts ---
 
 
-def _result(points: list[LatLon], similarity: float, shape: str) -> Plan:
-    return Plan(RouteResult(points, 1600.0, similarity, shape), None)
+def _result(
+    points: list[LatLon], similarity: float, shape: str, metres: float = 1600.0
+) -> Plan:
+    return Plan(RouteResult(points, metres, similarity, shape), None)
 
 
 def _tried(*plans: Plan) -> list[Tried]:
@@ -165,6 +169,15 @@ def test_fewer_whiskers_win_without_being_clean() -> None:
     tried = _tried(_result(PAVEMENTS, 0.95, "star"), _result(short, alike, "star"))
     assert _choose(tried) == 0
     assert _cleaner(tried) == 1
+
+
+def test_too_far_from_the_distance_the_choice_of_before() -> None:
+    """The user's limit: a route with fewer whiskers goes first only within
+    15% of the distance asked (the horse of Levico, 11.8 km of 10)."""
+    whiskered = _result(PAVEMENTS, 0.94, "heart")
+    for metres, first in ((1600.0 * 1.14, 1), (1600.0 * 1.16, None)):
+        tried = _tried(whiskered, _result(SQUARE, 0.93, "heart", metres))
+        assert _cleaner(tried) == first
 
 
 def test_below_the_floor_the_choice_of_before() -> None:

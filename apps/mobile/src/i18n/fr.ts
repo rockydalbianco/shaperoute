@@ -3295,6 +3295,17 @@ export const FR: Table = {
     "MuW ne peut pas lire ton sommeil. Autorise-le dans l'app Santé : ton profil › Apps › MuW.",
   "Stop sharing@@sleep": "Ne plus partager",
 
+  // src/share/TrackPhotoSheet.tsx, src/share/SharePost.tsx (TASK-525)
+  "Photo with track": "Photo avec tracé",
+  "Change photo": "Changer de photo",
+  // src/settings/TrackPhotosRow.tsx (TASK-525 part C)
+  "Photos of my activities": "Photos de mes activités",
+  "People who can see your posts can share a photo with your track, your username, the distance and the time. Turn this off and they can't.":
+    "Les personnes qui peuvent voir tes publications peuvent partager une photo avec ton tracé, ton nom d'utilisateur, la distance et le temps. Désactive-le et elles ne le pourront plus.",
+  Sticker: "Autocollant",
+  "Tap Copy, then paste it on your photo in an Instagram Story.":
+    "Touche Copier, puis colle-le sur ta photo dans une story Instagram.",
+
   // src/sports/alpinism.ts, src/mountain/climbNotice.ts (TASK-463 part B, approved by the user on 2026-11-12)
   Mountaineering: "Alpinisme",
   "No shapes up a mountain: MuW records your day.":
@@ -4186,6 +4197,8 @@ export const FR: Table = {
   "This flight · Average · Best": "Ce vol · Moyenne · Meilleur",
   "Full analysis for flights recorded from this version or imported from IGC":
     "Analyse complète pour les vols enregistrés depuis cette version ou importés d'un IGC",
+  // src/air/AnalysisMap.tsx (TASK-479 part F3c: approved by the user on 2026-11-28)
+  Replay: "Rejouer",
   // src/runTiles/ (TASK-528 part A: approved by the user on 2026-12-01)
   "Small tile": "Petite",
   "Medium tile": "Moyenne",
@@ -4216,4 +4229,19 @@ export const FR: Table = {
     "Choisis un thème pour colorer toutes les tuiles d'un coup. Chaque sport garde sa propre page.",
   "{n} of {total}": "{n} sur {total}",
   "Next tip": "Suivant",
+  // src/sportmode/ (TASK-526 part A: the «Outings» mode, approved by the user on 2026-11-29 and 2026-12-01)
+  Outings: "Sorties",
+  "Record your outing": "Enregistrer la sortie",
+  "Last outing": "Dernière sortie",
+  "Your best": "Vos records",
+  "Most climb": "Plus de dénivelé",
+  "Highest top": "Point le plus haut",
+  "Longest outing": "Plus longue sortie",
+  "Farthest@@outing": "Plus longue distance",
+  "All outings": "Toutes les sorties",
+  "{count} outing": "{count} sortie",
+  "{count} outings": "{count} sorties",
+  "Outings mode": "Mode sorties",
+  "Turns MuW into your outings app": "Fait de MuW ton appli de sorties",
+  "Top@@outing": "Alt. max",
 };

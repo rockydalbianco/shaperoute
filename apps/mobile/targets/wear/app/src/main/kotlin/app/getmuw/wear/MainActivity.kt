@@ -27,6 +27,8 @@ import app.getmuw.wear.core.WorkoutPhase
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The link to MuW on the phone (part A3).
+        PhoneLink.start(this)
         setContent {
             MaterialTheme {
                 Root()
@@ -67,9 +69,11 @@ private fun Root() {
     }
     val ui by WorkoutController.ui.collectAsState()
     when (ui.phase) {
-        WorkoutPhase.READY -> SportListScreen(texts, remember { WorkoutController.sports(context) }) {
-            WorkoutController.start(context, it)
-        }
+        WorkoutPhase.READY -> SportListScreen(
+            texts,
+            remember { WorkoutController.sports(context) },
+            remember { TryRoutes.all(context) },
+        ) { sport, route -> WorkoutController.start(context, sport, route) }
         WorkoutPhase.COUNTDOWN -> CountdownScreen(texts, ui)
         WorkoutPhase.RUNNING, WorkoutPhase.PAUSED -> WorkoutScreen(texts, ui)
         WorkoutPhase.FINISHED -> SummaryScreen(texts, ui)

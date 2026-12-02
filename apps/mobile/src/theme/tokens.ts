@@ -1044,16 +1044,58 @@ export const onFoot = {
 } as const;
 
 /**
+ * The colours of a shared post (TASK-529, ADR-0425): eight lively ones in
+ * the manner of Apple's, for the picture's ground and its line. Each has two
+ * shades: `vivid`, the ground itself and the line on a dark ground; `deep`,
+ * the line on a light ground, where the vivid one would not stand out. The
+ * picture is for whoever sees it, so these are the same in every tone of the
+ * app. `shareContrast.test.ts` keeps the words at 4.5:1 on every ground and
+ * every line offered at 3:1.
+ */
+export const shareColour = {
+  yellow: { vivid: FIXED.accent, deep: "#6E5300" },
+  orange: { vivid: "#FF9F0A", deep: "#A63F00" },
+  pink: { vivid: "#FF8FB8", deep: "#B0124F" },
+  purple: { vivid: "#B57BFF", deep: "#5E2BB0" },
+  blue: { vivid: "#409CFF", deep: "#004FB8" },
+  lightBlue: { vivid: "#7CC4FF", deep: "#005F87" },
+  green: { vivid: "#8EE08A", deep: "#196B2C" },
+  white: { vivid: "#FFFFFF", deep: "#FFFFFF" },
+} as const;
+
+export type ShareColour = keyof typeof shareColour;
+
+/** The words of a shared post on a coloured ground: dark on a light one,
+ * light on a dark one; and the black its line can take. */
+export const shareInk = {
+  dark: FIXED.onAccent,
+  light: "#FFFFFF",
+} as const;
+
+/** The post's «Night» and «Day» grounds and their words: the video's
+ * palettes (`share/videoStyle`), the dark tone at its darkest and the light
+ * one at its brightest. */
+export const shareNight = {
+  ground: SHADES.dark.darkest.background,
+  ink: SHADES.dark.darkest.text,
+} as const;
+
+export const shareDay = {
+  ground: SHADES.light.brightest.background,
+  ink: SHADES.light.brightest.text,
+} as const;
+
+/**
  * The colours a run's video can draw its line in, the runner's choice in
  * «Edit video» (TASK-408, ADR-0339): the route's yellow (`accent`, of the
  * video's own palette), then four light ones that read on the dark map and,
- * on their dark edge, on the light one.
+ * on their dark edge, on the light one. They are a post's (`shareColour`).
  */
 export const videoLine = {
-  lightBlue: "#7CC4FF",
-  pink: "#FF8FB8",
-  green: "#8EE08A",
-  white: "#FFFFFF",
+  lightBlue: shareColour.lightBlue.vivid,
+  pink: shareColour.pink.vivid,
+  green: shareColour.green.vivid,
+  white: shareColour.white.vivid,
 } as const;
 
 /**

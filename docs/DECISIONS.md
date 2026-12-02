@@ -650,8 +650,328 @@ lasciando le righe d'indice.
 - ADR-0415, aggiunta F (TASK-520) — Il video di una routine di stretching è una scena fatta coi disegni che la pagina del video della corsa sa già fare (linee, punti, riquadri, parole): la pagina non si tocca; ogni esercizio una volta sola, 3 secondi che scendono fino a 1,5; si apre dalla pagina della categoria, senza testi nuovi; niente esce dal telefono · 2026-11-28 · Attiva
 - ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
 - ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
+- ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
+- ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
+- ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
+- ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
+- ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
+- ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
 
 ## Voci nuove
+
+## ADR-0397, precisazione 10 — «Fotografa il cibo»: il modello propone cibi e grammi, l'app calcola, l'utente conferma
+
+**Stato**: Proposta · 2026-12-02 · TASK-489 parte M (parte 0, soli
+documenti). Numero dal Coordinatore (fork 3). Chi legge la foto, da dove
+arriva, che fine fa, cosa si vede dopo, il limite e i testi sono **scelte
+dell'utente** (2026-12-02, task file, sezione «M»); il contratto, la fila
+e la misura sono **decisi dall'agente su delega dell'utente**. Precisa il
+paletto di ADR-0397 «l'AI può interpretare le parole, i numeri li fa solo
+la tabella» e aggiunge un secondo lavoro all'AI di ADR-0012.
+
+**Contesto**: il 2026-12-02 l'utente ha chiesto «la funzione Fotografa
+cibo e calcola le calorie». Riconoscere il cibo in una foto non si fa con
+un algoritmo scritto a mano: serve un modello che vede, e la foto deve
+uscire dal telefono, mentre privacy e termini dicono che quello che si
+scrive in «Nutrition» resta sul telefono. L'AI di MuW (ADR-0012) è un
+modello aperto in Ollama, solo testo, e in produzione oggi non gira (le
+parole fuori tabella rispondono `ai_unavailable`). Il server è un CX33
+con 4 vCPU, le stesse che disegnano i percorsi, e 8 GB senza swap, di
+cui 4,6 liberi a riposo (letti dal Coordinatore il 2026-12-02).
+
+**Decisione**:
+1. **Chi legge la foto** (scelta dell'utente, «Modello nostro»): un
+   modello aperto che vede, in Ollama sul server di MuW, scelto con una
+   misura. Nessun servizio esterno, nessuna chiave, nessun'altra azienda
+   riceve la foto.
+2. **Cosa dice il modello**: al massimo otto righe, ognuna un cibo con
+   parole semplici e i grammi stimati. I grammi sono un numero che viene
+   dall'AI: è l'unico, è una **proposta** che l'utente vede e corregge
+   riga per riga, e la pagina dice che può essere sbagliato. Il modello
+   non dice calorie, non giudica il piatto, non consiglia; il server
+   scarta tutto quello che non è nome e grammi fra 1 e 1500.
+3. **Cosa fa l'app**: abbina ogni nome a un cibo della tabella con la
+   ricerca che ha già e **calcola le calorie** coi conti del diario. Un
+   nome senza cibo apre la ricerca di sempre. **Niente entra nel diario
+   senza il sì dell'utente**, e quello che entra sono cibi normali.
+4. **La foto** (scelta dell'utente): il server la tiene in memoria solo
+   il tempo della lettura; mai su disco, mai nelle copie di sicurezza;
+   nei registri ora, durata, numero di cibi ed esito. Sul telefono resta
+   accanto al pasto, come il resto del diario, finché l'utente non la
+   toglie. L'app la riduce e la riscrive prima di mandarla, così i dati
+   dello scatto non viaggiano.
+5. **Il limite** (scelta dell'utente): dieci foto al giorno per account,
+   una lettura alla volta sul server; la funzione chiede l'accesso. Il
+   conto è in memoria: un argine per i percorsi, non una contabilità.
+6. **Due tempi** (scelta dell'utente): la foto dalla libreria con un
+   aggiornamento; lo scatto dentro MuW con la build nativa, con un testo
+   unico del permesso della fotocamera (disegno, codice a barre, cibo).
+7. **In due richieste**, come `/route-jobs`: una lettura può durare più
+   dei 60 s dopo i quali iOS chiude una richiesta ferma.
+8. **Prima la misura**, fuori dal server, su una ventina di foto
+   dell'utente: quali modelli con licenza aperta riconoscono il cibo
+   principale, quanto sbagliano i grammi, quanti secondi e quanta
+   memoria. Le soglie le sceglie l'utente coi numeri davanti; se non
+   regge, macchina più grande, servizio esterno o niente sono di nuovo
+   scelte sue.
+9. **Privacy e termini** (testi approvati dall'utente, nel task file)
+   vanno online **prima** dell'accensione; la funzione entra in `main`
+   spenta (`FOOD_PHOTO_ON` nell'app, nessun modello configurato sul
+   server).
+
+**Motivo**: l'utente vuole strumenti gratuiti e aperti (ADR-0012) e ha
+chiesto una cosa «nostra». Tenere le calorie nell'app lascia intatta la
+regola del progetto, l'AI interpreta e il codice decide: il modello dice
+solo che cosa vede.
+
+**Conseguenze**: è la stima più larga di «Nutrition», e lo dice. Sarebbe
+la prima AI accesa sul server di produzione: senza swap ci sta solo un
+modello sotto i 3 GB caricato, cioè la taglia piccola, e una foto in
+lettura rallenta i percorsi; quanto riconosce e quanto rallenta lo dice
+la misura. Scartati: il servizio esterno (costo
+a foto, foto a terzi), solo i cibi senza grammi (meno comodo), la foto
+tenuta sul server (consenso, tempi, cancellazione), un modello sul
+telefono (dipendenza nativa nuova, e non stima i grammi).
+
+## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
+
+**Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto
+dell'utente (parte 0, 2026-12-02); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-02 ha chiesto altri sport, «più corsi e
+posizioni», e sulla proposta dell'agente ha scelto di cominciare dallo
+yoga. Lo stretching (ADR-0415) ha 65 esercizi disegnati con una figura a
+dodici segmenti, categorie e routine da 3, 5 e 10 minuti; 18 di quegli
+esercizi sono già posizioni di yoga. Non esistono la voce «Yoga», i
+programmi a giorni, le sequenze senza pausa.
+
+**Decisione**:
+- **Yoga è uno sport a sé** (scelta dell'utente), accanto a Stretching nel
+  pannello degli sport, non un gruppo dentro Stretching. Gli esercizi sono
+  in comune: una posizione nuova serve a tutti e due.
+- **La barra** (scelta dell'utente, sullo schizzo): Home · Oggi · Pratica
+  · Explore · Profilo, cinque schede come in ADR-0421. I Corsi non hanno
+  una scheda: stanno dentro «Practice», nel selettore Practices · Courses
+  · Poses; il corso in corso compare in «Oggi». Le pratiche per Goals,
+  Time of day e Level.
+- **I corsi** (scelta dell'utente): nove per cominciare (TASK-531,
+  Allegato A), da 7 a 30 giorni, da 5 a 10 minuti al giorno. Un giorno
+  alla volta: il giorno dopo si apre quando quello prima è fatto; un
+  giorno saltato non azzera niente; un corso finito si può rifare. Quattro
+  corsi si mostrano anche in Stretching. Nessuna promessa medica.
+- **Le posizioni** (scelta dell'utente): 38 nuove (Allegato B), sette solo
+  nelle sessioni intense. Plow, Shoulder stand e Headstand restano fuori:
+  caricano il collo e una figura stilizzata non basta a insegnarle.
+- **I nomi** (scelta dell'utente): il nome comune grande e tradotto; il
+  nome sanscrito su una riga piccola nella sola pagina della posizione,
+  uguale in ogni lingua, solo dove esiste.
+- **Nessuna foto** (deciso dall'agente): una posizione resta una riga di
+  angoli per la figura di ADR-0415, circa 45 KB di sorgente per le 38.
+- **Le sequenze per ultime** (deciso dall'agente): il saluto al sole
+  chiede posizioni in catena senza «Get ready» in mezzo, cioè una modifica
+  allo schermo dello stretching; è la parte D, e il corso «Sun salutation»
+  esce con lei, segnato «Soon» fino ad allora.
+- **I testi** (deciso dall'agente, approvati dall'utente): un testo
+  inglese ha una sola traduzione, quindi l'equilibrio è «Balancing»
+  («Balance» è già «Bilancio») e la schiena riusa «Back care» («Back» è
+  già «Indietro»).
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A le
+  posizioni; B Yoga nel menu e la sua modalità; C i corsi; D le sequenze.
+
+**Conseguenze**: 28 testi nuovi (Allegato C), approvati; le righe «come
+si fa», i nomi sanscriti, i titoli dei giorni e le descrizioni dei corsi
+vanno all'utente prima della parte che li usa. Da verificare prima del
+codice: un'attività `yoga` sul server (forse una migrazione e un passo
+sul server, col sì dell'utente), se il progresso dei corsi sta nel nome
+della routine già salvato, come lo yoga si scrive in Salute. Nessuna
+dipendenza nuova. Gli sport d'acqua restano fuori: l'utente non li ha
+avviati. Schizzo: https://claude.ai/artifact/VpXyRQtHFsMT7XLAq3EBBH.
+
+## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
+
+**Stato**: Proposta · 2026-12-02 · TASK-447. Scelte di prodotto
+dell'utente (parte 0, 2026-12-02); misura e ricerca decise dall'agente su
+delega dell'utente, da confermare nella parte A; numero riservato dal
+Coordinatore il 2026-11-11.
+
+**Contesto**: nella prova dell'11 novembre il cuore da 5 km da Piazza del
+Duomo, Trento, aveva un mozzicone sotto la punta, un baffo sul ponte e un
+anellino alla partenza. La penalità di ADR-0107/0109/0118 conta solo i
+pezzi dello **stesso arco** fatti due volte: la variante col ponte ne
+misura l'1,6 %, a occhio il 15 % (marciapiede di fronte, vie parallele).
+L'anellino è l'avvicinamento di una partenza vicina (59 m, andata e
+ritorno per strade diverse). E la ricerca si ferma al primo percorso con
+distanza ±10 % e somiglianza ≥ 0,90: cambiare solo la misura non cambia
+nessun percorso, cambia solo l'ordine delle varianti (provato).
+
+**Decisione**:
+- **Prima il percorso senza baffi** (scelta dell'utente): l'1 % di baffi
+  a occhio costa 1 punto di somiglianza; il più simile resta fra le
+  varianti.
+- **Sulle sette forme di oggi** (scelta dell'utente): cuore, cerchio,
+  stella, cavallo, luna, farfalla, lumaca (`W_DOUBLED`). Gatto, pesce,
+  teste di cane e coniglio, parole, immagini e disegni come oggi.
+- **Fino all'85 %** (scelta dell'utente): il percorso pulito esce primo
+  solo con somiglianza ≥ 0,85; sotto, il percorso di oggi, identico. Senza
+  limite, in collina e in campagna (Trento 10 km, Caldonazzo 10 km) il
+  motore trovava percorsi con meno baffi ma più storti (zig-zag sui
+  tornanti, la punta sfatta).
+- **Solo le richieste nuove** (scelta dell'utente): catalogo di «Explore»
+  e percorsi salvati restano; gli esempi delle città si rifanno da soli
+  col deploy, come a ogni cambio del motore.
+- **Come** (deciso dall'agente): baffi a occhio = quota entro 20 m da un
+  tratto lontano almeno 60 m lungo il percorso (`validation.retraced`) più
+  quota negli anelli di 60–400 m, meno le stesse quote della forma
+  piazzata; pulito = ≤ 3 %; la ricerca va avanti oltre un percorso buono
+  coi baffi, con lo stesso budget; senza un pulito ≥ 0,85 sceglie fra i
+  tentativi fino a dove oggi si fermava, col costo di oggi. Dettagli in
+  `docs/tasks/TASK-447.md`.
+
+**Alternative scartate**: solo la misura nuova (non cambia i percorsi);
+nessun limite di somiglianza (percorsi più storti in collina); un limite
+di 7 punti (il cerchio di Trento, più pulito, sarebbe rimasto coi baffi);
+tutte le forme (l'utente aveva già scelto i percorsi di prima per gatto,
+pesce e teste); ridisegnare il catalogo (1034 percorsi già guardati a
+occhio).
+
+**Conseguenze**: cambia l'impronta del motore per corsa e camminata (gli
+esempi delle città si ridisegnano); nuoto e pagaia restano (prova
+`test_same_routes`). La ricerca delle sette forme può fare più
+tracciamenti, entro il budget di oggi: nel banco della prova +0,2…+5 s sul
+Mac. `engine.zip` del telefono rifatto; esce con un OTA. Passo del server
+e OTA col sì dell'utente, dal Coordinatore.
+
+## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
+
+**Stato**: Proposta · 2026-12-02 · TASK-529. Direzione e cinque scelte
+di prodotto dell'utente (2026-12-02); il resto deciso dall'agente su
+delega dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: guardando le schermate di TASK-525 B l'utente chiede la
+sezione «migliore», i tasti sistemati, «colori stile Apple» e più cose da
+modificare sul post. Oggi `SharePost.tsx` è un modulo di nove blocchi in
+colonna (Instagram, Export video, un suggerimento, la foto con la
+traccia, Style, Results, Add emoji, Edit video, Music, Strava) con tre
+stili di pulsante, solo testo, tre aspetti fissi (ADR-0194, TASK-450) e
+le uscite sparse.
+
+**Decisione**:
+- **Un editor solo** (direzione approvata, «Sì, vai»): in alto i
+  segmenti «Poster» · «Photo» · «Sticker» · «Video»; al centro l'anteprima
+  grande; sotto una riga di strumenti a icone con etichetta, ognuno con un
+  pannello piccolo; in fondo un solo pulsante giallo; Strava una riga
+  sotto; in alto solo la X.
+- **Il video è il quarto formato** (scelta dell'utente): le scelte di
+  «Edit video» (ADR-0339) e «Music» diventano strumenti del formato.
+- **Solo «Share»** (scelta dell'utente): il foglio di iOS ha già «Save
+  Image» e «Copy»; niente `expo-media-library` né `expo-clipboard`; tutto
+  va con OTA.
+- **«Climb»** (scelta dell'utente): fra i numeri solo quando la corsa ha
+  il dislivello, acceso all'apertura, anche nel testo per Strava. L'API
+  oggi accetta solo `distance`, `time`, `pace`: una parte server aggiunge
+  `climb` (al massimo 4, campo JSON, nessuna migrazione); l'OTA che lo
+  manda esce dopo quel passo del server.
+- **Colori** (scelta dell'utente): «Background» = Night, Day e otto
+  colori stile Apple (giallo MuW, arancione, rosa, viola, blu, azzurro,
+  verde, bianco); «Line» = gli otto e il nero; all'apertura giallo con
+  linea nera, come oggi.
+- **Come** (deciso dall'agente): la tavolozza `shareColour` in
+  `theme/tokens.ts`, i colori della linea del video (`videoLine`) dentro
+  di essa; un test di 4,5:1 delle scritte e 3:1 della linea per ogni
+  coppia offerta, una linea che non regge su quel fondo non si sceglie;
+  le scritte col colore che `inkOn` dà sul fondo; tre spessori; colori,
+  spessore, titolo sì/no e posizione sulla foto non si tengono col post
+  (come oggi l'aspetto), numeri ed emoji sì; foto e sticker di ADR-0422
+  dentro l'editor con colore, spessore, numeri e, sulla foto, la traccia
+  da trascinare e ridimensionare con due dita (`PanResponder`); le icone
+  sono PNG di Lucide in `assets/ui/icons/` come le altre; gym e piscina
+  restano il loro riquadro con «Share».
+
+**Conseguenze**: `SharePost.tsx` rifatta dopo il merge di TASK-525 B;
+file nuovi in `apps/mobile/src/share/editor/`; `tokens.ts`, `PostImage.tsx`,
+`postRun.ts`, `TrackPhoto.tsx`, `TrackSticker.tsx`, `EditVideoSheet.tsx`
+toccati; parole nuove nelle quattro traduzioni; un passo del server per
+«climb»; schermate dal simulatore con un turno del Coordinatore, dove
+l'utente conferma i testi. `TrackPhotoSheet` resta usabile da solo per i
+post degli amici (TASK-525 C).
+
+## ADR-0397, precisazione 9 — «Nutrition» si accende subito, senza la lettura da Salute e senza il lettore di codici
+
+**Stato**: Accettata · 2026-12-02 · TASK-489. Numero dal Coordinatore
+(fork 3). La scelta è **dell'utente** (2026-12-02); l'ordine dei passi e
+cosa resta spento sono **decisi dall'agente su delega dell'utente**.
+Cambia l'ottava scelta di ADR-0397 («Tutto insieme, con la nativa»).
+
+**Contesto**: il 2026-11-22 l'utente aveva scelto di non mostrare niente
+di «Nutrition» fino alla build nativa che legge allenamenti ed energia
+attiva da Salute: per questo `NUTRITION_ON` è `false` e le parti A1–J, K1
+e L sono in `main` spente. La build 1.2.0 è stata tagliata senza la
+lettura da Salute (C2b) e senza il lettore di codici a barre (G2), e la
+build nativa successiva non ha una data. Il 2026-12-02 l'utente ha
+chiesto dove fosse finita la sezione; alla domanda «Vuoi accendere
+Alimentazione subito, senza la lettura da Salute e lo scanner?» ha
+risposto **«Sì, accendi subito»**.
+
+**Decisione**:
+1. **«Nutrition» si accende con un aggiornamento dell'app**, senza
+   aspettare la build nativa: `NUTRITION_ON = true`
+   (`nutrition/nutritionOn.ts`). Con l'interruttore compaiono la tessera
+   nel pannello degli sport, la scheda «Food» della modalità allenamento,
+   il bilancio sul profilo, l'invito a fine attività e le calorie nella
+   lista privata delle attività.
+2. **La lettura da Salute resta spenta** (`HEALTH_ENERGY_ON = false`,
+   `health/energyModules.ts`): il consumo del giorno è il riposo più le
+   attività dell'account, e ogni numero si corregge a mano, come dalla
+   parte C1. La parte C2b arriva con la build nativa, col suo testo del
+   permesso e il capoverso di privacy sulla lettura da Salute, che oggi
+   non serve.
+3. **Il lettore di codici a barre resta fuori** (G2, `expo-camera`): il
+   codice si scrive a mano («Type the code», parte G1).
+4. **La privacy non cambia**: quella pubblicata dice già che il diario, il
+   piano, l'obiettivo, le correzioni e le pesate restano sul telefono, che
+   la stima è una dimostrazione e che a Open Food Facts va solo il codice
+   a barre (verificato il 2026-12-02: la pagina online è uguale a
+   `site/privacy/index.html`, «Last updated: 1 December 2026»).
+5. **L'ordine**: prima le ricette in `main` (parte L, PR 3), poi le foto
+   dal simulatore con l'interruttore acceso in locale, poi il sì
+   dell'utente dato al Coordinatore, poi la PR dell'accensione (in bozza
+   fino ad allora) e l'aggiornamento, che pubblica il Coordinatore.
+
+**Conseguenze**: C2b e G2 non sono più una condizione dell'accensione. Le
+schermate approvate della parte C2 («Use Apple Health», l'energia attiva
+di Salute) non si vedono finché la lettura è spenta; nelle foto prima
+dell'accensione va controllato che nessun testo prometta una lettura da
+Salute che non c'è. Le parti di «Nutrition» che entrano in `main` dopo
+l'accensione sono subito visibili: ognuna vuole le sue foto e il sì
+dell'utente prima del merge.
+
+## ADR-0424, aggiunta B — I riquadri di «Data» nella Live Activity, anche senza percorso
+
+**Stato**: Proposta · 2026-12-02 · TASK-528 parte B. Scelte di prodotto
+dell'utente del 2026-12-02; il resto deciso dall'agente su delega
+dell'utente. Rivede ADR-0335, che voleva la Live Activity «solo con
+percorso» e con le sole indicazioni.
+
+**Decisione**:
+- **Quando** (scelta dell'utente, «Sempre, anche corsa libera»): in ogni
+  corsa registrata, non a nuoto (come lungo un percorso).
+- **Cosa** (scelta dell'utente, «I primi riquadri di Dati»): i primi tre
+  riquadri della pagina «Data» che hanno un numero, nei loro colori, sulla
+  schermata di blocco e nell'isola aperta; nella pillola il primo a
+  sinistra e il secondo a destra. Cambiata la pagina, cambia l'isola.
+- **Lungo un percorso** (deciso dall'agente): le indicazioni di ADR-0335
+  restano in cima e nella pillola; i riquadri sotto la barra del disegno.
+  Il riquadro «Route» non va nell'isola, la barra c'è già.
+- **Compatibilità** (deciso dall'agente): `ContentState` prende `tiles` e
+  `route` opzionali; il modulo ha `supportsTiles()`. Un OTA sulla 1.2.0
+  non la trova e tiene l'attività di oggi, solo lungo un percorso.
+- Al più un aggiornamento al secondo; la scheda della corsa pubblica i
+  riquadri (`runTiles/liveTiles.ts`), l'attività li legge.
+
+**Conseguenze**: cambia la fingerprint iOS: la PR #1798 si unisce solo al
+prossimo taglio nativo, col sì dell'utente. Da guardare su un iPhone vero
+prima di chiudere il task.
 
 ## ADR-0131, aggiunta (TASK-502) — Foto delle mappe e prima pagina del Feed restano sul telefono
 

@@ -1,5 +1,5 @@
 import { type Drawing, isPhotoPost, PLAN_SOURCE } from "@shaperoute/shared-types";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { accountProblem } from "../account/messages";
@@ -189,7 +189,7 @@ export function DrawingsGrid({ publicId, own, titled = true }: Props) {
                 size={cell}
                 opening={opening === drawing.id}
                 disabled={opening !== null}
-                onOpen={() => open(drawing)}
+                onOpen={open}
               />
             ))}
           </View>
@@ -223,7 +223,9 @@ type CellProps = {
   /** This one is being opened. */
   opening: boolean;
   disabled: boolean;
-  onOpen: () => void;
+  /** Opens a drawing: the same for every cell, so a cell with nothing new
+   * is not drawn again (TASK-503). */
+  onOpen: (drawing: Drawing) => void;
 };
 
 /**
@@ -232,7 +234,13 @@ type CellProps = {
  * drawing has come on screen: a long grid does not ask for all of its
  * maps at once. Until it comes, the line on the dark.
  */
-function DrawingCell({ drawing, size, opening, disabled, onOpen }: CellProps) {
+const DrawingCell = memo(function DrawingCell({
+  drawing,
+  size,
+  opening,
+  disabled,
+  onOpen,
+}: CellProps) {
   const place = useRef<View>(null);
   const { seen, look } = useSeen(place);
   const map = useFeedMap(
@@ -252,7 +260,7 @@ function DrawingCell({ drawing, size, opening, disabled, onOpen }: CellProps) {
       ref={place}
       onLayout={look}
       style={[styles.cell, { width: size }, opening && styles.dim]}
-      onPress={onOpen}
+      onPress={() => onOpen(drawing)}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={t("{title}, open on the map", {
@@ -287,7 +295,7 @@ function DrawingCell({ drawing, size, opening, disabled, onOpen }: CellProps) {
       )}
     </Tap>
   );
-}
+});
 
 /** The first photo of a post of photos only, in its order, read with the
  * token; the dark while it cannot be read. */

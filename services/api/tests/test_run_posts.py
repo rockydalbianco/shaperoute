@@ -104,6 +104,15 @@ def test_the_flight_fixtures_are_the_contract() -> None:
     assert {k: v for k, v in kept.items() if k != "shared_at"} == request
 
 
+def test_the_climb_is_a_number_of_the_post() -> None:
+    # TASK-529 (ADR-0425): the four numbers, as the app sends them.
+    request = _load("run-post-request-climb.json")
+    assert set(request) == set(RunPostRequestBody.model_fields) - {"flight_numbers"}
+    body = RunPostRequestBody.model_validate(request)
+    assert body.results == ["distance", "time", "pace", "climb"]
+    assert body.model_dump(mode="json") == request
+
+
 def test_a_post_without_numbers_is_written_as_before() -> None:
     request = _load("run-post-request.json")
     body = RunPostRequestBody.model_validate({**request, "flight_numbers": None})
@@ -169,6 +178,8 @@ def test_each_number_is_needed_even_when_null() -> None:
     "change",
     [
         {"results": ["distance", "distance"]},
+        {"results": ["climb", "climb"]},
+        {"results": ["distance", "time", "pace", "climb", "climb"]},
         {"results": ["score"]},
         {"emoji": [{"emoji": "🔥", "x": 0.5, "y": 0.5}] * (MAX_POST_EMOJI + 1)},
         {"emoji": [{"emoji": "🔥", "x": 1.2, "y": 0.5}]},

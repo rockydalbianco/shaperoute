@@ -131,8 +131,9 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for following at once with «Approve followers» off (TASK-459 part C).
     // Redated for the meeting point and «Destination» of an outing (TASK-495 part C2).
     // Redated for the photo with the drawing that others may share (TASK-525).
+    // Redated for a paragliding flight's numbers in its post (TASK-479 F4a).
     expect(content.privacy.updated).toMatch(
-      /^1 December 2026$|^1 dicembre 2026$|^1\. Dezember 2026$|^1 décembre 2026$|^1 de diciembre de 2026$/,
+      /^2 December 2026$|^2 dicembre 2026$|^2\. Dezember 2026$|^2 décembre 2026$|^2 de diciembre de 2026$/,
     );
   });
 
@@ -590,5 +591,18 @@ test("«Privacy» says who may share a photo with the drawing and the switch tha
   };
   for (const [language, content] of CONTENTS) {
     expect(all(content.privacy)).toMatch(photo[language]);
+  }
+});
+
+test("«Privacy» says which numbers of a flight its post carries, and who sees them (TASK-479 F4a)", () => {
+  const numbers: Record<Language, RegExp> = {
+    en: /the XC score, the highest altitude, the best climb, and the climb and sink along the flight[^]*Anyone who can see the post sees them/,
+    it: /il punteggio XC, la quota massima, la salita migliore e la salita e la discesa lungo il volo[^]*Li vede chi può vedere il post/,
+    de: /die XC-Wertung, die maximale Höhe, das beste Steigen sowie Steigen und Sinken entlang des Flugs[^]*Wer den Beitrag sehen kann, sieht sie/,
+    fr: /le score XC, l'altitude max, la meilleure montée, et la montée et la descente le long du vol[^]*Qui peut voir la publication les voit/,
+    es: /la puntuación XC, la altitud máxima, el mejor ascenso, y el ascenso y el descenso a lo largo del vuelo[^]*Quien puede ver la publicación los ve/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(numbers[language]);
   }
 });

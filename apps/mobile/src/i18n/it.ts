@@ -4588,4 +4588,14 @@ export const IT: Table = {
   "Course done": "Corso finito",
   "Start again": "Ricomincia",
   // end of TASK-531 part C
+
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04, choice 12)
+  "On the field": "In campo",
+  "Five-a-side": "Calcetto",
+  Basketball: "Basket",
+  Tennis: "Tennis",
+  Padel: "Padel",
+  "Record your match": "Registra la partita",
+  "Record your round": "Registra il giro",
+  // end of TASK-552 part B1
 };

@@ -4624,4 +4624,14 @@ export const DE: Table = {
   "Course done": "Kurs geschafft",
   "Start again": "Neu beginnen",
   // end of TASK-531 part C
+
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, proposed to the user on 2026-12-04)
+  "On the field": "Auf dem Platz",
+  "Five-a-side": "Kleinfeldfußball",
+  Basketball: "Basketball",
+  Tennis: "Tennis",
+  Padel: "Padel",
+  "Record your match": "Spiel aufzeichnen",
+  "Record your round": "Runde aufzeichnen",
+  // end of TASK-552 part B1
 };

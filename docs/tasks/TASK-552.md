@@ -116,13 +116,21 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    come mappa di calore (più colore dove si è stati di più); senza campo in
    OSM, due tocchi sugli angoli opposti. Solo all'aperto, con il GPS;
    mostra zone, non singoli passi. Scartata «solo la traccia sulla mappa».
-8. **Il golf.** Proposta: scorecard (colpi, putt, fairway, green in
-   regolamento) su 9 o 18 buche; buche e par da OpenStreetMap (`golf=hole`)
-   dove ci sono; in gioco la distanza dal green (davanti, centro, dietro).
-   *(chiesta il 2026-12-04)*
+8. **Il golf** («Sì, così», 2026-12-04):
+   - scorecard buca per buca su 9 o 18 buche: colpi, putt, fairway preso,
+     green in regolamento; a fine giro totale, sopra o sotto il par,
+     birdie, par e bogey;
+   - buche e par da OpenStreetMap (`golf=hole`) dove il campo è disegnato;
+     altrimenti il par si inserisce a mano la prima volta e si ricorda;
+   - in gioco la distanza dal green dal GPS (davanti, centro, dietro), solo
+     dove OSM ha il green;
+   - anche km a piedi, tempo del giro, battito con l'orologio;
+   - il colpo si segna con un tocco (telefono, poi polso); niente
+     rilevamento automatico dei colpi.
+   Scartata «solo scorecard».
 9. **La modalità di ogni sport.** Proposta: la barra di ADR-0421 con
    «Matches» al posto di «Uscite» per i tre sport di squadra, «Rounds» per
-   il golf.
+   il golf. *(chiesta il 2026-12-04)*
 10. **«Disegna sul campo».** Proposta: una piccola forma da correre sul
     prato del campo, piazzata libera come le ciaspole (TASK-413); più avanti,
     in una parte sua.

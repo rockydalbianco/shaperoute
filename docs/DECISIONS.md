@@ -721,8 +721,11 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   mappa. La distanza si legge da Salute e da Health Connect per la finestra
   della partita, con le librerie che l'app ha già (deciso dall'agente su
   delega dell'utente, da verificare nella parte B).
-- Il golf salva la scorecard buca per buca; buche e green da OpenStreetMap
-  dove ci sono.
+- **Il golf** (scelta dell'utente): scorecard buca per buca su 9 o 18
+  (colpi, putt, fairway, green in regolamento, totale sul par); buche e
+  par da OpenStreetMap dove ci sono, altrimenti a mano e ricordati; la
+  distanza dal green dal GPS dove OSM ha il green; il colpo a un tocco,
+  nessun rilevamento automatico.
 - Le squadre vere sono Gruppi (ADR-0402), in una parte loro.
 - Ordine proposto: A registro e migrazione (server prima), B calcio e
   calcetto, C golf, D basket (B, C, D accese insieme), E squadre,

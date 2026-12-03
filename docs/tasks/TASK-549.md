@@ -283,6 +283,21 @@ Cosa si fa (scelte tecniche, da registrare in ADR-0433):
   anche gli altri.»; «Photo {n} of {count}» → «Foto {n} di {count}»;
   «Your days could not load.» → «Le tue giornate non si sono caricate.».
 
+- 2026-12-04, domanda per la parte E (fatta nella sessione della 549, col
+  permesso del Coordinatore): «Sì, così». Testi, inglese → italiano:
+  «Rate the day» → «Voto alla giornata»; «{count} star(s) of 5» →
+  «{count} stella/stelle su 5»; «No rating» → «Senza voto»; «Après-ski» →
+  «Après-ski»; «Après-ski: yes/no» → «Après-ski: sì/no»; «One more:
+  {drink}» → «Uno in più: {drink}»; «One less: {drink}» → «Uno in meno:
+  {drink}»; «Rating and après-ski» → «Voto e après-ski»; «Only on this
+  phone: nobody else sees it.» → «Solo su questo telefono: non lo vede
+  nessun altro.»; «Average rating» → «Voto medio»; «Best day» → «Giornata
+  migliore»; «{count} après-ski evening(s)» → «{count} serata/serate di
+  après-ski»; «{count} drink(s)» → «{count} bevanda/bevande». Le bevande:
+  Birra, Vino, Vin brulé, Spritz, Bombardino, Shot, Jägerbomb, Cioccolata
+  calda, Analcolico. La fascia d'età sugli store resta dell'utente, con un
+  sì a parte prima che la E vada al pubblico.
+
 ## Le parti
 
 Ordine: A → D; B e C → F; E quando si vuole; G per ultima. Ogni parte è un
@@ -352,7 +367,7 @@ dell'app sono sotto `apps/mobile/src/`, quelli del server sotto
 | B | `shaperoute_api/ski_resort_mine.py`, `ski_resort_lines.py`, `ski_resort_board.py` coi loro test, `packages/shared-types/src/skiResortMine.ts`, tre fixture, il loro test | `shaperoute_api/ski_resorts_api.py`, `resort_weather.py` coi loro test, `shaperoute_api/__main__.py` (una riga), `packages/shared-types/src/skiResorts.ts`, `fixtures/ski-resort-weather.json`, `docs/API.md` |
 | C | `migrations/0099_resort_search_icons.sql`, `shaperoute_api/resort_icons.py`, `tests/test_resort_icons.py` | `shaperoute_api/ski_resorts.py`, `resort_import.py`, `ski_resorts_api.py` coi loro test, `packages/shared-types/src/skiResorts.ts`, `fixtures/ski-resorts.json`, `docs/API.md`, `docs/DATABASE.md`, `.env.example` |
 | D | `api/skiSeasonDays.ts`, `skimode/SeasonMap.tsx`, `SkiDayRow.tsx`, `SkiDaysMonth.tsx`, `SkiDayPhotos.tsx` coi loro test | `skimode/SkiDaysPage.tsx`, `SkiSeason.tsx`, `SkiDayPage.tsx`, `api/skiSeason.ts` coi loro test, `social/drawingsDoor.ts` (due voci), i cinque file di `i18n/` |
-| E | `ski/dayNotesStore.ts`, `ski/DayRating.tsx`, `ski/ApresSki.tsx`, `skimode/SkiDayNotes.tsx` coi loro test | `ski/DayChoices.tsx`, `screens/SnowFinishCard.tsx`, `skimode/SkiDayPage.tsx`, `SkiSeason.tsx`, `SkiDayRow.tsx` coi loro test, i cinque file di `i18n/` |
+| E | `ski/dayNotesStore.ts`, `ski/DayRating.tsx`, `ski/ApresSki.tsx`, `skimode/SkiDayNotes.tsx` coi loro test | `ski/DayChoices.tsx`, `screens/SnowFinishCard.tsx`, `skimode/SkiDayPage.tsx`, `SkiDaysPage.tsx`, `SkiSeason.tsx`, `SkiDayRow.tsx` coi loro test, i quattro file di lingua di `i18n/` (approvata dal Coordinatore il 2026-12-04) |
 | F | `api/skiResortMine.ts`, `ski/ResortMine.tsx`, `ResortProgress.tsx`, `ResortPistes.tsx`, `ResortBoard.tsx`, `ResortDays.tsx` (meteo a 7 giorni), `ResortIcon.tsx` coi loro test | `ski/ResortPage.tsx`, `ResortList.tsx`, `DayResort.tsx`, `api/skiResorts.ts`, `skimode/SkiResortsPage.tsx` coi loro test, `social/drawingsDoor.ts`, i cinque file di `i18n/` |
 
 File condivisi da concordare: `shaperoute_api/__main__.py` (B),
@@ -419,3 +434,10 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
 - 2026-12-03: testi della D «Sì, così»; via al codice D (ramo
   `feat/TASK-549-d-ski-days-app`). Le foto dal simulatore al turno del
   Coordinatore.
+- 2026-12-03/04: parte D in #1918 (mappa, tutte le giornate, Elenco ·
+  Mese · Stazioni, foto nella giornata aperta; i crediti della mappa non
+  coprono più i punti). Foto dal simulatore con dati finti
+  (`out/TASK-549/d-1…d-5.png`); il merge aspetta il sì dell'utente al
+  Coordinatore.
+- 2026-12-04: lista della E approvata (con `SkiDaysPage.tsx`); testi e
+  bevande della E «Sì, così». Il codice E parte dopo il merge della #1918.

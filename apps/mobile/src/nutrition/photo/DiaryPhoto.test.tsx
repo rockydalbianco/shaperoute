@@ -83,7 +83,7 @@ test("the example's list: two foods of the table, and a word too wide", () => {
 test("«Add from a photo» is under the search of a new food, while nothing is typed", async () => {
   await render(<DiaryView today={TODAY} />);
   await fireEvent.press(screen.getByTestId("meal-lunch-add"));
-  expect(screen.getByTestId("add-food-photo")).toHaveTextContent("Add from a photo");
+  expect(screen.getByTestId("add-food-photo")).toHaveTextContent(/Add from a photo$/);
   await fireEvent.changeText(screen.getByTestId("add-food-search"), "pasta");
   expect(screen.queryByTestId("add-food-photo")).toBeNull();
   await fireEvent.changeText(screen.getByTestId("add-food-search"), "");

@@ -6,8 +6,7 @@ import { gymStyles } from "../../gym/gymStyles";
 import { selectionFeel } from "../../haptics/haptics";
 import { t } from "../../i18n";
 import type { Language } from "../../i18n/languages";
-import { color, font, MIN_TAP_SIZE, space } from "../../theme/tokens";
-import { Hairline } from "../../ui/Hairline";
+import { color, font, MIN_TAP_SIZE, radius, space } from "../../theme/tokens";
 import { Tap } from "../../ui/Tap";
 import { foodsFor, NutritionSheet, SEARCH_LIMIT } from "../AddFoodSheet";
 import { foodNameIn } from "../foodNames";
@@ -22,6 +21,10 @@ import { MealPhoto } from "./MealPhoto";
 import { showMealPhoto } from "./mealPhotoStore";
 import { dropPhotoReading, usePhotoReading } from "./photoReadingStore";
 import type { PhotoReading } from "./photoReadings";
+import { photoStyles } from "./photoStyles";
+
+/** The side of the round face under a line's ✕, in points. */
+const CROSS_FACE = 28;
 
 /** A line of the list while it is being corrected. */
 export type ListRow = {
@@ -238,12 +241,12 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
           )}
         </ScrollView>
         <Tap
-          style={[gymStyles.button, styles.wide]}
+          style={[gymStyles.button, photoStyles.soft, styles.wide]}
           onPress={() => setAt({ at: "list" })}
           accessibilityRole="button"
           testID="photo-list-search-back"
         >
-          <Text style={gymStyles.buttonText}>{t("Back")}</Text>
+          <Text style={[gymStyles.buttonText, photoStyles.softText]}>{t("Back")}</Text>
         </Tap>
       </View>
     );
@@ -287,49 +290,59 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
           accessibilityLabel={t("Grams")}
           testID="photo-list-grams"
         />
-        <View style={styles.estimate}>
+        <View style={[photoStyles.panel, styles.band]}>
           <Text style={styles.muted}>{t("Estimate")}</Text>
-          <Text style={styles.kcal} testID="photo-list-estimate">
+          <Text style={photoStyles.number} testID="photo-list-estimate">
             {made === null ? "—" : kcalLabel(kcalOf(food, made.grams))}
           </Text>
         </View>
         <View style={gymStyles.row}>
           <Tap
-            style={gymStyles.button}
+            style={[gymStyles.button, photoStyles.soft]}
             onPress={() => setAt({ at: "list" })}
             accessibilityRole="button"
             testID="photo-list-edit-back"
           >
-            <Text style={gymStyles.buttonText}>{t("Back")}</Text>
+            <Text style={[gymStyles.buttonText, photoStyles.softText]}>
+              {t("Back")}
+            </Text>
           </Tap>
           <Tap
-            style={[gymStyles.button, made === null && gymStyles.disabled]}
+            style={[
+              gymStyles.button,
+              gymStyles.primary,
+              made === null && gymStyles.disabled,
+            ]}
             onPress={save}
             disabled={made === null}
             accessibilityRole="button"
             accessibilityState={{ disabled: made === null }}
             testID="photo-list-save"
           >
-            <Text style={gymStyles.buttonText}>{t("Save")}</Text>
+            <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
+              {t("Save")}
+            </Text>
           </Tap>
         </View>
         {id !== null && (
           <View style={styles.links}>
             <Tap
-              style={styles.link}
+              style={photoStyles.chip}
               onPress={() => look(id, "")}
               accessibilityRole="button"
               testID="photo-list-change"
             >
-              <Text style={styles.linkText}>{t("Change food")}</Text>
+              <Text style={photoStyles.chipText}>{t("Change food")}</Text>
             </Tap>
             <Tap
-              style={styles.link}
+              style={[photoStyles.chip, photoStyles.danger]}
               onPress={() => remove(id)}
               accessibilityRole="button"
               testID="photo-list-edit-remove"
             >
-              <Text style={styles.linkText}>{t("Remove")}</Text>
+              <Text style={[photoStyles.chipText, photoStyles.dangerText]}>
+                {t("Remove")}
+              </Text>
             </Tap>
           </View>
         )}
@@ -352,14 +365,16 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
           {t("From your photo")}
         </Text>
       </View>
-      <Text style={styles.text}>
-        {t(
-          "An estimate from a photo: foods and grams can be wrong. Check them before you add.",
-        )}
-      </Text>
-      <Text style={styles.muted}>
-        {t("Don't rely on it for allergies: a photo can't show every ingredient.")}
-      </Text>
+      <View style={photoStyles.panel}>
+        <Text style={styles.text}>
+          {t(
+            "An estimate from a photo: foods and grams can be wrong. Check them before you add.",
+          )}
+        </Text>
+        <Text style={styles.muted}>
+          {t("Don't rely on it for allergies: a photo can't show every ingredient.")}
+        </Text>
+      </View>
       <ScrollView
         style={styles.scroll}
         keyboardShouldPersistTaps="handled"
@@ -376,7 +391,9 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
               accessibilityLabel={`${t("Remove")}, ${name}`}
               testID={`photo-list-remove-${row.id}`}
             >
-              <Text style={styles.crossMark}>✕</Text>
+              <View style={styles.crossFace}>
+                <Text style={styles.crossMark}>✕</Text>
+              </View>
             </Pressable>
           );
           if (food === null) {
@@ -390,13 +407,13 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
                   {t("«{word}» is not in the list.", { word: row.name })}
                 </Text>
                 <Tap
-                  style={styles.link}
+                  style={photoStyles.chip}
                   onPress={() => look(row.id, row.name)}
                   accessibilityRole="button"
                   accessibilityLabel={`${t("Search")}, ${row.name}`}
                   testID={`photo-list-search-${row.id}`}
                 >
-                  <Text style={styles.linkText}>{t("Search")}</Text>
+                  <Text style={photoStyles.chipText}>{t("Search")}</Text>
                 </Tap>
                 {cross}
               </View>
@@ -420,36 +437,37 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
                   {name}
                   <Text style={styles.grams}>{` · ${row.grams} g`}</Text>
                 </Text>
-                <Text style={styles.kcal}>{kcal}</Text>
+                <Text style={photoStyles.number}>{kcal}</Text>
               </Tap>
               {cross}
             </View>
           );
         })}
         <Tap
-          style={styles.link}
+          style={[photoStyles.chip, styles.more]}
           onPress={() => look(null, "")}
           accessibilityRole="button"
           testID="photo-list-add-food"
         >
-          <Text style={styles.linkText}>{t("Add a food")}</Text>
+          <Text style={photoStyles.chipText}>{`+ ${t("Add a food")}`}</Text>
         </Tap>
       </ScrollView>
-      <Hairline />
-      <View style={styles.estimate}>
-        <Text style={styles.muted}>{t("Total (est.)")}</Text>
-        <Text style={styles.kcal} testID="photo-list-total">
+      <View style={[photoStyles.panel, styles.band]}>
+        <Text style={styles.text}>{t("Total (est.)")}</Text>
+        <Text style={[photoStyles.number, styles.total]} testID="photo-list-total">
           {kcalLabel(total)}
         </Text>
       </View>
       <View style={gymStyles.row}>
         <Tap
-          style={gymStyles.button}
+          style={[gymStyles.button, photoStyles.soft]}
           onPress={onCancel}
           accessibilityRole="button"
           testID="photo-list-cancel"
         >
-          <Text style={gymStyles.buttonText}>{t("Cancel")}</Text>
+          <Text style={[gymStyles.buttonText, photoStyles.softText]}>
+            {t("Cancel")}
+          </Text>
         </Tap>
         <Tap
           style={[
@@ -528,38 +546,42 @@ const styles = StyleSheet.create({
   grams: {
     color: color.textMuted,
   },
-  kcal: {
-    ...font.body,
-    color: color.text,
-  },
   cross: {
     width: MIN_TAP_SIZE,
     height: MIN_TAP_SIZE,
     alignItems: "flex-end",
     justifyContent: "center",
   },
-  crossMark: {
-    ...font.body,
-    color: color.textMuted,
+  // The mark sits on a small round face, so it reads as something to touch.
+  crossFace: {
+    width: CROSS_FACE,
+    height: CROSS_FACE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: color.surfaceRaised,
   },
-  estimate: {
+  crossMark: {
+    ...font.small,
+    color: color.text,
+  },
+  // A label and its number on the feature's veil: the estimate, the total.
+  band: {
     flexDirection: "row",
-    alignItems: "baseline",
+    alignItems: "center",
     justifyContent: "space-between",
+  },
+  total: {
+    ...font.heading,
+  },
+  more: {
+    marginTop: space.sm,
+    marginBottom: space.sm,
   },
   links: {
     flexDirection: "row",
     flexWrap: "wrap",
-    columnGap: space.lg,
-  },
-  link: {
-    minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
-  },
-  linkText: {
-    ...font.body,
-    color: color.text,
-    textDecorationLine: "underline",
+    gap: space.sm,
   },
   none: {
     ...font.body,

@@ -300,7 +300,6 @@ export function DiaryView({ today, now, onLogIn }: Props) {
           beside={
             FOOD_PHOTO_ON && (
               <FoodPhotoLink
-                place="card"
                 onPress={() => show({ meal, index: null, photo: true })}
                 testID={`meal-${meal}-photo-add`}
                 of={mealTitle(meal)}

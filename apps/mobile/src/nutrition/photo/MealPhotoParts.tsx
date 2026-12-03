@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../../gym/gymStyles";
 import { t } from "../../i18n";
@@ -15,6 +15,7 @@ import {
   watchPhotoReading,
 } from "./photoReadingStore";
 import type { PhotoReading } from "./photoReadings";
+import { photoLook, photoStyles } from "./photoStyles";
 
 type Props = {
   day: LocalDay;
@@ -34,11 +35,16 @@ type Line = {
   check?: boolean;
   again?: boolean;
   search?: boolean;
+  /** Still being read: the spinner turns beside the words. */
+  busy?: boolean;
+  /** It went wrong, or found nothing: the warning's veil. */
+  wrong?: boolean;
 };
 
 function lineOf(reading: PhotoReading): Line {
   if (reading.state === "waiting") {
     return {
+      busy: true,
       text: t("Reading your photo…"),
       small: t(
         "This usually takes a minute or two. You can keep using MuW: the list will be here when it's ready.",
@@ -51,6 +57,7 @@ function lineOf(reading: PhotoReading): Line {
       : {
           text: t("No food found in this photo. Search for it instead."),
           search: true,
+          wrong: true,
         };
   }
   return {
@@ -62,6 +69,7 @@ function lineOf(reading: PhotoReading): Line {
         : t("The photo could not be read. Try again, or search for the food."),
     again: true,
     search: true,
+    wrong: true,
   };
 }
 
@@ -70,7 +78,9 @@ function lineOf(reading: PhotoReading): Line {
  * line of the photo being read, which turns into «Your photo has been
  * read.» with «Check the list» (the user's choice of 2026-12-03 on the
  * wait), and the photos whose list went to the diary, small beside the
- * meal.
+ * meal. The line is a panel in the feature's green (photoStyles.ts), in
+ * the warning's veil when the reading went wrong; its main button is the
+ * yellow one.
  *
  * While the photo is read there is no «Cancel»: the server has no way to
  * stop a reading. A reading that ended badly leaves with either of its
@@ -92,7 +102,10 @@ export function MealPhotoParts({ day, meal, onCheck, onSearch, onRetry }: Props)
   return (
     <View style={styles.parts} testID={`meal-${meal}-photo`}>
       {here !== null && line !== null && (
-        <View style={styles.reading} testID="photo-reading">
+        <View
+          style={[photoStyles.panel, line.wrong && photoStyles.panelWarn]}
+          testID="photo-reading"
+        >
           <View style={styles.row}>
             <MealPhoto
               name={here.photo}
@@ -101,13 +114,16 @@ export function MealPhotoParts({ day, meal, onCheck, onSearch, onRetry }: Props)
               }
             />
             <View style={styles.words}>
-              <Text
-                style={styles.text}
-                accessibilityLiveRegion="polite"
-                testID="photo-reading-text"
-              >
-                {line.text}
-              </Text>
+              <View style={styles.saying}>
+                {line.busy && <ActivityIndicator color={photoLook.colour} />}
+                <Text
+                  style={[styles.text, styles.grow]}
+                  accessibilityLiveRegion="polite"
+                  testID="photo-reading-text"
+                >
+                  {line.text}
+                </Text>
+              </View>
               {line.small !== undefined && (
                 <Text style={styles.small}>{line.small}</Text>
               )}
@@ -117,7 +133,10 @@ export function MealPhotoParts({ day, meal, onCheck, onSearch, onRetry }: Props)
             <View style={gymStyles.row}>
               {line.search && (
                 <Tap
-                  style={gymStyles.button}
+                  style={[
+                    gymStyles.button,
+                    line.again ? photoStyles.soft : gymStyles.primary,
+                  ]}
                   onPress={() => {
                     dropPhotoReading(false);
                     onSearch();
@@ -125,12 +144,19 @@ export function MealPhotoParts({ day, meal, onCheck, onSearch, onRetry }: Props)
                   accessibilityRole="button"
                   testID="photo-reading-search"
                 >
-                  <Text style={gymStyles.buttonText}>{t("Search for a food")}</Text>
+                  <Text
+                    style={[
+                      gymStyles.buttonText,
+                      line.again ? photoStyles.softText : gymStyles.primaryText,
+                    ]}
+                  >
+                    {t("Search for a food")}
+                  </Text>
                 </Tap>
               )}
               {line.again && (
                 <Tap
-                  style={gymStyles.button}
+                  style={[gymStyles.button, gymStyles.primary]}
                   onPress={() => {
                     dropPhotoReading(false);
                     onRetry();
@@ -138,12 +164,14 @@ export function MealPhotoParts({ day, meal, onCheck, onSearch, onRetry }: Props)
                   accessibilityRole="button"
                   testID="photo-reading-again"
                 >
-                  <Text style={gymStyles.buttonText}>{t("Try again")}</Text>
+                  <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
+                    {t("Try again")}
+                  </Text>
                 </Tap>
               )}
               {line.check && (
                 <Tap
-                  style={[gymStyles.button, gymStyles.primary, styles.one]}
+                  style={[gymStyles.button, gymStyles.primary]}
                   onPress={onCheck}
                   accessibilityRole="button"
                   testID="photo-reading-check"
@@ -173,9 +201,6 @@ const styles = StyleSheet.create({
     gap: space.sm,
     paddingBottom: space.sm,
   },
-  reading: {
-    gap: space.sm,
-  },
   row: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -185,6 +210,14 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: space.xs,
   },
+  saying: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  grow: {
+    flex: 1,
+  },
   text: {
     ...font.body,
     color: color.text,
@@ -192,10 +225,6 @@ const styles = StyleSheet.create({
   small: {
     ...font.small,
     color: color.textMuted,
-  },
-  // A single button does not stretch over the whole card.
-  one: {
-    flex: 0,
   },
   photos: {
     flexDirection: "row",

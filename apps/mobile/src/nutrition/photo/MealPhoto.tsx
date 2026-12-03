@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { gymStyles } from "../../gym/gymStyles";
 import { t } from "../../i18n";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../../theme/tokens";
 import { Tap } from "../../ui/Tap";
 import { NutritionSheet } from "../AddFoodSheet";
 import { mealPhotoUri } from "./mealPhotos";
+import { photoLook, photoStyles } from "./photoStyles";
 
 /** The side of the little photo beside a meal, in points. */
-export const MEAL_PHOTO_SIDE = MIN_TAP_SIZE;
+export const MEAL_PHOTO_SIDE = 56;
 
 type Props = {
   /** The photo's file (mealPhotos.ts). */
@@ -83,7 +85,7 @@ export function MealPhoto({ name, onRemove }: Props) {
           accessibilityIgnoresInvertColors
         />
         <Tap
-          style={styles.link}
+          style={[gymStyles.button, photoStyles.danger, styles.remove]}
           onPress={() => {
             setOpen(false);
             onRemove();
@@ -91,7 +93,9 @@ export function MealPhoto({ name, onRemove }: Props) {
           accessibilityRole="button"
           testID="meal-photo-remove"
         >
-          <Text style={styles.linkText}>{t("Remove photo")}</Text>
+          <Text style={[gymStyles.buttonText, photoStyles.dangerText]}>
+            {t("Remove photo")}
+          </Text>
         </Tap>
       </NutritionSheet>
     </>
@@ -103,6 +107,9 @@ const styles = StyleSheet.create({
     width: MEAL_PHOTO_SIDE,
     height: MEAL_PHOTO_SIDE,
     borderRadius: radius.md,
+    // The feature's green round the photo: it is what the list came from.
+    borderWidth: 2,
+    borderColor: photoLook.colour,
     backgroundColor: color.surfaceRaised,
   },
   head: {
@@ -133,14 +140,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: color.surfaceRaised,
   },
-  link: {
-    minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
-    alignSelf: "flex-start",
-  },
-  linkText: {
-    ...font.body,
-    color: color.text,
-    textDecorationLine: "underline",
+  // One button under the photo: as wide as the sheet, no taller than a button.
+  remove: {
+    flex: 0,
+    marginTop: space.sm,
   },
 });

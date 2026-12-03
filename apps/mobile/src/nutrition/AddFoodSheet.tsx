@@ -313,7 +313,6 @@ function Body({
       {/* While nothing is typed: who types is looking for a food by name. */}
       {withPhoto && query === "" && (
         <FoodPhotoLink
-          place="sheet"
           onPress={() => setStep({ at: "photo" })}
           testID="add-food-photo"
         />

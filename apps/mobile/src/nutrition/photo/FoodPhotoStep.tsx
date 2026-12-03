@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../../gym/gymStyles";
 import { t } from "../../i18n";
-import { color, font, space } from "../../theme/tokens";
+import { color, font, radius, space } from "../../theme/tokens";
+import { IconSquare } from "../../ui/IconSquare";
 import { Tap } from "../../ui/Tap";
 import type { LocalDay } from "../localDay";
 import type { Meal } from "../plan";
 import { canSendPhotos, sendMealPhoto } from "./photoReadingStore";
+import { PHOTO_SIGN, photoLook, photoStyles } from "./photoStyles";
 import { pickFoodPhoto } from "./pickFoodPhoto";
 
 type Props = {
@@ -73,27 +75,46 @@ export function FoodPhotoStep({
     }
   }
 
+  // The same head in every state: the camera on the feature's veil, and
+  // the name of what this is.
+  const head = (
+    <View style={styles.head}>
+      <IconSquare colour={photoLook.colour} size={PHOTO_SIGN}>
+        <Text style={photoStyles.signLarge}>📷</Text>
+      </IconSquare>
+      <Text style={[styles.title, styles.grow]} accessibilityRole="header">
+        {t("Add from a photo")}
+      </Text>
+    </View>
+  );
+
   if (!signedIn) {
     return (
       <View style={styles.step} testID="food-photo-step">
-        <Text style={styles.title} accessibilityRole="header">
-          {t("Add from a photo")}
-        </Text>
+        {head}
         <Text style={styles.text} testID="food-photo-log-in-text">
           {t("Log in to add food from a photo.")}
         </Text>
         <View style={gymStyles.row}>
-          <Tap style={gymStyles.button} onPress={onSearch} accessibilityRole="button">
-            <Text style={gymStyles.buttonText}>{t("Cancel")}</Text>
+          <Tap
+            style={[gymStyles.button, photoStyles.soft]}
+            onPress={onSearch}
+            accessibilityRole="button"
+          >
+            <Text style={[gymStyles.buttonText, photoStyles.softText]}>
+              {t("Cancel")}
+            </Text>
           </Tap>
           {onLogIn !== undefined && (
             <Tap
-              style={gymStyles.button}
+              style={[gymStyles.button, gymStyles.primary]}
               onPress={onLogIn}
               accessibilityRole="button"
               testID="food-photo-log-in"
             >
-              <Text style={gymStyles.buttonText}>{t("Log in")}</Text>
+              <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
+                {t("Log in")}
+              </Text>
             </Tap>
           )}
         </View>
@@ -104,31 +125,43 @@ export function FoodPhotoStep({
   if (at === "day_limit" || at === "failed") {
     return (
       <View style={styles.step} testID="food-photo-step">
-        <Text style={styles.title} accessibilityRole="header">
-          {t("Add from a photo")}
-        </Text>
-        <Text style={styles.text} testID="food-photo-problem">
-          {at === "day_limit"
-            ? t("You've used today's 10 photos. Search for the food instead.")
-            : t("The photo could not be read. Try again, or search for the food.")}
-        </Text>
+        {head}
+        <View style={[photoStyles.panel, photoStyles.panelWarn]}>
+          <Text style={styles.text} testID="food-photo-problem">
+            {at === "day_limit"
+              ? t("You've used today's 10 photos. Search for the food instead.")
+              : t("The photo could not be read. Try again, or search for the food.")}
+          </Text>
+        </View>
         <View style={gymStyles.row}>
           <Tap
-            style={gymStyles.button}
+            style={[
+              gymStyles.button,
+              at === "failed" ? photoStyles.soft : gymStyles.primary,
+            ]}
             onPress={onSearch}
             accessibilityRole="button"
             testID="food-photo-search"
           >
-            <Text style={gymStyles.buttonText}>{t("Search for a food")}</Text>
+            <Text
+              style={[
+                gymStyles.buttonText,
+                at === "failed" ? photoStyles.softText : gymStyles.primaryText,
+              ]}
+            >
+              {t("Search for a food")}
+            </Text>
           </Tap>
           {at === "failed" && (
             <Tap
-              style={gymStyles.button}
+              style={[gymStyles.button, gymStyles.primary]}
               onPress={() => setAt("start")}
               accessibilityRole="button"
               testID="food-photo-again"
             >
-              <Text style={gymStyles.buttonText}>{t("Try again")}</Text>
+              <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
+                {t("Try again")}
+              </Text>
             </Tap>
           )}
         </View>
@@ -139,32 +172,35 @@ export function FoodPhotoStep({
   const busy = at === "busy";
   return (
     <View style={styles.step} testID="food-photo-step">
-      <Text style={styles.title} accessibilityRole="header">
-        {t("Add from a photo")}
-      </Text>
+      {head}
       <Text style={styles.text}>
         {t(
           "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.",
         )}
       </Text>
       {busy && (
-        <Text
-          style={styles.muted}
-          accessibilityLiveRegion="polite"
-          testID="food-photo-busy"
-        >
-          {t("Reading your photo…")}
-        </Text>
+        <View style={styles.busy}>
+          <ActivityIndicator color={photoLook.colour} />
+          <Text
+            style={styles.muted}
+            accessibilityLiveRegion="polite"
+            testID="food-photo-busy"
+          >
+            {t("Reading your photo…")}
+          </Text>
+        </View>
       )}
       <View style={gymStyles.row}>
         <Tap
-          style={[gymStyles.button, busy && gymStyles.disabled]}
+          style={[gymStyles.button, photoStyles.soft, busy && gymStyles.disabled]}
           onPress={onSearch}
           disabled={busy}
           accessibilityRole="button"
           accessibilityState={{ disabled: busy }}
         >
-          <Text style={gymStyles.buttonText}>{t("Cancel")}</Text>
+          <Text style={[gymStyles.buttonText, photoStyles.softText]}>
+            {t("Cancel")}
+          </Text>
         </Tap>
         <Tap
           style={[gymStyles.button, gymStyles.primary, busy && gymStyles.disabled]}
@@ -179,7 +215,9 @@ export function FoodPhotoStep({
           </Text>
         </Tap>
       </View>
-      <Text style={styles.muted}>{t("10 photos a day.")}</Text>
+      <View style={styles.limit}>
+        <Text style={styles.limitText}>{t("10 photos a day.")}</Text>
+      </View>
     </View>
   );
 }
@@ -187,11 +225,36 @@ export function FoodPhotoStep({
 const styles = StyleSheet.create({
   step: {
     flexShrink: 1,
-    gap: space.sm,
+    gap: space.md,
+  },
+  head: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
   },
   title: {
     ...font.heading,
     color: color.text,
+  },
+  grow: {
+    flex: 1,
+  },
+  busy: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  // The day's limit: a small label in the feature's colour, not a button.
+  limit: {
+    alignSelf: "flex-start",
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
+    backgroundColor: photoLook.veil,
+  },
+  limitText: {
+    ...font.small,
+    color: photoLook.ink,
   },
   text: {
     ...font.body,

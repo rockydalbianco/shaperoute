@@ -99,9 +99,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`
 - **TASK-489 — «Alimentazione»: diario dei pasti e bilancio delle calorie** ·
-  ADR-0397; A1–L e la privacy in `main`, spente (`NUTRITION_ON`).
-  Accensione senza Salute né lettore di codici: bozza #1849, aspetta il sì
-  dell'utente. M («Fotografa il cibo») in una sessione sua: misura del
+  ADR-0397; A1–L in `main`; **accesa** il 2026-12-02 (#1849), senza Salute
+  né lettore di codici: restano l'aggiornamento (Coordinatore) e la prova
+  sul telefono. M («Fotografa il cibo») in una sessione sua: misura del
   modello. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
 - **TASK-513 — «Longevity»: cinquanta storie animate** · ADR-0407; parte 0
   chiusa il 2026-11-24, nessun codice; il codice in una sessione sua.

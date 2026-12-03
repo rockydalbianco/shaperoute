@@ -1171,6 +1171,37 @@ sempre, 4 thread, 480 s e 10 minuti.
 - **Lo swap** non è in questa PR: è una proposta del Coordinatore
   all'utente.
 
+**Aggiunta di M3c (2026-12-03, PR #1906)**: la notifica «Your food list is
+ready.». **Scelte di prodotto dell'utente** (2026-12-03, «No a entrambe»):
+solo push, mai nella campanella; niente notifica per una lista vuota o una
+lettura fallita. Il resto deciso dall'agente su delega dell'utente.
+
+- **Un tipo di push nuovo, `food_list_ready`, in `OWN_KINDS`**: chi riceve
+  è anche chi «ha agito», come per una forma del gioco. Così passa dallo
+  stesso `Pusher` di tutte le altre: stesso interruttore «Push
+  notifications», stessi telefoni, stessa pulizia dei token morti. Nessun
+  interruttore suo nelle Impostazioni.
+- **La chiave dell'evento è l'`id` della lettura**: una lista, una push,
+  anche con dieci foto in un giorno (senza chiave il `Pusher` ne manderebbe
+  una al giorno).
+- **Nei dati solo `{"kind"}`, senza l'`id` della lettura**: quello che va
+  al telefono passa dai server di Expo, Apple e Google, e l'`id` dopo
+  mezz'ora non porta più a niente. La lista la ritrova l'app nel diario,
+  dalla lettura in corso che tiene sul telefono.
+- **`food_photos.py` non conosce il `Pusher`**: la fila ha una funzione
+  `ready(account, lettura)` e `install_food_photos` la collega a
+  `app.state.pusher`. I test della fila restano senza database, e un
+  avviso che fallisce non tocca la lettura (nel log solo il tipo
+  dell'errore).
+- **Fuori da `BELL_KINDS` con una riga in `notification_list.py`**, come i
+  messaggi: è l'unico posto che decide cosa entra nella campanella.
+- **Nell'app una porta, `nutritionDoor.ts`, senza chi ascolta**: `App.tsx`
+  è di un altro task. La push toccata oggi apre MuW dov'era; quando
+  `App.tsx` ascolterà la porta mostrerà «Nutrition», senza altre modifiche
+  alle notifiche.
+- **Test nuovi in un file nuovo** (`test_food_list_push.py`) invece che in
+  `test_push.py`, che è di tutti.
+
 ## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
 
 **Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto

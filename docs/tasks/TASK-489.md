@@ -1700,6 +1700,26 @@ thread; 300 s al massimo; lista tenuta 30 minuti; nel compose un tetto di
   caricamento dal disco, e se Ollama ferma il calcolo allo scadere del
   tempo.
 
+**Esito di M3c (2026-12-03; PR #1906, aggiunta alla precisazione 11)**. La
+notifica a lettura finita, con le due scelte dell'utente («No a entrambe»):
+**solo push**, mai nella campanella, e **solo per una lista con almeno un
+cibo**; lista vuota e lettura fallita non avvisano nessuno.
+
+- **Server**: tipo `food_list_ready` in `push.py` (in `OWN_KINDS`, testi
+  approvati nelle cinque lingue), fuori da `BELL_KINDS` e dall'email delle
+  notizie; `food_photos.py` avvisa una volta per lettura, e se l'avviso
+  fallisce la lettura resta `done`. Il testo non nomina i cibi e i dati
+  sono solo `{"kind": "food_list_ready"}`. Segue «Push notifications».
+  Nessuna migrazione, nessuna variabile, nessuna dipendenza.
+- **App**: la push toccata chiede «Nutrition» da `nutritionDoor.ts`
+  (nuovo). **`App.tsx` non è toccato** (è di TASK-531 B3): finché non
+  ascolta la porta, la push apre MuW dov'era.
+- **Resta**: la riga in `App.tsx` che ascolta `useAskedNutrition()` e
+  chiama `showPage("nutrition")` poi `nutritionShown()`, a turno dal
+  Coordinatore; il passo server per portare l'immagine nuova; in M4 la
+  frase di privacy sulla push (passa da Expo, Apple e Google: mai cibi né
+  foto). Finché il modello non è acceso non parte nessuna push.
+
 **Le parti**, una PR per parte, ognuna con la lista dei file al
 Coordinatore prima di partire:
 
@@ -1710,9 +1730,9 @@ Coordinatore prima di partire:
 | M2 | **Fatta il 2026-12-02** (#1872): il provider e i due indirizzi dell'API, spenti senza modello | `services/ai`, `services/api`, solo file nuovi più il montaggio |
 | M2s | **Fatta il 2026-12-03** (passo 35b): 63 s a foto a 4 thread, 119 s a 2; memoria stretta col modello caricato | **passo server col sì dell'utente**, scritto dal Coordinatore |
 | M3a | **Fatta il 2026-12-03** (#1878): contratto, abbinamento dei cibi, foto ridotta, foto del pasto e lettura in corso sul telefono, senza schermate, spenta (`FOOD_PHOTO_ON`) | app, solo file nuovi in `nutrition/photo/` |
-| M2b | **In PR il 2026-12-03** (#1891): i freni dopo la misura (memoria, 2 thread, 300 s, 30 minuti), il tetto a Ollama nel compose | `services/ai`, `services/api`, `deploy/compose.yaml`; niente installato |
-| M3b | **In PR il 2026-12-03** (#1884): le schermate, col modo d'attesa B, rese più semplici su richiesta dell'utente; aspetta il suo sì sulle seconde foto | app; foto dal simulatore all'utente |
-| M3c | La notifica a lettura finita (scelta «C» dell'utente): solo push, niente campanella, solo con almeno un cibo («No a entrambe», 2026-12-03) | server e app; dopo la merge di M3b |
+| M2b | **Fatta il 2026-12-03** (#1891): i freni dopo la misura (memoria, 2 thread, 300 s, 30 minuti), il tetto a Ollama nel compose | `services/ai`, `services/api`, `deploy/compose.yaml`; niente installato |
+| M3b | **Fatta il 2026-12-03** (#1884): le schermate, col modo d'attesa B, rese più semplici e poi più colorate su richiesta dell'utente, col suo sì sulle terze foto | app; foto dal simulatore all'utente |
+| M3c | **In PR il 2026-12-03** (#1906): la notifica a lettura finita (scelta «C» dell'utente): solo push, niente campanella, solo con almeno un cibo («No a entrambe»); resta la riga in `App.tsx`, a turno | server e app |
 | M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
 | M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |
 | M6 | «Take a photo» e il testo del permesso della fotocamera | **build nativa**, insieme a G2 |

@@ -839,6 +839,8 @@ export const IT: Table = {
   "Your day": "La tua giornata",
   "White: where you skied.": "Bianco: dove hai sciato.",
   "Skied: {distance}": "Sciati: {distance}",
+  // The word under the ring of a day of skiing (TASK-523 part G2).
+  Skied: "Sciati",
   Descents: "Discese",
   Vertical: "Dislivello",
   "Top speed": "Vel. max",

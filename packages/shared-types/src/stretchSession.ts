@@ -1,9 +1,14 @@
 /**
  * A stretching session (TASK-475, ADR-0386, docs/API.md «Stretching»): a run
  * of the activity `stretching` saved without a track, the routine it
- * followed in place of a line. Mirrors
+ * followed in place of a line. A yoga session (TASK-531 part B, ADR-0426)
+ * is the same, saved as `yoga`. Mirrors
  * services/api/shaperoute_api/stretch_sessions.py.
  */
+
+/** What a session is saved as (stretch_sessions.py `SessionActivity`). */
+export const STRETCH_SESSION_ACTIVITIES = ["stretching", "yoga"] as const;
+export type StretchSessionActivity = (typeof STRETCH_SESSION_ACTIVITIES)[number];
 
 /** The minutes a routine may be chosen in: 3, 5 or 10 today. */
 export const STRETCH_MINUTES_MAX = 60;
@@ -28,6 +33,10 @@ export interface StretchSessionRequest {
   routine: string;
   minutes: number;
   exercises: number;
+  /** `stretching` when missing, as every app before TASK-531 sends it. An
+   * API without migration 0096 refuses the field (422): only a yoga session
+   * says it. */
+  activity?: StretchSessionActivity;
 }
 
 /** The session as saved: 201 the first time, then 200 with it unchanged.
@@ -39,6 +48,9 @@ export interface StretchSession {
   routine: string;
   minutes: number;
   exercises: number;
+  /** What it was saved as; missing from an API of before TASK-531 part B1,
+   * where every session is of `stretching`. */
+  activity?: StretchSessionActivity;
 }
 
 /** GET /drawings/{id}/stretch: what the post of a session shows besides the

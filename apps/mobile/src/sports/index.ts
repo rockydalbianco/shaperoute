@@ -23,6 +23,7 @@ import { WALKING } from "./walking";
 import { WHEELCHAIR } from "./wheelchair";
 import { WINDSURFING } from "./windsurfing";
 import { XC_SKIING } from "./xc_skiing";
+import { YOGA } from "./yoga";
 
 export type { Energy, InUnits, MetBand, Network, SportProfile } from "./base";
 
@@ -53,6 +54,7 @@ export const SPORT_PROFILES: readonly SportProfile[] = [
   SURFING,
   GYM,
   STRETCHING,
+  YOGA,
 ];
 
 /** The activity a request without one is: its request keeps no field. */

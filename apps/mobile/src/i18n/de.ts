@@ -4409,4 +4409,7 @@ export const DE: Table = {
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Deine Tour",
   "White: your track.": "Weiß: deine Spur.",
+
+  // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)
+  Yoga: "Yoga",
 };

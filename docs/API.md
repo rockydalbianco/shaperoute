@@ -4349,10 +4349,28 @@ del 2026-11-10).
   somme dei loro tratti (`ski-season.json`): `days`, `days_with_parts`,
   `skied_m` e `vertical_m` delle discese, `descents`, `lifts`, `top_mps`,
   `moving_s`. Una giornata senza tratti conta solo in `days`. `422` se `to`
-  viene prima di `from`, o per più di 400 giorni.
-- **Il codice:** `ski_day_parts.py`, `ski_days.py`, `ski_season.py`; tipi
-  in `packages/shared-types/src/skiDays.ts` (`SkiDayPart`,
-  `SkiDayWithParts`) e `skiSeason.ts`.
+  viene prima di `from`, o per più di 400 giorni. Da TASK-549 parte A
+  (ADR-0433) anche `resorts`, le stazioni delle giornate per la mappa «dove
+  hai sciato»: `id`, `name`, `lat`, `lon` del centro, `days` e `vertical_m`
+  (dalle giornate coi tratti), prima quella con più giornate, poi con più
+  metri in discesa, poi per nome. Una giornata senza stazione conta nelle
+  somme e in nessuna stazione. Un'app di prima legge oltre.
+- **`GET /me/ski-days?from=YYYY-MM-DD&to=YYYY-MM-DD`**, con il token
+  (TASK-549 parte A): le proprie giornate di sci iniziate fra i due giorni,
+  la più recente prima, pubblicate o no, al più 400
+  (`ski-season-days.json`). Ognuna con `key`, `started_at`, `distance_m`,
+  `duration_s`, `place`, `resort` (`id`, `name`) e `snow` (null quando non
+  scelti), `has_parts` e le somme dei suoi tratti (`vertical_m`, `skied_m`,
+  `descents`, `lifts`, `top_mps`, `moving_s`: 0 e null senza tratti), e
+  `post`: null senza post, altrimenti `id`, `visibility` (`only_me`: non
+  pubblicata), le prime 3 foto nell'ordine del post (`photos`, come quelle
+  di un disegno) e `photo_count`. Le foto il server le tiene solo mentre
+  altri vedono il post: una giornata che vede solo chi l'ha fatta non ne
+  ha. Stessi `401` e `422` della stagione.
+- **Il codice:** `ski_day_parts.py`, `ski_days.py`, `ski_season.py`,
+  `ski_season_days.py`; tipi in `packages/shared-types/src/skiDays.ts`
+  (`SkiDayPart`, `SkiDayWithParts`) e `skiSeason.ts` (`SkiSeason`,
+  `SkiSeasonResort`, `SkiSeasonDays`).
 
 ### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
 

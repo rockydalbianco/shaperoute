@@ -5,10 +5,12 @@ paddling, separated by commas: `swimming`, `hiking`, `mountain_biking`,
 `inline_skating`, `snowshoeing` (TASK-413), `wheelchair` (TASK-414),
 `walking`, `gravel_biking`, `skiing`, `xc_skiing`, `ski_touring` (TASK-415),
 `paragliding` (TASK-305 parts R), `alpinism` (TASK-463), `sailing`,
-`windsurfing`, `kitesurfing`, `surfing` (TASK-533), `gym`,
+`windsurfing`, `kitesurfing`, `surfing` (TASK-533), `gym`, `stretching`
+(TASK-475), `yoga` (TASK-531),
 `trackless` for a run or a drawing without a track (TASK-385): a workout at
-the gym, which has none, needs both; and `pool` for a swim in a pool
-(TASK-400), which needs `swimming`, `trackless` and `pool`; and `photos`
+the gym, a stretching or a yoga session, which have none, need both; and
+`pool` for a swim in a pool (TASK-400), which needs `swimming`, `trackless`
+and `pool`; and `photos`
 for a post of photos only, a drawing without a run (TASK-312 part C,
 photo_posts.py), which has no activity. A request
 without it comes from a build of before, which reads those three only, each
@@ -65,6 +67,8 @@ NEWER_ACTIVITIES: tuple[str, ...] = (
     "gym",
     # A stretching session (TASK-475): shown only with `trackless` too.
     "stretching",
+    # A yoga session (TASK-531): shown only with `trackless` too.
+    "yoga",
 )
 TRACKLESS = "trackless"
 # A swim in a pool (TASK-400, ADR-0334): a run of swimming without a track.

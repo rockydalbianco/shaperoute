@@ -3702,6 +3702,16 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   nel Feed, `404` sul dettaglio e su `/stretch`.
 - Nessun punteggio di forma, nessun record, nessun luogo, niente Strava
   (una corsa senza traccia non si manda). Test in `test_stretching_api.py`.
+- **Una sessione di yoga** (TASK-531 parte B1, ADR-0426, migrazione
+  `0096`) si salva con lo stesso `PUT`: la richiesta porta `activity`
+  `"yoga"` e la corsa è dell'attività `yoga`, senza traccia, con la pratica
+  fatta in `routine`. Senza `activity` è una sessione di stretching, come la
+  mandano le app di prima; ogni altro valore è `422`. La risposta
+  (`StretchSession`) porta sempre `activity`: `stretching` o `yoga`. Mandata
+  di nuovo, anche con un'altra `activity`, resta com'era. La legge solo
+  un'app che dice `yoga` **e** `trackless` in `X-MuW-Reads`: quelle di oggi
+  no. Nessuna uscita di gruppo, nessun record, niente Strava. Il contratto
+  (`shared-types`) la prende con la parte B2. Test in `test_yoga_api.py`.
 
 ### Sleep (TASK-467 parti B1, B1b ed E, ADR-0380)
 

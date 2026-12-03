@@ -32,6 +32,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import in_the_contract
 
 from shaperoute_api.activities import RECORD_ACTIVITIES, RunActivity
 from shaperoute_api.activity_graphs import check_supported
@@ -72,7 +73,8 @@ def test_a_day_of_alpinism_is_recorded_without_a_shape_after_a_flight() -> None:
 
 def test_the_contract_has_it_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
-    assert run_activities["run_activities"] == list(get_args(RunActivity))
+    # But yoga, on the server before the contract (TASK-531 part B1).
+    assert run_activities["run_activities"] == in_the_contract(get_args(RunActivity))
     assert run_activities["record_activities"] == list(RECORD_ACTIVITIES)
     reads = json.loads((CONTRACT / "reads.json").read_text())
     assert CLIMB in reads["kinds"]
@@ -223,6 +225,13 @@ def test_the_migration_adds_alpinism_to_runs_only_and_keeps_the_rest(
     assert after == expected
     # Every activity of a run is let in once all migrations up to this one
     # ran, but the ones of a later migration: stretching (TASK-475), the
-    # water sports (TASK-533).
-    later = {"stretching", "sailing", "windsurfing", "kitesurfing", "surfing"}
+    # water sports (TASK-533), yoga (TASK-531).
+    later = {
+        "stretching",
+        "sailing",
+        "windsurfing",
+        "kitesurfing",
+        "surfing",
+        "yoga",
+    }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

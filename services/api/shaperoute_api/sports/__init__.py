@@ -29,6 +29,7 @@ from shaperoute_api.sports import (
     wheelchair,
     windsurfing,
     xc_skiing,
+    yoga,
 )
 from shaperoute_api.sports.base import ApiSport
 
@@ -55,5 +56,6 @@ API_SPORTS: tuple[ApiSport, ...] = (
     surfing.SPORT,
     gym.SPORT,
     stretching.SPORT,
+    yoga.SPORT,
 )
 SPORTS_BY_ACTIVITY: dict[str, ApiSport] = {s.activity: s for s in API_SPORTS}

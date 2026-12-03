@@ -36,6 +36,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -90,9 +91,10 @@ def test_the_contract_has_them_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
     contract = json.loads((CONTRACT / "contract.json").read_text())
-    assert list(get_args(RunActivity)) == run_activities["run_activities"]
+    # But yoga, on the server before the contract (TASK-531 part B1).
+    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
     assert list(RECORD_ACTIVITIES) == run_activities["record_activities"]
-    assert list(KINDS) == reads["kinds"]
+    assert in_the_contract(KINDS) == reads["kinds"]
     for sport in WATER:
         # The contract of the routes keeps only what is drawn: no line there.
         assert sport not in contract["activities"]
@@ -287,6 +289,7 @@ def test_the_migration_adds_them_to_runs_and_group_runs_and_keeps_the_rest(
             == track_check
         )
     # Every activity of a run is let in once all migrations up to this one
-    # ran, and every sport of an outing without a route in a group run.
-    assert set(get_args(RunActivity)) <= set(after["runs_activity_check"])
+    # ran, but the one of a later migration, yoga (TASK-531), and every
+    # sport of an outing without a route in a group run.
+    assert set(get_args(RunActivity)) - {"yoga"} <= set(after["runs_activity_check"])
     assert set(OUTING_SPORTS) <= set(after["group_runs_activity_check"])

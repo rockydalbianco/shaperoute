@@ -29,6 +29,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import in_the_contract
 
 from shaperoute_api.activities import RECORD_ACTIVITIES, RunActivity
 from shaperoute_api.activity_graphs import check_supported
@@ -67,7 +68,8 @@ def test_ski_touring_is_recorded_without_a_shape_after_the_snow() -> None:
     assert order.index(TOURING) == order.index("xc_skiing") + 1
     assert order.index("paragliding") == order.index(TOURING) + 1
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
-    assert run_activities["run_activities"] == order
+    # But yoga, on the server before the contract (TASK-531 part B1).
+    assert run_activities["run_activities"] == in_the_contract(order)
     assert run_activities["record_activities"] == list(RECORD_ACTIVITIES)
     # The contract of the routes keeps only what is drawn: no line there.
     contract = json.loads((CONTRACT / "contract.json").read_text())
@@ -221,7 +223,7 @@ def test_the_migration_adds_ski_touring_to_runs_only_and_keeps_the_rest(
     # (0069, TASK-305 parts R), a wheelchair (0071, TASK-414), alpinism
     # (TASK-463).
     # And stretching (TASK-475).
-    # And the water sports (TASK-533).
+    # And the water sports (TASK-533), and yoga (TASK-531).
     later = {
         "snowshoeing",
         "paragliding",
@@ -232,5 +234,6 @@ def test_the_migration_adds_ski_touring_to_runs_only_and_keeps_the_rest(
         "windsurfing",
         "kitesurfing",
         "surfing",
+        "yoga",
     }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

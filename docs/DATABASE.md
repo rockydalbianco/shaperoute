@@ -1642,6 +1642,27 @@ Coordinatore). **Gli sport d'acqua**:
   vincoli nuovi, con le due tabelle bloccate per quel tempo (misura su
   righe finte in `tasks/TASK-533.md`). Test in `test_water_sports_api.py`.
 
+Migrazione `0096_yoga.sql` (TASK-531 parte B1, ADR-0426; numero del
+Coordinatore). **Una sessione di yoga**:
+
+- `runs_activity_check` prende anche `'yoga'` (letto e allargato come la
+  `0079`), e `runs_track_check` diventa `track IS NOT NULL OR activity IN
+  ('gym', 'swimming', 'stretching', 'yoga')`: una sessione di yoga va senza
+  traccia, come una di stretching.
+- Nessuna tabella nuova: la pratica fatta sta in `stretch_sessions`
+  (`0079`), nella colonna `routine`, coi minuti e le posizioni fatte. Che
+  sia yoga o stretching lo dice `runs.activity`.
+- `group_runs_activity_check`, `favorites` e `run_bests` restano come sono:
+  nessuna uscita di gruppo, nessun percorso da rifare, nessun record.
+- Il server la ha prima del contratto (`shared-types`): nessuna app la
+  manda né la legge finché la parte B2 non porta contratto e profilo.
+- Nessuna riga cambia e nessuna tabella è riscritta: PostgreSQL rilegge
+  ogni riga di `runs` per convalidare i due vincoli, con la tabella
+  bloccata per quel tempo: le stesse due istruzioni della `0079`, già
+  passata sul server; la `0096` non è stata misurata a parte (la `0095`,
+  con un vincolo su `runs`, è misurata in `tasks/TASK-533.md`). Test in
+  `test_yoga_api.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

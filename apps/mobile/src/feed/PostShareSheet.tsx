@@ -8,7 +8,6 @@ import { useMessagesDoor } from "../messages/messagesDoor";
 import { SendToFriend } from "../messages/SendToFriend";
 import type { PostRun } from "../share/postRun";
 import { SharePost } from "../share/SharePost";
-import { TrackPhotoSheet } from "../share/TrackPhotoSheet";
 import {
   color,
   fontSize,
@@ -124,10 +123,13 @@ export function PostShareSheet({
       </View>
       {sending && <SendToFriend post={post} onClose={closeAll} />}
       {run !== null && <SharePost run={run} onClose={closeAll} />}
+      {/* The share editor on «Photo» (TASK-529 part B4); on another's post
+          only the photo and the sticker, with the owner's name. */}
       {photoRun !== null && trackPhoto != null && (
-        <TrackPhotoSheet
+        <SharePost
           run={photoRun}
-          username={trackPhoto.username}
+          first="photo"
+          {...(poster === undefined ? { owner: trackPhoto.username } : {})}
           onClose={closeAll}
         />
       )}

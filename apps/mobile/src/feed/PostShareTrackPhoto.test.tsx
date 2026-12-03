@@ -16,17 +16,20 @@ jest.mock("react-native/Libraries/Modal/Modal", () => ({
   __esModule: true,
   default: jest.requireActual("../messages/dismissingModal").default,
 }));
-// What the row opens is tested where it lives: here, that it opens, for whom.
-jest.mock("../share/TrackPhotoSheet", () => {
+// What the row opens is tested where it lives: here, that it opens, for
+// whom. The share editor on «Photo» since TASK-529 part B4.
+jest.mock("../share/SharePost", () => {
   const { Text } = jest.requireActual("react-native");
   return {
-    TrackPhotoSheet: ({
-      username,
+    SharePost: ({
+      owner,
+      first,
       run,
     }: {
-      username: string;
+      owner?: string;
+      first?: string;
       run: { drawingId?: string };
-    }) => <Text>{`photo of ${run.drawingId} by ${username}`}</Text>,
+    }) => <Text>{`${first} of ${run.drawingId} by ${owner ?? "me"}`}</Text>,
   };
 });
 
@@ -81,7 +84,8 @@ test("one's own post with a line always has it, whatever its switch says", async
   await row({ ...POST, track_photo: false }, true);
   await fireEvent.press(screen.getByRole("button", { name: "Share" }));
   await fireEvent.press(screen.getByRole("button", { name: "Photo with track" }));
-  expect(screen.getByText(`photo of ${POST.id} by ${OWNER}`)).toBeOnTheScreen();
+  // One's own: the whole editor, on «Photo», with one's own name.
+  expect(screen.getByText(`photo of ${POST.id} by me`)).toBeOnTheScreen();
 });
 
 test("without the messages, another's post still has «Share» for the photo", async () => {

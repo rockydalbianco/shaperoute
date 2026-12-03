@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { EndSquare } from "../activities/EndHero";
 import { seasonOf } from "../api/skiSeason";
-import { t, tPlural } from "../i18n";
+import { t } from "../i18n";
 import { durationText } from "../route/runTime";
 import { Tile } from "../screens/RunPanel";
 import { speedOf } from "../screens/SnowFinishCard";
@@ -158,11 +158,6 @@ export function SkiSeason({ today = new Date(), onSeason, days = [] }: Props) {
           {best !== undefined && (
             <Text style={styles.line} testID="ski-season-best">
               {`${t("Best day")}: ${dayTitle(best)} ${starsText(notes.bestRating)}`}
-            </Text>
-          )}
-          {notes.evenings > 0 && (
-            <Text style={styles.line} testID="ski-season-apres">
-              {`${tPlural(notes.evenings, "{count} après-ski evening", "{count} après-ski evenings")} · ${tPlural(notes.drinks, "{count} drink", "{count} drinks")}`}
             </Text>
           )}
         </Cascade>

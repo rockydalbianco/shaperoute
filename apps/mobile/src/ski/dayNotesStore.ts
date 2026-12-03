@@ -1,61 +1,28 @@
 import { File, Paths } from "expo-file-system";
 import { useCallback, useSyncExternalStore } from "react";
 
-import { tLater } from "../i18n";
-
 /**
  * The rating and the après-ski of a day of skiing (TASK-549 part E,
- * ADR-0433; the user's «Solo sul telefono», question 7): only on this phone,
- * in one file of the app's documents, as the diary of «Nutrition». Nothing
+ * ADR-0433; the user's «Solo sul telefono», question 7): only on this
+ * phone, in one file of the app's documents, as the diary of «Nutrition». Nothing
  * here goes to the server and nobody else sees it; a new phone starts
  * without. A day is found by its key, the one the phone gives its run
- * (`activityKey`), the same as GET /me/ski-days.
+ * (`activityKey`), the same as GET /me/ski-days. No drinks: taken away
+ * by the user on 2026-12-04, for privacy.
  */
 
 export const DAY_NOTES_FILE = "ski-notes.json";
 
-/** The drinks of the après-ski, in the order of the counters (the user's
- * «Sì, così», 2026-12-04). A neutral count: no race, no goal. */
-export const DRINKS = [
-  "beer",
-  "wine",
-  "mulled_wine",
-  "spritz",
-  "bombardino",
-  "shot",
-  "jagerbomb",
-  "hot_chocolate",
-  "alcohol_free",
-] as const;
-export type Drink = (typeof DRINKS)[number];
-
-/** In English: shown with `t()`. */
-export const DRINK_LABELS: Readonly<Record<Drink, string>> = {
-  beer: tLater("Beer@@apres"),
-  wine: tLater("Wine@@apres"),
-  mulled_wine: tLater("Mulled wine@@apres"),
-  spritz: tLater("Spritz@@apres"),
-  bombardino: tLater("Bombardino@@apres"),
-  shot: tLater("Shot@@apres"),
-  jagerbomb: tLater("Jägerbomb@@apres"),
-  hot_chocolate: tLater("Hot chocolate@@apres"),
-  alcohol_free: tLater("Alcohol-free@@apres"),
-};
-
 export const MAX_RATING = 5;
-/** A counter stops here: a slip of the finger, not a count. */
-export const MAX_DRINK = 30;
 
 export type DayNotes = {
   /** 1 to MAX_RATING; null without. */
   rating: number | null;
   /** Null: not said. */
   apres: boolean | null;
-  /** Only the drinks counted, each 1 or more. */
-  drinks: Partial<Record<Drink, number>>;
 };
 
-export const NO_NOTES: DayNotes = { rating: null, apres: null, drinks: {} };
+export const NO_NOTES: DayNotes = { rating: null, apres: null };
 
 type Kept = Record<string, DayNotes>;
 
@@ -71,20 +38,6 @@ function ratingOf(value: unknown): number | null {
     : null;
 }
 
-function drinksOf(value: unknown): Partial<Record<Drink, number>> {
-  const drinks: Partial<Record<Drink, number>> = {};
-  if (!isObject(value)) {
-    return drinks;
-  }
-  for (const drink of DRINKS) {
-    const count = value[drink];
-    if (typeof count === "number" && Number.isInteger(count) && count > 0) {
-      drinks[drink] = Math.min(count, MAX_DRINK);
-    }
-  }
-  return drinks;
-}
-
 /** What a file's entry says, or nothing worth keeping. */
 export function notesOf(value: unknown): DayNotes | null {
   if (!isObject(value)) {
@@ -93,22 +46,13 @@ export function notesOf(value: unknown): DayNotes | null {
   const notes: DayNotes = {
     rating: ratingOf(value.rating),
     apres: typeof value.apres === "boolean" ? value.apres : null,
-    drinks: drinksOf(value.drinks),
   };
   return isEmpty(notes) ? null : notes;
 }
 
-/** Nothing said of the day. Drinks without «yes» count as nothing. */
+/** Nothing said of the day. */
 export function isEmpty(notes: DayNotes): boolean {
   return notes.rating === null && notes.apres === null;
-}
-
-/** The drinks of a day, all together; none without «yes». */
-export function drinksCount(notes: DayNotes): number {
-  if (notes.apres !== true) {
-    return 0;
-  }
-  return Object.values(notes.drinks).reduce((sum, count) => sum + (count ?? 0), 0);
 }
 
 let cache: Kept | null = null;
@@ -171,13 +115,6 @@ export function rate(notes: DayNotes, stars: number): DayNotes {
   return { ...notes, rating: notes.rating === stars ? null : ratingOf(stars) };
 }
 
-/** One more (+1) or one less (-1) of `drink`, between 0 and MAX_DRINK. */
-export function countDrink(notes: DayNotes, drink: Drink, by: 1 | -1): DayNotes {
-  const count = Math.max(0, Math.min(MAX_DRINK, (notes.drinks[drink] ?? 0) + by));
-  const { [drink]: _old, ...others } = notes.drinks;
-  return { ...notes, drinks: count === 0 ? others : { ...others, [drink]: count } };
-}
-
 /** Of the days `keys`, as the season shows them. */
 export type SeasonNotes = {
   /** Null without a day rated. */
@@ -187,7 +124,6 @@ export type SeasonNotes = {
   bestKey: string | null;
   bestRating: number | null;
   evenings: number;
-  drinks: number;
 };
 
 export function seasonNotesOf(keys: readonly string[]): SeasonNotes {
@@ -196,7 +132,6 @@ export function seasonNotesOf(keys: readonly string[]): SeasonNotes {
   let rated = 0;
   let best: { key: string; rating: number } | null = null;
   let evenings = 0;
-  let drinks = 0;
   for (const key of keys) {
     const notes = kept[key];
     if (notes === undefined) {
@@ -211,7 +146,6 @@ export function seasonNotesOf(keys: readonly string[]): SeasonNotes {
     }
     if (notes.apres === true) {
       evenings += 1;
-      drinks += drinksCount(notes);
     }
   }
   return {
@@ -219,7 +153,6 @@ export function seasonNotesOf(keys: readonly string[]): SeasonNotes {
     bestKey: best?.key ?? null,
     bestRating: best?.rating ?? null,
     evenings,
-    drinks,
   };
 }
 

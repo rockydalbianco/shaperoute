@@ -105,18 +105,15 @@ const DAYS = skiSeasonDays.days as SkiSeasonDay[];
 
 test("the season's rating and après-ski, from the phone's notes", async () => {
   forgetNotes();
-  saveNotes(DAYS[0]!.key, { rating: 3, apres: true, drinks: { beer: 2 } });
-  saveNotes(DAYS[1]!.key, { rating: 5, apres: true, drinks: { hot_chocolate: 1 } });
+  saveNotes(DAYS[0]!.key, { rating: 3, apres: true });
+  saveNotes(DAYS[1]!.key, { rating: 5, apres: true });
   // A day the season does not have (not saved) does not count.
-  saveNotes("not-saved", { rating: 1, apres: true, drinks: { shot: 5 } });
+  saveNotes("not-saved", { rating: 1, apres: true });
   await shown(skiSeason, DAYS);
   expect(screen.getByLabelText("Average rating: 4.0 ★")).toBeOnTheScreen();
   expect(screen.getByLabelText("Après-ski: 2")).toBeOnTheScreen();
   expect(screen.getByTestId("ski-season-best")).toHaveTextContent(
     `Best day: ${dayTitle(DAYS[1]!)} ★★★★★`,
-  );
-  expect(screen.getByTestId("ski-season-apres")).toHaveTextContent(
-    "2 après-ski evenings · 3 drinks",
   );
 });
 

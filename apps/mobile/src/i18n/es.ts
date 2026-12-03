@@ -4495,7 +4495,8 @@ export const ES: Table = {
   "Your days could not load.": "Tus jornadas no se han podido cargar.",
 
   // src/ski/ and src/skimode/ (TASK-549 part E: the rating and the
-  // après-ski of a day, on the phone only; texts approved 2026-12-04)
+  // après-ski of a day, on the phone only; texts approved 2026-12-04;
+  // the drinks taken away by the user on 2026-12-04, for privacy)
   "Rate the day": "Valora la jornada",
   "{count} star of 5": "{count} estrella de 5",
   "{count} stars of 5": "{count} estrellas de 5",
@@ -4503,23 +4504,8 @@ export const ES: Table = {
   "Après-ski": "Après-ski",
   "Après-ski: yes": "Après-ski: sí",
   "Après-ski: no": "Après-ski: no",
-  "One more: {drink}": "Uno más: {drink}",
-  "One less: {drink}": "Uno menos: {drink}",
   "Rating and après-ski": "Valoración y après-ski",
   "Only on this phone: nobody else sees it.": "Solo en este teléfono: nadie más lo ve.",
   "Average rating": "Valoración media",
   "Best day": "Mejor jornada",
-  "{count} après-ski evening": "{count} tarde de après-ski",
-  "{count} après-ski evenings": "{count} tardes de après-ski",
-  "{count} drink": "{count} bebida",
-  "{count} drinks": "{count} bebidas",
-  "Beer@@apres": "Cerveza",
-  "Wine@@apres": "Vino",
-  "Mulled wine@@apres": "Vino caliente",
-  "Spritz@@apres": "Spritz",
-  "Bombardino@@apres": "Bombardino",
-  "Shot@@apres": "Chupito",
-  "Jägerbomb@@apres": "Jägerbomb",
-  "Hot chocolate@@apres": "Chocolate caliente",
-  "Alcohol-free@@apres": "Sin alcohol",
 };

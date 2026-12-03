@@ -90,7 +90,7 @@ test("a day before its parts: the distance and the time; only for me is not publ
 
 test("a day rated: its stars, «Après-ski» in its notes, both read aloud", async () => {
   forgetNotes();
-  saveNotes(kronplatz.key, { rating: 4, apres: true, drinks: { beer: 1 } });
+  saveNotes(kronplatz.key, { rating: 4, apres: true });
   await render(<SkiDayRow day={kronplatz} />);
   expect(screen.getByTestId("ski-day-b8v2n6c4z1x5-stars")).toHaveTextContent("★★★★☆");
   expect(screen.getByTestId("ski-day-b8v2n6c4z1x5-notes")).toHaveTextContent(

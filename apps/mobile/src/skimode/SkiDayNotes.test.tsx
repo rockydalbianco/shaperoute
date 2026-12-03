@@ -9,7 +9,7 @@ import { SkiDayNotes } from "./SkiDayNotes";
 
 beforeEach(() => forgetNotes());
 
-test("stars, après-ski and drinks are kept for the day, and the line says where", async () => {
+test("stars and après-ski are kept for the day, and the line says where", async () => {
   await render(<SkiDayNotes dayKey="k1" />);
   expect(screen.queryByRole("header", { name: "Rating and après-ski" })).toBeNull();
   expect(
@@ -17,13 +17,9 @@ test("stars, après-ski and drinks are kept for the day, and the line says where
   ).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("day-rating-4"));
   await fireEvent.press(screen.getByTestId("apres-yes"));
-  await fireEvent.press(screen.getByTestId("drink-mulled_wine-more"));
-  await fireEvent.press(screen.getByTestId("drink-mulled_wine-more"));
-  expect(screen.getByTestId("drink-mulled_wine-count")).toHaveTextContent("2");
   expect(loadNotes("k1")).toEqual({
     rating: 4,
     apres: true,
-    drinks: { mulled_wine: 2 },
   });
   expect(loadNotes("k2").rating).toBeNull();
   // The same star again takes the rating away.

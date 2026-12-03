@@ -139,7 +139,7 @@ test("with the day's key: the rating and the après-ski, kept for that day", asy
   await render(<DayChoices dayKey="day1" />);
   await fireEvent.press(screen.getByTestId("day-rating-5"));
   await fireEvent.press(screen.getByTestId("apres-no"));
-  expect(loadNotes("day1")).toEqual({ rating: 5, apres: false, drinks: {} });
+  expect(loadNotes("day1")).toEqual({ rating: 5, apres: false });
 });
 
 test("without a key: the snow and the gear only", async () => {

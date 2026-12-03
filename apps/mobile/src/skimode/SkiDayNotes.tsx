@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { ApresSki } from "../ski/ApresSki";
-import { countDrink, rate, useDayNotes } from "../ski/dayNotesStore";
+import { rate, useDayNotes } from "../ski/dayNotesStore";
 import { DayRating } from "../ski/DayRating";
 import { color, font, space } from "../theme/tokens";
 
@@ -38,7 +38,6 @@ export function SkiDayNotes({ dayKey, colour, titled = false }: Props) {
       <ApresSki
         notes={notes}
         onApres={(apres) => change({ ...notes, apres })}
-        onDrink={(drink, by) => change(countDrink(notes, drink, by))}
         colour={colour}
       />
       <Text style={styles.only}>{t("Only on this phone: nobody else sees it.")}</Text>

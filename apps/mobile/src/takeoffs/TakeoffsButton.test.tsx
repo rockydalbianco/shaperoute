@@ -1,4 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+
+import { color } from "../theme/tokens";
 
 import { TakeoffsButton } from "./TakeoffsButton";
 
@@ -24,4 +27,15 @@ test("on, «Takeoffs» opens the map", async () => {
   expect(screen.getByTestId("takeoffs-map")).toBeTruthy();
   await fireEvent.press(screen.getByTestId("takeoffs-close"));
   expect(screen.queryByTestId("takeoffs-map")).toBeNull();
+});
+
+test("a row with its square in the air's indigo, read as «Takeoffs» (TASK-523 G4)", async () => {
+  await render(<TakeoffsButton on />);
+  expect(screen.getByRole("button", { name: "Takeoffs" })).toBeOnTheScreen();
+  expect(
+    StyleSheet.flatten(
+      screen.getByTestId("takeoffs-button-square", { includeHiddenElements: true })
+        .props.style,
+    ),
+  ).toMatchObject({ backgroundColor: color.sport.air });
 });

@@ -2,11 +2,12 @@ import type { RecordActivity } from "@shaperoute/shared-types";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { distanceCount, EndHero, EndSquare, endColourOf } from "../activities/EndHero";
 import { appBody } from "../body/bodyProfile";
 import { t } from "../i18n";
 import { clockLabel, type FreeRun } from "../navigation/freeRun";
 import { NO_NUMBER, Tile, useRunNumbers } from "../screens/RunPanel";
-import { speedOf } from "../screens/SnowFinishCard";
+import { percentOf, shareOf, speedOf } from "../screens/SnowFinishCard";
 import { postOfTrack } from "../share/postRun";
 import { SharePostButton } from "../share/SharePost";
 import {
@@ -17,6 +18,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { Cascade } from "../ui/Cascade";
+import { Hairline } from "../ui/Hairline";
 import { runDistanceLabel } from "../units/format";
 import { speedUnit } from "../units/runFormat";
 import { AirspaceLogCard } from "./AirspaceLogCard";
@@ -24,6 +27,7 @@ import { FlightAnalysisPage } from "./FlightAnalysisPage";
 import { FlightExport } from "./FlightExport";
 import { flightNow, topSpeedMps } from "./flight";
 import { flightFixesOf } from "./flightArchive";
+import { FLIGHT_ICONS } from "./flightIcons";
 import { flightParts, flightSplit, type FlightSide } from "./flightParts";
 import { airTopSpeedMps, flightKcal } from "./flightSplit";
 import { phaseMarksOf } from "./phaseMarks";
@@ -41,6 +45,13 @@ import { phaseMarksOf } from "./phaseMarks";
  *
  * Over «Export IGC» and «Export GPX», «Flight analysis» (TASK-479 part
  * F3b) opens the page of the flight's charts, score and thermals.
+ *
+ * In the indigo of the air (TASK-523 part G4, ADR-0417, the sketch the
+ * user approved on 2026-12-02): the distance at the top in its hero card
+ * and, in a race, the ring of the time in the air of the whole (the user's
+ * «Anche altri anelli»); the race's lines in one card, each kind with its
+ * square; the numbers under a veil of it; «Flight analysis» a row with its
+ * square. «Share», «Keep running» and «Done» stay neutral.
  */
 
 type Props = {
@@ -98,80 +109,145 @@ export function FlightFinishCard({ run, activity, onResume, onDone }: Props) {
     ]
       .filter((part): part is string => part !== null)
       .join(" · ");
+  // The air's indigo (TASK-523 part G4).
+  const colour = endColourOf(activity) ?? color.sport.air;
+  const distance = distanceCount(track.distanceM, numbers.units);
+  // A race: of the time on foot and in the air, the time in the air.
+  const inAir =
+    split === null
+      ? null
+      : shareOf(split.air.movingMs, split.foot.movingMs + split.air.movingMs);
   return (
     <View style={styles.finish} testID="flight-finish">
-      <Text
-        style={styles.total}
-        accessibilityLabel={t("Distance: {distance}", { distance: total })}
-      >
-        {total}
-      </Text>
+      <Cascade index={0}>
+        <EndHero
+          colour={colour}
+          activity="paragliding"
+          count={distance.count}
+          format={distance.format}
+          unit={numbers.units}
+          label={t("Distance: {distance}", { distance: total })}
+          ring={
+            inAir === null
+              ? undefined
+              : {
+                  share: inAir,
+                  value: Math.round(inAir * 100),
+                  format: (value) => `${value}%`,
+                  word: t("In the air"),
+                  // As the tiles say theirs: «In the air: 71%».
+                  label: `${t("In the air")}: ${percentOf(inAir)}`,
+                }
+          }
+          testID="flight-hero"
+        />
+      </Cascade>
       {split !== null && (
-        <View style={styles.split} testID="flight-split">
-          <View style={styles.splitRow}>
-            <Text style={styles.splitLabel}>{t("Total")}</Text>
-            <Text style={styles.splitValue}>{numbers.time}</Text>
+        <Cascade index={1}>
+          <View style={styles.split} testID="flight-split">
+            <View style={styles.splitRow}>
+              <Text style={styles.splitLabel}>{t("Total")}</Text>
+              <Text style={styles.splitValue}>{numbers.time}</Text>
+            </View>
+            <Hairline />
+            <View style={styles.splitRow}>
+              <EndSquare activity="walking" testID="flight-split-foot-square" />
+              <View style={styles.splitWords}>
+                <Text style={styles.splitName}>{t("On foot")}</Text>
+                <Text style={styles.splitDetail}>{side("foot", split.foot)}</Text>
+              </View>
+            </View>
+            <Hairline />
+            <View style={styles.splitRow}>
+              <EndSquare
+                colour={colour}
+                activity="paragliding"
+                testID="flight-split-air-square"
+              />
+              <View style={styles.splitWords}>
+                <Text style={styles.splitName}>{t("In the air")}</Text>
+                <Text style={styles.splitDetail}>{side("air", split.air)}</Text>
+              </View>
+            </View>
           </View>
-          <View style={styles.splitRow}>
-            <Text style={styles.splitLabel}>{t("On foot")}</Text>
-            <Text style={styles.splitValue}>{side("foot", split.foot)}</Text>
-          </View>
-          <View style={styles.splitRow}>
-            <Text style={styles.splitLabel}>{t("In the air")}</Text>
-            <Text style={styles.splitValue}>{side("air", split.air)}</Text>
-          </View>
-        </View>
+        </Cascade>
       )}
       {/* Two to a row: «Max altitude» is cut short three abreast. A race
           says its times and climb in its lines over them: one row less, so
           «Save» and «Discard» stay on the screen under the card. */}
-      {split === null ? (
-        <>
+      <Cascade index={2} style={styles.grid}>
+        {split === null ? (
+          <>
+            <View style={styles.tiles}>
+              <Tile veil={colour} label={t("Flight time")} value={numbers.time} />
+              <Tile
+                veil={colour}
+                label={t("Max altitude")}
+                value={highest === null ? NO_NUMBER : String(highest)}
+                unit="m"
+              />
+            </View>
+            <View style={styles.tiles}>
+              <Tile
+                veil={colour}
+                label={t("Elev. gain")}
+                value={numbers.climb}
+                unit="m"
+              />
+              <Tile
+                veil={colour}
+                label={t("Top speed")}
+                value={speedOf(flightTop, numbers.units)}
+                unit={speedUnit(numbers.units)}
+              />
+            </View>
+          </>
+        ) : (
           <View style={styles.tiles}>
-            <Tile label={t("Flight time")} value={numbers.time} />
             <Tile
+              veil={colour}
               label={t("Max altitude")}
               value={highest === null ? NO_NUMBER : String(highest)}
               unit="m"
             />
-          </View>
-          <View style={styles.tiles}>
-            <Tile label={t("Elev. gain")} value={numbers.climb} unit="m" />
             <Tile
+              veil={colour}
               label={t("Top speed")}
               value={speedOf(flightTop, numbers.units)}
               unit={speedUnit(numbers.units)}
             />
           </View>
-        </>
-      ) : (
-        <View style={styles.tiles}>
-          <Tile
-            label={t("Max altitude")}
-            value={highest === null ? NO_NUMBER : String(highest)}
-            unit="m"
-          />
-          <Tile
-            label={t("Top speed")}
-            value={speedOf(flightTop, numbers.units)}
-            unit={speedUnit(numbers.units)}
-          />
-        </View>
-      )}
-      {energy !== null && (
-        <View style={styles.tiles}>
-          <Tile label={t("Calories")} value={energy} unit="kcal" energy />
-        </View>
-      )}
+        )}
+        {energy !== null && (
+          <View style={styles.tiles}>
+            <Tile
+              veil={colour}
+              label={t("Calories")}
+              value={energy}
+              unit="kcal"
+              energy
+            />
+          </View>
+        )}
+      </Cascade>
       <AirspaceLogCard track={track} windows={airWindows} units={numbers.units} />
       {fixes.length >= 2 && (
         <Pressable
-          style={styles.wide}
+          style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           onPress={() => setAnalysing(true)}
           accessibilityRole="button"
+          accessibilityLabel={t("Flight analysis")}
           testID="flight-analysis-open"
         >
-          <Text style={styles.buttonText}>{t("Flight analysis")}</Text>
+          <EndSquare
+            colour={colour}
+            source={FLIGHT_ICONS.analysis}
+            testID="flight-analysis-square"
+          />
+          <Text style={styles.rowText}>{t("Flight analysis")}</Text>
+          <Text style={styles.arrow} importantForAccessibility="no">
+            ›
+          </Text>
         </Pressable>
       )}
       <FlightExport fixes={fixes} />
@@ -205,27 +281,24 @@ const styles = StyleSheet.create({
   finish: {
     gap: space.md,
   },
-  total: {
-    color: color.text,
-    fontSize: fontSize.display,
-    fontWeight: fontWeight.bold,
+  grid: {
+    gap: space.sm,
   },
   tiles: {
     flexDirection: "row",
     gap: space.sm,
   },
+  // The race's lines in one card, a thin line between two.
   split: {
-    gap: space.xs,
+    gap: space.sm,
     padding: space.md,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
+    backgroundColor: color.surface,
   },
   splitRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "baseline",
+    alignItems: "center",
     gap: space.md,
   },
   splitLabel: {
@@ -240,6 +313,44 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
     textAlign: "right",
   },
+  splitWords: {
+    flex: 1,
+    gap: 2,
+  },
+  splitName: {
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+  },
+  splitDetail: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
+    fontVariant: ["tabular-nums"],
+  },
+  // «Flight analysis»: a row with its square, as wide as the exports.
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    minHeight: MIN_TAP_SIZE,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.lg,
+    backgroundColor: color.surface,
+  },
+  pressed: {
+    opacity: 0.85,
+  },
+  rowText: {
+    flex: 1,
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+  },
+  arrow: {
+    color: color.textMuted,
+    fontSize: fontSize.heading,
+  },
   buttons: {
     flexDirection: "row",
     justifyContent: "flex-end",
@@ -249,17 +360,6 @@ const styles = StyleSheet.create({
     minHeight: MIN_TAP_SIZE,
     justifyContent: "center",
     paddingHorizontal: space.xl,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
-  },
-  // «Flight analysis», as wide as the two exports under it.
-  wide: {
-    minHeight: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: space.md,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: color.borderStrong,

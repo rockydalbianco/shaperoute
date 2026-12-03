@@ -839,6 +839,8 @@ export const IT: Table = {
   "Your day": "La tua giornata",
   "White: where you skied.": "Bianco: dove hai sciato.",
   "Skied: {distance}": "Sciati: {distance}",
+  // The word under the ring of a day of skiing (TASK-523 part G2).
+  Skied: "Sciati",
   Descents: "Discese",
   Vertical: "Dislivello",
   "Top speed": "Vel. max",
@@ -4391,4 +4393,18 @@ export const IT: Table = {
   Windsurf: "Windsurf",
   Kitesurf: "Kitesurf",
   Surf: "Surf",
+
+  // src/water/WaterLive.tsx, WaterEnd.tsx, outNotice.ts (TASK-533 part B, approved by the user on 2026-12-02)
+  Waves: "Onde",
+  "Longest wave": "Onda più lunga",
+  "Time in the water": "Tempo in acqua",
+  "Before you go out": "Prima di uscire",
+  "Waves are counted from your GPS track: an estimate. Keep your phone on you, in a waterproof case.":
+    "Le onde sono contate dalla traccia GPS: è una stima. Tieni il telefono addosso, in una custodia stagna.",
+  "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
+    "MuW registra la tua uscita e mostra il vento previsto: non ti dice se uscire. Vai con la tua attrezzatura, la tua esperienza e il tuo giudizio, e controlla le condizioni prima di partire.",
+
+  // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
+  "Your outing": "La tua uscita",
+  "White: your track.": "Bianco: la tua traccia.",
 };

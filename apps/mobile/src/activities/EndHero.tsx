@@ -19,29 +19,33 @@ const END_RING_STROKE = 7;
 
 /**
  * The colour of the end of `activity` (TASK-523 part G, ADR-0417, the
- * user's «Un colore per sport» of 2026-12-02): the apricot of «Draw» for
- * the road, on foot, by bike and on open water, where every activity
- * starts. The snow, the pool and the air have colours of their own, which
- * come with their parts (G2–G4): until then, none, and what takes it stays
+ * user's «Un colore per sport» of 2026-12-02): the ice blue of the snow
+ * for skiing, cross-country, ski touring and snowshoes (part G2); the
+ * apricot of «Draw» for the road, on foot, by bike and on open water,
+ * where every activity starts. The air has a colour of its own, which
+ * comes with its part (G4): until then, none, and what takes it stays
  * neutral.
  */
 export function endColourOf(
   activity: RunActivity | null | undefined,
 ): string | undefined {
-  return activity !== null && activity !== undefined && OWN_COLOUR_LATER.has(activity)
-    ? undefined
-    : color.section.draw;
+  if (activity === null || activity === undefined) {
+    return color.section.draw;
+  }
+  if (ON_SNOW.has(activity)) {
+    return color.sport.snow;
+  }
+  return activity === "paragliding" ? undefined : color.section.draw;
 }
 
-/** The snow (skiing, cross-country, ski touring, snowshoes) and the air:
- * their colours come with G2 and G4. Not `isOnSnow`, which has mountaineering
- * and the flight too: they are the days recorded without a shape. */
-const OWN_COLOUR_LATER: ReadonlySet<RunActivity> = new Set([
+/** The snow: skiing, cross-country, ski touring, snowshoes. Not `isOnSnow`,
+ * which has mountaineering and the flight too: they are the days recorded
+ * without a shape. */
+const ON_SNOW: ReadonlySet<RunActivity> = new Set([
   "skiing",
   "xc_skiing",
   "ski_touring",
   "snowshoeing",
-  "paragliding",
 ]);
 
 /**

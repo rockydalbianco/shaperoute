@@ -27,6 +27,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -54,7 +55,8 @@ def test_the_activities_of_a_run_are_those_of_shared_types() -> None:
     assert list(RECORD_ACTIVITIES) == fixture["record_activities"]
     # The last, a workout at the gym, saved without a track (TASK-385), and a
     # stretching session (TASK-475).
-    assert list(get_args(RunActivity)) == fixture["run_activities"]
+    # But yoga, on the server before the contract (TASK-531 part B1).
+    assert in_the_contract(get_args(RunActivity)) == fixture["run_activities"]
     trackless = fixture["trackless_activities"]
     assert fixture["run_activities"][-len(trackless) :] == trackless
     assert list(get_args(RunActivity)) == [

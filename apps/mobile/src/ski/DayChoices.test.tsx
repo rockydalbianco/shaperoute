@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { File, Paths } from "expo-file-system";
 
+import { color } from "../theme/tokens";
 import { DayChoices } from "./DayChoices";
 import { loadGear, loadSnow, saveGear, SKI_DAY_FILE } from "./skiDayStore";
 
@@ -64,4 +65,68 @@ test("the gear of the last day fills the field, and stays as written", async () 
   expect(field.props.placeholder).toBe("Ski or snowboard, brand and model");
   await fireEvent.changeText(field, "Snowboard Burton");
   expect(loadGear()).toBe("Snowboard Burton");
+});
+
+test("with a colour, the snow chosen is filled with it (TASK-523 G2)", async () => {
+  await render(<DayChoices colour={color.sport.snow} />);
+  await fireEvent.press(screen.getByTestId("snow-groomed"));
+  expect(screen.getByTestId("snow-groomed")).toHaveStyle({
+    backgroundColor: color.sport.snow,
+  });
+  expect(screen.getByText("Groomed")).toHaveStyle({ color: color.background });
+  expect(screen.getByTestId("snow-icy")).not.toHaveStyle({
+    backgroundColor: color.sport.snow,
+  });
+});
+
+test("without a colour, the snow chosen is filled as before", async () => {
+  await render(<DayChoices />);
+  await fireEvent.press(screen.getByTestId("snow-groomed"));
+  expect(screen.getByTestId("snow-groomed")).toHaveStyle({
+    backgroundColor: color.text,
+  });
+  expect(screen.getByText("Groomed")).toHaveStyle({ color: color.surface });
+});
+
+test("with a colour, a snow chosen plays its own animation (TASK-523 G2)", async () => {
+  await render(<DayChoices colour={color.sport.snow} />);
+  const hidden = { includeHiddenElements: true };
+  expect(screen.queryByTestId(/^snow-burst-/, hidden)).toBeNull();
+  await fireEvent.press(screen.getByTestId("snow-powder"));
+  expect(screen.getByTestId("snow-burst-powder", hidden)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("snow-heavy"));
+  expect(screen.getByTestId("snow-burst-heavy", hidden)).toBeOnTheScreen();
+  expect(screen.queryByTestId("snow-burst-powder", hidden)).toBeNull();
+  // Taken away, nothing plays.
+  await fireEvent.press(screen.getByTestId("snow-heavy"));
+  expect(screen.queryByTestId(/^snow-burst-/, hidden)).toBeNull();
+});
+
+test("without a colour, no animation", async () => {
+  await render(<DayChoices />);
+  await fireEvent.press(screen.getByTestId("snow-powder"));
+  expect(
+    screen.queryByTestId(/^snow-burst-/, { includeHiddenElements: true }),
+  ).toBeNull();
+});
+
+test("with a colour, each snow has its sign, the chosen one in the page's colour", async () => {
+  await render(<DayChoices colour={color.sport.snow} />);
+  const hidden = { includeHiddenElements: true };
+  for (const name of ["powder", "groomed", "icy", "spring", "heavy"]) {
+    expect(screen.getByTestId(`snow-sign-${name}`, hidden)).toHaveStyle({
+      tintColor: color.text,
+    });
+  }
+  await fireEvent.press(screen.getByTestId("snow-icy"));
+  expect(screen.getByTestId("snow-sign-icy", hidden)).toHaveStyle({
+    tintColor: color.background,
+  });
+});
+
+test("without a colour, no signs", async () => {
+  await render(<DayChoices />);
+  expect(
+    screen.queryByTestId(/^snow-sign-/, { includeHiddenElements: true }),
+  ).toBeNull();
 });

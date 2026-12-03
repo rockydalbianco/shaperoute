@@ -129,7 +129,7 @@ test("a square without a colour is neutral", async () => {
   ).toMatchObject({ tintColor: color.text });
 });
 
-test("the road is apricot; the snow and the air wait for their own colour", () => {
+test("the road is apricot, the snow ice blue; the air waits for its own", () => {
   for (const activity of [
     "running",
     "walking",
@@ -146,10 +146,10 @@ test("the road is apricot; the snow and the air wait for their own colour", () =
     "xc_skiing",
     "ski_touring",
     "snowshoeing",
-    "paragliding",
   ] as const) {
-    expect(endColourOf(activity)).toBeUndefined();
+    expect(endColourOf(activity)).toBe(color.sport.snow);
   }
+  expect(endColourOf("paragliding")).toBeUndefined();
 });
 
 test("a distance is written as the end writes it, never past it", () => {

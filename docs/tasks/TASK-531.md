@@ -1,8 +1,8 @@
 # TASK-531 — Yoga, corsi e nuove posizioni
 
-**Stato**: In corso · parte 0 chiusa e parte A fatta il 2026-12-02 (A1 in
-`main`, A2 #1873 da unire col sì dell'utente); B, C e D aspettano la lista
-dei file e il via del Coordinatore
+**Stato**: In corso · parte 0 e parte A in `main` (2026-12-03); parte B
+avviata il 2026-12-03, in quattro PR (B1 server #1881 pronta; B2, B3 e B4
+ai turni del Coordinatore); C e D aspettano la lista dei file e il via
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: parte 0 `docs/TASK-531-part-0`; poi una PR per parte
 **ADR**: ADR-0426 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -210,11 +210,42 @@ A1: `apps/mobile/src/yoga/posesYoga.ts`, `posesYogaFront.ts`,
 `apps/mobile/src/stretch/ExercisePage.tsx` e il suo test.
 `stretch/allExercises.ts` non si tocca nella parte A.
 
-**B**: `sports/yoga.ts`, `yoga/**` (nuovi: le pagine «Oggi» e
-«Practice», le pratiche); `settings/sport.ts`,
-`settings/sportFamilies.ts`, `packages/shared-types/src/sports/**`,
-`services/api/shaperoute_api/sports/yoga.py` (nuovo),
-`sportmode/sportMode.ts`, `theme/tokens.ts`, `App.tsx`, i18n.
+**B** (lista definitiva, approvata dal Coordinatore il 2026-12-03, in
+quattro PR; il dettaglio in «Parte B — dove siamo»):
+
+- **B1, il server**: `services/api/migrations/0096_yoga.sql`,
+  `shaperoute_api/sports/yoga.py`, `tests/test_yoga_api.py` (nuovi);
+  `sports/__init__.py`, `activities.py`, `reads.py`,
+  `stretch_sessions.py`; i test che tengono le liste
+  (`test_sport_registry_api.py`, `test_stretching_api.py`,
+  `test_water_sports_api.py`, `test_walking_api.py`, e gli «sport arrivati
+  dopo» di `test_alpinism_api.py`, `test_paragliding_api.py`,
+  `test_ski_touring_api.py`, `test_wheelchair_api.py`);
+  `docs/DATABASE.md`, `docs/API.md`;
+  `apps/mobile/assets/engine/engine.zip` per ultimo.
+- **B2, contratto e registro dell'app, Yoga spento**:
+  `packages/shared-types` (`src/sports/yoga.ts` nuovo, `src/sports/index.ts`,
+  `src/stretchSession.ts`, le fixture `run-activities.json` e `reads.json`,
+  i test del registro); `apps/mobile/src/sports/yoga.ts` (nuovo) e
+  `sports/index.ts`; `settings/sport.ts`, `settings/sportFamilies.ts` e i
+  test «di prima» di `settings/`; `sportSigns/sportIcons.ts` e il segno
+  (tre PNG nuovi); `watch/watchSports.ts` con `sports.json` e i cinque
+  `Localizable.strings` dell'orologio (dagli script);
+  `groupRuns/recordDoor.ts`; `api/accounts.test.ts`; i18n;
+  `services/api/tests/test_sport_registry_api.py` (yoga esce da
+  `SERVER_FIRST`).
+- **B3, la modalità e le pagine, dietro `YOGA_ON = false`**: file nuovi in
+  `apps/mobile/src/yoga/` (`yogaOn.ts`, `practices.ts`, `practiceText.ts`,
+  `YogaToday.tsx`, `YogaPractice.tsx`, `PracticePage.tsx`,
+  `YogaTabIcon.tsx`, `useYogaWeek.ts`, coi test) e l'icona della scheda;
+  `trainingmode/trainingMode.ts`, `App.tsx`;
+  `stretchSport/StretchSessionHost.tsx`, `stretchOutbox.ts`,
+  `useStretchOutbox.ts` (l'attività della sessione); in `stretch/` solo
+  `allExercises.ts`, `goodFor.ts`, `categoryText.ts`, `useStretchWeek.ts`;
+  `yoga/exercisesYoga.test.ts`; i18n. `theme/tokens.ts` non si tocca: le
+  pratiche riusano `color.stretch.body / moments / sports`, che sono i
+  colori dello schizzo.
+- **B4, l'accensione**: `settings/sport.ts`, `yoga/yogaOn.ts`.
 
 **C**: `yoga/courses.ts`, `yoga/CoursesPage.tsx`, `yoga/CoursePage.tsx`,
 `yoga/courseProgress.ts` (nuovi, coi test); `stretch/StretchHome.tsx` (i
@@ -266,6 +297,58 @@ Da sapere per la parte B:
 Non verificato: le posizioni nuove su un telefono vero e sullo schermo
 dello stretching (nessuno schermo le apre prima della parte B); la pagina
 della posizione è stata vista solo nel simulatore, da un harness di prova.
+
+## Parte B — dove siamo (2026-12-03)
+
+La parte B è divisa in quattro PR, nell'ordine dato dal Coordinatore il
+2026-12-03. Scelte tecniche decise dall'agente su delega dell'utente.
+
+**B1 — il server prima del contratto** (PR #1881, come TASK-533 A):
+
+- **Una sessione di yoga è una sessione di stretching con un'altra
+  attività.** Stessa tabella `stretch_sessions`, stesso
+  `PUT /me/stretch-sessions/{key}`: la richiesta porta `activity`
+  (`"yoga"`; se manca è `"stretching"`, come la mandano le app di oggi), la
+  risposta la ridà sempre. Nessuna tabella e nessun endpoint nuovi.
+- **Migrazione `0096_yoga.sql`** (numero del Coordinatore): allarga
+  `runs_activity_check` e `runs_track_check`, come la `0079`. I vincoli
+  delle uscite di gruppo, dei preferiti e dei record restano com'erano.
+- **Chi la legge**: solo un'app che dice `yoga` e `trackless` in
+  `X-MuW-Reads`. Nessuna app di oggi la manda né la riceve.
+- **Un'app che manda `activity` a un server senza la B1 prende `422`**
+  (la richiesta rifiuta i campi che non conosce): lo yoga si accende solo
+  dopo il passo sul server con la `0096`.
+- Non misurata a parte: sono le stesse due istruzioni della `0079`.
+- Trovato e lasciato com'è: fra due attività senza traccia il modulo per
+  pubblicare non distingue (`drawings.py`, `NOT_TRACKLESS`), quindi una
+  sessione di yoga si può pubblicare come stretching e viceversa, come già
+  fra palestra e stretching.
+
+**Cosa resta della parte B**:
+
+- **Il passo sul server** con la `0096`: lo scrive il Coordinatore, lo
+  lancia l'utente col suo sì.
+- **B2** parte dalla `main` dopo la merge di #1877 (TASK-533 B1), al turno
+  del Coordinatore sui registri condivisi. Da verificare lì: i numeri di
+  Salute (Apple `.yoga` 57, Health Connect yoga 83) senza codice nativo,
+  altrimenti lo yoga va come `flexibility` fino al taglio nativo; il MET
+  dal Compendium.
+- **B3** chiede al Coordinatore il turno su `App.tsx`,
+  `trainingMode.ts` e i quattro file di `stretch/` (466 E e 526 B non sono
+  partite). Prima del codice vanno all'utente i testi fuori dai 28
+  approvati (per esempio «{count} poses» e i sottotitoli dei livelli dello
+  schizzo).
+- **Da chiedere all'utente con le foto di B3** (scelta di cosa si vede,
+  una domanda con la proposta): nella B il selettore di «Practice» ha due
+  voci, Practices · Poses; «Courses» arriva in mezzo con la parte C.
+- **B4**: foto dal simulatore (turno del Coordinatore), sì dell'utente,
+  poi `ready` e `YOGA_ON`.
+
+**Per la parte C**: il progresso di un corso può stare nel nome della
+routine (`course_beginners_d03`, entro `ROUTINE_PATTERN`): la B1 non
+aggiunge colonne, e la sessione di un corso si salva come una pratica, con
+`activity` `"yoga"` (o `"stretching"` per i quattro corsi mostrati anche
+lì). Da decidere in C.
 
 ## Fuori scope
 

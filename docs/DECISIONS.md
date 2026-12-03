@@ -1030,6 +1030,27 @@ resto deciso dall'agente su delega dell'utente)**:
 - **Yoga sul server**: verificato, un'attività `yoga` chiede una
   migrazione (`runs_activity_check`, `runs_track_check`); è della parte B.
 
+**Aggiunta del 2026-12-03 (parte B1, il server; deciso dall'agente su
+delega dell'utente, ordine e numero della migrazione dal Coordinatore)**:
+- **Una sessione di yoga è una sessione di stretching salvata come
+  un'altra attività**: stessa tabella `stretch_sessions`, stesso
+  `PUT /me/stretch-sessions/{key}`, con `activity` nella richiesta
+  (`"stretching"` se manca, oppure `"yoga"`) e nella risposta. Nessuna
+  tabella e nessun endpoint nuovi: la pratica sta dov'è la routine.
+  Scartato un endpoint a parte (`/me/yoga-sessions`): avrebbe copiato lo
+  stesso codice per una colonna di differenza.
+- **Migrazione `0096_yoga.sql`**: allarga `runs_activity_check` e
+  `runs_track_check`, come la `0079`; i vincoli di uscite di gruppo,
+  preferiti e record restano com'erano.
+- **Il server prima del contratto**, come gli sport d'acqua (ADR-0428):
+  la legge solo un'app che dice `yoga` e `trackless`, e nessuna lo dice
+  finché la parte B2 non porta contratto e profilo. Un'app che manda
+  `activity` a un server senza la B1 prende `422`: lo yoga si accende solo
+  dopo il passo sul server.
+- **La parte B in quattro PR**: B1 il server, B2 contratto e registro
+  dell'app con Yoga spento, B3 la modalità e le pagine dietro `YOGA_ON`,
+  B4 l'accensione col sì dell'utente alle foto.
+
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 
 **Stato**: Proposta · 2026-12-02 · TASK-447. Scelte di prodotto

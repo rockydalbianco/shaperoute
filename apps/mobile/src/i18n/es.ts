@@ -4552,7 +4552,6 @@ export const ES: Table = {
   "Slowing down": "Bajar el ritmo",
   "Long breaths": "Respiraciones largas",
   Course: "Curso",
-  "Your course": "Tu curso",
   "Day {day} of {days}": "Día {day} de {days}",
   "All courses": "Todos los cursos",
   "{days} days": "{days} días",

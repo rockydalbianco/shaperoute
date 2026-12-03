@@ -4536,7 +4536,6 @@ export const IT: Table = {
   "Slowing down": "Rallentare",
   "Long breaths": "Respiri lunghi",
   Course: "Corso",
-  "Your course": "Il tuo corso",
   "Day {day} of {days}": "Giorno {day} di {days}",
   "All courses": "Tutti i corsi",
   "{days} days": "{days} giorni",

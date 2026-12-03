@@ -5,14 +5,17 @@
  */
 import type { LatLon } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { translate } from "../i18n/translate";
 import type { FreeRun } from "../navigation/freeRun";
 import { addFix, emptyTrack, type Track } from "../navigation/trackRecorder";
 import type { Sport } from "../settings/sport";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { saveUnitsChoice } from "../units/units";
 import { FreeFinishBanner, FreeFinishCard } from "./FreeRunScreen";
-import { speedOf } from "./SnowFinishCard";
+import { percentOf, shareOf, speedOf } from "./SnowFinishCard";
 
 let mockSport: Sport = "ski";
 jest.mock("../settings/useSport", () => ({ useSport: () => mockSport }));
@@ -158,6 +161,11 @@ test("the approved texts, in Italian", () => {
   expect(translate("it", "Vertical")).toBe("Dislivello");
   expect(translate("it", "Top speed")).toBe("Vel. max");
   expect(translate("it", "Lifts")).toBe("Risalite");
+  // The word under the ring (TASK-523 part G2, the user's «Sì, va bene»).
+  expect(translate("it", "Skied")).toBe("Sciati");
+  expect(translate("fr", "Skied")).toBe("Skié");
+  expect(translate("es", "Skied")).toBe("Esquiado");
+  expect(translate("de", "Skied")).toBe("Gefahren");
 });
 
 // TASK-429 part B: over the map of a day of skiing the legend of its
@@ -194,4 +202,57 @@ test("cross-country has no sections", async () => {
   mockSport = "xc_ski";
   await render(<FreeFinishCard run={dayOf(twoDescents())} onDone={jest.fn()} />);
   expect(screen.queryByRole("tab")).toBeNull();
+});
+
+// TASK-523 part G2 (ADR-0417): the snow's ice blue, the ring of what of
+// the day was skied, the numbers under its veil.
+
+const backgroundOf = (testID: string) =>
+  StyleSheet.flatten(screen.getByTestId(testID).props.style).backgroundColor;
+
+test("a day of skiing: the kilometres skied in the ice-blue hero, the ring «Skied»", async () => {
+  await render(<FreeFinishCard run={dayOf(twoDescents())} onDone={jest.fn()} />);
+  expect(backgroundOf("snow-hero")).toBe(tintOver(color.sport.snow, color.surface));
+  // 2.40 km of descents in a day of 3.60 km: two thirds skied.
+  expect(screen.getByLabelText("Skied: 67%")).toBeOnTheScreen();
+  expect(screen.getByText("Skied", { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.getByTestId("snow-hero-ring")).toBeOnTheScreen();
+  // The tab on screen filled with it.
+  expect(backgroundOf("ski-day-summary")).toBe(color.sport.snow);
+});
+
+test("the numbers of the day under a veil of the snow", async () => {
+  await render(<FreeFinishCard run={dayOf(twoDescents())} onDone={jest.fn()} />);
+  const veil = tintOver(color.sport.snow, color.background);
+  for (const label of [
+    "Descents: 2",
+    "Lifts: 1",
+    "Total: 3.60 km",
+    "Calories: 21 kcal",
+  ]) {
+    expect(StyleSheet.flatten(screen.getByLabelText(label).props.style)).toMatchObject({
+      backgroundColor: veil,
+    });
+  }
+});
+
+test("cross-country and snowshoes: the ice-blue hero, no ring", async () => {
+  for (const sport of ["xc_ski", "snowshoe"] as const) {
+    mockSport = sport;
+    const { unmount } = await render(
+      <FreeFinishCard run={dayOf(twoDescents())} onDone={jest.fn()} />,
+    );
+    expect(backgroundOf("snow-hero")).toBe(tintOver(color.sport.snow, color.surface));
+    expect(screen.getByLabelText("Distance: 3.60 km")).toBeOnTheScreen();
+    expect(screen.queryByTestId("snow-hero-ring")).toBeNull();
+    expect(screen.queryByText("Skied", { includeHiddenElements: true })).toBeNull();
+    await unmount();
+  }
+});
+
+test("a share is whole at most, none of nothing", () => {
+  expect(shareOf(2400, 3600)).toBeCloseTo(2 / 3);
+  expect(shareOf(10, 0)).toBe(0);
+  expect(shareOf(5, 4)).toBe(1);
+  expect(percentOf(2 / 3)).toBe("67%");
 });

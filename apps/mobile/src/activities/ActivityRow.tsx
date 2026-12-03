@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { type Activity, isImported } from "../api/activities";
@@ -14,6 +15,7 @@ import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { ActivityMenu } from "./ActivityMenu";
+import { ActivityPostChoice } from "./ActivityPost";
 import { runFacts, startedLabel, whereAndWhat } from "./activityText";
 import { RunDrawing } from "./RunDrawing";
 import { isTrackless } from "./snow";
@@ -40,7 +42,9 @@ type Props = {
  * under it (TASK-456), else the day and the time alone; then where it was
  * and what it drew, how far and how fast. A tap opens it on the map. A
  * public run says so (TASK-117), one added from a file of another app says
- * «Imported» (TASK-312). «Delete» is in its «…», which asks first.
+ * «Imported» (TASK-312). In its «…»: «Post to Feed», the form of its post
+ * without opening it on the map («Edit post» on a public run; TASK-546),
+ * and «Delete», which asks first.
  */
 export function ActivityRow({
   activity,
@@ -51,6 +55,9 @@ export function ActivityRow({
   onDelete,
 }: Props) {
   const when = startedLabel(activity.started_at);
+  // The form of the post closed: the «…» sheet it was opened from goes
+  // with it, a new menu in its place (as on the card).
+  const [menu, setMenu] = useState(0);
   // A swim in a pool has no line to draw nor to open on the map, and no
   // place: «Pool swim», its metres, time and pace (TASK-400 part B).
   const pool = isPoolSwimRun(activity);
@@ -144,7 +151,13 @@ export function ActivityRow({
           )}
         </View>
       </Tap>
-      <ActivityMenu name={title ?? when} onDelete={onDelete} />
+      <ActivityMenu key={menu} name={title ?? when} onDelete={onDelete}>
+        <ActivityPostChoice
+          activity={activity}
+          inFeed={isPublic}
+          onClosed={() => setMenu((was) => was + 1)}
+        />
+      </ActivityMenu>
     </View>
   );
 }

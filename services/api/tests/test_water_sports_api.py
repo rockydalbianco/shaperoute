@@ -287,6 +287,7 @@ def test_the_migration_adds_them_to_runs_and_group_runs_and_keeps_the_rest(
             == track_check
         )
     # Every activity of a run is let in once all migrations up to this one
-    # ran, and every sport of an outing without a route in a group run.
-    assert set(get_args(RunActivity)) <= set(after["runs_activity_check"])
+    # ran, but the one of a later migration, yoga (TASK-531), and every
+    # sport of an outing without a route in a group run.
+    assert set(get_args(RunActivity)) - {"yoga"} <= set(after["runs_activity_check"])
     assert set(OUTING_SPORTS) <= set(after["group_runs_activity_check"])

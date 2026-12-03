@@ -149,12 +149,24 @@ test("nothing is read before the tap; the tap asks the phone and is kept", async
     "Avg heart rate: 150 bpm",
   );
   expect(screen.getByText("Time in zones")).toBeOnTheScreen();
-  expect(screen.getByTestId("pool-zone-1")).toHaveTextContent("Zone 1 Recovery · 0:00");
-  expect(screen.getByTestId("pool-zone-3")).toHaveTextContent("Zone 3 Tempo · 10:00");
-  expect(screen.getByTestId("pool-zone-4")).toHaveTextContent(
+  // In the pool's turquoise each zone is a bar with its name and time
+  // (TASK-523 part G3); screen readers hear the line of before.
+  expect(screen.getByTestId("pool-zone-1")).toHaveProp(
+    "accessibilityLabel",
+    "Zone 1 Recovery · 0:00",
+  );
+  expect(screen.getByTestId("pool-zone-3")).toHaveProp(
+    "accessibilityLabel",
+    "Zone 3 Tempo · 10:00",
+  );
+  expect(screen.getByTestId("pool-zone-4")).toHaveProp(
+    "accessibilityLabel",
     "Zone 4 Threshold · 10:00",
   );
-  expect(screen.getByTestId("pool-zone-5")).toHaveTextContent("Zone 5 Max · 10:00");
+  expect(screen.getByTestId("pool-zone-5")).toHaveProp(
+    "accessibilityLabel",
+    "Zone 5 Max · 10:00",
+  );
   expect(screen.getByText("From your watch, via Apple Health")).toBeOnTheScreen();
   expect(screen.getByText("Show heart rate")).toBeOnTheScreen();
 });

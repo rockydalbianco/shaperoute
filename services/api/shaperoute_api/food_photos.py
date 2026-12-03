@@ -15,6 +15,12 @@ The photo is never written to disk and is dropped as soon as the model has
 answered. The log has the time, the seconds, how many foods and how it
 ended: never the photo, the foods or the account.
 
+A reading that ends with at least one food is told to the account's phones
+(push.py, «Your food list is ready.»), by the rules of every push: only
+with «Push notifications» on, and never the foods in its text. An empty
+list and a failed reading tell nobody (the user's choice of 2026-12-03):
+the app shows them when it is opened.
+
 Off until SHAPEROUTE_FOOD_PHOTO_MODEL names a model pulled in Ollama: both
 addresses answer 503 ai_unavailable.
 """
@@ -38,6 +44,7 @@ from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
 from shaperoute_ai.food_photo import (
+    KEEP_LOADED,
     MAX_FOODS,
     MAX_GRAMS,
     MIN_GRAMS,
@@ -53,6 +60,7 @@ from shaperoute_api.accounts import (
     UserBody,
     current_user,
 )
+from shaperoute_api.push import Pusher, PushEvent
 from shaperoute_api.schemas import ErrorBody
 
 log = logging.getLogger(__name__)
@@ -60,10 +68,10 @@ log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # The brakes, all here and nowhere else. The model reads on the four shared
 # vCPUs that also draw the routes, for minutes, on a server with no swap
-# (ADR-0397, note 11). Every number below is PROVISIONAL: chosen from the
-# measure on the Mac (docs/AI.md) and to be set again with the times of the
-# real server (step «M2s»). docs/API.md and docs/DEPLOY.md repeat them: change
-# them together.
+# (ADR-0397, note 11). The times and the memory are the ones measured on the
+# real server on 2026-12-03 (step «M2s», docs/AI.md): 119 s a photo with two
+# threads, 3.4 GiB held by the model while it is loaded. docs/API.md and
+# docs/DEPLOY.md repeat the numbers: change them together.
 # ---------------------------------------------------------------------------
 
 # The photo as the app sends it: a JPEG reduced to this long side, at most
@@ -74,8 +82,8 @@ MAX_SIDE_PX = 1024
 # The user's choice, «10 al giorno, con l'account»: may move between 5 and 20
 # without asking again (task file, part M, choice 5). A day is a UTC day.
 PHOTOS_PER_ACCOUNT_PER_DAY = 10
-# For the whole server, whoever asks: at 2-4 minutes a photo this is two to
-# four hours a day with every vCPU busy.
+# For the whole server, whoever asks: at two minutes a photo this is two
+# hours a day with half the vCPUs busy.
 PHOTOS_PER_DAY = 60
 # One reading at a time; this many more may wait behind it, then the server
 # says to try again later.
@@ -84,20 +92,33 @@ MAX_WAITING = 2
 BUSY_RETRY_S = 180
 # What an account is told to wait while its own photo is still being read.
 OWN_READING_RETRY_S = 30
-# A reading that takes longer than this has failed: the estimate for the
-# server is 2-4 minutes, the Mac took a minute and a half.
-READING_TIMEOUT_S = 480.0
+# A reading that takes longer than this has failed: the slowest measured
+# took 128 s, and the model may have to be read from disk first.
+READING_TIMEOUT_S = 300.0
 # A reading does not start while a route is being drawn: it waits for the
 # routes, looking again every ROUTE_POLL_S, and after ROUTE_WAIT_S of routes
 # without a pause it fails, without counting against the day.
 ROUTE_WAIT_S = 300.0
 ROUTE_POLL_S = 2.0
-# The threads Ollama gives the model: all four vCPUs. Two would leave two to
-# the routes for a slower reading: to be measured on the server.
-MODEL_THREADS = 4
+# The threads Ollama gives the model: two of the four vCPUs, so two stay
+# for the routes. Measured: 119 s a photo instead of 63 s with four, and a
+# route drawn meanwhile takes 20 s instead of 19 s.
+MODEL_THREADS = 2
+# A reading does not start with less memory than this available: the model
+# takes 3.4 GiB to load, and the server has no swap. While the model is
+# still loaded from the reading before (KEEP_LOADED, less a margin) the
+# memory is not looked at: what is missing is the model itself. Otherwise
+# the reading waits, looking again every MEMORY_POLL_S, and after
+# MEMORY_WAIT_S it fails, without counting against the day.
+MIN_AVAILABLE_BYTES = 3_800_000_000
+MEMORY_WAIT_S = 60.0
+MEMORY_POLL_S = 5.0
+STILL_LOADED_S = KEEP_LOADED - 5.0
 # A finished reading is kept this long for the app to collect, and this long
 # after the app has collected it (an answer lost on the way is asked again).
-KEEP_S = 600.0
+# Half an hour: the app asks only while it is open, and who put the phone
+# away for the minutes of a reading comes back later than ten minutes.
+KEEP_S = 1800.0
 KEEP_AFTER_READ_S = 60.0
 
 # ---------------------------------------------------------------------------
@@ -113,8 +134,8 @@ ACCOUNT_DAY_FULL = (
 )
 OWN_READING = "Your last photo is still being read: wait for it first."
 UNKNOWN_READING = (
-    "Unknown reading: not yours, collected, finished more than 10 minutes "
-    "ago, or the API was restarted."
+    f"Unknown reading: not yours, collected, finished more than {KEEP_S / 60:.0f} "
+    "minutes ago, or the API was restarted."
 )
 NOT_BASE64 = "image: not valid base64"
 TOO_HEAVY = f"image: at most {MAX_PHOTO_BYTES // 1_000_000} MB"
@@ -126,6 +147,8 @@ Status = Literal["queued", "reading", "done", "failed"]
 
 # Reads a JPEG: the foods, or ModelUnavailableError (FoodPhotoModel.read).
 Reader = Callable[[bytes], list[FoodItem]]
+# Told of a list with foods in it: the account, the reading's id.
+Ready = Callable[[int, str], None]
 
 P = ParamSpec("P")
 T = TypeVar("T")
@@ -217,6 +240,23 @@ def now_utc() -> datetime:
     return datetime.now(UTC)
 
 
+MEMINFO = "/proc/meminfo"
+
+
+def available_bytes(path: str = MEMINFO) -> int | None:
+    """The memory the kernel says can be taken without swapping, MemAvailable
+    of /proc/meminfo; inside a container it is the whole server's. None where
+    there is no such file or line (a Mac): then there is no brake."""
+    try:
+        with open(path, encoding="ascii", errors="replace") as meminfo:
+            for line in meminfo:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+    except (OSError, ValueError, IndexError):
+        return None
+    return None
+
+
 def photo_of(image: str) -> bytes:
     """The JPEG sent in base64, as it arrived; AccountError 422, which says
     why, when it is not a JPEG within the limits. Only its header is read:
@@ -250,13 +290,22 @@ class FoodPhotoReadings:
         self,
         read: Reader,
         routes_busy: Callable[[], bool] = lambda: False,
+        available: Callable[[], int | None] = lambda: None,
         clock: Callable[[], float] = time.monotonic,
         now: Callable[[], datetime] = now_utc,
         sleep: Callable[[float], None] = time.sleep,
         worker: bool = True,
+        ready: Ready | None = None,
     ) -> None:
         self._read = read
+        # Who is told of a list with foods in it: install_food_photos sets
+        # the push, unless one was given.
+        self.ready = ready
         self._routes_busy = routes_busy
+        self._available = available
+        # When the model last answered or failed: until KEEP_LOADED later
+        # Ollama still holds it.
+        self._last_asked: float | None = None
         self._clock = clock
         self._now = now
         self._sleep = sleep
@@ -341,14 +390,25 @@ class FoodPhotoReadings:
         if reading is None:
             return False
         # The routes first: the model would take their vCPUs for minutes.
-        waited = 0.0
-        while self._routes_busy():
-            if waited >= ROUTE_WAIT_S:
-                self._end(reading, None, "failed, routes drawn all the while")
-                self._give_back(reading)
-                return True
-            self._sleep(ROUTE_POLL_S)
-            waited += ROUTE_POLL_S
+        # Then the memory: the model must fit without pushing anything out.
+        for_routes = for_memory = 0.0
+        while True:
+            if self._routes_busy():
+                if for_routes >= ROUTE_WAIT_S:
+                    self._end(reading, None, "failed, routes drawn all the while")
+                    self._give_back(reading)
+                    return True
+                self._sleep(ROUTE_POLL_S)
+                for_routes += ROUTE_POLL_S
+            elif self._memory_short():
+                if for_memory >= MEMORY_WAIT_S:
+                    self._end(reading, None, "failed, not enough memory free")
+                    self._give_back(reading)
+                    return True
+                self._sleep(MEMORY_POLL_S)
+                for_memory += MEMORY_POLL_S
+            else:
+                break
         with self._lock:
             reading.status = "reading"
             jpeg = reading.jpeg
@@ -363,7 +423,34 @@ class FoodPhotoReadings:
             self._end(reading, None, f"failed ({type(exc).__name__})", began)
         else:
             self._end(reading, items, "done", began)
+            if items:
+                self._tell(reading)
+        self._last_asked = self._clock()
         return True
+
+    def _tell(self, reading: _Reading) -> None:
+        """The account hears its list is ready. Whatever goes wrong here
+        is logged by its type alone, and the reading stays done."""
+        if self.ready is None:
+            return
+        try:
+            self.ready(reading.user_id, reading.id)
+        except Exception as exc:
+            log.warning(
+                "food photo %s: its account was not told (%s)",
+                reading.id,
+                type(exc).__name__,
+            )
+
+    def _memory_short(self) -> bool:
+        """Whether loading the model now could leave the server without
+        memory. Not while Ollama still holds it from the reading before:
+        then the memory missing is the model's own."""
+        asked = self._last_asked
+        if asked is not None and self._clock() - asked < STILL_LOADED_S:
+            return False
+        available = self._available()
+        return available is not None and available < MIN_AVAILABLE_BYTES
 
     def _end(
         self,
@@ -443,7 +530,7 @@ def readings_from_env(
     url = environ.get(URL_VARIABLE, "").strip() or DEFAULT_URL
     reader = FoodPhotoModel(model, READING_TIMEOUT_S, MODEL_THREADS, url)
     log.info("Food photos read by %s in Ollama, %s", model, url)
-    return FoodPhotoReadings(reader.read, routes_busy)
+    return FoodPhotoReadings(reader.read, routes_busy, available_bytes)
 
 
 def readings_of(request: Request) -> FoodPhotoReadings:
@@ -482,6 +569,21 @@ def food_photo_routes() -> APIRouter:
     return router
 
 
+def list_ready_push(app: FastAPI) -> Ready:
+    """Tells an account its list is ready, as a push to its own phones
+    (push.py's food_list_ready). The reading's id tells one photo's event
+    from the next: each list is told once. Without install_push, nothing."""
+
+    def tell(user_id: int, reading_id: str) -> None:
+        pusher: Pusher | None = getattr(app.state, "pusher", None)
+        if pusher is not None:
+            pusher.notify(
+                PushEvent("food_list_ready", user_id, user_id, key=reading_id)
+            )
+
+    return tell
+
+
 def install_food_photos(
     app: FastAPI,
     routes_busy: Callable[[], bool] = lambda: False,
@@ -489,9 +591,13 @@ def install_food_photos(
     environ: Mapping[str, str] = os.environ,
 ) -> None:
     """The readings of the food photos; after install_accounts, which sets
-    the accounts and the errors. From the environment unless given; without
-    a model both addresses answer 503."""
-    app.state.food_photos = readings or readings_from_env(routes_busy, environ)
+    the accounts and the errors, and after install_push, whose pusher tells
+    a list is ready. From the environment unless given; without a model
+    both addresses answer 503."""
+    found = readings or readings_from_env(routes_busy, environ)
+    app.state.food_photos = found
+    if found is not None and found.ready is None:
+        found.ready = list_ready_push(app)
     if app.state.food_photos is None:
         log.info("Food photos off (%s not set)", MODEL_VARIABLE)
     app.include_router(food_photo_routes())

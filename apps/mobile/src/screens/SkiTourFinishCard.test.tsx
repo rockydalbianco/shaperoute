@@ -6,11 +6,14 @@
  */
 import type { LatLon } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { forgetSkinChanges, loadSkinChanges } from "../activities/skinChanges";
 import type { FreeRun } from "../navigation/freeRun";
 import { addFix, emptyTrack, type Track } from "../navigation/trackRecorder";
 import type { Sport } from "../settings/sport";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { saveUnitsChoice } from "../units/units";
 import { FreeFinishCard, FreeRunCard } from "./FreeRunScreen";
 import { SkiTourFinishCard } from "./SkiTourFinishCard";
@@ -214,4 +217,59 @@ test("a changeover marked by hand ends by itself once the tour moves on", async 
 test("a tour that is over has no «Changeover» to tap", async () => {
   await render(<SkiTourLive track={oneClimb()} live={false} />);
   expect(screen.queryByTestId("skin-change")).toBeNull();
+});
+
+// TASK-523 part G2 (ADR-0417): the snow's ice blue, the ring of the time
+// up, the numbers under its veil, the climbs with a square of the colour.
+
+// The squares are a picture only, hidden from screen readers.
+const backgroundOf = (testID: string) =>
+  StyleSheet.flatten(
+    screen.getByTestId(testID, { includeHiddenElements: true }).props.style,
+  ).backgroundColor;
+
+test("the metres climbed in the ice-blue hero, the ring of the time up", async () => {
+  await render(
+    <SkiTourFinishCard
+      run={tourRun(oneClimb())}
+      activity="ski_touring"
+      onDone={jest.fn()}
+    />,
+  );
+  expect(backgroundOf("ski-tour-hero")).toBe(tintOver(color.sport.snow, color.surface));
+  expect(screen.getByTestId("ski-tour-hero-under")).toHaveTextContent("Elev. gain");
+  // An hour up in a tour of an hour and a quarter.
+  expect(screen.getByLabelText("Time up: 80%")).toBeOnTheScreen();
+  const veil = tintOver(color.sport.snow, color.background);
+  for (const label of ["Elev. loss: 600 m", "Time up: 1 h 00 min", "Total: 5.77 km"]) {
+    expect(StyleSheet.flatten(screen.getByLabelText(label).props.style)).toMatchObject({
+      backgroundColor: veil,
+    });
+  }
+});
+
+test("the climbs have a square of the snow, the rest a neutral one", async () => {
+  await render(
+    <SkiTourFinishCard
+      run={tourRun(oneClimb())}
+      activity="ski_touring"
+      onDone={jest.fn()}
+    />,
+  );
+  expect(backgroundOf("ski-tour-climb-1-square")).toBe(color.sport.snow);
+  expect(backgroundOf("ski-tour-descent-1-square")).toBe(color.surfaceRaised);
+  // When it began, beside how long it took.
+  expect(screen.getByLabelText(/^Climb 1, from /)).toBeOnTheScreen();
+});
+
+test("without heights the hero has no ring", async () => {
+  await render(
+    <SkiTourFinishCard
+      run={tourRun(oneClimb(false))}
+      activity="ski_touring"
+      onDone={jest.fn()}
+    />,
+  );
+  expect(screen.getByLabelText("Climbed: – m")).toBeOnTheScreen();
+  expect(screen.queryByTestId("ski-tour-hero-ring")).toBeNull();
 });

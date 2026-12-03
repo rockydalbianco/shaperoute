@@ -224,10 +224,32 @@ test("a routine composed from a category starts at once and is kept under the ca
   expect(screen.queryByTestId("stretch-screen")).toBeNull();
   expect(showSavedLogo).toHaveBeenCalledTimes(1);
   const [, init] = fetchFn.mock.calls[0];
-  expect(JSON.parse(init?.body as string)).toMatchObject({
+  const body = JSON.parse(init?.body as string);
+  expect(body).toMatchObject({
     routine: "neck",
     minutes: 3,
     exercises: neck.exercises.length,
+  });
+  // A stretching session says nothing of its activity, as always.
+  expect(body).not.toHaveProperty("activity");
+});
+
+test("a yoga practice is kept under its key and sent as yoga (TASK-531 part B3)", async () => {
+  const neck = compose(category("neck"), { minutes: 3, level: "gentle", where: "any" });
+  const fetchFn = answers({ status: 201, body: {} });
+  await show(fetchFn);
+  await act(async () =>
+    startCategorySession("yoga_midday", neck.choice.minutes, neck.exercises, "yoga"),
+  );
+  expect(screen.getByTestId("stretch-screen")).toBeOnTheScreen();
+  await wait(neck.seconds * TICK_MS);
+  expect(showSavedLogo).toHaveBeenCalledTimes(1);
+  const [, init] = fetchFn.mock.calls[0];
+  expect(JSON.parse(init?.body as string)).toMatchObject({
+    routine: "yoga_midday",
+    minutes: 3,
+    exercises: neck.exercises.length,
+    activity: "yoga",
   });
 });
 

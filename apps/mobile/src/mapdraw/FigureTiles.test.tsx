@@ -1,6 +1,6 @@
-import { SHAPES } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
+import { HIDDEN_SHAPES, PROPOSED_SHAPES } from "../route/proposedShapes";
 import { SAMPLE_PICTURES } from "../route/samplePictures";
 import { FigureTiles } from "./FigureTiles";
 import { NO_TILE } from "./resultFigure";
@@ -16,7 +16,7 @@ test("the shapes, then the pictures; the figure there is marked", async () => {
     <FigureTiles chosen={{ shape: null, sample: "leaf" }} onChoose={onChoose} />,
   );
   expect(screen.getAllByRole("button")).toHaveLength(
-    SHAPES.length + SAMPLE_PICTURES.length,
+    PROPOSED_SHAPES.length + SAMPLE_PICTURES.length,
   );
   expect(screen.queryByText("+ photo")).toBeNull();
   expect(screen.getByRole("button", { name: "Leaf" })).toBeSelected();
@@ -30,7 +30,7 @@ test("the shapes, then the pictures; the figure there is marked", async () => {
 
 test("on the water only the shapes", async () => {
   await render(<FigureTiles chosen={NO_TILE} onChoose={jest.fn()} pictures={false} />);
-  expect(screen.getAllByRole("button")).toHaveLength(SHAPES.length);
+  expect(screen.getAllByRole("button")).toHaveLength(PROPOSED_SHAPES.length);
   expect(screen.queryByRole("button", { name: "Leaf" })).toBeNull();
 });
 
@@ -53,7 +53,7 @@ test("«+ photo» first on the map, waiting while a photo is traced", async () =
 // TASK-444: the shapes by their outlines, as in the grid of «Draw».
 test("every shape is shown by its outline, none by an emoji", async () => {
   await render(<FigureTiles chosen={NO_TILE} onChoose={jest.fn()} />);
-  for (const shape of SHAPES) {
+  for (const shape of PROPOSED_SHAPES) {
     expect(
       screen.getByTestId(`shape-glyph-${shape}`, { includeHiddenElements: true }),
     ).toBeOnTheScreen();
@@ -78,4 +78,23 @@ test("a sport's own shapes only, when it has them (TASK-414)", async () => {
   expect(screen.queryByRole("button", { name: "horse" })).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "moon" }));
   expect(onChoose).toHaveBeenLastCalledWith({ kind: "shape", shape: "moon" });
+});
+
+// TASK-551 (ADR-0434): the fox, the medal and the bell are no longer proposed.
+test("a shape no longer proposed is no tile, but the one drawn stays marked", async () => {
+  await render(<FigureTiles chosen={NO_TILE} onChoose={jest.fn()} pictures={false} />);
+  for (const shape of HIDDEN_SHAPES) {
+    expect(
+      screen.queryByTestId(`shape-glyph-${shape}`, { includeHiddenElements: true }),
+    ).toBeNull();
+  }
+  await render(
+    <FigureTiles
+      chosen={{ shape: "medal", sample: null }}
+      onChoose={jest.fn()}
+      pictures={false}
+    />,
+  );
+  expect(screen.getAllByRole("button")).toHaveLength(PROPOSED_SHAPES.length + 1);
+  expect(screen.getByRole("button", { name: "medal" })).toBeSelected();
 });

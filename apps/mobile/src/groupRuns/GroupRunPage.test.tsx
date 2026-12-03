@@ -218,8 +218,12 @@ test("a name closes the page and opens the member's profile over the app", async
 });
 
 // Somebody else's outing without a route (TASK-495 part C2).
+// As an API of before TASK-543, without `may_cancel`: the page asks the
+// group who leads it.
 const OUTING: GroupRunDetail = {
-  ...(outing as unknown as GroupRunDetail),
+  ...(Object.fromEntries(
+    Object.entries(outing).filter(([field]) => field !== "may_cancel"),
+  ) as unknown as GroupRunDetail),
   organiser: OTHERS.organiser,
   faces: [OTHERS.organiser],
   people: [OTHERS.organiser],
@@ -259,4 +263,23 @@ test("a member who doesn't lead the group cannot cancel it", async () => {
   await shown(outingApi(OUTING, "member"));
   await screen.findByTestId("group-run-destination");
   expect(screen.queryByTestId("group-run-cancel")).toBeNull();
+});
+
+test("an API that says may_cancel is believed: the group is not read (TASK-537)", async () => {
+  const yes = jest.fn(
+    outingApi({ ...OUTING, may_cancel: true } as GroupRunDetail, "member"),
+  );
+  await shown(yes as unknown as typeof fetch);
+  expect(await screen.findByTestId("group-run-cancel")).toBeTruthy();
+  expect(yes.mock.calls.some(([url]) => String(url).includes("/groups/"))).toBe(false);
+});
+
+test("may_cancel false hides «Cancel» even for a co-admin of the group", async () => {
+  const no = jest.fn(
+    outingApi({ ...OUTING, may_cancel: false } as GroupRunDetail, "coadmin"),
+  );
+  await shown(no as unknown as typeof fetch);
+  await screen.findByTestId("group-run-destination");
+  expect(screen.queryByTestId("group-run-cancel")).toBeNull();
+  expect(no.mock.calls.some(([url]) => String(url).includes("/groups/"))).toBe(false);
 });

@@ -1107,6 +1107,26 @@ Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
   prima cambia, nessun backfill. Test in `test_ski_resorts_api.py` e
   `test_resort_import.py`.
 
+Migrazione `0099_resort_search_icons.sql` (TASK-549 parte C, ADR-0433,
+`API.md` «Ski resorts»; il numero è del Coordinatore):
+
+- **`ski_resorts.name_folded`** (testo, al più 240, `''` di partenza): il
+  nome come lo legge la ricerca, senza accenti, minuscolo, i segni come
+  spazi («Val d'Isère» → «val d isere»). Lo scrive l'import; finché non si
+  rifà, è `''` e la ricerca legge `name` come prima.
+- **L'icona del sito della stazione**: `icon` (`bytea`, 1–65.536 byte),
+  `icon_type` (`image/png`, `image/jpeg` o `image/x-icon`; c'è se e solo
+  se c'è `icon`), `icon_at` (l'ultima volta che il comando ha provato,
+  trovata o no) e `icon_off` (tolta per quella stazione, `false` di
+  partenza).
+- **Chi le scrive:** `name_folded` l'import; `icon`, `icon_type` e
+  `icon_at` solo il comando a mano `python -m shaperoute_api.resort_icons`,
+  mai l'API; `icon_off` lo stesso comando con `--off` / `--on`. L'import
+  non tocca le icone né `icon_off`.
+- **Nessun dato degli utenti**: le stesse righe per tutti. Nessuna riga di
+  prima cambia, nessun backfill. Test in `test_ski_resorts_api.py`,
+  `test_resort_import.py` e `test_resort_icons.py`.
+
 Migrazione `0056_ski_days.sql` (TASK-406 parte D1, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore, il primo libero al merge):
 
@@ -1641,6 +1661,27 @@ Coordinatore). **Gli sport d'acqua**:
   `activity` di ogni riga di `runs` e di `group_runs` per convalidare i
   vincoli nuovi, con le due tabelle bloccate per quel tempo (misura su
   righe finte in `tasks/TASK-533.md`). Test in `test_water_sports_api.py`.
+
+Migrazione `0096_yoga.sql` (TASK-531 parte B1, ADR-0426; numero del
+Coordinatore). **Una sessione di yoga**:
+
+- `runs_activity_check` prende anche `'yoga'` (letto e allargato come la
+  `0079`), e `runs_track_check` diventa `track IS NOT NULL OR activity IN
+  ('gym', 'swimming', 'stretching', 'yoga')`: una sessione di yoga va senza
+  traccia, come una di stretching.
+- Nessuna tabella nuova: la pratica fatta sta in `stretch_sessions`
+  (`0079`), nella colonna `routine`, coi minuti e le posizioni fatte. Che
+  sia yoga o stretching lo dice `runs.activity`.
+- `group_runs_activity_check`, `favorites` e `run_bests` restano come sono:
+  nessuna uscita di gruppo, nessun percorso da rifare, nessun record.
+- Il server la ha prima del contratto (`shared-types`): nessuna app la
+  manda né la legge finché la parte B2 non porta contratto e profilo.
+- Nessuna riga cambia e nessuna tabella è riscritta: PostgreSQL rilegge
+  ogni riga di `runs` per convalidare i due vincoli, con la tabella
+  bloccata per quel tempo: le stesse due istruzioni della `0079`, già
+  passata sul server; la `0096` non è stata misurata a parte (la `0095`,
+  con un vincolo su `runs`, è misurata in `tasks/TASK-533.md`). Test in
+  `test_yoga_api.py`.
 
 ## Come si memorizza una traccia
 

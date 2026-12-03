@@ -1,0 +1,95 @@
+{
+  "from": "2026-11-01",
+  "to": "2027-04-30",
+  "days": [
+    {
+      "key": "m3k9x2p4q7r1",
+      "started_at": "2026-11-28T08:40:12Z",
+      "distance_m": 31250,
+      "duration_s": 15000,
+      "place": "Andalo",
+      "resort": {
+        "id": "6a0f3b1c",
+        "name": "Paganella, Area sciistica Andalo Fai della Paganella"
+      },
+      "snow": "groomed",
+      "has_parts": true,
+      "vertical_m": 3250,
+      "skied_m": 24800.5,
+      "descents": 14,
+      "lifts": 15,
+      "top_mps": 19.7,
+      "moving_s": 11880,
+      "post": {
+        "id": "5f0c2a9e-3b7d-4c1a-9e2f-8d6b1a4c7e30",
+        "visibility": "followers",
+        "photos": [
+          {
+            "n": 2,
+            "url": "/drawings/5f0c2a9e-3b7d-4c1a-9e2f-8d6b1a4c7e30/photos/2?v=1795855200000000",
+            "width": 1080,
+            "height": 1350,
+            "outfit_tags": []
+          },
+          {
+            "n": 1,
+            "url": "/drawings/5f0c2a9e-3b7d-4c1a-9e2f-8d6b1a4c7e30/photos/1?v=1795855100000000",
+            "width": 1080,
+            "height": 810,
+            "outfit_tags": []
+          },
+          {
+            "n": 3,
+            "url": "/drawings/5f0c2a9e-3b7d-4c1a-9e2f-8d6b1a4c7e30/photos/3?v=1795855300000000",
+            "width": 1080,
+            "height": 1080,
+            "outfit_tags": []
+          }
+        ],
+        "photo_count": 5
+      }
+    },
+    {
+      "key": "b8v2n6c4z1x5",
+      "started_at": "2026-11-22T08:15:40Z",
+      "distance_m": 38900,
+      "duration_s": 18120,
+      "place": "San Vigilio di Marebbe",
+      "resort": {
+        "id": "9c41e2d7",
+        "name": "Kronplatz - Plan de Corones"
+      },
+      "snow": null,
+      "has_parts": true,
+      "vertical_m": 4100,
+      "skied_m": 29400,
+      "descents": 17,
+      "lifts": 18,
+      "top_mps": 17.8,
+      "moving_s": 14200,
+      "post": null
+    },
+    {
+      "key": "q1w2e3r4t5y6",
+      "started_at": "2026-11-15T09:02:00Z",
+      "distance_m": 12000,
+      "duration_s": 9000,
+      "place": null,
+      "resort": null,
+      "snow": "powder",
+      "has_parts": false,
+      "vertical_m": 0,
+      "skied_m": 0,
+      "descents": 0,
+      "lifts": 0,
+      "top_mps": null,
+      "moving_s": 0,
+      "post": {
+        "id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+        "visibility": "only_me",
+        "photos": [],
+        "photo_count": 0
+      }
+    }
+  ]
+}

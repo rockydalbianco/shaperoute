@@ -39,7 +39,7 @@ test.each([
   [
     "it",
     "cerchio, cuore, stella, ",
-    ", sole, aereo, ancora, testa d'orso, bicicletta, ciliegie, tazzina di caffè, quadrifoglio, torre di Pisa, nota musicale, pera, barca a vela, cigno, mulino a vento, calice, pallone, campana, bastoncino di zucchero, colosseo, cornetto, delfino, cupola, uovo di Pasqua, torre Eiffel, fiore, testa di volpe, regalo, infinito, foglia, lampadina, medaglia, montagna, gufo, lucchetto, simbolo della pace, pinguino, fetta di pizza, racchetta, renna, cappello di Babbo Natale, scooter, sci, fiocco di neve, pupazzo di neve, calza di Natale, fragola, arco di trionfo, coppa, tartaruga o ombrello",
+    ", sole, aereo, ancora, testa d'orso, bicicletta, ciliegie, tazzina di caffè, quadrifoglio, torre di Pisa, nota musicale, pera, barca a vela, cigno, mulino a vento, calice, pallone, bastoncino di zucchero, colosseo, cornetto, delfino, cupola, uovo di Pasqua, torre Eiffel, fiore, regalo, infinito, foglia, lampadina, montagna, gufo, lucchetto, simbolo della pace, pinguino, fetta di pizza, racchetta, renna, cappello di Babbo Natale, scooter, sci, fiocco di neve, pupazzo di neve, calza di Natale, fragola, arco di trionfo, coppa, tartaruga o ombrello",
   ],
   ["es", "círculo, corazón, estrella, ", ", trofeo, tortuga o paraguas"],
   ["fr", "cercle, cœur, étoile, ", ", trophée, tortue ou parapluie"],

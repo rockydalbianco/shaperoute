@@ -11,6 +11,12 @@ is saved once, as a run is (201, then 200). The run is in «My activities»
 for an app that reads a stretching session (reads.py: `stretching` and
 `trackless`) and is published as any other (drawings.py), without a line.
 
+A yoga session (TASK-531 part B, ADR-0426) is saved here too, with
+`activity` "yoga" in the request: the same table, the practice in place of
+the routine, a run of the activity `yoga`, for an app that reads `yoga` and
+`trackless`. A request without `activity` is a stretching session, as every
+app before sends it.
+
 GET /me/stretch-sessions/{key} gives the session back to its owner. GET
 /drawings/{id}/stretch gives its routine to whoever sees the drawing
 (drawings.drawing_seen_sql), from an app that reads it; otherwise 404, as
@@ -23,7 +29,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Response
@@ -54,6 +60,9 @@ from shaperoute_api.reads import EVERYTHING, Reads, Shown
 from shaperoute_api.schemas import ErrorBody
 
 STRETCHING = "stretching"
+# What a session may be saved as: the stretching, or yoga on the same engine
+# (TASK-531 part B). Both without a track (sports/stretching.py, yoga.py).
+SessionActivity = Literal["stretching", "yoga"]
 # A routine is minutes long; a session left open on the phone, a few hours.
 MAX_SESSION = timedelta(hours=4)
 MAX_MINUTES = 60
@@ -96,6 +105,9 @@ class StretchSessionRequestBody(BaseModel):
     """The length it was chosen in: 3, 5 or 10 today."""
     exercises: int = Field(ge=0, le=MAX_EXERCISES)
     """How many of its exercises were done, «Skip» left out."""
+    activity: SessionActivity = STRETCHING
+    """What the run is saved as: missing, a stretching session; `yoga`, a
+    yoga session, its practice in `routine` (TASK-531 part B)."""
 
     @model_validator(mode="after")
     def within_the_session(self) -> StretchSessionRequestBody:
@@ -132,6 +144,8 @@ class StretchSessionBody(BaseModel):
     routine: str
     minutes: int
     exercises: int
+    activity: SessionActivity
+    """What it was saved as (TASK-531 part B)."""
 
 
 class StretchFiguresBody(BaseModel):
@@ -153,7 +167,8 @@ def _kept_pauses(pauses: Sequence[StretchPauseBody]) -> list[dict[str, Any]]:
 
 
 SESSION_SQL = (
-    "SELECT r.key, r.started_at, r.duration_s, s.routine, s.minutes, s.exercises"
+    "SELECT r.key, r.started_at, r.duration_s, r.activity,"
+    " s.routine, s.minutes, s.exercises"
     " FROM runs r JOIN stretch_sessions s ON s.run_id = r.id"
     " WHERE r.user_id = %s AND r.key = %s"
 )
@@ -167,6 +182,7 @@ def _body(row: DictRow) -> StretchSessionBody:
         routine=row["routine"],
         minutes=row["minutes"],
         exercises=row["exercises"],
+        activity=row["activity"],
     )
 
 
@@ -219,7 +235,7 @@ class StretchSessions:
                     body.started_at,
                     body.duration_s(),
                     now,
-                    STRETCHING,
+                    body.activity,
                 ),
             ).fetchone()
             assert run is not None

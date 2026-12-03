@@ -1,7 +1,14 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
-import { ALL_SPORTS, loadSport, saveSport, SPORTS, type SportOption } from "./sport";
+import {
+  ALL_SPORTS,
+  loadSport,
+  saveSport,
+  SPORTS,
+  shownSports,
+  type SportOption,
+} from "./sport";
 import { SportButton } from "./SportButton";
 import {
   headerHang,
@@ -142,11 +149,13 @@ test("the dark around the panel closes it and changes nothing", async () => {
   expect(saveSport).not.toHaveBeenCalled();
 });
 
-test("every sport of the app has a family other than «Other» but gym, paragliding, stretching", () => {
+test("every sport of the app has a family other than «Other» but gym, paragliding, stretching, yoga", () => {
   const groups = groupSports(SPORTS);
   const other = groups.find((g) => g.family === "other")?.sports.map((s) => s.id) ?? [];
   expect(
-    other.every((id) => id === "gym" || id === "paragliding" || id === "stretch"),
+    other.every(
+      (id) => id === "gym" || id === "paragliding" || id === "stretch" || id === "yoga",
+    ),
   ).toBe(true);
   expect(groups.flatMap((g) => g.sports)).toHaveLength(SPORTS.length);
 });
@@ -197,15 +206,30 @@ test("on a common phone the sports' rows fit the panel; what does not, scrolls",
   // TASK-512 (the 11-23 try-out: «Gym» two scrolls down). iPhone 13–16:
   // 390 × 844, the header's button 47 from the top, a bottom inset of 34.
   const max = panelMaxHeight(844, headerHang(47), 34);
-  const rows = groupSports(SPORTS).reduce(
-    (sum, g) => sum + Math.ceil(g.sports.length / PER_ROW),
-    0,
-  );
-  // Seven rows of three in place of nine of two; eight with the four water
-  // sports beside the paddle and the swim (TASK-533 part B).
-  expect(rows).toBe(8);
-  const tiles = rows * tileHeight(tileWidth(390));
-  expect(tiles).toBeLessThan(max);
+  const rowsOf = (sports: readonly SportOption[]) =>
+    groupSports(sports).reduce(
+      (sum, g) => sum + Math.ceil(g.sports.length / PER_ROW),
+      0,
+    );
+  const row = tileHeight(tileWidth(390));
+  // Seven rows of three in place of nine of two: what a store build shows,
+  // the sports that are ready, fits.
+  const store = rowsOf(shownSports(ALL_SPORTS, true));
+  expect(store).toBe(7);
+  expect(store * row).toBeLessThan(max);
+  // Eight with the four water sports beside the paddle and the swim
+  // (TASK-533 part B), «Soon» in a try-out build; nine with yoga, the fourth
+  // of «Other» (TASK-531 part B2): its row, the last, a «Soon» alone, is the
+  // one that scrolls there. Where yoga sits once it is on is the user's
+  // choice (part B4).
+  const rows = rowsOf(SPORTS);
+  expect(rows).toBe(9);
+  expect((rows - 1) * row).toBeLessThan(max);
+  expect(
+    groupSports(SPORTS)
+      .at(-1)
+      ?.sports.map((option) => option.id),
+  ).toEqual(["gym", "paragliding", "stretch", "yoga"]);
   await render(<SportButton />);
   await open();
   const panel = StyleSheet.flatten(

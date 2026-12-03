@@ -11,9 +11,9 @@ import {
   MIN_TAP_SIZE,
   radius,
   space,
-  tracking,
 } from "../theme/tokens";
 import { CloseButton } from "../ui/CloseButton";
+import { SectionHeader } from "../ui/SectionHeader";
 import { Tap } from "../ui/Tap";
 import { isMove } from "./allExercises";
 import {
@@ -177,7 +177,7 @@ export function CategoryPage({ categoryKey, onClose }: Props) {
               testID="stretch-when"
             />
           )}
-          <Text style={styles.section}>{t("Length")}</Text>
+          <SectionHeader title={t("Length").toUpperCase()} />
           <Choices
             label={t("Length")}
             options={of.minutes.map((minutes) => ({
@@ -326,13 +326,6 @@ const styles = StyleSheet.create({
   title: {
     ...font.title,
     color: color.text,
-  },
-  section: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: tracking.label,
-    textTransform: "uppercase",
   },
   choices: {
     flexDirection: "row",

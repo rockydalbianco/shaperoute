@@ -3833,6 +3833,8 @@ export const FR: Table = {
   // src/air/ (TASK-479 part E2: airspaces in flight; notices 5 and 7 approved by the user on 2026-11-21, the other texts on 2026-11-23)
   "Nearest airspace": "Espace aérien le plus proche",
   inside: "dedans",
+  "below · {height}": "en dessous · {height}",
+  "above · {height}": "au-dessus · {height}",
   "{name} ({class}) · {dist} · floor {floor}":
     "{name} ({class}) · {dist} · plancher {floor}",
   "FL limits from GPS altitude (≈).": "Limites en FL d'après l'altitude GPS (≈).",
@@ -4528,6 +4530,25 @@ export const FR: Table = {
     "Seulement sur ce téléphone : personne d'autre ne le voit.",
   "Average rating": "Note moyenne",
   "Best day": "Meilleure journée",
+  // src/yoga/classes/ (TASK-548 part B)
+  Classes: "En direct",
+  "Live classes": "Cours en direct",
+  "Live classes are for adults (18+).":
+    "Les cours en direct sont réservés aux adultes (18+).",
+  "No classes yet": "Pas encore de cours",
+  "Free class": "Cours gratuit",
+  Booked: "Réservé",
+  "Class full": "Cours complet",
+  "{left} of {seats} seats left": "Places libres : {left} sur {seats}",
+  "With {name}": "Avec {name}",
+  "This class was cancelled": "Ce cours a été annulé",
+  Book: "Réserver",
+  "The link opens 15 minutes before the start":
+    "Le lien s'ouvre 15 minutes avant le début",
+  "Cancel booking": "Annuler la réservation",
+  "The teacher runs this class on their own video call. MuW does not record it.":
+    "Le cours a lieu sur l'appel vidéo de la personne qui l'anime. MuW ne l'enregistre pas.",
+  "Your class": "Ton cours",
   // src/yoga/courses.ts, courseText.ts, CoursesPage.tsx, CoursePage.tsx (TASK-531 part C:
   // the user's «Sì, approvo» of 2026-12-04 to out/yoga-corsi/TESTI-C.md)
   "Yoga for beginners": "Yoga pour débutants",

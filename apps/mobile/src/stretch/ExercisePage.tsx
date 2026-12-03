@@ -1,5 +1,18 @@
-import { useEffect, useState } from "react";
-import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { type ReactNode, useEffect, useState } from "react";
+import {
+  Modal,
+  ScrollView,
+  type StyleProp,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from "react-native";
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
 import { t } from "../i18n";
 import {
@@ -11,6 +24,7 @@ import {
   space,
   tracking,
 } from "../theme/tokens";
+import { CloseButton, PAUSE_SIGN, PLAY_SIGN, RoundIconButton } from "../ui/CloseButton";
 import { Tap } from "../ui/Tap";
 import { sanskritName } from "../yoga/sanskrit";
 import { isMove } from "./allExercises";
@@ -103,19 +117,11 @@ export function ExercisePage({ exercise, tint, onClose }: Props) {
   const sanskrit = sanskritName(exercise.key);
 
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
+    <StretchModal onClose={onClose}>
       <View style={styles.page} testID="stretch-exercise">
-        <View style={styles.bar}>
-          <Tap
-            style={styles.round}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-            testID="stretch-exercise-close"
-          >
-            <Text style={styles.roundText}>✕</Text>
-          </Tap>
-        </View>
+        <SafeTop style={styles.bar}>
+          <CloseButton onPress={onClose} testID="stretch-exercise-close" />
+        </SafeTop>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.names}>
             <Text style={styles.title} accessibilityRole="header">
@@ -151,15 +157,12 @@ export function ExercisePage({ exercise, tint, onClose }: Props) {
             >
               {clockLabel(left)}
             </Text>
-            <Tap
-              style={styles.round}
+            <RoundIconButton
+              sign={playing ? PAUSE_SIGN : PLAY_SIGN}
+              label={toggle}
               onPress={() => setPlaying((on) => !on)}
-              accessibilityRole="button"
-              accessibilityLabel={toggle}
               testID="stretch-exercise-toggle"
-            >
-              <Text style={styles.roundText}>{playing ? "❚❚" : "▶"}</Text>
-            </Tap>
+            />
           </View>
           {under !== "" && (
             <Text
@@ -220,8 +223,46 @@ export function ExercisePage({ exercise, tint, onClose }: Props) {
           />
         )}
       </View>
+    </StretchModal>
+  );
+}
+
+/**
+ * A stretching page that slides up (TASK-540, O21): a Modal with its own
+ * edges, so `SafeTop` knows the phone's status bar. As
+ * `MorningStretchSetting`: a page opened from a tab's page gets a frame
+ * whose top is 0.
+ */
+export function StretchModal({
+  onClose,
+  children,
+}: {
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Modal visible animationType="slide" onRequestClose={onClose}>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        {children}
+      </SafeAreaProvider>
     </Modal>
   );
+}
+
+/**
+ * The top of a stretching page (TASK-540, O21): it starts under the
+ * phone's status bar, whatever its height, not at a fixed 48 points that
+ * left the ✕ under the Dynamic Island.
+ */
+export function SafeTop({
+  style,
+  children,
+}: {
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
+  return <View style={[style, { paddingTop: insets.top + space.sm }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -230,22 +271,8 @@ const styles = StyleSheet.create({
     backgroundColor: color.background,
   },
   bar: {
-    paddingTop: space.xxl * 1.5,
     paddingHorizontal: space.lg,
     alignItems: "flex-end",
-  },
-  round: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-  },
-  roundText: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
   },
   content: {
     gap: space.md,

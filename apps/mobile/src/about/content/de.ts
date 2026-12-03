@@ -9,9 +9,9 @@ import type { AboutContent, AboutDocument } from "../documents";
  * of 2026-10-07).
  */
 
-const UPDATED = "27. November 2026";
-/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "3. Dezember 2026";
+const UPDATED = "4. Dezember 2026";
+/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). */
+const PRIVACY_UPDATED = "4. Dezember 2026";
 
 const help: AboutDocument = {
   title: "So funktioniert MuW",
@@ -226,6 +226,7 @@ const terms: AboutDocument = {
         "«Ernährung» ist ein Tagebuch und ein Rechner, kein Gesundheitsdienst. MuW wird nicht von Ärztinnen und Ärzten, Ernährungsberatungen oder anderen Gesundheitsfachleuten gemacht.",
         "Die Kalorien der Lebensmittel, die Energie, die du verbrauchst, und, wenn du sie möchtest, die Schätzung eines Tagesziels stammen aus öffentlichen Tabellen und Formeln. Es sind Schätzungen, nur zur Information: Sie sind kein medizinischer oder ernährungsbezogener Rat und ersetzen keine Fachperson, die dich kennt. MuW lässt dich kein Zielgewicht unter einem Body-Mass-Index von 18,5 festlegen, und keines, bevor du 18 bist: Diese Grenze stammt aus öffentlichen Schwellenwerten und sagt nicht, ob ein Ziel für dich richtig ist.",
         "Wenn du unter 18 bist, schwanger bist oder stillst, eine Krankheit hast oder eine Essstörung hast oder hattest, sprich mit deiner Ärztin oder deinem Arzt, bevor du Kalorien zählst, dir ein Gewichtsziel setzt oder deine Ernährung änderst.",
+        "Aus einem Foto vorgeschlagene Lebensmittel und Gramm sind Schätzungen eines KI-Modells und können falsch sein: Prüfe sie, und verlass dich bei Allergien oder Unverträglichkeiten nie auf sie.",
       ],
     },
     {
@@ -491,6 +492,7 @@ const privacy: AboutDocument = {
         "«Ernährung» ist ein Tagebuch, das du für dich führst. Die Lebensmittel, die du hinzufügst, dein Wochenplan, was du für jeden Tag als gegessen einträgst, dein Tagesziel, der Grund, den du für die Nutzung angegeben hast, die Kalorien, die du von Hand korrigierst, deine Wiegungen, dein Zielgewicht und deine Etappen bleiben nur auf deinem Handy: Sie erreichen unseren Server nicht, und niemand sonst kann sie sehen. Die «Kalorienbilanz» in deinem Profil wird auf deinem Handy berechnet und nur dir angezeigt.",
         "Um die Energie zu schätzen, die du verbrauchst, zählt MuW auf deinem Handy die Aktivitäten deines Kontos und die Körperdaten, die du in den «Einstellungen» eingegeben hast. Wenn du es möchtest, berechnet MuW auf deinem Handy aus denselben Daten und nach einer öffentlichen Formel auch eine Schätzung für ein tägliches Kalorienziel: nur zur Veranschaulichung und nie für Personen unter 18 Jahren. Jede Zahl ist eine Schätzung: MuW wird nicht von Gesundheitsfachleuten gemacht und gibt keine Diäten oder medizinischen Ratschläge. Dein letztes Wiegen wird auch dein Gewicht in den «Einstellungen». Deine Wiegungen, dein Zielgewicht und deine Etappen gehören zu dem Konto, mit dem du auf dem Handy angemeldet bist: Ein anderes Konto auf demselben Handy sieht sie nicht, und sie werden von diesem Handy gelöscht, wenn du das Konto in der App löschst. Gewichtsziele werden Personen unter 18 Jahren nie angeboten.",
         "Diese Daten waren nie auf unserem Server. Deshalb löscht weder das Abmelden noch das Löschen deines Kontos sie, außer deinen Wiegungen, deinem Zielgewicht und deinen Etappen, die gelöscht werden, wenn du das Konto löschst: Der Rest bleibt auf deinem Handy, bis du ihn dort entfernst oder die App deinstallierst.",
+        "Wenn du Lebensmittel aus einem Foto hinzufügst, wird das Foto zusammen mit deinem Konto an unseren Server gesendet, damit ein dort laufendes KI-Modell die Lebensmittel und Gramm darauf vorschlagen kann. Der Server behält das Foto nur, während er es liest: Es wird nicht gespeichert, kommt nicht in Sicherungskopien und wird nicht zum Trainieren von Modellen verwendet, und kein anderes Unternehmen erhält es. Die Liste der gefundenen Lebensmittel wartet im Speicher des Servers, bis dein Handy sie abholt, höchstens 30 Minuten, und wird dann gelöscht. Um das Tageslimit anzuwenden, zählen wir die Fotos, die du pro Tag sendest, eine Zählung, die jeden Tag neu beginnt; unser Protokoll behält, wie lange jedes Lesen gedauert hat und wie viele Lebensmittel es gefunden hat, ohne dein Konto: nie das Foto oder die Lebensmittel. Mit Push sagt dir eine Benachrichtigung, dass die Liste fertig ist, über den Push-Dienst von Expo und Apple oder Google: Sie nennt nie die Lebensmittel. Das Foto und die Lebensmittel, die du bestätigst, bleiben auf deinem Handy, in deinem Tagebuch, bis du sie entfernst.",
       ],
     },
     {
@@ -535,7 +537,7 @@ const privacy: AboutDocument = {
             "Wenn du dein Konto löschst, wird alles, was dir gehört, sofort gelöscht: Profil, Bild, Telefonnummer, Läufe, Zeichnungen, Favoriten, Kommentare, Reaktionen, Folgen, Spieldaten und die Neuigkeiten, die auf deine E-Mail warten. Die Routen, die unser Motor gezeichnet hat, bleiben: Sie sagen nichts darüber, wer sie angefragt hat.",
             "Jede Nacht wird eine Sicherungskopie der Datenbank gemacht und 13 Tage aufbewahrt: Ein gelöschtes Konto ist nach höchstens 14 Tagen aus jeder Sicherungskopie verschwunden.",
             "Auf deinem Handy: die Sitzung, deine Einstellungen (Sprache, Sport, Seen oder Meer), die Offline-Karten, die Läufe, die noch darauf warten, gesendet zu werden, und mit einem Konto die Gegend, in der deine Aktivitäten meist beginnen, um dir Seen und Meer in der Nähe vorzuschlagen; sie wird gelöscht, wenn du dich abmeldest.",
-            "Nur auf deinem Handy, auch nach dem Abmelden: was du in «Ernährung» einträgst.",
+            "Nur auf deinem Handy, auch nach dem Abmelden: was du in «Ernährung» einträgst und die Fotos deiner Mahlzeiten.",
           ],
         },
         "Die Verbindung zwischen der App und unserem Server ist verschlüsselt (HTTPS).",

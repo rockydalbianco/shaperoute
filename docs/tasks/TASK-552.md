@@ -141,10 +141,122 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
     piazzata libera come le ciaspole (TASK-413), nel Feed come ogni
     disegno; in una parte sua (I), dopo che i sei sport sono usciti, con le
     misure del motore prima. Scartato «no, non serve».
-11. **Il post della partita** e i badge (prima partita, primo gol, 10 km in
-    una partita, birdie). Proposta: nella parte G. *(chiesta il 2026-12-04)*
-12. **I testi** dell'interfaccia: lista in un allegato quando le scelte
-    sopra sono fatte.
+11. **Il post della partita e i badge** («Sì, così», 2026-12-04), nella
+    parte G:
+    - il post nel Feed: per i cinque sport a partita il risultato grande,
+      le squadre, i propri gol o punti col minuto, km e mappa del campo;
+      per il golf la scorecard a griglia col totale sul par, birdie e bogey
+      colorati; la stessa immagine per la Storia di Instagram;
+    - i badge col sistema che c'è: per tutti prima partita, 10, 50 partite;
+      calcio e calcetto primo gol, tripletta, 10 km in una partita; basket
+      20 punti in una partita, prima tripla; tennis e padel primo set vinto,
+      10 ace; golf primo par, primo birdie, giro sotto i 100 e sotto i 90;
+    - le sfide del mese dopo, fuori da questo task.
+    Scartato «senza badge».
+12. **I testi** dell'interfaccia: Allegato A. *(chiesta il 2026-12-04)*
+
+## Allegato A — testi nuovi in inglese (proposta, scelta 12)
+
+Già nell'app e riusati: «Record your outing» e «Last outing» danno il
+modello di quelli sotto; «Distance», «Time», «Calories», «Heart rate»,
+«Top speed», «This week», «This month», «Your best», «Got it», «Undo».
+
+**Attenzione** (le traduzioni sono per testo inglese, ADR-0172): «Back»
+(«Indietro»), «Left» («Restano»), «Right» e «Goals» («Obiettivi») esistono
+già con altri significati; qui si usano «Back of the green», «Left side»,
+«Right side», «Goals scored».
+
+| Inglese | Italiano | Dove |
+|---|---|---|
+| On the field | In campo | famiglia nel pannello degli sport |
+| Football | Calcio | nome dello sport |
+| Five-a-side | Calcetto | nome dello sport |
+| Basketball | Basket | nome dello sport |
+| Golf | Golf | nome dello sport |
+| Tennis | Tennis | nome dello sport |
+| Padel | Padel | nome dello sport |
+| Matches | Partite | tab e titolo |
+| Rounds | Giri | tab e titolo del golf |
+| Record your match | Registra la partita | «Oggi» |
+| Record your round | Registra il giro | «Oggi» del golf |
+| Last match | Ultima partita | «Oggi» |
+| Last round | Ultimo giro | «Oggi» del golf |
+| 11-a-side | A 11 | formato del calcio |
+| 7-a-side | A 7 | formato del calcio |
+| Singles | Singolo | formato del tennis |
+| Doubles | Doppio | formato di tennis e padel |
+| Your team | La tua squadra | prima della partita |
+| Opponent | Avversario | prima della partita |
+| Position | Ruolo | prima della partita («Role» non c'è, ma «Position» è il termine del calcio e del basket) |
+| Goalkeeper | Portiere | ruolo, calcio e calcetto |
+| Defender | Difensore | ruolo, calcio |
+| Midfielder | Centrocampista | ruolo, calcio |
+| Forward | Attaccante | ruolo, calcio |
+| Winger | Laterale | ruolo, calcetto |
+| Pivot | Pivot | ruolo, calcetto |
+| Universal | Universale | ruolo, calcetto |
+| Point guard | Playmaker | ruolo, basket |
+| Shooting guard | Guardia | ruolo, basket |
+| Small forward | Ala | ruolo, basket |
+| Power forward | Ala grande | ruolo, basket |
+| Center | Centro | ruolo, basket |
+| Left side | Sinistra | lato, padel |
+| Right side | Destra | lato, padel |
+| 1st half | 1° tempo | durante la partita |
+| 2nd half | 2° tempo | durante la partita |
+| Half-time | Intervallo | durante la partita |
+| Q{number} | {number}° quarto | basket |
+| Goal | Gol | tasto |
+| Assist | Assist | tasto |
+| Yellow card | Giallo | tasto |
+| Red card | Rosso | tasto |
+| 2 points | 2 punti | tasto, basket |
+| 3 points | 3 punti | tasto, basket |
+| Free throw | Tiro libero | tasto, basket |
+| Rebound | Rimbalzo | tasto, basket |
+| Foul | Fallo | tasto, basket |
+| Ace | Ace | tasto, tennis e padel |
+| Double fault | Doppio fallo | tasto, tennis e padel |
+| Winner | Vincente | tasto, tennis e padel |
+| Error | Errore | tasto, tennis e padel |
+| Set {number} | Set {number} | tennis e padel |
+| Final score | Risultato finale | fine partita |
+| Us | Noi | risultato |
+| Them | Loro | risultato |
+| Won | Vinta | risultato |
+| Lost | Persa | risultato |
+| Draw | Pareggio | risultato (diverso da «Draw» = «Disegna»: chiave da scegliere in B, p. es. «Tied») |
+| Goals scored | Gol segnati | numeri e stagione |
+| Points scored | Punti segnati | numeri e stagione |
+| Sprints (estimate) | Sprint (stima) | numeri |
+| {distance} (estimate) | {distance} (stima) | km dai passi |
+| Where you played | Dove hai giocato | mappa del campo |
+| Tap two opposite corners of the pitch | Tocca due angoli opposti del campo | campo non in OSM |
+| Indoors | Al chiuso | titolo dell'avviso |
+| Indoors the GPS cannot reach you: distance is estimated from your steps and there is no pitch map. | Al chiuso il GPS non arriva: i km sono stimati dai passi e non c'è la mappa del campo. | testo dell'avviso, una volta sola |
+| Matches played | Partite giocate | stagione |
+| Wins | Vittorie | stagione |
+| Hole {number} | Buca {number} | golf |
+| Par {number} | Par {number} | golf |
+| Strokes | Colpi | golf |
+| Putts | Putt | golf |
+| Fairway hit | Fairway preso | golf |
+| Green in regulation | Green in regolamento | golf |
+| 9 holes | 9 buche | golf |
+| 18 holes | 18 buche | golf |
+| Set the par | Imposta il par | golf, campo non in OSM |
+| To the green | Al green | distanza in gioco |
+| Front | Davanti | distanza in gioco |
+| Middle | Centro | distanza in gioco |
+| Back of the green | Dietro | distanza in gioco |
+| Best round | Miglior giro | «Rounds» |
+| Average to par | Media sul par | «Rounds» |
+| Birdie | Birdie | golf, uguale in ogni lingua |
+| Bogey | Bogey | golf, uguale in ogni lingua |
+
+Tedesco, francese e spagnolo con ogni parte di codice, col sì
+dell'utente. I nomi dei badge e i testi del post nascono con la parte G,
+quelli dell'orologio con la F, e passano dall'utente.
 
 ## Le parti (proposta, ordine dal Coordinatore con l'utente)
 

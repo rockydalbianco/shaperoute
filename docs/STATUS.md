@@ -100,6 +100,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   #1912), sul server il deploy con la `0099`, l'import e le icone col sì
   dell'utente; dentro anche la 429 E (parte F). D: lista approvata, testi
   dall'utente. File: lista nel task file · `tasks/TASK-549.md`
+- **TASK-548 — Lezioni di yoga online tenute da insegnanti** · ADR-0432;
+  parte 0 chiusa il 2026-12-03: dal vivo sul link dell'insegnante, pagate
+  in-app (80 % all'insegnante), niente vendita prima della società; prima
+  le lezioni di prova gratuite (parti A–D), poi il pagamento (E). Nessun
+  codice: aspetta il via del Coordinatore. File: — · `tasks/TASK-548.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

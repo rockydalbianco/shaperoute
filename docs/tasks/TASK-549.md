@@ -22,6 +22,8 @@ Parole dell'utente, 2026-12-03:
 4. «Dammi te dei suggerimenti per ampliare la scheda».
 5. «Nella sezione calendario dello sci aggiungi tutte le attività fatte di
    sci con le varie statistiche e foto se si entra».
+6. «Aggiungi anche après-ski: quante birre, Jäger bomb… ho bevuto» e poi
+   «après-ski sì/no e voto alla giornata».
 
 ## Com'è oggi (letto su `main` `2cb40924`)
 
@@ -101,6 +103,36 @@ Scelta dell'utente, non delegata. Tre strade:
 Il Coordinatore (2026-12-03) è per A: niente loghi scaricati da siti terzi
 senza licenza.
 
+### 6. Fine giornata: après-ski e voto (richiesta del 2026-12-03)
+
+A fine giornata, dove oggi si sceglie la neve (`screens/SnowFinishCard`,
+`ski/DayChoices`; sul server `PUT /me/activities/{key}/ski`), due scelte in
+più, tutte e due facoltative:
+
+- **Voto alla giornata**: da 1 a 5 stelle. Si vede sulla riga della
+  giornata in «Giornate»; nella stagione la media e la giornata migliore.
+- **Après-ski**: sì o no. Con «sì», un contatore per bevanda (birra, vino
+  o vin brulé, spritz, bombardino, shot, Jäger bomb…: l'elenco e i nomi si
+  approvano coi testi). Nella giornata si vede il conto; nella stagione il
+  totale delle serate e delle bevande.
+
+Da decidere con l'utente (domanda 7):
+
+- **chi lo vede**: proposta, solo tu; nel post solo se lo scegli, spento
+  di partenza;
+- **dove sta**: sul server con la giornata (serve per i totali della
+  stagione e per ritrovarlo su un altro telefono): campi nuovi, una
+  migrazione e una riga nella privacy; oppure solo sul telefono, come il
+  diario di «Alimentazione»;
+- **niente gara sulle bevande**: nessuna classifica fra amici e nessun
+  traguardo sul bere; un conto neutro;
+- **la classificazione d'età sugli store**: con riferimenti all'alcol la
+  scheda dell'app va dichiarata di nuovo (App Store e Google Play): un
+  passo dell'utente, col suo sì.
+
+Più avanti, se serve: le calorie delle bevande in «Alimentazione»
+(TASK-489), che oggi non ha bevande alcoliche.
+
 ### Fuori dalla proposta
 
 Lo stato in tempo reale di piste e impianti (aperti o chiusi): non c'è una
@@ -118,6 +150,8 @@ fonte libera.
 5. Assorbire qui la parte E di TASK-429 («la grafica nuova delle
    stazioni», oggi fra le idee «In attesa»).
 6. I testi nuovi, in inglese con l'italiano.
+7. Après-ski e voto: la scala del voto, l'elenco delle bevande, chi lo
+   vede, dove sta, la classificazione d'età.
 
 ## Scelte dell'utente
 
@@ -160,3 +194,5 @@ PR aperta li tocca.
 - 2026-12-03: richiesta dell'utente, lettura del codice, bozza in chat,
   domanda 1 chiesta. TASK-549 e ADR-0433 dal Coordinatore (fork 3).
 - 2026-12-03: domanda 1 «Sì, così»; chiesta la domanda 2 (i loghi).
+- 2026-12-03: l'utente aggiunge après-ski (sì/no, bevande contate) e voto
+  alla giornata: sezione 6 della proposta, domanda 7.

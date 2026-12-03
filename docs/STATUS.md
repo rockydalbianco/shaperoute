@@ -66,6 +66,11 @@ nuovo (4782 percorsi, sul server dal passo 32).
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-546 — Pubblicare nel Feed da «My activities» e dall'editor** ·
+  ADR-0431; parte 0 aperta il 2026-12-03: «Post to Feed» in lista e sulla
+  scheda (A), l'editor mette Poster e Foto nel post (B), solo app. Aspetta
+  il sì dell'utente; il video resta a TASK-336. File: — ·
+  `tasks/TASK-546.md`
 - **TASK-528 — La pagina «Data» della corsa a riquadri colorati** · ADR-0424;
   0, A (riquadri) e C (guida) in `main` il 2026-12-02 (#1780, #1788); OTA
   dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)

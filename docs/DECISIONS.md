@@ -656,7 +656,7 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
 - ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
 - ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo un percorso con meno baffi (andate e ritorni sul marciapiede di fronte o su vie parallele più anelli piccoli, 1 % = 1 punto di somiglianza) se resta almeno all'85 % ed entro il 15 % dei km; altrimenti il percorso di prima identico; il sostituito resta fra le varianti; solo le richieste nuove · 2026-12-02 · Attiva
-- ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
+- ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 37 posizioni nuove in comune con lo Stretching (38 meno «Corpse»), senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
 - ADR-0397, precisazione 11 (TASK-489 M) — «Fotografa il cibo» dopo la misura: nessun modello aperto regge le soglie sul solo processore; l'utente sceglie «Modello nostro, attesa lunga» (`qwen3-vl:2b` sul server di oggi, minuti a foto); una lettura alla volta, fila di 2, mai mentre si disegna un percorso; misura vera sul server prima di aprire a tutti; testo e modo d'attesa da riapprovare · 2026-12-02 · Accettata
 - ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
@@ -1146,6 +1146,25 @@ sul server, col sì dell'utente), se il progresso dei corsi sta nel nome
 della routine già salvato, come lo yoga si scrive in Salute. Nessuna
 dipendenza nuova. Gli sport d'acqua restano fuori: l'utente non li ha
 avviati. Schizzo: https://claude.ai/artifact/VpXyRQtHFsMT7XLAq3EBBH.
+
+**Aggiunta del 2026-12-02 (parte A; scelta dell'utente dove detto, il
+resto deciso dall'agente su delega dell'utente)**:
+- **Le posizioni nuove sono 37** (scelta dell'utente, «Sì, approvo»):
+  «Corpse» è la stessa posizione di «Resting breath», che c'è già e prende
+  il nome sanscrito Savasana. Nomi, nomi sanscriti, righe «come si fa» e
+  le loro traduzioni sono approvati dall'utente.
+- **Stanno in `src/yoga/`**, in una lista loro (`YOGA_EXERCISES`) col tipo
+  `Exercise` dello stretching, e restano fuori da `ALL_EXERCISES` finché
+  una parte non dà loro una pratica, un corso o una categoria: ogni
+  esercizio di `ALL_EXERCISES` deve stare in almeno una categoria.
+- **Le viste**: 26 di lato e 11 di fronte; l'elenco approvato ne segnava
+  dieci di fronte e ne contava undici, l'undicesima è Reclined butterfly
+  vista dall'alto.
+- **Il nome sanscrito** sta in `yoga/sanskrit.ts` per chiave d'esercizio e
+  non passa mai da `t`/`tLater`; nella pagina è una riga in corsivo,
+  `fontSize.small`, `color.textMuted`, come nello schizzo.
+- **Yoga sul server**: verificato, un'attività `yoga` chiede una
+  migrazione (`runs_activity_check`, `runs_track_check`); è della parte B.
 
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 

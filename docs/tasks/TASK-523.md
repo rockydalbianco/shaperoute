@@ -20,7 +20,8 @@ tavole e i colori per sport approvati, lista dei file al Coordinatore); G1
 Coordinatore; G2 (neve, #1876) approvata dall'utente sulle foto, la unisce
 il Coordinatore; G3
 (vasca, #1879) approvata dall'utente sulle foto («Sì, unisci 1879»,
-2026-12-03), la unisce il Coordinatore subito dopo G2 (#1876).
+2026-12-03), la unisce il Coordinatore subito dopo G2 (#1876); G5 (modalità sci, #1898) approvata dall'utente sulle foto
+(«Sì, vanno bene», 2026-12-03), la unisce il Coordinatore.
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
@@ -519,8 +520,23 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
     in gara; dopo 479 F3c se la tocca), `FlightPage.tsx`,
     `ReadyToFly.tsx`, `FlightsMonth.tsx` (giorni volati indaco),
     `FlightBests.tsx`, `takeoffs/TakeoffsButton.tsx`.
-  - **G5**, modalità sci (dopo G0): `SkiTodayPage.tsx`,
-    `SkiDaysPage.tsx`, `SkiSeason.tsx`, `SkiDayPage.tsx`.
+  - **G5**, modalità sci (blu ghiaccio, `sport.snow`, #1898):
+    `SkiTodayPage.tsx` (la stazione, `DayResort` com'è, in un `HeroCard`
+    col segno dello sci in un `EndSquare`; «Record your day» resta
+    giallo), `SkiDaysPage.tsx` (i giorni in una card sola col volto di
+    `settingsGroup`, un quadratino pieno di blu ghiaccio e «›» per riga,
+    la prima linea sotto il bordo come nei Messaggi; «Your days» nel
+    colore dove il tono lo legge come parola, `inkOn`), `SkiSeason.tsx`
+    (un `HeroCard` col quadratino, «Season 2026/27», i metri che contano
+    con `CountUp`, fermi con «Riduci movimento», e sotto «Vertical this
+    season»; i sei numeri in riquadri col velo; ai lettori di schermo i
+    metri una volta, interi), `SkiDayPage.tsx` (come la fine sci di G2:
+    i km sciati in `EndHero` con l'anello «Skied», sciati sul totale del
+    giorno; i numeri in riquadri col velo; «Summary · Map · Runs» con la
+    scheda scelta piena del colore; un giorno salvato prima delle parti
+    ha la distanza nel riquadro in alto e il tempo in un riquadro col
+    velo); i loro test. Nessun testo nuovo; `ski/DayResort.tsx` e
+    `SkiResortsPage.tsx` non toccati.
   - Dopo, quando si liberano: `activities/RunEnd.tsx` (489),
     `gym/GymEnd.tsx` (489, 511 B), `sportmode/*` (526).
 

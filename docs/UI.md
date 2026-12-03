@@ -6678,3 +6678,21 @@ del mese sono pieni d'indaco, il numero nel colore che si legge meglio
 montagna, cronologia, righello, vento, segnaposto, curva). La striscia della
 fine piegata di un volo ha il velo indaco. I blocchi entrano uno dopo l'altro
 (`Cascade`); un blocco senza niente da mostrare non prende posto.
+
+**La modalità sci** (parte G5, scelte dell'utente del 2026-12-02): le
+quattro pagine della modalità sci sono nel blu ghiaccio della neve
+(`sport.snow`). «Today»: la stazione del giorno col suo meteo e «Change»
+in un `HeroCard` blu ghiaccio, a sinistra il segno dello sci in un
+quadratino pieno del colore (`EndSquare`); «Record your day» resta giallo.
+«Days»: la stagione in un `HeroCard` (il quadratino, «Season 2026/27», i
+metri scesi grandi che contano da zero, fermi con «Riduci movimento», e
+sotto «Vertical this season»), poi Days, Distance, Descents, Lifts, Top
+speed e On snow in riquadri col velo del blu, tre per riga; «Your days»
+nel colore dove il tono lo legge come parola, e i giorni in una card
+sola come i gruppi delle Impostazioni, ogni riga col quadratino dello
+sci, il giorno e la stazione, km e tempo sotto, e «›». Il giorno aperto è
+come la fine dello sci: «Summary · Map · Runs» con la scheda scelta piena
+di blu, i km sciati grandi nel `HeroCard` con l'anello «Skied» (sciati sul
+totale del giorno), Descents, Vertical, Top speed, Lifts, Time e Total in
+riquadri col velo; un giorno salvato prima delle parti ha la distanza in
+alto e il tempo in un riquadro col velo.

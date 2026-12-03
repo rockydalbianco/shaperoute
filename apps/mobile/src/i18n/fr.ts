@@ -4513,6 +4513,22 @@ export const FR: Table = {
   "Photo {n} of {count}": "Photo {n} sur {count}",
   "Your days could not load.": "Tes journées n'ont pas pu se charger.",
 
+  // src/ski/ and src/skimode/ (TASK-549 part E: the rating and the
+  // après-ski of a day, on the phone only; texts approved 2026-12-04;
+  // the drinks taken away by the user on 2026-12-04, for privacy)
+  "Rate the day": "Note la journée",
+  "{count} star of 5": "{count} étoile sur 5",
+  "{count} stars of 5": "{count} étoiles sur 5",
+  "No rating": "Sans note",
+  "Après-ski": "Après-ski",
+  "Après-ski: yes": "Après-ski : oui",
+  "Après-ski: no": "Après-ski : non",
+  "Rating and après-ski": "Note et après-ski",
+  "Only on this phone: nobody else sees it.":
+    "Seulement sur ce téléphone : personne d'autre ne le voit.",
+  "Average rating": "Note moyenne",
+  "Best day": "Meilleure journée",
+
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
   "Near {place}": "Près de {place}",

@@ -3,6 +3,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
+import { registerPocketExit } from "./pocketExit";
 import { setPocketOn } from "./pocketOn";
 
 /** The keep-awake tag of pocket mode, so it never clears someone else's. */
@@ -97,6 +98,9 @@ export function usePocketMode(active: boolean): PocketMode {
       exit();
     }
   }, [active, exit]);
+
+  // Others may end it too: the flight screen at the take-off (TASK-534 A).
+  useEffect(() => registerPocketExit(exit), [exit]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (next) => {

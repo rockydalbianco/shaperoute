@@ -209,3 +209,28 @@ test("«Delete» is in the card's «…», and asks there before the run goes", 
   await fireEvent.press(screen.getByRole("button", { name: "Delete run" }));
   expect(onDelete).toHaveBeenCalledTimes(1);
 });
+
+test("a run nobody else sees says «Post to Feed»; once «Everyone» is chosen it says «Edit post»", async () => {
+  const { fetchFn, names } = api({
+    [`GET ${DRAWING}`]: () =>
+      Response.json({ ...MINE, visibility: "only_me", public: false }),
+    [`PUT ${DRAWING}`]: kept,
+  });
+  await render(<Card fetchFn={fetchFn} onDelete={jest.fn()} />);
+  await fireEvent.press(await screen.findByRole("button", { name: "Post to Feed" }));
+  expect(screen.queryByRole("button", { name: "Edit post" })).toBeNull();
+
+  // The same form, headed by what its button said.
+  expect(screen.getByRole("header", { name: "Post to Feed" })).toBeOnTheScreen();
+  await fireEvent.press(await screen.findByRole("radio", { name: "Everyone" }));
+  await waitFor(() =>
+    expect(names.filter((n) => n === `PUT ${DRAWING}`)).toHaveLength(1),
+  );
+  // The heading stays while the form changes who sees the run.
+  expect(screen.getByRole("header", { name: "Post to Feed" })).toBeOnTheScreen();
+
+  await fireEvent.press(screen.getByRole("button", { name: "Done" }));
+  await waitFor(() => expect(screen.queryByLabelText("Title")).toBeNull());
+  expect(await screen.findByRole("button", { name: "Edit post" })).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Post to Feed" })).toBeNull();
+});

@@ -92,7 +92,8 @@ describe("the Sanskrit names of the poses", () => {
     );
     const named = new Set(SANSKRIT_KEYS);
     const plain = ALL_EXERCISES.filter((exercise) => !named.has(exercise.key));
-    expect(plain).toHaveLength(ALL_EXERCISES.length - 18);
+    // Since part B3 the 37 yoga poses are among the app's exercises.
+    expect(plain).toHaveLength(ALL_EXERCISES.length - 55);
     for (const exercise of plain) {
       expect(sanskritName(exercise.key)).toBeUndefined();
     }

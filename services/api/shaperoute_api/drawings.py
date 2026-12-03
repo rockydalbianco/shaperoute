@@ -75,6 +75,7 @@ from shaperoute_api.activities import (
 from shaperoute_api.answer_lines import short_line
 from shaperoute_api.db import Database
 from shaperoute_api.flight_legs import ActivityFlightBody, flight_of
+from shaperoute_api.flight_takeoffs import refresh_takeoff
 from shaperoute_api.follows import apart_sql, follows_sql
 from shaperoute_api.outfit_tags import OutfitTagBody, tags_on_photos
 from shaperoute_api.push import notify_tagged, tagged_before
@@ -921,6 +922,8 @@ class Drawings:
                         "UPDATE runs SET activity = %s WHERE id = %s",
                         (body.activity, run["id"]),
                     )
+                    # A run that becomes or stops being a flight (TASK-544).
+                    refresh_takeoff(conn, run["id"])
                 if tagged is not None:
                     conn.execute(
                         "DELETE FROM drawing_tags WHERE drawing_id = %s",

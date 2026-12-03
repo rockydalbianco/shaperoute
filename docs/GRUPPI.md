@@ -157,13 +157,15 @@ dato personale (§11).
 | `group_join_accepted` | la richiesta è accettata | chi l'ha fatta |
 | `group_invite` | admin o co-admin invita | l'invitato |
 | `group_deleted` | l'admin cancella il gruppo (parte A3) | i membri; non apre niente |
+| `group_message` | un membro scrive nella chat del gruppo (parte E) | i membri, non chi scrive, non chi ha messo «Mute»; al più una ogni 5 minuti per gruppo finché non si legge |
 
 - Valgono l'interruttore «Push notifications» e i blocchi (TASK-262 A).
-- **«Mute»**, per ogni gruppo, zittisce solo `group_outing_new` di quel
-  gruppo. Nessun interruttore nuovo nelle impostazioni.
+- **«Mute»**, per ogni gruppo, zittisce `group_outing_new` e, dalla parte E
+  (scelta dell'utente del 2026-12-02), `group_message` di quel gruppo.
+  Nessun interruttore nuovo nelle impostazioni.
 - Nessuno di questi tipi entra nell'email del giorno (TASK-262 B).
 - La push porta `{ kind, group_id }` o `{ kind, group_run_id }` e apre la
-  pagina del gruppo o dell'uscita.
+  pagina del gruppo o dell'uscita; `group_message` apre la chat del gruppo.
 
 ## 9. Alpinismo
 
@@ -205,6 +207,11 @@ dell'OTA:
 > see. We delete your groups, memberships, requests and invites when you
 > delete your account.
 
+La **chat del gruppo** (parte E) aggiunge messaggi e foto che vedono i
+membri, da quando sono entrati; si cancellano con l'account e con il
+gruppo. Serve una frase nuova nelle cinque lingue, approvata dall'utente e
+online **prima dell'OTA** della chat, in una PR a parte.
+
 ## 12. I dati
 
 Le tabelle dei gruppi sono della migrazione `0087_groups.sql` (parte A,
@@ -239,6 +246,12 @@ group_runs (TASK-309), in più:
   visibility    anche 'group'
   destination   text, al più 80, facoltativo
   il percorso   facoltativo, solo per le uscite senza percorso
+
+group_messages (parte E, migrazione dal Coordinatore)
+  group_id → groups ON DELETE CASCADE, sender_id → users ON DELETE CASCADE
+  text (al più 1000), attachment 'photo' o NULL, created_at, hidden_at
+group_members, in più: chat_read_at, chat_pushed_at
+message_media, in più: group_message_id → group_messages ON DELETE CASCADE
 ```
 
 Il ruolo di admin passa prima che il suo account si cancelli
@@ -287,7 +300,7 @@ gruppo; uscite che si ripetono; posti limitati e liste d'attesa; uscite di
 più giorni; «Add to calendar» (modulo nativo); sottogruppi; gruppi
 verificati o di società; il link d'invito che apre l'app (aspetta TASK-482
 D e la build nativa). La **chat di gruppo** non è fuori: è la parte E,
-dopo le altre (§14).
+dopo le altre (§14, §15).
 
 ## 14. Le parti
 
@@ -299,3 +312,35 @@ TASK-309: la lista al Coordinatore prima) → **D** Explore e notifiche →
 **privacy** (prima dell'OTA) → **E** chat di gruppo: testo e foto, filtro
 dei testi su ogni messaggio, segnalazione del messaggio, l'admin cancella.
 Nessun modulo nativo: tutto esce con un OTA.
+
+## 15. La chat del gruppo (parte E)
+
+Scelte dell'utente del 2026-12-02 (una domanda alla volta, sì alla
+proposta di ognuna); il disegno tecnico è in `tasks/TASK-495.md`, sezione
+«Parte E», e in ADR-0402, precisazione E.
+
+- **Una chat per gruppo**, solo per i membri. Si apre dal bottone «Chat»
+  della pagina del gruppo e dalla scheda «Messages», dove la chat del
+  gruppo sta in mezzo alle conversazioni a due, con la foto del gruppo; i
+  non letti entrano nel bollino come oggi.
+- **Testo e foto.** Niente video, disegni, post o live in questa versione.
+  Ogni testo passa dal **filtro dei testi** (TASK-213): un testo rifiutato
+  non parte.
+- **Chi entra** vede i messaggi da quando è entrato, non quelli di prima;
+  chi è rimosso e rientra riparte da quando rientra. Chi esce o è rimosso
+  non legge più; i suoi messaggi restano col suo nome.
+- **Notifiche**: `group_message` (§8), al più una ogni 5 minuti per gruppo
+  finché non si apre la chat; «Mute» del gruppo la zittisce.
+- **Cancellare**: ognuno i suoi messaggi; admin e co-admin quelli di tutti.
+  Il messaggio sparisce per tutti, senza segnaposto.
+- **Segnalare** un messaggio: il tipo `group_message`, con «Hide it from
+  everyone else» nell'email come gli altri (TASK-291). Un blocco fra due
+  membri toglie i messaggi dell'uno all'altro, nei due sensi.
+- Nessuna ricevuta di lettura, niente «sta scrivendo», niente WebSocket:
+  la chat si legge come quella a due (ADR-0279, TASK-498).
+- **Nell'app** (parte E2): la chat aperta dalla pagina del gruppo torna
+  alla pagina; aperta da «Messages» o dalla push torna dove si era, e il
+  suo titolo apre la pagina del gruppo. Tenendo premuto un messaggio:
+  «Delete this message for everyone?» quando si può cancellare, «Report
+  this message» per quelli degli altri. Sotto «Mute» la pagina dice «Mute
+  stops the news of new outings and of the chat.».

@@ -7,7 +7,9 @@ import type { ImageSourcePropType } from "react-native";
  * bar's icons. Eleven from Lucide (ISC, `assets/ui/sports/LICENSE-lucide.txt`);
  * gravel, MTB, roller, ski, cross-country ski, snowshoes and paraglider drawn
  * for MuW on Lucide's grid, as Lucide has none (the user's choice,
- * 2026-11-28). The sources are in `out/TASK-510/icons/`.
+ * 2026-11-28). The sources are in `out/TASK-510/icons/`. The water sports
+ * (TASK-533): Lucide's sailboat; windsurf, kitesurf and surfboard drawn the
+ * same way, sources in `out/TASK-533/icons/`.
  *
  * The profiles' `emoji` stays for plain text: the watch, a post's lines,
  * a group's sports.
@@ -23,6 +25,10 @@ export const SPORT_ICONS: Record<RunActivity, ImageSourcePropType> = {
   wheelchair: require("../../assets/ui/sports/accessibility.png"),
   paddling: require("../../assets/ui/sports/kayak.png"),
   swimming: require("../../assets/ui/sports/waves-horizontal.png"),
+  sailing: require("../../assets/ui/sports/sailboat.png"),
+  windsurfing: require("../../assets/ui/sports/windsurf.png"),
+  kitesurfing: require("../../assets/ui/sports/kitesurf.png"),
+  surfing: require("../../assets/ui/sports/surfboard.png"),
   skiing: require("../../assets/ui/sports/skiing.png"),
   xc_skiing: require("../../assets/ui/sports/xc-skiing.png"),
   ski_touring: require("../../assets/ui/sports/mountain-snow.png"),

@@ -50,7 +50,7 @@ const ROWS = [
   "route/WhileRouting.tsx",
   // In «Share your run»: the animals of the video (TASK-408).
   "share/CharacterRow.tsx",
-  // In «Edit video»: the emoji of the video (TASK-408 C1).
+  // In the video's «Emoji» panel: the emoji of the video (TASK-408 C1).
   "share/VideoEmojiRow.tsx",
   // In the search's «Ski»: the hours of a resort's weather (TASK-406 C).
   "ski/ResortWeather.tsx",
@@ -169,11 +169,13 @@ test("no map to drag lies in a page: the map takes the whole screen, without the
   // The canvas of «Draw on the map» only drives the map App lays under it;
   // the live view (TASK-468) is a Modal over the whole screen, never a page;
   // so is the form of a group run, under the meeting point's map (TASK-495
-  // part C2).
+  // part C2); and the run's views wrap the map App lays under everything
+  // (TASK-504).
   expect(withMap).toEqual([
     "groupRuns/MeetingPointMap.tsx",
     "liveShare/LiveViewScreen.tsx",
     "mapdraw/useMapCanvas.ts",
+    "navigation/LiveRunViews.tsx",
   ]);
   expect(read("liveShare/LiveViewScreen.tsx")).toMatch(/<Modal\b/);
   expect(read("groupRuns/GroupRunForm.tsx")).toMatch(/<Modal\b/);

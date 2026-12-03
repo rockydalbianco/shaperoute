@@ -34,7 +34,7 @@ test("hiking and ski touring no longer share a mountain, snowshoes no snowflake"
 });
 
 test("an activity the app does not know shows a run's sign", () => {
-  expect(sportIconOf("kitesurfing")).toBe(SPORT_ICONS.running);
+  expect(sportIconOf("golf")).toBe(SPORT_ICONS.running);
   expect(sportIconOf(undefined)).toBe(SPORT_ICONS.running);
 });
 

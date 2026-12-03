@@ -263,9 +263,19 @@ const ACTIVITIES_SHOWN: readonly Activity[] = (
 /** A day on the snow is one or the other (TASK-375): never a run, a ride
  * or a paddle, which have a route. A paragliding flight is recorded without
  * a shape too (TASK-305, ADR-0375), but it is no day on the snow: it stays
- * a flight; and so does a day of mountaineering (TASK-463, ADR-0373). */
+ * a flight; and so does a day of mountaineering (TASK-463, ADR-0373). An
+ * outing on the water (TASK-533, ADR-0428) is none either. */
+const WATER_ACTIVITIES: readonly RunActivity[] = [
+  "sailing",
+  "windsurfing",
+  "kitesurfing",
+  "surfing",
+];
 const SNOW_ACTIVITIES: readonly RunActivity[] = RECORD_ACTIVITIES.filter(
-  (activity) => activity !== "paragliding" && activity !== "alpinism",
+  (activity) =>
+    activity !== "paragliding" &&
+    activity !== "alpinism" &&
+    !WATER_ACTIVITIES.includes(activity),
 );
 
 function isSnowActivity(activity: RunActivity): boolean {
@@ -288,7 +298,11 @@ export function ActivityChips({
   alone?: boolean;
 }) {
   const shown: readonly RunActivity[] =
-    alone || isTrackless(value) || value === "paragliding"
+    alone ||
+    isTrackless(value) ||
+    value === "paragliding" ||
+    // Under sail or on a board it stays what it was (TASK-533).
+    WATER_ACTIVITIES.includes(value)
       ? [value]
       : isSnowActivity(value)
         ? SNOW_ACTIVITIES

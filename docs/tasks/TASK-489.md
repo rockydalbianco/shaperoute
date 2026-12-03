@@ -1,6 +1,6 @@
 # TASK-489 — «Alimentazione»: il diario di quello che mangio e il bilancio delle calorie
 
-**Stato**: In corso (parte 0 chiusa il 2026-11-22; **A1, A2, B1, B2, C1, D e la privacy F in `main`** (#1437, #1460, #1473, #1490, #1501, #1517, #1496), tutte spente (`NUTRITION_ON`); poi, una PR dopo l'altra, **D2, G1, C2a, H, I e J in `main`** (#1547, #1552, #1563, #1652, #1660, #1673); **K1** (il peso) in `main` (#1679), privacy e termini #1713 in fila; in sessione dedicata **L** (le ricette: dati #1678 e colori #1686 in `main`); per la build nativa G2, C2b e l'accensione; la modalità è TASK-514, le storie TASK-513)
+**Stato**: In corso (parte 0 chiusa il 2026-11-22; **A1, A2, B1, B2, C1, D e la privacy F in `main`** (#1437, #1460, #1473, #1490, #1501, #1517, #1496), tutte spente (`NUTRITION_ON`); poi, una PR dopo l'altra, **D2, G1, C2a, H, I e J in `main`** (#1547, #1552, #1563, #1652, #1660, #1673); **K1** (il peso) in `main` (#1679), privacy e termini #1713 in fila; **L** (le ricette) in `main` (#1678, #1686, #1802, #1848); **accesa in `main` il 2026-12-02** (#1849, `NUTRITION_ON = true`), l'aggiornamento lo pubblica il Coordinatore; per la build nativa G2 e C2b; **M** («Fotografa il cibo») in una sessione sua; la modalità è TASK-514, le storie TASK-513)
 **Fase**: 5 · **Branch**: una PR per parte; la parte 0 è
 `docs/TASK-489-nutrition-part-0`
 **Dipende da**: TASK-374 (il mio corpo, `body/energy.ts`), TASK-321 (Apple
@@ -663,7 +663,7 @@ chat (`nutrition_food_photo_mock`).
 | In piccolo, sotto i tasti | 10 photos a day. | 10 foto al giorno. | 10 Fotos pro Tag. | 10 fotos al día. | 10 photos par jour. |
 | Senza account (col tasto «Log in» che l'app ha già) | Log in to add food from a photo. | Accedi per aggiungere cibo da una foto. | Melde dich an, um Lebensmittel aus einem Foto hinzuzufügen. | Inicia sesión para añadir alimentos desde una foto. | Connecte-toi pour ajouter des aliments depuis une photo. |
 | Mentre il server legge | Reading your photo… | Leggo la tua foto… | Dein Foto wird gelesen… | Leyendo tu foto… | Lecture de ta photo… |
-| Sotto, in piccolo (il tempo si ritocca dopo la misura) | This can take up to a minute. | Può volerci fino a un minuto. | Das kann bis zu einer Minute dauern. | Puede tardar hasta un minuto. | Cela peut prendre jusqu'à une minute. |
+| Sotto, in piccolo (**non vale più dopo la misura M1**: testo nuovo da approvare, vedi «Esito di M1») | This can take up to a minute. | Può volerci fino a un minuto. | Das kann bis zu einer Minute dauern. | Puede tardar hasta un minuto. | Cela peut prendre jusqu'à une minute. |
 
 #### La lista da correggere
 
@@ -1300,7 +1300,7 @@ anche dopo una corsa (richiesta dell'utente, solo registrata: compositore,
 Feed, server, privacy); le ricette dell'utente; le ricette di chef; la
 spesa online con un negozio (idea, niente di promesso nell'app).
 
-### M — Fotografa il cibo (richiesta del 2026-12-02; parte 0 chiusa, nessun codice)
+### M — Fotografa il cibo (richiesta del 2026-12-02; parte 0, misura M1, server M2 e conti dell'app M3a fatti: tutto spento, nessuna schermata)
 
 «Aggiungiamo anche la funzione Fotografa cibo e calcola le calorie», con
 «fai tu un algoritmo». Vedi ADR-0397, precisazione 10. Un
@@ -1440,15 +1440,151 @@ confermare con la misura, nessun numero è promesso):
   meno di 3 GB di memoria col modello caricato). Se non regge: macchina
   più grande, servizio esterno o niente, ed è di nuovo una sua scelta.
 
+**Esito di M1 e scelta dell'utente (2026-12-02; ADR-0397, precisazione
+11)**. La misura è fatta: 24 foto di pubblico dominio (23 piatti e una
+senza cibo), solo processore a 4 thread del Mac, modello già caricato.
+Come si è misurato e cosa non si è misurato sta in `AI.md`, «Le foto del
+cibo».
+
+| Modello | Cibo principale giusto | Secondi a foto | Memoria caricato |
+|---|---|---|---|
+| `qwen3-vl:2b` | 17 su 23 | 92 | 2,2 GB |
+| `moondream:1.8b` | 4 su 23 | 15 | 1,3 GB |
+| `granite3.2-vision:2b` | 15 su 23 | 258 (3 foto) | 3,1 GB |
+| `qwen3-vl:4b` | 21 su 23 | 367 (3 foto) | 3,9 GB |
+
+- **Le soglie proposte non reggono per nessuno**: sotto i 60 s sta solo
+  `moondream`, che non riconosce; il modello che riconosce bene
+  (`qwen3-vl:4b`) non sta nei 3 GB e ci mette sei minuti. I grammi non
+  sono misurati (nessun piatto pesato): a occhio quelli di `qwen3-vl:2b`
+  sono spesso senza senso (1 g, 10 g ripetuti).
+- **Scelta dell'utente coi numeri davanti, parole sue: «Modello nostro,
+  attesa lunga»**: `qwen3-vl:2b` sul server di oggi. Le altre due strade
+  proposte: «Servizio esterno» (la proposta dell'agente: pochi secondi,
+  ma la foto a un'azienda terza, una chiave, privacy e termini da
+  riscrivere) e «Mettere da parte». Gli è stato detto: 2–4 minuti a foto
+  (stima: il server non è misurato), grammi spesso da riscrivere,
+  percorsi più lenti mentre il modello legge.
+- **«E se miglioriamo il server?»** (domanda dell'utente, non un ordine).
+  Risposta data: la CX43 (8 vCPU, 16 GB, 20,12 € al mese) accelera poco,
+  stima 1,5–3 minuti a foto; solo una macchina con scheda grafica porta
+  la lettura a secondi (Hetzner GEX45, letto sul sito il 2026-12-02: 214 €
+  al mese più 209 € una volta, IVA esclusa). Nessuna decisione presa.
+- **Il rischio sul server**: le 4 vCPU del CX33 sono le stesse del motore
+  dei percorsi, e una lettura le tiene occupate tutte per minuti, non per
+  secondi. Dieci foto al giorno di una persona sola sono 20–40 minuti di
+  processore. Senza un freno, poche persone che fotografano rallentano i
+  percorsi di tutti. La memoria regge (2,2 GB caricato su 4,6 liberi,
+  senza swap), ma con poco margine quando l'API cresce.
+- **Limiti proposti** (numeri da fissare col tempo vero del server):
+  una lettura alla volta, come già scritto; la fila scende da 5 a **2**
+  in attesa, e alla terza l'app dice di riprovare più tardi; **una
+  lettura non parte mentre il server sta disegnando un percorso** e
+  aspetta che finisca; un tempo massimo per lettura, oltre il quale
+  risulta fallita; oltre alle 10 foto al giorno per account, un tetto
+  di letture al giorno per tutto il server; da misurare anche il modello
+  con 2 thread su 4, che lascia due vCPU ai percorsi al prezzo di una
+  lettura più lenta.
+- **Una misura vera sul server prima di aprire a tutti**: tre foto col
+  modello acceso in produzione, a 4 e a 2 thread, e un percorso chiesto
+  mentre una foto è in lettura. Vuol dire installare Ollama e il modello
+  in produzione: è un **passo server col sì dell'utente**, scritto dal
+  Coordinatore. Finché non c'è, nessun tempo è promesso e
+  l'interruttore dell'app resta spento.
+- **Non vale più**, da riproporre all'utente dopo quella misura: la riga
+  approvata «This can take up to a minute.» (e le sue traduzioni) e il
+  modo di aspettare. Con minuti di attesa non si resta su una schermata:
+  la lettura deve poter continuare mentre si usa l'app e la lista si
+  ritrova dopo. Sono schermate e testi: una scelta dell'utente, con una
+  prova davanti.
+- **Per il provider** (M2): a `qwen3-vl` va mandato un blocco di pensiero
+  vuoto già scritto, oltre a `think` spento, o non arriva mai alla lista;
+  il modello va tenuto caricato; le righe doppie si uniscono prima di
+  rispondere.
+
+**Esito di M2 (2026-12-02; PR #1872, aggiunta alla precisazione 11)**. Il
+lato server c'è ed è **spento**: nessun modello è configurato, i due
+indirizzi rispondono `503 ai_unavailable`, niente cambia per chi usa
+l'app. Il contratto intero è in `API.md`, «Le foto del cibo»; il provider
+in `AI.md`; i comandi per accendere in `DEPLOY.md`, F.6.
+
+- **L'interruttore del server** è una variabile di `deploy/.env`,
+  `SHAPEROUTE_FOOD_PHOTO_MODEL` (vuota = spento), non il compose: accendere
+  è un passo server, non una PR. Un aggiornamento normale non avvia Ollama
+  e non scarica modelli.
+- **Per l'app (M3)**: `429` vuol dire «finite le foto di oggi» (o «la tua
+  foto è ancora in lettura»), `503` «adesso il server non può», con
+  `Retry-After`. Una lettura finita si ritira entro 10 minuti, e resta
+  solo 60 s dopo il primo ritiro: l'app salva la lista appena la riceve.
+  Non c'è un modo di annullare una lettura: se la schermata d'attesa lo
+  vuole, è da aggiungere (libererebbe il posto di una foto abbandonata).
+- **I freni, provvisori**, tutti in cima a
+  `services/api/shaperoute_api/food_photos.py`: una lettura alla volta, 2
+  in attesa, una foto non finita per account, 10 al giorno per account, 60
+  al giorno per tutto il server, 480 s al massimo per lettura, 300 s
+  d'attesa dietro i percorsi (poi fallisce, senza contare nel giorno), 4
+  thread. Si fissano con M2s.
+- **Limiti noti**: i percorsi a tema non passano dal contatore dei
+  percorsi in calcolo; un percorso chiesto mentre il modello legge parte
+  subito e rallenta; non è verificato che Ollama fermi il calcolo quando
+  l'API smette di aspettare.
+- **Non fatto qui**: la misura sul server (M2s), l'app (M3), privacy e
+  termini (M4), l'accensione (M5).
+
+**Esito di M3a (2026-12-03; PR #1878, aggiunta alla precisazione 11)**. Il
+lato dell'app senza schermate né testi: sei moduli nuovi in
+`apps/mobile/src/nutrition/photo/`, coi test, **spenti**
+(`FOOD_PHOTO_ON = false`: niente è raggiunto da una pagina). Il
+Coordinatore ha diviso M3 in due: M3a conti e contratto, solo file nuovi;
+M3b schermate, agganci e testi, dopo la scelta dell'utente sull'attesa.
+
+- **`foodPhotoApi.ts`**: i due indirizzi di `API.md`, controllati sulla
+  fixture. Un `429` è «finite le foto di oggi» o «la tua foto è ancora in
+  lettura» (lo dice `Retry-After`: fino a 60 s è la seconda); tutto il
+  resto è «adesso non si può». I tipi stanno qui, non in `shared-types`.
+- **`matchFoods.ts`**: dalle parole del modello a un cibo della tabella,
+  per **parole intere** (singolare e plurale), con la cottura come
+  spareggio e il cibo pronto da mangiare quando la cottura non è detta
+  («rice» è il riso cotto, non quello crudo né «Rice cakes»). Un nome
+  senza cibo, o troppo largo per scegliere («cheese», «fish», «meat»,
+  «beans», «nuts», «sauce»), resta senza cibo: sarà la riga «is not in the
+  list». Le calorie le conta l'app (`intake.ts`). Provato sui 55 nomi che
+  `qwen3-vl:2b` ha dato nella misura M1: 45 trovano un cibo della
+  tabella, 10 restano senza (non in tabella o troppo larghi).
+- **`pickFoodPhoto.ts`**: la foto dalla libreria, al massimo 1024 px e
+  riscritta in JPEG senza i dati dello scatto; se supera 1 MB si comprime
+  di più (0,8, poi 0,6, poi 0,4), altrimenti non parte.
+- **`mealPhotos.ts`**: la foto ridotta resta fra i documenti del telefono
+  col nome `nutrition-photo-<giorno>-<pasto>-<ora>.jpg`.
+- **`photoReadings.ts`**: il telefono tiene **una** lettura in corso
+  (`nutrition-photo-reading.json`) col pasto a cui serve, e scrive la
+  lista appena arriva; una lista scritta non si perde per una risposta
+  successiva. Senza risposta aspetta fino a 45 minuti (il massimo che una
+  lettura vive sul server coi freni di oggi è 39), poi è persa.
+- **Per la scelta dell'attesa** (dell'utente, dopo M2s): l'app chiede lo
+  stato solo mentre è aperta e il server tiene la lista 10 minuti: chi
+  torna più tardi la perde, e la foto ha contato nel giorno. Senza un modo
+  di annullare, un «Cancel» nell'app non libera il posto in fila. Tre modi
+  proposti (aspettare sulla scheda; continuare a usare MuW con una riga
+  nel pasto; lo stesso più una notifica, che chiede un cambio al server),
+  coi testi in cinque lingue: nota della sessione,
+  `TASK-489-M-attesa-proposta.md`.
+- **Non fatto qui** (M3b): il collegamento in `AddFoodSheet`, la riga e la
+  foto in `DiaryView` e `MealCard`, il nome della foto nel pasto
+  (`diary.ts`), il capoverso di «How we calculate», i testi; chi chiede lo
+  stato al server e ogni quanto (`FOOD_PHOTO_POLL_MS`, 5 s) si aggancia lì.
+
 **Le parti**, una PR per parte, ognuna con la lista dei file al
 Coordinatore prima di partire:
 
 | Parte | Cosa | Dove va |
 |---|---|---|
 | M0 | Questa: le scelte, i testi, la precisazione | documenti |
-| M1 | La misura sul Mac, i numeri in `AI.md`, il sì dell'utente a proseguire | script nuovo, niente server |
-| M2 | Il provider e i due indirizzi dell'API, spenti senza modello | `services/ai`, `services/api`, solo file nuovi più il montaggio |
-| M3 | L'app: «Add from a photo» dalla libreria, la lista da correggere, la foto nel diario, spenta (`FOOD_PHOTO_ON`) | app; foto dal simulatore all'utente |
+| M1 | **Fatta il 2026-12-02** (#1864): la misura sul Mac, i numeri in `AI.md`, la scelta dell'utente «Modello nostro, attesa lunga» | script nuovo, niente server |
+| M2 | **Fatta il 2026-12-02** (#1872): il provider e i due indirizzi dell'API, spenti senza modello | `services/ai`, `services/api`, solo file nuovi più il montaggio |
+| M2s | Ollama e `qwen3-vl:2b` in produzione, tre foto e un percorso insieme: il tempo vero, prima di promettere qualcosa | **passo server col sì dell'utente**, scritto dal Coordinatore |
+| M3a | **Fatta il 2026-12-03** (#1878): contratto, abbinamento dei cibi, foto ridotta, foto del pasto e lettura in corso sul telefono, senza schermate, spenta (`FOOD_PHOTO_ON`) | app, solo file nuovi in `nutrition/photo/` |
+| M3b | Le schermate: «Add from a photo» dalla libreria, la lista da correggere, la foto nel diario; prima il testo e il modo d'attesa nuovi, approvati dall'utente dopo M2s | app; foto dal simulatore all'utente |
 | M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
 | M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |
 | M6 | «Take a photo» e il testo del permesso della fotocamera | **build nativa**, insieme a G2 |
@@ -1467,7 +1603,11 @@ via)**. Nuovi, coi test: `services/ai/shaperoute_ai/food_photo.py`,
 `i18n/{de,es,fr,it}.ts`, `about/content/{en,it,de,es,fr}.ts`,
 `site/privacy/**`, `docs/API.md`, `docs/AI.md`, `docs/DEPLOY.md`; con la
 nativa `app.json` e `locales/*.json`. `schemas.py` non si tocca (sta in
-`engine.zip`): i tipi nuovi stanno nel file nuovo.
+`engine.zip`): i tipi nuovi stanno nel file nuovo. **M2 ha toccato**
+(lista approvata dal Coordinatore il 2026-12-02): i due file nuovi del
+server coi loro test, la fixture
+`packages/shared-types/fixtures/food-photo-reading.json`, `app.py`,
+`deploy/compose.yaml`, `.env.example`, `API.md`, `AI.md`, `DEPLOY.md`.
 
 **Negozi**: una foto letta e non conservata per Apple e per Google non è
 un dato «raccolto»; il conto delle foto del giorno è legato all'account.
@@ -1477,7 +1617,10 @@ nelle console all'accensione, col sì dell'utente.
 **Limiti noti**: i grammi da una foto sono la stima più larga di tutta
 «Nutrition», e la pagina lo dice; condimenti, olio e ingredienti nascosti
 non si vedono; i piatti composti dipendono da come il modello li scompone;
-sul server di oggi entra solo un modello piccolo, che riconosce meno.
+sul server di oggi entra solo un modello piccolo, che riconosce meno:
+nella misura `qwen3-vl:2b` trova il cibo principale in tre foto su
+quattro, sbaglia spesso i grammi e a volte vede un altro piatto; la lista
+è una bozza da correggere, e arriva dopo minuti.
 
 Il passaggio per chi fa la misura e il codice è
 `out/TASK-489/AVVIO-M-CODICE.md`.
@@ -1611,13 +1754,49 @@ D `profile/ProfileHome.tsx` (una riga); F `about/content/**`,
 - [ ] L'avviso «non forniamo diete» è approvato dall'utente e sempre
       raggiungibile.
 - [ ] Test deterministici verdi per conti, piano, diario e tabella.
-- [ ] `NUTRITION_ON` acceso dopo il sì dell'utente sulle schermate. Dal
+- [x] `NUTRITION_ON` acceso dopo il sì dell'utente sulle schermate. Dal
       2026-12-02 senza aspettare la build nativa che legge da Salute
-      (ADR-0397, precisazione 9): bozza #1849.
+      (ADR-0397, precisazione 9): #1849 in `main` (fcccf521).
 - [ ] ADR scritto, task file `Done`, «TASK-489 fatto» al Coordinatore.
 
 ## Registro
 
+- **2026-12-03, OTA 30**: pubblicato dal Coordinatore il 2026-12-03 alle
+  02:06Z da 40f537fb, che contiene l'accensione (#1849): production iOS
+  `0922881d-710d-40ce-a8a0-2af2d0904f2a`, Android
+  `5f329606-2f1a-43c2-a3f4-9450bb9ce7e7`, prova
+  `d7cd45bc-80eb-4686-9e00-28ae44e38ea1`. Resta la prova dell'utente sul
+  telefono.
+- **2026-12-02, parte M, M2: il server, spento**: lista dei file al
+  Coordinatore e suo via prima del codice; PR #1872 (provider, due
+  indirizzi, fila e freni in memoria, test col modello finto, `API.md`,
+  `AI.md`, `DEPLOY.md` F.6), armata dal Coordinatore: si unisce con la CI
+  verde.
+  Scelte tecniche in ADR-0397, precisazione 11, «Aggiunta di M2».
+  L'interruttore è `SHAPEROUTE_FOOD_PHOTO_MODEL` in `deploy/.env`.
+  Prossimo: M2s (passo server del Coordinatore col sì dell'utente), poi
+  testo e modo d'attesa all'utente, poi M3 in una sessione nuova.
+- **2026-12-02, parte M, M1: la misura e la scelta**: turno sul Mac dal
+  Coordinatore; quattro modelli aperti che vedono su 24 foto CC0 di
+  Wikimedia Commons (l'utente: «Foto di pubblico dominio»), solo
+  processore. Nessuno regge le soglie proposte; numeri in `AI.md`, PR
+  #1864 (script, test, numeri). L'utente ha scelto **«Modello nostro,
+  attesa lunga»** (ADR-0397, precisazione 11) e ha chiesto se un server
+  migliore sarebbe più veloce: risposta coi prezzi, nessuna decisione.
+  Durante le prove un comando dell'agente ha fermato anche la Ollama del
+  Mac, ripartita da sola; detto al Coordinatore e all'utente. Prossimo:
+  lista dei file di M2 al Coordinatore; il passo server della misura
+  vera lo scrive lui, col sì dell'utente; testo e modo d'attesa nuovi
+  all'utente dopo quella misura.
+- **2026-12-02, accesa**: **#1849 in `main`** (fcccf521), armata dal
+  Coordinatore col sì dell'utente alle foto con l'interruttore acceso
+  («Sì, tutte», detto a lui). `NUTRITION_ON = true`: «Food» è in fondo
+  alla griglia degli sport e nella barra della modalità allenamento, le
+  righe delle attività mostrano le kcal. Senza la lettura da Salute
+  (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici.
+  Restano: l'aggiornamento (lo pubblica il Coordinatore, con `main`
+  verde) e la prova dell'utente sul telefono; per la build nativa G2 e
+  C2b; la parte M nella sua sessione; L2 solo registrata.
 - **2026-12-02, parte M («Fotografa il cibo»), parte 0**: lettera dal
   Coordinatore; sei scelte dell'utente, una alla volta (modello nostro
   con la misura prima, libreria subito e scatto con la nativa, foto

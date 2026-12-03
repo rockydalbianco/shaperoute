@@ -104,13 +104,17 @@ function WithDoor({ children }: { children: ReactNode }) {
   );
 }
 
-function shown(state: AccountState = SIGNED_IN, run: PostRun = RUN) {
+function shown(
+  state: AccountState = SIGNED_IN,
+  run: PostRun = RUN,
+  from: { owner?: string; first?: "photo" } = {},
+) {
   return render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <MessagesContext.Provider value={door(state)}>
         <StravaContext.Provider value={STRAVA}>
           <WithDoor>
-            <SharePost run={run} onClose={() => {}} />
+            <SharePost run={run} onClose={() => {}} {...from} />
           </WithDoor>
         </StravaContext.Provider>
       </MessagesContext.Provider>
@@ -327,4 +331,39 @@ test("back on «Photo» the photo chosen is still there", async () => {
   await fireEvent.press(screen.getByTestId("share-format-photo"));
   expect(screen.getByTestId("track-photo")).toBeOnTheScreen();
   expect(shareButton()).toBeEnabled();
+});
+
+describe("from «Photo with track» in the Feed (TASK-529 part B4)", () => {
+  it("opens on «Photo» with the whole editor on one's own post", async () => {
+    await shown(SIGNED_IN, RUN, { first: "photo" });
+    expect(screen.getByTestId("track-photo-empty")).toBeOnTheScreen();
+    for (const format of ["poster", "photo", "sticker", "video"]) {
+      expect(screen.getByTestId(`share-format-${format}`)).toBeOnTheScreen();
+    }
+  });
+
+  it("offers only the photo and the sticker on another's post, with the owner's name, even signed out", async () => {
+    await shown({ status: "signedOut", notice: null }, RUN, {
+      owner: "Trail_Fox",
+      first: "photo",
+    });
+    expect(screen.queryByTestId("share-format-poster")).toBeNull();
+    expect(screen.queryByTestId("share-format-video")).toBeNull();
+    expect(screen.getByTestId("share-format-sticker")).toBeOnTheScreen();
+    // Not one's own run: nothing for Strava.
+    expect(screen.queryByText("Send to Strava")).toBeNull();
+    await fireEvent.press(screen.getByText("Choose a photo"));
+    await fireEvent(await screen.findByTestId("track-photo-image"), "load");
+    expect(screen.getByTestId("track-photo-name")).toHaveTextContent("@Trail_Fox");
+    await fireEvent.press(shareButton());
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(keepPost).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("puts the owner's name on the sticker of another's post", async () => {
+    await shown(SIGNED_IN, RUN, { owner: "Trail_Fox", first: "photo" });
+    await fireEvent.press(screen.getByTestId("share-format-sticker"));
+    expect(screen.getByTestId("track-sticker-name")).toHaveTextContent("@Trail_Fox");
+  });
 });

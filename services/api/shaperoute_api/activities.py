@@ -159,8 +159,13 @@ RunActivity = Literal[
     "ski_touring",
     "paragliding",
     "alpinism",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
     "gym",
     "stretching",
+    "yoga",
 ]
 # A day on the snow: recorded and shown, never planned by the engine. Its
 # speeds are no runner's nor rider's, so it gives no personal best. The

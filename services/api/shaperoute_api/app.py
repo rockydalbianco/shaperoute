@@ -69,6 +69,7 @@ from shaperoute_api.feedback import install_feedback
 from shaperoute_api.flying_history import install_flying_history
 from shaperoute_api.flying_sites import install_flying_sites
 from shaperoute_api.follows import install_follows
+from shaperoute_api.food_photos import RoutesInFlight, install_food_photos
 from shaperoute_api.game import install_game
 from shaperoute_api.gear import install_gear
 from shaperoute_api.graphs import MapDataUnavailableError
@@ -323,6 +324,10 @@ def create_app(
             )
             insights.record("route", ms=round(elapsed * 1000), **fields)
 
+    # A food photo is not read while a route is being drawn (TASK-489 M,
+    # ADR-0397 note 11): the planner is counted, to say when one is.
+    routes = RoutesInFlight()
+    planner = routes.counting(planner)
     # A city's examples are kept once drawn (ADR-0136).
     route_jobs = jobs or RouteJobs(source, planner, on_end=on_end, store=route_store)
 
@@ -483,6 +488,9 @@ def create_app(
     # (TASK-495); they need a token.
     install_groups(app)
     install_group_chat(app)
+    # «Add from a photo» in the food diary (TASK-489 M, ADR-0397 notes 10
+    # and 11): off, 503, until the environment names a model.
+    install_food_photos(app, routes.busy)
     # A stroke drawn on the map, anchored to the roads as the finger lifts
     # (TASK-347 A), and the probe that says this server does it.
     install_stroke_matches(app, source)

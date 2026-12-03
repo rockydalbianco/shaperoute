@@ -839,6 +839,8 @@ export const IT: Table = {
   "Your day": "La tua giornata",
   "White: where you skied.": "Bianco: dove hai sciato.",
   "Skied: {distance}": "Sciati: {distance}",
+  // The word under the ring of a day of skiing (TASK-523 part G2).
+  Skied: "Sciati",
   Descents: "Discese",
   Vertical: "Dislivello",
   "Top speed": "Vel. max",
@@ -941,8 +943,6 @@ export const IT: Table = {
   "Up to {count} emoji: tap one on the post to take it off.":
     "Al massimo {count} emoji: toccane una sul post per toglierla.",
   "Making the picture…": "Preparo l'immagine…",
-  "Pick Instagram in the list: Story, Feed or Messages.":
-    "Scegli Instagram nell'elenco: Storia, Feed o Messaggi.",
   Share: "Condividi",
 
   // src/share/editor/ (TASK-529: the share page as one editor)
@@ -2623,7 +2623,6 @@ export const IT: Table = {
 
   // src/share/ (TASK-408 C1: «Edit video», the line's colour, the video's emoji)
   "2D": "2D",
-  "Edit video": "Modifica video",
   "Line colour": "Colore della linea",
   "Along the way": "Lungo il percorso",
   "At the end": "Alla fine",
@@ -3389,7 +3388,7 @@ export const IT: Table = {
     "MuW non può leggere il tuo sonno. Consentilo nell'app Salute: il tuo profilo › App › MuW.",
   "Stop sharing@@sleep": "Non condividere più",
 
-  // src/share/TrackPhotoSheet.tsx, src/share/SharePost.tsx (TASK-525)
+  // src/share/SharePost.tsx (TASK-525; the old sheet gone in TASK-529 B4)
   "Photo with track": "Foto con traccia",
   "Change photo": "Cambia foto",
   // src/settings/TrackPhotosRow.tsx (TASK-525 part C)
@@ -4027,8 +4026,9 @@ export const IT: Table = {
   "Accept invite": "Accetta l'invito",
   Unmute: "Riattiva",
   Mute: "Silenzia",
-  "Mute only stops the news of new outings.":
-    "Silenzia ferma solo gli avvisi delle nuove uscite.",
+  Chat: "Chat",
+  "Mute stops the news of new outings and of the chat.":
+    "Silenzia ferma gli avvisi delle nuove uscite e della chat.",
   "Requests ({count})": "Richieste ({count})",
   "Next outings": "Prossime uscite",
   "No outings yet.": "Ancora nessuna uscita.",
@@ -4344,4 +4344,18 @@ export const IT: Table = {
   "Outings mode": "Modalità uscite",
   "Turns MuW into your outings app": "Trasforma MuW nella tua app per le uscite",
   "Top@@outing": "Quota max",
+
+  // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
+  "Opens the group's page": "Apre la pagina del gruppo",
+  "No messages yet. Say hi to the group.": "Ancora nessun messaggio. Saluta il gruppo.",
+  "Write to the group…": "Scrivi al gruppo…",
+  "Delete this message for everyone?": "Eliminare questo messaggio per tutti?",
+  "This chat is only for the group's members.":
+    "Questa chat è solo per i membri del gruppo.",
+
+  // src/sports/sailing.ts, windsurfing.ts, kitesurfing.ts, surfing.ts (TASK-533 part B, approved by the user on 2026-12-02)
+  Sailing: "Vela",
+  Windsurf: "Windsurf",
+  Kitesurf: "Kitesurf",
+  Surf: "Surf",
 };

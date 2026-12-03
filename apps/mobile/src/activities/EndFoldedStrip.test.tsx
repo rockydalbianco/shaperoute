@@ -3,10 +3,13 @@
  * how long, as the card says them, and «Save» beside them, with an
  * account; touched, the numbers open the card again.
  */
-import type { LatLon } from "@shaperoute/shared-types";
+import type { Activity, LatLon } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { addFix, emptyTrack, type Track } from "../navigation/trackRecorder";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { EndFoldedStrip } from "./EndFoldedStrip";
 
 jest.mock("expo-file-system", () => {
@@ -74,4 +77,33 @@ test("without an account, no «Save» in the strip", async () => {
   await render(<EndFoldedStrip track={run()} onOpen={jest.fn()} />);
   expect(screen.queryByLabelText("Save to My activities")).toBeNull();
   expect(screen.getByLabelText("Show the numbers")).toBeOnTheScreen();
+});
+
+test("a run's strip has the veil of the road's apricot (TASK-523 G1)", async () => {
+  await render(<EndFoldedStrip track={run()} activity="running" onOpen={jest.fn()} />);
+  expect(
+    StyleSheet.flatten(screen.getByTestId("end-folded").props.style),
+  ).toMatchObject({ backgroundColor: tintOver(color.section.draw, color.surface) });
+});
+
+test("a day of skiing has the veil of the snow's ice blue (TASK-523 G2)", async () => {
+  await render(
+    <EndFoldedStrip track={run()} activity={"skiing" as Activity} onOpen={jest.fn()} />,
+  );
+  expect(
+    StyleSheet.flatten(screen.getByTestId("end-folded").props.style),
+  ).toMatchObject({ backgroundColor: tintOver(color.sport.snow, color.surface) });
+});
+
+test("a sport whose colour comes later keeps the strip as it was", async () => {
+  await render(
+    <EndFoldedStrip
+      track={run()}
+      activity={"paragliding" as Activity}
+      onOpen={jest.fn()}
+    />,
+  );
+  expect(
+    StyleSheet.flatten(screen.getByTestId("end-folded").props.style).backgroundColor,
+  ).toBeUndefined();
 });

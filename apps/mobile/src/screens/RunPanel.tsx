@@ -32,6 +32,7 @@ import {
 import { activeMs, openPause, type Track } from "../navigation/trackRecorder";
 import { DEFAULT_ACTIVITY, profileOf } from "../sports";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { metresPer } from "../units/format";
 import { paceUnit, perUnitS, runDistanceNumber, speedUnit } from "../units/runFormat";
 import type { Units } from "../units/units";
@@ -316,56 +317,79 @@ function Value({
 }
 
 /** Every number but the distance, three to a row: beside the kilometres
- * on the page of the data, and under them while the run is paused. */
-export function RunGrid({ numbers }: { numbers: RunNumbers }) {
+ * on the page of the data, and under them while the run is paused. At the
+ * end of an activity the tiles take the veil of its colour (`veil`,
+ * TASK-523 part G1); without it they are as before. */
+export function RunGrid({ numbers, veil }: { numbers: RunNumbers; veil?: string }) {
   return (
     <View style={styles.grid}>
       <View style={styles.tiles}>
         <Tile
+          veil={veil}
           label={speeds(numbers) ? t("Speed now") : t("Pace now")}
           value={numbers.recent}
           unit={unitOf(numbers)}
         />
         <Tile
+          veil={veil}
           label={speeds(numbers) ? t("Avg speed") : t("Avg pace")}
           value={numbers.average}
           unit={unitOf(numbers)}
         />
-        <Tile label={t("Time")} value={numbers.time} />
+        <Tile veil={veil} label={t("Time")} value={numbers.time} />
       </View>
       {numbers.paddle ? (
         // On the water: a paddler's pace where a run has the last
         // kilometre and the metres climbed (TASK-251). Its unit is in the
         // name: beside the number it made the number smaller.
         <View style={styles.tiles}>
-          <Tile label={t("Avg /500 m")} value={numbers.pace500} />
-          <Tile label={t("Last 500 m")} value={numbers.lastKm} />
+          <Tile veil={veil} label={t("Avg /500 m")} value={numbers.pace500} />
+          <Tile veil={veil} label={t("Last 500 m")} value={numbers.lastKm} />
           {numbers.energy !== null && (
-            <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
+            <Tile
+              veil={veil}
+              label={t("Calories")}
+              value={numbers.energy}
+              unit="kcal"
+              energy
+            />
           )}
         </View>
       ) : numbers.swim ? (
         // A swim: a swimmer's pace, of 100 m (TASK-323 D), and its
         // calories (TASK-424 part C2).
         <View style={styles.tiles}>
-          <Tile label={t("Avg /100 m")} value={numbers.pace100} />
-          <Tile label={t("Last 100 m")} value={numbers.lastKm} />
+          <Tile veil={veil} label={t("Avg /100 m")} value={numbers.pace100} />
+          <Tile veil={veil} label={t("Last 100 m")} value={numbers.lastKm} />
           {numbers.energy !== null && (
-            <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
+            <Tile
+              veil={veil}
+              label={t("Calories")}
+              value={numbers.energy}
+              unit="kcal"
+              energy
+            />
           )}
         </View>
       ) : (
         <View style={styles.tiles}>
           <Tile
+            veil={veil}
             label={lastLabel(numbers)}
             value={numbers.lastKm}
             unit={unitOf(numbers)}
           />
-          <Tile label={t("Elev. gain")} value={numbers.climb} unit="m" />
+          <Tile veil={veil} label={t("Elev. gain")} value={numbers.climb} unit="m" />
           {/* Each sport its own energy (TASK-374, ADR-0318): the tile is
               back on a bike, where the runner's formula had taken it off. */}
           {numbers.energy !== null && (
-            <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
+            <Tile
+              veil={veil}
+              label={t("Calories")}
+              value={numbers.energy}
+              unit="kcal"
+              energy
+            />
           )}
         </View>
       )}
@@ -404,16 +428,24 @@ export function Tile({
   value,
   unit,
   energy = false,
+  veil,
 }: {
   label: string;
   value: string;
   unit?: string;
   /** The calories: in red (TASK-424 part C3). */
   energy?: boolean;
+  /** A colour laid over the tile as a veil (`tintOver`, TASK-523 part G1):
+   * the end of an activity in its sport's colour. Without it, as before. */
+  veil?: string;
 }) {
   return (
     <View
-      style={styles.tile}
+      style={
+        veil === undefined
+          ? styles.tile
+          : [styles.tile, { backgroundColor: tintOver(veil, color.background) }]
+      }
       accessible
       accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ""}`}
     >

@@ -7,7 +7,8 @@
 import { render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
-import { font, fontSize } from "../theme/tokens";
+import { color, font, fontSize, radius } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import type { PostRow } from "./postSections";
 import { MIN_VALUE_SCALE, SummaryBoxes, VALUE_PAD } from "./SummaryBoxes";
 
@@ -69,4 +70,17 @@ test("a row of three looks as before: the value's line is as high as the 22 pt o
   }
   // 15 pt in SF is a 17.9 pt line: with the pads, within a pixel of 22.
   expect(Math.abs(17.9 + 2 * VALUE_PAD - font.body.lineHeight)).toBeLessThan(1 / 3);
+});
+
+test("each box has the veil of the Feed's sand (TASK-523 F2)", async () => {
+  await render(<SummaryBoxes rows={FOUR} />);
+  const boxes = screen.getByTestId("feed-summary").props.children as unknown[];
+  expect(boxes).toHaveLength(4);
+  const box = StyleSheet.flatten(
+    screen.getByLabelText("Distance: 4.27 km").props.style,
+  );
+  expect(box.backgroundColor).toBe(tintOver(color.section.feed, color.surface));
+  expect(box.borderRadius).toBe(radius.lg);
+  // The calories stay red on it.
+  expect(valueStyle("299 kcal").color).toBe(color.energy);
 });

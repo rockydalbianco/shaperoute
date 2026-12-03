@@ -4,14 +4,16 @@ import type {
   ConversationsPage,
   Person,
 } from "@shaperoute/shared-types";
-import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { type ReactNode, useEffect, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { sessionEnded } from "../account/messages";
 import { fetchConversations, messageProblem } from "../api/messages";
 import { personPhotoUri } from "../api/people";
+import { GroupChatRow, inboxItems, useGroupChats } from "../groups/GroupChatRow";
 import { t } from "../i18n";
 import { Avatar } from "../profile/Avatar";
+import { settingsRowFace, useSettingsGroup } from "../settings/settingsGroup";
 import {
   color,
   fontSize,
@@ -22,6 +24,7 @@ import {
 } from "../theme/tokens";
 import { Cascade } from "../ui/Cascade";
 import { EmptyState } from "../ui/EmptyState";
+import { ICON_SQUARE } from "../ui/IconSquare";
 import { HEART } from "../ui/outlines";
 import { messageLine } from "./attachmentText";
 import { listWhen } from "./messageTime";
@@ -30,6 +33,11 @@ import { countLabel } from "./MessagesRow";
 
 /** The side of a member's picture in the list, as in the lists of who follows. */
 const PHOTO_SIDE = 48;
+
+/** The sign of «Message requests» (Lucide, as the other line signs). */
+const REQUESTS_SIGN = require("../../assets/ui/icons/mail-clock.png");
+/** The sign's side in its square, as the rows of the Profile. */
+const SIGN_SIDE = 22;
 
 /** What the list has of a box. */
 type Shown =
@@ -62,6 +70,13 @@ export function previewOf(conversation: Conversation): string {
  * many the other wrote since it was read; a dot for a server that does not
  * say how many. In «Messages», «Message requests» at the top, with their
  * number. Read when it opens, and again when it comes back to the screen.
+ * The chats of one's groups are in the inbox too, by their latest message
+ * (TASK-495 part E).
+ *
+ * As the iPhone's «Settings» (TASK-523 F3b, ADR-0417): «Message requests» is
+ * a row in a card of its own, its square filled with the orange of the
+ * Profile's requests; the conversations sit in one card, a thin line between
+ * two. The numbers of what is unread stay the badge's red.
  */
 export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props) {
   const { apiUrl, account, unread, openList } = useMessagesDoor();
@@ -70,6 +85,10 @@ export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props)
   const asked = `${token ?? ""} ${box}`;
   const [shown, setShown] = useState<{ asked: string; shown: Shown } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const chats = useGroupChats(box === "inbox" ? apiUrl : null, token, visit, {
+    fetchFn,
+    key: apiKey,
+  });
 
   useEffect(() => {
     if (token === null || apiUrl === null) {
@@ -125,32 +144,53 @@ export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props)
   }
 
   const requests = unread?.requests ?? 0;
+  const items =
+    list?.kind === "ready" ? inboxItems(list.conversations, list.next, chats) : [];
   return (
     <View style={styles.list}>
       {box === "inbox" && (
-        <Pressable
-          style={({ pressed }) => [styles.requests, pressed && styles.pressed]}
-          onPress={() => openList("requests")}
-          accessibilityRole="button"
-          accessibilityLabel={
-            requests > 0
-              ? t("Message requests, {count} waiting", { count: requests })
-              : t("Message requests")
-          }
-        >
-          <Text style={styles.requestsText}>{t("Message requests")}</Text>
-          {requests > 0 && (
-            <View style={styles.count}>
-              <Text style={styles.countText}>{String(requests)}</Text>
+        <ListCard testID="message-requests-card">
+          <Pressable
+            style={({ pressed }) => [
+              settingsRowFace(),
+              styles.requests,
+              pressed && styles.pressed,
+            ]}
+            onPress={() => openList("requests")}
+            accessibilityRole="button"
+            accessibilityLabel={
+              requests > 0
+                ? t("Message requests, {count} waiting", { count: requests })
+                : t("Message requests")
+            }
+          >
+            <View
+              style={styles.square}
+              testID="message-requests-square"
+              importantForAccessibility="no-hide-descendants"
+              accessibilityElementsHidden
+            >
+              <Image
+                source={REQUESTS_SIGN}
+                style={styles.sign}
+                testID="message-requests-sign"
+              />
             </View>
-          )}
-          <Text style={styles.arrow}>›</Text>
-        </Pressable>
+            <Text style={styles.requestsText}>{t("Message requests")}</Text>
+            {requests > 0 && (
+              <View style={styles.count}>
+                <Text style={styles.countText}>{String(requests)}</Text>
+              </View>
+            )}
+            <Text style={styles.arrow}>›</Text>
+          </Pressable>
+        </ListCard>
       )}
       {list === null && <Text style={styles.note}>{t("Loading…")}</Text>}
       {list?.kind === "failed" && <Text style={styles.problem}>{list.problem}</Text>}
       {list?.kind === "ready" &&
         list.conversations.length === 0 &&
+        (chats ?? []).length === 0 &&
         (box === "inbox" ? (
           // A page with nothing in it yet (TASK-339 part C1).
           <EmptyState
@@ -162,15 +202,28 @@ export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props)
         ) : (
           <Text style={styles.note}>{t("No message requests.")}</Text>
         ))}
-      {list?.kind === "ready" &&
-        list.conversations.map((conversation, index) => (
-          <Cascade key={conversation.person.public_id} index={index}>
-            <Row
-              conversation={conversation}
-              onPress={() => onOpen(conversation.person)}
-            />
-          </Cascade>
-        ))}
+      {list?.kind === "ready" && items.length > 0 && (
+        <ListCard testID="conversations-card">
+          {items.map((item, index) =>
+            item.kind === "group" ? (
+              <Cascade key={`group ${item.chat.group.id}`} index={index}>
+                <View style={[settingsRowFace(), styles.cell]}>
+                  <GroupChatRow chat={item.chat} />
+                </View>
+              </Cascade>
+            ) : (
+              <Cascade key={item.conversation.person.public_id} index={index}>
+                <View style={[settingsRowFace(), styles.cell]}>
+                  <Row
+                    conversation={item.conversation}
+                    onPress={() => onOpen(item.conversation.person)}
+                  />
+                </View>
+              </Cascade>
+            ),
+          )}
+        </ListCard>
+      )}
       {list?.kind === "ready" && list.next !== null && (
         <Pressable
           style={({ pressed }) => [
@@ -184,6 +237,22 @@ export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props)
           <Text style={styles.moreText}>{t("Show more")}</Text>
         </Pressable>
       )}
+    </View>
+  );
+}
+
+/**
+ * A card of rows with the face of a group of «Settings» (`useSettingsGroup`,
+ * the glass edges of TASK-469); its corners hide the first row's line, as
+ * the Profile's card of what it keeps.
+ */
+function ListCard({ children, testID }: { children: ReactNode; testID: string }) {
+  const face = useSettingsGroup();
+  return (
+    <View style={face} testID={testID}>
+      <View style={styles.cardRows}>
+        <View style={styles.firstLineHidden}>{children}</View>
+      </View>
     </View>
   );
 }
@@ -264,18 +333,42 @@ function Row({
 
 const styles = StyleSheet.create({
   list: {
-    gap: space.sm,
+    gap: space.md,
+  },
+  cardRows: {
+    borderRadius: radius.group,
+    overflow: "hidden",
+  },
+  // The first row's line goes under the card's top edge.
+  firstLineHidden: {
+    marginTop: -StyleSheet.hairlineWidth,
   },
   requests: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-    minHeight: MIN_TAP_SIZE,
-    padding: space.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
+    minHeight: MIN_TAP_SIZE + space.sm,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+  },
+  // Filled with the orange of the requests, the sign in the page's colour,
+  // as the squares of the Profile (3:1 on the page: theme/hueContrast.test).
+  square: {
+    width: ICON_SQUARE,
+    height: ICON_SQUARE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.md,
+    backgroundColor: color.hue.orange,
+  },
+  sign: {
+    width: SIGN_SIDE,
+    height: SIGN_SIDE,
+    tintColor: color.background,
+  },
+  // A conversation inside the card: the card's room on either side.
+  cell: {
+    paddingHorizontal: space.md,
   },
   requestsText: {
     flex: 1,

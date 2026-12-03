@@ -253,7 +253,11 @@ quattro PR; il dettaglio in «Parte B — dove siamo»):
   `allExercises.ts`, `goodFor.ts`, `categoryText.ts`, `useStretchWeek.ts`;
   `yoga/exercisesYoga.test.ts`; i18n. `theme/tokens.ts` non si tocca: le
   pratiche riusano `color.stretch.body / moments / sports`, che sono i
-  colori dello schizzo.
+  colori dello schizzo. Aggiunti in corso d'opera, approvati dal
+  Coordinatore il 2026-12-03: i test di quei file in `stretch/` e
+  `stretchSport/`, `stretch/categories.test.ts`, `yoga/sanskrit.test.ts`,
+  `trainingmode/trainingMode.test.ts`, `yoga/yogaModeShell.test.tsx`
+  (nuovo).
 - **B4, l'accensione**: `settings/sport.ts`, `yoga/yogaOn.ts`.
 
 **C**: `yoga/courses.ts`, `yoga/CoursesPage.tsx`, `yoga/CoursePage.tsx`,
@@ -378,24 +382,45 @@ Coordinatore):
   dans MuW.» · ES «¿Enseñas yoga? Escríbenos para dar clases online de
   pago en MuW.» La sezione delle lezioni a pagamento è TASK-548
   (ADR-0432).
-- **B3** chiede al Coordinatore il turno su `App.tsx`,
-  `trainingMode.ts` e i quattro file di `stretch/` (466 E e 526 B non sono
-  partite). Il 2026-12-03 `App.tsx` è di TASK-489 M3b (#1884) fino alla
-  sua merge: il Coordinatore scrive quando tocca a B3. Prima del codice vanno all'utente i testi fuori dai 28
-  approvati (per esempio «{count} poses» e i sottotitoli dei livelli dello
-  schizzo).
-- **Da chiedere all'utente con le foto di B3** (scelta di cosa si vede,
-  una domanda con la proposta): nella B il selettore di «Practice» ha due
-  voci, Practices · Poses; «Courses» arriva in mezzo con la parte C.
 - **B4**: foto dal simulatore (turno del Coordinatore), sì dell'utente,
   poi `ready` e `YOGA_ON`. Con quelle foto l'utente sceglie anche: dove
   sta Yoga nel pannello degli sport (oggi quarta voce di «Other», una riga
   in più), l'emoji dei testi semplici (oggi 🙏, messa dall'agente perché
   🧘 è dello stretching) e conferma il segno a linea.
-- **B3 parte in una sessione nuova**: la nota di avvio è
-  `TASK-531-B3-avvio.md` nella cartella condivisa delle sessioni (cosa
-  chiedere prima del codice, cosa c'è da toccare in `stretch/` e
-  `stretchSport/`, i testi fuori dai 28).
+
+**B3 — la modalità e le pagine, dietro `YOGA_ON = false`** (2026-12-03,
+ramo `feat/TASK-531-b3-yoga-mode`; le scelte tecniche sono nell'aggiunta
+B3 di ADR-0426):
+
+- **Cosa c'è**: la modalità `yoga` in `trainingmode/trainingMode.ts`
+  (barra Feed · Today · Practice · Explore · Profile); «Today»
+  (`yoga/YogaToday.tsx`: la settimana, la pratica consigliata con
+  «Start», l'ultima sessione); «Practice» (`yoga/YogaPractice.tsx`: il
+  selettore Practices · Courses · Poses, le dodici pratiche, le 55
+  posizioni di yoga, la riga per gli insegnanti); la pagina di una
+  pratica (`yoga/PracticePage.tsx`); l'icona del loto. Una sessione di
+  yoga parte dallo schermo dello stretching e si salva con `activity`
+  `"yoga"`.
+- **Cosa si vede con `YOGA_ON = false`**: niente. Lo sport non è pronto
+  (`ready = false`), quindi nessuno lo può scegliere e la modalità non si
+  apre; «Good for» delle posizioni resta quello di oggi.
+- **Le scelte dell'utente del 2026-12-03**: sì ai testi nuovi e alle loro
+  traduzioni; il selettore a tre voci con «Courses · Soon»; la riga per
+  gli insegnanti coi suoi testi.
+- **File oltre la lista**, detti al Coordinatore prima di toccarli:
+  i test di `stretch/` e `stretchSport/` che tengono i conti
+  (`allExercises`, `categories`, `goodFor`, `useStretchWeek`,
+  `stretchOutbox`, `StretchSessionHost`), `yoga/sanskrit.test.ts`,
+  `trainingmode/trainingMode.test.ts`. `yoga/lastPractice.ts` non è nato.
+- **Il campo nuovo della settimana** (`lastSession` in `StretchWeek`) è
+  facoltativo nel tipo: chi costruisce una settimana a mano, come
+  `stretch/StretchWeek.test.tsx`, resta com'è.
+- **Per la B4**: oltre a `ready` e `YOGA_ON`, guardare che «Good for» di
+  una posizione in comune (per esempio «Child's pose») mostri anche gli
+  obiettivi di yoga a chi usa lo Stretching: con Yoga acceso succede, ed
+  è voluto, ma l'utente non l'ha ancora visto.
+- **Non verificato**: una sessione di yoga salvata davvero sul server (i
+  test usano un `fetch` finto); le pagine su un telefono vero.
 
 **Per la parte C**: il progresso di un corso può stare nel nome della
 routine (`course_beginners_d03`, entro `ROUTINE_PATTERN`): la B1 non

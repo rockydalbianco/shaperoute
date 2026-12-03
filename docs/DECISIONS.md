@@ -1396,6 +1396,51 @@ deciso dall'agente su delega dell'utente)**:
   dello stretching), e il segno a linea, una figura seduta disegnata sulla
   griglia di Lucide (sorgenti in `out/yoga-corsi/icons/`).
 
+**Aggiunta del 2026-12-03 (parte B3, la modalità e le pagine dietro
+`YOGA_ON = false`; scelta dell'utente dove detto, il resto deciso
+dall'agente su delega dell'utente)**:
+- **Una pratica è una categoria dello stretching col suo livello**
+  (`yoga/practices.ts`): la compone lo stesso `compose`, la mostra lo
+  stesso schermo, la salva la stessa coda. Di suo ha solo la durata da
+  scegliere: il livello è della pratica, e lo yoga si fa sul tappetino.
+  Le chiavi cominciano per `yoga_`, entro `ROUTINE_PATTERN`.
+- **Dodici pratiche**, come nello schizzo: sei obiettivi (Flexibility,
+  Strength, Balancing, Relax, Energy, Back care), tre momenti (Morning 10
+  min, Midday 5, Evening 8) e tre livelli (Gentle, Moderate, Intense).
+  Quali posizioni vanno in quale pratica l'ha scelto l'agente: ognuna
+  delle 37 nuove sta in almeno un obiettivo.
+- **Durate**: gli obiettivi 5 · 10 · 15 minuti e non 20, perché a 20 le
+  posizioni di forza restavano tenute 55–60 secondi; i livelli 5 · 10 ·
+  20 come nello schizzo, con liste più lunghe.
+- **La pratica consigliata** segue l'ora del telefono: Morning dalle 4
+  alle 11, Midday dalle 11 alle 17, Evening il resto.
+- **`ALL_EXERCISES` passa da 65 a 102**, le 37 di yoga in fondo. Le
+  categorie dello stretching non cambiano: una posizione di yoga sta in
+  una pratica, non in una categoria.
+- **«Good for»** mostra gli obiettivi di yoga solo con Yoga acceso, e non
+  ripete «Back care» e «Relax» quando la posizione è già nella categoria
+  di stretching con lo stesso nome.
+- **Solo una sessione di yoga manda `activity`**: una di stretching resta
+  la richiesta di oggi, che ogni server accetta.
+- **«Last session» dice giorno e minuti**, senza il nome della pratica:
+  le liste delle attività non portano la routine, e tenere un file sul
+  telefono per una riga sola sarebbe un altro posto dove i dati possono
+  divergere. La settimana riusa quella dello stretching, letta per le
+  attività `yoga`, col testo che c'è già («{count} sessions · {minutes}
+  min», sì dell'utente).
+- **Il selettore di «Practice» ha tre voci** (scelta dell'utente,
+  2026-12-03): Practices · Courses · Poses, e «Courses» dice «Soon» fino
+  alla parte C.
+- **La riga per gli insegnanti** (chiesta e scritta dall'utente) sta in
+  fondo a «Practices» e a «Courses», non sotto le 55 posizioni, dove
+  finirebbe dopo molti schermi; il messaggio si apre con l'oggetto
+  «Working with MuW», che c'è già per gli chef.
+- **Le icone della barra**: «Today» è il segno a linea dello sport, come
+  nella modalità «Uscite»; «Practice» un loto disegnato sulla griglia di
+  Lucide (sorgenti in `out/yoga-corsi/icons/`).
+- **Testi**: 20 voci nuove per lingua, approvate dall'utente il
+  2026-12-03, più la riga per gli insegnanti.
+
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 
 **Stato**: Attiva · 2026-12-02 · TASK-447 (#1810, #1839). Scelte di

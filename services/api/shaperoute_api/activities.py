@@ -84,6 +84,7 @@ from shaperoute_api.answer_lines import short_line
 from shaperoute_api.best_routes import line_key
 from shaperoute_api.db import Database
 from shaperoute_api.flight_legs import ActivityFlightBody, flight_of
+from shaperoute_api.flight_takeoffs import FLIGHT, refresh_takeoff
 from shaperoute_api.game import after_run_saved, notify_unlocked
 from shaperoute_api.insights import Insights
 from shaperoute_api.personal_bests import keep_run_bests, run_bests
@@ -1039,6 +1040,10 @@ class Activities:
             assert row is not None
             # Its personal bests, of any run (TASK-368, ADR-0312).
             keep_run_bests(conn, row["id"], found)
+            # Where a flight leaves the ground, for the history of its
+            # takeoff (TASK-544, ADR-0430).
+            if body.activity == FLIGHT:
+                refresh_takeoff(conn, row["id"])
             # What the run is worth to the shape game, in the same
             # transaction (TASK-296, game.py). A run of another app is
             # worth nothing to it (TASK-312, ADR-0272).

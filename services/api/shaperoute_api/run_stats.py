@@ -88,6 +88,7 @@ from shaperoute_api.activities import (
     Key,
 )
 from shaperoute_api.db import Database
+from shaperoute_api.flight_takeoffs import refresh_takeoff
 from shaperoute_api.personal_bests_backfill import KeptPause, kept_track
 from shaperoute_api.resort_weather import ResortWeather
 from shaperoute_api.run_weather import WeatherBody, add_weather, weather_of_app
@@ -639,6 +640,10 @@ class RunStats:
             if before is not None and before["asked"]:
                 kept["weather"] = before["weather"]
             _keep(conn, int(run["id"]), kept, self.now())
+            # The parts in the air move where the flight leaves the ground
+            # (TASK-544, ADR-0430).
+            if run["activity"] == FLIGHT:
+                refresh_takeoff(conn, int(run["id"]))
             return seen_stats(conn, int(run["id"]), author=True) or RunStatsBody()
 
     def flight_bests(self, user_id: int) -> FlightBestsBody:

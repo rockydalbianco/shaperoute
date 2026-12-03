@@ -687,6 +687,10 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
 - **Quattro sport insieme** (scelta dell'utente, 2026-12-04): escono e si
   accendono insieme. Quattro attività nuove, registrate senza forma:
   `football`, `futsal`, `basketball`, `golf`; il Route Engine non cambia.
+- **Nomi ed emoji** (scelta dell'utente): «Football» / «Calcio» ⚽ (a 11 e
+  a 7, il formato all'avvio), «Five-a-side» / «Calcetto» ⚽, «Basketball» /
+  «Basket» 🏀, «Golf» ⛳, nella famiglia nuova «On the field» / «In campo»,
+  dopo «On the water».
 - Una partita salva tempi, km e mappa del campo quando c'è la traccia,
   risultato, gol o punti segnati a un tocco, ruolo e squadra; senza GPS lo
   dice e non mostra km.

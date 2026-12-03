@@ -46,13 +46,16 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
 1. **Quali sport e in che ordine** («Tutti e quattro insieme», 2026-12-04):
    calcio, calcetto, basket e golf escono insieme. Scartata la proposta
    «calcio e calcetto, poi golf, poi basket».
-2. **Nomi, emoji, famiglia.** Proposta: `football` «Football» ⚽ (a 11 e a
-   7, il formato si sceglie all'avvio), `futsal` «Five-a-side» ⚽,
-   `basketball` «Basketball» 🏀, `golf` «Golf» ⛳; una famiglia nuova
-   «On the field» nel pannello. *(chiesta il 2026-12-04)*
+2. **Nomi, emoji, famiglia** («Sì, così», 2026-12-04): `football`
+   «Football» / «Calcio» ⚽ (a 11 e a 7, il formato si sceglie all'avvio
+   della partita), `futsal` «Five-a-side» / «Calcetto» ⚽, `basketball`
+   «Basketball» / «Basket» 🏀, `golf` «Golf» ⛳; una famiglia nuova
+   «On the field» / «In campo» nel pannello, dopo «On the water». Scartato
+   il calcio a 7 come sport a sé.
 3. **Cosa si promette senza GPS.** Proposta: al chiuso (basket, calcetto nel
    palazzetto) niente km né mappa; tempo, punteggio, battito dall'orologio;
    un avviso all'avvio, una volta sola, come «Before you go out» della vela.
+   *(chiesta il 2026-12-04)*
 4. **I numeri di una partita.** Proposta: tempo per tempo o per quarto, km,
    velocità massima, sprint «(stima)», risultato noi–loro; con un tocco gol,
    assist, cartellino (calcio, calcetto) o 2 pt, 3 pt, tiro libero,

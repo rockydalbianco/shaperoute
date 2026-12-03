@@ -106,6 +106,16 @@ WebView (`messages/videoPage.ts`), quindi il lettore nativo che teneva
    (TASK-525 / ADR-0422) non arriva mai al server. Pubblicata nel post ci
    arriva, come ogni foto di un post (ADR-0170). Prima del codice di B si
    rilegge il testo: se va cambiato, è una PR di testi col sì dell'utente.
+   **Riletto il 2026-12-03**: la frase sulle foto fatte dagli altri dai
+   propri post («never reaches us») resta vera, perché B vale solo per le
+   attività proprie. Va cambiata un'altra frase, in «Privacy»
+   (`about/content/en.ts` e le quattro lingue, più `site/privacy/`): «A
+   picture or a video of your run made with «Share» is made on the phone
+   and leaves it only through the share sheet». Proposta da far approvare
+   all'utente: aggiungere «If you tap «Post to Feed» on a picture, it
+   becomes a photo of your post: it goes to our server like the other
+   photos of the post, and is seen by whoever can see the post.» È una PR
+   di testi a sé, prima del codice di B.
 
 ## Note dalla sessione di TASK-525 (2026-12-03)
 

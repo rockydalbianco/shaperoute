@@ -713,6 +713,55 @@ dicembre 2026, sito copiato online lo stesso giorno). TASK-538 (che tocca
 l'editor) si adegua se arriva dopo. La riga dell'editor in UI.md sta per
 ora in «My activities»: «Il post da condividere» è riscritto da
 `docs/TASK-529-closing`, ancora da unire.
+- ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+
+## Voci nuove
+
+## ADR-0435 — Il volo che non consuma: la mappa ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo
+
+**Stato**: Attiva · 2026-12-03 · TASK-534 parti A, B e C. Deciso
+dall'agente su delega dell'utente; la scelta di prodotto della tasca al
+decollo («Sì, esci dalla tasca») è dell'utente, il 2026-12-03.
+
+**Contesto**: in un volo di ore lo schermo resta acceso. La mappa 3D
+animava quasi sempre, la traccia intera si riscorreva 2–3 volte al
+secondo anche in tasca, e il GPS più preciso girava appena si apriva
+«Disegna» col parapendio. TASK-496 aveva già fatto lo stesso lavoro sulla
+mappa della corsa.
+
+**Decisione**:
+- **GPS di «Pronto al volo»** (A): `High` ogni 2 s, solo con «Disegna»
+  sullo schermo e l'app davanti; il vento in quota mancante dice «Non
+  disponibile». Al decollo la tasca si spegne e si apre lo schermo del
+  volo, da un registro nuovo (`navigation/pocketExit.ts`) per non toccare
+  `RunDashboard.tsx` (bozza #1798).
+- **La mappa del volo ferma quando non si vede** (B): sulle altre pagine,
+  in tasca o con l'app dietro resta montata ma non riceve nulla
+  (`seen` falso), così MapLibre non disegna; tornata in vista riceve
+  subito com'è il volo. Non smontata: si ricaricherebbero WebView e tile a
+  ogni scorrimento (cambia il criterio 11 del task file, approvato dal
+  Coordinatore). Il pilota si segue in 250 ms invece di 900; il contatore
+  dei fotogrammi solo in sviluppo. Con lo schermo del volo aperto la mappa
+  della corsa sotto è «coperta» (`navigation/mapCovered.ts`) e si ferma
+  come in tasca.
+- **Un orologio solo, legato ai fix** (C): `useFixClock` in `FlightLive`
+  dà l'ora dell'ultimo fix mentre i fix arrivano, e batte una volta al
+  secondo solo quando un fix tarda più di 1,5 s (`LATE_FIX_MS`: con fix
+  a 1 Hz non fa mai a gara con loro), e solo se qualcuno vede i numeri.
+  Lo schermo del volo non ha un orologio suo, è in `React.memo` e, non
+  visto, un fix nuovo non lo ridisegna. Il vario tace con un timer messo
+  a ogni fix (ultimo fix + 5 s), non col tick; l'avviso degli spazi aerei
+  cerca i volumi una volta per fix.
+- **I conti che crescono col volo** (C): altezza massima e spirali
+  (`circlings`) si tengono mentre la traccia cresce (`walkFixes`, come
+  TASK-504), sommando nello stesso ordine di prima; le finestre degli
+  ultimi minuti si cercano dalla fine; i riquadri degli spazi aerei una
+  volta per file (`WeakMap`).
+
+**Conseguenze**: stessi numeri di prima (test con copie di riferimento su
+tre voli, anche 3 h da 10 800 fix); i numeri dello schermo si aggiornano a
+ogni fix invece che a ogni fix e a ogni tick. Nessuna dipendenza, nessun
+server: arriva con un OTA.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

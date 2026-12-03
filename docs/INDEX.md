@@ -125,6 +125,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | La corsa che non ridisegna tutta l'app: lo stato della corsa fuori da `App.tsx` in un deposito, i conti di salita e parziali per somma | `tasks/TASK-504.md`, ADR-0264 e la sua aggiunta (`tasks/TASK-496.md`), ADR-0350 |
 | Yoga come sport a sé, i corsi a giorni, le 37 posizioni nuove e i nomi sanscriti, sopra il motore dello stretching | `tasks/TASK-531.md`, ADR-0426, ADR-0415, ADR-0421, ADR-0386 |
 | Gli sport d'acqua (vela, windsurf, kitesurf, surf): registrati in nodi, «Today» e «Spots», il vento a 10 m, la mappa degli spot, le onde del surf dalla traccia, la vela che disegna dopo | `tasks/TASK-533.md`, ADR-0428, ADR-0421, ADR-0388, ADR-0320, `sports/COME-AGGIUNGERE.md` |
+| Il volo che non consuma la batteria: la mappa 3D che disegna solo quando si vede, i calcoli della traccia che non crescono col volo, il GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo | `tasks/TASK-534.md`, `tasks/TASK-496.md`, ADR-0388 |
 | Cosa fare dopo | `ROADMAP.md`, `STATUS.md` |
 
 Le righe di prima, con i rimandi ai task chiusi, sono in

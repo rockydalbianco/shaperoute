@@ -129,6 +129,10 @@ export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
   const days = shown === null || shown === "failed" ? [] : shown.days;
   const resorts = seasonResortsOf(season);
   const listed = daysAt(days, resort);
+  // The opened day among the season's: its key finds its rating and
+  // après-ski (TASK-549 part E), also when «Days» is built again.
+  const openedKey =
+    opened === null ? undefined : days.find((day) => day.post?.id === opened.id)?.key;
 
   function rows(of: readonly SkiSeasonDay[], testID: string) {
     // One card, as a group of «Settings» (TASK-523 C1): its corners hide
@@ -161,7 +165,7 @@ export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
         <Text style={styles.title} accessibilityRole="header">
           {t("Days@@ski")}
         </Text>
-        {owner !== null && <SkiSeason today={today} onSeason={setSeason} />}
+        {owner !== null && <SkiSeason today={today} onSeason={setSeason} days={days} />}
         {owner === null ? (
           <View style={styles.empty}>
             <Text style={styles.line}>{t("Log in to see your days.")}</Text>
@@ -258,7 +262,9 @@ export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
           </>
         )}
       </ScrollView>
-      {opened !== null && <SkiDayPage day={opened} onBack={() => setOpened(null)} />}
+      {opened !== null && (
+        <SkiDayPage day={opened} dayKey={openedKey} onBack={() => setOpened(null)} />
+      )}
     </View>
   );
 }

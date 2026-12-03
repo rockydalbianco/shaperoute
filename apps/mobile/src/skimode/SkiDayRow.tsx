@@ -8,7 +8,9 @@ import { t, tPlural } from "../i18n";
 import { durationText } from "../route/runTime";
 import { speedOf } from "../screens/SnowFinishCard";
 import { settingsRowFace } from "../settings/settingsGroup";
+import { useDayNotes } from "../ski/dayNotesStore";
 import { SNOW_LABELS } from "../ski/DayChoices";
+import { ratingLabel, starsText } from "../ski/DayRating";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import {
   color,
@@ -19,6 +21,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { inkOn } from "../ui/tint";
 import { distanceLabel } from "../units/format";
 import { speedUnit } from "../units/runFormat";
 import { useUnits } from "../units/useUnits";
@@ -41,7 +44,8 @@ type Props = {
  * One day of skiing in «Days» (TASK-549 part D, ADR-0433): the day and its
  * resort, then its metres down, descents, top speed and time (the distance
  * and the time for a day without its lifts and descents), its snow, «Not
- * published» for a day others do not see, and the first photos of its post.
+ * published» for a day others do not see, and the first photos of its post;
+ * since part E its stars and «Après-ski», kept on this phone only.
  * In a card as a group of «Settings», as before.
  */
 export function SkiDayRow({ day, onOpen }: Props) {
@@ -58,13 +62,17 @@ export function SkiDayRow({ day, onOpen }: Props) {
   const photos = day.post?.photos ?? [];
   const count = day.post?.photo_count ?? 0;
   const published = isPublished(day);
+  // The rating and the après-ski kept on this phone (TASK-549 part E).
+  const [own] = useDayNotes(day.key);
   const notes = [
     ...(day.snow === null ? [] : [t(SNOW_LABELS[day.snow])]),
+    ...(own.apres === true ? [t("Après-ski")] : []),
     ...(published ? [] : [t("Not published")]),
   ];
   const label = [
     dayTitle(day),
     numbers.join(", "),
+    ...(own.rating === null ? [] : [ratingLabel(own.rating)]),
     ...notes,
     ...(count > 0 ? [tPlural(count, "{count} photo", "{count} photos")] : []),
   ].join(". ");
@@ -85,6 +93,11 @@ export function SkiDayRow({ day, onOpen }: Props) {
       <View style={styles.words}>
         <Text style={styles.title}>{dayTitle(day)}</Text>
         <Text style={styles.numbers}>{numbers.join(" · ")}</Text>
+        {own.rating !== null && (
+          <Text style={styles.stars} testID={`ski-day-${day.key}-stars`}>
+            {starsText(own.rating)}
+          </Text>
+        )}
         {notes.length > 0 && (
           <Text style={styles.numbers} testID={`ski-day-${day.key}-notes`}>
             {notes.join(" · ")}
@@ -133,6 +146,11 @@ const styles = StyleSheet.create({
   numbers: {
     ...font.small,
     color: color.textMuted,
+  },
+  // The snow's colour where the tone reads it, as the names of «Days».
+  stars: {
+    ...font.small,
+    color: inkOn(color.sport.snow, color.textMuted),
   },
   thumbs: {
     flexDirection: "row",

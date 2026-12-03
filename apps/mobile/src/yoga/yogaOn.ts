@@ -4,4 +4,4 @@
  * the screens (part B4). Off, no sport enters the mode, a pose's page says
  * nothing of the yoga practices, and the app is as it was.
  */
-export const YOGA_ON: boolean = false;
+export const YOGA_ON: boolean = true;

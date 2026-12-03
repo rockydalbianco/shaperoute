@@ -220,7 +220,7 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // B1 and its migration 0096, the mode and its pages are in (part B3) and
   // the user says yes on the screens: turning it on is a small PR of its
   // own (part B4).
-  fromProfile("yoga", false),
+  fromProfile("yoga", true),
 ];
 
 /** The sports offered only once «Settings» has them ready. */

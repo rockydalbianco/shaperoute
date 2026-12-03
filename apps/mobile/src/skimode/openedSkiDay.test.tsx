@@ -1,10 +1,15 @@
 import page from "@shaperoute/shared-types/fixtures/drawings.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
-import type { Drawing, DrawingsPage, Session } from "@shaperoute/shared-types";
+import skiSeasonDays from "@shaperoute/shared-types/fixtures/ski-season-days.json";
+import type {
+  Drawing,
+  DrawingsPage,
+  Session,
+  SkiSeasonDay,
+} from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
-import type { AccountOutcome } from "../api/accounts";
 import {
   DrawingsContext,
   type DrawingsDoor,
@@ -34,9 +39,12 @@ const sella: Drawing = {
   duration_s: 20880,
 };
 
-function ok(drawings: Drawing[]): AccountOutcome<DrawingsPage> {
-  return { kind: "ok", value: { drawings, next: null, total: drawings.length } };
-}
+// The day as «Days» lists it since TASK-549 part D: its post is the drawing.
+const listed: SkiSeasonDay = {
+  ...(skiSeasonDays.days[0] as SkiSeasonDay),
+  key: "d1",
+  post: { id: "d1", visibility: "followers", photos: [], photo_count: 0 },
+};
 
 function DoorWith({
   children,
@@ -48,7 +56,12 @@ function DoorWith({
   const door = useDrawingsDoor();
   return (
     <DrawingsContext.Provider
-      value={{ ...door, pageOf: async () => ok([sella]), open }}
+      value={{
+        ...door,
+        skiDaysOf: async (from, to) => ({ from, to, days: [listed] }),
+        skiDayDrawingOf: async () => sella,
+        open,
+      }}
     >
       {children}
     </DrawingsContext.Provider>
@@ -87,6 +100,7 @@ test("«Map» on a day: back from the map, «Days» built again finds the day, n
   const view = await render(<Days open={open} />);
   await settle();
   await fireEvent.press(screen.getByTestId("ski-day-d1"));
+  await settle();
   await fireEvent.press(screen.getByTestId("ski-day-map"));
   expect(open).toHaveBeenCalledWith(sella);
 
@@ -102,6 +116,7 @@ test("the day's own «←» lets it go: built again, «Days» is the list", asyn
   const view = await render(<Days open={jest.fn()} />);
   await settle();
   await fireEvent.press(screen.getByTestId("ski-day-d1"));
+  await settle();
   await fireEvent.press(screen.getByTestId("ski-day-back"));
   expect(openedSkiDay()).toBeNull();
 

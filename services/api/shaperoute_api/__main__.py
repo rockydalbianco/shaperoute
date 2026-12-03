@@ -331,7 +331,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     # The lifts and pistes of a day of skiing, from the ski tiles (TASK-375).
     install_ski_names(app, args.cache_dir)
     # The ski resorts of the world, by name and near a place (TASK-406).
-    install_ski_resorts(app)
+    install_ski_resorts(app, cache_dir=args.cache_dir)
     # The weather of a run, asked of MET Norway after its figures (TASK-410 E).
     install_run_weather(app)
     install_ski_days(app)

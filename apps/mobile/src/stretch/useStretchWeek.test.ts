@@ -35,6 +35,7 @@ describe("the week of stretching", () => {
       sessions: 0,
       minutes: 0,
       last: null,
+      lastSession: null,
     });
   });
 

@@ -158,6 +158,12 @@ services:
       # at once, could push the API or the database out (TASK-489 M).
       OLLAMA_MAX_LOADED_MODELS: "1"
       OLLAMA_NUM_PARALLEL: "1"
+    # Measured on the server on 2026-12-03: 3.4 GiB with the photo model
+    # loaded, 666 MB left available. Ollama may not grow past that, and
+    # when memory runs out it is the one the kernel stops: it starts
+    # again by itself, the API and the database stay up.
+    mem_limit: 3800m
+    oom_score_adj: 1000
     volumes:
       - ollama:/root/.ollama
     logging: *logging

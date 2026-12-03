@@ -4,27 +4,23 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { dayLabel } from "../activities/activityText";
+import { distanceCount, EndHero } from "../activities/EndHero";
 import type { SnowPart } from "../activities/snowDay";
 import { partsOf } from "../api/skiSeason";
 import { t } from "../i18n";
 import { durationText } from "../route/runTime";
 import { Tile } from "../screens/RunPanel";
-import { speedOf } from "../screens/SnowFinishCard";
+import { percentOf, shareOf, speedOf } from "../screens/SnowFinishCard";
 import { SkiDayLine } from "../ski/SkiDayLine";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { SkiNamesList } from "../social/SkiNamesList";
-import {
-  color,
-  font,
-  fontSize,
-  fontWeight,
-  MIN_TAP_SIZE,
-  space,
-} from "../theme/tokens";
+import { color, font, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { useBackCloses } from "../ui/backLayers";
+import { Cascade } from "../ui/Cascade";
 import { runDistanceLabel } from "../units/format";
 import { speedUnit } from "../units/runFormat";
 import { useUnits } from "../units/useUnits";
+import { SkiDayPhotos } from "./SkiDayPhotos";
 import { type SkiDaySection, SkiDaySections } from "./SkiDaySections";
 import { partName } from "./skiDayLabels";
 import { SkiRuns } from "./SkiRuns";
@@ -63,6 +59,18 @@ export function sumsOf(parts: readonly SkiDayPart[]) {
   };
 }
 
+/** The ring of the hero: of the whole day, lifts and all, what was skied,
+ * as at the end of the day (`SnowFinishCard`). */
+function skiedRing(skied: number) {
+  return {
+    share: skied,
+    value: Math.round(skied * 100),
+    format: (value: number) => `${value}%`,
+    word: t("Skied"),
+    label: t("Skied: {distance}", { distance: percentOf(skied) }),
+  };
+}
+
 type Props = {
   day: Drawing;
   onBack: () => void;
@@ -75,6 +83,9 @@ type Props = {
  * the numbers, the resort, snow and gear, the lifts and pistes taken; «Map»:
  * the day on the map, as its post opens; «Runs»: each lift and descent with
  * its name. A day saved before the parts has its kilometres and time only.
+ * In the ice blue of the snow, as the end of the day (TASK-523 parts G2 and
+ * G5, ADR-0417): the kilometres skied in the hero card with the ring of what
+ * of the day was skied, the numbers under a veil of it.
  */
 export function SkiDayPage({ day, onBack }: Props) {
   const insets = useSafeAreaInsets();
@@ -113,6 +124,7 @@ export function SkiDayPage({ day, onBack }: Props) {
     [parts],
   );
   const speed = speedUnit(units);
+  const colour = color.sport.snow;
   const sums = parts !== null && parts.length > 0 ? sumsOf(parts) : null;
   const title =
     day.place === null
@@ -147,7 +159,7 @@ export function SkiDayPage({ day, onBack }: Props) {
         <Text style={styles.title} accessibilityRole="header">
           {title}
         </Text>
-        <SkiDaySections section={section} onSection={choose} />
+        <SkiDaySections section={section} onSection={choose} colour={colour} />
         {section === "runs" ? (
           <SkiRuns
             parts={snowParts}
@@ -157,46 +169,81 @@ export function SkiDayPage({ day, onBack }: Props) {
         ) : (
           <>
             {sums === null ? (
-              <View style={styles.tiles}>
-                <Tile
-                  label={t("Distance")}
-                  value={runDistanceLabel(day.distance_m, units)}
-                />
-                <Tile label={t("Time")} value={durationText(day.duration_s)} />
-              </View>
+              <>
+                <Cascade index={0}>
+                  <EndHero
+                    colour={colour}
+                    activity="skiing"
+                    {...distanceCount(day.distance_m, units)}
+                    unit={units}
+                    label={t("Distance: {distance}", {
+                      distance: runDistanceLabel(day.distance_m, units),
+                    })}
+                    testID="ski-day-hero"
+                  />
+                </Cascade>
+                <Cascade index={1} style={styles.tiles}>
+                  <Tile
+                    veil={colour}
+                    label={t("Time")}
+                    value={durationText(day.duration_s)}
+                  />
+                </Cascade>
+              </>
             ) : (
               <>
-                <Text
-                  style={styles.total}
-                  accessibilityLabel={t("Skied: {distance}", {
-                    distance: runDistanceLabel(sums.skiedM, units),
-                  })}
-                >
-                  {runDistanceLabel(sums.skiedM, units)}
-                </Text>
-                <View style={styles.tiles}>
-                  <Tile label={t("Descents")} value={String(sums.descents)} />
-                  <Tile
-                    label={t("Vertical")}
-                    value={String(Math.round(sums.verticalM))}
-                    unit="m"
+                <Cascade index={0}>
+                  <EndHero
+                    colour={colour}
+                    activity="skiing"
+                    {...distanceCount(sums.skiedM, units)}
+                    unit={units}
+                    label={t("Skied: {distance}", {
+                      distance: runDistanceLabel(sums.skiedM, units),
+                    })}
+                    ring={skiedRing(shareOf(sums.skiedM, day.distance_m))}
+                    testID="ski-day-hero"
                   />
-                  <Tile
-                    label={t("Top speed")}
-                    value={speedOf(sums.topMps, units)}
-                    unit={speed}
-                  />
-                </View>
-                <View style={styles.tiles}>
-                  <Tile label={t("Lifts")} value={String(sums.lifts)} />
-                  <Tile label={t("Time")} value={durationText(day.duration_s)} />
-                  <Tile
-                    label={t("Total")}
-                    value={runDistanceLabel(day.distance_m, units)}
-                  />
-                </View>
+                </Cascade>
+                <Cascade index={1} style={styles.grid}>
+                  <View style={styles.tiles}>
+                    <Tile
+                      veil={colour}
+                      label={t("Descents")}
+                      value={String(sums.descents)}
+                    />
+                    <Tile
+                      veil={colour}
+                      label={t("Vertical")}
+                      value={String(Math.round(sums.verticalM))}
+                      unit="m"
+                    />
+                    <Tile
+                      veil={colour}
+                      label={t("Top speed")}
+                      value={speedOf(sums.topMps, units)}
+                      unit={speed}
+                    />
+                  </View>
+                  <View style={styles.tiles}>
+                    <Tile veil={colour} label={t("Lifts")} value={String(sums.lifts)} />
+                    <Tile
+                      veil={colour}
+                      label={t("Time")}
+                      value={durationText(day.duration_s)}
+                    />
+                    <Tile
+                      veil={colour}
+                      label={t("Total")}
+                      value={runDistanceLabel(day.distance_m, units)}
+                    />
+                  </View>
+                </Cascade>
               </>
             )}
+            {/* The photos large (TASK-549 part D): only those the post
+             * has; a drawing from a list without them shows none. */}
+            {day.photos !== undefined && <SkiDayPhotos photos={day.photos} />}
             <SkiDayLine drawingId={day.id} />
             <SkiNamesList drawingId={day.id} />
           </>
@@ -231,10 +278,8 @@ const styles = StyleSheet.create({
     ...font.heading,
     color: color.text,
   },
-  total: {
-    color: color.text,
-    fontSize: fontSize.display,
-    fontWeight: fontWeight.bold,
+  grid: {
+    gap: space.sm,
   },
   tiles: {
     flexDirection: "row",

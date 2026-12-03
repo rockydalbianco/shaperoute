@@ -21,11 +21,15 @@ import { STRETCHING, TRACKLESS_SPORTS } from "../src/sports/index.ts";
 
 test("stretching is saved without a track, after the gym", () => {
   assert.deepEqual(STRETCHING, { activity: "stretching", trackless: true });
-  assert.equal(TRACKLESS_SPORTS.at(-1), STRETCHING);
-  assert.deepEqual([...TRACKLESS_ACTIVITIES], ["gym", "stretching"]);
-  assert.equal(RUN_ACTIVITIES.at(-1), "stretching");
+  // Then a yoga session (TASK-531 part B): test/yoga.test.ts.
+  assert.equal(TRACKLESS_SPORTS[1], STRETCHING);
+  assert.deepEqual([...TRACKLESS_ACTIVITIES].slice(0, 2), ["gym", "stretching"]);
+  assert.equal(RUN_ACTIVITIES.indexOf("stretching"), RUN_ACTIVITIES.indexOf("gym") + 1);
   assert.ok(!(RECORD_ACTIVITIES as readonly string[]).includes("stretching"));
-  assert.deepEqual(runActivities.trackless_activities, ["gym", "stretching"]);
+  assert.deepEqual(runActivities.trackless_activities.slice(0, 2), [
+    "gym",
+    "stretching",
+  ]);
 });
 
 test("an app of today reads it, with what has no track", () => {

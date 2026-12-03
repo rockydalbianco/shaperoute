@@ -108,8 +108,8 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
-  // Of an outing of a group: whether who looks leads the group, and so may
-  // cancel it.
+  // Of an outing of a group: whether who looks may cancel it, as the API
+  // says (`may_cancel`), or, from an API of before, leads the group.
   const [leads, setLeads] = useState(false);
   useBackCloses(true, onBack);
   const edge = useEdgeBack(onBack, true);
@@ -128,7 +128,14 @@ export function GroupRunPage({ groupRunId, onBack, fetchFn, apiKey }: Props) {
         if (outcome.kind === "ok") {
           setLoaded({ kind: "ready", run: outcome.value });
           const groupId = outcome.value.group_id;
-          if (typeof groupId === "string") {
+          // In every answer since TASK-543, outings too (not yet in the
+          // outing's type of shared-types).
+          const mayCancel = (outcome.value as { may_cancel?: unknown }).may_cancel;
+          if (typeof mayCancel === "boolean") {
+            // The API says it (TASK-543): no group to read for a yes or no.
+            setLeads(mayCancel);
+          } else if (typeof groupId === "string") {
+            // An API of before: whether who looks leads the group.
             void fetchGroup(apiUrl, token, groupId, { fetchFn, key: apiKey }).then(
               (group) => {
                 if (live && group.kind === "ok") {

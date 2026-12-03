@@ -8,6 +8,7 @@ import {
 } from "../skimode/skiMode";
 import { OUTINGS_ON } from "../sportmode/outingsOn";
 import { outingActivityOf } from "../sportmode/sportMode";
+import { YOGA_ON } from "../yoga/yogaOn";
 
 /**
  * The training mode (TASK-490, ADR-0398): with «Gym» chosen, MuW is an app
@@ -30,22 +31,39 @@ export function isOutingsMode(sport: Sport, outingsOn: boolean = OUTINGS_ON): bo
   return outingsOn && outingActivityOf(sport) !== null;
 }
 
-/** The ways the app can be: as always, for skiing, for training, for the
- * outings of a sport without «Draw». */
-export type AppMode = "app" | "ski" | "training" | "outings";
+/**
+ * The Yoga mode (TASK-531 part B3, ADR-0426): with «Yoga» chosen MuW is an
+ * app for yoga, on the shell of the «Outings» mode. Only while `yogaOn`
+ * (YOGA_ON, off until part B4).
+ */
+export function isYogaMode(sport: Sport, yogaOn: boolean = YOGA_ON): boolean {
+  return yogaOn && sport === "yoga";
+}
 
-export function modeOf(sport: Sport, outingsOn: boolean = OUTINGS_ON): AppMode {
+/** The ways the app can be: as always, for skiing, for training, for the
+ * outings of a sport without «Draw», for yoga. */
+export type AppMode = "app" | "ski" | "training" | "outings" | "yoga";
+
+export function modeOf(
+  sport: Sport,
+  outingsOn: boolean = OUTINGS_ON,
+  yogaOn: boolean = YOGA_ON,
+): AppMode {
   if (isSkiMode(sport)) {
     return "ski";
   }
   if (isTrainingMode(sport)) {
     return "training";
   }
+  if (isYogaMode(sport, yogaOn)) {
+    return "yoga";
+  }
   return isOutingsMode(sport, outingsOn) ? "outings" : "app";
 }
 
 /** A page of the tab bar, as the app names its screens. */
-export type BarPage = SkiBarPage | "trainingWorkouts" | "trainingFood" | "outings";
+export type BarPage =
+  SkiBarPage | "trainingWorkouts" | "trainingFood" | "outings" | "yogaPractice";
 
 /**
  * The pages of the training mode: Feed, Today, Workouts, Food, Profile. As
@@ -80,6 +98,19 @@ export const OUTINGS_PAGES: readonly BarPage[] = [
   "profile",
 ];
 
+/**
+ * The pages of the Yoga mode: Feed, Today, Practice, Explore, Profile (the
+ * user's choice of 2026-12-02, ADR-0426), as the «Outings» mode's. The
+ * courses have no tab: they are inside «Practice».
+ */
+export const YOGA_PAGES: readonly BarPage[] = [
+  "feed",
+  "choose",
+  "yogaPractice",
+  "explore",
+  "profile",
+];
+
 /** The pages of the tab bar in `mode`. */
 export function pagesOfMode(mode: AppMode): readonly BarPage[] {
   switch (mode) {
@@ -89,6 +120,8 @@ export function pagesOfMode(mode: AppMode): readonly BarPage[] {
       return TRAINING_PAGES;
     case "outings":
       return OUTINGS_PAGES;
+    case "yoga":
+      return YOGA_PAGES;
     default:
       return APP_PAGES;
   }
@@ -105,12 +138,13 @@ const OWN_PAGES: Readonly<Record<AppMode, readonly string[]>> = {
   ski: ["skiDays", "skiResorts"],
   training: ["trainingWorkouts", "trainingFood"],
   outings: ["outings"],
+  yoga: ["yogaPractice"],
 };
 
 /**
  * Where the app goes when the mode changes under it: entering a mode opens
  * «Today»; going back to the app as always, a page it has no more («Days»,
- * «Resorts», «Workouts», «Food», «Outings») goes to «Draw». Any other page
+ * «Resorts», «Workouts», «Food», «Outings», «Practice») goes to «Draw». Any other page
  * stays where it is. Null: nothing to do.
  */
 export function pageAfterModeChange(
@@ -134,6 +168,8 @@ export type ModePages<P> = {
   training: { choose: P; trainingWorkouts: P; trainingFood?: P };
   /** «Today» and «Outings» (TASK-526): given by App.tsx with OUTINGS_ON. */
   outings?: { choose: P; outings: P };
+  /** «Today» and «Practice» (TASK-531): given by App.tsx with YOGA_ON. */
+  yoga?: { choose: P; yogaPractice: P };
 };
 
 /**
@@ -146,8 +182,9 @@ export function shellPagesOf<P>(
   appPages: readonly P[],
   own: ModePages<P>,
   outingsOn: boolean = OUTINGS_ON,
+  yogaOn: boolean = YOGA_ON,
 ): readonly P[] {
-  const mode = modeOf(sport, outingsOn);
+  const mode = modeOf(sport, outingsOn, yogaOn);
   const mine: Partial<Record<BarPage, P>> | undefined =
     mode === "app" ? undefined : own[mode];
   if (mine === undefined) {

@@ -95,7 +95,7 @@ test("a day of skiing has the veil of the snow's ice blue (TASK-523 G2)", async 
   ).toMatchObject({ backgroundColor: tintOver(color.sport.snow, color.surface) });
 });
 
-test("a sport whose colour comes later keeps the strip as it was", async () => {
+test("a flight has the veil of the air's indigo (TASK-523 G4)", async () => {
   await render(
     <EndFoldedStrip
       track={run()}
@@ -104,6 +104,6 @@ test("a sport whose colour comes later keeps the strip as it was", async () => {
     />,
   );
   expect(
-    StyleSheet.flatten(screen.getByTestId("end-folded").props.style).backgroundColor,
-  ).toBeUndefined();
+    StyleSheet.flatten(screen.getByTestId("end-folded").props.style),
+  ).toMatchObject({ backgroundColor: tintOver(color.sport.air, color.surface) });
 });

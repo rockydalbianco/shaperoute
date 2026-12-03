@@ -2,6 +2,7 @@ import type { LiveStats, RunActivity } from "@shaperoute/shared-types";
 
 import { metresBetween } from "../map/coordinates";
 import type { Track, TrackFix } from "../navigation/trackRecorder";
+import { heightsOf } from "./instrument";
 
 /**
  * The numbers of a flight (TASK-305 part R2, ADR-0375), read from the fixes
@@ -65,18 +66,20 @@ function lastStretch(fixes: readonly TrackFix[]): readonly TrackFix[] {
 }
 
 /** The first fix at or after `fromMs` among `fixes`, with a height when
- * asked. */
+ * asked. Looked for from the end (TASK-534 part C): the window is the last
+ * seconds, not the whole flight. */
 function firstSince(
   fixes: readonly TrackFix[],
   fromMs: number,
   withHeight: boolean,
 ): TrackFix | null {
-  for (const fix of fixes) {
-    if (fix.timeMs >= fromMs && (!withHeight || heightOf(fix) !== null)) {
-      return fix;
+  let found: TrackFix | null = null;
+  for (let i = fixes.length - 1; i >= 0 && fixes[i].timeMs >= fromMs; i -= 1) {
+    if (!withHeight || heightOf(fixes[i]) !== null) {
+      found = fixes[i];
     }
   }
-  return null;
+  return found;
 }
 
 /** The climb in m/s over the window that ends at `last`, or null. */
@@ -114,15 +117,8 @@ function clamp(value: number, min: number, max: number): number {
 /** The numbers of the flight at `nowMs`. */
 export function flightNow(track: Track, nowMs: number): FlightNow {
   const fixes = track.fixes;
-  let maxAltM: number | null = null;
-  let altM: number | null = null;
-  for (const fix of fixes) {
-    const height = heightOf(fix);
-    if (height !== null) {
-      altM = height;
-      maxAltM = maxAltM === null ? height : Math.max(maxAltM, height);
-    }
-  }
+  // Kept as the track grows (TASK-534 part C): one fix more, one fix read.
+  const { altM, maxAltM } = heightsOf(track);
   const last = fixes[fixes.length - 1];
   const fresh = last !== undefined && nowMs - last.timeMs <= STALE_FIX_MS;
   const stretch = lastStretch(fixes);

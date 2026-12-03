@@ -144,6 +144,8 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     gym: 50,
     // `.flexibility` (TASK-475).
     stretching: 62,
+    // `.yoga` (TASK-531).
+    yoga: 57,
   });
   expect(Object.entries(DISTANCE_TYPE)).toEqual([
     ["running", "HKQuantityTypeIdentifierDistanceWalkingRunning"],
@@ -189,6 +191,8 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     gym: 70,
     // EXERCISE_TYPE_STRETCHING (TASK-475).
     stretching: 71,
+    // EXERCISE_TYPE_YOGA (TASK-531).
+    yoga: 83,
   });
 });
 
@@ -245,6 +249,8 @@ it("counts the energy as before", () => {
     snowshoeing: "oxygen",
     // A stretching session, the Compendium's light stretching (TASK-475).
     stretching: "met",
+    // A yoga session, the Compendium's Hatha yoga (TASK-531).
+    yoga: "met",
     // A wheelchair route as a walk until part B (TASK-414).
     wheelchair: "oxygen",
   });
@@ -405,6 +411,7 @@ it("gives the screens what they told apart before (part B3b)", () => {
     surfing: "🏄",
     gym: "🏋️",
     stretching: "🧘",
+    yoga: "🪷",
   });
   expect(tableOf((sport) => sport.pace)).toEqual({
     paddling: "paddle",

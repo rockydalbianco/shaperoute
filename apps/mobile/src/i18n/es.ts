@@ -90,6 +90,16 @@ export const ES: Table = {
   "Back to the list": "Volver a la lista",
   "Edit post": "Editar publicación",
 
+  // src/activities/ActivityPost.tsx (TASK-546)
+  "Post to Feed": "Publicar en el Feed",
+
+  // src/share/SharePost.tsx («Post to Feed» in the editor, TASK-546 part B)
+  "Added to your post.": "Añadida a tu publicación.",
+  "Your post has {count} photos already. Remove one first.":
+    "Tu publicación ya tiene {count} fotos. Quita una primero.",
+  "Could not add it to your post. Try again.":
+    "No se pudo añadir a tu publicación. Inténtalo de nuevo.",
+
   // src/activities/activitiesDoor.ts
   "Sign up or log in to keep your runs and share them as drawings.":
     "Regístrate o inicia sesión para guardar tus carreras y compartirlas como dibujos.",
@@ -1100,6 +1110,8 @@ export const ES: Table = {
   "Strava is still reading this run.": "Strava aún está leyendo esta carrera.",
   "Check again": "Comprobar de nuevo",
   "Send to Strava": "Enviar a Strava",
+  "Strava takes no pictures from other apps: make your poster with «Share», keep it in Photos and add it there.":
+    "Strava no acepta imágenes de otras apps: crea tu póster con «Compartir», guárdalo en Fotos y añádelo allí.",
 
   // src/strava/StravaParts.tsx
   "Opening Strava…": "Abriendo Strava…",
@@ -4039,6 +4051,13 @@ export const ES: Table = {
   "Delete {name}? Its members, requests and invites go with it. This can't be undone.":
     "¿Eliminar {name}? Sus miembros, solicitudes e invitaciones se van con él. No se puede deshacer.",
   "Leave {name}?": "¿Salir de {name}?",
+  "See all activity": "Ver toda la actividad",
+  "Before you leave, make another member the admin.":
+    "Antes de salir, haz admin a otro miembro.",
+  "Choose admin": "Elegir admin",
+  "You're the only member: leaving deletes {name}. This can't be undone.":
+    "Eres el único miembro: al salir eliminas {name}. No se puede deshacer.",
+  "Leave and delete": "Salir y eliminar",
   Groups: "Grupos",
   "Withdraw the request": "Retirar la solicitud",
   "Accept invite": "Aceptar la invitación",
@@ -4189,6 +4208,42 @@ export const ES: Table = {
   "Back to MuW's recipe": "Volver a la receta de MuW",
   "Cook step by step": "Cocinar paso a paso",
   "Step {step} of {steps}": "Paso {step} de {steps}",
+  // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
+  "Add from a photo": "Añadir desde una foto",
+  "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
+    "Elige una foto de tu comida. Va al servidor de MuW, donde un modelo propone los alimentos y los gramos que ve; el servidor la borra justo después. La foto se queda en tu teléfono, junto a la comida.",
+  "10 photos a day.": "10 fotos al día.",
+  "Log in to add food from a photo.":
+    "Inicia sesión para añadir alimentos desde una foto.",
+  "Reading your photo…": "Leyendo tu foto…",
+  "This usually takes a minute or two. You can keep using MuW: the list will be here when it's ready.":
+    "Suele tardar uno o dos minutos. Puedes seguir usando MuW: la lista te esperará aquí cuando esté lista.",
+  "Your photo has been read.": "Tu foto ya está leída.",
+  "Check the list": "Revisar la lista",
+  "This list expired before you opened it. Try again, or search for the food.":
+    "Esta lista caducó antes de que la abrieras. Inténtalo de nuevo o busca el alimento.",
+  "From your photo": "De tu foto",
+  "An estimate from a photo: foods and grams can be wrong. Check them before you add.":
+    "Una estimación a partir de una foto: los alimentos y los gramos pueden estar mal. Revísalos antes de añadir.",
+  "Don't rely on it for allergies: a photo can't show every ingredient.":
+    "No te fíes para las alergias: una foto no muestra todos los ingredientes.",
+  "«{word}» is not in the list.": "«{word}» no está en la lista.",
+  "Change food": "Cambiar alimento",
+  "Add a food": "Añadir un alimento",
+  "Total (est.)": "Total (est.)",
+  "No food found in this photo. Search for it instead.":
+    "No se ha encontrado ningún alimento en esta foto. Búscalo a mano.",
+  "The photo could not be read. Try again, or search for the food.":
+    "No se ha podido leer la foto. Inténtalo de nuevo o busca el alimento.",
+  "You've used today's 10 photos. Search for the food instead.":
+    "Has usado las 10 fotos de hoy. Busca el alimento a mano.",
+  "Search for a food": "Buscar un alimento",
+  "Photo of this meal": "Foto de esta comida",
+  "Foods added from a photo are suggested by an AI model on MuW's server: it proposes foods from the list and grams, and it can be wrong. The calories are worked out by the app from the food list, as for any other food.":
+    "Los alimentos añadidos desde una foto los propone un modelo de IA en el servidor de MuW: propone alimentos de la lista y gramos, y puede equivocarse. Las calorías las calcula la app a partir de la lista de alimentos, como con cualquier otro alimento.",
+  "Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts, and a photo you add food from goes to MuW's server, which deletes it after reading it.":
+    "Esta página solo la ves tú. Lo que escribes aquí se queda en tu teléfono; un código de barras que buscas va a Open Food Facts, y una foto desde la que añades alimentos va al servidor de MuW, que la borra después de leerla.",
+
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "Es hora de pesarte",
   "Last time: {date}, {weight}": "La última vez: {date}, {weight}",
@@ -4258,7 +4313,8 @@ export const ES: Table = {
   "Weather: {temperature}, wind {speed}": "Tiempo: {temperature}, viento {speed}",
   // src/air/ (TASK-479 part H: the wind aloft; approved by the user on 2026-11-26)
   "Wind aloft": "Viento en altura",
-  "Wind aloft not available": "Viento en altura no disponible",
+  // TASK-534 part A (U8): under «Wind aloft», only «Not available»
+  "Not available": "No disponible",
   "{source} · run of {time}": "{source} · pasada de las {time}",
   // src/groups/ExploreGroups.tsx (TASK-495 part D: the groups at the end of Explore)
   "GROUPS NEAR YOU": "GRUPOS CERCA DE TI",
@@ -4373,4 +4429,76 @@ export const ES: Table = {
   Windsurf: "Windsurf",
   Kitesurf: "Kitesurf",
   Surf: "Surf",
+
+  // src/water/WaterLive.tsx, WaterEnd.tsx, outNotice.ts (TASK-533 part B, proposed to the user on 2026-12-03)
+  Waves: "Olas",
+  "Longest wave": "Ola más larga",
+  "Time in the water": "Tiempo en el agua",
+  "Before you go out": "Antes de salir",
+  "Waves are counted from your GPS track: an estimate. Keep your phone on you, in a waterproof case.":
+    "Las olas se cuentan a partir de tu track GPS: es una estimación. Lleva el móvil contigo, en una funda estanca.",
+  "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
+    "MuW registra tu salida y muestra el viento previsto: no te dice si salir. Ve con tu equipo, tu experiencia y tu criterio, y revisa las condiciones antes de salir.",
+
+  // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
+  "Your outing": "Tu salida",
+  "White: your track.": "Blanco: tu recorrido.",
+
+  // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)
+  Yoga: "Yoga",
+
+  // src/yoga (TASK-531 part B3: the user's «Sì, approvo» of 2026-12-02 to the English texts,
+  // of 2026-12-03 to these translations, the levels' lines and the teachers' line)
+  Practice: "Práctica",
+  Practices: "Prácticas",
+  Courses: "Cursos",
+  Poses: "Posturas",
+  Suggested: "Sugerida",
+  "Last session": "Última sesión",
+  Goals: "Objetivos",
+  "Time of day": "Momento del día",
+  Flexibility: "Flexibilidad",
+  Strength: "Fuerza",
+  Balancing: "Equilibrio",
+  Relax: "Relajación",
+  Moderate: "Moderado",
+  Midday: "Mediodía",
+  Evening: "Noche",
+  "{count} poses": "{count} posturas",
+  "No intense poses": "Sin posturas intensas",
+  "Standing and balance": "De pie y en equilibrio",
+  "Planks, Crow, Camel": "Planchas, Cuervo, Camello",
+  "Are you a yoga teacher? Write to us to hold paid online classes in MuW.":
+    "¿Enseñas yoga? Escríbenos para dar clases online de pago en MuW.",
+
+  // src/groupRuns, src/groups (TASK-537 part C: «Nuova uscita» and «Nuovo gruppo», texts proposed
+  // to the user with the photos)
+  "Still missing: {fields}": "Falta completar: {fields}",
+  "e.g. Riverside loop, 10 km": "p. ej. Vuelta junto al río, 10 km",
+  "e.g. Lake loop, 60 km": "p. ej. Vuelta al lago, 60 km",
+  "e.g. Across the lake to the beach": "p. ej. Cruzar el lago hasta la playa",
+  "e.g. Ski area, slopes or trails": "p. ej. Estación de esquí, pistas o circuitos",
+  "e.g. A hut, a summit, a lake": "p. ej. Un refugio, una cumbre, un lago",
+  // src/skimode/ (TASK-549 part D: «Days», the season's map and every day;
+  // texts approved 2026-12-03)
+  "Where you skied": "Dónde has esquiado",
+  "{count} resort": "{count} estación",
+  "{count} resorts": "{count} estaciones",
+  "{count} day@@ski": "{count} jornada",
+  "{count} days@@ski": "{count} jornadas",
+  "Show all resorts": "Mostrar todas las estaciones",
+  "No resort yet: choose one at the end of a day to see it here.":
+    "Aún no hay estación: elige una al final de una jornada para verla aquí.",
+  "Map of the resorts you skied this season":
+    "Mapa de las estaciones donde has esquiado esta temporada",
+  List: "Lista",
+  "No days on the snow this month.": "No hay jornadas en la nieve este mes.",
+  "Not published": "No publicada",
+  "No resort": "Sin estación",
+  "{count} photo": "{count} foto",
+  "{count} photos": "{count} fotos",
+  "No photos: a day keeps them only with a post others can see.":
+    "Sin fotos: una jornada solo las guarda con una publicación que otros pueden ver.",
+  "Photo {n} of {count}": "Foto {n} de {count}",
+  "Your days could not load.": "Tus jornadas no se han podido cargar.",
 };

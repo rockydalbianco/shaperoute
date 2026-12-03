@@ -1,7 +1,8 @@
 import { act, render, screen } from "@testing-library/react-native";
 
 import type { Winds } from "../api/winds";
-import { windSpeedText, WindCard } from "./WindCard";
+import { translate } from "../i18n/translate";
+import { NO_WIND, WIND_TITLE, windSpeedText, WindCard } from "./WindCard";
 import { refreshWinds, resetWinds } from "./windStore";
 
 jest.mock("../location/useCurrentPosition", () => ({
@@ -61,9 +62,16 @@ const WINDS: Winds = {
 
 beforeEach(() => resetWinds());
 
-it("says so when there is no wind", async () => {
+it("says so when there is no wind, under its title (TASK-534 part A, U8)", async () => {
   await render(<WindCard nowMs={NOW} />);
-  expect(screen.getByText("Wind aloft not available")).toBeTruthy();
+  expect(screen.getByText("Wind aloft")).toBeTruthy();
+  expect(screen.getByTestId("wind-none")).toHaveTextContent("Not available");
+  expect(screen.queryByText("Wind aloft not available")).toBeNull();
+});
+
+it("in Italian, «Vento in quota» and under it only «Non disponibile»", () => {
+  expect(translate("it", WIND_TITLE, {})).toBe("Vento in quota");
+  expect(translate("it", NO_WIND, {})).toBe("Non disponibile");
 });
 
 it("shows the next hours at four levels, numbers and arrows, with the run", async () => {

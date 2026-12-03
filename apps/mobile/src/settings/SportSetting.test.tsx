@@ -42,11 +42,13 @@ test("touched, it opens the sport panel: every sport by family, «Run» chosen",
   // (TASK-378), the skate (TASK-380), paddle, the swim (TASK-323), the
   // alpine and the cross-country ski (TASK-375), ski touring (TASK-415 B),
   // the gym (TASK-385 B), the flight (TASK-305 R2), the wheelchair
-  // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C) and
-  // stretching (TASK-475 C): none says «Soon». The four water sports do,
-  // until they are turned on together (TASK-533 part B).
-  expect(screen.getAllByRole("radio")).toHaveLength(18);
+  // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C),
+  // stretching (TASK-475 C) and yoga (TASK-531 B4): none says «Soon». The
+  // four water sports do, until they are turned on together (TASK-533 part
+  // B).
+  expect(screen.getAllByRole("radio")).toHaveLength(19);
   expect(screen.getAllByText("Soon")).toHaveLength(4);
+  expect(screen.queryByLabelText("Yoga, coming soon")).toBeNull();
   expect(screen.getByLabelText("Sailing, coming soon")).toBeOnTheScreen();
   expect(screen.getByRole("radio", { name: "Run" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Bike" })).not.toBeChecked();
@@ -91,7 +93,7 @@ test("a sport not ready says «Soon» in the panel and takes no tap", async () =
   await fireEvent.press(row("Run"));
   expect(screen.getAllByRole("radio")).toHaveLength(1);
   expect(screen.getByLabelText("Bike, coming soon")).toBeOnTheScreen();
-  expect(screen.getAllByText("Soon")).toHaveLength(21);
+  expect(screen.getAllByText("Soon")).toHaveLength(22);
   await fireEvent.press(screen.getByLabelText("Bike, coming soon"));
   expect(saveSport).not.toHaveBeenCalled();
   expect(screen.getByTestId("sport-panel")).toBeOnTheScreen();

@@ -1,11 +1,11 @@
 import box from "@shaperoute/shared-types/fixtures/flying-sites.json";
 import detail from "@shaperoute/shared-types/fixtures/flying-site.json";
 import history from "@shaperoute/shared-types/fixtures/flying-site-history.json";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { answers } from "../account/testing";
 import { FollowsContext } from "../social/followsDoor";
-import { noticeText, TakeoffsMap, tooWide } from "./TakeoffsMap";
+import { BOX_WAIT_MS, noticeText, TakeoffsMap, tooWide } from "./TakeoffsMap";
 
 jest.mock("expo-location", () => ({
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false })),
@@ -51,7 +51,21 @@ function sitesSent(): string[] {
     .filter((script: string) => script.includes("window.takeoffs.setSites("));
 }
 
-beforeEach(() => injectJavaScript.mockClear());
+/** The map stays still long enough for its last box to be asked. */
+async function still(ms = BOX_WAIT_MS) {
+  await act(async () => {
+    jest.advanceTimersByTime(ms);
+  });
+}
+
+beforeEach(() => {
+  injectJavaScript.mockClear();
+  jest.useFakeTimers();
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 test("a box wider than the server reads asks to zoom in", () => {
   expect(tooWide({ south: 40, west: 5, north: 46, east: 9 })).toBe(true);
@@ -68,6 +82,7 @@ test("the box the map shows is asked, and its sites go to the map", async () => 
   expect(screen.getByText("Missing a takeoff? Add it on OpenStreetMap.")).toBeTruthy();
   await tell({ type: "ready" });
   await tell({ type: "box", ...SMALL });
+  await still();
   expect(fetchFn.mock.calls[0][0]).toBe(
     "http://api/flying-sites?south=45.9500&west=10.9500&north=46.0500&east=11.0500",
   );
@@ -80,6 +95,7 @@ test("too wide: nothing asked, the map emptied, «zoom in»", async () => {
   const fetchFn = answers();
   await show(fetchFn);
   await tell({ type: "box", south: 40, west: 4, north: 47, east: 12, zoom: 5 });
+  await still();
   expect(fetchFn).not.toHaveBeenCalled();
   expect(screen.getByText("Zoom in to see the takeoffs.")).toBeTruthy();
   expect(sitesSent()[0]).toContain('"features":[]');
@@ -88,6 +104,7 @@ test("too wide: nothing asked, the map emptied, «zoom in»", async () => {
 test("a box with more sites than one answer asks to zoom in for all", async () => {
   await show(answers({ status: 200, body: { ...box, more: true } }));
   await tell({ type: "box", ...SMALL });
+  await still();
   expect(screen.getByText("Zoom in to see all the takeoffs.")).toBeTruthy();
 });
 
@@ -100,6 +117,7 @@ test("a tap on a site opens its card", async () => {
   await show(fetchFn);
   await tell({ type: "ready" });
   await tell({ type: "box", ...SMALL });
+  await still();
   await tell({ type: "site", id: 101 });
   expect(await screen.findByText("Monte Prova")).toBeTruthy();
   expect(screen.queryByTestId("takeoffs-missing")).toBeNull();
@@ -108,4 +126,31 @@ test("a tap on a site opens its card", async () => {
       s.includes("window.takeoffs.select(101)"),
     ),
   ).toBe(true);
+});
+
+test("a map that keeps moving asks only its last box, once it stays still", async () => {
+  const fetchFn = answers({ status: 200, body: box });
+  await show(fetchFn);
+  await tell({ type: "box", ...SMALL });
+  await still(BOX_WAIT_MS - 100);
+  await tell({ type: "box", ...SMALL, west: 11.0, east: 11.1 });
+  await still(BOX_WAIT_MS - 100);
+  await tell({ type: "box", ...SMALL, west: 11.05, east: 11.15 });
+  await still(BOX_WAIT_MS - 1);
+  expect(fetchFn).not.toHaveBeenCalled();
+  await still(1);
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+  expect(fetchFn.mock.calls[0][0]).toBe(
+    "http://api/flying-sites?south=45.9500&west=11.0500&north=46.0500&east=11.1500",
+  );
+  expect(sitesSent()).toHaveLength(1);
+});
+
+test("a map closed while waiting asks nothing", async () => {
+  const fetchFn = answers({ status: 200, body: box });
+  const page = await show(fetchFn);
+  await tell({ type: "box", ...SMALL });
+  await page.unmount();
+  await still();
+  expect(fetchFn).not.toHaveBeenCalled();
 });

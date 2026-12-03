@@ -655,7 +655,7 @@ lasciando le righe d'indice.
 - ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
 - ADR-0402, precisazione E — La chat del gruppo in tabelle sue accanto alla chat a due (`group_messages`, `chat_read_at`, `message_media.group_message_id`), letta come quella a due con `latest`/`?after=`; solo i membri, i messaggi da quando si entra, il filtro su ogni testo, push rade e «Mute», cancellano autore, admin e co-admin · 2026-12-02 · Attiva
 - ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
-- ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
+- ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Accettata
 - ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo un percorso con meno baffi (andate e ritorni sul marciapiede di fronte o su vie parallele più anelli piccoli, 1 % = 1 punto di somiglianza) se resta almeno all'85 % ed entro il 15 % dei km; altrimenti il percorso di prima identico; il sostituito resta fra le varianti; solo le richieste nuove · 2026-12-02 · Attiva
 - ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 37 posizioni nuove in comune con lo Stretching (38 meno «Corpse»), senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
@@ -1492,9 +1492,11 @@ e OTA col sì dell'utente, dal Coordinatore.
 
 ## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
 
-**Stato**: Proposta · 2026-12-02 · TASK-529. Direzione e cinque scelte
-di prodotto dell'utente (2026-12-02); il resto deciso dall'agente su
-delega dell'utente; numero dal Coordinatore (fork 3).
+**Stato**: Accettata · 2026-12-02 · TASK-529 (#1804, #1808, #1821,
+#1827, #1857, #1869, #1880). Direzione e cinque scelte di prodotto
+dell'utente (2026-12-02), «Photo with track» del Feed nell'editor
+(2026-12-03); il resto deciso dall'agente su delega dell'utente; numero
+dal Coordinatore (fork 3).
 
 **Contesto**: guardando le schermate di TASK-525 B l'utente chiede la
 sezione «migliore», i tasti sistemati, «colori stile Apple» e più cose da
@@ -1543,6 +1545,39 @@ toccati; parole nuove nelle quattro traduzioni; un passo del server per
 «climb»; schermate dal simulatore con un turno del Coordinatore, dove
 l'utente conferma i testi. `TrackPhotoSheet` resta usabile da solo per i
 post degli amici (TASK-525 C).
+
+**Precisazione (2026-12-02, alla chiusura, deciso dall'agente su delega
+dell'utente)**: com'è uscito, dove il testo sopra dice altro.
+- **Due toni per colore**: ogni colore di `shareColour` ha un tono vivo e
+  uno scuro (`vivid`, `deep`); la linea prende quello che regge sul fondo.
+- **Nessun fondo bianco**: «Background» è Night, Day e sette colori, senza
+  il bianco, perché «Day» è già bianco; «Line» resta gli otto e il nero.
+  L'utente lo ha visto sulle schermate di B1 e ha detto sì.
+- **Le scritte** sono nere o bianche, quella che contrasta di più col
+  fondo (`inkOf` di `share/postStyle.ts`), non `inkOn` di `ui/tint`; il
+  quadrato giallo del logo resta giallo.
+- **Il video** ha cinque strumenti: «Colour» (i cinque colori della linea
+  di `videoLine`, un sottoinsieme della tavolozza), «Style» (stile,
+  «Together», scene e finale), **«Character»** al posto di «Animal» (il
+  testo c'era già, «Personaggio»), «Music», «Emoji» (lungo il percorso e
+  alla fine). Il foglio «Edit video» (`EditVideoSheet.tsx`) è tolto.
+- **La forma sulla foto**: un dito la sposta, due la ingrandiscono o la
+  rimpiccioliscono (50–160 %), dentro il riquadro; niente doppio tocco per
+  rimetterla al centro. Con VoiceOver è un elemento solo: su e giù cambia
+  la misura, le azioni la spostano di un passo («Bigger shape», «Smaller
+  shape», «Move up/down/left/right»). Senza foto il riquadro ha «Choose a
+  photo» e «Take a photo»; «Change photo» è uno strumento.
+- **Foto e sticker** hanno numeri loro (distanza e tempo all'apertura, poi
+  anche passo e salita) e non si tengono col post; il poster tiene i suoi.
+- **Nel Feed** la voce «Photo with track» del foglietto «Share» apre
+  l'editor su «Photo» (B4, #1880; sì dell'utente del 2026-12-03): sui
+  propri post l'editor intero, su quelli degli altri (TASK-525 C) solo
+  «Photo» e «Sticker» col nome del proprietario e senza Strava.
+  `TrackPhotoSheet` e il suo test sono tolti, con «Pick Instagram in the
+  list: Story, Feed or Messages.» delle quattro traduzioni.
+- **Icone**: Lucide (ISC, `assets/ui/icons/LICENSE-lucide.txt`):
+  `palette`, `spline`, `hash`, `smile-plus`, `music`, `sparkles`, `x`,
+  `rabbit`; `type` (di TASK-523) e `images` riusate; `film` non è servita.
 
 ## ADR-0397, precisazione 9 — «Nutrition» si accende subito, senza la lettura da Salute e senza il lettore di codici
 

@@ -1,0 +1,124 @@
+# TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf
+
+**Stato**: In corso · parte 0 (solo docs e domande all'utente) aperta il
+2026-12-04
+**Fase**: 5 · **Filone**: nuovo («Campo»), aperto dalla richiesta diretta
+dell'utente sopra la regola dei tre filoni del 2026-11-26, come TASK-549
+(Coordinatore, 2026-12-04)
+**Branch**: parte 0 `docs/TASK-552-part-0` (senza PR, la raccoglie il
+Coordinatore); poi una PR per parte
+**ADR**: ADR-0436 · numeri dal Coordinatore (fork 3) il 2026-12-04
+**Dipende da**: TASK-376 (il registro degli sport, ADR-0320), TASK-526 (la
+modalità degli sport senza «Disegna», ADR-0421)
+**Si incrocia con**: TASK-495 e TASK-540 (Gruppi e chat di gruppo: parte E),
+TASK-527 e TASK-545 (l'orologio nel taglio nativo: parte F), TASK-413 (la
+forma piazzata libera: l'idea «disegna sul campo»), TASK-530 (la scheda
+dello store), gli i18n (oggi contesi da 549, 542, 511 B, 548 B)
+
+## Obiettivo
+
+L'utente il 2026-12-04: «fai lo sport anche calcio e calcetto, basket, golf
+e registriamo la partita km percorsi gol, buche movimenti nel campo
+possibilità di inserire la squadra ruolo... e poi dammi suggerimenti».
+
+Alla fine: nel pannello degli sport ci sono **calcio, calcetto, basket e
+golf**, registrati senza forma. Una partita salva tempo, km e la mappa di
+dove si è giocato (quando c'è il GPS), il risultato, i propri gol o punti,
+il ruolo e la squadra; una partita a golf salva i colpi buca per buca.
+
+## Contesto da leggere
+
+- `docs/sports/COME-AGGIUNGERE.md` (la ricetta, sezioni 0–5) e
+  `docs/sports/CONDIVISO.md`.
+- ADR-0421 e `tasks/TASK-526.md`: la barra e il guscio delle modalità.
+- ADR-0428 e `tasks/TASK-533.md`: l'ultimo gruppo di sport senza forma
+  aggiunti insieme (parte A solo server, poi B).
+- Per la parte E: ADR-0402 e `tasks/TASK-495.md` (Gruppi e uscite di
+  gruppo).
+- La proposta di partenza, coi suggerimenti: `out/sport-di-campo/PROPOSTA.md`
+  nella copia principale (fuori dal repository).
+
+## Parte 0 — le scelte dell'utente
+
+Una domanda per volta, ognuna con la proposta già pronta. Le risposte si
+scrivono qui con le parole dell'utente, poi in ADR-0436.
+
+1. **Quali sport e in che ordine.** Proposta: calcio e calcetto per primi,
+   poi golf, poi basket. *(chiesta il 2026-12-04)*
+2. **Nomi, emoji, famiglia.** Proposta: `football` «Football» ⚽ (a 11 e a
+   7, il formato si sceglie all'avvio), `futsal` «Five-a-side» ⚽,
+   `basketball` «Basketball» 🏀, `golf` «Golf» ⛳; una famiglia nuova
+   «On the field» nel pannello.
+3. **Cosa si promette senza GPS.** Proposta: al chiuso (basket, calcetto nel
+   palazzetto) niente km né mappa; tempo, punteggio, battito dall'orologio;
+   un avviso all'avvio, una volta sola, come «Before you go out» della vela.
+4. **I numeri di una partita.** Proposta: tempo per tempo o per quarto, km,
+   velocità massima, sprint «(stima)», risultato noi–loro; con un tocco gol,
+   assist, cartellino (calcio, calcetto) o 2 pt, 3 pt, tiro libero,
+   rimbalzo, assist, fallo (basket).
+5. **Quando si segnano gol e punti.** Proposta: dal telefono durante e a
+   fine partita; dal polso quando c'è l'orologio (parte F).
+6. **Ruolo e squadra.** Proposta: ruolo da una lista per sport; squadra e
+   avversario come testo libero nella parte B; la squadra vera come Gruppo
+   nella parte E. Solo persone con l'account, un soprannome per l'ospite.
+7. **La mappa del campo.** Proposta: il campo da OpenStreetMap
+   (`leisure=pitch` con `sport=*`), la traccia riportata sul rettangolo del
+   campo come mappa di calore; senza campo in OSM, due tocchi sugli angoli.
+8. **Il golf.** Proposta: scorecard (colpi, putt, fairway, green in
+   regolamento) su 9 o 18 buche; buche e par da OpenStreetMap (`golf=hole`)
+   dove ci sono; in gioco la distanza dal green (davanti, centro, dietro).
+9. **La modalità di ogni sport.** Proposta: la barra di ADR-0421 con
+   «Matches» al posto di «Uscite» per i tre sport di squadra, «Rounds» per
+   il golf.
+10. **«Disegna sul campo».** Proposta: una piccola forma da correre sul
+    prato del campo, piazzata libera come le ciaspole (TASK-413); più avanti,
+    in una parte sua.
+11. **Il post della partita** e i badge (prima partita, primo gol, 10 km in
+    una partita, birdie). Proposta: nella parte G.
+12. **I testi** dell'interfaccia: lista in un allegato quando le scelte
+    sopra sono fatte.
+
+## Le parti (proposta, ordine dal Coordinatore con l'utente)
+
+- **A** — i quattro sport nel registro e la migrazione che allarga
+  `runs_activity_check` (server prima del contratto, come TASK-533 A).
+  Migrazione dal Coordinatore quando ci si arriva.
+- **B** — calcio e calcetto: registrazione, numeri, gol a un tocco, ruolo,
+  squadra come testo, mappa del campo.
+- **C** — golf: scorecard, buche da OSM, distanza dal green.
+- **D** — basket: punti e quarti, anche senza GPS.
+- **E** — le squadre dentro i Gruppi: rosa, ruoli, partite, marcatori.
+  Tocca `group_chat.py` e i Gruppi: dopo #1923 (TASK-540).
+- **F** — l'orologio: gol, punti e colpi dal polso. Dopo la build nativa
+  (TASK-527, TASK-545).
+- **G** — il post e la Storia della partita, i badge.
+
+Prima del codice di ogni parte: la lista dei file al Coordinatore.
+
+## Criteri di accettazione
+
+- [ ] Parte 0: le scelte 1–12 hanno una risposta dell'utente, scritta qui.
+- [ ] ADR-0436 passa da «Proposta» ad «Attiva» con le scelte.
+- [ ] Ogni parte A–G ha la sua PR, coi criteri scritti qui prima del codice.
+
+## File toccati
+
+Parte 0:
+
+```
+docs/tasks/TASK-552.md
+docs/DECISIONS.md
+```
+
+Le parti A–G: la lista si manda al Coordinatore prima del codice.
+
+## Fuori scope
+
+- Disegnare forme per questi sport (salvo l'idea 10, in una parte sua).
+- Padel, tennis, pallavolo: con lo stesso stampo, in un task loro.
+- Statistiche di squadra fra squadre diverse, campionati, calendari di lega.
+- Dati di persone che non hanno l'account.
+
+## Esito
+
+*(a fine task)*

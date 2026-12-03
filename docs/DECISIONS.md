@@ -666,8 +666,43 @@ lasciando le righe d'indice.
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
+- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket e golf registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
 
 ## Voci nuove
+
+## ADR-0436 — Gli sport di campo: calcio, calcetto, basket e golf, registrati con la partita
+
+**Stato**: Proposta · 2026-12-04 · TASK-552. Numero dal Coordinatore
+(fork 3). Le scelte di prodotto sono dell'utente, in corso
+nella parte 0 (`tasks/TASK-552.md`); il resto sarà deciso dall'agente su
+delega dell'utente.
+
+**Contesto**: l'utente il 2026-12-04 ha chiesto calcio, calcetto, basket e
+golf, registrando «km percorsi, gol, buche, movimenti nel campo» con
+squadra e ruolo. Gli sport senza forma hanno una ricetta (ADR-0320,
+ADR-0375) e una modalità loro (ADR-0421); gli sport d'acqua (ADR-0428)
+sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
+
+**Decisione (proposta)**:
+- Quattro attività nuove, registrate senza forma: `football`, `futsal`,
+  `basketball`, `golf`; il Route Engine non cambia.
+- Una partita salva tempi, km e mappa del campo quando c'è la traccia,
+  risultato, gol o punti segnati a un tocco, ruolo e squadra; senza GPS lo
+  dice e non mostra km.
+- Il golf salva la scorecard buca per buca; buche e green da OpenStreetMap
+  dove ci sono.
+- Le squadre vere sono Gruppi (ADR-0402), in una parte loro.
+- Ordine proposto: A registro e migrazione (server prima), B calcio e
+  calcetto, C golf, D basket, E squadre, F orologio, G post e badge.
+
+**Motivo**: la ricetta degli sport senza forma li porta dentro senza
+toccare il motore; la squadra nei Gruppi riusa rosa, uscite e chat invece
+di schermate nuove.
+
+**Conseguenze**: una migrazione che allarga `runs_activity_check` e un
+passo sul server col sì dell'utente; quattro sport in più da mantenere in
+icone, traduzioni, Salute, orologio e scheda dello store. È un filone nuovo
+rispetto ai tre del 2026-11-26, aperto dalla richiesta diretta dell'utente.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

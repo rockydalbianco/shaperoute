@@ -1370,6 +1370,32 @@ delega dell'utente, ordine e numero della migrazione dal Coordinatore)**:
   dell'app con Yoga spento, B3 la modalità e le pagine dietro `YOGA_ON`,
   B4 l'accensione col sì dell'utente alle foto.
 
+**Aggiunta del 2026-12-03 (parte B2, contratto e registro dell'app;
+deciso dall'agente su delega dell'utente)**:
+- **Salute**: lo yoga va ad Apple Salute come `.yoga` (57) e a Health
+  Connect come `EXERCISE_TYPE_YOGA` (83). Le due librerie installate li
+  hanno già: nessun codice nativo, niente da aspettare al taglio nativo.
+  Scartato `flexibility` (62 / 71), che è lo stretching.
+- **Energia**: 2,5 MET, lo yoga Hatha del Compendium of Physical
+  Activities (02150); lo stretching resta a 2,3.
+- **`activity` è facoltativo anche nella risposta** del contratto
+  (`StretchSession`): un server di prima della B1 non lo manda, e l'app
+  deve leggere lo stesso la sua risposta.
+- **Un esempio a parte** (`fixtures/yoga-session.json`), controllato dai
+  test del contratto e da `test_yoga_api.py`, invece di cambiare
+  `stretch-session.json`, che è ciò che mandano le app di oggi.
+- **Il pannello degli sport**: Yoga è la quarta voce di «Other», quindi
+  una riga in più. Sul simulatore (390 × 844) il pannello scorre già oggi
+  (contano anche i titoli delle famiglie e «Food»): la casella allunga lo
+  scorrimento di una riga. `SportButtonGrid.test.tsx` ora prova che ciò
+  che mostra una build dello store ci sta e che, nelle build di prova,
+  solo l'ultima riga resta fuori. Dove sta Yoga quando è acceso lo sceglie
+  l'utente (parte B4).
+- **Da confermare con l'utente alle foto di B4** (messi per poter
+  scrivere il registro, non decisi): l'emoji dei testi semplici, 🙏 (🧘 è
+  dello stretching), e il segno a linea, una figura seduta disegnata sulla
+  griglia di Lucide (sorgenti in `out/yoga-corsi/icons/`).
+
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 
 **Stato**: Attiva · 2026-12-02 · TASK-447 (#1810, #1839). Scelte di

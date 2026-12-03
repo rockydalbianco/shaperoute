@@ -102,17 +102,32 @@ export function isDrawnOutline(outline: OutlinePoint[]): boolean {
 }
 
 /**
+ * Whether `figure` is asked anchored where it is on the map (TASK-347,
+ * ADR-0300): a drawing (part C3), a shape of the catalogue and a ready-made
+ * picture of «Draw» (part D). A photo's outline stays free until part E.
+ */
+export function anchorable(figure: Figure): boolean {
+  switch (figure.kind) {
+    case "drawing":
+    case "shape":
+      return true;
+    case "picture":
+      return figure.sample !== undefined;
+  }
+}
+
+/**
  * The request for `placed`: a shape of the catalogue by its name
  * (`POST /route-jobs`), a drawing or a picture by its outline
  * (`POST /image-route-jobs`). `start` is where the figure starts on the map,
  * `distance_m` its distance in whole metres, to the tenth of a km or of a
  * mile as a distance typed in «Draw»: the route says «target 5.7 km».
  *
- * With `anchored` (TASK-347 part C3, ADR-0300), a drawing made by hand is
- * asked `placement: "anchored"`: the route stays where and as it was drawn,
- * never turned, moved or rescaled. Only for a server that answered the
- * probe (GET /stroke-matches): an older one refuses the field. Shapes and
- * pictures stay free.
+ * With `anchored` (TASK-347 parts C3 and D, ADR-0300), a figure that is
+ * `anchorable` is asked `placement: "anchored"`: the route stays where and
+ * as it is on the map, never turned, moved or rescaled. Only for a server
+ * that answered the probe (GET /stroke-matches): an older one refuses the
+ * field. A shape turned on the map is asked by its outline, anchored too.
  */
 export function canvasRequest(
   placed: Placed,
@@ -123,6 +138,8 @@ export function canvasRequest(
 ): AnyRouteRequest {
   // A shape of the catalogue turned is asked by its outline (ADR-0336).
   const figure = shownFigure(placed);
+  const placement =
+    anchored && anchorable(placed.figure) ? { placement: "anchored" as const } : {};
   const apart = figureApart(figure, penUp, activity);
   const shown = { ...placed, figure };
   const common = {
@@ -134,6 +151,7 @@ export function canvasRequest(
     const request: RouteRequest = {
       ...common,
       ...shapeAsked(figure.shape, penUp, activity),
+      ...placement,
     };
     return request;
   }
@@ -142,9 +160,7 @@ export function canvasRequest(
     ...common,
     outline,
     ...(strokes.length > 0 ? { strokes } : {}),
-    ...(anchored && figure.kind === "drawing"
-      ? { placement: "anchored" as const }
-      : {}),
+    ...placement,
   };
   return request;
 }
@@ -152,14 +168,17 @@ export function canvasRequest(
 /**
  * The request for the pieces on the map (TASK-402 part B, ADR-0336): of one
  * piece, the request of today; of more, the drawing they make together, by
- * its outline and its details.
+ * its outline and its details. With `anchored`, the pieces are anchored
+ * together as one drawing when each of them may be (TASK-347 part D).
  */
 export function piecesRequest(
   pieces: readonly Placed[],
   penUp: boolean,
   activity: Activity,
   units: Units = appUnits(),
+  anchored = false,
 ): AnyRouteRequest {
   const placed = pieces.length === 1 ? pieces[0] : joinedPieces(pieces).placed;
-  return canvasRequest(placed, penUp, activity, units);
+  const all = anchored && pieces.every((piece) => anchorable(piece.figure));
+  return canvasRequest(placed, penUp, activity, units, all);
 }

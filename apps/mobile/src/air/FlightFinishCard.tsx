@@ -288,11 +288,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.sm,
   },
-  // The race's lines in one card, a thin line between two.
+  // The race's lines in one card, a thin line between two; outlined, as the
+  // end sits on a sheet of the card's own colour and the square of the
+  // foot is raised.
   split: {
     gap: space.sm,
     padding: space.md,
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: color.border,
     backgroundColor: color.surface,
   },
   splitRow: {
@@ -336,7 +340,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderRadius: radius.lg,
-    backgroundColor: color.surface,
+    backgroundColor: color.surfaceRaised,
   },
   pressed: {
     opacity: 0.85,

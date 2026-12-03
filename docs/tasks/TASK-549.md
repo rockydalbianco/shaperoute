@@ -446,3 +446,8 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   `ski-notes.json`; alla fine della giornata, nella giornata aperta, sulle
   righe e nei numeri della stagione). Prima di un OTA pubblico serve il sì
   dell'utente sulla classificazione d'età dello store.
+- 2026-12-04: bevande tolte, scelta dell'utente 12-04, privacy: niente
+  contatori né testi delle bevande, niente bevande salvate sul telefono;
+  restano il voto alla giornata e l'après-ski sì/no (quest'ultimo in
+  attesa della risposta dell'utente). La classificazione d'età negli store
+  non cambia. #1920 a 6c8bae59.

@@ -366,3 +366,9 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   aspettano il suo via. Le domande su 429 E e sui testi le porta lui
   all'utente, con la mia proposta. Parte A: ramo
   `feat/TASK-549-a-ski-season-days`.
+- 2026-12-03: parte A = PR #1909 (`feat/TASK-549-a-ski-season-days`,
+  `81939326`): `resorts` in `GET /me/ski-season`, `GET /me/ski-days` nuova;
+  i tipi in `skiSeason.ts` (niente `skiSeasonDays.ts`, `index.ts` non
+  toccato), `__main__.py` non toccato. 16 test locali verdi. «#1909 pronta»
+  al Coordinatore; si unisce da sola a CI verde; poi un passo sul server
+  dell'utente. Prossima: B, al via del Coordinatore.

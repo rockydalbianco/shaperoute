@@ -1279,6 +1279,9 @@ export const FR: Table = {
   "{count} rest": "{count} récup",
   "{count} rests": "{count} récups",
   "avg {time} · {total} resting": "moy. {time} · {total} de récup",
+  // TASK-511: the summary at the end of a workout
+  "No sets logged": "Aucune série notée",
+  "{load} lifted": "{load} soulevés",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Commencer la séance",
   "No route in the gym: MuW times your workout.":
@@ -3833,6 +3836,8 @@ export const FR: Table = {
   // src/air/ (TASK-479 part E2: airspaces in flight; notices 5 and 7 approved by the user on 2026-11-21, the other texts on 2026-11-23)
   "Nearest airspace": "Espace aérien le plus proche",
   inside: "dedans",
+  "below · {height}": "en dessous · {height}",
+  "above · {height}": "au-dessus · {height}",
   "{name} ({class}) · {dist} · floor {floor}":
     "{name} ({class}) · {dist} · plancher {floor}",
   "FL limits from GPS altitude (≈).": "Limites en FL d'après l'altitude GPS (≈).",
@@ -4528,6 +4533,92 @@ export const FR: Table = {
     "Seulement sur ce téléphone : personne d'autre ne le voit.",
   "Average rating": "Note moyenne",
   "Best day": "Meilleure journée",
+  // src/yoga/classes/ (TASK-548 part B)
+  Classes: "En direct",
+  "Live classes": "Cours en direct",
+  "Live classes are for adults (18+).":
+    "Les cours en direct sont réservés aux adultes (18+).",
+  "No classes yet": "Pas encore de cours",
+  "Free class": "Cours gratuit",
+  Booked: "Réservé",
+  "Class full": "Cours complet",
+  "{left} of {seats} seats left": "Places libres : {left} sur {seats}",
+  "With {name}": "Avec {name}",
+  "This class was cancelled": "Ce cours a été annulé",
+  Book: "Réserver",
+  "The link opens 15 minutes before the start":
+    "Le lien s'ouvre 15 minutes avant le début",
+  "Cancel booking": "Annuler la réservation",
+  "The teacher runs this class on their own video call. MuW does not record it.":
+    "Le cours a lieu sur l'appel vidéo de la personne qui l'anime. MuW ne l'enregistre pas.",
+  "Your class": "Ton cours",
+  // src/yoga/courses.ts, courseText.ts, CoursesPage.tsx, CoursePage.tsx (TASK-531 part C:
+  // the user's «Sì, approvo» of 2026-12-04 to out/yoga-corsi/TESTI-C.md)
+  "Yoga for beginners": "Yoga pour débutants",
+  "Sun salutation": "Salutation au soleil",
+  "Front splits": "Grand écart facial",
+  "Open hips": "Hanches ouvertes",
+  "Healthy back": "Dos en forme",
+  "Desk posture": "Posture au bureau",
+  "Mobility for runners": "Mobilité pour coureurs",
+  "Better sleep": "Mieux dormir",
+  "The basic poses, one small step a day. No experience needed.":
+    "Les postures de base, un petit pas par jour. Aucune expérience requise.",
+  "The classic sequence, learned one piece at a time.":
+    "La séquence classique, apprise morceau par morceau.",
+  "Five minutes a day for the back of the legs and the hips.":
+    "Cinq minutes par jour pour l'arrière des jambes et les hanches.",
+  "The back of the legs first, then the front of the hips. Go only as far as feels good.":
+    "D'abord l'arrière des jambes, puis l'avant des hanches. Va seulement jusqu'où tu te sens bien.",
+  "Three weeks of hip openers, from seated poses to Pigeon.":
+    "Trois semaines pour ouvrir les hanches, des postures assises au Pigeon.",
+  "Gentle moves and a little strength for the whole back.":
+    "Des mouvements doux et un peu de force pour tout le dos.",
+  "Five minutes for neck, shoulders and chest after hours at a desk.":
+    "Cinq minutes pour la nuque, les épaules et la poitrine après des heures au bureau.",
+  "Hips, legs and calves, on days with a run and days without.":
+    "Hanches, jambes et mollets, les jours de course comme les autres.",
+  "Slow poses, mostly lying down, for the evening before bed.":
+    "Des postures lentes, surtout allongées, pour le soir avant de dormir.",
+  "Breath and ground": "Souffle et ancrage",
+  "Standing strong": "Debout et stable",
+  "Opening up": "S'ouvrir",
+  "All together": "Tout ensemble",
+  "Back of the legs": "Arrière des jambes",
+  "Hips and spine": "Hanches et colonne",
+  "Folding deeper": "Plier plus loin",
+  Hamstrings: "Ischio-jambiers",
+  "Front of the hips": "Avant des hanches",
+  "Toward the floor": "Vers le sol",
+  "Gentle opening": "Ouverture douce",
+  "Going deeper": "Aller plus loin",
+  "Longer holds": "Tenir plus longtemps",
+  "Moving the spine": "Bouger la colonne",
+  "A stronger back": "Un dos plus fort",
+  "Twist and release": "Torsion et relâchement",
+  "Neck and shoulders": "Nuque et épaules",
+  "Chest and upper back": "Poitrine et haut du dos",
+  "Hips and calves": "Hanches et mollets",
+  "Legs and back": "Jambes et dos",
+  "Slowing down": "Ralentir",
+  "Long breaths": "Longues respirations",
+  Course: "Cours",
+  "Day {day} of {days}": "Jour {day} sur {days}",
+  "All courses": "Tous les cours",
+  "{days} days": "{days} jours",
+  "{minutes} min a day": "{minutes} min par jour",
+  "{done} of {days} days": "{done} jours sur {days}",
+  "A missed day resets nothing": "Un jour manqué ne remet rien à zéro",
+  "Opens after the day before": "S'ouvre après la veille",
+  "Start day {day}": "Commencer le jour {day}",
+  "Day {day}": "Jour {day}",
+  "Course done": "Cours terminé",
+  "Start again": "Recommencer",
+  // end of TASK-531 part C
+  // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
+  // approved 2026-12-04)
+  "Near {place}": "Près de {place}",
+  "No ski resort near {place}.": "Aucune station de ski près de {place}.",
   // src/ski/ (TASK-549 part F2: one's own days at a resort, its next
   // 7 days).
   "Your days here": "Tes journées ici",

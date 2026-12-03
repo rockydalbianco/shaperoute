@@ -27,6 +27,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
+import { CloseButton } from "../ui/CloseButton";
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
@@ -154,29 +156,11 @@ export function AddToFeed({
         <View style={[styles.sheet, glassSheet]}>
           {glassBack}
           <View style={[styles.head, entry !== null && styles.headWithBack]}>
-            {entry !== null && (
-              <Pressable
-                style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-                onPress={back}
-                accessibilityRole="button"
-                accessibilityLabel={t("Back")}
-                testID="feed-add-back"
-              >
-                <Text style={styles.backText}>‹</Text>
-              </Pressable>
-            )}
+            {entry !== null && <BackButton onPress={back} testID="feed-add-back" />}
             <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
               {entry?.title ?? t("Add to Feed")}
             </Text>
-            <Pressable
-              style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-              onPress={close}
-              accessibilityRole="button"
-              accessibilityLabel={t("Close")}
-              testID="feed-add-close"
-            >
-              <Text style={styles.closeText}>✕</Text>
-            </Pressable>
+            <CloseButton onPress={close} testID="feed-add-close" />
           </View>
           <ScrollView
             contentContainerStyle={[
@@ -326,20 +310,6 @@ const styles = StyleSheet.create({
   },
   headWithBack: {
     paddingLeft: space.sm,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeText: {
-    color: color.textMuted,
-    fontSize: fontSize.body,
   },
   content: {
     paddingHorizontal: space.lg,

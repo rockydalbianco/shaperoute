@@ -27,6 +27,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import FIELD, in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -51,10 +52,11 @@ def _fixture() -> dict[str, Any]:
 
 def test_the_activities_of_a_run_are_those_of_shared_types() -> None:
     fixture = _fixture()
-    assert list(RECORD_ACTIVITIES) == fixture["record_activities"]
+    # But the field sports, on the server before the contract (TASK-552).
+    assert in_the_contract(RECORD_ACTIVITIES) == fixture["record_activities"]
     # The last, a workout at the gym, saved without a track (TASK-385), and a
     # stretching session (TASK-475).
-    assert list(get_args(RunActivity)) == fixture["run_activities"]
+    assert in_the_contract(get_args(RunActivity)) == fixture["run_activities"]
     trackless = fixture["trackless_activities"]
     assert fixture["run_activities"][-len(trackless) :] == trackless
     assert list(get_args(RunActivity)) == [
@@ -215,5 +217,7 @@ def test_the_migration_keeps_the_walk_of_0043(
         "windsurfing",
         "kitesurfing",
         "surfing",
+        # The field sports (TASK-552).
+        *FIELD,
     }
     assert after == [a for a in get_args(RunActivity) if a not in later]

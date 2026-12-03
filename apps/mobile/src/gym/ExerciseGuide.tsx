@@ -4,8 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
-import { glassRaise } from "../ui/glassRaise";
-import { useGlassMode } from "../ui/useGlassMode";
+import { BackButton } from "../ui/BackButton";
 import { useUnits } from "../units/useUnits";
 import type { GymExercise } from "./catalog";
 import { ExerciseFigure } from "./ExerciseFigure";
@@ -57,7 +56,6 @@ export function ExerciseGuide({
   const [historyOpen, setHistoryOpen] = useState(false);
   const [openedMs] = useState(() => Date.now());
   // The chip stands out of the glass (TASK-469 A7c).
-  const chipRaise = glassRaise(useGlassMode());
   if (historyOpen) {
     return (
       <ExerciseHistory
@@ -72,15 +70,7 @@ export function ExerciseGuide({
   return (
     <View style={styles.guide} testID={`guide-${exercise.key}`}>
       <View style={styles.top}>
-        <Pressable
-          style={[gymStyles.chip, chipRaise]}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="guide-back"
-        >
-          <Text style={gymStyles.chipText}>‹</Text>
-        </Pressable>
+        <BackButton onPress={onBack} testID="guide-back" />
         <View style={styles.titles}>
           <Text style={gymStyles.title} accessibilityRole="header">
             {exercise.names[language]}

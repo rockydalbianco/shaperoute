@@ -11,8 +11,9 @@ import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/t
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { useUnits } from "../units/useUnits";
+import { weatherLine } from "./ResortCard";
+import { ResortIcon } from "./ResortIcon";
 import { ResortList } from "./ResortList";
-import { snowLabel, temperatureLabel } from "./ResortWeather";
 import { type DayResort as Chosen, loadDayResort, saveDayResort } from "./skiDayStore";
 
 /** A resort farther than this from where the day starts is not taken by
@@ -28,21 +29,6 @@ type Props = {
 
 type Found =
   { kind: "finding" } | { kind: "none" } | { kind: "chosen"; resort: Chosen };
-
-/** The temperature now and the fresh snow, at the resort's base. */
-export function weatherLine(
-  weather: SkiResortWeather,
-  units: ReturnType<typeof useUnits>,
-): string | null {
-  const celsius = weather.base.hours[0]?.temperature_c ?? null;
-  if (celsius === null) {
-    return null;
-  }
-  return t("{temperature} now · {snow} fresh snow", {
-    temperature: temperatureLabel(celsius, units),
-    snow: snowLabel(weather.base.fresh_snow_cm, units),
-  });
-}
 
 /**
  * The resort of the day, over the numbers of «Record your day» on the snow
@@ -129,12 +115,16 @@ export function DayResort({
     <View style={styles.row} testID="day-resort">
       <View style={styles.words}>
         {found.kind === "chosen" ? (
-          <>
-            <Text style={styles.name} numberOfLines={1}>
-              {found.resort.name}
-            </Text>
-            {line !== null && <Text style={styles.weather}>{line}</Text>}
-          </>
+          <View style={styles.named}>
+            {/* MuW's sign: the day keeps the resort's id and name only. */}
+            <ResortIcon resort={found.resort} size={32} apiUrl={apiUrl} />
+            <View style={styles.words}>
+              <Text style={styles.name} numberOfLines={1}>
+                {found.resort.name}
+              </Text>
+              {line !== null && <Text style={styles.weather}>{line}</Text>}
+            </View>
+          </View>
         ) : found.kind === "none" ? (
           <Text style={styles.weather}>{t("No ski resort nearby")}</Text>
         ) : null}
@@ -240,6 +230,11 @@ const styles = StyleSheet.create({
   weather: {
     ...font.small,
     color: color.textMuted,
+  },
+  named: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
   },
   change: {
     minHeight: MIN_TAP_SIZE,

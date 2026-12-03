@@ -121,9 +121,12 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | I segni a linea, secondo giro: gli sport (Lucide e sette disegnati per MuW), palestra, profilo, lucchetto dei badge, meteo, gruppi, attrezzatura, righe di «Settings»; i premi restano emoji | `tasks/TASK-510.md`, `tasks/TASK-444.md` |
 | La pagina «Data» della corsa a riquadri colorati: modifica come i widget, tre misure, temi e colore per riquadro, per sport; la Live Activity con gli stessi colori; la guida | `tasks/TASK-528.md`, ADR-0424, ADR-0350, ADR-0383, ADR-0335, `UI.md` «La navigazione» |
 | La pagina «Poster and video» come un editor solo: Poster · Photo · Sticker · Video, strumenti a icone, otto colori stile Apple per sfondo e linea, «Climb», un solo «Share» | `tasks/TASK-529.md`, ADR-0425, ADR-0194, ADR-0339, ADR-0422, ADR-0417, `UI.md` «Il post da condividere» |
+| Pubblicare nel Feed da «My activities» e dall'editor di condivisione: «Post to Feed» in lista e sulla scheda, il Poster e la Foto con la traccia come foto del post | `tasks/TASK-546.md`, ADR-0431, ADR-0425, ADR-0170, ADR-0390, `UI.md` «My activities» e «Il post da condividere» |
 | La corsa che non ridisegna tutta l'app: lo stato della corsa fuori da `App.tsx` in un deposito, i conti di salita e parziali per somma | `tasks/TASK-504.md`, ADR-0264 e la sua aggiunta (`tasks/TASK-496.md`), ADR-0350 |
 | Yoga come sport a sé, i corsi a giorni, le 37 posizioni nuove e i nomi sanscriti, sopra il motore dello stretching | `tasks/TASK-531.md`, ADR-0426, ADR-0415, ADR-0421, ADR-0386 |
 | Gli sport d'acqua (vela, windsurf, kitesurf, surf): registrati in nodi, «Today» e «Spots», il vento a 10 m, la mappa degli spot, le onde del surf dalla traccia, la vela che disegna dopo | `tasks/TASK-533.md`, ADR-0428, ADR-0421, ADR-0388, ADR-0320, `sports/COME-AGGIUNGERE.md` |
+| Il volo che non consuma la batteria: la mappa 3D che disegna solo quando si vede, i calcoli della traccia che non crescono col volo, il GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo | `tasks/TASK-534.md`, `tasks/TASK-496.md`, ADR-0388 |
+| Lezioni di yoga online tenute da insegnanti: dal vivo sul link dell'insegnante, prima le lezioni di prova gratuite, poi pagate in-app; gli insegnanti accesi a mano | `tasks/TASK-548.md`, ADR-0432, ADR-0426, `API.md` «Yoga classes», `DATABASE.md` (migrazione 0098) |
 | Cosa fare dopo | `ROADMAP.md`, `STATUS.md` |
 
 Le righe di prima, con i rimandi ai task chiusi, sono in

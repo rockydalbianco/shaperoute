@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { t, tLater } from "../i18n";
 import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { loadGear, loadSnow, saveGear, saveSnow } from "./skiDayStore";
+import { SnowBurst } from "./SnowBurst";
 import { glassRaise } from "../ui/glassRaise";
 import { useGlassMode } from "../ui/useGlassMode";
 
@@ -23,14 +24,17 @@ export const SNOW_LABELS: Readonly<Record<SnowType, string>> = {
  * snow?», one of five or none, and «Your gear», free text remembered for
  * the next day (the user's choices, questions 2 and 3). Kept on the phone as
  * they change; «Save» sends them with the day. With `colour` (TASK-523 part
- * G2) the snow chosen is filled with the sport's colour; without it, as
- * before (the snow of a day, of a resort).
+ * G2) the snow chosen is filled with the sport's colour and plays its own
+ * little animation as it is chosen (`SnowBurst`, the user's «Una per neve»,
+ * 2026-12-03); without it, as before (the snow of a day, of a resort).
  */
 export function DayChoices({ colour }: { colour?: string } = {}) {
   // The chip stands out of the glass (TASK-469 A7c).
   const chipRaise = glassRaise(useGlassMode());
   const [snow, setSnow] = useState<SnowType | null>(loadSnow);
   const [gear, setGear] = useState(loadGear);
+  // How many snows were chosen here: each choice plays its animation anew.
+  const [chosenTimes, setChosenTimes] = useState(0);
   return (
     <View style={styles.choices} testID="day-choices">
       <Text style={styles.label} accessibilityRole="header">
@@ -48,12 +52,15 @@ export function DayChoices({ colour }: { colour?: string } = {}) {
                 chosen &&
                   (colour === undefined
                     ? styles.chosen
-                    : { borderColor: colour, backgroundColor: colour }),
+                    : { borderColor: colour, backgroundColor: colour, zIndex: 1 }),
               ]}
               onPress={() => {
                 const next = chosen ? null : type;
                 setSnow(next);
                 saveSnow(next);
+                if (next !== null) {
+                  setChosenTimes((times) => times + 1);
+                }
               }}
               accessibilityRole="button"
               accessibilityState={{ selected: chosen }}
@@ -68,6 +75,9 @@ export function DayChoices({ colour }: { colour?: string } = {}) {
               >
                 {t(SNOW_LABELS[type])}
               </Text>
+              {chosen && colour !== undefined && chosenTimes > 0 && (
+                <SnowBurst key={chosenTimes} snow={type} colour={colour} />
+              )}
             </Pressable>
           );
         })}

@@ -87,3 +87,25 @@ test("without a colour, the snow chosen is filled as before", async () => {
   });
   expect(screen.getByText("Groomed")).toHaveStyle({ color: color.surface });
 });
+
+test("with a colour, a snow chosen plays its own animation (TASK-523 G2)", async () => {
+  await render(<DayChoices colour={color.sport.snow} />);
+  const hidden = { includeHiddenElements: true };
+  expect(screen.queryByTestId(/^snow-burst-/, hidden)).toBeNull();
+  await fireEvent.press(screen.getByTestId("snow-powder"));
+  expect(screen.getByTestId("snow-burst-powder", hidden)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("snow-heavy"));
+  expect(screen.getByTestId("snow-burst-heavy", hidden)).toBeOnTheScreen();
+  expect(screen.queryByTestId("snow-burst-powder", hidden)).toBeNull();
+  // Taken away, nothing plays.
+  await fireEvent.press(screen.getByTestId("snow-heavy"));
+  expect(screen.queryByTestId(/^snow-burst-/, hidden)).toBeNull();
+});
+
+test("without a colour, no animation", async () => {
+  await render(<DayChoices />);
+  await fireEvent.press(screen.getByTestId("snow-powder"));
+  expect(
+    screen.queryByTestId(/^snow-burst-/, { includeHiddenElements: true }),
+  ).toBeNull();
+});

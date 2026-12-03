@@ -149,7 +149,13 @@ volo non si apre da solo finché la tasca è accesa).
     `setPilot`/`setTrack`/`setAirspace`/`setTask` su 10 fix nuovi; con
     `seen` che torna true, esattamente una `setPilot` e una `setTrack`.
 11. `FlightScreen` con il layout «Thermal» (mappa a pagina 2): a pagina 1
-    `queryByTestId` della mappa è null; dopo lo scorrimento a pagina 2 c'è.
+    la mappa non riceve nessuna `setPilot`; dopo lo scorrimento a pagina 2
+    ne riceve una. *Cambiato in corso d'opera (deciso dall'agente su delega
+    dell'utente, approvato dal Coordinatore il 2026-12-03): la mappa sulle
+    altre pagine resta montata ma ferma (`seen` false, nessun messaggio,
+    MapLibre non disegna) invece di essere smontata, per non ricaricare
+    WebView e tile a ogni scorrimento. Prima diceva: a pagina 1
+    `queryByTestId` della mappa è null.*
 12. Con lo schermo del volo aperto `useMapCovered()` è true, chiuso è
     false; `MapView` con `mapCovered` acceso non manda il runner né la
     traccia alla pagina (stessa prova del test della tasca della
@@ -223,4 +229,6 @@ la voce in `docs/STATUS.md`, la riga in `docs/INDEX.md`.
 
 ## Esito
 
-—
+- Parte A: PR #1887, in main (e8e6f30f) il 2026-12-03.
+- Parte B: PR #1902 (f52b7a67), aperta il 2026-12-03; video sul simulatore
+  al turno del Coordinatore, poi il sì dell'utente.

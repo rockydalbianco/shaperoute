@@ -1099,6 +1099,8 @@ export const FR: Table = {
   "Strava is still reading this run.": "Strava lit encore cette course.",
   "Check again": "Vérifier à nouveau",
   "Send to Strava": "Envoyer vers Strava",
+  "Strava takes no pictures from other apps: make your poster with «Share», keep it in Photos and add it there.":
+    "Strava n'accepte pas les images d'autres apps : crée ton poster avec « Partager », garde-le dans Photos et ajoute-le là-bas.",
 
   // src/strava/StravaParts.tsx
   "Opening Strava…": "Ouverture de Strava…",

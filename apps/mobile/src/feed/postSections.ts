@@ -17,6 +17,8 @@ import {
 } from "../units/format";
 import { speedIn, speedUnit } from "../units/runFormat";
 import { appUnits, type Units } from "../units/units";
+import { inKnots, inNauticalMiles } from "../water/waterSport";
+import { averageKnotsLabel, nauticalMilesLabel } from "../water/waterUnits";
 import type { ShownPost } from "./feedPosts";
 import { gymPostEnergy, postEnergy } from "./postEnergy";
 
@@ -188,7 +190,10 @@ export function summaryRows(
   const ms = seconds * 1000;
   const rate =
     metrics.rate === "speed"
-      ? speedLabel(metres, ms, units)
+      ? // In knots under sail, on a windsurf, with a kite (TASK-533 part B).
+        inKnots(post.drawing.activity)
+        ? averageKnotsLabel(metres, ms)
+        : speedLabel(metres, ms, units)
       : metrics.rate === "pace"
         ? // On the water its own pace, per 500 m or 100 m; a kilometre's
           // or a mile's otherwise.
@@ -211,7 +216,13 @@ export function summaryRows(
   const split = stats?.flight_split ?? null;
   const rows: (PostRow | null)[] = [
     metrics.distance && metres > 0
-      ? { label: t("Distance"), value: runDistanceLabel(metres, units) }
+      ? {
+          label: t("Distance"),
+          // A boat's in nautical miles.
+          value: inNauticalMiles(post.drawing.activity)
+            ? nauticalMilesLabel(metres)
+            : runDistanceLabel(metres, units),
+        }
       : null,
     seconds > 0 ? { label: t("Time"), value: clockLabel(seconds) } : null,
     split === null

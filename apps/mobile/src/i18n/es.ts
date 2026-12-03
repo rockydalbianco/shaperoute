@@ -4373,4 +4373,18 @@ export const ES: Table = {
   Windsurf: "Windsurf",
   Kitesurf: "Kitesurf",
   Surf: "Surf",
+
+  // src/water/WaterLive.tsx, WaterEnd.tsx, outNotice.ts (TASK-533 part B, proposed to the user on 2026-12-03)
+  Waves: "Olas",
+  "Longest wave": "Ola más larga",
+  "Time in the water": "Tiempo en el agua",
+  "Before you go out": "Antes de salir",
+  "Waves are counted from your GPS track: an estimate. Keep your phone on you, in a waterproof case.":
+    "Las olas se cuentan a partir de tu track GPS: es una estimación. Lleva el móvil contigo, en una funda estanca.",
+  "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
+    "MuW registra tu salida y muestra el viento previsto: no te dice si salir. Ve con tu equipo, tu experiencia y tu criterio, y revisa las condiciones antes de salir.",
+
+  // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
+  "Your outing": "Tu salida",
+  "White: your track.": "Blanco: tu recorrido.",
 };

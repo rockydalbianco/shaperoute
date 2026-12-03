@@ -3,7 +3,6 @@ import type { SkiResort } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
-import { answers } from "../account/testing";
 import type { PositionState } from "../location/useCurrentPosition";
 import { SEARCH_DELAY_MS } from "../search/useDrawingSearch";
 import { DrawingsContext, useDrawingsDoor } from "../social/drawingsDoor";
@@ -49,13 +48,20 @@ afterEach(() => jest.useRealTimers());
 
 test("the resorts followed come first while nothing is typed", async () => {
   const followed = jest.fn(async () => [{ ...PASSO, away_m: null }]);
+  // The card of a resort followed asks for its weather too (TASK-549 part
+  // F1): each request gets its own answer.
+  const fetchFn = jest.fn(async (url: string) =>
+    url.endsWith("/weather")
+      ? new Response(null, { status: 503 })
+      : Response.json(resorts, { status: 200 }),
+  );
   await render(
     <Door followed={followed} follow={jest.fn()}>
       <ResortList
         typed=""
         apiUrl="http://api"
         onPick={jest.fn()}
-        fetchFn={answers({ status: 200, body: resorts }) as jest.Mock}
+        fetchFn={fetchFn as unknown as typeof fetch}
         apiKey={null}
         locate={async () => HERE}
       />

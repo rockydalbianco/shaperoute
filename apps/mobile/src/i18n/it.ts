@@ -4588,4 +4588,8 @@ export const IT: Table = {
   "Course done": "Corso finito",
   "Start again": "Ricomincia",
   // end of TASK-531 part C
+  // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
+  // approved 2026-12-04)
+  "Near {place}": "Vicino a {place}",
+  "No ski resort near {place}.": "Nessuna stazione vicino a {place}.",
 };

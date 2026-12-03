@@ -58,6 +58,7 @@ from shaperoute_api.accounts import (
     accounts_of,
     current_user,
 )
+from shaperoute_api.avatars import avatar_url
 from shaperoute_api.comment_filter import check_comment
 from shaperoute_api.comments import CommentRejected
 from shaperoute_api.db import Database
@@ -65,7 +66,6 @@ from shaperoute_api.follows import (
     CURSOR_PATTERN,
     MAX_PAGE_SIZE,
     PAGE_SIZE,
-    PERSON_COLUMNS,
     PersonBody,
     _person,
     apart_sql,
@@ -75,6 +75,7 @@ from shaperoute_api.groups import (
     ONLY_MEMBERS,
     Role,
     _photo,
+    group_photo_url,
     seen_sql,
 )
 from shaperoute_api.messages import (
@@ -94,6 +95,7 @@ from shaperoute_api.messages import (
     checked_text,
 )
 from shaperoute_api.push import Pusher, PushEvent
+from shaperoute_api.reads import READS_HEADER
 from shaperoute_api.schemas import ErrorBody
 
 log = logging.getLogger(__name__)
@@ -103,6 +105,13 @@ log = logging.getLogger(__name__)
 PUSH_EVERY = timedelta(minutes=5)
 
 ONLY_PHOTOS = "A group's chat takes photos only."
+
+# What an app says in X-MuW-Reads when it shows the pictures of a group's
+# chat from their addresses, `photo_url` (TASK-543, ADR-0429): then
+# `photo` is null and no JPEG is read. Read here and not in reads.py, which
+# lists what a run can be, as READS_POST in messages.py; an app of before
+# never says it and reads `photo` in base64 as before.
+READS_PHOTO_URLS = "photo_urls"
 NOT_YOUR_MESSAGE = "Only who wrote a message, or the group's admins, delete it."
 
 # --- In the SQL ---
@@ -132,11 +141,27 @@ MY_CHATS = (
     f" WHERE gm.user_id = %s AND {seen_sql('gm.user_id')}"
 )
 UNREAD_CHATS = f"SELECT count(*) AS n FROM {MY_CHATS} AND {UNREAD}"
-# A message with its photo: `m` with `mm`, and who wrote it.
-MESSAGE_COLUMNS = (
-    f"m.id, m.text, m.created_at, m.sender_id, m.attachment, {PERSON_COLUMNS},"
-    " mm.id AS media_id, mm.width, mm.height"
-)
+
+
+# A message with its photo: `m` with `mm`, and who wrote it, its picture's
+# version always, the picture itself (`jpeg`, follows.PERSON_COLUMNS) only
+# for an app without READS_PHOTO_URLS.
+def message_columns(photo_urls: bool) -> str:
+    jpeg = "NULL::bytea AS jpeg" if photo_urls else "p.jpeg"
+    return (
+        "m.id, m.text, m.created_at, m.sender_id, m.attachment,"
+        f" u.public_id, u.username, {jpeg}, p.updated_at AS photo_at,"
+        " mm.id AS media_id, mm.width, mm.height"
+    )
+
+
+# The group's photo: its version always, the photo itself only for an app
+# without READS_PHOTO_URLS.
+def group_photo_columns(photo_urls: bool) -> str:
+    jpeg = "NULL::bytea" if photo_urls else "ph.jpeg"
+    return f"{jpeg} AS photo, ph.updated_at AS group_photo_at"
+
+
 WITH_MEDIA = (
     "JOIN users u ON u.id = m.sender_id"
     " LEFT JOIN profile_photos p ON p.user_id = u.id"
@@ -144,8 +169,8 @@ WITH_MEDIA = (
 )
 LAST_COLUMNS = (
     "last.id, last.text, last.created_at, last.sender_id, last.attachment,"
-    " last.public_id, last.username, last.jpeg, last.media_id, last.width,"
-    " last.height"
+    " last.public_id, last.username, last.jpeg, last.photo_at, last.media_id,"
+    " last.width, last.height"
 )
 
 
@@ -188,6 +213,21 @@ class GroupMessageRequestBody(BaseModel):
     attachment: GroupMessageAttachmentRequestBody | None = None
 
 
+class GroupChatPersonBody(PersonBody):
+    """Who wrote a message of a group's chat: a member of a list, with the
+    address of its picture too (TASK-543, ADR-0429)."""
+
+    photo_url: str | None = Field(
+        default=None,
+        description=(
+            "Where its small picture is read (GET /users/{public_id}/photo?v=),"
+            " a new address for a new picture; null without one. With"
+            f" {READS_PHOTO_URLS!r} in X-MuW-Reads `photo` is null and this is"
+            " the picture. Absent from an API of before."
+        ),
+    )
+
+
 class GroupMessageBody(BaseModel):
     """One message of a group's chat, as who asks sees it:
     packages/shared-types/fixtures/group-chat-message.json."""
@@ -195,7 +235,7 @@ class GroupMessageBody(BaseModel):
     id: UUID
     text: str
     created_at: datetime
-    sender: PersonBody
+    sender: GroupChatPersonBody
     """Who wrote it: its name and small picture, never the email."""
     mine: bool
     """Who asks wrote it, and may delete it."""
@@ -209,7 +249,12 @@ class GroupChatGroupBody(BaseModel):
     id: UUID
     name: str
     photo: str | None
-    """The small square photo in base64; null without one."""
+    """The small square photo in base64; null without one, and for an app
+    that says READS_PHOTO_URLS."""
+    photo_url: str | None = None
+    """Where the small square photo is read (GET /groups/{id}/photo?v=), a
+    new address for a new photo; null without one. Absent from an API of
+    before (TASK-543, ADR-0429)."""
 
 
 class GroupChatAllowedBody(BaseModel):
@@ -287,12 +332,20 @@ def _attachment(row: DictRow) -> AttachmentBody | None:
     )
 
 
+def _sender(row: DictRow) -> GroupChatPersonBody:
+    photo_at = row["photo_at"]
+    return GroupChatPersonBody(
+        **_person(row).model_dump(),
+        photo_url=None if photo_at is None else avatar_url(row["public_id"], photo_at),
+    )
+
+
 def _message(row: DictRow, user_id: int) -> GroupMessageBody:
     return GroupMessageBody(
         id=row["id"],
         text=row["text"],
         created_at=row["created_at"],
-        sender=_person(row),
+        sender=_sender(row),
         mine=row["sender_id"] == user_id,
         attachment=_attachment(row),
     )
@@ -303,6 +356,7 @@ def _group(row: DictRow) -> GroupChatGroupBody:
         id=row["group_id"],
         name=row["name"],
         photo=_photo(row["photo"], small=True),
+        photo_url=group_photo_url(row["group_id"], row["group_photo_at"]),
     )
 
 
@@ -332,15 +386,23 @@ class GroupChat:
     # Whether the server takes photos now (message_media.MessageMedia.kinds);
     # None on a server without their folder.
     photos: Callable[[], bool] | None = None
+    # The app of the request says READS_PHOTO_URLS: the pictures go as
+    # addresses only, and no JPEG is read.
+    photo_urls: bool = False
 
     def _member(
-        self, conn: Connection[DictRow], user_id: int, group_id: UUID
+        self,
+        conn: Connection[DictRow],
+        user_id: int,
+        group_id: UUID,
+        photo: bool = False,
     ) -> DictRow:
-        """The row of `user_id` in the group, with the group's name and
-        photo: 404 when it does not see the group, 403 when it sees it from
-        outside."""
+        """The row of `user_id` in the group, with the group's name and its
+        photo's version; with `photo`, the photo too: 404 when it does not
+        see the group, 403 when it sees it from outside."""
         row = conn.execute(
-            "SELECT g.id AS group_id, g.name, ph.jpeg AS photo, gm.role,"
+            "SELECT g.id AS group_id, g.name,"
+            f" {group_photo_columns(not photo)}, gm.role,"
             " gm.joined_at, gm.chat_read_at"
             " FROM groups g LEFT JOIN group_photos ph ON ph.group_id = g.id"
             " LEFT JOIN group_members gm ON gm.group_id = g.id"
@@ -370,7 +432,8 @@ class GroupChat:
         limit: int,
     ) -> list[DictRow]:
         return conn.execute(
-            f"SELECT {MESSAGE_COLUMNS} FROM group_messages m {WITH_MEDIA}"
+            f"SELECT {message_columns(self.photo_urls)}"
+            f" FROM group_messages m {WITH_MEDIA}"
             " JOIN group_members gm ON gm.group_id = m.group_id AND gm.user_id = %s"
             f" WHERE m.group_id = %s AND {SEEN} {place}"
             " ORDER BY m.created_at DESC, m.id DESC LIMIT %s",
@@ -386,7 +449,7 @@ class GroupChat:
     ) -> GroupMessagesBody:
         """A page of the chat, the latest first."""
         with self.database.connect() as conn:
-            member = self._member(conn, user_id, group_id)
+            member = self._member(conn, user_id, group_id, not self.photo_urls)
             place, values = "", []
             if cursor is not None:
                 place = "AND (m.created_at, m.id) < (%s, %s)"
@@ -481,8 +544,8 @@ class GroupChat:
                 )
                 told = self._recipients(conn, user_id, group_id, now)
                 kept_row = conn.execute(
-                    f"SELECT {MESSAGE_COLUMNS} FROM group_messages m {WITH_MEDIA}"
-                    " WHERE m.id = %s",
+                    f"SELECT {message_columns(self.photo_urls)}"
+                    f" FROM group_messages m {WITH_MEDIA} WHERE m.id = %s",
                     (message_id,),
                 ).fetchone()
                 assert kept_row is not None
@@ -592,11 +655,12 @@ class GroupChat:
             values += _after_cursor(cursor)
         with self.database.connect() as conn:
             rows = conn.execute(
-                "SELECT g.id AS group_id, g.name, ph.jpeg AS photo,"
-                f" {LAST_COLUMNS}"
+                "SELECT g.id AS group_id, g.name,"
+                f" {group_photo_columns(self.photo_urls)}, {LAST_COLUMNS}"
                 " FROM group_members gm JOIN groups g ON g.id = gm.group_id"
                 " LEFT JOIN group_photos ph ON ph.group_id = g.id"
-                f" JOIN LATERAL (SELECT {MESSAGE_COLUMNS} FROM group_messages m"
+                f" JOIN LATERAL (SELECT {message_columns(self.photo_urls)}"
+                " FROM group_messages m"
                 f" {WITH_MEDIA} WHERE m.group_id = gm.group_id AND {SEEN}"
                 " ORDER BY m.created_at DESC, m.id DESC LIMIT 1) last ON true"
                 f" WHERE gm.user_id = %s AND {seen_sql('gm.user_id')}{place}"
@@ -650,6 +714,17 @@ def group_chat_of(
         accounts.now,
         lambda: getattr(request.app.state, "pusher", None),
         _photos_of(request.app),
+        reads_photo_urls(request),
+    )
+
+
+def reads_photo_urls(request: Request) -> bool:
+    """True when the app of the request shows the pictures of a group's
+    chat from their addresses (READS_PHOTO_URLS)."""
+    return any(
+        value.strip().lower() == READS_PHOTO_URLS
+        for line in request.headers.getlist(READS_HEADER)
+        for value in line.split(",")
     )
 
 

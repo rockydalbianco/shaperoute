@@ -464,7 +464,9 @@ lì). Da decidere in C.
 
 ## Parte C — parte 0 (2026-12-04)
 
-Via del Coordinatore il 2026-12-04 (la sessione B3/B4 ha chiuso la B).
+Via del Coordinatore il 2026-12-04 (la sessione B3/B4 ha chiuso la B);
+lista di C1 approvata dal Coordinatore lo stesso giorno, il codice parte
+col sì dell'utente ai testi. Le scelte sono nell'aggiunta C di ADR-0426.
 Scelte tecniche decise dall'agente su delega dell'utente; le scelte già
 date dall'utente (scelte 2 e 5) restano come sono e non si richiedono.
 

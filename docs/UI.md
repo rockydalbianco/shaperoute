@@ -989,6 +989,11 @@ barra qui sopra, e lo swipe è quello qui sopra.
   propria reazione; da un'API di prima, dalla ricerca e dalle sfide li
   chiede come prima. Nel cerchio del nome la foto dell'autore quando c'è,
   letta col token dal suo indirizzo sull'API; senza, l'iniziale in grigio.
+  Subito dopo il nome, l'**emoji dello sport** del post (TASK-550, chiesto
+  dall'utente il 2026-12-03): quella del registro degli sport, anche per
+  la corsa; niente per uno sport che l'app non conosce, per i post di sole
+  foto e per quelli del sonno. Un tocco apre il profilo, come il nome; il
+  lettore di schermo legge il nome dello sport.
   **Senza account, e finché nessuno ha pubblicato qualcosa che si può
   vedere** (o l'API non risponde, o è di prima del feed), mostra
   **quindici disegni di esempio**

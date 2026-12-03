@@ -6215,7 +6215,12 @@ c'è anche l'errore.
   una corsa aperta, e solo dopo aver collegato il suo atleta. Il telefono
   manda all'API la chiave della corsa e, se scritto, il nome; l'API manda a
   Strava la traccia con gli orari, il nome e una riga di descrizione
-  («Drawn with Sgrava», o «Recorded with Sgrava» per una corsa libera).
+  («Drawn with MuW · https://getmuw.app», o «Recorded with MuW ·
+  https://getmuw.app» per una corsa libera; l'indirizzo da TASK-547).
+  Nel menu «…» di una corsa di «My activities» che è già su Strava, sotto
+  «View on Strava», una riga dice come portarci il poster (TASK-547):
+  «Strava takes no pictures from other apps: make your poster with «Share»,
+  keep it in Photos and add it there.».
   Su Strava l'attività segue le impostazioni di privacy dell'atleta, non
   quelle di Sgrava. Il telefono non vede mai un token di Strava; il
   collegamento passa dal browser. Senza rete la corsa aspetta in

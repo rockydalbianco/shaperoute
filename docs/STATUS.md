@@ -100,9 +100,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`
 - **TASK-489 — «Alimentazione»: diario dei pasti e bilancio delle calorie** ·
   ADR-0397; A1–L in `main`; **accesa** il 2026-12-02 (#1849), senza Salute
-  né lettore di codici: restano l'aggiornamento (Coordinatore) e la prova
-  sul telefono. M («Fotografa il cibo») in una sessione sua: misura del
-  modello. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
+  né lettore di codici, uscita con l'OTA 30 (2026-12-03): resta la prova
+  sul telefono. M (foto del cibo): server #1872 e conti dell'app #1878 in
+  `main`, spenti. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
 - **TASK-513 — «Longevity»: cinquanta storie animate** · ADR-0407; parte 0
   chiusa il 2026-11-24, nessun codice; il codice in una sessione sua.
   File: — · `tasks/TASK-513.md`

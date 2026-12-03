@@ -144,8 +144,8 @@ class StretchSessionBody(BaseModel):
     routine: str
     minutes: int
     exercises: int
-    activity: str
-    """`stretching`, or `yoga` (TASK-531 part B)."""
+    activity: SessionActivity
+    """What it was saved as (TASK-531 part B)."""
 
 
 class StretchFiguresBody(BaseModel):

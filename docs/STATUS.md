@@ -96,10 +96,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   e app, «Soon» finché spenti), poi B2 e B3. File: lista nel task file ·
   `tasks/TASK-533.md`
 - **TASK-549 — Lo sci: mappa della stagione, giornate con numeri e foto,
-  scheda della stazione** · ADR-0433; richiesta dell'utente del
-  2026-12-03; parte 0 in corso (proposta fatta, domande aperte: bozza,
-  loghi, località mancanti). Nessun codice. File: — ·
-  `tasks/TASK-549.md`
+  scheda della stazione, voto e après-ski** · ADR-0433; richiesta
+  dell'utente del 2026-12-03; parte 0: scelte fatte, località misurate,
+  parti A–G scritte. Nessun codice: le liste aspettano il via del
+  Coordinatore. File: — · `tasks/TASK-549.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

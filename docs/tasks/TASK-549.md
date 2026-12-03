@@ -4,8 +4,8 @@
 aperte
 **Fase**: 5 · **Branch**: `docs/TASK-549-part-0` (parte 0); i rami del
 codice si decidono con la lista dei file
-**ADR**: ADR-0433 · **Migrazione**: da chiedere se serve (prima libera
-`0098`) · numeri dal Coordinatore (fork 3), 2026-12-03
+**ADR**: ADR-0433 · **Migrazione**: `0098` per la parte C (da chiedere),
+un'altra per la G · numeri dal Coordinatore (fork 3), 2026-12-03
 **Dipende da**: TASK-429 (la modalità sci), TASK-406 (le stazioni),
 TASK-462 (il calendario delle attività). Non li riapre: ne riusa pagine e
 rotte.
@@ -261,22 +261,78 @@ Cosa si fa (scelte tecniche, da registrare in ADR-0433):
 
 ## Le parti
 
-Da scrivere dopo le risposte. Traccia: A server (le stazioni della
-stagione in `GET /me/ski-season`; la storia in una stazione), B la ricerca
-delle stazioni e l'import, C l'app «Giornate», D l'app della scheda.
+Ordine: A → D; B e C → F; E quando si vuole; G per ultima. Ogni parte è un
+ramo da `main` e una PR; la lista va al Coordinatore prima del codice.
+
+- **A — server: la stagione per stazione e le giornate.** `GET
+  /me/ski-season` dà anche le stazioni della stagione (id, nome,
+  posizione, giornate, dislivello), dalle giornate con una stazione
+  (`ski_days.resort_id`). Rotta nuova `GET /me/ski-days?from&to`: ogni
+  giornata di sci di chi chiede, pubblicata o no, coi suoi numeri
+  (dislivello, discese, risalite, velocità massima da `ski_parts`),
+  stazione, neve, e il post con le prime foto quando c'è. Nessuna
+  migrazione. Le rotte entrano nel router che c'è già (`ski_season_routes`):
+  `__main__.py` non si tocca.
+- **B — server: la scheda della stazione.** Tre rotte nuove sotto
+  `/ski-resorts/{id}`: `mine` (la tua storia lì: giornate, dislivello,
+  discese; piste e impianti fatti, dai nomi salvati con ogni giornata,
+  `0048`, sul totale di quelli con un nome nel riquadro della stazione, coi
+  mancanti); `lines` (le linee di piste e impianti dalle tessere di
+  `ski_extract.py` nel riquadro, per la mappa); `board` (la classifica
+  della stagione lì: tu e chi segui, sul dislivello delle giornate
+  **pubblicate** che chi chiede può vedere). Il meteo dà anche 7 giorni
+  (un giorno per riga: minima, massima, neve stimata), da MET Norway come
+  oggi. Nessuna migrazione. Serve una riga in `__main__.py` (la cartella
+  delle tessere a `install_ski_resorts`).
+- **C — server: ricerca, import, icone** (migrazione `0098`, da
+  chiedere). La ricerca senza accenti e parola per parola (colonna
+  `name_folded`, scritta dall'import); le aree senza stato con impianti e
+  piste e quelle senza nome con 3 impianti o più entrano; le icone:
+  colonne `icon` e `icon_off`, il comando a mano `resort_icons` che le
+  prende dai siti (una per stazione, limiti di peso e di tempo, mai
+  dall'API in corsa), `GET /ski-resorts/{id}/icon`, l'interruttore
+  generale `SHAPEROUTE_RESORT_ICONS`. Import nuovo e comando delle icone
+  sono un passo sul server dell'utente.
+- **D — app: «Giornate».** La mappa «dove hai sciato», tutte le giornate
+  con numeri e miniature, le viste elenco · mese · stazioni, le foto nella
+  giornata aperta. Dopo A sul server. Testi da approvare prima.
+- **E — app: voto e après-ski, sul telefono.** A fine giornata le stelle e
+  «Après-ski» col contatore per bevanda, in un file del telefono
+  (`ski-notes.json`); nella giornata e nei totali della stagione, fatti
+  dal telefono. Niente al server. Testi ed elenco delle bevande da
+  approvare prima; la classificazione d'età sugli store è dell'utente.
+- **F — app: la scheda della stazione e le icone.** I cinque ampliamenti e
+  l'icona (o il segno MuW) accanto al nome, nell'elenco e nella scheda;
+  la ricerca per luogo («Near Canazei»). Dopo B e C sul server.
+- **G — condividere voto e après-ski, la classifica delle serate.** La
+  scelta per giornata, i campi sul server (una migrazione), la riga nella
+  privacy (PR a sé, col sì dell'utente), la classifica fra chi condivide
+  sulle serate e sul voto. Per ultima; la lista si scrive allora.
 
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-549.md`, `docs/STATUS.md` (la voce di questo
-task).
+task), `docs/DECISIONS.md` (ADR-0433 e la sua riga nell'indice).
 
-Codice: la lista va al Coordinatore prima di ogni parte. Dal Coordinatore
-(2026-12-03): `skimode/SkiDaysPage.tsx`, `SkiSeason.tsx`, `SkiDayPage.tsx`
-e `SkiTodayPage.tsx` sono di TASK-523 G5 fino alla sua merge: il codice
-dell'app su quei file viene dopo, al suo via. `ski_season.py`,
-`ski_resorts.py`, `resort_import.py`, `ski/ResortPage.tsx`,
-`ResortList.tsx` e `shared-types` `skiSeason.ts` / `skiResorts.ts`: nessuna
-PR aperta li tocca.
+Proposta per il Coordinatore (2026-12-03, su `main` `43ff53c4`: #1898 di
+TASK-523 G5 è dentro, le pagine dello sci sono libere). I percorsi
+dell'app sono sotto `apps/mobile/src/`, quelli del server sotto
+`services/api/`.
+
+| Parte | File nuovi | File da cambiare |
+|---|---|---|
+| A | `shaperoute_api/ski_season_days.py`, `tests/test_ski_season_days.py`, `packages/shared-types/src/skiSeasonDays.ts`, `fixtures/ski-season-days.json`, `test/skiSeasonDays.test.ts` | `shaperoute_api/ski_season.py`, `tests/test_ski_season.py`, `packages/shared-types/src/skiSeason.ts`, `fixtures/ski-season.json`, `docs/API.md` |
+| B | `shaperoute_api/ski_resort_mine.py`, `ski_resort_lines.py`, `ski_resort_board.py` coi loro test, `packages/shared-types/src/skiResortMine.ts`, tre fixture, il loro test | `shaperoute_api/ski_resorts_api.py`, `resort_weather.py` coi loro test, `shaperoute_api/__main__.py` (una riga), `packages/shared-types/src/skiResorts.ts`, `fixtures/ski-resort-weather.json`, `docs/API.md` |
+| C | `migrations/0098_resort_search_icons.sql`, `shaperoute_api/resort_icons.py`, `tests/test_resort_icons.py` | `shaperoute_api/ski_resorts.py`, `resort_import.py`, `ski_resorts_api.py` coi loro test, `packages/shared-types/src/skiResorts.ts`, `fixtures/ski-resorts.json`, `docs/API.md`, `docs/DATABASE.md`, `.env.example` |
+| D | `api/skiSeasonDays.ts`, `skimode/SeasonMap.tsx`, `SkiDayRow.tsx`, `SkiDaysMonth.tsx`, `SkiDayPhotos.tsx` coi loro test | `skimode/SkiDaysPage.tsx`, `SkiSeason.tsx`, `SkiDayPage.tsx`, `api/skiSeason.ts` coi loro test, `social/drawingsDoor.ts` (due voci), i cinque file di `i18n/` |
+| E | `ski/dayNotesStore.ts`, `ski/DayRating.tsx`, `ski/ApresSki.tsx`, `skimode/SkiDayNotes.tsx` coi loro test | `ski/DayChoices.tsx`, `screens/SnowFinishCard.tsx`, `skimode/SkiDayPage.tsx`, `SkiSeason.tsx`, `SkiDayRow.tsx` coi loro test, i cinque file di `i18n/` |
+| F | `api/skiResortMine.ts`, `ski/ResortMine.tsx`, `ResortProgress.tsx`, `ResortPistes.tsx`, `ResortBoard.tsx`, `ResortDays.tsx` (meteo a 7 giorni), `ResortIcon.tsx` coi loro test | `ski/ResortPage.tsx`, `ResortList.tsx`, `DayResort.tsx`, `api/skiResorts.ts`, `skimode/SkiResortsPage.tsx` coi loro test, `social/drawingsDoor.ts`, i cinque file di `i18n/` |
+
+File condivisi da concordare: `shaperoute_api/__main__.py` (B),
+`social/drawingsDoor.ts` (D, F), `i18n/` (D, E, F: oggi lo toccano le PR
+aperte #1900, #1903, #1904), `screens/SnowFinishCard.tsx` (E). Come si
+disegna la mappa dentro una pagina (D, F) si vede aprendo
+`skimode/useSkiDayMap.ts`: se serve `map/mapPage.ts`, lo chiedo prima.
 
 ## Criteri di accettazione
 
@@ -301,3 +357,5 @@ PR aperta li tocca.
 - 2026-12-03: domanda 8 «Sì, le serate»; chiesta la domanda 4.
 - 2026-12-03: «Sì, scarica»; misura delle località mancanti fatta e
   scritta qui. Restano le domande 5 e 6.
+- 2026-12-03: #1898 (523 G5) in `main`: le pagine dello sci sono libere
+  (Coordinatore). Scritte le parti A–G, la lista dei file e ADR-0433.

@@ -721,6 +721,10 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   mappa. La distanza si legge da Salute e da Health Connect per la finestra
   della partita, con le librerie che l'app ha già (deciso dall'agente su
   delega dell'utente, da verificare nella parte B).
+- **«Disegna sul campo»** (scelta dell'utente): una piccola forma corsa
+  sul prato del campo, piazzata libera come le ciaspole (ADR-0342); più
+  avanti, nella parte I, dopo l'uscita dei sei sport e dopo le misure del
+  motore. Fino ad allora il Route Engine non li vede.
 - **La modalità** (scelta dell'utente): la barra di ADR-0421, Home · Oggi
   · pagina dello sport · Explore · Profilo; «Oggi» con «Record your
   match» (o «round»), l'ultima partita e la settimana; «Matches» per i

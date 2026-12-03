@@ -136,11 +136,13 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    padel (totali della stagione: partite, vittorie, gol o punti, km; i
    record; l'elenco; nella parte E anche la squadra), «Rounds» per il golf
    (giri, miglior giro, media sul par, l'elenco).
-10. **«Disegna sul campo».** Proposta: una piccola forma da correre sul
-    prato del campo, piazzata libera come le ciaspole (TASK-413); più avanti,
-    in una parte sua. *(chiesta il 2026-12-04)*
+10. **«Disegna sul campo»** («Sì, più avanti», 2026-12-04): una piccola
+    forma (cuore, stella, numero di maglia) da correre sul prato del campo,
+    piazzata libera come le ciaspole (TASK-413), nel Feed come ogni
+    disegno; in una parte sua (I), dopo che i sei sport sono usciti, con le
+    misure del motore prima. Scartato «no, non serve».
 11. **Il post della partita** e i badge (prima partita, primo gol, 10 km in
-    una partita, birdie). Proposta: nella parte G.
+    una partita, birdie). Proposta: nella parte G. *(chiesta il 2026-12-04)*
 12. **I testi** dell'interfaccia: lista in un allegato quando le scelte
     sopra sono fatte.
 
@@ -162,6 +164,8 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
 - **F** — l'orologio: gol, punti e colpi dal polso. Dopo la build nativa
   (TASK-527, TASK-545).
 - **G** — il post e la Storia della partita, i badge.
+- **I** — «disegna sul campo» (scelta 10): dopo l'uscita dei sei sport;
+  prima le misure al banco, poi il motore.
 
 Prima del codice di ogni parte: la lista dei file al Coordinatore.
 
@@ -184,7 +188,7 @@ Le parti A–G: la lista si manda al Coordinatore prima del codice.
 
 ## Fuori scope
 
-- Disegnare forme per questi sport (salvo l'idea 10, in una parte sua).
+- Disegnare forme per questi sport (salvo la scelta 10, nella parte I).
 - Pallavolo e beach volley: con lo stesso stampo, in un task loro.
 - Statistiche di squadra fra squadre diverse, campionati, calendari di lega.
 - Dati di persone che non hanno l'account.

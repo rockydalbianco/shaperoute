@@ -31,6 +31,8 @@ export const ONE_RESORT_ZOOM = 10;
 /** Several: the box of them all, never closer than this. */
 export const MAX_FIT_ZOOM = 10;
 export const DOT_RADIUS = 12;
+/** The room under the dots when the map fits them: the attribution's. */
+export const FIT_BOTTOM = 72;
 export const ATTRIBUTION = "© OpenStreetMap contributors";
 
 function toScript(value: unknown): string {
@@ -116,9 +118,16 @@ export function buildSeasonMapPage(
       }),
     );
     map.on("error", function () {});
-    if (BOX !== null && (BOX[0] !== BOX[2] || BOX[1] !== BOX[3])) {
+    if (BOX !== null && BOX[0] === BOX[2] && BOX[1] === BOX[3]) {
+      // One resort: its dot above the attribution.
+      map.jumpTo({
+        center: [BOX[0], BOX[1]],
+        padding: { top: 0, left: 0, right: 0, bottom: ${FIT_BOTTOM} },
+      });
+    } else if (BOX !== null) {
+      // More room at the bottom: the attribution is there, over the map.
       map.fitBounds([[BOX[0], BOX[1]], [BOX[2], BOX[3]]], {
-        padding: 40,
+        padding: { top: 32, left: 32, right: 32, bottom: ${FIT_BOTTOM} },
         maxZoom: ${MAX_FIT_ZOOM},
         duration: 0,
       });

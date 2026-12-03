@@ -522,13 +522,14 @@ class GroupChat:
         return tuple(sorted(int(row["user_id"]) for row in rows))
 
     def _tell(self, told: _Told) -> None:
-        """The pushes, after the write; never raises."""
+        """The pushes, after the write, outside the request
+        (Pusher.notify_all); never raises."""
         try:
             pusher = self.pusher_of()
             if pusher is None:
                 return
-            for recipient in told.recipients:
-                pusher.notify(
+            pusher.notify_all(
+                [
                     PushEvent(
                         "group_message",
                         told.sender_id,
@@ -539,7 +540,9 @@ class GroupChat:
                         attachment="photo" if told.photo else None,
                         group_id=told.group_id,
                     )
-                )
+                    for recipient in told.recipients
+                ]
+            )
         except Exception:
             log.exception("group chat: the pushes of a message were not sent")
 

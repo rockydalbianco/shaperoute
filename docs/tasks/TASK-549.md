@@ -463,3 +463,19 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   Coordinatore: F1 («Your resorts» a schede col meteo, l'icona o il segno
   MuW, «Vicino a …»), poi F2 (la tua storia, quanto ne hai sciata, 7
   giorni), poi F3 (mappa di piste e impianti, classifica). F1 in #1929.
+- 2026-12-04, testi della parte F2 (lista col via del Coordinatore):
+  «Sì, così». In cinque lingue: «Your days here» → «Le tue giornate qui»
+  (de «Deine Tage hier», es «Tus días aquí», fr «Tes journées ici»); «No
+  days here yet: choose this resort at the end of a day.» → «Ancora
+  nessuna giornata qui: scegli questa stazione a fine giornata.» (de «Noch
+  keine Tage hier: Wähle dieses Skigebiet am Ende eines Tages.», es «Aún
+  no hay días aquí: elige esta estación al final de un día.», fr «Pas
+  encore de journée ici : choisis cette station à la fin d'une journée.»);
+  «Pistes skied» → «Piste fatte» (de «Gefahrene Pisten», es «Pistas
+  esquiadas», fr «Pistes skiées»); «Lifts taken» → «Impianti presi» (de
+  «Genutzte Lifte», es «Remontes usados», fr «Remontées prises»); «{done}
+  of {total}» → «{done} su {total}» (de «von», es «de», fr «sur»); «Still
+  to ski» → «Ancora da sciare» (de «Noch zu fahren», es «Por esquiar», fr
+  «Encore à skier»); «Next 7 days» → «Prossimi 7 giorni» (de «Nächste 7
+  Tage», es «Próximos 7 días», fr «7 prochains jours»). «Ancora da
+  sciare» elenca solo le piste mancanti, non gli impianti.

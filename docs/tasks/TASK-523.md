@@ -669,5 +669,14 @@ ognuna.
   the air» ai lettori di schermo è composto come «Time up: 76%» di G2. Le
   icone dello schizzo (mirino, orologio, tachimetro) non sono nell'app: al
   loro posto le Lucide che ci sono (montagna, cronologia, righello, vento,
-  segnaposto, curva), via del Coordinatore, da nominare all'utente con le
-  foto. Foto nel simulatore e sì dell'utente: in attesa.
+  segnaposto, curva), via del Coordinatore, nominate all'utente con le
+  foto. Foto nel simulatore in chiaro e in scuro, prima e dopo, su un banco
+  di prova provvisorio con una gara finta (54 min a piedi, 2 h 14 in volo),
+  un volo semplice e la pagina del volo con un mese e quattro migliori
+  finti (`out/TASK-523-g4/G4-{pagina-volo,fine-gara,fine-volo}-scuro-chiaro.jpg`
+  nel checkout principale). Durante le foto la card della gara, che aveva il
+  fondo del foglio, ha preso un bordo sottile e «Flight analysis» il fondo
+  rialzato. «Approvi l'aspetto del volo in indaco nelle foto di G4?» →
+  «Sì, approvo». Il vento in quota non c'era nel banco (senza rete); la
+  cascata, il numero che conta e l'anello che si riempie verificati solo
+  nei test. Provato su un solo modello di iPhone.

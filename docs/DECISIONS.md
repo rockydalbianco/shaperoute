@@ -664,6 +664,7 @@ lasciando le righe d'indice.
 - ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa per fondo, scialpinismo e alpinismo: icone dei tab, «Oggi» sull'ultimo anno, la stagione in «Uscite», l'interruttore `OUTINGS_ON` in una riga a sé
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
+- ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
 
 ## Voci nuove
 
@@ -740,6 +741,71 @@ chiuse e le forme a pezzi restano senza segno. Le parole del catalogo con
 R, B, D hanno i punti salvati nei semi: restano di TASK-521. Una prossima
 `pen` nuova deve prendere un segno nuovo («+L4») e lasciare «+L3» alle
 parole che hanno solo lettere di ADR-0418 e di questa voce.
+
+## ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto
+
+**Stato**: Attiva · 2026-12-02 · TASK-533 parte A (#1858, `a78b3f91`),
+deciso dall'agente su delega dell'utente; lista dei file e migrazione
+`0095` dal Coordinatore.
+
+**Contesto**: l'utente ha scelto i quattro sport insieme, registrati senza
+forma (ADR-0428) e ha scritto «Avvia la parte A». La parte A è il solo
+server, sulla strada dell'alpinismo (ADR-0373): il contratto e l'app
+arrivano con la parte B.
+
+**Decisione**:
+
+1. **Quattro attività registrate senza forma, con la traccia**: `sailing`,
+   `windsurfing`, `kitesurfing`, `surfing`, ognuna un file di
+   `shaperoute_api/sports/`, `record_only=True`, senza zone e senza record
+   sul server (`SportBests`): i record di «Today» si calcoleranno dalle
+   uscite. Nell'ordine di `RunActivity` stanno dopo `alpinism` e prima di
+   `gym`. La vela resta registrata finché la parte G non la fa disegnare.
+2. **Valori tecnici**: Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`
+   (esistono con questi nomi negli elenchi `SportType` e `ActivityType`,
+   letti il 2026-12-02); il `<type>` del GPX è il nome dell'attività.
+   L'utente li può cambiare: una riga per file.
+3. **Il server li ha prima del contratto**: i test che tengono l'API alle
+   liste di `shared-types` le leggono attraverso `in_the_contract`
+   (`SERVER_FIRST` in `test_sport_registry_api.py`). Nessuna app dice quei
+   nomi in `X-MuW-Reads`, quindi nessuna li riceve.
+4. **La migrazione `0095_water_sports` allarga due vincoli**,
+   `runs_activity_check` e `group_runs_activity_check`, rileggendoli come
+   la `0076` e la `0090`. Dalla `0090` un'uscita di gruppo senza percorso è
+   di qualunque sport registrato all'aperto (`group_runs.OUTING_SPORTS`), e
+   la `0090` chiede alla migrazione di ogni sport nuovo di allargare anche
+   quel vincolo. `runs_track_check`, `favorites` e `run_bests` restano
+   com'erano.
+5. **Gruppi, uscite di gruppo e attrezzatura li prendono da soli**:
+   `groups.SPORTS`, `group_runs.OUTING_SPORTS` e `gear.ACTIVITIES` sono il
+   Literal `RunActivity`. Nessun file di quei moduli è toccato; le app di
+   oggi non mandano quei nomi, quindi niente si vede prima della parte B.
+
+**Alternative scartate**:
+
+- *Allargare solo `runs_activity_check`* (come diceva la nota di avvio,
+  scritta sul modello della `0076`): un'uscita di gruppo di vela passerebbe
+  l'API e sarebbe rifiutata dal database, e
+  `test_group_outings.py::test_the_database_takes_every_sport_of_an_outing`
+  fallirebbe.
+- *Tenere i quattro fuori dalle uscite di gruppo fino alla parte B*: una
+  riga in `group_runs.py`, file del filone Gruppi fuori dalla lista, da
+  togliere di nuovo dopo. Il Coordinatore ha scelto di no.
+- *Contratto e server insieme*: la parte B porta `shared-types` e i
+  profili dell'app in una volta, come per l'alpinismo.
+
+**Conseguenze**:
+
+- **I nomi delle quattro attività non si cambiano più** una volta che la
+  `0095` è sul server.
+- La parte B toglie `SERVER_FIRST` e `in_the_contract` dal file del
+  registro e dai dieci test che lo importano.
+- La `0095` non riscrive tabelle: convalida i vincoli rileggendo
+  `activity`, con `runs` e `group_runs` bloccate per quel tempo. Su righe
+  finte, in locale: 0,22 s a 10 000 corse, 0,34 s a 100 000, 4,2 s a un
+  milione (`tasks/TASK-533.md`, «Parte A — dove siamo»).
+- Ogni sport registrato all'aperto che arriva dopo allarga anche lui i due
+  vincoli.
 
 ## ADR-0367 — Il calcolo anticipato in Crea
 

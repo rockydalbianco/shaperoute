@@ -5,6 +5,7 @@ import { showSavedLogo } from "../intro/SavedLogo";
 import type { Exercise } from "../stretch/exercises";
 import type { RoutineKey } from "../stretch/routines";
 import { StretchScreen } from "../stretch/StretchScreen";
+import { noteCourseDay } from "../yoga/courseProgress";
 import { chosenRoutine } from "./stretchChoice";
 import { useStretchOutbox } from "./useStretchOutbox";
 
@@ -84,6 +85,11 @@ export function StretchSessionHost({ fetchFn }: { fetchFn?: typeof fetch } = {})
         const kept = save(done, "routine" in session ? undefined : session.activity);
         if (kept === "kept") {
           showSavedLogo();
+        }
+        // A day of a yoga course is done with a pose held to its end, signed
+        // in or not (TASK-531 part C).
+        if (kept !== "nothing" && !("routine" in session)) {
+          noteCourseDay(session.category);
         }
       }}
       onLeave={() => setSession(null)}

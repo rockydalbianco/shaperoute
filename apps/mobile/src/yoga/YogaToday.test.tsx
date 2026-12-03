@@ -11,6 +11,11 @@ import { YogaToday } from "./YogaToday";
 // approved on 2026-12-02): this week, the practice suggested, the last
 // session.
 
+// The practice's page has its own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));

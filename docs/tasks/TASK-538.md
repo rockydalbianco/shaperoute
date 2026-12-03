@@ -1,0 +1,197 @@
+# TASK-538 — Alimentazione e condivisione (gruppo E della scansione del 2026-12-03)
+
+**Stato**: In corso · parte 0: task file scritto il 2026-12-04; scelte
+1–3 da fare all'utente, poi la lista dei file a fork 3
+**Fase**: 5 · **Filone**: piccola corsia
+**Branch**: parte 0 `docs/TASK-538-part-0` (senza PR, la raccoglie fork 3);
+poi una PR per parte
+**ADR**: nessuna per ora (si appoggia ad ADR-0397 e ADR-0425); se serve, il
+numero lo dà il Coordinatore (prossima libera ADR-0437)
+**Dipende da**: TASK-489 (Alimentazione, ADR-0397), TASK-529 (editor di
+condivisione, ADR-0425), TASK-546 (post dall'editor al Feed)
+**Si incrocia con**: TASK-540 B2/E1/E2 (`DiaryView`, `OwnBalance`,
+`WeightPage`, `NutritionWelcome`, `TargetSheet`, `AddToFeed`), TASK-545
+(N1: la parte Apple Health di O16), TASK-541 (accessibilità)
+
+## Obiettivo
+
+Dalla scansione del 2026-12-03 (`out/prova-app-2026-12-03/PROPOSTE.md`,
+sezione D per O16 e O17, sezione U per U3; rapporto completo in
+`lettura/alimentazione-condivisione.md`, punti 1–6 e 11): la pagina Peso e
+il Diario senza lavoro sprecato, l'editor di condivisione che non lavora
+due volte, e le calorie sempre con la loro unità. Solo app (OTA).
+
+## Controllo dei doppioni (2026-12-04, su `main` e1745cfd)
+
+- **TASK-489** M3a–M3c (foto del cibo, `nutrition/photo/`) non tocca
+  energia dei giorni, pagina Peso né unità del Diario: nessun doppione.
+- **TASK-529** B4 (#1880) apre già l'editor dalla «Photo with track» del
+  Feed (era il punto 7 del rapporto, fuori da questo task comunque).
+  Nessuna delle correzioni di O17 è stata fatta: anteprima viva durante la
+  creazione (`SharePost.tsx:419-426,471-472`), `useTogether` all'apertura
+  (`:226`), `setStickers`/`setPlace` a ogni movimento (`:505,534`), `source`
+  base64 ricreato (`:488`), base64 a mano (`videoFile.ts:22-44`,
+  `videoCharacter.ts:149`).
+- **TASK-546** (post al Feed dall'editor) aggiunge un'uscita, non tocca
+  anteprima, trascinamento né «Together».
+- Tutti i riferimenti di O16 sono ancora veri: `new Date()` a ogni render
+  (`DiaryView.tsx:121`, `OwnBalance.tsx:102`), memo con `at` in ms
+  (`useDayEnergy.ts:64-81`), filtro di tutte le attività per giorno
+  (`activityEnergy.ts:121-130`), pagine da 20 senza `limit`
+  (`api/activities.ts:329-342`), pesate non virtualizzate
+  (`WeightPage.tsx:241`).
+
+## Punti, uno per uno
+
+### O16 (parte app) — Diario e pagina Peso
+
+- **Problema**: il memo dell'energia dei giorni non serve mai (riceve un
+  momento nuovo a ogni render) e ogni giorno filtra tutta la lista delle
+  attività; la pagina Peso calcola ogni giorno dal primo peso e chiede le
+  attività a pagine da 20 in serie: 3–6 s stimati per un anno. «Tutte le
+  pesate» monta una riga per pesata.
+- **Dove**: `nutrition/useDayEnergy.ts:40-81`, `nutrition/activityEnergy.ts:121-130,261`,
+  `nutrition/weightPeriod.ts:35-39`, `activities/useActivities.ts:169`,
+  `api/activities.ts:329-342`, `nutrition/WeightPage.tsx:236-253`.
+- **Correzione proposta**:
+  1. il memo di `useDaysEnergy` usa il **minuto** (`floor(ms / 60 000)`),
+     non i millisecondi: stabile senza toccare `DiaryView` e `OwnBalance`
+     (che sono di TASK-540 B2). L'energia a riposo «fino a adesso» si
+     aggiorna al minuto come prima, al render successivo;
+  2. un indice per giorno (`Map<LocalDay, Activity[]>`) calcolato una
+     volta per lista, letto da `dayEnergy`: da giorni × attività a
+     attività + giorni;
+  3. quando il Diario o la pagina Peso hanno bisogno di giorni vecchi,
+     pagine da 50 (il massimo del server, `activities.py:113`) con un
+     `limit` facoltativo in `fetchActivities` e in `loadMore`; la lista
+     «Le mie attività» resta a 20. Il calendario mensile
+     (`api/activityCalendar.ts`, 12 richieste parallele per un anno) si
+     usa solo se la parte A verifica che dia tutto ciò che serve a
+     `hubActivityKcal` (vasche comprese); altrimenti restano le pagine da
+     50 (deciso dall'agente su delega dell'utente);
+  4. «Tutte le pesate»: le ultime 30, poi «Mostra altro» (testo che c'è
+     già, `"Show more"`) ne aggiunge 30 — vedi scelta 2.
+- **Fuori**: la parte Apple Health (`useHealthEnergy.ts:136-142`, una query
+  per intervallo e un solo aggiornamento di stato) va con la build nativa
+  della TASK-489 nella TASK-545 (N1), come da scansione.
+
+### O17 — Editor di condivisione
+
+- **Problema**: mentre si crea il video l'anteprima continua a girare a
+  ~30 fps con la sua mappa WebGL accanto a quella che codifica (la prova a
+  vuoto del 3D misura un telefono occupato); trascinare un'emoji o la
+  traccia sulla foto ridisegna tutto l'editor a ogni movimento, con
+  centinaia di segmenti e la foto ricostruita come stringa base64;
+  «Together» (la richiesta più pesante) parte a ogni apertura anche per un
+  poster; base64 a mano carattere per carattere.
+- **Dove**: `share/SharePost.tsx:226,419-426,471-472,488,505,534`,
+  `share/VideoPreview.tsx:123,137-139`, `share/videoPage.ts:1549-1597`,
+  `share/PostImage.tsx:161,243`, `share/editor/TrackPlacement.tsx:106,115`,
+  `share/TrackPhoto.tsx:69-72,99,105`, `share/useTogether.ts:32-59`,
+  `share/videoFile.ts:22-44`, `share/videoCharacter.ts:148-160`,
+  `share/myImage.ts:189,215`.
+- **Correzione proposta**:
+  1. anteprima in pausa mentre si crea il video (`paused` a
+     `VideoPreview`, che ferma il `tick` della pagina e i messaggi `time`)
+     — vedi scelta 3;
+  2. segmenti in un componente `memo` che dipende solo da segmenti, colore
+     e spessore; spostamento locale durante il trascinamento e stato
+     dell'editor scritto al rilascio; `source` della foto memorizzato;
+  3. «Together» chiesto solo quando si apre il formato «Video», tenuto in
+     memoria per `drawingId`;
+  4. base64 con una tabella `Uint8Array` (o `atob` se Hermes lo dà),
+     modello dell'animale in base64 tenuto in memoria, GIF decodificata
+     una volta sola.
+- **Misura prima/dopo** (parte D1): tempo di «Making the video…» e modo
+  scelto (`done.mode`) su un 3D, nel simulatore col turno del Coordinatore.
+
+### U3 — Calorie senza unità
+
+- **Problema**: le righe dei cibi dicono «78 kcal», ma i numeri accanto
+  agli anelli del Diario no («78 · 757 · −679»), né l'obiettivo («Il mio
+  obiettivo del giorno 2000 (scritto da te)») né «Restano»; l'esempio
+  dell'introduzione «Mangiate 1850 · Consumate (stima) 2300» non dice
+  quale anello è quale; il campo dell'obiettivo non ha «kcal» accanto.
+  Schermate `out/prova-app-2026-12-03/shots/s19`, `s20`, `s21`, `s23`.
+- **Dove**: `nutrition/DiaryView.tsx:212-275` (`Figure`, `CountUp`, riga
+  dell'obiettivo), `nutrition/NutritionWelcome.tsx:76-84`,
+  `nutrition/TargetSheet.tsx:59-70`, `nutrition/OwnBalance.tsx:150-156`.
+- **Correzione proposta**: vedi scelta 1. «kcal» è già scritta così in
+  tutte e cinque le lingue (`MealCard.tsx:48`): nessuna chiave i18n nuova.
+
+## Scelte dell'utente (parte 0)
+
+Una per volta, ognuna con la proposta (2026-12-04).
+
+1. **U3 — dove va «kcal»**. Proposta: una «kcal» piccola e grigia accanto
+   a ogni numero di energia del Diario (Mangiate, Consumate, Bilancio,
+   obiettivo, Restano) e anche nelle etichette di VoiceOver; nell'esempio
+   dell'introduzione i due puntini colorati del Diario davanti a
+   «Mangiate» e «Consumate (stima)» più «kcal»; «kcal» accanto al campo
+   dell'obiettivo; nella tabella del Profilo una sola «kcal» sopra le
+   colonne. Nessun testo tradotto cambia. → da chiedere
+2. **O16 — «Tutte le pesate»**. Proposta: le ultime 30, poi «Mostra
+   altro» ne aggiunge 30 (testo già esistente). → da chiedere
+3. **O17 — l'anteprima mentre si crea il video**. Proposta: si ferma
+   sull'immagine in cui è, con la barra «Making the video… %» come oggi;
+   riparte quando il video è pronto o annullato. → da chiedere
+
+Le altre correzioni (memo, indice, pagine da 50, «Together» solo per il
+video, trascinamento salvato al rilascio, base64) non cambiano ciò che
+l'utente vede: decise dall'agente su delega dell'utente.
+
+## Parti e lista dei file (da approvare da fork 3)
+
+`m/` = `apps/mobile/src/`. Ogni file si porta dietro il suo test accanto,
+quando c'è. Nessun file i18n, nessuna migrazione, nessun server.
+
+- **A — O16, i conti** (nessun file di TASK-540)
+  - `m/nutrition/useDayEnergy.ts`, `m/nutrition/activityEnergy.ts`,
+    `m/nutrition/activityEnergy.test.ts`, `m/nutrition/weightPeriod.ts`,
+    nuovo `m/nutrition/useDayEnergy.test.ts` (se non basta quello del
+    Diario), `m/activities/useActivities.ts`, `m/activities/activitiesDoor.ts`,
+    `m/api/activities.ts` e i loro test
+- **B — O16, «Tutte le pesate»** (dopo il merge di 540 B2 ed E2:
+  `WeightPage.tsx` è loro)
+  - `m/nutrition/WeightPage.tsx`, `m/nutrition/WeightPage.test.tsx`
+- **C — U3, «kcal»** (dopo il merge di 540 B2, E1 ed E2)
+  - `m/nutrition/DiaryView.tsx`, `m/nutrition/NutritionWelcome.tsx`,
+    `m/nutrition/TargetSheet.tsx`, `m/nutrition/OwnBalance.tsx` e i loro
+    test (`DiaryView.test.tsx`, `NutritionWelcome.test.tsx`,
+    `TargetSheet.test.tsx`, `OwnBalance.test.tsx`)
+- **D1 — O17, il video** (nessun file di altri task il 2026-12-04)
+  - `m/share/SharePost.tsx`, `m/share/VideoPreview.tsx`,
+    `m/share/videoPage.ts`, `m/share/useTogether.ts`, `m/share/videoFile.ts`,
+    `m/share/videoCharacter.ts`, `m/share/videoActor.ts`, `m/share/myImage.ts`
+    e i loro test (`SharePost*.test.tsx`, `videoCharacter.test.ts`, …)
+- **D2 — O17, il trascinamento** (dopo D1: stesso `SharePost.tsx`)
+  - `m/share/SharePost.tsx`, `m/share/PostImage.tsx`,
+    `m/share/TrackPhoto.tsx`, `m/share/editor/TrackPlacement.tsx` e i loro
+    test
+
+Ordine proposto: A → D1 → D2 → B → C (B e C quando 540 libera i file).
+Nessun codice prima che fork 3 approvi la lista dei file.
+
+## Criteri di accettazione
+
+- [ ] Con un anno di attività finte, `useDaysEnergy` su 365 giorni non
+      ricalcola se cambia solo il render (test) e `dayEnergy` non scorre
+      la lista per giorno (test sull'indice).
+- [ ] Il Diario e la pagina Peso chiedono pagine da 50; «Le mie attività»
+      resta a 20 (test).
+- [ ] «Tutte le pesate» mostra al più 30 righe e «Mostra altro» (test).
+- [ ] Ogni numero di energia del Diario e l'esempio dell'introduzione
+      hanno «kcal», anche per VoiceOver (test).
+- [ ] Durante la creazione del video l'anteprima non manda `time` (test);
+      «Together» non viene chiesto per un poster (test); trascinare non
+      cambia lo stato dell'editor prima del rilascio (test).
+- [ ] Base64: stessi byte di prima su campioni (test), tempo misurato su
+      un pezzo da 9 MB prima/dopo, scritto qui.
+- [ ] Test toccati verdi e `tsc` pulito in locale; il resto in CI.
+
+## Stato
+
+- 2026-12-04 — parte 0 aperta in una sessione nuova (la prima,
+  local_c2ac8a43, è stata archiviata prima di cominciare). Nessuna PR,
+  branch o worktree della 538. Doppioni con 489, 529, 546 controllati:
+  nessuno. Scelte 1–3 da fare all'utente, una per volta.

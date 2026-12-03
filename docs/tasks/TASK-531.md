@@ -218,9 +218,13 @@ quattro PR; il dettaglio in «Parte B — dove siamo»):
   `sports/__init__.py`, `activities.py`, `reads.py`,
   `stretch_sessions.py`; i test che tengono le liste
   (`test_sport_registry_api.py`, `test_stretching_api.py`,
-  `test_water_sports_api.py`, `test_walking_api.py`, e gli «sport arrivati
+  `test_water_sports_api.py`, `test_walking_api.py`, gli «sport arrivati
   dopo» di `test_alpinism_api.py`, `test_paragliding_api.py`,
-  `test_ski_touring_api.py`, `test_wheelchair_api.py`);
+  `test_ski_touring_api.py`, `test_wheelchair_api.py`, e, dopo la merge di
+  #1877, `in_the_contract` per il solo yoga in quei quattro e in
+  `test_gravel_mtb_api.py`, `test_inline_skating_api.py`,
+  `test_snowshoeing_api.py`, `test_reads.py`, `test_record_only.py`: la B2
+  lo toglie);
   `docs/DATABASE.md`, `docs/API.md`;
   `apps/mobile/assets/engine/engine.zip` per ultimo.
 - **B2, contratto e registro dell'app, Yoga spento**:

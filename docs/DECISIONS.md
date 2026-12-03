@@ -1130,6 +1130,22 @@ dall'agente su delega**, col via del Coordinatore:
   freni di M2b il server può tenerla fino a 63.
 - **In spagnolo «Remove photo» resta «Quitar foto»**, il testo già in uso
   altrove, non uno nuovo per questa pagina.
+- **I colori, dopo la seconda richiesta dell'utente** («rendile più
+  aesthetic e colorate anche i tasti», 2026-12-03). Il colore della
+  funzione è `food`, il verde di ciò che si è mangiato, lo stesso
+  dell'anello del diario: nessun token nuovo. Tasti secondari, tasto
+  d'ingresso e riquadri sono il suo velo al 12 % sopra la card
+  (`tintOver`, come le card delle sezioni di ADR-0417) col verde come
+  bordo; le parole sul velo sono verdi solo dove si leggono come parole
+  (`inkOn`), altrimenti del colore del testo. Il giallo resta l'unica
+  azione principale di ogni passo; `error` per ciò che toglie un cibo,
+  `warning` per il riquadro di una lettura andata male. Mai il colore come
+  unico segno: ogni tasto ha la sua parola. Tutto in un file
+  (`nutrition/photo/photoStyles.ts`), con un test dei contrasti in ogni
+  tono e a ogni passo di luminosità. La fotocamera accanto al titolo e nel
+  tasto è un'emoji, come i segni dei pasti: l'app non ha icone
+  vettoriali, e nessuna dipendenza nuova. «Add food» nella card resta il
+  collegamento sottolineato di sempre: è del diario, non della funzione.
 
 **Aggiunta di M2b (2026-12-03, PR #1891)**: i freni dopo la misura,
 decisi dall'agente su delega dell'utente, valori approvati dal

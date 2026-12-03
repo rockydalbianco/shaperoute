@@ -1645,8 +1645,21 @@ turno) per il tasto «Log in».
   3. il tasto principale è colorato: «Choose a photo», «Check the list»,
      «Add to diary». La spiegazione di dove va la foto resta a ogni foto.
 - **Seconde foto** mandate all'utente il 2026-12-03, in
-  `out/TASK-489/m3b/foto-semplici/` (dieci, in italiano). La merge è del
-  Coordinatore, col sì dell'utente sulle foto.
+  `out/TASK-489/m3b/foto-semplici/` (dieci, in italiano).
+- **Seconda richiesta dell'utente**, sulle seconde foto, parole sue:
+  **«rendile più aesthetic e colorate anche i tasti»**. Fatto nella stessa
+  PR, senza testi nuovi e coi soli colori di `tokens.ts`: il verde di ciò
+  che si è mangiato (`food`) è il colore della funzione. «Add from a
+  photo» è un tasto verde con la fotocamera; i tasti secondari («Cancel»,
+  «Back», «Search for a food») sono verdi, quello principale di ogni passo
+  resta giallo («Choose a photo», «Check the list», «Add to diary», e ora
+  anche «Save», «Try again», «Log in»), «Remove» è rosso; la riga della
+  lettura nel pasto e le note della lista stanno in un riquadro verde
+  (color avviso se la lettura è andata male), con la rotella d'attesa
+  verde; calorie e totale della lista in verde; la foto ha il bordo verde.
+- **Terze foto** mandate all'utente il 2026-12-03, in
+  `out/TASK-489/m3b/foto-colorate/` (dieci, in italiano). La merge è del
+  Coordinatore, col sì dell'utente su queste foto.
 - **Cosa c'è**: il passo «Add from a photo» (`FoodPhotoStep`), la riga
   della lettura e le foto tenute nel pasto (`MealPhotoParts`, `MealPhoto`),
   la lista da correggere (`FoodPhotoResult`), il paragrafo in «How we

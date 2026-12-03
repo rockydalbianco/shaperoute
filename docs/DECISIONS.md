@@ -738,6 +738,20 @@ termini per gli allievi (l'utente con un legale). Non verificato il
 2026-12-03: la tabella delle commissioni di Google per l'Europa, lo stato
 «trader» per chi vende, come gli store danno i rimborsi.
 
+**Aggiunta, parte A (2026-12-03, deciso dall'agente su delega
+dell'utente)**: il server delle lezioni di prova (migrazione `0098`,
+`yoga_classes.py`, il comando `yoga_teachers.py`). Spento senza
+interruttore: pubblica solo chi ha una riga in `yoga_teachers`, scritta a
+mano col sì dell'utente. Una lezione è dell'account (`teacher_id` su
+`users`): spegnere un insegnante annulla solo le lezioni non cominciate.
+Il link (solo `https://`, ricontrollato dal database) esce in un campo
+solo, a chi ha prenotato e all'insegnante, da 15 minuti prima alla fine,
+mai prima, nemmeno all'insegnante. L'ultimo posto: la riga della lezione
+bloccata mentre si contano le prenotazioni, `409` a chi arriva secondo.
+`403` a chi non è insegnante, `404` sulla lezione di un altro; i blocchi
+nascondono lezione e persona. Nessun controllo dell'età (nessuna data di
+nascita). Dettagli in `tasks/TASK-548.md`, «Parte A».
+
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
 **Stato**: Attiva · 2026-12-02 · TASK-526 parte A. Deciso dall'agente su

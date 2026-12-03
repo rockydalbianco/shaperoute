@@ -1663,6 +1663,38 @@ Coordinatore). **Una sessione di yoga**:
   con un vincolo su `runs`, è misurata in `tasks/TASK-533.md`). Test in
   `test_yoga_api.py`.
 
+Migrazione `0098_yoga_classes.sql` (TASK-548 parte A, ADR-0432; numero del
+Coordinatore). **Le lezioni di yoga degli insegnanti**, per ora solo di
+prova, gratuite (`API.md` «Yoga classes»):
+
+- `yoga_teachers`: `user_id` (chiave, `users` `ON DELETE CASCADE`),
+  `verified_at` (il giorno in cui chi gestisce MuW ha guardato i documenti
+  dell'insegnante, per e-mail), `about` (due righe, 1–300, `NULL` senza).
+  **La riga c'è = l'account può pubblicare.** La scrive solo il comando a
+  mano `python -m shaperoute_api.yoga_teachers`, col sì dell'utente.
+  Documento d'identità, attestato e assicurazione **non** stanno da nessuna
+  parte: solo la data (scelta 7 dell'utente).
+- `yoga_classes`: `id` (uuid), `teacher_id` (`users` `ON DELETE CASCADE`:
+  la lezione è dell'account, non della riga di `yoga_teachers`, così un
+  insegnante spento tiene lo storico), `title` 1–80, `about` 1–300 o
+  `NULL`, `starts_at` (`timestamptz`), `minutes` 15–180, `level`
+  (`gentle`, `moderate`, `intense`), `language` (`en`, `de`, `it`, `es`,
+  `fr`), `seats` 1–50, `link` (`CHECK (link LIKE 'https://%')`, al più
+  500), `created_at`, `updated_at`, `cancelled_at` (`NULL` finché tiene).
+  Indici: le non annullate per `starts_at` (l'elenco), e `(teacher_id,
+  starts_at)` (le sue).
+- `yoga_class_bookings`: `class_id` (`ON DELETE CASCADE`), `user_id`
+  (`ON DELETE CASCADE`), `created_at`; chiave (`class_id`, `user_id`):
+  un posto per account. Indice su `user_id` («Today»).
+- Nessuna colonna di prezzo, credito o pagamento: arrivano con la parte E,
+  in una migrazione sua.
+- Il posto: la prenotazione blocca la riga della lezione (`FOR UPDATE`)
+  prima di contare le prenotazioni, così due richieste insieme per
+  l'ultimo posto ne prendono uno (`409` all'altra).
+- Tre tabelle nuove e vuote: nessuna riga esistente toccata, nessun
+  blocco su tabelle in uso. Test in `test_yoga_classes.py` e
+  `test_yoga_teachers.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

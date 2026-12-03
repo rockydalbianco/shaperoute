@@ -5593,6 +5593,111 @@ del gruppo arrivano con la parte C.
 - **Un'API precedente** non ha questi endpoint (`404 http_error`): l'app
   non mostra i gruppi.
 
+### Yoga classes (TASK-548 parte A, ADR-0432)
+
+Le lezioni di yoga dal vivo tenute da insegnanti approvati, per ora solo
+**lezioni di prova gratuite**: niente prezzo, niente pagamento, niente
+push, nessuna registrazione, nessuna lezione che si ripete. Il codice è in
+`yoga_classes.py`, il comando a mano in `yoga_teachers.py`, le tabelle
+nella migrazione `0098` (`DATABASE.md`). Tutti gli endpoint vogliono il
+token: senza, `401 not_signed_in`; senza database, `503
+accounts_unavailable`. Tipi in `shared-types` con la parte B: finché l'app
+non li chiama (prima della parte D) gli endpoint non servono a nessuno.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /yoga-classes` | le lezioni non finite e non annullate, la più vicina prima, al più 100 | `200` `{ classes }` |
+| `GET /yoga-classes/{id}` | una lezione | `200` lezione |
+| `POST /yoga-classes` | un insegnante crea una lezione | `201` lezione |
+| `PUT /yoga-classes/{id}` | l'insegnante la cambia, tutta, prima dell'inizio | `200` lezione |
+| `DELETE /yoga-classes/{id}` | l'insegnante la annulla, prima dell'inizio; due volte è una | `204` |
+| `PUT /yoga-classes/{id}/booking` | «Book»: prenota un posto; due volte è una | `204` |
+| `DELETE /yoga-classes/{id}/booking` | «Cancel booking»: libera il posto | `204` |
+| `GET /yoga-classes/{id}/bookings` | l'insegnante legge chi ha prenotato | `200` `{ people, total }` |
+| `GET /me/yoga-classes` | le prenotate non finite (anche annullate) e quelle che tengo | `200` `{ booked, teaching }` |
+| `GET /me/yoga-teacher` | se chi chiede può pubblicare | `200` `{ teacher, about }` |
+
+- **Spento senza interruttore**: può pubblicare solo un account con una
+  riga in `yoga_teachers`, scritta solo a mano col comando (sotto). Finché
+  la tabella è vuota nessuno pubblica, l'elenco è vuoto, e l'app non
+  chiama questi endpoint prima della parte D. Nessuna variabile
+  d'ambiente.
+- **Solo l'insegnante, solo le sue**: chi non è in `yoga_teachers` riceve
+  `403 http_error` «Only a yoga teacher approved by MuW publishes
+  classes.» su `POST`, `PUT` e `DELETE`; un insegnante su una lezione di
+  un altro riceve `404 http_error` «No yoga class with this id.», come per
+  un id che non c'è. Un insegnante spento non cambia né annulla più
+  nemmeno le sue.
+- **Il corpo di `POST`**: `title` 1–80 caratteri su una riga, `about` al
+  più 300 con gli a capo (vuoto è `null`), `starts_at` con il suo fuso, da
+  30 minuti a 60 giorni da adesso, `minutes` 15–180, `level` `gentle`,
+  `moderate` o `intense`, `language` una delle cinque lingue dell'app
+  (`en`, `de`, `it`, `es`, `fr`), `seats` 1–50 (1 per una lezione a uno),
+  `link` il link della videochiamata dell'insegnante. Un campo in più
+  (`price`, …) è `422`. Titolo e descrizione passano dal filtro dei
+  commenti negativi (`422 comment_rejected`). **Al più 20 lezioni non
+  finite e non annullate per insegnante.**
+- **Il link**: solo `https://` in minuscolo, con un host, senza spazi né
+  caratteri di controllo, al più 500 caratteri; altrimenti `422` «The link
+  to the video call starts with https:// and is 500 characters at most,
+  without spaces.». Anche il database rifiuta un link che non comincia
+  con `https://`.
+- **Quando esce il link**: il campo `link` della lezione è pieno solo per
+  chi ha prenotato e per l'insegnante, e solo da 15 minuti prima
+  dell'inizio (`link_opens_at`) alla fine (`starts_at` + `minutes`), e mai
+  per una lezione annullata. In ogni altro caso è `null`, in ogni risposta
+  (elenco, lezione, `/me/yoga-classes`), anche quella di chi l'ha appena
+  scritto. Chi disdice il posto lo perde subito.
+- **Il `PUT`** riscrive tutta la lezione prima dell'inizio (dopo, `422`
+  «The class has started: it cannot change any more.»); il `link` lasciato
+  fuori resta quello salvato, `about` lasciato fuori si toglie; i posti mai
+  meno di chi ha già prenotato (`422` «The seats cannot be fewer than who
+  booked already.»); un orario nuovo da 30 minuti a 60 giorni da adesso,
+  lo stesso orario non si ricontrolla. Una lezione annullata non cambia
+  più (`422` «The class was cancelled.»).
+- **I posti**: prenotare una lezione piena dà `409 http_error` «The class
+  is full.», anche con due richieste insieme per l'ultimo posto (la riga
+  della lezione è bloccata mentre si contano le prenotazioni). Chi ha già
+  il posto lo tiene (`204`). Non si prenota una lezione annullata (`422`)
+  né una cominciata (`422` «The class has started: it cannot be booked any
+  more.»); l'insegnante non prenota la sua (`422` «The teacher holds the
+  class and books no seat.»). Nelle lezioni di prova la disdetta libera
+  solo il posto: nessun credito.
+- **La lezione** (risposta): `id`, `title`, `about`, `starts_at` (in UTC,
+  il fuso lo mette l'app), `minutes`, `level`, `language`, `seats`,
+  `booked`, `seats_left`, `status` (`upcoming` fino all'inizio, `live` fino
+  alla fine, poi `over`; `cancelled` sempre, se annullata), `teacher`
+  (`public_id`, `username`, `photo`, `about`: le due righe
+  dell'insegnante), `i_booked`, `mine` (chi chiede è l'insegnante),
+  `link_opens_at` (in UTC), `link`.
+- **Chi vede una lezione**: l'insegnante sempre; gli altri se nessun
+  blocco sta fra loro e l'insegnante, nei due sensi, e l'insegnante non è
+  nascosto (`follows.apart_sql`); altrimenti `404` come per un id che non
+  c'è, anche per prenotare.
+- **Chi ha prenotato** (`…/bookings`, solo l'insegnante): **solo nome e
+  foto del profilo** (`public_id`, `username`, `photo`), nell'ordine in cui
+  hanno prenotato, mai e-mail o telefono; chi è lontano dall'insegnante
+  per un blocco è lasciato fuori.
+- **«Adults only»** è una riga dell'app: un account non ha la data di
+  nascita, quindi il server non controlla niente.
+- **`DELETE /me`**: la riga di insegnante, le sue lezioni e le loro
+  prenotazioni, e le prenotazioni dell'account, se ne vanno con lui
+  (`ON DELETE CASCADE`). Nessun avviso.
+- **Il comando a mano** (sul server, nel passo del Coordinatore, col sì
+  dell'utente per ogni insegnante):
+  `python -m shaperoute_api.yoga_teachers list` (solo lettura: nome, giorno
+  della verifica, lezioni da tenere; mai l'e-mail);
+  `… on USERNAME [--about TESTO] [--verified-on AAAA-MM-GG]` accende
+  l'account (il giorno di default è oggi, mai dopo oggi; ripetuto lascia il
+  giorno com'era e cambia solo quello che gli si dà; `--about ""` toglie le
+  due righe); `… off USERNAME` lo spegne e annulla le sue lezioni non
+  ancora cominciate (quelle tenute restano). Ogni comando si può lanciare
+  due volte. Esce con `1` per un account che non c'è o un dato sbagliato,
+  senza scrivere niente; con `2` senza `SHAPEROUTE_DATABASE_URL`.
+  Documento, attestato e assicurazione dell'insegnante non si salvano mai:
+  resta solo il giorno della verifica.
+- **Un'API precedente** non ha questi endpoint (`404 http_error`).
+
 ### Feedback (TASK-308, ADR-0268)
 
 «Send feedback» in «Settings»: un iscritto scrive a chi gestisce MuW

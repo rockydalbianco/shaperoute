@@ -75,30 +75,32 @@ const WATER: readonly {
   },
 ];
 
-test("the four come after the swim, «Soon», recorded without a shape", () => {
+test("the four come after the swim, on together, recorded without a shape", () => {
   const swim = ALL_SPORTS.findIndex((option) => option.id === "swim");
   expect(ALL_SPORTS.slice(swim + 1, swim + 5)).toEqual(
     WATER.map(({ id, emoji, name }) => ({
       id,
       emoji,
       name,
-      ready: false,
+      ready: true,
       recordOnly: true,
     })),
   );
   for (const { id } of WATER) {
-    expect(canChoose(id, ALL_SPORTS)).toBe(false);
+    expect(canChoose(id, ALL_SPORTS)).toBe(true);
     expect(isRecordOnly(id)).toBe(true);
   }
 });
 
-test("a store build leaves them out until they are ready, the four together", () => {
+test("a store build has them, the four together, after the swim (part B3)", () => {
   const store = shownSports(ALL_SPORTS, true).map((option) => option.id);
-  const tried = shownSports(ALL_SPORTS, false);
+  const swim = store.indexOf("swim");
+  expect(store.slice(swim + 1, swim + 5)).toEqual(WATER.map(({ id }) => id));
+  // Expo Go and `preview` the same: none «Soon».
   for (const { id } of WATER) {
-    expect(store).not.toContain(id);
-    // Expo Go and `preview` show them with «Soon», not on.
-    expect(tried.find((option) => option.id === id)?.ready).toBe(false);
+    expect(
+      shownSports(ALL_SPORTS, false).find((option) => option.id === id)?.ready,
+    ).toBe(true);
   }
 });
 

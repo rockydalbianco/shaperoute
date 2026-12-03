@@ -274,7 +274,11 @@ dettaglio in «Parte C — parte 0»):
   di «Soon»), `yoga/YogaToday.tsx` («Your course»), coi loro test, dopo
   che la PR di TASK-548 B è in `main`; `stretch/StretchHome.tsx` e il suo
   test (i quattro corsi), dopo #1921 (TASK-540 A, che tocca i test della
-  home).
+  home); `yoga/CoursePage.tsx` e il suo test (il `CloseButton` della
+  TASK-540, aggiunto dal Coordinatore il 2026-12-04). Ordine del
+  Coordinatore: dopo #1927 e #1921. `StretchHome.tsx` lo tocca anche la
+  466 EB1 (una riga per `MyRoutines`): chi apre la PR per secondo unisce
+  `main` e tiene tutte e due le righe.
 
 **D**: `stretch/flows.ts` (nuovo), `stretch/StretchScreen.tsx`, il corso
 «Sun salutation» in `yoga/courses.ts`, i18n.

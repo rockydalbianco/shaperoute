@@ -142,7 +142,7 @@ fonte libera.
 
 1. La mappa della stagione e le giornate, come nella bozza 1 —
    **risposta il 2026-12-03**.
-2. I loghi: A, B o C.
+2. I loghi: A, B o C — **risposta il 2026-12-03**.
 3. Quali suggerimenti della scheda e della stagione entrano nella prima
    versione.
 4. Il download di `ski_areas.geojson` per misurare le località mancanti (o
@@ -162,6 +162,22 @@ fonte libera.
   miniature delle foto; le viste elenco, mese e tutte le stazioni;
   entrando in una giornata le foto in grande. I testi si approvano a parte
   (domanda 6).
+- 2026-12-03, domanda 2: «Icone dai siti» (la strada B), scelta
+  dell'utente dopo aver letto il rischio (marchi d'altri senza licenza,
+  regola 5.2 di Apple, il parere contrario del Coordinatore). Come si fa,
+  per tenere basso il rischio:
+  - l'icona è quella che il sito ufficiale della stazione dichiara per sé
+    (`apple-touch-icon`, poi l'icona del sito), dal `website` di
+    OpenSkiData; la prende il **server** una volta per import, la tiene in
+    copia sua, e l'app la legge solo dal server di MuW;
+  - piccola, accanto al nome, solo per dire quale stazione è: mai come
+    grafica dell'app, nelle immagini degli store o nei post condivisi;
+  - senza icona, troppo piccola o generica: il segno MuW (iniziali e
+    bandiera), che resta per tutte le altre;
+  - un interruttore per stazione sul server: a una richiesta della
+    stazione l'icona si toglie senza una versione nuova dell'app; un
+    interruttore generale le spegne tutte (se Apple le contesta);
+  - il passo sul server che le scarica è dell'utente, col suo sì.
 
 ## Le parti
 
@@ -196,3 +212,4 @@ PR aperta li tocca.
 - 2026-12-03: domanda 1 «Sì, così»; chiesta la domanda 2 (i loghi).
 - 2026-12-03: l'utente aggiunge après-ski (sì/no, bevande contate) e voto
   alla giornata: sezione 6 della proposta, domanda 7.
+- 2026-12-03: domanda 2 «Icone dai siti»; chiesta la domanda 3.

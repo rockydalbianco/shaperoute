@@ -29,6 +29,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { TakeoffSheet } from "./TakeoffSheet";
 import {
   buildTakeoffsMapPage,
@@ -224,15 +225,7 @@ function TakeoffsPage({
         style={[styles.top, { paddingTop: insets.top + space.sm }]}
         pointerEvents="box-none"
       >
-        <Pressable
-          style={styles.close}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Close")}
-          testID="takeoffs-close"
-        >
-          <Text style={styles.closeText}>✕</Text>
-        </Pressable>
+        <CloseButton onPress={onClose} testID="takeoffs-close" />
         <Text style={styles.title} accessibilityRole="header">
           {t("Takeoffs")}
         </Text>
@@ -295,18 +288,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.sm,
     paddingHorizontal: space.md,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: MIN_TAP_SIZE / 2,
-    backgroundColor: color.surface,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeText: {
-    color: color.text,
-    fontSize: fontSize.body,
   },
   title: {
     color: color.text,

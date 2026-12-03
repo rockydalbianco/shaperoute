@@ -1319,7 +1319,7 @@ anche dopo una corsa (richiesta dell'utente, solo registrata: compositore,
 Feed, server, privacy); le ricette dell'utente; le ricette di chef; la
 spesa online con un negozio (idea, niente di promesso nell'app).
 
-### M — Fotografa il cibo (richiesta del 2026-12-02; parte 0, misura M1, server M2 e conti dell'app M3a fatti: tutto spento, nessuna schermata)
+### M — Fotografa il cibo (richiesta del 2026-12-02; parte 0, misura M1, server M2 e conti dell'app M3a fatti; schermate M3b in #1884 e freni M2b in #1891: tutto spento)
 
 «Aggiungiamo anche la funzione Fotografa cibo e calcola le calorie», con
 «fai tu un algoritmo». Vedi ADR-0397, precisazione 10. Un
@@ -1608,7 +1608,8 @@ M3b schermate, agganci e testi, dopo la scelta dell'utente sull'attesa.
   Il modello non può restare caricato per sempre: proposta tecnica al
   Coordinatore (modello scaricato poco dopo l'ultima lettura, Ollama primo
   a cadere se la memoria finisce, una lettura non parte con poca memoria,
-  2 thread, lista tenuta 30 minuti). Non ancora decisa né scritta.
+  2 thread, lista tenuta 30 minuti). Approvata dal Coordinatore il
+  2026-12-03 e scritta in M2b (sotto).
 
 **Scelta dell'utente sull'attesa (2026-12-03, coi numeri davanti; parole
 sue: «C · Come B, più la notifica»)**. Gli è stato detto: 1–2 minuti a
@@ -1629,6 +1630,52 @@ notifica.
 - **Limite detto all'utente**: la lista si ritira riaprendo MuW, e il
   server la tiene per un tempo limitato (oggi 10 minuti, proposti 30).
 
+**Esito di M3b (2026-12-03; PR #1884, aggiunta alla precisazione 11)**. Le
+schermate, spente dietro `FOOD_PHOTO_ON`; lista dei file approvata dal
+Coordinatore, compresi una riga di `App.tsx` e `NutritionPage.tsx` (file a
+turno) per il tasto «Log in».
+
+- **Prime foto all'utente** (simulatore, iPhone 17e), e la sua richiesta,
+  parole sue: **«rendile più semplici da utilizzare grazie»**. Proposta
+  con le anteprime, e la sua scelta: **«Proposta (Recommended)»**:
+  1. «Add from a photo» sta nella card del pasto, accanto a «Add food»
+     (resta anche dentro «Add food», sotto la ricerca);
+  2. la lista è come un pasto del diario: una riga per cibo, un tocco
+     sulla riga apre grammi, «Change food» e «Remove», la ✕ lo toglie;
+  3. il tasto principale è colorato: «Choose a photo», «Check the list»,
+     «Add to diary». La spiegazione di dove va la foto resta a ogni foto.
+- **Seconde foto** mandate all'utente il 2026-12-03, in
+  `out/TASK-489/m3b/foto-semplici/` (dieci, in italiano). La merge è del
+  Coordinatore, col sì dell'utente sulle foto.
+- **Cosa c'è**: il passo «Add from a photo» (`FoodPhotoStep`), la riga
+  della lettura e le foto tenute nel pasto (`MealPhotoParts`, `MealPhoto`),
+  la lista da correggere (`FoodPhotoResult`), il paragrafo in «How we
+  calculate», 23 testi in quattro lingue. Il formato del diario non
+  cambia: le foto tenute stanno in un file a parte coi soli nomi.
+- **Senza account**: la frase «Log in to add food from a photo.» col tasto
+  «Log in» dove la pagina sa aprire il profilo; nella finestra di
+  «Nutrition» fuori dalle schede, la frase da sola.
+- **Il telefono aspetta 65 minuti** prima di dare la lettura per persa
+  (erano 45): coi freni di M2b una lettura può vivere sul server fino a
+  63.
+- **Non fatto in M3b**: la notifica (M3c), privacy e termini (M4),
+  l'accensione (M5), lo scatto (M6). Prova sul telefono vero: dopo M5.
+
+**Esito di M2b (2026-12-03; PR #1891, aggiunta alla precisazione 11)**. I
+freni del server dopo la misura, valori approvati dal Coordinatore: modello
+lasciato andare dopo 30 s; nessuna lettura sotto 3,8 GB di memoria
+disponibile (attesa 60 s, poi `failed` senza contare nel giorno); 2
+thread; 300 s al massimo; lista tenuta 30 minuti; nel compose un tetto di
+3800 MiB a Ollama, che è il primo a cadere se la memoria finisce.
+`API.md` («I freni»), `AI.md` (la misura), `DEPLOY.md` F.6 aggiornati.
+
+- **Niente è installato**: il tetto del compose vale dal prossimo avvio di
+  Ollama, un passo server del Coordinatore col sì dell'utente (passo 35c);
+  lo swap sul server è una sua proposta a parte.
+- **Non misurato**: un percorso durante una lettura a 4 thread, il primo
+  caricamento dal disco, e se Ollama ferma il calcolo allo scadere del
+  tempo.
+
 **Le parti**, una PR per parte, ognuna con la lista dei file al
 Coordinatore prima di partire:
 
@@ -1639,7 +1686,8 @@ Coordinatore prima di partire:
 | M2 | **Fatta il 2026-12-02** (#1872): il provider e i due indirizzi dell'API, spenti senza modello | `services/ai`, `services/api`, solo file nuovi più il montaggio |
 | M2s | **Fatta il 2026-12-03** (passo 35b): 63 s a foto a 4 thread, 119 s a 2; memoria stretta col modello caricato | **passo server col sì dell'utente**, scritto dal Coordinatore |
 | M3a | **Fatta il 2026-12-03** (#1878): contratto, abbinamento dei cibi, foto ridotta, foto del pasto e lettura in corso sul telefono, senza schermate, spenta (`FOOD_PHOTO_ON`) | app, solo file nuovi in `nutrition/photo/` |
-| M3b | Le schermate, col modo d'attesa B scelto il 2026-12-03: «Add from a photo» dalla libreria, la riga nel pasto, la lista da correggere, la foto nel diario | app; foto dal simulatore all'utente |
+| M2b | **In PR il 2026-12-03** (#1891): i freni dopo la misura (memoria, 2 thread, 300 s, 30 minuti), il tetto a Ollama nel compose | `services/ai`, `services/api`, `deploy/compose.yaml`; niente installato |
+| M3b | **In PR il 2026-12-03** (#1884): le schermate, col modo d'attesa B, rese più semplici su richiesta dell'utente; aspetta il suo sì sulle seconde foto | app; foto dal simulatore all'utente |
 | M3c | La notifica a lettura finita (scelta «C» dell'utente) | server e app; lista dei file dal Coordinatore |
 | M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
 | M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |

@@ -1102,6 +1102,59 @@ annullare); la riga del testo non cambia quando arriverà la notifica. La
 memoria e i freni dopo la misura sono una proposta al Coordinatore, non
 ancora decisa.
 
+**Aggiunta di M3b (2026-12-03, PR #1884)**: le schermate. **Scelta
+dell'utente** dopo le prime foto, parole sue: «rendile più semplici da
+utilizzare grazie», poi «Proposta (Recommended)»: il collegamento nella
+card del pasto, la lista con una riga per cibo, il tasto principale
+colorato; la spiegazione di dove va la foto resta a ogni foto. **Deciso
+dall'agente su delega**, col via del Coordinatore:
+
+- **Una lettura alla volta anche nell'app**: finché ce n'è una (in attesa,
+  pronta, fallita) «Add from a photo» non si vede, in nessun pasto. Il
+  server ne accetta una per account, e una seconda riga confonderebbe.
+- **«Try again» apre di nuovo la scelta della foto**, non rimanda la
+  stessa: la foto fallita si butta, e spesso è la foto il problema.
+- **«Remove photo» su una lista non ancora aggiunta butta anche la
+  lista**: senza la foto accanto non si può controllare.
+- **«Log in» solo dove la pagina sa aprire il profilo** (una riga in
+  `App.tsx`, passata da `NutritionPage`); nella finestra di «Nutrition»
+  resta la frase senza tasto.
+- **Le foto tenute stanno in un file a parte** (`nutrition-meal-photos.json`,
+  solo i nomi: il nome dice giorno e pasto). Il formato del diario non
+  cambia, e una copia vecchia dell'app lo legge ancora.
+- **La ricerca dentro la lista ricade sui nomi inglesi** quando nella
+  lingua dell'app non trova niente: le parole del modello sono inglesi.
+- **Il paragrafo di «How we calculate» c'è solo a funzione accesa**, così
+  spenta l'app non parla di una cosa che non si vede.
+- **Il telefono dà la lettura per persa dopo 65 minuti** (erano 45): coi
+  freni di M2b il server può tenerla fino a 63.
+- **In spagnolo «Remove photo» resta «Quitar foto»**, il testo già in uso
+  altrove, non uno nuovo per questa pagina.
+
+**Aggiunta di M2b (2026-12-03, PR #1891)**: i freni dopo la misura,
+decisi dall'agente su delega dell'utente, valori approvati dal
+Coordinatore. Cambia l'«Aggiunta di M2» dove diceva modello caricato per
+sempre, 4 thread, 480 s e 10 minuti.
+
+- **Il modello si lascia andare dopo 30 s** (`KEEP_LOADED`). Caricato
+  occupa 3,4 GiB e lascia 666 MB a un server senza swap; 30 s bastano a
+  due foto in fila.
+- **Nessuna lettura sotto 3,8 GB disponibili** (`MemAvailable` di
+  `/proc/meminfo`, che nel container è quella del server): aspetta 60 s,
+  poi `failed` senza contare nel giorno, come dietro i percorsi. Entro
+  25 s dalla lettura prima non si guarda, perché il modello è ancora
+  caricato. Dove il file non si legge (il Mac, i test) il freno non c'è:
+  meglio nessun freno che uno finto.
+- **2 thread**: il doppio del tempo (119 s contro 63) per lasciare due
+  vCPU ai percorsi (20 s invece di 19). **300 s al massimo**, più del
+  doppio del massimo misurato. **Lista tenuta 30 minuti**, perché si
+  ritira riaprendo l'app.
+- **Nel compose Ollama ha un tetto di 3800 MiB ed è il primo che il
+  kernel ferma** (`oom_score_adj: 1000`): riparte da solo, API e database
+  restano su. Vale dal prossimo avvio di Ollama, che è un passo server.
+- **Lo swap** non è in questa PR: è una proposta del Coordinatore
+  all'utente.
+
 ## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
 
 **Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto

@@ -1276,6 +1276,9 @@ export const IT: Table = {
   "{count} rest": "{count} recupero",
   "{count} rests": "{count} recuperi",
   "avg {time} · {total} resting": "media {time} · {total} di recupero",
+  // TASK-511: the summary at the end of a workout
+  "No sets logged": "Nessuna serie segnata",
+  "{load} lifted": "{load} sollevati",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Inizia l'allenamento",
   "No route in the gym: MuW times your workout.":
@@ -4522,6 +4525,69 @@ export const IT: Table = {
   "The teacher runs this class on their own video call. MuW does not record it.":
     "L'insegnante tiene la lezione sulla propria videochiamata. MuW non la registra.",
   "Your class": "La tua lezione",
+  // src/yoga/courses.ts, courseText.ts, CoursesPage.tsx, CoursePage.tsx (TASK-531 part C:
+  // the user's «Sì, approvo» of 2026-12-04 to out/yoga-corsi/TESTI-C.md)
+  "Yoga for beginners": "Yoga per principianti",
+  "Sun salutation": "Saluto al sole",
+  "Front splits": "Spaccata frontale",
+  "Open hips": "Anche aperte",
+  "Healthy back": "Schiena sana",
+  "Desk posture": "Postura alla scrivania",
+  "Mobility for runners": "Mobilità per chi corre",
+  "Better sleep": "Dormire meglio",
+  "The basic poses, one small step a day. No experience needed.":
+    "Le posizioni di base, un piccolo passo al giorno. Non serve esperienza.",
+  "The classic sequence, learned one piece at a time.":
+    "La sequenza classica, imparata un pezzo alla volta.",
+  "Five minutes a day for the back of the legs and the hips.":
+    "Cinque minuti al giorno per il retro delle gambe e le anche.",
+  "The back of the legs first, then the front of the hips. Go only as far as feels good.":
+    "Prima il retro delle gambe, poi il davanti delle anche. Vai solo fin dove ti senti bene.",
+  "Three weeks of hip openers, from seated poses to Pigeon.":
+    "Tre settimane per aprire le anche, dalle posizioni sedute al Piccione.",
+  "Gentle moves and a little strength for the whole back.":
+    "Movimenti dolci e un po' di forza per tutta la schiena.",
+  "Five minutes for neck, shoulders and chest after hours at a desk.":
+    "Cinque minuti per collo, spalle e petto dopo ore alla scrivania.",
+  "Hips, legs and calves, on days with a run and days without.":
+    "Anche, gambe e polpacci, nei giorni con la corsa e in quelli senza.",
+  "Slow poses, mostly lying down, for the evening before bed.":
+    "Posizioni lente, quasi tutte sdraiate, per la sera prima di dormire.",
+  "Breath and ground": "Respiro e appoggio",
+  "Standing strong": "In piedi, saldi",
+  "Opening up": "Aprirsi",
+  "All together": "Tutto insieme",
+  "Back of the legs": "Retro delle gambe",
+  "Hips and spine": "Anche e colonna",
+  "Folding deeper": "Piegarsi di più",
+  Hamstrings: "Femorali",
+  "Front of the hips": "Davanti delle anche",
+  "Toward the floor": "Verso il pavimento",
+  "Gentle opening": "Apertura dolce",
+  "Going deeper": "Più a fondo",
+  "Longer holds": "Tenute più lunghe",
+  "Moving the spine": "Muovere la colonna",
+  "A stronger back": "Una schiena più forte",
+  "Twist and release": "Torsioni e rilascio",
+  "Neck and shoulders": "Collo e spalle",
+  "Chest and upper back": "Petto e parte alta della schiena",
+  "Hips and calves": "Anche e polpacci",
+  "Legs and back": "Gambe e schiena",
+  "Slowing down": "Rallentare",
+  "Long breaths": "Respiri lunghi",
+  Course: "Corso",
+  "Day {day} of {days}": "Giorno {day} di {days}",
+  "All courses": "Tutti i corsi",
+  "{days} days": "{days} giorni",
+  "{minutes} min a day": "{minutes} min al giorno",
+  "{done} of {days} days": "{done} giorni su {days}",
+  "A missed day resets nothing": "Un giorno saltato non azzera niente",
+  "Opens after the day before": "Si apre dopo il giorno prima",
+  "Start day {day}": "Inizia il giorno {day}",
+  "Day {day}": "Giorno {day}",
+  "Course done": "Corso finito",
+  "Start again": "Ricomincia",
+  // end of TASK-531 part C
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
   "Near {place}": "Vicino a {place}",

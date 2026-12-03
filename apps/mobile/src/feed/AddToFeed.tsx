@@ -27,6 +27,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
@@ -168,15 +169,7 @@ export function AddToFeed({
             <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
               {entry?.title ?? t("Add to Feed")}
             </Text>
-            <Pressable
-              style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-              onPress={close}
-              accessibilityRole="button"
-              accessibilityLabel={t("Close")}
-              testID="feed-add-close"
-            >
-              <Text style={styles.closeText}>✕</Text>
-            </Pressable>
+            <CloseButton onPress={close} testID="feed-add-close" />
           </View>
           <ScrollView
             contentContainerStyle={[
@@ -336,10 +329,6 @@ const styles = StyleSheet.create({
     height: MIN_TAP_SIZE,
     alignItems: "center",
     justifyContent: "center",
-  },
-  closeText: {
-    color: color.textMuted,
-    fontSize: fontSize.body,
   },
   content: {
     paddingHorizontal: space.lg,

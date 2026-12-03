@@ -6659,3 +6659,22 @@ barre crescono da sinistra, ferme con «Riduci movimento»; ai lettori di
 schermo ogni zona come prima («Zone 3 Tempo · 12:05»). Il quadratino di
 «Save to Apple Health» e l'anello del sonno sono turchesi; «Discard» come
 prima, «Save» giallo. Alla fine della palestra la frequenza resta com'era.
+
+**Il volo** (parte G4, scelte 22–26 del 2026-12-02): l'indaco dell'aria
+(`color.sport.air`). Alla fine di un volo l'`EndHero` indaco con la
+distanza; in una gara a piedi e in volo l'anello «In the air», il tempo in
+volo sul tempo a piedi più quello in volo («In the air: 71%» ai lettori di
+schermo), e Total / On foot / In the air in una card sola con una linea
+sottile fra due righe, a piedi un quadratino neutro, in volo uno indaco; i
+riquadri sul velo; la card della gara ha un bordo sottile (sta su un foglio
+del suo stesso colore); «Flight analysis» una riga col quadratino, sul fondo
+rialzato. Export, Share,
+Keep running e Done restano come prima, neutri. Nella pagina del volo
+«Ready to fly» è un `HeroCard` indaco col quadratino del parapendio e il
+punto del GPS pronto indaco (non più giallo); «Takeoffs» e ogni riga di
+«Your best flights» hanno il loro quadratino indaco con «›»; i giorni volati
+del mese sono pieni d'indaco, il numero nel colore che si legge meglio
+(`inkOnFilled`). Le icone sono le Lucide che l'app ha già (`air/flightIcons.ts`:
+montagna, cronologia, righello, vento, segnaposto, curva). La striscia della
+fine piegata di un volo ha il velo indaco. I blocchi entrano uno dopo l'altro
+(`Cascade`); un blocco senza niente da mostrare non prende posto.

@@ -587,7 +587,15 @@ approvato dal Coordinatore); documenti: `docs/tasks/TASK-523.md`,
 `EndFoldedStrip`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`.
 Parte G2: vedi «Parti» (più `EndHero.test.tsx`, `EndFoldedStrip.test.tsx`
 e i test di `SnowFinishCard`, `SkiTourFinishCard`, `SkiDaySections`,
-`DayChoices`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`. Le
+`DayChoices`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`.
+Parte G4 (#1905, lista `out/stile-app/LISTA-FILE-PARTE-G4.md` approvata dal
+Coordinatore): `activities/EndHero.tsx` (`endColourOf` del volo) col suo
+test ed `EndFoldedStrip.test.tsx`, `air/FlightFinishCard.tsx`,
+`air/FlightPage.tsx`, `air/ReadyToFly.tsx`, `air/FlightsMonth.tsx`,
+`air/FlightBests.tsx`, `takeoffs/TakeoffsButton.tsx`, nuovo
+`air/flightIcons.ts`, i test `air/FlightPage.test.tsx`,
+`air/FlightRace.test.tsx`, `takeoffs/TakeoffsButton.test.tsx`; documenti:
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Le
 altre parti: la lista esatta va al Coordinatore prima di
 ognuna.
 
@@ -704,3 +712,21 @@ ognuna.
   mappa (`out/TASK-523-g2/G2-*.jpg` e `G2-*.mp4` nel checkout principale):
   «Sì, approvo». Provato su un solo modello di iPhone; con «Riduci
   movimento» niente animazioni, verificato solo nei test.
+- 2026-12-03 — parte G4 (#1905): il sì dell'utente all'avvio e il via del
+  Coordinatore il 2026-12-03, lista dei file approvata (in più rispetto alla
+  lista di partenza `activities/EndHero.tsx`: il volo prende
+  `color.sport.air` come la neve in G2). Nessun testo nuovo: l'anello «In
+  the air» ai lettori di schermo è composto come «Time up: 76%» di G2. Le
+  icone dello schizzo (mirino, orologio, tachimetro) non sono nell'app: al
+  loro posto le Lucide che ci sono (montagna, cronologia, righello, vento,
+  segnaposto, curva), via del Coordinatore, nominate all'utente con le
+  foto. Foto nel simulatore in chiaro e in scuro, prima e dopo, su un banco
+  di prova provvisorio con una gara finta (54 min a piedi, 2 h 14 in volo),
+  un volo semplice e la pagina del volo con un mese e quattro migliori
+  finti (`out/TASK-523-g4/G4-{pagina-volo,fine-gara,fine-volo}-scuro-chiaro.jpg`
+  nel checkout principale). Durante le foto la card della gara, che aveva il
+  fondo del foglio, ha preso un bordo sottile e «Flight analysis» il fondo
+  rialzato. «Approvi l'aspetto del volo in indaco nelle foto di G4?» →
+  «Sì, approvo». Il vento in quota non c'era nel banco (senza rete); la
+  cascata, il numero che conta e l'anello che si riempie verificati solo
+  nei test. Provato su un solo modello di iPhone.

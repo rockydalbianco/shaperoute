@@ -3,6 +3,7 @@ import * as Brightness from "expo-brightness";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { AppState, type AppStateStatus } from "react-native";
 
+import { exitPocket } from "./pocketExit";
 import { KEEP_AWAKE_TAG, POCKET_BRIGHTNESS, usePocketMode } from "./usePocketMode";
 
 jest.mock("expo-brightness", () => ({
@@ -134,4 +135,20 @@ test("a phone without brightness control still goes black", async () => {
   expect(result.current.on).toBe(true);
   await act(() => result.current.exit());
   expect(setBrightness).not.toHaveBeenCalled();
+});
+
+test("others can end it, as the flight screen does at the take-off (TASK-534)", async () => {
+  const { result } = await entered();
+  await act(async () => exitPocket());
+  expect(result.current.on).toBe(false);
+  expect(setBrightness).toHaveBeenLastCalledWith(0.7);
+  expect(deactivate).toHaveBeenCalledWith(KEEP_AWAKE_TAG);
+});
+
+test("once unmounted, its old exit is not called again from outside", async () => {
+  const { unmount } = await entered();
+  await unmount();
+  const calls = deactivate.mock.calls.length;
+  exitPocket();
+  expect(deactivate).toHaveBeenCalledTimes(calls);
 });

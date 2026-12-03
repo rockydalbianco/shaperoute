@@ -89,6 +89,9 @@ export const IT: Table = {
   "Back to the list": "Torna all'elenco",
   "Edit post": "Modifica post",
 
+  // src/activities/ActivityPost.tsx (TASK-546)
+  "Post to Feed": "Pubblica nel Feed",
+
   // src/activities/activitiesDoor.ts
   "Sign up or log in to keep your runs and share them as drawings.":
     "Iscriviti o accedi per tenere le tue corse e condividerle come disegni.",
@@ -1096,6 +1099,8 @@ export const IT: Table = {
   "Strava is still reading this run.": "Strava sta ancora leggendo questa corsa.",
   "Check again": "Controlla di nuovo",
   "Send to Strava": "Invia a Strava",
+  "Strava takes no pictures from other apps: make your poster with «Share», keep it in Photos and add it there.":
+    "Strava non accetta immagini da altre app: crea il tuo poster con «Condividi», tienilo in Foto e aggiungilo lì.",
 
   // src/strava/StravaParts.tsx
   "Opening Strava…": "Apro Strava…",
@@ -4172,6 +4177,41 @@ export const IT: Table = {
   "Back to MuW's recipe": "Torna alla ricetta di MuW",
   "Cook step by step": "Cucina passo per passo",
   "Step {step} of {steps}": "Passo {step} di {steps}",
+  // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
+  "Add from a photo": "Aggiungi da una foto",
+  "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
+    "Scegli una foto del tuo pasto. Va al server di MuW, dove un modello propone i cibi e i grammi che vede; il server la cancella subito dopo. La foto resta sul tuo telefono, accanto al pasto.",
+  "10 photos a day.": "10 foto al giorno.",
+  "Log in to add food from a photo.": "Accedi per aggiungere cibo da una foto.",
+  "Reading your photo…": "Leggo la tua foto…",
+  "This usually takes a minute or two. You can keep using MuW: the list will be here when it's ready.":
+    "Di solito ci vogliono uno o due minuti. Puoi continuare a usare MuW: la lista ti aspetta qui quando è pronta.",
+  "Your photo has been read.": "La tua foto è stata letta.",
+  "Check the list": "Controlla la lista",
+  "This list expired before you opened it. Try again, or search for the food.":
+    "Questa lista è scaduta prima che tu la aprissi. Riprova, o cerca il cibo.",
+  "From your photo": "Dalla tua foto",
+  "An estimate from a photo: foods and grams can be wrong. Check them before you add.":
+    "Una stima da una foto: cibi e grammi possono essere sbagliati. Controllali prima di aggiungere.",
+  "Don't rely on it for allergies: a photo can't show every ingredient.":
+    "Non fidarti per le allergie: una foto non mostra ogni ingrediente.",
+  "«{word}» is not in the list.": "«{word}» non è nell'elenco.",
+  "Change food": "Cambia cibo",
+  "Add a food": "Aggiungi un cibo",
+  "Total (est.)": "Totale (stima)",
+  "No food found in this photo. Search for it instead.":
+    "Nessun cibo trovato in questa foto. Cercalo a mano.",
+  "The photo could not be read. Try again, or search for the food.":
+    "Non è stato possibile leggere la foto. Riprova, o cerca il cibo.",
+  "You've used today's 10 photos. Search for the food instead.":
+    "Hai usato le 10 foto di oggi. Cerca il cibo a mano.",
+  "Search for a food": "Cerca un cibo",
+  "Photo of this meal": "Foto di questo pasto",
+  "Foods added from a photo are suggested by an AI model on MuW's server: it proposes foods from the list and grams, and it can be wrong. The calories are worked out by the app from the food list, as for any other food.":
+    "I cibi aggiunti da una foto sono proposti da un modello di AI sul server di MuW: propone cibi dell'elenco e grammi, e può sbagliare. Le calorie le calcola l'app dall'elenco dei cibi, come per ogni altro cibo.",
+  "Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts, and a photo you add food from goes to MuW's server, which deletes it after reading it.":
+    "Questa pagina la vedi solo tu. Quello che scrivi qui resta sul tuo telefono; un codice a barre che cerchi va a Open Food Facts, e una foto da cui aggiungi cibo va al server di MuW, che la cancella dopo averla letta.",
+
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "È ora di pesarti",
   "Last time: {date}, {weight}": "L'ultima volta: {date}, {weight}",
@@ -4243,7 +4283,8 @@ export const IT: Table = {
   "Weather: {temperature}, wind {speed}": "Meteo: {temperature}, vento {speed}",
   // src/air/ (TASK-479 part H: the wind aloft; approved by the user on 2026-11-26)
   "Wind aloft": "Vento in quota",
-  "Wind aloft not available": "Vento in quota non disponibile",
+  // TASK-534 part A (U8): under «Wind aloft», only «Not available»
+  "Not available": "Non disponibile",
   "{source} · run of {time}": "{source} · corsa delle {time}",
   // src/groups/ExploreGroups.tsx (TASK-495 part D: the groups at the end of Explore)
   "GROUPS NEAR YOU": "GRUPPI VICINO A TE",

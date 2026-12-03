@@ -237,10 +237,11 @@ def to_request(body: RouteRequestBody | ImageRouteRequestBody) -> AnyRequest:
 
 def gpx_file_name(request: AnyRequest, when: datetime) -> str:
     """No spaces or odd characters: some apps refuse them, e.g.
-    'sgrava-heart-5km-2026-09-23.gpx', 'sgrava-CIAO-15km-2026-09-24.gpx',
-    'sgrava-image-15km-2026-09-26.gpx'."""
+    'muw-heart-5km-2026-09-23.gpx', 'muw-CIAO-15km-2026-09-24.gpx',
+    'muw-image-15km-2026-09-26.gpx'. The app's name first (TASK-547), as
+    the file of a drawing of the Feed has it (`drawingRoute.ts`)."""
     km = f"{request.distance_m / 1000:g}km"
-    return f"sgrava-{request.name}-{km}-{when:%Y-%m-%d}.gpx"
+    return f"muw-{request.name}-{km}-{when:%Y-%m-%d}.gpx"
 
 
 def job_body(job: Job) -> RouteJobBody:

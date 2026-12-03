@@ -11,7 +11,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "27 de noviembre de 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "2 de diciembre de 2026";
+const PRIVACY_UPDATED = "3 de diciembre de 2026";
 
 const help: AboutDocument = {
   title: "Cómo funciona MuW",
@@ -523,7 +523,7 @@ const privacy: AboutDocument = {
             "Strava, como se ha dicho arriba.",
           ],
         },
-        "Una imagen o un vídeo de tu carrera hechos con «Compartir» se crean en el teléfono y solo salen de él por el menú de compartir, hacia donde los envíes. El vídeo muestra el mapa alrededor de tu carrera, con la salida y la llegada.",
+        "Una imagen o un vídeo de tu carrera hechos con «Compartir» se crean en el teléfono y solo salen de él por el menú de compartir, hacia donde los envíes. La única excepción es «Publicar en el Feed» en una imagen: pasa a ser una foto de tu publicación, llega a nuestro servidor como las demás fotos de la publicación, y la ve quien puede ver la publicación. El vídeo muestra el mapa alrededor de tu carrera, con la salida y la llegada.",
       ],
     },
     {

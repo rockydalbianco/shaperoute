@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { startCategorySession } from "../stretchSport/StretchSessionHost";
@@ -12,6 +12,7 @@ import {
   space,
   tracking,
 } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { Tap } from "../ui/Tap";
 import { isMove } from "./allExercises";
 import {
@@ -22,7 +23,7 @@ import {
   type When,
 } from "./categoryText";
 import { category, type Choice, compose, settle } from "./compose";
-import { ExercisePage } from "./ExercisePage";
+import { ExercisePage, SafeTop, StretchModal } from "./ExercisePage";
 import type { Exercise } from "./exercises";
 import { useRoutineVideo } from "./RoutineVideoButton";
 import { choiceFor, rememberChoice, useChoices } from "./stretchChoices";
@@ -150,22 +151,14 @@ export function CategoryPage({ categoryKey, onClose }: Props) {
     tint,
   });
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
+    <StretchModal onClose={onClose}>
       <View style={styles.page} testID="stretch-category">
         {/* Under the page's content, at its top corner (RunVideo). */}
         {video.layer}
-        <View style={styles.bar}>
+        <SafeTop style={styles.bar}>
           {video.pill}
-          <Tap
-            style={styles.close}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-            testID="stretch-category-close"
-          >
-            <Text style={styles.closeText}>✕</Text>
-          </Tap>
-        </View>
+          <CloseButton onPress={onClose} testID="stretch-category-close" />
+        </SafeTop>
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title} accessibilityRole="header">
             {title}
@@ -307,7 +300,7 @@ export function CategoryPage({ categoryKey, onClose }: Props) {
           <ExercisePage exercise={shown} tint={tint} onClose={() => setShown(null)} />
         )}
       </View>
-    </Modal>
+    </StretchModal>
   );
 }
 
@@ -319,24 +312,10 @@ const styles = StyleSheet.create({
     backgroundColor: color.background,
   },
   bar: {
-    paddingTop: space.xxl * 1.5,
     paddingHorizontal: space.lg,
     flexDirection: "row",
     alignItems: "flex-start",
     gap: space.md,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-  },
-  closeText: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
   },
   content: {
     gap: space.md,

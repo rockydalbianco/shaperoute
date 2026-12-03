@@ -3,8 +3,8 @@
 **Stato**: In corso · parte 0 chiusa il 2026-12-02 (scelte dell'utente
 fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
 `a78b3f91`), la `0095` sul server dal passo 34 (2026-12-03); parte B in
-corso dal 2026-12-03: B1 = PR #1877 (bozza, sport spenti), B2 pronto in
-locale, poi B2b e l'accensione B3 — vedi «Parte B — dove siamo»
+corso dal 2026-12-03: B1 in `main` (#1877, `e4320d08`, sport spenti), B2 =
+PR #1883, poi B2b e l'accensione B3 — vedi «Parte B — dove siamo»
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
@@ -304,8 +304,10 @@ sport spenti, **B2** i numeri, **B3** l'accensione. La `0095` è sul server
 dal passo 34 (2026-12-03, server a `40f537fb`): B3 aspetta solo le foto e il
 sì dell'utente.
 
-**B1 — PR #1877** (`feat/TASK-533-b1-water-sports-contract`, bozza, commit
-`80bbc1c8` e `d32c2041`): i quattro sport nel contratto e nell'app, sotto
+**B1 — in `main` il 2026-12-03** (#1877, `e4320d08`, col «Sì, unisci
+1877» dell'utente su nomi, segni, emoji e traduzioni dei nomi; foto «Soon»
+in `out/TASK-533/shots/b1-soon-sport-panel.png`): i quattro sport nel
+contratto e nell'app, sotto
 «On the water» dopo il nuoto, `ready=false` («Soon» in Expo Go e
 `preview`, fuori dalle build dello store).
 
@@ -325,12 +327,13 @@ sì dell'utente.
   come per l'alpinismo: un file FIT o GPX di vela oggi non entra come vela;
   è un seguito, non di questa parte), `SettingsPage.test.tsx`, `engine.zip`,
   `App.tsx`.
-- Per la merge servono: CI verde, le foto «Soon» dal simulatore (turno
-  chiesto al Coordinatore) e il sì dell'utente su nomi, emoji e segni.
 
-**B2 — pronto in locale**, branch `feat/TASK-533-b2-water-numbers` sopra
-B1 (quattro commit, l'ultimo `b3fe2934`), **non spinto**: la PR parte dal
-`main` dopo la merge di B1, una PR alla volta.
+**B2 — PR #1883** (`feat/TASK-533-b2-water-numbers`, da `main` dopo la
+merge di B1, head `9816c221`). Foto dal simulatore il 2026-12-03 in
+`out/TASK-533/shots/b2-*.png` (avviso, registrazione e pagina «Data» in
+vela, fine in vela, registrazione e fine nel surf, registrazione in
+windsurf), fatte accendendo i quattro sport solo in locale. Per la merge
+servono la CI verde e il sì dell'utente ai testi.
 
 - Nuovi in `apps/mobile/src/water/`: `waterSport.ts` (chi è in nodi, chi in
   miglia nautiche, chi conta le onde), `waterUnits.ts`, `topSpeed.ts`,
@@ -344,8 +347,10 @@ B1 (quattro commit, l'ultimo `b3fe2934`), **non spinto**: la PR parte dal
   quattro tabelle delle lingue.
 - Cosa si vede: durante l'uscita, sopra la card, «Top speed» (tenuta 10
   secondi) in nodi e per la vela «Distance» in miglia nautiche; nella card
-  «Speed now», «Avg speed» e l'ultimo chilometro in nodi. Nel surf «Waves»,
-  «Longest wave» in metri e «Top speed» in km/h (o mph). Alla fine la
+  «Speed now», «Avg speed» e l'ultimo chilometro in nodi. Nel surf «Waves»
+  e «Longest wave» in metri, due per riga (in tre i nomi venivano
+  troncati: visto nel simulatore); la sua «Top speed» in km/h (o mph) è a
+  fine uscita. Alla fine la
   scheda dell'uscita: per la vela le miglia nautiche in grande, velocità
   massima e media in nodi, tempo, calorie; per il surf onde, onda più
   lunga, velocità massima, «Time in the water», distanza, calorie e la
@@ -356,11 +361,12 @@ B1 (quattro commit, l'ultimo `b3fe2934`), **non spinto**: la PR parte dal
   della neve e sotto «Your day» / «White: where you skied.». B2 dà alle
   quattro la loro scheda e il loro titolo.
 
-**B2b — dopo #1798** (TASK-528 B, che tiene `screens/RunDashboard.tsx`): la
-parola «kilometres» sotto il numero grande della card e la tabella dei
-parziali dicono ancora chilometri anche per la vela, e i riquadri di
-«Data» offrono ancora «Elev. gain» in acqua (`TileSport` nasce in
-`RunDashboard.tsx`). Tre punti, una PR piccola.
+**B2b — dopo #1798** (TASK-528 B, che tiene `screens/RunDashboard.tsx`).
+Visto nelle foto: in vela la card dice ancora «13.52 km» accanto a «7.30
+NM» del pannello, la pagina «Data» ha il numero grande in «kilometres» e
+la tabella dei parziali in km/h, e offre «Elev. gain» in acqua (`TileSport`
+nasce in `RunDashboard.tsx`); la pagina «Data» copre il pannello, quindi
+lì «Top speed» e le miglia nautiche non si vedono. Una PR piccola.
 
 **B3 — l'accensione**: i quattro `true` in `settings/sport.ts` e i test che
 contano gli sport accesi. Dopo le foto delle schermate vere (registrazione

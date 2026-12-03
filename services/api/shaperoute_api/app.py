@@ -174,6 +174,7 @@ from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
 from shaperoute_api.way_back_api import install_way_back
 from shaperoute_api.winds.api import install_winds
+from shaperoute_api.yoga_classes import install_yoga_classes
 
 log = logging.getLogger(__name__)
 
@@ -237,10 +238,11 @@ def to_request(body: RouteRequestBody | ImageRouteRequestBody) -> AnyRequest:
 
 def gpx_file_name(request: AnyRequest, when: datetime) -> str:
     """No spaces or odd characters: some apps refuse them, e.g.
-    'sgrava-heart-5km-2026-09-23.gpx', 'sgrava-CIAO-15km-2026-09-24.gpx',
-    'sgrava-image-15km-2026-09-26.gpx'."""
+    'muw-heart-5km-2026-09-23.gpx', 'muw-CIAO-15km-2026-09-24.gpx',
+    'muw-image-15km-2026-09-26.gpx'. The app's name first (TASK-547), as
+    the file of a drawing of the Feed has it (`drawingRoute.ts`)."""
     km = f"{request.distance_m / 1000:g}km"
-    return f"sgrava-{request.name}-{km}-{when:%Y-%m-%d}.gpx"
+    return f"muw-{request.name}-{km}-{when:%Y-%m-%d}.gpx"
 
 
 def job_body(job: Job) -> RouteJobBody:
@@ -488,6 +490,7 @@ def create_app(
     # (TASK-495); they need a token.
     install_groups(app)
     install_group_chat(app)
+    install_yoga_classes(app)
     # «Add from a photo» in the food diary (TASK-489 M, ADR-0397 notes 10
     # and 11): off, 503, until the environment names a model.
     install_food_photos(app, routes.busy)

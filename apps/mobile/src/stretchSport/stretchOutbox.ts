@@ -1,4 +1,7 @@
-import type { StretchSessionRequest } from "@shaperoute/shared-types";
+import type {
+  StretchSessionActivity,
+  StretchSessionRequest,
+} from "@shaperoute/shared-types";
 
 import type { StretchDone } from "../stretch/StretchScreen";
 import { keptList } from "../storage/keptList";
@@ -102,8 +105,15 @@ const MAX_SESSION_MS = 4 * 3600 * 1000;
  * What the API is sent for a session that ended, or null for one with no
  * exercise held to its end (left at once: nothing to keep), one whose
  * length was not chosen, or one longer than the API keeps.
+ *
+ * Only a yoga session says its `activity` (TASK-531 part B3, ADR-0426): an
+ * API without migration 0096 refuses the field, and a stretching session
+ * must go on being taken by every API, so it never sends it.
  */
-export function stretchRequest(done: StretchDone): StretchSessionRequest | null {
+export function stretchRequest(
+  done: StretchDone,
+  activity?: StretchSessionActivity,
+): StretchSessionRequest | null {
   const length = done.endedAt - done.startedAt;
   if (done.exercises < 1 || done.minutes === null) {
     return null;
@@ -124,6 +134,7 @@ export function stretchRequest(done: StretchDone): StretchSessionRequest | null 
     routine: done.routine,
     minutes: done.minutes,
     exercises: done.exercises,
+    ...(activity === "yoga" ? { activity } : {}),
   };
 }
 

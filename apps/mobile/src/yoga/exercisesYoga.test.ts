@@ -208,9 +208,13 @@ describe("the yoga poses TASK-531 adds", () => {
   });
 
   it("take no key, no name and no line of a stretching exercise, nor of each other", () => {
-    const keys = new Set(ALL_EXERCISES.map((exercise) => exercise.key));
-    const names = new Set(ALL_EXERCISES.map((exercise) => exercise.name));
-    const lines = new Set(ALL_EXERCISES.map((exercise) => exercise.howTo));
+    const stretching = ALL_EXERCISES.filter(
+      (exercise) => !YOGA_EXERCISES.includes(exercise),
+    );
+    expect(stretching).toHaveLength(65);
+    const keys = new Set(stretching.map((exercise) => exercise.key));
+    const names = new Set(stretching.map((exercise) => exercise.name));
+    const lines = new Set(stretching.map((exercise) => exercise.howTo));
     for (const exercise of YOGA_EXERCISES) {
       expect(keys.has(exercise.key)).toBe(false);
       expect(names.has(exercise.name)).toBe(false);
@@ -221,11 +225,11 @@ describe("the yoga poses TASK-531 adds", () => {
     }
   });
 
-  it("are not stretching exercises yet: they wait for a practice, a course or a category", () => {
-    // `stretch/goodFor.test.ts` wants every exercise of `ALL_EXERCISES` in a
-    // category: the part that gives these one moves them there.
+  it("are among the app's exercises since part B3 gave them their practices", () => {
+    // `stretch/goodFor.test.ts` wants every exercise of `ALL_EXERCISES` good
+    // for something: `practices.test.ts` gives each of these a goal.
     for (const exercise of YOGA_EXERCISES) {
-      expect(exerciseByKey(exercise.key)).toBeUndefined();
+      expect(exerciseByKey(exercise.key)).toBe(exercise);
     }
   });
 

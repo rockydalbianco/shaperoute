@@ -30,6 +30,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
+import { CloseButton } from "../ui/CloseButton";
 import {
   BODYWEIGHT_GOALS,
   EQUIPMENT_OPTIONS,
@@ -889,17 +891,11 @@ export function GymPlanWizard({
   return (
     <View style={styles.wizard} testID="plan-wizard">
       <View style={styles.top}>
-        <Pressable
-          style={({ pressed }) => [styles.round, pressed && styles.pressed]}
-          onPress={back}
-          accessibilityRole="button"
-          accessibilityLabel={index === 0 && week === null ? t("Close") : t("Back")}
-          testID="wizard-back"
-        >
-          <Text style={styles.roundText}>
-            {index === 0 && week === null ? "✕" : "‹"}
-          </Text>
-        </Pressable>
+        {index === 0 && week === null ? (
+          <CloseButton onPress={back} testID="wizard-back" />
+        ) : (
+          <BackButton onPress={back} testID="wizard-back" />
+        )}
         <Text style={styles.stepLabel}>
           {(step === "door"
             ? t("New plan")
@@ -1818,10 +1814,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: MIN_TAP_SIZE / 2,
-  },
-  roundText: {
-    color: color.text,
-    fontSize: fontSize.heading,
   },
   stepLabel: {
     ...font.label,

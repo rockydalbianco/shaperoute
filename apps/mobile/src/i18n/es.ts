@@ -4603,6 +4603,10 @@ export const ES: Table = {
   "Course done": "Curso terminado",
   "Start again": "Empezar de nuevo",
   // end of TASK-531 part C
+  // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
+  // approved 2026-12-04)
+  "Near {place}": "Cerca de {place}",
+  "No ski resort near {place}.": "No hay estaciones de esquí cerca de {place}.",
 
   // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, proposed to the user on 2026-12-04)
   "On the field": "En el campo",

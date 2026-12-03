@@ -47,7 +47,10 @@ A (`feat/TASK-551-a-app-hidden-shapes`):
   (il solo valore di partenza di `ShapeChoices`), `sportDraw.ts`,
   `surprisePick.ts`
 - `apps/mobile/src/mapdraw/FigureTiles.tsx`
-- i test di quei file, dove contano le forme
+- `apps/mobile/src/route/shapeWords.ts` (la sola `shapeList()`, aggiunta
+  col via del Coordinatore)
+- i test di quei file, dove contano le forme, e `ChangeFigureApp.test.tsx`
+  (le stesse tessere dentro l'App)
 
 B (`feat/TASK-551-b-catalog-hidden-shapes`):
 
@@ -62,7 +65,9 @@ Non si toccano: `services/route-engine/**`, `packages/shared-types/**`,
 ## Criteri di accettazione
 
 - [ ] Le tre forme non compaiono fra le tessere di «Draw», in «See all»,
-      fra le figure sotto un percorso, in «Draw on the map», nella sorpresa.
+      fra le figure sotto un percorso, in «Draw on the map», nella sorpresa,
+      nel suggerimento «Unknown shape. Try: …».
+- [ ] Chi scrive «volpe», «medaglia» o «campana» ottiene ancora la forma.
 - [ ] Una delle tre già scelta (un disegno vecchio riaperto) si vede ancora
       come scelta e si ridisegna.
 - [ ] `GET /recommended` e la pagina del catalogo non le elencano; una rotta
@@ -70,12 +75,21 @@ Non si toccano: `services/route-engine/**`, `packages/shared-types/**`,
 - [ ] Gli id delle altre rotte sono gli stessi di prima.
 - [ ] Test deterministici per A e per B.
 
-## Aperto
+## La parola scritta
 
-- **La parola scritta**: chi scrive «volpe» nel campo oggi ottiene la volpe
-  (`shapeWords.ts`, e l'AI con `prompt.py`). Domanda fatta all'utente il
-  3 dicembre, senza risposta ancora: `prompt.py` e `shapeWords.ts` entrano
-  solo col suo sì.
+Scelta dell'utente del 3 dicembre, portata dal Coordinatore: **«Sì, solo
+nascoste»**. Chi scrive «volpe», «medaglia» o «campana» nel campo ottiene
+ancora la forma: `WORD_TO_SHAPE` in `shapeWords.ts`, la lista dell'AI
+(`ShapeReader(…, SUPPORTED_SHAPES)` in `services/api/shaperoute_api/__main__.py`)
+e `prompt.py` non cambiano. Cambia solo il suggerimento «Unknown shape.
+Try: …» (`shapeList()`), che elenca le forme proposte.
+
+## Stato e seguito
+
+- B: #1907 in `main` il 3 dicembre (`1c0b5fbd`). Resta il passo sul server
+  (deploy dell'API, lanciato dall'utente) con i controlli scritti nella PR.
+- A: #1908 a `fd292502`, si unisce col «Sì, unisci» dell'utente a CI verde;
+  poi l'OTA del Coordinatore e la prova sul telefono.
 - Dopo le due PR: passo sul server (API) e OTA, del Coordinatore, col sì
   dell'utente; poi la prova sul telefono.
 - Le zone di Chiang Mai: offerte, non scelte.

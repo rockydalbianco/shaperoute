@@ -690,7 +690,8 @@ file della città (`recommended.py`, `parse_city`).
 1. Le tre forme **non si propongono più**. Nell'app un elenco solo,
    `HIDDEN_SHAPES` in `route/proposedShapes.ts`, e `PROPOSED_SHAPES`, il
    catalogo senza quelle: lo leggono le tessere di «Draw» e «See all», le
-   figure sotto un percorso e in «Draw on the map», la sorpresa.
+   figure sotto un percorso e in «Draw on the map», la sorpresa e il
+   suggerimento «Unknown shape. Try: …» (`shapeList()`).
 2. Sul server `recommended.py` tiene le rotte di quelle forme fuori dalle
    liste (`near`, la pagina del catalogo, «Best near you») e le trova
    ancora per id.
@@ -699,15 +700,16 @@ file della città (`recommended.py`, `parse_city`).
    ridisegna; un preferito o un link a una rotta del catalogo funziona; gli
    id delle altre rotte restano quelli.
 4. Rimettere una forma è togliere il suo nome dai due elenchi.
+5. **La parola scritta disegna ancora la forma** (scelta dell'utente del
+   2026-12-03, «Sì, solo nascoste»): chi scrive «volpe», «medaglia» o
+   «campana» la ottiene. `WORD_TO_SHAPE` in `shapeWords.ts`, la lista delle
+   forme che l'API dà all'AI (`__main__.py`) e `prompt.py` non cambiano.
 
 **Alternative scartate**: togliere le forme dal motore e dal contratto
 (rompe i disegni già fatti e le app non aggiornate, e non si annulla);
 togliere le 82 rotte dai file del catalogo (sposta gli id di quelle che
-vengono dopo nello stesso file).
-
-**Aperto**: se la parola scritta («volpe») debba ancora disegnare la forma
-è una scelta di prodotto, chiesta all'utente; fino al suo sì `shapeWords.ts`
-e `prompt.py` non cambiano.
+vengono dopo nello stesso file); togliere le tre forme anche alla parola
+scritta e all'AI (l'utente ha scelto di lasciarle).
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

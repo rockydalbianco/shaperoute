@@ -1,6 +1,9 @@
+import list from "@shaperoute/shared-types/fixtures/yoga-classes.json";
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Linking } from "react-native";
 
+import { answers } from "../account/testing";
+import { Doors } from "../sportmode/testing";
 import { resetChoicesForTests } from "../stretch/stretchChoices";
 import { YogaPractice } from "./YogaPractice";
 
@@ -17,6 +20,14 @@ jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));
 
+// The live classes (TASK-548 part B): off, unless a test switches them on.
+let mockClassesOn = false;
+jest.mock("./classes/classesOn", () => ({
+  get YOGA_CLASSES_ON() {
+    return mockClassesOn;
+  },
+}));
+
 function press(testID: string) {
   return act(async () => {
     fireEvent.press(screen.getByTestId(testID));
@@ -28,6 +39,7 @@ const radio = (testID: string) => screen.getByTestId(testID).props.accessibility
 beforeEach(() => {
   jest.useFakeTimers();
   resetChoicesForTests();
+  mockClassesOn = false;
 });
 afterEach(() => {
   jest.useRealTimers();
@@ -114,5 +126,49 @@ describe("«Practice»", () => {
     expect(screen.getByRole("button", { name: "Downward dog" })).toBeOnTheScreen();
     await press("yoga-pose-crow");
     expect(screen.getByText("Bakasana")).toBeOnTheScreen();
+  });
+});
+
+describe("«Practice» with the live classes on", () => {
+  beforeEach(() => {
+    mockClassesOn = true;
+  });
+
+  it("has «Classes» between «Courses» and «Poses», with the classes to come", async () => {
+    const fetchFn = answers({ status: 200, body: list });
+    await render(
+      <Doors signedIn>
+        <YogaPractice fetchFn={fetchFn as unknown as typeof fetch} />
+      </Doors>,
+    );
+    expect(
+      screen.getAllByRole("radio").map((part) => part.props.accessibilityLabel),
+    ).toEqual(["Practices", "Courses", "Classes", "Poses"]);
+    expect(fetchFn).not.toHaveBeenCalled();
+    await press("yoga-part-classes");
+    expect(radio("yoga-part-classes").checked).toBe(true);
+    expect(screen.getByRole("header", { name: "Live classes" })).toBeOnTheScreen();
+    expect(screen.getByText("Morning flow")).toBeOnTheScreen();
+    // The line for the teachers stays under the classes.
+    expect(screen.getByTestId("yoga-teachers")).toBeOnTheScreen();
+  });
+
+  it("opens on «Classes» when asked", async () => {
+    await render(
+      <Doors signedIn={false}>
+        <YogaPractice first="classes" />
+      </Doors>,
+    );
+    expect(radio("yoga-part-classes").checked).toBe(true);
+    expect(screen.getByTestId("yoga-classes")).toBeOnTheScreen();
+  });
+});
+
+describe("«Practice» with the live classes off", () => {
+  it("has no «Classes», and opens on the practices if asked for them", async () => {
+    await render(<YogaPractice first="classes" />);
+    expect(screen.queryByTestId("yoga-part-classes")).toBeNull();
+    expect(radio("yoga-part-practices").checked).toBe(true);
+    expect(screen.queryByTestId("yoga-classes")).toBeNull();
   });
 });

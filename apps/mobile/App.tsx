@@ -240,6 +240,9 @@ import {
 } from "./src/trainingmode/trainingMode";
 import { useDrawDistance } from "./src/units/useDrawDistance";
 import { useUnits } from "./src/units/useUnits";
+import { YogaPractice } from "./src/yoga/YogaPractice";
+import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
+import { YogaToday } from "./src/yoga/YogaToday";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -276,7 +279,9 @@ type Screen =
   | "trainingWorkouts"
   | "trainingFood"
   // The page of the «Outings» mode (TASK-526, ADR-0421).
-  | "outings";
+  | "outings"
+  // The page of the Yoga mode (TASK-531 part B3, ADR-0426): «Practice».
+  | "yogaPractice";
 
 /** The screens that are pages of the tab bar, in the order of their tabs
  * (TASK-367, ADR-0311): «Feed», «Draw», «Messages», «Explore», «Profile».
@@ -2456,6 +2461,30 @@ function MuW() {
                         ),
                         lazy: true,
                         render: () => <OutingsPage activity={outingsActivity} />,
+                      },
+                    },
+              // The Yoga mode's own pages (TASK-531 part B3, ADR-0426): only
+              // while YOGA_ON puts the sport in it.
+              yoga:
+                mode !== "yoga"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <YogaTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => <YogaToday />,
+                      },
+                      yogaPractice: {
+                        title: t("Practice"),
+                        label: t("Practice"),
+                        face: (selected) => (
+                          <YogaTabIcon name="practice" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <YogaPractice />,
                       },
                     },
             },

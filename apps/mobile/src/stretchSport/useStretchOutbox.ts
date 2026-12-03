@@ -1,3 +1,4 @@
+import type { StretchSessionActivity } from "@shaperoute/shared-types";
 import { useCallback, useEffect, useRef } from "react";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
@@ -24,12 +25,13 @@ export type StretchSaved = StretchKept | "signed_out" | "nothing";
  * phone, then to the API, now or when there is a network; once the API has
  * it, «My activities» asks for its list again. A session the API will not
  * take (422, or 409 for a key of a run) stays on the phone and is not sent
- * again. `fetchFn` and `random` are for the tests.
+ * again. A yoga session is saved the same way, saying `yoga` (TASK-531
+ * part B3). `fetchFn` and `random` are for the tests.
  */
 export function useStretchOutbox(
   fetchFn?: typeof fetch,
   random: () => number = Math.random,
-): { save: (done: StretchDone) => StretchSaved } {
+): { save: (done: StretchDone, activity?: StretchSessionActivity) => StretchSaved } {
   const { apiUrl, account } = useFollowsDoor();
   const { owner, refresh } = useActivitiesDoor();
   const token =
@@ -88,12 +90,12 @@ export function useStretchOutbox(
   }, [send, token, owner]);
 
   const save = useCallback(
-    (done: StretchDone): StretchSaved => {
+    (done: StretchDone, activity?: StretchSessionActivity): StretchSaved => {
       const who = latest.current.owner;
       if (who === null) {
         return "signed_out";
       }
-      const request = stretchRequest(done);
+      const request = stretchRequest(done, activity);
       if (request === null) {
         return "nothing";
       }

@@ -1,3 +1,4 @@
+import { YOGA_EXERCISES } from "../yoga/exercisesYoga";
 import { type Exercise, EXERCISES, MORE_EXERCISES } from "./exercises";
 import { NEW_EXERCISES } from "./exercisesMore";
 
@@ -8,11 +9,16 @@ import { NEW_EXERCISES } from "./exercisesMore";
  * published names its exercises by `key` (TASK-466 part E), so a key is
  * never changed or given to another exercise: `allExercises.test.ts` keeps
  * the ones in use.
+ *
+ * The 37 yoga poses come last (TASK-531 part B3, ADR-0426): the yoga
+ * practices make their sessions from them, and from the stretches before
+ * them that are yoga poses too.
  */
 export const ALL_EXERCISES: readonly Exercise[] = [
   ...EXERCISES,
   ...MORE_EXERCISES,
   ...NEW_EXERCISES,
+  ...YOGA_EXERCISES,
 ];
 
 const BY_KEY: ReadonlyMap<string, Exercise> = new Map(

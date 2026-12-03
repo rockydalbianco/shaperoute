@@ -6545,3 +6545,25 @@ Health» il quadratino col cuore: nel colore dello sport quando chi li
 mostra lo passa (`colour`), altrimenti neutri (anello nel colore del
 testo, quadratino rialzato), come ora alla fine della corsa, della
 palestra e della vasca. Share, Keep running, Done e Save restano neutri.
+
+**La fine di una giornata sulla neve** (parte G2, scelte dell'utente del
+2026-12-02 e 2026-12-03): sci di pista, fondo, scialpinismo e ciaspole
+finiscono nell'azzurro ghiaccio (`sport.snow`, `endColourOf`). In cima
+l'`EndHero`: la distanza per sci, fondo e ciaspole, il dislivello per lo
+scialpinismo. Lo sci di pista ha l'anello «Skied» (la parte della traccia
+sciata, non sugli impianti: «Skied: 67%» ai lettori di schermo), lo
+scialpinismo l'anello «Time up» (il tempo in salita sul tempo totale;
+nessun anello senza quote); fondo e ciaspole nessun anello. I riquadri
+stanno sul velo azzurro; nelle fasi dello scialpinismo un quadratino pieno
+al posto dell'orologio, azzurro per le salite, neutro per discese, impianti
+e cambi. Nelle sezioni della giornata la scheda scelta è piena d'azzurro.
+In «How was the snow?» ogni neve ha il suo segno accanto alla parola
+(fiocco, righe del gatto, scintille, sole, palle di neve; bianchi, tinti
+come la parola), la neve scelta è piena d'azzurro col testo e il segno nel
+colore della pagina, e mentre la si sceglie il segno si muove a modo suo
+(gira, scorre, luccica, ruota, rimbalza) e attorno al bottone parte la sua
+animazione, circa un secondo: fiocchi che salgono, le righe del gatto che
+scorrono sotto, luccichii agli angoli, gocce e palle di neve che cadono.
+Nessuna animazione con «Riduci movimento»; segni e animazioni sono nascosti
+ai lettori di schermo (la parola basta). Senza `colour`, `DayChoices` resta
+com'era (la neve di un giorno, di un comprensorio).

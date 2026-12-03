@@ -17,7 +17,8 @@ unisce il Coordinatore. Parte G
 (fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
 tavole e i colori per sport approvati, lista dei file al Coordinatore); G1
 (strada, #1871) approvata dall'utente sulle foto, la unisce il
-Coordinatore.
+Coordinatore; G2 (neve, #1876) approvata dall'utente sulle foto, la unisce
+il Coordinatore.
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
@@ -477,9 +478,22 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
     passa ancora (`RunEnd.tsx` di 489, `GymEnd`, `PoolSwimEnd`). Col via
     del Coordinatore, solo le ricerche della distanza in
     `__tests__/AppFreeRun.test.tsx` e `__tests__/AppStretch.test.tsx`.
-  - **G2**, neve (dopo G0): `SnowFinishCard.tsx` (anello «Skied»),
-    `SkiTourFinishCard.tsx` (anello «Time up»), `skimode/SkiDaySections.tsx`,
-    `ski/DayChoices.tsx` (colore facoltativo), i18n della parola nuova.
+  - **G2**, neve (azzurro ghiaccio, `sport.snow`, #1876):
+    `SnowFinishCard.tsx` (l'`EndHero` con la distanza; anello «Skied» solo
+    per lo sci di pista: la parte sciata della traccia, «Skied: 67%»;
+    fondo e ciaspole senza anello), `SkiTourFinishCard.tsx` (l'`EndHero`
+    col dislivello, anello «Time up»: il tempo in salita sul tempo totale,
+    nessun anello senza quote; le fasi con un `EndSquare` al posto
+    dell'orologio, le salite nel colore), `skimode/SkiDaySections.tsx`
+    (la scheda scelta piena del colore), `ski/DayChoices.tsx` (`colour`
+    facoltativo: la neve scelta piena del colore, un segno in ogni neve,
+    un'animazione per neve), `endColourOf` in `activities/EndHero.tsx` (le
+    quattro attività sulla neve azzurre), i18n della parola «Skied» in
+    it/fr/es/de; nuovi `ski/SnowBurst.tsx` (le animazioni) e
+    `ski/SnowSign.tsx` (i segni) coi test, due PNG nuove in
+    `assets/ui/icons/` (`groomed-lines`, `snow-clumps`, a 1x/2x/3x). Col
+    via del Coordinatore, `activities/EndFoldedStrip.test.tsx` (G1): lo sci
+    ora ha il velo azzurro.
   - **G3**, vasca (dopo G0): `PoolSwimEnd.tsx`, `PoolHeartLines.tsx` (le
     barre; senza colore com'è, per la palestra), `PoolSwimScreen.tsx`.
   - **G4**, volo (dopo G0): `FlightFinishCard.tsx` (anello «In the air»
@@ -551,7 +565,10 @@ approvato dal Coordinatore); documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte F3b: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte G1: vedi «Parti» (più i test toccati delle fini:
 `FinishScreen`, `FreeRunScreen`, `RunPanel`, `RunMiles`, `RunFreeRide`,
-`EndFoldedStrip`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`. Le
+`EndFoldedStrip`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`.
+Parte G2: vedi «Parti» (più `EndHero.test.tsx`, `EndFoldedStrip.test.tsx`
+e i test di `SnowFinishCard`, `SkiTourFinishCard`, `SkiDaySections`,
+`DayChoices`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`. Le
 altre parti: la lista esatta va al Coordinatore prima di
 ognuna.
 
@@ -654,3 +671,17 @@ ognuna.
   approvo». Sonno e Apple Salute restano neutri alla fine della corsa finché
   `RunEnd.tsx` (489) non passa il colore. Il numero che conta e l'anello che
   si riempie verificati solo nei test.
+- 2026-12-03 — parte G2 (#1876): i file della lista più un test di G1
+  (`EndFoldedStrip.test.tsx`, segnalato al Coordinatore: aspettava lo sci
+  senza colore). Tre richieste dell'utente durante il lavoro, ognuna con una
+  proposta: le animazioni sul tipo di neve → «Una per neve» (powder una
+  nuvola di fiocchi, groomed le righe del gatto, icy i luccichii, spring le
+  gocce, heavy le palle che cadono); «Animazioni più grandi»; un segno
+  dentro ogni bottone → «Un segno in ogni neve» (fiocco, righe, scintille,
+  sole, palle di neve; il segno si muove a modo suo quando la neve si
+  sceglie). «Time up» resta il tempo in salita sul tempo totale. Foto e
+  video nel simulatore in chiaro e in scuro, prima e dopo, su un banco di
+  prova provvisorio con giornate finte di sci, fondo e scialpinismo, senza
+  mappa (`out/TASK-523-g2/G2-*.jpg` e `G2-*.mp4` nel checkout principale):
+  «Sì, approvo». Provato su un solo modello di iPhone; con «Riduci
+  movimento» niente animazioni, verificato solo nei test.

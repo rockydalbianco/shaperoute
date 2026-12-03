@@ -116,6 +116,13 @@ WebView (`messages/videoPage.ts`), quindi il lettore nativo che teneva
    becomes a photo of your post: it goes to our server like the other
    photos of the post, and is seen by whoever can see the post.» È una PR
    di testi a sé, prima del codice di B.
+   **Approvata dall'utente il 2026-12-03** («Sì, approvo», nelle cinque
+   lingue) nella forma finale: «The one exception is «Post to Feed» on a
+   picture: it becomes a photo of your post, goes to our server like the
+   other photos of the post, and is seen by whoever can see the post.»
+   Parte **B0** = PR #1890 (testi dell'app, pagine del sito, data al 3
+   dicembre 2026). Dopo la merge il sito va copiato online; il codice di
+   B entra in un OTA di produzione solo dopo.
 
 ## Note dalla sessione di TASK-525 (2026-12-03)
 

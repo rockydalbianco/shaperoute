@@ -666,8 +666,56 @@ lasciando le righe d'indice.
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
+- ADR-0430 — Decolli (TASK-544): il punto di decollo dei voli salvato in `runs.takeoff_point` con un indice parziale (migrazione `0097`, backfill dall'utente col passo del Coordinatore), lo storico che non scarica più le tracce, l'indice sull'espressione per il riquadro della mappa, l'app che aspetta 300 ms; nessuna differenza per l'utente · 2026-12-03 · Proposta
 
 ## Voci nuove
+
+## ADR-0430 — Decolli: il punto di decollo salvato con un indice parziale, lo storico senza leggere le tracce, la mappa che aspetta 300 ms
+
+**Stato**: Proposta · 2026-12-03 · TASK-544 parte 0 (gruppo S2 della
+scansione delle migliorie del 2026-12-03, voce O18). Deciso dall'agente su
+delega dell'utente: nessuna scelta di prodotto, l'utente non vede
+differenze. Precisa ADR-0400 e la sua precisazione (TASK-493), che restano
+come sono.
+
+**Contesto**: lo storico di un decollo (`GET /flying-sites/{id}/history`)
+unisce il decollo con ogni corsa `paragliding` la cui traccia parte entro
+20 km, senza indice (`ST_StartPoint` calcolato riga per riga), e scarica
+ogni traccia tre volte con `ST_DumpPoints` per trovare il decollo in
+Python. La mappa dei decolli chiede i siti a ogni fine movimento, e il
+filtro del riquadro (`point::geometry && …`) scavalca l'indice GIST su
+`geography` di `0086`. Oggi i voli sono pochi; il costo cresce col
+database.
+
+**Decisione**:
+- **Il punto salvato**: migrazione `0097` con la colonna
+  `runs.takeoff_point geography(Point, 4326)`, piena solo per le corse
+  `paragliding` con traccia, e l'indice GIST parziale
+  `runs_takeoff_point … WHERE takeoff_point IS NOT NULL`. Il punto è
+  quello di oggi: il primo punto del primo tratto in volo (`air_legs`),
+  altrimenti il primo della traccia. Lo calcola in Python
+  `flight_takeoffs.py` (niente trigger: la regola resta modificabile),
+  chiamato al salvataggio della corsa, al salvataggio delle parti del volo
+  e al cambio di sport dal post.
+- **Il backfill** delle corse di prima: `python -m
+  shaperoute_api.flight_takeoffs`, idempotente, lanciato dall'utente con
+  uno script di passo del Coordinatore. **Due parti server**: A (colonna,
+  agganci, backfill) va sul server e fa il backfill prima che B (lo
+  storico che legge la colonna) arrivi, così lo storico non legge mai una
+  colonna vuota e non serve codice di ripiego.
+- **Lo storico** cerca con `ST_DWithin(takeoff_point, f.point, 300)`
+  sull'indice; cadono i 20 km dall'inizio della traccia (un hike & fly
+  partito più lontano ora conta, come vuole la regola dei 300 m) e la
+  distanza la misura PostGIS sullo sferoide.
+- **Il riquadro della mappa**: indice GIST sull'espressione
+  `(point::geometry)` di `flying_sites`, non `&&` su `geography`, che
+  confronterebbe un altro riquadro (lati geodetici) e cambierebbe i siti
+  vicino ai bordi; la query di oggi non cambia.
+- **L'app** chiede i siti 300 ms dopo l'ultimo movimento della mappa.
+
+**Conseguenze**: una migrazione (`0097`), un passo server col backfill (o
+due), un OTA per la parte C; nessun testo, nessuna riga di privacy,
+nessuna dipendenza; `schemas.py` e `flying_sites.py` non si toccano.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

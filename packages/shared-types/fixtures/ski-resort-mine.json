@@ -1,0 +1,21 @@
+{
+  "resort_id": "6a0f3b1c",
+  "from": "2026-11-01",
+  "to": "2027-04-30",
+  "days": 5,
+  "days_with_parts": 4,
+  "vertical_m": 13900,
+  "descents": 62,
+  "lifts": 66,
+  "covered": true,
+  "pistes": {
+    "done": 18,
+    "total": 31,
+    "missing": ["Dosso Larici", "Lupo Bianco", "Olimpionica 3", "Selletta", "Vagliana"]
+  },
+  "lift_names": {
+    "done": 9,
+    "total": 14,
+    "missing": ["Cima Paganella", "Dosso Larici", "Laghet", "Meriz", "Prati di Gaggia"]
+  }
+}

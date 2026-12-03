@@ -4238,6 +4238,12 @@ serve il token. La chiave dell'API serve come su ogni percorso.
     **stima**, non un bollettino, e per questo `snow_estimate` è sempre
     `true`: la precipitazione delle ore a 0,5 °C o meno, 1 mm d'acqua per
     1 cm di neve.
+  - `days` (TASK-549 parte B, ADR-0433) sono i prossimi 7 giorni, da oggi,
+    sull'ora della stazione (UTC più la longitudine divisa per 15,
+    arrotondata): `day`, `low_c`, `high_c`, `symbol` (il più frequente,
+    prima fra le 8 e le 18), `precipitation_mm` e `fresh_snow_cm`, stimata
+    come sopra. Dalle ore di MET Norway finché ci sono, poi dai suoi passi
+    di 6 ore. Un'app di prima legge oltre.
 - **Le quote:** `base` è `min_elevation_m` e `top` è `max_elevation_m`.
   Con una quota sola, o due uguali, `top` è `null`. Senza quote c'è solo
   `base`, con `altitude_m` `null`: la quota allora la sceglie MET Norway
@@ -4371,6 +4377,44 @@ del 2026-11-10).
   `ski_season_days.py`; tipi in `packages/shared-types/src/skiDays.ts`
   (`SkiDayPart`, `SkiDayWithParts`) e `skiSeason.ts` (`SkiSeason`,
   `SkiSeasonResort`, `SkiSeasonDays`).
+
+**La scheda della stazione (TASK-549 parte B, ADR-0433)**
+
+Chiedono tutte il token; `404` per una stazione che non c'è. Nessuna
+tabella nuova: si conta a ogni lettura.
+- **`GET /ski-resorts/{id}/mine?from=YYYY-MM-DD&to=YYYY-MM-DD`**: «quanto
+  ci hai sciato», solo le proprie giornate in quella stazione
+  (`ski-resort-mine.json`). Senza `from` e `to`, tutte; con uno solo,
+  `422`. `days`, `days_with_parts`, `vertical_m`, `descents`, `lifts`,
+  `covered` e, per `pistes` e `lift_names`, `done` (i nomi usati in una
+  giornata lì, `runs.ski_names`), `total` (i nomi delle piste o degli
+  impianti della stazione) e `missing` (quelli mai fatti, per nome, al più
+  50).
+- **`GET /ski-resorts/{id}/lines`**: le piste e gli impianti della mappa
+  della stazione (`ski-resort-lines.json`), dalle tile di sci del server
+  (`ski_extract.py`) col punto di mezzo dentro il riquadro della stazione
+  allargato di 0,002°. Ognuna con `id` (la way di OpenStreetMap), `kind`
+  (`lift`|`piste`), `type`, `name`, `area`, `points` (lat, lon; al più 200,
+  5 decimali) e `done` se una delle proprie giornate lì ha usato quel nome.
+  Al più 1500 linee, prima quelle con un nome. Senza tile, `covered: false`
+  e nessuna linea.
+- **`GET /ski-resorts/{id}/board?from=YYYY-MM-DD&to=YYYY-MM-DD`**: la
+  classifica della stagione fra chi si segue (`ski-resort-board.json`).
+  `from` e `to` servono, con gli stessi `422` della stagione.
+  - **Chi c'è:** chi chiede e i membri che segue (richiesta accettata).
+  - **Cosa conta:** una giornata di sci nella stazione fra i due giorni, il
+    cui post è pubblicato, non nascosto, e che chi chiede può aprire
+    (`drawing_seen_sql`: per tutti, o per i follower se li segue); mai
+    attraverso un blocco o di un account nascosto (`apart_sql`). Anche le
+    proprie giornate contano solo pubblicate, così la propria riga è quella
+    che vedono gli altri.
+  - **Cosa esce di un altro:** `public_id`, `username`, quante giornate e i
+    metri scesi. Mai l'email, mai le singole giornate.
+  - Una riga a persona, al più 50: prima più metri, poi più giornate, poi
+    per nome. Stessi metri e giornate, stesso `rank`; `me` segna la propria.
+- **Il codice:** `ski_resort_mine.py`, `ski_resort_lines.py`,
+  `ski_resort_board.py`, il meteo in `resort_weather.py`; tipi in
+  `packages/shared-types/src/skiResorts.ts`.
 
 ### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
 

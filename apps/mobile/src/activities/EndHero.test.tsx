@@ -149,7 +149,7 @@ test("the road is apricot, the snow ice blue; the air waits for its own", () => 
   ] as const) {
     expect(endColourOf(activity)).toBe(color.sport.snow);
   }
-  expect(endColourOf("paragliding")).toBeUndefined();
+  expect(endColourOf("paragliding")).toBe(color.sport.air);
 });
 
 test("a distance is written as the end writes it, never past it", () => {

@@ -4198,6 +4198,12 @@ serve il token. La chiave dell'API serve come su ogni percorso.
   - Prima i nomi che cominciano con `q`, poi per numero di impianti, poi
     per nome.
   - `q` è lungo al massimo 60 caratteri; `%` e `_` si leggono come testo.
+  - Da TASK-549 parte C (ADR-0433) si trova anche senza accenti e parola
+    per parola, in qualunque ordine: ogni parola di `q`, senza accenti,
+    deve cominciare una parola del nome («solden» trova «Sölden»,
+    «campiglio brenta» trova «Campiglio Dolomiti di Brenta»). Lo legge
+    `name_folded` (migrazione `0099`): una stazione non ancora importata di
+    nuovo si trova solo come prima.
 - **`GET /ski-resorts?lat=…&lon=…`**: le più vicine, dalla più vicina, con
   `away_m`, i metri fino al centro della stazione. La posizione resta fuori
   dal registro degli accessi, come ogni query string.
@@ -4212,6 +4218,34 @@ serve il token. La chiave dell'API serve come su ogni percorso.
 - `away_m` è `null` tranne nella ricerca per posizione.
 - Le ricerche rispondono `{"resorts": [...]}`.
 - Una stazione data come punto ha come `bbox` il suo centro.
+- `icon_url` (TASK-549 parte C): il percorso dell'icona della stazione,
+  `/ski-resorts/{id}/icon?v=…` (`v` cambia con l'icona). C'è solo quando
+  la stazione ne ha una non tolta **e** `SHAPEROUTE_RESORT_ICONS` è acceso;
+  altrimenti la chiave manca. Un'app di prima legge oltre. «Your resorts»
+  (`GET /me/ski-resorts`) non la dà.
+
+**L'icona (TASK-549 parte C, ADR-0433)**
+- **`GET /ski-resorts/{id}/icon`**: l'immagine, `image/png`, `image/jpeg`
+  o `image/x-icon`, con `X-Content-Type-Options: nosniff` e `Cache-Control:
+  private, max-age=604800`. Serve la chiave dell'API come ogni percorso.
+- **`404`** «This ski resort has no icon.» quando l'interruttore è spento
+  (sempre, anche per una stazione che non c'è), per una stazione senza
+  icona o con l'icona tolta; «No ski resort with this id.» per una che non
+  c'è, a interruttore acceso.
+- **Da dove viene:** l'icona che il sito ufficiale della stazione dichiara
+  per sé (`apple-touch-icon`, poi la `icon` più grande, poi
+  `/apple-touch-icon.png` e `/favicon.ico`), dal `website` di
+  OpenSkiData. La prende solo il comando a mano `python -m
+  shaperoute_api.resort_icons`, mai l'API, mai all'avvio né a orario: una
+  GET della pagina e una dell'icona, User-Agent `MuW/1.0
+  (https://getmuw.app)`, 4 secondi ciascuna, solo verso indirizzi
+  pubblici (mai privati o locali, nemmeno dopo un redirect). Tenuta: PNG,
+  JPEG o ICO riconosciuti dai primi byte (mai SVG), al più 64 KB, almeno
+  64 px sul lato corto. `--off ID` la toglie a una stazione che lo chiede,
+  `--on ID` la ridà.
+- **È un marchio della stazione**, senza licenza: scelta dell'utente
+  (TASK-549, domanda 2). L'app la mostra piccola accanto al nome, mai negli
+  store né nei post; senza icona, il suo segno.
 
 **Gli errori**
 - **`422`:** né `q` né `lat` e `lon`, oppure tutti e due, oppure un valore
@@ -4221,6 +4255,12 @@ serve il token. La chiave dell'API serve come su ogni percorso.
 **Da dove vengono**
 - Le stazioni vengono da OpenSkiData (`MAPS.md`, «Le stazioni sciistiche da
   OpenSkiData»), con `resort_import.py`.
+- Da TASK-549 parte C l'import tiene anche le aree senza stato con impianti
+  e piste da discesa, e quelle senza nome con almeno 3 impianti, col nome
+  del loro paese: quello della fonte, altrimenti Geoapify (la chiave
+  `GEOAPIFY_API_KEY` dei luoghi delle corse), a cui va solo il centro
+  dell'area arrotondato a circa un chilometro. Senza chiave o senza paese
+  restano fuori.
 - I tipi sono in `packages/shared-types/src/skiResorts.ts` (parte C), con
   gli esempi `fixtures/ski-resorts.json` e `ski-resort-weather.json`.
 
@@ -4238,6 +4278,12 @@ serve il token. La chiave dell'API serve come su ogni percorso.
     **stima**, non un bollettino, e per questo `snow_estimate` è sempre
     `true`: la precipitazione delle ore a 0,5 °C o meno, 1 mm d'acqua per
     1 cm di neve.
+  - `days` (TASK-549 parte B, ADR-0433) sono i prossimi 7 giorni, da oggi,
+    sull'ora della stazione (UTC più la longitudine divisa per 15,
+    arrotondata): `day`, `low_c`, `high_c`, `symbol` (il più frequente,
+    prima fra le 8 e le 18), `precipitation_mm` e `fresh_snow_cm`, stimata
+    come sopra. Dalle ore di MET Norway finché ci sono, poi dai suoi passi
+    di 6 ore. Un'app di prima legge oltre.
 - **Le quote:** `base` è `min_elevation_m` e `top` è `max_elevation_m`.
   Con una quota sola, o due uguali, `top` è `null`. Senza quote c'è solo
   `base`, con `altitude_m` `null`: la quota allora la sceglie MET Norway
@@ -4371,6 +4417,44 @@ del 2026-11-10).
   `ski_season_days.py`; tipi in `packages/shared-types/src/skiDays.ts`
   (`SkiDayPart`, `SkiDayWithParts`) e `skiSeason.ts` (`SkiSeason`,
   `SkiSeasonResort`, `SkiSeasonDays`).
+
+**La scheda della stazione (TASK-549 parte B, ADR-0433)**
+
+Chiedono tutte il token; `404` per una stazione che non c'è. Nessuna
+tabella nuova: si conta a ogni lettura.
+- **`GET /ski-resorts/{id}/mine?from=YYYY-MM-DD&to=YYYY-MM-DD`**: «quanto
+  ci hai sciato», solo le proprie giornate in quella stazione
+  (`ski-resort-mine.json`). Senza `from` e `to`, tutte; con uno solo,
+  `422`. `days`, `days_with_parts`, `vertical_m`, `descents`, `lifts`,
+  `covered` e, per `pistes` e `lift_names`, `done` (i nomi usati in una
+  giornata lì, `runs.ski_names`), `total` (i nomi delle piste o degli
+  impianti della stazione) e `missing` (quelli mai fatti, per nome, al più
+  50).
+- **`GET /ski-resorts/{id}/lines`**: le piste e gli impianti della mappa
+  della stazione (`ski-resort-lines.json`), dalle tile di sci del server
+  (`ski_extract.py`) col punto di mezzo dentro il riquadro della stazione
+  allargato di 0,002°. Ognuna con `id` (la way di OpenStreetMap), `kind`
+  (`lift`|`piste`), `type`, `name`, `area`, `points` (lat, lon; al più 200,
+  5 decimali) e `done` se una delle proprie giornate lì ha usato quel nome.
+  Al più 1500 linee, prima quelle con un nome. Senza tile, `covered: false`
+  e nessuna linea.
+- **`GET /ski-resorts/{id}/board?from=YYYY-MM-DD&to=YYYY-MM-DD`**: la
+  classifica della stagione fra chi si segue (`ski-resort-board.json`).
+  `from` e `to` servono, con gli stessi `422` della stagione.
+  - **Chi c'è:** chi chiede e i membri che segue (richiesta accettata).
+  - **Cosa conta:** una giornata di sci nella stazione fra i due giorni, il
+    cui post è pubblicato, non nascosto, e che chi chiede può aprire
+    (`drawing_seen_sql`: per tutti, o per i follower se li segue); mai
+    attraverso un blocco o di un account nascosto (`apart_sql`). Anche le
+    proprie giornate contano solo pubblicate, così la propria riga è quella
+    che vedono gli altri.
+  - **Cosa esce di un altro:** `public_id`, `username`, quante giornate e i
+    metri scesi. Mai l'email, mai le singole giornate.
+  - Una riga a persona, al più 50: prima più metri, poi più giornate, poi
+    per nome. Stessi metri e giornate, stesso `rank`; `me` segna la propria.
+- **Il codice:** `ski_resort_mine.py`, `ski_resort_lines.py`,
+  `ski_resort_board.py`, il meteo in `resort_weather.py`; tipi in
+  `packages/shared-types/src/skiResorts.ts`.
 
 ### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
 

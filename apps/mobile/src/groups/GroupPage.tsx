@@ -38,6 +38,7 @@ import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Tap } from "../ui/Tap";
 import { GroupPicture } from "./GroupCard";
+import { GroupActivity } from "./GroupActivity";
 import { GroupChat } from "./GroupChat";
 import {
   closeGroupChat,
@@ -51,6 +52,7 @@ import {
 import { GroupForm } from "./GroupForm";
 import { GroupInvite } from "./GroupInvite";
 import { GroupMembers } from "./GroupMembers";
+import { GroupMenu, type GroupMenuItem } from "./GroupMenu";
 import { GroupOutingsGrid, NewOutingButton } from "./GroupOutings";
 import { GroupReport } from "./GroupReport";
 import { GroupRequests } from "./GroupRequests";
@@ -68,8 +70,10 @@ import { LineButton, PersonLine } from "./GroupSubPage";
 import { GroupSports } from "./GroupSports";
 import { ACCESS_TEXTS, groupProblem, roleLabel } from "./groupText";
 
-/** The members the page shows before «All members». */
+/** The members the page shows before «All members»: all it asks for. */
 export const MEMBERS_SHOWN = 5;
+/** The posts of «Recent activity» before «See all activity» (TASK-537). */
+export const POSTS_SHOWN = 3;
 /** The side of the group's picture at the top of its page. */
 const PICTURE = 3 * MIN_TAP_SIZE;
 
@@ -84,10 +88,12 @@ type Inside = {
   members: GroupMember[] | null;
   total: number;
   posts: ApiPost[] | null;
+  /** More posts than shown: «See all activity». */
+  morePosts: boolean;
   requests: number | null;
 };
 
-type Over = "members" | "requests" | "invite" | "edit" | null;
+type Over = "members" | "requests" | "invite" | "edit" | "activity" | null;
 
 type Props = {
   groupId: string;
@@ -128,6 +134,8 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [over, setOver] = useState<Over>(null);
+  // «Report», chosen in the «⋯».
+  const [reporting, setReporting] = useState(false);
   useBackCloses(over === null, onBack);
   const edge = useEdgeBack(onBack, over === null);
   const options = { fetchFn, key: apiKey };
@@ -177,11 +185,13 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
         return;
       }
       const leads = group.me === "admin" || group.me === "coadmin";
+      // Only what the page shows (TASK-537, O13): the first members, the
+      // first posts, how many requests.
       const [members, posts, requests] = await Promise.all([
-        fetchGroupMembers(apiUrl, token, groupId, null, options),
-        fetchGroupActivity(apiUrl, token, groupId, options),
+        fetchGroupMembers(apiUrl, token, groupId, null, options, MEMBERS_SHOWN),
+        fetchGroupActivity(apiUrl, token, groupId, options, { limit: POSTS_SHOWN }),
         leads && group.access === "request"
-          ? fetchGroupRequests(apiUrl, token, groupId, null, options)
+          ? fetchGroupRequests(apiUrl, token, groupId, null, options, 1)
           : Promise.resolve(null),
       ]);
       if (!live) {
@@ -191,7 +201,10 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
         members: members.kind === "ok" ? members.value.members : null,
         total: members.kind === "ok" ? members.value.total : group.members,
         // An API without the activity yet says 404: none to show.
-        posts: posts.kind === "ok" ? posts.value.posts : [],
+        posts: posts.kind === "ok" ? posts.value.posts.slice(0, POSTS_SHOWN) : [],
+        morePosts:
+          posts.kind === "ok" &&
+          (posts.value.next !== null || posts.value.posts.length > POSTS_SHOWN),
         requests:
           requests !== null && requests.kind === "ok" ? requests.value.total : null,
       });
@@ -240,7 +253,41 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
     }
   }
 
+  /** «Leave group» (the user's choice U6): the admin of others names a new
+   * admin first, as the API wants; the admin alone is told the group goes. */
   function leave(group: GroupDetail) {
+    if (group.me === "admin" && group.members > 1) {
+      Alert.alert(
+        t("Leave group"),
+        t("Before you leave, make another member the admin."),
+        [
+          { text: t("Not now"), style: "cancel" },
+          { text: t("Choose admin"), onPress: () => setOver("members") },
+        ],
+      );
+      return;
+    }
+    if (group.me === "admin") {
+      Alert.alert(
+        t("Leave group"),
+        t("You're the only member: leaving deletes {name}. This can't be undone.", {
+          name: group.name,
+        }),
+        [
+          { text: t("Not now"), style: "cancel" },
+          {
+            text: t("Leave and delete"),
+            style: "destructive",
+            onPress: () => {
+              if (apiUrl !== null && token !== null) {
+                void act(() => leaveGroup(apiUrl, token, groupId, options), onBack);
+              }
+            },
+          },
+        ],
+      );
+      return;
+    }
     Alert.alert(t("Leave group"), t("Leave {name}?", { name: group.name }), [
       { text: t("Not now"), style: "cancel" },
       { text: t("Leave group"), style: "destructive", onPress: () => out(group) },
@@ -272,10 +319,31 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
     );
   }
 
+  /** «Mute» changes only that: the page keeps what it read (O13). */
   function mute(next: boolean) {
     if (apiUrl !== null && token !== null) {
-      void act(() => setGroupMuted(apiUrl, token, groupId, next, options));
+      void act(
+        () => setGroupMuted(apiUrl, token, groupId, next, options),
+        () =>
+          setLoaded((was) =>
+            was.kind === "ready"
+              ? { ...was, group: { ...was.group, muted: next } }
+              : was,
+          ),
+      );
     }
+  }
+
+  /** A new outing published: only the outings are read again (O13). */
+  function outingsChanged() {
+    if (apiUrl === null || token === null) {
+      return;
+    }
+    void fetchGroupOutings(apiUrl, token, groupId, options).then((outings) => {
+      if (outings.kind === "ok") {
+        setOutingsOf(outings.value);
+      }
+    });
   }
 
   function openPost(post: ApiPost) {
@@ -291,6 +359,43 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
   // Of a group one asks to join, who is not in sees only the top.
   const outings = group !== null && (member || group.access === "public");
   const cardWidth = width - 2 * space.lg;
+  // The «⋯» (U6): all but «Chat» and «Invite».
+  const menu: GroupMenuItem[] = [];
+  if (group !== null && member) {
+    menu.push({
+      label: group.muted ? t("Unmute") : t("Mute"),
+      hint: t("Mute stops the news of new outings and of the chat."),
+      onPress: () => mute(!group.muted),
+      disabled: busy,
+      testID: "group-mute",
+    });
+  }
+  if (group !== null && group.me === "admin") {
+    menu.push({
+      label: t("Edit"),
+      onPress: () => setOver("edit"),
+      testID: "group-edit",
+    });
+  }
+  if (group !== null && leads && group.access === "request") {
+    menu.push({
+      label:
+        inside?.requests != null && inside.requests > 0
+          ? t("Requests ({count})", { count: inside.requests })
+          : t("Requests"),
+      count: inside?.requests ?? null,
+      onPress: () => setOver("requests"),
+      testID: "group-open-requests",
+    });
+  }
+  if (group !== null && group.me !== "admin" && apiUrl !== null && token !== null) {
+    menu.push({
+      label: t("Report"),
+      onPress: () => setReporting(true),
+      afterClose: true,
+      testID: "group-report",
+    });
+  }
 
   return (
     <Animated.View
@@ -315,6 +420,7 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
             {t("Groups")}
           </Text>
           <View style={styles.fill} />
+          <GroupMenu items={menu} />
           {group !== null &&
             group.me !== "admin" &&
             apiUrl !== null &&
@@ -326,6 +432,8 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
                 onSessionEnded={account.sessionEnded}
                 fetchFn={fetchFn}
                 apiKey={apiKey}
+                opened={reporting}
+                onClosed={() => setReporting(false)}
               />
             )}
         </View>
@@ -412,72 +520,27 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
                 </>
               )}
               {member && (
-                <>
-                  <Button
-                    label={t("Chat")}
-                    onPress={() => openGroupChat(group.id)}
-                    primary
-                    testID="group-open-chat"
-                  />
-                  <Button
-                    label={group.muted ? t("Unmute") : t("Mute")}
-                    hint={t("Mute stops the news of new outings and of the chat.")}
-                    onPress={() => mute(!group.muted)}
-                    disabled={busy}
-                    testID="group-mute"
-                  />
-                  <Button
-                    label={t("Leave group")}
-                    onPress={() => leave(group)}
-                    disabled={busy}
-                    danger
-                    testID="group-leave"
-                  />
-                </>
+                <Button
+                  label={t("Chat")}
+                  onPress={() => openGroupChat(group.id)}
+                  primary
+                  testID="group-open-chat"
+                />
               )}
-            </View>
-            {leads && (
-              <View style={styles.buttons}>
-                {group.me === "admin" && (
-                  <Button
-                    label={t("Edit")}
-                    onPress={() => setOver("edit")}
-                    testID="group-edit"
-                  />
-                )}
-                {group.access === "request" && (
-                  <Button
-                    label={
-                      inside?.requests != null && inside.requests > 0
-                        ? t("Requests ({count})", { count: inside.requests })
-                        : t("Requests")
-                    }
-                    onPress={() => setOver("requests")}
-                    testID="group-open-requests"
-                  />
-                )}
+              {leads && (
                 <Button
                   label={t("Invite")}
                   onPress={() => setOver("invite")}
                   testID="group-open-invite"
                 />
-                {group.me === "admin" && (
-                  <Button
-                    label={t("Delete group")}
-                    onPress={() => remove(group)}
-                    disabled={busy}
-                    danger
-                    testID="group-delete"
-                  />
-                )}
-              </View>
-            )}
+              )}
+            </View>
             {outings && (
               <Section title={t("Next outings")}>
                 {member && (
                   <NewOutingButton
                     group={group}
-                    onPublished={reload}
+                    onPublished={outingsChanged}
                     fetchFn={fetchFn}
                     apiKey={apiKey}
                   />
@@ -525,12 +588,40 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
                     onOpen={() => openPost(post)}
                   />
                 ))}
+                {inside?.morePosts === true && (
+                  <LineButton
+                    label={t("See all activity")}
+                    onPress={() => setOver("activity")}
+                    testID="group-all-activity"
+                  />
+                )}
               </Section>
             )}
             {outings && outingsOf !== null && (
               <Section title={t("Past outings")}>
                 <GroupOutingsGrid runs={outingsOf.past} width={cardWidth} />
               </Section>
+            )}
+            {member && (
+              // At the bottom, away from «Chat» (U6).
+              <View style={[styles.buttons, styles.end]}>
+                <Button
+                  label={t("Leave group")}
+                  onPress={() => leave(group)}
+                  disabled={busy}
+                  danger
+                  testID="group-leave"
+                />
+                {group.me === "admin" && (
+                  <Button
+                    label={t("Delete group")}
+                    onPress={() => remove(group)}
+                    disabled={busy}
+                    danger
+                    testID="group-delete"
+                  />
+                )}
+              </View>
             )}
           </>
         )}
@@ -541,6 +632,15 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
           onBack={() => setOver(null)}
           onChanged={reload}
           onOpenProfile={openProfile}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+        />
+      )}
+      {group !== null && over === "activity" && (
+        <GroupActivity
+          group={group}
+          onBack={() => setOver(null)}
+          onOpenPost={openPost}
           fetchFn={fetchFn}
           apiKey={apiKey}
         />
@@ -753,6 +853,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: space.sm,
+  },
+  end: {
+    marginTop: space.xl,
   },
   button: {
     flexGrow: 1,

@@ -1,11 +1,13 @@
 # TASK-548 — Lezioni di yoga online a pagamento, tenute da insegnanti dentro MuW
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-03 (solo prodotto e
-documenti, nessun codice); le parti di codice aspettano la lista dei file
-e il via del Coordinatore
+documenti, nessun codice); parte A (server) nella PR #1910 il 2026-12-03,
+da unire dal Coordinatore; B, C, D aspettano il suo via
 **Fase**: 5 · **Filone**: Allenamento
-**Branch**: parte 0 `docs/TASK-548-part-0` (senza PR, nel giro dei
-documenti del Coordinatore); poi una PR per parte
+**Branch**: parte 0 `docs/TASK-548-part-0`, parte A
+`docs/TASK-548-part-a` (senza PR, nel giro dei documenti del
+Coordinatore); codice della parte A `feat/TASK-548-a-yoga-classes-api`
+(#1910); poi una PR per parte
 **ADR**: ADR-0432 · numero del task e dell'ADR dal Coordinatore (fork 3)
 il 2026-12-03
 **Dipende da**: TASK-531 (Yoga e la sua modalità, ADR-0426: le parti B3 e
@@ -122,7 +124,8 @@ dal vivo a gruppi e registrate, solo con l'acquisto in-app.
 - [x] Privacy, minori, registrazioni, disdette — scelte 7 e 8.
 - [x] Il contatto per gli insegnanti — scelta 9.
 - [x] La prima versione, dove sta, i testi — scelte 10–12.
-- [ ] Lista dei file al Coordinatore prima di ogni parte di codice.
+- [ ] Lista dei file al Coordinatore prima di ogni parte di codice (A:
+      approvata il 2026-12-03).
 
 ## Cosa non si può fare prima della società
 
@@ -147,7 +150,7 @@ contatti, le lezioni di prova gratuite (parti A–D).
 | Lo stato «trader» da dichiarare ad Apple e Google quando si vende | l'agente della parte E, sulle pagine di quel giorno; poi il sì dell'utente |
 | La tabella delle commissioni di Google per l'Europa e i rimborsi degli acquisti in-app sui due store | l'agente della parte E, prima del codice |
 | I prezzi: gli acquisti in-app hanno prezzi fissi, l'insegnante sceglierebbe fra alcuni scaglioni | l'utente, nella parte E |
-| Come si controlla la maggiore età (se il profilo ha già l'anno di nascita, o basta la riga «18+») | l'agente della parte A, poi l'utente se cambia cosa si vede |
+| Come si controlla la maggiore età (se il profilo ha già l'anno di nascita, o basta la riga «18+») | **risposta della parte A** (2026-12-03): `users` non ha data né anno di nascita, quindi resta la riga «18+» approvata, una dichiarazione e non un controllo; il server non controlla niente. Se l'utente vuole un controllo vero, è una scelta di prodotto a parte |
 | La frase approvata dice «paid online classes» mentre l'app non vende ancora: la revisione di Apple può chiedere conto | il Coordinatore, alla prima revisione dopo TASK-531 B4 |
 
 ## Ordine delle parti (proposta, da confermare col Coordinatore)
@@ -206,12 +209,88 @@ Un testo inglese ha una sola traduzione: «Free» è già «Libero» e «Time» 
 già «Tempo», per questo la lezione gratuita è «Free class» e l'orario è
 «Day and time».
 
+## Parte A — il server delle lezioni di prova (2026-12-03)
+
+Lista dei file approvata dal Coordinatore (fork 3) il 2026-12-03; sessione
+avviata sul «Sì, avviala» dell'utente lo stesso giorno. PR #1910, branch
+`feat/TASK-548-a-yoga-classes-api`, da `main` `f8eb015b`. Si unisce dal
+Coordinatore; non va sul server senza un suo passo e il sì dell'utente.
+
+Cosa fa: tre tabelle (`yoga_teachers`, `yoga_classes`,
+`yoga_class_bookings`, migrazione `0098`), dieci endpoint (`API.md`
+«Yoga classes») e il comando a mano
+`python -m shaperoute_api.yoga_teachers list | on | off`. Spento finché
+`yoga_teachers` è vuota: nessuna variabile nuova, `.env.example` non
+toccato. Niente pagamento, push, registrazione, lezioni che si ripetono;
+nessun controllo dell'età (gli account non hanno la data di nascita: «18+»
+resta una riga dell'app). 65 test deterministici in
+`test_yoga_classes.py` e `test_yoga_teachers.py`, verdi in locale.
+
+**Scelte tecniche, decise dall'agente su delega dell'utente** (aggiunta ad
+ADR-0432):
+
+1. **Una lezione è dell'account, non della riga di insegnante**:
+   `yoga_classes.teacher_id` punta a `users`, non a `yoga_teachers`.
+   Spegnere un insegnante (`off`) non cancella le lezioni tenute; annulla
+   quelle non ancora cominciate, così chi ha prenotato legge «cancelled».
+   Riaccenderlo non le riapre.
+2. **Il link esce in un campo solo, `link`**, pieno solo per chi ha
+   prenotato e per l'insegnante, da 15 minuti prima dell'inizio alla fine
+   (`starts_at` + `minutes`), mai per una lezione annullata; altrimenti
+   `null` in ogni risposta, anche in quella di chi l'ha appena scritto.
+   L'insegnante non rilegge il suo link prima del tempo: il `PUT` senza
+   `link` tiene quello salvato. Se la parte C vuole mostrarlo nella pagina
+   «modifica», serve un endpoint suo (da mettere nella sua lista).
+3. **Link solo `https://`** in minuscolo, con un host, senza spazi né
+   caratteri di controllo, al più 500 caratteri; il database lo ricontrolla
+   (`CHECK (link LIKE 'https://%')`). Nessuna lista di servizi ammessi
+   (Zoom, Meet…): l'insegnante usa il suo.
+4. **L'ultimo posto**: `PUT …/booking` blocca la riga della lezione
+   (`SELECT … FOR UPDATE`) prima di contare le prenotazioni; due richieste
+   per l'ultimo posto ne prendono una, l'altra riceve `409`. Il test lo
+   prova tenendo la riga bloccata da fuori finché entrambe le richieste
+   aspettano.
+5. **403 e 404**: chi non è insegnante riceve `403` su crea, cambia,
+   annulla; un insegnante sulla lezione di un altro `404`, come un id che
+   non c'è (il modello è `group_runs.py`).
+6. **Chi vede una lezione**: tutti tranne chi è separato dall'insegnante da
+   un blocco, nei due sensi, o un insegnante nascosto (`apart_sql`): `404`.
+   Nell'elenco di chi ha prenotato l'insegnante non vede chi è separato da
+   lui da un blocco. Nessuna visibilità «Followers»: le lezioni sono per
+   tutti.
+7. **Limiti**: titolo 1–80, descrizione ≤ 300, 15–180 minuti, 1–50 posti
+   (1 = lezione a uno), da 30 minuti a 60 giorni da adesso, al più 20
+   lezioni da tenere per insegnante; titolo e descrizione passano dal
+   filtro dei commenti negativi. Le lingue sono le cinque dell'app.
+8. **«Today»**: `GET /me/yoga-classes` dà le prenotate non finite, anche
+   annullate (chi ha prenotato lo legge lì, senza push), e quelle che
+   l'insegnante tiene.
+9. **Il comando** prende lo username (mai l'e-mail, che non stampa mai);
+   `on` ripetuto lascia il giorno della verifica e cambia solo quello che
+   gli si dà (`--about`, `--verified-on`, mai dopo oggi); `off` ripetuto
+   non trova niente da fare. Esce con `1` senza scrivere niente se
+   l'account non c'è o un dato è sbagliato, con `2` senza database.
+
+Resta: la merge (Coordinatore); il passo sul server con la migrazione
+`0098`, dal Coordinatore col sì dell'utente; ogni insegnante acceso con
+`yoga_teachers.py on` è un passo a parte, col suo sì. Poi la parte B
+(contratto e app, dopo TASK-531 B4).
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-548.md`, `docs/DECISIONS.md` (ADR-0432),
 `docs/STATUS.md`.
 
-Parti A–E: liste provvisorie in «Ordine delle parti»; vanno al
+Parte A (codice, #1910): `services/api/migrations/0098_yoga_classes.sql`,
+`services/api/shaperoute_api/yoga_classes.py`,
+`services/api/shaperoute_api/yoga_teachers.py`,
+`services/api/tests/test_yoga_classes.py`,
+`services/api/tests/test_yoga_teachers.py` (nuovi),
+`services/api/shaperoute_api/app.py` (due righe). Documenti, su
+`docs/TASK-548-part-a`: `docs/API.md`, `docs/DATABASE.md`,
+`docs/DECISIONS.md` (aggiunta ad ADR-0432), questo file.
+
+Parti B–E: liste provvisorie in «Ordine delle parti»; vanno al
 Coordinatore prima di qualsiasi codice.
 
 ## Fuori scope
@@ -229,5 +308,9 @@ Coordinatore prima di qualsiasi codice.
 - **Parte 0** (2026-12-03): dodici scelte dell'utente, ADR-0432, le
   parti A–E proposte in ordine. Nessun codice. Restano aperte le domande
   per commercialista e legale (tabella sopra).
+- **Parte A** (2026-12-03): il server delle lezioni di prova nella PR
+  #1910, spento finché nessun account è insegnante; 65 test verdi in
+  locale. Restano merge, passo sul server e insegnanti accesi, ognuno col
+  sì dell'utente.
 
 *(il resto a fine task)*

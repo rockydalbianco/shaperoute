@@ -4538,4 +4538,14 @@ export const DE: Table = {
     "Nur auf diesem Telefon: niemand sonst sieht es.",
   "Average rating": "Durchschnittliche Bewertung",
   "Best day": "Bester Tag",
+  // src/ski/ (TASK-549 part F2: one's own days at a resort, its next
+  // 7 days).
+  "Your days here": "Deine Tage hier",
+  "No days here yet: choose this resort at the end of a day.":
+    "Noch keine Tage hier: Wähle dieses Skigebiet am Ende eines Tages.",
+  "Pistes skied": "Gefahrene Pisten",
+  "Lifts taken": "Genutzte Lifte",
+  "{done} of {total}": "{done} von {total}",
+  "Still to ski": "Noch zu fahren",
+  "Next 7 days": "Nächste 7 Tage",
 };

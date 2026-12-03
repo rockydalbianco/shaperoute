@@ -1,6 +1,5 @@
 import { t } from "../i18n";
-import type { RouteProgress, RunNumbers } from "../screens/RunPanel";
-import { paceUnit, speedUnit } from "../units/runFormat";
+import { type RouteProgress, type RunNumbers, unitOf } from "../screens/RunPanel";
 import type { TileKind } from "./tiles";
 
 /**
@@ -19,10 +18,6 @@ export type TileValue = {
 /** Whether the paces are speeds: on a bike and on the water. */
 function speeds(numbers: RunNumbers): boolean {
   return numbers.ride || numbers.paddle || numbers.swim;
-}
-
-function unitOf(numbers: RunNumbers): string {
-  return speeds(numbers) ? speedUnit(numbers.units) : paceUnit(numbers.units);
 }
 
 function lastLabel(numbers: RunNumbers): string {

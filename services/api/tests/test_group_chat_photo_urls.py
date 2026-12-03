@@ -28,7 +28,7 @@ from test_group_chat import (  # noqa: F401  (the fixtures of the chat's tests)
     sent,
     wall,
 )
-from test_group_runs import public_id, signed_up
+from test_group_runs import FIXTURES, public_id, signed_up
 from test_messages import Headers, WallClock
 
 from shaperoute_api.follows import PersonBody
@@ -97,6 +97,9 @@ def test_the_fields_are_new_beside_what_was_there() -> None:
     assert GroupChatPersonBody.model_fields["photo_url"].default is None
     assert GroupChatGroupBody.model_fields["photo_url"].default is None
     assert READS_PHOTO_URLS == "photo_urls"
+    # The app reads the same word from the shared types.
+    source = (FIXTURES.parent / "src" / "groupChat.ts").read_text(encoding="utf-8")
+    assert f'READS_GROUP_CHAT_PHOTO_URLS = "{READS_PHOTO_URLS}"' in source
 
 
 def test_an_app_of_before_reads_the_pictures_as_before_and_their_addresses(

@@ -4,7 +4,8 @@
       "group": {
         "id": "7a1c2f0e-5b4d-4e8a-9c3b-2d1e0f9a8b7c",
         "name": "Dolomites Saturday Hikers",
-        "photo": null
+        "photo": null,
+        "photo_url": "/groups/7a1c2f0e-5b4d-4e8a-9c3b-2d1e0f9a8b7c/photo?v=1764950400000000"
       },
       "last": {
         "id": "9b0c4e1d-2a73-4c58-b6f1-5d8e2a7c3b90",
@@ -13,7 +14,8 @@
         "sender": {
           "public_id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
           "username": "bob",
-          "photo": null
+          "photo": null,
+          "photo_url": "/users/1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d/photo?v=1764950531000000"
         },
         "mine": false,
         "attachment": {

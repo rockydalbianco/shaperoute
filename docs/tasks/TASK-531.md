@@ -429,6 +429,21 @@ B3 di ADR-0426):
 - **Non verificato**: una sessione di yoga salvata davvero sul server (i
   test usano un `fetch` finto); le pagine su un telefono vero.
 
+**B4 — l'accensione** (2026-12-03, PR #1914, ramo
+`feat/TASK-531-b4-yoga-on`; scelte nell'aggiunta B4 di ADR-0426):
+
+- **Cosa cambia**: `ready = true` e `YOGA_ON = true`. Yoga si sceglie
+  in «Settings» e nel pannello degli sport, e apre la modalità della B3.
+- **Le quattro risposte dell'utente**, una per volta sulle foto
+  (`out/yoga-corsi/shots/b4-*.jpg` del worktree della sessione B3): Yoga
+  in «Other» dopo Stretching; emoji 🪷; segno com'è; «Good for» con gli
+  obiettivi di yoga anche nello Stretching.
+- **File**: i due dell'accensione, nove test, e per l'emoji
+  `sports/yoga.ts`, `sports/sportProfiles.test.ts` e il `sports.json`
+  dell'orologio (approvati dal Coordinatore il 2026-12-03).
+- **Resta**: l'OTA (Coordinatore) e la prova sul telefono dell'utente
+  (scegliere Yoga, fare una pratica, vederla salvata come yoga).
+
 **Per la parte C**: il progresso di un corso può stare nel nome della
 routine (`course_beginners_d03`, entro `ROUTINE_PATTERN`): la B1 non
 aggiunge colonne, e la sessione di un corso si salva come una pratica, con

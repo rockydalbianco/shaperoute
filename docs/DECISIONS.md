@@ -1441,6 +1441,22 @@ dall'agente su delega dell'utente)**:
 - **Testi**: 20 voci nuove per lingua, approvate dall'utente il
   2026-12-03, più la riga per gli insegnanti.
 
+**Aggiunta del 2026-12-03 (parte B4, l'accensione; scelte dell'utente
+sulle foto dal simulatore)**:
+- **Yoga si accende** (`ready` e `YOGA_ON`), dopo la `0096` sul server
+  (passo 36) e il sì dell'utente alle pagine della B3.
+- **Il posto**: in «Other», subito dopo Stretching («Sì, lì va bene»).
+  Nella build dello store «Other» passa a quattro sport e il pannello ha
+  una riga in più; scorreva già a 390 × 844 per i titoli delle famiglie e
+  «Food».
+- **L'emoji è il loto 🪷** («Usa 🪷»), non 🙏: 🧘 resta dello
+  Stretching. L'orologio la vede alla sua prossima build (`targets/watch/**`
+  non conta nelle impronte).
+- **Il segno a linea** resta la figura seduta («Sì, com'è»).
+- **«Good for» nello Stretching** mostra anche gli obiettivi di yoga di una
+  posizione in comune («Sì, va bene»), senza ripetere quelli che lo
+  Stretching ha già con lo stesso nome.
+
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 
 **Stato**: Attiva · 2026-12-02 · TASK-447 (#1810, #1839). Scelte di

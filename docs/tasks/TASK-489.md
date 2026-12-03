@@ -1719,6 +1719,13 @@ cibo**; lista vuota e lettura fallita non avvisano nessuno.
   Coordinatore; il passo server per portare l'immagine nuova; in M4 la
   frase di privacy sulla push (passa da Expo, Apple e Google: mai cibi né
   foto). Finché il modello non è acceso non parte nessuna push.
+- **La porta in `App.tsx` (PR #1915)**: con un account e una pagina a
+  schermo (mai sopra una corsa), la push toccata apre la scheda «Food»
+  nella modalità Palestra; altrove, dove la barra non ha «Nutrition»
+  (`showPage("nutrition")` non esiste), la pagina nella sua finestra
+  `NutritionWindow`, come la tessera e il profilo; la ✕ chiama
+  `nutritionShown()`. Deciso dall'agente su delega dell'utente. Test in
+  `__tests__/AppNutritionPush.test.tsx`.
 
 **Le parti**, una PR per parte, ognuna con la lista dei file al
 Coordinatore prima di partire:
@@ -1732,7 +1739,7 @@ Coordinatore prima di partire:
 | M3a | **Fatta il 2026-12-03** (#1878): contratto, abbinamento dei cibi, foto ridotta, foto del pasto e lettura in corso sul telefono, senza schermate, spenta (`FOOD_PHOTO_ON`) | app, solo file nuovi in `nutrition/photo/` |
 | M2b | **Fatta il 2026-12-03** (#1891): i freni dopo la misura (memoria, 2 thread, 300 s, 30 minuti), il tetto a Ollama nel compose | `services/ai`, `services/api`, `deploy/compose.yaml`; niente installato |
 | M3b | **Fatta il 2026-12-03** (#1884): le schermate, col modo d'attesa B, rese più semplici e poi più colorate su richiesta dell'utente, col suo sì sulle terze foto | app; foto dal simulatore all'utente |
-| M3c | **In PR il 2026-12-03** (#1906): la notifica a lettura finita (scelta «C» dell'utente): solo push, niente campanella, solo con almeno un cibo («No a entrambe»); resta la riga in `App.tsx`, a turno | server e app |
+| M3c | **In PR il 2026-12-03** (#1906): la notifica a lettura finita (scelta «C» dell'utente): solo push, niente campanella, solo con almeno un cibo («No a entrambe»); la porta in `App.tsx` in PR #1915 | server e app |
 | M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
 | M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |
 | M6 | «Take a photo» e il testo del permesso della fotocamera | **build nativa**, insieme a G2 |

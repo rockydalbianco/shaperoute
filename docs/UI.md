@@ -6420,7 +6420,13 @@ card: chiede il suo volto a `useSettingsGroup()`
 (`settings/settingsGroup.ts`), che dentro il contesto `InSettingsGroup` dà
 `settingsRowFace` (trasparente, una linea `hairline` in alto) e fuori dà
 il gruppo di «Capsula» come prima. Una riga nuova si mette dentro la card
-del suo gruppo e non deve fare altro.
+del suo gruppo e non deve fare altro. Dalla parte C2 (2026-12-04) ogni
+gruppo è una card, anche SPORT (Sport, Gear e Strava) e NOTIFICATIONS con
+la sua nota dentro. Un componente con più righe proprie, dentro una card
+(`useContext(InSettingsGroup)`), le divide con `Hairline` da bordo a bordo,
+non rientrate; uno con un'etichetta propria («SPORT», «STRAVA») la toglie,
+perché il nome lo dà il `SectionHeader` del gruppo. Fuori da una card resta
+com'era.
 
 **I tre colori in più** (`color.hue`, parte E0): `red`, `orange`, `blue`,
 come le icone delle Impostazioni dell'iPhone (scelta dell'utente del

@@ -3,7 +3,8 @@
 **Stato**: In lavorazione · parte 0 chiusa il 2026-11-27; parte A: A1 (i
 colori di sezione, #1700), A2 (il kit, #1707) e A3 (i colori più vivi nel
 tono chiaro, #1728) in `main`; parte B (Accesso, #1734) in `main`; parte
-C1 (Impostazioni, #1755) in `main`; parte E (Profilo «come iPhone» e
+C1 (Impostazioni, #1755) in `main`; C2 (il resto delle Impostazioni,
+#1916) approvata dall'utente sulle foto, la unisce il Coordinatore; parte E (Profilo «come iPhone» e
 colorato): E0 (#1778) ed E (#1770) in `main`. Parte D (Disegno): D1
 (#1803) approvata dall'utente sulle foto, la unisce il Coordinatore; D2 (il
 riquadro collegato in `App.tsx`) è pronta in locale e parte quando il
@@ -185,6 +186,12 @@ Una domanda alla volta, con la proposta dell'agente; le parole sono sue.
     numeri in riquadri col velo; «Share» e «Keep running» neutri; «Save» e
     «Record your day» gialli; le calorie rosse; i giorni volati
     nell'indaco invece che nel giallo) → **«Sì, approvo»**.
+27. Le Impostazioni, parte C2 (2026-12-04), sulle foto prima/dopo del
+    simulatore in scuro e in chiaro (SPORT, Gear e Strava in una card;
+    NOTIFICATIONS e ABOUT una card ciascuno con le linee da bordo a bordo):
+    «Settings as in the photos, with no «STRAVA» label inside the SPORT
+    card: OK?» (proposta: togliere l'etichetta, il pulsante dice già
+    Strava) → **«Sì, va bene»**.
 
 Lo schizzo approvato: https://claude.ai/artifact/Lv6FnzHFoF3RkAswzwE2Cn
 (sorgenti nel checkout principale, `out/stile-app/canvas/project/`).
@@ -340,6 +347,24 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
   «SPORT», che è dentro `SportSetting`. Le icone quadrate dello schizzo
   sono di TASK-510 parte E (dopo 459 B su `SettingsPage.tsx`); «Profile
   78% complete» e le tre scorciatoie non sono promesse.
+- **C2 — Impostazioni, il resto** (#1916): `profile/SettingsPage.tsx`,
+  `settings/NotificationsSetting.tsx`, `about/AboutRows.tsx`,
+  `settings/SportSetting.tsx`, `strava/StravaSetting.tsx` e i loro test
+  (`SettingsPage.test.tsx`, `NotificationsSetting.test.tsx`,
+  `AboutRows.test.tsx`, `SportSetting.test.tsx`, `StravaParts.test.tsx`);
+  file approvati dal Coordinatore, `gear/GearSetting.tsx` non è servito.
+  SPORT, Gear e Strava sono una `GroupCard` sotto un `SectionHeader`
+  «SPORT» grigio; NOTIFICATIONS (con la riga «Push notifications are
+  off…» e la nota, dentro la card come le note di PREFERENCES) e ABOUT
+  sono una `GroupCard` ciascuno. Dentro una card (`InSettingsGroup`) le
+  linee interne di NotificationsSetting, AboutRows e StravaSetting sono
+  `Hairline` da bordo a bordo (non `contactStyles.divider`, che resta di
+  ACCOUNT); SportSetting e StravaSetting non mettono la loro etichetta
+  (scelta 27), quindi il rientro di 4 punti non c'è più; «Connect with
+  Strava» e la sua riga hanno `space.md` dai bordi. Fuori da una card ogni
+  componente è come prima. Nessun testo, token o comportamento nuovo. Le
+  foto: Strava non collegato (API locale con un client finto); lo stato
+  «collegato» è provato solo nei test.
 - **D — Disegno**, in due PR per il turno su `App.tsx` (Coordinatore);
   file approvati dal Coordinatore.
   - **D1** (#1803): nuovi `route/DrawHero.tsx` (il riquadro: `HeroCard`
@@ -536,7 +561,9 @@ Parte 0: `docs/tasks/TASK-523.md`. Parte A: vedi «Parti» (A1 tre file in
 `docs/tasks/TASK-523.md`, `docs/DECISIONS.md`, `docs/UI.md`. Parte C1:
 `profile/SettingsPage.tsx`, `profile/SettingsPage.test.tsx`,
 `settings/settingsGroup.ts`, `settings/SettingsGroup.test.tsx`; documenti:
-`docs/tasks/TASK-523.md`, `docs/UI.md`. Parte E0: `theme/tokens.ts`,
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Parte C2: vedi «Parti» (cinque
+file con i loro test); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`.
+Parte E0: `theme/tokens.ts`,
 `theme/palettes.test.ts`, `theme/hueContrast.test.ts`. Parte E:
 `profile/ProfileHome.tsx`, `profile/ProfileHome.test.tsx`,
 `social/FollowLists.tsx`, `social/FollowListsColours.test.tsx`; documenti:
@@ -654,3 +681,12 @@ ognuna.
   approvo». Sonno e Apple Salute restano neutri alla fine della corsa finché
   `RunEnd.tsx` (489) non passa il colore. Il numero che conta e l'anello che
   si riempie verificati solo nei test.
+- 2026-12-04 — parte C2 (#1916): i file della lista del Coordinatore
+  (`out/stile-app/LISTA-FILE-PARTE-C2.md`), una PR; `main` unito dopo
+  #1914 (531 B4, `SportSetting.test.tsx`). Foto nel simulatore prima e dopo,
+  in scuro e in chiaro, con un account di prova su un'API locale
+  (`out/stile-app/shots/TASK-523-C2-impostazioni-{scuro,chiaro}.png` nel
+  checkout principale): «Settings as in the photos, with no «STRAVA» label
+  inside the SPORT card: OK?» → «Sì, va bene». Durante le foto il carico
+  del Mac è salito a 302 per qualche minuto: lavoro fermo finché non è
+  sceso. Provato su un solo modello di iPhone.

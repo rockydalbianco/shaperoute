@@ -128,9 +128,13 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    - il colpo si segna con un tocco (telefono, poi polso); niente
      rilevamento automatico dei colpi.
    Scartata «solo scorecard».
-9. **La modalità di ogni sport.** Proposta: la barra di ADR-0421 con
-   «Matches» al posto di «Uscite» per i tre sport di squadra, «Rounds» per
-   il golf. *(chiesta il 2026-12-04)*
+9. **La modalità di ogni sport.** Proposta: la barra di ADR-0421, Home ·
+   Oggi · pagina dello sport · Explore · Profilo. «Oggi» = «Record your
+   match» (golf «Record your round»), l'ultima partita, la settimana.
+   Pagina dello sport: «Matches» per calcio, calcetto, basket, tennis e
+   padel (totali della stagione: partite, vittorie, gol o punti, km; i
+   record; l'elenco; nella parte E anche la squadra), «Rounds» per il golf
+   (giri, miglior giro, media sul par, l'elenco). *(chiesta il 2026-12-04)*
 10. **«Disegna sul campo».** Proposta: una piccola forma da correre sul
     prato del campo, piazzata libera come le ciaspole (TASK-413); più avanti,
     in una parte sua.

@@ -1,7 +1,10 @@
 # TASK-447 — Togliere i «baffi»
 
-**Stato**: In lavorazione — parte 0 (documenti e domande all'utente)
-**Fase**: 5 · **Branch**: `docs/TASK-447-part-0`
+**Stato**: Done (2026-12-02) — parte 0 (#1810) e parte A (#1839) in
+`main`; restano il passo del server, l'OTA e la prova sull'iPhone, vedi
+«Esito»
+**Fase**: 5 · **Branch**: `docs/TASK-447-part-0` (#1810),
+`feat/TASK-447-a-whiskers` (#1839), `docs/TASK-447-closing`
 **ADR**: ADR-0368 (riservata dal Coordinatore il 2026-11-11) · assegnata
 dal Coordinatore (fork 3) il 2026-12-02
 
@@ -110,7 +113,7 @@ si sfa in un anello: la misura si lascia aggirare da percorsi più storti.
 Da qui il limite della scelta 3. Un primo giro col Mac a carico 40 aveva
 dato 16,5 s sul cuore di Trento: non è un tempo del motore.
 
-## Scelte dell'utente (parte 0)
+## Scelte dell'utente
 
 Tutte del 2026-12-02, con le immagini della pagina sopra.
 
@@ -122,96 +125,126 @@ Tutte del 2026-12-02, con le immagini della pagina sopra.
    restano come sono (scelta dell'utente di TASK-140); parole, immagini e
    disegni a mano fuori.
 3. **Il percorso pulito esce primo solo se resta almeno all'85 %** di
-   somiglianza. Sotto, esce il percorso di oggi, identico. Nel banco
-   cambiano il cuore 5 km di Trento, le due stelle e il cerchio; Trento
-   10 km, Caldonazzo, Levico e la luna restano come oggi.
+   somiglianza. Sotto, esce il percorso di oggi, identico.
 4. **Solo le richieste nuove.** Catalogo di «Explore» (1034 percorsi su
    2161 sono delle sette forme) e percorsi salvati restano come sono; gli
    esempi delle città sul server si rifanno da soli dopo il deploy, come a
    ogni cambio del motore.
+5. **(Parte A) Entro il 15 % dei km chiesti.** Dopo il primo banco della
+   parte A (un cavallo di Levico a 11,8 km su 10): un percorso con meno
+   baffi esce primo solo entro il 15 % dei km, in più o in meno.
+6. **(Parte A) Il cavallo di Levico a 11,1 km va bene** («Sì, il cavallo a
+   11,1 km va bene», riportato dalla sessione che ha avviato questa): col
+   limite esce una variante a +11 %, baffi dal 44 % al 32 %, 0,959.
 
-## Come (deciso dall'agente su delega dell'utente, da confermare nella parte A)
+L'utente ha detto sì alla PR del motore (#1839) con i due punti da
+guardare (il cuore 10 km di Trento, i tempi +60 %), tramite il Coordinatore.
 
-- **Baffi a occhio** (`route_engine/whiskers.py`, nuovo): la quota della
-  lunghezza entro 20 m da un altro tratto lontano almeno 60 m lungo il
-  percorso (`validation.retraced`), più la quota negli anelli piccoli
-  (ritorno entro 15 m dopo 60–400 m, la chiusura alla partenza esclusa),
-  meno le stesse quote della forma piazzata. Un percorso è **pulito** con
-  baffi a occhio ≤ 3 %. Nelle partenze vicine conta anche l'avvicinamento,
-  che fa parte dei punti.
-- **Ricerca** (`optimizer.search`, solo per le sette forme): non si ferma
-  più a un percorso buono ma coi baffi; continua, con lo stesso budget di
-  tracciamenti di oggi, finché trova un percorso buono e pulito. Alla fine:
-  il più economico fra i buoni e puliti; se non c'è, il più economico fra i
-  puliti con somiglianza ≥ 0,85 e distanza entro ±10 %; se non c'è
-  nemmeno quello, **il percorso che la ricerca di oggi avrebbe dato**,
-  calcolato coi tentativi fino al punto in cui oggi si fermava e col costo
-  di oggi (stessa scelta, stessi punti).
-- **Costo**: per un percorso pulito o candidato pulito, `W_SHAPE` × baffi
-  a occhio (1 % = 1 punto di somiglianza, `W_SHAPE` = 3); il termine di
-  oggi (`W_DOUBLED` 1,5 × stesso arco) resta per il ramo «come oggi».
-- **Partenze vicine** (`nearby_starts`): se almeno un piano è pulito con
-  somiglianza ≥ 0,85, vince il migliore fra quelli puliti per somiglianza
-  meno baffi a occhio; altrimenti la scelta di oggi.
-- **Varianti** (`alternatives`): quando il primo è un percorso pulito che
-  ha preso il posto di uno più simile, quello più simile resta fra le
-  varianti, per primo.
-- **Tempi**: la ricerca può fare più tracciamenti di oggi (non più del
-  budget); il banco della parte A li misura. Se la mediana cresce oltre il
-  50 %, si dice all'utente prima del merge.
+## Come è uscito (parte A, deciso dall'agente su delega dell'utente)
+
+- **Baffi a occhio** (`route_engine/whiskers.py`): la quota della lunghezza
+  entro 20 m da un altro tratto lontano almeno 60 m lungo il percorso (la
+  stessa risposta di `validation.retraced`, coi punti vicini da uno
+  `shapely.STRtree`: provata uguale su 342 percorsi e sagome) **più** la
+  quota negli anelli piccoli (ritorno entro 15 m dopo 60–400 m, la
+  chiusura alla partenza esclusa), meno le stesse quote della forma
+  piazzata. Sommate come nella prova su cui l'utente ha scelto: un ritorno
+  sul marciapiede di fronte conta in tutte e due. Contarlo una volta sola
+  è stato provato e scartato: il cuore da 0,94 tornava primo di poco.
+- **Ricerca** (`optimizer.search`, solo per le sette forme): prima la
+  ricerca di oggi (`_search`, invariata); se il suo percorso ha baffi
+  ≤ 3 % è il risultato. Altrimenti una seconda ricerca, in cui «buono»
+  chiede anche ≤ 3 % e i baffi costano `W_WHISKERS` = `W_SHAPE` (1 % = 1
+  punto) al posto del termine di oggi; i tracciamenti già fatti vengono da
+  una memoria. Dei tentativi delle due ricerche con somiglianza ≥ 0,85,
+  entro il 15 % e i 2 km dal bersaglio, quello che `_done` sceglie vince
+  solo se costa meno, così pesato, del risultato di oggi; altrimenti il
+  risultato di oggi, identico. Il 3 % è solo il punto in cui la seconda
+  ricerca può fermarsi: chiederlo anche per vincere lasciava le stelle
+  come oggi (le punte superano sempre il 3 %), contro quanto visto nella
+  prova.
+- **Partenze vicine** (`nearby_starts`): `clean_score` (somiglianza meno
+  distanza oltre la tolleranza meno baffi a occhio, l'avvicinamento a una
+  partenza vicina compreso) sceglie fra i piani ≥ 0,85 ed entro il 15 %;
+  prende il posto della scelta di oggi solo se la batte di più di
+  `TIE_MARGIN`. Il percorso sostituito va per primo fra le varianti.
+  `alternatives.py` non è cambiato.
+- **Limite noto**: quando il percorso più pulito nasce dalla stessa
+  partenza di quello di oggi, quello di oggi non resta fra le varianti (ci
+  restano i percorsi delle altre partenze).
+
+## Il banco della parte A
+
+`tests/measure_whiskers.py`; qui le stesse richieste su `main` c77c15bf e
+sul ramo, Mac scarico, un processo alla volta, tutte le partenze una dopo
+l'altra (sul server vanno in parallelo). Dati in `out/TASK-447/benchA*`
+del checkout principale. Primo percorso: km · somiglianza · baffi a
+occhio.
+
+| Richiesta | `main` | Con #1839 |
+|---|---|---|
+| Cuore 5 km, Trento Duomo | 4,72 · 0,940 · 9,4 % | 4,45 · 0,870 · 0 % (lo 0,94 resta variante) |
+| Cuore 10 km, Trento | 10,20 · 0,915 · 29 % | 10,48 · 0,888 · 13 % (incavo aggrovigliato) |
+| Stella 5 km, Trento | 4,94 · 0,992 · 47 % | 5,61 · 0,989 · 13 % |
+| Stella 5 km, Levico | 4,90 · 0,892 · 26 % | 4,96 · 0,939 · 23 % |
+| Cerchio 5 km, Trento | 5,15 · 0,939 · 18 % | 4,85 · 0,855 · 1,6 % |
+| Farfalla 8 km, Trento | 8,00 · 0,909 · 25 % | 7,76 · 0,874 · 4,8 % |
+| Cavallo 10 km, Levico | 10,02 · 0,981 · 44 % | 11,10 · 0,959 · 32 % |
+| Lumaca 8 km, Trento | 7,41 · 0,911 · 12 % | 7,37 · 0,914 · 4,0 % |
+| Luna 8 km Levico, cuore 10 km Caldonazzo, cuore 8 km Levico, gatto 5 km Trento | | identici punto per punto |
+
+Tempi, giro a Mac scarico prima del limite dei km (il limite filtra solo la
+scelta finale): mediana 2,4 → 3,9 s (+60 %), peggiore +3,7 s. Oltre il
++50 % detto sopra: detto all'utente prima del merge. Giri successivi
+sporcati da altre sessioni (carico fino a 100).
 
 ## Parti
 
-- **0 — documenti e domande** (questa): task file, ADR-0368. Fatta il
-  2026-12-02, PR `docs/TASK-447-part-0`.
-- **A — il motore** (dopo il via del Coordinatore; PR del motore: la
-  mergia l'utente): misura, ricerca, partenze vicine, varianti, test,
-  banco prima/dopo sugli 8 casi sopra più i 7 cuori di TASK-131 e le 17
-  forme di `measure_first_placement.py` nei luoghi finti (le forme fuori
-  dalle sette: stessi percorsi). Prova `test_same_routes` per nuoto e
-  pagaia (non cambiano: riga in `SAME_ROUTES_AS`); per corsa e camminata
-  l'impronta cambia davvero (`ROUTES` in `test_walk_fingerprint.py`, come
-  TASK-421). `engine.zip` rifatto per ultimo.
-- **B — chiusura**: `ROUTE_ENGINE.md` §5 («I baffi del cuore» e
-  «Strategia di ricerca»), ADR-0368 attiva, STATUS, COMPLETATI. Resta al
-  Coordinatore: il passo del server (deploy del motore: gli esempi delle
-  città si rifanno da soli) e l'OTA con `engine.zip`, ciascuno col sì
-  dell'utente; poi la prova del cuore di Piazza del Duomo sull'iPhone.
+- **0 — documenti e domande**: task file, ADR-0368. #1810, 2026-12-02.
+- **A — il motore**: #1839 (merge dell'utente), 2026-12-02, dopo TASK-532
+  (#1843): prova `a50f813f6892`, riga del nuoto `ad566e4cc2c6 →
+  d92a2a5f3401`, `ROUTES` = `a50f813f6892`, `engine.zip` rifatto.
+- **B — chiusura**: questa, `docs/TASK-447-closing` (raccolta dal
+  Coordinatore).
 
 ## File toccati
 
-Parte 0: `docs/tasks/TASK-447.md`, `docs/DECISIONS.md` (ADR-0368 in
-«Voci nuove» e la sua riga nell'«Indice»).
+Parte 0: `docs/tasks/TASK-447.md`, `docs/DECISIONS.md`.
 
-Parte A (da confermare col Coordinatore prima del codice):
+Parte A: `services/route-engine/route_engine/whiskers.py` (nuovo),
+`optimizer.py`, `nearby_starts.py`; `services/route-engine/tests/`
+`test_whiskers.py` e `measure_whiskers.py` (nuovi), `test_stop_earlier.py`
+(punta su `_search`), `test_pieces_before.py` (farfalla, cavallo, lumaca
+sulla griglia: impronte nuove); `services/api/shaperoute_api/route_store.py`,
+`services/api/tests/test_same_routes.py` (ogni riga confronta i percorsi
+del suo tipo, con test che lo tengono stretto), `test_walk_fingerprint.py`,
+`fixtures/same_routes/a50f813f6892.json`;
+`apps/mobile/assets/engine/engine.zip`. I tre file di test fuori lista con
+il sì del Coordinatore.
 
-- `services/route-engine/route_engine/whiskers.py` (nuovo)
-- `services/route-engine/route_engine/optimizer.py` (`search`, il costo)
-- `services/route-engine/route_engine/nearby_starts.py` (`score`, la scelta)
-- `services/route-engine/route_engine/alternatives.py`
-- `services/route-engine/tests/test_whiskers.py` (nuovo)
-- `services/route-engine/tests/measure_whiskers.py` (nuovo, il banco)
-- `services/route-engine/tests/test_first_placement.py` (le impronte dei
-  tracciamenti, se quelle delle sette forme si spostano)
-- `services/api/shaperoute_api/route_store.py` (`SAME_ROUTES_AS`: nuoto e
-  pagaia)
-- `services/api/tests/fixtures/same_routes/` (la prova)
-- `services/api/tests/test_walk_fingerprint.py` (`ROUTES`)
-- `apps/mobile/assets/engine/engine.zip` (rifatto per ultimo)
-
-Parte B: `docs/ROUTE_ENGINE.md`, `docs/DECISIONS.md`, `docs/STATUS.md`,
+Parte B: `docs/ROUTE_ENGINE.md`, `docs/DECISIONS.md`,
 `docs/archive/COMPLETATI.md`, questo file.
 
 ## Criteri di accettazione
 
-- Cuore 5 km da (46.0679, 11.1211): il primo percorso ha baffi a occhio
-  ≤ 3 % e somiglianza ≥ 0,85; fra le varianti c'è quello da 0,94.
-- Nel banco, dove nessun percorso pulito arriva a 0,85 (Trento 10 km,
-  Caldonazzo, Levico 8 km, luna di Levico), il primo percorso è identico,
-  punto per punto, a quello di `main`.
-- Le forme fuori dalle sette, le parole, le immagini, i disegni, nuoto,
-  pagaia e neve: stessi percorsi di `main` (prova `test_same_routes` e
-  `measure_first_placement.py`).
-- Test deterministici di `whiskers.py` (un baffo sul marciapiede di
-  fronte, un anello, l'incavo del cuore che non conta) e della scelta.
-- Banco prima/dopo con i tempi, nel task file.
+- Cuore 5 km da (46.0679, 11.1211): primo percorso a 0 % di baffi e 0,870,
+  lo 0,94 fra le varianti. **Sì.**
+- Dove nessun percorso con meno baffi arriva a 0,85 (entro il 15 %) il
+  primo percorso è identico a `main`: Caldonazzo, Levico 8 km, luna, gatto
+  **sì**; il cuore 10 km di Trento invece cambia (un percorso da 0,888 c'è),
+  e l'utente l'ha visto prima del merge.
+- Forme fuori dalle sette, parole, immagini, disegni, nuoto, pagaia, neve:
+  stessi percorsi (prova `test_same_routes`, suite del motore 3853 verde).
+  `measure_first_placement.py` non è stato rifatto.
+- Test deterministici di `whiskers.py` e della scelta (`test_whiskers.py`,
+  15). **Sì.**
+- Banco prima/dopo con i tempi: sopra. **Sì.**
+
+## Esito
+
+Fatto il 2026-12-02. Sulle sette forme esce prima un percorso con meno
+baffi a occhio, se resta almeno a 0,85 ed entro il 15 % dei km; altrimenti
+il percorso di prima. Restano, al Coordinatore col sì dell'utente: il
+passo del server (deploy del motore; gli esempi delle città si ridisegnano)
+e l'OTA con `engine.zip`; poi la prova del cuore di Piazza del Duomo
+sull'iPhone.

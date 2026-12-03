@@ -76,37 +76,33 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   «Share», «Climb» quando c'è, sfondo e linea fra otto colori). A0 server
   e A (`tokens.ts`) aspettano il via del Coordinatore; B dopo 525 B
   (#1783). File: — · `tasks/TASK-529.md`
-- **TASK-504 — La corsa senza ridisegnare tutta l'app** (O3) · parte 0 chiusa
-  il 2026-12-02: ogni punto ridisegna `MuW` (7–21 ms), la bussola su «Compass»
-  34 volte al secondo. A (conti per somma) in `main` (#1813); B (stato fuori
-  da `MuW`) su `feat/TASK-504-b-live-run`, `App.tsx` al suo turno.
-  File: — · `tasks/TASK-504.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
-  parte 0 chiusa il 2026-11-29 (barra con Explore e Home, pagine per
-  Stretching, Parapendio, Uscite). A aspetta il via del Coordinatore; B dopo
-  466 E, C dopo 479 F. File: — · `tasks/TASK-526.md`
+  A fatta il 2026-12-02: «Uscite» accesa per fondo, scialpinismo e
+  alpinismo (#1760, #1767, #1828, #1841); restano OTA e prova sul
+  telefono. B (Stretching) dopo 466 E, C (Parapendio) dopo 479 F.
+  File: — · `tasks/TASK-526.md`
 - **TASK-527 — L'app per Wear OS** · ADR-0423; codice completo il
   2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
 - **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parte 0 chiusa
-  il 2026-12-02 (Yoga voce a sé nel menu sport, nove corsi a giorni, 38
-  posizioni nuove, nome sanscrito in piccolo, schizzo e 28 testi
-  approvati). A–D aspettano la lista dei file e il via del Coordinatore.
-  File: — · `tasks/TASK-531.md`
+  il 2026-12-02; parte A fatta lo stesso giorno: le 37 posizioni come dati
+  in `src/yoga/` (#1819, in `main`) e il nome sanscrito nella pagina della
+  posizione (#1873). B (Yoga nel menu, con una migrazione), C e D aspettano
+  la lista dei file e il via del Coordinatore. File: — · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
-  ADR-0428; parte 0 chiusa il 2026-12-02 (i quattro insieme, registrati, in
-  nodi; «Today» + «Spots»; vento a 10 m e mappa degli spot; la vela disegna
-  dopo; schizzo e 18 testi approvati). Filone nuovo: ordine e lista dei
-  file dal Coordinatore. File: — · `tasks/TASK-533.md`
+  ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
+  #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto
+  e app, «Soon» finché spenti), poi B2 e B3. File: lista nel task file ·
+  `tasks/TASK-533.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`
 - **TASK-489 — «Alimentazione»: diario dei pasti e bilancio delle calorie** ·
-  ADR-0397; A1–L e la privacy in `main`, spente (`NUTRITION_ON`).
-  Accensione senza Salute né lettore di codici: bozza #1849, aspetta il sì
-  dell'utente. M («Fotografa il cibo») in una sessione sua: misura del
-  modello. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
+  ADR-0397; A1–L in `main`; **accesa** il 2026-12-02 (#1849), senza Salute
+  né lettore di codici, uscita con l'OTA 30 (2026-12-03): resta la prova
+  sul telefono. M (foto del cibo): server #1872 e conti dell'app #1878 in
+  `main`, spenti. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
 - **TASK-513 — «Longevity»: cinquanta storie animate** · ADR-0407; parte 0
   chiusa il 2026-11-24, nessun codice; il codice in una sessione sua.
   File: — · `tasks/TASK-513.md`
@@ -198,17 +194,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   online. D (link verificati in `app.json`): bozza #1461, da unire solo al
   taglio della build nativa; poi la prova dell'utente sul telefono. Sessione
   archiviata: chi riprende legge il Registro. File: — · `tasks/TASK-482.md`
-
-- **TASK-495 — I gruppi per uscire insieme («Groups»)** (ADR-0402) ·
-  parte 0 il 2026-11-23: tutti i default approvati dall'utente
-  (`GRUPPI.md`). Poi A API, B app, C uscite (anche senza percorso, file di
-  TASK-309 col via del Coordinatore), D Explore e push, privacy prima
-  dell'OTA, E chat di gruppo. File: — · `tasks/TASK-495.md`
-  2026-11-24: A in `main` (#1538, migrazione 0087, sul server col prossimo
-  passo), A2 #1543 armata; poi B (l'app), file approvati dal Coordinatore.
-  2026-11-26: A e A2 sul server (passo 22); privacy online (#1561, sito
-  c33f3920); B in `main` (#1560), esce con l'OTA; A3 «Delete group» #1629
-  (merge col sì dell'utente). Poi C (uscite), D (Explore e push), E chat.
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

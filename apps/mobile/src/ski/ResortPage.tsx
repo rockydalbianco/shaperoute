@@ -12,9 +12,11 @@ import { useBackCloses } from "../ui/backLayers";
 import { distanceLabel, METRES_PER_KM } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { ResortDays } from "./ResortDays";
+import { ResortIcon } from "./ResortIcon";
+import { ResortMine } from "./ResortMine";
 import { ResortPosts } from "./ResortPosts";
 import { ResortSnow } from "./ResortSnow";
-import { ResortIcon } from "./ResortIcon";
 import { altitudeLabel, ResortWeather } from "./ResortWeather";
 import { useFollowedResorts } from "./useFollowedResorts";
 
@@ -62,7 +64,8 @@ type Props = {
  * region, lifts, km of pistes by difficulty, altitudes and website, the
  * weather at its base and top, and whom the data comes from. Over the
  * search, which «Back» shows again as it was. Since TASK-549 part F1 its
- * icon, or MuW's sign, beside the name.
+ * icon, or MuW's sign, beside the name; since part F2 its next 7 days under
+ * the next 24 hours, then one's own days there.
  */
 export function ResortPage({
   resort,
@@ -164,6 +167,13 @@ export function ResortPage({
           fetchFn={fetchFn}
           apiKey={apiKey}
         />
+        <ResortDays
+          resortId={resort.id}
+          apiUrl={apiUrl}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+        />
+        <ResortMine resortId={resort.id} />
         <ResortSnow resortId={resort.id} />
         <ResortPosts resortId={resort.id} onLeave={onLeave} />
         <Text style={styles.credits}>

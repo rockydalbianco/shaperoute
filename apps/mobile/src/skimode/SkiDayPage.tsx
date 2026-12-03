@@ -20,6 +20,7 @@ import { Cascade } from "../ui/Cascade";
 import { runDistanceLabel } from "../units/format";
 import { speedUnit } from "../units/runFormat";
 import { useUnits } from "../units/useUnits";
+import { SkiDayPhotos } from "./SkiDayPhotos";
 import { type SkiDaySection, SkiDaySections } from "./SkiDaySections";
 import { partName } from "./skiDayLabels";
 import { SkiRuns } from "./SkiRuns";
@@ -240,6 +241,9 @@ export function SkiDayPage({ day, onBack }: Props) {
                 </Cascade>
               </>
             )}
+            {/* The photos large (TASK-549 part D): only those the post
+             * has; a drawing from a list without them shows none. */}
+            {day.photos !== undefined && <SkiDayPhotos photos={day.photos} />}
             <SkiDayLine drawingId={day.id} />
             <SkiNamesList drawingId={day.id} />
           </>

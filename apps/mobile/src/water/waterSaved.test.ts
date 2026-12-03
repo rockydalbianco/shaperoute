@@ -59,6 +59,9 @@ test("the four have a speed, no table of kilometres, no climb", () => {
       cadence: false,
     });
   }
+  // The four are the contract's four: none forgotten in src/sports.
+  expect(postMetrics("paddling").elevation).toBe(false);
+  expect(postMetrics("cycling").elevation).toBe(true);
   // The paddle and the swim keep their paces.
   expect(postMetrics("paddling").rate).toBe("pace");
   expect(postMetrics("swimming").rate).toBe("pace");

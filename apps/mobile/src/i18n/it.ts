@@ -3811,6 +3811,8 @@ export const IT: Table = {
   // src/air/ (TASK-479 part E2: airspaces in flight; notices 5 and 7 approved by the user on 2026-11-21, the other texts on 2026-11-23)
   "Nearest airspace": "Spazio aereo più vicino",
   inside: "dentro",
+  "below · {height}": "sotto · {height}",
+  "above · {height}": "sopra · {height}",
   "{name} ({class}) · {dist} · floor {floor}":
     "{name} ({class}) · {dist} · base {floor}",
   "FL limits from GPS altitude (≈).": "Limiti in FL dalla quota GPS (≈).",

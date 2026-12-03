@@ -663,6 +663,7 @@ lasciando le righe d'indice.
 - ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
 - ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa per fondo, scialpinismo e alpinismo: icone dei tab, «Oggi» sull'ultimo anno, la stagione in «Uscite», l'interruttore `OUTINGS_ON` in una riga a sé
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
+- ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 
 ## Voci nuove
 
@@ -695,6 +696,50 @@ spento (#1828), l'accensione (#1841).
 **Conseguenze**: nessuna dipendenza, nessuna migrazione, nessuna build
 nativa: arriva con un OTA. Stretching (B) e Parapendio (C) entrano nel loro
 modo con le loro parti.
+
+## ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata: «+L3» per le parole che cambiano
+
+**Stato**: Attiva · 2026-12-02 · TASK-532 (#1843). Aperto dall'utente come
+seguito di TASK-522 («aprila e continuala»). Il come è deciso dall'agente
+su delega dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: ADR-0418 ha dato la chiave `pen` alla A e alla Q tonde e ha
+lasciato elencate in `PEN_UP_SHORT` le lettere che a penna alzata perdevano
+ancora un tratto corto, quello che tengono solo in `back`: R, B, D tonde e
+A, B, D, O, Q, R squadrate. La O squadrata senza base si leggeva «∩».
+
+**Decisione**:
+- **`pen` per tutte e nove**, con la regola di ADR-0418: `out` e `back` non
+  si toccano, `pen` va dall'ingresso di `out` alla sua uscita. Dato che
+  ingresso e uscita restano quelli, il tratto che `out` lascia a `back` si
+  fa **andata e ritorno**: fra i ripassi possibili è il più corto (0,25–0,3
+  nelle tonde e nella R squadrata, 0,6–0,8 nella base e nella stanghetta
+  delle squadrate). Spostare l'uscita della lettera avrebbe tolto il
+  ripasso, ma toccava `_pen_up` e le larghezze: scartato.
+- `words.py` non cambia. `PEN_UP_SHORT` sparisce: il test chiede che ogni
+  lettera dei due alfabeti disegni tutti i suoi tratti, e che abbia una
+  `pen` solo chi ne ha bisogno (`PEN_LETTERS` in `test_words.py`).
+- **I percorsi tenuti**: l'impronta del motore cambia e le route di
+  `test_same_routes` vengono uguali, quindi `SAME_ROUTES_AS` prende due
+  righe (09d89aaba640 → 71c18b07221b, d92a2a5f3401 → be0cdba04cc4;
+  l'impronta delle pagaiate non si muove; prova sul Mac). Le parole a penna
+  alzata con una lettera di questo task cambiano davvero. «+L2» da solo non
+  bastava: «AMORE» era già tenuta sotto «+L2» per la sua A, con la R di
+  prima, e si sarebbe trovata ancora. `kept_engine` ora dà **«+L3»** a una
+  parola a penna alzata con almeno una lettera che ha `pen` da questo task,
+  e lascia «+L2» a quelle le cui sole lettere con `pen` sono la A e la Q
+  tonde (`FIRST_PEN_LETTERS`), che non cambiano e non si ridisegnano. Un
+  segno unico per tutte avrebbe ridisegnato anche quelle. Sempre 15
+  caratteri nella colonna da 16.
+
+**Conseguenze**: come per ADR-0418, dopo il deploy le parole toccate si
+ridisegnano alla richiesta e nessun lavoro lo fa in background; con lo
+stile squadrato ora prendono un segno anche le parole a penna alzata con A,
+B, D, O, Q, R. Gli esempi delle città toccati sono AMORE e RUN. Le parole
+chiuse e le forme a pezzi restano senza segno. Le parole del catalogo con
+R, B, D hanno i punti salvati nei semi: restano di TASK-521. Una prossima
+`pen` nuova deve prendere un segno nuovo («+L4») e lasciare «+L3» alle
+parole che hanno solo lettere di ADR-0418 e di questa voce.
 
 ## ADR-0367 — Il calcolo anticipato in Crea
 

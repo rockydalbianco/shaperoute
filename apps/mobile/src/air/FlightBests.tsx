@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
+import { EndSquare } from "../activities/EndHero";
 import {
   type FlightBest,
   type FlightBests as Bests,
@@ -17,10 +18,12 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { runDistanceLabel } from "../units/format";
 import { speedUnit } from "../units/runFormat";
 import type { Units } from "../units/units";
+import { FLIGHT_ICONS } from "./flightIcons";
 
 type Row = { key: keyof Bests; label: string; value: string };
 
@@ -63,6 +66,8 @@ type Props = {
  * «Your best flights» under «Record your flight» (TASK-305 part R5b): the
  * highest, the longest, the farthest and the fastest of one's flights, each
  * with its day; a touch opens that flight. Nothing before the first best.
+ * Each row with its square in the indigo of the air (TASK-523 part G4,
+ * ADR-0417), a thin line between two.
  */
 export function FlightBests({ bests, units, onOpen }: Props) {
   if (!hasBests(bests)) {
@@ -73,29 +78,36 @@ export function FlightBests({ bests, units, onOpen }: Props) {
       <Text style={styles.title} accessibilityRole="header">
         {t("Your best flights")}
       </Text>
-      {bestRows(bests, units).map((row) => {
+      {bestRows(bests, units).map((row, at) => {
         const best = bests[row.key] as FlightBest;
         const day = dayLabel(best.started_at);
         return (
-          <Tap
-            key={row.key}
-            style={styles.row}
-            onPress={() => onOpen(best.id)}
-            accessibilityRole="button"
-            accessibilityLabel={[row.label, row.value, day]
-              .filter((part) => part !== "")
-              .join(", ")}
-            testID={`flight-best-${row.key}`}
-          >
-            <View style={styles.rowText}>
-              <Text style={styles.label}>{row.label}</Text>
-              {day !== "" && <Text style={styles.day}>{day}</Text>}
-            </View>
-            <Text style={styles.value}>{row.value}</Text>
-            <Text style={styles.arrow} importantForAccessibility="no">
-              ›
-            </Text>
-          </Tap>
+          <View key={row.key}>
+            {at > 0 && <Hairline />}
+            <Tap
+              style={styles.row}
+              onPress={() => onOpen(best.id)}
+              accessibilityRole="button"
+              accessibilityLabel={[row.label, row.value, day]
+                .filter((part) => part !== "")
+                .join(", ")}
+              testID={`flight-best-${row.key}`}
+            >
+              <EndSquare
+                colour={color.sport.air}
+                source={FLIGHT_ICONS[row.key]}
+                testID={`flight-best-${row.key}-square`}
+              />
+              <View style={styles.rowText}>
+                <Text style={styles.label}>{row.label}</Text>
+                {day !== "" && <Text style={styles.day}>{day}</Text>}
+              </View>
+              <Text style={styles.value}>{row.value}</Text>
+              <Text style={styles.arrow} importantForAccessibility="no">
+                ›
+              </Text>
+            </Tap>
+          </View>
         );
       })}
     </View>

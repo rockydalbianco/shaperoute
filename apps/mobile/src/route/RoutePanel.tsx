@@ -4,7 +4,6 @@ import {
   type LetterStyle,
   type RouteResult,
   type Shape,
-  SHAPES,
 } from "@shaperoute/shared-types";
 import type { Signal } from "@shaperoute/shared-types/src/signals";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -70,6 +69,7 @@ import { type ChoiceKind, problemText } from "./problems";
 import { OtherShapeField } from "./OtherShapeField";
 import { RouteTiles } from "./RouteTiles";
 import { type Pace, runTimeText } from "./runTime";
+import { PROPOSED_SHAPES } from "./proposedShapes";
 import { ShapeGrid } from "./ShapeGrid";
 import { ShapePreview } from "./ShapePreview";
 import { shapeList, shapeName } from "./shapeWords";
@@ -1148,7 +1148,7 @@ function Problem({
  * sport's own when it has them (TASK-414). */
 function ShapeChoices({
   onPick,
-  shapes = SHAPES,
+  shapes = PROPOSED_SHAPES,
 }: {
   onPick: (shape: Shape) => void;
   shapes?: readonly Shape[];

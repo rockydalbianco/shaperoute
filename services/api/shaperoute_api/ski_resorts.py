@@ -5,10 +5,16 @@ GET /ski-resorts (ski_resorts_api.py).
 A resort is the same for everyone and has no user data. The import replaces
 each row by its id; a resort the source no longer has stays until a clean
 import (`delete_missing`).
+
+Since TASK-549 part C (ADR-0433, migration 0099) the search reads the name
+folded too (`fold`: no accents, word by word), and a resort may have the
+icon its own website declares, fetched only by hand (resort_icons.py):
+`icon_of` gives it, unless it was taken away (`icon_off`).
 """
 
 from __future__ import annotations
 
+import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -21,6 +27,24 @@ from psycopg.types.json import Jsonb
 MAX_FOUND = 50
 
 POINT = "ST_SetSRID(ST_MakePoint(%(lon)s, %(lat)s), 4326)::geography"
+
+# The longest folded name (0099): a name of 120 whose letters fold to two.
+MAX_FOLDED = 240
+# The letters NFKD does not take apart.
+_LETTERS = str.maketrans(
+    {"ø": "o", "đ": "d", "ð": "d", "ł": "l", "ı": "i", "þ": "th", "æ": "ae", "œ": "oe"}
+)
+
+
+def fold(text: str) -> str:
+    """`text` as the search reads it: lower case, without accents, every
+    sign that is not a letter or a digit a space («Val d'Isère» → «val d
+    isere», «Sölden» → «solden», «Straße» → «strasse»)."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    plain = "".join(c for c in decomposed if not unicodedata.combining(c))
+    plain = plain.translate(_LETTERS)
+    words = "".join(c if c.isalnum() else " " for c in plain).split()
+    return " ".join(words)[:MAX_FOLDED]
 
 
 @dataclass(frozen=True)
@@ -37,6 +61,9 @@ class Resort:
     min_elevation_m: int | None = None
     max_elevation_m: int | None = None
     website: str | None = None
+    # When its icon was fetched, as seconds since 1970, while it has one and
+    # it is not taken away (0099); None otherwise. Read, never written.
+    icon_version: int | None = None
 
 
 @dataclass(frozen=True)
@@ -51,7 +78,9 @@ COLUMNS = (
     "id, name, country, region,"
     " ST_Y(center::geometry) AS lat, ST_X(center::geometry) AS lon,"
     " south, west, north, east, lifts, piste_km, piste_km_by_difficulty,"
-    " min_elevation_m, max_elevation_m, website"
+    " min_elevation_m, max_elevation_m, website,"
+    " CASE WHEN icon IS NOT NULL AND NOT icon_off"
+    " THEN coalesce(extract(epoch FROM icon_at)::bigint, 0) END AS icon_version"
 )
 
 
@@ -67,12 +96,13 @@ def save_resorts(
                 "INSERT INTO ski_resorts (id, name, country, region, center,"
                 " south, west, north, east, lifts, piste_km,"
                 " piste_km_by_difficulty, min_elevation_m, max_elevation_m,"
-                " website, updated_at)"
+                " website, updated_at, name_folded)"
                 f" VALUES (%(id)s, %(name)s, %(country)s, %(region)s, {POINT},"
                 " %(south)s, %(west)s, %(north)s, %(east)s, %(lifts)s,"
                 " %(piste_km)s, %(by_difficulty)s, %(min_m)s, %(max_m)s,"
-                " %(website)s, %(now)s)"
+                " %(website)s, %(now)s, %(folded)s)"
                 " ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name,"
+                " name_folded = EXCLUDED.name_folded,"
                 " country = EXCLUDED.country, region = EXCLUDED.region,"
                 " center = EXCLUDED.center, south = EXCLUDED.south,"
                 " west = EXCLUDED.west, north = EXCLUDED.north,"
@@ -100,6 +130,7 @@ def save_resorts(
                     "max_m": resort.max_elevation_m,
                     "website": resort.website,
                     "now": now,
+                    "folded": fold(resort.name),
                 },
             )
             count += 1
@@ -129,6 +160,7 @@ def _resort(row: Mapping[str, Any]) -> Resort:
         min_elevation_m=row["min_elevation_m"],
         max_elevation_m=row["max_elevation_m"],
         website=row["website"],
+        icon_version=row["icon_version"],
     )
 
 
@@ -137,21 +169,41 @@ def _limit(limit: int) -> int:
 
 
 def resorts_named(conn: Connection[Any], text: str, limit: int) -> list[Resort]:
-    """The resorts whose name holds `text`, ignoring case: the names that
-    start with it first, then by number of lifts, then by name."""
+    """The resorts whose name holds `text`, ignoring case, or whose folded
+    name has a word starting with each word of `text` folded, in any order
+    («solden» finds «Sölden», «campiglio brenta» «Campiglio Dolomiti di
+    Brenta»): the names that start with it first, then by number of lifts,
+    then by name. A resort not imported again since 0099 has no folded name:
+    only its name is read."""
     wanted = text.strip()
     if not wanted:
         return []
-    pattern = (
-        "%" + wanted.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-    )
+    pattern = "%" + _escaped(wanted) + "%"
+    folded = fold(wanted)
+    # Folded words are letters and digits only: nothing to escape.
+    words = [f"% {word}%" for word in folded.split()]
+    by_words = "(' ' || name_folded) LIKE ALL(%(words)s)" if words else "false"
     rows = conn.execute(
-        f"SELECT {COLUMNS} FROM ski_resorts WHERE name ILIKE %(pattern)s"
-        " ORDER BY (lower(name) LIKE lower(%(start)s)) DESC, lifts DESC, name, id"
+        f"SELECT {COLUMNS} FROM ski_resorts"
+        f" WHERE name ILIKE %(pattern)s OR (name_folded <> '' AND {by_words})"
+        " ORDER BY (lower(name) LIKE lower(%(start)s)"
+        " OR (name_folded <> '' AND name_folded LIKE %(folded_start)s)) DESC,"
+        " lifts DESC, name, id"
         " LIMIT %(limit)s",
-        {"pattern": pattern, "start": pattern[1:], "limit": _limit(limit)},
+        {
+            "pattern": pattern,
+            "start": pattern[1:],
+            "words": words,
+            # Empty: '' matches no folded name, as those are not ''.
+            "folded_start": folded + "%" if folded else "",
+            "limit": _limit(limit),
+        },
     ).fetchall()
     return [_resort(row) for row in rows]
+
+
+def _escaped(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def resorts_near(
@@ -171,3 +223,20 @@ def resort_of(conn: Connection[Any], resort_id: str) -> Resort | None:
         f"SELECT {COLUMNS} FROM ski_resorts WHERE id = %s", (resort_id,)
     ).fetchone()
     return None if row is None else _resort(row)
+
+
+@dataclass(frozen=True)
+class Icon:
+    data: bytes
+    media_type: str
+
+
+def icon_of(conn: Connection[Any], resort_id: str) -> Icon | None:
+    """The icon of the resort's website, unless it has none or it was taken
+    away (`icon_off`)."""
+    row = conn.execute(
+        "SELECT icon, icon_type FROM ski_resorts"
+        " WHERE id = %s AND icon IS NOT NULL AND NOT icon_off",
+        (resort_id,),
+    ).fetchone()
+    return None if row is None else Icon(bytes(row["icon"]), row["icon_type"])

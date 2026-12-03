@@ -8,5 +8,31 @@
   "descents": 64,
   "lifts": 96,
   "top_mps": 22.5,
-  "moving_s": 111600
+  "moving_s": 111600,
+  "resorts": [
+    {
+      "id": "6a0f3b1c",
+      "name": "Paganella, Area sciistica Andalo Fai della Paganella",
+      "lat": 46.1557,
+      "lon": 11.0398,
+      "days": 3,
+      "vertical_m": 9800
+    },
+    {
+      "id": "9c41e2d7",
+      "name": "Kronplatz - Plan de Corones",
+      "lat": 46.7387,
+      "lon": 11.9566,
+      "days": 2,
+      "vertical_m": 8600
+    },
+    {
+      "id": "2be87f10",
+      "name": "Campiglio Dolomiti di Brenta",
+      "lat": 46.2291,
+      "lon": 10.8264,
+      "days": 1,
+      "vertical_m": 0
+    }
+  ]
 }

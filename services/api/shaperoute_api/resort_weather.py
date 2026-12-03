@@ -16,7 +16,13 @@ it, `ATTRIBUTION`). Their terms, kept here:
 The fresh snow is an **estimate**, not a snow report: the precipitation of
 the hours at or below `SNOW_AT_OR_BELOW_C`, 1 mm of water for 1 cm of snow.
 When MET Norway does not answer within `TIMEOUT_S`, the last answer kept is
-given as stale; without one, WeatherUnavailable. In the tests the transport
+given as stale; without one, WeatherUnavailable.
+
+Since TASK-549 part B (ADR-0433) each altitude also has its next DAYS days,
+on the resort's clock (its longitude, an hour every 15°): the lowest and the
+highest temperature, the precipitation and the fresh snow, the same estimate
+counted over the hours and, after the first two days, over the six-hour
+steps MET Norway gives there. The same answer, no other call. In the tests the transport
 is a fake: no network, the same answers every time.
 """
 
@@ -28,9 +34,10 @@ import os
 import threading
 import urllib.error
 import urllib.request
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from typing import Any, Protocol
 from urllib.parse import urlencode
@@ -46,6 +53,8 @@ TIMEOUT_S = 4.0
 # MET Norway refuses positions with more decimals.
 DECIMALS = 4
 HOURS = 24
+# The days of the forecast by day; MET Norway's compact answer has nine or so.
+DAYS = 7
 SNOW_AT_OR_BELOW_C = 0.5
 CM_OF_SNOW_PER_MM = 1.0
 # An answer without Expires, or with a strange one, is kept within these.
@@ -160,11 +169,41 @@ class Hour:
 
 
 @dataclass(frozen=True)
+class Step:
+    """A step of the forecast by day: an hour, or six hours where MET Norway
+    gives no single hours. `low_c` and `high_c` are the step's lowest and
+    highest temperature: the instant one for an hour."""
+
+    time: datetime
+    hours: int
+    temperature_c: float | None
+    low_c: float | None
+    high_c: float | None
+    symbol: str | None
+    precipitation_mm: float | None
+
+
+@dataclass(frozen=True)
 class Series:
-    """The hourly forecast of one place and altitude, as MET Norway gave it."""
+    """The hourly forecast of one place and altitude, as MET Norway gave it,
+    and the six-hour steps after its hours (`sixes`)."""
 
     updated_at: datetime | None
     hours: tuple[Hour, ...]
+    sixes: tuple[Step, ...] = ()
+
+
+@dataclass(frozen=True)
+class Day:
+    """A day of the forecast, on the resort's clock."""
+
+    day: date
+    low_c: float | None
+    high_c: float | None
+    symbol: str | None
+    """The most frequent of its steps, the daytime ones first."""
+    precipitation_mm: float
+    fresh_snow_cm: float
 
 
 @dataclass(frozen=True)
@@ -175,6 +214,7 @@ class Forecast:
     updated_at: datetime | None
     hours: list[Hour]
     fresh_snow_cm: float
+    days: list[Day] = field(default_factory=list)
 
 
 def series_of(body: Any) -> Series:
@@ -189,11 +229,48 @@ def series_of(body: Any) -> Series:
     meta = props.get("meta") if isinstance(props, Mapping) else None
     updated = meta.get("updated_at") if isinstance(meta, Mapping) else None
     hours: list[Hour] = []
+    sixes: list[Step] = []
     for step in timeseries:
         hour = _hour(step)
         if hour is not None:
             hours.append(hour)
-    return Series(_iso(updated), tuple(sorted(hours, key=lambda h: h.time)))
+            continue
+        six = _six(step)
+        if six is not None:
+            sixes.append(six)
+    return Series(
+        _iso(updated),
+        tuple(sorted(hours, key=lambda h: h.time)),
+        tuple(sorted(sixes, key=lambda s: s.time)),
+    )
+
+
+def _six(step: object) -> Step | None:
+    """A step with only `next_6_hours`; None for anything else."""
+    if not isinstance(step, Mapping):
+        return None
+    when = _iso(step.get("time"))
+    data = step.get("data")
+    if when is None or not isinstance(data, Mapping):
+        return None
+    six = data.get("next_6_hours")
+    if not isinstance(six, Mapping):
+        return None
+    details = _details(six)
+    instant = _number(_details(data.get("instant")).get("air_temperature"))
+    low = _number(details.get("air_temperature_min"))
+    high = _number(details.get("air_temperature_max"))
+    summary = six.get("summary")
+    symbol = summary.get("symbol_code") if isinstance(summary, Mapping) else None
+    return Step(
+        time=when,
+        hours=6,
+        temperature_c=instant,
+        low_c=low if low is not None else instant,
+        high_c=high if high is not None else instant,
+        symbol=symbol if isinstance(symbol, str) else None,
+        precipitation_mm=_number(details.get("precipitation_amount")),
+    )
 
 
 def _hour(step: object) -> Hour | None:
@@ -239,22 +316,88 @@ def _iso(value: object) -> datetime | None:
     return when if when.tzinfo else when.replace(tzinfo=UTC)
 
 
-def forecast_of(series: Series, altitude_m: int | None, now: datetime) -> Forecast:
-    """The HOURS hours from the one `now` is in, and their fresh snow."""
+def _snow_mm(steps: Sequence[Hour | Step]) -> float:
+    """The precipitation of the steps at or below SNOW_AT_OR_BELOW_C."""
+    return sum(
+        s.precipitation_mm
+        for s in steps
+        if s.precipitation_mm is not None
+        and s.temperature_c is not None
+        and s.temperature_c <= SNOW_AT_OR_BELOW_C
+    )
+
+
+def utc_offset_of(lon: float) -> timedelta:
+    """The resort's clock from its longitude: an hour every 15°. Close
+    enough to say which day an hour is in, without a time zone database."""
+    return timedelta(hours=round(lon / 15))
+
+
+def days_of(series: Series, now: datetime, offset: timedelta) -> list[Day]:
+    """The DAYS days from the one `now` is in, on the clock `offset` from
+    UTC: every hour from the one now in, then the six-hour steps after the
+    last hour. A day with no step is left out."""
+    start = now - timedelta(hours=1)
+    steps: list[Step] = [
+        Step(
+            time=h.time,
+            hours=1,
+            temperature_c=h.temperature_c,
+            low_c=h.temperature_c,
+            high_c=h.temperature_c,
+            symbol=h.symbol,
+            precipitation_mm=h.precipitation_mm,
+        )
+        for h in series.hours
+        if h.time > start
+    ]
+    last = steps[-1].time if steps else start
+    steps += [s for s in series.sixes if s.time > last]
+    first = (now + offset).date()
+    by_day: dict[date, list[Step]] = {}
+    for step in steps:
+        day = (step.time + offset).date()
+        if (day - first).days < DAYS:
+            by_day.setdefault(day, []).append(step)
+    days: list[Day] = []
+    for day in sorted(by_day):
+        mine = by_day[day]
+        lows = [s.low_c for s in mine if s.low_c is not None]
+        highs = [s.high_c for s in mine if s.high_c is not None]
+        rain = [s.precipitation_mm for s in mine if s.precipitation_mm is not None]
+        daytime = [
+            s.symbol for s in mine if s.symbol and 8 <= (s.time + offset).hour < 18
+        ]
+        symbols = daytime or [s.symbol for s in mine if s.symbol]
+        days.append(
+            Day(
+                day=day,
+                low_c=min(lows) if lows else None,
+                high_c=max(highs) if highs else None,
+                symbol=Counter(symbols).most_common(1)[0][0] if symbols else None,
+                precipitation_mm=round(sum(rain), 1),
+                fresh_snow_cm=round(_snow_mm(mine) * CM_OF_SNOW_PER_MM, 1),
+            )
+        )
+    return days
+
+
+def forecast_of(
+    series: Series,
+    altitude_m: int | None,
+    now: datetime,
+    offset: timedelta = timedelta(0),
+) -> Forecast:
+    """The HOURS hours from the one `now` is in and their fresh snow, and
+    the DAYS days on the clock `offset` from UTC."""
     start = now - timedelta(hours=1)
     hours = [h for h in series.hours if h.time > start][:HOURS]
-    snow_mm = sum(
-        h.precipitation_mm
-        for h in hours
-        if h.precipitation_mm is not None
-        and h.temperature_c is not None
-        and h.temperature_c <= SNOW_AT_OR_BELOW_C
-    )
     return Forecast(
         altitude_m=altitude_m,
         updated_at=series.updated_at,
         hours=hours,
-        fresh_snow_cm=round(snow_mm * CM_OF_SNOW_PER_MM, 1),
+        fresh_snow_cm=round(_snow_mm(hours) * CM_OF_SNOW_PER_MM, 1),
+        days=days_of(series, now, offset),
     )
 
 
@@ -293,7 +436,7 @@ class ResortWeather:
         for altitude in altitudes:
             series, old = self._series((lat, lon, altitude), now)
             stale = stale or old
-            out.append(forecast_of(series, altitude, now))
+            out.append(forecast_of(series, altitude, now, utc_offset_of(lon)))
         return out, stale
 
     def _series(self, key: Key, now: datetime) -> tuple[Series, bool]:

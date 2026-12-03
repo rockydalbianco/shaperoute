@@ -135,3 +135,19 @@ export function showsSender(
 export function mayDelete(role: GroupRole, message: GroupMessage): boolean {
   return message.mine || role === "admin" || role === "coadmin";
 }
+
+/**
+ * How long a «read» waits before it goes to the API (TASK-537, O14): none
+ * for the first, or once `everyMs` have passed since the last; otherwise
+ * the rest of that time, and the messages come meanwhile go with it.
+ */
+export function readWaitMs(
+  lastSentAt: number | null,
+  now: number,
+  everyMs: number,
+): number {
+  if (lastSentAt === null) {
+    return 0;
+  }
+  return Math.max(0, lastSentAt + everyMs - now);
+}

@@ -133,8 +133,9 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for the photo with the drawing that others may share (TASK-525).
     // Redated for a paragliding flight's numbers in its post (TASK-479 F4a).
     // And for the chat of a group, its messages and photos (TASK-495 part E).
+    // Redated for a picture of «Share» as a photo of the post (TASK-546 part B).
     expect(content.privacy.updated).toMatch(
-      /^2 December 2026$|^2 dicembre 2026$|^2\. Dezember 2026$|^2 décembre 2026$|^2 de diciembre de 2026$/,
+      /^3 December 2026$|^3 dicembre 2026$|^3\. Dezember 2026$|^3 décembre 2026$|^3 de diciembre de 2026$/,
     );
   });
 

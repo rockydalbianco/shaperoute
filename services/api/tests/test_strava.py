@@ -913,7 +913,7 @@ def test_what_strava_receives_is_the_run_with_its_times(
         "sport_type": "Run",
         "external_id": KEY,
         "name": "Star in Trento",
-        "description": "Drawn with MuW",
+        "description": "Drawn with MuW · https://getmuw.app",
         "file_name": f"{KEY}.gpx",
         "file_type": "application/gpx+xml",
     }
@@ -946,7 +946,7 @@ def test_a_run_without_a_route_has_stravas_own_name(
     [form] = fake.files
     assert "name" not in form
     # It drew nothing: MuW only recorded it (the user's choice).
-    assert form["description"] == "Recorded with MuW"
+    assert form["description"] == "Recorded with MuW · https://getmuw.app"
 
 
 def test_the_name_typed_in_the_app_is_the_activitys(
@@ -964,13 +964,13 @@ def test_the_name_typed_in_the_app_is_the_activitys(
     assert answer.status_code == 200
     [form] = fake.files
     assert form["name"] == "Sunday heart run"
-    assert form["description"] == "Drawn with MuW"
+    assert form["description"] == "Drawn with MuW · https://getmuw.app"
     # The file has the same name as the activity.
     root = ET.fromstring(form["file"])
     assert root.findtext(f"{GPX}metadata/{GPX}name") == "Sunday heart run"
 
 
-def test_an_empty_name_is_sgravas_own(client: TestClient, fake: FakeStrava) -> None:
+def test_an_empty_name_is_muws_own(client: TestClient, fake: FakeStrava) -> None:
     headers = signed_up(client)
     connected(client, fake, headers)
     saved(client, headers)
@@ -1026,7 +1026,10 @@ def test_the_description_and_the_activity_go_to_strava(
     assert form["sport_type"] == "Ride"
     assert form["name"] == body["name"]
     # The runner's words, then MuW's line.
-    assert form["description"] == body["description"] + "\n\nDrawn with MuW"
+    assert (
+        form["description"]
+        == body["description"] + "\n\nDrawn with MuW · https://getmuw.app"
+    )
 
 
 def test_without_a_typed_description_strava_gets_the_drawings(
@@ -1050,10 +1053,13 @@ def test_without_a_typed_description_strava_gets_the_drawings(
     client.post(f"/me/activities/{OTHER_KEY}/strava", headers=headers)
 
     freehand, drawn = fake.files
-    assert freehand["description"] == "Legs heavy.\n\nRecorded with MuW"
+    assert (
+        freehand["description"]
+        == "Legs heavy.\n\nRecorded with MuW · https://getmuw.app"
+    )
     assert freehand["sport_type"] == drawn["sport_type"] == "StandUpPaddling"
     # No words anywhere: MuW's line alone, as before TASK-208.
-    assert drawn["description"] == "Drawn with MuW"
+    assert drawn["description"] == "Drawn with MuW · https://getmuw.app"
 
 
 def test_every_activity_has_a_strava_sport() -> None:
@@ -1070,14 +1076,20 @@ def test_a_typed_description_keeps_its_lines_and_is_cut_not_refused() -> None:
     )
     long = typed_description("x" * (MAX_DESCRIPTION_LENGTH + 20))
     assert long == "x" * MAX_DESCRIPTION_LENGTH
-    assert strava_description(None, drawn=False) == "Recorded with MuW"
-    assert strava_description("Fun.", drawn=True) == "Fun.\n\nDrawn with MuW"
+    assert (
+        strava_description(None, drawn=False)
+        == "Recorded with MuW · https://getmuw.app"
+    )
+    assert (
+        strava_description("Fun.", drawn=True)
+        == "Fun.\n\nDrawn with MuW · https://getmuw.app"
+    )
     # The post's text on top (TASK-231).
     assert strava_description("Fun.", drawn=True, post="🔥 5.20 km") == (
-        "🔥 5.20 km\n\nFun.\n\nDrawn with MuW"
+        "🔥 5.20 km\n\nFun.\n\nDrawn with MuW · https://getmuw.app"
     )
     assert strava_description(None, drawn=False, post="🔥") == (
-        "🔥\n\nRecorded with MuW"
+        "🔥\n\nRecorded with MuW · https://getmuw.app"
     )
 
 
@@ -1093,7 +1105,7 @@ def test_the_post_goes_over_the_runners_words(
     [form] = fake.files
     assert form["name"] == body["name"]
     assert form["description"] == (
-        f"{body['post']}\n\n{body['description']}\n\nDrawn with MuW"
+        f"{body['post']}\n\n{body['description']}\n\nDrawn with MuW · https://getmuw.app"
     )
 
 
@@ -1111,7 +1123,7 @@ def test_a_post_changes_the_text_of_a_run_already_on_strava(
     assert kept.status_code == 200
     first = client.post(f"/me/activities/{KEY}/strava", headers=headers)
     [form] = fake.files
-    assert form["description"] == "Legs heavy.\n\nDrawn with MuW"
+    assert form["description"] == "Legs heavy.\n\nDrawn with MuW · https://getmuw.app"
 
     again = client.post(
         f"/me/activities/{KEY}/strava",
@@ -1127,7 +1139,7 @@ def test_a_post_changes_the_text_of_a_run_already_on_strava(
     [put] = fake.made("PUT", ACTIVITIES_URL)
     assert put.url == f"{ACTIVITIES_URL}/{activity_id}"
     assert fake.descriptions[activity_id] == (
-        "🔥❤️ 5.20 km · Score 87\n\nLegs heavy.\n\nDrawn with MuW"
+        "🔥❤️ 5.20 km · Score 87\n\nLegs heavy.\n\nDrawn with MuW · https://getmuw.app"
     )
     # Without a post a run already sent is answered as it is.
     client.post(f"/me/activities/{KEY}/strava", json={"post": " "}, headers=headers)

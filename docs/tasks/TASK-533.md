@@ -1,8 +1,9 @@
 # TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-02 (scelte dell'utente
-fatte); parte A (solo server) nella PR #1858, pronta il 2026-12-02: merge
-e passo sul server del Coordinatore, poi la parte B in una sessione nuova
+fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
+`a78b3f91`): resta il passo sul server con la `0095` (Coordinatore, col sì
+dell'utente), poi la parte B in una sessione nuova
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
@@ -288,9 +289,11 @@ transazione come la fa l'API; nessuna tabella riscritta, `runs` e
 Circa 0,19 s sono il costo fisso di `migrate`. Script e JSON in
 `out/TASK-533/parte-A/` del checkout principale (non nel repository).
 
-Resta, nell'ordine: il merge della #1858 (Coordinatore); il passo sul
-server con la `0095` (Coordinatore, col sì dell'utente); la voce in
-`STATUS.md`; poi la **parte B** in una sessione nuova, che parte da qui.
+**In `main`** il 2026-12-02 (#1858, `a78b3f91`, CI verde). Le scelte
+tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione A». Resta,
+nell'ordine: il passo sul server con la `0095` (Coordinatore, col sì
+dell'utente); la voce in `STATUS.md` (Coordinatore, col giro dei
+documenti); poi la **parte B** in una sessione nuova, che parte da qui.
 
 ## File toccati
 
@@ -361,8 +364,10 @@ contratto, API, `apps/mobile/src/sports/sailing.ts` con `drawKm`).
 
 - [x] Parte 0: le scelte dell'utente sono scritte qui, schizzo e testi
       approvati, una PR di soli documenti.
-- [ ] A: un'uscita di ognuno dei quattro sport si salva sul server e si
+- [x] A: un'uscita di ognuno dei quattro sport si salva sul server e si
       rilegge; un'app vecchia non riceve i loro post; migrazione provata.
+      — #1858 (`test_water_sports_api.py`); sul server col passo della
+      `0095`.
 - [ ] B: a fine uscita i numeri sono quelli della scelta 2 (nodi, miglia
       nautiche per la vela) e della scelta 3 (surf); l'avviso esce una
       volta; test deterministici su tracce finte per velocità massima e

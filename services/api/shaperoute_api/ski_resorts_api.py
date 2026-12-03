@@ -7,11 +7,18 @@ The resorts are the same for everyone and carry no user data, so no account
 is needed; the API key is asked as on every path (access.py). A position
 asked for stays out of the access log, as every query string
 (access_log.hide_query_strings).
+
+Since TASK-549 part B (ADR-0433) the weather has its next 7 days too, and
+three routes of a resort read the asker's own days, with the token: `mine`
+(ski_resort_mine.py), `lines` (ski_resort_lines.py) and `board`
+(ski_resort_board.py), on the lifts and pistes of the ski tiles in
+`cache_dir` (ski_extract.py).
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
+from pathlib import Path as FilePath
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Path, Query
@@ -20,6 +27,7 @@ from pydantic import BaseModel, Field
 from shaperoute_api.accounts import ACCOUNT_ERRORS, Accounts, accounts_of
 from shaperoute_api.resort_weather import (
     ATTRIBUTION,
+    Day,
     Forecast,
     MetTransport,
     ResortWeather,
@@ -75,6 +83,17 @@ class WeatherHourBody(BaseModel):
     precipitation_mm: float | None
 
 
+class WeatherDayBody(BaseModel):
+    day: date = Field(description="On the resort's clock.")
+    low_c: float | None
+    high_c: float | None
+    symbol: str | None = Field(
+        description="MET Norway's symbol_code, the day's most frequent."
+    )
+    precipitation_mm: float = Field(ge=0)
+    fresh_snow_cm: float = Field(ge=0, description="An estimate, as fresh_snow_cm.")
+
+
 class AltitudeWeatherBody(BaseModel):
     altitude_m: int | None = Field(
         description="The altitude asked; null: MET Norway's own terrain."
@@ -87,6 +106,11 @@ class AltitudeWeatherBody(BaseModel):
     snow_estimate: bool = Field(
         default=True,
         description="Always true: fresh_snow_cm is an estimate, not a report.",
+    )
+    days: list[WeatherDayBody] = Field(
+        default_factory=list,
+        description="The next 7 days from today, on the resort's clock "
+        "(TASK-549 part B).",
     )
 
 
@@ -119,6 +143,18 @@ def _altitude_body(forecast: Forecast) -> AltitudeWeatherBody:
             for h in forecast.hours
         ],
         fresh_snow_cm=forecast.fresh_snow_cm,
+        days=[_day_body(day) for day in forecast.days],
+    )
+
+
+def _day_body(day: Day) -> WeatherDayBody:
+    return WeatherDayBody(
+        day=day.day,
+        low_c=day.low_c,
+        high_c=day.high_c,
+        symbol=day.symbol,
+        precipitation_mm=max(day.precipitation_mm, 0.0),
+        fresh_snow_cm=max(day.fresh_snow_cm, 0.0),
     )
 
 
@@ -219,10 +255,23 @@ def ski_resorts_routes(weather: ResortWeather) -> APIRouter:
     return router
 
 
-def install_ski_resorts(app: FastAPI, weather: ResortWeather | None = None) -> None:
+def install_ski_resorts(
+    app: FastAPI,
+    weather: ResortWeather | None = None,
+    cache_dir: FilePath | None = None,
+) -> None:
     """The ski resorts' routes; after install_accounts, which sets the
     database and the errors. `weather`: MET Norway's, unless a test gives
-    a fake."""
+    a fake. `cache_dir`: where the ski tiles are (TASK-549 part B); without
+    it a resort has no lines, and `mine` counts no pistes and lifts."""
+    # Here, not at the top: they read NO_RESORT and the bodies of this module.
+    from shaperoute_api.ski_resort_board import ski_resort_board_routes
+    from shaperoute_api.ski_resort_lines import ski_resort_lines_routes
+    from shaperoute_api.ski_resort_mine import ski_resort_mine_routes
+
     if weather is None:
         weather = ResortWeather(MetTransport.from_env())
     app.include_router(ski_resorts_routes(weather))
+    app.include_router(ski_resort_mine_routes(cache_dir))
+    app.include_router(ski_resort_lines_routes(cache_dir))
+    app.include_router(ski_resort_board_routes())

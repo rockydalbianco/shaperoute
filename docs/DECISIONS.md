@@ -666,8 +666,77 @@ lasciando le righe d'indice.
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
+- ADR-0432 — Lezioni di yoga online tenute da insegnanti (TASK-548): dal vivo, a gruppi o a uno, sul link di videochiamata dell'insegnante, mai registrate, solo maggiorenni; insegnanti su invito approvati dall'utente; tutto si paga con l'acquisto in-app, incassa MuW e l'80 % di quello che arriva va all'insegnante; niente si vende prima della società: prima le lezioni di prova gratuite, «Classes» nel selettore di «Practice» · 2026-12-03 · Proposta
 
 ## Voci nuove
+
+## ADR-0432 — Lezioni di yoga online tenute da insegnanti: dal vivo, pagate in-app, gratis finché non c'è la società
+
+**Stato**: Proposta · 2026-12-03 · TASK-548. Scelte di prodotto
+dell'utente (parte 0, 2026-12-03); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-03 ha chiesto, nella sezione Yoga
+(ADR-0426), una frase che inviti gli insegnanti a scrivere «per poter
+fare lezioni di yoga online nel app a pagamento», e poi la sezione. La
+frase è di TASK-531 B3. MuW oggi non vende niente: l'account Apple è di
+una persona, MuW è «non-trader» per l'Unione Europea (TASK-152) e non c'è
+partita IVA (`PUBBLICITA.md`). Le regole degli store lette il 2026-12-03:
+Apple (3.1.1, 3.1.3(d)) lascia incassare fuori dall'acquisto in-app solo
+i servizi dal vivo fra due persone, «one-to-few and one-to-many real-time
+services must use in-app purchase»; Google Play esenta solo il servizio
+a pagamento «1:1» non rivedibile. Commissioni: Apple 15 % con lo Small
+Business Program (altrimenti 30 %, 26 % nell'Unione Europea), Google 15 %
+sul primo milione di dollari l'anno.
+
+**Decisione**:
+- **Dal vivo, a gruppi o a uno; niente lezioni registrate** (scelta
+  dell'utente).
+- **Il video sul link dell'insegnante** (scelta dell'utente): MuW non
+  porta video né audio, mostra il link solo ai prenotati da 15 minuti
+  prima. Nessun servizio video, nessuna dipendenza nativa.
+- **Incassa MuW, tutto con l'acquisto in-app** (scelta dell'utente),
+  anche le lezioni a uno che ne sarebbero esenti: un solo modo di
+  pagare. MuW prende solo il pagamento; la lezione è dell'insegnante.
+- **80 % all'insegnante, 20 % a MuW** (scelta dell'utente), su quello che
+  arriva a MuW dopo IVA e commissione dello store; bonifico una volta al
+  mese.
+- **Niente si vende prima della società** (conseguenza dello stato di
+  oggi; scelta dell'utente su cosa fare intanto): prima le lezioni di
+  prova gratuite, con pochi insegnanti invitati; il pagamento è una parte
+  a sé, dopo.
+- **Insegnanti su invito, approvati dall'utente** (scelta dell'utente):
+  documento, attestato di formazione e assicurazione di responsabilità
+  civile; un interruttore sul server per account. L'insegnante risponde
+  della lezione; MuW di prenotazione, pagamento e rimborsi.
+- **Privacy** (scelta dell'utente): solo maggiorenni; nessuno registra;
+  l'insegnante vede solo nome e foto del profilo di chi è prenotato; i
+  documenti dell'insegnante non si salvano sul server, resta la data
+  della verifica.
+- **Disdette** (scelta dell'utente), per la vendita: credito per
+  un'altra lezione dello stesso prezzo, valido 12 mesi, a chi disdice
+  almeno 12 ore prima; credito pieno se annulla l'insegnante.
+- **Il contatto** (scelta dell'utente): `hello@getmuw.app`, lo stesso
+  della riga dello chef; nessun indirizzo e nessuna pagina nuovi.
+- **Dove** (scelta dell'utente): «Classes», quarta voce del selettore di
+  «Practice» (Practices · Courses · Classes · Poses); la lezione
+  prenotata in «Today».
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A il
+  server delle lezioni di prova; B il contratto e l'app di chi prenota,
+  spenta; C il lato dell'insegnante; D l'accensione della prova; E il
+  pagamento, dopo la società, con una sua parte 0.
+
+**Conseguenze**: 21 testi nuovi in inglese approvati (TASK-548, Allegato
+A); le traduzioni e i testi della vendita vanno all'utente prima della
+parte che li usa. La parte A chiede una migrazione; la parte E una
+libreria per gli acquisti in-app (dipendenza nuova, da chiedere) e una
+build nativa. Con l'acquisto in-app i rimborsi in denaro passano dallo
+store: per questo la disdetta dà un credito. Aperto, e non dell'agente:
+società o partita IVA, come si pagano gli insegnanti, l'IVA sulle
+vendite (l'utente col commercialista); l'accordo con l'insegnante e i
+termini per gli allievi (l'utente con un legale). Non verificato il
+2026-12-03: la tabella delle commissioni di Google per l'Europa, lo stato
+«trader» per chi vende, come gli store danno i rimborsi.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

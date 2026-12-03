@@ -1,7 +1,8 @@
 # TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf, tennis, padel
 
-**Stato**: In corso · parte 0 (solo docs e domande all'utente) aperta il
-2026-12-04
+**Stato**: In corso · parte 0 chiusa il 2026-12-04 (tutte le scelte
+dell'utente fatte); la parte A aspetta il via e il numero di migrazione
+del Coordinatore, in una sessione nuova
 **Fase**: 5 · **Filone**: nuovo («Campo»), aperto dalla richiesta diretta
 dell'utente sopra la regola dei tre filoni del 2026-11-26, come TASK-549
 (Coordinatore, 2026-12-04)
@@ -153,9 +154,10 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
       10 ace; golf primo par, primo birdie, giro sotto i 100 e sotto i 90;
     - le sfide del mese dopo, fuori da questo task.
     Scartato «senza badge».
-12. **I testi** dell'interfaccia: Allegato A. *(chiesta il 2026-12-04)*
+12. **I testi** dell'interfaccia («Sì, approvo», 2026-12-04): Allegato A.
+    Resta da scegliere in B solo la chiave inglese di «Pareggio».
 
-## Allegato A — testi nuovi in inglese (proposta, scelta 12)
+## Allegato A — testi nuovi in inglese (approvati il 2026-12-04, scelta 12)
 
 Già nell'app e riusati: «Record your outing» e «Last outing» danno il
 modello di quelli sotto; «Distance», «Time», «Calories», «Heart rate»,
@@ -283,9 +285,9 @@ Prima del codice di ogni parte: la lista dei file al Coordinatore.
 
 ## Criteri di accettazione
 
-- [ ] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.
-- [ ] ADR-0436 passa da «Proposta» ad «Attiva» con le scelte.
-- [ ] Ogni parte A–G ha la sua PR, coi criteri scritti qui prima del codice.
+- [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.
+- [x] ADR-0436 passa da «Proposta» ad «Attiva» con le scelte.
+- [ ] Ogni parte A–I ha la sua PR, coi criteri scritti qui prima del codice.
 
 ## File toccati
 

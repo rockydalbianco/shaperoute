@@ -108,10 +108,13 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
      partite coi convocati, classifica marcatori, la chat che c'è già. Solo
      persone con l'account; l'ospite col soprannome, senza dati suoi.
    Scartata «subito come Gruppo» (avrebbe fatto aspettare #1923).
-7. **La mappa del campo.** Proposta: il campo da OpenStreetMap
-   (`leisure=pitch` con `sport=*`), la traccia riportata sul rettangolo del
-   campo come mappa di calore; senza campo in OSM, due tocchi sugli angoli.
-   *(chiesta il 2026-12-04)*
+7. **La mappa del campo** («Sì, così», 2026-12-04): il campo da
+   OpenStreetMap (`leisure=pitch` con `sport=*`); a fine partita la traccia
+   riportata sul campo disegnato, con le linee e girato per il verso giusto,
+   come mappa di calore (più colore dove si è stati di più); senza campo in
+   OSM, due tocchi sugli angoli opposti. Solo all'aperto, con il GPS;
+   mostra zone, non singoli passi. Scartata «solo la traccia sulla mappa».
+   Il lato del padel (destro o sinistro) si chiede dopo questa.
 8. **Il golf.** Proposta: scorecard (colpi, putt, fairway, green in
    regolamento) su 9 o 18 buche; buche e par da OpenStreetMap (`golf=hole`)
    dove ci sono; in gioco la distanza dal green (davanti, centro, dietro).

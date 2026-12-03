@@ -1194,6 +1194,9 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   a un tocco gol, assist, cartellino giallo o rosso. Basket per quarto
   (quattro), risultato; a un tocco 2 punti, 3 punti, tiro libero,
   rimbalzo, assist, fallo. Sempre ruolo, battito con l'orologio, calorie.
+- **La mappa del campo** (scelta dell'utente): il campo da OpenStreetMap
+  (`leisure=pitch` con `sport=*`), o da due tocchi sugli angoli; la traccia
+  riportata sul campo disegnato come mappa di calore, solo all'aperto.
 - **Ruolo e squadra** (scelta dell'utente): il ruolo da una lista per
   sport, ricordato per la partita dopo; squadra e avversario a testo
   libero nelle parti B–D; la squadra come Gruppo nella parte E, solo con

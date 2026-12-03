@@ -201,8 +201,9 @@ test("on a common phone the sports' rows fit the panel; what does not, scrolls",
     (sum, g) => sum + Math.ceil(g.sports.length / PER_ROW),
     0,
   );
-  // Seven rows of three in place of nine of two.
-  expect(rows).toBe(7);
+  // Seven rows of three in place of nine of two; eight with the four water
+  // sports beside the paddle and the swim (TASK-533 part B).
+  expect(rows).toBe(8);
   const tiles = rows * tileHeight(tileWidth(390));
   expect(tiles).toBeLessThan(max);
   await render(<SportButton />);

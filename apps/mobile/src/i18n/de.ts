@@ -4388,4 +4388,10 @@ export const DE: Table = {
   "Delete this message for everyone?": "Diese Nachricht für alle löschen?",
   "This chat is only for the group's members.":
     "Dieser Chat ist nur für die Mitglieder der Gruppe.",
+
+  // src/sports/sailing.ts, windsurfing.ts, kitesurfing.ts, surfing.ts (TASK-533 part B, proposed to the user on 2026-12-03)
+  Sailing: "Segeln",
+  Windsurf: "Windsurfen",
+  Kitesurf: "Kitesurfen",
+  Surf: "Surfen",
 };

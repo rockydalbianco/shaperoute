@@ -88,8 +88,10 @@ test("a sport not ready says «Soon» in Italian", async () => {
   // Escursione (TASK-377), Gravel e MTB (TASK-378), Roller (TASK-380), Sci e
   // Sci di fondo (TASK-375), Scialpinismo (TASK-415 B), Palestra (TASK-385
   // B), Parapendio (TASK-305 R2), Carrozzina e passeggino (TASK-414 B) e
-  // Ciaspole (TASK-413 B), Alpinismo (TASK-463 B) e Stretching (TASK-475 B).
-  expect(screen.getAllByText("In arrivo")).toHaveLength(17);
+  // Ciaspole (TASK-413 B), Alpinismo (TASK-463 B) e Stretching (TASK-475 B),
+  // Vela, Windsurf, Kitesurf e Surf (TASK-533 B).
+  expect(screen.getAllByText("In arrivo")).toHaveLength(21);
+  expect(screen.getByLabelText("Vela, in arrivo")).toBeOnTheScreen();
   expect(screen.getByLabelText("Ciaspole, in arrivo")).toBeOnTheScreen();
   expect(screen.getByLabelText("Alpinismo, in arrivo")).toBeOnTheScreen();
   expect(screen.getByLabelText("Carrozzina e passeggino, in arrivo")).toBeOnTheScreen();

@@ -74,12 +74,19 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
      tocco 2 punti, 3 punti, tiro libero, rimbalzo, assist, fallo;
    - sempre: ruolo, battito (con l'orologio), calorie.
    Scartata «meno tocchi» (solo gol, solo punti).
-5. **Quando si segnano gol e punti.** Proposta: dal telefono durante e a
-   fine partita; dal polso quando c'è l'orologio (parte F).
-   *(chiesta il 2026-12-04)*
+5. **Quando si segnano gol e punti** («Sì, così», 2026-12-04), in tre modi
+   insieme:
+   - durante la partita, dal telefono: tasti grandi sullo schermo di
+     registrazione; ogni tocco salva anche il minuto («gol al 23'»);
+   - a fine partita, nel riepilogo prima di salvare: contatori + / −, per
+     chi tiene il telefono in borsa e per correggere un tocco sbagliato;
+   - dal polso, con gli stessi tasti sull'orologio (parte F, dopo la build
+     nativa).
+   Scartata «solo a fine partita».
 6. **Ruolo e squadra.** Proposta: ruolo da una lista per sport; squadra e
    avversario come testo libero nella parte B; la squadra vera come Gruppo
    nella parte E. Solo persone con l'account, un soprannome per l'ospite.
+   *(chiesta il 2026-12-04)*
 7. **La mappa del campo.** Proposta: il campo da OpenStreetMap
    (`leisure=pitch` con `sport=*`), la traccia riportata sul rettangolo del
    campo come mappa di calore; senza campo in OSM, due tocchi sugli angoli.

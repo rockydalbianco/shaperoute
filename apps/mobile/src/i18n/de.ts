@@ -4491,4 +4491,27 @@ export const DE: Table = {
   "Planks, Crow, Camel": "Bretter, Krähe, Kamel",
   "Are you a yoga teacher? Write to us to hold paid online classes in MuW.":
     "Du unterrichtest Yoga? Schreib uns, um bezahlte Online-Stunden in MuW zu geben.",
+
+  // src/skimode/ (TASK-549 part D: «Days», the season's map and every day;
+  // texts approved 2026-12-03)
+  "Where you skied": "Wo du gefahren bist",
+  "{count} resort": "{count} Skigebiet",
+  "{count} resorts": "{count} Skigebiete",
+  "{count} day@@ski": "{count} Tag",
+  "{count} days@@ski": "{count} Tage",
+  "Show all resorts": "Alle Skigebiete zeigen",
+  "No resort yet: choose one at the end of a day to see it here.":
+    "Noch kein Skigebiet: Wähle eines am Ende eines Tages, um es hier zu sehen.",
+  "Map of the resorts you skied this season":
+    "Karte der Skigebiete, in denen du diese Saison gefahren bist",
+  List: "Liste",
+  "No days on the snow this month.": "Keine Tage im Schnee in diesem Monat.",
+  "Not published": "Nicht veröffentlicht",
+  "No resort": "Kein Skigebiet",
+  "{count} photo": "{count} Foto",
+  "{count} photos": "{count} Fotos",
+  "No photos: a day keeps them only with a post others can see.":
+    "Keine Fotos: Ein Tag behält sie nur mit einem Beitrag, den andere sehen können.",
+  "Photo {n} of {count}": "Foto {n} von {count}",
+  "Your days could not load.": "Deine Tage konnten nicht geladen werden.",
 };

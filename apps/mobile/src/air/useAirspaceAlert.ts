@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import type { Track } from "../navigation/trackRecorder";
 import { useAirspaceAlerts } from "./airspaceAlertPrefs";
@@ -53,20 +53,24 @@ export function useAirspaceAlert({
   const loaded = useAirspace();
   const prefs = useAirspaceAlerts();
   const last = useRef<{ name: string; atMs: number } | null>(null);
-  useEffect(() => {
-    const fix = track.fixes[track.fixes.length - 1];
-    if (!sounding || !prefs.sound || loaded === null || fix === undefined) {
-      last.current = null;
-      return;
+  const fix = track.fixes[track.fixes.length - 1];
+  const active = sounding && prefs.sound && loaded !== null && fix !== undefined;
+  const groundM = fix === undefined ? null : groundUnder(fix.point, nowMs);
+  // The volumes near the pilot, once a fix (TASK-534 part C): the clock
+  // only says when a minute has gone.
+  const near = useMemo(() => {
+    if (!active || loaded === null || fix === undefined) {
+      return null;
     }
     const altM =
       fix.altitudeM === undefined || fix.altitudeM === null ? null : fix.altitudeM;
-    const near = nearAirspaces(
-      loaded.airspaces,
-      fix.point,
-      altM,
-      groundUnder(fix.point, nowMs),
-    );
+    return nearAirspaces(loaded.airspaces, fix.point, altM, groundM);
+  }, [active, loaded, fix, groundM]);
+  useEffect(() => {
+    if (near === null) {
+      last.current = null;
+      return;
+    }
     const alert = airspaceAlertAt(near, prefs);
     if (alert === null) {
       last.current = null;
@@ -81,5 +85,5 @@ export function useAirspaceAlert({
       last.current = { name, atMs: nowMs };
       playAirspaceAlert();
     }
-  }, [track, nowMs, sounding, prefs, loaded]);
+  }, [near, nowMs, prefs]);
 }

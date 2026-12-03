@@ -32,25 +32,22 @@ import { YOGA } from "./yoga";
 
 jest.mock("expo-file-system");
 
-test("it comes last, after the stretching, «Soon»", () => {
+test("it comes last, after the stretching, on (part B4)", () => {
   expect(ALL_SPORTS.at(-1)).toEqual({
     id: "yoga",
-    emoji: "🙏",
+    emoji: "🪷",
     name: "Yoga",
-    ready: false,
+    ready: true,
   });
   expect(ALL_SPORTS.at(-2)?.id).toBe("stretch");
-  expect(canChoose("yoga", ALL_SPORTS)).toBe(false);
+  expect(canChoose("yoga", ALL_SPORTS)).toBe(true);
   expect(isRecordOnly("yoga")).toBe(false);
 });
 
-test("a store build leaves it out until it is ready", () => {
-  expect(shownSports(ALL_SPORTS, true).map((option) => option.id)).not.toContain(
-    "yoga",
-  );
-  // Expo Go and `preview` show it with «Soon», not on.
+test("a store build shows it, ready, as Expo Go and `preview` do", () => {
+  expect(shownSports(ALL_SPORTS, true).map((option) => option.id)).toContain("yoga");
   const tried = shownSports(ALL_SPORTS, false).find((option) => option.id === "yoga");
-  expect(tried?.ready).toBe(false);
+  expect(tried?.ready).toBe(true);
 });
 
 test("it is under «Other», the fourth there", () => {
@@ -117,7 +114,7 @@ test("it is done indoors and stays off the watch", () => {
   expect(watch).toEqual({
     activity: "yoga",
     name: "Yoga",
-    emoji: "🙏",
+    emoji: "🪷",
     appleWorkout: 57,
     pace: "km",
     onWater: false,

@@ -78,6 +78,8 @@ test("a store build leaves out the sports not ready, and keeps the order", () =>
     "paragliding",
     // A stretching session, on since TASK-475 part C.
     "stretch",
+    // A yoga session, on since TASK-531 part B4.
+    "yoga",
   ]);
   expect(STORE.every((option) => option.ready)).toBe(true);
 });
@@ -111,6 +113,8 @@ test("in a store build `SPORTS` has «Paragliding» since TASK-305 R2", () => {
       "paragliding",
       // A stretching session, on since TASK-475 part C.
       "stretch",
+      // A yoga session, on since TASK-531 part B4.
+      "yoga",
     ]);
   });
 });
@@ -124,8 +128,8 @@ test("«Settings» of a store build has no «Soon» row", async () => {
   // alpine and the cross-country ski (TASK-375), ski touring (TASK-415 B),
   // the gym (TASK-385 B), the flight (TASK-305 R2), the wheelchair
   // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C)
-  // and stretching (TASK-475 C).
-  expect(screen.getAllByRole("radio")).toHaveLength(18);
+  // stretching (TASK-475 C) and yoga (TASK-531 B4).
+  expect(screen.getAllByRole("radio")).toHaveLength(19);
   expect(
     screen.getByRole("radio", { name: "Wheelchair & stroller" }),
   ).toBeOnTheScreen();
@@ -151,8 +155,8 @@ test("«Settings» of a store build has no «Soon» row", async () => {
 test("the sport menu of «Draw» in a store build has no «Soon» row", async () => {
   await render(<SportButton sports={STORE} />);
   await fireEvent.press(screen.getByRole("button", { name: "Sport, Run" }));
-  // The eighteen of «Settings».
-  expect(screen.getAllByRole("radio")).toHaveLength(18);
+  // The nineteen of «Settings».
+  expect(screen.getAllByRole("radio")).toHaveLength(19);
   expect(screen.queryByText("Soon")).toBeNull();
   expect(screen.queryByLabelText("Paragliding, coming soon")).toBeNull();
 });

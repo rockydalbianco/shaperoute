@@ -231,6 +231,8 @@ import { TrainingTabIcon } from "./src/trainingmode/TrainingTabIcon";
 import { TrainingTodayPage } from "./src/trainingmode/TrainingTodayPage";
 import { TrainingWorkoutsPage } from "./src/trainingmode/TrainingWorkoutsPage";
 import { NutritionPage } from "./src/nutrition/NutritionPage";
+import { NutritionWindow } from "./src/nutrition/NutritionWindow";
+import { nutritionShown, useAskedNutrition } from "./src/nutrition/nutritionDoor";
 import {
   barPagesOf,
   modeOf,
@@ -1574,6 +1576,21 @@ function MuW() {
       latestPage.current.showPage("messages");
     }
   });
+  // «Nutrition» asked for by the push «Your food list is ready.» (TASK-489
+  // part M3c): the «Food» tab where the bar has it (the training mode),
+  // else the page in its window over the app, as the sport tile and the
+  // profile open it. Only with an account and while a page is on screen:
+  // until then the request waits in its door, never over a run. The window
+  // is the request itself: closed, it is no longer wanted.
+  const nutritionAsked = useAskedNutrition() !== null && signedIn && onPage;
+  const foodTab = pages.includes("trainingFood");
+  const nutritionWindow = nutritionAsked && !foodTab;
+  useEffect(() => {
+    if (nutritionAsked && foodTab) {
+      latestPage.current.showPage("trainingFood");
+      nutritionShown();
+    }
+  }, [nutritionAsked, foodTab]);
   const messages = useMessagesDoor();
   const messagesWaiting =
     messages.unread === null ? 0 : messages.unread.unread + messages.unread.requests;
@@ -2528,6 +2545,9 @@ function MuW() {
       {/* A stretching session of the sport «Stretching» (TASK-475 part B). */}
       <StretchSessionHost />
       <PoolSwimHost />
+      {/* «Nutrition» opened by its push where the bar has no «Food» tab
+          (TASK-489 part M3c). */}
+      <NutritionWindow open={nutritionWindow} onClose={nutritionShown} />
     </View>
   );
 }

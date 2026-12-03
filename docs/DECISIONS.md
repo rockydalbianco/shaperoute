@@ -688,8 +688,12 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   accendono insieme. Quattro attività nuove, registrate senza forma:
   `football`, `futsal`, `basketball`, `golf`; il Route Engine non cambia.
 - **Tennis e padel** (richiesta dell'utente, 2026-12-04: «aggiungi anche
-  lo sport tennis e paddle»): entrano qui, non in un task loro. Nomi,
-  numeri e tempi nella scelta 1 bis di `tasks/TASK-552.md`.
+  lo sport tennis e paddle»): entrano qui, non in un task loro. Scelta
+  dell'utente (1 bis): `tennis` «Tennis» 🎾, singolo o doppio all'avvio, e
+  `padel` «Padel» 🎾, sempre doppio, in «In campo»; risultato a set e game,
+  a fine partita o game per game; a un tocco ace, doppio fallo, vincente,
+  errore; km e mappa all'aperto, km «(stima)» al coperto; parte H, accesa
+  con B, C e D.
 - **Nomi ed emoji** (scelta dell'utente): «Football» / «Calcio» ⚽ (a 11 e
   a 7, il formato all'avvio), «Five-a-side» / «Calcetto» ⚽, «Basketball» /
   «Basket» 🏀, «Golf» ⛳, nella famiglia nuova «On the field» / «In campo»,

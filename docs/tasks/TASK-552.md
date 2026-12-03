@@ -50,13 +50,15 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    **Aggiunta** (2026-12-04, «aggiungi anche lo sport tennis e paddle»):
    tennis e padel entrano in questo task, prima elencati fuori scope.
    Nomi, numeri e tempi nella scelta 1 bis.
-1 bis. **Tennis e padel.** Proposta: `tennis` «Tennis» 🎾 (singolo o
-   doppio, si sceglie all'avvio) e `padel` «Padel» 🎾 (sempre doppio), nella
-   famiglia «In campo»; risultato a set e game, scritto a fine partita o
-   game per game; a un tocco ace, doppio fallo, vincente, errore; km e
-   mappa del campo all'aperto, km «(stima)» dai passi al coperto (scelta 3);
-   una parte loro (H) che si accende insieme alle altre quattro.
-   *(chiesta il 2026-12-04)*
+1 bis. **Tennis e padel** («Sì, così», 2026-12-04, risposta data nella
+   sessione «Sport tennis e paddle» e girata qui): `tennis` «Tennis» 🎾
+   (singolo o doppio, si sceglie all'avvio) e `padel` «Padel» 🎾 (sempre
+   doppio), nella famiglia «In campo»; risultato a set e game, scritto a
+   fine partita o game per game; a un tocco ace, doppio fallo, vincente,
+   errore; km e mappa del campo all'aperto, km «(stima)» dai passi al
+   coperto (scelta 3); una parte loro (H) che si accende insieme alle altre.
+   Il ruolo (lato destro o sinistro nel padel) non era nella proposta: da
+   chiedere.
 2. **Nomi, emoji, famiglia** («Sì, così», 2026-12-04): `football`
    «Football» / «Calcio» ⚽ (a 11 e a 7, il formato si sceglie all'avvio
    della partita), `futsal` «Five-a-side» / «Calcetto» ⚽, `basketball`

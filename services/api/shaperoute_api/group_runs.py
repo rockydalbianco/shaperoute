@@ -235,6 +235,15 @@ PEOPLE_SQL = (
     f" AND {counted_sql('%(viewer)s')}"
 )
 
+# The viewer is the organiser, or the admin or a co-admin of the group of
+# an outing: who cancels it before the start (GroupRuns.cancel). In the
+# query of the detail only, not in those of the lists.
+CANCELS = (
+    "(g.owner_id = %(viewer)s OR (g.group_id IS NOT NULL AND EXISTS"
+    " (SELECT 1 FROM group_members gm_may WHERE gm_may.group_id = g.group_id"
+    " AND gm_may.user_id = %(viewer)s AND gm_may.role IN ('admin', 'coadmin'))))"
+)
+
 COLUMNS = (
     "g.id, g.owner_id, g.title, g.starts_at, g.meeting_note, g.description,"
     " g.visibility, g.activity, g.city, g.shape, g.word, g.style, g.distance_m,"
@@ -382,6 +391,10 @@ class GroupRunDetailBody(GroupRunBody):
     next: str | None
     """The `cursor` of GET /group-runs/{id}/going for the others; null when
     `people` holds them all."""
+    may_cancel: bool = False
+    """Who asks may cancel it now: its organiser, or the admin or a co-admin
+    of the group of an outing, before the start, not cancelled already
+    (TASK-543, ADR-0429). Absent from an API of before."""
 
 
 class GroupRunsBody(BaseModel):
@@ -626,7 +639,7 @@ class GroupRuns:
         reads: Reads = EVERYTHING,
     ) -> DictRow:
         row = conn.execute(
-            f"SELECT {COLUMNS} FROM group_runs g"
+            f"SELECT {COLUMNS}, {CANCELS} AS cancels FROM group_runs g"
             f" WHERE g.id = %(id)s AND {seen_sql('%(viewer)s')}"
             f" AND {reads.sql('g.activity')}",
             {"id": group_run_id, "viewer": viewer_id},
@@ -643,6 +656,25 @@ class GroupRuns:
         limit: int,
         cursor: str | None,
     ) -> PeoplePageBody:
+        page, more, total = self._people_rows(
+            conn, viewer_id, group_run_id, limit, cursor
+        )
+        return PeoplePageBody(
+            people=[_person(row) for row in page],
+            next=_cursor(page[-1]) if more else None,
+            total=total,
+        )
+
+    def _people_rows(
+        self,
+        conn: Connection[DictRow],
+        viewer_id: int,
+        group_run_id: UUID,
+        limit: int,
+        cursor: str | None,
+    ) -> tuple[list[DictRow], bool, int]:
+        """A page of who goes, as rows: the page, whether more come, and
+        how many go in all."""
         values: dict[str, Any] = {
             "ids": [group_run_id],
             "viewer": viewer_id,
@@ -663,36 +695,29 @@ class GroupRuns:
             f"SELECT count(*) AS n FROM ({PEOPLE_SQL}) people", values
         ).fetchone()
         assert total is not None
-        page, more = rows[:limit], len(rows) > limit
-        return PeoplePageBody(
-            people=[_person(row) for row in page],
-            next=_cursor(page[-1]) if more else None,
-            total=total["n"],
-        )
+        return rows[:limit], len(rows) > limit, int(total["n"])
 
     def _detail(
         self, conn: Connection[DictRow], viewer_id: int, row: DictRow
     ) -> GroupRunDetailBody:
-        people = self._people(conn, viewer_id, row["id"], FIRST_PEOPLE, None)
-        faces = conn.execute(
-            f"SELECT people.*, %(total)s AS total FROM ({PEOPLE_SQL}) people"
-            " ORDER BY rank, at, public_id LIMIT %(faces)s",
-            {
-                "ids": [row["id"]],
-                "viewer": viewer_id,
-                "faces": FACES,
-                "total": people.total,
-            },
-        ).fetchall()
+        page, more, total = self._people_rows(
+            conn, viewer_id, row["id"], FIRST_PEOPLE, None
+        )
+        # The faces are the first of the same page, in the same order: the
+        # organiser always first (TASK-543, ADR-0429).
+        faces = [{**person, "total": total} for person in page[:FACES]]
+        now = self.now()
+        fields = self._fields(row, faces, now)
         return GroupRunDetailBody(
-            **self._fields(row, faces, self.now()),
+            **fields,
             description=row["description"],
             # Six decimals a coordinate (answer_lines).
             points=[] if row["line"] is None else short_line(_points(row)),
             walks=[(start, end) for start, end in row["walks"]],
             on_foot=[(start, end) for start, end in row["on_foot"]],
-            people=people.people,
-            next=people.next,
+            people=[_person(person) for person in page],
+            next=_cursor(page[-1]) if more else None,
+            may_cancel=bool(row["cancels"]) and fields["status"] == "upcoming",
         )
 
     def get(

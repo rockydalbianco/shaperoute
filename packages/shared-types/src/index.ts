@@ -2745,6 +2745,10 @@ export interface GroupRunDetail extends GroupRun {
    * /group-runs/{id}/going?cursor=`next` (a `PeoplePage`) for the others. */
   people: Person[];
   next: string | null;
+  /** Who asks may cancel it now: its organiser, or the admin or a co-admin
+   * of the group of an outing, before the start, not cancelled already
+   * (TASK-543). Absent from an API of before: then the app asks the group. */
+  may_cancel?: boolean;
 }
 
 /**

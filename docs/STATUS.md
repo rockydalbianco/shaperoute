@@ -66,11 +66,6 @@ nuovo (4782 percorsi, sul server dal passo 32).
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
-- **TASK-551 — Volpe, medaglia e campana non si propongono più** · ADR-0434;
-  scelta dell'utente del 2026-12-03. A (app) e B (`recommended.py`) in
-  corso; motore, contratto e file del catalogo non cambiano. File:
-  `route/proposedShapes.ts`, `ShapeGrid.tsx`, `ShapeTiles.tsx`, `RoutePanel.tsx`,
-  `sportDraw.ts`, `surprisePick.ts`, `FigureTiles.tsx`, `recommended.py` · `tasks/TASK-551.md`
 - **TASK-528 — La pagina «Data» della corsa a riquadri colorati** · ADR-0424;
   0, A (riquadri) e C (guida) in `main` il 2026-12-02 (#1780, #1788); OTA
   dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)

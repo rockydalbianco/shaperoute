@@ -1,6 +1,11 @@
 # TASK-551 — Volpe, medaglia e campana non si propongono più
 
-**Stato**: In lavorazione · **Coordinatore**: fork 3 · 2026-12-03 · ADR-0434
+**Stato**: Done · **Coordinatore**: fork 3 · 2026-12-03 · ADR-0434
+
+**Esito**: #1907 (server, `0258267c`) e #1908 (app, `27574883`) in `main`
+il 3 dicembre. Volpe, medaglia e campana non si propongono più; i disegni
+già fatti, gli id del catalogo e la parola scritta restano come prima.
+Restano il passo sul server, l'OTA e la prova sul telefono (sotto).
 
 Chiesto dall'utente il 3 dicembre, da Chiang Mai: un cavallo lento da
 disegnare, e la domanda se togliere le forme che vengono male.
@@ -49,8 +54,9 @@ A (`feat/TASK-551-a-app-hidden-shapes`):
 - `apps/mobile/src/mapdraw/FigureTiles.tsx`
 - `apps/mobile/src/route/shapeWords.ts` (la sola `shapeList()`, aggiunta
   col via del Coordinatore)
-- i test di quei file, dove contano le forme, e `ChangeFigureApp.test.tsx`
-  (le stesse tessere dentro l'App)
+- i test di quei file, dove contano le forme, `ChangeFigureApp.test.tsx`
+  (le stesse tessere dentro l'App) e `__tests__/App.test.tsx` (le due
+  attese col testo «Try: …», col via del Coordinatore)
 
 B (`feat/TASK-551-b-catalog-hidden-shapes`):
 
@@ -64,16 +70,16 @@ Non si toccano: `services/route-engine/**`, `packages/shared-types/**`,
 
 ## Criteri di accettazione
 
-- [ ] Le tre forme non compaiono fra le tessere di «Draw», in «See all»,
+- [x] Le tre forme non compaiono fra le tessere di «Draw», in «See all»,
       fra le figure sotto un percorso, in «Draw on the map», nella sorpresa,
       nel suggerimento «Unknown shape. Try: …».
-- [ ] Chi scrive «volpe», «medaglia» o «campana» ottiene ancora la forma.
-- [ ] Una delle tre già scelta (un disegno vecchio riaperto) si vede ancora
+- [x] Chi scrive «volpe», «medaglia» o «campana» ottiene ancora la forma.
+- [x] Una delle tre già scelta (un disegno vecchio riaperto) si vede ancora
       come scelta e si ridisegna.
-- [ ] `GET /recommended` e la pagina del catalogo non le elencano; una rotta
+- [x] `GET /recommended` e la pagina del catalogo non le elencano; una rotta
       di quelle forme si apre ancora dal suo id.
-- [ ] Gli id delle altre rotte sono gli stessi di prima.
-- [ ] Test deterministici per A e per B.
+- [x] Gli id delle altre rotte sono gli stessi di prima.
+- [x] Test deterministici per A e per B.
 
 ## La parola scritta
 
@@ -86,10 +92,17 @@ Try: …» (`shapeList()`), che elenca le forme proposte.
 
 ## Stato e seguito
 
-- B: #1907 in `main` il 3 dicembre (`1c0b5fbd`). Resta il passo sul server
-  (deploy dell'API, lanciato dall'utente) con i controlli scritti nella PR.
-- A: #1908 a `fd292502`, si unisce col «Sì, unisci» dell'utente a CI verde;
-  poi l'OTA del Coordinatore e la prova sul telefono.
+- B: #1907 in `main` il 3 dicembre (`0258267c`). Resta il passo sul server
+  (deploy dell'API, lanciato dall'utente; niente dati da copiare). Controlli
+  dopo il deploy: log di avvio «4700 recommended routes» (prima 4782);
+  `GET /catalog?lat=45.4642&lon=9.19&limit=1` → `total` 3542, `cities` 63;
+  `GET /recommended-routes?lat=45.4642&lon=9.19&radius_m=50000&shape=fox_head`
+  → nessuna rotta; `GET /recommended-routes/milano-fox_head-5000-196` → 200.
+- A: #1908 in `main` il 3 dicembre (`27574883`, unita col «si unisci 1908»
+  dell'utente). Resta l'OTA del Coordinatore.
+- Prova sul telefono, dopo OTA e passo sul server: in «Draw», «See all» dice
+  63 forme e non ci sono volpe, medaglia, campana; scrivendo «volpe» esce
+  ancora la volpe; in «Explore» nessuna rotta di quelle forme.
 - Dopo le due PR: passo sul server (API) e OTA, del Coordinatore, col sì
   dell'utente; poi la prova sul telefono.
 - Le zone di Chiang Mai: offerte, non scelte.

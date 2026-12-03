@@ -1,4 +1,4 @@
-"""Yoga in the API (TASK-531 part B1, ADR-0426).
+"""Yoga in the API (TASK-531 parts B1 and B2, ADR-0426).
 
 A yoga session is a stretching session saved as another activity: a run of
 `yoga` without a track, its practice kept where a routine is
@@ -8,10 +8,10 @@ session, as every app before sends it. No route request may ask it, it gives
 no personal best, it is never sent to Strava and no outing of a group is of
 it. Its migration widens the two checks of runs and keeps the others.
 
-The server has it before the contract (SERVER_FIRST in
-test_sport_registry_api.py): no app says `yoga` in X-MuW-Reads, so none
-receives a session until the app part brings the contract and the app's
-hidden profile together.
+The server had it before the contract (part B1); since part B2 the contract
+of packages/shared-types has it too, and its example session
+(fixtures/yoga-session.json). An app that says `yoga` and `trackless` in
+X-MuW-Reads receives a session; one of before does not.
 """
 
 from __future__ import annotations
@@ -37,7 +37,6 @@ from test_drawings import (
     signed_up,
     wall,  # noqa: F401
 )
-from test_sport_registry_api import SERVER_FIRST, in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -65,12 +64,10 @@ MIGRATION = "0096_yoga.sql"
 YOGA = "yoga"
 YOGA_KEY = "5a4b3c2d1e0f9a8b"
 STRETCH_KEY = "7c6b5a4f3e2d1c0b"
-# The app of today, which reads a stretching session and no yoga; and the
-# one of the app part, which says `yoga` too.
-TODAY_APP = json.loads((CONTRACT / "reads.json").read_text(encoding="utf-8"))[
-    "this_app"
-]
-YOGA_APP = f"{TODAY_APP},{YOGA}"
+# The app of today, which says `yoga` (part B2); and the one of before, which
+# reads a stretching session and no yoga.
+YOGA_APP = json.loads((CONTRACT / "reads.json").read_text(encoding="utf-8"))["this_app"]
+TODAY_APP = ",".join(kind for kind in YOGA_APP.split(",") if kind != YOGA)
 Headers = dict[str, str]
 
 
@@ -130,22 +127,33 @@ def test_no_route_no_best_no_strava_and_no_outing_of_a_group() -> None:
     assert YOGA not in OUTING_SPORTS
 
 
-def test_the_server_has_it_before_the_contract() -> None:
-    assert SERVER_FIRST[-1] == YOGA
+def test_the_contract_has_it_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
-    assert YOGA not in run_activities["run_activities"]
-    assert YOGA not in reads["kinds"]
-    assert YOGA not in reads["this_app"].split(",")
-    # Everything else is the contract's, in its order.
-    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
-    assert in_the_contract(KINDS) == reads["kinds"]
+    assert list(get_args(RunActivity)) == run_activities["run_activities"]
+    assert list(TRACKLESS_ACTIVITIES) == run_activities["trackless_activities"]
+    assert run_activities["run_activities"][-1] == YOGA
+    assert list(KINDS) == reads["kinds"]
+    assert YOGA in YOGA_APP.split(",") and YOGA not in TODAY_APP.split(",")
+    # The contract of the routes keeps only what is drawn: no line there.
+    contract = json.loads((CONTRACT / "contract.json").read_text())
+    assert YOGA not in contract["activities"]
+    assert YOGA not in contract["distance_limits_m"]
+
+
+def test_the_example_of_the_contract_is_a_yoga_session() -> None:
+    example = json.loads((CONTRACT / "yoga-session.json").read_text(encoding="utf-8"))
+    body = StretchSessionRequestBody.model_validate(example)
+    assert (body.activity, body.routine) == (YOGA, "morning")
+    assert body.duration_s() == 600
+    plain = json.loads((CONTRACT / "stretch-session.json").read_text(encoding="utf-8"))
+    assert set(example) == set(plain) | {"activity"}
 
 
 # --- what an app reads ------------------------------------------------------------
 
 
-def test_no_app_of_today_reads_it() -> None:
+def test_no_app_of_before_reads_it() -> None:
     assert YOGA in NEWER_ACTIVITIES and YOGA in KINDS
     order = list(get_args(RunActivity))
     assert list(NEWER_ACTIVITIES) == [a for a in order if a in NEWER_ACTIVITIES]
@@ -153,7 +161,7 @@ def test_no_app_of_today_reads_it() -> None:
     today = reads_from([TODAY_APP])
     assert today.shows("stretching", tracked=False)
     assert not today.shows(YOGA, tracked=False)
-    # The app of the app part says it, and what has no track.
+    # The app of today says it, and what has no track.
     assert reads_from([YOGA_APP]).shows(YOGA, tracked=False)
     assert not reads_from([YOGA]).shows(YOGA, tracked=False)
 

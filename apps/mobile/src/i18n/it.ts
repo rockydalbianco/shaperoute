@@ -4358,4 +4358,7 @@ export const IT: Table = {
   Windsurf: "Windsurf",
   Kitesurf: "Kitesurf",
   Surf: "Surf",
+
+  // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)
+  Yoga: "Yoga",
 };

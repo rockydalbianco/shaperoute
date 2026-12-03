@@ -12,6 +12,7 @@ import { weightLabel } from "../body/bodyUnits";
 import { t, tPlural } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { glassRaise } from "../ui/glassRaise";
 import { useGlassMode } from "../ui/useGlassMode";
 import { distanceLabel } from "../units/format";
@@ -115,20 +116,11 @@ export function ExerciseHistory({
 }) {
   const [range, setRange] = useState<HistoryRange>("3M");
   // The chip stands out of the glass (TASK-469 A7c).
-  const chipRaise = glassRaise(useGlassMode());
   const history = state.history;
   return (
     <View style={styles.page} testID="exercise-history">
       <View style={styles.top}>
-        <Pressable
-          style={[gymStyles.chip, chipRaise]}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="history-back"
-        >
-          <Text style={gymStyles.chipText}>‹</Text>
-        </Pressable>
+        <BackButton onPress={onBack} testID="history-back" />
         <View style={styles.titles}>
           <Text style={gymStyles.title} accessibilityRole="header">
             {title}

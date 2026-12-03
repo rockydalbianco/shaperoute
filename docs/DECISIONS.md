@@ -1171,6 +1171,72 @@ file della città (`recommended.py`, `parse_city`).
 togliere le 82 rotte dai file del catalogo (sposta gli id di quelle che
 vengono dopo nello stesso file); togliere le tre forme anche alla parola
 scritta e all'AI (l'utente ha scelto di lasciarle).
+- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+
+## Voci nuove
+
+## ADR-0436 — Gli sport di campo: calcio, calcetto, basket, golf, tennis e padel, registrati con la partita
+
+**Stato**: Proposta · 2026-12-04 · TASK-552. Numero dal Coordinatore
+(fork 3). Le scelte di prodotto sono dell'utente, in corso
+nella parte 0 (`tasks/TASK-552.md`); il resto sarà deciso dall'agente su
+delega dell'utente.
+
+**Contesto**: l'utente il 2026-12-04 ha chiesto calcio, calcetto, basket e
+golf, registrando «km percorsi, gol, buche, movimenti nel campo» con
+squadra e ruolo. Gli sport senza forma hanno una ricetta (ADR-0320,
+ADR-0375) e una modalità loro (ADR-0421); gli sport d'acqua (ADR-0428)
+sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
+
+**Decisione (proposta)**:
+- **Quattro sport insieme** (scelta dell'utente, 2026-12-04): escono e si
+  accendono insieme. Quattro attività nuove, registrate senza forma:
+  `football`, `futsal`, `basketball`, `golf`; il Route Engine non cambia.
+- **Tennis e padel** (richiesta dell'utente, 2026-12-04: «aggiungi anche
+  lo sport tennis e paddle»): entrano qui, non in un task loro. Scelta
+  dell'utente (1 bis): `tennis` «Tennis» 🎾, singolo o doppio all'avvio, e
+  `padel` «Padel» 🎾, sempre doppio, in «In campo»; risultato a set e game,
+  a fine partita o game per game; a un tocco ace, doppio fallo, vincente,
+  errore; km e mappa all'aperto, km «(stima)» al coperto; parte H, accesa
+  con B, C e D.
+- **Nomi ed emoji** (scelta dell'utente): «Football» / «Calcio» ⚽ (a 11 e
+  a 7, il formato all'avvio), «Five-a-side» / «Calcetto» ⚽, «Basketball» /
+  «Basket» 🏀, «Golf» ⛳, nella famiglia nuova «On the field» / «In campo»,
+  dopo «On the water».
+- Una partita salva tempi, km e mappa del campo quando c'è la traccia,
+  risultato, gol o punti segnati a un tocco, ruolo e squadra.
+- **I numeri** (scelta dell'utente): calcio e calcetto per tempo (due,
+  la pausa non conta), km, velocità massima, sprint «(stima)», risultato;
+  a un tocco gol, assist, cartellino giallo o rosso. Basket per quarto
+  (quattro), risultato; a un tocco 2 punti, 3 punti, tiro libero,
+  rimbalzo, assist, fallo. Sempre ruolo, battito con l'orologio, calorie.
+- **Ruolo e squadra** (scelta dell'utente): il ruolo da una lista per
+  sport, ricordato per la partita dopo; squadra e avversario a testo
+  libero nelle parti B–D; la squadra come Gruppo nella parte E, solo con
+  persone che hanno l'account e un soprannome per l'ospite.
+- **Quando si segnano** (scelta dell'utente): durante la partita dal
+  telefono, con il minuto di ogni tocco; a fine partita nel riepilogo, coi
+  contatori + / − che correggono; dal polso con l'orologio (parte F).
+- **Al chiuso, km stimati dai passi** (scelta dell'utente): senza GPS i km
+  vengono dai passi di telefono o orologio, scritti «(stima)»; niente
+  mappa. La distanza si legge da Salute e da Health Connect per la finestra
+  della partita, con le librerie che l'app ha già (deciso dall'agente su
+  delega dell'utente, da verificare nella parte B).
+- Il golf salva la scorecard buca per buca; buche e green da OpenStreetMap
+  dove ci sono.
+- Le squadre vere sono Gruppi (ADR-0402), in una parte loro.
+- Ordine proposto: A registro e migrazione (server prima), B calcio e
+  calcetto, C golf, D basket (B, C, D accese insieme), E squadre,
+  F orologio, G post e badge.
+
+**Motivo**: la ricetta degli sport senza forma li porta dentro senza
+toccare il motore; la squadra nei Gruppi riusa rosa, uscite e chat invece
+di schermate nuove.
+
+**Conseguenze**: una migrazione che allarga `runs_activity_check` e un
+passo sul server col sì dell'utente; quattro sport in più da mantenere in
+icone, traduzioni, Salute, orologio e scheda dello store. È un filone nuovo
+rispetto ai tre del 2026-11-26, aperto dalla richiesta diretta dell'utente.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

@@ -103,8 +103,8 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-489 — «Alimentazione»: diario dei pasti e bilancio delle calorie** ·
   ADR-0397; A1–L e la privacy in `main`, spente (`NUTRITION_ON`).
   Accensione senza Salute né lettore di codici: bozza #1849, aspetta il sì
-  dell'utente. M («Fotografa il cibo»): server fatto e spento (#1872), poi
-  la misura lì. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
+  dell'utente. M (foto del cibo): server #1872 e conti dell'app #1878,
+  spenti. Nativa: G2, C2b. File: `nutrition/*` · `tasks/TASK-489.md`
 - **TASK-521 — «Explore»: revisione a occhio e 3000 disegni nuovi** ·
   ADR-0416; 499 tolti e 3120 nuovi tenuti a occhio (4782 percorsi) in #1685,
   verde, **da unire solo con la 1.2.0 sui telefoni** (gli id cambiano; #1664

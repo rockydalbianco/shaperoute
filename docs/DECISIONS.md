@@ -1056,6 +1056,37 @@ fatti il provider e i freni del punto 3 e del punto 5:
   solo, in cima a `services/api/shaperoute_api/food_photos.py`: si fissano
   con la misura sul server.
 
+**Aggiunta di M3a (2026-12-03, PR #1878)**, decisa dall'agente su delega
+dell'utente, col via del Coordinatore; nessun numero nuovo. Come l'app
+legge la risposta, senza schermate (`apps/mobile/src/nutrition/photo/`):
+
+- **L'abbinamento non usa `searchFoods`**, come diceva la precisazione 10,
+  punto 3. Quella ricerca cerca lettere dentro i nomi, giusta per chi
+  scrive: «egg» trova prima «Eggplant», «rice» il riso crudo. Qui si
+  confrontano parole intere, singolare e plurale insieme; la cottura
+  sceglie fra cibi con lo stesso nome, e quando non è detta vince il cibo
+  pronto da mangiare e senza altre parole. Se nessun cibo ha tutte le
+  parole si tolgono quelle davanti («garlic bread» è pane, «chicken soup»
+  non è pollo). Scartato: indovinare un cibo per le parole troppo larghe
+  («cheese», «fish», «meat», «beans», «nuts», «sauce»): la tabella ha cibi
+  troppo diversi, sceglie l'utente.
+- **Solo la tabella di base**, coi nomi inglesi: i cibi dell'utente hanno
+  nomi nella sua lingua, il modello parla inglese.
+- **Una lettura sola sul telefono**, in un file dei documenti, perché il
+  server ne legge una per account e dimentica la lista dopo 10 minuti. Il
+  passaggio da una risposta dell'API allo stato del telefono è una
+  funzione pura; rete assente, risposta rotta e sessione finita lasciano
+  in attesa, fino a 45 minuti dall'invio.
+- **I due `429` si distinguono da `Retry-After`** (fino a 60 s: «la tua
+  foto è ancora in lettura»), perché il codice è lo stesso e l'elenco dei
+  codici sta in `schemas.py`.
+- **La foto del pasto** è un file dei documenti accanto agli altri di
+  «Nutrition», scritto dal JPEG già ridotto: quello della libreria non si
+  copia mai. Il nome dice giorno e pasto, e solo un nome fatto così si
+  legge o si cancella.
+- **I tipi del contratto stanno nell'app**, non in `shared-types`: li usa
+  solo questa cartella, e la fixture condivisa resta il riferimento.
+
 ## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
 
 **Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto

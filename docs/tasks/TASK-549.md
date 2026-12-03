@@ -298,6 +298,14 @@ Cosa si fa (scelte tecniche, da registrare in ADR-0433):
   calda, Analcolico. La fascia d'età sugli store resta dell'utente, con un
   sì a parte prima che la E vada al pubblico.
 
+- 2026-12-04, testi della parte F1 (chiesti nella sessione della 549,
+  col permesso del Coordinatore): «Sì, così». In cinque lingue: «Near
+  {place}» → «Vicino a {place}» (de «In der Nähe von {place}», es «Cerca
+  de {place}», fr «Près de {place}»); «No ski resort near {place}.» →
+  «Nessuna stazione vicino a {place}.» (de «Kein Skigebiet in der Nähe von
+  {place}.», es «No hay estaciones de esquí cerca de {place}.», fr «Aucune
+  station de ski près de {place}.»).
+
 ## Le parti
 
 Ordine: A → D; B e C → F; E quando si vuole; G per ultima. Ogni parte è un
@@ -451,3 +459,7 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   restano il voto alla giornata e l'après-ski sì/no (quest'ultimo in
   attesa della risposta dell'utente). La classificazione d'età negli store
   non cambia. #1920 a 6c8bae59.
+- 2026-12-04: #1920 unita. La F divisa in tre PR, col via del
+  Coordinatore: F1 («Your resorts» a schede col meteo, l'icona o il segno
+  MuW, «Vicino a …»), poi F2 (la tua storia, quanto ne hai sciata, 7
+  giorni), poi F3 (mappa di piste e impianti, classifica). F1 in #1929.

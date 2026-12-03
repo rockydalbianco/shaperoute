@@ -1838,6 +1838,131 @@ legge la risposta, senza schermate (`apps/mobile/src/nutrition/photo/`):
 - **I tipi del contratto stanno nell'app**, non in `shared-types`: li usa
   solo questa cartella, e la fixture condivisa resta il riferimento.
 
+**Aggiunta del 2026-12-03: la misura sul server e l'attesa.** Chiude il
+punto 2 («nessun tempo promesso») e il punto 4 (la misura). La misura
+(passo 35b): 63 s a foto a 4 thread, 119 s a 2; un percorso durante una
+lettura a 2 thread passa da 19 a 20 s; col modello caricato restano 666 MB
+di memoria. **Scelta dell'utente**, coi numeri davanti: «C · Come B, più
+la notifica», e «Sì, approvo» ai testi (task file, «L'attesa»). Quindi: la
+lettura continua mentre si usa l'app, la riga sta nel pasto del diario e
+la lista si ritrova lì; il testo dice «di solito uno o due minuti» e non
+promette di più; la notifica a lettura finita è un passo a sé (M3c),
+perché chiede un cambio al server. **Deciso dall'agente su delega**:
+niente «Cancel» durante la lettura (il server non ha un modo di
+annullare); la riga del testo non cambia quando arriverà la notifica. La
+memoria e i freni dopo la misura sono una proposta al Coordinatore, non
+ancora decisa.
+
+**Aggiunta di M3b (2026-12-03, PR #1884)**: le schermate. **Scelta
+dell'utente** dopo le prime foto, parole sue: «rendile più semplici da
+utilizzare grazie», poi «Proposta (Recommended)»: il collegamento nella
+card del pasto, la lista con una riga per cibo, il tasto principale
+colorato; la spiegazione di dove va la foto resta a ogni foto. **Deciso
+dall'agente su delega**, col via del Coordinatore:
+
+- **Una lettura alla volta anche nell'app**: finché ce n'è una (in attesa,
+  pronta, fallita) «Add from a photo» non si vede, in nessun pasto. Il
+  server ne accetta una per account, e una seconda riga confonderebbe.
+- **«Try again» apre di nuovo la scelta della foto**, non rimanda la
+  stessa: la foto fallita si butta, e spesso è la foto il problema.
+- **«Remove photo» su una lista non ancora aggiunta butta anche la
+  lista**: senza la foto accanto non si può controllare.
+- **«Log in» solo dove la pagina sa aprire il profilo** (una riga in
+  `App.tsx`, passata da `NutritionPage`); nella finestra di «Nutrition»
+  resta la frase senza tasto.
+- **Le foto tenute stanno in un file a parte** (`nutrition-meal-photos.json`,
+  solo i nomi: il nome dice giorno e pasto). Il formato del diario non
+  cambia, e una copia vecchia dell'app lo legge ancora.
+- **La ricerca dentro la lista ricade sui nomi inglesi** quando nella
+  lingua dell'app non trova niente: le parole del modello sono inglesi.
+- **Il paragrafo di «How we calculate» c'è solo a funzione accesa**, così
+  spenta l'app non parla di una cosa che non si vede.
+- **Il telefono dà la lettura per persa dopo 65 minuti** (erano 45): coi
+  freni di M2b il server può tenerla fino a 63.
+- **In spagnolo «Remove photo» resta «Quitar foto»**, il testo già in uso
+  altrove, non uno nuovo per questa pagina.
+- **I colori, dopo la seconda richiesta dell'utente** («rendile più
+  aesthetic e colorate anche i tasti», 2026-12-03). Il colore della
+  funzione è `food`, il verde di ciò che si è mangiato, lo stesso
+  dell'anello del diario: nessun token nuovo. Tasti secondari, tasto
+  d'ingresso e riquadri sono il suo velo al 12 % sopra la card
+  (`tintOver`, come le card delle sezioni di ADR-0417) col verde come
+  bordo; le parole sul velo sono verdi solo dove si leggono come parole
+  (`inkOn`), altrimenti del colore del testo. Il giallo resta l'unica
+  azione principale di ogni passo; `error` per ciò che toglie un cibo,
+  `warning` per il riquadro di una lettura andata male. Mai il colore come
+  unico segno: ogni tasto ha la sua parola. Tutto in un file
+  (`nutrition/photo/photoStyles.ts`), con un test dei contrasti in ogni
+  tono e a ogni passo di luminosità. La fotocamera accanto al titolo e nel
+  tasto è un'emoji, come i segni dei pasti: l'app non ha icone
+  vettoriali, e nessuna dipendenza nuova. «Add food» nella card resta il
+  collegamento sottolineato di sempre: è del diario, non della funzione.
+
+**Aggiunta di M2b (2026-12-03, PR #1891)**: i freni dopo la misura,
+decisi dall'agente su delega dell'utente, valori approvati dal
+Coordinatore. Cambia l'«Aggiunta di M2» dove diceva modello caricato per
+sempre, 4 thread, 480 s e 10 minuti.
+
+- **Il modello si lascia andare dopo 30 s** (`KEEP_LOADED`). Caricato
+  occupa 3,4 GiB e lascia 666 MB a un server senza swap; 30 s bastano a
+  due foto in fila.
+- **Nessuna lettura sotto 3,8 GB disponibili** (`MemAvailable` di
+  `/proc/meminfo`, che nel container è quella del server): aspetta 60 s,
+  poi `failed` senza contare nel giorno, come dietro i percorsi. Entro
+  25 s dalla lettura prima non si guarda, perché il modello è ancora
+  caricato. Dove il file non si legge (il Mac, i test) il freno non c'è:
+  meglio nessun freno che uno finto.
+- **2 thread**: il doppio del tempo (119 s contro 63) per lasciare due
+  vCPU ai percorsi (20 s invece di 19). **300 s al massimo**, più del
+  doppio del massimo misurato. **Lista tenuta 30 minuti**, perché si
+  ritira riaprendo l'app.
+- **Nel compose Ollama ha un tetto di 3800 MiB ed è il primo che il
+  kernel ferma** (`oom_score_adj: 1000`): riparte da solo, API e database
+  restano su. Vale dal prossimo avvio di Ollama, che è un passo server.
+- **Lo swap** non è in questa PR: è una proposta del Coordinatore
+  all'utente.
+
+**Aggiunta di M3c (2026-12-03, PR #1906)**: la notifica «Your food list is
+ready.». **Scelte di prodotto dell'utente** (2026-12-03, «No a entrambe»):
+solo push, mai nella campanella; niente notifica per una lista vuota o una
+lettura fallita. Il resto deciso dall'agente su delega dell'utente.
+
+- **Un tipo di push nuovo, `food_list_ready`, in `OWN_KINDS`**: chi riceve
+  è anche chi «ha agito», come per una forma del gioco. Così passa dallo
+  stesso `Pusher` di tutte le altre: stesso interruttore «Push
+  notifications», stessi telefoni, stessa pulizia dei token morti. Nessun
+  interruttore suo nelle Impostazioni.
+- **La chiave dell'evento è l'`id` della lettura**: una lista, una push,
+  anche con dieci foto in un giorno (senza chiave il `Pusher` ne manderebbe
+  una al giorno).
+- **Nei dati solo `{"kind"}`, senza l'`id` della lettura**: quello che va
+  al telefono passa dai server di Expo, Apple e Google, e l'`id` dopo
+  mezz'ora non porta più a niente. La lista la ritrova l'app nel diario,
+  dalla lettura in corso che tiene sul telefono.
+- **`food_photos.py` non conosce il `Pusher`**: la fila ha una funzione
+  `ready(account, lettura)` e `install_food_photos` la collega a
+  `app.state.pusher`. I test della fila restano senza database, e un
+  avviso che fallisce non tocca la lettura (nel log solo il tipo
+  dell'errore).
+- **Fuori da `BELL_KINDS` con una riga in `notification_list.py`**, come i
+  messaggi: è l'unico posto che decide cosa entra nella campanella.
+- **Nell'app una porta, `nutritionDoor.ts`, senza chi ascolta**: `App.tsx`
+  è di un altro task. La push toccata oggi apre MuW dov'era; quando
+  `App.tsx` ascolterà la porta mostrerà «Nutrition», senza altre modifiche
+  alle notifiche.
+- **Test nuovi in un file nuovo** (`test_food_list_push.py`) invece che in
+  `test_push.py`, che è di tutti.
+
+**Aggiunta di M4 (2026-12-04, PR #1925)**: privacy e termini. **Scelta
+di prodotto dell'utente** (2026-12-04, «Sì, approvo» in cinque lingue): il
+capoverso della privacy approvato il 2026-12-02 dice anche che la lista
+dei cibi aspetta nella memoria del server al massimo 30 minuti, che il
+conto del giorno riparte ogni giorno e il registro non tiene l'account,
+e che la push passa da Expo, Apple o Google senza nominare i cibi.
+Deciso dall'agente su delega dell'utente: le frasi seguono il codice di
+oggi (`KEEP_S` = 1800 s); se `KEEP_S` o il registro cambiano, cambia
+prima la privacy.
+
 ## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
 
 **Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto

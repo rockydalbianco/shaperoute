@@ -1,7 +1,8 @@
 # TASK-537 — Gruppi, chat e attrezzatura nell'app
 
-**Stato**: In lavorazione · parte 0 chiusa il 2026-12-03 (scelte U6 e U4
-dell'utente); il codice aspetta il via del Coordinatore sulla lista dei file
+**Stato**: Done · 2026-12-04 · A #1897, B #1904, C #1913 (testi di B e C
+approvati dall'utente sulle schermate); restano l'OTA (Coordinatore) e la
+prova sul telefono
 **Fase**: 5 · **Filone**: Gruppi (gruppo D delle «Migliorie 12-03»)
 **Branch**: parte 0 `docs/TASK-537-part-0` (senza PR: la raccoglie il
 Coordinatore); codice `feat/TASK-537-a-...`, `feat/TASK-537-b-...`,
@@ -117,18 +118,36 @@ del Coordinatore per B e C.
 
 ## Criteri di accettazione
 
-- [ ] Con la chat di un gruppo aperta nessun banner per i messaggi di quel
+- [x] Con la chat di un gruppo aperta nessun banner per i messaggi di quel
       gruppo; un messaggio di un altro gruppo resta visibile (test).
-- [ ] Una raffica di messaggi fa un solo `PUT read` (test).
-- [ ] La foto scelta per gruppo e profilo è ridotta a 512 px, JPEG 0,7 (test).
-- [ ] Due menu dell'attrezzatura aperti di seguito fanno una sola lettura
+- [x] Una raffica di messaggi fa un solo `PUT read` (test).
+- [x] La foto scelta per gruppo e profilo è ridotta a 512 px, JPEG 0,7 (test).
+- [x] Due menu dell'attrezzatura aperti di seguito fanno una sola lettura
       di `/me/gear`; dopo una modifica la lettura riparte (test).
-- [ ] La pagina del gruppo chiede 5 membri e 3 post; «Silenzia» non rilegge
+- [x] La pagina del gruppo chiede 5 membri e 3 post; «Silenzia» non rilegge
       il gruppo (test); membri in `FlatList`.
-- [ ] La pagina di un'uscita con `may_cancel` non legge il gruppo; senza,
+- [x] La pagina di un'uscita con `may_cancel` non legge il gruppo; senza,
       lo legge come oggi (test).
-- [ ] U6 come scelto dall'utente, con le schermate prima/dopo.
-- [ ] «Nuova uscita»: icona a tratto, segnaposto per sport, calendario del
+- [x] U6 come scelto dall'utente, con le schermate prima/dopo.
+- [x] «Nuova uscita»: icona a tratto, segnaposto per sport, calendario del
       mese, riga sotto «Pubblica» spento con quello che manca; «Nuovo
       gruppo»: stessa riga sotto «Crea», «Città» sopra la tastiera.
-- [ ] Testi nuovi approvati dall'utente; impronta iOS `5e1b5ce5`.
+- [x] Testi nuovi approvati dall'utente; impronta iOS `5e1b5ce5`.
+
+## Esito
+
+Fatto il 2026-12-04. A (#1897): niente banner per la chat aperta, «letto»
+raggruppato, bolle `memo`, foto a 512 px JPEG 0,7, attrezzatura letta una
+volta (`gearStore.ts`). B (#1904): pagina del gruppo con «Chat» e «Invita»
+in cima, un solo «⋯», «Esci» ed «Elimina» in fondo, uscita dell'admin con
+nuovo admin, 5 membri e 3 post, `may_cancel` nella pagina dell'uscita.
+C (#1913): icone a tratto, segnaposto della meta per sport, calendario del
+mese (`DayCalendar.tsx`, `onDay`/`dayOpen` in `dayTime.ts`), riga «Da
+completare» in «Nuova uscita» e «Nuovo gruppo» (`missingFields` in
+`GroupForm.tsx`), `KeyboardAvoidingView` nei due moduli. Schermate in
+`out/TASK-537/b/shots` e `out/TASK-537/c/shots` (checkout principale).
+Impronta iOS `5e1b5ce5` invariata, nessuna dipendenza nuova.
+
+**Resta**: l'OTA dopo i merge (Coordinatore) e la prova sul telefono
+dell'utente. La data «Sat, 12 Dec» in inglese nel modulo dell'uscita è di
+TASK-539 (gruppo F, U1/U2).

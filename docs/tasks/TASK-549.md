@@ -151,7 +151,9 @@ fonte libera.
 5. Assorbire qui la parte E di TASK-429 («la grafica nuova delle
    stazioni», oggi fra le idee «In attesa») — **«Sì, dentro 549» il
    2026-12-03**.
-6. I testi nuovi, in inglese con l'italiano.
+6. I testi nuovi, in inglese con l'italiano — per la parte D **«Sì,
+   così» il 2026-12-03** (i 14 testi qui sotto); quelli di E, F e G si
+   chiedono con le loro parti.
 7. Après-ski e voto: la scala del voto, l'elenco delle bevande, chi lo
    vede, dove sta, la classificazione d'età — **risposta il 2026-12-03**
    (dove sta e chi lo vede; l'elenco delle bevande coi testi).
@@ -264,6 +266,22 @@ Cosa si fa (scelte tecniche, da registrare in ADR-0433):
   resorts» col meteo), entra qui, nella parte F. TASK-429 resta com'è (il
   suo file non si tocca); la voce «429 E» fra le idee «In attesa» di
   `STATUS.md` la toglie il Coordinatore.
+
+- 2026-12-03, domanda 6 per la parte D (portata dal Coordinatore): «Sì,
+  così». I testi della pagina «Giornate», inglese → italiano:
+  «Where you skied» → «Dove hai sciato»; «{count} resort(s)» → «{count}
+  stazione/stazioni»; «{count} day(s)@@ski» → «{count} giornata/giornate»;
+  «Show all resorts» → «Mostra tutte le stazioni»; «No resort yet: choose
+  one at the end of a day to see it here.» → «Ancora nessuna stazione:
+  sceglila a fine giornata per vederla qui.»; «Map of the resorts you
+  skied this season» → «Mappa delle stazioni dove hai sciato in questa
+  stagione»; «List» → «Elenco»; «No days on the snow this month.» →
+  «Nessuna giornata sulla neve in questo mese.»; «Not published» → «Non
+  pubblicata»; «No resort» → «Senza stazione»; «{count} photo(s)» →
+  «{count} foto»; «No photos: a day keeps them only with a post others can
+  see.» → «Nessuna foto: una giornata le tiene solo con un post che vedono
+  anche gli altri.»; «Photo {n} of {count}» → «Foto {n} di {count}»;
+  «Your days could not load.» → «Le tue giornate non si sono caricate.».
 
 ## Le parti
 
@@ -398,3 +416,6 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   Lista della D approvata dal Coordinatore; i testi della D (domanda 6)
   sono con lui per l'utente. Il codice D parte dopo quel sì; gli `i18n`
   dopo #1900 in `main`, in un blocco in coda a ogni file.
+- 2026-12-03: testi della D «Sì, così»; via al codice D (ramo
+  `feat/TASK-549-d-ski-days-app`). Le foto dal simulatore al turno del
+  Coordinatore.

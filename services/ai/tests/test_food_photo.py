@@ -89,10 +89,11 @@ def test_the_photo_goes_to_ollama_with_the_schema() -> None:
     }
 
 
-def test_the_model_stays_loaded() -> None:
+def test_the_model_is_let_go_half_a_minute_after_an_answer() -> None:
+    # Kept for good it left the server 666 MB, with no swap (docs/AI.md).
     ollama = FakeOllama()
     model_with(ollama).read(JPEG)
-    assert ollama.chats()[0]["keep_alive"] == KEEP_LOADED == -1
+    assert ollama.chats()[0]["keep_alive"] == KEEP_LOADED == 30
 
 
 def test_the_model_is_never_asked_for_calories() -> None:

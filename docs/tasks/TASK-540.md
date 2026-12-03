@@ -225,3 +225,6 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   (local_510c4a38). Sono nelle liste di B2, B3, C e D: prima di quelle
   parti unire `main`, ricontrollare con `gh pr list` e mandare a fork 3 la
   lista aggiornata.
+- 2026-12-04 — fork 3: `ski/`, `skimode/` (e `social/drawingsDoor.ts`)
+  passano a TASK-549 F (F1 → F2 → F3): i file di `ski/` e `skimode/` di
+  B2, B3 e D (`skimode/MessagesButton.tsx`) solo dopo che F3 è in `main`.

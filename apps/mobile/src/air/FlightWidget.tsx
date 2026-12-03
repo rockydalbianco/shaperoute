@@ -295,7 +295,7 @@ export function FlightWidget({
         return box(NO_VALUE);
       }
       const { airspace } = nearest;
-      const across = acrossText(nearest, units);
+      const across = acrossText(nearest, units, flight.altitude);
       return box(across, undefined, {
         under: `${airspace.class} ${airspace.name} · ${limitLabel(
           airspace.floor,

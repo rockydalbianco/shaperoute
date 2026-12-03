@@ -19,6 +19,8 @@ import {
   tracking,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { ClassesList } from "./classes/ClassesList";
+import { YOGA_CLASSES_ON } from "./classes/classesOn";
 import { PracticePage } from "./PracticePage";
 import {
   asCategory,
@@ -32,9 +34,15 @@ import {
 } from "./practices";
 import { groupTitle, lengthsLine, levelHint, practiceName } from "./practiceText";
 
-/** What «Practice» shows: its three parts, in the selector's order. */
-export type PracticePart = "practices" | "courses" | "poses";
-const PARTS: readonly PracticePart[] = ["practices", "courses", "poses"];
+/** What «Practice» shows: its parts, in the selector's order. */
+export type PracticePart = "practices" | "courses" | "classes" | "poses";
+
+/** «Classes» comes only with the live classes on (TASK-548, ADR-0432). */
+function partsShown(): readonly PracticePart[] {
+  return YOGA_CLASSES_ON
+    ? ["practices", "courses", "classes", "poses"]
+    : ["practices", "courses", "poses"];
+}
 
 /** How tall the figure of a pose's tile is, in points. */
 const POSE_FIGURE = 56;
@@ -44,7 +52,9 @@ function partName(part: PracticePart): string {
     ? t("Practices")
     : part === "courses"
       ? t("Courses")
-      : t("Poses");
+      : part === "classes"
+        ? t("Classes")
+        : t("Poses");
 }
 
 /** What a group says beside its title: how many it has; the levels, the
@@ -65,14 +75,27 @@ function groupHint(group: PracticeGroup, practices: readonly Practice[]): string
  * Under the practices and the courses, a line for yoga teachers with «Write
  * to MuW» (the user's ask and texts of 2026-12-03): the phone's mail app on
  * a new message, as the chefs' line of «Recipes». Nothing is sent by MuW.
+ *
+ * With the live classes on, «Classes» between «Courses» and «Poses»: the
+ * free classes of the teachers MuW approved (TASK-548 part B, ADR-0432).
  */
-export function YogaPractice({ first = "practices" }: { first?: PracticePart }) {
+export function YogaPractice({
+  first = "practices",
+  fetchFn,
+}: {
+  first?: PracticePart;
+  /** For the tests: the API asked with this instead of `fetch`. */
+  fetchFn?: typeof fetch;
+}) {
   const headerScroll = useHeaderScroll();
   // Under a floating header the page goes on showing behind it (TASK-469 B3).
   const underHeader = useUnderHeader();
   // The page goes on under the tab bar: its room at the end (TASK-469 B2a).
   const barRoom = useTabBarRoom();
-  const [part, setPart] = useState<PracticePart>(first);
+  const parts = partsShown();
+  const [part, setPart] = useState<PracticePart>(
+    parts.includes(first) ? first : "practices",
+  );
   const [open, setOpen] = useState<string | null>(null);
   const [pose, setPose] = useState<Exercise | null>(null);
   const poses = useMemo(() => yogaPoses(), []);
@@ -94,7 +117,7 @@ export function YogaPractice({ first = "practices" }: { first?: PracticePart }) 
           accessibilityLabel={t("Practice")}
           testID="yoga-parts"
         >
-          {PARTS.map((one) => {
+          {parts.map((one) => {
             const on = one === part;
             return (
               <Tap
@@ -176,6 +199,8 @@ export function YogaPractice({ first = "practices" }: { first?: PracticePart }) 
             <Text style={styles.soonText}>{t("Soon")}</Text>
           </View>
         )}
+
+        {part === "classes" && <ClassesList fetchFn={fetchFn} />}
 
         {part === "poses" && (
           <View style={styles.group} testID="yoga-poses">

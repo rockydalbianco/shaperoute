@@ -7,9 +7,9 @@ import type { AboutContent, AboutDocument } from "../documents";
  * as TASK-210 G names them: «Feed», «Disegna», «Esplora».
  */
 
-const UPDATED = "27 novembre 2026";
-/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "3 dicembre 2026";
+const UPDATED = "4 dicembre 2026";
+/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). */
+const PRIVACY_UPDATED = "4 dicembre 2026";
 
 const help: AboutDocument = {
   title: "Come funziona MuW",
@@ -224,6 +224,7 @@ const terms: AboutDocument = {
         "«Alimentazione» è un diario e una calcolatrice, non un servizio sanitario. MuW non è fatta da medici, dietisti o altri professionisti della salute.",
         "Le calorie dei cibi, l'energia che consumi e, se la chiedi, la stima di un obiettivo del giorno vengono da tabelle e formule pubbliche. Sono stime, solo a scopo informativo: non sono un consiglio medico né dietetico e non sostituiscono un professionista che ti conosce. MuW non ti lascia scrivere un peso obiettivo sotto un indice di massa corporea di 18,5, né prima dei 18 anni: questo limite viene da soglie pubbliche e non dice se un obiettivo è giusto per te.",
         "Se hai meno di 18 anni, sei in gravidanza o allatti, hai una malattia, o hai o hai avuto un disturbo alimentare, parla con il tuo medico prima di contare le calorie, di scegliere un obiettivo di peso o di cambiare quello che mangi.",
+        "I cibi e i grammi proposti da una foto sono stime di un modello di AI e possono essere sbagliati: controllali, e non fidarti mai di loro per allergie o intolleranze.",
       ],
     },
     {
@@ -489,6 +490,7 @@ const privacy: AboutDocument = {
         "«Alimentazione» è un diario che tieni per te. I cibi che aggiungi, il tuo piano della settimana, quello che scrivi di aver mangiato ogni giorno, il tuo obiettivo del giorno, il motivo per cui hai detto di usarla, le calorie che correggi a mano, le tue pesate, il tuo peso obiettivo e le tue tappe restano solo sul tuo telefono: non arrivano al nostro server e nessun altro può vederli. Il «Bilancio delle calorie» nel tuo profilo è calcolato sul telefono e lo vedi solo tu.",
         "Per stimare l'energia che consumi, MuW conta sul telefono le attività del tuo account e i dati del corpo che hai inserito in «Impostazioni». Se lo chiedi, MuW calcola anche, sul telefono, dagli stessi dati e con una formula pubblica, una stima di un obiettivo di calorie al giorno: solo dimostrativa, e mai mostrata a chi ha meno di 18 anni. Ogni numero è una stima: MuW non è fatta da professionisti della salute e non fornisce diete né consigli medici. L'ultima pesata diventa anche il tuo peso in «Impostazioni». Le pesate, il peso obiettivo e le tappe sono dell'account con cui sei entrato sul telefono: un altro account sullo stesso telefono non li vede, e si cancellano da questo telefono quando elimini l'account nell'app. Gli obiettivi di peso non sono mai proposti a chi ha meno di 18 anni.",
         "Questi dati non sono mai stati sul nostro server, quindi uscire dall'account o eliminarlo non li cancella, tranne le pesate, il peso obiettivo e le tappe, che si cancellano quando elimini l'account: il resto rimane sul telefono finché non lo togli lì o non disinstalli l'app.",
+        "Se aggiungi cibo da una foto, la foto viene mandata al nostro server insieme al tuo account, perché un modello di AI che gira lì proponga i cibi e i grammi che vede. Il server tiene la foto solo mentre la legge: non viene salvata, non entra nelle copie di sicurezza e non serve ad addestrare modelli, e nessun'altra azienda la riceve. La lista dei cibi trovati aspetta nella memoria del server che il tuo telefono la ritiri, al massimo 30 minuti, poi viene cancellata. Per applicare il limite del giorno contiamo le foto che mandi ogni giorno, un conto che riparte ogni giorno; il nostro registro tiene quanto è durata ogni lettura e quanti cibi ha trovato, senza il tuo account: mai la foto né i cibi. Con le push accese, una notifica ti dice che la lista è pronta, attraverso il servizio push di Expo e Apple o Google: non nomina mai i cibi. La foto e i cibi che confermi restano sul tuo telefono, nel tuo diario, finché non li togli.",
       ],
     },
     {
@@ -533,7 +535,7 @@ const privacy: AboutDocument = {
             "Quando elimini l'account, tutto quello che è tuo si cancella subito: profilo, foto, numero di telefono, corse, disegni, preferiti, commenti, reazioni, follow, dati del gioco e le novità in attesa della tua email. I percorsi disegnati dal nostro motore restano: non dicono niente di chi li ha chiesti.",
             "Una copia di sicurezza del database si fa ogni notte e si tiene 13 giorni: un account eliminato è fuori da ogni copia entro 14 giorni.",
             "Sul tuo telefono: la sessione, le tue scelte (lingua, sport, laghi o mare), le mappe offline, le corse che aspettano ancora di partire e, con un account, la zona da cui partono di solito le tue attività, per suggerirti laghi e mare vicini; si cancella quando esci dall'account.",
-            "Solo sul tuo telefono, anche dopo che esci dall'account: quello che scrivi in «Alimentazione».",
+            "Solo sul tuo telefono, anche dopo che esci dall'account: quello che scrivi in «Alimentazione» e le foto dei tuoi pasti.",
           ],
         },
         "Il collegamento fra l'app e il nostro server è cifrato (HTTPS).",

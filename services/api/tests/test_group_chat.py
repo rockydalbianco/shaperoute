@@ -256,6 +256,8 @@ def test_a_page_the_latest_first_and_what_came_after(client: TestClient) -> None
     empty = chat(client, ada, group).json()
     assert empty["messages"] == [] and empty["latest"] == NOTHING_YET
     assert empty["role"] == "admin" and empty["group"]["name"] == GROUP_NAME
+    # Its sports, for the sign of a group without a photo (TASK-540, O26).
+    assert empty["group"]["sports"] == _load("group-request.json")["sports"]
     assert empty["attachments"]["kinds"] == ["photo"]
     for n in range(3):
         sent(client, ada if n % 2 == 0 else bob, group, f"message {n}")
@@ -473,6 +475,8 @@ def test_the_dot_and_the_list_of_the_chats(client: TestClient) -> None:
     listed = client.get("/me/group-chats", headers=ada).json()["chats"]
     assert [c["last"]["text"] for c in listed] == ["in the other", "two"]
     assert [c["unread_count"] for c in listed] == [1, 2]
+    sports = _load("group-request.json")["sports"]
+    assert [c["group"]["sports"] for c in listed] == [sports, sports]
     ok(client.put(f"/groups/{group}/messages/read", headers=ada))
     assert unread(client, ada) == 1
     paged = client.get("/me/group-chats", params={"limit": 1}, headers=ada).json()

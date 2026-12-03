@@ -18,7 +18,8 @@ import { refreshWinds, useWinds } from "./windStore";
  */
 
 export const WIND_TITLE = tLater("Wind aloft");
-export const NO_WIND = tLater("Wind aloft not available");
+/** Under the title, without winds (TASK-534 part A, U8): the title says what. */
+export const NO_WIND = tLater("Not available");
 export const MODEL_RUN = tLater("{source} · run of {time}");
 /** Hours shown, from now. */
 export const HOURS_SHOWN = 6;

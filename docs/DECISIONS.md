@@ -701,6 +701,10 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   a un tocco gol, assist, cartellino giallo o rosso. Basket per quarto
   (quattro), risultato; a un tocco 2 punti, 3 punti, tiro libero,
   rimbalzo, assist, fallo. Sempre ruolo, battito con l'orologio, calorie.
+- **Ruolo e squadra** (scelta dell'utente): il ruolo da una lista per
+  sport, ricordato per la partita dopo; squadra e avversario a testo
+  libero nelle parti B–D; la squadra come Gruppo nella parte E, solo con
+  persone che hanno l'account e un soprannome per l'ospite.
 - **Quando si segnano** (scelta dell'utente): durante la partita dal
   telefono, con il minuto di ogni tocco; a fine partita nel riepilogo, coi
   contatori + / − che correggono; dal polso con l'orologio (parte F).

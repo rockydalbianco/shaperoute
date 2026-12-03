@@ -94,13 +94,22 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    - dal polso, con gli stessi tasti sull'orologio (parte F, dopo la build
      nativa).
    Scartata «solo a fine partita».
-6. **Ruolo e squadra.** Proposta: ruolo da una lista per sport; squadra e
-   avversario come testo libero nella parte B; la squadra vera come Gruppo
-   nella parte E. Solo persone con l'account, un soprannome per l'ospite.
-   *(chiesta il 2026-12-04)*
+6. **Ruolo e squadra** («Sì, così», 2026-12-04):
+   - il ruolo si sceglie da una lista prima del fischio e resta per la
+     partita dopo: calcio portiere, difensore, centrocampista, attaccante;
+     calcetto portiere, laterale, pivot, universale; basket playmaker,
+     guardia, ala, ala grande, centro; golf nessuno (tennis e padel: nella
+     scelta 1 bis, se serve);
+   - nelle parti B–D squadra e avversario sono testo libero, e l'app
+     ricorda i nomi già usati;
+   - nella parte E la squadra diventa un Gruppo: rosa coi ruoli, capitano,
+     partite coi convocati, classifica marcatori, la chat che c'è già. Solo
+     persone con l'account; l'ospite col soprannome, senza dati suoi.
+   Scartata «subito come Gruppo» (avrebbe fatto aspettare #1923).
 7. **La mappa del campo.** Proposta: il campo da OpenStreetMap
    (`leisure=pitch` con `sport=*`), la traccia riportata sul rettangolo del
    campo come mappa di calore; senza campo in OSM, due tocchi sugli angoli.
+   *(chiesta il 2026-12-04)*
 8. **Il golf.** Proposta: scorecard (colpi, putt, fairway, green in
    regolamento) su 9 o 18 buche; buche e par da OpenStreetMap (`golf=hole`)
    dove ci sono; in gioco la distanza dal green (davanti, centro, dietro).

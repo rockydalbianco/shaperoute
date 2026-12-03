@@ -123,13 +123,19 @@ giro come gli altri passi). L'ordine:
    nessun numero cambia mentre il backfill gira.
 2. **Passo con la parte B** (anche lo stesso giorno, dopo il punto 1):
    deploy. Prima del deploy lo script rilancia il backfill (deve stampare
-   0; se non è 0 lo storico avrebbe perso quelle corse) e un controllo in
+   «the takeoff of 0 flight(s)»; il numero «without a point» conta le sole
+   tracce vuote, che restano NULL e non sono un errore) e un controllo in
    sola lettura:
    `SELECT count(*) FROM runs WHERE activity = 'paragliding' AND track IS
-   NOT NULL AND takeoff_point IS NULL` → 0.
+   NOT NULL AND NOT ST_IsEmpty(track) AND takeoff_point IS NULL` → 0.
+   `runs.track` è `LineStringM`: ogni punto ha il tempo, e una linea ha
+   almeno due punti; solo una traccia vuota resta senza decollo.
 
-Se A e B sono in `main` insieme, il Coordinatore può fare un passo solo
-con due deploy: A, backfill, controllo, B. Nessun dato degli utenti si
+Com'è andata (2026-12-03): il Coordinatore fa il **passo 37 in due fasi**.
+Fase 1: server a `839ce1af` (solo A), la `0097` all'avvio, il backfill due
+volte, il controllo; se non dà 0 lo script si ferma lì. Fase 2, solo col
+controllo a 0: server allo SHA con B. Così B non va mai sul server prima
+del backfill e la cache di 10 minuti non serve buttarla. Nessun dato degli utenti si
 cancella; il punto è derivato dalla traccia: se serve tornare indietro,
 il deploy di prima ignora la colonna (la `0097` resta, una migrazione non
 si toglie).

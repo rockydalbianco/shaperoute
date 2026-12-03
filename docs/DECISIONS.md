@@ -1127,6 +1127,50 @@ bloccata mentre si contano le prenotazioni, `409` a chi arriva secondo.
 `403` a chi non è insegnante, `404` sulla lezione di un altro; i blocchi
 nascondono lezione e persona. Nessun controllo dell'età (nessuna data di
 nascita). Dettagli in `tasks/TASK-548.md`, «Parte A».
+- ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
+
+## Voci nuove
+
+## ADR-0434 — Volpe, medaglia e campana non si propongono più, ma restano nel motore
+
+**Stato**: Attiva · 2026-12-03 · TASK-551. La scelta di togliere le tre
+forme è dell'utente («Le prime tre», sulla pagina
+`out/emoji-deboli/forme-deboli.html`); il come è deciso dall'agente su
+delega dell'utente. Numero dal Coordinatore (fork 3).
+
+**Contesto**: nella prova di TASK-516 (`out/TASK-516/b/runs.jsonl`, 1.946
+disegni diversi in 63 città) `fox_head` e `medal` passano 0,90 in 3 disegni
+su 7 e `bell` in 4 su 8, e a occhio non si leggono nemmeno dove passano.
+Le tre forme però sono nel contratto (`SHAPES` di `shared-types`), nel
+motore, in 82 rotte del catalogo di «Explore» e nei disegni che i membri
+possono avere già fatto. L'id di una rotta del catalogo è il suo posto nel
+file della città (`recommended.py`, `parse_city`).
+
+**Decisione**:
+
+1. Le tre forme **non si propongono più**. Nell'app un elenco solo,
+   `HIDDEN_SHAPES` in `route/proposedShapes.ts`, e `PROPOSED_SHAPES`, il
+   catalogo senza quelle: lo leggono le tessere di «Draw» e «See all», le
+   figure sotto un percorso e in «Draw on the map», la sorpresa e il
+   suggerimento «Unknown shape. Try: …» (`shapeList()`).
+2. Sul server `recommended.py` tiene le rotte di quelle forme fuori dalle
+   liste (`near`, la pagina del catalogo, «Best near you») e le trova
+   ancora per id.
+3. **Motore, contratto, `engine.zip` e `catalog/seed/*.json` non cambiano.**
+   Un disegno vecchio di una delle tre si apre, si mostra come scelto e si
+   ridisegna; un preferito o un link a una rotta del catalogo funziona; gli
+   id delle altre rotte restano quelli.
+4. Rimettere una forma è togliere il suo nome dai due elenchi.
+5. **La parola scritta disegna ancora la forma** (scelta dell'utente del
+   2026-12-03, «Sì, solo nascoste»): chi scrive «volpe», «medaglia» o
+   «campana» la ottiene. `WORD_TO_SHAPE` in `shapeWords.ts`, la lista delle
+   forme che l'API dà all'AI (`__main__.py`) e `prompt.py` non cambiano.
+
+**Alternative scartate**: togliere le forme dal motore e dal contratto
+(rompe i disegni già fatti e le app non aggiornate, e non si annulla);
+togliere le 82 rotte dai file del catalogo (sposta gli id di quelle che
+vengono dopo nello stesso file); togliere le tre forme anche alla parola
+scritta e all'AI (l'utente ha scelto di lasciarle).
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

@@ -1432,8 +1432,9 @@ e OTA col sì dell'utente, dal Coordinatore.
 ## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
 
 **Stato**: Accettata · 2026-12-02 · TASK-529 (#1804, #1808, #1821,
-#1827, #1857, #1869). Direzione e cinque scelte di prodotto dell'utente
-(2026-12-02); il resto deciso dall'agente su delega dell'utente; numero
+#1827, #1857, #1869, #1880). Direzione e cinque scelte di prodotto
+dell'utente (2026-12-02), «Photo with track» del Feed nell'editor
+(2026-12-03); il resto deciso dall'agente su delega dell'utente; numero
 dal Coordinatore (fork 3).
 
 **Contesto**: guardando le schermate di TASK-525 B l'utente chiede la
@@ -1507,10 +1508,12 @@ dell'utente)**: com'è uscito, dove il testo sopra dice altro.
   photo» e «Take a photo»; «Change photo» è uno strumento.
 - **Foto e sticker** hanno numeri loro (distanza e tempo all'apertura, poi
   anche passo e salita) e non si tengono col post; il poster tiene i suoi.
-- **Nel Feed** la voce «Photo with track» del foglietto «Share» (sui
-  propri post e su quelli degli altri, TASK-525 C) apre ancora
-  `TrackPhotoSheet`; «Photo» e «Sticker» dell'editor si aprono da «Share»
-  delle proprie attività e da «Poster and video».
+- **Nel Feed** la voce «Photo with track» del foglietto «Share» apre
+  l'editor su «Photo» (B4, #1880; sì dell'utente del 2026-12-03): sui
+  propri post l'editor intero, su quelli degli altri (TASK-525 C) solo
+  «Photo» e «Sticker» col nome del proprietario e senza Strava.
+  `TrackPhotoSheet` e il suo test sono tolti, con «Pick Instagram in the
+  list: Story, Feed or Messages.» delle quattro traduzioni.
 - **Icone**: Lucide (ISC, `assets/ui/icons/LICENSE-lucide.txt`):
   `palette`, `spline`, `hash`, `smile-plus`, `music`, `sparkles`, `x`,
   `rabbit`; `type` (di TASK-523) e `images` riusate; `film` non è servita.

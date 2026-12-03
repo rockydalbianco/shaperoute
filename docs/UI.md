@@ -2122,12 +2122,14 @@ l'app, come «Find friends»:
   proprietario lascia acceso «Photos of my activities» (`track_photo`); per
   le proprie attività ci sono anche i formati «Photo» e «Sticker»
   dell'editor di «Poster and video» (TASK-529 B2, vedi «Il post da
-  condividere»). La voce del foglietto, sui propri post e su quelli degli
-  altri, apre ancora `share/TrackPhotoSheet.tsx` con due schede: **«Photo»**, una foto scelta
-  o scattata con sopra la linea gialla, «@nome» del proprietario, distanza,
-  tempo e il marchio MuW (9:16); **«Sticker»**, la sola linea con nome e
-  numeri su fondo trasparente, da copiare e incollare in una Storia di
-  Instagram. La foto non va mai al server. L'interruttore «Photos of my
+  condividere»). La voce del foglietto apre quell'editor su «Photo»
+  (TASK-529 B4, sì dell'utente del 2026-12-03; prima apriva
+  `TrackPhotoSheet`, tolto): sui propri post l'editor intero, su quelli
+  degli altri solo «Photo» e «Sticker», con «@nome» del proprietario e
+  senza la riga di Strava. **«Photo»** è una foto scelta o scattata con
+  sopra la linea, il nome, i numeri e il marchio MuW (9:16); **«Sticker»**
+  la sola linea con nome e numeri su fondo trasparente, da copiare e
+  incollare in una Storia di Instagram. La foto non va mai al server. L'interruttore «Photos of my
   activities» sta in «Settings» dopo «Links to my posts».
 - **«Share link»** (TASK-455 parte E; testi dell'utente del 2026-11-12):
   nel foglietto, tra «Send to a friend» e «Poster and video», solo sui post
@@ -5172,7 +5174,9 @@ Acceso, la notte pubblicata da sola è un post come gli altri, senza corsa:
 
 «Share» sta sulla scheda di fine corsa (con un percorso e senza) e sulla
 scheda di una corsa in «My activities»; dal Feed, sui propri post, è
-«Poster and video» nel foglietto «Share». Apre a tutto schermo **un editor
+«Poster and video» nel foglietto «Share», e «Photo with track» apre lo
+stesso editor su «Photo» (sui post degli altri solo «Photo» e «Sticker»,
+TASK-529 B4). Apre a tutto schermo **un editor
 solo** (TASK-529, direzione approvata dall'utente il 2026-12-02), senza
 titolo:
 

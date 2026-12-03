@@ -1,7 +1,7 @@
 # TASK-529 — La pagina «Poster and video» ripensata: un editor solo, stile Apple
 
-**Stato**: Done · 2026-12-02 · parti 0, A, A0, B1, B2, B3 in `main`
-(#1804, #1808, #1821, #1827, #1857, #1869); restano l'OTA (Coordinatore)
+**Stato**: Done · 2026-12-03 · parti 0, A, A0, B1, B2, B3, B4 in `main`
+(#1804, #1808, #1821, #1827, #1857, #1869, #1880); restano l'OTA (Coordinatore)
 e la prova sul telefono dell'utente
 **Fase**: 5 · **Filone**: fuori dai tre filoni del 2026-11-26, chiesto
 direttamente dall'utente (task a sé per il Coordinatore, 2026-12-02)
@@ -149,7 +149,8 @@ riga di strumenti a icone sotto, un solo pulsante giallo «Share» in fondo.
   right», «Larger», «Smaller», «Center».
 - **TASK-525 C**: i post degli amici aprono `TrackPhotoSheet` da soli;
   quel foglio resta usabile fuori dall'editor (l'editor riusa
-  `TrackPhoto` e `TrackSticker`, non il foglio).
+  `TrackPhoto` e `TrackSticker`, non il foglio). *Superato da B4: il
+  foglio è tolto e anche i post degli amici aprono l'editor.*
 
 ## Parte A0 — «climb» fra i numeri del post (server)
 
@@ -224,6 +225,20 @@ apps/mobile/src/share/SharePostVideo.test.tsx, EditVideoSheet.test.tsx
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts
 ```
 
+## Parte B4 — «Photo with track» del Feed nell'editor
+
+Aggiunta il 2026-12-03 col sì dell'utente («si continua», alla domanda di
+«Cosa resta») e la lista approvata dal Coordinatore; PR #1880.
+
+```
+apps/mobile/src/share/SharePost.tsx           (owner, first)
+apps/mobile/src/share/editor/shareEditor.ts   (trackOnly)
+apps/mobile/src/feed/PostShareSheet.tsx       (apre SharePost su «Photo»)
+apps/mobile/src/share/TrackPhotoSheet.tsx     (tolto, col suo test)
+apps/mobile/src/feed/PostShareTrackPhoto.test.tsx, SharePostTrackPhoto.test.tsx, editor/shareEditor.test.ts
+apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts
+```
+
 ## Chiusura
 
 PR di documenti: `docs/UI.md` «Il post da condividere» riscritta,
@@ -248,6 +263,8 @@ server) e prova sul telefono dell'utente.
       VoiceOver.
 - [x] B3: il video come quarto formato, con le scelte di «Edit video» e
       «Music» negli strumenti.
+- [x] B4: «Photo with track» del Feed apre l'editor su «Photo»; sui post
+      degli altri solo «Photo» e «Sticker», col loro nome e senza Strava.
 - [x] Nessuna dipendenza nuova; gym e piscina condividono il riquadro come
       oggi.
 
@@ -278,8 +295,11 @@ Le precisazioni di chiusura di ADR-0425 (2026-12-02) in breve:
   riquadro ha «Choose a photo» / «Take a photo»; «Change photo» è uno
   strumento. Foto e sticker hanno numeri loro (distanza e tempo
   all'apertura).
-- Nel Feed la voce «Photo with track» (TASK-525 C) apre ancora
-  `TrackPhotoSheet`, che resta col suo test.
+- Nel Feed la voce «Photo with track» apre l'editor su «Photo» (B4):
+  sui propri post l'editor intero, su quelli degli altri solo «Photo» e
+  «Sticker» col nome del proprietario (`owner`) e senza la riga di
+  Strava. `TrackPhotoSheet` e il suo test sono tolti, con «Pick Instagram
+  in the list: Story, Feed or Messages.» delle quattro traduzioni.
 - Il pulsante di palestra e piscina dice «Share» (prima «Instagram»).
 - **Icone**: PNG bianche di Lucide (licenza ISC,
   `apps/mobile/assets/ui/icons/LICENSE-lucide.txt`): `palette`, `spline`,
@@ -301,11 +321,13 @@ Le precisazioni di chiusura di ADR-0425 (2026-12-02) in breve:
   condividere; su Sticker copiarlo in una Storia; sul Video scegliere
   colore, stile, un animale, la musica e le emoji, poi condividere il
   video. Riaprendo «Share» il poster torna coi numeri e le emoji tenuti.
-- **Una domanda per l'utente, più avanti**: anche «Photo with track» del
-  Feed deve aprire l'editor invece del foglio di TASK-525?
+- Nel Feed, «Photo with track»: aprire un proprio post e uno di un
+  amico, scegliere una foto e condividere (la domanda di prima ha avuto
+  il sì dell'utente il 2026-12-03 ed è la parte B4).
 
 ## Esito
 
 Done il 2026-12-02: la pagina «Poster and video» è un editor solo con
 quattro formati, strumenti a icone e un solo «Share»; testi e schermate
-di B1, B2 e B3 confermati dall'utente sul simulatore.
+di B1, B2 e B3 confermati dall'utente sul simulatore. Il 2026-12-03 la
+parte B4: anche «Photo with track» del Feed apre l'editor.

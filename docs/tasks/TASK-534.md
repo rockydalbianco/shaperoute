@@ -1,14 +1,12 @@
 # TASK-534 — Volo e batteria: mappa 3D, calcoli della traccia, GPS di «Pronto al volo», tasca al decollo
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-03 (scelta O4 fatta
-dall'utente); lista dei file mandata al Coordinatore, il codice aspetta il
-suo via
+**Stato**: Done · 2026-12-03 · A #1887, B #1902, C #1917; restano l'OTA
+e la prova dell'utente in volo (sotto, «Esito»)
 **Fase**: 5 · **Filone**: Parapendio (filoni del 2026-11-26)
 **Branch**: parte 0 `docs/TASK-534-part-0` (senza PR, la raccoglie il
 Coordinatore); poi una PR per parte: `feat/TASK-534-a-gps-pocket`,
 `feat/TASK-534-b-flight-map`, `feat/TASK-534-c-flight-sums`
-**ADR**: — (numero del task dal Coordinatore, fork 3, il 2026-12-03; se una
-parte ne chiede una, si chiede a lui)
+**ADR**: ADR-0435 (dal Coordinatore, fork 3, il 2026-12-03)
 **Dipende da**: TASK-479 (lo schermo del volo, ADR-0388), TASK-305 R5b
 («Ready to fly»), TASK-496 (lo stesso lavoro fatto sulla mappa della
 corsa: `FOLLOW_MS = 250`, niente invii in tasca, `useRunSeen`)
@@ -229,6 +227,23 @@ la voce in `docs/STATUS.md`, la riga in `docs/INDEX.md`.
 
 ## Esito
 
-- Parte A: PR #1887, in main (e8e6f30f) il 2026-12-03.
-- Parte B: PR #1902 (f52b7a67), aperta il 2026-12-03; video sul simulatore
-  al turno del Coordinatore, poi il sì dell'utente.
+Fatto il 2026-12-03: il volo consuma meno con gli stessi numeri (ADR-0435).
+
+- Parte A: PR #1887, in main (e8e6f30f). GPS di «Pronto al volo» solo a
+  schermo e app davanti, `High` ogni 2 s; «Non disponibile»; al decollo
+  la tasca si spegne e si apre lo schermo del volo. Foto e video in
+  `out/TASK-534/A/`.
+- Parte B: PR #1902, in main (01741ac6). La mappa del volo ferma quando
+  non si vede (montata, `seen` falso: il criterio 11 è cambiato, vedi
+  sopra), il pilota seguito in 250 ms, la mappa della corsa ferma sotto lo
+  schermo del volo. Video `out/TASK-534/B/b1-mappa-del-volo.mp4`, «Sì, va
+  bene» dell'utente il 2026-12-03.
+- Parte C: PR #1917, in main (3e886384). Un orologio solo legato ai fix, lo
+  schermo del volo in `React.memo` e fermo quando non si vede, il vario
+  che tace con un timer, i conti che crescono col volo; stessi numeri
+  (criteri 13–18). Niente di visibile: armata col sì permanente.
+
+**Resta**: l'OTA (lo pubblica il Coordinatore) e la prova dell'utente in
+volo o con un volo simulato sul telefono: con lo schermo del volo aperto
+la mappa segue il pilota senza ritardo; in tasca il vario suona e smette
+5 s dopo che il GPS si ferma; al decollo la tasca si spegne da sola.

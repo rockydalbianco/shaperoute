@@ -684,8 +684,9 @@ ADR-0375) e una modalità loro (ADR-0421); gli sport d'acqua (ADR-0428)
 sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
 
 **Decisione (proposta)**:
-- Quattro attività nuove, registrate senza forma: `football`, `futsal`,
-  `basketball`, `golf`; il Route Engine non cambia.
+- **Quattro sport insieme** (scelta dell'utente, 2026-12-04): escono e si
+  accendono insieme. Quattro attività nuove, registrate senza forma:
+  `football`, `futsal`, `basketball`, `golf`; il Route Engine non cambia.
 - Una partita salva tempi, km e mappa del campo quando c'è la traccia,
   risultato, gol o punti segnati a un tocco, ruolo e squadra; senza GPS lo
   dice e non mostra km.
@@ -693,7 +694,8 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   dove ci sono.
 - Le squadre vere sono Gruppi (ADR-0402), in una parte loro.
 - Ordine proposto: A registro e migrazione (server prima), B calcio e
-  calcetto, C golf, D basket, E squadre, F orologio, G post e badge.
+  calcetto, C golf, D basket (B, C, D accese insieme), E squadre,
+  F orologio, G post e badge.
 
 **Motivo**: la ricetta degli sport senza forma li porta dentro senza
 toccare il motore; la squadra nei Gruppi riusa rosa, uscite e chat invece

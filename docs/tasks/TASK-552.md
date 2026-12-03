@@ -43,12 +43,13 @@ il ruolo e la squadra; una partita a golf salva i colpi buca per buca.
 Una domanda per volta, ognuna con la proposta già pronta. Le risposte si
 scrivono qui con le parole dell'utente, poi in ADR-0436.
 
-1. **Quali sport e in che ordine.** Proposta: calcio e calcetto per primi,
-   poi golf, poi basket. *(chiesta il 2026-12-04)*
+1. **Quali sport e in che ordine** («Tutti e quattro insieme», 2026-12-04):
+   calcio, calcetto, basket e golf escono insieme. Scartata la proposta
+   «calcio e calcetto, poi golf, poi basket».
 2. **Nomi, emoji, famiglia.** Proposta: `football` «Football» ⚽ (a 11 e a
    7, il formato si sceglie all'avvio), `futsal` «Five-a-side» ⚽,
    `basketball` «Basketball» 🏀, `golf` «Golf» ⛳; una famiglia nuova
-   «On the field» nel pannello.
+   «On the field» nel pannello. *(chiesta il 2026-12-04)*
 3. **Cosa si promette senza GPS.** Proposta: al chiuso (basket, calcetto nel
    palazzetto) niente km né mappa; tempo, punteggio, battito dall'orologio;
    un avviso all'avvio, una volta sola, come «Before you go out» della vela.
@@ -87,6 +88,8 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
   squadra come testo, mappa del campo.
 - **C** — golf: scorecard, buche da OSM, distanza dal green.
 - **D** — basket: punti e quarti, anche senza GPS.
+- B, C e D si accendono insieme (scelta 1): i quattro sport restano «Soon»
+  finché non sono pronte tutte e tre.
 - **E** — le squadre dentro i Gruppi: rosa, ruoli, partite, marcatori.
   Tocca `group_chat.py` e i Gruppi: dopo #1923 (TASK-540).
 - **F** — l'orologio: gol, punti e colpi dal polso. Dopo la build nativa

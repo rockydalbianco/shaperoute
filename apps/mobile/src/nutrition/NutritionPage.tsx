@@ -18,6 +18,9 @@ import { useNutrition } from "./useNutrition";
 type Props = {
   /** The phone's day, now; a test gives its own. */
   today?: LocalDay;
+  /** «Log in», for «Add from a photo» without an account (part M): where
+   * the app has the account. Left out, the words alone. */
+  onLogIn?: () => void;
 };
 
 /**
@@ -34,7 +37,7 @@ type Props = {
  * own (NutritionTile.tsx) and the «Food» tab of the training mode mounts
  * it as it is (TASK-490 D). Nothing it shows leaves the phone.
  */
-export function NutritionPage({ today }: Props) {
+export function NutritionPage({ today, onLogIn }: Props) {
   const headerScroll = useHeaderScroll();
   // Under a floating header the page goes on showing behind it (TASK-469 B3).
   const underHeader = useUnderHeader();
@@ -71,7 +74,7 @@ export function NutritionPage({ today }: Props) {
             onChange={setView}
             oneLine
           />
-          {view === "diary" && <DiaryView today={day} />}
+          {view === "diary" && <DiaryView today={day} onLogIn={onLogIn} />}
           {view === "plan" && <PlanView today={day} />}
           {view === "recipes" && <RecipesView today={day} />}
           <View>

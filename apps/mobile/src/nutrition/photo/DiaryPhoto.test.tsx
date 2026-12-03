@@ -94,6 +94,15 @@ test("«Add from a photo» is under the search of a new food, while nothing is t
   expect(screen.getByTestId("add-food-search")).toBeOnTheScreen();
 });
 
+test("«Log in» leads where the page says the account is", async () => {
+  const onLogIn = jest.fn();
+  await render(<DiaryView today={TODAY} onLogIn={onLogIn} />);
+  await fireEvent.press(screen.getByTestId("meal-lunch-add"));
+  await fireEvent.press(screen.getByTestId("add-food-photo"));
+  await fireEvent.press(screen.getByTestId("food-photo-log-in"));
+  expect(onLogIn).toHaveBeenCalledTimes(1);
+});
+
 test("while a photo is read the meal says so, with no button, and no other photo is taken", async () => {
   kept("waiting");
   await render(<DiaryView today={TODAY} />);

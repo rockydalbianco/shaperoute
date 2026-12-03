@@ -3563,3 +3563,4 @@ export * from "./gear.ts";
 export * from "./groups.ts";
 export * from "./groupChat.ts";
 export * from "./flyingSites.ts";
+export * from "./yogaClasses.ts";

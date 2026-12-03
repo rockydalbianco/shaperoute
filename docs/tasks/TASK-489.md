@@ -663,7 +663,26 @@ chat (`nutrition_food_photo_mock`).
 | In piccolo, sotto i tasti | 10 photos a day. | 10 foto al giorno. | 10 Fotos pro Tag. | 10 fotos al día. | 10 photos par jour. |
 | Senza account (col tasto «Log in» che l'app ha già) | Log in to add food from a photo. | Accedi per aggiungere cibo da una foto. | Melde dich an, um Lebensmittel aus einem Foto hinzuzufügen. | Inicia sesión para añadir alimentos desde una foto. | Connecte-toi pour ajouter des aliments depuis une photo. |
 | Mentre il server legge | Reading your photo… | Leggo la tua foto… | Dein Foto wird gelesen… | Leyendo tu foto… | Lecture de ta photo… |
-| Sotto, in piccolo (**non vale più dopo la misura M1**: testo nuovo da approvare, vedi «Esito di M1») | This can take up to a minute. | Può volerci fino a un minuto. | Das kann bis zu einer Minute dauern. | Puede tardar hasta un minuto. | Cela peut prendre jusqu'à une minute. |
+| Sotto, in piccolo (**non vale più**: al suo posto la prima riga di «L'attesa», qui sotto) | This can take up to a minute. | Può volerci fino a un minuto. | Das kann bis zu einer Minute dauern. | Puede tardar hasta un minuto. | Cela peut prendre jusqu'à une minute. |
+
+#### L'attesa (approvati dall'utente il 2026-12-03, «Sì, approvo», dopo la misura sul server)
+
+La scelta sul modo è «C · Come B, più la notifica» (sezione «M», «Scelta
+dell'utente sull'attesa»). Prova mostrata in chat
+(`food_photo_waiting_three_options`).
+
+| Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|
+| Sotto «Reading your photo…», nella riga del pasto | This usually takes a minute or two. You can keep using MuW: the list will be here when it's ready. | Di solito ci vogliono uno o due minuti. Puoi continuare a usare MuW: la lista ti aspetta qui quando è pronta. | Das dauert meist ein bis zwei Minuten. Du kannst MuW weiter benutzen: Die Liste wartet hier, sobald sie fertig ist. | Suele tardar uno o dos minutos. Puedes seguir usando MuW: la lista te esperará aquí cuando esté lista. | Cela prend en général une à deux minutes. Tu peux continuer à utiliser MuW : la liste t'attendra ici quand elle sera prête. |
+| Riga del pasto, a lettura finita | Your photo has been read. | La tua foto è stata letta. | Dein Foto wurde gelesen. | Tu foto ya está leída. | Ta photo a été lue. |
+| Il suo tasto | Check the list | Controlla la lista | Liste prüfen | Revisar la lista | Vérifier la liste |
+| Riga del pasto, lista scaduta prima di aprirla | This list expired before you opened it. Try again, or search for the food. | Questa lista è scaduta prima che tu la aprissi. Riprova, o cerca il cibo. | Diese Liste ist abgelaufen, bevor du sie geöffnet hast. Versuche es erneut oder suche das Lebensmittel. | Esta lista caducó antes de que la abrieras. Inténtalo de nuevo o busca el alimento. | Cette liste a expiré avant que tu l'ouvres. Réessaie, ou cherche l'aliment. |
+| Notifica a lettura finita (secondo passo, M3c) | Your food list is ready. | La lista dei cibi è pronta. | Deine Lebensmittelliste ist fertig. | Tu lista de alimentos está lista. | Ta liste d'aliments est prête. |
+
+La prima riga resta la stessa anche con la notifica: è vera pure a
+notifiche spente. Durante la lettura non c'è «Cancel»: il server non ha un
+modo di annullare. Per foto non letta, nessun cibo e foto del giorno finite
+valgono i testi di «Quando non va».
 
 #### La lista da correggere
 
@@ -1300,7 +1319,7 @@ anche dopo una corsa (richiesta dell'utente, solo registrata: compositore,
 Feed, server, privacy); le ricette dell'utente; le ricette di chef; la
 spesa online con un negozio (idea, niente di promesso nell'app).
 
-### M — Fotografa il cibo (richiesta del 2026-12-02; parte 0, misura M1, server M2 e conti dell'app M3a fatti: tutto spento, nessuna schermata)
+### M — Fotografa il cibo (richiesta del 2026-12-02; parte 0, misura M1, server M2 e conti dell'app M3a fatti; schermate M3b in #1884 e freni M2b in #1891: tutto spento)
 
 «Aggiungiamo anche la funzione Fotografa cibo e calcola le calorie», con
 «fai tu un algoritmo». Vedi ADR-0397, precisazione 10. Un
@@ -1569,10 +1588,167 @@ M3b schermate, agganci e testi, dopo la scelta dell'utente sull'attesa.
   nel pasto; lo stesso più una notifica, che chiede un cambio al server),
   coi testi in cinque lingue: nota della sessione,
   `TASK-489-M-attesa-proposta.md`.
-- **Non fatto qui** (M3b): il collegamento in `AddFoodSheet`, la riga e la
+- **Non fatto in M3a** (M3b): il collegamento in `AddFoodSheet`, la riga e la
   foto in `DiaryView` e `MealCard`, il nome della foto nel pasto
   (`diary.ts`), il capoverso di «How we calculate», i testi; chi chiede lo
   stato al server e ogni quanto (`FOOD_PHOTO_POLL_MS`, 5 s) si aggancia lì.
+
+**La misura sul server (M2s, 2026-12-03; passo 35b del Coordinatore)**.
+`qwen3-vl:2b` in produzione, tre foto della misura di M1, dati in
+`out/coordinatore/passo35/b/`.
+
+| | 4 thread | 2 thread |
+|---|---|---|
+| Secondi a foto, mediana (massimo) | 63 (70) | 119 (128) |
+| Cibo principale giusto | 2 su 3 | 2 su 3 |
+| Un percorso (cuore, non in cache: 19 s da solo) durante la lettura | non misurato | 20 s |
+
+- **Memoria**: col modello caricato Ollama occupa 3,4 GiB (non i 2,2
+  stimati sul Mac) e al server restano **666 MB** disponibili, senza swap.
+  Il modello non può restare caricato per sempre: proposta tecnica al
+  Coordinatore (modello scaricato poco dopo l'ultima lettura, Ollama primo
+  a cadere se la memoria finisce, una lettura non parte con poca memoria,
+  2 thread, lista tenuta 30 minuti). Approvata dal Coordinatore il
+  2026-12-03 e scritta in M2b (sotto).
+
+**Scelta dell'utente sull'attesa (2026-12-03, coi numeri davanti; parole
+sue: «C · Come B, più la notifica»)**. Gli è stato detto: 1–2 minuti a
+foto da sola, di più con la fila. Tre modi proposti con la prova in chat:
+A, aspettare sulla scheda; B, continuare a usare MuW; C, come B più una
+notifica.
+
+- **Subito (M3b), il modo B**: scelta la foto la scheda si chiude; nella
+  card del pasto resta una riga con la miniatura e «Reading your photo…»;
+  a lettura finita la riga diventa «Your photo has been read.» col tasto
+  «Check the list», che apre la lista da correggere. Nessun cambio al
+  server.
+- **Dopo (M3c), la notifica** «Your food list is ready.»: chiede un cambio
+  al server (una push a fine lettura) e la sua voce fra le notifiche;
+  lista dei file e ordine dal Coordinatore.
+  **Scelta dell'utente del 2026-12-03, parole sue: «No a entrambe»**, alla
+  domanda «campanella sì e push anche a lista vuota o fallita?»: la
+  notifica è solo una push, **non** compare nella campanella, e parte
+  **solo** quando la lista ha almeno un cibo. Nessuna voce nuova nelle
+  impostazioni: sta sotto «Push notifications». Lista dei file approvata
+  dal Coordinatore (`push.py`, `notification_list.py`, `food_photos.py` e
+  i loro test; nell'app `notificationTap.ts`, `openTarget.ts`, un
+  `nutritionDoor.ts` nuovo); la prima versione, toccata, apre MuW dov'era,
+  l'apertura diretta di «Nutrition» arriva col turno di `App.tsx`. Nessun
+  codice prima della merge di M3b.
+- **«Sì, approvo»** ai cinque testi nuovi («Testi della parte M»,
+  «L'attesa»).
+- **Limite detto all'utente**: la lista si ritira riaprendo MuW, e il
+  server la tiene per un tempo limitato (oggi 10 minuti, proposti 30).
+
+**Esito di M3b (2026-12-03; PR #1884, aggiunta alla precisazione 11)**. Le
+schermate, spente dietro `FOOD_PHOTO_ON`; lista dei file approvata dal
+Coordinatore, compresi una riga di `App.tsx` e `NutritionPage.tsx` (file a
+turno) per il tasto «Log in».
+
+- **Prime foto all'utente** (simulatore, iPhone 17e), e la sua richiesta,
+  parole sue: **«rendile più semplici da utilizzare grazie»**. Proposta
+  con le anteprime, e la sua scelta: **«Proposta (Recommended)»**:
+  1. «Add from a photo» sta nella card del pasto, accanto a «Add food»
+     (resta anche dentro «Add food», sotto la ricerca);
+  2. la lista è come un pasto del diario: una riga per cibo, un tocco
+     sulla riga apre grammi, «Change food» e «Remove», la ✕ lo toglie;
+  3. il tasto principale è colorato: «Choose a photo», «Check the list»,
+     «Add to diary». La spiegazione di dove va la foto resta a ogni foto.
+- **Seconde foto** mandate all'utente il 2026-12-03, in
+  `out/TASK-489/m3b/foto-semplici/` (dieci, in italiano).
+- **Seconda richiesta dell'utente**, sulle seconde foto, parole sue:
+  **«rendile più aesthetic e colorate anche i tasti»**. Fatto nella stessa
+  PR, senza testi nuovi e coi soli colori di `tokens.ts`: il verde di ciò
+  che si è mangiato (`food`) è il colore della funzione. «Add from a
+  photo» è un tasto verde con la fotocamera; i tasti secondari («Cancel»,
+  «Back», «Search for a food») sono verdi, quello principale di ogni passo
+  resta giallo («Choose a photo», «Check the list», «Add to diary», e ora
+  anche «Save», «Try again», «Log in»), «Remove» è rosso; la riga della
+  lettura nel pasto e le note della lista stanno in un riquadro verde
+  (color avviso se la lettura è andata male), con la rotella d'attesa
+  verde; calorie e totale della lista in verde; la foto ha il bordo verde.
+- **Terze foto** mandate all'utente il 2026-12-03, in
+  `out/TASK-489/m3b/foto-colorate/` (dieci, in italiano). **Il suo sì,
+  parole sue: «Sì, vanno bene»** (2026-12-03). La merge è del
+  Coordinatore, a CI verde, col «Sì, unisci» che chiede lui.
+- **Cosa c'è**: il passo «Add from a photo» (`FoodPhotoStep`), la riga
+  della lettura e le foto tenute nel pasto (`MealPhotoParts`, `MealPhoto`),
+  la lista da correggere (`FoodPhotoResult`), il paragrafo in «How we
+  calculate», 23 testi in quattro lingue. Il formato del diario non
+  cambia: le foto tenute stanno in un file a parte coi soli nomi.
+- **Senza account**: la frase «Log in to add food from a photo.» col tasto
+  «Log in» dove la pagina sa aprire il profilo; nella finestra di
+  «Nutrition» fuori dalle schede, la frase da sola.
+- **Il telefono aspetta 65 minuti** prima di dare la lettura per persa
+  (erano 45): coi freni di M2b una lettura può vivere sul server fino a
+  63.
+- **Non fatto in M3b**: la notifica (M3c), privacy e termini (M4),
+  l'accensione (M5), lo scatto (M6). Prova sul telefono vero: dopo M5.
+
+**Esito di M2b (2026-12-03; PR #1891, aggiunta alla precisazione 11)**. I
+freni del server dopo la misura, valori approvati dal Coordinatore: modello
+lasciato andare dopo 30 s; nessuna lettura sotto 3,8 GB di memoria
+disponibile (attesa 60 s, poi `failed` senza contare nel giorno); 2
+thread; 300 s al massimo; lista tenuta 30 minuti; nel compose un tetto di
+3800 MiB a Ollama, che è il primo a cadere se la memoria finisce.
+`API.md` («I freni»), `AI.md` (la misura), `DEPLOY.md` F.6 aggiornati.
+
+- **Niente è installato**: il tetto del compose vale dal prossimo avvio di
+  Ollama, un passo server del Coordinatore col sì dell'utente (passo 35c);
+  lo swap sul server è una sua proposta a parte.
+- **Non misurato**: un percorso durante una lettura a 4 thread, il primo
+  caricamento dal disco, e se Ollama ferma il calcolo allo scadere del
+  tempo.
+
+**Esito di M3c (2026-12-03; PR #1906, aggiunta alla precisazione 11)**. La
+notifica a lettura finita, con le due scelte dell'utente («No a entrambe»):
+**solo push**, mai nella campanella, e **solo per una lista con almeno un
+cibo**; lista vuota e lettura fallita non avvisano nessuno.
+
+- **Server**: tipo `food_list_ready` in `push.py` (in `OWN_KINDS`, testi
+  approvati nelle cinque lingue), fuori da `BELL_KINDS` e dall'email delle
+  notizie; `food_photos.py` avvisa una volta per lettura, e se l'avviso
+  fallisce la lettura resta `done`. Il testo non nomina i cibi e i dati
+  sono solo `{"kind": "food_list_ready"}`. Segue «Push notifications».
+  Nessuna migrazione, nessuna variabile, nessuna dipendenza.
+- **App**: la push toccata chiede «Nutrition» da `nutritionDoor.ts`
+  (nuovo). **`App.tsx` non è toccato** (è di TASK-531 B3): finché non
+  ascolta la porta, la push apre MuW dov'era.
+- **Resta**: la riga in `App.tsx` che ascolta `useAskedNutrition()` e
+  chiama `showPage("nutrition")` poi `nutritionShown()`, a turno dal
+  Coordinatore; il passo server per portare l'immagine nuova; in M4 la
+  frase di privacy sulla push (passa da Expo, Apple e Google: mai cibi né
+  foto). Finché il modello non è acceso non parte nessuna push.
+- **La porta in `App.tsx` (PR #1915)**: con un account e una pagina a
+  schermo (mai sopra una corsa), la push toccata apre la scheda «Food»
+  nella modalità Palestra; altrove, dove la barra non ha «Nutrition»
+  (`showPage("nutrition")` non esiste), la pagina nella sua finestra
+  `NutritionWindow`, come la tessera e il profilo; la ✕ chiama
+  `nutritionShown()`. Deciso dall'agente su delega dell'utente. Test in
+  `__tests__/AppNutritionPush.test.tsx`.
+
+**Esito di M4 (2026-12-04; PR #1925, aggiunta alla precisazione 11)**.
+Privacy e termini di «Fotografa il cibo», nell'app
+(`about/content/{en,it,de,fr,es}.ts`) e sul sito (`site/privacy/**`,
+rigenerate con `make_privacy.mjs`), datati 4 dicembre 2026. La funzione
+resta spenta.
+
+- **I fatti, controllati nel codice di `main` (2525cb19)**: la foto non
+  va mai su disco e si libera appena il modello risponde; la lista dei
+  cibi resta nella memoria del server finché il telefono la ritira, al
+  massimo 30 minuti (`KEEP_S`); il conto delle foto del giorno è solo in
+  memoria e riparte ogni giorno; il registro tiene esito, numero di cibi
+  e secondi, senza account; la push «Your food list is ready.» non nomina
+  i cibi. Il capoverso approvato il 2026-12-02 non diceva la lista in
+  memoria, la push e il conto solo in memoria.
+- **Scelta dell'utente (2026-12-04, «Sì, approvo»)**: il capoverso del
+  2026-12-02 con tre frasi in più, prima italiano e inglese, poi tedesco,
+  francese e spagnolo. Il testo intero sta nella PR #1925. Il punto «On
+  your phone only» («and the photos of your meals») e il capoverso dei
+  termini sono quelli approvati il 2026-12-02.
+- **Resta**: la copia del sito sul server dopo il merge (Coordinatore,
+  col sì dell'utente; comando e frase da cercare nella PR); le etichette
+  dell'App Store e di Play da ricontrollare all'accensione; M5.
 
 **Le parti**, una PR per parte, ognuna con la lista dei file al
 Coordinatore prima di partire:
@@ -1582,10 +1758,12 @@ Coordinatore prima di partire:
 | M0 | Questa: le scelte, i testi, la precisazione | documenti |
 | M1 | **Fatta il 2026-12-02** (#1864): la misura sul Mac, i numeri in `AI.md`, la scelta dell'utente «Modello nostro, attesa lunga» | script nuovo, niente server |
 | M2 | **Fatta il 2026-12-02** (#1872): il provider e i due indirizzi dell'API, spenti senza modello | `services/ai`, `services/api`, solo file nuovi più il montaggio |
-| M2s | Ollama e `qwen3-vl:2b` in produzione, tre foto e un percorso insieme: il tempo vero, prima di promettere qualcosa | **passo server col sì dell'utente**, scritto dal Coordinatore |
+| M2s | **Fatta il 2026-12-03** (passo 35b): 63 s a foto a 4 thread, 119 s a 2; memoria stretta col modello caricato | **passo server col sì dell'utente**, scritto dal Coordinatore |
 | M3a | **Fatta il 2026-12-03** (#1878): contratto, abbinamento dei cibi, foto ridotta, foto del pasto e lettura in corso sul telefono, senza schermate, spenta (`FOOD_PHOTO_ON`) | app, solo file nuovi in `nutrition/photo/` |
-| M3b | Le schermate: «Add from a photo» dalla libreria, la lista da correggere, la foto nel diario; prima il testo e il modo d'attesa nuovi, approvati dall'utente dopo M2s | app; foto dal simulatore all'utente |
-| M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
+| M2b | **Fatta il 2026-12-03** (#1891): i freni dopo la misura (memoria, 2 thread, 300 s, 30 minuti), il tetto a Ollama nel compose | `services/ai`, `services/api`, `deploy/compose.yaml`; niente installato |
+| M3b | **Fatta il 2026-12-03** (#1884): le schermate, col modo d'attesa B, rese più semplici e poi più colorate su richiesta dell'utente, col suo sì sulle terze foto | app; foto dal simulatore all'utente |
+| M3c | **In PR il 2026-12-03** (#1906): la notifica a lettura finita (scelta «C» dell'utente): solo push, niente campanella, solo con almeno un cibo («No a entrambe»); la porta in `App.tsx` in PR #1915 | server e app |
+| M4 | **In PR il 2026-12-04** (#1925): privacy e termini, nell'app e sul sito, online prima dell'accensione; testi approvati dall'utente il 2026-12-04 | testi; copia del sito col sì dell'utente |
 | M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |
 | M6 | «Take a photo» e il testo del permesso della fotocamera | **build nativa**, insieme a G2 |
 

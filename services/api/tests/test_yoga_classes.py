@@ -36,9 +36,11 @@ from shaperoute_api.yoga_classes import (
     LINK_WRONG,
     MAX_ABOUT,
     MAX_LINK,
+    MAX_MINUTES,
     MAX_SEATS,
     MAX_TITLE,
     MAX_UPCOMING,
+    MIN_MINUTES,
     NO_CLASS,
     NOT_A_TEACHER,
     SEATS_TAKEN,
@@ -47,6 +49,7 @@ from shaperoute_api.yoga_classes import (
     TITLE_WRONG,
     TOO_MANY,
     WHEN_WRONG,
+    MyYogaClassesBody,
     YogaClassBody,
     YogaClassBookingsBody,
     YogaClasses,
@@ -58,6 +61,7 @@ from shaperoute_api.yoga_teachers import switch_on
 
 REPO = Path(__file__).resolve().parents[3]
 FIXTURES = REPO / "packages" / "shared-types" / "fixtures"
+TYPES_TS = REPO / "packages" / "shared-types" / "src" / "yogaClasses.ts"
 
 NOW = datetime(2026, 12, 3, 12, 0, tzinfo=UTC)
 SECOND = timedelta(seconds=1)
@@ -875,3 +879,35 @@ def test_the_request_is_the_body_the_api_reads() -> None:
     body = YogaClassRequestBody.model_validate(asked())
     assert body.starts_at == NOW + DAY
     assert body.link == LINK
+
+
+def _example(name: str) -> Any:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+def test_the_examples_of_the_app_are_the_bodies() -> None:
+    """packages/shared-types holds what the app's tests read."""
+    one = _example("yoga-class.json")
+    assert set(one) == set(YogaClassBody.model_fields)
+    YogaClassBody.model_validate(one)
+    YogaClassesBody.model_validate(_example("yoga-classes.json"))
+    mine_ = _example("my-yoga-classes.json")
+    assert set(mine_) == set(MyYogaClassesBody.model_fields)
+    MyYogaClassesBody.model_validate(mine_)
+    me = _example("yoga-teacher-me.json")
+    assert set(me) == set(YogaTeacherMeBody.model_fields)
+    YogaTeacherMeBody.model_validate(me)
+
+
+def test_the_app_knows_the_same_limits() -> None:
+    source = TYPES_TS.read_text(encoding="utf-8")
+    for name, value in (
+        ("YOGA_CLASS_TITLE_MAX", MAX_TITLE),
+        ("YOGA_CLASS_ABOUT_MAX", MAX_ABOUT),
+        ("YOGA_CLASS_LINK_MAX", MAX_LINK),
+        ("YOGA_CLASS_MINUTES_MIN", MIN_MINUTES),
+        ("YOGA_CLASS_MINUTES_MAX", MAX_MINUTES),
+        ("YOGA_CLASS_SEATS_MAX", MAX_SEATS),
+        ("YOGA_CLASS_LINK_BEFORE_MIN", LINK_BEFORE // MINUTE),
+    ):
+        assert f"export const {name} = {value};" in source, name

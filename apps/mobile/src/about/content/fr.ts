@@ -9,9 +9,9 @@ import type { AboutContent, AboutDocument } from "../documents";
  * of 2026-10-07).
  */
 
-const UPDATED = "27 novembre 2026";
-/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "3 décembre 2026";
+const UPDATED = "4 décembre 2026";
+/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). */
+const PRIVACY_UPDATED = "4 décembre 2026";
 
 const help: AboutDocument = {
   title: "Comment fonctionne MuW",
@@ -226,6 +226,7 @@ const terms: AboutDocument = {
         "«Nutrition» est un journal et une calculatrice, pas un service de santé. MuW n'est pas faite par des médecins, des diététiciens ou d'autres professionnels de santé.",
         "Les calories des aliments, l'énergie que tu dépenses et, si tu la demandes, l'estimation d'un objectif du jour viennent de tables et de formules publiques. Ce sont des estimations, à titre d'information seulement : elles ne sont pas un avis médical ou diététique et ne remplacent pas un professionnel qui te connaît. MuW ne te laisse pas fixer un poids objectif sous un indice de masse corporelle de 18,5, ni avant tes 18 ans : cette limite vient de seuils publics et ne dit pas si un objectif te convient.",
         "Si tu as moins de 18 ans, si tu es enceinte ou si tu allaites, si tu as une maladie, ou si tu as ou as eu un trouble alimentaire, parle à ton médecin avant de compter les calories, de te fixer un objectif de poids ou de changer ce que tu manges.",
+        "Les aliments et les grammes proposés d'après une photo sont des estimations d'un modèle d'IA et peuvent être faux : vérifie-les, et ne t'y fie jamais pour les allergies ou les intolérances.",
       ],
     },
     {
@@ -491,6 +492,7 @@ const privacy: AboutDocument = {
         "«Nutrition» est un journal que tu tiens pour toi. Les aliments que tu ajoutes, ton plan de la semaine, ce que tu notes avoir mangé chaque jour, ton objectif du jour, la raison pour laquelle tu as dit l'utiliser, les calories que tu corriges à la main, tes pesées, ton poids objectif et tes étapes restent uniquement sur ton téléphone : ils n'arrivent pas sur notre serveur et personne d'autre ne peut les voir. Le «Bilan calorique» de ton profil est calculé sur ton téléphone et n'est affiché qu'à toi.",
         "Pour estimer l'énergie que tu dépenses, MuW compte sur ton téléphone les activités de ton compte et les données corporelles que tu as saisies dans les «Réglages». Si tu le demandes, MuW calcule aussi sur ton téléphone, à partir des mêmes données et d'une formule publique, une estimation d'un objectif de calories par jour : à titre de démonstration seulement, et jamais montrée aux moins de 18 ans. Chaque chiffre est une estimation : MuW n'est pas faite par des professionnels de santé et ne fournit ni régimes ni conseils médicaux. Ta dernière pesée devient aussi ton poids dans les «Réglages». Tes pesées, ton poids objectif et tes étapes appartiennent au compte connecté sur le téléphone : un autre compte sur le même téléphone ne les voit pas, et ils sont effacés de ce téléphone quand tu supprimes le compte dans l'app. Les objectifs de poids ne sont jamais proposés aux moins de 18 ans.",
         "Ces données n'ont jamais été sur notre serveur : te déconnecter ou supprimer ton compte ne les efface donc pas, sauf tes pesées, ton poids objectif et tes étapes, qui sont effacés quand tu supprimes le compte. Le reste demeure sur ton téléphone jusqu'à ce que tu le retires là ou que tu désinstalles l'app.",
+        "Si tu ajoutes des aliments depuis une photo, la photo est envoyée à notre serveur avec ton compte, pour qu'un modèle d'IA qui y fonctionne propose les aliments et les grammes qu'il y voit. Le serveur ne conserve la photo que le temps de la lire : elle n'est pas enregistrée, n'entre pas dans les sauvegardes et ne sert pas à entraîner des modèles, et aucune autre entreprise ne la reçoit. La liste des aliments trouvés attend dans la mémoire du serveur que ton téléphone la récupère, 30 minutes au plus, puis elle est supprimée. Pour appliquer la limite du jour, nous comptons les photos que tu envoies chaque jour, un compte qui repart de zéro chaque jour ; notre journal garde la durée de chaque lecture et le nombre d'aliments trouvés, sans ton compte : jamais la photo ni les aliments. Avec le push allumé, une notification te dit que la liste est prête, via le service push d'Expo et Apple ou Google : elle ne nomme jamais les aliments. La photo et les aliments que tu confirmes restent sur ton téléphone, dans ton journal, jusqu'à ce que tu les retires.",
       ],
     },
     {
@@ -535,7 +537,7 @@ const privacy: AboutDocument = {
             "Quand tu supprimes ton compte, tout ce qui est à toi est supprimé tout de suite : profil, photo, numéro de téléphone, courses, dessins, favoris, commentaires, réactions, abonnements, données du jeu et les nouvelles qui attendent ton e-mail. Les parcours que notre moteur a dessinés restent : ils ne disent rien de qui les a demandés.",
             "Une sauvegarde de la base de données est faite chaque nuit et gardée 13 jours : un compte supprimé sort de toutes les sauvegardes en 14 jours au plus.",
             "Sur ton téléphone : la session, tes choix (langue, sport, lacs ou mer), les cartes hors ligne, les courses qui attendent encore d'être envoyées et, avec un compte, la zone d'où partent d'habitude tes activités, pour te suggérer des lacs et la mer à proximité ; elle est effacée quand tu te déconnectes.",
-            "Uniquement sur ton téléphone, même après ta déconnexion : ce que tu écris dans «Nutrition».",
+            "Uniquement sur ton téléphone, même après ta déconnexion : ce que tu écris dans «Nutrition» et les photos de tes repas.",
           ],
         },
         "La connexion entre l'app et notre serveur est chiffrée (HTTPS).",

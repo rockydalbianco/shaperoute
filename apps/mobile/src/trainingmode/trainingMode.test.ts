@@ -206,11 +206,16 @@ describe("the Yoga mode (TASK-531 part B3)", () => {
     yoga: { choose: "Today yoga", yogaPractice: "Practice" },
   };
 
-  it("is off until part B4: yoga stays in the app as always", () => {
-    expect(isYogaMode("yoga")).toBe(false);
-    expect(modeOf("yoga")).toBe("app");
-    expect(barPagesOf("yoga")).toBe(APP_PAGES);
-    expect(shellPagesOf("yoga", app, own)).toBe(app);
+  it("off, yoga stays in the app as always", () => {
+    expect(isYogaMode("yoga", false)).toBe(false);
+    expect(modeOf("yoga", false, false)).toBe("app");
+    expect(shellPagesOf("yoga", app, own, false, false)).toBe(app);
+  });
+
+  it("is on since part B4", () => {
+    expect(isYogaMode("yoga")).toBe(true);
+    expect(modeOf("yoga")).toBe("yoga");
+    expect(barPagesOf("yoga")).toBe(YOGA_PAGES);
   });
 
   it("on, takes yoga only", () => {

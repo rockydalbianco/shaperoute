@@ -411,7 +411,7 @@ it("gives the screens what they told apart before (part B3b)", () => {
     surfing: "🏄",
     gym: "🏋️",
     stretching: "🧘",
-    yoga: "🙏",
+    yoga: "🪷",
   });
   expect(tableOf((sport) => sport.pace)).toEqual({
     paddling: "paddle",

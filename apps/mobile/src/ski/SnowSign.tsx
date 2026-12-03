@@ -49,11 +49,14 @@ type Props = {
  */
 export function SnowSign({ snow, tint, moving }: Props) {
   const still = useReduceMotion();
-  const [part] = useState(() => new Animated.Value(0));
+  // At its end every motion is at rest: a sign that does not move stays
+  // there, where it sits beside its word.
+  const [part] = useState(() => new Animated.Value(moving ? 0 : 1));
   const { source, motion } = SNOW_SIGNS[snow];
   const plays = moving && !still;
   useEffect(() => {
     if (!plays) {
+      part.setValue(1);
       return;
     }
     const play = Animated.timing(part, {

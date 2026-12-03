@@ -27,3 +27,11 @@ test("a picture in the word's colour, hidden from screen readers", async () => {
     tintColor: color.background,
   });
 });
+
+test("a sign that does not move sits at rest beside its word", async () => {
+  await render(<SnowSign snow="heavy" tint={color.text} moving={false} />);
+  const style = StyleSheet.flatten(
+    screen.getByTestId("snow-sign-heavy", hidden).props.style,
+  );
+  expect(style.transform).toEqual([{ translateY: 0 }]);
+});

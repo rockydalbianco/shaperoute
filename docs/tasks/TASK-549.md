@@ -146,7 +146,8 @@ fonte libera.
 3. Quali suggerimenti della scheda e della stagione entrano nella prima
    versione — **risposta il 2026-12-03**.
 4. Il download di `ski_areas.geojson` per misurare le località mancanti (o
-   i nomi che non ha trovato).
+   i nomi che non ha trovato) — **«Sì, scarica» il 2026-12-03**: la misura
+   è qui sotto.
 5. Assorbire qui la parte E di TASK-429 («la grafica nuova delle
    stazioni», oggi fra le idee «In attesa»).
 6. I testi nuovi, in inglese con l'italiano.
@@ -156,6 +157,48 @@ fonte libera.
 
 8. La classifica dell'après-ski: che cosa conta (serate o bevande) —
    **risposta il 2026-12-03**.
+
+## La misura delle località mancanti (2026-12-03)
+
+`ski_areas.geojson` scaricato il 2026-12-03 (21,4 MB) in
+`out/TASK-549/source/` del checkout principale; i conti con
+`out/TASK-549/measure.py` e `near.py`, i risultati in `result.txt` e
+`near.txt`. Niente letto dal server.
+
+| Cosa | Numero |
+|---|---|
+| Aree nella fonte | 12.463 |
+| Tenute dal filtro di oggi (in funzione, discesa, con un nome) | 4.849 (erano 4.768 all'import del 2026-11-06); Italia 257 |
+| Scartate perché senza stato, ma con nome, impianti e piste | 67 (Italia 1) |
+| Scartate perché senza nome, in funzione e da discesa | 882; con 3 impianti o più 87 (Italia 6: fra queste il Monte Amiata con 9 impianti e la Majelletta con 6) |
+| Nomi tenuti con accenti o lettere non latine | 1.125 (216 fra Austria, Svizzera, Germania, Francia, Italia) |
+
+**La causa principale non è l'import: è la ricerca.** Di 44 nomi noti
+provati, 9 oggi non trovano niente e 3 solo scrivendo gli accenti; le
+stazioni ci sono, ma col nome che ha la fonte, non col paese:
+
+| Si cerca | Nella fonte è |
+|---|---|
+| Madonna di Campiglio | «Campiglio Dolomiti di Brenta» |
+| Canazei | «Belvedere - Col Rodella - Passo Pordoi» |
+| Moena | «Ski Area Alpe Lusia» |
+| Obereggen, Pampeago | «Latemar Dolomites» |
+| Passo Brocon | «Lagorai» |
+| Sella Ronda, Sankt Anton, 3 Vallees | nessun nome così («St. Anton/St. Christoph/Stuben», «Les Trois Vallées») |
+| Solden, Val d'Isere, Trois Vallees | «Sölden», «Tignes - Val d'Isère», «Les Trois Vallées»: solo con gli accenti |
+
+Cosa si fa (scelte tecniche, da registrare in ADR-0433):
+
+1. **la ricerca senza accenti**, parola per parola (ogni parola scritta
+   deve stare nel nome, in qualunque ordine);
+2. **la ricerca per luogo**: quando il testo è un paese («Canazei»,
+   «Moena») e i nomi non bastano, si cerca il luogo e si danno le stazioni
+   più vicine, dicendolo («Near Canazei»);
+3. **le aree senza nome con 3 impianti o più** (87) entrano col nome del
+   luogo dove stanno; **quelle senza stato con impianti e piste** (67)
+   entrano;
+4. **un import nuovo** a inizio stagione: la fonte ha 81 stazioni tenute in
+   più di novembre. Il passo sul server è dell'utente.
 
 ## Scelte dell'utente
 
@@ -256,3 +299,5 @@ PR aperta li tocca.
 - 2026-12-03: l'utente aggiunge la condivisione a scelta e una classifica;
   chiesta la domanda 8. La domanda 4 (download) resta da chiedere.
 - 2026-12-03: domanda 8 «Sì, le serate»; chiesta la domanda 4.
+- 2026-12-03: «Sì, scarica»; misura delle località mancanti fatta e
+  scritta qui. Restano le domande 5 e 6.

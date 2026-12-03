@@ -141,6 +141,17 @@ export function postFacts(post: SamplePost, exercises?: GymExercises | null): st
 }
 
 /**
+ * The sport of a post, for its emoji beside the author's name (TASK-550):
+ * what was done is seen at a glance, a run too, which the facts do not
+ * name. The emoji is the sport's own (src/sports), its name what a screen
+ * reader says. Null for a sport newer than the app.
+ */
+export function postSport(post: SamplePost): { emoji: string; name: string } | null {
+  const profile = findProfile(post.activity ?? DEFAULT_ACTIVITY);
+  return profile === undefined ? null : { emoji: profile.emoji, name: profile.name };
+}
+
+/**
  * A drawing in «Feed» (TASK-156): who ran it and where, the line, its
  * title. The line is yellow, the route's colour. Nothing is written over the
  * drawing but the map's credit: its score is neither shown nor read out
@@ -449,6 +460,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
           headers: { ...keyHeaders(), ...authHeaders(state.session.token) },
         }
       : null;
+  const sport = postSport(post);
   const whoBody = (
     <>
       <View style={styles.avatar}>
@@ -464,7 +476,18 @@ export function FeedPost({ post, width, onOpen }: Props) {
         )}
       </View>
       <View style={styles.names}>
-        <Text style={styles.user}>{post.user}</Text>
+        <View style={styles.nameLine}>
+          <Text style={[styles.user, styles.nameFirst]}>{post.user}</Text>
+          {sport !== null && (
+            <Text
+              style={styles.sport}
+              accessibilityLabel={t(sport.name)}
+              testID="feed-author-sport"
+            >
+              {sport.emoji}
+            </Text>
+          )}
+        </View>
         {(city !== "" || ago !== "") && (
           <View style={styles.whereWhen}>
             {city !== "" && (
@@ -750,6 +773,18 @@ const styles = StyleSheet.create({
     ...font.body,
     color: color.text,
     fontWeight: fontWeight.medium,
+  },
+  // The name, then its sport's emoji (TASK-550): a long name gives way.
+  nameLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
+  nameFirst: {
+    flexShrink: 1,
+  },
+  sport: {
+    ...font.body,
   },
   whereWhen: {
     flexDirection: "row",

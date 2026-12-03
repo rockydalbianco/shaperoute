@@ -666,8 +666,49 @@ lasciando le righe d'indice.
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
+- ADR-0327, aggiunta (TASK-511) — La palestra dal vivo e la sua fine: il cronometro parte al primo esercizio (con una scheda subito), − e + accanto a ogni casella (ripetizioni di 1, peso di 2,5 kg o 5 lb; la prima volta 10 ripetizioni), la scritta di «Stop» a larghezza fissa; a fine allenamento un riquadro sopra il modulo del post (omino, esercizi raggruppati, serie e kg); con zero serie «No sets logged» e il giallo su «+ Exercise» · 2026-12-04 · Attiva
 
 ## Voci nuove
+
+## ADR-0327, aggiunta (TASK-511) — La palestra dal vivo e la sua fine
+
+**Stato**: Attiva · 2026-12-04 · TASK-511 parti A (#1618) e B (#1922).
+Scelte dell'utente del 2026-11-26 (parte 0, tutte sulla proposta
+dell'agente); testi approvati («Sì, approvo»); il resto deciso dall'agente
+su delega dell'utente.
+
+**Contesto**: nella prova al simulatore del 2026-11-23 (U8, U9) il
+cronometro partiva a «Inizia l'allenamento», mentre si sceglieva ancora il
+primo esercizio; ripetizioni e peso erano caselle vuote; toccando «Stop» i
+pulsanti saltavano; a fine allenamento arrivava subito il modulo del post,
+senza un riepilogo, e con zero serie il giallo restava su «Save».
+
+**Decisione**:
+- **Cronometro** («Al primo esercizio»): `chooseExercise` del primo
+  esercizio, senza serie e prima della fine, rimette l'inizio a quel
+  momento e toglie le pause di prima; prima resta 0:00 con «Starts with the
+  first exercise». Con una scheda il primo esercizio c'è già e parte
+  subito. Finito senza nessun esercizio, il tempo resta quello da «Inizia»
+  (scelta dell'utente, «Sì, così»).
+- **Serie** («− e + accanto»): − e + ai lati di ogni casella con un passo
+  (ripetizioni di 1, peso di 2,5 kg o 5 lb, piani, livello; il tempo di
+  5 s, la distanza no), mai sotto zero, la casella resta scrivibile; senza
+  scheda né volta prima 10 ripetizioni e peso vuoto. Le stesse caselle in
+  `GymEnd` e `SessionEditor`.
+- **«Stop» fermo** (deciso dall'agente): la scritta sotto `HoldButton` ha
+  larghezza fissa e va a capo; vale per corsa, piscina e palestra.
+- **Riepilogo** («Riquadro in cima»): `gym/GymEndSummary.tsx` sopra il
+  modulo del post: l'omino coi muscoli lavorati (`workedBy` di
+  `NextWorkout`), gli esercizi raggruppati con le serie come pastiglie da
+  toccare per correggerle (`gym-set-N`, come prima), «N exercises · N sets ·
+  X kg lifted» (kg = peso × ripetizioni delle serie con carico).
+  «Next time» resta dov'era in `GymEnd`.
+- **Zero serie** («Giallo su "+ Exercise"»): «No sets logged» nel riquadro,
+  il giallo passa a «+ Exercise» (`gym-end-add`), «Save» resta grigio e
+  salva tempo e kcal.
+
+**Conseguenze**: quattro testi nuovi in cinque lingue; nessuna
+dipendenza, niente di nativo, niente sul server: arriva con un OTA.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

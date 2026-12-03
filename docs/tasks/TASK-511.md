@@ -1,12 +1,11 @@
 # TASK-511 — L'allenamento in palestra dal vivo e la sua fine
 
-**Stato**: In lavorazione · parte 0 chiusa il 2026-11-26 (quattro scelte
-dell'utente); lista dei file al Coordinatore prima del codice
-**Fase**: 5 · **Branch**: `feat/TASK-511-gym-live-end`
+**Stato**: Done · 2026-12-04 · A #1618, B #1922; restano l'OTA e la prova
+sul telefono
+**Fase**: 5 · **Branch**: `feat/TASK-511-a-live`, `feat/TASK-511-b-end`
 **Filone**: Allenamento (cornice del 2026-11-26) · numero dal Coordinatore
 il 2026-11-23
-**ADR**: nessuno nuovo; un'«aggiunta (TASK-511)» ad ADR-0327 (la palestra)
-nella PR di documenti finale
+**ADR**: nessuno nuovo; ADR-0327, aggiunta (TASK-511)
 **Dipende da**: TASK-385 (la palestra, ADR-0327), TASK-483 B (l'ultima
 volta nelle caselle), TASK-491 C («Next time»)
 
@@ -69,34 +68,60 @@ piscina e palestra, che usano lo stesso `HoldButton`.
 
 ## Criteri di accettazione
 
-- [ ] Il cronometro segna 0:00 finché non si sceglie il primo esercizio,
+- [x] Il cronometro segna 0:00 finché non si sceglie il primo esercizio,
       poi parte da lì; con una scheda parte subito; un esercizio aggiunto a
       fine allenamento non lo tocca (`workout` test).
-- [ ] − e + cambiano il valore del passo giusto, mai sotto zero, e la
+- [x] − e + cambiano il valore del passo giusto, mai sotto zero, e la
       casella resta scrivibile; la prima volta 10 ripetizioni.
-- [ ] Toccando «Stop» né «Pause» né «Stop» cambiano posto (corsa, piscina,
+- [x] Toccando «Stop» né «Pause» né «Stop» cambiano posto (corsa, piscina,
       palestra).
-- [ ] La fine mostra il riquadro con omino, esercizi raggruppati e totali;
+- [x] La fine mostra il riquadro con omino, esercizi raggruppati e totali;
       un esercizio toccato si corregge come prima.
-- [ ] Con zero serie: «No sets logged», giallo su «+ Exercise», «Save»
+- [x] Con zero serie: «No sets logged», giallo su «+ Exercise», «Save»
       grigio e funzionante.
-- [ ] Testi in cinque lingue; test toccati, `tsc` ed `eslint` verdi; la
+- [x] Testi in cinque lingue; test toccati, `tsc` ed `eslint` verdi; la
       suite intera in CI. Niente di nativo, niente sul server.
 
-## File toccati (da confermare col Coordinatore)
+## File toccati (confermati dal Coordinatore)
 
 ```
-apps/mobile/src/gym/workout.ts, workout.test.ts (o un test nuovo)
+A (#1618)
+apps/mobile/src/gym/workout.ts, workout.test.ts, gymHealth.test.ts
 apps/mobile/src/gym/WorkoutScreen.tsx
 apps/mobile/src/gym/SetFields.tsx
-apps/mobile/src/gym/GymEnd.tsx                     (lo elenca anche TASK-489)
-apps/mobile/src/gym/GymEndSummary.tsx, *.test.tsx  (nuovi)
-apps/mobile/src/screens/HoldButton.tsx              (corsa, piscina, palestra)
-apps/mobile/src/i18n/en.ts, it.ts, de.ts, fr.ts, es.ts
+apps/mobile/src/gym/WorkoutLive.test.tsx           (nuovo)
+apps/mobile/src/gym/WorkoutHistory.test.tsx        (10 ripetizioni)
+apps/mobile/src/screens/HoldButton.tsx              (solo lo stile)
+apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
 docs/tasks/TASK-511.md                              (nuovo)
+B (#1922)
+apps/mobile/src/gym/GymEnd.tsx
+apps/mobile/src/gym/GymEndSummary.tsx, GymEndSummary.test.tsx (nuovi)
+apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
+apps/mobile/__tests__/AppGymEndSignedOut.test.tsx  (il conteggio nel riquadro)
+documenti (ramo docs/TASK-511-closing)
+docs/tasks/TASK-511.md, docs/DECISIONS.md, docs/archive/COMPLETATI.md
 ```
 
 ## Diario
 
 - **2026-11-26** — Task dato dal Coordinatore (fork 3). Parte 0: quattro
   domande all'utente, tutte con la proposta dell'agente.
+- **2026-11-26** — Il Coordinatore divide in due PR: A subito, B dopo la
+  parte I di TASK-489 (che tocca anche `GymEnd.tsx`). A scritta e provata
+  al simulatore (foto a1–a4, b1–b2 in `out/TASK-511/sim/`). L'utente approva
+  i testi («Sì, approvo») e, finito senza nessun esercizio, il tempo da
+  «Inizia» («Sì, così»).
+- **2026-11-27** — A (#1618) in main dopo l'OTA 27 (scelta dell'utente: OTA
+  27 senza la palestra nuova).
+- **2026-12-04** — B ripresa col via del Coordinatore: main unita senza
+  conflitti (dopo 489, 466 C2, 523 G1, 549 E, 523 C2), schermata uguale a
+  quella approvata, test toccati verdi; #1922 «pronta», la unisce il
+  Coordinatore a CI verde.
+
+## Esito
+
+Fatto il 2026-12-04: cronometro al primo esercizio, − e + accanto alle
+caselle, «Stop» fermo (A); riquadro di riepilogo sopra il post e il caso
+zero serie (B). ADR-0327, aggiunta (TASK-511). Restano l'OTA dopo il merge
+di #1922 (lo pubblica il Coordinatore) e la prova dell'utente sul telefono.

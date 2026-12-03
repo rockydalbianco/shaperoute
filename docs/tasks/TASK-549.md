@@ -151,7 +151,8 @@ fonte libera.
    stazioni», oggi fra le idee «In attesa»).
 6. I testi nuovi, in inglese con l'italiano.
 7. Après-ski e voto: la scala del voto, l'elenco delle bevande, chi lo
-   vede, dove sta, la classificazione d'età.
+   vede, dove sta, la classificazione d'età — **risposta il 2026-12-03**
+   (dove sta e chi lo vede; l'elenco delle bevande coi testi).
 
 ## Scelte dell'utente
 
@@ -186,6 +187,13 @@ fonte libera.
   a 7 giorni, la classifica della stagione fra chi segui. I suggerimenti
   della stagione (confronto con la scorsa, traguardi, cartolina) restano
   per una seconda versione.
+- 2026-12-03, domanda 7: «Solo sul telefono». Il voto alla giornata (1–5
+  stelle) e l'après-ski (sì/no, un contatore per bevanda) restano sul
+  telefono, come il diario di «Alimentazione»: non vanno al server, non
+  entrano nel post, nessun altro li vede; i totali della stagione li fa il
+  telefono; cambiando telefono si perdono. Nessuna migrazione per questo.
+  Nessuna classifica e nessun traguardo sulle bevande. Resta dell'utente
+  la classificazione d'età sugli store (riferimenti all'alcol).
 
 ## Le parti
 
@@ -223,3 +231,4 @@ PR aperta li tocca.
 - 2026-12-03: domanda 2 «Icone dai siti»; chiesta la domanda 3.
 - 2026-12-03: domanda 3 «Sì, queste tre»; chiesta la domanda 7.
 - 2026-12-03: domanda 3 corretta dall'utente in «tutte e 5».
+- 2026-12-03: domanda 7 «Solo sul telefono»; chiesta la domanda 4.

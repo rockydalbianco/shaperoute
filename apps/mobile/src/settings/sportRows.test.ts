@@ -25,11 +25,11 @@ it("shows the rows of before, in their order", () => {
     { id: "wheelchair", emoji: "♿", name: "Wheelchair & stroller", ready: true },
     { id: "paddle", emoji: "🛶", name: "Paddle", ready: true },
     { id: "swim", emoji: "🏊", name: "Swim", ready: true },
-    // The four water sports (TASK-533 part B), «Soon» until turned on.
-    { id: "sail", emoji: "⛵", name: "Sailing", ready: false, recordOnly: true },
-    { id: "windsurf", emoji: "🌬️", name: "Windsurf", ready: false, recordOnly: true },
-    { id: "kitesurf", emoji: "🪁", name: "Kitesurf", ready: false, recordOnly: true },
-    { id: "surf", emoji: "🏄", name: "Surf", ready: false, recordOnly: true },
+    // The four water sports (TASK-533 part B), on together since part B3.
+    { id: "sail", emoji: "⛵", name: "Sailing", ready: true, recordOnly: true },
+    { id: "windsurf", emoji: "🌬️", name: "Windsurf", ready: true, recordOnly: true },
+    { id: "kitesurf", emoji: "🪁", name: "Kitesurf", ready: true, recordOnly: true },
+    { id: "surf", emoji: "🏄", name: "Surf", ready: true, recordOnly: true },
     { id: "ski", emoji: "⛷️", name: "Ski", ready: true, recordOnly: true },
     {
       id: "xc_ski",

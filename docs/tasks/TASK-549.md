@@ -144,7 +144,7 @@ fonte libera.
    **risposta il 2026-12-03**.
 2. I loghi: A, B o C — **risposta il 2026-12-03**.
 3. Quali suggerimenti della scheda e della stagione entrano nella prima
-   versione.
+   versione — **risposta il 2026-12-03**.
 4. Il download di `ski_areas.geojson` per misurare le località mancanti (o
    i nomi che non ha trovato).
 5. Assorbire qui la parte E di TASK-429 («la grafica nuova delle
@@ -178,6 +178,13 @@ fonte libera.
     stazione l'icona si toglie senza una versione nuova dell'app; un
     interruttore generale le spegne tutte (se Apple le contesta);
   - il passo sul server che le scarica è dell'utente, col suo sì.
+- 2026-12-03, domanda 3: «Sì, queste tre». Nella prima versione della
+  scheda della stazione: la tua storia qui, «quanto ne hai sciata» (piste
+  e impianti fatti sul totale, con quelli che mancano), meteo e neve
+  prevista a 7 giorni. In una seconda versione: la mappa di piste e
+  impianti con quelli già fatti, la classifica della stagione fra chi
+  segui e i suggerimenti della stagione (confronto con la scorsa,
+  traguardi, cartolina).
 
 ## Le parti
 
@@ -213,3 +220,4 @@ PR aperta li tocca.
 - 2026-12-03: l'utente aggiunge après-ski (sì/no, bevande contate) e voto
   alla giornata: sezione 6 della proposta, domanda 7.
 - 2026-12-03: domanda 2 «Icone dai siti»; chiesta la domanda 3.
+- 2026-12-03: domanda 3 «Sì, queste tre»; chiesta la domanda 7.

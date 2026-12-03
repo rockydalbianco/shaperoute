@@ -6489,6 +6489,42 @@ somiglianza, sulla linea `border` (≥ 3:1). «Ask for a route» ha un
 quadratino pieno di ciano col fumetto e la freccia nel cerchio ciano; la
 lente della ricerca è ciano. Card e righe restano neutre.
 
+**Il Feed** (parte F2, scelta dell'utente del 2026-12-02): il colore è la
+sabbia di `section.feed`. Il «+» è pieno di sabbia col segno nel colore
+della pagina. «Plan a live» è una riga in una card sua, come un gruppo
+delle Impostazioni, col quadratino sabbia e il calendario a linea, poi
+«›». «Group runs» è un `SectionHeader` sabbia; le card delle uscite stanno
+su un velo sabbia (`tintOver` sulla card) e quella a cui si va ha il bordo
+sabbia, con «You're going» in sabbia dove si legge, altrimenti nel colore
+del testo; lo stesso nelle uscite della pagina di un gruppo. I post restano
+card neutre: solo i numeri sotto il titolo (distanza, tempo, passo,
+calorie) stanno ognuno in un riquadro col velo sabbia, anche nella pagina
+del post, e le calorie restano rosse. Il cuore di «Like» è rosso pieno
+(`hue.red`) su ogni post; la propria reazione prende il suo posto con un
+battito (1 → 1,18 → 1), non quando la card arriva già con una reazione e
+mai con «Riduci movimento». «Edit & run» resta giallo. I blocchi in testa al
+Feed (gara, live, uscite) entrano uno dopo l'altro (`Cascade`). I contrasti
+(segno sulla sabbia e sabbia su pagina, card e velo 3:1, parole sul velo
+4,5:1, cuore rosso 3:1) valgono in ogni tono e gradino
+(`feed/FeedColours.test.ts`).
+
+**I Messaggi** (parte F3a, scelta 21 dell'utente del 2026-12-02): il colore è
+il verde di `section.messages`; il giallo resta del percorso e del logo.
+«New message» è pieno di verde, con la matita a linea e la scritta nel
+colore della pagina. Nella conversazione le proprie bolle sono piene di
+verde, con parole e ora nel colore della pagina; quello che una bolla porta
+(un disegno, un post, una live) resta su una piastra neutra; le bolle
+dell'altro restano neutre. «Send» è pieno dello stesso verde, spento finché
+il campo è vuoto. Il colore della pagina sul verde vale 4,5:1 e il verde
+sulla pagina 3:1, in ogni tono e gradino (`messages/BubbleColours.test.tsx`).
+Nell'elenco, come le Impostazioni dell'iPhone (parte F3b), «Message requests»
+è una riga in una card sua col volto di un gruppo delle Impostazioni: un
+quadratino pieno dell'arancione delle richieste del Profilo (`hue.orange`)
+con la busta a linea nel colore della pagina, poi il numero rosso e «›». Le
+conversazioni e le chat dei gruppi stanno in una card sola, una linea sottile
+fra due righe, anche nella pagina delle richieste; i numeri dei non letti
+restano rossi e, senza niente da mostrare, non c'è una card vuota.
+
 **La fine di una corsa** (parte G1, scelte dell'utente del 2026-12-02): in
 cima alla fine di una corsa e degli sport su strada (a piedi, in bici,
 sull'acqua) un `EndHero` albicocca (`draw`, `activities/EndHero.tsx`): il

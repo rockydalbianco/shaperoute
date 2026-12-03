@@ -11,8 +11,9 @@ Coordinatore dà il turno su `App.tsx`. La parte T è stata tolta
 dall'utente: la barra delle schede resta com'è. Parte F (Feed, Explore,
 Messaggi): parte 0 chiusa il 2026-12-02 (tre tavole approvate, lista dei
 file al Coordinatore); il codice nell'ordine che dà il Coordinatore: F1
-(Explore, #1834) approvata dall'utente sulle foto, la unisce il
-Coordinatore; poi F2, F3a, F3b. Parte G
+(Explore, #1834) in `main`; F2 (Feed, #1852), F3a (Messaggi, #1868) e
+F3b (l'elenco dei Messaggi, #1875) approvate dall'utente sulle foto, le
+unisce il Coordinatore. Parte G
 (fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
 tavole e i colori per sport approvati, lista dei file al Coordinatore); G1
 (strada, #1871) approvata dall'utente sulle foto, la unisce il
@@ -145,6 +146,10 @@ Una domanda alla volta, con la proposta dell'agente; le parole sono sue.
     quella a cui vai bordata; i post restano card neutre, solo i tre numeri
     (distanza, tempo, passo) col velo sabbia e il cuore di «Like» rosso
     pieno con un battito; «Edit & run» resta giallo → **«Sì, così»**.
+    Nel codice (parte F2) è emerso che l'app non ha una reazione «cuore»
+    semplice (il cuore MuW è il «super like»); domanda del 2026-12-02 →
+    **«Cuore sempre rosso»**: il cuore di «Like» è rosso su ogni post, la
+    propria reazione prende il suo posto col battito.
 21. I Messaggi, sulla tavola «Messaggi» (lista e conversazione): «New
     message» verde pieno con la matita; «Message requests» una riga col
     quadratino arancio, come Requests nel Profilo; le conversazioni in una
@@ -407,22 +412,46 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
     `groups/ExploreGroups.tsx`. In più, col via del Coordinatore,
     `ui/glassRaise.test.tsx` (di 469: solo il colore atteso di «Near me»
     scelto). `route/NearYou.tsx` (del Disegno) non è toccato.
-  - **F2 — Feed**: `feed/AddToFeed.tsx` (il «+»), `liveShare/LivesRow.tsx`
-    («Plan a live»), `groupRuns/GroupRunsRow.tsx` (le uscite),
-    `feed/SummaryBoxes.tsx` (i tre numeri, anche nella pagina del post),
-    `feed/PostActions.tsx` (il cuore rosso quando la propria reazione è il
-    cuore; le altre reazioni restano la loro immagine, TASK-454),
-    `screens/FeedScreen.tsx` (solo la cascata). `feed/FeedPost.tsx`,
-    `RouteMap.tsx` e `feedPosts.ts` (di 479 F4b-1) non servono; le foto
-    però mostrano anche il lavoro di 479, per questo la proposta è F2 dopo
-    479 F4b-1.
-  - **F3 — Messaggi**, in due pezzi. F3a (file liberi):
-    `tabs/MessagesPage.tsx` («New message»), `messages/ConversationScreen.tsx`
-    (le proprie bolle e «Send» in `section.messages`, la scritta in
-    `color.background`, con un test di contrasto a ogni gradino). F3b,
-    dopo 495 E2: `messages/ConversationList.tsx` (la riga delle richieste
-    col quadratino `hue.orange`, le conversazioni in una card col volto di
-    `settingsGroup`). `messagesDoor.ts` (495 E2) non serve.
+  - **F2 — Feed** (#1852): cambiati `feed/AddToFeed.tsx` (il «+» pieno
+    di sabbia, il segno nel colore della pagina), `liveShare/LivesRow.tsx`
+    («Plan a live» è una riga in una card sua, la faccia di un gruppo delle
+    Impostazioni, col quadratino sabbia e il calendario a linea, poi il nome
+    e «›»), `groupRuns/GroupRunsRow.tsx` («Group runs» è un
+    `SectionHeader` sabbia; le card col velo sabbia, quella a cui si va
+    bordata di sabbia invece che di giallo, «You're going» in sabbia dove si
+    legge, altrimenti nel colore del testo; la stessa card c'è nella pagina
+    di un gruppo, `groups/GroupOutings.tsx` non toccato),
+    `feed/SummaryBoxes.tsx` (i numeri del post ognuno in un riquadro col
+    velo sabbia, anche nella pagina del post; le calorie restano rosse),
+    `feed/PostActions.tsx` (il cuore di «Like» rosso, `color.hue.red`, su
+    ogni post; la propria reazione arriva al suo posto con un battito
+    1 → 1,18 → 1, non quando la card arriva con una reazione già lasciata,
+    mai con «Riduci movimento»; le altre reazioni restano la loro immagine,
+    TASK-454) e `screens/FeedScreen.tsx` (i blocchi della testa entrano con
+    `Cascade`; un blocco che non c'è non lascia spazio). Nuovo
+    `feed/FeedColours.test.ts` (segno sulla sabbia 3:1, sabbia 3:1 su
+    pagina, card e velo, parole 4,5:1 sul velo, cuore rosso 3:1, in ogni
+    tono e gradino) e i test dei file toccati. `feed/FeedPost.tsx`,
+    `RouteMap.tsx` e `feedPosts.ts` non toccati.
+  - **F3 — Messaggi**, in due pezzi. F3a (#1868, fatta così):
+    `tabs/MessagesPage.tsx` («New message» pieno di `section.messages`, con
+    la matita a linea di Lucide e la scritta nel colore della pagina; la
+    matita è nascosta ai lettori di schermo), `messages/ConversationScreen.tsx`
+    (le proprie bolle piene di verde, parole e ora in `color.background`;
+    quello che una bolla porta resta su una piastra neutra; le bolle
+    dell'altro non cambiano; «Send» pieno dello stesso verde). Nuovi
+    `messages/BubbleColours.test.tsx` (`background` sul verde 4,5:1, il
+    verde sulla pagina 3:1, in ogni tono e gradino) e
+    `tabs/MessagesPage.test.tsx`; `messages/ChatMinor.test.tsx`, fuori lista,
+    approvato dal Coordinatore (si aspettava la bolla gialla). F3b (#1875,
+    dopo 495 E2, fatta così): `messages/ConversationList.tsx` («Message
+    requests» è una riga in una card sua col volto di `settingsGroup`, il
+    quadratino pieno di `hue.orange` col segno a linea `mail-clock` nel
+    colore della pagina, poi il numero rosso e «›»; le conversazioni e le
+    chat dei gruppi in una card sola, una linea sottile fra due righe, anche
+    nella pagina delle richieste; nessuna card vuota quando non c'è niente).
+    Nuovo `messages/ConversationListStyle.test.tsx`. `GroupChatRow.tsx` e
+    `messagesDoor.ts` (495) non toccati.
 - **G — fine attività e pagine degli sport** (parte 0 chiusa il
   2026-12-02, scelte 22–26; tavole «Parte G» sul canvas, versione 22; lista
   dei file `out/stile-app/LISTA-FILE-PARTE-G.md`, l'ordine lo dà il
@@ -516,6 +545,10 @@ in `route/` e `screens/` più le tre PNG di `type`, D2 `App.tsx`); documenti:
 `docs/tasks/TASK-523.md`, `docs/UI.md`. Parte 0 di F:
 `docs/tasks/TASK-523.md`; il codice di F: vedi «Parti», con l'ordine del
 Coordinatore. Parte F1: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
+`docs/UI.md`. Parte F2: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
+`docs/UI.md`. Parte F3a: vedi «Parti» (con `messages/ChatMinor.test.tsx`,
+approvato dal Coordinatore); documenti: `docs/tasks/TASK-523.md`,
+`docs/UI.md`. Parte F3b: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte G1: vedi «Parti» (più i test toccati delle fini:
 `FinishScreen`, `FreeRunScreen`, `RunPanel`, `RunMiles`, `RunFreeRide`,
 `EndFoldedStrip`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`. Le
@@ -577,6 +610,16 @@ ognuna.
   iPhone, senza account e senza la ricerca delle città (nessuna chiave sul
   Mac): «Ask for a route» e le etichette più in basso, le figure che si
   tracciano e i numeri che contano verificati solo nei test.
+- 2026-12-02 — parte F2 (#1852): una PR sola coi file della lista. Una
+  domanda sul cuore di «Like» (nessuna reazione «cuore» semplice) →
+  «Cuore sempre rosso». Foto nel simulatore in chiaro e in scuro con due
+  account di prova su un'API locale: la testa del Feed, un post, la pagina
+  di un gruppo con due uscite, e la propria reazione al posto del cuore
+  (`out/stile-app/TASK-523-F2-feed-{scuro,chiaro}.jpg`): «Va bene il Feed
+  com'è nelle foto?» → «Sì, va bene». Nel tono chiaro il vecchio «You're
+  going» giallo sulle card delle uscite si leggeva poco; ora si legge.
+  Provato su un solo modello di iPhone; il battito verificato solo nei
+  test.
 - 2026-12-02 — parte 0 di G: censimento delle schermate su `main`
   (2285c705); cinque tavole «Parte G» sul canvas (versioni 20–22), scuro e
   chiaro, e la tavola «Un colore per sport». Cinque domande: «Sì, così»
@@ -586,6 +629,22 @@ ognuna.
   (`out/stile-app/LISTA-FILE-PARTE-G.md`). Nessun codice. I valori dei tre
   colori nuovi sono conti di contrasto sullo schizzo (`out/stile-app/canvas/
   gen/contrast-g.py`), da rifare nel test di G0.
+- 2026-12-02 — parte F3a (#1868): i due file della lista, due test nuovi e
+  un test fuori lista (`messages/ChatMinor.test.tsx`, approvato dal
+  Coordinatore). Foto nel simulatore in chiaro e in scuro con quattro
+  account di prova su un'API locale: la scheda Messaggi, una conversazione e
+  «Send» con del testo (`out/stile-app/TASK-523-F3a-messaggi-{scuro,chiaro}.jpg`):
+  «Va bene Messaggi com'è nelle foto?» → «Sì, va bene». A campo vuoto
+  «Send» resta verde ma spento, come prima restava grigio. Provato su un
+  solo modello di iPhone.
+- 2026-12-02 — parte F3b (#1875), dopo 495 E2 (#1860): il file della lista
+  e un test nuovo. Foto nel simulatore in chiaro e in scuro con account di
+  prova su un'API locale, con una chat di gruppo e una richiesta in attesa:
+  la scheda Messaggi e la pagina delle richieste
+  (`out/stile-app/TASK-523-F3b-elenco-{scuro,chiaro}.jpg`): «Va bene
+  l'elenco dei Messaggi com'è nelle foto?» → «Sì, va bene». Nelle foto
+  «New message» è ancora quello di prima: F3a non era in `main` quando è
+  partito il ramo. Provato su un solo modello di iPhone.
 - 2026-12-02 — parte G1 (#1871): file approvati dal Coordinatore, una PR
   sola (le due ricerche nei test di `App` col suo via). Foto nel simulatore
   in chiaro e in scuro, prima e dopo, su un banco di prova provvisorio con

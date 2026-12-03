@@ -5,12 +5,14 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, get_args
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from test_sport_registry_api import in_the_contract
 
 from shaperoute_api.activities import RunActivity
 from shaperoute_api.reads import (
@@ -44,7 +46,8 @@ def test_the_header_and_its_values_are_those_of_shared_types() -> None:
     fixture = _fixture()
     assert fixture["header"] == READS_HEADER
     assert list(OLD_APP_ACTIVITIES) == fixture["old_app_activities"]
-    assert list(KINDS) == fixture["kinds"]
+    # But the field sports, on the server before the contract (TASK-552).
+    assert in_the_contract(KINDS) == fixture["kinds"]
 
 
 def test_every_activity_a_run_says_is_read_by_someone() -> None:
@@ -83,7 +86,10 @@ def test_the_app_of_today_reads_everything() -> None:
     # TASK-312 part C2, a gym plan posted since TASK-485 part B, and the
     # post of a night of sleep since TASK-467 part C, and the water sports
     # since TASK-533 part B, and a yoga session since TASK-531 part B2.
-    assert reads == EVERYTHING
+    # Not the field sports, on the server before the contract (TASK-552).
+    assert reads == replace(
+        EVERYTHING, activities=tuple(in_the_contract(EVERYTHING.activities))
+    )
 
 
 def test_shows_asks_the_activity_and_the_track() -> None:

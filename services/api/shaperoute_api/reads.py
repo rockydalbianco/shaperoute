@@ -5,7 +5,8 @@ paddling, separated by commas: `swimming`, `hiking`, `mountain_biking`,
 `inline_skating`, `snowshoeing` (TASK-413), `wheelchair` (TASK-414),
 `walking`, `gravel_biking`, `skiing`, `xc_skiing`, `ski_touring` (TASK-415),
 `paragliding` (TASK-305 parts R), `alpinism` (TASK-463), `sailing`,
-`windsurfing`, `kitesurfing`, `surfing` (TASK-533), `gym`, `stretching`
+`windsurfing`, `kitesurfing`, `surfing` (TASK-533), `football`, `futsal`,
+`basketball`, `golf`, `tennis`, `padel` (TASK-552), `gym`, `stretching`
 (TASK-475), `yoga` (TASK-531),
 `trackless` for a run or a drawing without a track (TASK-385): a workout at
 the gym, a stretching or a yoga session, which have none, need both; and
@@ -63,6 +64,13 @@ NEWER_ACTIVITIES: tuple[str, ...] = (
     "windsurfing",
     "kitesurfing",
     "surfing",
+    # The field sports (TASK-552), in the same order.
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
     # A workout at the gym (TASK-385): shown only with `trackless` too.
     "gym",
     # A stretching session (TASK-475): shown only with `trackless` too.

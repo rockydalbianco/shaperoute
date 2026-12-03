@@ -37,6 +37,7 @@ from test_drawings import (
     signed_up,
     wall,  # noqa: F401
 )
+from test_sport_registry_api import FIELD, in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -130,10 +131,11 @@ def test_no_route_no_best_no_strava_and_no_outing_of_a_group() -> None:
 def test_the_contract_has_it_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
-    assert list(get_args(RunActivity)) == run_activities["run_activities"]
+    # But the field sports, on the server before the contract (TASK-552).
+    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
     assert list(TRACKLESS_ACTIVITIES) == run_activities["trackless_activities"]
     assert run_activities["run_activities"][-1] == YOGA
-    assert list(KINDS) == reads["kinds"]
+    assert in_the_contract(KINDS) == reads["kinds"]
     assert YOGA in YOGA_APP.split(",") and YOGA not in TODAY_APP.split(",")
     # The contract of the routes keeps only what is drawn: no line there.
     contract = json.loads((CONTRACT / "contract.json").read_text())
@@ -355,5 +357,6 @@ def test_the_migration_adds_it_to_the_two_checks_of_runs_and_keeps_the_rest(
     # Every activity of a run is let in once all migrations up to this one
     # ran, and what goes without a track is what the API saves without one
     # (a swim in a pool besides, TASK-400).
-    assert set(get_args(RunActivity)) <= set(after["runs_activity_check"])
+    # But the field sports, of a later migration (TASK-552).
+    assert set(get_args(RunActivity)) - set(FIELD) <= set(after["runs_activity_check"])
     assert set(after["runs_track_check"]) == {*TRACKLESS_ACTIVITIES, "swimming"}

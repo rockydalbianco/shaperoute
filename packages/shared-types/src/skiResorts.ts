@@ -6,6 +6,8 @@
  * the API's side is shaperoute_api/ski_resorts_api.py. In a file of its own,
  * as keptRoutes.ts: index.ts is left as it is.
  *
+ * Since TASK-549 part C: `icon_url`, and the search without accents.
+ *
  * Since TASK-549 part B (ADR-0433): the weather's next 7 days, and three
  * routes of a resort with the token: GET /ski-resorts/{id}/mine (one's own
  * days there and the named pistes and lifts used), /lines (the pistes and
@@ -46,6 +48,10 @@ export interface SkiResort {
   min_elevation_m: number | null;
   max_elevation_m: number | null;
   website: string | null;
+  /** The path of the icon its website declares, GET with the API key as
+   * every path (TASK-549 part C): absent without one, or while the server's
+   * icons are off. A mark of the resort's: small, next to its name only. */
+  icon_url?: string;
   /** Metres to the resort's centre: only when asked by place. */
   away_m: number | null;
 }

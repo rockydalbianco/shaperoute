@@ -666,8 +666,45 @@ lasciando le righe d'indice.
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
+- ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor (TASK-546): «Edit post» si chiama «Post to Feed» finché nessun altro vede l'attività, anche nel «…» della riga in lista; l'editor di condivisione mette il Poster o la Foto con la traccia fra le foto del post, senza API nuove; il video resta a TASK-336 · 2026-12-03 · Proposta
 
 ## Voci nuove
+
+## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
+
+**Data**: 2026-12-03 · **Stato**: Proposta (aspetta il sì dell'utente
+sull'ordine e sui testi) · **Task**: TASK-546 · numero dal Coordinatore
+(fork 3)
+
+**Contesto.** L'utente il 2026-12-03: da «My activities» non trova un modo
+di pubblicare l'attività, e vuole portare su MuW il video dell'attività o
+quello che l'editor di condivisione produce (la mappa sopra la foto). Oggi
+la strada c'è ma non si vede: «Edit post» sulla scheda dell'attività
+aperta (TASK-456) è il modulo che la apre agli altri; la riga in lista ha
+solo «Delete»; l'editor (ADR-0425) esce solo dal foglio di iOS.
+
+**Decisione (proposta).**
+
+1. Lo stesso modulo, un nome che dice cosa fa: il pulsante è «Post to
+   Feed» finché nessun altro vede l'attività, «Edit post» dopo. La stessa
+   voce sta nel «…» della riga in lista.
+2. L'editor ha un secondo pulsante «Post to Feed» su «Poster» e «Photo»:
+   l'immagine dell'anteprima diventa una foto del post dell'attività.
+   Su un'attività non ancora nel Feed si apre il foglio del punto 1 con la
+   foto dentro: chi la vede lo sceglie l'utente, niente si pubblica prima.
+3. Solo su attività salvate e proprie; non «Sticker», non «Video».
+4. Il video nel Feed resta a TASK-336 / ADR-0292, da riaprire a parte.
+
+**Deciso dall'agente su delega dell'utente.** Nessuna chiamata nuova
+all'API e nessuna dipendenza nuova: la foto dell'editor è una foto del
+post come le altre (ADR-0170, `keepPhotoOf` e `choose` di
+`drawingsDoor`), fatta con `react-native-view-shot`. Il foglio del post
+esce da `ActivityCard.tsx` in un file suo, perché lista, scheda ed editor
+aprano lo stesso.
+
+**Conseguenze.** Solo app, nessun passo sul server, va in OTA. TASK-538
+(che tocca l'editor) si adegua se arriva dopo. I testi nuovi si
+confermano sulle foto del simulatore.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

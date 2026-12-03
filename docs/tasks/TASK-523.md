@@ -15,8 +15,8 @@ file al Coordinatore); il codice nell'ordine che dà il Coordinatore: F1
 Coordinatore; poi F2, F3a, F3b. Parte G
 (fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
 tavole e i colori per sport approvati, lista dei file al Coordinatore); G3
-(vasca, #1879) in attesa delle foto e del sì dell'utente, si unisce dopo
-G2 (#1876).
+(vasca, #1879) approvata dall'utente sulle foto («Sì, unisci 1879»,
+2026-12-03), la unisce il Coordinatore subito dopo G2 (#1876).
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in

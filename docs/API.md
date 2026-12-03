@@ -4515,7 +4515,9 @@ quindi non serve il token; la chiave dell'API serve come su ogni percorso.
 - **Il volo di un decollo**: un volo in parapendio salvato il cui punto di
   decollo è entro 300 m dal sito. Il punto è quello dove comincia il primo
   tratto in aria (le parti di `run_stats`), altrimenti il primo punto della
-  traccia. La traccia non ha la quota: quella del sito non si confronta.
+  traccia, salvato in `runs.takeoff_point` (TASK-544, `DATABASE.md`,
+  `0097`): conta il decollo, non dove è partita la camminata. La traccia
+  non ha la quota: quella del sito non si confronta.
 - **I numeri** contano tutti i voli salvati, anche privati, senza nomi:
   `flights` e `pilots` di sempre, `today` (dalla mezzanotte di chi chiede:
   `utc_offset_min` da −840 a 840, 0 se manca) e `months`, gli ultimi 12
@@ -4529,8 +4531,8 @@ quindi non serve il token; la chiave dell'API serve come su ogni percorso.
   più alta raggiunta, sul mare) e `farthest_m` (più metri in aria), solo
   dai voli con un post per tutti, pubblicato, non nascosto, di un account
   visibile: `value`, `drawing_id`, `username`, `started_at`, o `null`.
-- **Il calcolo** si fa alla lettura, senza tabelle: i voli di un sito
-  restano in memoria 10 minuti; i voli in aria e «oggi» si leggono a ogni
+- **Il calcolo** si fa alla lettura, dai punti di decollo salvati: i voli
+  di un sito restano in memoria 10 minuti; i voli in aria e «oggi» si leggono a ogni
   richiesta. Come i siti, non serve l'account.
 
 **Un formato stabile**: lo legge anche TASK-479 D6 (l'atterraggio più

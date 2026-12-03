@@ -1,6 +1,7 @@
 # TASK-544 — Decolli: lo storico di un decollo senza leggere tutte le corse
 
-**Stato**: In lavorazione · parte 0 (documenti) il 2026-12-03
+**Stato**: In lavorazione · parte 0 e codice (A, B, C) il 2026-12-03;
+restano il passo sul server e l'OTA
 **Fase**: 5 · **Branch**: `docs/TASK-544-part-0` (parte 0), poi
 `feat/TASK-544-a-takeoff-point`, `feat/TASK-544-b-history-reads-point`,
 `feat/TASK-544-c-map-wait`
@@ -243,8 +244,8 @@ apps/mobile/src/takeoffs/TakeoffsMap.tsx
 apps/mobile/src/takeoffs/TakeoffsMap.test.tsx
 ```
 
-Chiusura (giro di documenti del Coordinatore): `docs/DATABASE.md` (la
-`0097`), `docs/API.md` se dice come si trova il decollo, questo file,
+Documenti dopo il codice (stesso branch della parte 0): `docs/DATABASE.md`
+(la `0097`), `docs/API.md` (come si trova il decollo), questo file,
 `docs/STATUS.md`, `docs/DECISIONS.md`, `docs/archive/COMPLETATI.md`.
 
 `schemas.py` non si tocca (niente `engine.zip` da rifare); nessun file di
@@ -262,3 +263,12 @@ Chiusura (giro di documenti del Coordinatore): `docs/DATABASE.md` (la
 - 2026-12-03 — parte 0: task, ADR-0430 (Proposta), voce in `STATUS.md`;
   branch `docs/TASK-544-part-0`, liste dei file al Coordinatore. Nessuna
   domanda all'utente.
+- 2026-12-03 — via del Coordinatore per A, B, C con le liste della parte 0.
+  **A** #1895 in `main` (`839ce1af`): `0097`, `flight_takeoffs.py`, tre
+  agganci. **C** #1896 in `main` (`233f22d0`; il primo rosso era
+  `videoPage.test.ts`, non di questo task, rilanciato). **B** #1899
+  (`6ded9d81`, CI verde) al Coordinatore. Tutto nelle liste, nessun file
+  fuori. Prossimo: passo sul server del Coordinatore (deploy di A,
+  `python -m shaperoute_api.flight_takeoffs`, poi deploy di B dopo il
+  controllo a 0), lanciato dall'utente; OTA per C dal Coordinatore; poi la
+  chiusura (Done, riga in `archive/COMPLETATI.md`).

@@ -417,7 +417,8 @@ Riceve un `GpxRequest`, cioè `{"request": RouteRequest, "result":
 RouteResult}`, e risponde `200` con il percorso in GPX 1.1
 (`application/gpx+xml`), scritto da `export_gpx.py` del motore come fa la
 CLI (`GPX.md`). Il nome del file è nell'intestazione:
-`Content-Disposition: attachment; filename="sgrava-heart-5km-2026-09-23.gpx"`.
+`Content-Disposition: attachment; filename="muw-heart-5km-2026-09-23.gpx"`
+(`muw-` da TASK-547; prima `sgrava-`).
 L'API non ricorda niente, quindi l'export funziona anche dopo i 10 minuti
 di vita di una richiesta in due tempi. Un corpo non valido risponde
 `422 invalid_request` (ADR-0033). Con i `walks` di una parola con la penna
@@ -1307,6 +1308,11 @@ allegato a un messaggio (TASK-455, ADR-0382, «Un post in un messaggio»,
 sotto). Non è un tipo di corsa: lo legge `messages.py`, non `reads.py`.
 Senza, il messaggio arriva con «[Post]» davanti al testo e `attachment`
 `null`.
+
+Un'app dice **`photo_urls`** quando mostra le foto della chat di un gruppo
+dal loro indirizzo (TASK-543, ADR-0429, «Le foto della chat del gruppo»,
+sotto). Anche questo lo legge `group_chat.py`, non `reads.py`. Senza, le
+foto arrivano in base64 come prima.
 
 ### Una parola invece di una forma (TASK-056)
 
@@ -3710,8 +3716,13 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   (`StretchSession`) porta sempre `activity`: `stretching` o `yoga`. Mandata
   di nuovo, anche con un'altra `activity`, resta com'era. La legge solo
   un'app che dice `yoga` **e** `trackless` in `X-MuW-Reads`: quelle di oggi
-  no. Nessuna uscita di gruppo, nessun record, niente Strava. Il contratto
-  (`shared-types`) la prende con la parte B2. Test in `test_yoga_api.py`.
+  no. Nessuna uscita di gruppo, nessun record, niente Strava. Dalla parte B2
+  il contratto (`shared-types`) la ha: `sports/yoga.ts`, `activity?` in
+  `StretchSessionRequest` e `StretchSession` (`STRETCH_SESSION_ACTIVITIES`),
+  l'esempio in `fixtures/yoga-session.json`; l'app dice `yoga` in
+  `X-MuW-Reads` e mostra una sessione altrui come ogni attività senza
+  traccia, ma non ne salva finché Yoga non è acceso (parte B4). Test in
+  `test_yoga_api.py`.
 
 ### Sleep (TASK-467 parti B1, B1b ed E, ADR-0380)
 
@@ -4641,7 +4652,9 @@ quindi non serve il token; la chiave dell'API serve come su ogni percorso.
 - **Il volo di un decollo**: un volo in parapendio salvato il cui punto di
   decollo è entro 300 m dal sito. Il punto è quello dove comincia il primo
   tratto in aria (le parti di `run_stats`), altrimenti il primo punto della
-  traccia. La traccia non ha la quota: quella del sito non si confronta.
+  traccia, salvato in `runs.takeoff_point` (TASK-544, `DATABASE.md`,
+  `0097`): conta il decollo, non dove è partita la camminata. La traccia
+  non ha la quota: quella del sito non si confronta.
 - **I numeri** contano tutti i voli salvati, anche privati, senza nomi:
   `flights` e `pilots` di sempre, `today` (dalla mezzanotte di chi chiede:
   `utc_offset_min` da −840 a 840, 0 se manca) e `months`, gli ultimi 12
@@ -4655,8 +4668,8 @@ quindi non serve il token; la chiave dell'API serve come su ogni percorso.
   più alta raggiunta, sul mare) e `farthest_m` (più metri in aria), solo
   dai voli con un post per tutti, pubblicato, non nascosto, di un account
   visibile: `value`, `drawing_id`, `username`, `started_at`, o `null`.
-- **Il calcolo** si fa alla lettura, senza tabelle: i voli di un sito
-  restano in memoria 10 minuti; i voli in aria e «oggi» si leggono a ogni
+- **Il calcolo** si fa alla lettura, dai punti di decollo salvati: i voli
+  di un sito restano in memoria 10 minuti; i voli in aria e «oggi» si leggono a ogni
   richiesta. Come i siti, non serve l'account.
 
 **Un formato stabile**: lo legge anche TASK-479 D6 (l'atterraggio più
@@ -5486,8 +5499,13 @@ accounts_unavailable`. Tipi in `shared-types` (`GroupRunRequest`,
   going» valgono da `upcoming` e `started` (dopo: `422` «The group run is
   over.» o «The group run was cancelled.»). Un altro iscritto che prova a
   cambiare o annullare: `404`.
+- **`may_cancel`** (TASK-543, ADR-0429), solo nel dettaglio: `true`
+  quando l'annullamento di chi chiede riuscirebbe adesso, cioè è
+  l'organizzatore o, per un'uscita di un gruppo, l'admin o un co-admin, e
+  lo `status` è `upcoming`. Un'API di prima non lo manda: l'app chiede il
+  gruppo come prima.
 - **Chi va**: `going` è il numero (organizzatore compreso), `faces` i
-  primi tre, `people` nella pagina i primi 20, `i_am_going` se chi chiede
+  primi tre (i primi di `people`, nello stesso ordine), `people` nella pagina i primi 20, `i_am_going` se chi chiede
   va. **L'ordine**: l'organizzatore, poi gli altri nell'ordine in cui
   hanno detto «I'm going»; il cursore è `rango-microsecondi-public_id`.
   Conta solo chi vede ancora la corsa di gruppo e non è lontano da chi
@@ -5628,6 +5646,7 @@ del gruppo arrivano con la parte C.
 | `DELETE /groups/{id}` | l'admin cancella il gruppo, con chi c'è dentro (parte A3) | `204` |
 | `PUT /groups/{id}/photo` | l'admin mette la foto (`{ "image": "…" }`, come `PUT /me/photo`) | `200` `GroupDetail` |
 | `DELETE /groups/{id}/photo` | l'admin la toglie | `204` |
+| `GET /groups/{id}/photo?v=…` | la foto quadrata piccola in JPEG, a chi vede il gruppo (TASK-543) | `200` `image/jpeg`, `404` |
 | `PUT /groups/{id}/membership` | «Join» | `200` `GroupJoin` |
 | `DELETE /groups/{id}/membership` | esce; ritira la richiesta; rifiuta l'invito | `204` |
 | `PUT /groups/{id}/mute`, `DELETE …/mute` | «Mute» del membro, e il contrario | `204` |
@@ -5718,6 +5737,134 @@ del gruppo arrivano con la parte C.
   Poi appartenenze, richieste e inviti se ne vanno con l'account.
 - **Un'API precedente** non ha questi endpoint (`404 http_error`): l'app
   non mostra i gruppi.
+
+
+#### Le foto della chat del gruppo (TASK-543 parte A, ADR-0429)
+
+`GET /groups/{id}/messages` (pagina e `?after=`), `POST
+/groups/{id}/messages` e `GET /me/group-chats` portano due campi nuovi,
+sempre: `sender.photo_url` (l'indirizzo della foto piccola di chi scrive,
+`/users/{public_id}/photo?v=…`, come nel Feed) e `group.photo_url`
+(`/groups/{id}/photo?v=…`); `null` senza foto. Una foto nuova ha un
+indirizzo nuovo; le due rotte rispondono con `Cache-Control: private,
+max-age=86400`, solo a chi vede la persona o il gruppo, `404` altrimenti.
+
+Con **`photo_urls`** in `X-MuW-Reads` `sender.photo` e `group.photo` sono
+`null` e il server non legge i JPEG. Senza (le app di prima) restano in
+base64 come prima. Il controllo «sono membro?» della chat non legge mai la
+foto del gruppo.
+
+#### I push dei gruppi (TASK-543 parte B, ADR-0429)
+
+I push di un messaggio della chat, di un'uscita nuova o annullata e di un
+gruppo cancellato partono dopo la risposta, in un solo compito per
+richiesta: «Send» e «Publish» non aspettano i destinatari. Le righe della
+campanella arrivano con loro. Le righe più vecchie di 90 giorni si tolgono
+al più ogni 10 minuti; nessuna lettura le mostra intanto.
+### Yoga classes (TASK-548 parte A, ADR-0432)
+
+Le lezioni di yoga dal vivo tenute da insegnanti approvati, per ora solo
+**lezioni di prova gratuite**: niente prezzo, niente pagamento, niente
+push, nessuna registrazione, nessuna lezione che si ripete. Il codice è in
+`yoga_classes.py`, il comando a mano in `yoga_teachers.py`, le tabelle
+nella migrazione `0098` (`DATABASE.md`). Tutti gli endpoint vogliono il
+token: senza, `401 not_signed_in`; senza database, `503
+accounts_unavailable`. Tipi in `shared-types` con la parte B: finché l'app
+non li chiama (prima della parte D) gli endpoint non servono a nessuno.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /yoga-classes` | le lezioni non finite e non annullate, la più vicina prima, al più 100 | `200` `{ classes }` |
+| `GET /yoga-classes/{id}` | una lezione | `200` lezione |
+| `POST /yoga-classes` | un insegnante crea una lezione | `201` lezione |
+| `PUT /yoga-classes/{id}` | l'insegnante la cambia, tutta, prima dell'inizio | `200` lezione |
+| `DELETE /yoga-classes/{id}` | l'insegnante la annulla, prima dell'inizio; due volte è una | `204` |
+| `PUT /yoga-classes/{id}/booking` | «Book»: prenota un posto; due volte è una | `204` |
+| `DELETE /yoga-classes/{id}/booking` | «Cancel booking»: libera il posto | `204` |
+| `GET /yoga-classes/{id}/bookings` | l'insegnante legge chi ha prenotato | `200` `{ people, total }` |
+| `GET /me/yoga-classes` | le prenotate non finite (anche annullate) e quelle che tengo | `200` `{ booked, teaching }` |
+| `GET /me/yoga-teacher` | se chi chiede può pubblicare | `200` `{ teacher, about }` |
+
+- **Spento senza interruttore**: può pubblicare solo un account con una
+  riga in `yoga_teachers`, scritta solo a mano col comando (sotto). Finché
+  la tabella è vuota nessuno pubblica, l'elenco è vuoto, e l'app non
+  chiama questi endpoint prima della parte D. Nessuna variabile
+  d'ambiente.
+- **Solo l'insegnante, solo le sue**: chi non è in `yoga_teachers` riceve
+  `403 http_error` «Only a yoga teacher approved by MuW publishes
+  classes.» su `POST`, `PUT` e `DELETE`; un insegnante su una lezione di
+  un altro riceve `404 http_error` «No yoga class with this id.», come per
+  un id che non c'è. Un insegnante spento non cambia né annulla più
+  nemmeno le sue.
+- **Il corpo di `POST`**: `title` 1–80 caratteri su una riga, `about` al
+  più 300 con gli a capo (vuoto è `null`), `starts_at` con il suo fuso, da
+  30 minuti a 60 giorni da adesso, `minutes` 15–180, `level` `gentle`,
+  `moderate` o `intense`, `language` una delle cinque lingue dell'app
+  (`en`, `de`, `it`, `es`, `fr`), `seats` 1–50 (1 per una lezione a uno),
+  `link` il link della videochiamata dell'insegnante. Un campo in più
+  (`price`, …) è `422`. Titolo e descrizione passano dal filtro dei
+  commenti negativi (`422 comment_rejected`). **Al più 20 lezioni non
+  finite e non annullate per insegnante.**
+- **Il link**: solo `https://` in minuscolo, con un host, senza spazi né
+  caratteri di controllo, al più 500 caratteri; altrimenti `422` «The link
+  to the video call starts with https:// and is 500 characters at most,
+  without spaces.». Anche il database rifiuta un link che non comincia
+  con `https://`.
+- **Quando esce il link**: il campo `link` della lezione è pieno solo per
+  chi ha prenotato e per l'insegnante, e solo da 15 minuti prima
+  dell'inizio (`link_opens_at`) alla fine (`starts_at` + `minutes`), e mai
+  per una lezione annullata. In ogni altro caso è `null`, in ogni risposta
+  (elenco, lezione, `/me/yoga-classes`), anche quella di chi l'ha appena
+  scritto. Chi disdice il posto lo perde subito.
+- **Il `PUT`** riscrive tutta la lezione prima dell'inizio (dopo, `422`
+  «The class has started: it cannot change any more.»); il `link` lasciato
+  fuori resta quello salvato, `about` lasciato fuori si toglie; i posti mai
+  meno di chi ha già prenotato (`422` «The seats cannot be fewer than who
+  booked already.»); un orario nuovo da 30 minuti a 60 giorni da adesso,
+  lo stesso orario non si ricontrolla. Una lezione annullata non cambia
+  più (`422` «The class was cancelled.»).
+- **I posti**: prenotare una lezione piena dà `409 http_error` «The class
+  is full.», anche con due richieste insieme per l'ultimo posto (la riga
+  della lezione è bloccata mentre si contano le prenotazioni). Chi ha già
+  il posto lo tiene (`204`). Non si prenota una lezione annullata (`422`)
+  né una cominciata (`422` «The class has started: it cannot be booked any
+  more.»); l'insegnante non prenota la sua (`422` «The teacher holds the
+  class and books no seat.»). Nelle lezioni di prova la disdetta libera
+  solo il posto: nessun credito.
+- **La lezione** (risposta): `id`, `title`, `about`, `starts_at` (in UTC,
+  il fuso lo mette l'app), `minutes`, `level`, `language`, `seats`,
+  `booked`, `seats_left`, `status` (`upcoming` fino all'inizio, `live` fino
+  alla fine, poi `over`; `cancelled` sempre, se annullata), `teacher`
+  (`public_id`, `username`, `photo`, `about`: le due righe
+  dell'insegnante), `i_booked`, `mine` (chi chiede è l'insegnante),
+  `link_opens_at` (in UTC), `link`.
+- **Chi vede una lezione**: l'insegnante sempre; gli altri se nessun
+  blocco sta fra loro e l'insegnante, nei due sensi, e l'insegnante non è
+  nascosto (`follows.apart_sql`); altrimenti `404` come per un id che non
+  c'è, anche per prenotare.
+- **Chi ha prenotato** (`…/bookings`, solo l'insegnante): **solo nome e
+  foto del profilo** (`public_id`, `username`, `photo`), nell'ordine in cui
+  hanno prenotato, mai e-mail o telefono; chi è lontano dall'insegnante
+  per un blocco è lasciato fuori.
+- **«Adults only»** è una riga dell'app: un account non ha la data di
+  nascita, quindi il server non controlla niente.
+- **`DELETE /me`**: la riga di insegnante, le sue lezioni e le loro
+  prenotazioni, e le prenotazioni dell'account, se ne vanno con lui
+  (`ON DELETE CASCADE`). Nessun avviso.
+- **Il comando a mano** (sul server, nel passo del Coordinatore, col sì
+  dell'utente per ogni insegnante):
+  `python -m shaperoute_api.yoga_teachers list` (solo lettura: nome, giorno
+  della verifica, lezioni da tenere; mai l'e-mail);
+  `… on USERNAME [--about TESTO] [--verified-on AAAA-MM-GG]` accende
+  l'account (il giorno di default è oggi, mai dopo oggi; ripetuto lascia il
+  giorno com'era e cambia solo quello che gli si dà; `--about ""` toglie le
+  due righe); `… off USERNAME` lo spegne e annulla le sue lezioni non
+  ancora cominciate (quelle tenute restano). Ogni comando si può lanciare
+  due volte. Esce con `1` per un account che non c'è o un dato sbagliato,
+  senza scrivere niente; con `2` senza `SHAPEROUTE_DATABASE_URL`.
+  Documento, attestato e assicurazione dell'insegnante non si salvano mai:
+  resta solo il giorno della verifica.
+- **Un'API precedente** non ha questi endpoint (`404 http_error`).
 
 ### Feedback (TASK-308, ADR-0268)
 
@@ -5839,9 +5986,12 @@ posto con i suoi indirizzi).
   manda un nome e Strava le dà il suo («Morning Run»). Il nome conta solo
   per il primo invio: una corsa già mandata, o che Strava sta leggendo,
   resta com'è. Lo stesso nome va nel `<name>` del GPX.
-- **La descrizione** è «Drawn with Sgrava» per una corsa che ha seguito un
-  percorso, «Recorded with Sgrava» per una corsa libera (scelta
-  dell'utente: su ogni corsa). Da TASK-208 sopra quella riga, dopo una riga
+- **La descrizione** è «Drawn with MuW · https://getmuw.app» per una corsa
+  che ha seguito un percorso, «Recorded with MuW · https://getmuw.app» per
+  una corsa libera (scelta dell'utente: su ogni corsa). L'indirizzo c'è da
+  TASK-547, scritto intero perché Strava ne faccia un link: Strava non
+  prende immagini né loghi da un'altra app, e quella riga è l'unica strada
+  da un'attività a MuW. Da TASK-208 sopra quella riga, dopo una riga
   vuota, va «How did it go?»: il `description` del corpo, scritto prima di
   «Save» (`fixtures/strava-send-description.json`), con gli a capo,
   tagliato a 500 caratteri e non rifiutato; vuoto o assente, la
@@ -5850,8 +6000,9 @@ posto con i suoi indirizzi).
 - **Il testo del post** (TASK-231, ADR-0194): `post` nel corpo
   (`fixtures/strava-send-post.json`), le emoji e i risultati scelti sul
   post, tagliato a 500 caratteri come la descrizione. Va **in cima**,
-  sopra le parole di chi corre e la riga di Sgrava, separato da una riga
-  vuota: «🔥❤️ 5.20 km · Score 87», «Legs heavy.», «Drawn with Sgrava».
+  sopra le parole di chi corre e la riga di MuW, separato da una riga
+  vuota: «🔥❤️ 5.20 km · Score 87», «Legs heavy.», «Drawn with MuW ·
+  https://getmuw.app».
   Su una corsa **già mandata** l'API rifà quel testo e lo mette
   sull'attività con `PUT /api/v3/activities/{id}` di Strava (il permesso
   `activity:write` basta); il nome non cambia, e risponde `200` com'era.

@@ -3,8 +3,9 @@
 **Stato**: In corso · parte 0 chiusa il 2026-12-02 (scelte dell'utente
 fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
 `a78b3f91`), la `0095` sul server dal passo 34 (2026-12-03); parte B in
-corso dal 2026-12-03: B1 in `main` (#1877, `e4320d08`, sport spenti), B2 =
-PR #1883, poi B2b e l'accensione B3 — vedi «Parte B — dove siamo»
+corso dal 2026-12-03: B1 in `main` (#1877, `e4320d08`, sport spenti), B2
+in `main` (#1883, `4b655022`), l'accensione B3 = PR #1919 col sì
+dell'utente del 2026-12-04, poi B2b dopo #1798 — vedi «Parte B — dove siamo»
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
@@ -328,12 +329,12 @@ contratto e nell'app, sotto
   è un seguito, non di questa parte), `SettingsPage.test.tsx`, `engine.zip`,
   `App.tsx`.
 
-**B2 — PR #1883** (`feat/TASK-533-b2-water-numbers`, da `main` dopo la
-merge di B1, head `9816c221`). Foto dal simulatore il 2026-12-03 in
-`out/TASK-533/shots/b2-*.png` (avviso, registrazione e pagina «Data» in
-vela, fine in vela, registrazione e fine nel surf, registrazione in
-windsurf), fatte accendendo i quattro sport solo in locale. Per la merge
-servono la CI verde e il sì dell'utente ai testi.
+**B2 — in `main` il 2026-12-03** (#1883, `4b655022`, col «Sì, unisci
+1883» dell'utente, testi nuovi e traduzioni compresi). Foto dal simulatore
+il 2026-12-03 in `out/TASK-533/shots/b2-*.png` (avviso, registrazione e
+pagina «Data» in vela, fine in vela, registrazione e fine nel surf,
+registrazione in windsurf), fatte accendendo i quattro sport solo in
+locale.
 
 - Nuovi in `apps/mobile/src/water/`: `waterSport.ts` (chi è in nodi, chi in
   miglia nautiche, chi conta le onde), `waterUnits.ts`, `topSpeed.ts`,
@@ -368,22 +369,26 @@ la tabella dei parziali in km/h, e offre «Elev. gain» in acqua (`TileSport`
 nasce in `RunDashboard.tsx`); la pagina «Data» copre il pannello, quindi
 lì «Top speed» e le miglia nautiche non si vedono. Una PR piccola.
 
-**B3 — l'accensione**: i quattro `true` in `settings/sport.ts` e i test che
-contano gli sport accesi. Dopo le foto delle schermate vere (registrazione
-e fine uscita, per la vela e per il surf) e il sì dell'utente.
+**B3 — l'accensione, PR #1919** (`feat/TASK-533-b3-water-sports-on`,
+`main` unito, head `30826529`, «pronta» al Coordinatore il 2026-12-04): i
+quattro `true` in `settings/sport.ts` e i sette test che contano gli sport
+accesi. Il sì dell'utente il 2026-12-04, «Sì, accendi», sapendo che in vela
+la card dice ancora i km accanto alle miglia nautiche fino a B2b. La merge
+la fa il Coordinatore col «Sì, unisci 1919» dell'utente.
 
-**Aspettano l'utente** (una domanda per volta):
+- **Trovato facendola**: nelle build dello store il pannello degli sport
+  passa da 8 a 9 righe; su un iPhone da 390×844 punti il pannello è alto
+  691 punti e nove righe ne fanno 756, quindi l'ultima riga (lo yoga) si
+  raggiunge scorrendo.
 
-1. Le traduzioni in tedesco, francese e spagnolo dei dieci testi di B1 e
-   B2, proposte il 2026-12-03 (nelle tabelle sono segnate «proposed to the
-   user»).
-2. Due testi nuovi per il titolo sopra la mappa a fine uscita, che
-   l'Allegato A non ha: «Your outing» / «La tua uscita» e «White: your
-   track.» / «Bianco: la tua traccia.» (de «Deine Tour», «Weiß: deine
-   Spur.»; fr «Ta sortie», «Blanc : ta trace.»; es «Tu salida», «Blanco: tu
-   recorrido.»). Sono nel codice di B2 come proposta.
-3. Nomi, emoji (⛵ 🌬️ 🪁 🏄) e segni a linea dei quattro sport, sulle foto
-   «Soon».
+**Risposte dell'utente** (tutte date): nomi, emoji (⛵ 🌬️ 🪁 🏄) e segni a
+linea con #1877; le traduzioni dei dieci testi di B1 e B2 e i due testi
+nuovi del titolo a fine uscita («Your outing», «White: your track.») con
+#1883; l'accensione con #1919. Nelle tabelle delle lingue i commenti dicono
+ancora «proposed to the user on 2026-12-03»: diventano «approved» con B2b.
+
+**Dopo B3**: B2b; la pubblicazione e la prova sul telefono (Coordinatore e
+utente); le parti C–G nelle loro sessioni.
 
 Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione B». Le
 soglie delle onde sono una stima da scrivania: la prova è in

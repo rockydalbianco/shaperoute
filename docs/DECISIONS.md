@@ -655,7 +655,7 @@ lasciando le righe d'indice.
 - ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
 - ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
 - ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
-- ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
+- ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo un percorso con meno baffi (andate e ritorni sul marciapiede di fronte o su vie parallele più anelli piccoli, 1 % = 1 punto di somiglianza) se resta almeno all'85 % ed entro il 15 % dei km; altrimenti il percorso di prima identico; il sostituito resta fra le varianti; solo le richieste nuove · 2026-12-02 · Attiva
 - ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
 - ADR-0397, precisazione 11 (TASK-489 M) — «Fotografa il cibo» dopo la misura: nessun modello aperto regge le soglie sul solo processore; l'utente sceglie «Modello nostro, attesa lunga» (`qwen3-vl:2b` sul server di oggi, minuti a foto); una lettura alla volta, fila di 2, mai mentre si disegna un percorso; misura vera sul server prima di aprire a tutti; testo e modo d'attesa da riapprovare · 2026-12-02 · Accettata
@@ -1073,9 +1073,9 @@ avviati. Schizzo: https://claude.ai/artifact/VpXyRQtHFsMT7XLAq3EBBH.
 
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 
-**Stato**: Proposta · 2026-12-02 · TASK-447. Scelte di prodotto
-dell'utente (parte 0, 2026-12-02); misura e ricerca decise dall'agente su
-delega dell'utente, da confermare nella parte A; numero riservato dal
+**Stato**: Attiva · 2026-12-02 · TASK-447 (#1810, #1839). Scelte di
+prodotto dell'utente (parte 0 e parte A, 2026-12-02); misura e ricerca
+decise dall'agente su delega dell'utente; numero riservato dal
 Coordinatore il 2026-11-11.
 
 **Contesto**: nella prova dell'11 novembre il cuore da 5 km da Piazza del
@@ -1124,6 +1124,32 @@ esempi delle città si ridisegnano); nuoto e pagaia restano (prova
 tracciamenti, entro il budget di oggi: nel banco della prova +0,2…+5 s sul
 Mac. `engine.zip` del telefono rifatto; esce con un OTA. Passo del server
 e OTA col sì dell'utente, dal Coordinatore.
+
+**Com'è uscita (parte A, #1839)**:
+- **Entro il 15 % dei km** (scelta dell'utente sul primo banco della parte
+  A, dove un cavallo di Levico usciva a 11,8 km su 10); il cavallo a
+  11,1 km che ne esce va bene all'utente.
+- **Vince il più economico, non solo il pulito** (deciso dall'agente):
+  il 3 % è il punto in cui la seconda ricerca può fermarsi, non una
+  condizione per vincere; chiederlo lasciava le stelle come prima, contro
+  la prova su cui l'utente ha scelto. Un percorso prende il posto di
+  quello di prima solo se costa meno con 1 % = 1 punto, è ≥ 0,85 ed entro
+  il 15 % e i 2 km.
+- **Le due quote si sommano** (deciso dall'agente): un ritorno sul
+  marciapiede di fronte è ripassato e anello insieme; contarlo una volta
+  sola rimetteva primo il cuore da 0,94 della prova.
+- **Due ricerche**: quella di prima (`_search`, invariata) e, se il suo
+  percorso ha baffi, una seconda che chiede anche ≤ 3 %, coi tracciamenti
+  già fatti in memoria. Banco della parte A: cambiano il cuore 5 km di
+  Trento (0,940 → 0,870, 0 % di baffi), il cuore 10 km di Trento (0,915 →
+  0,888, l'incavo meno bello), stelle, cerchio, farfalla, cavallo, lumaca;
+  identici Caldonazzo, Levico 8 km, la luna e il gatto. Mediana dei tempi
+  sul Mac +60 %, detta all'utente prima del merge.
+- `test_same_routes`: una riga di `SAME_ROUTES_AS` confronta solo i
+  percorsi del suo tipo (il nuoto per la riga del nuoto), con test che la
+  fanno fallire se cambia un percorso di quel tipo.
+- Limite noto: se il percorso più pulito nasce dalla stessa partenza di
+  quello di prima, quello di prima non resta fra le varianti.
 
 ## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
 

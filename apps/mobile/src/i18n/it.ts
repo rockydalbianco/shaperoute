@@ -4485,4 +4485,20 @@ export const IT: Table = {
     "Nessuna foto: una giornata le tiene solo con un post che vedono anche gli altri.",
   "Photo {n} of {count}": "Foto {n} di {count}",
   "Your days could not load.": "Le tue giornate non si sono caricate.",
+
+  // src/ski/ and src/skimode/ (TASK-549 part E: the rating and the
+  // après-ski of a day, on the phone only; texts approved 2026-12-04;
+  // the drinks taken away by the user on 2026-12-04, for privacy)
+  "Rate the day": "Voto alla giornata",
+  "{count} star of 5": "{count} stella su 5",
+  "{count} stars of 5": "{count} stelle su 5",
+  "No rating": "Senza voto",
+  "Après-ski": "Après-ski",
+  "Après-ski: yes": "Après-ski: sì",
+  "Après-ski: no": "Après-ski: no",
+  "Rating and après-ski": "Voto e après-ski",
+  "Only on this phone: nobody else sees it.":
+    "Solo su questo telefono: non lo vede nessun altro.",
+  "Average rating": "Voto medio",
+  "Best day": "Giornata migliore",
 };

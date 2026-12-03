@@ -171,13 +171,12 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // Under sail, on a windsurf, with a kite, on a surfboard: saved as
   // "sailing", "windsurfing", "kitesurfing" and "surfing", recorded without
   // a shape (TASK-533 part B, ADR-0428). The server has had part A and its
-  // migration 0095 since step 34 (2026-12-03). «Soon», the four together,
-  // until the user says yes on the screens: turning them on is a small PR
-  // of its own (part B3).
-  fromProfile("sail", false),
-  fromProfile("windsurf", false),
-  fromProfile("kitesurf", false),
-  fromProfile("surf", false),
+  // migration 0095 since step 34 (2026-12-03). On together (part B3), the
+  // four at once, after the user's yes on the screens of part B2.
+  fromProfile("sail", true),
+  fromProfile("windsurf", true),
+  fromProfile("kitesurf", true),
+  fromProfile("surf", true),
   // On the snow, saved as "skiing" and "xc_skiing" (runActivityOf). The
   // alpine ski is on since TASK-375 D4: the server has parts A-D
   // (migrations 0044 and 0048) and the day its numbers, lifts and pistes.

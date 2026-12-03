@@ -1,7 +1,8 @@
+import { useContext } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
-import { useSettingsGroup } from "../settings/settingsGroup";
+import { InSettingsGroup, useSettingsGroup } from "../settings/settingsGroup";
 import {
   color,
   fontSize,
@@ -41,11 +42,13 @@ type Props = {
  */
 export function AboutRows({ onOpen }: Props) {
   const group = useSettingsGroup();
+  // In a card of «Settings» the lines run from edge to edge (TASK-523 C2).
+  const inCard = useContext(InSettingsGroup);
   return (
     <View style={[styles.menu, group]}>
       {ABOUT_ROWS.map((row, at) => (
         <View key={row.id}>
-          {at > 0 && <Hairline style={styles.inset} />}
+          {at > 0 && <Hairline style={!inCard && styles.inset} />}
           <Tap
             style={styles.row}
             onPress={() => onOpen(row.id)}
@@ -66,7 +69,7 @@ export function AboutRows({ onOpen }: Props) {
 // The rows of «Settings» (`../profile/SettingsPage`), so these sit among
 // the others as three of them.
 const styles = StyleSheet.create({
-  /** A division set in from the card's edge, as the rows' words are. */
+  /** Alone, a division set in from the card's edge, as the rows' words are. */
   inset: {
     marginHorizontal: space.md,
   },

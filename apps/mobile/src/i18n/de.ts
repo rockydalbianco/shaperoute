@@ -4522,4 +4522,20 @@ export const DE: Table = {
     "Keine Fotos: Ein Tag behält sie nur mit einem Beitrag, den andere sehen können.",
   "Photo {n} of {count}": "Foto {n} von {count}",
   "Your days could not load.": "Deine Tage konnten nicht geladen werden.",
+
+  // src/ski/ and src/skimode/ (TASK-549 part E: the rating and the
+  // après-ski of a day, on the phone only; texts approved 2026-12-04;
+  // the drinks taken away by the user on 2026-12-04, for privacy)
+  "Rate the day": "Bewerte den Tag",
+  "{count} star of 5": "{count} Stern von 5",
+  "{count} stars of 5": "{count} Sterne von 5",
+  "No rating": "Ohne Bewertung",
+  "Après-ski": "Après-Ski",
+  "Après-ski: yes": "Après-Ski: ja",
+  "Après-ski: no": "Après-Ski: nein",
+  "Rating and après-ski": "Bewertung und Après-Ski",
+  "Only on this phone: nobody else sees it.":
+    "Nur auf diesem Telefon: niemand sonst sieht es.",
+  "Average rating": "Durchschnittliche Bewertung",
+  "Best day": "Bester Tag",
 };

@@ -228,3 +228,12 @@ Nessun codice prima che fork 3 approvi la lista dei file.
 - 2026-12-04 — fork 3: `ski/`, `skimode/` (e `social/drawingsDoor.ts`)
   passano a TASK-549 F (F1 → F2 → F3): i file di `ski/` e `skimode/` di
   B2, B3 e D (`skimode/MessagesButton.tsx`) solo dopo che F3 è in `main`.
+- 2026-12-04 — A (#1921) e S (#1923) in `main`; S aspetta il passo sul
+  server (fork 3). **B1+B3** = #1932: `BackButton` su Gear, Body, Heart
+  zones, Morning stretch; `CloseButton` su 11 fogli e sul wizard dei piani
+  (✕ poi ‹); `yoga/PracticePage.tsx` anche con `StretchModal` + `SafeTop`
+  (O21). Lasciati apposta: la ✕ che toglie (mappe offline), che pulisce
+  (filtro di ricerca), che annulla (risposta nei commenti), e i «Back» in
+  fondo ai moduli (`ExercisePicker`, `AddFoodSheet`, `FoodPhotoResult`).
+  Prossime: B2 (il glifo «‹»), poi C e D, ognuna con la sua lista a fork 3
+  dopo aver unito `main`.

@@ -4,6 +4,7 @@ import {
   barPagesOf,
   isOutingsMode,
   isTrainingMode,
+  isYogaMode,
   OUTINGS_PAGES,
   modeOf,
   pageAfterModeChange,
@@ -11,6 +12,7 @@ import {
   shellPagesOf,
   TRAINING_PAGES,
   trainingPagesOf,
+  YOGA_PAGES,
 } from "./trainingMode";
 
 describe("the training mode (TASK-490)", () => {
@@ -192,5 +194,64 @@ describe("the «Outings» mode (TASK-526 part A)", () => {
     expect(pageAfterModeChange("outings", "outings", "app")).toBe("choose");
     expect(pageAfterModeChange("explore", "outings", "app")).toBeNull();
     expect(pageAfterModeChange("outings", "outings", "training")).toBe("choose");
+  });
+});
+
+describe("the Yoga mode (TASK-531 part B3)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    outings: { choose: "Today out", outings: "Outings" },
+    yoga: { choose: "Today yoga", yogaPractice: "Practice" },
+  };
+
+  it("is off until part B4: yoga stays in the app as always", () => {
+    expect(isYogaMode("yoga")).toBe(false);
+    expect(modeOf("yoga")).toBe("app");
+    expect(barPagesOf("yoga")).toBe(APP_PAGES);
+    expect(shellPagesOf("yoga", app, own)).toBe(app);
+  });
+
+  it("on, takes yoga only", () => {
+    expect(isYogaMode("yoga", true)).toBe(true);
+    expect(modeOf("yoga", true, true)).toBe("yoga");
+    expect(modeOf("yoga", false, true)).toBe("yoga");
+    expect(modeOf("stretch", true, true)).toBe("app");
+    expect(modeOf("gym", true, true)).toBe("training");
+    expect(modeOf("ski", true, true)).toBe("ski");
+    expect(modeOf("skimo", true, true)).toBe("outings");
+  });
+
+  it("keeps Explore: Feed, Today, Practice, Explore, Profile", () => {
+    expect(YOGA_PAGES).toEqual([
+      "feed",
+      "choose",
+      "yogaPractice",
+      "explore",
+      "profile",
+    ]);
+    expect(pagesOfMode("yoga")).toBe(YOGA_PAGES);
+    expect(YOGA_PAGES).not.toContain("messages");
+  });
+
+  it("builds its bar from its two pages and the app's Feed, Explore and Profile", () => {
+    expect(shellPagesOf("yoga", app, own, true, true)).toEqual([
+      "Feed",
+      "Today yoga",
+      "Practice",
+      "Explore",
+      "Profile",
+    ]);
+    // Without its pages given, the app's bar as always.
+    const { yoga: _, ...withoutYoga } = own;
+    expect(shellPagesOf("yoga", app, withoutYoga, true, true)).toBe(app);
+  });
+
+  it("opens «Today» coming on, sends «Practice» to «Draw» going off", () => {
+    expect(pageAfterModeChange("explore", "app", "yoga")).toBe("choose");
+    expect(pageAfterModeChange("yogaPractice", "yoga", "app")).toBe("choose");
+    expect(pageAfterModeChange("explore", "yoga", "app")).toBeNull();
+    expect(pageAfterModeChange("yogaPractice", "yoga", "training")).toBe("choose");
   });
 });

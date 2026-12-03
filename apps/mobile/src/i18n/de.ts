@@ -94,6 +94,13 @@ export const DE: Table = {
   // src/activities/ActivityPost.tsx (TASK-546)
   "Post to Feed": "Im Feed posten",
 
+  // src/share/SharePost.tsx («Post to Feed» in the editor, TASK-546 part B)
+  "Added to your post.": "Zu deinem Beitrag hinzugefügt.",
+  "Your post has {count} photos already. Remove one first.":
+    "Dein Beitrag hat schon {count} Fotos. Entferne zuerst eines.",
+  "Could not add it to your post. Try again.":
+    "Es konnte nicht zu deinem Beitrag hinzugefügt werden. Versuch es noch einmal.",
+
   // src/activities/activitiesDoor.ts
   "Sign up or log in to keep your runs and share them as drawings.":
     "Registriere dich oder melde dich an, um deine Läufe zu behalten und als Zeichnungen zu teilen.",
@@ -4061,6 +4068,13 @@ export const DE: Table = {
   "Delete {name}? Its members, requests and invites go with it. This can't be undone.":
     "{name} löschen? Mitglieder, Anfragen und Einladungen werden mit gelöscht. Das lässt sich nicht rückgängig machen.",
   "Leave {name}?": "{name} verlassen?",
+  "See all activity": "Alle Aktivitäten ansehen",
+  "Before you leave, make another member the admin.":
+    "Bevor du gehst, mach ein anderes Mitglied zum Admin.",
+  "Choose admin": "Admin wählen",
+  "You're the only member: leaving deletes {name}. This can't be undone.":
+    "Du bist das einzige Mitglied: Wenn du gehst, wird {name} gelöscht. Das lässt sich nicht rückgängig machen.",
+  "Leave and delete": "Verlassen und löschen",
   Groups: "Gruppen",
   "Withdraw the request": "Anfrage zurückziehen",
   "Accept invite": "Einladung annehmen",
@@ -4453,4 +4467,28 @@ export const DE: Table = {
 
   // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)
   Yoga: "Yoga",
+
+  // src/yoga (TASK-531 part B3: the user's «Sì, approvo» of 2026-12-02 to the English texts,
+  // of 2026-12-03 to these translations, the levels' lines and the teachers' line)
+  Practice: "Praxis",
+  Practices: "Einheiten",
+  Courses: "Kurse",
+  Poses: "Haltungen",
+  Suggested: "Empfohlen",
+  "Last session": "Letzte Einheit",
+  Goals: "Ziele",
+  "Time of day": "Tageszeit",
+  Flexibility: "Beweglichkeit",
+  Strength: "Kraft",
+  Balancing: "Gleichgewicht",
+  Relax: "Entspannen",
+  Moderate: "Mittel",
+  Midday: "Mittags",
+  Evening: "Abends",
+  "{count} poses": "{count} Haltungen",
+  "No intense poses": "Keine intensiven Haltungen",
+  "Standing and balance": "Stehen und Gleichgewicht",
+  "Planks, Crow, Camel": "Bretter, Krähe, Kamel",
+  "Are you a yoga teacher? Write to us to hold paid online classes in MuW.":
+    "Du unterrichtest Yoga? Schreib uns, um bezahlte Online-Stunden in MuW zu geben.",
 };

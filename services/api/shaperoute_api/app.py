@@ -174,6 +174,7 @@ from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
 from shaperoute_api.way_back_api import install_way_back
 from shaperoute_api.winds.api import install_winds
+from shaperoute_api.yoga_classes import install_yoga_classes
 
 log = logging.getLogger(__name__)
 
@@ -489,6 +490,7 @@ def create_app(
     # (TASK-495); they need a token.
     install_groups(app)
     install_group_chat(app)
+    install_yoga_classes(app)
     # «Add from a photo» in the food diary (TASK-489 M, ADR-0397 notes 10
     # and 11): off, 503, until the environment names a model.
     install_food_photos(app, routes.busy)

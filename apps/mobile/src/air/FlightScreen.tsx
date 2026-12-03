@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import {
   type LayoutChangeEvent,
   Modal,
@@ -14,6 +14,8 @@ import {
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { t, tLater } from "../i18n";
+import { setMapCovered } from "../navigation/mapCovered";
+import { useRunSeen } from "../navigation/runSeen";
 import type { Track } from "../navigation/trackRecorder";
 import { TICK_MS, useNow } from "../screens/RunPanel";
 import { BRIGHTNESS_STEPS } from "../theme/tone";
@@ -354,6 +356,13 @@ export function FlightScreen({
   const [locked, setLocked] = useState(false);
   const [hint, setHint] = useState(false);
   const [page, setPage] = useState(0);
+  // Nobody sees the screen with the app behind another or in pocket mode.
+  const seen = useRunSeen(live);
+  // The run's map under this screen is covered: it is told nothing.
+  useEffect(() => {
+    setMapCovered(visible);
+    return () => setMapCovered(false);
+  }, [visible]);
   // The editor (part B2): open on the page and the widget held.
   const [editing, setEditing] = useState<{ page: number; index: number | null } | null>(
     null,
@@ -546,6 +555,7 @@ export function FlightScreen({
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={onScrolled}
               key={prefs.current}
+              testID="flight-pages-scroll"
             >
               {pages.map((one, index) => (
                 <PageView
@@ -563,6 +573,10 @@ export function FlightScreen({
                     >
                       {cell.widget === "map" ? (
                         <FlightMap
+                          // Drawn only on the page in sight, while seen
+                          // (TASK-534 part B): kept built, so swiping back
+                          // finds it ready.
+                          seen={seen && index === page}
                           track={track}
                           takeoffMs={takeoffMs}
                           takeoff={data.instrument.takeoff?.point ?? null}

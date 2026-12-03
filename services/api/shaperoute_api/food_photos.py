@@ -15,6 +15,12 @@ The photo is never written to disk and is dropped as soon as the model has
 answered. The log has the time, the seconds, how many foods and how it
 ended: never the photo, the foods or the account.
 
+A reading that ends with at least one food is told to the account's phones
+(push.py, «Your food list is ready.»), by the rules of every push: only
+with «Push notifications» on, and never the foods in its text. An empty
+list and a failed reading tell nobody (the user's choice of 2026-12-03):
+the app shows them when it is opened.
+
 Off until SHAPEROUTE_FOOD_PHOTO_MODEL names a model pulled in Ollama: both
 addresses answer 503 ai_unavailable.
 """
@@ -54,6 +60,7 @@ from shaperoute_api.accounts import (
     UserBody,
     current_user,
 )
+from shaperoute_api.push import Pusher, PushEvent
 from shaperoute_api.schemas import ErrorBody
 
 log = logging.getLogger(__name__)
@@ -140,6 +147,8 @@ Status = Literal["queued", "reading", "done", "failed"]
 
 # Reads a JPEG: the foods, or ModelUnavailableError (FoodPhotoModel.read).
 Reader = Callable[[bytes], list[FoodItem]]
+# Told of a list with foods in it: the account, the reading's id.
+Ready = Callable[[int, str], None]
 
 P = ParamSpec("P")
 T = TypeVar("T")
@@ -286,8 +295,12 @@ class FoodPhotoReadings:
         now: Callable[[], datetime] = now_utc,
         sleep: Callable[[float], None] = time.sleep,
         worker: bool = True,
+        ready: Ready | None = None,
     ) -> None:
         self._read = read
+        # Who is told of a list with foods in it: install_food_photos sets
+        # the push, unless one was given.
+        self.ready = ready
         self._routes_busy = routes_busy
         self._available = available
         # When the model last answered or failed: until KEEP_LOADED later
@@ -410,8 +423,24 @@ class FoodPhotoReadings:
             self._end(reading, None, f"failed ({type(exc).__name__})", began)
         else:
             self._end(reading, items, "done", began)
+            if items:
+                self._tell(reading)
         self._last_asked = self._clock()
         return True
+
+    def _tell(self, reading: _Reading) -> None:
+        """The account hears its list is ready. Whatever goes wrong here
+        is logged by its type alone, and the reading stays done."""
+        if self.ready is None:
+            return
+        try:
+            self.ready(reading.user_id, reading.id)
+        except Exception as exc:
+            log.warning(
+                "food photo %s: its account was not told (%s)",
+                reading.id,
+                type(exc).__name__,
+            )
 
     def _memory_short(self) -> bool:
         """Whether loading the model now could leave the server without
@@ -540,6 +569,21 @@ def food_photo_routes() -> APIRouter:
     return router
 
 
+def list_ready_push(app: FastAPI) -> Ready:
+    """Tells an account its list is ready, as a push to its own phones
+    (push.py's food_list_ready). The reading's id tells one photo's event
+    from the next: each list is told once. Without install_push, nothing."""
+
+    def tell(user_id: int, reading_id: str) -> None:
+        pusher: Pusher | None = getattr(app.state, "pusher", None)
+        if pusher is not None:
+            pusher.notify(
+                PushEvent("food_list_ready", user_id, user_id, key=reading_id)
+            )
+
+    return tell
+
+
 def install_food_photos(
     app: FastAPI,
     routes_busy: Callable[[], bool] = lambda: False,
@@ -547,9 +591,13 @@ def install_food_photos(
     environ: Mapping[str, str] = os.environ,
 ) -> None:
     """The readings of the food photos; after install_accounts, which sets
-    the accounts and the errors. From the environment unless given; without
-    a model both addresses answer 503."""
-    app.state.food_photos = readings or readings_from_env(routes_busy, environ)
+    the accounts and the errors, and after install_push, whose pusher tells
+    a list is ready. From the environment unless given; without a model
+    both addresses answer 503."""
+    found = readings or readings_from_env(routes_busy, environ)
+    app.state.food_photos = found
+    if found is not None and found.ready is None:
+        found.ready = list_ready_push(app)
     if app.state.food_photos is None:
         log.info("Food photos off (%s not set)", MODEL_VARIABLE)
     app.include_router(food_photo_routes())

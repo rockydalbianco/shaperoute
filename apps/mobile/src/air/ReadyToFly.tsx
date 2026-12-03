@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
 
+import { EndSquare } from "../activities/EndHero";
 import { SwitchRow } from "../contest/EnterSwitch";
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { HeroCard } from "../ui/HeroCard";
 import { setLiveAtStart, useLiveAtStart } from "./liveAtStart";
 import { GPS_READY_M, type GpsState, gpsLine } from "./useGpsAccuracy";
 import { WindCard } from "./WindCard";
@@ -18,6 +20,10 @@ type Props = {
  * the GPS is now, and «Share live at start», always in sight before the
  * start as the user chose (ADR-0352 «precisazione»). Without an account no
  * switch: a link needs one.
+ *
+ * In the indigo of the air (TASK-523 part G4, ADR-0417): «Ready to fly»
+ * in a hero card with the paraglider's square, the dot of a ready GPS in
+ * the indigo; «Share live at start» under it, as it was.
  */
 export function ReadyToFly({ gps, signedIn }: Props) {
   const live = useLiveAtStart();
@@ -28,22 +34,32 @@ export function ReadyToFly({ gps, signedIn }: Props) {
   }
   return (
     <View style={styles.box} testID="ready-to-fly">
-      <Text style={styles.title} accessibilityRole="header">
-        {t("Ready to fly")}
-      </Text>
-      {line !== null && (
-        <View style={styles.gps}>
-          <View
-            style={[styles.dot, ready && styles.dotReady]}
-            importantForAccessibility="no"
+      <HeroCard colour={color.sport.air} testID="ready-to-fly-hero">
+        <View style={styles.head}>
+          <EndSquare
+            colour={color.sport.air}
+            activity="paragliding"
+            testID="ready-to-fly-square"
           />
-          <Text style={styles.line} testID="ready-gps">
-            {line}
+          <Text style={styles.title} accessibilityRole="header">
+            {t("Ready to fly")}
           </Text>
         </View>
-      )}
-      {/* Part H: the wind aloft, where the phone is. */}
-      {gps.kind === "fix" ? <WindCard /> : null}
+        {line !== null && (
+          <View style={styles.gps}>
+            <View
+              style={[styles.dot, ready && styles.dotReady]}
+              importantForAccessibility="no"
+              testID="ready-gps-dot"
+            />
+            <Text style={styles.line} testID="ready-gps">
+              {line}
+            </Text>
+          </View>
+        )}
+        {/* Part H: the wind aloft, where the phone is. */}
+        {gps.kind === "fix" ? <WindCard /> : null}
+      </HeroCard>
       {signedIn && (
         <>
           <SwitchRow
@@ -65,14 +81,17 @@ export function ReadyToFly({ gps, signedIn }: Props) {
 const styles = StyleSheet.create({
   box: {
     gap: space.sm,
-    padding: space.md,
-    borderRadius: radius.lg,
-    backgroundColor: color.surface,
+  },
+  head: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
   },
   title: {
+    flex: 1,
     color: color.text,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+    fontSize: fontSize.heading,
+    fontWeight: fontWeight.bold,
   },
   gps: {
     flexDirection: "row",
@@ -86,8 +105,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: color.textFaint,
   },
+  // Ready in the air's indigo (TASK-523 G4), no longer the route's yellow.
   dotReady: {
-    backgroundColor: color.accent,
+    backgroundColor: color.sport.air,
   },
   line: {
     flex: 1,

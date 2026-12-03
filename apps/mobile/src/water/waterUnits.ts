@@ -1,3 +1,5 @@
+import { MIN_PACE_M } from "../units/format";
+
 /**
  * Knots and nautical miles (TASK-533, ADR-0428): what a sailor reads. Pure:
  * metres and metres a second in, the numbers out; the units' names are the
@@ -36,6 +38,12 @@ export function knotsLabel(mps: number): string {
 /** The knots of a pace: `secondsPerKm` seconds for each kilometre. */
 export function knotsOfPace(secondsPerKm: number): number {
   return secondsPerKm > 0 ? knots(1000 / secondsPerKm) : 0;
+}
+
+/** "5.4 kn": the average speed of `metres` in `ms`; none for a way too
+ * short to tell, as a run's pace (`MIN_PACE_M`). */
+export function averageKnotsLabel(metres: number, ms: number): string | null {
+  return metres < MIN_PACE_M || ms <= 0 ? null : knotsLabel(metres / (ms / 1000));
 }
 
 /** "7.30": a distance in nautical miles without its unit; two decimals, as

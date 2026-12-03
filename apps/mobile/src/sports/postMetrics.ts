@@ -4,6 +4,8 @@ import {
   TRACKLESS_ACTIVITIES,
 } from "@shaperoute/shared-types";
 
+import { isWaterSport } from "../water/waterSport";
+
 /**
  * What the page of a post shows of an activity of each sport (TASK-410,
  * ADR-0340). `rate`: how fast it went, as a pace ("5:25 /km", per 500 m on
@@ -38,6 +40,9 @@ const BY_SPEED: ReadonlySet<RunActivity> = new Set([
   "paragliding",
 ]);
 
+/* Under sail and on a board (TASK-533 part B) a speed too, in knots where
+ * the sport has them (`inKnots`), and no climb: the sea has none. */
+
 /** The rows of the summary of an activity of `activity`; a run's when none. */
 export function postMetrics(activity: RunActivity | undefined): PostMetrics {
   // A workout at the gym has its time and its energy, no way nor pace.
@@ -60,9 +65,12 @@ export function postMetrics(activity: RunActivity | undefined): PostMetrics {
     (RECORD_ACTIVITIES as readonly string[]).includes(activity);
   return {
     distance: true,
-    rate: activity !== undefined && BY_SPEED.has(activity) ? "speed" : "pace",
+    rate:
+      activity !== undefined && (BY_SPEED.has(activity) || isWaterSport(activity))
+        ? "speed"
+        : "pace",
     splits: !water && !snow,
-    elevation: !water,
+    elevation: !water && !isWaterSport(activity),
     // A run's when none.
     cadence: activity === undefined || ON_FOOT.has(activity),
   };

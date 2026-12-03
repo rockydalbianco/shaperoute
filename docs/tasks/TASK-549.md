@@ -108,8 +108,8 @@ fonte libera.
 
 ## Domande all'utente (una alla volta)
 
-1. La mappa della stagione e le giornate, come nella bozza 1 — **chiesta
-   il 2026-12-03, in attesa**.
+1. La mappa della stagione e le giornate, come nella bozza 1 —
+   **risposta il 2026-12-03**.
 2. I loghi: A, B o C.
 3. Quali suggerimenti della scheda e della stagione entrano nella prima
    versione.
@@ -121,7 +121,13 @@ fonte libera.
 
 ## Scelte dell'utente
 
-Nessuna ancora.
+- 2026-12-03, domanda 1: «Sì, così». «Giornate» ha in cima la mappa «dove
+  hai sciato» (un segnaposto per stazione col numero di giornate e la riga
+  dei totali) e sotto tutte le giornate di sci, anche non pubblicate, con
+  stazione, neve, tempo, dislivello, discese, velocità massima e le
+  miniature delle foto; le viste elenco, mese e tutte le stazioni;
+  entrando in una giornata le foto in grande. I testi si approvano a parte
+  (domanda 6).
 
 ## Le parti
 
@@ -153,3 +159,4 @@ PR aperta li tocca.
 
 - 2026-12-03: richiesta dell'utente, lettura del codice, bozza in chat,
   domanda 1 chiesta. TASK-549 e ADR-0433 dal Coordinatore (fork 3).
+- 2026-12-03: domanda 1 «Sì, così»; chiesta la domanda 2 (i loghi).

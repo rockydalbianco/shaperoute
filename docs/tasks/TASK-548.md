@@ -1,13 +1,16 @@
 # TASK-548 — Lezioni di yoga online a pagamento, tenute da insegnanti dentro MuW
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-03 (solo prodotto e
-documenti, nessun codice); parte A (server) nella PR #1910 il 2026-12-03,
-da unire dal Coordinatore; B, C, D aspettano il suo via
+documenti, nessun codice); parte A (server) unita il 2026-12-03 (#1910),
+sul server dal passo 38 con zero insegnanti; parte B (contratto e app di
+chi prenota, spenta) nella PR __PR_B__ il 2026-12-04; C e D aspettano il
+via del Coordinatore
 **Fase**: 5 · **Filone**: Allenamento
-**Branch**: parte 0 `docs/TASK-548-part-0`, parte A
-`docs/TASK-548-part-a` (senza PR, nel giro dei documenti del
+**Branch**: documenti `docs/TASK-548-part-0`, `docs/TASK-548-part-a`,
+`docs/TASK-548-part-b` (senza PR, nel giro dei documenti del
 Coordinatore); codice della parte A `feat/TASK-548-a-yoga-classes-api`
-(#1910); poi una PR per parte
+(#1910), della parte B `feat/TASK-548-b-yoga-classes-app` (__PR_B__);
+poi una PR per parte
 **ADR**: ADR-0432 · numero del task e dell'ADR dal Coordinatore (fork 3)
 il 2026-12-03
 **Dipende da**: TASK-531 (Yoga e la sua modalità, ADR-0426: le parti B3 e
@@ -276,6 +279,63 @@ Resta: la merge (Coordinatore); il passo sul server con la migrazione
 `yoga_teachers.py on` è un passo a parte, col suo sì. Poi la parte B
 (contratto e app, dopo TASK-531 B4).
 
+## Parte B — il contratto e l'app di chi prenota (2026-12-04)
+
+Lista dei file approvata dal Coordinatore (fork 3) il 2026-12-03, così
+com'era; i 20 testi nuovi in cinque lingue approvati dall'utente il
+2026-12-04 (in francese «Classes» è «En direct», perché «Cours» è già
+«Courses»). PR __PR_B__, branch `feat/TASK-548-b-yoga-classes-app`, da
+`main` `2525cb19`; le traduzioni entrano dopo la #1920 (TASK-549 E), come
+chiesto dal Coordinatore.
+
+Cosa fa, tutto dietro `YOGA_CLASSES_ON = false`
+(`apps/mobile/src/yoga/classes/classesOn.ts`):
+
+- **Il contratto**: `packages/shared-types/src/yogaClasses.ts` (tipi e
+  limiti), quattro fixture, il loro test; `test_yoga_classes.py` le
+  ricontrolla con i corpi del server e confronta i limiti.
+- **«Classes»** fra «Courses» e «Poses» nel selettore di «Practice»:
+  «Live classes», la riga «18+», le lezioni a venire con «Free class»,
+  giorno e ora, «With {name}», durata · livello · lingua, i posti liberi o
+  «Class full», «Booked» se prenotata; «No classes yet» senza lezioni (e
+  senza account: gli endpoint vogliono il token).
+- **La pagina della lezione** (`ClassPage.tsx`): l'insegnante con foto e
+  due righe, la descrizione, i posti; «Book», poi «Booked» con «Cancel
+  booking» e «The link opens 15 minutes before the start»; da 15 minuti
+  prima «Join» apre la videochiamata col telefono; «This class was
+  cancelled»; le righe «MuW does not record it» e «18+».
+- **«Your class»** in «Today», sopra la pratica suggerita: la più vicina
+  fra le prenotate, con «Join» quando il link c'è.
+
+**Scelte tecniche, decise dall'agente su delega dell'utente** (aggiunta ad
+ADR-0432):
+
+1. **Una costante, non una variabile d'ambiente**: `YOGA_CLASSES_ON`
+   come `NUTRITION_ON`; spenta, «Practice» ha le sue tre parti e «Today»
+   non chiede niente al server.
+2. **Rileggere dopo ogni azione**: «Book» e «Cancel booking» rispondono
+   `204` senza corpo; la pagina rilegge la lezione (posti, stato, link) e
+   l'elenco o «Today» prendono la lezione riletta.
+3. **«Class full» dal `409`**: l'esito di `ask()` non porta lo stato HTTP;
+   il `409` si riconosce dalle sue parole («The class is full.»). Gli
+   altri `422` mostrano le parole del server, come le uscite di gruppo.
+4. **Solo `https://`**: la guardia dell'app rifiuta una lezione con un
+   link diverso; «Join» apre il link con `Linking.openURL`, nessun
+   browser dentro MuW.
+5. **«Your class»** è `booked[0]` di `/me/yoga-classes` (la più vicina,
+   anche annullata). Disdetta dalla pagina, sparisce da «Today» alla
+   chiusura, non sotto il dito.
+6. **La lezione dell'insegnante** (`mine`) non ha «Book»; il resto del
+   suo lato è la parte C.
+
+**Punto aperto per la parte D** (scelta di prodotto, da chiedere
+all'utente prima di accendere): senza account «Classes» dice solo «No
+classes yet». Una riga «accedi per vedere le lezioni» chiede un testo
+nuovo.
+
+Resta: la merge (Coordinatore); poi la parte C (il lato
+dell'insegnante, con i suoi 5 testi già tradotti) e la D (accensione).
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-548.md`, `docs/DECISIONS.md` (ADR-0432),
@@ -290,7 +350,22 @@ Parte A (codice, #1910): `services/api/migrations/0098_yoga_classes.sql`,
 `docs/TASK-548-part-a`: `docs/API.md`, `docs/DATABASE.md`,
 `docs/DECISIONS.md` (aggiunta ad ADR-0432), questo file.
 
-Parti B–E: liste provvisorie in «Ordine delle parti»; vanno al
+Parte B (codice, __PR_B__): nuovi
+`packages/shared-types/src/yogaClasses.ts`,
+`packages/shared-types/fixtures/yoga-class.json`, `yoga-classes.json`,
+`my-yoga-classes.json`, `yoga-teacher-me.json`,
+`packages/shared-types/test/yogaClasses.test.ts`,
+`apps/mobile/src/yoga/classes/classesOn.ts`, `classesApi.ts`,
+`ClassesList.tsx`, `ClassPage.tsx`, `YourClass.tsx` e i loro test;
+modificati `packages/shared-types/src/index.ts` (una riga),
+`apps/mobile/src/yoga/YogaPractice.tsx` e il suo test,
+`apps/mobile/src/yoga/YogaToday.tsx` e il suo test,
+`apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (15 testi),
+`services/api/tests/test_yoga_classes.py`. Documenti, su
+`docs/TASK-548-part-b`: `docs/API.md`, `docs/DECISIONS.md` (aggiunta ad
+ADR-0432), questo file.
+
+Parti C–E: liste provvisorie in «Ordine delle parti»; vanno al
 Coordinatore prima di qualsiasi codice.
 
 ## Fuori scope
@@ -312,5 +387,8 @@ Coordinatore prima di qualsiasi codice.
   #1910, spento finché nessun account è insegnante; 65 test verdi in
   locale. Restano merge, passo sul server e insegnanti accesi, ognuno col
   sì dell'utente.
+- **Parte B** (2026-12-04): contratto e app di chi prenota nella PR
+  __PR_B__, spenti dietro `YOGA_CLASSES_ON`; test dell'app, di
+  `shared-types` e del server verdi in locale. Resta la merge.
 
 *(il resto a fine task)*

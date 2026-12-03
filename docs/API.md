@@ -5601,8 +5601,18 @@ push, nessuna registrazione, nessuna lezione che si ripete. Il codice è in
 `yoga_classes.py`, il comando a mano in `yoga_teachers.py`, le tabelle
 nella migrazione `0098` (`DATABASE.md`). Tutti gli endpoint vogliono il
 token: senza, `401 not_signed_in`; senza database, `503
-accounts_unavailable`. Tipi in `shared-types` con la parte B: finché l'app
-non li chiama (prima della parte D) gli endpoint non servono a nessuno.
+accounts_unavailable`. Tipi in `shared-types` dalla parte B
+(`src/yogaClasses.ts`: `YogaClass`, `YogaClasses`, `MyYogaClasses`,
+`YogaTeacherMe`, `YogaClassBookings`, `YogaClassRequest`,
+`YogaClassChange`, e i limiti `YOGA_CLASS_*`), con le fixture
+`yoga-class.json`, `yoga-classes.json`, `my-yoga-classes.json`,
+`yoga-teacher-me.json`, ricontrollate da `test_yoga_classes.py`. L'app
+(`apps/mobile/src/yoga/classes/`) li chiama solo con `YOGA_CLASSES_ON`
+acceso, spento fino alla parte D: `GET /yoga-classes` per «Classes»,
+`GET /yoga-classes/{id}` all'apertura della lezione e dopo ogni «Book» o
+«Cancel booking» (i `204` non hanno corpo), `GET /me/yoga-classes` per
+«Your class» in «Today». Apre solo un `link` che comincia con
+`https://`; una lezione con un altro link è una risposta che non legge.
 
 | Endpoint | Cosa | Risposta |
 |---|---|---|

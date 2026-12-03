@@ -752,6 +752,19 @@ bloccata mentre si contano le prenotazioni, `409` a chi arriva secondo.
 nascondono lezione e persona. Nessun controllo dell'età (nessuna data di
 nascita). Dettagli in `tasks/TASK-548.md`, «Parte A».
 
+**Aggiunta, parte B (2026-12-04, deciso dall'agente su delega
+dell'utente)**: il contratto in `shared-types` e l'app di chi prenota,
+dietro la costante `YOGA_CLASSES_ON = false` (nessuna variabile
+d'ambiente). «Classes» entra nel selettore di «Practice» fra «Courses» e
+«Poses» solo con la costante accesa; «Your class» in «Today» è la più
+vicina fra le prenotate, anche annullata (lo si legge lì, senza push).
+Dopo «Book» e «Cancel booking» l'app rilegge la lezione (i `204` non hanno
+corpo); l'ultimo posto andato a un altro si riconosce dalle parole del
+`409` («The class is full.») e diventa «Class full». L'app apre solo un
+link `https://` con il telefono, nessun browser dentro MuW. Le fixture le
+ricontrolla `test_yoga_classes.py`, non `test_contract.py`. Dettagli in
+`tasks/TASK-548.md`, «Parte B».
+
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
 **Stato**: Attiva · 2026-12-02 · TASK-526 parte A. Deciso dall'agente su

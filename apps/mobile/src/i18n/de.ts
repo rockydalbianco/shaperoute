@@ -4453,4 +4453,28 @@ export const DE: Table = {
 
   // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)
   Yoga: "Yoga",
+
+  // src/yoga (TASK-531 part B3: the user's «Sì, approvo» of 2026-12-02 to the English texts,
+  // of 2026-12-03 to these translations, the levels' lines and the teachers' line)
+  Practice: "Praxis",
+  Practices: "Einheiten",
+  Courses: "Kurse",
+  Poses: "Haltungen",
+  Suggested: "Empfohlen",
+  "Last session": "Letzte Einheit",
+  Goals: "Ziele",
+  "Time of day": "Tageszeit",
+  Flexibility: "Beweglichkeit",
+  Strength: "Kraft",
+  Balancing: "Gleichgewicht",
+  Relax: "Entspannen",
+  Moderate: "Mittel",
+  Midday: "Mittags",
+  Evening: "Abends",
+  "{count} poses": "{count} Haltungen",
+  "No intense poses": "Keine intensiven Haltungen",
+  "Standing and balance": "Stehen und Gleichgewicht",
+  "Planks, Crow, Camel": "Bretter, Krähe, Kamel",
+  "Are you a yoga teacher? Write to us to hold paid online classes in MuW.":
+    "Du unterrichtest Yoga? Schreib uns, um bezahlte Online-Stunden in MuW zu geben.",
 };

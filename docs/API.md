@@ -4525,10 +4525,34 @@ identificativo della lettura, esito, **numero** di cibi, secondi di lettura
 e di fila. Mai la foto, i nomi dei cibi o l'account; di un errore
 imprevisto solo il tipo.
 
+**La notifica «Your food list is ready.»** (parte M3c, scelte dell'utente
+del 2026-12-03). Una lettura dura minuti: quando finisce `done` **con
+almeno un cibo**, l'API manda una push ai telefoni dell'account che ha
+mandato la foto, tipo `food_list_ready`.
+
+- **Solo push, mai nella campanella** (`notification_list.BELL_KINDS` non
+  la contiene) e mai nell'email delle notizie: la lista vive mezz'ora, una
+  riga che resta porterebbe a un `404`.
+- **Niente notifica** per una lista vuota (nella foto non c'è cibo) né per
+  una lettura `failed`: l'app lo dice quando si riapre il diario.
+- Il testo è fisso nelle cinque lingue («Your food list is ready.», «La
+  lista dei cibi è pronta.») e **non nomina mai i cibi**; `data` è solo
+  `{"kind": "food_list_ready"}`, senza l'`id` della lettura: quello che va
+  al telefono passa dai server di Expo, Apple e Google.
+- Segue l'interruttore «Push notifications» come ogni altra push; è in
+  `OWN_KINDS` (chi riceve è anche chi «ha agito»). La chiave dell'evento è
+  l'`id` della lettura: una lista, una push, anche con più foto nello
+  stesso giorno.
+- Se la push non parte (nessun telefono, Expo giù, un errore qualsiasi) la
+  lettura resta `done`; nel log solo il tipo dell'errore.
+- Nell'app la push toccata chiede «Nutrition» (`nutritionDoor.ts`): la
+  lista è nel diario del giorno, accanto alla sua foto.
+
 **Il codice:** `food_photos.py` (indirizzi, fila, freni, tipi: non in
-`schemas.py`), `shaperoute_ai/food_photo.py` (la domanda al modello e il
-controllo della risposta). Fuori da qui: l'app (M3), privacy e termini
-(M4), l'accensione (M5).
+`schemas.py`; `list_ready_push` per la notifica), `push.py` (il tipo e i
+testi), `shaperoute_ai/food_photo.py` (la domanda al modello e il
+controllo della risposta). Fuori da qui: privacy e termini (M4),
+l'accensione (M5).
 
 ### Flying sites (TASK-493 parte A, ADR-0400)
 

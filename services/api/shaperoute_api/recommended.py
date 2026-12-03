@@ -46,6 +46,12 @@ PREVIEW_DECIMALS = 5
 # What a route of a city file is drawn for when it does not say (TASK-441):
 # every route was a run before one could say.
 RUNNING = "running"
+# The shapes no list proposes any more (TASK-551, ADR-0434, the user's choice
+# of 2026-12-03): on real roads they rarely read. Their routes stay in the
+# city files, where a route's id is its place, so every id is the one of
+# before; they are found by id and left out of every list. The app has the
+# same names (apps/mobile/src/route/proposedShapes.ts).
+NOT_PROPOSED: frozenset[str] = frozenset({"fox_head", "medal", "bell"})
 EARTH_RADIUS_M = 6_371_008.8
 
 LatLon = tuple[float, float]
@@ -342,6 +348,10 @@ def listed(route: CatalogRoute, away: float) -> RecommendedRouteBody:
 class RecommendedCatalog:
     def __init__(self, routes: Iterable[CatalogRoute]) -> None:
         every = list(routes)
+        # The routes of a shape no longer proposed (NOT_PROPOSED): in no
+        # list, still opened by their id.
+        self.hidden = {r.id: r for r in every if r.shape in NOT_PROPOSED}
+        every = [r for r in every if r.id not in self.hidden]
         # The runs: what the catalogue was before a route could say its
         # activity, and what every reader that does not ask for another
         # still gets (the lists without `activity`, best_routes.py).
@@ -362,6 +372,7 @@ class RecommendedCatalog:
         return cls(routes)
 
     def __len__(self) -> int:
+        """The routes the lists can show: not the hidden ones."""
         return len(self.routes) + len(self.others)
 
     def of(self, activity: str) -> list[CatalogRoute]:
@@ -441,7 +452,11 @@ class RecommendedCatalog:
         )
 
     def get(self, route_id: str) -> RecommendedRouteDetailBody | None:
-        r = self.routes.get(route_id) or self.others.get(route_id)
+        r = (
+            self.routes.get(route_id)
+            or self.others.get(route_id)
+            or self.hidden.get(route_id)
+        )
         if r is None:
             return None
         return RecommendedRouteDetailBody(

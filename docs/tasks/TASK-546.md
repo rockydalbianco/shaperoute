@@ -1,13 +1,9 @@
 # TASK-546 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-03: l'utente ha detto «Sì,
-in quest'ordine» (A, poi B, poi il video con TASK-336). Parte A = PR #1886, in
-`main` il 2026-12-03 (`ab067112`; foto in `out/TASK-546/foto-a/`, testo
-«Pubblica nel Feed» approvato dall'utente). Parte B0 (testo privacy) =
-PR #1890, in `main` il 2026-12-03 (`772a51c6`); resta la copia del sito
-online (la chiede il Coordinatore all'utente). Parte B = PR #1900
-(`8c52f1d1`, CI verde, foto in `out/TASK-546/foto-b/`): pronta, la merge
-è del Coordinatore
+**Stato**: Done · 2026-12-03 · A = #1886 (`ab067112`), B0 privacy =
+#1890 (`772a51c6`, sito online lo stesso giorno), B = #1900 (merge
+automatica armata dal Coordinatore a `8c52f1d1`). Resta: l'OTA (lo
+pubblica il Coordinatore) e la prova sul telefono; il video è TASK-336
 **Fase**: 5 · **Filone**: corsia piccola, chiesto direttamente dall'utente
 (Coordinatore fork 3, 2026-12-03)
 **Branch**: parte 0 `docs/TASK-546-post-from-activities`; poi una PR per
@@ -62,7 +58,7 @@ una sessione sua (server, migrazione, testo privacy).
   sul telefono e mandate all'API mentre altri vedono il post (ADR-0170,
   `drawingsDoor.keepPhotoOf` + `choose`). Nessun video.
 
-## La proposta (in attesa del sì dell'utente)
+## La proposta (approvata dall'utente il 2026-12-03)
 
 ### Parte A — «Post to Feed» da «My activities» (solo app)
 
@@ -178,18 +174,18 @@ sito copiato online.
 
 ## Criteri di accettazione
 
-- [ ] Da una riga di «My activities» e dalla scheda aperta si arriva al
+- [x] Da una riga di «My activities» e dalla scheda aperta si arriva al
       modulo del post con una voce che dice «Post to Feed» quando
       l'attività non è nel Feed, «Edit post» quando lo è.
-- [ ] Un'attività pubblicata così compare nel Feed come una pubblicata da
+- [x] Un'attività pubblicata così compare nel Feed come una pubblicata da
       «Already recorded».
-- [ ] Dall'editor, «Post to Feed» mette il Poster o la Foto con la traccia
+- [x] Dall'editor, «Post to Feed» mette il Poster o la Foto con la traccia
       fra le foto del post; su un'attività non ancora nel Feed chiede
       prima chi la vede.
-- [ ] Il pulsante non c'è su una corsa non salvata, sui post degli altri,
+- [x] Il pulsante non c'è su una corsa non salvata, sui post degli altri,
       sui formati «Sticker» e «Video».
-- [ ] Test deterministici per ogni caso sopra; `tsc` ed `eslint` verdi.
-- [ ] Testi confermati dall'utente sulle foto del simulatore.
+- [x] Test deterministici per ogni caso sopra; `tsc` ed `eslint` verdi.
+- [x] Testi confermati dall'utente sulle foto del simulatore.
 
 ## Fuori scope
 
@@ -199,4 +195,13 @@ sito copiato online.
 
 ## Esito
 
-—
+Fatto il 2026-12-03, solo app, nessun passo sul server. «Post to Feed»
+(«Pubblica nel Feed») sulla scheda dell'attività aperta e nel «…» della
+riga in lista, «Edit post» quando l'attività è già nel Feed; nell'editor
+di condivisione il secondo pulsante mette il Poster o la Foto al primo
+posto del post, e su un'attività non ancora nel Feed apre il modulo per
+scegliere chi la vede. Testo privacy nuovo nelle cinque lingue, online
+dal 3 dicembre 2026. Foto: `out/TASK-546/foto-a/` e `out/TASK-546/foto-b/`
+nel checkout principale. Non verificato su un telefono vero: dopo l'OTA.
+Il video nel Feed non è fatto: TASK-336 / ADR-0292, da riaprire in una
+sessione sua.

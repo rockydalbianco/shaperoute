@@ -46,7 +46,15 @@ from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal, get_args
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
 from psycopg import Connection
 from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
@@ -387,6 +395,21 @@ def _photo(jpeg: Any, small: bool) -> str | None:
     if small:
         return SMALL_PHOTOS.of(data)
     return base64.b64encode(data).decode("ascii")
+
+
+# A group's small photo at an address of its own, as a member's picture
+# (avatars.py): a new photo has a new address, so a phone reads each once
+# and keeps it a day, never in a shared cache (TASK-543, ADR-0429).
+GROUP_PHOTO_CACHE = "private, max-age=86400"
+NO_GROUP_PHOTO = "This group has no photo here."
+
+
+def group_photo_url(group_id: UUID, updated_at: datetime | None) -> str | None:
+    """Where the small photo of the group is read, with its version; None
+    without one."""
+    if updated_at is None:
+        return None
+    return f"/groups/{group_id}/photo?v={(updated_at - EPOCH) // MICROSECOND}"
 
 
 def card_of(row: DictRow) -> GroupBody:
@@ -914,6 +937,21 @@ class Groups:
             )
             return detail_of(self._seen(conn, user_id, group_id))
 
+    def small_photo(self, viewer_id: int, group_id: UUID) -> bytes | None:
+        """The small square photo of the group as a JPEG, to who sees the
+        group (seen_sql); None without one, as for a group it does not see
+        or one that is not there."""
+        with self.database.connect() as conn:
+            row = conn.execute(
+                "SELECT ph.jpeg FROM groups g"
+                " JOIN group_photos ph ON ph.group_id = g.id"
+                f" WHERE g.id = %(id)s AND {seen_sql('%(viewer)s')}",
+                {"id": group_id, "viewer": viewer_id},
+            ).fetchone()
+        if row is None:
+            return None
+        return base64.b64decode(SMALL_PHOTOS.of(bytes(row["jpeg"])))
+
     def remove_photo(self, user_id: int, group_id: UUID) -> None:
         with self.database.connect() as conn:
             self._admin(conn, user_id, group_id)
@@ -1262,6 +1300,20 @@ def group_routes() -> APIRouter:
                 429, "too_many_requests", TOO_MANY_PHOTOS, math.ceil(wait)
             )
         return groups.put_photo(user.id, group_id, decode_image(body.image))
+
+    # A plain def: the first reading of a photo reduces it, in a thread.
+    @router.get(
+        "/groups/{group_id}/photo",
+        response_class=Response,
+        responses={200: {"content": {"image/jpeg": {}}}, 404: {"model": ErrorBody}},
+    )
+    def photo(group_id: UUID, groups: Them, user: User) -> Response:
+        jpeg = groups.small_photo(user.id, group_id)
+        if jpeg is None:
+            raise HTTPException(404, NO_GROUP_PHOTO)
+        return Response(
+            jpeg, media_type="image/jpeg", headers={"Cache-Control": GROUP_PHOTO_CACHE}
+        )
 
     @router.delete("/groups/{group_id}", status_code=204, responses=NOT_FOUND)
     def delete(group_id: UUID, groups: Them, user: User) -> Response:

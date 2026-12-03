@@ -4,16 +4,29 @@ import {
   type GroupMember,
   type Person,
 } from "@shaperoute/shared-types";
-import { type ReactNode, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Text, View } from "react-native";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
 import { t } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
-import { color } from "../theme/tokens";
+import { color, space } from "../theme/tokens";
 import { fetchGroupMembers, removeGroupMember, setGroupRole } from "./groupsApi";
-import { GroupSubPage, LineButton, PersonLine, subStyles } from "./GroupSubPage";
+import {
+  GroupSubPage,
+  LineButton,
+  PersonLine,
+  subStyles,
+  useListBottom,
+} from "./GroupSubPage";
 import { groupProblem, roleLabel } from "./groupText";
 
 type Props = {
@@ -53,7 +66,10 @@ export function GroupMembers({
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // One more page at a time, from the button or the end of the list.
+  const loadingMore = useRef(false);
   const options = { fetchFn, key: apiKey };
+  const listBottom = useListBottom();
   const admin = group.me === "admin";
   const coadmin = group.me === "coadmin";
 
@@ -84,9 +100,16 @@ export function GroupMembers({
   }, [account, apiKey, apiUrl, asked, fetchFn, group.id, token]);
 
   async function more() {
-    if (apiUrl === null || token === null || listed === null || listed.next === null) {
+    if (
+      apiUrl === null ||
+      token === null ||
+      listed === null ||
+      listed.next === null ||
+      loadingMore.current
+    ) {
       return;
     }
+    loadingMore.current = true;
     const outcome = await fetchGroupMembers(
       apiUrl,
       token,
@@ -94,6 +117,7 @@ export function GroupMembers({
       listed.next,
       options,
     );
+    loadingMore.current = false;
     if (outcome.kind === "ok") {
       setListed({
         members: [...listed.members, ...outcome.value.members],
@@ -222,44 +246,64 @@ export function GroupMembers({
     return null;
   }
 
+  // Up to 300 lines (TASK-537, O13): drawn as they are seen.
   return (
-    <GroupSubPage title={t("Members")} onBack={onBack} testID="group-members">
-      {listed === null && problem === null && (
-        <ActivityIndicator color={color.textMuted} />
-      )}
-      {problem !== null && (
-        <Text style={subStyles.problem} accessibilityRole="alert">
-          {problem}
-        </Text>
-      )}
-      {listed?.members.map((member) => {
-        const own = actions(member);
-        return (
-          <PersonRows
-            key={member.public_id}
-            member={member}
-            open={open === member.public_id}
-            onToggle={
-              own === null
-                ? null
-                : () =>
-                    setOpen((was) =>
-                      was === member.public_id ? null : member.public_id,
-                    )
-            }
-            onOpen={onOpenProfile}
-          >
-            {own}
-          </PersonRows>
-        );
-      })}
-      {listed !== null && listed.next !== null && (
-        <LineButton
-          label={t("More")}
-          onPress={() => void more()}
-          testID="members-more"
-        />
-      )}
+    <GroupSubPage
+      title={t("Members")}
+      onBack={onBack}
+      testID="group-members"
+      scrolls={false}
+    >
+      <FlatList
+        data={listed?.members ?? []}
+        keyExtractor={(member) => member.public_id}
+        extraData={{ open, busy, coadmins }}
+        contentContainerStyle={listBottom}
+        keyboardShouldPersistTaps="handled"
+        onEndReached={() => void more()}
+        onEndReachedThreshold={0.5}
+        ListHeaderComponent={
+          <>
+            {listed === null && problem === null && (
+              <ActivityIndicator color={color.textMuted} />
+            )}
+            {problem !== null && (
+              <Text style={subStyles.problem} accessibilityRole="alert">
+                {problem}
+              </Text>
+            )}
+          </>
+        }
+        renderItem={({ item: member }) => {
+          const own = actions(member);
+          return (
+            <PersonRows
+              member={member}
+              open={open === member.public_id}
+              onToggle={
+                own === null
+                  ? null
+                  : () =>
+                      setOpen((was) =>
+                        was === member.public_id ? null : member.public_id,
+                      )
+              }
+              onOpen={onOpenProfile}
+            >
+              {own}
+            </PersonRows>
+          );
+        }}
+        ListFooterComponent={
+          listed !== null && listed.next !== null ? (
+            <LineButton
+              label={t("More")}
+              onPress={() => void more()}
+              testID="members-more"
+            />
+          ) : null
+        }
+      />
     </GroupSubPage>
   );
 }
@@ -279,7 +323,7 @@ function PersonRows({
   children: ReactNode;
 }) {
   return (
-    <>
+    <View style={styles.rows}>
       <PersonLine person={member} note={roleLabel(member.role)} onOpen={onOpen}>
         {onToggle !== null && (
           <LineButton
@@ -291,6 +335,13 @@ function PersonRows({
         )}
       </PersonLine>
       {open && <View style={subStyles.actions}>{children}</View>}
-    </>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  // A line and what may be done to it: as the lines of a page apart.
+  rows: {
+    gap: space.md,
+  },
+});

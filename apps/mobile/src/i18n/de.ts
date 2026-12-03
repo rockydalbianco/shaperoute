@@ -4204,6 +4204,42 @@ export const DE: Table = {
   "Back to MuW's recipe": "Zurück zu MuWs Rezept",
   "Cook step by step": "Schritt für Schritt kochen",
   "Step {step} of {steps}": "Schritt {step} von {steps}",
+  // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
+  "Add from a photo": "Aus einem Foto hinzufügen",
+  "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
+    "Wähle ein Foto deiner Mahlzeit. Es geht an den Server von MuW, wo ein Modell die Lebensmittel und Gramm darauf vorschlägt; der Server löscht es gleich danach. Das Foto bleibt auf deinem Handy, neben der Mahlzeit.",
+  "10 photos a day.": "10 Fotos pro Tag.",
+  "Log in to add food from a photo.":
+    "Melde dich an, um Lebensmittel aus einem Foto hinzuzufügen.",
+  "Reading your photo…": "Dein Foto wird gelesen…",
+  "This usually takes a minute or two. You can keep using MuW: the list will be here when it's ready.":
+    "Das dauert meist ein bis zwei Minuten. Du kannst MuW weiter benutzen: Die Liste wartet hier, sobald sie fertig ist.",
+  "Your photo has been read.": "Dein Foto wurde gelesen.",
+  "Check the list": "Liste prüfen",
+  "This list expired before you opened it. Try again, or search for the food.":
+    "Diese Liste ist abgelaufen, bevor du sie geöffnet hast. Versuche es erneut oder suche das Lebensmittel.",
+  "From your photo": "Aus deinem Foto",
+  "An estimate from a photo: foods and grams can be wrong. Check them before you add.":
+    "Eine Schätzung aus einem Foto: Lebensmittel und Gramm können falsch sein. Prüfe sie, bevor du sie hinzufügst.",
+  "Don't rely on it for allergies: a photo can't show every ingredient.":
+    "Verlass dich bei Allergien nicht darauf: Ein Foto zeigt nicht jede Zutat.",
+  "«{word}» is not in the list.": "«{word}» ist nicht in der Liste.",
+  "Change food": "Lebensmittel ändern",
+  "Add a food": "Lebensmittel hinzufügen",
+  "Total (est.)": "Gesamt (gesch.)",
+  "No food found in this photo. Search for it instead.":
+    "Auf diesem Foto wurde kein Lebensmittel gefunden. Suche es stattdessen.",
+  "The photo could not be read. Try again, or search for the food.":
+    "Das Foto konnte nicht gelesen werden. Versuche es erneut oder suche das Lebensmittel.",
+  "You've used today's 10 photos. Search for the food instead.":
+    "Du hast die 10 Fotos von heute verbraucht. Suche das Lebensmittel stattdessen.",
+  "Search for a food": "Lebensmittel suchen",
+  "Photo of this meal": "Foto dieser Mahlzeit",
+  "Foods added from a photo are suggested by an AI model on MuW's server: it proposes foods from the list and grams, and it can be wrong. The calories are worked out by the app from the food list, as for any other food.":
+    "Aus einem Foto hinzugefügte Lebensmittel schlägt ein KI-Modell auf dem Server von MuW vor: Es nennt Lebensmittel aus der Liste und Gramm und kann sich irren. Die Kalorien berechnet die App aus der Lebensmittelliste, wie bei jedem anderen Lebensmittel.",
+  "Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts, and a photo you add food from goes to MuW's server, which deletes it after reading it.":
+    "Diese Seite siehst nur du. Was du hier einträgst, bleibt auf deinem Handy; ein Barcode, den du suchst, geht an Open Food Facts, und ein Foto, aus dem du Lebensmittel hinzufügst, geht an den Server von MuW, der es nach dem Lesen löscht.",
+
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "Zeit zum Wiegen",
   "Last time: {date}, {weight}": "Letztes Mal: {date}, {weight}",

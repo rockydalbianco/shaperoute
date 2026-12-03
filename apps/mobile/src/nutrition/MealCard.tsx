@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
@@ -55,6 +56,8 @@ type Props = {
   onAdd: () => void;
   /** A portion touched: its grams can be changed, or it can be removed. */
   onPortion: (index: number) => void;
+  /** Under the portions: what «Add from a photo» leaves here (part M). */
+  children?: ReactNode;
 };
 
 /**
@@ -63,7 +66,14 @@ type Props = {
  * name, and «Add food». Calories are written as the rest of the text, not
  * in a colour of their own: no number here is good or bad.
  */
-export function MealCard({ meal, portions, language, onAdd, onPortion }: Props) {
+export function MealCard({
+  meal,
+  portions,
+  language,
+  onAdd,
+  onPortion,
+  children,
+}: Props) {
   const title = mealTitle(meal);
   return (
     <View style={styles.card} testID={`meal-${meal}`}>
@@ -106,6 +116,7 @@ export function MealCard({ meal, portions, language, onAdd, onPortion }: Props) 
           </Cascade>
         );
       })}
+      {children}
       <Hairline />
       <Tap
         style={styles.add}

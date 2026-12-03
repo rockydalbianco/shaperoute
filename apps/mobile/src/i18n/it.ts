@@ -89,6 +89,16 @@ export const IT: Table = {
   "Back to the list": "Torna all'elenco",
   "Edit post": "Modifica post",
 
+  // src/activities/ActivityPost.tsx (TASK-546)
+  "Post to Feed": "Pubblica nel Feed",
+
+  // src/share/SharePost.tsx («Post to Feed» in the editor, TASK-546 part B)
+  "Added to your post.": "Aggiunta al tuo post.",
+  "Your post has {count} photos already. Remove one first.":
+    "Il tuo post ha già {count} foto. Prima togline una.",
+  "Could not add it to your post. Try again.":
+    "Non è stato possibile aggiungerla al tuo post. Riprova.",
+
   // src/activities/activitiesDoor.ts
   "Sign up or log in to keep your runs and share them as drawings.":
     "Iscriviti o accedi per tenere le tue corse e condividerle come disegni.",
@@ -1096,6 +1106,8 @@ export const IT: Table = {
   "Strava is still reading this run.": "Strava sta ancora leggendo questa corsa.",
   "Check again": "Controlla di nuovo",
   "Send to Strava": "Invia a Strava",
+  "Strava takes no pictures from other apps: make your poster with «Share», keep it in Photos and add it there.":
+    "Strava non accetta immagini da altre app: crea il tuo poster con «Condividi», tienilo in Foto e aggiungilo lì.",
 
   // src/strava/StravaParts.tsx
   "Opening Strava…": "Apro Strava…",
@@ -4021,6 +4033,13 @@ export const IT: Table = {
   "Delete {name}? Its members, requests and invites go with it. This can't be undone.":
     "Eliminare {name}? Membri, richieste e inviti se ne vanno con lui. Non si può annullare.",
   "Leave {name}?": "Uscire da {name}?",
+  "See all activity": "Vedi tutta l'attività",
+  "Before you leave, make another member the admin.":
+    "Prima di uscire, nomina admin un altro membro.",
+  "Choose admin": "Scegli l'admin",
+  "You're the only member: leaving deletes {name}. This can't be undone.":
+    "Sei l'unico membro: uscendo elimini {name}. Non si può annullare.",
+  "Leave and delete": "Esci ed elimina",
   Groups: "Gruppi",
   "Withdraw the request": "Ritira la richiesta",
   "Accept invite": "Accetta l'invito",
@@ -4172,6 +4191,41 @@ export const IT: Table = {
   "Back to MuW's recipe": "Torna alla ricetta di MuW",
   "Cook step by step": "Cucina passo per passo",
   "Step {step} of {steps}": "Passo {step} di {steps}",
+  // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
+  "Add from a photo": "Aggiungi da una foto",
+  "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
+    "Scegli una foto del tuo pasto. Va al server di MuW, dove un modello propone i cibi e i grammi che vede; il server la cancella subito dopo. La foto resta sul tuo telefono, accanto al pasto.",
+  "10 photos a day.": "10 foto al giorno.",
+  "Log in to add food from a photo.": "Accedi per aggiungere cibo da una foto.",
+  "Reading your photo…": "Leggo la tua foto…",
+  "This usually takes a minute or two. You can keep using MuW: the list will be here when it's ready.":
+    "Di solito ci vogliono uno o due minuti. Puoi continuare a usare MuW: la lista ti aspetta qui quando è pronta.",
+  "Your photo has been read.": "La tua foto è stata letta.",
+  "Check the list": "Controlla la lista",
+  "This list expired before you opened it. Try again, or search for the food.":
+    "Questa lista è scaduta prima che tu la aprissi. Riprova, o cerca il cibo.",
+  "From your photo": "Dalla tua foto",
+  "An estimate from a photo: foods and grams can be wrong. Check them before you add.":
+    "Una stima da una foto: cibi e grammi possono essere sbagliati. Controllali prima di aggiungere.",
+  "Don't rely on it for allergies: a photo can't show every ingredient.":
+    "Non fidarti per le allergie: una foto non mostra ogni ingrediente.",
+  "«{word}» is not in the list.": "«{word}» non è nell'elenco.",
+  "Change food": "Cambia cibo",
+  "Add a food": "Aggiungi un cibo",
+  "Total (est.)": "Totale (stima)",
+  "No food found in this photo. Search for it instead.":
+    "Nessun cibo trovato in questa foto. Cercalo a mano.",
+  "The photo could not be read. Try again, or search for the food.":
+    "Non è stato possibile leggere la foto. Riprova, o cerca il cibo.",
+  "You've used today's 10 photos. Search for the food instead.":
+    "Hai usato le 10 foto di oggi. Cerca il cibo a mano.",
+  "Search for a food": "Cerca un cibo",
+  "Photo of this meal": "Foto di questo pasto",
+  "Foods added from a photo are suggested by an AI model on MuW's server: it proposes foods from the list and grams, and it can be wrong. The calories are worked out by the app from the food list, as for any other food.":
+    "I cibi aggiunti da una foto sono proposti da un modello di AI sul server di MuW: propone cibi dell'elenco e grammi, e può sbagliare. Le calorie le calcola l'app dall'elenco dei cibi, come per ogni altro cibo.",
+  "Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts, and a photo you add food from goes to MuW's server, which deletes it after reading it.":
+    "Questa pagina la vedi solo tu. Quello che scrivi qui resta sul tuo telefono; un codice a barre che cerchi va a Open Food Facts, e una foto da cui aggiungi cibo va al server di MuW, che la cancella dopo averla letta.",
+
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "È ora di pesarti",
   "Last time: {date}, {weight}": "L'ultima volta: {date}, {weight}",
@@ -4243,7 +4297,8 @@ export const IT: Table = {
   "Weather: {temperature}, wind {speed}": "Meteo: {temperature}, vento {speed}",
   // src/air/ (TASK-479 part H: the wind aloft; approved by the user on 2026-11-26)
   "Wind aloft": "Vento in quota",
-  "Wind aloft not available": "Vento in quota non disponibile",
+  // TASK-534 part A (U8): under «Wind aloft», only «Not available»
+  "Not available": "Non disponibile",
   "{source} · run of {time}": "{source} · corsa delle {time}",
   // src/groups/ExploreGroups.tsx (TASK-495 part D: the groups at the end of Explore)
   "GROUPS NEAR YOU": "GRUPPI VICINO A TE",
@@ -4358,4 +4413,45 @@ export const IT: Table = {
   Windsurf: "Windsurf",
   Kitesurf: "Kitesurf",
   Surf: "Surf",
+
+  // src/water/WaterLive.tsx, WaterEnd.tsx, outNotice.ts (TASK-533 part B, approved by the user on 2026-12-02)
+  Waves: "Onde",
+  "Longest wave": "Onda più lunga",
+  "Time in the water": "Tempo in acqua",
+  "Before you go out": "Prima di uscire",
+  "Waves are counted from your GPS track: an estimate. Keep your phone on you, in a waterproof case.":
+    "Le onde sono contate dalla traccia GPS: è una stima. Tieni il telefono addosso, in una custodia stagna.",
+  "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
+    "MuW registra la tua uscita e mostra il vento previsto: non ti dice se uscire. Vai con la tua attrezzatura, la tua esperienza e il tuo giudizio, e controlla le condizioni prima di partire.",
+
+  // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
+  "Your outing": "La tua uscita",
+  "White: your track.": "Bianco: la tua traccia.",
+
+  // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)
+  Yoga: "Yoga",
+
+  // src/yoga (TASK-531 part B3: the user's «Sì, approvo» of 2026-12-02 to the English texts,
+  // of 2026-12-03 to these translations, the levels' lines and the teachers' line)
+  Practice: "Pratica",
+  Practices: "Pratiche",
+  Courses: "Corsi",
+  Poses: "Posizioni",
+  Suggested: "Consigliata",
+  "Last session": "Ultima sessione",
+  Goals: "Obiettivi",
+  "Time of day": "Momento della giornata",
+  Flexibility: "Flessibilità",
+  Strength: "Forza",
+  Balancing: "Equilibrio",
+  Relax: "Relax",
+  Moderate: "Moderato",
+  Midday: "Mezzogiorno",
+  Evening: "Sera",
+  "{count} poses": "{count} posizioni",
+  "No intense poses": "Niente posizioni intense",
+  "Standing and balance": "In piedi e in equilibrio",
+  "Planks, Crow, Camel": "Plank, Corvo, Cammello",
+  "Are you a yoga teacher? Write to us to hold paid online classes in MuW.":
+    "Insegni yoga? Scrivici per tenere lezioni online a pagamento su MuW.",
 };

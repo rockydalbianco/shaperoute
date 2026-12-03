@@ -21,7 +21,11 @@ contest_clock.py): a new one opened, its last days, its results; three a
 group's (TASK-495, groups.py): a request to join, a request accepted, an
 invite, the group deleted; and a message in a group's chat, to its
 members (TASK-495 part E, group_chat.py), never in the bell nor in the
-email of the day. Each to one recipient, and only when:
+email of the day; and the list of a food photo ready (TASK-489 part M,
+food_photos.py), to the account that sent the photo, a push only (the
+user's choice of 2026-12-03): its list lives half an hour, so the bell
+would keep a line with nothing behind it. Each to one recipient, and only
+when:
 
 - the recipient has «Push notifications» on (users.notify_push);
 - the recipient is not the one who acted, but for OWN_KINDS;
@@ -124,11 +128,13 @@ Kind = Literal[
     "group_invite",
     "group_deleted",
     "group_message",
+    "food_list_ready",
 ]
 # The events of what one did oneself, or of nobody's doing: told to
 # oneself too (the shape game, TASK-296; the contest won, TASK-299; the
 # reminder of a group run, to its organiser too, TASK-309; the monthly
-# challenges, TASK-343, where the one told is also the "actor").
+# challenges, TASK-343, where the one told is also the "actor"; the list
+# of one's own food photo, TASK-489 part M).
 OWN_KINDS: frozenset[str] = frozenset(
     {
         "shape_unlocked",
@@ -142,6 +148,7 @@ OWN_KINDS: frozenset[str] = frozenset(
         "contest_results",
         "group_run_soon",
         "gear_limit",
+        "food_list_ready",
     }
 )
 
@@ -654,6 +661,16 @@ TEXTS: dict[str, dict[str, str]] = {
         language: "{name}" + (" : " if language == "fr" else ": ") + "🔴 {text}"
         for language in ("en", "de", "it", "es", "fr")
     },
+    # The list of a food photo (TASK-489 part M): never the foods, which
+    # would pass through Expo's, Apple's and Google's servers. Approved by
+    # the user 2026-12-03.
+    "food_list_ready": {
+        "en": "Your food list is ready.",
+        "de": "Deine Lebensmittelliste ist fertig.",
+        "it": "La lista dei cibi è pronta.",
+        "es": "Tu lista de alimentos está lista.",
+        "fr": "Ta liste d'aliments est prête.",
+    },
 }
 
 
@@ -702,6 +719,10 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
         return {"kind": event.kind, "group_id": str(event.group_id)}
     if event.kind == "group_deleted":
         # The group is gone: nothing to open, not even who deleted it.
+        return {"kind": event.kind}
+    if event.kind == "food_list_ready":
+        # The list waits in the diary of the app: no person, and no id of
+        # a reading the server forgets in half an hour.
         return {"kind": event.kind}
     if event.planned_live_id is not None:
         return {
@@ -797,6 +818,25 @@ class Pusher:
                 self.run(lambda: self._send(messages))
         except Exception:
             log.exception("push: %s not notified", event.kind)
+
+    def notify_all(self, events: Sequence[PushEvent]) -> None:
+        """The events of one write, each as notify does, in their order and
+        in one task where the network part runs: the request answers
+        without waiting for its recipients, up to a group's MAX_MEMBERS
+        (TASK-543, ADR-0429). Called after the write. Never raises."""
+        kept = tuple(events)
+        if not kept:
+            return
+        try:
+            assert self.run is not None
+            self.run(lambda: self._notify_each(kept))
+        except Exception:
+            log.exception("push: %d event(s) not notified", len(kept))
+
+    def _notify_each(self, events: Sequence[PushEvent]) -> None:
+        # notify never raises: one event that fails stops none of the others.
+        for event in events:
+            self.notify(event)
 
     def _tell(self, event: PushEvent) -> None:
         """The listeners, each on its own: one that fails stops neither the

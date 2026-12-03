@@ -1,13 +1,22 @@
 import * as Location from "expo-location";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { AppState, type AppStateStatus } from "react-native";
 
 import { t } from "../i18n";
+import { OnScreenContext } from "../ui/backLayers";
 
 /**
  * How good the GPS is before take-off (TASK-305 part R5b, «Ready to fly»):
  * the phone's own reading of its error, in metres, while the flight's
  * «Draw» is on screen. The position goes nowhere: only its error is shown.
+ *
+ * Only while someone can see it (TASK-534 part A, O3): «Draw» on screen,
+ * not a tab out of sight that stays built, and the app in front. A high
+ * accuracy every 2 s is enough to show the error.
  */
+
+/** How often the error is read, ms. */
+export const GPS_EVERY_MS = 2000;
 
 /** Up to this error the GPS is ready for a flight's numbers. */
 export const GPS_READY_M = 10;
@@ -21,8 +30,8 @@ export type WatchAccuracy = (
   onAccuracy: (metres: number) => void,
 ) => Promise<(() => void) | null>;
 
-/** The phone's GPS at its best, once a second, without asking again for a
- * permission «Draw» has asked for already. */
+/** The phone's GPS, every 2 s, without asking again for a permission
+ * «Draw» has asked for already. */
 export const watchAccuracy: WatchAccuracy = async (onAccuracy) => {
   try {
     const permission = await Location.getForegroundPermissionsAsync();
@@ -31,8 +40,8 @@ export const watchAccuracy: WatchAccuracy = async (onAccuracy) => {
     }
     const subscription = await Location.watchPositionAsync(
       {
-        accuracy: Location.Accuracy.BestForNavigation,
-        timeInterval: 1000,
+        accuracy: Location.Accuracy.High,
+        timeInterval: GPS_EVERY_MS,
         distanceInterval: 0,
       },
       (location) => {
@@ -48,12 +57,26 @@ export const watchAccuracy: WatchAccuracy = async (onAccuracy) => {
   }
 };
 
-/** The GPS while `on`, stopped as soon as it is not. */
+function watchApp(onChange: () => void): () => void {
+  const watching = AppState.addEventListener("change", onChange);
+  return () => watching.remove();
+}
+
+function appState(): AppStateStatus | null {
+  return AppState.currentState;
+}
+
+/** The GPS while `on`, its page on screen and the app in front; stopped as
+ * soon as one of them is not. */
 export function useGpsAccuracy(
-  on: boolean,
+  asked: boolean,
   watch: WatchAccuracy = watchAccuracy,
 ): GpsState {
   const [state, setState] = useState<GpsState>({ kind: "waiting" });
+  const onScreen = useContext(OnScreenContext);
+  const app = useSyncExternalStore(watchApp, appState, appState);
+  // As `useRunSeen`: «inactive» is the step before the background.
+  const on = asked && onScreen && app !== "background" && app !== "inactive";
 
   useEffect(() => {
     if (!on) {

@@ -1,0 +1,48 @@
+{
+  "resort_id": "6a0f3b1c",
+  "covered": true,
+  "lines": [
+    {
+      "id": 40118273,
+      "kind": "lift",
+      "type": "gondola",
+      "name": "Andalo - Doss Pelà",
+      "area": false,
+      "points": [
+        [46.16577, 11.00402],
+        [46.16012, 11.01535],
+        [46.15466, 11.02618]
+      ],
+      "done": true
+    },
+    {
+      "id": 40118290,
+      "kind": "piste",
+      "type": "intermediate",
+      "name": "Olimpionica 3",
+      "area": false,
+      "points": [
+        [46.15466, 11.02618],
+        [46.15802, 11.01944],
+        [46.16233, 11.01106],
+        [46.16577, 11.00402]
+      ],
+      "done": false
+    },
+    {
+      "id": 211903577,
+      "kind": "piste",
+      "type": "easy",
+      "name": null,
+      "area": true,
+      "points": [
+        [46.1551, 11.0255],
+        [46.1553, 11.0272],
+        [46.1541, 11.0274],
+        [46.1539, 11.0257],
+        [46.1551, 11.0255]
+      ],
+      "done": false
+    }
+  ]
+}

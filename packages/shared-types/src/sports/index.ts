@@ -26,6 +26,7 @@ import { WALKING } from "./walking.ts";
 import { WHEELCHAIR } from "./wheelchair.ts";
 import { WINDSURFING } from "./windsurfing.ts";
 import { XC_SKIING } from "./xc_skiing.ts";
+import { YOGA } from "./yoga.ts";
 
 export {
   activitiesOf,
@@ -56,6 +57,7 @@ export {
   WHEELCHAIR,
   WINDSURFING,
   XC_SKIING,
+  YOGA,
 };
 
 export const PLANNED_SPORTS = [
@@ -82,4 +84,4 @@ export const RECORDED_SPORTS = [
   KITESURFING,
   SURFING,
 ] as const;
-export const TRACKLESS_SPORTS = [GYM, STRETCHING] as const;
+export const TRACKLESS_SPORTS = [GYM, STRETCHING, YOGA] as const;

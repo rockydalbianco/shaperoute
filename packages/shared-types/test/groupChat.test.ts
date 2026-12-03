@@ -11,6 +11,7 @@ import unreadExample from "../fixtures/conversations-unread.json" with { type: "
 import {
   GROUP_MESSAGE_MAX_LENGTH,
   MESSAGE_MAX_LENGTH,
+  READS_GROUP_CHAT_PHOTO_URLS,
   REPORT_KINDS,
   type ConversationsUnread,
   type GroupChats,
@@ -77,4 +78,25 @@ test("the dot of «Messages» counts the group chats too", () => {
   assert.equal(typeof unread.groups, "number");
   const before: ConversationsUnread = { unread: 1, requests: 0 };
   assert.equal(before.groups ?? 0, 0);
+});
+
+test("the pictures have their addresses too (TASK-543)", () => {
+  assert.equal(READS_GROUP_CHAT_PHOTO_URLS, "photo_urls");
+  const read: GroupMessagesPage = {
+    ...page,
+    role: role(page.role),
+    messages: page.messages.map(one),
+    attachments: { ...page.attachments, kinds: ["photo"] },
+  };
+  assert.match(read.group.photo_url ?? "", /^\/groups\/[0-9a-f-]+\/photo\?v=\d+$/);
+  for (const one of read.messages) {
+    assert.equal(one.sender.photo, null);
+    assert.match(one.sender.photo_url ?? "", /^\/users\/[0-9a-f-]+\/photo\?v=\d+$/);
+  }
+  // An API of before sends neither: the types take a message without them.
+  const before: GroupMessage = {
+    ...one(message),
+    sender: { public_id: "p", username: "ada", photo: null },
+  };
+  assert.equal(before.sender.photo_url, undefined);
 });

@@ -26,6 +26,7 @@ import {
   afterGroupPage,
   mayDelete,
   mergedGroup,
+  readWaitMs,
   showsSender,
 } from "./groupChatReading";
 
@@ -173,4 +174,11 @@ test("«Messages» reads the group chats again when a chat over it closes", asyn
   await act(async () => closeGroupChat());
   await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
   expect(result.current).toEqual(chats.chats);
+});
+
+test("a «read» goes at once, then at most once in its time (TASK-537)", () => {
+  expect(readWaitMs(null, 10_000, 5_000)).toBe(0);
+  expect(readWaitMs(10_000, 11_000, 5_000)).toBe(4_000);
+  expect(readWaitMs(10_000, 15_000, 5_000)).toBe(0);
+  expect(readWaitMs(10_000, 20_000, 5_000)).toBe(0);
 });

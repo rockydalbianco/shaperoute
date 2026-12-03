@@ -30,9 +30,12 @@ MAX_GRAMS = 1500
 MAX_NAME_CHARS = 40
 # Eight short rows of JSON; this only stops a runaway answer.
 MAX_ANSWER_TOKENS = 300
-# Ollama keeps the model in memory for good: reading it from disk again
-# would add its seconds to minutes of reading (ADR-0397, note 11).
-KEEP_LOADED = -1
+# Ollama lets the model go this many seconds after an answer. Loaded it
+# holds 3.4 GiB, and on the server that left 666 MB with no swap (measured
+# on 2026-12-03, docs/AI.md): kept for good, it would be the API or the
+# database that runs out. A photo next in the line finds it still there;
+# one that comes later pays for reading it from disk again.
+KEEP_LOADED = 30
 # Asking Ollama what a model can do is quick: it reads no weights.
 SHOW_TIMEOUT_S = 30.0
 # A model that "thinks" spends the whole answer reasoning aloud and never gets

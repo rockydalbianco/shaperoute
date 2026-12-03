@@ -6,6 +6,7 @@ import { monthGrid } from "../gym/GymCalendar";
 import { monthLabel } from "../gym/Leaderboard";
 import { t, tPlural } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
+import { inkOnFilled } from "../route/DrawKinds";
 import {
   color,
   fontSize,
@@ -41,13 +42,16 @@ type Props = {
 /**
  * «Your flights» under «Record your flight» (TASK-305 part R5b): the month
  * with the days flown marked, and how many flights and how long. A touch
- * opens the calendar of TASK-462 on the flights.
+ * opens the calendar of TASK-462 on the flights. The days flown in the
+ * indigo of the air (TASK-523 part G4, ADR-0417), their number in the ink
+ * that reads best on it.
  */
 export function FlightsMonth({ calendar, onOpen }: Props) {
   const flown = new Set(calendar.days.map((day) => day.day));
   const line = flightsLine(calendar.count, calendar.duration_s);
   const title = t("Your flights");
   const month = monthLabel(calendar.month);
+  const flownInk = { color: inkOnFilled(color.sport.air) };
   return (
     <Pressable
       style={({ pressed }) => [styles.box, pressed && styles.pressed]}
@@ -77,7 +81,12 @@ export function FlightsMonth({ calendar, onOpen }: Props) {
                     style={[styles.day, flown.has(day) && styles.flown]}
                     testID={flown.has(day) ? `flown-${day}` : undefined}
                   >
-                    <Text style={[styles.dayText, flown.has(day) && styles.flownText]}>
+                    <Text
+                      style={[
+                        styles.dayText,
+                        flown.has(day) && [styles.flownText, flownInk],
+                      ]}
+                    >
                       {day}
                     </Text>
                   </View>
@@ -147,9 +156,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  // The days flown in the yellow of «Record your flight».
+  // The days flown in the indigo of the air (TASK-523 G4), no longer the
+  // yellow of «Record your flight».
   flown: {
-    backgroundColor: color.accent,
+    backgroundColor: color.sport.air,
   },
   dayText: {
     color: color.textMuted,
@@ -157,7 +167,6 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   flownText: {
-    color: color.onAccent,
     fontWeight: fontWeight.bold,
   },
   foot: {

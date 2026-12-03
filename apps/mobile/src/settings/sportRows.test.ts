@@ -61,6 +61,8 @@ it("shows the rows of before, in their order", () => {
     },
     // A stretching session (TASK-475 part B), on since part C.
     { id: "stretch", emoji: "🧘", name: "Stretching", ready: true },
+    // A yoga session (TASK-531 part B2), «Soon» until turned on.
+    { id: "yoga", emoji: "🙏", name: "Yoga", ready: false },
   ]);
   // Only the rows that say it carry «Record only».
   expect(
@@ -105,6 +107,8 @@ it("asks and saves the activities of before", () => {
     "running",
     // A stretching session asks no route: a run, never shown (TASK-475).
     "running",
+    // Nor does a yoga session (TASK-531).
+    "running",
   ]);
   expect(every.map(runActivityOf)).toEqual([
     "walking",
@@ -130,6 +134,8 @@ it("asks and saves the activities of before", () => {
     "paragliding",
     // Saved as a stretching session, without a track (TASK-475).
     "stretching",
+    // And as a yoga session (TASK-531).
+    "yoga",
   ]);
   for (const sport of every) {
     expect(ACTIVITIES).toContain(activityOf(sport));

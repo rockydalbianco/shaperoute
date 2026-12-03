@@ -21,8 +21,12 @@ import { Tap } from "../ui/Tap";
 import { BarcodeStep } from "./BarcodeStep";
 import { foodNameIn, foodTableIn } from "./foodNames";
 import { type Food, kcalOf, searchFoods } from "./foods";
+import type { LocalDay } from "./localDay";
 import { kcalLabel } from "./MealCard";
 import { OwnFoodForm } from "./OwnFoodForm";
+import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
+import { FoodPhotoStep } from "./photo/FoodPhotoStep";
+import { FoodPhotoLink } from "./photo/FoodPhotoLink";
 import { GRAMS, type Meal, type Portion, portionOf } from "./plan";
 
 // In English; shown with t() in the app's language.
@@ -104,6 +108,12 @@ type Props = {
   onClose: () => void;
   /** The fake fetch of the tests, for a product looked up by its barcode. */
   fetchFn?: typeof fetch;
+  /**
+   * «Add from a photo» (part M): given by the diary alone, for the meal of
+   * a day. `first` opens the sheet on that step; `onLogIn` is where the
+   * app has the account, for who has none.
+   */
+  photo?: { day: LocalDay; first?: boolean; onLogIn?: () => void };
 };
 
 /**
@@ -126,7 +136,8 @@ type Step =
   | { at: "search" }
   | { at: "grams"; food: Food }
   | { at: "own"; food: Food | null; barcode?: string }
-  | { at: "barcode" };
+  | { at: "barcode" }
+  | { at: "photo" };
 
 function Body({
   meal,
@@ -138,12 +149,30 @@ function Body({
   onRemove,
   onClose,
   fetchFn,
+  photo,
 }: Props) {
+  const withPhoto = FOOD_PHOTO_ON && photo !== undefined && !portion;
   const [query, setQuery] = useState("");
   const [step, setStep] = useState<Step>(
-    portion ? { at: "grams", food: portion.food } : { at: "search" },
+    portion
+      ? { at: "grams", food: portion.food }
+      : withPhoto && photo.first === true
+        ? { at: "photo" }
+        : { at: "search" },
   );
   const [grams, setGrams] = useState(portion ? String(portion.grams) : "");
+
+  if (step.at === "photo" && photo !== undefined) {
+    return (
+      <FoodPhotoStep
+        day={photo.day}
+        meal={meal}
+        onLogIn={photo.onLogIn}
+        onSent={onClose}
+        onSearch={() => setStep({ at: "search" })}
+      />
+    );
+  }
 
   if (step.at === "barcode") {
     return (
@@ -281,6 +310,13 @@ function Body({
         accessibilityLabel={t("Search food")}
         testID="add-food-search"
       />
+      {/* While nothing is typed: who types is looking for a food by name. */}
+      {withPhoto && query === "" && (
+        <FoodPhotoLink
+          onPress={() => setStep({ at: "photo" })}
+          testID="add-food-photo"
+        />
+      )}
       <ScrollView
         style={styles.results}
         keyboardShouldPersistTaps="handled"

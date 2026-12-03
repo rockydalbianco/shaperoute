@@ -9,7 +9,8 @@ import type { ImageSourcePropType } from "react-native";
  * for MuW on Lucide's grid, as Lucide has none (the user's choice,
  * 2026-11-28). The sources are in `out/TASK-510/icons/`. The water sports
  * (TASK-533): Lucide's sailboat; windsurf, kitesurf and surfboard drawn the
- * same way, sources in `out/TASK-533/icons/`.
+ * same way, sources in `out/TASK-533/icons/`. Yoga (TASK-531): a seated
+ * figure drawn the same way, source in `out/yoga-corsi/icons/`.
  *
  * The profiles' `emoji` stays for plain text: the watch, a post's lines,
  * a group's sports.
@@ -37,6 +38,7 @@ export const SPORT_ICONS: Record<RunActivity, ImageSourcePropType> = {
   gym: require("../../assets/ui/sports/dumbbell.png"),
   paragliding: require("../../assets/ui/sports/paraglider.png"),
   stretching: require("../../assets/ui/sports/person-standing.png"),
+  yoga: require("../../assets/ui/sports/yoga.png"),
 };
 
 /** A swim in a pool (TASK-400): the ladder, not the open water's waves. */

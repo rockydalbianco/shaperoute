@@ -1,4 +1,4 @@
-import { type Shape, SHAPES } from "@shaperoute/shared-types";
+import type { Shape } from "@shaperoute/shared-types";
 import { useEffect, useRef } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -13,6 +13,7 @@ import {
 } from "../theme/tokens";
 import { useTourPart } from "../tour/tourParts";
 import { TOUR_PART } from "../tour/tourSteps";
+import { proposedWith } from "./proposedShapes";
 import { ShapeGlyph } from "./ShapeGlyph";
 import { shapeName } from "./shapeWords";
 
@@ -51,7 +52,7 @@ export function ShapeTiles({ chosen, onPick }: Props) {
         contentContainerStyle={styles.row}
         testID="shape-tiles"
       >
-        {SHAPES.map((shape) => {
+        {proposedWith(chosen).map((shape) => {
           const selected = shape === chosen;
           return (
             <Pressable

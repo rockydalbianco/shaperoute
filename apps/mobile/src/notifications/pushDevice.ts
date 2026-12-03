@@ -3,6 +3,8 @@ import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
+import { askedGroup } from "../groups/groupDoor";
+
 /**
  * The phone's side of push notifications (TASK-262, ADR-0226): its
  * permission, its Expo push token, the notifications touched. Everything
@@ -106,12 +108,22 @@ const QUIET_WHILE_OPEN: readonly string[] = [
   "run_directions",
 ];
 
-/** Whether a notification arriving with the app open is shown. */
+/** Whether a notification arriving with the app open is shown. A message
+ * of the group whose chat is on screen is not: it is there already
+ * (TASK-537, O14). */
 export function shownWhileOpen(data: unknown): boolean {
-  const kind: unknown =
-    typeof data === "object" && data !== null
-      ? (data as Record<string, unknown>).kind
-      : undefined;
+  const fields: Record<string, unknown> =
+    typeof data === "object" && data !== null ? (data as Record<string, unknown>) : {};
+  const kind = fields.kind;
+  const open = askedGroup();
+  if (
+    kind === "group_message" &&
+    open !== null &&
+    open.chat !== undefined &&
+    fields.group_id === open.id
+  ) {
+    return false;
+  }
   return typeof kind !== "string" || !QUIET_WHILE_OPEN.includes(kind);
 }
 

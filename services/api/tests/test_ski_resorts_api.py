@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from route_engine.network import FileSource
 from test_personal_bests import (
     FAST_HASHER,
+    FIXTURES,
     WallClock,
     database,  # noqa: F401  (the fixture of the bests' tests)
 )
@@ -31,10 +32,11 @@ from shaperoute_api.ski_resorts import (
     MAX_FOUND,
     Resort,
     delete_missing,
+    fold,
     resorts_named,
     save_resorts,
 )
-from shaperoute_api.ski_resorts_api import install_ski_resorts
+from shaperoute_api.ski_resorts_api import SkiResortWeatherBody, install_ski_resorts
 
 AREAS = Path(__file__).parent / "fixtures" / "ski" / "ski_areas.geojson"
 NOW = datetime(2026, 11, 6, 12, 0, tzinfo=UTC)
@@ -274,6 +276,17 @@ def test_the_weather_at_the_base_and_at_the_top(
             "symbol": "cloudy",
             "precipitation_mm": 0.0,
         }
+        # The days, from today on the resort's clock (TASK-549 part B).
+        days = weather["days"]
+        assert [d["day"] for d in days] == ["2026-11-06", "2026-11-07", "2026-11-08"]
+        assert set(days[0]) == {
+            "day",
+            "low_c",
+            "high_c",
+            "symbol",
+            "precipitation_mm",
+            "fresh_snow_cm",
+        }
     # Asked again: from what was kept, MET Norway is not asked.
     assert client.get("/ski-resorts/aaa1/weather").status_code == 200
     assert len(met.asked) == 2
@@ -300,3 +313,62 @@ def test_no_resort_404_and_no_weather_503(database: Database) -> None:  # noqa: 
     assert down.json()["error"]["message"] == (
         "The weather is not available now; try again later."
     )
+
+
+def test_the_weather_example_is_the_body() -> None:
+    example = json.loads((FIXTURES / "ski-resort-weather.json").read_text("utf-8"))
+    body = SkiResortWeatherBody.model_validate(example)
+    assert body.top is not None
+    assert len(body.base.days) == len(body.top.days) == 7
+    assert body.model_dump(mode="json") == example
+
+
+# --- TASK-549 part C: the search without accents, word by word ---
+
+
+def test_a_name_folded_without_accents_and_signs() -> None:
+    assert fold("Sölden") == "solden"
+    assert fold("Tignes - Val d'Isère") == "tignes val d isere"
+    assert fold("  Les Trois  Vallées ") == "les trois vallees"
+    assert fold("Straße Ærø Łódź") == "strasse aero lodz"
+    assert fold("100% Snow_Park") == "100 snow park"
+    assert fold("国家高山滑雪中心") == "国家高山滑雪中心"
+    assert fold("ﬁ" * 200) == "fi" * 120
+
+
+def test_found_without_accents_and_by_words_in_any_order(
+    database: Database,  # noqa: F811
+) -> None:
+    named = [
+        replace(_resorts()[0], id=f"n{n}", name=name, lifts=10 - n)
+        for n, name in enumerate(
+            [
+                "Sölden",
+                "Tignes - Val d'Isère",
+                "Campiglio Dolomiti di Brenta",
+                "Les Trois Vallées",
+            ]
+        )
+    ]
+    with database.connect() as conn:
+        save_resorts(conn, named, NOW)
+
+        def ids(text: str) -> list[str]:
+            return [r.id for r in resorts_named(conn, text, 10)]
+
+        assert ids("solden") == ["n0"]
+        assert ids("SÖLDEN") == ["n0"]
+        assert ids("val d isere") == ["n1"]
+        assert ids("Val d'Isere") == ["n1"]
+        assert ids("campiglio brenta") == ["n2"]
+        assert ids("brenta campiglio") == ["n2"]
+        assert ids("trois vallees") == ["n3"]
+        # Each word starts a word of the name: «enta» is inside one, not at
+        # its start, and the name does not hold it as written either.
+        assert ids("campiglio enta") == []
+        # The names that start with it first, then the most lifts.
+        assert ids("t") == ["n1", "n2", "n3"]
+        # A resort not imported again since 0099: as before, by its name.
+        conn.execute("UPDATE ski_resorts SET name_folded = '' WHERE id = 'n0'")
+        assert ids("solden") == []
+        assert ids("Söl") == ["n0"]

@@ -3,6 +3,7 @@ import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Drawing, DrawingsPage, Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import { StyleSheet } from "react-native";
 
 import type { AccountOutcome } from "../api/accounts";
 import {
@@ -11,6 +12,7 @@ import {
   useDrawingsDoor,
 } from "../social/drawingsDoor";
 import { FollowsContext } from "../social/followsDoor";
+import { color } from "../theme/tokens";
 import { PAGES_PER_ASK, SkiDaysPage, skiDaysOf } from "./SkiDaysPage";
 
 jest.mock(
@@ -166,4 +168,27 @@ test("without an account: «Log in», and nothing asked", async () => {
   expect(screen.getByText("Log in to see your days.")).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("ski-days-log-in"));
   expect(onLogIn).toHaveBeenCalledTimes(1);
+});
+
+// TASK-523 part G5 (ADR-0417): the days in one card, as a group of
+// «Settings», each row with the sign of skiing in an ice-blue square.
+
+test("the days in one card, a square of the snow on each row", async () => {
+  const pageOf = jest.fn(async () => ok([sella, badia], null));
+  await render(wrap(<SkiDaysPage onLogIn={jest.fn()} />, pageOf));
+  await settle();
+  const card = screen.getByTestId("ski-days-card");
+  for (const id of ["d1", "d2"]) {
+    expect(card).toContainElement(screen.getByTestId(`ski-day-${id}`));
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId(`ski-day-${id}-square`, { includeHiddenElements: true })
+          .props.style,
+      ),
+    ).toMatchObject({ backgroundColor: color.sport.snow });
+  }
+  // The rows have no face of their own: the card's shows through.
+  expect(
+    StyleSheet.flatten(screen.getByTestId("ski-day-d1").props.style),
+  ).toMatchObject({ backgroundColor: "transparent" });
 });

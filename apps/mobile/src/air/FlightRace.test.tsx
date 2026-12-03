@@ -7,13 +7,15 @@
  */
 import type { FeedPost, LatLon } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Alert } from "react-native";
+import { Alert, StyleSheet } from "react-native";
 
 import { shownPost } from "../feed/feedPosts";
 import { summaryRows } from "../feed/postSections";
 import { translate } from "../i18n/translate";
 import type { FreeRun } from "../navigation/freeRun";
 import { addFix, emptyTrack, type Track } from "../navigation/trackRecorder";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { FlightFinishCard } from "./FlightFinishCard";
 import { FlightLive } from "./FlightLive";
 import { postSplit, postSplitLine, splitLine } from "./flightSplit";
@@ -108,6 +110,53 @@ test("a flight alone ends as before, without the split", async () => {
     />,
   );
   expect(screen.queryByTestId("flight-split")).toBeNull();
+});
+
+test("the end of a race in the air's indigo, the ring of the time in the air (TASK-523 G4)", async () => {
+  await render(
+    <FlightFinishCard
+      run={ended(race(1800, 600))}
+      activity="paragliding"
+      onDone={jest.fn()}
+    />,
+  );
+  const hidden = { includeHiddenElements: true };
+  expect(
+    StyleSheet.flatten(screen.getByTestId("flight-hero").props.style),
+  ).toMatchObject({ backgroundColor: tintOver(color.sport.air, color.surface) });
+  // 30 min on foot, 10 in the air: a quarter of the time.
+  expect(screen.getByLabelText("In the air: 25%")).toBeOnTheScreen();
+  expect(screen.getByLabelText(/^Distance: \d\.\d\d km$/)).toBeOnTheScreen();
+  // On foot a neutral square, in the air one of the indigo.
+  expect(
+    StyleSheet.flatten(
+      screen.getByTestId("flight-split-foot-square", hidden).props.style,
+    ),
+  ).toMatchObject({ backgroundColor: color.surfaceRaised });
+  expect(
+    StyleSheet.flatten(
+      screen.getByTestId("flight-split-air-square", hidden).props.style,
+    ),
+  ).toMatchObject({ backgroundColor: color.sport.air });
+  // «Flight analysis» a row with its square, read by its name.
+  expect(screen.getByRole("button", { name: "Flight analysis" })).toBeOnTheScreen();
+  expect(
+    StyleSheet.flatten(
+      screen.getByTestId("flight-analysis-square", hidden).props.style,
+    ),
+  ).toMatchObject({ backgroundColor: color.sport.air });
+});
+
+test("a flight alone has the hero without a ring", async () => {
+  await render(
+    <FlightFinishCard
+      run={ended(race(0, 600))}
+      activity="paragliding"
+      onDone={jest.fn()}
+    />,
+  );
+  expect(screen.getByTestId("flight-hero")).toBeOnTheScreen();
+  expect(screen.queryByTestId("flight-hero-ring")).toBeNull();
 });
 
 test("on foot: the part's numbers and «On foot | In the air»; a touch corrects it", async () => {

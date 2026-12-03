@@ -16,6 +16,7 @@ import { type Lifts, splitAtLifts } from "../activities/snowLifts";
 import { type AirLeg, splitAtAir } from "../air/flightLegs";
 import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
+import { useMapCovered } from "../navigation/mapCovered";
 import { usePocketOn } from "../navigation/pocketOn";
 import { cumulative } from "../navigation/progress";
 import { useRunBehind } from "../navigation/runBehind";
@@ -367,7 +368,7 @@ export function MapView({
   // (TASK-224), nor the run on the map (TASK-496): the page is told nothing
   // of the track, the runner, the compass and the progress until the screen
   // is back, and then once how things are.
-  const pocket = usePocketOn();
+  const pocket = [usePocketOn(), useMapCovered()].includes(true);
 
   const fail = (reason: string) => {
     setLoading(false);

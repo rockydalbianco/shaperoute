@@ -667,7 +667,15 @@ lasciando le righe d'indice.
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
 - ADR-0428, precisazione B (TASK-533) — I quattro sport d'acqua nell'app: Salute (`sailing` 38 / 58, gli altri tre `surfingSports` 45 / 72), energia dal Compendium 2024 (vela 3,0 · windsurf e kitesurf 5,0 · surf 3,0 MET), numeri della card come una bici e nodi dallo sport registrato, velocità massima tenuta 10 s (3 s nel surf), onde dalla traccia (≥ 3 m/s per ≥ 4 s e ≥ 15 m, pause ≤ 2 s dentro), emoji e segni scelti dall'agente · 2026-12-03 · Proposta
+- ADR-0156, precisazione (TASK-547) — La firma su Strava porta l'indirizzo di MuW («Drawn with MuW · https://getmuw.app»), la riga del poster anche in «My activities», i file GPX si chiamano `muw-…`; il vecchio nome resta solo dove nessuno lo vede · 2026-12-03 · Attiva
+- ADR-0429 — Gruppi lato server (TASK-543): nella chat del gruppo le foto anche come indirizzo (`photo_url`), il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads`; `GET /groups/{id}/photo`; i push dei gruppi in un solo compito del pool con `Pusher.notify_all`; la pulizia della campanella al più ogni 10 minuti; `faces = people[:3]` e `may_cancel` nel dettaglio dell'uscita · 2026-12-03 · Attiva
+- ADR-0430 — Decolli (TASK-544): il punto di decollo dei voli salvato in `runs.takeoff_point` con un indice parziale (migrazione `0097`, backfill dall'utente col passo del Coordinatore), lo storico che non scarica più le tracce, l'indice sull'espressione per il riquadro della mappa, l'app che aspetta 300 ms; nessuna differenza per l'utente · 2026-12-03 · Attiva
 - ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor (TASK-546): «Edit post» si chiama «Post to Feed» finché nessun altro vede l'attività, anche nel «…» della riga in lista; l'editor di condivisione mette il Poster o la Foto con la traccia fra le foto del post, al primo posto, senza API nuove; il video resta a TASK-336 · 2026-12-03 · Attiva
+- ADR-0432 — Lezioni di yoga online tenute da insegnanti (TASK-548): dal vivo, a gruppi o a uno, sul link di videochiamata dell'insegnante, mai registrate, solo maggiorenni; insegnanti su invito approvati dall'utente; tutto si paga con l'acquisto in-app, incassa MuW e l'80 % di quello che arriva va all'insegnante; niente si vende prima della società: prima le lezioni di prova gratuite, «Classes» nel selettore di «Practice» · 2026-12-03 · Proposta
+- ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
+- ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
+- ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
 
 ## Voci nuove
 
@@ -713,9 +721,6 @@ dicembre 2026, sito copiato online lo stesso giorno). TASK-538 (che tocca
 l'editor) si adegua se arriva dopo. La riga dell'editor in UI.md sta per
 ora in «My activities»: «Il post da condividere» è riscritto da
 `docs/TASK-529-closing`, ancora da unire.
-- ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
-
-## Voci nuove
 
 ## ADR-0435 — Il volo che non consuma: la mappa ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo
 
@@ -762,9 +767,6 @@ mappa della corsa.
 tre voli, anche 3 h da 10 800 fix); i numeri dello schermo si aggiornano a
 ogni fix invece che a ogni fix e a ogni tick. Nessuna dipendenza, nessun
 server: arriva con un OTA.
-- ADR-0429 — Gruppi lato server (TASK-543): nella chat del gruppo le foto anche come indirizzo (`photo_url`), il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads`; `GET /groups/{id}/photo`; i push dei gruppi in un solo compito del pool con `Pusher.notify_all`; la pulizia della campanella al più ogni 10 minuti; `faces = people[:3]` e `may_cancel` nel dettaglio dell'uscita · 2026-12-03 · Attiva
-
-## Voci nuove
 
 ## ADR-0429 — Gruppi lato server: foto per indirizzo nella chat, push fuori dalla richiesta, dettaglio dell'uscita più leggero
 
@@ -860,9 +862,6 @@ crescono di due indirizzi corti. Le righe della campanella e i push dei
 gruppi arrivano qualche millisecondo dopo la risposta, non prima. Le foto
 fuori dalla chat (card e dettaglio del gruppo, membri, card delle uscite)
 restano in base64: stesso modello, un task a sé se serve.
-- ADR-0156, precisazione (TASK-547) — La firma su Strava porta l'indirizzo di MuW («Drawn with MuW · https://getmuw.app»), la riga del poster anche in «My activities», i file GPX si chiamano `muw-…`; il vecchio nome resta solo dove nessuno lo vede · 2026-12-03 · Attiva
-
-## Voci nuove
 
 ## ADR-0156, precisazione (TASK-547) — La firma su Strava con l'indirizzo di MuW, la riga del poster, i file `muw-`
 
@@ -924,9 +923,6 @@ dei file GPX.
 - Dell'utente, su `strava.com/settings/api`: nome e icona dell'app Strava
   (quelli che Strava mostra quando si autorizza), e la revisione per
   collegare più di un atleta (`tasks/TASK-187.md`).
-- ADR-0430 — Decolli (TASK-544): il punto di decollo dei voli salvato in `runs.takeoff_point` con un indice parziale (migrazione `0097`, backfill dall'utente col passo del Coordinatore), lo storico che non scarica più le tracce, l'indice sull'espressione per il riquadro della mappa, l'app che aspetta 300 ms; nessuna differenza per l'utente · 2026-12-03 · Attiva
-
-## Voci nuove
 
 ## ADR-0430 — Decolli: il punto di decollo salvato con un indice parziale, lo storico senza leggere le tracce, la mappa che aspetta 300 ms
 
@@ -975,9 +971,6 @@ database.
 **Conseguenze**: una migrazione (`0097`), un passo server col backfill (o
 due), un OTA per la parte C; nessun testo, nessuna riga di privacy,
 nessuna dipendenza; `schemas.py` e `flying_sites.py` non si toccano.
-- ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
-
-## Voci nuove
 
 ## ADR-0433 — Lo sci: la stagione sulla mappa, le giornate con numeri e foto, la scheda della stazione, voto e après-ski
 
@@ -1042,9 +1035,6 @@ dell'utente; una riga nella privacy prima della condivisione; la
 classificazione d'età sugli store da dichiarare di nuovo (riferimenti
 all'alcol), passo dell'utente; «solo ad alcuni amici» è un task a parte,
 perché riguarda tutti i post.
-- ADR-0432 — Lezioni di yoga online tenute da insegnanti (TASK-548): dal vivo, a gruppi o a uno, sul link di videochiamata dell'insegnante, mai registrate, solo maggiorenni; insegnanti su invito approvati dall'utente; tutto si paga con l'acquisto in-app, incassa MuW e l'80 % di quello che arriva va all'insegnante; niente si vende prima della società: prima le lezioni di prova gratuite, «Classes» nel selettore di «Practice» · 2026-12-03 · Proposta
-
-## Voci nuove
 
 ## ADR-0432 — Lezioni di yoga online tenute da insegnanti: dal vivo, pagate in-app, gratis finché non c'è la società
 
@@ -1127,9 +1117,6 @@ bloccata mentre si contano le prenotazioni, `409` a chi arriva secondo.
 `403` a chi non è insegnante, `404` sulla lezione di un altro; i blocchi
 nascondono lezione e persona. Nessun controllo dell'età (nessuna data di
 nascita). Dettagli in `tasks/TASK-548.md`, «Parte A».
-- ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
-
-## Voci nuove
 
 ## ADR-0434 — Volpe, medaglia e campana non si propongono più, ma restano nel motore
 
@@ -1171,9 +1158,6 @@ file della città (`recommended.py`, `parse_city`).
 togliere le 82 rotte dai file del catalogo (sposta gli id di quelle che
 vengono dopo nello stesso file); togliere le tre forme anche alla parola
 scritta e all'AI (l'utente ha scelto di lasciarle).
-- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-
-## Voci nuove
 
 ## ADR-0436 — Gli sport di campo: calcio, calcetto, basket, golf, tennis e padel, registrati con la partita
 

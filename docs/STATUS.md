@@ -84,12 +84,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
-- **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parti 0 e A in
-  `main` (#1819, #1873). Parte B in quattro PR: B1 il server (#1881,
-  `0096` sul server dal passo 36) e B2 contratto e registro, Yoga «Soon»
-  (#1885, OTA 31) in `main`, resta la prova sul telefono; B3 la modalità,
-  in una sessione sua; B4 l'accensione. C e D aspettano. File: lista di
-  B3 nel task file · `tasks/TASK-531.md`
+- **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parti 0, A e B
+  in `main` (B1 #1881, B2 #1885, B in #1914, OTA 33), resta la prova sul
+  telefono. Parte C avviata il 2026-12-04 (parte 0: lista dei file al
+  Coordinatore, testi approvati dall'utente); D aspetta. File: lista di C
+  nel task file · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
   #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto
@@ -104,8 +103,24 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-548 — Lezioni di yoga online tenute da insegnanti** · ADR-0432;
   parte 0 chiusa il 2026-12-03: dal vivo sul link dell'insegnante, pagate
   in-app (80 % all'insegnante), niente vendita prima della società; prima
-  le lezioni di prova gratuite (parti A–D), poi il pagamento (E). Nessun
-  codice: aspetta il via del Coordinatore. File: — · `tasks/TASK-548.md`
+  le lezioni di prova gratuite (parti A–D), poi il pagamento (E). Parte A
+  (server) nella PR #1910, la unisce il Coordinatore; B, C, D aspettano il
+  suo via. File: — · `tasks/TASK-548.md`
+- **TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf, tennis,
+  padel** · ADR-0436; richiesta dell'utente del 2026-12-04. Parte 0 in
+  corso, una scelta alla volta (1–6 e 1 bis fatte); poi le parti A–H, la
+  lista dei file al Coordinatore prima di ognuna. File: — ·
+  `tasks/TASK-552.md`
+- **TASK-540 — Coerenza dell'interfaccia** (gruppo G della scansione del
+  2026-12-03) · parte 0: scelte 1–5 fatte dall'utente il 2026-12-04; manca
+  il via di fork 3 sulla lista dei file. File: — · `tasks/TASK-540.md`
+- **TASK-542 — Tre scelte piccole: editor del post, Workouts, spazio
+  aereo** (O27 a/b/c) · parte 0 fatta il 2026-12-04: (a) chiusa senza
+  codice, (b) e (c) solo app. File: lista nel task file ·
+  `tasks/TASK-542.md`
+- **TASK-536 — L'avvio dell'app, seguito della TASK-500** (O10) · parte 0
+  (misura e domande), nessun codice; la misura aspetta il turno al
+  simulatore. File: — · `tasks/TASK-536.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`
@@ -142,9 +157,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   sull'iPhone e C (Android) al taglio nativo. File: — · `tasks/TASK-321.md`
 - **TASK-322 — Entrare con Apple e Google** · A (API) in `main`; prossima B
   (app), C (chiavi sul server) col sì. File: — · `tasks/TASK-322.md`
-- **TASK-347 — Il disegno libero ancorato alle strade** · A fatta; prossima
-  B (il telefono). File: — · `tasks/TASK-347.md`
-  **2026-11-22**: B in `main` (#1389); C1 #1398, poi C2 (schermate) e C3.
+- **TASK-347 — Il disegno libero ancorato alle strade** · A, B, C1–C3b in
+  `main`. D (la linea a tocchi e le forme ancorate, solo app) parte 0 il
+  2026-12-04: quattro scelte e la lista dei file; E (foto e strumenti)
+  dopo. File: — · `tasks/TASK-347.md`
 - **TASK-370 — L'app per Apple Watch** · A e B nella 1.1.0 (build 14,
   sullo Store dal 2026-11-11; #1116 in `main`); resta C, sport per sport,
   alla prossima build dell'orologio. File: — · `tasks/TASK-370.md`
@@ -220,7 +236,7 @@ frasi a penna alzata, 282 il percorso dove sta la figura, 305 il
 pianificatore del parapendio, 311 C e D parole scritte meglio, 336 video
 nei post, 339 E «Draw» e il risultato col look nuovo, 341 badge sul
 profilo, 345 calorie e battito nel Feed, 348 B–D il compositore del post,
-384 «MuW Style», 427, 429 E la grafica nuova delle stazioni. Fino
+384 «MuW Style», 427. Fino
 all'inverno: 415 B2, C, D lo scialpinismo (la prova sulla neve è in
 `docs/PROVE-SUL-CAMPO.md`).
 

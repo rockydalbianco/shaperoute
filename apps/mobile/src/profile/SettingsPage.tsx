@@ -114,7 +114,8 @@ function GroupCard({
  * works: none says «Soon» any more.
  * «Delete account» asks first, on the screen (ADR-0120: the API does not).
  * The blocks come one after the other as on the other pages (`Cascade`,
- * TASK-523 C1); the groups keep the glass of TASK-469.
+ * TASK-523 C1); the groups keep the glass of TASK-469. Every group is one
+ * card, sport, gear and Strava too (TASK-523 C2).
  */
 export function SettingsPage({
   user,
@@ -152,12 +153,17 @@ export function SettingsPage({
           </GroupCard>
         </Section>
       </Cascade>
-      {/* One block: Gear and Strava are nothing when off, and leave no gap. */}
-      <Cascade index={1} style={styles.page}>
-        <SportSetting />
-        {/* Shoes, bikes, skis and the rest, with their kilometres (TASK-486). */}
-        <GearSetting account={account} />
-        <StravaSetting />
+      {/* One card (TASK-523 C2): Gear and Strava are nothing when off, and
+          leave no row. */}
+      <Cascade index={1}>
+        <Section label={t("SPORT")} testID="settings-group-sport">
+          <GroupCard testID="settings-card-sport">
+            <SportSetting />
+            {/* Shoes, bikes, skis and the rest, with their kilometres (TASK-486). */}
+            <GearSetting account={account} />
+            <StravaSetting />
+          </GroupCard>
+        </Section>
       </Cascade>
       <Cascade index={2}>
         <Section label={t("PREFERENCES")} testID="settings-group-preferences">
@@ -189,7 +195,9 @@ export function SettingsPage({
           colour={color.section.feed}
           testID="settings-group-notifications"
         >
-          <NotificationsSetting user={user} account={account} />
+          <GroupCard testID="settings-card-notifications" endsInNote>
+            <NotificationsSetting user={user} account={account} />
+          </GroupCard>
         </Section>
       </Cascade>
       {/* A message to whoever runs MuW, kept and emailed (TASK-308). */}
@@ -211,7 +219,9 @@ export function SettingsPage({
       {/* The guide and the two legal texts, each on its own page (TASK-184). */}
       <Cascade index={5}>
         <Section label={t("ABOUT")} testID="settings-group-about">
-          <AboutRows onOpen={onAbout} />
+          <GroupCard testID="settings-card-about">
+            <AboutRows onOpen={onAbout} />
+          </GroupCard>
         </Section>
       </Cascade>
       {/* The ways out of the account, last. */}

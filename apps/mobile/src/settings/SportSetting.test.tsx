@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
+import { InSettingsGroup } from "./settingsGroup";
 import { loadSport, saveSport, SPORTS, type SportOption } from "./sport";
 import { SportSetting } from "./SportSetting";
 
@@ -32,6 +33,16 @@ test("«Sport» is one row with the sport chosen, and no list until it is touche
   expect(screen.getByText("›")).toBeOnTheScreen();
   expect(screen.queryByRole("radio")).toBeNull();
   expect(screen.queryByTestId("sport-panel")).toBeNull();
+});
+
+test("in the card of «Settings» the group's name says SPORT, not the row (TASK-523 C2)", async () => {
+  await render(
+    <InSettingsGroup.Provider value={true}>
+      <SportSetting />
+    </InSettingsGroup.Provider>,
+  );
+  expect(screen.queryByText("SPORT")).toBeNull();
+  expect(row("Run")).toBeOnTheScreen();
 });
 
 test("touched, it opens the sport panel: every sport by family, «Run» chosen", async () => {

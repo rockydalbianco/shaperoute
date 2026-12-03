@@ -2,6 +2,7 @@ import type { RecordActivity } from "@shaperoute/shared-types";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { activityKey } from "../activities/activityKey";
 import { distanceCount, EndHero, endColourOf } from "../activities/EndHero";
 import { snowDay, snowParts } from "../activities/snowDay";
 import { t } from "../i18n";
@@ -229,7 +230,12 @@ export function SnowFinishCard({ run, activity, onResume, onDone }: Props) {
           {/* The snow and the gear of the day, sent with it at «Save». */}
           {skiing && (
             <Cascade index={2}>
-              <DayChoices colour={colour} />
+              <DayChoices
+                colour={colour}
+                dayKey={
+                  track.fixes[0] === undefined ? undefined : activityKey(track.fixes[0])
+                }
+              />
             </Cascade>
           )}
         </>

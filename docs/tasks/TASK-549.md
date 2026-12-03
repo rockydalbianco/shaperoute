@@ -1,0 +1,155 @@
+# TASK-549 — Lo sci: la mappa della stagione, le giornate con numeri e foto, la scheda della stazione
+
+**Stato**: In lavorazione · parte 0 (documenti) dal 2026-12-03, domande
+aperte
+**Fase**: 5 · **Branch**: `docs/TASK-549-part-0` (parte 0); i rami del
+codice si decidono con la lista dei file
+**ADR**: ADR-0433 · **Migrazione**: da chiedere se serve (prima libera
+`0098`) · numeri dal Coordinatore (fork 3), 2026-12-03
+**Dipende da**: TASK-429 (la modalità sci), TASK-406 (le stazioni),
+TASK-462 (il calendario delle attività). Non li riapre: ne riusa pagine e
+rotte.
+**Origine**: richiesta diretta dell'utente del 2026-12-03, fuori dai tre
+filoni (scelta sua).
+
+## Obiettivo
+
+Parole dell'utente, 2026-12-03:
+
+1. «Nella sezione sci aggiungi la mappa dove hai sciato quest'anno».
+2. «Cerca anche i loghi delle varie località sciistiche».
+3. «Non ci sono proprio tutte» (le località).
+4. «Dammi te dei suggerimenti per ampliare la scheda».
+5. «Nella sezione calendario dello sci aggiungi tutte le attività fatte di
+   sci con le varie statistiche e foto se si entra».
+
+## Com'è oggi (letto su `main` `2cb40924`)
+
+- **«Giornate»** (`skimode/SkiDaysPage.tsx`) elenca i **post** del profilo
+  con attività `skiing`: una giornata registrata e non pubblicata non c'è.
+  Ogni riga dice giorno, paese, km e tempo; niente dislivello, discese,
+  stazione, foto. Tutte le giornate, pubblicate o no, sono già in
+  `GET /me/activity-calendar` (TASK-462, dalla tabella `runs`).
+- **La stagione** (`SkiSeason.tsx`, `GET /me/ski-season`) dà solo le somme
+  (giornate, dislivello, km, discese, risalite, velocità massima, tempo):
+  non dice in quali stazioni. La stazione di ogni giornata è già salvata
+  (`ski_days.resort_id`, TASK-406 D1).
+- **Le stazioni** vengono da OpenSkiData (`resort_import.py`, 4768 righe
+  all'import del 2026-11-06). Tre limiti, non ancora misurati:
+  1. l'import tiene solo `status == "operating"`: una stazione senza stato
+     dichiarato è scartata come una chiusa;
+  2. la ricerca per nome è un `ILIKE` semplice (`ski_resorts.py`,
+     `resorts_named`): «Solden» non trova «Sölden», e non si cerca per
+     paese, comprensorio o nome commerciale;
+  3. «vicino a te» si ferma a 50 (`MAX_FOUND`).
+- **I loghi**: OpenSkiData non ne ha. Su Wikidata ha un logo (P154) 23
+  stazioni su 1971 (SPARQL del 2026-12-03): non esiste una fonte libera.
+  I loghi sono marchi delle stazioni (App Store, regola 5.2).
+- **La scheda della stazione** (`ski/ResortPage.tsx`): nome, regione,
+  impianti, km per difficoltà, quote, sito, meteo valle e cima a 24 ore,
+  neve segnata dai membri, giornate dei membri, «Follow».
+
+## La proposta (bozza mostrata all'utente il 2026-12-03, in chat)
+
+### 1. «Giornate»: la mappa della stagione e tutte le giornate
+
+- In cima, sotto i totali, la mappa **«dove hai sciato»**: un segnaposto
+  per ogni stazione sciata nella stagione, col numero di giornate; sotto,
+  una riga «3 stazioni · 8 giornate · 21.400 m». Toccato un segnaposto,
+  l'elenco si ferma alle giornate di quella stazione.
+- Sotto, **tutte** le giornate di sci, anche non pubblicate (con la
+  dicitura «Non pubblicata»), ognuna con stazione, neve, tempo,
+  dislivello, discese, velocità massima e le miniature delle foto.
+- Tre viste: elenco, mese (la griglia del calendario di TASK-462),
+  tutte le stazioni.
+- Entrando in una giornata: le foto in grande, oltre a «Riepilogo ·
+  Mappa · Discese» che ci sono già.
+
+### 2. La scheda della stazione, ampliata (suggerimenti, in ordine di valore)
+
+1. **La tua storia qui**: giornate, dislivello, discese in quella stazione.
+2. **Quanto ne hai sciata**: piste e impianti fatti sul totale, con quelli
+   che mancano (il server dà già il nome a ogni tratto).
+3. **Mappa di piste e impianti**, con evidenziati quelli già fatti.
+4. **Meteo e neve prevista a 7 giorni** invece di 24 ore (MET Norway).
+5. **Classifica della stagione** fra chi segui, in quella stazione.
+
+### 3. La stagione (suggerimenti)
+
+Confronto con la stagione scorsa, traguardi (10 giornate, 10.000 m), una
+cartolina di fine stagione con la mappa, da condividere.
+
+### 4. Le località mancanti
+
+Ricerca senza accenti e per paese o comprensorio; le stazioni senza stato
+tenute se hanno piste e impianti; più di 50 «vicino a te» a pagine. Prima
+si misura: serve il file `ski_areas.geojson` di OpenSkiData (21 MB, col sì
+dell'utente al download) o i nomi che l'utente non ha trovato.
+
+### 5. I loghi
+
+Scelta dell'utente, non delegata. Tre strade:
+
+- **A (proposta)**: un segno MuW per ogni stazione (iniziali su un colore
+  dei token, con la bandiera); i loghi veri solo dove la stazione dà un
+  permesso scritto.
+- **B**: l'icona del sito di ogni stazione, presa dal server una volta per
+  import: marchi d'altri senza licenza, rischio in revisione Apple.
+- **C**: una lista fatta a mano delle stazioni più grandi, col permesso
+  chiesto a ognuna.
+
+Il Coordinatore (2026-12-03) è per A: niente loghi scaricati da siti terzi
+senza licenza.
+
+### Fuori dalla proposta
+
+Lo stato in tempo reale di piste e impianti (aperti o chiusi): non c'è una
+fonte libera.
+
+## Domande all'utente (una alla volta)
+
+1. La mappa della stagione e le giornate, come nella bozza 1 — **chiesta
+   il 2026-12-03, in attesa**.
+2. I loghi: A, B o C.
+3. Quali suggerimenti della scheda e della stagione entrano nella prima
+   versione.
+4. Il download di `ski_areas.geojson` per misurare le località mancanti (o
+   i nomi che non ha trovato).
+5. Assorbire qui la parte E di TASK-429 («la grafica nuova delle
+   stazioni», oggi fra le idee «In attesa»).
+6. I testi nuovi, in inglese con l'italiano.
+
+## Scelte dell'utente
+
+Nessuna ancora.
+
+## Le parti
+
+Da scrivere dopo le risposte. Traccia: A server (le stazioni della
+stagione in `GET /me/ski-season`; la storia in una stazione), B la ricerca
+delle stazioni e l'import, C l'app «Giornate», D l'app della scheda.
+
+## File toccati
+
+Parte 0: `docs/tasks/TASK-549.md`, `docs/STATUS.md` (la voce di questo
+task).
+
+Codice: la lista va al Coordinatore prima di ogni parte. Dal Coordinatore
+(2026-12-03): `skimode/SkiDaysPage.tsx`, `SkiSeason.tsx`, `SkiDayPage.tsx`
+e `SkiTodayPage.tsx` sono di TASK-523 G5 fino alla sua merge: il codice
+dell'app su quei file viene dopo, al suo via. `ski_season.py`,
+`ski_resorts.py`, `resort_import.py`, `ski/ResortPage.tsx`,
+`ResortList.tsx` e `shared-types` `skiSeason.ts` / `skiResorts.ts`: nessuna
+PR aperta li tocca.
+
+## Criteri di accettazione
+
+- [ ] Ogni domanda ha una risposta scritta in «Scelte dell'utente».
+- [ ] Ogni parte ha la lista dei file approvata dal Coordinatore e test
+  deterministici.
+- [ ] Nessun logo di terzi nell'app senza la scelta scritta dell'utente.
+
+## Registro
+
+- 2026-12-03: richiesta dell'utente, lettura del codice, bozza in chat,
+  domanda 1 chiesta. TASK-549 e ADR-0433 dal Coordinatore (fork 3).

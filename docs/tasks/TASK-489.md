@@ -1668,8 +1668,9 @@ turno) per il tasto «Log in».
   (color avviso se la lettura è andata male), con la rotella d'attesa
   verde; calorie e totale della lista in verde; la foto ha il bordo verde.
 - **Terze foto** mandate all'utente il 2026-12-03, in
-  `out/TASK-489/m3b/foto-colorate/` (dieci, in italiano). La merge è del
-  Coordinatore, col sì dell'utente su queste foto.
+  `out/TASK-489/m3b/foto-colorate/` (dieci, in italiano). **Il suo sì,
+  parole sue: «Sì, vanno bene»** (2026-12-03). La merge è del
+  Coordinatore, a CI verde, col «Sì, unisci» che chiede lui.
 - **Cosa c'è**: il passo «Add from a photo» (`FoodPhotoStep`), la riga
   della lettura e le foto tenute nel pasto (`MealPhotoParts`, `MealPhoto`),
   la lista da correggere (`FoodPhotoResult`), il paragrafo in «How we

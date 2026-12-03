@@ -1279,6 +1279,9 @@ export const FR: Table = {
   "{count} rest": "{count} récup",
   "{count} rests": "{count} récups",
   "avg {time} · {total} resting": "moy. {time} · {total} de récup",
+  // TASK-511: the summary at the end of a workout
+  "No sets logged": "Aucune série notée",
+  "{load} lifted": "{load} soulevés",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Commencer la séance",
   "No route in the gym: MuW times your workout.":

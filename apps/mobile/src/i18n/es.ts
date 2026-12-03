@@ -1280,6 +1280,9 @@ export const ES: Table = {
   "{count} rest": "{count} descanso",
   "{count} rests": "{count} descansos",
   "avg {time} · {total} resting": "media {time} · {total} descansando",
+  // TASK-511: the summary at the end of a workout
+  "No sets logged": "Ninguna serie anotada",
+  "{load} lifted": "{load} levantados",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Empezar entrenamiento",
   "No route in the gym: MuW times your workout.":

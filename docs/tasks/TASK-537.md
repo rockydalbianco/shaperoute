@@ -59,6 +59,12 @@ server di oggi e con quello dopo il passo 36.
 - **U4** — «Calendario del mese»: toccando la data si apre un calendario del
   mese fatto in casa, nello stile dei calendari dell'app, frecce per i mesi,
   giorni passati spenti; −/+ restano per l'ora.
+- **Un solo «⋯»** (deciso con il Coordinatore il 2026-12-03, da mostrare
+  all'utente nelle foto di B perché si vede): il «…» che oggi serve solo a
+  «Segnala» diventa il menu «⋯» della pagina, con «Silenzia», «Modifica»,
+  «Richieste» e «Segnala» come ultima voce (chi non è admin). Le richieste
+  in attesa si vedono come numero sul «⋯». `GroupReport.tsx` riceve una
+  prop facoltativa (`opened`/`onClosed`) e non cambia per chi lo usa oggi.
 - Testi nuovi (righe «manca: …», avvisi dell'admin, segnaposto per sport,
   voci del menu): proposti all'utente con le schermate, prima del merge.
 
@@ -101,8 +107,9 @@ del Coordinatore per B e C.
   `groups/openGroupChat.ts`, `gear/gearStore.ts` (+ test)
 - B: `groups/GroupPage.tsx` (+ test), `groups/groupsApi.ts` (+ test),
   `groups/GroupMembers.tsx` (+ test), `groups/GroupSubPage.tsx`,
-  `groupRuns/GroupRunPage.tsx` (+ test), `i18n/{it,de,fr,es}.ts`; nuovo:
-  `groups/GroupMenu.tsx` (+ test)
+  `groupRuns/GroupRunPage.tsx` (+ test), `groups/GroupReport.tsx` (sì del
+  Coordinatore 12-03), `i18n/{it,de,fr,es}.ts`; nuovi: `groups/GroupMenu.tsx`
+  (+ test), `groups/GroupActivity.tsx` («Vedi tutta l'attività»)
 - C: `groupRuns/GroupRunForm.tsx` (+ test), `groupRuns/dayTime.ts` (+ test),
   `groups/GroupForm.tsx` (+ test), `i18n/{it,de,fr,es}.ts`; nuovo:
   `groupRuns/DayCalendar.tsx` (+ test)

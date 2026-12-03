@@ -663,8 +663,70 @@ lasciando le righe d'indice.
 - ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
+- ADR-0428, precisazione B (TASK-533) — I quattro sport d'acqua nell'app: Salute (`sailing` 38 / 58, gli altri tre `surfingSports` 45 / 72), energia dal Compendium 2024 (vela 3,0 · windsurf e kitesurf 5,0 · surf 3,0 MET), numeri della card come una bici e nodi dallo sport registrato, velocità massima tenuta 10 s (3 s nel surf), onde dalla traccia (≥ 3 m/s per ≥ 4 s e ≥ 15 m, pause ≤ 2 s dentro), emoji e segni scelti dall'agente · 2026-12-03 · Proposta
 
 ## Voci nuove
+
+## ADR-0428, precisazione B (TASK-533) — I quattro sport d'acqua nell'app: profili, nodi, velocità massima, onde
+
+**Stato**: Proposta · 2026-12-03 · TASK-533 parte B (B1 = #1877, B2 sul
+branch `feat/TASK-533-b2-water-numbers`), deciso dall'agente su delega
+dell'utente; lista dei file dal Coordinatore. Diventa «Attiva» con la merge
+di B1 e B2.
+
+**Contesto**: le scelte di prodotto sono dell'utente (ADR-0428): nodi sempre
+per vela, windsurf e kitesurf, miglia nautiche solo per la vela, il surf in
+km/h e metri con le onde contate dalla traccia come stima, l'avviso «Before
+you go out» una volta. Restavano i valori tecnici che nessun documento
+fissa.
+
+**Decisione**:
+
+1. **Salute**. Apple: vela `sailing` (38); windsurf, kitesurf e surf
+   `surfingSports` (45), l'unico tipo che HealthKit ha per le tavole.
+   Health Connect: `SAILING` (58) e `SURFING` (72). Letti nei pacchetti
+   installati il 2026-12-03.
+2. **Energia**, dal Compendium of Physical Activities 2024, senza fasce di
+   velocità: vela 3,0 MET (18120), windsurf 5,0 (18380, «not pumping»),
+   kitesurf 5,0 (il Compendium ha solo la voce di gara, 11,0: si prende il
+   valore del windsurf), surf 3,0 (18220). Una riga per file in
+   `src/sports/`.
+3. **I numeri della card sono una bici** (`freeRunAs: "cycling"`):
+   velocità, mai un passo. Che siano **in nodi lo dice lo sport
+   registrato** (`inKnots`), non le unità dell'app: `RunNumbers.knots` e
+   `unitOf` in `RunPanel.tsx`. Con le miglia restano nodi.
+4. **Velocità massima tenuta 10 secondi** (`topSpeed.ts`): la media più
+   alta su una finestra di 10 s di traccia continua. Un passo oltre 36 m/s
+   (70 nodi), più lungo di 5 s o dopo una pausa azzera la finestra: un
+   salto del GPS non fa un record. Nel surf la finestra è di **3 secondi**:
+   una cavalcata dura pochi secondi e a 10 s la velocità massima sarebbe
+   quasi sempre quella della remata.
+5. **Le onde del surf** (`surfWaves.ts`), funzione pura sulla traccia: una
+   cavalcata è un tratto a ≥ 3 m/s (10,8 km/h, sopra la remata più veloce);
+   un rallentamento fino a 2 s resta dentro la stessa onda; conta come onda
+   se dura ≥ 4 s e ≥ 15 m. Sono soglie da scrivania, su tracce finte: si
+   tarano con una traccia vera (`PROVE-SUL-CAMPO.md`).
+6. **Emoji e segni**: ⛵ 🌬️ 🪁 🏄; segni a linea sulla griglia 24 di
+   TASK-510 (la barca di Lucide, gli altri tre disegnati), bianchi, in tre
+   misure. L'utente li vede sulle foto «Soon» e li può cambiare.
+7. **Dove stanno i numeri**: un pannello sopra la card (`WaterLive`, come
+   `FlightLive` del parapendio) per velocità massima, miglia nautiche e
+   onde; la card resta quella di tutti. La parola dell'unità sotto il
+   numero grande e i parziali vivono in `RunDashboard.tsx`, occupato da
+   #1798: passano a B2b.
+8. **L'orologio non li offre** (`NOT_ON_WATCH`) finché una build nativa non
+   li conosce (parte F). `targets/watch/**` è fuori dall'impronta iOS.
+
+**Conseguenze**: nessuna dipendenza nuova, nessun codice nativo, niente
+server. Un'uscita in acqua ha la sua scheda di fine e il suo titolo: prima
+`isOnSnow` (ogni sport registrato senza forma) la mandava sulla scheda
+della neve. I file FIT, GPX e TCX di vela non si importano ancora come
+vela: seguito a parte.
+
+**Alternative scartate**: i nodi come unità dell'app in «Settings» (l'utente
+ha scelto «sempre», senza interruttore); la velocità massima sul singolo
+passo del GPS (un salto la falsa); le onde dall'accelerometro (non è nella
+traccia salvata, e l'utente ha scelto la traccia).
 
 ## ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto
 

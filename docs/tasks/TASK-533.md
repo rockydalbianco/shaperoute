@@ -2,8 +2,9 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-02 (scelte dell'utente
 fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
-`a78b3f91`): resta il passo sul server con la `0095` (Coordinatore, col sì
-dell'utente), poi la parte B in una sessione nuova
+`a78b3f91`), la `0095` sul server dal passo 34 (2026-12-03); parte B in
+corso dal 2026-12-03: B1 = PR #1877 (bozza, sport spenti), B2 pronto in
+locale, poi B2b e l'accensione B3 — vedi «Parte B — dove siamo»
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
@@ -294,6 +295,93 @@ tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione A». Resta,
 nell'ordine: il passo sul server con la `0095` (Coordinatore, col sì
 dell'utente); la voce in `STATUS.md` (Coordinatore, col giro dei
 documenti); poi la **parte B** in una sessione nuova, che parte da qui.
+
+## Parte B — dove siamo (2026-12-03)
+
+Sessione «Sport d'acqua: parte B». Via del Coordinatore il 2026-12-03 sulla
+lista vera dei file, divisa in tre pezzi: **B1** contratto e profili con gli
+sport spenti, **B2** i numeri, **B3** l'accensione. La `0095` è sul server
+dal passo 34 (2026-12-03, server a `40f537fb`): B3 aspetta solo le foto e il
+sì dell'utente.
+
+**B1 — PR #1877** (`feat/TASK-533-b1-water-sports-contract`, bozza, commit
+`80bbc1c8` e `d32c2041`): i quattro sport nel contratto e nell'app, sotto
+«On the water» dopo il nuoto, `ready=false` («Soon» in Expo Go e
+`preview`, fuori dalle build dello store).
+
+- Contratto: `packages/shared-types/src/sports/{sailing,windsurfing,
+  kitesurfing,surfing}.ts`, `RECORDED_SPORTS`, `run-activities.json`,
+  `reads.json` (l'app dice i quattro in `X-MuW-Reads`).
+- API, solo test: via `SERVER_FIRST` e `in_the_contract` da
+  `test_sport_registry_api.py` e dai dieci test che li usavano.
+- App: i quattro profili in `src/sports/`, le righe in `settings/sport.ts`
+  e `sportFamilies.ts`, i segni a linea in `assets/ui/sports/` (tre misure
+  ciascuno), `sportIcons.ts`, `PublicParts.tsx` (fuori dagli sport sulla
+  neve), `watchSports.ts` e `targets/watch/**` (non offerti dall'orologio
+  fino alla parte F; quei file sono fuori dall'impronta iOS), i quattro
+  nomi nelle tabelle delle lingue.
+- Non toccati rispetto alla lista: `imports/fit.ts` e
+  `imports/fileTrack.ts` (le loro tabelle danno solo attività disegnate,
+  come per l'alpinismo: un file FIT o GPX di vela oggi non entra come vela;
+  è un seguito, non di questa parte), `SettingsPage.test.tsx`, `engine.zip`,
+  `App.tsx`.
+- Per la merge servono: CI verde, le foto «Soon» dal simulatore (turno
+  chiesto al Coordinatore) e il sì dell'utente su nomi, emoji e segni.
+
+**B2 — pronto in locale**, branch `feat/TASK-533-b2-water-numbers` sopra
+B1 (quattro commit, l'ultimo `b3fe2934`), **non spinto**: la PR parte dal
+`main` dopo la merge di B1, una PR alla volta.
+
+- Nuovi in `apps/mobile/src/water/`: `waterSport.ts` (chi è in nodi, chi in
+  miglia nautiche, chi conta le onde), `waterUnits.ts`, `topSpeed.ts`,
+  `surfWaves.ts`, `waterNumbers.ts`, `outNotice.ts`, `WaterLive.tsx`,
+  `WaterEnd.tsx`, `fakeTrack.ts` (le tracce finte dei test) e i loro test.
+- Agganci: `screens/FreeRunScreen.tsx` (l'avviso, `WaterLive` sopra la
+  card, `WaterEnd` e il titolo a fine uscita), `screens/RunPanel.tsx` e
+  `runTiles/tileValues.ts` (le velocità della card in nodi),
+  `activities/activityText.ts`, `feed/postSections.ts`,
+  `sports/postMetrics.ts` (l'uscita salvata e il post), i testi nelle
+  quattro tabelle delle lingue.
+- Cosa si vede: durante l'uscita, sopra la card, «Top speed» (tenuta 10
+  secondi) in nodi e per la vela «Distance» in miglia nautiche; nella card
+  «Speed now», «Avg speed» e l'ultimo chilometro in nodi. Nel surf «Waves»,
+  «Longest wave» in metri e «Top speed» in km/h (o mph). Alla fine la
+  scheda dell'uscita: per la vela le miglia nautiche in grande, velocità
+  massima e media in nodi, tempo, calorie; per il surf onde, onda più
+  lunga, velocità massima, «Time in the water», distanza, calorie e la
+  frase della stima. In «Le mie attività» e nel post: «7.30 NM · 1:21:00 ·
+  5.4 kn», niente tabella dei chilometri, niente dislivello.
+- **Trovato facendola**: `isOnSnow` vale per ogni sport registrato senza
+  forma, quindi senza un ramo suo un'uscita in acqua finiva sulla scheda
+  della neve e sotto «Your day» / «White: where you skied.». B2 dà alle
+  quattro la loro scheda e il loro titolo.
+
+**B2b — dopo #1798** (TASK-528 B, che tiene `screens/RunDashboard.tsx`): la
+parola «kilometres» sotto il numero grande della card e la tabella dei
+parziali dicono ancora chilometri anche per la vela, e i riquadri di
+«Data» offrono ancora «Elev. gain» in acqua (`TileSport` nasce in
+`RunDashboard.tsx`). Tre punti, una PR piccola.
+
+**B3 — l'accensione**: i quattro `true` in `settings/sport.ts` e i test che
+contano gli sport accesi. Dopo le foto delle schermate vere (registrazione
+e fine uscita, per la vela e per il surf) e il sì dell'utente.
+
+**Aspettano l'utente** (una domanda per volta):
+
+1. Le traduzioni in tedesco, francese e spagnolo dei dieci testi di B1 e
+   B2, proposte il 2026-12-03 (nelle tabelle sono segnate «proposed to the
+   user»).
+2. Due testi nuovi per il titolo sopra la mappa a fine uscita, che
+   l'Allegato A non ha: «Your outing» / «La tua uscita» e «White: your
+   track.» / «Bianco: la tua traccia.» (de «Deine Tour», «Weiß: deine
+   Spur.»; fr «Ta sortie», «Blanc : ta trace.»; es «Tu salida», «Blanco: tu
+   recorrido.»). Sono nel codice di B2 come proposta.
+3. Nomi, emoji (⛵ 🌬️ 🪁 🏄) e segni a linea dei quattro sport, sulle foto
+   «Soon».
+
+Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione B». Le
+soglie delle onde sono una stima da scrivania: la prova è in
+`PROVE-SUL-CAMPO.md`, «Sull'acqua».
 
 ## File toccati
 

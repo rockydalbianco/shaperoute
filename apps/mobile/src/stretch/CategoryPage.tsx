@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { startCategorySession } from "../stretchSport/StretchSessionHost";
 import {
   color,
+  font,
   fontSize,
   fontWeight,
   MIN_TAP_SIZE,
@@ -323,10 +324,8 @@ const styles = StyleSheet.create({
     paddingBottom: space.xl,
   },
   title: {
+    ...font.title,
     color: color.text,
-    fontSize: fontSize.title,
-    fontWeight: fontWeight.bold,
-    letterSpacing: tracking.title,
   },
   section: {
     color: color.textMuted,

@@ -1,8 +1,9 @@
 # TASK-546 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 
-**Stato**: Proposta · parte 0 aperta il 2026-12-03; la proposta è
-all'utente, il codice aspetta il suo sì e il via del Coordinatore sulla
-lista dei file
+**Stato**: In corso · parte 0 chiusa il 2026-12-03: l'utente ha detto «Sì,
+in quest'ordine» (A, poi B, poi il video con TASK-336). Parte A scritta in
+locale su `feat/TASK-546-a-post-to-feed`; aspetta il via del Coordinatore
+sulla lista dei file, poi le foto del simulatore per i testi
 **Fase**: 5 · **Filone**: corsia piccola, chiesto direttamente dall'utente
 (Coordinatore fork 3, 2026-12-03)
 **Branch**: parte 0 `docs/TASK-546-post-from-activities`; poi una PR per
@@ -94,7 +95,8 @@ WebView (`messages/videoPage.ts`), quindi il lettore nativo che teneva
 
 ## Scelte da confermare con l'utente
 
-1. L'ordine: A e B adesso, il video dopo (domanda fatta il 2026-12-03).
+1. L'ordine: A e B adesso, il video dopo — **sì dell'utente il
+   2026-12-03** («Sì, in quest'ordine»).
 2. I testi nuovi, in inglese e nelle quattro lingue: «Post to Feed» (il
    pulsante e il titolo del foglio), la riga dell'editor dopo l'aggiunta,
    quella del post pieno. Si confermano sulle foto del simulatore, prima
@@ -125,9 +127,13 @@ WebView (`messages/videoPage.ts`), quindi il lettore nativo che teneva
 
 ## File (lista proposta; quella vera va al Coordinatore prima del codice)
 
-**Parte A**: `activities/ActivityCard.tsx`, `ActivityRow.tsx`,
-`ActivitiesList.tsx` e i loro test; un file nuovo per il foglio del post
-in `activities/`; le tabelle `i18n` (`it`, `de`, `es`, `fr`).
+**Parte A** (lista vera, mandata al Coordinatore il 2026-12-03):
+`activities/ActivityPost.tsx` (nuovo: il foglio del post e la voce del
+«…») col suo test; `activities/ActivityCard.tsx` e `ActivityRow.tsx` coi
+loro test; una chiave nuova, «Post to Feed», in `i18n/it.ts`, `de.ts`,
+`es.ts`, `fr.ts`. `ActivitiesList.tsx` non si tocca: la riga sa già se
+l'attività è pubblica. Nel «…» la voce c'è con un account; il modulo fa
+il resto.
 
 **Parte B**: `share/SharePost.tsx` e il suo test; un file nuovo in
 `share/` che fa l'immagine e la mette nel post, col suo test; le tabelle

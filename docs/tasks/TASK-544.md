@@ -1,7 +1,9 @@
 # TASK-544 — Decolli: lo storico di un decollo senza leggere tutte le corse
 
-**Stato**: In lavorazione · parte 0 e codice (A, B, C) il 2026-12-03;
-restano il passo sul server e l'OTA
+**Stato**: Done · 2026-12-03 · A, B, C in `main` e A, B sul server (passo
+37); restano l'OTA 32 per C (Coordinatore) e la prova sul telefono
+**OTA**: C (la mappa che aspetta 300 ms) esce con l'OTA 32, dal
+Coordinatore; A e B sono solo server, già fuori
 **Fase**: 5 · **Branch**: `docs/TASK-544-part-0` (parte 0), poi
 `feat/TASK-544-a-takeoff-point`, `feat/TASK-544-b-history-reads-point`,
 `feat/TASK-544-c-map-wait`
@@ -174,19 +176,19 @@ già la regola dei 300 m di ADR-0400). La parte 0 non porta domande.
 
 ## Criteri di accettazione
 
-- [ ] Dopo A, ogni corsa `paragliding` con traccia salvata, modificata
+- [x] Dopo A, ogni corsa `paragliding` con traccia salvata, modificata
       (parti del volo) o diventata parapendio ha `takeoff_point` uguale al
       punto che lo storico di oggi calcola; le altre corse NULL.
-- [ ] Il backfill riempie le corse di prima e, rilanciato, riempie 0.
-- [ ] Dopo B, le risposte di `GET /flying-sites/{id}/history` sono quelle
+- [x] Il backfill riempie le corse di prima e, rilanciato, riempie 0.
+- [x] Dopo B, le risposte di `GET /flying-sites/{id}/history` sono quelle
       di prima per gli stessi voli (i test di `test_flying_history.py`
       restano verdi senza cambiare le attese), e la query dello storico
       usa `runs_takeoff_point` senza `ST_DumpPoints`.
-- [ ] `GET /flying-sites` dà gli stessi siti di prima e la sua query usa
+- [x] `GET /flying-sites` dà gli stessi siti di prima e la sua query usa
       `flying_sites_point_geom`.
-- [ ] Nell'app, movimenti ravvicinati della mappa portano a una sola
+- [x] Nell'app, movimenti ravvicinati della mappa portano a una sola
       richiesta, col riquadro dell'ultimo, 300 ms dopo.
-- [ ] Nessun testo, nessuna riga di privacy, nessuna dipendenza nuova.
+- [x] Nessun testo, nessuna riga di privacy, nessuna dipendenza nuova.
 
 ## Test deterministici
 
@@ -278,3 +280,29 @@ Documenti dopo il codice (stesso branch della parte 0): `docs/DATABASE.md`
   `python -m shaperoute_api.flight_takeoffs`, poi deploy di B dopo il
   controllo a 0), lanciato dall'utente; OTA per C dal Coordinatore; poi la
   chiusura (Done, riga in `archive/COMPLETATI.md`).
+- 2026-12-03 — **B** #1899 in `main` (`4c032567`). **Passo 37** del
+  Coordinatore, lanciato dall'utente, in due fasi: fase 1 server a
+  `839ce1af` con la `0097`, il backfill ha riempito 1 volo, il secondo giro
+  0, 0 voli senza punto, controllo con `NOT ST_IsEmpty` a 0; fase 2 server
+  a `4c032567`: salute, impronte del motore, catalogo, venti e conteggi
+  come prima, nessun errore.
+
+## Esito
+
+**Done il 2026-12-03.** Lo storico di un decollo trova i suoi voli
+sull'indice parziale di `runs.takeoff_point` e non scarica più le tracce;
+il riquadro della mappa usa l'indice sull'espressione; l'app chiede i siti
+300 ms dopo l'ultimo movimento. Per chi usa l'app nessun numero e nessun
+testo cambia, salvo un hike & fly partito a piedi a più di 20 km dal
+decollo, che ora conta (la regola dei 300 m).
+
+PR: parte 0 e documenti sul branch `docs/TASK-544-part-0` (lotto dei
+documenti del Coordinatore); A #1895 (`839ce1af`), C #1896 (`233f22d0`),
+B #1899 (`4c032567`).
+
+Restano, dopo la chiusura:
+
+- **OTA 32** con la parte C, dal Coordinatore.
+- **La prova sul telefono**, dopo l'OTA: aprire «Takeoffs», trascinare la
+  mappa a scatti; i siti arrivano appena la mappa si ferma, senza scatti
+  né avvisi «could not be loaded».

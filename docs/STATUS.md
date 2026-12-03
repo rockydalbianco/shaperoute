@@ -60,6 +60,8 @@ vetro di barra, header e fogli, anche con «Aumenta contrasto», e alle
 schede di sci e allenamento (`tasks/TASK-469.md`, «Cosa resta»).
 **TASK-521** (chiuso): sul telefono, uno sguardo a «Explore» col catalogo
 nuovo (4782 percorsi, sul server dal passo 32).
+**TASK-544** (chiuso): dopo l'OTA 32, sul telefono, la mappa dei decolli
+trascinata a scatti carica i siti appena si ferma.
 
 ## In lavorazione
 
@@ -95,11 +97,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto
   e app, «Soon» finché spenti), poi B2 e B3. File: lista nel task file ·
   `tasks/TASK-533.md`
-- **TASK-544 — Decolli: lo storico senza leggere tutte le corse** ·
-  ADR-0430, migrazione `0097`; codice in `main` il 2026-12-03: A #1895, C
-  #1896, B #1899 (al Coordinatore). Restano il passo sul server col
-  riempimento (A, riempimento, poi B) e l'OTA per C.
-  File: — · `tasks/TASK-544.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

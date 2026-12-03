@@ -74,7 +74,20 @@ stesso giorno: sono le regole qui sotto.
 ## 5. La pagina del gruppo
 
 In alto: foto, nome, sport, zona, quanti membri, il bottone «Join» /
-«Requested» / «Member» (con «Leave», «Mute», e per l'admin «Edit»).
+«Requested» / «Member». Per i membri (TASK-537, scelta U6 dell'utente del
+2026-12-03) in cima ci sono solo **«Chat»** e **«Invite»**; «Mute», «Edit»
+e «Requests ({count})» stanno nel menu **«⋯»** in alto a destra, che è lo
+stesso di «Report» (ultima voce, per chi non è admin) e porta come numero le
+richieste in attesa. «Leave group» e «Delete group» sono in fondo alla
+pagina. L'admin con altri membri, per uscire, prima nomina un nuovo admin
+(«Before you leave, make another member the admin.» → «Choose admin» apre
+l'elenco dei membri); l'admin rimasto solo è avvisato che uscire cancella il
+gruppo («Leave and delete»).
+
+La pagina chiede **5 membri e 3 post** (il resto con «All members» e «See
+all activity») e dopo «Mute», «Join» o una nuova uscita si aggiorna da sola,
+senza rileggere tutto il gruppo.
+
 Sotto, nell'ordine:
 
 1. **Next outings** — le uscite in arrivo del gruppo;
@@ -129,6 +142,17 @@ dato personale (§11).
   dell'uscita dice il gruppo, che si apre con un tocco; «Start» di
   un'uscita senza percorso sceglie lo sport e apre la sua registrazione,
   mai sopra un'attività in corso.
+- **Il modulo dell'uscita senza percorso** (TASK-537 C, scelta U4
+  dell'utente del 2026-12-03): gli sport hanno l'icona a tratto; il
+  segnaposto della «Destination» dipende dallo sport («e.g. Riverside loop,
+  10 km» per la corsa, «e.g. Lake loop, 60 km» per bici e roller, «e.g.
+  Cima Tosa, normal route» per l'alpinismo, …). Il giorno si sceglie da un
+  **calendario del mese** che si apre toccando la data: frecce per i mesi
+  fra il primo e l'ultimo giorno possibili, i giorni fuori dai limiti
+  spenti, l'ora tenuta; l'ora resta su −/+. Sotto «Publish» spento una riga
+  dice cosa manca («Still missing: Title, Destination, Meeting point»); lo
+  stesso fa «Create» in «New group» («Still missing: Name, Sports, City»).
+  In entrambi i moduli la tastiera non copre più i campi.
 
 ## 7. Trovare i gruppi
 

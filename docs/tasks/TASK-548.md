@@ -3,13 +3,13 @@
 **Stato**: In corso · parte 0 chiusa il 2026-12-03 (solo prodotto e
 documenti, nessun codice); parte A (server) unita il 2026-12-03 (#1910),
 sul server dal passo 38 con zero insegnanti; parte B (contratto e app di
-chi prenota, spenta) nella PR __PR_B__ il 2026-12-04; C e D aspettano il
+chi prenota, spenta) nella PR #1927 il 2026-12-04; C e D aspettano il
 via del Coordinatore
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: documenti `docs/TASK-548-part-0`, `docs/TASK-548-part-a`,
 `docs/TASK-548-part-b` (senza PR, nel giro dei documenti del
 Coordinatore); codice della parte A `feat/TASK-548-a-yoga-classes-api`
-(#1910), della parte B `feat/TASK-548-b-yoga-classes-app` (__PR_B__);
+(#1910), della parte B `feat/TASK-548-b-yoga-classes-app` (#1927);
 poi una PR per parte
 **ADR**: ADR-0432 · numero del task e dell'ADR dal Coordinatore (fork 3)
 il 2026-12-03
@@ -284,7 +284,7 @@ Resta: la merge (Coordinatore); il passo sul server con la migrazione
 Lista dei file approvata dal Coordinatore (fork 3) il 2026-12-03, così
 com'era; i 20 testi nuovi in cinque lingue approvati dall'utente il
 2026-12-04 (in francese «Classes» è «En direct», perché «Cours» è già
-«Courses»). PR __PR_B__, branch `feat/TASK-548-b-yoga-classes-app`, da
+«Courses»). PR #1927, branch `feat/TASK-548-b-yoga-classes-app`, da
 `main` `2525cb19`; le traduzioni entrano dopo la #1920 (TASK-549 E), come
 chiesto dal Coordinatore.
 
@@ -350,7 +350,7 @@ Parte A (codice, #1910): `services/api/migrations/0098_yoga_classes.sql`,
 `docs/TASK-548-part-a`: `docs/API.md`, `docs/DATABASE.md`,
 `docs/DECISIONS.md` (aggiunta ad ADR-0432), questo file.
 
-Parte B (codice, __PR_B__): nuovi
+Parte B (codice, #1927): nuovi
 `packages/shared-types/src/yogaClasses.ts`,
 `packages/shared-types/fixtures/yoga-class.json`, `yoga-classes.json`,
 `my-yoga-classes.json`, `yoga-teacher-me.json`,
@@ -388,7 +388,7 @@ Coordinatore prima di qualsiasi codice.
   locale. Restano merge, passo sul server e insegnanti accesi, ognuno col
   sì dell'utente.
 - **Parte B** (2026-12-04): contratto e app di chi prenota nella PR
-  __PR_B__, spenti dietro `YOGA_CLASSES_ON`; test dell'app, di
+  #1927, spenti dietro `YOGA_CLASSES_ON`; test dell'app, di
   `shared-types` e del server verdi in locale. Resta la merge.
 
 *(il resto a fine task)*

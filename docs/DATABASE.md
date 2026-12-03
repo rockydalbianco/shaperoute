@@ -1683,6 +1683,34 @@ Coordinatore). **Una sessione di yoga**:
   con un vincolo su `runs`, è misurata in `tasks/TASK-533.md`). Test in
   `test_yoga_api.py`.
 
+Migrazione `0101_field_sports.sql` (TASK-552 parte A, ADR-0436; numero del
+Coordinatore). **Gli sport di campo**:
+
+- `runs_activity_check` prende anche `'football'`, `'futsal'`,
+  `'basketball'`, `'golf'`, `'tennis'` e `'padel'`: una partita di calcio,
+  calcetto, basket, tennis o padel e un giro di golf si salvano come corsa,
+  registrata senza percorso e con la sua traccia, come gli sport d'acqua
+  (`0095`). `runs_track_check` resta com'è: in questa parte la traccia c'è
+  sempre.
+- `group_runs_activity_check` prende gli stessi sei nomi: un'uscita di
+  gruppo senza percorso è di qualunque sport registrato all'aperto
+  (`0090`, `group_runs.OUTING_SPORTS`).
+- La migrazione rilegge i due vincoli che trova e li riscrive coi nomi in
+  più, in fondo, come la `0095`. `favorites` e `run_bests` no: nessun
+  percorso da rifare, nessun record personale sul server.
+- La partita al chiuso senza traccia (km stimati dai passi) e i dati della
+  partita (risultato, gol o punti, ruolo, squadra) vengono con la parte B,
+  con una tabella e una migrazione loro, che allargherà anche
+  `runs_track_check`.
+- Il server li ha prima del contratto (`shared-types`): nessuna app li
+  legge finché la parte B non porta contratto e profili insieme.
+- Nessuna riga cambia e nessuna tabella è riscritta: PostgreSQL rilegge
+  `activity` di ogni riga di `runs` e di `group_runs` per convalidare i
+  vincoli nuovi, con le due tabelle bloccate per quel tempo. Su righe
+  finte (PostGIS 16 locale): 0,5 s con 1 000 corse, 1,3 s con 100 000,
+  2,1 s con 1 000 000 (misura in `tasks/TASK-552.md`). Test in
+  `test_field_sports_api.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

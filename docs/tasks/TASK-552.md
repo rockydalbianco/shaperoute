@@ -283,6 +283,55 @@ quelli dell'orologio con la F, e passano dall'utente.
 
 Prima del codice di ogni parte: la lista dei file al Coordinatore.
 
+## Parte A — dove siamo (2026-12-04)
+
+Via del Coordinatore il 2026-12-04, migrazione `0101` (la prossima libera
+diventa `0102`). Ramo `feat/TASK-552-a-field-sports-server`.
+
+**Solo server, prima del contratto** (come TASK-533 A e TASK-531 B1; deciso
+dall'agente su delega dell'utente, approvato dal Coordinatore): un'attività
+nel contratto senza profilo dell'app fa cadere l'app, quindi contratto
+(`shared-types`) e profili «Soon» vanno insieme nella B1.
+
+- Sei file in `services/api/shaperoute_api/sports/`: `football`, `futsal`,
+  `basketball`, `golf`, `tennis`, `padel`, registrati senza forma con la
+  traccia (`record_only`), dopo `surfing` e prima di `gym`; nessun record
+  personale, nessuna zona. Strava: `Soccer` (calcio e calcetto: Strava non
+  ha il calcetto), `Basketball`, `Golf`, `Tennis`, `Padel`; nel GPX
+  `<type>` è il nome dell'attività.
+- La migrazione `0101_field_sports.sql` allarga `runs_activity_check` e
+  `group_runs_activity_check` come la `0095`.
+- `SERVER_FIRST` torna in `test_sport_registry_api.py` coi sei nomi
+  (`FIELD`): i test che tengono l'API al contratto li leggono con
+  `in_the_contract`. La B1 lo svuota.
+- `test_groups.py` usava «golf» come sport sconosciuto: ora «curling».
+- `apps/mobile/assets/engine/engine.zip` ricostruito per ultimo, dopo
+  l'ultimo merge di main (i moduli `sports/` vanno sul telefono).
+
+**Al chiuso e la partita** (deciso dall'agente, approvato dal
+Coordinatore): la partita senza traccia (km stimati dai passi, scelta 3) e
+i dati della partita (risultato, eventi col minuto, ruolo, squadra) vanno
+nella parte B, con una tabella e una migrazione loro che allargano anche
+`runs_track_check`. In A le sei attività si salvano solo con la traccia.
+
+**La migrazione misurata** su righe finte in un PostGIS 16 locale
+(immagine amd64 emulata su Mac arm64, quindi tempi pessimisti), come la
+API la esegue (una transazione, le due tabelle bloccate fino alla fine):
+
+| corse | uscite di gruppo | heap di `runs` | migrazione |
+|---:|---:|---:|---:|
+| 1 000 | 10 | 0,2 MB | 0,54 s |
+| 10 000 | 100 | 2,3 MB | 0,47 s |
+| 100 000 | 1 000 | 22,8 MB | 1,34 s |
+| 1 000 000 | 10 000 | 227,6 MB | 2,08 s |
+
+Circa 0,4–0,5 s sono il costo fisso di `migrate`. Script e JSON fuori dal
+repository: `out/TASK-552/parte-A/` della copia principale.
+
+**Resta**: il passo sul server con la `0101` (Coordinatore, col sì
+dell'utente); poi la B1 (contratto e profili «Soon») in questa sessione o
+in una nuova, col via e il numero di migrazione della B dal Coordinatore.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

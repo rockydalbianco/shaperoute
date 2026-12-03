@@ -693,6 +693,11 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   dopo «On the water».
 - Una partita salva tempi, km e mappa del campo quando c'è la traccia,
   risultato, gol o punti segnati a un tocco, ruolo e squadra.
+- **I numeri** (scelta dell'utente): calcio e calcetto per tempo (due,
+  la pausa non conta), km, velocità massima, sprint «(stima)», risultato;
+  a un tocco gol, assist, cartellino giallo o rosso. Basket per quarto
+  (quattro), risultato; a un tocco 2 punti, 3 punti, tiro libero,
+  rimbalzo, assist, fallo. Sempre ruolo, battito con l'orologio, calorie.
 - **Al chiuso, km stimati dai passi** (scelta dell'utente): senza GPS i km
   vengono dai passi di telefono o orologio, scritti «(stima)»; niente
   mappa. La distanza si legge da Salute e da Health Connect per la finestra

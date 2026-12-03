@@ -66,12 +66,17 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    di quel dato è già chiesto, o se chiederlo vuole una build nativa; e
    cosa si mostra quando Salute non dà il permesso (proposta: solo il tempo,
    senza km).
-4. **I numeri di una partita.** Proposta: tempo per tempo o per quarto, km,
-   velocità massima, sprint «(stima)», risultato noi–loro; con un tocco gol,
-   assist, cartellino (calcio, calcetto) o 2 pt, 3 pt, tiro libero,
-   rimbalzo, assist, fallo (basket). *(chiesta il 2026-12-04)*
+4. **I numeri di una partita** («Sì, così», 2026-12-04):
+   - calcio e calcetto: 1° e 2° tempo (la pausa non conta), km, velocità
+     massima, sprint «(stima)», risultato noi–loro; con un tocco gol, assist,
+     cartellino giallo o rosso;
+   - basket: 4 quarti, km «(stima)» al chiuso, risultato noi–loro; con un
+     tocco 2 punti, 3 punti, tiro libero, rimbalzo, assist, fallo;
+   - sempre: ruolo, battito (con l'orologio), calorie.
+   Scartata «meno tocchi» (solo gol, solo punti).
 5. **Quando si segnano gol e punti.** Proposta: dal telefono durante e a
    fine partita; dal polso quando c'è l'orologio (parte F).
+   *(chiesta il 2026-12-04)*
 6. **Ruolo e squadra.** Proposta: ruolo da una lista per sport; squadra e
    avversario come testo libero nella parte B; la squadra vera come Gruppo
    nella parte E. Solo persone con l'account, un soprannome per l'ospite.

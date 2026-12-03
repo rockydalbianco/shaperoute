@@ -12,6 +12,7 @@ import {
   tracking,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { sanskritName } from "../yoga/sanskrit";
 import { isMove } from "./allExercises";
 import { categoryName } from "./categoryText";
 import { PoseFigure } from "./CategoryTile";
@@ -51,6 +52,10 @@ export function tryOf(exercise: Exercise): Exercise {
  * exercise alone for a minute on the stretching screen. The page shows; it
  * keeps no session. At the end of its time it begins again, on the other
  * side when it has two.
+ *
+ * A yoga pose has its Sanskrit name on a small line under the name
+ * (TASK-531 part A, ADR-0426): the same in every language, and only where
+ * there is one.
  */
 export function ExercisePage({ exercise, tint, onClose }: Props) {
   // The seconds left of this side, and which side it is.
@@ -95,6 +100,7 @@ export function ExercisePage({ exercise, tint, onClose }: Props) {
     { label: t("Position"), value: where },
   ];
   const toggle = playing ? t("Pause") : t("Play@@timer");
+  const sanskrit = sanskritName(exercise.key);
 
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
@@ -111,9 +117,16 @@ export function ExercisePage({ exercise, tint, onClose }: Props) {
           </Tap>
         </View>
         <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.title} accessibilityRole="header">
-            {t(exercise.name)}
-          </Text>
+          <View style={styles.names}>
+            <Text style={styles.title} accessibilityRole="header">
+              {t(exercise.name)}
+            </Text>
+            {sanskrit !== undefined && (
+              <Text style={styles.sanskrit} testID="stretch-exercise-sanskrit">
+                {sanskrit}
+              </Text>
+            )}
+          </View>
           <View style={styles.stage}>
             <DotRing
               size={RING}
@@ -239,11 +252,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingBottom: space.xl,
   },
+  names: {
+    gap: space.xs,
+  },
   title: {
     color: color.text,
     fontSize: fontSize.title,
     fontWeight: fontWeight.bold,
     letterSpacing: tracking.title,
+  },
+  sanskrit: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
+    fontStyle: "italic",
   },
   stage: {
     alignItems: "center",

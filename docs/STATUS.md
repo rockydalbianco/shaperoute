@@ -66,11 +66,6 @@ nuovo (4782 percorsi, sul server dal passo 32).
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
-- **TASK-543 — Gruppi lato server: foto per indirizzo, push fuori dalla
-  richiesta** · ADR-0429; parte 0 il 2026-12-03; B #1892 armata; A e C
-  scritte, aspettano la #1885 per `packages/shared-types`. File:
-  `group_chat.py`, `groups.py`, `group_runs.py`, `push.py`,
-  `notification_list.py`, fixture `group-*` · `tasks/TASK-543.md`
 - **TASK-528 — La pagina «Data» della corsa a riquadri colorati** · ADR-0424;
   0, A (riquadri) e C (guida) in `main` il 2026-12-02 (#1780, #1788); OTA
   dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)

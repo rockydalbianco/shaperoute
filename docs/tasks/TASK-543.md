@@ -1,8 +1,7 @@
 # TASK-543 — Gruppi lato server: foto per indirizzo, push fuori dalla richiesta, pagine più leggere
 
-**Stato**: In corso · parte 0 il 2026-12-03, via del Coordinatore lo
-stesso giorno; B nella PR #1892 (armata); A e C scritte e provate in
-locale, si pubblicano dopo la #1885 (turno di `packages/shared-types`)
+**Stato**: Done · 2026-12-03 · B #1892, A #1893, C #1894 in `main`;
+resta il passo 36 sul server (Coordinatore, col sì dell'utente)
 **Fase**: 5 · **Filone**: Gruppi (corsia piccola delle «Migliorie 12-03»)
 **Branch**: parte 0 `docs/TASK-543-part-0` (senza PR: la raccoglie il
 Coordinatore); codice `feat/TASK-543-a-...`, `feat/TASK-543-b-...`,
@@ -300,6 +299,18 @@ Coordinatore prima: non è nella lista.
   fatto come in `test_comment_author_photos.py`: `psycopg.Connection.execute`
   sostituito per la durata del test.
 
+- 2026-12-03 · **A** #1893 e **C** #1894 aperte da `main` dopo la #1885;
+  il Coordinatore ha armato la catena B → A → C, tutte e tre in `main`
+  (c8a7c0b9, c6f00475, 2cb40924).
+
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-03. La chat del gruppo manda `sender.photo_url` e
+`group.photo_url`, e senza JPEG a chi dice `photo_urls` in `X-MuW-Reads`;
+`GET /groups/{id}/photo` serve la foto del gruppo; `_member` non legge più
+la foto. I push dei gruppi partono dopo la risposta in un solo compito
+(`Pusher.notify_all`), la campanella si pulisce al più ogni 10 minuti. Il
+dettaglio dell'uscita ha `may_cancel` e legge chi va due volte invece di
+tre. Le app installate vedono tutto come prima. **Resta**: il passo 36 sul
+server (il Coordinatore, col sì dell'utente); dopo, la TASK-537 fa leggere
+all'app gli indirizzi (con `photo_urls`) e `may_cancel`.

@@ -666,18 +666,18 @@ lasciando le righe d'indice.
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
-- ADR-0429 — Gruppi lato server (TASK-543): nella chat del gruppo le foto anche come indirizzo (`photo_url`), il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads`; `GET /groups/{id}/photo`; i push dei gruppi in un solo compito del pool con `Pusher.notify_all`; la pulizia della campanella al più ogni 10 minuti; `faces = people[:3]` e `may_cancel` nel dettaglio dell'uscita · 2026-12-03 · Proposta
+- ADR-0429 — Gruppi lato server (TASK-543): nella chat del gruppo le foto anche come indirizzo (`photo_url`), il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads`; `GET /groups/{id}/photo`; i push dei gruppi in un solo compito del pool con `Pusher.notify_all`; la pulizia della campanella al più ogni 10 minuti; `faces = people[:3]` e `may_cancel` nel dettaglio dell'uscita · 2026-12-03 · Attiva
 
 ## Voci nuove
 
 ## ADR-0429 — Gruppi lato server: foto per indirizzo nella chat, push fuori dalla richiesta, dettaglio dell'uscita più leggero
 
-**Stato**: Proposta · 2026-12-03 · TASK-543 (gruppo S1 delle «Migliorie
+**Stato**: Attiva · 2026-12-03 · TASK-543 (gruppo S1 delle «Migliorie
 12-03», punti O11, O12 e O13 parte server di
 `out/prova-app-2026-12-03/PROPOSTE.md`; l'utente le ha approvate il
 2026-12-03). Niente che l'utente veda: tutto **deciso dall'agente su delega
-dell'utente**. Numero dal Coordinatore (fork 3). Diventa «Attiva» con la
-prima PR di codice in `main`.
+dell'utente**. Numero dal Coordinatore (fork 3). Attiva con B, A e C in `main`
+(#1892, #1893, #1894).
 
 **Contesto**: la chat del gruppo (TASK-495 E, ADR-0402 precisazione E) è
 sui telefoni con l'OTA 30. Ogni messaggio porta in `sender.photo` la foto di

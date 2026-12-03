@@ -24,7 +24,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from route_engine.models import InvalidRequestError
 from route_engine.network import FileSource
-from shaperoute_ai.food_photo import FoodItem, FoodPhotoModel
+from shaperoute_ai.food_photo import KEEP_LOADED, FoodItem, FoodPhotoModel
 from shaperoute_ai.reading import ModelUnavailableError
 
 from shaperoute_api import food_photos
@@ -37,6 +37,9 @@ from shaperoute_api.food_photos import (
     MAX_PHOTO_BYTES,
     MAX_SIDE_PX,
     MAX_WAITING,
+    MEMORY_POLL_S,
+    MEMORY_WAIT_S,
+    MIN_AVAILABLE_BYTES,
     MODEL_THREADS,
     MODEL_VARIABLE,
     OWN_READING_RETRY_S,
@@ -48,6 +51,7 @@ from shaperoute_api.food_photos import (
     FoodPhotoReadingBody,
     FoodPhotoReadings,
     RoutesInFlight,
+    available_bytes,
     photo_of,
     readings_from_env,
 )
@@ -91,7 +95,7 @@ class Model:
 
 class World:
     """An API with the readings on, and everything a test moves: the model,
-    the two clocks, whether a route is being drawn."""
+    the two clocks, whether a route is being drawn, the memory free."""
 
     def __init__(self, answer: Any = PASTA) -> None:
         self.model = Model(answer)
@@ -101,9 +105,14 @@ class World:
         self.slept: list[float] = []
         # After this many pauses of a waiting reading the route has ended.
         self.route_ends_after: int | None = None
+        # What the server has free; None where it cannot be known.
+        self.available: int | None = None
+        # After this many pauses of a waiting reading there is memory again.
+        self.memory_frees_after: int | None = None
         self.readings = FoodPhotoReadings(
             self.model,
             routes_busy=lambda: self.routes_busy,
+            available=lambda: self.available,
             clock=lambda: self.seconds,
             now=lambda: self.now,
             sleep=self._sleep,
@@ -119,6 +128,11 @@ class World:
             and len(self.slept) >= self.route_ends_after
         ):
             self.routes_busy = False
+        if (
+            self.memory_frees_after is not None
+            and len(self.slept) >= self.memory_frees_after
+        ):
+            self.available = MIN_AVAILABLE_BYTES
 
     def send(self, user_id: int = 1, data: bytes | None = None) -> Any:
         return self.client.post(URL, json=photo(data), headers=token(user_id))
@@ -196,8 +210,12 @@ def test_the_model_comes_from_the_environment() -> None:
     assert isinstance(model, FoodPhotoModel)
     assert model.model == "qwen3-vl:2b"
     assert model.url == "http://127.0.0.1:11434"
-    # The brakes of this file are the ones the model gets.
+    # The brakes of this file are the ones the model gets: two of the four
+    # vCPUs, and five minutes (the slowest reading measured took 128 s).
     assert (model.timeout_s, model.threads) == (READING_TIMEOUT_S, MODEL_THREADS)
+    assert (model.timeout_s, model.threads) == (300.0, 2)
+    # And the server's own memory is what a reading looks at.
+    assert here._available is available_bytes
     assert there._read.__self__.url == "http://ollama:11434"  # type: ignore[attr-defined]
 
 
@@ -513,17 +531,133 @@ def test_routes_without_a_pause_fail_the_reading_and_give_the_day_back() -> None
     assert world.send(1).status_code == 202
 
 
+# --- The memory ---------------------------------------------------------------
+
+
+def test_a_reading_waits_for_the_memory_the_model_needs() -> None:
+    world = World()
+    world.available = MIN_AVAILABLE_BYTES - 1
+    world.memory_frees_after = 2
+    reading_id = world.sent()
+
+    world.readings.run_next()
+
+    assert world.slept == [MEMORY_POLL_S] * 2
+    assert world.status(reading_id) == "done"
+
+
+def test_memory_short_all_the_while_fails_the_reading_and_gives_the_day_back() -> None:
+    world = World()
+    world.available = MIN_AVAILABLE_BYTES - 1
+    for _ in range(PHOTOS_PER_ACCOUNT_PER_DAY + 2):
+        reading_id = world.sent(1)
+        world.slept.clear()
+        world.readings.run_next()
+
+        assert world.status(reading_id) == "failed"
+        assert sum(world.slept) == MEMORY_WAIT_S
+        world.seconds += KEEP_AFTER_READ_S + 1
+
+    # The model was never asked: nothing was loaded, none of them counted.
+    assert world.model.seen == []
+    world.available = MIN_AVAILABLE_BYTES
+    assert world.send(1).status_code == 202
+
+
+def test_the_photo_is_dropped_when_the_memory_never_frees() -> None:
+    world = World()
+    world.available = 0
+    world.sent()
+
+    world.readings.run_next()
+
+    assert [r.jpeg for r in world.readings._readings.values()] == [None]
+
+
+def test_the_memory_the_loaded_model_holds_does_not_stop_the_next_photo() -> None:
+    world = World()
+    first, second = world.sent(1), world.sent(2)
+    world.readings.run_next()
+    # Ollama still holds the model: what is missing is the model itself.
+    world.available = 600_000_000
+    world.seconds += KEEP_LOADED - 10
+
+    world.readings.run_next()
+
+    assert world.slept == []
+    assert (world.status(first), world.status(second, 2)) == ("done", "done")
+
+
+def test_once_ollama_has_let_the_model_go_the_memory_is_looked_at_again() -> None:
+    world = World()
+    world.sent(1)
+    world.readings.run_next()
+    world.available = 600_000_000
+    world.seconds += KEEP_LOADED + 1
+    late = world.sent(2)
+
+    world.readings.run_next()
+
+    assert sum(world.slept) == MEMORY_WAIT_S
+    assert world.status(late, 2) == "failed"
+
+
+def test_where_the_memory_cannot_be_known_there_is_no_brake() -> None:
+    world = World()
+    world.available = None
+    reading_id = world.sent()
+
+    world.readings.run_next()
+
+    assert world.slept == []
+    assert world.status(reading_id) == "done"
+
+
+def test_routes_and_memory_are_each_waited_for() -> None:
+    world = World()
+    world.routes_busy = True
+    world.route_ends_after = 2
+    world.available = 0
+    world.memory_frees_after = 4
+    reading_id = world.sent()
+
+    world.readings.run_next()
+
+    assert world.slept == [ROUTE_POLL_S] * 2 + [MEMORY_POLL_S] * 2
+    assert world.status(reading_id) == "done"
+
+
+def test_the_memory_free_is_read_from_the_kernel(tmp_path: Path) -> None:
+    meminfo = tmp_path / "meminfo"
+    meminfo.write_text(
+        "MemTotal:        7937012 kB\n"
+        "MemFree:          213456 kB\n"
+        "MemAvailable:    4160000 kB\n"
+    )
+    assert available_bytes(str(meminfo)) == 4_160_000 * 1024
+    # The model fits in what the server has free with nothing loaded.
+    assert 4_160_000 * 1024 >= MIN_AVAILABLE_BYTES
+
+    meminfo.write_text("MemTotal: 7937012 kB\n")
+    assert available_bytes(str(meminfo)) is None
+    meminfo.write_text("MemAvailable: many kB\n")
+    assert available_bytes(str(meminfo)) is None
+    assert available_bytes(str(tmp_path / "none")) is None
+
+
 # --- How long a reading is kept ----------------------------------------------
 
 
-def test_a_reading_nobody_collects_is_forgotten_after_ten_minutes() -> None:
-    world = World()
-    reading_id = world.sent()
-    world.readings.run_next()
+def test_a_reading_nobody_collects_is_forgotten_after_half_an_hour() -> None:
+    assert KEEP_S == 30 * 60
+    for later, status in ((KEEP_S - 1, 200), (KEEP_S + 1, 404)):
+        world = World()
+        reading_id = world.sent()
+        world.readings.run_next()
 
-    world.seconds += KEEP_S + 1
+        world.seconds += later
 
-    assert world.read(reading_id).status_code == 404
+        assert world.read(reading_id).status_code == status
 
 
 def test_a_reading_collected_can_be_asked_again_for_a_minute() -> None:

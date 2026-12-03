@@ -1683,6 +1683,27 @@ Coordinatore). **Una sessione di yoga**:
   con un vincolo su `runs`, è misurata in `tasks/TASK-533.md`). Test in
   `test_yoga_api.py`.
 
+Migrazione `0097_takeoff_point.sql` (TASK-544 parte A, ADR-0430; numero del
+Coordinatore). **Il punto di decollo dei voli**:
+
+- **`runs.takeoff_point`** (`geography(Point)`, nullable, senza default:
+  la tabella non si riscrive): dove un volo in parapendio lascia terra, il
+  primo punto del primo tratto in aria, altrimenti il primo punto della
+  traccia. `NULL` per ogni altro sport e per un volo senza traccia.
+- **Chi la scrive**: l'API (`flight_takeoffs.py`) quando una corsa si
+  salva, quando si salvano le parti del volo e quando lo sport cambia dal
+  post; le corse di prima le riempie `python -m
+  shaperoute_api.flight_takeoffs`, una alla volta, da rilanciare senza
+  danni (la seconda volta riempie 0).
+- **Indici**: `runs_takeoff_point`, GIST parziale `WHERE takeoff_point IS
+  NOT NULL` (solo i voli), letto dallo storico di un decollo (parte B);
+  `flying_sites_point_geom`, GIST sull'espressione `(point::geometry)`,
+  letto dal riquadro della mappa (`GET /flying-sites`) senza cambiarne la
+  query né i siti che escono.
+- L'indice parziale nasce vuoto: nella transazione della migrazione
+  PostgreSQL legge `runs` una volta, con le scritture ferme per quel tempo.
+  Test in `test_flight_takeoffs.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

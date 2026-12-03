@@ -924,6 +924,57 @@ dei file GPX.
 - Dell'utente, su `strava.com/settings/api`: nome e icona dell'app Strava
   (quelli che Strava mostra quando si autorizza), e la revisione per
   collegare più di un atleta (`tasks/TASK-187.md`).
+- ADR-0430 — Decolli (TASK-544): il punto di decollo dei voli salvato in `runs.takeoff_point` con un indice parziale (migrazione `0097`, backfill dall'utente col passo del Coordinatore), lo storico che non scarica più le tracce, l'indice sull'espressione per il riquadro della mappa, l'app che aspetta 300 ms; nessuna differenza per l'utente · 2026-12-03 · Attiva
+
+## Voci nuove
+
+## ADR-0430 — Decolli: il punto di decollo salvato con un indice parziale, lo storico senza leggere le tracce, la mappa che aspetta 300 ms
+
+**Stato**: Attiva dal 2026-12-03 (A #1895, B #1899, C #1896 in `main`; A e
+B sul server col passo 37) · proposta lo stesso giorno, TASK-544 parte 0 (gruppo S2 della
+scansione delle migliorie del 2026-12-03, voce O18). Deciso dall'agente su
+delega dell'utente: nessuna scelta di prodotto, l'utente non vede
+differenze. Precisa ADR-0400 e la sua precisazione (TASK-493), che restano
+come sono.
+
+**Contesto**: lo storico di un decollo (`GET /flying-sites/{id}/history`)
+unisce il decollo con ogni corsa `paragliding` la cui traccia parte entro
+20 km, senza indice (`ST_StartPoint` calcolato riga per riga), e scarica
+ogni traccia tre volte con `ST_DumpPoints` per trovare il decollo in
+Python. La mappa dei decolli chiede i siti a ogni fine movimento, e il
+filtro del riquadro (`point::geometry && …`) scavalca l'indice GIST su
+`geography` di `0086`. Oggi i voli sono pochi; il costo cresce col
+database.
+
+**Decisione**:
+- **Il punto salvato**: migrazione `0097` con la colonna
+  `runs.takeoff_point geography(Point, 4326)`, piena solo per le corse
+  `paragliding` con traccia, e l'indice GIST parziale
+  `runs_takeoff_point … WHERE takeoff_point IS NOT NULL`. Il punto è
+  quello di oggi: il primo punto del primo tratto in volo (`air_legs`),
+  altrimenti il primo della traccia. Lo calcola in Python
+  `flight_takeoffs.py` (niente trigger: la regola resta modificabile),
+  chiamato al salvataggio della corsa, al salvataggio delle parti del volo
+  e al cambio di sport dal post.
+- **Il backfill** delle corse di prima: `python -m
+  shaperoute_api.flight_takeoffs`, idempotente, lanciato dall'utente con
+  uno script di passo del Coordinatore. **Due parti server**: A (colonna,
+  agganci, backfill) va sul server e fa il backfill prima che B (lo
+  storico che legge la colonna) arrivi, così lo storico non legge mai una
+  colonna vuota e non serve codice di ripiego.
+- **Lo storico** cerca con `ST_DWithin(takeoff_point, f.point, 300)`
+  sull'indice; cadono i 20 km dall'inizio della traccia (un hike & fly
+  partito più lontano ora conta, come vuole la regola dei 300 m) e la
+  distanza la misura PostGIS sullo sferoide.
+- **Il riquadro della mappa**: indice GIST sull'espressione
+  `(point::geometry)` di `flying_sites`, non `&&` su `geography`, che
+  confronterebbe un altro riquadro (lati geodetici) e cambierebbe i siti
+  vicino ai bordi; la query di oggi non cambia.
+- **L'app** chiede i siti 300 ms dopo l'ultimo movimento della mappa.
+
+**Conseguenze**: una migrazione (`0097`), un passo server col backfill (o
+due), un OTA per la parte C; nessun testo, nessuna riga di privacy,
+nessuna dipendenza; `schemas.py` e `flying_sites.py` non si toccano.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

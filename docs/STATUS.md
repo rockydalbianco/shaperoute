@@ -62,6 +62,8 @@ vetro di barra, header e fogli, anche con «Aumenta contrasto», e alle
 schede di sci e allenamento (`tasks/TASK-469.md`, «Cosa resta»).
 **TASK-521** (chiuso): sul telefono, uno sguardo a «Explore» col catalogo
 nuovo (4782 percorsi, sul server dal passo 32).
+**TASK-544** (chiuso): dopo l'OTA 32, sul telefono, la mappa dei decolli
+trascinata a scatti carica i siti appena si ferma.
 
 ## In lavorazione
 

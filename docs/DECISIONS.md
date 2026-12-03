@@ -860,6 +860,70 @@ crescono di due indirizzi corti. Le righe della campanella e i push dei
 gruppi arrivano qualche millisecondo dopo la risposta, non prima. Le foto
 fuori dalla chat (card e dettaglio del gruppo, membri, card delle uscite)
 restano in base64: stesso modello, un task a sé se serve.
+- ADR-0156, precisazione (TASK-547) — La firma su Strava porta l'indirizzo di MuW («Drawn with MuW · https://getmuw.app»), la riga del poster anche in «My activities», i file GPX si chiamano `muw-…`; il vecchio nome resta solo dove nessuno lo vede · 2026-12-03 · Attiva
+
+## Voci nuove
+
+## ADR-0156, precisazione (TASK-547) — La firma su Strava con l'indirizzo di MuW, la riga del poster, i file `muw-`
+
+**Stato**: Attiva · 2026-12-03 · TASK-547 (#1888 server, #1889 app). Il
+cosa è dell'utente («migliora questa sezione, fai del tuo meglio, e vedi di
+togliere sgrava da tutte le sezioni», dopo la proposta di firma con
+l'indirizzo e promemoria della foto); il come deciso dall'agente su delega
+dell'utente. Numero e file dal Coordinatore.
+
+**Contesto**: l'utente ha chiesto se un'attività si può caricare su Strava
+«con tutti i loghi, MuW eccetera». L'invio c'è (ADR-0156), ma l'API di
+Strava non prende foto, immagini o loghi (ADR-0170, ADR-0194): di MuW su
+un'attività restano nome e descrizione. La firma diceva già «Drawn with
+MuW»; il vecchio nome compariva ancora, per chi usa l'app, solo nei nomi
+dei file GPX.
+
+**Decisione**:
+
+1. **La firma porta l'indirizzo**: «Drawn with MuW · https://getmuw.app» e
+   «Recorded with MuW · https://getmuw.app» (`strava.py`, `SITE`).
+   L'indirizzo è scritto intero, con `https://`: Strava fa un link solo di
+   quello. Resta l'ultima riga, sotto il testo del post e le parole di chi
+   corre.
+2. **La riga del poster anche in «My activities»**: nel menu «…» di una
+   corsa che è su Strava, sotto «View on Strava» (o «This run is on
+   Strava.»), «Strava takes no pictures from other apps: make your poster
+   with «Share», keep it in Photos and add it there.». Solo quando la corsa
+   è su Strava: prima non c'è dove aggiungerla. La pagina del post tiene la
+   sua riga (TASK-231), che parla dell'immagine che si ha davanti.
+3. **I file GPX si chiamano `muw-…`** (`gpx_file_name`), e `muw.gpx` quando
+   l'API non dà un nome (`api/gpx.ts`), come già il file di un disegno del
+   Feed (`drawingRoute.ts`). Nessuno legge il prefisso: l'app controlla solo
+   `^[\w.-]+\.gpx$`, le importazioni leggono il contenuto.
+4. **Il vecchio nome resta dove nessuno lo vede**: l'identificativo
+   `com.lppl1316.sgrava` (è l'identità dell'app sugli store), `window.sgrava`
+   nella pagina del motore, il formato `sgrava-zone`, le cartelle dei
+   backup, i documenti del progetto.
+
+**Alternative scartate**:
+
+- L'indirizzo senza `https://` («getmuw.app»): più pulito, ma un testo che
+  non si può toccare.
+- Un link al singolo disegno: c'è solo per una corsa pubblicata come post
+  (TASK-482), e la firma va su ogni corsa.
+- Hashtag o più righe di MuW: la descrizione è di chi corre, a MuW basta
+  una riga.
+- Rinominare `window.sgrava`, `sgrava-zone` e le cartelle dei backup:
+  toccherebbe il motore sul telefono, le zone già scaricate e il server,
+  per un nome che non si vede.
+
+**Conseguenze**:
+
+- Serve un passo sul server per la firma e i nomi dei file; un OTA per la
+  riga e `muw.gpx`.
+- Le attività già su Strava tengono la firma con cui sono partite; «Update
+  on Strava» dal post la riscrive.
+- **Non verificato**: che Strava mostri l'indirizzo come link che si tocca.
+  Si vede alla prima attività mandata dopo il passo sul server.
+- Dell'utente, su `strava.com/settings/api`: nome e icona dell'app Strava
+  (quelli che Strava mostra quando si autorizza), e la revisione per
+  collegare più di un atleta (`tasks/TASK-187.md`).
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

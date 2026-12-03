@@ -417,7 +417,8 @@ Riceve un `GpxRequest`, cioè `{"request": RouteRequest, "result":
 RouteResult}`, e risponde `200` con il percorso in GPX 1.1
 (`application/gpx+xml`), scritto da `export_gpx.py` del motore come fa la
 CLI (`GPX.md`). Il nome del file è nell'intestazione:
-`Content-Disposition: attachment; filename="sgrava-heart-5km-2026-09-23.gpx"`.
+`Content-Disposition: attachment; filename="muw-heart-5km-2026-09-23.gpx"`
+(`muw-` da TASK-547; prima `sgrava-`).
 L'API non ricorda niente, quindi l'export funziona anche dopo i 10 minuti
 di vita di una richiesta in due tempi. Un corpo non valido risponde
 `422 invalid_request` (ADR-0033). Con i `walks` di una parola con la penna
@@ -5874,9 +5875,12 @@ posto con i suoi indirizzi).
   manda un nome e Strava le dà il suo («Morning Run»). Il nome conta solo
   per il primo invio: una corsa già mandata, o che Strava sta leggendo,
   resta com'è. Lo stesso nome va nel `<name>` del GPX.
-- **La descrizione** è «Drawn with Sgrava» per una corsa che ha seguito un
-  percorso, «Recorded with Sgrava» per una corsa libera (scelta
-  dell'utente: su ogni corsa). Da TASK-208 sopra quella riga, dopo una riga
+- **La descrizione** è «Drawn with MuW · https://getmuw.app» per una corsa
+  che ha seguito un percorso, «Recorded with MuW · https://getmuw.app» per
+  una corsa libera (scelta dell'utente: su ogni corsa). L'indirizzo c'è da
+  TASK-547, scritto intero perché Strava ne faccia un link: Strava non
+  prende immagini né loghi da un'altra app, e quella riga è l'unica strada
+  da un'attività a MuW. Da TASK-208 sopra quella riga, dopo una riga
   vuota, va «How did it go?»: il `description` del corpo, scritto prima di
   «Save» (`fixtures/strava-send-description.json`), con gli a capo,
   tagliato a 500 caratteri e non rifiutato; vuoto o assente, la
@@ -5885,8 +5889,9 @@ posto con i suoi indirizzi).
 - **Il testo del post** (TASK-231, ADR-0194): `post` nel corpo
   (`fixtures/strava-send-post.json`), le emoji e i risultati scelti sul
   post, tagliato a 500 caratteri come la descrizione. Va **in cima**,
-  sopra le parole di chi corre e la riga di Sgrava, separato da una riga
-  vuota: «🔥❤️ 5.20 km · Score 87», «Legs heavy.», «Drawn with Sgrava».
+  sopra le parole di chi corre e la riga di MuW, separato da una riga
+  vuota: «🔥❤️ 5.20 km · Score 87», «Legs heavy.», «Drawn with MuW ·
+  https://getmuw.app».
   Su una corsa **già mandata** l'API rifà quel testo e lo mette
   sull'attività con `PUT /api/v3/activities/{id}` di Strava (il permesso
   `activity:write` basta); il nome non cambia, e risponde `200` com'era.

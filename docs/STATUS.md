@@ -191,6 +191,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   online. D (link verificati in `app.json`): bozza #1461, da unire solo al
   taglio della build nativa; poi la prova dell'utente sul telefono. Sessione
   archiviata: chi riprende legge il Registro. File: — · `tasks/TASK-482.md`
+- **TASK-547 — Strava: la firma con l'indirizzo, il poster, «sgrava» fuori
+  dai nomi dei file** · precisazione di ADR-0156; chiesto dall'utente il
+  2026-12-03. Server #1888 (poi un passo sul server), app #1889 (poi OTA):
+  aspettano il sì dell'utente ai due testi e le foto della riga. File:
+  `strava.py`, `app.py` (`gpx_file_name`), `StravaActivityRow.tsx`, `api/gpx.ts`, i18n · `tasks/TASK-547.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

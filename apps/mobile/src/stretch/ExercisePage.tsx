@@ -17,6 +17,7 @@ import {
 import { t } from "../i18n";
 import {
   color,
+  font,
   fontSize,
   fontWeight,
   MIN_TAP_SIZE,
@@ -283,10 +284,8 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   title: {
+    ...font.title,
     color: color.text,
-    fontSize: fontSize.title,
-    fontWeight: fontWeight.bold,
-    letterSpacing: tracking.title,
   },
   sanskrit: {
     color: color.textMuted,

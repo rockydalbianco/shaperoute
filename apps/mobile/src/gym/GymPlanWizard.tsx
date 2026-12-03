@@ -1842,11 +1842,8 @@ const styles = StyleSheet.create({
     marginBottom: space.xs,
   },
   title: {
+    ...font.title,
     color: color.text,
-    fontSize: 28,
-    lineHeight: 33,
-    fontWeight: fontWeight.bold,
-    letterSpacing: -0.5,
   },
   lead: {
     ...font.body,

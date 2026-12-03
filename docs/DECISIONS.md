@@ -975,6 +975,73 @@ database.
 **Conseguenze**: una migrazione (`0097`), un passo server col backfill (o
 due), un OTA per la parte C; nessun testo, nessuna riga di privacy,
 nessuna dipendenza; `schemas.py` e `flying_sites.py` non si toccano.
+- ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
+
+## Voci nuove
+
+## ADR-0433 — Lo sci: la stagione sulla mappa, le giornate con numeri e foto, la scheda della stazione, voto e après-ski
+
+**Stato**: Proposta · 2026-12-03 · TASK-549. Scelte di prodotto
+dell'utente (parte 0, 2026-12-03); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: la modalità sci (ADR-0357) ha «Giornate» coi totali della
+stagione e l'elenco dei post di sci, e le stazioni di OpenSkiData
+(ADR-0338). L'utente il 2026-12-03 ha chiesto la mappa di dove ha sciato
+nella stagione, tutte le giornate con numeri e foto, i loghi delle
+stazioni, le località che non trova, una scheda più ricca, e a fine
+giornata après-ski e un voto. Misurato lo stesso giorno
+(`docs/tasks/TASK-549.md`): le località ci sono quasi tutte, è la ricerca
+a non trovarle; i loghi non hanno una fonte libera.
+
+**Decisione**:
+- **«Giornate»** (scelta dell'utente, «Sì, così»): in cima la mappa «dove
+  hai sciato», un segnaposto per stazione col numero di giornate; sotto
+  tutte le giornate di sci, anche non pubblicate, con stazione, neve,
+  dislivello, discese, velocità massima e le miniature delle foto.
+- **Le giornate vengono dal server** con una rotta loro (`GET
+  /me/ski-days`), non dai post del profilo: una giornata non pubblicata
+  c'è; i numeri sono quelli di `ski_parts`. Le foto sono quelle del post.
+- **La scheda della stazione** (scelta dell'utente, «tutte e 5»): la tua
+  storia lì, piste e impianti fatti sul totale, la mappa di piste e
+  impianti, il meteo a 7 giorni, la classifica della stagione fra chi
+  segui. «Fatti» si legge dai nomi già salvati con ogni giornata
+  (ADR-0319); il totale e le linee sono quelli delle tessere di
+  OpenStreetMap nel riquadro della stazione: dove le tessere non ci sono
+  (fuori dalle Alpi caricate) le due sezioni non si mostrano. La
+  classifica conta solo le giornate pubblicate che chi guarda può vedere.
+- **Le icone delle stazioni** (scelta dell'utente, «Icone dai siti», letto
+  il rischio: marchi d'altri senza licenza, regola 5.2 di Apple): l'icona
+  che il sito ufficiale dichiara per sé, presa dal **server** con un
+  comando a mano e servita da MuW; piccola accanto al nome, mai negli
+  store né nei post condivisi; il segno MuW (iniziali e bandiera) dove
+  manca; un interruttore per stazione e uno generale la tolgono senza una
+  versione nuova dell'app.
+- **La ricerca**: senza accenti e parola per parola; un testo che è un
+  luogo dà le stazioni più vicine a quel luogo; entrano le aree senza
+  stato con impianti e piste e quelle senza nome con 3 impianti o più, col
+  nome del luogo.
+- **Voto e après-ski** (scelte dell'utente): 1–5 stelle e après-ski sì/no
+  con un contatore per bevanda, a fine giornata; **sul telefono** e solo
+  per chi li scrive; al server solo per le giornate che l'utente sceglie
+  di condividere, e allora li vede chi vede il post. La classifica, fra chi
+  condivide, conta le serate e il voto, **mai il numero di bevande**
+  (regola 1.4.3 di Apple).
+
+**Alternative scartate**: leggere le giornate dal calendario delle
+attività (ADR-0372: non ha dislivello né discese); il segno MuW per tutte
+le stazioni e i loghi solo col permesso scritto (proposta dell'agente e
+del Coordinatore: l'utente ha scelto le icone); le piste di ogni stazione
+da `runs.geojson` di OpenSkiData (centinaia di MB sul server per avere il
+confine esatto: il riquadro basta alla prima versione); voto e après-ski
+sempre sul server (l'utente li vuole sul telefono di partenza).
+
+**Conseguenze**: una migrazione per ricerca e icone (`0099`) e una per la
+condivisione; un import nuovo e il comando delle icone sul server, col sì
+dell'utente; una riga nella privacy prima della condivisione; la
+classificazione d'età sugli store da dichiarare di nuovo (riferimenti
+all'alcol), passo dell'utente; «solo ad alcuni amici» è un task a parte,
+perché riguarda tutti i post.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

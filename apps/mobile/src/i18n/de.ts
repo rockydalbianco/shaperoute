@@ -4281,7 +4281,8 @@ export const DE: Table = {
   "Weather: {temperature}, wind {speed}": "Wetter: {temperature}, Wind {speed}",
   // src/air/ (TASK-479 part H: the wind aloft; approved by the user on 2026-11-26)
   "Wind aloft": "Höhenwind",
-  "Wind aloft not available": "Höhenwind nicht verfügbar",
+  // TASK-534 part A (U8): under «Wind aloft», only «Not available»
+  "Not available": "Nicht verfügbar",
   "{source} · run of {time}": "{source} · Modelllauf von {time}",
   // src/groups/ExploreGroups.tsx (TASK-495 part D: the groups at the end of Explore)
   "GROUPS NEAR YOU": "GRUPPEN IN DEINER NÄHE",

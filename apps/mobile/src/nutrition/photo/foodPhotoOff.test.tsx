@@ -47,6 +47,7 @@ test("off, the diary has no link, no line and no photo", async () => {
   await render(<DiaryView today={TODAY} />);
   expect(screen.queryByTestId("meal-lunch-photo")).toBeNull();
   expect(screen.queryByText("Check the list")).toBeNull();
+  expect(screen.queryByText("Add from a photo")).toBeNull();
   await fireEvent.press(screen.getByTestId("meal-lunch-add"));
   expect(screen.getByTestId("add-food-search")).toBeOnTheScreen();
   expect(screen.queryByText("Add from a photo")).toBeNull();

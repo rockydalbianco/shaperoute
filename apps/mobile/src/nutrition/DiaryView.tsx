@@ -26,9 +26,10 @@ import { EnergySheet } from "./EnergySheet";
 import { intakeOf, macrosOf, plannedIntake } from "./intake";
 import { addDays, type LocalDay, startOf, weekdayOf } from "./localDay";
 import { MacroBars } from "./MacroBars";
-import { MealCard } from "./MealCard";
+import { MealCard, mealTitle } from "./MealCard";
 import { leftKcal } from "./ownTarget";
 import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
+import { FoodPhotoLink } from "./photo/FoodPhotoLink";
 import { FoodPhotoResult } from "./photo/FoodPhotoResult";
 import { MealPhotoParts } from "./photo/MealPhotoParts";
 import {
@@ -296,6 +297,16 @@ export function DiaryView({ today, now, onLogIn }: Props) {
           language={language}
           onAdd={() => show({ meal, index: null })}
           onPortion={(index) => show({ meal, index })}
+          beside={
+            FOOD_PHOTO_ON && (
+              <FoodPhotoLink
+                place="card"
+                onPress={() => show({ meal, index: null, photo: true })}
+                testID={`meal-${meal}-photo-add`}
+                of={mealTitle(meal)}
+              />
+            )
+          }
         >
           {FOOD_PHOTO_ON && (
             <MealPhotoParts

@@ -167,14 +167,16 @@ export function FoodPhotoStep({
           <Text style={gymStyles.buttonText}>{t("Cancel")}</Text>
         </Tap>
         <Tap
-          style={[gymStyles.button, busy && gymStyles.disabled]}
+          style={[gymStyles.button, gymStyles.primary, busy && gymStyles.disabled]}
           onPress={() => void choose()}
           disabled={busy}
           accessibilityRole="button"
           accessibilityState={{ disabled: busy }}
           testID="food-photo-choose"
         >
-          <Text style={gymStyles.buttonText}>{t("Choose a photo")}</Text>
+          <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
+            {t("Choose a photo")}
+          </Text>
         </Tap>
       </View>
       <Text style={styles.muted}>{t("10 photos a day.")}</Text>

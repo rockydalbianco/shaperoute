@@ -143,12 +143,14 @@ export function MealPhotoParts({ day, meal, onCheck, onSearch, onRetry }: Props)
               )}
               {line.check && (
                 <Tap
-                  style={[gymStyles.button, styles.one]}
+                  style={[gymStyles.button, gymStyles.primary, styles.one]}
                   onPress={onCheck}
                   accessibilityRole="button"
                   testID="photo-reading-check"
                 >
-                  <Text style={gymStyles.buttonText}>{t("Check the list")}</Text>
+                  <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
+                    {t("Check the list")}
+                  </Text>
                 </Tap>
               )}
             </View>

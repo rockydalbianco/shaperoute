@@ -26,7 +26,7 @@ import { kcalLabel } from "./MealCard";
 import { OwnFoodForm } from "./OwnFoodForm";
 import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
 import { FoodPhotoStep } from "./photo/FoodPhotoStep";
-import { usePhotoReading } from "./photo/photoReadingStore";
+import { FoodPhotoLink } from "./photo/FoodPhotoLink";
 import { GRAMS, type Meal, type Portion, portionOf } from "./plan";
 
 // In English; shown with t() in the app's language.
@@ -138,25 +138,6 @@ type Step =
   | { at: "own"; food: Food | null; barcode?: string }
   | { at: "barcode" }
   | { at: "photo" };
-
-/** «Add from a photo», under the search. Not while a photo is being read
- * or its list waits to be checked: the server reads one at a time. */
-function PhotoLink({ onPress }: { onPress: () => void }) {
-  const reading = usePhotoReading();
-  if (reading !== null) {
-    return null;
-  }
-  return (
-    <Tap
-      style={styles.link}
-      onPress={onPress}
-      accessibilityRole="button"
-      testID="add-food-photo"
-    >
-      <Text style={styles.linkText}>{t("Add from a photo")}</Text>
-    </Tap>
-  );
-}
 
 function Body({
   meal,
@@ -331,7 +312,11 @@ function Body({
       />
       {/* While nothing is typed: who types is looking for a food by name. */}
       {withPhoto && query === "" && (
-        <PhotoLink onPress={() => setStep({ at: "photo" })} />
+        <FoodPhotoLink
+          place="sheet"
+          onPress={() => setStep({ at: "photo" })}
+          testID="add-food-photo"
+        />
       )}
       <ScrollView
         style={styles.results}

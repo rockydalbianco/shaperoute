@@ -83,7 +83,7 @@ test("the example's list: two foods of the table, and a word too wide", () => {
 test("«Add from a photo» is under the search of a new food, while nothing is typed", async () => {
   await render(<DiaryView today={TODAY} />);
   await fireEvent.press(screen.getByTestId("meal-lunch-add"));
-  expect(screen.getByText("Add from a photo")).toBeOnTheScreen();
+  expect(screen.getByTestId("add-food-photo")).toHaveTextContent("Add from a photo");
   await fireEvent.changeText(screen.getByTestId("add-food-search"), "pasta");
   expect(screen.queryByTestId("add-food-photo")).toBeNull();
   await fireEvent.changeText(screen.getByTestId("add-food-search"), "");
@@ -160,38 +160,61 @@ test("the list is corrected, then written to the meal with its photo beside it",
       "Don't rely on it for allergies: a photo can't show every ingredient.",
     ),
   ).toBeOnTheScreen();
-  expect(list.getByText("Pasta, cooked")).toBeOnTheScreen();
-  expect(list.getByTestId("photo-list-grams-0")).toHaveDisplayValue("180");
-  expect(list.getByTestId("photo-list-kcal-0")).toHaveTextContent("284 kcal");
+  // A line a food, as in a meal of the diary.
+  expect(list.getByLabelText("Pasta, cooked, 180 g, 284 kcal")).toBeOnTheScreen();
   expect(list.getByText("«cheese» is not in the list.")).toBeOnTheScreen();
   const sauce = kcalOf(SAUCE.food!, 90);
   expect(list.getByTestId("photo-list-total")).toHaveTextContent(
     kcalLabel(kcalOf(PASTA.food!, 180) + sauce),
   );
 
-  // Grams rewritten; grams that are no portion stop «Add to diary».
-  await fireEvent.changeText(screen.getByTestId("photo-list-grams-0"), "");
-  expect(screen.getByTestId("photo-list-kcal-0")).toHaveTextContent("—");
-  expect(screen.getByTestId("photo-list-add")).toBeDisabled();
-  await fireEvent.changeText(screen.getByTestId("photo-list-grams-0"), "100");
-  expect(screen.getByTestId("photo-list-kcal-0")).toHaveTextContent("158 kcal");
+  // A line touched: its grams are rewritten; grams that are no portion are not saved.
+  await fireEvent.press(screen.getByTestId("photo-list-food-0"));
+  expect(screen.getByRole("header", { name: "Pasta, cooked" })).toBeOnTheScreen();
+  expect(screen.getByTestId("photo-list-grams")).toHaveDisplayValue("180");
+  await fireEvent.changeText(screen.getByTestId("photo-list-grams"), "");
+  expect(screen.getByTestId("photo-list-estimate")).toHaveTextContent("—");
+  expect(screen.getByTestId("photo-list-save")).toBeDisabled();
+  await fireEvent.changeText(screen.getByTestId("photo-list-grams"), "100");
+  expect(screen.getByTestId("photo-list-estimate")).toHaveTextContent("158 kcal");
+  await fireEvent.press(screen.getByTestId("photo-list-save"));
+  expect(screen.getByLabelText("Pasta, cooked, 100 g, 158 kcal")).toBeOnTheScreen();
+
+  // «Back» keeps the line as it was.
+  await fireEvent.press(screen.getByTestId("photo-list-food-0"));
+  await fireEvent.changeText(screen.getByTestId("photo-list-grams"), "999");
+  await fireEvent.press(screen.getByTestId("photo-list-edit-back"));
+  expect(screen.getByLabelText("Pasta, cooked, 100 g, 158 kcal")).toBeOnTheScreen();
 
   // «Search» opens the search on the model's word; the food found takes the line.
   await fireEvent.press(screen.getByTestId("photo-list-search-2"));
   expect(screen.getByTestId("photo-list-search-input")).toHaveDisplayValue("cheese");
   const cheese = foodsForWord("cheese", [], "en")[0];
   await fireEvent.press(screen.getByTestId(`photo-list-result-${cheese.key}`));
-  expect(screen.getByTestId("photo-list-grams-2")).toHaveDisplayValue("15");
+  expect(screen.getByTestId("photo-list-food-2")).toBeOnTheScreen();
 
-  // The sauce is removed; a food is added, with its grams to type.
+  // «Change food» gives a line another food and keeps its grams.
+  await fireEvent.press(screen.getByTestId("photo-list-food-1"));
+  await fireEvent.press(screen.getByTestId("photo-list-change"));
+  await fireEvent.changeText(screen.getByTestId("photo-list-search-input"), "banana");
+  const banana = foodsForWord("banana", [], "en")[0];
+  await fireEvent.press(screen.getByTestId(`photo-list-result-${banana.key}`));
+  expect(
+    screen.getByLabelText(`${banana.name}, 90 g, ${kcalLabel(kcalOf(banana, 90))}`),
+  ).toBeOnTheScreen();
+  // The cross takes the line away.
   await fireEvent.press(screen.getByTestId("photo-list-remove-1"));
   expect(screen.queryByTestId("photo-list-row-1")).toBeNull();
+
+  // A food is added: its grams are typed before it becomes a line.
   await fireEvent.press(screen.getByTestId("photo-list-add-food"));
   await fireEvent.changeText(screen.getByTestId("photo-list-search-input"), "apple");
   const apple = foodsForWord("apple", [], "en")[0];
   await fireEvent.press(screen.getByTestId(`photo-list-result-${apple.key}`));
-  expect(screen.getByTestId("photo-list-add")).toBeDisabled();
-  await fireEvent.changeText(screen.getByTestId("photo-list-grams-3"), "150");
+  expect(screen.getByTestId("photo-list-save")).toBeDisabled();
+  await fireEvent.changeText(screen.getByTestId("photo-list-grams"), "150");
+  await fireEvent.press(screen.getByTestId("photo-list-save"));
+  expect(screen.getByTestId("photo-list-food-3")).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByTestId("photo-list-add"));
   expect(loadDiaryMonth("2026-12")[TODAY].lunch).toEqual([
@@ -206,6 +229,38 @@ test("the list is corrected, then written to the meal with its photo beside it",
     within(screen.getByTestId("meal-lunch-photo")).getByLabelText("Photo of this meal"),
   ).toBeOnTheScreen();
   expect(mealPhotoUri(PHOTO)).not.toBeNull();
+});
+
+test("a line can be removed from where its grams are, and a food not added leaves no line", async () => {
+  kept("ready", ITEMS);
+  await render(<DiaryView today={TODAY} />);
+  await fireEvent.press(screen.getByTestId("photo-reading-check"));
+  await fireEvent.press(screen.getByTestId("photo-list-food-0"));
+  await fireEvent.press(screen.getByTestId("photo-list-edit-remove"));
+  expect(screen.queryByTestId("photo-list-row-0")).toBeNull();
+
+  await fireEvent.press(screen.getByTestId("photo-list-add-food"));
+  await fireEvent.changeText(screen.getByTestId("photo-list-search-input"), "apple");
+  const apple = foodsForWord("apple", [], "en")[0];
+  await fireEvent.press(screen.getByTestId(`photo-list-result-${apple.key}`));
+  await fireEvent.press(screen.getByTestId("photo-list-edit-back"));
+  expect(screen.queryByTestId("photo-list-row-3")).toBeNull();
+  expect(screen.getByTestId("photo-list-row-1")).toBeOnTheScreen();
+});
+
+test("«Add from a photo» is one touch from the meal, and not there while a photo is read", async () => {
+  await render(<DiaryView today={TODAY} />);
+  expect(screen.getByLabelText("Add from a photo, Lunch")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("meal-dinner-photo-add"));
+  expect(screen.getByTestId("food-photo-step")).toBeOnTheScreen();
+  expect(screen.queryByTestId("add-food-search")).toBeNull();
+});
+
+test("no way to a second photo while one is read", async () => {
+  kept("waiting");
+  await render(<DiaryView today={TODAY} />);
+  expect(screen.queryByTestId("meal-lunch-photo-add")).toBeNull();
+  expect(screen.queryByTestId("meal-dinner-photo-add")).toBeNull();
 });
 
 test("«Cancel» writes nothing and the list waits; what was already eaten stays", async () => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { readNumber } from "../../body/bodyUnits";
 import { gymStyles } from "../../gym/gymStyles";
@@ -150,34 +150,49 @@ type ListProps = {
   onCancel: () => void;
 };
 
-/** The line whose food is being looked for; null for a food to add. */
-type Picking = { row: number | null };
+/**
+ * What the sheet shows:
+ * - "list": the lines, one a food, as a meal of the diary;
+ * - "edit": a line touched, its grams to rewrite; `id` null for a food
+ *   just added, which becomes a line with its grams;
+ * - "search": the food of a line being looked for; `id` null for a food to
+ *   add.
+ */
+type At =
+  | { at: "list" }
+  | { at: "edit"; id: number | null; food: Food; grams: string }
+  | { at: "search"; id: number | null };
 
 export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: ListProps) {
   const [rows, setRows] = useState<ListRow[]>(() => listOf(reading));
   const [next, setNext] = useState(rows.length);
-  const [picking, setPicking] = useState<Picking | null>(null);
+  const [at, setAt] = useState<At>({ at: "list" });
   const [query, setQuery] = useState("");
 
-  function look(row: number | null, word: string) {
+  function look(id: number | null, word: string) {
     setQuery(word);
-    setPicking({ row });
+    setAt({ at: "search", id });
   }
 
   function pick(food: Food) {
-    if (picking === null) {
+    if (at.at !== "search") {
       return;
     }
-    if (picking.row === null) {
-      setRows([...rows, { id: next, name: "", grams: "", food }]);
-      setNext(next + 1);
-    } else {
-      setRows(rows.map((row) => (row.id === picking.row ? { ...row, food } : row)));
+    if (at.id === null) {
+      // A food added has no grams yet: they are typed next.
+      setAt({ at: "edit", id: null, food, grams: "" });
+      return;
     }
-    setPicking(null);
+    setRows(rows.map((row) => (row.id === at.id ? { ...row, food } : row)));
+    setAt({ at: "list" });
   }
 
-  if (picking !== null) {
+  function remove(id: number) {
+    setRows(rows.filter((row) => row.id !== id));
+    setAt({ at: "list" });
+  }
+
+  if (at.at === "search") {
     const found = foodsForWord(query, ownFoods, language);
     return (
       <View style={styles.step} testID="photo-list-search">
@@ -205,7 +220,7 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
           {found.map((food) => (
             <Tap
               key={food.key}
-              style={styles.result}
+              style={styles.line}
               onPress={() => pick(food)}
               accessibilityRole="button"
               testID={`photo-list-result-${food.key}`}
@@ -224,12 +239,100 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
         </ScrollView>
         <Tap
           style={[gymStyles.button, styles.wide]}
-          onPress={() => setPicking(null)}
+          onPress={() => setAt({ at: "list" })}
           accessibilityRole="button"
           testID="photo-list-search-back"
         >
           <Text style={gymStyles.buttonText}>{t("Back")}</Text>
         </Tap>
+      </View>
+    );
+  }
+
+  if (at.at === "edit") {
+    const { id, food } = at;
+    const typed = readNumber(at.grams);
+    const made = typed === null ? null : portionOf(food, typed);
+    const save = () => {
+      if (made === null) {
+        return;
+      }
+      const grams = String(made.grams);
+      if (id === null) {
+        setRows([...rows, { id: next, name: "", grams, food }]);
+        setNext(next + 1);
+      } else {
+        setRows(rows.map((row) => (row.id === id ? { ...row, grams } : row)));
+      }
+      setAt({ at: "list" });
+    };
+    return (
+      <View style={styles.step} testID="photo-list-edit">
+        <Text style={styles.title} accessibilityRole="header">
+          {foodNameIn(food, language)}
+        </Text>
+        <Text style={styles.muted}>{`${kcalLabel(food.kcalPer100g)} / 100 g`}</Text>
+        <Text style={styles.label}>{t("Grams")}</Text>
+        <TextInput
+          style={gymStyles.input}
+          value={at.grams}
+          onChangeText={(grams) => setAt({ ...at, grams })}
+          keyboardType="number-pad"
+          maxLength={String(GRAMS.max).length}
+          placeholderTextColor={color.textFaint}
+          keyboardAppearance="dark"
+          returnKeyType="done"
+          autoFocus
+          onSubmitEditing={save}
+          accessibilityLabel={t("Grams")}
+          testID="photo-list-grams"
+        />
+        <View style={styles.estimate}>
+          <Text style={styles.muted}>{t("Estimate")}</Text>
+          <Text style={styles.kcal} testID="photo-list-estimate">
+            {made === null ? "—" : kcalLabel(kcalOf(food, made.grams))}
+          </Text>
+        </View>
+        <View style={gymStyles.row}>
+          <Tap
+            style={gymStyles.button}
+            onPress={() => setAt({ at: "list" })}
+            accessibilityRole="button"
+            testID="photo-list-edit-back"
+          >
+            <Text style={gymStyles.buttonText}>{t("Back")}</Text>
+          </Tap>
+          <Tap
+            style={[gymStyles.button, made === null && gymStyles.disabled]}
+            onPress={save}
+            disabled={made === null}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: made === null }}
+            testID="photo-list-save"
+          >
+            <Text style={gymStyles.buttonText}>{t("Save")}</Text>
+          </Tap>
+        </View>
+        {id !== null && (
+          <View style={styles.links}>
+            <Tap
+              style={styles.link}
+              onPress={() => look(id, "")}
+              accessibilityRole="button"
+              testID="photo-list-change"
+            >
+              <Text style={styles.linkText}>{t("Change food")}</Text>
+            </Tap>
+            <Tap
+              style={styles.link}
+              onPress={() => remove(id)}
+              accessibilityRole="button"
+              testID="photo-list-edit-remove"
+            >
+              <Text style={styles.linkText}>{t("Remove")}</Text>
+            </Tap>
+          </View>
+        )}
       </View>
     );
   }
@@ -264,80 +367,62 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
       >
         {rows.map((row) => {
           const food = row.food;
-          const portion = portionOfRow(row);
-          const remove = (
-            <Tap
-              style={styles.link}
-              onPress={() => setRows(rows.filter((other) => other.id !== row.id))}
+          const name = food === null ? row.name : foodNameIn(food, language);
+          const cross = (
+            <Pressable
+              style={styles.cross}
+              onPress={() => remove(row.id)}
               accessibilityRole="button"
+              accessibilityLabel={`${t("Remove")}, ${name}`}
               testID={`photo-list-remove-${row.id}`}
             >
-              <Text style={styles.linkText}>{t("Remove")}</Text>
-            </Tap>
+              <Text style={styles.crossMark}>✕</Text>
+            </Pressable>
           );
           if (food === null) {
             return (
-              <View key={row.id} style={styles.row} testID={`photo-list-row-${row.id}`}>
+              <View
+                key={row.id}
+                style={styles.line}
+                testID={`photo-list-row-${row.id}`}
+              >
                 <Text style={styles.name}>
                   {t("«{word}» is not in the list.", { word: row.name })}
                 </Text>
-                <View style={styles.links}>
-                  <Tap
-                    style={styles.link}
-                    onPress={() => look(row.id, row.name)}
-                    accessibilityRole="button"
-                    testID={`photo-list-search-${row.id}`}
-                  >
-                    <Text style={styles.linkText}>{t("Search")}</Text>
-                  </Tap>
-                  {remove}
-                </View>
+                <Tap
+                  style={styles.link}
+                  onPress={() => look(row.id, row.name)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t("Search")}, ${row.name}`}
+                  testID={`photo-list-search-${row.id}`}
+                >
+                  <Text style={styles.linkText}>{t("Search")}</Text>
+                </Tap>
+                {cross}
               </View>
             );
           }
-          const name = foodNameIn(food, language);
+          const portion = portionOfRow(row);
+          const kcal = portion === null ? "—" : kcalLabel(kcalOf(food, portion.grams));
           return (
-            <View key={row.id} style={styles.row} testID={`photo-list-row-${row.id}`}>
-              <View style={styles.line}>
+            // A line as in a meal of the diary: a touch opens its grams.
+            <View key={row.id} style={styles.line} testID={`photo-list-row-${row.id}`}>
+              <Tap
+                style={styles.food}
+                onPress={() =>
+                  setAt({ at: "edit", id: row.id, food, grams: row.grams })
+                }
+                accessibilityRole="button"
+                accessibilityLabel={`${name}, ${row.grams} g, ${kcal}`}
+                testID={`photo-list-food-${row.id}`}
+              >
                 <Text style={styles.name} numberOfLines={2}>
                   {name}
+                  <Text style={styles.grams}>{` · ${row.grams} g`}</Text>
                 </Text>
-                <Text style={styles.kcal} testID={`photo-list-kcal-${row.id}`}>
-                  {portion === null ? "—" : kcalLabel(kcalOf(food, portion.grams))}
-                </Text>
-              </View>
-              <View style={styles.links}>
-                <TextInput
-                  style={[gymStyles.input, styles.grams]}
-                  value={row.grams}
-                  onChangeText={(grams) =>
-                    setRows(
-                      rows.map((other) =>
-                        other.id === row.id ? { ...other, grams } : other,
-                      ),
-                    )
-                  }
-                  keyboardType="number-pad"
-                  maxLength={String(GRAMS.max).length}
-                  placeholder={t("Grams")}
-                  placeholderTextColor={color.textFaint}
-                  keyboardAppearance="dark"
-                  returnKeyType="done"
-                  accessibilityLabel={`${t("Grams")}, ${name}`}
-                  testID={`photo-list-grams-${row.id}`}
-                />
-                <Text style={styles.muted}>g</Text>
-                <Tap
-                  style={styles.link}
-                  onPress={() => look(row.id, "")}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t("Change food")}, ${name}`}
-                  testID={`photo-list-change-${row.id}`}
-                >
-                  <Text style={styles.linkText}>{t("Change food")}</Text>
-                </Tap>
-                {remove}
-              </View>
+                <Text style={styles.kcal}>{kcal}</Text>
+              </Tap>
+              {cross}
             </View>
           );
         })}
@@ -351,7 +436,7 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
         </Tap>
       </ScrollView>
       <Hairline />
-      <View style={styles.line}>
+      <View style={styles.estimate}>
         <Text style={styles.muted}>{t("Total (est.)")}</Text>
         <Text style={styles.kcal} testID="photo-list-total">
           {kcalLabel(total)}
@@ -367,14 +452,20 @@ export function PhotoList({ reading, ownFoods, language, onAdd, onCancel }: List
           <Text style={gymStyles.buttonText}>{t("Cancel")}</Text>
         </Tap>
         <Tap
-          style={[gymStyles.button, portions === null && gymStyles.disabled]}
+          style={[
+            gymStyles.button,
+            gymStyles.primary,
+            portions === null && gymStyles.disabled,
+          ]}
           onPress={() => portions !== null && onAdd(portions)}
           disabled={portions === null}
           accessibilityRole="button"
           accessibilityState={{ disabled: portions === null }}
           testID="photo-list-add"
         >
-          <Text style={gymStyles.buttonText}>{t("Add to diary")}</Text>
+          <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
+            {t("Add to diary")}
+          </Text>
         </Tap>
       </View>
     </View>
@@ -398,6 +489,11 @@ const styles = StyleSheet.create({
   grow: {
     flex: 1,
   },
+  label: {
+    ...font.small,
+    color: color.textMuted,
+    marginTop: space.xs,
+  },
   text: {
     ...font.body,
     color: color.text,
@@ -409,10 +505,15 @@ const styles = StyleSheet.create({
   scroll: {
     flexShrink: 1,
   },
-  row: {
-    paddingVertical: space.xs,
-  },
   line: {
+    minHeight: MIN_TAP_SIZE,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.md,
+  },
+  food: {
+    flex: 1,
     minHeight: MIN_TAP_SIZE,
     flexDirection: "row",
     alignItems: "center",
@@ -421,22 +522,35 @@ const styles = StyleSheet.create({
   },
   name: {
     ...font.body,
-    flexShrink: 1,
+    flex: 1,
     color: color.text,
+  },
+  grams: {
+    color: color.textMuted,
   },
   kcal: {
     ...font.body,
     color: color.text,
   },
+  cross: {
+    width: MIN_TAP_SIZE,
+    height: MIN_TAP_SIZE,
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+  crossMark: {
+    ...font.body,
+    color: color.textMuted,
+  },
+  estimate: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+  },
   links: {
     flexDirection: "row",
     flexWrap: "wrap",
-    alignItems: "center",
-    columnGap: space.md,
-  },
-  grams: {
-    width: MIN_TAP_SIZE * 2,
-    textAlign: "right",
+    columnGap: space.lg,
   },
   link: {
     minHeight: MIN_TAP_SIZE,
@@ -446,14 +560,6 @@ const styles = StyleSheet.create({
     ...font.body,
     color: color.text,
     textDecorationLine: "underline",
-  },
-  result: {
-    minHeight: MIN_TAP_SIZE,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.md,
-    paddingVertical: space.xs,
   },
   none: {
     ...font.body,

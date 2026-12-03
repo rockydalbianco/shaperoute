@@ -58,6 +58,8 @@ type Props = {
   onPortion: (index: number) => void;
   /** Under the portions: what «Add from a photo» leaves here (part M). */
   children?: ReactNode;
+  /** Beside «Add food»: «Add from a photo» (part M). */
+  beside?: ReactNode;
 };
 
 /**
@@ -73,6 +75,7 @@ export function MealCard({
   onAdd,
   onPortion,
   children,
+  beside,
 }: Props) {
   const title = mealTitle(meal);
   return (
@@ -118,15 +121,18 @@ export function MealCard({
       })}
       {children}
       <Hairline />
-      <Tap
-        style={styles.add}
-        onPress={onAdd}
-        accessibilityRole="button"
-        accessibilityLabel={`${t("Add food")}, ${title}`}
-        testID={`meal-${meal}-add`}
-      >
-        <Text style={styles.addText}>{t("Add food")}</Text>
-      </Tap>
+      <View style={styles.adds}>
+        <Tap
+          style={styles.add}
+          onPress={onAdd}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("Add food")}, ${title}`}
+          testID={`meal-${meal}-add`}
+        >
+          <Text style={styles.addText}>{t("Add food")}</Text>
+        </Tap>
+        {beside}
+      </View>
     </View>
   );
 }
@@ -182,6 +188,12 @@ const styles = StyleSheet.create({
   kcal: {
     ...font.body,
     color: color.text,
+  },
+  // Side by side; in a language with long words, one under the other.
+  adds: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    columnGap: space.lg,
   },
   add: {
     minHeight: MIN_TAP_SIZE,

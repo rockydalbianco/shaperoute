@@ -435,23 +435,26 @@ PusherOf = Callable[[], Pusher | None]
 
 
 def _tell(pusher_of: PusherOf, told: Sequence[_Told]) -> None:
-    """The pushes, after the write; never raises."""
+    """The pushes, after the write, outside the request
+    (Pusher.notify_all); never raises."""
     pusher = pusher_of()
     if pusher is None:
         return
-    for one in told:
-        for recipient in one.recipients:
-            pusher.notify(
-                PushEvent(
-                    one.kind,
-                    one.actor_id,
-                    recipient,
-                    text=one.name,
-                    key=str(one.group_id),
-                    # A group deleted has no page to open (GRUPPI.md §4).
-                    group_id=None if one.kind == "group_deleted" else one.group_id,
-                )
+    pusher.notify_all(
+        [
+            PushEvent(
+                one.kind,
+                one.actor_id,
+                recipient,
+                text=one.name,
+                key=str(one.group_id),
+                # A group deleted has no page to open (GRUPPI.md §4).
+                group_id=None if one.kind == "group_deleted" else one.group_id,
             )
+            for one in told
+            for recipient in one.recipients
+        ]
+    )
 
 
 def _admins(conn: Connection[DictRow], group_id: UUID) -> tuple[int, ...]:

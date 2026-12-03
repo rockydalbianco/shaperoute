@@ -528,23 +528,26 @@ PusherOf = Callable[[], Pusher | None]
 
 
 def _tell(pusher_of: PusherOf, told: Sequence[_Told]) -> None:
-    """The pushes, after the write; never raises."""
+    """The pushes, after the write, outside the request
+    (Pusher.notify_all); never raises."""
     pusher = pusher_of()
     if pusher is None:
         return
-    for one in told:
-        for recipient in one.recipients:
-            pusher.notify(
-                PushEvent(
-                    one.kind,
-                    one.actor_id,
-                    recipient,
-                    text=one.title,
-                    key=one.key,
-                    group_run_id=one.group_run_id,
-                    names=None if one.group_name is None else {"en": one.group_name},
-                )
+    pusher.notify_all(
+        [
+            PushEvent(
+                one.kind,
+                one.actor_id,
+                recipient,
+                text=one.title,
+                key=one.key,
+                group_run_id=one.group_run_id,
+                names=None if one.group_name is None else {"en": one.group_name},
             )
+            for one in told
+            for recipient in one.recipients
+        ]
+    )
 
 
 @dataclass

@@ -463,18 +463,39 @@ niente `engine.zip`, niente impronta; testi nuovi non previsti.
    vicine alla linea dritta, con il magnete del disegno a mano, ma senza
    lisciatura: ogni tocco resta un angolo netto e un punto di passaggio.
    Alternativa: il percorso più breve su strada fra i tocchi (da
-   pianificatore). *In attesa.*
+   pianificatore). **Scelta dell'utente, 2026-12-04: «Angoli netti».**
 2. **Le forme del catalogo sulla mappa.** Proposta: con «Disegna percorso»
    restano dove e come sono state messe (`anchored`), con fantasma e
    punteggio; niente aggancio dal vivo mentre si spostano. Alternativa:
-   libere come oggi. *In attesa.*
+   libere come oggi. **Scelta dell'utente, 2026-12-04: «Restano dove
+   sono».**
 3. **Immagini pronte e pezzi.** Proposta: le immagini pronte con le forme,
    ancorate in D; più pezzi ancorati insieme come un disegno solo; le foto
-   alla E. *In attesa.*
+   alla E. **Scelta dell'utente, 2026-12-04: «Sì, entrambi».**
 4. **«Prova X km» sotto un disegno ancorato.** Proposta: mai offerto; la
    dimensione si decide con due dita e il percorso dice già di quanto è
-   più lungo. *In attesa.*
+   più lungo. **Scelta dell'utente, 2026-12-04: «Mai».**
 
 Dopo le scelte: la lista dei file al Coordinatore prima del codice, le
 schermate all'utente prima della PR (turno di simulatore dal
 Coordinatore).
+
+Tutte e quattro fatte il 2026-12-04, una per volta, con la proposta.
+
+**File** (proposti al Coordinatore prima del codice; solo app, niente
+i18n):
+
+```
+apps/mobile/src/mapdraw/tapped.ts                  (nuovo: le linee a tocchi)
+apps/mobile/src/mapdraw/tools.ts                   (segna le linee a tocchi)
+apps/mobile/src/mapdraw/strokes.ts                 (angoli netti, senza Chaikin)
+apps/mobile/src/mapdraw/useMapMatching.ts          (gli angoli per linea)
+apps/mobile/src/mapdraw/canvasRequest.ts           (forme, immagini pronte, pezzi)
+apps/mobile/src/mapdraw/useMapCanvas.ts            (cosa si ancora, sonda, pezzi)
+apps/mobile/src/route/betterDistance.ts            (niente «Prova» se ancorato)
+apps/mobile/src/route/RoutePanel.tsx               (idem sotto un errore)
+apps/mobile/src/mapdraw/*.test.ts(x), route/*.test.ts(x) (nuovi, e
+    canvasRequest.test.ts)
+docs/UI.md
+```
+

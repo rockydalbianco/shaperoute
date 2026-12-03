@@ -6,6 +6,7 @@ import {
   asCategory,
   choiceOf,
   composePractice,
+  faceOfPractice,
   firstMinutes,
   goalsOf,
   GROUP_TINT,
@@ -126,6 +127,17 @@ describe("the yoga practices", () => {
     // A time of the day and a level are not what a pose is good for.
     expect(goalsOf("eagle")).toEqual(["yoga_balancing"]);
     expect(goalsOf("nothing")).toEqual([]);
+  });
+
+  it("draw a pose of their own on the tile, no two tiles the same", () => {
+    for (const practice of PRACTICES) {
+      expect(practice.exercises).toContain(practice.face);
+      expect(faceOfPractice(practice).key).toBe(practice.face);
+    }
+    const tiles = [...practicesOf("goals"), ...practicesOf("timeOfDay")].map(
+      (practice) => practice.face,
+    );
+    expect(new Set(tiles).size).toBe(tiles.length);
   });
 
   it("wear the three colours of the sketch", () => {

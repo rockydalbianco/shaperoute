@@ -34,6 +34,9 @@ export type Practice = {
   minutes: readonly number[];
   /** Its poses by key, the ones that matter most first. */
   exercises: readonly string[];
+  /** The pose drawn on its tile, one of its own: the first of several
+   * practices is «Mountain», and nine tiles must not look alike. */
+  face: string;
 };
 
 /** The lengths of a goal, and of a level (the sketch's «5 · 10 · 20 min»). */
@@ -70,6 +73,7 @@ export const PRACTICES: readonly Practice[] = [
       "bow",
       "camel",
     ],
+    face: "pyramid",
   },
   {
     key: "yoga_strength",
@@ -96,6 +100,7 @@ export const PRACTICES: readonly Practice[] = [
       "sidePlank",
       "crow",
     ],
+    face: "warrior2",
   },
   {
     key: "yoga_balancing",
@@ -118,6 +123,7 @@ export const PRACTICES: readonly Practice[] = [
       "sidePlank",
       "crow",
     ],
+    face: "tree",
   },
   {
     key: "yoga_relax",
@@ -137,6 +143,7 @@ export const PRACTICES: readonly Practice[] = [
       "butterfly",
       "restBreath",
     ],
+    face: "child",
   },
   {
     key: "yoga_energy",
@@ -160,6 +167,7 @@ export const PRACTICES: readonly Practice[] = [
       "camel",
       "bow",
     ],
+    face: "warrior1",
   },
   {
     key: "yoga_backCare",
@@ -181,6 +189,7 @@ export const PRACTICES: readonly Practice[] = [
       "fish",
       "reverseTable",
     ],
+    face: "bridge",
   },
   {
     key: "yoga_morning",
@@ -200,6 +209,7 @@ export const PRACTICES: readonly Practice[] = [
       "puppy",
       "easySeat",
     ],
+    face: "forwardFold",
   },
   {
     key: "yoga_midday",
@@ -217,6 +227,7 @@ export const PRACTICES: readonly Practice[] = [
       "goddess",
       "pyramid",
     ],
+    face: "chairPose",
   },
   {
     key: "yoga_evening",
@@ -236,6 +247,7 @@ export const PRACTICES: readonly Practice[] = [
       "legsUpWall",
       "restBreath",
     ],
+    face: "easySeat",
   },
   {
     key: "yoga_gentle",
@@ -263,6 +275,7 @@ export const PRACTICES: readonly Practice[] = [
       "seatedTwist",
       "restBreath",
     ],
+    face: "child",
   },
   {
     key: "yoga_moderate",
@@ -288,6 +301,7 @@ export const PRACTICES: readonly Practice[] = [
       "lowLunge",
       "cobra",
     ],
+    face: "warrior2",
   },
   {
     key: "yoga_intense",
@@ -319,6 +333,7 @@ export const PRACTICES: readonly Practice[] = [
       "halfSplit",
       "cobra",
     ],
+    face: "crow",
   },
 ];
 
@@ -352,6 +367,15 @@ export function practiceByKey(key: string): Practice | undefined {
 /** The practices of a group, in the list's order. */
 export function practicesOf(group: PracticeGroup): Practice[] {
   return PRACTICES.filter((practice) => practice.group === group);
+}
+
+/** The pose a practice's tile draws. */
+export function faceOfPractice(practice: Practice): Exercise {
+  const exercise = exerciseByKey(practice.face);
+  if (exercise === undefined) {
+    throw new Error(`no pose ${practice.face}`);
+  }
+  return exercise;
 }
 
 /** A practice as the category `compose` makes a routine from. */

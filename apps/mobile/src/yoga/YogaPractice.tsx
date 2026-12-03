@@ -22,6 +22,7 @@ import { Tap } from "../ui/Tap";
 import { PracticePage } from "./PracticePage";
 import {
   asCategory,
+  faceOfPractice,
   GROUP_TINT,
   type Practice,
   PRACTICE_GROUPS,
@@ -155,6 +156,7 @@ export function YogaPractice({ first = "practices" }: { first?: PracticePart }) 
                       <View key={practice.key} style={styles.third}>
                         <CategoryTile
                           of={asCategory(practice)}
+                          face={faceOfPractice(practice)}
                           title={practiceName(practice.key) ?? ""}
                           detail={lengthsLine(practice)}
                           tint={tint}
@@ -381,7 +383,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },
+  // As tall as the tallest of its row: a name on two lines beside one on one.
   pose: {
+    flex: 1,
     minHeight: MIN_TAP_SIZE,
     gap: space.sm,
     padding: space.sm,

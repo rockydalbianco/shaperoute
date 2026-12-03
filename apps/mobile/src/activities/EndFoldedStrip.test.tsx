@@ -86,9 +86,22 @@ test("a run's strip has the veil of the road's apricot (TASK-523 G1)", async () 
   ).toMatchObject({ backgroundColor: tintOver(color.section.draw, color.surface) });
 });
 
-test("a sport whose colour comes later keeps the strip as it was", async () => {
+test("a day of skiing has the veil of the snow's ice blue (TASK-523 G2)", async () => {
   await render(
     <EndFoldedStrip track={run()} activity={"skiing" as Activity} onOpen={jest.fn()} />,
+  );
+  expect(
+    StyleSheet.flatten(screen.getByTestId("end-folded").props.style),
+  ).toMatchObject({ backgroundColor: tintOver(color.sport.snow, color.surface) });
+});
+
+test("a sport whose colour comes later keeps the strip as it was", async () => {
+  await render(
+    <EndFoldedStrip
+      track={run()}
+      activity={"paragliding" as Activity}
+      onOpen={jest.fn()}
+    />,
   );
   expect(
     StyleSheet.flatten(screen.getByTestId("end-folded").props.style).backgroundColor,

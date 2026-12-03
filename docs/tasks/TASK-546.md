@@ -1,9 +1,12 @@
 # TASK-546 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-03: l'utente ha detto «Sì,
-in quest'ordine» (A, poi B, poi il video con TASK-336). Parte A scritta in
-locale su `feat/TASK-546-a-post-to-feed`; aspetta il via del Coordinatore
-sulla lista dei file, poi le foto del simulatore per i testi
+in quest'ordine» (A, poi B, poi il video con TASK-336). Parte A = PR #1886
+(`8aeecde0`, CI verde, foto in `out/TASK-546/foto-a/`, testo «Pubblica nel
+Feed» approvato dall'utente): pronta, la merge è del Coordinatore. Parte
+B0 (testo privacy) = PR #1890 (`738d52e7`, CI verde): pronta. Parte B
+scritta in locale su `feat/TASK-546-b-editor-post-to-feed` (non spinta):
+la PR si apre dopo la merge di #1886
 **Fase**: 5 · **Filone**: corsia piccola, chiesto direttamente dall'utente
 (Coordinatore fork 3, 2026-12-03)
 **Branch**: parte 0 `docs/TASK-546-post-from-activities`; poi una PR per
@@ -101,6 +104,11 @@ WebView (`messages/videoPage.ts`), quindi il lettore nativo che teneva
    pulsante e il titolo del foglio), la riga dell'editor dopo l'aggiunta,
    quella del post pieno. Si confermano sulle foto del simulatore, prima
    del merge.
+   **«Post to Feed» / «Pubblica nel Feed»: sì dell'utente il 2026-12-03**
+   («Sì va bene», sulle foto della parte A). Restano da confermare, con
+   le foto della parte B: «Added to your post.», «Your post has {count}
+   photos already. Remove one first.», «Could not add it to your post.
+   Try again.».
 3. La foto dell'editor al **primo** posto del post (proposta) o in fondo.
 4. **Il testo privacy** (parte B): oggi dice che la foto con la traccia
    (TASK-525 / ADR-0422) non arriva mai al server. Pubblicata nel post ci
@@ -150,11 +158,17 @@ WebView (`messages/videoPage.ts`), quindi il lettore nativo che teneva
 loro test; una chiave nuova, «Post to Feed», in `i18n/it.ts`, `de.ts`,
 `es.ts`, `fr.ts`. `ActivitiesList.tsx` non si tocca: la riga sa già se
 l'attività è pubblica. Nel «…» la voce c'è con un account; il modulo fa
-il resto.
+il resto. In più, accettato dal Coordinatore: `__tests__/AppDrawings.test.tsx`
+(il suo aiuto premeva «Edit post» su un'attività non ancora nel Feed: ora
+accetta i due nomi).
 
-**Parte B**: `share/SharePost.tsx` e il suo test; un file nuovo in
-`share/` che fa l'immagine e la mette nel post, col suo test; le tabelle
-`i18n`.
+**Parte B** (lista vera, accettata dal Coordinatore il 2026-12-03):
+`share/SharePost.tsx`; `share/postToFeed.ts` (nuovo: fa l'immagine e la
+mette nel post) col suo test; `share/SharePostFeed.test.tsx` (nuovo);
+`share/postRun.ts` (`imported` sul post, per il modulo); tre testi nuovi
+nelle tabelle `i18n`. La PR parte da `main` dopo la merge di #1886. Il
+codice di B entra in un OTA di produzione solo con #1890 in `main` e il
+sito copiato online.
 
 **Chiusura** (branch di documenti, senza PR): `UI.md` («My activities»,
 «Il post da condividere»), `STATUS.md`, `DECISIONS.md`, questo file.

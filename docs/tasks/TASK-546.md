@@ -1,12 +1,14 @@
 # TASK-546 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-03: l'utente ha detto «Sì,
-in quest'ordine» (A, poi B, poi il video con TASK-336). Parte A = PR #1886
-(`8aeecde0`, CI verde, foto in `out/TASK-546/foto-a/`, testo «Pubblica nel
-Feed» approvato dall'utente): pronta, la merge è del Coordinatore. Parte
-B0 (testo privacy) = PR #1890 (`738d52e7`, CI verde): pronta. Parte B
-scritta in locale su `feat/TASK-546-b-editor-post-to-feed` (non spinta):
-la PR si apre dopo la merge di #1886
+in quest'ordine» (A, poi B, poi il video con TASK-336). Parte A = PR #1886, in
+`main` il 2026-12-03 (`ab067112`; foto in `out/TASK-546/foto-a/`, testo
+«Pubblica nel Feed» approvato dall'utente). Parte B0 (testo privacy) =
+PR #1890, in `main` il 2026-12-03 (`772a51c6`); resta la copia del sito
+online (la chiede il Coordinatore all'utente). Parte B = PR #1900 in
+bozza (`feat/TASK-546-b-editor-post-to-feed`, `main` unito): mancano le
+foto del simulatore (turno in coda dal Coordinatore) e il sì dell'utente
+sui tre testi e sulla foto al primo posto del post
 **Fase**: 5 · **Filone**: corsia piccola, chiesto direttamente dall'utente
 (Coordinatore fork 3, 2026-12-03)
 **Branch**: parte 0 `docs/TASK-546-post-from-activities`; poi una PR per

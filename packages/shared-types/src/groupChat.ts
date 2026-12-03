@@ -22,6 +22,20 @@ export interface GroupMessageRequest {
   attachment?: { media_id: string } | null;
 }
 
+/**
+ * What an app says in the header X-MuW-Reads when it shows the pictures of
+ * a group's chat from their addresses (TASK-543, ADR-0429): then `photo` is
+ * null and `photo_url` is the picture. Without it `photo` stays in base64.
+ */
+export const READS_GROUP_CHAT_PHOTO_URLS = "photo_urls";
+
+/** Who wrote a message: a `Person`, with the address of its picture. */
+export interface GroupChatPerson extends Person {
+  /** GET /users/{public_id}/photo?v=…, a new address for a new picture;
+   * null without one. Absent from an API of before. */
+  photo_url?: string | null;
+}
+
 /** One message of a group's chat, as who asks sees it. */
 export interface GroupMessage {
   id: string;
@@ -29,7 +43,7 @@ export interface GroupMessage {
   text: string;
   created_at: string;
   /** Who wrote it: its name and small picture, never the email. */
-  sender: Person;
+  sender: GroupChatPerson;
   /** Who asks wrote it, and may delete it. */
   mine: boolean;
   /** A photo (`kind` "photo"); null for words only. */
@@ -40,8 +54,12 @@ export interface GroupMessage {
 export interface GroupChatGroup {
   id: string;
   name: string;
-  /** The small square photo in base64; null without one. */
+  /** The small square photo in base64; null without one, and for an app
+   * that says READS_GROUP_CHAT_PHOTO_URLS. */
   photo: string | null;
+  /** GET /groups/{id}/photo?v=…, a new address for a new photo; null
+   * without one. Absent from an API of before (TASK-543). */
+  photo_url?: string | null;
 }
 
 /** GET /groups/{id}/messages: a page, the latest first. */

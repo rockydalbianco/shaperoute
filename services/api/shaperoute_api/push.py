@@ -798,6 +798,25 @@ class Pusher:
         except Exception:
             log.exception("push: %s not notified", event.kind)
 
+    def notify_all(self, events: Sequence[PushEvent]) -> None:
+        """The events of one write, each as notify does, in their order and
+        in one task where the network part runs: the request answers
+        without waiting for its recipients, up to a group's MAX_MEMBERS
+        (TASK-543, ADR-0429). Called after the write. Never raises."""
+        kept = tuple(events)
+        if not kept:
+            return
+        try:
+            assert self.run is not None
+            self.run(lambda: self._notify_each(kept))
+        except Exception:
+            log.exception("push: %d event(s) not notified", len(kept))
+
+    def _notify_each(self, events: Sequence[PushEvent]) -> None:
+        # notify never raises: one event that fails stops none of the others.
+        for event in events:
+            self.notify(event)
+
     def _tell(self, event: PushEvent) -> None:
         """The listeners, each on its own: one that fails stops neither the
         others nor the push."""

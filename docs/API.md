@@ -4399,10 +4399,10 @@ senza token. Oggi in produzione è così.
   | `queued` | in fila: un'altra foto è in lettura, o il server sta disegnando un percorso |
   | `reading` | il modello sta guardando la foto |
   | `done` | `items` è la lista: `[{"name", "grams"}]`, vuota se nella foto non c'è cibo |
-  | `failed` | nessuna lista: modello spento o troppo lento, risposta rotta, percorsi senza pausa |
+  | `failed` | nessuna lista: modello spento o troppo lento, risposta rotta, percorsi senza pausa, memoria che non basta |
 
   `items` è `null` in ogni stato tranne `done`. Un `id` sconosciuto, di un
-  altro account, già ritirato da più di un minuto, finito da più di 10
+  altro account, già ritirato da più di un minuto, finito da più di 30
   minuti, o dopo un riavvio dell'API: `404 http_error`.
 - **Cosa c'è in `items`**: al massimo 8 righe. `name` sono poche parole
   inglesi semplici, in minuscolo, al massimo 40 caratteri («cooked pasta»):
@@ -4411,11 +4411,11 @@ senza token. Oggi in produzione è così.
   Tutto il resto della risposta del modello si scarta sul server; un cibo
   detto due volte è una riga sola.
 
-**I freni.** Il modello legge sulle stesse 4 vCPU che disegnano i percorsi.
-I numeri sono **provvisori**, scelti dalla misura sul Mac, da rifare col
-tempo vero del server; stanno tutti in cima a
-`services/api/shaperoute_api/food_photos.py`, e in nessun altro posto del
-codice.
+**I freni.** Il modello legge sulle stesse 4 vCPU che disegnano i percorsi,
+e in una memoria senza swap. I numeri vengono dalla **misura sul server**
+del 2026-12-03 (`AI.md`, «Le foto del cibo: il provider»); stanno tutti in
+cima a `services/api/shaperoute_api/food_photos.py`, e in nessun altro
+posto del codice.
 
 | Freno | Oggi | Costante | Cosa risponde |
 |---|---|---|---|
@@ -4423,10 +4423,11 @@ codice.
 | Una foto per account finché la sua non è finita | 1 | — | `429 too_many_requests`, `Retry-After: 30` |
 | Foto al giorno per account (giorno UTC) | 10 | `PHOTOS_PER_ACCOUNT_PER_DAY` | `429 too_many_requests`, `Retry-After` fino a mezzanotte UTC |
 | Foto al giorno per tutto il server | 60 | `PHOTOS_PER_DAY` | `503 ai_unavailable`, `Retry-After` fino a mezzanotte UTC |
-| Tempo massimo di una lettura | 480 s | `READING_TIMEOUT_S` | la lettura finisce `failed` |
+| Tempo massimo di una lettura | 300 s | `READING_TIMEOUT_S` | la lettura finisce `failed` |
 | Attesa massima dietro i percorsi | 300 s | `ROUTE_WAIT_S` | la lettura finisce `failed` e **non conta** nel giorno |
-| Thread del modello | 4 | `MODEL_THREADS` | — |
-| Lettura finita tenuta per | 600 s, 60 s dopo il primo ritiro | `KEEP_S`, `KEEP_AFTER_READ_S` | poi `404` |
+| Memoria libera per caricare il modello | 3,8 GB, attesi al massimo 60 s | `MIN_AVAILABLE_BYTES`, `MEMORY_WAIT_S` | la lettura finisce `failed` e **non conta** nel giorno |
+| Thread del modello | 2 | `MODEL_THREADS` | — |
+| Lettura finita tenuta per | 1800 s, 60 s dopo il primo ritiro | `KEEP_S`, `KEEP_AFTER_READ_S` | poi `404` |
 
 - Per l'app: `429` vuol dire «hai finito le tue foto di oggi» (o «aspetta
   la tua foto»); `503` vuol dire «adesso il server non può», da riprovare
@@ -4437,6 +4438,16 @@ codice.
   percorso chiesto mentre il modello legge parte subito, e rallenta. Si
   contano i percorsi di `/route-jobs`, `/image-route-jobs` e `/routes`;
   **non** quelli a tema (`/themed-route-jobs`), che hanno un calcolo loro.
+- **Una lettura non parte se la memoria non basta a caricare il modello**:
+  prima di interrogarlo l'API legge `MemAvailable` in `/proc/meminfo`
+  (dentro il container è quella del server intero). Sotto 3,8 GB la
+  lettura resta `queued`, guarda di nuovo ogni 5 s, e dopo 60 s finisce
+  `failed`. Entro 25 s dalla lettura precedente non si guarda: il modello
+  è ancora caricato (Ollama lo tiene 30 s) e la memoria «libera» è bassa
+  proprio per quello. Dove `/proc/meminfo` non c'è (il Mac) il freno non
+  c'è.
+- **2 thread, non 4**: una lettura dura il doppio (119 s contro 63 s) ma
+  lascia due vCPU ai percorsi, che così rallentano di un secondo su venti.
 - Una lettura in cui il modello è stato interrogato conta nel giorno anche
   se fallisce: i minuti di processore li ha presi.
 - I conti del giorno e la fila sono in memoria: un riavvio dell'API li

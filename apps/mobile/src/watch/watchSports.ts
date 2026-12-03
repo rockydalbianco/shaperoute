@@ -45,6 +45,8 @@ const INDOORS: ReadonlySet<RunActivity> = new Set<RunActivity>([
   "gym",
   // A stretching session (TASK-475).
   "stretching",
+  // A yoga session (TASK-531).
+  "yoga",
 ]);
 
 /** The sports the watch does not offer yet: the open-water swim until it is
@@ -63,6 +65,8 @@ const NOT_ON_WATCH: ReadonlySet<RunActivity> = new Set<RunActivity>([
   "windsurfing",
   "kitesurfing",
   "surfing",
+  // A yoga session: its poses are the phone's (TASK-531).
+  "yoga",
 ]);
 
 export function watchSportOf(profile: SportProfile): WatchSport {

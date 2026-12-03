@@ -335,9 +335,10 @@ dell'API (`API.md`, «Le foto del cibo»).
   Ollama (`/api/show`) se il modello «pensa»; se sì manda `think` spento
   **e** un messaggio dell'assistente già scritto con `<think></think>`
   vuoto. Senza, `qwen3-vl` non arriva mai alla lista.
-- **Modello tenuto caricato**: `keep_alive` -1, per sempre. Sono 2,2 GB
-  occupati finché Ollama gira; rileggerlo dal disco aggiungerebbe secondi
-  a minuti.
+- **Modello lasciato andare dopo 30 s**: `keep_alive` 30 (`KEEP_LOADED`).
+  Sul server, caricato, Ollama occupa 3,4 GiB e ne restano liberi 666 MB,
+  senza swap: tenerlo per sempre toglierebbe quella memoria ai percorsi.
+  Trenta secondi bastano a due foto in fila per non rileggerlo dal disco.
 - **Cosa resta della risposta**: per ogni riga un nome (minuscolo, spazi
   singoli, al massimo 40 caratteri) e grammi interi fra 1 e 1500; al
   massimo 8 righe. Calorie, consigli e ogni altro campo si scartano, e lo
@@ -351,13 +352,27 @@ dell'API (`API.md`, «Le foto del cibo»).
   lettura finisce `failed`. L'errore non ripete mai le parole del modello:
   così non finiscono nel log.
 - **Tempo e thread** non stanno qui: li passa l'API, dai suoi freni
-  (480 s e 4 thread, provvisori).
+  (300 s e 2 thread, dalla misura qui sotto).
 
-Da misurare sul server col modello acceso (passo «M2s», col sì
-dell'utente): i secondi veri di una lettura a 4 e a 2 thread, la memoria
-col modello caricato, quanto rallenta un percorso chiesto durante una
-lettura, e se Ollama ferma davvero il calcolo quando l'API smette di
-aspettare allo scadere del tempo.
+**La misura sul server** (passo «M2s», 2026-12-03, tre foto col modello
+acceso, direttamente a Ollama):
+
+| | 4 thread | 2 thread |
+|---|---|---|
+| Secondi di una lettura, mediana | 63 | 119 |
+| Secondi di una lettura, massimo | 70 | 128 |
+
+- Il cibo principale è giusto in 2 foto su 3: resta una stima da
+  correggere.
+- Un percorso chiesto durante una lettura a 2 thread: 20 s invece di 19.
+- Memoria: Ollama col modello caricato occupa 3,4 GiB (sul Mac erano
+  2,2 GB); al server ne restano disponibili 666 MB, e non ha swap.
+- Da qui i freni dell'API: 2 thread, 300 s al massimo (più del doppio del
+  massimo misurato), modello lasciato andare dopo 30 s, nessuna lettura
+  sotto 3,8 GB disponibili, e nel compose un tetto di memoria a Ollama.
+- **Non misurato**: un percorso durante una lettura a 4 thread, il tempo
+  del primo caricamento dal disco, e se Ollama ferma davvero il calcolo
+  quando l'API smette di aspettare allo scadere del tempo.
 
 ## Limiti
 

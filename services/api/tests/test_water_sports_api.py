@@ -36,7 +36,6 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
-from test_sport_registry_api import in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -91,10 +90,9 @@ def test_the_contract_has_them_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
     contract = json.loads((CONTRACT / "contract.json").read_text())
-    # But yoga, on the server before the contract (TASK-531 part B1).
-    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
+    assert list(get_args(RunActivity)) == run_activities["run_activities"]
     assert list(RECORD_ACTIVITIES) == run_activities["record_activities"]
-    assert in_the_contract(KINDS) == reads["kinds"]
+    assert list(KINDS) == reads["kinds"]
     for sport in WATER:
         # The contract of the routes keeps only what is drawn: no line there.
         assert sport not in contract["activities"]

@@ -441,3 +441,8 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   Coordinatore.
 - 2026-12-04: lista della E approvata (con `SkiDaysPage.tsx`); testi e
   bevande della E «Sì, così». Il codice E parte dopo il merge della #1918.
+- 2026-12-04: #1918 unita (37dab73c). Parte E in #1920 (voto da una a
+  cinque stelle, après-ski sì/no e bevande, solo sul telefono in
+  `ski-notes.json`; alla fine della giornata, nella giornata aperta, sulle
+  righe e nei numeri della stagione). Prima di un OTA pubblico serve il sì
+  dell'utente sulla classificazione d'età dello store.

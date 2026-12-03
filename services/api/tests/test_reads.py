@@ -87,9 +87,24 @@ def test_the_app_of_today_reads_everything() -> None:
     # post of a night of sleep since TASK-467 part C, and the water sports
     # since TASK-533 part B, and a yoga session since TASK-531 part B2.
     # Not the field sports, on the server before the contract (TASK-552).
+    # A stretching routine posted (TASK-466 part EA) only from part EB on:
+    # the server goes out first, and the app says `routines` when it shows
+    # one.
     assert reads == replace(
-        EVERYTHING, activities=tuple(in_the_contract(EVERYTHING.activities))
+        EVERYTHING,
+        activities=tuple(in_the_contract(EVERYTHING.activities)),
+        routines=False,
     )
+    assert not reads.routines and reads_from(["routines"]).routines
+
+
+def test_a_routine_posted_is_read_only_by_an_app_that_says_routines() -> None:
+    # TASK-466 part E: an app that reads the posts of photos, the nights and
+    # the plans does not get a routine posted as one of them.
+    others = reads_from(["photos,sleep,plans"])
+    assert "d.stretch_routine IS NULL" in others.drawings_sql()
+    assert "d.stretch_routine IS NOT NULL" not in others.drawings_sql()
+    assert "d.stretch_routine IS NOT NULL" in reads_from(["routines"]).drawings_sql()
 
 
 def test_shows_asks_the_activity_and_the_track() -> None:

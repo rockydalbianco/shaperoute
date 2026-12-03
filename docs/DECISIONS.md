@@ -727,7 +727,7 @@ da `runs.geojson` di OpenSkiData (centinaia di MB sul server per avere il
 confine esatto: il riquadro basta alla prima versione); voto e après-ski
 sempre sul server (l'utente li vuole sul telefono di partenza).
 
-**Conseguenze**: una migrazione per ricerca e icone (`0098`) e una per la
+**Conseguenze**: una migrazione per ricerca e icone (`0099`) e una per la
 condivisione; un import nuovo e il comando delle icone sul server, col sì
 dell'utente; una riga nella privacy prima della condivisione; la
 classificazione d'età sugli store da dichiarare di nuovo (riferimenti

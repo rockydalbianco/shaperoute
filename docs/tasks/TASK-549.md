@@ -4,7 +4,7 @@
 aperte
 **Fase**: 5 · **Branch**: `docs/TASK-549-part-0` (parte 0); i rami del
 codice si decidono con la lista dei file
-**ADR**: ADR-0433 · **Migrazione**: `0098` per la parte C (da chiedere),
+**ADR**: ADR-0433 · **Migrazione**: `0099` per la parte C (dal Coordinatore),
 un'altra per la G · numeri dal Coordinatore (fork 3), 2026-12-03
 **Dipende da**: TASK-429 (la modalità sci), TASK-406 (le stazioni),
 TASK-462 (il calendario delle attività). Non li riapre: ne riusa pagine e
@@ -284,8 +284,8 @@ ramo da `main` e una PR; la lista va al Coordinatore prima del codice.
   (un giorno per riga: minima, massima, neve stimata), da MET Norway come
   oggi. Nessuna migrazione. Serve una riga in `__main__.py` (la cartella
   delle tessere a `install_ski_resorts`).
-- **C — server: ricerca, import, icone** (migrazione `0098`, da
-  chiedere). La ricerca senza accenti e parola per parola (colonna
+- **C — server: ricerca, import, icone** (migrazione `0099`, dal
+  Coordinatore: la `0098` è di TASK-548 A). La ricerca senza accenti e parola per parola (colonna
   `name_folded`, scritta dall'import); le aree senza stato con impianti e
   piste e quelle senza nome con 3 impianti o più entrano; le icone:
   colonne `icon` e `icon_off`, il comando a mano `resort_icons` che le
@@ -323,7 +323,7 @@ dell'app sono sotto `apps/mobile/src/`, quelli del server sotto
 |---|---|---|
 | A | `shaperoute_api/ski_season_days.py`, `tests/test_ski_season_days.py`, `packages/shared-types/src/skiSeasonDays.ts`, `fixtures/ski-season-days.json`, `test/skiSeasonDays.test.ts` | `shaperoute_api/ski_season.py`, `tests/test_ski_season.py`, `packages/shared-types/src/skiSeason.ts`, `fixtures/ski-season.json`, `docs/API.md` |
 | B | `shaperoute_api/ski_resort_mine.py`, `ski_resort_lines.py`, `ski_resort_board.py` coi loro test, `packages/shared-types/src/skiResortMine.ts`, tre fixture, il loro test | `shaperoute_api/ski_resorts_api.py`, `resort_weather.py` coi loro test, `shaperoute_api/__main__.py` (una riga), `packages/shared-types/src/skiResorts.ts`, `fixtures/ski-resort-weather.json`, `docs/API.md` |
-| C | `migrations/0098_resort_search_icons.sql`, `shaperoute_api/resort_icons.py`, `tests/test_resort_icons.py` | `shaperoute_api/ski_resorts.py`, `resort_import.py`, `ski_resorts_api.py` coi loro test, `packages/shared-types/src/skiResorts.ts`, `fixtures/ski-resorts.json`, `docs/API.md`, `docs/DATABASE.md`, `.env.example` |
+| C | `migrations/0099_resort_search_icons.sql`, `shaperoute_api/resort_icons.py`, `tests/test_resort_icons.py` | `shaperoute_api/ski_resorts.py`, `resort_import.py`, `ski_resorts_api.py` coi loro test, `packages/shared-types/src/skiResorts.ts`, `fixtures/ski-resorts.json`, `docs/API.md`, `docs/DATABASE.md`, `.env.example` |
 | D | `api/skiSeasonDays.ts`, `skimode/SeasonMap.tsx`, `SkiDayRow.tsx`, `SkiDaysMonth.tsx`, `SkiDayPhotos.tsx` coi loro test | `skimode/SkiDaysPage.tsx`, `SkiSeason.tsx`, `SkiDayPage.tsx`, `api/skiSeason.ts` coi loro test, `social/drawingsDoor.ts` (due voci), i cinque file di `i18n/` |
 | E | `ski/dayNotesStore.ts`, `ski/DayRating.tsx`, `ski/ApresSki.tsx`, `skimode/SkiDayNotes.tsx` coi loro test | `ski/DayChoices.tsx`, `screens/SnowFinishCard.tsx`, `skimode/SkiDayPage.tsx`, `SkiSeason.tsx`, `SkiDayRow.tsx` coi loro test, i cinque file di `i18n/` |
 | F | `api/skiResortMine.ts`, `ski/ResortMine.tsx`, `ResortProgress.tsx`, `ResortPistes.tsx`, `ResortBoard.tsx`, `ResortDays.tsx` (meteo a 7 giorni), `ResortIcon.tsx` coi loro test | `ski/ResortPage.tsx`, `ResortList.tsx`, `DayResort.tsx`, `api/skiResorts.ts`, `skimode/SkiResortsPage.tsx` coi loro test, `social/drawingsDoor.ts`, i cinque file di `i18n/` |
@@ -359,3 +359,10 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   scritta qui. Restano le domande 5 e 6.
 - 2026-12-03: #1898 (523 G5) in `main`: le pagine dello sci sono libere
   (Coordinatore). Scritte le parti A–G, la lista dei file e ADR-0433.
+- 2026-12-03: il Coordinatore dà il via alla parte A (solo server) in
+  questa sessione e la migrazione `0099` alla parte C (la `0098` è di
+  TASK-548 A). File condivisi (`__main__.py`, `drawingsDoor.ts`, `i18n/`,
+  `SnowFinishCard.tsx`) a turno, chiesti quando serve; B, C e oltre
+  aspettano il suo via. Le domande su 429 E e sui testi le porta lui
+  all'utente, con la mia proposta. Parte A: ramo
+  `feat/TASK-549-a-ski-season-days`.

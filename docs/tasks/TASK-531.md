@@ -530,8 +530,9 @@ ultimo; in Stretching una riga «Courses» coi quattro corsi.
 posizione (`stretch/ExercisePage.tsx` è di #1921, TASK-540 A): una parte
 piccola dopo, se il Coordinatore e l'utente la vogliono.
 
-**Testi** (da approvare dall'utente prima del codice, in
-`out/yoga-corsi/TESTI-C.md`): le traduzioni dei nove nomi dei corsi e dei
+**Testi** (approvati dall'utente il 2026-12-04, «Sì, approvo», nelle
+cinque lingue e con «Front splits»; tabella in
+`out/yoga-corsi/TESTI-C.md` del checkout principale): le traduzioni dei nove nomi dei corsi e dei
 dieci testi approvati che C usa; nuovi in inglese, con le traduzioni:
 le nove descrizioni, i ventidue titoli delle tappe, «Day {day}», «Course
 done», «Start again». Trovato: «Splits» c'è già nell'app e vuol dire

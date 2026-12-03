@@ -91,10 +91,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   posizione (#1873). B (Yoga nel menu, con una migrazione), C e D aspettano
   la lista dei file e il via del Coordinatore. File: — · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
-  ADR-0428; parte 0 chiusa il 2026-12-02 (i quattro insieme, registrati, in
-  nodi; «Today» + «Spots»; vento a 10 m e mappa degli spot; la vela disegna
-  dopo; schizzo e 18 testi approvati). Filone nuovo: ordine e lista dei
-  file dal Coordinatore. File: — · `tasks/TASK-533.md`
+  ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
+  #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto
+  e app, «Soon» finché spenti), poi B2 e B3. File: lista nel task file ·
+  `tasks/TASK-533.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

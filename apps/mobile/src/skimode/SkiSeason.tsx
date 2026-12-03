@@ -20,6 +20,9 @@ import { useUnits } from "../units/useUnits";
 type Props = {
   /** Today, on the phone's clock: the tests give theirs. */
   today?: Date;
+  /** Told the season when it comes (TASK-549 part D: the map of «Days»
+   * reads its resorts); null when the API did not give it. */
+  onSeason?: (season: Season | null) => void;
 };
 
 /**
@@ -32,7 +35,7 @@ type Props = {
  * part G5, ADR-0417): the metres in its hero card, counting up, with the
  * sign of skiing in a square; the other numbers under a veil of it.
  */
-export function SkiSeason({ today = new Date() }: Props) {
+export function SkiSeason({ today = new Date(), onSeason }: Props) {
   const { skiSeasonOf } = useDrawingsDoor();
   const units = useUnits();
   const { from, to, years } = seasonOf(today);
@@ -45,11 +48,14 @@ export function SkiSeason({ today = new Date() }: Props) {
     void skiSeasonOf(from, to).then((answer) => {
       if (live) {
         setSeason(answer);
+        onSeason?.(answer);
       }
     });
     return () => {
       live = false;
     };
+    // `onSeason` is a page's: asked again only with the season's days.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [from, skiSeasonOf, to]);
   if (season === null || season.days === 0) {
     return null;

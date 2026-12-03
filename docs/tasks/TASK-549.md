@@ -155,7 +155,7 @@ fonte libera.
    (dove sta e chi lo vede; l'elenco delle bevande coi testi).
 
 8. La classifica dell'après-ski: che cosa conta (serate o bevande) —
-   **chiesta il 2026-12-03, in attesa**.
+   **risposta il 2026-12-03**.
 
 ## Scelte dell'utente
 
@@ -211,6 +211,10 @@ fonte libera.
     serate di après-ski e il voto, **non il numero di bevande**: la regola
     1.4.3 di Apple vieta le app che spingono a bere molto, e una gara a
     chi beve di più rischia il rifiuto in revisione.
+- 2026-12-03, domanda 8: «Sì, le serate». La classifica, fra chi sceglie
+  di condividere, conta le serate di après-ski e il voto delle giornate;
+  il numero di bevande non fa graduatoria: si vede solo nella giornata
+  condivisa. «Solo ad alcuni amici» resta proposto come task a parte.
 
 ## Le parti
 
@@ -251,3 +255,4 @@ PR aperta li tocca.
 - 2026-12-03: domanda 7 «Solo sul telefono»; chiesta la domanda 4.
 - 2026-12-03: l'utente aggiunge la condivisione a scelta e una classifica;
   chiesta la domanda 8. La domanda 4 (download) resta da chiedere.
+- 2026-12-03: domanda 8 «Sì, le serate»; chiesta la domanda 4.

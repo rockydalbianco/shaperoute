@@ -32,6 +32,7 @@ from shaperoute_api.ski_resorts import (
     MAX_FOUND,
     Resort,
     delete_missing,
+    fold,
     resorts_named,
     save_resorts,
 )
@@ -320,3 +321,54 @@ def test_the_weather_example_is_the_body() -> None:
     assert body.top is not None
     assert len(body.base.days) == len(body.top.days) == 7
     assert body.model_dump(mode="json") == example
+
+
+# --- TASK-549 part C: the search without accents, word by word ---
+
+
+def test_a_name_folded_without_accents_and_signs() -> None:
+    assert fold("Sölden") == "solden"
+    assert fold("Tignes - Val d'Isère") == "tignes val d isere"
+    assert fold("  Les Trois  Vallées ") == "les trois vallees"
+    assert fold("Straße Ærø Łódź") == "strasse aero lodz"
+    assert fold("100% Snow_Park") == "100 snow park"
+    assert fold("国家高山滑雪中心") == "国家高山滑雪中心"
+    assert fold("ﬁ" * 200) == "fi" * 120
+
+
+def test_found_without_accents_and_by_words_in_any_order(
+    database: Database,  # noqa: F811
+) -> None:
+    named = [
+        replace(_resorts()[0], id=f"n{n}", name=name, lifts=10 - n)
+        for n, name in enumerate(
+            [
+                "Sölden",
+                "Tignes - Val d'Isère",
+                "Campiglio Dolomiti di Brenta",
+                "Les Trois Vallées",
+            ]
+        )
+    ]
+    with database.connect() as conn:
+        save_resorts(conn, named, NOW)
+
+        def ids(text: str) -> list[str]:
+            return [r.id for r in resorts_named(conn, text, 10)]
+
+        assert ids("solden") == ["n0"]
+        assert ids("SÖLDEN") == ["n0"]
+        assert ids("val d isere") == ["n1"]
+        assert ids("Val d'Isere") == ["n1"]
+        assert ids("campiglio brenta") == ["n2"]
+        assert ids("brenta campiglio") == ["n2"]
+        assert ids("trois vallees") == ["n3"]
+        # Each word starts a word of the name: «enta» is inside one, not at
+        # its start, and the name does not hold it as written either.
+        assert ids("campiglio enta") == []
+        # The names that start with it first, then the most lifts.
+        assert ids("t") == ["n1", "n2", "n3"]
+        # A resort not imported again since 0099: as before, by its name.
+        conn.execute("UPDATE ski_resorts SET name_folded = '' WHERE id = 'n0'")
+        assert ids("solden") == []
+        assert ids("Söl") == ["n0"]

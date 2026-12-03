@@ -1107,6 +1107,26 @@ Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
   prima cambia, nessun backfill. Test in `test_ski_resorts_api.py` e
   `test_resort_import.py`.
 
+Migrazione `0099_resort_search_icons.sql` (TASK-549 parte C, ADR-0433,
+`API.md` «Ski resorts»; il numero è del Coordinatore):
+
+- **`ski_resorts.name_folded`** (testo, al più 240, `''` di partenza): il
+  nome come lo legge la ricerca, senza accenti, minuscolo, i segni come
+  spazi («Val d'Isère» → «val d isere»). Lo scrive l'import; finché non si
+  rifà, è `''` e la ricerca legge `name` come prima.
+- **L'icona del sito della stazione**: `icon` (`bytea`, 1–65.536 byte),
+  `icon_type` (`image/png`, `image/jpeg` o `image/x-icon`; c'è se e solo
+  se c'è `icon`), `icon_at` (l'ultima volta che il comando ha provato,
+  trovata o no) e `icon_off` (tolta per quella stazione, `false` di
+  partenza).
+- **Chi le scrive:** `name_folded` l'import; `icon`, `icon_type` e
+  `icon_at` solo il comando a mano `python -m shaperoute_api.resort_icons`,
+  mai l'API; `icon_off` lo stesso comando con `--off` / `--on`. L'import
+  non tocca le icone né `icon_off`.
+- **Nessun dato degli utenti**: le stesse righe per tutti. Nessuna riga di
+  prima cambia, nessun backfill. Test in `test_ski_resorts_api.py`,
+  `test_resort_import.py` e `test_resort_icons.py`.
+
 Migrazione `0056_ski_days.sql` (TASK-406 parte D1, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore, il primo libero al merge):
 

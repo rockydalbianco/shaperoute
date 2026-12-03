@@ -4198,6 +4198,12 @@ serve il token. La chiave dell'API serve come su ogni percorso.
   - Prima i nomi che cominciano con `q`, poi per numero di impianti, poi
     per nome.
   - `q` è lungo al massimo 60 caratteri; `%` e `_` si leggono come testo.
+  - Da TASK-549 parte C (ADR-0433) si trova anche senza accenti e parola
+    per parola, in qualunque ordine: ogni parola di `q`, senza accenti,
+    deve cominciare una parola del nome («solden» trova «Sölden»,
+    «campiglio brenta» trova «Campiglio Dolomiti di Brenta»). Lo legge
+    `name_folded` (migrazione `0099`): una stazione non ancora importata di
+    nuovo si trova solo come prima.
 - **`GET /ski-resorts?lat=…&lon=…`**: le più vicine, dalla più vicina, con
   `away_m`, i metri fino al centro della stazione. La posizione resta fuori
   dal registro degli accessi, come ogni query string.
@@ -4212,6 +4218,34 @@ serve il token. La chiave dell'API serve come su ogni percorso.
 - `away_m` è `null` tranne nella ricerca per posizione.
 - Le ricerche rispondono `{"resorts": [...]}`.
 - Una stazione data come punto ha come `bbox` il suo centro.
+- `icon_url` (TASK-549 parte C): il percorso dell'icona della stazione,
+  `/ski-resorts/{id}/icon?v=…` (`v` cambia con l'icona). C'è solo quando
+  la stazione ne ha una non tolta **e** `SHAPEROUTE_RESORT_ICONS` è acceso;
+  altrimenti la chiave manca. Un'app di prima legge oltre. «Your resorts»
+  (`GET /me/ski-resorts`) non la dà.
+
+**L'icona (TASK-549 parte C, ADR-0433)**
+- **`GET /ski-resorts/{id}/icon`**: l'immagine, `image/png`, `image/jpeg`
+  o `image/x-icon`, con `X-Content-Type-Options: nosniff` e `Cache-Control:
+  private, max-age=604800`. Serve la chiave dell'API come ogni percorso.
+- **`404`** «This ski resort has no icon.» quando l'interruttore è spento
+  (sempre, anche per una stazione che non c'è), per una stazione senza
+  icona o con l'icona tolta; «No ski resort with this id.» per una che non
+  c'è, a interruttore acceso.
+- **Da dove viene:** l'icona che il sito ufficiale della stazione dichiara
+  per sé (`apple-touch-icon`, poi la `icon` più grande, poi
+  `/apple-touch-icon.png` e `/favicon.ico`), dal `website` di
+  OpenSkiData. La prende solo il comando a mano `python -m
+  shaperoute_api.resort_icons`, mai l'API, mai all'avvio né a orario: una
+  GET della pagina e una dell'icona, User-Agent `MuW/1.0
+  (https://getmuw.app)`, 4 secondi ciascuna, solo verso indirizzi
+  pubblici (mai privati o locali, nemmeno dopo un redirect). Tenuta: PNG,
+  JPEG o ICO riconosciuti dai primi byte (mai SVG), al più 64 KB, almeno
+  64 px sul lato corto. `--off ID` la toglie a una stazione che lo chiede,
+  `--on ID` la ridà.
+- **È un marchio della stazione**, senza licenza: scelta dell'utente
+  (TASK-549, domanda 2). L'app la mostra piccola accanto al nome, mai negli
+  store né nei post; senza icona, il suo segno.
 
 **Gli errori**
 - **`422`:** né `q` né `lat` e `lon`, oppure tutti e due, oppure un valore
@@ -4221,6 +4255,12 @@ serve il token. La chiave dell'API serve come su ogni percorso.
 **Da dove vengono**
 - Le stazioni vengono da OpenSkiData (`MAPS.md`, «Le stazioni sciistiche da
   OpenSkiData»), con `resort_import.py`.
+- Da TASK-549 parte C l'import tiene anche le aree senza stato con impianti
+  e piste da discesa, e quelle senza nome con almeno 3 impianti, col nome
+  del loro paese: quello della fonte, altrimenti Geoapify (la chiave
+  `GEOAPIFY_API_KEY` dei luoghi delle corse), a cui va solo il centro
+  dell'area arrotondato a circa un chilometro. Senza chiave o senza paese
+  restano fuori.
 - I tipi sono in `packages/shared-types/src/skiResorts.ts` (parte C), con
   gli esempi `fixtures/ski-resorts.json` e `ski-resort-weather.json`.
 

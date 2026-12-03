@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import ast
 import json
-from collections.abc import Iterable
 from pathlib import Path
 from typing import get_args
 
@@ -89,18 +88,10 @@ SINCE_GPX_TYPES = {
     "surfing": "surfing",
 }
 
-# The sports the API saves before the contract of packages/shared-types has
-# them (TASK-533 part A, ADR-0428, as a day of alpinism before them,
-# TASK-463 part A, ADR-0373): the water sports. An app never reads them
-# (X-MuW-Reads), as no app says them. The app part takes them away, bringing
-# the contract and the app's hidden profiles together; every test that holds
-# the API to the contract's lists reads them through `in_the_contract`.
-SERVER_FIRST: tuple[str, ...] = ("sailing", "windsurfing", "kitesurfing", "surfing")
-
-
-def in_the_contract(names: Iterable[str]) -> list[str]:
-    """`names` but the sports the contract does not have yet, in order."""
-    return [name for name in names if name not in SERVER_FIRST]
+# The water sports (TASK-533, ADR-0428), after a day of alpinism: the API
+# saved them before the contract had them (part A), as a day of alpinism
+# before them (TASK-463 part A); the contract has them since part B.
+WATER: tuple[str, ...] = ("sailing", "windsurfing", "kitesurfing", "surfing")
 
 
 def _without_since(table: dict[str, object]) -> list[tuple[str, object]]:
@@ -112,7 +103,7 @@ def test_the_sports_are_those_of_the_contract_in_its_order() -> None:
     names = [sport.activity for sport in API_SPORTS]
     contract = json.loads(RUN_ACTIVITIES_JSON.read_text("utf-8"))
     # A workout at the gym the last of them (TASK-385).
-    assert in_the_contract(names) == contract["run_activities"]
+    assert names == contract["run_activities"]
     assert list(SPORTS_BY_ACTIVITY) == names
     planned = [s.activity for s in API_SPORTS if not s.record_only and not s.trackless]
     assert tuple(planned) == API_ACTIVITIES
@@ -132,13 +123,13 @@ def test_the_tables_are_those_of_before_in_their_order() -> None:
     assert order.index("ski_touring") == order.index("xc_skiing") + 1
     assert order.index("paragliding") == order.index("ski_touring") + 1
     assert order.index("alpinism") == order.index("paragliding") + 1
-    assert order[order.index("alpinism") + 1 :] == list(SERVER_FIRST)
+    assert order[order.index("alpinism") + 1 :][: len(WATER)] == list(WATER)
     assert RECORD_ACTIVITIES == (
         *BEFORE_RECORD_ACTIVITIES,
         "ski_touring",
         "paragliding",
         "alpinism",
-        *SERVER_FIRST,
+        *WATER,
     )
     assert _without_since(GPX_TYPES) == list(BEFORE_GPX_TYPES.items())
     assert {name: GPX_TYPES[name] for name in SINCE} == SINCE_GPX_TYPES

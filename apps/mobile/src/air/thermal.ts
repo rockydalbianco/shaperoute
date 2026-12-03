@@ -1,3 +1,4 @@
+import { walkFixes } from "../navigation/growingTrack";
 import type { Track, TrackFix } from "../navigation/trackRecorder";
 import { bearingOf, lengthOf, type Metres, planeAt, turnBetween } from "./airGeometry";
 
@@ -41,8 +42,6 @@ export type Circling = {
   avgMps: number | null;
 };
 
-type Step = { atMs: number; heading: number | null; gap: boolean };
-
 function heightOf(fix: TrackFix): number | null {
   const height = fix.altitudeM;
   return height === undefined || height === null || !Number.isFinite(height)
@@ -50,109 +49,143 @@ function heightOf(fix: TrackFix): number | null {
     : height;
 }
 
-/** The heading of the step into each fix (null on the first, after a gap,
- * or on a step too short). */
-function stepsOf(fixes: readonly TrackFix[], at: (fix: TrackFix) => Metres): Step[] {
-  const steps: Step[] = [];
-  for (let i = 0; i < fixes.length; i += 1) {
-    const fix = fixes[i];
-    if (i === 0 || fix.gap === true) {
-      steps.push({ atMs: fix.timeMs, heading: null, gap: true });
-      continue;
+/** A run of turning fixes: `from` and `to` the first and the last turning
+ * one, `origin` where the circling began (a window before), `turn` the
+ * signed turn from `origin` to `to`. */
+type Run = { from: number; to: number; origin: number; turn: number };
+
+/**
+ * Where the walk along the fixes stopped (TASK-534 part C): every fix is
+ * read once, as it comes. `at` puts a fix on the plane of the first one;
+ * `prev` is the previous fix on it, the one at `prevIndex`.
+ */
+type Walk = {
+  at: (fix: TrackFix) => Metres;
+  prev: Metres | null;
+  prevIndex: number;
+  lastHeading: number | null;
+  /** The signed turn into each fix. */
+  turnInto: number[];
+  /** The turn rate's window: its first fix, and the turns into the ones
+   * after it. */
+  start: number;
+  sum: number;
+  runs: Run[];
+};
+
+/** Whether a fix from `from` to `to`, both included, follows a pause. */
+function gapBetween(fixes: readonly TrackFix[], from: number, to: number): boolean {
+  for (let k = from; k <= to; k += 1) {
+    if (fixes[k].gap === true) {
+      return true;
     }
-    const a = at(fixes[i - 1]);
-    const b = at(fix);
-    steps.push({
-      atMs: fix.timeMs,
-      heading: lengthOf(a, b) >= MIN_STEP_M ? bearingOf(a, b) : null,
-      gap: false,
-    });
   }
-  return steps;
+  return false;
 }
 
-/** Whether each fix is turning: the turn over the window before it, per
- * second, is at least MIN_TURN_RATE. Also the signed turn into each fix. */
-function turningOf(steps: readonly Step[]): { turning: boolean[]; turnInto: number[] } {
-  const turnInto: number[] = steps.map(() => 0);
-  let lastHeading: number | null = null;
-  for (let i = 0; i < steps.length; i += 1) {
-    if (steps[i].gap) {
-      // No turn across a pause: the pilot was elsewhere.
-      lastHeading = null;
-    }
-    const heading = steps[i].heading;
-    if (heading === null) {
-      continue;
-    }
-    if (lastHeading !== null) {
-      turnInto[i] = turnBetween(lastHeading, heading);
-    }
-    lastHeading = heading;
+/** Fix `i` into the walk: the heading of the step into it (none on the
+ * first, after a gap, or on a step too short), the turn into it, whether
+ * it is turning (the turn over the window before it, per second, is at
+ * least MIN_TURN_RATE), and the run it belongs to. */
+function stepInto(walk: Walk, fixes: readonly TrackFix[], i: number): void {
+  const fix = fixes[i];
+  const gap = i === 0 || fix.gap === true;
+  let heading: number | null = null;
+  if (gap) {
+    // No turn across a pause: the pilot was elsewhere.
+    walk.lastHeading = null;
+  } else {
+    const a =
+      walk.prev !== null && walk.prevIndex === i - 1
+        ? walk.prev
+        : walk.at(fixes[i - 1]);
+    const b = walk.at(fix);
+    walk.prev = b;
+    walk.prevIndex = i;
+    heading = lengthOf(a, b) >= MIN_STEP_M ? bearingOf(a, b) : null;
   }
-  const turning: boolean[] = steps.map(() => false);
-  let start = 0;
-  let sum = 0;
-  for (let i = 0; i < steps.length; i += 1) {
-    sum += turnInto[i];
-    while (steps[i].atMs - steps[start].atMs > TURN_WINDOW_MS) {
-      start += 1;
-      sum -= turnInto[start];
+  walk.turnInto.push(0);
+  if (heading !== null) {
+    if (walk.lastHeading !== null) {
+      walk.turnInto[i] = turnBetween(walk.lastHeading, heading);
     }
-    // `sum` holds the turns into start+1 … i: the window's.
-    const span = steps[i].atMs - steps[start].atMs;
-    turning[i] =
-      span >= MIN_TURN_SPAN_MS && Math.abs(sum) / (span / 1000) >= MIN_TURN_RATE;
+    walk.lastHeading = heading;
   }
-  return { turning, turnInto };
+  walk.sum += walk.turnInto[i];
+  while (fix.timeMs - fixes[walk.start].timeMs > TURN_WINDOW_MS) {
+    walk.start += 1;
+    walk.sum -= walk.turnInto[walk.start];
+  }
+  // `sum` holds the turns into start+1 … i: the window's.
+  const span = fix.timeMs - fixes[walk.start].timeMs;
+  const turning =
+    span >= MIN_TURN_SPAN_MS && Math.abs(walk.sum) / (span / 1000) >= MIN_TURN_RATE;
+  if (!turning) {
+    return;
+  }
+  const last = walk.runs[walk.runs.length - 1];
+  if (
+    last !== undefined &&
+    fix.timeMs - fixes[last.to].timeMs <= MAX_STRAIGHT_IN_CIRCLE_MS &&
+    !gapBetween(fixes, last.to + 1, i)
+  ) {
+    // The turns added in the same order as a walk from the first fix.
+    for (let k = last.to + 1; k <= i; k += 1) {
+      last.turn += walk.turnInto[k];
+    }
+    last.to = i;
+    return;
+  }
+  // The turn rate looks back a window: the circling began about then.
+  let origin = i;
+  while (
+    origin > 0 &&
+    fixes[origin].gap !== true &&
+    fix.timeMs - fixes[origin - 1].timeMs <= TURN_WINDOW_MS / 2
+  ) {
+    origin -= 1;
+  }
+  let turn = 0;
+  for (let k = origin + 1; k <= i; k += 1) {
+    turn += walk.turnInto[k];
+  }
+  walk.runs.push({ from: i, to: i, origin, turn });
 }
 
-/** Every circling of the track, in order. */
+/**
+ * Every circling of the track, in order. Worked out as the track grows
+ * (TASK-534 part C, `walkFixes`): a fix more reads that fix only, not the
+ * whole flight again; the same circlings as a walk from the first fix.
+ */
 export function circlings(track: Track): Circling[] {
   const fixes = track.fixes;
   if (fixes.length < 3) {
     return [];
   }
-  const at = (() => {
-    const plane = planeAt(fixes[0].point);
-    return (fix: TrackFix) => plane(fix.point);
-  })();
-  const steps = stepsOf(fixes, at);
-  const { turning, turnInto } = turningOf(steps);
-  const runs: { from: number; to: number }[] = [];
-  for (let i = 0; i < fixes.length; i += 1) {
-    if (!turning[i]) {
-      continue;
-    }
-    const last = runs[runs.length - 1];
-    if (
-      last !== undefined &&
-      fixes[i].timeMs - fixes[last.to].timeMs <= MAX_STRAIGHT_IN_CIRCLE_MS &&
-      !fixes.slice(last.to + 1, i + 1).some((fix) => fix.gap === true)
-    ) {
-      last.to = i;
-    } else {
-      runs.push({ from: i, to: i });
-    }
-  }
+  const walk = walkFixes<Walk>(
+    track,
+    "air-circlings",
+    () => {
+      const plane = planeAt(fixes[0].point);
+      return {
+        at: (fix: TrackFix) => plane(fix.point),
+        prev: null,
+        prevIndex: -1,
+        lastHeading: null,
+        turnInto: [],
+        start: 0,
+        sum: 0,
+        runs: [],
+      };
+    },
+    (state, index) => stepInto(state, track.fixes, index),
+  );
   const out: Circling[] = [];
-  for (const run of runs) {
-    // The turn rate looks back a window: the circling began about then.
-    let from = run.from;
-    while (
-      from > 0 &&
-      fixes[from].gap !== true &&
-      fixes[run.from].timeMs - fixes[from - 1].timeMs <= TURN_WINDOW_MS / 2
-    ) {
-      from -= 1;
-    }
-    let turn = 0;
-    for (let i = from + 1; i <= run.to; i += 1) {
-      turn += turnInto[i];
-    }
-    if (Math.abs(turn) < MIN_CIRCLE_TURN) {
+  for (const run of walk.runs) {
+    if (Math.abs(run.turn) < MIN_CIRCLE_TURN) {
       continue;
     }
+    const from = run.origin;
     const startAltM = heightOf(fixes[from]);
     const endAltM = heightOf(fixes[run.to]);
     const ms = fixes[run.to].timeMs - fixes[from].timeMs;
@@ -162,7 +195,7 @@ export function circlings(track: Track): Circling[] {
       to: run.to,
       startMs: fixes[from].timeMs,
       endMs: fixes[run.to].timeMs,
-      turnDeg: turn,
+      turnDeg: run.turn,
       startAltM,
       endAltM,
       gainM,

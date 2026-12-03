@@ -4614,5 +4614,6 @@ export const FR: Table = {
   "Day {day}": "Jour {day}",
   "Course done": "Cours terminé",
   "Start again": "Recommencer",
+  "Your course": "Ton cours",
   // end of TASK-531 part C
 };

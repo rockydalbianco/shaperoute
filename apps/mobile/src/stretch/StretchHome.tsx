@@ -15,6 +15,8 @@ import {
 import { TourScrollContext } from "../tour/tourParts";
 import { Tap } from "../ui/Tap";
 import { useReduceMotion } from "../ui/useReduceMotion";
+import { stretchingCourses } from "../yoga/courses";
+import { CoursesPage } from "../yoga/CoursesPage";
 import type { Category, CategoryGroup } from "./categories";
 import { CategoryPage } from "./CategoryPage";
 import { MOMENT_ICONS, SPORT_ICONS } from "./categoryIcons";
@@ -266,6 +268,13 @@ export function StretchHome({ now, fetchFn }: Props) {
           )}
         </Animated.View>
       ))}
+
+      {/* The four yoga courses that are stretching too (TASK-531 part C):
+          their days are saved as stretching, their progress is the one of
+          the Yoga mode. */}
+      <View testID="stretch-courses">
+        <CoursesPage courses={stretchingCourses()} />
+      </View>
 
       <Text style={styles.stop}>{t("Stop if it hurts.")}</Text>
       {open !== null && (

@@ -4623,5 +4623,6 @@ export const DE: Table = {
   "Day {day}": "Tag {day}",
   "Course done": "Kurs geschafft",
   "Start again": "Neu beginnen",
+  "Your course": "Dein Kurs",
   // end of TASK-531 part C
 };

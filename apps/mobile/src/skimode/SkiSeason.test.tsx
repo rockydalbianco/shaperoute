@@ -1,5 +1,6 @@
+import skiSeasonDays from "@shaperoute/shared-types/fixtures/ski-season-days.json";
 import skiSeason from "@shaperoute/shared-types/fixtures/ski-season.json";
-import type { SkiSeason as Season } from "@shaperoute/shared-types";
+import type { SkiSeason as Season, SkiSeasonDay } from "@shaperoute/shared-types";
 import { act, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { StyleSheet } from "react-native";
@@ -11,7 +12,9 @@ import {
 } from "../social/drawingsDoor";
 import { color } from "../theme/tokens";
 import { tintOver } from "../ui/tint";
+import { forgetNotes, saveNotes } from "../ski/dayNotesStore";
 import { saveUnitsChoice } from "../units/units";
+import { dayTitle } from "./SkiDayRow";
 import { SkiSeason } from "./SkiSeason";
 
 // The season at the top of «Days» (TASK-429 part C): asked for the season
@@ -34,11 +37,11 @@ function DoorWith({
   );
 }
 
-async function shown(answer: Season | null) {
+async function shown(answer: Season | null, days: SkiSeasonDay[] = []) {
   const skiSeasonOf = jest.fn(async () => answer);
   await render(
     <DoorWith skiSeasonOf={skiSeasonOf}>
-      <SkiSeason today={TODAY} />
+      <SkiSeason today={TODAY} days={days} />
     </DoorWith>,
   );
   await act(async () => {});
@@ -93,4 +96,33 @@ test("the metres in the ice-blue hero, the numbers under its veil", async () => 
       backgroundColor: veil,
     });
   }
+});
+
+// TASK-549 part E: the ratings and the après-ski kept on this phone,
+// counted on the season's days only.
+
+const DAYS = skiSeasonDays.days as SkiSeasonDay[];
+
+test("the season's rating and après-ski, from the phone's notes", async () => {
+  forgetNotes();
+  saveNotes(DAYS[0]!.key, { rating: 3, apres: true, drinks: { beer: 2 } });
+  saveNotes(DAYS[1]!.key, { rating: 5, apres: true, drinks: { hot_chocolate: 1 } });
+  // A day the season does not have (not saved) does not count.
+  saveNotes("not-saved", { rating: 1, apres: true, drinks: { shot: 5 } });
+  await shown(skiSeason, DAYS);
+  expect(screen.getByLabelText("Average rating: 4.0 ★")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Après-ski: 2")).toBeOnTheScreen();
+  expect(screen.getByTestId("ski-season-best")).toHaveTextContent(
+    `Best day: ${dayTitle(DAYS[1]!)} ★★★★★`,
+  );
+  expect(screen.getByTestId("ski-season-apres")).toHaveTextContent(
+    "2 après-ski evenings · 3 drinks",
+  );
+});
+
+test("no notes: nothing more than before", async () => {
+  forgetNotes();
+  await shown(skiSeason, DAYS);
+  expect(screen.queryByTestId("ski-season-notes")).toBeNull();
+  expect(screen.queryByTestId("ski-season-best")).toBeNull();
 });

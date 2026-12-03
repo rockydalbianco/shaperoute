@@ -3,6 +3,7 @@ import { File, Paths } from "expo-file-system";
 
 import { color } from "../theme/tokens";
 import { DayChoices } from "./DayChoices";
+import { forgetNotes, loadNotes } from "./dayNotesStore";
 import { loadGear, loadSnow, saveGear, SKI_DAY_FILE } from "./skiDayStore";
 
 jest.mock("expo-file-system", () => {
@@ -129,4 +130,19 @@ test("without a colour, no signs", async () => {
   expect(
     screen.queryByTestId(/^snow-sign-/, { includeHiddenElements: true }),
   ).toBeNull();
+});
+
+// TASK-549 part E: with the day's key, its rating and après-ski under the snow.
+
+test("with the day's key: the rating and the après-ski, kept for that day", async () => {
+  forgetNotes();
+  await render(<DayChoices dayKey="day1" />);
+  await fireEvent.press(screen.getByTestId("day-rating-5"));
+  await fireEvent.press(screen.getByTestId("apres-no"));
+  expect(loadNotes("day1")).toEqual({ rating: 5, apres: false, drinks: {} });
+});
+
+test("without a key: the snow and the gear only", async () => {
+  await render(<DayChoices />);
+  expect(screen.queryByTestId("ski-day-notes")).toBeNull();
 });

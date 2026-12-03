@@ -27,6 +27,10 @@ import { useWaypoints } from "./waypointStore";
  * «3D»/«2D» and the way it turns, heading up or north up; the choice is
  * kept and is every map widget's. The airspaces of the pilot's file near
  * them go with the track (part E2).
+ *
+ * Nothing goes to the page while nobody sees it (TASK-534 part B): with
+ * `seen` false (the app behind another, pocket mode) the pilot and the
+ * track wait, and once seen again they go at once, as they are.
  */
 
 /** The pilot's place goes to the page at most this often, ms. */
@@ -39,7 +43,8 @@ const BUTTON = 64;
 
 let lastFps: number | null = null;
 
-/** The last frames a second a flight map drew, for the measures of A1. */
+/** The last frames a second a flight map drew, for the measures of A1: in
+ * development only, the page counts no frames in the app (TASK-534 B). */
 export function flightMapFps(): number | null {
   return lastFps;
 }
@@ -58,6 +63,8 @@ type Props = {
   airspace?: unknown;
   /** The pilot's task, as the page draws it (part D2); null without one. */
   task?: unknown;
+  /** Whether anyone sees the map (TASK-534 part B); true when not said. */
+  seen?: boolean;
 };
 
 function call(view: WebView | null, script: string): void {
@@ -74,10 +81,11 @@ export function FlightMap({
   height,
   airspace = null,
   task = null,
+  seen = true,
 }: Props) {
   const language = useLanguage();
   const page = useMemo(
-    () => buildFlightMapPage(palette, language),
+    () => buildFlightMapPage(palette, language, { fps: __DEV__ }),
     [palette, language],
   );
   const prefs = useFlightMapPrefs();
@@ -87,6 +95,7 @@ export function FlightMap({
   const course = useRef<number | null>(null);
   const pilotAt = useRef(0);
   const trackAt = useRef(0);
+  const hidden = useRef(false);
   const last = track.fixes[track.fixes.length - 1] ?? null;
 
   // The view, at once and again on every change.
@@ -107,10 +116,20 @@ export function FlightMap({
     }
   }, [ready, takeoff]);
 
-  // The pilot and the track, at most as often as said; at once once ready.
+  // The pilot and the track, at most as often as said; at once once ready,
+  // and at once again when seen after a while unseen.
   useEffect(() => {
+    if (!seen) {
+      hidden.current = true;
+      return;
+    }
     if (!ready || last === null) {
       return;
+    }
+    if (hidden.current) {
+      hidden.current = false;
+      pilotAt.current = 0;
+      trackAt.current = 0;
     }
     const nowMs = last.timeMs;
     if (nowMs - pilotAt.current >= PILOT_EVERY_MS) {
@@ -145,7 +164,7 @@ export function FlightMap({
         )});`,
       );
     }
-  }, [ready, last, track, takeoffMs, headingDeg, circling, airspace, task]);
+  }, [ready, seen, last, track, takeoffMs, headingDeg, circling, airspace, task]);
 
   // The pilot's waypoints (part D5): the file's and their own, drawn when
   // either changes; a long press on the map offers to add one.

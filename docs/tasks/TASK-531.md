@@ -1,9 +1,9 @@
 # TASK-531 — Yoga, corsi e nuove posizioni
 
 **Stato**: In corso · parte 0 e parte A in `main` (2026-12-03); parte B
-avviata il 2026-12-03, in quattro PR (B1 server #1881 in `main`; B2
-contratto e registro #1885 pronta, aspetta il sì alle foto; B3 e B4 in una
-sessione nuova); C e D aspettano la lista dei file e il via
+avviata il 2026-12-03, in quattro PR (B1 server #1881 e B2 contratto e
+registro #1885 in `main`; B3 e B4 in una sessione nuova, al turno del
+Coordinatore su `App.tsx`); C e D aspettano la lista dei file e il via
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: parte 0 `docs/TASK-531-part-0`; poi una PR per parte
 **ADR**: ADR-0426 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -333,9 +333,9 @@ La parte B è divisa in quattro PR, nell'ordine dato dal Coordinatore il
   sessione di yoga si può pubblicare come stretching e viceversa, come già
   fra palestra e stretching.
 
-**B2 — contratto e registro dell'app, Yoga «Soon»** (PR #1885, da `main`
-con #1881 dentro; consegnata «pronta» il 2026-12-03, CI non ancora vista
-verde; aspetta il sì dell'utente sulle foto):
+**B2 — contratto e registro dell'app, Yoga «Soon»** (PR #1885, in `main`
+il 2026-12-03, `98002bd2`, col sì dell'utente alle foto dato al
+Coordinatore):
 
 - **Il contratto** ha lo yoga: `sports/yoga.ts`, l'ultimo di
   `RUN_ACTIVITIES`; `activity?` in `StretchSessionRequest` e
@@ -360,11 +360,12 @@ verde; aspetta il sì dell'utente sulle foto):
 
 - **Il passo sul server** con la `0096`: lo scrive il Coordinatore, lo
   lancia l'utente col suo sì.
-- **Il sì dell'utente a B2** (foto, segno, casella «Soon»), dato al
-  Coordinatore, che poi unisce #1885.
+- **L'OTA di B2**: del Coordinatore. Porta nelle build di prova la
+  casella «Yoga · Soon»; in quelle dello store non si vede niente.
 - **B3** chiede al Coordinatore il turno su `App.tsx`,
   `trainingMode.ts` e i quattro file di `stretch/` (466 E e 526 B non sono
-  partite). Prima del codice vanno all'utente i testi fuori dai 28
+  partite). Il 2026-12-03 `App.tsx` è di TASK-489 M3b (#1884) fino alla
+  sua merge: il Coordinatore scrive quando tocca a B3. Prima del codice vanno all'utente i testi fuori dai 28
   approvati (per esempio «{count} poses» e i sottotitoli dei livelli dello
   schizzo).
 - **Da chiedere all'utente con le foto di B3** (scelta di cosa si vede,

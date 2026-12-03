@@ -86,11 +86,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
 - **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parti 0 e A in
-  `main` (#1819, #1873). Parte B in quattro PR: B1 il server in `main`
-  (#1881, migrazione `0096`, passo sul server col sì dell'utente); B2
-  contratto e registro, Yoga «Soon» (#1885, aspetta il sì alle foto); B3 la
-  modalità, sessione nuova; B4 l'accensione. C e D aspettano. File: quelli
-  di B2 in #1885 · `tasks/TASK-531.md`
+  `main` (#1819, #1873). Parte B in quattro PR: B1 il server (#1881,
+  migrazione `0096`, passo sul server col sì dell'utente) e B2 contratto e
+  registro, Yoga «Soon» (#1885) in `main`; B3 la modalità, sessione nuova
+  al turno su `App.tsx`; B4 l'accensione. C e D aspettano. File: nessuno
+  aperto finché B3 non parte · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
   #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto

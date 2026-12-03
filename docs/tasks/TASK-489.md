@@ -1625,6 +1625,16 @@ notifica.
 - **Dopo (M3c), la notifica** «Your food list is ready.»: chiede un cambio
   al server (una push a fine lettura) e la sua voce fra le notifiche;
   lista dei file e ordine dal Coordinatore.
+  **Scelta dell'utente del 2026-12-03, parole sue: «No a entrambe»**, alla
+  domanda «campanella sì e push anche a lista vuota o fallita?»: la
+  notifica è solo una push, **non** compare nella campanella, e parte
+  **solo** quando la lista ha almeno un cibo. Nessuna voce nuova nelle
+  impostazioni: sta sotto «Push notifications». Lista dei file approvata
+  dal Coordinatore (`push.py`, `notification_list.py`, `food_photos.py` e
+  i loro test; nell'app `notificationTap.ts`, `openTarget.ts`, un
+  `nutritionDoor.ts` nuovo); la prima versione, toccata, apre MuW dov'era,
+  l'apertura diretta di «Nutrition» arriva col turno di `App.tsx`. Nessun
+  codice prima della merge di M3b.
 - **«Sì, approvo»** ai cinque testi nuovi («Testi della parte M»,
   «L'attesa»).
 - **Limite detto all'utente**: la lista si ritira riaprendo MuW, e il
@@ -1701,7 +1711,7 @@ Coordinatore prima di partire:
 | M3a | **Fatta il 2026-12-03** (#1878): contratto, abbinamento dei cibi, foto ridotta, foto del pasto e lettura in corso sul telefono, senza schermate, spenta (`FOOD_PHOTO_ON`) | app, solo file nuovi in `nutrition/photo/` |
 | M2b | **In PR il 2026-12-03** (#1891): i freni dopo la misura (memoria, 2 thread, 300 s, 30 minuti), il tetto a Ollama nel compose | `services/ai`, `services/api`, `deploy/compose.yaml`; niente installato |
 | M3b | **In PR il 2026-12-03** (#1884): le schermate, col modo d'attesa B, rese più semplici su richiesta dell'utente; aspetta il suo sì sulle seconde foto | app; foto dal simulatore all'utente |
-| M3c | La notifica a lettura finita (scelta «C» dell'utente) | server e app; lista dei file dal Coordinatore |
+| M3c | La notifica a lettura finita (scelta «C» dell'utente): solo push, niente campanella, solo con almeno un cibo («No a entrambe», 2026-12-03) | server e app; dopo la merge di M3b |
 | M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
 | M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |
 | M6 | «Take a photo» e il testo del permesso della fotocamera | **build nativa**, insieme a G2 |

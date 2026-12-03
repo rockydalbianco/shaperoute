@@ -419,6 +419,13 @@ B3 di ADR-0426):
   una posizione in comune (per esempio «Child's pose») mostri anche gli
   obiettivi di yoga a chi usa lo Stretching: con Yoga acceso succede, ed
   è voluto, ma l'utente non l'ha ancora visto.
+- **PR #1903**, «pronta» al Coordinatore il 2026-12-03 (`f0af22ac`, CI
+  verde). Foto dal simulatore in italiano e in inglese
+  (`out/yoga-corsi/shots/b3-*.jpg` del worktree della sessione B3), con
+  il sì dell'utente: «Sì, vanno bene», traduzione di «Courses» compresa
+  (Corsi · Kurse · Cours · Cursos). Corrette dalle foto: ogni pratica
+  disegna sulla casella una posizione sua (`face`), e le caselle delle
+  posizioni di una riga sono alte uguali.
 - **Non verificato**: una sessione di yoga salvata davvero sul server (i
   test usano un `fetch` finto); le pagine su un telefono vero.
 

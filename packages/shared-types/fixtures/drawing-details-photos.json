@@ -34,6 +34,7 @@
   "linkable": false,
   "track_photo": false,
   "plan": null,
+  "routine": null,
   "sleep": null,
   "author": {
     "public_id": "d2f76566-653f-43e9-8177-1bf3fa509ffe",

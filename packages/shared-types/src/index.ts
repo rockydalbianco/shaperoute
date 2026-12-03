@@ -20,6 +20,7 @@ import type { PostFlightNumbers } from "./postFlight.ts";
 import type { SkiDescents } from "./skiParts.ts";
 import type { SLEEP_SOURCE, SleepSummary } from "./sleep.ts";
 import type { GymPlanPosted, PLAN_SOURCE } from "./planPosts.ts";
+import type { ROUTINE_SOURCE, StretchRoutinePosted } from "./stretchRoutines.ts";
 
 /** A point as [latitude, longitude], WGS84, in that order. */
 export type LatLon = [lat: number, lon: number];
@@ -1503,6 +1504,13 @@ interface DrawingFields {
    */
   plan?: GymPlanPosted | null;
   /**
+   * A stretching routine posted (TASK-466 part E, stretchRoutines.ts,
+   * `source` `routine`): the routine as it was posted, with its exercises
+   * and seconds. Null for any other post; missing from an API before it,
+   * and an app before it never reads it.
+   */
+  routine?: StretchRoutinePosted | null;
+  /**
    * The drawing can be opened by its link on the site, without an account
    * (TASK-455 part C, PostLink): it is for everyone, it has a line, and its
    * owner leaves «Links to my posts» on. The app shows «Share link» only
@@ -1835,10 +1843,14 @@ export interface FollowingFeedPage extends FilteredFeedPage {
 /** `source` of a post of photos only, and the value said in X-MuW-Reads. */
 export const PHOTOS_SOURCE = "photos" as const;
 /** Where a drawing comes from: its run, photos only, a night of sleep
- * (TASK-467 part E, sleep.ts) or a gym plan posted (TASK-485,
- * planPosts.ts). */
+ * (TASK-467 part E, sleep.ts), a gym plan posted (TASK-485, planPosts.ts)
+ * or a stretching routine posted (TASK-466 part E, stretchRoutines.ts). */
 export type DrawingSource =
-  RunSource | typeof PHOTOS_SOURCE | typeof SLEEP_SOURCE | typeof PLAN_SOURCE;
+  | RunSource
+  | typeof PHOTOS_SOURCE
+  | typeof SLEEP_SOURCE
+  | typeof PLAN_SOURCE
+  | typeof ROUTINE_SOURCE;
 /** Never «Only me»: its photos are on the server only while others see it. */
 export const PHOTO_POST_VISIBILITIES = ["everyone", "followers"] as const;
 export type PhotoPostVisibility = (typeof PHOTO_POST_VISIBILITIES)[number];
@@ -1915,6 +1927,9 @@ interface WithoutRun {
   sleep: null;
   /** Not a gym plan posted (TASK-485). */
   plan: null;
+  /** Not a stretching routine posted (TASK-466 part E); missing from an API
+   * before it. */
+  routine?: null;
   /** Never: a link shows a line, and it has none. */
   linkable: false;
 }
@@ -3557,6 +3572,7 @@ export * from "./flightParts.ts";
 export * from "./postFlight.ts";
 export * from "./sleep.ts";
 export * from "./planPosts.ts";
+export * from "./stretchRoutines.ts";
 export * from "./together.ts";
 export * from "./gymHistory.ts";
 export * from "./gear.ts";

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { memo, useContext, useEffect, useMemo, useState } from "react";
 import {
   type LayoutChangeEvent,
   Modal,
@@ -17,7 +17,6 @@ import { t, tLater } from "../i18n";
 import { setMapCovered } from "../navigation/mapCovered";
 import { useRunSeen } from "../navigation/runSeen";
 import type { Track } from "../navigation/trackRecorder";
-import { TICK_MS, useNow } from "../screens/RunPanel";
 import { BRIGHTNESS_STEPS } from "../theme/tone";
 import {
   fontWeight,
@@ -122,6 +121,12 @@ type Props = {
   /** When the flight went into the air, null before. */
   takeoffMs: number | null;
   sharingLive: boolean;
+  /** The time of the numbers, from the recording's one clock (TASK-534
+   * part C, `FlightLive`); without it, the last fix's. */
+  nowMs?: number;
+  /** Whether anyone sees the screen (`useRunSeen`); unseen, a new fix
+   * does not work it out again (TASK-534 part C). True when not said. */
+  seen?: boolean;
 };
 
 function Chip({
@@ -341,13 +346,14 @@ function PageView({
   );
 }
 
-export function FlightScreen({
+function FlightScreenView({
   visible,
   onClose,
   track,
   live,
   takeoffMs,
   sharingLive,
+  nowMs,
 }: Props) {
   const appUnits = useUnits();
   const sound = useVarioPrefs();
@@ -370,11 +376,12 @@ export function FlightScreen({
   const [area, setArea] = useState({ width: 0, height: 0 });
   // The app has the provider; a screen tested alone does not.
   const insets = useContext(SafeAreaInsetsContext) ?? { top: 0, bottom: 0 };
-  const now = useNow(visible && live, TICK_MS);
-  const at = live ? now : (track.fixes[track.fixes.length - 1]?.timeMs ?? now);
+  // One clock, the recording's (TASK-534 part C): the screen has none.
+  const lastMs = track.fixes[track.fixes.length - 1]?.timeMs;
+  const at = live ? (nowMs ?? lastMs ?? 0) : (lastMs ?? nowMs ?? 0);
   const data = useFlightScreenData(track, at, takeoffMs, sharingLive);
   const palette = useMemo(() => paletteFor(prefs.look), [prefs.look]);
-  const pages = pagesOf(prefs);
+  const pages = useMemo(() => pagesOf(prefs), [prefs]);
   const airspace = useAirspace();
   const alerts = useAirspaceAlerts();
   // The ground is read for a profile that shows it (A1), and for the
@@ -387,19 +394,30 @@ export function FlightScreen({
   const altM = data.instrument.altM;
   const groundM =
     altM !== null && data.aboveGroundM !== null ? altM - data.aboveGroundM : null;
-  const near =
-    airspace === null || here === null
-      ? []
-      : nearAirspaces(airspace.airspaces, here, altM, groundM);
+  const near = useMemo(
+    () =>
+      airspace === null || here === null
+        ? []
+        : nearAirspaces(airspace.airspaces, here, altM, groundM),
+    [airspace, here, altM, groundM],
+  );
+  // What the map draws of them, worked out with them, once a fix.
+  const airspaceMap = useMemo(
+    () => (airspace === null ? null : airspaceFeatures(near, groundM)),
+    [airspace, near, groundM],
+  );
   const alert = alertOf(near, alerts);
   // The volumes under the altitude chart (E3), when a page has one.
   const charted = pages.some((one) =>
     one.some((cell) => cell.widget === "altitudeChart"),
   );
-  const bands: ProfileBand[][] =
-    airspace === null || !charted
-      ? []
-      : profileBands(placeSeries(track, at), airspace.airspaces, groundM);
+  const bands: ProfileBand[][] = useMemo(
+    () =>
+      airspace === null || !charted
+        ? []
+        : profileBands(placeSeries(track, at), airspace.airspaces, groundM),
+    [airspace, charted, track, at, groundM],
+  );
   // The pilot's task at this tick (D2): where they are along it.
   const loadedTask = useTask();
   const taskNow: TaskNow | null =
@@ -410,19 +428,25 @@ export function FlightScreen({
       : taskFeatures(taskNow.task, taskNow.progress, taskNow.here, taskNow.left);
   // The glide the pilot chose (D3), and the nearest landing of all they
   // have: their file's, their own (D5) and OpenStreetMap's (D6).
-  const glide = glideWith(useGlidePrefs(), data.wind);
+  const glidePrefs = useGlidePrefs();
+  const glide = useMemo(
+    () => glideWith(glidePrefs, data.wind),
+    [glidePrefs, data.wind],
+  );
   const loadedWaypoints = useWaypoints();
   const manualWaypoints = useManualWaypoints();
   const siteLandings = useSiteLandings();
-  const allWaypoints = [
-    ...(loadedWaypoints?.waypoints ?? []),
-    ...manualWaypoints,
-    ...(siteLandings?.landings ?? []),
-  ];
-  const landing =
-    allWaypoints.length === 0 || here === null
+  // Once a fix, not at every tick (TASK-534 part C).
+  const landing = useMemo(() => {
+    const allWaypoints = [
+      ...(loadedWaypoints?.waypoints ?? []),
+      ...manualWaypoints,
+      ...(siteLandings?.landings ?? []),
+    ];
+    return allWaypoints.length === 0 || here === null
       ? undefined
       : nearestLanding(allWaypoints, here, altM, glide);
+  }, [loadedWaypoints, manualWaypoints, siteLandings, here, altM, glide]);
   const change = (next: FlightPrefs) => {
     setPrefs(next);
     saveFlightPrefs(next);
@@ -584,9 +608,7 @@ export function FlightScreen({
                           circling={data.circling}
                           palette={palette}
                           height={h}
-                          airspace={
-                            airspace === null ? null : airspaceFeatures(near, groundM)
-                          }
+                          airspace={airspaceMap}
                           task={taskMap}
                         />
                       ) : (
@@ -673,6 +695,29 @@ export function FlightScreen({
     </Modal>
   );
 }
+
+/** Whether the screen shows the same: the same props, or nobody seeing it
+ * before and after (TASK-534 part C): unseen, a new fix or a tick works
+ * nothing out, until it is seen again. */
+function sameScreen(before: Props, after: Props): boolean {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]) as Set<
+    keyof Props
+  >;
+  if ([...keys].every((key) => before[key] === after[key])) {
+    return true;
+  }
+  return (
+    before.seen === false &&
+    after.seen === false &&
+    before.visible === after.visible &&
+    before.onClose === after.onClose &&
+    before.live === after.live
+  );
+}
+
+/** The flight screen, drawn again only when what it shows changes: once a
+ * fix, or a tick when the fixes stop (TASK-534 part C). */
+export const FlightScreen = memo(FlightScreenView, sameScreen);
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },

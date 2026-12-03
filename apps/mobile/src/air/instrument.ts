@@ -1,6 +1,7 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
 import { metresBetween } from "../map/coordinates";
+import { walkFixes } from "../navigation/growingTrack";
 import type { Track, TrackFix } from "../navigation/trackRecorder";
 import { bearingBetween, bearingOf, lengthOf, planeAt, slopeOf } from "./airGeometry";
 
@@ -172,6 +173,35 @@ export function takeoffOf(track: Track, takeoffMs: number | null): Takeoff | nul
     : { point: fix.point, altM: heightOf(fix), atMs: fix.timeMs };
 }
 
+export type Heights = {
+  /** The last height known. */
+  altM: number | null;
+  /** The highest. */
+  maxAltM: number | null;
+};
+
+/**
+ * The last height and the highest of the track. Kept as the track grows
+ * (TASK-534 part C, `walkFixes`): a fix more reads one fix, not the whole
+ * flight again.
+ */
+export function heightsOf(track: Track): Heights {
+  const state = walkFixes<Heights>(
+    track,
+    "air-heights",
+    () => ({ altM: null, maxAltM: null }),
+    (heights, index) => {
+      const height = heightOf(track.fixes[index]);
+      if (height !== null) {
+        heights.altM = height;
+        heights.maxAltM =
+          heights.maxAltM === null ? height : Math.max(heights.maxAltM, height);
+      }
+    },
+  );
+  return { altM: state.altM, maxAltM: state.maxAltM };
+}
+
 /**
  * The numbers at `nowMs`. `takeoffMs` is when the flight went into the
  * air (from `flightParts`), null before; `circling` blanks the glide
@@ -184,15 +214,7 @@ export function instrumentNow(
   circling: boolean,
 ): Instrument {
   const fixes = track.fixes;
-  let altM: number | null = null;
-  let maxAltM: number | null = null;
-  for (const fix of fixes) {
-    const height = heightOf(fix);
-    if (height !== null) {
-      altM = height;
-      maxAltM = maxAltM === null ? height : Math.max(maxAltM, height);
-    }
-  }
+  const { altM, maxAltM } = heightsOf(track);
   const last = fixes[fixes.length - 1];
   const fresh = last !== undefined && nowMs - last.timeMs <= STALE_MS;
   const stretch = lastStretch(fixes);
@@ -223,6 +245,16 @@ export function instrumentNow(
   };
 }
 
+/** The index of the first of the last fixes after `fromMs`: looked for
+ * from the end, so a long flight costs no more than a short one. */
+export function firstAfter(fixes: readonly TrackFix[], fromMs: number): number {
+  let first = fixes.length;
+  while (first > 0 && fixes[first - 1].timeMs > fromMs) {
+    first -= 1;
+  }
+  return first;
+}
+
 /** The altitude chart shows this long. */
 export const CHART_SPAN_MS = 10 * 60_000;
 /** In this many bars. */
@@ -243,8 +275,13 @@ export function altitudeSeries(
   const from = nowMs - spanMs;
   const slice = spanMs / bars;
   const fixes = track.fixes;
-  let i = 0;
+  // From the end (TASK-534 part C): only the last ten minutes are read,
+  // and the last height before them.
+  let i = firstAfter(fixes, from);
   let known: number | null = null;
+  for (let back = i - 1; back >= 0 && known === null; back -= 1) {
+    known = heightOf(fixes[back]);
+  }
   for (let bar = 0; bar < bars; bar += 1) {
     const end = from + slice * (bar + 1);
     while (i < fixes.length && fixes[i].timeMs <= end) {

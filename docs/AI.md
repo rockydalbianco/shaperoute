@@ -320,6 +320,45 @@ PYTHONPATH=. python tests/measure_food_photos.py --photos ~/meals --model qwen3-
 risposte, non per i secondi. Le righe di ogni foto di questa misura stanno
 in `out/TASK-489/misura-m1/` (fuori dal repository).
 
+## Le foto del cibo: il provider (TASK-489 M2)
+
+Dopo la misura l'utente ha scelto `qwen3-vl:2b` sul server di oggi, con
+l'attesa lunga (ADR-0397, precisazione 11). Il provider è
+`shaperoute_ai/food_photo.py`, accanto a quello delle parole: stessa
+Ollama, solo libreria standard. Gli indirizzi, la fila e i freni sono
+dell'API (`API.md`, «Le foto del cibo»).
+
+- **Stessa domanda e stesso schema della misura**, parola per parola (un
+  test li confronta con lo script): cambiarli cambia ciò che è stato
+  misurato. Temperatura 0 e seme fisso, al massimo 300 token di risposta.
+- **Il blocco di pensiero vuoto.** Alla prima foto il provider chiede a
+  Ollama (`/api/show`) se il modello «pensa»; se sì manda `think` spento
+  **e** un messaggio dell'assistente già scritto con `<think></think>`
+  vuoto. Senza, `qwen3-vl` non arriva mai alla lista.
+- **Modello tenuto caricato**: `keep_alive` -1, per sempre. Sono 2,2 GB
+  occupati finché Ollama gira; rileggerlo dal disco aggiungerebbe secondi
+  a minuti.
+- **Cosa resta della risposta**: per ogni riga un nome (minuscolo, spazi
+  singoli, al massimo 40 caratteri) e grammi interi fra 1 e 1500; al
+  massimo 8 righe. Calorie, consigli e ogni altro campo si scartano, e lo
+  schema non li prevede nemmeno.
+- **Righe doppie unite**: lo stesso nome detto più volte è una riga sola,
+  al posto della prima, coi grammi più alti fra quelli detti. Il modello
+  piccolo si ripete («potato 10 g» otto volte): sono ripetizioni, non
+  porzioni da sommare.
+- **Quando non va**: Ollama spento, modello non scaricato, tempo scaduto o
+  una risposta che non è la lista danno `ModelUnavailableError`, e la
+  lettura finisce `failed`. L'errore non ripete mai le parole del modello:
+  così non finiscono nel log.
+- **Tempo e thread** non stanno qui: li passa l'API, dai suoi freni
+  (480 s e 4 thread, provvisori).
+
+Da misurare sul server col modello acceso (passo «M2s», col sì
+dell'utente): i secondi veri di una lettura a 4 e a 2 thread, la memoria
+col modello caricato, quanto rallenta un percorso chiesto durante una
+lettura, e se Ollama ferma davvero il calcolo quando l'API smette di
+aspettare allo scadere del tempo.
+
 ## Limiti
 
 Provato dall'utente sull'iPhone il 2026-09-24: le parole più semplici

@@ -4,7 +4,11 @@
     "xc_skiing",
     "ski_touring",
     "paragliding",
-    "alpinism"
+    "alpinism",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing"
   ],
   "trackless_activities": ["gym", "stretching"],
   "run_activities": [
@@ -24,6 +28,10 @@
     "ski_touring",
     "paragliding",
     "alpinism",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
     "gym",
     "stretching"
   ]

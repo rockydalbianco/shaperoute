@@ -52,7 +52,7 @@ def test_every_activity_a_run_says_is_read_by_someone() -> None:
     assert list(get_args(RunActivity)) == [*OLD_APP_ACTIVITIES, *NEWER_ACTIVITIES]
 
 
-@pytest.mark.parametrize("lines", [[], [""], [" "], [","], ["climbing, surfing"]])
+@pytest.mark.parametrize("lines", [[], [""], [" "], [","], ["climbing, curling"]])
 def test_no_value_known_is_an_app_of_before(lines: list[str]) -> None:
     assert reads_from(lines) == OLD_APP
     assert OLD_APP == Reads(("running", "cycling", "paddling"), trackless=False)
@@ -65,7 +65,7 @@ def test_case_and_spaces_do_not_count() -> None:
 
 
 def test_an_unknown_value_is_left_out_and_the_known_ones_kept() -> None:
-    assert reads_from(["climbing,walking,surfing"]) == Reads(
+    assert reads_from(["climbing,walking,curling"]) == Reads(
         ("running", "cycling", "paddling", "walking")
     )
 
@@ -81,7 +81,8 @@ def test_the_app_of_today_reads_everything() -> None:
     # A workout at the gym and its post without a line too (TASK-385 B0),
     # a swim in a pool since TASK-400 B, a post of photos only since
     # TASK-312 part C2, a gym plan posted since TASK-485 part B, and the
-    # post of a night of sleep since TASK-467 part C.
+    # post of a night of sleep since TASK-467 part C, and the water sports
+    # since TASK-533 part B.
     assert reads == EVERYTHING
 
 

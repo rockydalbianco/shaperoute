@@ -29,13 +29,17 @@ test("a day of mountaineering is recorded without a shape, never planned", () =>
   assert.ok(!("alpinism" in contract.distance_limits_m));
 });
 
-test("a day of mountaineering comes after a flight, before the gym", () => {
-  assert.deepEqual(RECORDED_SPORTS.at(-1), ALPINISM);
+test("a day of mountaineering comes after a flight, before the water sports", () => {
+  assert.deepEqual(RECORDED_SPORTS[4], ALPINISM);
   assert.equal(
     RUN_ACTIVITIES.indexOf("alpinism"),
     RUN_ACTIVITIES.indexOf("paragliding") + 1,
   );
-  assert.equal(RUN_ACTIVITIES.indexOf("gym"), RUN_ACTIVITIES.indexOf("alpinism") + 1);
+  // The four water sports (TASK-533) come after it, then the gym.
+  assert.equal(
+    RUN_ACTIVITIES.indexOf("sailing"),
+    RUN_ACTIVITIES.indexOf("alpinism") + 1,
+  );
   assert.deepEqual(runActivities.run_activities, [...RUN_ACTIVITIES]);
   assert.deepEqual(runActivities.record_activities, [...RECORD_ACTIVITIES]);
 });

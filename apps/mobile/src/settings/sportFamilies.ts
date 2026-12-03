@@ -27,6 +27,11 @@ export const FAMILY_OF: { readonly [S in Sport]: SportFamily } = {
   wheelchair: "wheels",
   paddle: "water",
   swim: "water",
+  // The wind and the waves (TASK-533), after the swim.
+  sail: "water",
+  windsurf: "water",
+  kitesurf: "water",
+  surf: "water",
   ski: "snow",
   xc_ski: "snow",
   skimo: "snow",

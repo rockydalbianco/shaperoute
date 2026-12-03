@@ -944,8 +944,6 @@ export const FR: Table = {
   "Up to {count} emoji: tap one on the post to take it off.":
     "{count} emojis au plus : touches-en un sur la publication pour le retirer.",
   "Making the picture…": "Création de l'image…",
-  "Pick Instagram in the list: Story, Feed or Messages.":
-    "Choisis Instagram dans la liste : Story, Feed ou Messages.",
   Share: "Partager",
 
   // src/share/editor/ (TASK-529: the share page as one editor)
@@ -2637,7 +2635,6 @@ export const FR: Table = {
 
   // src/share/ (TASK-408 C1: «Edit video», the line's colour, the video's emoji)
   "2D": "2D",
-  "Edit video": "Modifier la vidéo",
   "Line colour": "Couleur de la ligne",
   "Along the way": "En chemin",
   "At the end": "À la fin",
@@ -3413,7 +3410,7 @@ export const FR: Table = {
     "MuW ne peut pas lire ton sommeil. Autorise-le dans l'app Santé : ton profil › Apps › MuW.",
   "Stop sharing@@sleep": "Ne plus partager",
 
-  // src/share/TrackPhotoSheet.tsx, src/share/SharePost.tsx (TASK-525)
+  // src/share/SharePost.tsx (TASK-525; the old sheet gone in TASK-529 B4)
   "Photo with track": "Photo avec tracé",
   "Change photo": "Changer de photo",
   // src/settings/TrackPhotosRow.tsx (TASK-525 part C)
@@ -4379,4 +4376,10 @@ export const FR: Table = {
   "Delete this message for everyone?": "Supprimer ce message pour tout le monde ?",
   "This chat is only for the group's members.":
     "Ce chat est réservé aux membres du groupe.",
+
+  // src/sports/sailing.ts, windsurfing.ts, kitesurfing.ts, surfing.ts (TASK-533 part B, proposed to the user on 2026-12-03)
+  Sailing: "Voile",
+  Windsurf: "Planche à voile",
+  Kitesurf: "Kitesurf",
+  Surf: "Surf",
 };

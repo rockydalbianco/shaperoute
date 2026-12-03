@@ -11,19 +11,37 @@ export type ShareFormat = "poster" | "photo" | "sticker" | "video";
 
 /** What a tool under the picture changes. */
 export type ShareTool =
-  "colour" | "line" | "numbers" | "title" | "emoji" | "style" | "music" | "photo";
+  | "colour"
+  | "line"
+  | "numbers"
+  | "title"
+  | "emoji"
+  | "style"
+  | "character"
+  | "music"
+  | "photo";
 
 type Can = {
   /** A workout at the gym or a swim in a pool: its tile alone. */
   tileOnly: boolean;
   /** Whether the runner's photo with the track can be made (TASK-525). */
   trackPhoto: boolean;
+  /** Another member's post: only the photo and the sticker (part B4,
+   * TASK-355: no poster nor video of another's drawing). */
+  trackOnly?: boolean;
 };
 
 /** The formats the page offers, in the segments' order; none for a tile. */
-export function formatsOf({ tileOnly, trackPhoto }: Can): ShareFormat[] {
+export function formatsOf({
+  tileOnly,
+  trackPhoto,
+  trackOnly = false,
+}: Can): ShareFormat[] {
   if (tileOnly) {
     return [];
+  }
+  if (trackOnly) {
+    return trackPhoto ? ["photo", "sticker"] : [];
   }
   return trackPhoto ? ["poster", "photo", "sticker", "video"] : ["poster", "video"];
 }
@@ -38,18 +56,14 @@ export function toolsOf(format: ShareFormat): ShareTool[] {
     case "sticker":
       return ["colour", "line", "numbers"];
     case "video":
-      return ["colour", "style", "music", "emoji"];
+      // The choices of «Edit video» as panels since part B3.
+      return ["colour", "style", "character", "music", "emoji"];
   }
 }
 
 /** Whether a tool turns something on and off instead of opening a panel. */
 export function isSwitch(tool: ShareTool): boolean {
   return tool === "title";
-}
-
-/** Whether a tool opens a sheet of its own instead of a panel. */
-export function opensSheet(tool: ShareTool): boolean {
-  return tool === "style";
 }
 
 export function formatName(format: ShareFormat): string {
@@ -79,6 +93,8 @@ export function toolName(tool: ShareTool): string {
       return t("Emoji");
     case "style":
       return t("Style");
+    case "character":
+      return t("Character");
     case "music":
       return t("Music");
     case "photo":

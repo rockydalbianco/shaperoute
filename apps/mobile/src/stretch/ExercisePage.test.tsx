@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
+import { saveLanguageChoice } from "../i18n/language";
 import { color } from "../theme/tokens";
+import { YOGA_EXERCISES } from "../yoga/exercisesYoga";
 import { exerciseByKey } from "./allExercises";
 import { BREATH_S, ExercisePage, TRY_MINUTES, tryOf } from "./ExercisePage";
 import type { Exercise } from "./exercises";
@@ -154,6 +156,48 @@ describe("an exercise's page", () => {
     });
     expect(screen.queryByTestId("stretch-screen")).toBeNull();
     expect(clock()).toBe("0:20");
+  });
+
+  it("writes a yoga pose's Sanskrit name small under its name, and nothing where there is none", async () => {
+    await open(of("downDog", 30));
+    expect(screen.getByRole("header", { name: "Downward dog" })).toBeOnTheScreen();
+    const line = screen.getByTestId("stretch-exercise-sanskrit");
+    expect(line).toHaveTextContent("Adho Mukha Svanasana");
+    // Small and quiet, in a colour of the theme: the name stays the title.
+    expect(line).toHaveStyle({ color: color.textMuted, fontStyle: "italic" });
+    await screen.unmount();
+    // «Resting breath» is Savasana; a quad stretch has no Sanskrit name.
+    await open(of("restBreath", 60));
+    expect(screen.getByTestId("stretch-exercise-sanskrit")).toHaveTextContent(
+      "Savasana",
+    );
+    await screen.unmount();
+    await open(of("quad", 20));
+    expect(screen.queryByTestId("stretch-exercise-sanskrit")).toBeNull();
+  });
+
+  it("writes it for the new yoga poses too, by their own keys", async () => {
+    const tree = YOGA_EXERCISES.find((exercise) => exercise.key === "tree");
+    await open(tree as Exercise);
+    expect(screen.getByRole("header", { name: "Tree" })).toBeOnTheScreen();
+    expect(screen.getByTestId("stretch-exercise-sanskrit")).toHaveTextContent(
+      "Vrksasana",
+    );
+  });
+
+  it("never translates the Sanskrit name: in Italian only the name above it changes", async () => {
+    await act(async () => saveLanguageChoice("it"));
+    try {
+      await open(of("downDog", 30));
+      expect(
+        screen.getByRole("header", { name: "Cane a testa in giù" }),
+      ).toBeOnTheScreen();
+      expect(screen.getByTestId("stretch-exercise-sanskrit")).toHaveTextContent(
+        "Adho Mukha Svanasana",
+      );
+    } finally {
+      await act(async () => saveLanguageChoice("phone"));
+    }
   });
 
   it("closes on «Close»", async () => {

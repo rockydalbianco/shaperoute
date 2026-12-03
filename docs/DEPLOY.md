@@ -996,6 +996,55 @@ server l'AI gira sul processore, senza la grafica del Mac: è più lenta, da
 misurare con una parola come «stemma della ferrari». L'API la aspetta al
 più 90 s (`AI.md`).
 
+**Le foto del cibo sul server** (TASK-489 M, ADR-0397 precisazioni 10 e
+11; spente finché non si fa questo passo). Un aggiornamento normale
+(`git pull`, `docker compose up -d --build`) **non avvia Ollama e non
+scarica nessun modello**: il servizio `ollama` parte solo col profilo
+`ai`, e l'API senza `SHAPEROUTE_FOOD_PHOTO_MODEL` risponde `503
+ai_unavailable` ai due indirizzi (`API.md`, «Le foto del cibo»). Per
+accenderle, col sì dell'utente e una cosa alla volta:
+
+```bash
+# 1. in deploy/.env: COMPOSE_PROFILES=ai   (Ollama, ancora senza modelli)
+docker compose up -d ollama
+# 2. il modello misurato: 1,9 GB sul disco, 2,2 GB caricato (AI.md)
+docker compose exec ollama ollama pull qwen3-vl:2b
+# 3. in deploy/.env: SHAPEROUTE_FOOD_PHOTO_MODEL=qwen3-vl:2b
+docker compose up -d api
+docker compose logs api | grep "Food photos"
+```
+
+L'ultima riga deve dire «Food photos read by qwen3-vl:2b in Ollama,
+http://ollama:11434»; spenta dice «Food photos off». Per spegnere: la
+variabile vuota e `docker compose up -d api`; per liberare la memoria
+anche `docker compose stop ollama`.
+
+- **Memoria**: il server non ha swap. Il modello resta caricato per sempre
+  dopo la prima foto (2,2 GB misurati sul Mac): prima e dopo, `free -m` e
+  `docker stats`. Il compose dice a Ollama un solo modello in memoria e
+  una risposta alla volta (`OLLAMA_MAX_LOADED_MODELS`,
+  `OLLAMA_NUM_PARALLEL`). **Non scaricare `qwen3:4b`** su questo server:
+  col profilo `ai` acceso le parole delle forme lo cercherebbero, e i due
+  modelli insieme non ci stanno. Senza, le parole rispondono
+  `ai_unavailable` come oggi.
+- **Versione**: `qwen3-vl` chiede Ollama 0.12.7 o più; l'immagine
+  `ollama/ollama` è quella del giorno in cui si scarica.
+- **Processori**: una lettura tiene occupate le 4 vCPU per minuti, le
+  stesse dei percorsi. I freni (una lettura alla volta, 2 in attesa, 10
+  foto al giorno per account, 60 per tutto il server, 480 s al massimo,
+  nessuna lettura mentre si disegna un percorso) sono costanti
+  **provvisorie** in cima a `services/api/shaperoute_api/food_photos.py`:
+  si cambiano lì, con una PR, dopo la misura.
+- **La misura da fare prima di aprire a tutti** (precisazione 11): tre
+  foto col modello acceso, a 4 e a 2 thread, e un percorso chiesto durante
+  una lettura. È un passo server a sé, scritto dal Coordinatore col sì
+  dell'utente. Lo script di `AI.md` («Per rifare la misura») parla
+  direttamente a Ollama (`--url`, `--threads 4`, poi `--threads 2`), senza
+  passare dall'app né dai freni dell'API. Finché la misura non c'è,
+  l'interruttore dell'app resta spento.
+- **Nel log** una riga per lettura (`food photo <id>: done, 3 foods, read
+  in 170 s after 2 s in line`): mai la foto, i cibi o l'account.
+
 ### F.7 L'iPhone verso il server (privato, con Tailscale)
 
 1. **HTTPS nella tailnet** (una volta, lo fa l'utente): nella console di

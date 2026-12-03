@@ -178,6 +178,50 @@
       "onWatch": false
     },
     {
+      "activity": "sailing",
+      "name": "Sailing",
+      "emoji": "⛵",
+      "appleWorkout": 38,
+      "pace": "km",
+      "onWater": true,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "windsurfing",
+      "name": "Windsurf",
+      "emoji": "🌬️",
+      "appleWorkout": 45,
+      "pace": "km",
+      "onWater": true,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "kitesurfing",
+      "name": "Kitesurf",
+      "emoji": "🪁",
+      "appleWorkout": 45,
+      "pace": "km",
+      "onWater": true,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "surfing",
+      "name": "Surf",
+      "emoji": "🏄",
+      "appleWorkout": 45,
+      "pace": "km",
+      "onWater": true,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
       "activity": "gym",
       "name": "Gym",
       "emoji": "🏋️",

@@ -7,10 +7,12 @@ import page from "@shaperoute/shared-types/fixtures/lives-page.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { LiveItem, LivesPage, Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { AccountState } from "../account/useAccount";
 import { FollowsContext } from "../social/followsDoor";
+import { color, radius } from "../theme/tokens";
 import { distanceLabel } from "../units/format";
 import { isGoing, liveLine, LivesRow } from "./LivesRow";
 
@@ -86,6 +88,21 @@ test("without lives, «Plan a live» alone (the user's choice 9)", async () => {
   await show(server([]));
   expect(screen.getByTestId("lives-plan")).toBeTruthy();
   expect(screen.queryByTestId(/^lives-card-/)).toBeNull();
+});
+
+test("«Plan a live» is a row in a card, with the Feed's sand square (TASK-523 F2)", async () => {
+  await show(server([]));
+  const card = StyleSheet.flatten(screen.getByTestId("lives-plan-card").props.style);
+  expect(card.backgroundColor).toBe(color.surface);
+  expect(card.borderRadius).toBe(radius.group);
+  const square = screen.getByTestId("lives-plan-square", {
+    includeHiddenElements: true,
+  });
+  expect(StyleSheet.flatten(square.props.style).backgroundColor).toBe(
+    color.section.feed,
+  );
+  expect(square.props.accessibilityElementsHidden).toBe(true);
+  expect(screen.getByRole("button", { name: "Plan a live" })).toBeOnTheScreen();
 });
 
 test("«Start live» on one's own planned live only while a recording goes on", async () => {

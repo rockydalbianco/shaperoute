@@ -25,6 +25,11 @@ const EVERY: Sport[] = ALL_SPORTS.map((option) => option.id);
 test("«Ski» ⛷️, «Cross-country ski» 🎿, «Ski touring» 🏔️ and «Paragliding» 🪂 are recorded without a shape", () => {
   const snow = ALL_SPORTS.filter((option) => option.recordOnly === true);
   expect(snow.map(({ id, emoji, name }) => [id, emoji, name])).toEqual([
+    // The water sports, since TASK-533 part B («Soon» for now).
+    ["sail", "⛵", "Sailing"],
+    ["windsurf", "🌬️", "Windsurf"],
+    ["kitesurf", "🪁", "Kitesurf"],
+    ["surf", "🏄", "Surf"],
     ["ski", "⛷️", "Ski"],
     ["xc_ski", "🎿", "Cross-country ski"],
     ["skimo", "🏔️", "Ski touring"],
@@ -38,7 +43,17 @@ test("«Ski» ⛷️, «Cross-country ski» 🎿, «Ski touring» 🏔️ and «
   expect(isRecordOnly("skimo")).toBe(true);
   expect(isRecordOnly("paragliding")).toBe(true);
   expect(isRecordOnly("alpinism")).toBe(true);
-  const recorded = ["ski", "xc_ski", "skimo", "alpinism", "paragliding"];
+  const recorded = [
+    "sail",
+    "windsurf",
+    "kitesurf",
+    "surf",
+    "ski",
+    "xc_ski",
+    "skimo",
+    "alpinism",
+    "paragliding",
+  ];
   for (const sport of EVERY.filter((id) => !recorded.includes(id))) {
     expect(isRecordOnly(sport)).toBe(false);
   }

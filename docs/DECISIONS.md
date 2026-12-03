@@ -637,7 +637,7 @@ lasciando le righe d'indice.
 - ADR-0293, precisazione (TASK-509) — La figura delle pagine vuote si disegna una volta e resta intera; una pagina vuota ha il suo pulsante quando c'è una cosa da fare; una tessera senza percorso mostra la sagoma della forma in grigio · 2026-11-26 · Attiva
 - ADR-0418 — Le lettere dicono cosa disegnano a penna alzata (`pen`, TASK-522): la A tonda con la punta, la Q tonda con l'anello; la parola chiusa resta la stessa; le parole a penna alzata con A o Q tenute a parte con «+L2» sull'impronta, le altre restano (SAME_ROUTES_AS) · 2026-11-27 · Attiva
 - ADR-0417 — Lo stile delle pagine in tutta l'app (TASK-523): il vetro di 469 a barre, tab e fogli e lo stile nuovo al contenuto; un colore per sezione come token suoi (`section`), stesso valore dove la tinta c'è già; un kit di soli file nuovi in `ui/` col velo tinto opaco al 12%; la barra delle schede: vedi la precisazione · 2026-11-27 · Attiva
-- ADR-0416 — Il catalogo di «Explore» guardato a occhio: oltre al filtro, le strade fatte due volte entro 8 punti sopra la mediana della forma, poi un voto a occhio da 0 a 3 su ogni disegno; 499 tolti, 3120 nuovi, la classifica per voto e misura; gli id dei percorsi cambiano · 2026-11-27 · Accettata
+- ADR-0416 — Il catalogo di «Explore» guardato a occhio: oltre al filtro, le strade fatte due volte entro 8 punti sopra la mediana della forma, poi un voto a occhio da 0 a 3 su ogni disegno; 499 tolti, 3120 nuovi, la classifica per voto e misura; gli id dei percorsi cambiano · 2026-11-27 · Attiva; catalogo in `main` (#1685) e sul server col passo 32 dal 2026-12-02
 - ADR-0419 — «Rifai meglio» (TASK-451): a fine corsa, se almeno 200 m del percorso prima del punto dove ci si è fermati sono rimasti a più di 40 m dalla traccia, «Save & redo» salva la corsa e riapre «Draw» con la stessa forma o parola, gli stessi km e la stessa partenza; il motore ripianifica come sempre; solo sport su strade e sentieri · 2026-11-27 · Attiva
 - ADR-0420 — Il pannello degli sport più fitto (TASK-512): caselle piccole tre per riga con le famiglie, la riga del modo solo per VoiceOver, nessun «ultimi usati»; in «Settings» una riga «Sport» che apre lo stesso pannello (`settings/SportMenu.tsx`) · 2026-11-27 · Attiva
 - ADR-0421 — Una modalità per ogni sport senza «Disegna» (TASK-526): Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo con la barra Home · Oggi · [pagina dello sport] · Explore · Profilo; Explore e Home restano; ogni sport entra nel suo modo con la parte che disegna le sue pagine · 2026-11-29 · Proposta
@@ -653,16 +653,205 @@ lasciando le righe d'indice.
 - ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
 - ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
 - ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
+- ADR-0402, precisazione E — La chat del gruppo in tabelle sue accanto alla chat a due (`group_messages`, `chat_read_at`, `message_media.group_message_id`), letta come quella a due con `latest`/`?after=`; solo i membri, i messaggi da quando si entra, il filtro su ogni testo, push rade e «Mute», cancellano autore, admin e co-admin · 2026-12-02 · Attiva
 - ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
 - ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Accettata
-- ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo il percorso pulito (andate e ritorni sul marciapiede di fronte o su vie parallele e anelli piccoli ≤ 3 %), l'1 % di baffi vale 1 punto di somiglianza, solo se resta almeno all'85 %; sotto, il percorso di oggi identico; il più simile resta fra le varianti; solo le richieste nuove · 2026-12-02 · Proposta
-- ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 38 posizioni nuove in comune con lo Stretching, senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
+- ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo un percorso con meno baffi (andate e ritorni sul marciapiede di fronte o su vie parallele più anelli piccoli, 1 % = 1 punto di somiglianza) se resta almeno all'85 % ed entro il 15 % dei km; altrimenti il percorso di prima identico; il sostituito resta fra le varianti; solo le richieste nuove · 2026-12-02 · Attiva
+- ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 37 posizioni nuove in comune con lo Stretching (38 meno «Corpse»), senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
 - ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
+- ADR-0397, precisazione 11 (TASK-489 M) — «Fotografa il cibo» dopo la misura: nessun modello aperto regge le soglie sul solo processore; l'utente sceglie «Modello nostro, attesa lunga» (`qwen3-vl:2b` sul server di oggi, minuti a foto); una lettura alla volta, fila di 2, mai mentre si disegna un percorso; misura vera sul server prima di aprire a tutti; testo e modo d'attesa da riapprovare · 2026-12-02 · Accettata
 - ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
 - ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
+- ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa per fondo, scialpinismo e alpinismo: icone dei tab, «Oggi» sull'ultimo anno, la stagione in «Uscite», l'interruttore `OUTINGS_ON` in una riga a sé
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
+- ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
+- ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
 
 ## Voci nuove
+
+## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
+
+**Stato**: Attiva · 2026-12-02 · TASK-526 parte A. Deciso dall'agente su
+delega dell'utente; le foto approvate dall'utente il 2026-12-01 e il
+2026-12-02.
+
+**Contesto**: la parte A dà la modalità di ADR-0421 a sci di fondo,
+scialpinismo e alpinismo. È arrivata in quattro PR: il server (#1760,
+`GET /me/sport-outings`), le pagine spente (#1767), `App.tsx` ancora
+spento (#1828), l'accensione (#1841).
+
+**Decisione**:
+- **Icone dei tab**: «Oggi» porta il segno dello sport (TASK-510),
+  «Uscite» il calendario di «Giornate» della modalità sci.
+- **Quali uscite**: «Oggi» chiede l'ultimo anno fino a domani, perché
+  l'API conta i giorni in UTC; «Uscite» chiede la stagione (luglio–giugno
+  sulla neve, l'anno solare per l'alpinismo).
+- **Un interruttore**: `OUTINGS_ON` in `sportmode/outingsOn.ts`. Le pagine
+  e `App.tsx` sono entrati spenti, l'accensione è una PR di una riga, così
+  si spegne senza toccare altro. Finché `App.tsx` non aveva lo schermo,
+  `BarPage` è rimasto senza `"outings"` (un tipo `ModeBarPage` a parte);
+  con A3 il tipo a parte è sparito.
+- **Testi**: «Top@@outing» («Quota max») al posto di «Max altitude», che
+  nel riquadro veniva tagliato; «Farthest@@outing» («Più lontana») perché
+  «Farthest» esisteva già con un altro italiano.
+
+**Conseguenze**: nessuna dipendenza, nessuna migrazione, nessuna build
+nativa: arriva con un OTA. Stretching (B) e Parapendio (C) entrano nel loro
+modo con le loro parti.
+
+## ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata: «+L3» per le parole che cambiano
+
+**Stato**: Attiva · 2026-12-02 · TASK-532 (#1843). Aperto dall'utente come
+seguito di TASK-522 («aprila e continuala»). Il come è deciso dall'agente
+su delega dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: ADR-0418 ha dato la chiave `pen` alla A e alla Q tonde e ha
+lasciato elencate in `PEN_UP_SHORT` le lettere che a penna alzata perdevano
+ancora un tratto corto, quello che tengono solo in `back`: R, B, D tonde e
+A, B, D, O, Q, R squadrate. La O squadrata senza base si leggeva «∩».
+
+**Decisione**:
+- **`pen` per tutte e nove**, con la regola di ADR-0418: `out` e `back` non
+  si toccano, `pen` va dall'ingresso di `out` alla sua uscita. Dato che
+  ingresso e uscita restano quelli, il tratto che `out` lascia a `back` si
+  fa **andata e ritorno**: fra i ripassi possibili è il più corto (0,25–0,3
+  nelle tonde e nella R squadrata, 0,6–0,8 nella base e nella stanghetta
+  delle squadrate). Spostare l'uscita della lettera avrebbe tolto il
+  ripasso, ma toccava `_pen_up` e le larghezze: scartato.
+- `words.py` non cambia. `PEN_UP_SHORT` sparisce: il test chiede che ogni
+  lettera dei due alfabeti disegni tutti i suoi tratti, e che abbia una
+  `pen` solo chi ne ha bisogno (`PEN_LETTERS` in `test_words.py`).
+- **I percorsi tenuti**: l'impronta del motore cambia e le route di
+  `test_same_routes` vengono uguali, quindi `SAME_ROUTES_AS` prende due
+  righe (09d89aaba640 → 71c18b07221b, d92a2a5f3401 → be0cdba04cc4;
+  l'impronta delle pagaiate non si muove; prova sul Mac). Le parole a penna
+  alzata con una lettera di questo task cambiano davvero. «+L2» da solo non
+  bastava: «AMORE» era già tenuta sotto «+L2» per la sua A, con la R di
+  prima, e si sarebbe trovata ancora. `kept_engine` ora dà **«+L3»** a una
+  parola a penna alzata con almeno una lettera che ha `pen` da questo task,
+  e lascia «+L2» a quelle le cui sole lettere con `pen` sono la A e la Q
+  tonde (`FIRST_PEN_LETTERS`), che non cambiano e non si ridisegnano. Un
+  segno unico per tutte avrebbe ridisegnato anche quelle. Sempre 15
+  caratteri nella colonna da 16.
+
+**Conseguenze**: come per ADR-0418, dopo il deploy le parole toccate si
+ridisegnano alla richiesta e nessun lavoro lo fa in background; con lo
+stile squadrato ora prendono un segno anche le parole a penna alzata con A,
+B, D, O, Q, R. Gli esempi delle città toccati sono AMORE e RUN. Le parole
+chiuse e le forme a pezzi restano senza segno. Le parole del catalogo con
+R, B, D hanno i punti salvati nei semi: restano di TASK-521. Una prossima
+`pen` nuova deve prendere un segno nuovo («+L4») e lasciare «+L3» alle
+parole che hanno solo lettere di ADR-0418 e di questa voce.
+
+## ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto
+
+**Stato**: Attiva · 2026-12-02 · TASK-533 parte A (#1858, `a78b3f91`),
+deciso dall'agente su delega dell'utente; lista dei file e migrazione
+`0095` dal Coordinatore.
+
+**Contesto**: l'utente ha scelto i quattro sport insieme, registrati senza
+forma (ADR-0428) e ha scritto «Avvia la parte A». La parte A è il solo
+server, sulla strada dell'alpinismo (ADR-0373): il contratto e l'app
+arrivano con la parte B.
+
+**Decisione**:
+
+1. **Quattro attività registrate senza forma, con la traccia**: `sailing`,
+   `windsurfing`, `kitesurfing`, `surfing`, ognuna un file di
+   `shaperoute_api/sports/`, `record_only=True`, senza zone e senza record
+   sul server (`SportBests`): i record di «Today» si calcoleranno dalle
+   uscite. Nell'ordine di `RunActivity` stanno dopo `alpinism` e prima di
+   `gym`. La vela resta registrata finché la parte G non la fa disegnare.
+2. **Valori tecnici**: Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`
+   (esistono con questi nomi negli elenchi `SportType` e `ActivityType`,
+   letti il 2026-12-02); il `<type>` del GPX è il nome dell'attività.
+   L'utente li può cambiare: una riga per file.
+3. **Il server li ha prima del contratto**: i test che tengono l'API alle
+   liste di `shared-types` le leggono attraverso `in_the_contract`
+   (`SERVER_FIRST` in `test_sport_registry_api.py`). Nessuna app dice quei
+   nomi in `X-MuW-Reads`, quindi nessuna li riceve.
+4. **La migrazione `0095_water_sports` allarga due vincoli**,
+   `runs_activity_check` e `group_runs_activity_check`, rileggendoli come
+   la `0076` e la `0090`. Dalla `0090` un'uscita di gruppo senza percorso è
+   di qualunque sport registrato all'aperto (`group_runs.OUTING_SPORTS`), e
+   la `0090` chiede alla migrazione di ogni sport nuovo di allargare anche
+   quel vincolo. `runs_track_check`, `favorites` e `run_bests` restano
+   com'erano.
+5. **Gruppi, uscite di gruppo e attrezzatura li prendono da soli**:
+   `groups.SPORTS`, `group_runs.OUTING_SPORTS` e `gear.ACTIVITIES` sono il
+   Literal `RunActivity`. Nessun file di quei moduli è toccato; le app di
+   oggi non mandano quei nomi, quindi niente si vede prima della parte B.
+
+**Alternative scartate**:
+
+- *Allargare solo `runs_activity_check`* (come diceva la nota di avvio,
+  scritta sul modello della `0076`): un'uscita di gruppo di vela passerebbe
+  l'API e sarebbe rifiutata dal database, e
+  `test_group_outings.py::test_the_database_takes_every_sport_of_an_outing`
+  fallirebbe.
+- *Tenere i quattro fuori dalle uscite di gruppo fino alla parte B*: una
+  riga in `group_runs.py`, file del filone Gruppi fuori dalla lista, da
+  togliere di nuovo dopo. Il Coordinatore ha scelto di no.
+- *Contratto e server insieme*: la parte B porta `shared-types` e i
+  profili dell'app in una volta, come per l'alpinismo.
+
+**Conseguenze**:
+
+- **I nomi delle quattro attività non si cambiano più** una volta che la
+  `0095` è sul server.
+- La parte B toglie `SERVER_FIRST` e `in_the_contract` dal file del
+  registro e dai dieci test che lo importano.
+- La `0095` non riscrive tabelle: convalida i vincoli rileggendo
+  `activity`, con `runs` e `group_runs` bloccate per quel tempo. Su righe
+  finte, in locale: 0,22 s a 10 000 corse, 0,34 s a 100 000, 4,2 s a un
+  milione (`tasks/TASK-533.md`, «Parte A — dove siamo»).
+- Ogni sport registrato all'aperto che arriva dopo allarga anche lui i due
+  vincoli.
+
+## ADR-0402, precisazione E — La chat del gruppo in tabelle sue, letta come la chat a due
+
+**Stato**: Attiva · 2026-12-02 · TASK-495 parte E (E1 #1822, privacy #1850, E2 #1860; server al passo 33). Le regole di
+`GRUPPI.md` §15 sono scelte dell'utente del 2026-12-02; il disegno tecnico
+è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: la chat di oggi (ADR-0279) è fatta per due persone:
+`conversations` con `low_id`/`high_id` unici, `conversation_members` con
+`other_id`, le richieste a due, `SEEN`/`UNREAD` che passano dall'altro. La
+chat del gruppo vuole invece le regole del gruppo: i membri, i ruoli, i
+blocchi con l'admin, `hidden_at`.
+
+**Decisione** (`tasks/TASK-495.md`, «Parte E»):
+- tabelle nuove accanto a quelle di oggi: `group_messages`,
+  `group_members.chat_read_at` e `chat_pushed_at`, `message_media.group_message_id` (con il
+  `CHECK` che un file sia di un messaggio solo), `group_message` fra i
+  tipi delle segnalazioni; un modulo nuovo `group_chat.py`;
+- si riusano i pezzi senza persona dentro: il caricamento delle foto di
+  `POST /me/message-media`, il filtro dei testi (qui su **ogni** testo),
+  `latest`/`?after=` e il ritmo 5/15/30 s di TASK-498, le bolle delle foto
+  e il visore nell'app;
+- i messaggi si leggono da `group_members.joined_at` in poi; un blocco fra
+  due membri toglie i messaggi dell'uno all'altro;
+- la push `group_message` al più una ogni 5 minuti per gruppo e persona
+  finché non legge; `muted` del gruppo la zittisce; fuori dall'email del
+  giorno;
+- il bollino: un campo `groups` in più in `GET /me/conversations/unread`,
+  che l'app di prima ignora, invece di una seconda richiesta al minuto.
+
+**Alternative scartate**: allargare `conversations` a N persone (cambia i
+vincoli e un contratto che l'app di oggi usa, e mescola le richieste a due
+con le regole del gruppo); WebSocket (ADR-0279 resta).
+
+**Conseguenze**: una migrazione (numero dal Coordinatore) e un passo
+server prima dell'OTA dell'app; la chat a due non cambia; una frase nuova
+della privacy, online prima dell'OTA.
+
+**Nell'app (E2, deciso dall'agente su delega dell'utente)**: la chat apre
+da `groupDoor` (`chat: "over_page"` sopra la pagina del gruppo, `"alone"`
+da «Messages» e dalla push), così `ProfileLayer.tsx` e `App.tsx` non
+cambiano; il bollino somma `groups` a `unread` in `messagesDoor`
+(`withGroups`), così il numero della barra conta le chat senza toccare
+chi lo disegna; la lista di «Messages» legge `/me/group-chats` con le
+conversazioni e la rilegge quando una chat aperta sopra si chiude.
 
 ## ADR-0367 — Il calcolo anticipato in Crea
 
@@ -956,6 +1145,136 @@ a foto, foto a terzi), solo i cibi senza grammi (meno comodo), la foto
 tenuta sul server (consenso, tempi, cancellazione), un modello sul
 telefono (dipendenza nativa nuova, e non stima i grammi).
 
+## ADR-0397, precisazione 11 — «Fotografa il cibo» dopo la misura: il modello piccolo sul server di oggi, con l'attesa lunga
+
+**Stato**: Accettata · 2026-12-02 · TASK-489 parte M (M1, la misura).
+Numero dal Coordinatore (fork 3). Quale strada prendere dopo i numeri è
+una **scelta dell'utente** (parole sue: «Modello nostro, attesa lunga»);
+i limiti sul server e l'ordine dei passi sono **decisi dall'agente su
+delega dell'utente**, da confermare col tempo vero del server. Precisa la
+precisazione 10, punto 1 («scelto con una misura») e le soglie che
+proponeva.
+
+**Contesto**: la misura di M1 (`AI.md`, «Le foto del cibo»): 24 foto di
+pubblico dominio, quattro modelli aperti in Ollama, solo processore a 4
+thread di un Mac, modello già caricato. `qwen3-vl:2b`: cibo principale
+giusto in 17 foto su 23, 92 s a foto, 2,2 GB. `qwen3-vl:4b`: 21 su 23,
+ma 367 s e 3,9 GB. `moondream:1.8b`: 4 su 23. `granite3.2-vision:2b`: 15
+su 23, 258 s, 3,1 GB, e inventa. Le soglie proposte (7 su 10, 60 s, 3 GB)
+insieme non le passa nessuno, e le vCPU condivise del server sono più
+lente del Mac. I grammi non sono misurati; a occhio quelli del modello
+piccolo sono deboli.
+
+**Decisione**:
+1. **Il modello** (scelta dell'utente): `qwen3-vl:2b`, Apache 2.0, in
+   Ollama sul server di oggi (CX33). Resta tutto il resto della
+   precisazione 10: il modello propone cibi e grammi, l'app calcola,
+   l'utente conferma, la foto non si conserva sul server.
+2. **Nessun tempo promesso**: la stima detta all'utente è 2–4 minuti a
+   foto. La riga approvata «This can take up to a minute.» non vale più;
+   testo e modo d'attesa (la lettura continua mentre si usa l'app, la
+   lista si ritrova dopo) si ripropongono all'utente dopo la misura sul
+   server.
+3. **Il freno sul server**, perché le 4 vCPU sono le stesse del motore
+   dei percorsi: una lettura alla volta; al massimo 2 in attesa, poi
+   «riprova più tardi»; una lettura non parte mentre un percorso è in
+   calcolo; un tempo massimo per lettura; un tetto di letture al giorno
+   per tutto il server oltre alle 10 per account. I numeri si fissano col
+   tempo vero.
+4. **Una misura sul server prima di aprire a tutti**: tre foto col
+   modello in produzione, a 4 e a 2 thread, e un percorso chiesto durante
+   una lettura. È un passo server col sì dell'utente, scritto dal
+   Coordinatore. Fino ad allora `FOOD_PHOTO_ON` resta spento.
+5. **Il provider** manda a `qwen3-vl` un blocco di pensiero vuoto già
+   scritto oltre a `think` spento (senza, il modello ragiona fino a
+   finire la risposta e non dà la lista), tiene il modello caricato e
+   unisce le righe doppie.
+
+**Alternative scartate**: un servizio esterno (la proposta dell'agente:
+secondi invece di minuti e riconoscimento migliore, ma la foto a
+un'azienda terza, una chiave sul server, privacy e termini da riscrivere;
+non scelto dall'utente); mettere da parte la funzione; `qwen3-vl:4b`, che
+riconosce bene ma non sta in memoria e chiede sei minuti; la CX43 (8
+vCPU, 16 GB, 20,12 € al mese), che accelera poco; una macchina con scheda
+grafica (da 214 € al mese più IVA), l'unica che porta la lettura a
+secondi. Sulle due macchine l'utente ha solo chiesto, non deciso.
+
+**Conseguenze**: la funzione nasce lenta e con liste da correggere molto;
+se la misura sul server dà tempi peggiori della stima, o i percorsi
+rallentano troppo, si torna dall'utente con i numeri. Le parti M2–M6
+restano; fra M2 e M3 entra il passo server della misura.
+
+**Aggiunta di M2 (2026-12-02, PR #1872)**, decisa dall'agente su delega
+dell'utente, col via del Coordinatore; nessun numero nuovo. Come sono
+fatti il provider e i freni del punto 3 e del punto 5:
+
+- **L'interruttore del server è una variabile**, non il compose:
+  `SHAPEROUTE_FOOD_PHOTO_MODEL` in `deploy/.env`, vuota = `503
+  ai_unavailable`. Accendere è un passo server col sì dell'utente; un
+  aggiornamento non avvia Ollama e non scarica modelli. Scartato: il nome
+  del modello scritto nel compose, che avrebbe chiesto una PR per
+  accendere e una per spegnere.
+- **«Mentre un percorso è in calcolo»** si sa contando le chiamate al
+  calcolo dei percorsi dell'API (`RoutesInFlight`, attorno al `planner` in
+  `create_app`), senza toccare `jobs.py`, che sta in `engine.zip`. La
+  lettura in fila guarda ogni 2 s; dopo 300 s di percorsi senza pausa
+  fallisce e non conta nel giorno. Limite accettato: i percorsi a tema
+  hanno un calcolo loro e non si contano.
+- **Una foto per account finché la sua non è finita**: con tre posti in
+  tutto (una in lettura, due in attesa) una persona sola riempirebbe la
+  fila di tutti.
+- **Codici d'errore già esistenti**, perché l'elenco sta in `schemas.py`
+  (in `engine.zip`): `429 too_many_requests` per i limiti dell'account,
+  `503 ai_unavailable` per spento, fila piena e tetto del server, con
+  `Retry-After`.
+- **Il conto del giorno** sale quando la foto è accettata e torna indietro
+  solo se il modello non è mai stato interrogato; una lettura fallita dopo
+  minuti di processore conta.
+- **Righe doppie**: lo stesso nome è una riga sola, coi grammi più alti
+  fra quelli detti. Scartata la somma: nella misura le doppie sono
+  ripetizioni del modello («potato 10 g» otto volte), non porzioni.
+- **Una lettura finita** resta 10 minuti e 60 s dopo il primo ritiro
+  (invece di sparire al ritiro, come scritto in parte 0): una risposta
+  persa per strada si può richiedere.
+- **Nei registri** una riga per lettura con esito, numero di cibi e
+  secondi; mai la foto, i nomi dei cibi o l'account. Gli errori del
+  provider non ripetono le parole del modello.
+- **I numeri** (2 in attesa, 10 al giorno per account, 60 per il server,
+  480 s per lettura, 4 thread) sono costanti provvisorie in un posto
+  solo, in cima a `services/api/shaperoute_api/food_photos.py`: si fissano
+  con la misura sul server.
+
+**Aggiunta di M3a (2026-12-03, PR #1878)**, decisa dall'agente su delega
+dell'utente, col via del Coordinatore; nessun numero nuovo. Come l'app
+legge la risposta, senza schermate (`apps/mobile/src/nutrition/photo/`):
+
+- **L'abbinamento non usa `searchFoods`**, come diceva la precisazione 10,
+  punto 3. Quella ricerca cerca lettere dentro i nomi, giusta per chi
+  scrive: «egg» trova prima «Eggplant», «rice» il riso crudo. Qui si
+  confrontano parole intere, singolare e plurale insieme; la cottura
+  sceglie fra cibi con lo stesso nome, e quando non è detta vince il cibo
+  pronto da mangiare e senza altre parole. Se nessun cibo ha tutte le
+  parole si tolgono quelle davanti («garlic bread» è pane, «chicken soup»
+  non è pollo). Scartato: indovinare un cibo per le parole troppo larghe
+  («cheese», «fish», «meat», «beans», «nuts», «sauce»): la tabella ha cibi
+  troppo diversi, sceglie l'utente.
+- **Solo la tabella di base**, coi nomi inglesi: i cibi dell'utente hanno
+  nomi nella sua lingua, il modello parla inglese.
+- **Una lettura sola sul telefono**, in un file dei documenti, perché il
+  server ne legge una per account e dimentica la lista dopo 10 minuti. Il
+  passaggio da una risposta dell'API allo stato del telefono è una
+  funzione pura; rete assente, risposta rotta e sessione finita lasciano
+  in attesa, fino a 45 minuti dall'invio.
+- **I due `429` si distinguono da `Retry-After`** (fino a 60 s: «la tua
+  foto è ancora in lettura»), perché il codice è lo stesso e l'elenco dei
+  codici sta in `schemas.py`.
+- **La foto del pasto** è un file dei documenti accanto agli altri di
+  «Nutrition», scritto dal JPEG già ridotto: quello della libreria non si
+  copia mai. Il nome dice giorno e pasto, e solo un nome fatto così si
+  legge o si cancella.
+- **I tipi del contratto stanno nell'app**, non in `shared-types`: li usa
+  solo questa cartella, e la fixture condivisa resta il riferimento.
+
 ## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
 
 **Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto
@@ -1011,11 +1330,30 @@ della routine già salvato, come lo yoga si scrive in Salute. Nessuna
 dipendenza nuova. Gli sport d'acqua restano fuori: l'utente non li ha
 avviati. Schizzo: https://claude.ai/artifact/VpXyRQtHFsMT7XLAq3EBBH.
 
+**Aggiunta del 2026-12-02 (parte A; scelta dell'utente dove detto, il
+resto deciso dall'agente su delega dell'utente)**:
+- **Le posizioni nuove sono 37** (scelta dell'utente, «Sì, approvo»):
+  «Corpse» è la stessa posizione di «Resting breath», che c'è già e prende
+  il nome sanscrito Savasana. Nomi, nomi sanscriti, righe «come si fa» e
+  le loro traduzioni sono approvati dall'utente.
+- **Stanno in `src/yoga/`**, in una lista loro (`YOGA_EXERCISES`) col tipo
+  `Exercise` dello stretching, e restano fuori da `ALL_EXERCISES` finché
+  una parte non dà loro una pratica, un corso o una categoria: ogni
+  esercizio di `ALL_EXERCISES` deve stare in almeno una categoria.
+- **Le viste**: 26 di lato e 11 di fronte; l'elenco approvato ne segnava
+  dieci di fronte e ne contava undici, l'undicesima è Reclined butterfly
+  vista dall'alto.
+- **Il nome sanscrito** sta in `yoga/sanskrit.ts` per chiave d'esercizio e
+  non passa mai da `t`/`tLater`; nella pagina è una riga in corsivo,
+  `fontSize.small`, `color.textMuted`, come nello schizzo.
+- **Yoga sul server**: verificato, un'attività `yoga` chiede una
+  migrazione (`runs_activity_check`, `runs_track_check`); è della parte B.
+
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 
-**Stato**: Proposta · 2026-12-02 · TASK-447. Scelte di prodotto
-dell'utente (parte 0, 2026-12-02); misura e ricerca decise dall'agente su
-delega dell'utente, da confermare nella parte A; numero riservato dal
+**Stato**: Attiva · 2026-12-02 · TASK-447 (#1810, #1839). Scelte di
+prodotto dell'utente (parte 0 e parte A, 2026-12-02); misura e ricerca
+decise dall'agente su delega dell'utente; numero riservato dal
 Coordinatore il 2026-11-11.
 
 **Contesto**: nella prova dell'11 novembre il cuore da 5 km da Piazza del
@@ -1064,6 +1402,32 @@ esempi delle città si ridisegnano); nuoto e pagaia restano (prova
 tracciamenti, entro il budget di oggi: nel banco della prova +0,2…+5 s sul
 Mac. `engine.zip` del telefono rifatto; esce con un OTA. Passo del server
 e OTA col sì dell'utente, dal Coordinatore.
+
+**Com'è uscita (parte A, #1839)**:
+- **Entro il 15 % dei km** (scelta dell'utente sul primo banco della parte
+  A, dove un cavallo di Levico usciva a 11,8 km su 10); il cavallo a
+  11,1 km che ne esce va bene all'utente.
+- **Vince il più economico, non solo il pulito** (deciso dall'agente):
+  il 3 % è il punto in cui la seconda ricerca può fermarsi, non una
+  condizione per vincere; chiederlo lasciava le stelle come prima, contro
+  la prova su cui l'utente ha scelto. Un percorso prende il posto di
+  quello di prima solo se costa meno con 1 % = 1 punto, è ≥ 0,85 ed entro
+  il 15 % e i 2 km.
+- **Le due quote si sommano** (deciso dall'agente): un ritorno sul
+  marciapiede di fronte è ripassato e anello insieme; contarlo una volta
+  sola rimetteva primo il cuore da 0,94 della prova.
+- **Due ricerche**: quella di prima (`_search`, invariata) e, se il suo
+  percorso ha baffi, una seconda che chiede anche ≤ 3 %, coi tracciamenti
+  già fatti in memoria. Banco della parte A: cambiano il cuore 5 km di
+  Trento (0,940 → 0,870, 0 % di baffi), il cuore 10 km di Trento (0,915 →
+  0,888, l'incavo meno bello), stelle, cerchio, farfalla, cavallo, lumaca;
+  identici Caldonazzo, Levico 8 km, la luna e il gatto. Mediana dei tempi
+  sul Mac +60 %, detta all'utente prima del merge.
+- `test_same_routes`: una riga di `SAME_ROUTES_AS` confronta solo i
+  percorsi del suo tipo (il nuoto per la riga del nuoto), con test che la
+  fanno fallire se cambia un percorso di quel tipo.
+- Limite noto: se il percorso più pulito nasce dalla stessa partenza di
+  quello di prima, quello di prima non resta fra le varianti.
 
 ## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
 
@@ -2010,7 +2374,8 @@ quota) diventa un task nuovo dopo TASK-479 H.
 
 ## ADR-0416 — Il catalogo di «Explore» guardato a occhio: la regola delle strade in più, il voto da 0 a 3, la classifica
 
-**Stato**: Accettata · 2026-11-27 · TASK-521. Precisa ADR-0347 (il catalogo
+**Stato**: Attiva dal 2026-12-02 (#1685 in `main`, passo 32 sul server);
+accettata il 2026-11-27 · TASK-521. Precisa ADR-0347 (il catalogo
 grande) e ADR-0366 (parole a penna alzata e bici): il filtro di quelle resta,
 si aggiungono una regola e l'occhio.
 

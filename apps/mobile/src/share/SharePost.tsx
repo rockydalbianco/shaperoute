@@ -17,6 +17,7 @@ import {
 } from "react-native-safe-area-context";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { useMessagesDoor } from "../messages/messagesDoor";
 import { isTrackless } from "../activities/snow";
 import { GymSharePicture } from "../gym/GymSharePicture";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
@@ -40,15 +41,13 @@ import { LinePanel } from "./editor/LinePanel";
 import { NumbersPanel } from "./editor/NumbersPanel";
 import {
   formatsOf,
-  opensSheet,
   type ShareFormat,
   type ShareTool,
   toolsOf,
 } from "./editor/shareEditor";
 import { ToolBar } from "./editor/ToolBar";
 import { TrackPlacement } from "./editor/TrackPlacement";
-import { EditVideoSheet } from "./EditVideoSheet";
-import { LineColourRow } from "./LineColourRow";
+import { VideoPanel } from "./editor/VideoPanels";
 import { togetherTracks } from "./togetherClock";
 import { useTogether } from "./useTogether";
 import { MusicRow } from "./MusicRow";
@@ -82,7 +81,6 @@ import {
   TRACK_PHOTO_RESULTS,
   type TrackPlace,
 } from "./trackPhotoFrame";
-import { useOwnName } from "./TrackPhotoSheet";
 import { TrackSticker } from "./TrackSticker";
 import { FIRST_EDIT, type VideoEdit } from "./videoEdit";
 import { type VideoOutcome, videoProblem } from "./videoFile";
@@ -99,7 +97,21 @@ const POST_HEIGHT_SHARE = 0.46;
 type Props = {
   run: PostRun;
   onClose: () => void;
+  /** Another member's post in the Feed (TASK-525 C, inside since part B4):
+   * who ran it, written on the photo. Only «Photo» and «Sticker» then: a
+   * drawing of another member leaves the app as a poster or a video with
+   * nobody's consent (TASK-355, the user's choice). */
+  owner?: string;
+  /** The format the page opens on, when it has it; else its first. */
+  first?: ShareFormat;
 };
+
+/** The name of the account on this phone, as the photo writes it; null
+ * without one: no name, no photo (TASK-525, the user's choice). */
+function useOwnName(): string | null {
+  const { state } = useMessagesDoor().account;
+  return state.status === "signedIn" ? state.session.user.username : null;
+}
 
 /**
  * The post of a run, to make and share: one editor (TASK-529, ADR-0425,
@@ -107,9 +119,9 @@ type Props = {
  * close sign and the formats: «Poster», «Photo», «Sticker», «Video». The
  * picture in the middle; under it the format's tools, each opening a small
  * panel: on the poster «Colour» (ground and line), «Line» (thickness),
- * «Numbers», «Title» (a switch) and «Emoji»; on the video its line's
- * colour, «Style» (the sheet of «Edit video», TASK-408), «Music»
- * (TASK-301) and the emoji; on «Photo» (TASK-525) the line's colour,
+ * «Numbers», «Title» (a switch) and «Emoji»; on the video the choices of
+ * «Edit video» (TASK-408) as panels since part B3: its line's colour,
+ * «Style», «Character», «Music» (TASK-301) and its emoji; on «Photo» (TASK-525) the line's colour,
  * thickness and numbers and «Change photo», the line moved and sized on the
  * photo with the fingers; on «Sticker» the same without a photo (part B2).
  * At the bottom one yellow «Share», the phone's sheet (Instagram, Save
@@ -120,8 +132,11 @@ type Props = {
  * (TASK-258), and opens as it was the next time: its numbers and emoji,
  * not its colours. A workout at the gym and a swim in a pool share their
  * tile alone (TASK-385 part D, TASK-400 part C): no formats nor tools.
+ * «Photo with track» in the Feed opens it too since part B4: on «Photo»,
+ * and on another member's post with only the photo and the sticker.
  */
-export function SharePost({ run, onClose }: Props) {
+export function SharePost(props: Props) {
+  const { onClose } = props;
   return (
     <Modal
       visible
@@ -132,13 +147,13 @@ export function SharePost({ run, onClose }: Props) {
       {/* Its own edges: from the Feed it opens inside the Pager, whose pages
           have no top edge, and «Close» went under the status bar. */}
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <SharePage run={run} onClose={onClose} />
+        <SharePage {...props} />
       </SafeAreaProvider>
     </Modal>
   );
 }
 
-function SharePage({ run, onClose }: Props) {
+function SharePage({ run, onClose, owner, first }: Props) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const postWidth = Math.min(
@@ -162,12 +177,17 @@ function SharePage({ run, onClose }: Props) {
   // How the poster is drawn, yellow with a black line when the post opens
   // (TASK-529): not kept with the post, as the look was not (TASK-450).
   const [postStyle, setPostStyle] = useState<PostStyle>(FIRST_STYLE);
-  const ownName = useOwnName();
+  // The name on the photo: the owner's on another member's post.
+  const signedName = useOwnName();
+  const ownName = owner ?? signedName;
   const formats = formatsOf({
     tileOnly: gym,
     trackPhoto: canMakeTrackPhoto(run, ownName),
+    trackOnly: owner !== undefined,
   });
-  const [format, setFormat] = useState<ShareFormat>("poster");
+  const [format, setFormat] = useState<ShareFormat>(() =>
+    first !== undefined && formats.includes(first) ? first : (formats[0] ?? "poster"),
+  );
   const [panel, setPanel] = useState<ShareTool | null>(null);
   const [sharing, setSharing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -184,10 +204,9 @@ function SharePage({ run, onClose }: Props) {
   );
   // The video's music, none when the post opens (TASK-301).
   const [music, setMusic] = useState<Music | null>(null);
-  // The video as «Edit video» makes it: «Night», no animal, the yellow
-  // line, no emoji of its own when the post opens (TASK-351, TASK-408).
+  // The video as its panels make it: «Night», no animal, the yellow line,
+  // no emoji of its own when the post opens (TASK-351, TASK-408).
   const [edit, setEdit] = useState<VideoEdit>(FIRST_EDIT);
-  const [editing, setEditing] = useState(false);
   // «Together» (TASK-417 part D2b): the people tagged who ran with the
   // author, for a post of the Feed only; asked once, as the post opens.
   const together = useTogether(run.drawingId ?? null);
@@ -259,10 +278,6 @@ function SharePage({ run, onClose }: Props) {
   function pressTool(tool: ShareTool) {
     if (tool === "title") {
       setPostStyle((now) => ({ ...now, title: !now.title }));
-      return;
-    }
-    if (opensSheet(tool)) {
-      setEditing(true);
       return;
     }
     setPanel((now) => (now === tool ? null : tool));
@@ -489,13 +504,22 @@ function SharePage({ run, onClose }: Props) {
         )}
         {!gym && panel !== null && (
           <View style={styles.panel}>
-            {panel === "colour" &&
-              (onVideo ? (
-                <LineColourRow
-                  line={edit.line}
-                  onChange={(line) => setEdit((now) => ({ ...now, line }))}
+            {onVideo &&
+              (panel === "colour" ||
+                panel === "style" ||
+                panel === "character" ||
+                panel === "emoji") && (
+                <VideoPanel
+                  tool={panel}
+                  run={run}
+                  edit={edit}
+                  onChange={setEdit}
+                  together={together.state}
                 />
-              ) : onTrack ? (
+              )}
+            {!onVideo &&
+              panel === "colour" &&
+              (onTrack ? (
                 <TrackColourPanel line={trackLine} onChange={setTrackLine} />
               ) : (
                 <ColourPanel style={postStyle} onChange={setPostStyle} />
@@ -522,7 +546,7 @@ function SharePage({ run, onClose }: Props) {
             {panel === "photo" && (
               <PhotoButtons onChoose={(source) => void choosePhoto(source)} />
             )}
-            {panel === "emoji" && (
+            {!onVideo && panel === "emoji" && (
               <EmojiPanel
                 count={stickers.length}
                 onAdd={(emoji) => setStickers((now) => addSticker(now, emoji))}
@@ -532,7 +556,10 @@ function SharePage({ run, onClose }: Props) {
           </View>
         )}
 
-        {!gym && <StravaPostRow runKey={run.key} caption={caption} onSent={keep} />}
+        {/* Not one's own run on another member's post: no Strava. */}
+        {!gym && owner === undefined && (
+          <StravaPostRow runKey={run.key} caption={caption} onSent={keep} />
+        )}
       </ScrollView>
       <View
         style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]}
@@ -545,17 +572,6 @@ function SharePage({ run, onClose }: Props) {
           main
         />
       </View>
-      {!gym && (
-        <EditVideoSheet
-          visible={editing}
-          run={run}
-          edit={edit}
-          onChange={setEdit}
-          onClose={() => setEditing(false)}
-          sceneOf={sceneOf}
-          together={together.state}
-        />
-      )}
     </View>
   );
 }

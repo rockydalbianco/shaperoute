@@ -1,10 +1,12 @@
 # TASK-530 — La scheda App Store per tutti gli sport
 
-**Stato**: In corso · testi approvati dall'utente il 2026-12-02 («Sì, testi
-ok», poi al Coordinatore «Sì, testi e 1.2.1») e in `main` con #1801;
-versione 1.2.1 «solo scheda» in questa PR; poi parte B (immagini)
+**Stato**: Done · 2026-12-02 · codice e immagini in `main` (#1801, #1820,
+#1833); versione 1.2.1 (build 18) inviata ad Apple il 2026-12-02, in attesa
+della verifica, rilascio automatico; restano il controllo della pagina
+pubblica e la copertina nuova (vedi «Esito»)
 **Fase**: 5 · **Branch**: `chore/TASK-530-store-listing` (testi, #1801),
-`chore/TASK-530-version-1-2-1` (versione), poi la parte B
+`chore/TASK-530-version-1-2-1` (versione, #1820),
+`chore/TASK-530-b-store-screenshots` (immagini, #1833)
 **ADR**: nessuno · numero di task dal «Coordinatore (fork 3)», 2026-12-02
 
 ## Obiettivo
@@ -108,24 +110,26 @@ chiave, testo promozionale, descrizione, «What's New» (en, it), le note per
 la revisione (3997 caratteri su 4000) e le otto immagini nel set iPhone
 6,9" inglese; il set 6,1"/6,3" e la scheda italiana usano le stesse. Le
 immagini v4 di prima sono state tolte solo dalla bozza: restano nella
-Libreria di risorse. Mancano la build 1.2.1 e l'invio ad Apple.
+Libreria di risorse. La build 1.2.1 (18) è stata associata e la versione
+inviata ad Apple lo stesso giorno (vedi «Esito»).
 
 ## Criteri di accettazione
 
-- [ ] `store.config.json`: categorie `HEALTH_AND_FITNESS` + `SPORTS`, testi
+- [x] `store.config.json`: categorie `HEALTH_AND_FITNESS` + `SPORTS`, testi
       en-US nuovi, localizzazione `it`; nome e sottotitolo ≤ 30 caratteri,
       parole chiave ≤ 100, testo promozionale ≤ 170.
-- [ ] `apps/mobile/__tests__/appConfig.test.ts` verde: `apple.version` resta
+- [x] `apps/mobile/__tests__/appConfig.test.ts` verde: `apple.version` resta
       uguale ad `app.json`, e un test nuovo controlla i limiti di lunghezza
       di ogni lingua.
 - [x] L'utente ha detto sì ai testi esatti (2026-12-02, «Sì, testi ok»).
-- [ ] `app.json` e `store.config.json` a 1.2.1 con l'impronta iOS e Android
+- [x] `app.json` e `store.config.json` a 1.2.1 con l'impronta iOS e Android
       invariata (valori sopra).
-- [ ] `store.config.json` elenca le otto immagini `iphone-69-v5-*` e un test
+- [x] `store.config.json` elenca le otto immagini `iphone-69-v5-*` e un test
       controlla che ogni file elencato esista.
 - [x] L'utente ha approvato le immagini (2026-12-02, versione 3).
 - [ ] La pagina pubblica dell'App Store mostra nome, sottotitolo e categoria
-      nuovi, e la scheda italiana.
+      nuovi, e la scheda italiana. **Non ancora verificabile**: aspetta
+      l'approvazione di Apple (controllo passato al Coordinatore).
 
 ## File toccati
 
@@ -142,9 +146,48 @@ docs/tasks/TASK-530.md
 - La parola «slopes» (nome di un'altra app) nelle parole chiave: linea
   guida 2.3.7 di Apple.
 - Apple Search Ads (a pagamento): scelta dell'utente, non fatta qui.
-- La build 1.2.1 e l'invio ad Apple: passi dell'utente col Coordinatore.
+- La build 1.2.1: lanciata dal Coordinatore (EAS 8a018124, commit 225cd916).
 - Google Play.
 
 ## Esito
 
-*(a fine task)*
+**Fatto il 2026-12-02.** La scheda dell'App Store presenta MuW come app per
+tutti gli sport: categoria secondaria Sport, nome «MuW: All Sports Tracker»,
+sottotitolo, parole chiave, testo promozionale e descrizione nuovi, scheda
+italiana nuova, otto immagini nuove. Nel repository: #1801 (testi), #1820
+(versione 1.2.1, impronta invariata), #1833 (immagini). In App Store Connect:
+versione 1.2.1 con build 18 **inviata ad Apple** («Waiting for Review»),
+rilascio automatico dopo l'approvazione, su parola dell'utente.
+
+Fatto anche nella stessa sessione, su richiesta diretta dell'utente:
+
+- «What's New» (en, it) e note per la revisione della 1.2.1 (3997 caratteri
+  su 4000; il blocco della 1.2.0 accorciato per stare nel limite);
+- URL dell'informativa sulla privacy per la scheda italiana
+  (`https://getmuw.app/privacy/`): senza, Apple rifiuta «Add for Review»;
+- classificazione per età: «Posizione condivisa» Sì, «Incontri e relazioni»
+  No, e da No a Sì «Contenuti generati dagli utenti», «Social media»,
+  «Messaggistica e chat»; resta 16+ (sostituzione già impostata);
+- Cina continentale: «Valutazione della sicurezza» No, «Contenuti sintetici o
+  generati dall'AI» No;
+- copertina nuova «One app. Every sport.» (i 18 sport come etichette), scelta
+  dall'utente: caricata nella Libreria di risorse (16:9 e 3:2) e inviata in
+  verifica. File in `out/TASK-530/cover/muw-v6-cover-*.png`, non nel
+  repository.
+
+**Resta, in attesa di Apple** (passato al Coordinatore):
+
+1. dopo l'approvazione della 1.2.1: controllare la pagina pubblica in inglese
+   e in italiano (nome, sottotitolo, categoria, immagini) e spuntare l'ultimo
+   criterio;
+2. dopo l'approvazione della copertina: metterla sulla pagina (intestazione
+   e risultati di ricerca) col sì dell'utente;
+3. da decidere con l'utente: nel questionario dell'età «Argomenti di salute o
+   benessere» è No e «Competizioni» è Nessuno, mentre l'app ha stretching,
+   alimentazione, sonno e i concorsi; il numero ICP per la Cina è vuoto.
+
+Emerso: nome, categoria, parole chiave e immagini si cambiano solo con una
+versione nuova; una versione «solo scheda» non muove l'impronta nativa; le
+schermate di corsa, bici e Feed nelle immagini sono ancora del 2026-11-04
+(rifarle chiede un turno di simulatore con API e database locali); per
+comparire sul nome di un'altra app resta solo Apple Search Ads, a pagamento.

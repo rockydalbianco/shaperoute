@@ -10,17 +10,21 @@ import { GRAVEL_BIKING } from "./gravel_biking.ts";
 import { GYM } from "./gym.ts";
 import { HIKING } from "./hiking.ts";
 import { INLINE_SKATING } from "./inline_skating.ts";
+import { KITESURFING } from "./kitesurfing.ts";
 import { MOUNTAIN_BIKING } from "./mountain_biking.ts";
 import { PADDLING } from "./paddling.ts";
 import { PARAGLIDING } from "./paragliding.ts";
 import { RUNNING } from "./running.ts";
+import { SAILING } from "./sailing.ts";
 import { SKI_TOURING } from "./ski_touring.ts";
 import { SKIING } from "./skiing.ts";
 import { SNOWSHOEING } from "./snowshoeing.ts";
 import { STRETCHING } from "./stretching.ts";
+import { SURFING } from "./surfing.ts";
 import { SWIMMING } from "./swimming.ts";
 import { WALKING } from "./walking.ts";
 import { WHEELCHAIR } from "./wheelchair.ts";
+import { WINDSURFING } from "./windsurfing.ts";
 import { XC_SKIING } from "./xc_skiing.ts";
 
 export {
@@ -36,17 +40,21 @@ export {
   GYM,
   HIKING,
   INLINE_SKATING,
+  KITESURFING,
   MOUNTAIN_BIKING,
   PADDLING,
   PARAGLIDING,
   RUNNING,
+  SAILING,
   SKI_TOURING,
   SKIING,
   SNOWSHOEING,
   STRETCHING,
+  SURFING,
   SWIMMING,
   WALKING,
   WHEELCHAIR,
+  WINDSURFING,
   XC_SKIING,
 };
 
@@ -69,5 +77,9 @@ export const RECORDED_SPORTS = [
   SKI_TOURING,
   PARAGLIDING,
   ALPINISM,
+  SAILING,
+  WINDSURFING,
+  KITESURFING,
+  SURFING,
 ] as const;
 export const TRACKLESS_SPORTS = [GYM, STRETCHING] as const;

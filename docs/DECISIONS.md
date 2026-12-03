@@ -661,9 +661,40 @@ lasciando le righe d'indice.
 - ADR-0397, precisazione 11 (TASK-489 M) — «Fotografa il cibo» dopo la misura: nessun modello aperto regge le soglie sul solo processore; l'utente sceglie «Modello nostro, attesa lunga» (`qwen3-vl:2b` sul server di oggi, minuti a foto); una lettura alla volta, fila di 2, mai mentre si disegna un percorso; misura vera sul server prima di aprire a tutti; testo e modo d'attesa da riapprovare · 2026-12-02 · Accettata
 - ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
 - ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
+- ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa per fondo, scialpinismo e alpinismo: icone dei tab, «Oggi» sull'ultimo anno, la stagione in «Uscite», l'interruttore `OUTINGS_ON` in una riga a sé
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 
 ## Voci nuove
+
+## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
+
+**Stato**: Attiva · 2026-12-02 · TASK-526 parte A. Deciso dall'agente su
+delega dell'utente; le foto approvate dall'utente il 2026-12-01 e il
+2026-12-02.
+
+**Contesto**: la parte A dà la modalità di ADR-0421 a sci di fondo,
+scialpinismo e alpinismo. È arrivata in quattro PR: il server (#1760,
+`GET /me/sport-outings`), le pagine spente (#1767), `App.tsx` ancora
+spento (#1828), l'accensione (#1841).
+
+**Decisione**:
+- **Icone dei tab**: «Oggi» porta il segno dello sport (TASK-510),
+  «Uscite» il calendario di «Giornate» della modalità sci.
+- **Quali uscite**: «Oggi» chiede l'ultimo anno fino a domani, perché
+  l'API conta i giorni in UTC; «Uscite» chiede la stagione (luglio–giugno
+  sulla neve, l'anno solare per l'alpinismo).
+- **Un interruttore**: `OUTINGS_ON` in `sportmode/outingsOn.ts`. Le pagine
+  e `App.tsx` sono entrati spenti, l'accensione è una PR di una riga, così
+  si spegne senza toccare altro. Finché `App.tsx` non aveva lo schermo,
+  `BarPage` è rimasto senza `"outings"` (un tipo `ModeBarPage` a parte);
+  con A3 il tipo a parte è sparito.
+- **Testi**: «Top@@outing» («Quota max») al posto di «Max altitude», che
+  nel riquadro veniva tagliato; «Farthest@@outing» («Più lontana») perché
+  «Farthest» esisteva già con un altro italiano.
+
+**Conseguenze**: nessuna dipendenza, nessuna migrazione, nessuna build
+nativa: arriva con un OTA. Stretching (B) e Parapendio (C) entrano nel loro
+modo con le loro parti.
 
 ## ADR-0367 — Il calcolo anticipato in Crea
 

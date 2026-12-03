@@ -4501,4 +4501,23 @@ export const IT: Table = {
     "Solo su questo telefono: non lo vede nessun altro.",
   "Average rating": "Voto medio",
   "Best day": "Giornata migliore",
+  // src/yoga/classes/ (TASK-548 part B)
+  Classes: "Lezioni",
+  "Live classes": "Lezioni dal vivo",
+  "Live classes are for adults (18+).":
+    "Le lezioni dal vivo sono per maggiorenni (18+).",
+  "No classes yet": "Ancora nessuna lezione",
+  "Free class": "Lezione gratuita",
+  Booked: "Prenotata",
+  "Class full": "Lezione al completo",
+  "{left} of {seats} seats left": "Posti liberi: {left} su {seats}",
+  "With {name}": "Con {name}",
+  "This class was cancelled": "Questa lezione è stata annullata",
+  Book: "Prenota",
+  "The link opens 15 minutes before the start":
+    "Il link si apre 15 minuti prima dell'inizio",
+  "Cancel booking": "Annulla prenotazione",
+  "The teacher runs this class on their own video call. MuW does not record it.":
+    "L'insegnante tiene la lezione sulla propria videochiamata. MuW non la registra.",
+  "Your class": "La tua lezione",
 };

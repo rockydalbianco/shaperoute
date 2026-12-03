@@ -1308,6 +1308,11 @@ sotto). Non è un tipo di corsa: lo legge `messages.py`, non `reads.py`.
 Senza, il messaggio arriva con «[Post]» davanti al testo e `attachment`
 `null`.
 
+Un'app dice **`photo_urls`** quando mostra le foto della chat di un gruppo
+dal loro indirizzo (TASK-543, ADR-0429, «Le foto della chat del gruppo»,
+sotto). Anche questo lo legge `group_chat.py`, non `reads.py`. Senza, le
+foto arrivano in base64 come prima.
+
 ### Una parola invece di una forma (TASK-056)
 
 Un `RouteRequest` ha `shape` **oppure** `word`: l'altro manca o è `null`.
@@ -5486,8 +5491,13 @@ accounts_unavailable`. Tipi in `shared-types` (`GroupRunRequest`,
   going» valgono da `upcoming` e `started` (dopo: `422` «The group run is
   over.» o «The group run was cancelled.»). Un altro iscritto che prova a
   cambiare o annullare: `404`.
+- **`may_cancel`** (TASK-543, ADR-0429), solo nel dettaglio: `true`
+  quando l'annullamento di chi chiede riuscirebbe adesso, cioè è
+  l'organizzatore o, per un'uscita di un gruppo, l'admin o un co-admin, e
+  lo `status` è `upcoming`. Un'API di prima non lo manda: l'app chiede il
+  gruppo come prima.
 - **Chi va**: `going` è il numero (organizzatore compreso), `faces` i
-  primi tre, `people` nella pagina i primi 20, `i_am_going` se chi chiede
+  primi tre (i primi di `people`, nello stesso ordine), `people` nella pagina i primi 20, `i_am_going` se chi chiede
   va. **L'ordine**: l'organizzatore, poi gli altri nell'ordine in cui
   hanno detto «I'm going»; il cursore è `rango-microsecondi-public_id`.
   Conta solo chi vede ancora la corsa di gruppo e non è lontano da chi
@@ -5628,6 +5638,7 @@ del gruppo arrivano con la parte C.
 | `DELETE /groups/{id}` | l'admin cancella il gruppo, con chi c'è dentro (parte A3) | `204` |
 | `PUT /groups/{id}/photo` | l'admin mette la foto (`{ "image": "…" }`, come `PUT /me/photo`) | `200` `GroupDetail` |
 | `DELETE /groups/{id}/photo` | l'admin la toglie | `204` |
+| `GET /groups/{id}/photo?v=…` | la foto quadrata piccola in JPEG, a chi vede il gruppo (TASK-543) | `200` `image/jpeg`, `404` |
 | `PUT /groups/{id}/membership` | «Join» | `200` `GroupJoin` |
 | `DELETE /groups/{id}/membership` | esce; ritira la richiesta; rifiuta l'invito | `204` |
 | `PUT /groups/{id}/mute`, `DELETE …/mute` | «Mute» del membro, e il contrario | `204` |
@@ -5718,6 +5729,30 @@ del gruppo arrivano con la parte C.
   Poi appartenenze, richieste e inviti se ne vanno con l'account.
 - **Un'API precedente** non ha questi endpoint (`404 http_error`): l'app
   non mostra i gruppi.
+
+
+#### Le foto della chat del gruppo (TASK-543 parte A, ADR-0429)
+
+`GET /groups/{id}/messages` (pagina e `?after=`), `POST
+/groups/{id}/messages` e `GET /me/group-chats` portano due campi nuovi,
+sempre: `sender.photo_url` (l'indirizzo della foto piccola di chi scrive,
+`/users/{public_id}/photo?v=…`, come nel Feed) e `group.photo_url`
+(`/groups/{id}/photo?v=…`); `null` senza foto. Una foto nuova ha un
+indirizzo nuovo; le due rotte rispondono con `Cache-Control: private,
+max-age=86400`, solo a chi vede la persona o il gruppo, `404` altrimenti.
+
+Con **`photo_urls`** in `X-MuW-Reads` `sender.photo` e `group.photo` sono
+`null` e il server non legge i JPEG. Senza (le app di prima) restano in
+base64 come prima. Il controllo «sono membro?» della chat non legge mai la
+foto del gruppo.
+
+#### I push dei gruppi (TASK-543 parte B, ADR-0429)
+
+I push di un messaggio della chat, di un'uscita nuova o annullata e di un
+gruppo cancellato partono dopo la risposta, in un solo compito per
+richiesta: «Send» e «Publish» non aspettano i destinatari. Le righe della
+campanella arrivano con loro. Le righe più vecchie di 90 giorni si tolgono
+al più ogni 10 minuti; nessuna lettura le mostra intanto.
 
 ### Feedback (TASK-308, ADR-0268)
 

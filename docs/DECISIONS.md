@@ -762,6 +762,104 @@ mappa della corsa.
 tre voli, anche 3 h da 10 800 fix); i numeri dello schermo si aggiornano a
 ogni fix invece che a ogni fix e a ogni tick. Nessuna dipendenza, nessun
 server: arriva con un OTA.
+- ADR-0429 — Gruppi lato server (TASK-543): nella chat del gruppo le foto anche come indirizzo (`photo_url`), il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads`; `GET /groups/{id}/photo`; i push dei gruppi in un solo compito del pool con `Pusher.notify_all`; la pulizia della campanella al più ogni 10 minuti; `faces = people[:3]` e `may_cancel` nel dettaglio dell'uscita · 2026-12-03 · Attiva
+
+## Voci nuove
+
+## ADR-0429 — Gruppi lato server: foto per indirizzo nella chat, push fuori dalla richiesta, dettaglio dell'uscita più leggero
+
+**Stato**: Attiva · 2026-12-03 · TASK-543 (gruppo S1 delle «Migliorie
+12-03», punti O11, O12 e O13 parte server di
+`out/prova-app-2026-12-03/PROPOSTE.md`; l'utente le ha approvate il
+2026-12-03). Niente che l'utente veda: tutto **deciso dall'agente su delega
+dell'utente**. Numero dal Coordinatore (fork 3). Attiva con B, A e C in `main`
+(#1892, #1893, #1894).
+
+**Contesto**: la chat del gruppo (TASK-495 E, ADR-0402 precisazione E) è
+sui telefoni con l'OTA 30. Ogni messaggio porta in `sender.photo` la foto di
+chi scrive in base64 (128 px, 7–10 KB): una pagina di 20 messaggi pesa
+140–200 KB invece di ~6 KB, e la pagina si rilegge ogni minuto. È l'errore
+già corretto per i commenti (ADR-0175 punto 9, TASK-497) con l'indirizzo
+versionato di `avatars.py`. Il controllo «sono membro?» (`_member`), che le
+novità chiamano ogni 5–30 s, legge ogni volta il JPEG del gruppo e lo
+butta. I push di un messaggio, di un'uscita nuova o annullata e di un
+gruppo eliminato girano uno per uno nel thread della richiesta: per ogni
+destinatario la campanella (con un `DELETE` di pulizia su tutta la tabella)
+e 3–4 query; con 300 membri ~2000 query prima che «Pubblica» risponda. Il
+dettaglio di un'uscita legge tre volte gli stessi partecipanti e non dice
+se chi guarda può annullarla: l'app chiede l'intero gruppo per saperlo.
+
+**Decisione**:
+
+1. **La foto come indirizzo, il base64 solo a chi non lo chiede.** Le app
+   installate leggono `sender.photo` come base64: metterci un indirizzo, o
+   `null`, le farebbe mostrare l'iniziale. Allora:
+   1. due **campi nuovi, sempre presenti**: `sender.photo_url`
+      (`avatar_url(public_id, updated_at)` di `avatars.py`) e
+      `group.photo_url` (`/groups/{id}/photo?v=<µs>`), `null` senza foto;
+   2. un'app che manda **`photo_urls`** in `X-MuW-Reads` riceve
+      `sender.photo` e `group.photo` a `null`, e il server non legge i
+      JPEG, solo `updated_at`. Senza il valore, tutto come oggi più i due
+      campi. Il valore si legge in `group_chat.py`, come `post` e `live` in
+      `messages.py`: non è un tipo di corsa, quindi non sta in `reads.py`;
+   3. vale per `GET /groups/{id}/messages` (pagina e `?after=`),
+      `POST /groups/{id}/messages` e `GET /me/group-chats`.
+2. **`GET /groups/{group_id}/photo`**: la foto quadrata piccola del gruppo
+   in JPEG, `Cache-Control: private, max-age=86400` come `avatars.py` (una
+   foto nuova ha un indirizzo nuovo); solo a chi è entrato e vede il gruppo
+   (`seen_sql`), `404` senza foto o per un gruppo che non vede, come per un
+   id che non c'è. È il modello di `GET /gear/{id}/photo`.
+3. **`_member` non legge la foto del gruppo**: solo `updated_at`. Il JPEG lo
+   leggono la pagina e `/me/group-chats`, e solo per un'app senza
+   `photo_urls`.
+4. **I push dei gruppi in un solo compito del pool.** `Pusher.notify_all(events)`
+   mette nel pool che c'è già (`self.run`, un thread) un compito che chiama
+   `notify` per ogni evento nell'ordine dato. I tre `_tell` di
+   `group_chat.py`, `group_runs.py` e `groups.py` lo chiamano una volta,
+   dopo il commit come oggi: la richiesta risponde senza aspettare. Stessi
+   destinatari, tipi e testi. Le query restano una dopo l'altra in un solo
+   thread, quindi una connessione alla volta e nessun picco sul pool del
+   database.
+5. **La pulizia della campanella al più ogni `CLEAN_EVERY` (10 minuti)**,
+   sull'orologio di `NotificationList`, invece che a ogni riga. Le letture
+   filtrano già `at > now - KEPT_DAYS`: una riga scaduta che resta qualche
+   minuto non si vede. Vale per ogni tipo della campanella.
+6. **Il dettaglio dell'uscita**: `faces = people[:FACES]` (stesso ordine,
+   una lettura in meno); **`may_cancel: bool`** in `GroupRunDetailBody`,
+   vero quando l'annullamento di chi guarda riuscirebbe adesso
+   (organizzatore, o admin/co-admin del gruppo dell'uscita; prima della
+   partenza; non già annullata), con un `EXISTS` nella query che legge già
+   la riga.
+7. **Compatibilità**: solo campi aggiunti, nessuno tolto, nessuno che
+   cambia per chi non manda `photo_urls`. Nei tipi condivisi i campi nuovi
+   sono facoltativi: un'app nuova può parlare con un'API di prima. Nessuna
+   migrazione, nessuna dipendenza.
+
+**Alternative scartate**:
+- `photo` con l'indirizzo dentro, come i commenti (ADR-0175 punto 9): lì il
+  campo era nuovo; qui le app dell'OTA 30 lo leggono come base64.
+- Solo il campo nuovo, il base64 lasciato a tutti: nessun risparmio finché
+  si manda anche il base64.
+- `photo` a `null` per tutti: le app installate perderebbero le facce nella
+  chat fino all'OTA della TASK-537.
+- Un parametro `?photos=url` invece dell'header: `X-MuW-Reads` è già il
+  posto dove l'app dice cosa sa leggere, ogni richiesta lo porta, e un'API
+  di prima ignora un valore sconosciuto.
+- Un `messages_many()` che legge `users` e `push_tokens` con `= ANY` per
+  tutti i destinatari: tocca ogni tipo di push di `push.py`; fuori dalla
+  richiesta e in un thread solo le query non pesano più su chi aspetta. Si
+  riprende se una misura sul server lo chiede.
+- Un pool più grande per i push: più connessioni insieme proprio nel
+  momento del picco.
+- La pulizia della campanella in un giro orario a parte: un processo da
+  far partire e tenere vivo per un `DELETE` che basta fare di rado.
+
+**Conseguenze**: il risparmio arriva quando l'app manda `photo_urls`
+(TASK-537, dopo il passo server di questo task); fino ad allora le risposte
+crescono di due indirizzi corti. Le righe della campanella e i push dei
+gruppi arrivano qualche millisecondo dopo la risposta, non prima. Le foto
+fuori dalla chat (card e dettaglio del gruppo, membri, card delle uscite)
+restano in base64: stesso modello, un task a sé se serve.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

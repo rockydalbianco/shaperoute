@@ -5,10 +5,9 @@ in quest'ordine» (A, poi B, poi il video con TASK-336). Parte A = PR #1886, in
 `main` il 2026-12-03 (`ab067112`; foto in `out/TASK-546/foto-a/`, testo
 «Pubblica nel Feed» approvato dall'utente). Parte B0 (testo privacy) =
 PR #1890, in `main` il 2026-12-03 (`772a51c6`); resta la copia del sito
-online (la chiede il Coordinatore all'utente). Parte B = PR #1900 in
-bozza (`feat/TASK-546-b-editor-post-to-feed`, `main` unito): mancano le
-foto del simulatore (turno in coda dal Coordinatore) e il sì dell'utente
-sui tre testi e sulla foto al primo posto del post
+online (la chiede il Coordinatore all'utente). Parte B = PR #1900
+(`8c52f1d1`, CI verde, foto in `out/TASK-546/foto-b/`): pronta, la merge
+è del Coordinatore
 **Fase**: 5 · **Filone**: corsia piccola, chiesto direttamente dall'utente
 (Coordinatore fork 3, 2026-12-03)
 **Branch**: parte 0 `docs/TASK-546-post-from-activities`; poi una PR per
@@ -110,8 +109,10 @@ WebView (`messages/videoPage.ts`), quindi il lettore nativo che teneva
    («Sì va bene», sulle foto della parte A). Restano da confermare, con
    le foto della parte B: «Added to your post.», «Your post has {count}
    photos already. Remove one first.», «Could not add it to your post.
-   Try again.».
+   Try again.». **Sì dell'utente il 2026-12-03** («Sì, va bene», sulle
+   foto della parte B), insieme alla scelta 3.
 3. La foto dell'editor al **primo** posto del post (proposta) o in fondo.
+   **Al primo posto: sì dell'utente il 2026-12-03.**
 4. **Il testo privacy** (parte B): oggi dice che la foto con la traccia
    (TASK-525 / ADR-0422) non arriva mai al server. Pubblicata nel post ci
    arriva, come ogni foto di un post (ADR-0170). Prima del codice di B si

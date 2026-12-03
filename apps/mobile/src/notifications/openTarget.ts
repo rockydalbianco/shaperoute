@@ -1,6 +1,7 @@
 import type { Person } from "@shaperoute/shared-types";
 
 import { openGroupChat } from "../groups/groupDoor";
+import { openNutrition } from "../nutrition/nutritionDoor";
 import type { TapTarget } from "./notificationTap";
 
 /** What a notification can open: the doors «Profile» hands out. */
@@ -57,6 +58,10 @@ export function openTarget(target: TapTarget, opens: Opens): void {
   } else if (target.kind === "group_chat") {
     // The chat of a group (TASK-495 part E) over the app, as its page.
     openGroupChat(target.id);
+  } else if (target.kind === "nutrition") {
+    // The list of a food photo (TASK-489 part M): the page is `App`'s to
+    // show, asked through its door as the chat above.
+    openNutrition();
   } else if (target.kind === "live") {
     opens.openLive?.(target.shareId, target.plannedLiveId);
   } else {

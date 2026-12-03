@@ -19,7 +19,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from fastapi import Request
+from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 from PIL import Image
 from route_engine.models import InvalidRequestError
@@ -52,9 +52,12 @@ from shaperoute_api.food_photos import (
     FoodPhotoReadings,
     RoutesInFlight,
     available_bytes,
+    install_food_photos,
+    list_ready_push,
     photo_of,
     readings_from_env,
 )
+from shaperoute_api.push import PushEvent
 
 REPO = Path(__file__).resolve().parents[3]
 LEVICO_GRAPH = REPO / "services/route-engine/tests/fixtures/levico_walk_1km.graphml"
@@ -109,6 +112,8 @@ class World:
         self.available: int | None = None
         # After this many pauses of a waiting reading there is memory again.
         self.memory_frees_after: int | None = None
+        # Who was told a list is ready: the account, the reading.
+        self.told: list[tuple[int, str]] = []
         self.readings = FoodPhotoReadings(
             self.model,
             routes_busy=lambda: self.routes_busy,
@@ -117,6 +122,7 @@ class World:
             now=lambda: self.now,
             sleep=self._sleep,
             worker=False,
+            ready=lambda user_id, reading_id: self.told.append((user_id, reading_id)),
         )
         self.client = client_with(self.readings)
 
@@ -643,6 +649,123 @@ def test_the_memory_free_is_read_from_the_kernel(tmp_path: Path) -> None:
     meminfo.write_text("MemAvailable: many kB\n")
     assert available_bytes(str(meminfo)) is None
     assert available_bytes(str(tmp_path / "none")) is None
+
+
+# --- The account is told its list is ready -----------------------------------
+
+
+def test_a_list_with_foods_is_told_to_its_account_once() -> None:
+    world = World()
+    first = world.sent(user_id=7)
+    second = world.sent(user_id=8)
+
+    world.readings.run_next()
+    assert world.told == [(7, first)]
+    world.readings.run_next()
+    assert world.told == [(7, first), (8, second)]
+    # Asking for the list tells nobody again.
+    assert world.status(first, 7) == "done"
+    assert world.readings.run_next() is False
+    assert len(world.told) == 2
+
+
+@pytest.mark.parametrize(
+    "answer", [[], ModelUnavailableError("Ollama does not answer"), RuntimeError("x")]
+)
+def test_an_empty_list_and_a_failed_reading_tell_nobody(answer: Any) -> None:
+    world = World(answer=answer)
+    world.sent()
+
+    assert world.readings.run_next() is True
+
+    assert world.told == []
+
+
+def test_a_reading_the_model_was_never_asked_tells_nobody() -> None:
+    world = World()
+    world.routes_busy = True
+    reading_id = world.sent()
+    world.readings.run_next()
+    assert world.status(reading_id) == "failed"
+    assert world.told == []
+
+    short = World()
+    short.available = MIN_AVAILABLE_BYTES - 1
+    reading_id = short.sent()
+    short.readings.run_next()
+    assert short.status(reading_id) == "failed"
+    assert short.told == []
+
+
+def test_a_telling_that_fails_leaves_the_reading_done(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    world = World()
+
+    def broken(user_id: int, reading_id: str) -> None:
+        raise RuntimeError("cooked pasta")
+
+    world.readings.ready = broken
+    reading_id = world.sent()
+    with caplog.at_level(logging.INFO, logger="shaperoute_api.food_photos"):
+        assert world.readings.run_next() is True
+
+    assert world.status(reading_id) == "done"
+    assert "was not told (RuntimeError)" in caplog.text
+    # The type of the error only: never its words, which may carry anything.
+    assert "pasta" not in caplog.text
+
+
+class Told:
+    """A pusher that keeps what it is asked to notify."""
+
+    def __init__(self) -> None:
+        self.events: list[PushEvent] = []
+
+    def notify(self, event: PushEvent) -> None:
+        self.events.append(event)
+
+
+def test_the_api_tells_with_a_push_to_the_account_s_own_phones() -> None:
+    app = FastAPI()
+    app.state.pusher = Told()
+    readings = FoodPhotoReadings(Model(PASTA), worker=False)
+    install_food_photos(app, readings=readings)
+
+    reading_id = readings.submit(5, jpeg()).id
+    readings.run_next()
+
+    # The account is both who "acted" and who is told; the reading's id
+    # tells this list from the next one of the same day.
+    assert app.state.pusher.events == [
+        PushEvent("food_list_ready", 5, 5, key=reading_id)
+    ]
+
+
+def test_readings_given_their_own_telling_keep_it() -> None:
+    app = FastAPI()
+    app.state.pusher = Told()
+    told: list[int] = []
+    readings = FoodPhotoReadings(
+        Model(PASTA), worker=False, ready=lambda user_id, _: told.append(user_id)
+    )
+    install_food_photos(app, readings=readings)
+
+    readings.submit(5, jpeg())
+    readings.run_next()
+
+    assert told == [5]
+    assert app.state.pusher.events == []
+
+
+def test_without_a_pusher_a_list_is_ready_and_nobody_is_told() -> None:
+    app = FastAPI()
+    tell = list_ready_push(app)
+
+    tell(5, "a-reading")  # No pusher on the app: nothing, and no error.
+
+    app.state.pusher = None
+    tell(5, "a-reading")
 
 
 # --- How long a reading is kept ----------------------------------------------

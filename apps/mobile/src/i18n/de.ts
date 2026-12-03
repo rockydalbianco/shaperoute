@@ -4522,4 +4522,9 @@ export const DE: Table = {
     "Keine Fotos: Ein Tag behält sie nur mit einem Beitrag, den andere sehen können.",
   "Photo {n} of {count}": "Foto {n} von {count}",
   "Your days could not load.": "Deine Tage konnten nicht geladen werden.",
+
+  // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
+  // approved 2026-12-04)
+  "Near {place}": "In der Nähe von {place}",
+  "No ski resort near {place}.": "Kein Skigebiet in der Nähe von {place}.",
 };

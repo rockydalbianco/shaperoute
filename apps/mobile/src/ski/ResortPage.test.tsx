@@ -82,3 +82,14 @@ test("a resort with little known shows what there is", async () => {
   expect(screen.queryByTestId("resort-website")).toBeNull();
   expect(await screen.findByTestId("resort-weather")).toBeOnTheScreen();
 });
+
+test("beside the name, its icon from MuW's server; without one, MuW's sign", async () => {
+  const { rerender } = await render(page(FULL));
+  expect(screen.getByTestId(`resort-icon-${FULL.id}`).props.source.uri).toBe(
+    `${API}${FULL.icon_url}`,
+  );
+  await rerender(page(BARE));
+  expect(
+    screen.getByTestId(`resort-sign-${BARE.id}`, { includeHiddenElements: true }),
+  ).toBeTruthy();
+});

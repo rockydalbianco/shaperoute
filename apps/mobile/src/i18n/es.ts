@@ -4501,4 +4501,9 @@ export const ES: Table = {
     "Sin fotos: una jornada solo las guarda con una publicación que otros pueden ver.",
   "Photo {n} of {count}": "Foto {n} de {count}",
   "Your days could not load.": "Tus jornadas no se han podido cargar.",
+
+  // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
+  // approved 2026-12-04)
+  "Near {place}": "Cerca de {place}",
+  "No ski resort near {place}.": "No hay estaciones de esquí cerca de {place}.",
 };

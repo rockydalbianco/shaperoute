@@ -4061,6 +4061,13 @@ export const DE: Table = {
   "Delete {name}? Its members, requests and invites go with it. This can't be undone.":
     "{name} löschen? Mitglieder, Anfragen und Einladungen werden mit gelöscht. Das lässt sich nicht rückgängig machen.",
   "Leave {name}?": "{name} verlassen?",
+  "See all activity": "Alle Aktivitäten ansehen",
+  "Before you leave, make another member the admin.":
+    "Bevor du gehst, mach ein anderes Mitglied zum Admin.",
+  "Choose admin": "Admin wählen",
+  "You're the only member: leaving deletes {name}. This can't be undone.":
+    "Du bist das einzige Mitglied: Wenn du gehst, wird {name} gelöscht. Das lässt sich nicht rückgängig machen.",
+  "Leave and delete": "Verlassen und löschen",
   Groups: "Gruppen",
   "Withdraw the request": "Anfrage zurückziehen",
   "Accept invite": "Einladung annehmen",

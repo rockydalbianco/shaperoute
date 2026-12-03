@@ -6,6 +6,8 @@ import { swimPaceLabel } from "../navigation/swim";
 import { findProfile } from "../sports";
 import { MIN_PACE_M, paceLabel, runDistanceLabel } from "../units/format";
 import { speedIn, speedUnit } from "../units/runFormat";
+import { inKnots, inNauticalMiles, isWaterSport } from "../water/waterSport";
+import { averageKnotsLabel, nauticalMilesLabel } from "../water/waterUnits";
 
 /**
  * A run of «My activities» in words (TASK-172): when it began, where, what
@@ -100,7 +102,10 @@ export function runFacts(run: {
 }): string {
   const ms = run.duration_s * 1000;
   return [
-    runDistanceLabel(run.distance_m),
+    // A boat's in nautical miles (TASK-533 part B).
+    inNauticalMiles(run.activity)
+      ? nauticalMilesLabel(run.distance_m)
+      : runDistanceLabel(run.distance_m),
     clockLabel(ms),
     sportPaceLabel(run.activity, run.distance_m, ms),
   ]
@@ -111,13 +116,18 @@ export function runFacts(run: {
 /** The pace of `metres` in `ms` as the sport writes it (src/sports): per
  * 500 m on the water, per 100 m swimming, per km otherwise. A flight has
  * its speed instead, "14.8 km/h", as the page of its post (ADR-0340): a
- * pace per km says nothing in the air (TASK-305). */
+ * pace per km says nothing in the air (TASK-305); a surf session too, and
+ * the three moved by the wind theirs in knots, "5.4 kn" (TASK-533 part B). */
 export function sportPaceLabel(
   activity: string | undefined,
   metres: number,
   ms: number,
 ): string | null {
-  if (activity === "paragliding") {
+  if (inKnots(activity)) {
+    // Under sail, on a windsurf, with a kite: knots (TASK-533 part B).
+    return averageKnotsLabel(metres, ms);
+  }
+  if (activity === "paragliding" || isWaterSport(activity)) {
     return metres < MIN_PACE_M || ms <= 0
       ? null
       : `${speedIn(metres, ms).toFixed(1)} ${speedUnit()}`;

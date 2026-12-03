@@ -34,7 +34,9 @@ import { profileOf } from "../sports";
  * TASK-466 and «Start stretching», «Soon» until it is turned on. An outing
  * under sail, on a windsurf, with a kite or on a surfboard («Sailing»,
  * «Windsurf», «Kitesurf», «Surf», TASK-533 part B, ADR-0428) is recorded
- * without a shape, «Soon» until the four are turned on together. */
+ * without a shape, «Soon» until the four are turned on together. A yoga
+ * session («Yoga», TASK-531 part B, ADR-0426) has no route and no GPS, as
+ * a stretching session: «Soon» until its own pages are there. */
 export type Sport =
   | "run"
   | "bike"
@@ -57,7 +59,8 @@ export type Sport =
   | "sail"
   | "windsurf"
   | "kitesurf"
-  | "surf";
+  | "surf"
+  | "yoga";
 
 export type SportOption = {
   id: Sport;
@@ -114,6 +117,7 @@ const ACTIVITY: { readonly [S in Sport]?: RunActivity } = {
   windsurf: "windsurfing",
   kitesurf: "kitesurfing",
   surf: "surfing",
+  yoga: "yoga",
 };
 
 /** A sport of «Settings» as its profile says it (TASK-376 part B3c,
@@ -211,6 +215,12 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // server has part A and its migration 0079 (step 15, 2026-11-21) and the
   // user's «Sì, approvo» to the screens (part C).
   fromProfile("stretch", true),
+  // A yoga session, saved as "yoga" without a track by the stretching's own
+  // endpoint (TASK-531 part B, ADR-0426). «Soon» until the server has part
+  // B1 and its migration 0096, the mode and its pages are in (part B3) and
+  // the user says yes on the screens: turning it on is a small PR of its
+  // own (part B4).
+  fromProfile("yoga", false),
 ];
 
 /** The sports offered only once «Settings» has them ready. */
@@ -406,6 +416,9 @@ export function withoutRouteLabel(sport: Sport): string {
     case "stretch":
       // No route to stretch (TASK-475): the routine chosen on «Draw».
       return t("Start stretching");
+    case "yoga":
+      // No route for a practice (TASK-531): its own pages start it.
+      return t("Start");
     case "paragliding":
       // No shapes in the air yet (TASK-305 parts R): the flight only.
       return t("Record your flight");

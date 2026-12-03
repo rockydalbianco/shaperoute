@@ -42,6 +42,10 @@ import {
 import { Cascade } from "../ui/Cascade";
 import { runDistanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
+import { useOutNotice } from "../water/outNotice";
+import { WaterEnd } from "../water/WaterEnd";
+import { WaterLive } from "../water/WaterLive";
+import { isWaterSport } from "../water/waterSport";
 import { RunCard } from "./RunDashboard";
 import { RunGrid, useRunNumbers } from "./RunPanel";
 import { SkiTourFinishCard } from "./SkiTourFinishCard";
@@ -158,6 +162,9 @@ export function FreeRunCard({
   usePlannedStart();
   // Before the first day of mountaineering, its own (TASK-463 part B).
   useClimbNotice(sport === "alpinism");
+  // Before the first outing under sail or on a board, one for the four
+  // (TASK-533 part B).
+  useOutNotice(isWaterSport(sport));
   const card = (
     <RunCard
       track={track}
@@ -170,7 +177,9 @@ export function FreeRunCard({
   // On the slopes, the resort of the day and its weather over the numbers
   // (TASK-406 part D2); on a ski tour, its phase, its VAM, the metres
   // climbed and the height (TASK-415 part B); in flight, the altitude, the
-  // vario and the highest altitude (TASK-305 part R2).
+  // vario and the highest altitude (TASK-305 part R2); under sail and on a
+  // board, the top speed, a boat's nautical miles, a surf session's waves
+  // (TASK-533 part B).
   return sport === "skiing" ? (
     <View style={styles.skiing}>
       <DayResort />
@@ -184,6 +193,11 @@ export function FreeRunCard({
   ) : isFlight(sport) ? (
     <View style={styles.skiing}>
       <FlightLive track={track} live={running} />
+      {card}
+    </View>
+  ) : isWaterSport(sport) ? (
+    <View style={styles.skiing}>
+      <WaterLive sport={sport} track={track} />
       {card}
     </View>
   ) : (
@@ -212,6 +226,16 @@ export function FreeFinishBanner() {
             ? t("White: on foot. Yellow: in the air.")
             : t("White: where you flew.")}
         </Text>
+      </View>
+    );
+  }
+  if (isWaterSport(activity)) {
+    // An outing under sail or on a board (TASK-533 part B): «outing» for
+    // the four, as everywhere else.
+    return (
+      <View style={styles.banner}>
+        <Text style={styles.title}>{t("Your outing")}</Text>
+        <Text style={styles.message}>{t("White: your track.")}</Text>
       </View>
     );
   }
@@ -249,14 +273,19 @@ type FinishProps = {
 
 /** The end of a run without a route or, on the snow, of the day
  * (TASK-375 part C), or of a ski tour with its phases (TASK-415 part B), or
- * of a flight (TASK-305 part R2), or of a day on snowshoes (TASK-413 C):
- * the sport of «Settings» says which. */
+ * of a flight (TASK-305 part R2), or of a day on snowshoes (TASK-413 C),
+ * or of an outing under sail or on a board (TASK-533 part B): the sport of
+ * «Settings» says which. */
 export function FreeFinishCard(props: FinishProps) {
   const activity = runActivityOf(useSport());
   return activity === "paragliding" ? (
     <FlightFinishCard {...props} activity={activity} />
   ) : activity === "ski_touring" ? (
     <SkiTourFinishCard {...props} activity={activity} />
+  ) : isWaterSport(activity) ? (
+    // Before the days on the snow: `isOnSnow` is every sport recorded
+    // without a shape, these four too.
+    <WaterEnd {...props} activity={activity} />
   ) : isOnSnow(activity) || activity === "snowshoeing" ? (
     // A day on snowshoes ends as a day of cross-country (TASK-413 part C).
     <SnowFinishCard {...props} activity={activity} />

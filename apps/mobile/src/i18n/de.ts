@@ -4396,4 +4396,21 @@ export const DE: Table = {
   Windsurf: "Windsurfen",
   Kitesurf: "Kitesurfen",
   Surf: "Surfen",
+
+  // src/water/WaterLive.tsx, WaterEnd.tsx, outNotice.ts (TASK-533 part B, proposed to the user on 2026-12-03)
+  Waves: "Wellen",
+  "Longest wave": "Längste Welle",
+  "Time in the water": "Zeit im Wasser",
+  "Before you go out": "Bevor du rausgehst",
+  "Waves are counted from your GPS track: an estimate. Keep your phone on you, in a waterproof case.":
+    "Die Wellen werden aus deinem GPS-Track gezählt: eine Schätzung. Trag dein Handy bei dir, in einer wasserdichten Hülle.",
+  "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
+    "MuW zeichnet deine Tour auf und zeigt den vorhergesagten Wind: Es sagt dir nicht, ob du rausgehen sollst. Geh mit deiner Ausrüstung, deinem Können und deinem Urteil, und prüfe die Bedingungen vor dem Start.",
+
+  // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
+  "Your outing": "Deine Tour",
+  "White: your track.": "Weiß: deine Spur.",
+
+  // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)
+  Yoga: "Yoga",
 };

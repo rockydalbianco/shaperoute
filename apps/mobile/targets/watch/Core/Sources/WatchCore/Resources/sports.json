@@ -242,6 +242,17 @@
       "guided": false,
       "gps": false,
       "onWatch": false
+    },
+    {
+      "activity": "yoga",
+      "name": "Yoga",
+      "emoji": "🙏",
+      "appleWorkout": 57,
+      "pace": "km",
+      "onWater": false,
+      "guided": false,
+      "gps": false,
+      "onWatch": false
     }
   ]
 }

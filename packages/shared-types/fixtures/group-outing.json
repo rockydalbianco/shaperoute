@@ -45,5 +45,6 @@
       "photo": null
     }
   ],
-  "next": null
+  "next": null,
+  "may_cancel": false
 }

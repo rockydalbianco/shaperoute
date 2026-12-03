@@ -31,3 +31,10 @@ test("a hidden shape already chosen stays in sight, after the others", () => {
   expect(proposedWith("heart")).toBe(PROPOSED_SHAPES);
   expect(proposedWith("fox_head")).toEqual([...PROPOSED_SHAPES, "fox_head"]);
 });
+
+test("a sport's own shapes get a hidden one chosen only when they lack it", () => {
+  const four = ["heart", "circle", "star", "moon"] as const;
+  expect(proposedWith("heart", four)).toBe(four);
+  expect(proposedWith("bell", four)).toEqual([...four, "bell"]);
+  expect(proposedWith("bell", SHAPES)).toBe(SHAPES);
+});

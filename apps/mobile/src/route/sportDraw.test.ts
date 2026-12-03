@@ -5,6 +5,7 @@
  */
 import { ACTIVITIES, SHAPES } from "@shaperoute/shared-types";
 
+import { HIDDEN_SHAPES, PROPOSED_SHAPES } from "./proposedShapes";
 import { drawKindOf, drawsByHand, figuresOf, shapeOfSport } from "./sportDraw";
 
 test("on the water and swimming, as before the profiles said it", () => {
@@ -50,12 +51,12 @@ test("under a wheelchair route: its four shapes, no picture, no drawing by hand"
 
 test("under the other routes as before: every shape, pictures but on the water", () => {
   expect(figuresOf("running")).toEqual({
-    shapes: SHAPES,
+    shapes: PROPOSED_SHAPES,
     pictures: true,
     editDrawing: true,
   });
   expect(figuresOf("paddling")).toEqual({
-    shapes: SHAPES,
+    shapes: PROPOSED_SHAPES,
     pictures: false,
     editDrawing: true,
   });
@@ -67,7 +68,7 @@ test("under a snowshoe route: every shape, no picture, no drawing by hand (TASK-
   // The engine places only a shape of the catalogue on the snow, and
   // refuses a drawing (ON_SNOW_SHAPES_ONLY).
   expect(figuresOf("snowshoeing")).toEqual({
-    shapes: SHAPES,
+    shapes: PROPOSED_SHAPES,
     pictures: false,
     editDrawing: false,
   });
@@ -75,4 +76,13 @@ test("under a snowshoe route: every shape, no picture, no drawing by hand (TASK-
   expect(drawsByHand("paddling")).toBe(true);
   expect(drawsByHand("running")).toBe(true);
   expect(drawsByHand("wheelchair")).toBe(false);
+});
+
+// TASK-551 (ADR-0434): under a route as in «Draw», the shapes the app proposes.
+test("under a route, no shape the app no longer proposes", () => {
+  for (const activity of ACTIVITIES) {
+    for (const shape of HIDDEN_SHAPES) {
+      expect(figuresOf(activity).shapes).not.toContain(shape);
+    }
+  }
 });

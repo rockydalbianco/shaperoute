@@ -21,12 +21,16 @@ export const PROPOSED_SHAPES: readonly Shape[] = SHAPES.filter(
 );
 
 /**
- * The shapes to show when `chosen` is the one in use: the proposed ones,
- * and after them `chosen` itself when it is a hidden one, so that the
- * shape of an old drawing is still in sight.
+ * The shapes to show when `chosen` is the one in use: `shapes` (the
+ * proposed ones unless a sport says its own), and after them `chosen`
+ * itself when it is a hidden one they lack, so that the shape of an old
+ * drawing is still in sight and still marked as chosen.
  */
-export function proposedWith(chosen: Shape | null): readonly Shape[] {
-  return chosen !== null && isHiddenShape(chosen)
-    ? [...PROPOSED_SHAPES, chosen]
-    : PROPOSED_SHAPES;
+export function proposedWith(
+  chosen: Shape | null,
+  shapes: readonly Shape[] = PROPOSED_SHAPES,
+): readonly Shape[] {
+  return chosen !== null && isHiddenShape(chosen) && !shapes.includes(chosen)
+    ? [...shapes, chosen]
+    : shapes;
 }

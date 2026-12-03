@@ -4484,4 +4484,13 @@ export const DE: Table = {
   "Planks, Crow, Camel": "Bretter, Krähe, Kamel",
   "Are you a yoga teacher? Write to us to hold paid online classes in MuW.":
     "Du unterrichtest Yoga? Schreib uns, um bezahlte Online-Stunden in MuW zu geben.",
+
+  // src/groupRuns, src/groups (TASK-537 part C: «Nuova uscita» and «Nuovo gruppo», texts proposed
+  // to the user with the photos)
+  "Still missing: {fields}": "Noch offen: {fields}",
+  "e.g. Riverside loop, 10 km": "z. B. Runde am Fluss, 10 km",
+  "e.g. Lake loop, 60 km": "z. B. Runde um den See, 60 km",
+  "e.g. Across the lake to the beach": "z. B. Über den See bis zum Strand",
+  "e.g. Ski area, slopes or trails": "z. B. Skigebiet, Pisten oder Loipen",
+  "e.g. A hut, a summit, a lake": "z. B. Eine Hütte, ein Gipfel, ein See",
 };

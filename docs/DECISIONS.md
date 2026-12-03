@@ -693,7 +693,8 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   `padel` «Padel» 🎾, sempre doppio, in «In campo»; risultato a set e game,
   a fine partita o game per game; a un tocco ace, doppio fallo, vincente,
   errore; km e mappa all'aperto, km «(stima)» al coperto; parte H, accesa
-  con B, C e D.
+  con B, C e D. Nel padel il ruolo è il lato, destra o sinistra; nel
+  tennis nessun ruolo.
 - **Nomi ed emoji** (scelta dell'utente): «Football» / «Calcio» ⚽ (a 11 e
   a 7, il formato all'avvio), «Five-a-side» / «Calcetto» ⚽, «Basketball» /
   «Basket» 🏀, «Golf» ⛳, nella famiglia nuova «On the field» / «In campo»,

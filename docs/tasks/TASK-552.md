@@ -57,8 +57,10 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    fine partita o game per game; a un tocco ace, doppio fallo, vincente,
    errore; km e mappa del campo all'aperto, km «(stima)» dai passi al
    coperto (scelta 3); una parte loro (H) che si accende insieme alle altre.
-   Il ruolo (lato destro o sinistro nel padel) non era nella proposta: da
-   chiedere.
+   **Il ruolo** («Sì, così», 2026-12-04): nel padel il lato, «destra» o
+   «sinistra», scelto prima della partita e ricordato per la volta dopo,
+   come il ruolo della scelta 6; nel tennis nessun ruolo (basta singolo o
+   doppio). Scartato «nessun ruolo neanche nel padel».
 2. **Nomi, emoji, famiglia** («Sì, così», 2026-12-04): `football`
    «Football» / «Calcio» ⚽ (a 11 e a 7, il formato si sceglie all'avvio
    della partita), `futsal` «Five-a-side» / «Calcetto» ⚽, `basketball`
@@ -114,10 +116,10 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    come mappa di calore (più colore dove si è stati di più); senza campo in
    OSM, due tocchi sugli angoli opposti. Solo all'aperto, con il GPS;
    mostra zone, non singoli passi. Scartata «solo la traccia sulla mappa».
-   Il lato del padel (destro o sinistro) si chiede dopo questa.
 8. **Il golf.** Proposta: scorecard (colpi, putt, fairway, green in
    regolamento) su 9 o 18 buche; buche e par da OpenStreetMap (`golf=hole`)
    dove ci sono; in gioco la distanza dal green (davanti, centro, dietro).
+   *(chiesta il 2026-12-04)*
 9. **La modalità di ogni sport.** Proposta: la barra di ADR-0421 con
    «Matches» al posto di «Uscite» per i tre sport di squadra, «Rounds» per
    il golf.

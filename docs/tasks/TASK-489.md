@@ -663,7 +663,26 @@ chat (`nutrition_food_photo_mock`).
 | In piccolo, sotto i tasti | 10 photos a day. | 10 foto al giorno. | 10 Fotos pro Tag. | 10 fotos al día. | 10 photos par jour. |
 | Senza account (col tasto «Log in» che l'app ha già) | Log in to add food from a photo. | Accedi per aggiungere cibo da una foto. | Melde dich an, um Lebensmittel aus einem Foto hinzuzufügen. | Inicia sesión para añadir alimentos desde una foto. | Connecte-toi pour ajouter des aliments depuis une photo. |
 | Mentre il server legge | Reading your photo… | Leggo la tua foto… | Dein Foto wird gelesen… | Leyendo tu foto… | Lecture de ta photo… |
-| Sotto, in piccolo (**non vale più dopo la misura M1**: testo nuovo da approvare, vedi «Esito di M1») | This can take up to a minute. | Può volerci fino a un minuto. | Das kann bis zu einer Minute dauern. | Puede tardar hasta un minuto. | Cela peut prendre jusqu'à une minute. |
+| Sotto, in piccolo (**non vale più**: al suo posto la prima riga di «L'attesa», qui sotto) | This can take up to a minute. | Può volerci fino a un minuto. | Das kann bis zu einer Minute dauern. | Puede tardar hasta un minuto. | Cela peut prendre jusqu'à une minute. |
+
+#### L'attesa (approvati dall'utente il 2026-12-03, «Sì, approvo», dopo la misura sul server)
+
+La scelta sul modo è «C · Come B, più la notifica» (sezione «M», «Scelta
+dell'utente sull'attesa»). Prova mostrata in chat
+(`food_photo_waiting_three_options`).
+
+| Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|
+| Sotto «Reading your photo…», nella riga del pasto | This usually takes a minute or two. You can keep using MuW: the list will be here when it's ready. | Di solito ci vogliono uno o due minuti. Puoi continuare a usare MuW: la lista ti aspetta qui quando è pronta. | Das dauert meist ein bis zwei Minuten. Du kannst MuW weiter benutzen: Die Liste wartet hier, sobald sie fertig ist. | Suele tardar uno o dos minutos. Puedes seguir usando MuW: la lista te esperará aquí cuando esté lista. | Cela prend en général une à deux minutes. Tu peux continuer à utiliser MuW : la liste t'attendra ici quand elle sera prête. |
+| Riga del pasto, a lettura finita | Your photo has been read. | La tua foto è stata letta. | Dein Foto wurde gelesen. | Tu foto ya está leída. | Ta photo a été lue. |
+| Il suo tasto | Check the list | Controlla la lista | Liste prüfen | Revisar la lista | Vérifier la liste |
+| Riga del pasto, lista scaduta prima di aprirla | This list expired before you opened it. Try again, or search for the food. | Questa lista è scaduta prima che tu la aprissi. Riprova, o cerca il cibo. | Diese Liste ist abgelaufen, bevor du sie geöffnet hast. Versuche es erneut oder suche das Lebensmittel. | Esta lista caducó antes de que la abrieras. Inténtalo de nuevo o busca el alimento. | Cette liste a expiré avant que tu l'ouvres. Réessaie, ou cherche l'aliment. |
+| Notifica a lettura finita (secondo passo, M3c) | Your food list is ready. | La lista dei cibi è pronta. | Deine Lebensmittelliste ist fertig. | Tu lista de alimentos está lista. | Ta liste d'aliments est prête. |
+
+La prima riga resta la stessa anche con la notifica: è vera pure a
+notifiche spente. Durante la lettura non c'è «Cancel»: il server non ha un
+modo di annullare. Per foto non letta, nessun cibo e foto del giorno finite
+valgono i testi di «Quando non va».
 
 #### La lista da correggere
 
@@ -1569,10 +1588,46 @@ M3b schermate, agganci e testi, dopo la scelta dell'utente sull'attesa.
   nel pasto; lo stesso più una notifica, che chiede un cambio al server),
   coi testi in cinque lingue: nota della sessione,
   `TASK-489-M-attesa-proposta.md`.
-- **Non fatto qui** (M3b): il collegamento in `AddFoodSheet`, la riga e la
+- **Non fatto in M3a** (M3b): il collegamento in `AddFoodSheet`, la riga e la
   foto in `DiaryView` e `MealCard`, il nome della foto nel pasto
   (`diary.ts`), il capoverso di «How we calculate», i testi; chi chiede lo
   stato al server e ogni quanto (`FOOD_PHOTO_POLL_MS`, 5 s) si aggancia lì.
+
+**La misura sul server (M2s, 2026-12-03; passo 35b del Coordinatore)**.
+`qwen3-vl:2b` in produzione, tre foto della misura di M1, dati in
+`out/coordinatore/passo35/b/`.
+
+| | 4 thread | 2 thread |
+|---|---|---|
+| Secondi a foto, mediana (massimo) | 63 (70) | 119 (128) |
+| Cibo principale giusto | 2 su 3 | 2 su 3 |
+| Un percorso (cuore, non in cache: 19 s da solo) durante la lettura | non misurato | 20 s |
+
+- **Memoria**: col modello caricato Ollama occupa 3,4 GiB (non i 2,2
+  stimati sul Mac) e al server restano **666 MB** disponibili, senza swap.
+  Il modello non può restare caricato per sempre: proposta tecnica al
+  Coordinatore (modello scaricato poco dopo l'ultima lettura, Ollama primo
+  a cadere se la memoria finisce, una lettura non parte con poca memoria,
+  2 thread, lista tenuta 30 minuti). Non ancora decisa né scritta.
+
+**Scelta dell'utente sull'attesa (2026-12-03, coi numeri davanti; parole
+sue: «C · Come B, più la notifica»)**. Gli è stato detto: 1–2 minuti a
+foto da sola, di più con la fila. Tre modi proposti con la prova in chat:
+A, aspettare sulla scheda; B, continuare a usare MuW; C, come B più una
+notifica.
+
+- **Subito (M3b), il modo B**: scelta la foto la scheda si chiude; nella
+  card del pasto resta una riga con la miniatura e «Reading your photo…»;
+  a lettura finita la riga diventa «Your photo has been read.» col tasto
+  «Check the list», che apre la lista da correggere. Nessun cambio al
+  server.
+- **Dopo (M3c), la notifica** «Your food list is ready.»: chiede un cambio
+  al server (una push a fine lettura) e la sua voce fra le notifiche;
+  lista dei file e ordine dal Coordinatore.
+- **«Sì, approvo»** ai cinque testi nuovi («Testi della parte M»,
+  «L'attesa»).
+- **Limite detto all'utente**: la lista si ritira riaprendo MuW, e il
+  server la tiene per un tempo limitato (oggi 10 minuti, proposti 30).
 
 **Le parti**, una PR per parte, ognuna con la lista dei file al
 Coordinatore prima di partire:
@@ -1582,9 +1637,10 @@ Coordinatore prima di partire:
 | M0 | Questa: le scelte, i testi, la precisazione | documenti |
 | M1 | **Fatta il 2026-12-02** (#1864): la misura sul Mac, i numeri in `AI.md`, la scelta dell'utente «Modello nostro, attesa lunga» | script nuovo, niente server |
 | M2 | **Fatta il 2026-12-02** (#1872): il provider e i due indirizzi dell'API, spenti senza modello | `services/ai`, `services/api`, solo file nuovi più il montaggio |
-| M2s | Ollama e `qwen3-vl:2b` in produzione, tre foto e un percorso insieme: il tempo vero, prima di promettere qualcosa | **passo server col sì dell'utente**, scritto dal Coordinatore |
+| M2s | **Fatta il 2026-12-03** (passo 35b): 63 s a foto a 4 thread, 119 s a 2; memoria stretta col modello caricato | **passo server col sì dell'utente**, scritto dal Coordinatore |
 | M3a | **Fatta il 2026-12-03** (#1878): contratto, abbinamento dei cibi, foto ridotta, foto del pasto e lettura in corso sul telefono, senza schermate, spenta (`FOOD_PHOTO_ON`) | app, solo file nuovi in `nutrition/photo/` |
-| M3b | Le schermate: «Add from a photo» dalla libreria, la lista da correggere, la foto nel diario; prima il testo e il modo d'attesa nuovi, approvati dall'utente dopo M2s | app; foto dal simulatore all'utente |
+| M3b | Le schermate, col modo d'attesa B scelto il 2026-12-03: «Add from a photo» dalla libreria, la riga nel pasto, la lista da correggere, la foto nel diario | app; foto dal simulatore all'utente |
+| M3c | La notifica a lettura finita (scelta «C» dell'utente) | server e app; lista dei file dal Coordinatore |
 | M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
 | M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |
 | M6 | «Take a photo» e il testo del permesso della fotocamera | **build nativa**, insieme a G2 |

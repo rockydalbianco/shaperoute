@@ -1087,6 +1087,21 @@ legge la risposta, senza schermate (`apps/mobile/src/nutrition/photo/`):
 - **I tipi del contratto stanno nell'app**, non in `shared-types`: li usa
   solo questa cartella, e la fixture condivisa resta il riferimento.
 
+**Aggiunta del 2026-12-03: la misura sul server e l'attesa.** Chiude il
+punto 2 («nessun tempo promesso») e il punto 4 (la misura). La misura
+(passo 35b): 63 s a foto a 4 thread, 119 s a 2; un percorso durante una
+lettura a 2 thread passa da 19 a 20 s; col modello caricato restano 666 MB
+di memoria. **Scelta dell'utente**, coi numeri davanti: «C · Come B, più
+la notifica», e «Sì, approvo» ai testi (task file, «L'attesa»). Quindi: la
+lettura continua mentre si usa l'app, la riga sta nel pasto del diario e
+la lista si ritrova lì; il testo dice «di solito uno o due minuti» e non
+promette di più; la notifica a lettura finita è un passo a sé (M3c),
+perché chiede un cambio al server. **Deciso dall'agente su delega**:
+niente «Cancel» durante la lettura (il server non ha un modo di
+annullare); la riga del testo non cambia quando arriverà la notifica. La
+memoria e i freni dopo la misura sono una proposta al Coordinatore, non
+ancora decisa.
+
 ## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
 
 **Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto

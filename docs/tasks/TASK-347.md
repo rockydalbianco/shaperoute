@@ -429,3 +429,52 @@ approvati dall'utente il 2026-11-22):
   «Snapping to roads…», punteggio e avviso fuori strada. Schermate da
   mostrare all'utente prima della PR.
 - **C3**: «Draw route» ancorato. Non serve un passo sul server.
+
+### Parte D — la linea a tocchi e le forme del disegno ancorato: parte 0 (2026-12-04)
+
+Assegnata dal Coordinatore il 2026-11-26 («Avvia D ed E», scelta
+dell'utente), ripresa il 2026-12-04. Con la divisione della proposta C la
+**D** è la linea a tocchi e le forme, la **E** (dopo) foto e strumenti.
+Le parti C1, C2, C3 e C3b sono in `main` (#1398, #1449, #1468, #1491).
+
+**Com'è oggi** (dal codice, `main` 2525cb19):
+
+- la **linea a tocchi** («Line») fa parte del disegno ed è già agganciata,
+  ma come un tratto a mano: `strokes.ts` la liscia (Chaikin) e gli angoli
+  toccati si arrotondano;
+- **forme del catalogo e immagini pronte** sulla mappa vanno `free`: il
+  motore le sposta, gira e ingrandisce; niente fantasma agganciato né
+  punteggio;
+- **più pezzi** (TASK-402) non sono mai ancorati (`handDrawn` vuole un
+  pezzo solo);
+- **«Prova X km»** (punto aperto dalla C3b): il motore ancorato non dà mai
+  `better_distance_m`, quindi sotto un disegno ancorato oggi non compare; se
+  comparisse (da un errore con `suggested_distance_m`), `sizeTo`
+  riscalerebbe il disegno attorno al centro.
+
+Il server accetta già `placement: "anchored"` per una forma per nome
+(`RouteRequest`) e per un contorno (`ImageRouteRequest`): **la D è solo
+app**. Niente motore (niente prova «stessi percorsi»), niente server,
+niente `engine.zip`, niente impronta; testi nuovi non previsti.
+
+**Scelte di prodotto**, una per volta, ognuna con la proposta:
+
+1. **La linea a tocchi fra un tocco e l'altro.** Proposta: le strade più
+   vicine alla linea dritta, con il magnete del disegno a mano, ma senza
+   lisciatura: ogni tocco resta un angolo netto e un punto di passaggio.
+   Alternativa: il percorso più breve su strada fra i tocchi (da
+   pianificatore). *In attesa.*
+2. **Le forme del catalogo sulla mappa.** Proposta: con «Disegna percorso»
+   restano dove e come sono state messe (`anchored`), con fantasma e
+   punteggio; niente aggancio dal vivo mentre si spostano. Alternativa:
+   libere come oggi. *In attesa.*
+3. **Immagini pronte e pezzi.** Proposta: le immagini pronte con le forme,
+   ancorate in D; più pezzi ancorati insieme come un disegno solo; le foto
+   alla E. *In attesa.*
+4. **«Prova X km» sotto un disegno ancorato.** Proposta: mai offerto; la
+   dimensione si decide con due dita e il percorso dice già di quanto è
+   più lungo. *In attesa.*
+
+Dopo le scelte: la lista dei file al Coordinatore prima del codice, le
+schermate all'utente prima della PR (turno di simulatore dal
+Coordinatore).

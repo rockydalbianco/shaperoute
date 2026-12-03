@@ -61,8 +61,9 @@ it("shows the rows of before, in their order", () => {
     },
     // A stretching session (TASK-475 part B), on since part C.
     { id: "stretch", emoji: "🧘", name: "Stretching", ready: true },
-    // A yoga session (TASK-531 part B2), «Soon» until turned on.
-    { id: "yoga", emoji: "🙏", name: "Yoga", ready: false },
+    // A yoga session (TASK-531 part B2), on since part B4, the lotus its
+    // emoji (the user's choice).
+    { id: "yoga", emoji: "🪷", name: "Yoga", ready: true },
   ]);
   // Only the rows that say it carry «Record only».
   expect(

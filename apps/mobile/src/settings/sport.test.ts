@@ -89,7 +89,7 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "Paragliding",
     // On since TASK-475 part C.
     "Stretching",
-    // «Soon» since TASK-531 part B2.
+    // «Soon» since TASK-531 part B2, on since part B4.
     "Yoga",
   ]);
   expect(SPORTS.filter((option) => option.ready).map((option) => option.id)).toEqual([
@@ -113,6 +113,8 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "paragliding",
     // A stretching session, on since TASK-475 part C.
     "stretch",
+    // A yoga session, on since TASK-531 part B4.
+    "yoga",
   ]);
   expect(canChoose("run")).toBe(true);
   expect(canChoose("bike")).toBe(true);

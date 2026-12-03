@@ -21,10 +21,10 @@ const END_RING_STROKE = 7;
  * The colour of the end of `activity` (TASK-523 part G, ADR-0417, the
  * user's «Un colore per sport» of 2026-12-02): the ice blue of the snow
  * for skiing, cross-country, ski touring and snowshoes (part G2); the
- * apricot of «Draw» for the road, on foot, by bike and on open water,
- * where every activity starts. The air has a colour of its own, which
- * comes with its part (G4): until then, none, and what takes it stays
- * neutral.
+ * indigo of the air for a flight (part G4); the apricot of «Draw» for the
+ * road, on foot, by bike and on open water, where every activity starts.
+ * Still `string | undefined`, so that a caller that has no colour for a
+ * sport to come keeps its neutral face.
  */
 export function endColourOf(
   activity: RunActivity | null | undefined,
@@ -35,7 +35,7 @@ export function endColourOf(
   if (ON_SNOW.has(activity)) {
     return color.sport.snow;
   }
-  return activity === "paragliding" ? undefined : color.section.draw;
+  return activity === "paragliding" ? color.sport.air : color.section.draw;
 }
 
 /** The snow: skiing, cross-country, ski touring, snowshoes. Not `isOnSnow`,

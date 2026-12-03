@@ -7,6 +7,7 @@ import { t, tLater } from "../i18n";
 import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { loadGear, loadSnow, saveGear, saveSnow } from "./skiDayStore";
 import { SnowBurst } from "./SnowBurst";
+import { SnowSign } from "./SnowSign";
 import { glassRaise } from "../ui/glassRaise";
 import { useGlassMode } from "../ui/useGlassMode";
 
@@ -24,9 +25,11 @@ export const SNOW_LABELS: Readonly<Record<SnowType, string>> = {
  * snow?», one of five or none, and «Your gear», free text remembered for
  * the next day (the user's choices, questions 2 and 3). Kept on the phone as
  * they change; «Save» sends them with the day. With `colour` (TASK-523 part
- * G2) the snow chosen is filled with the sport's colour and plays its own
- * little animation as it is chosen (`SnowBurst`, the user's «Una per neve»,
- * 2026-12-03); without it, as before (the snow of a day, of a resort).
+ * G2) each snow has its sign beside its word (`SnowSign`, the user's «Un
+ * segno in ogni neve»), the snow chosen is filled with the sport's colour,
+ * and as it is chosen its sign moves and its own little animation plays
+ * around it (`SnowBurst`, the user's «Una per neve», 2026-12-03); without
+ * it, as before (the snow of a day, of a resort).
  */
 export function DayChoices({ colour }: { colour?: string } = {}) {
   // The chip stands out of the glass (TASK-469 A7c).
@@ -49,6 +52,7 @@ export function DayChoices({ colour }: { colour?: string } = {}) {
               style={[
                 styles.chip,
                 chipRaise,
+                colour !== undefined && styles.chipWithSign,
                 chosen &&
                   (colour === undefined
                     ? styles.chosen
@@ -66,6 +70,14 @@ export function DayChoices({ colour }: { colour?: string } = {}) {
               accessibilityState={{ selected: chosen }}
               testID={`snow-${type}`}
             >
+              {colour !== undefined && (
+                <SnowSign
+                  key={chosen ? chosenTimes : 0}
+                  snow={type}
+                  tint={chosen ? color.background : color.text}
+                  moving={chosen && chosenTimes > 0}
+                />
+              )}
               <Text
                 style={[
                   styles.chipText,
@@ -122,6 +134,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: color.borderStrong,
+  },
+  // The sign beside the word (TASK-523 part G2).
+  chipWithSign: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
   },
   chosen: {
     borderColor: color.text,

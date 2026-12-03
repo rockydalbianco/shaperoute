@@ -109,3 +109,24 @@ test("without a colour, no animation", async () => {
     screen.queryByTestId(/^snow-burst-/, { includeHiddenElements: true }),
   ).toBeNull();
 });
+
+test("with a colour, each snow has its sign, the chosen one in the page's colour", async () => {
+  await render(<DayChoices colour={color.sport.snow} />);
+  const hidden = { includeHiddenElements: true };
+  for (const name of ["powder", "groomed", "icy", "spring", "heavy"]) {
+    expect(screen.getByTestId(`snow-sign-${name}`, hidden)).toHaveStyle({
+      tintColor: color.text,
+    });
+  }
+  await fireEvent.press(screen.getByTestId("snow-icy"));
+  expect(screen.getByTestId("snow-sign-icy", hidden)).toHaveStyle({
+    tintColor: color.background,
+  });
+});
+
+test("without a colour, no signs", async () => {
+  await render(<DayChoices />);
+  expect(
+    screen.queryByTestId(/^snow-sign-/, { includeHiddenElements: true }),
+  ).toBeNull();
+});

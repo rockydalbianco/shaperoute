@@ -5,7 +5,7 @@ import { Animated, Easing, StyleSheet, View } from "react-native";
 import { useReduceMotion } from "../ui/useReduceMotion";
 
 /** How long the snow plays, once, as it is chosen. */
-export const SNOW_BURST_MS = 900;
+export const SNOW_BURST_MS = 1100;
 
 /** A particle of the snow: where it goes from the middle of the chip, in
  * points, how big it is and its shape. */
@@ -29,80 +29,68 @@ type Particle = {
   falls?: boolean;
 };
 
+/** A glint: a cross of two bars at (x, y), `size` long, turning as it shines. */
+function glint(x: number, y: number, size: number): Particle[] {
+  const bar = {
+    fromX: x,
+    fromY: y,
+    toX: x,
+    toY: y,
+    round: false,
+    turn: 90,
+    pulse: true,
+  };
+  return [
+    { ...bar, w: size, h: 3 },
+    { ...bar, w: 3, h: size },
+  ];
+}
+
 /**
- * Each snow its own (the user's «Una per neve», 2026-12-03): powder a puff
- * of flakes up and out; groomed the lines of the groomer sliding by under
- * it; icy a glint at its corner; spring a drop falling; heavy clumps
- * falling, heavier. In points from the middle of the chip.
+ * Each snow its own (the user's «Una per neve», 2026-12-03, and «Animazioni
+ * più grandi»): powder a puff of flakes up and out; groomed the lines of the
+ * groomer sliding by under it; icy glints at its corners; spring drops
+ * falling; heavy clumps falling, heavier. In points from the middle of the
+ * chip, which is about 44 high.
  */
 export const SNOW_PARTICLES: Readonly<Record<SnowType, readonly Particle[]>> = {
   powder: [
-    { fromX: 0, fromY: -6, toX: -34, toY: -30, w: 5, h: 5, round: true },
-    { fromX: 0, fromY: -6, toX: -16, toY: -40, w: 4, h: 4, round: true },
-    { fromX: 0, fromY: -6, toX: 4, toY: -46, w: 6, h: 6, round: true },
-    { fromX: 0, fromY: -6, toX: 22, toY: -38, w: 4, h: 4, round: true },
-    { fromX: 0, fromY: -6, toX: 38, toY: -26, w: 5, h: 5, round: true },
-    { fromX: 0, fromY: -6, toX: -26, toY: -14, w: 3, h: 3, round: true },
-    { fromX: 0, fromY: -6, toX: 30, toY: -12, w: 3, h: 3, round: true },
+    { fromX: 0, fromY: -10, toX: -62, toY: -48, w: 9, h: 9, round: true },
+    { fromX: 0, fromY: -10, toX: -40, toY: -66, w: 7, h: 7, round: true },
+    { fromX: 0, fromY: -10, toX: -14, toY: -78, w: 10, h: 10, round: true },
+    { fromX: 0, fromY: -10, toX: 12, toY: -72, w: 6, h: 6, round: true },
+    { fromX: 0, fromY: -10, toX: 36, toY: -68, w: 9, h: 9, round: true },
+    { fromX: 0, fromY: -10, toX: 60, toY: -50, w: 7, h: 7, round: true },
+    { fromX: 0, fromY: -10, toX: -52, toY: -24, w: 6, h: 6, round: true },
+    { fromX: 0, fromY: -10, toX: 54, toY: -22, w: 6, h: 6, round: true },
+    { fromX: 0, fromY: -10, toX: -24, toY: -44, w: 5, h: 5, round: true },
+    { fromX: 0, fromY: -10, toX: 26, toY: -42, w: 5, h: 5, round: true },
   ],
   groomed: [
-    { fromX: -30, fromY: 26, toX: 26, toY: 26, w: 18, h: 2, round: false },
-    { fromX: -38, fromY: 31, toX: 18, toY: 31, w: 18, h: 2, round: false },
-    { fromX: -46, fromY: 36, toX: 10, toY: 36, w: 18, h: 2, round: false },
+    { fromX: -48, fromY: 30, toX: 34, toY: 30, w: 32, h: 3, round: false },
+    { fromX: -58, fromY: 37, toX: 24, toY: 37, w: 32, h: 3, round: false },
+    { fromX: -68, fromY: 44, toX: 14, toY: 44, w: 32, h: 3, round: false },
+    { fromX: -78, fromY: 51, toX: 4, toY: 51, w: 32, h: 3, round: false },
   ],
-  icy: [
-    {
-      fromX: 26,
-      fromY: -20,
-      toX: 26,
-      toY: -20,
-      w: 14,
-      h: 2,
-      round: false,
-      turn: 90,
-      pulse: true,
-    },
-    {
-      fromX: 26,
-      fromY: -20,
-      toX: 26,
-      toY: -20,
-      w: 2,
-      h: 14,
-      round: false,
-      turn: 90,
-      pulse: true,
-    },
-    {
-      fromX: -24,
-      fromY: -18,
-      toX: -24,
-      toY: -18,
-      w: 8,
-      h: 2,
-      round: false,
-      turn: 90,
-      pulse: true,
-    },
-    {
-      fromX: -24,
-      fromY: -18,
-      toX: -24,
-      toY: -18,
-      w: 2,
-      h: 8,
-      round: false,
-      turn: 90,
-      pulse: true,
-    },
-  ],
+  icy: [...glint(34, -24, 26), ...glint(-32, -22, 16), ...glint(30, 24, 14)],
   spring: [
-    { fromX: 0, fromY: 20, toX: 0, toY: 44, w: 6, h: 8, round: true, falls: true },
+    { fromX: -8, fromY: 24, toX: -8, toY: 74, w: 10, h: 13, round: true, falls: true },
+    { fromX: 12, fromY: 24, toX: 12, toY: 60, w: 7, h: 9, round: true, falls: true },
   ],
   heavy: [
-    { fromX: -14, fromY: 20, toX: -18, toY: 50, w: 9, h: 8, round: true, falls: true },
-    { fromX: 4, fromY: 20, toX: 6, toY: 56, w: 11, h: 10, round: true, falls: true },
-    { fromX: 18, fromY: 20, toX: 22, toY: 46, w: 7, h: 7, round: true, falls: true },
+    {
+      fromX: -22,
+      fromY: 22,
+      toX: -30,
+      toY: 78,
+      w: 15,
+      h: 13,
+      round: true,
+      falls: true,
+    },
+    { fromX: 0, fromY: 22, toX: 2, toY: 88, w: 18, h: 16, round: true, falls: true },
+    { fromX: 22, fromY: 22, toX: 30, toY: 72, w: 13, h: 12, round: true, falls: true },
+    { fromX: 10, fromY: 22, toX: 16, toY: 62, w: 9, h: 9, round: true, falls: true },
   ],
 };
 

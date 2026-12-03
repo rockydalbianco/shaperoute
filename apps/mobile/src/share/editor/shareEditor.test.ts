@@ -18,6 +18,16 @@ describe("the share editor's formats and tools (TASK-529)", () => {
     expect(formatsOf({ tileOnly: true, trackPhoto: true })).toEqual([]);
   });
 
+  it("offers only the photo and the sticker on another member's post (part B4)", () => {
+    expect(formatsOf({ tileOnly: false, trackPhoto: true, trackOnly: true })).toEqual([
+      "photo",
+      "sticker",
+    ]);
+    expect(formatsOf({ tileOnly: false, trackPhoto: false, trackOnly: true })).toEqual(
+      [],
+    );
+  });
+
   it("gives each format its tools, in the row's order", () => {
     expect(toolsOf("poster")).toEqual(["colour", "line", "numbers", "title", "emoji"]);
     // The video's choices of «Edit video» as panels since part B3.

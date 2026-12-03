@@ -26,12 +26,22 @@ type Can = {
   tileOnly: boolean;
   /** Whether the runner's photo with the track can be made (TASK-525). */
   trackPhoto: boolean;
+  /** Another member's post: only the photo and the sticker (part B4,
+   * TASK-355: no poster nor video of another's drawing). */
+  trackOnly?: boolean;
 };
 
 /** The formats the page offers, in the segments' order; none for a tile. */
-export function formatsOf({ tileOnly, trackPhoto }: Can): ShareFormat[] {
+export function formatsOf({
+  tileOnly,
+  trackPhoto,
+  trackOnly = false,
+}: Can): ShareFormat[] {
   if (tileOnly) {
     return [];
+  }
+  if (trackOnly) {
+    return trackPhoto ? ["photo", "sticker"] : [];
   }
   return trackPhoto ? ["poster", "photo", "sticker", "video"] : ["poster", "video"];
 }

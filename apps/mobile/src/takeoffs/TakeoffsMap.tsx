@@ -40,7 +40,8 @@ import {
 /**
  * The map of takeoffs (TASK-493 part C, ADR-0400), over the whole screen:
  * the takeoffs and landings of OpenStreetMap in the box the map shows,
- * asked again each time it stops; a tap opens the site's card
+ * asked again once it has stopped for BOX_WAIT_MS (TASK-544, ADR-0430);
+ * a tap opens the site's card
  * (TakeoffSheet). Wider than the server reads, it asks to zoom in. It
  * starts where the phone last was, when the app may already read the
  * place; it never asks for it.
@@ -48,6 +49,9 @@ import {
 
 /** The card of a site takes at most this share of the screen. */
 export const SHEET_SHARE = 0.6;
+/** How long the map stays still before its box is asked: a drag in
+ * jerks sends many boxes, and only the last one counts. */
+export const BOX_WAIT_MS = 300;
 /** Where to add a missing takeoff. */
 export const OSM_EDIT_URL = "https://www.openstreetmap.org/";
 
@@ -125,6 +129,7 @@ function TakeoffsPage({
   const [notice, setNotice] = useState<Notice>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const asked = useRef(0);
+  const waiting = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const call = (script: string) =>
     view.current?.injectJavaScript(`if (window.takeoffs) { ${script} } true;`);
@@ -144,6 +149,16 @@ function TakeoffsPage({
       alive = false;
     };
   }, [ready]);
+
+  // No box asked after the page has closed.
+  useEffect(
+    () => () => {
+      if (waiting.current !== null) {
+        clearTimeout(waiting.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (ready) {
@@ -192,7 +207,14 @@ function TakeoffsPage({
           if (message.type === "ready") {
             setReady(true);
           } else if (message.type === "box") {
-            void show(message);
+            // A new box while waiting replaces the one before.
+            if (waiting.current !== null) {
+              clearTimeout(waiting.current);
+            }
+            waiting.current = setTimeout(() => {
+              waiting.current = null;
+              void show(message);
+            }, BOX_WAIT_MS);
           } else if (message.type === "site") {
             setChosen(message.id);
           }

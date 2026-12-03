@@ -4349,10 +4349,28 @@ del 2026-11-10).
   somme dei loro tratti (`ski-season.json`): `days`, `days_with_parts`,
   `skied_m` e `vertical_m` delle discese, `descents`, `lifts`, `top_mps`,
   `moving_s`. Una giornata senza tratti conta solo in `days`. `422` se `to`
-  viene prima di `from`, o per più di 400 giorni.
-- **Il codice:** `ski_day_parts.py`, `ski_days.py`, `ski_season.py`; tipi
-  in `packages/shared-types/src/skiDays.ts` (`SkiDayPart`,
-  `SkiDayWithParts`) e `skiSeason.ts`.
+  viene prima di `from`, o per più di 400 giorni. Da TASK-549 parte A
+  (ADR-0433) anche `resorts`, le stazioni delle giornate per la mappa «dove
+  hai sciato»: `id`, `name`, `lat`, `lon` del centro, `days` e `vertical_m`
+  (dalle giornate coi tratti), prima quella con più giornate, poi con più
+  metri in discesa, poi per nome. Una giornata senza stazione conta nelle
+  somme e in nessuna stazione. Un'app di prima legge oltre.
+- **`GET /me/ski-days?from=YYYY-MM-DD&to=YYYY-MM-DD`**, con il token
+  (TASK-549 parte A): le proprie giornate di sci iniziate fra i due giorni,
+  la più recente prima, pubblicate o no, al più 400
+  (`ski-season-days.json`). Ognuna con `key`, `started_at`, `distance_m`,
+  `duration_s`, `place`, `resort` (`id`, `name`) e `snow` (null quando non
+  scelti), `has_parts` e le somme dei suoi tratti (`vertical_m`, `skied_m`,
+  `descents`, `lifts`, `top_mps`, `moving_s`: 0 e null senza tratti), e
+  `post`: null senza post, altrimenti `id`, `visibility` (`only_me`: non
+  pubblicata), le prime 3 foto nell'ordine del post (`photos`, come quelle
+  di un disegno) e `photo_count`. Le foto il server le tiene solo mentre
+  altri vedono il post: una giornata che vede solo chi l'ha fatta non ne
+  ha. Stessi `401` e `422` della stagione.
+- **Il codice:** `ski_day_parts.py`, `ski_days.py`, `ski_season.py`,
+  `ski_season_days.py`; tipi in `packages/shared-types/src/skiDays.ts`
+  (`SkiDayPart`, `SkiDayWithParts`) e `skiSeason.ts` (`SkiSeason`,
+  `SkiSeasonResort`, `SkiSeasonDays`).
 
 ### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
 
@@ -4463,10 +4481,34 @@ identificativo della lettura, esito, **numero** di cibi, secondi di lettura
 e di fila. Mai la foto, i nomi dei cibi o l'account; di un errore
 imprevisto solo il tipo.
 
+**La notifica «Your food list is ready.»** (parte M3c, scelte dell'utente
+del 2026-12-03). Una lettura dura minuti: quando finisce `done` **con
+almeno un cibo**, l'API manda una push ai telefoni dell'account che ha
+mandato la foto, tipo `food_list_ready`.
+
+- **Solo push, mai nella campanella** (`notification_list.BELL_KINDS` non
+  la contiene) e mai nell'email delle notizie: la lista vive mezz'ora, una
+  riga che resta porterebbe a un `404`.
+- **Niente notifica** per una lista vuota (nella foto non c'è cibo) né per
+  una lettura `failed`: l'app lo dice quando si riapre il diario.
+- Il testo è fisso nelle cinque lingue («Your food list is ready.», «La
+  lista dei cibi è pronta.») e **non nomina mai i cibi**; `data` è solo
+  `{"kind": "food_list_ready"}`, senza l'`id` della lettura: quello che va
+  al telefono passa dai server di Expo, Apple e Google.
+- Segue l'interruttore «Push notifications» come ogni altra push; è in
+  `OWN_KINDS` (chi riceve è anche chi «ha agito»). La chiave dell'evento è
+  l'`id` della lettura: una lista, una push, anche con più foto nello
+  stesso giorno.
+- Se la push non parte (nessun telefono, Expo giù, un errore qualsiasi) la
+  lettura resta `done`; nel log solo il tipo dell'errore.
+- Nell'app la push toccata chiede «Nutrition» (`nutritionDoor.ts`): la
+  lista è nel diario del giorno, accanto alla sua foto.
+
 **Il codice:** `food_photos.py` (indirizzi, fila, freni, tipi: non in
-`schemas.py`), `shaperoute_ai/food_photo.py` (la domanda al modello e il
-controllo della risposta). Fuori da qui: l'app (M3), privacy e termini
-(M4), l'accensione (M5).
+`schemas.py`; `list_ready_push` per la notifica), `push.py` (il tipo e i
+testi), `shaperoute_ai/food_photo.py` (la domanda al modello e il
+controllo della risposta). Fuori da qui: privacy e termini (M4),
+l'accensione (M5).
 
 ### Flying sites (TASK-493 parte A, ADR-0400)
 

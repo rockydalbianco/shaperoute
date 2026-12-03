@@ -14,7 +14,9 @@ file al Coordinatore); il codice nell'ordine che dà il Coordinatore: F1
 (Explore, #1834) approvata dall'utente sulle foto, la unisce il
 Coordinatore; poi F2, F3a, F3b. Parte G
 (fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
-tavole e i colori per sport approvati, lista dei file al Coordinatore).
+tavole e i colori per sport approvati, lista dei file al Coordinatore); G3
+(vasca, #1879) in attesa delle foto e del sì dell'utente, si unisce dopo
+G2 (#1876).
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
@@ -439,8 +441,25 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
   - **G2**, neve (dopo G0): `SnowFinishCard.tsx` (anello «Skied»),
     `SkiTourFinishCard.tsx` (anello «Time up»), `skimode/SkiDaySections.tsx`,
     `ski/DayChoices.tsx` (colore facoltativo), i18n della parola nuova.
-  - **G3**, vasca (dopo G0): `PoolSwimEnd.tsx`, `PoolHeartLines.tsx` (le
-    barre; senza colore com'è, per la palestra), `PoolSwimScreen.tsx`.
+  - **G3**, vasca (turchese, `sport.pool`, #1879): `PoolSwimEnd.tsx` (il
+    segno della vasca in un `EndSquare` turchese accanto a «Pool swim ·
+    25 m»; − vasche + in un `HeroCard`, il numero grande come le altre
+    fini, il bordo rosso solo se non valido; Distance, Time, Pace /100 m,
+    Calories in riquadri col velo, due per riga: il riquadro «Lengths»
+    esce, il numero è nel riquadro in alto; `HealthRunEnd` e `SleepRunEnd`
+    ricevono il colore; «Save» resta giallo), `PoolHeartLines.tsx`
+    (`colour` facoltativo: la frequenza in una card col cuore nel
+    quadratino, ogni zona nome e tempo su una riga e sotto la barra del
+    suo tempo, la più lunga a tutta larghezza, che cresce sulla molla
+    `smooth` e sta ferma con «Riduci movimento»; ai lettori di schermo la
+    riga di prima, «Zone 3 Tempo · 12:05»; senza colore, la palestra, com'è
+    oggi), `PoolSwimScreen.tsx` (cronometro, vasche e calorie in un
+    `HeroCard` turchese; «Pause» e «Stop» come prima); test nuovo
+    `PoolHeartLines.test.tsx`, `PoolHeart.test.tsx` e
+    `PoolSwimHost.test.tsx` adeguati. Scostamento dallo schizzo, deciso
+    dall'agente: nome e tempo della zona sopra la barra (come `MacroBars`)
+    invece di nome | barra | tempo in fila, perché i nomi lunghi in
+    italiano e tedesco non si taglino.
   - **G4**, volo (dopo G0): `FlightFinishCard.tsx` (anello «In the air»
     in gara; dopo 479 F3c se la tocca), `FlightPage.tsx`,
     `ReadyToFly.tsx`, `FlightsMonth.tsx` (giorni volati indaco),

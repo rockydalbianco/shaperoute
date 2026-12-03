@@ -2451,7 +2451,8 @@ telefono dell'account: con un percorso o senza.
   post quando c'è, e sotto giorno, ora, luogo e disegno; senza titolo, in
   testa giorno e ora e sotto luogo e disegno. Poi km, tempo e passo, la
   legenda («Yellow: the route. White: what you ran.») e una riga con
-  **«Share»** e **«Edit post»**. In alto a destra **«…»** («More» per il
+  **«Share»** e **«Post to Feed»** («Edit post» quando altri vedono già la
+  corsa; TASK-546, ADR-0431). In alto a destra **«…»** («More» per il
   lettore di schermo): un foglietto dal basso con «Send to a friend»,
   Strava, «Delete» e «Cancel». «←» torna all'elenco: «Back to the list»
   sulla scheda della corsa non c'è più. Niente cuore e niente «Start»: è
@@ -2466,14 +2467,18 @@ telefono dell'account: con un percorso o senza.
   again when you are online.»). Un atleta che ha tolto l'accesso da Strava
   torna a «Connect with Strava».
 - **Il modulo del disegno sulla corsa aperta** (TASK-117, ADR-0159,
-  ADR-0166; TASK-208, ADR-0170), nel foglio **«Edit post»** (TASK-456), che
+  ADR-0166; TASK-208, ADR-0170), nel foglio **«Post to Feed»** finché
+  nessun altro vede la corsa, **«Edit post»** quando la vedono (TASK-456;
+  TASK-546, ADR-0431: è la strada per pubblicarla nel Feed, e il nome ora
+  lo dice; il titolo del foglio resta quello del tocco anche se il modulo
+  cambia chi la vede), che
   sale dal basso sopra la mappa scurita e si chiude con «Done» o con un
   tocco sopra il foglio: lo stesso della fine corsa («La fine della
   corsa», più giù), come l'API lo ha: le foto, «Title», «How did it go?»,
   «Tag people», «Activity» e «Who can see it», in un riquadro che scorre
   (al più il 70 % dello schermo; con la tastiera aperta il foglio le sta
   sopra e il riquadro si accorcia). Il titolo scritto lì diventa subito la
-  testa della scheda. «Edit post» non c'è finché l'API non risponde, né da
+  testa della scheda. Il pulsante non c'è finché l'API non risponde, né da
   un'API senza disegni. Una pillola
   («Activity», «Who can see it»), un tag messo o tolto e una foto mandano
   **subito** la scelta intera (`PUT /me/activities/{key}/drawing`); il
@@ -2501,6 +2506,27 @@ telefono dell'account: con un percorso o senza.
   ogni elenco che arriva). Una corsa che aspetta sul telefono e andrà agli
   altri aggiunge, sotto «1 run is on this phone…», «Saved on the phone.
   Others see it when you are back online.».
+- **«Post to Feed» nel «…» della riga** (TASK-546 parte A, ADR-0431; testo
+  approvato dall'utente il 2026-12-03, «Pubblica nel Feed»): con un
+  account, nel foglietto di «…» di ogni scheda dell'elenco, sopra
+  «Delete». Apre lo stesso foglio del modulo senza aprire la corsa sulla
+  mappa, col disegno che l'elenco ha già. Su una corsa «Public» la voce
+  dice «Edit post». Chiuso il foglio, il foglietto va giù con lui.
+- **«Post to Feed» nell'editor di condivisione** (TASK-546 parte B,
+  ADR-0431; testi e ordine approvati dall'utente il 2026-12-03): accanto
+  a «Share», a sinistra, su «Poster» e «Photo» di una propria corsa
+  salvata, con un account (non a fine corsa prima di «Save», non sui post
+  degli altri, non su «Sticker» e «Video», non in palestra). L'immagine
+  com'è nell'anteprima diventa una foto del post (ADR-0170: tenuta sul
+  telefono, mandata all'API mentre altri vedono la corsa) e va **al primo
+  posto** del post, prima del disegno e delle altre foto. Su una corsa che
+  altri vedono, sotto l'anteprima: «Added to your post.» (senza rete la
+  riga di sempre, «Saved on the phone. Others see it when you are back
+  online.»). Su una corsa che vede solo chi l'ha corsa si apre il foglio
+  «Post to Feed» con la foto già dentro: chi la vede lo si sceglie lì, e
+  niente va all'API prima. Con 9 foto: «Your post has {count} photos
+  already. Remove one first.»; se non riesce: «Could not add it to your
+  post. Try again.». La privacy lo dice dal 3 dicembre 2026 (B0).
 - **«Delete»** non è in vista (TASK-456): sta nel foglietto di «…», in
   alto a destra di ogni scheda dell'elenco e della scheda sotto la mappa,
   in rosso sopra «Cancel». Chiede prima, nel foglietto stesso: «Delete

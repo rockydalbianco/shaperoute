@@ -721,6 +721,11 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   mappa. La distanza si legge da Salute e da Health Connect per la finestra
   della partita, con le librerie che l'app ha già (deciso dall'agente su
   delega dell'utente, da verificare nella parte B).
+- **La modalità** (scelta dell'utente): la barra di ADR-0421, Home · Oggi
+  · pagina dello sport · Explore · Profilo; «Oggi» con «Record your
+  match» (o «round»), l'ultima partita e la settimana; «Matches» per i
+  cinque sport a partita (stagione, record, elenco, poi la squadra),
+  «Rounds» per il golf.
 - **Il golf** (scelta dell'utente): scorecard buca per buca su 9 o 18
   (colpi, putt, fairway, green in regolamento, totale sul par); buche e
   par da OpenStreetMap dove ci sono, altrimenti a mano e ricordati; la

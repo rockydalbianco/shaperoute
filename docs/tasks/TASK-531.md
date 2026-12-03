@@ -3,7 +3,9 @@
 **Stato**: In corso · parte 0 e parte A in `main` (2026-12-03); parte B
 avviata il 2026-12-03, in quattro PR (B1 server #1881 e B2 contratto e
 registro #1885 in `main`; B3 e B4 in una sessione nuova, al turno del
-Coordinatore su `App.tsx`); C e D aspettano la lista dei file e il via
+Coordinatore su `App.tsx`); B in `main` (#1914, OTA 33); parte C
+avviata il 2026-12-04 (parte 0: lista dei file al Coordinatore, testi
+all'utente); D aspetta la lista dei file e il via
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: parte 0 `docs/TASK-531-part-0`; poi una PR per parte
 **ADR**: ADR-0426 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -260,9 +262,19 @@ quattro PR; il dettaglio in «Parte B — dove siamo»):
   (nuovo).
 - **B4, l'accensione**: `settings/sport.ts`, `yoga/yogaOn.ts`.
 
-**C**: `yoga/courses.ts`, `yoga/CoursesPage.tsx`, `yoga/CoursePage.tsx`,
-`yoga/courseProgress.ts` (nuovi, coi test); `stretch/StretchHome.tsx` (i
-quattro corsi), i18n.
+**C** (lista proposta al Coordinatore il 2026-12-04, in due PR; il
+dettaglio in «Parte C — parte 0»):
+
+- **C1, i corsi senza porta** (niente si vede): `yoga/courses.ts`,
+  `yoga/courseText.ts`, `yoga/courseProgress.ts`, `yoga/CoursesPage.tsx`,
+  `yoga/CoursePage.tsx` (nuovi, coi test);
+  `stretchSport/StretchSessionHost.tsx` e il suo test (il giorno fatto);
+  i18n (`it.ts`, `de.ts`, `fr.ts`, `es.ts`).
+- **C2, le porte**: `yoga/YogaPractice.tsx` (la voce «Courses» al posto
+  di «Soon»), `yoga/YogaToday.tsx` («Your course»), coi loro test, dopo
+  che la PR di TASK-548 B è in `main`; `stretch/StretchHome.tsx` e il suo
+  test (i quattro corsi), dopo #1921 (TASK-540 A, che tocca i test della
+  home).
 
 **D**: `stretch/flows.ts` (nuovo), `stretch/StretchScreen.tsx`, il corso
 «Sun salutation» in `yoga/courses.ts`, i18n.
@@ -449,6 +461,83 @@ routine (`course_beginners_d03`, entro `ROUTINE_PATTERN`): la B1 non
 aggiunge colonne, e la sessione di un corso si salva come una pratica, con
 `activity` `"yoga"` (o `"stretching"` per i quattro corsi mostrati anche
 lì). Da decidere in C.
+
+## Parte C — parte 0 (2026-12-04)
+
+Via del Coordinatore il 2026-12-04 (la sessione B3/B4 ha chiuso la B);
+lista di C1 approvata dal Coordinatore lo stesso giorno, il codice parte
+col sì dell'utente ai testi. Le scelte sono nell'aggiunta C di ADR-0426.
+Scelte tecniche decise dall'agente su delega dell'utente; le scelte già
+date dall'utente (scelte 2 e 5) restano come sono e non si richiedono.
+
+**Com'è fatto un corso** (`yoga/courses.ts`):
+
+- Un corso ha i suoi giorni, i minuti al giorno dell'Allegato A, un
+  livello e qualche **tappa**: un gruppo di giorni di fila con un titolo
+  («Day 4 · Standing strong» dello schizzo) e la sua lista di posizioni,
+  le più importanti prima. Nessuno scrive i giorni uno per uno: la
+  sessione di un giorno è fatta dalla lista della sua tappa con la regola
+  delle pratiche (`stretch/compose.ts`), girata di una posizione per ogni
+  giorno della tappa, così due giorni di fila non sono uguali e lo stesso
+  giorno è sempre la stessa sessione. Le tappe dopo hanno posizioni più
+  impegnative: è il modo in cui un corso cresce.
+- **Le tappe proposte** (titoli da approvare, vedi «Testi»): Yoga for
+  beginners 3 + 4 + 4 + 3 giorni; Touch your toes, Splits 10 + 10 + 10;
+  Open hips 7 + 7 + 7; Healthy back 5 + 5 + 4; Desk posture 5 + 5;
+  Mobility for runners 7 + 7; Better sleep 4 + 3. «Sun salutation» ha
+  nome e descrizione ma resta «Soon» fino alla parte D.
+- **La chiave di un giorno** è la routine con cui si salva sul server:
+  `course_<corso>_dNN` (per esempio `course_beginners_d04`), dentro
+  `ROUTINE_PATTERN`; comincia con `course_`, quindi non è mai quella di
+  una pratica (`yoga_`) né di una categoria dello stretching. Non cambia
+  mai.
+
+**Il progresso** (`yoga/courseProgress.ts`):
+
+- Tenuto **su questo telefono**, in un file come le scelte dello
+  stretching (`stretch/stretchChoices.ts`, `expo-file-system`, nessuna
+  dipendenza nuova): per ogni corso quanti giorni sono fatti e quante volte
+  è stato finito. Il server non dà l'elenco delle sessioni per routine e il
+  calendario non porta il nome della routine: leggerlo da lì vorrebbe un
+  endpoint nuovo. Il nome della routine di ogni giorno resta salvato sul
+  server, così un giorno il progresso si potrà ricostruire; non in C.
+  Conseguenza: cambiando telefono o reinstallando l'app il corso riparte
+  dal giorno 1.
+- **Un giorno è fatto** quando la sua sessione è tenuta, con la stessa
+  regola del logo «Saved to My activities» (almeno una posizione tenuta
+  fino alla fine): `stretchSport/StretchSessionHost.tsx` avvisa il
+  progresso con la routine della sessione.
+- **Le regole dell'utente**, lette alla lettera: si apre il giorno dopo
+  l'ultimo fatto, e solo quello; nessuna data conta, quindi un giorno
+  saltato non azzera niente; finito il corso, «Start again» lo riporta al
+  giorno 1 e il conto delle volte finite sale. Un giorno già fatto si può
+  aprire e rifare senza che il progresso cambi.
+- **Un corso, un progresso**: i quattro corsi mostrati anche in
+  Stretching hanno lo stesso progresso nelle due modalità. La sessione si
+  salva con l'attività della modalità da cui parte: `"yoga"` da Yoga,
+  stretching (senza `activity`, come oggi) dallo Stretching.
+
+**Le pagine**: «Courses» di «Practice» (`yoga/CoursesPage.tsx`: «In
+progress» coi corsi cominciati, poi «All courses», «Sun salutation» con
+«Soon»); la pagina del corso (`yoga/CoursePage.tsx`, sopra la pagina come
+quella di una pratica: il nome, «{days} days · {minutes} min a day ·
+livello», la descrizione, «{done} of {days} days», «A missed day resets
+nothing», i cerchi dei giorni, il giorno aperto con le sue posizioni e
+«Start day {day}»); in «Today» la scheda «Your course» col corso mosso per
+ultimo; in Stretching una riga «Courses» coi quattro corsi.
+
+**Fuori dalla parte C**: la riga «In these courses» nella pagina della
+posizione (`stretch/ExercisePage.tsx` è di #1921, TASK-540 A): una parte
+piccola dopo, se il Coordinatore e l'utente la vogliono.
+
+**Testi** (approvati dall'utente il 2026-12-04, «Sì, approvo», nelle
+cinque lingue e con «Front splits»; tabella in
+`out/yoga-corsi/TESTI-C.md` del checkout principale): le traduzioni dei nove nomi dei corsi e dei
+dieci testi approvati che C usa; nuovi in inglese, con le traduzioni:
+le nove descrizioni, i ventidue titoli delle tappe, «Day {day}», «Course
+done», «Start again». Trovato: «Splits» c'è già nell'app e vuol dire
+«Parziali» (della corsa); una chiave ha una sola traduzione, quindi il
+corso si propone come «Front splits».
 
 ## Fuori scope
 

@@ -2211,6 +2211,38 @@ sulle foto dal simulatore)**:
   posizione in comune («Sì, va bene»), senza ripetere quelli che lo
   Stretching ha già con lo stesso nome.
 
+**Aggiunta del 2026-12-04 (parte C, i corsi; deciso dall'agente su
+delega dell'utente, approvato dal Coordinatore il 2026-12-04)**:
+- **I giorni non si scrivono uno per uno.** Un corso ha da due a quattro
+  tappe, ognuna un gruppo di giorni di fila con un titolo e la sua lista
+  di posizioni; la sessione di un giorno è fatta da quella lista con la
+  regola delle pratiche (`stretch/compose.ts`), girata di una posizione
+  per ogni giorno della tappa. Lo stesso giorno è sempre la stessa
+  sessione; due giorni di fila non sono uguali; il corso cresce con le
+  tappe. Scartato: 147 giorni scritti a mano (troppi testi e troppe liste
+  da tenere).
+- **La routine di un giorno** è `course_<corso>_dNN`, dentro
+  `ROUTINE_PATTERN`, mai uguale a una pratica (`yoga_`) o a una categoria
+  dello stretching. Nessuna tabella e nessuna migrazione.
+- **Il progresso resta sul telefono**, in un file come le scelte dello
+  stretching (`expo-file-system`, nessuna dipendenza nuova). Il server non
+  elenca le sessioni per routine e il calendario non porta la routine:
+  leggerlo da lì chiederebbe un endpoint nuovo. Conseguenza accettata:
+  cambiando telefono o reinstallando l'app un corso riparte dal giorno 1;
+  le routine salvate sul server permettono di ricostruirlo più avanti.
+- **Un giorno è fatto** quando la sua sessione è tenuta, con la regola del
+  logo «Saved to My activities»; lo dice `StretchSessionHost`. Si apre solo
+  il giorno dopo l'ultimo fatto, nessuna data conta (un giorno saltato non
+  azzera niente), un corso finito riparte con «Start again» e il conto
+  delle volte finite sale; un giorno già fatto si può rifare senza toccare
+  il progresso.
+- **I quattro corsi anche in Stretching** hanno un solo progresso; la
+  sessione si salva con l'attività della modalità da cui parte (`"yoga"`
+  da Yoga, stretching dallo Stretching).
+- **Due PR**: C1 i corsi senza porta (file nuovi, `StretchSessionHost`,
+  i18n); C2 le porte in «Practice», «Today» e nella home dello Stretching.
+  La riga «In these courses» nella pagina della posizione resta fuori.
+
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 
 **Stato**: Attiva · 2026-12-02 · TASK-447 (#1810, #1839). Scelte di

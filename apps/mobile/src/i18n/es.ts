@@ -4540,4 +4540,67 @@ export const ES: Table = {
   "The teacher runs this class on their own video call. MuW does not record it.":
     "La clase tiene lugar en la videollamada de quien la imparte. MuW no la graba.",
   "Your class": "Tu clase",
+  // src/yoga/courses.ts, courseText.ts, CoursesPage.tsx, CoursePage.tsx (TASK-531 part C:
+  // the user's «Sì, approvo» of 2026-12-04 to out/yoga-corsi/TESTI-C.md)
+  "Yoga for beginners": "Yoga para principiantes",
+  "Sun salutation": "Saludo al sol",
+  "Front splits": "Split frontal",
+  "Open hips": "Caderas abiertas",
+  "Healthy back": "Espalda sana",
+  "Desk posture": "Postura en el escritorio",
+  "Mobility for runners": "Movilidad para corredores",
+  "Better sleep": "Dormir mejor",
+  "The basic poses, one small step a day. No experience needed.":
+    "Las posturas básicas, un pequeño paso al día. No hace falta experiencia.",
+  "The classic sequence, learned one piece at a time.":
+    "La secuencia clásica, aprendida paso a paso.",
+  "Five minutes a day for the back of the legs and the hips.":
+    "Cinco minutos al día para la parte trasera de las piernas y las caderas.",
+  "The back of the legs first, then the front of the hips. Go only as far as feels good.":
+    "Primero la parte trasera de las piernas, luego la parte delantera de las caderas. Llega solo hasta donde te sientas bien.",
+  "Three weeks of hip openers, from seated poses to Pigeon.":
+    "Tres semanas para abrir las caderas, de las posturas sentadas a la Paloma.",
+  "Gentle moves and a little strength for the whole back.":
+    "Movimientos suaves y un poco de fuerza para toda la espalda.",
+  "Five minutes for neck, shoulders and chest after hours at a desk.":
+    "Cinco minutos para cuello, hombros y pecho tras horas en el escritorio.",
+  "Hips, legs and calves, on days with a run and days without.":
+    "Caderas, piernas y gemelos, los días con carrera y los días sin ella.",
+  "Slow poses, mostly lying down, for the evening before bed.":
+    "Posturas lentas, casi todas tumbadas, para la noche antes de dormir.",
+  "Breath and ground": "Respiración y apoyo",
+  "Standing strong": "De pie y firme",
+  "Opening up": "Abrirse",
+  "All together": "Todo junto",
+  "Back of the legs": "Parte trasera de las piernas",
+  "Hips and spine": "Caderas y columna",
+  "Folding deeper": "Doblarse más",
+  Hamstrings: "Isquiotibiales",
+  "Front of the hips": "Parte delantera de las caderas",
+  "Toward the floor": "Hacia el suelo",
+  "Gentle opening": "Apertura suave",
+  "Going deeper": "Ir más a fondo",
+  "Longer holds": "Mantener más tiempo",
+  "Moving the spine": "Mover la columna",
+  "A stronger back": "Una espalda más fuerte",
+  "Twist and release": "Torsión y liberación",
+  "Neck and shoulders": "Cuello y hombros",
+  "Chest and upper back": "Pecho y parte alta de la espalda",
+  "Hips and calves": "Caderas y gemelos",
+  "Legs and back": "Piernas y espalda",
+  "Slowing down": "Bajar el ritmo",
+  "Long breaths": "Respiraciones largas",
+  Course: "Curso",
+  "Day {day} of {days}": "Día {day} de {days}",
+  "All courses": "Todos los cursos",
+  "{days} days": "{days} días",
+  "{minutes} min a day": "{minutes} min al día",
+  "{done} of {days} days": "{done} de {days} días",
+  "A missed day resets nothing": "Un día perdido no reinicia nada",
+  "Opens after the day before": "Se abre tras el día anterior",
+  "Start day {day}": "Empezar el día {day}",
+  "Day {day}": "Día {day}",
+  "Course done": "Curso terminado",
+  "Start again": "Empezar de nuevo",
+  // end of TASK-531 part C
 };

@@ -91,6 +91,9 @@ export const DE: Table = {
   "Back to the list": "Zurück zur Liste",
   "Edit post": "Beitrag bearbeiten",
 
+  // src/activities/ActivityPost.tsx (TASK-546)
+  "Post to Feed": "Im Feed posten",
+
   // src/activities/activitiesDoor.ts
   "Sign up or log in to keep your runs and share them as drawings.":
     "Registriere dich oder melde dich an, um deine Läufe zu behalten und als Zeichnungen zu teilen.",

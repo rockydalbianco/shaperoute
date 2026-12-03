@@ -7,6 +7,11 @@ import { composePractice, practiceByKey } from "./practices";
 // A yoga practice's page (TASK-531 part B3, ADR-0426): its length, the
 // session that length makes, and «Start», which saves it as yoga.
 
+// The stretching pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));

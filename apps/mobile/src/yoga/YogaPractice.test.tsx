@@ -8,6 +8,11 @@ import { YogaPractice } from "./YogaPractice";
 // user approved on 2026-12-02): Practices · Courses · Poses. «Courses» says
 // «Soon» until part C (the user's choice of 2026-12-03).
 
+// The stretching pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));

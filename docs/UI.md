@@ -6642,3 +6642,20 @@ scorrono sotto, luccichii agli angoli, gocce e palle di neve che cadono.
 Nessuna animazione con «Riduci movimento»; segni e animazioni sono nascosti
 ai lettori di schermo (la parola basta). Senza `colour`, `DayChoices` resta
 com'era (la neve di un giorno, di un comprensorio).
+**La vasca** (parte G3, scelte dell'utente del 2026-12-02): la nuotata in
+vasca è turchese (`sport.pool`). Mentre si nuota, accanto a «Pool swim ·
+25 m» il segno della vasca in un quadratino pieno di turchese
+(`EndSquare`), e il cronometro, grande, con le vasche e le calorie (rosse)
+in un `HeroCard` turchese; «Paused», «Share live», «Pause» e «Stop» come
+prima. Alla fine, lo stesso quadratino sopra «How many lengths?»; − il
+numero delle vasche + nel `HeroCard`, il numero grande come quello delle
+altre fini, senza riquadro suo salvo il bordo rosso quando non è valido;
+Distance, Time, Pace /100 m e Calories in riquadri col velo del turchese,
+due per riga (le vasche non si ripetono: sono il numero in alto). La
+frequenza cardiaca sta in una card: il cuore nel quadratino turchese,
+«Time in zones» con un punto turchese, ogni zona col nome e il tempo e
+sotto una barra turchese del suo tempo, la più lunga a tutta larghezza; le
+barre crescono da sinistra, ferme con «Riduci movimento»; ai lettori di
+schermo ogni zona come prima («Zone 3 Tempo · 12:05»). Il quadratino di
+«Save to Apple Health» e l'anello del sonno sono turchesi; «Discard» come
+prima, «Save» giallo. Alla fine della palestra la frequenza resta com'era.

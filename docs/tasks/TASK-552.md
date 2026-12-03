@@ -52,14 +52,24 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    «Basketball» / «Basket» 🏀, `golf` «Golf» ⛳; una famiglia nuova
    «On the field» / «In campo» nel pannello, dopo «On the water». Scartato
    il calcio a 7 come sport a sé.
-3. **Cosa si promette senza GPS.** Proposta: al chiuso (basket, calcetto nel
-   palazzetto) niente km né mappa; tempo, punteggio, battito dall'orologio;
-   un avviso all'avvio, una volta sola, come «Before you go out» della vela.
-   *(chiesta il 2026-12-04)*
+3. **Cosa si promette senza GPS** («Km stimati dai passi», 2026-12-04): al
+   chiuso (basket, calcetto nel palazzetto) i km si stimano dai passi del
+   telefono o dell'orologio e si scrivono «(estimate)» / «(stima)»; niente
+   mappa del campo. Resta il resto della partita: tempi, punteggio, gol o
+   punti, ruolo, squadra, battito dall'orologio. Scartata la proposta
+   «niente km al chiuso, con un avviso».
+   **Come** (deciso dall'agente, da verificare nella parte B): la distanza
+   a piedi e di corsa che telefono e orologio scrivono già in Salute (iOS,
+   `@kingstinct/react-native-healthkit`) e in Health Connect (Android,
+   `react-native-health-connect`), letta per la finestra della partita;
+   nessuna dipendenza nuova. Da controllare in B: se il permesso di lettura
+   di quel dato è già chiesto, o se chiederlo vuole una build nativa; e
+   cosa si mostra quando Salute non dà il permesso (proposta: solo il tempo,
+   senza km).
 4. **I numeri di una partita.** Proposta: tempo per tempo o per quarto, km,
    velocità massima, sprint «(stima)», risultato noi–loro; con un tocco gol,
    assist, cartellino (calcio, calcetto) o 2 pt, 3 pt, tiro libero,
-   rimbalzo, assist, fallo (basket).
+   rimbalzo, assist, fallo (basket). *(chiesta il 2026-12-04)*
 5. **Quando si segnano gol e punti.** Proposta: dal telefono durante e a
    fine partita; dal polso quando c'è l'orologio (parte F).
 6. **Ruolo e squadra.** Proposta: ruolo da una lista per sport; squadra e

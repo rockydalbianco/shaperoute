@@ -692,8 +692,12 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   «Basket» 🏀, «Golf» ⛳, nella famiglia nuova «On the field» / «In campo»,
   dopo «On the water».
 - Una partita salva tempi, km e mappa del campo quando c'è la traccia,
-  risultato, gol o punti segnati a un tocco, ruolo e squadra; senza GPS lo
-  dice e non mostra km.
+  risultato, gol o punti segnati a un tocco, ruolo e squadra.
+- **Al chiuso, km stimati dai passi** (scelta dell'utente): senza GPS i km
+  vengono dai passi di telefono o orologio, scritti «(stima)»; niente
+  mappa. La distanza si legge da Salute e da Health Connect per la finestra
+  della partita, con le librerie che l'app ha già (deciso dall'agente su
+  delega dell'utente, da verificare nella parte B).
 - Il golf salva la scorecard buca per buca; buche e green da OpenStreetMap
   dove ci sono.
 - Le squadre vere sono Gruppi (ADR-0402), in una parte loro.

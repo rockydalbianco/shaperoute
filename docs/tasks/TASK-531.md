@@ -358,10 +358,26 @@ Coordinatore):
 
 **Cosa resta della parte B**:
 
-- **Il passo sul server** con la `0096`: lo scrive il Coordinatore, lo
-  lancia l'utente col suo sì.
-- **L'OTA di B2**: del Coordinatore. Porta nelle build di prova la
-  casella «Yoga · Soon»; in quelle dello store non si vede niente.
+- **Il passo sul server** con la `0096`: fatto il 2026-12-03 (passo 36
+  del Coordinatore, col sì dell'utente).
+- **L'OTA di B2**: uscita il 2026-12-03, OTA 31 del Coordinatore (da
+  `2cb40924`: produzione iOS `41dbdfc6`, Android `391b3105`; preview
+  `92e5ed8b`). Porta nelle build di prova la casella «Yoga · Soon»; in
+  quelle dello store non si vede niente.
+- **La prova sul telefono dell'utente** (B2): da fare. Nella build di
+  prova il pannello degli sport mostra «Yoga · Soon» in fondo a «Other» e
+  non si può scegliere; nell'app dello store non cambia niente.
+- **La riga per gli insegnanti** (chiesta dall'utente il 2026-12-03, va
+  in B3): in fondo a «Practice», come quella dello chef in
+  `nutrition/RecipesView.tsx` (un `mailto:`). Testi approvati dall'utente
+  il 2026-12-03, fuori dai 28: EN «Are you a yoga teacher? Write to us to
+  hold paid online classes in MuW.» · IT «Insegni yoga? Scrivici per
+  tenere lezioni online a pagamento su MuW.» · DE «Du unterrichtest Yoga?
+  Schreib uns, um bezahlte Online-Stunden in MuW zu geben.» · FR «Tu
+  enseignes le yoga ? Écris-nous pour donner des cours en ligne payants
+  dans MuW.» · ES «¿Enseñas yoga? Escríbenos para dar clases online de
+  pago en MuW.» La sezione delle lezioni a pagamento è TASK-548
+  (ADR-0432).
 - **B3** chiede al Coordinatore il turno su `App.tsx`,
   `trainingMode.ts` e i quattro file di `stretch/` (466 E e 526 B non sono
   partite). Il 2026-12-03 `App.tsx` è di TASK-489 M3b (#1884) fino alla

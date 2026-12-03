@@ -18,6 +18,8 @@ import {
   tracking,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { YOGA_CLASSES_ON } from "./classes/classesOn";
+import { YourClass } from "./classes/YourClass";
 import { PracticePage } from "./PracticePage";
 import {
   composePractice,
@@ -41,7 +43,8 @@ type Props = {
  * practice suggested for this time of the day with «Start», and the last
  * session. Signed out, the suggestion alone: the week and the last session
  * come from one's own activities. The course in progress («Your course»)
- * comes with the courses, in part C.
+ * comes with the courses, in part C. With the live classes on, the nearest
+ * class booked, «Your class» (TASK-548 part B, ADR-0432).
  */
 export function YogaToday({ now, fetchFn }: Props) {
   const headerScroll = useHeaderScroll();
@@ -82,6 +85,8 @@ export function YogaToday({ now, fetchFn }: Props) {
             tint={color.accent}
           />
         )}
+
+        {YOGA_CLASSES_ON && <YourClass fetchFn={fetchFn} />}
 
         <View style={styles.card} testID="yoga-suggested">
           <Tap

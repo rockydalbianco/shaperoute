@@ -71,6 +71,58 @@ export function movedTime(at: Date, steps: number, now: Date): Date {
   return next.getDate() !== at.getDate() || !startAllowed(next, now) ? at : next;
 }
 
+/** The last start the steps reach: the latest start, down to its step. */
+export function lastStart(now: Date): Date {
+  const at = latestStart(now);
+  at.setSeconds(0, 0);
+  at.setMinutes(at.getMinutes() - (at.getMinutes() % TIME_STEP_MIN));
+  return at;
+}
+
+/** Whether two moments fall on the same day of the phone's calendar. */
+export function sameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
+/** Whether a group run may start at some time of `day` (TASK-537, U4): the
+ * month calendar dims the others. */
+export function dayOpen(day: Date, now: Date): boolean {
+  const first = new Date(day);
+  first.setHours(0, 0, 0, 0);
+  const last = new Date(day);
+  last.setHours(23, 60 - TIME_STEP_MIN, 0, 0);
+  return (
+    last.getTime() >= earliestStart(now).getTime() &&
+    first.getTime() <= lastStart(now).getTime()
+  );
+}
+
+/**
+ * `day` chosen on the month calendar (TASK-537, U4), the time kept; on the
+ * first day the earliest start when the time kept is too soon, on the last
+ * day the last start when it is too late; `at` itself for a day closed.
+ */
+export function onDay(at: Date, day: Date, now: Date): Date {
+  const next = new Date(day);
+  next.setHours(at.getHours(), at.getMinutes(), 0, 0);
+  if (startAllowed(next, now)) {
+    return next;
+  }
+  const earliest = earliestStart(now);
+  if (sameDay(next, earliest) && next.getTime() < earliest.getTime()) {
+    return earliest;
+  }
+  const last = lastStart(now);
+  if (sameDay(next, last) && next.getTime() > last.getTime()) {
+    return last;
+  }
+  return at;
+}
+
 function two(n: number): string {
   return String(n).padStart(2, "0");
 }

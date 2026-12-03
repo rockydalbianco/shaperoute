@@ -12,7 +12,9 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import {
   Image,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -81,6 +83,15 @@ export function sportChoices(sports: readonly SportOption[] = SPORTS): SportChoi
     }
   }
   return choices;
+}
+
+/** What still keeps «Create» or «Publish» off, by the names of its fields (TASK-537,
+ * U4): none when all is there. */
+export function missingFields(fields: readonly [string, boolean][]): string | null {
+  const missing = fields.filter(([, there]) => !there).map(([name]) => name);
+  return missing.length === 0
+    ? null
+    : t("Still missing: {fields}", { fields: missing.join(", ") });
 }
 
 /** A text the API keeps as null when empty. */
@@ -173,14 +184,14 @@ function Form({
     };
   }, [locate, was]);
 
-  const ready =
-    name.trim() !== "" &&
-    sports.length > 0 &&
-    city.trim() !== "" &&
-    area !== null &&
-    !busy &&
-    apiUrl !== null &&
-    token !== null;
+  // What keeps «Create» off, said under it (TASK-537, U4): the city counts
+  // once its point is known too.
+  const missing = missingFields([
+    [t("Name"), name.trim() !== ""],
+    [t("Sports"), sports.length > 0],
+    [t("City"), city.trim() !== "" && area !== null],
+  ]);
+  const ready = missing === null && !busy && apiUrl !== null && token !== null;
 
   function toggle(activity: string) {
     const next = sports.includes(activity)
@@ -257,16 +268,19 @@ function Form({
         ? null
         : groupPhotoUri(was?.big_photo ?? was?.photo ?? null);
 
+  // The fields move up with the keyboard, «City» too (TASK-537, U5).
   return (
-    <View
+    <KeyboardAvoidingView
       style={[
         styles.screen,
         { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.md },
       ]}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
         contentContainerStyle={styles.fields}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
       >
         <Text style={styles.title} accessibilityRole="header">
           {mode.kind === "new" ? t("New group") : t("Edit")}
@@ -277,6 +291,7 @@ function Form({
           value={name}
           onChangeText={setName}
           maxLength={GROUP_NAME_MAX}
+          returnKeyType="done"
           accessibilityLabel={t("Name")}
           testID="group-name"
         />
@@ -357,6 +372,7 @@ function Form({
           value={city}
           onChangeText={setCity}
           maxLength={GROUP_CITY_MAX}
+          returnKeyType="done"
           accessibilityLabel={t("City")}
           testID="group-city"
         />
@@ -428,7 +444,12 @@ function Form({
           </Text>
         </Tap>
       </View>
-    </View>
+      {missing !== null && !busy && (
+        <Text style={styles.missing} testID="group-missing">
+          {missing}
+        </Text>
+      )}
+    </KeyboardAvoidingView>
   );
 }
 
@@ -443,6 +464,12 @@ const styles = StyleSheet.create({
   fields: {
     gap: space.md,
     paddingBottom: space.md,
+  },
+  missing: {
+    paddingTop: space.xs,
+    textAlign: "center",
+    color: color.textMuted,
+    fontSize: fontSize.small,
   },
   title: {
     color: color.text,

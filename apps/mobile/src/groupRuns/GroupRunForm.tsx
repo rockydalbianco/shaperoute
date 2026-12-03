@@ -12,7 +12,16 @@ import {
   type LatLon,
 } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
-import { Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -20,14 +29,16 @@ import {
 } from "react-native-safe-area-context";
 
 import { accountProblem, sessionEnded } from "../account/messages";
+import { sportName } from "../activities/calendarText";
 import type { AccountOutcome } from "../api/accounts";
 import { favoriteTitle, type Keepable } from "../favorites/favoriteRoute";
+import { missingFields } from "../groups/GroupForm";
 import { fetchMyGroups } from "../groups/groupsApi";
 import { ALPINISM_SAFETY, GROUP_SAFETY } from "../groups/groupText";
 import { t, tLater } from "../i18n";
-import { findProfile } from "../sports";
 import { negativeComment } from "../social/commentText";
 import { useFollowsDoor } from "../social/followsDoor";
+import { SportLine } from "../sportSigns/SportIcon";
 import {
   color,
   fontSize,
@@ -37,7 +48,8 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { firstStart, movedDay, movedTime, withOffset } from "./dayTime";
+import { firstStart, movedTime, onDay, withOffset } from "./dayTime";
+import { DayCalendar } from "./DayCalendar";
 import { changeGroupRun, createGroupOuting, createGroupRun } from "./groupRunsApi";
 import { MeetingPointMap } from "./MeetingPointMap";
 import { sportOfActivity } from "./recordDoor";
@@ -74,6 +86,49 @@ function visibilities(group: OutingGroup | null): Visibility[] {
     return ["everyone", "followers"];
   }
   return group.access === "public" ? ["group", "everyone"] : ["group"];
+}
+
+/** The «Destination» hint of an outing, as its sport goes (TASK-537, U4):
+ * the summit's only for a day of mountaineering. */
+const DESTINATION_HINTS: readonly { activities: readonly string[]; hint: string }[] = [
+  { activities: ["alpinism"], hint: tLater("e.g. Cima Tosa, normal route") },
+  {
+    activities: ["running", "trail_running"],
+    hint: tLater("e.g. Riverside loop, 10 km"),
+  },
+  {
+    activities: [
+      "cycling",
+      "gravel_biking",
+      "mountain_biking",
+      "inline_skating",
+      "wheelchair",
+    ],
+    hint: tLater("e.g. Lake loop, 60 km"),
+  },
+  {
+    activities: [
+      "paddling",
+      "swimming",
+      "sailing",
+      "windsurfing",
+      "kitesurfing",
+      "surfing",
+    ],
+    hint: tLater("e.g. Across the lake to the beach"),
+  },
+  {
+    activities: ["skiing", "xc_skiing"],
+    hint: tLater("e.g. Ski area, slopes or trails"),
+  },
+];
+
+/** The «Destination» hint for `activity`: on foot by default. */
+export function destinationHint(activity: string | null): string {
+  const found = DESTINATION_HINTS.find((one) =>
+    one.activities.includes(activity ?? ""),
+  );
+  return t(found?.hint ?? tLater("e.g. A hut, a summit, a lake"));
 }
 
 const VISIBILITY_TEXTS: Readonly<Record<Visibility, string>> = {
@@ -189,16 +244,23 @@ function Form({
   const [sport, setSport] = useState<string | null>(sports[0] ?? null);
   const [point, setPoint] = useState<LatLon | null>(null);
   const [picking, setPicking] = useState(false);
+  const [calendar, setCalendar] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const outing = mode.kind === "outing" || (was !== null && was.destination !== null);
-  const ready =
-    title.trim() !== "" &&
-    !busy &&
-    apiUrl !== null &&
-    token !== null &&
-    (!outing || destination.trim() !== "") &&
-    (mode.kind !== "outing" || (sport !== null && point !== null));
+  const missing = missingFields([
+    ...(mode.kind === "outing"
+      ? [[t("Sport"), sport !== null] as [string, boolean]]
+      : []),
+    [t("Title"), title.trim() !== ""],
+    ...(outing
+      ? [[t("Destination"), destination.trim() !== ""] as [string, boolean]]
+      : []),
+    ...(mode.kind === "outing"
+      ? [[t("Meeting point"), point !== null] as [string, boolean]]
+      : []),
+  ]);
+  const ready = missing === null && !busy && apiUrl !== null && token !== null;
 
   // My groups, for the «Group» row of a new group run with a route.
   useEffect(() => {
@@ -297,15 +359,17 @@ function Form({
   const activity = mode.kind === "outing" ? sport : (was?.activity ?? null);
   const alpinism = activity === "alpinism";
   return (
-    <View
+    <KeyboardAvoidingView
       style={[
         styles.screen,
         { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.md },
       ]}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
         contentContainerStyle={styles.fields}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
       >
         <Text style={styles.title} accessibilityRole="header">
           {heading}
@@ -340,22 +404,16 @@ function Form({
             <Text style={styles.facts}>{mode.group.name}</Text>
             <Text style={styles.label}>{t("Sport")}</Text>
             <View style={[styles.choices, styles.wrap]}>
-              {sports.map((one) => {
-                const profile = findProfile(one);
-                return (
-                  <Choice
-                    key={one}
-                    label={
-                      profile === undefined
-                        ? one
-                        : `${profile.emoji} ${t(profile.name)}`
-                    }
-                    chosen={sport === one}
-                    onPress={() => setSport(one)}
-                    testID={`group-run-sport-${one}`}
-                  />
-                );
-              })}
+              {sports.map((one) => (
+                <Choice
+                  key={one}
+                  label={sportName(one)}
+                  activity={one}
+                  chosen={sport === one}
+                  onPress={() => setSport(one)}
+                  testID={`group-run-sport-${one}`}
+                />
+              ))}
             </View>
           </>
         )}
@@ -365,6 +423,7 @@ function Form({
           value={title}
           onChangeText={setTitle}
           maxLength={GROUP_RUN_TITLE_MAX}
+          returnKeyType="done"
           accessibilityLabel={t("Title")}
           testID="group-run-title"
         />
@@ -375,21 +434,40 @@ function Form({
               style={styles.input}
               value={destination}
               onChangeText={setDestination}
-              placeholder={t("e.g. Cima Tosa, normal route")}
+              placeholder={destinationHint(activity)}
               placeholderTextColor={color.textFaint}
               maxLength={GROUP_OUTING_DESTINATION_MAX}
+              returnKeyType="done"
               accessibilityLabel={t("Destination")}
               testID="group-run-destination"
             />
           </>
         )}
         <Text style={styles.label}>{t("Day and time")}</Text>
-        <Stepper
-          value={day}
-          onLess={() => setAt((then) => movedDay(then, -1, now()))}
-          onMore={() => setAt((then) => movedDay(then, 1, now()))}
+        <Tap
+          style={[styles.dayButton, calendar && styles.dayOpen]}
+          onPress={() => setCalendar((open) => !open)}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("Day and time")}: ${day}`}
+          accessibilityState={{ expanded: calendar }}
           testID="group-run-day"
-        />
+        >
+          <Text style={styles.value}>{day}</Text>
+          <Text style={styles.dayArrow} importantForAccessibility="no">
+            {calendar ? "▴" : "▾"}
+          </Text>
+        </Tap>
+        {calendar && (
+          <DayCalendar
+            at={at}
+            now={now()}
+            onPick={(picked) => {
+              setAt((then) => onDay(then, picked, now()));
+              setCalendar(false);
+            }}
+            testID="group-run-calendar"
+          />
+        )}
         <Stepper
           value={time}
           onLess={() => setAt((then) => movedTime(then, -1, now()))}
@@ -419,6 +497,7 @@ function Form({
           placeholder={t("e.g. MUSE entrance")}
           placeholderTextColor={color.textFaint}
           maxLength={GROUP_RUN_MEETING_NOTE_MAX}
+          returnKeyType="done"
           accessibilityLabel={t("Where exactly")}
           testID="group-run-meeting"
         />
@@ -479,6 +558,11 @@ function Form({
           </Text>
         </Tap>
       </View>
+      {missing !== null && !busy && (
+        <Text style={styles.missing} testID="group-run-missing">
+          {missing}
+        </Text>
+      )}
       {picking && mode.kind === "outing" && (
         <MeetingPointMap
           from={point ?? mode.group.area}
@@ -489,19 +573,22 @@ function Form({
           onClose={() => setPicking(false)}
         />
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
-/** One of the chips of a row: a group, a sport, who can see it. */
+/** One of the chips of a row: a group, a sport (with its line sign,
+ * TASK-510), who can see it. */
 function Choice({
   label,
+  activity,
   chosen,
   onPress,
   testID,
   radio = false,
 }: {
   label: string;
+  activity?: string;
   chosen: boolean;
   onPress: () => void;
   testID: string;
@@ -515,9 +602,24 @@ function Choice({
       accessibilityState={{ selected: chosen }}
       testID={testID}
     >
-      <Text style={[styles.choiceText, chosen && styles.chosenText]} numberOfLines={1}>
-        {label}
-      </Text>
+      {activity === undefined ? (
+        <Text
+          style={[styles.choiceText, chosen && styles.chosenText]}
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
+      ) : (
+        <SportLine
+          activity={activity}
+          size={fontSize.body}
+          tint={chosen ? color.background : color.text}
+          textStyle={[styles.choiceText, chosen && styles.chosenText]}
+          numberOfLines={1}
+        >
+          {label}
+        </SportLine>
+      )}
     </Tap>
   );
 }
@@ -613,6 +715,29 @@ const styles = StyleSheet.create({
   stepText: {
     color: color.text,
     fontSize: fontSize.title,
+  },
+  dayButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: MIN_TAP_SIZE,
+    paddingHorizontal: space.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
+    backgroundColor: color.surface,
+  },
+  dayOpen: {
+    borderColor: color.text,
+  },
+  dayArrow: {
+    color: color.textMuted,
+    fontSize: fontSize.body,
+  },
+  missing: {
+    paddingTop: space.xs,
+    textAlign: "center",
+    color: color.textMuted,
+    fontSize: fontSize.small,
   },
   value: {
     flex: 1,

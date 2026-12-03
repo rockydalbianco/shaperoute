@@ -4482,6 +4482,14 @@ export const FR: Table = {
   "Are you a yoga teacher? Write to us to hold paid online classes in MuW.":
     "Tu enseignes le yoga ? Écris-nous pour donner des cours en ligne payants dans MuW.",
 
+  // src/groupRuns, src/groups (TASK-537 part C: «Nuova uscita» and «Nuovo gruppo», texts proposed
+  // to the user with the photos)
+  "Still missing: {fields}": "À compléter : {fields}",
+  "e.g. Riverside loop, 10 km": "ex. Boucle le long de la rivière, 10 km",
+  "e.g. Lake loop, 60 km": "ex. Tour du lac, 60 km",
+  "e.g. Across the lake to the beach": "ex. Traversée du lac jusqu'à la plage",
+  "e.g. Ski area, slopes or trails": "ex. Domaine skiable, pistes ou boucles",
+  "e.g. A hut, a summit, a lake": "ex. Un refuge, un sommet, un lac",
   // src/skimode/ (TASK-549 part D: «Days», the season's map and every day;
   // texts approved 2026-12-03)
   "Where you skied": "Où tu as skié",

@@ -94,10 +94,12 @@ from shaperoute_api.resort_follows import install_resort_follows
 from shaperoute_api.route_archive import RouteArchive
 from shaperoute_api.route_processes import WORKERS, RouteProcesses
 from shaperoute_api.route_store import STORE_FOLDER, RouteStore
+from shaperoute_api.run_weather import install_run_weather
 from shaperoute_api.ski_days import install_ski_days
 from shaperoute_api.ski_names_api import install_ski_names
 from shaperoute_api.ski_resorts_api import install_ski_resorts
 from shaperoute_api.ski_season import install_ski_season
+from shaperoute_api.sport_outings import install_sport_outings
 from shaperoute_api.themed import StopFinder, ThemedJobs
 from shaperoute_api.warm_zones import ZonesConfigError, warm_graphs, zones_mb_from_env
 from shaperoute_api.water_spots import read_spots
@@ -329,9 +331,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     # The lifts and pistes of a day of skiing, from the ski tiles (TASK-375).
     install_ski_names(app, args.cache_dir)
     # The ski resorts of the world, by name and near a place (TASK-406).
-    install_ski_resorts(app)
+    install_ski_resorts(app, cache_dir=args.cache_dir)
+    # The weather of a run, asked of MET Norway after its figures (TASK-410 E).
+    install_run_weather(app)
     install_ski_days(app)
     install_ski_season(app)
+    # The outings of a sport without «Draw» (TASK-526 part A, ADR-0421).
+    install_sport_outings(app)
     install_resort_follows(app)
     # The email to who has not opened the app for two weeks (TASK-284): off
     # without the database, Resend's key, the links' secret and the domain,

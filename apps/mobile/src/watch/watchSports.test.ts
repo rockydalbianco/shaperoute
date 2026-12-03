@@ -61,15 +61,25 @@ describe("the watch's sports", () => {
     expect(gym).toMatchObject({ gps: false, guided: false, onWatch: true });
     const swim = WATCH_SPORTS.find((sport) => sport.activity === "swimming");
     expect(swim).toMatchObject({ pace: "swim", onWater: true, onWatch: false });
-    // A flight neither, until a part of its own (TASK-305, ADR-0375).
+    // A flight is offered since TASK-305 part R4, for its heart rate, as
+    // Apple's `.other`, outdoors, with no route to follow.
     const flight = WATCH_SPORTS.find((sport) => sport.activity === "paragliding");
-    expect(flight).toMatchObject({ appleWorkout: 3000, onWatch: false });
+    expect(flight).toMatchObject({
+      appleWorkout: 3000,
+      gps: true,
+      guided: false,
+      onWatch: true,
+    });
     // A stretching session indoors too, and off the watch (TASK-475).
     const stretch = WATCH_SPORTS.find((sport) => sport.activity === "stretching");
     expect(stretch).toMatchObject({ appleWorkout: 62, gps: false, onWatch: false });
+    // And a yoga session, as Apple's `.yoga` (TASK-531 part B2).
+    const yoga = WATCH_SPORTS.find((sport) => sport.activity === "yoga");
+    expect(yoga).toMatchObject({ appleWorkout: 57, gps: false, onWatch: false });
     expect(WATCH_SPORTS.filter((sport) => !sport.gps).map((s) => s.activity)).toEqual([
       "gym",
       "stretching",
+      "yoga",
     ]);
   });
 

@@ -31,7 +31,12 @@ import { profileOf } from "../sports";
  * at the gym («Gym», TASK-385 part B, ADR-0327) has no route and no GPS:
  * «Draw» offers only «Start workout». A stretching session («Stretching»,
  * TASK-475 part B, ADR-0386) has neither: «Draw» offers the routines of
- * TASK-466 and «Start stretching», «Soon» until it is turned on. */
+ * TASK-466 and «Start stretching», «Soon» until it is turned on. An outing
+ * under sail, on a windsurf, with a kite or on a surfboard («Sailing»,
+ * «Windsurf», «Kitesurf», «Surf», TASK-533 part B, ADR-0428) is recorded
+ * without a shape, «Soon» until the four are turned on together. A yoga
+ * session («Yoga», TASK-531 part B, ADR-0426) has no route and no GPS, as
+ * a stretching session: «Soon» until its own pages are there. */
 export type Sport =
   | "run"
   | "bike"
@@ -50,7 +55,12 @@ export type Sport =
   | "gym"
   | "paragliding"
   | "alpinism"
-  | "stretch";
+  | "stretch"
+  | "sail"
+  | "windsurf"
+  | "kitesurf"
+  | "surf"
+  | "yoga";
 
 export type SportOption = {
   id: Sport;
@@ -103,6 +113,11 @@ const ACTIVITY: { readonly [S in Sport]?: RunActivity } = {
   paragliding: "paragliding",
   alpinism: "alpinism",
   stretch: "stretching",
+  sail: "sailing",
+  windsurf: "windsurfing",
+  kitesurf: "kitesurfing",
+  surf: "surfing",
+  yoga: "yoga",
 };
 
 /** A sport of «Settings» as its profile says it (TASK-376 part B3c,
@@ -153,6 +168,16 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // (activityOf); on since the server swims (TASK-323, 2026-11-04).
   fromProfile("paddle", true),
   fromProfile("swim", true),
+  // Under sail, on a windsurf, with a kite, on a surfboard: saved as
+  // "sailing", "windsurfing", "kitesurfing" and "surfing", recorded without
+  // a shape (TASK-533 part B, ADR-0428). The server has had part A and its
+  // migration 0095 since step 34 (2026-12-03). «Soon», the four together,
+  // until the user says yes on the screens: turning them on is a small PR
+  // of its own (part B3).
+  fromProfile("sail", false),
+  fromProfile("windsurf", false),
+  fromProfile("kitesurf", false),
+  fromProfile("surf", false),
   // On the snow, saved as "skiing" and "xc_skiing" (runActivityOf). The
   // alpine ski is on since TASK-375 D4: the server has parts A-D
   // (migrations 0044 and 0048) and the day its numbers, lifts and pistes.
@@ -190,6 +215,12 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // server has part A and its migration 0079 (step 15, 2026-11-21) and the
   // user's «Sì, approvo» to the screens (part C).
   fromProfile("stretch", true),
+  // A yoga session, saved as "yoga" without a track by the stretching's own
+  // endpoint (TASK-531 part B, ADR-0426). «Soon» until the server has part
+  // B1 and its migration 0096, the mode and its pages are in (part B3) and
+  // the user says yes on the screens: turning it on is a small PR of its
+  // own (part B4).
+  fromProfile("yoga", true),
 ];
 
 /** The sports offered only once «Settings» has them ready. */
@@ -385,9 +416,19 @@ export function withoutRouteLabel(sport: Sport): string {
     case "stretch":
       // No route to stretch (TASK-475): the routine chosen on «Draw».
       return t("Start stretching");
+    case "yoga":
+      // No route for a practice (TASK-531): its own pages start it.
+      return t("Start");
     case "paragliding":
       // No shapes in the air yet (TASK-305 parts R): the flight only.
       return t("Record your flight");
+    case "sail":
+    case "windsurf":
+    case "kitesurf":
+    case "surf":
+      // No shapes for the wind and the waves (TASK-533): the outing only,
+      // in the words of the sports with «Outings» (TASK-526).
+      return t("Record your outing");
     default:
       return t("Run without a route");
   }

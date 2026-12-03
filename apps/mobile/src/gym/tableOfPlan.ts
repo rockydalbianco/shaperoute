@@ -10,7 +10,7 @@ import { cycleWeekOf, sessionsOfWeek } from "./program";
 import { dayLetter, isGymDay } from "./proposal";
 import { runAmount } from "./runDay";
 import { setsLabel } from "./SessionEditor";
-import { SPORT_BADGES, sportOfSession } from "./SportsDoor";
+import { planSportWord, sportOfSession } from "./SportsDoor";
 
 /** What a box of the table says: «4 × 10» and the kg, when it has them. */
 export type TableCell = { amount: string; kg: string | null };
@@ -100,13 +100,13 @@ function rowsOf(
   return rows;
 }
 
-/** «A · Mon», «Run · Tue», «🚴 · Wed»: as the guide's tabs. */
+/** «A · Mon», «Run · Tue», «Bike · Wed»: as the guide's tabs. */
 function tabLabel(sessions: GymPlanSession[], session: GymPlanSession): string {
   const head =
     session.run !== undefined
       ? t("Run")
       : session.outing !== undefined
-        ? SPORT_BADGES[sportOfSession(session)]
+        ? planSportWord(sportOfSession(session))
         : dayLetter(sessions, session.day);
   return `${head} · ${t(WEEK_DAYS[session.day - 1])}`;
 }

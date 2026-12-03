@@ -55,6 +55,8 @@ import { distanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { useEditRunDoor } from "./editRunDoor";
 import { postSplit, postSplitLine } from "../air/flightSplit";
+import { defaultFlightUnits } from "../air/flightUnits";
+import { feedFlightNumbers, flightRows, xcNote } from "../air/postFlightNumbers";
 import { isImportedPost, isShown } from "./feedPosts";
 import { PhotoViewer } from "./PhotoViewer";
 import { PlanPost } from "./PlanPostTile";
@@ -136,6 +138,17 @@ export function postFacts(post: SamplePost, exercises?: GymExercises | null): st
       : profile.name;
   const withSport = sport === null ? facts : `${t(sport)} · ${facts}`;
   return isImportedPost(post) ? `${t("Imported")} · ${withSport}` : withSport;
+}
+
+/**
+ * The sport of a post, for its emoji beside the author's name (TASK-550):
+ * what was done is seen at a glance, a run too, which the facts do not
+ * name. The emoji is the sport's own (src/sports), its name what a screen
+ * reader says. Null for a sport newer than the app.
+ */
+export function postSport(post: SamplePost): { emoji: string; name: string } | null {
+  const profile = findProfile(post.activity ?? DEFAULT_ACTIVITY);
+  return profile === undefined ? null : { emoji: profile.emoji, name: profile.name };
 }
 
 /**
@@ -320,7 +333,21 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const split = postSplit(post);
   const splitText = split === null ? null : postSplitLine(split);
   const facts = postFacts(post, exercises);
-  const withSplit = splitText === null ? facts : `${facts} · ${splitText}`;
+  // A flight's numbers in its post (TASK-479 part F4b): boxes under the card
+  // as its distance and time, in the viewer's units, the XC score always
+  // with the line that says whose it is; the line takes the vario's colours
+  // and a dot for each thermal.
+  const flight = isShown(post) ? feedFlightNumbers(post.drawing) : null;
+  const flightBoxes =
+    flight === null ? [] : flightRows(flight, defaultFlightUnits(units));
+  const flightNote = flight?.xc ? xcNote(flight.xc) : null;
+  const flightTexts = [
+    ...flightBoxes.map((row) => `${row.label} ${row.value}`),
+    ...(flightNote === null ? [] : [flightNote]),
+  ];
+  const withSplit = [facts, splitText, ...flightTexts]
+    .filter((text): text is string => text !== null)
+    .join(" · ");
   const heard = ago === "" ? withSplit : `${ago} · ${withSplit}`;
   // A member's run may have no place found (TASK-118): then none is read.
   const label =
@@ -361,6 +388,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
       rotationDeg={post.rotation_deg}
       width={width}
       marks={isShown(post)}
+      vario={flight?.vario ?? null}
     />
   );
   // Under the drawing, so as not to cover the figure.
@@ -432,6 +460,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
           headers: { ...keyHeaders(), ...authHeaders(state.session.token) },
         }
       : null;
+  const sport = postSport(post);
   const whoBody = (
     <>
       <View style={styles.avatar}>
@@ -447,7 +476,18 @@ export function FeedPost({ post, width, onOpen }: Props) {
         )}
       </View>
       <View style={styles.names}>
-        <Text style={styles.user}>{post.user}</Text>
+        <View style={styles.nameLine}>
+          <Text style={[styles.user, styles.nameFirst]}>{post.user}</Text>
+          {sport !== null && (
+            <Text
+              style={styles.sport}
+              accessibilityLabel={t(sport.name)}
+              testID="feed-author-sport"
+            >
+              {sport.emoji}
+            </Text>
+          )}
+        </View>
         {(city !== "" || ago !== "") && (
           <View style={styles.whereWhen}>
             {city !== "" && (
@@ -652,6 +692,16 @@ export function FeedPost({ post, width, onOpen }: Props) {
       {who}
       {card}
       <SummaryBoxes rows={summaryRows(post, units, exercises)} />
+      {flightBoxes.length > 0 && (
+        <View testID="feed-flight-numbers">
+          <SummaryBoxes rows={flightBoxes} />
+        </View>
+      )}
+      {flightNote !== null && (
+        <Text style={styles.note} testID="feed-flight-xc-note">
+          {flightNote}
+        </Text>
+      )}
       <SleepLine drawingId={post.drawing.id} sleep={post.drawing.sleep} />
       {menu !== null && <View style={styles.menu}>{menu}</View>}
       {onOpen !== undefined && (
@@ -724,6 +774,18 @@ const styles = StyleSheet.create({
     color: color.text,
     fontWeight: fontWeight.medium,
   },
+  // The name, then its sport's emoji (TASK-550): a long name gives way.
+  nameLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
+  nameFirst: {
+    flexShrink: 1,
+  },
+  sport: {
+    ...font.body,
+  },
   whereWhen: {
     flexDirection: "row",
     gap: space.xs,
@@ -781,6 +843,12 @@ const styles = StyleSheet.create({
   facts: {
     ...font.small,
     color: color.textMuted,
+  },
+  note: {
+    ...font.small,
+    color: color.textFaint,
+    paddingHorizontal: space.md,
+    paddingBottom: space.md,
   },
   thumb: {
     position: "absolute",

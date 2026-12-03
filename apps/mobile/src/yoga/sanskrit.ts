@@ -1,0 +1,80 @@
+/**
+ * The Sanskrit name of a pose, by the key of its exercise (TASK-531 part A,
+ * ADR-0426): the 37 yoga poses of `exercisesYoga.ts` and the 18 stretching
+ * exercises that are yoga poses too. Written without diacritics, in the
+ * most used form, as the user approved them on 2026-12-02.
+ *
+ * A Sanskrit name is the same in every language: it never goes through `t`
+ * or `tLater`, and it is shown small, under the translated name, only
+ * where there is one.
+ */
+const SANSKRIT: Readonly<Record<string, string>> = {
+  // The yoga poses, in the order of `YOGA_EXERCISES`.
+  mountain: "Tadasana",
+  chairPose: "Utkatasana",
+  warrior1: "Virabhadrasana I",
+  warrior2: "Virabhadrasana II",
+  warrior3: "Virabhadrasana III",
+  reverseWarrior: "Viparita Virabhadrasana",
+  triangle: "Trikonasana",
+  sideAngle: "Utthita Parsvakonasana",
+  pyramid: "Parsvottanasana",
+  lowLunge: "Anjaneyasana",
+  highLunge: "Ashta Chandrasana",
+  goddess: "Utkata Konasana",
+  tree: "Vrksasana",
+  eagle: "Garudasana",
+  halfMoon: "Ardha Chandrasana",
+  dancer: "Natarajasana",
+  plank: "Phalakasana",
+  lowPlank: "Chaturanga Dandasana",
+  sidePlank: "Vasisthasana",
+  cobra: "Bhujangasana",
+  upDog: "Urdhva Mukha Svanasana",
+  locust: "Salabhasana",
+  bow: "Dhanurasana",
+  camel: "Ustrasana",
+  dolphin: "Ardha Pincha Mayurasana",
+  puppy: "Uttana Shishosana",
+  easySeat: "Sukhasana",
+  staff: "Dandasana",
+  boat: "Navasana",
+  headToKnee: "Janu Sirsasana",
+  cowFace: "Gomukhasana",
+  hero: "Virasana",
+  reverseTable: "Ardha Purvottanasana",
+  happyBaby: "Ananda Balasana",
+  reclinedButterfly: "Supta Baddha Konasana",
+  fish: "Matsyasana",
+  crow: "Bakasana",
+  // The stretching exercises that are yoga poses, by their stretching keys.
+  downDog: "Adho Mukha Svanasana",
+  child: "Balasana",
+  catCow: "Marjaryasana–Bitilasana",
+  sphinx: "Salamba Bhujangasana",
+  pigeon: "Eka Pada Rajakapotasana",
+  bridge: "Setu Bandha Sarvangasana",
+  butterfly: "Baddha Konasana",
+  lizard: "Utthan Pristhasana",
+  deepSquat: "Malasana",
+  forwardFold: "Uttanasana",
+  seatedFold: "Paschimottanasana",
+  wideFold: "Prasarita Padottanasana",
+  seatedTwist: "Ardha Matsyendrasana",
+  lyingTwist: "Supta Matsyendrasana",
+  halfSplit: "Ardha Hanumanasana",
+  frog: "Mandukasana",
+  legsUpWall: "Viparita Karani",
+  // «Resting breath» is the pose yoga calls the corpse.
+  restBreath: "Savasana",
+};
+
+/** Every key that has a Sanskrit name. */
+export const SANSKRIT_KEYS: readonly string[] = Object.keys(SANSKRIT);
+
+const BY_KEY: ReadonlyMap<string, string> = new Map(Object.entries(SANSKRIT));
+
+/** The Sanskrit name of the exercise with this key; none, when it has none. */
+export function sanskritName(key: string): string | undefined {
+  return BY_KEY.get(key);
+}

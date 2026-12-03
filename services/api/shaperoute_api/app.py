@@ -50,6 +50,7 @@ from shaperoute_api.activity_graphs import (
     ground_for,
     source_for,
 )
+from shaperoute_api.approve_followers import install_approve_followers
 from shaperoute_api.avatars import install_avatars
 from shaperoute_api.best_routes import install_best_routes
 from shaperoute_api.cities import CitySearch, SuggestionsBody
@@ -65,11 +66,14 @@ from shaperoute_api.errors import error_of
 from shaperoute_api.favorites import install_favorites
 from shaperoute_api.feed import install_feed
 from shaperoute_api.feedback import install_feedback
+from shaperoute_api.flying_history import install_flying_history
 from shaperoute_api.flying_sites import install_flying_sites
 from shaperoute_api.follows import install_follows
+from shaperoute_api.food_photos import RoutesInFlight, install_food_photos
 from shaperoute_api.game import install_game
 from shaperoute_api.gear import install_gear
 from shaperoute_api.graphs import MapDataUnavailableError
+from shaperoute_api.group_chat import install_group_chat
 from shaperoute_api.group_runs import install_group_runs
 from shaperoute_api.groups import install_groups
 from shaperoute_api.gym_calendar import install_gym_calendar
@@ -164,10 +168,13 @@ from shaperoute_api.stroke_matches_api import install_stroke_matches
 from shaperoute_api.style_posts import install_style_posts
 from shaperoute_api.themed import ThemedJobBody, ThemedJobs, ThemedRequestBody
 from shaperoute_api.together import install_together
+from shaperoute_api.track_photos import install_track_photos
 from shaperoute_api.track_scores import score_run
 from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
 from shaperoute_api.way_back_api import install_way_back
+from shaperoute_api.winds.api import install_winds
+from shaperoute_api.yoga_classes import install_yoga_classes
 
 log = logging.getLogger(__name__)
 
@@ -231,10 +238,11 @@ def to_request(body: RouteRequestBody | ImageRouteRequestBody) -> AnyRequest:
 
 def gpx_file_name(request: AnyRequest, when: datetime) -> str:
     """No spaces or odd characters: some apps refuse them, e.g.
-    'sgrava-heart-5km-2026-09-23.gpx', 'sgrava-CIAO-15km-2026-09-24.gpx',
-    'sgrava-image-15km-2026-09-26.gpx'."""
+    'muw-heart-5km-2026-09-23.gpx', 'muw-CIAO-15km-2026-09-24.gpx',
+    'muw-image-15km-2026-09-26.gpx'. The app's name first (TASK-547), as
+    the file of a drawing of the Feed has it (`drawingRoute.ts`)."""
     km = f"{request.distance_m / 1000:g}km"
-    return f"sgrava-{request.name}-{km}-{when:%Y-%m-%d}.gpx"
+    return f"muw-{request.name}-{km}-{when:%Y-%m-%d}.gpx"
 
 
 def job_body(job: Job) -> RouteJobBody:
@@ -318,6 +326,10 @@ def create_app(
             )
             insights.record("route", ms=round(elapsed * 1000), **fields)
 
+    # A food photo is not read while a route is being drawn (TASK-489 M,
+    # ADR-0397 note 11): the planner is counted, to say when one is.
+    routes = RoutesInFlight()
+    planner = routes.counting(planner)
     # A city's examples are kept once drawn (ADR-0136).
     route_jobs = jobs or RouteJobs(source, planner, on_end=on_end, store=route_store)
 
@@ -392,6 +404,9 @@ def create_app(
     # A drawing for everyone opened by its link, without an account, and
     # the switch that turns the links of an account off (TASK-455 part C).
     install_post_links(app)
+    # «Photos of my activities»: the owner's consent to the photo with the
+    # line (TASK-525 part A).
+    install_track_photos(app)
     # The workouts at the gym, saved without a track, and their sets
     # (TASK-385); they need a token.
     install_gym_sessions(app)
@@ -438,6 +453,9 @@ def create_app(
     # Members found by name, and following with a request (TASK-211); they
     # need a token.
     install_follows(app)
+    # «Approve followers», the switch of follow at once (TASK-459); it
+    # needs a token.
+    install_approve_followers(app)
     # What the members write under a drawing (TASK-120); they need a token.
     install_comments(app)
     # What the members leave under a drawing with one tap, the super like
@@ -471,6 +489,11 @@ def create_app(
     # Groups to go out together: members, requests, invites, roles
     # (TASK-495); they need a token.
     install_groups(app)
+    install_group_chat(app)
+    install_yoga_classes(app)
+    # «Add from a photo» in the food diary (TASK-489 M, ADR-0397 notes 10
+    # and 11): off, 503, until the environment names a model.
+    install_food_photos(app, routes.busy)
     # A stroke drawn on the map, anchored to the roads as the finger lifts
     # (TASK-347 A), and the probe that says this server does it.
     install_stroke_matches(app, source)
@@ -884,5 +907,9 @@ def create_app(
     install_gear(app)
     # The takeoffs and landings of OpenStreetMap (TASK-493, ADR-0400).
     install_flying_sites(app)
+    # How many fly from a takeoff, and its records (TASK-493 part B).
+    install_flying_history(app)
+    # The wind aloft for paragliding (TASK-479 part H): no run, no wind (503).
+    install_winds(app)
 
     return app

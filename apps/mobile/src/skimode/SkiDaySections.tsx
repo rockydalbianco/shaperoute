@@ -16,13 +16,17 @@ const SECTIONS: readonly { key: SkiDaySection; label: string }[] = [
 type Props = {
   section: SkiDaySection;
   onSection: (section: SkiDaySection) => void;
+  /** The sport's colour (TASK-523 part G2): the one on screen is filled
+   * with it, its word in the page's colour. Without it, raised, as before. */
+  colour?: string;
 };
 
 /**
  * «Summary · Map · Runs» on a day of skiing (TASK-429 part B, ADR-0357): a
- * row of three, the one on screen raised. «Map» leaves the map to itself.
+ * row of three, the one on screen raised or, with `colour`, filled with it
+ * (TASK-523 part G2). «Map» leaves the map to itself.
  */
-export function SkiDaySections({ section, onSection }: Props) {
+export function SkiDaySections({ section, onSection, colour }: Props) {
   return (
     <View style={styles.row} accessibilityRole="tablist">
       {SECTIONS.map(({ key, label }) => {
@@ -30,13 +34,23 @@ export function SkiDaySections({ section, onSection }: Props) {
         return (
           <Pressable
             key={key}
-            style={[styles.tab, on && styles.on]}
+            style={[
+              styles.tab,
+              on && (colour === undefined ? styles.on : { backgroundColor: colour }),
+            ]}
             onPress={() => onSection(key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             testID={`ski-day-${key}`}
           >
-            <Text style={[styles.text, on && styles.textOn]}>{t(label)}</Text>
+            <Text
+              style={[
+                styles.text,
+                on && (colour === undefined ? styles.textOn : styles.textOnColour),
+              ]}
+            >
+              {t(label)}
+            </Text>
           </Pressable>
         );
       })}
@@ -69,5 +83,9 @@ const styles = StyleSheet.create({
   },
   textOn: {
     color: color.text,
+  },
+  // On the sport's colour, the page's: as the sign in its square.
+  textOnColour: {
+    color: color.background,
   },
 });

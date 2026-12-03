@@ -20,6 +20,7 @@ import {
 
 import { decimal, t, tLater } from "../i18n";
 import { appLanguage } from "../i18n/language";
+import { SportIcon } from "../sportSigns/SportIcon";
 import {
   color,
   font,
@@ -71,8 +72,9 @@ import {
   type PlanSport,
   proposalKey,
   type SportCounts,
+  MARK_OF,
+  planSportWord,
   SportsDoor,
-  SPORT_BADGES,
   sportOfSession,
   sportsOf,
   spreadDays,
@@ -1239,19 +1241,26 @@ export function GymPlanWizard({
                 accessibilityLabel={`${t(day)}: ${what}`}
                 testID={`wizard-day-${number}`}
               >
-                <Text
-                  style={[
-                    styles.weekDayText,
-                    gym && styles.weekDayTextOn,
-                    run && styles.weekDayTextRun,
-                  ]}
-                >
-                  {gym && session !== undefined && !scratch
-                    ? dayLetter(sessions, number)
-                    : run
-                      ? SPORT_BADGES[outdoor ?? "run"]
+                {run && !(gym && session !== undefined && !scratch) ? (
+                  // The sport's line sign, in the run day's blue (TASK-510).
+                  <SportIcon
+                    activity={MARK_OF[outdoor ?? "run"]}
+                    size={fontSize.body}
+                    tint={color.runDay}
+                  />
+                ) : (
+                  <Text
+                    style={[
+                      styles.weekDayText,
+                      gym && styles.weekDayTextOn,
+                      run && styles.weekDayTextRun,
+                    ]}
+                  >
+                    {gym && session !== undefined && !scratch
+                      ? dayLetter(sessions, number)
                       : t(day).slice(0, 2)}
-                </Text>
+                  </Text>
+                )}
               </Pressable>
             );
           })}
@@ -1287,9 +1296,13 @@ export function GymPlanWizard({
    * day. */
   function mark(sessions: GymPlanSession[], session: GymPlanSession) {
     return session.run !== undefined || session.outing !== undefined ? (
-      <Text style={[styles.letter, styles.letterRun]}>
-        {SPORT_BADGES[sportOfSession(session)]}
-      </Text>
+      <View style={styles.letterBox}>
+        <SportIcon
+          activity={MARK_OF[sportOfSession(session)]}
+          size={fontSize.body}
+          tint={color.runDay}
+        />
+      </View>
     ) : (
       <Text style={styles.letter}>{dayLetter(sessions, session.day)}</Text>
     );
@@ -1344,7 +1357,7 @@ export function GymPlanWizard({
               session.run !== undefined
                 ? t("Run")
                 : session.outing !== undefined
-                  ? SPORT_BADGES[sportOfSession(session)]
+                  ? planSportWord(sportOfSession(session))
                   : dayLetter(sessions, session.day)
             } · ${t(WEEK_DAYS[session.day - 1])}`}
           </Text>
@@ -1973,10 +1986,6 @@ const styles = StyleSheet.create({
   muted: {
     color: color.textMuted,
   },
-  letterRun: {
-    color: color.runDay,
-    fontSize: fontSize.label,
-  },
   weekDayTextOn: {
     color: color.onAccent,
     fontWeight: fontWeight.bold,
@@ -2004,6 +2013,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.md,
     paddingTop: space.sm,
+  },
+  /** The square of a run or outing day, its sign inside (TASK-510). */
+  letterBox: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+    backgroundColor: color.surfaceRaised,
   },
   letter: {
     width: 36,

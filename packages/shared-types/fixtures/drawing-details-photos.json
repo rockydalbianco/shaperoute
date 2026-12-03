@@ -30,7 +30,9 @@
   "rotation_deg": null,
   "ski_descents": null,
   "flight_split": null,
+  "flight_numbers": null,
   "linkable": false,
+  "track_photo": false,
   "plan": null,
   "sleep": null,
   "author": {

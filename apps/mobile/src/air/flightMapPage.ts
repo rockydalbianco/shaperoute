@@ -6,7 +6,7 @@ import {
   MAPLIBRE_JS_SRI,
   MAPLIBRE_JS_URL,
 } from "../map/mapPage";
-import { mapStyleFor } from "../map/mapStyle";
+import { LABEL_FONT, mapStyleFor } from "../map/mapStyle";
 import { type Palette, vario } from "../theme/tokens";
 
 /**
@@ -24,20 +24,31 @@ import { type Palette, vario } from "../theme/tokens";
  *
  * The map follows: it does not pan under a finger, it only zooms with two.
  * The phone calls `window.flight.*`; the page tells `ready`, `loaded`,
- * `error`, and every 5 s the frames a second the map drew (`fps`), to
- * measure what the 3D costs.
+ * `error`, and, in development only, every 5 s the frames a second the
+ * map drew (`fps`), to measure what the 3D costs (TASK-534 part B: in the
+ * app it counted every frame for no one).
  */
 
 /** Where a flight map starts: some kilometres around. */
 export const FLIGHT_ZOOM = 13;
-/** How long the camera takes to reach the pilot's new place, ms. */
-export const FOLLOW_MS = 900;
+/** How long the camera takes to reach the pilot's new place, ms: short, as
+ * the run's map (TASK-496), so the map does not draw frames the whole time
+ * between two places a second apart (TASK-534 part B; it was 900). */
+export const FOLLOW_MS = 250;
 /** The frames are counted over this long, ms. */
 export const FPS_EVERY_MS = 5_000;
 export const TRACK_WIDTH = 4;
 export const PILOT_PX = 34;
 /** How see-through the airspaces are. */
 export const AIRSPACE_OPACITY = 0.2;
+/** A press this long on the map marks a place (part D5). */
+export const PRESS_MS = 600;
+/** A finger moving farther than this is no press, points. */
+export const PRESS_SLOP_PX = 12;
+
+/** The wind aloft (part H) is drawn this far from the pilot, in screen
+ * pixels: left and below, clear of the pilot's arrow. */
+export const WIND_BESIDE_PX: readonly [number, number] = [-64, 44];
 /** How see-through the next cylinder of the task is. */
 export const TASK_FILL_OPACITY = 0.15;
 
@@ -54,7 +65,38 @@ function toScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
-export function buildFlightMapPage(palette: Palette, language: Language): string {
+/** The frames the map drew a second, told every few seconds: what the hills
+ * in 3D cost while the camera follows. Only in a page built with `fps`. */
+const FPS_SCRIPT = `
+  // The frames the map drew a second, told every few seconds: what the
+  // hills in 3D cost while the camera follows.
+  var frames = 0;
+  var since = Date.now();
+  if (typeof map !== "undefined") {
+    map.on("render", function () {
+      frames += 1;
+    });
+  }
+  setInterval(function () {
+    var now = Date.now();
+    if (now > since) {
+      post({ type: "fps", fps: Math.round((frames * 1000) / (now - since)) });
+    }
+    frames = 0;
+    since = now;
+  }, ${FPS_EVERY_MS});
+`;
+
+export type FlightMapPageOptions = {
+  /** Count the frames and tell them (`fps`): in development only. */
+  fps?: boolean;
+};
+
+export function buildFlightMapPage(
+  palette: Palette,
+  language: Language,
+  { fps = false }: FlightMapPageOptions = {},
+): string {
   const style = withKinds(mapStyleFor(palette, language));
   const layers = kindLayers(style);
   const lineColor = ["interpolate", ["linear"], ["get", "v"], ...VARIO_STOPS.flat()];
@@ -124,6 +166,36 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
     map.setCenterClampedToGround(false);
     map.addControl(new maplibregl.AttributionControl({ compact: true }));
     map.on("error", function () {});
+    // A long press marks a place (part D5): the app asks what to put there.
+    var press = null;
+    function pressCancel() {
+      if (press !== null) {
+        clearTimeout(press.timer);
+        press = null;
+      }
+    }
+    map.on("touchstart", function (event) {
+      pressCancel();
+      var touches = event.originalEvent && event.originalEvent.touches;
+      if (touches && touches.length > 1) {
+        return;
+      }
+      var at = event.lngLat;
+      press = {
+        point: event.point,
+        timer: setTimeout(function () {
+          press = null;
+          post({ type: "press", lat: at.lat, lon: at.lng });
+        }, ${PRESS_MS}),
+      };
+    });
+    map.on("touchmove", function (event) {
+      if (press !== null && Math.hypot(event.point.x - press.point.x, event.point.y - press.point.y) > ${PRESS_SLOP_PX}) {
+        pressCancel();
+      }
+    });
+    map.on("touchend", pressCancel);
+    map.on("touchcancel", pressCancel);
     map.once("idle", function () {
       post({ type: "loaded" });
     });
@@ -212,6 +284,86 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
         },
         "flight-track",
       );
+      // The pilot's waypoints (part D5): a turnpoint a filled dot, a
+      // landing a ring, each with its name; under the track.
+      map.addSource("flight-waypoints", { type: "geojson", data: NONE });
+      map.addLayer(
+        {
+          id: "flight-waypoint-dot",
+          type: "circle",
+          source: "flight-waypoints",
+          paint: {
+            "circle-radius": 7,
+            "circle-color": ${toScript(palette.text)},
+            "circle-opacity": ["case", ["get", "landing"], 0, 1],
+            "circle-stroke-color": ${toScript(palette.text)},
+            "circle-stroke-width": 3,
+          },
+        },
+        "flight-track",
+      );
+      map.addLayer(
+        {
+          id: "flight-waypoint-name",
+          type: "symbol",
+          source: "flight-waypoints",
+          layout: {
+            "text-field": ["get", "name"],
+            "text-font": ${toScript(LABEL_FONT)},
+            "text-size": 13,
+            "text-offset": [0, 1.3],
+            "text-anchor": "top",
+          },
+          paint: {
+            "text-color": ${toScript(palette.text)},
+            "text-halo-color": ${toScript(palette.background)},
+            "text-halo-width": 1.5,
+          },
+        },
+        "flight-track",
+      );
+      // The wind aloft (part H): an arrow where it goes, with its level and
+      // speed, at the place it was asked for; over the track, numbers only.
+      map.addSource("flight-wind", { type: "geojson", data: NONE });
+      map.addLayer({
+        id: "flight-wind-arrow",
+        type: "symbol",
+        source: "flight-wind",
+        layout: {
+          "text-field": "↓",
+          "text-font": ${toScript(LABEL_FONT)},
+          "text-size": 34,
+          "text-rotate": ["get", "from"],
+          "text-rotation-alignment": "map",
+          "text-allow-overlap": true,
+        },
+        paint: {
+          "text-color": ${toScript(palette.text)},
+          "text-halo-color": ${toScript(palette.background)},
+          "text-halo-width": 2,
+          // Beside the pilot's arrow, not over it.
+          "text-translate": ${toScript(WIND_BESIDE_PX)},
+        },
+      });
+      map.addLayer({
+        id: "flight-wind-label",
+        type: "symbol",
+        source: "flight-wind",
+        layout: {
+          "text-field": ["get", "label"],
+          "text-font": ${toScript(LABEL_FONT)},
+          "text-size": 13,
+          "text-offset": [0, 1.8],
+          "text-anchor": "top",
+          "text-allow-overlap": true,
+        },
+        paint: {
+          "text-color": ${toScript(palette.text)},
+          "text-halo-color": ${toScript(palette.background)},
+          "text-halo-width": 1.5,
+          "text-translate": ${toScript(WIND_BESIDE_PX)},
+        },
+      });
       map.addSource("flight-takeoff", { type: "geojson", data: NONE });
       map.addLayer({
         id: "flight-takeoff",
@@ -309,6 +461,20 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
     }
   }
 
+  function setWind(collection) {
+    var source = map.getSource("flight-wind");
+    if (source) {
+      source.setData(collection);
+    }
+  }
+
+  function setWaypoints(collection) {
+    var source = map.getSource("flight-waypoints");
+    if (source) {
+      source.setData(collection);
+    }
+  }
+
   function setTask(collection) {
     var source = map.getSource("flight-task");
     if (source) {
@@ -334,26 +500,11 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
     setTakeoff: setTakeoff,
     setAirspace: setAirspace,
     setTask: setTask,
+    setWaypoints: setWaypoints,
+    setWind: setWind,
   };
 
-  // The frames the map drew a second, told every few seconds: what the
-  // hills in 3D cost while the camera follows.
-  var frames = 0;
-  var since = Date.now();
-  if (typeof map !== "undefined") {
-    map.on("render", function () {
-      frames += 1;
-    });
-  }
-  setInterval(function () {
-    var now = Date.now();
-    if (now > since) {
-      post({ type: "fps", fps: Math.round((frames * 1000) / (now - since)) });
-    }
-    frames = 0;
-    since = now;
-  }, ${FPS_EVERY_MS});
-</script>
+${fps ? FPS_SCRIPT : ""}</script>
 </body>
 </html>`;
 }
@@ -362,7 +513,8 @@ export type FlightMapMessage =
   | { type: "ready" }
   | { type: "loaded" }
   | { type: "error" }
-  | { type: "fps"; fps: number };
+  | { type: "fps"; fps: number }
+  | { type: "press"; point: [number, number] };
 
 export function parseFlightMapMessage(data: string): FlightMapMessage | null {
   try {
@@ -376,6 +528,15 @@ export function parseFlightMapMessage(data: string): FlightMapMessage | null {
     }
     if (one.type === "fps" && typeof one.fps === "number" && Number.isFinite(one.fps)) {
       return { type: "fps", fps: one.fps };
+    }
+    if (
+      one.type === "press" &&
+      typeof one.lat === "number" &&
+      typeof one.lon === "number" &&
+      Math.abs(one.lat) <= 90 &&
+      Math.abs(one.lon) <= 180
+    ) {
+      return { type: "press", point: [one.lat, one.lon] };
     }
     return null;
   } catch {

@@ -5,6 +5,7 @@ import { Text } from "react-native";
 import {
   FeedMapShooter,
   forgetFeedMaps,
+  KEEP_PAGE_MS,
   SHOT_TIMEOUT_MS,
   useFeedMap,
 } from "./FeedMaps";
@@ -81,8 +82,59 @@ test("asks the page for a picture once it is ready, and shows it", async () => {
 
   await pagePosts({ type: "shot", key: "a:358x222", image: PICTURE });
   expect(screen.getByText(`a: ${PICTURE}`)).toBeOnTheScreen();
-  // Nothing left to take: the page goes away.
-  expect(mapPage()).toBeNull();
+});
+
+test("the page stays a while after its last picture, then goes (TASK-502)", async () => {
+  jest.useFakeTimers();
+  try {
+    const view = await render(<Feed ids={["a"]} />);
+    await pagePosts({ type: "ready" });
+    await pagePosts({ type: "shot", key: "a:358x222", image: PICTURE });
+    // Nothing left to take: the page waits, ready, for the next ones.
+    await act(async () => {
+      jest.advanceTimersByTime(KEEP_PAGE_MS - 1);
+    });
+    expect(mapPage()).not.toBeNull();
+
+    // A drawing comes: its picture is asked of the same page, at once.
+    await view.rerender(<Feed ids={["a", "b"]} />);
+    expect(injectJavaScript).toHaveBeenCalledTimes(2);
+    expect(injectJavaScript.mock.calls[1][0]).toContain('"key":"b:358x222"');
+    await pagePosts({ type: "shot", key: "b:358x222", image: PICTURE });
+
+    await act(async () => {
+      jest.advanceTimersByTime(KEEP_PAGE_MS);
+    });
+    expect(mapPage()).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("a drawing gone before its picture is taken is not waited for (TASK-502)", async () => {
+  const view = await render(<Feed ids={["a", "b", "c"]} />);
+  // «b» leaves the screen while «a» is taken.
+  await view.rerender(<Feed ids={["a", "c"]} />);
+  await pagePosts({ type: "ready" });
+  await pagePosts({ type: "shot", key: "a:358x222", image: PICTURE });
+  expect(injectJavaScript).toHaveBeenCalledTimes(2);
+  expect(injectJavaScript.mock.calls[1][0]).toContain('"key":"c:358x222"');
+});
+
+test("a picture two drawings want is waited for while one of them is there", async () => {
+  function Twice({ both }: { both: boolean }) {
+    return (
+      <>
+        <FeedMapShooter width={358} height={222} />
+        <Drawing id="a" />
+        {both && <Drawing id="a" />}
+      </>
+    );
+  }
+  const view = await render(<Twice both />);
+  await view.rerender(<Twice both={false} />);
+  await pagePosts({ type: "ready" });
+  expect(injectJavaScript.mock.calls[0][0]).toContain('"key":"a:358x222"');
 });
 
 test("takes the pictures one at a time, in the order they were asked", async () => {

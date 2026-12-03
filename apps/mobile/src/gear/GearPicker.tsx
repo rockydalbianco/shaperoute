@@ -7,19 +7,20 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { sessionEnded } from "../account/messages";
-import { fetchMyGear } from "../api/gear";
 import { t } from "../i18n";
-import { FilterChip } from "../search/FilterChip";
 import { useFollowsDoor } from "../social/followsDoor";
+import { IconChip } from "../sportSigns/IconChip";
 import { color, fontSize, space } from "../theme/tokens";
 import { gearTitle, lookOf } from "./gearKinds";
 import { GEAR_ON } from "./gearOn";
 import type { GearApi } from "./GearSetting";
+import { readMyGear, useMyGearVersion } from "./gearStore";
 
 /**
  * The items of the account, read once from the API for the session signed
- * in (TASK-486 part C): null until they come, and for good on an API
- * without gear (404), without an account or with GEAR_ON off.
+ * in (TASK-486 part C) and shared by every row that shows them (TASK-537,
+ * `gearStore`): null until they come, and for good on an API without gear
+ * (404), without an account or with GEAR_ON off.
  */
 export function useMyGear(
   api: Partial<GearApi> = {},
@@ -31,12 +32,13 @@ export function useMyGear(
   const { state, sessionEnded: onSessionEnded } = account;
   const token = state.status === "signedIn" ? state.session.token : null;
   const [mine, setMine] = useState<{ token: string; gear: Gear[] } | null>(null);
+  const version = useMyGearVersion();
   useEffect(() => {
     if (!on || token === null || baseUrl === null) {
       return;
     }
     let live = true;
-    void fetchMyGear(baseUrl, token, { fetchFn, key }).then((outcome) => {
+    void readMyGear(baseUrl, token, { fetchFn, key }).then((outcome) => {
       if (!live) {
         return;
       }
@@ -49,7 +51,7 @@ export function useMyGear(
     return () => {
       live = false;
     };
-  }, [baseUrl, fetchFn, key, on, onSessionEnded, token]);
+  }, [baseUrl, fetchFn, key, on, onSessionEnded, token, version]);
   return on && mine !== null && mine.token === token ? mine.gear : null;
 }
 
@@ -114,7 +116,7 @@ type Props = {
 
 /**
  * «Gear» in a form (TASK-486 part C, ADR-0393): a chip for each item, with
- * its emoji and its name, the chosen ones yellow. Nothing without items:
+ * its sign and its name, the chosen ones yellow. Nothing without items:
  * the list is made in «Settings», «Gear».
  */
 export function GearPicker({ gear, chosen, toggle, label = true }: Props) {
@@ -126,9 +128,11 @@ export function GearPicker({ gear, chosen, toggle, label = true }: Props) {
       {label && <Text style={styles.label}>{t("Gear")}</Text>}
       <View style={styles.chips}>
         {gear.map((item) => (
-          <FilterChip
+          <IconChip
             key={item.id}
-            label={`${lookOf(item.kind).emoji} ${gearTitle(item)}`}
+            label={gearTitle(item)}
+            source={lookOf(item.kind).icon}
+            iconTestID={`gear-icon-${item.kind}`}
             selected={chosen.includes(item.id)}
             onPress={() => toggle(item.id)}
             testID={`gear-chip-${item.id}`}

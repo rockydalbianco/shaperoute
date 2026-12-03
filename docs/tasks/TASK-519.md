@@ -1,8 +1,10 @@
 # TASK-519 — Su «Map» la freccia punta dove guarda il telefono, con il cono
 
-**Stato**: In lavorazione · 2026-11-26 · PR di codice aperta
-**Fase**: 5 · **ADR**: estende ADR-0359 (voce «deciso…» nella PR di
-chiusura) · numero dal Coordinatore (fork 3, 2026-11-26) · seguito di
+**Stato**: Done · 2026-11-26 · codice #1588 in `main` (`ec37ae69`),
+documenti nella PR di `docs/TASK-519-closing`. Esito: su «Map» la freccia
+col cono segue la bussola e la mappa non gira; uscito con l'OTA 27 e con
+l'OTA 28 (2026-12-01, sulla 1.2.0); resta la prova sul telefono.
+**Fase**: 5 · **ADR**: aggiunta ad ADR-0359 (in `docs/DECISIONS.md`) · numero dal Coordinatore (fork 3, 2026-11-26) · seguito di
 TASK-431
 
 ## Obiettivo
@@ -47,7 +49,8 @@ Su «Compass» invece segue la bussola (TASK-431).
 - [x] «Compass» si comporta come prima (test di TASK-431 verdi).
 - [x] Test deterministici nel test del hook; nessuna dipendenza nuova,
       niente di nativo.
-- [ ] Prova sul telefono (dell'utente) dopo l'OTA del Coordinatore.
+- [ ] Prova sul telefono (dell'utente): l'OTA è uscito (27, poi 28 sulla
+      1.2.0, 2026-12-01).
 
 ## File toccati
 

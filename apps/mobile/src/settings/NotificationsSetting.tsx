@@ -17,6 +17,8 @@ import {
 import { contactStyles } from "./ContactField";
 import { notificationsOf, PUSH_NOT_ALLOWED } from "./notificationFields";
 import { useSettingsGroup } from "./settingsGroup";
+import { RowIcon } from "../sportSigns/RowIcon";
+import type { RowIconName } from "../sportSigns/rowIcons";
 
 type Props = {
   user: User;
@@ -26,10 +28,10 @@ type Props = {
 type Which = keyof Notifications;
 
 /** The switches, in the order of the page; the names shown with `t()`. */
-const SWITCHES: { which: Which; emoji: string; name: string }[] = [
-  { which: "email", emoji: "📧", name: tLater("Email notifications") },
-  { which: "push", emoji: "🔔", name: tLater("Push notifications") },
-  { which: "away", emoji: "👋", name: tLater("Email when I'm away") },
+const SWITCHES: { which: Which; icon: RowIconName; name: string }[] = [
+  { which: "email", icon: "emailNotifications", name: tLater("Email notifications") },
+  { which: "push", icon: "push", name: tLater("Push notifications") },
+  { which: "away", icon: "away", name: tLater("Email when I'm away") },
 ];
 
 /**
@@ -93,7 +95,7 @@ export function NotificationsSetting({ user, account }: Props) {
   return (
     <View style={styles.setting}>
       <View style={[contactStyles.menu, group]}>
-        {SWITCHES.map(({ which, emoji, name }, at) => (
+        {SWITCHES.map(({ which, icon, name }, at) => (
           <View key={which}>
             {at > 0 && <View style={contactStyles.divider} />}
             <Pressable
@@ -103,14 +105,14 @@ export function NotificationsSetting({ user, account }: Props) {
               ]}
               onPress={() => void turn(which, !shown[which])}
               accessibilityRole="switch"
-              // One name for the row: the emoji is not read on its own.
+              // One name for the row: the sign is not read on its own.
               accessibilityLabel={t(name)}
               accessibilityState={{
                 checked: shown[which],
                 busy: sending?.which === which,
               }}
             >
-              <Text style={contactStyles.emoji}>{emoji}</Text>
+              <RowIcon name={icon} />
               <Text style={contactStyles.rowText}>{t(name)}</Text>
               <View style={[styles.track, shown[which] && styles.trackOn]}>
                 <View style={[styles.knob, shown[which] && styles.knobOn]} />
@@ -136,7 +138,7 @@ export function NotificationsSetting({ user, account }: Props) {
       )}
       <Text style={styles.note}>
         {t(
-          "Push notifications tell you at once about follow requests, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.",
+          "Push notifications tell you at once about follow requests, new followers, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.",
         )}
       </Text>
       {problem !== null && <Text style={styles.problem}>{problem}</Text>}

@@ -1,6 +1,7 @@
 import {
   type ChallengePushKind,
   type ContestPushKind,
+  type GroupPushKind,
   type GroupRunPushKind,
   type MessagePushKind,
   type Person,
@@ -18,7 +19,8 @@ import {
  * good id, «Play» on its «Challenges» tab. The conversation with who wrote
  * for a message or a message request (TASK-319). The page of a monthly
  * challenge for its three notifications (TASK-343 part B): not the game's
- * challenge above. Anything else: nothing.
+ * challenge above. «Nutrition» for the list of a food photo (TASK-489
+ * part M): its data name no reading. Anything else: nothing.
  */
 export type TapTarget =
   | { kind: "drawing"; id: string }
@@ -31,8 +33,19 @@ export type TapTarget =
   | { kind: "live"; shareId: string; plannedLiveId: string }
   /** A group run soon, changed or cancelled (TASK-309 part B): its page. */
   | { kind: "group_run"; id: string }
+  /** A request to join, a request accepted, an invite (TASK-495 part B):
+   * the group's page. */
+  | { kind: "group"; id: string }
+  /** A message in a group's chat (TASK-495 part E): the chat. */
+  | { kind: "group_chat"; id: string }
   /** An item of one's gear past its limit (TASK-486 part G): the item. */
-  | { kind: "gear"; id: string };
+  | { kind: "gear"; id: string }
+  /** The list of a food photo is ready (TASK-489 part M): «Nutrition»,
+   * where the diary of the day shows it. */
+  | { kind: "nutrition" };
+
+/** The kind of the push of a food photo's list (docs/API.md). */
+export const FOOD_LIST_READY_KIND = "food_list_ready";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -51,6 +64,15 @@ const GROUP_RUN_KINDS: readonly GroupRunPushKind[] = [
   "group_run_soon",
   "group_run_changed",
   "group_run_cancelled",
+  // A new outing of one of my groups (TASK-495 part C): its page.
+  "group_outing_new",
+];
+
+/** The kinds of a group's notifications (TASK-495). */
+const GROUP_KINDS: readonly GroupPushKind[] = [
+  "group_join_request",
+  "group_join_accepted",
+  "group_invite",
 ];
 
 /** The kinds of a monthly challenge's notifications (TASK-343). */
@@ -97,9 +119,20 @@ export function tapTarget(data: unknown): TapTarget | null {
       ? { kind: "group_run", id: groupRun }
       : null;
   }
+  if (kind !== null && (GROUP_KINDS as readonly string[]).includes(kind)) {
+    const group = field(data, "group_id");
+    return group !== null && ID.test(group) ? { kind: "group", id: group } : null;
+  }
+  if (kind === "group_message") {
+    const group = field(data, "group_id");
+    return group !== null && ID.test(group) ? { kind: "group_chat", id: group } : null;
+  }
   if (kind === "gear_limit") {
     const gear = field(data, "gear_id");
     return gear !== null && ID.test(gear) ? { kind: "gear", id: gear } : null;
+  }
+  if (kind === FOOD_LIST_READY_KIND) {
+    return { kind: "nutrition" };
   }
   if (kind === PLANNED_LIVE_PUSH_KIND) {
     const share = field(data, "share_id");

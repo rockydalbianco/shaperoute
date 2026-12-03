@@ -65,6 +65,11 @@ stesso giorno: sono le regole qui sotto.
   membri si cancella.
 - **Rimuovere** un membro: non vede più quello che è dei soli membri; può
   chiedere di nuovo di entrare (l'admin può bloccarlo, come oggi).
+- **«Delete group»** (parte A3, scelta dell'utente del 2026-11-24): l'admin
+  cancella il gruppo anche con membri dentro, dopo una conferma («Delete
+  {name}? Its members, requests and invites go with it. This can't be
+  undone.»). I membri ricevono la push «{name} deleted the group {title}.»,
+  che non apre niente. Non si annulla.
 
 ## 5. La pagina del gruppo
 
@@ -111,6 +116,19 @@ dato personale (§11).
   crea può scegliere **Everyone**. «Followers» non c'è nelle uscite di un
   gruppo.
 - Per dire «I'm going» a un'uscita dei soli membri bisogna essere membri.
+- **Nell'app** (parte C2, scelte dell'utente del 2026-11-27 e del
+  2026-11-28): «New outing» nella pagina del gruppo, per i membri, con
+  «With a route» (uno dei Preferiti) e «Without a route» (quando il gruppo
+  ha uno sport registrato all'aperto); nel modulo «Create group run» sotto
+  il cuore una riga «Group» coi miei gruppi. Il ritrovo senza percorso si
+  sceglie come «Pick on map» di Draw: la mappa parte dalla zona del gruppo,
+  il segnaposto resta al centro e sotto si sposta la mappa. Le schede delle
+  uscite, nella pagina del gruppo (due per riga) e nella fila del Feed,
+  sono quelle di TASK-309 B2; senza percorso hanno l'icona dello sport al
+  posto della linea e la «Destination» al posto dei km. La pagina
+  dell'uscita dice il gruppo, che si apre con un tocco; «Start» di
+  un'uscita senza percorso sceglie lo sport e apre la sua registrazione,
+  mai sopra un'attività in corso.
 
 ## 7. Trovare i gruppi
 
@@ -118,7 +136,11 @@ dato personale (§11).
   cui zona è **entro 50 km** dal telefono (`FEED_NEAR_M`, la regola del
   Feed), filtro per sport e ricerca per nome (la ricerca per nome vale
   ovunque). Senza la posizione del telefono, solo la ricerca. Gli Invite
-  only non compaiono mai.
+  only non compaiono mai. **Dove** (parte D, scelta dell'utente del
+  2026-11-27): una fila «GROUPS NEAR YOU» **in fondo a Explore**, dopo
+  tutto il catalogo, coi gruppi vicini al punto di partenza, il più vicino
+  per primo; «See all» apre la pagina «Groups» con la ricerca per nome
+  (almeno 2 lettere) e un chip per sport. Senza account la fila non c'è.
 - **Feed**: le uscite in arrivo dei miei gruppi entrano nella fila «Group
   runs» (`EVENTI.md` §5) quando la fila c'è (TASK-309 B2). Niente gruppi
   suggeriti nel Feed.
@@ -134,13 +156,16 @@ dato personale (§11).
 | `group_join_request` | qualcuno chiede di entrare | admin e co-admin |
 | `group_join_accepted` | la richiesta è accettata | chi l'ha fatta |
 | `group_invite` | admin o co-admin invita | l'invitato |
+| `group_deleted` | l'admin cancella il gruppo (parte A3) | i membri; non apre niente |
+| `group_message` | un membro scrive nella chat del gruppo (parte E) | i membri, non chi scrive, non chi ha messo «Mute»; al più una ogni 5 minuti per gruppo finché non si legge |
 
 - Valgono l'interruttore «Push notifications» e i blocchi (TASK-262 A).
-- **«Mute»**, per ogni gruppo, zittisce solo `group_outing_new` di quel
-  gruppo. Nessun interruttore nuovo nelle impostazioni.
+- **«Mute»**, per ogni gruppo, zittisce `group_outing_new` e, dalla parte E
+  (scelta dell'utente del 2026-12-02), `group_message` di quel gruppo.
+  Nessun interruttore nuovo nelle impostazioni.
 - Nessuno di questi tipi entra nell'email del giorno (TASK-262 B).
 - La push porta `{ kind, group_id }` o `{ kind, group_run_id }` e apre la
-  pagina del gruppo o dell'uscita.
+  pagina del gruppo o dell'uscita; `group_message` apre la chat del gruppo.
 
 ## 9. Alpinismo
 
@@ -182,10 +207,16 @@ dell'OTA:
 > see. We delete your groups, memberships, requests and invites when you
 > delete your account.
 
+La **chat del gruppo** (parte E) aggiunge messaggi e foto che vedono i
+membri, da quando sono entrati; si cancellano con l'account e con il
+gruppo. Serve una frase nuova nelle cinque lingue, approvata dall'utente e
+online **prima dell'OTA** della chat, in una PR a parte.
+
 ## 12. I dati
 
 Le tabelle dei gruppi sono della migrazione `0087_groups.sql` (parte A,
-`DATABASE.md`); le colonne nuove di `group_runs` arrivano con la parte C.
+`DATABASE.md`); le colonne nuove di `group_runs` sono della
+`0090_group_outings.sql` (parte C1).
 
 ```
 groups
@@ -215,6 +246,12 @@ group_runs (TASK-309), in più:
   visibility    anche 'group'
   destination   text, al più 80, facoltativo
   il percorso   facoltativo, solo per le uscite senza percorso
+
+group_messages (parte E, migrazione dal Coordinatore)
+  group_id → groups ON DELETE CASCADE, sender_id → users ON DELETE CASCADE
+  text (al più 1000), attachment 'photo' o NULL, created_at, hidden_at
+group_members, in più: chat_read_at, chat_pushed_at
+message_media, in più: group_message_id → group_messages ON DELETE CASCADE
 ```
 
 Il ruolo di admin passa prima che il suo account si cancelli
@@ -240,6 +277,22 @@ precisazione A):
 - la push di una nuova uscita (`group_outing_new`) arriva con le uscite,
   nella parte C.
 
+**Scelte della parte C1** (dell'agente, su delega dell'utente; ADR-0402,
+precisazione C):
+
+- un'uscita senza percorso è uno sport registrato all'aperto (non la
+  palestra né lo stretching), con la città del gruppo e la
+  «Destination» obbligatoria; con un percorso non ha «Destination»;
+- un'uscita «Everyone» si vede da fuori finché il gruppo è Public e non
+  nascosto: se il gruppo cambia ingresso, torna ai soli membri;
+- l'organizzatore riceve `group_run_cancelled` quando la sua uscita la
+  annulla l'admin o un co-admin;
+- la fila del Feed e il profilo danno le uscite senza percorso e quelle
+  dei soli membri solo all'app che lo chiede (`outings=true`): un'app di
+  prima non le saprebbe leggere;
+- `GET /groups/{id}/outings` dà «Next outings» e «Past outings» come il
+  profilo: in arrivo dalla più vicina, le ultime 20 finite.
+
 ## 13. Fuori da questa versione
 
 Gruppi a pagamento o quote; classifiche e statistiche di gruppo; badge di
@@ -247,7 +300,7 @@ gruppo; uscite che si ripetono; posti limitati e liste d'attesa; uscite di
 più giorni; «Add to calendar» (modulo nativo); sottogruppi; gruppi
 verificati o di società; il link d'invito che apre l'app (aspetta TASK-482
 D e la build nativa). La **chat di gruppo** non è fuori: è la parte E,
-dopo le altre (§14).
+dopo le altre (§14, §15).
 
 ## 14. Le parti
 
@@ -259,3 +312,35 @@ TASK-309: la lista al Coordinatore prima) → **D** Explore e notifiche →
 **privacy** (prima dell'OTA) → **E** chat di gruppo: testo e foto, filtro
 dei testi su ogni messaggio, segnalazione del messaggio, l'admin cancella.
 Nessun modulo nativo: tutto esce con un OTA.
+
+## 15. La chat del gruppo (parte E)
+
+Scelte dell'utente del 2026-12-02 (una domanda alla volta, sì alla
+proposta di ognuna); il disegno tecnico è in `tasks/TASK-495.md`, sezione
+«Parte E», e in ADR-0402, precisazione E.
+
+- **Una chat per gruppo**, solo per i membri. Si apre dal bottone «Chat»
+  della pagina del gruppo e dalla scheda «Messages», dove la chat del
+  gruppo sta in mezzo alle conversazioni a due, con la foto del gruppo; i
+  non letti entrano nel bollino come oggi.
+- **Testo e foto.** Niente video, disegni, post o live in questa versione.
+  Ogni testo passa dal **filtro dei testi** (TASK-213): un testo rifiutato
+  non parte.
+- **Chi entra** vede i messaggi da quando è entrato, non quelli di prima;
+  chi è rimosso e rientra riparte da quando rientra. Chi esce o è rimosso
+  non legge più; i suoi messaggi restano col suo nome.
+- **Notifiche**: `group_message` (§8), al più una ogni 5 minuti per gruppo
+  finché non si apre la chat; «Mute» del gruppo la zittisce.
+- **Cancellare**: ognuno i suoi messaggi; admin e co-admin quelli di tutti.
+  Il messaggio sparisce per tutti, senza segnaposto.
+- **Segnalare** un messaggio: il tipo `group_message`, con «Hide it from
+  everyone else» nell'email come gli altri (TASK-291). Un blocco fra due
+  membri toglie i messaggi dell'uno all'altro, nei due sensi.
+- Nessuna ricevuta di lettura, niente «sta scrivendo», niente WebSocket:
+  la chat si legge come quella a due (ADR-0279, TASK-498).
+- **Nell'app** (parte E2): la chat aperta dalla pagina del gruppo torna
+  alla pagina; aperta da «Messages» o dalla push torna dove si era, e il
+  suo titolo apre la pagina del gruppo. Tenendo premuto un messaggio:
+  «Delete this message for everyone?» quando si può cancellare, «Report
+  this message» per quelli degli altri. Sotto «Mute» la pagina dice «Mute
+  stops the news of new outings and of the chat.».

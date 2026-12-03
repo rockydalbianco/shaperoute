@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { ConversationList } from "../messages/ConversationList";
@@ -14,9 +14,13 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { useHeaderScroll } from "./headerScroll";
+import { useHeaderScroll, useUnderHeader } from "./headerScroll";
 import { useTabBarRoom } from "./tabBarRoom";
 import { useScrollToTopOnReselect } from "./tabReselect";
+
+/** The pencil of «New message» (Lucide, as the other line signs). */
+const PENCIL = require("../../assets/ui/icons/pencil.png");
+const PENCIL_SIZE = 18;
 
 type Props = {
   /** The tab on screen. */
@@ -34,12 +38,16 @@ type Props = {
  * the list on screen stays until the new one comes, so a swipe that lands
  * here never shows «Loading…» over what it slid in. Beside the title,
  * «New message» (TASK-458): whom to write to, chosen from a page of its own.
+ * It is filled with the green of «Messages» and has a pencil (TASK-523 F3a,
+ * the user's choice 21).
  */
 export function MessagesPage({ active, fetchFn, apiKey }: Props) {
   const { screen, openConversation, recount } = useMessagesDoor();
   const scroll = useScrollToTopOnReselect<ScrollView>();
   // The header turns to glass once the page scrolls (TASK-469 A5b).
   const headerScroll = useHeaderScroll();
+  // Under a floating header the page goes on showing behind it (TASK-469 B3).
+  const underHeader = useUnderHeader();
   // The page goes on under the tab bar: its room at the end (TASK-469 B2a).
   const barRoom = useTabBarRoom();
   const shown = active && screen === null;
@@ -62,6 +70,7 @@ export function MessagesPage({ active, fetchFn, apiKey }: Props) {
     <ScrollView
       ref={scroll}
       {...headerScroll}
+      style={underHeader}
       contentContainerStyle={[styles.content, { paddingBottom: space.xxl + barRoom }]}
     >
       <View style={styles.titleRow}>
@@ -74,6 +83,13 @@ export function MessagesPage({ active, fetchFn, apiKey }: Props) {
           accessibilityRole="button"
           testID="messages-new"
         >
+          <Image
+            source={PENCIL}
+            style={styles.pencil}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            testID="messages-new-pencil"
+          />
           <Text style={styles.writeText}>{t("New message")}</Text>
         </Pressable>
       </View>
@@ -111,19 +127,25 @@ const styles = StyleSheet.create({
     flex: 1,
     color: color.text,
   },
-  // Neutral: the yellow is the route's, and one's own bubbles'.
+  // Full green, the colour of «Messages» (one's own bubbles and «Send» have
+  // it too); the pencil and the words in the page's colour.
   write: {
     minHeight: MIN_TAP_SIZE,
     paddingHorizontal: space.lg,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: space.sm,
     borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
+    backgroundColor: color.section.messages,
+  },
+  pencil: {
+    width: PENCIL_SIZE,
+    height: PENCIL_SIZE,
+    tintColor: color.background,
   },
   writeText: {
-    color: color.text,
+    color: color.background,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },

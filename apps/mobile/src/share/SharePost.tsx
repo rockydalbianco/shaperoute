@@ -1,6 +1,8 @@
+import { DRAWING_MAX_PHOTOS } from "@shaperoute/shared-types";
 import * as Sharing from "expo-sharing";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -16,82 +18,132 @@ import {
 } from "react-native-safe-area-context";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { postLabel, PostSheet } from "../activities/ActivityPost";
+import { useMessagesDoor } from "../messages/messagesDoor";
 import { isTrackless } from "../activities/snow";
 import { GymSharePicture } from "../gym/GymSharePicture";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
 import { isPoolLine } from "../pool/PoolTile";
 import { t } from "../i18n";
+import type { ImageSource } from "../route/pickImage";
+import { useDrawingsDoor } from "../social/drawingsDoor";
+import { pickDrawingPhoto } from "../social/pickDrawingPhoto";
+import { waitingText } from "../social/PublicParts";
 import {
   color,
   fontSize,
   fontWeight,
   MIN_TAP_SIZE,
   radius,
+  type ShareColour,
   space,
 } from "../theme/tokens";
-import { EditVideoSheet } from "./EditVideoSheet";
+import { ColourPanel, TrackColourPanel } from "./editor/ColourPanel";
+import { EmojiPanel } from "./editor/EmojiPanel";
+import { FormatTabs } from "./editor/FormatTabs";
+import { LinePanel } from "./editor/LinePanel";
+import { NumbersPanel } from "./editor/NumbersPanel";
+import {
+  formatsOf,
+  type ShareFormat,
+  type ShareTool,
+  toolsOf,
+} from "./editor/shareEditor";
+import { ToolBar } from "./editor/ToolBar";
+import { TrackPlacement } from "./editor/TrackPlacement";
+import { VideoPanel } from "./editor/VideoPanels";
 import { togetherTracks } from "./togetherClock";
 import { useTogether } from "./useTogether";
 import { MusicRow } from "./MusicRow";
 import { PostButton } from "./PostButton";
 import { POST_RATIO, PostImage } from "./PostImage";
-import { FIRST_LOOK, type PostLook } from "./postLook";
-import { PostLookRow } from "./PostLookRow";
 import {
   type PostResult,
   type PostRun,
   postCaption,
   postRequestOf,
-  resultName,
   resultsOf,
 } from "./postRun";
+import { FIRST_STYLE, type PostStyle, type PostThickness } from "./postStyle";
 import { RunVideo } from "./RunVideo";
+import { postPictureToFeed } from "./postToFeed";
 import { pictureProblem, sharePicture } from "./sharePicture";
 import {
   addSticker,
-  MAX_STICKERS,
   moveSticker,
   placedOf,
-  POST_EMOJI,
   removeSticker,
   type Sticker,
   stickersOf,
 } from "./stickers";
 import { StravaPostRow } from "./StravaPostRow";
-import { actorName } from "./videoActor";
+import { TrackPhoto } from "./TrackPhoto";
+import {
+  canMakeTrackPhoto,
+  FIRST_PLACE,
+  STICKER_RATIO,
+  TRACK_PHOTO_RATIO,
+  TRACK_PHOTO_RESULTS,
+  type TrackPlace,
+} from "./trackPhotoFrame";
+import { TrackSticker } from "./TrackSticker";
 import { FIRST_EDIT, type VideoEdit } from "./videoEdit";
-import { sceneName } from "./videoScenes";
 import { type VideoOutcome, videoProblem } from "./videoFile";
 import { hearMusic, type Music } from "./videoMusic";
+import { VideoPreview } from "./VideoPreview";
 import { type VideoScene, videoScene } from "./videoScene";
-import { styleName } from "./videoStyle";
-import { glassRaise } from "../ui/glassRaise";
-import { useGlassMode } from "../ui/useGlassMode";
 
-/** The share of the screen's height the post takes: the choices fit under it. */
-const POST_HEIGHT_SHARE = 0.5;
+/** The close sign, from Lucide (ISC, assets/ui/icons/LICENSE-lucide.txt). */
+const CLOSE_ICON = require("../../assets/ui/icons/x.png");
+
+/** The share of the screen's height the picture takes: the tools fit under it. */
+const POST_HEIGHT_SHARE = 0.46;
 
 type Props = {
   run: PostRun;
   onClose: () => void;
+  /** Another member's post in the Feed (TASK-525 C, inside since part B4):
+   * who ran it, written on the photo. Only «Photo» and «Sticker» then: a
+   * drawing of another member leaves the app as a poster or a video with
+   * nobody's consent (TASK-355, the user's choice). */
+  owner?: string;
+  /** The format the page opens on, when it has it; else its first. */
+  first?: ShareFormat;
 };
 
+/** The name of the account on this phone, as the photo writes it; null
+ * without one: no name, no photo (TASK-525, the user's choice). */
+function useOwnName(): string | null {
+  const { state } = useMessagesDoor().account;
+  return state.status === "signedIn" ? state.session.user.username : null;
+}
+
 /**
- * The post of a run, to make and share (TASK-231, ADR-0194): the picture
- * on top; right under it (TASK-450) «Instagram» (the share sheet, where
- * Instagram has Story, Feed and Messages) and «Export video»; then the
- * picture's look, which results it shows, the emoji to lay on it, and
- * Strava, where the emoji and the results go as the activity's text. Once
- * shared, the post goes to the API with its saved run (TASK-258), and
- * opens as it was the next time. «Export video» shares the same post as a
- * short video of the run drawing itself over the map of the run (TASK-295,
- * TASK-351), with the track chosen in «Music» (TASK-301), as chosen in
- * «Edit video» (TASK-408): its style, the animal running the line, the
- * line's colour, the emoji of the way and of the end. A workout at the gym shares its yellow tile alone
- * (TASK-385 part D): no line to draw, so no results, emoji, video nor
- * Strava. A swim in a pool shares its tile alone too (TASK-400 part C).
+ * The post of a run, to make and share: one editor (TASK-529, ADR-0425,
+ * the direction the user approved on 2026-12-02). At the top only the
+ * close sign and the formats: «Poster», «Photo», «Sticker», «Video». The
+ * picture in the middle; under it the format's tools, each opening a small
+ * panel: on the poster «Colour» (ground and line), «Line» (thickness),
+ * «Numbers», «Title» (a switch) and «Emoji»; on the video the choices of
+ * «Edit video» (TASK-408) as panels since part B3: its line's colour,
+ * «Style», «Character», «Music» (TASK-301) and its emoji; on «Photo» (TASK-525) the line's colour,
+ * thickness and numbers and «Change photo», the line moved and sized on the
+ * photo with the fingers; on «Sticker» the same without a photo (part B2).
+ * At the bottom one yellow «Share», the phone's sheet (Instagram, Save
+ * Image, Copy: the user's choice); under the tools, Strava. The photo
+ * stays on the phone: shrunk to 1080 px as a post's, drawn here, made a
+ * PNG; nothing of it, nor of the sticker, goes to the server, unless the
+ * runner taps «Post to Feed» (TASK-546 part B, ADR-0431): beside «Share»
+ * on one's own saved run, for the poster and the photo, it makes the
+ * picture a photo of the run's post, the first (postToFeed.ts). Once a poster or a video is shared, it goes to the API with its saved run
+ * (TASK-258), and opens as it was the next time: its numbers and emoji,
+ * not its colours. A workout at the gym and a swim in a pool share their
+ * tile alone (TASK-385 part D, TASK-400 part C): no formats nor tools.
+ * «Photo with track» in the Feed opens it too since part B4: on «Photo»,
+ * and on another member's post with only the photo and the sticker.
  */
-export function SharePost({ run, onClose }: Props) {
+export function SharePost(props: Props) {
+  const { onClose } = props;
   return (
     <Modal
       visible
@@ -102,15 +154,13 @@ export function SharePost({ run, onClose }: Props) {
       {/* Its own edges: from the Feed it opens inside the Pager, whose pages
           have no top edge, and «Close» went under the status bar. */}
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <SharePage run={run} onClose={onClose} />
+        <SharePage {...props} />
       </SafeAreaProvider>
     </Modal>
   );
 }
 
-function SharePage({ run, onClose }: Props) {
-  // The chip stands out of the glass (TASK-469 A7c).
-  const chipRaise = glassRaise(useGlassMode());
+function SharePage({ run, onClose, owner, first }: Props) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const postWidth = Math.min(
@@ -131,17 +181,46 @@ function SharePage({ run, onClose }: Props) {
   const [stickers, setStickers] = useState<Sticker[]>(() =>
     kept === null ? [] : stickersOf(kept.emoji),
   );
-  // The picture's look, «Yellow» when the post opens (TASK-450): not kept
-  // with the post, as the video's style.
-  const [look, setLook] = useState<PostLook>(FIRST_LOOK);
+  // How the poster is drawn, yellow with a black line when the post opens
+  // (TASK-529): not kept with the post, as the look was not (TASK-450).
+  const [postStyle, setPostStyle] = useState<PostStyle>(FIRST_STYLE);
+  // The name on the photo: the owner's on another member's post.
+  const signedName = useOwnName();
+  const ownName = owner ?? signedName;
+  const formats = formatsOf({
+    tileOnly: gym,
+    trackPhoto: canMakeTrackPhoto(run, ownName),
+    trackOnly: owner !== undefined,
+  });
+  const [format, setFormat] = useState<ShareFormat>(() =>
+    first !== undefined && formats.includes(first) ? first : (formats[0] ?? "poster"),
+  );
+  const [panel, setPanel] = useState<ShareTool | null>(null);
   const [sharing, setSharing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // «Post to Feed» (TASK-546 part B): the picture on its way to the run's
+  // post, what came of it, and the form of the post when the run is one
+  // nobody else sees yet.
+  const drawings = useDrawingsDoor();
+  const [posting, setPosting] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  // The photo and the sticker (TASK-525, inside since part B2): the
+  // runner's photo, once drawn, and the line as the tools set it.
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoReady, setPhotoReady] = useState(false);
+  const [trackLine, setTrackLine] = useState<ShareColour>("yellow");
+  const [trackThickness, setTrackThickness] = useState<PostThickness>("medium");
+  const [place, setPlace] = useState<TrackPlace>(FIRST_PLACE);
+  // The distance and the time when they open, as TASK-525 made them.
+  const [trackShown, setTrackShown] = useState<PostResult[]>(() =>
+    TRACK_PHOTO_RESULTS.filter((r) => results.includes(r)),
+  );
   // The video's music, none when the post opens (TASK-301).
   const [music, setMusic] = useState<Music | null>(null);
-  // The video as «Edit video» makes it: «Night», no animal, the yellow
-  // line, no emoji of its own when the post opens (TASK-351, TASK-408).
+  // The video as its panels make it: «Night», no animal, the yellow line,
+  // no emoji of its own when the post opens (TASK-351, TASK-408).
   const [edit, setEdit] = useState<VideoEdit>(FIRST_EDIT);
-  const [editing, setEditing] = useState(false);
   // «Together» (TASK-417 part D2b): the people tagged who ran with the
   // author, for a post of the Feed only; asked once, as the post opens.
   const together = useTogether(run.drawingId ?? null);
@@ -170,10 +249,53 @@ function SharePage({ run, onClose }: Props) {
     stickers.map((s) => s.emoji),
   );
 
+  const onTrack = format === "photo" || format === "sticker";
+
   function toggle(result: PostResult) {
-    setShown((now) =>
-      now.includes(result) ? now.filter((r) => r !== result) : [...now, result],
-    );
+    const flip = (now: PostResult[]) =>
+      now.includes(result) ? now.filter((r) => r !== result) : [...now, result];
+    if (onTrack) {
+      // In the post's order, whatever order they were turned on in.
+      setTrackShown((now) => results.filter((r) => flip(now).includes(r)));
+    } else {
+      setShown(flip);
+    }
+  }
+
+  function chooseFormat(next: ShareFormat) {
+    setProblem(null);
+    setNote(null);
+    setFormat(next);
+    setPanel(null);
+  }
+
+  /** A photo from the library or the camera, for «Photo» (TASK-525). */
+  async function choosePhoto(source: ImageSource) {
+    setProblem(null);
+    const picked = await pickDrawingPhoto(source);
+    if (picked.kind === "picked") {
+      setPhotoReady(false);
+      setPhoto(picked.base64);
+      setPanel(null);
+    } else if (picked.kind === "denied") {
+      setProblem(
+        t(
+          "The camera is off for this app. Allow it in Settings, or choose a picture instead.",
+        ),
+      );
+    } else if (picked.kind === "too_large") {
+      setProblem(t("This picture is too large. Choose a smaller one."));
+    } else if (picked.kind === "pick_failed") {
+      setProblem(t("Could not open the picture. Try again."));
+    }
+  }
+
+  function pressTool(tool: ShareTool) {
+    if (tool === "title") {
+      setPostStyle((now) => ({ ...now, title: !now.title }));
+      return;
+    }
+    setPanel((now) => (now === tool ? null : tool));
   }
 
   /** The post as it is now, to the API with its run; nothing before «Save». */
@@ -184,19 +306,57 @@ function SharePage({ run, onClose }: Props) {
     }
   }
 
-  async function share() {
+  async function sharePoster() {
     setProblem(null);
     setSharing(true);
     const outcome = await sharePicture(post);
     setSharing(false);
     setProblem(pictureProblem(outcome));
-    if (outcome === "shared") {
+    // The photo and the sticker stay on the phone (TASK-525).
+    if (outcome === "shared" && !onTrack) {
       keep();
     }
   }
 
+  /** The picture as it is now, a photo of the run's post in the Feed
+   * (TASK-546 part B): sent while others see the run; else the form of
+   * the post opens, for the runner to say who sees it. */
+  async function postToFeed() {
+    if (run.key === null) {
+      return;
+    }
+    setProblem(null);
+    setNote(null);
+    setPosting(true);
+    const outcome = await postPictureToFeed(post, run.key, drawings);
+    setPosting(false);
+    switch (outcome.kind) {
+      case "added":
+        if (!outcome.seen) {
+          setChoosing(true);
+        } else {
+          setNote(
+            outcome.waiting
+              ? waitingText(outcome.visibility)
+              : t("Added to your post."),
+          );
+        }
+        break;
+      case "full":
+        setProblem(
+          t("Your post has {count} photos already. Remove one first.", {
+            count: DRAWING_MAX_PHOTOS,
+          }),
+        );
+        break;
+      case "failed":
+        setProblem(outcome.problem ?? t("Could not add it to your post. Try again."));
+        break;
+    }
+  }
+
   /** The post as it is now, as a video: made, then shared (TASK-295). */
-  async function exportVideo() {
+  async function shareVideo() {
     setProblem(null);
     if (!(await Sharing.isAvailableAsync())) {
       setProblem(videoProblem("no_sharing"));
@@ -219,12 +379,39 @@ function SharePage({ run, onClose }: Props) {
     }
   }
 
-  const busy = sharing || video !== null;
-  // The video with an edit, for the preview in «Edit video» (part C2c).
+  const onVideo = !gym && format === "video";
+  // One's own saved run, as a poster or a photo: the sticker is a layer
+  // for another app, the video waits for videos in the Feed (TASK-336).
+  const canPost =
+    run.key !== null &&
+    owner === undefined &&
+    signedName !== null &&
+    !gym &&
+    (format === "poster" || format === "photo");
+  // The photo is shared once it is drawn (TASK-525).
+  const busy =
+    sharing ||
+    video !== null ||
+    (format === "photo" && (photo === null || !photoReady));
+  const photoWidth = Math.min(
+    window.width - 2 * space.lg,
+    (window.height * POST_HEIGHT_SHARE) / TRACK_PHOTO_RATIO,
+  );
+  // The sticker is a layer, not a page: a little smaller, on a ground.
+  const stickerWidth = Math.min(
+    window.width - 4 * space.lg,
+    (window.height * POST_HEIGHT_SHARE * 0.85) / STICKER_RATIO,
+  );
+  // The video with an edit, for the previews (part C2c).
   const sceneOf = useCallback(
     (next: VideoEdit) => videoScene(run, shown, stickers, next.style, optionsOf(next)),
     [optionsOf, run, shown, stickers],
   );
+  const shareText = sharing
+    ? t("Making the picture…")
+    : video !== null
+      ? t("Making the video… {percent}%", { percent: Math.round(made * 100) })
+      : t("Share");
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -239,18 +426,28 @@ function SharePage({ run, onClose }: Props) {
         />
       )}
       <View style={styles.header}>
-        <Pressable style={styles.close} onPress={onClose} accessibilityRole="button">
-          <Text style={styles.link}>{t("Close")}</Text>
+        <Pressable
+          style={styles.close}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={t("Close")}
+          testID="share-close"
+        >
+          <Image
+            source={CLOSE_ICON}
+            style={styles.closeIcon}
+            accessibilityIgnoresInvertColors
+          />
         </Pressable>
-        <Text style={styles.title} accessibilityRole="header">
-          {t(gym ? "Share" : "Share your run")}
-        </Text>
+        {formats.length > 0 && (
+          <View style={styles.formats}>
+            <FormatTabs formats={formats} format={format} onChange={chooseFormat} />
+          </View>
+        )}
       </View>
       <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: insets.bottom + space.xxl },
-        ]}
+        contentContainerStyle={[styles.content, { paddingBottom: space.lg }]}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.center}>
           {pool ? (
@@ -271,6 +468,57 @@ function SharePage({ run, onClose }: Props) {
               width={postWidth}
               height={postWidth * POST_RATIO}
             />
+          ) : onVideo ? (
+            <VideoPreview edit={edit} sceneOf={sceneOf} />
+          ) : format === "photo" && ownName !== null ? (
+            photo === null ? (
+              <View
+                style={[
+                  styles.noPhoto,
+                  { width: photoWidth, height: photoWidth * TRACK_PHOTO_RATIO },
+                ]}
+                testID="track-photo-empty"
+              >
+                <PhotoButtons onChoose={(source) => void choosePhoto(source)} />
+              </View>
+            ) : (
+              <View>
+                <TrackPhoto
+                  ref={post}
+                  source={{ uri: `data:image/jpeg;base64,${photo}` }}
+                  run={run}
+                  username={ownName}
+                  width={photoWidth}
+                  line={trackLine}
+                  thickness={trackThickness}
+                  results={trackShown}
+                  place={place}
+                  onLoad={() => setPhotoReady(true)}
+                  onError={() =>
+                    setProblem(t("Could not open the picture. Try again."))
+                  }
+                />
+                <TrackPlacement
+                  width={photoWidth}
+                  height={photoWidth * TRACK_PHOTO_RATIO}
+                  place={place}
+                  onPlace={setPlace}
+                />
+              </View>
+            )
+          ) : format === "sticker" && ownName !== null ? (
+            // A ground under the sticker, not in it: the PNG stays clear.
+            <View style={styles.stickerGround}>
+              <TrackSticker
+                ref={post}
+                run={run}
+                username={ownName}
+                width={stickerWidth}
+                line={trackLine}
+                thickness={trackThickness}
+                results={trackShown}
+              />
+            </View>
           ) : (
             // A thin edge around the picture, not in it: «Night» has the
             // page's own dark, and its edges would not show (TASK-450).
@@ -280,7 +528,7 @@ function SharePage({ run, onClose }: Props) {
                 run={run}
                 shown={shown}
                 stickers={stickers}
-                look={look}
+                postStyle={postStyle}
                 width={postWidth}
                 onMoveSticker={(id, x, y) =>
                   setStickers((now) => moveSticker(now, id, x, y))
@@ -290,149 +538,139 @@ function SharePage({ run, onClose }: Props) {
             </View>
           )}
         </View>
-        {stickers.length > 0 && (
+        {format === "photo" && photo !== null && (
           <Text style={styles.hint}>
-            {t("Drag the emoji to move them. Tap one to take it off.")}
+            {t("Drag the shape where you want it, then let go.")}
           </Text>
         )}
-
-        {/* The two things the post is for, right under it (TASK-450, the
-            user's choice): what dresses it comes after. */}
-        <View style={styles.actions} testID="post-actions">
-          <View style={styles.buttons}>
-            <PostButton
-              text={sharing ? t("Making the picture…") : "Instagram"}
-              onPress={() => void share()}
-              busy={busy}
-              main
-            />
-            {!gym && (
-              <PostButton
-                text={
-                  video === null
-                    ? t("Export video")
-                    : t("Making the video… {percent}%", {
-                        percent: Math.round(made * 100),
-                      })
-                }
-                onPress={() => void exportVideo()}
-                busy={busy}
-              />
-            )}
-          </View>
+        {format === "sticker" && (
           <Text style={styles.hint}>
-            {t("Pick Instagram in the list: Story, Feed or Messages.")}
+            {t("Tap Copy, then paste it on your photo in an Instagram Story.")}
           </Text>
-          {problem !== null && (
-            <Text style={styles.problem} accessibilityRole="alert">
-              {problem}
-            </Text>
-          )}
-        </View>
-
-        {!gym && <PostLookRow run={run} look={look} onChange={setLook} />}
-
-        {!gym && results.length > 0 && (
-          <>
-            <Text style={styles.label}>{t("Results")}</Text>
-            <View style={styles.chips}>
-              {results.map((result) => {
-                const on = shown.includes(result);
-                return (
-                  <Pressable
-                    key={result}
-                    style={[styles.chip, chipRaise, on && styles.chipOn]}
-                    onPress={() => toggle(result)}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: on }}
-                  >
-                    <Text style={[styles.chipText, on && styles.chipTextOn]}>
-                      {resultName(result)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </>
+        )}
+        {problem !== null && (
+          <Text style={styles.problem} accessibilityRole="alert">
+            {problem}
+          </Text>
+        )}
+        {note !== null && (
+          <Text style={styles.hint} testID="post-to-feed-note">
+            {note}
+          </Text>
         )}
 
         {!gym && (
-          <>
-            <Text style={styles.label}>{t("Add emoji")}</Text>
-            <View style={styles.emojiRow}>
-              {POST_EMOJI.map((emoji) => (
-                <Pressable
-                  key={emoji}
-                  style={styles.emoji}
-                  onPress={() => setStickers((now) => addSticker(now, emoji))}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("Add {emoji}", { emoji })}
-                >
-                  <Text style={styles.emojiText}>{emoji}</Text>
-                </Pressable>
+          <ToolBar
+            tools={toolsOf(format)}
+            open={panel}
+            on={{ title: postStyle.title }}
+            onPress={pressTool}
+          />
+        )}
+        {!gym && panel !== null && (
+          <View style={styles.panel}>
+            {onVideo &&
+              (panel === "colour" ||
+                panel === "style" ||
+                panel === "character" ||
+                panel === "emoji") && (
+                <VideoPanel
+                  tool={panel}
+                  run={run}
+                  edit={edit}
+                  onChange={setEdit}
+                  together={together.state}
+                />
+              )}
+            {!onVideo &&
+              panel === "colour" &&
+              (onTrack ? (
+                <TrackColourPanel line={trackLine} onChange={setTrackLine} />
+              ) : (
+                <ColourPanel style={postStyle} onChange={setPostStyle} />
               ))}
-            </View>
-            {stickers.length >= MAX_STICKERS && (
-              <Text style={styles.hint}>
-                {t("Up to {count} emoji: tap one on the post to take it off.", {
-                  count: MAX_STICKERS,
-                })}
-              </Text>
+            {panel === "line" &&
+              (onTrack ? (
+                <LinePanel thickness={trackThickness} onChange={setTrackThickness} />
+              ) : (
+                <LinePanel
+                  thickness={postStyle.thickness}
+                  onChange={(thickness) =>
+                    setPostStyle((now) => ({ ...now, thickness }))
+                  }
+                />
+              ))}
+            {panel === "numbers" && (
+              <NumbersPanel
+                run={run}
+                results={results}
+                shown={onTrack ? trackShown : shown}
+                onToggle={toggle}
+              />
             )}
-
-            <Pressable
-              style={styles.editRow}
-              onPress={() => setEditing(true)}
-              accessibilityRole="button"
-              accessibilityHint={editSummary(edit)}
-              testID="edit-video-open"
-            >
-              <View style={styles.editWords}>
-                <Text style={styles.editTitle}>{t("Edit video")}</Text>
-                <Text style={styles.hint} numberOfLines={1}>
-                  {editSummary(edit)}
-                </Text>
-              </View>
-              <Text style={styles.chevron}>›</Text>
-            </Pressable>
-            <MusicRow music={music} onChange={setMusic} />
-          </>
+            {panel === "photo" && (
+              <PhotoButtons onChoose={(source) => void choosePhoto(source)} />
+            )}
+            {!onVideo && panel === "emoji" && (
+              <EmojiPanel
+                count={stickers.length}
+                onAdd={(emoji) => setStickers((now) => addSticker(now, emoji))}
+              />
+            )}
+            {panel === "music" && <MusicRow music={music} onChange={setMusic} />}
+          </View>
         )}
 
-        {!gym && <StravaPostRow runKey={run.key} caption={caption} onSent={keep} />}
+        {/* Not one's own run on another member's post: no Strava. */}
+        {!gym && owner === undefined && (
+          <StravaPostRow runKey={run.key} caption={caption} onSent={keep} />
+        )}
       </ScrollView>
-      {!gym && (
-        <EditVideoSheet
-          visible={editing}
-          run={run}
-          edit={edit}
-          onChange={setEdit}
-          onClose={() => setEditing(false)}
-          sceneOf={sceneOf}
-          together={together.state}
+      <View
+        style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]}
+        testID="post-actions"
+      >
+        {canPost && (
+          <PostButton
+            text={postLabel(false)}
+            onPress={() => void postToFeed()}
+            busy={busy || posting}
+          />
+        )}
+        <PostButton
+          text={shareText}
+          onPress={() => void (onVideo ? shareVideo() : sharePoster())}
+          busy={busy || posting}
+          main
+        />
+      </View>
+      {run.key !== null && owner === undefined && (
+        <PostSheet
+          visible={choosing}
+          onClose={() => setChoosing(false)}
+          activityKey={run.key}
+          inFeed={false}
+          imported={run.imported ?? false}
+          track={run.track}
+          rotationDeg={run.rotationDeg ?? null}
         />
       )}
     </View>
   );
 }
 
-/** What «Edit video» has chosen, in a line: the style, the animal, the
- * emoji of the way and of the end. */
-function editSummary(edit: VideoEdit): string {
-  const parts = [styleName(edit.style), actorName(edit.character)];
-  const emoji = [edit.along, edit.end].filter((e): e is string => e !== null);
-  if (emoji.length > 0) {
-    parts.push(emoji.join(" "));
-  }
-  // The scenes on, in order, once they are not the ones of before (C2).
-  const scenes = edit.order.filter((scene) => !edit.off.includes(scene));
-  if (
-    edit.off.join() !== FIRST_EDIT.off.join() ||
-    edit.order.join() !== FIRST_EDIT.order.join()
-  ) {
-    parts.push(scenes.map(sceneName).join(" › "));
-  }
-  return parts.join(" · ");
+/** «Choose a photo» and «Take a photo», for «Photo» (TASK-525). */
+function PhotoButtons({ onChoose }: { onChoose: (source: ImageSource) => void }) {
+  return (
+    <View style={styles.photoButtons}>
+      <View style={styles.photoButton}>
+        <PostButton text={t("Choose a photo")} onPress={() => onChoose("library")} />
+      </View>
+      <View style={styles.photoButton}>
+        <PostButton text={t("Take a photo")} onPress={() => onChoose("camera")} />
+      </View>
+    </View>
+  );
 }
 
 type ButtonProps = {
@@ -463,26 +701,27 @@ const styles = StyleSheet.create({
     backgroundColor: color.background,
   },
   header: {
-    minHeight: MIN_TAP_SIZE,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: space.sm,
     paddingHorizontal: space.lg,
+    paddingBottom: space.sm,
   },
   close: {
-    position: "absolute",
-    left: space.lg,
-    minHeight: MIN_TAP_SIZE,
+    width: MIN_TAP_SIZE,
+    height: MIN_TAP_SIZE,
+    alignItems: "center",
     justifyContent: "center",
+    borderRadius: MIN_TAP_SIZE / 2,
+    backgroundColor: color.surface,
   },
-  link: {
-    color: color.accent,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
+  closeIcon: {
+    width: 22,
+    height: 22,
+    tintColor: color.text,
   },
-  title: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
+  formats: {
+    flex: 1,
   },
   content: {
     gap: space.md,
@@ -496,90 +735,45 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: color.hairline,
   },
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.small,
-    fontWeight: fontWeight.semibold,
-  },
-  hint: {
-    color: color.textMuted,
-    fontSize: fontSize.small,
-  },
   problem: {
     color: color.error,
     fontSize: fontSize.small,
   },
-  chips: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: space.sm,
-  },
-  chip: {
-    minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  chipOn: {
-    borderColor: color.text,
-    backgroundColor: color.surfaceRaised,
-  },
-  chipText: {
+  hint: {
     color: color.textMuted,
-    fontSize: fontSize.body,
+    fontSize: fontSize.small,
+    textAlign: "center",
   },
-  chipTextOn: {
-    color: color.text,
-    fontWeight: fontWeight.semibold,
-  },
-  emojiRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: space.xs,
-  },
-  emoji: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
+  noPhoto: {
     justifyContent: "center",
-    borderRadius: radius.md,
+    padding: space.lg,
+    borderRadius: radius.lg,
     backgroundColor: color.surface,
   },
-  emojiText: {
-    fontSize: fontSize.title,
+  photoButtons: {
+    alignSelf: "stretch",
+    gap: space.sm,
   },
-  editRow: {
-    minHeight: MIN_TAP_SIZE,
+  photoButton: {
     flexDirection: "row",
-    alignItems: "center",
+  },
+  stickerGround: {
+    padding: space.lg,
+    borderRadius: radius.lg,
+    backgroundColor: color.surfaceRaised,
+  },
+  panel: {
+    padding: space.md,
+    borderRadius: radius.lg,
+    backgroundColor: color.surface,
+  },
+  bottom: {
+    flexDirection: "row",
     gap: space.sm,
     paddingHorizontal: space.lg,
-    paddingVertical: space.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  editWords: {
-    flex: 1,
-    gap: space.xs,
-  },
-  editTitle: {
-    color: color.text,
-    fontSize: fontSize.body,
-    fontWeight: fontWeight.semibold,
-  },
-  chevron: {
-    color: color.textMuted,
-    fontSize: fontSize.title,
-  },
-  actions: {
-    gap: space.sm,
-  },
-  buttons: {
-    flexDirection: "row",
-    gap: space.sm,
+    paddingTop: space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.hairline,
   },
   shareButton: {
     minHeight: MIN_TAP_SIZE,

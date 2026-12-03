@@ -14,15 +14,24 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { selectionFeel } from "../haptics/haptics";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { balanceOf, signedKcal } from "./activityEnergy";
 import { AddFoodSheet } from "./AddFoodSheet";
+import { CountUp } from "./CountUp";
+import { ringShares } from "./dayRings";
+import { EnergyRings } from "./EnergyRings";
 import { EnergySheet } from "./EnergySheet";
-import { intakeOf, plannedIntake } from "./intake";
+import { intakeOf, macrosOf, plannedIntake } from "./intake";
 import { addDays, type LocalDay, startOf, weekdayOf } from "./localDay";
-import { MealCard } from "./MealCard";
+import { MacroBars } from "./MacroBars";
+import { MealCard, mealTitle } from "./MealCard";
 import { leftKcal } from "./ownTarget";
+import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
+import { FoodPhotoLink } from "./photo/FoodPhotoLink";
+import { FoodPhotoResult } from "./photo/FoodPhotoResult";
+import { MealPhotoParts } from "./photo/MealPhotoParts";
 import {
   type Meal,
   MEALS,
@@ -34,6 +43,11 @@ import {
 import { TargetSheet } from "./TargetSheet";
 import { useDayEnergy } from "./useDayEnergy";
 import { useNutrition, writeDay, writeDayAsPlanned, writeTarget } from "./useNutrition";
+import { Celebration } from "./Celebration";
+import { WeekStrip } from "./WeekStrip";
+import { WeighInCard } from "./WeighInCard";
+import { WeightPage } from "./WeightPage";
+import { WeightRow } from "./WeightRow";
 
 /** «Today», «Yesterday», or the day as the activities write it
  * («Fri 2 Oct 2026»). */
@@ -52,10 +66,14 @@ type Props = {
   today: LocalDay;
   /** The moment, for the rest counted so far today; a test gives its own. */
   now?: Date;
+  /** «Log in», for «Add from a photo» without an account (part M): where
+   * the app has the account. Left out, the words alone. */
+  onLogIn?: () => void;
 };
 
-/** The portion the sheet is open on: a new one for a meal, or one touched. */
-type Open = { meal: Meal; index: number | null };
+/** The portion the sheet is open on: a new one for a meal, or one touched.
+ * `photo`: a new one, with the sheet on «Add from a photo» (part M). */
+type Open = { meal: Meal; index: number | null; photo?: boolean };
 
 /**
  * «Diary» (TASK-489 part B, ADR-0397): what the user ate on a day, meal by
@@ -74,8 +92,23 @@ type Open = { meal: Meal; index: number | null };
  * never takes away what the user wrote by hand.
  *
  * The days after today cannot be written: a diary says what was eaten.
+ *
+ * Since part H the page moves: the two numbers are also two rings on one
+ * scale, the numbers count up, the foods of a day come in one after the
+ * other, and under the meals are the day's protein, carbohydrates and fat
+ * and the week, a day to a pair of columns. The numbers are the same ones;
+ * with «Reduce Motion» nothing moves.
+ *
+ * Since part K1 the weight is here too: on today, «Time to weigh in» when a
+ * weigh-in is due and the congratulations; under the week, «Weight», which
+ * opens the weight page.
+ *
+ * Since part M, off until FOOD_PHOTO_ON: «Add food» also takes a photo of
+ * the meal. The meal's card then shows the photo being read and, when its
+ * list is ready, «Check the list»; the photos whose list went to the diary
+ * stay beside the meal.
  */
-export function DiaryView({ today, now }: Props) {
+export function DiaryView({ today, now, onLogIn }: Props) {
   const language = useLanguage();
   const nutrition = useNutrition();
   const [day, setDay] = useState<LocalDay>(today);
@@ -83,14 +116,19 @@ export function DiaryView({ today, now }: Props) {
   const [shown, setShown] = useState<Open>({ meal: "breakfast", index: null });
   const [targetOpen, setTargetOpen] = useState(false);
   const [energyOpen, setEnergyOpen] = useState(false);
-  const energy = useDayEnergy(day, now ?? new Date());
+  const [weightOpen, setWeightOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const at = now ?? new Date();
+  // The week under the diary asks for the pages: its days reach further back.
+  const energy = useDayEnergy(day, at, false);
 
   const meals = nutrition.mealsOn(day);
   const eaten = intakeOf(meals);
   const target = nutrition.settings.target;
   const left = leftKcal(target, eaten?.kcal ?? null);
   const balance = balanceOf(eaten?.kcal ?? null, energy);
-  const used = energy.used === null ? "—" : String(energy.used.used);
+  const usedKcal = energy.used?.used ?? null;
+  const used = usedKcal === null ? "—" : String(usedKcal);
   const last = day >= today;
   const asPlanned =
     eaten === null && plannedIntake(nutrition.plan, weekdayOf(day)) !== null;
@@ -114,6 +152,10 @@ export function DiaryView({ today, now }: Props) {
         ? withPortion(meals, open.meal, portion)
         : withGrams(meals, open.meal, open.index, portion.grams),
     );
+    if (open.index === null) {
+      // A food on the plate: a light touch of the phone.
+      selectionFeel();
+    }
     setOpen(null);
   }
 
@@ -152,33 +194,56 @@ export function DiaryView({ today, now }: Props) {
         </Tap>
       </View>
 
+      {day === today && <Celebration />}
+      {day === today && (
+        <WeighInCard
+          today={today}
+          // Only for who took MuW's estimate: a number the user wrote stays theirs.
+          onRecalculate={
+            nutrition.settings.targetFromEstimate
+              ? () => setTargetOpen(true)
+              : undefined
+          }
+        />
+      )}
+
       <View style={styles.card}>
-        <View style={styles.numbers}>
-          <Figure
-            label={t("Eaten")}
-            value={eaten === null ? "—" : String(eaten.kcal)}
-          />
-          <Tap
-            style={styles.number}
-            onPress={() => setEnergyOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel={`${t("Used (est.)")}, ${used}`}
-            testID="diary-used"
-          >
-            <Text style={styles.numberLabel}>{`${t("Used (est.)")} ›`}</Text>
-            <Text style={styles.numberValue}>{used}</Text>
-          </Tap>
-          <Figure
-            label={t("Balance")}
-            value={balance === null ? "—" : signedKcal(balance.balance)}
-            note={
-              balance === null || balance.kind === "even"
-                ? undefined
-                : balance.kind === "surplus"
-                  ? t("Surplus")
-                  : t("Deficit")
-            }
-          />
+        <View style={styles.top}>
+          <EnergyRings shares={ringShares(eaten?.kcal ?? null, usedKcal, target)} />
+          <View style={styles.numbers}>
+            <Figure
+              label={t("Eaten")}
+              value={eaten === null ? "—" : String(eaten.kcal)}
+              count={eaten?.kcal ?? null}
+              mark={color.food}
+            />
+            <Tap
+              style={styles.number}
+              onPress={() => setEnergyOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={`${t("Used (est.)")}, ${used}`}
+              testID="diary-used"
+            >
+              <View style={styles.labelLine}>
+                <Dot colour={color.energy} testID="diary-dot-used" />
+                <Text style={styles.numberLabel}>{`${t("Used (est.)")} ›`}</Text>
+              </View>
+              <CountUp style={styles.numberValue} value={usedKcal} />
+            </Tap>
+            <Figure
+              label={t("Balance")}
+              value={balance === null ? "—" : signedKcal(balance.balance)}
+              count={balance?.balance ?? null}
+              format={signedKcal}
+              note={
+                balance === null || balance.kind === "even"
+                  ? undefined
+                  : balance.kind === "surplus"
+                    ? t("Surplus")
+                    : t("Deficit")
+              }
+            />
+          </View>
         </View>
         {energy.soFar && (
           <Text style={styles.soFar} testID="diary-so-far">
@@ -196,7 +261,12 @@ export function DiaryView({ today, now }: Props) {
             <Text style={styles.link}>{t("Set my daily target")}</Text>
           ) : (
             <>
-              <Text style={styles.targetText}>
+              {/* Long in some languages: it takes a second line, and what
+                  is left stays whole beside it. */}
+              <Text
+                style={[styles.targetText, styles.targetName]}
+                testID="diary-target-name"
+              >
                 {`${t("My daily target")} ${target} ${t("(set by you)")}`}
               </Text>
               <Text style={styles.targetText} testID="diary-left">
@@ -218,16 +288,40 @@ export function DiaryView({ today, now }: Props) {
         </Tap>
       )}
 
+      {/* Keyed by the day too: on another day the foods come in again. */}
       {MEALS.map((meal) => (
         <MealCard
-          key={meal}
+          key={`${day}-${meal}`}
           meal={meal}
           portions={meals[meal]}
           language={language}
           onAdd={() => show({ meal, index: null })}
           onPortion={(index) => show({ meal, index })}
-        />
+          beside={
+            FOOD_PHOTO_ON && (
+              <FoodPhotoLink
+                onPress={() => show({ meal, index: null, photo: true })}
+                testID={`meal-${meal}-photo-add`}
+                of={mealTitle(meal)}
+              />
+            )
+          }
+        >
+          {FOOD_PHOTO_ON && (
+            <MealPhotoParts
+              day={day}
+              meal={meal}
+              onCheck={() => setListOpen(true)}
+              onSearch={() => show({ meal, index: null })}
+              onRetry={() => show({ meal, index: null, photo: true })}
+            />
+          )}
+        </MealCard>
       ))}
+
+      {eaten !== null && <MacroBars macros={macrosOf(meals)} />}
+      <WeekStrip day={day} today={today} now={at} onDay={setDay} />
+      <WeightRow onOpen={() => setWeightOpen(true)} />
 
       <AddFoodSheet
         visible={open !== null}
@@ -238,12 +332,21 @@ export function DiaryView({ today, now }: Props) {
         onPortion={write}
         onRemove={remove}
         onClose={() => setOpen(null)}
+        photo={{ day, first: sheet.photo === true, onLogIn }}
       />
+      {FOOD_PHOTO_ON && (
+        <FoodPhotoResult
+          visible={listOpen}
+          ownFoods={nutrition.ownFoods.foods}
+          language={language}
+          onClose={() => setListOpen(false)}
+        />
+      )}
       <TargetSheet
         visible={targetOpen}
         target={target}
-        onTarget={(kcal) => {
-          writeTarget(kcal);
+        onTarget={(kcal, fromEstimate) => {
+          writeTarget(kcal, fromEstimate);
           setTargetOpen(false);
         }}
         onClose={() => setTargetOpen(false)}
@@ -253,6 +356,12 @@ export function DiaryView({ today, now }: Props) {
         energy={energy}
         onClose={() => setEnergyOpen(false)}
       />
+      <WeightPage
+        visible={weightOpen}
+        today={today}
+        now={at}
+        onClose={() => setWeightOpen(false)}
+      />
     </View>
   );
 }
@@ -260,12 +369,21 @@ export function DiaryView({ today, now }: Props) {
 function Figure({
   label,
   value,
+  count,
+  format,
   note,
+  mark,
 }: {
   label: string;
+  /** The number as it is said: screen readers hear this, not the count. */
   value: string;
-  /** A word under the number: «Surplus», «Deficit». */
+  /** The number the figure counts up to; null for «—». */
+  count: number | null;
+  format?: (value: number) => string;
+  /** A word beside the number: «Surplus», «Deficit». */
   note?: string;
+  /** The colour of this figure's ring, as a dot before its label. */
+  mark?: string;
 }) {
   return (
     <View
@@ -273,10 +391,28 @@ function Figure({
       accessible
       accessibilityLabel={[label, value, note].filter(Boolean).join(", ")}
     >
-      <Text style={styles.numberLabel}>{label}</Text>
-      <Text style={styles.numberValue}>{value}</Text>
-      {note !== undefined && <Text style={styles.numberLabel}>{note}</Text>}
+      <View style={styles.labelLine}>
+        {mark !== undefined && <Dot colour={mark} testID="diary-dot-eaten" />}
+        <Text style={styles.numberLabel}>{label}</Text>
+      </View>
+      <View style={styles.valueLine}>
+        <CountUp style={styles.numberValue} value={count} format={format} />
+        {note !== undefined && <Text style={styles.numberLabel}>{note}</Text>}
+      </View>
     </View>
+  );
+}
+
+/** Which ring a figure is: a dot of the ring's colour. The label says it
+ * already, so a screen reader passes over it. */
+function Dot({ colour, testID }: { colour: string; testID: string }) {
+  return (
+    <View
+      style={[styles.dot, { backgroundColor: colour }]}
+      importantForAccessibility="no"
+      accessibilityElementsHidden
+      testID={testID}
+    />
   );
 }
 
@@ -315,14 +451,34 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surface,
   },
-  numbers: {
+  // The rings, and beside them the numbers they show.
+  top: {
     flexDirection: "row",
+    alignItems: "center",
+    gap: space.lg,
     paddingBottom: space.md,
   },
-  number: {
+  numbers: {
     flex: 1,
-    alignItems: "center",
+    gap: space.sm,
+  },
+  number: {
     gap: space.xs / 2,
+  },
+  valueLine: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: space.sm,
+  },
+  labelLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
+  dot: {
+    width: space.sm,
+    height: space.sm,
+    borderRadius: space.sm / 2,
   },
   numberLabel: {
     ...font.small,
@@ -339,6 +495,7 @@ const styles = StyleSheet.create({
   },
   target: {
     minHeight: MIN_TAP_SIZE,
+    paddingVertical: space.xs,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -347,6 +504,9 @@ const styles = StyleSheet.create({
   targetText: {
     ...font.small,
     color: color.textMuted,
+  },
+  targetName: {
+    flexShrink: 1,
   },
   link: {
     ...font.body,

@@ -146,14 +146,14 @@ def _runs_check(db: Database) -> str:
     return str(row["check"])
 
 
-def _other_checks(db: Database) -> list[str]:
+def _other_checks(db: Database) -> dict[str, str]:
     with db.connect() as conn:
         rows = conn.execute(
-            "SELECT pg_get_constraintdef(oid) AS check FROM pg_constraint"
+            "SELECT conname, pg_get_constraintdef(oid) AS check FROM pg_constraint"
             " WHERE conname IN ('favorites_activity_check',"
             " 'group_runs_activity_check')"
         ).fetchall()
-    return [str(row["check"]) for row in rows]
+    return {str(row["conname"]): str(row["check"]) for row in rows}
 
 
 def test_the_migration_lets_every_activity_of_a_run_in(database_url: str) -> None:
@@ -161,10 +161,13 @@ def test_the_migration_lets_every_activity_of_a_run_in(database_url: str) -> Non
     migrated.migrate()
     check = _runs_check(migrated)
     assert all(f"'{activity}'" in check for activity in get_args(RunActivity))
-    # Favorites and group runs keep a route to do again: no day on the snow.
+    # Favorites keep a route to do again: no day on the snow. Group runs
+    # take it since 0090, for the outings of a group without a route
+    # (TASK-495 part C1); a route's activity stays the API's to check.
     others = _other_checks(migrated)
-    assert len(others) == 2
-    assert not any("skiing" in other for other in others)
+    assert set(others) == {"favorites_activity_check", "group_runs_activity_check"}
+    assert "skiing" not in others["favorites_activity_check"]
+    assert "'skiing'" in others["group_runs_activity_check"]
 
 
 def test_the_migration_keeps_the_walk_of_0043(
@@ -200,6 +203,17 @@ def test_the_migration_keeps_the_walk_of_0043(
     # snow; the gym comes with 0047 (TASK-385), a hike with 0051 (TASK-377),
     # gravel and MTB with 0052 (TASK-378), a skate with 0055 (TASK-380), a
     # day of ski touring with its own (TASK-415), a paragliding flight with
-    # its own (TASK-305 parts R), a day of alpinism with its own (TASK-463).
-    later = {*TRACKLESS_ACTIVITIES, *newer, "ski_touring", "paragliding", "alpinism"}
+    # its own (TASK-305 parts R), a day of alpinism with its own (TASK-463),
+    # the water sports with theirs (TASK-533).
+    later = {
+        *TRACKLESS_ACTIVITIES,
+        *newer,
+        "ski_touring",
+        "paragliding",
+        "alpinism",
+        "sailing",
+        "windsurfing",
+        "kitesurfing",
+        "surfing",
+    }
     assert after == [a for a in get_args(RunActivity) if a not in later]

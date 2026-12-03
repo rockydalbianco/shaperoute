@@ -135,10 +135,17 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     paragliding: 3000,
     // `.climbing` (TASK-463).
     alpinism: 9,
+    // `.sailing` and, for the three on a board, `.surfingSports` (TASK-533).
+    sailing: 38,
+    windsurfing: 45,
+    kitesurfing: 45,
+    surfing: 45,
     // `.traditionalStrengthTraining` (TASK-385).
     gym: 50,
     // `.flexibility` (TASK-475).
     stretching: 62,
+    // `.yoga` (TASK-531).
+    yoga: 57,
   });
   expect(Object.entries(DISTANCE_TYPE)).toEqual([
     ["running", "HKQuantityTypeIdentifierDistanceWalkingRunning"],
@@ -174,10 +181,18 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     paragliding: 47,
     // EXERCISE_TYPE_ROCK_CLIMBING: no mountaineering there (TASK-463).
     alpinism: 51,
+    // EXERCISE_TYPE_SAILING and, for the three on a board,
+    // EXERCISE_TYPE_SURFING (TASK-533).
+    sailing: 58,
+    windsurfing: 72,
+    kitesurfing: 72,
+    surfing: 72,
     // EXERCISE_TYPE_STRENGTH_TRAINING (TASK-385).
     gym: 70,
     // EXERCISE_TYPE_STRETCHING (TASK-475).
     stretching: 71,
+    // EXERCISE_TYPE_YOGA (TASK-531).
+    yoga: 83,
   });
 });
 
@@ -224,10 +239,18 @@ it("counts the energy as before", () => {
     paragliding: "met",
     // A day of mountaineering as a hike, as ski touring (TASK-463).
     alpinism: "oxygen",
+    // The water sports, the Compendium's sailing, windsurfing and surfing
+    // (TASK-533).
+    sailing: "met",
+    windsurfing: "met",
+    kitesurfing: "met",
+    surfing: "met",
     // Snowshoeing as a hike (TASK-413).
     snowshoeing: "oxygen",
     // A stretching session, the Compendium's light stretching (TASK-475).
     stretching: "met",
+    // A yoga session, the Compendium's Hatha yoga (TASK-531).
+    yoga: "met",
     // A wheelchair route as a walk until part B (TASK-414).
     wheelchair: "oxygen",
   });
@@ -328,6 +351,11 @@ it("starts a run without a route and labels a MuW route as before", () => {
     "cycling",
     // A day of mountaineering with a hike's numbers (TASK-463).
     "hiking",
+    // The water sports as a ride: speeds, never a pace (TASK-533).
+    "cycling",
+    "cycling",
+    "cycling",
+    "cycling",
     undefined,
   ]);
   expect(muwLabel("running")).toBe("Route created by MuW – run it yourself");
@@ -377,14 +405,27 @@ it("gives the screens what they told apart before (part B3b)", () => {
     ski_touring: "🏔️",
     paragliding: "🪂",
     alpinism: "🧗",
+    sailing: "⛵",
+    windsurfing: "🌬️",
+    kitesurfing: "🪁",
+    surfing: "🏄",
     gym: "🏋️",
     stretching: "🧘",
+    yoga: "🪷",
   });
   expect(tableOf((sport) => sport.pace)).toEqual({
     paddling: "paddle",
     swimming: "swim",
   });
-  expect(tableOf((sport) => sport.onWater)).toEqual({ paddling: true, swimming: true });
+  expect(tableOf((sport) => sport.onWater)).toEqual({
+    paddling: true,
+    swimming: true,
+    // The water sports (TASK-533).
+    sailing: true,
+    windsurfing: true,
+    kitesurfing: true,
+    surfing: true,
+  });
   expect(tableOf((sport) => sport.noWords)).toEqual({
     paddling: true,
     swimming: true,

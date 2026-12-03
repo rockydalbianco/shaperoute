@@ -13,12 +13,19 @@ reaction, a comment, a tag. A sixth, a shape of the game unlocked (TASK-296,
 ADR-0255), is told to the runner who unlocked it; three more are the game's
 teams' (part C): a piece finished, a challenge complete, a day left; three
 a group run's, to who goes (TASK-309, group_runs.py): it starts soon, its
-time or place changed, it was cancelled; two the private messages'
+time or place changed, it was cancelled; a new outing of a group, to its
+members (TASK-495 part C, group_runs.py); two the private messages'
 (TASK-319, messages.py): a message, and a message request once a day for
 each writer; three the monthly challenges' (TASK-343, contests.py and
 contest_clock.py): a new one opened, its last days, its results; three a
 group's (TASK-495, groups.py): a request to join, a request accepted, an
-invite. Each to one recipient, and only when:
+invite, the group deleted; and a message in a group's chat, to its
+members (TASK-495 part E, group_chat.py), never in the bell nor in the
+email of the day; and the list of a food photo ready (TASK-489 part M,
+food_photos.py), to the account that sent the photo, a push only (the
+user's choice of 2026-12-03): its list lives half an hour, so the bell
+would keep a line with nothing behind it. Each to one recipient, and only
+when:
 
 - the recipient has «Push notifications» on (users.notify_push);
 - the recipient is not the one who acted, but for OWN_KINDS;
@@ -37,6 +44,9 @@ follow twice, or changing a reaction, does not notify again. Kept in
 memory: a restart forgets it, and the receipts not read yet.
 
 The texts are in the language the app said with the token, else English.
+
+A follow at once (TASK-459, ADR-0370) is told as a new follower, to the
+account followed, on the same channels as the five above.
 
 An event let through (not one's own, the first of the day) also goes to
 the listeners, before the push: the email of the notices keeps the five
@@ -89,6 +99,7 @@ Language = Literal["en", "de", "it", "es", "fr"]
 Kind = Literal[
     "follow_request",
     "follow_accepted",
+    "new_follower",
     "reaction",
     "comment",
     "comment_reply",
@@ -107,6 +118,7 @@ Kind = Literal[
     "group_run_soon",
     "group_run_changed",
     "group_run_cancelled",
+    "group_outing_new",
     "message",
     "message_request",
     "planned_live_started",
@@ -114,11 +126,15 @@ Kind = Literal[
     "group_join_request",
     "group_join_accepted",
     "group_invite",
+    "group_deleted",
+    "group_message",
+    "food_list_ready",
 ]
 # The events of what one did oneself, or of nobody's doing: told to
 # oneself too (the shape game, TASK-296; the contest won, TASK-299; the
 # reminder of a group run, to its organiser too, TASK-309; the monthly
-# challenges, TASK-343, where the one told is also the "actor").
+# challenges, TASK-343, where the one told is also the "actor"; the list
+# of one's own food photo, TASK-489 part M).
 OWN_KINDS: frozenset[str] = frozenset(
     {
         "shape_unlocked",
@@ -132,6 +148,7 @@ OWN_KINDS: frozenset[str] = frozenset(
         "contest_results",
         "group_run_soon",
         "gear_limit",
+        "food_list_ready",
     }
 )
 
@@ -290,6 +307,16 @@ TEXTS: dict[str, dict[str, str]] = {
         "it": "{name} ha accettato la tua richiesta di follow.",
         "es": "{name} ha aceptado tu solicitud para seguirle.",
         "fr": "{name} a accepté ta demande de suivi.",
+    },
+    # A follow at once, to an account with «Approve followers» off
+    # (TASK-459, ADR-0370): English and Italian approved by the user on
+    # 2026-11-28.
+    "new_follower": {
+        "en": "{name} started following you.",
+        "de": "{name} folgt dir jetzt.",
+        "it": "{name} ha iniziato a seguirti.",
+        "es": "{name} ha empezado a seguirte.",
+        "fr": "{name} a commencé à te suivre.",
     },
     "reaction": {
         "en": "{name} reacted {emoji} to your post.",
@@ -471,6 +498,17 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} ha cambiado la hora o el lugar de {title}.",
         "fr": "{name} a changé l'heure ou le lieu de {title}.",
     },
+    # A new outing of a group, to its members but who muted it (TASK-495
+    # part C, GRUPPI.md §8): {title} is the outing's, {group} the group's
+    # name, {name} who created it. TO BE APPROVED BY THE USER before the PR
+    # is ready.
+    "group_outing_new": {
+        "en": "{name} planned a new outing in {group}: {title}",
+        "de": "{name} hat einen neuen Ausflug in {group} geplant: {title}",
+        "it": "{name} ha organizzato una nuova uscita in {group}: {title}",
+        "es": "{name} ha organizado una nueva salida en {group}: {title}",
+        "fr": "{name} a prévu une nouvelle sortie dans {group} : {title}",
+    },
     "group_run_cancelled": {
         "en": "{name} cancelled {title}.",
         "de": "{name} hat {title} abgesagt.",
@@ -586,9 +624,52 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} te ha invitado a unirte a {title}.",
         "fr": "{name} t'a invité à rejoindre {title}.",
     },
+    # A group deleted by its admin (TASK-495 part A3): to its members; it
+    # opens nothing, the group is gone. Approved by the user 2026-11-24.
+    "group_deleted": {
+        "en": "{name} deleted the group {title}.",
+        "de": "{name} hat die Gruppe {title} gelöscht.",
+        "it": "{name} ha eliminato il gruppo {title}.",
+        "es": "{name} ha eliminado el grupo {title}.",
+        "fr": "{name} a supprimé le groupe {title}.",
+    },
+    # A message in a group's chat (TASK-495 part E, GRUPPI.md §15), to its
+    # members but who muted the group: {group} its name, {name} who wrote,
+    # {text} its beginning. Approved by the user 2026-12-02.
+    "group_message": {
+        "en": "{name} in {group}: {text}",
+        "de": "{name} in {group}: {text}",
+        "it": "{name} in {group}: {text}",
+        "es": "{name} en {group}: {text}",
+        "fr": "{name} dans {group} : {text}",
+    },
+    "group_message_photo": {
+        "en": "{name} in {group}: 📷 Photo",
+        "de": "{name} in {group}: 📷 Foto",
+        "it": "{name} in {group}: 📷 Foto",
+        "es": "{name} en {group}: 📷 Foto",
+        "fr": "{name} dans {group} : 📷 Photo",
+    },
+    "group_message_photo_text": {
+        "en": "{name} in {group}: 📷 {text}",
+        "de": "{name} in {group}: 📷 {text}",
+        "it": "{name} in {group}: 📷 {text}",
+        "es": "{name} en {group}: 📷 {text}",
+        "fr": "{name} dans {group} : 📷 {text}",
+    },
     "message_live_text": {
         language: "{name}" + (" : " if language == "fr" else ": ") + "🔴 {text}"
         for language in ("en", "de", "it", "es", "fr")
+    },
+    # The list of a food photo (TASK-489 part M): never the foods, which
+    # would pass through Expo's, Apple's and Google's servers. Approved by
+    # the user 2026-12-03.
+    "food_list_ready": {
+        "en": "Your food list is ready.",
+        "de": "Deine Lebensmittelliste ist fertig.",
+        "it": "La lista dei cibi è pronta.",
+        "es": "Tu lista de alimentos está lista.",
+        "fr": "Ta liste d'aliments est prête.",
     },
 }
 
@@ -606,8 +687,8 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = "super_like"
     if event.kind == "edition_up" and event.number == GOLD_RUNS:
         which = "edition_up_gold"
-    if event.kind == "message" and event.attachment is not None:
-        which = f"message_{event.attachment}" + ("_text" if event.text else "")
+    if event.kind in ("message", "group_message") and event.attachment is not None:
+        which = f"{event.kind}_{event.attachment}" + ("_text" if event.text else "")
     texts = TEXTS[which]
     template = texts.get(language or "en", texts["en"])
     names = event.names or {}
@@ -619,6 +700,7 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         title=quoted(event.text),
         shape=named,
         theme=named,
+        group=named,
         n="" if event.number is None else event.number,
     )
 
@@ -635,6 +717,13 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
         return {"kind": event.kind, "group_run_id": str(event.group_run_id)}
     if event.group_id is not None:
         return {"kind": event.kind, "group_id": str(event.group_id)}
+    if event.kind == "group_deleted":
+        # The group is gone: nothing to open, not even who deleted it.
+        return {"kind": event.kind}
+    if event.kind == "food_list_ready":
+        # The list waits in the diary of the app: no person, and no id of
+        # a reading the server forgets in half an hour.
+        return {"kind": event.kind}
     if event.planned_live_id is not None:
         return {
             "kind": event.kind,
@@ -729,6 +818,25 @@ class Pusher:
                 self.run(lambda: self._send(messages))
         except Exception:
             log.exception("push: %s not notified", event.kind)
+
+    def notify_all(self, events: Sequence[PushEvent]) -> None:
+        """The events of one write, each as notify does, in their order and
+        in one task where the network part runs: the request answers
+        without waiting for its recipients, up to a group's MAX_MEMBERS
+        (TASK-543, ADR-0429). Called after the write. Never raises."""
+        kept = tuple(events)
+        if not kept:
+            return
+        try:
+            assert self.run is not None
+            self.run(lambda: self._notify_each(kept))
+        except Exception:
+            log.exception("push: %d event(s) not notified", len(kept))
+
+    def _notify_each(self, events: Sequence[PushEvent]) -> None:
+        # notify never raises: one event that fails stops none of the others.
+        for event in events:
+            self.notify(event)
 
     def _tell(self, event: PushEvent) -> None:
         """The listeners, each on its own: one that fails stops neither the

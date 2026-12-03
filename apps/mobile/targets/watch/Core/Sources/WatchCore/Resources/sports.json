@@ -164,7 +164,7 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": true
     },
     {
       "activity": "alpinism",
@@ -173,6 +173,50 @@
       "appleWorkout": 9,
       "pace": "km",
       "onWater": false,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "sailing",
+      "name": "Sailing",
+      "emoji": "⛵",
+      "appleWorkout": 38,
+      "pace": "km",
+      "onWater": true,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "windsurfing",
+      "name": "Windsurf",
+      "emoji": "🌬️",
+      "appleWorkout": 45,
+      "pace": "km",
+      "onWater": true,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "kitesurfing",
+      "name": "Kitesurf",
+      "emoji": "🪁",
+      "appleWorkout": 45,
+      "pace": "km",
+      "onWater": true,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "surfing",
+      "name": "Surf",
+      "emoji": "🏄",
+      "appleWorkout": 45,
+      "pace": "km",
+      "onWater": true,
       "guided": false,
       "gps": true,
       "onWatch": false
@@ -193,6 +237,17 @@
       "name": "Stretching",
       "emoji": "🧘",
       "appleWorkout": 62,
+      "pace": "km",
+      "onWater": false,
+      "guided": false,
+      "gps": false,
+      "onWatch": false
+    },
+    {
+      "activity": "yoga",
+      "name": "Yoga",
+      "emoji": "🪷",
+      "appleWorkout": 57,
       "pace": "km",
       "onWater": false,
       "guided": false,

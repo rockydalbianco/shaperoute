@@ -15,13 +15,18 @@
     "ski_touring",
     "paragliding",
     "alpinism",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
     "gym",
     "stretching",
+    "yoga",
     "trackless",
     "pool",
     "photos",
     "sleep",
     "plans"
   ],
-  "this_app": "swimming,hiking,mountain_biking,inline_skating,snowshoeing,wheelchair,walking,gravel_biking,skiing,xc_skiing,ski_touring,paragliding,alpinism,gym,stretching,trackless,pool,photos,plans"
+  "this_app": "swimming,hiking,mountain_biking,inline_skating,snowshoeing,wheelchair,walking,gravel_biking,skiing,xc_skiing,ski_touring,paragliding,alpinism,sailing,windsurfing,kitesurfing,surfing,gym,stretching,yoga,trackless,pool,photos,plans,sleep"
 }

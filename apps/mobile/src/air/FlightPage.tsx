@@ -3,13 +3,22 @@ import { StyleSheet, View } from "react-native";
 
 import { ActivityCalendarSheet } from "../activities/ActivityCalendar";
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { hasBests } from "../api/flightBests";
 import { space } from "../theme/tokens";
+import { TakeoffsButton } from "../takeoffs/TakeoffsButton";
+import { TAKEOFFS_ON } from "../takeoffs/takeoffsOn";
+import { Cascade } from "../ui/Cascade";
 import { useUnits } from "../units/useUnits";
 import { FlightBests } from "./FlightBests";
 import { FlightsMonth } from "./FlightsMonth";
 import { ReadyToFly } from "./ReadyToFly";
 import { useFlightData } from "./useFlightData";
-import { type GpsState, useGpsAccuracy, type WatchAccuracy } from "./useGpsAccuracy";
+import {
+  type GpsState,
+  gpsLine,
+  useGpsAccuracy,
+  type WatchAccuracy,
+} from "./useGpsAccuracy";
 
 type Props = {
   /** For the tests: the API asked with this, and the GPS read with this. */
@@ -21,7 +30,8 @@ type Props = {
  * What «Draw» shows under «Record your flight» (TASK-305 part R5b, the
  * user's choices of 2026-11-12): «Ready to fly» first, what matters before
  * the start; then «Your flights», the month, and «Your best flights». The
- * month and the bests need an account; the GPS does not.
+ * month and the bests need an account; the GPS does not. The blocks come
+ * in one after the other (`Cascade`, TASK-523 part G4).
  */
 export function FlightPage({ fetchFn, watch }: Props) {
   const data = useFlightData(fetchFn);
@@ -29,18 +39,34 @@ export function FlightPage({ fetchFn, watch }: Props) {
   const units = useUnits();
   const activities = useActivitiesDoor();
   const [open, setOpen] = useState(false);
+  // A block with nothing to show gets no place: an empty one would still
+  // take a gap of the page.
+  const ready = gpsLine(gps) !== null || data !== null;
   return (
     <View style={styles.page} testID="flight-page">
-      <ReadyToFly gps={gps} signedIn={data !== null} />
-      {data?.month && (
-        <FlightsMonth calendar={data.month} onOpen={() => setOpen(true)} />
+      {ready && (
+        <Cascade index={0}>
+          <ReadyToFly gps={gps} signedIn={data !== null} />
+        </Cascade>
       )}
-      {data?.bests && (
-        <FlightBests
-          bests={data.bests}
-          units={units}
-          onOpen={(id) => activities.open({ id })}
-        />
+      {TAKEOFFS_ON && (
+        <Cascade index={1}>
+          <TakeoffsButton fetchFn={fetchFn} />
+        </Cascade>
+      )}
+      {data?.month && (
+        <Cascade index={2}>
+          <FlightsMonth calendar={data.month} onOpen={() => setOpen(true)} />
+        </Cascade>
+      )}
+      {data?.bests && hasBests(data.bests) && (
+        <Cascade index={3}>
+          <FlightBests
+            bests={data.bests}
+            units={units}
+            onOpen={(id) => activities.open({ id })}
+          />
+        </Cascade>
       )}
       <ActivityCalendarSheet
         visible={open}

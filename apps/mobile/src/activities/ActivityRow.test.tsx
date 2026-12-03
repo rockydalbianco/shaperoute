@@ -1,7 +1,9 @@
 import activities from "@shaperoute/shared-types/fixtures/activities.json";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
+import type { Account } from "../account/useAccount";
 import type { Activity } from "../api/activities";
+import { FollowsContext } from "../social/followsDoor";
 import { ActivityRow } from "./ActivityRow";
 import { startedLabel } from "./activityText";
 
@@ -15,7 +17,9 @@ jest.mock(
 
 const STAR = activities.activities[0] as unknown as Activity;
 const WHEN = startedLabel(STAR.started_at);
-const FACTS = "Trento · Star, 4.01 km · 19:00 · 4:45 /km";
+// With «Nutrition» on (TASK-489, since 2026-12-02) the facts end with the
+// calories the day's balance counts for the run: MuW's estimate.
+const FACTS = "Trento · Star, 4.01 km · 19:00 · 4:45 /km · 280 kcal";
 
 function row(title: string | null, isPublic = false) {
   const onOpen = jest.fn();
@@ -91,4 +95,59 @@ test("«Delete» is in the «…» of the row, and asks before the run goes", as
   await fireEvent.press(screen.getByRole("button", { name: "Delete" }));
   await fireEvent.press(screen.getByRole("button", { name: "Delete run" }));
   expect(onDelete).toHaveBeenCalledTimes(1);
+});
+
+// «Post to Feed» in the «…» (TASK-546): the account of the row.
+const ACCOUNT = {
+  state: { status: "signedIn", session: {} },
+  sessionEnded: jest.fn(),
+} as unknown as Account;
+
+function signedInRow(isPublic: boolean) {
+  return render(
+    <FollowsContext.Provider
+      value={{ apiUrl: "http://api", account: ACCOUNT, openProfile: jest.fn() }}
+    >
+      <ActivityRow
+        activity={STAR}
+        isPublic={isPublic}
+        title={null}
+        opening={false}
+        onOpen={jest.fn()}
+        onDelete={jest.fn()}
+      />
+    </FollowsContext.Provider>,
+  );
+}
+
+test("the «…» of a run nobody else sees has «Post to Feed», which opens the form of its post", async () => {
+  await signedInRow(false);
+  expect(screen.queryByRole("button", { name: "Post to Feed" })).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "More" }));
+  expect(screen.getByRole("button", { name: "Delete" })).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Edit post" })).toBeNull();
+
+  await fireEvent.press(screen.getByRole("button", { name: "Post to Feed" }));
+  expect(screen.getByRole("header", { name: "Post to Feed" })).toBeOnTheScreen();
+  // «Done» closes the form and the «…» with it.
+  await fireEvent.press(screen.getByRole("button", { name: "Done" }));
+  await waitFor(() =>
+    expect(screen.queryByRole("header", { name: "Post to Feed" })).toBeNull(),
+  );
+  expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+});
+
+test("the «…» of a public run has «Edit post» instead", async () => {
+  await signedInRow(true);
+  await fireEvent.press(screen.getByRole("button", { name: "More" }));
+  expect(screen.getByRole("button", { name: "Edit post" })).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Post to Feed" })).toBeNull();
+});
+
+test("without an account the «…» has neither: a post is the account's", async () => {
+  await row(null).shown;
+  await fireEvent.press(screen.getByRole("button", { name: "More" }));
+  expect(screen.getByRole("button", { name: "Delete" })).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Post to Feed" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Edit post" })).toBeNull();
 });

@@ -23,7 +23,12 @@ it("names a run's sport in the form to publish as before", () => {
     "Ski touring",
     "Paragliding",
     "Mountaineering",
+    "Sailing",
+    "Windsurf",
+    "Kitesurf",
+    "Surf",
     "Gym",
     "Stretching",
+    "Yoga",
   ]);
 });

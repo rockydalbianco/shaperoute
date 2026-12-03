@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { inkOnFilled } from "../route/DrawKinds";
 
 /** The side of the number's circle. */
 const NUMBER_SIZE = 22;
@@ -8,9 +9,19 @@ const NUMBER_SIZE = 22;
 /**
  * A section of «Draw» as a step (TASK-361): «1 START», «2 WHAT YOU DRAW»,
  * «3 DISTANCE», so the screen reads in order, top to bottom. A header for
- * a screen reader, with its number.
+ * a screen reader, with its number. With `colour` (a section's, TASK-523
+ * part D) the circle is filled with it and the number is dark or light on
+ * it, as stands out more; without, grey as before.
  */
-export function StepTitle({ number, label }: { number: number; label: string }) {
+export function StepTitle({
+  number,
+  label,
+  colour,
+}: {
+  number: number;
+  label: string;
+  colour?: string;
+}) {
   return (
     <View
       style={styles.row}
@@ -18,8 +29,21 @@ export function StepTitle({ number, label }: { number: number; label: string }) 
       accessibilityRole="header"
       accessibilityLabel={`${number}. ${label}`}
     >
-      <View style={styles.circle}>
-        <Text style={styles.number}>{number}</Text>
+      <View
+        style={[
+          styles.circle,
+          colour !== undefined && { backgroundColor: colour, borderColor: colour },
+        ]}
+        testID="step-circle"
+      >
+        <Text
+          style={[
+            styles.number,
+            colour !== undefined && { color: inkOnFilled(colour) },
+          ]}
+        >
+          {number}
+        </Text>
       </View>
       <Text style={styles.label}>{label}</Text>
     </View>

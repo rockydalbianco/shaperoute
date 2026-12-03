@@ -5,7 +5,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { sessionEnded } from "../account/messages";
 import type { Account } from "../account/useAccount";
 import { apiUrl } from "../api/apiUrl";
-import { fetchMyGear } from "../api/gear";
 import { t } from "../i18n";
 import { useSettingsGroup } from "../settings/settingsGroup";
 import {
@@ -19,6 +18,8 @@ import {
 import { Tap } from "../ui/Tap";
 import { GEAR_ON } from "./gearOn";
 import { GearPage } from "./GearPage";
+import { forgetMyGear, readMyGear } from "./gearStore";
+import { RowIcon } from "../sportSigns/RowIcon";
 
 export type GearApi = {
   baseUrl: string | null;
@@ -51,7 +52,8 @@ export function GearSetting({
   const [items, setItems] = useState<{ token: string; gear: Gear[] } | null>(null);
   const [open, setOpen] = useState(false);
 
-  // One more each time an item is saved or deleted: the list is read again.
+  // One more each time an item is saved or deleted: the list is read again,
+  // and the one the activities share is forgotten (TASK-537).
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -59,7 +61,8 @@ export function GearSetting({
       return;
     }
     let live = true;
-    void fetchMyGear(baseUrl, token, { fetchFn, key }).then((outcome) => {
+    // Fresh, for the distances as they are now; kept for the activities.
+    void readMyGear(baseUrl, token, { fetchFn, key }, true).then((outcome) => {
       if (!live) {
         return;
       }
@@ -86,7 +89,7 @@ export function GearSetting({
         accessibilityRole="button"
         accessibilityLabel={inUse > 0 ? `${t("Gear")}, ${inUse}` : t("Gear")}
       >
-        <Text style={styles.emoji}>👟</Text>
+        <RowIcon name="gear" />
         <Text style={styles.rowText}>{t("Gear")}</Text>
         {inUse > 0 && <Text style={styles.value}>{inUse}</Text>}
       </Tap>
@@ -94,7 +97,10 @@ export function GearSetting({
         visible={open}
         onClose={() => setOpen(false)}
         gear={items.gear}
-        onChanged={() => setVersion((was) => was + 1)}
+        onChanged={() => {
+          forgetMyGear();
+          setVersion((was) => was + 1);
+        }}
         token={token}
         api={api}
         onSessionEnded={() => onSessionEnded(token)}
@@ -117,9 +123,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.md,
     paddingHorizontal: space.md,
-  },
-  emoji: {
-    fontSize: fontSize.input + space.xs,
   },
   rowText: {
     flex: 1,

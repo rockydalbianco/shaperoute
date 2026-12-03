@@ -63,15 +63,19 @@ from shaperoute_api.accounts import (
 from shaperoute_api.activities import (
     EPOCH,
     MICROSECOND,
+    POST_FLIGHT_ACTIVITY,
     TRACKLESS_ACTIVITIES,
     UNKNOWN_ACTIVITY,
     Key,
+    PostFlightNumbersBody,
     RunActivity,
     RunSource,
     turn_kept,
 )
+from shaperoute_api.answer_lines import short_line
 from shaperoute_api.db import Database
 from shaperoute_api.flight_legs import ActivityFlightBody, flight_of
+from shaperoute_api.flight_takeoffs import refresh_takeoff
 from shaperoute_api.follows import apart_sql, follows_sql
 from shaperoute_api.outfit_tags import OutfitTagBody, tags_on_photos
 from shaperoute_api.push import notify_tagged, tagged_before
@@ -418,11 +422,23 @@ class SeenFields(BaseModel):
     """A race on foot and in the air (hike & fly, TASK-305 part R6a,
     run_stats.py): each kind added up; null for any other run, and for a
     flight with no part on foot."""
+    flight_numbers: PostFlightNumbersBody | None = None
+    """A flight's numbers as its pilot shared them in the post (TASK-479
+    part F4a, activities.py): XC score, highest point, best climb and the
+    vario along the line, for the Feed; null for any other run and for a
+    flight whose post has none. Always answered; the default is for the
+    examples written before."""
     linkable: bool = False
     """The drawing can be opened by its link on the site, without an account
     (TASK-455 part C, post_links.py): it is for everyone, it has a line, and
     its owner leaves «Links to my posts» on. The app shows «Share link» only
     then. Always answered; the default is for the examples written before."""
+    track_photo: bool = False
+    """Other members who see the drawing may make a photo with its line
+    (TASK-525 part A, track_photos.py): it has a line, it is not hidden, and
+    its owner leaves «Photos of my activities» on. The app offers the photo
+    on another's drawing only then; on one's own, always. Always answered;
+    the default is for the examples written before."""
     plan: dict[str, Any] | None = None
     """A gym plan posted (TASK-485, plan_posts.py, `source` `plan`): the plan
     as it was posted, `GymPlanPosted`, with its exercises and kg; null for
@@ -518,6 +534,16 @@ LINKABLE_SQL = (
     " AND owner.post_links AND owner.hidden_at IS NULL))"
 )
 
+# Whether other members who see the drawing `d` may make a photo with its
+# line (TASK-525 part A, ADR-0422, track_photos.py): it has a line, it is not
+# hidden, and its owner is not hidden and leaves «Photos of my activities»
+# on. Who sees the drawing at all stays the rule of each list.
+TRACK_PHOTO_SQL = (
+    "(d.hidden_at IS NULL AND d.track IS NOT NULL"
+    " AND EXISTS (SELECT 1 FROM users owner WHERE owner.id = d.user_id"
+    " AND owner.track_photos AND owner.hidden_at IS NULL))"
+)
+
 _SEEN_FIELDS = (
     "d.id, d.title, d.visibility, d.description, d.published_at,"
     f" {DRAWN_AT_SQL} AS started_at, r.place, r.shape, r.word, r.style,"
@@ -535,12 +561,17 @@ _SEEN_FIELDS = (
     # On foot and in the air, a flight's (TASK-305 part R6a): the same row.
     " (SELECT s.stats -> 'flight_split' FROM run_stats s WHERE s.run_id = r.id)"
     " AS flight_split,"
+    # A flight's numbers in its post (TASK-479 part F4a): on the run itself.
+    f" CASE WHEN r.activity = '{POST_FLIGHT_ACTIVITY}'"
+    " THEN r.post -> 'flight_numbers' END AS flight_numbers,"
     # The night shown in the post (TASK-467 part B1b): one row of
     # sleep_nights, by its primary key.
     f" {SEEN_SLEEP_SQL} AS sleep,"
     # Whether the drawing has a link (TASK-455 part C): for everyone, with a
     # line, and its owner leaves «Links to my posts» on.
-    f" {LINKABLE_SQL} AS linkable"
+    f" {LINKABLE_SQL} AS linkable,"
+    # Whether others may make a photo with its line (TASK-525 part A).
+    f" {TRACK_PHOTO_SQL} AS track_photo"
 )
 # One drawing, its track whole.
 SEEN_COLUMNS = f"{_SEEN_FIELDS}, ST_AsGeoJSON(d.track, 15) AS track"
@@ -677,9 +708,11 @@ def _seen(row: DictRow, details: Details) -> dict[str, Any]:
         "rotation_deg": turn_kept(row["route_rotation_deg"]),
         "ski_descents": row.get("ski_descents"),
         "flight_split": row.get("flight_split"),
+        "flight_numbers": row.get("flight_numbers"),
         "plan": row.get("plan"),
         "sleep": seen_sleep(row.get("sleep")),
         "linkable": bool(row.get("linkable")),
+        "track_photo": bool(row.get("track_photo")),
     }
 
 
@@ -889,6 +922,8 @@ class Drawings:
                         "UPDATE runs SET activity = %s WHERE id = %s",
                         (body.activity, run["id"]),
                     )
+                    # A run that becomes or stops being a flight (TASK-544).
+                    refresh_takeoff(conn, run["id"])
                 if tagged is not None:
                     conn.execute(
                         "DELETE FROM drawing_tags WHERE drawing_id = %s",
@@ -990,7 +1025,8 @@ class Drawings:
                     conn, row["run_id"], author=row["author_id"] == viewer_id
                 )
             )
-            track = _line(row["track"])
+            # Six decimals a coordinate (answer_lines): as many points.
+            track = short_line(_line(row["track"]))
             # A race's parts in the air on the line shown (TASK-305 R6e).
             flight = (
                 flight_of(conn, row["run_id"], len(track))

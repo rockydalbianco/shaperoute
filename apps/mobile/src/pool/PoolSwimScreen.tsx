@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { EndSquare } from "../activities/EndHero";
 import { useBody } from "../body/useBody";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
@@ -9,7 +10,9 @@ import { LiveShareButton } from "../liveShare/LiveShareButton";
 import { useLiveShareNumbers } from "../liveShare/useLiveShareNumbers";
 import { clockLabel } from "../navigation/freeRun";
 import { HoldButton } from "../screens/HoldButton";
-import { color, fontSize, fontWeight, space } from "../theme/tokens";
+import { POOL_ICON } from "../sportSigns/sportIcons";
+import { color, font, fontSize, fontWeight, space } from "../theme/tokens";
+import { HeroCard } from "../ui/HeroCard";
 import { averagePace } from "./poolChoice";
 import { metresLabel } from "./PoolDraw";
 import { poolLiveStats } from "./poolLive";
@@ -28,7 +31,9 @@ import { changePoolSwim } from "./usePoolSwim";
  * pool, the time without the pauses, «Pause» and «Stop» to hold. No GPS:
  * the phone waits at the edge of the pool. «Share live» (TASK-424 part B2):
  * the link shows the time, the lengths estimated from the pace and the
- * calories, with no map.
+ * calories, with no map. In the pool's turquoise (TASK-523 part G3,
+ * ADR-0417): the pool's sign in a square of it, the time, the lengths and
+ * the calories in its hero card; «Pause» and «Stop» as before.
  */
 export function PoolSwimScreen({
   swim,
@@ -56,30 +61,43 @@ export function PoolSwimScreen({
   // On the screen too, every second (TASK-424 part C1): the lengths and the
   // calories the link sends, estimated from the pace.
   const now = numbers(nowMs);
+  // The pool's turquoise (TASK-523 part G3).
+  const colour = color.sport.pool;
   return (
     <View style={gymStyles.screen} testID="pool-swim">
       <View style={[styles.head, { paddingTop: insets.top + space.xl }]}>
-        <Text style={gymStyles.muted}>
-          {`🏊 ${t("Pool swim")} · ${metresLabel(swim.poolLengthM)}`}
-        </Text>
-        <Text style={styles.clock} accessibilityRole="timer" testID="pool-clock">
-          {clockLabel(activeMs(swim, nowMs))}
-        </Text>
-        <View style={styles.figures}>
-          <Figure
-            label={t("Lengths")}
-            value={String(now.lengths ?? 0)}
-            testID="pool-live-lengths"
-          />
-          <Figure
-            label={t("Calories")}
-            value={typeof now.kcal === "number" ? String(now.kcal) : "–"}
-            unit={typeof now.kcal === "number" ? "kcal" : undefined}
-            testID="pool-live-kcal"
-            energy
-          />
+        <View style={styles.sport}>
+          <EndSquare colour={colour} source={POOL_ICON} testID="pool-swim-square" />
+          <Text style={gymStyles.muted}>
+            {`${t("Pool swim")} · ${metresLabel(swim.poolLengthM)}`}
+          </Text>
         </View>
-        {paused && <Text style={gymStyles.muted}>{t("Paused")}</Text>}
+        <HeroCard colour={colour} style={styles.hero} testID="pool-swim-hero">
+          <Text
+            style={styles.clock}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            accessibilityRole="timer"
+            testID="pool-clock"
+          >
+            {clockLabel(activeMs(swim, nowMs))}
+          </Text>
+          <View style={styles.figures}>
+            <Figure
+              label={t("Lengths")}
+              value={String(now.lengths ?? 0)}
+              testID="pool-live-lengths"
+            />
+            <Figure
+              label={t("Calories")}
+              value={typeof now.kcal === "number" ? String(now.kcal) : "–"}
+              unit={typeof now.kcal === "number" ? "kcal" : undefined}
+              testID="pool-live-kcal"
+              energy
+            />
+          </View>
+          {paused && <Text style={gymStyles.muted}>{t("Paused")}</Text>}
+        </HeroCard>
         <LiveShareButton
           canStart={swim.endedMs === null}
           trackless={{ activity: "swimming", poolLengthM: swim.poolLengthM }}
@@ -142,12 +160,26 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    gap: space.lg,
+    paddingHorizontal: space.lg,
+  },
+  sport: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: space.sm,
   },
+  hero: {
+    alignSelf: "stretch",
+    alignItems: "center",
+    paddingVertical: space.xxl,
+  },
+  // The time, read from the edge of the pool: as large as the hero's number
+  // of the end, larger.
   clock: {
     color: color.text,
-    fontSize: fontSize.display,
+    fontSize: fontSize.display * 2 - space.md,
     fontWeight: fontWeight.bold,
+    letterSpacing: font.display.letterSpacing,
     fontVariant: ["tabular-nums"],
   },
   figures: {

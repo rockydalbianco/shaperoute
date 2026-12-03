@@ -2,11 +2,15 @@ import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
+import { StyleSheet } from "react-native";
 
 import { answers } from "../account/testing";
 import type { Account } from "../account/useAccount";
 import { saveLanguageChoice } from "../i18n/language";
 import { useLanguage } from "../i18n/useLanguage";
+import { settingsGroupFace } from "../settings/settingsGroup";
+import { color, radius } from "../theme/tokens";
+import { inkOn } from "../ui/tint";
 import { SettingsPage } from "./SettingsPage";
 
 // «Push notifications» asks the phone first (TASK-262): the phone faked.
@@ -93,10 +97,10 @@ test("every row works: only the sports to come say «Soon»", async () => {
   // language (TASK-210), «Add a place» (TASK-334), the units (TASK-182),
   // the body (TASK-374), the morning stretch (TASK-466 part D), the tone
   // (TASK-263), the line that turns the push notifications on while they
-  // are off (TASK-508), the three texts of «ABOUT» (TASK-184) and the ways
-  // out are buttons. «Send feedback» waits for a server that takes it
+  // are off (TASK-508), the three texts of «ABOUT» (TASK-184), the row of
+  // «Sport» (TASK-512) and the ways out are buttons. «Send feedback» waits for a server that takes it
   // (TASK-308, below).
-  expect(screen.getAllByRole("button")).toHaveLength(15);
+  expect(screen.getAllByRole("button")).toHaveLength(16);
   expect(
     screen.getByRole("button", {
       name: "Push notifications are off. Tap to turn them on.",
@@ -137,7 +141,7 @@ test("on the server of today, which answers 404, there is no «FEEDBACK» to wri
   expect(fetchFn).toHaveBeenCalledTimes(1);
   expect(screen.queryByText("FEEDBACK")).toBeNull();
   expect(screen.queryByRole("button", { name: "Send feedback" })).toBeNull();
-  expect(screen.getAllByRole("button")).toHaveLength(15);
+  expect(screen.getAllByRole("button")).toHaveLength(16);
 });
 
 test("without a network nothing is shown either (TASK-308)", async () => {
@@ -181,7 +185,7 @@ test("the notifications are three switches kept in the account, email and push o
   // The page says what push and the emails send (TASK-262, TASK-284).
   expect(
     screen.getByText(
-      "Push notifications tell you at once about follow requests, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.",
+      "Push notifications tell you at once about follow requests, new followers, reactions, comments and tags. Email notifications sends the same news in one email a day at most. Email when I'm away: one email if you don't open MuW for 2 weeks.",
     ),
   ).toBeOnTheScreen();
   // The phone allows them when asked (the mock of expo-notifications).
@@ -213,6 +217,9 @@ test("«Change email» and «Phone number» ask the account (TASK-183)", async (
 test("«Sport» has «Run» chosen, «Bike» and «Paddle» to choose", async () => {
   await show();
   expect(screen.getByText("SPORT")).toBeOnTheScreen();
+  // One row since TASK-512 (ADR-0420): a tap opens the sport panel.
+  expect(screen.queryByRole("radio", { name: "Bike" })).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Sport, Run" }));
   expect(screen.getByRole("radio", { name: "Run" })).toBeChecked();
   expect(screen.getByRole("radio", { name: "Bike" })).not.toBeChecked();
   expect(screen.getByRole("radio", { name: "Paddle" })).not.toBeChecked();
@@ -263,4 +270,51 @@ test("«Language» is among the preferences and turns the whole page at once (TA
   expect(screen.queryByText("Log out")).toBeNull();
   // The account's own words are not translated.
   expect(screen.getByText("Runner_42")).toBeOnTheScreen();
+});
+
+test("the groups' names are headings in their sections' colours, the rest grey (TASK-523 C1)", async () => {
+  const fetchFn: jest.Mock = answers({ status: 204 });
+  await show({}, { baseUrl: "http://api", fetchFn, key: null });
+  await screen.findByRole("button", { name: "Send feedback" });
+  const ink = (name: string) =>
+    StyleSheet.flatten(screen.getByRole("header", { name }).props.style).color;
+  // The account's light blue, the notifications' sand, the feedback's green
+  // (the user's choice of 2026-11-29, «Sì, così»), as the tone writes them.
+  expect(ink("ACCOUNT")).toBe(inkOn(color.section.explore, color.textMuted));
+  expect(ink("NOTIFICATIONS")).toBe(inkOn(color.section.feed, color.textMuted));
+  expect(ink("FEEDBACK")).toBe(inkOn(color.section.messages, color.textMuted));
+  expect(ink("PREFERENCES")).toBe(color.textMuted);
+  expect(ink("ABOUT")).toBe(color.textMuted);
+  for (const group of [
+    "account",
+    "preferences",
+    "notifications",
+    "feedback",
+    "about",
+  ]) {
+    expect(screen.getByTestId(`settings-group-${group}`)).toBeOnTheScreen();
+  }
+});
+
+test("ACCOUNT and PREFERENCES are each one card, its rows flat inside (TASK-523 C1)", async () => {
+  await show();
+  for (const id of ["settings-card-account", "settings-card-preferences"]) {
+    const card = StyleSheet.flatten(screen.getByTestId(id).props.style);
+    // The face of the groups (TASK-469), in whatever mode the phone asks for.
+    expect(card).toMatchObject({
+      borderRadius: radius.group,
+      backgroundColor: color.surface,
+    });
+    expect(
+      (["glass", "solid", "contrast"] as const).map(
+        (mode) => settingsGroupFace(mode).boxShadow,
+      ),
+    ).toContainEqual(card.boxShadow);
+  }
+  // The name and the email stay a card of their own, above.
+  expect(screen.getByTestId("settings-card-account")).not.toHaveTextContent(
+    /Runner_42/,
+  );
+  expect(screen.getByTestId("settings-card-account")).toHaveTextContent(/Change email/);
+  expect(screen.getByTestId("settings-card-preferences")).toHaveTextContent(/Language/);
 });

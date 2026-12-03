@@ -1,55 +1,73 @@
 import page from "@shaperoute/shared-types/fixtures/drawings.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
-import type { Drawing, DrawingsPage, Session } from "@shaperoute/shared-types";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import skiSeasonDays from "@shaperoute/shared-types/fixtures/ski-season-days.json";
+import skiSeason from "@shaperoute/shared-types/fixtures/ski-season.json";
+import type {
+  Drawing,
+  DrawingsPage,
+  SkiSeason as Season,
+  SkiSeasonDay,
+  SkiSeasonDays,
+  Session,
+} from "@shaperoute/shared-types";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import { StyleSheet } from "react-native";
 
-import type { AccountOutcome } from "../api/accounts";
+import { dayLabel } from "../activities/activityText";
 import {
   DrawingsContext,
   type DrawingsDoor,
   useDrawingsDoor,
 } from "../social/drawingsDoor";
 import { FollowsContext } from "../social/followsDoor";
-import { PAGES_PER_ASK, SkiDaysPage, skiDaysOf } from "./SkiDaysPage";
+import { color } from "../theme/tokens";
+import { saveUnitsChoice } from "../units/units";
+import { keepSkiDay } from "./openedSkiDay";
+import { daysAt, SkiDaysPage } from "./SkiDaysPage";
 
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 
-// «Days», the second page of the ski mode (TASK-429 part A): the account's
-// own days of skiing from the posts of its profile, a touch that opens one,
-// «Show more», and the page without an account.
+// «Days», the second page of the ski mode (TASK-429 part A; since TASK-549
+// part D, ADR-0433): the season, the map of where one skied, every day of
+// the season as a list, a month or by resort, a touch that opens one with
+// a post, and the page without an account.
 
+const TODAY = new Date(2026, 11, 14);
+const DAYS = skiSeasonDays.days as SkiSeasonDay[];
+const [paganella, kronplatz, noResort] = DAYS as [
+  SkiSeasonDay,
+  SkiSeasonDay,
+  SkiSeasonDay,
+];
 const run = (page as DrawingsPage).drawings[0] as Drawing;
-const OWN = (session as Session).user.public_id as string;
+const drawing: Drawing = {
+  ...run,
+  id: paganella.post?.id ?? "",
+  place: "Andalo",
+  started_at: paganella.started_at,
+  activity: "skiing",
+};
 
-function day(id: string, place: string | null, startedAt: string): Drawing {
-  return {
-    ...run,
-    id,
-    place,
-    started_at: startedAt,
-    activity: "skiing",
-    distance_m: 34200,
-    duration_s: 20880,
-  };
+type Door = {
+  skiDaysOf?: DrawingsDoor["skiDaysOf"];
+  skiDayDrawingOf?: DrawingsDoor["skiDayDrawingOf"];
+  skiSeasonOf?: DrawingsDoor["skiSeasonOf"];
+};
+
+function DoorWith({ children, ...given }: Door & { children: ReactNode }) {
+  const door = useDrawingsDoor();
+  return (
+    <DrawingsContext.Provider value={{ ...door, ...given }}>
+      {children}
+    </DrawingsContext.Provider>
+  );
 }
 
-const sella = day("d1", "Selva", "2026-12-14T08:30:00");
-const badia = day("d2", null, "2026-12-08T09:00:00");
-
-function ok(drawings: Drawing[], next: string | null): AccountOutcome<DrawingsPage> {
-  return { kind: "ok", value: { drawings, next, total: drawings.length } };
-}
-
-function wrap(
-  children: ReactNode,
-  pageOf: DrawingsDoor["pageOf"],
-  open = jest.fn(),
-  signedIn = true,
-) {
+function wrap(children: ReactNode, door: Door, signedIn = true) {
   return (
     <FollowsContext.Provider
       value={{
@@ -63,107 +81,156 @@ function wrap(
         openProfile: jest.fn(),
       }}
     >
-      <DoorWith pageOf={pageOf} open={open}>
-        {children}
-      </DoorWith>
+      <DoorWith {...door}>{children}</DoorWith>
     </FollowsContext.Provider>
   );
 }
 
-/** The app's door with a test's pages and «open». */
-function DoorWith({
-  children,
-  pageOf,
-  open,
-}: {
-  children: ReactNode;
-  pageOf: DrawingsDoor["pageOf"];
-  open: DrawingsDoor["open"];
-}) {
-  const door = useDrawingsDoor();
-  return (
-    <DrawingsContext.Provider value={{ ...door, pageOf, open }}>
-      {children}
-    </DrawingsContext.Provider>
-  );
-}
+const answer = (days: SkiSeasonDay[]): SkiSeasonDays => ({
+  from: "2026-07-01",
+  to: "2027-06-30",
+  days,
+});
 
-async function settle() {
+async function shown(door: Door, signedIn = true) {
+  await render(wrap(<SkiDaysPage onLogIn={jest.fn()} today={TODAY} />, door, signedIn));
   await act(async () => {});
 }
 
-test("only the days of skiing count, in their order", () => {
-  expect(
-    skiDaysOf([run, sella, { ...run, id: "x", activity: "cycling" }, badia]),
-  ).toEqual([sella, badia]);
+beforeEach(() => {
+  saveUnitsChoice("km");
+  keepSkiDay(null);
 });
 
-test("lists the own days of skiing, with the day, the town, the km and the time", async () => {
-  const pageOf = jest.fn(async () => ok([sella, run, badia], null));
-  await render(wrap(<SkiDaysPage onLogIn={jest.fn()} />, pageOf));
-  await settle();
-  expect(pageOf).toHaveBeenCalledWith(OWN, null);
+test("the days of a resort, or all of them", () => {
+  expect(daysAt(DAYS, null)).toEqual(DAYS);
+  expect(daysAt(DAYS, "9c41e2d7")).toEqual([kronplatz]);
+});
+
+test("asks for the season's days and lists them all, published or not", async () => {
+  const skiDaysOf = jest.fn(async () => answer(DAYS));
+  await shown({ skiDaysOf });
+  expect(skiDaysOf).toHaveBeenCalledWith("2026-07-01", "2027-06-30");
   expect(screen.getByRole("header", { name: "Days" })).toBeOnTheScreen();
   expect(screen.getByText("Your days")).toBeOnTheScreen();
-  expect(screen.getByText("Mon 14 Dec 2026 · Selva")).toBeOnTheScreen();
-  expect(screen.getByText("Tue 8 Dec 2026")).toBeOnTheScreen();
-  expect(screen.getAllByText("34.2 km · 5 h 48 min")).toHaveLength(2);
-  // The run of the fixture is not a day on the snow.
-  expect(screen.queryByTestId(`ski-day-${run.id}`)).toBeNull();
+  const card = screen.getByTestId("ski-days-card");
+  for (const day of DAYS) {
+    expect(card).toContainElement(screen.getByTestId(`ski-day-${day.key}`));
+  }
+  expect(
+    screen.getByText(`${dayLabel(noResort.started_at)} · No resort`),
+  ).toBeOnTheScreen();
+  expect(screen.getByTestId("ski-day-b8v2n6c4z1x5-notes")).toHaveTextContent(
+    "Not published",
+  );
 });
 
-test("a touch opens the day's own page, and «Back» comes back (part C)", async () => {
-  const open = jest.fn();
-  await render(
-    wrap(<SkiDaysPage onLogIn={jest.fn()} />, async () => ok([sella], null), open),
+test("the map of the season from its resorts, a touch stops the list at one", async () => {
+  await shown({
+    skiDaysOf: async () => answer(DAYS),
+    skiSeasonOf: async () => skiSeason as Season,
+  });
+  expect(screen.getByTestId("season-map-line")).toHaveTextContent(
+    `3 resorts · 6 days · ${(18400).toLocaleString()} m`,
   );
-  await settle();
-  await fireEvent.press(screen.getByTestId("ski-day-d1"));
+  await fireEvent(screen.getByTestId("season-map-view"), "message", {
+    nativeEvent: { data: JSON.stringify({ type: "resort", id: "9c41e2d7" }) },
+  });
+  expect(screen.getByText("Kronplatz - Plan de Corones")).toBeOnTheScreen();
+  expect(screen.getByTestId("ski-day-b8v2n6c4z1x5")).toBeOnTheScreen();
+  expect(screen.queryByTestId("ski-day-m3k9x2p4q7r1")).toBeNull();
+  await fireEvent.press(screen.getByTestId("season-map-all"));
+  expect(screen.getByTestId("ski-day-m3k9x2p4q7r1")).toBeOnTheScreen();
+});
+
+test("an API before the resorts: the map says how one gets there", async () => {
+  await shown({ skiDaysOf: async () => answer(DAYS) });
+  expect(screen.getByTestId("season-map-none")).toBeOnTheScreen();
+});
+
+test("a day with a post opens its page, and «Back» comes back", async () => {
+  const skiDayDrawingOf = jest.fn(async () => drawing);
+  await shown({ skiDaysOf: async () => answer(DAYS), skiDayDrawingOf });
+  await fireEvent.press(screen.getByTestId("ski-day-m3k9x2p4q7r1"));
+  await act(async () => {});
+  expect(skiDayDrawingOf).toHaveBeenCalledWith(paganella.post?.id);
   expect(screen.getByTestId("ski-day-page")).toBeOnTheScreen();
-  expect(open).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByTestId("ski-day-back"));
   expect(screen.queryByTestId("ski-day-page")).toBeNull();
 });
 
-test("pages without a day are passed over, up to PAGES_PER_ASK a time", async () => {
-  const pageOf = jest
-    .fn()
-    .mockResolvedValueOnce(ok([run], "c1"))
-    .mockResolvedValueOnce(ok([sella], "c2"))
-    .mockResolvedValueOnce(ok([badia], null));
-  await render(wrap(<SkiDaysPage onLogIn={jest.fn()} />, pageOf));
-  await settle();
-  expect(pageOf).toHaveBeenNthCalledWith(2, OWN, "c1");
-  expect(screen.getByTestId("ski-day-d1")).toBeOnTheScreen();
-  expect(screen.queryByTestId("ski-day-d2")).toBeNull();
-  await fireEvent.press(screen.getByTestId("ski-days-more"));
-  await settle();
-  expect(pageOf).toHaveBeenLastCalledWith(OWN, "c2");
-  expect(screen.getByTestId("ski-day-d2")).toBeOnTheScreen();
-  expect(screen.queryByTestId("ski-days-more")).toBeNull();
+test("a day without a post does not open", async () => {
+  const skiDayDrawingOf = jest.fn(async () => drawing);
+  await shown({ skiDaysOf: async () => answer(DAYS), skiDayDrawingOf });
+  await fireEvent.press(screen.getByTestId("ski-day-b8v2n6c4z1x5"));
+  await act(async () => {});
+  expect(skiDayDrawingOf).not.toHaveBeenCalled();
+  expect(screen.queryByTestId("ski-day-page")).toBeNull();
 });
 
-test("stops after PAGES_PER_ASK pages with no day, and offers more", async () => {
-  const pageOf = jest.fn(async () => ok([run], "c"));
-  await render(wrap(<SkiDaysPage onLogIn={jest.fn()} />, pageOf));
-  await settle();
-  expect(pageOf).toHaveBeenCalledTimes(PAGES_PER_ASK);
-  expect(screen.getByTestId("ski-days-more")).toBeOnTheScreen();
+test("«Month»: the grid of the latest day's month", async () => {
+  await shown({ skiDaysOf: async () => answer(DAYS) });
+  await fireEvent.press(screen.getByTestId("ski-days-month"));
+  expect(screen.getByTestId("ski-month-name")).toHaveTextContent("Nov 2026");
+  expect(screen.queryByTestId("ski-days-card")).toBeNull();
+});
+
+test("«Resorts»: the days by resort, the days without one last", async () => {
+  const second = { ...kronplatz, key: "k2" };
+  await shown({
+    skiDaysOf: async () => answer([paganella, kronplatz, second, noResort]),
+  });
+  await fireEvent.press(screen.getByTestId("ski-days-resorts"));
+  const kron = screen.getByTestId("ski-days-resort-9c41e2d7");
+  expect(within(kron).getByTestId("ski-day-k2")).toBeOnTheScreen();
+  expect(screen.getByText(`2 days · ${(8200).toLocaleString()} m`)).toBeOnTheScreen();
+  expect(screen.getByTestId("ski-days-resort-none")).toBeOnTheScreen();
+  expect(screen.getByText("No resort")).toBeOnTheScreen();
 });
 
 test("no days at all: the line that says so", async () => {
-  await render(wrap(<SkiDaysPage onLogIn={jest.fn()} />, async () => ok([run], null)));
-  await settle();
+  await shown({ skiDaysOf: async () => answer([]) });
   expect(screen.getByText("No days on the snow yet.")).toBeOnTheScreen();
 });
 
+test("the days do not load: «Try again» asks again", async () => {
+  const skiDaysOf = jest
+    .fn<Promise<SkiSeasonDays | null>, [string, string]>()
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(answer([paganella]));
+  await shown({ skiDaysOf });
+  expect(screen.getByText("Your days could not load.")).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId("ski-days-again"));
+  await act(async () => {});
+  expect(skiDaysOf).toHaveBeenCalledTimes(2);
+  expect(screen.getByTestId("ski-day-m3k9x2p4q7r1")).toBeOnTheScreen();
+});
+
 test("without an account: «Log in», and nothing asked", async () => {
-  const pageOf = jest.fn(async () => ok([sella], null));
+  const skiDaysOf = jest.fn(async () => answer(DAYS));
   const onLogIn = jest.fn();
-  await render(wrap(<SkiDaysPage onLogIn={onLogIn} />, pageOf, jest.fn(), false));
-  await settle();
-  expect(pageOf).not.toHaveBeenCalled();
+  await render(
+    wrap(<SkiDaysPage onLogIn={onLogIn} today={TODAY} />, { skiDaysOf }, false),
+  );
+  await act(async () => {});
+  expect(skiDaysOf).not.toHaveBeenCalled();
   expect(screen.getByText("Log in to see your days.")).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("ski-days-log-in"));
   expect(onLogIn).toHaveBeenCalledTimes(1);
+});
+
+// TASK-523 part G5 (ADR-0417): the days in one card, as a group of
+// «Settings», each row with the sign of skiing in an ice-blue square.
+
+test("the rows have no face of their own: the card's shows through", async () => {
+  await shown({ skiDaysOf: async () => answer(DAYS) });
+  expect(
+    StyleSheet.flatten(screen.getByTestId("ski-day-m3k9x2p4q7r1").props.style),
+  ).toMatchObject({ backgroundColor: "transparent" });
+  expect(
+    StyleSheet.flatten(
+      screen.getByTestId("ski-day-m3k9x2p4q7r1-square", { includeHiddenElements: true })
+        .props.style,
+    ),
+  ).toMatchObject({ backgroundColor: color.sport.snow });
 });

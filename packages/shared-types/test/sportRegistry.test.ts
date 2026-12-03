@@ -42,15 +42,18 @@ const SINCE_LIMITS: Readonly<Record<string, readonly [number, number]>> = {
 };
 const SINCE = Object.keys(SINCE_LIMITS);
 // And a day of ski touring (TASK-415), a paragliding flight (TASK-305
-// parts R) and a day of mountaineering (TASK-463), recorded without a shape
-// after the days on the snow of before.
-const NOW_RECORD_ACTIVITIES = [
-  ...BEFORE_RECORD_ACTIVITIES,
+// parts R), a day of mountaineering (TASK-463) and the four water sports
+// (TASK-533), recorded without a shape after the days on the snow of before.
+const SINCE_RECORD_ACTIVITIES = [
   "ski_touring",
   "paragliding",
   "alpinism",
+  "sailing",
+  "windsurfing",
+  "kitesurfing",
+  "surfing",
 ];
-const SINCE_RECORD_ACTIVITIES = ["ski_touring", "paragliding", "alpinism"];
+const NOW_RECORD_ACTIVITIES = [...BEFORE_RECORD_ACTIVITIES, ...SINCE_RECORD_ACTIVITIES];
 const NOW_ACTIVITIES = [
   ...BEFORE_ACTIVITIES.slice(0, 4),
   "hiking",
@@ -70,11 +73,11 @@ test("the activities are those of before, in their order", () => {
     NOW_RECORD_ACTIVITIES.filter((a) => !SINCE_RECORD_ACTIVITIES.includes(a)),
     BEFORE_RECORD_ACTIVITIES,
   );
-  // Then a workout at the gym, saved without a track (TASK-385 B0), and a
-  // stretching session (TASK-475).
+  // Then a workout at the gym, saved without a track (TASK-385 B0), a
+  // stretching session (TASK-475) and a yoga session (TASK-531 part B).
   assert.deepEqual(
     [...RUN_ACTIVITIES],
-    [...NOW_ACTIVITIES, ...NOW_RECORD_ACTIVITIES, "gym", "stretching"],
+    [...NOW_ACTIVITIES, ...NOW_RECORD_ACTIVITIES, "gym", "stretching", "yoga"],
   );
   assert.deepEqual(
     NOW_ACTIVITIES.filter((a) => !SINCE.includes(a)),

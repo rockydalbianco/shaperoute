@@ -23,9 +23,13 @@ it, or when it is not hidden (from a report's email, TASK-291) and not
 the members see: who is outside sees how many they are (GRUPPI.md §5,
 §11). Two members kept apart do not see each other in the list.
 
-Three pushes (push.py): a request to join, to the admin and the
+Four pushes (push.py): a request to join, to the admin and the
 co-admins; the request accepted, to who asked; an invite, to who is
-invited. The outings of a group, and their push, come with part C.
+invited; the group deleted by its admin («Delete group», part A3), to its
+members, opening nothing. The outings of a group and their push are group
+runs (group_runs.py, part C): this module lists them on the group's page
+(GET /groups/{id}/outings) and cancels the upcoming ones of who leaves or
+is taken out.
 
 Deleting an account deletes its memberships, requests and invites (ON
 DELETE CASCADE), after the admin's role is passed (before_account_delete).
@@ -42,7 +46,15 @@ from datetime import datetime, timedelta
 from typing import Annotated, Any, Literal, get_args
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
 from psycopg import Connection
 from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
@@ -95,7 +107,7 @@ from shaperoute_api.follows import (
     checked_query,
     like_itself,
 )
-from shaperoute_api.group_runs import _text
+from shaperoute_api.group_runs import GroupRuns, ProfileGroupRunsBody, _text
 from shaperoute_api.images import decode_image
 from shaperoute_api.profile_photos import (
     MAX_UPLOADS_PER_MINUTE,
@@ -385,6 +397,21 @@ def _photo(jpeg: Any, small: bool) -> str | None:
     return base64.b64encode(data).decode("ascii")
 
 
+# A group's small photo at an address of its own, as a member's picture
+# (avatars.py): a new photo has a new address, so a phone reads each once
+# and keeps it a day, never in a shared cache (TASK-543, ADR-0429).
+GROUP_PHOTO_CACHE = "private, max-age=86400"
+NO_GROUP_PHOTO = "This group has no photo here."
+
+
+def group_photo_url(group_id: UUID, updated_at: datetime | None) -> str | None:
+    """Where the small photo of the group is read, with its version; None
+    without one."""
+    if updated_at is None:
+        return None
+    return f"/groups/{group_id}/photo?v={(updated_at - EPOCH) // MICROSECOND}"
+
+
 def card_of(row: DictRow) -> GroupBody:
     return GroupBody(
         id=row["id"],
@@ -431,22 +458,26 @@ PusherOf = Callable[[], Pusher | None]
 
 
 def _tell(pusher_of: PusherOf, told: Sequence[_Told]) -> None:
-    """The pushes, after the write; never raises."""
+    """The pushes, after the write, outside the request
+    (Pusher.notify_all); never raises."""
     pusher = pusher_of()
     if pusher is None:
         return
-    for one in told:
-        for recipient in one.recipients:
-            pusher.notify(
-                PushEvent(
-                    one.kind,
-                    one.actor_id,
-                    recipient,
-                    text=one.name,
-                    key=str(one.group_id),
-                    group_id=one.group_id,
-                )
+    pusher.notify_all(
+        [
+            PushEvent(
+                one.kind,
+                one.actor_id,
+                recipient,
+                text=one.name,
+                key=str(one.group_id),
+                # A group deleted has no page to open (GRUPPI.md §4).
+                group_id=None if one.kind == "group_deleted" else one.group_id,
             )
+            for one in told
+            for recipient in one.recipients
+        ]
+    )
 
 
 def _admins(conn: Connection[DictRow], group_id: UUID) -> tuple[int, ...]:
@@ -654,6 +685,19 @@ class Groups:
             ),
             total=total["n"],
         )
+
+    def _runs(self) -> GroupRuns:
+        return GroupRuns(self.database, self.now, self.pusher_of)
+
+    def outings(
+        self, viewer_id: int, group_id: UUID, reads: Reads = EVERYTHING
+    ) -> ProfileGroupRunsBody:
+        """«Next outings» and «Past outings» (GRUPPI.md §5): 404 as for the
+        group itself; then the outings `viewer_id` sees, the members' only
+        to the members (group_runs.seen_sql)."""
+        with self.database.connect() as conn:
+            self._seen(conn, viewer_id, group_id)
+            return self._runs().of_group(conn, viewer_id, group_id, reads)
 
     def activity(
         self,
@@ -896,6 +940,21 @@ class Groups:
             )
             return detail_of(self._seen(conn, user_id, group_id))
 
+    def small_photo(self, viewer_id: int, group_id: UUID) -> bytes | None:
+        """The small square photo of the group as a JPEG, to who sees the
+        group (seen_sql); None without one, as for a group it does not see
+        or one that is not there."""
+        with self.database.connect() as conn:
+            row = conn.execute(
+                "SELECT ph.jpeg FROM groups g"
+                " JOIN group_photos ph ON ph.group_id = g.id"
+                f" WHERE g.id = %(id)s AND {seen_sql('%(viewer)s')}",
+                {"id": group_id, "viewer": viewer_id},
+            ).fetchone()
+        if row is None:
+            return None
+        return base64.b64decode(SMALL_PHOTOS.of(bytes(row["jpeg"])))
+
     def remove_photo(self, user_id: int, group_id: UUID) -> None:
         with self.database.connect() as conn:
             self._admin(conn, user_id, group_id)
@@ -934,9 +993,35 @@ class Groups:
         _tell(self.pusher_of, told)
         return JoinBody(me="requested")
 
+    def delete(self, user_id: int, group_id: UUID) -> None:
+        """«Delete group», by the admin, with whoever is in it (the user's
+        choice of 2026-11-24): the members are told, then the group goes
+        with its members, requests, invites and photo (ON DELETE CASCADE)."""
+        told: list[_Told] = []
+        with self.database.connect() as conn:
+            row = self._admin(conn, user_id, group_id)
+            members = conn.execute(
+                "SELECT user_id FROM group_members WHERE group_id = %s"
+                " AND user_id <> %s ORDER BY joined_at, user_id",
+                (group_id, user_id),
+            ).fetchall()
+            conn.execute("DELETE FROM groups WHERE id = %s", (group_id,))
+            told.append(
+                _Told(
+                    "group_deleted",
+                    user_id,
+                    tuple(int(one["user_id"]) for one in members),
+                    group_id,
+                    row["name"],
+                )
+            )
+        _tell(self.pusher_of, told)
+
     def leave(self, user_id: int, group_id: UUID) -> None:
-        """Out of the group; a request withdrawn, an invite refused. The
-        admin, only as the last member: then the group is gone."""
+        """Out of the group, its upcoming outings there cancelled (GRUPPI.md
+        §6); a request withdrawn, an invite refused. The admin, only as the
+        last member: then the group is gone, with its outings."""
+        runs = self._runs()
         with self.database.connect() as conn:
             row = self._seen(conn, user_id, group_id, lock=True)
             if row["role"] == "admin":
@@ -944,11 +1029,13 @@ class Groups:
                     raise AccountError(422, "invalid_request", PASS_FIRST)
                 conn.execute("DELETE FROM groups WHERE id = %s", (group_id,))
                 return
+            told = runs.cancel_outings_of(conn, user_id, group_id)
             conn.execute(
                 "DELETE FROM group_members WHERE group_id = %s AND user_id = %s",
                 (group_id, user_id),
             )
             self._forget(conn, group_id, user_id)
+        runs.tell_cancelled(told)
 
     def accept(self, user_id: int, group_id: UUID, public_id: str) -> None:
         """A request accepted by the admin or a co-admin, and who asked is
@@ -1038,7 +1125,9 @@ class Groups:
 
     def remove(self, user_id: int, group_id: UUID, public_id: str) -> None:
         """A member taken out by the admin, or a member (not a co-admin) by
-        a co-admin. It may ask again (GRUPPI.md §4)."""
+        a co-admin. It may ask again (GRUPPI.md §4). Its upcoming outings
+        there are cancelled (§6)."""
+        runs = self._runs()
         with self.database.connect() as conn:
             row = self._admin_or_co(conn, user_id, group_id, lock=True)
             other = _account(conn, public_id)
@@ -1049,10 +1138,12 @@ class Groups:
                 raise AccountError(403, "http_error", NOT_THE_ADMIN)
             if role == "coadmin" and row["role"] != "admin":
                 raise AccountError(403, "http_error", ONLY_ADMIN)
+            told = runs.cancel_outings_of(conn, other, group_id)
             conn.execute(
                 "DELETE FROM group_members WHERE group_id = %s AND user_id = %s",
                 (group_id, other),
             )
+        runs.tell_cancelled(told)
 
     def set_role(
         self, user_id: int, group_id: UUID, public_id: str, role: Role
@@ -1213,6 +1304,25 @@ def group_routes() -> APIRouter:
             )
         return groups.put_photo(user.id, group_id, decode_image(body.image))
 
+    # A plain def: the first reading of a photo reduces it, in a thread.
+    @router.get(
+        "/groups/{group_id}/photo",
+        response_class=Response,
+        responses={200: {"content": {"image/jpeg": {}}}, 404: {"model": ErrorBody}},
+    )
+    def photo(group_id: UUID, groups: Them, user: User) -> Response:
+        jpeg = groups.small_photo(user.id, group_id)
+        if jpeg is None:
+            raise HTTPException(404, NO_GROUP_PHOTO)
+        return Response(
+            jpeg, media_type="image/jpeg", headers={"Cache-Control": GROUP_PHOTO_CACHE}
+        )
+
+    @router.delete("/groups/{group_id}", status_code=204, responses=NOT_FOUND)
+    def delete(group_id: UUID, groups: Them, user: User) -> Response:
+        groups.delete(user.id, group_id)
+        return Response(status_code=204)
+
     @router.delete("/groups/{group_id}/photo", status_code=204, responses=NOT_FOUND)
     def remove_photo(group_id: UUID, groups: Them, user: User) -> Response:
         groups.remove_photo(user.id, group_id)
@@ -1270,6 +1380,12 @@ def group_routes() -> APIRouter:
     ) -> Response:
         groups.set_role(user.id, group_id, public_id, body.role)
         return Response(status_code=204)
+
+    @router.get("/groups/{group_id}/outings", responses=NOT_FOUND)
+    def outings(
+        group_id: UUID, groups: Them, user: User, reads: Shown
+    ) -> ProfileGroupRunsBody:
+        return groups.outings(user.id, group_id, reads)
 
     @router.get("/groups/{group_id}/activity", responses=NOT_FOUND)
     def activity(

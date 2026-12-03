@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
@@ -11,6 +12,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { Cascade } from "../ui/Cascade";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { foodNameIn } from "./foodNames";
@@ -24,6 +26,14 @@ const TITLES: { readonly [M in Meal]: string } = {
   lunch: tLater("Lunch"),
   dinner: tLater("Dinner"),
   snacks: tLater("Snacks"),
+};
+
+/** The little figure beside a meal's name (part H): a picture only. */
+const FIGURES: { readonly [M in Meal]: string } = {
+  breakfast: "☕",
+  lunch: "🍽️",
+  dinner: "🌙",
+  snacks: "🍎",
 };
 
 /** «Lunch», in the app's language. */
@@ -46,6 +56,10 @@ type Props = {
   onAdd: () => void;
   /** A portion touched: its grams can be changed, or it can be removed. */
   onPortion: (index: number) => void;
+  /** Under the portions: what «Add from a photo» leaves here (part M). */
+  children?: ReactNode;
+  /** Beside «Add food»: «Add from a photo» (part M). */
+  beside?: ReactNode;
 };
 
 /**
@@ -54,14 +68,31 @@ type Props = {
  * name, and «Add food». Calories are written as the rest of the text, not
  * in a colour of their own: no number here is good or bad.
  */
-export function MealCard({ meal, portions, language, onAdd, onPortion }: Props) {
+export function MealCard({
+  meal,
+  portions,
+  language,
+  onAdd,
+  onPortion,
+  children,
+  beside,
+}: Props) {
   const title = mealTitle(meal);
   return (
     <View style={styles.card} testID={`meal-${meal}`}>
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header">
-          {title}
-        </Text>
+        <View style={styles.named}>
+          <Text
+            style={styles.figure}
+            importantForAccessibility="no"
+            accessibilityElementsHidden
+          >
+            {FIGURES[meal]}
+          </Text>
+          <Text style={styles.title} accessibilityRole="header">
+            {title}
+          </Text>
+        </View>
         <Text style={styles.total} testID={`meal-${meal}-kcal`}>
           {portions.length === 0 ? "—" : kcalLabel(portionsKcal(portions))}
         </Text>
@@ -70,32 +101,38 @@ export function MealCard({ meal, portions, language, onAdd, onPortion }: Props) 
         const name = foodNameIn(portion.food, language);
         const kcal = kcalLabel(kcalOf(portion.food, portion.grams));
         return (
-          <Tap
-            key={`${portion.food.key}-${index}`}
-            style={styles.portion}
-            onPress={() => onPortion(index)}
-            accessibilityRole="button"
-            accessibilityLabel={`${name}, ${portion.grams} g, ${kcal}`}
-            testID={`meal-${meal}-portion-${index}`}
-          >
-            <Text style={styles.name} numberOfLines={2}>
-              {name}
-              <Text style={styles.grams}>{` · ${portion.grams} g`}</Text>
-            </Text>
-            <Text style={styles.kcal}>{kcal}</Text>
-          </Tap>
+          // Each food comes in after the one above it (part H).
+          <Cascade key={`${portion.food.key}-${index}`} index={index}>
+            <Tap
+              style={styles.portion}
+              onPress={() => onPortion(index)}
+              accessibilityRole="button"
+              accessibilityLabel={`${name}, ${portion.grams} g, ${kcal}`}
+              testID={`meal-${meal}-portion-${index}`}
+            >
+              <Text style={styles.name} numberOfLines={2}>
+                {name}
+                <Text style={styles.grams}>{` · ${portion.grams} g`}</Text>
+              </Text>
+              <Text style={styles.kcal}>{kcal}</Text>
+            </Tap>
+          </Cascade>
         );
       })}
+      {children}
       <Hairline />
-      <Tap
-        style={styles.add}
-        onPress={onAdd}
-        accessibilityRole="button"
-        accessibilityLabel={`${t("Add food")}, ${title}`}
-        testID={`meal-${meal}-add`}
-      >
-        <Text style={styles.addText}>{t("Add food")}</Text>
-      </Tap>
+      <View style={styles.adds}>
+        <Tap
+          style={styles.add}
+          onPress={onAdd}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("Add food")}, ${title}`}
+          testID={`meal-${meal}-add`}
+        >
+          <Text style={styles.addText}>{t("Add food")}</Text>
+        </Tap>
+        {beside}
+      </View>
     </View>
   );
 }
@@ -115,6 +152,15 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: space.sm,
     paddingBottom: space.sm,
+  },
+  named: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    flexShrink: 1,
+  },
+  figure: {
+    fontSize: fontSize.body,
   },
   title: {
     ...font.cardTitle,
@@ -142,6 +188,12 @@ const styles = StyleSheet.create({
   kcal: {
     ...font.body,
     color: color.text,
+  },
+  // Side by side; in a language with long words, one under the other.
+  adds: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    columnGap: space.lg,
   },
   add: {
     minHeight: MIN_TAP_SIZE,

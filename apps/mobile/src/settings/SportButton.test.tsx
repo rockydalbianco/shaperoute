@@ -35,7 +35,9 @@ beforeEach(() => {
 test("the button shows the sport chosen, and no menu until it is touched", async () => {
   await render(<SportButton sports={SOME} />);
   expect(screen.getByRole("button", { name: "Sport, Run" })).toBeOnTheScreen();
-  expect(screen.getByText("🏃‍♂️")).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("sport-icon-running", { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
   expect(screen.queryByRole("radio")).toBeNull();
 });
 
@@ -57,7 +59,9 @@ test("a sport chosen is saved as in «Settings», closes the menu and shows on t
   expect(saveSport).toHaveBeenCalledWith("bike");
   expect(screen.queryByRole("radio")).toBeNull();
   expect(screen.getByRole("button", { name: "Sport, Bike" })).toBeOnTheScreen();
-  expect(screen.getByText("🚴")).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("sport-icon-cycling", { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByRole("button", { name: "Sport, Bike" }));
   expect(screen.getByRole("radio", { name: "Bike" })).toBeChecked();
@@ -85,8 +89,9 @@ test("a sport not ready is not a choice in the menu", async () => {
   // Cross-country ski (TASK-375), Ski touring (TASK-415 B), Gym (TASK-385 B)
   // Paragliding (TASK-305 R2), Wheelchair & stroller (TASK-414 B) and
   // Snowshoes (TASK-413 B), Mountaineering (TASK-463 B), Stretching
-  // (TASK-475 B).
-  expect(screen.getAllByText("Soon")).toHaveLength(17);
+  // (TASK-475 B), Sailing, Windsurf, Kitesurf and Surf (TASK-533 B), Yoga
+  // (TASK-531 B2).
+  expect(screen.getAllByText("Soon")).toHaveLength(22);
 });
 
 test("in the menu «Swim» is a choice like the others (TASK-323)", async () => {
@@ -96,7 +101,9 @@ test("in the menu «Swim» is a choice like the others (TASK-323)", async () => 
   await fireEvent.press(screen.getByRole("radio", { name: "Swim" }));
   expect(saveSport).toHaveBeenCalledWith("swim");
   expect(screen.getByRole("button", { name: "Sport, Swim" })).toBeOnTheScreen();
-  expect(screen.getByText("🏊")).toBeOnTheScreen();
+  expect(
+    screen.getByTestId("sport-icon-swimming", { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
 });
 
 test("the app's menu ends with «Paragliding», as «Settings» (TASK-305 R2)", async () => {
@@ -106,9 +113,9 @@ test("the app's menu ends with «Paragliding», as «Settings» (TASK-305 R2)", 
   // (TASK-378), the skate (TASK-380), paddle, the swim in Expo Go, the alpine
   // and the cross-country ski (TASK-375), ski touring (TASK-415 B), the gym
   // in Expo Go (TASK-385 B), the flight (TASK-305 R2), the wheelchair
-  // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C) and
-  // stretching (TASK-475 C).
-  expect(screen.getAllByRole("radio")).toHaveLength(18);
+  // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C),
+  // stretching (TASK-475 C) and yoga (TASK-531 B4).
+  expect(screen.getAllByRole("radio")).toHaveLength(19);
   expect(screen.queryByLabelText("Paragliding, coming soon")).toBeNull();
   await fireEvent.press(screen.getByRole("radio", { name: "Paragliding" }));
   expect(saveSport).toHaveBeenCalledWith("paragliding");
@@ -131,10 +138,11 @@ const WITH_SKI: SportOption[] = [
   { id: "ski", emoji: "⛷️", name: "Ski", ready: true, recordOnly: true },
 ];
 
-test("the row of «Ski» says it turns MuW into a ski app", async () => {
+test("the tile of «Ski» tells the screen reader it turns MuW into a ski app", async () => {
   await render(<SportButton sports={WITH_SKI} />);
   await fireEvent.press(screen.getByRole("button", { name: "Sport, Run" }));
-  expect(screen.getByText("Turns MuW into your ski app")).toBeOnTheScreen();
+  // Not written on the small tile since TASK-512: only its hint says it.
+  expect(screen.queryByText("Turns MuW into your ski app")).toBeNull();
   expect(screen.getByRole("radio", { name: "Ski" })).toHaveProp(
     "accessibilityHint",
     "Turns MuW into your ski app",

@@ -32,8 +32,11 @@ import {
 import { activeMs, openPause, type Track } from "../navigation/trackRecorder";
 import { DEFAULT_ACTIVITY, profileOf } from "../sports";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { metresPer } from "../units/format";
 import { paceUnit, perUnitS, runDistanceNumber, speedUnit } from "../units/runFormat";
+import { inKnots } from "../water/waterSport";
+import { KNOTS_UNIT, knotsNumber } from "../water/waterUnits";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 
@@ -50,7 +53,9 @@ import { useUnits } from "../units/useUnits";
  * average pace, as on a bike, and the pace is a paddler's: the average time
  * of 500 m and the last 500 m, with miles too, where a run has the last
  * kilometre and the metres climbed, which a lake does not have. A swim
- * (TASK-323 D) is the paddle's with a swimmer's pace, of 100 m.
+ * (TASK-323 D) is the paddle's with a swimmer's pace, of 100 m. Under sail,
+ * on a windsurf and on a kite (TASK-533 part B) every speed is in knots,
+ * with kilometres and with miles: the user's choice of 2026-12-02.
  */
 
 /** The clock ticks once a second. */
@@ -94,6 +99,10 @@ export type RunNumbers = {
   paddle: boolean;
   /** A swim (TASK-323 D): as `paddle`, `lastKm` the last whole 100 m. */
   swim: boolean;
+  /** Under sail, on a windsurf, on a kite (TASK-533 part B): `average`,
+   * `recent` and `lastKm` are speeds in knots, whatever `units`. Absent:
+   * not in knots. */
+  knots?: boolean;
   /** "5:21", or NO_NUMBER before the pace means anything; on a bike
    * "24.3", in km/h. With miles, a mile's pace and mph. */
   average: string;
@@ -162,6 +171,8 @@ export function useRunNumbers(
   const ride = isRide(activity);
   const paddle = isPaddle(activity);
   const swim = isSwim(activity);
+  // The sport recorded says it, not the numbers it borrows (a ride's).
+  const knots = inKnots(sport);
   // The last whole kilometre; with miles, the last whole mile; on the
   // water, the last whole 500 m, or 100 m swum.
   const lastM = paddle ? PADDLE_PACE_M : swim ? SWIM_PACE_M : metresPer(units);
@@ -171,13 +182,16 @@ export function useRunNumbers(
   // The descents of a day of skiing: once per fix, not once per second.
   const day = useMemo(() => skiedDay(energyOf, track), [energyOf, track]);
   const eta = route && route.climb !== true ? etaMs(route.remainingM, track, ms) : null;
-  // The seconds of a kilometre or of a mile, as a pace or as a speed.
+  // The seconds of a kilometre or of a mile, as a pace or as a speed; in
+  // knots, the speed of that kilometre or mile.
   const said = (seconds: number | null) =>
     seconds === null
       ? NO_NUMBER
-      : ride || paddle || swim
-        ? speedNumber(seconds)
-        : paceClock(seconds);
+      : knots
+        ? knotsNumber(seconds > 0 ? metresPer(units) / seconds : 0)
+        : ride || paddle || swim
+          ? speedNumber(seconds)
+          : paceClock(seconds);
   // A time as it is: the last 500 m, and the average of 500 m.
   const clock = (seconds: number | null) =>
     seconds === null ? NO_NUMBER : paceClock(seconds);
@@ -190,6 +204,7 @@ export function useRunNumbers(
     ride,
     paddle,
     swim,
+    ...(knots ? { knots } : {}),
     average: said(perUnit(average)),
     recent: said(perUnit(recent)),
     lastKm: paddle || swim ? clock(lastKm) : said(lastKm),
@@ -224,8 +239,11 @@ function speeds(numbers: RunNumbers): boolean {
 }
 
 /** The unit of a pace, or on a bike and on the water of a speed: "/km" and
- * "km/h" or, with miles, "/mi" and "mph". */
-function unitOf(numbers: RunNumbers): string {
+ * "km/h" or, with miles, "/mi" and "mph"; "kn" for a sport in knots. */
+export function unitOf(numbers: RunNumbers): string {
+  if (numbers.knots === true) {
+    return KNOTS_UNIT;
+  }
   return speeds(numbers) ? speedUnit(numbers.units) : paceUnit(numbers.units);
 }
 
@@ -316,56 +334,79 @@ function Value({
 }
 
 /** Every number but the distance, three to a row: beside the kilometres
- * on the page of the data, and under them while the run is paused. */
-export function RunGrid({ numbers }: { numbers: RunNumbers }) {
+ * on the page of the data, and under them while the run is paused. At the
+ * end of an activity the tiles take the veil of its colour (`veil`,
+ * TASK-523 part G1); without it they are as before. */
+export function RunGrid({ numbers, veil }: { numbers: RunNumbers; veil?: string }) {
   return (
     <View style={styles.grid}>
       <View style={styles.tiles}>
         <Tile
+          veil={veil}
           label={speeds(numbers) ? t("Speed now") : t("Pace now")}
           value={numbers.recent}
           unit={unitOf(numbers)}
         />
         <Tile
+          veil={veil}
           label={speeds(numbers) ? t("Avg speed") : t("Avg pace")}
           value={numbers.average}
           unit={unitOf(numbers)}
         />
-        <Tile label={t("Time")} value={numbers.time} />
+        <Tile veil={veil} label={t("Time")} value={numbers.time} />
       </View>
       {numbers.paddle ? (
         // On the water: a paddler's pace where a run has the last
         // kilometre and the metres climbed (TASK-251). Its unit is in the
         // name: beside the number it made the number smaller.
         <View style={styles.tiles}>
-          <Tile label={t("Avg /500 m")} value={numbers.pace500} />
-          <Tile label={t("Last 500 m")} value={numbers.lastKm} />
+          <Tile veil={veil} label={t("Avg /500 m")} value={numbers.pace500} />
+          <Tile veil={veil} label={t("Last 500 m")} value={numbers.lastKm} />
           {numbers.energy !== null && (
-            <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
+            <Tile
+              veil={veil}
+              label={t("Calories")}
+              value={numbers.energy}
+              unit="kcal"
+              energy
+            />
           )}
         </View>
       ) : numbers.swim ? (
         // A swim: a swimmer's pace, of 100 m (TASK-323 D), and its
         // calories (TASK-424 part C2).
         <View style={styles.tiles}>
-          <Tile label={t("Avg /100 m")} value={numbers.pace100} />
-          <Tile label={t("Last 100 m")} value={numbers.lastKm} />
+          <Tile veil={veil} label={t("Avg /100 m")} value={numbers.pace100} />
+          <Tile veil={veil} label={t("Last 100 m")} value={numbers.lastKm} />
           {numbers.energy !== null && (
-            <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
+            <Tile
+              veil={veil}
+              label={t("Calories")}
+              value={numbers.energy}
+              unit="kcal"
+              energy
+            />
           )}
         </View>
       ) : (
         <View style={styles.tiles}>
           <Tile
+            veil={veil}
             label={lastLabel(numbers)}
             value={numbers.lastKm}
             unit={unitOf(numbers)}
           />
-          <Tile label={t("Elev. gain")} value={numbers.climb} unit="m" />
+          <Tile veil={veil} label={t("Elev. gain")} value={numbers.climb} unit="m" />
           {/* Each sport its own energy (TASK-374, ADR-0318): the tile is
               back on a bike, where the runner's formula had taken it off. */}
           {numbers.energy !== null && (
-            <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
+            <Tile
+              veil={veil}
+              label={t("Calories")}
+              value={numbers.energy}
+              unit="kcal"
+              energy
+            />
           )}
         </View>
       )}
@@ -404,16 +445,24 @@ export function Tile({
   value,
   unit,
   energy = false,
+  veil,
 }: {
   label: string;
   value: string;
   unit?: string;
   /** The calories: in red (TASK-424 part C3). */
   energy?: boolean;
+  /** A colour laid over the tile as a veil (`tintOver`, TASK-523 part G1):
+   * the end of an activity in its sport's colour. Without it, as before. */
+  veil?: string;
 }) {
   return (
     <View
-      style={styles.tile}
+      style={
+        veil === undefined
+          ? styles.tile
+          : [styles.tile, { backgroundColor: tintOver(veil, color.background) }]
+      }
       accessible
       accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ""}`}
     >

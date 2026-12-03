@@ -1,7 +1,8 @@
 """The season of a skier (TASK-429 part C1, ADR-0357): GET /me/ski-season
 sums the asker's own days of skiing between two days, from the lifts and
 descents the phone sent (`ski_parts`); a day saved before them counts as a
-day only.
+day only. Since TASK-549 part A (ADR-0433) it also says where: the resorts
+of the days, for the map «where you skied».
 
 The days are the 5.1 km of the bests' tests (test_personal_bests.py), on the
 first of November 2026 plus `day`; their clock is the third, 09:00 UTC.
@@ -28,17 +29,21 @@ from test_personal_bests import (
     signed_up,
 )
 from test_ski_day_parts import DESCENT, LIFT
+from test_ski_resorts_api import NOW, _resorts
 
 from shaperoute_api.accounts import Accounts
 from shaperoute_api.activities import PlaceNames
 from shaperoute_api.app import create_app
 from shaperoute_api.db import Database
 from shaperoute_api.ski_day_parts import StoredPartBody
+from shaperoute_api.ski_resorts import save_resorts
 from shaperoute_api.ski_season import (
     MAX_SEASON_DAYS,
+    ResortAt,
     SkiSeasonBody,
     install_ski_season,
     season_of,
+    season_resorts,
 )
 
 SEASON = {"from": "2026-11-01", "to": "2027-04-30"}
@@ -70,10 +75,40 @@ def test_the_sums_of_the_parts_and_the_days_without() -> None:
 def test_no_days_no_numbers() -> None:
     season = season_of(date(2026, 11, 1), date(2027, 4, 30), [])
     assert (season.days, season.descents, season.top_mps) == (0, 0, None)
+    assert season.resorts == []
+
+
+VALLEY = ResortAt(id="aaa1", name="Test Valley", lat=46.55, lon=11.75)
+HILL = ResortAt(id="bbb2", name="Little Hill", lat=46.07, lon=11.12)
+
+
+def test_the_resorts_of_the_season_the_most_days_first() -> None:
+    resorts = season_resorts(
+        [
+            (HILL, _parts(LIFT, DESCENT)),
+            (VALLEY, _parts(LIFT, DESCENT)),
+            (VALLEY, []),
+            (None, _parts(LIFT, FASTER)),
+        ]
+    )
+    assert [r.id for r in resorts] == ["aaa1", "bbb2"]
+    assert [r.days for r in resorts] == [2, 1]
+    # The metres down are the descents' of the days with parts.
+    assert [r.vertical_m for r in resorts] == [398.5, 398.5]
+    assert (resorts[0].lat, resorts[0].lon) == (46.55, 11.75)
+
+
+def test_with_as_many_days_the_more_metres_down_first_then_the_name() -> None:
+    more = season_resorts([(HILL, _parts(FASTER)), (VALLEY, _parts(DESCENT))])
+    assert [r.id for r in more] == ["aaa1", "bbb2"]
+    same = season_resorts([(VALLEY, []), (HILL, [])])
+    assert [r.name for r in same] == ["Little Hill", "Test Valley"]
 
 
 @pytest.fixture
 def client(database: Database) -> TestClient:  # noqa: F811
+    with database.connect() as conn:
+        save_resorts(conn, _resorts(), NOW)
     app = create_app(
         FileSource(Path("unused.graphml")),
         accounts=Accounts(database, now=WallClock(), hasher=FAST_HASHER),
@@ -117,6 +152,33 @@ def test_the_season_counts_only_ones_own_days_of_skiing_in_it(
         "/me/ski-season", params={"from": "2026-10-01", "to": "2026-11-01"}, headers=me
     )
     assert before.json()["days"] == 0
+
+
+def _at(database: Database, key: str, resort_id: str) -> None:  # noqa: F811
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE runs SET ski_resort_id = %s WHERE key = %s", (resort_id, key)
+        )
+
+
+def test_the_season_says_where_the_days_were(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client, 1)
+    for n, day in enumerate((1, 2, 3)):
+        saved(client, me, KEYS[n], five_k(30, day=day, activity="skiing"))
+    _with_parts(database, KEYS[0], [LIFT, DESCENT])
+    _at(database, KEYS[0], "bbb2")
+    _at(database, KEYS[1], "aaa1")
+    _at(database, KEYS[2], "aaa1")
+    body = client.get("/me/ski-season", params=SEASON, headers=me).json()
+    assert body["days"] == 3
+    resorts = body["resorts"]
+    assert [r["id"] for r in resorts] == ["aaa1", "bbb2"]
+    assert [r["days"] for r in resorts] == [2, 1]
+    assert resorts[1]["vertical_m"] == 398.5
+    assert resorts[0]["name"] == "Test Valley, Testtal"
+    assert (round(resorts[0]["lat"], 2), round(resorts[0]["lon"], 2)) == (46.55, 11.75)
 
 
 def test_the_season_needs_an_account_and_sensible_days(

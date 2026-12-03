@@ -80,9 +80,11 @@ from shaperoute_api.accounts import (
     current_user,
     now_utc,
 )
+from shaperoute_api.answer_lines import short_line
 from shaperoute_api.best_routes import line_key
 from shaperoute_api.db import Database
 from shaperoute_api.flight_legs import ActivityFlightBody, flight_of
+from shaperoute_api.flight_takeoffs import FLIGHT, refresh_takeoff
 from shaperoute_api.game import after_run_saved, notify_unlocked
 from shaperoute_api.insights import Insights
 from shaperoute_api.personal_bests import keep_run_bests, run_bests
@@ -158,8 +160,13 @@ RunActivity = Literal[
     "ski_touring",
     "paragliding",
     "alpinism",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
     "gym",
     "stretching",
+    "yoga",
 ]
 # A day on the snow: recorded and shown, never planned by the engine. Its
 # speeds are no runner's nor rider's, so it gives no personal best. The
@@ -362,8 +369,11 @@ class RunPauseBody(TypedDict):
 
 # --- The post of a run (TASK-258, ADR-0222) ---
 
-# The numbers a post can show, in its order (the app's POST_RESULTS).
-PostResult = Literal["distance", "time", "pace"]
+# The numbers a post can show, in its order (the app's POST_RESULTS); the
+# climb since TASK-529 (ADR-0425), only on a run that has one. An app before
+# it reads a post with the climb and leaves it out: it filters on its own.
+PostResult = Literal["distance", "time", "pace", "climb"]
+MAX_POST_RESULTS = 4
 MAX_POST_EMOJI = 5
 MAX_POST_TITLE = 120
 
@@ -379,6 +389,75 @@ class PostEmojiBody(BaseModel):
     y: float = Field(ge=0, le=1, allow_inf_nan=False)
 
 
+# --- The numbers of a flight in its post (TASK-479 part F4a, ADR-0388 F) ---
+
+# The only activity whose post keeps them; any other run's post drops them.
+POST_FLIGHT_ACTIVITY = "paragliding"
+MAX_XC_POINTS = 10_000.0
+MAX_CLIMB_MPS = 20.0
+# The vario along the line, at even steps of distance: at most this many
+# values, each within ±MAX_VARIO_MPS, kept to a decimal.
+MAX_POST_VARIO = 120
+MAX_VARIO_MPS = 20.0
+
+XcKind = Literal["free", "flat", "fai"]
+VarioMps = Annotated[
+    float, Field(ge=-MAX_VARIO_MPS, le=MAX_VARIO_MPS, allow_inf_nan=False)
+]
+
+
+class PostXcBody(BaseModel):
+    """The flight's XC score as the pilot's phone worked it out
+    (apps/mobile/src/air/xcScore.ts): never an official score."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    points: float = Field(ge=0, le=MAX_XC_POINTS, allow_inf_nan=False)
+    kind: XcKind
+    closed: bool
+    """A triangle closed within 5 %; always false for free distance."""
+
+    @model_validator(mode="after")
+    def free_is_never_closed(self) -> PostXcBody:
+        if self.kind == "free" and self.closed:
+            raise ValueError("free distance is never closed")
+        self.points = round(self.points, 2)
+        return self
+
+
+class PostFlightNumbersBody(BaseModel):
+    """The numbers of a flight shown under its line in the Feed (TASK-479
+    part F4a, the user's choice 3 of part F): each null when the pilot's
+    phone has none. The server keeps them as sent, only for a flight, and
+    never works them out itself: packages/shared-types/fixtures/
+    run-post-request-flight.json."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    xc: PostXcBody | None
+    max_alt_m: float | None = Field(
+        ge=MIN_ALTITUDE_M, le=MAX_ALTITUDE_M, allow_inf_nan=False
+    )
+    """The highest point, from the GPS; kept to the metre."""
+    best_climb_mps: float | None = Field(ge=0, le=MAX_CLIMB_MPS, allow_inf_nan=False)
+    """The best thermal's average climb; kept to a decimal."""
+    vario: list[VarioMps] | None = Field(max_length=MAX_POST_VARIO)
+    """The vario along the flight at even steps of distance, from the first
+    point of the line to the last, for the colours of the line on the phone
+    of whoever looks; kept to a decimal. Null without heights."""
+
+    @model_validator(mode="after")
+    def rounded(self) -> PostFlightNumbersBody:
+        if self.max_alt_m is not None:
+            self.max_alt_m = float(round(self.max_alt_m))
+        if self.best_climb_mps is not None:
+            self.best_climb_mps = round(self.best_climb_mps, 1)
+        if self.vario is not None:
+            # + 0.0: a -0.0 is written as 0.0.
+            self.vario = [round(value, 1) + 0.0 for value in self.vario]
+        return self
+
+
 class RunPostRequestBody(BaseModel):
     """PUT /me/activities/{key}/post: the post as the app shared it, enough
     to make the same picture again from the run:
@@ -390,9 +469,13 @@ class RunPostRequestBody(BaseModel):
     title: str | None = Field(default=None, max_length=MAX_POST_TITLE)
     """What was written over the drawing: the run's title, or where it
     was and what it drew; null for a post without one."""
-    results: list[PostResult] = Field(default_factory=list, max_length=3)
+    results: list[PostResult] = Field(default_factory=list, max_length=MAX_POST_RESULTS)
     """The results shown, in the post's order."""
     emoji: list[PostEmojiBody] = Field(default_factory=list, max_length=MAX_POST_EMOJI)
+    flight_numbers: PostFlightNumbersBody | None = None
+    """A flight's numbers (TASK-479 part F4a): kept only for a flight, and
+    left out of the post kept and answered when null, so a post without
+    them is the same as before; an app before F4a never reads them."""
 
     @field_validator("results")
     @classmethod
@@ -400,6 +483,15 @@ class RunPostRequestBody(BaseModel):
         if len(set(results)) != len(results):
             raise ValueError("a result is shown once")
         return results
+
+    @model_serializer(mode="wrap")
+    def _without_flight_numbers(self, handler: SerializerFunctionWrapHandler):
+        # No return type, so the schema stays the post's own fields: with
+        # one it would be any object.
+        answer: dict[str, Any] = handler(self)
+        if answer.get("flight_numbers") is None:
+            answer.pop("flight_numbers", None)
+        return answer
 
 
 class RunPostBody(RunPostRequestBody):
@@ -664,16 +756,27 @@ def recorded(body: ActivityRequestBody, now: datetime) -> RecordedRun:
 
 # --- The runs in the database ---
 
-COLUMNS = (
+_FIELDS = (
     "id, key, started_at, place, shape, word, style, title, distance_m,"
     " duration_s, score, fidelity, route_similarity, walks, activity,"
-    " route_rotation_deg, source, climb_m,"
-    " ST_AsGeoJSON(route, 15) AS route,"
-    " ST_AsGeoJSON(ST_Force2D(track), 15) AS track"
+    " route_rotation_deg, source, climb_m"
 )
-# A run opened whole: its pauses and its post too, which the list does not
-# read.
-DETAIL_COLUMNS = COLUMNS + ", pauses, post"
+# A run in a list: as `route` and `track`, the previews PostgreSQL keeps of
+# them (migration 0088, TASK-501), the points `preview` would take of the
+# whole lines. A run of an hour has thousands of points, a page twenty runs.
+LISTED_COLUMNS = (
+    f"{_FIELDS},"
+    " ST_AsGeoJSON(route_preview, 15) AS route,"
+    " ST_AsGeoJSON(track_preview, 15) AS track"
+)
+# A run opened whole: both lines whole, and its pauses and its post too,
+# which the list does not read.
+DETAIL_COLUMNS = (
+    f"{_FIELDS},"
+    " ST_AsGeoJSON(route, 15) AS route,"
+    " ST_AsGeoJSON(ST_Force2D(track), 15) AS track,"
+    " pauses, post"
+)
 
 
 def _route_wkt(points: Sequence[LatLon]) -> str:
@@ -740,8 +843,9 @@ def _whole(row: DictRow) -> ActivityDetailBody:
     return ActivityDetailBody(
         **_fields(row),
         similarity=None if similarity is None else round(similarity, 4),
-        points=None if route is None else _line(route),
-        track=_line(row["track"]),
+        # Both lines whole, six decimals a coordinate (answer_lines).
+        points=None if route is None else short_line(_line(route)),
+        track=short_line(_line(row["track"])),
         walks=[(start, end) for start, end in row["walks"]],
         pauses=[_kept_pause(pause) for pause in row["pauses"]],
         post=_kept_post(row["post"]),
@@ -815,7 +919,7 @@ class Activities:
             values += _after(cursor)
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"SELECT {COLUMNS} FROM runs WHERE {where}"
+                f"SELECT {LISTED_COLUMNS} FROM runs WHERE {where}"
                 " ORDER BY started_at DESC, id DESC LIMIT %s",
                 (*values, limit + 1),
             ).fetchall()
@@ -830,10 +934,10 @@ class Activities:
             total=count["n"],
         )
 
-    def _row(self, user_id: int, key: str, columns: str = COLUMNS) -> DictRow | None:
+    def _row(self, user_id: int, key: str) -> DictRow | None:
         with self.database.connect() as conn:
             return conn.execute(
-                f"SELECT {columns} FROM runs WHERE user_id = %s AND key = %s",
+                f"SELECT {LISTED_COLUMNS} FROM runs WHERE user_id = %s AND key = %s",
                 (user_id, key),
             ).fetchone()
 
@@ -887,7 +991,7 @@ class Activities:
                 "SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,)
             ).fetchone()
             saved = conn.execute(
-                f"SELECT {COLUMNS} FROM runs WHERE user_id = %s AND key = %s",
+                f"SELECT {LISTED_COLUMNS} FROM runs WHERE user_id = %s AND key = %s",
                 (user_id, key),
             ).fetchone()
             if saved is not None:
@@ -906,7 +1010,7 @@ class Activities:
                 " VALUES (%s, %s, ST_GeomFromText(%s, 4326), %s, %s, %s, %s, %s,"
                 " ST_GeomFromText(%s, 4326), %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
                 " %s, %s, %s, %s)"
-                f" RETURNING {COLUMNS}",
+                f" RETURNING {LISTED_COLUMNS}",
                 (
                     user_id,
                     key,
@@ -936,6 +1040,10 @@ class Activities:
             assert row is not None
             # Its personal bests, of any run (TASK-368, ADR-0312).
             keep_run_bests(conn, row["id"], found)
+            # Where a flight leaves the ground, for the history of its
+            # takeoff (TASK-544, ADR-0430).
+            if body.activity == FLIGHT:
+                refresh_takeoff(conn, row["id"])
             # What the run is worth to the shape game, in the same
             # transaction (TASK-296, game.py). A run of another app is
             # worth nothing to it (TASK-312, ADR-0272).
@@ -961,13 +1069,22 @@ class Activities:
         self, user_id: int, key: str, body: RunPostRequestBody
     ) -> RunPostBody | None:
         """The post of the run, as shared now (TASK-258): written whole,
-        over the one before. None for a run the account does not have."""
+        over the one before. None for a run the account does not have. A
+        flight's numbers (TASK-479 part F4a) are kept only for a flight."""
         post = RunPostBody(**body.model_dump(), shared_at=self.now())
+        kept = post.model_dump(mode="json")
+        without_numbers = {k: v for k, v in kept.items() if k != "flight_numbers"}
         with self.database.connect() as conn:
             row = conn.execute(
-                "UPDATE runs SET post = %s WHERE user_id = %s AND key = %s"
-                " RETURNING post",
-                (Jsonb(post.model_dump(mode="json")), user_id, key),
+                "UPDATE runs SET post = CASE WHEN activity = %s THEN %s ELSE %s END"
+                " WHERE user_id = %s AND key = %s RETURNING post",
+                (
+                    POST_FLIGHT_ACTIVITY,
+                    Jsonb(kept),
+                    Jsonb(without_numbers),
+                    user_id,
+                    key,
+                ),
             ).fetchone()
         return None if row is None else _kept_post(row["post"])
 

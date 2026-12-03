@@ -68,10 +68,14 @@ from shaperoute_api.strava_client import (
 
 log = logging.getLogger(__name__)
 
-# The line under the name: what Sgrava did with the run (the user's choice,
-# 2026-10-02): a route it drew, or only the recording.
-DRAWN = "Drawn with MuW"
-RECORDED = "Recorded with MuW"
+# The line under the name: what MuW did with the run (the user's choice,
+# 2026-10-02): a route it drew, or only the recording. Then where MuW is
+# (TASK-547): Strava takes no picture or logo from another app, so the
+# address in the text is the only way back from an activity to MuW. Written
+# whole, with its scheme: Strava makes a link only of that.
+SITE = "https://getmuw.app"
+DRAWN = f"Drawn with MuW · {SITE}"
+RECORDED = f"Recorded with MuW · {SITE}"
 # A name typed in the app longer than this is cut, not refused: the run
 # still goes.
 MAX_NAME = 100
@@ -135,10 +139,10 @@ class StravaSendBody(BaseModel):
     """POST /me/activities/{key}/strava, optional: fixtures/strava-send.json."""
 
     name: str | None = None
-    """The name typed before «Save»; empty or null: Sgrava's own."""
+    """The name typed before «Save»; empty or null: MuW's own."""
     description: str | None = None
     """«How did it go?», typed before «Save» (TASK-208); empty or null: the
-    drawing's, if the run has one. Above Sgrava's own line."""
+    drawing's, if the run has one. Above MuW's own line."""
     post: str | None = None
     """The text of the run's post (TASK-231): its emoji and results, above
     the runner's words. On a run already on Strava it changes the text
@@ -245,10 +249,10 @@ def strava_description(
     described: str | None, drawn: bool, post: str | None = None
 ) -> str:
     """What Strava shows under the name: the post's emoji and results
-    (TASK-231), the runner's words, then a line on what Sgrava did with the
-    run, a route it drew or only the recording."""
-    sgrava = DRAWN if drawn else RECORDED
-    return "\n\n".join(part for part in (post, described, sgrava) if part is not None)
+    (TASK-231), the runner's words, then a line on what MuW did with the
+    run, a route it drew or only the recording, and its address."""
+    signed = DRAWN if drawn else RECORDED
+    return "\n\n".join(part for part in (post, described, signed) if part is not None)
 
 
 def _activity(status: str | None, activity_id: int | None) -> StravaActivityBody:
@@ -266,7 +270,7 @@ def _activity(status: str | None, activity_id: int | None) -> StravaActivityBody
 def disconnect(database: Database, strava: Strava | None, user_id: int) -> None:
     """No token of the account stays here, whatever Strava answers; then
     Strava is told. If it does not listen, the tokens are gone all the same
-    and the athlete can remove Sgrava from Strava's settings."""
+    and the athlete can remove MuW from Strava's settings."""
     with database.connect() as conn:
         conn.execute("DELETE FROM strava_states WHERE user_id = %s", (user_id,))
         row = conn.execute(
@@ -445,7 +449,7 @@ class StravaRuns:
     def _access_token(self, user_id: int, renew: bool = False) -> str:
         """A token Strava takes now, renewed if it expired. 409 when the
         account has no athlete, or Strava no longer takes its refresh token
-        (the athlete removed Sgrava there): then the athlete is forgotten."""
+        (the athlete removed MuW there): then the athlete is forgotten."""
         with self.database.connect() as conn:
             # One renewal at a time: each may change the refresh token.
             row = conn.execute(
@@ -773,7 +777,7 @@ def strava_routes() -> APIRouter:
         response: Response,
         runs: Annotated[StravaRuns, Depends(strava_of)],
         user: Annotated[UserBody, Depends(current_user)],
-        # No body, as before the name could be typed: Sgrava's own name.
+        # No body, as before the name could be typed: MuW's own name.
         body: StravaSendBody | None = None,
     ) -> StravaActivityBody:
         activity = (

@@ -5,6 +5,8 @@ import type { ElevationPoint, RunSplit, RunStats } from "../api/runStats";
 import { t } from "../i18n";
 import { CLIMB_STEP_M } from "../navigation/runMetrics";
 import { findProfile } from "../sports";
+import { temperatureLabel } from "../ski/ResortWeather";
+import { type WeatherKey, weatherKeyOf } from "../sportSigns/WeatherIcon";
 import { postMetrics } from "../sports/postMetrics";
 import {
   METRES_PER_FOOT,
@@ -15,6 +17,8 @@ import {
 } from "../units/format";
 import { speedIn, speedUnit } from "../units/runFormat";
 import { appUnits, type Units } from "../units/units";
+import { inKnots, inNauticalMiles } from "../water/waterSport";
+import { averageKnotsLabel, nauticalMilesLabel } from "../water/waterUnits";
 import type { ShownPost } from "./feedPosts";
 import { gymPostEnergy, postEnergy } from "./postEnergy";
 
@@ -65,7 +69,20 @@ export type PostSection =
       /** What VoiceOver says of the chart. */
       label: string;
     }
-  | { kind: "heart"; title: string; rows: PostRow[] };
+  | { kind: "heart"; title: string; rows: PostRow[] }
+  | {
+      kind: "weather";
+      title: string;
+      /** MET Norway's symbol as a line sign ("cloud-sun", TASK-510; an emoji
+       * until then); null for one the app has no sign for. */
+      sign: WeatherKey | null;
+      /** "14°", in Fahrenheit with miles. */
+      temperature: string;
+      /** "Wind 12 km/h"; null when MET Norway gave none. */
+      wind: string | null;
+      /** What VoiceOver says of the card. */
+      label: string;
+    };
 
 /** The lowest column still shows: a flat profile is not an empty card. */
 export const MIN_COLUMN = 0.06;
@@ -173,7 +190,10 @@ export function summaryRows(
   const ms = seconds * 1000;
   const rate =
     metrics.rate === "speed"
-      ? speedLabel(metres, ms, units)
+      ? // In knots under sail, on a windsurf, with a kite (TASK-533 part B).
+        inKnots(post.drawing.activity)
+        ? averageKnotsLabel(metres, ms)
+        : speedLabel(metres, ms, units)
       : metrics.rate === "pace"
         ? // On the water its own pace, per 500 m or 100 m; a kilometre's
           // or a mile's otherwise.
@@ -196,7 +216,13 @@ export function summaryRows(
   const split = stats?.flight_split ?? null;
   const rows: (PostRow | null)[] = [
     metrics.distance && metres > 0
-      ? { label: t("Distance"), value: runDistanceLabel(metres, units) }
+      ? {
+          label: t("Distance"),
+          // A boat's in nautical miles.
+          value: inNauticalMiles(post.drawing.activity)
+            ? nauticalMilesLabel(metres)
+            : runDistanceLabel(metres, units),
+        }
       : null,
     seconds > 0 ? { label: t("Time"), value: clockLabel(seconds) } : null,
     split === null
@@ -320,9 +346,38 @@ export function heartSection(stats: RunStats | null): PostSection | null {
   };
 }
 
+/** The weather of the hour of the end (TASK-410 part E, from MET Norway):
+ * the sky, the temperature, the wind. Null without one: a run saved late,
+ * imported, on the snow, or before part E. */
+export function weatherSection(
+  stats: RunStats | null,
+  units: Units = appUnits(),
+): PostSection | null {
+  const weather = stats?.weather ?? null;
+  if (weather === null) {
+    return null;
+  }
+  const temperature = temperatureLabel(weather.temperature_c, units);
+  const speed =
+    weather.wind_ms === null
+      ? null
+      : `${Math.round(speedIn(weather.wind_ms, 1000, units))} ${speedUnit(units)}`;
+  return {
+    kind: "weather",
+    title: t("Weather"),
+    sign: weatherKeyOf(weather.symbol),
+    temperature,
+    wind: speed === null ? null : `${t("Wind")} ${speed}`,
+    label:
+      speed === null
+        ? `${t("Weather")}: ${temperature}`
+        : t("Weather: {temperature}, wind {speed}", { temperature, speed }),
+  };
+}
+
 /**
- * The cards of the page of `post`, in order: summary, splits, elevation,
- * heart rate. A card with nothing to show is not in the list: an old post,
+ * The cards of the page of `post`, in order: summary, weather, splits,
+ * elevation, heart rate. A card with nothing to show is not in the list: an old post,
  * without `stats`, has its summary only.
  */
 export function postSections(
@@ -338,6 +393,7 @@ export function postSections(
   };
   const sections = [
     summary.rows.length > 0 ? summary : null,
+    weatherSection(stats, units),
     splitsSection(post, stats, units),
     elevationSection(post, stats, units),
     heartSection(stats),

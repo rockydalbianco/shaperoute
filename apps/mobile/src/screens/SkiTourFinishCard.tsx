@@ -2,6 +2,7 @@ import type { RecordActivity } from "@shaperoute/shared-types";
 import { useMemo } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { EndHero, EndSquare, endColourOf } from "../activities/EndHero";
 import {
   type Changeover,
   type MountainPhase,
@@ -11,6 +12,7 @@ import {
 import { useSkinChanges } from "../activities/skinChanges";
 import { t } from "../i18n";
 import type { FreeRun } from "../navigation/freeRun";
+import { durationMs } from "../navigation/trackRecorder";
 import { durationText } from "../route/runTime";
 import { postOfTrack } from "../share/postRun";
 import { SharePostButton } from "../share/SharePost";
@@ -23,9 +25,11 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { Cascade } from "../ui/Cascade";
 import { Hairline } from "../ui/Hairline";
 import { runDistanceLabel } from "../units/format";
 import { NO_NUMBER, Tile, useRunNumbers } from "./RunPanel";
+import { percentOf, shareOf } from "./SnowFinishCard";
 
 /**
  * The end of a ski tour (TASK-415 part B, ADR-0344; the metrics are the
@@ -33,7 +37,10 @@ import { NO_NUMBER, Tile, useRunNumbers } from "./RunPanel";
  * metres down, the time up and down, the VAM of the climbs, the highest
  * point, the kilometres and the time; then the phases one after the other,
  * each with when it began and how long it took, the changeovers between
- * them, and the VAM of each climb.
+ * them, and the VAM of each climb. In the ice blue of the snow (TASK-523
+ * part G2, ADR-0417): the metres in its hero card with the ring of the time
+ * up in the time of the tour, the numbers under a veil of it, the phases in
+ * one card, each climb with its sign in a square of the colour.
  */
 
 /** A row of «Phases»: a phase, or a changeover between two. */
@@ -89,66 +96,104 @@ export function SkiTourFinishCard({ run, activity, onResume, onDone }: Props) {
   const byHand = useSkinChanges(track.fixes[0]?.timeMs ?? null);
   const tour = useMemo(() => mountainTour(track, byHand), [track, byHand]);
   const climbed = metresOf(tour?.climbM ?? null);
+  // The snow's ice blue (TASK-523 part G2).
+  const colour = endColourOf(activity) ?? color.sport.snow;
+  // The time climbing, of the time of the tour (the user's «Anche altri
+  // anelli», 2026-12-02): the «Time» of the tiles.
+  const totalMs = durationMs(track);
+  const up = tour === null || totalMs <= 0 ? null : shareOf(tour.climbMs, totalMs);
   return (
     <View style={styles.finish}>
-      <View
-        accessible
-        accessibilityLabel={t("Climbed: {metres} m", { metres: climbed })}
-      >
-        <Text style={styles.total}>
-          {climbed}
-          <Text style={styles.unit}> m</Text>
-        </Text>
-        <Text style={styles.caption}>{t("Elev. gain")}</Text>
-      </View>
+      <Cascade index={0}>
+        <EndHero
+          colour={colour}
+          activity={activity}
+          count={Math.max(0, Math.round(tour?.climbM ?? 0))}
+          format={(value) => (tour === null ? NO_NUMBER : String(value))}
+          unit="m"
+          label={t("Climbed: {metres} m", { metres: climbed })}
+          under={t("Elev. gain")}
+          ring={
+            up === null
+              ? undefined
+              : {
+                  share: up,
+                  value: Math.round(up * 100),
+                  format: (value) => `${value}%`,
+                  word: t("Time up"),
+                  // As the tiles say theirs: «Time up: 76%».
+                  label: `${t("Time up")}: ${percentOf(up)}`,
+                }
+          }
+          testID="ski-tour-hero"
+        />
+      </Cascade>
       {/* Two to a row: the labels are long in Italian and German. */}
-      <View style={styles.grid}>
+      <Cascade index={1} style={styles.grid}>
         <View style={styles.tiles}>
           <Tile
+            veil={colour}
             label={t("Elev. loss")}
             value={metresOf(tour?.lossM ?? null)}
             unit="m"
           />
           <Tile
+            veil={colour}
             label={t("Avg VAM")}
             value={metresOf(tour?.vamMph ?? null)}
             unit="m/h"
           />
         </View>
         <View style={styles.tiles}>
-          <Tile label={t("Time up")} value={timeOf(tour?.climbMs ?? null)} />
-          <Tile label={t("Time down")} value={timeOf(tour?.descentMs ?? null)} />
+          <Tile
+            veil={colour}
+            label={t("Time up")}
+            value={timeOf(tour?.climbMs ?? null)}
+          />
+          <Tile
+            veil={colour}
+            label={t("Time down")}
+            value={timeOf(tour?.descentMs ?? null)}
+          />
         </View>
         <View style={styles.tiles}>
           <Tile
+            veil={colour}
             label={t("Max altitude")}
             value={metresOf(tour?.topM ?? null)}
             unit="m"
           />
           <Tile
+            veil={colour}
             label={t("Total")}
             value={runDistanceLabel(track.distanceM, numbers.units)}
           />
         </View>
         <View style={styles.tiles}>
-          <Tile label={t("Time")} value={numbers.time} />
+          <Tile veil={colour} label={t("Time")} value={numbers.time} />
           {numbers.energy !== null && (
-            <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
+            <Tile
+              veil={colour}
+              label={t("Calories")}
+              value={numbers.energy}
+              unit="kcal"
+              energy
+            />
           )}
         </View>
-      </View>
+      </Cascade>
       {tour === null ? (
         <Text style={styles.note}>
           {t("No heights from the phone: no phases for this tour.")}
         </Text>
       ) : (
         tour.phases.length > 0 && (
-          <View style={styles.phases}>
+          <Cascade index={2} style={styles.phases}>
             <Text style={styles.heading}>{t("Phases")}</Text>
             <ScrollView style={styles.scroll}>
-              <PhaseList tour={tour} />
+              <PhaseList tour={tour} colour={colour} />
             </ScrollView>
-          </View>
+          </Cascade>
         )
       )}
       <View style={styles.buttons}>
@@ -173,8 +218,10 @@ export function SkiTourFinishCard({ run, activity, onResume, onDone }: Props) {
   );
 }
 
-/** «Phases»: each phase and each changeover on a line of its own. */
-export function PhaseList({ tour }: { tour: MountainTour }) {
+/** «Phases»: each phase and each changeover on a line of its own, in one
+ * card; with `colour` (TASK-523 part G2) the climbs have their sign in a
+ * square of it, the rest in a neutral one. */
+export function PhaseList({ tour, colour }: { tour: MountainTour; colour?: string }) {
   return (
     <View style={styles.list} testID="ski-tour-phases">
       {phaseRows(tour).map((row, at) => {
@@ -192,6 +239,7 @@ export function PhaseList({ tour }: { tour: MountainTour }) {
           row.kind === "phase"
             ? `${row.phase.kind}-${row.phase.n}`
             : `change-${row.change.atMs}`;
+        const climb = row.kind === "phase" && row.phase.kind === "climb";
         return (
           <View key={key}>
             {at > 0 && <Hairline />}
@@ -205,12 +253,22 @@ export function PhaseList({ tour }: { tour: MountainTour }) {
               })}
               testID={`ski-tour-${key}`}
             >
-              <Text style={styles.clock}>{time}</Text>
+              {colour === undefined ? (
+                <Text style={styles.clock}>{time}</Text>
+              ) : (
+                <EndSquare
+                  colour={climb ? colour : undefined}
+                  activity={row.kind === "phase" && !climb ? "skiing" : "ski_touring"}
+                  testID={`ski-tour-${key}-square`}
+                />
+              )}
               <View style={styles.words}>
                 <Text style={row.kind === "phase" ? styles.name : styles.change}>
                   {title}
                 </Text>
-                <Text style={styles.detail}>{duration}</Text>
+                <Text style={styles.detail}>
+                  {colour === undefined ? duration : `${time} · ${duration}`}
+                </Text>
               </View>
               {row.kind === "phase" && (
                 <View style={styles.numbers}>
@@ -235,19 +293,6 @@ export function PhaseList({ tour }: { tour: MountainTour }) {
 const styles = StyleSheet.create({
   finish: {
     gap: space.md,
-  },
-  total: {
-    color: color.text,
-    fontSize: fontSize.display,
-    fontWeight: fontWeight.bold,
-  },
-  unit: {
-    fontSize: fontSize.title,
-    fontWeight: fontWeight.semibold,
-  },
-  caption: {
-    color: color.textMuted,
-    fontSize: fontSize.small,
   },
   grid: {
     gap: space.sm,

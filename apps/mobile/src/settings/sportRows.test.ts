@@ -25,6 +25,11 @@ it("shows the rows of before, in their order", () => {
     { id: "wheelchair", emoji: "♿", name: "Wheelchair & stroller", ready: true },
     { id: "paddle", emoji: "🛶", name: "Paddle", ready: true },
     { id: "swim", emoji: "🏊", name: "Swim", ready: true },
+    // The four water sports (TASK-533 part B), «Soon» until turned on.
+    { id: "sail", emoji: "⛵", name: "Sailing", ready: false, recordOnly: true },
+    { id: "windsurf", emoji: "🌬️", name: "Windsurf", ready: false, recordOnly: true },
+    { id: "kitesurf", emoji: "🪁", name: "Kitesurf", ready: false, recordOnly: true },
+    { id: "surf", emoji: "🏄", name: "Surf", ready: false, recordOnly: true },
     { id: "ski", emoji: "⛷️", name: "Ski", ready: true, recordOnly: true },
     {
       id: "xc_ski",
@@ -56,11 +61,24 @@ it("shows the rows of before, in their order", () => {
     },
     // A stretching session (TASK-475 part B), on since part C.
     { id: "stretch", emoji: "🧘", name: "Stretching", ready: true },
+    // A yoga session (TASK-531 part B2), on since part B4, the lotus its
+    // emoji (the user's choice).
+    { id: "yoga", emoji: "🪷", name: "Yoga", ready: true },
   ]);
   // Only the rows that say it carry «Record only».
   expect(
     ALL_SPORTS.filter((option) => "recordOnly" in option).map((o) => o.id),
-  ).toEqual(["ski", "xc_ski", "skimo", "alpinism", "paragliding"]);
+  ).toEqual([
+    "sail",
+    "windsurf",
+    "kitesurf",
+    "surf",
+    "ski",
+    "xc_ski",
+    "skimo",
+    "alpinism",
+    "paragliding",
+  ]);
 });
 
 it("asks and saves the activities of before", () => {
@@ -76,6 +94,11 @@ it("asks and saves the activities of before", () => {
     "wheelchair",
     "paddling",
     "swimming",
+    // The water sports ask no route (TASK-533): a run, never shown.
+    "running",
+    "running",
+    "running",
+    "running",
     "running",
     "running",
     "running",
@@ -84,6 +107,8 @@ it("asks and saves the activities of before", () => {
     "running",
     "running",
     // A stretching session asks no route: a run, never shown (TASK-475).
+    "running",
+    // Nor does a yoga session (TASK-531).
     "running",
   ]);
   expect(every.map(runActivityOf)).toEqual([
@@ -97,6 +122,10 @@ it("asks and saves the activities of before", () => {
     "wheelchair",
     "paddling",
     "swimming",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
     "skiing",
     "xc_skiing",
     "ski_touring",
@@ -106,6 +135,8 @@ it("asks and saves the activities of before", () => {
     "paragliding",
     // Saved as a stretching session, without a track (TASK-475).
     "stretching",
+    // And as a yoga session (TASK-531).
+    "yoga",
   ]);
   for (const sport of every) {
     expect(ACTIVITIES).toContain(activityOf(sport));

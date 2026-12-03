@@ -19,6 +19,7 @@ import { CoachPage } from "../coach/CoachPage";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { useLanguage } from "../i18n/useLanguage";
+import { SportIcon } from "../sportSigns/SportIcon";
 import {
   color,
   font,
@@ -36,8 +37,8 @@ import { adapts, markOf, withAdapt } from "./adapt";
 import { isoDay, useGymPlans } from "./plans";
 import { PlanTable } from "./PlanTable";
 import { cycleWeekOf, sessionsOfWeek } from "./program";
-import { gymIndex, isRunDay, sessionLetter } from "./proposal";
-import { SPORT_BADGES } from "./SportsDoor";
+import { dayLetter, isRunDay } from "./proposal";
+import { MARK_OF, sportOfSession } from "./SportsDoor";
 import { doneOfWeek, useWeekDone, type WeekDone } from "./weekDone";
 
 /** At most this many plans an account keeps (gym_plans.py). */
@@ -297,14 +298,17 @@ function ProgramCard({
   const thisWeek = done === null ? null : doneOfWeek(program, plan.name, done, today);
   // ↑ = ↓ under the days the answers moved (TASK-488, the mockup H3).
   const marked = sessions.some((one) => markOf(program, one.day) !== null);
-  // A, B, C… for the gym's days, the run's mark for a run day (TASK-433 C;
-  // the sports' menu mark since TASK-506 D, «RUN» before).
+  // A, B, C… for the gym's days, A and B for the bodyweight ones, as the
+  // guide writes them (`dayLetter`); a run or an outing day has its sport's
+  // line sign, null in the map (TASK-510; the run's emoji since TASK-506 D,
+  // «RUN» before, and outing and bodyweight days fell into the gym's
+  // letters as «@», one before «A»).
   const letters = new Map(
     program.sessions.map((session) => [
       session.day,
-      isRunDay(session)
-        ? SPORT_BADGES.run
-        : sessionLetter(gymIndex(program.sessions, session.day)),
+      isRunDay(session) || session.outing !== undefined
+        ? null
+        : dayLetter(program.sessions, session.day),
     ]),
   );
   return (
@@ -374,15 +378,27 @@ function ProgramCard({
                   ]}
                   accessibilityLabel={`${t(day)}: ${session.name}`}
                 >
-                  <Text
-                    style={[
-                      styles.dayLetter,
-                      session.run !== undefined && styles.dayLetterRun,
-                      number < todayDay && where !== null && styles.dayLetterPast,
-                    ]}
-                  >
-                    {letters.get(number) ?? "•"}
-                  </Text>
+                  {letters.get(number) === null ? (
+                    <SportIcon
+                      activity={MARK_OF[sportOfSession(session)]}
+                      size={fontSize.small}
+                      tint={
+                        number < todayDay && where !== null
+                          ? color.onAccent
+                          : color.runDay
+                      }
+                    />
+                  ) : (
+                    <Text
+                      style={[
+                        styles.dayLetter,
+                        session.run !== undefined && styles.dayLetterRun,
+                        number < todayDay && where !== null && styles.dayLetterPast,
+                      ]}
+                    >
+                      {letters.get(number) ?? "•"}
+                    </Text>
+                  )}
                 </View>
               ) : (
                 <View style={styles.dayEmpty} />

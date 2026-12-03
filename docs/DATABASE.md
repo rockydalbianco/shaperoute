@@ -39,7 +39,7 @@ partenza: ogni task lo crea con la sua migrazione e aggiorna questo file.
 | `favorites` | percorso tenuto fra i preferiti: utente, chiave fatta dall'app sulla linea (unica per utente), città, forma o parola e stile, titolo, distanza chiesta e sulle strade, somiglianza, **linea intera**, data; i tratti a piedi di una parola con la penna alzata (TASK-199); i tratti con la bici a mano (TASK-206) | TASK-171, TASK-199, TASK-206 |
 | `runs` | corsa salvata: utente, chiave fatta dall'app, percorso pianificato, cosa disegna, traccia (`LineStringM`, M = secondi dall'inizio), pause, inizio, distanza, durata, punteggio, fedeltà, luogo (TASK-172); i tratti a piedi del percorso di una parola con la penna alzata (TASK-199); l'attività, a piedi, in bici o in canoa (TASK-208); il post condiviso, emoji e risultati, mai l'immagine (TASK-258); i metri saliti (TASK-324) | TASK-172, TASK-199, TASK-208, TASK-258, TASK-324 |
 | `drawings` | il disegno di una corsa: **traccia intera senza orari** (tagliata di 200 m all'inizio e alla fine fino ad ADR-0330), titolo dato dall'utente (TASK-117); chi lo vede (tutti, chi segue, solo io) e la descrizione (TASK-208) | TASK-117, TASK-208 |
-| `drawing_photos` | fino a 3 foto di un disegno oltre alla mappa: posto 1–3, JPEG al più 1080 px di lato, senza EXIF | TASK-208 |
+| `drawing_photos` | fino a 3 foto di un disegno oltre alla mappa: posto 1–3, JPEG al più 1080 px di lato, senza EXIF, e la sua miniatura (lato corto 360 px, TASK-503) | TASK-208 |
 | `drawing_tags` | gli iscritti taggati in un disegno, in ordine, al più 10 | TASK-208 |
 | `reactions` | disegno, chi reagisce (coppia unica: una a testa), quale delle sei, data | TASK-119 |
 | `comments` | disegno, autore, testo (1–500), data; il commento sotto cui sta una risposta e chi nomina (TASK-454) | TASK-120, TASK-454 |
@@ -1107,6 +1107,26 @@ Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
   prima cambia, nessun backfill. Test in `test_ski_resorts_api.py` e
   `test_resort_import.py`.
 
+Migrazione `0099_resort_search_icons.sql` (TASK-549 parte C, ADR-0433,
+`API.md` «Ski resorts»; il numero è del Coordinatore):
+
+- **`ski_resorts.name_folded`** (testo, al più 240, `''` di partenza): il
+  nome come lo legge la ricerca, senza accenti, minuscolo, i segni come
+  spazi («Val d'Isère» → «val d isere»). Lo scrive l'import; finché non si
+  rifà, è `''` e la ricerca legge `name` come prima.
+- **L'icona del sito della stazione**: `icon` (`bytea`, 1–65.536 byte),
+  `icon_type` (`image/png`, `image/jpeg` o `image/x-icon`; c'è se e solo
+  se c'è `icon`), `icon_at` (l'ultima volta che il comando ha provato,
+  trovata o no) e `icon_off` (tolta per quella stazione, `false` di
+  partenza).
+- **Chi le scrive:** `name_folded` l'import; `icon`, `icon_type` e
+  `icon_at` solo il comando a mano `python -m shaperoute_api.resort_icons`,
+  mai l'API; `icon_off` lo stesso comando con `--off` / `--on`. L'import
+  non tocca le icone né `icon_off`.
+- **Nessun dato degli utenti**: le stesse righe per tutti. Nessuna riga di
+  prima cambia, nessun backfill. Test in `test_ski_resorts_api.py`,
+  `test_resort_import.py` e `test_resort_icons.py`.
+
 Migrazione `0056_ski_days.sql` (TASK-406 parte D1, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore, il primo libero al merge):
 
@@ -1515,6 +1535,153 @@ TASK-493). **I gruppi per uscire insieme**:
   (`groups.before_account_delete`).
 - **`reports.kind`** con `group`. Nessuna riga di prima cambia, nessun
   backfill. Test in `test_groups.py`.
+
+Migrazione `0088_run_previews.sql` (TASK-501 parte A, ADR-0249; numero
+del Coordinatore). **Le anteprime di una corsa**, come quella dei disegni
+della 0022:
+
+- **`runs.track_preview`** e **`runs.route_preview`**: colonne generate
+  (`GENERATED ALWAYS AS … STORED`, `geometry(LineString, 4326)`) dalla
+  funzione `drawing_preview` della 0022, la prima sulla traccia senza gli
+  orari (`ST_Force2D(track)`), la seconda sul percorso pianificato. Al più
+  64 punti scelti per indice come `recommended.preview`, primo e ultimo
+  compresi; `NULL` senza traccia (un allenamento in palestra) e senza
+  percorso. PostgreSQL le rifà a ogni scrittura della linea: nessun codice
+  le scrive.
+- **`GET /me/activities` e la risposta di un salvataggio leggono solo
+  quelle** (`activities.LISTED_COLUMNS`); la corsa aperta
+  (`GET /me/activities/{id}`) legge le linee intere come prima
+  (`DETAIL_COLUMNS`). Le anteprime in risposta sono le stesse di prima,
+  punto per punto (`test_activity_previews.py`).
+- **La migrazione riscrive `runs`** una volta, per le corse già salvate,
+  tenendo la tabella chiusa finché dura: i tempi misurati stanno in
+  `tasks/TASK-501.md`.
+
+Migrazione `0089_gym_stretch.sql` (TASK-466 parte C1, «ADR-0378, aggiunta
+C ed E», `API.md` «Gym»; numero del Coordinatore). **Lo stretching fatto
+alla fine di un allenamento in palestra** resta dentro l'allenamento (la
+scelta dell'utente, «Dentro l'allenamento»), non è una corsa a sé:
+
+- **`gym_stretches`**: al più una riga per allenamento, chiave la sua
+  corsa (`run_id` su `gym_sessions`, `ON DELETE CASCADE`): `routine` (la
+  chiave sul telefono, `^[A-Za-z0-9_]{1,40}$`), `minutes` (da 1 a 60),
+  `duration_s` (da 1 a 14400, i secondi senza le pause) ed `exercises`
+  (da 0 a 100), come `stretch_sessions` della 0079 più la durata.
+- Un allenamento senza stretching non ha righe; nessuna riga di prima
+  cambia, nessun backfill. Test in `test_gym_stretch.py`.
+
+Migrazione `0090_group_outings.sql` (TASK-495 parte C1, ADR-0402
+precisazione C, `GRUPPI.md` §6 e §12; numero del Coordinatore). **Le
+uscite di un gruppo** sono righe di `group_runs`:
+
+- **`group_id`** (facoltativo, `ON DELETE CASCADE` su `groups`: un gruppo
+  cancellato porta via le sue uscite) e **`destination`** (1–80 o `NULL`,
+  la meta scritta di un'uscita senza percorso). Indice su
+  `(group_id, starts_at)` per la pagina del gruppo.
+- **`visibility`** prende `group` (solo i membri): senza gruppo resta
+  `everyone` o `followers`, con un gruppo è `group` o `everyone`
+  (`group_runs_visibility_check` rifatto).
+- **Un'uscita senza percorso**: `line`, `distance_m`, `route_m` e
+  `similarity` diventano facoltativi; `group_runs_route_check` vuole o un
+  percorso con le sue misure e senza `destination`, o nessuna linea, un
+  gruppo e una `destination`. `start` resta: il primo punto della linea
+  o il ritrovo scelto sulla mappa.
+- **`group_runs_activity_check`** è riletto e allargato come fanno 0055,
+  0068 e 0071, col suo nome, agli sport registrati all'aperto (tutti i
+  `runs.activity` tranne palestra e stretching): la migrazione del
+  prossimo sport lo allarga allo stesso modo. Le attività di un percorso
+  le controlla l'API, come per un Preferito.
+- Nessuna riga di prima cambia, nessun backfill. Test in
+  `test_group_outings.py`.
+
+Migrazione `0091_approve_followers.sql` (TASK-459 parte A, ADR-0370,
+`API.md` «Follow»; numero del Coordinatore):
+
+- `users.approve_followers` (`boolean NOT NULL DEFAULT false`): «Approve
+  followers». Falso: chi chiede di seguire segue subito (`follows`
+  scritta `accepted`); vero: la richiesta aspetta il sì, come da TASK-211.
+  Spento all'inizio, ma la migrazione lo **accende per gli account che
+  hanno almeno un disegno `followers`** (scelta dell'utente del
+  2026-11-28): quei disegni non si aprono a chi chiede senza una scelta
+  del proprietario.
+- Le richieste in attesa verso un account lasciato aperto **non le tocca
+  la migrazione**: le accetta `python -m shaperoute_api.accepted_after_0091`
+  subito dopo, nel passo del server, che avvisa chi aveva chiesto
+  (`follow_accepted`, push e campanella). `--count` le conta soltanto.
+  Rifatto, non trova più niente.
+- `email_notices` prende il tipo `new_follower`:
+  `email_notices_kind_check` ed `email_notices_check` (senza disegno per i
+  tre tipi dei follow) rifatti coi loro nomi. Test in
+  `test_approve_followers.py` e `test_follows.py`.
+
+Migrazione `0092_track_photos.sql` (TASK-525 parte A, ADR-0422, `API.md`
+«Track photos»; numero del Coordinatore):
+
+- `users.track_photos` (`boolean NOT NULL DEFAULT true`): «Photos of my
+  activities». Acceso all'inizio anche per gli account di prima (scelta
+  dell'utente del 2026-11-29, detta nella privacy). Finché è vero, chi vede
+  un disegno dell'account con una linea («Everyone» o «Followers») può
+  farne una foto con la linea, il nome, la distanza e il tempo
+  (`track_photos.py`); falso, l'app non la offre a nessun altro. La foto si
+  fa sul telefono: **nessuna tabella e nessun dato della foto** sul
+  server. La condizione si chiede a ogni richiesta
+  (`drawings.TRACK_PHOTO_SQL`). `ADD COLUMN` con un default costante: solo
+  il catalogo, nessuna riga riscritta. Test in `test_track_photos.py`.
+
+Migrazione `0093_drawing_photo_thumbs.sql` (TASK-503 parte A, `API.md`
+«Drawings»; numero del Coordinatore):
+
+- `drawing_photos.thumb` (`bytea`, vuota): la foto col lato corto di
+  360 px, per le celle delle griglie (`?size=thumb`). La scrive
+  `drawing_photos.store_photo` insieme alla foto; per le foto di prima la
+  fa `DrawingPhotos.seen` la prima volta che è chiesta, una per richiesta
+  e al più due insieme, e la tiene solo se la foto è ancora quella
+  (`updated_at` uguale). Nessuno script di recupero. `ADD COLUMN` senza
+  default: solo il catalogo, nessuna riga riscritta. Test in
+  `test_drawing_photos.py`.
+
+Migrazione `0095_water_sports.sql` (TASK-533 parte A, ADR-0428; numero del
+Coordinatore). **Gli sport d'acqua**:
+
+- `runs_activity_check` prende anche `'sailing'`, `'windsurfing'`,
+  `'kitesurfing'` e `'surfing'`: un'uscita in vela, in windsurf, in
+  kitesurf o in surf si salva come corsa, registrata senza percorso e con
+  la sua traccia, come l'alpinismo (`0076`). `runs_track_check` resta
+  com'è: la traccia c'è sempre.
+- `group_runs_activity_check` prende gli stessi quattro nomi: un'uscita di
+  gruppo senza percorso è di qualunque sport registrato all'aperto
+  (`0090`, `group_runs.OUTING_SPORTS`), e la `0090` chiede alla migrazione
+  di ogni sport nuovo di allargarlo.
+- La migrazione rilegge i due vincoli che trova e li riscrive coi nomi in
+  più, in fondo. `favorites` e `run_bests` no: nessun percorso da rifare,
+  nessun record personale sul server.
+- Il server li ha prima del contratto (`shared-types`): nessuna app li
+  legge finché la parte B non porta contratto e profili insieme.
+- Nessuna riga cambia e nessuna tabella è riscritta: PostgreSQL rilegge
+  `activity` di ogni riga di `runs` e di `group_runs` per convalidare i
+  vincoli nuovi, con le due tabelle bloccate per quel tempo (misura su
+  righe finte in `tasks/TASK-533.md`). Test in `test_water_sports_api.py`.
+
+Migrazione `0096_yoga.sql` (TASK-531 parte B1, ADR-0426; numero del
+Coordinatore). **Una sessione di yoga**:
+
+- `runs_activity_check` prende anche `'yoga'` (letto e allargato come la
+  `0079`), e `runs_track_check` diventa `track IS NOT NULL OR activity IN
+  ('gym', 'swimming', 'stretching', 'yoga')`: una sessione di yoga va senza
+  traccia, come una di stretching.
+- Nessuna tabella nuova: la pratica fatta sta in `stretch_sessions`
+  (`0079`), nella colonna `routine`, coi minuti e le posizioni fatte. Che
+  sia yoga o stretching lo dice `runs.activity`.
+- `group_runs_activity_check`, `favorites` e `run_bests` restano come sono:
+  nessuna uscita di gruppo, nessun percorso da rifare, nessun record.
+- Il server la ha prima del contratto (`shared-types`): nessuna app la
+  manda né la legge finché la parte B2 non porta contratto e profilo.
+- Nessuna riga cambia e nessuna tabella è riscritta: PostgreSQL rilegge
+  ogni riga di `runs` per convalidare i due vincoli, con la tabella
+  bloccata per quel tempo: le stesse due istruzioni della `0079`, già
+  passata sul server; la `0096` non è stata misurata a parte (la `0095`,
+  con un vincolo su `runs`, è misurata in `tasks/TASK-533.md`). Test in
+  `test_yoga_api.py`.
 
 ## Come si memorizza una traccia
 

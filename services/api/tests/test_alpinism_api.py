@@ -53,16 +53,21 @@ CLIMB = "alpinism"
 
 
 def test_a_day_of_alpinism_is_recorded_without_a_shape_after_a_flight() -> None:
+    # The water sports come after it (TASK-533).
     assert RECORD_ACTIVITIES == (
         "skiing",
         "xc_skiing",
         "ski_touring",
         "paragliding",
         CLIMB,
+        "sailing",
+        "windsurfing",
+        "kitesurfing",
+        "surfing",
     )
     order = list(get_args(RunActivity))
     assert order.index(CLIMB) == order.index("paragliding") + 1
-    assert order.index("gym") == order.index(CLIMB) + 1
+    assert order.index("sailing") == order.index(CLIMB) + 1
 
 
 def test_the_contract_has_it_in_the_same_order() -> None:
@@ -217,6 +222,14 @@ def test_the_migration_adds_alpinism_to_runs_only_and_keeps_the_rest(
     }
     assert after == expected
     # Every activity of a run is let in once all migrations up to this one
-    # ran, but the ones of a later migration: stretching (TASK-475).
-    later = {"stretching"}
+    # ran, but the ones of a later migration: stretching (TASK-475), the
+    # water sports (TASK-533), yoga (TASK-531).
+    later = {
+        "stretching",
+        "sailing",
+        "windsurfing",
+        "kitesurfing",
+        "surfing",
+        "yoga",
+    }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

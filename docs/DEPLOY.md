@@ -398,16 +398,26 @@ e si riscrive la riga in `deploy/.env`: gli atleti collegati restano.
 
 Una email a chi non apre l'app da 14 giorni (`API.md`, «Email when I'm
 away»; ADR-0244), con **Resend**. Spenta finché `deploy/.env` non ha la
-chiave di Resend, il segreto dei link e `SHAPEROUTE_DOMAIN`. **Prima di
-accenderla**: le due parti del TASK-284 in `main` (la casella
-all'iscrizione e la privacy nuova sono nella parte B), l'app pubblicata, e
-l'ok del coordinatore per il server.
+chiave di Resend, il segreto dei link e `SHAPEROUTE_DOMAIN`, **e finché
+`SHAPEROUTE_EMAIL_ROUNDS` non nomina `away`** (TASK-515, ADR-0410: le tre
+variabili da sole accendono le email dell'account, non i giri verso gli
+iscritti). **Prima di accenderla**: le due parti del TASK-284 in `main`
+(la casella all'iscrizione e la privacy nuova sono nella parte B), l'app
+pubblicata, il sì dell'utente a questo giro e l'ok del coordinatore per
+il server.
+
+**In produzione dal 2026-11-26** (TASK-515, passo 24): Resend c'è, con
+`getmuw.app` verificato; partono le email dell'account, le segnalazioni e
+il feedback. `SHAPEROUTE_EMAIL_ROUNDS` è vuota: questa email e quella
+delle notifiche (punto 5) sono **spente**, e i punti 1 e 2 qui sotto sono
+già fatti.
 
 1. Su <https://resend.com> (lo fa l'utente) un account, poi **Domains ›
    Add domain** `getmuw.app`. Resend mostra i record DNS da aggiungere dal
-   gestore del dominio: **SPF** (un `TXT` e un `MX` su un sottodominio di
-   invio), **DKIM** (un `TXT` `resend._domainkey`) e, consigliato,
-   **DMARC** (un `TXT` `_dmarc` con `v=DMARC1; p=none;` per cominciare).
+   gestore del dominio, e si copiano come li scrive: il 2026-11-26 due
+   `CNAME` (`send` e `rsend`, verso nomi di Resend), **DKIM** (un `TXT`
+   `resend._domainkey`) e, consigliato, **DMARC** (un `TXT` `_dmarc` con
+   `v=DMARC1; p=none;` per cominciare).
    Quando Resend dice il dominio «Verified», **API Keys › Create API key**
    con permesso «Sending access» solo per `getmuw.app`: la chiave (`re_…`)
    si vede una volta sola.
@@ -426,6 +436,11 @@ l'ok del coordinatore per il server.
    (`https://<dominio>/away-email/stop?t=…`): `api.getmuw.app`. Il mittente
    è `MuW <hello@getmuw.app>` (`SHAPEROUTE_EMAIL_FROM` lo cambia); il giro
    è alle 17:00 UTC (`AWAY_EMAIL_AT` lo cambia).
+
+   Il giro parte solo se una riga lo nomina: `SHAPEROUTE_EMAIL_ROUNDS=away`
+   (o `away,notices` con l'email delle notifiche, punto 5). Senza la riga,
+   o vuota, nessun giro. Un nome che non è `away` o `notices` ferma
+   l'avvio dell'API con un errore che lo dice.
 3. L'API nuova, che al primo avvio applica la migrazione
    `0023_away_email.sql`, come ogni aggiornamento del server:
 
@@ -436,7 +451,9 @@ l'ok del coordinatore per il server.
    ```
 
    La riga «Email to who is away for 14 days: every day at 17:00 UTC» dice
-   che è accesa; «No email to who is away» che manca qualcosa.
+   che è accesa; «Email to who is away: off (SHAPEROUTE_EMAIL_ROUNDS does
+   not name away)» che c'è tutto tranne il nome del giro; «No email to who
+   is away» che manca qualcosa delle tre variabili.
 4. La prova, senza mandare niente: quanti la riceverebbero adesso.
 
    ```bash
@@ -445,11 +462,16 @@ l'ok del coordinatore per il server.
 
    `--send` fa un giro subito invece di aspettare le 17:00. Il log dice
    quanti erano via, quante email sono partite e quante Resend ne ha
-   rifiutate (mai gli indirizzi).
+   rifiutate (mai gli indirizzi). Il conto funziona anche col giro
+   spento: si fa **prima** di nominarlo, insieme a un'occhiata al piano di
+   Resend (quello gratuito ha 100 email al giorno).
 5. **Email delle notifiche** (TASK-262 parte B, `API.md`, «Notice
-   emails»): si accende **insieme** a questa, con le stesse tre righe, e
-   applica la migrazione `0028_email_notices.sql` (o il numero preso al
-   merge). Va solo a chi ha «Email notifications» acceso, una al giorno
+   emails»): le stesse tre righe, e si accende **a parte**, quando
+   `SHAPEROUTE_EMAIL_ROUNDS` nomina `notices`; col suo nome mancante
+   l'avvio dice «Email of the notices: off (SHAPEROUTE_EMAIL_ROUNDS does
+   not name notices)». Applica la migrazione `0028_email_notices.sql` (o
+   il numero preso al merge). Va solo a chi ha «Email notifications»
+   acceso, una al giorno
    alle 18:00 UTC (`NOTICE_EMAIL_AT` la sposta). Prima di accenderla, come
    per questa: la parte B di TASK-284 in `main` con la privacy che la
    nomina e la nota di «Settings» nuova. Il log dice «Email of the
@@ -459,8 +481,11 @@ l'ok del coordinatore per il server.
    docker compose exec api python -m shaperoute_api.notice_email
    ```
 
-Per spegnerla basta togliere `RESEND_API_KEY` da `deploy/.env` e
-`docker compose up -d`: anche la pagina del link sparisce. **Il segreto
+Per spegnerla basta togliere `away` da `SHAPEROUTE_EMAIL_ROUNDS` in
+`deploy/.env` e `docker compose up -d`: anche la pagina del link sparisce
+(lo stesso con `notices` per l'email delle notifiche). Togliere
+`RESEND_API_KEY` spegne **tutte** le email, anche quelle dell'account: in
+app «Forgot password?» sparisce. **Il segreto
 non si cambia** se non è finito dove non deve: i link delle email già
 mandate smetterebbero di funzionare (chi li apre trova la pagina «This
 link does not work» e può spegnerla in «Settings»). La chiave, come ogni
@@ -551,7 +576,9 @@ pubblicata, e l'ok del coordinatore per il server.
 La conferma dell'indirizzo e «Forgot password?» (ADR-0261; `API.md`,
 «Confirmed email and forgotten password») si accendono con **le stesse tre
 variabili dell'email di ritorno** (sopra), niente di nuovo in
-`deploy/.env`. All'avvio la riga
+`deploy/.env`, e **non** hanno bisogno di `SHAPEROUTE_EMAIL_ROUNDS`: quella
+nomina solo i due giri verso gli iscritti (TASK-515, ADR-0410). **In
+produzione dal 2026-11-26.** All'avvio la riga
 «Addresses confirmed and passwords reset by email (Resend)» dice che sono
 accese; «Addresses are not confirmed…» che manca qualcosa, e allora il
 cambio d'indirizzo in «Settings» vale subito come prima. Al primo avvio
@@ -968,6 +995,62 @@ propone le forme del catalogo da toccare; tutto il resto funziona. Sul
 server l'AI gira sul processore, senza la grafica del Mac: è più lenta, da
 misurare con una parola come «stemma della ferrari». L'API la aspetta al
 più 90 s (`AI.md`).
+
+**Le foto del cibo sul server** (TASK-489 M, ADR-0397 precisazioni 10 e
+11; spente finché non si fa questo passo). Un aggiornamento normale
+(`git pull`, `docker compose up -d --build`) **non avvia Ollama e non
+scarica nessun modello**: il servizio `ollama` parte solo col profilo
+`ai`, e l'API senza `SHAPEROUTE_FOOD_PHOTO_MODEL` risponde `503
+ai_unavailable` ai due indirizzi (`API.md`, «Le foto del cibo»). Per
+accenderle, col sì dell'utente e una cosa alla volta:
+
+```bash
+# 1. in deploy/.env: COMPOSE_PROFILES=ai   (Ollama, ancora senza modelli)
+docker compose up -d ollama
+# 2. il modello misurato: 1,9 GB sul disco, 3,4 GiB caricato (AI.md)
+docker compose exec ollama ollama pull qwen3-vl:2b
+# 3. in deploy/.env: SHAPEROUTE_FOOD_PHOTO_MODEL=qwen3-vl:2b
+docker compose up -d api
+docker compose logs api | grep "Food photos"
+```
+
+L'ultima riga deve dire «Food photos read by qwen3-vl:2b in Ollama,
+http://ollama:11434»; spenta dice «Food photos off». Per spegnere: la
+variabile vuota e `docker compose up -d api`; per liberare la memoria
+anche `docker compose stop ollama`.
+
+- **Memoria**: il server non ha swap. Col modello caricato Ollama occupa
+  3,4 GiB e ne restano disponibili 666 MB (misura del 2026-12-03): per
+  questo il modello si lascia andare 30 s dopo l'ultima foto, e l'API non
+  ne fa partire una sotto 3,8 GB disponibili. Il compose dice a Ollama un
+  solo modello in memoria e una risposta alla volta
+  (`OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_NUM_PARALLEL`), gli dà un tetto di
+  3800 MiB (`mem_limit`) e lo indica al kernel come il primo da fermare se
+  la memoria finisce (`oom_score_adj: 1000`): riparte da solo, API e
+  database restano su. Il tetto e l'indicazione valgono dal prossimo
+  `docker compose --profile ai up -d ollama`. Prima e dopo una foto,
+  `free -m` e `docker stats`. **Non scaricare `qwen3:4b`** su questo server:
+  col profilo `ai` acceso le parole delle forme lo cercherebbero, e i due
+  modelli insieme non ci stanno. Senza, le parole rispondono
+  `ai_unavailable` come oggi.
+- **Versione**: `qwen3-vl` chiede Ollama 0.12.7 o più; l'immagine
+  `ollama/ollama` è quella del giorno in cui si scarica.
+- **Processori**: una lettura tiene occupate 2 delle 4 vCPU per due
+  minuti, le stesse dei percorsi. I freni (una lettura alla volta, 2 in
+  attesa, 10 foto al giorno per account, 60 per tutto il server, 300 s al
+  massimo, nessuna lettura mentre si disegna un percorso o con meno di
+  3,8 GB disponibili) sono costanti in cima a
+  `services/api/shaperoute_api/food_photos.py`: si cambiano lì, con una
+  PR.
+- **La misura** (precisazione 11) è stata fatta il 2026-12-03: tre foto
+  col modello acceso, a 4 e a 2 thread, e un percorso chiesto durante una
+  lettura; i numeri sono in `AI.md`, «Le foto del cibo: il provider». Per
+  rifarla, lo script di `AI.md` («Per rifare la misura») parla
+  direttamente a Ollama (`--url`, `--threads 4`, poi `--threads 2`), senza
+  passare dall'app né dai freni dell'API: è un passo server a sé, scritto
+  dal Coordinatore col sì dell'utente.
+- **Nel log** una riga per lettura (`food photo <id>: done, 3 foods, read
+  in 170 s after 2 s in line`): mai la foto, i cibi o l'account.
 
 ### F.7 L'iPhone verso il server (privato, con Tailscale)
 

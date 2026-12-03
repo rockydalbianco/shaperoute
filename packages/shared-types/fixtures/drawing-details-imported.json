@@ -35,7 +35,9 @@
   "stats": null,
   "ski_descents": null,
   "flight_split": null,
+  "flight_numbers": null,
   "plan": null,
   "sleep": null,
-  "linkable": true
+  "linkable": true,
+  "track_photo": true
 }

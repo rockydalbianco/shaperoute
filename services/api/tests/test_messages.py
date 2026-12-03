@@ -263,7 +263,7 @@ def test_to_anyone_else_it_is_a_request_of_one_message(
     sent(client, ada, bob, "Hi, I loved your star!")
     assert names(client, bob) == []
     assert names(client, bob, "requests") == ["ada"]
-    assert unread(client, bob) == {"unread": 0, "requests": 1}
+    assert unread(client, bob) == {"unread": 0, "requests": 1, "groups": 0}
     assert page(client, bob, ada)["state"] == "request"
     # Ada has it in her own «Messages», and waits.
     assert names(client, ada) == ["bob"]
@@ -314,7 +314,7 @@ def test_deleting_a_request_and_the_writer_may_write_once_more(
     sent(client, ada, bob, "Buy my shoes!")
     cleared(client, bob, ada)
     assert names(client, bob, "requests") == []
-    assert unread(client, bob) == {"unread": 0, "requests": 0}
+    assert unread(client, bob) == {"unread": 0, "requests": 0, "groups": 0}
     assert page(client, bob, ada)["messages"] == []
     # Nothing tells Ada: she still sees what she wrote; she may write again.
     assert texts(client, ada, bob) == ["Buy my shoes!"]
@@ -420,7 +420,7 @@ def test_a_hidden_member_writes_to_nobody_who_sees_it(
     with database.connect() as conn:
         conn.execute("UPDATE users SET hidden_at = now() WHERE username = 'ada'")
     assert names(client, bob, "requests") == []
-    assert unread(client, bob) == {"unread": 0, "requests": 0}
+    assert unread(client, bob) == {"unread": 0, "requests": 0, "groups": 0}
     assert (
         client.get(
             f"/conversations/{pid(client, ada)}/messages", headers=bob
@@ -535,14 +535,14 @@ def test_reading_takes_the_dot_away(client: TestClient) -> None:
     ada, bob = signed_up(client, "ada"), signed_up(client, "bob")
     follow(client, bob, ada)
     sent(client, ada, bob, "Hi!")
-    assert unread(client, bob) == {"unread": 1, "requests": 0}
+    assert unread(client, bob) == {"unread": 1, "requests": 0, "groups": 0}
     assert box(client, bob)["conversations"][0]["unread"] is True
     # Who writes has read: no dot for Ada.
     assert box(client, ada)["conversations"][0]["unread"] is False
     read = client.put(f"/conversations/{pid(client, ada)}/read", headers=bob)
     assert read.status_code == 204
     client.app.state.accounts.now.later()  # type: ignore[attr-defined]
-    assert unread(client, bob) == {"unread": 0, "requests": 0}
+    assert unread(client, bob) == {"unread": 0, "requests": 0, "groups": 0}
     assert box(client, bob)["conversations"][0]["unread"] is False
     sent(client, ada, bob, "Are you there?")
     assert unread(client, bob)["unread"] == 1

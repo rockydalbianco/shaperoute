@@ -35,7 +35,14 @@ export function NutritionFamily({ size }: Props) {
         testID="nutrition-tile"
       >
         <Text style={styles.tileEmoji}>🥗</Text>
-        <Text style={styles.tileName} numberOfLines={2}>
+        {/* One word, long in some languages («Alimentazione»): on one
+            line, a little smaller rather than broken in two. */}
+        <Text
+          style={styles.tileName}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={TILE_NAME_MIN_SCALE}
+        >
           {t("Nutrition")}
         </Text>
       </Tap>
@@ -43,6 +50,9 @@ export function NutritionFamily({ size }: Props) {
     </View>
   );
 }
+
+/** How small the tile's name may get before it is cut. */
+export const TILE_NAME_MIN_SCALE = 0.75;
 
 // The family and the tile look as the ones of settings/SportButton.tsx.
 const styles = StyleSheet.create({
@@ -69,9 +79,11 @@ const styles = StyleSheet.create({
   tileEmoji: {
     fontSize: fontSize.title + space.sm,
   },
+  // As the names of the sports beside it (settings/SportMenu.tsx).
   tileName: {
+    alignSelf: "stretch",
     color: color.text,
-    fontSize: fontSize.input,
+    fontSize: fontSize.small,
     fontWeight: fontWeight.medium,
     textAlign: "center",
   },

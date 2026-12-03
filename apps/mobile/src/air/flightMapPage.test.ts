@@ -10,21 +10,29 @@ import { color, vario } from "../theme/tokens";
 import { PITCH_3D, TERRAIN_SPEC } from "../map/mapKindStyle";
 import {
   buildFlightMapPage,
+  FOLLOW_MS,
+  type FlightMapPageOptions,
   parseFlightMapMessage,
   TRACK_WIDTH,
   VARIO_STOPS,
+  WIND_BESIDE_PX,
 } from "./flightMapPage";
 
-type Layer = { id: string; paint?: Record<string, unknown> };
+type Layer = {
+  id: string;
+  paint?: Record<string, unknown>;
+  layout?: Record<string, unknown>;
+};
 
-function runPage() {
+function runPage(options: FlightMapPageOptions = {}) {
   const posts: Record<string, unknown>[] = [];
   const sources = new Map<
     string,
     { data: unknown; setData: (data: unknown) => void }
   >();
   const layers: Layer[] = [];
-  const handlers = new Map<string, () => void>();
+  const handlers = new Map<string, (event?: unknown) => void>();
+  let timer: (() => void) | null = null;
   const visibility = new Map<string, string>();
   const eases: Record<string, unknown>[] = [];
   let terrain: unknown = "unset";
@@ -41,7 +49,7 @@ function runPage() {
       return 2600;
     }
     addControl() {}
-    on(event: string, handler: () => void) {
+    on(event: string, handler: (event?: unknown) => void) {
       handlers.set(event, handler);
     }
     once(event: string, handler: () => void) {
@@ -105,6 +113,13 @@ function runPage() {
       interval = handler;
       return 0;
     },
+    setTimeout: (handler: () => void) => {
+      timer = handler;
+      return 1;
+    },
+    clearTimeout: () => {
+      timer = null;
+    },
     ReactNativeWebView: {
       postMessage: (text: string) =>
         posts.push(JSON.parse(text) as Record<string, unknown>),
@@ -112,7 +127,7 @@ function runPage() {
   };
   context.window = context;
   vm.createContext(context);
-  for (const [, code] of buildFlightMapPage(color, "it").matchAll(
+  for (const [, code] of buildFlightMapPage(color, "it", options).matchAll(
     /<script>([\s\S]*?)<\/script>/g,
   )) {
     vm.runInContext(code, context);
@@ -139,6 +154,12 @@ function runPage() {
     load: () => handlers.get("load")!(),
     render: () => handlers.get("render")!(),
     tick: () => interval!(),
+    fire: (event: string, value: unknown) => handlers.get(event)!(value),
+    timeUp: () => {
+      const run = timer;
+      timer = null;
+      run?.();
+    },
     data: (id: string) => sources.get(id)?.data,
     flight,
   };
@@ -207,8 +228,8 @@ it("marks the take-off", () => {
   });
 });
 
-it("tells the frames it drew", () => {
-  const page = runPage();
+it("tells the frames it drew, in development", () => {
+  const page = runPage({ fps: true });
   page.load();
   for (let i = 0; i < 10; i += 1) {
     page.render();
@@ -218,6 +239,21 @@ it("tells the frames it drew", () => {
   expect(fps).toBeDefined();
   // Ten frames in 5 s.
   expect(fps?.fps).toBe(2);
+});
+
+it("counts no frames and tells none in the app (TASK-534 part B)", () => {
+  const html = buildFlightMapPage(color, "it");
+  expect(html).not.toContain('map.on("render"');
+  expect(html).not.toContain('type: "fps"');
+  expect(buildFlightMapPage(color, "it", { fps: true })).toContain('map.on("render"');
+  // The page still runs without it.
+  const page = runPage();
+  page.load();
+  expect(page.posts.find((post) => post.type === "fps")).toBeUndefined();
+});
+
+it("follows the pilot with a short move, as the run's map (TASK-534 part B)", () => {
+  expect(FOLLOW_MS).toBeLessThanOrEqual(250);
 });
 
 it("reads only its own messages", () => {
@@ -279,4 +315,76 @@ it("draws the pilot's task: the next cylinder filled, the edges, the way left da
   const task = { type: "FeatureCollection", features: [] };
   (page.flight as unknown as { setTask: (data: unknown) => void }).setTask(task);
   expect(page.data("flight-task")).toBe(task);
+});
+
+describe("the pilot's waypoints (D5)", () => {
+  const touchAt = (x: number, fingers = 1) => ({
+    lngLat: { lat: 46.1, lng: 11.2 },
+    point: { x, y: 100 },
+    originalEvent: { touches: new Array(fingers).fill({}) },
+  });
+
+  it("tells the app where the map was pressed long", () => {
+    const page = runPage();
+    page.load();
+    page.fire("touchstart", touchAt(100));
+    page.timeUp();
+    expect(page.posts).toContainEqual({ type: "press", lat: 46.1, lon: 11.2 });
+  });
+
+  it("is no press when the finger moves or lifts, or with two fingers", () => {
+    const page = runPage();
+    page.load();
+    page.fire("touchstart", touchAt(100));
+    page.fire("touchmove", touchAt(130));
+    page.timeUp();
+    page.fire("touchstart", touchAt(100));
+    page.fire("touchend", touchAt(100));
+    page.timeUp();
+    page.fire("touchstart", touchAt(100, 2));
+    page.timeUp();
+    expect(page.posts.filter((one) => one.type === "press")).toEqual([]);
+  });
+
+  it("draws the waypoints, a landing as a ring, each with its name", () => {
+    const page = runPage();
+    page.load();
+    const dot = page.layers.find((layer) => layer.id === "flight-waypoint-dot")!;
+    expect(dot.paint?.["circle-opacity"]).toEqual(["case", ["get", "landing"], 0, 1]);
+    expect(page.layers.map((layer) => layer.id)).toContain("flight-waypoint-name");
+    const points = { type: "FeatureCollection", features: [] };
+    (page.flight as unknown as { setWaypoints: (data: unknown) => void }).setWaypoints(
+      points,
+    );
+    expect(page.data("flight-waypoints")).toBe(points);
+  });
+
+  it("reads a press back, on the earth only", () => {
+    expect(
+      parseFlightMapMessage(JSON.stringify({ type: "press", lat: 46, lon: 11 })),
+    ).toEqual({
+      type: "press",
+      point: [46, 11],
+    });
+    expect(
+      parseFlightMapMessage(JSON.stringify({ type: "press", lat: 95, lon: 11 })),
+    ).toBeNull();
+    expect(
+      parseFlightMapMessage(JSON.stringify({ type: "press", lat: "46" })),
+    ).toBeNull();
+  });
+});
+
+it("draws the wind aloft as an arrow turned where it comes from, with its label (H)", () => {
+  const page = runPage();
+  page.load();
+  const arrow = page.layers.find((layer) => layer.id === "flight-wind-arrow")!;
+  expect(arrow.layout?.["text-rotate"]).toEqual(["get", "from"]);
+  const label = page.layers.find((layer) => layer.id === "flight-wind-label")!;
+  // Both beside the pilot, never over their arrow.
+  expect(arrow.paint?.["text-translate"]).toEqual([...WIND_BESIDE_PX]);
+  expect(label.paint?.["text-translate"]).toEqual([...WIND_BESIDE_PX]);
+  const wind = { type: "FeatureCollection", features: [] };
+  (page.flight as unknown as { setWind: (data: unknown) => void }).setWind(wind);
+  expect(page.data("flight-wind")).toBe(wind);
 });

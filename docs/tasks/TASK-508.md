@@ -11,6 +11,7 @@ cuore; in «Settings» niente testo sotto l'orologio e l'invito alle push;
 dall'utente («Sì, vanno bene», «sì alla #1572»). Restano l'OTA di
 produzione, del Coordinatore col sì dell'utente, e la prova dell'utente
 sul telefono.
+**OTA**: uscito. Tutto il codice del task è dentro l'OTA 28 di produzione (2026-12-01, da `601160d9`, sulla 1.2.0; visto su EAS il 2026-12-02): dove più sotto si legge che l'OTA resta da fare, vale questa riga.
 **Fase**: 5 · **Branch**: `feat/TASK-508-a-ui-polish` (A, tecnica),
 `feat/TASK-508-b-texts` (B, i testi), `feat/TASK-508-c-draw-hint` (C,
 `App.tsx`), `docs/TASK-508-done`

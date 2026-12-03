@@ -1,3 +1,5 @@
+import groupChatPush from "@shaperoute/shared-types/fixtures/group-chat-push-data.json";
+import groupPushes from "@shaperoute/shared-types/fixtures/group-push-data.json";
 import examples from "@shaperoute/shared-types/fixtures/push-data.json";
 
 import { tapTarget } from "./notificationTap";
@@ -78,9 +80,22 @@ test("an item of gear past its limit opens the item (TASK-486 part G)", () => {
   expect(tapTarget({ kind: "gear_limit" })).toBeNull();
 });
 
-test("a group run's three notifications open its page", () => {
+test("a group's three notifications open its page", () => {
+  for (const data of groupPushes) {
+    expect(tapTarget(data)).toEqual({ kind: "group", id: data.group_id });
+    expect(tapTarget({ ...data, group_id: "nope" })).toBeNull();
+    expect(tapTarget({ kind: data.kind })).toBeNull();
+  }
+});
+
+test("a group run's notifications, and a new outing's, open its page", () => {
   const run = "5b0c6a1e-3d2f-4e8a-9b7c-1d2e3f4a5b6c";
-  for (const kind of ["group_run_soon", "group_run_changed", "group_run_cancelled"]) {
+  for (const kind of [
+    "group_run_soon",
+    "group_run_changed",
+    "group_run_cancelled",
+    "group_outing_new",
+  ]) {
     expect(tapTarget({ kind, group_run_id: run })).toEqual({
       kind: "group_run",
       id: run,
@@ -88,4 +103,12 @@ test("a group run's three notifications open its page", () => {
     expect(tapTarget({ kind, group_run_id: "nope" })).toBeNull();
     expect(tapTarget({ kind })).toBeNull();
   }
+});
+
+test("a message in a group's chat opens the chat (TASK-495 part E)", () => {
+  expect(tapTarget(groupChatPush)).toEqual({
+    kind: "group_chat",
+    id: groupChatPush.group_id,
+  });
+  expect(tapTarget({ ...groupChatPush, group_id: "nope" })).toBeNull();
 });

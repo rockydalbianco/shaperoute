@@ -9,9 +9,9 @@ import type { AboutContent, AboutDocument } from "../documents";
  * of 2026-10-07).
  */
 
-const UPDATED = "10 novembre 2026";
-/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). */
-const PRIVACY_UPDATED = "24 novembre 2026";
+const UPDATED = "27 novembre 2026";
+/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
+const PRIVACY_UPDATED = "3 décembre 2026";
 
 const help: AboutDocument = {
   title: "Comment fonctionne MuW",
@@ -58,6 +58,15 @@ const help: AboutDocument = {
           ],
         },
         "«Courir sans parcours» enregistre quand même ta course, sans forme à suivre.",
+        "Dans «Données», en glissant vers la gauche depuis la carte, chaque chiffre de la course est une tuile colorée :",
+        {
+          bullets: [
+            "Maintiens une tuile, ou touche «Modifier les tuiles», pour changer la page.",
+            "Fais glisser une tuile pour la déplacer. Touche-la pour la rendre petite, moyenne ou grande et changer sa couleur ; «−» la retire.",
+            "«Ajouter» ramène une tuile retirée ; «Réinitialiser» remet la page comme avant.",
+            "Un thème colore toutes les tuiles d'un coup : Aurore, Coucher de soleil, Océan, Citron vert ou Mono. Chaque sport garde sa propre page, sur ton téléphone.",
+          ],
+        },
         "Un parcours est une suggestion tirée des données de la carte : garde les yeux sur la route et respecte le code de la route.",
       ],
     },
@@ -117,7 +126,7 @@ const help: AboutDocument = {
             "Langue : English, Deutsch, Italiano, Español ou Français. La voix la suit.",
             "Cartes hors ligne : le téléphone garde les cartes autour de toi et dessine les parcours tout seul ; «Supprimer» libère l'espace.",
             "Unités : celles de ton téléphone, kilomètres ou miles. Avec les miles, les distances, l'allure et la voix suivent : une annonce à chaque mile, les virages en pieds.",
-            "Notifications : trois interrupteurs. «Notifications par e-mail» et «Notifications push» sont éteints jusqu'à ce que tu les allumes ; «E-mail en cas d'absence» est allumé jusqu'à ce que tu l'éteignes. Avec le push allumé, et dès que ton téléphone l'autorise, MuW te prévient tout de suite des demandes de suivi, des demandes acceptées, des réactions, des commentaires et des identifications ; en touchant une notification, tu ouvres la publication ou le profil. Avec l'e-mail allumé, les mêmes nouvelles arrivent dans un e-mail par jour au plus. «E-mail en cas d'absence» : si tu n'ouvres pas MuW pendant 2 semaines, un e-mail avec les nouveautés.",
+            "Notifications : trois interrupteurs. «Notifications par e-mail» et «Notifications push» sont éteints jusqu'à ce que tu les allumes ; «E-mail en cas d'absence» est allumé jusqu'à ce que tu l'éteignes. Avec le push allumé, et dès que ton téléphone l'autorise, MuW te prévient tout de suite des demandes de suivi, des demandes acceptées, des nouveaux abonnés, des réactions, des commentaires et des identifications ; en touchant une notification, tu ouvres la publication ou le profil. Avec l'e-mail allumé, les mêmes nouvelles arrivent dans un e-mail par jour au plus. «E-mail en cas d'absence» : si tu n'ouvres pas MuW pendant 2 semaines, un e-mail avec les nouveautés.",
           ],
         },
       ],
@@ -212,6 +221,14 @@ const terms: AboutDocument = {
       ],
     },
     {
+      heading: "Nutrition",
+      blocks: [
+        "«Nutrition» est un journal et une calculatrice, pas un service de santé. MuW n'est pas faite par des médecins, des diététiciens ou d'autres professionnels de santé.",
+        "Les calories des aliments, l'énergie que tu dépenses et, si tu la demandes, l'estimation d'un objectif du jour viennent de tables et de formules publiques. Ce sont des estimations, à titre d'information seulement : elles ne sont pas un avis médical ou diététique et ne remplacent pas un professionnel qui te connaît. MuW ne te laisse pas fixer un poids objectif sous un indice de masse corporelle de 18,5, ni avant tes 18 ans : cette limite vient de seuils publics et ne dit pas si un objectif te convient.",
+        "Si tu as moins de 18 ans, si tu es enceinte ou si tu allaites, si tu as une maladie, ou si tu as ou as eu un trouble alimentaire, parle à ton médecin avant de compter les calories, de te fixer un objectif de poids ou de changer ce que tu manges.",
+      ],
+    },
+    {
       heading: "Pas de garantie, et les limites de notre responsabilité",
       blocks: [
         "Nous travaillons pour que MuW fonctionne et que ses parcours soient bons, mais l'app est fournie telle quelle : nous ne promettons pas qu'elle soit toujours disponible ou sans erreurs, qu'un parcours puisse être terminé, ni que ses mesures soient exactes.",
@@ -233,6 +250,7 @@ const terms: AboutDocument = {
             "Les cartes viennent d'OpenFreeMap et des données d'OpenStreetMap (© contributeurs d'OpenStreetMap).",
             "Les animaux 3D de la vidéo viennent de Quaternius (CC0) ; l'éléphant est « Elephant Anim » de Shivoahm et SahuAvdhesh sur Sketchfab (CC BY 4.0), animé et adapté par MuW.",
             "Les lieux sont recherchés avec Geoapify.",
+            "La météo des publications et des stations de ski vient de MET Norway (CC BY 4.0).",
             "Si tu connectes Strava, les courses que tu y envoies suivent les conditions et les réglages de confidentialité de Strava.",
             "Une image que tu partages sort par le menu de partage du téléphone : l'app qui la reçoit a ses propres conditions.",
             "Le lien d'un article identifié ouvre le site de la boutique dans ton navigateur : la boutique a ses propres conditions.",
@@ -305,7 +323,7 @@ const privacy: AboutDocument = {
       blocks: [
         {
           bullets: [
-            "Avec «Notifications par e-mail» allumé, un e-mail par jour au plus, seulement les jours où il y a du nouveau : les demandes de suivi, les demandes acceptées, les réactions, les commentaires et les identifications du jour, comme les disent les notifications push. Jusqu'à son envoi, notre serveur garde qui a fait quoi et sur quelle publication, 7 jours au plus ; ce qui n'est plus vrai au moment de l'écrire reste dehors.",
+            "Avec «Notifications par e-mail» allumé, un e-mail par jour au plus, seulement les jours où il y a du nouveau : les demandes de suivi, les demandes acceptées, les nouveaux abonnés, les réactions, les commentaires et les identifications du jour, comme les disent les notifications push. Jusqu'à son envoi, notre serveur garde qui a fait quoi et sur quelle publication, 7 jours au plus ; ce qui n'est plus vrai au moment de l'écrire reste dehors.",
             "«E-mail en cas d'absence» : si tu n'ouvres pas MuW pendant 2 semaines, un e-mail avec le nombre de nouveaux dessins des personnes que tu suis, avec jusqu'à trois de leurs noms d'utilisateur, ou sinon dans le Feed. Un par absence : le suivant seulement après ton retour puis une nouvelle absence. Il est allumé pour chaque membre, y compris ceux qui se sont inscrits avant ce texte ; tu peux dire non à l'inscription, dans «Réglages» ou avec le lien de l'e-mail.",
             "Chaque e-mail a le lien «Ne plus m'envoyer ces e-mails», qui éteint cet e-mail. Nous les envoyons via Resend, depuis une adresse de getmuw.app.",
             "Les e-mails dont ton compte a besoin, qu'aucun interrupteur n'éteint : un pour confirmer ton adresse quand tu t'inscris ou la changes, un avis à ton ancienne adresse quand tu la changes, et un lien pour un nouveau mot de passe quand tu le demandes.",
@@ -346,16 +364,21 @@ const privacy: AboutDocument = {
         "Tes programmes en salle (nom, jours, exercices et valeurs visées) restent sur ton téléphone et sur ton compte, et ils sont supprimés avec ton compte. Toi seul les vois, sauf si tu en partages un dans le Feed : la publication est une copie du programme tel qu'il était quand tu l'as publié, avec son nom, son objectif, ses jours, ses semaines, ses exercices et ses poids. Qui voit la publication peut copier le programme dans ses propres programmes. Modifier ou supprimer ton programme ne change pas la publication ; supprimer la publication la retire du Feed, mais les copies déjà faites restent à ceux qui les ont faites. Le calendrier de tes séances, toi seul le vois.",
         "Si tu ajoutes une activité passée depuis un fichier, nous gardons sa trace et ses heures comme pour une course enregistrée avec MuW. Nous ne gardons pas le fichier.",
         "Si tu ajoutes une séance en salle écrite à la main, nous gardons son jour, son heure, sa durée, ses exercices, ses séries et ses poids comme pour une séance enregistrée avec MuW.",
+        "Une séance d'étirements est enregistrée avec sa routine, sa durée et le nombre d'exercices que tu as faits, seule ou dans la séance en salle qu'elle a suivie.",
         "Une publication «Photos seulement» n'a ni trace, ni lieu, ni heures. Ses photos arrivent sur notre serveur réduites, sans les données que ton téléphone y ajoute, comme le lieu et le moment où elles ont été prises. Elles sont vues, avec le titre, la description et les personnes que tu identifies, par «Tout le monde» ou par tes «Abonnés» : il n'y a pas de «Moi seulement». Le choix part de ta dernière publication, ou de «Tout le monde», et tu le vois avant «Publier». La publication reste jusqu'à ce que tu la supprimes, ou ton compte.",
         "Une course commence et finit souvent devant ta porte. C'est pourquoi une course ne devient visible pour les autres membres que si «Tout le monde» ou «Abonnés» est choisi sous «Qui peut la voir» quand tu l'enregistres, et ils voient alors la trace entière, départ et arrivée compris, avec le titre que tu lui as donné, et sans les temps, les pauses ni le parcours prévu, sauf dans une vidéo «Ensemble» (ci-dessous). Ton choix reste sur ce téléphone pour la course suivante : elle part du dernier enregistré, tu le vois avant «Enregistrer» et tu peux le changer. Une activité ajoutée depuis un fichier dans «Mes activités» part de «Moi seulement» ; une activité ajoutée depuis un fichier, ou une séance en salle écrite à la main, avec le «+» du Feed part de «Tout le monde», et tu peux le changer avant «Enregistrer».",
         "Si quelqu'un t'identifie dans la publication d'une course et que tu as enregistré la même course au même moment, et que ta course lui est visible, il peut mettre ton tracé dans une vidéo «Ensemble». Ta ligne avance à ton vrai rythme, avec tes pauses, du premier départ à la dernière arrivée : qui voit la vidéo voit à quelle vitesse tu allais, mais pas l'heure ni la date. Mets ta course sur «Moi seulement» et elle ne peut plus être utilisée ; une vidéo déjà faite reste telle quelle.",
         "Qui peut voir une de tes courses peut aussi la suivre avec «Démarrer» et enregistrer cette même trace comme fichier GPX, sans les temps.",
         "Une publication pour «Tout le monde» peut aussi s'ouvrir avec un lien. Toi, ou tout membre qui voit la publication, pouvez partager son lien, et qui a le lien voit sur une page web le dessin sur la carte, ton nom d'utilisateur, le titre, le sport et la distance, même sans MuW: jamais tes photos, les commentaires ni tes temps. Il est demandé aux moteurs de recherche de ne pas lister ces pages. Désactive «Liens vers mes publications» dans Réglages et plus aucun lien vers tes publications ne fonctionne. Une publication pour «Abonnés» ou «Moi seulement» n'a jamais de lien.",
+        "Tout membre qui peut voir une de tes publications, pour «Tout le monde» ou pour «Abonnés», peut en faire sa propre photo avec ton dessin par-dessus, ton nom d'utilisateur, la distance et le temps, et la partager hors de MuW. La photo est faite sur son téléphone et ne nous parvient jamais ; une fois partagée, elle suit les règles de l'app qui la reçoit. Désactive «Photos de mes activités» dans Réglages et plus personne d'autre ne peut en faire à partir de tes publications ; les photos déjà partagées restent là où elles ont été envoyées.",
         "Une photo que tu publies peut contenir le dessin de ta course dans l'image. C'est le même dessin que celui du Feed.",
         "Pour une journée de ski, notre serveur compare la trace enregistrée aux remontées et pistes d'OpenStreetMap, qu'il garde lui-même, pour noter celles que tu as prises et combien de fois. Les noms apparaissent dans la publication, pour qui peut la voir. Rien ne part vers un autre service.",
         "Sur les photos que tu publies, tu peux identifier les articles que tu portes : ce qu'est chacun, sa marque et, si tu veux, son modèle et un lien vers une boutique. Ceux qui voient la photo les voient. Si la course repasse en «Moi seulement», ils quittent notre serveur avec ses photos et restent sur ce téléphone.",
         "Tu peux ajouter ton matériel : chaussures, un vélo, des skis, un casque, tout ce que tu utilises. Pour chaque article, nous gardons son type, sa marque, son modèle, le nom que tu lui donnes, le mois où tu l'as acheté, ta note et sa photo. La photo est gardée réduite, sans les données que ton téléphone y ajoute, comme le lieu et le moment où elle a été prise. Les activités que tu choisis pour un article ajoutent leur distance et leur durée à ses totaux, que notre serveur compte à partir de tes activités enregistrées. Les autres membres voient ton matériel sur ton profil, avec ses totaux, ses notes et ses photos, sauf si tu actives «Masquer du profil» pour un article. Les sports que tu choisis pour un article et sa limite, toi seul les vois. Ton matériel est supprimé avec ton compte.",
+        "Un vol en parapente que tu enregistres compte, sans ton nom, dans l'historique du déco d'où tu es parti, sur la carte des décos : combien de vols et combien de pilotes différents, mois par mois et aujourd'hui. Notre serveur le déduit du point de décollage du vol enregistré, même quand le vol est privé, et ne montre ces chiffres que lorsqu'il y a au moins trois pilotes différents. Ton nom et ton vol apparaissent dans les records du déco (le vol le plus long, le plus haut, le plus loin) seulement si la publication du vol est visible par tous. Pendant que tu partages un vol en direct, le déco montre que quelqu'un est en l'air, sans ton nom ; ton lien n'y apparaît que si tu partages déjà avec tout le monde dans le Feed. Les décos et les atterrissages viennent d'OpenStreetMap.",
+        "Quand tu partages un vol en parapente dans le Feed, la publication contient aussi des chiffres calculés sur ton téléphone : le score XC, l'altitude max, la meilleure montée, et la montée et la descente le long du vol, qui colorent sa ligne. Qui peut voir la publication les voit, comme sa distance et son temps.",
         "Pour une journée de ski, l'app envoie à notre serveur ta position arrondie à environ 1 km pour trouver la station la plus proche ; la météo, c'est le serveur qui la demande à MET Norway avec la position de la station, jamais la tienne. La station, la neige et l'équipement que tu ajoutes apparaissent sur la publication, pour qui peut la voir, et la neige compte aussi, sans ton nom, dans la neige du jour de la station.",
+        "Quand tu enregistres une activité en plein air dans les 3 heures après sa fin, notre serveur envoie à MET Norway son point de départ, arrondi à environ 1 km, pour demander la météo de cette heure ; MET Norway ne reçoit pas ton nom. La météo (température, ciel et vent) apparaît sur la publication, pour qui peut la voir.",
       ],
     },
     {
@@ -366,6 +389,7 @@ const privacy: AboutDocument = {
             "Un parcours que tu gardes dans «Favoris» est enregistré en entier, avec sa ligne, qui commence souvent près de chez toi. Seul ton compte le voit, jusqu'à ce que tu le retires ou que tu supprimes le compte.",
             "Tes commentaires, tes réponses et tes réactions sous un dessin sont vus par les membres qui voient ce dessin. Une réaction à un commentaire ne leur apparaît que comme un nombre ; le membre qui a écrit ce commentaire lit, dans la cloche, que c'était toi. Tu peux supprimer tes propres commentaires et réponses, et retirer une réaction.",
             "Les personnes que tu suis, celles qui te suivent et les demandes d'abonnement sont gardées avec ton compte.",
+            "Avec «Approuver les abonnés» éteint, n'importe quel membre peut te suivre tout de suite, sans demande, et voit dès lors tes publications pour tes «Abonnés». Allume-le dans «Réglages» et chaque nouvelle demande attend ton accord.",
           ],
         },
       ],
@@ -396,6 +420,9 @@ const privacy: AboutDocument = {
       heading: "Groupes",
       blocks: [
         "Si tu crées un groupe ou que tu en fais partie, ses membres voient ton nom, ta photo, ton rôle dans le groupe et tes publications dans ses sports qu'ils peuvent déjà voir. Qui n'est pas membre voit seulement combien de membres il compte. Les admins du groupe voient qui a demandé à le rejoindre et qui a été invité. Tes groupes sur ton profil, toi seul les vois. Quand tu supprimes ton compte, nous supprimons tes groupes, tes adhésions, tes demandes et tes invitations ; un groupe que tu gères passe d'abord à un autre membre.",
+        "Si tu organises une sortie d'un groupe sans parcours, ses membres voient le point de rendez-vous exactement là où tu le places sur la carte et la «Destination» que tu écris ; dans un groupe public, si tu choisis «Tout le monde», n'importe qui sur MuW les voit.",
+        "Le chat d'un groupe est gardé sur notre serveur : qui a écrit, dans quel groupe, le texte, la photo s'il y en a une, et quand, et pour chaque membre jusqu'où il l'a lu. Il n'est pas chiffré de bout en bout. Seuls les membres du groupe le voient, et seulement les messages écrits depuis qu'ils l'ont rejoint ; personne n'est prévenu qu'un message a été lu. Deux membres séparés par un blocage ne voient pas les messages l'un de l'autre. Chaque texte passe par le même filtre de mots que les commentaires. Une photo est gardée comme dans les messages privés : réduite, sans les données que ton téléphone y ajoute, et hors de nos copies de sauvegarde. Qui quitte le groupe, ou en est retiré, ne lit plus le chat ; ses messages restent avec son nom.",
+        "Tu peux supprimer tes propres messages, et les admins et co-admins du groupe peuvent supprimer ceux de tout le monde, pour tout le monde. Quand tu signales un message, l'e-mail à la personne qui gère MuW ne contient que ce message, avec sa photo. Avec le push allumé, la notification d'un message porte qui l'a écrit, le groupe et le début du texte, via le service push d'Expo et Apple ou Google, comme pour les commentaires. Nous supprimons tes messages et leurs photos quand tu supprimes ton compte, et tout le chat quand le groupe est supprimé.",
       ],
     },
     {
@@ -425,7 +452,7 @@ const privacy: AboutDocument = {
     {
       heading: "Ta position",
       blocks: [
-        "La position du téléphone est utilisée sur le téléphone, pour commencer un parcours là où tu es et pour suivre ta course. Elle va vers notre serveur exacte comme départ d'un parcours que tu demandes, comme départ des formes que l'app te prépare à proximité quand le téléphone ne peut pas les dessiner lui-même, et dans une course que tu enregistres. Hors du parcours d'une course, quand le téléphone ne trouve pas lui-même le chemin pour y revenir, elle va exacte vers notre serveur avec le tronçon du parcours devant toi, pour trouver ce chemin par les rues : le serveur ne les garde pas. Elle y va arrondie à environ 1 km pour trouver la carte hors ligne autour de toi, les parcours recommandés, les villes et les dessins proches, et pour montrer d'abord les lieux près de toi dans une recherche ; ainsi arrondie, elle ne reste pas liée à ton compte. Quand tu partages une activité en direct, ta position exacte va à notre serveur et à qui a le lien, comme décrit dans «Partage en direct».",
+        "La position du téléphone est utilisée sur le téléphone, pour commencer un parcours là où tu es et pour suivre ta course. Elle va vers notre serveur exacte comme départ d'un parcours que tu demandes, comme départ des formes que l'app te prépare à proximité quand le téléphone ne peut pas les dessiner lui-même, et dans une course que tu enregistres. Hors du parcours d'une course, quand le téléphone ne trouve pas lui-même le chemin pour y revenir, elle va exacte vers notre serveur avec le tronçon du parcours devant toi, pour trouver ce chemin par les rues : le serveur ne les garde pas. Elle y va arrondie à environ 1 km pour trouver la carte hors ligne autour de toi, les atterrissages de parapente proches, le vent en altitude pour un vol, les parcours recommandés, les villes, les dessins, les courses en groupe et les groupes proches, et pour montrer d'abord les lieux près de toi dans une recherche ; ainsi arrondie, elle ne reste pas liée à ton compte. Notre serveur télécharge le vent en altitude chez DWD et ECMWF pour des zones entières, jamais avec ta position. Quand tu partages une activité en direct, ta position exacte va à notre serveur et à qui a le lien, comme décrit dans «Partage en direct».",
         "Sur iPhone, pendant une course que tu as lancée, l'app continue de suivre ta position même téléphone verrouillé ou avec une autre app ouverte, jusqu'à ce que tu arrêtes la course ; l'iPhone l'indique par une marque bleue en haut de l'écran. MuW demande la position seulement pendant que tu utilises l'app, jamais « Toujours ».",
         "Comme tout service internet, notre serveur voit l'adresse internet (IP) d'où vient une requête pendant qu'il y répond. Le journal du serveur n'écrit pas de positions, et la base de données ne contient aucune adresse IP.",
         "Un registre des demandes de parcours, avec leur départ, existe pour reproduire un défaut. Il est éteint sur notre serveur ; allumé, il contient 10 Mo au plus, puis les lignes les plus anciennes sont perdues.",
@@ -461,15 +488,16 @@ const privacy: AboutDocument = {
     {
       heading: "Nutrition",
       blocks: [
-        "«Nutrition» est un journal que tu tiens pour toi. Les aliments que tu ajoutes, ton plan de la semaine, ce que tu notes avoir mangé chaque jour, ton objectif du jour et les calories que tu corriges à la main restent uniquement sur ton téléphone : ils n'arrivent pas sur notre serveur et personne d'autre ne peut les voir. Le «Bilan calorique» de ton profil est calculé sur ton téléphone et n'est affiché qu'à toi.",
-        "Pour estimer l'énergie que tu dépenses, MuW compte sur ton téléphone les activités de ton compte et les données corporelles que tu as saisies dans les «Réglages». Chaque chiffre est une estimation : MuW ne fournit ni régimes ni conseils médicaux.",
-        "Ces données n'ont jamais été sur notre serveur : te déconnecter ou supprimer ton compte ne les efface donc pas. Elles restent sur ton téléphone jusqu'à ce que tu les retires là ou que tu désinstalles l'app.",
+        "«Nutrition» est un journal que tu tiens pour toi. Les aliments que tu ajoutes, ton plan de la semaine, ce que tu notes avoir mangé chaque jour, ton objectif du jour, la raison pour laquelle tu as dit l'utiliser, les calories que tu corriges à la main, tes pesées, ton poids objectif et tes étapes restent uniquement sur ton téléphone : ils n'arrivent pas sur notre serveur et personne d'autre ne peut les voir. Le «Bilan calorique» de ton profil est calculé sur ton téléphone et n'est affiché qu'à toi.",
+        "Pour estimer l'énergie que tu dépenses, MuW compte sur ton téléphone les activités de ton compte et les données corporelles que tu as saisies dans les «Réglages». Si tu le demandes, MuW calcule aussi sur ton téléphone, à partir des mêmes données et d'une formule publique, une estimation d'un objectif de calories par jour : à titre de démonstration seulement, et jamais montrée aux moins de 18 ans. Chaque chiffre est une estimation : MuW n'est pas faite par des professionnels de santé et ne fournit ni régimes ni conseils médicaux. Ta dernière pesée devient aussi ton poids dans les «Réglages». Tes pesées, ton poids objectif et tes étapes appartiennent au compte connecté sur le téléphone : un autre compte sur le même téléphone ne les voit pas, et ils sont effacés de ce téléphone quand tu supprimes le compte dans l'app. Les objectifs de poids ne sont jamais proposés aux moins de 18 ans.",
+        "Ces données n'ont jamais été sur notre serveur : te déconnecter ou supprimer ton compte ne les efface donc pas, sauf tes pesées, ton poids objectif et tes étapes, qui sont effacés quand tu supprimes le compte. Le reste demeure sur ton téléphone jusqu'à ce que tu le retires là ou que tu désinstalles l'app.",
       ],
     },
     {
       heading: "Apple Santé et Health Connect",
       blocks: [
         "Dès que tu actives «Enregistrer dans Apple Santé» (iPhone) ou «Enregistrer dans Health Connect» (Android), chaque activité que tu enregistres y est aussi écrite, sur ton téléphone : le sport, quand elle a commencé et fini, la distance, le parcours et, pour une course, les calories actives estimées. Si, à la fin d'une nage en piscine ou d'une séance en salle de sport, tu touches «Ajouter la fréquence cardiaque depuis Santé», MuW lit la fréquence cardiaque que ta montre a enregistrée pendant cette activité, et rien d'autre ; après ce premier toucher, MuW la lit à la fin de chaque nage et de chaque séance. La moyenne et le maximum restent avec l'activité sur notre serveur et s'affichent dans sa publication, sauf si tu désactives «Afficher la fréquence cardiaque» ; le temps dans chaque zone reste sur ton téléphone. Aucune de tes données de santé n'atteint une publicité. Tu peux l'arrêter dans l'app Santé ou dans Health Connect. Ce qui y est déjà reste jusqu'à ce que tu l'y supprimes, même quand tu supprimes la course ou ton compte.",
+        "Dès que tu touches «Afficher mon sommeil depuis Apple Santé», MuW lit ton sommeil dans Apple Santé (le temps de sommeil et les phases de sommeil) sur ton téléphone et y calcule un score de sommeil. Rien de tout cela n'atteint notre serveur tant que tu ne le publies pas : avec «Partager» sur ton profil, avec «Publier» comme publication à part, ou avec «Sommeil de la nuit dernière» dans la publication d'une activité. Le score, les heures de sommeil, les phases et le jour sont alors conservés sur notre serveur et visibles par toute personne qui peut voir ton profil ou cette publication, jusqu'à ce que tu arrêtes le partage, retires la publication ou supprimes ton compte. Jamais l'heure à laquelle tu t'es couché ou réveillé.",
       ],
     },
     {
@@ -495,7 +523,7 @@ const privacy: AboutDocument = {
             "Strava, comme dit plus haut.",
           ],
         },
-        "Une image ou une vidéo de ta course faites avec «Partager» sont créées sur le téléphone et ne le quittent que par le menu de partage, vers l'endroit où tu les envoies. La vidéo montre la carte autour de ta course, départ et arrivée compris.",
+        "Une image ou une vidéo de ta course faites avec «Partager» sont créées sur le téléphone et ne le quittent que par le menu de partage, vers l'endroit où tu les envoies. La seule exception est «Publier dans le Feed» sur une image : elle devient une photo de ta publication, arrive sur notre serveur comme les autres photos de la publication, et ceux qui peuvent voir la publication la voient. La vidéo montre la carte autour de ta course, départ et arrivée compris.",
       ],
     },
     {

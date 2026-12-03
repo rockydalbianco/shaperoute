@@ -25,6 +25,11 @@ const EVERY: Sport[] = ALL_SPORTS.map((option) => option.id);
 test("«Ski» ⛷️, «Cross-country ski» 🎿, «Ski touring» 🏔️ and «Paragliding» 🪂 are recorded without a shape", () => {
   const snow = ALL_SPORTS.filter((option) => option.recordOnly === true);
   expect(snow.map(({ id, emoji, name }) => [id, emoji, name])).toEqual([
+    // The water sports, since TASK-533 part B («Soon» for now).
+    ["sail", "⛵", "Sailing"],
+    ["windsurf", "🌬️", "Windsurf"],
+    ["kitesurf", "🪁", "Kitesurf"],
+    ["surf", "🏄", "Surf"],
     ["ski", "⛷️", "Ski"],
     ["xc_ski", "🎿", "Cross-country ski"],
     ["skimo", "🏔️", "Ski touring"],
@@ -38,7 +43,17 @@ test("«Ski» ⛷️, «Cross-country ski» 🎿, «Ski touring» 🏔️ and «
   expect(isRecordOnly("skimo")).toBe(true);
   expect(isRecordOnly("paragliding")).toBe(true);
   expect(isRecordOnly("alpinism")).toBe(true);
-  const recorded = ["ski", "xc_ski", "skimo", "alpinism", "paragliding"];
+  const recorded = [
+    "sail",
+    "windsurf",
+    "kitesurf",
+    "surf",
+    "ski",
+    "xc_ski",
+    "skimo",
+    "alpinism",
+    "paragliding",
+  ];
   for (const sport of EVERY.filter((id) => !recorded.includes(id))) {
     expect(isRecordOnly(sport)).toBe(false);
   }
@@ -68,8 +83,10 @@ test("a day on the snow is saved as its own activity, the others as their route"
   expect(runActivityOf("gym")).toBe("gym");
   // And a stretching session as one, without a route (TASK-475 B).
   expect(runActivityOf("stretch")).toBe("stretching");
+  // And a yoga session (TASK-531 part B2).
+  expect(runActivityOf("yoga")).toBe("yoga");
   for (const sport of EVERY.filter(
-    (id) => !isRecordOnly(id) && id !== "gym" && id !== "stretch",
+    (id) => !isRecordOnly(id) && id !== "gym" && id !== "stretch" && id !== "yoga",
   )) {
     expect(runActivityOf(sport)).toBe(activityOf(sport));
   }
@@ -92,12 +109,12 @@ test("a day on the snow is saved as its own activity, the others as their route"
 test("«Draw» says «Record your day», with the sport's sign", () => {
   expect(withoutRouteLabel("ski")).toBe("Record your day");
   expect(withoutRouteLabel("xc_ski")).toBe("Record your day");
-  expect(withoutRouteIcon("ski")).toBe("⛷️");
-  expect(withoutRouteIcon("xc_ski")).toBe("🎿");
+  expect(withoutRouteIcon("ski")).toBe("skiing");
+  expect(withoutRouteIcon("xc_ski")).toBe("xc_skiing");
   expect(withoutRouteLabel("skimo")).toBe("Record your day");
-  expect(withoutRouteIcon("skimo")).toBe("🏔️");
+  expect(withoutRouteIcon("skimo")).toBe("ski_touring");
   expect(withoutRouteLabel("alpinism")).toBe("Record your day");
-  expect(withoutRouteIcon("alpinism")).toBe("🧗");
+  expect(withoutRouteIcon("alpinism")).toBe("alpinism");
 });
 
 test("until part C, downhill shows a ride's speeds and across country a pace", () => {

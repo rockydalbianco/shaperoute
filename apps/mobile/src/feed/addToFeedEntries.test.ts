@@ -1,4 +1,4 @@
-import { addToFeedEntries } from "./addToFeedEntries";
+import { ADD_TO_FEED_ICONS, addToFeedEntries } from "./addToFeedEntries";
 
 // The entries of the Feed's «+» (TASK-481, ADR-0390): the ready ones, in
 // the user's order, without «Soon».
@@ -24,7 +24,7 @@ test("all ready: «Record now», «Already recorded», «Photos only», «From a
   expect(entries[0].detail).toBe("Start an activity now");
   expect(entries[1].detail).toBe("Post an activity from My activities");
   expect(entries[2].detail).toBe("Up to 10 photos, also from Instagram");
-  expect(entries[3].detail).toBe("GPX, TCX or FIT from Strava, Garmin, Komoot…");
+  expect(entries[3].detail).toBe("GPX, TCX, FIT or IGC from Strava, Garmin, Komoot…");
   expect(entries[4].detail).toBe("A workout you already did, written by hand");
   expect(entries[5].detail).toBe("Share one of your gym plans");
 });
@@ -67,4 +67,27 @@ test("«Sleep» comes after «From a file» when it is ready", () => {
     "gym",
     "plan",
   ]);
+});
+
+// TASK-509: no row of words alone. Every entry the sheet can list has its
+// own sign: a new entry without one fails here (and does not compile).
+test("every entry has its own icon, «Sleep» too", () => {
+  const entries = addToFeedEntries({ record: true, filePicker: true, sleep: true });
+  expect(entries.map((entry) => entry.id)).toEqual([
+    "record",
+    "done",
+    "photos",
+    "file",
+    "sleep",
+    "gym",
+    "plan",
+  ]);
+  for (const entry of entries) {
+    expect(ADD_TO_FEED_ICONS[entry.id]).toBeDefined();
+  }
+  const files = Object.values(ADD_TO_FEED_ICONS).map((icon) => JSON.stringify(icon));
+  expect(new Set(files).size).toBe(entries.length);
+  expect(Object.keys(ADD_TO_FEED_ICONS).sort()).toEqual(
+    entries.map((entry) => entry.id).sort(),
+  );
 });

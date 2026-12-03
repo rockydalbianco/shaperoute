@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -27,9 +28,13 @@ import {
   space,
 } from "../theme/tokens";
 import { SheetModal } from "../ui/SheetModal";
-import { useSheetFace } from "../ui/sheetFace";
+import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
-import { type AddToFeedEntryId, addToFeedEntries } from "./addToFeedEntries";
+import {
+  ADD_TO_FEED_ICONS,
+  type AddToFeedEntryId,
+  addToFeedEntries,
+} from "./addToFeedEntries";
 import { PastActivityPost } from "./PastActivityPost";
 import { PlanPostFlow } from "./PlanPostFlow";
 import { SleepPostPage } from "./SleepPostPage";
@@ -94,7 +99,7 @@ export function AddToFeed({
   const [pastOpened, setPastOpened] = useState(false);
   const insets = useSafeAreaInsets();
   // The sheet in the glass look (TASK-469 A7a).
-  const glassSheet = useSheetFace();
+  const [glassSheet, glassBack] = useGlassSheet();
   const { width } = useWindowDimensions();
   const entries = addToFeedEntries({
     record: onRecord !== undefined,
@@ -147,6 +152,7 @@ export function AddToFeed({
           testID="feed-add-backdrop"
         />
         <View style={[styles.sheet, glassSheet]}>
+          {glassBack}
           <View style={[styles.head, entry !== null && styles.headWithBack]}>
             {entry !== null && (
               <Pressable
@@ -190,8 +196,17 @@ export function AddToFeed({
                     accessibilityRole="button"
                     testID={`feed-add-${id}`}
                   >
-                    <Text style={styles.entryTitle}>{title}</Text>
-                    <Text style={styles.entryDetail}>{detail}</Text>
+                    {/* Its sign (TASK-509): the words beside it say it. */}
+                    <Image
+                      source={ADD_TO_FEED_ICONS[id]}
+                      style={styles.entryIcon}
+                      accessible={false}
+                      testID={`feed-add-icon-${id}`}
+                    />
+                    <View style={styles.entryWords}>
+                      <Text style={styles.entryTitle}>{title}</Text>
+                      <Text style={styles.entryDetail}>{detail}</Text>
+                    </View>
                   </Tap>
                 ))}
               </View>
@@ -260,6 +275,9 @@ export function AddToFeed({
   );
 }
 
+/** The side of an entry's sign, as the icons under a post. */
+const ENTRY_ICON_SIZE = 22;
+
 const styles = StyleSheet.create({
   plus: {
     width: MIN_TAP_SIZE,
@@ -267,15 +285,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: color.surface,
+    // Filled with the Feed's sand, its sign in the page's colour (TASK-523
+    // F2, the user's choice 20): `feed/FeedColours.test.ts` keeps 3:1.
+    backgroundColor: color.section.feed,
   },
   pressed: {
     opacity: 0.6,
   },
   plusText: {
-    color: color.text,
+    color: color.background,
     fontSize: fontSize.title,
-    fontWeight: fontWeight.medium,
+    fontWeight: fontWeight.bold,
   },
   backdrop: {
     flexGrow: 1,
@@ -331,13 +351,24 @@ const styles = StyleSheet.create({
   // As the choices of «Add past activity», which the list took over.
   entry: {
     minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
-    gap: 2,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: color.border,
     backgroundColor: color.surface,
+  },
+  // As the icons under a post (TASK-444): white, coloured by the token.
+  entryIcon: {
+    width: ENTRY_ICON_SIZE,
+    height: ENTRY_ICON_SIZE,
+    tintColor: color.text,
+  },
+  entryWords: {
+    flex: 1,
+    gap: 2,
   },
   entryTitle: {
     color: color.text,

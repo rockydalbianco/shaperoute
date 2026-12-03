@@ -67,11 +67,11 @@ test("every page points at files that exist and loads nothing from elsewhere", (
 
 test("the policy is final: its day, no draft notice, nothing left to fill (TASK-237 D, TASK-267 B)", () => {
   const days = {
-    "privacy/index.html": "Last updated: 24 November 2026",
-    "privacy/it/index.html": "Ultimo aggiornamento: 24 novembre 2026",
-    "privacy/de/index.html": "Zuletzt aktualisiert: 24. November 2026",
-    "privacy/fr/index.html": "Dernière mise à jour : 24 novembre 2026",
-    "privacy/es/index.html": "Última actualización: 24 de noviembre de 2026",
+    "privacy/index.html": "Last updated: 3 December 2026",
+    "privacy/it/index.html": "Ultimo aggiornamento: 3 dicembre 2026",
+    "privacy/de/index.html": "Zuletzt aktualisiert: 3. Dezember 2026",
+    "privacy/fr/index.html": "Dernière mise à jour : 3 décembre 2026",
+    "privacy/es/index.html": "Última actualización: 3 de diciembre de 2026",
   };
   for (const [path, html] of Object.entries(pages)) {
     assert.ok(html.includes(`<p class="legal__updated">${days[path]}</p>`), path);
@@ -116,6 +116,19 @@ test("texts are escaped, places to fill marked", () => {
     markedText("Write to [contact email] <now> & then"),
     'Write to <mark class="placeholder">[contact email]</mark> &lt;now&gt; &amp; then',
   );
+});
+
+test("the pages say what a group's chat keeps and when it goes (TASK-495 E)", () => {
+  const chat = {
+    "privacy/index.html": "and for each member up to when they read it",
+    "privacy/it/index.html": "e per ogni membro fin dove ha letto",
+    "privacy/de/index.html": "und für jedes Mitglied, bis wohin es gelesen hat",
+    "privacy/fr/index.html": "et tout le chat quand le groupe est supprimé",
+    "privacy/es/index.html": "y todo el chat cuando se elimina el grupo",
+  };
+  for (const [path, html] of Object.entries(pages)) {
+    assert.ok(html.includes(chat[path]), path);
+  }
 });
 
 test("the home page links to the privacy page", () => {

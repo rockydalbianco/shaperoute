@@ -10,6 +10,14 @@ import { fontWeight, type Palette } from "../theme/tokens";
 import { courseOf, varioPieces } from "./flightMapData";
 import { buildFlightMapPage, parseFlightMapMessage } from "./flightMapPage";
 import { setFlightMapPrefs, useFlightMapPrefs } from "./flightMapPrefs";
+import { addManualWaypoint, useManualWaypoints } from "./manualWaypoints";
+import { MapPointSheet } from "./MapPointSheet";
+import { useSiteLandings } from "./siteLandings";
+import { LEVEL_HEIGHT_M, windSpeedText } from "./WindCard";
+import { useWinds, windOnMap } from "./windStore";
+import { useUnits } from "../units/useUnits";
+import { waypointFeatures } from "./waypointMapData";
+import { useWaypoints } from "./waypointStore";
 
 /**
  * The «Map» widget of the flight screen (TASK-479 part A1, ADR-0388): the
@@ -19,6 +27,10 @@ import { setFlightMapPrefs, useFlightMapPrefs } from "./flightMapPrefs";
  * «3D»/«2D» and the way it turns, heading up or north up; the choice is
  * kept and is every map widget's. The airspaces of the pilot's file near
  * them go with the track (part E2).
+ *
+ * Nothing goes to the page while nobody sees it (TASK-534 part B): with
+ * `seen` false (the app behind another, pocket mode) the pilot and the
+ * track wait, and once seen again they go at once, as they are.
  */
 
 /** The pilot's place goes to the page at most this often, ms. */
@@ -31,7 +43,8 @@ const BUTTON = 64;
 
 let lastFps: number | null = null;
 
-/** The last frames a second a flight map drew, for the measures of A1. */
+/** The last frames a second a flight map drew, for the measures of A1: in
+ * development only, the page counts no frames in the app (TASK-534 B). */
 export function flightMapFps(): number | null {
   return lastFps;
 }
@@ -50,6 +63,8 @@ type Props = {
   airspace?: unknown;
   /** The pilot's task, as the page draws it (part D2); null without one. */
   task?: unknown;
+  /** Whether anyone sees the map (TASK-534 part B); true when not said. */
+  seen?: boolean;
 };
 
 function call(view: WebView | null, script: string): void {
@@ -66,10 +81,11 @@ export function FlightMap({
   height,
   airspace = null,
   task = null,
+  seen = true,
 }: Props) {
   const language = useLanguage();
   const page = useMemo(
-    () => buildFlightMapPage(palette, language),
+    () => buildFlightMapPage(palette, language, { fps: __DEV__ }),
     [palette, language],
   );
   const prefs = useFlightMapPrefs();
@@ -79,6 +95,7 @@ export function FlightMap({
   const course = useRef<number | null>(null);
   const pilotAt = useRef(0);
   const trackAt = useRef(0);
+  const hidden = useRef(false);
   const last = track.fixes[track.fixes.length - 1] ?? null;
 
   // The view, at once and again on every change.
@@ -99,10 +116,20 @@ export function FlightMap({
     }
   }, [ready, takeoff]);
 
-  // The pilot and the track, at most as often as said; at once once ready.
+  // The pilot and the track, at most as often as said; at once once ready,
+  // and at once again when seen after a while unseen.
   useEffect(() => {
+    if (!seen) {
+      hidden.current = true;
+      return;
+    }
     if (!ready || last === null) {
       return;
+    }
+    if (hidden.current) {
+      hidden.current = false;
+      pilotAt.current = 0;
+      trackAt.current = 0;
     }
     const nowMs = last.timeMs;
     if (nowMs - pilotAt.current >= PILOT_EVERY_MS) {
@@ -137,7 +164,68 @@ export function FlightMap({
         )});`,
       );
     }
-  }, [ready, last, track, takeoffMs, headingDeg, circling, airspace, task]);
+  }, [ready, seen, last, track, takeoffMs, headingDeg, circling, airspace, task]);
+
+  // The pilot's waypoints (part D5): the file's and their own, drawn when
+  // either changes; a long press on the map offers to add one.
+  const fromFile = useWaypoints();
+  const manual = useManualWaypoints();
+  const sites = useSiteLandings();
+  // The wind aloft (part H): the hour of the last fix, the level nearest
+  // the pilot's height, drawn beside the pilot.
+  const kept = useWinds();
+  const units = useUnits();
+  const wind = windOnMap(
+    kept,
+    last?.timeMs ?? 0,
+    last?.altitudeM ?? null,
+    LEVEL_HEIGHT_M,
+    last?.point ?? null,
+  );
+  const windKey =
+    wind === null
+      ? ""
+      : `${wind.hpa}|${wind.fromDeg}|${wind.speedMs}|${wind.place.join()}`;
+  useEffect(() => {
+    if (!ready) {
+      return;
+    }
+    const features =
+      wind === null
+        ? []
+        : [
+            {
+              type: "Feature",
+              properties: {
+                from: wind.fromDeg,
+                label: `${wind.hpa} hPa · ${windSpeedText(wind.speedMs, units)} ${
+                  units === "mi" ? "mph" : "km/h"
+                }`,
+              },
+              geometry: { type: "Point", coordinates: [wind.place[1], wind.place[0]] },
+            },
+          ];
+    call(
+      view.current,
+      `window.flight.setWind(${JSON.stringify({ type: "FeatureCollection", features })});`,
+    );
+    // Sent again only when what it shows changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, windKey, units]);
+  const [pressed, setPressed] = useState<LatLon | null>(null);
+  useEffect(() => {
+    if (ready) {
+      call(
+        view.current,
+        `window.flight.setWaypoints(${JSON.stringify(
+          waypointFeatures(
+            [...(fromFile?.waypoints ?? []), ...(sites?.landings ?? [])],
+            manual,
+          ),
+        )});`,
+      );
+    }
+  }, [ready, fromFile, manual, sites]);
 
   const buttons = height >= BUTTONS_MIN_HEIGHT;
   const button = [
@@ -145,7 +233,15 @@ export function FlightMap({
     { backgroundColor: palette.surfaceRaised, borderColor: palette.borderStrong },
   ];
   return (
-    <View style={[styles.box, { borderColor: palette.border }]} testID="flight-map">
+    <View
+      style={[styles.box, { borderColor: palette.border }]}
+      testID="flight-map"
+      // A long press on the map marks a place (part D5): the widget takes
+      // the touch, so the flight screen's own long press does not open its
+      // editor as well (seen on the simulator, 2026-11-26). The editor is
+      // still a long press on any other widget, or «Edit layout».
+      onStartShouldSetResponder={() => true}
+    >
       <WebView
         ref={view}
         style={[styles.page, { backgroundColor: palette.map.background }]}
@@ -166,8 +262,23 @@ export function FlightMap({
             setLoaded(true);
           } else if (message?.type === "fps") {
             lastFps = message.fps;
+          } else if (message?.type === "press") {
+            setPressed(message.point);
           }
         }}
+      />
+      <MapPointSheet
+        point={pressed}
+        palette={palette}
+        onWaypoint={(point) => {
+          addManualWaypoint(point, false);
+          setPressed(null);
+        }}
+        onLanding={(point) => {
+          addManualWaypoint(point, true);
+          setPressed(null);
+        }}
+        onClose={() => setPressed(null)}
       />
       {loaded ? null : (
         <View

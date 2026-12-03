@@ -14,6 +14,8 @@ import type { Language } from "../i18n/languages";
 import { useLanguage } from "../i18n/useLanguage";
 import { clockLabel } from "../navigation/freeRun";
 import { useFollowsDoor } from "../social/followsDoor";
+import { LINE_ICONS } from "../sportSigns/lineIcons";
+import { SportIcon, SportLine } from "../sportSigns/SportIcon";
 import {
   color,
   font,
@@ -128,6 +130,7 @@ export function GymDrawGuide({
   /** «Start workout» of Draw: today's plan when there is one. */
   onStart?: () => void;
   startLabel?: string;
+  /** The sport's activity, drawn as its line sign (TASK-510). */
   startIcon?: string;
   /** The line under the title without a plan. */
   hint?: string;
@@ -202,9 +205,7 @@ export function GymDrawGuide({
         testID={testID}
       >
         {startIcon !== undefined && (
-          <Text style={styles.startText} importantForAccessibility="no">
-            {startIcon}
-          </Text>
+          <SportIcon activity={startIcon} size={START_ICON} tint={color.onAccent} />
         )}
         <Text style={styles.startText}>{label}</Text>
       </Pressable>
@@ -370,7 +371,14 @@ export function GymDrawGuide({
               accessibilityRole="button"
               testID="gym-guide-new-plan"
             >
-              <Text style={styles.ghostText}>{`📋 ${t("New plan")}`}</Text>
+              <SportLine
+                source={LINE_ICONS.plan}
+                size={START_ICON}
+                tint={color.text}
+                textStyle={styles.ghostText}
+              >
+                {t("New plan")}
+              </SportLine>
             </Pressable>
           )}
         </View>
@@ -384,7 +392,14 @@ export function GymDrawGuide({
               accessibilityRole="button"
               testID="gym-guide-month"
             >
-              <Text style={styles.label}>{`📅 ${t("Gym calendar")}`}</Text>
+              <SportLine
+                source={LINE_ICONS.calendar}
+                size={LABEL_ICON}
+                tint={color.textMuted}
+                textStyle={styles.label}
+              >
+                {t("Gym calendar")}
+              </SportLine>
               <Text style={styles.tileValue}>{monthLine(shown.count)}</Text>
               {shown.last !== null && (
                 <Text style={styles.muted} testID="gym-guide-last">
@@ -400,7 +415,14 @@ export function GymDrawGuide({
               accessibilityRole="button"
               testID="gym-guide-plans"
             >
-              <Text style={styles.label}>{`📋 ${t("Plans")}`}</Text>
+              <SportLine
+                source={LINE_ICONS.plan}
+                size={LABEL_ICON}
+                tint={color.textMuted}
+                textStyle={styles.label}
+              >
+                {t("Plans")}
+              </SportLine>
               <Text style={styles.tileValue}>{plansCount(plans.length)}</Text>
             </Pressable>
           )}
@@ -471,6 +493,13 @@ export function GymDrawGuide({
 }
 
 const NUMBER_SIZE = 24;
+
+/** The sign beside «Start workout» and «New plan»: as the words, a little
+ * taller. */
+const START_ICON = 18;
+
+/** The sign beside a tile's small label (TASK-510). */
+const LABEL_ICON = 15;
 
 const styles = StyleSheet.create({
   page: {

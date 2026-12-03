@@ -1,0 +1,123 @@
+import { TABLES } from "../i18n/translate";
+import { ALL_EXERCISES, exerciseByKey } from "../stretch/allExercises";
+import { YOGA_EXERCISES } from "./exercisesYoga";
+import { SANSKRIT_KEYS, sanskritName } from "./sanskrit";
+
+/** The stretching exercises that are yoga poses, by the name the app shows. */
+const OF_TODAY: readonly (readonly [key: string, name: string, sanskrit: string])[] = [
+  ["downDog", "Downward dog", "Adho Mukha Svanasana"],
+  ["child", "Child's pose", "Balasana"],
+  ["catCow", "Cat–cow", "Marjaryasana–Bitilasana"],
+  ["sphinx", "Sphinx", "Salamba Bhujangasana"],
+  ["pigeon", "Pigeon", "Eka Pada Rajakapotasana"],
+  ["bridge", "Bridge", "Setu Bandha Sarvangasana"],
+  ["butterfly", "Butterfly", "Baddha Konasana"],
+  ["lizard", "Lizard lunge", "Utthan Pristhasana"],
+  ["deepSquat", "Deep squat", "Malasana"],
+  ["forwardFold", "Forward fold", "Uttanasana"],
+  ["seatedFold", "Seated forward fold", "Paschimottanasana"],
+  ["wideFold", "Wide-leg forward fold", "Prasarita Padottanasana"],
+  ["seatedTwist", "Seated twist", "Ardha Matsyendrasana"],
+  ["lyingTwist", "Lying twist", "Supta Matsyendrasana"],
+  ["halfSplit", "Half split", "Ardha Hanumanasana"],
+  ["frog", "Frog", "Mandukasana"],
+  ["legsUpWall", "Legs up the wall", "Viparita Karani"],
+  ["restBreath", "Resting breath", "Savasana"],
+];
+
+/** The yoga poses' Sanskrit names, in the order of the approved list. */
+const OF_YOGA: readonly string[] = [
+  "Tadasana",
+  "Utkatasana",
+  "Virabhadrasana I",
+  "Virabhadrasana II",
+  "Virabhadrasana III",
+  "Viparita Virabhadrasana",
+  "Trikonasana",
+  "Utthita Parsvakonasana",
+  "Parsvottanasana",
+  "Anjaneyasana",
+  "Ashta Chandrasana",
+  "Utkata Konasana",
+  "Vrksasana",
+  "Garudasana",
+  "Ardha Chandrasana",
+  "Natarajasana",
+  "Phalakasana",
+  "Chaturanga Dandasana",
+  "Vasisthasana",
+  "Bhujangasana",
+  "Urdhva Mukha Svanasana",
+  "Salabhasana",
+  "Dhanurasana",
+  "Ustrasana",
+  "Ardha Pincha Mayurasana",
+  "Uttana Shishosana",
+  "Sukhasana",
+  "Dandasana",
+  "Navasana",
+  "Janu Sirsasana",
+  "Gomukhasana",
+  "Virasana",
+  "Ardha Purvottanasana",
+  "Ananda Balasana",
+  "Supta Baddha Konasana",
+  "Matsyasana",
+  "Bakasana",
+];
+
+describe("the Sanskrit names of the poses", () => {
+  it("names every yoga pose, as approved", () => {
+    expect(YOGA_EXERCISES.map((exercise) => sanskritName(exercise.key))).toEqual(
+      OF_YOGA,
+    );
+  });
+
+  it("names the eighteen stretching exercises that are yoga poses, by their keys", () => {
+    expect(OF_TODAY).toHaveLength(18);
+    for (const [key, name, sanskrit] of OF_TODAY) {
+      // The key is the exercise the list means: it has that name today.
+      expect(exerciseByKey(key)?.name).toBe(name);
+      expect(sanskritName(key)).toBe(sanskrit);
+    }
+  });
+
+  it("names those fifty-five and no other: an exercise without a Sanskrit name has none", () => {
+    expect(SANSKRIT_KEYS).toHaveLength(55);
+    expect([...SANSKRIT_KEYS].sort()).toEqual(
+      [
+        ...YOGA_EXERCISES.map((exercise) => exercise.key),
+        ...OF_TODAY.map(([key]) => key),
+      ].sort(),
+    );
+    const named = new Set(SANSKRIT_KEYS);
+    const plain = ALL_EXERCISES.filter((exercise) => !named.has(exercise.key));
+    // Since part B3 the 37 yoga poses are among the app's exercises.
+    expect(plain).toHaveLength(ALL_EXERCISES.length - 55);
+    for (const exercise of plain) {
+      expect(sanskritName(exercise.key)).toBeUndefined();
+    }
+    expect(sanskritName("quad")).toBeUndefined();
+    expect(sanskritName("fromANewerVersion")).toBeUndefined();
+    // Not a name inherited from every object.
+    expect(sanskritName("toString")).toBeUndefined();
+    expect(sanskritName("constructor")).toBeUndefined();
+  });
+
+  it("gives each pose a name of its own, written without diacritics", () => {
+    const names = SANSKRIT_KEYS.map((key) => sanskritName(key) as string);
+    expect(new Set(names).size).toBe(names.length);
+    for (const name of names) {
+      // Plain letters, a space between words, a dash for the cat and the cow.
+      expect(name).toMatch(/^[A-Z][A-Za-z]+(?:[ –][A-Z][A-Za-z]*)*$/);
+    }
+  });
+
+  it("is never translated: no language has a Sanskrit name among its texts", () => {
+    for (const table of Object.values(TABLES)) {
+      for (const key of SANSKRIT_KEYS) {
+        expect((sanskritName(key) as string) in table).toBe(false);
+      }
+    }
+  });
+});

@@ -352,5 +352,14 @@ def test_the_migration_adds_wheelchair_to_the_four_tables_and_keeps_the_rest(
     # Every activity of a run is let in once all migrations up to this one
     # ran, but the ones of a later migration: alpinism (TASK-463).
     # And stretching (TASK-475).
-    later = {"alpinism", "stretching"}
+    # And the water sports (TASK-533), and yoga (TASK-531).
+    later = {
+        "alpinism",
+        "stretching",
+        "sailing",
+        "windsurfing",
+        "kitesurfing",
+        "surfing",
+        "yoga",
+    }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

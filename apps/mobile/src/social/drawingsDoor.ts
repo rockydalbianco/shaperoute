@@ -10,6 +10,7 @@ import type {
   SkiNames,
   SkiResort,
   SkiSeason,
+  SkiSeasonDays,
 } from "@shaperoute/shared-types";
 import { DRAWING_PHOTO_PLACES } from "@shaperoute/shared-types";
 import {
@@ -24,6 +25,7 @@ import {
 import { sessionEnded } from "../account/messages";
 import type { Account } from "../account/useAccount";
 import type { AccountOutcome } from "../api/accounts";
+import { apiKey } from "../api/apiUrl";
 import {
   choiceOf as choiceOfDrawing,
   type DrawingChoice,
@@ -52,6 +54,7 @@ import {
 } from "../api/skiDays";
 import { fetchSkiNames } from "../api/skiNames";
 import { fetchSkiSeason } from "../api/skiSeason";
+import { fetchSkiSeasonDays } from "../api/skiSeasonDays";
 import { themedOf } from "../contest/contestApi";
 import { enteredIn, keptContest } from "../contest/contestKept";
 import { sendEntry } from "../contest/sendEntry";
@@ -181,6 +184,12 @@ export type DrawingsDoor = {
    * null with nobody signed in, or when the API did not give it. Without
    * it (a door of a test made before) there is no season. */
   skiSeasonOf?: (from: string, to: string) => Promise<SkiSeason | null>;
+  /** Every day of skiing between two days, published or not (TASK-549
+   * part D); null as skiSeasonOf: «Days» then says they could not load. */
+  skiDaysOf?: (from: string, to: string) => Promise<SkiSeasonDays | null>;
+  /** The post of one's own day of skiing, whole, to open it from «Days»
+   * (TASK-549 part D); null when it did not come. */
+  skiDayDrawingOf?: (drawingId: string) => Promise<Drawing | null>;
 };
 
 const NO_KEYS: ReadonlySet<string> = new Set();
@@ -212,10 +221,108 @@ const NOTHING: DrawingsDoor = {
   followedResortsOf: async () => null,
   followResortOf: async () => false,
   skiSeasonOf: async () => null,
+  skiDaysOf: async () => null,
+  skiDayDrawingOf: async () => null,
 };
 
 /** Without «Profile» around it (a test of one screen): no drawings. */
 export const DrawingsContext = createContext<DrawingsDoor>(NOTHING);
+
+// ── The drawing of the post open, asked once (TASK-501, O11) ─────────────
+
+type DrawingAnswer = Promise<AccountOutcome<DrawingDetail>>;
+type Asking = { fetchFn?: typeof fetch; key?: string | null };
+
+/** GET /drawings/{id} of the post whose page is open, with how it was
+ * asked: only the same asking reads it. */
+type Shared = {
+  baseUrl: string;
+  token: string;
+  id: string;
+  fetchFn: typeof fetch | undefined;
+  key: string | null;
+  answer: DrawingAnswer;
+  holders: number;
+};
+
+let shared: Shared | null = null;
+
+function sameAsking(
+  one: Shared,
+  baseUrl: string,
+  token: string,
+  id: string,
+  { fetchFn, key }: Asking,
+): boolean {
+  return (
+    one.baseUrl === baseUrl &&
+    one.token === token &&
+    one.id === id &&
+    one.fetchFn === fetchFn &&
+    one.key === (key === undefined ? apiKey() : key)
+  );
+}
+
+/**
+ * The drawing `id` for the page of its post (TASK-501): the page's figures
+ * (feed/usePostStats) and the map it opens (`open`) read this one answer,
+ * asked once. Held while the page is open and let go when it closes; an
+ * answer that is not the drawing is let go at once, so the map asks again.
+ */
+export function holdDrawing(
+  baseUrl: string,
+  token: string,
+  id: string,
+  asking: Asking = {},
+): { answer: DrawingAnswer; release: () => void } {
+  if (shared === null || !sameAsking(shared, baseUrl, token, id, asking)) {
+    const key = asking.key === undefined ? apiKey() : asking.key;
+    const one: Shared = {
+      baseUrl,
+      token,
+      id,
+      fetchFn: asking.fetchFn,
+      key,
+      answer: fetchDrawing(baseUrl, token, id, { fetchFn: asking.fetchFn, key }),
+      holders: 0,
+    };
+    void one.answer.then((outcome) => {
+      if (outcome.kind !== "ok" && shared === one) {
+        shared = null;
+      }
+    });
+    shared = one;
+  }
+  const held = shared;
+  held.holders += 1;
+  let released = false;
+  return {
+    answer: held.answer,
+    release: () => {
+      if (released) {
+        return;
+      }
+      released = true;
+      held.holders -= 1;
+      if (held.holders <= 0 && shared === held) {
+        shared = null;
+      }
+    },
+  };
+}
+
+/** The answer a page holds for the drawing `id`, asked the same way; null
+ * when no page holds it. */
+function heldDrawing(
+  baseUrl: string,
+  token: string,
+  id: string,
+  asking: Asking,
+): DrawingAnswer | null {
+  return shared !== null && sameAsking(shared, baseUrl, token, id, asking)
+    ? shared.answer
+    : null;
+}
 
 export function useDrawingsDoor(): DrawingsDoor {
   return useContext(DrawingsContext);
@@ -590,6 +697,41 @@ export function useDrawingsOf(
     [baseUrl, ended, fetchFn, key, token],
   );
 
+  // TASK-549 part D: every day of the season, and the post of one to open.
+  const skiDaysOf = useCallback(
+    async (from: string, to: string) => {
+      if (token === null || baseUrl === null) {
+        return null;
+      }
+      const outcome = await fetchSkiSeasonDays(baseUrl, token, from, to, {
+        fetchFn,
+        key,
+      });
+      if (outcome.kind === "ok") {
+        return outcome.value;
+      }
+      ended(token, outcome);
+      return null;
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
+  const skiDayDrawingOf = useCallback(
+    async (drawingId: string): Promise<Drawing | null> => {
+      if (token === null || baseUrl === null) {
+        return null;
+      }
+      const outcome = await fetchDrawing(baseUrl, token, drawingId, { fetchFn, key });
+      if (outcome.kind !== "ok") {
+        ended(token, outcome);
+        return null;
+      }
+      // «Days» opens a Drawing: the whole track stands for its preview.
+      return { ...outcome.value, track_preview: outcome.value.track };
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
   const keepSkiDayOf = useCallback(
     async (runKey: string, request: SkiDayRequest): Promise<SkiDaySent> => {
       if (token === null || baseUrl === null) {
@@ -683,27 +825,29 @@ export function useDrawingsOf(
       asked.current = drawing.id;
       setOpening(drawing.id);
       setOpenProblem(null);
-      void fetchDrawing(baseUrl, token, drawing.id, { fetchFn, key }).then(
-        (outcome) => {
-          if (asked.current !== drawing.id) {
-            return;
-          }
-          asked.current = null;
-          setOpening(null);
-          if (outcome.kind === "ok") {
-            setOpened({ token, drawing: outcome.value });
-            onOpened();
-            return;
-          }
-          ended(token, outcome);
-          setOpenProblem(
-            // Made private, or deleted, since the page came.
-            outcome.kind === "api_error" && outcome.code === "http_error"
-              ? t("This drawing is no longer public.")
-              : (drawingProblem(outcome) ?? ""),
-          );
-        },
-      );
+      // The page of its post may have it already (TASK-501).
+      const answer =
+        heldDrawing(baseUrl, token, drawing.id, { fetchFn, key }) ??
+        fetchDrawing(baseUrl, token, drawing.id, { fetchFn, key });
+      void answer.then((outcome) => {
+        if (asked.current !== drawing.id) {
+          return;
+        }
+        asked.current = null;
+        setOpening(null);
+        if (outcome.kind === "ok") {
+          setOpened({ token, drawing: outcome.value });
+          onOpened();
+          return;
+        }
+        ended(token, outcome);
+        setOpenProblem(
+          // Made private, or deleted, since the page came.
+          outcome.kind === "api_error" && outcome.code === "http_error"
+            ? t("This drawing is no longer public.")
+            : (drawingProblem(outcome) ?? ""),
+        );
+      });
     },
     [baseUrl, ended, fetchFn, key, onOpened, token],
   );
@@ -750,6 +894,8 @@ export function useDrawingsOf(
       followedResortsOf,
       followResortOf,
       skiSeasonOf,
+      skiDaysOf,
+      skiDayDrawingOf,
     }),
     [
       publicKeys,
@@ -779,6 +925,8 @@ export function useDrawingsOf(
       followedResortsOf,
       followResortOf,
       skiSeasonOf,
+      skiDaysOf,
+      skiDayDrawingOf,
     ],
   );
 }

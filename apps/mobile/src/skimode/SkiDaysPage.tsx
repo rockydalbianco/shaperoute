@@ -1,147 +1,167 @@
-import type { Drawing } from "@shaperoute/shared-types";
+import type {
+  Drawing,
+  SkiSeason as Season,
+  SkiSeasonDay,
+  SkiSeasonDays,
+} from "@shaperoute/shared-types";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { dayLabel } from "../activities/activityText";
-import { t } from "../i18n";
-import { durationText } from "../route/runTime";
+import { seasonOf } from "../api/skiSeason";
+import { daysByResort, seasonResortsOf } from "../api/skiSeasonDays";
+import { t, tLater } from "../i18n";
+import { useSettingsGroup } from "../settings/settingsGroup";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { useFollowsDoor } from "../social/followsDoor";
-import { useHeaderScroll } from "../tabs/headerScroll";
+import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
-import { distanceLabel } from "../units/format";
-import { useUnits } from "../units/useUnits";
-import { Hairline } from "../ui/Hairline";
+import { Cascade } from "../ui/Cascade";
+import { inkOn } from "../ui/tint";
 import { Tap } from "../ui/Tap";
 import { keepSkiDay, openedSkiDay } from "./openedSkiDay";
+import { daysLine, SeasonMap } from "./SeasonMap";
 import { SkiDayPage } from "./SkiDayPage";
+import { SkiDayRow } from "./SkiDayRow";
+import { SkiDaysMonth } from "./SkiDaysMonth";
 import { SkiSeason } from "./SkiSeason";
 
-/** How many pages of the profile one ask reads at most, looking for days
- * of skiing among the other posts. */
-export const PAGES_PER_ASK = 5;
+/** The three ways to see the days. */
+export type DaysView = "list" | "month" | "resorts";
 
-/** The days of skiing among `drawings`, in their order. */
-export function skiDaysOf(drawings: readonly Drawing[]): Drawing[] {
-  return drawings.filter((drawing) => drawing.activity === "skiing");
+/** In English: shown with `t()`. */
+const VIEWS: readonly { key: DaysView; label: string }[] = [
+  { key: "list", label: tLater("List") },
+  { key: "month", label: tLater("Month") },
+  { key: "resorts", label: tLater("Resorts") },
+];
+
+/** The days of `resortId`, or all of them. */
+export function daysAt(
+  days: readonly SkiSeasonDay[],
+  resortId: string | null,
+): SkiSeasonDay[] {
+  return resortId === null
+    ? [...days]
+    : days.filter((day) => day.resort?.id === resortId);
 }
-
-type Read = {
-  /** The account they are of: another's are not these. */
-  owner: string;
-  days: Drawing[];
-  /** The cursor of the next page of the profile; null at the last. */
-  next: string | null;
-};
 
 type Props = {
   /** No account: a touch on «Log in» goes to «Profile». */
   onLogIn: () => void;
+  /** Today, on the phone's clock: the tests give theirs. */
+  today?: Date;
 };
 
 /**
- * «Days», the second page of the ski mode (TASK-429 part A, ADR-0357): the
- * account's own days of skiing, the latest first, with the day, the town,
- * the kilometres and the time. They are the posts of the profile with the
- * activity `skiing`. Over them the season (part C, `SkiSeason`); a touch
- * opens the day with «Summary · Map · Runs» (part C, `SkiDayPage`).
+ * «Days», the second page of the ski mode (TASK-429 part A, ADR-0357; since
+ * TASK-549 part D, ADR-0433, the user's choice 1 of 2026-12-03): the season
+ * (`SkiSeason`), then the map of where one skied (`SeasonMap`), then every
+ * day of skiing of the season, published or not (GET /me/ski-days), as a
+ * list, a month or by resort. A touch on a resort of the map stops the list
+ * at its days. A day with a post opens with «Summary · Map · Runs» and its
+ * photos (`SkiDayPage`). In the ice blue of the snow (TASK-523 part G5).
  */
-export function SkiDaysPage({ onLogIn }: Props) {
+export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
   const { account } = useFollowsDoor();
-  const { pageOf } = useDrawingsDoor();
+  const { skiDaysOf, skiDayDrawingOf } = useDrawingsDoor();
   // Kept out of the page: «Map» on a day takes the pages away (TASK-470 D).
   const [opened, setOpenedHere] = useState<Drawing | null>(openedSkiDay);
   const setOpened = (day: Drawing | null) => {
     keepSkiDay(day);
     setOpenedHere(day);
   };
-  const units = useUnits();
+  const face = useSettingsGroup();
   const headerScroll = useHeaderScroll();
+  // Under a floating header the page goes on showing behind it (TASK-469 B3).
+  const underHeader = useUnderHeader();
   // The page goes on under the tab bar: its room at the end (TASK-469 B2a).
   const barRoom = useTabBarRoom();
   const owner =
     account.state.status === "signedIn"
       ? (account.state.session.user.public_id ?? null)
       : null;
-  const [read, setRead] = useState<Read | null>(null);
-  const [asking, setAsking] = useState(false);
+  const { from, to } = seasonOf(today);
+  const [season, setSeason] = useState<Season | null>(null);
+  const [read, setRead] = useState<{
+    owner: string;
+    days: SkiSeasonDays | "failed";
+  } | null>(null);
+  const [view, setView] = useState<DaysView>("list");
+  const [resort, setResort] = useState<string | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
 
-  /** Reads pages from `cursor` until it finds a day, or PAGES_PER_ASK. */
-  const ask = useCallback(
-    async (of: string, cursor: string | null): Promise<Read | null> => {
-      const days: Drawing[] = [];
-      let next = cursor;
-      for (let page = 0; page < PAGES_PER_ASK; page += 1) {
-        const outcome = await pageOf(of, next);
-        if (outcome === null || outcome.kind !== "ok") {
-          return page === 0 ? null : { owner: of, days, next };
-        }
-        days.push(...skiDaysOf(outcome.value.drawings));
-        next = outcome.value.next;
-        if (next === null || days.length > 0) {
-          break;
-        }
-      }
-      return { owner: of, days, next };
+  // The answer is kept only for the account that asked.
+  const load = useCallback(
+    (of: string) => {
+      void (skiDaysOf?.(from, to) ?? Promise.resolve(null)).then((answer) => {
+        setRead((now) =>
+          now !== null && now.owner !== of
+            ? now
+            : { owner: of, days: answer ?? "failed" },
+        );
+      });
     },
-    [pageOf],
+    [from, skiDaysOf, to],
   );
 
   useEffect(() => {
-    if (owner === null) {
+    if (owner !== null) {
+      load(owner);
+    }
+  }, [load, owner]);
+
+  function open(day: SkiSeasonDay) {
+    const post = day.post;
+    if (post === null || opening !== null || skiDayDrawingOf === undefined) {
       return;
     }
-    let live = true;
-    void ask(owner, null).then((first) => {
-      if (live && first !== null) {
-        setRead(first);
+    setOpening(post.id);
+    void skiDayDrawingOf(post.id).then((drawing) => {
+      setOpening(null);
+      if (drawing !== null) {
+        setOpened(drawing);
       }
     });
-    return () => {
-      live = false;
-    };
-  }, [ask, owner]);
+  }
 
-  const shown = read !== null && read.owner === owner ? read : null;
+  const shown = read !== null && read.owner === owner ? read.days : null;
+  const days = shown === null || shown === "failed" ? [] : shown.days;
+  const resorts = seasonResortsOf(season);
+  const listed = daysAt(days, resort);
 
-  function more() {
-    if (shown === null || shown.next === null || asking) {
-      return;
-    }
-    const was = shown;
-    setAsking(true);
-    void ask(was.owner, was.next).then((page) => {
-      setAsking(false);
-      if (page === null) {
-        return;
-      }
-      setRead((now) => {
-        if (now === null || now.owner !== was.owner) {
-          return now;
-        }
-        // A day already shown is not shown twice.
-        const seen = new Set(now.days.map((day) => day.id));
-        return {
-          owner: now.owner,
-          days: [...now.days, ...page.days.filter((day) => !seen.has(day.id))],
-          next: page.next,
-        };
-      });
-    });
+  function rows(of: readonly SkiSeasonDay[], testID: string) {
+    // One card, as a group of «Settings» (TASK-523 C1): its corners hide
+    // the first row's line.
+    return (
+      <View style={face} testID={testID}>
+        <View style={styles.cardRows}>
+          <View style={styles.firstLineHidden}>
+            {of.map((day, at) => (
+              <Cascade key={day.key} index={at}>
+                <SkiDayRow
+                  day={day}
+                  onOpen={day.post === null ? undefined : () => open(day)}
+                />
+              </Cascade>
+            ))}
+          </View>
+        </View>
+      </View>
+    );
   }
 
   return (
     <View style={styles.page}>
       <ScrollView
         {...headerScroll}
-        style={styles.page}
+        style={[styles.page, underHeader]}
         contentContainerStyle={[styles.content, { paddingBottom: space.xxl + barRoom }]}
       >
         <Text style={styles.title} accessibilityRole="header">
           {t("Days@@ski")}
         </Text>
-        {owner !== null && <SkiSeason />}
+        {owner !== null && <SkiSeason today={today} onSeason={setSeason} />}
         {owner === null ? (
           <View style={styles.empty}>
             <Text style={styles.line}>{t("Log in to see your days.")}</Text>
@@ -154,51 +174,87 @@ export function SkiDaysPage({ onLogIn }: Props) {
               <Text style={styles.buttonText}>{t("Log in")}</Text>
             </Tap>
           </View>
-        ) : shown === null ? null : shown.days.length === 0 && shown.next === null ? (
+        ) : shown === null ? null : shown === "failed" ? (
+          <View style={styles.empty}>
+            <Text style={styles.line}>{t("Your days could not load.")}</Text>
+            <Tap
+              style={styles.button}
+              onPress={() => {
+                setRead(null);
+                load(owner);
+              }}
+              accessibilityRole="button"
+              testID="ski-days-again"
+            >
+              <Text style={styles.buttonText}>{t("Try again")}</Text>
+            </Tap>
+          </View>
+        ) : days.length === 0 ? (
           <Text style={[styles.line, styles.empty]}>
             {t("No days on the snow yet.")}
           </Text>
         ) : (
           <>
-            <Text style={styles.label} accessibilityRole="header">
-              {t("Your days")}
-            </Text>
-            <View style={styles.card}>
-              {shown.days.map((day, at) => (
-                <View key={day.id}>
-                  {at > 0 && <Hairline style={styles.inset} />}
-                  <Tap
-                    style={styles.row}
-                    onPress={() => setOpened(day)}
-                    accessibilityRole="button"
-                    testID={`ski-day-${day.id}`}
+            <SeasonMap
+              resorts={resorts}
+              days={season?.days ?? days.length}
+              verticalM={season?.vertical_m ?? 0}
+              chosen={resort}
+              onChoose={(id) => {
+                setResort(id);
+                setView("list");
+              }}
+            />
+            <View style={styles.views} accessibilityRole="tablist">
+              {VIEWS.map(({ key, label }) => {
+                const on = key === view;
+                return (
+                  <Pressable
+                    key={key}
+                    style={[styles.tab, on && styles.tabOn]}
+                    onPress={() => setView(key)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: on }}
+                    testID={`ski-days-${key}`}
                   >
-                    <Text style={styles.day}>
-                      {day.place === null
-                        ? dayLabel(day.started_at)
-                        : `${dayLabel(day.started_at)} · ${day.place}`}
+                    <Text style={[styles.tabText, on && styles.tabTextOn]}>
+                      {t(label)}
                     </Text>
-                    <Text style={styles.numbers}>
-                      {`${distanceLabel(day.distance_m, units)} · ${durationText(day.duration_s)}`}
-                    </Text>
-                  </Tap>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {view === "list" && (
+              <>
+                <Text style={styles.label} accessibilityRole="header">
+                  {resort === null
+                    ? t("Your days")
+                    : (listed[0]?.resort?.name ?? t("Your days"))}
+                </Text>
+                {rows(listed, "ski-days-card")}
+              </>
+            )}
+            {view === "month" && (
+              <SkiDaysMonth
+                days={days}
+                from={from}
+                to={to}
+                today={today}
+                onOpen={open}
+              />
+            )}
+            {view === "resorts" &&
+              daysByResort(days).map((group) => (
+                <View key={group.id ?? ""} style={styles.group}>
+                  <Text style={styles.label} accessibilityRole="header">
+                    {group.name ?? t("No resort")}
+                  </Text>
+                  <Text style={styles.small}>
+                    {daysLine(group.days.length, group.verticalM)}
+                  </Text>
+                  {rows(group.days, `ski-days-resort-${group.id ?? "none"}`)}
                 </View>
               ))}
-            </View>
-            {shown.next !== null && (
-              <Tap
-                style={styles.button}
-                onPress={more}
-                disabled={asking}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: asking, busy: asking }}
-                testID="ski-days-more"
-              >
-                <Text style={styles.buttonText}>
-                  {t(asking ? "Loading…" : "Show more")}
-                </Text>
-              </Tap>
-            )}
           </>
         )}
       </ScrollView>
@@ -222,31 +278,53 @@ const styles = StyleSheet.create({
     ...font.title,
     color: color.text,
   },
+  // The name of the card in the snow's colour where the tone reads it as
+  // words, as the names of the groups of «Settings».
   label: {
     ...font.label,
-    color: color.textMuted,
+    color: inkOn(color.sport.snow, color.textMuted),
   },
-  card: {
-    borderRadius: radius.lg,
-    backgroundColor: color.surface,
-  },
-  inset: {
-    marginHorizontal: space.md,
-  },
-  row: {
-    minHeight: MIN_TAP_SIZE + space.md,
-    justifyContent: "center",
-    gap: space.xs / 2,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-  },
-  day: {
-    ...font.body,
-    color: color.text,
-  },
-  numbers: {
+  small: {
     ...font.small,
     color: color.textMuted,
+  },
+  group: {
+    gap: space.sm,
+  },
+  cardRows: {
+    borderRadius: radius.group,
+    overflow: "hidden",
+  },
+  // The first row's line goes under the card's top edge.
+  firstLineHidden: {
+    marginTop: -StyleSheet.hairlineWidth,
+  },
+  // As «Summary · Map · Runs» of a day (SkiDaySections), with the snow's
+  // colour on the one on screen.
+  views: {
+    flexDirection: "row",
+    gap: space.xs,
+    padding: space.xs,
+    borderRadius: radius.pill,
+    backgroundColor: color.surface,
+  },
+  tab: {
+    flex: 1,
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+  },
+  tabOn: {
+    backgroundColor: color.sport.snow,
+  },
+  tabText: {
+    ...font.body,
+    color: color.textMuted,
+  },
+  // On the sport's colour, the page's: as the sign in its square.
+  tabTextOn: {
+    color: color.background,
   },
   empty: {
     gap: space.md,

@@ -41,6 +41,7 @@
   "order": null,
   "ski_descents": null,
   "flight_split": null,
+  "flight_numbers": null,
   "plan": null,
   "sleep": {
     "night": "2026-09-21",
@@ -53,5 +54,6 @@
       "deep_min": 72
     }
   },
-  "linkable": false
+  "linkable": false,
+  "track_photo": false
 }

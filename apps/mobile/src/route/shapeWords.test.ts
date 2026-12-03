@@ -136,9 +136,9 @@ test("every word names its own shape, and no word is used twice in a language", 
   }
 });
 
-test("the suggestion lists every shape, as the runner reads it", () => {
+test("the suggestion lists every shape the app proposes, as the runner reads it", () => {
   expect(shapeList()).toBe(
-    "circle, heart, star, horse, moon, cat, fish, butterfly, snail, dog head, rabbit head, pumpkin, christmas tree, smiley, ghost, donut, sun, airplane, anchor, bear head, bicycle, cherries, espresso cup, four leaf clover, leaning tower, music note, pear, sailboat, swan, windmill or wine glass",
+    "circle, heart, star, horse, moon, cat, fish, butterfly, snail, dog head, rabbit head, pumpkin, christmas tree, smiley, ghost, donut, sun, airplane, anchor, bear head, bicycle, cherries, espresso cup, four leaf clover, leaning tower, music note, pear, sailboat, swan, windmill, wine glass, ball, candy cane, colosseum, croissant, dolphin, dome, easter egg, eiffel tower, flower, gift, infinity, leaf, light bulb, mountain, owl, padlock, peace, penguin, pizza slice, racket, reindeer, santa hat, scooter, skis, snowflake, snowman, stocking, strawberry, triumphal arch, trophy, turtle or umbrella",
   );
 });
 
@@ -148,4 +148,15 @@ test("a shape's name on screen is a word of its own", () => {
   for (const shape of SHAPES) {
     expect(toShape(shapeName(shape))).toBe(shape);
   }
+});
+
+// TASK-551 (ADR-0434): «Unknown shape. Try: …» names no shape the app no
+// longer proposes; a typed «volpe» still draws the fox.
+test("the suggestion names no hidden shape, the words still find them", () => {
+  for (const name of ["fox head", "medal", "bell"]) {
+    expect(shapeList().split(/, | or /)).not.toContain(name);
+  }
+  expect(toShape("volpe")).toBe("fox_head");
+  expect(toShape("medaglia")).toBe("medal");
+  expect(toShape("campana")).toBe("bell");
 });

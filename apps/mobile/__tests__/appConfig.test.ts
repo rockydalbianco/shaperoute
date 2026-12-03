@@ -1,4 +1,5 @@
 import { getConfig, type ConfigContext } from "expo/config";
+import fs from "fs";
 import path from "path";
 
 import appConfig from "../app.config";
@@ -49,7 +50,7 @@ it("loads app.config.ts with the Expo Go runtime and every plugin of app.json", 
   });
   expect(dynamicConfigPath).toMatch(/app\.config\.ts$/);
   // The store version (TASK-152) must not move Expo Go off its runtime.
-  expect(exp.version).toBe("1.1.0");
+  expect(exp.version).toBe("1.2.1");
   expect(exp.runtimeVersion).toBe("exposdk:57.0.0");
   expect(exp.runtimeVersion).toBe(appJson.expo.runtimeVersion);
   // iPhone only for the App Store (TASK-152): an iPad runs it as an iPhone app.
@@ -89,4 +90,33 @@ it("puts the store texts on the App Store version of the build", () => {
   // `eas metadata:push` edits this App Store Connect version; Apple only
   // takes builds whose version matches it (TASK-152).
   expect(storeConfig.apple.version).toBe(appJson.expo.version);
+});
+
+it("keeps the store texts within the App Store limits", () => {
+  // App Store Connect refuses a longer field when `eas metadata:push` sends
+  // it (TASK-530): name and subtitle 30 characters, keywords 100 with their
+  // commas, promotional text 170, description 4000.
+  const tooLong = Object.entries(storeConfig.apple.info).flatMap(([locale, info]) =>
+    [
+      ["title", info.title.length, 30] as const,
+      ["subtitle", info.subtitle.length, 30] as const,
+      ["keywords", info.keywords.join(",").length, 100] as const,
+      ["promoText", info.promoText.length, 170] as const,
+      ["description", info.description.length, 4000] as const,
+    ]
+      .filter(([, length, limit]) => length > limit)
+      .map(([field, length]) => `${locale} ${field}: ${length}`),
+  );
+  expect(tooLong).toEqual([]);
+});
+
+it("lists store screenshots that are in the repo", () => {
+  // `eas metadata:push` uploads these files to App Store Connect (TASK-530
+  // part B): a path without its file stops the push half way.
+  const missing = Object.values(storeConfig.apple.info)
+    .flatMap((info) =>
+      "screenshots" in info ? Object.values(info.screenshots).flat() : [],
+    )
+    .filter((file) => !fs.existsSync(path.join(__dirname, "..", file)));
+  expect(missing).toEqual([]);
 });

@@ -8,12 +8,16 @@ import calendar from "@shaperoute/shared-types/fixtures/activity-calendar.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { ActivityCalendar, Session } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { type FlightBests, isFlightBests } from "../api/flightBests";
 import { translate } from "../i18n/translate";
+import { inkOnFilled } from "../route/DrawKinds";
 import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { bestRows } from "./FlightBests";
 import { FlightPage } from "./FlightPage";
 import { flightsLine } from "./FlightsMonth";
@@ -248,4 +252,39 @@ test("the words, in each language", () => {
       "GPS débil · ±{m} m: espera al aire libre",
     ],
   ]);
+});
+
+const styleOf = (testID: string) =>
+  StyleSheet.flatten(screen.getByTestId(testID, HIDDEN).props.style);
+
+test("in the indigo of the air (TASK-523 G4): the hero, the GPS, the days, the rows", async () => {
+  await shown(api(), gps(4.6));
+  // «Ready to fly» on the veil of the air, its square filled with it.
+  expect(styleOf("ready-to-fly-hero")).toMatchObject({
+    backgroundColor: tintOver(color.sport.air, color.surface),
+  });
+  expect(styleOf("ready-to-fly-square")).toMatchObject({
+    backgroundColor: color.sport.air,
+  });
+  // The dot of a ready GPS, no longer the route's yellow.
+  expect(styleOf("ready-gps-dot")).toMatchObject({ backgroundColor: color.sport.air });
+  // The days flown filled with the indigo, their number in the ink that reads.
+  expect(styleOf("flown-8")).toMatchObject({ backgroundColor: color.sport.air });
+  expect(StyleSheet.flatten(screen.getByText("8", HIDDEN).props.style)).toMatchObject({
+    color: inkOnFilled(color.sport.air),
+  });
+  // A square for each best, and for «Takeoffs».
+  expect(styleOf("flight-best-highest-square")).toMatchObject({
+    backgroundColor: color.sport.air,
+  });
+  expect(styleOf("flight-best-longest-square")).toBeTruthy();
+  expect(screen.queryByTestId("flight-best-farthest-square", HIDDEN)).toBeNull();
+  expect(styleOf("takeoffs-button-square")).toMatchObject({
+    backgroundColor: color.sport.air,
+  });
+});
+
+test("a weak GPS keeps its dot faint: the words say it is weak", async () => {
+  await shown(api(), gps(25.2));
+  expect(styleOf("ready-gps-dot")).toMatchObject({ backgroundColor: color.textFaint });
 });

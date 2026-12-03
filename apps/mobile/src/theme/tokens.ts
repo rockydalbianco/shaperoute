@@ -147,6 +147,133 @@ export type Shade = {
    * is filled, one that helps has an outline.
    */
   readonly muscle: string;
+  /**
+   * What was eaten, in «Nutrition» (TASK-489 part H, the user's choice of
+   * 2026-11-26: «rosso e verde»): its ring, its columns of the week and the
+   * dot beside its number, next to the red of what the body used
+   * (`energy`). A green; 4.5:1 at least on `background`, `surface` and
+   * `surfaceRaised`, and never the only sign: each has its label and its
+   * number.
+   */
+  readonly food: string;
+
+  /**
+   * Protein, carbohydrates and fat, in «Nutrition» (TASK-489 part L,
+   * ADR-0397): the three rings of a recipe and the three bars of the diary
+   * (the user's choice of 2026-11-27, «Sì, stessi colori»). A blue, a violet
+   * and a pink, so none reads as the route (yellow), the calories (red) or
+   * what was eaten (green); 4.5:1 at least on `background`, `surface` and
+   * `surfaceRaised`, 3:1 on `border` (a ring's track), and never the only
+   * sign: each has its label and its number (`macroContrast.test.ts`).
+   */
+  readonly protein: string;
+  readonly carbs: string;
+  readonly fat: string;
+  /**
+   * The covers of the recipes' cards (TASK-489 part L): each recipe has one
+   * of these tints, behind its dish and its calories. The text keeps 4.5:1
+   * on every one, in every tone at every step.
+   */
+  readonly dish: {
+    readonly amber: string;
+    readonly tomato: string;
+    readonly leaf: string;
+    readonly sea: string;
+    readonly plum: string;
+    readonly sand: string;
+  };
+  /**
+   * The groups of the stretching home (TASK-520, ADR-0415; the user's sketch
+   * of 2026-11-27): a coral for the body, a violet for the moments of the
+   * day, a light blue for the sports, a pink for intimacy and a green for
+   * the rest. They are the same hues as `warning`, `carbs`, `runDay`,
+   * `muscle` and `food`, kept as tokens of their own so that each of those
+   * keeps its one meaning. A group's name, its icon and the halo behind its
+   * figure: 4.5:1 at least on `background`, `surface` and `surfaceRaised`,
+   * and never the only sign, each group has its name. The yellow stays on
+   * «Start» alone.
+   */
+  readonly stretch: {
+    readonly body: string;
+    readonly moments: string;
+    readonly sports: string;
+    readonly intimacy: string;
+    readonly more: string;
+  };
+  /**
+   * The sections of the app (TASK-523, ADR-0417; the user's sketch of
+   * 2026-11-27, «uno per sezione»): an apricot for «Draw», a violet for the
+   * profile, a light blue for «Explore» and the account, a sand for the Feed
+   * and the notifications, a green for the messages and the feedback. In
+   * the dark tone, where a hue is one the app has already
+   * (`stretch.moments`, `runDay`, `food`) the value is the same, kept as a
+   * token of its own so that each keeps its one meaning. On a page's hero,
+   * its rings and the icons of its cards, never on a long list: 3:1 at
+   * least on `background`, `surface`, `surfaceRaised` and `border` (a
+   * ring's track) in every tone, as a shape needs, and never the only sign.
+   * In the dark tone they keep the 4.5:1 of words too. The light tone at its
+   * brightest has them livelier (the user's choice of 2026-11-27, «Sì, più
+   * vivi»), which words do not stand: there a group's name is written in
+   * the text's colour (`../ui/tint`, `inkOn`; `sectionContrast.test.ts`).
+   * The yellow stays the route's.
+   */
+  readonly section: {
+    readonly draw: string;
+    readonly profile: string;
+    readonly explore: string;
+    readonly feed: string;
+    readonly messages: string;
+  };
+  /**
+   * Three more hues, as the icons of the iPhone's «Settings» (TASK-523 part
+   * E, ADR-0417; the user's «Sì, rosso arancio blu», 2026-12-01): a red for
+   * the heart of «Favorites», an orange for the follow requests, a blue for
+   * the followers. Where a section's colour would go (a filled square, a
+   * veiled counter), with the same rules: 3:1 at least on `background`,
+   * `surface`, `surfaceRaised`, `border` and on their own veil in every tone,
+   * the 4.5:1 of words in the dark tone (`hueContrast.test.ts`). None is the
+   * route's yellow, a warning, an error or the calories' red.
+   */
+  readonly hue: {
+    readonly red: string;
+    readonly orange: string;
+    readonly blue: string;
+  };
+  /**
+   * One colour per sport (TASK-523 part G, ADR-0417; the user's «Un colore
+   * per sport» and «Sì, vanno bene», 2026-12-02): an ice blue for the snow
+   * (ski, cross-country, snowshoes, ski touring and the ski mode), a teal for
+   * the pool, an indigo for flying. Road, walking, cycling and open water
+   * keep `section.draw`. On the hero, the rings, the squares, the veils and
+   * the chosen item of an activity's end and of a sport's pages, never the
+   * only sign. The rules of a section: 3:1 at least on `background`,
+   * `surface`, `surfaceRaised`, `border` and on their own veil in every tone,
+   * the 4.5:1 of words in the dark tone (`sportContrast.test.ts`). None is
+   * a section, a hue, a warning, an error or the calories' red; the yellow
+   * stays the route's.
+   */
+  readonly sport: {
+    readonly snow: string;
+    readonly pool: string;
+    readonly air: string;
+  };
+  /**
+   * The weather's line signs (TASK-510 part C, the user's «Un colore per
+   * tipo», 2026-12-01): an amber for the sun (not the route's yellow), a
+   * light grey for the clouds and the moon, a light blue for rain and
+   * drizzle, an ice white for snow and sleet (a steel blue in the light
+   * tone, where white would not show), a violet for thunder, a grey for fog.
+   * Never the only sign: each sky has its own shape. 3:1 at least on
+   * `surface` and `surfaceRaised` in every tone (`palettes.test.ts`).
+   */
+  readonly weather: {
+    readonly sun: string;
+    readonly cloud: string;
+    readonly rain: string;
+    readonly snow: string;
+    readonly thunder: string;
+    readonly fog: string;
+  };
 
   readonly map: {
     readonly background: string;
@@ -211,6 +338,42 @@ export const SHADES: Readonly<
       north: "#FF5B4F",
       runDay: "#4DD2FF",
       muscle: "#FF6FB5",
+      food: "#4FD08A",
+      protein: "#6FA8FF",
+      carbs: "#B892FF",
+      fat: "#FF8AC4",
+      dish: {
+        amber: "#8A5A00",
+        tomato: "#A8321F",
+        leaf: "#2E6B2A",
+        sea: "#1F5F7A",
+        plum: "#6A3585",
+        sand: "#6B5A3A",
+      },
+      stretch: {
+        body: "#FF8A5C",
+        moments: "#A99BFF",
+        sports: "#4DD2FF",
+        intimacy: "#FF6FB5",
+        more: "#4FD08A",
+      },
+      section: {
+        draw: "#F5A066",
+        profile: "#A99BFF",
+        explore: "#4DD2FF",
+        feed: "#E3C596",
+        messages: "#4FD08A",
+      },
+      hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
+      sport: { snow: "#6CB4FF", pool: "#3DD6C3", air: "#8F8CFF" },
+      weather: {
+        sun: "#FFB547",
+        cloud: "#C9C4BB",
+        rain: "#5CC8FF",
+        snow: "#E3F1FF",
+        thunder: "#B892FF",
+        fog: "#A39C92",
+      },
       map: {
         background: "#100F0C",
         water: "#101F29",
@@ -243,6 +406,42 @@ export const SHADES: Readonly<
       north: "#FF7068",
       runDay: "#6EDBFF",
       muscle: "#FF8FC5",
+      food: "#7BE3AA",
+      protein: "#9CC4FF",
+      carbs: "#CDB2FF",
+      fat: "#FFB0D6",
+      dish: {
+        amber: "#915F08",
+        tomato: "#B23E2B",
+        leaf: "#387535",
+        sea: "#2A6A85",
+        plum: "#764191",
+        sand: "#766545",
+      },
+      stretch: {
+        body: "#FFA382",
+        moments: "#C4BAFF",
+        sports: "#6EDBFF",
+        intimacy: "#FF9CCC",
+        more: "#7BE3AA",
+      },
+      section: {
+        draw: "#FFBC8F",
+        profile: "#C4BAFF",
+        explore: "#6EDBFF",
+        feed: "#EED9B5",
+        messages: "#7BE3AA",
+      },
+      hue: { red: "#FFA8A3", orange: "#FFC27A", blue: "#9CCBFF" },
+      sport: { snow: "#91C7FF", pool: "#6EE0D2", air: "#BEBCFF" },
+      weather: {
+        sun: "#FFC266",
+        cloud: "#DAD6CF",
+        rain: "#7DD6FF",
+        snow: "#EEF7FF",
+        thunder: "#CDB3FF",
+        fog: "#C2BCB2",
+      },
       map: {
         background: "#2B2925",
         water: "#1F3A4B",
@@ -277,6 +476,42 @@ export const SHADES: Readonly<
       north: "#C42F24",
       runDay: "#006E94",
       muscle: "#A8185F",
+      food: "#095428",
+      protein: "#0F3F8F",
+      carbs: "#4B2696",
+      fat: "#86174F",
+      dish: {
+        amber: "#F5C453",
+        tomato: "#F59A80",
+        leaf: "#A3D683",
+        sea: "#84C8E6",
+        plum: "#CDA3E8",
+        sand: "#DDC59A",
+      },
+      stretch: {
+        body: "#8A2E0A",
+        moments: "#3F2FA3",
+        sports: "#005370",
+        intimacy: "#8F1552",
+        more: "#095428",
+      },
+      section: {
+        draw: "#7A3A08",
+        profile: "#3F2FA3",
+        explore: "#005370",
+        feed: "#5E4712",
+        messages: "#095428",
+      },
+      hue: { red: "#8E1A14", orange: "#7A3D00", blue: "#0A3F8A" },
+      sport: { snow: "#114B8F", pool: "#00564E", air: "#454099" },
+      weather: {
+        sun: "#7A4F00",
+        cloud: "#4A4640",
+        rain: "#005A7A",
+        snow: "#2F5F80",
+        thunder: "#5B34A0",
+        fog: "#55504A",
+      },
       map: {
         background: "#DAD7CF",
         water: "#9CC2D8",
@@ -309,6 +544,42 @@ export const SHADES: Readonly<
       north: "#C8352A",
       runDay: "#007BA3",
       muscle: "#B81D6A",
+      food: "#0F6B35",
+      protein: "#1A4FA8",
+      carbs: "#5A2FB0",
+      fat: "#9E1C5E",
+      dish: {
+        amber: "#FAD57A",
+        tomato: "#F8B09B",
+        leaf: "#B9E29E",
+        sea: "#A0D6EE",
+        plum: "#DAB9EF",
+        sand: "#E8D5B0",
+      },
+      stretch: {
+        body: "#A8380C",
+        moments: "#4B39BF",
+        sports: "#006A8F",
+        intimacy: "#A51A60",
+        more: "#0F6B35",
+      },
+      section: {
+        draw: "#BA5B16",
+        profile: "#7563E6",
+        explore: "#007DAB",
+        feed: "#9A6F21",
+        messages: "#168649",
+      },
+      hue: { red: "#D42A20", orange: "#B85400", blue: "#0062CC" },
+      sport: { snow: "#1A70D6", pool: "#00877A", air: "#6A62EC" },
+      weather: {
+        sun: "#9A5B00",
+        cloud: "#5C564F",
+        rain: "#00739E",
+        snow: "#3E6F96",
+        thunder: "#7240C0",
+        fog: "#68625A",
+      },
       map: {
         background: "#F5F4F0",
         water: "#B5D6E8",
@@ -386,6 +657,29 @@ export const statusBarStyle: "light" | "dark" = tone.tone === "dark" ? "light" :
  */
 export const GLASS_VEIL = 0.88;
 
+/**
+ * How much of the tone's background is laid over the phone's real glass
+ * (TASK-469 part B, the user's choice of 2026-11-26, «Prova la velatura»).
+ * The real glass lightens and darkens with what is behind it, and what the
+ * app draws on it keeps its own colour: in the simulator the icons of the
+ * tab bar fell to 1.8:1 over a white photo in the dark tone. With this
+ * tint, and everything on the glass in the full text colour, they keep
+ * 4.5:1 there, and the glass still lets what is behind be seen.
+ *
+ * The least share: a tone whose background is lighter (the dark tone at
+ * its brighter steps) takes a little more, see `realTintShare`.
+ */
+export const REAL_GLASS_TINT = 0.6;
+
+/**
+ * How much more of the tone's background a sheet of real glass takes than
+ * the tab bar (TASK-469 B4, the user's choice of 2026-11-27, «Sì,
+ * avanti»). A sheet holds running text and its secondary text: with the
+ * bar's tint the comments kept 10:1 over a white photo in the dark tone,
+ * but «Reply» and the time fell just short, at 4.3–4.4:1.
+ */
+export const REAL_GLASS_SHEET_EXTRA = 0.1;
+
 /** The colours of the glass in a tone (TASK-469, ADR-0383). */
 export type GlassColors = {
   /** The tint: the tone's background. */
@@ -402,6 +696,12 @@ export type GlassColors = {
   readonly shadow: string;
   /** What marks the chosen thing on the glass: the text, faint. Never yellow. */
   readonly selected: string;
+  /** Over the phone's real glass: the tint at `REAL_GLASS_TINT`, as
+   * `#RRGGBBAA`. Never yellow. */
+  readonly realTint: string;
+  /** Over the real glass of a sheet: the tint `REAL_GLASS_SHEET_EXTRA`
+   * stronger, still under the veil. Never yellow. */
+  readonly realSheetTint: string;
 };
 
 /** `share` (0–1) as the two hex digits of an alpha. */
@@ -410,6 +710,57 @@ function alphaHex(share: number): string {
     .toString(16)
     .padStart(2, "0")
     .toUpperCase();
+}
+
+/** The relative luminance of `#RRGGBB`, as WCAG counts it. */
+function luminanceOf(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const c = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The contrast of `text` on `tint` laid at `alpha` (0–1) over `under`. */
+function contrastOnTint(
+  text: string,
+  tint: string,
+  alpha: number,
+  under: string,
+): number {
+  const seen = [1, 3, 5]
+    .map((at) =>
+      Math.round(
+        parseInt(tint.slice(at, at + 2), 16) * alpha +
+          parseInt(under.slice(at, at + 2), 16) * (1 - alpha),
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+  const [light, dark] = [luminanceOf(text), luminanceOf(`#${seen}`)].sort(
+    (a, b) => b - a,
+  );
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/**
+ * How much of `palette`'s background goes over the phone's real glass:
+ * `REAL_GLASS_TINT`, or the least share above it at which the text keeps
+ * 4.5:1 on the tint alone over a white photo and over a black one. Never
+ * more than the veil of part A, where it always does.
+ */
+function realTintShare(palette: Palette): number {
+  for (let percent = REAL_GLASS_TINT * 100; percent < GLASS_VEIL * 100; percent += 2) {
+    const alpha = Math.round((percent / 100) * 255) / 255;
+    const holds = ["#FFFFFF", "#000000"].every(
+      (under) => contrastOnTint(palette.text, palette.background, alpha, under) >= 4.5,
+    );
+    if (holds) {
+      return percent / 100;
+    }
+  }
+  return GLASS_VEIL;
 }
 
 /**
@@ -428,6 +779,10 @@ export function glassOf(choice: ToneChoice): GlassColors {
     rim: dark ? `#FFFFFF${alphaHex(0.08)}` : `${palette.text}${alphaHex(0.08)}`,
     shadow: `${FIXED.scrim}${alphaHex(dark ? 0.55 : 0.16)}`,
     selected: `${palette.text}${alphaHex(0.12)}`,
+    realTint: `${palette.background}${alphaHex(realTintShare(palette))}`,
+    realSheetTint: `${palette.background}${alphaHex(
+      Math.min(realTintShare(palette) + REAL_GLASS_SHEET_EXTRA, GLASS_VEIL - 0.02),
+    )}`,
   };
 }
 
@@ -711,16 +1066,58 @@ export const onFoot = {
 } as const;
 
 /**
+ * The colours of a shared post (TASK-529, ADR-0425): eight lively ones in
+ * the manner of Apple's, for the picture's ground and its line. Each has two
+ * shades: `vivid`, the ground itself and the line on a dark ground; `deep`,
+ * the line on a light ground, where the vivid one would not stand out. The
+ * picture is for whoever sees it, so these are the same in every tone of the
+ * app. `shareContrast.test.ts` keeps the words at 4.5:1 on every ground and
+ * every line offered at 3:1.
+ */
+export const shareColour = {
+  yellow: { vivid: FIXED.accent, deep: "#6E5300" },
+  orange: { vivid: "#FF9F0A", deep: "#A63F00" },
+  pink: { vivid: "#FF8FB8", deep: "#B0124F" },
+  purple: { vivid: "#B57BFF", deep: "#5E2BB0" },
+  blue: { vivid: "#409CFF", deep: "#004FB8" },
+  lightBlue: { vivid: "#7CC4FF", deep: "#005F87" },
+  green: { vivid: "#8EE08A", deep: "#196B2C" },
+  white: { vivid: "#FFFFFF", deep: "#FFFFFF" },
+} as const;
+
+export type ShareColour = keyof typeof shareColour;
+
+/** The words of a shared post on a coloured ground: dark on a light one,
+ * light on a dark one; and the black its line can take. */
+export const shareInk = {
+  dark: FIXED.onAccent,
+  light: "#FFFFFF",
+} as const;
+
+/** The post's «Night» and «Day» grounds and their words: the video's
+ * palettes (`share/videoStyle`), the dark tone at its darkest and the light
+ * one at its brightest. */
+export const shareNight = {
+  ground: SHADES.dark.darkest.background,
+  ink: SHADES.dark.darkest.text,
+} as const;
+
+export const shareDay = {
+  ground: SHADES.light.brightest.background,
+  ink: SHADES.light.brightest.text,
+} as const;
+
+/**
  * The colours a run's video can draw its line in, the runner's choice in
  * «Edit video» (TASK-408, ADR-0339): the route's yellow (`accent`, of the
  * video's own palette), then four light ones that read on the dark map and,
- * on their dark edge, on the light one.
+ * on their dark edge, on the light one. They are a post's (`shareColour`).
  */
 export const videoLine = {
-  lightBlue: "#7CC4FF",
-  pink: "#FF8FB8",
-  green: "#8EE08A",
-  white: "#FFFFFF",
+  lightBlue: shareColour.lightBlue.vivid,
+  pink: shareColour.pink.vivid,
+  green: shareColour.green.vivid,
+  white: shareColour.white.vivid,
 } as const;
 
 /**
@@ -765,3 +1162,111 @@ export const vario = {
   /** +3 m/s and more. */
   climbStrong: "#FF4D2E",
 } as const;
+
+/**
+ * A QR code's modules (TASK-479 part D4, ADR-0388): dark on light in either
+ * tone of the app, as the readers want, with the most contrast there is.
+ */
+export const qrCode = {
+  dark: "#000000",
+  light: "#FFFFFF",
+} as const;
+
+/**
+ * The tiles of the run's «Data» page (TASK-528, ADR-0424): each a dark
+ * glass tinted with its own colour, its number in white and its name in
+ * the colour, so the page reads in the sun in either tone. The colours a
+ * tile can take, by name; a theme is an order of them, the first tile
+ * taking the first. No brand yellow: that is the route's (ADR-0046); the
+ * calories keep their red (`energyOnScrim`, TASK-424 part C3).
+ */
+export const runTileSwatch = {
+  violet: "#A78BFA",
+  teal: "#2DD4BF",
+  pink: "#F472B6",
+  sky: "#38BDF8",
+  lime: "#A3E635",
+  indigo: "#818CF8",
+  coral: "#FB7185",
+  magenta: "#E879F9",
+  peach: "#FDBA74",
+  mint: "#6EE7B7",
+  blue: "#60A5FA",
+  cyan: "#22D3EE",
+  green: "#4ADE80",
+  red: FIXED.energyOnScrim,
+  silver: "#D4D4D8",
+  white: "#FFFFFF",
+} as const;
+
+export type RunTileSwatch = keyof typeof runTileSwatch;
+
+/** The themes of the tiles, by name: the colours in the order the tiles
+ * take them, again from the first after the last. */
+export const runTileThemes = {
+  aurora: ["violet", "teal", "pink", "sky", "lime", "indigo"],
+  sunset: ["coral", "magenta", "peach", "pink", "violet", "red"],
+  ocean: ["sky", "teal", "indigo", "mint", "blue", "cyan"],
+  lime: ["lime", "green", "mint", "teal", "cyan", "lime"],
+  mono: ["white", "silver"],
+} as const satisfies Record<string, readonly RunTileSwatch[]>;
+
+export type RunTileTheme = keyof typeof runTileThemes;
+
+/** The dark under every tile's tint: the app's dark, as `scrim`. */
+const RUN_TILE_BASE = FIXED.scrim;
+/** How much of its colour a tile's face takes over the dark. */
+export const RUN_TILE_TINT = 0.3;
+
+/** The colours of one tile. */
+export type RunTileFace = {
+  /** The face: the colour at `RUN_TILE_TINT` over the dark, opaque. */
+  fill: string;
+  /** The edge all round: the colour, half seen. */
+  rim: string;
+  /** The light caught by the top edge, as the glass of TASK-469. */
+  rimTop: string;
+  /** The tile's name: its colour, lighter where it would not read. */
+  label: string;
+  /** The number: white. */
+  value: string;
+};
+
+/** `a` and `b` mixed, `share` of `a`, as `#RRGGBB`. */
+function blendHex(a: string, b: string, share: number): string {
+  return `#${[1, 3, 5]
+    .map((at) =>
+      Math.round(
+        parseInt(a.slice(at, at + 2), 16) * share +
+          parseInt(b.slice(at, at + 2), 16) * (1 - share),
+      )
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")
+    .toUpperCase()}`;
+}
+
+/** The contrast of two opaque colours, as WCAG counts it. */
+export function contrastOf(a: string, b: string): number {
+  const [light, dark] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** A tile's colours for `swatch`. Its name keeps 4.5:1 on the face: a
+ * colour too dark for it is taken towards white, a tenth at a time. */
+export function runTileFaceOf(swatch: RunTileSwatch): RunTileFace {
+  const hue = runTileSwatch[swatch];
+  const fill = blendHex(hue, RUN_TILE_BASE, RUN_TILE_TINT);
+  let label: string = hue;
+  for (let lift = 0.1; contrastOf(label, fill) < 4.5 && lift <= 1; lift += 0.1) {
+    label = blendHex("#FFFFFF", hue, lift);
+  }
+  return {
+    fill,
+    rim: `${hue}${alphaHex(0.5)}`,
+    rimTop: `#FFFFFF${alphaHex(0.22)}`,
+    label,
+    value: "#FFFFFF",
+  };
+}

@@ -541,7 +541,7 @@ lasciando le righe d'indice.
 - ADR-0378 — Lo stretching nuovo: la figura che respira, si rialza e si gira, «Get ready» e «Switch sides» prima della tenuta, tick e «Skip»; poi routine da 3, 5, 10 minuti, palestra, mattino, routine pubblicate · 2026-11-12 · Attiva
 - ADR-0379 — Il punteggio del sonno di MuW: calcolato sul telefono dai campioni di sonno di Apple Salute (durata 50, regolarità 30, interruzioni 20), perché HealthKit non espone quello di Apple · 2026-11-12 · Attiva
 - ADR-0380 — Il sonno sul server: `sleep_nights`, una riga per notte pubblicata (mai i campioni), nel profilo col sì (`shared`), nel post dell'attività acceso in partenza (`sleep_shown`); si tiene solo quello che è pubblicato · 2026-11-12 · Attiva
-- ADR-0383 — Il look Liquid Glass: la direzione «Capsula», vetro velato senza blur via OTA, il vetro nativo dopo la 1.1.0 · 2026-11-12 · Attiva per A (A1–A7c-3 in produzione con l'OTA 25); B avviata il 2026-11-24, a fette: la barra galleggia solo col vetro vero (utente, 2026-11-26), B1 e B2 in bozza fino al taglio nativo
+- ADR-0383 — Il look Liquid Glass: la direzione «Capsula», vetro velato senza blur via OTA, il vetro nativo dopo la 1.1.0 · 2026-11-12 · Attiva; A finita con A7c-4 il 2026-11-26 (A1–A7c-3 in produzione con l'OTA 25); B in `main` per il taglio nativo dal 2026-11-27: barra, header e fogli in vetro vero velato col fondo del tono, misurati a 4,5:1, approvati dall'utente
 - ADR-0381 — La live in chat e nel Feed, anche programmata: una sola `live_share` per registrazione con più pubblici, le live programmate in `planned_lives`, la schermata dal vivo nell'app che legge ogni 10 s · 2026-11-12 · Proposta
 - ADR-0381, precisazione A1a — La live vista nell'app: il link facoltativo, `LiveShareMade` per non rompere l'app di oggi, i limiti per persona, `skipped` uguale per tutti, le copie notturne senza destinatari · 2026-11-12 · Attiva
 - ADR-0381, precisazione A2a — Le live programmate: il legame va dalla condivisione alla programmata, la fila solo di chi si segue a pagine, montate da `install_live_shares` · 2026-11-12 · Attiva
@@ -595,25 +595,2865 @@ lasciando le righe d'indice.
 - ADR-0396 — La scheda si adatta a com'è andata: un campo `adapt` facoltativo nel programma, una domanda per allenamento, i passi applicati dal telefono, la risposta tenuta con «Save» · 2026-11-23 · Attiva
 - ADR-0366, precisazione B3 — Le uscite lunghe in bici (40 e 50 km) solo nel catalogo: il limite dei 30 km tolto solo nello strumento, le uscite lunghe dopo quelle che c'erano nel file di città, limite del pianificatore a 4 GB · 2026-11-23 · Attiva
 - ADR-0327, precisazione G — Il battito in palestra: il consenso e i pulsanti del nuoto, le kcal di Keytel col battito, media e massimo sul server, mostrati solo con gli esercizi · 2026-11-23 · Attiva
-- ADR-0400 — La mappa dei decolli: i siti da OpenStreetMap estratti dal server, la scheda del decollo con lo storico dei voli di MuW contato dal server, mai giudizi sulle condizioni · 2026-11-23 · Proposta
+- ADR-0400 — La mappa dei decolli: i siti da OpenStreetMap estratti dal server, la scheda del decollo con lo storico dei voli di MuW contato dal server, mai giudizi sulle condizioni · 2026-11-23 · Attiva
 - ADR-0401 — Le scadenze della vela: revisione, ripiegatura della riserva e controllo dell'imbrago sull'attrezzatura di TASK-486, in tabelle nuove, intervalli scelti dal pilota, l'avviso nella campanella · 2026-11-23 · Proposta
 - ADR-0402 — I gruppi per uscire insieme: le uscite sono le corse di gruppo di ADR-0269 con `group_id`, anche senza percorso; Public, Request, Invite only; un solo admin e fino a 3 co-admin; l'elenco dei membri solo ai membri; la chat di gruppo come parte E · 2026-11-23 · Proposta
 - ADR-0402, precisazione A — L'API dei gruppi: la foto quadrata del profilo, l'admin di prima diventa membro, un invito a chi ha chiesto lo fa entrare, «Recent activity» solo dai post di una corsa degli sport del gruppo · 2026-11-24 · Attiva
+- ADR-0402, precisazione C — Le uscite di un gruppo nell'API: corse di gruppo con `group_id`, `group` o `everyone`, anche senza percorso con «Destination»; `group_runs_activity_check` allargato col suo nome; le liste danno le uscite nuove solo con `outings=true` · 2026-11-27 · Attiva
 - ADR-0403 — Le proprie bolle nei messaggi sul giallo dell'app: una faccia piena `accent` con parole `onAccent`, non vetro; quello che la bolla porta su una piastra neutra · 2026-11-23 · Attiva
+- ADR-0404 — L'avvio dell'app: Metro con `inlineRequires` (un `metro.config.js` nuovo, fuori dall'impronta iOS, esce con un OTA); il motore sul telefono resta acceso quando la zona è pronta · 2026-11-28 · Attiva
 - ADR-0405 — L'animazione iniziale intera solo la prima volta e dopo una versione nuova, corta (1 s) e saltabile con un tocco le altre; animali e musiche del video restano dentro l'app · 2026-11-23 · Attiva
+- ADR-0406 — Il proprietario dei dati sul telefono è il `public_id` sul suo server, non l'id numerico; la corsa, gli allenamenti in corso e i dati del corpo sono di ogni account, nascosti finché rientra · 2026-11-26 · Attiva
 - ADR-0393, precisazione E–G — L'attrezzatura nel post, nei capi taggati e nella campanella: rotte a parte (`/drawings/{id}/gear`, `/gear/{id}`), `gear_id` sul tag col `SET NULL`, il limite una riga sola nella campanella per attrezzo e limite, «From my gear» coi tipi della foto · 2026-11-23 · Attiva
 - ADR-0264, aggiunta (TASK-496) — Con l'app dietro i punti nuovi vanno in un diario accanto al file della corsa, il file intero ogni tanto; in tasca la mappa non riceve niente e l'orologio non scatta · 2026-11-23 · Attiva
 - ADR-0397, precisazione 5 — «Nutrition» anche dal profilo e a fine attività, la pagina del giorno animata (anelli su una scala, macronutrienti senza obiettivo), l'obiettivo di calorie proposto da MuW solo come stima in secondo piano con protezioni, il controllo del peso, la lettura dell'energia attiva dopo una build successiva · 2026-11-24 · Attiva
 - ADR-0407 — «Longevity»: cinquanta storie animate dentro l'app, ognuna da una fonte pubblica ufficiale citata, senza revisione di un professionista e con scritto che MuW non è fatta da professionisti; video delle persone e compensi dopo · 2026-11-24 · Attiva
 - ADR-0408 — La modalità «Nutrition»: scelta come uno sport la barra diventa Today · Plan · Explore · Feed · Profile; la scheda «Food» dell'allenamento resta; dopo TASK-490 D ed E · 2026-11-24 · Attiva
 - ADR-0409 — «Sign up» e «Log in» gialli: il pulsante in fondo al modulo è `accent` con parole `onAccent`, un'eccezione scelta dall'utente a «il giallo è del percorso» · 2026-11-24 · Attiva
-- ADR-0410 — Le email in produzione: con Resend partono quelle dell'account, le segnalazioni e il feedback; «quando sono via» e il riassunto solo se `SHAPEROUTE_EMAIL_ROUNDS` li nomina · 2026-11-24 · Proposta
-- ADR-0411 — Le forme nuove del motore (inverno, feste, sport e i 35 contorni di TASK-418): sagome sulla carta, disegni sulle strade, poi una sola registrazione e il catalogo · 2026-11-24 · Proposta
+- ADR-0410 — Le email in produzione: con Resend partono quelle dell'account, le segnalazioni e il feedback; «quando sono via» e il riassunto solo se `SHAPEROUTE_EMAIL_ROUNDS` li nomina · 2026-11-24 · Attiva
+- ADR-0411 — Le forme nuove del motore (inverno, feste, sport e i 35 contorni di TASK-418): sagome sulla carta, disegni sulle strade, poi una sola registrazione e il catalogo · 2026-11-27 · Accettata
+- ADR-0394, precisazione C — La scheda pubblicata aperta fuori dal Feed: profilo, campanella, push, link e chat la aprono per id sulla scheda della mappa, col riquadro del Feed; nella griglia del profilo una cella sua · 2026-11-23 · Attiva
+- ADR-0258, precisazione C2 — La foto a penna alzata nell'API e nell'app: i pezzi solo se il contorno a penna alzata è lo stesso, al più `MAX_WALKS`, `pen_up` e `pieces` insieme, nessun pezzo dopo una modifica, «Lift the pen between parts» acceso all'avvio · 2026-11-26 · Attiva
+- ADR-0412 — L'anteprima dal vivo di «Draw»: un'immagine di mappa del Feed a scatti di scala, la sagoma disegnata dall'app col primo punto del contorno sulla partenza · 2026-11-26 · Attiva
 - ADR-0311, aggiunta (TASK-499) — Il bollino della campanella chiede solo il numero (`GET /notifications/unread`, una query, niente foto), con il ripiego sulla lista per un server di prima; la riga dei «live» non chiede con l'app dietro · 2026-11-26 · Attiva
 - ADR-0175, aggiunta (TASK-497) — La foto di chi scrive un commento: il commento porta l'indirizzo della foto piccola (`author.photo`, quello del feed), l'app non chiede più il profilo intero; supera il punto 7 · 2026-11-24 · Attiva
-
+- ADR-0264, aggiunta C (TASK-496) — Il file intero della corsa si scrive accanto e poi si sposta sopra il vecchio: una chiusura a metà scrittura lascia l'ultimo file intero · 2026-11-26 · Attiva
+- ADR-0359, aggiunta (TASK-519) — Su «Map» la freccia punta dove punta il telefono, col cono; la mappa non gira; bussola spenta su «Data» e in tasca · 2026-11-26 · Attiva
+- ADR-0177, aggiunta F (TASK-214) — Dopo un percorso che lascia la pagina del motore oltre 700 MB, senza richieste in attesa, la pagina si chiude e la richiesta dopo ne apre una nuova: la memoria di Pyodide non scende mai · 2026-11-26 · Attiva
+- ADR-0264, aggiunta D (TASK-496) — In una giornata di sci o un volo registrati, alla mappa vanno solo i punti nuovi dell'ultimo tratto finché la divisione in tratti resta la stessa · 2026-11-26 · Attiva
+- ADR-0414 — Le coordinate delle linee intere che l'API risponde all'app a 6 decimali, ognuna dentro la sua cella da 5: il nome della linea (`line_key`, il `favoriteKey` dell'app) non cambia; l'SQL resta a 15 cifre · 2026-11-27 · Attiva
+- ADR-0378, aggiunta C ed E (TASK-466) — Lo stretching dopo la palestra entra nell'allenamento; le routine proprie si compongono in «Draw», si salvano nell'account e si pubblicano nel Feed come le schede palestra · 2026-11-26 · Attiva per C, Proposta per E
+- ADR-0177, aggiunta G (TASK-214) — Una zona che il server non ha intorno al telefono la prepara da solo, come un luogo tenuto (TASK-334): il telefono la trova all'apertura dopo; il log non scrive mai il nome della zona · 2026-11-26 · Attiva
+- ADR-0279, aggiunta (TASK-498) — La chat aperta chiede solo i messaggi nuovi (`latest` nella pagina, `?after=` sulla stessa rotta), più piano nel silenzio (5 s, 15 s, 30 s: scelta dell'utente); la pagina intera una volta al minuto; una risposta uguale non ridisegna · 2026-11-26 · Attiva
+- ADR-0413 — «Surprise me»: forma e distanza scelte dall'app fra i percorsi del catalogo vicini alla partenza (10 km), chiesti al primo tocco; fuori dal catalogo le forme di riserva; le sorprese venute sotto il 90% ricordate sul telefono · 2026-11-26 · Attiva
+- ADR-0415 — Lo stretching rifatto (TASK-520): una home a categorie con routine composte da un solo elenco di esercizi, i movimenti come respiro largo, la stessa figura vista anche di fronte, gli esercizi nuovi in file nuovi con chiavi stabili · 2026-11-27 · Attiva
+- ADR-0397, precisazione 8 — Il controllo del peso (TASK-489 K1): pesate, obiettivo e tappe dell'account e non del telefono, l'ultima pesata diventa il peso del corpo da quel giorno, obiettivo mai sotto un BMI di 18,5 né prima dei 18 anni, congratulazioni per le tappe dell'utente e la costanza, mai per la velocità · 2026-11-27 · Attiva
+- ADR-0340, precisazione E — Il meteo del post: MET Norway chiesto dal server al salvataggio, entro 3 ore dalla fine, col punto di partenza a ~1 km; neve esclusa; chiesto una volta · 2026-11-27 · Attiva
+- ADR-0397, precisazione 6 — Gli anelli di «Nutrition» in rosso e verde: consumate nel rosso delle calorie (`energy`), mangiate in un verde nuovo (`food`), mai come unico segno e mai come giudizio su surplus e deficit; anelli disegnati con le viste, senza dipendenze nuove; nessuna stima dell'obiettivo nell'anno in cui si compiono 18 anni · 2026-11-26 · Attiva
+- ADR-0397, precisazione 7 — Le ricette in «Nutrition»: un ricettario di MuW fatto dei cibi della tabella, numeri calcolati dall'app, la ricetta si cambia e resta sul telefono, entra nel diario come i suoi ingredienti; frasi per chef e supermercati che aprono la posta; niente copiato, niente promesso · 2026-11-27 · Attiva
+- ADR-0415, aggiunta B e C (TASK-520) — La figura di fronte tiene i piedi fermi mentre il bacino si sposta e sfuma quando il busto si capovolge; un braccio verso chi guarda si piega; sette viste cambiate dall'utente; le routine composte con una tenuta sola, più lunga prima di un secondo giro; chiavi delle categorie senza punto, come le vuole il server; «Today» con la notte fino alle 4 · 2026-11-27 · Attiva
+- ADR-0400, precisazione (TASK-493) — La mappa dei decolli com'è uscita: estrazione una volta al mese nelle Alpi, un volo è di un decollo solo per i 300 m (le tracce non hanno quota), lo storico in una rotta a sé con la cache di 10 minuti, record più lungo, più alto e più lontano dai post per tutti, niente «Fly from here»; il vento (D) in un task nuovo dopo TASK-479 H · 2026-11-27 · Attiva
+- ADR-0388, aggiunta E2b (TASK-479) — La quota sul mare su Android: in volo si toglie il geoide EGM96 da una tabella a 1° nel codice (griglia 15' di NGA, pubblico dominio, copia di PROJ), interpolata bilineare; nelle Alpi al massimo 2,4 m dalla griglia piena; iOS e gli altri sport invariati · 2026-11-27 · Attiva
+- ADR-0293, precisazione (TASK-509) — La figura delle pagine vuote si disegna una volta e resta intera; una pagina vuota ha il suo pulsante quando c'è una cosa da fare; una tessera senza percorso mostra la sagoma della forma in grigio · 2026-11-26 · Attiva
+- ADR-0418 — Le lettere dicono cosa disegnano a penna alzata (`pen`, TASK-522): la A tonda con la punta, la Q tonda con l'anello; la parola chiusa resta la stessa; le parole a penna alzata con A o Q tenute a parte con «+L2» sull'impronta, le altre restano (SAME_ROUTES_AS) · 2026-11-27 · Attiva
+- ADR-0417 — Lo stile delle pagine in tutta l'app (TASK-523): il vetro di 469 a barre, tab e fogli e lo stile nuovo al contenuto; un colore per sezione come token suoi (`section`), stesso valore dove la tinta c'è già; un kit di soli file nuovi in `ui/` col velo tinto opaco al 12%; la barra delle schede: vedi la precisazione · 2026-11-27 · Attiva
+- ADR-0416 — Il catalogo di «Explore» guardato a occhio: oltre al filtro, le strade fatte due volte entro 8 punti sopra la mediana della forma, poi un voto a occhio da 0 a 3 su ogni disegno; 499 tolti, 3120 nuovi, la classifica per voto e misura; gli id dei percorsi cambiano · 2026-11-27 · Attiva; catalogo in `main` (#1685) e sul server col passo 32 dal 2026-12-02
+- ADR-0419 — «Rifai meglio» (TASK-451): a fine corsa, se almeno 200 m del percorso prima del punto dove ci si è fermati sono rimasti a più di 40 m dalla traccia, «Save & redo» salva la corsa e riapre «Draw» con la stessa forma o parola, gli stessi km e la stessa partenza; il motore ripianifica come sempre; solo sport su strade e sentieri · 2026-11-27 · Attiva
+- ADR-0420 — Il pannello degli sport più fitto (TASK-512): caselle piccole tre per riga con le famiglie, la riga del modo solo per VoiceOver, nessun «ultimi usati»; in «Settings» una riga «Sport» che apre lo stesso pannello (`settings/SportMenu.tsx`) · 2026-11-27 · Attiva
+- ADR-0421 — Una modalità per ogni sport senza «Disegna» (TASK-526): Stretching, Fondo, Scialpinismo, Parapendio, Alpinismo con la barra Home · Oggi · [pagina dello sport] · Explore · Profilo; Explore e Home restano; ogni sport entra nel suo modo con la parte che disegna le sue pagine · 2026-11-29 · Proposta
+- ADR-0422 — La traccia gialla sopra una foto (TASK-525): sui propri post e su quelli degli amici, «Everyone» e «Followers», con «@nome», distanza, tempo e marchio MuW; la foto si compone sul telefono e non va al server; un interruttore dell'account «Photos of my activities», acceso all'inizio, la nasconde sui propri post (`users.track_photos`) · 2026-11-29 · Attiva
+- ADR-0422, aggiunta (TASK-525 B e C) — Lo «Sticker»: la sola linea con «@nome» e numeri su un PNG a fondo trasparente, da incollare in una Storia di Instagram; «Share» anche senza i messaggi quando si può fare la foto; la voce delle proprie attività in «Poster and video», la riga nel foglietto «Share» dei post · 2026-12-02 · Attiva
+- ADR-0423 — L'app per Wear OS (TASK-527): Kotlin + Compose, come l'Apple Watch anche senza telefono e per tutti gli sport, gli stessi messaggi e fixture di ADR-0314 con un nucleo Kotlin puro, il ponte del telefono come modulo Expo sul Data Layer, la mappa solo linea e posizione, una build Android sua dopo il taglio nativo, prove nell'emulatore · 2026-12-01 · Proposta
+- ADR-0423, precisazione (TASK-527) — Il codice delle parti A e B: il modulo del telefono in `targets/wear/phone/` fuori dall'autolink e il plugin non registrato fino alla build Wear (impronta della 1.2.0 ferma); percorsi del Data Layer comuni ai due lati; la traccia come elemento dati con allegato; il telefono scrive Health Connect (`watchSavesWorkout` solo su iOS); prove a mano solo nella build di debug · 2026-12-02 · Attiva
+- ADR-0417, precisazione (TASK-523) — La barra delle schede resta il vetro di 469, senza colore di sezione: l'utente ha tolto la capsula colorata dopo averla vista nel simulatore; il colore di sezione sta solo nel contenuto delle pagine · 2026-11-27 · Attiva
+- ADR-0388, aggiunta F (TASK-479) — Dopo il volo: una copia completa di ogni volo resta solo sul telefono (il server non ha orari né quote); «Analisi del volo» con punteggio XC «non ufficiale», termiche, planate, stesso decollo, export IGC/GPX; import IGC con gli altri file (supera TASK-305 E); il Feed col vario e tre numeri dopo un campo nuovo sul server; la miniatura 3D no (1,3–4,2 s a freddo), il Feed resta 2D; nota F4: il vario nel post (≤ 120 valori), un punto per termica, numeri in riquadri · 2026-11-28 · Attiva
+- ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro: 3:1 come forme in ogni tono, 4,5:1 come scritte solo nel tono scuro; dove non reggono come scritte il nome del gruppo è nel colore del testo (`inkOn`, tutte le sezioni insieme) · 2026-11-27 · Attiva
+- ADR-0370 — «Segui subito» (TASK-459): un interruttore dell'account, «Approve followers»; spento si segue subito, acceso la richiesta come oggi; parte spento, acceso per gli account di oggi con almeno un post «Followers»; spegnerlo accetta le richieste in attesa; notifica nuova `new_follower` · 2026-11-28 · Accettata
+- ADR-0415, aggiunta F (TASK-520) — Il video di una routine di stretching è una scena fatta coi disegni che la pagina del video della corsa sa già fare (linee, punti, riquadri, parole): la pagina non si tocca; ogni esercizio una volta sola, 3 secondi che scendono fino a 1,5; si apre dalla pagina della categoria, senza testi nuovi; niente esce dal telefono · 2026-11-28 · Attiva
+- ADR-0424 — La pagina «Data» della corsa a riquadri (TASK-528): riquadri di vetro colorati che l'utente aggiunge, toglie, trascina, in tre misure (piccolo, medio, grande), 4–5 temi a più colori più un colore per riquadro, salvati per sport sul telefono; senza modifiche la pagina mostra i numeri di oggi; poi la Live Activity con gli stessi colori (nativa) e una guida · 2026-12-01 · Proposta
+- ADR-0131, aggiunta (TASK-502) — Le foto delle mappe restano fra un'apertura e l'altra: file JPEG nella cache, al massimo 300 o 30 MB (le meno usate escono), la pagina che le scatta tenuta 30 s; il Feed mostra subito la prima pagina salvata dell'account; foto e Feed salvato si cancellano all'uscita, al cambio d'account e coi dati dell'account; nessuna riga nuova nella privacy · 2026-12-02 · Attiva
+- ADR-0424, aggiunta B (TASK-528) — La Live Activity mostra i primi tre riquadri di «Data» nei loro colori, e c'è anche nella corsa libera (rivede il «solo con percorso» di ADR-0335): lungo un percorso le indicazioni restano in cima e nella pillola; senza percorso nella pillola il primo e il secondo riquadro; `tiles`/`route` opzionali e `supportsTiles()` tengono l'attività di oggi sulle build vecchie; esce col taglio nativo · 2026-12-02 · Proposta
+- ADR-0402, precisazione E — La chat del gruppo in tabelle sue accanto alla chat a due (`group_messages`, `chat_read_at`, `message_media.group_message_id`), letta come quella a due con `latest`/`?after=`; solo i membri, i messaggi da quando si entra, il filtro su ogni testo, push rade e «Mute», cancellano autore, admin e co-admin · 2026-12-02 · Attiva
+- ADR-0397, precisazione 9 (TASK-489) — «Nutrition» si accende subito con un aggiornamento, senza la lettura da Salute (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici a barre, che arrivano con la build nativa: cambia la scelta «Tutto insieme, con la nativa»; privacy già coperta; prima le foto e il sì dell'utente · 2026-12-02 · Accettata
+- ADR-0425 — La pagina «Poster and video» come un editor solo (TASK-529): segmenti Poster · Photo · Sticker · Video, anteprima grande, strumenti a icone (Colour, Line, Numbers, Title, Emoji; sul video Style, Animal, Music), otto colori stile Apple nuovi in `tokens.ts` per sfondo e linea coi contrasti controllati, «Climb» fra i numeri quando c'è (acceso; l'API lo accetta in una parte server), un solo «Share» giallo, nessuna dipendenza nuova · 2026-12-02 · Proposta
+- ADR-0368 — I baffi a occhio (TASK-447): sulle sette forme con la penalità dei baffi esce per primo un percorso con meno baffi (andate e ritorni sul marciapiede di fronte o su vie parallele più anelli piccoli, 1 % = 1 punto di somiglianza) se resta almeno all'85 % ed entro il 15 % dei km; altrimenti il percorso di prima identico; il sostituito resta fra le varianti; solo le richieste nuove · 2026-12-02 · Attiva
+- ADR-0426 — Yoga, corsi e nuove posizioni (TASK-531): Yoga è uno sport a sé sopra il motore dello stretching, con la barra Home · Oggi · Pratica · Explore · Profilo e i Corsi dentro «Practice»; nove corsi a giorni (un giorno alla volta, un giorno saltato non azzera niente); 37 posizioni nuove in comune con lo Stretching (38 meno «Corpse»), senza foto; il nome sanscrito su una riga piccola, mai tradotto · 2026-12-02 · Proposta
+- ADR-0397, precisazione 10 (TASK-489 M) — «Fotografa il cibo»: un modello aperto che vede, sul server di MuW, propone cibi e grammi da una foto; le calorie le calcola l'app dalla tabella e l'utente conferma sempre; foto buttata dal server e tenuta sul telefono, 10 al giorno con l'account, libreria subito e scatto con la nativa; prima una misura fuori dal server · 2026-12-02 · Proposta
+- ADR-0397, precisazione 11 (TASK-489 M) — «Fotografa il cibo» dopo la misura: nessun modello aperto regge le soglie sul solo processore; l'utente sceglie «Modello nostro, attesa lunga» (`qwen3-vl:2b` sul server di oggi, minuti a foto); una lettura alla volta, fila di 2, mai mentre si disegna un percorso; misura vera sul server prima di aprire a tutti; testo e modo d'attesa da riapprovare · 2026-12-02 · Accettata
+- ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
+- ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
+- ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa per fondo, scialpinismo e alpinismo: icone dei tab, «Oggi» sull'ultimo anno, la stagione in «Uscite», l'interruttore `OUTINGS_ON` in una riga a sé
+- ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
+- ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
+- ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
 
 ## Voci nuove
+
+## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
+
+**Stato**: Attiva · 2026-12-02 · TASK-526 parte A. Deciso dall'agente su
+delega dell'utente; le foto approvate dall'utente il 2026-12-01 e il
+2026-12-02.
+
+**Contesto**: la parte A dà la modalità di ADR-0421 a sci di fondo,
+scialpinismo e alpinismo. È arrivata in quattro PR: il server (#1760,
+`GET /me/sport-outings`), le pagine spente (#1767), `App.tsx` ancora
+spento (#1828), l'accensione (#1841).
+
+**Decisione**:
+- **Icone dei tab**: «Oggi» porta il segno dello sport (TASK-510),
+  «Uscite» il calendario di «Giornate» della modalità sci.
+- **Quali uscite**: «Oggi» chiede l'ultimo anno fino a domani, perché
+  l'API conta i giorni in UTC; «Uscite» chiede la stagione (luglio–giugno
+  sulla neve, l'anno solare per l'alpinismo).
+- **Un interruttore**: `OUTINGS_ON` in `sportmode/outingsOn.ts`. Le pagine
+  e `App.tsx` sono entrati spenti, l'accensione è una PR di una riga, così
+  si spegne senza toccare altro. Finché `App.tsx` non aveva lo schermo,
+  `BarPage` è rimasto senza `"outings"` (un tipo `ModeBarPage` a parte);
+  con A3 il tipo a parte è sparito.
+- **Testi**: «Top@@outing» («Quota max») al posto di «Max altitude», che
+  nel riquadro veniva tagliato; «Farthest@@outing» («Più lontana») perché
+  «Farthest» esisteva già con un altro italiano.
+
+**Conseguenze**: nessuna dipendenza, nessuna migrazione, nessuna build
+nativa: arriva con un OTA. Stretching (B) e Parapendio (C) entrano nel loro
+modo con le loro parti.
+
+## ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata: «+L3» per le parole che cambiano
+
+**Stato**: Attiva · 2026-12-02 · TASK-532 (#1843). Aperto dall'utente come
+seguito di TASK-522 («aprila e continuala»). Il come è deciso dall'agente
+su delega dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: ADR-0418 ha dato la chiave `pen` alla A e alla Q tonde e ha
+lasciato elencate in `PEN_UP_SHORT` le lettere che a penna alzata perdevano
+ancora un tratto corto, quello che tengono solo in `back`: R, B, D tonde e
+A, B, D, O, Q, R squadrate. La O squadrata senza base si leggeva «∩».
+
+**Decisione**:
+- **`pen` per tutte e nove**, con la regola di ADR-0418: `out` e `back` non
+  si toccano, `pen` va dall'ingresso di `out` alla sua uscita. Dato che
+  ingresso e uscita restano quelli, il tratto che `out` lascia a `back` si
+  fa **andata e ritorno**: fra i ripassi possibili è il più corto (0,25–0,3
+  nelle tonde e nella R squadrata, 0,6–0,8 nella base e nella stanghetta
+  delle squadrate). Spostare l'uscita della lettera avrebbe tolto il
+  ripasso, ma toccava `_pen_up` e le larghezze: scartato.
+- `words.py` non cambia. `PEN_UP_SHORT` sparisce: il test chiede che ogni
+  lettera dei due alfabeti disegni tutti i suoi tratti, e che abbia una
+  `pen` solo chi ne ha bisogno (`PEN_LETTERS` in `test_words.py`).
+- **I percorsi tenuti**: l'impronta del motore cambia e le route di
+  `test_same_routes` vengono uguali, quindi `SAME_ROUTES_AS` prende due
+  righe (09d89aaba640 → 71c18b07221b, d92a2a5f3401 → be0cdba04cc4;
+  l'impronta delle pagaiate non si muove; prova sul Mac). Le parole a penna
+  alzata con una lettera di questo task cambiano davvero. «+L2» da solo non
+  bastava: «AMORE» era già tenuta sotto «+L2» per la sua A, con la R di
+  prima, e si sarebbe trovata ancora. `kept_engine` ora dà **«+L3»** a una
+  parola a penna alzata con almeno una lettera che ha `pen` da questo task,
+  e lascia «+L2» a quelle le cui sole lettere con `pen` sono la A e la Q
+  tonde (`FIRST_PEN_LETTERS`), che non cambiano e non si ridisegnano. Un
+  segno unico per tutte avrebbe ridisegnato anche quelle. Sempre 15
+  caratteri nella colonna da 16.
+
+**Conseguenze**: come per ADR-0418, dopo il deploy le parole toccate si
+ridisegnano alla richiesta e nessun lavoro lo fa in background; con lo
+stile squadrato ora prendono un segno anche le parole a penna alzata con A,
+B, D, O, Q, R. Gli esempi delle città toccati sono AMORE e RUN. Le parole
+chiuse e le forme a pezzi restano senza segno. Le parole del catalogo con
+R, B, D hanno i punti salvati nei semi: restano di TASK-521. Una prossima
+`pen` nuova deve prendere un segno nuovo («+L4») e lasciare «+L3» alle
+parole che hanno solo lettere di ADR-0418 e di questa voce.
+
+## ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto
+
+**Stato**: Attiva · 2026-12-02 · TASK-533 parte A (#1858, `a78b3f91`),
+deciso dall'agente su delega dell'utente; lista dei file e migrazione
+`0095` dal Coordinatore.
+
+**Contesto**: l'utente ha scelto i quattro sport insieme, registrati senza
+forma (ADR-0428) e ha scritto «Avvia la parte A». La parte A è il solo
+server, sulla strada dell'alpinismo (ADR-0373): il contratto e l'app
+arrivano con la parte B.
+
+**Decisione**:
+
+1. **Quattro attività registrate senza forma, con la traccia**: `sailing`,
+   `windsurfing`, `kitesurfing`, `surfing`, ognuna un file di
+   `shaperoute_api/sports/`, `record_only=True`, senza zone e senza record
+   sul server (`SportBests`): i record di «Today» si calcoleranno dalle
+   uscite. Nell'ordine di `RunActivity` stanno dopo `alpinism` e prima di
+   `gym`. La vela resta registrata finché la parte G non la fa disegnare.
+2. **Valori tecnici**: Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`
+   (esistono con questi nomi negli elenchi `SportType` e `ActivityType`,
+   letti il 2026-12-02); il `<type>` del GPX è il nome dell'attività.
+   L'utente li può cambiare: una riga per file.
+3. **Il server li ha prima del contratto**: i test che tengono l'API alle
+   liste di `shared-types` le leggono attraverso `in_the_contract`
+   (`SERVER_FIRST` in `test_sport_registry_api.py`). Nessuna app dice quei
+   nomi in `X-MuW-Reads`, quindi nessuna li riceve.
+4. **La migrazione `0095_water_sports` allarga due vincoli**,
+   `runs_activity_check` e `group_runs_activity_check`, rileggendoli come
+   la `0076` e la `0090`. Dalla `0090` un'uscita di gruppo senza percorso è
+   di qualunque sport registrato all'aperto (`group_runs.OUTING_SPORTS`), e
+   la `0090` chiede alla migrazione di ogni sport nuovo di allargare anche
+   quel vincolo. `runs_track_check`, `favorites` e `run_bests` restano
+   com'erano.
+5. **Gruppi, uscite di gruppo e attrezzatura li prendono da soli**:
+   `groups.SPORTS`, `group_runs.OUTING_SPORTS` e `gear.ACTIVITIES` sono il
+   Literal `RunActivity`. Nessun file di quei moduli è toccato; le app di
+   oggi non mandano quei nomi, quindi niente si vede prima della parte B.
+
+**Alternative scartate**:
+
+- *Allargare solo `runs_activity_check`* (come diceva la nota di avvio,
+  scritta sul modello della `0076`): un'uscita di gruppo di vela passerebbe
+  l'API e sarebbe rifiutata dal database, e
+  `test_group_outings.py::test_the_database_takes_every_sport_of_an_outing`
+  fallirebbe.
+- *Tenere i quattro fuori dalle uscite di gruppo fino alla parte B*: una
+  riga in `group_runs.py`, file del filone Gruppi fuori dalla lista, da
+  togliere di nuovo dopo. Il Coordinatore ha scelto di no.
+- *Contratto e server insieme*: la parte B porta `shared-types` e i
+  profili dell'app in una volta, come per l'alpinismo.
+
+**Conseguenze**:
+
+- **I nomi delle quattro attività non si cambiano più** una volta che la
+  `0095` è sul server.
+- La parte B toglie `SERVER_FIRST` e `in_the_contract` dal file del
+  registro e dai dieci test che lo importano.
+- La `0095` non riscrive tabelle: convalida i vincoli rileggendo
+  `activity`, con `runs` e `group_runs` bloccate per quel tempo. Su righe
+  finte, in locale: 0,22 s a 10 000 corse, 0,34 s a 100 000, 4,2 s a un
+  milione (`tasks/TASK-533.md`, «Parte A — dove siamo»).
+- Ogni sport registrato all'aperto che arriva dopo allarga anche lui i due
+  vincoli.
+
+## ADR-0402, precisazione E — La chat del gruppo in tabelle sue, letta come la chat a due
+
+**Stato**: Attiva · 2026-12-02 · TASK-495 parte E (E1 #1822, privacy #1850, E2 #1860; server al passo 33). Le regole di
+`GRUPPI.md` §15 sono scelte dell'utente del 2026-12-02; il disegno tecnico
+è **deciso dall'agente su delega dell'utente**.
+
+**Contesto**: la chat di oggi (ADR-0279) è fatta per due persone:
+`conversations` con `low_id`/`high_id` unici, `conversation_members` con
+`other_id`, le richieste a due, `SEEN`/`UNREAD` che passano dall'altro. La
+chat del gruppo vuole invece le regole del gruppo: i membri, i ruoli, i
+blocchi con l'admin, `hidden_at`.
+
+**Decisione** (`tasks/TASK-495.md`, «Parte E»):
+- tabelle nuove accanto a quelle di oggi: `group_messages`,
+  `group_members.chat_read_at` e `chat_pushed_at`, `message_media.group_message_id` (con il
+  `CHECK` che un file sia di un messaggio solo), `group_message` fra i
+  tipi delle segnalazioni; un modulo nuovo `group_chat.py`;
+- si riusano i pezzi senza persona dentro: il caricamento delle foto di
+  `POST /me/message-media`, il filtro dei testi (qui su **ogni** testo),
+  `latest`/`?after=` e il ritmo 5/15/30 s di TASK-498, le bolle delle foto
+  e il visore nell'app;
+- i messaggi si leggono da `group_members.joined_at` in poi; un blocco fra
+  due membri toglie i messaggi dell'uno all'altro;
+- la push `group_message` al più una ogni 5 minuti per gruppo e persona
+  finché non legge; `muted` del gruppo la zittisce; fuori dall'email del
+  giorno;
+- il bollino: un campo `groups` in più in `GET /me/conversations/unread`,
+  che l'app di prima ignora, invece di una seconda richiesta al minuto.
+
+**Alternative scartate**: allargare `conversations` a N persone (cambia i
+vincoli e un contratto che l'app di oggi usa, e mescola le richieste a due
+con le regole del gruppo); WebSocket (ADR-0279 resta).
+
+**Conseguenze**: una migrazione (numero dal Coordinatore) e un passo
+server prima dell'OTA dell'app; la chat a due non cambia; una frase nuova
+della privacy, online prima dell'OTA.
+
+**Nell'app (E2, deciso dall'agente su delega dell'utente)**: la chat apre
+da `groupDoor` (`chat: "over_page"` sopra la pagina del gruppo, `"alone"`
+da «Messages» e dalla push), così `ProfileLayer.tsx` e `App.tsx` non
+cambiano; il bollino somma `groups` a `unread` in `messagesDoor`
+(`withGroups`), così il numero della barra conta le chat senza toccare
+chi lo disegna; la lista di «Messages» legge `/me/group-chats` con le
+conversazioni e la rilegge quando una chat aperta sopra si chiude.
+
+## ADR-0367 — Il calcolo anticipato in Crea
+
+**Stato**: Attiva · 2026-12-02 · TASK-446 (P5 della prova dell'11-11,
+approvata dall'utente). Quattro **scelte dell'utente** (2026-12-02); il
+come deciso dall'agente su delega dell'utente; le liste dei file approvate
+dal Coordinatore.
+
+**Contesto**: al tocco di «Draw» il percorso si chiede solo allora: 4–7 s
+d'attesa nel simulatore col server sul Mac, di più sul server di
+produzione. Forma, distanza e partenza sono spesso scelte secondi prima.
+Il server calcola oggi 0–59 percorsi al giorno (letti dal Coordinatore,
+in parte traffico di prova), col tetto di ~8–9 al minuto (TASK-276).
+
+**Decisione**:
+- In Crea, **dopo che l'utente ha cambiato** forma, distanza o partenza in
+  quella visita, e dopo **1,5 s senza modifiche**, il percorso si chiede in
+  anticipo (`route/useEarlyRoute.ts`): come «Draw», sul telefono se la zona
+  c'è, altrimenti al server, dalla coda dell'app come richiesta
+  dell'utente. Prima di «Draw» non si vede niente. I valori con cui Crea si
+  apre non bastano: senza un cambio il calcolo partirebbe a ogni apertura.
+- Al tocco di «Draw» (`useRouteRequest`, `sameRequest`): pronto → subito;
+  ancora in corso → l'attesa continua da quando è partito, senza una
+  seconda richiesta. Il primo percorso subito e «Il primo resta A»
+  (ADR-0361) restano.
+- Un cambio annulla il calcolo in corso e lo dice al server (ADR-0032); gli
+  **ultimi 3** percorsi arrivati restano finché si è in Crea. Uscendo da
+  Crea si lasciano; con l'app dietro il calcolo in corso si ferma.
+- **Limiti solo nell'app**: uno alla volta per telefono, al massimo 5 per
+  visita a Crea; il server non cambia. Se i numeri crescono, un controllo
+  sul server in un task a parte.
+
+**Scartate**: un segno «percorso pronto» prima di «Draw» (l'utente ha
+preferito niente); il calcolo coi valori d'apertura (un percorso per ogni
+apertura dell'app); una priorità più bassa sul server per i calcoli
+anticipati (tocca il server, non serve ai numeri di oggi).
+
+**Conseguenze**: nel simulatore (2026-12-02) «Draw» dopo un calcolo
+finito mostra il percorso in 0,13–0,20 s invece di 4,4–6,7 s; con il
+calcolo ancora in corso in 1,2 s. Più calcoli sul server per chi prova più
+scelte prima di «Draw» (stima da 2 a 4 volte, molti annullati a metà).
+
+## ADR-0422, aggiunta (TASK-525 B e C) — Lo «Sticker», «Share» senza messaggi, dove sta la voce
+
+**Stato**: Attiva · 2026-12-02 · TASK-525. Scelte dell'utente del
+2026-12-02; il resto deciso dall'agente su delega dell'utente.
+
+**Contesto**: viste le schermate di B, l'utente chiede di «estrarre solo la
+traccia» come livello da mettere su una foto in Instagram; il Coordinatore
+la mette in TASK-525 B (stessa richiesta, nessuna dipendenza nuova). Il
+ripensamento di tutta «Poster and video» è invece TASK-529 (ADR-0425).
+
+**Decisione**:
+- **Lo Sticker** (scelta dell'utente, «Sì, vai» al mockup): una seconda
+  scheda di `share/TrackPhotoSheet.tsx`, `share/TrackSticker.tsx`: la linea
+  gialla col bordo scuro pieno, «@nome» e numeri con un'ombra, su fondo
+  trasparente; `view-shot` lo fa PNG e il foglio del telefono lo dà a
+  «Copy» o «Save Image»; in una Storia si incolla e si sposta. L'invio
+  diretto a Instagram come sticker vorrebbe un account sviluppatore
+  Facebook e un modulo nativo: non c'è.
+- **«Share» senza messaggi** (scelta dell'utente, «Sì, mostralo»): sul post
+  di un altro «Share» c'è anche quando c'è solo la foto da fare.
+- **Dove sta la voce** (deciso dall'agente): la scheda dell'attività usa
+  `share/SharePost.tsx`, non il foglietto dei post: la voce delle proprie
+  attività è un pulsante in «Poster and video»; la riga nel foglietto
+  «Share» (`trackPhotoOf`) arriva con C, con il run fatto al tocco.
+
+**Conseguenze**: tre testi in più («Photo», «Sticker», il suggerimento di
+«Copy»), tradotti dall'agente e visti dall'utente nelle schermate. Nessuna
+dipendenza, nessuna build nativa.
+
+## ADR-0423, precisazione — Il codice delle parti A e B dell'app per Wear OS
+
+**Stato**: Attiva · 2026-12-02 · TASK-527, deciso dall'agente su delega
+dell'utente; liste dei file approvate dal Coordinatore parte per parte.
+
+**Decisione**:
+
+1. **Nessun effetto prima della build Wear**: `plugins/withWearApp.js` non
+   è in `app.config.ts`, e il modulo del telefono «WearLink» sta in
+   `apps/mobile/targets/wear/phone/`, non in `modules/` (dove l'autolink
+   lo metterebbe nella build Android e sposterebbe l'impronta della 1.2.0).
+   Impronte misurate a ogni PR su una copia pulita: uguali a `main`.
+2. **Una build Gradle sua** in `targets/wear/` (`:wear-core` Kotlin puro,
+   `:wear-app`), con le versioni di React Native 0.86; il compilatore di
+   Compose sta nel `buildscript` del modulo a `kotlinVersion`, come fa
+   expo-modules-core, così lo stesso file vale nella build del telefono.
+3. **Gli stessi file dell'Apple Watch, mai copiati**: `sports.json`, le
+   `.lproj` e i fixture (`messages`, `transitions`, `format`, `guide/`,
+   `routes`, `tracks`) letti da `targets/watch/` dai test e copiati negli
+   asset a ogni build; il giallo del percorso generato da `tokens.ts`.
+4. **Il Data Layer**: i percorsi e le capacità in `WearLinkProtocol`,
+   compilato dai due lati; messaggi su `/muw/message`, user info come
+   elementi dati su `/muw/userinfo/…` (letti una volta e cancellati),
+   stato su `/muw/context`, la traccia come elemento dati con allegato su
+   `/muw/file/<id>` (il Data Layer la tiene finché il telefono è vicino).
+   Un `WearableListenerService` per lato ascolta ad app chiusa.
+5. **Il telefono scrive Health Connect**: `watchSavesWorkout()` vale solo
+   su iOS; su Android oggi non cambia niente (nessun collegamento).
+6. **Prove nell'emulatore senza toccare la release**: in `src/debug` i
+   percorsi di prova, `TRY_FIX` (il GPS di Health Services nell'emulatore è
+   finto e fermo) e `TRY_MESSAGE`; l'APK di release controllato senza.
+
+**Alternative**:
+- **`modules/wear-link/`** come nel piano: scartato per l'impronta.
+- **ChannelClient per la traccia**: un canale vuole tutti e due i lati
+  vicini; l'elemento dati con allegato aspetta il telefono da solo.
+
+**Conseguenze**: il modulo del telefono non è mai stato compilato (vuole
+la build Android dell'app): è la prima prova della build Wear, con il giro
+completo telefono↔orologio; vibrazioni e orologio del quadrante in pausa
+si vedono solo su un orologio vero.
+
+---
+
+## ADR-0428 — Gli sport d'acqua: vela, windsurf, kitesurf e surf, registrati in nodi, col vento sull'acqua
+
+**Stato**: Proposta · 2026-12-02 · TASK-533. Scelte di prodotto
+dell'utente (parte 0, 2026-12-02); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-02 ha chiesto altri sport («surf, barca
+a vela…») e poi «Ora avvia gli sport d'acqua». Sull'acqua MuW ha la canoa,
+che disegna forme, e il nuoto. Gli sport registrati senza forma hanno una
+ricetta (ADR-0320, ADR-0375) e una modalità loro (ADR-0421). Il vento del
+parapendio (ADR-0388, parte H) è in quota: 850–500 hPa, da 1500 m in su.
+L'Apple Watch registra già senza telefono (ADR-0314).
+
+**Decisione**:
+- **Quattro sport insieme** (scelta dell'utente): `sailing`,
+  `windsurfing`, `kitesurfing`, `surfing`, nella famiglia «On the water».
+- **Registrati senza forma** (scelta dell'utente): windsurf, kite e surf
+  restano così, fuori dal gioco delle forme. **La vela disegnerà**, ma in
+  una parte a sé e dopo: esce registrata con gli altri; il disegno chiede
+  misure del motore e un avviso suo (MuW non conosce fondali, scogli né
+  rotte delle navi; controvento la forma si segue a bordi).
+- **I numeri** (scelta dell'utente): tempo, distanza, velocità media e
+  velocità massima, la migliore tenuta 10 secondi. Velocità in nodi;
+  distanza in miglia nautiche per la vela, in km o miglia per windsurf e
+  kite. Nessun interruttore in «Settings». Il surf: onde prese, onda più
+  lunga, velocità massima, tempo in acqua, in km/h (o mph) e metri.
+- **Le onde sono una stima** (scelta dell'utente): contate dalla traccia
+  GPS, del telefono in custodia stagna o dell'orologio; la pagina lo dice.
+  Il conto è una funzione pura sul telefono, tarata su tracce vere.
+- **La modalità** (scelta dell'utente): Home · Today · Spots · Explore ·
+  Profile, come il parapendio in ADR-0421.
+- **Il vento** (scelta dell'utente): ora per ora in nodi con le raffiche,
+  qui e per ogni spot; solo numeri e frecce, nessun giudizio. **Dal nostro
+  server** (deciso dall'agente): il vento a 10 m e le raffiche si
+  aggiungono al lavoro `shaperoute_api.winds` e a `GET /winds`, stessi
+  dati DWD ed ECMWF e stesso cron; nessun servizio terzo nuovo, quindi
+  nessuna posizione dell'utente esce verso altri prima di un'uscita. MET
+  Norway (ADR-0340, precisazione E) resta al meteo a fine attività.
+- **Gli spot** (scelta dell'utente): una mappa da OpenStreetMap, come i
+  decolli di TASK-493, con l'attribuzione sempre visibile. Una tabella
+  sua sul server, estratta dai tag `sport=*` dell'acqua (deciso
+  dall'agente; la copertura va contata prima del codice).
+- **L'avviso** (scelta dell'utente): «Before you go out», una volta sola
+  per i quattro sport.
+- **I testi** (approvati dall'utente): «outing» / «uscita» per tutti e
+  quattro, così si riusano i testi di ADR-0421; 18 testi nuovi (TASK-533,
+  Allegato A); «kn» e «NM» uguali in ogni lingua.
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A il
+  registro e la migrazione, B registrare coi numeri, C «Today», D il
+  vento, E gli spot, F l'orologio, G la vela che disegna.
+
+**Motivo**: i tre sport a vento hanno gli stessi numeri e si fanno in un
+lavoro solo; registrati entrano con la ricetta degli sport senza forma,
+senza toccare il motore. Il surf senza onde contate è quello che fa
+qualsiasi app, e l'utente ha preferito una stima dichiarata. Il vento in
+quota non serve a chi sta sull'acqua, ma il lavoro che lo scarica sì.
+
+**Conseguenze**: una migrazione che allarga `runs_activity_check` e un
+passo sul server prima dell'app; un altro passo per il vento a 10 m e uno
+per gli spot, ognuno col sì dell'utente. Fuori dalle Alpi il vento viene
+da ECMWF a 0,25°, grezzo sulle coste: va misurato se allargare ICON-D2 o
+aggiungere ICON-EU. Le app vecchie non ricevono i post dei quattro sport
+(ADR-0328). L'orologio li ha solo con una build nativa nuova. È un filone
+nuovo rispetto ai tre del 2026-11-26: l'ordine lo decide il Coordinatore
+con l'utente. Quattro sport in più da mantenere in icone, traduzioni,
+Salute, orologio e scheda dello store.
+
+## ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi: il salto chiesto allo scorrimento di «Draw»
+
+**Stato**: Attiva · 2026-12-02 · TASK-520 parte G. Aggiunta ad ADR-0415,
+che resta com'è. **Scelta dell'utente**: la fila sta sotto «Today», come
+nello schizzo approvato, non in cima a tutto («Sotto «Today»»,
+2026-12-02). **Decise dall'agente su delega dell'utente** le scelte
+tecniche qui sotto. Codice: #1823.
+
+**Contesto**: lo schizzo approvato il 2026-11-27 ha una fila di
+scorciatoie ai cinque gruppi; il codice non l'aveva. La home dello
+stretching non scorre da sé: sta dentro la pagina di «Draw»
+(`screens/ChooseScreen.tsx`), un file che passa per molte mani.
+
+**Decisione**:
+
+1. **`ChooseScreen` non si tocca.** La pagina di «Draw» è già un
+   `TourScrollView`, che tiene sé stesso e di quanto è scorso in
+   `TourScrollContext` per il tour del primo avvio (TASK-266). La home lo
+   legge da lì; `stretch/groupJump.ts` misura sullo schermo il titolo del
+   gruppo e il bordo alto della pagina e la fa scorrere fin lì, con 16
+   punti d'aria sopra. Fuori da una pagina che scorre non fa niente.
+2. **La fila sta in `StretchHome.tsx`**, che è già nel registro delle file
+   che scorrono di lato (`tabs/TabSwipeOwners.test.ts`): nessun file
+   nuovo da registrare. Entra insieme a «Today».
+3. **Nessun testo e nessun token nuovo**: i nomi sono i titoli dei gruppi,
+   approvati anche per le scorciatoie; il pallino prende `color.stretch`.
+   Il colore non è l'unico segno: ogni pastiglia ha il suo nome ed è un
+   pulsante per i lettori di schermo.
+4. Con «Reduce Motion» la pagina va al gruppo senza scivolare.
+
+**Conseguenze**: l'ultimo gruppo, «More», non arriva in cima: la pagina
+finisce prima, ed è giusto così. Se un giorno la home esce da «Draw», le
+serve attorno un `TourScrollView` (o il suo contesto) perché le
+scorciatoie funzionino.
+
+---
+
+## ADR-0397, precisazione 10 — «Fotografa il cibo»: il modello propone cibi e grammi, l'app calcola, l'utente conferma
+
+**Stato**: Proposta · 2026-12-02 · TASK-489 parte M (parte 0, soli
+documenti). Numero dal Coordinatore (fork 3). Chi legge la foto, da dove
+arriva, che fine fa, cosa si vede dopo, il limite e i testi sono **scelte
+dell'utente** (2026-12-02, task file, sezione «M»); il contratto, la fila
+e la misura sono **decisi dall'agente su delega dell'utente**. Precisa il
+paletto di ADR-0397 «l'AI può interpretare le parole, i numeri li fa solo
+la tabella» e aggiunge un secondo lavoro all'AI di ADR-0012.
+
+**Contesto**: il 2026-12-02 l'utente ha chiesto «la funzione Fotografa
+cibo e calcola le calorie». Riconoscere il cibo in una foto non si fa con
+un algoritmo scritto a mano: serve un modello che vede, e la foto deve
+uscire dal telefono, mentre privacy e termini dicono che quello che si
+scrive in «Nutrition» resta sul telefono. L'AI di MuW (ADR-0012) è un
+modello aperto in Ollama, solo testo, e in produzione oggi non gira (le
+parole fuori tabella rispondono `ai_unavailable`). Il server è un CX33
+con 4 vCPU, le stesse che disegnano i percorsi, e 8 GB senza swap, di
+cui 4,6 liberi a riposo (letti dal Coordinatore il 2026-12-02).
+
+**Decisione**:
+1. **Chi legge la foto** (scelta dell'utente, «Modello nostro»): un
+   modello aperto che vede, in Ollama sul server di MuW, scelto con una
+   misura. Nessun servizio esterno, nessuna chiave, nessun'altra azienda
+   riceve la foto.
+2. **Cosa dice il modello**: al massimo otto righe, ognuna un cibo con
+   parole semplici e i grammi stimati. I grammi sono un numero che viene
+   dall'AI: è l'unico, è una **proposta** che l'utente vede e corregge
+   riga per riga, e la pagina dice che può essere sbagliato. Il modello
+   non dice calorie, non giudica il piatto, non consiglia; il server
+   scarta tutto quello che non è nome e grammi fra 1 e 1500.
+3. **Cosa fa l'app**: abbina ogni nome a un cibo della tabella con la
+   ricerca che ha già e **calcola le calorie** coi conti del diario. Un
+   nome senza cibo apre la ricerca di sempre. **Niente entra nel diario
+   senza il sì dell'utente**, e quello che entra sono cibi normali.
+4. **La foto** (scelta dell'utente): il server la tiene in memoria solo
+   il tempo della lettura; mai su disco, mai nelle copie di sicurezza;
+   nei registri ora, durata, numero di cibi ed esito. Sul telefono resta
+   accanto al pasto, come il resto del diario, finché l'utente non la
+   toglie. L'app la riduce e la riscrive prima di mandarla, così i dati
+   dello scatto non viaggiano.
+5. **Il limite** (scelta dell'utente): dieci foto al giorno per account,
+   una lettura alla volta sul server; la funzione chiede l'accesso. Il
+   conto è in memoria: un argine per i percorsi, non una contabilità.
+6. **Due tempi** (scelta dell'utente): la foto dalla libreria con un
+   aggiornamento; lo scatto dentro MuW con la build nativa, con un testo
+   unico del permesso della fotocamera (disegno, codice a barre, cibo).
+7. **In due richieste**, come `/route-jobs`: una lettura può durare più
+   dei 60 s dopo i quali iOS chiude una richiesta ferma.
+8. **Prima la misura**, fuori dal server, su una ventina di foto
+   dell'utente: quali modelli con licenza aperta riconoscono il cibo
+   principale, quanto sbagliano i grammi, quanti secondi e quanta
+   memoria. Le soglie le sceglie l'utente coi numeri davanti; se non
+   regge, macchina più grande, servizio esterno o niente sono di nuovo
+   scelte sue.
+9. **Privacy e termini** (testi approvati dall'utente, nel task file)
+   vanno online **prima** dell'accensione; la funzione entra in `main`
+   spenta (`FOOD_PHOTO_ON` nell'app, nessun modello configurato sul
+   server).
+
+**Motivo**: l'utente vuole strumenti gratuiti e aperti (ADR-0012) e ha
+chiesto una cosa «nostra». Tenere le calorie nell'app lascia intatta la
+regola del progetto, l'AI interpreta e il codice decide: il modello dice
+solo che cosa vede.
+
+**Conseguenze**: è la stima più larga di «Nutrition», e lo dice. Sarebbe
+la prima AI accesa sul server di produzione: senza swap ci sta solo un
+modello sotto i 3 GB caricato, cioè la taglia piccola, e una foto in
+lettura rallenta i percorsi; quanto riconosce e quanto rallenta lo dice
+la misura. Scartati: il servizio esterno (costo
+a foto, foto a terzi), solo i cibi senza grammi (meno comodo), la foto
+tenuta sul server (consenso, tempi, cancellazione), un modello sul
+telefono (dipendenza nativa nuova, e non stima i grammi).
+
+## ADR-0397, precisazione 11 — «Fotografa il cibo» dopo la misura: il modello piccolo sul server di oggi, con l'attesa lunga
+
+**Stato**: Accettata · 2026-12-02 · TASK-489 parte M (M1, la misura).
+Numero dal Coordinatore (fork 3). Quale strada prendere dopo i numeri è
+una **scelta dell'utente** (parole sue: «Modello nostro, attesa lunga»);
+i limiti sul server e l'ordine dei passi sono **decisi dall'agente su
+delega dell'utente**, da confermare col tempo vero del server. Precisa la
+precisazione 10, punto 1 («scelto con una misura») e le soglie che
+proponeva.
+
+**Contesto**: la misura di M1 (`AI.md`, «Le foto del cibo»): 24 foto di
+pubblico dominio, quattro modelli aperti in Ollama, solo processore a 4
+thread di un Mac, modello già caricato. `qwen3-vl:2b`: cibo principale
+giusto in 17 foto su 23, 92 s a foto, 2,2 GB. `qwen3-vl:4b`: 21 su 23,
+ma 367 s e 3,9 GB. `moondream:1.8b`: 4 su 23. `granite3.2-vision:2b`: 15
+su 23, 258 s, 3,1 GB, e inventa. Le soglie proposte (7 su 10, 60 s, 3 GB)
+insieme non le passa nessuno, e le vCPU condivise del server sono più
+lente del Mac. I grammi non sono misurati; a occhio quelli del modello
+piccolo sono deboli.
+
+**Decisione**:
+1. **Il modello** (scelta dell'utente): `qwen3-vl:2b`, Apache 2.0, in
+   Ollama sul server di oggi (CX33). Resta tutto il resto della
+   precisazione 10: il modello propone cibi e grammi, l'app calcola,
+   l'utente conferma, la foto non si conserva sul server.
+2. **Nessun tempo promesso**: la stima detta all'utente è 2–4 minuti a
+   foto. La riga approvata «This can take up to a minute.» non vale più;
+   testo e modo d'attesa (la lettura continua mentre si usa l'app, la
+   lista si ritrova dopo) si ripropongono all'utente dopo la misura sul
+   server.
+3. **Il freno sul server**, perché le 4 vCPU sono le stesse del motore
+   dei percorsi: una lettura alla volta; al massimo 2 in attesa, poi
+   «riprova più tardi»; una lettura non parte mentre un percorso è in
+   calcolo; un tempo massimo per lettura; un tetto di letture al giorno
+   per tutto il server oltre alle 10 per account. I numeri si fissano col
+   tempo vero.
+4. **Una misura sul server prima di aprire a tutti**: tre foto col
+   modello in produzione, a 4 e a 2 thread, e un percorso chiesto durante
+   una lettura. È un passo server col sì dell'utente, scritto dal
+   Coordinatore. Fino ad allora `FOOD_PHOTO_ON` resta spento.
+5. **Il provider** manda a `qwen3-vl` un blocco di pensiero vuoto già
+   scritto oltre a `think` spento (senza, il modello ragiona fino a
+   finire la risposta e non dà la lista), tiene il modello caricato e
+   unisce le righe doppie.
+
+**Alternative scartate**: un servizio esterno (la proposta dell'agente:
+secondi invece di minuti e riconoscimento migliore, ma la foto a
+un'azienda terza, una chiave sul server, privacy e termini da riscrivere;
+non scelto dall'utente); mettere da parte la funzione; `qwen3-vl:4b`, che
+riconosce bene ma non sta in memoria e chiede sei minuti; la CX43 (8
+vCPU, 16 GB, 20,12 € al mese), che accelera poco; una macchina con scheda
+grafica (da 214 € al mese più IVA), l'unica che porta la lettura a
+secondi. Sulle due macchine l'utente ha solo chiesto, non deciso.
+
+**Conseguenze**: la funzione nasce lenta e con liste da correggere molto;
+se la misura sul server dà tempi peggiori della stima, o i percorsi
+rallentano troppo, si torna dall'utente con i numeri. Le parti M2–M6
+restano; fra M2 e M3 entra il passo server della misura.
+
+**Aggiunta di M2 (2026-12-02, PR #1872)**, decisa dall'agente su delega
+dell'utente, col via del Coordinatore; nessun numero nuovo. Come sono
+fatti il provider e i freni del punto 3 e del punto 5:
+
+- **L'interruttore del server è una variabile**, non il compose:
+  `SHAPEROUTE_FOOD_PHOTO_MODEL` in `deploy/.env`, vuota = `503
+  ai_unavailable`. Accendere è un passo server col sì dell'utente; un
+  aggiornamento non avvia Ollama e non scarica modelli. Scartato: il nome
+  del modello scritto nel compose, che avrebbe chiesto una PR per
+  accendere e una per spegnere.
+- **«Mentre un percorso è in calcolo»** si sa contando le chiamate al
+  calcolo dei percorsi dell'API (`RoutesInFlight`, attorno al `planner` in
+  `create_app`), senza toccare `jobs.py`, che sta in `engine.zip`. La
+  lettura in fila guarda ogni 2 s; dopo 300 s di percorsi senza pausa
+  fallisce e non conta nel giorno. Limite accettato: i percorsi a tema
+  hanno un calcolo loro e non si contano.
+- **Una foto per account finché la sua non è finita**: con tre posti in
+  tutto (una in lettura, due in attesa) una persona sola riempirebbe la
+  fila di tutti.
+- **Codici d'errore già esistenti**, perché l'elenco sta in `schemas.py`
+  (in `engine.zip`): `429 too_many_requests` per i limiti dell'account,
+  `503 ai_unavailable` per spento, fila piena e tetto del server, con
+  `Retry-After`.
+- **Il conto del giorno** sale quando la foto è accettata e torna indietro
+  solo se il modello non è mai stato interrogato; una lettura fallita dopo
+  minuti di processore conta.
+- **Righe doppie**: lo stesso nome è una riga sola, coi grammi più alti
+  fra quelli detti. Scartata la somma: nella misura le doppie sono
+  ripetizioni del modello («potato 10 g» otto volte), non porzioni.
+- **Una lettura finita** resta 10 minuti e 60 s dopo il primo ritiro
+  (invece di sparire al ritiro, come scritto in parte 0): una risposta
+  persa per strada si può richiedere.
+- **Nei registri** una riga per lettura con esito, numero di cibi e
+  secondi; mai la foto, i nomi dei cibi o l'account. Gli errori del
+  provider non ripetono le parole del modello.
+- **I numeri** (2 in attesa, 10 al giorno per account, 60 per il server,
+  480 s per lettura, 4 thread) sono costanti provvisorie in un posto
+  solo, in cima a `services/api/shaperoute_api/food_photos.py`: si fissano
+  con la misura sul server.
+
+**Aggiunta di M3a (2026-12-03, PR #1878)**, decisa dall'agente su delega
+dell'utente, col via del Coordinatore; nessun numero nuovo. Come l'app
+legge la risposta, senza schermate (`apps/mobile/src/nutrition/photo/`):
+
+- **L'abbinamento non usa `searchFoods`**, come diceva la precisazione 10,
+  punto 3. Quella ricerca cerca lettere dentro i nomi, giusta per chi
+  scrive: «egg» trova prima «Eggplant», «rice» il riso crudo. Qui si
+  confrontano parole intere, singolare e plurale insieme; la cottura
+  sceglie fra cibi con lo stesso nome, e quando non è detta vince il cibo
+  pronto da mangiare e senza altre parole. Se nessun cibo ha tutte le
+  parole si tolgono quelle davanti («garlic bread» è pane, «chicken soup»
+  non è pollo). Scartato: indovinare un cibo per le parole troppo larghe
+  («cheese», «fish», «meat», «beans», «nuts», «sauce»): la tabella ha cibi
+  troppo diversi, sceglie l'utente.
+- **Solo la tabella di base**, coi nomi inglesi: i cibi dell'utente hanno
+  nomi nella sua lingua, il modello parla inglese.
+- **Una lettura sola sul telefono**, in un file dei documenti, perché il
+  server ne legge una per account e dimentica la lista dopo 10 minuti. Il
+  passaggio da una risposta dell'API allo stato del telefono è una
+  funzione pura; rete assente, risposta rotta e sessione finita lasciano
+  in attesa, fino a 45 minuti dall'invio.
+- **I due `429` si distinguono da `Retry-After`** (fino a 60 s: «la tua
+  foto è ancora in lettura»), perché il codice è lo stesso e l'elenco dei
+  codici sta in `schemas.py`.
+- **La foto del pasto** è un file dei documenti accanto agli altri di
+  «Nutrition», scritto dal JPEG già ridotto: quello della libreria non si
+  copia mai. Il nome dice giorno e pasto, e solo un nome fatto così si
+  legge o si cancella.
+- **I tipi del contratto stanno nell'app**, non in `shared-types`: li usa
+  solo questa cartella, e la fixture condivisa resta il riferimento.
+
+## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
+
+**Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto
+dell'utente (parte 0, 2026-12-02); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-02 ha chiesto altri sport, «più corsi e
+posizioni», e sulla proposta dell'agente ha scelto di cominciare dallo
+yoga. Lo stretching (ADR-0415) ha 65 esercizi disegnati con una figura a
+dodici segmenti, categorie e routine da 3, 5 e 10 minuti; 18 di quegli
+esercizi sono già posizioni di yoga. Non esistono la voce «Yoga», i
+programmi a giorni, le sequenze senza pausa.
+
+**Decisione**:
+- **Yoga è uno sport a sé** (scelta dell'utente), accanto a Stretching nel
+  pannello degli sport, non un gruppo dentro Stretching. Gli esercizi sono
+  in comune: una posizione nuova serve a tutti e due.
+- **La barra** (scelta dell'utente, sullo schizzo): Home · Oggi · Pratica
+  · Explore · Profilo, cinque schede come in ADR-0421. I Corsi non hanno
+  una scheda: stanno dentro «Practice», nel selettore Practices · Courses
+  · Poses; il corso in corso compare in «Oggi». Le pratiche per Goals,
+  Time of day e Level.
+- **I corsi** (scelta dell'utente): nove per cominciare (TASK-531,
+  Allegato A), da 7 a 30 giorni, da 5 a 10 minuti al giorno. Un giorno
+  alla volta: il giorno dopo si apre quando quello prima è fatto; un
+  giorno saltato non azzera niente; un corso finito si può rifare. Quattro
+  corsi si mostrano anche in Stretching. Nessuna promessa medica.
+- **Le posizioni** (scelta dell'utente): 38 nuove (Allegato B), sette solo
+  nelle sessioni intense. Plow, Shoulder stand e Headstand restano fuori:
+  caricano il collo e una figura stilizzata non basta a insegnarle.
+- **I nomi** (scelta dell'utente): il nome comune grande e tradotto; il
+  nome sanscrito su una riga piccola nella sola pagina della posizione,
+  uguale in ogni lingua, solo dove esiste.
+- **Nessuna foto** (deciso dall'agente): una posizione resta una riga di
+  angoli per la figura di ADR-0415, circa 45 KB di sorgente per le 38.
+- **Le sequenze per ultime** (deciso dall'agente): il saluto al sole
+  chiede posizioni in catena senza «Get ready» in mezzo, cioè una modifica
+  allo schermo dello stretching; è la parte D, e il corso «Sun salutation»
+  esce con lei, segnato «Soon» fino ad allora.
+- **I testi** (deciso dall'agente, approvati dall'utente): un testo
+  inglese ha una sola traduzione, quindi l'equilibrio è «Balancing»
+  («Balance» è già «Bilancio») e la schiena riusa «Back care» («Back» è
+  già «Indietro»).
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A le
+  posizioni; B Yoga nel menu e la sua modalità; C i corsi; D le sequenze.
+
+**Conseguenze**: 28 testi nuovi (Allegato C), approvati; le righe «come
+si fa», i nomi sanscriti, i titoli dei giorni e le descrizioni dei corsi
+vanno all'utente prima della parte che li usa. Da verificare prima del
+codice: un'attività `yoga` sul server (forse una migrazione e un passo
+sul server, col sì dell'utente), se il progresso dei corsi sta nel nome
+della routine già salvato, come lo yoga si scrive in Salute. Nessuna
+dipendenza nuova. Gli sport d'acqua restano fuori: l'utente non li ha
+avviati. Schizzo: https://claude.ai/artifact/VpXyRQtHFsMT7XLAq3EBBH.
+
+**Aggiunta del 2026-12-02 (parte A; scelta dell'utente dove detto, il
+resto deciso dall'agente su delega dell'utente)**:
+- **Le posizioni nuove sono 37** (scelta dell'utente, «Sì, approvo»):
+  «Corpse» è la stessa posizione di «Resting breath», che c'è già e prende
+  il nome sanscrito Savasana. Nomi, nomi sanscriti, righe «come si fa» e
+  le loro traduzioni sono approvati dall'utente.
+- **Stanno in `src/yoga/`**, in una lista loro (`YOGA_EXERCISES`) col tipo
+  `Exercise` dello stretching, e restano fuori da `ALL_EXERCISES` finché
+  una parte non dà loro una pratica, un corso o una categoria: ogni
+  esercizio di `ALL_EXERCISES` deve stare in almeno una categoria.
+- **Le viste**: 26 di lato e 11 di fronte; l'elenco approvato ne segnava
+  dieci di fronte e ne contava undici, l'undicesima è Reclined butterfly
+  vista dall'alto.
+- **Il nome sanscrito** sta in `yoga/sanskrit.ts` per chiave d'esercizio e
+  non passa mai da `t`/`tLater`; nella pagina è una riga in corsivo,
+  `fontSize.small`, `color.textMuted`, come nello schizzo.
+- **Yoga sul server**: verificato, un'attività `yoga` chiede una
+  migrazione (`runs_activity_check`, `runs_track_check`); è della parte B.
+
+## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
+
+**Stato**: Attiva · 2026-12-02 · TASK-447 (#1810, #1839). Scelte di
+prodotto dell'utente (parte 0 e parte A, 2026-12-02); misura e ricerca
+decise dall'agente su delega dell'utente; numero riservato dal
+Coordinatore il 2026-11-11.
+
+**Contesto**: nella prova dell'11 novembre il cuore da 5 km da Piazza del
+Duomo, Trento, aveva un mozzicone sotto la punta, un baffo sul ponte e un
+anellino alla partenza. La penalità di ADR-0107/0109/0118 conta solo i
+pezzi dello **stesso arco** fatti due volte: la variante col ponte ne
+misura l'1,6 %, a occhio il 15 % (marciapiede di fronte, vie parallele).
+L'anellino è l'avvicinamento di una partenza vicina (59 m, andata e
+ritorno per strade diverse). E la ricerca si ferma al primo percorso con
+distanza ±10 % e somiglianza ≥ 0,90: cambiare solo la misura non cambia
+nessun percorso, cambia solo l'ordine delle varianti (provato).
+
+**Decisione**:
+- **Prima il percorso senza baffi** (scelta dell'utente): l'1 % di baffi
+  a occhio costa 1 punto di somiglianza; il più simile resta fra le
+  varianti.
+- **Sulle sette forme di oggi** (scelta dell'utente): cuore, cerchio,
+  stella, cavallo, luna, farfalla, lumaca (`W_DOUBLED`). Gatto, pesce,
+  teste di cane e coniglio, parole, immagini e disegni come oggi.
+- **Fino all'85 %** (scelta dell'utente): il percorso pulito esce primo
+  solo con somiglianza ≥ 0,85; sotto, il percorso di oggi, identico. Senza
+  limite, in collina e in campagna (Trento 10 km, Caldonazzo 10 km) il
+  motore trovava percorsi con meno baffi ma più storti (zig-zag sui
+  tornanti, la punta sfatta).
+- **Solo le richieste nuove** (scelta dell'utente): catalogo di «Explore»
+  e percorsi salvati restano; gli esempi delle città si rifanno da soli
+  col deploy, come a ogni cambio del motore.
+- **Come** (deciso dall'agente): baffi a occhio = quota entro 20 m da un
+  tratto lontano almeno 60 m lungo il percorso (`validation.retraced`) più
+  quota negli anelli di 60–400 m, meno le stesse quote della forma
+  piazzata; pulito = ≤ 3 %; la ricerca va avanti oltre un percorso buono
+  coi baffi, con lo stesso budget; senza un pulito ≥ 0,85 sceglie fra i
+  tentativi fino a dove oggi si fermava, col costo di oggi. Dettagli in
+  `docs/tasks/TASK-447.md`.
+
+**Alternative scartate**: solo la misura nuova (non cambia i percorsi);
+nessun limite di somiglianza (percorsi più storti in collina); un limite
+di 7 punti (il cerchio di Trento, più pulito, sarebbe rimasto coi baffi);
+tutte le forme (l'utente aveva già scelto i percorsi di prima per gatto,
+pesce e teste); ridisegnare il catalogo (1034 percorsi già guardati a
+occhio).
+
+**Conseguenze**: cambia l'impronta del motore per corsa e camminata (gli
+esempi delle città si ridisegnano); nuoto e pagaia restano (prova
+`test_same_routes`). La ricerca delle sette forme può fare più
+tracciamenti, entro il budget di oggi: nel banco della prova +0,2…+5 s sul
+Mac. `engine.zip` del telefono rifatto; esce con un OTA. Passo del server
+e OTA col sì dell'utente, dal Coordinatore.
+
+**Com'è uscita (parte A, #1839)**:
+- **Entro il 15 % dei km** (scelta dell'utente sul primo banco della parte
+  A, dove un cavallo di Levico usciva a 11,8 km su 10); il cavallo a
+  11,1 km che ne esce va bene all'utente.
+- **Vince il più economico, non solo il pulito** (deciso dall'agente):
+  il 3 % è il punto in cui la seconda ricerca può fermarsi, non una
+  condizione per vincere; chiederlo lasciava le stelle come prima, contro
+  la prova su cui l'utente ha scelto. Un percorso prende il posto di
+  quello di prima solo se costa meno con 1 % = 1 punto, è ≥ 0,85 ed entro
+  il 15 % e i 2 km.
+- **Le due quote si sommano** (deciso dall'agente): un ritorno sul
+  marciapiede di fronte è ripassato e anello insieme; contarlo una volta
+  sola rimetteva primo il cuore da 0,94 della prova.
+- **Due ricerche**: quella di prima (`_search`, invariata) e, se il suo
+  percorso ha baffi, una seconda che chiede anche ≤ 3 %, coi tracciamenti
+  già fatti in memoria. Banco della parte A: cambiano il cuore 5 km di
+  Trento (0,940 → 0,870, 0 % di baffi), il cuore 10 km di Trento (0,915 →
+  0,888, l'incavo meno bello), stelle, cerchio, farfalla, cavallo, lumaca;
+  identici Caldonazzo, Levico 8 km, la luna e il gatto. Mediana dei tempi
+  sul Mac +60 %, detta all'utente prima del merge.
+- `test_same_routes`: una riga di `SAME_ROUTES_AS` confronta solo i
+  percorsi del suo tipo (il nuoto per la riga del nuoto), con test che la
+  fanno fallire se cambia un percorso di quel tipo.
+- Limite noto: se il percorso più pulito nasce dalla stessa partenza di
+  quello di prima, quello di prima non resta fra le varianti.
+
+## ADR-0425 — La pagina «Poster and video» come un editor solo, coi colori stile Apple
+
+**Stato**: Proposta · 2026-12-02 · TASK-529. Direzione e cinque scelte
+di prodotto dell'utente (2026-12-02); il resto deciso dall'agente su
+delega dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: guardando le schermate di TASK-525 B l'utente chiede la
+sezione «migliore», i tasti sistemati, «colori stile Apple» e più cose da
+modificare sul post. Oggi `SharePost.tsx` è un modulo di nove blocchi in
+colonna (Instagram, Export video, un suggerimento, la foto con la
+traccia, Style, Results, Add emoji, Edit video, Music, Strava) con tre
+stili di pulsante, solo testo, tre aspetti fissi (ADR-0194, TASK-450) e
+le uscite sparse.
+
+**Decisione**:
+- **Un editor solo** (direzione approvata, «Sì, vai»): in alto i
+  segmenti «Poster» · «Photo» · «Sticker» · «Video»; al centro l'anteprima
+  grande; sotto una riga di strumenti a icone con etichetta, ognuno con un
+  pannello piccolo; in fondo un solo pulsante giallo; Strava una riga
+  sotto; in alto solo la X.
+- **Il video è il quarto formato** (scelta dell'utente): le scelte di
+  «Edit video» (ADR-0339) e «Music» diventano strumenti del formato.
+- **Solo «Share»** (scelta dell'utente): il foglio di iOS ha già «Save
+  Image» e «Copy»; niente `expo-media-library` né `expo-clipboard`; tutto
+  va con OTA.
+- **«Climb»** (scelta dell'utente): fra i numeri solo quando la corsa ha
+  il dislivello, acceso all'apertura, anche nel testo per Strava. L'API
+  oggi accetta solo `distance`, `time`, `pace`: una parte server aggiunge
+  `climb` (al massimo 4, campo JSON, nessuna migrazione); l'OTA che lo
+  manda esce dopo quel passo del server.
+- **Colori** (scelta dell'utente): «Background» = Night, Day e otto
+  colori stile Apple (giallo MuW, arancione, rosa, viola, blu, azzurro,
+  verde, bianco); «Line» = gli otto e il nero; all'apertura giallo con
+  linea nera, come oggi.
+- **Come** (deciso dall'agente): la tavolozza `shareColour` in
+  `theme/tokens.ts`, i colori della linea del video (`videoLine`) dentro
+  di essa; un test di 4,5:1 delle scritte e 3:1 della linea per ogni
+  coppia offerta, una linea che non regge su quel fondo non si sceglie;
+  le scritte col colore che `inkOn` dà sul fondo; tre spessori; colori,
+  spessore, titolo sì/no e posizione sulla foto non si tengono col post
+  (come oggi l'aspetto), numeri ed emoji sì; foto e sticker di ADR-0422
+  dentro l'editor con colore, spessore, numeri e, sulla foto, la traccia
+  da trascinare e ridimensionare con due dita (`PanResponder`); le icone
+  sono PNG di Lucide in `assets/ui/icons/` come le altre; gym e piscina
+  restano il loro riquadro con «Share».
+
+**Conseguenze**: `SharePost.tsx` rifatta dopo il merge di TASK-525 B;
+file nuovi in `apps/mobile/src/share/editor/`; `tokens.ts`, `PostImage.tsx`,
+`postRun.ts`, `TrackPhoto.tsx`, `TrackSticker.tsx`, `EditVideoSheet.tsx`
+toccati; parole nuove nelle quattro traduzioni; un passo del server per
+«climb»; schermate dal simulatore con un turno del Coordinatore, dove
+l'utente conferma i testi. `TrackPhotoSheet` resta usabile da solo per i
+post degli amici (TASK-525 C).
+
+## ADR-0397, precisazione 9 — «Nutrition» si accende subito, senza la lettura da Salute e senza il lettore di codici
+
+**Stato**: Accettata · 2026-12-02 · TASK-489. Numero dal Coordinatore
+(fork 3). La scelta è **dell'utente** (2026-12-02); l'ordine dei passi e
+cosa resta spento sono **decisi dall'agente su delega dell'utente**.
+Cambia l'ottava scelta di ADR-0397 («Tutto insieme, con la nativa»).
+
+**Contesto**: il 2026-11-22 l'utente aveva scelto di non mostrare niente
+di «Nutrition» fino alla build nativa che legge allenamenti ed energia
+attiva da Salute: per questo `NUTRITION_ON` è `false` e le parti A1–J, K1
+e L sono in `main` spente. La build 1.2.0 è stata tagliata senza la
+lettura da Salute (C2b) e senza il lettore di codici a barre (G2), e la
+build nativa successiva non ha una data. Il 2026-12-02 l'utente ha
+chiesto dove fosse finita la sezione; alla domanda «Vuoi accendere
+Alimentazione subito, senza la lettura da Salute e lo scanner?» ha
+risposto **«Sì, accendi subito»**.
+
+**Decisione**:
+1. **«Nutrition» si accende con un aggiornamento dell'app**, senza
+   aspettare la build nativa: `NUTRITION_ON = true`
+   (`nutrition/nutritionOn.ts`). Con l'interruttore compaiono la tessera
+   nel pannello degli sport, la scheda «Food» della modalità allenamento,
+   il bilancio sul profilo, l'invito a fine attività e le calorie nella
+   lista privata delle attività.
+2. **La lettura da Salute resta spenta** (`HEALTH_ENERGY_ON = false`,
+   `health/energyModules.ts`): il consumo del giorno è il riposo più le
+   attività dell'account, e ogni numero si corregge a mano, come dalla
+   parte C1. La parte C2b arriva con la build nativa, col suo testo del
+   permesso e il capoverso di privacy sulla lettura da Salute, che oggi
+   non serve.
+3. **Il lettore di codici a barre resta fuori** (G2, `expo-camera`): il
+   codice si scrive a mano («Type the code», parte G1).
+4. **La privacy non cambia**: quella pubblicata dice già che il diario, il
+   piano, l'obiettivo, le correzioni e le pesate restano sul telefono, che
+   la stima è una dimostrazione e che a Open Food Facts va solo il codice
+   a barre (verificato il 2026-12-02: la pagina online è uguale a
+   `site/privacy/index.html`, «Last updated: 1 December 2026»).
+5. **L'ordine**: prima le ricette in `main` (parte L, PR 3), poi le foto
+   dal simulatore con l'interruttore acceso in locale, poi il sì
+   dell'utente dato al Coordinatore, poi la PR dell'accensione (in bozza
+   fino ad allora) e l'aggiornamento, che pubblica il Coordinatore.
+
+**Conseguenze**: C2b e G2 non sono più una condizione dell'accensione. Le
+schermate approvate della parte C2 («Use Apple Health», l'energia attiva
+di Salute) non si vedono finché la lettura è spenta; nelle foto prima
+dell'accensione va controllato che nessun testo prometta una lettura da
+Salute che non c'è. Le parti di «Nutrition» che entrano in `main` dopo
+l'accensione sono subito visibili: ognuna vuole le sue foto e il sì
+dell'utente prima del merge.
+
+**Aggiunta del 2026-12-02 — la frase su Salute resta**: in «How we
+calculate» il capoverso «Energy you use» finisce con «On days when Apple
+Health has your active energy, that number is used instead.». Con la
+lettura spenta non è ancora vero. Proposto all'utente di mostrarla solo
+nelle build che leggono Salute; ha scelto di **lasciarla** («lasciamola»):
+il testo approvato non cambia, e diventa vero con la parte C2b.
+
+## ADR-0424, aggiunta B — I riquadri di «Data» nella Live Activity, anche senza percorso
+
+**Stato**: Proposta · 2026-12-02 · TASK-528 parte B. Scelte di prodotto
+dell'utente del 2026-12-02; il resto deciso dall'agente su delega
+dell'utente. Rivede ADR-0335, che voleva la Live Activity «solo con
+percorso» e con le sole indicazioni.
+
+**Decisione**:
+- **Quando** (scelta dell'utente, «Sempre, anche corsa libera»): in ogni
+  corsa registrata, non a nuoto (come lungo un percorso).
+- **Cosa** (scelta dell'utente, «I primi riquadri di Dati»): i primi tre
+  riquadri della pagina «Data» che hanno un numero, nei loro colori, sulla
+  schermata di blocco e nell'isola aperta; nella pillola il primo a
+  sinistra e il secondo a destra. Cambiata la pagina, cambia l'isola.
+- **Lungo un percorso** (deciso dall'agente): le indicazioni di ADR-0335
+  restano in cima e nella pillola; i riquadri sotto la barra del disegno.
+  Il riquadro «Route» non va nell'isola, la barra c'è già.
+- **Compatibilità** (deciso dall'agente): `ContentState` prende `tiles` e
+  `route` opzionali; il modulo ha `supportsTiles()`. Un OTA sulla 1.2.0
+  non la trova e tiene l'attività di oggi, solo lungo un percorso.
+- Al più un aggiornamento al secondo; la scheda della corsa pubblica i
+  riquadri (`runTiles/liveTiles.ts`), l'attività li legge.
+
+**Conseguenze**: cambia la fingerprint iOS: la PR #1798 si unisce solo al
+prossimo taglio nativo, col sì dell'utente. Da guardare su un iPhone vero
+prima di chiudere il task.
+
+## ADR-0131, aggiunta (TASK-502) — Foto delle mappe e prima pagina del Feed restano sul telefono
+
+**Stato**: Attiva · 2026-12-02 · TASK-502 (O12 della lettura del codice
+del 2026-11-23, approvata dall'utente). Il Feed salvato è una **scelta
+dell'utente** («Sì, come proponi», 2026-12-01); il resto deciso
+dall'agente su delega dell'utente, la lista dei file approvata dal
+Coordinatore.
+
+**Contesto**: ADR-0131 teneva le foto delle mappe in memoria per tutta la
+vita dell'app, senza tetto («serve un tetto alle foto in memoria»), e
+smontava la pagina che le scatta appena finita la coda. Misura nel
+simulatore (2026-12-01): la pagina impiega 2,3–3,6 s solo per essere
+pronta, la prima mappa arriva 3,2–4 s dopo la prima scheda a ogni
+apertura, 30 foto sono 4,9 milioni di caratteri in memoria. Il Feed non
+era salvato: a ogni apertura lo scheletro, poi la rete.
+
+**Decisione**:
+- Ogni foto è un **file JPEG nella cache** dell'app
+  (`feed/mapPictureFiles.ts`, cartella `map-pictures`, con un indice),
+  letto da `Image` per indirizzo. **Tetto**: 300 foto o 30 MB, escono le
+  meno usate; se il telefono non scrive, al massimo 20 in memoria. Il
+  telefono può vuotare la cache: la foto si rifà.
+- La **pagina che scatta resta 30 s** dopo l'ultima foto
+  (`KEEP_PAGE_MS`); una scheda che esce dallo schermo prima della sua foto
+  la toglie dalla coda; una pagina che non carica MapLibre va via subito.
+- La **prima pagina di «All» e «Following»** è salvata nella cache per
+  l'account (`feed/savedFeed.ts`) e mostrata subito; quella letta ora la
+  sostituisce. Finché è quella salvata non si legge la pagina dopo (il
+  cursore può essere vecchio); se la prima lettura non arriva resta quella
+  salvata, come per un «tira giù» che non arriva.
+- Foto e Feed salvato si **cancellano** all'uscita dall'account (`useFeed`
+  vede la sessione finire), con l'arrivo di un altro account (il Feed di un
+  altro non si mostra mai) e coi dati dell'account (`forgetPhoneDataOf`,
+  ADR-0406): una mappa mostra dove corre chi si segue.
+- **Privacy**: nessuna riga nuova, d'accordo col Coordinatore: è una cache
+  locale di ciò che l'utente vede già, e non esce dal telefono.
+
+**Scartate**: la foto come data URL su disco (più grande di un terzo e da
+leggere tutta); la pagina sempre viva (WebGL e memoria anche senza foto da
+fare); salvare anche le pagine dopo la prima (il cursore invecchia).
+
+**Conseguenze**: nel simulatore (2026-12-02, stessa build coi file e
+senza) la prima mappa riaprendo l'app passa da 2,4–2,5 s a 0,39–0,43 s,
+con 30 schede tutte le mappe a 0,46 s invece di 7,3 s, e nessuna foto si
+rifà; il Feed salvato si vede prima della risposta del server. Uscito con
+l'OTA 28. I file toccati in `route/WhileRouting.test.tsx` e
+`tabs/TabShellMaps.test.tsx` sono solo test (la pagina resta 30 s).
+
+## ADR-0424 — La pagina «Data» della corsa a riquadri colorati e personalizzabili
+
+**Stato**: Proposta · 2026-12-01 · TASK-528. Scelte di prodotto
+dell'utente (parte 0, 2026-12-01); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-12-01 chiede la parte di registrazione
+«modificabile dall'utente», più bella, «stile Apple liquid island»,
+colorata con più colori, personalizzabile, anche nelle dimensioni, e poi
+una guida. Oggi la pagina «Data» (ADR-0350) è fissa: `Kilometres`,
+`RunGrid`, il battito, i parziali.
+
+**Decisione**:
+- **Ordine** (scelta dell'utente): prima la pagina «Data» nell'app (OTA),
+  poi la Live Activity con gli stessi colori (nativa, prossima build),
+  poi la guida.
+- **Riquadri come i widget di iOS** (scelta dell'utente): tenendo premuto
+  si entra in modifica; aggiungi, togli, trascina; tre misure (piccolo =
+  mezza riga, medio = riga intera, grande = riga intera e alto); una
+  disposizione per sport.
+- **Colori** (scelta dell'utente): 4–5 temi a più colori pronti più un
+  colore per riquadro; testo bianco su vetro scuro tinto.
+- **Come** (deciso dall'agente): senza modifiche gli stessi numeri e lo
+  stesso ordine di oggi, nel primo tema; solo i numeri che
+  `useRunNumbers` ha già; parziali, interruttori e voce restano fissi
+  sotto; la disposizione in un file del telefono con `keptList`, non sul
+  server; i temi in `theme/tokens.ts` con un test di 4,5:1; il vetro di
+  ADR-0383; il trascinamento con `PanResponder`, nessuna dipendenza
+  nuova; in modifica lo scorrimento verso «Map» è spento; ogni gesto ha
+  la sua azione di VoiceOver.
+
+**Conseguenze**: file nuovi in `apps/mobile/src/runTiles/`; `RunDashboard.tsx`
+e `tokens.ts` toccati; parole nuove nelle cinque lingue; foto da una corsa
+simulata con un turno di simulatore. La parte B chiede prima all'utente
+se la Live Activity, oggi solo lungo un percorso (ADR-0335), va anche
+nella corsa libera e quali numeri porta. Nessun passo sul server.
+
+## ADR-0423 — L'app per Wear OS: come l'Apple Watch, in Kotlin, con gli stessi messaggi
+
+**Stato**: Proposta · 2026-12-01 · TASK-527. Scelte di prodotto
+dell'utente (punti 1, 2, 3, 4, 7); il resto deciso dall'agente su delega
+dell'utente.
+
+**Contesto**: l'utente vuole MuW su Garmin «e altri orologi»; l'Apple
+Watch ha già la sua app (ADR-0314). Tra «Send to watch», Connect IQ,
+Wear OS e il collegamento all'account Garmin ha scelto **Wear OS**. Wear
+OS si accoppia solo con telefoni Android; React Native non gira
+sull'orologio; Expo non ha una ricetta per Wear OS.
+
+**Decisione**:
+1. **Come l'Apple Watch** (utente): anche senza telefono, tutti gli sport;
+   percorsi già decisi al polso, guida, GPS e battito dell'orologio,
+   traccia al telefono quando torna vicino. L'orologio non disegna
+   percorsi.
+2. **App nativa Kotlin + Compose for Wear OS**, Wear OS 4+, `targetSdk`
+   35, 64 bit; allenamento con **Health Services** e **Ongoing Activity**;
+   il collegamento con **play-services-wearable** (utente: le quattro
+   dipendenze approvate).
+3. **Una build Android sua** (utente), dopo il prossimo taglio nativo:
+   il modulo dell'orologio entra con un plugin di configurazione spento
+   finché la build non è pronta.
+4. **La mappa al polso** (utente): solo linea, punto e parte fatta in un
+   `Canvas`, senza tessere né chiavi.
+5. **Un nucleo Kotlin puro** (`WearCore`) con stato, messaggi e guida,
+   legato al TypeScript e allo Swift dagli **stessi fixture JSON**;
+   **gli stessi messaggi** versionati di ADR-0314 A1, così il telefono non
+   distingue i due orologi.
+6. **Il ponte sul telefono** è un modulo Expo locale Android con gli stessi
+   metodi di `WatchNative` (`watchLink.ts`) sul Data Layer; l'allenamento
+   in Health Connect lo scrive il telefono.
+7. **Prove nell'emulatore** (utente: nessun dispositivo Android); prima
+   della revisione su Play l'utente decide se pubblicare provato solo lì.
+
+**Alternative**:
+- **«Send to watch»** (corso FIT/GPX a Garmin Connect e alle altre app),
+  **Connect IQ**, **il collegamento all'account Garmin**: non scelte ora,
+  altri task se l'utente li vuole.
+- **Kotlin Multiplatform per Swift e Kotlin**: una copia in meno, ma
+  riscrive l'orologio Apple già in produzione; scartata.
+- **Google Maps SDK al polso**: chiave, una libreria in più, vuota senza
+  rete; scartata dall'utente per ora.
+
+**Conseguenze**: tre copie della logica di guida (TypeScript, Swift,
+Kotlin) legate dai fixture; il Mac ha bisogno di JDK e SDK Android (sul
+disco T9); l'app Android e quella dell'orologio vanno firmate con la stessa
+chiave; ogni correzione all'orologio vuole una build e una revisione su
+Play; GPS vero, batteria e vibrazioni restano non provati senza un
+orologio vero.
+
+---
+
+## ADR-0422 — La traccia gialla sopra una foto, da condividere fuori dall'app
+
+**Stato**: Attiva · 2026-12-02 (proposta il 2026-11-29) · TASK-525. Scelte di prodotto
+dell'utente (parte 0, 2026-11-29); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3). Il codice resta in coda
+dopo i tre filoni.
+
+**Contesto**: l'utente il 2026-11-28 chiede di condividere la traccia
+gialla sopra una foto, come Strava, su un'attività finita o su quella di un
+amico, sempre col nome di chi l'ha fatta. Oggi la foto con la linea resta
+nel post del Feed (ADR-0330) e «Poster and video» vale solo per i propri
+post (ADR-0382).
+
+**Decisione**:
+- **Quali post** (scelta dell'utente): i propri e quelli degli altri che
+  chi legge può vedere, «Everyone» e anche «Followers». Supera, per questa
+  sola immagine, il «solo sui propri post» di TASK-455.
+- **Il rifiuto** (scelta dell'utente): un interruttore dell'account
+  «Photos of my activities», acceso all'inizio; spento, la riga sparisce
+  dai suoi post per tutti. `users.track_photos`, `GET/PUT
+  /me/track-photos` come `/me/post-links`, il campo dell'autore nelle
+  risposte dei post. Frase nuova nella privacy, approvata a parte.
+- **Sulla foto** (scelta dell'utente): traccia gialla, «@nome» di chi ha
+  fatto l'attività, distanza e tempo, marchio MuW; sui post degli altri
+  solo i numeri che il post mostra. Il «@nome» non si toglie.
+- **Come** (deciso dall'agente): file nuovi `share/TrackPhoto.tsx` e
+  `share/TrackPhotoSheet.tsx`, una riga «Photo with track» nel foglietto
+  «Share» di `feed/PostShareSheet.tsx`; 9:16; `postLine` e `fitLines`,
+  `expo-image-picker`, `view-shot`, `expo-sharing` già presenti. La foto
+  si compone sul telefono e non va al server.
+
+**Conseguenze**: una migrazione (numero dal Coordinatore all'avvio di A),
+un passo sul server, la privacy nelle cinque lingue e sul sito prima
+dell'OTA dei post degli amici. Nessuna dipendenza nuova, nessuna build
+nativa. Lo schermo di un amico resta fotografabile: l'interruttore
+nasconde l'opzione nell'app, e la privacy lo dice.
+
+## ADR-0421 — Una modalità per ogni sport senza «Disegna», con Explore e Home
+
+**Stato**: Proposta · 2026-11-29 · TASK-526. Scelte di prodotto
+dell'utente (parte 0, 2026-11-28/29); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: l'utente il 2026-11-28: lo stretching rivisto «prendendo
+spunto da quella della palestra», personalizzato, e lo stesso per ogni
+sport che non usa «Disegna», tenendo Explore e la Home. Palestra
+(ADR-0398) e Sci (ADR-0357) hanno già una modalità; Stretching, Sci di
+fondo, Scialpinismo, Parapendio e Alpinismo mostrano in «Draw» un pulsante
+«Record» e poco altro.
+
+**Decisione**:
+- **La barra** (scelta dell'utente): Home (il Feed) · Oggi · pagina dello
+  sport · Explore · Profilo; Messaggi dal pulsante in alto, come in
+  Palestra e Sci. Rispetto a quei due, Explore resta. Tab senza testo
+  (ADR-0398 E).
+- **Stretching** (scelta dell'utente): «Oggi» = la settimana, la routine
+  consigliata con «Start», «My routines» (TASK-466 E), l'ultima sessione;
+  «Routines» = Corpo, Momenti, Sport di ADR-0415.
+- **Parapendio** (scelta dell'utente): «Oggi» = «Record your flight»,
+  «Ready to fly», l'ultimo volo, i voli del mese, i migliori voli;
+  «Takeoffs» = la mappa dei decolli di ADR-0400 a pagina intera.
+- **Fondo, Scialpinismo, Alpinismo** (scelta dell'utente): una struttura
+  comune. «Oggi» = «Record your outing», l'ultima uscita, la settimana;
+  «Outings» = i totali della stagione, il mese, i record, l'elenco. Km e
+  passo per il fondo, dislivello e quota per gli altri due.
+- **Come nel codice** (deciso dall'agente): i modi nuovi accanto a
+  `training` e `ski` in `trainingmode/trainingMode.ts` (`AppMode`,
+  `pagesOfMode`, `OWN_PAGES`, `ModePages`); le pagine nuove in
+  `sportmode/`. Nessun dato nuovo: le uscite e i voli si leggono dalle
+  attività già salvate. Uno sport entra nel suo modo solo con la parte che
+  disegna le sue pagine.
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A
+  guscio + Uscite; B Stretching dopo TASK-466 E; C Parapendio dopo
+  TASK-479 F.
+
+**Conseguenze**: 14 testi nuovi (TASK-526, Allegato A), approvati
+dall'utente; tedesco, francese e spagnolo con ogni parte. Nessuna
+dipendenza, nessuna migrazione, nessuna build nativa: arriva con un OTA.
+Bozza: https://claude.ai/artifact/PHJxEQKc72CFBXqxvCsu37.
+
+## ADR-0420 — Il pannello degli sport più fitto, e una riga sola in «Settings»
+
+**Stato**: Attiva · 2026-11-27 · TASK-512. Scelte di prodotto dell'utente
+(parte 0, 2026-11-27); il resto deciso dall'agente su delega dell'utente;
+numero dal Coordinatore (fork 3).
+
+**Contesto**: punto U10 della prova nel simulatore del 2026-11-23. Il
+pannello degli sport (TASK-205, ADR-0165) mostra 18 sport in caselle grandi
+due per riga: nove righe, «Palestra» dopo due scorrimenti. La sezione
+«Sport» di «Settings» (TASK-189, ADR-0152) ripete la lista, una riga per
+sport, e spinge il resto di «Settings» giù di una schermata e mezza.
+
+**Decisione**:
+- **Tre caselle per riga, famiglie tenute** (scelta dell'utente): emoji e
+  nome, larghezza da `tileWidth`/`rowTileWidth`, altezza 0,8 della
+  larghezza (~105×84 pt su 390 pt). Sette righe al posto di nove; coi
+  titoli delle famiglie non stanno tutte insieme: nel simulatore (iPhone
+  17) se ne vedono 15 su 18 e «Gym» arriva con uno scorrimento corto. La riga «Turns MuW into your ski/training app» non è scritta
+  nella casella; resta l'`accessibilityHint`.
+- **Niente «ultimi usati»** (scelta dell'utente): nessuna cronologia
+  salvata.
+- **«Settings»: una riga** «Sport · <sport> ›» (scelta dell'utente) con la
+  faccia dei gruppi; un tocco apre lo stesso pannello, appeso dove lo
+  appende l'intestazione.
+- **Un pannello solo** (deciso dall'agente): `settings/SportMenu.tsx`,
+  usato da `SportButton` e `SportSetting`; chi lo apre salva e lo chiude. I
+  `testID` delle caselle restano. Le misure dello spazio sicuro si leggono
+  dal contesto con zero come riserva, così «Settings» si disegna anche
+  senza provider (i suoi test).
+
+**Conseguenze**: un file nuovo, nessun testo nuovo, nessuna dipendenza.
+La casella «Nutrition» di TASK-489 (spenta) riceve la larghezza nuova dal
+suo `size`; il suo aspetto interno è di 489. Se un giorno servisse «ultimi
+usati», sarà una scelta nuova dell'utente.
+
+## ADR-0388, aggiunta F (TASK-479) — Dopo il volo: la copia del volo sul telefono, l'analisi, il punteggio XC e il Feed
+
+**Stato**: Attiva · 2026-11-28 · TASK-479 parte 0 di F. Scelte di
+prodotto dell'utente (sei domande, tutte «Sì, così», e i testi in 5
+lingue); la miniatura 3D decisa dall'agente su delega dell'utente, dalla
+regola della parte F; la lista dei file approvata dal Coordinatore.
+
+**Contesto**: la parte F di ADR-0388 promette export e import IGC, un
+punteggio XC sul telefono, l'analisi delle termiche e il confronto coi
+voli dallo stesso decollo. Ma un volo salvato torna dal server come sole
+posizioni (`ActivityDetail.track`): il server usa le quote dei fix solo
+per la salita e non tiene gli orari punto per punto. Il post del Feed
+accetta solo `distance`, `time`, `pace`.
+
+**Decisione**:
+- **Una copia completa di ogni volo** (orari, posizioni, quote) resta
+  **solo sul telefono**, mai spedita; la pagina «Analisi del volo» si apre
+  dalla fine del volo e da «Le mie attività». I voli di prima hanno solo
+  il punteggio XC dalle posizioni.
+- **Import IGC** in «Aggiungi un'attività passata» (TASK-312), accanto a
+  GPX, FIT e TCX; nome del pilota e della vela non letti. Supera la parte E
+  di TASK-305. «Apri con MuW» alla prossima build nativa.
+- **Punteggio XC** «Calcolato sul telefono · non è un punteggio
+  ufficiale»: distanza libera ≤ 3 boe ×1,0, triangolo piatto ×1,2, FAI
+  (lato ≥ 28 %) ×1,4, chiusura ≤ 20 % del perimetro sottratta, «chiuso»
+  sotto il 5 %; coefficienti verificati sulle regole pubbliche prima del
+  codice; il nome della classifica online non compare.
+- **Feed**: traccia colorata per vario e punteggio XC, quota massima,
+  salita migliore. Prima un campo facoltativo nel post sul server, poi
+  l'app; un'eventuale frase della privacy in una PR a sé prima dell'app.
+- **La miniatura 3D nel Feed no**: misurata sulla pagina nascosta del
+  Feed col terreno, 80–330 ms con le tile in cache ma 1,3–4,2 s in posti
+  mai visti (2D: 0,13–0,43 s). Nel Feed i voli sono quasi sempre di altri
+  e altrove: il Feed resta 2D, il 3D sta nell'analisi.
+
+**Alternative scartate**:
+- *Orari e quote sul server*: analisi su ogni telefono, ma un passo
+  server, più dati personali sul server e una frase della privacy in più;
+  l'utente ha scelto il telefono.
+- *Analisi solo sulla scheda di fine volo*: niente voli passati né
+  confronto.
+- *La miniatura 3D lo stesso*: sopra i 2 s a freddo, la regola di F la
+  esclude.
+
+**Conseguenze**: un volo registrato su un altro telefono, o prima di
+questa versione, non ha l'analisi completa; il Feed col vario aspetta il
+passo server (F4a) e la privacy online.
+
+**Nota F4** (2026-12-02, decisa dall'agente su delega dell'utente; lista
+dei file approvata dal Coordinatore; codice #1811, #1842, #1854):
+- **Il vario viaggia nel post**: la linea del Feed la disegna il telefono
+  di chi guarda, che non ha le quote; il post porta quindi `vario`, al più
+  120 valori in m/s (±20, a 0,1) a passi uguali di distanza lungo la
+  linea, oltre ai tre numeri. Scartato: colorare la linea sul server
+  (nessuna quota punto per punto lì) o mandare le quote intere (più dati
+  pubblici del necessario). La frase della privacy lo dice (#1815).
+- **I numeri anche nelle liste di post** (`/feed`, disegni di un profilo,
+  `/drawings/{id}`), letti dal post della corsa e solo per un volo: senza,
+  il Feed non li vedrebbe.
+- **Nel Feed**: a passi di distanza una termica (girata quasi sul posto) è
+  un tratto corto; per questo un punto per ogni tratto che sale, nel
+  colore della salita migliore (scelta dell'utente «Termiche più
+  visibili»), e i numeri in riquadri (scelta «Numeri in riquadri»).
+- **Chi manda**: solo il telefono che ha la copia del volo; un volo
+  registrato altrove si condivide come prima, senza numeri.
+
+## ADR-0415, aggiunta F (TASK-520) — Il video di una routine: una scena fatta coi disegni che la pagina del video sa già fare
+
+**Stato**: Attiva · 2026-11-28 · TASK-520 parte F. Aggiunta ad ADR-0415,
+che resta com'è (punto 7: «il video nasce nella pagina del video della
+corsa, con una scena sua»). **Scelte dell'utente**: il video si apre dalla
+pagina della categoria («Pagina categoria», 2026-11-27); nessun testo
+nuovo, si riusano quelli del video della corsa e dello stretching («Sì,
+nessun testo nuovo», 2026-11-27); i fotogrammi e tre video interi («Sì,
+approvo», 2026-11-28). **Decise dall'agente su delega dell'utente** le
+scelte tecniche qui sotto. Codice: #1732.
+
+**Contesto**: la figura dello stretching è fatta di View girate
+(ADR-0147), e la pagina nascosta che fa i video (`share/videoPage.ts`,
+ADR-0254) non ha View: disegna su un canvas un elenco di cose per ogni
+fotogramma. Quella pagina è lunga, provata sui telefoni e usata dal video
+della corsa.
+
+**Decisione**:
+
+1. **La pagina non si tocca.** Il video della routine è una `VideoScene`
+   come quella di una corsa, senza mappa, senza animale e senza musica,
+   fatta solo di quello che la pagina disegna già: `line`, `dot`, `rect`,
+   `text` (`stretch/routineVideo.ts`). `RunVideo` la monta com'è; ha in più
+   una sola prop facoltativa, il nome del file («MuW-stretching.mp4»).
+2. **La figura si ridisegna dagli stessi numeri** dell'app (`poses.ts`,
+   `posesFront.ts`): un arto è una linea sola che passa per le sue
+   giunture, tonda in punta e dove si piega; la testa è un punto; gli arti
+   lontani al 40%. Quanto il bacino sta sopra il pavimento e di quanto una
+   posa lunga scivola per restare intera si calcolano come li calcola
+   `Figure`. Le linee uguali fra un fotogramma e l'altro si scrivono una
+   volta.
+3. **Ogni esercizio una volta sola**, nell'ordine in cui compare, anche
+   quando la routine fa due giri: il video dice di cosa è fatta la
+   routine. Tre secondi l'uno; quando sono tanti il tempo scende, così che
+   tutti insieme stiano in 24 secondi, mai sotto 1,5 (il massimo oggi è 16
+   esercizi diversi). Con l'apertura (2 s) e il logo (2,2 s) un video dura
+   da 16 a 28 secondi.
+4. **Il respiro o il movimento torna sempre alla posa**: nel suo tempo
+   l'esercizio va e torna un numero intero di volte, al ritmo più vicino
+   al suo. Di un esercizio «each side» si vede un lato. Fra un esercizio e
+   il successivo la figura sfuma via e torna: nel video non si alza in
+   piedi fra due pose come fa nell'app.
+5. **I colori sono quelli dell'app in quel momento**, dai token: fondo,
+   testo, il giallo solo sul logo, il colore del gruppo per la barra, il
+   tempo e il cerchio tenue dietro la figura.
+6. **Privacy ricontrollata**: il video si fa sul telefono, non passa dal
+   server e non entra nel Feed; esce solo se la persona lo condivide dal
+   foglio del telefono. Non mostra nomi, luoghi né dati della persona:
+   solo la routine. Nessuna riga nuova nell'informativa.
+
+**Motivo**: una scena in più non mette a rischio il video della corsa e
+si prova tutta coi test, senza telefono; una pagina cambiata no. Mostrare
+ogni esercizio una volta tiene il video corto abbastanza da condividerlo.
+
+**Conseguenze**: nessuna dipendenza, nessuna build nativa, nessun passo
+sul server, nessun testo nuovo. La scena pesa circa 1 MB e passa alla
+pagina in una chiamata sola. La pagina del video carica comunque MapLibre
+all'avvio anche se qui non serve: senza rete il video si fa lo stesso.
+Senza telefono si guarda facendo girare gli script della pagina in Chrome
+(`out/TASK-520/f/tools/` nel checkout principale).
+
+## ADR-0370 — «Segui subito»: un interruttore dell'account, «Approve followers», spento per chi non ha post «Followers»
+
+**Stato**: Accettata · 2026-11-28 · TASK-459 (parte 0). Scelte
+dell'utente, una domanda alla volta; il resto deciso dall'agente su delega
+dell'utente.
+
+**Contesto**: dal TASK-211 (ADR-0173) ogni «Follow» è una richiesta che
+l'altro accetta o rifiuta; conta solo quella accettata, anche per chi vede
+i post «Followers». Nella prova del 2026-11-11 (S14) l'utente ha scelto
+«Segui subito»: su un profilo aperto «Follow» segue subito. Un «profilo
+pubblico» in MuW non esisteva: la visibilità è post per post (`everyone`,
+`followers`, `only_me`). Con «Segui subito» chi tocca «Follow» vede anche
+i post «Followers».
+
+**Decisione**:
+
+1. Un interruttore dell'account in «Settings», «Approve followers» (it
+   «Approva chi ti segue»), tenuto dall'API in `users.approve_followers`
+   (migrazione `0091`). Spento: `POST /users/{id}/follow` scrive subito
+   `accepted` e risponde `following`. Acceso: la richiesta come oggi.
+   (Utente: «Interruttore».)
+2. Parte spento per i nuovi iscritti e per gli account di oggi, tranne chi
+   ha almeno un post «Followers»: per loro parte acceso, perché quei post
+   non si aprano a chi segue senza una loro scelta. (Utente: «Spento,
+   tranne Follower».)
+3. Quando l'interruttore è spento, alla partenza o perché il proprietario
+   lo spegne, le richieste in attesa diventano follower e chi aveva
+   chiesto riceve la notifica di oggi, `follow_accepted`. Le richieste
+   rifiutate prima restano cancellate. (Utente: «Accettate tutte».) Una
+   migrazione non manda notifiche: quelle della partenza le manda un
+   comando una tantum dopo il passo del server (deciso dall'agente).
+4. Un follow subito avvisa il seguito con un tipo nuovo, `new_follower`:
+   «{name} started following you.» (it «{name} ha iniziato a
+   seguirti.»), in push, campanella ed email delle novità. Il pulsante
+   resta «Follow» → «Following», senza testi nuovi. La nota della riga e
+   la frase della Privacy sono in `docs/tasks/TASK-459.md`. (Utente: «Sì,
+   vanno bene».)
+5. Restano come in ADR-0173 il blocco (404 attraverso un blocco), il
+   ritiro e lo «Stop following», le liste e i numeri: contano le righe
+   `accepted`, comunque ci siano arrivate.
+
+**Perché**: una regola scelta dal proprietario si spiega in una riga e non
+cambia da sola quando cambia la visibilità di un post; partire acceso per
+chi già usa «Followers» tiene la promessa fatta a quei post.
+
+**Conseguenze**: tre parti, A (API, migrazione `0091`, il comando una
+tantum), B (app: la riga in «Settings», solo con un'API che la conosce) e
+C (la frase della Privacy, nella coda dopo #1725 e #1713, online insieme
+al server di A). Un'app di prima riceve già `following` da `POST
+…/follow`: il suo pulsante va a «Following» senza aggiornarla.
+
+## ADR-0417, precisazione 2 (TASK-523) — I colori di sezione più vivi nel tono chiaro; il nome del gruppo nel colore del testo dove il colore non regge come scritta
+
+**Stato**: Attiva · 2026-11-27 · TASK-523 parte A3 (#1728). La scelta dei
+colori è dell'utente; il resto è deciso dall'agente su delega dell'utente.
+Cambia due punti di ADR-0417: «Contrasto» e «Stesso valore, token suo».
+
+**Contesto**: ADR-0417 chiedeva a ogni colore di sezione il 4,5:1 delle
+scritte su fondo e card, perché il nome di un gruppo era scritto nel suo
+colore. Nel tono chiaro questo li rendeva scuri e spenti (un marrone per
+l'albicocca, un oliva per la sabbia). L'utente, vista la barra e le
+tavole, ha chiesto colori più vivi nel tono chiaro: «Sì, più vivi».
+
+**Decisione**:
+- **Nel tono chiaro al gradino più luminoso** i cinque colori sono più
+  accesi: `draw` `#BA5B16`, `profile` `#7563E6`, `explore` `#007DAB`,
+  `feed` `#9A6F21`, `messages` `#168649`. Il gradino più scuro del tono
+  chiaro e il tono scuro non cambiano.
+- **La regola del contrasto**: 3:1 su `background`, `surface`,
+  `surfaceRaised` e `border` in ogni tono a ogni gradino (una forma: icona,
+  anello, quadrato); il 4,5:1 delle scritte solo nel tono scuro
+  (`sectionContrast.test.ts`, che fissa anche che il chiaro più luminoso
+  resti sotto 4,5:1 sulle card, perché non torni spento per sbaglio).
+- **Il nome del gruppo** e il titolo di una card sono nel colore della
+  sezione solo dove tutte le sezioni del tono reggono come scritte su
+  fondo, card e velo; altrimenti nel colore del testo (`inkOn` in
+  `ui/tint.ts`). Tutte o nessuna: una pagina non mescola nomi colorati e
+  nomi neri.
+- **Stesso valore di un token che c'è già** (`stretch.moments`,
+  `stretch.sports`, `food`): vale nel tono scuro. Nel chiaro le sezioni
+  hanno valori loro, più vivi di quanto quei token, scritti come parole,
+  possano essere.
+- **I valori sono il 4–11% più scuri di quelli della tavola approvata**:
+  quelli esatti scendevano sotto 3:1 sulla traccia dell'anello (2,34), sul
+  velo (2,97) e sull'alone del riquadro in alto (2,57). Ognuno è stato
+  scurito del minimo che porta tutti e tre a 3:1; l'utente è stato
+  avvisato e la tavola aggiornata.
+
+**Alternative scartate**:
+- *Tenere i valori della tavola e schiarire la traccia dell'anello*
+  (`surfaceRaised` al posto di `border`): l'icona sul velo e sull'alone
+  sarebbe rimasta sotto 3:1.
+- *Decidere colore per colore* se il nome è colorato: sul bianco quattro
+  sezioni su cinque passavano 4,5:1 e il viola no; la pagina avrebbe avuto
+  nomi di gruppo di due tipi.
+- *Un secondo token per le scritte* (`sectionText`): dieci valori in più
+  da tenere allineati, per dire quello che il colore del testo dice già.
+
+**Conseguenze**: nel tono chiaro il colore di sezione si vede su forme,
+anelli, icone e sul velo delle card, non nelle scritte. Una sezione nuova
+deve tenere 3:1 ovunque e, nel tono scuro, 4,5:1; se non lo fa, in quel
+tono i nomi di tutti i gruppi tornano nel colore del testo.
+
+## ADR-0417, precisazione (TASK-523) — La barra delle schede resta il vetro di 469, senza colore di sezione
+
+**Stato**: Attiva · 2026-11-27 · TASK-523 (parte T, tolta). Scelta
+dell'utente. Sostituisce il punto «La barra delle schede» di ADR-0417.
+
+**Contesto**: ADR-0417 metteva il colore di sezione nella capsula della
+scheda aperta, piena, con l'icona sopra («Sì, la capsula»), perché nel
+tratto delle icone un colore non tiene il contrasto sul vetro. La capsula
+è stata scritta e fotografata nel simulatore, in chiaro e in scuro. Le
+misure passavano: icona sulla capsula 9,5–12:1 in scuro e 6,1–7,5:1 in
+chiaro, uguali con «Aumenta contrasto».
+
+**Decisione** (utente, sulle foto): «manca il liquid glass della versione precedente forse meglio tenere senza i colori le icone del feed disegna ma teniamo solamente il liquid glass con le animazioni trasparenti».
+La barra delle schede resta com'è: il vetro di 469, la capsula trasparente
+della scheda aperta (`glass.selected`) e le sue animazioni, nessun colore
+di sezione. `tabs/TabBar.tsx` non cambia, il token `onSection` non entra,
+`App.tsx` non dà un colore alle schede. Il colore di sezione resta nel
+contenuto delle pagine (riquadro in alto, anelli, icone delle card).
+
+**Alternative scartate**: la capsula piena (copre proprio il vetro della
+scheda aperta, e all'utente è mancato il Liquid Glass); le icone colorate,
+il colore solo sull'icona aperta e il punto sotto l'icona (non tengono il
+contrasto sul vetro vero, vedi ADR-0417).
+
+**Conseguenze**: il codice della capsula non è stato pubblicato. Chi
+volesse riprovare un colore nella barra parte da qui: sul vetro un colore
+si legge solo su un pezzo pieno, e un pezzo pieno toglie il vetro.
+
+## ADR-0419 — «Rifai meglio»: la stessa forma, gli stessi km e la stessa partenza dopo una corsa uscita di strada
+
+**Stato**: Attiva · 2026-11-27 · TASK-451. Scelte di prodotto e testi
+dell'utente (parte 0, 2026-11-27); il resto deciso dall'agente su delega
+dell'utente; numero dal Coordinatore (fork 3).
+
+**Contesto**: idea I6 della prova del 2026-11-11: dopo una corsa in cui si è
+sbagliato strada, ridare la stessa forma perché la prossima volta il
+disegno venga bene. L'app non mostra punteggi (TASK-241), nessuno misura
+dove la traccia ha lasciato il percorso, e il motore non ha un input per
+evitare strade. La corsa salvata non tiene distanza chiesta né partenza.
+
+**Decisione**:
+- **Rifare uguale, non evitare**: il pulsante riapre «Draw» con la stessa
+  forma o parola, gli stessi km e la stessa partenza (un posto scelto, come
+  dalla mappa); «Draw route» chiede il percorso al motore come sempre. Un
+  «evita i tratti sbagliati» sarebbe un input nuovo del motore, con la sua
+  prova: non ora.
+- **Solo a fine corsa**, nella scheda distanza · tempo: lì l'app ha ancora
+  la richiesta aperta. Niente server, niente corse passate.
+- **Solo se si è usciti dal percorso**: il percorso campionato ogni 10 m su
+  piano in metri; mancati i campioni a più di 40 m dalla traccia (la stessa
+  soglia di `OFF_ROUTE_M` durante la corsa), contati solo fino all'ultimo
+  campione raggiunto: smettere prima non conta. Il pulsante appare da
+  200 m mancati. Funzione pura sul telefono (`route/redoBetter.ts`).
+- **Sport su strade e sentieri**; canoa e nuoto no (niente svolte
+  sbagliate, GPS in acqua impreciso). Forme del catalogo e parole sì; foto
+  e disegni a mano no, «Draw» non li riapre da una richiesta (TASK-313).
+- **Salva e rifai**: con un account il tocco fa ciò che fa «Save» (modulo e
+  visibilità come sono), poi apre «Draw»; se il salvataggio fallisce, la
+  corsa resta e «Draw» non si apre. Senza account la corsa lascia il
+  telefono come con «Done». Nomi «Save & redo» e «Redo», testi in
+  `tasks/TASK-451.md`.
+
+**Conseguenze**: 200 m e 40 m sono costanti da ritoccare dopo la prova sul
+telefono. Se servirà evitare i tratti sbagliati, sarà un task del motore a
+parte, con la prova dei percorsi uguali.
+
+**Precisazione (2026-11-28, #1726, deciso dall'agente su delega
+dell'utente)**: «dove ci si è fermati» non è il punto del percorso più
+vicino all'ultima posizione: su un giro chiuso partenza e arrivo
+coincidono, e chi taglia a metà e torna a casa sembrerebbe arrivato in
+fondo (o, al contrario, fermo all'inizio). Fra i passaggi del percorso
+vicini all'ultima posizione si prende il più avanti i cui **100 m prima**
+sono stati corsi per più di metà (campioni entro 40 m dalla traccia); se
+nessuno lo è, il primo. Lo ha trovato la prova nel simulatore.
+
+## ADR-0418 — Le lettere dicono cosa disegnano a penna alzata: la A con la punta, la Q con l'anello
+
+**Stato**: Attiva · 2026-11-27 · TASK-522 (#1696). Deciso dall'agente su
+delega dell'utente; strada e lettere scelte dal Coordinatore (fork 3),
+numero dal Coordinatore.
+
+**Contesto**: TASK-521 ha visto che nelle parole a penna alzata (TASK-197,
+ADR-0157) la A si legge «n»: «VAI» → «VnI», in circa 140 parole del
+catalogo. `letters.json` descrive ogni lettera per la parola chiusa, `out`
+più `back`, e la A tonda tiene la punta solo in `back`; `words._pen_up`
+usava il solo `out`. Con la stessa causa la Q tonda restava una coda, e
+perdono un tratto corto R, B, D tonde e A, B, D, O, Q, R squadrate.
+
+**Decisione**:
+- **Una chiave facoltativa `pen`** per lettera, in entrambi gli alfabeti: la
+  linea aperta disegnata a penna alzata, dallo stesso ingresso alla stessa
+  uscita di `out`, dentro la lettera (`parse_letters` lo controlla). Senza
+  `pen` vale `out`. `out` e `back` non si toccano, così la parola chiusa
+  resta la stessa punto per punto. Cambiare `out` della A avrebbe cambiato
+  tutte le parole chiuse con la A.
+- **Solo la A e la Q tonde**, per scelta del Coordinatore. La A disegna
+  gamba, punta, gamba fino alla stanghetta, stanghetta andata e ritorno,
+  gamba (con quattro nodi dispari un tratto si ripassa, il più corto); la Q
+  l'anello e poi la coda. Le altre lettere sono elencate in
+  `PEN_UP_SHORT` (`test_words.py`): il test fallisce sia se una di loro
+  smette di perdere un tratto sia se un'altra comincia.
+- **I percorsi tenuti**: l'impronta del motore cambia, e le route fisse di
+  `test_same_routes` (nessuna parola) vengono uguali, quindi
+  `SAME_ROUTES_AS` prende le tre righe. Le parole a penna alzata con la A o
+  la Q invece cambiano davvero: `route_store.kept_engine(request, engine)`
+  le tiene sotto `engine + "+L2"`. Una regola sola per i file di
+  `route_store` e per le righe di `route_archive`, dove non c'è una colonna
+  per un segno nel salvataggio. 15 caratteri nella colonna `engine` da 16.
+
+**Conseguenze**: dopo il deploy, un file vecchio di una di queste parole non
+si trova più e la parola si ridisegna alla richiesta; una riga vecchia di
+`drawn_routes` diventa stale e `nearby` la ridisegna dalla sua posizione.
+Nessun lavoro lo fa in background. Gli esempi delle città toccati sono CIAO
+e AMORE. Le parole chiuse, lo stile squadrato e le forme a pezzi non
+prendono «+L2». Il catalogo ha i punti salvati nei semi: le parole con la A
+le toglie TASK-521. Una prossima `pen` per un'altra lettera deve cambiare
+il suffisso (per esempio «+L3»), così si ridisegnano anche quelle parole.
+## ADR-0388, aggiunta E2b (TASK-479) — La quota sul mare su Android: il geoide EGM96 da una tabella a 1° nel codice
+
+**Stato**: Attiva · 2026-11-27 · TASK-479 parte E2b (#1711), col sì
+dell'utente del 2026-11-27 («ok vai avanti con la E2b»). Il come è deciso
+dall'agente su delega dell'utente.
+
+**Contesto**: Android dà la quota GPS sull'ellissoide WGS84, iOS sul mare.
+Nelle Alpi la differenza (l'altezza del geoide N) è di 47–51 m: su Android
+i numeri del volo, i limiti MSL e FL degli spazi aerei (E2, E3) e il GPX
+erano alti di tanto. ADR-0388 aveva già scelto la fonte: EGM96 a griglia
+grossa di NGA, pubblico dominio, tabella nel codice.
+
+**Decisione**:
+- Durante un volo, solo su Android, alla quota del punto si toglie N
+  (MSL = quota sull'ellissoide − N) dove i punti entrano nella traccia
+  (`useFreeRun.ts`); tutto quello che legge la traccia ha la quota sul
+  mare. iOS e gli altri sport restano come prima; una quota che manca
+  resta mancante.
+- N da una tabella a 1° (181 × 360 nodi, centimetri in int16, base64,
+  174 KB di sorgente) in `apps/mobile/src/air/egm96Grid.ts`, interpolata
+  bilineare in `air/geoid.ts`. La genera `tools/egm96_grid.py` (solo
+  libreria standard) dalla griglia 15' di NGA com'è pubblicata da PROJ
+  (`us_nga_egm96_15.tif`, sha256 nello script), tenendo i nodi interi
+  senza medie; con `--check` misura soltanto.
+- Precisione contro la griglia 15': nelle Alpi al massimo 2,4 m (rms
+  0,65 m); nel mondo p99 1,9 m, al massimo 14 m sui fronti più ripidi.
+  Meno dell'errore della quota GPS di un telefono.
+
+**Alternative scartate**: tabella a 2° (44 KB, fino a 8,6 m nelle Alpi);
+a 0,5° o la griglia piena (da 700 KB a 2 MB nel pacchetto); i coefficienti
+armonici calcolati sul telefono (lenti, e nessun guadagno a questa
+precisione); `getMslAltitudeMeters` di Android 14 (non in `expo-location`,
+sarebbe nativo); il sito di NGA come fonte diretta (non risponde dal Mac:
+la copia di PROJ è la stessa griglia, con lo stesso pubblico dominio).
+
+**Conseguenze**: nessun testo nuovo, nessuna dipendenza, entra con un OTA.
+Resta la prova su un Android nelle Alpi. La quota di corsa e sci su
+Android resta sull'ellissoide (fuori da questa parte).
+
+## ADR-0417 — Lo stile delle pagine in tutta l'app: un colore per sezione, un kit condiviso, il vetro alle barre
+
+**Stato**: Attiva · 2026-11-27 · TASK-523 parti 0, A1 (#1700) e A2 (#1707).
+Le scelte segnate «utente» sono dell'utente; le altre sono decise
+dall'agente su delega dell'utente. Numero dal Coordinatore (fork 3,
+2026-11-27).
+
+**Contesto**: «Nutrition» (TASK-489 parte H) e lo schizzo del nuovo
+stretching (TASK-520) hanno un aspetto che il resto dell'app non ha: un
+riquadro grande in alto, card con angoli morbidi, anelli che si riempiono,
+numeri che contano, righe a cascata, un colore per gruppo. L'utente ha
+chiesto di portarlo ovunque, «dalla registrazione alle impostazioni alla
+sezione disegno». Nello stesso periodo TASK-469 mette il vetro «Capsula» su
+barre, tab e fogli, e 489 e 520 aggiungono colori loro in `tokens.ts`:
+serviva dire chi decide dove, e come si aggiunge colore senza che ogni
+pagina se ne inventi uno.
+
+**Decisione**:
+- **Vetro e contenuto** (utente): il vetro di 469 è di barre, tab e fogli;
+  lo stile di questo task è del contenuto delle pagine. Dove si toccano
+  decide 469. Le card del kit sono opache: passano sotto il vetro delle
+  barre come ogni contenuto e non si disegnano sul vetro di un foglio.
+- **Un colore per sezione** (utente, «Sì, uno per sezione»): solo dove dà
+  carattere (riquadro in alto, anelli, icone delle card); le liste lunghe
+  restano neutre. Token `section` in `Shade`: `draw` (albicocca), `profile`
+  (viola), `explore` (ciano, anche l'account), `feed` (sabbia, anche le
+  notifiche), `messages` (verde, anche il feedback). I valori veri sono
+  stati mostrati all'utente su una tavola, in chiaro e in scuro: «Sì, vanno
+  bene».
+- **Stesso valore, token suo**: dove la tinta c'è già (viola =
+  `stretch.moments`, ciano = `stretch.sports`, verde = `food`) il valore è
+  quello, così l'app ha un solo viola, un solo ciano e un solo verde; il
+  token è della sezione, così ognuno tiene un significato
+  (`sectionContrast.test.ts` lega i valori). Nuove: albicocca e sabbia.
+- **Contrasto**: ogni colore di sezione tiene 4,5:1 su `background`,
+  `surface` e `surfaceRaised` e 3:1 su `border`, in ogni tono a ogni
+  gradino. Nessuno è il giallo, l'avviso, l'errore o il rosso delle
+  calorie.
+- **Il giallo** resta del percorso, del logo e dell'Accesso. Il giallo
+  «appena più scuro» dell'Accesso non è un token di questa voce: si decide
+  nella parte B sulle foto del simulatore.
+- **Il velo tinto è un colore pieno**: `ui/tint.ts`, `tintOver(colore,
+  sotto, quota)` mescola due token e restituisce `#RRGGBB`. Al 12% il
+  testo, il testo secondario e il colore stesso tengono 4,5:1 sul velo
+  (`tint.test.ts`); più forte il testo secondario non regge. Opaco, quindi
+  misurabile, e nessun colore scritto a mano nelle pagine.
+- **Kit di soli file nuovi** in `ui/` (`SectionHeader`, `SectionCard`,
+  `IconSquare`, `HeroCard`, `Tile`, `RingStat`): nessun file di un altro
+  task spostato o riscritto. `RingStat` importa `nutrition/Ring` e
+  `nutrition/CountUp` di 489 come sono.
+- **Animazioni** con `Animated` e le molle di `ui/motion.ts`, come oggi:
+  nessuna dipendenza nuova, nessuna sfumatura (l'app non ha una libreria di
+  disegno: l'alone del riquadro in alto è un cerchio di colore pieno). Con
+  «Riduci movimento» tutto è fermo e completo.
+- **La barra delle schede** — **sostituita lo stesso giorno dalla
+  precisazione di ADR-0417 qui sopra: la barra resta senza colore.** Com'era
+  scritta (utente, «Sì, la capsula»): il colore di
+  sezione non va nel tratto delle icone. Sul vetro vero il fondo è la tinta
+  del tono (60–68%) sopra la foto: per tenere 4,5:1 un'icona dovrebbe
+  essere quasi bianca in scuro (L ≥ 0,893) e quasi nera in chiaro
+  (L ≤ 0,012), e lo stesso testo passa di poco. Il colore va nella capsula
+  della scheda aperta, piena, con l'icona scura sopra; le altre icone
+  restano come oggi; la scheda aperta resta detta anche da capsula e
+  tratto. D'accordo la sessione di 469. È la parte T.
+- **Il peso** (489 K1) non ha un colore suo: resta nel colore del testo
+  (scelta dell'utente, il viola era troppo vicino ai carboidrati).
+- **Una schermata per PR**, ognuna con le foto prima/dopo in chiaro e in
+  scuro e il sì dell'utente prima del merge.
+
+**Alternative scartate**:
+- *Un solo accento per tutta l'app*: proposto all'utente, che ha scelto un
+  colore per sezione.
+- *Riusare i token che ci sono* (`stretch.moments` per il Profilo, `food`
+  per i Messaggi): un token avrebbe due significati, e cambiarne uno
+  sposterebbe l'altro senza che nessuno lo veda.
+- *Un velo con la trasparenza* (`#RRGGBBAA`): su un foglio di vetro
+  lascerebbe passare quello che c'è dietro e il contrasto non si potrebbe
+  misurare dai token.
+- *Spostare `Ring` e `CountUp` in `ui/`*: sono di 489, con PR aperte che
+  li leggono; si può fare dopo, d'accordo con quel task.
+- *Icone colorate nella barra*, *colore pieno solo sull'icona aperta*, *un
+  punto colorato sotto l'icona*: nessuno tiene il contrasto sul vetro vero
+  (il punto è un segno grafico: 3:1, in scuro su foto bianca ci arriva solo
+  la sabbia).
+
+**Conseguenze**: le pagine rifatte prendono colori e pezzi dal kit; una
+sezione nuova aggiunge il suo token in `section` e passa da
+`sectionContrast.test.ts`. Le parti B–G rifanno una schermata alla
+volta; diverse appartengono a task in corso (489, 466, 520, 495, 479) e si
+concordano col Coordinatore. Da decidere con l'utente nelle parti che li
+toccano: il giallo dell'Accesso, la riga di benvenuto (testo nuovo, cinque
+lingue), il tono chiaro di ogni schermata.
+
+## ADR-0400, precisazione (TASK-493) — La mappa dei decolli com'è uscita: estrazione mensile, solo i 300 m, lo storico in una rotta a sé
+
+**Stato**: Attiva · 2026-11-27 · TASK-493 parti A (#1518), B (#1589), C
+(#1635, #1645), privacy (#1646), accensione (#1695). Precisazione di
+ADR-0400, che resta com'è. Le scelte di prodotto sono **dell'utente**
+(2026-11-23, «Sì, tutte»; testi, privacy e schermate approvati il
+2026-11-26; accensione «sì accendili» il 2026-11-27); il resto è **deciso
+dall'agente su delega dell'utente**, con le liste dei file approvate dal
+Coordinatore (fork 3).
+
+**Contesto**: ADR-0400 prevedeva un job settimanale e un volo «di un
+decollo» entro 300 m e 150 m di quota. Le tracce salvate dei voli
+(`runs.track`, LineStringM) hanno tempo ma non quota.
+
+**Decisione**:
+- **Estrazione una volta al mese**, non a settimana: i siti di volo in OSM
+  cambiano poco. `python -m shaperoute_api.flying_sites_extract --osm
+  <tutti gli XML> --clean` in un'unica transazione; con `--clean` vanno
+  passati tutti gli estratti insieme. Prima zona: Italia, Austria,
+  Svizzera, Liechtenstein, Francia alpina, Baviera, Slovenia (1740 siti
+  il 2026-11-27).
+- **Solo i 300 m**: il punto di decollo di un volo è l'inizio del primo
+  tratto in volo (`air_legs` di TASK-305 R6), altrimenti il primo punto;
+  conta se è entro 300 m da un decollo OSM. Il controllo dei 150 m di
+  quota cade.
+- **Lo storico è una rotta a sé**, `GET /flying-sites/{id}/history`, con
+  `utc_offset_min` del telefono per «oggi» e una cache in memoria di 10
+  minuti per sito; numeri solo da 3 piloti diversi in su (`few`). La
+  scheda `GET /flying-sites/{id}` dà il sito e i siti dell'altro tipo
+  entro 15 km (al massimo 5).
+- **Record**: volo più lungo, più alto, più lontano, dai soli post
+  visibili a tutti, col nome.
+- **Niente «Fly from here»** sulla scheda in questa versione: solo fatti.
+- La mappa resta dietro `TAKEOFFS_ON` finché i siti non sono sul server;
+  accesa con #1695.
+
+**Conseguenze**: nessuna migrazione oltre la `0086`; lo script mensile col
+cron lo scrive il Coordinatore col sì dell'utente; la parte D (il vento in
+quota) diventa un task nuovo dopo TASK-479 H.
+
+## ADR-0416 — Il catalogo di «Explore» guardato a occhio: la regola delle strade in più, il voto da 0 a 3, la classifica
+
+**Stato**: Attiva dal 2026-12-02 (#1685 in `main`, passo 32 sul server);
+accettata il 2026-11-27 · TASK-521. Precisa ADR-0347 (il catalogo
+grande) e ADR-0366 (parole a penna alzata e bici): il filtro di quelle resta,
+si aggiungono una regola e l'occhio.
+
+**Contesto.** Il filtro del catalogo (somiglianza ≥ 0,90, distanza ±10%,
+strade fatte due volte ≤ 10%, niente autostrade e superstrade) lasciava
+entrare disegni che non si leggono. Guardati tutti i 2031 su fogli da 45, una
+buona parte era un groviglio, una scatola o una forma che non si riconosce.
+La somiglianza alta non basta: misura il contorno, non quello che vede chi
+guarda.
+
+**Decisione.**
+1. **Una regola misurata in più.** La parte di strada fatta due volte non
+   supera di più di 8 punti la mediana della stessa forma nel catalogo; per
+   le forme di TASK-516 vale la mediana dei 130 disegni della D1. Le parole
+   a penna alzata hanno il loro filtro (`catalog_words.pen_up_reasons`).
+   Deciso dall'agente su delega dell'utente.
+2. **L'occhio decide.** Ogni disegno che passa il filtro si guarda dritto,
+   su fogli da 45, con un voto: 0 esce, 1 si legge con qualche difetto, 2
+   buono, 3 bellissimo. Nel dubbio, fuori. Entrano i voti da 1 a 3
+   (l'utente: «Sì, tienili tutti»).
+3. **I tolti.** I disegni del catalogo che non si leggono, o si leggono a
+   fatica, escono. Sono 499 (l'utente: «Sì, tutti i 499»).
+4. **La classifica.** In ogni categoria (forme a piedi, forme nuove, parole,
+   bici) prima il voto, poi la somiglianza meno le strade in più sopra la
+   mediana. Per ora è una pagina per l'utente e un file
+   (`out/TASK-521/tenuti.tsv`); l'ordine nell'app non cambia.
+5. **Gli id.** L'API numera un percorso del catalogo per il suo posto nel
+   file della città: togliere 499 percorsi sposta quelli dopo. Nessun dato
+   salvato usa quel numero (preferiti e migliori tempi usano la linea); il
+   feed di esempio è cambiato in #1664. Per questo il seme nuovo va sul
+   server solo con la 1.2.0 sui telefoni.
+
+**Conseguenze.** Il seme passa da 2161 a 4782 percorsi e da 42 a 99 MB.
+L'API, che lo carica tutto in memoria, sale a un picco di circa 650 MB al
+caricamento (+350 MB): al passo sul server si guarda la memoria libera.
+Le forme che sulle strade non si leggono (pupazzo di neve, pallone,
+racchetta) restano nell'app ma non hanno disegni nuovi nel catalogo.
+
+## ADR-0415, aggiunta B e C (TASK-520) — La figura di fronte coi piedi fermi e la sfumatura; le routine composte; «Today» con la notte
+
+**Stato**: Attiva · 2026-11-27 · TASK-520. Aggiunta ad ADR-0415, che resta
+com'è. **Scelte dell'utente** (2026-11-27): cinque movimenti dell'elenco
+si disegnano di fronte o dall'alto invece che di lato («Di fronte»);
+«90/90 hips» e «Side-lying quad» dall'alto («Sì, dall'alto»); «Today»
+propone «Bedtime» dalle 21 alle 4 («Sì, fino alle 4»). **Decise
+dall'agente su delega dell'utente** le scelte tecniche qui sotto. Codice:
+parte B nelle #1672, #1681, #1684, #1687; A2 nella #1691; parte C nella
+#1693.
+
+**Contesto**: scrivendo i 50 esercizi e provandoli al simulatore sono
+venuti fuori casi che ADR-0415 non aveva: gesti che vanno verso chi
+guarda, piedi che devono restare fermi, un busto che si capovolge. La
+parte C ha poi dovuto dire come si compone una routine e con che nome si
+salva.
+
+**Decisione**:
+
+1. **Piedi fermi** (`planted` su una posa di fronte, `frontSway`): in un
+   affondo laterale e nei cerchi del bacino è il bacino che si sposta sopra
+   i piedi, non i piedi che scivolano sotto un bacino fermo. Una posa
+   `planted` si disegna coi piedi al centro (`frontDrift`).
+2. **La sfumatura** (`frontFlips`): quando tra due pose il busto si
+   capovolge (in piedi → piegato in avanti a gambe larghe) la figura di
+   fronte sfuma da una all'altra invece di girare. Visto di fronte quel
+   gesto non è una rotazione: disegnato come tale, il busto ruotava di lato
+   come una lancetta. Trovato al simulatore.
+3. **Un braccio che viene verso chi guarda si piega**: braccio e
+   avambraccio girano in versi opposti, la mano va dritta di traverso
+   (Arm openers, Open book). I segmenti non si accorciano, quindi è il solo
+   modo di far vedere uno scorcio. Dove nemmeno questo basta resta un
+   limite scritto nei test (a metà dei Knee sways le gambe sono dritte).
+4. **Due viste per lo stesso esercizio**: `front` si aggiunge a `pose`
+   senza toglierla (90/90, Side-lying quad); la schermata disegna `front`
+   quando c'è.
+5. **Il catalogo delle categorie è generato** dall'elenco approvato
+   (Allegato B del task file): in una categoria vengono prima gli esercizi
+   che la nominano per prima. Lo script sta fuori dal repository
+   (`out/stretching-nuovo/c/`); i test controllano il risultato.
+6. **La composizione** (`compose.ts`): una tenuta sola per tutta la
+   routine, vicina a quella che durata e livello chiedono (i riposi il
+   doppio); una lista corta si tiene più a lungo prima di fare un secondo
+   giro, e al massimo un terzo; una scelta che non riempie i suoi minuti
+   (entro 20 secondi, 3 secondi al minuto sulle lunghe) non si offre.
+   «Intense» solo dove c'è almeno un esercizio profondo, «solo in piedi»
+   solo con almeno tre esercizi non a terra. In ogni giro prima in piedi,
+   poi a terra, i riposi alla fine.
+7. **Le chiavi delle categorie sono lettere, cifre e trattino basso**
+   (`running_after`, `intimacy_before`): è la forma che il server accetta
+   come nome di una routine (`ROUTINE_PATTERN` in `stretch_sessions.py`, e
+   il CHECK delle tabelle), così una sessione fatta da una categoria si
+   salva senza toccare il server.
+8. **I 15 esercizi di prima dicono dove si fanno** solo dove serve:
+   `position: "floor"` su `hipFlexor`, `cat` e `child`, i tre che non sono
+   in piedi.
+9. **I cinque colori dei gruppi** tengono 4,5:1 su `background`, `surface`
+   e `surfaceRaised` nei due toni a ogni passo: il nome di un gruppo e la
+   sua icona sono scritti in quel colore.
+
+**Motivo**: le prime quattro tengono vero il disegno senza librerie e
+senza un secondo modo di animare; le altre tengono le routine prevedibili
+(la stessa scelta dà sempre la stessa routine) e salvabili col server
+com'è.
+
+**Conseguenze**: nessuna dipendenza nuova, nessuna migrazione, nessun
+passo sul server, nessuna schermata cambiata. Le tre routine di TASK-466
+(`routines.ts`) restano com'erano e sono ancora quelle che i promemoria
+aprono: dove subentrano le nuove lo decide la parte D. «After run» da 5
+minuti composta ha gli stessi cinque esercizi di oggi, col flessore
+dell'anca per ultimo perché è in ginocchio. «Splits» esiste solo
+«Intense» (due soli esercizi dolci).
+
+## ADR-0340, precisazione E — Il meteo del post: MET Norway chiesto dal server al salvataggio, entro 3 ore dalla fine, col punto di partenza a ~1 km; neve esclusa; chiesto una volta
+
+**Stato**: Attiva · 2026-11-27 · TASK-410 parte E (privacy #1663, codice
+#1633, sul server col passo 26). Le scelte di prodotto sono **dell'utente**
+(2026-11-07, scelta 4 «Sì, MET entro 3 ore»; 2026-11-26, E1–E5 in
+`tasks/TASK-410.md`); il come è **deciso dall'agente su delega
+dell'utente**, con la lista dei file approvata dal Coordinatore (fork 3).
+
+**Contesto**: ADR-0340 prevedeva il meteo dell'attività nella pagina del
+post. MET Norway (Locationforecast, CC BY 4.0, già usato per lo sci) non ha
+un archivio: dà le ore dall'ora in corso in avanti. Un archivio storico
+(Open-Meteo) sarebbe un fornitore nuovo, gratuito solo per uso non
+commerciale.
+
+**Decisione**:
+
+1. **Quando**: dopo la risposta a `PUT /me/activities/{key}/stats` (il
+   telefono lo manda una volta dopo il salvataggio), in un compito di
+   FastAPI fuori dalla transazione: un MET lento non trattiene il telefono,
+   `activities.py` non cambia. Solo se l'ora del server è entro 3 ore dalla
+   fine della corsa; l'ora di MET che contiene la fine o, senza ore passate,
+   la più vicina entro 3 ore.
+2. **Quali corse**: registrate con MuW (`source = muw`), con una traccia,
+   non sulla neve (`skiing`, `xc_skiing`, `ski_touring`, `snowshoeing`: per
+   la neve la Privacy promette a MET la posizione della stazione, mai
+   quella dell'utente). Importate, scritte a mano o arrivate tardi: nessun
+   meteo, nessuna card (E3).
+3. **Cosa va a MET**: il primo punto della traccia arrotondato a 2 decimali
+   (~1 km), senza altitudine né nome; lo stesso trasporto dello sci
+   (`MetTransport`: User-Agent, contatto, timeout), una cache sua.
+4. **Chiesto una volta**: il risultato va in `run_stats.stats.weather`
+   (`temperature_c`, `symbol`, `wind_ms`, al decimo); senza risposta o
+   senza una temperatura leggibile resta `weather: null` e non si riprova,
+   nemmeno a un altro `PUT …/stats`, che conserva il valore.
+5. **Chi lo vede**: chi vede il disegno, come le altre stats (non dice
+   niente del corpo). Si accende solo nel server avviato da `__main__`
+   (`install_run_weather`): un'app di `create_app`, come nei test, non va
+   mai in rete.
+6. **L'app**: la card «Weather» sotto il riepilogo (simbolo e temperatura
+   grandi, il vento sotto; °F e mph con le miglia, come lo sci), senza
+   credito (E2: il credito MET sta nei Termini, «Services of others»). Un
+   meteo che l'app non sa leggere vale nessuno, senza rifiutare le altre
+   stats.
+
+**Conseguenze**: il meteo esiste solo per le corse salvate da quando il
+passo 26 è sul server, e per nessuna corsa vecchia; è l'ora in cui il
+server chiede, al più 3 ore dopo la fine, non sempre quella della corsa;
+nessuna migrazione e nessuna variabile nuova (`SHAPEROUTE_MET_CONTACT`
+c'era); la card arriva sui telefoni con un OTA.
+
+## ADR-0397, precisazione 8 — Il controllo del peso: le pesate dell'account, il peso del corpo aggiornato, l'obiettivo dentro una soglia citata
+
+**Stato**: Attiva · 2026-11-27 · TASK-489 parte K1 (codice #1679 in
+`main` a 6ab1a99d, spento con `NUTRITION_ON`; privacy e termini #1713
+in fila). Numero dal Coordinatore (fork 3). Le
+scelte di prodotto sono **dell'utente** (2026-11-27, in
+`tasks/TASK-489.md`, sezione «K1»); il come è **deciso dall'agente su
+delega dell'utente**. Precisa il punto 6 della precisazione 5.
+
+**Contesto**: il punto 6 della precisazione 5 dice che le pesate restano sul
+telefono e che le congratulazioni non ci sono sotto la soglia di peso basso
+né sotto i 18 anni, ma non dice di chi è il file, se una pesata cambia il
+peso con cui MuW conta, né quale soglia. Da TASK-507 D (ADR-0406) il corpo
+(`body.json`) è di ogni account; il resto di «Nutrition» è del telefono
+(precisazione 3).
+
+**Decisione**:
+1. **Le pesate sono dell'account**: le pesate, il peso obiettivo, le tappe,
+   ogni quanto chiedere e il «Not now» stanno in un file per account
+   (`ownedFile("weigh-ins.json")`, `body/weighIns.ts`), come il corpo. Un
+   altro account sullo stesso telefono non li vede. Restano sul telefono e
+   non arrivano al server; si cancellano dal telefono quando l'account
+   viene eliminato nell'app (`forgetOwnedFile` in `account/phoneOwners.ts`,
+   scelta dell'utente del 2026-11-27, «Sì, aggiungila»), a differenza del
+   resto di «Nutrition».
+2. **L'ultima pesata diventa il peso del corpo** (`saveBody`), da quel giorno
+   in poi: riposo e calorie delle attività lo usano da lì; le calorie già
+   salvate nei post non cambiano. Un peso cambiato a mano in «Settings» è
+   una correzione e non entra nel grafico. Togliere l'ultima pesata non
+   cambia il peso del corpo. «Recalculate» si offre solo a chi usa la stima
+   di MuW per l'obiettivo di calorie (parte J): il segno
+   `targetFromEstimate` delle impostazioni è vero solo se l'obiettivo è la
+   stima presa con «Use this number» e non cambiata; un file di prima di
+   K1 legge falso.
+3. **La soglia**: un BMI di 18,5, il sottopeso negli adulti per l'OMS
+   (indicatore «Underweight among adults, BMI < 18.5») e per i CDC («Adult
+   BMI Categories»), pagine lette il 2026-11-27 e citate in «How we
+   calculate». Il peso obiettivo non si scrive sotto 18,5 × altezza² e la
+   scheda mostra il minimo.
+4. **Chi può avere un obiettivo**: chi ha altezza e anno di nascita, e 18
+   anni o più. L'app conosce solo l'anno: chi compie 18 anni nell'anno
+   conta ancora come minorenne, come la stima della parte J. Senza quei
+   dati, o sotto i 18 anni, niente obiettivo né congratulazioni sul peso.
+5. **Le congratulazioni**: per la tappa e l'obiettivo che l'utente ha
+   scritto (mai proposti da MuW), non quando il peso di oggi è sotto la
+   soglia; per la costanza a 5, 10, 25 e 50 pesate e a 30, 100 e 365
+   giorni di diario, per tutti; mai per la velocità. Uguale per chi vuole
+   perdere, prendere o mantenere il peso.
+6. **Ogni quanto**: 1, 2 (di partenza) o 4 settimane, oppure mai; la scheda
+   compare solo aprendo «Nutrition». La notifica è una parte dopo K1,
+   spenta di partenza.
+7. **Il grafico** è fatto con le viste e `Animated`, come gli anelli della
+   parte H: nessuna dipendenza nuova. Il peso usa il colore del testo,
+   senza un token suo: il viola pensato all'inizio era troppo vicino a
+   quello dei carboidrati della parte L2 (`#B892FF`), che nel diario sta
+   subito sopra (scelta dell'utente del 2026-11-27, «Colore del testo»).
+   Con «Riduci movimento» niente si muove.
+
+**Alternative scartate**: le pesate nel file delle impostazioni di
+«Nutrition» (le vedrebbe un altro account: il difetto chiuso da TASK-507);
+la pesata a parte dal peso del corpo (due pesi diversi, e i conti su quello
+vecchio finché l'utente non lo riscrive); una soglia scritta a memoria o
+proposta all'utente senza fonte; le tappe proposte da MuW.
+
+**Conseguenze**: prima che K1 esca serve la PR di privacy e termini
+approvata dall'utente (#1713: le pesate nell'elenco di quello che resta
+sul telefono, il file per account, la cancellazione con l'account, il
+limite dell'obiettivo detto giusto). Per
+Apple (linea guida 1.4.1), al taglio nativo le note per la revisione
+dicono che la soglia viene da una fonte citata.
+
+## ADR-0415 — Lo stretching rifatto: categorie e routine composte, movimenti, la figura anche di fronte
+
+**Stato**: Attiva · 2026-11-27 · TASK-520. Numero dal Coordinatore (fork 3,
+2026-11-27). **Scelte dell'utente** (parte 0, una domanda per volta, tutte
+del 2026-11-27): la mappa delle 54 categorie, l'elenco dei 65 esercizi, lo
+schizzo della home con un colore per gruppo, il nome «Intimacy», i testi in
+inglese, le traduzioni dei 50 esercizi nuovi, il video MP4 della routine
+come ultima parte. **Decise dall'agente su delega dell'utente** le scelte
+tecniche qui sotto. Il dettaglio di prodotto sta in
+`docs/tasks/TASK-520.md` e non si ripete qui. Codice finora: A1 nella
+#1666, la parte B dalla #1672; i punti 1, 6, 7 e 8 valgono da ora ma il
+loro codice arriva con le parti A2 e C–F.
+
+**Contesto**: lo stretching di TASK-466 (ADR-0378) ha 15 esercizi, poche
+routine scritte a mano e una figura fatta di View girate, vista di lato
+(ADR-0147: nessuna libreria di disegno). L'utente lo vuole rifatto: una
+home a categorie (zona del corpo, momento, prima e dopo ogni sport,
+intimità, altro), varianti di durata e di intensità, circa 65 esercizi,
+una pagina per esercizio. La struttura prende spunto da un'app del
+settore; nomi, disegni, icone, testi e colori sono nostri.
+
+**Decisione**:
+1. **Le routine si compongono**, non si scrivono una per una: ogni
+   categoria ha un elenco ordinato di esercizi; durata (3, 5, 10, 15–20
+   minuti) e variante (dolce o intensa, in piedi o a terra) scelgono
+   quanti e con che tenuta, sempre allo stesso modo per gli stessi
+   ingressi. Per questo ogni esercizio dice dove si fa (`position`) e
+   quanto è forte (`level`). Circa 250 liste a mano non si terrebbero in
+   ordine.
+2. **Un movimento («Move») è il respiro, più largo e col suo passo**: la
+   figura va tra la posa e la sua fine e torna, in loop, mentre il tempo
+   scorre come per una tenuta. `Figure` prende solo la durata di un giro
+   (`breathMs`, dal `tempoMs` dell'esercizio); il limite di pochi gradi
+   (`BREATH_MAX_DEGREES`) resta per le tenute. Nessun motore nuovo e
+   nessuna libreria.
+3. **La vista di fronte è la stessa figura con altri segmenti**
+   (`posesFront.ts`, `FigureFront.tsx`): dieci invece di dodici, le due
+   braccia e le due gambe in vista, spalle e anche come due barre corte.
+   Gli angoli sono quelli dello schermo (0 giù, 90 a sinistra, 180 su) e
+   i lati sono quelli dello schermo, non della persona; l'altro lato è la
+   posa specchiata, raggiunta passando per la posizione in piedi.
+   `above: true` vuol dire sdraiato visto dall'alto: la figura sta a metà
+   del riquadro invece che sul pavimento. Un esercizio la usa se ha il
+   campo `front`; `pose` resta obbligatorio per chi legge l'elenco.
+4. **I campi nuovi dell'esercizio sono tutti facoltativi** (`kind`,
+   `tempoMs`, `position`, `level`, `front`, `frontBreath`): i 15 esercizi
+   di prima e le routine salvate non cambiano.
+5. **Gli esercizi nuovi stanno in file nuovi** (`posesMore.ts`,
+   `exercisesMore.ts`, poi `posesFrontMore.ts`) e **una sola lista li
+   raccoglie tutti** (`allExercises.ts`: `ALL_EXERCISES`, `exerciseByKey`,
+   `isMove`): prima i 15, poi i nuovi, blocco dopo blocco. **Una chiave
+   non cambia mai e non si riusa**: le routine salvate e pubblicate
+   (ADR-0378, aggiunta E) nominano gli esercizi per chiave. I file di
+   TASK-466 (`exercises.ts`, `poses.ts`, `routines.ts`) si toccano il meno
+   possibile.
+6. **I colori dei cinque gruppi sono token dedicati** (`stretch.*` in
+   `tokens.ts`), con il test di contrasto nelle quattro tinte: non si
+   riusano `runDay`, `muscle`, `food`, che vogliono dire altro.
+7. **L'anello del tempo è fatto di 48 View tonde**, non di un arco: un
+   arco vorrebbe una libreria di disegno.
+8. **Gli sport si scrivono «{sport} · Before» e «{sport} · After»**: il
+   nome dello sport è già tradotto, non servono frasi «After {sport}» per
+   ogni lingua. Il video della routine nasce nella pagina del video della
+   corsa (`src/share/videoPage.ts`), con una scena sua.
+9. **Ogni posa nuova ha i suoi test**: sta sul pavimento e mai sotto, in
+   fondo al respiro come a riposo; resta intera su un telefono stretto
+   (scivola quando si allunga molto, come `drift` già fa); le mani e i
+   piedi che devono toccarsi o toccare terra lo fanno; il respiro va nel
+   verso dell'esercizio (la coscia verso il petto, il tallone verso il
+   gluteo). `bones` appende le braccia in cima al busto mentre `Figure`
+   le disegna a 0,9: dove conta, il test ha quella tolleranza e lo dice.
+
+**Motivo**: tenere un solo modo di disegnare e di animare la figura, e un
+solo elenco di esercizi, fa crescere il catalogo senza che ogni routine
+diventi un pezzo a sé da mantenere; i file nuovi tengono separati due
+task che lavorano nella stessa cartella.
+
+**Conseguenze**: nessuna dipendenza nuova, nessuna migrazione, nessuna
+schermata cambiata finché non entra la parte D (la home). Gli esercizi
+nuovi sono nell'elenco ma nessuna routine li mostra prima della parte C.
+I testi nuovi entrano con le loro quattro traduzioni, approvate
+dall'utente. Il numero 14 dell'elenco approvato, «Hands clasped behind»,
+era lo stesso gesto di «Chest opener»: al suo posto `goalpost`, col sì
+dell'utente. Nessun consiglio medico: «Stop if it hurts» resta, e le
+categorie per la schiena dicono che non sostituiscono un medico. Per
+«Intimacy» vale la classificazione d'età sugli store scritta nel task file
+(16+ su App Store).
+
+## ADR-0413 — «Surprise me»: forma e distanza scelte dall'app fra i percorsi del catalogo vicini alla partenza
+
+**Stato**: Attiva · 2026-11-26 · TASK-448 (in `main`: #1613 la scelta,
+#1641 la pastiglia). Che cosa si vede e che cosa si promette è **scelta
+dell'utente** (2026-11-26, sei risposte: «Nel passo 2 di Draw»; «Riempie e
+aspetta»; «Forma e 5 o 10 km»; «Come sempre»; «A piedi e in bici»; «Sì,
+vanno bene» sui testi; «Sì, va bene» sulle schermate dal simulatore); il
+come è deciso dall'agente su delega dell'utente. Numero dal Coordinatore.
+
+**Contesto**: idea I1 della prova dell'11 novembre 2026: chi non sa cosa
+disegnare vuole una forma e una distanza «che vengono bene dove sono». Il
+motore dice quanto una forma è venuta bene solo **dopo** il calcolo
+(`similarity`); un punteggio prima sarebbe un lavoro del motore. Il
+catalogo di «Explore» (TASK-441) ha già, in 63 città, percorsi disegnati a
+0,90 o più e scelti a occhio: a piedi forme a 5, 10 e 21 km, in bici otto
+forme da 20 a 50 km. `GET /recommended-routes` li dà per posizione, con
+forma e distanza chiesta. Non c'è un limite di distanza per forma: il
+limite è dello sport.
+
+**Decisione**:
+- **L'app sceglie solo cosa chiedere**: una coppia forma–distanza, scritta
+  in «Draw» come la scriverebbe l'utente (`setShapeText`, la distanza con
+  `useDrawDistance().choose`). Il percorso lo decide il motore con «Draw
+  route», come sempre. Nessun cambio al motore, all'API o al contratto.
+- **«Vicino» sono 10 km** dalla partenza scelta in «Draw»
+  (`SURPRISE_RADIUS_M`): i percorsi di una città partono entro 1 km dal suo
+  centro, e la richiesta è quella di «Explore», con la posizione
+  arrotondata (TASK-363). In bici la stessa richiesta con
+  `activity=cycling`.
+- **La lista si chiede al primo tocco**, non all'apertura della pagina: chi
+  non tocca la pastiglia non fa una richiesta in più. Resta in memoria 10
+  minuti per partenza e sport; i tocchi dopo rispondono subito. Se non
+  arriva entro 2,5 s, o il server non risponde, la scelta viene dalle forme
+  di riserva e la lista si richiede al tocco dopo.
+- **La scelta** (`route/surprisePick.ts`, funzione pura): prima la forma,
+  alla pari fra le forme vicine, poi una delle sue distanze. A piedi 5 o
+  10 km, mai 21; in bici 20, 25 o 30 km e solo le otto forme del suo
+  catalogo. Mai la coppia del tocco prima, e finché ce n'è un'altra mai la
+  stessa forma: lo stesso cuore a un'altra distanza non è una sorpresa. Il
+  caso è iniettato (`random`): nei test un generatore con seme.
+- **Le forme di riserva**, senza percorsi vicini: a piedi le sette più
+  tenute nel catalogo (cuore, cerchio, stella, luna, smiley, sole,
+  farfalla) a 5 o 10 km; in bici una delle otto a 20 km.
+- **Quelle venute male non tornano**: una richiesta di forma a una distanza
+  da sorpresa che finisce con ogni percorso della risposta sotto 0,90, o
+  rifiutata dal motore (`shape_not_drawable`), è tenuta in `surprise.json`
+  sul telefono per quella partenza (al più 60, dimenticate oltre 1 km) e
+  non è più proposta da lì. Vale per ogni richiesta così, non solo per
+  quelle nate dalla pastiglia: l'app non tiene traccia di chi ha scelto la
+  forma. Una richiesta a penna alzata non insegna niente: il suo voto non
+  si confronta. Se ogni coppia è venuta male, la pastiglia risponde lo
+  stesso, con una forma di riserva.
+- **Gli sport** stanno in una tabella dentro `surprisePick.ts`: corsa e
+  camminata (che disegna sulla rete della corsa e vede i suoi percorsi) e
+  bici. Gli altri sport non hanno un catalogo e non hanno la pastiglia.
+- **Con «Miles»** la distanza proposta è il miglio intero più vicino, come
+  le altre distanze che l'app propone (`offeredDistanceM`).
+- **Per chi non vede** la pagina cambiare, il lettore di schermo dice la
+  scelta con parole che la pagina ha già («Heart, 5 km»).
+
+**Conseguenze**: nessuna promessa scritta (scelta dell'utente): la
+pastiglia dice solo «Surprise me». I percorsi del catalogo partono dalla
+piazza della città, non da casa dell'utente: che una forma venga bene in
+centro è un buon indizio, non una garanzia, e il risultato ha l'avviso
+sotto il 90% e «Try 8 km» come ogni altro. Fuori dalle città del catalogo
+la scelta è fra sette forme. Solo JS/TS, l'impronta iOS non cambia; un
+solo testo nuovo, nelle cinque lingue. Nel simulatore (Trento, API locale
+col catalogo) un tocco ha dato «Fantasmino, 10 km» e «Stella, 10 km» a
+piedi, «Sole, 30 km» in bici; su un telefono non è provato.
+
+## ADR-0279, aggiunta (TASK-498) — La chat aperta chiede solo i messaggi nuovi, più piano nel silenzio; la pagina intera una volta al minuto
+
+**Stato**: Attiva · 2026-11-26 · TASK-498. **Deciso dall'agente su delega
+dell'utente** («Avvia la 498», 2026-11-26), tranne il ritmo, che è **scelta
+dell'utente** («Sì, va bene», 2026-11-26). Aggiunta senza numero nuovo e
+lista dei file dal Coordinatore. Codice nella #1610 (server) e nella #1634
+(app). **Niente WebSocket**, come in ADR-0279 e in ADR-0381 punto 6: resta
+una richiesta HTTP ogni tanto.
+
+**Contesto**: punto O8 della lettura del codice del 2026-11-23. Una
+conversazione aperta riscaricava ogni 5 secondi la sua ultima pagina
+intera, con la foto dell'altro, anche quando nessuno scriveva (sul database
+di prova: 9 283 byte e 8 query a controllo), e a ogni risposta la schermata
+si ridisegnava anche se era uguale.
+
+**Decisione**:
+
+1. **`latest` nella prima pagina** di
+   `GET /conversations/{public_id}/messages`: il posto del messaggio più
+   nuovo, nella forma di `next` (`microsecondi-uuid`); `0-000…0` in una
+   conversazione vuota, `null` nelle pagine dei più vecchi. Il posto lo
+   dice il server: l'app non lo calcola.
+2. **`?after=<latest>` sulla stessa rotta** risponde `MessageNews`:
+   `state`, i messaggi dopo quel posto, `more`, il `latest` nuovo. Niente
+   `person` (quindi niente foto), niente `attachments`; due query oltre a
+   quella del token. `after` insieme a `cursor`: `422`.
+3. **La stessa rotta, non una nuova**: un server di prima ignora `after` e
+   risponde la pagina, che l'app legge come pagina; un'app che non ha
+   ricevuto `latest` non manda mai `after`. Così la parte dell'app non
+   aspetta il passo sul server e tornare indietro è sicuro. Nessuna
+   migrazione, nessun indice nuovo, `schemas.py` non toccato.
+4. **Il ritmo** (dell'utente): ogni 5 s finché ci si scrive; ogni 15 s
+   dopo un minuto senza messaggi; ogni 30 s dopo cinque; di nuovo 5 s
+   quando arriva un messaggio, quando se ne manda uno, al ritorno
+   nell'app. Con l'app dietro non si chiede, come prima.
+5. **La pagina intera resta**: all'apertura, al ritorno nell'app, una
+   volta al minuto, e subito quando la risposta corta dice un altro
+   `state` o `more`. Lei sola porta un messaggio cancellato dall'altro o
+   nascosto da una segnalazione, nome e foto dell'altro, una scheda di post
+   o di live cambiata, un video scaduto, cosa si può allegare, e un
+   messaggio salvato un attimo dopo quello già letto ma scritto un attimo
+   prima (resta dietro `latest`).
+6. **Niente ridisegno**: `messages/conversationReading.ts` (senza React)
+   rende lo stesso oggetto quando la risposta non cambia niente, e ogni
+   messaggio non cambiato resta lo stesso oggetto.
+7. **Il pallino dei non letti non cambia**: `PUT …/read` quando arriva un
+   messaggio dell'altro, poi `recount`.
+
+**Alternative scartate**: una rotta nuova per i messaggi nuovi (un server
+di prima risponderebbe `404`, da distinguere da una conversazione
+sparita); il posto calcolato dall'app dalle date dei messaggi che tiene (la
+forma del posto resta una cosa del server); far dire alla risposta corta
+anche le cancellazioni e la foto (tornano le query che si volevano
+togliere: bastano entro un minuto con la pagina).
+
+**Conseguenze**: sul database di prova un controllo senza novità passa da
+9 283 byte (4 998 con gzip) e 8 query a 104 byte e 3 query; con un
+messaggio nuovo 266 byte e 3 query. Un'ora di conversazione aperta e ferma
+passa da 720 controlli (circa 3,6 MB e 5 760 query) a 138 (circa 0,31 MB e
+714 query). In una chat aperta e ferma un messaggio può comparire fino a
+15 s dopo (30 s dopo cinque minuti di silenzio); quello che porta solo la
+pagina, entro un minuto invece che entro 5 s. Dodici risposte uguali di
+fila danno al più un passaggio di React, senza ridisegnare le righe, poi
+nessuno. **Non misurati**: i tempi e il piano della query sul server vero, i
+byte e la batteria su un telefono. Nessun cambio nativo, nessuna
+dipendenza.
+
+## ADR-0414 — Le coordinate delle risposte a 6 decimali dentro la cella dei 5: la chiave delle linee non cambia
+
+**Stato**: Attiva · 2026-11-27 · TASK-501 parte B (#1650). Deciso
+dall'agente su delega dell'utente; numero dal Coordinatore (fork 3,
+2026-11-26).
+
+**Contesto**: voce O11 della lettura del codice del 23 novembre: le linee
+intere escono dal server con tutte le cifre di un double
+(`ST_AsGeoJSON(…, 15)`), mentre 6 decimali sono circa 10 cm e pesano quasi
+la metà. Il task file diceva di scrivere `ST_AsGeoJSON(…, 6)`. Una linea
+però ha un nome, `best_routes.line_key`, lo stesso del `favoriteKey`
+dell'app: due hash sui punti arrotondati a 5 decimali. Con questo nome un
+preferito si salva una volta sola, il cuore sa se un percorso è già tenuto,
+una corsa conta per il percorso di catalogo che ha seguito
+(`count_run`, `best_routes.uses`). Arrotondare a 6 e poi a 5 sposta circa
+una coordinata su venti nella cella accanto (46,0671249 → 46,067125 →
+46,06713 invece di 46,06712): simulato, cambiano nome 261 linee su 300 con
+20 punti e 300 su 300 con 200, sia con le coordinate a 7 decimali di
+OpenStreetMap sia con le tracce GPS. Il telefono darebbe a un percorso
+ricevuto un nome diverso da quello che il server tiene.
+
+**Decisione**:
+- **L'SQL resta a 15 cifre**; l'accorciamento si fa in Python, solo su
+  quello che si risponde all'app (`shaperoute_api/answer_lines.py`:
+  `short`, `short_point`, `short_line`).
+- **Ogni coordinata va a 6 decimali dentro la sua cella da 5**: se
+  l'arrotondamento semplice la porterebbe in un'altra cella, prende il
+  sesto decimale accanto, un milionesimo di grado (11 cm) più in là. Così
+  la linea che l'app riceve ha il nome della linea che il database tiene.
+  Su 2 milioni di coordinate: nessun nome cambiato, il 4,8% spostato di un
+  passo.
+- **Dove**: un'attività aperta (percorso e traccia), un disegno, la pagina
+  del link di un post, un preferito e un'uscita di gruppo aperti, e il
+  punto di partenza di questi ultimi due nelle loro liste.
+- **Dove no**: le anteprime delle liste, già a 5 decimali
+  (`recommended.preview`), quindi anche `messages.py`; `best_routes.py`
+  (legge a 9); le query che leggono una linea per riscriverla nel database
+  (`drawings.RUN_TO_DRAW`, `drawing_retrack.py`). I numeri e le distanze si
+  calcolano prima, sulle linee intere.
+
+**Conseguenze**: nessuna scrittura cambia e nessuna migrazione. Le risposte
+di una corsa da 3600 punti con un percorso da 2000 scendono, in locale, da
+218 781 a 122 238 byte (gzip da 83 629 a 31 861); accorciare costa circa
+1 µs a punto. Un percorso fatto di nodi OpenStreetMap ha già 7 decimali:
+lì si guadagna una cifra per coordinata. Un test rifà il `favoriteKey`
+dell'app riga per riga con i numeri di JavaScript
+(`tests/test_coordinate_decimals.py`) e lo confronta con `line_key`: chi
+cambia l'uno o l'altro lo vede. Le impronte del motore non cambiano
+(`route_store` legge solo `route_engine`). Non misurati: il server vero, il
+telefono.
+
+## ADR-0378, aggiunta C ed E (TASK-466) — Lo stretching in palestra e le routine pubblicate
+
+**Stato**: Attiva per C (C1 #1670, C2 #1697, 2026-11-27), Proposta per E · 2026-11-26 · TASK-466 parti C ed E, parte 0.
+**Scelte dell'utente** del 2026-11-26 (task file, «Parte 0 di C» e «Parte
+0 di E»); il modo **deciso dall'agente su delega**, file e forma dal
+Coordinatore.
+
+**Decisione**:
+
+1. **C — lo stretching dopo la palestra entra nell'allenamento**: alla
+   fine «Remember to stretch» / «Skip» / «Stretch», poi «After gym» da 3,
+   5 o 10 minuti; routine, minuti, durata ed esercizi vanno con la
+   sessione di palestra (`stretch` in `PUT /me/gym-sessions/{key}`,
+   tabella `gym_stretches`, migrazione 0089) e si vedono nel suo post con
+   gli esercizi. Un solo post, nessuna attività in più.
+2. **E — le routine proprie come le schede palestra** (ADR-0394): si
+   compongono in «Draw» › «Stretching» › «My routines» (nome, fino a 20
+   dei 15 esercizi in ordine, 20/30/45/60 s ciascuno, fino a 20 routine),
+   stanno sul telefono e nell'account, si pubblicano dal «My routines» e
+   dal «+» del Feed come fotografia; chi vede il post la fa («Do this
+   routine», salvata come sessione di TASK-475) o la copia («Save to my
+   routines»).
+3. **Privacy**: una frase per le sessioni di stretching (anche quelle di
+   TASK-475, mai nominate finora) e una per le routine e i loro post,
+   entrambe col sì dell'utente.
+
+**Conseguenze**: C1 e EA passano dal server (migrazioni, passi del
+Coordinatore col sì dell'utente); C2 ed EB escono con un OTA. La riga nel
+riepilogo di fine palestra (`GymEnd.tsx`) arriva dopo TASK-489 I e
+TASK-511 B. Diventa «Attiva» con il codice.
+## ADR-0397, precisazione 7 — Le ricette in «Nutrition»
+
+**Stato**: Attiva · 2026-11-27, codice in `main` il 2026-12-02 · TASK-489
+parte L (dati #1678, colori #1686, schermate #1802, modifica della ricetta
+e passo per passo #1848; spenta con `NUTRITION_ON` fino all'accensione
+della precisazione 9). Le scelte di prodotto sono **dell'utente** (2026-11-27, sei
+risposte in `tasks/TASK-489.md`, sezione «L»); il come è **deciso
+dall'agente su delega dell'utente**.
+
+**Contesto**: l'utente vuole ampliare «Nutrition» con un catalogo di
+ricette, poterle cambiare vedendo le calorie seguire, uno stile più curato
+e a colori, e due frasi che cerchino collaborazioni (chef; supermercati e
+negozi di spesa online). ADR-0397 dice che MuW non dà diete né consigli e
+che l'AI non produce numeri.
+
+**Decisione**:
+1. **Un ricettario, non una dieta**: le ricette non sono consigliate a
+   nessuno e non portano parole come «light», «sano», «per dimagrire».
+   Resta sotto la riga «Estimates only. MuW does not provide diets or
+   medical advice.».
+2. **Una ricetta è un elenco di cibi della tabella con i grammi**
+   (chiave `usda-…`), più porzioni, tempi e passi. Calorie e
+   macronutrienti a porzione li calcola l'app coi conti del diario: nei
+   dati delle ricette non c'è nessun numero di calorie. Sale, erbe e
+   spezie stanno nei passi e non sono contati; i passi non nominano mai i
+   grammi.
+3. **Le prime dodici le scrive MuW** (scelta dell'utente, che le ha
+   rilette): preparazioni di casa, e l'app lo dice («Home recipes written
+   by MuW, not by a chef.»). **Niente copiato** da siti o libri, niente
+   foto di altri; il nome di uno chef vero solo con il suo accordo
+   scritto.
+4. **La ricetta si cambia** (grammi, porzioni, ingredienti aggiunti o
+   tolti) e i numeri seguono. La versione dell'utente resta **sul
+   telefono**, con le altre cose di «Nutrition», segnata «Changed by you».
+5. **Nel diario e nel piano entra come i suoi ingredienti**, una porzione,
+   uno per riga, come cibi normali: nessun tipo nuovo di voce, i conti e i
+   file restano quelli di oggi, e l'utente vede e corregge ogni grammo.
+6. **Le due frasi** aprono la posta del telefono verso
+   `hello@getmuw.app` (scelta dell'utente); non mandano niente da sole e
+   **non promettono niente**: la spesa dall'app oggi non c'è.
+7. **Colori**: tre colori nuovi per proteine, carboidrati e grassi (anche
+   nelle barre del diario, scelta dell'utente: cambia il punto 2 della
+   precisazione 5 dove erano «senza colore») e le tinte delle schede, in
+   `theme/tokens.ts`, con un test di contrasto per ognuno. Non sono il
+   giallo del percorso né il rosso e il verde di consumate e mangiate, e
+   non sono mai l'unico segno. I toni li sceglie chi scrive il codice.
+8. Niente di nuovo esce dal telefono: la privacy non cambia.
+
+**Alternative scartate**: una voce «ricetta» nel diario (cambia i file del
+diario e del piano, e nasconde i grammi); calorie scritte nella ricetta
+(numeri a mano, e sbagliati appena la si cambia); ricette prese da un sito
+(testi e foto sono di altri).
+
+**Conseguenze**: il codice in una sessione dedicata, da `main` dopo la
+parte J. Dopo: condividere una ricetta nel Feed con le foto (L2), che
+tocca server e privacy e avrà la sua decisione.
+
+**Com'è uscita (2026-12-02)**, deciso dall'agente su delega dell'utente
+dove non è una sua scelta:
+- **L'aspetto l'ha scelto l'utente sulle foto**: alle prime ha risposto
+  «Cambio qualcosa» (figure, colori, elenco, scheda), alle seconde «Sì,
+  vanno bene». La figura di un piatto è una figura come quelle dei pasti
+  del diario, su un piattino tondo (niente foto, niente disegni fatti a
+  viste); le sei tinte di `color.dish` sono state rese più vive, sempre
+  con 4,5:1 col testo in ogni tono e a ogni passo; sulla scheda le kcal a
+  porzione sono in grande, porzioni e tempo in due etichette; la copertina
+  della ricetta è centrata e scorre col resto.
+- **Le porzioni scelte sulla scheda dicono solo per quanti si legge
+  l'elenco**: non si salvano da sole, e «Add to…» scrive sempre una
+  porzione. Si salvano quando l'utente cambia un ingrediente, insieme
+  alla sua versione.
+- **«Add to diary» scrive nel giorno di oggi**: il giorno aperto nel
+  diario non esiste fuori dalla sua vista, e riaprendola è di nuovo oggi.
+- **Ogni modifica è salvata subito** (`writeRecipe`): nessun tasto
+  «salva la ricetta». L'ultimo ingrediente non si può togliere.
+- **I passi di − e +** sui grammi: un grammo sotto i 20, cinque sotto i
+  100, dieci sopra.
+- «Add an ingredient» riusa il foglio dei cibi del diario con un titolo
+  suo (prop facoltativa `title` in `AddFoodSheet.tsx`).
+- Dei 31 testi approvati, 24 sono entrati con le schermate e 6 con la
+  modifica della ricetta, perché il test delle tabelle rifiuta un testo
+  che nessuno mostra; «{minutes} min» c'era già.
+
+## ADR-0397, precisazione 6 — Gli anelli di «Nutrition» in rosso e verde; la stima e i 18 anni
+
+**Stato**: Attiva · 2026-11-26 · TASK-489 parti H e I. Il colore è una
+scelta **dell'utente** («Voglio un colore», poi «A: rosso e verde» fra tre
+prove mostrate in chat, 2026-11-26); i toni, il nome del token e i
+controlli sono **decisi dall'agente su delega dell'utente**, con il sì del
+Coordinatore a toccare `theme/tokens.ts`. **Cambia il punto 2 della
+precisazione 5**, dove gli anelli erano «nei colori del testo e non in
+verde e rosso».
+
+**Decisione**:
+1. L'anello di fuori, quello che il corpo ha consumato, è `energy`: il
+   rosso che le calorie hanno già in tutta l'app (TASK-424 C3). L'anello
+   di dentro, quello che si è mangiato, è un token nuovo, **`food`**, un
+   verde: `#4FD08A` nel tono scuro (fino a `#7BE3AA` al passo più
+   chiaro), `#095428`–`#0F6B35` nel tono chiaro.
+2. Gli stessi due colori nelle colonne di «This week», nei due anelli
+   piccoli dell'invito a fine attività e nell'esempio della porta della
+   prima volta. Le barre di proteine, carboidrati e grassi restano nel
+   colore del testo.
+3. **Il colore dice quale numero è, non se va bene**: «Surplus» e
+   «Deficit» restano senza colore, come deciso nella parte D. Il verde non
+   è un premio e il rosso non è un avviso.
+4. **Mai l'unico segno**: ogni anello ha accanto la sua etichetta, il suo
+   numero e un puntino del suo colore (regola dell'App Store «non solo
+   colore», e chi non distingue rosso e verde legge le parole).
+5. Contrasto, a ogni tono e passo, in `theme/foodContrast.test.ts`: `food`
+   almeno 4,5:1 su `background`, `surface` e `surfaceRaised`; `food` ed
+   `energy` almeno 3:1 su `border`, che è la traccia dell'anello. `food`
+   non è `accent` (il giallo resta del percorso) né `energy`.
+6. Gli anelli sono disegnati con le viste e `Animated` di React Native:
+   l'app non ha `react-native-svg` e non si aggiunge una dipendenza per
+   questo. Passano con un aggiornamento normale.
+
+**Alternative scartate**: le altre due prove mostrate in chat, non scelte
+dall'utente; il giallo dell'app (è del percorso); un verde già in uso
+(`map.green` è il prato della mappa, `videoLine.green` la linea del video:
+nessuno dei due è un colore dell'interfaccia, e l'app non ha un token
+«success»).
+
+7. **La stima dell'obiettivo e i 18 anni** (parte J, a difesa del punto 4
+   della precisazione 5 e di quello che dice la privacy, «never shown to
+   people under 18»): l'app conosce solo l'anno di nascita, e chi compie
+   18 anni nell'anno in corso può averne ancora 17. In quell'anno MuW non
+   propone nessun numero («From your data MuW suggests no number for
+   this.»); sotto, come prima, «MuW suggests no calorie number to people
+   under 18.». Nessun testo nuovo.
+
+**Conseguenze**: `docs/UI.md` ha la riga di `food` accanto a `energy`.
+Visti nel simulatore il 2026-11-26, tono scuro e chiaro
+(`out/TASK-489/shots/09`–`12`). Codice nella #1652 (parte H) e nella #1660
+(parte I); il punto 7 nella #1673 (parte J).
+
+## ADR-0264, aggiunta D (TASK-496) — Sci e volo: alla mappa solo i punti nuovi dell'ultimo tratto
+
+**Stato**: Attiva · 2026-11-26 · TASK-496 parte D. **Deciso dall'agente su
+delega dell'utente** («intanto prepara il fix per sci e volo», 2026-11-26),
+dall'idea scritta in «Idee per dopo» del task file; lista dei file e forma
+dal Coordinatore. Codice nella #1642. **Estende il punto 7 dell'aggiunta
+del 2026-11-23** (i punti nuovi di una corsa) a sci e volo.
+
+**Contesto**: con la mappa in vista, a ogni punto di una giornata di sci
+(`showLifts`) o di un volo (`showFlight`) `MapView` mandava alla pagina
+tutta la traccia tagliata in tratti (discese e impianti, a piedi e in
+aria). In tasca già niente (punto 6).
+
+**Decisione**:
+
+1. **`grownPieces`** (`map/grownPieces.ts`) confronta i tratti di adesso
+   con quelli già detti alla pagina: uguali; cresciuto solo l'ultimo tratto
+   di un gruppo, coi punti in più; oppure altro.
+2. **Il messaggio `extendPiece`** (`layer`: `track`, `lifts` o `air`)
+   aggiunge i punti all'ultima linea di quel livello nella pagina.
+3. **Tutto intero come prima** quando si trova un impianto o un volo,
+   cambiano i numeri delle discese, la pagina si ricarica o la giornata è
+   inquadrata alla fine.
+
+**Alternative scartate**: mandare sempre solo l'ultimo punto e lasciare
+alla pagina la divisione in tratti (la pagina dovrebbe rifare
+`splitAtLifts`/`splitAtAir`, che stanno nell'app); toccare la mappa di volo
+di `air/` (è di TASK-479, e non c'entra con la traccia di `MapView`).
+
+**Conseguenze**: misurato nel simulatore con una giornata finta di 40 punti
+(non sul telefono): sci 3 messaggi interi e 24 di soli punti (~75 byte
+l'uno), volo 2 interi e 28 di soli punti; dopo una ricarica della mappa il
+disegno è identico al pixel. Una giornata vera ha migliaia di punti: il
+messaggio intero cresceva con lei, quello nuovo no. MapLibre ridisegna
+ancora tutta la linea a ogni punto. Nessun cambio nativo, nessuna
+dipendenza.
+
+## ADR-0394, precisazione C — La scheda pubblicata aperta fuori dal Feed: profilo, campanella, push, link e chat la aprono per id sulla scheda della mappa, col riquadro del Feed; nella griglia del profilo una cella sua
+
+**Stato**: Attiva · 2026-11-23 · TASK-485 parte C (#1481, `2a5c7590`, in
+produzione con l'OTA 26). Le schermate le ha approvate l'utente («Sì,
+approvo»); il modo è **deciso dall'agente su delega dell'utente**, con la
+lista dei file approvata dal Coordinatore (fork 3).
+
+**Contesto**: dopo la parte B la scheda pubblicata si vedeva bene solo nel
+Feed. Da un profilo, dalla campanella, da una push, dal link del post o da
+una chat si apriva come un disegno vuoto: niente linea, «0 km», i pulsanti
+di una corsa.
+
+**Decisione**:
+
+1. **Una strada sola**: tutte e cinque le porte aprono il post per id con
+   `drawings.open`, cioè sulla mappa con `social/DrawingCard.tsx`. Lì, se
+   `source` è `plan` e la scheda si legge, la scheda mostra il riquadro del
+   Feed (`PlanPost`) con «Use this plan» quando non è tua, e nasconde
+   distanza, descrizione doppia, invio, GPX, «Draw it near me» ed «Edit the
+   drawing». `PostPage.tsx` non cambia: la apre solo il Feed, che il piano
+   lo mostrava già.
+2. **Nella griglia del profilo** la cella del piano (`PlanGridTile`) dice
+   «Workout plan», il nome e la settimana a quadratini (pieno la palestra,
+   bordato una corsa o un'uscita, tenue il riposo). Un piano che non si
+   legge tiene la cella di prima.
+3. **Niente parte nativa**: il link apre l'app con la strada JS che c'è
+   già, quindi non aspetta TASK-482 D; tutta la C esce con un OTA. Nessun
+   testo nuovo, nessun cambio all'API.
+
+**Alternative scartate**: aprire il piano con `PostPage` anche da profilo,
+notifica e link (cinque chiamanti da cambiare invece di una scheda); un
+foglio nuovo solo per il piano (un'altra strada da tenere uguale al Feed).
+
+**Conseguenze**: la prova sul telefono resta all'utente, nella prova
+generale.
+
+## ADR-0258, precisazione C2 — La foto a penna alzata nell'API e nell'app
+
+**Stato**: Attiva · 2026-11-26 · TASK-297 parte C2 (#1520) · deciso
+dall'agente su delega dell'utente. Il testo nuovo e «Edit the outline»
+nascosto a penna alzata sono stati approvati dall'utente il 2026-10-27
+(«ok vanno bene», «ok va bene»); il merge è avvenuto col suo «Sì, unisci»
+del 2026-11-24.
+
+**Contesto**: ADR-0258 (parte C) insegna al motore a dividere una foto in
+pezzi: gli altri soggetti e i buchi. C2 porta i pezzi fino all'app. Il
+branch, scritto il 2026-10-28, era rimasto senza PR. Il 2026-11-23 è stato
+allineato a un mese di `main`: richiesta con `placement`, `fit` e `laps`,
+camminata come corsa (`engine_activity`), disegno ancorato.
+
+**Decisione**:
+
+1. `POST /image-outlines` ricalca la foto anche con `pen_up=True`. Dà
+   `pieces` e `image_pieces`, nella cornice di `points`, solo se il
+   contorno a penna alzata è **lo stesso** di quello a penna giù. Così
+   l'app manda indietro gli stessi `points`, con i pezzi o con i tratti, e
+   nel contratto non c'è un secondo contorno. Costa un secondo
+   tracciamento: circa il doppio del tempo, sotto 1 s nelle prove.
+2. **Al più `MAX_WALKS` pezzi**: ogni pezzo è una camminata, e un
+   percorso, una corsa salvata e un preferito ne tengono al più tanti. Con
+   più pezzi non se ne manda nessuno e la foto si disegna a penna giù: un
+   logo a metà sarebbe un altro disegno.
+3. **`pen_up` e `pieces` vanno insieme**: l'uno senza l'altro è
+   `invalid_request`, con il motivo. I pezzi che tornano dal telefono si
+   controllano senza incroci, come li ha tracciati il motore. Il motivo di
+   prima («pen_up is for the letters of a word») resta dentro quello
+   nuovo.
+4. **Le modifiche** (TASK-079) valgono per la linea a penna giù. Un
+   contorno modificato non ha pezzi: `POST /image-outline-edits` risponde
+   con `pieces` vuoti. «Edit the outline» si vede solo a penna giù. Dopo
+   una modifica l'interruttore sparisce e il disegno si fa a penna giù.
+   Lo fissa `test_an_edited_outline_has_no_pieces_and_is_drawn_with_the_pen_down`.
+   Una modifica che tenga i pezzi sarebbe un task a parte.
+5. In `shared-types`, `ImagePenUpRouteRequest` è un tipo a sé, con
+   `pen_up: true` e `pieces` obbligatori. Così `ImageRouteRequest` resta
+   com'era. I due campi nuovi di `ImageOutline` sono in una seconda
+   dichiarazione, che TypeScript unisce alla prima.
+6. Nell'app, l'interruttore è lo stesso «Lift the pen between parts»
+   delle forme in pezzi e ha lo stato di quello delle parole: è acceso
+   all'avvio. Se l'app non sa disegnare i pezzi uno per uno sopra la foto,
+   lascia fuori i pezzi, mai il contorno.
+7. L'ordine di uscita è: prima il passo sul server (il 22, `080a4e83`),
+   poi l'OTA (la 26, `71fc76c4`). Un'app che manda `pen_up` lo fa solo
+   dopo aver ricevuto dei `pieces` dall'API. `images.py` e `schemas.py`
+   stanno anche nel motore del telefono, per questo `engine.zip` è stato
+   rifatto per ultimo.
+
+**Conseguenze**: le foto pronte di «Draw» vengono da
+`samplePictures.json` e non hanno pezzi, anche quando la foto li
+avrebbe: lì l'interruttore non compare. La prova sul telefono resta
+all'utente.
+
+## ADR-0412 — L'anteprima dal vivo di «Draw»: un'immagine di mappa a scatti di scala, la sagoma disegnata dall'app sulla partenza
+
+**Stato**: Attiva · 2026-11-26 · TASK-449 (in `main`: #1593 le forme,
+#1627 le immagini). Che cosa si vede è
+**scelta dell'utente** (2026-11-26: «A, mappa vera»; «No, niente testo»;
+«Sì, anche immagini»; «Sì, resta com'è» per l'attesa di TASK-442; «Sì, va
+bene» sugli screenshot dal simulatore); il come
+è deciso dall'agente su delega dell'utente. Numero dal Coordinatore.
+
+**Contesto**: idea I2 della prova dell'11 novembre 2026: mentre cambiano i
+km la sagoma si allarga sulla mappa, prima di calcolare. «Draw» è un modulo
+a tutta pagina: la mappa grande (una WebView con MapLibre) aspetta nascosta
+sotto, e l'anteprima di TASK-361 disegna la forma sempre alla stessa
+grandezza in un riquadro con due strade finte; cambia solo la barra di
+scala. Una seconda mappa viva dentro il modulo costerebbe una seconda
+WebView sempre accesa; aprire il modulo sopra la mappa grande rifarebbe la
+pagina. Il Feed ha già una pagina di mappa nascosta che scatta immagini per
+una inquadratura data (TASK-162, ADR-0131), e la scheda delle pagine ne
+tiene una montata (TASK-480).
+
+**Decisione**:
+- **La mappa è un'immagine**, chiesta con `useFeedMap` com'è: nessuna
+  modifica a `feed/FeedMaps.tsx` né alla sua pagina. L'inquadratura si dà
+  come una linea di due punti, gli angoli opposti del riquadro, che
+  `lineCamera` inquadra per intero.
+- **Il riquadro va a scatti**: ogni scatto guarda un pezzo di terreno largo
+  √2 volte il precedente (due scatti, il doppio; da 250 m, arrotondato al
+  metro), ed è centrato sul contorno alla distanza più
+  grande che ci entra. Dentro uno scatto la mappa non cambia e solo la
+  sagoma cresce: un tocco di − o + non chiede un'immagine e non passa dal
+  ponte della WebView. Un'immagine per partenza, forma e scatto, tenuta
+  come quelle del Feed. La proposta diceva «il doppio»: nel simulatore,
+  appena dopo uno scatto doppio, la sagoma occupava meno di metà del
+  riquadro; con √2 ne occupa sempre più di metà, per il doppio delle
+  immagini lungo la stessa corsa della distanza.
+- **A uno scatto nuovo l'immagine di prima resta**, sotto la sagoma, messa
+  dove cade nel riquadro nuovo (`placeIn`), finché arriva la sua: la mappa
+  si allontana subito e si fa nitida dopo, invece di restare vuota 1–2 s.
+  Solo per la stessa partenza: un'altra partenza è un'altra mappa.
+- **La sagoma la disegna l'app**, sopra l'immagine: segmenti tratteggiati
+  col token `shapeGhost` (la stessa sagoma del risultato di TASK-442), il
+  pallino della partenza `route.color`. Si ricalcola a ogni cambio della
+  distanza: una funzione pura (`route/previewFrame.ts`), al più 148 punti
+  di contorno. Chiesta a penna alzata, dove la forma lo offre, è disegnata
+  nei suoi pezzi e la sua grandezza viene da quelli (`lookOf(…, apart)`).
+- **Le immagini tracciate** hanno lo stesso pezzo di mappa sotto il loro
+  contorno (`route/pictureLook.ts`), sotto l'anteprima della foto. A penna
+  alzata, dove la foto ha pezzi, la grandezza viene da contorno e pezzi
+  insieme, come il `pen_up.drawn_m` del motore.
+- **Il credito della mappa** (`creditLine()`, la riga che c'è già sulle
+  immagini del Feed) sta sull'immagine, su un fondo del colore della mappa.
+- **Dove sta**: il primo punto del contorno (`lookOf(...).start`) sulla
+  partenza, nord in alto, lunga quanto la distanza chiesta. È il primo
+  piazzamento che il motore prova (ROUTE_ENGINE.md §3), non quello che
+  sceglie: il motore può girarla, cambiare fase e correggere la scala.
+  L'app non lo dice a parole (scelta dell'utente: nessun testo nuovo);
+  resta «≈ L × A km». I conti sono in metri sul piano tangente alla
+  partenza (`mapdraw/plane.ts`), mai in gradi.
+- **Quando non c'è**: senza partenza, per una parola, e dove il server
+  mette la forma liberamente (acqua e neve, `isPlacedFree`) resta
+  l'anteprima di TASK-361.
+- L'attesa e la sagoma del risultato di TASK-442 non cambiano.
+
+**Conseguenze**: l'immagine arriva dalla rete, dopo la sagoma; finché non
+c'è la prima la sagoma sta sul fondo della mappa, e senza rete resta così. Le
+immagini dell'anteprima fanno la coda con quelle del Feed, una alla volta.
+La sagoma può non coincidere con dove il motore metterà la forma: è il
+prezzo di non calcolare niente prima di «Draw», e l'app non promette
+altro che la grandezza. Nessun cambio al motore, all'API o al contratto;
+solo JS/TS, l'impronta iOS non cambia. Misurato: in Node, sulle 31 forme
+del catalogo in un riquadro di 340 × 190 punti, al più 0,19 ms per tocco
+della distanza e 231 trattini; nel simulatore (bundle di sviluppo),
+tenendo premuto − per 2,5 s, 29 mezzi km contro i 31 dell'anteprima di
+prima. Su un telefono non è misurato. Una foto vera tracciata non è stata
+provata nel simulatore: si prova sul canale preview prima dell'OTA di
+produzione.
+
+## ADR-0359, aggiunta (TASK-519) — Su «Map» la freccia punta dove punta il telefono, col cono; la mappa non gira
+
+**Stato**: Attiva · 2026-11-26 · TASK-519. Chiesto dall'utente il
+2026-11-26; la freccia **col cono** è scelta sua («Freccia + cono»). Il
+resto è **deciso dall'agente su delega dell'utente**. Forma (un'aggiunta,
+non un ADR nuovo) dal Coordinatore. **Estende ADR-0359 alla pagina «Map»**:
+su «Compass» non cambia niente.
+
+**Contesto**: su «Map» la bussola era spenta e la freccia seguiva solo la
+traccia degli ultimi 10 m: da fermi, o appena partiti, non diceva dove si
+guardava. Su «Compass» la seguiva già (TASK-431, messaggio `face`).
+
+**Decisione**:
+
+1. **Su «Map» la bussola resta accesa per la freccia sola**:
+   `useHeadingUpMap` espone `facing` anche lì, senza chiedere giri alla
+   mappa, che resta girata come il disegno. La pagina della mappa riceve
+   `face` come su «Compass» e apre il cono; `App.tsx` e `MapView` non
+   cambiano.
+2. **La stessa direzione di «Compass»** (`mapHeading`: la bussola da fermi;
+   correndo la bussola se calibrata, altrimenti la traccia) e gli stessi
+   limiti (4°, 400 ms).
+3. **Il nord in alto resta solo di «Compass»**: su «Map» il pulsante del
+   nord è quello del disegno.
+4. **Batteria**: su «Data» e sotto «Pocket» la bussola è spenta (nessuno
+   vede la freccia); uscendo dalla tasca una lettura di prima non conta.
+5. **Da «Map» a «Compass»** la bussola resta la stessa e la mappa gira
+   subito dove punta la freccia, senza aspettare 4° nuovi.
+6. **Una libreria senza bussola non fa danni**: `useCompass` prende anche
+   l'errore immediato di `watchHeadingAsync` e dà null, come un telefono
+   che rifiuta (15 test dell'app la simulavano senza bussola).
+
+**Conseguenze**: nessuna dipendenza nuova, niente di nativo, impronta iOS
+invariata; arriva con un OTA. La bussola resta accesa durante la corsa su
+«Map», la pagina con cui la corsa si apre: un sensore in più, spento in
+tasca. Restano fuori, come idee nel task file: un cono solo quando la
+direzione viene dalla bussola, e la bussola spenta in tasca anche su
+«Compass».
+
+## ADR-0177, aggiunta G (TASK-214) — Il server prepara la zona che manca intorno al telefono
+
+**Stato**: Attiva · 2026-11-26 · TASK-214 parte G. **Scelta dell'utente**
+del 2026-11-26, alla domanda «quando il telefono chiede la mappa della sua
+zona e il server non ce l'ha, cosa facciamo?»: **«Il server la prepara»**
+(le altre: più zone in anticipo; lasciare così). Il modo è **deciso
+dall'agente su delega dell'utente**; file e forma dal Coordinatore.
+
+**Contesto**: `GET /phone-zones/{network}` risponde `404` quando il server
+non ha una zona con 3 km intorno al punto: dal 10 al 25 ottobre più di metà
+delle richieste (85 su 155). Lì il telefono non ha mappa e senza rete non
+disegna. Il registro del server non scrive le posizioni (ADR-0096), quindi
+non si sa dove: la scelta è cosa fare a ogni `404`.
+
+**Decisione**:
+
+1. **Dopo un `404` senza `prefetch=1`** il server mette in coda la zona con
+   6 km intorno al punto (`PLACE_MARGIN_M`) con lo stesso `PlaceBuilds`
+   dei luoghi tenuti (TASK-334, ADR-0290): una zona alla volta, solo quando
+   non disegna percorsi (`RouteWork`) e senza `PAUSE_FILE`, con gli stessi
+   tetti del giorno (3 per telefono, 20 in tutto, condivisi coi luoghi).
+2. **La risposta resta `404`**: l'app non cambia; alla sua apertura dopo
+   chiede di nuovo e la trova.
+3. **Le zone chieste in anticipo** (`prefetch=1`, parti B2 e B2b) non
+   preparano niente.
+4. **Il log non scrive mai il nome della zona**: il nome è il suo riquadro,
+   centrato sulla posizione arrotondata del telefono. `phone_file`
+   scriveva «phone zone foot_46.01600_…» anche per i luoghi tenuti: ora
+   scrive solo la rete.
+
+**Privacy**: nessun dato nuovo lascia il telefono; il testo di oggi copre
+già la mappa offline intorno a te (posizione arrotondata a circa 1 km) e
+Overpass chiesto dal server per un'area che non ha (vede l'area, non chi).
+
+**Alternative scartate**: costruire in anticipo molte più zone (un passo
+lungo sul server e molto disco, e solo per le città); una risposta nuova
+`202` al telefono (l'app avrebbe dovuto cambiare, senza vantaggio: chiede
+già a ogni apertura).
+
+**Conseguenze**: dove i telefoni aprono l'app senza zona, il server la
+scarica da Overpass entro il tetto del giorno; carico su Overpass e disco
+come per i luoghi tenuti. Solo server; `engine.zip` non cambia. Va sul
+server con un passo del Coordinatore, col sì dell'utente.
+
+## ADR-0406 — Il proprietario dei dati sul telefono è il public_id sul suo server, non l'id numerico
+
+**Stato**: Attiva · 2026-11-26 · TASK-507. Le due regole su cosa vede un
+altro account sono **scelte dell'utente** (2026-11-23: «Nascosta finché
+rientra», «Di ogni account»); il modo è deciso dall'agente su delega
+dell'utente. Numero dal Coordinatore.
+
+**Contesto**: nella prova al simulatore del 23 novembre 2026 un account
+appena creato aveva «Le mie attività: 3». Erano tre sessioni di stretching
+di una prova del 21-11, rimaste nella coda del telefono e partite col
+nuovo account, perché il database nuovo gli aveva ridato lo stesso
+`User.id` (`out/TASK-507/VERIFICA.md`). Tutte le code del telefono
+riconoscevano il proprietario solo da quel numero; la corsa e gli
+allenamenti in corso non ne avevano nessuno, e su un telefono condiviso
+passavano a chi entrava dopo. In produzione i numeri non si ripetono e
+niente è arrivato al server.
+
+**Decisione**:
+- **Chi è il proprietario** (`account/phoneOwners.ts`): per ogni numero
+  visto il telefono ricorda il `public_id` (un UUID che il server non ridà
+  mai) e il server. A ogni ingresso, prima che una coda parta, se il numero
+  ora è di un'altra persona o di un altro server, ciò che aspettava sotto
+  di lui si lascia andare. Un account visto per la prima volta prende ciò
+  che aspetta col suo numero, come prima.
+- **La cancellazione dell'account** (`forgetPhoneDataOf`) svuota tutto
+  quello che il telefono tiene per lui: code, sonno, palestra, schede e
+  storico, piscina, stretching, foto, corpo e cuore, corse messe da parte,
+  allenamenti in corso e dell'orologio. Prima ne svuotava cinque.
+- **L'account dentro adesso** (`account/currentOwner.ts`): detto da
+  `useAccount` prima che l'app mostri qualcosa; `useCurrentOwner()` per le
+  schermate. Con nessuno dentro non si vede niente di nessun account.
+- **Corpo e cuore di ogni account**: `body.json` diventa `body.<id>.json`,
+  lo stesso `heart.json`; il file di prima va al primo account che entra.
+  Ricerche e città recenti si cancellano all'uscita. Lingua, unità, tono,
+  mappe e luoghi scaricati restano del telefono; la zona di casa si
+  cancellava già all'uscita.
+- **Le cose in corso hanno un proprietario**: `SavedRun.owner` nel file
+  intero della corsa (mai nelle righe del diario); la corsa di un altro
+  account va da parte con il suo diario (`current-run.<id>[-n].json`), non
+  si scrive mai sopra e torna quando l'account rientra e il posto è libero.
+  Palestra e nuotata in corso: un elemento per account. Allenamenti
+  dell'orologio: l'account dentro quando sono arrivati, 10 per account.
+  Una corsa senza proprietario (di prima, o senza account) è di chiunque.
+- **Lo schermo** (`App.tsx`): la fine di una corsa di un altro account
+  sparisce quando cambia l'account; quella dell'account che entra appare
+  come all'apertura. Lo stato si aggiusta durante il render, non in un
+  effetto (`react-hooks/set-state-in-effect`).
+
+**Conseguenze**: una coda o un file nuovo del telefono che tiene dati di un
+account deve avere il suo proprietario e la sua funzione di cancellazione
+chiamata da `forgetPhoneDataOf`; un file personale si nomina con
+`ownerFile`. Se la sessione scade durante una corsa, la sua fine non si
+vede finché non rientra quell'account: poi compare e si salva. Nessun
+testo nuovo, niente di nativo, niente sul server; la privacy resta vera.
+Controllato da `phoneOwners.test.ts`, `accountData.test.ts`,
+`trackStoreOwner.test.ts`, `workoutStoreOwner`, `poolStoreOwner`,
+`watchRunsOwner` e `AppRunOwner.test.tsx`, e dalla prova al simulatore di
+B1 (2026-11-24).
+
+## ADR-0264, aggiunta C (TASK-496) — Il file intero della corsa si scrive accanto e poi si sposta sopra il vecchio
+
+**Stato**: Attiva · 2026-11-26 · TASK-496 parte C. **Deciso dall'agente su
+delega dell'utente** («intanto prepara le modifiche per 496», 2026-11-26),
+dall'idea scritta in «Idee per dopo» del task file; lista dei file e forma
+(un'aggiunta ad ADR-0264, come O1 e O2) dal Coordinatore. Codice nella
+#1603. **Precisa il punto 2 dell'aggiunta del 2026-11-23** (il file
+intero); la promessa della TASK-304 non cambia.
+
+**Contesto**: `saveRun` scriveva `current-run.json` sul posto: iOS che
+chiude MuW a metà di quella scrittura lasciava mezzo file, e all'apertura
+`loadRun` non trovava nessuna corsa. Col diario succede molte meno volte,
+ma succede ancora a ogni file intero (uscendo dal primo piano, a una pausa,
+ogni 300 righe, alla fine). L'aggiunta del 2026-11-23 aveva scartato lo
+spostamento perché il comportamento di `move` su un file che esiste non era
+verificato: in `expo-file-system` 57 (`FileSystemPath.swift`) `move` con
+`overwrite` toglie il file di arrivo e poi sposta, in due passi.
+
+**Decisione**:
+
+1. **`saveRun` scrive `current-run.json.new`** e lo sposta su
+   `current-run.json` con `moveSync(…, { overwrite: true })`.
+2. **All'apertura, prima di tutto il resto di `takeRunSlot`**, un `.new`
+   rimasto accanto al file si sistema: se si legge come una corsa è più
+   nuovo del file (lo spostamento è stato interrotto tra i suoi due passi)
+   e ne prende il posto; se non si legge (interrotto mentre si scriveva) si
+   toglie, e resta il file di prima. Il diario si legge dopo come sempre:
+   una riga già dentro il file si salta.
+3. **`clearRun` toglie anche il `.new`.**
+4. **Dove i file non si spostano** (i finti dischi di molti test) si scrive
+   sul posto come prima: i loro test non cambiano.
+5. `takeRunSlot` e `moveRuns` di TASK-507 restano come sono.
+
+**Alternative scartate**: scrivere un secondo file intero e tenere il più
+nuovo che si legge (il doppio delle scritture del file intero, contro lo
+scopo della TASK-496); un `rename` senza togliere prima il file (su iOS
+fallisce se il file di arrivo esiste).
+
+**Conseguenze**: una chiusura a metà del file intero lascia l'ultimo file
+intero, o quello nuovo se era già scritto. Ogni file intero è una scrittura
+e uno spostamento; nessun campo nuovo nel file, nessun cambio nativo,
+nessuna dipendenza. Provato nei test (`trackStoreAtomic.test.ts`: scrittura
+interrotta, spostamento interrotto, `.new` più nuovo, `.new` a metà,
+cancellazione), non sul telefono.
+
+## ADR-0177, aggiunta F (TASK-214) — La pagina del motore che tiene troppa memoria si chiude dopo il percorso
+
+**Stato**: Attiva · 2026-11-26 · TASK-214 parte F. **Deciso dall'agente su
+delega dell'utente** («intanto prepara il fix della memoria per 214»,
+2026-11-26), dalla prova generale dello stesso giorno; lista dei file e
+forma (un'aggiunta ad ADR-0177) dal Coordinatore. Solo app.
+
+**Contesto**: la memoria di Pyodide (la memoria WebAssembly della pagina)
+cresce e non scende mai. Misurato il 2026-11-26 col motore dell'app in Node
+e nel simulatore: un percorso sulla zona di Trento (2,7 MB) porta la pagina
+a 338 MB, su quella di Milano (5,9 MB) a 584 MB, su quella di Berlino
+(31,8 MB) a 1,3–1,4 GB, e lì resta anche per i percorsi dopo su zone
+piccole. Ripetere lo stesso percorso non la fa crescere (nessuna perdita).
+La zona da 3 km che ogni telefono riceve non ha un tetto di dimensione (il
+tetto di 12 MB vale per la zona larga della parte E). Se iOS chiude la
+WebView durante un percorso, quella morte conta verso `MAX_DEATHS`; in
+modalità aereo non c'è il server di riserva.
+
+**Decisione**:
+
+1. **`MEMORY_RELEASE_MB = 700`** (`phoneEngine.ts`): sopra i 584 MB di
+   Milano, sotto i 1,3 GB di Berlino.
+2. **Dopo il risultato di un percorso, di un «way back» o di un tratto**,
+   se la pagina riferisce più di 700 MB e nessuna richiesta aspetta, la
+   pagina si chiude con `reload()`, che c'era già: niente pagina finché la
+   richiesta dopo non ne monta una nuova.
+3. **Con richieste in attesa la pagina resta** e le prende in ordine; si
+   chiude dopo l'ultima. Nessuna richiesta si perde.
+4. **Dopo la lettura anticipata della zona** (`prepare`, parte E) la
+   pagina resta, per quanto grande: quella memoria serve al percorso dopo.
+5. **Una chiusura per memoria non è una morte**: non conta verso
+   `MAX_DEATHS`.
+
+**Alternative scartate**: riavviare subito la pagina (avvio e batteria
+spesi anche quando non arriva nessun percorso); non dare al motore le zone
+più grandi (in modalità aereo il telefono non disegnerebbe affatto lì);
+liberare la memoria dentro Python (WebAssembly non la restituisce).
+
+**Conseguenze**: dopo un percorso oltre i 700 MB il percorso dopo paga
+l'avvio di Python (circa 6 s sul Mac) e la rilettura della zona; una pagina
+nuova riparte da circa 80 MB. I percorsi sotto la soglia non cambiano.
+Nessun cambio nativo, nessuna dipendenza, `route_engine` e `engine.zip`
+invariati. La soglia è misurata sul Mac, non sull'iPhone.
 
 ## ADR-0311, aggiunta (TASK-499) — Il bollino della campanella chiede solo il numero; la riga dei «live» non chiede con l'app dietro
 
@@ -770,8 +3610,8 @@ prima modifica di quel file. Solo app, niente di nativo. Controllato da
 
 ## ADR-0411 — Le forme nuove del motore: inverno, feste, sport e i 35 contorni di TASK-418, giudicate sulla carta, poi sulle strade, poi registrate tutte insieme
 
-**Stato**: Proposta · 2026-11-24 · TASK-516 (parte 0; la parte A sono i
-contorni). Il pezzo da cui partire è una scelta **dell'utente**
+**Stato**: Accettata · 2026-11-27 · TASK-516 (#1579, #1580, #1622, #1661;
+proposta il 2026-11-24, parte 0; la parte A sono i contorni). Il pezzo da cui partire è una scelta **dell'utente**
 (2026-11-24, «Forme invernali e contorni»); il come è deciso dall'agente
 su delega dell'utente, sulla strada di ADR-0346 e della sua precisazione B.
 
@@ -821,8 +3661,9 @@ OTA escono insieme, ciascuno col suo sì.
 
 ## ADR-0410 — Le email in produzione: con Resend partono quelle dell'account, le segnalazioni e il feedback; i due giri verso gli iscritti solo se nominati
 
-**Stato**: Proposta · 2026-11-24 · TASK-515 (parte 0; il codice è la parte
-A). Quali email accendere è una scelta **dell'utente** (2026-11-24,
+**Stato**: Attiva · 2026-11-24, in produzione dal 2026-11-26 · TASK-515
+(parte 0; il codice è la parte A, #1566; sul server col passo 24, i due
+giri spenti; recupero provato dall'utente sul telefono). Quali email accendere è una scelta **dell'utente** (2026-11-24,
 risposte in `tasks/TASK-515.md`); il come è deciso dall'agente su delega
 dell'utente. Precisa ADR-0244, ADR-0226 (parte B) e ADR-0261 in «si
 accende con le stesse tre variabili»; il resto di quegli ADR vale.
@@ -1274,7 +4115,8 @@ faccia opaca senza ombra né bordo, la piastra).
 
 ## ADR-0400 — La mappa dei decolli: i siti da OpenStreetMap, la scheda del decollo con lo storico di MuW
 
-**Stato**: Proposta · 2026-11-23 · TASK-493 (parte 0, soli documenti).
+**Stato**: Attiva · 2026-11-27 · TASK-493 (parte 0 il 2026-11-23; A–C in
+`main`, vedi «ADR-0400, precisazione»).
 La richiesta e la scelta di farne un task a sé sono **dell'utente**
 (2026-11-23); le cinque scelte della parte 0 sono **dell'utente** («Sì, tutte»,
 2026-11-23: il bottone «Takeoffs» nel parapendio, tutti i voli salvati
@@ -2107,6 +4949,20 @@ telefono e resta lì, mai al server né nel Feed. Dopo il volo i limiti dal
 terreno contano come rispettati e il tratto è segnato «≈»: la quota sul
 terreno sotto ogni punto non c'è. Nel grafico della quota le fasce dei
 volumi usano i colori `error` e `warning` della tavolozza.
+
+**Aggiunta del 2026-11-27 (parti B3, D1–D6, H, deciso dall'agente su
+delega dell'utente)**: lo start di una task è preso a ogni passaggio del
+suo bordo dopo l'apertura, in qualunque verso, come nella specifica di
+XCTrack (D2). Il QR della task `XCTSK:` lo fa un codificatore nostro in
+TypeScript, senza librerie (D4). Gli atterraggi di OpenStreetMap non hanno
+un estratto di questo task: vengono dai siti di TASK-493 (ADR-0400) e
+«Nearest landing» li conta con quelli del file e quelli a mano (D6, D6b).
+Il vento in quota lo scarica il nostro server da DWD ICON-D2 ed ECMWF
+open data per zone intere, letti con `eccodes` (dipendenza approvata
+dall'utente), e il telefono lo chiede per un punto arrotondato a ~1 km;
+sulla mappa di volo la freccia sta accanto al pilota e solo entro 20 km
+dal posto del vento (H). L'editor della schermata di volo sposta i widget
+trascinandoli (B3).
 
 ## ADR-0394 — La scheda della palestra come post: un disegno senza corsa con la fotografia della scheda, solo alle app che dicono `plans`
 
@@ -3506,6 +6362,50 @@ dichiarati «Sufficient Contrast» e il tema scuro.
   OTA porta la barra che galleggia a una build che non ha il modulo. La
   scelta di quando galleggia è dell'utente; il resto è deciso
   dall'agente su delega dell'utente.
+- **Parte B, il contrasto sul vetro vero (2026-11-26)**: misurata nel
+  simulatore nei casi peggiori, la barra in vetro vero non teneva 4,5:1
+  (icone a 1,8:1 sopra una foto bianca nel tono scuro): il vetro di iOS
+  prende luce da quello che ha dietro e i segni dell'app tengono il loro
+  colore. L'utente ha scelto di provare una velatura («Prova la
+  velatura»). Il vetro vero prende quindi il fondo del tono
+  (`glass.realTint`): il 60 %, o la quota appena sopra a cui il testo
+  tiene 4,5:1 sulla sola velatura sopra una foto bianca e una nera, mai
+  vicino all'88 % del velo della parte A; e sul vetro vero i segni sono
+  nel colore pieno del testo, mai nel secondario. Il test dei token
+  controlla solo il pavimento (la velatura senza il vetro): la misura
+  vera resta quella sulle schermate, da rifare a questa quota. Il foglio
+  dei commenti in vetro vero non teneva 4,5:1 nemmeno lui (testo 3,6:1,
+  scritte secondarie 1,5:1): B4 è ferma alla prova su due fogli. Deciso
+  dall'agente su delega dell'utente; provare la velatura è una scelta
+  dell'utente.
+- **Parte B, il vetro velato misurato (2026-11-27)**: a quella quota la
+  barra tiene 4,5:1 nei due casi peggiori (icone 7,4:1 e 5,5:1 nel tono
+  scuro sopra una foto bianca, 14,9:1 e 11,6:1 nel chiaro sopra una
+  scura) e lascia ancora vedere quello che ha dietro. L'utente l'ha
+  approvata («Sì, va bene»). I fogli, con la stessa velatura, erano a un
+  passo; l'utente ha scelto di andare avanti («Sì, avanti»), tutti o
+  nessuno: entrano in una build solo quando sono pronti tutti. Un foglio
+  prende un decimo in più del fondo del tono rispetto alla barra
+  (`glass.realSheetTint`), perché porta testo corrente e scritte
+  secondarie: misurato, testo 12,4:1 e secondarie 5,2:1 nel caso
+  peggiore. Con «Riduci movimento» un foglio resta opaco: lì entra
+  sfumando l'opacità, e sotto un'opacità che parte da 0 il telefono non
+  disegna mai il vetro. Si è scelto di ripiegare dentro `useGlassSheet()`
+  invece di cambiare `SheetModal`, che serve a ogni foglio e la cui
+  dissolvenza è proprio quello che «Riduci movimento» chiede. Le scelte
+  sulla barra e sui fogli sono dell'utente; il resto è deciso dall'agente
+  su delega dell'utente.
+- **Parte B, l'header (2026-11-26)**: galleggia dove galleggia la barra.
+  Lo shell continua a lasciare a ogni pagina lo spazio dell'header: non
+  sposta le pagine sotto la fascia. Solo lo scroller principale che lo
+  chiede (`useUnderHeader()`) smette di tagliare quello che gli esce in
+  alto, e il contenuto si vede passare dietro il vetro. Scartato dare
+  allo scroller un margine interno in alto: ogni cosa che una pagina apre
+  sopra di sé, e ogni pagina con qualcosa di fisso in cima, sarebbe
+  finita sotto l'header finché qualcuno non se ne accorgeva. La fascia in
+  vetro si accende e si spegne col suo stesso interruttore
+  (`glassEffectStyle`), non con l'opacità, che a 0 ferma il vetro. Deciso
+  dall'agente su delega dell'utente.
 
 **Conseguenze**: la A arriva in fette piccole dopo l'aggiornamento
 completo, prima i token e `src/ui/Glass.tsx`; l'impronta iOS resta
@@ -3627,6 +6527,12 @@ righe: `collapsable={false}` sulla radice di `TabShell`, che chiude lo
 in `ProfileLayer` che conta anche «Messages», così sotto una
 conversazione l'app è nascosta al lettore di schermo come sotto ogni
 altra pagina. Deciso dall'agente su delega dell'utente.
+**A7c-4 (#1624)**: i chip delle opzioni di volo prendono il rilievo come
+gli altri, ma nel vetro dell'aspetto del volo e non del tono dell'app: la
+schermata del volo ha un suo «Dark» e «Sunlight», e un'app scura col volo
+in chiaro avrebbe messo l'ombra pesante del tono scuro sotto chip su
+pagina bianca. `paletteFor` ricorda il vetro di ogni palette che crea.
+Con questa la parte A è finita. Deciso dall'agente su delega dell'utente.
 
 ## ADR-0381 — La live in chat e nel Feed, anche programmata: una sola `live_share` per registrazione con più pubblici, le live programmate in `planned_lives`, la schermata dal vivo nell'app che legge ogni 10 s
 
@@ -5868,6 +8774,16 @@ the map where you face»); solo JavaScript, l'impronta iOS non cambia. Da
 provare sul telefono: la rotazione in mano da fermi e correndo, e se il
 banner su «Compass» dà fastidio (toglierlo è una riga in `App.tsx`).
 
+**Aggiunta 2026-11-24** (TASK-518, scelte dell'utente sulla tela «Compass ·
+migliorie»: «1 e 2; la 3 dopo», poi «Niente etichetta»): «Compass» non è
+più senza numeri. Sopra i pulsanti della corsa c'è una riga sola, piccola,
+con quanta strada e quanto tempo («2.34 km · 12:05», gli stessi
+`RunNumbers` di «Map», anche in pausa); il passo, la barra del percorso, la
+riga del gioco e il battito restano fuori. Sotto la freccia del nord, solo
+con la mappa che gira dove si guarda, la direzione scritta («NE · 42°»: le
+sigle di `compassPoint`, già tradotte, e i gradi interi), che cambia con la
+mappa; col nord in alto niente. Il resto di questa decisione non cambia.
+
 ## ADR-0314, precisazione — La parte B3a1: il percorso all'orologio e la lista «Routes»
 
 **Stato**: Attiva · 2026-11-08 · TASK-370 parte B3a1, decisa dall'agente su
@@ -7409,3 +10325,123 @@ il gruppo diventa Public, cosa entra in «Recent activity».
 `drawings.py` invariati. Chiudere un gruppo con membri dentro non c'è:
 l'admin passa il ruolo o resta; se serve, lo decide l'utente con le
 schermate della parte B.
+
+## ADR-0293, precisazione (TASK-509) — La figura delle pagine vuote si disegna una volta e resta intera; il pulsante quando c'è una cosa da fare; la sagoma grigia nelle tessere senza percorso
+
+**Stato**: Attiva · 2026-11-26 · TASK-509 parti A (#1628), B (#1612) e C
+(#1640). **Le scelte sono dell'utente** (cinque risposte del 2026-11-26,
+`tasks/TASK-509.md`); il come è **deciso dall'agente su delega
+dell'utente**.
+
+**Contesto**: ADR-0293 voleva nella pagina vuota una sagoma in `border`
+con «i primi tratti in giallo, come una corsa appena cominciata», ferma.
+Nella prova del 2026-11-23 quei pochi tratti si leggevano come un
+caricamento che si era bloccato (U3). Le pagine vuote non dicevano che
+cosa fare; le voci di «Add to Feed» erano solo testo (U15); una tessera il
+cui percorso non c'era ancora era un riquadro nero (U12).
+
+**Decisione**:
+- `EmptyState` disegna la figura **una volta**, in giallo, in
+  `EMPTY_DRAW_MS` (1,4 s), e la lascia intera; con «Riduci movimento» è
+  intera subito. Vale per tutte le pagine che lo usano. Il titolo è
+  facoltativo: una pagina che ha già il suo nome in alto non lo ripete.
+- Una pagina vuota ha **un pulsante** quando c'è una cosa sola da fare:
+  «Record now» e «Log in» nel Feed «All», «Go to your workouts» nel Coach
+  (che lì non mostra la scheda del corpo né il sottotitolo), «My position»
+  in «Explore» senza partenza. Resta «al più un'azione».
+- Le voci di «Add to Feed» hanno un'icona a linea di Lucide (PNG bianchi a
+  tre densità, colorati da `tintColor`, come sotto un post: TASK-444). La
+  mappa delle icone sta accanto alle voci, tipizzata sugli id: una voce
+  nuova senza icona non compila.
+- Una tessera di `RouteCard` senza linea e senza foto mostra la **sagoma
+  della forma** (`ShapeGlyph`, il contorno del catalogo) in `borderStrong`,
+  al centro, più piccola di un percorso. Mai gialla: il giallo è del
+  percorso, e la sagoma se ne va quando la linea arriva. Le tessere delle
+  parole restano vuote: le lettere non sono sul telefono.
+
+**Conseguenze**: nessuna dipendenza, nessun file nativo, un solo testo
+nuovo («Go to your workouts», nelle cinque lingue). Supera, per la sola
+figura, «i primi tratti in giallo» di ADR-0293; il resto di ADR-0293 vale.
+L'icona accanto a «Explore» nella pagaia non è di questo task.
+
+## ADR-0402, precisazione C — Le uscite di un gruppo nell'API: corse di gruppo con `group_id`, anche senza percorso
+
+**Stato**: Attiva · 2026-11-27 · TASK-495 parte C1.
+**Deciso dall'agente su delega dell'utente**; le regole di `GRUPPI.md`
+§6–§8 restano le scelte dell'utente.
+
+**Contesto**: le uscite sono le corse di gruppo di ADR-0269 con il gruppo
+accanto, anche senza percorso (l'alpinismo). Lo schema della 0032 voleva
+sempre una linea e un'attività di `POST /routes`, e l'app di oggi rifiuta
+una corsa di gruppo che non sa leggere.
+
+**Decisione** (`GRUPPI.md` §12, «Scelte della parte C1»; `API.md`, «Le
+uscite di un gruppo»):
+- una migrazione (`0090_group_outings.sql`): `group_id`, `destination`,
+  linea e misure facoltative con `group_runs_route_check`, `visibility`
+  con `group`; `group_runs_activity_check` riletto e allargato col suo
+  nome agli sport registrati all'aperto, come 0055/0068/0071, perché la
+  migrazione del prossimo sport lo allarghi allo stesso modo;
+- lo stesso `POST /group-runs` prende il corpo di sempre (più `group_id`)
+  o quello senza percorso (`GroupOutingRequestBody`, `meeting_point`,
+  `destination`); la città è quella del gruppo;
+- `group_runs.py` non importa `groups.py` (che importa lui): le due
+  condizioni SQL di appartenenza e di admin sono riscritte lì;
+  `GET /groups/{id}/outings` sta in `groups.py`, che controlla il gruppo e
+  chiede le uscite a `group_runs.py`;
+- la push `group_outing_new` nasce con l'uscita, in `POST /group-runs`
+  (parte C1, non D);
+- la fila e il profilo danno le uscite senza percorso e quelle dei soli
+  membri solo con `outings=true`: un'app di prima rifiuterebbe tutta la
+  lista.
+
+**Conseguenze**: il server può avere la C1 prima dell'app: finché l'app
+non le crea non ci sono uscite, e un'app di prima vede le liste di prima.
+I tipi di `shared-types` sono solo aggiunte (`GroupOuting…`): l'app passa
+a loro nella parte C2.
+
+## ADR-0404 — L'avvio dell'app: Metro con `inlineRequires`, il motore resta dov'è
+
+**Stato**: Attiva · 2026-11-28 · TASK-500 (parte 0 misurata, parte A da
+fare). Deciso dall'agente su delega dell'utente: è una scelta tecnica, non
+cambia niente di ciò che l'utente vede se non il tempo di apertura.
+
+**Contesto**: la lettura del codice del 2026-11-23 (O4, O5): non c'è un
+`metro.config.js`, quindi con il default di Expo 57 (`inlineRequires:
+false`) tutti i 2371 file del bundle (8,2 MB di bytecode Hermes) vengono
+eseguiti prima del primo disegno; e Pyodide parte mentre gira l'animazione.
+ADR-0177 aveva scartato un `metro.config.js` per i tipi di asset, e ADR-0339
+prec. B lo dava come «dentro l'impronta iOS», senza misura.
+
+**Misure** (dettagli in `tasks/TASK-500.md`):
+- l'impronta iOS è `8abaeb92` (runtime 1.2.0) **con e senza** un
+  `metro.config.js` che accende `inlineRequires`: `@expo/fingerprint`
+  0.20.13 non legge la configurazione di Metro;
+- sul simulatore (Expo Go, JavaScript di produzione, 5 aperture a freddo
+  per condizione) con `inlineRequires` il primo disegno arriva a ~0,17 s
+  invece di ~0,59 s, la fine dell'animazione corta a 1,38 s invece di
+  1,76 s, l'intera a 2,97 s invece di 3,48 s;
+- Pyodide gira nel processo della WebView: acceso subito non allunga i
+  blocchi del thread JS, e i piccoli fermi del cuore (~0,23 s) ci sono anche
+  senza motore. `bootMs` 3–6 s a seconda del carico del Mac.
+
+**Decisione**:
+1. **Un `apps/mobile/metro.config.js`** che prende `getDefaultConfig` di
+   Expo e accende solo `inlineRequires: true`, con un test che lo legge.
+   Esce con un OTA sulla 1.2.0. Prima del merge, controllare i moduli che
+   devono girare all'avvio per effetto (definizioni dei task in background,
+   gestori delle notifiche): con `inlineRequires` un modulo importato per un
+   nome si esegue solo quando quel nome si usa.
+2. **Il motore resta dov'è** (ADR-0248 punto 4): nessuna prova che
+   spostarlo dopo il primo schermo serva, e spostarlo ritarderebbe il primo
+   percorso. Si riapre se la prova su iPhone mostra il cuore fermo.
+3. Lingue, testi legali e dati di Explore/Feed caricati su richiesta solo
+   se, dopo il punto 1, la nuova misura li mostra ancora pesanti.
+
+**Scartato**: spostare `warmUp` dopo `markFirstPage()` (nessun guadagno
+misurato); `React.lazy` sulle pagine (con `inlineRequires` il grosso del
+guadagno arriva senza toccare `App.tsx`, file a turno).
+
+**Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
+metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
+confrontare prima e dopo la parte A.

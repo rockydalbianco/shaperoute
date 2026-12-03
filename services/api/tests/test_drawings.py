@@ -97,6 +97,10 @@ SOURCE |= {"flight_split"}
 # Whether the drawing has a link, TASK-455 part C (test_post_links.py).
 NEW_FIELDS |= {"linkable"}
 SOURCE |= {"linkable"}
+# Whether others may make a photo with its line, TASK-525 part A
+# (test_track_photos.py).
+NEW_FIELDS |= {"track_photo"}
+SOURCE |= {"track_photo"}
 # The plan of a gym plan posted, TASK-485 (test_plan_posts.py).
 NEW_FIELDS |= {"plan"}
 SOURCE |= {"plan"}
@@ -104,6 +108,9 @@ SOURCE |= {"plan"}
 # (test_drawing_flight.py).
 NEW_FIELDS |= {"flight"}
 SOURCE |= {"flight"}
+# A flight's numbers in its post, TASK-479 part F4a (test_run_posts.py).
+NEW_FIELDS |= {"flight_numbers"}
+SOURCE |= {"flight_numbers"}
 THIRD_EMAIL = "third@example.com"
 
 
@@ -227,7 +234,10 @@ def follows(
     accepted: bool = True,
 ) -> None:
     """`follower` asks to follow `followed`, which accepts unless told not
-    to (TASK-211)."""
+    to (TASK-211). `followed` keeps «Approve followers» on (TASK-459): the
+    follow is a request, as before the switch."""
+    on = {"approve_followers": True}
+    assert client.put("/me/approve-followers", json=on, headers=followed).is_success
     wanted = public_id(client, followed)
     asked = client.post(f"/users/{wanted}/follow", headers=follower)
     assert asked.status_code == 200, asked.text

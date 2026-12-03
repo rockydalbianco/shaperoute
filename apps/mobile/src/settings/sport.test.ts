@@ -74,6 +74,11 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "Wheelchair & stroller",
     "Paddle",
     "Swim",
+    // «Soon» since TASK-533 part B: the four water sports.
+    "Sailing",
+    "Windsurf",
+    "Kitesurf",
+    "Surf",
     "Ski",
     "Cross-country ski",
     "Ski touring",
@@ -84,6 +89,8 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "Paragliding",
     // On since TASK-475 part C.
     "Stretching",
+    // «Soon» since TASK-531 part B2, on since part B4.
+    "Yoga",
   ]);
   expect(SPORTS.filter((option) => option.ready).map((option) => option.id)).toEqual([
     "walk",
@@ -106,6 +113,8 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "paragliding",
     // A stretching session, on since TASK-475 part C.
     "stretch",
+    // A yoga session, on since TASK-531 part B4.
+    "yoga",
   ]);
   expect(canChoose("run")).toBe(true);
   expect(canChoose("bike")).toBe(true);
@@ -158,9 +167,11 @@ test("«Snowshoes» ❄️ on the snow: shapes on the open snow, and «Record yo
 });
 
 test("«Paragliding» comes last, recorded without a shape since TASK-305 R2", () => {
-  // Before «Stretching», the last since TASK-475 part C.
-  expect(SPORTS.at(-1)?.id).toBe("stretch");
-  expect(SPORTS.at(-2)).toEqual({
+  // Before «Stretching», since TASK-475 part C, and «Yoga», the last since
+  // TASK-531 part B2.
+  expect(SPORTS.at(-1)?.id).toBe("yoga");
+  expect(SPORTS.at(-2)?.id).toBe("stretch");
+  expect(SPORTS.at(-3)).toEqual({
     id: "paragliding",
     emoji: "🪂",
     name: "Paragliding",

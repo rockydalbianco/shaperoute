@@ -13,8 +13,8 @@ a time, with how many are unread. Each has the push's text in the account's
 language (the sign-up's, then the phone's, then English), who acted, and
 what the app opens when it is touched: push.py's data_of, the same as the
 push's. What is no longer true is left out, as in the email of the notices:
-a request withdrawn, a follow ended, a reaction taken back, a comment
-or a reply deleted or hidden, a reaction to a comment taken back, a tag
+a request withdrawn, a follow ended (a new follower too), a reaction taken
+back, a comment or a reply deleted or hidden, a reaction to a comment taken back, a tag
 removed, a drawing no longer seen, and anything across a block or from an
 account hidden from a report. Nor a row of a
 drawing of an activity the app does not read (reads.py, TASK-387): it
@@ -33,8 +33,9 @@ the comment.
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Annotated, Any, get_args
 from uuid import UUID
@@ -61,9 +62,21 @@ from shaperoute_api.reads import EVERYTHING, Reads, Shown
 
 log = logging.getLogger(__name__)
 
-# Every kind push.py tells but the private messages'.
-BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {"message", "message_request"}
+# Every kind push.py tells but the messages', private or of a group's chat
+# (TASK-495 part E), and the list of a food photo (TASK-489 part M, the
+# user's choice of 2026-12-03): the server keeps that list half an hour,
+# and a line of the bell would outlive it.
+BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
+    "message",
+    "message_request",
+    "group_message",
+    "food_list_ready",
+}
 KEPT_DAYS = 90
+# The rows older than KEPT_DAYS go at most this often, not with every row
+# written: a group of up to 300 tells them all at once (TASK-543,
+# ADR-0429). Every reading leaves them out already.
+CLEAN_EVERY = timedelta(minutes=10)
 # The kinds whose event is a comment's: its id is the event's key. A
 # comment and a reply are the row itself, read again for its words; a
 # reaction to a comment is left on that row (TASK-454).
@@ -149,6 +162,10 @@ def rules_sql(reads: Reads) -> str:
         " AND f.status = 'pending')"
         " WHEN 'follow_accepted' THEN EXISTS (SELECT 1 FROM follows f"
         " WHERE f.follower_id = n.recipient_id AND f.followed_id = n.actor_id"
+        " AND f.status = 'accepted')"
+        # A new follower (TASK-459): while it follows.
+        " WHEN 'new_follower' THEN EXISTS (SELECT 1 FROM follows f"
+        " WHERE f.follower_id = n.actor_id AND f.followed_id = n.recipient_id"
         " AND f.status = 'accepted')"
         " WHEN 'reaction' THEN re.user_id IS NOT NULL"
         " WHEN 'comment' THEN c.id IS NOT NULL AND c.hidden_at IS NULL"
@@ -300,12 +317,22 @@ class NotificationList:
 
     database: Database
     now: Callable[[], datetime]
+    # When the rows too old last went, in this process.
+    _cleaned_at: datetime | None = field(default=None, init=False, repr=False)
+    _clean_lock: threading.Lock = field(
+        default_factory=threading.Lock, init=False, repr=False, compare=False
+    )
 
     def record(self, event: PushEvent) -> None:
-        """One event push.py lets through; the rows too old go with it."""
+        """One event push.py lets through; the rows too old go with it, at
+        most once every CLEAN_EVERY."""
         if event.kind not in BELL_KINDS:
             return
         at = self.now()
+        with self._clean_lock:
+            clean = self._cleaned_at is None or at - self._cleaned_at >= CLEAN_EVERY
+            if clean:
+                self._cleaned_at = at
         values = {
             "recipient": event.recipient_id,
             "actor": event.actor_id,
@@ -317,10 +344,11 @@ class NotificationList:
             "at": at,
         }
         with self.database.connect() as conn, conn.transaction():
-            conn.execute(
-                "DELETE FROM notifications WHERE at <= %s",
-                (at - timedelta(days=KEPT_DAYS),),
-            )
+            if clean:
+                conn.execute(
+                    "DELETE FROM notifications WHERE at <= %s",
+                    (at - timedelta(days=KEPT_DAYS),),
+                )
             conn.execute(
                 "DELETE FROM notifications WHERE recipient_id = %(recipient)s"
                 " AND actor_id = %(actor)s AND kind = %(kind)s AND same = %(same)s",

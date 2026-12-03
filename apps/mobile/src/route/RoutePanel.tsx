@@ -1,13 +1,22 @@
 import {
   type Activity,
+  type LatLon,
   type LetterStyle,
   type RouteResult,
   type Shape,
-  SHAPES,
 } from "@shaperoute/shared-types";
 import type { Signal } from "@shaperoute/shared-types/src/signals";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  type LayoutChangeEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import {
   color,
@@ -31,6 +40,8 @@ import { milesAtLeast, tenthsToM, unitsNumber } from "../units/distanceInput";
 import { distanceLabel, inUnits, METRES_PER_MILE } from "../units/format";
 import { appUnits, type Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { RingStat } from "../ui/RingStat";
+import { useReduceMotion } from "../ui/useReduceMotion";
 import {
   betterDistanceM,
   betterDistanceText,
@@ -44,8 +55,11 @@ import {
   switchDistance,
 } from "./distance";
 import { DistanceDial } from "./DistanceDial";
+import { shownKindOf } from "./DrawHero";
+import { DrawKinds } from "./DrawKinds";
 import { ImageChoice } from "./ImageChoice";
 import { piecesOf } from "./imagePieces";
+import { LivePreview } from "./LivePreview";
 import { LoadingBar, ReadingBar } from "./LoadingBar";
 import { NoteRow } from "./NoteRow";
 import { penUpHint } from "./penUpHint";
@@ -55,14 +69,17 @@ import { type ChoiceKind, problemText } from "./problems";
 import { OtherShapeField } from "./OtherShapeField";
 import { RouteTiles } from "./RouteTiles";
 import { type Pace, runTimeText } from "./runTime";
+import { PROPOSED_SHAPES } from "./proposedShapes";
 import { ShapeGrid } from "./ShapeGrid";
 import { ShapePreview } from "./ShapePreview";
 import { shapeList, shapeName } from "./shapeWords";
 import { drawsByHand, shapeOfSport } from "./sportDraw";
+import { SurprisePill } from "./SurprisePill";
 import type { ExportState } from "./useGpxExport";
 import type { ImageState } from "./useImageOutline";
 import type { AnyRouteRequest, RouteProblem, RouteState } from "./useRouteRequest";
 import type { ShapeReadingState } from "./useShapeReading";
+import type { Surprise } from "./useSurprise";
 import { penSplit } from "./walks";
 import { type Note, shownNotes, toNotes } from "./warnings";
 import { WhileRouting } from "./WhileRouting";
@@ -138,6 +155,12 @@ type ChoiceProps = {
   /** The runner's pace (`runTime.ts`), for the time under the distance of
    * a run (TASK-361); none: no time. */
   pace?: Pace;
+  /** Where the route starts, once known: the shape is shown on a piece of
+   * the map round it (TASK-449). None: the shape to scale, without a map. */
+  start?: LatLon | null;
+  /** «Surprise me» (TASK-448), for a sport that has it: the pill on the
+   * title row of step 2, and what a tap on it does (`useSurprise`). */
+  surprise?: Surprise | null;
 };
 
 /**
@@ -169,6 +192,8 @@ export function RouteChoice({
   activity = "running",
   onFreehand,
   pace,
+  start = null,
+  surprise = null,
 }: ChoiceProps) {
   // The distance is asked in the app's units, at once (TASK-182).
   const units = useUnits();
@@ -197,7 +222,7 @@ export function RouteChoice({
   } = profileOf(activity);
   const left = (value: ChoiceKind) =>
     (noWords && value === "word") || (noImages && value === "image");
-  const shownKind = left(kind) ? "shape" : kind;
+  const shownKind = shownKindOf(kind, activity);
   const kinds = DRAW_KINDS.filter((option) => !left(option.value));
   const shownShape = shapeOfSport(shape, activity);
   // No drawing by hand where the sport takes none (sportDraw.drawsByHand).
@@ -205,15 +230,27 @@ export function RouteChoice({
   return (
     <View style={styles.panel}>
       {/* The steps of «Draw» (TASK-361): «1 START» is the start's card. */}
-      <StepTitle number={2} label={t("WHAT YOU DRAW")} />
+      {surprise === null ? (
+        <StepTitle number={2} label={t("WHAT YOU DRAW")} colour={color.section.draw} />
+      ) : (
+        // «Surprise me» at the right of the title (TASK-448, the user's
+        // choice of 2026-11-26); under it where the two do not fit.
+        <View style={styles.titleRow}>
+          <StepTitle
+            number={2}
+            label={t("WHAT YOU DRAW")}
+            colour={color.section.draw}
+          />
+          <SurprisePill onPress={surprise.surprise} busy={surprise.busy} />
+        </View>
+      )}
       {drawNote !== undefined && <Text style={styles.note}>{t(drawNote)}</Text>}
-      <Segmented<ChoiceKind | "freehand">
+      {/* Cards, two to a row (TASK-523 part D, the user's choice of
+          2026-12-02), in place of the pill switch. */}
+      <DrawKinds<ChoiceKind | "freehand">
         options={translated(freehand ? [FREEHAND, ...kinds] : kinds)}
         value={shownKind}
         onChange={(value) => (value === "freehand" ? freehand?.() : onKind(value))}
-        style={styles.kinds}
-        // Up to four choices: «A mano libera» stays on one line (TASK-508).
-        oneLine
       />
       {shownKind === "shape" ? (
         <>
@@ -231,9 +268,22 @@ export function RouteChoice({
               <ShapeNote text={shapeText} shape={shape} reading={reading} />
             </OtherShapeField>
           )}
-          {shownShape !== null && distanceM !== null && (
-            <ShapePreview shape={shownShape} distanceM={distanceM} />
-          )}
+          {/* On a piece of the real map from the start (TASK-449); to
+              scale without a map with no start yet, and where the server
+              places the shape freely, not at the start. */}
+          {shownShape !== null &&
+            distanceM !== null &&
+            (start !== null && !isPlacedFree(activity) ? (
+              <LivePreview
+                shape={shownShape}
+                distanceM={distanceM}
+                start={start}
+                // As «Draw» will ask it: in pieces with the pen up.
+                apart={penUp && offersPenUp(shownShape)}
+              />
+            ) : (
+              <ShapePreview shape={shownShape} distanceM={distanceM} />
+            ))}
           {onPenUp && !isPlacedFree(activity) && offersPenUp(shownShape) && (
             <PenSwitch
               label={t("Lift the pen between parts")}
@@ -244,7 +294,15 @@ export function RouteChoice({
         </>
       ) : shownKind === "image" ? (
         <>
-          <ImageChoice state={image} onChoose={onChooseImage} penUp={penUp} />
+          <ImageChoice
+            state={image}
+            onChoose={onChooseImage}
+            penUp={penUp}
+            // On the map from the start, as a shape (TASK-449 part B); not
+            // where the server places the drawing freely.
+            start={isPlacedFree(activity) ? null : start}
+            distanceM={distanceM}
+          />
           {/* A picture with pieces apart, its holes too (TASK-297). */}
           {onPenUp &&
             image.status === "traced" &&
@@ -301,7 +359,7 @@ export function RouteChoice({
         </>
       )}
       <View style={styles.section}>
-        <StepTitle number={3} label={t("DISTANCE")} />
+        <StepTitle number={3} label={t("DISTANCE")} colour={color.section.draw} />
       </View>
       {/* Half a km a step, held it runs on, the number typed with a tap; the
           time under it for a run (TASK-361), a walk, at the walker's pace
@@ -345,7 +403,20 @@ export function RouteChoice({
   );
 }
 
-/** The one yellow control: it makes the route, and the route is yellow. */
+/** The sheen's pause between two passes, and how long one takes. */
+export const SHEEN_PAUSE_MS = 2600;
+export const SHEEN_PASS_MS = 1100;
+/** The sheen's width, as a share of the button's. */
+const SHEEN_SHARE = 0.35;
+/** How much light the sheen adds. */
+const SHEEN_OPACITY = 0.28;
+
+/**
+ * The one yellow control: it makes the route, and the route is yellow. A
+ * sheen crosses it now and then while it is on (TASK-523 part D, the user's
+ * choice of 2026-12-02: yellow as the route, with the sketch's sheen); none
+ * while it is off, and none with «Reduce Motion».
+ */
 export function DrawButton({
   enabled,
   onDraw,
@@ -360,6 +431,30 @@ export function DrawButton({
   /** «Draw»'s own, for the tests: its words change with the choice. */
   testID?: string;
 }) {
+  const still = useReduceMotion();
+  const [width, setWidth] = useState(0);
+  const [pass] = useState(() => new Animated.Value(0));
+  const shines = enabled && !still && width > 0;
+  useEffect(() => {
+    if (!shines) {
+      pass.setValue(0);
+      return undefined;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(SHEEN_PAUSE_MS),
+        Animated.timing(pass, {
+          toValue: 1,
+          duration: SHEEN_PASS_MS,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [shines, pass]);
+  const band = width * SHEEN_SHARE;
   return (
     <Pressable
       style={[styles.draw, !enabled && styles.off]}
@@ -367,12 +462,70 @@ export function DrawButton({
       disabled={!enabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: !enabled }}
+      onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
       testID={testID}
     >
+      {shines && (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.sheen,
+            {
+              width: band,
+              transform: [
+                {
+                  translateX: pass.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [-band * 1.5, width + band * 0.5],
+                  }),
+                },
+                { skewX: "-20deg" },
+              ],
+            },
+          ]}
+          testID="draw-sheen"
+        />
+      )}
       <Text style={styles.drawText} numberOfLines={1} adjustsFontSizeToFit>
         {label}
       </Text>
     </Pressable>
+  );
+}
+
+/** The ring of the score, in points: small, beside its line. */
+const SCORE_RING = 40;
+const SCORE_STROKE = 5;
+
+/**
+ * How closely the roads follow a drawing left where it was drawn (TASK-347
+ * C3b), as a ring in the colour of «Draw» beside the line that says it
+ * (TASK-523 part D, the user's choice of 2026-12-02): the number is the
+ * engine's, of the route on screen. Read once, as the line.
+ */
+function AnchoredScore({ percent }: { percent: number }) {
+  const text = t("Roads follow your drawing: {percent}%", { percent });
+  return (
+    <View
+      style={styles.score}
+      accessible
+      accessibilityLabel={text}
+      accessibilityLiveRegion="polite"
+    >
+      <RingStat
+        share={percent / 100}
+        value={percent}
+        colour={color.section.draw}
+        label={text}
+        size={SCORE_RING}
+        stroke={SCORE_STROKE}
+        valueStyle={styles.scoreValue}
+        testID="route-score-ring"
+      />
+      <Text style={[styles.target, styles.scoreText]} testID="route-score">
+        {text}
+      </Text>
+    </View>
   );
 }
 
@@ -555,17 +708,9 @@ export function RouteOutcome({
           {isImageRequest(view.request) &&
             view.request.placement === "anchored" &&
             choices.length < 2 && (
-              <Text
-                style={styles.target}
-                testID="route-score"
-                accessibilityLiveRegion="polite"
-              >
-                {t("Roads follow your drawing: {percent}%", {
-                  percent: Math.round(
-                    (choices[chosen] ?? view.result).similarity * 100,
-                  ),
-                })}
-              </Text>
+              <AnchoredScore
+                percent={Math.round((choices[chosen] ?? view.result).similarity * 100)}
+              />
             )}
           {/* The first route is on screen, the others are coming (TASK-435):
               said, so that tiles appearing later are no surprise. */}
@@ -1003,7 +1148,7 @@ function Problem({
  * sport's own when it has them (TASK-414). */
 function ShapeChoices({
   onPick,
-  shapes = SHAPES,
+  shapes = PROPOSED_SHAPES,
 }: {
   onPick: (shape: Shape) => void;
   shapes?: readonly Shape[];
@@ -1110,6 +1255,13 @@ const styles = StyleSheet.create({
   section: {
     marginTop: space.lg,
   },
+  titleRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.sm,
+  },
   // On the screen's background the track needs a surface to show.
   kinds: {
     backgroundColor: color.surface,
@@ -1167,11 +1319,33 @@ const styles = StyleSheet.create({
     minHeight: MIN_TAP_SIZE + space.md,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
     borderRadius: radius.lg,
     backgroundColor: color.accent,
   },
   off: {
     opacity: 0.4,
+  },
+  sheen: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    opacity: SHEEN_OPACITY,
+    // Light over the yellow, in both tones.
+    backgroundColor: color.onScrim,
+  },
+  score: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  scoreText: {
+    flex: 1,
+  },
+  scoreValue: {
+    fontSize: fontSize.detail,
+    lineHeight: fontSize.detail + 2,
   },
   // «Save» and «Start» side by side, as wide each (a route from an edit).
   saveStart: {

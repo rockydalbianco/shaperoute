@@ -1,6 +1,6 @@
 # TASK-489 — «Alimentazione»: il diario di quello che mangio e il bilancio delle calorie
 
-**Stato**: In corso (parte 0 chiusa il 2026-11-22; **A1, A2, B1, B2, C1, D e la privacy F in `main`** (#1437, #1460, #1473, #1490, #1501, #1517, #1496), tutte spente (`NUTRITION_ON`); in fila, una PR dopo l'altra: **D2 = #1547**, G1, C2a, H, I (scritte in locale); decise il 2026-11-24 e non scritte: J (l'ingresso) e K (il peso); per la build nativa G2, C2b e l'accensione; la modalità è TASK-514, le storie TASK-513)
+**Stato**: In corso (parte 0 chiusa il 2026-11-22; **A1, A2, B1, B2, C1, D e la privacy F in `main`** (#1437, #1460, #1473, #1490, #1501, #1517, #1496), tutte spente (`NUTRITION_ON`); poi, una PR dopo l'altra, **D2, G1, C2a, H, I e J in `main`** (#1547, #1552, #1563, #1652, #1660, #1673); **K1** (il peso) in `main` (#1679), privacy e termini #1713 in fila; **L** (le ricette) in `main` (#1678, #1686, #1802, #1848); **accesa in `main` il 2026-12-02** (#1849, `NUTRITION_ON = true`), l'aggiornamento lo pubblica il Coordinatore; per la build nativa G2 e C2b; **M** («Fotografa il cibo») in una sessione sua; la modalità è TASK-514, le storie TASK-513)
 **Fase**: 5 · **Branch**: una PR per parte; la parte 0 è
 `docs/TASK-489-nutrition-part-0`
 **Dipende da**: TASK-374 (il mio corpo, `body/energy.ts`), TASK-321 (Apple
@@ -601,6 +601,167 @@ davanti all'utente):
 Approvata e **non usata**: «Counted in today's balance». Le schermate di
 fine attività vengono prima di «Save»: lì la frase sarebbe falsa.
 
+### Testi della parte L (approvati dall'utente il 2026-11-27, «Sì, approvo»)
+
+Le ricette: 31 testi nuovi. L'inglese è il testo dell'app. Prova mostrata
+in chat (`nutrition_recipes_mock_v3_apple_style`).
+
+| Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|
+| La terza vista | Recipes | Ricette | Rezepte | Recetas | Recettes |
+| Gruppo | Lunch and dinner | Pranzo e cena | Mittag- und Abendessen | Comida y cena | Déjeuner et dîner |
+| Riga, una porzione | 1 serving | 1 porzione | 1 Portion | 1 ración | 1 portion |
+| Riga, più porzioni | {count} servings | {count} porzioni | {count} Portionen | {count} raciones | {count} portions |
+| Riga, tempo | {minutes} min | {minutes} min | {minutes} Min. | {minutes} min | {minutes} min |
+| Scheda, tempo | Preparation: {minutes} min | Preparazione: {minutes} min | Vorbereitung: {minutes} Min. | Preparación: {minutes} min | Préparation : {minutes} min |
+| Scheda, tempo | Cooking: {minutes} min | Cottura: {minutes} min | Garzeit: {minutes} Min. | Cocción: {minutes} min | Cuisson : {minutes} min |
+| Riga, a destra | {kcal} kcal per serving (est.) | {kcal} kcal a porzione (stima) | {kcal} kcal pro Portion (gesch.) | {kcal} kcal por ración (est.) | {kcal} kcal par portion (est.) |
+| Scheda, sopra i numeri | Per serving (est.) | A porzione (stima) | Pro Portion (gesch.) | Por ración (est.) | Par portion (est.) |
+| Scheda, titolo | Ingredients | Ingredienti | Zutaten | Ingredientes | Ingrédients |
+| Scheda, titolo | How to make it | Come si fa | So geht's | Cómo se hace | Comment la préparer |
+| Scheda, sotto gli ingredienti | Salt, herbs and spices are in the steps: they are not counted. | Sale, erbe e spezie sono nei passi: non vengono contati. | Salz, Kräuter und Gewürze stehen in den Schritten: Sie werden nicht mitgezählt. | La sal, las hierbas y las especias están en los pasos: no se cuentan. | Le sel, les herbes et les épices sont dans les étapes : ils ne sont pas comptés. |
+| Scheda, allergie | Check the ingredients if you have an allergy or an intolerance. | Controlla gli ingredienti se hai un'allergia o un'intolleranza. | Prüfe die Zutaten, wenn du eine Allergie oder Unverträglichkeit hast. | Revisa los ingredientes si tienes una alergia o una intolerancia. | Vérifie les ingrédients si tu as une allergie ou une intolérance. |
+| Scheda, sopra gli ingredienti | Tap an ingredient to change its grams: the numbers follow. | Tocca un ingrediente per cambiare i grammi: i numeri si aggiornano. | Tippe auf eine Zutat, um die Gramm zu ändern: Die Zahlen passen sich an. | Toca un ingrediente para cambiar los gramos: los números se actualizan. | Touche un ingrédient pour changer les grammes : les chiffres se mettent à jour. |
+| Scheda, sotto gli ingredienti | Add an ingredient | Aggiungi un ingrediente | Zutat hinzufügen | Añadir un ingrediente | Ajouter un ingrédient |
+| Scheda, ricetta cambiata | Changed by you | Modificata da te | Von dir geändert | Modificada por ti | Modifiée par toi |
+| Scheda, ricetta cambiata | Back to MuW's recipe | Torna alla ricetta di MuW | Zurück zu MuWs Rezept | Volver a la receta de MuW | Revenir à la recette de MuW |
+| Scheda, le porzioni | Servings | Porzioni | Portionen | Raciones | Portions |
+| Tasto | Cook step by step | Cucina passo per passo | Schritt für Schritt kochen | Cocinar paso a paso | Cuisiner pas à pas |
+| Passo per passo, in alto | Step {step} of {steps} | Passo {step} di {steps} | Schritt {step} von {steps} | Paso {step} de {steps} | Étape {step} sur {steps} |
+| Tasto | Add to diary | Aggiungi al diario | Zum Tagebuch hinzufügen | Añadir al diario | Ajouter au journal |
+| Tasto | Add to my plan | Aggiungi al mio piano | Zu meinem Plan hinzufügen | Añadir a mi plan | Ajouter à mon plan |
+| Sotto i tasti | The ingredients for one serving are added to the meal: you can change the grams. | Gli ingredienti di una porzione vengono aggiunti al pasto: puoi cambiare i grammi. | Die Zutaten für eine Portion werden zur Mahlzeit hinzugefügt: Du kannst die Gramm ändern. | Los ingredientes de una ración se añaden a la comida: puedes cambiar los gramos. | Les ingrédients d'une portion sont ajoutés au repas : tu peux changer les grammes. |
+| Domanda | Which meal? | Quale pasto? | Welche Mahlzeit? | ¿Qué comida? | Quel repas ? |
+| Domanda | Which day? | Quale giorno? | Welcher Tag? | ¿Qué día? | Quel jour ? |
+| Dopo il tocco | Added | Aggiunta | Hinzugefügt | Añadida | Ajoutée |
+| In fondo all'elenco | Home recipes written by MuW, not by a chef. | Ricette di casa scritte da MuW, non da uno chef. | Hausrezepte, von MuW geschrieben, nicht von einem Koch. | Recetas caseras escritas por MuW, no por un chef. | Recettes maison écrites par MuW, pas par un chef. |
+| La frase per gli chef | Are you a chef? Write to us to work together. | Sei uno chef? Scrivici per collaborare. | Du kochst als Profi? Schreib uns für eine Zusammenarbeit. | ¿Eres chef? Escríbenos para colaborar. | Tu es chef ? Écris-nous pour collaborer. |
+| La frase per i negozi | Do you run a supermarket or an online grocery shop? We're looking for a partner: write to us. | Hai un supermercato o un negozio di spesa online? Cerchiamo una collaborazione: scrivici. | Du führst einen Supermarkt oder einen Online-Lebensmittelshop? Wir suchen eine Zusammenarbeit: Schreib uns. | ¿Tienes un supermercado o una tienda de alimentación online? Buscamos una colaboración: escríbenos. | Tu as un supermarché ou une épicerie en ligne ? Nous cherchons une collaboration : écris-nous. |
+| Tasto | Write to MuW | Scrivi a MuW | An MuW schreiben | Escribir a MuW | Écrire à MuW |
+| Oggetto della mail | Working with MuW | Collaborare con MuW | Zusammenarbeit mit MuW | Colaborar con MuW | Collaborer avec MuW |
+
+Restano quelli che l'app ha già: «Breakfast», «Lunch», «Dinner», «Snacks»,
+«Protein», «Carbs», «Fat», i nomi dei giorni, «Next», «Back», «Done»,
+«Grams», «Save», «Remove», «Cancel», i nomi dei cibi, «Estimates only. MuW
+does not provide diets or medical advice.».
+
+### Testi della parte M (approvati dall'utente il 2026-12-02, «Sì, approvo»)
+
+«Fotografa il cibo»: 22 testi nuovi nell'app, un capoverso in «How we
+calculate», la frase in fondo che cambia, privacy, termini e il testo del
+permesso della fotocamera. L'inglese è il testo dell'app. Prova mostrata in
+chat (`nutrition_food_photo_mock`).
+
+#### Nella scheda «Add food» e nel passo della foto
+
+| Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|
+| Collegamento sotto la ricerca; titolo del passo | Add from a photo | Aggiungi da una foto | Aus einem Foto hinzufügen | Añadir desde una foto | Ajouter depuis une photo |
+| Testo del passo, prima di scegliere | Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal. | Scegli una foto del tuo pasto. Va al server di MuW, dove un modello propone i cibi e i grammi che vede; il server la cancella subito dopo. La foto resta sul tuo telefono, accanto al pasto. | Wähle ein Foto deiner Mahlzeit. Es geht an den Server von MuW, wo ein Modell die Lebensmittel und Gramm darauf vorschlägt; der Server löscht es gleich danach. Das Foto bleibt auf deinem Handy, neben der Mahlzeit. | Elige una foto de tu comida. Va al servidor de MuW, donde un modelo propone los alimentos y los gramos que ve; el servidor la borra justo después. La foto se queda en tu teléfono, junto a la comida. | Choisis une photo de ton repas. Elle est envoyée au serveur de MuW, où un modèle propose les aliments et les grammes qu'il y voit ; le serveur la supprime aussitôt après. La photo reste sur ton téléphone, à côté du repas. |
+| Tasto | Choose a photo | Scegli una foto | Foto auswählen | Elegir una foto | Choisir une photo |
+| Tasto in più, con la build nativa | Take a photo | Scatta una foto | Foto aufnehmen | Hacer una foto | Prendre une photo |
+| In piccolo, sotto i tasti | 10 photos a day. | 10 foto al giorno. | 10 Fotos pro Tag. | 10 fotos al día. | 10 photos par jour. |
+| Senza account (col tasto «Log in» che l'app ha già) | Log in to add food from a photo. | Accedi per aggiungere cibo da una foto. | Melde dich an, um Lebensmittel aus einem Foto hinzuzufügen. | Inicia sesión para añadir alimentos desde una foto. | Connecte-toi pour ajouter des aliments depuis une photo. |
+| Mentre il server legge | Reading your photo… | Leggo la tua foto… | Dein Foto wird gelesen… | Leyendo tu foto… | Lecture de ta photo… |
+| Sotto, in piccolo (**non vale più dopo la misura M1**: testo nuovo da approvare, vedi «Esito di M1») | This can take up to a minute. | Può volerci fino a un minuto. | Das kann bis zu einer Minute dauern. | Puede tardar hasta un minuto. | Cela peut prendre jusqu'à une minute. |
+
+#### La lista da correggere
+
+| Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|
+| Titolo | From your photo | Dalla tua foto | Aus deinem Foto | De tu foto | D'après ta photo |
+| Sotto il titolo, sempre | An estimate from a photo: foods and grams can be wrong. Check them before you add. | Una stima da una foto: cibi e grammi possono essere sbagliati. Controllali prima di aggiungere. | Eine Schätzung aus einem Foto: Lebensmittel und Gramm können falsch sein. Prüfe sie, bevor du sie hinzufügst. | Una estimación a partir de una foto: los alimentos y los gramos pueden estar mal. Revísalos antes de añadir. | Une estimation d'après une photo : les aliments et les grammes peuvent être faux. Vérifie-les avant d'ajouter. |
+| Sotto, in piccolo | Don't rely on it for allergies: a photo can't show every ingredient. | Non fidarti per le allergie: una foto non mostra ogni ingrediente. | Verlass dich bei Allergien nicht darauf: Ein Foto zeigt nicht jede Zutat. | No te fíes para las alergias: una foto no muestra todos los ingredientes. | Ne t'y fie pas pour les allergies : une photo ne montre pas tous les ingrédients. |
+| Riga di un cibo che la tabella non ha | «{word}» is not in the list. | «{word}» non è nell'elenco. | «{word}» ist nicht in der Liste. | «{word}» no está en la lista. | «{word}» n'est pas dans la liste. |
+| Il suo tasto (apre la ricerca con la parola già scritta) | Search | Cerca | Suchen | Buscar | Rechercher |
+| Su ogni riga | Change food | Cambia cibo | Lebensmittel ändern | Cambiar alimento | Changer d'aliment |
+| In fondo alla lista | Add a food | Aggiungi un cibo | Lebensmittel hinzufügen | Añadir un alimento | Ajouter un aliment |
+| Somma | Total (est.) | Totale (stima) | Gesamt (gesch.) | Total (est.) | Total (est.) |
+
+Restano quelli che l'app ha già: «Add to diary» (parte L), «Remove»,
+«Grams», «Cancel», «Try again», «Log in», i quattro pasti, i nomi dei cibi.
+
+#### Quando non va
+
+| Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|
+| Nessun cibo riconosciuto | No food found in this photo. Search for it instead. | Nessun cibo trovato in questa foto. Cercalo a mano. | Auf diesem Foto wurde kein Lebensmittel gefunden. Suche es stattdessen. | No se ha encontrado ningún alimento en esta foto. Búscalo a mano. | Aucun aliment trouvé sur cette photo. Cherche-le à la main. |
+| Senza rete, server spento o troppo lento | The photo could not be read. Try again, or search for the food. | Non è stato possibile leggere la foto. Riprova, o cerca il cibo. | Das Foto konnte nicht gelesen werden. Versuche es erneut oder suche das Lebensmittel. | No se ha podido leer la foto. Inténtalo de nuevo o busca el alimento. | Impossible de lire la photo. Réessaie, ou cherche l'aliment. |
+| Finite le foto del giorno | You've used today's 10 photos. Search for the food instead. | Hai usato le 10 foto di oggi. Cerca il cibo a mano. | Du hast die 10 Fotos von heute verbraucht. Suche das Lebensmittel stattdessen. | Has usado las 10 fotos de hoy. Busca el alimento a mano. | Tu as utilisé les 10 photos d'aujourd'hui. Cherche l'aliment à la main. |
+| Tasto sotto ognuna delle tre | Search for a food | Cerca un cibo | Lebensmittel suchen | Buscar un alimento | Chercher un aliment |
+
+#### Nel diario, accanto al pasto
+
+| Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|
+| Nome della miniatura per i lettori di schermo | Photo of this meal | Foto di questo pasto | Foto dieser Mahlzeit | Foto de esta comida | Photo de ce repas |
+| Sotto la foto aperta | Remove photo | Togli la foto | Foto entfernen | Quitar la foto | Retirer la photo |
+
+#### «How we calculate», un capoverso in più sotto «Food»
+
+| English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|
+| Foods added from a photo are suggested by an AI model on MuW's server: it proposes foods from the list and grams, and it can be wrong. The calories are worked out by the app from the food list, as for any other food. | I cibi aggiunti da una foto sono proposti da un modello di AI sul server di MuW: propone cibi dell'elenco e grammi, e può sbagliare. Le calorie le calcola l'app dall'elenco dei cibi, come per ogni altro cibo. | Aus einem Foto hinzugefügte Lebensmittel schlägt ein KI-Modell auf dem Server von MuW vor: Es nennt Lebensmittel aus der Liste und Gramm und kann sich irren. Die Kalorien berechnet die App aus der Lebensmittelliste, wie bei jedem anderen Lebensmittel. | Los alimentos añadidos desde una foto los propone un modelo de IA en el servidor de MuW: propone alimentos de la lista y gramos, y puede equivocarse. Las calorías las calcula la app a partir de la lista de alimentos, como con cualquier otro alimento. | Les aliments ajoutés depuis une photo sont proposés par un modèle d'IA sur le serveur de MuW : il propose des aliments de la liste et des grammes, et il peut se tromper. Les calories sont calculées par l'app à partir de la liste des aliments, comme pour tout autre aliment. |
+
+E la frase in fondo alla pagina cambia ancora, perché anche la foto esce
+dal telefono:
+
+| | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|
+| Ora (parte G) | Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts. | | | | |
+| Con la parte M | Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts, and a photo you add food from goes to MuW's server, which deletes it after reading it. | Questa pagina la vedi solo tu. Quello che scrivi qui resta sul tuo telefono; un codice a barre che cerchi va a Open Food Facts, e una foto da cui aggiungi cibo va al server di MuW, che la cancella dopo averla letta. | Diese Seite siehst nur du. Was du hier einträgst, bleibt auf deinem Handy; ein Barcode, den du suchst, geht an Open Food Facts, und ein Foto, aus dem du Lebensmittel hinzufügst, geht an den Server von MuW, der es nach dem Lesen löscht. | Esta página solo la ves tú. Lo que escribes aquí se queda en tu teléfono; un código de barras que buscas va a Open Food Facts, y una foto desde la que añades alimentos va al servidor de MuW, que la borra después de leerla. | Toi seul vois cette page. Ce que tu écris ici reste sur ton téléphone ; un code-barres que tu recherches est envoyé à Open Food Facts, et une photo depuis laquelle tu ajoutes des aliments est envoyée au serveur de MuW, qui la supprime après l'avoir lue. |
+
+#### Privacy: un capoverso in più nella sezione «Nutrition»
+
+Dopo il terzo capoverso della sezione. **Online prima che la funzione
+esca**, col «Sì, unisci» dell'utente dato al Coordinatore.
+
+**English**
+
+If you add food from a photo, the photo is sent to our server with your account, so that an AI model running there can suggest the foods and grams in it. The server keeps the photo only while it reads it: it is not saved, not copied to backups and not used to train models, and no other company receives it. We count the photos you send each day, to apply the daily limit, and how long each reading took: never the photo or the foods found. The photo and the foods you confirm stay on your phone, in your diary, until you remove them.
+
+**Italiano**
+
+Se aggiungi cibo da una foto, la foto viene mandata al nostro server insieme al tuo account, perché un modello di AI che gira lì proponga i cibi e i grammi che vede. Il server tiene la foto solo mentre la legge: non viene salvata, non entra nelle copie di sicurezza e non serve ad addestrare modelli, e nessun'altra azienda la riceve. Contiamo le foto che mandi ogni giorno, per applicare il limite del giorno, e quanto è durata ogni lettura: mai la foto né i cibi trovati. La foto e i cibi che confermi restano sul tuo telefono, nel tuo diario, finché non li togli.
+
+**Deutsch**
+
+Wenn du Lebensmittel aus einem Foto hinzufügst, wird das Foto zusammen mit deinem Konto an unseren Server gesendet, damit ein dort laufendes KI-Modell die Lebensmittel und Gramm darauf vorschlagen kann. Der Server behält das Foto nur, während er es liest: Es wird nicht gespeichert, kommt nicht in Sicherungskopien und wird nicht zum Trainieren von Modellen verwendet, und kein anderes Unternehmen erhält es. Wir zählen die Fotos, die du pro Tag sendest, um das Tageslimit anzuwenden, und wie lange jedes Lesen gedauert hat: nie das Foto oder die gefundenen Lebensmittel. Das Foto und die Lebensmittel, die du bestätigst, bleiben auf deinem Handy, in deinem Tagebuch, bis du sie entfernst.
+
+**Español**
+
+Si añades alimentos desde una foto, la foto se envía a nuestro servidor junto con tu cuenta, para que un modelo de IA que funciona allí proponga los alimentos y los gramos que ve. El servidor conserva la foto solo mientras la lee: no se guarda, no entra en las copias de seguridad y no se usa para entrenar modelos, y ninguna otra empresa la recibe. Contamos las fotos que envías cada día, para aplicar el límite diario, y cuánto duró cada lectura: nunca la foto ni los alimentos encontrados. La foto y los alimentos que confirmas se quedan en tu teléfono, en tu diario, hasta que los quites.
+
+**Français**
+
+Si tu ajoutes des aliments depuis une photo, la photo est envoyée à notre serveur avec ton compte, pour qu'un modèle d'IA qui y fonctionne propose les aliments et les grammes qu'il y voit. Le serveur ne conserve la photo que le temps de la lire : elle n'est pas enregistrée, n'entre pas dans les sauvegardes et ne sert pas à entraîner des modèles, et aucune autre entreprise ne la reçoit. Nous comptons les photos que tu envoies chaque jour, pour appliquer la limite du jour, et la durée de chaque lecture : jamais la photo ni les aliments trouvés. La photo et les aliments que tu confirmes restent sur ton téléphone, dans ton journal, jusqu'à ce que tu les retires.
+
+E il punto «On your phone» di «Where your data is and for how long»
+(parte F, pezzo 2) prende quattro parole:
+
+| English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|
+| On your phone only, also after you log out: what you write in «Nutrition» and the photos of your meals. | Solo sul tuo telefono, anche dopo che esci dall'account: quello che scrivi in «Alimentazione» e le foto dei tuoi pasti. | Nur auf deinem Handy, auch nach dem Abmelden: was du in «Ernährung» einträgst und die Fotos deiner Mahlzeiten. | Solo en tu teléfono, también después de cerrar sesión: lo que escribes en «Nutrición» y las fotos de tus comidas. | Uniquement sur ton téléphone, même après ta déconnexion : ce que tu écris dans «Nutrition» et les photos de tes repas. |
+
+#### Termini: un capoverso in più nella sezione «Nutrition»
+
+| English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|
+| Foods and grams suggested from a photo are estimates made by an AI model and can be wrong: check them, and never rely on them for allergies or intolerances. | I cibi e i grammi proposti da una foto sono stime di un modello di AI e possono essere sbagliati: controllali, e non fidarti mai di loro per allergie o intolleranze. | Aus einem Foto vorgeschlagene Lebensmittel und Gramm sind Schätzungen eines KI-Modells und können falsch sein: Prüfe sie, und verlass dich bei Allergien oder Unverträglichkeiten nie auf sie. | Los alimentos y gramos propuestos a partir de una foto son estimaciones de un modelo de IA y pueden estar mal: revísalos, y nunca te fíes de ellos para alergias o intolerancias. | Les aliments et les grammes proposés d'après une photo sont des estimations d'un modèle d'IA et peuvent être faux : vérifie-les, et ne t'y fie jamais pour les allergies ou les intolérances. |
+
+#### Il permesso della fotocamera (finestra del telefono; build nativa)
+
+Prende il posto del testo approvato nella parte G, che non è mai entrato
+in `app.json`: i tre usi in una frase sola.
+
+| English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|
+| MuW uses the camera for the photo you trace a route from, to read the barcode of a food, and for the photo of a meal you add to your diary. | MuW usa la fotocamera per la foto da cui ricalchi un percorso, per leggere il codice a barre di un cibo e per la foto di un pasto che aggiungi al diario. | MuW verwendet die Kamera für das Foto, aus dem du eine Route nachzeichnest, um den Barcode eines Lebensmittels zu lesen, und für das Foto einer Mahlzeit, die du in dein Tagebuch einträgst. | MuW usa la cámara para la foto de la que calcas una ruta, para leer el código de barras de un alimento y para la foto de una comida que añades a tu diario. | MuW utilise l'appareil photo pour la photo à partir de laquelle tu traces un parcours, pour lire le code-barres d'un aliment, et pour la photo d'un repas que tu ajoutes à ton journal. |
+
+Scegliere dalla libreria non apre nessuna finestra di permesso (il
+selettore di sistema dà all'app solo la foto scelta), quindi
+`photosPermission` non cambia.
+
 ## Le parti
 
 | Parte | Cosa | Dove va |
@@ -870,10 +1031,32 @@ finestre e due mezzi anelli che girano, con le molle di `ui/motion`.
 - `MealCard.tsx`: i cibi in cascata, la figura del pasto. Un tocco leggero
   del telefono quando si aggiunge un cibo.
 
-Da fare prima della «pronta»: la prova al simulatore degli anelli, anche
-con «Riduci movimento», con `NUTRITION_ON` acceso solo in locale (turno
-dal Coordinatore). I colori sono quelli del tema: un colore suo si decide
-davanti alle schermate.
+Prova al simulatore fatta il 2026-11-24 (iPhone 17, `NUTRITION_ON` acceso
+solo in locale): anelli, numeri, barre e settimana si vedono bene, anche
+con «Riduci movimento». Schermate in `out/TASK-489/shots/`.
+
+**I colori (scelta dell'utente del 2026-11-26, davanti alle schermate:
+«Voglio un colore», poi «A: rosso e verde» fra tre proposte)**: le
+consumate in rosso, il colore che le calorie hanno già in tutta l'app
+(`color.energy`); le mangiate in verde, un colore nuovo del tema,
+`color.food`. Gli stessi due colori negli anelli del giorno, nelle
+colonnine della settimana, negli anelli piccoli dell'invito (parte I) e
+nell'esempio dell'ingresso (parte J); le barre di proteine, carboidrati e
+grassi restano neutre. Il colore non è mai il solo segno: accanto a ogni
+anello restano etichetta e numero, con un pallino del suo colore.
+
+- `theme/tokens.ts`: `food`, solo aggiunte (file condiviso, concordato
+  col Coordinatore). I toni li ha scelti l'agente su delega: scuro
+  `#4FD08A` (fino a `#7BE3AA` al passo più chiaro), chiaro
+  `#095428`–`#0F6B35`.
+- `theme/foodContrast.test.ts` (nuovo): a ogni tono e a ogni passo, almeno
+  4,5:1 su `background`, `surface` e `surfaceRaised`, e almeno 3:1 sul
+  binario dell'anello (`border`), per il verde e per il rosso.
+- `theme/palettes.test.ts`: una riga, `food` nella tavolozza attesa.
+
+Visti nel simulatore il 2026-11-26 (iPhone 17), tono scuro e chiaro:
+anelli, pallini e colonnine della settimana; nessun difetto
+(`out/TASK-489/shots/09`–`12`). **In `main` con la #1652 (2026-11-26).**
 
 ### I — L'invito a fine attività (richiesta del 2026-11-24)
 
@@ -882,6 +1065,8 @@ con il tasto per entrare». `NutritionInvite.tsx`, una riga in
 `activities/RunEnd.tsx` e una in `gym/GymEnd.tsx`. Le impostazioni tengono
 quante volte l'invito è stato visto e il «Not now». A fine corsa le kcal
 non si mostrano (quella schermata non le calcola); a fine allenamento sì.
+**In `main` con la #1660 (2026-11-26).** Gli anelli piccoli dell'invito non sono
+stati visti nel simulatore coi colori (sono lo stesso `Ring` del giorno).
 
 ### J — L'ingresso (richiesta del 2026-11-24; decisa, non scritta)
 
@@ -891,8 +1076,38 @@ l'utente». Quattro passi la prima volta: anteprima, regole, domande (perché
 sei qui; hai già un numero; i dati del corpo), punto di partenza. Sul
 numero l'utente ha scelto «MuW», poi «solamente una stima, solo una demo»
 e «è meglio inserire le calorie manualmente»: vedi ADR-0397, precisazione
-5, punto 4. Proposta in `out/TASK-489/PROPOSTA-PARTE-J-INGRESSO.md`. I
-testi non sono ancora scritti. Lista dei file dopo la parte I.
+5, punto 4. Proposta in `out/TASK-489/PROPOSTA-PARTE-J-INGRESSO.md`.
+
+Scritta in locale il 2026-11-24 (ramo `feat/TASK-489-j-welcome`, sopra la
+parte I): schermate e testi nelle cinque lingue approvati dall'utente il
+2026-11-24 (`out/TASK-489/TESTI-PARTE-J.md`), fonti della stima lette e
+citate (`out/TASK-489/FONTI-PARTE-J.md`). Privacy e termini della stima
+sono in `main` con la #1619. **PR #1673, in `main` il 2026-11-26 (37fad30d).** Nella
+rilettura prima della PR: nell'anno in cui si compiono 18 anni la stima
+non dà numeri (l'app conosce solo l'anno di nascita; ADR-0397,
+precisazione 6, punto 7), e il collegamento della stima aspetta mentre il
+giorno solito si sta ancora contando.
+
+**Privacy e termini della stima (testi approvati dall'utente il
+2026-11-26, «Sì, approvo»; `out/TASK-489/TESTI-PRIVACY-TERMINI-PARTE-J.md`)**,
+in una PR sua, nel turno privacy del Coordinatore:
+
+1. privacy, «Nutrition», primo capoverso: resta sul telefono anche il
+   motivo scelto in «What brings you here?»;
+2. privacy, «Nutrition», secondo capoverso: se l'utente la chiede, MuW
+   calcola sul telefono una stima dell'obiettivo di calorie, solo
+   dimostrativa, mai mostrata sotto i 18 anni; «MuW is not made by health
+   professionals»;
+3. termini: sezione nuova «Nutrition» dopo «Safety» (diario e
+   calcolatrice, non un servizio sanitario; stime solo informative; chi
+   deve sentire prima il medico).
+
+File: `apps/mobile/src/about/content/{en,it,de,es,fr}.ts`, i due test
+delle date in `src/about/`, le cinque pagine `site/privacy/**` rigenerate
+con `site/tools/make_privacy.mjs` (un test del sito le vuole uguali
+all'app) e `site/tests/privacy.test.mjs`. Termini e privacy datati 26
+novembre 2026. La copia del sito sul server resta un passo a parte, non
+prima dell'app che porta la stima.
 
 ### K — Il peso (richiesta del 2026-11-24; decisa, non scritta)
 
@@ -906,6 +1121,509 @@ K1 = pesata, grafico, statistiche, obiettivo di peso scritto dall'utente
 precisazione 5, punto 6. Proposta in
 `out/TASK-489/PROPOSTA-PARTE-K-PESO.md`. Il Coordinatore valuta sessioni
 dedicate per J e K.
+
+### K1 — Il peso: la pesata, il grafico, l'obiettivo (codice in `main` il 2026-11-27)
+
+Sessione dedicata, aperta dal Coordinatore. Le scelte sono **dell'utente**
+(2026-11-27, una alla volta, ognuna con la proposta); il come è deciso
+dall'agente su delega. Vedi ADR-0397, precisazione 8. Fonti della soglia
+lette il 2026-11-27: OMS (indicatore «Underweight among adults, BMI <
+18.5») e CDC («Adult BMI Categories»); il calcolatore dell'NHS vale dai 18
+anni.
+
+1. **Schermate** nello stile del restyle (TASK-523, schizzo v4), dopo
+   «Cambio qualcosa» e «prendi lo stesso stile dell'app che stiamo
+   utilizzando nell'altra task»: **«Sì, vanno bene»**. Nel diario la scheda
+   «Time to weigh in» il giorno della pesata e sempre una riga «Weight»
+   sotto la settimana; la pagina del peso (grafico in chili, differenza e
+   percentuale del peso di partenza; settimane, mesi, tutto; sei
+   statistiche; il bilancio delle stesse settimane accanto, senza
+   giudizio); «My goal weight» con l'anello, le tappe e ogni quanto
+   chiedere (1, 2 di partenza, 4 settimane, mai); la scheda delle
+   congratulazioni. Il peso usa il colore del testo: il viola pensato
+   all'inizio era troppo vicino a quello dei carboidrati della parte L2
+   (scelta dell'utente del 2026-11-27, «Colore del testo»; nessun token
+   `weight`).
+2. **L'ultima pesata diventa il peso di «Settings»**, da quel giorno in
+   poi: le calorie già salvate nei post non cambiano; «Recalculate» solo a
+   chi usa la stima di MuW; un peso cambiato a mano in «Settings» è una
+   correzione, non una pesata: **«Sì, così»**.
+3. **Obiettivo e congratulazioni**: obiettivo e tappe solo dai 18 anni (chi
+   li compie nell'anno conta ancora come minorenne) e con altezza e anno di
+   nascita; mai sotto un BMI di 18,5, col minimo mostrato; nessuna
+   congratulazione sul peso sotto la soglia né sotto i 18 anni; le tappe le
+   scrive solo l'utente, tra partenza e obiettivo, uguale per perdere,
+   prendere o mantenere; la costanza a 5, 10, 25, 50 pesate e a 30, 100,
+   365 giorni di diario, per tutti: **«Sì, vanno bene»**.
+4. **La notifica «It's weigh-in day»** in una parte dopo K1, spenta di
+   partenza: **«Sì, dopo»**.
+5. **Testi** (52, nelle cinque lingue, sotto in inglese): **«Sì,
+   approvo»**.
+6. **Privacy e termini** (sotto): **«Sì, approvo»**. PR a parte nel turno
+   privacy del Coordinatore, in `main` prima che K1 esca.
+
+Le pesate, l'obiettivo, le tappe, ogni quanto chiedere e il «Not now» sono
+**dell'account** (`ownedFile`, come il corpo da TASK-507 D), non del
+telefono come il resto di «Nutrition». Il grafico è fatto con le viste e
+`Animated`, senza dipendenze nuove. Leggere e scrivere il peso in Salute
+di Apple resta per una build nativa, fuori da K1. K2 (pubblicare la pesata)
+è un'altra parte.
+
+#### Testi della parte K1 (approvati dall'utente il 2026-11-27, «Sì, approvo»)
+
+`{weight}` è il peso con l'unità dell'app (kg o lb). Restano quelli che
+l'app ha già: «Save», «Not now», «Today», «Weight», «Change», «Delete»,
+«Edit», «Remove», «Done», «Settings», «How we calculate».
+
+- Diario: «Time to weigh in» · «Last time: {date}, {weight}» · «Your first
+  weigh-in starts the chart.» · «Your weight» · «Write a weight between
+  {min} and {max}.» · «Saved. Your weight in Settings is now {weight}.» ·
+  «Recalculate MuW's estimate».
+- Pagina del peso: «{change} in {count} weeks» · «Since your first
+  weigh-in, {date}» · «Of your starting weight, in {count} weeks» ·
+  «Weeks» · «Months» · «All» · «Start» · «Highest» · «Lowest» · «Per week»
+  · «Weigh-ins» · «{count} since {date}» · «Same {count} weeks» · «Balance
+  {kcal} kcal (est.) · Weight {change}» · «One weigh-in so far: the line
+  starts with the next.» · «No weigh-ins yet» · «Add a weigh-in» · «All
+  weigh-ins» · «Delete this weigh-in?» · «Your weight in Settings stays
+  {weight}.»
+- Obiettivo: «My goal weight» · «Set my goal weight» · «{done} of {total}
+  so far» · «My milestones» · «Add a milestone» · «Reached» · «A milestone
+  goes between your starting weight and your goal.» · «To set a goal
+  weight, add your height and year of birth in Settings.» · «MuW has no
+  weight goals for people under 18.» · «Lowest goal for your height:
+  {weight}» · «Below {weight} your weight would be low for your height
+  (body mass index under 18.5). MuW doesn't set goals there.» · «Remove
+  goal» · «Ask me to weigh in» · «Every week» · «Every 2 weeks» · «Every 4
+  weeks» · «Never» · «The card shows in your diary on the day. You can
+  always add a weigh-in yourself.»
+- Congratulazioni: «You reached {weight}» · «A milestone you set
+  yourself.» · «You reached your goal» · «{weight}, the goal you set
+  yourself.» · «{count} weigh-ins» · «{count} days in your diary» · «You
+  kept at it.»
+- «How we calculate», titolo «Weight and your goal»: «The latest weigh-in
+  becomes your weight in Settings: from that day on MuW uses it for your
+  energy at rest and your activities. The percent is the change divided by
+  your starting weight. A goal weight can't be below a body mass index of
+  18.5, the threshold for underweight in adults used by the World Health
+  Organization and the US CDC (pages read on 27 November 2026), and there
+  are no weight goals under 18. MuW is not made by health professionals:
+  this is not medical advice.»
+
+Le altre quattro lingue entrano nelle tabelle dell'app con il codice.
+
+#### Privacy e termini della parte K1 (approvati dall'utente il 2026-11-27)
+
+- Privacy, «Nutrition», primo capoverso: nell'elenco di quello che resta
+  solo sul telefono, dopo le calorie corrette a mano, «your weigh-ins, your
+  goal weight and your milestones».
+- Privacy, «Nutrition», in fondo al secondo capoverso: «Your latest
+  weigh-in also becomes your weight in «Settings». Your weigh-ins, goal
+  weight and milestones belong to the account signed in on the phone:
+  another account on the same phone does not see them, and they are
+  deleted from this phone when you delete the account in the app. Weight
+  goals are never offered to people under 18.» (la cancellazione aggiunta
+  con «Sì, aggiungila»).
+- Termini, «Nutrition», in fondo al secondo capoverso: «MuW does not let
+  you set a goal weight below a body mass index of 18.5, or before you are
+  18: this limit comes from public thresholds and does not tell whether a
+  goal is right for you.»
+- Termini, «Nutrition», terzo capoverso: «… talk to your doctor before
+  counting calories, setting a weight goal or changing what you eat.»
+
+- Privacy, «Nutrition», terzo capoverso, corretto con «Sì, correggila
+  così»: «This data was never on our server, so logging out or deleting
+  your account does not delete it, except your weigh-ins, goal weight and
+  milestones, which are deleted when you delete the account: the rest
+  stays on your phone until you remove it there or uninstall the app.»
+
+Tutto nelle cinque lingue nella PR #1713, in fila nel turno privacy del
+Coordinatore (dopo TASK-466 e TASK-309 B2).
+
+#### Seguiti di K1 (li propone il Coordinatore all'utente)
+
+- `nutrition/NutritionWelcome.tsx`: chi prende la stima di MuW già
+  all'ingresso la salva come numero suo (`targetFromEstimate` falso), e
+  dopo una pesata non vede «Recalculate». Due righe, come in
+  `TargetSheet.tsx`.
+- `nutrition/EstimateBox.tsx`: «Recalculate» apre il foglio dell'obiettivo
+  con la stima chiusa; con una prop di apertura si aprirebbe già sulla
+  stima, un tocco in meno.
+
+### L — Le ricette (richiesta del 2026-11-27; codice in `main` il 2026-12-02: #1678, #1686, #1802, #1848)
+
+«Amplia la sezione cibo […] aggiungi le ricette di alcuni piatti così poi
+facciamo un catalogo di ricette e poi magari future collaborazioni […] una
+frasetta: se sei uno chef contattaci per collaborazioni». Poi, nello
+stesso giorno: «come su Giallo Zafferano […] come fare a farle», «la
+possibilità anche di cambiare la ricetta e calcolare le calorie in base al
+pomodoro inserito», «una frasetta anche per i supermercati», «più
+professionale, con animazioni, più colori […] stile Apple». Vedi ADR-0397,
+precisazione 7.
+
+Le scelte dell'utente (2026-11-27, una alla volta):
+
+1. «Sì, le scrive MuW»: le prime ricette sono di MuW, e le ha rilette lui.
+2. «Sì, questi dodici»: porridge con banana e noci; yogurt greco con
+   frutti di bosco e granola; uova strapazzate su pane integrale; pasta al
+   pomodoro; insalata di riso; pollo con riso e broccoli; salmone con
+   patate e fagiolini; zuppa di lenticchie; frittata di zucchine; cuscus
+   con ceci e verdure; caprese con pane; hummus con pane pita e carote.
+3. «Sì, hello@getmuw.app»: l'indirizzo che apre il tasto «Write to MuW».
+   Prima del merge manda una mail di prova (l'inoltro è stato fatto il
+   2026-11-27, non provato).
+4. «Sì, approvo»: schermate e testi (sopra).
+5. «Sì, vanno bene»: le dodici ricette lette in italiano.
+6. «Sì, stessi colori»: nel diario le barre di proteine, carboidrati e
+   grassi prendono i tre colori degli anelli delle ricette (cambia la
+   scelta della parte H, dove erano neutre).
+
+Cosa fa (L1): terza vista «Recipes»; elenco a schede colorate in tre
+gruppi; scheda con tre anelli (carboidrati, grassi, proteine), le kcal a
+porzione che contano, più e meno per porzioni e grammi, «Add an
+ingredient», i passi, «Cook step by step»; la ricetta cambiata resta sul
+telefono («Changed by you», «Back to MuW's recipe»); «Add to diary» e «Add
+to my plan» scrivono gli ingredienti di una porzione come cibi normali; in
+fondo all'elenco le due frasi per chef e per supermercati e negozi di
+spesa online, con un tasto che apre la posta.
+
+Ricette, altre lingue e conti sono pronti fuori dal repository
+(`out/TASK-489/work/ricette.json`, `ricette-lingue.json`,
+`conti_ricette.py`); il passaggio per chi scrive il codice è
+`out/TASK-489/AVVIO-L.md`. **Il codice va a una sessione dedicata, da
+`main` dopo la parte J.** `theme/tokens.ts`: sì del Coordinatore ai colori
+nuovi (solo aggiunte, un test di contrasto per ognuno), dopo #1562 e #1621
+di TASK-469.
+
+Dopo, non in L1: **L2**, condividere una ricetta nel Feed con le foto,
+anche dopo una corsa (richiesta dell'utente, solo registrata: compositore,
+Feed, server, privacy); le ricette dell'utente; le ricette di chef; la
+spesa online con un negozio (idea, niente di promesso nell'app).
+
+### M — Fotografa il cibo (richiesta del 2026-12-02; parte 0, misura M1, server M2 e conti dell'app M3a fatti: tutto spento, nessuna schermata)
+
+«Aggiungiamo anche la funzione Fotografa cibo e calcola le calorie», con
+«fai tu un algoritmo». Vedi ADR-0397, precisazione 10. Un
+algoritmo scritto a mano non riconosce il cibo in una foto: serve un
+modello che vede, e la foto deve uscire dal telefono; detto all'utente
+prima delle scelte.
+
+Le scelte dell'utente (2026-12-02, una alla volta):
+
+1. **«Modello nostro»**: i cibi li riconosce un modello aperto sul server
+   di MuW, come per le parole delle forme (ADR-0012), non un servizio
+   esterno a pagamento. Prima di promettere qualcosa si misura, fuori dal
+   server (parte M1).
+2. **«Tutte e due, in due tempi»**: subito la foto scelta dalla libreria,
+   con un aggiornamento; lo scatto dentro MuW con la prossima build
+   nativa, col testo unico del permesso della fotocamera.
+3. **«Buttata dal server, tenuta sul telefono»**: il server tiene la foto
+   in memoria solo il tempo della lettura (niente disco, niente copie di
+   sicurezza; nei registri ora, durata, numero di cibi, esito). Sul
+   telefono la foto resta accanto al pasto nel diario, finché l'utente
+   non la toglie.
+4. **«Lista da correggere»**: dopo la foto una lista di cibi coi grammi e
+   le calorie calcolate dall'app; ogni riga si cambia o si toglie, se ne
+   aggiungono altre; un cibo che la tabella non ha apre la ricerca con la
+   parola già scritta; niente riconosciuto o server muto: una riga lo
+   dice e si apre la ricerca di sempre. Niente entra nel diario senza
+   «Add to diary».
+5. **«10 al giorno, con l'account»**: dieci foto al giorno per account,
+   una alla volta sul server; «Add from a photo» chiede l'accesso (il
+   diario a mano resta senza account). Il numero si ritocca dopo la
+   misura senza richiederlo, se resta fra 5 e 20.
+6. **«Sì, approvo»**: schermate e testi (sopra, «Testi della parte M»).
+
+**Cosa fa il modello e cosa fa l'app** (il paletto «l'AI non produce
+numeri» è precisato, non tolto):
+
+- Il modello dice **quali cibi vede e quanti grammi stima**, al massimo
+  otto righe, con parole semplici in inglese («cooked pasta», «tomato
+  sauce»). Non dice calorie, non giudica il piatto, non consiglia.
+- Il server tiene della risposta solo nome e grammi; i grammi fuori da
+  1–1500 e tutto il resto si scartano.
+- **L'app** abbina ogni nome a un cibo della tabella con la ricerca che ha
+  già (`searchFoods`), e **calcola le calorie** coi conti del diario
+  (`intake.ts`). Un nome senza cibo diventa la riga «is not in the list».
+- **L'utente conferma sempre.** Nel diario entrano cibi normali, con una
+  porzione ciascuno, come quelli cercati a mano.
+- La tabella ha 314 cibi semplici: un piatto composto (lasagne, pizza) va
+  detto per ingredienti, e la domanda al modello lo chiede. Quanto ci
+  riesce lo dice la misura.
+
+**Com'è fatta** (decisa dall'agente su delega dell'utente):
+
+- App: la foto scelta è ridotta a 1024 px sul lato lungo e riscritta in
+  JPEG (`expo-image-manipulator`, che c'è già): pesa meno e perde i dati
+  dello scatto (posizione, ora, telefono). Nessuna dipendenza nuova.
+- API, in due tempi come `/route-jobs` (una lettura può superare i 60 s
+  dopo i quali iOS chiude una richiesta ferma): `POST
+  /me/food-photo-readings` (solo con l'accesso; foto fino a 1 MB) risponde
+  subito con un identificativo; `GET /me/food-photo-readings/{id}` dà
+  `queued`, `reading`, `done` con `items: [{name, grams}]`, o `failed`.
+  Tutto in memoria: la foto si libera appena il modello ha risposto, la
+  lettura dopo che l'app l'ha presa o dopo 10 minuti. Nessuna migrazione.
+- Una lettura alla volta; in fila al massimo cinque, oltre il server dice
+  di riprovare. Il limite del giorno è un conto in memoria per account
+  (giorno UTC), che un riavvio azzera: è un argine, non una contabilità.
+- AI: un provider nuovo accanto a quello delle parole
+  (`shaperoute_ai/food_photo.py`), stessa Ollama, risposta vincolata da
+  uno schema JSON, temperatura 0. Il modello che vede si sceglie con la
+  misura; senza modello configurato l'indirizzo risponde `503
+  ai_unavailable` e l'app mostra «The photo could not be read».
+- Sul telefono la foto ridotta si salva fra i file di «Nutrition» e il
+  pasto di quel giorno ne tiene il nome; togliere la foto o il giorno la
+  cancella. Come il resto del diario non va al server e resta dopo
+  l'uscita dall'account.
+- Due interruttori spenti finché non è tutto pronto: nell'app
+  `FOOD_PHOTO_ON`, sul server il nome del modello.
+
+**Costo e carico sul server** (chiesto dal Coordinatore; stime da
+confermare con la misura, nessun numero è promesso):
+
+- Il server è un Hetzner CX33: x86, 4 vCPU condivise, 8 GB, 10,97 € al
+  mese (`DEPLOY.md`, F.1). Letture del Coordinatore del 2026-12-02: 7751
+  MB in tutto, 3149 usati, **4602 disponibili, nessuno swap**; a riposo
+  l'API 2,25 GB, PostgreSQL 170 MB, processori quasi fermi.
+- **In produzione oggi Ollama non c'è** (girano API, database, copie): le
+  parole fuori tabella rispondono `ai_unavailable`. «Fotografa il cibo»
+  sarebbe la prima AI accesa sul server: il profilo `ai` di
+  `deploy/compose.yaml` e lo scarico del modello sono un passo
+  dell'utente.
+- **Memoria**: dei 4,6 GB liberi il catalogo di TASK-521 (passo 32) ne
+  prenderà circa 0,35, e l'API cresce con le zone grandi. Senza swap un
+  modello che sfora fa cadere l'API o il database. Resta posto per un
+  modello che, caricato, stia **sotto i 3 GB**: la taglia piccola (circa
+  2 miliardi di parametri). Uno da 4 miliardi (4–6 GB caricato) **non ci
+  sta**. Le strade, da scegliere coi numeri della misura: il modello
+  piccolo sul server di oggi, se riconosce abbastanza; la macchina più
+  grande; un servizio esterno; niente.
+- **Tempo per foto**: solo processore, niente scheda grafica. La parola
+  di una forma costa 4–6 s; una foto sono centinaia di pezzi in più da
+  leggere: attesa stimata **fra 30 e 120 s**. Per questo le due
+  richieste e la riga «This can take up to a minute».
+- **Due foto insieme**: la seconda aspetta la prima, quindi il doppio.
+  Mentre il modello legge tiene occupate tutte e quattro le vCPU, **le
+  stesse che disegnano i percorsi**: un percorso chiesto in quel momento
+  rallenta. Di quanto lo dice la misura (un percorso con una foto in
+  lettura).
+- **Il tetto**: 10 foto al giorno per account sono al massimo 10–20
+  minuti di processore al giorno per chi le usa tutte. Con cento persone
+  così il server leggerebbe foto per mezza giornata: il limite e la fila
+  di una sola lettura tengono in piedi i percorsi, non la velocità delle
+  foto.
+- **Costi**: sul server di oggi niente in più. Una macchina più grande:
+  CX43, 8 vCPU e 16 GB, 20,12 € al mese (+9,15 €; `DEPLOY.md`, F.1,
+  prezzi di quando è stato scritto). Un servizio esterno, **non scelto**:
+  meno di un centesimo a foto come ordine di grandezza, risposta in pochi
+  secondi, ma la foto a un'azienda terza, una chiave e un conto con carta.
+
+**La misura (M1)**, fuori dal server e prima di ogni codice dell'app:
+
+- Sul Mac, dove Ollama c'è già con `qwen3:4b`. Serve scaricare uno o due
+  modelli che vedono (2–6 GB l'uno): col sì dell'utente allo scarico e il
+  turno del Coordinatore, perché il Mac si blocca sotto carico.
+- Candidati con licenza aperta, **da verificare sulle pagine di Ollama il
+  giorno della misura** (nomi, licenze e pesi cambiano): la famiglia
+  Qwen che vede (Apache 2.0) nelle taglie da 2 a 4 miliardi di parametri,
+  `moondream` (Apache 2.0, piccolo), `granite3.2-vision` (Apache 2.0,
+  nato per i documenti). Fuori come in ADR-0012: Gemma e Llama (licenze
+  proprie) e i modelli con licenza di sola ricerca.
+- Una ventina di foto di piatti **dell'utente** (o di pubblico dominio,
+  mai prese da siti), fuori dal repository in `out/TASK-489/foto-misura/`,
+  con accanto quello che c'è davvero nel piatto e i grammi pesati dove si
+  può.
+- Si misura: cibo principale giusto, cibi inventati, scarto dei grammi,
+  secondi a foto con 4 processori, memoria. I numeri vanno in `AI.md`.
+- **Le soglie le sceglie l'utente coi numeri davanti** (proposta: cibo
+  principale giusto in almeno 7 foto su 10, non più di 60 s a foto,
+  meno di 3 GB di memoria col modello caricato). Se non regge: macchina
+  più grande, servizio esterno o niente, ed è di nuovo una sua scelta.
+
+**Esito di M1 e scelta dell'utente (2026-12-02; ADR-0397, precisazione
+11)**. La misura è fatta: 24 foto di pubblico dominio (23 piatti e una
+senza cibo), solo processore a 4 thread del Mac, modello già caricato.
+Come si è misurato e cosa non si è misurato sta in `AI.md`, «Le foto del
+cibo».
+
+| Modello | Cibo principale giusto | Secondi a foto | Memoria caricato |
+|---|---|---|---|
+| `qwen3-vl:2b` | 17 su 23 | 92 | 2,2 GB |
+| `moondream:1.8b` | 4 su 23 | 15 | 1,3 GB |
+| `granite3.2-vision:2b` | 15 su 23 | 258 (3 foto) | 3,1 GB |
+| `qwen3-vl:4b` | 21 su 23 | 367 (3 foto) | 3,9 GB |
+
+- **Le soglie proposte non reggono per nessuno**: sotto i 60 s sta solo
+  `moondream`, che non riconosce; il modello che riconosce bene
+  (`qwen3-vl:4b`) non sta nei 3 GB e ci mette sei minuti. I grammi non
+  sono misurati (nessun piatto pesato): a occhio quelli di `qwen3-vl:2b`
+  sono spesso senza senso (1 g, 10 g ripetuti).
+- **Scelta dell'utente coi numeri davanti, parole sue: «Modello nostro,
+  attesa lunga»**: `qwen3-vl:2b` sul server di oggi. Le altre due strade
+  proposte: «Servizio esterno» (la proposta dell'agente: pochi secondi,
+  ma la foto a un'azienda terza, una chiave, privacy e termini da
+  riscrivere) e «Mettere da parte». Gli è stato detto: 2–4 minuti a foto
+  (stima: il server non è misurato), grammi spesso da riscrivere,
+  percorsi più lenti mentre il modello legge.
+- **«E se miglioriamo il server?»** (domanda dell'utente, non un ordine).
+  Risposta data: la CX43 (8 vCPU, 16 GB, 20,12 € al mese) accelera poco,
+  stima 1,5–3 minuti a foto; solo una macchina con scheda grafica porta
+  la lettura a secondi (Hetzner GEX45, letto sul sito il 2026-12-02: 214 €
+  al mese più 209 € una volta, IVA esclusa). Nessuna decisione presa.
+- **Il rischio sul server**: le 4 vCPU del CX33 sono le stesse del motore
+  dei percorsi, e una lettura le tiene occupate tutte per minuti, non per
+  secondi. Dieci foto al giorno di una persona sola sono 20–40 minuti di
+  processore. Senza un freno, poche persone che fotografano rallentano i
+  percorsi di tutti. La memoria regge (2,2 GB caricato su 4,6 liberi,
+  senza swap), ma con poco margine quando l'API cresce.
+- **Limiti proposti** (numeri da fissare col tempo vero del server):
+  una lettura alla volta, come già scritto; la fila scende da 5 a **2**
+  in attesa, e alla terza l'app dice di riprovare più tardi; **una
+  lettura non parte mentre il server sta disegnando un percorso** e
+  aspetta che finisca; un tempo massimo per lettura, oltre il quale
+  risulta fallita; oltre alle 10 foto al giorno per account, un tetto
+  di letture al giorno per tutto il server; da misurare anche il modello
+  con 2 thread su 4, che lascia due vCPU ai percorsi al prezzo di una
+  lettura più lenta.
+- **Una misura vera sul server prima di aprire a tutti**: tre foto col
+  modello acceso in produzione, a 4 e a 2 thread, e un percorso chiesto
+  mentre una foto è in lettura. Vuol dire installare Ollama e il modello
+  in produzione: è un **passo server col sì dell'utente**, scritto dal
+  Coordinatore. Finché non c'è, nessun tempo è promesso e
+  l'interruttore dell'app resta spento.
+- **Non vale più**, da riproporre all'utente dopo quella misura: la riga
+  approvata «This can take up to a minute.» (e le sue traduzioni) e il
+  modo di aspettare. Con minuti di attesa non si resta su una schermata:
+  la lettura deve poter continuare mentre si usa l'app e la lista si
+  ritrova dopo. Sono schermate e testi: una scelta dell'utente, con una
+  prova davanti.
+- **Per il provider** (M2): a `qwen3-vl` va mandato un blocco di pensiero
+  vuoto già scritto, oltre a `think` spento, o non arriva mai alla lista;
+  il modello va tenuto caricato; le righe doppie si uniscono prima di
+  rispondere.
+
+**Esito di M2 (2026-12-02; PR #1872, aggiunta alla precisazione 11)**. Il
+lato server c'è ed è **spento**: nessun modello è configurato, i due
+indirizzi rispondono `503 ai_unavailable`, niente cambia per chi usa
+l'app. Il contratto intero è in `API.md`, «Le foto del cibo»; il provider
+in `AI.md`; i comandi per accendere in `DEPLOY.md`, F.6.
+
+- **L'interruttore del server** è una variabile di `deploy/.env`,
+  `SHAPEROUTE_FOOD_PHOTO_MODEL` (vuota = spento), non il compose: accendere
+  è un passo server, non una PR. Un aggiornamento normale non avvia Ollama
+  e non scarica modelli.
+- **Per l'app (M3)**: `429` vuol dire «finite le foto di oggi» (o «la tua
+  foto è ancora in lettura»), `503` «adesso il server non può», con
+  `Retry-After`. Una lettura finita si ritira entro 10 minuti, e resta
+  solo 60 s dopo il primo ritiro: l'app salva la lista appena la riceve.
+  Non c'è un modo di annullare una lettura: se la schermata d'attesa lo
+  vuole, è da aggiungere (libererebbe il posto di una foto abbandonata).
+- **I freni, provvisori**, tutti in cima a
+  `services/api/shaperoute_api/food_photos.py`: una lettura alla volta, 2
+  in attesa, una foto non finita per account, 10 al giorno per account, 60
+  al giorno per tutto il server, 480 s al massimo per lettura, 300 s
+  d'attesa dietro i percorsi (poi fallisce, senza contare nel giorno), 4
+  thread. Si fissano con M2s.
+- **Limiti noti**: i percorsi a tema non passano dal contatore dei
+  percorsi in calcolo; un percorso chiesto mentre il modello legge parte
+  subito e rallenta; non è verificato che Ollama fermi il calcolo quando
+  l'API smette di aspettare.
+- **Non fatto qui**: la misura sul server (M2s), l'app (M3), privacy e
+  termini (M4), l'accensione (M5).
+
+**Esito di M3a (2026-12-03; PR #1878, aggiunta alla precisazione 11)**. Il
+lato dell'app senza schermate né testi: sei moduli nuovi in
+`apps/mobile/src/nutrition/photo/`, coi test, **spenti**
+(`FOOD_PHOTO_ON = false`: niente è raggiunto da una pagina). Il
+Coordinatore ha diviso M3 in due: M3a conti e contratto, solo file nuovi;
+M3b schermate, agganci e testi, dopo la scelta dell'utente sull'attesa.
+
+- **`foodPhotoApi.ts`**: i due indirizzi di `API.md`, controllati sulla
+  fixture. Un `429` è «finite le foto di oggi» o «la tua foto è ancora in
+  lettura» (lo dice `Retry-After`: fino a 60 s è la seconda); tutto il
+  resto è «adesso non si può». I tipi stanno qui, non in `shared-types`.
+- **`matchFoods.ts`**: dalle parole del modello a un cibo della tabella,
+  per **parole intere** (singolare e plurale), con la cottura come
+  spareggio e il cibo pronto da mangiare quando la cottura non è detta
+  («rice» è il riso cotto, non quello crudo né «Rice cakes»). Un nome
+  senza cibo, o troppo largo per scegliere («cheese», «fish», «meat»,
+  «beans», «nuts», «sauce»), resta senza cibo: sarà la riga «is not in the
+  list». Le calorie le conta l'app (`intake.ts`). Provato sui 55 nomi che
+  `qwen3-vl:2b` ha dato nella misura M1: 45 trovano un cibo della
+  tabella, 10 restano senza (non in tabella o troppo larghi).
+- **`pickFoodPhoto.ts`**: la foto dalla libreria, al massimo 1024 px e
+  riscritta in JPEG senza i dati dello scatto; se supera 1 MB si comprime
+  di più (0,8, poi 0,6, poi 0,4), altrimenti non parte.
+- **`mealPhotos.ts`**: la foto ridotta resta fra i documenti del telefono
+  col nome `nutrition-photo-<giorno>-<pasto>-<ora>.jpg`.
+- **`photoReadings.ts`**: il telefono tiene **una** lettura in corso
+  (`nutrition-photo-reading.json`) col pasto a cui serve, e scrive la
+  lista appena arriva; una lista scritta non si perde per una risposta
+  successiva. Senza risposta aspetta fino a 45 minuti (il massimo che una
+  lettura vive sul server coi freni di oggi è 39), poi è persa.
+- **Per la scelta dell'attesa** (dell'utente, dopo M2s): l'app chiede lo
+  stato solo mentre è aperta e il server tiene la lista 10 minuti: chi
+  torna più tardi la perde, e la foto ha contato nel giorno. Senza un modo
+  di annullare, un «Cancel» nell'app non libera il posto in fila. Tre modi
+  proposti (aspettare sulla scheda; continuare a usare MuW con una riga
+  nel pasto; lo stesso più una notifica, che chiede un cambio al server),
+  coi testi in cinque lingue: nota della sessione,
+  `TASK-489-M-attesa-proposta.md`.
+- **Non fatto qui** (M3b): il collegamento in `AddFoodSheet`, la riga e la
+  foto in `DiaryView` e `MealCard`, il nome della foto nel pasto
+  (`diary.ts`), il capoverso di «How we calculate», i testi; chi chiede lo
+  stato al server e ogni quanto (`FOOD_PHOTO_POLL_MS`, 5 s) si aggancia lì.
+
+**Le parti**, una PR per parte, ognuna con la lista dei file al
+Coordinatore prima di partire:
+
+| Parte | Cosa | Dove va |
+|---|---|---|
+| M0 | Questa: le scelte, i testi, la precisazione | documenti |
+| M1 | **Fatta il 2026-12-02** (#1864): la misura sul Mac, i numeri in `AI.md`, la scelta dell'utente «Modello nostro, attesa lunga» | script nuovo, niente server |
+| M2 | **Fatta il 2026-12-02** (#1872): il provider e i due indirizzi dell'API, spenti senza modello | `services/ai`, `services/api`, solo file nuovi più il montaggio |
+| M2s | Ollama e `qwen3-vl:2b` in produzione, tre foto e un percorso insieme: il tempo vero, prima di promettere qualcosa | **passo server col sì dell'utente**, scritto dal Coordinatore |
+| M3a | **Fatta il 2026-12-03** (#1878): contratto, abbinamento dei cibi, foto ridotta, foto del pasto e lettura in corso sul telefono, senza schermate, spenta (`FOOD_PHOTO_ON`) | app, solo file nuovi in `nutrition/photo/` |
+| M3b | Le schermate: «Add from a photo» dalla libreria, la lista da correggere, la foto nel diario; prima il testo e il modo d'attesa nuovi, approvati dall'utente dopo M2s | app; foto dal simulatore all'utente |
+| M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
+| M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |
+| M6 | «Take a photo» e il testo del permesso della fotocamera | **build nativa**, insieme a G2 |
+
+**File (proposta mandata al Coordinatore; nessun codice prima del suo
+via)**. Nuovi, coi test: `services/ai/shaperoute_ai/food_photo.py`,
+`services/ai/tests/measure_food_photos.py`,
+`services/api/shaperoute_api/food_photos.py`; nell'app la cartella
+`nutrition/photo/` (`foodPhotoOn.ts`, `pickFoodPhoto.ts`,
+`foodPhotoApi.ts`, `matchFoods.ts`, `mealPhotos.ts`, `FoodPhotoStep.tsx`,
+`FoodPhotoResult.tsx`, `MealPhoto.tsx`). Esistenti:
+`services/api/shaperoute_api/app.py` (montare gli indirizzi),
+`deploy/compose.yaml` (il nome del modello), `nutrition/AddFoodSheet.tsx`
+(il collegamento; oggi è della parte L), `nutrition/MealCard.tsx` e
+`diary.ts` (la foto accanto al pasto), `nutrition/HowWeCalculate.tsx`,
+`i18n/{de,es,fr,it}.ts`, `about/content/{en,it,de,es,fr}.ts`,
+`site/privacy/**`, `docs/API.md`, `docs/AI.md`, `docs/DEPLOY.md`; con la
+nativa `app.json` e `locales/*.json`. `schemas.py` non si tocca (sta in
+`engine.zip`): i tipi nuovi stanno nel file nuovo. **M2 ha toccato**
+(lista approvata dal Coordinatore il 2026-12-02): i due file nuovi del
+server coi loro test, la fixture
+`packages/shared-types/fixtures/food-photo-reading.json`, `app.py`,
+`deploy/compose.yaml`, `.env.example`, `API.md`, `AI.md`, `DEPLOY.md`.
+
+**Negozi**: una foto letta e non conservata per Apple e per Google non è
+un dato «raccolto»; il conto delle foto del giorno è legato all'account.
+Etichette dell'App Store e sicurezza dei dati di Play da ricontrollare
+nelle console all'accensione, col sì dell'utente.
+
+**Limiti noti**: i grammi da una foto sono la stima più larga di tutta
+«Nutrition», e la pagina lo dice; condimenti, olio e ingredienti nascosti
+non si vedono; i piatti composti dipendono da come il modello li scompone;
+sul server di oggi entra solo un modello piccolo, che riconosce meno:
+nella misura `qwen3-vl:2b` trova il cibo principale in tre foto su
+quattro, sbaglia spesso i grammi e a volte vede un altro piatto; la lista
+è una bozza da correggere, e arriva dopo minuti.
+
+Il passaggio per chi fa la misura e il codice è
+`out/TASK-489/AVVIO-M-CODICE.md`.
 
 ### E — Il server
 
@@ -987,6 +1705,22 @@ test: `health/energyReader.ts`, `health/energyModules.ts`,
 Esistenti: `nutrition/activityEnergy.ts`, `useDayEnergy.ts`,
 `EnergySheet.tsx`, `i18n/{de,es,fr,it}.ts` (7 chiavi).
 
+Parte K1 (lista approvata dal Coordinatore il 2026-11-27; codice da
+`main` dopo J, L prima sui file in comune). Nuovi coi test:
+`body/weighIns.ts`, `body/weightGoal.ts`, `body/useWeighIns.ts`,
+`nutrition/WeighInCard.tsx`, `WeightRow.tsx`, `WeightPage.tsx`,
+`WeightChart.tsx`, `WeightGoalSheet.tsx`, `Celebration.tsx`,
+`weightPeriod.ts`, `diaryDays.ts`, più `weightText.ts` e
+`TargetSheet.test.tsx` (detti al Coordinatore). Esistenti:
+`nutrition/DiaryView.tsx`, `HowWeCalculate.tsx`, `TargetSheet.tsx`,
+`nutritionStore.ts`, `useNutrition.ts` (il segno `targetFromEstimate`,
+dopo L in `main`), `account/phoneOwners.ts` (una riga: le pesate dimenticate
+con l'account), `i18n/{de,es,fr,it}.ts`. `theme/tokens.ts` non cambia: il
+peso usa il colore del testo.
+`body/bodyProfile.ts` non cambia (`saveBody` c'è già). Privacy e termini:
+PR a parte su `about/content/**` e `site/privacy/**`, in fila dopo
+TASK-466 e TASK-309 B2.
+
 Le parti dopo toccano anche file esistenti, da chiedere al Coordinatore
 prima di ognuna: B `settings/SportButton.tsx` (montare la tessera),
 `App.tsx` o la pagina che ospita «Nutrition» (a turno), `i18n/{de,es,fr,it}.ts`,
@@ -1020,12 +1754,151 @@ D `profile/ProfileHome.tsx` (una riga); F `about/content/**`,
 - [ ] L'avviso «non forniamo diete» è approvato dall'utente e sempre
       raggiungibile.
 - [ ] Test deterministici verdi per conti, piano, diario e tabella.
-- [ ] `NUTRITION_ON` acceso solo con la build nativa che legge da Salute,
-      dopo il sì dell'utente sulle schermate.
+- [x] `NUTRITION_ON` acceso dopo il sì dell'utente sulle schermate. Dal
+      2026-12-02 senza aspettare la build nativa che legge da Salute
+      (ADR-0397, precisazione 9): #1849 in `main` (fcccf521).
 - [ ] ADR scritto, task file `Done`, «TASK-489 fatto» al Coordinatore.
 
 ## Registro
 
+- **2026-12-03, OTA 30**: pubblicato dal Coordinatore il 2026-12-03 alle
+  02:06Z da 40f537fb, che contiene l'accensione (#1849): production iOS
+  `0922881d-710d-40ce-a8a0-2af2d0904f2a`, Android
+  `5f329606-2f1a-43c2-a3f4-9450bb9ce7e7`, prova
+  `d7cd45bc-80eb-4686-9e00-28ae44e38ea1`. Resta la prova dell'utente sul
+  telefono.
+- **2026-12-02, parte M, M2: il server, spento**: lista dei file al
+  Coordinatore e suo via prima del codice; PR #1872 (provider, due
+  indirizzi, fila e freni in memoria, test col modello finto, `API.md`,
+  `AI.md`, `DEPLOY.md` F.6), armata dal Coordinatore: si unisce con la CI
+  verde.
+  Scelte tecniche in ADR-0397, precisazione 11, «Aggiunta di M2».
+  L'interruttore è `SHAPEROUTE_FOOD_PHOTO_MODEL` in `deploy/.env`.
+  Prossimo: M2s (passo server del Coordinatore col sì dell'utente), poi
+  testo e modo d'attesa all'utente, poi M3 in una sessione nuova.
+- **2026-12-02, parte M, M1: la misura e la scelta**: turno sul Mac dal
+  Coordinatore; quattro modelli aperti che vedono su 24 foto CC0 di
+  Wikimedia Commons (l'utente: «Foto di pubblico dominio»), solo
+  processore. Nessuno regge le soglie proposte; numeri in `AI.md`, PR
+  #1864 (script, test, numeri). L'utente ha scelto **«Modello nostro,
+  attesa lunga»** (ADR-0397, precisazione 11) e ha chiesto se un server
+  migliore sarebbe più veloce: risposta coi prezzi, nessuna decisione.
+  Durante le prove un comando dell'agente ha fermato anche la Ollama del
+  Mac, ripartita da sola; detto al Coordinatore e all'utente. Prossimo:
+  lista dei file di M2 al Coordinatore; il passo server della misura
+  vera lo scrive lui, col sì dell'utente; testo e modo d'attesa nuovi
+  all'utente dopo quella misura.
+- **2026-12-02, accesa**: **#1849 in `main`** (fcccf521), armata dal
+  Coordinatore col sì dell'utente alle foto con l'interruttore acceso
+  («Sì, tutte», detto a lui). `NUTRITION_ON = true`: «Food» è in fondo
+  alla griglia degli sport e nella barra della modalità allenamento, le
+  righe delle attività mostrano le kcal. Senza la lettura da Salute
+  (`HEALTH_ENERGY_ON` resta spento) e senza il lettore di codici.
+  Restano: l'aggiornamento (lo pubblica il Coordinatore, con `main`
+  verde) e la prova dell'utente sul telefono; per la build nativa G2 e
+  C2b; la parte M nella sua sessione; L2 solo registrata.
+- **2026-12-02, parte M («Fotografa il cibo»), parte 0**: lettera dal
+  Coordinatore; sei scelte dell'utente, una alla volta (modello nostro
+  con la misura prima, libreria subito e scatto con la nativa, foto
+  buttata dal server e tenuta sul telefono, lista da correggere, 10 foto
+  al giorno con l'account, schermate e testi); ADR-0397, precisazione
+  10; PR di soli documenti. Trovato leggendo: il server è un
+  CX33 x86 (`DEPLOY.md`), non un CAX21; `profile/pickPhoto.ts` usa già la
+  fotocamera per la foto del profilo con un testo del permesso che parla
+  solo del disegno (detto al Coordinatore, fuori da questa parte).
+  Prossimo: M1, la misura sul Mac, col sì dell'utente allo scarico del
+  modello.
+- **2026-12-02, parte L chiusa: le schermate delle ricette**: ripresa su
+  richiesta dell'utente («continuala»). **PR 3 = #1802** in `main`
+  (241f40b3): vista «Recipes», elenco, scheda, anelli; 24 dei 31 testi,
+  perché il test delle tabelle rifiuta i testi che nessuno mostra. Sulle
+  prime foto l'utente ha risposto «Cambio qualcosa» (figure dei piatti,
+  colori, elenco, scheda); il ridisegno è entrato nella stessa PR (una
+  figura per piatto come quelle dei pasti, tinte più vive in
+  `color.dish`, kcal in grande, copertina centrata che scorre) dopo il
+  suo «Sì, vanno bene» alle foto nuove. **PR 4 = #1848** in `main`
+  (ca062353): ingredienti con − e +, «Changed by you», «Back to MuW's
+  recipe», «Add an ingredient» col suo titolo (prop facoltativa `title`
+  in `AddFoodSheet.tsx`), «Cook step by step», e gli altri sei testi.
+  Mail di prova a `hello@getmuw.app` arrivata («Mail mandata, è arrivata
+  sulla Gmail»). Foto dal simulatore in `out/TASK-489/shots-l3/`,
+  `shots-l3b/` e `shots-on/`. Decisioni dell'agente su delega: le
+  porzioni scelte sulla scheda dicono solo per quanti si legge l'elenco e
+  si salvano quando cambia un ingrediente; «Add to diary» scrive nel
+  giorno di oggi; gli anelli nell'ordine carboidrati, grassi, proteine;
+  un tasto che non si può premere si spegne nella scritta. Restano: L2
+  (condividere una ricetta nel Feed), solo registrata; la riga della
+  privacy su Open Food Facts dice «scan or type» anche se oggi il codice
+  si può solo scrivere, da correggere col lettore (G2) o prima se
+  l'utente vuole.
+- **2026-12-02, accensione: la bozza**: #1849, in bozza finché il
+  Coordinatore non ha il sì dell'utente; l'aggiornamento lo pubblica lui.
+  Dentro, oltre all'interruttore: la tessera «Alimentazione» su una riga
+  (in italiano andava a capo a metà parola) e la riga dell'obiettivo del
+  diario che va a capo invece di uscire dal riquadro, tutte e due viste
+  nel simulatore; i test che dicevano com'era da spenta. La frase su
+  Salute in «How we calculate» resta, per scelta dell'utente
+  («lasciamola»).
+- **2026-12-02, accensione senza la nativa**: l'utente ha chiesto dove
+  fosse la sezione e ha scelto **«Sì, accendi subito»**: «Nutrition» si
+  accende con un aggiornamento, senza la lettura da Salute (C2b) e senza
+  il lettore di codici (G2), che restano per la build nativa (ADR-0397,
+  precisazione 9). Privacy online già a posto. Prima: parte L PR 3 in
+  `main` (#1802), foto dal simulatore con l'interruttore acceso, sì
+  dell'utente al Coordinatore; poi la PR dell'accensione e l'OTA.
+- **2026-11-27, chiusura di H, I e J**: **parte J = #1673 in `main`**
+  (37fad30d, 2026-11-26), armata dal Coordinatore; avvisate le sessioni
+  di K1 e di L. Della parte L sono già in `main` i dati delle ricette
+  (#1678) e i tre colori di proteine, carboidrati e grassi (#1686), che
+  colorano anche le barre del diario. Documenti di chiusura di H–J e
+  parte 0 di L in una PR sola (`docs/UI.md`, ADR-0397 precisazioni 6 e
+  7). Restano: K1 e L nelle loro sessioni, la mail di prova a
+  `hello@getmuw.app` prima della frase per chef e supermercati, L2, la
+  build nativa (G2, C2b) e l'accensione.
+- **2026-11-27, parte K1, codice**: #1679 in `main` (6ab1a99d), unita
+  dal Coordinatore col «sì unisci 1679» dell'utente; spenta con
+  `NUTRITION_ON`. Scelte dell'utente in corsa: il peso nel colore del
+  testo (il viola era troppo vicino a quello dei carboidrati di L2); le
+  pesate si cancellano con l'account (riga in `account/phoneOwners.ts`,
+  sì del Coordinatore) e la privacy lo dice (#1713, terzo capoverso
+  corretto). «Recalculate» solo per chi ha preso la stima di MuW (segno
+  `targetFromEstimate`, dopo L in `main`). Prova al simulatore nel turno
+  del Coordinatore (iPhone 17, Expo Go): pesata, complimento, riga «Weight»,
+  pagina del peso in kg e %, obiettivo vuoto, troppo basso e salvato; un
+  difetto corretto (spazio sopra il grafico), schermate in
+  `out/TASK-489/shots-k1/`, «Sì, vanno bene» dell'utente. Restano: la
+  privacy #1713 al suo turno, i due seguiti sopra, la notifica in una parte
+  dopo, la prova sul telefono all'accensione.
+- **2026-11-27, parte K1, parte 0**: sessione dedicata aperta dal
+  Coordinatore. Sei scelte dell'utente, una alla volta (sezione «K1»);
+  fonti della soglia lette lo stesso giorno; lista dei file approvata dal
+  Coordinatore; ADR-0397, precisazione 8. Codice dopo J in `main`.
+
+- **2026-11-27**: richiesta nuova dell'utente, le ricette (parte L).
+  Parte 0 fatta con lui in sei risposte; schermate, 31 testi nelle cinque
+  lingue e dodici ricette approvati. Il Coordinatore: lettera «L», sì ai
+  colori nuovi in `theme/tokens.ts`, codice dopo J. Passaggio per una
+  sessione dedicata in `out/TASK-489/AVVIO-L.md`. Parte I = #1660, armata
+  col «si unisci» dell'utente.
+- **2026-11-26, sera**: #1563 (C2a) e #1619 (privacy e termini della
+  parte J) in `main`. **Parte H = #1652**, armata dal Coordinatore col
+  «Sì» dell'utente, ferma finché non escono il passo 25 e l'OTA 27.
+  Rosso e verde visti nel simulatore (iPhone 17), tono scuro e chiaro:
+  anelli, puntini e colonne della settimana, più «Calorie balance» nel
+  profilo; nessun difetto (`out/TASK-489/shots/09`–`13`). Non visto
+  l'invito a fine attività coi colori. La decisione sui colori è
+  ADR-0397, precisazione 6; `docs/UI.md` descrive D2, H, I e J. I e J
+  allineate in locale: la I si apre con H in `main`, poi la J.
+- **2026-11-26**: l'utente sceglie i colori degli anelli («rosso e
+  verde»): `color.food` in `theme/tokens.ts`, concordato col Coordinatore,
+  dentro la parte H. Il «Sì, unisci» per C2a (#1563) dato dall'utente al
+  Coordinatore; #1563 riallineata due volte a `main` (conflitto in coda
+  alle tabelle dei testi dopo #1560). Testi di privacy e termini per la
+  stima della parte J approvati dall'utente e aperti come #1619 (armata
+  dal Coordinatore col «Sì, unisci» dell'utente). H, I e J allineate a
+  `main` in locale, non spinte: H si apre quando #1563 è in `main`.
+  G1 è #1552, D2 #1547, la stanza per la barra #1565 (TASK-469), tutte in
+  `main`.
 - **2026-11-24, richieste nuove dell'utente**: D2 (dal profilo), H (la
   pagina animata), I (l'invito a fine attività), J (l'ingresso con le
   domande), K (il peso), le storie di «Longevity» (TASK-513) e la modalità

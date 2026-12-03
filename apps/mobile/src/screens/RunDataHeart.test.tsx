@@ -8,7 +8,8 @@ import { RunCard } from "./RunDashboard";
 /**
  * The heart rate on «Data» too (TASK-424 part C1, the user's choice of
  * 2026-11-08): «Data» has every number of the run, «Map» keeps its three
- * and the heart line under them.
+ * and the heart line under them. Since TASK-528 the heart rate on «Data»
+ * is a tile, shown only with a watch.
  */
 
 jest.mock("expo-speech", () => ({
@@ -40,7 +41,7 @@ test("Data shows the watch's heart rate among its numbers", async () => {
   await render(<RunCard track={emptyTrack()} live onStop={() => {}} />);
   await fireEvent.press(screen.getByRole("tab", { name: "Data" }));
   const numbers = within(screen.getByTestId("data-page")).getByTestId("data-numbers");
-  expect(within(numbers).getByTestId("watch-heart")).toHaveTextContent(/♥ 142 bpm/);
+  expect(within(numbers).getByLabelText("Heart rate: 142 bpm")).toBeOnTheScreen();
 });
 
 test("without a watch Data has no heart line", async () => {
@@ -48,5 +49,5 @@ test("without a watch Data has no heart line", async () => {
   await render(<RunCard track={emptyTrack()} live onStop={() => {}} />);
   await fireEvent.press(screen.getByRole("tab", { name: "Data" }));
   const page = screen.getByTestId("data-page");
-  expect(within(page).queryByTestId("watch-heart")).toBeNull();
+  expect(within(page).queryByTestId("run-tile-heart")).toBeNull();
 });

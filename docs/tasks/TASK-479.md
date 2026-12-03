@@ -4,7 +4,11 @@
 (OTA 20), B2 in `main` (#1368), C in produzione (OTA 22, 2026-11-22),
 A1 in `main` (#1434, 2026-11-23, OTA dal Coordinatore), E1 ed E2 in
 `main` (#1454, #1470, 2026-11-23), E3 in `main` (#1498, 2026-11-23);
-prossima D (D1 #1503)
+D1–D4 in `main` (#1503, #1532, #1540, #1605), B3, D5, D6 e D6b in `main`
+(#1611, #1644, #1651, #1671, 2026-11-26), privacy di D6 e H (#1636, online
+su getmuw.app il 2026-11-27); H1 in `main` (#1692, 2026-11-27), H2 #1701
+armata; passo server dei venti col sì dell'utente; E2b (geoide su
+Android) #1711 «pronta» (2026-11-27). Prossime F e G
 **Fase**: 5 · **Branch**: `docs/TASK-479-paragliding-pro` (parte 0), poi
 `feat/TASK-479-<parte>-<slug>`, una parte alla volta, ognuna da `main`
 **Dipende da**: TASK-305 parti R (in `main`: lo sport «Record only», i
@@ -377,6 +381,14 @@ come scelta del volo; nel codice metri, m/s, gradi):
 | Map | Map a tutto schermo con Vario, GPS altitude e Ground speed in alto | — |
 | Minimal | Vario, GPS altitude, Flight time | — |
 
+**B3 fatta** (#1611, in `main` il 2026-11-26; chiesta dall'utente dopo la
+prova dell'OTA 25: «Sì, fallo»). **Com'è fatta** (deciso dall'agente su
+delega dell'utente): nell'editor un widget si trascina sopra un altro e i
+due si scambiano; la maniglia nell'angolo lo allarga o lo stringe sulla
+griglia (`layoutDrag.ts`, `EditorCell.tsx`). La scritta d'aiuto nuova
+sostituisce «Touch a widget…», approvata in 5 lingue il 2026-11-26 con le
+schermate. In una cella 1×1 la maniglia copre un pezzo del nome.
+
 ### Parte C — Vario sonoro
 
 1. Bip che sale di tono con la salita (es. 600 Hz a 0 m/s → 1600 Hz a
@@ -464,6 +476,51 @@ l'ho provato sul telefono».
    la zona del decollo e tenuto per l'uso offline, con «© OpenStreetMap
    contributors». Il server esce prima dell'app, col sì dell'utente.
 
+**D divisa in sei** (col sì del Coordinatore, 2026-11-23): D1 i file, D2
+la task in volo, D3 la planata, D4 l'export, D5 le boe a mano, D6 gli
+atterraggi di OpenStreetMap; più D6b, la riga che unisce tutti gli
+atterraggi. Testi e schermate di ogni parte approvati dall'utente in
+5 lingue prima della PR (i testi sono nelle tabelle i18n). **Com'è fatta**
+(deciso dall'agente su delega dell'utente):
+
+- **D1** (#1503, 2026-11-23): `.cup`, `.wpt` (CompeGPS, OziExplorer, GEO)
+  e `.xctsk` dal file o dallo share sheet; restano sul telefono.
+- **D2** (#1532, 2026-11-23): percorso più corto sui cilindri (Andoyer su
+  WGS84 o sfera FAI come nel file, sezione aurea fino a < 1 m); lo start
+  è preso a **ogni passaggio del suo bordo dopo l'apertura, in qualunque
+  verso**, come dice la specifica di XCTrack (correzione del 2026-11-23,
+  prima contava il verso); ripartenza; goal a linea o cilindro. Alla boa
+  presa un suono nostro (`turnpoint.wav`, tre note in salita) e la voce
+  (`expo-speech`) con il nome della presa e della successiva. Quattro
+  widget (15, 17, 18, 19) e il preset Competition, aggiunto una volta ai
+  profili già salvati: chi ha già un profilo vede i widget nuovi dopo
+  «Torna al preset».
+- **D3** (#1540, 2026-11-23): L/D (8 di default) e vento scelti dal
+  pilota (il vento di B1 o zero); planata alla boa e atterraggio più
+  vicino (widget 14), sempre come numero («+340 m» / «−120 m»).
+- **D4** (#1605, 2026-11-26): export `.xctsk` e QR `XCTSK:` versione 2 con
+  un codificatore QR nostro in TypeScript, nessuna libreria; i test lo
+  confrontano con tre QR di riferimento fatti da Apple (CIQRCodeGenerator)
+  e la Scansione codici dell'iPhone dell'utente ha letto il QR della task
+  (2026-11-23). Colori del QR nel gruppo `qrCode` di `tokens.ts`.
+- **D5** (#1644, 2026-11-26): pressione lunga sulla mappa di volo (600 ms,
+  12 px di tolleranza, un dito) → foglio «boa qui / atterraggio qui»; boe
+  a mano sul telefono (W01…, L01…, al massimo 50), elencate in «My
+  waypoints» nelle opzioni.
+- **D6** (#1651, 2026-11-26): **nessun estratto nostro**: legge i siti di
+  TASK-493 (`GET /flying-sites`, `kind=landing`, docs/API.md «Flying
+  sites») nel riquadro del primo fix, centro arrotondato a 2 decimali
+  (~1 km), tenuti per l'offline; in volo gli atterraggi sulla mappa e
+  nelle opzioni «Landings from OpenStreetMap: N» con «© OpenStreetMap
+  contributors». La privacy lo dice (#1636). I dati veri ci sono dal passo
+  26b del 2026-11-27: 1740 siti delle Alpi (1096 decolli, 644 atterraggi).
+- **D6b** (#1671, 2026-11-26): «Nearest landing» conta gli atterraggi del
+  file, quelli a mano e quelli di OpenStreetMap; senza nessuno dice «No
+  landings» («Nessun atterraggio»).
+
+Resta di D: la lettura del QR di XCTrack con la fotocamera (modulo nativo,
+dopo la 1.1, scelta 4) e la prova di una task vera in volo.
+
 ### Parte E — Spazi aerei dal file del pilota
 
 1. Parser OpenAir puro (`src/air/openair.ts`): `AC`, `AN`, `AL`, `AH`,
@@ -487,7 +544,8 @@ l'ho provato sul telefono».
 
 **E divisa in tre**, col sì del Coordinatore (2026-11-23): E1 il file,
 E2 gli spazi aerei in volo, E3 il registro dopo il volo e il grafico
-della quota. Il geoide su Android (E2b) aspetta la risposta dell'utente.
+della quota. Il geoide su Android (E2b) col sì dell'utente del
+2026-11-27 («ok vai avanti con la E2b»).
 
 **E1 fatta** (#1454, in `main` il 2026-11-23): il parser
 (`openair.ts`, i punti 1 e 6), il file sul telefono (`airspace.json`, un
@@ -573,6 +631,31 @@ Schermate approvate dall'utente il 2026-11-23 (il grafico con le fasce,
 la riga nella scheda di fine volo, il foglio del registro), al simulatore
 con un volo finto e un file inventato.
 
+**E2b fatta** (#1711, 2026-11-27, «pronta» al Coordinatore). **Com'è
+fatta** (deciso dall'agente su delega dell'utente):
+- Su Android la quota GPS è sull'ellissoide WGS84; durante un volo, solo
+  su Android, alla quota del punto si toglie l'altezza del geoide EGM96
+  (MSL = quota sull'ellissoide − N), nel solo posto dove i punti del volo
+  entrano nella traccia (`useFreeRun.ts`): così numeri del volo, quota
+  massima, limiti MSL e FL degli spazi aerei, grafico e GPX hanno la quota
+  sul mare. iOS e gli altri sport restano come prima. Una quota che non
+  c'è resta «non c'è».
+- La tabella (`air/egm96Grid.ts`, generata): un nodo ogni 1° (181 × 360),
+  in centimetri, int16 in base64, 174 KB di sorgente; interpolata
+  bilineare (`air/geoid.ts`). La fa `tools/egm96_grid.py`, solo libreria
+  standard, dalla griglia EGM96 15' di NGA (pubblico dominio) com'è
+  pubblicata senza modifiche da PROJ (`cdn.proj.org/us_nga_egm96_15.tif`,
+  2,7 MB, sha256 nello script): il sito di NGA non risponde dal Mac. Lo
+  scarico ha avuto il sì dell'utente.
+- **Precisione** contro tutti i nodi 15' di NGA: nelle Alpi al massimo
+  2,4 m (rms 0,65 m); nel mondo 1,9 m in 99 punti su 100, al massimo 14 m
+  sui fronti più ripidi delle grandi catene. Ai sei punti di controllo
+  pubblicati da NGA lo script legge la griglia entro 5 cm, la tabella a 1°
+  entro 0,44 m. Una tabella a 2° (44 KB) dava fino a 8,6 m nelle Alpi:
+  scartata.
+- Resta: la prova su un Android nelle Alpi (quota vicina a quella della
+  carta). Corsa e sci su Android restano sull'ellissoide: fuori da E2b.
+
 ### Parte F — Dopo il volo
 
 1. Export IGC (record H con `HFFTYFRTYPE:MuW` e il commento «not signed»,
@@ -591,6 +674,138 @@ con un volo finto e un file inventato.
 4. Feed: la traccia colorata per vario e i numeri del volo (punteggio XC,
    quota massima, salita migliore); la miniatura 3D solo se la misura di
    A2 dice che si cattura in meno di 2 s.
+
+**Parte 0 di F** (2026-11-27/28; il Coordinatore ha aperto F col «ok vai
+avanti con la F» dell'utente: «niente codice prima del mio via; le PR che
+cambiano schermate possono entrare in `main` prima dell'uscita della 1.2.0
+ed escono con le OTA sulla 1.2.0; G resta ferma»).
+
+Cosa c'è oggi (letto nel codice): un volo salvato torna dal server **senza
+orari né quote** (`ActivityDetail.track` è `LatLon[]`; il server usa
+`altitude_m` dei fix solo per la salita); sul telefono resta solo il volo
+in corso (`current-run.json`). Il post del Feed accetta al massimo tre
+risultati tra `distance`, `time`, `pace` (`PostResult`); la linea la
+disegna il telefono di chi guarda sulla mappa di `feed/feedMapPage.ts`,
+che già ne scatta una foto (2D).
+
+**Scelte dell'utente** (tutte «Sì, così», la proposta):
+1. **Dove e per quali voli**: il telefono tiene una copia completa di ogni
+   volo (orari, posizioni, quote), **solo sul telefono, mai spedita**; una
+   pagina nuova «Analisi del volo» si apre dalla scheda di fine volo e da un
+   volo in «Le mie attività». I voli salvati prima di questa versione hanno
+   solo il punteggio XC, calcolato dalle posizioni, con la riga «Analisi
+   completa per i voli registrati da questa versione o importati da IGC».
+2. **Import IGC**: in «Aggiungi un'attività passata», accanto a GPX, FIT e
+   TCX (TASK-312): il file diventa un volo di parapendio in «Le mie
+   attività», con la copia completa e l'analisi. Il nome del pilota e
+   della vela nel file non si leggono e non si pubblicano. «Apri con MuW»
+   da un'altra app chiede un tocco nativo: alla prossima build nativa.
+   **Supera la parte E di TASK-305** (il punteggio sulla forma non c'è: un
+   volo non ha forma).
+3. **Feed**: la traccia colorata per vario (gli stessi colori `vario` della
+   mappa di volo) e sotto tre numeri: punteggio XC (punti e tipo), quota
+   massima, salita migliore. **Prima il server** (un campo nuovo e
+   facoltativo nel post, col sì dell'utente per il passo server), poi
+   l'app; un'app vecchia vede il post come oggi.
+4. **Punteggio XC**: «XC score» / «Punteggio XC», sempre con la riga
+   «Calcolato sul telefono · non è un punteggio ufficiale». Distanza libera
+   fino a 3 boe ×1,0, triangolo piatto ×1,2, triangolo FAI (lato minimo
+   ≥ 28 %) ×1,4; un triangolo vale se il buco di chiusura è ≤ 20 % del
+   perimetro e il buco si toglie dalla distanza; sotto il 5 % è «chiuso».
+   Si mostra solo il tipo migliore, disegnato sulla mappa (le boe numerate,
+   il buco di chiusura tratteggiato). I coefficienti esatti (anche quello
+   del triangolo chiuso) si controllano sulle regole pubbliche prima del
+   codice e si scrivono qui; il nome della classifica online non compare.
+5. **La pagina «Analisi del volo»**, dall'alto: mappa col replay 3D (A2:
+   cursore del tempo, ×1/×10/×60, pausa) e le termiche segnate con la
+   salita media; grafici quota, vario e velocità col cursore in comune con
+   la mappa; il punteggio XC; «Termiche» (salita media, quota d'ingresso e
+   d'uscita, durata; % del tempo in termica) e «Planate» (efficienza,
+   velocità, distanza); «Stesso decollo» (voli partiti entro 500 m: questo
+   volo, la media e il migliore degli altri per durata, quota massima,
+   salita media, punteggio XC; con meno di 2 altri voli la sezione non
+   c'è); «Esporta IGC · Esporta GPX» (l'IGC con l'avviso 8, già
+   approvato). La «tenda» sotto la traccia **resta per dopo**.
+
+**Testi di F**, approvati dall'utente il 2026-11-28 (en/it «Sì, approvo»,
+poi de/fr/es «Sì, approvo»):
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| Flight analysis | Analisi del volo | Fluganalyse | Analyse du vol | Análisis del vuelo |
+| XC score | Punteggio XC | XC-Wertung | Score XC | Puntuación XC |
+| Calculated on your phone · not an official score | Calcolato sul telefono · non è un punteggio ufficiale | Auf dem Telefon berechnet · keine offizielle Wertung | Calculé sur le téléphone · pas un score officiel | Calculada en el teléfono · no es una puntuación oficial |
+| Free distance | Distanza libera | Freie Strecke | Distance libre | Distancia libre |
+| Flat triangle | Triangolo piatto | Flaches Dreieck | Triangle plat | Triángulo plano |
+| FAI triangle | Triangolo FAI | FAI-Dreieck | Triangle FAI | Triángulo FAI |
+| closed | chiuso | geschlossen | fermé | cerrado |
+| {points} pt | {points} pt | {points} P. | {points} pts | {points} pts |
+| Replay | Replay | Wiedergabe | Rejouer | Reproducir |
+| Altitude · Vario · Speed | Quota · Vario · Velocità | Höhe · Vario · Tempo | Altitude · Vario · Vitesse | Altitud · Vario · Velocidad |
+| Thermals | Termiche | Thermik | Thermiques | Térmicas |
+| {percent} of the time in thermals | {percent} del tempo in termica | {percent} der Zeit in Thermik | {percent} du temps en thermique | {percent} del tiempo en térmica |
+| Average climb | Salita media | Mittleres Steigen | Montée moyenne | Ascenso medio |
+| In · Out | Ingresso · Uscita | Ein · Aus | Entrée · Sortie | Entrada · Salida |
+| Glides | Planate | Gleitflüge | Transitions | Planeos |
+| Glide ratio | Efficienza | Gleitzahl | Finesse | Planeo |
+| Same takeoff | Stesso decollo | Gleicher Startplatz | Même décollage | Mismo despegue |
+| This flight · Average · Best | Questo volo · Media · Migliore | Dieser Flug · Schnitt · Bester | Ce vol · Moyenne · Meilleur | Este vuelo · Media · Mejor |
+| Max altitude | Quota massima | Maximale Höhe | Altitude max | Altitud máxima |
+| Best climb | Salita migliore | Bestes Steigen | Meilleure montée | Mejor ascenso |
+| Export IGC · Export GPX | Esporta IGC · Esporta GPX | IGC exportieren · GPX exportieren | Exporter IGC · Exporter GPX | Exportar IGC · Exportar GPX |
+| Full analysis for flights recorded from this version or imported from IGC | Analisi completa per i voli registrati da questa versione o importati da IGC | Volle Analyse für Flüge ab dieser Version oder aus IGC importiert | Analyse complète pour les vols enregistrés depuis cette version ou importés d'un IGC | Análisis completo para los vuelos grabados desde esta versión o importados de IGC |
+| This IGC file has no track points. | Questo file IGC non ha punti della traccia. | Diese IGC-Datei hat keine Trackpunkte. | Ce fichier IGC n'a aucun point de trace. | Este archivo IGC no tiene puntos de traza. |
+
+**La misura di A2** (miniatura 3D in meno di 2 s; simulatore iPhone 17e,
+Expo Go, rete del Mac, 2026-11-28): la pagina nascosta del Feed
+(`feed/feedMapPage.ts`) col terreno dell'app (×1,3, inclinazione 55°),
+360 × 270, una traccia di 6 km; il tempo va dalla richiesta alla foto
+pronta. Con le tile già in cache il 3D si scatta in **80–330 ms**. In
+posti mai visti ci vuole **1,3–4,2 s** (5 decolli alpini: 3,0 · 4,1 ·
+1,3 · 4,2 · 1,4 s; il primissimo 7,6 s), contro 0,13–0,43 s del 2D negli
+stessi casi: il di più sono le tile del terreno, che il 3D inclinato
+chiede anche lontano. Nel Feed i voli sono quasi sempre di altri e in
+posti mai visti, e un telefono in rete mobile è più lento del Mac:
+**la miniatura 3D non sta sotto i 2 s, quindi il Feed resta 2D** con la
+traccia colorata per vario (deciso dall'agente su delega dell'utente,
+dalla regola della parte F). Il 3D resta nella pagina «Analisi del volo»,
+sul volo del pilota. Dati: `out/TASK-479/a2-misura.txt` del worktree
+della parte 0.
+
+**Le PR di F** (lista dei file approvata dal Coordinatore il 2026-11-28,
+una PR alla volta, ognuna «#NNNN pronta <sha>»; schermate e testi con le
+foto all'utente prima):
+- **F1**: copia dei voli sul telefono, export IGC/GPX, import IGC
+  (`air/FlightFinishCard.tsx`, `imports/{fileTrack,importFile,
+  pickActivityFile}.ts`, i18n, `docs/IMPORTAZIONI.md`, `docs/GPX.md`;
+  il resto file nuovi in `src/air/` e `src/imports/igc.ts`);
+- **F2**: punteggio XC e disegno (solo file nuovi);
+- **F3**: pagina «Analisi del volo» con replay 3D e grafici (A2), dalla
+  scheda di fine volo e da `activities/ActivityCard.tsx`;
+- **F4a**: il server (campo facoltativo del post, `activities.py`;
+  `shared-types` a turno dal Coordinatore); la frase della privacy, se
+  serve (quote e vario nel post pubblico), è una PR a sé in coda;
+- **F4b**: il Feed nell'app, solo dopo F4a sul server (passo del
+  Coordinatore, sì dell'utente) e la privacy online.
+
+**Esito di F4** (2026-12-02, F completa nel codice; resta l'OTA sulla
+1.2.0 e la prova sul telefono):
+- **F4a** #1811 (server, `activities.py`, `drawings.py`, shared-types
+  `postFlight.ts` e tre fixture) sul server col passo 31 (225cd916);
+  privacy #1815 online («Privacy» del 2 dicembre 2026, frase approvata
+  dall'utente in 5 lingue).
+- **F4b-1** #1842 (Feed): linea nei colori del vario, un punto per ogni
+  termica, i numeri in riquadri come distanza e tempo, la riga del
+  punteggio XC; foto all'utente e sue scelte del 2026-12-02 dopo le prime
+  foto: «Termiche più visibili», «Numeri in riquadri», Commento e
+  Condividi come in ogni post (c'erano già). Nessun testo nuovo.
+- **F4b-2** #1854 (invio): `postRequestOf` aggiunge `flight_numbers` a un
+  volo salvato che ha la sua copia su questo telefono; `SharePost.tsx`
+  non è cambiato.
+- Deciso dall'agente su delega dell'utente: il `vario` nel post (al più
+  120 valori a passi di distanza) e il campo nelle liste di post
+  (`drawings.py`), lista approvata dal Coordinatore; vedi la nota F4
+  dell'aggiunta F di ADR-0388.
 
 ### Parte G — Live
 
@@ -619,6 +834,44 @@ dell'app e della pagina**, ognuno col sì dell'utente.
 5. Il meteo, come ogni servizio esterno nuovo, va nella privacy (app e
    sito) e passa dall'utente prima della produzione (Coordinatore,
    2026-11-21).
+
+**Misure prima del codice** (sul Mac, corsa del 2026-11-26 00 UTC):
+ICON-D2 sono ~380 MB scaricati per corsa (392 file bz2, griglia
+1215 × 746, 9999 dove il livello è sotto il terreno); ECMWF 0,25° sono
+4,8 MB a passo con le richieste a intervalli di byte guidate dal `.index`
+(~200 MB per corsa fino a 120 h). La lettura con eccodes 2.50 costa
+centesimi di secondo a file. Il server Hetzner aveva 49 GB liberi su 75.
+
+**H1 fatta** (#1692, in `main` il 2026-11-27). **Com'è fatta** (deciso
+dall'agente su delega dell'utente):
+- Un job nel pacchetto dell'API (`python -m shaperoute_api.winds.job
+  icon-d2|ecmwf`): ICON-D2 ritagliato sulle Alpi (43,5–48,5 N,
+  4,5–17,5 E, 0,02°, ore 0–48), ECMWF su Europa e USA (0,25°, ogni 3 h
+  fino a 120 h); u/v a 850, 700, 600, 500 hPa. Otto download alla volta:
+  ~6 minuti per modello. Si tiene solo la griglia compressa (~18 MB ICON
+  + ~4 MB ECMWF per corsa), i file grezzi no.
+- `GET /winds` risponde per un punto arrotondato a ~1 km con il modello
+  più fine e fresco che lo copre, solo numeri dall'ora in corso; senza
+  corsa, 503.
+- Dipendenza nuova `eccodes` (wheel con la libreria, linux aarch64 e
+  macOS, nessun apt-get), approvata dall'utente il 2026-11-26.
+- Sul server (Coordinatore, col sì dell'utente del 2026-11-27):
+  `SHAPEROUTE_WINDS_DIR=/app/data/cache/winds` e un cron ogni 6 ore di
+  `docker compose exec -T api python -m shaperoute_api.winds.job icon-d2`
+  e `… ecmwf`.
+
+**H2** (#1701, armata il 2026-11-27 col «Sì, unisci» dell'utente):
+- La scheda «Wind aloft» in «Pronto al decollo» con il fix GPS: 6 ore per
+  4 livelli, km/h o mph, una freccia girata da dove viene il vento,
+  «{source} · run of {time}»; senza corsa «Wind aloft not available». Il
+  vento si tiene in `winds.json` e si richiede oltre 5 km o 3 ore.
+- Sulla mappa di volo la freccia e la velocità del livello più vicino
+  alla quota, **accanto al pilota** (64 px a sinistra, 44 sotto) e solo
+  entro 20 km dal posto del vento: al decollo stava fuori dalla mappa.
+- Testi in 5 lingue e schermate approvati dall'utente il 2026-11-26; la
+  frase della privacy sul vento è in `main` (#1636) e online.
+
+Resta di H: il passo server, l'OTA e la prova del vento sul telefono.
 
 ## Gli avvisi (approvati dall'utente il 2026-11-21)
 

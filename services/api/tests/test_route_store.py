@@ -7,17 +7,22 @@ import os
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
 from route_engine.directions import Direction
 from route_engine.models import Landmark, RouteRequest, RouteResult, SwimTurn
 
+from shaperoute_api import route_store
 from shaperoute_api.images import ImageRequest
 from shaperoute_api.route_store import (
     CENTRES_FILE,
     KEEP_S,
+    PEN_LETTERS,
+    PEN_LETTERS_3,
     WATER_FOLDER,
     RouteStore,
     cell,
     engine_fingerprint,
+    kept_engine,
 )
 
 ROVERETO = (45.8906, 11.0401)
@@ -117,6 +122,99 @@ def test_another_request_is_another_route(tmp_path: Path) -> None:
     found = kept.get(word)
     assert found is not None and found.word == "CIAO"
     assert len(kept) == 2
+
+
+@pytest.mark.parametrize(
+    ("word", "pen_up", "style", "mark"),
+    [
+        ("CIAO", True, "round", PEN_LETTERS),  # the A
+        ("QUI", True, "round", PEN_LETTERS),  # the Q
+        ("CIAO", False, "round", ""),  # the closed word draws as before
+        ("SOLE", True, "round", ""),
+        ("RUN", True, "round", PEN_LETTERS_3),  # the R (TASK-532)
+        ("BLU", True, "round", PEN_LETTERS_3),  # the B
+        ("DUE", True, "round", PEN_LETTERS_3),  # the D
+        ("AMORE", True, "round", PEN_LETTERS_3),  # its A, and its R too
+        ("CIAO", True, "block", PEN_LETTERS_3),  # the block A and O
+        ("SOLE", True, "block", PEN_LETTERS_3),  # the block O
+        ("VINCI", True, "block", ""),
+    ],
+)
+def test_a_word_with_a_pen_letter_is_kept_apart(
+    word: str, pen_up: bool, style: str, mark: str
+) -> None:
+    # TASK-522 (ADR-0418): with the pen up the A has its apex, the Q its
+    # ring; their routes are the only ones drawn otherwise. TASK-532
+    # (ADR-0427): so are those of the round R, B, D and of the block A, B,
+    # D, O, Q, R, under a mark of their own.
+    request = RouteRequest(
+        start=ROVERETO, word=word, distance_m=15000, pen_up=pen_up, style=style
+    )
+    assert kept_engine(request, "engine-a") == "engine-a" + mark
+    assert kept_engine(HEART, "engine-a") == "engine-a"
+    # The rows of route_archive hold at most 16 letters (0026_drawn_routes).
+    for longest in (PEN_LETTERS, PEN_LETTERS_3):
+        assert len(engine_fingerprint() + longest) <= 16
+
+
+def test_a_closed_word_never_takes_the_pen_letters_mark() -> None:
+    # The closed word draws `out` and `back` as before (TASK-522): its routes
+    # kept stay, whatever its letters and style; a shape in pieces with the
+    # pen up has no letters at all.
+    for word in ("CIAO", "AMORE", "QUA", "VAI"):
+        for style in ("round", "block"):
+            closed = RouteRequest(
+                start=ROVERETO, word=word, distance_m=15000, style=style
+            )
+            assert kept_engine(closed, "engine-a") == "engine-a"
+    pieces = RouteRequest(
+        start=ROVERETO, shape="dog_head", distance_m=5000, pen_up=True
+    )
+    assert kept_engine(pieces, "engine-a") == "engine-a"
+
+
+def test_a_pen_up_a_kept_before_is_drawn_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    vai = RouteRequest(start=ROVERETO, word="VAI", distance_m=15000, pen_up=True)
+    sole = replace(vai, word="SOLE")
+    drawn = replace(RESULT, shape=None, word="VAI", alternatives=[], walks=[(1, 2)])
+    with monkeypatch.context() as before:  # as the store kept them until now
+        before.setattr(route_store, "kept_engine", lambda _request, engine: engine)
+        kept = store(tmp_path)
+        kept.learn([ROVERETO])
+        assert kept.put(vai, drawn) and kept.put(sole, replace(drawn, word="SOLE"))
+        assert kept.get(vai) is not None
+    kept = store(tmp_path)
+    assert kept.get(vai) is None  # without its apex: drawn again
+    assert kept.get(sole) is not None  # no A, no Q: the same route
+    assert kept.put(vai, drawn) and kept.get(vai) == drawn
+
+
+def test_a_pen_up_r_kept_before_is_drawn_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # TASK-532: «AMORE» was kept under PEN_LETTERS for its A, with the R of
+    # before; «RUN» under no mark at all. «VAI» has no letter that changes.
+    amore = RouteRequest(start=ROVERETO, word="AMORE", distance_m=15000, pen_up=True)
+    run, vai = replace(amore, word="RUN"), replace(amore, word="VAI")
+    drawn = replace(RESULT, shape=None, word="AMORE", alternatives=[], walks=[(1, 2)])
+
+    def as_task_522(request: RouteRequest, engine: str) -> str:
+        return engine + PEN_LETTERS if set(request.word or "") & set("AQ") else engine
+
+    with monkeypatch.context() as before:  # as the store kept them until now
+        before.setattr(route_store, "kept_engine", as_task_522)
+        kept = store(tmp_path)
+        kept.learn([ROVERETO])
+        assert kept.put(amore, drawn)
+        assert kept.put(run, replace(drawn, word="RUN"))
+        assert kept.put(vai, replace(drawn, word="VAI"))
+        assert kept.get(amore) is not None and kept.get(run) is not None
+    kept = store(tmp_path)
+    assert kept.get(amore) is None and kept.get(run) is None  # drawn again
+    assert kept.get(vai) is not None  # the A of TASK-522: the same route
+    assert kept.put(amore, drawn) and kept.get(amore) == drawn
 
 
 def test_a_bike_route_is_kept_apart_from_the_run(tmp_path: Path) -> None:

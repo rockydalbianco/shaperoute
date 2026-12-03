@@ -16,8 +16,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { useGlassSheet } from "../ui/SheetGlass";
 import { SheetModal } from "../ui/SheetModal";
-import { useSheetFace } from "../ui/sheetFace";
 import { Tap } from "../ui/Tap";
 import { sharePostLink } from "./postLink";
 
@@ -50,6 +50,10 @@ type Props = {
    * to the phone's own sheet. None on a post that is not for everyone, or
    * whose owner turned «Links to my posts» off. */
   link?: string | null;
+  /** «Photo with track» (TASK-525, ADR-0422): who ran it and its run, made
+   * when touched (`trackPhotoOf`). None on a post without a line, or on
+   * another's whose owner turned «Photos of my activities» off. */
+  trackPhoto?: { username: string; run: () => PostRun } | null;
   onClose: () => void;
 };
 
@@ -61,17 +65,26 @@ type Props = {
  * too: nothing is left open underneath. «Share link» (part E) hands the
  * post's link to the phone's own sheet, and the sheet closes after it.
  */
-export function PostShareSheet({ visible, post, poster, link, onClose }: Props) {
+export function PostShareSheet({
+  visible,
+  post,
+  poster,
+  link,
+  trackPhoto,
+  onClose,
+}: Props) {
   const insets = useSafeAreaInsets();
   // The sheet in the glass look (TASK-469 A7a).
-  const glassSheet = useSheetFace();
+  const [glassSheet, glassBack] = useGlassSheet();
   const sendable = usePostSendable();
   const [sending, setSending] = useState(false);
   const [run, setRun] = useState<PostRun | null>(null);
+  const [photoRun, setPhotoRun] = useState<PostRun | null>(null);
 
   function closeAll() {
     setSending(false);
     setRun(null);
+    setPhotoRun(null);
     onClose();
   }
 
@@ -87,6 +100,7 @@ export function PostShareSheet({ visible, post, poster, link, onClose }: Props) 
       <View
         style={[styles.sheet, glassSheet, { paddingBottom: insets.bottom + space.sm }]}
       >
+        {glassBack}
         {sendable && (
           <Choice label={t("Send to a friend")} onPress={() => setSending(true)} />
         )}
@@ -99,10 +113,26 @@ export function PostShareSheet({ visible, post, poster, link, onClose }: Props) 
         {poster !== undefined && (
           <Choice label={t("Poster and video")} onPress={() => setRun(poster())} />
         )}
+        {trackPhoto != null && (
+          <Choice
+            label={t("Photo with track")}
+            onPress={() => setPhotoRun(trackPhoto.run())}
+          />
+        )}
         <Choice label={t("Cancel")} onPress={closeAll} />
       </View>
       {sending && <SendToFriend post={post} onClose={closeAll} />}
       {run !== null && <SharePost run={run} onClose={closeAll} />}
+      {/* The share editor on «Photo» (TASK-529 part B4); on another's post
+          only the photo and the sticker, with the owner's name. */}
+      {photoRun !== null && trackPhoto != null && (
+        <SharePost
+          run={photoRun}
+          first="photo"
+          {...(poster === undefined ? { owner: trackPhoto.username } : {})}
+          onClose={closeAll}
+        />
+      )}
     </SheetModal>
   );
 }

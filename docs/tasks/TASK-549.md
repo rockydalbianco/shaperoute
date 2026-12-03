@@ -178,13 +178,14 @@ fonte libera.
     stazione l'icona si toglie senza una versione nuova dell'app; un
     interruttore generale le spegne tutte (se Apple le contesta);
   - il passo sul server che le scarica è dell'utente, col suo sì.
-- 2026-12-03, domanda 3: «Sì, queste tre». Nella prima versione della
-  scheda della stazione: la tua storia qui, «quanto ne hai sciata» (piste
-  e impianti fatti sul totale, con quelli che mancano), meteo e neve
-  prevista a 7 giorni. In una seconda versione: la mappa di piste e
-  impianti con quelli già fatti, la classifica della stagione fra chi
-  segui e i suggerimenti della stagione (confronto con la scorsa,
-  traguardi, cartolina).
+- 2026-12-03, domanda 3: prima «Sì, queste tre», subito corretta in
+  **«tutte e 5»**. Nella prima versione della scheda della stazione
+  entrano tutti e cinque gli ampliamenti: la tua storia qui, «quanto ne
+  hai sciata» (piste e impianti fatti sul totale, con quelli che mancano),
+  la mappa di piste e impianti con quelli già fatti, meteo e neve prevista
+  a 7 giorni, la classifica della stagione fra chi segui. I suggerimenti
+  della stagione (confronto con la scorsa, traguardi, cartolina) restano
+  per una seconda versione.
 
 ## Le parti
 
@@ -221,3 +222,4 @@ PR aperta li tocca.
   alla giornata: sezione 6 della proposta, domanda 7.
 - 2026-12-03: domanda 2 «Icone dai siti»; chiesta la domanda 3.
 - 2026-12-03: domanda 3 «Sì, queste tre»; chiesta la domanda 7.
+- 2026-12-03: domanda 3 corretta dall'utente in «tutte e 5».

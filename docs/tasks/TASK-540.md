@@ -212,3 +212,11 @@ Nessun codice prima che fork 3 approvi la lista dei file.
 - 2026-12-04 — fork 3: icona del gruppo = parte server qui (S); `gym/`
   libero salvo 489 e 511. Lista dei file scritta sopra e mandata a fork 3:
   si aspetta il suo via.
+- 2026-12-04 — via di fork 3 su A e S. **A** = #1921 (`BackButton`,
+  `CloseButton`, icone chevron-left/play/pause, stretching sotto la barra
+  di stato con `StretchModal` + `SafeTop`; il mock della safe area anche in
+  `StretchHome*.test.tsx` e `CategoryPageVideo.test.tsx`, nuovo
+  `StretchPageInset.test.tsx`). **S** = #1923 (`sports` nel gruppo della
+  chat; dopo il merge un passo sul server, lo chiede fork 3). B1/B3 dopo
+  #1916: ricontrollare `BodyPage`, `HeartZonesPage`, `SportMenu`;
+  `yoga/PracticePage` lo conferma fork 3 a B2.

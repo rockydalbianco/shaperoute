@@ -1,3 +1,4 @@
+import { DRAWING_MAX_PHOTOS } from "@shaperoute/shared-types";
 import * as Sharing from "expo-sharing";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
@@ -17,6 +18,7 @@ import {
 } from "react-native-safe-area-context";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { postLabel, PostSheet } from "../activities/ActivityPost";
 import { useMessagesDoor } from "../messages/messagesDoor";
 import { isTrackless } from "../activities/snow";
 import { GymSharePicture } from "../gym/GymSharePicture";
@@ -24,7 +26,9 @@ import { PoolSharePicture } from "../pool/PoolSharePicture";
 import { isPoolLine } from "../pool/PoolTile";
 import { t } from "../i18n";
 import type { ImageSource } from "../route/pickImage";
+import { useDrawingsDoor } from "../social/drawingsDoor";
 import { pickDrawingPhoto } from "../social/pickDrawingPhoto";
+import { waitingText } from "../social/PublicParts";
 import {
   color,
   fontSize,
@@ -62,6 +66,7 @@ import {
 } from "./postRun";
 import { FIRST_STYLE, type PostStyle, type PostThickness } from "./postStyle";
 import { RunVideo } from "./RunVideo";
+import { postPictureToFeed } from "./postToFeed";
 import { pictureProblem, sharePicture } from "./sharePicture";
 import {
   addSticker,
@@ -125,10 +130,12 @@ function useOwnName(): string | null {
  * thickness and numbers and «Change photo», the line moved and sized on the
  * photo with the fingers; on «Sticker» the same without a photo (part B2).
  * At the bottom one yellow «Share», the phone's sheet (Instagram, Save
- * Image, Copy: the user's choice, no other button); under the tools,
- * Strava. The photo stays on the phone: shrunk to 1080 px as a post's,
- * drawn here, made a PNG; nothing of it, nor of the sticker, goes to the
- * server. Once a poster or a video is shared, it goes to the API with its saved run
+ * Image, Copy: the user's choice); under the tools, Strava. The photo
+ * stays on the phone: shrunk to 1080 px as a post's, drawn here, made a
+ * PNG; nothing of it, nor of the sticker, goes to the server, unless the
+ * runner taps «Post to Feed» (TASK-546 part B, ADR-0431): beside «Share»
+ * on one's own saved run, for the poster and the photo, it makes the
+ * picture a photo of the run's post, the first (postToFeed.ts). Once a poster or a video is shared, it goes to the API with its saved run
  * (TASK-258), and opens as it was the next time: its numbers and emoji,
  * not its colours. A workout at the gym and a swim in a pool share their
  * tile alone (TASK-385 part D, TASK-400 part C): no formats nor tools.
@@ -191,6 +198,13 @@ function SharePage({ run, onClose, owner, first }: Props) {
   const [panel, setPanel] = useState<ShareTool | null>(null);
   const [sharing, setSharing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // «Post to Feed» (TASK-546 part B): the picture on its way to the run's
+  // post, what came of it, and the form of the post when the run is one
+  // nobody else sees yet.
+  const drawings = useDrawingsDoor();
+  const [posting, setPosting] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
   // The photo and the sticker (TASK-525, inside since part B2): the
   // runner's photo, once drawn, and the line as the tools set it.
   const [photo, setPhoto] = useState<string | null>(null);
@@ -250,6 +264,7 @@ function SharePage({ run, onClose, owner, first }: Props) {
 
   function chooseFormat(next: ShareFormat) {
     setProblem(null);
+    setNote(null);
     setFormat(next);
     setPanel(null);
   }
@@ -303,6 +318,43 @@ function SharePage({ run, onClose, owner, first }: Props) {
     }
   }
 
+  /** The picture as it is now, a photo of the run's post in the Feed
+   * (TASK-546 part B): sent while others see the run; else the form of
+   * the post opens, for the runner to say who sees it. */
+  async function postToFeed() {
+    if (run.key === null) {
+      return;
+    }
+    setProblem(null);
+    setNote(null);
+    setPosting(true);
+    const outcome = await postPictureToFeed(post, run.key, drawings);
+    setPosting(false);
+    switch (outcome.kind) {
+      case "added":
+        if (!outcome.seen) {
+          setChoosing(true);
+        } else {
+          setNote(
+            outcome.waiting
+              ? waitingText(outcome.visibility)
+              : t("Added to your post."),
+          );
+        }
+        break;
+      case "full":
+        setProblem(
+          t("Your post has {count} photos already. Remove one first.", {
+            count: DRAWING_MAX_PHOTOS,
+          }),
+        );
+        break;
+      case "failed":
+        setProblem(outcome.problem ?? t("Could not add it to your post. Try again."));
+        break;
+    }
+  }
+
   /** The post as it is now, as a video: made, then shared (TASK-295). */
   async function shareVideo() {
     setProblem(null);
@@ -328,6 +380,14 @@ function SharePage({ run, onClose, owner, first }: Props) {
   }
 
   const onVideo = !gym && format === "video";
+  // One's own saved run, as a poster or a photo: the sticker is a layer
+  // for another app, the video waits for videos in the Feed (TASK-336).
+  const canPost =
+    run.key !== null &&
+    owner === undefined &&
+    signedName !== null &&
+    !gym &&
+    (format === "poster" || format === "photo");
   // The photo is shared once it is drawn (TASK-525).
   const busy =
     sharing ||
@@ -493,6 +553,11 @@ function SharePage({ run, onClose, owner, first }: Props) {
             {problem}
           </Text>
         )}
+        {note !== null && (
+          <Text style={styles.hint} testID="post-to-feed-note">
+            {note}
+          </Text>
+        )}
 
         {!gym && (
           <ToolBar
@@ -565,13 +630,31 @@ function SharePage({ run, onClose, owner, first }: Props) {
         style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]}
         testID="post-actions"
       >
+        {canPost && (
+          <PostButton
+            text={postLabel(false)}
+            onPress={() => void postToFeed()}
+            busy={busy || posting}
+          />
+        )}
         <PostButton
           text={shareText}
           onPress={() => void (onVideo ? shareVideo() : sharePoster())}
-          busy={busy}
+          busy={busy || posting}
           main
         />
       </View>
+      {run.key !== null && owner === undefined && (
+        <PostSheet
+          visible={choosing}
+          onClose={() => setChoosing(false)}
+          activityKey={run.key}
+          inFeed={false}
+          imported={run.imported ?? false}
+          track={run.track}
+          rotationDeg={run.rotationDeg ?? null}
+        />
+      )}
     </View>
   );
 }
@@ -686,6 +769,7 @@ const styles = StyleSheet.create({
   },
   bottom: {
     flexDirection: "row",
+    gap: space.sm,
     paddingHorizontal: space.lg,
     paddingTop: space.sm,
     borderTopWidth: StyleSheet.hairlineWidth,

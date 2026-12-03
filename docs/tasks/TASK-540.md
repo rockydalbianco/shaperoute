@@ -220,3 +220,11 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   chat; dopo il merge un passo sul server, lo chiede fork 3). B1/B3 dopo
   #1916: ricontrollare `BodyPage`, `HeartZonesPage`, `SportMenu`;
   `yoga/PracticePage` lo conferma fork 3 a B2.
+- 2026-12-04 — fork 3: `gym/GymPlans.tsx` e
+  `trainingmode/TrainingWorkoutsPage.tsx` sono ora di TASK-542
+  (local_510c4a38). Sono nelle liste di B2, B3, C e D: prima di quelle
+  parti unire `main`, ricontrollare con `gh pr list` e mandare a fork 3 la
+  lista aggiornata.
+- 2026-12-04 — fork 3: `ski/`, `skimode/` (e `social/drawingsDoor.ts`)
+  passano a TASK-549 F (F1 → F2 → F3): i file di `ski/` e `skimode/` di
+  B2, B3 e D (`skimode/MessagesButton.tsx`) solo dopo che F3 è in `main`.

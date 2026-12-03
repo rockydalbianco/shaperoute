@@ -7,9 +7,10 @@ GET /flying-sites/{id}/history?utc_offset_min=…
 
 - **A flight of a takeoff**: a saved paragliding run whose takeoff point
   is within TAKEOFF_M of the site. The takeoff point is the track's point
-  where its first part in the air starts (run_stats keeps the parts, as
-  flight_legs.py reads them), else its first point. A track has no
-  altitude, so the altitude of the site is not compared.
+  where its first part in the air starts, else its first point, kept in
+  `runs.takeoff_point` (flight_takeoffs.py, TASK-544, ADR-0430) and found
+  on its index: no track is read here. A track has no altitude, so the
+  altitude of the site is not compared.
 - **The numbers** count every saved flight, private ones too, without a
   name, and are shown only from MIN_PILOTS distinct pilots up (the user's
   choice, 2026-11-23): below, `few` and every number null. «Today» starts
@@ -23,14 +24,13 @@ GET /flying-sites/{id}/history?utc_offset_min=…
   and the pilot's username: the longest time in the air, the highest
   altitude, the longest distance in the air.
 
-Computed on read, with no table and nothing in the save of a run: the
-flights of a site are kept in memory CACHE_S seconds; the live shares and
+Counted on read from the stored takeoff points: the flights of a site are
+kept in memory CACHE_S seconds; the live shares and
 «today» are read at each request. Like the site, no account is needed.
 """
 
 from __future__ import annotations
 
-import math
 import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -44,30 +44,20 @@ from psycopg.rows import DictRow
 from pydantic import BaseModel, Field
 
 from shaperoute_api.accounts import ACCOUNT_ERRORS, Accounts, accounts_of
-from shaperoute_api.flight_legs import KeptFlightPart, air_legs
 from shaperoute_api.flying_sites import NO_SITE
 from shaperoute_api.schemas import ErrorBody
 
 # A flight starts from a takeoff within this many metres of it.
 TAKEOFF_M = 300
-# The runs looked at: those whose track starts this close to the site. A
-# hike & fly starts on foot, below.
-CANDIDATE_M = 20_000
 MIN_PILOTS = 3
 MONTHS = 12
 CACHE_S = 600
-EARTH_M = 6_371_008.8
 MAX_OFFSET_MIN = 14 * 60
 
+# On the partial index of runs.takeoff_point (migration 0097).
 FLIGHTS_NEAR = (
     "SELECT r.id, r.user_id, r.started_at, r.distance_m, r.duration_s,"
-    " (SELECT array_agg(ST_Y(p.geom) ORDER BY p.path[1])"
-    "   FROM ST_DumpPoints(r.track) AS p) AS lats,"
-    " (SELECT array_agg(ST_X(p.geom) ORDER BY p.path[1])"
-    "   FROM ST_DumpPoints(r.track) AS p) AS lons,"
-    " (SELECT array_agg(ST_M(p.geom) ORDER BY p.path[1])"
-    "   FROM ST_DumpPoints(r.track) AS p) AS times,"
-    " s.stats -> 'flight_parts' AS parts, s.stats -> 'flight_split' AS split,"
+    " s.stats -> 'flight_split' AS split,"
     " (s.stats ->> 'max_alt_m')::float AS max_alt_m,"
     " (SELECT d.id FROM drawings d JOIN users u ON u.id = d.user_id"
     "   WHERE d.run_id = r.id AND d.visibility = 'everyone'"
@@ -75,9 +65,8 @@ FLIGHTS_NEAR = (
     "   AND u.hidden_at IS NULL LIMIT 1) AS public_drawing,"
     " (SELECT u.username FROM users u WHERE u.id = r.user_id) AS username"
     " FROM flying_sites f JOIN runs r ON r.activity = 'paragliding'"
-    " AND r.track IS NOT NULL"
-    " AND ST_DWithin(ST_Force2D(ST_StartPoint(r.track))::geography, f.point,"
-    " %(near)s)"
+    " AND r.takeoff_point IS NOT NULL"
+    " AND ST_DWithin(r.takeoff_point, f.point, %(takeoff)s)"
     " LEFT JOIN run_stats s ON s.run_id = r.id"
     " WHERE f.id = %(site)s AND f.kind = 'takeoff'"
     " ORDER BY r.id"
@@ -112,31 +101,7 @@ class Flight:
     username: str | None
 
 
-def metres_between(a: tuple[float, float], b: tuple[float, float]) -> float:
-    """The great-circle distance between two (lat, lon), in metres."""
-    lat1, lon1, lat2, lon2 = map(math.radians, (*a, *b))
-    h = (
-        math.sin((lat2 - lat1) / 2) ** 2
-        + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
-    )
-    return 2 * EARTH_M * math.asin(min(1.0, math.sqrt(h)))
-
-
-def takeoff_index(times: Sequence[float], parts: Sequence[KeptFlightPart]) -> int:
-    """The point of the track where the flight leaves the ground: the first
-    of its first part in the air, else the first."""
-    legs = air_legs(times, parts)
-    return legs[0][0] if legs else 0
-
-
-def _flight(row: dict[str, Any], site: tuple[float, float]) -> Flight | None:
-    lats, lons, times = row["lats"], row["lons"], row["times"]
-    if not lats or not times:
-        return None
-    parts = [KeptFlightPart.model_validate(p) for p in (row["parts"] or [])]
-    i = takeoff_index(times, parts)
-    if metres_between((lats[i], lons[i]), site) > TAKEOFF_M:
-        return None
+def _flight(row: dict[str, Any]) -> Flight:
     split = row["split"]
     if split is not None:
         air_s, air_m = split["air"]["seconds"], split["air"]["metres"]
@@ -158,16 +123,13 @@ def flights_of(conn: Connection[DictRow], site_id: int) -> list[Flight] | None:
     """The flights from takeoff `site_id`; None when there is no such
     takeoff (a landing has no history)."""
     site = conn.execute(
-        "SELECT ST_Y(point::geometry) AS lat, ST_X(point::geometry) AS lon"
-        " FROM flying_sites WHERE id = %s AND kind = 'takeoff'",
+        "SELECT 1 FROM flying_sites WHERE id = %s AND kind = 'takeoff'",
         (site_id,),
     ).fetchone()
     if site is None:
         return None
-    rows = conn.execute(FLIGHTS_NEAR, {"site": site_id, "near": CANDIDATE_M})
-    point = (site["lat"], site["lon"])
-    found = [_flight(dict(row), point) for row in rows.fetchall()]
-    return [f for f in found if f is not None]
+    rows = conn.execute(FLIGHTS_NEAR, {"site": site_id, "takeoff": TAKEOFF_M})
+    return [_flight(dict(row)) for row in rows.fetchall()]
 
 
 def _month(at: datetime) -> str:

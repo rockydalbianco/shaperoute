@@ -1110,6 +1110,8 @@ export const ES: Table = {
   "Strava is still reading this run.": "Strava aún está leyendo esta carrera.",
   "Check again": "Comprobar de nuevo",
   "Send to Strava": "Enviar a Strava",
+  "Strava takes no pictures from other apps: make your poster with «Share», keep it in Photos and add it there.":
+    "Strava no acepta imágenes de otras apps: crea tu póster con «Compartir», guárdalo en Fotos y añádelo allí.",
 
   // src/strava/StravaParts.tsx
   "Opening Strava…": "Abriendo Strava…",
@@ -4199,6 +4201,42 @@ export const ES: Table = {
   "Back to MuW's recipe": "Volver a la receta de MuW",
   "Cook step by step": "Cocinar paso a paso",
   "Step {step} of {steps}": "Paso {step} de {steps}",
+  // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
+  "Add from a photo": "Añadir desde una foto",
+  "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
+    "Elige una foto de tu comida. Va al servidor de MuW, donde un modelo propone los alimentos y los gramos que ve; el servidor la borra justo después. La foto se queda en tu teléfono, junto a la comida.",
+  "10 photos a day.": "10 fotos al día.",
+  "Log in to add food from a photo.":
+    "Inicia sesión para añadir alimentos desde una foto.",
+  "Reading your photo…": "Leyendo tu foto…",
+  "This usually takes a minute or two. You can keep using MuW: the list will be here when it's ready.":
+    "Suele tardar uno o dos minutos. Puedes seguir usando MuW: la lista te esperará aquí cuando esté lista.",
+  "Your photo has been read.": "Tu foto ya está leída.",
+  "Check the list": "Revisar la lista",
+  "This list expired before you opened it. Try again, or search for the food.":
+    "Esta lista caducó antes de que la abrieras. Inténtalo de nuevo o busca el alimento.",
+  "From your photo": "De tu foto",
+  "An estimate from a photo: foods and grams can be wrong. Check them before you add.":
+    "Una estimación a partir de una foto: los alimentos y los gramos pueden estar mal. Revísalos antes de añadir.",
+  "Don't rely on it for allergies: a photo can't show every ingredient.":
+    "No te fíes para las alergias: una foto no muestra todos los ingredientes.",
+  "«{word}» is not in the list.": "«{word}» no está en la lista.",
+  "Change food": "Cambiar alimento",
+  "Add a food": "Añadir un alimento",
+  "Total (est.)": "Total (est.)",
+  "No food found in this photo. Search for it instead.":
+    "No se ha encontrado ningún alimento en esta foto. Búscalo a mano.",
+  "The photo could not be read. Try again, or search for the food.":
+    "No se ha podido leer la foto. Inténtalo de nuevo o busca el alimento.",
+  "You've used today's 10 photos. Search for the food instead.":
+    "Has usado las 10 fotos de hoy. Busca el alimento a mano.",
+  "Search for a food": "Buscar un alimento",
+  "Photo of this meal": "Foto de esta comida",
+  "Foods added from a photo are suggested by an AI model on MuW's server: it proposes foods from the list and grams, and it can be wrong. The calories are worked out by the app from the food list, as for any other food.":
+    "Los alimentos añadidos desde una foto los propone un modelo de IA en el servidor de MuW: propone alimentos de la lista y gramos, y puede equivocarse. Las calorías las calcula la app a partir de la lista de alimentos, como con cualquier otro alimento.",
+  "Only you see this page. What you write here stays on your phone; a barcode you look up goes to Open Food Facts, and a photo you add food from goes to MuW's server, which deletes it after reading it.":
+    "Esta página solo la ves tú. Lo que escribes aquí se queda en tu teléfono; un código de barras que buscas va a Open Food Facts, y una foto desde la que añades alimentos va al servidor de MuW, que la borra después de leerla.",
+
   // src/nutrition and src/body (TASK-489 part K1: the weight; approved by the user on 2026-11-27)
   "Time to weigh in": "Es hora de pesarte",
   "Last time: {date}, {weight}": "La última vez: {date}, {weight}",
@@ -4268,7 +4306,8 @@ export const ES: Table = {
   "Weather: {temperature}, wind {speed}": "Tiempo: {temperature}, viento {speed}",
   // src/air/ (TASK-479 part H: the wind aloft; approved by the user on 2026-11-26)
   "Wind aloft": "Viento en altura",
-  "Wind aloft not available": "Viento en altura no disponible",
+  // TASK-534 part A (U8): under «Wind aloft», only «Not available»
+  "Not available": "No disponible",
   "{source} · run of {time}": "{source} · pasada de las {time}",
   // src/groups/ExploreGroups.tsx (TASK-495 part D: the groups at the end of Explore)
   "GROUPS NEAR YOU": "GRUPOS CERCA DE TI",

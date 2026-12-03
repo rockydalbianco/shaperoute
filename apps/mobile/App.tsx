@@ -2415,7 +2415,7 @@ function MuW() {
                     <TrainingTabIcon name="food" selected={selected} />
                   ),
                   lazy: true,
-                  render: () => <NutritionPage />,
+                  render: () => <NutritionPage onLogIn={() => showPage("profile")} />,
                 },
               },
               // The «Outings» mode's own pages (TASK-526 part A, ADR-0421):

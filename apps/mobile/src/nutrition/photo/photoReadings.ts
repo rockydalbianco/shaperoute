@@ -52,11 +52,12 @@ export type PhotoReading = {
 
 /**
  * After this long with no end, the reading is lost. The longest a reading
- * can live on the server with today's limits: two photos ahead and its own
- * at 480 s each, 300 s behind the routes, 600 s kept, 39 minutes in all
- * (docs/API.md, «I freni»: provisional numbers).
+ * can live on the server with the limits measured there: two photos ahead
+ * and its own, each up to 300 s behind the routes, 60 s for memory and
+ * 300 s of reading, then 1800 s kept, 63 minutes in all (docs/API.md,
+ * «I freni»).
  */
-export const PHOTO_READING_GIVE_UP_MS = 45 * 60_000;
+export const PHOTO_READING_GIVE_UP_MS = 65 * 60_000;
 
 /** The reading of a photo just taken in by the server. */
 export function newPhotoReading(

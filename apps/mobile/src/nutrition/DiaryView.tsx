@@ -26,8 +26,12 @@ import { EnergySheet } from "./EnergySheet";
 import { intakeOf, macrosOf, plannedIntake } from "./intake";
 import { addDays, type LocalDay, startOf, weekdayOf } from "./localDay";
 import { MacroBars } from "./MacroBars";
-import { MealCard } from "./MealCard";
+import { MealCard, mealTitle } from "./MealCard";
 import { leftKcal } from "./ownTarget";
+import { FOOD_PHOTO_ON } from "./photo/foodPhotoOn";
+import { FoodPhotoLink } from "./photo/FoodPhotoLink";
+import { FoodPhotoResult } from "./photo/FoodPhotoResult";
+import { MealPhotoParts } from "./photo/MealPhotoParts";
 import {
   type Meal,
   MEALS,
@@ -62,10 +66,14 @@ type Props = {
   today: LocalDay;
   /** The moment, for the rest counted so far today; a test gives its own. */
   now?: Date;
+  /** «Log in», for «Add from a photo» without an account (part M): where
+   * the app has the account. Left out, the words alone. */
+  onLogIn?: () => void;
 };
 
-/** The portion the sheet is open on: a new one for a meal, or one touched. */
-type Open = { meal: Meal; index: number | null };
+/** The portion the sheet is open on: a new one for a meal, or one touched.
+ * `photo`: a new one, with the sheet on «Add from a photo» (part M). */
+type Open = { meal: Meal; index: number | null; photo?: boolean };
 
 /**
  * «Diary» (TASK-489 part B, ADR-0397): what the user ate on a day, meal by
@@ -94,8 +102,13 @@ type Open = { meal: Meal; index: number | null };
  * Since part K1 the weight is here too: on today, «Time to weigh in» when a
  * weigh-in is due and the congratulations; under the week, «Weight», which
  * opens the weight page.
+ *
+ * Since part M, off until FOOD_PHOTO_ON: «Add food» also takes a photo of
+ * the meal. The meal's card then shows the photo being read and, when its
+ * list is ready, «Check the list»; the photos whose list went to the diary
+ * stay beside the meal.
  */
-export function DiaryView({ today, now }: Props) {
+export function DiaryView({ today, now, onLogIn }: Props) {
   const language = useLanguage();
   const nutrition = useNutrition();
   const [day, setDay] = useState<LocalDay>(today);
@@ -104,6 +117,7 @@ export function DiaryView({ today, now }: Props) {
   const [targetOpen, setTargetOpen] = useState(false);
   const [energyOpen, setEnergyOpen] = useState(false);
   const [weightOpen, setWeightOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const at = now ?? new Date();
   // The week under the diary asks for the pages: its days reach further back.
   const energy = useDayEnergy(day, at, false);
@@ -283,7 +297,26 @@ export function DiaryView({ today, now }: Props) {
           language={language}
           onAdd={() => show({ meal, index: null })}
           onPortion={(index) => show({ meal, index })}
-        />
+          beside={
+            FOOD_PHOTO_ON && (
+              <FoodPhotoLink
+                onPress={() => show({ meal, index: null, photo: true })}
+                testID={`meal-${meal}-photo-add`}
+                of={mealTitle(meal)}
+              />
+            )
+          }
+        >
+          {FOOD_PHOTO_ON && (
+            <MealPhotoParts
+              day={day}
+              meal={meal}
+              onCheck={() => setListOpen(true)}
+              onSearch={() => show({ meal, index: null })}
+              onRetry={() => show({ meal, index: null, photo: true })}
+            />
+          )}
+        </MealCard>
       ))}
 
       {eaten !== null && <MacroBars macros={macrosOf(meals)} />}
@@ -299,7 +332,16 @@ export function DiaryView({ today, now }: Props) {
         onPortion={write}
         onRemove={remove}
         onClose={() => setOpen(null)}
+        photo={{ day, first: sheet.photo === true, onLogIn }}
       />
+      {FOOD_PHOTO_ON && (
+        <FoodPhotoResult
+          visible={listOpen}
+          ownFoods={nutrition.ownFoods.foods}
+          language={language}
+          onClose={() => setListOpen(false)}
+        />
+      )}
       <TargetSheet
         visible={targetOpen}
         target={target}

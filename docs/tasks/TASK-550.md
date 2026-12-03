@@ -1,7 +1,7 @@
 # TASK-550 — L'emoji dello sport accanto al nome nel Feed
 
-**Stato**: In corso · codice in bozza (#1901), aspetta la foto dal
-simulatore e il sì dell'utente; la merge è del Coordinatore
+**Stato**: Done · 2026-12-03 · #1901 in `main` (dcd70075); restano l'OTA (Coordinatore)
+e la prova sul telefono
 **Fase**: 5 · **Branch**: `feat/TASK-550-feed-sport-emoji`
 **ADR**: nessuno · numero dal Coordinatore (fork 3) il 2026-12-03
 
@@ -31,7 +31,8 @@ nome dell'autore, l'emoji dello sport del post.
       resta com'è.
 - [x] Un tocco sull'emoji apre il profilo dell'autore, come il nome.
 - [x] Il lettore di schermo legge il nome dello sport, non l'emoji.
-- [ ] Foto dal simulatore vista dall'utente, col suo sì.
+- [x] Foto dal simulatore vista dall'utente, col suo sì (2026-12-03,
+      «Sì, va bene»).
 
 ## File toccati
 
@@ -57,4 +58,11 @@ docs/UI.md                                         (ramo docs, una frase)
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-03 con #1901 (codice e test, ramo con `main` unito a
+`5233e48e`). Nelle schede del Feed, subito dopo il nome dell'autore,
+l'emoji dello sport del post: 🏃‍♂️ anche per la corsa, nessuna per uno
+sport che l'app non conosce, per i post di sole foto e del sonno; il tocco
+apre il profilo, il lettore di schermo legge il nome dello sport. Foto dal
+simulatore (corsa, bici, escursione; scuro e chiaro) in
+`out/TASK-550/feed-emoji-*.png`, viste dall'utente col suo sì il
+2026-12-03. Restano l'OTA (Coordinatore) e la prova sul telefono.

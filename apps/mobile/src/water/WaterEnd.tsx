@@ -63,17 +63,21 @@ export function WaterEnd({ run, activity, onResume, onDone }: Props) {
     <View style={styles.finish} testID="water-end">
       {surf ? (
         <>
+          {/* Two to a row: «Longest wave» and «Time in the water» are cut
+              short three abreast. */}
           <View style={styles.tiles}>
             <Tile label={t("Waves")} value={water.waves ?? ""} />
             <Tile label={t("Longest wave")} value={water.longestWave ?? ""} unit="m" />
+          </View>
+          <View style={styles.tiles}>
             <Tile
               label={t("Top speed")}
               value={water.topSpeed}
               unit={water.speedUnit}
             />
+            <Tile label={t("Time in the water")} value={numbers.time} />
           </View>
           <View style={styles.tiles}>
-            <Tile label={t("Time in the water")} value={numbers.time} />
             <Tile label={t("Distance")} value={total} />
             {calories}
           </View>

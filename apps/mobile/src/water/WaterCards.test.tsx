@@ -169,11 +169,12 @@ test("on a windsurf and with a kite: the top speed alone", async () => {
   expect(screen.queryByText("Distance")).toBeNull();
 });
 
-test("surfing: the waves so far, the longest, the top speed", async () => {
+test("surfing: the waves so far and the longest, two to a row", async () => {
   await render(<WaterLive sport="surfing" track={session()} />);
   expect(screen.getByLabelText("Waves: 2")).toBeOnTheScreen();
   expect(screen.getByLabelText("Longest wave: 120 m")).toBeOnTheScreen();
-  expect(screen.getByLabelText("Top speed: 21.6 km/h")).toBeOnTheScreen();
+  // The top speed of a session is at its end.
+  expect(screen.queryByText("Top speed")).toBeNull();
 });
 
 function Speeds({ sport }: { sport: WaterSport | "paddling" }) {

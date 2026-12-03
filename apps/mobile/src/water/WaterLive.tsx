@@ -13,9 +13,10 @@ import type { WaterSport } from "./waterSport";
  * An outing on the water as it goes (TASK-533 part B, ADR-0428), over the
  * numbers of the recording: the top speed held ten seconds and, for a boat,
  * the distance in nautical miles; for a surf session the waves counted so
- * far, the longest and the top speed. The speed now, the average and the
- * time are the recording's, under it, in knots where the sport has them.
- * Worked out once per fix: nothing ticks here.
+ * far and the longest: its top speed is at the end. The speed now, the
+ * average and the time are the recording's, under it, in knots where the
+ * sport has them. Two to a row at most, as the flight's: «Longest wave» is
+ * cut short three abreast. Worked out once per fix: nothing ticks here.
  */
 export function WaterLive({ sport, track }: { sport: WaterSport; track: Track }) {
   const units = useUnits();
@@ -30,11 +31,13 @@ export function WaterLive({ sport, track }: { sport: WaterSport; track: Track })
         {numbers.longestWave !== null && (
           <Tile label={t("Longest wave")} value={numbers.longestWave} unit="m" />
         )}
-        <Tile
-          label={t("Top speed")}
-          value={numbers.topSpeed}
-          unit={numbers.speedUnit}
-        />
+        {numbers.waves === null && (
+          <Tile
+            label={t("Top speed")}
+            value={numbers.topSpeed}
+            unit={numbers.speedUnit}
+          />
+        )}
         {numbers.nauticalMiles !== null && (
           <Tile label={t("Distance")} value={numbers.nauticalMiles} unit={NM_UNIT} />
         )}

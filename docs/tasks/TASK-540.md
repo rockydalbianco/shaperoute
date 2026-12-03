@@ -69,11 +69,13 @@ allineano alla scelta di O22 quando si liberano.
 
 - **Icona del gruppo per sport** (O26, `GroupChat.tsx:569,587`,
   `GroupChatRow.tsx`): oggi l'app passa `sports: []` perché la chat non
-  riceve gli sport del gruppo (`api/group_chat.py` non li manda). Serve il
-  campo dal server: da dare a TASK-543 (S1, gruppi lato server) o a una
-  parte server di questo task — **decide fork 3**.
-- Le pagine della palestra che hanno un task proprio (489, 511, 535): i
-  loro file si toccano solo se fork 3 li dà liberi.
+  riceve gli sport del gruppo (`api/group_chat.py` non li manda). Fork 3
+  (2026-12-04): TASK-543 è chiusa, il campo lo aggiunge questo task in una
+  PR server a parte (parte S, sotto). Non è più «fuori».
+- Le pagine della palestra che hanno un task proprio: `GymEnd.tsx`,
+  `GymEndSleep` (489), la seduta dal vivo e la fine (`GymWorkoutHost`,
+  `GymLive*`, 511). Gli altri file di `gym/` fork 3 li confronta con
+  511 e 535 prima del via.
 
 ## Scelte dell'utente (parte 0)
 
@@ -100,15 +102,101 @@ Le altre correzioni (O21, la tastiera, i plurali, lo scorrere, le emoji,
 l'attribuzione, la spunta, i segnaposto) non sono scelte: seguono le regole
 già scritte (safe area, tono, accessibilità non solo col colore).
 
-## Parti (proposta, da approvare con la lista dei file)
+## Parti e lista dei file (da approvare da fork 3)
 
-- **A** — O21 e il kit: `ui/BackButton.tsx`, `ui/CloseButton.tsx`, le
-  icone a linea nuove, lo stretching (safe area, ❚❚/▶).
-- **B** — O22 adozione, a gruppi di file, saltando quelli occupati.
-- **C** — O23 titoli e il test dei `fontSize`.
-- **D** — U7.
-- **E** — O26 e U11 (testi nuovi solo col sì dell'utente nelle 5 lingue).
+`m/` = `apps/mobile/src/`. Ogni file si porta dietro il suo test accanto
+(`*.test.tsx`), quando c'è. Controllato il 2026-12-04 su `main` 37dab73c:
+nessuna PR aperta (#1798, #1913, #1916, #1919, #1920) tocca questi file.
+Da fork 3 (2026-12-04): fuori `gym/GymEnd.tsx`, `GymEndSleep` (489) e la
+seduta dal vivo e la fine (`GymWorkoutHost`, `GymLive*`, 511); nessuno di
+questi è nella lista.
 
+- **A — kit e O21** (prima di tutte, le altre la usano)
+  - nuovi: `m/ui/BackButton.tsx`, `m/ui/CloseButton.tsx` e i loro test;
+    `apps/mobile/assets/ui/icons/{chevron-left,play,pause}{,@2x,@3x}.png`
+    (Lucide, come le altre; `x.png` c'è già)
+  - `m/stretch/CategoryPage.tsx`, `m/stretch/ExercisePage.tsx` (safe area,
+    ✕ e ❚❚/▶ coi pezzi nuovi)
+- **B — O22, adozione** (tre PR piccole). Un «‹» che non è «indietro»
+  (mese prima/dopo, giorno prima) resta com'è.
+  - **B1**, la parola «Back» visibile: `m/gear/GearPage.tsx`,
+    `m/gym/ExercisePicker.tsx`, `m/nutrition/AddFoodSheet.tsx`,
+    `m/nutrition/photo/FoodPhotoResult.tsx`, `m/settings/BodyPage.tsx`,
+    `m/settings/HeartZonesPage.tsx`, `m/stretch/MorningStretchSetting.tsx`
+  - **B2**, il glifo «‹»: `m/air/FlightEditor.tsx`, `m/coach/CoachPage.tsx`,
+    `m/feed/AddToFeed.tsx`, `m/feed/PastActivityPost.tsx`,
+    `m/feed/PhotoPostPage.tsx`, `m/feed/PostPage.tsx`,
+    `m/feed/SleepPostDetailPage.tsx`, `m/gym/ExerciseGuide.tsx`,
+    `m/gym/ExerciseHistoryPage.tsx`, `m/gym/GymByHand.tsx`,
+    `m/gym/GymCalendar.tsx`, `m/gym/GymPlanWizard.tsx`, `m/gym/GymPlans.tsx`,
+    `m/gym/Leaderboard.tsx`, `m/gym/PlanTable.tsx`,
+    `m/nutrition/DiaryView.tsx`, `m/nutrition/OwnBalance.tsx`,
+    `m/nutrition/WeightPage.tsx`, `m/share/ScenesRows.tsx`,
+    `m/trainingmode/TrainingCoachRow.tsx`,
+    `m/trainingmode/TrainingWorkoutsPage.tsx`
+  - **B3**, la «✕» dei fogli: `m/engine/OfflineMapsSetting.tsx`,
+    `m/feed/PlanPostDetail.tsx`, `m/nutrition/CookSteps.tsx`,
+    `m/nutrition/HowWeCalculate.tsx`, `m/nutrition/NutritionWindow.tsx`,
+    `m/nutrition/RecipeSheet.tsx`, `m/nutrition/photo/MealPhoto.tsx`,
+    `m/search/SearchScreen.tsx`, `m/settings/SportMenu.tsx`,
+    `m/social/DrawingComments.tsx`, `m/takeoffs/TakeoffSheet.tsx`,
+    `m/takeoffs/TakeoffsMap.tsx`, `m/yoga/PracticePage.tsx` (se 531 l'ha
+    lasciato), più la ✕ dei file già in B1/B2
+  - **dopo 549 E**: `m/ski/ResortPage.tsx`, `m/skimode/SkiDayPage.tsx`,
+    `m/skimode/SkiDaysMonth.tsx`, `m/skimode/SkiMessages.tsx`
+- **C — O23, titoli**
+  - `m/gym/GymIntroSheet.tsx`, `m/gym/GymPlanWizard.tsx`,
+    `m/gym/GymPlans.tsx`, `m/gym/RunDayEditor.tsx`, `m/gym/RunnerStep.tsx`,
+    `m/gym/SportsDoor.tsx`, `m/gym/TargetSteps.tsx`,
+    `m/gym/GymCalendar.tsx`, `m/gym/Leaderboard.tsx`,
+    `m/stretch/CategoryPage.tsx`, `m/stretch/ExercisePage.tsx`,
+    `m/stretch/MorningStretchSetting.tsx`, `m/stretch/RoutineChooser.tsx`,
+    `m/stretch/StretchScreen.tsx`, `m/trainingmode/WeekBodyCard.tsx`
+  - nuovo: `m/theme/noHandFontSize.test.ts` (vieta `fontSize: <numero>`
+    fuori da `theme/`; i file di oggi, `air/` compreso, in una lista che
+    può solo scendere)
+- **D — U7, nomi dei gruppi**
+  - `m/stretch/StretchWeek.tsx`, `m/stretch/TodayCard.tsx`,
+    `m/stretch/CategoryPage.tsx`, `m/stretch/ExercisePage.tsx`,
+    `m/stretch/RoutineChooser.tsx`, `m/stretch/StretchScreen.tsx`,
+    `m/trainingmode/WeekBodyCard.tsx`,
+    `m/trainingmode/TrainingWorkoutsPage.tsx`, e le etichette di gruppo
+    nei sette file di `gym/` della parte C
+  - l'icona del cibo nel selettore: `m/nutrition/NutritionTile.tsx`, nuovo
+    `apps/mobile/assets/ui/icons/utensils{,@2x,@3x}.png`
+  - **dopo 549 E**: l'aereo di carta senza cerchio,
+    `m/skimode/MessagesButton.tsx`
+- **E — O26 e U11** (i testi nuovi quando 549 E libera gli i18n, col sì
+  dell'utente nelle 5 lingue)
+  - **E1**: `m/nutrition/WeekStrip.tsx` (forma + legenda),
+    `m/gear/GearEditor.tsx` (segnaposto per tipo), `m/stretch/StretchWeek.tsx`
+    (plurali), `m/stretch/StretchScreen.tsx` (scorre col testo grande),
+    `m/share/editor/EmojiPanel.tsx`, `m/route/choices.ts` e
+    `m/route/RouteTiles.tsx` («Somiglianza 85%»),
+    `m/nutrition/NutritionWelcome.tsx` (la spunta), la doppia attribuzione
+    (`m/map/mapPage.ts` o `m/route/RoutePanel.tsx`, da confermare con una
+    foto), `m/i18n/{en,it,fr,de,es}.ts`
+  - **E2**, la tastiera che segue il tono: nuovo `m/theme/keyboardTone.ts`
+    e i 30 file con `keyboardAppearance="dark"`: `explore/AskForRoute`,
+    `explore/ExploreTools`, `game/ChallengesTab`, `gear/GearEditor`,
+    `nutrition/{AddFoodSheet,BarcodeStep,EnergyEditForm,NutritionWelcome,OwnFoodForm,RecipeIngredient,TargetSheet,WeighInCard,WeightGoalSheet,WeightPage}`,
+    `nutrition/photo/FoodPhotoResult`, `paddle/PaddleExplore`,
+    `places/PlaceSearch`, `profile/EditProfile`,
+    `route/{DistanceDial,DistanceStepper,OtherShapeField,RoutePanel}`,
+    `screens/SignInScreen`,
+    `settings/{BodyPage,ContactField,FeedbackSetting,HeartZonesPage}`,
+    `social/{DrawingComments,PeopleSearch,SuperLikeSheet}`
+  - **E3**, l'icona del gruppo per sport (app): `m/groups/GroupChat.tsx`,
+    `m/groups/GroupChatRow.tsx`, il tipo della chat se sta in un file a
+    parte; senza il campo resta l'icona di oggi
+- **S — server, l'icona del gruppo** (PR separata, prima di E3; passo sul
+  server chiesto da fork 3 all'utente): `services/api/shaperoute_api/group_chat.py`
+  (un campo `sports` in più, preso dai dati che ci sono già; nessuna
+  migration, nessun contratto cambiato),
+  `services/api/tests/test_group_chat.py`; `shared-types` solo se serve.
+  `gh pr list --search group_chat` (2026-12-04): nessuna PR aperta.
+
+Ordine proposto: A → S → B1 → B2 → B3 → C → D → E1 → E2 → E3.
 Nessun codice prima che fork 3 approvi la lista dei file.
 
 ## Stato
@@ -121,3 +209,6 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   `SectionHeader` in stretching e palestra; forma + legenda nel Diario;
   «Somiglianza 85%»). Prossimo passo: la lista dei file a fork 3, con le
   sue risposte sull'icona del gruppo (server) e sui file di `gym/`.
+- 2026-12-04 — fork 3: icona del gruppo = parte server qui (S); `gym/`
+  libero salvo 489 e 511. Lista dei file scritta sopra e mandata a fork 3:
+  si aspetta il suo via.

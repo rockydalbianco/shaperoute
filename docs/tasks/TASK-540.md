@@ -1,7 +1,7 @@
 # TASK-540 — Coerenza dell'interfaccia (gruppo G della scansione del 2026-12-03)
 
-**Stato**: In corso · parte 0 aperta il 2026-12-04 (doppioni tolti; scelte
-dell'utente da fare una per volta)
+**Stato**: In corso · parte 0: doppioni tolti e scelte 1–5 fatte
+dall'utente il 2026-12-04; manca il via di fork 3 sulla lista dei file
 **Fase**: 5 · **Filone**: piccola corsia, «con TASK-523»
 **Branch**: parte 0 `docs/TASK-540-part-0` (senza PR, la raccoglie fork 3);
 poi una PR per parte
@@ -77,24 +77,24 @@ allineano alla scelta di O22 quando si liberano.
 
 ## Scelte dell'utente (parte 0)
 
-Una per volta, ognuna con la proposta. Le risposte si scrivono qui.
+Una per volta, ognuna con la proposta (2026-12-04).
 
 1. **O22 — tornare indietro e chiudere** (scelta di stile). Proposta: «‹»
    a linea senza parola per le pagine che si aprono sopra un'altra, «✕»
    tonda per i fogli che salgono dal basso; tutti da 44 punti; ❚❚/▶
-   diventano icone. → _in attesa_
+   diventano icone. → **«Sì, la proposta»**
 2. **O23 — titoli**. Proposta: `font.title` per ogni titolo di pagina
    (anche palestra e stretching), `font.heading` solo sopra una foto o un
-   riquadro; il test che blocca i nuovi `fontSize` numerici. → _in attesa_
+   riquadro; il test che blocca i nuovi `fontSize` numerici. → **«Sì, la proposta»**
 3. **U7 — nomi dei gruppi**. Proposta: `SectionHeader` (maiuscolo, il
    grigio quieto o il colore della sezione) anche in stretching e palestra.
-   → _in attesa_
+   → **«Sì, la proposta»**
 4. **O26 — settimana del Diario**. Proposta: i colori restano (scelta
    dell'utente); la colonna di quello che si è mangiato piena, quella
    consumata a righe/vuota col bordo, più una legenda di due parole sotto.
-   → _in attesa_
+   → **«Sì, la proposta»**
 5. **U11 — «85%» delle varianti**. Proposta: «Somiglianza 85%» (testo
-   nuovo nelle 5 lingue). → _in attesa_
+   nuovo nelle 5 lingue). → **«Sì, la proposta»**
 
 Le altre correzioni (O21, la tastiera, i plurali, lo scorrere, le emoji,
 l'attribuzione, la spunta, i segnaposto) non sono scelte: seguono le regole
@@ -116,3 +116,8 @@ Nessun codice prima che fork 3 approvi la lista dei file.
 - 2026-12-04 — parte 0 aperta: doppioni con TASK-523 tolti (il
   `SectionLabel` nuovo, le Impostazioni di U7); scelte 1–5 da fare
   all'utente una per volta.
+- 2026-12-04 — l'utente ha scelto la proposta in tutte e cinque le scelte
+  (‹ per le pagine e ✕ per i fogli; `font.title` ovunque col test;
+  `SectionHeader` in stretching e palestra; forma + legenda nel Diario;
+  «Somiglianza 85%»). Prossimo passo: la lista dei file a fork 3, con le
+  sue risposte sull'icona del gruppo (server) e sui file di `gym/`.

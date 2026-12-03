@@ -526,6 +526,22 @@ nothing», i cerchi dei giorni, il giorno aperto con le sue posizioni e
 «Start day {day}»); in «Today» la scheda «Your course» col corso mosso per
 ultimo; in Stretching una riga «Courses» coi quattro corsi.
 
+**C1 = PR #1931** (2026-12-04, ramo `feat/TASK-531-c1-courses`, «pronta»
+al Coordinatore a `f606f7d9`). Precisazioni venute col codice:
+
+- Un giorno conta come fatto se la sessione ha tenuto almeno una
+  posizione fino alla fine, **anche senza account** (il logo «Saved»
+  invece compare solo a chi è entrato): il progresso è del telefono.
+- Se un giro di una posizione dà la stessa sessione del giorno prima
+  (una posizione in piedi messa in fondo torna comunque prima), il giorno
+  gira di una posizione in più: succedeva in 3 giorni su 147.
+- Testi: «Touch your toes» era già una chiave (una categoria dello
+  stretching) e tiene le traduzioni di oggi in tedesco, francese e
+  spagnolo, leggermente diverse da quelle della tabella; «Your course»
+  entra con C2, che la mostra.
+- Non visto su simulatore né su telefono: nessuna schermata apre i corsi
+  prima di C2, che porterà le foto all'utente.
+
 **Fuori dalla parte C**: la riga «In these courses» nella pagina della
 posizione (`stretch/ExercisePage.tsx` è di #1921, TASK-540 A): una parte
 piccola dopo, se il Coordinatore e l'utente la vogliono.

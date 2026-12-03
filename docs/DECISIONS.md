@@ -1476,8 +1476,9 @@ delega dell'utente, approvato dal Coordinatore il 2026-12-04)**:
   leggerlo da lì chiederebbe un endpoint nuovo. Conseguenza accettata:
   cambiando telefono o reinstallando l'app un corso riparte dal giorno 1;
   le routine salvate sul server permettono di ricostruirlo più avanti.
-- **Un giorno è fatto** quando la sua sessione è tenuta, con la regola del
-  logo «Saved to My activities»; lo dice `StretchSessionHost`. Si apre solo
+- **Un giorno è fatto** quando la sua sessione tiene almeno una posizione
+  fino alla fine, anche senza account (il logo «Saved to My activities»
+  invece chiede di essere entrati); lo dice `StretchSessionHost`. Si apre solo
   il giorno dopo l'ultimo fatto, nessuna data conta (un giorno saltato non
   azzera niente), un corso finito riparte con «Start again» e il conto
   delle volte finite sale; un giorno già fatto si può rifare senza toccare

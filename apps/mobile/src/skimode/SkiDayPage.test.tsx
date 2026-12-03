@@ -8,12 +8,15 @@ import type {
 } from "@shaperoute/shared-types";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
+import { StyleSheet } from "react-native";
 
 import {
   DrawingsContext,
   type DrawingsDoor,
   useDrawingsDoor,
 } from "../social/drawingsDoor";
+import { color } from "../theme/tokens";
+import { tintOver } from "../ui/tint";
 import { saveUnitsChoice } from "../units/units";
 import { SkiDayPage, snowPartOf, sumsOf } from "./SkiDayPage";
 
@@ -118,4 +121,34 @@ test("«Back» leaves", async () => {
   const { onBack } = await shown(null);
   await fireEvent.press(screen.getByTestId("ski-day-back"));
   expect(onBack).toHaveBeenCalledTimes(1);
+});
+
+// TASK-523 part G5 (ADR-0417): as the end of the day (G2), the kilometres
+// skied in the ice-blue hero with the ring «Skied», the numbers under its
+// veil, the section on screen filled with it.
+
+const backgroundOf = (testID: string) =>
+  StyleSheet.flatten(
+    screen.getByTestId(testID, { includeHiddenElements: true }).props.style,
+  ).backgroundColor;
+
+test("the kilometres skied in the ice-blue hero, the ring «Skied», the veil", async () => {
+  await shown(skiDayParts as unknown as SkiDay);
+  expect(backgroundOf("ski-day-hero")).toBe(tintOver(color.sport.snow, color.surface));
+  // 3.90 km of descents in a day of 7.00 km.
+  expect(screen.getByLabelText("Skied: 56%")).toBeOnTheScreen();
+  expect(screen.getByTestId("ski-day-hero-ring")).toBeOnTheScreen();
+  expect(backgroundOf("ski-day-summary")).toBe(color.sport.snow);
+  const veil = tintOver(color.sport.snow, color.background);
+  for (const label of ["Descents: 2", "Lifts: 1", "Total: 7.00 km"]) {
+    expect(StyleSheet.flatten(screen.getByLabelText(label).props.style)).toMatchObject({
+      backgroundColor: veil,
+    });
+  }
+});
+
+test("a day saved before the parts: the distance in the hero, no ring", async () => {
+  await shown(null);
+  expect(backgroundOf("ski-day-hero")).toBe(tintOver(color.sport.snow, color.surface));
+  expect(screen.queryByTestId("ski-day-hero-ring")).toBeNull();
 });

@@ -3,16 +3,27 @@ import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
+import { EndSquare } from "../activities/EndHero";
 import { t } from "../i18n";
 import { durationText } from "../route/runTime";
+import { settingsRowFace, useSettingsGroup } from "../settings/settingsGroup";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { useFollowsDoor } from "../social/followsDoor";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
-import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import {
+  color,
+  font,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
 import { distanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
-import { Hairline } from "../ui/Hairline";
+import { Cascade } from "../ui/Cascade";
+import { inkOn } from "../ui/tint";
 import { Tap } from "../ui/Tap";
 import { keepSkiDay, openedSkiDay } from "./openedSkiDay";
 import { SkiDayPage } from "./SkiDayPage";
@@ -45,7 +56,9 @@ type Props = {
  * account's own days of skiing, the latest first, with the day, the town,
  * the kilometres and the time. They are the posts of the profile with the
  * activity `skiing`. Over them the season (part C, `SkiSeason`); a touch
- * opens the day with «Summary · Map · Runs» (part C, `SkiDayPage`).
+ * opens the day with «Summary · Map · Runs» (part C, `SkiDayPage`). In the
+ * ice blue of the snow (TASK-523 part G5, ADR-0417): the days in one card,
+ * as the groups of «Settings», each with the sign of skiing in a square.
  */
 export function SkiDaysPage({ onLogIn }: Props) {
   const { account } = useFollowsDoor();
@@ -57,6 +70,7 @@ export function SkiDaysPage({ onLogIn }: Props) {
     setOpenedHere(day);
   };
   const units = useUnits();
+  const face = useSettingsGroup();
   const headerScroll = useHeaderScroll();
   // Under a floating header the page goes on showing behind it (TASK-469 B3).
   const underHeader = useUnderHeader();
@@ -165,27 +179,42 @@ export function SkiDaysPage({ onLogIn }: Props) {
             <Text style={styles.label} accessibilityRole="header">
               {t("Your days")}
             </Text>
-            <View style={styles.card}>
-              {shown.days.map((day, at) => (
-                <View key={day.id}>
-                  {at > 0 && <Hairline style={styles.inset} />}
-                  <Tap
-                    style={styles.row}
-                    onPress={() => setOpened(day)}
-                    accessibilityRole="button"
-                    testID={`ski-day-${day.id}`}
-                  >
-                    <Text style={styles.day}>
-                      {day.place === null
-                        ? dayLabel(day.started_at)
-                        : `${dayLabel(day.started_at)} · ${day.place}`}
-                    </Text>
-                    <Text style={styles.numbers}>
-                      {`${distanceLabel(day.distance_m, units)} · ${durationText(day.duration_s)}`}
-                    </Text>
-                  </Tap>
+            {/* One card, as a group of «Settings» (TASK-523 C1): its
+             * corners hide the first row's line. */}
+            <View style={face} testID="ski-days-card">
+              <View style={styles.cardRows}>
+                <View style={styles.firstLineHidden}>
+                  {shown.days.map((day, at) => (
+                    <Cascade key={day.id} index={at}>
+                      <Tap
+                        style={[settingsRowFace(), styles.row]}
+                        onPress={() => setOpened(day)}
+                        accessibilityRole="button"
+                        testID={`ski-day-${day.id}`}
+                      >
+                        <EndSquare
+                          colour={color.sport.snow}
+                          activity="skiing"
+                          testID={`ski-day-${day.id}-square`}
+                        />
+                        <View style={styles.rowWords}>
+                          <Text style={styles.day}>
+                            {day.place === null
+                              ? dayLabel(day.started_at)
+                              : `${dayLabel(day.started_at)} · ${day.place}`}
+                          </Text>
+                          <Text style={styles.numbers}>
+                            {`${distanceLabel(day.distance_m, units)} · ${durationText(day.duration_s)}`}
+                          </Text>
+                        </View>
+                        <Text style={styles.arrow} importantForAccessibility="no">
+                          ›
+                        </Text>
+                      </Tap>
+                    </Cascade>
+                  ))}
                 </View>
-              ))}
+              </View>
             </View>
             {shown.next !== null && (
               <Tap
@@ -224,23 +253,36 @@ const styles = StyleSheet.create({
     ...font.title,
     color: color.text,
   },
+  // The name of the card in the snow's colour where the tone reads it as
+  // words, as the names of the groups of «Settings».
   label: {
     ...font.label,
-    color: color.textMuted,
+    color: inkOn(color.sport.snow, color.textMuted),
   },
-  card: {
-    borderRadius: radius.lg,
-    backgroundColor: color.surface,
+  cardRows: {
+    borderRadius: radius.group,
+    overflow: "hidden",
   },
-  inset: {
-    marginHorizontal: space.md,
+  // The first row's line goes under the card's top edge.
+  firstLineHidden: {
+    marginTop: -StyleSheet.hairlineWidth,
   },
   row: {
     minHeight: MIN_TAP_SIZE + space.md,
-    justifyContent: "center",
-    gap: space.xs / 2,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
+  },
+  rowWords: {
+    flex: 1,
+    gap: space.xs / 2,
+  },
+  arrow: {
+    color: color.textMuted,
+    fontSize: fontSize.title,
+    fontWeight: fontWeight.regular,
   },
   day: {
     ...font.body,

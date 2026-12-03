@@ -23,22 +23,42 @@ const FACE = 32;
 
 /**
  * A page over a group's page (TASK-495 part B): the members, the requests,
- * the invites. «←» and the edge go back to the group.
+ * the invites, the activity. «←» and the edge go back to the group. With
+ * `scrolls` false the page does not scroll: `children` is a list that
+ * scrolls itself, below the title (TASK-537, a long list drawn as it is
+ * seen; its own bottom room from `listBottom`).
  */
 export function GroupSubPage({
   title,
   onBack,
   testID,
+  scrolls = true,
   children,
 }: {
   title: string;
   onBack: () => void;
   testID: string;
+  scrolls?: boolean;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
   useBackCloses(true, onBack);
   const edge = useEdgeBack(onBack, true);
+  const titleRow = (
+    <View style={styles.titleRow}>
+      <Tap
+        style={styles.back}
+        onPress={onBack}
+        accessibilityRole="button"
+        accessibilityLabel={t("Back")}
+      >
+        <Text style={styles.backText}>←</Text>
+      </Tap>
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
+    </View>
+  );
   return (
     <Animated.View
       style={[StyleSheet.absoluteFill, styles.screen, edge.style]}
@@ -46,33 +66,37 @@ export function GroupSubPage({
       testID={testID}
     >
       {edge.shade}
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          {
-            paddingTop: insets.top + space.lg,
-            paddingBottom: insets.bottom + space.xl,
-          },
-        ]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.titleRow}>
-          <Tap
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Tap>
-          <Text style={styles.title} accessibilityRole="header">
-            {title}
-          </Text>
+      {scrolls ? (
+        <ScrollView
+          contentContainerStyle={[
+            styles.content,
+            {
+              paddingTop: insets.top + space.lg,
+              paddingBottom: insets.bottom + space.xl,
+            },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          {titleRow}
+          {children}
+        </ScrollView>
+      ) : (
+        <View
+          style={[styles.content, styles.fill, { paddingTop: insets.top + space.lg }]}
+        >
+          {titleRow}
+          <View style={styles.fill}>{children}</View>
         </View>
-        {children}
-      </ScrollView>
+      )}
     </Animated.View>
   );
+}
+
+/** The room under the last line of a list of a page that does not scroll:
+ * as a page that does. */
+export function useListBottom(): { gap: number; paddingBottom: number } {
+  const insets = useSafeAreaInsets();
+  return { gap: space.md, paddingBottom: insets.bottom + space.xl };
 }
 
 /** A member in a list: the picture and the name open the profile; what is
@@ -172,6 +196,9 @@ const styles = StyleSheet.create({
   content: {
     gap: space.md,
     paddingHorizontal: space.lg,
+  },
+  fill: {
+    flex: 1,
   },
   titleRow: {
     flexDirection: "row",

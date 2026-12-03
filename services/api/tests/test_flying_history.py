@@ -23,14 +23,12 @@ from test_drawings import (
 )
 
 from shaperoute_api.db import Database
-from shaperoute_api.flight_legs import KeptFlightPart
 from shaperoute_api.flying_history import (
     CACHE_S,
+    FLIGHTS_NEAR,
     MIN_PILOTS,
     TAKEOFF_M,
-    metres_between,
     months_back,
-    takeoff_index,
 )
 from shaperoute_api.flying_sites import Site, save_sites
 from shaperoute_api.run_stats import FLIGHT
@@ -82,28 +80,7 @@ def _history(app: TestClient, site: int, **params: Any) -> dict[str, Any]:
 # --- Without a database ---
 
 
-def test_the_takeoff_is_where_the_first_part_in_the_air_starts() -> None:
-    times = [0.0, 300.0, 600.0, 900.0, 1200.0]
-    parts = [KeptFlightPart.model_validate(p) for p in _kept(RACE)]
-    assert takeoff_index(times, parts) == 1
-    assert takeoff_index(times, []) == 0
-
-
-def _kept(parts: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    first = parts[0]["start_ms"]
-    return [
-        {
-            "kind": p["kind"],
-            "start_s": (p["start_ms"] - first) / 1000,
-            "end_s": (p["end_ms"] - first) / 1000,
-        }
-        for p in parts
-    ]
-
-
-def test_metres_and_months() -> None:
-    assert 990 < metres_between(START, SECOND) < 1010
-    assert metres_between(START, START) == 0
+def test_months() -> None:
     assert months_back(NOW) == [
         "2025-12",
         *(f"2026-{m:02d}" for m in range(1, 12)),
@@ -307,3 +284,46 @@ def test_the_flights_are_kept_for_a_while(
     assert _history(client, site)["few"] is True
     wall.t = wall.t + timedelta(seconds=CACHE_S)
     assert _history(client, site)["few"] is False
+
+
+def test_a_flight_counts_by_its_takeoff_wherever_its_walk_started(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    # A takeoff 25 km north of START, where the flight left the ground
+    # after a long walk up (TASK-544: no limit on where the track starts).
+    far = (START[0] + 25_000 / 111_195, START[1])
+    site = _site(database, far)
+    _flew(client, _pilot(client, 1), public=True)
+    assert _history(client, site)["records"]["longest_s"] is None
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE runs SET takeoff_point"
+            " = ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography",
+            (far[1], far[0]),
+        )
+    other = _site(database, (far[0], far[1] + 0.001))
+    assert _history(client, other)["records"]["longest_s"]["username"] == "pilot_1"
+
+
+def test_a_flight_without_its_takeoff_point_is_not_counted(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    site = _site(database, START)
+    _flew(client, _pilot(client, 1), public=True)
+    with database.connect() as conn:
+        conn.execute("UPDATE runs SET takeoff_point = NULL")
+    assert _history(client, site)["records"]["longest_s"] is None
+
+
+def test_the_flights_of_a_takeoff_are_found_on_the_index(
+    database: Database,  # noqa: F811
+) -> None:
+    assert "ST_DumpPoints" not in FLIGHTS_NEAR
+    site = _site(database, START)
+    with database.connect() as conn:
+        conn.execute("SET LOCAL enable_seqscan = off")
+        rows = conn.execute(
+            f"EXPLAIN {FLIGHTS_NEAR}", {"site": site, "takeoff": TAKEOFF_M}
+        ).fetchall()
+    plan = "\n".join(str(next(iter(row.values()))) for row in rows)
+    assert "runs_takeoff_point" in plan

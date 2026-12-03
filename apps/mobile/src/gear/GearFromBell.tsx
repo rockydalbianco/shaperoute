@@ -2,12 +2,12 @@ import type { Gear } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
 
 import { sessionEnded } from "../account/messages";
-import { fetchMyGear } from "../api/gear";
 import { useFollowsDoor } from "../social/followsDoor";
 import { type AskedGear, closeGearItem, useAskedGear } from "./gearDoor";
 import { GearEditor } from "./GearEditor";
 import { GEAR_ON } from "./gearOn";
 import type { GearApi } from "./GearSetting";
+import { forgetMyGear, readMyGear } from "./gearStore";
 
 type Props = {
   /** For the tests: the API, its fake fetch and key, and GEAR_ON. */
@@ -36,7 +36,7 @@ export function GearFromBellHost({ api = {}, on = GEAR_ON }: Props) {
       return;
     }
     let live = true;
-    void fetchMyGear(baseUrl, token, { fetchFn, key }).then((outcome) => {
+    void readMyGear(baseUrl, token, { fetchFn, key }, true).then((outcome) => {
       if (!live) {
         return;
       }
@@ -66,7 +66,10 @@ export function GearFromBellHost({ api = {}, on = GEAR_ON }: Props) {
       visible
       item={found.item}
       onClose={closeGearItem}
-      onSaved={closeGearItem}
+      onSaved={() => {
+        forgetMyGear();
+        closeGearItem();
+      }}
       token={token}
       api={{ baseUrl, fetchFn, key }}
       onSessionEnded={() => onSessionEnded(token)}

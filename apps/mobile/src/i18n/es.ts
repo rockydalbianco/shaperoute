@@ -4044,6 +4044,13 @@ export const ES: Table = {
   "Delete {name}? Its members, requests and invites go with it. This can't be undone.":
     "¿Eliminar {name}? Sus miembros, solicitudes e invitaciones se van con él. No se puede deshacer.",
   "Leave {name}?": "¿Salir de {name}?",
+  "See all activity": "Ver toda la actividad",
+  "Before you leave, make another member the admin.":
+    "Antes de salir, haz admin a otro miembro.",
+  "Choose admin": "Elegir admin",
+  "You're the only member: leaving deletes {name}. This can't be undone.":
+    "Eres el único miembro: al salir eliminas {name}. No se puede deshacer.",
+  "Leave and delete": "Salir y eliminar",
   Groups: "Grupos",
   "Withdraw the request": "Retirar la solicitud",
   "Accept invite": "Aceptar la invitación",
@@ -4432,4 +4439,28 @@ export const ES: Table = {
 
   // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)
   Yoga: "Yoga",
+
+  // src/yoga (TASK-531 part B3: the user's «Sì, approvo» of 2026-12-02 to the English texts,
+  // of 2026-12-03 to these translations, the levels' lines and the teachers' line)
+  Practice: "Práctica",
+  Practices: "Prácticas",
+  Courses: "Cursos",
+  Poses: "Posturas",
+  Suggested: "Sugerida",
+  "Last session": "Última sesión",
+  Goals: "Objetivos",
+  "Time of day": "Momento del día",
+  Flexibility: "Flexibilidad",
+  Strength: "Fuerza",
+  Balancing: "Equilibrio",
+  Relax: "Relajación",
+  Moderate: "Moderado",
+  Midday: "Mediodía",
+  Evening: "Noche",
+  "{count} poses": "{count} posturas",
+  "No intense poses": "Sin posturas intensas",
+  "Standing and balance": "De pie y en equilibrio",
+  "Planks, Crow, Camel": "Planchas, Cuervo, Camello",
+  "Are you a yoga teacher? Write to us to hold paid online classes in MuW.":
+    "¿Enseñas yoga? Escríbenos para dar clases online de pago en MuW.",
 };

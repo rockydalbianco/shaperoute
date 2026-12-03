@@ -32,7 +32,15 @@ export type StretchWeek = {
   /** The activity of any sport that ended last, up to now; none this week
    * and the one the month began with. */
   last: LastActivity | null;
+  /** The session that began last, of the ones counted here (TASK-531 part
+   * B3, «Last session» of yoga); none in the months read. Always there in
+   * a week read by `weekFrom`. */
+  lastSession?: LastSession | null;
 };
+
+/** A session done: when it began (ISO 8601) and how long it was, pauses
+ * left out. */
+export type LastSession = { startedAt: string; seconds: number };
 
 function sameDay(a: Date, b: Date): boolean {
   return (
@@ -42,16 +50,21 @@ function sameDay(a: Date, b: Date): boolean {
   );
 }
 
-/** The week of `today` out of the activities read. Pure, for the tests. */
+/** The week of `today` out of the activities read: the sessions of
+ * `activity`, stretching unless yoga asks for its own (TASK-531 part B3).
+ * Pure, for the tests. */
 export function weekFrom(
   activities: readonly CalendarActivity[],
   today: Date,
+  activity: string = STRETCHING,
 ): StretchWeek {
   const week = weekOf(today);
   const days = week.map(() => false);
   let sessions = 0;
   let seconds = 0;
   let last: LastActivity | null = null;
+  let lastSession: LastSession | null = null;
+  let lastBegan = -Infinity;
   for (const one of activities) {
     const began = new Date(one.started_at);
     if (Number.isNaN(began.getTime())) {
@@ -61,8 +74,12 @@ export function weekFrom(
     if (endedAt <= today.getTime() && (last === null || endedAt > last.endedAt)) {
       last = { sport: one.activity, endedAt };
     }
-    if (one.activity !== STRETCHING) {
+    if (one.activity !== activity) {
       continue;
+    }
+    if (began.getTime() > lastBegan && began.getTime() <= today.getTime()) {
+      lastBegan = began.getTime();
+      lastSession = { startedAt: one.started_at, seconds: one.duration_s };
     }
     const day = week.findIndex((of) => sameDay(of, began));
     if (day >= 0) {
@@ -71,13 +88,15 @@ export function weekFrom(
       seconds += one.duration_s;
     }
   }
-  return { days, sessions, minutes: Math.round(seconds / 60), last };
+  return { days, sessions, minutes: Math.round(seconds / 60), last, lastSession };
 }
 
-/** The week of `today`, once the API has answered; `fetchFn` is for the tests. */
+/** The week of `today`, once the API has answered; `fetchFn` is for the
+ * tests, `activity` for the week of yoga. */
 export function useStretchWeek(
   today: Date,
   fetchFn?: typeof fetch,
+  activity: string = STRETCHING,
 ): StretchWeek | null {
   const { apiUrl, account } = useFollowsDoor();
   const token =
@@ -105,12 +124,12 @@ export function useStretchWeek(
         }
         activities.push(...outcome.value.days.flatMap((day) => day.activities));
       }
-      setWeek(weekFrom(activities, today));
+      setWeek(weekFrom(activities, today, activity));
     });
     return () => {
       live = false;
     };
-  }, [apiUrl, token, today, fetchFn]);
+  }, [apiUrl, token, today, fetchFn, activity]);
   // A week read for an account is not shown once it has signed out.
   return apiUrl === null || token === null ? null : week;
 }

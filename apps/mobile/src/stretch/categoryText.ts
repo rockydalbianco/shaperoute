@@ -1,4 +1,5 @@
 import { t, tLater } from "../i18n";
+import { practiceName } from "../yoga/practiceText";
 import { CATEGORIES, type Category, type CategoryGroup } from "./categories";
 
 /**
@@ -80,7 +81,9 @@ export function sportOf(key: string): { sport: string; when: When } | null {
     : null;
 }
 
-/** A category's name, in the app's language: «Neck», «Running · After». */
+/** A category's name, in the app's language: «Neck», «Running · After».
+ * A yoga practice's too (TASK-531 part B3): a pose's page lists the goals
+ * it is good for among the categories. */
 export function categoryName(key: string): string {
   const sport = sportOf(key);
   if (sport !== null) {
@@ -89,7 +92,11 @@ export function categoryName(key: string): string {
   }
   const name = NAMES[key];
   if (name === undefined) {
-    throw new Error(`no name for the stretching category ${key}`);
+    const practice = practiceName(key);
+    if (practice === null) {
+      throw new Error(`no name for the stretching category ${key}`);
+    }
+    return practice;
   }
   return t(name);
 }

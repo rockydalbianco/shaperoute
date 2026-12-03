@@ -8,6 +8,7 @@ import detail from "@shaperoute/shared-types/fixtures/recommended-route.json";
 import list from "@shaperoute/shared-types/fixtures/recommended-routes.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { ImageManipulator } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 
@@ -34,6 +35,11 @@ jest.mock("expo-location", () => ({
   Accuracy: { Balanced: 3 },
   requestForegroundPermissionsAsync: jest.fn(),
   getCurrentPositionAsync: jest.fn(),
+}));
+// The picture is shrunk before it goes (TASK-537): here, to what was chosen.
+jest.mock("expo-image-manipulator", () => ({
+  SaveFormat: { JPEG: "jpeg" },
+  ImageManipulator: { manipulate: jest.fn() },
 }));
 jest.mock("expo-image-picker", () => ({
   launchImageLibraryAsync: jest.fn(),
@@ -128,8 +134,18 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({
       canceled: false,
-      assets: [{ uri: "file:///me.jpg", width: 900, height: 900, base64: CHOSEN }],
+      assets: [{ uri: "file:///me.jpg", width: 900, height: 900, base64: null }],
     } as ImagePicker.ImagePickerResult);
+  const image = {
+    saveAsync: jest.fn(async () => ({ base64: CHOSEN, width: 512, height: 512 })),
+  };
+  const context = { resize: jest.fn(), renderAsync: jest.fn(async () => image) };
+  context.resize.mockReturnValue(context);
+  jest
+    .mocked(ImageManipulator.manipulate)
+    .mockReturnValue(
+      context as unknown as ReturnType<typeof ImageManipulator.manipulate>,
+    );
   fetchSpy = jest.spyOn(globalThis, "fetch");
   api();
 });

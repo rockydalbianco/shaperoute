@@ -17,8 +17,8 @@ unisce il Coordinatore. Parte G
 (fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
 tavole e i colori per sport approvati, lista dei file al Coordinatore); G1
 (strada, #1871) approvata dall'utente sulle foto, la unisce il
-Coordinatore; G5 (modalità sci, #1898) in attesa delle foto e del sì
-dell'utente.
+Coordinatore; G5 (modalità sci, #1898) approvata dall'utente sulle foto
+(«Sì, vanno bene», 2026-12-03), la unisce il Coordinatore.
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in

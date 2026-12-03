@@ -92,6 +92,13 @@ export const IT: Table = {
   // src/activities/ActivityPost.tsx (TASK-546)
   "Post to Feed": "Pubblica nel Feed",
 
+  // src/share/SharePost.tsx («Post to Feed» in the editor, TASK-546 part B)
+  "Added to your post.": "Aggiunta al tuo post.",
+  "Your post has {count} photos already. Remove one first.":
+    "Il tuo post ha già {count} foto. Prima togline una.",
+  "Could not add it to your post. Try again.":
+    "Non è stato possibile aggiungerla al tuo post. Riprova.",
+
   // src/activities/activitiesDoor.ts
   "Sign up or log in to keep your runs and share them as drawings.":
     "Iscriviti o accedi per tenere le tue corse e condividerle come disegni.",

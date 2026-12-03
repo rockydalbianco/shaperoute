@@ -10,10 +10,9 @@ Their migration widens the check of runs and, for the outings of a group
 without a route (0090), the check of group runs, keeping what was there
 before.
 
-The server has them before the contract (SERVER_FIRST in
-test_sport_registry_api.py): no app says them in X-MuW-Reads, so none
-receives one until the app part brings the contract and the app's hidden
-profiles together.
+The server had them before the contract (part A); since the app part (B)
+the contract of packages/shared-types has them too, in the same order, and
+an app that says them in X-MuW-Reads receives them.
 """
 
 from __future__ import annotations
@@ -37,7 +36,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
-from test_sport_registry_api import SERVER_FIRST, in_the_contract
+from test_sport_registry_api import in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -69,7 +68,7 @@ WATER = tuple(STRAVA)
 each = pytest.mark.parametrize("sport", WATER)
 
 
-# --- the order, and the contract that does not have them yet --------------------
+# --- the order, and the contract that has them too -----------------------------
 
 
 def test_the_water_sports_are_recorded_without_a_shape_after_alpinism() -> None:
@@ -88,22 +87,18 @@ def test_the_water_sports_are_recorded_without_a_shape_after_alpinism() -> None:
     assert tuple(order[first + len(WATER) :]) == TRACKLESS_ACTIVITIES
 
 
-def test_the_server_has_them_before_the_contract() -> None:
-    # Yoga is after them, saved without a track (TASK-531 part B1).
-    assert SERVER_FIRST[: len(WATER)] == WATER
+def test_the_contract_has_them_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
     contract = json.loads((CONTRACT / "contract.json").read_text())
+    # But yoga, on the server before the contract (TASK-531 part B1).
+    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
+    assert list(RECORD_ACTIVITIES) == run_activities["record_activities"]
+    assert in_the_contract(KINDS) == reads["kinds"]
     for sport in WATER:
-        assert sport not in run_activities["run_activities"]
-        assert sport not in run_activities["record_activities"]
-        assert sport not in reads["kinds"]
+        # The contract of the routes keeps only what is drawn: no line there.
         assert sport not in contract["activities"]
         assert sport not in contract["distance_limits_m"]
-    # Everything else is the contract's, in its order.
-    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
-    assert in_the_contract(RECORD_ACTIVITIES) == run_activities["record_activities"]
-    assert in_the_contract(KINDS) == reads["kinds"]
 
 
 @each
@@ -167,15 +162,18 @@ def test_a_group_and_its_outings_take_it(sport: str) -> None:
 
 
 @each
-def test_no_app_of_today_reads_it(sport: str) -> None:
+def test_only_an_app_that_says_it_reads_it(sport: str) -> None:
     assert sport in NEWER_ACTIVITIES and sport in KINDS
     assert not OLD_APP.shows(sport)
-    # The app of today says what the contract has: not this one.
+    # The app of today says what the contract has: the four of them, since
+    # the app part (B).
     reads = json.loads((CONTRACT / "reads.json").read_text())
-    assert not reads_from([reads["this_app"]]).shows(sport)
-    # An app that says it, the one of the app part, reads it and not the
-    # other three.
-    said = reads_from([f"{reads['this_app']},{sport}"])
+    assert reads_from([reads["this_app"]]).shows(sport)
+    # An app of before the app part did not say them; one that says this one
+    # alone reads it and not the other three.
+    before = ",".join(k for k in reads["this_app"].split(",") if k not in WATER)
+    assert not reads_from([before]).shows(sport)
+    said = reads_from([f"{before},{sport}"])
     assert [one for one in WATER if said.shows(one)] == [sport]
 
 

@@ -1,7 +1,8 @@
 # TASK-531 — Yoga, corsi e nuove posizioni
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-02 (scelte dell'utente
-fatte); nessun codice prima del via del Coordinatore sulla lista dei file
+**Stato**: In corso · parte 0 chiusa e parte A fatta il 2026-12-02 (A1 in
+`main`, A2 #1873 da unire col sì dell'utente); B, C e D aspettano la lista
+dei file e il via del Coordinatore
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: parte 0 `docs/TASK-531-part-0`; poi una PR per parte
 **ADR**: ADR-0426 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -25,7 +26,8 @@ segmenti, le routine, il risveglio):
 
 1. **Yoga** come sport a sé, con la sua modalità.
 2. **Corsi**: programmi a giorni, una sessione al giorno, col progresso.
-3. **38 posizioni nuove**, in comune fra Yoga e Stretching (da 65 a 103).
+3. **37 posizioni nuove**, in comune fra Yoga e Stretching (da 65 a 102;
+   erano 38: «Corpse» è stata tolta, vedi l'Allegato B).
 
 ## Le scelte dell'utente (2026-12-02)
 
@@ -38,13 +40,13 @@ segmenti, le routine, il risveglio):
    rifare. Nessuna promessa medica nei testi. «Sun salutation» esce per
    ultimo (chiede le sequenze, parte D). Touch your toes, Splits, Desk
    posture e Mobility for runners si mostrano anche dentro Stretching.
-3. **Le 38 posizioni** («Sì, approvo») — Allegato B: sette solo nelle
-   sessioni intense; Plow, Shoulder stand e Headstand fuori apposta
+3. **Le posizioni** («Sì, approvo» su 38, poi 37 — Allegato B): sette
+   solo nelle sessioni intense; Plow, Shoulder stand e Headstand fuori apposta
    (caricano il collo, una figura stilizzata non basta a insegnarle).
 4. **I nomi** («Sì, anche sanscrito»): il nome grande è quello comune,
    tradotto come il resto dell'app; il nome sanscrito sta su una riga
    piccola nella sola pagina della posizione, uguale in tutte le lingue,
-   mai tradotto. Solo dove esiste: le 38 nuove e le 18 di oggi che lo yoga
+   mai tradotto. Solo dove esiste: le 37 nuove e le 18 di oggi che lo yoga
    usa già.
 5. **Lo schizzo delle schermate** («Sì, approvo»):
    https://claude.ai/artifact/VpXyRQtHFsMT7XLAq3EBBH (sorgenti in
@@ -65,7 +67,8 @@ segmenti, le routine, il risveglio):
 - [x] I nomi sanscriti — scelta 4.
 - [x] Schizzo delle schermate (canvas) — scelta 5.
 - [x] Testi in inglese — scelta 6.
-- [ ] Lista dei file al Coordinatore, parte per parte, prima del codice.
+- [x] Lista dei file al Coordinatore per la parte A (approvata il
+  2026-12-02). Per B, C e D va mandata prima del loro codice.
 
 ## Allegato A — i corsi (approvati 2026-12-02)
 
@@ -81,7 +84,7 @@ segmenti, le routine, il risveglio):
 | Mobility for runners | 14 | 8 | sì |
 | Better sleep | 7 | 10 | |
 
-## Allegato B — le 38 posizioni nuove (approvate 2026-12-02)
+## Allegato B — le 37 posizioni nuove (approvate 2026-12-02)
 
 «Fronte» = serve la vista di fronte (11). «Intensa» = solo nelle sessioni
 chieste intense (7).
@@ -96,7 +99,14 @@ chieste intense (7).
   · Dolphin · Puppy pose
 - **Seduti (7)**: Easy seat · Staff · Boat · Head to knee · Cow face
   (fronte) · Hero · Reverse table
-- **Sdraiati (4)**: Happy baby · Reclined butterfly · Fish · Corpse
+- **Sdraiati (3)**: Happy baby · Reclined butterfly (fronte, dall'alto) ·
+  Fish
+
+«Corpse» (Savasana) è stata tolta il 2026-12-02 («Sì, approvo» su
+`out/yoga-corsi/POSIZIONI.md`): è la stessa posizione di «Resting breath»,
+che c'è già e prende il nome sanscrito Savasana. L'elenco approvato segnava
+dieci viste di fronte e ne contava undici: l'undicesima è Reclined
+butterfly, vista dall'alto (deciso dall'agente su delega dell'utente).
 - **Sulle braccia (1)**: Crow (intensa)
 
 Le 18 di oggi che lo yoga usa già, e che prendono il nome sanscrito:
@@ -126,25 +136,36 @@ Un testo inglese ha una sola traduzione: «Balance» è già «Bilancio» e
 «Back» è già «Indietro», per questo l'equilibrio è «Balancing» e la
 schiena riusa «Back care».
 
+**Approvati dopo, il 2026-12-02**: i nomi, i nomi sanscriti e le righe
+«come si fa» delle 37 posizioni («Sì, approvo» su
+`out/yoga-corsi/POSIZIONI.md`; nel codice li tengono
+`yoga/exercisesYoga.test.ts` e `yoga/sanskrit.test.ts`, parola per parola)
+e le loro traduzioni in italiano, tedesco, francese e spagnolo («Sì,
+approvo» su `out/yoga-corsi/TRADUZIONI.md`).
+
 **Non ancora approvati**, da mandare all'utente in elenco prima della
-parte che li usa: le righe «come si fa» delle 38 posizioni e i nomi
-sanscriti (parte A), i titoli dei giorni e le descrizioni dei nove corsi
+parte che li usa: i titoli dei giorni e le descrizioni dei nove corsi
 (parte C).
 
 ## Da dove arrivano le immagini
 
 Nessuna foto e nessun video. Come in TASK-520, una posizione è una riga
 di angoli per i dodici segmenti della figura, disegnata sul telefono. Le
-65 di oggi sono circa 75 KB di sorgente (pose ed esercizi); 38 nuove ne
+65 di oggi sono circa 75 KB di sorgente (pose ed esercizi); 37 nuove ne
 aggiungono circa 45 KB prima della compressione: sull'OTA non pesano. Le
 sole immagini nuove sono poche icone a linea per corsi e pratiche, come
 quelle di `assets/ui/icons`, da contare con la lista dei file.
 
 ## Ordine delle parti (da confermare col Coordinatore)
 
-- **A — le posizioni**: le 38 come esercizi, il nome sanscrito nella
-  pagina della posizione. Solo dati e una riga di testo; file nuovi dove
-  si può. Serve subito anche allo Stretching.
+- **A — le posizioni** (fatta, vedi «Parte A»): le 37 come esercizi in
+  `src/yoga/`, in una lista loro (`YOGA_EXERCISES`), e il nome sanscrito
+  nella pagina della posizione. Solo dati e una riga di testo, in file
+  nuovi. Le posizioni nuove non si vedono ancora: entrano in
+  `stretch/allExercises.ts` con la parte che dà loro una pratica, un corso
+  o una categoria (`stretch/goodFor.test.ts` vuole ogni esercizio di
+  `ALL_EXERCISES` in almeno una categoria). Subito si vede solo il nome
+  sanscrito sulle 18 posizioni di oggi.
 - **B — Yoga nel menu sport e la sua modalità**: lo sport nel registro,
   «Oggi» e «Practice» col selettore, le pratiche. Dopo il guscio di
   TASK-526 A; l'ordine con 526 B e 466 E lo decide il Coordinatore.
@@ -156,12 +177,14 @@ quelle di `assets/ui/icons`, da contare con la lista dei file.
 
 ## Da verificare prima del codice
 
-- **Yoga sul server**: lo stretching è un'attività sua
-  (`sports/stretching.py`, `activity="stretching"`). Perché Feed e profilo
-  dicano «Yoga» serve un'attività `yoga` nel registro; se il database
-  vincola i valori serve una migrazione (il numero dal Coordinatore) e un
-  passo sul server col sì dell'utente. Senza, una sessione di yoga si
-  salverebbe come stretching.
+- **Yoga sul server** — verificato il 2026-12-02 sul codice di `main`:
+  la migrazione **serve**. `runs_activity_check` è un vincolo CHECK con
+  l'elenco delle attività e `runs_track_check` elenca quelle senza traccia
+  (`0079_stretching.sql` mostra come si allargano). Servono anche
+  `activities.py`, `reads.py`, `sports/yoga.py`, `stretch_sessions.py`
+  (oggi accetta solo `stretching`), i tipi condivisi e le fixture. È della
+  parte B: numero della migrazione dal Coordinatore, passo sul server col
+  sì dell'utente.
 - **Il progresso dei corsi**: il server salva già il nome della routine
   di ogni sessione (`ROUTINE_PATTERN`, lettere, cifre e trattini bassi, 40
   al massimo). Un nome come `course_beginners_d03` ci sta: da verificare
@@ -180,9 +203,12 @@ Parte 0: `docs/tasks/TASK-531.md`, `docs/STATUS.md`, `docs/DECISIONS.md`
 Le liste delle parti A–D sono **provvisorie**: vanno al Coordinatore, che
 decide l'ordine, prima di qualsiasi codice.
 
-**A**: `stretch/posesYoga.ts`, `stretch/posesYogaFront.ts`,
-`stretch/exercisesYoga.ts`, `stretch/sanskrit.ts` (nuovi, coi test);
-`stretch/allExercises.ts`, `stretch/ExercisePage.tsx`, i18n.
+**A** (lista definitiva, approvata dal Coordinatore il 2026-12-02) —
+A1: `apps/mobile/src/yoga/posesYoga.ts`, `posesYogaFront.ts`,
+`exercisesYoga.ts`, `sanskrit.ts` (nuovi, coi test) e
+`apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts`. A2:
+`apps/mobile/src/stretch/ExercisePage.tsx` e il suo test.
+`stretch/allExercises.ts` non si tocca nella parte A.
 
 **B**: `sports/yoga.ts`, `yoga/**` (nuovi: le pagine «Oggi» e
 «Practice», le pratiche); `settings/sport.ts`,
@@ -197,6 +223,50 @@ quattro corsi), i18n.
 **D**: `stretch/flows.ts` (nuovo), `stretch/StretchScreen.tsx`, il corso
 «Sun salutation» in `yoga/courses.ts`, i18n.
 
+## Parte A — fatta (2026-12-02)
+
+A1 = PR #1819, in `main` dal 2026-12-02 (sì dell'utente alla merge:
+«Sì, unisci 1819»). A2 = PR #1873, pronta lo stesso giorno: la riga
+sanscrita si vede, quindi la sua merge aspetta il sì dell'utente. Scelte
+tecniche, decise dall'agente su delega dell'utente:
+
+- **Dove stanno**: `src/yoga/`, non `src/stretch/`. `YOGA_EXERCISES` usa il
+  tipo `Exercise` dello stretching; le chiavi sono lettere e cifre
+  (`chairPose` per «Chair», perché `chair` è già una posizione).
+- **Le viste**: 26 di lato e 11 di fronte (le dieci dell'elenco più
+  Reclined butterfly dall'alto). Di fronte, `pose` resta la figura in
+  piedi, come nel quarto blocco di TASK-520.
+- **Le mani a terra**: la figura disegna le braccia un po' sotto il collo,
+  mentre il pavimento si calcola dal collo; una mano a terra è messa a metà
+  fra i due, così l'errore resta sotto mezzo spessore di linea.
+- **Secondi e posizione**: 20 s dove serve forza o equilibrio (e per tutte
+  le intense), 60 s per Easy seat e Reclined butterfly, 30 s le altre.
+  Low lunge è `floor` (un ginocchio a terra, come lo stretching del
+  flessore dell'anca), anche se l'elenco la tiene fra quelle in piedi.
+- **I testi**: 69 voci nuove per lingua e non 74, perché Mountain, Chair,
+  Dolphin, Boat e Fish c'erano già nelle tabelle con la parola giusta.
+- **Il nome sanscrito**: `yoga/sanskrit.ts`, per chiave d'esercizio, mai
+  dentro `t`/`tLater`; nella pagina è in corsivo, `fontSize.small`,
+  `color.textMuted`, come nello schizzo.
+
+Da sapere per la parte B:
+
+- Mettere `YOGA_EXERCISES` in `ALL_EXERCISES` chiede una categoria o una
+  pratica per ognuna, e `yoga/exercisesYoga.test.ts` oggi controlla che
+  **non** ci siano: quella prova va girata.
+- La riga «come si fa» di Fish è lunga 107 caratteri; i test degli
+  esercizi di TASK-520 tengono le righe sotto i 90. Nella pagina della
+  posizione sta su due righe (foto del 2026-12-02); va guardata sullo
+  schermo dello stretching.
+- «Good for» è vuoto sulle posizioni nuove finché non hanno categorie.
+- Lo strumento che calcola e disegna le pose (`design.mjs`) e le foto sono
+  nella cartella delle note condivise delle sessioni
+  (`task-531-a-design/`); non sono nel repository.
+
+Non verificato: le posizioni nuove su un telefono vero e sullo schermo
+dello stretching (nessuno schermo le apre prima della parte B); la pagina
+della posizione è stata vista solo nel simulatore, da un harness di prova.
+
 ## Fuori scope
 
 - Gli sport d'acqua (vela, windsurf, kitesurf, surf) e gli altri sport
@@ -208,4 +278,9 @@ quattro corsi), i18n.
 
 ## Esito
 
-*(a fine task)*
+- **Parte A** (2026-12-02): le 37 posizioni come dati (`src/yoga/`, #1819)
+  e il nome sanscrito nella pagina della posizione (#1873). Resta: vedere
+  la pagina su un telefono vero; le posizioni nuove si vedono con la
+  parte B.
+
+*(il resto a fine task)*

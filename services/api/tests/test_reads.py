@@ -46,7 +46,7 @@ def test_the_header_and_its_values_are_those_of_shared_types() -> None:
     fixture = _fixture()
     assert fixture["header"] == READS_HEADER
     assert list(OLD_APP_ACTIVITIES) == fixture["old_app_activities"]
-    # But the water sports, on the server before the contract (TASK-533).
+    # But yoga, on the server before the contract (TASK-531 part B1).
     assert in_the_contract(KINDS) == fixture["kinds"]
 
 
@@ -84,8 +84,9 @@ def test_the_app_of_today_reads_everything() -> None:
     # A workout at the gym and its post without a line too (TASK-385 B0),
     # a swim in a pool since TASK-400 B, a post of photos only since
     # TASK-312 part C2, a gym plan posted since TASK-485 part B, and the
-    # post of a night of sleep since TASK-467 part C. Not the water sports,
-    # which are on the server before the contract (TASK-533).
+    # post of a night of sleep since TASK-467 part C, and the water sports
+    # since TASK-533 part B. Not yoga, which is on the server before the
+    # contract (TASK-531 part B1).
     assert reads == replace(
         EVERYTHING, activities=tuple(in_the_contract(EVERYTHING.activities))
     )

@@ -145,7 +145,7 @@ def test_snowshoeing_is_an_activity_of_the_api_half_a_km_to_3() -> None:
     assert contract["activities"] == list(API_ACTIVITIES)
     assert contract["distance_limits_m"][SNOW] == [500, 3_000]
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
-    # But the water sports, on the server before the contract (TASK-533).
+    # But yoga, on the server before the contract (TASK-531 part B1).
     assert run_activities["run_activities"] == in_the_contract(get_args(RunActivity))
 
 

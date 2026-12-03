@@ -17,6 +17,7 @@ import {
 } from "react-native-safe-area-context";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { useMessagesDoor } from "../messages/messagesDoor";
 import { isTrackless } from "../activities/snow";
 import { GymSharePicture } from "../gym/GymSharePicture";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
@@ -80,7 +81,6 @@ import {
   TRACK_PHOTO_RESULTS,
   type TrackPlace,
 } from "./trackPhotoFrame";
-import { useOwnName } from "./TrackPhotoSheet";
 import { TrackSticker } from "./TrackSticker";
 import { FIRST_EDIT, type VideoEdit } from "./videoEdit";
 import { type VideoOutcome, videoProblem } from "./videoFile";
@@ -97,7 +97,21 @@ const POST_HEIGHT_SHARE = 0.46;
 type Props = {
   run: PostRun;
   onClose: () => void;
+  /** Another member's post in the Feed (TASK-525 C, inside since part B4):
+   * who ran it, written on the photo. Only «Photo» and «Sticker» then: a
+   * drawing of another member leaves the app as a poster or a video with
+   * nobody's consent (TASK-355, the user's choice). */
+  owner?: string;
+  /** The format the page opens on, when it has it; else its first. */
+  first?: ShareFormat;
 };
+
+/** The name of the account on this phone, as the photo writes it; null
+ * without one: no name, no photo (TASK-525, the user's choice). */
+function useOwnName(): string | null {
+  const { state } = useMessagesDoor().account;
+  return state.status === "signedIn" ? state.session.user.username : null;
+}
 
 /**
  * The post of a run, to make and share: one editor (TASK-529, ADR-0425,
@@ -118,8 +132,11 @@ type Props = {
  * (TASK-258), and opens as it was the next time: its numbers and emoji,
  * not its colours. A workout at the gym and a swim in a pool share their
  * tile alone (TASK-385 part D, TASK-400 part C): no formats nor tools.
+ * «Photo with track» in the Feed opens it too since part B4: on «Photo»,
+ * and on another member's post with only the photo and the sticker.
  */
-export function SharePost({ run, onClose }: Props) {
+export function SharePost(props: Props) {
+  const { onClose } = props;
   return (
     <Modal
       visible
@@ -130,13 +147,13 @@ export function SharePost({ run, onClose }: Props) {
       {/* Its own edges: from the Feed it opens inside the Pager, whose pages
           have no top edge, and «Close» went under the status bar. */}
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <SharePage run={run} onClose={onClose} />
+        <SharePage {...props} />
       </SafeAreaProvider>
     </Modal>
   );
 }
 
-function SharePage({ run, onClose }: Props) {
+function SharePage({ run, onClose, owner, first }: Props) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const postWidth = Math.min(
@@ -160,12 +177,17 @@ function SharePage({ run, onClose }: Props) {
   // How the poster is drawn, yellow with a black line when the post opens
   // (TASK-529): not kept with the post, as the look was not (TASK-450).
   const [postStyle, setPostStyle] = useState<PostStyle>(FIRST_STYLE);
-  const ownName = useOwnName();
+  // The name on the photo: the owner's on another member's post.
+  const signedName = useOwnName();
+  const ownName = owner ?? signedName;
   const formats = formatsOf({
     tileOnly: gym,
     trackPhoto: canMakeTrackPhoto(run, ownName),
+    trackOnly: owner !== undefined,
   });
-  const [format, setFormat] = useState<ShareFormat>("poster");
+  const [format, setFormat] = useState<ShareFormat>(() =>
+    first !== undefined && formats.includes(first) ? first : (formats[0] ?? "poster"),
+  );
   const [panel, setPanel] = useState<ShareTool | null>(null);
   const [sharing, setSharing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -534,7 +556,10 @@ function SharePage({ run, onClose }: Props) {
           </View>
         )}
 
-        {!gym && <StravaPostRow runKey={run.key} caption={caption} onSent={keep} />}
+        {/* Not one's own run on another member's post: no Strava. */}
+        {!gym && owner === undefined && (
+          <StravaPostRow runKey={run.key} caption={caption} onSent={keep} />
+        )}
       </ScrollView>
       <View
         style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]}

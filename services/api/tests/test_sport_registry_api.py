@@ -89,16 +89,18 @@ SINCE_GPX_TYPES = {
     "surfing": "surfing",
 }
 
-# The sports the API saves before the contract of packages/shared-types has
-# them (TASK-533 part A, ADR-0428, as a day of alpinism before them,
-# TASK-463 part A, ADR-0373): the water sports. An app never reads them
-# (X-MuW-Reads), as no app says them. The app part takes them away, bringing
-# the contract and the app's hidden profiles together; every test that holds
-# the API to the contract's lists reads them through `in_the_contract`.
-# Yoga after them (TASK-531 part B1, ADR-0426): saved without a track, the
-# last of the activities, until its own app part brings its contract.
+# The water sports (TASK-533, ADR-0428), after a day of alpinism: the API
+# saved them before the contract had them (part A), as a day of alpinism
+# before them (TASK-463 part A); the contract has them since part B.
 WATER: tuple[str, ...] = ("sailing", "windsurfing", "kitesurfing", "surfing")
-SERVER_FIRST: tuple[str, ...] = (*WATER, "yoga")
+
+# The sports the API saves before the contract of packages/shared-types has
+# them: yoga (TASK-531 part B1, ADR-0426), saved without a track, the last
+# of the activities, as the water sports before it. An app never reads it
+# (X-MuW-Reads), as no app says it. The app part (B2) takes it away, bringing
+# the contract and the app's hidden profile together; every test that holds
+# the API to the contract's lists reads them through `in_the_contract`.
+SERVER_FIRST: tuple[str, ...] = ("yoga",)
 
 
 def in_the_contract(names: Iterable[str]) -> list[str]:

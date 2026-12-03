@@ -93,7 +93,7 @@ def test_gravel_and_mtb_are_activities_of_the_api_10_to_30_km() -> None:
     for activity in (GRAVEL, MTB):
         assert contract["distance_limits_m"][activity] == [10_000, 30_000]
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
-    # But the water sports, on the server before the contract (TASK-533).
+    # But yoga, on the server before the contract (TASK-531 part B1).
     assert run_activities["run_activities"] == in_the_contract(get_args(RunActivity))
 
 

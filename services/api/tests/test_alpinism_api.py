@@ -73,9 +73,9 @@ def test_a_day_of_alpinism_is_recorded_without_a_shape_after_a_flight() -> None:
 
 def test_the_contract_has_it_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
-    # But the water sports, on the server before the contract (TASK-533).
+    # But yoga, on the server before the contract (TASK-531 part B1).
     assert run_activities["run_activities"] == in_the_contract(get_args(RunActivity))
-    assert run_activities["record_activities"] == in_the_contract(RECORD_ACTIVITIES)
+    assert run_activities["record_activities"] == list(RECORD_ACTIVITIES)
     reads = json.loads((CONTRACT / "reads.json").read_text())
     assert CLIMB in reads["kinds"]
     # The contract of the routes keeps only what is drawn: no line there.

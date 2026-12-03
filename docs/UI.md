@@ -6348,8 +6348,13 @@ altri pezzi) si aggancia alle strade mentre lo disegni, tratto per tratto,
   tratto resta fantasma senza avvisi e si riprova al tratto dopo.
 - **Undo e Redo**: le risposte restano in memoria (200), quindi un Undo e
   poi un Redo ridisegnano subito l'aggancio di prima.
-- Forme, immagini, foto e pezzi non si agganciano: arrivano nelle parti D
-  ed E.
+- La **linea a tocchi** («Line», parte D) si aggancia come il disegno a
+  mano ma senza lisciatura: ogni tocco resta un angolo netto e un punto
+  di passaggio (`mapdraw/tapped.ts`). Una linea a tocchi piegata o
+  cancellata in parte torna una linea a mano.
+- Forme, immagini pronte e pezzi non si agganciano mentre li metti: si
+  ancorano con «Draw route» (parte D, sotto). Le foto arrivano nella
+  parte E.
 - **«Draw route» ancorato** (parte C3): un disegno a mano si chiede con
   `placement: "anchored"`, senza magnete (quello del motore). Il percorso
   resta dove e come l'hai disegnato: non viene girato, spostato né
@@ -6364,6 +6369,20 @@ altri pezzi) si aggancia alle strade mentre lo disegni, tratto per tratto,
   somiglianza del motore del percorso sullo schermo (stesso testo, già
   tradotto). Solo con un percorso: con più percorsi le tessere A, B, C
   dicono già ognuna la sua.
+- **Forme, immagini pronte e pezzi ancorati** (parte D, scelte
+  dell'utente del 2026-12-04): con «Draw route» una forma del catalogo
+  (per nome; girata, per contorno), un'immagine pronta di «Draw» e più
+  pezzi messi insieme restano dove e come sono sulla mappa
+  (`placement: "anchored"`), con il fantasma e il punteggio sotto il
+  percorso come il disegno a mano. Non si agganciano dal vivo: la sonda
+  parte 300 ms dopo che la figura è sulla mappa, una volta per server. Un
+  pezzo che sia una foto lascia tutti i pezzi liberi. Mai sull'acqua o
+  sulla neve, dove il motore mette la forma da sé: lì tutto resta libero,
+  anche il disegno a mano.
+- **Niente «Try N km»** sotto una figura ancorata (parte D): né come
+  distanza migliore sotto il percorso né sotto un errore. La riscalerebbe
+  sulla mappa; la sua misura la decidi con due dita, e la nota della
+  distanza dice già di quanto viene più lunga.
 
 ## Il kit delle pagine (TASK-523, ADR-0417)
 

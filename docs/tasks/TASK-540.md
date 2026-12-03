@@ -237,3 +237,21 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   fondo ai moduli (`ExercisePicker`, `AddFoodSheet`, `FoodPhotoResult`).
   Prossime: B2 (il glifo «‹»), poi C e D, ognuna con la sua lista a fork 3
   dopo aver unito `main`.
+- 2026-12-04 — pronte in locale, impilate sopra #1932, una PR per parte
+  dopo il merge della precedente:
+  - **B2** (`feat/TASK-540-b2-back-glyph`, 9c455aee): `BackButton` al
+    posto del «‹» in 9 pagine (coach, post, foto, sonno, Aggiungi al Feed,
+    guida e storico esercizi, tabella del piano, peso); tolte da
+    `ui/ChipGlass.test.tsx` le due pagine senza più chip (OK di fork 3).
+  - **C** (`feat/TASK-540-c-titles`, 0c88337b): `font.title` per i titoli
+    di 6 pagine di palestra e stretching; nuovo
+    `theme/noHandFontSize.test.ts`: nessuna misura del testo nuova scritta
+    a mano, l'elenco di quelle rimaste (volo, numeri della palestra) può
+    solo scendere.
+  - **D** (`feat/TASK-540-d-section-headers`, 86dc60c2): `SectionHeader`
+    per i nomi dei gruppi in stretching, palestra e «Questa settimana»
+    della modalità allenamento; l'icona a linea «utensils» al posto di 🥗
+    nella casella dell'Alimentazione. Lasciati: i contatori («2 di 6»,
+    «Passo n di m»), i titoli di famiglia di `SportMenu`. Lista e test
+    inviati a fork 3.
+  - Poi: B4 (frecce «←», lista a fork 3 dopo D), E1–E3.

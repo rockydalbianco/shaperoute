@@ -1761,6 +1761,12 @@ D `profile/ProfileHome.tsx` (una riga); F `about/content/**`,
 
 ## Registro
 
+- **2026-12-03, OTA 30**: pubblicato dal Coordinatore il 2026-12-03 alle
+  02:06Z da 40f537fb, che contiene l'accensione (#1849): production iOS
+  `0922881d-710d-40ce-a8a0-2af2d0904f2a`, Android
+  `5f329606-2f1a-43c2-a3f4-9450bb9ce7e7`, prova
+  `d7cd45bc-80eb-4686-9e00-28ae44e38ea1`. Resta la prova dell'utente sul
+  telefono.
 - **2026-12-02, parte M, M2: il server, spento**: lista dei file al
   Coordinatore e suo via prima del codice; PR #1872 (provider, due
   indirizzi, fila e freni in memoria, test col modello finto, `API.md`,

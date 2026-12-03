@@ -323,7 +323,11 @@ export const PRACTICES: readonly Practice[] = [
 ];
 
 /** The groups of «Practice», in the page's order. */
-export const PRACTICE_GROUPS: readonly PracticeGroup[] = ["goals", "timeOfDay", "level"];
+export const PRACTICE_GROUPS: readonly PracticeGroup[] = [
+  "goals",
+  "timeOfDay",
+  "level",
+];
 
 /**
  * The stretching group whose colour a group of practices wears

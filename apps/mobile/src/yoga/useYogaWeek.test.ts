@@ -51,7 +51,11 @@ describe("the week of yoga", () => {
   });
 
   it("has no last session without one", () => {
-    const week = weekFrom([activity("stretching", at(11, 1, 7), 5)], at(11, 3, 12), YOGA);
+    const week = weekFrom(
+      [activity("stretching", at(11, 1, 7), 5)],
+      at(11, 3, 12),
+      YOGA,
+    );
     expect(week.sessions).toBe(0);
     expect(week.lastSession).toBeNull();
   });

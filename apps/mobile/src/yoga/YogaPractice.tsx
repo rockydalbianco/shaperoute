@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
+import { writeToMuwUrl } from "../nutrition/RecipesView";
 import { CategoryTile, PoseFigure } from "../stretch/CategoryTile";
 import { ExercisePage } from "../stretch/ExercisePage";
 import type { Exercise } from "../stretch/exercises";
@@ -59,6 +60,10 @@ function groupHint(group: PracticeGroup, practices: readonly Practice[]): string
  * touch opens the practice's page. «Poses» has every yoga pose with its
  * figure; a touch opens the pose's page. «Courses» says «Soon» until part C
  * brings them (the user's choice of 2026-12-03).
+ *
+ * Under the practices and the courses, a line for yoga teachers with «Write
+ * to MuW» (the user's ask and texts of 2026-12-03): the phone's mail app on
+ * a new message, as the chefs' line of «Recipes». Nothing is sent by MuW.
  */
 export function YogaPractice({ first = "practices" }: { first?: PracticePart }) {
   const headerScroll = useHeaderScroll();
@@ -172,7 +177,9 @@ export function YogaPractice({ first = "practices" }: { first?: PracticePart }) 
 
         {part === "poses" && (
           <View style={styles.group} testID="yoga-poses">
-            <Text style={styles.count}>{t("{count} poses", { count: poses.length })}</Text>
+            <Text style={styles.count}>
+              {t("{count} poses", { count: poses.length })}
+            </Text>
             <View style={styles.grid}>
               {poses.map((exercise) => (
                 <View key={exercise.key} style={styles.third}>
@@ -193,6 +200,30 @@ export function YogaPractice({ first = "practices" }: { first?: PracticePart }) 
                 </View>
               ))}
             </View>
+          </View>
+        )}
+
+        {part !== "poses" && (
+          <View style={styles.foot} testID="yoga-teachers">
+            <Text style={styles.footText}>
+              {t(
+                "Are you a yoga teacher? Write to us to hold paid online classes in MuW.",
+              )}
+            </Text>
+            <Tap
+              style={styles.write}
+              onPress={() => {
+                // A phone with no mail app set up opens nothing: there is
+                // nothing to say about it here.
+                void Linking.openURL(writeToMuwUrl(t("Working with MuW"))).catch(
+                  () => {},
+                );
+              }}
+              accessibilityRole="link"
+              testID="yoga-write"
+            >
+              <Text style={styles.writeText}>{t("Write to MuW")}</Text>
+            </Tap>
           </View>
         )}
       </ScrollView>
@@ -327,6 +358,28 @@ const styles = StyleSheet.create({
   count: {
     color: color.textMuted,
     fontSize: fontSize.small,
+  },
+  foot: {
+    gap: space.md,
+    alignItems: "flex-start",
+  },
+  footText: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
+  },
+  write: {
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
+  writeText: {
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
   },
   pose: {
     minHeight: MIN_TAP_SIZE,

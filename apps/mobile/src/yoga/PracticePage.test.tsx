@@ -46,8 +46,9 @@ describe("a yoga practice's page", () => {
     expect(screen.getByRole("header", { name: "Strength" })).toBeOnTheScreen();
     expect(radio("yoga-minutes-10").checked).toBe(true);
     expect(radio("yoga-minutes-5").checked).toBe(false);
-    expect(screen.getByText(`10 min · Moderate · ${routine.exercises.length} poses`))
-      .toBeOnTheScreen();
+    expect(
+      screen.getByText(`10 min · Moderate · ${routine.exercises.length} poses`),
+    ).toBeOnTheScreen();
     expect(screen.getAllByTestId(/^yoga-row-\d+$/)).toHaveLength(
       routine.exercises.length,
     );

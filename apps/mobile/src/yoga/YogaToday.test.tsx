@@ -113,7 +113,11 @@ describe("«Today» of yoga", () => {
   it("signed in, shows the week of yoga and the last session", async () => {
     // The week began in November: both months are asked.
     const fetchFn = answers(
-      month("2026-11", { sport: "yoga", began: new Date(2026, 10, 30, 7), minutes: 10 }),
+      month("2026-11", {
+        sport: "yoga",
+        began: new Date(2026, 10, 30, 7),
+        minutes: 10,
+      }),
       month(
         "2026-12",
         { sport: "stretching", began: new Date(2026, 11, 1, 7), minutes: 5 },

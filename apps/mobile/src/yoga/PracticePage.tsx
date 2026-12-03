@@ -57,12 +57,7 @@ export function PracticePage({ practiceKey, onClose }: Props) {
   const name = practiceName(practice.key) ?? "";
   const start = () => {
     rememberChoice(of, routine.choice);
-    startCategorySession(
-      practice.key,
-      routine.choice.minutes,
-      routine.exercises,
-      YOGA,
-    );
+    startCategorySession(practice.key, routine.choice.minutes, routine.exercises, YOGA);
     onClose();
   };
   return (

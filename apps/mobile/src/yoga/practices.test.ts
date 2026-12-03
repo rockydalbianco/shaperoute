@@ -129,7 +129,11 @@ describe("the yoga practices", () => {
   });
 
   it("wear the three colours of the sketch", () => {
-    expect(GROUP_TINT).toEqual({ goals: "body", timeOfDay: "moments", level: "sports" });
+    expect(GROUP_TINT).toEqual({
+      goals: "body",
+      timeOfDay: "moments",
+      level: "sports",
+    });
     expect(asCategory(practiceByKey("yoga_evening")!).group).toBe("moments");
   });
 });

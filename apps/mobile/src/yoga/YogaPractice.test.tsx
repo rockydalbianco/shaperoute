@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
+import { Linking } from "react-native";
 
 import { resetChoicesForTests } from "../stretch/stretchChoices";
 import { YogaPractice } from "./YogaPractice";
@@ -46,9 +47,7 @@ describe("«Practice»", () => {
     expect(goals.getByText("Back care")).toBeOnTheScreen();
     const moments = within(screen.getByTestId("yoga-group-timeOfDay"));
     expect(moments.getByText("3")).toBeOnTheScreen();
-    expect(
-      moments.getByRole("button", { name: "Morning, 10 min" }),
-    ).toBeOnTheScreen();
+    expect(moments.getByRole("button", { name: "Morning, 10 min" })).toBeOnTheScreen();
     expect(moments.getByRole("button", { name: "Midday, 5 min" })).toBeOnTheScreen();
     expect(moments.getByRole("button", { name: "Evening, 8 min" })).toBeOnTheScreen();
     const levels = within(screen.getByTestId("yoga-group-level"));
@@ -77,9 +76,29 @@ describe("«Practice»", () => {
     await render(<YogaPractice />);
     await press("yoga-part-courses");
     expect(radio("yoga-part-courses").checked).toBe(true);
-    expect(within(screen.getByTestId("yoga-courses-soon")).getByText("Soon"))
-      .toBeOnTheScreen();
+    expect(
+      within(screen.getByTestId("yoga-courses-soon")).getByText("Soon"),
+    ).toBeOnTheScreen();
     expect(screen.queryByTestId("yoga-group-goals")).toBeNull();
+  });
+
+  it("asks yoga teachers to write, under the practices and the courses", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    await render(<YogaPractice />);
+    expect(
+      screen.getByText(
+        "Are you a yoga teacher? Write to us to hold paid online classes in MuW.",
+      ),
+    ).toBeOnTheScreen();
+    await press("yoga-write");
+    expect(openURL).toHaveBeenCalledWith(
+      "mailto:hello@getmuw.app?subject=Working%20with%20MuW",
+    );
+    await press("yoga-part-courses");
+    expect(screen.getByTestId("yoga-teachers")).toBeOnTheScreen();
+    await press("yoga-part-poses");
+    expect(screen.queryByTestId("yoga-teachers")).toBeNull();
+    openURL.mockRestore();
   });
 
   it("lists the 55 poses and opens one's page", async () => {

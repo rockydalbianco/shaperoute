@@ -166,6 +166,10 @@ dato personale (§11).
 - Nessuno di questi tipi entra nell'email del giorno (TASK-262 B).
 - La push porta `{ kind, group_id }` o `{ kind, group_run_id }` e apre la
   pagina del gruppo o dell'uscita; `group_message` apre la chat del gruppo.
+- I push di una richiesta (un messaggio, un'uscita nuova o annullata, un
+  gruppo cancellato) partono **dopo la risposta**, tutti insieme in un solo
+  compito: chi scrive o pubblica non aspetta i membri, fino a 300
+  (TASK-543, ADR-0429).
 
 ## 9. Alpinismo
 

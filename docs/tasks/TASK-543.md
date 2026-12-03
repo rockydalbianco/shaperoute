@@ -1,7 +1,8 @@
 # TASK-543 — Gruppi lato server: foto per indirizzo, push fuori dalla richiesta, pagine più leggere
 
-**Stato**: In corso · parte 0 scritta il 2026-12-03 (lista dei file al
-Coordinatore, si aspetta il suo via per il codice)
+**Stato**: In corso · parte 0 il 2026-12-03, via del Coordinatore lo
+stesso giorno; B nella PR #1892 (armata); A e C scritte e provate in
+locale, si pubblicano dopo la #1885 (turno di `packages/shared-types`)
 **Fase**: 5 · **Filone**: Gruppi (corsia piccola delle «Migliorie 12-03»)
 **Branch**: parte 0 `docs/TASK-543-part-0` (senza PR: la raccoglie il
 Coordinatore); codice `feat/TASK-543-a-...`, `feat/TASK-543-b-...`,
@@ -282,6 +283,22 @@ Coordinatore prima: non è nella lista.
   prima dell'OTA di TASK-537 non contano più).
 - Il push mandato di nuovo appena si è letto (`_recipients`, punto 2 della
   lettura): è O14, lato app, TASK-537.
+
+## Cronologia
+
+- 2026-12-03 · parte 0 (`docs/TASK-543-part-0`); via del Coordinatore:
+  B subito, A e C con `packages/shared-types` dopo la #1885, tre PR
+  nell'ordine B → A → C.
+- 2026-12-03 · **B**, PR #1892: `Pusher.notify_all`, i tre `_tell`, la
+  pulizia della campanella ogni 10 minuti; test nuovi
+  `test_group_pushes_in_pool.py`, `test_bell_cleanup.py`; 186 test dei
+  moduli toccati verdi in locale.
+- 2026-12-03 · **A** (branch locale `feat/TASK-543-a-chat-photo-urls`,
+  parte server) e **C** (`feat/TASK-543-c-group-run-may-cancel`, server,
+  fixture e `index.ts`) scritte e verdi in locale, non pubblicate.
+- Il test previsto sul testo SQL con «una connessione che registra» è
+  fatto come in `test_comment_author_photos.py`: `psycopg.Connection.execute`
+  sostituito per la durata del test.
 
 ## Esito
 

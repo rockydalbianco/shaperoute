@@ -97,9 +97,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   `tasks/TASK-533.md`
 - **TASK-549 — Lo sci: mappa della stagione, giornate con numeri e foto,
   scheda della stazione, voto e après-ski** · ADR-0433; richiesta
-  dell'utente del 2026-12-03; parte 0: scelte fatte, località misurate,
-  parti A–G scritte. Nessun codice: le liste aspettano il via del
-  Coordinatore. File: — · `tasks/TASK-549.md`
+  dell'utente del 2026-12-03; A, B, C (server) in `main` (#1909, #1911,
+  #1912), sul server il deploy con la `0099`, l'import e le icone col sì
+  dell'utente; dentro anche la 429 E (parte F). D: lista approvata, testi
+  dall'utente. File: lista nel task file · `tasks/TASK-549.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

@@ -149,7 +149,8 @@ fonte libera.
    i nomi che non ha trovato) — **«Sì, scarica» il 2026-12-03**: la misura
    è qui sotto.
 5. Assorbire qui la parte E di TASK-429 («la grafica nuova delle
-   stazioni», oggi fra le idee «In attesa»).
+   stazioni», oggi fra le idee «In attesa») — **«Sì, dentro 549» il
+   2026-12-03**.
 6. I testi nuovi, in inglese con l'italiano.
 7. Après-ski e voto: la scala del voto, l'elenco delle bevande, chi lo
    vede, dove sta, la classificazione d'età — **risposta il 2026-12-03**
@@ -258,6 +259,11 @@ Cosa si fa (scelte tecniche, da registrare in ADR-0433):
   di condividere, conta le serate di après-ski e il voto delle giornate;
   il numero di bevande non fa graduatoria: si vede solo nella giornata
   condivisa. «Solo ad alcuni amici» resta proposto come task a parte.
+- 2026-12-03, domanda 5 (portata dal Coordinatore): «Sì, dentro 549». La
+  parte E di TASK-429, la grafica nuova delle Stazioni (le schede di «Your
+  resorts» col meteo), entra qui, nella parte F. TASK-429 resta com'è (il
+  suo file non si tocca); la voce «429 E» fra le idee «In attesa» di
+  `STATUS.md` la toglie il Coordinatore.
 
 ## Le parti
 
@@ -303,7 +309,10 @@ ramo da `main` e una PR; la lista va al Coordinatore prima del codice.
   approvare prima; la classificazione d'età sugli store è dell'utente.
 - **F — app: la scheda della stazione e le icone.** I cinque ampliamenti e
   l'icona (o il segno MuW) accanto al nome, nell'elenco e nella scheda;
-  la ricerca per luogo («Near Canazei»). Dopo B e C sul server.
+  la ricerca per luogo («Near Canazei»); la grafica nuova delle Stazioni,
+  le schede di «Your resorts» col meteo (la parte E di TASK-429, domanda
+  5). Dopo B e C sul server. La sua lista si riscrive al via, con le
+  pagine delle Stazioni.
 - **G — condividere voto e après-ski, la classifica delle serate.** La
   scelta per giornata, i campi sul server (una migrazione), la riga nella
   privacy (PR a sé, col sì dell'utente), la classifica fra chi condivide
@@ -372,3 +381,20 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   toccato), `__main__.py` non toccato. 16 test locali verdi. «#1909 pronta»
   al Coordinatore; si unisce da sola a CI verde; poi un passo sul server
   dell'utente. Prossima: B, al via del Coordinatore.
+- 2026-12-03: #1909 in `main` (`fffe2a3c`). Parte B = PR #1911
+  (`feat/TASK-549-b-resort-page`): `GET /ski-resorts/{id}/mine`, `/lines`,
+  `/board` (solo giornate pubblicate che chi chiede vede già, di sé e di
+  chi segue, mai attraverso un blocco) e il meteo a 7 giorni; una riga in
+  `__main__.py`. In `main` (`c15e89a1`).
+- 2026-12-03: parte C = PR #1912 (`feat/TASK-549-c-resort-search-icons`):
+  migrazione `0099`, la ricerca senza accenti (`name_folded`), l'import
+  con le 67 aree senza stato e le aree senza nome con 3 impianti (nome del
+  paese: della fonte, poi Geoapify col solo centro), le icone col comando a
+  mano `resort_icons`, `GET /ski-resorts/{id}/icon` e `icon_url` solo con
+  `SHAPEROUTE_RESORT_ICONS` acceso (spento di partenza). In `main`
+  (`c57dc289`). Sul server, ognuno col sì dell'utente: deploy con la
+  `0099`, l'import, le icone (comandi e controlli nel corpo della PR).
+- 2026-12-03: domanda 5 «Sì, dentro 549»: la 429 E entra nella parte F.
+  Lista della D approvata dal Coordinatore; i testi della D (domanda 6)
+  sono con lui per l'utente. Il codice D parte dopo quel sì; gli `i18n`
+  dopo #1900 in `main`, in un blocco in coda a ogni file.

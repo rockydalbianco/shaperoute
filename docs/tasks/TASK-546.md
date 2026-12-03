@@ -100,6 +100,20 @@ WebView (`messages/videoPage.ts`), quindi il lettore nativo che teneva
    quella del post pieno. Si confermano sulle foto del simulatore, prima
    del merge.
 3. La foto dell'editor al **primo** posto del post (proposta) o in fondo.
+4. **Il testo privacy** (parte B): oggi dice che la foto con la traccia
+   (TASK-525 / ADR-0422) non arriva mai al server. Pubblicata nel post ci
+   arriva, come ogni foto di un post (ADR-0170). Prima del codice di B si
+   rilegge il testo: se va cambiato, è una PR di testi col sì dell'utente.
+
+## Note dalla sessione di TASK-525 (2026-12-03)
+
+- Il Feed ha già la foto col disegno sopra: `social/composer/`
+  (`PostComposer.tsx`, `ComposedPhoto.tsx`, TASK-348 / ADR-0330), fatta
+  con view-shot. La parte B passa l'immagine dell'editor per quella
+  strada delle foto del post, non per un caricamento nuovo.
+- `share/trackPhotoFrame.ts` si chiama così apposta: `trackPhoto.ts`
+  accanto a `TrackPhoto.tsx` si scontra sul disco T9, che non distingue
+  maiuscole e minuscole. Vale per i nomi dei file nuovi.
 
 ## Deciso dall'agente su delega dell'utente
 

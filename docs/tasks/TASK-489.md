@@ -1727,6 +1727,29 @@ cibo**; lista vuota e lettura fallita non avvisano nessuno.
   `nutritionShown()`. Deciso dall'agente su delega dell'utente. Test in
   `__tests__/AppNutritionPush.test.tsx`.
 
+**Esito di M4 (2026-12-04; PR #1925, aggiunta alla precisazione 11)**.
+Privacy e termini di «Fotografa il cibo», nell'app
+(`about/content/{en,it,de,fr,es}.ts`) e sul sito (`site/privacy/**`,
+rigenerate con `make_privacy.mjs`), datati 4 dicembre 2026. La funzione
+resta spenta.
+
+- **I fatti, controllati nel codice di `main` (2525cb19)**: la foto non
+  va mai su disco e si libera appena il modello risponde; la lista dei
+  cibi resta nella memoria del server finché il telefono la ritira, al
+  massimo 30 minuti (`KEEP_S`); il conto delle foto del giorno è solo in
+  memoria e riparte ogni giorno; il registro tiene esito, numero di cibi
+  e secondi, senza account; la push «Your food list is ready.» non nomina
+  i cibi. Il capoverso approvato il 2026-12-02 non diceva la lista in
+  memoria, la push e il conto solo in memoria.
+- **Scelta dell'utente (2026-12-04, «Sì, approvo»)**: il capoverso del
+  2026-12-02 con tre frasi in più, prima italiano e inglese, poi tedesco,
+  francese e spagnolo. Il testo intero sta nella PR #1925. Il punto «On
+  your phone only» («and the photos of your meals») e il capoverso dei
+  termini sono quelli approvati il 2026-12-02.
+- **Resta**: la copia del sito sul server dopo il merge (Coordinatore,
+  col sì dell'utente; comando e frase da cercare nella PR); le etichette
+  dell'App Store e di Play da ricontrollare all'accensione; M5.
+
 **Le parti**, una PR per parte, ognuna con la lista dei file al
 Coordinatore prima di partire:
 
@@ -1740,7 +1763,7 @@ Coordinatore prima di partire:
 | M2b | **Fatta il 2026-12-03** (#1891): i freni dopo la misura (memoria, 2 thread, 300 s, 30 minuti), il tetto a Ollama nel compose | `services/ai`, `services/api`, `deploy/compose.yaml`; niente installato |
 | M3b | **Fatta il 2026-12-03** (#1884): le schermate, col modo d'attesa B, rese più semplici e poi più colorate su richiesta dell'utente, col suo sì sulle terze foto | app; foto dal simulatore all'utente |
 | M3c | **In PR il 2026-12-03** (#1906): la notifica a lettura finita (scelta «C» dell'utente): solo push, niente campanella, solo con almeno un cibo («No a entrambe»); la porta in `App.tsx` in PR #1915 | server e app |
-| M4 | Privacy e termini, nell'app e sul sito, online prima dell'accensione | testi; «Sì, unisci» dell'utente al Coordinatore |
+| M4 | **In PR il 2026-12-04** (#1925): privacy e termini, nell'app e sul sito, online prima dell'accensione; testi approvati dall'utente il 2026-12-04 | testi; copia del sito col sì dell'utente |
 | M5 | L'accensione: il modello sul server (passo dell'utente), l'interruttore, l'aggiornamento | server e OTA, col sì dell'utente |
 | M6 | «Take a photo» e il testo del permesso della fotocamera | **build nativa**, insieme a G2 |
 

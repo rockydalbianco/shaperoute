@@ -1202,6 +1202,16 @@ lettura fallita. Il resto deciso dall'agente su delega dell'utente.
 - **Test nuovi in un file nuovo** (`test_food_list_push.py`) invece che in
   `test_push.py`, che è di tutti.
 
+**Aggiunta di M4 (2026-12-04, PR #1925)**: privacy e termini. **Scelta
+di prodotto dell'utente** (2026-12-04, «Sì, approvo» in cinque lingue): il
+capoverso della privacy approvato il 2026-12-02 dice anche che la lista
+dei cibi aspetta nella memoria del server al massimo 30 minuti, che il
+conto del giorno riparte ogni giorno e il registro non tiene l'account,
+e che la push passa da Expo, Apple o Google senza nominare i cibi.
+Deciso dall'agente su delega dell'utente: le frasi seguono il codice di
+oggi (`KEEP_S` = 1800 s); se `KEEP_S` o il registro cambiano, cambia
+prima la privacy.
+
 ## ADR-0426 — Yoga, corsi e nuove posizioni sopra il motore dello stretching
 
 **Stato**: Proposta · 2026-12-02 · TASK-531. Scelte di prodotto

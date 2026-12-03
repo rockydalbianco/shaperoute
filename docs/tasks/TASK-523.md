@@ -551,7 +551,15 @@ approvato dal Coordinatore); documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte F3b: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte G1: vedi «Parti» (più i test toccati delle fini:
 `FinishScreen`, `FreeRunScreen`, `RunPanel`, `RunMiles`, `RunFreeRide`,
-`EndFoldedStrip`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`. Le
+`EndFoldedStrip`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`.
+Parte G4 (#1905, lista `out/stile-app/LISTA-FILE-PARTE-G4.md` approvata dal
+Coordinatore): `activities/EndHero.tsx` (`endColourOf` del volo) col suo
+test ed `EndFoldedStrip.test.tsx`, `air/FlightFinishCard.tsx`,
+`air/FlightPage.tsx`, `air/ReadyToFly.tsx`, `air/FlightsMonth.tsx`,
+`air/FlightBests.tsx`, `takeoffs/TakeoffsButton.tsx`, nuovo
+`air/flightIcons.ts`, i test `air/FlightPage.test.tsx`,
+`air/FlightRace.test.tsx`, `takeoffs/TakeoffsButton.test.tsx`; documenti:
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Le
 altre parti: la lista esatta va al Coordinatore prima di
 ognuna.
 
@@ -654,3 +662,12 @@ ognuna.
   approvo». Sonno e Apple Salute restano neutri alla fine della corsa finché
   `RunEnd.tsx` (489) non passa il colore. Il numero che conta e l'anello che
   si riempie verificati solo nei test.
+- 2026-12-03 — parte G4 (#1905): il sì dell'utente all'avvio e il via del
+  Coordinatore il 2026-12-03, lista dei file approvata (in più rispetto alla
+  lista di partenza `activities/EndHero.tsx`: il volo prende
+  `color.sport.air` come la neve in G2). Nessun testo nuovo: l'anello «In
+  the air» ai lettori di schermo è composto come «Time up: 76%» di G2. Le
+  icone dello schizzo (mirino, orologio, tachimetro) non sono nell'app: al
+  loro posto le Lucide che ci sono (montagna, cronologia, righello, vento,
+  segnaposto, curva), via del Coordinatore, da nominare all'utente con le
+  foto. Foto nel simulatore e sì dell'utente: in attesa.

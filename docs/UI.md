@@ -6545,3 +6545,20 @@ Health» il quadratino col cuore: nel colore dello sport quando chi li
 mostra lo passa (`colour`), altrimenti neutri (anello nel colore del
 testo, quadratino rialzato), come ora alla fine della corsa, della
 palestra e della vasca. Share, Keep running, Done e Save restano neutri.
+
+**Il volo** (parte G4, scelte 22–26 del 2026-12-02): l'indaco dell'aria
+(`color.sport.air`). Alla fine di un volo l'`EndHero` indaco con la
+distanza; in una gara a piedi e in volo l'anello «In the air», il tempo in
+volo sul tempo a piedi più quello in volo («In the air: 71%» ai lettori di
+schermo), e Total / On foot / In the air in una card sola con una linea
+sottile fra due righe, a piedi un quadratino neutro, in volo uno indaco; i
+riquadri sul velo; «Flight analysis» una riga col quadratino. Export, Share,
+Keep running e Done restano come prima, neutri. Nella pagina del volo
+«Ready to fly» è un `HeroCard` indaco col quadratino del parapendio e il
+punto del GPS pronto indaco (non più giallo); «Takeoffs» e ogni riga di
+«Your best flights» hanno il loro quadratino indaco con «›»; i giorni volati
+del mese sono pieni d'indaco, il numero nel colore che si legge meglio
+(`inkOnFilled`). Le icone sono le Lucide che l'app ha già (`air/flightIcons.ts`:
+montagna, cronologia, righello, vento, segnaposto, curva). La striscia della
+fine piegata di un volo ha il velo indaco. I blocchi entrano uno dopo l'altro
+(`Cascade`); un blocco senza niente da mostrare non prende posto.

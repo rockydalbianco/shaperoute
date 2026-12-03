@@ -67,29 +67,76 @@ quello che la misura mostra utile.
 
 ## Numeri della parte 0
 
-Da scrivere dopo il turno al simulatore.
+Turno al simulatore del 2026-12-04, 00:55–01:31, carico del Mac 5–12.
+Mediana (minimo–massimo), in ms da quando parte il JavaScript dell'app.
+Dati grezzi in `out/TASK-536/runs/`, riassunto in `out/TASK-536/summary-all.txt`
+(checkout principale).
+
+| | `main`, animazione intera (10) | `main`, corta (10) | mappa dopo `markFirstPage()`, corta (5) |
+|---|---|---|---|
+| primo disegno (M3) | 314 (259–927) | 410 (336–1046) | 252 (237–547) |
+| fine animazione (M4) | 3206 (3053–4420) | 2848 (2449–3984) | 1994 (1845–2537) |
+| thread JS occupato nei primi 3 s | 1940 (1447–2250) | 2358 (1952–2643) | 1550 (1395–1826) |
+
+Cosa dicono:
+
+1. **Un solo blocco**: il thread JS resta fermo in un unico pezzo da ~0,2 s a
+   ~2 s (1,5–2,4 s di fila). Non sono tanti lavori piccoli.
+2. **Il blocco è il primo disegno di `MuW`**, il componente che contiene
+   tutta l'app in `App.tsx`: parte a ~0,33 s e arriva al suo
+   `useLayoutEffect` dopo 1,03–1,19 s. Dentro c'è `MapScreen` con la mappa
+   (0,21–0,36 s solo per la sua parte).
+3. **L'animazione corta finisce tardi per colpa del blocco**: nella
+   TASK-500 finiva a ~1,4 s, qui a ~2,8 s. La sua fine (`onDone`) è JavaScript
+   e aspetta che il blocco finisca. L'utente vede quindi il blocco come
+   un'animazione più lunga, non come un tocco che non risponde.
+4. **Le tabelle non pesano**: `themedIdeas.ts` non si carica mai nei primi
+   15 s (con `inlineRequires` arriva solo con le idee a tema), e il catalogo
+   delle forme in `figure.ts` si legge in meno di 1 ms. Si tolgono dalla
+   parte A.
+5. **Mappa dopo `markFirstPage()`** (una riga in `MapScreen.tsx`: la mappa si
+   disegna se la pagina è attiva o se la prima pagina si è vista): fine
+   animazione da 2,85 s a 1,99 s, thread JS occupato da 2,36 s a 1,55 s.
+   **Prudenza**: questa serie è venuta dopo un riavvio di Metro, e anche
+   l'ingresso nel JavaScript era più veloce (155 ms contro 268 ms). Una parte
+   della differenza viene dal Mac, non dal cambio. La parte A la rimisura
+   alternando `main` e il cambio nella stessa sessione di Metro.
+6. **Metodo**: il Metro di Expo non vede le modifiche ai file sul disco T9.
+   Tra una variante e l'altra va riavviato con `--clear`, e si controlla che
+   il bundle servito contenga la variante (`curl` del bundle e `grep`). Il
+   dump arriva 28–47 s dopo l'apertura: lo script aspetta fino a 90 s.
 
 ## Domande all'utente
 
 Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
-Quella attesa: montare la mappa dopo l'animazione può far vedere la mappa
-qualche decimo di secondo dopo, se si tocca «Disegna» subito all'apertura.
+
+1. (2026-12-04, in attesa) Con la parte A l'animazione finisce prima, ma la
+   mappa comincia a caricarsi solo dopo. Chi apre l'app e va subito su
+   «Disegna» può vedere la mappa arrivare circa mezzo secondo dopo, invece
+   che già pronta. Proposta: accettarlo, perché l'animazione più corta lo
+   vede chiunque apra l'app, la mappa in ritardo solo chi va su «Disegna»
+   nel primo secondo.
 
 ## Parti (provvisorie, da confermare dopo la misura)
 
-- **A — Lavoro rimandato dopo il primo schermo**: mappa dopo
-  `markFirstPage()` (con `useFirstPageShown`, esiste già); tabelle al primo
-  uso; «Disegna» rimandata solo se la misura lo giustifica. Solo app (OTA).
+- **A — La mappa dopo il primo schermo**: in `MapScreen` la mappa si
+  disegna quando la pagina è attiva o dopo `markFirstPage()`
+  (`useFirstPageShown`, esiste già). Si rimisura con `main` alternato. Solo
+  app (OTA). Le tabelle sono escluse (punto 4 dei numeri).
+- **B — Il resto del primo disegno di `MuW`** (~0,8 s senza la mappa): da
+  misurare pagina per pagina prima di proporre qualcosa. Tocca `App.tsx`,
+  quindi si fa solo con il turno del Coordinatore e dopo la parte A.
 
-## File toccati (provvisori: la lista vera va al Coordinatore prima del codice)
+## File toccati (parte A; la lista va al Coordinatore prima del codice)
 
-- `apps/mobile/App.tsx` (a turno: lo assegna il Coordinatore)
 - `apps/mobile/src/screens/MapScreen.tsx`
-- `apps/mobile/src/mapdraw/useMapCanvas.ts`, `apps/mobile/src/mapdraw/figure.ts`
-- `apps/mobile/src/explore/themedIdeas.ts`
-- i loro test, più un test nuovo che verifica che la mappa non si monta prima
-  di `markFirstPage()`
+- `apps/mobile/src/screens/MapScreenFirstPage.test.tsx` (nuovo):
+  la mappa non si monta prima di `markFirstPage()`, si monta appena dopo, e
+  si monta subito se la pagina è attiva
 - `docs/tasks/TASK-536.md`
+
+`App.tsx`, `useMapCanvas.ts`, `figure.ts` e `themedIdeas.ts` non servono più
+alla parte A.
 
 ## Criteri di accettazione
 
@@ -98,8 +145,8 @@ qualche decimo di secondo dopo, se si tocca «Disegna» subito all'apertura.
 2. Con la parte A il thread JS si libera prima rispetto a `main`, nella
    stessa misura (mediana di 5 aperture, animazione corta e intera); il
    primo disegno e la fine dell'animazione non peggiorano.
-3. Test deterministici: la mappa non si monta prima di `markFirstPage()`, e
-   ci si monta appena dopo; le tabelle non si leggono finché non servono.
+3. Test deterministici: la mappa non si monta prima di `markFirstPage()`,
+   si monta appena dopo e si monta subito se la pagina è attiva.
 4. Nessuna differenza visibile all'apertura; le eventuali differenze
    (mappa più tarda se si tocca subito «Disegna») sono quelle approvate
    dall'utente.
@@ -107,6 +154,8 @@ qualche decimo di secondo dopo, se si tocca «Disegna» subito all'apertura.
 
 ## Cosa resta
 
-- Turno al simulatore per la misura (chiesto al Coordinatore).
-- Domande all'utente, una alla volta, dopo la misura.
-- Lista dei file al Coordinatore prima del codice.
+- Risposta dell'utente alla domanda 1.
+- Ok del Coordinatore alla lista dei file della parte A.
+- Parte A: codice, test, nuova misura alternata con `main` (turno al
+  simulatore dal Coordinatore).
+- Parte B: solo dopo A, con il turno su `App.tsx`.

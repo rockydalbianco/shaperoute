@@ -1,10 +1,12 @@
-import type { SkiResort } from "@shaperoute/shared-types";
+import type { SkiResort, SkiResortMine } from "@shaperoute/shared-types";
+import mine from "@shaperoute/shared-types/fixtures/ski-resort-mine.json";
 import resorts from "@shaperoute/shared-types/fixtures/ski-resorts.json";
 import weather from "@shaperoute/shared-types/fixtures/ski-resort-weather.json";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Linking } from "react-native";
 
 import { answers } from "../account/testing";
+import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { elevationsLabel, ResortPage, websiteOf } from "./ResortPage";
 
 jest.mock(
@@ -17,7 +19,11 @@ const FULL = resorts.resorts[0] as SkiResort;
 const BARE = resorts.resorts[1] as SkiResort;
 
 function page(resort: SkiResort, onBack = jest.fn()) {
-  const fetchFn: jest.Mock = answers({ status: 200, body: weather });
+  // The next 24 hours and the next 7 days (TASK-549 part F2) ask each.
+  const fetchFn: jest.Mock = answers(
+    { status: 200, body: weather },
+    { status: 200, body: weather },
+  );
   return (
     <ResortPage
       resort={resort}
@@ -92,4 +98,16 @@ test("beside the name, its icon from MuW's server; without one, MuW's sign", asy
   expect(
     screen.getByTestId(`resort-sign-${BARE.id}`, { includeHiddenElements: true }),
   ).toBeTruthy();
+});
+
+test("under the next 24 hours, the next 7 days; then one's own days there", async () => {
+  const skiResortMineOf = jest.fn(async () => mine as SkiResortMine);
+  await render(
+    <DrawingsContext.Provider value={{ skiResortMineOf } as unknown as DrawingsDoor}>
+      {page(FULL)}
+    </DrawingsContext.Provider>,
+  );
+  expect(await screen.findByTestId("resort-days")).toBeOnTheScreen();
+  expect(await screen.findByTestId("resort-mine")).toBeOnTheScreen();
+  expect(skiResortMineOf).toHaveBeenCalledWith(FULL.id);
 });

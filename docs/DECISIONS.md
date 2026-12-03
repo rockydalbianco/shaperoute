@@ -666,11 +666,11 @@ lasciando le righe d'indice.
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
-- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket e golf registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
 
 ## Voci nuove
 
-## ADR-0436 — Gli sport di campo: calcio, calcetto, basket e golf, registrati con la partita
+## ADR-0436 — Gli sport di campo: calcio, calcetto, basket, golf, tennis e padel, registrati con la partita
 
 **Stato**: Proposta · 2026-12-04 · TASK-552. Numero dal Coordinatore
 (fork 3). Le scelte di prodotto sono dell'utente, in corso
@@ -687,6 +687,9 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
 - **Quattro sport insieme** (scelta dell'utente, 2026-12-04): escono e si
   accendono insieme. Quattro attività nuove, registrate senza forma:
   `football`, `futsal`, `basketball`, `golf`; il Route Engine non cambia.
+- **Tennis e padel** (richiesta dell'utente, 2026-12-04: «aggiungi anche
+  lo sport tennis e paddle»): entrano qui, non in un task loro. Nomi,
+  numeri e tempi nella scelta 1 bis di `tasks/TASK-552.md`.
 - **Nomi ed emoji** (scelta dell'utente): «Football» / «Calcio» ⚽ (a 11 e
   a 7, il formato all'avvio), «Five-a-side» / «Calcetto» ⚽, «Basketball» /
   «Basket» 🏀, «Golf» ⛳, nella famiglia nuova «On the field» / «In campo»,

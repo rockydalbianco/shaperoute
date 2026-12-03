@@ -1,4 +1,4 @@
-# TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf
+# TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf, tennis, padel
 
 **Stato**: In corso · parte 0 (solo docs e domande all'utente) aperta il
 2026-12-04
@@ -20,9 +20,10 @@ dello store), gli i18n (oggi contesi da 549, 542, 511 B, 548 B)
 L'utente il 2026-12-04: «fai lo sport anche calcio e calcetto, basket, golf
 e registriamo la partita km percorsi gol, buche movimenti nel campo
 possibilità di inserire la squadra ruolo... e poi dammi suggerimenti».
+Poi, lo stesso giorno: «aggiungi anche lo sport tennis e paddle».
 
-Alla fine: nel pannello degli sport ci sono **calcio, calcetto, basket e
-golf**, registrati senza forma. Una partita salva tempo, km e la mappa di
+Alla fine: nel pannello degli sport ci sono **calcio, calcetto, basket,
+golf, tennis e padel**, registrati senza forma. Una partita salva tempo, km e la mappa di
 dove si è giocato (quando c'è il GPS), il risultato, i propri gol o punti,
 il ruolo e la squadra; una partita a golf salva i colpi buca per buca.
 
@@ -46,6 +47,16 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
 1. **Quali sport e in che ordine** («Tutti e quattro insieme», 2026-12-04):
    calcio, calcetto, basket e golf escono insieme. Scartata la proposta
    «calcio e calcetto, poi golf, poi basket».
+   **Aggiunta** (2026-12-04, «aggiungi anche lo sport tennis e paddle»):
+   tennis e padel entrano in questo task, prima elencati fuori scope.
+   Nomi, numeri e tempi nella scelta 1 bis.
+1 bis. **Tennis e padel.** Proposta: `tennis` «Tennis» 🎾 (singolo o
+   doppio, si sceglie all'avvio) e `padel` «Padel» 🎾 (sempre doppio), nella
+   famiglia «In campo»; risultato a set e game, scritto a fine partita o
+   game per game; a un tocco ace, doppio fallo, vincente, errore; km e
+   mappa del campo all'aperto, km «(stima)» dai passi al coperto (scelta 3);
+   una parte loro (H) che si accende insieme alle altre quattro.
+   *(chiesta il 2026-12-04)*
 2. **Nomi, emoji, famiglia** («Sì, così», 2026-12-04): `football`
    «Football» / «Calcio» ⚽ (a 11 e a 7, il formato si sceglie all'avvio
    della partita), `futsal` «Five-a-side» / «Calcetto» ⚽, `basketball`
@@ -106,15 +117,17 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
 
 ## Le parti (proposta, ordine dal Coordinatore con l'utente)
 
-- **A** — i quattro sport nel registro e la migrazione che allarga
+- **A** — gli sport nel registro e la migrazione che allarga
   `runs_activity_check` (server prima del contratto, come TASK-533 A).
   Migrazione dal Coordinatore quando ci si arriva.
 - **B** — calcio e calcetto: registrazione, numeri, gol a un tocco, ruolo,
   squadra come testo, mappa del campo.
 - **C** — golf: scorecard, buche da OSM, distanza dal green.
 - **D** — basket: punti e quarti, anche senza GPS.
-- B, C e D si accendono insieme (scelta 1): i quattro sport restano «Soon»
-  finché non sono pronte tutte e tre.
+- **H** — tennis e padel: set e game, tocchi, singolo o doppio (scelta
+  1 bis).
+- B, C, D e H si accendono insieme (scelta 1): gli sport restano «Soon»
+  finché non sono pronte tutte.
 - **E** — le squadre dentro i Gruppi: rosa, ruoli, partite, marcatori.
   Tocca `group_chat.py` e i Gruppi: dopo #1923 (TASK-540).
 - **F** — l'orologio: gol, punti e colpi dal polso. Dopo la build nativa
@@ -125,7 +138,7 @@ Prima del codice di ogni parte: la lista dei file al Coordinatore.
 
 ## Criteri di accettazione
 
-- [ ] Parte 0: le scelte 1–12 hanno una risposta dell'utente, scritta qui.
+- [ ] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.
 - [ ] ADR-0436 passa da «Proposta» ad «Attiva» con le scelte.
 - [ ] Ogni parte A–G ha la sua PR, coi criteri scritti qui prima del codice.
 
@@ -143,7 +156,7 @@ Le parti A–G: la lista si manda al Coordinatore prima del codice.
 ## Fuori scope
 
 - Disegnare forme per questi sport (salvo l'idea 10, in una parte sua).
-- Padel, tennis, pallavolo: con lo stesso stampo, in un task loro.
+- Pallavolo e beach volley: con lo stesso stampo, in un task loro.
 - Statistiche di squadra fra squadre diverse, campionati, calendari di lega.
 - Dati di persone che non hanno l'account.
 

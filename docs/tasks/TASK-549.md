@@ -154,6 +154,9 @@ fonte libera.
    vede, dove sta, la classificazione d'età — **risposta il 2026-12-03**
    (dove sta e chi lo vede; l'elenco delle bevande coi testi).
 
+8. La classifica dell'après-ski: che cosa conta (serate o bevande) —
+   **chiesta il 2026-12-03, in attesa**.
+
 ## Scelte dell'utente
 
 - 2026-12-03, domanda 1: «Sì, così». «Giornate» ha in cima la mappa «dove
@@ -192,8 +195,22 @@ fonte libera.
   telefono, come il diario di «Alimentazione»: non vanno al server, non
   entrano nel post, nessun altro li vede; i totali della stagione li fa il
   telefono; cambiando telefono si perdono. Nessuna migrazione per questo.
-  Nessuna classifica e nessun traguardo sulle bevande. Resta dell'utente
-  la classificazione d'età sugli store (riferimenti all'alcol).
+  Resta dell'utente la classificazione d'età sugli store (riferimenti
+  all'alcol).
+- 2026-12-03, aggiunta dell'utente alla domanda 7: «visibili solo a te ma
+  se vuoi puoi condividerli o rendere il profilo pubblico o solo ad alcuni
+  amici… e fare una classifica anche». Quindi: **di partenza** restano sul
+  telefono e li vedi solo tu; **se scegli di condividerli**, voto e
+  après-ski di quella giornata vanno al server con la giornata (una
+  migrazione, una riga nella privacy, un passo sul server) e li vede chi
+  vede il post. Da chiudere:
+  - **a chi**: il post ha già «Everyone», «Followers», «Only me»
+    (`VISIBILITIES`); «solo ad alcuni amici» oggi non esiste per nessun
+    post: proposta, un task a parte, perché tocca tutti i post;
+  - **la classifica** (domanda 8): fra chi condivide. Proposta: conta le
+    serate di après-ski e il voto, **non il numero di bevande**: la regola
+    1.4.3 di Apple vieta le app che spingono a bere molto, e una gara a
+    chi beve di più rischia il rifiuto in revisione.
 
 ## Le parti
 
@@ -232,3 +249,5 @@ PR aperta li tocca.
 - 2026-12-03: domanda 3 «Sì, queste tre»; chiesta la domanda 7.
 - 2026-12-03: domanda 3 corretta dall'utente in «tutte e 5».
 - 2026-12-03: domanda 7 «Solo sul telefono»; chiesta la domanda 4.
+- 2026-12-03: l'utente aggiunge la condivisione a scelta e una classifica;
+  chiesta la domanda 8. La domanda 4 (download) resta da chiedere.

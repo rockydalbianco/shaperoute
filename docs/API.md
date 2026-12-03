@@ -3716,8 +3716,13 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   (`StretchSession`) porta sempre `activity`: `stretching` o `yoga`. Mandata
   di nuovo, anche con un'altra `activity`, resta com'era. La legge solo
   un'app che dice `yoga` **e** `trackless` in `X-MuW-Reads`: quelle di oggi
-  no. Nessuna uscita di gruppo, nessun record, niente Strava. Il contratto
-  (`shared-types`) la prende con la parte B2. Test in `test_yoga_api.py`.
+  no. Nessuna uscita di gruppo, nessun record, niente Strava. Dalla parte B2
+  il contratto (`shared-types`) la ha: `sports/yoga.ts`, `activity?` in
+  `StretchSessionRequest` e `StretchSession` (`STRETCH_SESSION_ACTIVITIES`),
+  l'esempio in `fixtures/yoga-session.json`; l'app dice `yoga` in
+  `X-MuW-Reads` e mostra una sessione altrui come ogni attività senza
+  traccia, ma non ne salva finché Yoga non è acceso (parte B4). Test in
+  `test_yoga_api.py`.
 
 ### Sleep (TASK-467 parti B1, B1b ed E, ADR-0380)
 

@@ -2103,6 +2103,114 @@ resto deciso dall'agente su delega dell'utente)**:
 - **Yoga sul server**: verificato, un'attività `yoga` chiede una
   migrazione (`runs_activity_check`, `runs_track_check`); è della parte B.
 
+**Aggiunta del 2026-12-03 (parte B1, il server; deciso dall'agente su
+delega dell'utente, ordine e numero della migrazione dal Coordinatore)**:
+- **Una sessione di yoga è una sessione di stretching salvata come
+  un'altra attività**: stessa tabella `stretch_sessions`, stesso
+  `PUT /me/stretch-sessions/{key}`, con `activity` nella richiesta
+  (`"stretching"` se manca, oppure `"yoga"`) e nella risposta. Nessuna
+  tabella e nessun endpoint nuovi: la pratica sta dov'è la routine.
+  Scartato un endpoint a parte (`/me/yoga-sessions`): avrebbe copiato lo
+  stesso codice per una colonna di differenza.
+- **Migrazione `0096_yoga.sql`**: allarga `runs_activity_check` e
+  `runs_track_check`, come la `0079`; i vincoli di uscite di gruppo,
+  preferiti e record restano com'erano.
+- **Il server prima del contratto**, come gli sport d'acqua (ADR-0428):
+  la legge solo un'app che dice `yoga` e `trackless`, e nessuna lo dice
+  finché la parte B2 non porta contratto e profilo. Un'app che manda
+  `activity` a un server senza la B1 prende `422`: lo yoga si accende solo
+  dopo il passo sul server.
+- **La parte B in quattro PR**: B1 il server, B2 contratto e registro
+  dell'app con Yoga spento, B3 la modalità e le pagine dietro `YOGA_ON`,
+  B4 l'accensione col sì dell'utente alle foto.
+
+**Aggiunta del 2026-12-03 (parte B2, contratto e registro dell'app;
+deciso dall'agente su delega dell'utente)**:
+- **Salute**: lo yoga va ad Apple Salute come `.yoga` (57) e a Health
+  Connect come `EXERCISE_TYPE_YOGA` (83). Le due librerie installate li
+  hanno già: nessun codice nativo, niente da aspettare al taglio nativo.
+  Scartato `flexibility` (62 / 71), che è lo stretching.
+- **Energia**: 2,5 MET, lo yoga Hatha del Compendium of Physical
+  Activities (02150); lo stretching resta a 2,3.
+- **`activity` è facoltativo anche nella risposta** del contratto
+  (`StretchSession`): un server di prima della B1 non lo manda, e l'app
+  deve leggere lo stesso la sua risposta.
+- **Un esempio a parte** (`fixtures/yoga-session.json`), controllato dai
+  test del contratto e da `test_yoga_api.py`, invece di cambiare
+  `stretch-session.json`, che è ciò che mandano le app di oggi.
+- **Il pannello degli sport**: Yoga è la quarta voce di «Other», quindi
+  una riga in più. Sul simulatore (390 × 844) il pannello scorre già oggi
+  (contano anche i titoli delle famiglie e «Food»): la casella allunga lo
+  scorrimento di una riga. `SportButtonGrid.test.tsx` ora prova che ciò
+  che mostra una build dello store ci sta e che, nelle build di prova,
+  solo l'ultima riga resta fuori. Dove sta Yoga quando è acceso lo sceglie
+  l'utente (parte B4).
+- **Da confermare con l'utente alle foto di B4** (messi per poter
+  scrivere il registro, non decisi): l'emoji dei testi semplici, 🙏 (🧘 è
+  dello stretching), e il segno a linea, una figura seduta disegnata sulla
+  griglia di Lucide (sorgenti in `out/yoga-corsi/icons/`).
+
+**Aggiunta del 2026-12-03 (parte B3, la modalità e le pagine dietro
+`YOGA_ON = false`; scelta dell'utente dove detto, il resto deciso
+dall'agente su delega dell'utente)**:
+- **Una pratica è una categoria dello stretching col suo livello**
+  (`yoga/practices.ts`): la compone lo stesso `compose`, la mostra lo
+  stesso schermo, la salva la stessa coda. Di suo ha solo la durata da
+  scegliere: il livello è della pratica, e lo yoga si fa sul tappetino.
+  Le chiavi cominciano per `yoga_`, entro `ROUTINE_PATTERN`.
+- **Dodici pratiche**, come nello schizzo: sei obiettivi (Flexibility,
+  Strength, Balancing, Relax, Energy, Back care), tre momenti (Morning 10
+  min, Midday 5, Evening 8) e tre livelli (Gentle, Moderate, Intense).
+  Quali posizioni vanno in quale pratica l'ha scelto l'agente: ognuna
+  delle 37 nuove sta in almeno un obiettivo.
+- **Durate**: gli obiettivi 5 · 10 · 15 minuti e non 20, perché a 20 le
+  posizioni di forza restavano tenute 55–60 secondi; i livelli 5 · 10 ·
+  20 come nello schizzo, con liste più lunghe.
+- **La pratica consigliata** segue l'ora del telefono: Morning dalle 4
+  alle 11, Midday dalle 11 alle 17, Evening il resto.
+- **`ALL_EXERCISES` passa da 65 a 102**, le 37 di yoga in fondo. Le
+  categorie dello stretching non cambiano: una posizione di yoga sta in
+  una pratica, non in una categoria.
+- **«Good for»** mostra gli obiettivi di yoga solo con Yoga acceso, e non
+  ripete «Back care» e «Relax» quando la posizione è già nella categoria
+  di stretching con lo stesso nome.
+- **Solo una sessione di yoga manda `activity`**: una di stretching resta
+  la richiesta di oggi, che ogni server accetta.
+- **«Last session» dice giorno e minuti**, senza il nome della pratica:
+  le liste delle attività non portano la routine, e tenere un file sul
+  telefono per una riga sola sarebbe un altro posto dove i dati possono
+  divergere. La settimana riusa quella dello stretching, letta per le
+  attività `yoga`, col testo che c'è già («{count} sessions · {minutes}
+  min», sì dell'utente).
+- **Il selettore di «Practice» ha tre voci** (scelta dell'utente,
+  2026-12-03): Practices · Courses · Poses, e «Courses» dice «Soon» fino
+  alla parte C.
+- **La riga per gli insegnanti** (chiesta e scritta dall'utente) sta in
+  fondo a «Practices» e a «Courses», non sotto le 55 posizioni, dove
+  finirebbe dopo molti schermi; il messaggio si apre con l'oggetto
+  «Working with MuW», che c'è già per gli chef.
+- **Le icone della barra**: «Today» è il segno a linea dello sport, come
+  nella modalità «Uscite»; «Practice» un loto disegnato sulla griglia di
+  Lucide (sorgenti in `out/yoga-corsi/icons/`).
+- **Testi**: 20 voci nuove per lingua, approvate dall'utente il
+  2026-12-03, più la riga per gli insegnanti.
+
+**Aggiunta del 2026-12-03 (parte B4, l'accensione; scelte dell'utente
+sulle foto dal simulatore)**:
+- **Yoga si accende** (`ready` e `YOGA_ON`), dopo la `0096` sul server
+  (passo 36) e il sì dell'utente alle pagine della B3.
+- **Il posto**: in «Other», subito dopo Stretching («Sì, lì va bene»).
+  Nella build dello store «Other» passa a quattro sport e il pannello ha
+  una riga in più; scorreva già a 390 × 844 per i titoli delle famiglie e
+  «Food».
+- **L'emoji è il loto 🪷** («Usa 🪷»), non 🙏: 🧘 resta dello
+  Stretching. L'orologio la vede alla sua prossima build (`targets/watch/**`
+  non conta nelle impronte).
+- **Il segno a linea** resta la figura seduta («Sì, com'è»).
+- **«Good for» nello Stretching** mostra anche gli obiettivi di yoga di una
+  posizione in comune («Sì, va bene»), senza ripetere quelli che lo
+  Stretching ha già con lo stesso nome.
+
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 
 **Stato**: Attiva · 2026-12-02 · TASK-447 (#1810, #1839). Scelte di

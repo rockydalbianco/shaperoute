@@ -84,11 +84,12 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
-- **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parte 0 chiusa
-  il 2026-12-02; parte A fatta lo stesso giorno: le 37 posizioni come dati
-  in `src/yoga/` (#1819, in `main`) e il nome sanscrito nella pagina della
-  posizione (#1873). B (Yoga nel menu, con una migrazione), C e D aspettano
-  la lista dei file e il via del Coordinatore. File: — · `tasks/TASK-531.md`
+- **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parti 0 e A in
+  `main` (#1819, #1873). Parte B in quattro PR: B1 il server (#1881,
+  `0096` sul server dal passo 36) e B2 contratto e registro, Yoga «Soon»
+  (#1885, OTA 31) in `main`, resta la prova sul telefono; B3 la modalità,
+  in una sessione sua; B4 l'accensione. C e D aspettano. File: lista di
+  B3 nel task file · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
   #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto

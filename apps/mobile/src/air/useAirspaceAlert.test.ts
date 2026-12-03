@@ -12,6 +12,7 @@ import {
   setAirspaceAlerts,
 } from "./airspaceAlertPrefs";
 import { playAirspaceAlert } from "./airspaceAlertSound";
+import * as airspaceNear from "./airspaceNear";
 import { resetAirspace, setAirspace } from "./airspaceStore";
 import { ORIGIN, flightOf, T0 } from "./syntheticFlight";
 import { ALERT_AGAIN_MS, useAirspaceAlert } from "./useAirspaceAlert";
@@ -102,4 +103,25 @@ it("is silent on the ground, muted, or without a file", async () => {
   });
   await rerender({ track: FLIGHT, nowMs: END + 2000, sounding: true });
   expect(played).not.toHaveBeenCalled();
+});
+
+it("looks for the volumes near once a fix, not at every tick (TASK-534 part C)", async () => {
+  const looked = jest.spyOn(airspaceNear, "nearAirspaces");
+  try {
+    const { rerender } = await renderHook((props: Props) => useAirspaceAlert(props), {
+      initialProps: { track: FLIGHT, nowMs: END, sounding: true },
+    });
+    for (let tick = 1; tick <= 10; tick += 1) {
+      await rerender({ track: FLIGHT, nowMs: END + tick * 1000, sounding: true });
+    }
+    expect(looked).toHaveBeenCalledTimes(1);
+    const more = {
+      ...FLIGHT,
+      fixes: [...FLIGHT.fixes, { ...FLIGHT.fixes[30], timeMs: END + 11_000 }],
+    };
+    await rerender({ track: more, nowMs: END + 11_000, sounding: true });
+    expect(looked).toHaveBeenCalledTimes(2);
+  } finally {
+    looked.mockRestore();
+  }
 });

@@ -10,6 +10,7 @@ import type {
   SkiNames,
   SkiResort,
   SkiSeason,
+  SkiSeasonDays,
 } from "@shaperoute/shared-types";
 import { DRAWING_PHOTO_PLACES } from "@shaperoute/shared-types";
 import {
@@ -53,6 +54,7 @@ import {
 } from "../api/skiDays";
 import { fetchSkiNames } from "../api/skiNames";
 import { fetchSkiSeason } from "../api/skiSeason";
+import { fetchSkiSeasonDays } from "../api/skiSeasonDays";
 import { themedOf } from "../contest/contestApi";
 import { enteredIn, keptContest } from "../contest/contestKept";
 import { sendEntry } from "../contest/sendEntry";
@@ -182,6 +184,12 @@ export type DrawingsDoor = {
    * null with nobody signed in, or when the API did not give it. Without
    * it (a door of a test made before) there is no season. */
   skiSeasonOf?: (from: string, to: string) => Promise<SkiSeason | null>;
+  /** Every day of skiing between two days, published or not (TASK-549
+   * part D); null as skiSeasonOf: «Days» then says they could not load. */
+  skiDaysOf?: (from: string, to: string) => Promise<SkiSeasonDays | null>;
+  /** The post of one's own day of skiing, whole, to open it from «Days»
+   * (TASK-549 part D); null when it did not come. */
+  skiDayDrawingOf?: (drawingId: string) => Promise<Drawing | null>;
 };
 
 const NO_KEYS: ReadonlySet<string> = new Set();
@@ -213,6 +221,8 @@ const NOTHING: DrawingsDoor = {
   followedResortsOf: async () => null,
   followResortOf: async () => false,
   skiSeasonOf: async () => null,
+  skiDaysOf: async () => null,
+  skiDayDrawingOf: async () => null,
 };
 
 /** Without «Profile» around it (a test of one screen): no drawings. */
@@ -687,6 +697,41 @@ export function useDrawingsOf(
     [baseUrl, ended, fetchFn, key, token],
   );
 
+  // TASK-549 part D: every day of the season, and the post of one to open.
+  const skiDaysOf = useCallback(
+    async (from: string, to: string) => {
+      if (token === null || baseUrl === null) {
+        return null;
+      }
+      const outcome = await fetchSkiSeasonDays(baseUrl, token, from, to, {
+        fetchFn,
+        key,
+      });
+      if (outcome.kind === "ok") {
+        return outcome.value;
+      }
+      ended(token, outcome);
+      return null;
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
+  const skiDayDrawingOf = useCallback(
+    async (drawingId: string): Promise<Drawing | null> => {
+      if (token === null || baseUrl === null) {
+        return null;
+      }
+      const outcome = await fetchDrawing(baseUrl, token, drawingId, { fetchFn, key });
+      if (outcome.kind !== "ok") {
+        ended(token, outcome);
+        return null;
+      }
+      // «Days» opens a Drawing: the whole track stands for its preview.
+      return { ...outcome.value, track_preview: outcome.value.track };
+    },
+    [baseUrl, ended, fetchFn, key, token],
+  );
+
   const keepSkiDayOf = useCallback(
     async (runKey: string, request: SkiDayRequest): Promise<SkiDaySent> => {
       if (token === null || baseUrl === null) {
@@ -849,6 +894,8 @@ export function useDrawingsOf(
       followedResortsOf,
       followResortOf,
       skiSeasonOf,
+      skiDaysOf,
+      skiDayDrawingOf,
     }),
     [
       publicKeys,
@@ -878,6 +925,8 @@ export function useDrawingsOf(
       followedResortsOf,
       followResortOf,
       skiSeasonOf,
+      skiDaysOf,
+      skiDayDrawingOf,
     ],
   );
 }

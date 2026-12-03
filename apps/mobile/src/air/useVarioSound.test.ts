@@ -10,6 +10,7 @@ import { flightOf, T0 } from "./syntheticFlight";
 import { useVarioSound } from "./useVarioSound";
 import { DEFAULT_VARIO_PREFS, resetVarioPrefs, setVarioPrefs } from "./varioPrefs";
 import { playTone, stopTones } from "./varioSound";
+import { SOUND_STALE_MS } from "./varioTone";
 
 jest.mock("./varioSound", () => ({
   playTone: jest.fn(),
@@ -106,4 +107,49 @@ it("goes quiet when the recording's screen goes", async () => {
   });
   await unmount();
   expect(stopTones).toHaveBeenCalled();
+});
+
+it("goes quiet by itself once the fixes stop, with no clock ticking (TASK-534 part C)", async () => {
+  jest.useFakeTimers();
+  try {
+    // In pocket mode the recording's clock stands still: only the fixes
+    // move `nowMs`, and they have stopped.
+    await renderHook((props: Props) => useVarioSound(props), {
+      initialProps: { track: climbing, nowMs: END, sounding: true },
+    });
+    expect(lastTone()?.[0]).not.toBeNull();
+    await act(async () => {
+      jest.advanceTimersByTime(SOUND_STALE_MS);
+    });
+    expect(lastTone()?.[0]).not.toBeNull();
+    // As the clock of before, a tick past SOUND_STALE_MS: silence.
+    await act(async () => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(lastTone()).toEqual([null, 1]);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it("a new fix in time keeps it sounding (TASK-534 part C)", async () => {
+  jest.useFakeTimers();
+  try {
+    const longer = flightOf([
+      { kind: "glide", seconds: 31, airspeedMps: 10, headingDeg: 90, varioMps: 2.2 },
+    ]);
+    const { rerender } = await renderHook((props: Props) => useVarioSound(props), {
+      initialProps: { track: climbing, nowMs: END, sounding: true },
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    await rerender({ track: longer, nowMs: END + 1000, sounding: true });
+    await act(async () => {
+      jest.advanceTimersByTime(SOUND_STALE_MS);
+    });
+    expect(lastTone()?.[0]).not.toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
 });

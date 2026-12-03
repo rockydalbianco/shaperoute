@@ -4463,4 +4463,26 @@ export const IT: Table = {
   "e.g. Across the lake to the beach": "es. Traversata del lago fino alla spiaggia",
   "e.g. Ski area, slopes or trails": "es. Comprensorio, piste o anelli",
   "e.g. A hut, a summit, a lake": "es. Un rifugio, una cima, un lago",
+  // src/skimode/ (TASK-549 part D: «Days», the season's map and every day;
+  // texts approved 2026-12-03)
+  "Where you skied": "Dove hai sciato",
+  "{count} resort": "{count} stazione",
+  "{count} resorts": "{count} stazioni",
+  "{count} day@@ski": "{count} giornata",
+  "{count} days@@ski": "{count} giornate",
+  "Show all resorts": "Mostra tutte le stazioni",
+  "No resort yet: choose one at the end of a day to see it here.":
+    "Ancora nessuna stazione: sceglila a fine giornata per vederla qui.",
+  "Map of the resorts you skied this season":
+    "Mappa delle stazioni dove hai sciato in questa stagione",
+  List: "Elenco",
+  "No days on the snow this month.": "Nessuna giornata sulla neve in questo mese.",
+  "Not published": "Non pubblicata",
+  "No resort": "Senza stazione",
+  "{count} photo": "{count} foto",
+  "{count} photos": "{count} foto",
+  "No photos: a day keeps them only with a post others can see.":
+    "Nessuna foto: una giornata le tiene solo con un post che vedono anche gli altri.",
+  "Photo {n} of {count}": "Foto {n} di {count}",
+  "Your days could not load.": "Le tue giornate non si sono caricate.",
 };

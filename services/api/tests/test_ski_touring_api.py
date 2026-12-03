@@ -223,7 +223,7 @@ def test_the_migration_adds_ski_touring_to_runs_only_and_keeps_the_rest(
     # (0069, TASK-305 parts R), a wheelchair (0071, TASK-414), alpinism
     # (TASK-463).
     # And stretching (TASK-475).
-    # And the water sports (TASK-533).
+    # And the water sports (TASK-533), and yoga (TASK-531).
     later = {
         "snowshoeing",
         "paragliding",
@@ -234,5 +234,6 @@ def test_the_migration_adds_ski_touring_to_runs_only_and_keeps_the_rest(
         "windsurfing",
         "kitesurfing",
         "surfing",
+        "yoga",
     }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

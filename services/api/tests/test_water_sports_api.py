@@ -89,7 +89,8 @@ def test_the_water_sports_are_recorded_without_a_shape_after_alpinism() -> None:
 
 
 def test_the_server_has_them_before_the_contract() -> None:
-    assert SERVER_FIRST == WATER
+    # Yoga is after them, saved without a track (TASK-531 part B1).
+    assert SERVER_FIRST[: len(WATER)] == WATER
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
     contract = json.loads((CONTRACT / "contract.json").read_text())
@@ -290,6 +291,7 @@ def test_the_migration_adds_them_to_runs_and_group_runs_and_keeps_the_rest(
             == track_check
         )
     # Every activity of a run is let in once all migrations up to this one
-    # ran, and every sport of an outing without a route in a group run.
-    assert set(get_args(RunActivity)) <= set(after["runs_activity_check"])
+    # ran, but the one of a later migration, yoga (TASK-531), and every
+    # sport of an outing without a route in a group run.
+    assert set(get_args(RunActivity)) - {"yoga"} <= set(after["runs_activity_check"])
     assert set(OUTING_SPORTS) <= set(after["group_runs_activity_check"])

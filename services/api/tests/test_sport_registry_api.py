@@ -95,7 +95,10 @@ SINCE_GPX_TYPES = {
 # (X-MuW-Reads), as no app says them. The app part takes them away, bringing
 # the contract and the app's hidden profiles together; every test that holds
 # the API to the contract's lists reads them through `in_the_contract`.
-SERVER_FIRST: tuple[str, ...] = ("sailing", "windsurfing", "kitesurfing", "surfing")
+# Yoga after them (TASK-531 part B1, ADR-0426): saved without a track, the
+# last of the activities, until its own app part brings its contract.
+WATER: tuple[str, ...] = ("sailing", "windsurfing", "kitesurfing", "surfing")
+SERVER_FIRST: tuple[str, ...] = (*WATER, "yoga")
 
 
 def in_the_contract(names: Iterable[str]) -> list[str]:
@@ -132,13 +135,13 @@ def test_the_tables_are_those_of_before_in_their_order() -> None:
     assert order.index("ski_touring") == order.index("xc_skiing") + 1
     assert order.index("paragliding") == order.index("ski_touring") + 1
     assert order.index("alpinism") == order.index("paragliding") + 1
-    assert order[order.index("alpinism") + 1 :] == list(SERVER_FIRST)
+    assert order[order.index("alpinism") + 1 :][: len(WATER)] == list(WATER)
     assert RECORD_ACTIVITIES == (
         *BEFORE_RECORD_ACTIVITIES,
         "ski_touring",
         "paragliding",
         "alpinism",
-        *SERVER_FIRST,
+        *WATER,
     )
     assert _without_since(GPX_TYPES) == list(BEFORE_GPX_TYPES.items())
     assert {name: GPX_TYPES[name] for name in SINCE} == SINCE_GPX_TYPES

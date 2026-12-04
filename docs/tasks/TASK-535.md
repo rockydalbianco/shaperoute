@@ -1,6 +1,6 @@
 # TASK-535 — Allenamento leggero: stretching e palestra
 
-**Stato**: In corso · parte 0 (documenti e scelte dell'utente) ·
+**Stato**: In corso · parte 0 chiusa il 2026-12-04, codice non iniziato ·
 **Coordinatore**: fork 4 · 2026-12-04
 **Branch**: `docs/TASK-535-part-0` (parte 0); il codice in un ramo per parte
 
@@ -102,8 +102,13 @@ stesso tipo (con «Riduci movimento» non anima scala e opacità, ma la vista
   sul telefono). La stessa campanella suona alla fine del recupero in
   palestra (`m/gym/restAlert.ts:8`): la scelta vale anche lì.
 
-**Proposta**: quando l'app va dietro lo stretching si mette in pausa e la
-pausa entra nelle `pauses` salvate; per i suoni, scelta 1 qui sotto.
+**Deciso** (scelte 1 e 2 qui sotto): uscendo dall'app lo stretching va in
+pausa e la pausa entra nelle `pauses` salvate; i suoni si sentono anche in
+silenzioso, mescolati alla musica. `chime.ts` imposta la modalità audio
+prima del primo suono (stretching o recupero in palestra, che passano tutti
+di lì); la corsa all'avvio rimette la sua (`RUN_AUDIO`, `runAudio.ts:82`),
+e durante una corsa lo stretching non suona. Nessun file della palestra da
+toccare per la campanella del recupero.
 
 ### U9 — Stretching: l'anteprima parte da sola
 
@@ -114,7 +119,8 @@ pausa entra nelle `pauses` salvate; per i suoni, scelta 1 qui sotto.
 - La figura del collo vista di lato (un'asta con la testa) si capisce
   poco: fuori da questo task (pose e disegni sono di TASK-520).
 
-**Proposta**: scelta 3 qui sotto.
+**Deciso**: scelta 3 qui sotto (figura ferma finché non si tocca ▶,
+«Export video» in fondo accanto a «Start»).
 
 ### U10 — Palestra di un utente nuovo
 
@@ -126,17 +132,64 @@ pausa entra nelle `pauses` salvate; per i suoni, scelta 1 qui sotto.
   «This month» la riga dice `monthLine` = «This month: 0 times»
   (`gym/GymDrawGuide.tsx:80-84`, scritta per un'altra schermata).
 
-**Proposta**: scelte 4 e 5 qui sotto.
+**Deciso**: scelte 4 e 5 qui sotto (frase da primo giorno nella riga del
+Coach; «0 volte» sotto «This month»).
 
 ## Scelte dell'utente (parte 0)
 
-Da fare una alla volta, ognuna con la proposta pronta.
+Fatte il 2026-12-04, una alla volta: l'utente ha scelto la proposta in
+tutte e cinque.
 
-1. **Suoni dello stretching (O9)** — da chiedere.
-2. **Stretching quando l'app va dietro (O9)** — da chiedere.
-3. **Anteprima dell'esercizio e «Esporta video» (U9)** — da chiedere.
-4. **Coach senza allenamenti (U10)** — da chiedere.
-5. **Testi nuovi nelle 5 lingue** — da chiedere.
+1. **Suoni dello stretching (O9): «Anche in silenzioso».** Tick e
+   campanella si sentono col tasto silenzioso, mescolati alla musica
+   dell'utente senza abbassarla (`playsInSilentMode: true`,
+   `interruptionMode: "mixWithOthers"`). Vale anche per la campanella del
+   recupero in palestra (`gym/restAlert.ts`). Scartate: musica abbassata a
+   ogni suono; come oggi.
+2. **Stretching quando si esce dall'app (O9): «Pausa, si riparte a
+   mano».** Uscendo dall'app (`AppState` non `active`) lo stretching va in
+   pausa e il tempo fuori non conta (entra nelle `pauses` salvate); tornando
+   si vede in pausa e si tocca ▶ per riprendere. Scartate: ripartenza da
+   sola con 3 s di «Get ready»; pausa solo dopo 10 s fuori.
+3. **Anteprima e «Esporta video» (U9): «Ferma + video in fondo».**
+   L'esercizio si apre con la figura ferma nella posa e il tempo pieno;
+   parte toccando ▶ (sempre ferma con «Riduci movimento»). «Export video»
+   scende in fondo, piccolo, accanto a «Start», che resta il pulsante
+   principale. Scartate: figura che respira col tempo fermo; solo il video
+   in fondo.
+4. **Coach senza allenamenti (U10): «Riga con frase da primo giorno».** La
+   riga resta e si apre, ma quando il Coach è `ready` con `empty: true`
+   dice «Tips come after your next workout». Vale per chi è nuovo e per chi
+   non si allena da 4 settimane. Scartate: riga nascosta; come oggi.
+5. **Testi nuovi: «Sì, approvo».**
+
+   | chiave (en) | it | fr | de | es |
+   |---|---|---|---|---|
+   | Tips come after your next workout | I consigli arrivano dopo il prossimo allenamento | Les conseils arrivent après ta prochaine séance | Tipps gibt es nach deinem nächsten Training | Los consejos llegan después de tu próximo entrenamiento |
+   | {n} times | {n} volte | {n} fois | {n} Mal | {n} veces |
+   | 1 time | 1 volta | 1 fois | 1 Mal | 1 vez |
+
+   «{n} times» / «1 time» solo nella riga sotto il titolo «This month» di
+   «Workouts» (quindi «0 volte»); `monthLine` («This month: N times»)
+   resta dove il titolo sopra non c'è (`GymDrawGuide.tsx:403`).
+
+## Scelte tecniche (deciso dall'agente su delega dell'utente)
+
+Nessuna ADR: nessun contratto, nessun dato salvato in modo nuovo (le pause
+dello stretching usano il campo `pauses` che c'è già).
+
+- L'ora che scorre si legge solo nei componenti che la mostrano
+  (`useNow()` in palestra, un figlio per il numero nello stretching): il
+  resto della pagina non riceve i secondi.
+- «Riduci movimento» e le tre impostazioni del vetro in un solo modulo
+  (`ui/systemPrefs.ts`, `useSyncExternalStore`), chiesto all'import con un
+  listener per impostazione; `useReduceMotion` e `useGlassMode` restano
+  con la stessa firma e leggono da lì.
+- `Tap` è sempre un `AnimatedPressable`; con «Riduci movimento» non
+  parte nessuna animazione e il tocco si vede con l'opacità, come oggi.
+- La modalità audio dello stretching sta in `runAudio.ts` accanto a
+  `RUN_AUDIO` e `AFTER_RUN_AUDIO` (stesso `ask`, stesso modulo nativo
+  facoltativo: una build senza expo-audio resta muta come oggi).
 
 ## Parti proposte
 
@@ -176,8 +229,8 @@ nessuna tocca questi file, salvo `StretchHome.tsx` (531 C2), che qui
   `RoutineVideoButton.test.tsx`.
 - **C**: `m/stretch/StretchScreen.tsx`, `m/stretch/chime.ts`,
   `m/voice/runAudio.ts` (la modalità audio dello stretching accanto a
-  quelle della corsa, stesso `ask`); nuovi `m/stretch/chime.test.ts`,
-  `m/stretch/StretchScreenBackground.test.tsx`.
+  quelle della corsa, stesso `ask`) e il suo test se c'è; nuovi
+  `m/stretch/chime.test.ts`, `m/stretch/StretchScreenBackground.test.tsx`.
 - **D**: `m/gym/useWorkout.ts`, `m/gym/GymWorkoutHost.tsx`,
   `m/gym/WorkoutScreen.tsx`, `m/gym/ExerciseHistoryPage.tsx`,
   `m/gym/ExercisePicker.tsx`; test `WorkoutLive.test.tsx`,
@@ -200,15 +253,16 @@ i18n.
 
 ## Criteri di accettazione
 
-- [ ] Parte 0: scelte 1–5 dell'utente scritte qui con le sue parole.
+- [x] Parte 0: scelte 1–5 dell'utente scritte qui con le sue parole
+      (2026-12-04).
 - [ ] A: durante una tenuta la figura non si ridisegna a ogni secondo
       (test che conta i disegni); respiro, cambio di lato, pausa e
       «Riduci movimento» come prima (test di `src/stretch` verdi).
 - [ ] B: come scelto al punto 3; test aggiornati.
 - [ ] C: uscire dall'app a metà mette in pausa e la pausa è nelle `pauses`
-      salvate (test con `AppState` finto); la modalità audio scelta al
-      punto 1 si imposta all'apertura dello stretching e torna com'era
-      alla chiusura; la corsa resta con le sue modalità.
+      salvate e al ritorno lo stretching è in pausa (test con `AppState`
+      finto); prima del primo suono `chime.ts` chiede la modalità del
+      punto 1 (test col modulo finto); la corsa resta con le sue modalità.
 - [ ] D: con l'allenamento in corso `WorkoutScreen` non si ridisegna a
       ogni secondo (solo orologio e recupero); la ricerca esercizi non si
       ridisegna col secondo; storico con l'ora fissa; test di `src/gym`
@@ -224,5 +278,8 @@ i18n.
 ## Stato
 
 - 2026-12-04 — parte 0 aperta (numero da fork 4). Misura sul codice di
-  `main` 49129701 fatta, parti e file proposti. Scelte 1–5 da fare
-  all'utente.
+  `main` 49129701 fatta, parti e file proposti.
+- 2026-12-04 — scelte 1–5 fatte dall'utente (la proposta in tutte e
+  cinque, testi approvati nelle 5 lingue). **Parte 0 chiusa.** Prossimo
+  passo: la lista dei file a fork 4; il codice dopo TASK-466 EB e col suo
+  via, una parte per PR, ricontrollando prima i file occupati.

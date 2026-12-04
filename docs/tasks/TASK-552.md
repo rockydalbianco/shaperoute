@@ -449,6 +449,10 @@ D e H insieme:
       gol, km), la settimana.
 - [ ] «Matches»: i totali della stagione (partite giocate, vittorie, gol
       segnati, km), i record, l'elenco; una partita apre la sua attività.
+      **La stagione di calcio e calcetto va da agosto a luglio**
+      («2026/27», come i campionati): risposta dell'utente del 2026-12-04,
+      scartato l'anno solare. L'app chiede al server dal 1° agosto al 31
+      luglio.
 - [ ] La modalità nel guscio dell'app (`trainingMode.ts`, `App.tsx`) come
       quella delle uscite; icone delle tab: il segno dello sport e il
       calendario che c'è.

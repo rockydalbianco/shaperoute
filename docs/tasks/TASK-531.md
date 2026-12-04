@@ -3,9 +3,9 @@
 **Stato**: In corso · parte 0 e parte A in `main` (2026-12-03); parte B
 avviata il 2026-12-03, in quattro PR (B1 server #1881 e B2 contratto e
 registro #1885 in `main`; B3 e B4 in una sessione nuova, al turno del
-Coordinatore su `App.tsx`); B in `main` (#1914, OTA 33); parte C
-avviata il 2026-12-04 (parte 0: lista dei file al Coordinatore, testi
-all'utente); D aspetta la lista dei file e il via
+Coordinatore su `App.tsx`); B in `main` (#1914, OTA 33); parte C in
+`main` il 2026-12-04 (C1 #1931, C2 #1942); parte D avviata il 2026-12-04
+(lista approvata, sequenza e testi col sì dell'utente)
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: parte 0 `docs/TASK-531-part-0`; poi una PR per parte
 **ADR**: ADR-0426 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -651,5 +651,10 @@ tappe, nelle cinque lingue. Nient'altro: «Breathe in», «Breathe out» e
   e il nome sanscrito nella pagina della posizione (#1873). Resta: vedere
   la pagina su un telefono vero; le posizioni nuove si vedono con la
   parte B.
+- **Parte C** (2026-12-04): nove corsi giorno per giorno, la pagina del
+  corso e il progresso sul telefono (C1 #1931, `19528b82`); le porte da
+  Pratica, Oggi e dalla home dello Stretching (C2 #1942, `81bded15`).
+  «Sun salutation» resta «Soon» fino alla parte D. Resta: OTA e vederli su
+  un telefono vero.
 
 *(il resto a fine task)*

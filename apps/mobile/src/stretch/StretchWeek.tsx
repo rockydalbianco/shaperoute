@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { WEEKDAYS } from "../activities/calendarText";
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { SectionHeader } from "../ui/SectionHeader";
 import type { StretchWeek as Week } from "./useStretchWeek";
@@ -21,13 +21,13 @@ type Props = {
  * done is filled and ticked, never told by its colour alone.
  */
 export function StretchWeek({ week, today, tint }: Props) {
-  const totals =
-    week.sessions === 1
-      ? t("1 session · {minutes} min", { minutes: week.minutes })
-      : t("{count} sessions · {minutes} min", {
-          count: week.sessions,
-          minutes: week.minutes,
-        });
+  // French says «0 séance»: the singular is the language's own (TASK-540).
+  const totals = tPlural(
+    week.sessions,
+    "{count} session · {minutes} min",
+    "{count} sessions · {minutes} min",
+    { minutes: week.minutes },
+  );
   return (
     <View
       style={styles.strip}

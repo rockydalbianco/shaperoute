@@ -4602,6 +4602,17 @@ export const IT: Table = {
   "{done} of {total}": "{done} su {total}",
   "Still to ski": "Ancora da sciare",
   "Next 7 days": "Prossimi 7 giorni",
+
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04, choice 12)
+  "On the field": "In campo",
+  "Five-a-side": "Calcetto",
+  Basketball: "Basket",
+  Tennis: "Tennis",
+  Padel: "Padel",
+  "Record your match": "Registra la partita",
+  "Record your round": "Registra il giro",
+  // end of TASK-552 part B1
+
   // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-11-29 (Annex A).
   "Last flight": "Ultimo volo",
 };

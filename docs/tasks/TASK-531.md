@@ -546,6 +546,25 @@ al Coordinatore a `f606f7d9`). Precisazioni venute col codice:
 - Non visto su simulatore né su telefono: nessuna schermata apre i corsi
   prima di C2, che porterà le foto all'utente.
 
+**C1 in `main`** il 2026-12-04 (#1931, `19528b82`).
+
+**C2, le porte** = #1942 (ramo `feat/TASK-531-c2-course-doors`, `495fa356`):
+
+- «Practice → Courses» mostra i corsi al posto di «Soon»; in «Today» la
+  scheda «Your course» col corso mosso per ultimo, sopra «Suggested»; nella
+  home dello Stretching i quattro corsi in fondo, dopo i gruppi e prima di
+  «Stop if it hurts.», salvati come stretching; la pagina del corso ha il
+  `CloseButton` e il bordo sicuro della TASK-540, come quella di una
+  pratica. «Your course» entra nelle quattro tabelle.
+- Foto dal simulatore (turno del Coordinatore), in italiano e in inglese:
+  `out/yoga-corsi/shots/c2-*.png` del checkout principale. **Sì
+  dell'utente il 2026-12-04** («Sì, vanno bene»), con quello che le foto
+  mostrano: nella home dello Stretching le categorie «Touch your toes» e
+  «Splits» stanno poco sopra i corsi con nomi simili, e i corsi lì non
+  hanno un titolo loro («In progress», «All courses»).
+- File oltre la lista, approvato dal Coordinatore: `yoga/CoursesPage.test.tsx`
+  (solo il mock di `react-native-safe-area-context`).
+
 **Fuori dalla parte C**: la riga «In these courses» nella pagina della
 posizione (`stretch/ExercisePage.tsx` è di #1921, TASK-540 A): una parte
 piccola dopo, se il Coordinatore e l'utente la vogliono.

@@ -629,10 +629,10 @@ punto, quindi qui la rotazione degli altri corsi non serve.
   posizioni del mezzo saluto (`posesOf` in `flows.ts`). Senza questo, 10
   minuti mostrerebbero 54 righe. **Per questo `yoga/CoursePage.tsx` entra
   nella lista** (una riga, file della 531, nessun'altra PR lo tocca):
-  chiesto al Coordinatore.
+  OK del Coordinatore il 2026-12-04.
 
-**Testi nuovi** (aspettano il sì dell'utente; tabella in
-`out/yoga-corsi/TESTI-D.md` del checkout principale): i tre titoli delle
+**Testi nuovi** (approvati dall'utente il 2026-12-04, «Sì, approvo»;
+tabella in `out/yoga-corsi/TESTI-D.md` del checkout principale): i tre titoli delle
 tappe, nelle cinque lingue. Nient'altro: «Breathe in», «Breathe out» e
 «Left side» ci sono già.
 

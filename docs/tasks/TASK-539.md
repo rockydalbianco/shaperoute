@@ -1,6 +1,6 @@
 # TASK-539 — Testi, date e unità
 
-**Stato**: In corso (parte 0)
+**Stato**: In corso (parte 0 chiusa, codice in attesa del via del Coordinatore)
 **Fase**: migliorie 2026-12-03, gruppo F · **Branch**: `docs/TASK-539-part-0`
 (parte 0), poi `feat/TASK-539-a-texts`, `feat/TASK-539-b-app-locale`,
 `feat/TASK-539-c-plan-units`
@@ -109,11 +109,11 @@ Ognuna con una proposta pronta; le risposte dell'utente si scrivono qui.
   al decimo come nell'allenamento in corso (65 kg → «143,3 lb», +2,5 kg →
   «+5,5 lb»), distanze in mi (chip 10 km → «6,2 mi», 42,2 km → «26,2 mi»),
   salita sempre in metri. Il piano salvato resta in kg e metri.
-  *Risposta*: —
+  *Risposta (utente, 2026-12-04)*: sì, come proposto.
 - **S2 — Lingua di date e numeri (U1).** Proposta: date, ore e numeri
   seguono la lingua scelta nell'app (`appLanguage()`), non quella del
   telefono, compresi i cinque numeri di sci e uscite; un test lo vieta per
-  sempre. *Risposta*: —
+  sempre. *Risposta (utente, 2026-12-04)*: sì, date e numeri.
 - **S3 — Testi nuovi di O20** (cinque lingue). Proposta:
 
   | en (chiave) | it | de | fr | es |
@@ -122,7 +122,7 @@ Ognuna con una proposta pronta; le risposte dell'utente si scrivono qui.
   | Show the map in 2D | Mostra la mappa in 2D | Karte in 2D zeigen | Afficher la carte en 2D | Mostrar el mapa en 2D |
   | Show the map in 3D | Mostra la mappa in 3D | Karte in 3D zeigen | Afficher la carte en 3D | Mostrar el mapa en 3D |
 
-  *Risposta*: —
+  *Risposta (utente, 2026-12-04)*: sì, come proposto.
 - **S4 — Testi di U2** (cinque lingue). Proposta:
 
   | en (chiave) | it | de | fr | es |
@@ -131,7 +131,7 @@ Ognuna con una proposta pronta; le risposte dell'utente si scrivono qui.
   | Today the energy at rest is counted up to now. *(invariato)* | **Oggi l'energia a riposo è contata finora.** | invariato | invariato | invariato |
   | **Find an exercise or start from a plan** *(nuovo, primo passo in «Allenamenti»)* | Trova un esercizio o parti da un piano | Finde eine Übung oder starte mit einem Plan | Trouve un exercice ou pars d'un plan | Busca un ejercicio o empieza con un plan |
 
-  *Risposta*: —
+  *Risposta (utente, 2026-12-04)*: sì, come proposto.
 
 ## Cosa fare
 
@@ -224,7 +224,9 @@ apps/mobile/src/gym/planUnits.test.tsx          (nuovo)
 - 2026-12-04 — parte 0: nessun lavoro esistente (`gh pr list --search
   TASK-539`, `git worktree list`); quattro punti verificati su `e1745cfd`;
   trovato in più il separatore delle migliaia del telefono (U1, cinque
-  chiamate). Scelte S1–S4 chieste all'utente.
+  chiamate). Scelte S1–S4 chieste all'utente: tutte approvate come
+  proposte (testi nelle cinque lingue compresi). Lista dei file mandata al
+  Coordinatore; si aspetta il suo via e l'ordine i18n (A dopo #1924).
 
 ## Esito
 

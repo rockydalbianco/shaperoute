@@ -4617,4 +4617,6 @@ export const ES: Table = {
   "{done} of {total}": "{done} de {total}",
   "Still to ski": "Por esquiar",
   "Next 7 days": "Próximos 7 días",
+  // TASK-526 part C: «Today» of the paragliding mode; proposed to the user on 2026-12-04.
+  "Last flight": "Último vuelo",
 };

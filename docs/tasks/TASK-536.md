@@ -110,7 +110,7 @@ Cosa dicono:
 
 Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
 
-1. (2026-12-04, in attesa) Con la parte A l'animazione finisce prima, ma la
+1. (2026-12-04, **risposta dell'utente: «Sì, accetto»**) Con la parte A l'animazione finisce prima, ma la
    mappa comincia a caricarsi solo dopo. Chi apre l'app e va subito su
    «Disegna» può vedere la mappa arrivare circa mezzo secondo dopo, invece
    che già pronta. Proposta: accettarlo, perché l'animazione più corta lo
@@ -154,8 +154,6 @@ alla parte A.
 
 ## Cosa resta
 
-- Risposta dell'utente alla domanda 1.
-- Ok del Coordinatore alla lista dei file della parte A.
 - Parte A: codice, test, nuova misura alternata con `main` (turno al
   simulatore dal Coordinatore).
 - Parte B: solo dopo A, con il turno su `App.tsx`.

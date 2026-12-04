@@ -27,6 +27,7 @@ import {
   simplify,
 } from "./geometry";
 import { toPlane } from "./plane";
+import { tapped } from "./tapped";
 
 /**
  * The tools of «Draw on the map» past the pen (TASK-331 part B, ADR-0288):
@@ -302,10 +303,11 @@ export function straightStarted(
     const origin: LatLon = [(first[0] + second[0]) / 2, (first[1] + second[1]) / 2];
     const a = toPlane(origin, first);
     const b = toPlane(origin, second);
-    return {
-      placed: placedDrawing(origin, startRing(a, b, dist(a, b)), [[a, b]]),
-      straight: { kind: "line", index: 0, from: 0 },
-    };
+    const placed = placedDrawing(origin, startRing(a, b, dist(a, b)), [[a, b]]);
+    if (placed.figure.kind === "drawing") {
+      tapped(placed.figure.details[0]);
+    }
+    return { placed, straight: { kind: "line", index: 0, from: 0 } };
   }
   const { placed, drawing } = on;
   const a = unitsOf(placed, first);
@@ -315,7 +317,7 @@ export function straightStarted(
     changeable(drawing).map((one) => one.line),
   );
   const starts = near.away <= reachM / placed.unitM;
-  const detail = starts ? [near.at, b] : [near.at, a, b];
+  const detail = tapped(starts ? [near.at, b] : [near.at, a, b]);
   const details = [...drawing.details, detail];
   if (travelledPoints(details) > MAX_DETAIL_POINTS) {
     return { problem: "too_much" };
@@ -347,9 +349,9 @@ export function straightGoneOn(
   reach: number,
 ): { drawing: Drawing; closed: boolean } | { problem: "too_much" } {
   const detail = drawing.details[straight.index];
-  const tapped = detail.slice(straight.from);
-  const closed = tapped.length >= 3 && dist(point, tapped[0]) <= reach;
-  const line = closed ? [...detail, tapped[0]] : [...detail, point];
+  const taps = detail.slice(straight.from);
+  const closed = taps.length >= 3 && dist(point, taps[0]) <= reach;
+  const line = tapped(closed ? [...detail, taps[0]] : [...detail, point]);
   const alone =
     drawing.details.length === 1 && isOpenLine(drawing.outline, drawing.details);
   if (closed && alone && line.length <= MAX_OUTLINE_POINTS + 1 && isSimpleRing(line)) {

@@ -27,6 +27,9 @@ export type MapMatchingOptions = {
   /** The lines drawn with a finger, in order. The same array while they do
    * not change: a new one sends what changed. */
   lines: readonly (readonly LatLon[])[];
+  /** Line by line, tapped point by point with «Line»: its corners kept
+   * (TASK-347 part D). The same array while they do not change. */
+  corners?: readonly boolean[];
   /** Off, nothing is sent and there are no strokes. */
   enabled: boolean;
   /** The engine on the phone, then the server (a stand-in in the tests). */
@@ -45,6 +48,8 @@ export type MapMatchingState = {
 };
 
 type Answers = ReadonlyMap<string, MatchAnswer>;
+
+const NO_CORNERS: readonly boolean[] = [];
 
 /** `answers` with `key` the newest, the oldest dropped beyond `size`. */
 function withAnswer(
@@ -101,11 +106,15 @@ export function useMapMatching({
   activity,
   fit,
   lines,
+  corners = NO_CORNERS,
   enabled,
   match = matchStroke,
   debounceMs = MATCH_DEBOUNCE_MS,
 }: MapMatchingOptions): MapMatchingState {
-  const base = useMemo(() => (enabled ? strokesOfLines(lines) : []), [enabled, lines]);
+  const base = useMemo(
+    () => (enabled ? strokesOfLines(lines, corners) : []),
+    [enabled, lines, corners],
+  );
   // Matches and verdicts come back the same: kept. "None" may not: kept
   // until «retry».
   const [kept, setKept] = useState<Answers>(() => new Map());

@@ -4648,4 +4648,33 @@ export const DE: Table = {
   "Record your match": "Spiel aufzeichnen",
   "Record your round": "Runde aufzeichnen",
   // end of TASK-552 part B1
+
+  // src/match/ (TASK-552 part B3: the match recorded; PROPOSED, waiting for the user's yes)
+  "11-a-side": "11 gegen 11",
+  "7-a-side": "7 gegen 7",
+  "Position@@match": "Position",
+  Goalkeeper: "Torwart",
+  Defender: "Verteidiger",
+  Midfielder: "Mittelfeld",
+  Forward: "Stürmer",
+  Winger: "Flügel",
+  Pivot: "Pivot",
+  Universal: "Allrounder",
+  "Your team": "Dein Team",
+  Opponent: "Gegner",
+  Goal: "Tor",
+  Assist: "Vorlage",
+  "Yellow card": "Gelb",
+  "Red card": "Rot",
+  "1st half": "1. Halbzeit",
+  "Half-time": "Halbzeitpause",
+  "2nd half": "2. Halbzeit",
+  "Final score": "Endstand",
+  Us: "Wir",
+  Them: "Gegner",
+  Won: "Gewonnen",
+  Lost: "Verloren",
+  Tied: "Unentschieden",
+  "Where you played": "Wo du gespielt hast",
+  // end of TASK-552 part B3
 };

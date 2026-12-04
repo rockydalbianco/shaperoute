@@ -4612,4 +4612,33 @@ export const IT: Table = {
   "Record your match": "Registra la partita",
   "Record your round": "Registra il giro",
   // end of TASK-552 part B1
+
+  // src/match/ (TASK-552 part B3: the match recorded; texts of Allegato A, approved by the user on 2026-12-04, choice 12)
+  "11-a-side": "A 11",
+  "7-a-side": "A 7",
+  "Position@@match": "Ruolo",
+  Goalkeeper: "Portiere",
+  Defender: "Difensore",
+  Midfielder: "Centrocampista",
+  Forward: "Attaccante",
+  Winger: "Laterale",
+  Pivot: "Pivot",
+  Universal: "Universale",
+  "Your team": "La tua squadra",
+  Opponent: "Avversario",
+  Goal: "Gol",
+  Assist: "Assist",
+  "Yellow card": "Giallo",
+  "Red card": "Rosso",
+  "1st half": "1° tempo",
+  "Half-time": "Intervallo",
+  "2nd half": "2° tempo",
+  "Final score": "Risultato finale",
+  Us: "Noi",
+  Them: "Loro",
+  Won: "Vinta",
+  Lost: "Persa",
+  Tied: "Pareggio",
+  "Where you played": "Dove hai giocato",
+  // end of TASK-552 part B3
 };

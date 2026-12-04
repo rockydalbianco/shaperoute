@@ -4627,4 +4627,33 @@ export const ES: Table = {
   "Record your match": "Registra tu partido",
   "Record your round": "Registra tu recorrido",
   // end of TASK-552 part B1
+
+  // src/match/ (TASK-552 part B3: the match recorded; PROPOSED, waiting for the user's yes)
+  "11-a-side": "Fútbol 11",
+  "7-a-side": "Fútbol 7",
+  "Position@@match": "Posición",
+  Goalkeeper: "Portero",
+  Defender: "Defensa",
+  Midfielder: "Centrocampista",
+  Forward: "Delantero",
+  Winger: "Ala",
+  Pivot: "Pívot",
+  Universal: "Universal",
+  "Your team": "Tu equipo",
+  Opponent: "Rival",
+  Goal: "Gol",
+  Assist: "Asistencia",
+  "Yellow card": "Amarilla",
+  "Red card": "Roja",
+  "1st half": "1.ª parte",
+  "Half-time": "Descanso",
+  "2nd half": "2.ª parte",
+  "Final score": "Resultado final",
+  Us: "Nosotros",
+  Them: "Ellos",
+  Won: "Ganado",
+  Lost: "Perdido",
+  Tied: "Empate",
+  "Where you played": "Dónde jugaste",
+  // end of TASK-552 part B3
 };

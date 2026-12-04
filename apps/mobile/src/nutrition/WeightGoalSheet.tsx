@@ -17,6 +17,7 @@ import {
 import { EVERY_WEEKS, type EveryWeeks, latestOf, weightOf } from "../body/weighIns";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
@@ -139,7 +140,7 @@ export function WeightGoalView({ year = new Date().getFullYear() }: Props) {
               onChangeText={setGoalText}
               keyboardType="decimal-pad"
               maxLength={6}
-              keyboardAppearance="dark"
+              keyboardAppearance={keyboardTone}
               returnKeyType="done"
               onSubmitEditing={saveGoal}
               accessibilityLabel={t("My goal weight")}
@@ -201,7 +202,7 @@ export function WeightGoalView({ year = new Date().getFullYear() }: Props) {
               onChangeText={setStepText}
               keyboardType="decimal-pad"
               maxLength={6}
-              keyboardAppearance="dark"
+              keyboardAppearance={keyboardTone}
               returnKeyType="done"
               onSubmitEditing={saveStep}
               accessibilityLabel={t("Add a milestone")}

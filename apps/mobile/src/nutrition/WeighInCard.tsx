@@ -8,6 +8,7 @@ import { latestOf, weighInDue, weightOf } from "../body/weighIns";
 import { gymStyles } from "../gym/gymStyles";
 import { selectionFeel } from "../haptics/haptics";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
@@ -103,7 +104,7 @@ export function WeighInCard({ today, onRecalculate }: Props) {
           keyboardType="decimal-pad"
           maxLength={6}
           placeholderTextColor={color.textFaint}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           returnKeyType="done"
           onSubmitEditing={save}
           accessibilityLabel={t("Your weight")}

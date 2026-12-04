@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { barcodeOf, type Food } from "./foods";
@@ -234,7 +235,7 @@ export function BarcodeStep({
         keyboardType="number-pad"
         maxLength={20}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         returnKeyType="search"
         autoFocus={startCode === undefined}
         onSubmitEditing={() => ready && lookUp(text)}

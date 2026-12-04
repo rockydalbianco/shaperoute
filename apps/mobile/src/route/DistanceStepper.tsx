@@ -2,6 +2,7 @@ import type { Activity } from "@shaperoute/shared-types";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -59,7 +60,7 @@ export function DistanceStepper({
           onChangeText={(typed) => onText(writeDistance(typed, units))}
           editable={editable}
           keyboardType="decimal-pad"
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           selectTextOnFocus
           textAlign="center"
           accessibilityLabel={

@@ -32,6 +32,7 @@ import {
 } from "../body/heartZones";
 import { useBody } from "../body/useBody";
 import { t, tLater } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -262,7 +263,7 @@ function BpmInput(input: TextInputProps) {
         ref={ref}
         style={styles.input}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         returnKeyType="done"
         keyboardType="number-pad"
         maxLength={3}

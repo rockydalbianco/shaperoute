@@ -1,7 +1,7 @@
 # TASK-538 — Alimentazione e condivisione (gruppo E della scansione del 2026-12-03)
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-04; A = #1947, D1 = #1949
-(«pronta» a fork 4); D2 dopo D1, B e C dopo 540 E1/E2
+**Stato**: In corso · parte 0 chiusa il 2026-12-04; A = #1947, D1 = #1949,
+B = #1957 («pronta» a fork 4); D2 dopo D1, C dopo 540 E1
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-538-part-0` (senza PR, la raccoglie fork 3);
 poi una PR per parte
@@ -208,3 +208,6 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   4 MB codificati in 78 ms invece di 156; `useTogether.ts` e `myImage.ts`
   non serviti). D2 dopo il merge di D1; B dopo 540 E2; C dopo 540 E1 ed
   E2 (fork 4 avvisa).
+- 2026-12-04 — 540 E2 in `main` (9197e8a7): via di fork 4 sulla B.
+  **B** = #1957 (le ultime 30 pesate, poi «Show more», testo esistente,
+  +30 a ogni tocco; solo `WeightPage.tsx` e il suo test). C aspetta 540 E1.

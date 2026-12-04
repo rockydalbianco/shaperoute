@@ -265,3 +265,16 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   549), E2 (tastiera col tono, 30 file + `theme/keyboardTone.ts`) ed E3
   (icona del gruppo per sport, dopo #1941) con le liste inviate a fork 4
   per il via; B5; la prova di O21 su un telefono con Dynamic Island.
+- 2026-12-04 — E2 = #1945 (8e44776f), E3 = #1951 (c25d94a3), B4 #1941 in
+  `main`. **Testi di E1 approvati dall'utente** (2026-12-04, «Sì, così»):
+  - «Similarity {percent}%»: it «Somiglianza {percent}%», fr «Similarité
+    {percent}%», de «Ähnlichkeit {percent}%», es «Similitud {percent}%»;
+  - «{count} session · {minutes} min» (la forma `one` di `tPlural`, il
+    francese la usa anche per 0): it «{count} sessione · {minutes} min»,
+    fr «{count} séance · {minutes} min», de «{count} Einheit · {minutes}
+    Min.», es «{count} sesión · {minutes} min».
+  Le altre voci di E1 non hanno testi nuovi: la legenda della settimana del
+  Diario usa «Eaten» e «Used (est.)» che ci sono già, i segnaposto
+  dell'attrezzatura sono nomi di marca. E1 aspetta il turno sugli i18n da
+  fork 4 (dopo 549 F3/G); la doppia attribuzione va confermata con una foto
+  dal simulatore (turno da chiedere).

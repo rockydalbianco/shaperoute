@@ -2,7 +2,8 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-11-29; **parte A fatta il
 2026-12-02** (A1 #1760, A2 #1767, A3 #1828, accensione #1841: la modalità
-«Uscite» è accesa in `main`); B dopo TASK-466 E, C dopo TASK-479 F
+«Uscite» è accesa in `main`); B dopo TASK-466 E; **C avviata il
+2026-12-04** (parte 0: lista dei file a fork 4, «Parte C — parte 0»)
 **Fase**: 5 · **Filone**: Allenamento (tocca anche Parapendio)
 **Branch**: parte 0 `docs/TASK-526-part-0`; poi una PR per parte
 **ADR**: ADR-0421 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -161,6 +162,79 @@ pagine: fino ad allora resta com'è oggi (un elenco in `sportmode/sportMode.ts`)
   telefono. `screens/ChooseScreen.tsx`, nella lista, non è servito:
   «Oggi» è una pagina sua.
 
+## Parte C — parte 0 (2026-12-04)
+
+Data dal Coordinatore (fork 4) il 2026-12-04: TASK-479 F è finita. La
+533 C (sessione `local_c966f0ee`, «Today» degli sport d'acqua) lavora
+sulla stessa shell e ha la precedenza sui file comuni.
+
+**Cosa si vede** (scelta 3 dell'utente, schizzo approvato l'11-29):
+
+- **«Oggi»** (`sportmode/FlightToday.tsx`, nuovo): il titolo «Today»,
+  «Record your flight» (il pulsante che la «Draw» del parapendio ha già,
+  `RecordDay` di `ChooseScreen`), poi il contenuto di `air/FlightPage.tsx`
+  così com'è («Ready to fly», «Your flights» del mese, «Your best
+  flights»), con due differenze date da due prop nuove di `FlightPage`:
+  «Last flight» sotto «Ready to fly», e niente pulsante «Takeoffs» (il
+  tab lo sostituisce). La «Draw» del parapendio fuori dal modo resta
+  com'è.
+- **«Last flight»** (`sportmode/LastFlight.tsx` e `lastFlight.ts`, nuovi):
+  il giorno, il tempo, la distanza e il posto, come nello schizzo; un
+  tocco apre il volo (`activities.open`). Senza dati nuovi: viene dal
+  calendario dei voli che `useFlightData` chiede già (GET
+  /me/activity-calendar?sport=paragliding); se nel mese non c'è un volo,
+  dal mese più recente con voli fra i dodici di `trend`, con una
+  richiesta in più. La quota massima dello schizzo **non** c'è: il
+  calendario non la dà e chiederla vorrebbe dire aprire il volo intero
+  (lasciata fuori, deciso dall'agente).
+- **«Decolli»** (`sportmode/TakeoffsTabPage.tsx`, nuovo): la mappa di
+  TASK-493/544 (`takeoffs/TakeoffsMap.tsx`) a pagina intera, così com'è
+  (Allegato A): siti per riquadro, la scheda del decollo col vento
+  (TakeoffSheet), «Missing a takeoff?». Per stare in un tab la pagina
+  interna di `TakeoffsMap` esce come export, senza ✕ (`onClose`
+  facoltativo) e col posto della barra in basso; il `Modal` di sempre
+  resta per il pulsante.
+- **Icone dei tab** (`sportmode/FlightTabIcon.tsx`, nuovo): «Oggi» il
+  segno del parapendio (TASK-510), «Decolli» l'icona del pulsante dei
+  decolli (`FLIGHT_ICONS.takeoffs`). Un file nuovo invece di allargare
+  `SportTabIcon`, che vuole un'attività delle uscite.
+- **Un interruttore**: `FLIGHT_MODE_ON` in `sportmode/flightModeOn.ts`,
+  spento finché la PR di una riga non lo accende (come `OUTINGS_ON`).
+
+**Come nel codice** (deciso dall'agente su delega dell'utente): un modo
+suo `"flight"` accanto a `"outings"` e `"yoga"` in
+`trainingmode/trainingMode.ts` (`isFlightMode`, `FLIGHT_PAGES` = feed,
+choose, takeoffs, explore, profile; `BarPage` += `"takeoffs"`;
+`OWN_PAGES.flight`; `ModePages.flight?`), non dentro «Uscite»: le pagine
+e i dati sono altri. `sportmode/sportMode.ts` non cambia. Nessuna
+migrazione, nessun dato nuovo sul server.
+
+**Testi**: «Last flight» / «Ultimo volo» è nell'Allegato A; servono il
+tedesco, il francese e lo spagnolo, col sì dell'utente. Nuovi, da chiedere
+all'utente: il nome del modo nel pannello degli sport e la riga per il
+lettore di schermo, come gli altri modi («Flight mode» / «Modalità volo»,
+«Turns MuW into your flight app» / «Trasforma MuW nella tua app di volo»,
+proposti). Tutti gli altri ci sono già.
+
+**Le PR** (una per pezzo, codice solo dopo il via di fork 4 sulla lista):
+
+- **C1 — le pagine, spente** (niente si vede): solo file nuovi più
+  `air/FlightPage.tsx`, `takeoffs/TakeoffsMap.tsx` e i18n. Nessun file
+  della shell.
+- **C2 — la shell** (al turno di fork 4 su `App.tsx`, dopo la 533 C):
+  `trainingMode.ts` e il suo test, `settings/SportMenu.tsx` (nome e riga
+  del modo), `App.tsx` (le due pagine fra quelle dei modi, `"takeoffs"`
+  in `ShellPage`), un test della shell nuovo. Ancora spento.
+- **C3 — l'accensione**: `FLIGHT_MODE_ON = true`, una riga, coi test che
+  contano i modi; foto dal simulatore al turno di fork 4, sì
+  dell'utente sulle foto prima del merge.
+
+**File in comune con la 533 C** (lista sua: `sportmode/sportMode.ts`,
+`sportmode/WaterToday.tsx`, `trainingmode/trainingMode.ts`, `App.tsx`,
+i18n): `trainingmode/trainingMode.ts` e `App.tsx` (entrambi in C2, dopo
+di lei) e i quattro file i18n (in C1: righe in coda, conflitto solo di
+posizione). `sportMode.ts` non lo tocco.
+
 ## File toccati
 
 **A** (lista al Coordinatore prima del codice):
@@ -195,9 +269,38 @@ apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
 **B**: `stretch/StretchHome.tsx`, `stretch/StretchRoutinesPage.tsx`
 (nuovo, con test), `sportmode/sportMode.ts`, `App.tsx`, i18n.
 
-**C**: `air/FlightPage.tsx`, `sportmode/TakeoffsTabPage.tsx` (nuovo, la
-mappa di `takeoffs/TakeoffsMap.tsx` a pagina intera), `sportmode/sportMode.ts`,
-`App.tsx`, i18n.
+**C** (lista a fork 4 il 2026-12-04, prima del codice; sostituisce la
+lista provvisoria dell'11-29):
+
+```
+C1 — le pagine, spente
+apps/mobile/src/sportmode/flightModeOn.ts             (nuovo)
+apps/mobile/src/sportmode/FlightToday.tsx             (nuovo)
+apps/mobile/src/sportmode/FlightToday.test.tsx        (nuovo)
+apps/mobile/src/sportmode/LastFlight.tsx              (nuovo)
+apps/mobile/src/sportmode/lastFlight.ts               (nuovo)
+apps/mobile/src/sportmode/lastFlight.test.ts          (nuovo)
+apps/mobile/src/sportmode/TakeoffsTabPage.tsx         (nuovo)
+apps/mobile/src/sportmode/TakeoffsTabPage.test.tsx    (nuovo)
+apps/mobile/src/sportmode/FlightTabIcon.tsx           (nuovo)
+apps/mobile/src/sportmode/FlightTabIcon.test.tsx      (nuovo)
+apps/mobile/src/air/FlightPage.tsx                    (prop: «Last flight», niente «Takeoffs»)
+apps/mobile/src/air/FlightPage.test.tsx
+apps/mobile/src/takeoffs/TakeoffsMap.tsx              (la pagina esce come export, ✕ facoltativa)
+apps/mobile/src/takeoffs/TakeoffsMap.test.tsx
+apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts       (in comune con 533 C: righe in coda)
+
+C2 — la shell, al turno di fork 4, dopo la 533 C
+apps/mobile/src/trainingmode/trainingMode.ts          (in comune con 533 C)
+apps/mobile/src/trainingmode/trainingMode.test.ts
+apps/mobile/src/settings/SportMenu.tsx                (nome e riga del modo)
+apps/mobile/src/settings/SportMenuFlight.test.tsx     (nuovo)
+apps/mobile/App.tsx                                   (in comune con 533 C)
+apps/mobile/src/sportmode/flightModeShell.test.tsx    (nuovo)
+
+C3 — l'accensione
+apps/mobile/src/sportmode/flightModeOn.ts             (una riga)
+```
 
 Parte 0: `docs/tasks/TASK-526.md`, `docs/STATUS.md`, `docs/DECISIONS.md`
 (ADR-0421), `docs/INDEX.md`.

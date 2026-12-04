@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { stepFeel } from "../haptics/haptics";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -68,7 +69,7 @@ export function DistanceDial({ text, onText, activity = "running", timeText }: P
             value={shownNumber(text, units)}
             onChangeText={(typed) => onText(writeDistance(typed, units))}
             keyboardType="decimal-pad"
-            keyboardAppearance="dark"
+            keyboardAppearance={keyboardTone}
             selectTextOnFocus
             textAlign="center"
             accessibilityLabel={unitName}

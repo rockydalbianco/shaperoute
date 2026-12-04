@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 
 import { t, tPlural } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import type { Language } from "../i18n/languages";
 import { useLanguage } from "../i18n/useLanguage";
 import {
@@ -212,7 +213,7 @@ export function parseSeasonMapMessage(data: string): SeasonMapMessage | null {
 export function daysLine(days: number, verticalM: number): string {
   return `${tPlural(days, "{count} day@@ski", "{count} days@@ski")} · ${Math.round(
     verticalM,
-  ).toLocaleString()} m`;
+  ).toLocaleString(appLanguage())} m`;
 }
 
 /** «3 resorts · 8 days · 21,400 m». */

@@ -5,6 +5,7 @@ import mine from "@shaperoute/shared-types/fixtures/my-yoga-classes.json";
 import { answers } from "../account/testing";
 import { Doors } from "../sportmode/testing";
 import { resetChoicesForTests } from "../stretch/stretchChoices";
+import { noteCourseDay, resetCourseProgressForTests } from "./courseProgress";
 import { composePractice, practiceByKey } from "./practices";
 import { YogaToday } from "./YogaToday";
 
@@ -80,6 +81,7 @@ function press(testID: string) {
 
 beforeEach(() => {
   resetChoicesForTests();
+  resetCourseProgressForTests();
   startCategorySession.mockClear();
   mockClassesOn = false;
 });
@@ -123,6 +125,28 @@ describe("«Today» of yoga", () => {
     await press("yoga-suggested-see");
     expect(screen.getByTestId("yoga-practice-page")).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Evening" })).toBeOnTheScreen();
+  });
+
+  it("shows no course before one is begun", async () => {
+    await show(at(7));
+    expect(screen.queryByTestId("yoga-your-course")).toBeNull();
+  });
+
+  it("shows the course moved last over the suggestion, and opens it (TASK-531 part C)", async () => {
+    noteCourseDay("course_toes_d01", 1000);
+    noteCourseDay("course_beginners_d01", 2000);
+    noteCourseDay("course_beginners_d02", 3000);
+    await show(at(7));
+    const card = screen.getByTestId("yoga-your-course");
+    expect(card.props.accessibilityLabel).toBe(
+      "Your course: Yoga for beginners, Day 3 of 14",
+    );
+    await press("yoga-your-course");
+    expect(screen.getByTestId("yoga-course-page")).toBeOnTheScreen();
+    expect(screen.getByText("Start day 3")).toBeOnTheScreen();
+    await press("yoga-course-start");
+    expect(startCategorySession.mock.calls[0][0]).toBe("course_beginners_d03");
+    expect(startCategorySession.mock.calls[0][3]).toBe("yoga");
   });
 
   it("signed in, shows the week of yoga and the last session", async () => {

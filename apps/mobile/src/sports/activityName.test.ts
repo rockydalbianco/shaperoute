@@ -27,6 +27,13 @@ it("names a run's sport in the form to publish as before", () => {
     "Windsurf",
     "Kitesurf",
     "Surf",
+    // The field sports (TASK-552), «Football» without its context.
+    "Football",
+    "Five-a-side",
+    "Basketball",
+    "Golf",
+    "Tennis",
+    "Padel",
     "Gym",
     "Stretching",
     "Yoga",

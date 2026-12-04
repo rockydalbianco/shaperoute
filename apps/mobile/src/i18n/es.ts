@@ -4620,4 +4620,14 @@ export const ES: Table = {
   "{done} of {total}": "{done} de {total}",
   "Still to ski": "Por esquiar",
   "Next 7 days": "Próximos 7 días",
+
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "On the field": "En el campo",
+  "Five-a-side": "Fútbol sala",
+  Basketball: "Baloncesto",
+  Tennis: "Tenis",
+  Padel: "Pádel",
+  "Record your match": "Registra tu partido",
+  "Record your round": "Registra tu recorrido",
+  // end of TASK-552 part B1
 };

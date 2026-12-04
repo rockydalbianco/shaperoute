@@ -74,6 +74,7 @@ import { useMessagesDoor } from "./messagesDoor";
 import { type MessageFile, pickMessageFile } from "./pickMessageMedia";
 import { VideoPoster } from "./VideoPoster";
 import { LiveViewScreen } from "../liveShare/LiveViewScreen";
+import { BackButton } from "../ui/BackButton";
 
 /** How often an open conversation is asked again while the two write: a
  * reply within seconds. Slower after a while of silence (RHYTHM). */
@@ -711,14 +712,7 @@ export function ConversationScreen({
   return (
     <View style={styles.screen}>
       <View style={styles.titleRow}>
-        <Pressable
-          style={styles.back}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-        >
-          <Text style={styles.backText}>←</Text>
-        </Pressable>
+        <BackButton onPress={onBack} />
         <Avatar name={who.username} size={PHOTO_SIDE} photo={personPhotoUri(who)} />
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           {who.username}
@@ -1145,20 +1139,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     flex: 1,

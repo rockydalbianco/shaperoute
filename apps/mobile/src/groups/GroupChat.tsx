@@ -46,6 +46,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { EdgeKeyboardAvoidingView, useEdgeBack } from "../ui/EdgeBack";
 import { GroupPicture } from "./GroupCard";
@@ -550,14 +551,7 @@ export function GroupChat({
       {edge.shade}
       <View style={[styles.inside, padding]}>
         <View style={styles.titleRow}>
-          <Pressable
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Pressable>
+          <BackButton onPress={onBack} />
           {group !== null && (
             <Pressable
               style={({ pressed }) => [styles.titleTap, pressed && styles.pressed]}
@@ -815,20 +809,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   titleTap: {
     flex: 1,

@@ -4617,6 +4617,7 @@ export const FR: Table = {
   "Day {day}": "Jour {day}",
   "Course done": "Cours terminé",
   "Start again": "Recommencer",
+  "Your course": "Ton cours",
   // end of TASK-531 part C
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)

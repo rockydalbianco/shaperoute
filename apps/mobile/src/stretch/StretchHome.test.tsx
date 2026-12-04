@@ -173,6 +173,29 @@ describe("the stretching home", () => {
     expect(startCategorySession.mock.calls[0].slice(0, 2)).toEqual(["morning", 10]);
   });
 
+  it("lists the four yoga courses that are stretching too, saved as stretching (TASK-531 part C)", async () => {
+    await show(at(7));
+    const courses = within(screen.getByTestId("stretch-courses"));
+    expect(
+      courses
+        .getAllByTestId(/^yoga-course-course_[a-z]+$/)
+        .map((one) => one.props.testID),
+    ).toEqual([
+      "yoga-course-course_toes",
+      "yoga-course-course_splits",
+      "yoga-course-course_desk",
+      "yoga-course-course_runners",
+    ]);
+    await press("yoga-course-course_desk");
+    await press("yoga-course-start");
+    expect(startCategorySession).toHaveBeenLastCalledWith(
+      "course_desk_d01",
+      5,
+      expect.any(Array),
+      undefined,
+    );
+  });
+
   it("is there at once with «Reduce Motion» on", async () => {
     jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
     await render(<StretchHome now={at(7)} />);

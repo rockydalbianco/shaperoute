@@ -1,3 +1,4 @@
+import { SectionHeader } from "../ui/SectionHeader";
 import type { GymProgram } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -341,7 +342,7 @@ export function TargetGoalPage({
       )}
       {sport === "swim" && (
         <>
-          <Text style={styles.label}>{t("Where do you swim?").toUpperCase()}</Text>
+          <SectionHeader title={t("Where do you swim?").toUpperCase()} />
           <View style={styles.chips}>
             <Chip
               label={t("Pool")}
@@ -627,12 +628,6 @@ const styles = StyleSheet.create({
   lead: {
     ...font.body,
     color: color.textMuted,
-  },
-  label: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
   },
   option: {
     minHeight: MIN_TAP_SIZE + space.lg,

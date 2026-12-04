@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { WEEKDAYS } from "../activities/calendarText";
 import { t } from "../i18n";
-import { color, fontSize, fontWeight, radius, space, tracking } from "../theme/tokens";
+import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
 import type { StretchWeek as Week } from "./useStretchWeek";
 
 type Props = {
@@ -34,10 +35,10 @@ export function StretchWeek({ week, today, tint }: Props) {
       accessibilityLabel={`${t("This week")}: ${totals}`}
       testID="stretch-week"
     >
-      <View style={styles.top}>
-        <Text style={styles.title}>{t("This week")}</Text>
-        <Text style={styles.totals}>{totals}</Text>
-      </View>
+      <SectionHeader
+        title={t("This week").toUpperCase()}
+        trailing={<Text style={styles.totals}>{totals}</Text>}
+      />
       <View style={styles.days}>
         {week.days.map((done, day) => (
           <View key={WEEKDAYS[day]} style={styles.day}>
@@ -69,19 +70,6 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     backgroundColor: color.surface,
-  },
-  top: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  title: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: tracking.label,
-    textTransform: "uppercase",
   },
   totals: {
     color: color.text,

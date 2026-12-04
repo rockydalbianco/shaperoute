@@ -26,6 +26,7 @@ import {
   tracking,
 } from "../theme/tokens";
 import { CloseButton, PAUSE_SIGN, PLAY_SIGN, RoundIconButton } from "../ui/CloseButton";
+import { SectionHeader } from "../ui/SectionHeader";
 import { Tap } from "../ui/Tap";
 import { sanskritName } from "../yoga/sanskrit";
 import { isMove } from "./allExercises";
@@ -188,14 +189,10 @@ export function ExercisePage({ exercise, tint, onClose }: Props) {
             ))}
           </View>
 
-          <Text style={styles.section} accessibilityRole="header">
-            {t("How to")}
-          </Text>
+          <SectionHeader title={t("How to").toUpperCase()} />
           <Text style={styles.howTo}>{t(exercise.howTo)}</Text>
 
-          <Text style={styles.section} accessibilityRole="header">
-            {t("Good for")}
-          </Text>
+          <SectionHeader title={t("Good for").toUpperCase()} />
           <View style={styles.chips} testID="stretch-good-for">
             {goodFor(exercise.key).map((key) => (
               <View key={key} style={styles.chip}>
@@ -334,14 +331,6 @@ const styles = StyleSheet.create({
     color: color.text,
     fontSize: fontSize.input,
     fontWeight: fontWeight.bold,
-  },
-  section: {
-    marginTop: space.sm,
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: tracking.label,
-    textTransform: "uppercase",
   },
   howTo: {
     color: color.text,

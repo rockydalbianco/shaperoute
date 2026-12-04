@@ -2264,7 +2264,7 @@ export const DE: Table = {
   "Try it · {minutes} min": "Ausprobieren · {minutes} Min.",
   "Play@@timer": "Fortsetzen",
   // end of TASK-520 part E
-  // src/stretch, «My routines» and the editor (TASK-466 part E)
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
   "My routines": "Meine Routinen",
   "New routine": "Neue Routine",
   "Edit routine": "Routine bearbeiten",

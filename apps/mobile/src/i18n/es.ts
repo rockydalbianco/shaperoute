@@ -2255,7 +2255,7 @@ export const ES: Table = {
   "Try it · {minutes} min": "Pruébalo · {minutes} min",
   "Play@@timer": "Reanudar",
   // end of TASK-520 part E
-  // src/stretch, «My routines» and the editor (TASK-466 part E)
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
   "My routines": "Mis rutinas",
   "New routine": "Nueva rutina",
   "Edit routine": "Editar rutina",

@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { forgetFirstPage, markFirstPage } from "../intro/firstPage";
 import { type MapCover, mapCover, useMapCover } from "../map/mapCover";
 import { space } from "../theme/tokens";
 import { MapScreen } from "./MapScreen";
@@ -94,11 +93,8 @@ test("the menu of the map's kind opening does not change what covers the map", a
 });
 
 test("behind another page nothing lies over the map", async () => {
-  // Behind another page the map waits for the launch animation (TASK-536).
-  markFirstPage();
   await render(show({ active: false }));
   expect(cover()).toBeNull();
-  forgetFirstPage();
 });
 
 test("the card is under the map, not over it: the attribution is never covered", async () => {

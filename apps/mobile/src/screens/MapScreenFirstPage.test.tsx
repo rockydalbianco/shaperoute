@@ -3,13 +3,14 @@ import { useEffect } from "react";
 import { Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { forgetFirstPage, markFirstPage } from "../intro/firstPage";
+import { forgetFirstPage, introStarts, markFirstPage } from "../intro/firstPage";
 import { MapScreen } from "./MapScreen";
 
 // The map behind another page waits for the end of the launch animation
 // (TASK-536): under the animation, building it held the app for most of a
 // second. On the map's own page it is there at once, and once built it
-// stays, so it never reloads.
+// stays, so it never reloads. Without the animation (the app's own tests)
+// nothing waits.
 
 const INSETS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -37,6 +38,7 @@ function page(active: boolean) {
 beforeEach(() => {
   mounts = 0;
   forgetFirstPage();
+  introStarts();
 });
 
 afterAll(() => {
@@ -76,6 +78,13 @@ test("once built, the map stays when its page goes behind another", async () => 
 
 test("opened after the animation, the map is built at once", async () => {
   markFirstPage();
+  await render(page(false));
+  expect(screen.getByTestId("map")).toBeTruthy();
+  expect(mounts).toBe(1);
+});
+
+test("without the launch animation, the map is built at once", async () => {
+  forgetFirstPage();
   await render(page(false));
   expect(screen.getByTestId("map")).toBeTruthy();
   expect(mounts).toBe(1);

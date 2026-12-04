@@ -11,7 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
-import { useFirstPageShown } from "../intro/firstPage";
+import { useMapWaits } from "../intro/firstPage";
 import { mapCover, MapCoverContext } from "../map/mapCover";
 import { MapKindButton } from "../map/MapKindButton";
 import { color, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
@@ -70,9 +70,9 @@ export function MapScreen({
   // Behind another page the map is built once the launch animation has
   // ended (TASK-536): under the animation it held the app for most of a
   // second. Built once, it stays, so it never reloads.
-  const firstPage = useFirstPageShown();
-  const [mapOn, setMapOn] = useState(active);
-  if (!mapOn && (active || firstPage)) {
+  const waits = useMapWaits();
+  const [mapOn, setMapOn] = useState(active || !waits);
+  if (!mapOn && (active || !waits)) {
     setMapOn(true);
   }
   // What lies over the top of the map (TASK-443): the map frames its

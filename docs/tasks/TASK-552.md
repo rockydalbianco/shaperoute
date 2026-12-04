@@ -395,6 +395,35 @@ partita ha in più sta in una tabella sua legata alla corsa.
 - [x] Test deterministici dell'API con il database; `docs/API.md` e
       `docs/DATABASE.md` sul ramo dei documenti.
 
+### Criteri della B3 (deciso dall'agente su delega dell'utente)
+
+Il modello è l'uscita in acqua (TASK-533 B2): la registrazione resta quella
+di ogni sport senza percorso (`FreeRunScreen`), con una scheda sopra durante
+e la sua fine al posto dei numeri della corsa; quello che va al server
+segue la corsa come l'attrezzatura (`gear/gearOut.ts`).
+
+- [ ] Prima del fischio, sopra la registrazione appena partita: formato (a
+      11 o a 7, solo calcio), la tua squadra e l'avversario (i nomi usati
+      ritornano come scelte), il ruolo dello sport; tutto si può saltare.
+      Niente in `ChooseScreen`.
+- [ ] Durante: «1st half» / «Half-time» / «2nd half» e i quattro tasti
+      grandi (gol, assist, giallo, rosso), ognuno col minuto («Goal 23'»),
+      l'ultimo tocco si toglie; lo stato resta sul telefono se l'app si
+      chiude a metà.
+- [ ] A fine partita, al posto dei numeri della corsa: risultato noi–loro,
+      i contatori + / − dei quattro, km, tempo e calorie; i limiti sono
+      quelli dell'API (gol più assist non oltre i gol della squadra, al più
+      2 gialli e 1 rosso).
+- [ ] «Save»: la corsa come sempre; la partita aspetta in un file finché
+      l'API ha la corsa, poi `PUT /me/matches/{key}`; «Discard» la toglie,
+      un rifiuto dell'API la lascia cadere, 30 giorni al più.
+- [ ] Test deterministici dei file puri (tempi, minuto, contatori, corpo
+      della richiesta, nomi ricordati, coda) e delle schede.
+- [ ] Testi inglesi della tabella dell'allegato A con le traduzioni
+      italiane; tedesco, spagnolo e francese col sì dell'utente.
+- [ ] Gli sport restano «Soon»: nessun cambiamento visibile in una build
+      dello store.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

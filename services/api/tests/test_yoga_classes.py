@@ -897,6 +897,11 @@ def test_the_examples_of_the_app_are_the_bodies() -> None:
     me = _example("yoga-teacher-me.json")
     assert set(me) == set(YogaTeacherMeBody.model_fields)
     YogaTeacherMeBody.model_validate(me)
+    asked = YogaClassRequestBody.model_validate(_example("yoga-class-request.json"))
+    assert asked.starts_at.utcoffset() == HOUR
+    people = _example("yoga-class-bookings.json")
+    assert set(people) == set(YogaClassBookingsBody.model_fields)
+    assert YogaClassBookingsBody.model_validate(people).total == len(people["people"])
 
 
 def test_the_app_knows_the_same_limits() -> None:

@@ -1139,7 +1139,8 @@ Migrazione `0103_ski_day_notes.sql` (TASK-549 parte G, ADR-0433,
 - **Il vincolo** `runs_ski_rating_check` è `NOT VALID`: le colonne non
   hanno default e il vincolo non legge la tabella, quindi la migrazione
   tocca solo il catalogo (misurata su 200.000 giornate: 0,33 s, la tabella
-  non è riscritta; `out/TASK-549/g1/`). Ogni riga di prima ha le colonne `NULL`, che il vincolo ammette.
+  non è riscritta; `out/TASK-549/g1/`). Ogni riga di prima ha le colonne
+  `NULL`, che il vincolo ammette.
 - **Nessuna riga di prima cambia, nessun backfill.** Cancellare l'account
   cancella le sue giornate e con loro le note. Test in
   `test_ski_day_notes.py`.

@@ -32,6 +32,7 @@ import {
 import { feetInchesOf, weightIn, weightUnit } from "../body/bodyUnits";
 import { useBody } from "../body/useBody";
 import { t, tLater } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -213,7 +214,7 @@ function NumberInput({ unit, ...input }: TextInputProps & { unit: string }) {
         ref={ref}
         style={styles.input}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         returnKeyType="done"
         {...input}
       />

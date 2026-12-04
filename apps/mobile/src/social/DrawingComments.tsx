@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { commentOf, commentTextProblem } from "../api/comments";
 import { t, tPlural } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -281,7 +282,7 @@ export function CommentsSheet({ visible, comments, onClose }: SheetProps) {
               placeholderTextColor={color.textFaint}
               accessibilityLabel={t("Comment")}
               multiline
-              keyboardAppearance="dark"
+              keyboardAppearance={keyboardTone}
               editable={!comments.sending}
             />
             <Pressable

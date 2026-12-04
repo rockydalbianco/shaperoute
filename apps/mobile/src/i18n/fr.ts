@@ -4640,7 +4640,7 @@ export const FR: Table = {
   "Record your round": "Enregistrer le parcours",
   // end of TASK-552 part B1
 
-  // src/match/ (TASK-552 part B3: the match recorded; PROPOSED, waiting for the user's yes)
+  // src/match/ (TASK-552 part B3: the match recorded; approved by the user on 2026-12-04: «Sì, approvo»)
   "11-a-side": "À 11",
   "7-a-side": "À 7",
   "Position@@match": "Poste",

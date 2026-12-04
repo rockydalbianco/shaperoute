@@ -424,6 +424,37 @@ segue la corsa come l'attrezzatura (`gear/gearOut.ts`).
 - [ ] Gli sport restano «Soon»: nessun cambiamento visibile in una build
       dello store.
 
+### Criteri della B4 (deciso dall'agente su delega dell'utente)
+
+La modalità di calcio e calcetto (scelta 9, ADR-0421) come quella delle
+uscite (TASK-526) e dello yoga (TASK-531 B3): Home · Oggi · Matches ·
+Explore · Profilo. Il server oggi dà una partita per chiave, non l'elenco:
+la B4 si divide in due PR.
+
+**B4a — server e contratto** (nessuna migrazione):
+
+- [ ] `GET /me/matches?sport=&from=&to=`: le partite del proprietario in
+      quei giorni, la più recente prima (data, km, tempo, squadre,
+      risultato, i propri gol e assist), con i totali (partite, vittorie,
+      pareggi, sconfitte, gol, assist, km) e i record (più gol in una
+      partita, più km); la stagione la sceglie l'app.
+- [ ] Contratto: i tipi in `match.ts`, `fixtures/match-list.json`, test;
+      test dell'API col database (vuoto, un altro proprietario, un altro
+      sport, fuori dai giorni).
+
+**B4b — l'app**, spenta (`MATCHES_ON` falso) fino all'accensione di B, C,
+D e H insieme:
+
+- [ ] «Oggi»: «Record your match», l'ultima partita (risultato, squadre,
+      gol, km), la settimana.
+- [ ] «Matches»: i totali della stagione (partite giocate, vittorie, gol
+      segnati, km), i record, l'elenco; una partita apre la sua attività.
+- [ ] La modalità nel guscio dell'app (`trainingMode.ts`, `App.tsx`) come
+      quella delle uscite; icone delle tab: il segno dello sport e il
+      calendario che c'è.
+- [ ] Testi dell'allegato A; tedesco, spagnolo e francese col sì
+      dell'utente. Test deterministici di stagione, totali, pagine e guscio.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

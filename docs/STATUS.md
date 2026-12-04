@@ -90,10 +90,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   Coordinatore, testi approvati dall'utente); D aspetta. File: lista di C
   nel task file · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
-  ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
-  #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto
-  e app, «Soon» finché spenti), poi B2 e B3. File: lista nel task file ·
-  `tasks/TASK-533.md`
+  ADR-0428; 0, A, B1–B3 in `main` (i quattro accesi dalla prossima OTA).
+  C («Today») dal 2026-12-04: C1 server #1944, poi passo sul server; C2
+  app #1952 (barra a 4 tab finché non c'è «Spots»). Poi B2b dopo #1798, D,
+  E. File: lista di C nel task file · `tasks/TASK-533.md`
 - **TASK-549 — Lo sci: mappa della stagione, giornate con numeri e foto,
   scheda della stazione, voto e après-ski** · ADR-0433; richiesta
   dell'utente del 2026-12-03; A, B, C (server) in `main` (#1909, #1911,

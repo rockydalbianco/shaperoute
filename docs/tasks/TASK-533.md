@@ -4,8 +4,10 @@
 fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
 `a78b3f91`), la `0095` sul server dal passo 34 (2026-12-03); parte B in
 corso dal 2026-12-03: B1 in `main` (#1877, `e4320d08`, sport spenti), B2
-in `main` (#1883, `4b655022`), l'accensione B3 = PR #1919 col sì
-dell'utente del 2026-12-04, poi B2b dopo #1798 — vedi «Parte B — dove siamo»
+in `main` (#1883, `4b655022`), l'accensione B3 in `main` (#1919,
+`c20b6ece`), poi B2b dopo #1798 — vedi «Parte B — dove siamo»; parte C
+(«Today») dal 2026-12-04: C1 server #1944, C2 app #1952 — vedi «Parte C —
+dove siamo»
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
@@ -394,6 +396,60 @@ Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione B». Le
 soglie delle onde sono una stima da scrivania: la prova è in
 `PROVE-SUL-CAMPO.md`, «Sull'acqua».
 
+## Parte C — dove siamo (2026-12-04)
+
+Sessione «task-533-c-water-today». Lista dei file al Coordinatore (fork 4)
+il 2026-12-04, via su C1 e C2 lo stesso giorno, turno di `App.tsx` per una
+riga. Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione C».
+
+**Trovato leggendo il codice**: la velocità massima e le onde la parte B le
+calcolava solo a fine uscita sul telefono, senza salvarle (il server teneva
+`top_speed_mps` solo per il volo). Per «Today» serviva quindi una parte
+server prima dell'app.
+
+**C1 — server e contratto, PR #1944** (`feat/TASK-533-c1-water-outings-api`,
+`28dcb261`, armata dal Coordinatore): `run_stats.py` tiene `top_speed_mps`
+per i quattro e `waves` / `longest_wave_m` per il surf; `sport_outings.py`
+accetta i quattro e li restituisce; `SportOuting` coi tre campi opzionali;
+fixture `water-stats-request.json`; `test_water_outings.py` (nuovo) e
+`test_run_stats.py` (i due campi fra quelli con un esempio loro). Nessuna
+migrazione, `engine.zip` intatto. **Resta**: il passo sul server (solo
+deploy) dal Coordinatore col sì dell'utente, prima dell'OTA con C2.
+
+**C2 — l'app, PR #1952** (`feat/TASK-533-c2-water-today`):
+
+- **La barra** (scelta dell'utente del 2026-12-04, «4 tab, Spots dopo»):
+  Feed · Today · Explore · Profile, «Messages» in alto. Un modo `water` in
+  `trainingMode.ts` (`WATER_PAGES`) con le pagine del blocco «outings» di
+  `App.tsx`; in `App.tsx` una riga (`outingsActivity` anche per `water`).
+  Un modo a sé perché chi passava dal tab «Outings» dell'alpinismo alla
+  vela restava fuori dalla barra.
+- **«Today»** (`water/WaterToday.tsx`, `water/waterOutings.ts`): «Record
+  your outing», «Last outing» (velocità massima · distanza · tempo; nel surf
+  onde · onda più lunga, poi velocità massima · tempo), «This month»
+  (numero, distanza · tempo; nel surf il tempo), «Your best» (velocità
+  massima, uscita più lunga; nel surf prima più onde e onda più lunga),
+  ognuno apre la sua uscita. Le uscite dell'ultimo anno, come gli altri
+  «Today».
+- **A fine uscita** (`activities/runStatsOut.ts`): il telefono manda i
+  numeri nuovi, con le stesse funzioni della scheda di fine uscita; un
+  server senza C1 li rifiuta (422) e l'app li rimanda senza.
+- `sportmode/sportMode.ts` (i quattro in `OUTING_SPORTS`, anno solare),
+  `sportmode/OutingsToday.tsx` (passa a `WaterToday`), shared-types
+  (`OUTING_ACTIVITIES`, fixture `water-outings.json`), i18n.
+- **Testo nuovo**: «Most waves» / «Più onde» (Allegato A); tedesco «Meiste
+  Wellen», francese «Le plus de vagues», spagnolo «Más olas» approvati
+  dall'utente il 2026-12-04.
+- Non toccati rispetto alla lista: `OutingsPage.tsx`, `outingText.ts`,
+  `outingStats.ts` (nessuna misura nuova), `api/sportOutings.ts` (il
+  controllo del corpo lascia passare i campi in più).
+
+**Resta dopo C**: le foto dal simulatore di «Today» (turno del
+Coordinatore) prima della merge di C2; il passo sul server di C1; l'OTA e
+la prova sul telefono; le uscite salvate prima di C1 restano senza
+velocità massima e onde. Poi D (vento a 10 m), E («Spots», terza pagina di
+`WATER_PAGES`), B2b dopo #1798.
+
 ## File toccati
 
 Parte 0 (questa PR): `docs/tasks/TASK-533.md`, `docs/STATUS.md` (la voce
@@ -439,9 +495,15 @@ apps/mobile/src/watch/watchSports.ts           (NOT_ON_WATCH fino alla parte F) 
 apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
 ```
 
-**C**: `apps/mobile/src/sportmode/sportMode.ts`,
-`sportmode/WaterToday.tsx` (nuovo), `trainingmode/trainingMode.ts`,
-`App.tsx` (al suo turno), i18n.
+**C** (vera, vedi «Parte C — dove siamo»): C1 `run_stats.py`,
+`sport_outings.py`, `tests/test_water_outings.py` (nuovo),
+`tests/test_run_stats.py`, `shared-types/src/sportOutings.ts`, fixture
+`sport-outings.json` e `water-stats-request.json` (nuova); C2
+`sportmode/sportMode.ts`, `sportmode/OutingsToday.tsx`,
+`trainingmode/trainingMode.ts`, `App.tsx` (una riga, al suo turno),
+`water/WaterToday.tsx` e `water/waterOutings.ts` (nuovi),
+`activities/runStatsOut.ts`, `api/runStats.ts`, fixture
+`water-outings.json` (nuova), i18n e i test.
 
 **D**: `services/api/shaperoute_api/winds/grid.py`, `sources.py`,
 `job.py`, `api.py` e i loro test; `apps/mobile/src/water/surfaceWind.ts`,
@@ -472,7 +534,9 @@ contratto, API, `apps/mobile/src/sports/sailing.ts` con `drawKm`).
       volta; test deterministici su tracce finte per velocità massima e
       onde.
 - [ ] C: scelto uno dei quattro sport la barra è Home · Today · Spots ·
-      Explore · Profile.
+      Explore · Profile. — Today con ultima uscita, mese e record in C2
+      (#1952); fino alla parte E la barra è Home · Today · Explore ·
+      Profile (scelta dell'utente del 2026-12-04), «Spots» arriva con E.
 - [ ] D: la scheda «Wind» mostra vento e raffiche a 10 m in nodi, con
       fonte e corsa; senza corsa «Wind not available».
 - [ ] E: la mappa mostra gli spot con «© OpenStreetMap contributors» e la

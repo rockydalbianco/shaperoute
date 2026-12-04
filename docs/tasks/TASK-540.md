@@ -255,3 +255,13 @@ Nessun codice prima che fork 3 approvi la lista dei file.
     «Passo n di m»), i titoli di famiglia di `SportMenu`. Lista e test
     inviati a fork 3.
   - Poi: B4 (frecce «←», lista a fork 3 dopo D), E1–E3.
+- 2026-12-04 — in `main`: B2 #1934, C #1935, D #1938. **B4** = #1941
+  (90ee66bf): `BackButton` al posto della «←» di 18 pagine (lista
+  approvata file per file da fork 3), `CanvasTop` sopra la mappa con
+  `RoundIconButton`. Tolti: `screens/MapScreen` (è di 536 A → **B5**,
+  piccola, dopo 536 A, su avviso del coordinatore) e «← Map» di
+  `air/FlightScreen` (aspetto proprio di TASK-479).
+  Restano: E1 (testi nuovi: sì dell'utente in 5 lingue, i18n liberi da
+  549), E2 (tastiera col tono, 30 file + `theme/keyboardTone.ts`) ed E3
+  (icona del gruppo per sport, dopo #1941) con le liste inviate a fork 4
+  per il via; B5; la prova di O21 su un telefono con Dynamic Island.

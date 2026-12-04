@@ -178,7 +178,7 @@ sulla stessa shell e ha la precedenza sui file comuni.
   «Last flight» sotto «Ready to fly», e niente pulsante «Takeoffs» (il
   tab lo sostituisce). La «Draw» del parapendio fuori dal modo resta
   com'è.
-- **«Last flight»** (`sportmode/LastFlight.tsx` e `lastFlight.ts`, nuovi):
+- **«Last flight»** (`sportmode/LastFlight.tsx`, nuovo):
   il giorno, il tempo, la distanza e il posto, come nello schizzo; un
   tocco apre il volo (`activities.open`). Senza dati nuovi: viene dal
   calendario dei voli che `useFlightData` chiede già (GET
@@ -221,7 +221,8 @@ telefono è la modalità aereo). Tutti gli altri ci sono già.
 
 - **C1 — le pagine, spente** (niente si vede): solo file nuovi più
   `air/FlightPage.tsx`, `takeoffs/TakeoffsMap.tsx` e i18n. Nessun file
-  della shell.
+  della shell. Via di fork 4 il 2026-12-04; **PR #1948**. Il de/fr/es di
+  «Last flight» aspetta il sì dell'utente prima della «pronta».
 - **C2 — la shell** (al turno di fork 4 su `App.tsx`, dopo la 533 C):
   `trainingMode.ts` e il suo test, `settings/SportMenu.tsx` (nome e riga
   del modo), `App.tsx` (le due pagine fra quelle dei modi, `"takeoffs"`
@@ -278,8 +279,7 @@ C1 — le pagine, spente
 apps/mobile/src/sportmode/flightModeOn.ts             (nuovo)
 apps/mobile/src/sportmode/FlightToday.tsx             (nuovo)
 apps/mobile/src/sportmode/FlightToday.test.tsx        (nuovo)
-apps/mobile/src/sportmode/LastFlight.tsx              (nuovo)
-apps/mobile/src/sportmode/lastFlight.ts               (nuovo)
+apps/mobile/src/sportmode/LastFlight.tsx              (nuovo; dentro anche la logica: lastFlight.ts e LastFlight.tsx sul disco del Mac sono un file solo)
 apps/mobile/src/sportmode/lastFlight.test.ts          (nuovo)
 apps/mobile/src/sportmode/TakeoffsTabPage.tsx         (nuovo)
 apps/mobile/src/sportmode/TakeoffsTabPage.test.tsx    (nuovo)

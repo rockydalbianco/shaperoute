@@ -37,7 +37,7 @@ from test_drawings import (
     signed_up,
     wall,  # noqa: F401
 )
-from test_sport_registry_api import FIELD, in_the_contract
+from test_sport_registry_api import FIELD
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -131,11 +131,10 @@ def test_no_route_no_best_no_strava_and_no_outing_of_a_group() -> None:
 def test_the_contract_has_it_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
-    # But the field sports, on the server before the contract (TASK-552).
-    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
+    assert list(get_args(RunActivity)) == run_activities["run_activities"]
     assert list(TRACKLESS_ACTIVITIES) == run_activities["trackless_activities"]
     assert run_activities["run_activities"][-1] == YOGA
-    assert in_the_contract(KINDS) == reads["kinds"]
+    assert list(KINDS) == reads["kinds"]
     assert YOGA in YOGA_APP.split(",") and YOGA not in TODAY_APP.split(",")
     # The contract of the routes keeps only what is drawn: no line there.
     contract = json.loads((CONTRACT / "contract.json").read_text())

@@ -4629,6 +4629,16 @@ export const FR: Table = {
   "{done} of {total}": "{done} sur {total}",
   "Still to ski": "Encore à skier",
   "Next 7 days": "7 prochains jours",
+
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "On the field": "Sur le terrain",
+  "Five-a-side": "Foot à 5",
+  Basketball: "Basket",
+  Tennis: "Tennis",
+  Padel: "Padel",
+  "Record your match": "Enregistrer le match",
+  "Record your round": "Enregistrer le parcours",
+  // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).
   "Pistes and lifts": "Pistes et remontées",

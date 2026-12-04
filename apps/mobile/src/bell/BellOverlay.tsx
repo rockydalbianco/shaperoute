@@ -19,6 +19,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Cascade } from "../ui/Cascade";
@@ -149,14 +150,7 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
         ]}
       >
         <View style={styles.titleRow}>
-          <Pressable
-            style={styles.back}
-            onPress={close}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Pressable>
+          <BackButton onPress={close} />
           <Text style={styles.title} accessibilityRole="header">
             {t("Notifications")}
           </Text>
@@ -244,20 +238,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     color: color.text,

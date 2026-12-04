@@ -1,17 +1,11 @@
 import type { Activity, LatLon } from "@shaperoute/shared-types";
 import { useEffect, useMemo, useState } from "react";
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { decimal, t } from "../i18n";
 
-import { color, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { color, fontSize, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { Cascade } from "../ui/Cascade";
 import { EmptyState } from "../ui/EmptyState";
 import { HEART } from "../ui/outlines";
@@ -314,14 +308,7 @@ export function ExploreScreen({
           card. As a tab, the card is the top of the list. */}
       {onBack && (
         <View style={[styles.header, { paddingTop: insets.top + space.sm }]}>
-          <Pressable
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Pressable>
+          <BackButton onPress={onBack} />
         </View>
       )}
       <FlatList
@@ -572,20 +559,6 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingHorizontal: space.lg,
     paddingBottom: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   list: {
     paddingHorizontal: space.lg,

@@ -4629,7 +4629,7 @@ export const DE: Table = {
   "Near {place}": "In der Nähe von {place}",
   "No ski resort near {place}.": "Kein Skigebiet in der Nähe von {place}.",
 
-  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, proposed to the user on 2026-12-04)
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04: «Sì, approvo»)
   "On the field": "Auf dem Platz",
   "Five-a-side": "Kleinfeldfußball",
   Basketball: "Basketball",

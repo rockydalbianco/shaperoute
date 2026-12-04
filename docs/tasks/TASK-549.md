@@ -479,3 +479,20 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   «Encore à skier»); «Next 7 days» → «Prossimi 7 giorni» (de «Nächste 7
   Tage», es «Próximos 7 días», fr «7 prochains jours»). «Ancora da
   sciare» elenca solo le piste mancanti, non gli impianti.
+- 2026-12-04: #1929 (F1) e #1937 (F2) unite. Testi della parte F3 (lista
+  col via del Coordinatore): «Sì, così». In cinque lingue: «Pistes and
+  lifts» → «Piste e impianti» (de «Pisten und Lifte», es «Pistas y
+  remontes», fr «Pistes et remontées»); «Skied» → «Già fatte» (de «Schon
+  gefahren», es «Ya esquiadas», fr «Déjà skiées»), con la chiave
+  `Skied@@pistes` perché «Skied» c'è già per la fine di un'attività sulla
+  neve («Sciati»); «Not yet» → «Non ancora» (de «Noch nicht», es «Todavía
+  no», fr «Pas encore»); «Map of the resort's pistes and lifts» → «Mappa
+  di piste e impianti della stazione» (de «Karte der Pisten und Lifte des
+  Skigebiets», es «Mapa de pistas y remontes de la estación», fr «Carte
+  des pistes et remontées de la station»); «Season leaderboard» →
+  «Classifica della stagione» (de «Saisonrangliste», es «Clasificación de
+  la temporada», fr «Classement de la saison»); «You and whom you follow,
+  on published days.» → «Tu e chi segui, sulle giornate pubblicate.» (de
+  «Du und wem du folgst, an veröffentlichten Tagen.», es «Tú y quienes
+  sigues, en los días publicados.», fr «Toi et les personnes que tu suis,
+  sur les journées publiées.»). F3 in #1940.

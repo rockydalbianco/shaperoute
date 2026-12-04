@@ -1,7 +1,7 @@
 # TASK-538 — Alimentazione e condivisione (gruppo E della scansione del 2026-12-03)
 
-**Stato**: In corso · parte 0: task file scritto il 2026-12-04; scelte
-1–3 da fare all'utente, poi la lista dei file a fork 3
+**Stato**: In corso · parte 0: task file e scelte 1–3 fatte dall'utente il
+2026-12-04; manca il via di fork 3 sulla lista dei file
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-538-part-0` (senza PR, la raccoglie fork 3);
 poi una PR per parte
@@ -129,12 +129,12 @@ Una per volta, ognuna con la proposta (2026-12-04).
    dell'introduzione i due puntini colorati del Diario davanti a
    «Mangiate» e «Consumate (stima)» più «kcal»; «kcal» accanto al campo
    dell'obiettivo; nella tabella del Profilo una sola «kcal» sopra le
-   colonne. Nessun testo tradotto cambia. → da chiedere
+   colonne. Nessun testo tradotto cambia. → **«Sì, la proposta»** (ovunque)
 2. **O16 — «Tutte le pesate»**. Proposta: le ultime 30, poi «Mostra
-   altro» ne aggiunge 30 (testo già esistente). → da chiedere
+   altro» ne aggiunge 30 (testo già esistente). → **«Sì, la proposta»**
 3. **O17 — l'anteprima mentre si crea il video**. Proposta: si ferma
    sull'immagine in cui è, con la barra «Making the video… %» come oggi;
-   riparte quando il video è pronto o annullato. → da chiedere
+   riparte quando il video è pronto o annullato. → **«Sì, la proposta»**
 
 Le altre correzioni (memo, indice, pagine da 50, «Together» solo per il
 video, trascinamento salvato al rilascio, base64) non cambiano ciò che
@@ -195,3 +195,7 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   local_c2ac8a43, è stata archiviata prima di cominciare). Nessuna PR,
   branch o worktree della 538. Doppioni con 489, 529, 546 controllati:
   nessuno. Scelte 1–3 da fare all'utente, una per volta.
+- 2026-12-04 — l'utente ha scelto la proposta in tutte e tre le scelte
+  («kcal» ovunque; 30 pesate + «Mostra altro»; anteprima ferma durante la
+  creazione del video). Lista dei file mandata a fork 3: si aspetta il suo
+  via. Prima parte proposta: A.

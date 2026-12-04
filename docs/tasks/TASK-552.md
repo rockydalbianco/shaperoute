@@ -328,9 +328,70 @@ API la esegue (una transazione, le due tabelle bloccate fino alla fine):
 Circa 0,4–0,5 s sono il costo fisso di `migrate`. Script e JSON fuori dal
 repository: `out/TASK-552/parte-A/` della copia principale.
 
-**Resta**: il passo sul server con la `0101` (Coordinatore, col sì
-dell'utente); poi la B1 (contratto e profili «Soon») in questa sessione o
-in una nuova, col via e il numero di migrazione della B dal Coordinatore.
+**Esito**: #1933 in main (20e4bd02); la `0101` sul server col passo 39
+(776352d0, 2026-12-04).
+
+## Parte B1 — contratto e profili «Soon» (2026-12-04)
+
+#1936 (Coordinatore, «pronta»). I sei sport nel contratto
+(`packages/shared-types`, fixture `run-activities.json` e `reads.json`),
+`SERVER_FIRST` tolto dai test dell'API; nell'app i sei profili (Salute:
+`.soccer` 41 per calcio e calcetto, `.basketball` 6, `.golf` 21, `.tennis`
+48 anche per il padel; Health Connect SOCCER 64, BASKETBALL 5, GOLF 32,
+TENNIS 76 anche per il padel; MET del Compendium 7,0 · 7,0 · 6,5 · 4,8 ·
+7,3 · 6,0), le righe «Soon» nella famiglia nuova «On the field» dopo «On
+the water», «Record your match» / «Record your round» in «Disegna», sei
+segni a linea (sorgenti in `out/TASK-552/icons/`), fuori dall'orologio fino
+alla F. Il nome del calcio è la chiave che c'era, «Football@@sport»
+(«Football» è già «Pallone» nelle forme); i testi dell'orologio in inglese
+ora tolgono il contesto. Tedesco, spagnolo e francese approvati
+dall'utente il 2026-12-04 («Sì, approvo»).
+
+## Parte B — come la divido (deciso dall'agente su delega dell'utente)
+
+Calcio e calcetto sono tanti pezzi; ognuno ha la sua PR, la sua lista di
+file al Coordinatore e i suoi criteri qui prima del codice. Il modello è la
+nuotata in piscina (TASK-400): la corsa resta una corsa, quello che la
+partita ha in più sta in una tabella sua legata alla corsa.
+
+- **B2 — server e contratto della partita** (migrazione `0102`). Tabella
+  `run_matches`, una riga per corsa di calcio o calcetto: formato (a 11 o
+  a 7, solo calcio), squadra, avversario, ruolo, risultato noi–loro, i due
+  tempi (inizio e fine, la pausa non conta), gli eventi a un tocco (gol,
+  assist, giallo, rosso) col minuto e il tempo. `PUT /me/matches/{key}`
+  li salva per una corsa già salvata con la sua traccia (201 la prima
+  volta, 200 dopo; 404 se la corsa non c'è o non è di calcio o
+  calcetto); `GET /me/matches/{key}` li rende al proprietario; cancellare
+  la corsa li cancella. Il ruolo si controlla dalla lista dello sport
+  (calcio portiere, difensore, centrocampista, attaccante; calcetto
+  portiere, laterale, pivot, universale). Basket, tennis e padel
+  allargano la tabella nelle loro parti (D, H). Nessuna partita senza
+  traccia qui.
+- **B3 — l'app: la partita registrata**. Prima del fischio formato,
+  squadra e avversario (l'app ricorda i nomi), ruolo; durante, i due tempi
+  e i tasti grandi gol, assist, giallo, rosso col minuto; a fine partita
+  il riepilogo con i contatori + / − e il risultato, poi la corsa salvata
+  come sempre e la partita con `PUT /me/matches/{key}`.
+- **B4 — la modalità**: «Oggi» con «Record your match», l'ultima partita
+  e la settimana; «Matches» coi totali della stagione e l'elenco.
+- **B5 — la mappa del campo**: il campo da OSM (`leisure=pitch`) o due
+  tocchi sugli angoli, la traccia come mappa di calore.
+- **B6 — al chiuso**: la partita senza traccia (allarga `runs_track_check`
+  e i punti che leggono la traccia: GPX, Strava, il post), i km stimati da
+  Salute / Health Connect (prima: se il permesso c'è già o vuole una build
+  nativa); senza permesso solo il tempo.
+
+### Criteri della B2
+
+- [ ] `0102` crea `run_matches` (chiave la corsa, `ON DELETE CASCADE`),
+      con i vincoli su risultato, minuti, tipi di evento e formato.
+- [ ] `PUT` e `GET /me/matches/{key}`: salvata due volte, una sola riga;
+      un'altra persona, una corsa che non c'è o di un altro sport → 404;
+      ruolo fuori lista, evento fuori dai tempi, risultato negativo → 422.
+- [ ] Il contratto ha il corpo della partita (`shared-types`, fixture e
+      test), letto uguale dai test dell'API.
+- [ ] Test deterministici dell'API con il database; `docs/API.md` e
+      `docs/DATABASE.md` sul ramo dei documenti.
 
 ## Criteri di accettazione
 

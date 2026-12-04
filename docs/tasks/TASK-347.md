@@ -560,21 +560,66 @@ servono testi nuovi (i18n) per ciò che l'utente sceglie di vedere.
 1. **La foto sulla mappa.** Proposta: con «Disegna percorso» resta dove e
    come l'hai messa (`anchored`), con fantasma e punteggio, come forme e
    immagini pronte; anche fra più pezzi. Alternativa: libera come oggi.
+   **Scelta dell'utente, 2026-12-04: «Libera come oggi»** (contro la
+   proposta): la foto resta `free` e, fra più pezzi, li lascia liberi.
 2. **Il livello guida** (ricalcare una foto a mano). Proposta: sì, nella
    versione semplice: «Ricalca» mette la foto semitrasparente sulla mappa,
    la sposti e ingrandisci con gli stessi gesti di Sposta, una sola
    regolazione di trasparenza, e ci disegni sopra con Disegna e Linea; la
    foto guida non si manda mai al server e sparisce con «Disegna
    percorso». Alternativa: niente guida, basta «+ foto».
+   **Scelta dell'utente, 2026-12-04: «Sì, versione semplice».**
 3. **Il magnete.** Proposta: tre posizioni invece di uno slider —
    «Fedele», «Normale», «Strade» (`fit` 0,3 / 0,6 / 1,0), «Strade» come
    oggi; cambiarlo riaggancia tutto il disegno. Alternativa: niente
    magnete, resta «Strade».
+   **Scelta dell'utente, 2026-12-04: «Tre posizioni».**
 4. **Gli altri strumenti.** Proposta: solo **spostare un angolo della
    linea a tocchi** (tieni il dito su un angolo e trascina), che con la D
    ha un senso preciso; niente righello (i km ci sono già), niente blocco
    mappa (un dito disegna, due spostano), niente cronologia «torna a»
    (Annulla e Ripeti bastano). Alternativa: anche righello e «torna a».
+   **Scelta dell'utente, 2026-12-04: «Angolo più righello e "torna a"»**
+   (più della proposta): spostare un angolo, il righello e la cronologia
+   con «torna a». Blocco mappa no.
+
+Tutte e quattro fatte il 2026-12-04, una per volta, con la proposta.
+
+**Divisione e file** (proposti al Coordinatore prima del codice; solo app,
+una PR per pezzo, in quest'ordine; testi nuovi in `i18n/` × 5):
+
+- **E1 — magnete**: `fit` 0,3 / 0,6 / 1,0 nei tratti e in «Disegna
+  percorso».
+  `mapdraw/magnet.ts` (nuovo), `mapdraw/MagnetSwitch.tsx` (nuovo),
+  `mapdraw/useMapCanvas.ts`, `mapdraw/canvasRequest.ts`,
+  `mapdraw/DrawOnMap.tsx`, `i18n/index.ts it.ts de.ts es.ts fr.ts`, test
+  nuovi in `mapdraw/`.
+- **E2 — spostare un angolo** della linea a tocchi (dito fermo su un
+  angolo, poi trascina; il tratto resta a tocchi e si riaggancia).
+  `mapdraw/tools.ts`, `mapdraw/tapped.ts`, `mapdraw/useMapCanvas.ts`,
+  `mapdraw/DrawOnMap.tsx` (la riga d'aiuto), `i18n/` × 5, test.
+- **E3 — livello guida «Ricalca»**: la foto rimpicciolita
+  (`expo-image-manipulator`, già nell'app) come immagine semitrasparente
+  nella pagina della mappa, spostata e ingrandita con Sposta, una
+  trasparenza; mai mandata al server, tolta con «Disegna percorso».
+  `mapdraw/guide.ts` (nuovo), `mapdraw/GuideControls.tsx` (nuovo),
+  `map/messages.ts`, `map/mapPage.ts`, `map/MapView.tsx`,
+  `mapdraw/useMapCanvas.ts`, `mapdraw/DrawOnMap.tsx`, `i18n/` × 5, test
+  (`map/mapPageGuide.test.ts` nuovo).
+- **E4 — righello**: modo «Misura» (`CanvasMode` + `"measure"`): due tocchi,
+  la distanza in linea d'aria sulla mappa; non cambia il disegno.
+  `mapdraw/ruler.ts` (nuovo), `map/messages.ts`, `map/mapPage.ts`,
+  `mapdraw/useMapCanvas.ts`, `mapdraw/DrawOnMap.tsx`, `i18n/` × 5, test.
+- **E5 — cronologia «torna a»**: la lista dei passi (lo strumento di ogni
+  passo, dalla pila di Annulla di oggi) e «torna a» un passo; Ripeti
+  riporta avanti.
+  `mapdraw/history.ts` (nuovo), `mapdraw/HistorySheet.tsx` (nuovo),
+  `mapdraw/useMapCanvas.ts`, `mapdraw/DrawOnMap.tsx`, `i18n/` × 5, test.
+
+Non tocca `RoutePanel.tsx` (nella 540 E2) né `CanvasTop.tsx` (nella #1941
+di 540 B4). La foto resta libera (scelta 1): niente cambio in
+`canvasRequest.anchorable`. Schermate all'utente prima di ogni PR con
+qualcosa di nuovo da vedere (turno di simulatore dal Coordinatore).
 
 Dopo le scelte: la lista dei file al Coordinatore prima del codice
 (`RoutePanel.tsx` è anche nella 540 E2; `CanvasTop.tsx` è nella #1941 di

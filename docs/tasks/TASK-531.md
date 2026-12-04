@@ -280,8 +280,12 @@ dettaglio in «Parte C — parte 0»):
   466 EB1 (una riga per `MyRoutines`): chi apre la PR per secondo unisce
   `main` e tiene tutte e due le righe.
 
-**D**: `stretch/flows.ts` (nuovo), `stretch/StretchScreen.tsx`, il corso
-«Sun salutation» in `yoga/courses.ts`, i18n.
+**D** (lista approvata dal Coordinatore il 2026-12-04): `stretch/flows.ts`
+e il suo test (nuovi), `stretch/StretchScreen.tsx` e il suo test, il corso
+«Sun salutation» in `yoga/courses.ts` e `yoga/courseText.ts` coi loro test,
+le righe «Soon» di `yoga/CoursesPage.test.tsx`, `yoga/CoursePage.test.tsx`
+e `yoga/courseProgress.test.ts`, i18n. Proposto in più:
+`yoga/CoursePage.tsx` (le posizioni del mezzo saluto una volta sola).
 
 ## Parte A — fatta (2026-12-02)
 
@@ -577,6 +581,60 @@ le nove descrizioni, i ventidue titoli delle tappe, «Day {day}», «Course
 done», «Start again». Trovato: «Splits» c'è già nell'app e vuol dire
 «Parziali» (della corsa); una chiave ha una sola traduzione, quindi il
 corso si propone come «Front splits».
+
+## Parte D — parte 0 (2026-12-04)
+
+Lista dei file approvata dal Coordinatore (fork 4) il 2026-12-04. Il
+codice parte da `main` dopo il merge della #1942 (C2).
+
+**La sequenza** (sì dell'utente il 2026-12-04, «Sì, solo quelle»): il
+Saluto si fa solo con posizioni già approvate, senza figure nuove. Mezzo
+saluto: Mountain → Forward fold → Low lunge → Plank → Cobra → Downward
+dog → Low lunge → Forward fold → Mountain. Nel primo mezzo va indietro la
+gamba destra e torna avanti la stessa. Nel secondo va la sinistra, con la
+figura specchiata. Un giro sono i due mezzi. «Braccia in alto» e «otto
+punti» restano fuori.
+
+**I sette giorni** (corso già approvato: 7 giorni, 5–10 min):
+
+| Giorni | Tappa | Come |
+|---|---|---|
+| 1–2 | Piece by piece | Le sei posizioni una per volta, col «Get ready», tenute come in una sessione normale e ripetute fino ai minuti |
+| 3–4 | Slow salutation | In catena, tre respiri per posizione (15 s): 5 min = 1 giro, 10 min = 2 giri |
+| 5–7 | The whole salutation | In catena, un respiro per posizione (5 s): 5 min = 3 giri, 10 min = 6 giri |
+
+Dentro una tappa i giorni sono uguali: in una sequenza ripetere è il
+punto, quindi qui la rotazione degli altri corsi non serve.
+
+**Scelte tecniche** (decise dall'agente su delega dell'utente):
+
+- `stretch/flows.ts` costruisce i passi della catena come copie delle
+  posizioni approvate, con `sides: false` e i secondi del passo, e li
+  segna in un `WeakSet` (`isChained`). La gamba del passo sta in una
+  `WeakMap` (`chainSide`). `Exercise`, `exercises.ts` e
+  `StretchSessionHost` restano come sono.
+- `StretchScreen`: tra due passi in catena niente «Get ready» né «Switch
+  sides». Il «Get ready» resta sul primo passo. A ogni cambio di posizione
+  suona un tic. I tic degli ultimi secondi e il campanello per ogni
+  posizione non ci sono: il campanello suona alla fine della catena. Con
+  `chainSide` = 1 la figura è specchiata e si legge «Left side».
+- Con un respiro per posizione l'etichetta dice «Breathe in» o «Breathe
+  out», a turno: Mountain inspira, Forward fold espira, Low lunge
+  inspira, e così via. Sono testi già nell'app. Con tre respiri per
+  posizione l'etichetta resta quella di oggi.
+- **Il conteggio**: in una sequenza conta un mezzo saluto finito, non ogni
+  passo. 10 minuti di tappa 3 sono 108 passi, e il server ne accetta al
+  massimo 100 (`MAX_EXERCISES`).
+- La pagina del corso, nei giorni in catena, elenca una volta sola le
+  posizioni del mezzo saluto (`posesOf` in `flows.ts`). Senza questo, 10
+  minuti mostrerebbero 54 righe. **Per questo `yoga/CoursePage.tsx` entra
+  nella lista** (una riga, file della 531, nessun'altra PR lo tocca):
+  chiesto al Coordinatore.
+
+**Testi nuovi** (aspettano il sì dell'utente; tabella in
+`out/yoga-corsi/TESTI-D.md` del checkout principale): i tre titoli delle
+tappe, nelle cinque lingue. Nient'altro: «Breathe in», «Breathe out» e
+«Left side» ci sono già.
 
 ## Fuori scope
 

@@ -1127,6 +1127,23 @@ Migrazione `0099_resort_search_icons.sql` (TASK-549 parte C, ADR-0433,
   prima cambia, nessun backfill. Test in `test_ski_resorts_api.py`,
   `test_resort_import.py` e `test_resort_icons.py`.
 
+Migrazione `0103_ski_day_notes.sql` (TASK-549 parte G, ADR-0433,
+`API.md` «Voto e après-ski condivisi»; il numero è del Coordinatore, la
+`0102` è della TASK-552 B):
+
+- **`runs.ski_rating`** (`smallint`, da 1 a 5) e **`runs.ski_apres`**
+  (`boolean`): il voto e l'après-ski di una giornata di sci, solo quando chi
+  scia li condivide. Tutti e due `NULL` è una giornata non condivisa.
+- **Chi li scrive:** `PUT /me/activities/{key}/ski-notes`; `DELETE` li
+  rimette a `NULL`. Li legge solo `GET /me/ski-evenings-board`, come somme.
+- **Il vincolo** `runs_ski_rating_check` è `NOT VALID`: le colonne non
+  hanno default e il vincolo non legge la tabella, quindi la migrazione
+  tocca solo il catalogo (misurata su 200.000 giornate: 0,33 s, la tabella
+  non è riscritta; `out/TASK-549/g1/`). Ogni riga di prima ha le colonne `NULL`, che il vincolo ammette.
+- **Nessuna riga di prima cambia, nessun backfill.** Cancellare l'account
+  cancella le sue giornate e con loro le note. Test in
+  `test_ski_day_notes.py`.
+
 Migrazione `0056_ski_days.sql` (TASK-406 parte D1, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore, il primo libero al merge):
 

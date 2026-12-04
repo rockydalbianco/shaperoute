@@ -4467,6 +4467,38 @@ tabella nuova: si conta a ogni lettura.
   `ski_resort_board.py`, il meteo in `resort_weather.py`; tipi in
   `packages/shared-types/src/skiResorts.ts`.
 
+#### Voto e après-ski condivisi, la classifica delle serate (TASK-549 parte G)
+
+Il telefono tiene per sé voto (da 1 a 5 stelle) e après-ski (sì/no) di ogni
+giornata (parte E). Il server li ha solo per una giornata su cui chi scia
+sceglie di condividerli (scelta dell'utente del 2026-12-04: spento di
+default, mai le bevande). Migrazione `0103_ski_day_notes.sql`.
+
+- **`PUT /me/activities/{key}/ski-notes`**, con il token
+  (`ski-day-notes.json`): `{"rating": 1–5 | null, "apres": true | false |
+  null}`, non tutti e due `null` (`422`); scritto intero, vince l'ultimo.
+  Solo su una propria giornata di sci: `404` per una chiave che non è
+  propria, `422` per un altro sport o un campo in più (anche `drinks`).
+  Risponde con le note salvate.
+- **`DELETE /me/activities/{key}/ski-notes`**: non le condivide più e il
+  server le dimentica; `204`, anche la seconda volta. Stessi `404` e `422`.
+- **`GET /me/ski-evenings-board?from=YYYY-MM-DD&to=YYYY-MM-DD`**
+  (`ski-evenings-board.json`): la classifica delle serate. `from` e `to`
+  servono, con gli stessi `422` della stagione.
+  - **Chi c'è e cosa conta:** come in `/ski-resorts/{id}/board`: chi
+    chiede e chi segue, solo le giornate col post pubblicato, non nascosto
+    e che chi chiede può aprire, mai attraverso un blocco; in più, solo le
+    giornate con le note condivise. Chi non ne ha non c'è.
+  - **Cosa esce:** `public_id`, `username`, `evenings` (le giornate con
+    après-ski), `average_rating` (la media dei voti a un decimale, `null`
+    senza voti) e `rated_days`. Mai il voto o l'après-ski di una singola
+    giornata.
+  - Una riga a persona, al più 50: prima più serate, poi la media più alta,
+    poi per nome. Stesse serate e media, stesso `rank`; `me` segna la
+    propria.
+- **Il codice:** `ski_day_notes.py`; tipi in
+  `packages/shared-types/src/skiDays.ts`.
+
 ### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
 
 La pagina «Uscite» della modalità di Sci di fondo, Scialpinismo e Alpinismo:

@@ -1,0 +1,81 @@
+import plans from "@shaperoute/shared-types/fixtures/gym-plans.json";
+import type { GymPlan, GymProgram } from "@shaperoute/shared-types";
+import { act, render, screen } from "@testing-library/react-native";
+
+import { saveLanguageChoice } from "../i18n/language";
+import { saveUnitsChoice } from "../units/units";
+import { itemValues, nextWorkout, NextWorkout } from "./NextWorkout";
+import {
+  planDistance,
+  planWeight,
+  planWeightStep,
+  steppedPlanDistance,
+} from "./planUnits";
+import { metresText } from "./TargetSteps";
+
+// The plans in the units of «Settings» (TASK-539 part C, the user's choice
+// of 2026-12-04): kilograms and kilometres, or pounds and miles, as the
+// workout already does; the plan itself keeps kilograms and metres.
+
+const [, , MUSCLE] = plans.plans as GymPlan[];
+const PROGRAM = MUSCLE.program as GymProgram;
+const SATURDAY = new Date(2026, 10, 7, 12);
+
+afterEach(async () => {
+  await act(async () => {
+    saveUnitsChoice("phone");
+    saveLanguageChoice("phone");
+  });
+});
+
+test("weights in kg or in lb, to a tenth", () => {
+  expect(planWeight(65, "km")).toBe("65 kg");
+  expect(planWeight(65, "mi")).toBe("143.3 lb");
+  expect(planWeightStep(2.5, "km")).toBe("+2.5 kg");
+  expect(planWeightStep(2.5, "mi")).toBe("+5.5 lb");
+});
+
+test("distances in km or in mi, metres under a kilometre", () => {
+  expect(planDistance(10_000, "km")).toBe("10 km");
+  expect(planDistance(21_097, "km")).toBe("21.1 km");
+  expect(planDistance(10_000, "mi")).toBe("6.2 mi");
+  expect(planDistance(42_195, "mi")).toBe("26.2 mi");
+  expect(planDistance(800, "km")).toBe("800 m");
+  expect(planDistance(800, "mi")).toBe("800 m");
+});
+
+test("the comma where the app's language writes one", () => {
+  saveLanguageChoice("it");
+  expect(planWeight(65, "mi")).toBe("143,3 lb");
+  expect(planDistance(21_097, "km")).toBe("21,1 km");
+});
+
+test("the stepper moves by metres, or by round miles", () => {
+  expect(steppedPlanDistance(10_000, 1000, 1, "km")).toBe(11_000);
+  expect(steppedPlanDistance(10_000, 1000, -1, "km")).toBe(9000);
+  // 10 km is 6.2 mi: half a mile up is 6.5 mi, down 6 mi.
+  expect(planDistance(steppedPlanDistance(10_000, 1000, 1, "mi"), "mi")).toBe("6.5 mi");
+  expect(planDistance(steppedPlanDistance(10_000, 1000, -1, "mi"), "mi")).toBe("6 mi");
+  // From a round step, a whole step: 6.5 mi → 7 mi.
+  const half = steppedPlanDistance(10_000, 1000, 1, "mi");
+  expect(planDistance(steppedPlanDistance(half, 1000, 1, "mi"), "mi")).toBe("7 mi");
+  // A bike's 2 km steps are whole miles.
+  expect(planDistance(steppedPlanDistance(60_000, 2000, 1, "mi"), "mi")).toBe("38 mi");
+});
+
+test("the target pages follow «Settings»", () => {
+  expect(metresText(21_097)).toBe("21.1 km");
+  saveUnitsChoice("mi");
+  expect(metresText(21_097)).toBe("13.1 mi");
+});
+
+test("the next workout of a plan in lb with miles", async () => {
+  const next = nextWorkout(PROGRAM, SATURDAY, false)!;
+  expect(itemValues(next.session.items[0], "km")).toBe("4 × 10 · 62.5 kg");
+  expect(itemValues(next.session.items[0], "mi")).toBe("4 × 10 · 137.8 lb");
+  saveUnitsChoice("mi");
+  await render(
+    <NextWorkout program={PROGRAM} coming={next} now={SATURDAY} language="en" />,
+  );
+  expect(screen.getByText("4 × 10 · 137.8 lb")).toBeOnTheScreen();
+});

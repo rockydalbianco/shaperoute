@@ -133,5 +133,9 @@ test("then the map of its pistes and lifts, and the season's leaderboard", async
   expect(await screen.findByTestId("resort-pistes")).toBeOnTheScreen();
   expect(await screen.findByTestId("resort-board")).toBeOnTheScreen();
   expect(skiResortLinesOf).toHaveBeenCalledWith(FULL.id);
-  expect(skiResortBoardOf.mock.calls[0]![0]).toBe(FULL.id);
+  expect(skiResortBoardOf).toHaveBeenCalledWith(
+    FULL.id,
+    expect.any(String),
+    expect.any(String),
+  );
 });

@@ -36,6 +36,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import FIELD, in_the_contract
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -78,21 +79,25 @@ def test_the_water_sports_are_recorded_without_a_shape_after_alpinism() -> None:
         "paragliding",
         "alpinism",
         *WATER,
+        # The field sports after them (TASK-552).
+        *FIELD,
     )
     order = list(get_args(RunActivity))
     first = order.index("alpinism") + 1
     assert tuple(order[first : first + len(WATER)]) == WATER
-    # Then what is saved without a track: the gym, the stretching.
-    assert tuple(order[first + len(WATER) :]) == TRACKLESS_ACTIVITIES
+    # Then the field sports (TASK-552), and what is saved without a track:
+    # the gym, the stretching.
+    assert tuple(order[first + len(WATER) :]) == (*FIELD, *TRACKLESS_ACTIVITIES)
 
 
 def test_the_contract_has_them_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
     contract = json.loads((CONTRACT / "contract.json").read_text())
-    assert list(get_args(RunActivity)) == run_activities["run_activities"]
-    assert list(RECORD_ACTIVITIES) == run_activities["record_activities"]
-    assert list(KINDS) == reads["kinds"]
+    # But the field sports, on the server before the contract (TASK-552).
+    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
+    assert in_the_contract(RECORD_ACTIVITIES) == run_activities["record_activities"]
+    assert in_the_contract(KINDS) == reads["kinds"]
     for sport in WATER:
         # The contract of the routes keeps only what is drawn: no line there.
         assert sport not in contract["activities"]
@@ -287,7 +292,9 @@ def test_the_migration_adds_them_to_runs_and_group_runs_and_keeps_the_rest(
             == track_check
         )
     # Every activity of a run is let in once all migrations up to this one
-    # ran, but the one of a later migration, yoga (TASK-531), and every
-    # sport of an outing without a route in a group run.
-    assert set(get_args(RunActivity)) - {"yoga"} <= set(after["runs_activity_check"])
-    assert set(OUTING_SPORTS) <= set(after["group_runs_activity_check"])
+    # ran, but the ones of a later migration, yoga (TASK-531) and the field
+    # sports (TASK-552), and every sport of an outing without a route in a
+    # group run but the field sports.
+    later = {"yoga", *FIELD}
+    assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])
+    assert set(OUTING_SPORTS) - later <= set(after["group_runs_activity_check"])

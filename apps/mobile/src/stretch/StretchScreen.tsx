@@ -14,6 +14,7 @@ import { t } from "../i18n";
 import { useRunAwake } from "../navigation/useRunAwake";
 import {
   color,
+  font,
   fontSize,
   fontWeight,
   MIN_TAP_SIZE,
@@ -428,10 +429,8 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   count: {
+    ...font.label,
     color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
     textTransform: "uppercase",
   },
   name: {

@@ -4604,4 +4604,18 @@ export const ES: Table = {
   "Start again": "Empezar de nuevo",
   "Your course": "Tu curso",
   // end of TASK-531 part C
+  // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
+  // approved 2026-12-04)
+  "Near {place}": "Cerca de {place}",
+  "No ski resort near {place}.": "No hay estaciones de esquí cerca de {place}.",
+  // src/ski/ (TASK-549 part F2: one's own days at a resort, its next
+  // 7 days).
+  "Your days here": "Tus días aquí",
+  "No days here yet: choose this resort at the end of a day.":
+    "Aún no hay días aquí: elige esta estación al final de un día.",
+  "Pistes skied": "Pistas esquiadas",
+  "Lifts taken": "Remontes usados",
+  "{done} of {total}": "{done} de {total}",
+  "Still to ski": "Por esquiar",
+  "Next 7 days": "Próximos 7 días",
 };

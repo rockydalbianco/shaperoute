@@ -12,6 +12,9 @@ import { useBackCloses } from "../ui/backLayers";
 import { distanceLabel, METRES_PER_KM } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { ResortDays } from "./ResortDays";
+import { ResortIcon } from "./ResortIcon";
+import { ResortMine } from "./ResortMine";
 import { ResortPosts } from "./ResortPosts";
 import { ResortSnow } from "./ResortSnow";
 import { altitudeLabel, ResortWeather } from "./ResortWeather";
@@ -60,7 +63,9 @@ type Props = {
  * A ski resort from the tab «Ski» (TASK-406 part C, ADR-0338): its name and
  * region, lifts, km of pistes by difficulty, altitudes and website, the
  * weather at its base and top, and whom the data comes from. Over the
- * search, which «Back» shows again as it was.
+ * search, which «Back» shows again as it was. Since TASK-549 part F1 its
+ * icon, or MuW's sign, beside the name; since part F2 its next 7 days under
+ * the next 24 hours, then one's own days there.
  */
 export function ResortPage({
   resort,
@@ -98,9 +103,12 @@ export function ResortPage({
           { paddingBottom: insets.bottom + space.xl },
         ]}
       >
-        <Text style={styles.name} accessibilityRole="header">
-          {resort.name}
-        </Text>
+        <View style={styles.named}>
+          <ResortIcon resort={resort} size={48} apiUrl={apiUrl} apiKey={apiKey} />
+          <Text style={styles.name} accessibilityRole="header">
+            {resort.name}
+          </Text>
+        </View>
         {resort.region !== null && <Text style={styles.region}>{resort.region}</Text>}
         <Pressable
           style={[styles.follow, following && styles.following]}
@@ -159,6 +167,13 @@ export function ResortPage({
           fetchFn={fetchFn}
           apiKey={apiKey}
         />
+        <ResortDays
+          resortId={resort.id}
+          apiUrl={apiUrl}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+        />
+        <ResortMine resortId={resort.id} />
         <ResortSnow resortId={resort.id} />
         <ResortPosts resortId={resort.id} onLeave={onLeave} />
         <Text style={styles.credits}>
@@ -229,8 +244,15 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingHorizontal: space.lg,
   },
+  // The icon, or MuW's sign, beside the name (TASK-549 part F1).
+  named: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+  },
   name: {
     ...font.title,
+    flexShrink: 1,
     color: color.text,
   },
   region: {

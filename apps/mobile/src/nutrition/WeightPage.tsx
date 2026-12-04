@@ -19,6 +19,7 @@ import {
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { signedKcal } from "./activityEnergy";
@@ -265,15 +266,7 @@ function Frame({ onBack, children }: { onBack: () => void; children: ReactNode }
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
-      <Tap
-        style={styles.back}
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t("Weight")}
-        testID="weight-back"
-      >
-        <Text style={styles.text}>{`‹ ${t("Weight")}`}</Text>
-      </Tap>
+      <BackButton onPress={onBack} testID="weight-back" />
       {children}
     </ScrollView>
   );

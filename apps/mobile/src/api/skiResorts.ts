@@ -4,10 +4,12 @@ import type {
   SkiResort,
   SkiResorts,
   SkiResortWeather,
+  WeatherDay,
   WeatherHour,
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { apiKey, keyHeaders } from "./apiUrl";
 
 /**
  * The ski resorts of the world and their weather (TASK-406 part C,
@@ -59,7 +61,9 @@ export function isSkiResort(body: unknown): body is SkiResort {
     isNumberOrNull(body.max_elevation_m) &&
     isTextOrNull(body.website) &&
     // Missing in an answer by name of an API that leaves it out.
-    (body.away_m === undefined || isNumberOrNull(body.away_m))
+    (body.away_m === undefined || isNumberOrNull(body.away_m)) &&
+    // Since TASK-549 part C; missing when the resort has none.
+    (body.icon_url === undefined || typeof body.icon_url === "string")
   );
 }
 
@@ -81,6 +85,20 @@ function isWeatherHour(body: unknown): body is WeatherHour {
   );
 }
 
+function isWeatherDay(body: unknown): body is WeatherDay {
+  return (
+    isObject(body) &&
+    typeof body.day === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(body.day) &&
+    isNumberOrNull(body.low_c) &&
+    isNumberOrNull(body.high_c) &&
+    isTextOrNull(body.symbol) &&
+    isNumber(body.precipitation_mm) &&
+    isNumber(body.fresh_snow_cm) &&
+    body.fresh_snow_cm >= 0
+  );
+}
+
 function isAltitudeWeather(body: unknown): body is AltitudeWeather {
   return (
     isObject(body) &&
@@ -89,7 +107,10 @@ function isAltitudeWeather(body: unknown): body is AltitudeWeather {
     Array.isArray(body.hours) &&
     body.hours.every(isWeatherHour) &&
     isNumber(body.fresh_snow_cm) &&
-    body.fresh_snow_cm >= 0
+    body.fresh_snow_cm >= 0 &&
+    // The 7 days since TASK-549 part B: missing from an API before it.
+    (body.days === undefined ||
+      (Array.isArray(body.days) && body.days.every(isWeatherDay)))
   );
 }
 
@@ -137,4 +158,21 @@ export function fetchSkiResortWeather(
     isSkiResortWeather,
     options,
   );
+}
+
+/**
+ * The resort's icon (TASK-549 part F1, ADR-0433; the user's choice 2 of
+ * 2026-12-03): the one its website declares, kept by MuW's server and read
+ * only from there, with the API key as every path. Null without one: the
+ * resort has none, the API is older, or icons are off on the server.
+ */
+export function resortIconSource(
+  baseUrl: string,
+  resort: { icon_url?: string },
+  key: string | null = apiKey(),
+): { uri: string; headers: Record<string, string> } | null {
+  const path = resort.icon_url;
+  return path === undefined || !path.startsWith("/")
+    ? null
+    : { uri: `${baseUrl}${path}`, headers: keyHeaders(key) };
 }

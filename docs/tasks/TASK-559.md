@@ -1,12 +1,13 @@
 # TASK-559 — CI più veloce e più leggera (gruppo 7 della scansione del 2026-12-04)
 
-**Stato**: In corso · parte 0 scritta il 2026-12-04; aspetta il via del
-Coordinatore (fork 4) sulla lista dei file, prima di qualunque codice
+**Stato**: In corso · parte 0 chiusa il 2026-12-04: lista dei file
+approvata da fork 4 nell'ordine proposto; via sulla C1a
 **Fase**: 5 · **Filone**: piccola corsia (CI)
 **Branch**: parte 0 `docs/TASK-559-part-0` (senza PR, la raccoglie il
 Coordinatore); poi una PR per parte, ognuna da `main`
-**ADR**: nessuna per ora; se una parte cambia una regola (C2, C3) il
-numero lo dà il Coordinatore
+**ADR**: ADR-0437 per C2 (filtro dei job per area); ADR-0365 (riservata
+alla TASK-439) per C1b. Le voci intere vanno sul ramo docs, non nelle PR di
+codice
 **Dipende da**: TASK-393 / ADR-0331 (`tools/ci_changes.py`, job verdi con lo
 stesso nome), TASK-438 (le 4 parti dell'API), TASK-248 (tempi massimi,
 `faulthandler_timeout`)
@@ -237,13 +238,22 @@ cambia cosa viene provato.
   rapporto): non chiesti nel gruppo 7.
 - Pulizia dei worktree e di `.git` (punto 10): del Coordinatore.
 
-## Domande al Coordinatore
+## Risposte del Coordinatore (fork 4, 2026-12-04)
 
-1. **TASK-439**: C1b è esattamente il «database modello dei test» della
-   TASK-439 (senza task file, ADR-0365 riservata). Proposta: la 559 la
-   assorbe e la 439 si chiude come «assorbita da TASK-559 C1b».
-2. **C3**: (a) o (b), e chi cambia `annulla-ci-superate.sh`.
-3. **ADR**: una voce per C2 (regola nuova dei job per area); numero da te.
+1. **TASK-439 assorbita da TASK-559 C1b.** La 439 non ha task file: la
+   riga sta qui. ADR-0365 resta per la C1b.
+2. **C3 = (a)**: `group: ci-main` con cancel su `main`, più
+   `workflow_dispatch` con input `sha` e gruppo `ci-release-<sha>`.
+   `out/coordinatore/annulla-ci-superate.sh` lo cambia il Coordinatore
+   (modo «rilancia», `--workflow CI`) quando la PR della C3 è pronta: gli si
+   mandano il nome esatto dell'input e del gruppo. La C3 è l'ultima tra le
+   parti di `ci.yml` e la arma lui a mano, senza OTA né passi server in
+   corso.
+3. **ADR-0437** per la C2.
+
+**Regola su `ci.yml`** (C4, C2, C5b, C3, C5c): una sola PR aperta alla
+volta su quel file, e il Coordinatore avvisato prima di ognuna (cambia la
+CI di tutte le PR armate).
 
 ## Criteri di accettazione
 
@@ -275,4 +285,5 @@ out/coordinatore/annulla-ci-superate.sh              (C3, fuori dal repo, del Co
 
 ## Esito
 
-Parte 0 (2026-12-04): questo file. Nessun codice.
+- Parte 0 (2026-12-04): questo file (c88690c3), approvato da fork 4 lo
+  stesso giorno con le risposte sopra.

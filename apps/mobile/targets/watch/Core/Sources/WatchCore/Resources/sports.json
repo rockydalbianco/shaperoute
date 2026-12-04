@@ -222,6 +222,72 @@
       "onWatch": false
     },
     {
+      "activity": "football",
+      "name": "Football@@sport",
+      "emoji": "⚽",
+      "appleWorkout": 41,
+      "pace": "km",
+      "onWater": false,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "futsal",
+      "name": "Five-a-side",
+      "emoji": "⚽",
+      "appleWorkout": 41,
+      "pace": "km",
+      "onWater": false,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "basketball",
+      "name": "Basketball",
+      "emoji": "🏀",
+      "appleWorkout": 6,
+      "pace": "km",
+      "onWater": false,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "golf",
+      "name": "Golf",
+      "emoji": "⛳",
+      "appleWorkout": 21,
+      "pace": "km",
+      "onWater": false,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "tennis",
+      "name": "Tennis",
+      "emoji": "🎾",
+      "appleWorkout": 48,
+      "pace": "km",
+      "onWater": false,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
+      "activity": "padel",
+      "name": "Padel",
+      "emoji": "🎾",
+      "appleWorkout": 48,
+      "pace": "km",
+      "onWater": false,
+      "guided": false,
+      "gps": true,
+      "onWatch": false
+    },
+    {
       "activity": "gym",
       "name": "Gym",
       "emoji": "🏋️",

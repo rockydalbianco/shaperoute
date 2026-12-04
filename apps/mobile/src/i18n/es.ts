@@ -4628,6 +4628,6 @@ export const ES: Table = {
   "Record your round": "Registra tu recorrido",
   // end of TASK-552 part B1
 
-  // TASK-526 part C: «Today» of the paragliding mode; proposed to the user on 2026-12-04.
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
   "Last flight": "Último vuelo",
 };

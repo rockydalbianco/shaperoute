@@ -4587,6 +4587,7 @@ export const IT: Table = {
   "Day {day}": "Giorno {day}",
   "Course done": "Corso finito",
   "Start again": "Ricomincia",
+  "Your course": "Il tuo corso",
   // end of TASK-531 part C
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)

@@ -11,6 +11,12 @@ import { composeDay, courseByKey, dayKey } from "./courses";
 // A yoga course's page (TASK-531 part C, ADR-0426): how far it has gone, a
 // circle for each day, and the day chosen with «Start day N».
 
+// The stretching pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
+
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));

@@ -499,3 +499,30 @@ apps/mobile/src/mapdraw/*.test.ts(x), route/*.test.ts(x) (nuovi, e
 docs/UI.md
 ```
 
+
+**Esito della parte D** (2026-12-04): PR #1928, `e6764ed0`, CI verde,
+«pronta» al Coordinatore (fork 4); solo app, come previsto.
+
+- **Linea a tocchi**: `mapdraw/tapped.ts` segna le linee fatte con «Line»;
+  `strokesOf(line, corners)` le manda senza Chaikin, ogni tocco un angolo.
+  Una linea piegata o cancellata in parte torna un tratto a mano.
+- **Forme, immagini pronte, pezzi**: ancorati con «Disegna percorso» dove
+  sono (per nome, o per contorno se girati); niente tratti mentre si
+  spostano, la sonda `GET /stroke-matches` 300 ms dopo. Una foto fra i
+  pezzi li lascia tutti liberi (foto = parte E).
+- **«Prova N km»**: mai sotto un disegno ancorato, né sotto il percorso né
+  sotto un errore.
+- **Trovato strada facendo**: un disegno a mano sull'acqua o sulla neve
+  partiva ancorato e il server lo rifiutava (`ANCHORED_ON_LAND_ONLY`); ora
+  lì niente ancoraggio e niente sonda.
+- **File in più** rispetto alla lista, approvati dal Coordinatore:
+  `mapdraw/matching.ts`, `useMapCanvasAnchoredRoute.test.tsx`, la fixture
+  `packages/shared-types/fixtures/route-request-shape-anchored.json` e
+  `services/api/tests/test_anchored_shapes_from_the_map.py` (il server
+  prende il corpo dell'app così com'è).
+- **Simulatore** (iPhone 17, Trento): la linea a tocchi arriva al server
+  con i suoi 3 punti («stroke of 3 points», 100%); il cuore ancorato dà
+  fantasma e «Le strade seguono il tuo disegno: 85%», senza «Prova».
+  Schermate approvate dall'utente il 2026-12-04.
+- **Resta**: OTA e prova sul telefono dopo il merge; poi la parte E (foto
+  e strumenti), dal Coordinatore.

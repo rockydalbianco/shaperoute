@@ -1,7 +1,7 @@
 # TASK-538 — Alimentazione e condivisione (gruppo E della scansione del 2026-12-03)
 
-**Stato**: In corso · parte 0: task file e scelte 1–3 fatte dall'utente il
-2026-12-04; manca il via di fork 3 sulla lista dei file
+**Stato**: In corso · parte 0 chiusa il 2026-12-04; A = #1947, D1 = #1949
+(«pronta» a fork 4); D2 dopo D1, B e C dopo 540 E1/E2
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-538-part-0` (senza PR, la raccoglie fork 3);
 poi una PR per parte
@@ -199,3 +199,12 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   («kcal» ovunque; 30 pesate + «Mostra altro»; anteprima ferma durante la
   creazione del video). Lista dei file mandata a fork 3: si aspetta il suo
   via. Prima parte proposta: A.
+- 2026-12-04 — fork 4 (fork 3 è archiviato) approva la lista e l'ordine
+  A → D1 → D2 → B → C; via su A e D1. **A** = #1947 (memo al minuto,
+  `hubActivitiesByDay`, `loadOlder` a pagine da 50; `activitiesDoor.ts` e
+  `weightPeriod.ts` non serviti). **D1** = #1949 (anteprima ferma durante
+  la creazione, la pagina a riposo in pausa; «Together» solo col video;
+  base64 a tabella: in Node 9 MB decodificati in 48 ms invece di 213,
+  4 MB codificati in 78 ms invece di 156; `useTogether.ts` e `myImage.ts`
+  non serviti). D2 dopo il merge di D1; B dopo 540 E2; C dopo 540 E1 ed
+  E2 (fork 4 avvisa).

@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { EndSquare } from "../activities/EndHero";
 import { seasonOf } from "../api/skiSeason";
 import { t } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import { durationText } from "../route/runTime";
 import { Tile } from "../screens/RunPanel";
 import { speedOf } from "../screens/SnowFinishCard";
@@ -93,13 +94,13 @@ export function SkiSeason({ today = new Date(), onSeason, days = [] }: Props) {
           </View>
           <View
             accessible
-            accessibilityLabel={`${vertical.toLocaleString()} m · ${t("Vertical this season")}`}
+            accessibilityLabel={`${vertical.toLocaleString(appLanguage())} m · ${t("Vertical this season")}`}
             style={styles.words}
           >
             <View style={styles.hero}>
               <CountUp
                 value={vertical}
-                format={(value) => value.toLocaleString()}
+                format={(value) => value.toLocaleString(appLanguage())}
                 style={styles.big}
                 testID="ski-season-vertical"
               />

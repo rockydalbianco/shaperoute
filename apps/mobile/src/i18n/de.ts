@@ -4623,6 +4623,7 @@ export const DE: Table = {
   "Day {day}": "Tag {day}",
   "Course done": "Kurs geschafft",
   "Start again": "Neu beginnen",
+  "Your course": "Dein Kurs",
   // end of TASK-531 part C
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)

@@ -188,11 +188,8 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   title: {
+    ...font.title,
     color: color.text,
-    fontSize: 26,
-    lineHeight: 31,
-    fontWeight: fontWeight.bold,
-    letterSpacing: -0.5,
     textAlign: "center",
   },
   lead: {

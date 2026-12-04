@@ -4619,6 +4619,16 @@ export const FR: Table = {
   // approved 2026-12-04)
   "Near {place}": "Près de {place}",
   "No ski resort near {place}.": "Aucune station de ski près de {place}.",
+  // src/ski/ (TASK-549 part F2: one's own days at a resort, its next
+  // 7 days).
+  "Your days here": "Tes journées ici",
+  "No days here yet: choose this resort at the end of a day.":
+    "Pas encore de journée ici : choisis cette station à la fin d'une journée.",
+  "Pistes skied": "Pistes skiées",
+  "Lifts taken": "Remontées prises",
+  "{done} of {total}": "{done} sur {total}",
+  "Still to ski": "Encore à skier",
+  "Next 7 days": "7 prochains jours",
 
   // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04: «Sì, approvo»)
   "On the field": "Sur le terrain",

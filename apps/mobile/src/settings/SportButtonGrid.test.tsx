@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
+import { t } from "../i18n";
 import {
   ALL_SPORTS,
   loadSport,
@@ -190,11 +191,12 @@ test("VoiceOver reads each tile's name and state, never the emoji alone", async 
     const tile = screen.getByTestId(`sport-tile-${option.id}`);
     if (option.ready) {
       expect(tile.props.accessibilityRole).toBe("radio");
-      expect(tile.props.accessibilityLabel).toBe(option.name);
+      expect(tile.props.accessibilityLabel).toBe(t(option.name));
       expect(tile.props.accessibilityState).toEqual({ checked: option.id === "run" });
     } else {
       expect(tile.props.accessible).toBe(true);
-      expect(tile.props.accessibilityLabel).toBe(`${option.name}, coming soon`);
+      // «Football@@sport» is read «Football» (TASK-552).
+      expect(tile.props.accessibilityLabel).toBe(`${t(option.name)}, coming soon`);
     }
   }
   // The family titles are headers, the panel a group of radios.
@@ -221,10 +223,10 @@ test("on a common phone the sports' rows fit the panel; what does not, scrolls",
   const store = rowsOf(shownSports(ALL_SPORTS, true));
   expect(store).toBe(9);
   expect((store - 1) * row).toBeLessThan(max);
-  // The same in a try-out build: nothing is «Soon» any more.
+  // A try-out build shows the six field sports too, «Soon» (TASK-552 part
+  // B1): two rows of «On the field» more, which scroll as the last one did.
   const rows = rowsOf(SPORTS);
-  expect(rows).toBe(9);
-  expect((rows - 1) * row).toBeLessThan(max);
+  expect(rows).toBe(11);
   expect(
     groupSports(SPORTS)
       .at(-1)

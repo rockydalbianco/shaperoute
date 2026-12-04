@@ -496,3 +496,10 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   «Du und wem du folgst, an veröffentlichten Tagen.», es «Tú y quienes
   sigues, en los días publicados.», fr «Toi et les personnes que tu suis,
   sur les journées publiées.»). F3 in #1940.
+- 2026-12-04, domanda di prodotto della G (dopo le bevande tolte): «Sì,
+  così». Si condividono solo il voto e l'après-ski sì/no, con un
+  interruttore per giornata spento di default; la classifica delle serate
+  è fra te e chi segui, sulle giornate pubblicate. Lista della G col via
+  del Coordinatore (fork 4): migrazione 0103_ski_day_notes; G1 server →
+  passo sul server (sì dell'utente) → G-privacy (sì dell'utente sui
+  testi) → G2 app, che non va in un OTA prima che G1 sia sul server.

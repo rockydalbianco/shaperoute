@@ -1711,6 +1711,29 @@ Coordinatore). **Gli sport di campo**:
   2,1 s con 1 000 000 (misura in `tasks/TASK-552.md`). Test in
   `test_field_sports_api.py`.
 
+Migrazione `0102_matches.sql` (TASK-552 parte B2, ADR-0436; numero del
+Coordinatore). **La partita di calcio o calcetto**, oltre alla sua corsa:
+
+- tabella nuova `run_matches`, una riga per corsa (`run_id` chiave e
+  `REFERENCES runs ON DELETE CASCADE`: cancellare la corsa o l'account
+  cancella la partita), come `pool_swims` (`0053`);
+- `format` `'eleven'` o `'seven'` (solo il calcio), `team` e `opponent`
+  testo da 1 a 60 caratteri, `position` (portiere, difensore,
+  centrocampista, attaccante del calcio; laterale, pivot, universale del
+  calcetto), `score_us` e `score_them` da 0 a 99;
+- `halves` (jsonb): i tempi `{from_s, to_s}` in secondi dall'inizio della
+  corsa; `events` (jsonb): i tocchi `{kind, half, second}`, `kind` fra
+  `goal`, `assist`, `yellow`, `red`, `half` e `second` nulli per un tocco
+  aggiunto nel riepilogo; `updated_at`;
+- quello che un vincolo non sa dire (il ruolo dello sport giusto, l'evento
+  dentro il suo tempo, i tempi dentro la traccia) lo controlla l'API
+  (`matches.py`). `runs_track_check` resta com'è: la partita senza traccia
+  è la parte B6;
+- tabella nuova e vuota: la chiave esterna non rilegge nessuna riga,
+  `runs` resta bloccata in scrittura solo per il `CREATE TABLE`. Su righe
+  finte (PostGIS locale): 0,2 s con 0, 10 000, 100 000 e 1 000 000 di
+  corse (misura nella #1950). Test in `test_matches.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

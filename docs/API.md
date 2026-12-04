@@ -3675,6 +3675,44 @@ con la vasca e le vasche. Token richiesto; tipi in
   /drawings/{id}/pool-swim` dà medio e massimo agli altri solo se
   `heart_shown`. Senza battito le risposte non hanno i campi, come prima.
 
+### Match (TASK-552 parte B2, ADR-0436)
+
+Una partita di calcio o calcetto, oltre alla sua corsa: la corsa si salva
+prima, come ogni corsa con la sua traccia (`PUT /me/activities/{key}`,
+attività `football` o `futsal`); la partita si tiene accanto. Token
+richiesto; tipi in `shared-types/src/match.ts` (`MatchRequest`, `Match`),
+esempio in `fixtures/match.json`; il codice in `matches.py`.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `PUT /me/matches/{key}` | salva la partita della corsa: formato, squadre, ruolo, risultato, tempi, tocchi | `201` `Match` la prima volta, poi `200` col nuovo al posto di quello di prima; `404` |
+| `GET /me/matches/{key}` | la partita del suo proprietario | `200` `Match`, o `404` |
+
+- **`404`** per una corsa che non c'è, non è del proprietario o non è di
+  calcio o calcetto; anche per una corsa senza partita.
+- **Rimandata la sostituisce**: il riepilogo di fine partita, o una
+  correzione dopo.
+- **`422`**:
+  - il formato (`eleven`, `seven`) fuori dal calcio;
+  - un ruolo dell'altro sport (calcio `goalkeeper`, `defender`,
+    `midfielder`, `forward`; calcetto `goalkeeper`, `winger`, `pivot`,
+    `universal`);
+  - squadre vuote o oltre 60 caratteri (gli spazi intorno si tolgono);
+  - risultato fuori da 0–99;
+  - più di due tempi, un tempo all'indietro o oltre un'ora, il secondo
+    prima della fine del primo, un tempo che finisce più di 120 s dopo
+    l'ultimo punto della traccia;
+  - un tocco fuori dal suo tempo, o con solo uno fra `half` e `second`;
+  - gol più assist oltre i gol della squadra;
+  - più di 2 gialli o di 1 rosso.
+- **Tempi e tocchi**: `halves` in secondi dall'inizio della corsa
+  (l'intervallo non è in nessuno dei due); un tocco `{kind, half, second}`
+  ha i secondi dal fischio del suo tempo, oppure `half` e `second` nulli se
+  aggiunto nel riepilogo con + / −. Il minuto («gol al 23'») lo fa l'app.
+- Gli altri non la vedono ancora (il post della partita è nelle parti
+  dopo); basket, tennis e padel allargano la tabella nelle parti D e H.
+  Test in `test_matches.py`.
+
 ### Stretching (TASK-475, ADR-0386)
 
 Una sessione di stretching: una corsa dell'attività `stretching` **senza

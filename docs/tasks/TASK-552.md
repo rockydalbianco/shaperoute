@@ -333,7 +333,7 @@ repository: `out/TASK-552/parte-A/` della copia principale.
 
 ## Parte B1 — contratto e profili «Soon» (2026-12-04)
 
-#1936 (Coordinatore, «pronta»). I sei sport nel contratto
+#1936 in main (2026-12-04). I sei sport nel contratto
 (`packages/shared-types`, fixture `run-activities.json` e `reads.json`),
 `SERVER_FIRST` tolto dai test dell'API; nell'app i sei profili (Salute:
 `.soccer` 41 per calcio e calcetto, `.basketball` 6, `.golf` 21, `.tennis`
@@ -383,14 +383,16 @@ partita ha in più sta in una tabella sua legata alla corsa.
 
 ### Criteri della B2
 
-- [ ] `0102` crea `run_matches` (chiave la corsa, `ON DELETE CASCADE`),
+**Esito**: #1950 (migrazione `0102`, 0,2 s anche con un milione di corse).
+
+- [x] `0102` crea `run_matches` (chiave la corsa, `ON DELETE CASCADE`),
       con i vincoli su risultato, minuti, tipi di evento e formato.
-- [ ] `PUT` e `GET /me/matches/{key}`: salvata due volte, una sola riga;
+- [x] `PUT` e `GET /me/matches/{key}`: salvata due volte, una sola riga;
       un'altra persona, una corsa che non c'è o di un altro sport → 404;
       ruolo fuori lista, evento fuori dai tempi, risultato negativo → 422.
-- [ ] Il contratto ha il corpo della partita (`shared-types`, fixture e
+- [x] Il contratto ha il corpo della partita (`shared-types`, fixture e
       test), letto uguale dai test dell'API.
-- [ ] Test deterministici dell'API con il database; `docs/API.md` e
+- [x] Test deterministici dell'API con il database; `docs/API.md` e
       `docs/DATABASE.md` sul ramo dei documenti.
 
 ## Criteri di accettazione

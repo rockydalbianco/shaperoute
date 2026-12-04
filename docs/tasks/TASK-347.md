@@ -526,3 +526,57 @@ docs/UI.md
   Schermate approvate dall'utente il 2026-12-04.
 - **Resta**: OTA e prova sul telefono dopo il merge; poi la parte E (foto
   e strumenti), dal Coordinatore.
+
+### Parte E — foto e strumenti: parte 0 (2026-12-04)
+
+Via del Coordinatore (fork 4) il 2026-12-04, dopo la «pronta» della D
+(#1928). La E raccoglie quello che resta delle vecchie D ed E della
+proposta: la foto ancorata, il livello guida e gli strumenti.
+
+**Com'è oggi** (dal codice, `main` più #1928):
+
+- **«+ foto»**: il motore traccia il contorno (`POST /image-outlines`) e
+  la foto va sulla mappa come figura `picture` senza `sample`; con
+  «Disegna percorso» va **libera** (`anchorable` dice no: scelta 3 della
+  D, «le foto alla E»). Una foto fra più pezzi li lascia tutti liberi.
+- **Livello guida**: non c'è. La foto si vede solo come contorno giallo,
+  mai come immagine sotto la mappa da ricalcare a mano.
+- **Magnete**: l'app non manda mai `fit`, quindi vale il default del
+  motore, `DEFAULT_FIT = 1.0` (fascia larga, «tutto su strada»). Il
+  contratto lo prende già, da 0 (fedele) a 1.
+- **Strumenti** di oggi: Disegna, Linea, Cancella, Sposta (trascina, due
+  dita per ingrandire e girare, ±15°), piega una linea tenendo il dito,
+  Annulla/Ripeti, Cancella tutto; la mappa si sposta con due dita; i km
+  sono sotto. Ogni linea cambiata si riaggancia da sola (300 ms).
+- Della vecchia lista mancano: spostare un singolo punto (vertice) di un
+  tratto, righello, blocco della mappa, cronologia con «torna a».
+
+Il server prende già tutto (`placement`, `fit`, `/image-outlines`): **la E
+è solo app**, come la D. Niente motore, niente server, niente impronta;
+servono testi nuovi (i18n) per ciò che l'utente sceglie di vedere.
+
+**Scelte di prodotto**, una per volta, ognuna con la proposta:
+
+1. **La foto sulla mappa.** Proposta: con «Disegna percorso» resta dove e
+   come l'hai messa (`anchored`), con fantasma e punteggio, come forme e
+   immagini pronte; anche fra più pezzi. Alternativa: libera come oggi.
+2. **Il livello guida** (ricalcare una foto a mano). Proposta: sì, nella
+   versione semplice: «Ricalca» mette la foto semitrasparente sulla mappa,
+   la sposti e ingrandisci con gli stessi gesti di Sposta, una sola
+   regolazione di trasparenza, e ci disegni sopra con Disegna e Linea; la
+   foto guida non si manda mai al server e sparisce con «Disegna
+   percorso». Alternativa: niente guida, basta «+ foto».
+3. **Il magnete.** Proposta: tre posizioni invece di uno slider —
+   «Fedele», «Normale», «Strade» (`fit` 0,3 / 0,6 / 1,0), «Strade» come
+   oggi; cambiarlo riaggancia tutto il disegno. Alternativa: niente
+   magnete, resta «Strade».
+4. **Gli altri strumenti.** Proposta: solo **spostare un angolo della
+   linea a tocchi** (tieni il dito su un angolo e trascina), che con la D
+   ha un senso preciso; niente righello (i km ci sono già), niente blocco
+   mappa (un dito disegna, due spostano), niente cronologia «torna a»
+   (Annulla e Ripeti bastano). Alternativa: anche righello e «torna a».
+
+Dopo le scelte: la lista dei file al Coordinatore prima del codice
+(`RoutePanel.tsx` è anche nella 540 E2; `CanvasTop.tsx` è nella #1941 di
+540 B4), le schermate all'utente prima della PR (turno di simulatore dal
+Coordinatore).

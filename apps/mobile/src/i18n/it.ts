@@ -2246,6 +2246,21 @@ export const IT: Table = {
   "Try it · {minutes} min": "Provalo · {minutes} min",
   "Play@@timer": "Riprendi",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part E)
+  "My routines": "Le mie routine",
+  "New routine": "Nuova routine",
+  "Edit routine": "Modifica routine",
+  "My routine": "La mia routine",
+  "Add exercises": "Aggiungi esercizi",
+  "each side": "per lato",
+  "Save routine": "Salva routine",
+  "Delete routine": "Elimina routine",
+  "Up to 20 exercises.": "Fino a 20 esercizi.",
+  "You already have 20 routines: delete one to add this.":
+    "Hai già 20 routine: eliminane una per aggiungere questa.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Alcuni esercizi vengono da un MuW più nuovo: aggiorna l'app.",
+  // end of TASK-466 part E
   Morning: "Mattino",
   "After run": "Dopo la corsa",
   "After gym": "Dopo la palestra",

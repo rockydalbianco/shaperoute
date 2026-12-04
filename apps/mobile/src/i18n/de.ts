@@ -2264,6 +2264,21 @@ export const DE: Table = {
   "Try it · {minutes} min": "Ausprobieren · {minutes} Min.",
   "Play@@timer": "Fortsetzen",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part E)
+  "My routines": "Meine Routinen",
+  "New routine": "Neue Routine",
+  "Edit routine": "Routine bearbeiten",
+  "My routine": "Meine Routine",
+  "Add exercises": "Übungen hinzufügen",
+  "each side": "pro Seite",
+  "Save routine": "Routine speichern",
+  "Delete routine": "Routine löschen",
+  "Up to 20 exercises.": "Bis zu 20 Übungen.",
+  "You already have 20 routines: delete one to add this.":
+    "Du hast schon 20 Routinen: Lösche eine, um diese hinzuzufügen.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Einige Übungen stammen aus einer neueren MuW-Version: Aktualisiere die App.",
+  // end of TASK-466 part E
   Morning: "Morgens",
   "After run": "Nach dem Laufen",
   "After gym": "Nach dem Fitnessstudio",

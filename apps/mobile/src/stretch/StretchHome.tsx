@@ -30,6 +30,7 @@ import { CategoryTile, facesOf } from "./CategoryTile";
 import { category, compose } from "./compose";
 import type { Exercise } from "./exercises";
 import { jumpTo } from "./groupJump";
+import { MyRoutines } from "./MyRoutines";
 import { choiceFor, useChoices } from "./stretchChoices";
 import { StretchWeek } from "./StretchWeek";
 import { todayCategory } from "./today";
@@ -188,6 +189,7 @@ export function StretchHome({ now, fetchFn }: Props) {
           onSee={() => setOpen(today.key)}
         />
       </Animated.View>
+      <MyRoutines fetchFn={fetchFn} />
 
       {/* The shortcuts to the groups: far down a long page, one touch away. */}
       <Animated.View style={coming(first)}>

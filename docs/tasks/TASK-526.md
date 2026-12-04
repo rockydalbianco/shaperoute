@@ -212,9 +212,10 @@ migrazione, nessun dato nuovo sul server.
 **Testi**: «Last flight» / «Ultimo volo» è nell'Allegato A; servono il
 tedesco, il francese e lo spagnolo, col sì dell'utente. Nuovi, da chiedere
 all'utente: il nome del modo nel pannello degli sport e la riga per il
-lettore di schermo, come gli altri modi («Flight mode» / «Modalità volo»,
-«Turns MuW into your flight app» / «Trasforma MuW nella tua app di volo»,
-proposti). Tutti gli altri ci sono già.
+lettore di schermo, come gli altri modi («Paragliding mode» / «Modalità
+parapendio», «Turns MuW into your paragliding app» / «Trasforma MuW nella
+tua app per il parapendio», proposti; non «Modalità volo», che sul
+telefono è la modalità aereo). Tutti gli altri ci sono già.
 
 **Le PR** (una per pezzo, codice solo dopo il via di fork 4 sulla lista):
 

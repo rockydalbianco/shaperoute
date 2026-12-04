@@ -19,7 +19,7 @@ describe("«This week» on the stretching home", () => {
         tint={color.stretch.more}
       />,
     );
-    expect(screen.getByText("This week")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "THIS WEEK" })).toBeOnTheScreen();
     expect(screen.getByText("3 sessions · 24 min")).toBeOnTheScreen();
     expect(screen.getAllByText("✓")).toHaveLength(2);
     expect(screen.getByTestId("stretch-week-day-0-done")).toBeOnTheScreen();

@@ -58,11 +58,11 @@ describe("an exercise's page", () => {
     expect(screen.getByLabelText("Hold: 30 s")).toBeOnTheScreen();
     expect(screen.getByLabelText("Sides: Both")).toBeOnTheScreen();
     expect(screen.getByLabelText("Position: Floor")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "How to" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "HOW TO" })).toBeOnTheScreen();
     expect(
       screen.getByText("Kneel on one knee. Push your hips forward, chest up."),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Good for" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "GOOD FOR" })).toBeOnTheScreen();
     const good = screen.getByTestId("stretch-good-for");
     expect(good).toHaveTextContent(/Hips & pelvis/);
     expect(good).toHaveTextContent(/After sitting/);

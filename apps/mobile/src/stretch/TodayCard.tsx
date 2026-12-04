@@ -9,8 +9,8 @@ import {
   MIN_TAP_SIZE,
   radius,
   space,
-  tracking,
 } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
 import { Tap } from "../ui/Tap";
 import { useReduceMotion } from "../ui/useReduceMotion";
 import type { Category } from "./categories";
@@ -77,7 +77,7 @@ export function TodayCard({ of, routine, tint, onStart, onSee }: Props) {
     <View style={styles.card} testID="stretch-today">
       <View style={styles.top}>
         <View style={styles.words}>
-          <Text style={[styles.eyebrow, { color: tint }]}>{t("Today")}</Text>
+          <SectionHeader title={t("Today").toUpperCase()} colour={tint} />
           <Text style={styles.name} accessibilityRole="header">
             {categoryName(of.key)}
           </Text>
@@ -153,12 +153,6 @@ const styles = StyleSheet.create({
   words: {
     flex: 1,
     gap: space.xs,
-  },
-  eyebrow: {
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.bold,
-    letterSpacing: tracking.label,
-    textTransform: "uppercase",
   },
   name: {
     color: color.text,

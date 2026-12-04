@@ -36,7 +36,7 @@ afterEach(() => {
 describe("«Today» on the stretching home", () => {
   it("names the routine of the moment, says what it is and starts it", async () => {
     const routine = await show("morning");
-    expect(screen.getByText("Today")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "TODAY" })).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Morning" })).toBeOnTheScreen();
     expect(screen.getByText("A good start to the day")).toBeOnTheScreen();
     expect(screen.getByText("5 min")).toBeOnTheScreen();

@@ -27,7 +27,8 @@ import { useFollowsDoor } from "../social/followsDoor";
 import { activityName } from "../social/PublicParts";
 import { OverAppSlot, useModalPage, useOverAppShown } from "../screens/overAppContext";
 import { ReportMenu } from "../social/ReportMenu";
-import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { color, font, fontWeight, radius, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { closeTopLayer } from "../ui/backLayers";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
@@ -144,17 +145,7 @@ function Page({ post, onClose, onMap }: Props) {
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.top}>
-        <Tap
-          style={styles.back}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="post-back"
-        >
-          <Text style={styles.backMark} accessible={false}>
-            ‹
-          </Text>
-        </Tap>
+        <BackButton onPress={onClose} testID="post-back" />
         {!mine && apiUrl !== null && state.status === "signedIn" && (
           <ReportMenu
             apiUrl={apiUrl}
@@ -291,16 +282,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backMark: {
-    ...font.title,
-    color: color.text,
   },
   who: {
     flexDirection: "row",

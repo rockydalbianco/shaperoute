@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { t, tLater } from "../i18n";
+import { SkiDayNotes } from "../skimode/SkiDayNotes";
 import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { loadGear, loadSnow, saveGear, saveSnow } from "./skiDayStore";
 import { SnowBurst } from "./SnowBurst";
@@ -29,9 +30,19 @@ export const SNOW_LABELS: Readonly<Record<SnowType, string>> = {
  * segno in ogni neve»), the snow chosen is filled with the sport's colour,
  * and as it is chosen its sign moves and its own little animation plays
  * around it (`SnowBurst`, the user's «Una per neve», 2026-12-03); without
- * it, as before (the snow of a day, of a resort).
+ * it, as before (the snow of a day, of a resort). With the day's key, its
+ * rating and its après-ski under the snow, kept on the phone only (TASK-549
+ * part E).
  */
-export function DayChoices({ colour }: { colour?: string } = {}) {
+export function DayChoices({
+  colour,
+  dayKey,
+}: {
+  colour?: string;
+  /** The day's key (`activityKey` of its first fix): with it, its rating
+   * and après-ski under the snow (TASK-549 part E, ADR-0433). */
+  dayKey?: string;
+} = {}) {
   // The chip stands out of the glass (TASK-469 A7c).
   const chipRaise = glassRaise(useGlassMode());
   const [snow, setSnow] = useState<SnowType | null>(loadSnow);
@@ -94,6 +105,7 @@ export function DayChoices({ colour }: { colour?: string } = {}) {
           );
         })}
       </View>
+      {dayKey !== undefined && <SkiDayNotes dayKey={dayKey} colour={colour} />}
       <Text style={styles.label}>{t("Your gear")}</Text>
       <TextInput
         style={styles.input}

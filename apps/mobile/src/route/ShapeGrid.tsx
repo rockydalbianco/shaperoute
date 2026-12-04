@@ -1,4 +1,4 @@
-import { type Shape, SHAPES } from "@shaperoute/shared-types";
+import type { Shape } from "@shaperoute/shared-types";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -17,6 +17,7 @@ import { useTourPart } from "../tour/tourParts";
 import { tintOver } from "../ui/tint";
 import { TOUR_PART } from "../tour/tourSteps";
 import { ShapeGlyph } from "./ShapeGlyph";
+import { PROPOSED_SHAPES, proposedWith } from "./proposedShapes";
 import { shapeName } from "./shapeWords";
 
 /** Tiles in a row: four fit a phone with room for the names. */
@@ -32,7 +33,7 @@ export const SHOWN_CLOSED = PER_ROW * 2 - 1;
 export function gridShapes(
   chosen: Shape | null,
   open: boolean,
-  shapes: readonly Shape[] = SHAPES,
+  shapes: readonly Shape[] = PROPOSED_SHAPES,
 ): Shape[] {
   if (open || shapes.length <= SHOWN_CLOSED + 1) {
     return [...shapes];
@@ -50,7 +51,7 @@ type Props = {
   /** Gets the shape's name as the runner reads it, as `ShapeTiles` does. */
   onPick: (name: string) => void;
   /** The shapes of the sport (its profile's `shapes`, TASK-414); every shape
-   * of the catalogue when not said. */
+   * the app proposes when not said (TASK-551). */
   shapes?: readonly Shape[];
 };
 
@@ -60,8 +61,10 @@ type Props = {
  * hides. The last tile, «See all», opens every shape; «Show fewer» closes.
  * Each shape by its outline (`ShapeGlyph`, TASK-444), not by an emoji.
  */
-export function ShapeGrid({ chosen, onPick, shapes = SHAPES }: Props) {
+export function ShapeGrid({ chosen, onPick, shapes: own }: Props) {
   const [open, setOpen] = useState(false);
+  // A shape no longer proposed (TASK-551) stays in sight while chosen.
+  const shapes = proposedWith(chosen, own);
   // Shown by the tour of the first opening (TASK-266).
   const tourRef = useTourPart(TOUR_PART.shapes);
   const shown = gridShapes(chosen, open, shapes);

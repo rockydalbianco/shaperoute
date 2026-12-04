@@ -5,7 +5,8 @@ import { type BodySide, MUSCLE_SIDE, MUSCLES, muscleNames } from "../gym/muscles
 import { t, tLater } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { useLanguage } from "../i18n/useLanguage";
-import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
 import { useWeekBody } from "./useWeekBody";
 import {
   bodyShare,
@@ -141,7 +142,7 @@ export function WeekBodyCard({
       accessibilityLabel={weekBodyLabel(count, language)}
       testID="week-body"
     >
-      <Text style={styles.label}>{t("This week")}</Text>
+      <SectionHeader title={t("This week").toUpperCase()} />
       <View style={styles.row}>
         <View style={styles.bodies}>
           <WeekSide side="front" count={count} height={height} />
@@ -191,10 +192,6 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     backgroundColor: color.surface,
-  },
-  label: {
-    ...font.label,
-    color: color.textMuted,
   },
   row: {
     flexDirection: "row",

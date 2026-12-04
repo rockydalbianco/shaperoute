@@ -1,11 +1,12 @@
 import type { Notifications, User } from "@shaperoute/shared-types";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Account } from "../account/useAccount";
 import { t, tLater } from "../i18n";
 import { askPushPermission } from "../notifications/pushDevice";
 import { OpenSettings } from "../permissions/OpenSettings";
+import { Hairline } from "../ui/Hairline";
 import {
   color,
   fontSize,
@@ -16,7 +17,7 @@ import {
 } from "../theme/tokens";
 import { contactStyles } from "./ContactField";
 import { notificationsOf, PUSH_NOT_ALLOWED } from "./notificationFields";
-import { useSettingsGroup } from "./settingsGroup";
+import { InSettingsGroup, useSettingsGroup } from "./settingsGroup";
 import { RowIcon } from "../sportSigns/RowIcon";
 import type { RowIconName } from "../sportSigns/rowIcons";
 
@@ -51,6 +52,9 @@ const SWITCHES: { which: Which; icon: RowIconName; name: string }[] = [
  */
 export function NotificationsSetting({ user, account }: Props) {
   const group = useSettingsGroup();
+  // In a card of «Settings» the lines run from edge to edge, as the other
+  // rows' (TASK-523 C2); alone, set in as before.
+  const inCard = useContext(InSettingsGroup);
   const kept = notificationsOf(user);
   // The switch tapped, as it will be once the API has kept it.
   const [sending, setSending] = useState<{ which: Which; on: boolean } | null>(null);
@@ -97,7 +101,7 @@ export function NotificationsSetting({ user, account }: Props) {
       <View style={[contactStyles.menu, group]}>
         {SWITCHES.map(({ which, icon, name }, at) => (
           <View key={which}>
-            {at > 0 && <View style={contactStyles.divider} />}
+            {at > 0 && (inCard ? <Hairline /> : <View style={contactStyles.divider} />)}
             <Pressable
               style={({ pressed }) => [
                 contactStyles.row,

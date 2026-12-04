@@ -19,6 +19,7 @@ from route_engine.network import FileSource
 from shaperoute_api.app import create_app
 from shaperoute_api.best_routes import near as _best_near
 from shaperoute_api.recommended import (
+    NOT_PROPOSED,
     CatalogRoute,
     RecommendedCatalog,
     activity_of,
@@ -615,3 +616,73 @@ def test_an_activity_that_does_not_read_is_a_run(said: Any) -> None:
     assert activity_of({"activity": said}) == "running"
     assert activity_of({}) == "running"
     assert activity_of({"activity": "cycling"}) == "cycling"
+
+
+# The shapes no list proposes any more (TASK-551, ADR-0434).
+
+
+def _city_with_hidden_shapes() -> dict[str, Any]:
+    line = [[46.067, 11.1215], [46.068, 11.1225]]
+    return {
+        "city": "trento",
+        "routes": [
+            {
+                "shape": s,
+                "distance_m": 5000,
+                "route_m": 5100,
+                "similarity": q,
+                "points": line,
+            }
+            for s, q in [
+                ("heart", 0.95),
+                ("fox_head", 0.99),
+                ("bell", 0.98),
+                ("star", 0.94),
+                ("medal", 0.97),
+                ("circle", 0.93),
+            ]
+        ],
+    }
+
+
+def test_the_shapes_no_longer_proposed_are_these_three() -> None:
+    assert NOT_PROPOSED == {"fox_head", "medal", "bell"}
+
+
+def test_a_shape_no_longer_proposed_is_in_no_list() -> None:
+    catalog = RecommendedCatalog(parse_city(_city_with_hidden_shapes()))
+    here = (46.067, 11.1215)
+    shown = ["trento-heart-5000-0", "trento-star-5000-3", "trento-circle-5000-5"]
+    assert len(catalog) == 3
+    assert [r.id for r in catalog.near(here)] == shown
+    assert catalog.near(here, shape="fox_head") == []
+    assert [r.id for r in best_near(catalog, here, 5_000)] == shown
+    page = client(catalog).get("/catalog", params=PIAZZA_DUOMO).json()
+    assert (page["total"], page["cities"]) == (3, 1)
+    assert [r["id"] for r in page["routes"]] == shown
+
+
+def test_the_routes_left_keep_the_ids_of_their_places_in_the_file() -> None:
+    # A route's id ends with its place in the city file: the hidden ones stay
+    # in the file, so the star is still the fourth and the circle the sixth.
+    ids = [r.id for r in parse_city(_city_with_hidden_shapes())]
+    assert ids == [
+        "trento-heart-5000-0",
+        "trento-fox_head-5000-1",
+        "trento-bell-5000-2",
+        "trento-star-5000-3",
+        "trento-medal-5000-4",
+        "trento-circle-5000-5",
+    ]
+
+
+@pytest.mark.parametrize(
+    "route_id",
+    ["trento-fox_head-5000-1", "trento-bell-5000-2", "trento-medal-5000-4"],
+)
+def test_a_route_no_longer_proposed_still_opens_by_its_id(route_id: str) -> None:
+    api = client(RecommendedCatalog(parse_city(_city_with_hidden_shapes())))
+    found = api.get(f"/recommended-routes/{route_id}")
+    assert found.status_code == 200
+    assert found.json()["id"] == route_id
+    assert len(found.json()["points"]) == 2

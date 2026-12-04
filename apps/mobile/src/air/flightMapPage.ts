@@ -24,14 +24,17 @@ import { type Palette, vario } from "../theme/tokens";
  *
  * The map follows: it does not pan under a finger, it only zooms with two.
  * The phone calls `window.flight.*`; the page tells `ready`, `loaded`,
- * `error`, and every 5 s the frames a second the map drew (`fps`), to
- * measure what the 3D costs.
+ * `error`, and, in development only, every 5 s the frames a second the
+ * map drew (`fps`), to measure what the 3D costs (TASK-534 part B: in the
+ * app it counted every frame for no one).
  */
 
 /** Where a flight map starts: some kilometres around. */
 export const FLIGHT_ZOOM = 13;
-/** How long the camera takes to reach the pilot's new place, ms. */
-export const FOLLOW_MS = 900;
+/** How long the camera takes to reach the pilot's new place, ms: short, as
+ * the run's map (TASK-496), so the map does not draw frames the whole time
+ * between two places a second apart (TASK-534 part B; it was 900). */
+export const FOLLOW_MS = 250;
 /** The frames are counted over this long, ms. */
 export const FPS_EVERY_MS = 5_000;
 export const TRACK_WIDTH = 4;
@@ -62,7 +65,38 @@ function toScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
-export function buildFlightMapPage(palette: Palette, language: Language): string {
+/** The frames the map drew a second, told every few seconds: what the hills
+ * in 3D cost while the camera follows. Only in a page built with `fps`. */
+const FPS_SCRIPT = `
+  // The frames the map drew a second, told every few seconds: what the
+  // hills in 3D cost while the camera follows.
+  var frames = 0;
+  var since = Date.now();
+  if (typeof map !== "undefined") {
+    map.on("render", function () {
+      frames += 1;
+    });
+  }
+  setInterval(function () {
+    var now = Date.now();
+    if (now > since) {
+      post({ type: "fps", fps: Math.round((frames * 1000) / (now - since)) });
+    }
+    frames = 0;
+    since = now;
+  }, ${FPS_EVERY_MS});
+`;
+
+export type FlightMapPageOptions = {
+  /** Count the frames and tell them (`fps`): in development only. */
+  fps?: boolean;
+};
+
+export function buildFlightMapPage(
+  palette: Palette,
+  language: Language,
+  { fps = false }: FlightMapPageOptions = {},
+): string {
   const style = withKinds(mapStyleFor(palette, language));
   const layers = kindLayers(style);
   const lineColor = ["interpolate", ["linear"], ["get", "v"], ...VARIO_STOPS.flat()];
@@ -470,24 +504,7 @@ export function buildFlightMapPage(palette: Palette, language: Language): string
     setWind: setWind,
   };
 
-  // The frames the map drew a second, told every few seconds: what the
-  // hills in 3D cost while the camera follows.
-  var frames = 0;
-  var since = Date.now();
-  if (typeof map !== "undefined") {
-    map.on("render", function () {
-      frames += 1;
-    });
-  }
-  setInterval(function () {
-    var now = Date.now();
-    if (now > since) {
-      post({ type: "fps", fps: Math.round((frames * 1000) / (now - since)) });
-    }
-    frames = 0;
-    since = now;
-  }, ${FPS_EVERY_MS});
-</script>
+${fps ? FPS_SCRIPT : ""}</script>
 </body>
 </html>`;
 }

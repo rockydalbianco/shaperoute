@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { useLiveShare } from "../liveShare/liveShareStore";
 import { climbM } from "../navigation/runMetrics";
+import { useRunSeen } from "../navigation/runSeen";
 import { openPause, type Track } from "../navigation/trackRecorder";
-import { NO_NUMBER, Tile, TICK_MS, useNow } from "../screens/RunPanel";
+import { NO_NUMBER, Tile, TICK_MS } from "../screens/RunPanel";
 import { color, font, radius, space } from "../theme/tokens";
 import { paceLabel, runDistanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
@@ -51,27 +52,77 @@ function metresText(metres: number | null): string {
   return metres === null ? NO_NUMBER : String(Math.round(metres));
 }
 
+/** A fix later than this after the one before: the clock ticks. A second
+ * and a half, so that fixes once a second never race it. */
+export const LATE_FIX_MS = 1500;
+
+/**
+ * The time of the flight's numbers (TASK-534 part C): the last fix's while
+ * the fixes come, a tick a second only once they stop (what ages then: the
+ * vario going blank, the flight's time), and only while `on`. One clock
+ * for the recording's numbers and the flight screen's: with the fixes
+ * coming, the screen is drawn once a fix, not twice a second.
+ */
+export function useFixClock(on: boolean, fixMs: number | null): number {
+  const [tick, setTick] = useState(Date.now);
+  // Read the moment it is turned on, as `useNow`.
+  useEffect(() => {
+    if (!on) {
+      return;
+    }
+    const read = () => setTick(Date.now());
+    read();
+  }, [on]);
+  // Each fix sets the clock again: it ticks only when a fix is late, and
+  // then once a second until the next.
+  useEffect(() => {
+    if (!on) {
+      return;
+    }
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const late = setTimeout(() => {
+      setTick(Date.now());
+      timer = setInterval(() => setTick(Date.now()), TICK_MS);
+    }, LATE_FIX_MS);
+    return () => {
+      clearTimeout(late);
+      clearInterval(timer);
+    };
+  }, [on, fixMs]);
+  return Math.max(tick, fixMs ?? 0);
+}
+
 export function FlightLive({ track, live }: { track: Track; live: boolean }) {
   const paused = openPause(track) !== null;
-  // The vario goes quiet when the fixes stop: the clock ticks to tell.
-  const now = useNow(live && !paused, TICK_MS);
-  const at = live ? now : (track.fixes[track.fixes.length - 1]?.timeMs ?? 0);
-  const flight = flightNow(track, at);
+  const lastMs = track.fixes[track.fixes.length - 1]?.timeMs ?? null;
   // Once per fix, not once per second.
   const climbed = useMemo(() => climbM(track), [track]);
   const units = useUnits();
   const flightMs = track.fixes[0]?.timeMs ?? null;
   const marks = usePhaseMarks(flightMs);
-  const phase = phaseNow(track, marks);
+  const phase = useMemo(() => phaseNow(track, marks), [track, marks]);
   const parts = useMemo(() => flightParts(track, marks), [track, marks]);
   const part = parts[parts.length - 1] ?? null;
   const takeoffMs =
     [...parts].reverse().find((one) => one.kind === "air")?.startMs ?? null;
   const flightScreen = useFlightScreen(phase, live);
+  // One clock (TASK-534 part C), going only while someone sees the numbers:
+  // the vario's sound goes quiet by itself.
+  const seen = useRunSeen(live);
+  const now = useFixClock(live && seen && (!paused || flightScreen.open), lastMs);
+  const at = live ? now : (lastMs ?? 0);
+  const flight = flightNow(track, at);
+  // The same «Map» from one render to the next: the screen is not drawn
+  // again for it.
+  const hide = useRef(flightScreen.hide);
+  useEffect(() => {
+    hide.current = flightScreen.hide;
+  });
+  const close = useCallback(() => hide.current(), []);
   // The vario's sound (TASK-479 part C), with the flight screen closed too.
-  useVarioSound({ track, nowMs: now, sounding: live && !paused && phase === "air" });
+  useVarioSound({ track, nowMs: at, sounding: live && !paused && phase === "air" });
   // The airspace warning's sound (TASK-479 part E2), the same way.
-  useAirspaceAlert({ track, nowMs: now, sounding: live && !paused && phase === "air" });
+  useAirspaceAlert({ track, nowMs: at, sounding: live && !paused && phase === "air" });
   // The pilot's task (part D2): each turnpoint taken said aloud, the same way.
   useTurnpointCall({ track, takeoffMs, sounding: live && !paused && phase === "air" });
   // The OSM landings around the take-off (part D6): asked once a flight,
@@ -100,11 +151,13 @@ export function FlightLive({ track, live }: { track: Track; live: boolean }) {
       {flightScreen.open ? (
         <FlightScreen
           visible
-          onClose={flightScreen.hide}
+          onClose={close}
           track={track}
           live={live}
           takeoffMs={takeoffMs}
           sharingLive={sharing}
+          nowMs={at}
+          seen={seen}
         />
       ) : null}
     </>

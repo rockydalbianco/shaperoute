@@ -9,7 +9,12 @@ import { whereAndWhat } from "../activities/activityText";
 import { type FlightFix, keptFlight } from "../air/flightArchive";
 import { postFlightNumbersOf } from "../air/postFlightNumbers";
 import { isTrackless, routeActivity } from "../activities/snow";
-import type { ActivityDetail, RunPost, RunPostRequest } from "../api/activities";
+import {
+  type ActivityDetail,
+  isImported,
+  type RunPost,
+  type RunPostRequest,
+} from "../api/activities";
 import { turnOf } from "../explore/recommendedRoutes";
 import { t } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
@@ -54,6 +59,9 @@ export type PostRun = {
   /** Its post as last shared, kept by the API (TASK-258): «Share» opens it
    * as it was. Absent or null: none, or a run not saved yet. */
   post?: RunPost | null;
+  /** A run from a file of another app (TASK-546): the form of its post,
+   * opened from the editor, offers it no monthly challenge. Absent, not. */
+  imported?: boolean;
 };
 
 /** The turn of a route as the post keeps it: only when it is turned. */
@@ -83,6 +91,7 @@ export function postOfActivity(
     ...(activity.activity === undefined ? {} : { activity: activity.activity }),
     ...turned(activity),
     post: activity.post ?? null,
+    ...(isImported(activity) ? { imported: true } : {}),
   };
 }
 

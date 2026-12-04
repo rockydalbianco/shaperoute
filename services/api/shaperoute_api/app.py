@@ -134,6 +134,7 @@ from shaperoute_api.recommended import (
 )
 from shaperoute_api.request_log import RequestLog
 from shaperoute_api.route_store import RouteStore
+from shaperoute_api.routine_posts import install_routine_posts
 from shaperoute_api.run_gpx import with_type
 from shaperoute_api.run_stats import install_run_stats
 from shaperoute_api.schemas import (
@@ -163,6 +164,7 @@ from shaperoute_api.sleep import install_sleep
 from shaperoute_api.sleep_posts import install_sleep_posts
 from shaperoute_api.strava import install_strava
 from shaperoute_api.strava_client import Strava
+from shaperoute_api.stretch_routines import install_stretch_routines
 from shaperoute_api.stretch_sessions import install_stretch_sessions
 from shaperoute_api.stroke_matches_api import install_stroke_matches
 from shaperoute_api.style_posts import install_style_posts
@@ -174,6 +176,7 @@ from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
 from shaperoute_api.way_back_api import install_way_back
 from shaperoute_api.winds.api import install_winds
+from shaperoute_api.yoga_classes import install_yoga_classes
 
 log = logging.getLogger(__name__)
 
@@ -426,6 +429,9 @@ def create_app(
     # The stretching sessions, saved without a track, and their routine
     # (TASK-475); they need a token.
     install_stretch_sessions(app)
+    # The stretching routines an account makes (TASK-466 part E); they need
+    # a token.
+    install_stretch_routines(app)
     # The nights of sleep a person publishes, on the profile and in the
     # post of an activity (TASK-467 B1); they need a token.
     install_sleep(app)
@@ -445,6 +451,9 @@ def create_app(
     # Gym plans posted, drawings without a run that carry the plan
     # (TASK-485); they need a token.
     install_plan_posts(app)
+    # Stretching routines posted, drawings without a run that carry the
+    # routine (TASK-466 part E); they need a token.
+    install_routine_posts(app)
     install_together(app)
     # The photos of a profile's drawings, a page at a time (TASK-324); they
     # need a token.
@@ -489,6 +498,7 @@ def create_app(
     # (TASK-495); they need a token.
     install_groups(app)
     install_group_chat(app)
+    install_yoga_classes(app)
     # «Add from a photo» in the food diary (TASK-489 M, ADR-0397 notes 10
     # and 11): off, 503, until the environment names a model.
     install_food_photos(app, routes.busy)

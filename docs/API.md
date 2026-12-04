@@ -417,7 +417,8 @@ Riceve un `GpxRequest`, cioè `{"request": RouteRequest, "result":
 RouteResult}`, e risponde `200` con il percorso in GPX 1.1
 (`application/gpx+xml`), scritto da `export_gpx.py` del motore come fa la
 CLI (`GPX.md`). Il nome del file è nell'intestazione:
-`Content-Disposition: attachment; filename="sgrava-heart-5km-2026-09-23.gpx"`.
+`Content-Disposition: attachment; filename="muw-heart-5km-2026-09-23.gpx"`
+(`muw-` da TASK-547; prima `sgrava-`).
 L'API non ricorda niente, quindi l'export funziona anche dopo i 10 minuti
 di vita di una richiesta in due tempi. Un corpo non valido risponde
 `422 invalid_request` (ADR-0033). Con i `walks` di una parola con la penna
@@ -1307,6 +1308,11 @@ allegato a un messaggio (TASK-455, ADR-0382, «Un post in un messaggio»,
 sotto). Non è un tipo di corsa: lo legge `messages.py`, non `reads.py`.
 Senza, il messaggio arriva con «[Post]» davanti al testo e `attachment`
 `null`.
+
+Un'app dice **`photo_urls`** quando mostra le foto della chat di un gruppo
+dal loro indirizzo (TASK-543, ADR-0429, «Le foto della chat del gruppo»,
+sotto). Anche questo lo legge `group_chat.py`, non `reads.py`. Senza, le
+foto arrivano in base64 come prima.
 
 ### Una parola invece di una forma (TASK-056)
 
@@ -3710,8 +3716,13 @@ traccia**, come la palestra, con la routine fatta. Token richiesto; tipi in
   (`StretchSession`) porta sempre `activity`: `stretching` o `yoga`. Mandata
   di nuovo, anche con un'altra `activity`, resta com'era. La legge solo
   un'app che dice `yoga` **e** `trackless` in `X-MuW-Reads`: quelle di oggi
-  no. Nessuna uscita di gruppo, nessun record, niente Strava. Il contratto
-  (`shared-types`) la prende con la parte B2. Test in `test_yoga_api.py`.
+  no. Nessuna uscita di gruppo, nessun record, niente Strava. Dalla parte B2
+  il contratto (`shared-types`) la ha: `sports/yoga.ts`, `activity?` in
+  `StretchSessionRequest` e `StretchSession` (`STRETCH_SESSION_ACTIVITIES`),
+  l'esempio in `fixtures/yoga-session.json`; l'app dice `yoga` in
+  `X-MuW-Reads` e mostra una sessione altrui come ogni attività senza
+  traccia, ma non ne salva finché Yoga non è acceso (parte B4). Test in
+  `test_yoga_api.py`.
 
 ### Sleep (TASK-467 parti B1, B1b ed E, ADR-0380)
 
@@ -4198,6 +4209,12 @@ serve il token. La chiave dell'API serve come su ogni percorso.
   - Prima i nomi che cominciano con `q`, poi per numero di impianti, poi
     per nome.
   - `q` è lungo al massimo 60 caratteri; `%` e `_` si leggono come testo.
+  - Da TASK-549 parte C (ADR-0433) si trova anche senza accenti e parola
+    per parola, in qualunque ordine: ogni parola di `q`, senza accenti,
+    deve cominciare una parola del nome («solden» trova «Sölden»,
+    «campiglio brenta» trova «Campiglio Dolomiti di Brenta»). Lo legge
+    `name_folded` (migrazione `0099`): una stazione non ancora importata di
+    nuovo si trova solo come prima.
 - **`GET /ski-resorts?lat=…&lon=…`**: le più vicine, dalla più vicina, con
   `away_m`, i metri fino al centro della stazione. La posizione resta fuori
   dal registro degli accessi, come ogni query string.
@@ -4212,6 +4229,34 @@ serve il token. La chiave dell'API serve come su ogni percorso.
 - `away_m` è `null` tranne nella ricerca per posizione.
 - Le ricerche rispondono `{"resorts": [...]}`.
 - Una stazione data come punto ha come `bbox` il suo centro.
+- `icon_url` (TASK-549 parte C): il percorso dell'icona della stazione,
+  `/ski-resorts/{id}/icon?v=…` (`v` cambia con l'icona). C'è solo quando
+  la stazione ne ha una non tolta **e** `SHAPEROUTE_RESORT_ICONS` è acceso;
+  altrimenti la chiave manca. Un'app di prima legge oltre. «Your resorts»
+  (`GET /me/ski-resorts`) non la dà.
+
+**L'icona (TASK-549 parte C, ADR-0433)**
+- **`GET /ski-resorts/{id}/icon`**: l'immagine, `image/png`, `image/jpeg`
+  o `image/x-icon`, con `X-Content-Type-Options: nosniff` e `Cache-Control:
+  private, max-age=604800`. Serve la chiave dell'API come ogni percorso.
+- **`404`** «This ski resort has no icon.» quando l'interruttore è spento
+  (sempre, anche per una stazione che non c'è), per una stazione senza
+  icona o con l'icona tolta; «No ski resort with this id.» per una che non
+  c'è, a interruttore acceso.
+- **Da dove viene:** l'icona che il sito ufficiale della stazione dichiara
+  per sé (`apple-touch-icon`, poi la `icon` più grande, poi
+  `/apple-touch-icon.png` e `/favicon.ico`), dal `website` di
+  OpenSkiData. La prende solo il comando a mano `python -m
+  shaperoute_api.resort_icons`, mai l'API, mai all'avvio né a orario: una
+  GET della pagina e una dell'icona, User-Agent `MuW/1.0
+  (https://getmuw.app)`, 4 secondi ciascuna, solo verso indirizzi
+  pubblici (mai privati o locali, nemmeno dopo un redirect). Tenuta: PNG,
+  JPEG o ICO riconosciuti dai primi byte (mai SVG), al più 64 KB, almeno
+  64 px sul lato corto. `--off ID` la toglie a una stazione che lo chiede,
+  `--on ID` la ridà.
+- **È un marchio della stazione**, senza licenza: scelta dell'utente
+  (TASK-549, domanda 2). L'app la mostra piccola accanto al nome, mai negli
+  store né nei post; senza icona, il suo segno.
 
 **Gli errori**
 - **`422`:** né `q` né `lat` e `lon`, oppure tutti e due, oppure un valore
@@ -4221,6 +4266,12 @@ serve il token. La chiave dell'API serve come su ogni percorso.
 **Da dove vengono**
 - Le stazioni vengono da OpenSkiData (`MAPS.md`, «Le stazioni sciistiche da
   OpenSkiData»), con `resort_import.py`.
+- Da TASK-549 parte C l'import tiene anche le aree senza stato con impianti
+  e piste da discesa, e quelle senza nome con almeno 3 impianti, col nome
+  del loro paese: quello della fonte, altrimenti Geoapify (la chiave
+  `GEOAPIFY_API_KEY` dei luoghi delle corse), a cui va solo il centro
+  dell'area arrotondato a circa un chilometro. Senza chiave o senza paese
+  restano fuori.
 - I tipi sono in `packages/shared-types/src/skiResorts.ts` (parte C), con
   gli esempi `fixtures/ski-resorts.json` e `ski-resort-weather.json`.
 
@@ -4238,6 +4289,12 @@ serve il token. La chiave dell'API serve come su ogni percorso.
     **stima**, non un bollettino, e per questo `snow_estimate` è sempre
     `true`: la precipitazione delle ore a 0,5 °C o meno, 1 mm d'acqua per
     1 cm di neve.
+  - `days` (TASK-549 parte B, ADR-0433) sono i prossimi 7 giorni, da oggi,
+    sull'ora della stazione (UTC più la longitudine divisa per 15,
+    arrotondata): `day`, `low_c`, `high_c`, `symbol` (il più frequente,
+    prima fra le 8 e le 18), `precipitation_mm` e `fresh_snow_cm`, stimata
+    come sopra. Dalle ore di MET Norway finché ci sono, poi dai suoi passi
+    di 6 ore. Un'app di prima legge oltre.
 - **Le quote:** `base` è `min_elevation_m` e `top` è `max_elevation_m`.
   Con una quota sola, o due uguali, `top` è `null`. Senza quote c'è solo
   `base`, con `altitude_m` `null`: la quota allora la sceglie MET Norway
@@ -4349,10 +4406,66 @@ del 2026-11-10).
   somme dei loro tratti (`ski-season.json`): `days`, `days_with_parts`,
   `skied_m` e `vertical_m` delle discese, `descents`, `lifts`, `top_mps`,
   `moving_s`. Una giornata senza tratti conta solo in `days`. `422` se `to`
-  viene prima di `from`, o per più di 400 giorni.
-- **Il codice:** `ski_day_parts.py`, `ski_days.py`, `ski_season.py`; tipi
-  in `packages/shared-types/src/skiDays.ts` (`SkiDayPart`,
-  `SkiDayWithParts`) e `skiSeason.ts`.
+  viene prima di `from`, o per più di 400 giorni. Da TASK-549 parte A
+  (ADR-0433) anche `resorts`, le stazioni delle giornate per la mappa «dove
+  hai sciato»: `id`, `name`, `lat`, `lon` del centro, `days` e `vertical_m`
+  (dalle giornate coi tratti), prima quella con più giornate, poi con più
+  metri in discesa, poi per nome. Una giornata senza stazione conta nelle
+  somme e in nessuna stazione. Un'app di prima legge oltre.
+- **`GET /me/ski-days?from=YYYY-MM-DD&to=YYYY-MM-DD`**, con il token
+  (TASK-549 parte A): le proprie giornate di sci iniziate fra i due giorni,
+  la più recente prima, pubblicate o no, al più 400
+  (`ski-season-days.json`). Ognuna con `key`, `started_at`, `distance_m`,
+  `duration_s`, `place`, `resort` (`id`, `name`) e `snow` (null quando non
+  scelti), `has_parts` e le somme dei suoi tratti (`vertical_m`, `skied_m`,
+  `descents`, `lifts`, `top_mps`, `moving_s`: 0 e null senza tratti), e
+  `post`: null senza post, altrimenti `id`, `visibility` (`only_me`: non
+  pubblicata), le prime 3 foto nell'ordine del post (`photos`, come quelle
+  di un disegno) e `photo_count`. Le foto il server le tiene solo mentre
+  altri vedono il post: una giornata che vede solo chi l'ha fatta non ne
+  ha. Stessi `401` e `422` della stagione.
+- **Il codice:** `ski_day_parts.py`, `ski_days.py`, `ski_season.py`,
+  `ski_season_days.py`; tipi in `packages/shared-types/src/skiDays.ts`
+  (`SkiDayPart`, `SkiDayWithParts`) e `skiSeason.ts` (`SkiSeason`,
+  `SkiSeasonResort`, `SkiSeasonDays`).
+
+**La scheda della stazione (TASK-549 parte B, ADR-0433)**
+
+Chiedono tutte il token; `404` per una stazione che non c'è. Nessuna
+tabella nuova: si conta a ogni lettura.
+- **`GET /ski-resorts/{id}/mine?from=YYYY-MM-DD&to=YYYY-MM-DD`**: «quanto
+  ci hai sciato», solo le proprie giornate in quella stazione
+  (`ski-resort-mine.json`). Senza `from` e `to`, tutte; con uno solo,
+  `422`. `days`, `days_with_parts`, `vertical_m`, `descents`, `lifts`,
+  `covered` e, per `pistes` e `lift_names`, `done` (i nomi usati in una
+  giornata lì, `runs.ski_names`), `total` (i nomi delle piste o degli
+  impianti della stazione) e `missing` (quelli mai fatti, per nome, al più
+  50).
+- **`GET /ski-resorts/{id}/lines`**: le piste e gli impianti della mappa
+  della stazione (`ski-resort-lines.json`), dalle tile di sci del server
+  (`ski_extract.py`) col punto di mezzo dentro il riquadro della stazione
+  allargato di 0,002°. Ognuna con `id` (la way di OpenStreetMap), `kind`
+  (`lift`|`piste`), `type`, `name`, `area`, `points` (lat, lon; al più 200,
+  5 decimali) e `done` se una delle proprie giornate lì ha usato quel nome.
+  Al più 1500 linee, prima quelle con un nome. Senza tile, `covered: false`
+  e nessuna linea.
+- **`GET /ski-resorts/{id}/board?from=YYYY-MM-DD&to=YYYY-MM-DD`**: la
+  classifica della stagione fra chi si segue (`ski-resort-board.json`).
+  `from` e `to` servono, con gli stessi `422` della stagione.
+  - **Chi c'è:** chi chiede e i membri che segue (richiesta accettata).
+  - **Cosa conta:** una giornata di sci nella stazione fra i due giorni, il
+    cui post è pubblicato, non nascosto, e che chi chiede può aprire
+    (`drawing_seen_sql`: per tutti, o per i follower se li segue); mai
+    attraverso un blocco o di un account nascosto (`apart_sql`). Anche le
+    proprie giornate contano solo pubblicate, così la propria riga è quella
+    che vedono gli altri.
+  - **Cosa esce di un altro:** `public_id`, `username`, quante giornate e i
+    metri scesi. Mai l'email, mai le singole giornate.
+  - Una riga a persona, al più 50: prima più metri, poi più giornate, poi
+    per nome. Stessi metri e giornate, stesso `rank`; `me` segna la propria.
+- **Il codice:** `ski_resort_mine.py`, `ski_resort_lines.py`,
+  `ski_resort_board.py`, il meteo in `resort_weather.py`; tipi in
+  `packages/shared-types/src/skiResorts.ts`.
 
 ### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
 
@@ -4463,10 +4576,34 @@ identificativo della lettura, esito, **numero** di cibi, secondi di lettura
 e di fila. Mai la foto, i nomi dei cibi o l'account; di un errore
 imprevisto solo il tipo.
 
+**La notifica «Your food list is ready.»** (parte M3c, scelte dell'utente
+del 2026-12-03). Una lettura dura minuti: quando finisce `done` **con
+almeno un cibo**, l'API manda una push ai telefoni dell'account che ha
+mandato la foto, tipo `food_list_ready`.
+
+- **Solo push, mai nella campanella** (`notification_list.BELL_KINDS` non
+  la contiene) e mai nell'email delle notizie: la lista vive mezz'ora, una
+  riga che resta porterebbe a un `404`.
+- **Niente notifica** per una lista vuota (nella foto non c'è cibo) né per
+  una lettura `failed`: l'app lo dice quando si riapre il diario.
+- Il testo è fisso nelle cinque lingue («Your food list is ready.», «La
+  lista dei cibi è pronta.») e **non nomina mai i cibi**; `data` è solo
+  `{"kind": "food_list_ready"}`, senza l'`id` della lettura: quello che va
+  al telefono passa dai server di Expo, Apple e Google.
+- Segue l'interruttore «Push notifications» come ogni altra push; è in
+  `OWN_KINDS` (chi riceve è anche chi «ha agito»). La chiave dell'evento è
+  l'`id` della lettura: una lista, una push, anche con più foto nello
+  stesso giorno.
+- Se la push non parte (nessun telefono, Expo giù, un errore qualsiasi) la
+  lettura resta `done`; nel log solo il tipo dell'errore.
+- Nell'app la push toccata chiede «Nutrition» (`nutritionDoor.ts`): la
+  lista è nel diario del giorno, accanto alla sua foto.
+
 **Il codice:** `food_photos.py` (indirizzi, fila, freni, tipi: non in
-`schemas.py`), `shaperoute_ai/food_photo.py` (la domanda al modello e il
-controllo della risposta). Fuori da qui: l'app (M3), privacy e termini
-(M4), l'accensione (M5).
+`schemas.py`; `list_ready_push` per la notifica), `push.py` (il tipo e i
+testi), `shaperoute_ai/food_photo.py` (la domanda al modello e il
+controllo della risposta). Fuori da qui: privacy e termini (M4),
+l'accensione (M5).
 
 ### Flying sites (TASK-493 parte A, ADR-0400)
 
@@ -4515,7 +4652,9 @@ quindi non serve il token; la chiave dell'API serve come su ogni percorso.
 - **Il volo di un decollo**: un volo in parapendio salvato il cui punto di
   decollo è entro 300 m dal sito. Il punto è quello dove comincia il primo
   tratto in aria (le parti di `run_stats`), altrimenti il primo punto della
-  traccia. La traccia non ha la quota: quella del sito non si confronta.
+  traccia, salvato in `runs.takeoff_point` (TASK-544, `DATABASE.md`,
+  `0097`): conta il decollo, non dove è partita la camminata. La traccia
+  non ha la quota: quella del sito non si confronta.
 - **I numeri** contano tutti i voli salvati, anche privati, senza nomi:
   `flights` e `pilots` di sempre, `today` (dalla mezzanotte di chi chiede:
   `utc_offset_min` da −840 a 840, 0 se manca) e `months`, gli ultimi 12
@@ -4529,8 +4668,8 @@ quindi non serve il token; la chiave dell'API serve come su ogni percorso.
   più alta raggiunta, sul mare) e `farthest_m` (più metri in aria), solo
   dai voli con un post per tutti, pubblicato, non nascosto, di un account
   visibile: `value`, `drawing_id`, `username`, `started_at`, o `null`.
-- **Il calcolo** si fa alla lettura, senza tabelle: i voli di un sito
-  restano in memoria 10 minuti; i voli in aria e «oggi» si leggono a ogni
+- **Il calcolo** si fa alla lettura, dai punti di decollo salvati: i voli
+  di un sito restano in memoria 10 minuti; i voli in aria e «oggi» si leggono a ogni
   richiesta. Come i siti, non serve l'account.
 
 **Un formato stabile**: lo legge anche TASK-479 D6 (l'atterraggio più
@@ -5360,8 +5499,13 @@ accounts_unavailable`. Tipi in `shared-types` (`GroupRunRequest`,
   going» valgono da `upcoming` e `started` (dopo: `422` «The group run is
   over.» o «The group run was cancelled.»). Un altro iscritto che prova a
   cambiare o annullare: `404`.
+- **`may_cancel`** (TASK-543, ADR-0429), solo nel dettaglio: `true`
+  quando l'annullamento di chi chiede riuscirebbe adesso, cioè è
+  l'organizzatore o, per un'uscita di un gruppo, l'admin o un co-admin, e
+  lo `status` è `upcoming`. Un'API di prima non lo manda: l'app chiede il
+  gruppo come prima.
 - **Chi va**: `going` è il numero (organizzatore compreso), `faces` i
-  primi tre, `people` nella pagina i primi 20, `i_am_going` se chi chiede
+  primi tre (i primi di `people`, nello stesso ordine), `people` nella pagina i primi 20, `i_am_going` se chi chiede
   va. **L'ordine**: l'organizzatore, poi gli altri nell'ordine in cui
   hanno detto «I'm going»; il cursore è `rango-microsecondi-public_id`.
   Conta solo chi vede ancora la corsa di gruppo e non è lontano da chi
@@ -5502,6 +5646,7 @@ del gruppo arrivano con la parte C.
 | `DELETE /groups/{id}` | l'admin cancella il gruppo, con chi c'è dentro (parte A3) | `204` |
 | `PUT /groups/{id}/photo` | l'admin mette la foto (`{ "image": "…" }`, come `PUT /me/photo`) | `200` `GroupDetail` |
 | `DELETE /groups/{id}/photo` | l'admin la toglie | `204` |
+| `GET /groups/{id}/photo?v=…` | la foto quadrata piccola in JPEG, a chi vede il gruppo (TASK-543) | `200` `image/jpeg`, `404` |
 | `PUT /groups/{id}/membership` | «Join» | `200` `GroupJoin` |
 | `DELETE /groups/{id}/membership` | esce; ritira la richiesta; rifiuta l'invito | `204` |
 | `PUT /groups/{id}/mute`, `DELETE …/mute` | «Mute» del membro, e il contrario | `204` |
@@ -5592,6 +5737,134 @@ del gruppo arrivano con la parte C.
   Poi appartenenze, richieste e inviti se ne vanno con l'account.
 - **Un'API precedente** non ha questi endpoint (`404 http_error`): l'app
   non mostra i gruppi.
+
+
+#### Le foto della chat del gruppo (TASK-543 parte A, ADR-0429)
+
+`GET /groups/{id}/messages` (pagina e `?after=`), `POST
+/groups/{id}/messages` e `GET /me/group-chats` portano due campi nuovi,
+sempre: `sender.photo_url` (l'indirizzo della foto piccola di chi scrive,
+`/users/{public_id}/photo?v=…`, come nel Feed) e `group.photo_url`
+(`/groups/{id}/photo?v=…`); `null` senza foto. Una foto nuova ha un
+indirizzo nuovo; le due rotte rispondono con `Cache-Control: private,
+max-age=86400`, solo a chi vede la persona o il gruppo, `404` altrimenti.
+
+Con **`photo_urls`** in `X-MuW-Reads` `sender.photo` e `group.photo` sono
+`null` e il server non legge i JPEG. Senza (le app di prima) restano in
+base64 come prima. Il controllo «sono membro?» della chat non legge mai la
+foto del gruppo.
+
+#### I push dei gruppi (TASK-543 parte B, ADR-0429)
+
+I push di un messaggio della chat, di un'uscita nuova o annullata e di un
+gruppo cancellato partono dopo la risposta, in un solo compito per
+richiesta: «Send» e «Publish» non aspettano i destinatari. Le righe della
+campanella arrivano con loro. Le righe più vecchie di 90 giorni si tolgono
+al più ogni 10 minuti; nessuna lettura le mostra intanto.
+### Yoga classes (TASK-548 parte A, ADR-0432)
+
+Le lezioni di yoga dal vivo tenute da insegnanti approvati, per ora solo
+**lezioni di prova gratuite**: niente prezzo, niente pagamento, niente
+push, nessuna registrazione, nessuna lezione che si ripete. Il codice è in
+`yoga_classes.py`, il comando a mano in `yoga_teachers.py`, le tabelle
+nella migrazione `0098` (`DATABASE.md`). Tutti gli endpoint vogliono il
+token: senza, `401 not_signed_in`; senza database, `503
+accounts_unavailable`. Tipi in `shared-types` con la parte B: finché l'app
+non li chiama (prima della parte D) gli endpoint non servono a nessuno.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /yoga-classes` | le lezioni non finite e non annullate, la più vicina prima, al più 100 | `200` `{ classes }` |
+| `GET /yoga-classes/{id}` | una lezione | `200` lezione |
+| `POST /yoga-classes` | un insegnante crea una lezione | `201` lezione |
+| `PUT /yoga-classes/{id}` | l'insegnante la cambia, tutta, prima dell'inizio | `200` lezione |
+| `DELETE /yoga-classes/{id}` | l'insegnante la annulla, prima dell'inizio; due volte è una | `204` |
+| `PUT /yoga-classes/{id}/booking` | «Book»: prenota un posto; due volte è una | `204` |
+| `DELETE /yoga-classes/{id}/booking` | «Cancel booking»: libera il posto | `204` |
+| `GET /yoga-classes/{id}/bookings` | l'insegnante legge chi ha prenotato | `200` `{ people, total }` |
+| `GET /me/yoga-classes` | le prenotate non finite (anche annullate) e quelle che tengo | `200` `{ booked, teaching }` |
+| `GET /me/yoga-teacher` | se chi chiede può pubblicare | `200` `{ teacher, about }` |
+
+- **Spento senza interruttore**: può pubblicare solo un account con una
+  riga in `yoga_teachers`, scritta solo a mano col comando (sotto). Finché
+  la tabella è vuota nessuno pubblica, l'elenco è vuoto, e l'app non
+  chiama questi endpoint prima della parte D. Nessuna variabile
+  d'ambiente.
+- **Solo l'insegnante, solo le sue**: chi non è in `yoga_teachers` riceve
+  `403 http_error` «Only a yoga teacher approved by MuW publishes
+  classes.» su `POST`, `PUT` e `DELETE`; un insegnante su una lezione di
+  un altro riceve `404 http_error` «No yoga class with this id.», come per
+  un id che non c'è. Un insegnante spento non cambia né annulla più
+  nemmeno le sue.
+- **Il corpo di `POST`**: `title` 1–80 caratteri su una riga, `about` al
+  più 300 con gli a capo (vuoto è `null`), `starts_at` con il suo fuso, da
+  30 minuti a 60 giorni da adesso, `minutes` 15–180, `level` `gentle`,
+  `moderate` o `intense`, `language` una delle cinque lingue dell'app
+  (`en`, `de`, `it`, `es`, `fr`), `seats` 1–50 (1 per una lezione a uno),
+  `link` il link della videochiamata dell'insegnante. Un campo in più
+  (`price`, …) è `422`. Titolo e descrizione passano dal filtro dei
+  commenti negativi (`422 comment_rejected`). **Al più 20 lezioni non
+  finite e non annullate per insegnante.**
+- **Il link**: solo `https://` in minuscolo, con un host, senza spazi né
+  caratteri di controllo, al più 500 caratteri; altrimenti `422` «The link
+  to the video call starts with https:// and is 500 characters at most,
+  without spaces.». Anche il database rifiuta un link che non comincia
+  con `https://`.
+- **Quando esce il link**: il campo `link` della lezione è pieno solo per
+  chi ha prenotato e per l'insegnante, e solo da 15 minuti prima
+  dell'inizio (`link_opens_at`) alla fine (`starts_at` + `minutes`), e mai
+  per una lezione annullata. In ogni altro caso è `null`, in ogni risposta
+  (elenco, lezione, `/me/yoga-classes`), anche quella di chi l'ha appena
+  scritto. Chi disdice il posto lo perde subito.
+- **Il `PUT`** riscrive tutta la lezione prima dell'inizio (dopo, `422`
+  «The class has started: it cannot change any more.»); il `link` lasciato
+  fuori resta quello salvato, `about` lasciato fuori si toglie; i posti mai
+  meno di chi ha già prenotato (`422` «The seats cannot be fewer than who
+  booked already.»); un orario nuovo da 30 minuti a 60 giorni da adesso,
+  lo stesso orario non si ricontrolla. Una lezione annullata non cambia
+  più (`422` «The class was cancelled.»).
+- **I posti**: prenotare una lezione piena dà `409 http_error` «The class
+  is full.», anche con due richieste insieme per l'ultimo posto (la riga
+  della lezione è bloccata mentre si contano le prenotazioni). Chi ha già
+  il posto lo tiene (`204`). Non si prenota una lezione annullata (`422`)
+  né una cominciata (`422` «The class has started: it cannot be booked any
+  more.»); l'insegnante non prenota la sua (`422` «The teacher holds the
+  class and books no seat.»). Nelle lezioni di prova la disdetta libera
+  solo il posto: nessun credito.
+- **La lezione** (risposta): `id`, `title`, `about`, `starts_at` (in UTC,
+  il fuso lo mette l'app), `minutes`, `level`, `language`, `seats`,
+  `booked`, `seats_left`, `status` (`upcoming` fino all'inizio, `live` fino
+  alla fine, poi `over`; `cancelled` sempre, se annullata), `teacher`
+  (`public_id`, `username`, `photo`, `about`: le due righe
+  dell'insegnante), `i_booked`, `mine` (chi chiede è l'insegnante),
+  `link_opens_at` (in UTC), `link`.
+- **Chi vede una lezione**: l'insegnante sempre; gli altri se nessun
+  blocco sta fra loro e l'insegnante, nei due sensi, e l'insegnante non è
+  nascosto (`follows.apart_sql`); altrimenti `404` come per un id che non
+  c'è, anche per prenotare.
+- **Chi ha prenotato** (`…/bookings`, solo l'insegnante): **solo nome e
+  foto del profilo** (`public_id`, `username`, `photo`), nell'ordine in cui
+  hanno prenotato, mai e-mail o telefono; chi è lontano dall'insegnante
+  per un blocco è lasciato fuori.
+- **«Adults only»** è una riga dell'app: un account non ha la data di
+  nascita, quindi il server non controlla niente.
+- **`DELETE /me`**: la riga di insegnante, le sue lezioni e le loro
+  prenotazioni, e le prenotazioni dell'account, se ne vanno con lui
+  (`ON DELETE CASCADE`). Nessun avviso.
+- **Il comando a mano** (sul server, nel passo del Coordinatore, col sì
+  dell'utente per ogni insegnante):
+  `python -m shaperoute_api.yoga_teachers list` (solo lettura: nome, giorno
+  della verifica, lezioni da tenere; mai l'e-mail);
+  `… on USERNAME [--about TESTO] [--verified-on AAAA-MM-GG]` accende
+  l'account (il giorno di default è oggi, mai dopo oggi; ripetuto lascia il
+  giorno com'era e cambia solo quello che gli si dà; `--about ""` toglie le
+  due righe); `… off USERNAME` lo spegne e annulla le sue lezioni non
+  ancora cominciate (quelle tenute restano). Ogni comando si può lanciare
+  due volte. Esce con `1` per un account che non c'è o un dato sbagliato,
+  senza scrivere niente; con `2` senza `SHAPEROUTE_DATABASE_URL`.
+  Documento, attestato e assicurazione dell'insegnante non si salvano mai:
+  resta solo il giorno della verifica.
+- **Un'API precedente** non ha questi endpoint (`404 http_error`).
 
 ### Feedback (TASK-308, ADR-0268)
 
@@ -5713,9 +5986,12 @@ posto con i suoi indirizzi).
   manda un nome e Strava le dà il suo («Morning Run»). Il nome conta solo
   per il primo invio: una corsa già mandata, o che Strava sta leggendo,
   resta com'è. Lo stesso nome va nel `<name>` del GPX.
-- **La descrizione** è «Drawn with Sgrava» per una corsa che ha seguito un
-  percorso, «Recorded with Sgrava» per una corsa libera (scelta
-  dell'utente: su ogni corsa). Da TASK-208 sopra quella riga, dopo una riga
+- **La descrizione** è «Drawn with MuW · https://getmuw.app» per una corsa
+  che ha seguito un percorso, «Recorded with MuW · https://getmuw.app» per
+  una corsa libera (scelta dell'utente: su ogni corsa). L'indirizzo c'è da
+  TASK-547, scritto intero perché Strava ne faccia un link: Strava non
+  prende immagini né loghi da un'altra app, e quella riga è l'unica strada
+  da un'attività a MuW. Da TASK-208 sopra quella riga, dopo una riga
   vuota, va «How did it go?»: il `description` del corpo, scritto prima di
   «Save» (`fixtures/strava-send-description.json`), con gli a capo,
   tagliato a 500 caratteri e non rifiutato; vuoto o assente, la
@@ -5724,8 +6000,9 @@ posto con i suoi indirizzi).
 - **Il testo del post** (TASK-231, ADR-0194): `post` nel corpo
   (`fixtures/strava-send-post.json`), le emoji e i risultati scelti sul
   post, tagliato a 500 caratteri come la descrizione. Va **in cima**,
-  sopra le parole di chi corre e la riga di Sgrava, separato da una riga
-  vuota: «🔥❤️ 5.20 km · Score 87», «Legs heavy.», «Drawn with Sgrava».
+  sopra le parole di chi corre e la riga di MuW, separato da una riga
+  vuota: «🔥❤️ 5.20 km · Score 87», «Legs heavy.», «Drawn with MuW ·
+  https://getmuw.app».
   Su una corsa **già mandata** l'API rifà quel testo e lo mette
   sull'attività con `PUT /api/v3/activities/{id}` di Strava (il permesso
   `activity:write` basta); il nome non cambia, e risponde `200` com'era.

@@ -67,11 +67,11 @@ test("every page points at files that exist and loads nothing from elsewhere", (
 
 test("the policy is final: its day, no draft notice, nothing left to fill (TASK-237 D, TASK-267 B)", () => {
   const days = {
-    "privacy/index.html": "Last updated: 3 December 2026",
-    "privacy/it/index.html": "Ultimo aggiornamento: 3 dicembre 2026",
-    "privacy/de/index.html": "Zuletzt aktualisiert: 3. Dezember 2026",
-    "privacy/fr/index.html": "Dernière mise à jour : 3 décembre 2026",
-    "privacy/es/index.html": "Última actualización: 3 de diciembre de 2026",
+    "privacy/index.html": "Last updated: 4 December 2026",
+    "privacy/it/index.html": "Ultimo aggiornamento: 4 dicembre 2026",
+    "privacy/de/index.html": "Zuletzt aktualisiert: 4. Dezember 2026",
+    "privacy/fr/index.html": "Dernière mise à jour : 4 décembre 2026",
+    "privacy/es/index.html": "Última actualización: 4 de diciembre de 2026",
   };
   for (const [path, html] of Object.entries(pages)) {
     assert.ok(html.includes(`<p class="legal__updated">${days[path]}</p>`), path);
@@ -128,6 +128,19 @@ test("the pages say what a group's chat keeps and when it goes (TASK-495 E)", ()
   };
   for (const [path, html] of Object.entries(pages)) {
     assert.ok(html.includes(chat[path]), path);
+  }
+});
+
+test("the pages say what happens to the photo of a meal and its list (TASK-489 M4)", () => {
+  const photo = {
+    "privacy/index.html": "for 30 minutes at most, and is then deleted",
+    "privacy/it/index.html": "al massimo 30 minuti, poi viene cancellata",
+    "privacy/de/index.html": "höchstens 30 Minuten, und wird dann gelöscht",
+    "privacy/fr/index.html": "30 minutes au plus, puis elle est supprimée",
+    "privacy/es/index.html": "30 minutos como máximo, y luego se borra",
+  };
+  for (const [path, html] of Object.entries(pages)) {
+    assert.ok(html.includes(photo[path]), path);
   }
 });
 

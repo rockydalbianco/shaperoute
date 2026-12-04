@@ -108,6 +108,38 @@ test("at most three sports; without a name nothing goes", async () => {
   expect(fourth.props.accessibilityState.disabled).toBe(true);
   await fireEvent.changeText(screen.getByTestId("group-city"), "Trento");
   expect(screen.getByTestId("group-save").props.accessibilityState.disabled).toBe(true);
+  // The line under «Create» says what is missing (TASK-537, U4).
+  expect(screen.getByTestId("group-missing")).toHaveTextContent("Still missing: Name");
+  await fireEvent.changeText(screen.getByTestId("group-name"), "Trail Trento");
+  expect(screen.queryByTestId("group-missing")).toBeNull();
+});
+
+test("a new form says all it misses, the city with its point (TASK-537, U4)", async () => {
+  const fetchFn = fetchAnswering({ status: 201, body: detail });
+  const state: AccountState = { status: "signedIn", session: session as Session };
+  await render(
+    <FollowsContext.Provider
+      value={{
+        apiUrl: "http://api",
+        account: { state, sessionEnded: () => {} },
+        openProfile: () => {},
+      }}
+    >
+      <GroupForm
+        mode={{ kind: "new" }}
+        onClose={() => {}}
+        onDone={() => {}}
+        locate={async () => null}
+        fetchFn={fetchFn as unknown as typeof fetch}
+        apiKey={null}
+      />
+    </FollowsContext.Provider>,
+  );
+  await fireEvent.changeText(screen.getByTestId("group-city"), "Trento");
+  // A city typed without its point from the list is still missing.
+  expect(await screen.findByTestId("group-missing")).toHaveTextContent(
+    "Still missing: Name, Sports, City",
+  );
 });
 
 test("with alpinism «Public» goes, and the alpinism words show", async () => {

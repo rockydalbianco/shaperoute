@@ -94,6 +94,13 @@ export const DE: Table = {
   // src/activities/ActivityPost.tsx (TASK-546)
   "Post to Feed": "Im Feed posten",
 
+  // src/share/SharePost.tsx («Post to Feed» in the editor, TASK-546 part B)
+  "Added to your post.": "Zu deinem Beitrag hinzugefügt.",
+  "Your post has {count} photos already. Remove one first.":
+    "Dein Beitrag hat schon {count} Fotos. Entferne zuerst eines.",
+  "Could not add it to your post. Try again.":
+    "Es konnte nicht zu deinem Beitrag hinzugefügt werden. Versuch es noch einmal.",
+
   // src/activities/activitiesDoor.ts
   "Sign up or log in to keep your runs and share them as drawings.":
     "Registriere dich oder melde dich an, um deine Läufe zu behalten und als Zeichnungen zu teilen.",
@@ -1282,6 +1289,9 @@ export const DE: Table = {
   "{count} rest": "{count} Satzpause",
   "{count} rests": "{count} Satzpausen",
   "avg {time} · {total} resting": "Ø {time} · {total} Pause",
+  // TASK-511: the summary at the end of a workout
+  "No sets logged": "Keine Sätze eingetragen",
+  "{load} lifted": "{load} gehoben",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Training starten",
   "No route in the gym: MuW times your workout.":
@@ -3837,6 +3847,8 @@ export const DE: Table = {
   // src/air/ (TASK-479 part E2: airspaces in flight; notices 5 and 7 approved by the user on 2026-11-21, the other texts on 2026-11-23)
   "Nearest airspace": "Nächster Luftraum",
   inside: "innen",
+  "below · {height}": "darunter · {height}",
+  "above · {height}": "darüber · {height}",
   "{name} ({class}) · {dist} · floor {floor}":
     "{name} ({class}) · {dist} · Untergrenze {floor}",
   "FL limits from GPS altitude (≈).": "FL-Grenzen aus der GPS-Höhe (≈).",
@@ -4061,6 +4073,13 @@ export const DE: Table = {
   "Delete {name}? Its members, requests and invites go with it. This can't be undone.":
     "{name} löschen? Mitglieder, Anfragen und Einladungen werden mit gelöscht. Das lässt sich nicht rückgängig machen.",
   "Leave {name}?": "{name} verlassen?",
+  "See all activity": "Alle Aktivitäten ansehen",
+  "Before you leave, make another member the admin.":
+    "Bevor du gehst, mach ein anderes Mitglied zum Admin.",
+  "Choose admin": "Admin wählen",
+  "You're the only member: leaving deletes {name}. This can't be undone.":
+    "Du bist das einzige Mitglied: Wenn du gehst, wird {name} gelöscht. Das lässt sich nicht rückgängig machen.",
+  "Leave and delete": "Verlassen und löschen",
   Groups: "Gruppen",
   "Withdraw the request": "Anfrage zurückziehen",
   "Accept invite": "Einladung annehmen",
@@ -4453,4 +4472,180 @@ export const DE: Table = {
 
   // src/sports/yoga.ts (TASK-531 part B, the user's «Sì, approvo» to the 28 texts on 2026-12-02)
   Yoga: "Yoga",
+
+  // src/yoga (TASK-531 part B3: the user's «Sì, approvo» of 2026-12-02 to the English texts,
+  // of 2026-12-03 to these translations, the levels' lines and the teachers' line)
+  Practice: "Praxis",
+  Practices: "Einheiten",
+  Courses: "Kurse",
+  Poses: "Haltungen",
+  Suggested: "Empfohlen",
+  "Last session": "Letzte Einheit",
+  Goals: "Ziele",
+  "Time of day": "Tageszeit",
+  Flexibility: "Beweglichkeit",
+  Strength: "Kraft",
+  Balancing: "Gleichgewicht",
+  Relax: "Entspannen",
+  Moderate: "Mittel",
+  Midday: "Mittags",
+  Evening: "Abends",
+  "{count} poses": "{count} Haltungen",
+  "No intense poses": "Keine intensiven Haltungen",
+  "Standing and balance": "Stehen und Gleichgewicht",
+  "Planks, Crow, Camel": "Bretter, Krähe, Kamel",
+  "Are you a yoga teacher? Write to us to hold paid online classes in MuW.":
+    "Du unterrichtest Yoga? Schreib uns, um bezahlte Online-Stunden in MuW zu geben.",
+
+  // src/groupRuns, src/groups (TASK-537 part C: «Nuova uscita» and «Nuovo gruppo», texts proposed
+  // to the user with the photos)
+  "Still missing: {fields}": "Noch offen: {fields}",
+  "e.g. Riverside loop, 10 km": "z. B. Runde am Fluss, 10 km",
+  "e.g. Lake loop, 60 km": "z. B. Runde um den See, 60 km",
+  "e.g. Across the lake to the beach": "z. B. Über den See bis zum Strand",
+  "e.g. Ski area, slopes or trails": "z. B. Skigebiet, Pisten oder Loipen",
+  "e.g. A hut, a summit, a lake": "z. B. Eine Hütte, ein Gipfel, ein See",
+  // src/skimode/ (TASK-549 part D: «Days», the season's map and every day;
+  // texts approved 2026-12-03)
+  "Where you skied": "Wo du gefahren bist",
+  "{count} resort": "{count} Skigebiet",
+  "{count} resorts": "{count} Skigebiete",
+  "{count} day@@ski": "{count} Tag",
+  "{count} days@@ski": "{count} Tage",
+  "Show all resorts": "Alle Skigebiete zeigen",
+  "No resort yet: choose one at the end of a day to see it here.":
+    "Noch kein Skigebiet: Wähle eines am Ende eines Tages, um es hier zu sehen.",
+  "Map of the resorts you skied this season":
+    "Karte der Skigebiete, in denen du diese Saison gefahren bist",
+  List: "Liste",
+  "No days on the snow this month.": "Keine Tage im Schnee in diesem Monat.",
+  "Not published": "Nicht veröffentlicht",
+  "No resort": "Kein Skigebiet",
+  "{count} photo": "{count} Foto",
+  "{count} photos": "{count} Fotos",
+  "No photos: a day keeps them only with a post others can see.":
+    "Keine Fotos: Ein Tag behält sie nur mit einem Beitrag, den andere sehen können.",
+  "Photo {n} of {count}": "Foto {n} von {count}",
+  "Your days could not load.": "Deine Tage konnten nicht geladen werden.",
+
+  // src/ski/ and src/skimode/ (TASK-549 part E: the rating and the
+  // après-ski of a day, on the phone only; texts approved 2026-12-04;
+  // the drinks taken away by the user on 2026-12-04, for privacy)
+  "Rate the day": "Bewerte den Tag",
+  "{count} star of 5": "{count} Stern von 5",
+  "{count} stars of 5": "{count} Sterne von 5",
+  "No rating": "Ohne Bewertung",
+  "Après-ski": "Après-Ski",
+  "Après-ski: yes": "Après-Ski: ja",
+  "Après-ski: no": "Après-Ski: nein",
+  "Rating and après-ski": "Bewertung und Après-Ski",
+  "Only on this phone: nobody else sees it.":
+    "Nur auf diesem Telefon: niemand sonst sieht es.",
+  "Average rating": "Durchschnittliche Bewertung",
+  "Best day": "Bester Tag",
+  // src/yoga/classes/ (TASK-548 part B)
+  Classes: "Stunden",
+  "Live classes": "Live-Stunden",
+  "Live classes are for adults (18+).": "Live-Stunden sind nur für Erwachsene (ab 18).",
+  "No classes yet": "Noch keine Stunden",
+  "Free class": "Kostenlose Stunde",
+  Booked: "Gebucht",
+  "Class full": "Stunde ausgebucht",
+  "{left} of {seats} seats left": "Freie Plätze: {left} von {seats}",
+  "With {name}": "Mit {name}",
+  "This class was cancelled": "Diese Stunde wurde abgesagt",
+  Book: "Buchen",
+  "The link opens 15 minutes before the start":
+    "Der Link öffnet sich 15 Minuten vor Beginn",
+  "Cancel booking": "Buchung stornieren",
+  "The teacher runs this class on their own video call. MuW does not record it.":
+    "Die Stunde läuft im eigenen Videoanruf der Lehrkraft. MuW zeichnet sie nicht auf.",
+  "Your class": "Deine Stunde",
+  // src/yoga/courses.ts, courseText.ts, CoursesPage.tsx, CoursePage.tsx (TASK-531 part C:
+  // the user's «Sì, approvo» of 2026-12-04 to out/yoga-corsi/TESTI-C.md)
+  "Yoga for beginners": "Yoga für Anfänger",
+  "Sun salutation": "Sonnengruß",
+  "Front splits": "Frontaler Spagat",
+  "Open hips": "Offene Hüften",
+  "Healthy back": "Gesunder Rücken",
+  "Desk posture": "Haltung am Schreibtisch",
+  "Mobility for runners": "Mobilität für Läufer",
+  "Better sleep": "Besser schlafen",
+  "The basic poses, one small step a day. No experience needed.":
+    "Die Grundhaltungen, jeden Tag ein kleiner Schritt. Keine Erfahrung nötig.",
+  "The classic sequence, learned one piece at a time.":
+    "Die klassische Abfolge, Stück für Stück gelernt.",
+  "Five minutes a day for the back of the legs and the hips.":
+    "Fünf Minuten am Tag für die Beinrückseite und die Hüften.",
+  "The back of the legs first, then the front of the hips. Go only as far as feels good.":
+    "Erst die Beinrückseite, dann die Hüftvorderseite. Geh nur so weit, wie es sich gut anfühlt.",
+  "Three weeks of hip openers, from seated poses to Pigeon.":
+    "Drei Wochen Hüftöffner, vom Sitzen bis zur Taube.",
+  "Gentle moves and a little strength for the whole back.":
+    "Sanfte Bewegungen und etwas Kraft für den ganzen Rücken.",
+  "Five minutes for neck, shoulders and chest after hours at a desk.":
+    "Fünf Minuten für Nacken, Schultern und Brust nach Stunden am Schreibtisch.",
+  "Hips, legs and calves, on days with a run and days without.":
+    "Hüften, Beine und Waden, an Lauftagen und an Tagen ohne Lauf.",
+  "Slow poses, mostly lying down, for the evening before bed.":
+    "Langsame Haltungen, meist im Liegen, für den Abend vor dem Schlafen.",
+  "Breath and ground": "Atem und Boden",
+  "Standing strong": "Fest im Stand",
+  "Opening up": "Sich öffnen",
+  "All together": "Alles zusammen",
+  "Back of the legs": "Beinrückseite",
+  "Hips and spine": "Hüften und Wirbelsäule",
+  "Folding deeper": "Tiefer beugen",
+  Hamstrings: "Beinbeuger",
+  "Front of the hips": "Hüftvorderseite",
+  "Toward the floor": "Richtung Boden",
+  "Gentle opening": "Sanftes Öffnen",
+  "Going deeper": "Tiefer gehen",
+  "Longer holds": "Länger halten",
+  "Moving the spine": "Die Wirbelsäule bewegen",
+  "A stronger back": "Ein stärkerer Rücken",
+  "Twist and release": "Drehen und lösen",
+  "Neck and shoulders": "Nacken und Schultern",
+  "Chest and upper back": "Brust und oberer Rücken",
+  "Hips and calves": "Hüften und Waden",
+  "Legs and back": "Beine und Rücken",
+  "Slowing down": "Runterfahren",
+  "Long breaths": "Lange Atemzüge",
+  Course: "Kurs",
+  "Day {day} of {days}": "Tag {day} von {days}",
+  "All courses": "Alle Kurse",
+  "{days} days": "{days} Tage",
+  "{minutes} min a day": "{minutes} Min. am Tag",
+  "{done} of {days} days": "{done} von {days} Tagen",
+  "A missed day resets nothing": "Ein verpasster Tag setzt nichts zurück",
+  "Opens after the day before": "Öffnet nach dem Vortag",
+  "Start day {day}": "Tag {day} starten",
+  "Day {day}": "Tag {day}",
+  "Course done": "Kurs geschafft",
+  "Start again": "Neu beginnen",
+  // end of TASK-531 part C
+  // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
+  // approved 2026-12-04)
+  "Near {place}": "In der Nähe von {place}",
+  "No ski resort near {place}.": "Kein Skigebiet in der Nähe von {place}.",
+  // src/ski/ (TASK-549 part F2: one's own days at a resort, its next
+  // 7 days).
+  "Your days here": "Deine Tage hier",
+  "No days here yet: choose this resort at the end of a day.":
+    "Noch keine Tage hier: Wähle dieses Skigebiet am Ende eines Tages.",
+  "Pistes skied": "Gefahrene Pisten",
+  "Lifts taken": "Genutzte Lifte",
+  "{done} of {total}": "{done} von {total}",
+  "Still to ski": "Noch zu fahren",
+  "Next 7 days": "Nächste 7 Tage",
+
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "On the field": "Auf dem Platz",
+  "Five-a-side": "Kleinfeldfußball",
+  Basketball: "Basketball",
+  Tennis: "Tennis",
+  Padel: "Padel",
+  "Record your match": "Spiel aufzeichnen",
+  "Record your round": "Runde aufzeichnen",
+  // end of TASK-552 part B1
 };

@@ -377,7 +377,8 @@ def test_the_limits_of_the_fields(
 
 def test_sports_are_one_to_three_of_the_app_s(client: TestClient) -> None:
     ada = signed_up(client, "ada")
-    for sports in ([], ["hiking", "cycling", "gravel_biking", "walking"], ["golf"]):
+    # «golf» is a sport since TASK-552: a name no sport has in its place.
+    for sports in ([], ["hiking", "cycling", "gravel_biking", "walking"], ["curling"]):
         assert create(client, ada, sports=sports).status_code == 422, sports
     group = made(client, ada, sports=["alpinism"], access="invite")
     assert group["sports"] == ["alpinism"]

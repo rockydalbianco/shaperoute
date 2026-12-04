@@ -67,11 +67,9 @@ test("on glass, the light on top and the short shadow: never yellow", () => {
 const CHIPS = [
   "activities/ActivityCalendar.tsx",
   "air/FlightScreen.tsx",
-  "coach/CoachPage.tsx",
   "feed/PlanPostFlow.tsx",
   "feed/SleepPostPage.tsx",
   "feed/StyleLens.tsx",
-  "gym/ExerciseGuide.tsx",
   "gym/ExerciseHistoryPage.tsx",
   "gym/ExercisePicker.tsx",
   "gym/GuideHistoryLine.tsx",

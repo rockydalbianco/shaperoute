@@ -3,7 +3,7 @@ import type {
   GroupMessagesPage,
   MessageAttachment,
 } from "@shaperoute/shared-types";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import {
   AppState,
   FlatList,
@@ -61,6 +61,7 @@ import {
   afterGroupNews,
   afterGroupPage,
   type ChatHeld,
+  readWaitMs,
   showsSender,
 } from "./groupChatReading";
 import { GroupMessageSheet } from "./GroupMessageSheet";
@@ -71,6 +72,10 @@ const OLDER_WITHIN_SCREENS = 0.5;
 const PICTURE_SIDE = 36;
 /** The side of a member's picture above their messages. */
 const SENDER_SIDE = 24;
+/** At most one «read» to the API in this time (TASK-537, O14): a lively
+ * chat does not cost a request for every message that comes. */
+export const READ_EVERY_MS = 5_000;
+const NO_MESSAGES: GroupMessage[] = [];
 
 /** A photo chosen, until its message is sent. */
 type Draft = {
@@ -98,6 +103,7 @@ type Props = {
   rhythm?: Rhythm;
   pick?: typeof pickMessageFile;
   upload?: Upload;
+  readEveryMs?: number;
 };
 
 /**
@@ -120,6 +126,7 @@ export function GroupChat({
   rhythm = RHYTHM,
   pick = pickMessageFile,
   upload,
+  readEveryMs = READ_EVERY_MS,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { apiUrl, account } = useFollowsDoor();
@@ -140,6 +147,10 @@ export function GroupChat({
   const edge = useEdgeBack(onBack, sheet === null && viewing === null);
   // The newest message of another marked read: once each.
   const readUpTo = useRef<string | null>(null);
+  // When the last «read» went, and the one waiting for its turn.
+  const readSentAt = useRef<number | null>(null);
+  const readTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sendRead = useRef(() => {});
   // Changes made here (a message sent, one deleted): a reading asked before
   // the last of them is older than the screen, and is left.
   const changed = useRef(0);
@@ -148,6 +159,18 @@ export function GroupChat({
   const options = { fetchFn, key: apiKey };
   const { fastMs, slowMs, slowestMs, slowAfterMs, slowestAfterMs, pageEveryMs } =
     rhythm;
+
+  // A «read» waiting when the chat goes is sent then, not lost.
+  useEffect(
+    () => () => {
+      if (readTimer.current !== null) {
+        clearTimeout(readTimer.current);
+        readTimer.current = null;
+        sendRead.current();
+      }
+    },
+    [],
+  );
 
   const markRead = useCallback(
     (read: Pick<GroupMessagesPage, "messages">) => {
@@ -161,15 +184,31 @@ export function GroupChat({
         return;
       }
       readUpTo.current = theirs.id;
-      void readGroupChat(apiUrl, token, groupId, { fetchFn, key: apiKey }).then(
-        (outcome) => {
-          if (outcome.kind === "ok") {
-            recount();
-          }
-        },
-      );
+      sendRead.current = () => {
+        readSentAt.current = Date.now();
+        void readGroupChat(apiUrl, token, groupId, { fetchFn, key: apiKey }).then(
+          (outcome) => {
+            if (outcome.kind === "ok") {
+              recount();
+            }
+          },
+        );
+      };
+      if (readTimer.current !== null) {
+        // One waits already: it marks this one too.
+        return;
+      }
+      const wait = readWaitMs(readSentAt.current, Date.now(), readEveryMs);
+      if (wait === 0) {
+        sendRead.current();
+        return;
+      }
+      readTimer.current = setTimeout(() => {
+        readTimer.current = null;
+        sendRead.current();
+      }, wait);
     },
-    [apiKey, apiUrl, fetchFn, groupId, recount, token],
+    [apiKey, apiUrl, fetchFn, groupId, readEveryMs, recount, token],
   );
 
   useEffect(() => {
@@ -473,6 +512,32 @@ export function GroupChat({
     );
   }
 
+  // Stable while one writes: a letter typed draws no bubble again (O14).
+  const holdMessage = useCallback((message: GroupMessage) => setSheet(message), []);
+  const openMedia = useCallback(
+    (attachment: MessageAttachment) => setViewing(attachment),
+    [],
+  );
+  const messages = held?.messages ?? NO_MESSAGES;
+  const renderItem = useCallback(
+    ({ item, index }: { item: GroupMessage; index: number }) => {
+      const day = opensDay(messages, index);
+      return (
+        <Bubble
+          message={item}
+          day={day ? dayTitle(item.created_at, new Date()) : null}
+          sender={showsSender(messages, index, day)}
+          apiUrl={apiUrl}
+          token={token}
+          apiKey={apiKey}
+          onOpen={openMedia}
+          onHold={holdMessage}
+        />
+      );
+    },
+    [apiKey, apiUrl, holdMessage, messages, openMedia, token],
+  );
+
   const padding = { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom };
   const group = held?.group ?? null;
   return (
@@ -535,32 +600,7 @@ export function GroupChat({
                 inverted
                 onEndReached={loadOlder}
                 onEndReachedThreshold={OLDER_WITHIN_SCREENS}
-                renderItem={({ item, index }) => {
-                  const day = opensDay(shown.messages, index);
-                  return (
-                    <Bubble
-                      message={item}
-                      day={day ? dayTitle(item.created_at, new Date()) : null}
-                      sender={showsSender(shown.messages, index, day)}
-                      media={
-                        item.attachment && token !== null && apiUrl !== null ? (
-                          <MessageMedia
-                            attachment={item.attachment}
-                            apiUrl={apiUrl}
-                            token={token}
-                            apiKey={apiKey}
-                          />
-                        ) : null
-                      }
-                      onOpen={
-                        item.attachment && item.attachment.media_id !== null
-                          ? () => setViewing(item.attachment)
-                          : null
-                      }
-                      onLongPress={() => setSheet(item)}
-                    />
-                  );
-                }}
+                renderItem={renderItem}
                 ListFooterComponent={
                   shown.next === null ? null : loadingOlder ? (
                     <Text style={styles.note}>{t("Loading…")}</Text>
@@ -660,25 +700,46 @@ export function GroupChat({
   );
 }
 
-function Bubble({
+/** One message (TASK-537: `memo`, its props kept the same while nothing
+ * about it changes, so a letter typed or a message come draws only what
+ * changed). */
+const Bubble = memo(function Bubble({
   message,
   day,
   sender,
-  media,
+  apiUrl,
+  token,
+  apiKey,
   onOpen,
-  onLongPress,
+  onHold,
 }: {
   message: GroupMessage;
   /** The title of the day this message opens; null inside a day. */
   day: string | null;
   /** The name and picture of who wrote go above it. */
   sender: boolean;
-  /** Its photo, above its text. */
-  media: ReactNode;
-  /** A photo: opened on the whole screen. */
-  onOpen: (() => void) | null;
-  onLongPress: () => void;
+  /** Where its photo is read, above its text. */
+  apiUrl: string | null;
+  token: string | null;
+  apiKey: string | null | undefined;
+  /** A photo touched: opened on the whole screen. */
+  onOpen: (attachment: MessageAttachment) => void;
+  /** Touched long: the sheet to delete or report it. */
+  onHold: (message: GroupMessage) => void;
 }) {
+  const { attachment } = message;
+  const media =
+    attachment && token !== null && apiUrl !== null ? (
+      <MessageMedia
+        attachment={attachment}
+        apiUrl={apiUrl}
+        token={token}
+        apiKey={apiKey}
+      />
+    ) : null;
+  const open =
+    attachment && attachment.media_id !== null ? () => onOpen(attachment) : null;
+  const hold = () => onHold(message);
   const words = [
     message.attachment ? attachmentLabel(message.attachment) : "",
     message.text,
@@ -714,9 +775,9 @@ function Bubble({
           message.mine ? styles.mine : styles.theirs,
           pressed && styles.pressed,
         ]}
-        onPress={onOpen ?? undefined}
-        onLongPress={onLongPress}
-        accessibilityRole={onOpen === null ? "text" : "button"}
+        onPress={open ?? undefined}
+        onLongPress={hold}
+        accessibilityRole={open === null ? "text" : "button"}
         accessibilityLabel={time === "" ? said : `${said}, ${time}`}
         accessibilityHint={
           message.mine
@@ -724,7 +785,7 @@ function Bubble({
             : t("Touch and hold to report it")
         }
         accessibilityActions={[{ name: "longpress" }]}
-        onAccessibilityAction={onLongPress}
+        onAccessibilityAction={hold}
       >
         {message.mine && media ? <View style={styles.mineMedia}>{media}</View> : media}
         {message.text !== "" && (
@@ -738,7 +799,7 @@ function Bubble({
       </Pressable>
     </View>
   );
-}
+});
 
 // As a conversation of two (ConversationScreen.tsx).
 const styles = StyleSheet.create({

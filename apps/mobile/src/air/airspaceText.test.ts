@@ -3,7 +3,7 @@
  * them, and the approved warning line, «inside» or how far.
  */
 import { nearAirspaces } from "./airspaceNear";
-import { limitLabel, nearLine } from "./airspaceText";
+import { acrossText, limitLabel, nearLine } from "./airspaceText";
 import type { Airspace } from "./openair";
 
 const BOX: Airspace = {
@@ -33,4 +33,19 @@ it("says the warning: name, class, inside or how far, the floor", () => {
   expect(nearLine(inside, "km", "m")).toBe("TEST BOX (R) · inside · floor 1000 m");
   const south = nearAirspaces([BOX], [44.993, 10.015], 1500, null)[0];
   expect(nearLine(south, "km", "m")).toBe("TEST BOX (R) · 778 m · floor 1000 m");
+});
+
+it("within the outline, under the floor or over the ceiling by so much (TASK-542)", () => {
+  const here: [number, number] = [45.01, 10.015];
+  const under = nearAirspaces([BOX], here, 700, null)[0];
+  expect(acrossText(under, "km", "m")).toBe("below · 300 m");
+  expect(acrossText(under, "km", "ft")).toBe("below · 984 ft");
+  expect(nearLine(under, "km", "m")).toBe(
+    "TEST BOX (R) · below · 300 m · floor 1000 m",
+  );
+  const over = nearAirspaces([BOX], here, 3100, null)[0];
+  expect(acrossText(over, "km", "m")).toMatch(/^above · \d+ m$/);
+  // The height not known: the outline is all it can say.
+  const unknown = nearAirspaces([BOX], here, null, null)[0];
+  expect(acrossText(unknown, "km", "m")).toBe("inside");
 });

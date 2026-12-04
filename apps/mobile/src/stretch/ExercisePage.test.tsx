@@ -8,6 +8,11 @@ import { BREATH_S, ExercisePage, TRY_MINUTES, tryOf } from "./ExercisePage";
 import type { Exercise } from "./exercises";
 import { TICK_MS } from "./StretchScreen";
 
+// The pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("expo-keep-awake", () => ({
   activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
   deactivateKeepAwake: jest.fn(() => Promise.resolve()),
@@ -53,11 +58,11 @@ describe("an exercise's page", () => {
     expect(screen.getByLabelText("Hold: 30 s")).toBeOnTheScreen();
     expect(screen.getByLabelText("Sides: Both")).toBeOnTheScreen();
     expect(screen.getByLabelText("Position: Floor")).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "How to" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "HOW TO" })).toBeOnTheScreen();
     expect(
       screen.getByText("Kneel on one knee. Push your hips forward, chest up."),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("header", { name: "Good for" })).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "GOOD FOR" })).toBeOnTheScreen();
     const good = screen.getByTestId("stretch-good-for");
     expect(good).toHaveTextContent(/Hips & pelvis/);
     expect(good).toHaveTextContent(/After sitting/);

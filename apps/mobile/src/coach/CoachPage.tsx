@@ -1,22 +1,14 @@
 import type { ReactElement } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { color, font, space } from "../theme/tokens";
 import { WeekBody } from "../trainingmode/WeekBodyCard";
+import { BackButton } from "../ui/BackButton";
 import { EmptyState } from "../ui/EmptyState";
-import { glassRaise } from "../ui/glassRaise";
 import { HEART } from "../ui/outlines";
-import { useGlassMode } from "../ui/useGlassMode";
 import type { CoachFetchers } from "./coachData";
 import type { Tip } from "./rules";
 import { TipCard } from "./TipCard";
@@ -44,7 +36,6 @@ export function CoachPage({ onBack, fetchersOf, fetchFn }: Props) {
   const language = useLanguage();
   const coach = useCoach(fetchersOf, fetchFn);
   // The chip stands out of the glass (TASK-469 A7c).
-  const chipRaise = glassRaise(useGlassMode());
   const { state } = coach;
   const empty = state.kind === "ready" && state.empty;
   // Read from the four weeks: above the tips. Nothing read: where it was.
@@ -56,15 +47,7 @@ export function CoachPage({ onBack, fetchersOf, fetchFn }: Props) {
       testID="coach-page"
     >
       <View style={styles.top}>
-        <Pressable
-          style={[gymStyles.chip, chipRaise]}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="coach-back"
-        >
-          <Text style={gymStyles.chipText}>‹</Text>
-        </Pressable>
+        <BackButton onPress={onBack} testID="coach-back" />
         <View style={styles.titles}>
           <Text style={gymStyles.title} accessibilityRole="header">
             {t("Coach")}

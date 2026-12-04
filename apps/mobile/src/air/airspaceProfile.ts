@@ -1,9 +1,9 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
 import type { Track } from "../navigation/trackRecorder";
-import { boxOf, inBox } from "./airspaceLog";
+import { type Box, boxOf, inBox } from "./airspaceLog";
 import { DANGER_CLASSES, heightOf, withinOutline } from "./airspaceNear";
-import { CHART_BARS, CHART_SPAN_MS } from "./instrument";
+import { CHART_BARS, CHART_SPAN_MS, firstAfter } from "./instrument";
 import type { Airspace } from "./openair";
 
 /**
@@ -39,8 +39,10 @@ export function placeSeries(
   const from = nowMs - spanMs;
   const slice = spanMs / bars;
   const fixes = track.fixes;
-  let i = 0;
-  let known: LatLon | null = null;
+  // From the end (TASK-534 part C): the last ten minutes, and the place
+  // before them.
+  let i = firstAfter(fixes, from);
+  let known: LatLon | null = i > 0 ? fixes[i - 1].point : null;
   for (let bar = 0; bar < bars; bar += 1) {
     const end = from + slice * (bar + 1);
     while (i < fixes.length && fixes[i].timeMs <= end) {
@@ -52,9 +54,22 @@ export function placeSeries(
   return out;
 }
 
+/** The bounds of each volume, worked out once for the file (TASK-534
+ * part C): the file stays the same for the whole flight. */
+const boxes = new WeakMap<Airspace, Box>();
+
+function boxOfAirspace(airspace: Airspace): Box {
+  let box = boxes.get(airspace);
+  if (box === undefined) {
+    box = boxOf(airspace.points);
+    boxes.set(airspace, box);
+  }
+  return box;
+}
+
 /** The bands for each place: the volumes whose outline holds it. Only
  * the volumes whose bounds meet the places' are looked at: a country's
- * file is hundreds of volumes, and this runs once a second. */
+ * file is hundreds of volumes, and this runs at every fix. */
 export function profileBands(
   places: readonly (LatLon | null)[],
   airspaces: readonly Airspace[],
@@ -66,7 +81,7 @@ export function profileBands(
   }
   const span = boxOf(known);
   const near = airspaces
-    .map((airspace) => ({ airspace, box: boxOf(airspace.points) }))
+    .map((airspace) => ({ airspace, box: boxOfAirspace(airspace) }))
     .filter(
       ({ box }) =>
         box.south <= span.north &&

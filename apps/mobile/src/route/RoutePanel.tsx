@@ -4,7 +4,6 @@ import {
   type LetterStyle,
   type RouteResult,
   type Shape,
-  SHAPES,
 } from "@shaperoute/shared-types";
 import type { Signal } from "@shaperoute/shared-types/src/signals";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -46,6 +45,7 @@ import { useReduceMotion } from "../ui/useReduceMotion";
 import {
   betterDistanceM,
   betterDistanceText,
+  isAnchored,
   type Left,
   tryText,
 } from "./betterDistance";
@@ -70,6 +70,7 @@ import { type ChoiceKind, problemText } from "./problems";
 import { OtherShapeField } from "./OtherShapeField";
 import { RouteTiles } from "./RouteTiles";
 import { type Pace, runTimeText } from "./runTime";
+import { PROPOSED_SHAPES } from "./proposedShapes";
 import { ShapeGrid } from "./ShapeGrid";
 import { ShapePreview } from "./ShapePreview";
 import { shapeList, shapeName } from "./shapeWords";
@@ -701,17 +702,15 @@ export function RouteOutcome({
             <SwimResult result={view.result} onLaps={onSwimLaps} />
           )}
           <RouteTiles choices={choices} chosen={chosen} onChoose={onChoose} />
-          {/* A drawing made by hand left where it was drawn (TASK-347 part
-              C3b, ADR-0300): the score it had under the map while drawn
+          {/* A figure left where it was put on the map (TASK-347 parts C3b
+              and D, ADR-0300): the score it had under the map while drawn
               becomes the engine's, of the route on screen. With tiles, each
               says its own. */}
-          {isImageRequest(view.request) &&
-            view.request.placement === "anchored" &&
-            choices.length < 2 && (
-              <AnchoredScore
-                percent={Math.round((choices[chosen] ?? view.result).similarity * 100)}
-              />
-            )}
+          {isAnchored(view.request) && choices.length < 2 && (
+            <AnchoredScore
+              percent={Math.round((choices[chosen] ?? view.result).similarity * 100)}
+            />
+          )}
           {/* The first route is on screen, the others are coming (TASK-435):
               said, so that tiles appearing later are no surprise. */}
           {view.more === true && (
@@ -795,16 +794,22 @@ export function RouteOutcome({
             asked={view.request.distance_m}
             units={units}
             onRetry={onRetry}
-            onTryDistance={(distanceM) => {
-              onSignal({
-                kind: "hint_taken",
-                ...drawnOf(view.request),
-                hint: "try_distance",
-                distance_m: view.request.distance_m,
-                to_m: distanceM,
-              });
-              onTryDistance(distanceM);
-            }}
+            // Never «Try» a figure anchored where it is (TASK-347 part D):
+            // it would rescale it on the map.
+            onTryDistance={
+              isAnchored(view.request)
+                ? undefined
+                : (distanceM) => {
+                    onSignal({
+                      kind: "hint_taken",
+                      ...drawnOf(view.request),
+                      hint: "try_distance",
+                      distance_m: view.request.distance_m,
+                      to_m: distanceM,
+                    });
+                    onTryDistance(distanceM);
+                  }
+            }
             onPickShape={(shape) => {
               onSignal({
                 kind: "hint_taken",
@@ -1148,7 +1153,7 @@ function Problem({
  * sport's own when it has them (TASK-414). */
 function ShapeChoices({
   onPick,
-  shapes = SHAPES,
+  shapes = PROPOSED_SHAPES,
 }: {
   onPick: (shape: Shape) => void;
   shapes?: readonly Shape[];

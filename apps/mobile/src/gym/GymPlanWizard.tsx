@@ -30,6 +30,9 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
+import { CloseButton } from "../ui/CloseButton";
+import { SectionHeader } from "../ui/SectionHeader";
 import {
   BODYWEIGHT_GOALS,
   EQUIPMENT_OPTIONS,
@@ -889,17 +892,11 @@ export function GymPlanWizard({
   return (
     <View style={styles.wizard} testID="plan-wizard">
       <View style={styles.top}>
-        <Pressable
-          style={({ pressed }) => [styles.round, pressed && styles.pressed]}
-          onPress={back}
-          accessibilityRole="button"
-          accessibilityLabel={index === 0 && week === null ? t("Close") : t("Back")}
-          testID="wizard-back"
-        >
-          <Text style={styles.roundText}>
-            {index === 0 && week === null ? "✕" : "‹"}
-          </Text>
-        </Pressable>
+        {index === 0 && week === null ? (
+          <CloseButton onPress={back} testID="wizard-back" />
+        ) : (
+          <BackButton onPress={back} testID="wizard-back" />
+        )}
         <Text style={styles.stepLabel}>
           {(step === "door"
             ? t("New plan")
@@ -1034,7 +1031,7 @@ export function GymPlanWizard({
         })}
         {sports.includes("body") && (
           <>
-            <Text style={styles.label}>{t("What do you have?").toUpperCase()}</Text>
+            <SectionHeader title={t("What do you have?").toUpperCase()} />
             <View style={styles.counts}>
               {EQUIPMENT_OPTIONS.map((one) => {
                 const on = one.equipment === equipment;
@@ -1117,9 +1114,12 @@ export function GymPlanWizard({
     const current = daysOf(sport).length;
     return (
       <View key={sport}>
-        <Text style={styles.label}>
-          {(withDoor || !run ? sportLabel(sport) : t("And running?")).toUpperCase()}
-        </Text>
+        <SectionHeader
+          title={(withDoor || !run
+            ? sportLabel(sport)
+            : t("And running?")
+          ).toUpperCase()}
+        />
         <View style={styles.counts}>
           {choices.map((count) => {
             const on = current === count;
@@ -1207,7 +1207,7 @@ export function GymPlanWizard({
         {withDoor
           ? sports.filter(isEndurance).map(countRow)
           : roundOfDays().includes("run") && countRow("run")}
-        <Text style={styles.label}>{t("Your week").toUpperCase()}</Text>
+        <SectionHeader title={t("Your week").toUpperCase()} />
         <View style={styles.weekDays}>
           {WEEK_DAYS.map((day, i) => {
             const number = i + 1;
@@ -1272,9 +1272,7 @@ export function GymPlanWizard({
         </Text>
         {sessions.length > 0 && !scratch && (
           <View style={styles.card}>
-            <Text style={[styles.label, styles.cardLabel]}>
-              {t("How the work is split").toUpperCase()}
-            </Text>
+            <SectionHeader title={t("How the work is split").toUpperCase()} />
             {sessions.map((session) => (
               <View key={session.day} style={styles.splitRow}>
                 {mark(sessions, session)}
@@ -1586,7 +1584,7 @@ export function GymPlanWizard({
         })}
         {counted && (
           <View style={styles.cycle}>
-            <Text style={styles.label}>{t("Weeks").toUpperCase()}</Text>
+            <SectionHeader title={t("Weeks").toUpperCase()} />
             <View style={styles.counts}>
               {CYCLE_WEEKS.map((count) => {
                 const on = count === length;
@@ -1702,7 +1700,7 @@ export function GymPlanWizard({
     return (
       <>
         {heading(t("All set"))}
-        <Text style={styles.label}>{t("Name").toUpperCase()}</Text>
+        <SectionHeader title={t("Name").toUpperCase()} />
         <TextInput
           style={styles.input}
           value={name}
@@ -1713,7 +1711,7 @@ export function GymPlanWizard({
           accessibilityLabel={t("Plan name")}
           testID="plan-name"
         />
-        <Text style={styles.label}>{t("It starts").toUpperCase()}</Text>
+        <SectionHeader title={t("It starts").toUpperCase()} />
         <View style={styles.counts}>
           {choices.map((one) => {
             const on = one.iso === startsOn;
@@ -1819,10 +1817,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: MIN_TAP_SIZE / 2,
   },
-  roundText: {
-    color: color.text,
-    fontSize: fontSize.heading,
-  },
   stepLabel: {
     ...font.label,
     color: color.textMuted,
@@ -1850,11 +1844,8 @@ const styles = StyleSheet.create({
     marginBottom: space.xs,
   },
   title: {
+    ...font.title,
     color: color.text,
-    fontSize: 28,
-    lineHeight: 33,
-    fontWeight: fontWeight.bold,
-    letterSpacing: -0.5,
   },
   lead: {
     ...font.body,
@@ -1938,11 +1929,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: fontWeight.semibold,
   },
-  label: {
-    ...font.label,
-    color: color.textMuted,
-    marginTop: space.xs,
-  },
   weekDays: {
     flexDirection: "row",
     gap: 6,
@@ -2004,9 +1990,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.border,
     backgroundColor: color.surface,
-  },
-  cardLabel: {
-    marginTop: 0,
   },
   splitRow: {
     flexDirection: "row",

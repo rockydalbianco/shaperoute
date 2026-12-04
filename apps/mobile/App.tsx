@@ -231,6 +231,8 @@ import { TrainingTabIcon } from "./src/trainingmode/TrainingTabIcon";
 import { TrainingTodayPage } from "./src/trainingmode/TrainingTodayPage";
 import { TrainingWorkoutsPage } from "./src/trainingmode/TrainingWorkoutsPage";
 import { NutritionPage } from "./src/nutrition/NutritionPage";
+import { NutritionWindow } from "./src/nutrition/NutritionWindow";
+import { nutritionShown, useAskedNutrition } from "./src/nutrition/nutritionDoor";
 import {
   barPagesOf,
   modeOf,
@@ -240,6 +242,9 @@ import {
 } from "./src/trainingmode/trainingMode";
 import { useDrawDistance } from "./src/units/useDrawDistance";
 import { useUnits } from "./src/units/useUnits";
+import { YogaPractice } from "./src/yoga/YogaPractice";
+import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
+import { YogaToday } from "./src/yoga/YogaToday";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -276,7 +281,9 @@ type Screen =
   | "trainingWorkouts"
   | "trainingFood"
   // The page of the «Outings» mode (TASK-526, ADR-0421).
-  | "outings";
+  | "outings"
+  // The page of the Yoga mode (TASK-531 part B3, ADR-0426): «Practice».
+  | "yogaPractice";
 
 /** The screens that are pages of the tab bar, in the order of their tabs
  * (TASK-367, ADR-0311): «Feed», «Draw», «Messages», «Explore», «Profile».
@@ -1569,6 +1576,21 @@ function MuW() {
       latestPage.current.showPage("messages");
     }
   });
+  // «Nutrition» asked for by the push «Your food list is ready.» (TASK-489
+  // part M3c): the «Food» tab where the bar has it (the training mode),
+  // else the page in its window over the app, as the sport tile and the
+  // profile open it. Only with an account and while a page is on screen:
+  // until then the request waits in its door, never over a run. The window
+  // is the request itself: closed, it is no longer wanted.
+  const nutritionAsked = useAskedNutrition() !== null && signedIn && onPage;
+  const foodTab = pages.includes("trainingFood");
+  const nutritionWindow = nutritionAsked && !foodTab;
+  useEffect(() => {
+    if (nutritionAsked && foodTab) {
+      latestPage.current.showPage("trainingFood");
+      nutritionShown();
+    }
+  }, [nutritionAsked, foodTab]);
   const messages = useMessagesDoor();
   const messagesWaiting =
     messages.unread === null ? 0 : messages.unread.unread + messages.unread.requests;
@@ -2458,6 +2480,30 @@ function MuW() {
                         render: () => <OutingsPage activity={outingsActivity} />,
                       },
                     },
+              // The Yoga mode's own pages (TASK-531 part B3, ADR-0426): only
+              // while YOGA_ON puts the sport in it.
+              yoga:
+                mode !== "yoga"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <YogaTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => <YogaToday />,
+                      },
+                      yogaPractice: {
+                        title: t("Practice"),
+                        label: t("Practice"),
+                        face: (selected) => (
+                          <YogaTabIcon name="practice" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <YogaPractice />,
+                      },
+                    },
             },
           )}
         />
@@ -2499,6 +2545,9 @@ function MuW() {
       {/* A stretching session of the sport «Stretching» (TASK-475 part B). */}
       <StretchSessionHost />
       <PoolSwimHost />
+      {/* «Nutrition» opened by its push where the bar has no «Food» tab
+          (TASK-489 part M3c). */}
+      <NutritionWindow open={nutritionWindow} onClose={nutritionShown} />
     </View>
   );
 }

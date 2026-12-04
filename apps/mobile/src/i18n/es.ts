@@ -4617,4 +4617,13 @@ export const ES: Table = {
   "{done} of {total}": "{done} de {total}",
   "Still to ski": "Por esquiar",
   "Next 7 days": "Próximos 7 días",
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Pistas y remontes",
+  "Skied@@pistes": "Ya esquiadas",
+  "Not yet": "Todavía no",
+  "Map of the resort's pistes and lifts": "Mapa de pistas y remontes de la estación",
+  "Season leaderboard": "Clasificación de la temporada",
+  "You and whom you follow, on published days.":
+    "Tú y quienes sigues, en los días publicados.",
 };

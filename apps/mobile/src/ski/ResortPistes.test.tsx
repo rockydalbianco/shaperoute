@@ -2,6 +2,7 @@ import lines from "@shaperoute/shared-types/fixtures/ski-resort-lines.json";
 import type { SkiResortLine, SkiResortLines } from "@shaperoute/shared-types";
 import { act, render, screen } from "@testing-library/react-native";
 
+import { translate } from "../i18n/translate";
 import { MAPLIBRE_JS_URL } from "../map/mapPage";
 import { ATTRIBUTION } from "../skimode/SeasonMap";
 import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
@@ -89,4 +90,10 @@ test("a resort whose map MuW does not know, no line, no answer: nothing", async 
   expect(screen.queryByTestId("resort-pistes")).toBeNull();
   await shown(null);
   expect(screen.queryByTestId("resort-pistes")).toBeNull();
+});
+
+test("«Skied» of the legend is not «Skied» of the end of a day", () => {
+  expect(translate("it", "Skied@@pistes")).toBe("Già fatte");
+  expect(translate("it", "Skied")).toBe("Sciati");
+  expect(translate("fr", "Skied@@pistes")).toBe("Déjà skiées");
 });

@@ -218,7 +218,7 @@ export function ResortPistes({ resortId }: Props) {
       <View style={styles.legend} importantForAccessibility="no-hide-descendants">
         <View style={styles.key}>
           <View style={[styles.swatch, styles.done]} />
-          <Text style={styles.keyText}>{t("Skied")}</Text>
+          <Text style={styles.keyText}>{t("Skied@@pistes")}</Text>
         </View>
         <View style={styles.key}>
           <View style={[styles.swatch, styles.notYet]} />

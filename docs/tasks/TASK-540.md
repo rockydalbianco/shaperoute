@@ -278,3 +278,9 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   dell'attrezzatura sono nomi di marca. E1 aspetta il turno sugli i18n da
   fork 4 (dopo 549 F3/G); la doppia attribuzione va confermata con una foto
   dal simulatore (turno da chiedere).
+- 2026-12-04 — fork 4: lista di E1 approvata. Si parte da `main` dopo il
+  merge di #1945 (GearEditor, NutritionWelcome), col turno sugli i18n
+  quando entrano #1940 (549 F3) e #1942 (531 C2); StretchScreen è anche
+  di 531 D, chi arriva secondo unisce `main`. La doppia attribuzione non si
+  vede dal codice: con E1 un turno al simulatore per la foto, poi
+  `map/mapPage.ts` o `route/RoutePanel.tsx` a fork 4.

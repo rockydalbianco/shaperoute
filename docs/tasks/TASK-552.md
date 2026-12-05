@@ -499,24 +499,24 @@ PR, ognuna con la sua lista al Coordinatore.
 
 **B5b — l'app, il campo da OSM**:
 
-- [ ] A fine partita, con la traccia GPS, la scheda «Where you played»: il
+- [x] A fine partita, con la traccia GPS, la scheda «Where you played»: il
       campo con le sue linee (metà campo, cerchio, aree), il lato lungo in
       orizzontale, e sopra la griglia di calore (12 × 8 zone, più colore
       dove si è stati più tempo). Contano solo i punti dei due tempi,
       pesati col tempo; zone, non passi.
-- [ ] Il campo scelto è quello di OSM che contiene più tempo della
+- [x] Il campo scelto è quello di OSM che contiene più tempo della
       partita; sotto metà del tempo dentro, nessun campo (la B5c).
-- [ ] Il campo va al server con la partita (`pitch`, `osm`).
-- [ ] Test deterministici della geometria (rettangolo, verso, griglia) e
+- [x] Il campo va al server con la partita (`pitch`, `osm`).
+- [x] Test deterministici della geometria (rettangolo, verso, griglia) e
       della scheda. Testo «Where you played» dell'allegato A; tedesco,
       spagnolo e francese col sì dell'utente.
 
 **B5c — l'app, due tocchi** quando OSM non ha il campo:
 
-- [ ] La mappa con la traccia; due tocchi su due angoli opposti; il verso
+- [x] La mappa con la traccia; due tocchi su due angoli opposti; il verso
       del campo lo dà la direzione in cui la traccia si allunga di più
       (due angoli opposti da soli non bastano a dire un rettangolo).
-- [ ] Il campo toccato va al server (`pitch`, `taps`) e la scheda è quella
+- [x] Il campo toccato va al server (`pitch`, `taps`) e la scheda è quella
       della B5b. Testo «Tap two opposite corners of the pitch»; tedesco,
       spagnolo e francese col sì dell'utente.
 
@@ -528,6 +528,22 @@ confrontano la richiesta con quel file): `match-pitch.json`,
 `/app/data/cache/pitches/`, pochi kB per cella. Sul server con un passo
 dopo il 41 (`0105` e riavvio).
 
+**Esito della B5b** (2026-12-05): PR #2033, merge 41e2fa4f. Righe
+del campo e griglia 12 × 8 con sole View (nessuna mappa); il campo è
+sempre disegnato col verso giusto, mai specchiato. Il punto chiesto a
+`/pitches` è la mediana dei punti GPS. Senza account o con la modalità spenta
+(`MATCHES_ON`) `/pitches` non viene mai chiesto. Foto dal simulatore
+con dati di esempio, approvate dall'utente.
+
+**Esito della B5c** (2026-12-05): PR #2053 «pronta» 5b475c7e. File di
+geometria `match/cornerTaps.ts` invece di `pitchCorners.ts`: su macOS si
+scontrava con `PitchCorners.tsx` (nomi senza maiuscole). Mappa MapLibre
+in una WebView come quella dei decolli, che non ruota; traccia di al
+massimo 1500 punti. La scheda appare anche quando `/pitches` non
+risponde. Dopo il secondo tocco la mappa di calore prende subito il
+posto della mappa. Tedesco, spagnolo e francese approvati
+dall'utente; foto dal simulatore approvate insieme a quella della B5b.
+
 **Bozza della riga privacy** (per la PR privacy dell'accensione di B; la
 decide l'utente, la porta il Coordinatore): «Quando registri una partita
 di calcio o calcetto all'aperto, a fine partita il nostro server chiede a
@@ -535,7 +551,10 @@ OpenStreetMap (Overpass) i campi da calcio nella zona di circa un
 chilometro dove hai giocato, per disegnare la tua mappa di calore. A
 OpenStreetMap arriva solo il riquadro della zona, mai chi sei o il punto
 esatto; la risposta resta sul nostro server 30 giorni ed è la stessa per
-chiunque giochi lì.»
+chiunque giochi lì. Se OpenStreetMap non ha il tuo campo, puoi
+toccarne due angoli sulla mappa: il campo che ne esce (i suoi quattro
+angoli), come quello trovato su OpenStreetMap, resta salvato con la
+partita nel tuo account e se ne va quando cancelli la partita.»
 
 La mappa di calore nella pagina dell'attività di una partita (dal campo
 salvato) è una parte a sé dopo la B5c, con la sua lista.

@@ -158,14 +158,64 @@ L'inglese è il testo dell'app.
 Tedesco, spagnolo e francese sono scritti da MuW come per la parte L di
 TASK-489; l'utente ha visto l'italiano.
 
+### Testi della creazione guidata (parte B), approvati dall'utente il 2026-12-05
+
+Mostrati in italiano, in una tabella sola; risposta «Sì, approvo».
+L'inglese è il testo dell'app. La creazione ha quattro passi: **Il piatto
+→ Foto → Ingredienti → Come si fa**; in alto «La tua ricetta · Passo 1 di
+4», in basso «Indietro» / «Avanti», all'ultimo «Salva».
+
+| Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|
+| Titolo della creazione | Your recipe | La tua ricetta | Dein Rezept | Tu receta | Ta recette |
+| Sotto il titolo | Saved on this phone as you write. | Si salva su questo telefono mentre scrivi. | Wird beim Schreiben auf diesem Telefon gespeichert. | Se guarda en este teléfono mientras escribes. | Elle s'enregistre sur ce téléphone pendant que tu écris. |
+| Passo 1, titolo | The dish | Il piatto | Das Gericht | El plato | Le plat |
+| Passo 1, esempio nel campo «Nome» | E.g. Grandma's lasagne | Es. Le lasagne della nonna | Z. B. Omas Lasagne | Ej. La lasaña de la abuela | Ex. Les lasagnes de grand-mère |
+| Passo 1, etichetta | Category | Categoria | Kategorie | Categoría | Catégorie |
+| Passo 1, etichetta | Preparation, in minutes (optional) | Preparazione, in minuti (facoltativo) | Vorbereitung, in Minuten (optional) | Preparación, en minutos (opcional) | Préparation, en minutes (facultatif) |
+| Passo 1, etichetta | Cooking, in minutes (optional) | Cottura, in minuti (facoltativo) | Garzeit, in Minuten (optional) | Cocción, en minutos (opcional) | Cuisson, en minutes (facultatif) |
+| Passo 2, riga | From 1 to 4 photos. The first is the cover. | Da 1 a 4 foto. La prima è la copertina. | 1 bis 4 Fotos. Das erste ist das Titelbild. | De 1 a 4 fotos. La primera es la portada. | De 1 à 4 photos. La première est la couverture. |
+| Passo 2, riga | You need at least one photo to publish the recipe. | Per pubblicare la ricetta serve almeno una foto. | Zum Veröffentlichen des Rezepts brauchst du mindestens ein Foto. | Para publicar la receta hace falta al menos una foto. | Pour publier la recette, il faut au moins une photo. |
+| Passo 2, sulla prima foto | Cover | Copertina | Titelbild | Portada | Couverture |
+| Passo 2, sulle altre foto | Use as cover | Usa come copertina | Als Titelbild verwenden | Usar como portada | Utiliser comme couverture |
+| Passo 3, riga | Search each ingredient in the list and type its grams, for all the servings. | Cerca ogni ingrediente nell'elenco e scrivi i grammi, per tutte le porzioni. | Suche jede Zutat in der Liste und gib die Gramm an, für alle Portionen. | Busca cada ingrediente en la lista y escribe los gramos, para todas las raciones. | Cherche chaque ingrédient dans la liste et écris les grammes, pour toutes les portions. |
+| Passo 3, tasto | Can't find it? Type it by hand | Non lo trovi? Scrivilo a mano | Nicht gefunden? Schreib sie von Hand | ¿No lo encuentras? Escríbelo a mano | Tu ne le trouves pas ? Écris-le à la main |
+| Passo 3, campo della riga a mano | Ingredient typed by hand | Ingrediente scritto a mano | Von Hand geschriebene Zutat | Ingrediente escrito a mano | Ingrédient écrit à la main |
+| Passo 3, esempio nel campo | E.g. a pinch of salt | Es. un pizzico di sale | Z. B. eine Prise Salz | Ej. una pizca de sal | Ex. une pincée de sel |
+| Passo 3, sotto i numeri (se c'è un ingrediente non contato) | Calories count only the ingredients from the list. | Le calorie contano solo gli ingredienti dell'elenco. | Die Kalorien zählen nur die Zutaten aus der Liste. | Las calorías solo cuentan los ingredientes de la lista. | Les calories ne comptent que les ingrédients de la liste. |
+| Passo 4, riga | One action per step, in the order you do them. | Un'azione per passo, nell'ordine in cui le fai. | Eine Handlung pro Schritt, in der Reihenfolge, in der du sie machst. | Una acción por paso, en el orden en que las haces. | Une action par étape, dans l'ordre où tu les fais. |
+| Passo 4, etichetta | Step {step} | Passo {step} | Schritt {step} | Paso {step} | Étape {step} |
+| Passo 4, esempio nel campo | Write what to do | Scrivi cosa fare | Schreib, was zu tun ist | Escribe qué hacer | Écris quoi faire |
+| Passo 4, tasto | Add a step | Aggiungi un passo | Schritt hinzufügen | Añadir un paso | Ajouter une étape |
+| «Salva» con campi mancanti | Before you save: | Prima di salvare: | Vor dem Speichern: | Antes de guardar: | Avant d'enregistrer : |
+| — manca il nome | Write the name. | Scrivi il nome. | Schreib den Namen. | Escribe el nombre. | Écris le nom. |
+| — manca la categoria | Choose the category. | Scegli la categoria. | Wähle die Kategorie. | Elige la categoría. | Choisis la catégorie. |
+| — nessun ingrediente | Add at least one ingredient. | Aggiungi almeno un ingrediente. | Füge mindestens eine Zutat hinzu. | Añade al menos un ingrediente. | Ajoute au moins un ingrédient. |
+| — nessun passo | Write at least one step. | Scrivi almeno un passo. | Schreib mindestens einen Schritt. | Escribe al menos un paso. | Écris au moins une étape. |
+| Telefono pieno | This recipe could not be kept on the phone. Try again. | Questa ricetta non si è potuta tenere sul telefono. Riprova. | Dieses Rezept konnte nicht auf dem Telefon behalten werden. Versuch es noch einmal. | Esta receta no se ha podido guardar en el teléfono. Inténtalo de nuevo. | Cette recette n'a pas pu être gardée sur le téléphone. Réessaie. |
+| Titolo dell'elenco | My recipes | Le mie ricette | Meine Rezepte | Mis recetas | Mes recettes |
+| Elenco vuoto | No recipes of yours yet. Write the first one. | Ancora nessuna ricetta tua. Scrivi la prima. | Noch kein eigenes Rezept. Schreib das erste. | Todavía no tienes recetas. Escribe la primera. | Pas encore de recette à toi. Écris la première. |
+| Segno su una ricetta incompleta | Draft | Bozza | Entwurf | Borrador | Brouillon |
+| Bozza senza nome | Untitled recipe | Ricetta senza nome | Rezept ohne Namen | Receta sin nombre | Recette sans nom |
+| Tasto | Delete recipe | Elimina ricetta | Rezept löschen | Eliminar receta | Supprimer la recette |
+| Conferma | Delete this recipe? It is removed from this phone, with its photos. | Eliminare questa ricetta? Viene tolta da questo telefono, con le sue foto. | Dieses Rezept löschen? Es wird von diesem Telefon entfernt, mit seinen Fotos. | ¿Eliminar esta receta? Se quita de este teléfono, con sus fotos. | Supprimer cette recette ? Elle est retirée de ce téléphone, avec ses photos. |
+
+Tedesco, spagnolo e francese sono scritti da MuW; l'utente ha visto
+l'italiano. Riusati come sono, già nell'app: Name, Servings, Ingredients,
+How to make it, Photos, Photo, Add an ingredient, Add photo, Choose a
+picture, Take a photo, Remove photo, Remove, Move up, Move down, Back,
+Next, Save, Cancel, Delete, Add, Opening…, «Step {step} of {steps}»,
+«{kcal} kcal per serving (est.)», Breakfast, Snacks e gli avvisi sulle
+foto. «Write your recipe» (tabella della parte 0) entra nelle tabelle con
+la parte B, che lo usa in «Le mie ricette». «First courses», «Main
+courses», «Desserts» sono della TASK-563 e non sono nel blocco «TASK-564».
+
 ### Testi ancora da approvare (li propone chi scrive il codice, prima della parte)
 
-- Le etichette della creazione guidata (parte B): i passi, «Non lo trovi?
-  Scrivilo a mano», gli errori dei campi obbligatori, «Salva», «Pubblica».
+- «Pubblica» (parte C1); le altre etichette della creazione guidata e la
+  riga sotto i numeri sono nella tabella qui sopra.
 - Il foglio delle regole (parte C1): la sostanza è la scelta 5; le parole
   nelle cinque lingue vanno mostrate all'utente.
-- La riga sotto i numeri quando ci sono ingredienti scritti a mano (per
-  esempio «Le calorie contano solo gli ingredienti dell'elenco.»).
 - La voce «Ricetta» del «+» del Feed e la scheda del post (parte C2).
 - La frase della privacy e quella dei termini (parte B0, sotto).
 
@@ -272,6 +322,54 @@ Coordinatore (fork 4) il 2026-12-05**, con queste note:
   la prop `title`)
 - `m/i18n/{it,fr,de,es}.ts`: un blocco «TASK-564» (a turno)
 - Nessun server. Foto dal simulatore all'utente (turno dal Coordinatore).
+
+**Stato della parte B (2026-12-05)**: codice nella PR #2039 (bozza),
+branch `feat/TASK-564-b-recipe-wizard`. Tocca solo la cartella nuova e il
+blocco «TASK-564 part B» nelle quattro tabelle; `AddFoodSheet.tsx` non è
+toccato (riusato con la prop `title`; «Non lo trovi? Scrivilo a mano» è
+una riga di `IngredientsStep.tsx`). **Diventa «pronta» dopo «563 in
+`main`» e un merge di `main`** (parola del Coordinatore): fino ad allora
+`i18n/tables.test.ts` è rosso sulle tre chiavi dei gruppi che porta la 563.
+Niente foto dal simulatore in questa parte: nessuna pagina monta la
+creazione prima della C1, lo sguardo dell'utente arriva lì.
+
+Decisioni dell'agente su delega dell'utente (parte B; da riportare
+nell'ADR-0442):
+
+1. **Com'è tenuta una ricetta sul telefono** (`myRecipes.ts`): id locale
+   `mine-N` mai ridato, nome, gruppo (o nessuno finché non è scelto),
+   porzioni, minuti di preparazione e cottura facoltativi, lingua dell'app
+   quando è stata cominciata, passi, fino a 4 nomi di foto, e ingredienti
+   di tre specie: `{key, grams}` (cibo della tabella), `{key, grams,
+   ownName}` (cibo dell'utente o da codice a barre) e `{text}` (riga a
+   mano). Nessun numero di calorie, nemmeno per i cibi dell'utente: sono
+   tenuti con chiave e nome e contati cercando la chiave tra i cibi
+   dell'utente; se il cibo viene cancellato la riga resta col suo nome e
+   non è più contata. **Per la C1**: un ingrediente con `ownName` si
+   pubblica come riga di testo.
+2. **Un file suo**, `nutrition-my-recipes.json`, e le foto accanto
+   (`nutrition-my-recipe-<id>-<ms>.jpg`, il JPEG già rimpicciolito da
+   `pickPhotos`: lato lungo 1080, senza EXIF). `nutrition-recipes.json`
+   resta delle versioni cambiate delle ricette di MuW.
+3. **Ogni modifica è scritta subito**, quindi una ricetta incompleta
+   esiste: è una «Bozza» (non c'è un campo: è bozza quella a cui manca
+   nome, categoria, un ingrediente o un passo). Aprire la creazione e
+   chiuderla senza scrivere niente non lascia nulla. «Salva» chiude solo
+   una ricetta intera, toglie gli spazi attorno a nome e passi e i passi
+   vuoti. La foto non è chiesta per salvare, solo per pubblicare (C1).
+4. **Limiti** (costante `MY_RECIPE`): nome 80 caratteri, 40 ingredienti,
+   riga a mano 80, 30 passi da 600 caratteri, 4 foto, porzioni 1–12,
+   minuti 0–1440, grammi 1–5000. Se il server (parte A) ne sceglie altri,
+   il telefono segue.
+5. **I cinque gruppi** sono una costante di `myRecipes.ts`
+   (`MY_RECIPE_GROUPS`) perché la 563 non era in `main`: la C1 li prende
+   da `recipes.ts`.
+6. **Spento**: `RecipeWizard` e `MyRecipesList` non disegnano niente con
+   `USER_RECIPES_ON` falso, e un test controlla che nessun file fuori
+   dalla cartella la importi (la C1 cambia quel controllo quando monta la
+   sezione).
+7. **«Elimina ricetta»** sta nell'elenco, con una conferma nella riga
+   stessa; toglie anche le foto dal telefono.
 
 ### B0 — Termini e privacy (prima della parte C1; testo approvato dall'utente)
 

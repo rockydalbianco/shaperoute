@@ -666,8 +666,44 @@ lasciando le righe d'indice.
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
+- ADR-0300, aggiunta E (TASK-347) — Magnete a tre posizioni, angolo spostato da solo, «Ricalca una foto» solo sul telefono: un modo «posiziona» a parte, la guida dentro il canvas, larga come la distanza / π · 2026-12-05 · Attiva
 
 ## Voci nuove
+
+## ADR-0300, aggiunta E (TASK-347) — Magnete, angolo, «Ricalca una foto»
+
+**Stato**: Attiva · 2026-12-05 · TASK-347 parti E1 (#1973), E2 (#1997),
+E3 (#2011). Le scelte di prodotto sono dell'utente (2026-12-04, in
+`docs/tasks/TASK-347.md`, parte E); le scelte tecniche qui sotto sono
+decise dall'agente su delega dell'utente. Testi e foto approvati
+dall'utente prima di ogni PR.
+
+**Decisione**:
+- **Magnete** (E1): `fit` 0,3 / 0,6 / 1,0 per «Fedele / Normale /
+  Strade», nei tratti agganciati dal vivo e in «Disegna percorso». Viaggia
+  dentro `anchoring`, così `App.tsx` non cambia.
+- **Angolo** (E2): `bent()` sposta solo l'angolo tenuto di una linea a
+  tocchi, che resta a tocchi; la pagina lo mostra dal vivo con `cornered`
+  accanto a `bendable`.
+- **«Ricalca una foto»** (E3):
+  - un modo «posiziona» a parte («Sposta la foto» / «Fatto»): finché è
+    acceso, un dito sulla foto la trascina e due la ridimensionano (×5 o
+    ÷5 al massimo per gesto); fuori dalla foto le dita fanno quello di
+    sempre. Non si mescola con «Sposta» della figura, così le dita non
+    spostano mai le due cose insieme;
+  - la guida vive in `useMapCanvas` e va alla pagina dentro il canvas
+    (`canvas.guide` → `setGuide`): una sorgente `image` di MapLibre con un
+    livello `raster` sotto `canvas`; i movimenti tornano come
+    `{type:"guide", by, factor}` a fine gesto;
+  - la foto rimpicciolita a 1024 px sul lato lungo (JPEG 0,7, data URI),
+    larga all'inizio quanto la distanza / π (un cerchio di quella
+    distanza), fra 100 m e 30 km;
+  - non lascia mai il telefono: non entra nella richiesta, e «Disegna il
+    percorso» la toglie prima di chiedere.
+
+**Conseguenze**: nessun cambio di motore, server o impronta nativa;
+`expo-image-picker` ed `expo-image-manipulator` erano già nell'app.
+Restano E4 (righello) ed E5 (cronologia «torna a»).
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

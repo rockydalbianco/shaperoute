@@ -6383,6 +6383,18 @@ altri pezzi) si aggancia alle strade mentre lo disegni, tratto per tratto,
   distanza migliore sotto il percorso né sotto un errore. La riscalerebbe
   sulla mappa; la sua misura la decidi con due dita, e la nota della
   distanza dice già di quanto viene più lunga.
+- **Il magnete** (parte E1): «Magnete: Fedele / Normale / Strade» sotto la
+  mappa (`fit` 0,3 / 0,6 / 1,0, «Strade» di partenza); cambiarlo
+  riaggancia tutto il disegno.
+- **Spostare un angolo** (parte E2): con «Sposta», il dito fermo su un
+  angolo di una linea a tocchi sposta solo quell'angolo; la linea resta a
+  tocchi.
+- **«Ricalca una foto»** (parte E3): una foto della libreria
+  semitrasparente sotto il disegno, da ricalcare con «Disegna» o «Linea».
+  «Sposta la foto» (un dito la trascina, due la ridimensionano) poi
+  «Fatto»; «Leggera / Media / Forte»; «Togli la foto». Resta sul telefono:
+  «Disegna il percorso» la toglie prima di chiedere. Se la foto non si apre:
+  «Quella foto non si è potuta aprire.»
 
 ## Il kit delle pagine (TASK-523, ADR-0417)
 

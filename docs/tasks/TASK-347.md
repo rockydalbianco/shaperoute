@@ -625,3 +625,37 @@ Dopo le scelte: la lista dei file al Coordinatore prima del codice
 (`RoutePanel.tsx` è anche nella 540 E2; `CanvasTop.tsx` è nella #1941 di
 540 B4), le schermate all'utente prima della PR (turno di simulatore dal
 Coordinatore).
+
+### Parte E — esito di E1, E2, E3 (2026-12-05)
+
+- **E1 — magnete**: PR #1973, in `main` (edc5d883). «Magnete: Fedele /
+  Normale / Strade» (`fit` 0,3 / 0,6 / 1,0) sotto la mappa quando c'è un
+  disegno da agganciare; cambiarlo riaggancia tutto. Viaggia dentro
+  `anchoring`, così `App.tsx` resta fuori. Prova al simulatore: Strade
+  38% → Fedele 46%; sì dell'utente.
+- **E2 — spostare un angolo**: PR #1997, in `main` (4fad3916). Con
+  «Sposta», il dito fermo su un angolo di una linea a tocchi sposta solo
+  quell'angolo; i lati restano dritti e la linea resta a tocchi. La pagina
+  della mappa lo mostra dal vivo (`cornered` accanto a `bendable`). Foto
+  approvate dall'utente.
+- **E3 — «Ricalca una foto»**: PR #2011, in `main` (8eb00c7e); testi e foto
+  approvati dall'utente il 2026-12-05. Sotto gli strumenti di «Disegna
+  sulla mappa»: si sceglie una foto dalla libreria, rimpicciolita a 1024 px
+  (JPEG 0,7, in base64) e messa in mezzo alla mappa, semitrasparente,
+  larga quanto la distanza / π (fra 100 m e 30 km). Finché si posiziona
+  («Sposta la foto» / «Fatto») un dito la trascina e due la ridimensionano
+  (al massimo ×5 o ÷5 per gesto); poi le dita disegnano sopra.
+  «Leggera / Media / Forte» = opacità 0,3 / 0,5 / 0,75. «Togli la foto», e
+  «Disegna il percorso» la toglie sempre prima di chiedere: non lascia mai
+  il telefono. Nella pagina è una sorgente `image` di MapLibre con un
+  livello `raster` sotto il disegno. Una riga in `App.tsx`
+  (`guide={mapDraw.guide}`), approvata. Il ridimensionamento con due dita
+  è provato solo nei test.
+- **Scelte tecniche di E3** (decise dall'agente su delega dell'utente, voce
+  in `DECISIONS.md` sotto ADR-0300): un modo «posiziona» a parte invece di
+  mescolare la foto con «Sposta» della figura (le dita non spostano mai le
+  due cose insieme); la guida vive in `useMapCanvas` e arriva alla pagina
+  dentro il canvas (`canvas.guide`); la larghezza iniziale come un cerchio
+  della distanza scelta.
+- **Restano**: E4 righello, E5 cronologia «torna a» (liste file al
+  Coordinatore prima del codice); OTA dopo il 35 e prova sul telefono.

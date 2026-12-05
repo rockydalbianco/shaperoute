@@ -172,7 +172,32 @@ struct MetricsView: View {
                     .monospacedDigit()
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
-                if let sport = workouts.sport, sport.gps {
+                if let sport = workouts.sport, sport.gps, let speed = sport.speed {
+                    // On the water (TASK-533 part F, the user's choice «Velocità,
+                    // onde live»): surfing, the waves so far; else the distance
+                    // and the top speed held ten seconds.
+                    if sport.waves {
+                        MetricRow(
+                            label: tr("Waves"), value: "\(workouts.water.surf.waves.count)",
+                            tint: .yellow)
+                    } else {
+                        Text(verbatim: WaterText.distance(sport, metres: workouts.distanceM, units: workouts.units))
+                            .font(.system(.title2, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(.yellow)
+                    }
+                    MetricRow(
+                        label: tr("Speed now"),
+                        value: WaterText.speedNow(
+                            speed, paceS: workouts.recentPaceS(at: context.date), units: workouts.units),
+                        tint: .cyan)
+                    if !sport.waves {
+                        MetricRow(
+                            label: tr("Top speed"),
+                            value: WaterText.top(speed, water: workouts.water, units: workouts.units),
+                            tint: .cyan)
+                    }
+                } else if let sport = workouts.sport, sport.gps {
                     Text(verbatim: WatchFormat.distance(metres: workouts.distanceM, units: workouts.units))
                         .font(.system(.title2, design: .rounded))
                         .monospacedDigit()
@@ -211,7 +236,14 @@ struct DetailsView: View {
         TimelineView(.periodic(from: .now, by: 5)) { context in
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
-                    if let sport = workouts.sport, sport.gps {
+                    if let sport = workouts.sport, sport.gps, let speed = sport.speed {
+                        // On the water (TASK-533 part F): speeds, and the waves.
+                        let ms = workouts.movingMs(at: context.date)
+                        WaterRows(
+                            sport: sport, speed: speed, water: workouts.water,
+                            metres: workouts.distanceM, ms: ms, units: workouts.units,
+                            distance: sport.waves)
+                    } else if let sport = workouts.sport, sport.gps {
                         let ms = workouts.movingMs(at: context.date)
                         MetricRow(
                             label: averageLabel(sport), value: average(sport, ms: ms), tint: .cyan)
@@ -284,6 +316,73 @@ struct DetailsView: View {
         }
         let clock = WatchFormat.paceClock(split.seconds)
         return sport.pace == .km ? "\(clock) /\(workouts.units.rawValue)" : clock
+    }
+}
+
+/// The numbers of an outing on the water (TASK-533 part F, ADR-0428), as
+/// the app's end of it writes them (src/water/WaterEnd.tsx): the distance,
+/// in nautical miles under sail; the average speed and the top one held ten
+/// seconds, in knots under sail and on a board, in km/h or mph surfing; and
+/// surfing the waves and the longest.
+struct WaterRows: View {
+    let sport: WatchSport
+    let speed: WatchSpeed
+    let water: WaterLive
+    let metres: Double
+    let ms: Int64
+    let units: WatchUnits
+    /// With the distance: the summary's, and surfing's details.
+    let distance: Bool
+
+    var body: some View {
+        if distance {
+            MetricRow(
+                label: tr("Distance"),
+                value: WaterText.distance(sport, metres: metres, units: units), tint: .yellow)
+        }
+        if sport.waves {
+            MetricRow(label: tr("Waves"), value: "\(water.surf.waves.count)", tint: .yellow)
+            MetricRow(label: tr("Longest wave"), value: WaterText.longest(water), tint: .yellow)
+        }
+        MetricRow(
+            label: tr("Avg speed"),
+            value: WaterText.average(speed, metres: metres, ms: ms, units: units), tint: .cyan)
+        MetricRow(
+            label: tr("Top speed"), value: WaterText.top(speed, water: water, units: units),
+            tint: .cyan)
+    }
+}
+
+/// How the water numbers are written (TASK-533 part F).
+enum WaterText {
+    static func distance(_ sport: WatchSport, metres: Double, units: WatchUnits) -> String {
+        sport.nauticalMiles
+            ? WatchFormat.nauticalMiles(metres: metres)
+            : WatchFormat.distance(metres: metres, units: units)
+    }
+
+    /// The speed of "Pace now", the same 200 m behind.
+    static func speedNow(_ speed: WatchSpeed, paceS: Double?, units: WatchUnits) -> String {
+        guard let paceS, paceS > 0 else {
+            return noNumber
+        }
+        return WatchFormat.speed(mps: 1000 / paceS, speed: speed, units: units)
+    }
+
+    /// None for a way too short to tell, as a pace (`minPaceM`).
+    static func average(_ speed: WatchSpeed, metres: Double, ms: Int64, units: WatchUnits) -> String {
+        guard metres >= WatchFormat.minPaceM, ms > 0 else {
+            return noNumber
+        }
+        return WatchFormat.speed(mps: metres / (Double(ms) / 1000), speed: speed, units: units)
+    }
+
+    static func top(_ speed: WatchSpeed, water: WaterLive, units: WatchUnits) -> String {
+        water.top.topMps.map { WatchFormat.speed(mps: $0, speed: speed, units: units) } ?? noNumber
+    }
+
+    static func longest(_ water: WaterLive) -> String {
+        water.surf.longestM.map { "\(Int($0.rounded())) m" } ?? noNumber
     }
 }
 
@@ -395,7 +494,13 @@ struct SummaryView: View {
                 }
                 let ms = workouts.movingMs(at: Date())
                 MetricRow(label: tr("Time"), value: WatchFormat.clock(ms: ms))
-                if let sport = workouts.sport, sport.gps {
+                if let sport = workouts.sport, sport.gps, let speed = sport.speed {
+                    // On the water (TASK-533 part F): its distance, its speeds,
+                    // surfing its waves.
+                    WaterRows(
+                        sport: sport, speed: speed, water: workouts.water,
+                        metres: workouts.distanceM, ms: ms, units: workouts.units, distance: true)
+                } else if let sport = workouts.sport, sport.gps {
                     MetricRow(
                         label: tr("Distance"),
                         value: WatchFormat.distance(metres: workouts.distanceM, units: workouts.units),

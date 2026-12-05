@@ -44,12 +44,13 @@ from shaperoute_api.activities import PlaceNames
 from shaperoute_api.app import create_app
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
-from shaperoute_api.media_files import STRAY_AFTER_S, MediaFolder
+from shaperoute_api.media_files import STRAY_AFTER_S, MediaFolder, without_metadata
 from shaperoute_api.message_media import (
     EXPIRED,
     FULL,
     NOT_MEDIA,
     TOO_MANY_VIDEOS,
+    VIDEO_TOO_LARGE,
     VIDEO_TOO_LONG,
     MessageMedia,
     MessageMediaBody,
@@ -368,6 +369,33 @@ def test_a_video_goes_without_its_place(
     first = client.get(f"/message-media/{body['id']}/poster", headers=bob)
     assert first.status_code == 200 and first.headers["content-type"] == "image/jpeg"
     assert files(folder) == sorted([f"{body['id']}.mp4", f"{body['id']}.poster.jpg"])
+
+
+def test_the_video_kept_is_the_file_without_its_metadata_byte_for_byte(
+    client: TestClient, folder: MediaFolder
+) -> None:
+    ada, _ = talking(client)
+    sent = video(seconds=12)
+    media_id = uploaded(client, ada, sent, "video/mp4")
+    assert folder.path(f"{media_id}.mp4").read_bytes() == without_metadata(sent)
+
+
+def test_a_body_without_its_length_stops_at_the_limit(
+    client: TestClient, folder: MediaFolder, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ada, _ = talking(client)
+    monkeypatch.setattr(message_media, "VIDEO_MAX_BYTES", 500)
+    sent = video()
+    # Pieces, and no Content-Length: the limit is counted as they come.
+    pieces = iter([sent[:300], sent[300:]])
+    refused = client.post(
+        "/me/message-media",
+        content=pieces,
+        headers={**ada, "Content-Type": "video/mp4"},
+    )
+    assert refused.status_code == 422
+    assert refused.json()["error"]["message"] == VIDEO_TOO_LARGE
+    assert files(folder) == []
 
 
 def test_a_mov_stays_quicktime(client: TestClient) -> None:

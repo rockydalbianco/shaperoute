@@ -2246,6 +2246,21 @@ export const IT: Table = {
   "Try it · {minutes} min": "Provalo · {minutes} min",
   "Play@@timer": "Riprendi",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "My routines": "Le mie routine",
+  "New routine": "Nuova routine",
+  "Edit routine": "Modifica routine",
+  "My routine": "La mia routine",
+  "Add exercises": "Aggiungi esercizi",
+  "each side": "per lato",
+  "Save routine": "Salva routine",
+  "Delete routine": "Elimina routine",
+  "Up to 20 exercises.": "Fino a 20 esercizi.",
+  "You already have 20 routines: delete one to add this.":
+    "Hai già 20 routine: eliminane una per aggiungere questa.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Alcuni esercizi vengono da un MuW più nuovo: aggiorna l'app.",
+  // end of TASK-466 part E
   Morning: "Mattino",
   "After run": "Dopo la corsa",
   "After gym": "Dopo la palestra",
@@ -4613,6 +4628,15 @@ export const IT: Table = {
   "Record your match": "Registra la partita",
   "Record your round": "Registra il giro",
   // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Piste e impianti",
+  "Skied@@pistes": "Già fatte",
+  "Not yet": "Non ancora",
+  "Map of the resort's pistes and lifts": "Mappa di piste e impianti della stazione",
+  "Season leaderboard": "Classifica della stagione",
+  "You and whom you follow, on published days.":
+    "Tu e chi segui, sulle giornate pubblicate.",
 
   // src/match/ (TASK-552 part B3: the match recorded; texts of Allegato A, approved by the user on 2026-12-04, choice 12)
   "11-a-side": "A 11",

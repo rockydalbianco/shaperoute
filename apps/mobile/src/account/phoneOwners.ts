@@ -23,6 +23,7 @@ import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
 import { keptList } from "../storage/keptList";
 import { forgetStravaOf } from "../strava/stravaOutbox";
+import { forgetRoutinesOf } from "../stretch/routineStore";
 import { forgetStretchOf } from "../stretchSport/stretchOutbox";
 import { forgetWatchRunsOf } from "../watch/watchRuns";
 import { forgetOwnedFile } from "./currentOwner";
@@ -89,6 +90,7 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetPlansOf(owner);
   forgetPoolOf(owner);
   forgetStretchOf(owner);
+  forgetRoutinesOf(owner);
   // Its matches not sent, and the teams it wrote (TASK-552 part B3).
   forgetMatchesOf(owner);
   forgetNamesOf(owner);

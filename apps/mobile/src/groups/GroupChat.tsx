@@ -560,7 +560,10 @@ export function GroupChat({
               accessibilityHint={t("Opens the group's page")}
               testID="group-chat-title"
             >
-              <GroupPicture group={{ ...group, sports: [] }} size={PICTURE_SIDE} />
+              <GroupPicture
+                group={{ ...group, sports: group.sports ?? [] }}
+                size={PICTURE_SIDE}
+              />
               <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
                 {group.name}
               </Text>
@@ -578,7 +581,10 @@ export function GroupChat({
             {shown.messages.length === 0 ? (
               // Outside the list: an inverted list shows its empty part upside down.
               <View style={[styles.messages, styles.empty]} testID="group-chat-empty">
-                <GroupPicture group={{ ...shown.group, sports: [] }} size={64} />
+                <GroupPicture
+                  group={{ ...shown.group, sports: shown.group.sports ?? [] }}
+                  size={64}
+                />
                 <Text style={styles.emptyLine}>
                   {t("No messages yet. Say hi to the group.")}
                 </Text>

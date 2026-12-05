@@ -235,8 +235,7 @@ apps/mobile/src/feed/PlanPostTile.tsx           (fuori dalla lista del 12-03)
 - Salita in piedi con le miglia: la regola dell'app è «la salita resta in
   metri»; cambiarla è una scelta a parte.
 - Piani salvati in libbre o miglia: il contratto resta in kg e metri.
-- Ritmi dei piani di corsa in min/mi (S5): task a parte, numero dal
-  Coordinatore.
+- Ritmi dei piani di corsa in min/mi (S5): seguito: TASK-560.
 
 ## Diario
 

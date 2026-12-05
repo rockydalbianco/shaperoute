@@ -4460,6 +4460,9 @@ export const ES: Table = {
   "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
     "MuW registra tu salida y muestra el viento previsto: no te dice si salir. Ve con tu equipo, tu experiencia y tu criterio, y revisa las condiciones antes de salir.",
 
+  // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
+  "Most waves": "Más olas",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Tu salida",
   "White: your track.": "Blanco: tu recorrido.",
@@ -4652,4 +4655,7 @@ export const ES: Table = {
   "Season leaderboard": "Clasificación de la temporada",
   "You and whom you follow, on published days.":
     "Tú y quienes sigues, en los días publicados.",
+
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Último vuelo",
 };

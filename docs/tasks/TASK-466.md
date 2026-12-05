@@ -418,7 +418,8 @@ parte, numero di migrazione da lui):
   come le categorie e con la figura; le pose dello yoga no. Testo nuovo
   «Some exercises are from a newer MuW: update the app.» e traduzioni di
   EB1 approvati dall'utente il 2026-12-04 («Sì, approvo»).
-- **EB2, app**: PR #1982. Il post nel Feed: riga «Stretching routine» nel
+- **EB2, app**: in `main` (#1982, merge `721fcbcb`, 2026-12-05), dentro
+  `db355053`, il commit fissato per l'OTA 35. Il post nel Feed: riga «Stretching routine» nel
   «+» (icona Lucide `list-ordered` a tre densità, tratto 1,75 come le
   altre, sorgente in `out/TASK-466/eb2/`) e «Post» su ogni riga di «My
   routines»; riquadro, dettaglio con «Do this routine» (su iOS parte solo
@@ -429,14 +430,18 @@ parte, numero di migrazione da lui):
   i post routine e `DrawingCard` (campanella, link, chat) mostra già il
   riquadro, senza numeri: la scelta del Coordinatore, perché un disegno
   vuoto non esca con un OTA. Traduzioni di EB2 approvate dall'utente il
-  2026-12-05 («Sì, approvo»).
-- **Privacy di E**: PR #1999 (frase in `about/content` e `site/privacy`,
+  2026-12-05 («Sì, approvo»). Due test fuori lista accettati dal
+  Coordinatore: `api/accounts.test.ts` (lista di `X-MuW-Reads` scritta a
+  mano) e `services/api/tests/test_photo_posts.py` (l'«app di prima» non
+  legge nemmeno `routines`).
+- **Privacy di E**: in `main` (#1999, `6d76c180`; frase in `about/content` e `site/privacy`,
   data 5 dicembre 2026); inglese approvato nella parte 0, traduzioni
-  approvate dall'utente il 2026-12-05 («Sì, approvo»). Va in produzione
-  prima o con l'OTA che porta EB2.
-- **Resta**: **EC** (il post aperto da profilo con
-  una cella sua, campanella, link e chat); le prove sul telefono dopo
-  l'OTA.
+  approvate dall'utente il 2026-12-05 («Sì, approvo»). Esce con l'OTA 35
+  insieme a EB2; la copia del sito la fa il Coordinatore, col sì
+  dell'utente.
+- **Resta**: **EC** (il post aperto da profilo con una cella sua,
+  campanella, link e chat), in una sessione nuova: lista dei file al
+  Coordinatore prima del codice; le prove sul telefono dopo l'OTA 35.
 
 ## Criteri di accettazione (parte A)
 
@@ -511,8 +516,8 @@ La prima sessione si è archiviata qui; chi riprende parte da questo file.
   `src/gym`. Prima va visto dove finisce TASK-475 (lo stretching come
   sport, ADR-0386): ogni file di `src/stretch/**` che chiede va
   concordato con questo task.
-- **E**: EA ed EB1 in `main`, EB2 in PR, poi privacy ed EC: vedi «Stato
-  di E» nella parte E.
+- **E**: EA, EB1, EB2 e la privacy in `main` (OTA 35); resta EC: vedi
+  «Stato di E» nella parte E.
 - La lettura della prossima sveglia su Android (nativa, in una build)
   non ha ancora una parte sua.
 

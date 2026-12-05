@@ -211,9 +211,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   sonno acceso con la build nuova; App Privacy e build dal Coordinatore. Poi D.
 
 - **TASK-466 — Lo stretching nuovo** (ADR-0378) · A–D in `main`; E (routine
-  proprie e pubblicate): EA sul server (passo 39), EB1 in `main` (#1946),
-  EB2 PR #1982. Restano: privacy di E prima dell'OTA con EB2, EC, riga nel
-  riepilogo dopo 511 B, prove sul telefono. File: EB2 nella PR ·
+  proprie e pubblicate): EA sul server (passo 39), EB1, EB2 (#1982) e
+  privacy (#1999) in `main`, nell'OTA 35. Restano: EC (lista file prima del
+  codice), riga nel riepilogo dopo 511 B, prove sul telefono. File: — ·
   `tasks/TASK-466.md`
 
 - **TASK-482 — Il link di un post apre l'app** (ADR-0391) · B2 e A in

@@ -4628,4 +4628,12 @@ export const ES: Table = {
   "Record your match": "Registra tu partido",
   "Record your round": "Registra tu recorrido",
   // end of TASK-552 part B1
+  // src/yoga/classes/ (TASK-548 part C)
+  "New class": "Nueva clase",
+  Seats: "Plazas",
+  "Link to the video call": "Enlace de la videollamada",
+  "Leave it empty to keep the saved link.":
+    "Déjalo vacío para mantener el enlace guardado.",
+  "{count} booked": "Reservas: {count}",
+  "Delete class": "Eliminar clase",
 };

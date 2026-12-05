@@ -4613,4 +4613,12 @@ export const IT: Table = {
   "Record your match": "Registra la partita",
   "Record your round": "Registra il giro",
   // end of TASK-552 part B1
+  // src/yoga/classes/ (TASK-548 part C)
+  "New class": "Nuova lezione",
+  Seats: "Posti",
+  "Link to the video call": "Link della videochiamata",
+  "Leave it empty to keep the saved link.":
+    "Lascialo vuoto per tenere il link salvato.",
+  "{count} booked": "Prenotati: {count}",
+  "Delete class": "Elimina lezione",
 };

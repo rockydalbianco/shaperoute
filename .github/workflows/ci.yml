@@ -51,7 +51,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Un rilancio (workflow_dispatch) prova solo un commit di main: `sha` deve
+  # essere uno SHA intero raggiungibile da main, altrimenti nessun job parte.
+  # Su push e PR questo job è saltato e gli altri partono come sempre.
+  release-sha:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: The commit is on main
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::sha must be a full 40-character commit SHA, not «$SHA»"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" HEAD; then
+            echo "::error::$SHA is not a commit of main"
+            exit 1
+          fi
+          echo "$SHA is on main"
+
   route-engine:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -114,6 +145,9 @@ jobs:
   # `strategy.job-total`. Una parte che fallisce non ferma le altre: la PR
   # vede tutti i test rotti in un giro solo.
   api-tests:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -251,6 +285,9 @@ jobs:
   # standard. I test usano un modello finto e un server HTTP locale finto;
   # Ollama non c'è, e measure_phrases.py non gira qui.
   ai:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -292,6 +329,9 @@ jobs:
   # App Expo e packages/shared-types, workspace npm dalla radice (ADR-0028).
   # La cache di npm ha per chiave package-lock.json.
   mobile:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     # 20, not 10: with ~1450 test files the job hit 10 minutes and was cancelled
     # on several PRs on 2026-12-02 (no test had failed).
@@ -394,6 +434,9 @@ jobs:
   # L'immagine Docker dell'API (TASK-081, ADR-0076): si costruisce e si
   # prova che risponde a /health, con e senza chiave; non si pubblica.
   docker:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

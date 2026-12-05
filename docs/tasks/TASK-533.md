@@ -9,7 +9,7 @@ dell'utente del 2026-12-04, poi B2b dopo #1798 — vedi «Parte B — dove siamo
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
-**ADR**: ADR-0428 · numero del task e dell'ADR dal Coordinatore (fork 3)
+**ADR**: ADR-0428 · ADR-0448 per la parte G (dal Coordinatore, fork 4, il 2026-12-05) · numero del task e dell'ADR-0428 dal Coordinatore (fork 3)
 il 2026-12-02
 **Dipende da**: TASK-376 (il registro degli sport, ADR-0320), TASK-526 (la
 modalità degli sport senza «Disegna», ADR-0421: la barra e il guscio),

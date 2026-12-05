@@ -10,6 +10,7 @@ import {
 import { apiKey, keyHeaders } from "./apiUrl";
 import { readsHeaders } from "./reads";
 import { isApiError } from "./routes";
+import { isRecord } from "./guards";
 
 /**
  * Every way an account request can end (TASK-115). `retryAfterS` is the
@@ -172,8 +173,4 @@ export function isUser(body: unknown): body is User {
     (USER_ROLES as readonly unknown[]).includes(body.role) &&
     typeof body.created_at === "string"
   );
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }

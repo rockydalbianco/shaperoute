@@ -872,8 +872,8 @@ passare ai task aperti»; sì dell'utente alla scansione alle 12:12Z.
 
    In locale: i test della cartella, di `storage` e di `account` verdi (23
    suite, 228 test), `tsc`, ESLint e Prettier puliti sui file toccati.
-   **Resta**: l'unione di #2103; poi la C1c (punto 3), che dimentica anche
-   le copie salvate dell'account.
+   **#2103 unita in `main` il 2026-12-05 (`094bc8ce`): condizione 1 a
+   posto.** La C1c (punto 3) dimentica anche le copie salvate dell'account.
 2. **Prima dell'accensione — l'app deve saper leggere un post di
    ricetta**: la PR piccola `fix/TASK-564-recipe-post-reader`
    (`m/api/drawings.ts`, trovata dalla D2; stato nella sezione della D2)
@@ -886,6 +886,37 @@ passare ai task aperti»; sì dell'utente alla scansione alle 12:12Z.
    loro foto, oggi non sono nell'elenco. Viene dopo la C1b (che dà a ogni
    account il suo file) e parte dopo «C2 e D2 in `main`»; sessione C1,
    lista dei file al Coordinatore.
+
+   **Stato della C1c (2026-12-05)**: **PR #2110**, branch
+   `fix/TASK-564-c1c-forget-account-recipes`, sette file approvati dal
+   Coordinatore (`m/account/phoneOwners.ts` e il suo test; nuovi
+   `m/nutrition/userRecipes/forgetRecipesOf.ts` e test;
+   `publishedRecipes.ts` e test; `userRecipesOff.test.tsx`), ancora dietro
+   `USER_RECIPES_ON` (`false`). Deciso dall'agente su delega dell'utente
+   (ADR-0442 con ADR-0406):
+   - `forgetPhoneDataOf` chiama `forgetRecipesOf(owner)`, che toglie le
+     ricette scritte dall'account e la loro copia, le foto che elencano
+     (lette dal file e dalla copia prima di cancellarli), le copie salvate
+     e la loro copia, e le righe di `publishedRecipes` di quell'account
+     (`forgetPublishedOf`); a MuW non si chiede nulla;
+   - **non chiede l'interruttore**: quello che un telefono ha tenuto a
+     funzione accesa va via comunque. Per questo `account/phoneOwners.ts`
+     è l'unico file nell'elenco di `userRecipesOff.test.tsx` che raggiunge
+     la cartella senza chiedere `USER_RECIPES_ON`;
+   - se l'account è ancora quello entrato, anche quello che le pagine
+     avevano letto viene dimenticato, così il salvataggio dopo non
+     riscrive le ricette di prima;
+   - le ricette scritte con nessuno entrato non sono dell'account e
+     restano;
+   - se file e copia delle ricette sono tutti e due illeggibili, le foto
+     di quell'account non si sanno più distinguere (due account hanno
+     entrambi «mine-1»): restano sul telefono, senza nessuna ricetta che
+     le mostri. Nessun file o foto di un altro account viene toccato
+     (test chiesto dal Coordinatore).
+
+   In locale: i test della cartella, di `storage` e di `account` e i 12
+   controlli su tutto il codice dell'app verdi, `tsc`, ESLint e Prettier
+   puliti sui file toccati. **Resta**: l'unione di #2110.
 4. **Dopo, non ferma l'accensione — `GET /recipes` legge tutte le ricette
    a ogni pagina** (`recipe_posts.py`, `community`, righe 468–528 su
    `main` `8f1765ff`; letto il 2026-12-05, **non misurato**: nessuna

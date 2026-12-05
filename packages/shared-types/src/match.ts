@@ -73,8 +73,9 @@ export interface MatchPitch {
 /** The heat map of a match (part B5d): the seconds in each of these zones
  * of its pitch, row by row from the top as the app draws it (the long side
  * across), worked out at the end of the match from the fixes and their
- * times, which the saved track does not keep. No zone holds more than a
- * long match. fixtures/match-heat.json. */
+ * times, within the halves. The activity page gets the track short and
+ * without its times: it draws this, the map the end of the match showed.
+ * No zone holds more than a long match. fixtures/match-heat.json. */
 export const MATCH_HEAT_COLUMNS = 12;
 export const MATCH_HEAT_ROWS = 8;
 export const MATCH_HEAT_ZONE_MAX_S = 10800;

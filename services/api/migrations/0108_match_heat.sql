@@ -1,9 +1,10 @@
 -- The heat map of a football or five-a-side match (TASK-552 part B5d,
 -- ADR-0436; docs/DATABASE.md): the seconds spent in each of the 12 x 8
 -- zones of its pitch, worked out by the app at the end of the match from
--- the fixes and their times, which the saved track does not keep. Row by
--- row from the top as the app draws the pitch, each row along the long
--- side. Never without a pitch; the API checks the zones (matches.py). A
+-- the fixes and their times, within the halves: the activity page gets the
+-- track short and without its times, so it draws this, the same map the
+-- end of the match showed. Row by row from the top as the app draws the
+-- pitch, each row along the long side. Never without a pitch; the API checks the zones (matches.py). A
 -- migration already in main is never edited: write the next one.
 --
 -- As 0105: no default, so adding the column does not rewrite the table,

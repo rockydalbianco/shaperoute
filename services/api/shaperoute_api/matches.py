@@ -25,7 +25,9 @@ A match keeps its pitch (part B5a), the rectangle the app draws the heat
 map of the track on: four corners and where they come from, OpenStreetMap
 (GET /pitches, pitches.py) or two taps on the corners. With it, the heat
 map (part B5d): the seconds in each of its 12 x 8 zones, worked out by the
-app from the fixes and their times, which the saved track does not keep.
+app at the end of the match from the fixes and their times, within the
+halves; the activity page, which gets the track short and without its
+times, draws it as the end of the match did.
 
 Basketball, tennis and padel widen this in their own parts (D, H); a match
 without a track is part B6.

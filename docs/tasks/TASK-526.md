@@ -2,7 +2,8 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-11-29; **parte A fatta il
 2026-12-02** (A1 #1760, A2 #1767, A3 #1828, accensione #1841: la modalità
-«Uscite» è accesa in `main`); B dopo TASK-466 E; **parte C fatta il
+«Uscite» è accesa in `main`); **B: parte 0 il 2026-12-05**, codice dopo
+TASK-466 EC e il via di fork 4; **parte C fatta il
 2026-12-05** (C1 #1948, C2 #1990, accensione C3 #2009: la modalità
 parapendio accesa, foto approvate dall'utente il 2026-12-05)
 **Fase**: 5 · **Filone**: Allenamento (tocca anche Parapendio)
@@ -293,6 +294,109 @@ qui c'è quello che il codice non dice.
   - prima di aprire, il bundle scaricato una volta con `curl`;
   - una foto ogni 5 secondi, poi si scelgono quelle giuste.
 
+## Parte B — parte 0 (2026-12-05)
+
+Data dal Coordinatore (fork 4) il 2026-12-05 alla sessione della 531 C,
+che l'ha passata a questa. Solo la parte 0: **nessun codice prima del via
+di fork 4**, e il codice comunque solo dopo «466 EC in `main`». In `main`
+ci sono già TASK-466 EA, EB1, EB2 («My routines», le routine nel Feed) e
+TASK-531 C (i quattro corsi di yoga che sono anche stretching, in fondo
+alla home dello stretching). Nessuna PR aperta tocca `stretch/`,
+`stretchSport/`, `trainingmode/`, `sportmode/` o `App.tsx` (controllato
+il 2026-12-05); la 466 EC (sessione `local_16fb8c5c`) tocca solo
+`social/`.
+
+**Cosa si vede** (scelta 2 dell'utente del 2026-11-29, schizzo approvato
+lo stesso giorno; *in corsivo* quello che è nuovo rispetto allo schizzo,
+chiesto all'utente il 2026-12-05):
+
+- **La barra**: Feed · Oggi · Routine · Explore · Profilo, come gli altri
+  modi; Messaggi dal pulsante in alto.
+- **«Oggi»** (`stretch/StretchToday.tsx`, nuovo): sopra «Stretching» e il
+  titolo «Today», come «Oggi» dello Yoga; poi la settimana
+  (`StretchWeek`), la routine consigliata con «Start» (la `TodayCard` di
+  sempre), «My routines» (TASK-466 E: le routine fatte da sé, «New
+  routine», «Post»), l'ultima sessione («Last session», il giorno e i
+  minuti, come nello Yoga: `lastSession` di `useStretchWeek` c'è già).
+  *Nuovo dallo schizzo*: il corso di stretching in corso («Your course»,
+  come nello Yoga), sopra la routine consigliata, solo se uno dei quattro
+  corsi è iniziato e non finito. — **sì dell'utente il 2026-12-05 («Sì,
+  così»)**.
+- **«Routine»** (`stretch/StretchRoutinesPage.tsx`, nuovo): il resto della
+  home di TASK-520 così com'è: la fila delle scorciatoie ai gruppi, poi
+  Corpo, Momenti, Sport (Prima/Dopo), Intimità e Altro, ognuno col suo
+  colore; un tocco apre la pagina della categoria. *Nuovo dallo schizzo*:
+  in fondo i quattro corsi (TASK-531 C), dove oggi sono nella home, e
+  «Stop if it hurts.». — nello stesso sì del 2026-12-05.
+- **Icone dei tab** (`stretch/StretchTabIcon.tsx`, nuovo): «Oggi» il segno
+  dello stretching (TASK-510, `sportIconOf`), «Routine» l'elenco
+  `assets/ui/tabs/list.png` che c'è già (nessuna icona nuova).
+- **La «Draw» dello stretching fuori dal modo** resta com'è (la home
+  intera), finché l'interruttore è spento; acceso, lo stretching non ha
+  più «Draw»: «Oggi» ne prende il posto, come negli altri modi.
+- **Un interruttore**: `STRETCH_MODE_ON` in `sportmode/stretchModeOn.ts`,
+  spento finché la PR di una riga non lo accende.
+
+**Come nel codice** (deciso dall'agente su delega dell'utente):
+
+- La home non si copia: `StretchHome` prende una prop `part`
+  (`"all"` di default, la «Draw» di oggi; `"today"`; `"routines"`) e
+  disegna solo la sua parte; le due pagine nuove sono il guscio della
+  pagina di un tab (lo `ScrollView` con `useHeaderScroll`,
+  `useUnderHeader`, `useTabBarRoom`, come `YogaToday`). «Routine» dà il
+  suo `ScrollView` a `TourScrollContext`, così le scorciatoie ai gruppi
+  scorrono la pagina come oggi scorrono la «Draw».
+- Un modo suo `"stretch"` in `trainingmode/trainingMode.ts`
+  (`isStretchMode`, `STRETCH_PAGES` = feed, choose, stretchRoutines,
+  explore, profile; `BarPage` += `"stretchRoutines"`;
+  `OWN_PAGES.stretch`; `ModePages.stretch?`; un parametro in più di
+  `modeOf` e `shellPagesOf`). In `modeOf` dopo lo yoga e prima del
+  parapendio. `isTrainingMode` resta solo la palestra: «Stretching resta
+  uno sport come gli altri» (scelta del 2026-11-22) vale ancora per tutto
+  il resto (registrazione, Feed, profilo).
+- `sportmode/sportMode.ts` non cambia (lo stretching non è un'uscita);
+  la lista provvisoria dell'11-29 lo nominava, non serve.
+- Nessuna migrazione, nessun dato nuovo sul server: la settimana, l'ultima
+  sessione e le routine si leggono come oggi.
+
+**Testi** (Allegato A, approvati l'11-29: «Routines» / «Routine»; «Last
+session» c'è già con lo Yoga, in cinque lingue). «Right now» / «Adesso»
+dell'Allegato A **non serve più**: la `TodayCard` ha già il suo titolo
+«Today», e «Oggi» dello Yoga, approvato dopo, non ha un «Adesso». Nuovi,
+come per gli altri modi: il nome del modo nel pannello degli sport e la
+riga per il lettore di schermo. **Approvati dall'utente il 2026-12-05
+(«Sì, approvo»)**, in cinque lingue, insieme al togliere «Right now»:
+
+| Inglese | Italiano | Tedesco | Francese | Spagnolo |
+|---|---|---|---|---|
+| Routines | Routine | Routinen | Routines | Rutinas |
+| Stretching mode | Modalità stretching | Dehn-Modus | Mode étirements | Modo estiramientos |
+| Turns MuW into your stretching app | Trasforma MuW nella tua app per lo stretching | Macht MuW zu deiner Dehn-App | Fait de MuW ton appli d'étirements | Convierte MuW en tu app de estiramientos |
+
+(Il tedesco, il francese e lo spagnolo seguono le parole che l'app usa già
+per lo stretching: «Dehnen», «Étirements», «Estiramientos».)
+
+**Le foto** (sì dell'utente il 2026-12-05): come in A e C, dal
+simulatore all'accensione (B3: «Oggi», «Routine», il pannello degli
+sport), al turno di fork 4; sì dell'utente sulle foto prima del merge
+della B3. Lo schizzo dell'11-29 vale come bozza, non si rifà.
+
+**Le PR** (una per pezzo, codice solo dopo il via di fork 4 sulla lista e
+dopo «466 EC in `main`»):
+
+- **B1 — le pagine, spente** (niente si vede): i file nuovi di `stretch/`
+  e `sportmode/stretchModeOn.ts`, `StretchHome.tsx` (la prop `part`) e il
+  suo test, i18n (blocco di TASK-526, subito dopo la parte C). Nessun
+  file della shell.
+- **B2 — la shell**, al turno di fork 4 su `App.tsx`: `trainingMode.ts` e
+  il suo test (i test che oggi vogliono `modeOf("stretch") = "app"`
+  passano l'interruttore spento), `settings/SportMenu.tsx` (nome e riga
+  del modo), `App.tsx` (le due pagine fra quelle dei modi,
+  `"stretchRoutines"` in `ShellPage`), due test nuovi sul modello della C.
+  Ancora spento.
+- **B3 — l'accensione**: `STRETCH_MODE_ON = true`, una riga, coi test che
+  contano i modi; foto dal simulatore, sì dell'utente prima del merge.
+
 ## File toccati
 
 **A** (lista al Coordinatore prima del codice):
@@ -324,8 +428,39 @@ apps/mobile/App.tsx                                   (le pagine nuove, al suo t
 apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
 ```
 
-**B**: `stretch/StretchHome.tsx`, `stretch/StretchRoutinesPage.tsx`
-(nuovo, con test), `sportmode/sportMode.ts`, `App.tsx`, i18n.
+**B** (lista a fork 4 il 2026-12-05, prima del codice; sostituisce la
+lista provvisoria dell'11-29):
+
+```
+B1 — le pagine, spente (dopo «466 EC in main»)
+apps/mobile/src/sportmode/stretchModeOn.ts            (nuovo)
+apps/mobile/src/stretch/StretchToday.tsx              (nuovo)
+apps/mobile/src/stretch/StretchToday.test.tsx         (nuovo)
+apps/mobile/src/stretch/StretchRoutinesPage.tsx       (nuovo)
+apps/mobile/src/stretch/StretchRoutinesPage.test.tsx  (nuovo)
+apps/mobile/src/stretch/StretchTabIcon.tsx            (nuovo)
+apps/mobile/src/stretch/StretchTabIcon.test.tsx       (nuovo)
+apps/mobile/src/stretch/StretchHome.tsx               (prop `part`: all / today / routines)
+apps/mobile/src/stretch/StretchHome.test.tsx
+apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts       (blocco di TASK-526, dopo la parte C)
+
+B2 — la shell, al turno di fork 4 su App.tsx
+apps/mobile/src/trainingmode/trainingMode.ts
+apps/mobile/src/trainingmode/trainingMode.test.ts
+apps/mobile/src/settings/SportMenu.tsx                (nome e riga del modo)
+apps/mobile/src/settings/SportMenuStretch.test.tsx    (nuovo)
+apps/mobile/App.tsx
+apps/mobile/src/stretch/stretchModeShell.test.tsx     (nuovo)
+
+B3 — l'accensione
+apps/mobile/src/sportmode/stretchModeOn.ts            (una riga)
+```
+
+Letti e non toccati: `yoga/YogaToday.tsx`, `yoga/courseProgress.ts`,
+`yoga/courses.ts` («Your course»), `stretch/useStretchWeek.ts`,
+`stretch/MyRoutines.tsx`, `stretch/TodayCard.tsx`,
+`yoga/useYogaWeek.ts` (`lastSessionLine`). Se `lastSessionLine` va
+spostata per non far importare lo yoga allo stretching, si chiede prima.
 
 **C** (lista a fork 4 il 2026-12-04, prima del codice; sostituisce la
 lista provvisoria dell'11-29):

@@ -1,12 +1,18 @@
 """The outings of a sport without «Draw» (TASK-526 part A, ADR-0421).
 
 GET /me/sport-outings?activity=&from=YYYY-MM-DD&to=YYYY-MM-DD: the account's
-own outings of cross-country skiing, ski touring or mountaineering that began
-between the two days (both counted, by UTC), the latest first, with what the
-app's «Outings» page sums: the metres and seconds the API counted, the climb
-it counted (`runs.climb_m`, TASK-324) and the highest point of the elevation
-profile the phone sent (`run_stats.stats["elevation"]`). Only the asker's own
+own outings of cross-country skiing, ski touring, mountaineering or a sport
+on the water that began between the two days (both counted, by UTC), the
+latest first, with what the app's «Outings» page sums: the metres and
+seconds the API counted, the climb it counted (`runs.climb_m`, TASK-324) and
+the highest point of the elevation profile the phone sent
+(`run_stats.stats["elevation"]`). Only the asker's own
 outings, only numbers: nothing new is kept for it.
+
+The four sports on the water (TASK-533 part C1, ADR-0428) too, for their
+«Today»: with the top speed the phone sent at the end, and a surf session's
+waves and longest wave (run_stats.py, `kept_water`); null for an outing saved
+before part C1, and for every other sport.
 """
 
 from __future__ import annotations
@@ -32,13 +38,30 @@ MAX_OUTING_DAYS = 400
 LONG_SEASON = f"A season is at most {MAX_OUTING_DAYS} days."
 BACKWARDS = "«to» comes before «from»."
 
-OutingActivity = Literal["xc_skiing", "ski_touring", "alpinism"]
+OutingActivity = Literal[
+    "xc_skiing",
+    "ski_touring",
+    "alpinism",
+    "sailing",
+    "windsurfing",
+    "kitesurfing",
+    "surfing",
+]
 
 # The highest point of a run's profile, when the phone sent one.
 _TOP_SQL = (
     "CASE WHEN jsonb_typeof(s.stats -> 'elevation') = 'array' THEN"
     " (SELECT max((p ->> 'altitude_m')::float)"
     " FROM jsonb_array_elements(s.stats -> 'elevation') p) END"
+)
+
+
+# What an outing on the water keeps (run_stats.py, kept_water): numbers in
+# the jsonb, null when absent.
+_WATER_SQL = (
+    "(s.stats ->> 'top_speed_mps')::float AS top_speed_mps,"
+    " (s.stats ->> 'waves')::int AS waves,"
+    " (s.stats ->> 'longest_wave_m')::float AS longest_wave_m"
 )
 
 
@@ -54,6 +77,13 @@ class SportOutingBody(BaseModel):
     """Null for a run saved without heights."""
     top_m: float | None
     """The highest point of its profile; null without one."""
+    top_speed_mps: float | None = Field(ge=0)
+    """On the water, the top speed held ten seconds (three on a surfboard);
+    null for any other sport, or without one."""
+    waves: int | None = Field(ge=0)
+    """A surf session's waves; null for any other sport, or without them."""
+    longest_wave_m: float | None = Field(ge=0)
+    """A surf session's longest wave, in metres; null without one."""
     title: str | None
     place: str | None
 
@@ -77,6 +107,9 @@ def _outing(row: Mapping[str, Any]) -> SportOutingBody:
         duration_s=row["duration_s"],
         climb_m=row["climb_m"],
         top_m=None if top is None else round(float(top), 1),
+        top_speed_mps=row["top_speed_mps"],
+        waves=row["waves"],
+        longest_wave_m=row["longest_wave_m"],
         title=row["title"],
         place=row["place"],
     )
@@ -106,7 +139,8 @@ def sport_outings_routes() -> APIRouter:
         with accounts.database.connect() as conn:
             rows: list[Mapping[str, Any]] = conn.execute(
                 "SELECT r.key, r.started_at, r.distance_m, r.duration_s,"
-                f" r.climb_m, r.title, r.place, {_TOP_SQL} AS top_m"
+                f" r.climb_m, r.title, r.place, {_TOP_SQL} AS top_m,"
+                f" {_WATER_SQL}"
                 " FROM runs r LEFT JOIN run_stats s ON s.run_id = r.id"
                 " WHERE r.user_id = %s AND r.activity = %s"
                 " AND r.started_at >= %s AND r.started_at < %s"

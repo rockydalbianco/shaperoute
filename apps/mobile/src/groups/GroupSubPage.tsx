@@ -14,6 +14,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Tap } from "../ui/Tap";
@@ -46,14 +47,7 @@ export function GroupSubPage({
   const edge = useEdgeBack(onBack, true);
   const titleRow = (
     <View style={styles.titleRow}>
-      <Tap
-        style={styles.back}
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel={t("Back")}
-      >
-        <Text style={styles.backText}>←</Text>
-      </Tap>
+      <BackButton onPress={onBack} />
       <Text style={styles.title} accessibilityRole="header">
         {title}
       </Text>
@@ -204,16 +198,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     flex: 1,

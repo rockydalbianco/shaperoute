@@ -18,6 +18,7 @@ import { commentOf } from "../api/comments";
 import { superLikeTextProblem } from "../api/reactions";
 import { t } from "../i18n";
 import { HeartBadge } from "../intro/HeartBadge";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   font,
@@ -126,7 +127,7 @@ function SheetBody({ sending, problem, onSend, onCancel }: Omit<Props, "visible"
           accessibilityHint={t("Write a comment to send your super like")}
           multiline
           autoFocus
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           editable={!sending}
         />
         <View style={styles.under}>

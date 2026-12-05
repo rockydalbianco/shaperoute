@@ -34,6 +34,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Tap } from "../ui/Tap";
@@ -408,14 +409,7 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
         contentContainerStyle={[styles.content, { paddingTop, paddingBottom }]}
       >
         <View style={styles.titleRow}>
-          <Tap
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Tap>
+          <BackButton onPress={onBack} />
           <Text style={styles.eyebrow} accessibilityRole="header">
             {t("Groups")}
           </Text>
@@ -791,16 +785,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   eyebrow: {
     color: color.textMuted,

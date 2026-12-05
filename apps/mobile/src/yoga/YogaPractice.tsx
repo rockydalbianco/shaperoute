@@ -21,6 +21,7 @@ import {
 import { Tap } from "../ui/Tap";
 import { ClassesList } from "./classes/ClassesList";
 import { YOGA_CLASSES_ON } from "./classes/classesOn";
+import { CoursesPage } from "./CoursesPage";
 import { PracticePage } from "./PracticePage";
 import {
   asCategory,
@@ -33,6 +34,7 @@ import {
   yogaPoses,
 } from "./practices";
 import { groupTitle, lengthsLine, levelHint, practiceName } from "./practiceText";
+import { YOGA } from "./useYogaWeek";
 
 /** What «Practice» shows: its parts, in the selector's order. */
 export type PracticePart = "practices" | "courses" | "classes" | "poses";
@@ -69,8 +71,8 @@ function groupHint(group: PracticeGroup, practices: readonly Practice[]): string
  * a selector Practices · Courses · Poses over the page. «Practices» has the
  * goals, the times of the day and the levels, each group in its colour; a
  * touch opens the practice's page. «Poses» has every yoga pose with its
- * figure; a touch opens the pose's page. «Courses» says «Soon» until part C
- * brings them (the user's choice of 2026-12-03).
+ * figure; a touch opens the pose's page. «Courses» has the courses in
+ * progress and then all nine, each opening its page (TASK-531 part C).
  *
  * Under the practices and the courses, a line for yoga teachers with «Write
  * to MuW» (the user's ask and texts of 2026-12-03): the phone's mail app on
@@ -194,11 +196,7 @@ export function YogaPractice({
             );
           })}
 
-        {part === "courses" && (
-          <View style={styles.soon} testID="yoga-courses-soon">
-            <Text style={styles.soonText}>{t("Soon")}</Text>
-          </View>
-        )}
+        {part === "courses" && <CoursesPage activity={YOGA} />}
 
         {part === "classes" && <ClassesList fetchFn={fetchFn} />}
 
@@ -372,15 +370,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: fontSize.small,
     textAlign: "right",
-  },
-  soon: {
-    minHeight: MIN_TAP_SIZE * 4,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  soonText: {
-    ...font.heading,
-    color: color.textMuted,
   },
   count: {
     color: color.textMuted,

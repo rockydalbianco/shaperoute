@@ -2,6 +2,7 @@ import type { SportOuting } from "@shaperoute/shared-types";
 
 import { dayLabel } from "../activities/activityText";
 import { tPlural } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import { runDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import type { OutingMeasure } from "./sportMode";
@@ -12,9 +13,9 @@ import type { OutingMeasure } from "./sportMode";
  * slopes; distances in the app's units.
  */
 
-/** «2,861 m». */
+/** «2,861 m», «2.861 m»: in the app's language, not the phone's. */
 export function metresLabel(metres: number): string {
-  return `${Math.round(metres).toLocaleString()} m`;
+  return `${Math.round(metres).toLocaleString(appLanguage())} m`;
 }
 
 /** «+1,240 m»: metres climbed. */

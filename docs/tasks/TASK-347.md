@@ -659,3 +659,16 @@ Coordinatore).
   della distanza scelta.
 - **Restano**: E4 righello, E5 cronologia «torna a» (liste file al
   Coordinatore prima del codice); OTA dopo il 35 e prova sul telefono.
+- **Lista di E4 — righello** (al Coordinatore il 2026-12-05, prima del
+  codice): `CanvasMode` + `"measure"`, quinto segmento «Misura»; due tocchi
+  sulla mappa, linea tratteggiata fra i due punti e la distanza in linea
+  d'aria scritta dalla pagina accanto alla linea (testo già formattato
+  dall'app, km o miglia); un terzo tocco ricomincia; non cambia il disegno
+  né Annulla. La misura viaggia nel canvas come la guida, così `App.tsx`
+  resta fuori. File: `mapdraw/ruler.ts` (nuovo), `map/messages.ts`,
+  `map/mapPage.ts`, `map/MapView.tsx`, `mapdraw/useMapCanvas.ts`,
+  `mapdraw/DrawOnMap.tsx`, `i18n/` it de es fr (nel blocco della E), test
+  nuovi `map/mapPageRuler.test.ts`, `mapdraw/ruler.test.ts`,
+  `mapdraw/DrawOnMapRuler.test.tsx`. `mapPage.ts` e `MapView.tsx` sono
+  anche nella 557 F: si parte dopo il suo merge, o si unisce `main` prima
+  della PR.

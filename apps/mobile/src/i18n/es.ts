@@ -511,6 +511,21 @@ export const ES: Table = {
   "Keep my account": "Conservar mi cuenta",
   "Delete account": "Eliminar cuenta",
 
+  // src/settings/DataCopySetting.tsx (TASK-574 part C)
+  "Download my data": "Descargar mis datos",
+  "A copy of everything you have on MuW: activities, photos, messages. We prepare it and let you know when it's ready.":
+    "Una copia de todo lo que tienes en MuW: actividades, fotos, mensajes. La preparamos nosotros y te avisamos cuando esté lista.",
+  "Prepare the copy": "Preparar la copia",
+  "We're preparing your copy. We'll send you a notification when it's ready.":
+    "Estamos preparando tu copia. Te enviaremos una notificación cuando esté lista.",
+  "Your copy is ready · {size} · available until {date}":
+    "Tu copia está lista · {size} · disponible hasta el {date}",
+  Download: "Descargar",
+  "You can ask for one copy a day. Try again tomorrow.":
+    "Puedes pedir una copia al día. Vuelve a intentarlo mañana.",
+  "We couldn't download the copy. Try again.":
+    "No hemos podido descargar la copia. Vuelve a intentarlo.",
+
   // src/profile/UserProfilePage.tsx
   "Log in to see the profiles of the others.":
     "Inicia sesión para ver los perfiles de los demás.",

@@ -31,10 +31,12 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
 import { Cascade } from "../ui/Cascade";
 import { IslandLayer } from "../ui/IslandLayer";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { SheetModal } from "../ui/SheetModal";
+import { useGlassMode } from "../ui/useGlassMode";
 import { useBlockedNow } from "./blockedNow";
 import { CommentActions } from "./CommentActions";
 import { CommentAvatar } from "./CommentAvatar";
@@ -71,6 +73,7 @@ type Props = {
  * an API without comments, nothing.
  */
 export function DrawingComments({ drawingId }: Props) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   const comments = useDrawingComments(drawingId);
   const [open, setOpen] = useState(false);
   if (comments.status === "off") {
@@ -79,7 +82,7 @@ export function DrawingComments({ drawingId }: Props) {
   return (
     <>
       <Pressable
-        style={styles.button}
+        style={[styles.button, plain]}
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityHint={t("Opens the comments of this drawing.")}
@@ -110,6 +113,7 @@ type SheetProps = {
  * {name}» over the field, and what is written goes under that comment.
  */
 export function CommentsSheet({ visible, comments, onClose }: SheetProps) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   const insets = useSafeAreaInsets();
   // The sheet in the glass look (TASK-469 A7a).
   const [glassSheet, glassBack] = useGlassSheet();
@@ -286,7 +290,7 @@ export function CommentsSheet({ visible, comments, onClose }: SheetProps) {
               editable={!comments.sending}
             />
             <Pressable
-              style={[styles.send, !canSend && styles.sendOff]}
+              style={[styles.send, plain, !canSend && styles.sendOff]}
               onPress={onSend}
               disabled={!canSend}
               accessibilityRole="button"
@@ -361,6 +365,7 @@ function CommentsList({
   onAuthor,
   onReply,
 }: ListProps) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   if (comments.status === "loading") {
     return (
       <View style={styles.middle}>
@@ -374,7 +379,7 @@ function CommentsList({
       <View style={styles.middle}>
         <Text style={styles.problem}>{comments.problem}</Text>
         <Pressable
-          style={styles.again}
+          style={[styles.again, plain]}
           onPress={comments.reload}
           accessibilityRole="button"
         >

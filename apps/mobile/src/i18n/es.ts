@@ -171,6 +171,10 @@ export const ES: Table = {
   "Up to {count} places.": "Hasta {count} lugares.",
   "Places you add stay on the phone, so shapes there are drawn faster, even without signal.":
     "Los lugares que añades se quedan en el teléfono: allí las formas se dibujan más rápido, incluso sin señal.",
+  // TASK-565 part F2: offline maps need an account for a new map
+  "Sign in to get this map": "Inicia sesión para obtener este mapa",
+  "To ask for a new map, sign in. Maps already ready download anyway.":
+    "Para pedir un mapa nuevo, inicia sesión. Los mapas ya listos se descargan igualmente.",
 
   // src/engine/ZoneNotice.tsx
   "Downloading the maps of your area ({size}) so routes work without signal.":
@@ -4309,6 +4313,65 @@ export const ES: Table = {
   "Delete recipe": "Eliminar receta",
   "Delete this recipe? It is removed from this phone, with its photos.":
     "¿Eliminar esta receta? Se quita de este teléfono, con sus fotos.",
+  // src/nutrition/userRecipes (TASK-564 part C1: publishing, «Community recipes», the page of a recipe; approved by the user on 2026-12-05)
+  "Community recipes": "Recetas de la comunidad",
+  "There's room for your recipe here.": "Aquí hay sitio para tu receta.",
+  "Share the dish you make best: a photo, the ingredients and the steps. We guide you one step at a time.":
+    "Comparte el plato que mejor te sale: una foto, los ingredientes y los pasos. Te guiamos paso a paso.",
+  "1 · Take a photo of the dish": "1 · Haz una foto del plato",
+  "2 · Choose the ingredients": "2 · Elige los ingredientes",
+  "3 · Write how to make it": "3 · Escribe cómo se hace",
+  "No recipes yet. Be the first to publish one.":
+    "Todavía no hay recetas. Publica tú la primera.",
+  "Recipe by {name}": "Receta de {name}",
+  "Written by a user, not checked by MuW.":
+    "Escrita por un usuario, no revisada por MuW.",
+  "Your recipe is on MuW.": "Tu receta está en MuW.",
+  "Before you publish": "Antes de publicar",
+  "Everyone who uses MuW will see your recipe, with your name.":
+    "Tu receta la verá cualquiera que use MuW, con tu nombre.",
+  "Publish only recipes and photos that are yours.":
+    "Publica solo recetas y fotos tuyas.",
+  "Nothing copied from websites or books.": "Nada copiado de webs o libros.",
+  "Nothing offensive.": "Nada ofensivo.",
+  "No health or diet promises.": "Nada de promesas de salud o de dieta.",
+  "MuW can hide a recipe that is reported.": "MuW puede ocultar una receta denunciada.",
+  "I agree": "Acepto",
+  "Log in to publish your recipe.": "Inicia sesión para publicar tu receta.",
+  "Publish this recipe? Everyone who uses MuW will see it, with your name.":
+    "¿Publicar esta receta? La verá cualquiera que use MuW, con tu nombre.",
+  "Foods you added yourself are published as written lines: for others they are not counted in the calories.":
+    "Los alimentos que has añadido tú se publican como líneas escritas: para los demás no cuentan en las calorías.",
+  "Publishing…": "Publicando…",
+  "This recipe can't be published: its name, a hand-typed ingredient or a step has words that can't be used. Change them and try again.":
+    "Esta receta no se puede publicar: en el nombre, en un ingrediente escrito a mano o en un paso hay palabras que no se pueden usar. Cámbialas y vuelve a intentarlo.",
+  "The recipe could not be published. Try again.":
+    "No se ha podido publicar la receta. Vuelve a intentarlo.",
+  "The recipe is on MuW, but a photo could not be sent. Try again.":
+    "La receta está en MuW, pero una foto no se ha podido enviar. Vuelve a intentarlo.",
+  "On MuW": "En MuW",
+  "Changed after publishing.": "Cambiada después de publicarla.",
+  "Update on MuW": "Actualizar en MuW",
+  "Remove from MuW": "Quitar de MuW",
+  "Remove this recipe from MuW? It stays on your phone. Copies that others saved stay on their phones.":
+    "¿Quitar esta receta de MuW? Se queda en tu teléfono. Las copias que otros han guardado se quedan en sus teléfonos.",
+  "Removed from MuW.": "Quitada de MuW.",
+  "Delete this recipe? It is removed from this phone, with its photos, and from MuW.":
+    "¿Eliminar esta receta? Se quita de este teléfono, con sus fotos, y de MuW.",
+  "Log in to see the community's recipes.":
+    "Inicia sesión para ver las recetas de la comunidad.",
+  "The recipes could not be loaded.": "No se han podido cargar las recetas.",
+  "All@@recipes": "Todas",
+  "No recipes in this category yet.": "Todavía no hay recetas en esta categoría.",
+  "Saved@@recipe": "Guardada",
+  "A saved copy stays on your phone, with the author's name, even if the recipe is removed from MuW.":
+    "La copia guardada se queda en tu teléfono, con el nombre del autor, aunque la receta se quite de MuW.",
+  "Saved recipes": "Recetas guardadas",
+  "Remove from saved": "Quitar de las guardadas",
+  "This recipe is no longer on MuW. This is the copy saved on your phone.":
+    "Esta receta ya no está en MuW. Esta es la copia guardada en tu teléfono.",
+  // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
+  "Send it to a friend": "Envíasela a un amigo",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Añadir desde una foto",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
@@ -4523,6 +4586,9 @@ export const ES: Table = {
   "Turns MuW into your paragliding app": "Convierte MuW en tu app de parapente",
   // TASK-526 part B: the page «Routines» of the Stretching mode; approved by the user on 2026-11-29 (Annex A) and 2026-12-05.
   Routines: "Rutinas",
+  // TASK-526 part B: the Stretching mode in the sport panel; approved by the user on 2026-12-05.
+  "Stretching mode": "Modo estiramientos",
+  "Turns MuW into your stretching app": "Convierte MuW en tu app de estiramientos",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Abre la página del grupo",
@@ -4563,6 +4629,21 @@ export const ES: Table = {
   "Long press a tile of «Last outing» to choose its number.":
     "Mantén pulsada una casilla de «Última salida» para elegir su número.",
   "Restore defaults": "Restablecer",
+
+  // src/spots/SpotsMap.tsx, SpotSheet.tsx, spotText.ts and the «Spots» tab (TASK-533 part E, approved by the user on 2026-12-05)
+  "Zoom in to see the spots.": "Acerca el mapa para ver los spots.",
+  "Zoom in to see all the spots.": "Acerca el mapa para verlos todos.",
+  "The spots could not be loaded.": "No se pudieron cargar los spots.",
+  "Unnamed spot": "Spot sin nombre",
+  "Missing a spot? Add it on OpenStreetMap.":
+    "¿Falta un spot? Añádelo en OpenStreetMap.",
+  "No spots here on OpenStreetMap yet.": "OpenStreetMap aún no tiene spots aquí.",
+  Marina: "Puerto deportivo",
+  "Sailing club": "Club náutico",
+  "Spots map": "Mapa de spots",
+  Spots: "Spots",
+  "Search spots": "Buscar spots",
+  "Your outings here: {count}": "Tus salidas aquí: {count}",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Tu salida",
@@ -4759,6 +4840,8 @@ export const ES: Table = {
   "Goals scored": "Goles marcados",
   // TASK-552 part B5c: the two taps on the pitch's corners (English in Annex A); approved by the user on 2026-12-05
   "Tap two opposite corners of the pitch": "Toca dos esquinas opuestas del campo",
+  // TASK-552 part B5e: the «Match» page of an activity (English in Annex A); approved by the user on 2026-12-05
+  Match: "Partido",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).
@@ -4834,6 +4917,16 @@ export const ES: Table = {
   "Tap two points to measure the distance as the crow flies. Tap again to start over.":
     "Toca dos puntos para medir la distancia en línea recta. Toca otra vez para empezar de nuevo.",
   // end of TASK-347 part E4
+
+  // TASK-347 part E5: «History» of «Draw on the map», «go back to» a step
+  "History@@draw": "Historial",
+  "Beginning@@history": "Inicio",
+  "Turn@@history": "Girar",
+  "Start point@@history": "Salida",
+  "Picture@@history": "Imagen",
+  "Tap a step to go back to it. Redo takes you forward again.":
+    "Toca un paso para volver a él. Con Rehacer vuelves a avanzar.",
+  // end of TASK-347 part E5
 
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":

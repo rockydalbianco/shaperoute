@@ -32,16 +32,30 @@ type Props = {
   halves: readonly LiveHalf[];
 };
 
+type CellsProps = {
+  pitch: MatchPitch;
+  /** The time in each zone, row by row from the top as drawn: milliseconds
+   * here, seconds as kept with the match; only their shares count. */
+  cells: readonly number[];
+};
+
 function pct(share: number): DimensionValue {
   return `${Math.round(share * 10000) / 100}%`;
 }
 
 export function PitchHeat({ pitch, fixes, halves }: Props) {
-  const { frame, heat } = useMemo(() => {
-    const frame = frameOf(pitch.corners);
-    return { frame, heat: heatOf(frame, fixes, halves) };
-  }, [pitch, fixes, halves]);
-  const most = Math.max(...heat.cells);
+  const cells = useMemo(
+    () => heatOf(frameOf(pitch.corners), fixes, halves).cells,
+    [pitch, fixes, halves],
+  );
+  return <PitchHeatCells pitch={pitch} cells={cells} />;
+}
+
+/** The pitch and its zones from a heat map already worked out: the one
+ * kept with a match, on its activity page (part B5e). */
+export function PitchHeatCells({ pitch, cells }: CellsProps) {
+  const frame = useMemo(() => frameOf(pitch.corners), [pitch]);
+  const most = Math.max(0, ...cells);
   const tall = frame.length / frame.width;
   return (
     <View style={styles.card} testID="pitch-heat">
@@ -54,7 +68,7 @@ export function PitchHeat({ pitch, fixes, halves }: Props) {
         accessibilityLabel={t("Where you played")}
       >
         {most > 0 &&
-          heat.cells.map((ms, i) =>
+          cells.map((ms, i) =>
             ms === 0 ? null : (
               <View
                 key={i}

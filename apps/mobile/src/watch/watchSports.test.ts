@@ -83,6 +83,52 @@ describe("the watch's sports", () => {
     ]);
   });
 
+  it("give the water sports their speeds, miles and waves (TASK-533 part F)", () => {
+    const of = (activity: string) =>
+      WATCH_SPORTS.find((sport) => sport.activity === activity);
+    expect(of("sailing")).toMatchObject({
+      appleWorkout: 38,
+      onWater: true,
+      gps: true,
+      guided: false,
+      speed: "knots",
+      nauticalMiles: true,
+      waves: false,
+    });
+    for (const board of ["windsurfing", "kitesurfing"]) {
+      expect(of(board)).toMatchObject({
+        appleWorkout: 45,
+        speed: "knots",
+        nauticalMiles: false,
+        waves: false,
+      });
+    }
+    expect(of("surfing")).toMatchObject({
+      appleWorkout: 45,
+      speed: "units",
+      nauticalMiles: false,
+      waves: true,
+    });
+    // Everything else keeps its pace: a ride's speeds on the watch are
+    // TASK-370 part C's.
+    expect(
+      WATCH_SPORTS.filter((sport) => sport.speed !== null).map((s) => s.activity),
+    ).toEqual(["sailing", "windsurfing", "kitesurfing", "surfing"]);
+    expect(of("running")).toMatchObject({
+      speed: null,
+      nauticalMiles: false,
+      waves: false,
+    });
+  });
+
+  it("keep the version a watch built before the water sports reads", () => {
+    // New keys only, at the end of each sport: the watch's decoder leaves
+    // out the ones it does not know (WatchSports.swift).
+    expect(WATCH_SPORTS_VERSION).toBe(1);
+    const keys = Object.keys(WATCH_SPORTS[0]);
+    expect(keys.slice(-3)).toEqual(["speed", "nauticalMiles", "waves"]);
+  });
+
   it("take a sport the table does not name as outdoors and offered", () => {
     const { pace: _pace, onWater: _onWater, ...plain } = SPORT_PROFILES[2];
     expect(watchSportOf({ ...plain, activity: "xc_skiing" })).toMatchObject({

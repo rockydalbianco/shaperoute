@@ -1,0 +1,56 @@
+{
+  "spots": [
+    {
+      "id": 201,
+      "kind": "spot",
+      "sports": ["sailing", "windsurfing"],
+      "lat": 46.0671,
+      "lon": 11.1214,
+      "name": "Spiaggia Prova",
+      "place": "Lago Prova",
+      "osm_url": "https://www.openstreetmap.org/node/1"
+    },
+    {
+      "id": 202,
+      "kind": "spot",
+      "sports": ["kitesurfing"],
+      "lat": 46.0371,
+      "lon": 11.1214,
+      "name": null,
+      "place": "Borgo Prova",
+      "osm_url": "https://www.openstreetmap.org/node/2"
+    },
+    {
+      "id": 203,
+      "kind": "spot",
+      "sports": ["surfing"],
+      "lat": 46.3,
+      "lon": 11.3,
+      "name": null,
+      "place": null,
+      "osm_url": "https://www.openstreetmap.org/node/3"
+    },
+    {
+      "id": 204,
+      "kind": "club",
+      "sports": ["sailing", "windsurfing"],
+      "lat": 46.1,
+      "lon": 11.1,
+      "name": "Circolo Prova",
+      "place": null,
+      "osm_url": "https://www.openstreetmap.org/node/4"
+    },
+    {
+      "id": 205,
+      "kind": "marina",
+      "sports": ["sailing"],
+      "lat": 46.51,
+      "lon": 11.51,
+      "name": "Porto Prova",
+      "place": null,
+      "osm_url": "https://www.openstreetmap.org/way/100"
+    }
+  ],
+  "more": false,
+  "attribution": "© OpenStreetMap contributors"
+}

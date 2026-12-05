@@ -205,3 +205,40 @@ test("the places in the app's language", async () => {
   expect(screen.getByRole("button", { name: "Aggiungi un posto" })).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Togli Bolzano" })).toBeOnTheScreen();
 });
+
+// --- Only an account asks for a new map (TASK-565 part F2) ---
+
+const SIGN_IN_NOTE =
+  "To ask for a new map, sign in. Maps already ready download anyway.";
+
+test("a place the server prepares only for an account says to sign in", async () => {
+  savePlaces([kept(RIVA, { status: "later", needsAccount: true })]);
+  await render(<OfflineMapsSetting baseUrl={null} signedIn={false} />);
+  expect(
+    screen.getByText("Riva del Garda · Sign in to get this map"),
+  ).toBeOnTheScreen();
+  expect(screen.getByText(SIGN_IN_NOTE)).toBeOnTheScreen();
+  // In grey, with nothing to touch, as «Sign in to share live».
+  expect(screen.queryByRole("button", { name: /Sign in/ })).toBeNull();
+});
+
+test("signed in, no note, and the places read as before", async () => {
+  savePlaces([kept(RIVA, { status: "later", waitUntil: 5, needsAccount: false })]);
+  await render(<OfflineMapsSetting baseUrl={null} signedIn />);
+  expect(screen.getByText("Riva del Garda · Trying again later")).toBeOnTheScreen();
+  expect(screen.queryByTestId("offline-maps-sign-in")).toBeNull();
+});
+
+test("the texts of the account in the app's language", async () => {
+  await act(async () => saveLanguageChoice("it"));
+  savePlaces([kept(RIVA, { status: "later", needsAccount: true })]);
+  await render(<OfflineMapsSetting baseUrl={null} signedIn={false} />);
+  expect(
+    screen.getByText("Riva del Garda · Accedi per avere questa mappa"),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByText(
+      "Per chiedere una mappa nuova, accedi. Quelle già pronte si scaricano comunque.",
+    ),
+  ).toBeOnTheScreen();
+});

@@ -165,6 +165,7 @@ export function StretchHome({ now, fetchFn, part = "all", over, under }: Props) 
     <View style={styles.home} testID="stretch-home">
       {today && (
         <TodayPart
+          titled={part === "all"}
           now={now}
           fetchFn={fetchFn}
           first={first}
@@ -190,6 +191,7 @@ export function StretchHome({ now, fetchFn, part = "all", over, under }: Props) 
 
 /** The week, the routine for this moment with «Start», «My routines». */
 function TodayPart({
+  titled,
   now,
   fetchFn,
   first,
@@ -197,6 +199,8 @@ function TodayPart({
   under,
   onOpen,
 }: {
+  /** «TODAY» on the card: not under the page title «Today» of the mode. */
+  titled: boolean;
   now?: Date;
   fetchFn?: typeof fetch;
   first: Animated.Value;
@@ -228,6 +232,7 @@ function TodayPart({
           of={today}
           routine={routine}
           tint={color.stretch[today.group]}
+          titled={titled}
           onStart={() =>
             startCategorySession(today.key, routine.choice.minutes, routine.exercises)
           }

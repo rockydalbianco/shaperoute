@@ -2090,13 +2090,24 @@ export type PushLanguage = "en" | "de" | "it" | "es" | "fr";
  * PUT /me/push-token (TASK-262): this phone's Expo push token, sent once the
  * phone allowed notifications and «Push notifications» is on. `language`
  * is the app's on this phone: the notifications are written in it, in
- * English without it. Taken back with DELETE /me/push-token/{token}. Both
- * answer 204.
+ * English without it. Taken back with POST /me/push-token/forget
+ * (`PushTokenForgetRequest`; DELETE /me/push-token/{token} stays for the
+ * apps of before). Both answer 204.
  */
 export interface PushTokenRequest {
   token: string;
   platform: PushPlatform;
   language?: PushLanguage | null;
+}
+
+/**
+ * POST /me/push-token/forget (TASK-567 part C1): the token this phone takes
+ * back, in the body and not in the path, so that no access log writes it.
+ * 204, also for a token the account did not have; 422 for one that is not
+ * an Expo token.
+ */
+export interface PushTokenForgetRequest {
+  token: string;
 }
 
 /**
@@ -3286,10 +3297,27 @@ export interface MessagePostCard {
    * part E), without a run (TASK-562): `activity` is "gym" or
    * "stretching", no distance, no line. Null for the post of a run; absent
    * from an API of before. Only an app that says PLANS_READ or
-   * ROUTINES_READ is given one (fixtures/message-post-plan.json). */
-  source?: typeof PLAN_SOURCE | typeof ROUTINE_SOURCE | null;
-  /** The plan's or the routine's name; null for the post of a run. */
+   * ROUTINES_READ is given one (fixtures/message-post-plan.json). A
+   * member's recipe posted (TASK-564 part D) is RECIPE_SOURCE: `activity`
+   * says "recipe" too, which is no sport, and only an app that says
+   * RECIPES_READ is given one (fixtures/message-post-recipe.json). */
+  source?: typeof PLAN_SOURCE | typeof ROUTINE_SOURCE | typeof RECIPE_SOURCE | null;
+  /** The plan's, the routine's or the recipe's name; null for the post of
+   * a run. */
   name?: string | null;
+  /** The cover of a recipe posted (TASK-564 part D): the first of its
+   * photos. Null for every other post; absent from an API of before. */
+  cover?: MessagePostCover | null;
+}
+
+/** The cover of a recipe on the card of its post in a message (TASK-564
+ * part D): a JPEG fetched with the token, as a photo of a drawing. */
+export interface MessagePostCover {
+  /** On this API (GET /drawings/{id}/photos/{n}); it changes when the
+   * photo does. */
+  url: string;
+  width: number;
+  height: number;
 }
 
 /**
@@ -3629,4 +3657,5 @@ export * from "./gear.ts";
 export * from "./groups.ts";
 export * from "./groupChat.ts";
 export * from "./flyingSites.ts";
+export * from "./waterSportSpots.ts";
 export * from "./yogaClasses.ts";

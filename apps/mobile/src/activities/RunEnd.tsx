@@ -27,7 +27,7 @@ import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
 import { showSavedLogo } from "../intro/SavedLogo";
 import { flightFixesOf, keepFlight } from "../air/flightArchive";
-import { loadRun } from "../navigation/trackStore";
+import { loadRun, type SavedRun } from "../navigation/trackStore";
 import { NutritionInvite } from "../nutrition/NutritionInvite";
 import { runActivityOf } from "../settings/sport";
 import { useSport } from "../settings/useSport";
@@ -85,6 +85,21 @@ type Props = {
    */
   imported?: { sport: RunActivity | null; visibility?: Visibility };
   /**
+   * The sport the run came with, over the one of «Settings»: a workout of
+   * the Apple Watch says its own (TASK-533 part F), so a surf session from
+   * the wrist is saved as one with «Settings» on «Run». Absent for a run of
+   * the phone, recorded with the sport of «Settings».
+   */
+  sport?: RunActivity;
+  /**
+   * The workout of the Apple Watch on screen (TASK-533 part F1b): the line
+   * of the photos, the night before it and a flight kept come from it, not
+   * from the file of the phone's run, which may hold another run not saved
+   * yet. Nothing goes to the phone's health data: the watch saved the
+   * workout there itself. Absent for a run of the phone.
+   */
+  watchRun?: SavedRun;
+  /**
    * The card folded at the end (TASK-478 part b): this form's «Save», for
    * the strip's, so that it does all that this one does, the choices of
    * the form with it. Null without an account: no «Save» then.
@@ -134,6 +149,8 @@ export function RunEnd({
   health: phoneHealth = healthPhone(),
   sleep: phoneSleep = sleepReader(),
   imported,
+  sport: cameWith,
+  watchRun,
   saveRef,
 }: Props) {
   const {
@@ -167,10 +184,11 @@ export function RunEnd({
   // saved (the user's choice, ADR-0304): nobody is public without having
   // chosen it. An activity added from a file is an old one: «Only me», but
   // from the Feed's «+» «Everyone» (TASK-476, the user's choice).
-  // The activity is the sport chosen in «Settings», or the one the file says.
+  // The activity is the sport chosen in «Settings», or the one the file or
+  // the watch says.
   const [choice, setChoice] = useState<DrawingChoice>(() => ({
     ...NOT_CHOSEN,
-    activity: imported?.sport ?? runActivityOf(sport),
+    activity: imported?.sport ?? cameWith ?? runActivityOf(sport),
     visibility:
       imported === undefined
         ? loadVisibility(owner)
@@ -202,7 +220,9 @@ export function RunEnd({
   // The pages of the post, the map among the photos (TASK-348).
   const [items, setItems] = useState<PostItem[]>([{ kind: "drawing" }]);
   // The line a photo can carry: the run just ended, never an imported one.
-  const [ended] = useState(() => (imported === undefined ? loadRun() : null));
+  const [ended] = useState(
+    () => watchRun ?? (imported === undefined ? loadRun() : null),
+  );
   const [line] = useState<LatLon[] | null>(
     () => ended?.track.fixes.map((fix) => fix.point) ?? null,
   );
@@ -264,11 +284,15 @@ export function RunEnd({
     toGear?.(gear.chosen);
     // The run as the phone keeps it, read before «Save» lets the file go:
     // only after the user's yes to the phone's health data.
-    const run = health !== null && loadHealthOn() ? loadRun() : null;
+    // Never for a workout of the watch: Apple Health has it from the watch.
+    const run =
+      watchRun === undefined && health !== null && loadHealthOn() ? loadRun() : null;
     // A flight is kept whole on the phone too, for its analysis and its
     // IGC file (TASK-479 part F1): the API keeps only its line.
     const flown =
-      imported === undefined && choice.activity === "paragliding" ? loadRun() : null;
+      imported === undefined && choice.activity === "paragliding"
+        ? (watchRun ?? loadRun())
+        : null;
     const kept = onSave();
     setFailed(!kept);
     if (kept) {

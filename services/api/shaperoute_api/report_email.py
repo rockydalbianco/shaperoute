@@ -30,6 +30,9 @@ the rest of its conversation. A message with a photo, a video or a drawing (TASK
 says so, and the page of the link shows it: the file comes from the same
 address, `?t=…&part=media`, so whoever runs MuW needs no account; «Hide»
 hides the attachment with its message.
+Of a member's recipe posted (TASK-564, recipe_posts.py), which has no title
+and no description, the email holds what its author wrote: the name, the
+ingredients and the steps (recipe_lines).
 
 Off unless the environment has RESEND_API_KEY, SHAPEROUTE_EMAIL_SECRET,
 SHAPEROUTE_DOMAIN and SHAPEROUTE_REPORTS_TO (docs/DEPLOY.md, «Email delle
@@ -49,7 +52,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from html import escape
-from typing import TYPE_CHECKING, Annotated, Literal, get_args
+from typing import TYPE_CHECKING, Annotated, Any, Literal, get_args
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
@@ -243,8 +246,8 @@ class Reported:
     reporter: str
     author: str
     author_id: UUID
-    # Title and description, the comment's text, the name and the bio, or a
-    # group run's title, «Where exactly», notes and day.
+    # Title and description, a recipe's words, the comment's text, the name
+    # and the bio, or a group run's title, «Where exactly», notes and day.
     lines: tuple[str, ...]
     reports: int
     hidden: bool
@@ -252,10 +255,30 @@ class Reported:
 
 def _drawing(conn: Connection[DictRow], target: UUID) -> DictRow | None:
     return conn.execute(
-        "SELECT d.title, d.description, d.hidden_at, u.username, u.public_id"
-        " FROM drawings d JOIN users u ON u.id = d.user_id WHERE d.id = %s",
+        "SELECT d.title, d.description, d.recipe, d.hidden_at, u.username,"
+        " u.public_id FROM drawings d JOIN users u ON u.id = d.user_id"
+        " WHERE d.id = %s",
         (target,),
     ).fetchone()
+
+
+def recipe_lines(recipe: Mapping[str, Any]) -> tuple[str, ...]:
+    """A member's recipe posted (TASK-564), for the email: every word its
+    author wrote, so its name, the ingredients typed by hand and the steps.
+    A food of the app's table is its key and its grams: nobody typed it.
+    No title and no description: a recipe has neither."""
+    ingredients = tuple(
+        str(item["text"]) if "text" in item else f"{item['grams']} g of {item['key']}"
+        for item in recipe.get("ingredients") or ()
+    )
+    return (
+        f"Recipe: {recipe.get('name') or '(none)'}",
+        f"Group: {recipe.get('group')}, servings: {recipe.get('servings')},"
+        f" language: {recipe.get('language')}",
+        *(f"Ingredient {n}: {line}" for n, line in enumerate(ingredients, 1)),
+        *(f"Step {n}: {step}" for n, step in enumerate(recipe.get("steps") or (), 1)),
+        "Its photos are not in this email: they are on the post.",
+    )
 
 
 def _comment(conn: Connection[DictRow], target: UUID) -> DictRow | None:
@@ -417,7 +440,9 @@ def reported(conn: Connection[DictRow], report_id: UUID) -> Reported | None:
     lines: tuple[str, ...]
     if kind == "drawing":
         row = _drawing(conn, target)
-        if row is not None:
+        if row is not None and row["recipe"] is not None:
+            lines = recipe_lines(row["recipe"])
+        elif row is not None:
             lines = (
                 f"Title: {row['title'] or '(none)'}",
                 f"Description: {row['description'] or '(none)'}",

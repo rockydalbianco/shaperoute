@@ -68,6 +68,7 @@ import { favoriteOfMessage } from "./messageDrawing";
 import { MediaViewer } from "./MediaViewer";
 import { liveCardOpens } from "./LiveMessageCard";
 import { MessageMedia } from "./MessageMedia";
+import { MessageRecipe, opensRecipe } from "./MessageRecipe";
 import { MessageSheet, type SheetFor } from "./MessageSheet";
 import { dayTitle, opensDay, timeLabel } from "./messageTime";
 import { useMessagesDoor } from "./messagesDoor";
@@ -75,6 +76,8 @@ import { type MessageFile, pickMessageFile } from "./pickMessageMedia";
 import { VideoPoster } from "./VideoPoster";
 import { LiveViewScreen } from "../liveShare/LiveViewScreen";
 import { BackButton } from "../ui/BackButton";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 
 /** How often an open conversation is asked again while the two write: a
  * reply within seconds. Slower after a while of silence (RHYTHM). */
@@ -195,6 +198,8 @@ export function ConversationScreen({
   const [viewing, setViewing] = useState<MessageAttachment | null>(null);
   // A live share opened from its card (TASK-468 part B1): whose, and which.
   const [watching, setWatching] = useState<{ id: string; name: string } | null>(null);
+  // A recipe opened from its card (TASK-564 part D): its post's id.
+  const [cooking, setCooking] = useState<string | null>(null);
   const [choosingDrawing, setChoosingDrawing] = useState(false);
   const poster = useRef<Poster | null>(null);
   // Asked to read again at once: a message refused may mean a request
@@ -530,9 +535,14 @@ export function ConversationScreen({
     return () => setWatching({ id: live.share_id, name });
   }
 
-  /** The tap of a post's bubble; none for a post who reads may not open. */
+  /** The tap of a post's bubble; none for a post who reads may not open.
+   * A recipe opens on its own page, over the conversation (TASK-564 part
+   * D): it has no place on the map. */
   function postOpener(card: MessagePostCard | null | undefined) {
-    return card ? () => openPost(card.id) : null;
+    if (!card) {
+      return null;
+    }
+    return opensRecipe(card) ? () => setCooking(card.id) : () => openPost(card.id);
   }
 
   function choose(kind: AttachKind) {
@@ -881,6 +891,17 @@ export function ConversationScreen({
           onClose={() => setWatching(null)}
         />
       )}
+      {cooking !== null && token !== null && apiUrl !== null && (
+        <MessageRecipe
+          postId={cooking}
+          apiUrl={apiUrl}
+          token={token}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+          onClose={() => setCooking(null)}
+          onProblem={setProblem}
+        />
+      )}
       {sheet !== null && token !== null && apiUrl !== null && (
         <MessageSheet
           apiUrl={apiUrl}
@@ -985,6 +1006,7 @@ function Starters({
   source: PersonPicture | null;
   onPick: (text: string) => void;
 }) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   const name = person.username;
   const starters = [
     t("Hi {name}!", { name }),
@@ -1005,7 +1027,7 @@ function Starters({
       {starters.map((starter) => (
         <Pressable
           key={starter}
-          style={({ pressed }) => [styles.starter, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.starter, plain, pressed && styles.pressed]}
           onPress={() => onPick(starter)}
           accessibilityRole="button"
           accessibilityHint={t("Writes it in the box. Nothing is sent yet.")}
@@ -1047,6 +1069,8 @@ function Foot({
   onDelete,
   onBlock,
 }: FootProps) {
+  // Before any answer: the hooks of every Foot are the same.
+  const primary = buttonGlass(useGlassMode(), "primary");
   if (state === "waiting") {
     return (
       <Text style={styles.hint}>
@@ -1104,6 +1128,7 @@ function Foot({
         <Pressable
           style={({ pressed }) => [
             styles.send,
+            primary,
             (pressed || sending || empty) && styles.pressed,
           ]}
           onPress={onSend}
@@ -1129,9 +1154,14 @@ function Answer({
   disabled: boolean;
   danger?: boolean;
 }) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   return (
     <Pressable
-      style={({ pressed }) => [styles.answer, (pressed || disabled) && styles.pressed]}
+      style={({ pressed }) => [
+        styles.answer,
+        plain,
+        (pressed || disabled) && styles.pressed,
+      ]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"

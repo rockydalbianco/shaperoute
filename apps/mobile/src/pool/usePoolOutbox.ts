@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { sendWaitingSleep } from "../activities/sleepOut";
+import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { savePoolSwimOnApi } from "../api/poolSwims";
 import { keepForDrawing, sendWaitingDrawings } from "../social/drawingOutbox";
 import { keepOrder } from "../social/drawingOrder";
@@ -51,63 +52,66 @@ export function usePoolOutbox(fetchFn?: typeof fetch): {
   const { owner, refresh } = useActivitiesDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
-  const sending = useRef(false);
   const latest = useRef({ apiUrl, token, owner, refresh, fetchFn });
   // The latest of each, for a send that waits on the network.
   useEffect(() => {
     latest.current = { apiUrl, token, owner, refresh, fetchFn };
   });
 
-  const send = useCallback(async () => {
-    const { apiUrl: url, token: key, owner: who } = latest.current;
-    if (sending.current || url === null || key === null || who === null) {
-      return;
-    }
-    sending.current = true;
-    let sent = false;
-    let posts = false;
-    const options = { fetchFn: latest.current.fetchFn };
-    try {
-      for (const waiting of poolToSend(who)) {
-        const outcome = await savePoolSwimOnApi(
-          url,
-          key,
-          waiting.key,
-          waiting.request,
-          options,
-        );
-        if (outcome.kind === "ok") {
-          if (waiting.drawing !== undefined) {
-            keepForDrawing({ owner: who, key: waiting.key, ...waiting.drawing });
-            posts = true;
+  // One round at a time, and a «Save» made during one makes it go again
+  // as soon as it ends (TASK-569).
+  const rounds = useRef<(() => Promise<void>) | null>(null);
+  const send = useCallback(() => {
+    rounds.current ??= oneRoundAtATime(async () => {
+      const { apiUrl: url, token: key, owner: who } = latest.current;
+      if (url === null || key === null || who === null) {
+        return;
+      }
+      let sent = false;
+      let posts = false;
+      const options = { fetchFn: latest.current.fetchFn };
+      try {
+        for (const waiting of poolToSend(who)) {
+          const outcome = await savePoolSwimOnApi(
+            url,
+            key,
+            waiting.key,
+            waiting.request,
+            options,
+          );
+          if (outcome.kind === "ok") {
+            if (waiting.drawing !== undefined) {
+              keepForDrawing({ owner: who, key: waiting.key, ...waiting.drawing });
+              posts = true;
+            }
+            stopPoolWaiting(who, waiting.key);
+            sent = true;
+          } else if (
+            outcome.kind === "api_error" &&
+            (outcome.code === "invalid_request" || outcome.code === "http_error")
+          ) {
+            refusePoolWaiting(who, waiting.key, {
+              code: outcome.code,
+              message: outcome.message,
+            });
+          } else {
+            // No network, or the API is away: they wait for the next time.
+            break;
           }
-          stopPoolWaiting(who, waiting.key);
-          sent = true;
-        } else if (
-          outcome.kind === "api_error" &&
-          (outcome.code === "invalid_request" || outcome.code === "http_error")
-        ) {
-          refusePoolWaiting(who, waiting.key, {
-            code: outcome.code,
-            message: outcome.message,
-          });
-        } else {
-          // No network, or the API is away: they wait for the next time.
-          break;
+        }
+        if (posts) {
+          await sendWaitingDrawings(url, key, who, options);
+        }
+        // «Sleep last night» of what the API has now (TASK-467 part B2b):
+        // nothing waits, and nothing is asked, unless a post shows a night.
+        await sendWaitingSleep(url, key, who, options);
+      } finally {
+        if (sent) {
+          latest.current.refresh();
         }
       }
-      if (posts) {
-        await sendWaitingDrawings(url, key, who, options);
-      }
-      // «Sleep last night» of what the API has now (TASK-467 part B2b):
-      // nothing waits, and nothing is asked, unless a post shows a night.
-      await sendWaitingSleep(url, key, who, options);
-    } finally {
-      sending.current = false;
-      if (sent) {
-        latest.current.refresh();
-      }
-    }
+    });
+    return rounds.current();
   }, []);
 
   // Those left from before go as soon as somebody is signed in.

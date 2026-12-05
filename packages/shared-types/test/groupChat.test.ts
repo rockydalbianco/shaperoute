@@ -9,6 +9,7 @@ import pushData from "../fixtures/group-chat-push-data.json" with { type: "json"
 import chats from "../fixtures/group-chats.json" with { type: "json" };
 import unreadExample from "../fixtures/conversations-unread.json" with { type: "json" };
 import {
+  CLIENT_KEY_PATTERN,
   GROUP_MESSAGE_MAX_LENGTH,
   MESSAGE_MAX_LENGTH,
   READS_GROUP_CHAT_PHOTO_URLS,
@@ -43,6 +44,7 @@ const role = (value: string): GroupRole =>
 test("the examples are a group chat's bodies", () => {
   const asked: GroupMessageRequest = request;
   assert.equal(typeof asked.attachment?.media_id, "string");
+  assert.match(asked.client_key ?? "", CLIENT_KEY_PATTERN);
   const words = one(message);
   assert.equal(words.attachment, null);
   assert.equal(words.sender.username, "ada");

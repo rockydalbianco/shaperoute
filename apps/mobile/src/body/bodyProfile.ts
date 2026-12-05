@@ -1,6 +1,5 @@
-import { onOwnerChange, ownedFile } from "../account/currentOwner";
-import { COPY_SUFFIX } from "../storage/keptList";
-import { keptValue } from "../storage/keptValue";
+import { onOwnerChange } from "../account/currentOwner";
+import { ownedKept } from "../storage/ownedKept";
 
 /**
  * The runner's body (TASK-374, ADR-0318): sex, weight, height and year of
@@ -93,10 +92,7 @@ function thisYear(): number {
 
 /** The file of the account signed in, written through a copy beside it
  * (TASK-566): a write cut short leaves the body of before. */
-const bodyFile = keptValue(
-  () => ownedFile(BODY_FILE),
-  () => ownedFile(`${BODY_FILE}${COPY_SUFFIX}`),
-);
+const bodyFile = ownedKept(BODY_FILE);
 
 /** The body of the account signed in (TASK-507: each account its own,
  * none with nobody signed in); empty when none was kept or neither the

@@ -1,10 +1,14 @@
-import type {
-  DrawingDetail,
-  FeedPost,
-  MessagePostCard,
-  MessagePostRequest,
+import {
+  type DrawingDetail,
+  type FeedPost,
+  type MessagePostCard,
+  type MessagePostRequest,
+  PLAN_SOURCE,
+  RECIPE_SOURCE,
+  ROUTINE_SOURCE,
 } from "@shaperoute/shared-types";
 
+import { drawingThumbSource } from "../api/drawings";
 import { t, tLater } from "../i18n";
 import { shapeName } from "../i18n/shapeNames";
 import { distanceLabel } from "../units/format";
@@ -67,13 +71,17 @@ export function followersNote(post: PostToSend, me: string | null): string | nul
   });
 }
 
-/** What the card calls the post: its owner's title, else what it draws;
- * empty for a run without a title, a shape or a word. */
+/** What the card calls the post: its owner's title, else what it draws, or
+ * the name of the plan or the routine posted (TASK-562), or of the recipe
+ * (TASK-564 part D); empty for a run without a title, a shape or a word. */
 export function postTitle(
-  card: Pick<MessagePostCard, "title" | "shape" | "word" | "route_title">,
+  card: Pick<MessagePostCard, "title" | "shape" | "word" | "route_title" | "name">,
 ): string {
   if (card.title !== null && card.title !== "") {
     return card.title;
+  }
+  if (card.name !== undefined && card.name !== null && card.name !== "") {
+    return card.name;
   }
   if (card.shape !== null) {
     return shapeName(card.shape);
@@ -81,11 +89,52 @@ export function postTitle(
   return card.word ?? card.route_title ?? "";
 }
 
+/** What a post without a run sent in a message is (TASK-562): «Workout
+ * plan» or «Stretching routine», the words of its tile in the Feed
+ * (PlanPostTile, RoutinePostTile); null for the post of a run, and from an
+ * API of before. */
+export function postKind(card: Pick<MessagePostCard, "source">): string | null {
+  if (card.source === PLAN_SOURCE) {
+    return t("Workout plan");
+  }
+  if (card.source === ROUTINE_SOURCE) {
+    return t("Stretching routine");
+  }
+  return null;
+}
+
 /** «by ada · 4.0 km»: who published it and how long it is (the text «by
- * {user}» approved on 2026-11-12); a post without a line has no length. */
+ * {user}» approved on 2026-11-12); a post without a line has no length. A
+ * recipe (TASK-564 part D) says what it is and whose in one line, «Recipe
+ * by ada», the words of its card in «Community recipes» (approved on
+ * 2026-12-05). */
 export function postByline(
-  card: Pick<MessagePostCard, "author" | "distance_m" | "preview">,
+  card: Pick<MessagePostCard, "author" | "distance_m" | "preview" | "source">,
 ): string {
+  if (card.source === RECIPE_SOURCE) {
+    return t("Recipe by {name}", { name: card.author.username });
+  }
   const by = t("by {user}", { user: card.author.username });
   return card.preview.length < 2 ? by : `${by} · ${distanceLabel(card.distance_m)}`;
+}
+
+/** Where the cover of a recipe sent in a message is read (TASK-564 part
+ * D): its thumbnail, a photo of the post fetched with the token; null for
+ * any other post, for a recipe whose card has no cover, and while nobody
+ * is in. */
+export function postCover(
+  card: Pick<MessagePostCard, "source" | "cover">,
+  apiUrl: string | null | undefined,
+  token: string | null | undefined,
+  apiKey?: string | null,
+): { uri: string; headers: Record<string, string> } | null {
+  const cover = card.cover;
+  if (card.source !== RECIPE_SOURCE || !cover || !apiUrl || !token) {
+    return null;
+  }
+  // Its place is not said on the card, and the address already carries it.
+  const photo = { n: 1, url: cover.url, width: cover.width, height: cover.height };
+  return apiKey === undefined
+    ? drawingThumbSource(apiUrl, token, photo)
+    : drawingThumbSource(apiUrl, token, photo, apiKey);
 }

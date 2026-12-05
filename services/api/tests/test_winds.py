@@ -5,7 +5,6 @@ made here with eccodes' own samples, the transport is a fake."""
 
 from __future__ import annotations
 
-import bz2
 import json
 import math
 from datetime import UTC, datetime, timedelta
@@ -32,11 +31,14 @@ from shaperoute_api.winds.sources import (
     ALPS,
     ECMWF,
     ICON_D2,
+    ICON_D2_STEP_DEG,
+    cells_of,
     ecmwf,
     ecmwf_ranges,
     ecmwf_url,
     fields_of,
     icon_d2,
+    icon_d2_cells_url,
     icon_d2_url,
     latest_run,
 )
@@ -140,34 +142,114 @@ def test_the_speed_and_where_the_wind_comes_from():
     assert speed == 5.0 and from_deg == 217
 
 
+GRID_ID = "c6b12daa91ad64045b26c1b6452a2a20"
+MISSING_ON_CELLS = 9999.0
+
+
+def cells_grib(
+    values: np.ndarray, var: str = "u", level: int = 850, grid_id: str = GRID_ID
+) -> bytes:
+    """One GRIB2 message on ICON's own cells, as DWD gives them since
+    2026-12-03: no rows or columns, the grid named by its id."""
+    handle = eccodes.codes_grib_new_from_samples("GRIB2")
+    try:
+        eccodes.codes_set(handle, "gridDefinitionTemplateNumber", 101)
+        eccodes.codes_set(handle, "numberOfDataPoints", len(values))
+        eccodes.codes_set(handle, "uuidOfHGrid", grid_id)
+        eccodes.codes_set(handle, "discipline", 0)
+        eccodes.codes_set(handle, "parameterCategory", 2)
+        eccodes.codes_set(handle, "parameterNumber", 2 if var == "u" else 3)
+        eccodes.codes_set(handle, "typeOfFirstFixedSurface", 100)
+        eccodes.codes_set(handle, "level", level)
+        eccodes.codes_set(handle, "bitmapPresent", 1)
+        eccodes.codes_set(handle, "missingValue", MISSING_ON_CELLS)
+        eccodes.codes_set_values(handle, values.astype(float))
+        return eccodes.codes_get_message(handle)
+    finally:
+        eccodes.codes_release(handle)
+
+
+# Made-up cells: a lattice every 0.05°, each centre a little off it as the
+# model's triangles are, over a small piece of the Alps.
+SMALL_ALPS = Area("alps", 46.0, 46.4, 11.0, 11.6)
+CELL_LAT, CELL_LON = (
+    a.ravel()
+    for a in np.meshgrid(
+        np.arange(45.8, 46.62, 0.05) + 0.004, np.arange(10.8, 11.82, 0.05) - 0.003
+    )
+)
+
+
+def cell_wind(var: str, level: int, hour: int) -> np.ndarray:
+    base = 1.0 if var == "u" else -2.0
+    return base + 10 * (CELL_LON - 10.8) + 5 * (CELL_LAT - 45.8) + level / 1000 + hour
+
+
 def icon_files(hours: range) -> dict[str, bytes]:
-    # A made-up ICON-D2 grid over the Alps, south row first.
-    files = {}
+    files = {
+        icon_d2_cells_url(RUN, "CLAT"): cells_grib(CELL_LAT),
+        icon_d2_cells_url(RUN, "CLON"): cells_grib(CELL_LON),
+    }
     for hour in hours:
         for level in LEVELS:
             for var in ("u", "v"):
-                values = field_values(var, level, hour, 12, 30)
-                message = grib(var, level, values, 43.0, 4.0, 0.5, north_first=False)
-                files[icon_d2_url(RUN, var, level, hour)] = bz2.compress(message)
+                files[icon_d2_url(RUN, var, level, hour)] = cells_grib(
+                    cell_wind(var, level, hour), var, level
+                )
     return files
 
 
-def test_icon_d2_hour_by_hour_cut_to_the_alps(tmp_path: Path):
+def test_values_on_icons_cells_are_read_with_their_grid():
+    values = np.array([1.5, -2.0, MISSING_ON_CELLS, 3.25])
+    read, grid_id = cells_of(b"junk before" + cells_grib(values))
+    assert grid_id == GRID_ID
+    assert read[0] == 1.5 and read[1] == -2.0 and read[3] == 3.25
+    assert np.isnan(read[2])
+    with pytest.raises(ValueError, match="cells"):
+        cells_of(grib("u", 850, np.zeros((2, 2)), 46.0, 11.0, 0.5, north_first=False))
+
+
+def test_icon_d2_hour_by_hour_from_the_cells_to_the_alps_grid():
     transport = Fake(icon_files(range(3)))
-    grid = icon_d2(RUN, transport, hours=range(3))
+    grid = icon_d2(RUN, transport, hours=range(3), area=SMALL_ALPS, step_deg=0.1)
     assert grid.source == ICON_D2 and grid.area == ALPS.name
     assert grid.hours == (0, 1, 2)
-    assert (grid.lat0, grid.lon0) == (43.5, 4.5)
-    assert grid.u.shape[:2] == (3, len(LEVELS))
-    # The point at row 1, column 1 of the cut: row 2, column 2 of the file.
-    expected = field_values("u", 850, 2, 12, 30)[2, 2]
-    u, v = grid.at(44.0, 5.0)[2][0]
-    assert abs(u - expected) <= UNIT_MS / 2
-    assert len(transport.asked) == 3 * len(LEVELS) * 2
-    assert all(url.endswith(".grib2.bz2") for url, _ in transport.asked)
-    assert icon_d2_url(RUN, "u", 850, 7).endswith(
-        "/06/u/icon-d2_germany_regular-lat-lon_pressure-level_2026112606_007_850_u.grib2.bz2"
+    assert (grid.lat0, grid.lon0, grid.dlat) == (46.0, 11.0, 0.1)
+    assert grid.u.shape == (3, len(LEVELS), 5, 7)
+    # Each point takes the nearest cell's wind.
+    lat, lon = 46.2, 11.3
+    nearest = np.argmin(
+        np.hypot(CELL_LAT - lat, (CELL_LON - lon) * math.cos(math.radians(lat)))
     )
+    u, v = grid.at(lat, lon)[2][0]
+    assert abs(u - cell_wind("u", 850, 2)[nearest]) <= UNIT_MS / 2
+    assert abs(v - cell_wind("v", 850, 2)[nearest]) <= UNIT_MS / 2
+    # The cells once, then each hour's u and v at each level.
+    assert len(transport.asked) == 2 + 3 * len(LEVELS) * 2
+    assert all(url.endswith(".grib2") for url, _ in transport.asked)
+
+
+def test_icon_d2_refuses_a_field_on_other_cells():
+    files = icon_files(range(1))
+    files[icon_d2_url(RUN, "v", 600, 0)] = cells_grib(
+        cell_wind("v", 600, 0), "v", 600, grid_id="0" * 32
+    )
+    with pytest.raises(ValueError, match="other cells"):
+        icon_d2(RUN, Fake(files), hours=range(1), area=SMALL_ALPS, step_deg=0.1)
+
+
+def test_icon_d2_addresses_under_dwd_v1():
+    assert icon_d2_url(RUN, "u", 850, 7) == (
+        "https://opendata.dwd.de/weather/nwp/v1/m/icon-d2/p/U/lvt1/100/lv1/85000/"
+        "r/2026-11-26T06:00/s/PT007H00M.grib2"
+    )
+    assert icon_d2_cells_url(RUN, "CLON") == (
+        "https://opendata.dwd.de/weather/nwp/v1/m/icon-d2/p/CLON/"
+        "r/2026-11-26T06:00/s/PT000H00M.grib2"
+    )
+    # The Alps' grid as the regular files of ICON-D2 had it.
+    assert ICON_D2_STEP_DEG == 0.02
+    assert (ALPS.south, ALPS.north, ALPS.west, ALPS.east) == (43.5, 48.5, 4.5, 17.5)
 
 
 def test_ecmwf_fetches_only_the_wind_by_the_index():
@@ -259,6 +341,21 @@ def test_the_finest_fresh_model_is_given(tmp_path: Path):
     assert WindStore(None).best(46.1, 11.1, RUN) is None
 
 
+def test_icon_d2s_empty_rim_gives_way_to_ecmwf(tmp_path: Path):
+    store = WindStore(tmp_path)
+    alps = a_grid(RUN, ICON_D2, "alps")
+    # The southern row is ICON-D2's rim: empty at every level.
+    alps.u[:, :, 0, :] = MISSING
+    alps.v[:, :, 0, :] = MISSING
+    store.save(alps)
+    store.save(a_grid(RUN - timedelta(hours=6), ECMWF, "europe"))
+    later = RUN + timedelta(hours=2)
+    assert store.best(46.0, 11.1, later).source == ECMWF
+    assert store.best(46.1, 11.1, later).source == ICON_D2
+    # Under the ground at 850 hPa only: still ICON-D2.
+    assert store.best(46.2, 11.2, later).source == ICON_D2
+
+
 def test_get_winds_numbers_only_from_the_hour_on(tmp_path: Path):
     store = WindStore(tmp_path)
     store.save(a_grid(RUN))
@@ -320,9 +417,11 @@ def test_the_job_keeps_one_source_when_the_other_fails(
     monkeypatch.setenv("SHAPEROUTE_WINDS_DIR", str(tmp_path))
     monkeypatch.setattr(job, "icon_d2", lambda run, transport: a_grid(run))
 
-    def broken(run, transport):
-        raise OSError("ECMWF did not answer")
+    def broken(run, transport, **_):
+        raise OSError("did not answer")
 
+    # The 10 m wind failing too (TASK-533 D1b) leaves the wind aloft.
+    monkeypatch.setattr(job, "icon_d2_surface", broken)
     monkeypatch.setattr(job, "ecmwf", broken)
     assert job.run([ICON_D2, ECMWF], now=RUN + timedelta(hours=3)) == 0
     assert [p.name for p in tmp_path.glob("*.npz")] == ["icon-d2-alps.npz"]

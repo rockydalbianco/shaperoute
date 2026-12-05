@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { loadSession } from "../account/sessionStore";
 import { apiUrl } from "../api/apiUrl";
 import { t } from "../i18n";
 import { PlaceSearch } from "../places/PlaceSearch";
@@ -37,6 +38,8 @@ type Props = {
   keep?: (baseUrl: string) => Promise<void>;
   /** Where «Add a place» finds places (PlaceSearch's, by default). */
   find?: FindPlaces;
+  /** Whether the phone is signed in; read once from the kept session. */
+  signedIn?: boolean;
 };
 
 /**
@@ -51,13 +54,20 @@ type Props = {
  * by name: the user's choice of 2026-10-29. While a place is being prepared
  * the server is asked again every ASK_AGAIN_MS. «Delete» deletes the places
  * too.
+ *
+ * Only an account asks for a map the server has yet to prepare (TASK-565,
+ * the user's choice and texts of 2026-12-05): such a place reads «Sign in
+ * to get this map», in grey with nothing to touch as «Sign in to share
+ * live», and without an account a note under the list says so.
  */
 export function OfflineMapsSetting({
   baseUrl = apiUrl(),
   keep = keepPlaces,
   find,
+  signedIn: given,
 }: Props) {
   const group = useSettingsGroup();
+  const [signedIn] = useState(() => given ?? loadSession() !== null);
   const [bytes, setBytes] = useState(() => savedBytes());
   const [places, setPlaces] = useState(() => readPlaces());
   const [adding, setAdding] = useState(false);
@@ -161,6 +171,11 @@ export function OfflineMapsSetting({
               "Places you add stay on the phone, so shapes there are drawn faster, even without signal.",
             )}
       </Text>
+      {!signedIn && (
+        <Text style={styles.note} testID="offline-maps-sign-in">
+          {t("To ask for a new map, sign in. Maps already ready download anyway.")}
+        </Text>
+      )}
     </View>
   );
 }
@@ -175,6 +190,9 @@ function placeLine(place: KeptPlace, zoneBytes: ReadonlyMap<string, number>): st
   const name = shortName(place);
   if (place.status === "ready" && place.zone !== null) {
     return `${name} · ${sizeText(zoneBytes.get(place.zone) ?? 0)}`;
+  }
+  if (place.needsAccount === true) {
+    return `${name} · ${t("Sign in to get this map")}`;
   }
   if (place.status === "later") {
     return `${name} · ${t("Trying again later")}`;

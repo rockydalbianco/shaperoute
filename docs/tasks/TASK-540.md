@@ -1,7 +1,7 @@
 # TASK-540 — Coerenza dell'interfaccia (gruppo G della scansione del 2026-12-03)
 
-**Stato**: In corso · parte 0: doppioni tolti e scelte 1–5 fatte
-dall'utente il 2026-12-04; manca il via di fork 3 sulla lista dei file
+**Stato**: Done · 2026-12-05 · tutte le parti in `main` (A, S, B1–B5, C, D,
+E1–E4); restano l'OTA e le prove sul telefono (O21 con la Dynamic Island)
 **Fase**: 5 · **Filone**: piccola corsia, «con TASK-523»
 **Branch**: parte 0 `docs/TASK-540-part-0` (senza PR, la raccoglie fork 3);
 poi una PR per parte
@@ -284,3 +284,16 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   di 531 D, chi arriva secondo unisce `main`. La doppia attribuzione non si
   vede dal codice: con E1 un turno al simulatore per la foto, poi
   `map/mapPage.ts` o `route/RoutePanel.tsx` a fork 4.
+- 2026-12-05 — **Chiuso.** In `main`: E2 #1945, E3 #1951, E1 #1965
+  (c6645bb0; «Similarity {percent}%» nelle tessere, il plurale della
+  settimana dello stretching, la legenda del Diario, i segnaposto
+  dell'attrezzatura, la spunta di «Perché sei qui?», lo stretching che
+  scorre, i bordi delle emoji), B5 #1968 (7bd11d68; la freccia tonda della
+  mappa) ed E4 #1977 (6256d4f5). La doppia attribuzione si è trovata nel
+  codice, senza foto: mentre «Disegna» calcola, `route/WhileRouting.tsx`
+  metteva «Maps: …» sotto le schede del Feed, proprio sotto la barra della
+  mappa grande che nomina gli stessi autori; la riga è tolta (in «Vicino a
+  te» resta, lì sopra non c'è una mappa). Restano, dopo l'OTA: la prova di
+  O21 su un telefono con Dynamic Island (stretching sotto la barra di
+  stato), il colpo d'occhio sulle frecce «‹» e sulle ✕ tonde, la tastiera
+  chiara nel tono chiaro.

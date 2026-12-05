@@ -1,6 +1,6 @@
-import { File, Paths } from "expo-file-system";
 import { useSyncExternalStore } from "react";
 
+import { keptDocument } from "../storage/keptValue";
 import { type Course, COURSES, courseByKey, dayOfRoutine, daysOf } from "./courses";
 
 /**
@@ -35,36 +35,53 @@ const NONE: CourseProgress = { done: 0, rounds: 0, at: 0 };
 const whole = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0;
 
-/** What a kept file holds, anything else left out: a course no longer in
- * the app, or more days than the course has. */
+const isEntries = (data: unknown): data is Record<string, unknown> =>
+  typeof data === "object" && data !== null && !Array.isArray(data);
+
+/** What a kept file holds of the courses in the app, anything that does
+ * not read left out. More days than a course has now (an update made it
+ * shorter) read as the course finished (TASK-566). */
 export function progressFrom(data: unknown): Kept {
-  if (typeof data !== "object" || data === null || Array.isArray(data)) {
+  if (!isEntries(data)) {
     return {};
   }
   const out: Record<string, CourseProgress> = {};
-  for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
+  for (const [key, value] of Object.entries(data)) {
     const course = courseByKey(key);
     if (course === undefined || typeof value !== "object" || value === null) {
       continue;
     }
     const { done, rounds, at } = value as Record<string, unknown>;
-    if (whole(done) && done <= daysOf(course) && whole(rounds) && whole(at)) {
-      out[key] = { done, rounds, at };
+    if (whole(done) && whole(rounds) && whole(at)) {
+      out[key] = { done: Math.min(done, daysOf(course)), rounds, at };
     }
   }
   return out;
 }
 
-function load(): Kept {
-  try {
-    const file = new File(Paths.document, PROGRESS_FILE);
-    if (!file.exists) {
-      return {};
-    }
-    return progressFrom(JSON.parse(file.textSync()));
-  } catch {
+/** What a kept file holds of courses the app does not have (TASK-566):
+ * written back as it was at every save, so that a course renamed or taken
+ * away by an update, and back in a later one, finds its progress again. */
+export function othersFrom(data: unknown): Record<string, unknown> {
+  if (!isEntries(data)) {
     return {};
   }
+  return Object.fromEntries(
+    Object.entries(data).filter(([key]) => courseByKey(key) === undefined),
+  );
+}
+
+/** Written through a copy beside it (TASK-566): a write cut short leaves
+ * the progress of before. */
+const progressFile = keptDocument(PROGRESS_FILE);
+
+/** The courses of the file the app does not have, as read last. */
+let others: Record<string, unknown> = {};
+
+function load(): Kept {
+  const data = progressFile.load();
+  others = othersFrom(data);
+  return progressFrom(data);
 }
 
 let current: Kept | null = null;
@@ -85,13 +102,8 @@ function subscribe(listener: () => void): () => void {
 }
 
 function keep(next: Kept): void {
-  try {
-    const file = new File(Paths.document, PROGRESS_FILE);
-    file.create({ overwrite: true });
-    file.write(JSON.stringify(next));
-  } catch {
-    // It still holds while the app is open.
-  }
+  // Refused, it still holds while the app is open.
+  progressFile.save({ ...others, ...next });
   current = next;
   for (const listener of listeners) {
     listener();
@@ -157,4 +169,5 @@ export function useCourseProgress(): Kept {
 /** Forgets what was read from the phone: for the tests. */
 export function resetCourseProgressForTests(): void {
   current = null;
+  others = {};
 }

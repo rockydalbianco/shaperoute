@@ -1,8 +1,9 @@
 import type { SkiDayRequest, SnowType } from "@shaperoute/shared-types";
 import { SKI_GEAR_MAX, SNOW_TYPES } from "@shaperoute/shared-types";
+import { onOwnerChange } from "../account/currentOwner";
 import { activityKey } from "../activities/activityKey";
 import type { SavedRun } from "../navigation/trackStore";
-import { keptDocument } from "../storage/keptValue";
+import { ownedKept } from "../storage/ownedKept";
 
 /**
  * What the skier gives of a day of skiing (TASK-406 part D2, ADR-0338), on
@@ -10,7 +11,9 @@ import { keptDocument } from "../storage/keptValue";
  * the end, and the days saved whose choices still have to reach the API. The
  * gear is remembered for the next day (the user's choice, question 2). One
  * file for the phone: the gear only fills the field, nothing is sent with it
- * until a day is saved.
+ * until a day is saved. The file is the account's signed in (TASK-566, the
+ * user's choice «Sì, per account»): the days one account saved are never
+ * sent with another's token.
  */
 
 export const SKI_DAY_FILE = "ski-day.json";
@@ -73,9 +76,10 @@ function pendingOf(value: unknown): PendingSkiDay[] {
   });
 }
 
-/** Written through a copy beside it (TASK-566): a write cut short leaves
- * the day, and the days still to send, of before. */
-const dayFile = keptDocument(SKI_DAY_FILE);
+/** The file of the account signed in, written through a copy beside it
+ * (TASK-566): a write cut short leaves the day, and the days still to send,
+ * of before. */
+const dayFile = ownedKept(SKI_DAY_FILE);
 
 function load(): Kept {
   const data = dayFile.load();
@@ -153,6 +157,19 @@ export function saveGearSoon(gear: string): void {
   }
   gearSoon = { gear, timer: setTimeout(flushGear, GEAR_SAVE_MS) };
 }
+
+// Another account signed in, or none (TASK-566): the gear being written
+// was the other account's and is not kept in this one's file; the outbox
+// is told, to send what this account has waiting.
+onOwnerChange(() => {
+  if (gearSoon !== null) {
+    clearTimeout(gearSoon.timer);
+    gearSoon = null;
+  }
+  for (const listener of listeners) {
+    listener();
+  }
+});
 
 /** The gear still waiting goes to the file now; none waiting, nothing. */
 export function flushGear(): void {

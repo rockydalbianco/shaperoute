@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 from test_drawings import (
     WallClock,
@@ -22,7 +23,7 @@ from test_drawings import (
 )
 from test_gym import kept
 
-from shaperoute_api.gym_calendar import GymCalendarBody, known_zone
+from shaperoute_api.gym_calendar import MONTH, GymCalendarBody, known_zone
 
 FIXTURES = (
     Path(__file__).resolve().parents[3] / "packages" / "shared-types" / "fixtures"
@@ -177,9 +178,41 @@ def test_a_wrong_month_or_time_zone_is_refused(
     me = signed_up(client)
     for query in (
         {"tz": "Europe/Rome", "month": "2026-13"},
+        # No year 0 in PostgreSQL nor in Python (TASK-568).
+        {"tz": "Europe/Rome", "month": "0000-06"},
+        {"tz": "Europe/Rome", "month": "0001-05"},
+        {"tz": "Europe/Rome", "month": "0999-12"},
         {"tz": "Mars/Olympus"},
         {"tz": "Europe/Rome; DROP"},
         {},
     ):
         answer = client.get("/me/gym-calendar", params=query, headers=me)
         assert answer.status_code == 422, query
+
+
+@pytest.mark.parametrize(
+    ("month", "taken"),
+    [
+        ("2026-11", True),
+        ("1000-01", True),
+        ("9999-12", True),
+        ("0000-06", False),
+        ("0001-05", False),
+        ("0999-12", False),
+        ("2026-00", False),
+        ("2026-13", False),
+        ("12026-01", False),
+    ],
+)
+def test_a_month_is_of_a_year_from_1000(month: str, taken: bool) -> None:
+    # Year 0 made a 500 (TASK-568); the trend of 12 months from 1000-01
+    # starts in 999, which PostgreSQL and Python both have.
+    assert (MONTH.match(month) is not None) is taken
+
+
+def test_the_first_and_last_months_of_the_gym_calendar(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    for month in ("1000-01", "9999-12"):
+        assert calendar(client, me, month=month)["count"] == 0

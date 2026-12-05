@@ -179,7 +179,7 @@ Branch `fix/TASK-567-b1-push-after-sign-in`. In un OTA prima di B2.
 **Test**: casi nuovi in `pushRegistration.test.ts` e
 `usePushNotifications.test.ts`; `npx tsc` e solo i test toccati in locale.
 
-Stato: PR #2058 (a04561f2).
+Stato: in main (#2058, a6814405), nelle app con l'OTA 37.
 
 ### Parte B2 — Reset e collegamento chiudono anche i token push (server)
 
@@ -230,7 +230,7 @@ Branch `fix/TASK-567-c2-sign-in-lockout`.
    un estraneo non ha una sessione per usarlo. `contact.py` e
    `account_email.py` non cambiano.
 
-Stato: PR #2061 (3b1a70c0).
+Stato: in main (#2061, 1ecc7989), sul server con lo step 44.
 
 **Criteri**
 
@@ -270,7 +270,7 @@ stesso vale per il conto del login di C2 (5 per IP, 50 per email). Se un
 giorno l'API gira con più worker uvicorn o più repliche, le soglie diventano
 N volte tanto e i conti vanno spostati nel database.
 
-Stato: PR #2065 (54a8c5d5).
+Stato: in main (#2065, 2044d198), sul server con lo step 43.
 
 **Criteri**
 
@@ -351,6 +351,24 @@ Test: casi nuovi in `social/ReportMenu.test.tsx`, file nuovo
 PR «pronta», le foto del simulatore all'utente (turno del simulatore dal
 Coordinatore).
 
+## Avanzamento (2026-12-05)
+
+| Parte | PR | Stato |
+|---|---|---|
+| A tag e blocchi | #2076 | in main fc13759f, server step 44 |
+| B1 token dopo l'accesso | #2058 | in main a6814405, OTA 37 |
+| B2 token via con reset e collegamento | #2092 (bozza) | verde 898d9f61; il Coordinatore la arma non prima del 12-08, col sì dell'utente |
+| C1 `POST /me/push-token/forget` | #2078 | in main d29351c1; server allo step 45 |
+| C2 login per email e IP | #2061 | in main 1ecc7989, server step 44 |
+| C3 codici di squadra | #2065 | in main 2044d198, server step 43 |
+| D l'app usa la rotta nuova | — | commit locale sopra main; PR dopo «C1 sul server» |
+| E testo di «Blocca» con i tag | #2108 | in main 05803008, OTA 38 (sì dell'utente 12-05) |
+| F1 `DELETE /drawings/{id}/tags/me` | #2091 | in main 6a8e18fb; server allo step 45 |
+| F2 «Remove my tag» nell'app | — | commit locale sopra main; PR dopo «F1 sul server», il turno su `FeedPost.tsx` e le foto del simulatore |
+
+La pagina privacy del sito non ha una parte sui blocchi: lì non cambia
+niente (deciso dall'agente su delega dell'utente, 12-05).
+
 ## File toccati
 
 ```
@@ -378,18 +396,21 @@ services/api/shaperoute_api/game_teams.py                (C3)
 services/api/tests/test_team_code_tries.py               (C3, nuovo)
 apps/mobile/src/api/pushToken.ts                         (D)
 apps/mobile/src/api/pushToken.test.ts                    (D)
+apps/mobile/src/account/signOutPush.test.ts              (D, ok di fork 4)
+apps/mobile/src/notifications/usePushNotifications.test.ts (D, ok di fork 4)
+apps/mobile/src/social/DrawingComments.test.tsx          (E, ok di fork 4)
 services/api/tests/test_remove_my_tag.py                 (F1, nuovo; drawings.py già in A)
 apps/mobile/src/api/myTag.ts                             (F2, nuovo)
 apps/mobile/src/api/myTag.test.ts                        (F2, nuovo)
-apps/mobile/src/social/ReportMenu.tsx                    (F2)
+apps/mobile/src/social/ReportMenu.tsx                    (F2, E)
 apps/mobile/src/social/ReportMenu.test.tsx               (F2)
 apps/mobile/src/feed/FeedPost.tsx                        (F2)
 apps/mobile/src/feed/PostPage.tsx                        (F2)
 apps/mobile/src/feed/PhotoPostPage.tsx                   (F2)
-apps/mobile/src/i18n/it.ts                               (F2)
-apps/mobile/src/i18n/de.ts                               (F2)
-apps/mobile/src/i18n/es.ts                               (F2)
-apps/mobile/src/i18n/fr.ts                               (F2)
+apps/mobile/src/i18n/it.ts                               (F2, E)
+apps/mobile/src/i18n/de.ts                               (F2, E)
+apps/mobile/src/i18n/es.ts                               (F2, E)
+apps/mobile/src/i18n/fr.ts                               (F2, E)
 ```
 
 Il 2026-12-05 nessuna PR aperta tocca questi file tranne #2041 (TASK-564 A:
@@ -399,9 +420,6 @@ Il 2026-12-05 nessuna PR aperta tocca questi file tranne #2041 (TASK-564 A:
 ## Fuori scope
 
 - Togliere `DELETE /me/push-token/{token}`: dopo che nessuna build lo usa.
-- Testo «Block» dell'app (`BLOCK_EXPLAINED`) e pagina privacy del sito che
-  dicano «i tag fra voi si tolgono»: testi nuovi, ciascuno col sì
-  dell'utente, chiesti dopo la scelta F.
 - `docs/API.md` (tag, `/me/push-token/forget`, 429 di login e squadre):
   col lotto docs di fork 4 a fine task, come `STATUS`, `DECISIONS` e
   `INDEX`.

@@ -49,7 +49,7 @@ from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Response
+from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from psycopg import Connection
 from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
@@ -67,7 +67,13 @@ from shaperoute_api.accounts import (
 from shaperoute_api.comment_filter import check_comment
 from shaperoute_api.comments import CommentRejected
 from shaperoute_api.db import Database
-from shaperoute_api.follows import PERSON_COLUMNS, PersonBody, _person, apart_sql
+from shaperoute_api.follows import (
+    PersonBody,
+    _person,
+    apart_sql,
+    person_columns,
+    reads_photo_urls,
+)
 from shaperoute_api.schemas import ErrorBody
 
 MAX_TITLE = 80
@@ -116,18 +122,22 @@ SEEN = f"(c.teacher_id = %(viewer)s OR NOT {apart_sql('%(viewer)s', 'c.teacher_i
 # Not over at %(now)s.
 NOT_OVER = "c.starts_at + make_interval(mins => c.minutes) > %(now)s"
 
-SELECT = (
-    "SELECT c.id, c.teacher_id, c.title, c.about, c.starts_at, c.minutes,"
-    " c.level, c.language, c.seats, c.link, c.cancelled_at,"
-    f" {PERSON_COLUMNS}, t.about AS teacher_about,"
-    " (SELECT count(*) FROM yoga_class_bookings b WHERE b.class_id = c.id)"
-    " AS booked,"
-    " EXISTS (SELECT 1 FROM yoga_class_bookings mine WHERE mine.class_id = c.id"
-    " AND mine.user_id = %(viewer)s) AS i_booked"
-    " FROM yoga_classes c JOIN users u ON u.id = c.teacher_id"
-    " LEFT JOIN profile_photos p ON p.user_id = u.id"
-    " LEFT JOIN yoga_teachers t ON t.user_id = c.teacher_id"
-)
+
+# The teacher's picture as follows.person_columns reads it (TASK-556,
+# ADR-0440).
+def select_sql(photo_urls: bool) -> str:
+    return (
+        "SELECT c.id, c.teacher_id, c.title, c.about, c.starts_at, c.minutes,"
+        " c.level, c.language, c.seats, c.link, c.cancelled_at,"
+        f" {person_columns(photo_urls)}, t.about AS teacher_about,"
+        " (SELECT count(*) FROM yoga_class_bookings b WHERE b.class_id = c.id)"
+        " AS booked,"
+        " EXISTS (SELECT 1 FROM yoga_class_bookings mine WHERE mine.class_id = c.id"
+        " AND mine.user_id = %(viewer)s) AS i_booked"
+        " FROM yoga_classes c JOIN users u ON u.id = c.teacher_id"
+        " LEFT JOIN profile_photos p ON p.user_id = u.id"
+        " LEFT JOIN yoga_teachers t ON t.user_id = c.teacher_id"
+    )
 
 
 # --- The bodies ---
@@ -343,6 +353,7 @@ def _body(row: DictRow, viewer_id: int, now: datetime) -> YogaClassBody:
             public_id=person.public_id,
             username=person.username,
             photo=person.photo,
+            photo_url=person.photo_url,
             about=row["teacher_about"],
         ),
         i_booked=row["i_booked"],
@@ -361,6 +372,13 @@ class YogaClasses:
 
     database: Database
     now: Callable[[], datetime]
+    # The app of the request says follows.READS_PHOTO_URLS: the pictures go
+    # as addresses only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
+
+    @property
+    def _select(self) -> str:
+        return select_sql(self.photo_urls)
 
     # --- Reading ---
 
@@ -368,7 +386,7 @@ class YogaClasses:
         self, conn: Connection[DictRow], viewer_id: int, class_id: UUID
     ) -> DictRow:
         row = conn.execute(
-            f"{SELECT} WHERE c.id = %(id)s AND {SEEN}",
+            f"{self._select} WHERE c.id = %(id)s AND {SEEN}",
             {"id": class_id, "viewer": viewer_id},
         ).fetchone()
         if row is None:
@@ -385,7 +403,7 @@ class YogaClasses:
         now = self.now()
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"{SELECT} WHERE c.cancelled_at IS NULL AND {NOT_OVER} AND {SEEN}"
+                f"{self._select} WHERE c.cancelled_at IS NULL AND {NOT_OVER} AND {SEEN}"
                 " ORDER BY c.starts_at, c.id LIMIT %(limit)s",
                 {"viewer": viewer_id, "now": now, "limit": LIST_SIZE},
             ).fetchall()
@@ -396,13 +414,13 @@ class YogaClasses:
         values = {"viewer": user_id, "now": now}
         with self.database.connect() as conn:
             booked = conn.execute(
-                f"{SELECT} WHERE {NOT_OVER} AND {SEEN} AND EXISTS"
+                f"{self._select} WHERE {NOT_OVER} AND {SEEN} AND EXISTS"
                 " (SELECT 1 FROM yoga_class_bookings own WHERE own.class_id = c.id"
                 " AND own.user_id = %(viewer)s) ORDER BY c.starts_at, c.id",
                 values,
             ).fetchall()
             teaching = conn.execute(
-                f"{SELECT} WHERE c.teacher_id = %(viewer)s"
+                f"{self._select} WHERE c.teacher_id = %(viewer)s"
                 f" AND c.cancelled_at IS NULL AND {NOT_OVER}"
                 " ORDER BY c.starts_at, c.id",
                 values,
@@ -432,7 +450,7 @@ class YogaClasses:
             if own is None:
                 raise AccountError(404, "http_error", NO_CLASS)
             rows = conn.execute(
-                f"SELECT {PERSON_COLUMNS} FROM yoga_class_bookings b"
+                f"SELECT {person_columns(self.photo_urls)} FROM yoga_class_bookings b"
                 " JOIN users u ON u.id = b.user_id"
                 " LEFT JOIN profile_photos p ON p.user_id = u.id"
                 " WHERE b.class_id = %(id)s"
@@ -625,10 +643,12 @@ class YogaClasses:
 
 
 def yoga_classes_of(
+    request: Request,
     accounts: Annotated[Accounts, Depends(accounts_of)],
 ) -> YogaClasses:
-    """In the database of the accounts, on the same clock."""
-    return YogaClasses(accounts.database, accounts.now)
+    """In the database of the accounts, on the same clock, with what the app
+    of the request reads of the pictures."""
+    return YogaClasses(accounts.database, accounts.now, reads_photo_urls(request))
 
 
 Them = Annotated[YogaClasses, Depends(yoga_classes_of)]

@@ -1068,8 +1068,17 @@ export interface PublicProfile {
   username: string;
   /** "" without one. */
   bio: string;
-  /** The square JPEG of the picture in base64, as /me/photo; null without. */
+  /**
+   * The square JPEG of the picture in base64, as /me/photo; null without,
+   * and for an app that says READS_PHOTO_URLS (TASK-556, ADR-0440).
+   */
   photo: string | null;
+  /**
+   * GET /users/{public_id}/photo?v=…&side=256, the same picture at its
+   * address: a new picture has a new address. Null without one; missing from
+   * an API older than TASK-556.
+   */
+  photo_url?: string | null;
   /** How many runs it made public as drawings (TASK-117). */
   drawings: number;
   /**

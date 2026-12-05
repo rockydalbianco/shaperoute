@@ -14,6 +14,7 @@ import { type AccountOutcome, ask } from "../api/accounts";
 import { messageOf } from "../api/messages";
 import { isPerson } from "../api/people";
 import { t } from "../i18n";
+import { isRecord } from "../api/guards";
 
 /**
  * The chat of a group (TASK-495 part E, docs/GRUPPI.md §15, docs/API.md
@@ -202,10 +203,6 @@ export function groupChatProblem(outcome: AccountOutcome<unknown>): string | nul
     }
   }
   return accountProblem(outcome);
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
 }
 
 function isNoBody(body: unknown, status: number): body is null {

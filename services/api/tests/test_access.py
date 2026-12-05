@@ -3,19 +3,30 @@ SHAPEROUTE_API_KEY everything answers as at home."""
 
 from __future__ import annotations
 
+import math
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import StreamingResponse
 from fastapi.testclient import TestClient
 from route_engine.network import FileSource
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from shaperoute_api import __main__ as entry
 from shaperoute_api.access import (
+    KEY_HEADER,
+    LIMITED_METHODS,
+    OPEN_PATHS,
+    TOO_MANY,
+    WRONG_KEY,
     Access,
     AccessConfigError,
+    CheckAccess,
     RateLimiter,
     protect,
+    refuse,
 )
 from shaperoute_api.app import create_app
 
@@ -196,3 +207,93 @@ def test_start_says_whether_a_key_is_needed(
     out = capsys.readouterr().out
     assert "API key required in the X-API-Key header" in out
     assert KEY not in out
+
+
+# --- The same answers as the @app.middleware("http") of before (TASK-555 D2) ---
+
+
+def _before(app: FastAPI, access: Access, clock: Clock) -> None:
+    """The check as it was until TASK-555 part D2, word for word, to compare."""
+    rules = access
+    limiter = RateLimiter(rules.posts_per_minute, clock=clock)
+
+    @app.middleware("http")
+    async def check_access(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        if request.url.path in OPEN_PATHS:
+            return await call_next(request)
+        if not rules.allows(request.headers.get(KEY_HEADER)):
+            return refuse(401, "unauthorized", WRONG_KEY)
+        if request.method in LIMITED_METHODS:
+            client = request.client.host if request.client else "unknown"
+            wait = limiter.wait_s(client)
+            if wait > 0:
+                return refuse(
+                    429,
+                    "too_many_requests",
+                    TOO_MANY,
+                    **{"Retry-After": str(math.ceil(wait))},
+                )
+        return await call_next(request)
+
+
+def _app(check: Callable[[FastAPI, Access, Clock], None], access: Access) -> TestClient:
+    app = FastAPI()
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.get("/thing")
+    def get_thing() -> Response:
+        return Response("read", headers={"X-Thing": "1", "Cache-Control": "no-store"})
+
+    @app.post("/thing")
+    def post_thing() -> dict[str, str]:
+        return {"thing": "made"}
+
+    @app.get("/stream")
+    def stream() -> StreamingResponse:
+        return StreamingResponse(
+            iter([b"a" * 70_000, b"b" * 70_000]), media_type="application/gzip"
+        )
+
+    check(app, access, Clock())
+    return TestClient(app)
+
+
+def _now(app: FastAPI, access: Access, clock: Clock) -> None:
+    protect(app, access, clock=clock)
+
+
+ASKED: list[tuple[str, str, dict[str, str]]] = [
+    ("GET", "/health", {}),
+    ("GET", "/thing", {}),
+    ("GET", "/thing", {"X-API-Key": "wrong"}),
+    ("GET", "/thing", {"X-API-Key": KEY}),
+    ("GET", "/stream", {"X-API-Key": KEY}),
+    ("POST", "/thing", {"X-API-Key": KEY}),
+    ("POST", "/thing", {"X-API-Key": KEY}),
+    ("POST", "/thing", {"X-API-Key": KEY}),
+    ("GET", "/nowhere", {"X-API-Key": KEY}),
+]
+
+
+@pytest.mark.parametrize(
+    "access", [Access(), Access(key=KEY, posts_per_minute=2)], ids=["open", "keyed"]
+)
+def test_the_answers_and_headers_are_those_of_before(access: Access) -> None:
+    before, now = _app(_before, access), _app(_now, access)
+    for method, path, headers in ASKED:
+        old = before.request(method, path, headers=headers)
+        new = now.request(method, path, headers=headers)
+        assert (new.status_code, new.content) == (old.status_code, old.content), path
+        assert dict(new.headers) == dict(old.headers), path
+
+
+def test_the_api_has_no_middleware_of_the_slow_kind() -> None:
+    app = create_app(UNUSED)
+    kinds = [m.cls for m in app.user_middleware]
+    assert CheckAccess in kinds
+    assert BaseHTTPMiddleware not in kinds

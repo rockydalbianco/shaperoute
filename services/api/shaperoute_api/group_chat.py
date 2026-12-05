@@ -58,7 +58,6 @@ from shaperoute_api.accounts import (
     accounts_of,
     current_user,
 )
-from shaperoute_api.avatars import avatar_url
 from shaperoute_api.comment_filter import check_comment
 from shaperoute_api.comments import CommentRejected
 from shaperoute_api.db import Database
@@ -337,11 +336,8 @@ def _attachment(row: DictRow) -> AttachmentBody | None:
 
 
 def _sender(row: DictRow) -> GroupChatPersonBody:
-    photo_at = row["photo_at"]
-    return GroupChatPersonBody(
-        **_person(row).model_dump(),
-        photo_url=None if photo_at is None else avatar_url(row["public_id"], photo_at),
-    )
+    # `photo_url` from the `photo_at` of message_columns (follows._person).
+    return GroupChatPersonBody(**_person(row).model_dump())
 
 
 def _message(row: DictRow, user_id: int) -> GroupMessageBody:

@@ -243,14 +243,16 @@ class OsmnxSource:
         The file of a zone holds every connected piece of its roads
         (TASK-180, ADR-0148); what is returned is one piece, the largest of
         the area asked, as before."""
-        import osmnx as ox
-
         path = self.cache_path(bbox)
         if path.exists():
             return largest_piece(read_graph(path))
         covering = self.covering_path(bbox)
         if covering is not None:
             return crop(read_graph(covering), bbox)
+        # OSMnx only for a download: importing it takes a second or more
+        # (pandas, geopandas), and a cached zone does not need it (TASK-553).
+        import osmnx as ox
+
         ox.settings.cache_folder = str(self.cache_dir / "http")
         south, west, north, east = bbox
         # Through an address of Overpass that answers (TASK-127, ADR-0100).
@@ -274,9 +276,10 @@ def read_graph(path: Path) -> Graph:
     A pickle that cannot be read, half written by a process stopped before
     TASK-133 or from another version of networkx, gives way to the GraphML
     and is written again (ADR-0104).
-    """
-    import osmnx as ox
 
+    OSMnx is imported only to read the GraphML: a pickle does not need it
+    (TASK-553).
+    """
     fast = path.with_suffix(".pickle")
     if fast.exists() and fast.stat().st_mtime >= path.stat().st_mtime:
         try:
@@ -285,6 +288,8 @@ def read_graph(path: Path) -> Graph:
             return graph
         except Exception as exc:
             log.warning("%s cannot be read (%r): reading the GraphML", fast.name, exc)
+    import osmnx as ox
+
     graph = ox.load_graphml(path)
     _write_pickle(graph, fast)
     return graph
@@ -597,21 +602,116 @@ class NetworkRoute:
     walks: list[tuple[int, int]] = field(default_factory=list)
 
 
+# The first half-width of the window `_NodeFinder.nearest` looks in, in
+# metres, and the margin added to every window: a node outside is farther
+# than the window's radius by more than any rounding (TASK-553).
+NEAREST_WINDOW_M = 64.0
+WINDOW_MARGIN_M = 1.0
+
+
+class _NodeFinder:
+    """The nodes of a graph in metres around `origin`, found by distance
+    from a point without measuring every node of a zone each time
+    (TASK-553): the nodes ordered by x, and a window of x around the point.
+
+    Same answers, bit for bit, as measuring all of them: the distance of
+    each node is the same formula on the same numbers, the nodes are
+    measured in their order in the graph, and a node outside the window is
+    farther than any answer taken from inside it, ties included."""
+
+    def __init__(self, graph: Graph, origin: LatLon) -> None:
+        self.origin = origin
+        self.node_ids, latlon = _node_table(graph)
+        self.xy = latlon_to_local_array(origin, latlon)
+        # x grows with the longitude (radians and products by a positive
+        # number keep the order, rounding included): one sort per graph.
+        self._order = _x_order(graph)
+        self._xs = self.xy[self._order, 0]
+        # Wider than this, a window is every node: measure them all.
+        self._span = float(self._xs[-1] - self._xs[0]) if len(self._xs) else -1.0
+
+    def _window(self, x: float, half_m: float) -> np.ndarray | None:
+        """Indices, in graph order, of the nodes within `half_m` (plus the
+        margin) of `x`; None when that is every node."""
+        lo, hi = np.searchsorted(
+            self._xs, [x - half_m - WINDOW_MARGIN_M, x + half_m + WINDOW_MARGIN_M]
+        )
+        lo, hi = int(lo), int(hi)
+        if lo == 0 and hi == len(self._xs):
+            return None
+        return np.sort(self._order[lo:hi])
+
+    def _distances(
+        self, x: float, y: float, rows: np.ndarray | None
+    ) -> tuple[np.ndarray, np.ndarray]:
+        if rows is None:
+            return np.hypot(self.xy[:, 0] - x, self.xy[:, 1] - y), np.arange(
+                len(self.xy)
+            )
+        part = self.xy[rows]
+        return np.hypot(part[:, 0] - x, part[:, 1] - y), rows
+
+    def nearest(self, x: float, y: float) -> tuple[int, float]:
+        """Row of the node nearest to (x, y), the first one on a tie, and
+        its distance."""
+        half = NEAREST_WINDOW_M
+        while half <= self._span:
+            rows = self._window(x, half)
+            if rows is None:
+                break
+            if len(rows):
+                d, where = self._distances(x, y, rows)
+                j = int(np.argmin(d))
+                if d[j] <= half:
+                    return int(where[j]), float(d[j])
+            half *= 2
+        # Every node, as before the window: also for a point with no number
+        # for a coordinate, and the error of an empty graph.
+        d, where = self._distances(x, y, None)
+        j = int(np.argmin(d))
+        return int(where[j]), float(d[j])
+
+    def within(
+        self, x: float, y: float, radius_m: float
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Rows, in graph order, of the nodes within `radius_m` of (x, y),
+        and their distances."""
+        d, where = self._distances(x, y, self._window(x, radius_m))
+        near = d <= radius_m
+        return where[near], d[near]
+
+
+_order_kept: weakref.WeakKeyDictionary[Graph, tuple[object, np.ndarray]] = (
+    weakref.WeakKeyDictionary()
+)
+
+
+def _x_order(graph: Graph) -> np.ndarray:
+    """Rows of `_node_table` ordered by longitude, ties in graph order."""
+    return _kept(_order_kept, graph, _work_out_x_order)
+
+
+def _work_out_x_order(graph: Graph) -> np.ndarray:
+    _, latlon = _node_table(graph)
+    return np.argsort(latlon[:, 1], kind="stable")
+
+
 def nearest_nodes(
     graph: Graph, points: Sequence[LatLon]
 ) -> tuple[list[Any], list[float]]:
     """Nearest graph node for each point, and its distance in metres."""
-    origin = points[0]
-    node_ids, latlon = _node_table(graph)
-    local = latlon_to_local_array(origin, latlon)
+    return _nearest_nodes(_NodeFinder(graph, points[0]), points)
+
+
+def _nearest_nodes(
+    finder: _NodeFinder, points: Sequence[LatLon]
+) -> tuple[list[Any], list[float]]:
     nearest: list[Any] = []
     distances: list[float] = []
     for point in points:
-        x, y = latlon_to_local(origin, point)
-        d = np.hypot(local[:, 0] - x, local[:, 1] - y)
-        i = int(np.argmin(d))
-        nearest.append(node_ids[i])
-        distances.append(float(d[i]))
+        i, d = finder.nearest(*latlon_to_local(finder.origin, point))
+        nearest.append(finder.node_ids[i])
+        distances.append(d)
     return nearest, distances
 
 
@@ -759,16 +859,32 @@ def twice_drawn(xy: np.ndarray, near_m: float = TWICE_NEAR_M) -> np.ndarray:
     """For each side of a closed polyline (last point repeating the first),
     whether its middle lies on a side going the other way: the shape draws
     it twice, like a stroke out and back (TASK-037). A side cut in two where
-    the route starts goes on the same way, and does not count."""
+    the route starts goes on the same way, and does not count.
+
+    Every middle against every side at once, in blocks of about a million
+    pairs (TASK-553): the arithmetic of `distance_to_segments` pair by pair,
+    and the minimum over the sides going the other way, so the same answer
+    bit for bit as one call for each side, ten times faster. Which sides go
+    the other way is still `ab @ ab[i]`, side by side: a product of the
+    whole matrix may round a right angle the other way."""
     a, b = xy[:-1], xy[1:]
     ab = b - a
     middles = (a + b) / 2
-    twice = np.zeros(len(a), bool)
-    for i, middle in enumerate(middles):
-        back = (ab @ ab[i]) < 0
-        if back.any():
-            d = distance_to_segments(a[back], b[back], middle[None])
-            twice[i] = bool(d[0] <= near_m)
+    n = len(a)
+    twice = np.zeros(n, bool)
+    if n == 0:
+        return twice
+    ab2 = np.maximum((ab**2).sum(axis=1), 1e-12)
+    ax, ay, abx, aby = a[:, 0], a[:, 1], ab[:, 0], ab[:, 1]
+    rows = max(1, 2**20 // n)
+    for s in range(0, n, rows):
+        e = min(n, s + rows)
+        back = np.array([ab @ ab[i] for i in range(s, e)]) < 0
+        px = middles[s:e, 0][:, None]
+        py = middles[s:e, 1][:, None]
+        t = np.clip(((px - ax) * abx + (py - ay) * aby) / ab2, 0.0, 1.0)
+        d = np.hypot(px - (ax + t * abx), py - (ay + t * aby))
+        twice[s:e] = np.where(back, d, np.inf).min(axis=1) <= near_m
     return twice
 
 
@@ -776,10 +892,6 @@ def detail_scale(xy: np.ndarray, near_m: float = TWICE_NEAR_M) -> float:
     """STROKE_DETAIL for a shape with strokes (a side drawn twice), 1 for a
     plain outline: what the tolerances of a shape are multiplied by."""
     return STROKE_DETAIL if twice_drawn(xy, near_m).any() else 1.0
-
-
-def _edge_key(u: Any, v: Any) -> frozenset[Any]:
-    return frozenset((u, v))
 
 
 def _node_latlon(graph: Graph, node: Any) -> LatLon:
@@ -1051,7 +1163,87 @@ def _distance_to_outline(
     to_box = np.hypot(gap[:, 0], gap[:, 1])
     result = to_box.copy()
     near = to_box <= exact_within_m
-    result[near] = distance_to_polyline(outline, points[near])
+    result[near] = _distance_to_polyline_pruned(outline, points[near])
+    return result
+
+
+# The corridor measures each road point against the sides that can be its
+# nearest (TASK-553 M-b, ADR-0438): the points in cells of about this side,
+# every pair at most this many at once.
+CORRIDOR_CELL_M = 100.0
+_CORRIDOR_PAIRS = 2**20
+
+
+def _distance_to_polyline_pruned(
+    polyline: np.ndarray, points: np.ndarray
+) -> np.ndarray:
+    """`distance_to_polyline(polyline, points)`, the same floats, measuring
+    only the pairs that can give the minimum (TASK-553 M-b, ADR-0438).
+
+    The points go in cells. For a cell, no point is farther from its
+    nearest side than the middle of the cell's box is from its own nearest
+    side, plus half the box's diagonal; a side whose box is farther than
+    that from the cell's box, with a metre to spare for rounding, is never
+    the nearest of any point in it. The pairs left are measured with the
+    arithmetic of `distance_to_segments`, the same operations on the same
+    numbers, and the minimum over a set that holds the nearest side is the
+    same float as over all of them.
+    """
+    a, b = polyline[:-1], polyline[1:]
+    if (
+        len(a) < 2
+        or len(points) == 0
+        or not (np.isfinite(polyline).all() and np.isfinite(points).all())
+    ):
+        return distance_to_segments(a, b, points)
+    # Square cells, big enough that cells × sides stays about two million.
+    low_all = points.min(axis=0)
+    width, height = points.max(axis=0) - low_all + CORRIDOR_CELL_M
+    side = max(CORRIDOR_CELL_M, math.sqrt(width * height * len(a) / 2**21))
+    cell = np.floor((points - low_all) / side).astype(np.int64)
+    rows = int(cell[:, 1].max()) + 1
+    key = cell[:, 0] * rows + cell[:, 1]
+    used = np.flatnonzero(np.bincount(key))
+    compact = np.zeros(int(used[-1]) + 1, np.int64)
+    compact[used] = np.arange(len(used))
+    point_cell = compact[key]
+    # A point is within half a diagonal of the middle of its cell (a metre
+    # spare covers the rounding of the cell it was put in): its nearest side
+    # is no farther than the nearest side of the middle plus that, and any
+    # side is no nearer than it is from the middle minus that.
+    middle = low_all + (np.c_[used // rows, used % rows] + 0.5) * side
+    mx, my = middle[:, 0][:, None], middle[:, 1][:, None]
+    ab = b - a
+    ab2 = np.maximum((ab**2).sum(axis=1), 1e-12)
+    ax, ay, abx, aby = a[:, 0], a[:, 1], ab[:, 0], ab[:, 1]
+    t = np.clip(((mx - ax) * abx + (my - ay) * aby) / ab2, 0.0, 1.0)
+    from_middle = np.hypot(mx - (ax + t * abx), my - (ay + t * aby))
+    reach = from_middle.min(axis=1) + side * math.sqrt(2.0) + 1.0
+    candidate = from_middle <= reach[:, None]
+    counts = candidate.sum(axis=1)
+    per_point = counts[point_cell]
+    total = np.cumsum(per_point)
+    if int(total[-1]) * 2 > len(points) * len(a):
+        return distance_to_segments(a, b, points)  # little to leave out
+    _, sides = np.nonzero(candidate)  # cell by cell, sides in order
+    first_side = np.r_[0, np.cumsum(counts)[:-1]]
+    # The arithmetic of distance_to_segments, on the pairs left.
+    result = np.empty(len(points))
+    cuts = np.searchsorted(
+        total, np.arange(_CORRIDOR_PAIRS, total[-1], _CORRIDOR_PAIRS)
+    )
+    bounds = np.unique(np.r_[0, cuts, len(points)])
+    for s, e in zip(bounds[:-1], bounds[1:], strict=True):
+        n = per_point[s:e]
+        first = np.r_[0, np.cumsum(n)[:-1]]
+        within = np.arange(int(n.sum())) - np.repeat(first, n)
+        seg = sides[np.repeat(first_side[point_cell[s:e]], n) + within]
+        point = np.repeat(np.arange(s, e), n)
+        px, py = points[point, 0], points[point, 1]
+        sx, sy, sbx, sby = ax[seg], ay[seg], abx[seg], aby[seg]
+        t = np.clip(((px - sx) * sbx + (py - sy) * sby) / ab2[seg], 0.0, 1.0)
+        d = np.hypot(px - (sx + t * sbx), py - (sy + t * sby))
+        result[s:e] = np.minimum.reduceat(d, first)
     return result
 
 
@@ -1070,6 +1262,7 @@ def _route_through_zones(
     twice: Collection[int] = frozenset(),
     retrace: float = 1.0,
     closed: bool = True,
+    finder: _NodeFinder | None = None,
 ) -> tuple[list[Any], list[Any], list[int], set[Any]]:
     """Closed route from `first` through a zone around each anchor, back to `first`;
     not `closed`, it ends in the zone of the last anchor (TASK-197).
@@ -1087,21 +1280,26 @@ def _route_through_zones(
     and removes it afterwards. Returns the route nodes, the node reached in
     each zone, the indices of the anchors that could not be reached, and the
     nodes reached for the anchors listed in `corners` (1-based, like the
-    indices of the unreached ones).
+    indices of the unreached ones). `finder`, the nodes already measured
+    around `origin`, saves measuring them again.
     """
-    node_ids, latlon = _node_table(graph)
-    xy = latlon_to_local_array(origin, latlon)
+    if finder is None or finder.origin != origin:
+        finder = _NodeFinder(graph, origin)
+    node_ids = finder.node_ids
     mark = _mark(graph)
-    used: set[frozenset[Any]] = set()
+    # Both ways of every road walked: a tuple is looked up in about half
+    # the time of a frozenset made for each edge Dijkstra weighs (TASK-553).
+    used: set[tuple[Any, Any]] = set()
     penalty = reuse_penalty
 
     def weight(u: Any, v: Any, edges: dict[Any, dict[str, Any]]) -> float:
-        cost = costs[(u, v)]
-        return cost * penalty if _edge_key(u, v) in used else cost
+        cost = costs[u, v]
+        return cost * penalty if (u, v) in used else cost
 
     def walk(path: list[Any]) -> None:
         for u, v in zip(path, path[1:], strict=False):
-            used.add(_edge_key(u, v))
+            used.add((u, v))
+            used.add((v, u))
         route_nodes.extend(path[1:])
 
     route_nodes = [first]
@@ -1111,15 +1309,15 @@ def _route_through_zones(
     for index, anchor in enumerate(anchors, start=1):
         penalty = retrace if index in twice else reuse_penalty
         ax, ay = latlon_to_local(origin, anchor)
-        d = np.hypot(xy[:, 0] - ax, xy[:, 1] - ay)
-        zone = np.flatnonzero(d <= radius_m)
+        zone, d = finder.within(ax, ay, radius_m)
         if len(zone) == 0:
-            zone = np.array([int(np.argmin(d))])
+            nearest, distance = finder.nearest(ax, ay)
+            zone, d = np.array([nearest]), np.array([distance])
         graph.add_node(_SINK)
         try:
-            for i in zone:
+            for i, distance_m in zip(zone, d, strict=True):
                 graph.add_edge(node_ids[i], _SINK)
-                costs[(node_ids[i], _SINK)] = float(d[i])
+                costs[(node_ids[i], _SINK)] = float(distance_m)
             path = nx.shortest_path(graph, route_nodes[-1], _SINK, weight=weight)
         except nx.NetworkXNoPath:
             skipped.append(index)
@@ -1205,7 +1403,8 @@ def snap_to_network(
     CollapsedShapeError, a ShapeNotDrawableError (TASK-277).
     """
     warnings: list[str] = []
-    nodes, distances = nearest_nodes(graph, shape_points)
+    finder = _NodeFinder(graph, shape_points[0])
+    nodes, distances = _nearest_nodes(finder, shape_points)
     if len(set(nodes)) < 2:
         raise CollapsedShapeError()
 
@@ -1254,6 +1453,7 @@ def snap_to_network(
         twice,
         retrace,
         closed,
+        finder,
     )
     for index in skipped:
         warnings.append(f"no road path to shape point {index}; skipped")

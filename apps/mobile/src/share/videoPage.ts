@@ -1,4 +1,4 @@
-import { MAPLIBRE_JS_SRI, MAPLIBRE_JS_URL } from "../map/mapPage";
+import { MAPLIBRE_SCRIPT_SLOT, withMapLibre } from "../map/mapPage";
 
 /**
  * The page of the hidden WebView that makes a run's video (TASK-295,
@@ -1701,21 +1701,29 @@ const FRAMES = String.raw`
 `;
 
 /**
- * The whole page: the frames from a timer, MapLibre GL JS from the same
- * pinned address as the map page, for the map under the video, then the
- * script. Nothing else from the network: the tiles come through the map,
- * and only once the app asks.
+ * The whole page: the frames from a timer, MapLibre GL JS inline as in the
+ * map page (TASK-557 part F, ADR-0439), for the map under the video, then
+ * the script. Nothing else from the network: the tiles come through the
+ * map, and only once the app asks; three.js only for an animal.
  */
 export const VIDEO_PAGE = `<!doctype html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
 <body>
 <script>${FRAMES}</script>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>${SCRIPT}</script>
 </body>
 </html>
 `;
+
+/** The page with MapLibre GL JS in place of its mark, as the WebView takes
+ * it: made the first time a video is made, then kept. */
+let videoPageFilled: string | null = null;
+export function videoPageHtml(): string {
+  videoPageFilled ??= withMapLibre(VIDEO_PAGE);
+  return videoPageFilled;
+}
 
 /** Where the page says it is: an https address, so WebCodecs, which only
  * secure pages have, is there. It never loads anything from it. */

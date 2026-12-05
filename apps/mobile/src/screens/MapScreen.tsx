@@ -1,10 +1,8 @@
 import { type ReactNode, useMemo, useState } from "react";
 import {
   PanResponder,
-  Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -14,10 +12,14 @@ import { t } from "../i18n";
 import { useMapWaits } from "../intro/firstPage";
 import { mapCover, MapCoverContext } from "../map/mapCover";
 import { MapKindButton } from "../map/MapKindButton";
-import { color, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { color, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { RoundIconButton } from "../ui/CloseButton";
 import { useBackCloses } from "../ui/backLayers";
 import { MapError } from "./ChooseScreen";
 import { FoldHandle, foldedAfter, upOrDown } from "./RunFoldedStrip";
+
+/** Lucide's chevron (ISC), as `BackButton`'s: round here, over the map (TASK-540). */
+const BACK_SIGN = require("../../assets/ui/icons/chevron-left.png");
 
 type Props = {
   /** The map itself: mounted by the app for both screens, so it never
@@ -139,14 +141,7 @@ export function MapScreen({
               onLayout={(event) => setRowHeight(event.nativeEvent.layout.height)}
             >
               {banner ?? (
-                <Pressable
-                  style={styles.back}
-                  onPress={onBack}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("Back")}
-                >
-                  <Text style={styles.backText}>←</Text>
-                </Pressable>
+                <RoundIconButton sign={BACK_SIGN} label={t("Back")} onPress={onBack} />
               )}
               {mapError && !banner && (
                 <View style={styles.errorBox}>
@@ -242,20 +237,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   // The rest of the row: the map's kind at its right end.
   end: {

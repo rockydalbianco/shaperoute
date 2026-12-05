@@ -24,24 +24,24 @@ test("a tab a workout, as the guide's tabs", () => {
   ]);
 });
 
-test("a row an exercise, a column a week, with the kg each week", () => {
+test("a row an exercise, a column a week, with the load each week", () => {
   const table = planTable(PROGRAM, WEEK_3, "en");
   expect(table.weeks).toBe(4);
   expect(table.now).toBe(3);
   const [bench, raise, pushUp] = table.tabs[0].rows;
   expect(bench.label).toBe("Bench press");
   expect(bench.cells).toEqual([
-    { amount: "4 × 10", kg: "60" },
-    { amount: "4 × 10", kg: "62.5" },
-    { amount: "4 × 10", kg: "65" },
+    { amount: "4 × 10", weight: "60" },
+    { amount: "4 × 10", weight: "62.5" },
+    { amount: "4 × 10", weight: "65" },
     // The fourth week is written by hand, without the bench press.
     null,
   ]);
-  expect(raise.cells[0]).toEqual({ amount: "3 × 12", kg: null });
+  expect(raise.cells[0]).toEqual({ amount: "3 × 12", weight: null });
   // The exercise only the week written by hand has: its own row.
   expect(pushUp.label).toBe("Push-up");
   expect(pushUp.cells.slice(0, 3)).toEqual([null, null, null]);
-  expect(pushUp.cells[3]).toEqual({ amount: "3 × 15", kg: null });
+  expect(pushUp.cells[3]).toEqual({ amount: "3 × 15", weight: null });
   expect(table.byHand).toEqual([false, false, false, true]);
   // Written by hand, the fourth week is not «Lighter».
   expect(table.lighter).toEqual([false, false, false, false]);
@@ -60,16 +60,25 @@ test("the values are those «Today» works out, the answers' steps in", () => {
   // A run day is one row: how much, week after week.
   const [easy] = table.tabs[1].rows;
   expect(easy.label).toBe("Easy run");
-  expect(easy.cells.every((cell) => cell !== null && cell.kg === null)).toBe(true);
+  expect(easy.cells.every((cell) => cell !== null && cell.weight === null)).toBe(true);
   expect(easy.cells[0]?.amount).toBe("5 km");
   // More load each week, 4 weeks: the last is the lighter one.
   expect(table.lighter).toEqual([false, false, false, true]);
 });
 
+test("with miles in «Settings», the loads in pounds to the tenth (TASK-539 A)", () => {
+  const [bench] = planTable(PROGRAM, WEEK_3, "en", "mi").tabs[0].rows;
+  expect(bench.cells.slice(0, 3)).toEqual([
+    { amount: "4 × 10", weight: "132.3" },
+    { amount: "4 × 10", weight: "137.8" },
+    { amount: "4 × 10", weight: "143.3" },
+  ]);
+});
+
 test("before the plan starts, the first cycle with no week of today", () => {
   const table = planTable(PROGRAM, new Date(2026, 9, 1, 12), "en");
   expect(table.now).toBeNull();
-  expect(table.tabs[0].rows[0].cells[0]).toEqual({ amount: "4 × 10", kg: "60" });
+  expect(table.tabs[0].rows[0].cells[0]).toEqual({ amount: "4 × 10", weight: "60" });
 });
 
 test("in the second cycle, the weeks of that cycle", () => {
@@ -77,7 +86,7 @@ test("in the second cycle, the weeks of that cycle", () => {
   const table = planTable(PROGRAM, new Date(2026, 10, 30, 12), "en");
   expect(table.now).toBe(1);
   const first = sessionsOfWeek(PROGRAM, 1, 1)[0].items[0];
-  expect(table.tabs[0].rows[0].cells[0]?.kg).toBe(String(first.load_kg));
+  expect(table.tabs[0].rows[0].cells[0]?.weight).toBe(String(first.load_kg));
   expect(first.load_kg).toBeGreaterThan(60);
 });
 

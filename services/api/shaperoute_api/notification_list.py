@@ -40,7 +40,7 @@ from datetime import datetime, timedelta
 from typing import Annotated, Any, get_args
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Query, Response
+from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
@@ -56,7 +56,13 @@ from shaperoute_api.accounts import (
 from shaperoute_api.away_email import language_sql
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import drawing_seen_sql
-from shaperoute_api.follows import PERSON_COLUMNS, PersonBody, _person, apart_sql
+from shaperoute_api.follows import (
+    PersonBody,
+    _person,
+    apart_sql,
+    person_columns,
+    reads_photo_urls,
+)
 from shaperoute_api.push import Kind, PushEvent, data_of, text_of
 from shaperoute_api.reads import EVERYTHING, Reads, Shown
 
@@ -185,12 +191,13 @@ def rules_sql(reads: Reads) -> str:
     )
 
 
-def shown_sql(reads: Reads) -> str:
-    """The events rules_sql keeps, with who acted and its picture, for a
-    reaction its kind now, for a comment its text now."""
+def shown_sql(reads: Reads, photo_urls: bool = False) -> str:
+    """The events rules_sql keeps, with who acted and its picture (only the
+    address with `photo_urls`, follows.person_columns), for a reaction its
+    kind now, for a comment its text now."""
     return (
         "SELECT n.id, n.kind, n.drawing_id, n.extra, n.at, n.read_at,"
-        f" {PERSON_COLUMNS}, re.kind AS reaction,"
+        f" {person_columns(photo_urls)}, re.kind AS reaction,"
         " COALESCE(c.text, heart.text) AS comment_text"
         f"{RULES_FROM}"
         " LEFT JOIN profile_photos p ON p.user_id = u.id"
@@ -204,9 +211,9 @@ def shown_sql(reads: Reads) -> str:
     )
 
 
-def page_sql(reads: Reads) -> str:
+def page_sql(reads: Reads, photo_urls: bool = False) -> str:
     return (
-        f"SELECT * FROM ({shown_sql(reads)}) shown"
+        f"SELECT * FROM ({shown_sql(reads, photo_urls)}) shown"
         " WHERE %(before)s::bigint IS NULL OR shown.id < %(before)s"
         " ORDER BY shown.id DESC LIMIT %(limit)s"
     )
@@ -317,6 +324,9 @@ class NotificationList:
 
     database: Database
     now: Callable[[], datetime]
+    # The app of the request says follows.READS_PHOTO_URLS: who acted has
+    # its picture as an address only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
     # When the rows too old last went, in this process.
     _cleaned_at: datetime | None = field(default=None, init=False, repr=False)
     _clean_lock: threading.Lock = field(
@@ -370,7 +380,9 @@ class NotificationList:
                 f"SELECT {language_sql('u')} AS language FROM users u WHERE u.id = %s",
                 (reader_id,),
             ).fetchone()
-            rows: list[DictRow] = conn.execute(page_sql(reads), params).fetchall()
+            rows: list[DictRow] = conn.execute(
+                page_sql(reads, self.photo_urls), params
+            ).fetchall()
             unread = conn.execute(unread_sql(reads), params).fetchone()
         said: Language = "en" if language is None else language["language"]
         shown = rows[:PAGE_SIZE]
@@ -403,10 +415,12 @@ class NotificationList:
 
 
 def notification_list_of(
+    request: Request,
     accounts: Annotated[Accounts, Depends(accounts_of)],
 ) -> NotificationList:
-    """In the database of the accounts, on the same clock."""
-    return NotificationList(accounts.database, accounts.now)
+    """In the database of the accounts, on the same clock, with what the app
+    of the request reads of the pictures."""
+    return NotificationList(accounts.database, accounts.now, reads_photo_urls(request))
 
 
 Bell = Annotated[NotificationList, Depends(notification_list_of)]

@@ -11,15 +11,17 @@ from typing import Any
 import osmnx as ox
 import pytest
 from fastapi.testclient import TestClient
-from route_engine.network import FileSource
+from route_engine.network import FILTERS, FileSource, OsmnxSource
 
 from shaperoute_api import __main__ as entry
 from shaperoute_api.app import create_app
 from shaperoute_api.phone_zone_api import (
+    LISTED_FOR_S,
     install_phone_zones,
     main,
     phone_file,
     write_all,
+    zones_of,
 )
 from shaperoute_api.phone_zone_cap import TrafficCap
 from shaperoute_api.phone_zone_places import PlaceBuilds
@@ -141,6 +143,37 @@ def test_a_wider_margin_gets_the_zone_holding_it(cache: Path) -> None:
     response = client.get("/phone-zones/foot", params={**LEVICO, "margin_m": 6000})
     assert response.status_code == 200
     assert given(response) == WIDE
+
+
+def _names(source: OsmnxSource, now: float = 0.0) -> list[str]:
+    return sorted(name for _, name, _ in zones_of(source, lambda: now))
+
+
+def test_a_zone_written_later_is_listed(cache: Path) -> None:
+    source = OsmnxSource(cache, "foot", FILTERS["foot"])
+    wide = f"{zone_name('foot', BBOX)}.graphml"
+    assert _names(source) == [wide]
+    small = f"{zone_name('foot', SMALL_BBOX)}.graphml"
+    shutil.copy(LEVICO_GRAPH, cache / small)
+    # The folder's clock moves on, as a zone moved in moves it.
+    seen = cache.stat()
+    os.utime(cache, ns=(seen.st_atime_ns, seen.st_mtime_ns + 1_000_000_000))
+    assert _names(source) == sorted([wide, small])
+
+
+def test_an_unchanged_folder_is_listed_again_only_after_a_while(cache: Path) -> None:
+    source = OsmnxSource(cache, "foot", FILTERS["foot"])
+    seen = cache.stat()
+    first = zones_of(source, lambda: 0.0)
+    # A zone written within the same tick of the folder's clock.
+    shutil.copy(LEVICO_GRAPH, cache / f"{zone_name('foot', SMALL_BBOX)}.graphml")
+    os.utime(cache, ns=(seen.st_atime_ns, seen.st_mtime_ns))
+    assert zones_of(source, lambda: 1.0) is first
+    assert len(zones_of(source, lambda: LISTED_FOR_S + 1)) == 2
+
+
+def test_no_folder_no_zones(tmp_path: Path) -> None:
+    assert zones_of(OsmnxSource(tmp_path / "none", "foot", FILTERS["foot"])) == ()
 
 
 def test_a_wider_zone_too_large_for_the_phone_is_not_given(cache: Path) -> None:
@@ -288,7 +321,7 @@ def test_the_api_started_from_the_command_line_has_it(
 ) -> None:
     served: dict[str, Any] = {}
 
-    def run(app: Any, host: str, port: int) -> None:
+    def run(app: Any, host: str, port: int, **_: object) -> None:
         served["app"] = app
 
     monkeypatch.setattr(entry.uvicorn, "run", run)

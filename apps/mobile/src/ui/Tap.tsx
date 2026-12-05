@@ -1,4 +1,4 @@
-import { type Ref, useState } from "react";
+import { type Ref, useMemo, useState } from "react";
 import {
   Animated,
   Easing,
@@ -33,8 +33,8 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  * on the spring `snappy`, a hair past its size and settling (TASK-388,
  * ADR-0329), as everything in the app answers the finger. In place of the flat `opacity: 0.6` the app's
  * controls showed. On the native driver, so a busy JS thread does not hold
- * the answer back. With «Reduce Motion» on it is a plain Pressable that
- * only dims while held: nothing moves, nothing is animated. Takes
+ * the answer back. With «Reduce Motion» on it only dims while held:
+ * nothing moves, nothing is animated. Takes
  * everything a Pressable takes, except a `style` function: the pressed
  * look is this component's.
  */
@@ -50,17 +50,27 @@ export function Tap({
   const [pressed] = useState(() => new Animated.Value(0));
   const still = useReduceMotion();
 
-  if (still) {
-    return (
-      <Pressable
-        ref={ref}
-        {...rest}
-        style={({ pressed: held }) => [style, held && styles.held]}
-        onPressIn={onPressIn}
-        onPressOut={onPressOut}
-      />
-    );
-  }
+  // The spring passes 0 by a hair: the size a hair past whole, the light
+  // never past full. Made once: a new node each render would be detached
+  // and attached again on the native side.
+  const pressedLook = useMemo(
+    () => ({
+      opacity: pressed.interpolate({
+        inputRange: [0, 1],
+        outputRange: [1, motion.pressOpacity],
+        extrapolate: "clamp",
+      }),
+      transform: [
+        {
+          scale: pressed.interpolate({
+            inputRange: [0, 1],
+            outputRange: [1, pressScale],
+          }),
+        },
+      ],
+    }),
+    [pressed, pressScale],
+  );
 
   // Each starts from where the last left it: a press half way back is smooth.
   function press() {
@@ -75,35 +85,32 @@ export function Tap({
     springTo(pressed, 0, settle).start();
   }
 
-  // The spring passes 0 by a hair: the size a hair past whole, the light
-  // never past full.
-  const scale = pressed.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, pressScale],
-  });
-  const opacity = pressed.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, motion.pressOpacity],
-    extrapolate: "clamp",
-  });
-
+  // Always the same component, «Reduce Motion» or not: when the phone's
+  // answer comes, the control stays where it is instead of being rebuilt
+  // (TASK-535 part F).
   return (
     <AnimatedPressable
       ref={ref}
       {...rest}
-      style={[style, { opacity, transform: [{ scale }] }]}
+      // With «Reduce Motion» only the light, set at once: dimmed while
+      // held, nothing animated, nothing drawn again.
+      style={still ? [style, { opacity: pressedLook.opacity }] : [style, pressedLook]}
       onPressIn={(event: GestureResponderEvent) => {
-        press();
+        if (still) {
+          pressed.setValue(1);
+        } else {
+          press();
+        }
         onPressIn?.(event);
       }}
       onPressOut={(event: GestureResponderEvent) => {
-        release();
+        if (still) {
+          pressed.setValue(0);
+        } else {
+          release();
+        }
         onPressOut?.(event);
       }}
     />
   );
 }
-
-const styles = {
-  held: { opacity: motion.pressOpacity },
-} as const;

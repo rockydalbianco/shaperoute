@@ -303,7 +303,7 @@ test("a bodyweight plan with running: no kg, A and B, more reps and seconds (TAS
   );
   expect(screen.getByTestId("session-item-2")).toHaveTextContent(/Pull-up/);
   expect(screen.getByText("A pull-up bar")).toBeOnTheScreen();
-  expect(screen.queryByText("Write the kg at the first workout")).toBeNull();
+  expect(screen.queryByText("Write the weight at the first workout")).toBeNull();
   await fireEvent.press(screen.getByTestId("wizard-next"));
 
   // 4. More each week: 15 · 40 s, 16 · 45 s, 17 · 50 s, then lighter.

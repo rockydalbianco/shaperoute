@@ -51,10 +51,15 @@ describe("coachLine", () => {
     );
   });
 
+  test("nothing done in 4 weeks: when tips come (TASK-535 part E)", () => {
+    expect(coachLine({ kind: "ready", tips: [], empty: true }, "en")).toBe(
+      "Tips come after your next workout",
+    );
+  });
+
   test.each<CoachState>([
     { kind: "loading" },
     { kind: "unreachable" },
-    { kind: "ready", tips: [], empty: true },
     { kind: "ready", tips: [], empty: false },
   ])("what the Coach reads otherwise (%o)", (state) => {
     expect(coachLine(state, "en")).toBe("Based on your last 4 weeks");

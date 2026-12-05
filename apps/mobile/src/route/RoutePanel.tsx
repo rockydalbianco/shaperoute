@@ -16,6 +16,7 @@ import {
   Text,
   TextInput,
   View,
+  type ViewStyle,
 } from "react-native";
 
 import { keyboardTone } from "../theme/keyboardTone";
@@ -41,7 +42,10 @@ import { milesAtLeast, tenthsToM, unitsNumber } from "../units/distanceInput";
 import { distanceLabel, inUnits, METRES_PER_MILE } from "../units/format";
 import { appUnits, type Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { buttonGlass } from "../ui/buttonGlass";
 import { RingStat } from "../ui/RingStat";
+import { useGlassMode } from "../ui/useGlassMode";
+import { useOnScreen } from "../ui/useOnScreen";
 import { useReduceMotion } from "../ui/useReduceMotion";
 import {
   betterDistanceM,
@@ -408,16 +412,51 @@ export function RouteChoice({
 /** The sheen's pause between two passes, and how long one takes. */
 export const SHEEN_PAUSE_MS = 2600;
 export const SHEEN_PASS_MS = 1100;
+/** One pause and one pass, as a single animation (TASK-557 part A). */
+export const SHEEN_CYCLE_MS = SHEEN_PAUSE_MS + SHEEN_PASS_MS;
+const SHEEN_STILL = SHEEN_PAUSE_MS / SHEEN_CYCLE_MS;
+const sheenPass = Easing.inOut(Easing.quad);
+
+/**
+ * Where the sheen is at `progress` (0 to 1) of a cycle: still for the
+ * pause, then the pass with its own curve. As one native timing the loop
+ * never wakes the JS thread, where `Animated.delay` did at every pass.
+ */
+export function sheenAt(progress: number): number {
+  return progress <= SHEEN_STILL
+    ? 0
+    : sheenPass((progress - SHEEN_STILL) / (1 - SHEEN_STILL));
+}
+
 /** The sheen's width, as a share of the button's. */
 const SHEEN_SHARE = 0.35;
 /** How much light the sheen adds. */
 const SHEEN_OPACITY = 0.28;
 
 /**
+ * The glass look's light and shadow on a yellow command (TASK-561 slice 2,
+ * ADR-0441): the yellow stays, the line of light on top is drawn inside the
+ * button, the short shadow on a frame around it — the button clips what
+ * crosses its edge for the sheen, and would clip its own shadow. Nothing
+ * when it is off, nor with «Reduce Transparency» or «Increase Contrast».
+ */
+export function useYellowGlass(on = true): { frame: ViewStyle; face: ViewStyle } {
+  const raised = buttonGlass(useGlassMode(), "primary");
+  const shadows = on && Array.isArray(raised.boxShadow) ? raised.boxShadow : [];
+  const outside = shadows.filter((shadow) => shadow.inset !== true);
+  const inside = shadows.filter((shadow) => shadow.inset === true);
+  return {
+    frame: outside.length > 0 ? { boxShadow: outside } : {},
+    face: inside.length > 0 ? { boxShadow: inside } : {},
+  };
+}
+
+/**
  * The one yellow control: it makes the route, and the route is yellow. A
  * sheen crosses it now and then while it is on (TASK-523 part D, the user's
  * choice of 2026-12-02: yellow as the route, with the sketch's sheen); none
- * while it is off, and none with «Reduce Motion».
+ * while it is off, and none with «Reduce Motion». Out of sight (another tab,
+ * the app behind another) it rests.
  */
 export function DrawButton({
   enabled,
@@ -434,64 +473,68 @@ export function DrawButton({
   testID?: string;
 }) {
   const still = useReduceMotion();
+  const seen = useOnScreen();
   const [width, setWidth] = useState(0);
   const [pass] = useState(() => new Animated.Value(0));
   const shines = enabled && !still && width > 0;
+  const moving = shines && seen;
   useEffect(() => {
-    if (!shines) {
+    if (!moving) {
       pass.setValue(0);
       return undefined;
     }
     const loop = Animated.loop(
-      Animated.sequence([
-        Animated.delay(SHEEN_PAUSE_MS),
-        Animated.timing(pass, {
-          toValue: 1,
-          duration: SHEEN_PASS_MS,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-      ]),
+      Animated.timing(pass, {
+        toValue: 1,
+        duration: SHEEN_CYCLE_MS,
+        easing: sheenAt,
+        useNativeDriver: true,
+      }),
     );
     loop.start();
     return () => loop.stop();
-  }, [shines, pass]);
+  }, [moving, pass]);
   const band = width * SHEEN_SHARE;
+  const raised = useYellowGlass(enabled);
   return (
-    <Pressable
-      style={[styles.draw, !enabled && styles.off]}
-      onPress={onDraw}
-      disabled={!enabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !enabled }}
-      onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
-      testID={testID}
-    >
-      {shines && (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.sheen,
-            {
-              width: band,
-              transform: [
-                {
-                  translateX: pass.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [-band * 1.5, width + band * 0.5],
-                  }),
-                },
-                { skewX: "-20deg" },
-              ],
-            },
-          ]}
-          testID="draw-sheen"
-        />
-      )}
-      <Text style={styles.drawText} numberOfLines={1} adjustsFontSizeToFit>
-        {label}
-      </Text>
-    </Pressable>
+    <View style={[styles.drawFrame, raised.frame]} testID="draw-glass">
+      <Pressable
+        style={[styles.draw, raised.face, !enabled && styles.off]}
+        onPress={onDraw}
+        disabled={!enabled}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !enabled }}
+        onLayout={(event: LayoutChangeEvent) =>
+          setWidth(event.nativeEvent.layout.width)
+        }
+        testID={testID}
+      >
+        {shines && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.sheen,
+              {
+                width: band,
+                transform: [
+                  {
+                    translateX: pass.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [-band * 1.5, width + band * 0.5],
+                    }),
+                  },
+                  { skewX: "-20deg" },
+                ],
+              },
+            ]}
+            testID="draw-sheen"
+          />
+        )}
+        <Text style={styles.drawText} numberOfLines={1} adjustsFontSizeToFit>
+          {label}
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -629,6 +672,9 @@ export function RouteOutcome({
     />
   );
 
+  // «Start» in the glass look: its light and shadow (TASK-561 slice 2).
+  const raised = useYellowGlass();
+
   /** Start or export the route on screen, and say which one it was. */
   function use(via: "start" | "gpx", then: () => void) {
     if (view.status === "done") {
@@ -678,13 +724,18 @@ export function RouteOutcome({
       // the water there are none to follow: the line is the way.
       const startsHere = view.result.directions.length > 0 || placedFree(view.request);
       const startButton = (
-        <Pressable
-          style={[styles.draw, save !== undefined && styles.halfRow]}
-          onPress={() => use("start", onStart)}
-          accessibilityRole="button"
+        <View
+          style={[styles.drawFrame, raised.frame, save !== undefined && styles.halfRow]}
+          testID="start-glass"
         >
-          <Text style={styles.drawText}>{t("Start")}</Text>
-        </Pressable>
+          <Pressable
+            style={[styles.draw, raised.face]}
+            onPress={() => use("start", onStart)}
+            accessibilityRole="button"
+          >
+            <Text style={styles.drawText}>{t("Start")}</Text>
+          </Pressable>
+        </View>
       );
       return (
         <View style={styles.panel}>
@@ -1328,6 +1379,10 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderRadius: radius.lg,
     backgroundColor: color.accent,
+  },
+  // Around «Draw» and «Start»: their corners, for the glass look's shadow.
+  drawFrame: {
+    borderRadius: radius.lg,
   },
   off: {
     opacity: 0.4,

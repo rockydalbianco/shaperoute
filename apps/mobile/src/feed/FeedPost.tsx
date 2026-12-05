@@ -9,7 +9,11 @@ import {
   Text,
   View,
 } from "react-native";
-import { type GymExercises, PLAN_SOURCE } from "@shaperoute/shared-types";
+import {
+  type GymExercises,
+  PLAN_SOURCE,
+  ROUTINE_SOURCE,
+} from "@shaperoute/shared-types";
 
 import { sportPaceLabel } from "../activities/activityText";
 import { isOnSnow, isTrackless } from "../activities/snow";
@@ -17,6 +21,7 @@ import { authHeaders } from "../api/accounts";
 import { keyHeaders } from "../api/apiUrl";
 import { drawingPhotoSource } from "../api/drawings";
 import { isGymPlanPosted } from "../api/planPosts";
+import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { cityName } from "../explore/recommendedRoutes";
 import { RouteThumb } from "../explore/RouteThumb";
 import { GymTile } from "../gym/GymTile";
@@ -61,6 +66,7 @@ import { isImportedPost, isShown } from "./feedPosts";
 import { PhotoViewer } from "./PhotoViewer";
 import { PlanPost } from "./PlanPostTile";
 import { PostActions } from "./PostActions";
+import { RoutinePost } from "./RoutinePostDetail";
 import type { PostReactionsHandle } from "./PostReactions";
 import { gymPostEnergy, postEnergy } from "./postEnergy";
 import { FactsText, factsEnergy } from "./FactsText";
@@ -668,6 +674,30 @@ export function FeedPost({ post, width, onOpen }: Props) {
         {who}
         <PlanPost
           plan={plan}
+          description={post.drawing.description ?? null}
+          mine={mine}
+          drawingId={post.drawing.id}
+          width={width}
+        />
+        {menu !== null && <View style={styles.menu}>{menu}</View>}
+        {onOpen !== undefined && (
+          <>
+            <Hairline />
+            <PostActions post={post} mine={mine} reactionsHandle={reactions} />
+          </>
+        )}
+      </View>
+    );
+  }
+  // A stretching routine posted (TASK-466 part EB): its tile in the same
+  // way, opened whole by a tap.
+  const routine = source === ROUTINE_SOURCE ? post.drawing.routine : null;
+  if (isStretchRoutinePosted(routine)) {
+    return (
+      <View style={styles.card} testID="feed-routine-post">
+        {who}
+        <RoutinePost
+          routine={routine}
           description={post.drawing.description ?? null}
           mine={mine}
           drawingId={post.drawing.id}

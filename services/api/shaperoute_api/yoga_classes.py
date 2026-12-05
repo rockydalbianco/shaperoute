@@ -79,6 +79,8 @@ from shaperoute_api.schemas import ErrorBody
 MAX_TITLE = 80
 MAX_ABOUT = 300
 MAX_LINK = 500
+# The phone's key of a class (TASK-569, ADR-0445; 0107_client_keys.sql).
+CLIENT_KEY_PATTERN = r"^[A-Za-z0-9_-]{8,64}$"
 MIN_MINUTES = 15
 MAX_MINUTES = 180
 MAX_SEATS = 50
@@ -162,6 +164,16 @@ class YogaClassRequestBody(BaseModel):
     link: str = Field(
         description="The teacher's own video call: https:// only,"
         f" {MAX_LINK} characters at most."
+    )
+    client_key: str | None = Field(
+        default=None,
+        pattern=CLIENT_KEY_PATTERN,
+        description=(
+            "The phone's key of this class (TASK-569, ADR-0445): sent again"
+            " with a try after a timeout, it gives back the class made the"
+            " first time. 8 to 64 letters, digits, - or _; left out, every"
+            " POST is a new class, as before."
+        ),
     )
 
 
@@ -492,13 +504,26 @@ class YogaClasses:
         return row
 
     def create(self, user_id: int, body: YogaClassRequestBody) -> YogaClassBody:
+        """A class of the teacher `user_id`. With a `client_key` it sent
+        already, the class made then, as it is now (TASK-569): the teacher's
+        row is locked, so the same key twice at once makes one class."""
         title, about = checked_title(body.title), checked_about(body.about)
         link = checked_link(body.link)
         now = self.now()
-        check_when(body.starts_at, now)
         try:
             with self.database.connect() as conn:
                 self._teacher_locked(conn, user_id)
+                if body.client_key is not None:
+                    before = conn.execute(
+                        "SELECT id FROM yoga_classes"
+                        " WHERE teacher_id = %s AND client_key = %s",
+                        (user_id, body.client_key),
+                    ).fetchone()
+                    if before is not None:
+                        return _body(
+                            self._seen(conn, user_id, before["id"]), user_id, now
+                        )
+                check_when(body.starts_at, now)
                 count = conn.execute(
                     "SELECT count(*) AS n FROM yoga_classes c"
                     " WHERE c.teacher_id = %(user)s AND c.cancelled_at IS NULL"
@@ -510,8 +535,9 @@ class YogaClasses:
                     raise AccountError(422, "invalid_request", TOO_MANY)
                 made = conn.execute(
                     "INSERT INTO yoga_classes (teacher_id, title, about, starts_at,"
-                    " minutes, level, language, seats, link, created_at, updated_at)"
-                    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                    " minutes, level, language, seats, link, created_at, updated_at,"
+                    " client_key)"
+                    " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
                     " RETURNING id",
                     (
                         user_id,
@@ -525,6 +551,7 @@ class YogaClasses:
                         link,
                         now,
                         now,
+                        body.client_key,
                     ),
                 ).fetchone()
                 assert made is not None

@@ -4,6 +4,7 @@ import type {
   LatLon,
   LetterStyle,
   PenUpShape,
+  RunActivity,
   Shape,
   Stretch,
   Walk,
@@ -245,6 +246,9 @@ import {
 } from "./src/trainingmode/trainingMode";
 import { useDrawDistance } from "./src/units/useDrawDistance";
 import { useUnits } from "./src/units/useUnits";
+import { StretchRoutinesPage } from "./src/stretch/StretchRoutinesPage";
+import { StretchTabIcon } from "./src/stretch/StretchTabIcon";
+import { StretchToday } from "./src/stretch/StretchToday";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
@@ -294,7 +298,9 @@ type Screen =
   // The page of the Yoga mode (TASK-531 part B3, ADR-0426): «Practice».
   | "yogaPractice"
   // The page of the football and five-a-side mode (TASK-552 part B4b).
-  | "matches";
+  | "matches"
+  // The page of the Stretching mode (TASK-526 part B): «Routines».
+  | "stretchRoutines";
 
 /** The screens that are pages of the tab bar, in the order of their tabs
  * (TASK-367, ADR-0311): «Feed», «Draw», «Messages», «Explore», «Profile».
@@ -385,6 +391,9 @@ type FreeFinished = {
   lifts: Lifts | null;
   /** The numbers of its descents and lifts on the map (TASK-429 part B). */
   liftLabels: SkiLabel[];
+  /** The sport a workout of the watch came with, over «Settings» at its end
+   * (TASK-533 part F); absent for a run of the phone. */
+  sport?: RunActivity;
 };
 
 function freeFinishedRun(run: FreeRun, resumable: boolean): FreeFinished {
@@ -1132,7 +1141,10 @@ function MuW() {
       setFinished(finishedRun(watch.run, false));
       setScreen("finish");
     } else {
-      setFreeFinished(freeFinishedRun(watch.run, false));
+      setFreeFinished({
+        ...freeFinishedRun(watch.run, false),
+        sport: (watch.run.activity ?? "running") as RunActivity,
+      });
       setScreen("runFinish");
     }
   });
@@ -1716,7 +1728,7 @@ function MuW() {
           ) : finishing ? (
             <FinishBanner />
           ) : freeFinishing ? (
-            <FreeFinishBanner />
+            <FreeFinishBanner sport={freeFinished.sport} />
           ) : running ? (
             <LiveFreeRunBanner />
           ) : navigating ? (
@@ -1891,6 +1903,7 @@ function MuW() {
         ) : freeFinishing ? (
           <FreeFinishCard
             run={freeFinished.run}
+            sport={freeFinished.sport}
             onResume={
               freeFinished.resumable
                 ? () => {
@@ -2068,7 +2081,12 @@ function MuW() {
         {/* Under the card of a run that ended: «Save» or «Discard», with an
             account (TASK-172). */}
         {(finishing || freeFinishing) && (
-          <RunEnd onSave={onSaveRun} onDiscard={onDiscardRun} saveRef={endSave} />
+          <RunEnd
+            onSave={onSaveRun}
+            onDiscard={onDiscardRun}
+            saveRef={endSave}
+            sport={freeFinishing ? freeFinished.sport : undefined}
+          />
         )}
         {/* The stretching, over the whole screen, until done or skipped
             (TASK-285 part B). */}
@@ -2591,6 +2609,30 @@ function MuW() {
                         ),
                         lazy: true,
                         render: () => <MatchesPage sport={matchesSport} />,
+                      },
+                    },
+              // The Stretching mode's own pages (TASK-526 part B, ADR-0421):
+              // only while STRETCH_MODE_ON puts the sport in it.
+              stretch:
+                mode !== "stretch"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <StretchTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => <StretchToday />,
+                      },
+                      stretchRoutines: {
+                        title: t("Routines"),
+                        label: t("Routines"),
+                        face: (selected) => (
+                          <StretchTabIcon name="routines" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <StretchRoutinesPage />,
                       },
                     },
             },

@@ -194,10 +194,20 @@ class RouteRequest:
 # runs them for an outline read from a file (TASK-032).
 
 
+# Farther north or south the plane tangent at the start divides by a cosine
+# near 0 (geo.local_to_latlon): at a pole the box of the area is 1e14 degrees
+# of longitude wide and its download fails. Nobody runs there: Alert, the
+# northernmost place lived in, is at 82.5 (TASK-570).
+MAX_START_LAT = 85.0
+
+
 def check_start(start: tuple[float, float]) -> None:
     lat, lon = start
-    if not -90.0 <= lat <= 90.0:
-        raise InvalidRequestError(f"latitude must be between -90 and 90, got {lat}")
+    if not -MAX_START_LAT <= lat <= MAX_START_LAT:
+        raise InvalidRequestError(
+            f"latitude must be between -{MAX_START_LAT:g} and {MAX_START_LAT:g}, "
+            f"got {lat}"
+        )
     if not -180.0 <= lon <= 180.0:
         raise InvalidRequestError(f"longitude must be between -180 and 180, got {lon}")
 

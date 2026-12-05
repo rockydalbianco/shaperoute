@@ -87,7 +87,7 @@ test("a touch opens the guide on the recipe, and what is written there shows in 
   writeTwo();
   await render(<MyRecipesList />);
   await fireEvent.press(screen.getByTestId("my-recipe-mine-2-open"));
-  expect(screen.getByTestId("wizard-group-desserts")).toBeSelected();
+  expect(screen.getByTestId("wizard-group-desserts")).toBeChecked();
   await fireEvent.changeText(screen.getByTestId("wizard-name"), "Apple cake");
   await fireEvent.press(screen.getByTestId("wizard-close"));
   expect(screen.getByTestId("my-recipe-mine-2")).toHaveTextContent(

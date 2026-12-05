@@ -2,6 +2,7 @@ import { BASE_LANGUAGE, isLanguage, type Language } from "../../i18n/languages";
 import type { Food } from "../foods";
 import { gramsOf, type Portion } from "../plan";
 import { perServing, type ServingNumbers, servingsOf, tableFood } from "../recipeMath";
+import { RECIPE_GROUPS, type RecipeGroup } from "../recipes";
 
 /**
  * A recipe the user writes (TASK-564 part B, ADR-0442): its name, its
@@ -21,17 +22,11 @@ import { perServing, type ServingNumbers, servingsOf, tableFood } from "../recip
  */
 
 /** The groups a recipe can be in, in the order they are shown: the five of
- * MuW's own recipes after TASK-563, which was not in `main` when this was
- * written. Part C1 takes them from recipes.ts. */
-export const MY_RECIPE_GROUPS = [
-  "breakfast",
-  "first",
-  "second",
-  "desserts",
-  "snacks",
-] as const;
+ * MuW's own recipes (recipes.ts, TASK-563), which are also the ones the
+ * server takes for a published recipe. */
+export const MY_RECIPE_GROUPS = RECIPE_GROUPS;
 
-export type MyRecipeGroup = (typeof MY_RECIPE_GROUPS)[number];
+export type MyRecipeGroup = RecipeGroup;
 
 /** What a recipe holds at most, and how long a text of it is: never more
  * than the server takes for a published one (part A, recipe_posts.py), so

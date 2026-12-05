@@ -75,7 +75,7 @@ test("the guide takes a recipe from nothing to saved on the phone", async () => 
   expect(kept().recipes).toHaveLength(1);
   expect(kept().recipes[0].name).toBe("Grandma's pasta ");
   await fireEvent.press(screen.getByTestId("wizard-group-first"));
-  expect(screen.getByTestId("wizard-group-first")).toBeSelected();
+  expect(screen.getByTestId("wizard-group-first")).toBeChecked();
   expect(screen.getByTestId("wizard-servings")).toHaveTextContent("2");
   await fireEvent.press(screen.getByTestId("wizard-servings-more"));
   await fireEvent.changeText(screen.getByTestId("wizard-prep"), "5");

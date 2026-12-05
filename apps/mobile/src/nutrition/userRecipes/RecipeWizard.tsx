@@ -264,7 +264,7 @@ function DishStep({
               style={[gymStyles.chip, on && styles.chipOn]}
               onPress={() => onChange({ ...recipe, group })}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`wizard-group-${group}`}
             >
               <Text style={gymStyles.chipText}>{groupName(group)}</Text>

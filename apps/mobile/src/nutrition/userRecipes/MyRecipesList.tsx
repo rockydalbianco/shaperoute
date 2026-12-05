@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../../gym/gymStyles";
@@ -25,20 +25,54 @@ type Writing = { id: string | null };
  * to write the first.
  *
  * Off with the rest of the users' recipes (userRecipesOn.ts): it draws
- * nothing, and no page shows it before part C1.
+ * nothing. The section of part C1 shows it (UserRecipesSection.tsx) and
+ * gives it what a row says of MuW (`Props`); without those the list is the
+ * one of part B.
  */
-export function MyRecipesList() {
+export function MyRecipesList(props: Props) {
   if (!USER_RECIPES_ON) {
     return null;
   }
-  return <List />;
+  return <List {...props} />;
 }
 
-function List() {
+/** What part C1 adds to the list; all left out, it is part B's. */
+type Props = {
+  /** What stands under a recipe's row: «Publish», «On MuW». */
+  under?: (recipe: MyRecipe) => ReactNode;
+  /** The question of «Delete recipe» for this recipe; null: the list's
+   * own, of a recipe that is only on this phone. */
+  deleteQuestion?: (recipe: MyRecipe) => string | null;
+  /** Done before a recipe leaves the phone (it leaves MuW first); words
+   * when it did not go: the recipe stays and the row says them. */
+  beforeDelete?: (recipe: MyRecipe) => Promise<string | null>;
+  /** False: no «Write your recipe» here, the page has its own. */
+  writeButton?: boolean;
+};
+
+function List({ under, deleteQuestion, beforeDelete, writeButton = true }: Props) {
   const recipes = useMyRecipes();
   const { ownFoods } = useNutrition();
   const [writing, setWriting] = useState<Writing | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  /** Why the recipe being deleted is still here; null: nothing to say. */
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function remove(recipe: MyRecipe) {
+    if (beforeDelete !== undefined) {
+      setBusy(true);
+      const words = await beforeDelete(recipe);
+      setBusy(false);
+      if (words !== null) {
+        setProblem(words);
+        return;
+      }
+    }
+    removeMyRecipe(recipe.id);
+    setDeleting(null);
+    setProblem(null);
+  }
   // The last started first.
   const shown = [...recipes].reverse();
 
@@ -58,25 +92,31 @@ function List() {
           recipe={recipe}
           ownFoods={ownFoods.foods}
           deleting={deleting === recipe.id}
+          question={deleteQuestion?.(recipe) ?? null}
+          problem={deleting === recipe.id ? problem : null}
+          busy={busy}
+          below={under?.(recipe)}
           onOpen={() => setWriting({ id: recipe.id })}
-          onAskDelete={() => setDeleting(recipe.id)}
-          onKeep={() => setDeleting(null)}
-          onDelete={() => {
-            removeMyRecipe(recipe.id);
-            setDeleting(null);
+          onAskDelete={() => {
+            setProblem(null);
+            setDeleting(recipe.id);
           }}
+          onKeep={() => setDeleting(null)}
+          onDelete={() => void remove(recipe)}
         />
       ))}
-      <Tap
-        style={[gymStyles.button, gymStyles.primary, styles.wide]}
-        onPress={() => setWriting({ id: null })}
-        accessibilityRole="button"
-        testID="my-recipes-write"
-      >
-        <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
-          {t("Write your recipe")}
-        </Text>
-      </Tap>
+      {writeButton && (
+        <Tap
+          style={[gymStyles.button, gymStyles.primary, styles.wide]}
+          onPress={() => setWriting({ id: null })}
+          accessibilityRole="button"
+          testID="my-recipes-write"
+        >
+          <Text style={[gymStyles.buttonText, gymStyles.primaryText]}>
+            {t("Write your recipe")}
+          </Text>
+        </Tap>
+      )}
       <RecipeWizard
         visible={writing !== null}
         recipeId={writing?.id ?? null}
@@ -90,6 +130,10 @@ function Row({
   recipe,
   ownFoods,
   deleting,
+  question,
+  problem,
+  busy,
+  below,
   onOpen,
   onAskDelete,
   onKeep,
@@ -98,6 +142,12 @@ function Row({
   recipe: MyRecipe;
   ownFoods: readonly Food[];
   deleting: boolean;
+  /** The question of «Delete recipe» when it is not the list's own. */
+  question: string | null;
+  problem: string | null;
+  busy: boolean;
+  /** What part C1 puts under the row: what the recipe says of MuW. */
+  below: ReactNode;
   onOpen: () => void;
   onAskDelete: () => void;
   onKeep: () => void;
@@ -142,15 +192,27 @@ function Row({
           )}
         </View>
       </Tap>
+      {below}
       {deleting ? (
         <View style={styles.ask} testID={`my-recipe-${recipe.id}-ask`}>
           <Text style={styles.text}>
-            {t("Delete this recipe? It is removed from this phone, with its photos.")}
+            {question ??
+              t("Delete this recipe? It is removed from this phone, with its photos.")}
           </Text>
+          {problem !== null && (
+            <Text
+              style={styles.problem}
+              accessibilityRole="alert"
+              testID={`my-recipe-${recipe.id}-delete-problem`}
+            >
+              {problem}
+            </Text>
+          )}
           <View style={gymStyles.row}>
             <Tap
               style={gymStyles.button}
               onPress={onKeep}
+              disabled={busy}
               accessibilityRole="button"
               testID={`my-recipe-${recipe.id}-keep`}
             >
@@ -159,6 +221,7 @@ function Row({
             <Tap
               style={gymStyles.button}
               onPress={onDelete}
+              disabled={busy}
               accessibilityRole="button"
               testID={`my-recipe-${recipe.id}-delete-yes`}
             >
@@ -200,6 +263,10 @@ const styles = StyleSheet.create({
   muted: {
     ...font.small,
     color: color.textMuted,
+  },
+  problem: {
+    ...font.small,
+    color: color.error,
   },
   card: {
     paddingHorizontal: space.lg,

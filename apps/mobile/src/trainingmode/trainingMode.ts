@@ -12,6 +12,7 @@ import { FLIGHT_MODE_ON } from "../sportmode/flightModeOn";
 import { OUTINGS_ON } from "../sportmode/outingsOn";
 import { outingActivityOf } from "../sportmode/sportMode";
 import { STRETCH_MODE_ON } from "../sportmode/stretchModeOn";
+import { SPOTS_ON } from "../spots/spotsOn";
 import { isWaterSport } from "../water/waterSport";
 import { YOGA_ON } from "../yoga/yogaOn";
 
@@ -145,6 +146,7 @@ export type BarPage =
   | "trainingFood"
   | "outings"
   | "takeoffs"
+  | "waterSpots"
   | "yogaPractice"
   | "matches"
   | "stretchRoutines";
@@ -184,12 +186,18 @@ export const OUTINGS_PAGES: readonly BarPage[] = [
 
 /**
  * The pages of the «Outings» mode for the four sports on the water
- * (TASK-533 part C, ADR-0428): Feed, Today, Explore, Profile. «Spots»
- * comes third with part E; until then no tab in its place (the user's
- * choice of 2026-12-04), and no «Outings»: «Today» has the month and the
- * bests.
+ * (TASK-533 part C, ADR-0428): Feed, Today, Spots, Explore, Profile.
+ * «Spots» (part E) is the map of spots, only while `spotsOn` (SPOTS_ON);
+ * without it no tab in its place (the user's choice of 2026-12-04). No
+ * «Outings»: «Today» has the month and the bests.
  */
-export const WATER_PAGES: readonly BarPage[] = ["feed", "choose", "explore", "profile"];
+export function waterPagesOf(spotsOn: boolean): readonly BarPage[] {
+  return spotsOn
+    ? ["feed", "choose", "waterSpots", "explore", "profile"]
+    : ["feed", "choose", "explore", "profile"];
+}
+
+export const WATER_PAGES: readonly BarPage[] = waterPagesOf(SPOTS_ON);
 
 /**
  * The pages of the paragliding mode: Feed, Today, Takeoffs, Explore,
@@ -279,7 +287,7 @@ const OWN_PAGES: Readonly<Record<AppMode, readonly string[]>> = {
   ski: ["skiDays", "skiResorts"],
   training: ["trainingWorkouts", "trainingFood"],
   outings: ["outings"],
-  water: [],
+  water: ["waterSpots"],
   flight: ["takeoffs"],
   yoga: ["yogaPractice"],
   matches: ["matches"],
@@ -289,8 +297,8 @@ const OWN_PAGES: Readonly<Record<AppMode, readonly string[]>> = {
 /**
  * Where the app goes when the mode changes under it: entering a mode opens
  * «Today»; going back to the app as always, a page it has no more («Days»,
- * «Resorts», «Workouts», «Food», «Outings», «Takeoffs», «Practice»,
- * «Matches», «Routines») goes to «Draw». Any other page stays where it is. Null:
+ * «Resorts», «Workouts», «Food», «Outings», «Spots», «Takeoffs»,
+ * «Practice», «Matches», «Routines») goes to «Draw». Any other page stays where it is. Null:
  * nothing to do.
  */
 export function pageAfterModeChange(
@@ -313,8 +321,9 @@ export type ModePages<P> = {
   /** «Food» only where the bar has it (`NUTRITION_ON`). */
   training: { choose: P; trainingWorkouts: P; trainingFood?: P };
   /** «Today» and «Outings» (TASK-526): given by App.tsx with OUTINGS_ON.
-   * On the water (TASK-533 part C) its «Today» alone. */
-  outings?: { choose: P; outings: P };
+   * On the water (TASK-533 part C) its «Today», and «Spots» (part E) with
+   * SPOTS_ON. */
+  outings?: { choose: P; outings: P; waterSpots?: P };
   /** «Today» and «Takeoffs» (TASK-526 part C): given by App.tsx with
    * FLIGHT_MODE_ON. */
   flight?: { choose: P; takeoffs: P };

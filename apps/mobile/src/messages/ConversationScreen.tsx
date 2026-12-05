@@ -68,6 +68,7 @@ import { favoriteOfMessage } from "./messageDrawing";
 import { MediaViewer } from "./MediaViewer";
 import { liveCardOpens } from "./LiveMessageCard";
 import { MessageMedia } from "./MessageMedia";
+import { MessageRecipe, opensRecipe } from "./MessageRecipe";
 import { MessageSheet, type SheetFor } from "./MessageSheet";
 import { dayTitle, opensDay, timeLabel } from "./messageTime";
 import { useMessagesDoor } from "./messagesDoor";
@@ -197,6 +198,8 @@ export function ConversationScreen({
   const [viewing, setViewing] = useState<MessageAttachment | null>(null);
   // A live share opened from its card (TASK-468 part B1): whose, and which.
   const [watching, setWatching] = useState<{ id: string; name: string } | null>(null);
+  // A recipe opened from its card (TASK-564 part D): its post's id.
+  const [cooking, setCooking] = useState<string | null>(null);
   const [choosingDrawing, setChoosingDrawing] = useState(false);
   const poster = useRef<Poster | null>(null);
   // Asked to read again at once: a message refused may mean a request
@@ -532,9 +535,14 @@ export function ConversationScreen({
     return () => setWatching({ id: live.share_id, name });
   }
 
-  /** The tap of a post's bubble; none for a post who reads may not open. */
+  /** The tap of a post's bubble; none for a post who reads may not open.
+   * A recipe opens on its own page, over the conversation (TASK-564 part
+   * D): it has no place on the map. */
   function postOpener(card: MessagePostCard | null | undefined) {
-    return card ? () => openPost(card.id) : null;
+    if (!card) {
+      return null;
+    }
+    return opensRecipe(card) ? () => setCooking(card.id) : () => openPost(card.id);
   }
 
   function choose(kind: AttachKind) {
@@ -881,6 +889,17 @@ export function ConversationScreen({
           fetchFn={fetchFn}
           apiKey={apiKey}
           onClose={() => setWatching(null)}
+        />
+      )}
+      {cooking !== null && token !== null && apiUrl !== null && (
+        <MessageRecipe
+          postId={cooking}
+          apiUrl={apiUrl}
+          token={token}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+          onClose={() => setCooking(null)}
+          onProblem={setProblem}
         />
       )}
       {sheet !== null && token !== null && apiUrl !== null && (

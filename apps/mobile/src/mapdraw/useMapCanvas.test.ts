@@ -70,7 +70,8 @@ test("without a word from the map the shape goes on the start", async () => {
 test("another tile changes the figure where it is, as big; «Undo» takes it back", async () => {
   const { result } = await setUp();
   await act(async () => result.current.pick("heart"));
-  // Moved and sized by the fingers: kept, and not undone.
+  const first = result.current.placed;
+  // Moved and sized by the fingers: kept, a step of «Undo» (TASK-347 E5).
   await act(async () =>
     result.current.onCanvas({
       type: "figure",
@@ -93,6 +94,8 @@ test("another tile changes the figure where it is, as big; «Undo» takes it bac
 
   await act(async () => result.current.undo());
   expect(result.current.placed).toEqual(heart);
+  await act(async () => result.current.undo());
+  expect(result.current.placed).toEqual(first);
   await act(async () => result.current.undo());
   expect(result.current.placed).toBeNull();
   expect(result.current.canUndo).toBe(false);

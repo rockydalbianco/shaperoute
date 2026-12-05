@@ -1,3 +1,4 @@
+import type { RunActivity } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { NOT_CHOSEN } from "../api/drawings";
@@ -68,15 +69,23 @@ function WithDoor({
   door,
   onSave = () => true,
   imported,
+  sport,
 }: {
   door: Partial<ActivitiesDoor>;
   onSave?: () => boolean;
   imported?: { sport: null };
+  sport?: RunActivity;
 }) {
   const nothing = useActivitiesDoor();
   return (
     <ActivitiesContext.Provider value={{ ...nothing, signedIn: true, ...door }}>
-      <RunEnd onSave={onSave} onDiscard={jest.fn()} pick={picked} imported={imported} />
+      <RunEnd
+        onSave={onSave}
+        onDiscard={jest.fn()}
+        pick={picked}
+        imported={imported}
+        sport={sport}
+      />
     </ActivitiesContext.Provider>
   );
 }
@@ -184,6 +193,24 @@ test("the sport of «Settings» is the activity, and counts as chosen", async ()
   expect(screen.getByRole("radio", { name: "Bike", checked: true })).toBeTruthy();
   await save();
   expect(door.toDrawing).toHaveBeenCalledWith({ ...NOT_CHOSEN, activity: "cycling" });
+});
+
+test("a workout of the watch is saved with its own sport, «Settings» on «Run» (TASK-533 F)", async () => {
+  // A surf session from the wrist, and a ride: the watch's sport, not the
+  // one of «Settings».
+  for (const sport of ["surfing", "cycling"] as const) {
+    const door = spies();
+    const view = await render(<WithDoor door={door} sport={sport} />);
+    await save();
+    expect(door.toDrawing).toHaveBeenCalledWith({ ...NOT_CHOSEN, activity: sport });
+    await view.unmount();
+  }
+  // A run of the phone still takes the one of «Settings».
+  const door = spies();
+  await render(<WithDoor door={door} />);
+  expect(screen.getByRole("radio", { name: "Run", checked: true })).toBeTruthy();
+  await save();
+  expect(door.toDrawing).toHaveBeenCalledWith(null);
 });
 
 test("the title, how it went and who can see it go whole with «Save»", async () => {

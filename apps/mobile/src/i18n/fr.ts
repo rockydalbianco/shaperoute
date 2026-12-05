@@ -4320,6 +4320,65 @@ export const FR: Table = {
   "Delete recipe": "Supprimer la recette",
   "Delete this recipe? It is removed from this phone, with its photos.":
     "Supprimer cette recette ? Elle est retirée de ce téléphone, avec ses photos.",
+  // src/nutrition/userRecipes (TASK-564 part C1: publishing, «Community recipes», the page of a recipe; approved by the user on 2026-12-05)
+  "Community recipes": "Recettes de la communauté",
+  "There's room for your recipe here.": "Il y a de la place ici pour ta recette.",
+  "Share the dish you make best: a photo, the ingredients and the steps. We guide you one step at a time.":
+    "Partage le plat que tu réussis le mieux : une photo, les ingrédients et les étapes. On te guide pas à pas.",
+  "1 · Take a photo of the dish": "1 · Prends le plat en photo",
+  "2 · Choose the ingredients": "2 · Choisis les ingrédients",
+  "3 · Write how to make it": "3 · Écris comment la préparer",
+  "No recipes yet. Be the first to publish one.":
+    "Pas encore de recettes. Publie la première.",
+  "Recipe by {name}": "Recette de {name}",
+  "Written by a user, not checked by MuW.":
+    "Écrite par un utilisateur, non vérifiée par MuW.",
+  "Your recipe is on MuW.": "Ta recette est sur MuW.",
+  "Before you publish": "Avant de publier",
+  "Everyone who uses MuW will see your recipe, with your name.":
+    "Tous ceux qui utilisent MuW verront ta recette, avec ton nom.",
+  "Publish only recipes and photos that are yours.":
+    "Ne publie que des recettes et des photos à toi.",
+  "Nothing copied from websites or books.": "Rien de copié de sites ou de livres.",
+  "Nothing offensive.": "Rien d'offensant.",
+  "No health or diet promises.": "Pas de promesses de santé ou de régime.",
+  "MuW can hide a recipe that is reported.": "MuW peut masquer une recette signalée.",
+  "I agree": "J'accepte",
+  "Log in to publish your recipe.": "Connecte-toi pour publier ta recette.",
+  "Publish this recipe? Everyone who uses MuW will see it, with your name.":
+    "Publier cette recette ? Tous ceux qui utilisent MuW la verront, avec ton nom.",
+  "Foods you added yourself are published as written lines: for others they are not counted in the calories.":
+    "Les aliments que tu as ajoutés toi-même sont publiés comme des lignes écrites : pour les autres, ils ne comptent pas dans les calories.",
+  "Publishing…": "Publication…",
+  "This recipe can't be published: its name, a hand-typed ingredient or a step has words that can't be used. Change them and try again.":
+    "Cette recette ne peut pas être publiée : son nom, un ingrédient écrit à la main ou une étape contient des mots qui ne peuvent pas être utilisés. Change-les et réessaie.",
+  "The recipe could not be published. Try again.":
+    "La recette n'a pas pu être publiée. Réessaie.",
+  "The recipe is on MuW, but a photo could not be sent. Try again.":
+    "La recette est sur MuW, mais une photo n'a pas pu être envoyée. Réessaie.",
+  "On MuW": "Sur MuW",
+  "Changed after publishing.": "Modifiée après la publication.",
+  "Update on MuW": "Mettre à jour sur MuW",
+  "Remove from MuW": "Retirer de MuW",
+  "Remove this recipe from MuW? It stays on your phone. Copies that others saved stay on their phones.":
+    "Retirer cette recette de MuW ? Elle reste sur ton téléphone. Les copies enregistrées par d'autres restent sur leurs téléphones.",
+  "Removed from MuW.": "Retirée de MuW.",
+  "Delete this recipe? It is removed from this phone, with its photos, and from MuW.":
+    "Supprimer cette recette ? Elle est retirée de ce téléphone, avec ses photos, et de MuW.",
+  "Log in to see the community's recipes.":
+    "Connecte-toi pour voir les recettes de la communauté.",
+  "The recipes could not be loaded.": "Les recettes n'ont pas pu être chargées.",
+  "All@@recipes": "Toutes",
+  "No recipes in this category yet.": "Pas encore de recettes dans cette catégorie.",
+  "Saved@@recipe": "Enregistrée",
+  "A saved copy stays on your phone, with the author's name, even if the recipe is removed from MuW.":
+    "La copie enregistrée reste sur ton téléphone, avec le nom de l'auteur, même si la recette est retirée de MuW.",
+  "Saved recipes": "Recettes enregistrées",
+  "Remove from saved": "Retirer des enregistrées",
+  "This recipe is no longer on MuW. This is the copy saved on your phone.":
+    "Cette recette n'est plus sur MuW. Voici la copie enregistrée sur ton téléphone.",
+  // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
+  "Send it to a friend": "Envoie-la à un ami",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Ajouter depuis une photo",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
@@ -4582,6 +4641,21 @@ export const FR: Table = {
     "Appuie longuement sur une case de «Dernière sortie» pour choisir son chiffre.",
   "Restore defaults": "Rétablir",
 
+  // src/spots/SpotsMap.tsx, SpotSheet.tsx, spotText.ts and the «Spots» tab (TASK-533 part E, approved by the user on 2026-12-05)
+  "Zoom in to see the spots.": "Zoome pour voir les spots.",
+  "Zoom in to see all the spots.": "Zoome pour voir tous les spots.",
+  "The spots could not be loaded.": "Impossible de charger les spots.",
+  "Unnamed spot": "Spot sans nom",
+  "Missing a spot? Add it on OpenStreetMap.":
+    "Il manque un spot ? Ajoute-le sur OpenStreetMap.",
+  "No spots here on OpenStreetMap yet.": "OpenStreetMap n'a pas encore de spot ici.",
+  Marina: "Port de plaisance",
+  "Sailing club": "Club de voile",
+  "Spots map": "Carte des spots",
+  Spots: "Spots",
+  "Search spots": "Chercher des spots",
+  "Your outings here: {count}": "Tes sorties ici : {count}",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Ta sortie",
   "White: your track.": "Blanc : ta trace.",
@@ -4778,6 +4852,8 @@ export const FR: Table = {
   "Goals scored": "Buts marqués",
   // TASK-552 part B5c: the two taps on the pitch's corners (English in Annex A); approved by the user on 2026-12-05
   "Tap two opposite corners of the pitch": "Touche deux coins opposés du terrain",
+  // TASK-552 part B5e: the «Match» page of an activity (English in Annex A); approved by the user on 2026-12-05
+  Match: "Match",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

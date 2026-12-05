@@ -55,6 +55,13 @@ export const WATCH_TEXTS: readonly string[] = [
   // the details of a workout (part B5), the run screen's and the post's
   "Elev. gain",
   "Avg heart rate",
+  // the water sports (TASK-533 part F): src/water/WaterLive.tsx and
+  // WaterEnd.tsx, the user's choice «Velocità, onde live» of 2026-12-05
+  "Speed now",
+  "Avg speed",
+  "Top speed",
+  "Waves",
+  "Longest wave",
 ];
 
 /**

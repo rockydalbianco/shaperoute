@@ -4653,6 +4653,21 @@ export const DE: Table = {
     "Drücke lange auf eine Kachel von «Letzte Tour», um ihre Zahl zu wählen.",
   "Restore defaults": "Zurücksetzen",
 
+  // src/spots/SpotsMap.tsx, SpotSheet.tsx, spotText.ts and the «Spots» tab (TASK-533 part E, approved by the user on 2026-12-05)
+  "Zoom in to see the spots.": "Zoome hinein, um die Spots zu sehen.",
+  "Zoom in to see all the spots.": "Zoome hinein, um alle Spots zu sehen.",
+  "The spots could not be loaded.": "Die Spots konnten nicht geladen werden.",
+  "Unnamed spot": "Spot ohne Namen",
+  "Missing a spot? Add it on OpenStreetMap.":
+    "Fehlt ein Spot? Füge ihn auf OpenStreetMap hinzu.",
+  "No spots here on OpenStreetMap yet.": "Hier hat OpenStreetMap noch keine Spots.",
+  Marina: "Yachthafen",
+  "Sailing club": "Segelverein",
+  "Spots map": "Spot-Karte",
+  Spots: "Spots",
+  "Search spots": "Spots suchen",
+  "Your outings here: {count}": "Deine Touren hier: {count}",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Deine Tour",
   "White: your track.": "Weiß: deine Spur.",

@@ -231,6 +231,9 @@ import { OutingsToday } from "./src/sportmode/OutingsToday";
 import { outingActivityOf } from "./src/sportmode/sportMode";
 import { SportTabIcon } from "./src/sportmode/SportTabIcon";
 import { TakeoffsTabPage } from "./src/sportmode/TakeoffsTabPage";
+import { SpotsTabIcon } from "./src/spots/SpotsTabIcon";
+import { SPOTS_TAB_TITLE, SpotsTabPage } from "./src/spots/SpotsTabPage";
+import { isWaterSport } from "./src/water/waterSport";
 import { TrainingTabIcon } from "./src/trainingmode/TrainingTabIcon";
 import { TrainingTodayPage } from "./src/trainingmode/TrainingTodayPage";
 import { TrainingWorkoutsPage } from "./src/trainingmode/TrainingWorkoutsPage";
@@ -295,6 +298,8 @@ type Screen =
   | "outings"
   // The page of the paragliding mode (TASK-526 part C): «Takeoffs».
   | "takeoffs"
+  // The page of the mode on the water (TASK-533 part E): «Spots».
+  | "waterSpots"
   // The page of the Yoga mode (TASK-531 part B3, ADR-0426): «Practice».
   | "yogaPractice"
   // The page of the football and five-a-side mode (TASK-552 part B4b).
@@ -2515,6 +2520,17 @@ function MuW() {
                         lazy: true,
                         render: () => <OutingsPage activity={outingsActivity} />,
                       },
+                      // On the water, «Spots» (TASK-533 part E): in the bar
+                      // only while SPOTS_ON.
+                      waterSpots: isWaterSport(outingsActivity)
+                        ? {
+                            title: t(SPOTS_TAB_TITLE),
+                            label: t(SPOTS_TAB_TITLE),
+                            face: (selected) => <SpotsTabIcon selected={selected} />,
+                            lazy: true,
+                            render: () => <SpotsTabPage sport={outingsActivity} />,
+                          }
+                        : undefined,
                     },
               // The paragliding mode's own pages (TASK-526 part C, ADR-0421):
               // only while FLIGHT_MODE_ON puts the sport in it.

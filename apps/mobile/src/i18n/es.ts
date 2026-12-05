@@ -4628,6 +4628,21 @@ export const ES: Table = {
     "Mantén pulsada una casilla de «Última salida» para elegir su número.",
   "Restore defaults": "Restablecer",
 
+  // src/spots/SpotsMap.tsx, SpotSheet.tsx, spotText.ts and the «Spots» tab (TASK-533 part E, approved by the user on 2026-12-05)
+  "Zoom in to see the spots.": "Acerca el mapa para ver los spots.",
+  "Zoom in to see all the spots.": "Acerca el mapa para verlos todos.",
+  "The spots could not be loaded.": "No se pudieron cargar los spots.",
+  "Unnamed spot": "Spot sin nombre",
+  "Missing a spot? Add it on OpenStreetMap.":
+    "¿Falta un spot? Añádelo en OpenStreetMap.",
+  "No spots here on OpenStreetMap yet.": "OpenStreetMap aún no tiene spots aquí.",
+  Marina: "Puerto deportivo",
+  "Sailing club": "Club náutico",
+  "Spots map": "Mapa de spots",
+  Spots: "Spots",
+  "Search spots": "Buscar spots",
+  "Your outings here: {count}": "Tus salidas aquí: {count}",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Tu salida",
   "White: your track.": "Blanco: tu recorrido.",

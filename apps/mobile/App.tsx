@@ -63,6 +63,7 @@ import { useThemedRoute } from "./src/explore/useThemedRoute";
 import { FavoriteHeart } from "./src/favorites/FavoriteHeart";
 import { SaveRouteButton } from "./src/favorites/SaveRouteButton";
 import { useWatchRuns } from "./src/watch/useWatchRuns";
+import { clearsPhoneRun } from "./src/watch/watchRunEnd";
 import {
   drawnKeepable,
   exploredKeepable,
@@ -1284,7 +1285,11 @@ function MuW() {
   /** «Discard», or what follows «Save»: the run leaves the file of the run
    * in progress, with its score or without, and the screen. */
   function onDiscardRun() {
-    clearRun();
+    // A workout of the watch was never in the file: a run of the phone left
+    // there stays (TASK-533 part F1b).
+    if (clearsPhoneRun(finished ?? freeFinished)) {
+      clearRun();
+    }
     if (finished !== null) {
       leaveFinish();
     } else {

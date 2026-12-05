@@ -4505,7 +4505,7 @@ export const IT: Table = {
     "Tieni premuto un riquadro di «Ultima uscita» per sceglierne il numero.",
   "Restore defaults": "Ripristina",
 
-  // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
+  // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "La tua uscita",
   "White: your track.": "Bianco: la tua traccia.",
 

@@ -645,8 +645,9 @@ dal Coordinatore):
 **Le scelte dell'utente per la B6b**, una per volta:
 - (a) 2026-12-05 «SI INTERRUTTORE»: un interruttore «Al chiuso» nella
   scheda prima del fischio, ricordato per la volta dopo;
-- (b) cosa si vede senza la distanza da Salute (proposta: solo il tempo):
-  chiesta, senza risposta;
+- (b) 2026-12-05 «Sì, solo il tempo»: senza la distanza da Salute (su
+  Android, o con il permesso negato) la partita mostra solo il tempo,
+  senza km; scartato «Mostra un avviso»;
 - (c) proposta del Coordinatore, da chiedere dopo la (b): la lettura della
   distanza resta dietro un interruttore spento fino alla build nativa col
   testo aggiornato, e il resto della B6b esce prima.

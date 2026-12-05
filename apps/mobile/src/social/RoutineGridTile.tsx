@@ -1,4 +1,5 @@
 import type { StretchRoutinePosted } from "@shaperoute/shared-types";
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -22,6 +23,8 @@ type Props = {
 const PAD = space.sm;
 /** Between two figures. */
 const FIGURE_GAP = 2;
+/** Below this height there is no room for a figure: none is drawn. */
+const FIGURE_MIN = 12;
 
 /**
  * What a stretching routine posted shows in a grid of drawings, where a run
@@ -32,10 +35,12 @@ const FIGURE_GAP = 2;
  */
 export function RoutineGridTile({ routine, size }: Props) {
   const { exercises } = routineExercises(routine.items);
-  const side = Math.max(
-    8,
-    (size - 2 * PAD - (GRID_FIGURES - 1) * FIGURE_GAP) / GRID_FIGURES,
-  );
+  // The height left under the words, known once laid out: the kind and the
+  // name may each take two lines («Routine di stretching»), and the figures
+  // take what is left, never more, so nothing comes out of the square.
+  const [room, setRoom] = useState(0);
+  const across = (size - 2 * PAD - (GRID_FIGURES - 1) * FIGURE_GAP) / GRID_FIGURES;
+  const side = Math.min(across, room);
   return (
     <View
       style={[styles.tile, { width: size, height: size }]}
@@ -44,23 +49,28 @@ export function RoutineGridTile({ routine, size }: Props) {
       testID={ROUTINE_GRID_TILE_TEST_ID}
     >
       {/* Long in some languages («Routine di stretching»): on two lines,
-          not cut; the name then keeps one. */}
+          not cut; the figures then are smaller. */}
       <Text style={styles.kind} numberOfLines={2}>
         {t("Stretching routine")}
       </Text>
       <Text style={styles.name} numberOfLines={2}>
         {routine.name}
       </Text>
-      <View style={styles.figures}>
-        {exercises.slice(0, GRID_FIGURES).map((exercise, i) => (
-          <View
-            key={i}
-            style={[styles.figure, { width: side, height: side }]}
-            testID="routine-grid-figure"
-          >
-            <PoseFigure exercise={exercise} height={side} still />
-          </View>
-        ))}
+      <View
+        style={styles.figures}
+        onLayout={(event) => setRoom(event.nativeEvent.layout.height)}
+        testID="routine-grid-figures"
+      >
+        {side >= FIGURE_MIN &&
+          exercises.slice(0, GRID_FIGURES).map((exercise, i) => (
+            <View
+              key={i}
+              style={[styles.figure, { width: side, height: side }]}
+              testID="routine-grid-figure"
+            >
+              <PoseFigure exercise={exercise} height={side} still />
+            </View>
+          ))}
       </View>
     </View>
   );
@@ -68,7 +78,7 @@ export function RoutineGridTile({ routine, size }: Props) {
 
 const styles = StyleSheet.create({
   tile: {
-    justifyContent: "space-between",
+    overflow: "hidden",
     padding: PAD,
     borderRadius: radius.md,
     backgroundColor: color.surfaceRaised,
@@ -83,7 +93,9 @@ const styles = StyleSheet.create({
     color: color.text,
   },
   figures: {
+    flex: 1,
     flexDirection: "row",
+    alignItems: "flex-end",
     gap: FIGURE_GAP,
   },
   figure: {

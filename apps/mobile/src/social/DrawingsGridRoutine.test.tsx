@@ -2,7 +2,7 @@ import drawings from "@shaperoute/shared-types/fixtures/drawings.json";
 import myPost from "@shaperoute/shared-types/fixtures/my-routine-post.json";
 import publicProfile from "@shaperoute/shared-types/fixtures/public-profile.json";
 import type { Drawing, DrawingsPage } from "@shaperoute/shared-types";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import type { AccountOutcome } from "../api/accounts";
 import { forgetFeedMaps } from "../feed/FeedMaps";
@@ -17,6 +17,16 @@ import { ROUTINE_GRID_TILE_TEST_ID } from "./RoutineGridTile";
 
 /** The tile is hidden from a screen reader: the cell's words are heard. */
 const HIDDEN = { includeHiddenElements: true };
+
+/** Lays out the room under the words of every routine's tile: its figures
+ * take that height, at most. */
+async function layOut(height: number) {
+  for (const room of screen.getAllByTestId("routine-grid-figures", HIDDEN)) {
+    await fireEvent(room, "layout", {
+      nativeEvent: { layout: { width: 100, height, x: 0, y: 0 } },
+    });
+  }
+}
 
 const [HEART] = drawings.drawings as Drawing[];
 const ID = publicProfile.public_id;
@@ -83,7 +93,8 @@ test("the cell of a routine posted shows its name and figures; a tap opens it", 
   expect(screen.getAllByTestId(ROUTINE_GRID_TILE_TEST_ID, HIDDEN)).toHaveLength(1);
   expect(screen.getByText("Stretching routine", HIDDEN)).toBeTruthy();
   expect(screen.getByText("After the long run", HIDDEN)).toBeTruthy();
-  // Eight exercises: the first three have a figure.
+  // Eight exercises: the first three have a figure, under the words.
+  await layOut(40);
   expect(screen.getAllByTestId("routine-grid-figure", HIDDEN)).toHaveLength(3);
   await fireEvent.press(cells[0]);
   expect(open).toHaveBeenCalledWith(post);
@@ -106,7 +117,29 @@ test("a routine of exercises from a newer MuW shows only the figures it knows", 
     </DrawingsContext.Provider>,
   );
   await screen.findAllByTestId("drawing-cell");
+  await layOut(40);
   expect(screen.getAllByTestId("routine-grid-figure", HIDDEN)).toHaveLength(1);
+});
+
+test("the figures take only the room the words leave, and none without room", async () => {
+  const { value } = door([routinePost()]);
+  await render(
+    <DrawingsContext.Provider value={value}>
+      <DrawingsGrid publicId={ID} own={false} />
+    </DrawingsContext.Provider>,
+  );
+  await screen.findAllByTestId("drawing-cell");
+  // The kind and the name on two lines each: a little room, smaller figures.
+  await layOut(20);
+  const figures = screen.getAllByTestId("routine-grid-figure", HIDDEN);
+  expect(figures).toHaveLength(3);
+  for (const figure of figures) {
+    expect(figure).toHaveStyle({ width: 20, height: 20 });
+  }
+  // No room at all: no figure out of the square.
+  await layOut(4);
+  const tile = screen.getByTestId(ROUTINE_GRID_TILE_TEST_ID, HIDDEN);
+  expect(within(tile).queryAllByTestId("routine-grid-figure", HIDDEN)).toHaveLength(0);
 });
 
 test("a routine posted that cannot be read has no cell; the drawings beside it stay", async () => {

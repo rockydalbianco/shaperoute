@@ -19,8 +19,10 @@ from route_engine.network import FileSource
 from shaperoute_api.app import create_app
 from shaperoute_api.best_routes import near as _best_near
 from shaperoute_api.recommended import (
+    KEPT_ORDERS,
     NOT_PROPOSED,
     CatalogRoute,
+    Line,
     RecommendedCatalog,
     activity_of,
     distance_m,
@@ -686,3 +688,34 @@ def test_a_route_no_longer_proposed_still_opens_by_its_id(route_id: str) -> None
     assert found.status_code == 200
     assert found.json()["id"] == route_id
     assert len(found.json()["points"]) == 2
+
+
+# --- The points in numpy, the order of the pages kept (TASK-554) ---------------
+
+
+def test_a_line_reads_back_the_floats_it_was_made_from() -> None:
+    points = [(46.06712345678901, 11.12149876543219), (-33.8688, 151.2093), (0.1, 0.2)]
+    line = Line(points)
+    assert list(line) == points
+    assert line[0] == points[0] and line[-1] == points[-1]
+    assert all(type(v) is float for p in line for v in p)
+    assert list(line[1:]) == points[1:]
+    assert line.at([2, 0]) == [points[2], points[0]]
+    assert line == Line(tuple(points)) and len(line) == 3
+    assert _route("trento", "star", 46.0, 11.0, 0.9).points == Line(
+        [(46.0, 11.0), (46.001, 11.001)]
+    )
+
+
+def test_the_pages_from_one_point_share_one_order() -> None:
+    catalog = RecommendedCatalog(
+        [_route("trento", f"s{i}", 46.0 + i / 1000, 11.0, 0.5, i) for i in range(30)]
+    )
+    point = (46.01, 11.0)
+    whole = catalog.page(point, 0, 30).routes
+    pages = [catalog.page(point, offset, 7).routes for offset in range(0, 30, 7)]
+    assert [r.id for page in pages for r in page] == [r.id for r in whole]
+    assert len(catalog._orders) == 1
+    for i in range(KEPT_ORDERS + 5):
+        catalog.page((45.0 + i, 11.0), 0, 1)
+    assert len(catalog._orders) == KEPT_ORDERS

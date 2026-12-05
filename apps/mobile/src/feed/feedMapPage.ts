@@ -3,12 +3,7 @@ import type { LatLon } from "@shaperoute/shared-types";
 import { appLanguage } from "../i18n/language";
 import type { Language } from "../i18n/languages";
 import { type LngLat, toLngLat } from "../map/coordinates";
-import {
-  MAP_BACKGROUND,
-  MAPLIBRE_JS_SRI,
-  MAPLIBRE_JS_URL,
-  mapStyle,
-} from "../map/mapPage";
+import { MAP_BACKGROUND, MAPLIBRE_SCRIPT_SLOT, mapStyle } from "../map/mapPage";
 import { turnedLine, unturnedPoint } from "./turnedLine";
 
 /**
@@ -172,11 +167,11 @@ export function buildFeedMapPage(language: Language = appLanguage()): string {
     }
   }
 </script>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"
-  onerror="post({ type: 'error', message: 'MapLibre GL JS did not load' })"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>
   (function () {
     if (!window.maplibregl) {
+      post({ type: "error", message: "MapLibre GL JS did not load" });
       return;
     }
     var box = document.getElementById("map");

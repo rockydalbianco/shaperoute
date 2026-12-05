@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { readNumber } from "../body/bodyUnits";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { NutritionSheet } from "./AddFoodSheet";
@@ -11,6 +12,10 @@ import { EstimateBox } from "./EstimateBox";
 import { TARGET_KCAL, targetOf } from "./ownTarget";
 import { useNutrition } from "./useNutrition";
 import { useUsualUse } from "./useUsualUse";
+
+/** The unit beside the field (TASK-538, U3): written the same in every
+ * language, as on the foods (MealCard.tsx). */
+const KCAL = "kcal";
 
 type Props = {
   visible: boolean;
@@ -56,19 +61,30 @@ function Body({ target, onTarget, onClose }: Omit<Props, "visible">) {
         {t("My daily target")}
       </Text>
       <Text style={styles.label}>{t("kcal a day")}</Text>
-      <TextInput
-        style={gymStyles.input}
-        value={text}
-        onChangeText={setText}
-        keyboardType="number-pad"
-        maxLength={String(TARGET_KCAL.max).length}
-        placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
-        returnKeyType="done"
-        autoFocus
-        accessibilityLabel={t("kcal a day")}
-        testID="target-input"
-      />
+      <View style={styles.unitLine}>
+        <TextInput
+          style={[gymStyles.input, styles.unitField]}
+          value={text}
+          onChangeText={setText}
+          keyboardType="number-pad"
+          maxLength={String(TARGET_KCAL.max).length}
+          placeholderTextColor={color.textFaint}
+          keyboardAppearance={keyboardTone}
+          returnKeyType="done"
+          autoFocus
+          accessibilityLabel={t("kcal a day")}
+          testID="target-input"
+        />
+        <Text
+          style={styles.unit}
+          // The field's label says it already.
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+          testID="target-unit"
+        >
+          {KCAL}
+        </Text>
+      </View>
       <Text style={styles.hint}>
         {t("Best: write your own number, or your dietitian's.")}
       </Text>
@@ -121,6 +137,19 @@ const styles = StyleSheet.create({
     ...font.small,
     color: color.textMuted,
     marginTop: space.xs,
+  },
+  // The field, and «kcal» beside it.
+  unitLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  unitField: {
+    flex: 1,
+  },
+  unit: {
+    ...font.small,
+    color: color.textMuted,
   },
   hint: {
     ...font.small,

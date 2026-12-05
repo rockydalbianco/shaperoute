@@ -95,6 +95,7 @@ from shaperoute_api.route_archive import RouteArchive
 from shaperoute_api.route_processes import WORKERS, RouteProcesses
 from shaperoute_api.route_store import STORE_FOLDER, RouteStore
 from shaperoute_api.run_weather import install_run_weather
+from shaperoute_api.ski_day_notes import install_ski_day_notes
 from shaperoute_api.ski_days import install_ski_days
 from shaperoute_api.ski_names_api import install_ski_names
 from shaperoute_api.ski_resorts_api import install_ski_resorts
@@ -105,6 +106,16 @@ from shaperoute_api.warm_zones import ZonesConfigError, warm_graphs, zones_mb_fr
 from shaperoute_api.water_spots import read_spots
 
 DEFAULT_PORT = 8000
+# How long uvicorn keeps a connection with no request open (TASK-555 part
+# D3). Two numbers: Caddy, in front, keeps its idle connections to the API
+# for 2 minutes (reverse_proxy's default keepalive, the Caddyfile sets no
+# transport); uvicorn's default is 5 s. With 5 s uvicorn closed first, and a
+# POST Caddy sent on a connection just as uvicorn closed it came back as EOF,
+# a 502 (3 on POST /route-jobs in 14 days, none near a deploy): Caddy does
+# not send a POST again. Longer than Caddy's, the closing is always Caddy's.
+# Holds while the Caddyfile has no transport: one that sets `keepalive` must
+# keep it below this.
+KEEP_ALIVE_S = 130
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -335,6 +346,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     # The weather of a run, asked of MET Norway after its figures (TASK-410 E).
     install_run_weather(app)
     install_ski_days(app)
+    # A day's rating and après-ski, shared; the evenings (TASK-549 part G).
+    install_ski_day_notes(app)
     install_ski_season(app)
     # The outings of a sport without «Draw» (TASK-526 part A, ADR-0421).
     install_sport_outings(app)
@@ -468,7 +481,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         address = lan_address() or "<this PC's address>"
         print(f"From the phone, same Wi-Fi: http://{address}:{args.port}/health")
     try:
-        uvicorn.run(app, host=host, port=args.port)
+        uvicorn.run(app, host=host, port=args.port, timeout_keep_alive=KEEP_ALIVE_S)
     finally:
         # The app's end closes the pool; this, when the app never started.
         if database is not None:

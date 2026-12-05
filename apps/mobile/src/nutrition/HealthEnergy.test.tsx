@@ -195,7 +195,9 @@ test("a day Health has the active energy of counts that alone", async () => {
   expect(screen.getByTestId("energy-used")).toHaveTextContent(
     `${REST_SO_FAR + 684} kcal`,
   );
-  expect(screen.getByLabelText(`Used (est.), ${REST_SO_FAR + 684}`)).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(`Used (est.), ${REST_SO_FAR + 684} kcal`),
+  ).toBeOnTheScreen();
 });
 
 test("the day is read from its start to the start of the next, on the phone's clock", async () => {

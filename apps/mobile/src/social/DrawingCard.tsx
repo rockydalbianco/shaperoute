@@ -3,6 +3,7 @@ import {
   type DrawingPhoto,
   isPhotoPost,
   PLAN_SOURCE,
+  ROUTINE_SOURCE,
 } from "@shaperoute/shared-types";
 import { useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -10,11 +11,13 @@ import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { dayLabel } from "../activities/activityText";
 import { isOnSnow, isTrackless } from "../activities/snow";
 import { isGymPlanPosted } from "../api/planPosts";
+import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { useWinnerDrawingId } from "../contest/contestKept";
 import { EnterOnPost } from "../contest/EnterOnPost";
 import { WinnerBadge } from "../contest/WinnerBadge";
 import { ExploreStart } from "../explore/ExploreStart";
 import { PlanPost } from "../feed/PlanPostTile";
+import { RoutinePost } from "../feed/RoutinePostDetail";
 import { SleepPostCard } from "../feed/SleepPostCard";
 import { isSleepPost } from "../feed/sleepPost";
 import { GymDetail } from "../gym/GymDetail";
@@ -149,7 +152,15 @@ export function DrawingCard({
   const source: string | undefined = drawing.source;
   const plan =
     source === PLAN_SOURCE && isGymPlanPosted(drawing.plan) ? drawing.plan : null;
-  const runless = photosOnly || night || plan !== null;
+  // A stretching routine posted (TASK-466 part EB) the same, with its own
+  // tile; the profile's grid leaves it out until part EC.
+  const routine =
+    source === ROUTINE_SOURCE && isStretchRoutinePosted(drawing.routine)
+      ? drawing.routine
+      : null;
+  // A post that is a copy of something, not a run: its line is in its tile.
+  const posted = plan !== null || routine !== null;
+  const runless = photosOnly || night || posted;
   // The tile's width is the card's, known once it is laid out.
   const [planWidth, setPlanWidth] = useState(0);
   const facts = [
@@ -169,7 +180,7 @@ export function DrawingCard({
           {drawing.source !== undefined &&
             drawing.source !== "muw" &&
             !night &&
-            plan === null && <ImportedMark />}
+            !posted && <ImportedMark />}
         </View>
       </View>
       {photos.length > 0 && (
@@ -206,8 +217,24 @@ export function DrawingCard({
           )}
         </View>
       )}
-      {/* A plan's line is in its tile, above it. */}
-      {plan === null && drawing.description != null && drawing.description !== "" && (
+      {routine !== null && (
+        <View
+          onLayout={(event) => setPlanWidth(event.nativeEvent.layout.width)}
+          testID="drawing-routine"
+        >
+          {planWidth > 0 && (
+            <RoutinePost
+              routine={routine}
+              description={drawing.description ?? null}
+              mine={copySendable(drawing, me)}
+              drawingId={drawing.id}
+              width={planWidth}
+            />
+          )}
+        </View>
+      )}
+      {/* A plan's or a routine's line is in its tile, above it. */}
+      {!posted && drawing.description != null && drawing.description !== "" && (
         <Text style={styles.description}>{drawing.description}</Text>
       )}
       {tags.length > 0 && (
@@ -300,7 +327,7 @@ export function DrawingCard({
         !isOnSnow(drawing.activity) &&
         !gym &&
         !pool &&
-        plan === null && (
+        !posted && (
           <Tap style={styles.button} onPress={onDrawAgain} accessibilityRole="button">
             <Text style={styles.buttonText}>{t("Draw it near me")}</Text>
           </Tap>
@@ -309,7 +336,7 @@ export function DrawingCard({
         !isOnSnow(drawing.activity) &&
         !gym &&
         !pool &&
-        plan === null && (
+        !posted && (
           <Tap style={styles.button} onPress={onEditDrawing} accessibilityRole="button">
             <Text style={styles.buttonText}>{t("Edit the drawing")}</Text>
           </Tap>

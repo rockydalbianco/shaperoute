@@ -4,13 +4,13 @@ import { StyleSheet, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 
 import { t, tPlural } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import type { Language } from "../i18n/languages";
 import { useLanguage } from "../i18n/useLanguage";
 import {
-  MAPLIBRE_CSS_SRI,
-  MAPLIBRE_CSS_URL,
-  MAPLIBRE_JS_SRI,
-  MAPLIBRE_JS_URL,
+  MAPLIBRE_SCRIPT_SLOT,
+  MAPLIBRE_STYLE_SLOT,
+  withMapLibre,
 } from "../map/mapPage";
 import { mapStyleFor } from "../map/mapStyle";
 import {
@@ -76,7 +76,7 @@ export function buildSeasonMapPage(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${MAPLIBRE_CSS_URL}" integrity="${MAPLIBRE_CSS_SRI}" crossorigin="anonymous">
+${MAPLIBRE_STYLE_SLOT}
 <style>
   html, body, #map { margin: 0; width: 100%; height: 100%; background: ${palette.map.background}; }
   .maplibregl-ctrl.maplibregl-ctrl-attrib { font-size: 10px; }
@@ -84,7 +84,7 @@ export function buildSeasonMapPage(
 </head>
 <body>
 <div id="map"></div>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>
   var STYLE = ${toScript(style)};
   var RESORTS = ${toScript(resortsCollection(resorts))};
@@ -212,7 +212,7 @@ export function parseSeasonMapMessage(data: string): SeasonMapMessage | null {
 export function daysLine(days: number, verticalM: number): string {
   return `${tPlural(days, "{count} day@@ski", "{count} days@@ski")} · ${Math.round(
     verticalM,
-  ).toLocaleString()} m`;
+  ).toLocaleString(appLanguage())} m`;
 }
 
 /** «3 resorts · 8 days · 21,400 m». */
@@ -240,7 +240,7 @@ type Props = {
 export function SeasonMap({ resorts, days, verticalM, chosen, onChoose }: Props) {
   const language = useLanguage();
   const page = useMemo(
-    () => buildSeasonMapPage(color, language, resorts),
+    () => withMapLibre(buildSeasonMapPage(color, language, resorts)),
     [language, resorts],
   );
   const view = useRef<WebView>(null);

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import mine from "../fixtures/my-yoga-classes.json" with { type: "json" };
+import bookings from "../fixtures/yoga-class-bookings.json" with { type: "json" };
+import request from "../fixtures/yoga-class-request.json" with { type: "json" };
 import one from "../fixtures/yoga-class.json" with { type: "json" };
 import list from "../fixtures/yoga-classes.json" with { type: "json" };
 import teacherMe from "../fixtures/yoga-teacher-me.json" with { type: "json" };
@@ -18,9 +20,11 @@ import {
   YOGA_CLASS_TITLE_MAX,
   type MyYogaClasses,
   type YogaClass,
+  type YogaClassBookings,
   type YogaClasses,
   type YogaClassLanguage,
   type YogaClassLevel,
+  type YogaClassRequest,
   type YogaClassStatus,
   type YogaTeacherMe,
 } from "../src/index.ts";
@@ -107,6 +111,7 @@ test("the teacher shows a name and a picture, never an e-mail", () => {
     assert.deepEqual(Object.keys(one.teacher).sort(), [
       "about",
       "photo",
+      "photo_url",
       "public_id",
       "username",
     ]);
@@ -122,4 +127,34 @@ test("«Today» has the booked classes, a cancelled one too", () => {
 
 test("an account that is not a teacher says so", () => {
   assert.deepEqual(me, { teacher: false, about: null });
+});
+
+test("a teacher's request keeps the limits, with its offset", () => {
+  const asked: YogaClassRequest = {
+    ...request,
+    level: level(request.level),
+    language: language(request.language),
+  };
+  assert.ok(asked.title.length >= 1 && asked.title.length <= YOGA_CLASS_TITLE_MAX);
+  assert.ok((asked.about ?? "").length <= YOGA_CLASS_ABOUT_MAX);
+  assert.match(asked.starts_at, /[+-]\d\d:\d\d$/);
+  assert.ok(asked.minutes >= YOGA_CLASS_MINUTES_MIN);
+  assert.ok(asked.minutes <= YOGA_CLASS_MINUTES_MAX);
+  assert.ok(asked.seats >= 1 && asked.seats <= YOGA_CLASS_SEATS_MAX);
+  assert.match(asked.link, /^https:\/\/\S+$/);
+  assert.ok(!("price" in asked));
+});
+
+test("who booked shows a name and a picture, never an e-mail", () => {
+  const read: YogaClassBookings = bookings;
+  assert.equal(read.total, read.people.length);
+  for (const one of read.people) {
+    assert.deepEqual(Object.keys(one).sort(), [
+      "photo",
+      "photo_url",
+      "public_id",
+      "username",
+    ]);
+  }
+  assert.ok(!JSON.stringify(read).includes("@"));
 });

@@ -1068,8 +1068,17 @@ export interface PublicProfile {
   username: string;
   /** "" without one. */
   bio: string;
-  /** The square JPEG of the picture in base64, as /me/photo; null without. */
+  /**
+   * The square JPEG of the picture in base64, as /me/photo; null without,
+   * and for an app that says READS_PHOTO_URLS (TASK-556, ADR-0440).
+   */
   photo: string | null;
+  /**
+   * GET /users/{public_id}/photo?v=…&side=256, the same picture at its
+   * address: a new picture has a new address. Null without one; missing from
+   * an API older than TASK-556.
+   */
+  photo_url?: string | null;
   /** How many runs it made public as drawings (TASK-117). */
   drawings: number;
   /**
@@ -1271,9 +1280,26 @@ export const PERSON_PHOTO_SIDE = 128;
 export interface Person {
   public_id: string;
   username: string;
-  /** A square JPEG of PERSON_PHOTO_SIDE px in base64; null without a picture. */
+  /**
+   * A square JPEG of PERSON_PHOTO_SIDE px in base64; null without a picture,
+   * and for an app that says READS_PHOTO_URLS.
+   */
   photo: string | null;
+  /**
+   * GET /users/{public_id}/photo?v=…, the same picture at its address: a new
+   * picture has a new address. Null without one; absent from an API of
+   * before (TASK-556, ADR-0440).
+   */
+  photo_url?: string | null;
 }
+
+/**
+ * What an app says in the header X-MuW-Reads when it shows the members'
+ * pictures from their addresses (TASK-556, ADR-0440; the group's chat since
+ * TASK-543, READS_GROUP_CHAT_PHOTO_URLS): then `photo` is null and
+ * `photo_url` is the picture. Without it `photo` stays in base64.
+ */
+export const READS_PHOTO_URLS = "photo_urls";
 
 /**
  * GET /users?q= (TASK-211): at most PEOPLE_FOUND_MAX members whose name
@@ -3451,6 +3477,7 @@ export interface ImagePenUpRouteRequest extends Omit<ImageRouteRequest, "pen_up"
 
 export * from "./gym.ts";
 export * from "./poolSwim.ts";
+export * from "./match.ts";
 export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";

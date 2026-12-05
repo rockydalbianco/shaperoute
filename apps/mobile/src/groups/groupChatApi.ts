@@ -197,7 +197,11 @@ function isChatGroup(body: unknown): body is GroupChatGroup {
     isRecord(body) &&
     typeof body.id === "string" &&
     typeof body.name === "string" &&
-    (body.photo === null || typeof body.photo === "string")
+    (body.photo === null || typeof body.photo === "string") &&
+    // The sports came later (TASK-540): absent, or a list of words.
+    (body.sports === undefined ||
+      (Array.isArray(body.sports) &&
+        body.sports.every((sport) => typeof sport === "string")))
   );
 }
 

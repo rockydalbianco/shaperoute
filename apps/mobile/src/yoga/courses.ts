@@ -1,4 +1,5 @@
 import { compose, type Composed, type Level } from "../stretch/compose";
+import { flowSession, SUN_HALF } from "../stretch/flows";
 import type { PracticeLevel } from "./practices";
 
 /**
@@ -30,6 +31,15 @@ export type Stage = {
   intense: boolean;
   /** Its poses by key, the ones that matter most first. */
   exercises: readonly string[];
+  /** A day's minutes, when not the course's first length (part D). */
+  minutes?: number;
+  /**
+   * Its poses chained into sun salutations (part D, `stretch/flows.ts`),
+   * each held this many breaths; `exercises` then lists the poses of half a
+   * salutation once each. Its days are all the same session: a sequence is
+   * learned by doing it again.
+   */
+  breaths?: number;
 };
 
 export type Course = {
@@ -40,7 +50,7 @@ export type Course = {
   level: PracticeLevel;
   /** Shown on the stretching home too (choice 2 of the user). */
   alsoStretching: boolean;
-  /** Not open yet: «Sun salutation» waits for the flows (part D). */
+  /** Not open yet: none since part D; the tile says «Soon». */
   soon: boolean;
   /** Its days, stage by stage; none for a course not open yet. */
   stages: readonly Stage[];
@@ -125,9 +135,35 @@ export const COURSES: readonly Course[] = [
     minutes: [5, 10],
     level: "moderate",
     alsoStretching: false,
-    soon: true,
+    soon: false,
     face: "upDog",
-    stages: [],
+    // Approved poses only (the user, 2026-12-04): first one at a time, then
+    // chained slowly, then a breath each. Downward dog is an intense pose.
+    stages: [
+      {
+        title: "Piece by piece",
+        days: 2,
+        intense: true,
+        minutes: 5,
+        exercises: ["mountain", "forwardFold", "lowLunge", "plank", "cobra", "downDog"],
+      },
+      {
+        title: "Slow salutation",
+        days: 2,
+        intense: true,
+        minutes: 10,
+        breaths: 3,
+        exercises: ["mountain", "forwardFold", "lowLunge", "plank", "cobra", "downDog"],
+      },
+      {
+        title: "The whole salutation",
+        days: 3,
+        intense: true,
+        minutes: 10,
+        breaths: 1,
+        exercises: ["mountain", "forwardFold", "lowLunge", "plank", "cobra", "downDog"],
+      },
+    ],
   },
   {
     key: "course_toes",
@@ -531,16 +567,27 @@ export function dayLevel(course: Course, day: number): Level {
   return stageOf(course, day).stage.intense ? "intense" : "gentle";
 }
 
+/** A day's minutes: its stage's, or the course's first length. */
+export function dayMinutes(course: Course, day: number): number {
+  return stageOf(course, day).stage.minutes ?? course.minutes[0];
+}
+
 function made(course: Course, day: number, by: number): Composed {
   const { stage } = stageOf(course, day);
+  const minutes = dayMinutes(course, day);
+  const level = dayLevel(course, day);
+  if (stage.breaths !== undefined) {
+    const flow = flowSession(SUN_HALF, minutes, stage.breaths);
+    return { ...flow, choice: { ...flow.choice, level } };
+  }
   return compose(
     {
       key: dayKey(course, day),
       group: "body",
-      minutes: [course.minutes[0]],
+      minutes: [minutes],
       exercises: turned(stage.exercises, by),
     },
-    { minutes: course.minutes[0], level: dayLevel(course, day), where: "any" },
+    { minutes, level, where: "any" },
   );
 }
 
@@ -561,6 +608,9 @@ function dayMade(course: Course, day: number): { by: number; session: Composed }
   let out: { by: number; session: Composed };
   if (index === 0) {
     out = { by: 0, session: made(course, day, 0) };
+  } else if (stage.breaths !== undefined) {
+    // A sequence: the same session every day of its stage.
+    out = dayMade(course, day - 1);
   } else {
     // One pose further than the day before; further still while that makes
     // the same session (a standing pose sent to the end still comes first).
@@ -582,7 +632,7 @@ function dayMade(course: Course, day: number): { by: number; session: Composed }
 }
 
 /** The session of a day of a course (from 1): always the same one, and
- * never the one of the day before in the same stage. */
+ * never the one of the day before in the same stage, but in a sequence. */
 export function composeDay(course: Course, day: number): Composed {
   return dayMade(course, day).session;
 }

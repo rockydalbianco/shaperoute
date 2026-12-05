@@ -20,6 +20,7 @@ from shaperoute_api.media_files import (
     MediaConfigError,
     MediaError,
     MediaFolder,
+    blank_metadata,
     boxes,
     cap_bytes,
     video_facts,
@@ -139,6 +140,14 @@ def test_the_place_is_gone_and_every_offset_kept() -> None:
     assert video_facts(blank) == video_facts(original)
     top = [b.kind for b in boxes(blank, 0, len(blank))]
     assert top == [b"ftyp", b"moov", b"mdat"]
+
+
+def test_the_metadata_blanked_in_place_is_the_same_file() -> None:
+    original = video()
+    buffer = bytearray(original)
+    blank_metadata(buffer)
+    assert bytes(buffer) == without_metadata(original)
+    assert len(buffer) == len(original)
 
 
 # --- The folder ---

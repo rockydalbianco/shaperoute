@@ -120,6 +120,8 @@ export type RunStatsRequest = {
    * the whole body (422). Left out, none.
    */
   max_alt_m?: number;
+  /** Also an outing's on the water, held ten seconds (three on a surfboard,
+   * TASK-533 part C1): a server before it ignores it for those. */
   top_speed_mps?: number;
   /**
    * A race's parts on foot and in the air (TASK-305 part R6a): only to a
@@ -127,6 +129,14 @@ export type RunStatsRequest = {
    * refuses the whole body (422). Left out, none.
    */
   flight_parts?: FlightPartSent[];
+  /**
+   * A surf session's waves and its longest wave in metres, counted from the
+   * track (TASK-533 part C1): only to a server with part C1, which keeps
+   * them for surfing alone; one before it refuses the whole body (422).
+   * Left out, none.
+   */
+  waves?: number;
+  longest_wave_m?: number;
 };
 
 /** As many points as the page draws (run_stats.py MAX_ELEVATION_POINTS). */

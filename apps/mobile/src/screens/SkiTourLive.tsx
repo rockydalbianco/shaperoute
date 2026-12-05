@@ -1,12 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import {
-  liveVam,
-  mountainTour,
-  type TourNow,
-  tourNow,
-} from "../activities/mountainPhases";
+import { liveVam, type TourNow, tourNow } from "../activities/mountainPhases";
+import { mountainTourKeeper } from "../activities/mountainTourKeeper";
 import {
   endSkinChange,
   openSkinChange,
@@ -86,8 +82,11 @@ export function SkiTourLive({ track, live }: { track: Track; live: boolean }) {
   const tourMs = track.fixes[0]?.timeMs ?? null;
   const byHand = useSkinChanges(tourMs);
   const open = openSkinChange(byHand);
-  // Once per fix, not once per second.
-  const tour = useMemo(() => mountainTour(track, byHand), [track, byHand]);
+  // Once per fix, not once per second, and from the new fixes alone
+  // (TASK-557 part E): the same tour as `mountainTour` gives.
+  // One keeper for the life of the panel: it holds what it has read.
+  const [keeper] = useState(mountainTourKeeper);
+  const tour = useMemo(() => keeper(track, byHand), [keeper, track, byHand]);
   const at = live ? now : (track.fixes[track.fixes.length - 1]?.timeMs ?? 0);
   const phase = tourNow(track, tour, at, paused, byHand);
   // Moving on ends a changeover marked and not ended.

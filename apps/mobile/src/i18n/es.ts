@@ -4435,6 +4435,11 @@ export const ES: Table = {
   "Outings mode": "Modo salidas",
   "Turns MuW into your outings app": "Convierte MuW en tu app de salidas",
   "Top@@outing": "Cota máx.",
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Último vuelo",
+  // TASK-526 part C: the paragliding mode in the sport panel; approved by the user on 2026-12-05.
+  "Paragliding mode": "Modo parapente",
+  "Turns MuW into your paragliding app": "Convierte MuW en tu app de parapente",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Abre la página del grupo",
@@ -4655,10 +4660,4 @@ export const ES: Table = {
   "Season leaderboard": "Clasificación de la temporada",
   "You and whom you follow, on published days.":
     "Tú y quienes sigues, en los días publicados.",
-
-  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
-  "Last flight": "Último vuelo",
-  // TASK-526 part C: the paragliding mode in the sport panel; approved by the user on 2026-12-05.
-  "Paragliding mode": "Modo parapente",
-  "Turns MuW into your paragliding app": "Convierte MuW en tu app de parapente",
 };

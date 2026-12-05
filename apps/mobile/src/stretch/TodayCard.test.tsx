@@ -9,7 +9,7 @@ import { PULSE_MS, TodayCard } from "./TodayCard";
 const start = jest.fn();
 const see = jest.fn();
 
-function card(key: string, onScreen = true) {
+function card(key: string, onScreen = true, titled?: boolean) {
   const of = category(key);
   const routine = compose(of, defaultChoice(of));
   return {
@@ -22,6 +22,7 @@ function card(key: string, onScreen = true) {
           tint={color.stretch[of.group]}
           onStart={start}
           onSee={see}
+          titled={titled}
         />
       </OnScreenContext.Provider>
     ),
@@ -45,6 +46,12 @@ afterEach(() => {
 });
 
 describe("«Today» on the stretching home", () => {
+  it("leaves out «TODAY» when the page says it (TASK-526 part B)", async () => {
+    await render(card("morning", true, false).element);
+    expect(screen.queryByRole("header", { name: "TODAY" })).toBeNull();
+    expect(screen.getByRole("header", { name: "Morning" })).toBeOnTheScreen();
+  });
+
   it("names the routine of the moment, says what it is and starts it", async () => {
     const routine = await show("morning");
     expect(screen.getByRole("header", { name: "TODAY" })).toBeOnTheScreen();

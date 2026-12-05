@@ -33,6 +33,10 @@ type Props = {
   onStart: () => void;
   /** «See the exercises»: the category's page. */
   onSee: () => void;
+  /** «TODAY» over the name; off on «Today» of the Stretching mode, whose
+   * page title says it already (TASK-526 part B, the user's ask of
+   * 2026-12-05). */
+  titled?: boolean;
 };
 
 /**
@@ -42,7 +46,7 @@ type Props = {
  * yellow is on this button alone. With «Reduce Motion» on the rings stay
  * still.
  */
-export function TodayCard({ of, routine, tint, onStart, onSee }: Props) {
+export function TodayCard({ of, routine, tint, onStart, onSee, titled = true }: Props) {
   const reduced = useReduceMotion();
   // Out of sight, or behind another app, the rings rest (TASK-557 part A).
   const seen = useOnScreen();
@@ -80,7 +84,7 @@ export function TodayCard({ of, routine, tint, onStart, onSee }: Props) {
     <View style={styles.card} testID="stretch-today">
       <View style={styles.top}>
         <View style={styles.words}>
-          <SectionHeader title={t("Today").toUpperCase()} colour={tint} />
+          {titled && <SectionHeader title={t("Today").toUpperCase()} colour={tint} />}
           <Text style={styles.name} accessibilityRole="header">
             {categoryName(of.key)}
           </Text>

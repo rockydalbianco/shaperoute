@@ -29,8 +29,10 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8,<9.2",
-    "ruff>=0.5",
-    "black>=24",
+    # A ceiling on the linters (TASK-577): a new release changes the rules
+    # or the style of files nobody touched; moving up is a pull request of its own.
+    "ruff>=0.17,<0.18",
+    "black>=26.10,<27",
     "httpx>=0.28,<1",
 ]
 

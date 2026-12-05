@@ -323,13 +323,14 @@ Coordinatore (fork 4) il 2026-12-05**, con queste note:
 - `m/i18n/{it,fr,de,es}.ts`: un blocco «TASK-564» (a turno)
 - Nessun server. Foto dal simulatore all'utente (turno dal Coordinatore).
 
-**Stato della parte B (2026-12-05)**: codice nella PR #2039 (bozza),
-branch `feat/TASK-564-b-recipe-wizard`. Tocca solo la cartella nuova e il
-blocco «TASK-564 part B» nelle quattro tabelle; `AddFoodSheet.tsx` non è
-toccato (riusato con la prop `title`; «Non lo trovi? Scrivilo a mano» è
-una riga di `IngredientsStep.tsx`). **Diventa «pronta» dopo «563 in
-`main`» e un merge di `main`** (parola del Coordinatore): fino ad allora
-`i18n/tables.test.ts` è rosso sulle tre chiavi dei gruppi che porta la 563.
+**Stato della parte B (2026-12-05)**: codice nella PR #2039, branch
+`feat/TASK-564-b-recipe-wizard`. Tocca solo la cartella nuova e il blocco
+«TASK-564 part B» nelle quattro tabelle; `AddFoodSheet.tsx` non è toccato
+(riusato con la prop `title`; «Non lo trovi? Scrivilo a mano» è una riga
+di `IngredientsStep.tsx`). La 563 è entrata in `main` (#2046) e la PR ha
+fatto merge di `main`: le tre chiavi dei gruppi sono quelle della 563,
+non ripetute nel blocco «TASK-564». La categoria scelta dice `checked`,
+non `selected` (regola di `a11y/radioChecked.test.ts`, TASK-541).
 Niente foto dal simulatore in questa parte: nessuna pagina monta la
 creazione prima della C1, lo sguardo dell'utente arriva lì.
 
@@ -366,9 +367,9 @@ nell'ADR-0442):
    (`ownName`): vanno tolti o resi riga di testo prima di mandare; il
    filtro delle parole può rifiutare nome, righe a mano e passi, e la
    pubblicazione deve dirlo chiaramente.
-5. **I cinque gruppi** sono una costante di `myRecipes.ts`
-   (`MY_RECIPE_GROUPS`) perché la 563 non era in `main`: la C1 li prende
-   da `recipes.ts`.
+5. **I cinque gruppi** vengono da `recipes.ts` (`RECIPE_GROUPS`, TASK-563):
+   la PR ha fatto merge di `main` dopo la #2046. I loro nomi sono le tre
+   chiavi della 563, usate con `t()`.
 6. **Spento**: `RecipeWizard` e `MyRecipesList` non disegnano niente con
    `USER_RECIPES_ON` falso, e un test controlla che nessun file fuori
    dalla cartella la importi (la C1 cambia quel controllo quando monta la

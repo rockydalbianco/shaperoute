@@ -4624,6 +4624,35 @@ testi), `shaperoute_ai/food_photo.py` (la domanda al modello e il
 controllo della risposta). Fuori da qui: privacy e termini (M4),
 l'accensione (M5).
 
+### Winds (TASK-479 parte H, ADR-0388; TASK-533 parte D, ADR-0428)
+
+Il vento previsto dal nostro server, scaricato da DWD ICON-D2 e da ECMWF
+open data per zone intere (`shaperoute_api/winds/`, il lavoro `winds.job`
+ogni 6 ore). Solo numeri: velocità in m/s, la direzione da cui viene
+(gradi), mai un giudizio. La chiave dell'API serve come su ogni percorso;
+il posto arriva arrotondato a 2 decimali (~1 km) e non si tiene.
+
+**Le rotte**
+- **`GET /winds?lat=…&lon=…`**: il vento in quota a 850, 700, 600 e
+  500 hPa, ora per ora da adesso: `{source, run, attribution, lat, lon,
+  levels, hours: [{time, winds: [{hpa, speed_ms, from_deg}]}]}`. Un
+  livello sotto il suolo ha `speed_ms` e `from_deg` `null`.
+- **`GET /winds/surface?lat=…&lon=…`** (TASK-533 D1b): il vento a 10 m e
+  le raffiche, per gli sport d'acqua: `{source, run, attribution, lat, lon,
+  hours: [{time, speed_ms, from_deg, gust_ms}]}`. `gust_ms` è la raffica
+  più forte dell'ora prima (ICON-D2) o delle 3 ore prima (ECMWF), `null`
+  all'inizio della corsa del modello.
+
+**Da dove**: ICON-D2 (~2 km) sul riquadro delle Alpi (43,5–48,5 N,
+4,5–17,5 E: anche Garda, alto Adriatico, Liguria), dove ha un valore; fuori
+o sulla sua cornice vuota ECMWF a 0,25° (Europa 35–72 N, 12 W–35 E; USA).
+Una corsa più vecchia di 12 h (ICON-D2) o 36 h (ECMWF) non si dà.
+
+**Gli errori**
+- **`503`:** nessun modello fresco arriva al posto, o il server non ha
+  ancora una corsa.
+- **`422`:** `lat` o `lon` mancanti o fuori dai limiti.
+
 ### Flying sites (TASK-493 parte A, ADR-0400)
 
 I decolli e gli atterraggi del volo libero, per la mappa dei decolli. Sono

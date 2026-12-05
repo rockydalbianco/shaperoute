@@ -576,8 +576,26 @@ striscia 43,5–43,6 N e il bordo est): lì `WindStore.best()` passa a ECMWF. **
 (deploy e un giro a mano di `winds.job icon-d2`) dal Coordinatore col sì
 dell'utente; il pezzo dello step è nelle note della sessione.
 
-**Poi**: D1b (10 m e raffiche, `GET /winds/surface`), lo step sul server,
-D0 (privacy), D2 (la scheda «Wind»).
+D1a è in `main` (`fc828852`); va sul server con lo step 43 del
+Coordinatore, col sì dell'utente.
+
+**D1b — il vento a 10 m e le raffiche, PR #2083**
+(`feat/TASK-533-d1b-surface-wind`): `SurfaceGrid` in `grid.py` (u, v e
+raffica ora per ora, in byte come il vento in quota, file
+`{fonte}-{zona}-surface.npz`); in `sources.py` `U_10M`, `V_10M`,
+`VMAX_10M` di ICON-D2 sul reticolo delle Alpi e `10u`, `10v`, `10fg` di
+ECMWF dagli stessi file del vento in quota (`ecmwf(…, surface=True)`);
+`store.py` `best_surface()` (ICON-D2 dove ha un valore, poi ECMWF);
+`job.py` tiene o perde per conto suo il vento in quota e quello a 10 m;
+`api.py` `GET /winds/surface`. All'ora 0 nessuna raffica. Test senza rete
+(`test_winds_surface.py` nuovo, una riga in `test_winds.py`). Prova vera dal
+Mac: Torbole ~3 kn raffiche ~5, Cagliari 4–5 kn da NNO (ECMWF), Florida
+13–15 kn da E raffiche ~19. **Resta**: lo step sul server (solo deploy e un
+giro a mano), ICON-EU se l'utente lo vuole (una parte a sé).
+
+**Poi**: D0 (privacy, una PR sola con E0: turno «privacy: libera» dato il
+2026-12-05, testi all'utente insieme a quelli degli spot), D2 (la scheda
+«Wind»).
 
 ## File toccati
 

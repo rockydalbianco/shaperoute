@@ -678,8 +678,52 @@ lasciando le righe d'indice.
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
 - ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
 - ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD (`weather/nwp/v1/m/icon-d2/p/…`, GRIB2 senza bz2), dato solo sulle celle icosaedriche del modello: il lavoro `winds` legge CLAT e CLON una volta per run e dà a ogni punto del reticolo delle Alpi a 0,02° la cella più vicina (solo numpy, nessuna dipendenza nuova); `WindGrid`, i file tenuti e `GET /winds` restano uguali · 2026-12-05 · Attiva
+- ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche per gli sport d'acqua dal lavoro `winds`: ICON-D2 (`U_10M`, `V_10M`, `VMAX_10M`) sul reticolo delle Alpi e ECMWF (`10u`, `10v`, `10fg`) dagli stessi file del vento in quota, tenuti in file `-surface.npz` a parte; `GET /winds/surface` rotta a sé (le app che leggono `GET /winds` non vedono niente di nuovo); nessuna raffica all'ora 0; il vento in quota non si perde se fallisce quello a 10 m · 2026-12-05 · Attiva
 
 ## Voci nuove
+
+## ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche dal lavoro `winds`
+
+**Stato**: Attiva · 2026-12-05 · TASK-533 parte D1b (#2083), deciso
+dall'agente su delega dell'utente; lista dei file approvata dal
+Coordinatore (fork 4) il 2026-12-05.
+
+**Contesto**: scelta 4 dell'utente (ADR-0428): una scheda «Wind» ora per
+ora in nodi con raffiche e freccia, dal lavoro `winds` del nostro server,
+senza servizi terzi. Il vento del parapendio (850–500 hPa) sull'acqua non
+serve. Misure del 2026-12-05 nel task file («Parte D»).
+
+**Decisione**:
+
+1. **Le fonti**: ICON-D2 `U_10M`, `V_10M` e `VMAX_10M` (file a parte nel
+   nuovo albero DWD, ~116 MB a corsa), sulle celle e poi sul reticolo delle
+   Alpi a 0,02° come il vento in quota (ADR-0388, precisazione); ECMWF
+   `10u`, `10v`, `10fg` dagli stessi file a passi del vento in quota, per
+   intervallo di byte (+2,1 MB a passo).
+2. **La raffica**: la più forte dell'ora prima (ICON-D2) o delle 3 ore
+   prima (ECMWF); all'ora 0 della corsa nessuna, per tutte e due (ICON-D2
+   lì dà un valore quasi istantaneo, che non è una raffica).
+3. **File a parte**: `SurfaceGrid`, `{fonte}-{zona}-surface.npz` accanto ai
+   file del vento in quota; ogni lettore legge solo i suoi.
+4. **La scelta del modello**: ICON-D2 dove ha un valore nel punto più
+   vicino, poi ECMWF; freschezza come il vento in quota (12 h / 36 h).
+5. **Una rotta a sé**, `GET /winds/surface`: `{source, run, attribution,
+   lat, lon, hours: [{time, speed_ms, from_deg, gust_ms}]}`, da adesso in
+   poi, il posto a 2 decimali. `GET /winds` resta com'era: l'app già sui
+   telefoni non cambia.
+6. **Il lavoro**: per ICON-D2 il vento in quota e quello a 10 m si tengono
+   o si perdono ognuno per conto suo; il lavoro fallisce solo se non tiene
+   niente. Cron e argomenti uguali.
+
+**Scartate**: aggiungere i campi a `GET /winds` (le app 1.2.0 controllano
+la forma della risposta); il ritaglio di ICON-D2 su tutto il suo dominio
+(~140 MB di memoria nell'API per il Mare del Nord e il Baltico, che ECMWF
+copre); `100u`/`100v` (il vento a 100 m non è quello sull'acqua).
+
+**Conseguenze**: fuori dal riquadro delle Alpi (Sardegna, Sud Italia,
+Francia del Sud, Spagna, Grecia, Mare del Nord) il vento a 10 m è ECMWF a
+~25 km, grezzo per le brezze di costa: ICON-EU (DWD, ~5 km) è una domanda
+all'utente, fatta il 2026-12-05. La memoria dell'API cresce di ~25–30 MB.
 
 ## ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD, sulle celle del modello
 

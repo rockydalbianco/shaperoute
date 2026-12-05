@@ -2,8 +2,9 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-11-29; **parte A fatta il
 2026-12-02** (A1 #1760, A2 #1767, A3 #1828, accensione #1841: la modalità
-«Uscite» è accesa in `main`); B dopo TASK-466 E; **C avviata il
-2026-12-04** (parte 0: lista dei file a fork 4, «Parte C — parte 0»)
+«Uscite» è accesa in `main`); B dopo TASK-466 E; **parte C fatta il
+2026-12-05** (C1 #1948, C2 #1990, accensione C3 #2009: la modalità
+parapendio accesa, foto approvate dall'utente il 2026-12-05)
 **Fase**: 5 · **Filone**: Allenamento (tocca anche Parapendio)
 **Branch**: parte 0 `docs/TASK-526-part-0`; poi una PR per parte
 **ADR**: ADR-0421 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -236,6 +237,26 @@ telefono è la modalità aereo). Tutti gli altri ci sono già.
 i18n): `trainingmode/trainingMode.ts` e `App.tsx` (entrambi in C2, dopo
 di lei) e i quattro file i18n (in C1: righe in coda, conflitto solo di
 posizione). `sportMode.ts` non lo tocco.
+
+### Parte C — esito (2026-12-05)
+
+- **C1 #1948** (unita 6d548394): pagine spente dietro `FLIGHT_MODE_ON`.
+  `lastFlight.ts` è confluito in `LastFlight.tsx`: sul disco del Mac, che
+  non distingue maiuscole, i due nomi erano lo stesso file (sì di fork 4).
+  «Ultimo volo» viene dal calendario dei voli che l'API dà già; la quota
+  massima dello schizzo non c'è, perché il calendario non la dà.
+- **C2 #1990** (unita 1a96c086): modo `"flight"` dopo yoga e prima di
+  «Uscite», barra Feed · Oggi · Decolli · Explore · Profilo, nome e riga
+  nel pannello sport (testi approvati dall'utente il 2026-12-05).
+  Il blocco i18n della parte C è stato spostato dalla coda dei quattro
+  file a subito dopo quello della parte A: in coda faceva andare in
+  conflitto le PR degli altri.
+- **C3 #2009**: `FLIGHT_MODE_ON = true`. Foto dal simulatore (Expo Go,
+  senza account né API) in `out/TASK-526/c3-foto/`, nel checkout
+  principale: «Oggi», pannello sport, «Decolli»; sì dell'utente il
+  2026-12-05.
+- **Restano**: l'OTA (la C1 è nell'OTA 35) e la prova sul telefono con un
+  account vero (ultimo volo e decolli caricati).
 
 ## File toccati
 

@@ -19,10 +19,12 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
 import { sayInIsland } from "../ui/IslandLayer";
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
+import { useGlassMode } from "../ui/useGlassMode";
 import { markBlocked } from "./blockedNow";
 
 /** The reasons as the sheet says them, in English: shown with `t()`. */
@@ -233,8 +235,9 @@ function Choice({
   onPress: () => void;
   danger?: boolean;
 }) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   return (
-    <Tap style={styles.choice} onPress={onPress} accessibilityRole="button">
+    <Tap style={[styles.choice, plain]} onPress={onPress} accessibilityRole="button">
       <Text style={[styles.choiceText, danger && styles.danger]}>{label}</Text>
     </Tap>
   );

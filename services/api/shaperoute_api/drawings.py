@@ -657,20 +657,33 @@ def in_order(
 
 
 def _details(
-    conn: Connection, ids: Sequence[UUID], viewer_id: int | None = None
+    conn: Connection,
+    ids: Sequence[UUID],
+    viewer_id: int | None = None,
+    reader_id: int | None = None,
 ) -> Details:
     """In four reads for a page, never the bytes of a photo. The items on
     the photos as `viewer_id` sees them (outfit_tags.tags_on_photos): None,
-    as anyone but their owner."""
+    as anyone but their owner.
+
+    The people tagged as the reader sees them (TASK-567 part A): never one
+    kept apart from the post's owner (a block between them, rows written
+    before blocks took tags away included) or from the reader, who is
+    `reader_id`, else `viewer_id`; nobody: only the first rule."""
     tags: dict[UUID, list[TagBody]] = defaultdict(list)
     photos: dict[UUID, list[PhotoBody]] = defaultdict(list)
     orders: dict[UUID, list[str]] = {}
+    reader = reader_id if reader_id is not None else viewer_id
     if ids:
+        seen = "" if reader is None else f" AND NOT {apart_sql('%s', 't.user_id')}"
         for row in conn.execute(
             "SELECT t.drawing_id, u.public_id, u.username FROM drawing_tags t"
-            " JOIN users u ON u.id = t.user_id WHERE t.drawing_id = ANY(%s)"
+            " JOIN users u ON u.id = t.user_id"
+            " JOIN drawings tagged_in ON tagged_in.id = t.drawing_id"
+            " WHERE t.drawing_id = ANY(%s)"
+            f" AND NOT {apart_sql('tagged_in.user_id', 't.user_id')}{seen}"
             " ORDER BY t.position",
-            (list(ids),),
+            (list(ids),) if reader is None else (list(ids), reader),
         ):
             tags[row["drawing_id"]].append(
                 TagBody(public_id=row["public_id"], username=row["username"])
@@ -789,18 +802,26 @@ def _mine_of_run(conn: Connection, run_id: int) -> MyDrawingBody:
 
 def _tagged(conn: Connection, user_id: int, wanted: Sequence[UUID]) -> list[int]:
     """The users.id of the members tagged, in order; 422 for one twice,
-    one who is not a member, or the owner itself."""
+    one who is not a member, or the owner itself.
+
+    A member kept apart from the owner (a block made by either, TASK-567
+    part A) is left out without a word: the phone's queue sends the whole
+    list again, and a 422 would keep a post saved after a block there for
+    good; nor does it tell who blocked whom (ADR-0228)."""
     if len(set(wanted)) < len(wanted):
         raise AccountError(422, "invalid_request", TAG_TWICE)
     rows = conn.execute(
-        "SELECT id, public_id FROM users WHERE public_id = ANY(%s)", (list(wanted),)
+        f"SELECT u.id, u.public_id, {apart_sql('%s', 'u.id')} AS apart"
+        " FROM users u WHERE u.public_id = ANY(%s)",
+        (user_id, list(wanted)),
     ).fetchall()
     found: dict[UUID, int] = {row["public_id"]: row["id"] for row in rows}
+    apart = {row["public_id"] for row in rows if row["apart"]}
     if len(found) < len(wanted):
         raise AccountError(422, "invalid_request", TAG_UNKNOWN)
     if user_id in found.values():
         raise AccountError(422, "invalid_request", TAG_YOURSELF)
-    return [found[public_id] for public_id in wanted]
+    return [found[public_id] for public_id in wanted if public_id not in apart]
 
 
 def shared_drawing(conn: Connection, user_id: int, key: str) -> UUID | None:

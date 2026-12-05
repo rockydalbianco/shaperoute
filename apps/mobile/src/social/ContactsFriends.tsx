@@ -25,7 +25,9 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
 import { Tap } from "../ui/Tap";
+import { useGlassMode } from "../ui/useGlassMode";
 import { FollowButton } from "./FollowButton";
 
 type Failed = Exclude<AccountOutcome<unknown>, { kind: "ok" }>;
@@ -81,6 +83,7 @@ export function ContactsFriends({
   fetchFn,
   apiKey,
 }: Props) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   const { state, sessionEnded: onSessionEnded } = account;
   const token = state.status === "signedIn" ? state.session.token : null;
   const [look, setLook] = useState<Look>({ status: "idle" });
@@ -151,7 +154,7 @@ export function ContactsFriends({
       {canAsk && (
         <>
           <Tap
-            style={styles.button}
+            style={[styles.button, plain]}
             onPress={() => void lookUp(url, signedIn)}
             accessibilityRole="button"
           >

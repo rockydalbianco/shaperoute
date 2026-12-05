@@ -245,6 +245,9 @@ import {
 } from "./src/trainingmode/trainingMode";
 import { useDrawDistance } from "./src/units/useDrawDistance";
 import { useUnits } from "./src/units/useUnits";
+import { StretchRoutinesPage } from "./src/stretch/StretchRoutinesPage";
+import { StretchTabIcon } from "./src/stretch/StretchTabIcon";
+import { StretchToday } from "./src/stretch/StretchToday";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
@@ -294,7 +297,9 @@ type Screen =
   // The page of the Yoga mode (TASK-531 part B3, ADR-0426): «Practice».
   | "yogaPractice"
   // The page of the football and five-a-side mode (TASK-552 part B4b).
-  | "matches";
+  | "matches"
+  // The page of the Stretching mode (TASK-526 part B): «Routines».
+  | "stretchRoutines";
 
 /** The screens that are pages of the tab bar, in the order of their tabs
  * (TASK-367, ADR-0311): «Feed», «Draw», «Messages», «Explore», «Profile».
@@ -1857,6 +1862,7 @@ function MuW() {
             pieces={mapDraw.pieces}
             anchoring={mapDraw.anchoring}
             guide={mapDraw.guide}
+            history={mapDraw.history}
           />
         ) : reviewing && activity !== null ? (
           <ActivityCard
@@ -2590,6 +2596,30 @@ function MuW() {
                         ),
                         lazy: true,
                         render: () => <MatchesPage sport={matchesSport} />,
+                      },
+                    },
+              // The Stretching mode's own pages (TASK-526 part B, ADR-0421):
+              // only while STRETCH_MODE_ON puts the sport in it.
+              stretch:
+                mode !== "stretch"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <StretchTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => <StretchToday />,
+                      },
+                      stretchRoutines: {
+                        title: t("Routines"),
+                        label: t("Routines"),
+                        face: (selected) => (
+                          <StretchTabIcon name="routines" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <StretchRoutinesPage />,
                       },
                     },
             },

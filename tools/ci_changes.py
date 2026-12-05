@@ -48,7 +48,6 @@ CROSS_READS = (
     "apps/mobile/assets/sounds/",
     "apps/mobile/assets/splash-logo-dark.png",
     "apps/mobile/assets/stretch/",
-    "apps/mobile/assets/ui/scrim.png",
     "apps/mobile/src/air/egm96Grid.ts",
     "apps/mobile/src/explore/bikeIdeas.json",
     "apps/mobile/src/explore/presets.ts",

@@ -1,8 +1,10 @@
-import type {
-  DrawingDetail,
-  FeedPost,
-  MessagePostCard,
-  MessagePostRequest,
+import {
+  type DrawingDetail,
+  type FeedPost,
+  type MessagePostCard,
+  type MessagePostRequest,
+  PLAN_SOURCE,
+  ROUTINE_SOURCE,
 } from "@shaperoute/shared-types";
 
 import { t, tLater } from "../i18n";
@@ -67,18 +69,36 @@ export function followersNote(post: PostToSend, me: string | null): string | nul
   });
 }
 
-/** What the card calls the post: its owner's title, else what it draws;
- * empty for a run without a title, a shape or a word. */
+/** What the card calls the post: its owner's title, else what it draws, or
+ * the name of the plan or the routine posted (TASK-562); empty for a run
+ * without a title, a shape or a word. */
 export function postTitle(
-  card: Pick<MessagePostCard, "title" | "shape" | "word" | "route_title">,
+  card: Pick<MessagePostCard, "title" | "shape" | "word" | "route_title" | "name">,
 ): string {
   if (card.title !== null && card.title !== "") {
     return card.title;
+  }
+  if (card.name !== undefined && card.name !== null && card.name !== "") {
+    return card.name;
   }
   if (card.shape !== null) {
     return shapeName(card.shape);
   }
   return card.word ?? card.route_title ?? "";
+}
+
+/** What a post without a run sent in a message is (TASK-562): «Workout
+ * plan» or «Stretching routine», the words of its tile in the Feed
+ * (PlanPostTile, RoutinePostTile); null for the post of a run, and from an
+ * API of before. */
+export function postKind(card: Pick<MessagePostCard, "source">): string | null {
+  if (card.source === PLAN_SOURCE) {
+    return t("Workout plan");
+  }
+  if (card.source === ROUTINE_SOURCE) {
+    return t("Stretching routine");
+  }
+  return null;
 }
 
 /** «by ada · 4.0 km»: who published it and how long it is (the text «by

@@ -2269,6 +2269,16 @@ export const ES: Table = {
     "Ya tienes 20 rutinas: elimina una para añadir esta.",
   "Some exercises are from a newer MuW: update the app.":
     "Algunos ejercicios son de un MuW más reciente: actualiza la app.",
+  // src/feed/RoutinePost*.tsx, AddToFeed (TASK-466 part EB2, English approved 2026-11-26, translations approved by the user on 2026-12-05: «Sì, approvo»)
+  "Stretching routine": "Rutina de estiramientos",
+  "Share one of your routines": "Comparte una de tus rutinas",
+  "Choose a routine": "Elige una rutina",
+  "No routines yet: make one in Draw › Stretching.":
+    "Aún no tienes rutinas: crea una en Dibuja › Estiramientos.",
+  "Say something about this routine (optional)": "Di algo sobre esta rutina (opcional)",
+  "Do this routine": "Hacer esta rutina",
+  "Save to my routines": "Guardar en mis rutinas",
+  "Added to your routines": "Añadida a tus rutinas",
   // end of TASK-466 part E
   Morning: "Mañana",
   "After run": "Después de correr",

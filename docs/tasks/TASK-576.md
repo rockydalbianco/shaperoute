@@ -441,3 +441,16 @@ visibile), poi A2, B1–B4, D1, D2, D4; le fette nelle cartelle degli altri
   `social/DrawingCard.tsx`: `minutesText` sta in `units/duration.ts`
   (chiesto al Coordinatore, non era nella lista scritta). Restano B5, C2b,
   D3, D5, D6 al turno dei proprietari, chiesti uno alla volta.
+- 2026-12-05, notte: in `main` B3 #2165, B4 #2166, D4 #2167, A2 #2169.
+  Ordine del Coordinatore D3 → D5 → B5 → C2b → D6. D3 #2170
+  (`SLEEP_POSTS_ON` era `true`): `sleepPostsOn()` resta e risponde sempre
+  `true`, per non toccare 15 chiamanti e una ventina di test. D5 #2171
+  (`NUTRITION_ON` era `true`): `TRAINING_PAGES` diventa una costante a cinque
+  pagine, `trainingPagesOf` sparisce. B5 #2172 con
+  `nutrition/EnergySheet.test.ts` (sì del Coordinatore). C2b #2173 toglie
+  `findComment`, `catalogEntry`, `mealAsPlanned`, `activitiesOn`, `rowsKcal`
+  e i loro casi di test (grep intero, anche sul codice del cibo da foto).
+  D6 (`OUTINGS_ON` e `FLIGHT_MODE_ON` erano `true`) aspetta che #2171 sia in
+  `main`, perché tocca lo stesso `trainingMode.ts`; chiesto al Coordinatore
+  `trainingmode/trainingMode.test.ts`. `STRETCH_MODE_ON` e `App.tsx` non si
+  toccano.

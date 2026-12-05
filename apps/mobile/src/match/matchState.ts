@@ -6,6 +6,7 @@ import {
   MATCH_SCORE_MAX,
   type MatchEventKind,
   type MatchFormat,
+  type MatchPitch,
   type MatchPosition,
   type MatchRequest,
   type MatchSport,
@@ -50,6 +51,9 @@ export type MatchUnderWay = {
   scoreThem: number;
   /** When its recording stopped, for its end; null while it goes on. */
   endedMs: number | null;
+  /** The pitch it was played on (part B5b), found at the end; absent in a
+   * match kept before, or without one. */
+  pitch?: MatchPitch | null;
 };
 
 export type MatchPhase = "before" | "first" | "break" | "second" | "over";
@@ -312,6 +316,14 @@ export function minuteOf(match: MatchUnderWay, event: LiveEvent): number | null 
   return firstMinutes + inHalf;
 }
 
+/** The match with the pitch found at its end (part B5b). */
+export function withPitch(
+  match: MatchUnderWay,
+  pitch: MatchPitch | null,
+): MatchUnderWay {
+  return { ...match, pitch };
+}
+
 /**
  * What PUT /me/matches/{key} takes, for the run that began at `runStartMs`
  * (its first fix) and ended at `runEndMs` (its last). Each half is cut to
@@ -362,6 +374,8 @@ export function matchRequest(
       to_s: round3((half.toMs - runStartMs) / 1000),
     })),
     events,
+    // Only with one: a match without its pitch sends what it sent before.
+    ...(match.pitch ? { pitch: match.pitch } : {}),
   };
 }
 

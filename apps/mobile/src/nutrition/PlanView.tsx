@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../gym/gymStyles";
 import { t, tLater } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import { useLanguage } from "../i18n/useLanguage";
 import {
   color,
@@ -43,6 +44,13 @@ const DAYS: { readonly [D in Weekday]: string } = {
 /** «Mon», in the app's language. */
 export function weekdayName(weekday: Weekday): string {
   return t(DAYS[weekday]);
+}
+
+/** «Monday», in the app's language, for a screen reader: «Mon» is read as
+ * written (TASK-541). 1 January 2024 was a Monday. */
+export function weekdayWord(weekday: Weekday): string {
+  const date = new Date(2024, 0, 1 + WEEKDAYS.indexOf(weekday));
+  return date.toLocaleDateString(appLanguage(), { weekday: "long" });
 }
 
 type Props = {
@@ -109,6 +117,7 @@ export function PlanView({ today }: Props) {
             style={[styles.day, day === weekday && styles.dayOn]}
             onPress={() => setWeekday(day)}
             accessibilityRole="button"
+            accessibilityLabel={weekdayWord(day)}
             accessibilityState={{ selected: day === weekday }}
             testID={`plan-day-${day}`}
           >
@@ -117,7 +126,11 @@ export function PlanView({ today }: Props) {
         ))}
       </View>
       <View style={styles.head}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text
+          style={styles.title}
+          accessibilityRole="header"
+          accessibilityLabel={weekdayWord(weekday)}
+        >
           {weekdayName(weekday)}
         </Text>
         <Text style={styles.total} testID="plan-kcal">

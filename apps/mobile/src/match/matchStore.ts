@@ -1,4 +1,8 @@
-import { MATCH_EVENT_KINDS, MATCH_SPORTS } from "@shaperoute/shared-types";
+import {
+  MATCH_EVENT_KINDS,
+  MATCH_SPORTS,
+  PITCH_SOURCES,
+} from "@shaperoute/shared-types";
 
 import { currentOwner } from "../account/currentOwner";
 import { keptList } from "../storage/keptList";
@@ -16,6 +20,25 @@ export const MATCH_FILE = "match.json";
 
 function isNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
+}
+
+/** A pitch kept with the match (part B5b): absent or null in one kept
+ * before, or without a pitch. */
+function isPitchOrNone(value: unknown): boolean {
+  if (value === undefined || value === null) {
+    return true;
+  }
+  if (!isObject(value) || !Array.isArray(value.corners)) {
+    return false;
+  }
+  return (
+    value.corners.length === 4 &&
+    value.corners.every(
+      (corner: unknown) =>
+        Array.isArray(corner) && corner.length === 2 && corner.every(isNumber),
+    ) &&
+    (PITCH_SOURCES as readonly unknown[]).includes(value.source)
+  );
 }
 
 function isNameOrNull(value: unknown): boolean {
@@ -55,7 +78,8 @@ export function isMatchUnderWay(value: unknown): value is MatchUnderWay {
     ) &&
     isNumber(value.scoreUs) &&
     isNumber(value.scoreThem) &&
-    (value.endedMs === null || isNumber(value.endedMs))
+    (value.endedMs === null || isNumber(value.endedMs)) &&
+    isPitchOrNone(value.pitch)
   );
 }
 

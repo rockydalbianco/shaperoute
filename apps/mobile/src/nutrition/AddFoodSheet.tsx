@@ -38,6 +38,19 @@ const ADD_TO: { readonly [M in Meal]: string } = {
   snacks: tLater("Add to snacks"),
 };
 
+/** «52 kcal per 100 g», for a screen reader: «/» is read as «slash»
+ * (TASK-541). */
+function per100g(food: Food): string {
+  return t("{kcal} per 100 g", { kcal: kcalLabel(food.kcalPer100g) });
+}
+
+/** A result of the search read aloud: its name, «My food» for one of the
+ * user's own, and its calories per 100 g (TASK-541). */
+export function resultLabel(food: Food, language: Language): string {
+  const own = food.source === "own" ? `, ${t("My food")}` : "";
+  return `${foodNameIn(food, language)}${own}, ${per100g(food)}`;
+}
+
 /** How many foods the search shows at most. */
 export const SEARCH_LIMIT = 30;
 
@@ -213,7 +226,14 @@ function Body({
         <Text style={styles.title} accessibilityRole="header">
           {foodNameIn(food, language)}
         </Text>
-        <Text style={styles.muted}>
+        <Text
+          style={styles.muted}
+          accessibilityLabel={
+            food.fromOpenFoodFacts === true
+              ? `${per100g(food)}, ${t("from Open Food Facts")}`
+              : per100g(food)
+          }
+        >
           {food.fromOpenFoodFacts === true
             ? `${kcalLabel(food.kcalPer100g)} / 100 g · ${t("from Open Food Facts")}`
             : `${kcalLabel(food.kcalPer100g)} / 100 g`}
@@ -329,6 +349,7 @@ function Body({
             style={styles.result}
             onPress={() => setStep({ at: "grams", food })}
             accessibilityRole="button"
+            accessibilityLabel={resultLabel(food, language)}
             testID={`add-food-result-${food.key}`}
           >
             <Text style={styles.resultName} numberOfLines={2}>

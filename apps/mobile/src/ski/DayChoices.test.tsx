@@ -42,9 +42,12 @@ jest.mock("expo-file-system", () => {
 // The snow and the gear at the end of a day of skiing (TASK-406 part D2).
 
 beforeEach(() => {
-  const file = new File(Paths.document, SKI_DAY_FILE);
-  if (file.exists) {
-    file.delete();
+  // The file and the copy it is written through (TASK-566).
+  for (const name of [SKI_DAY_FILE, `${SKI_DAY_FILE}.copy`]) {
+    const file = new File(Paths.document, name);
+    if (file.exists) {
+      file.delete();
+    }
   }
 });
 

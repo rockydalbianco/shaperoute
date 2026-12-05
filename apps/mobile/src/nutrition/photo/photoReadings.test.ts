@@ -168,3 +168,39 @@ test("a file that is not a reading is none; a list keeps only foods and grams", 
     WAITING,
   );
 });
+
+/** Makes each write of `uri` fail after the file was emptied: the app
+ * closed by iOS in between, or the phone full (TASK-566). */
+function failWritesOf(uri: string): jest.SpyInstance {
+  const write = disk.File.prototype.write;
+  return jest.spyOn(disk.File.prototype, "write").mockImplementation(function (
+    this: { uri: string },
+    text: string,
+  ) {
+    if (this.uri === uri) {
+      throw new Error("No space left on device");
+    }
+    write.call(this, text);
+  });
+}
+
+test("a save cut short after the file was emptied keeps the reading", () => {
+  const file = `file:///documents/${PHOTO_READING_FILE}`;
+  expect(savePhotoReading(WAITING)).toBe(true);
+  const ready = withAnswer(WAITING, ok("done"), SENT + 1000);
+  const spy = failWritesOf(file);
+  try {
+    expect(savePhotoReading(ready)).toBe(false);
+  } finally {
+    spy.mockRestore();
+  }
+  expect(disk.files.get(file)).toBe("");
+  expect(loadPhotoReading()).toEqual(ready);
+});
+
+test("a reading kept before the copy existed is read as it is", () => {
+  const file = `file:///documents/${PHOTO_READING_FILE}`;
+  disk.files.set(file, JSON.stringify(WAITING));
+  expect(loadPhotoReading()).toEqual(WAITING);
+  expect(disk.files.has(`${file}.copy`)).toBe(false);
+});

@@ -15,15 +15,12 @@ import { mapStyleFor } from "../map/mapStyle";
 import { ATTRIBUTION, SEASON_MAP_HEIGHT } from "../skimode/SeasonMap";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { color, font, type Palette, radius, space } from "../theme/tokens";
+import { toScript } from "../ui/toScript";
 
 /** The closest the map opens on a resort's lines. */
 export const MAX_PISTES_ZOOM = 15;
 /** The room under the lines when the map fits them: the attribution's. */
 export const PISTES_FIT_BOTTOM = 48;
-
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
-}
 
 /** The lines as the page draws them: [lat, lon] become [lon, lat]; an area
  * is a polygon, closed. */

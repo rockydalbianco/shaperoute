@@ -23,6 +23,7 @@ import {
 } from "../theme/tokens";
 import { inkOn } from "../ui/tint";
 import { Tap } from "../ui/Tap";
+import { toScript } from "../ui/toScript";
 
 /** The height of the map in «Days». */
 export const SEASON_MAP_HEIGHT = 220;
@@ -34,10 +35,6 @@ export const DOT_RADIUS = 12;
 /** The room under the dots when the map fits them: the attribution's. */
 export const FIT_BOTTOM = 72;
 export const ATTRIBUTION = "© OpenStreetMap contributors";
-
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
-}
 
 /** The resorts as the page draws them: a dot with the number of days. */
 export function resortsCollection(resorts: readonly SkiSeasonResort[]): unknown {

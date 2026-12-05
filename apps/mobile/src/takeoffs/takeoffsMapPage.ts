@@ -4,6 +4,7 @@ import type { Language } from "../i18n/languages";
 import { MAPLIBRE_SCRIPT_SLOT, MAPLIBRE_STYLE_SLOT } from "../map/mapPage";
 import { mapStyleFor } from "../map/mapStyle";
 import type { Palette } from "../theme/tokens";
+import { toScript } from "../ui/toScript";
 
 /**
  * The map of takeoffs (TASK-493 part C, ADR-0400): MapLibre in a WebView,
@@ -29,10 +30,6 @@ export const NAMES_ZOOM = 11;
 export const DOT_RADIUS = 6;
 export const SELECTED_RADIUS = 10;
 export const ATTRIBUTION = "© OpenStreetMap contributors";
-
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
-}
 
 /** The sites as the page draws them. */
 export function sitesCollection(sites: readonly FlyingSite[]): unknown {

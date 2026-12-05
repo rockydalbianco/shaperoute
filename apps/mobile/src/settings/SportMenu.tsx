@@ -26,6 +26,7 @@ import {
 import {
   isFlightMode,
   isOutingsMode,
+  isStretchMode,
   isTrainingMode,
 } from "../trainingmode/trainingMode";
 import { CloseButton } from "../ui/CloseButton";
@@ -246,7 +247,9 @@ function SportTile({ option, size, chosen, onChoose }: TileProps) {
 
 /** The mode `sport` puts the app in, by its name in the test ids; null for
  * the app as always. */
-function modeName(sport: Sport): "ski" | "training" | "flight" | "outings" | null {
+function modeName(
+  sport: Sport,
+): "ski" | "training" | "flight" | "stretch" | "outings" | null {
   if (isSkiMode(sport)) {
     return "ski";
   }
@@ -255,6 +258,9 @@ function modeName(sport: Sport): "ski" | "training" | "flight" | "outings" | nul
   }
   if (isFlightMode(sport)) {
     return "flight";
+  }
+  if (isStretchMode(sport)) {
+    return "stretch";
   }
   return isOutingsMode(sport) ? "outings" : null;
 }
@@ -268,6 +274,8 @@ function modeTitle(sport: Sport): string {
       return t("Training mode");
     case "flight":
       return t("Paragliding mode");
+    case "stretch":
+      return t("Stretching mode");
     default:
       return t("Outings mode");
   }
@@ -282,6 +290,8 @@ function modeHint(sport: Sport): string | undefined {
       return t("Turns MuW into your training app");
     case "flight":
       return t("Turns MuW into your paragliding app");
+    case "stretch":
+      return t("Turns MuW into your stretching app");
     case "outings":
       return t("Turns MuW into your outings app");
     default:

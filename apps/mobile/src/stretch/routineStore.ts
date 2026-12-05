@@ -6,6 +6,7 @@ import {
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import {
   dropStretchRoutine,
   fetchStretchRoutines,
@@ -123,11 +124,20 @@ export function keepRoutine(
   return next;
 }
 
-/** A routine deleted here: gone from the list, waiting to tell the API. */
-export function dropRoutine(owner: number, key: string): void {
+/** A routine deleted here: gone from the list, waiting to tell the API.
+ * Its time is the deletion's, so a copy of the API changed before it does
+ * not bring it back (TASK-569); one changed after it still does. */
+export function dropRoutine(
+  owner: number,
+  key: string,
+  nowMs: number = Date.now(),
+): void {
+  const updated_at = new Date(nowMs).toISOString();
   put(
     everything().map((one) =>
-      one.owner === owner && one.key === key ? { ...one, state: "dropped" } : one,
+      one.owner === owner && one.key === key
+        ? { ...one, updated_at, state: "dropped" }
+        : one,
     ),
   );
 }
@@ -162,10 +172,16 @@ export function mergeRoutines(owner: number, remote: StretchRoutine[]): void {
   put([...others, ...merged]);
 }
 
-function sent(owner: number, routine: StretchRoutine): void {
+/** The API has the version of `routine.key` changed at `sentAt`: it is
+ * «sent» if it is still that one here; one changed again meanwhile keeps
+ * waiting, for the next round (TASK-569). */
+function sent(owner: number, routine: StretchRoutine, sentAt: string): void {
   put(
     everything().map((one) =>
-      one.owner === owner && one.key === routine.key && one.state === "waiting"
+      one.owner === owner &&
+      one.key === routine.key &&
+      one.state === "waiting" &&
+      one.updated_at === sentAt
         ? { ...routine, owner, state: "sent" }
         : one,
     ),
@@ -176,22 +192,17 @@ function forget(owner: number, key: string): void {
   put(everything().filter((one) => !(one.owner === owner && one.key === key)));
 }
 
-let syncing = false;
-
 /** The API's routines in, then what waits here out; quiet when the API
- * cannot be reached or has no routines yet (404 before part EA). */
-export async function syncRoutines(
-  apiUrl: string,
-  token: string,
-  owner: number,
-  fetchFn?: typeof fetch,
-): Promise<void> {
-  if (syncing) {
-    return;
-  }
-  syncing = true;
-  const options = { fetchFn };
-  try {
+ * cannot be reached or has no routines yet (404 before part EA). One round
+ * at a time: a change made during one makes it go again (TASK-569). */
+export const syncRoutines = oneRoundAtATime(
+  async (
+    apiUrl: string,
+    token: string,
+    owner: number,
+    fetchFn?: typeof fetch,
+  ): Promise<void> => {
+    const options = { fetchFn };
     const list = await fetchStretchRoutines(apiUrl, token, options);
     if (list.kind !== "ok") {
       return;
@@ -207,14 +218,12 @@ export async function syncRoutines(
         const { key, owner: _owner, state: _state, ...request } = routine;
         const outcome = await saveStretchRoutine(apiUrl, token, key, request, options);
         if (outcome.kind === "ok") {
-          sent(owner, outcome.value);
+          sent(owner, outcome.value, request.updated_at);
         }
       }
     }
-  } finally {
-    syncing = false;
-  }
-}
+  },
+);
 
 /** For the tests: the file read again. */
 export function forgetRoutines(): void {

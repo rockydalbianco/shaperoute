@@ -16,11 +16,12 @@ import { Doors } from "../sportmode/testing";
 import { MatchEnd } from "./MatchEnd";
 import { newMatch } from "./matchState";
 import { loadMatch, saveMatch } from "./matchStore";
-import { PitchHeat } from "./PitchHeat";
+import { PitchHeat, PitchHeatCells } from "./PitchHeat";
 import { frameOf } from "./pitchMap";
 
 jest.mock("../settings/useSport", () => ({ useSport: () => "football" }));
 jest.mock("expo-file-system", () => jest.requireActual("./memoryFiles.testing"));
+jest.mock("react-native-webview");
 
 const { files: written } = jest.requireMock<{ files: Map<string, string> }>(
   "expo-file-system",
@@ -109,6 +110,33 @@ test("at the end, the pitch near is asked, kept with the match and drawn", async
   expect((init.headers as Record<string, string>).Authorization).toMatch(/^Bearer /);
   expect(loadMatch()?.pitch).toEqual({ corners: ELEVEN.corners, source: "osm" });
   expect(fetchFn).toHaveBeenCalledTimes(1);
+  // The heat map as drawn, in seconds, for the activity page (part B5e):
+  // ten minutes on the top row, columns 7 to 11.
+  await waitFor(() => expect(loadMatch()?.heat).toHaveLength(96));
+  const heat = loadMatch()?.heat ?? [];
+  expect(heat.reduce((a, b) => a + b, 0)).toBe(600);
+  expect(heat.flatMap((seconds, i) => (seconds > 0 ? [i] : []))).toEqual([
+    7, 8, 9, 10, 11,
+  ]);
+});
+
+test("a heat map kept with a match is drawn as it was (part B5e)", async () => {
+  const cells = Array.from({ length: 96 }, (_, i) => (i === 3 || i === 50 ? 40 : 0));
+  await render(
+    <PitchHeatCells pitch={{ corners: ELEVEN.corners, source: "osm" }} cells={cells} />,
+  );
+  expect(screen.getByText("Where you played")).toBeOnTheScreen();
+  expect(
+    screen.queryAllByTestId(/^pitch-heat-zone-/).map((zone) => zone.props.testID),
+  ).toEqual(["pitch-heat-zone-3", "pitch-heat-zone-50"]);
+  // No time anywhere: the pitch without zones.
+  await render(
+    <PitchHeatCells
+      pitch={{ corners: ELEVEN.corners, source: "osm" }}
+      cells={new Array<number>(96).fill(0)}
+    />,
+  );
+  expect(screen.queryAllByTestId(/^pitch-heat-zone-/)).toHaveLength(0);
 });
 
 test("a match whose pitch was found is not asked again", async () => {
@@ -134,18 +162,21 @@ test("a match whose pitch was found is not asked again", async () => {
   expect(fetchFn).not.toHaveBeenCalled();
 });
 
-test("played off every pitch: none is kept, nothing is drawn", async () => {
+test("played off every pitch: none is kept, the corners are asked", async () => {
   const fetchFn = pitchesApi();
   await end(wing(true), fetchFn);
   await waitFor(() => expect(loadMatch()?.pitch).toBeNull());
   expect(screen.queryByTestId("pitch-heat")).toBeNull();
+  // Part B5c: two taps instead.
+  expect(screen.getByTestId("pitch-corners")).toBeOnTheScreen();
 });
 
-test("signed out, or OpenStreetMap not answering: nothing kept or drawn", async () => {
+test("signed out nothing is asked; OpenStreetMap not answering, two taps", async () => {
   const signedOut = pitchesApi();
   await end(wing(), signedOut, false);
   expect(signedOut).not.toHaveBeenCalled();
   expect(screen.queryByTestId("pitch-heat")).toBeNull();
+  expect(screen.queryByTestId("pitch-corners")).toBeNull();
   written.clear();
   const down = pitchesApi(503, {
     error: { code: "map_data_unavailable", message: "No." },
@@ -154,6 +185,7 @@ test("signed out, or OpenStreetMap not answering: nothing kept or drawn", async 
   await waitFor(() => expect(down).toHaveBeenCalled());
   expect(loadMatch()?.pitch).toBeUndefined();
   expect(screen.queryByTestId("pitch-heat")).toBeNull();
+  expect(await screen.findByTestId("pitch-corners")).toBeOnTheScreen();
 });
 
 test("while the mode is off, the point of a match never goes to /pitches", async () => {
@@ -164,4 +196,5 @@ test("while the mode is off, the point of a match never goes to /pitches", async
   expect(fetchFn).not.toHaveBeenCalled();
   expect(loadMatch()?.pitch).toBeUndefined();
   expect(screen.queryByTestId("pitch-heat")).toBeNull();
+  expect(screen.queryByTestId("pitch-corners")).toBeNull();
 });

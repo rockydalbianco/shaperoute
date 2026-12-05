@@ -1,5 +1,7 @@
 import {
   MATCH_EVENT_KINDS,
+  MATCH_HEAT_COLUMNS,
+  MATCH_HEAT_ROWS,
   MATCH_SPORTS,
   PITCH_SOURCES,
 } from "@shaperoute/shared-types";
@@ -41,6 +43,18 @@ function isPitchOrNone(value: unknown): boolean {
   );
 }
 
+/** The heat map kept with the match (part B5e): absent or null in one
+ * kept before, or without a pitch; else a number of seconds per zone. */
+function isHeatOrNone(value: unknown): boolean {
+  return (
+    value === undefined ||
+    value === null ||
+    (Array.isArray(value) &&
+      value.length === MATCH_HEAT_COLUMNS * MATCH_HEAT_ROWS &&
+      value.every(isNumber))
+  );
+}
+
 function isNameOrNull(value: unknown): boolean {
   return value === null || typeof value === "string";
 }
@@ -79,7 +93,8 @@ export function isMatchUnderWay(value: unknown): value is MatchUnderWay {
     isNumber(value.scoreUs) &&
     isNumber(value.scoreThem) &&
     (value.endedMs === null || isNumber(value.endedMs)) &&
-    isPitchOrNone(value.pitch)
+    isPitchOrNone(value.pitch) &&
+    isHeatOrNone(value.heat)
   );
 }
 

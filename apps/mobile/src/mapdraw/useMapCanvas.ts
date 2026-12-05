@@ -17,6 +17,18 @@ import { isOpenLine, linkedOf, newDrawing, withDetail } from "./drawing";
 import { asDrawing, drawingOf, type FigureLines, touchesLines } from "./edit";
 import { guideCorners, type GuideState, useGuide } from "./guide";
 import {
+  type Drawn,
+  historyRows,
+  type HistoryState,
+  NO_HISTORY,
+  type Step,
+  type StepTool,
+  stepTo,
+  toolOfFigure,
+  toolOfMode,
+  wentTo,
+} from "./history";
+import {
   distanceOf,
   type Figure,
   lookOf,
@@ -68,20 +80,6 @@ import {
   turnedTo,
   turnOf,
 } from "./turn";
-
-/** What «Undo» takes back (TASK-281), and «Redo» puts again (TASK-331 part
- * B): a figure put on the map or drawn, or taken away, in place of what was
- * there; a tile, a line, the eraser, a point tapped or a bend that changed
- * the figure where it is, or turned it (TASK-402). With it, the straight
- * line being tapped then, and the pieces after the first as they were
- * (TASK-402 part B). Moving and sizing a figure alone are not undone; with
- * pieces, each piece added, moved, turned or taken away is a step. */
-type Step = (
-  { kind: "put"; before: Placed | null } | { kind: "swap"; before: Figure }
-) & {
-  straight: Straight | null;
-  rest: Placed[];
-};
 
 /** Why the last line, tool or tile gave nothing. */
 export type CanvasProblem = ToolProblem | PieceProblem;
@@ -137,6 +135,9 @@ export type MapCanvasState = {
   /** «Redo» (TASK-331 part B): what «Undo» took back, again. */
   redo: () => void;
   canRedo: boolean;
+  /** The steps of «Undo» and «Redo» with their tools, and «go back to» one
+   * (TASK-347 part E5). */
+  history: HistoryState;
   /** «Clear all» (TASK-331 part B): the figure off the map; «Undo» puts it
    * back. */
   clear: () => void;
@@ -224,8 +225,9 @@ export function useMapCanvas({
   const [keptRest, setKeptRest] = useState<Placed[]>([]);
   const [chosen, setChosen] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
-  const [steps, setSteps] = useState<Step[]>([]);
-  const [undone, setUndone] = useState<Step[]>([]);
+  // What «Undo» takes back and «Redo» puts again, each step with its tool
+  // (TASK-347 part E5).
+  const [past, setPast] = useState(NO_HISTORY);
   const [problem, setProblem] = useState<CanvasProblem | null>(null);
   const [straight, setStraight] = useState<Straight | null>(null);
   // Two fingers sizing the figure: how many times bigger, so far.
@@ -262,18 +264,22 @@ export function useMapCanvas({
   );
   // Within the distances of now: a sport chosen since may have others.
   // With pieces, all of them together, grown or shrunk as one.
-  const pieces = useMemo((): Placed[] => {
-    if (kept === null) {
-      return [];
-    }
-    if (keptRest.length === 0) {
-      return [within(kept)];
-    }
-    const all = [kept, ...keptRest];
-    const total = distanceOf(joinedPieces(all).placed);
-    const clamped = Math.min(highest, Math.max(lowest, total));
-    return clamped === total ? all : piecesSized(all, clamped / total);
-  }, [kept, keptRest, within, lowest, highest]);
+  const piecesOf = useCallback(
+    (first: Placed | null, others: Placed[]): Placed[] => {
+      if (first === null) {
+        return [];
+      }
+      if (others.length === 0) {
+        return [within(first)];
+      }
+      const all = [first, ...others];
+      const total = distanceOf(joinedPieces(all).placed);
+      const clamped = Math.min(highest, Math.max(lowest, total));
+      return clamped === total ? all : piecesSized(all, clamped / total);
+    },
+    [within, lowest, highest],
+  );
+  const pieces = useMemo(() => piecesOf(kept, keptRest), [piecesOf, kept, keptRest]);
   const placed = pieces.length === 0 ? null : pieces[0];
   // The photo to trace (TASK-347 part E3): put in the middle of the map,
   // as wide as the distance of «Draw» makes a figure.
@@ -308,7 +314,7 @@ export function useMapCanvas({
       next: Placed | null,
       how: "put" | "swap",
       straightNext: Straight | null = null,
-      more: { rest?: Placed[]; chosen?: number | null } = {},
+      more: { rest?: Placed[]; chosen?: number | null; tool?: StepTool } = {},
     ): boolean => {
       let first = next;
       let others = more.rest ?? rest;
@@ -325,19 +331,19 @@ export function useMapCanvas({
         setProblem("too_much");
         return false;
       }
-      const step: Step =
-        how === "swap" && placed !== null
-          ? { kind: "swap", before: placed.figure, straight, rest }
-          : { kind: "put", before: placed, straight, rest };
-      setSteps((now) => [...now, step]);
-      setUndone([]);
+      const step: Step = stepTo(
+        how,
+        { placed, rest, straight },
+        more.tool ?? toolOfMode(mode),
+      );
+      setPast((now) => ({ steps: [...now.steps, step], undone: [] }));
       setKept(first);
       setKeptRest(others);
       setChosen(chosenNext !== null && chosenNext <= others.length ? chosenNext : null);
       setStraight(straightNext);
       return true;
     },
-    [placed, rest, straight, chosenNow],
+    [placed, rest, straight, chosenNow, mode],
   );
 
   const setMode = useCallback(
@@ -365,16 +371,20 @@ export function useMapCanvas({
         return;
       }
       const piece = addedPiece(pieces, figure, centre.current ?? placed.centre);
-      change(placed, "put", null, { rest: [...rest, piece], chosen: pieces.length });
+      change(placed, "put", null, {
+        rest: [...rest, piece],
+        chosen: pieces.length,
+        tool: toolOfFigure(figure),
+      });
     },
     [placed, pieces, rest, change],
   );
 
-  /** `next` in place of the piece at `index`, a step. */
+  /** `next` in place of the piece at `index`, a step of `tool`. */
   const changePiece = useCallback(
-    (index: number, next: Placed) => {
+    (index: number, next: Placed, tool?: StepTool) => {
       const all = pieces.map((piece, i) => (i === index ? next : piece));
-      return change(all[0], "put", null, { rest: all.slice(1) });
+      return change(all[0], "put", null, { rest: all.slice(1), tool });
     },
     [pieces, change],
   );
@@ -387,12 +397,20 @@ export function useMapCanvas({
       setProblem(null);
       // Moving it is what comes next.
       setModeState("move");
+      const tool = toolOfFigure(figure);
       if (placed === null) {
         const middle = centre.current ?? start;
         if (middle === null) {
           return;
         }
-        change(placeAt(figure, middle, distanceM ?? lowest, apartOf(figure)), "put");
+        change(
+          placeAt(figure, middle, distanceM ?? lowest, apartOf(figure)),
+          "put",
+          null,
+          {
+            tool,
+          },
+        );
         setFraming((n) => n + 1);
         return;
       }
@@ -401,10 +419,10 @@ export function useMapCanvas({
         return;
       }
       if (chosenNow !== null && chosenNow > 0) {
-        changePiece(chosenNow, { ...pieces[chosenNow], figure });
+        changePiece(chosenNow, { ...pieces[chosenNow], figure }, tool);
         return;
       }
-      change({ ...placed, figure }, "swap");
+      change({ ...placed, figure }, "swap", null, { tool });
     },
     [
       placed,
@@ -606,9 +624,9 @@ export function useMapCanvas({
       }
       setProblem(null);
       if (alone) {
-        change(within({ ...placed, figure: next }), "swap");
+        change(within({ ...placed, figure: next }), "swap", null, { tool: "start" });
       } else {
-        changePiece(0, { ...placed, figure: next });
+        changePiece(0, { ...placed, figure: next }, "start");
       }
     },
     [placed, pieces, activity, apartOf, within, change, changePiece],
@@ -659,10 +677,20 @@ export function useMapCanvas({
         };
         // Turned by two fingers too: a step «Undo» takes back (TASK-402).
         if (turning !== 0) {
-          change(within(turnedBy(moved, turning)), "put");
+          change(within(turnedBy(moved, turning)), "put", null, { tool: "turn" });
           return;
         }
-        setKept(moved);
+        // Moved or sized: one step for the gesture, given when the finger
+        // lifts, «Undo» takes back (the user's choice, TASK-347 part E5).
+        // A gesture that left it where and as it was is none.
+        if (
+          event.factor === 1 &&
+          event.centre[0] === placed.centre[0] &&
+          event.centre[1] === placed.centre[1]
+        ) {
+          return;
+        }
+        change(moved, "put", null, { tool: "move" });
         return;
       }
       // A tap with «Move» chooses the piece under it, or none (TASK-402
@@ -751,12 +779,12 @@ export function useMapCanvas({
       }
       setProblem(null);
       if (chosenNow !== null) {
-        changePiece(chosenNow, turned);
+        changePiece(chosenNow, turned, "turn");
       } else if (rest.length > 0) {
         const all = piecesTurnedBy(pieces, normalDeg(turnOf(turned) - turnOf(piece)));
-        change(all[0], "put", null, { rest: all.slice(1) });
+        change(all[0], "put", null, { rest: all.slice(1), tool: "turn" });
       } else {
-        change(within(turned), "put");
+        change(within(turned), "put", null, { tool: "turn" });
       }
     },
     [placed, pieces, rest, chosenNow, within, change, changePiece],
@@ -770,56 +798,51 @@ export function useMapCanvas({
     [turn],
   );
 
-  /** `step` done again, or undone: the figure as it was then, and the
-   * straight line being tapped, while «Line» is still on. */
-  const restore = useCallback(
-    (step: Step) => {
-      setProblem(null);
-      if (step.kind === "put") {
-        setKept(step.before);
-      } else if (placed !== null) {
-        setKept({ ...placed, figure: step.before });
-      }
-      setKeptRest(step.rest);
-      setChosen(null);
-      setStraight(mode === "line" ? step.straight : null);
+  /** The map as it shows what «Undo» puts back: within its distances. */
+  const shownOf = useCallback(
+    (drawn: Drawn): Drawn => {
+      const all = piecesOf(drawn.placed, drawn.rest);
+      return { placed: all[0] ?? null, rest: all.slice(1), straight: drawn.straight };
     },
-    [placed, mode],
+    [piecesOf],
   );
 
-  /** The step that takes the figure back to how it is now. */
-  const stepBack = useCallback(
-    (kind: Step["kind"]): Step =>
-      kind === "swap" && placed !== null
-        ? { kind: "swap", before: placed.figure, straight, rest }
-        : { kind: "put", before: placed, straight, rest },
-    [placed, rest, straight],
+  /** «Go back to» (TASK-347 part E5): the figure as it was with `at` steps
+   * done, as many «Undo» or «Redo» as it takes, the straight line being
+   * tapped while «Line» is still on. */
+  const goTo = useCallback(
+    (at: number) => {
+      const went = wentTo(
+        past,
+        { placed, rest, straight },
+        at,
+        mode === "line",
+        shownOf,
+      );
+      if (went === null) {
+        return;
+      }
+      setPast(went.history);
+      setProblem(null);
+      setKept(went.drawn.placed);
+      setKeptRest(went.drawn.rest);
+      setChosen(null);
+      setStraight(went.drawn.straight);
+    },
+    [past, placed, rest, straight, mode, shownOf],
   );
-
-  const undo = useCallback(() => {
-    const step = steps[steps.length - 1];
-    if (step === undefined) {
-      return;
-    }
-    setSteps(steps.slice(0, -1));
-    setUndone((now) => [...now, stepBack(step.kind)]);
-    restore(step);
-  }, [steps, stepBack, restore]);
-
-  const redo = useCallback(() => {
-    const step = undone[undone.length - 1];
-    if (step === undefined) {
-      return;
-    }
-    setUndone(undone.slice(0, -1));
-    setSteps((now) => [...now, stepBack(step.kind)]);
-    restore(step);
-  }, [undone, stepBack, restore]);
+  const done = past.steps.length;
+  const undo = useCallback(() => goTo(done - 1), [goTo, done]);
+  const redo = useCallback(() => goTo(done + 1), [goTo, done]);
+  const history = useMemo(
+    (): HistoryState => ({ rows: historyRows(past), goTo }),
+    [past, goTo],
+  );
 
   const clear = useCallback(() => {
     if (placed !== null) {
       setProblem(null);
-      change(null, "put", null, { rest: [] });
+      change(null, "put", null, { rest: [], tool: "clear" });
     }
   }, [placed, change]);
 
@@ -829,7 +852,7 @@ export function useMapCanvas({
     }
     setProblem(null);
     const left = pieces.filter((_, i) => i !== chosenNow);
-    change(left[0], "put", null, { rest: left.slice(1), chosen: null });
+    change(left[0], "put", null, { rest: left.slice(1), chosen: null, tool: "delete" });
   }, [pieces, chosenNow, change]);
 
   const chooseAdding = useCallback((on: boolean) => {
@@ -1096,7 +1119,7 @@ export function useMapCanvas({
       // Drawing on it is what comes next.
       setModeState("draw");
       // One piece: the others come from there (TASK-402 part B).
-      change(within(next), "put", null, { rest: [] });
+      change(within(next), "put", null, { rest: [], tool: "edit" });
       setFraming((n) => n + 1);
     },
     [within, change],
@@ -1171,7 +1194,7 @@ export function useMapCanvas({
       );
       setProblem(null);
       // In place of all the pieces.
-      change(changed, "put", null, { rest: [] });
+      change(changed, "put", null, { rest: [], tool: toolOfFigure(figure) });
       // Anchored where the figure of before was (TASK-347 part D).
       return canvasRequest(changed, penUp, activity, units, anchors, fit);
     },
@@ -1189,9 +1212,10 @@ export function useMapCanvas({
     photo: photo.state,
     choosePhoto,
     undo,
-    canUndo: steps.length > 0,
+    canUndo: done > 0,
     redo,
-    canRedo: undone.length > 0,
+    canRedo: past.undone.length > 0,
+    history,
     clear,
     pieces: {
       count: pieces.length,

@@ -172,6 +172,10 @@ export const DE: Table = {
   "Up to {count} places.": "Bis zu {count} Orte.",
   "Places you add stay on the phone, so shapes there are drawn faster, even without signal.":
     "Hinzugefügte Orte bleiben auf dem Telefon: Dort werden Formen schneller gezeichnet, auch ohne Empfang.",
+  // TASK-565 part F2: offline maps need an account for a new map
+  "Sign in to get this map": "Melde dich an, um diese Karte zu bekommen",
+  "To ask for a new map, sign in. Maps already ready download anyway.":
+    "Um eine neue Karte anzufordern, melde dich an. Fertige Karten werden trotzdem geladen.",
 
   // src/engine/ZoneNotice.tsx
   "Downloading the maps of your area ({size}) so routes work without signal.":
@@ -4285,6 +4289,49 @@ export const DE: Table = {
   "Back to MuW's recipe": "Zurück zu MuWs Rezept",
   "Cook step by step": "Schritt für Schritt kochen",
   "Step {step} of {steps}": "Schritt {step} von {steps}",
+  // src/nutrition/userRecipes (TASK-564 part B: writing your own recipe; approved by the user on 2026-12-05)
+  "Write your recipe": "Schreib dein Rezept",
+  "Your recipe": "Dein Rezept",
+  "Saved on this phone as you write.":
+    "Wird beim Schreiben auf diesem Telefon gespeichert.",
+  "The dish": "Das Gericht",
+  "E.g. Grandma's lasagne": "Z. B. Omas Lasagne",
+  Category: "Kategorie",
+  "Preparation, in minutes (optional)": "Vorbereitung, in Minuten (optional)",
+  "Cooking, in minutes (optional)": "Garzeit, in Minuten (optional)",
+  "From 1 to 4 photos. The first is the cover.":
+    "1 bis 4 Fotos. Das erste ist das Titelbild.",
+  "You need at least one photo to publish the recipe.":
+    "Zum Veröffentlichen des Rezepts brauchst du mindestens ein Foto.",
+  Cover: "Titelbild",
+  "Use as cover": "Als Titelbild verwenden",
+  "Search each ingredient in the list and type its grams, for all the servings.":
+    "Suche jede Zutat in der Liste und gib die Gramm an, für alle Portionen.",
+  "Can't find it? Type it by hand": "Nicht gefunden? Schreib sie von Hand",
+  "Ingredient typed by hand": "Von Hand geschriebene Zutat",
+  "E.g. a pinch of salt": "Z. B. eine Prise Salz",
+  "Calories count only the ingredients from the list.":
+    "Die Kalorien zählen nur die Zutaten aus der Liste.",
+  "One action per step, in the order you do them.":
+    "Eine Handlung pro Schritt, in der Reihenfolge, in der du sie machst.",
+  "Step {step}": "Schritt {step}",
+  "Write what to do": "Schreib, was zu tun ist",
+  "Add a step": "Schritt hinzufügen",
+  "Before you save:": "Vor dem Speichern:",
+  "Write the name.": "Schreib den Namen.",
+  "Choose the category.": "Wähle die Kategorie.",
+  "Add at least one ingredient.": "Füge mindestens eine Zutat hinzu.",
+  "Write at least one step.": "Schreib mindestens einen Schritt.",
+  "This recipe could not be kept on the phone. Try again.":
+    "Dieses Rezept konnte nicht auf dem Telefon behalten werden. Versuch es noch einmal.",
+  "My recipes": "Meine Rezepte",
+  "No recipes of yours yet. Write the first one.":
+    "Noch kein eigenes Rezept. Schreib das erste.",
+  Draft: "Entwurf",
+  "Untitled recipe": "Rezept ohne Namen",
+  "Delete recipe": "Rezept löschen",
+  "Delete this recipe? It is removed from this phone, with its photos.":
+    "Dieses Rezept löschen? Es wird von diesem Telefon entfernt, mit seinen Fotos.",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Aus einem Foto hinzufügen",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
@@ -4500,6 +4547,11 @@ export const DE: Table = {
   // TASK-526 part C: the paragliding mode in the sport panel; approved by the user on 2026-12-05.
   "Paragliding mode": "Gleitschirm-Modus",
   "Turns MuW into your paragliding app": "Macht MuW zu deiner Gleitschirm-App",
+  // TASK-526 part B: the page «Routines» of the Stretching mode; approved by the user on 2026-11-29 (Annex A) and 2026-12-05.
+  Routines: "Routinen",
+  // TASK-526 part B: the Stretching mode in the sport panel; approved by the user on 2026-12-05.
+  "Stretching mode": "Dehn-Modus",
+  "Turns MuW into your stretching app": "Macht MuW zu deiner Dehn-App",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Öffnet die Seite der Gruppe",
@@ -4735,6 +4787,11 @@ export const DE: Table = {
   "Matches played": "Gespielte Spiele",
   Wins: "Siege",
   "Goals scored": "Erzielte Tore",
+  // TASK-552 part B5c: the two taps on the pitch's corners (English in Annex A); approved by the user on 2026-12-05
+  "Tap two opposite corners of the pitch":
+    "Tippe auf zwei gegenüberliegende Ecken des Spielfelds",
+  // TASK-552 part B5e: the «Match» page of an activity (English in Annex A); approved by the user on 2026-12-05
+  Match: "Spiel",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).
@@ -4810,6 +4867,16 @@ export const DE: Table = {
   "Tap two points to measure the distance as the crow flies. Tap again to start over.":
     "Tippe auf zwei Punkte, um die Luftlinie zu messen. Tippe erneut, um neu anzufangen.",
   // end of TASK-347 part E4
+
+  // TASK-347 part E5: «History» of «Draw on the map», «go back to» a step
+  "History@@draw": "Verlauf",
+  "Beginning@@history": "Anfang",
+  "Turn@@history": "Drehen",
+  "Start point@@history": "Start",
+  "Picture@@history": "Bild",
+  "Tap a step to go back to it. Redo takes you forward again.":
+    "Tippe auf einen Schritt, um dorthin zurückzugehen. Mit Wiederholen geht es wieder vorwärts.",
+  // end of TASK-347 part E5
 
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":

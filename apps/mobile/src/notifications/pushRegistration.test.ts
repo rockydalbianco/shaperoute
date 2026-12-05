@@ -3,7 +3,7 @@ import type { PushTokenRequest } from "@shaperoute/shared-types";
 import type { AccountOutcome } from "../api/accounts";
 import type { PushPermission } from "./pushDevice";
 import { type PushDeps, sendPushToken, takeBackPushToken } from "./pushRegistration";
-import type { PushSent } from "./pushSent";
+import { type PushSent, sessionMark } from "./pushSent";
 
 const PHONE = "ExponentPushToken[this-phone]";
 const OK: AccountOutcome<null> = { kind: "ok", value: null };
@@ -18,6 +18,7 @@ function fakes(permission: PushPermission = "granted", token: string | null = PH
     permission: jest.fn(async () => permission),
     deviceToken: jest.fn(async () => token),
     platform: "ios",
+    session: "0000beef",
     keep,
     forget,
     sent: () => kept,
@@ -35,7 +36,12 @@ test("allowed, the token goes once, with the platform and the language", async (
   const { deps, keep, kept } = fakes();
   expect(await sendPushToken(7, "it", deps)).toEqual({ kind: "sent" });
   expect(keep).toHaveBeenCalledWith({ token: PHONE, platform: "ios", language: "it" });
-  expect(kept()).toEqual({ userId: 7, token: PHONE, language: "it" });
+  expect(kept()).toEqual({
+    userId: 7,
+    token: PHONE,
+    language: "it",
+    session: "0000beef",
+  });
   // At the next opening: nothing new to say.
   expect(await sendPushToken(7, "it", deps)).toEqual({ kind: "already" });
   expect(keep).toHaveBeenCalledTimes(1);
@@ -50,6 +56,35 @@ test("another language, account or token sends it again", async () => {
   deps.deviceToken = async () => "ExponentPushToken[new-one]";
   expect(await sendPushToken(8, "en", deps)).toEqual({ kind: "sent" });
   expect(keep).toHaveBeenCalledTimes(4);
+});
+
+test("a new session sends it again, the same one does not (TASK-567)", async () => {
+  const { deps, keep } = fakes();
+  await sendPushToken(7, "it", deps);
+  // Signed in again after a password reset: the API forgot the token.
+  deps.session = "1234abcd";
+  expect(await sendPushToken(7, "it", deps)).toEqual({ kind: "sent" });
+  expect(await sendPushToken(7, "it", deps)).toEqual({ kind: "already" });
+  expect(keep).toHaveBeenCalledTimes(2);
+});
+
+test("a record kept before the sessions were marked sends it once more", async () => {
+  const { deps, keep, kept } = fakes();
+  await deps.save({ userId: 7, token: PHONE, language: "it" });
+  expect(await sendPushToken(7, "it", deps)).toEqual({ kind: "sent" });
+  expect(kept()?.session).toBe("0000beef");
+  expect(await sendPushToken(7, "it", deps)).toEqual({ kind: "already" });
+  expect(keep).toHaveBeenCalledTimes(1);
+});
+
+test("the mark tells sessions apart and holds nothing of the token", () => {
+  const token = "x7Kq9mZp2Lw4Rt8Vb1Nc6Hd3Fg5Js0Ya";
+  const mark = sessionMark(token);
+  expect(mark).toMatch(/^[0-9a-f]{8}$/);
+  expect(sessionMark(token)).toBe(mark);
+  expect(sessionMark(`${token}b`)).not.toBe(mark);
+  expect(token).not.toContain(mark);
+  expect(sessionMark("")).toBe("811c9dc5");
 });
 
 test("without the phone's permission, or a token, nothing goes", async () => {

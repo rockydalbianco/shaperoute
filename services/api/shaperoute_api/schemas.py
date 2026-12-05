@@ -52,6 +52,12 @@ MAX_WALKS = max(
     MAX_WORD_LETTERS - 1,
     *(len(compose_shape(name).letters) for name in PEN_UP_SHAPES),
 )
+# The most walks a route has (TASK-568): on the water one more a lap, back
+# to the outline, than pieces, which an image has up to MAX_WALKS of
+# (images.MAX_PIECES); and a swim goes round its shape up to MAX_SWIM_LAPS
+# times, each lap with its walks. The sun swum in 2 laps has 18, and the
+# engine picks the laps itself. What a result, a run and a favorite keep.
+MAX_ROUTE_WALKS = (MAX_WALKS + 1) * MAX_SWIM_LAPS
 # A stretch walked with the bike on foot (TASK-206, ADR-0167): its first and
 # last point, indices into the route's points, as a walk.
 Stretch = tuple[int, int]
@@ -285,7 +291,9 @@ class RouteResultBody(BaseModel):
     )
     # Missing from an older API, and in a GPX request from an older app.
     walks: list[Walk] = Field(
-        default_factory=list, max_length=MAX_WALKS, description=WALKS_DESCRIPTION
+        default_factory=list,
+        max_length=MAX_ROUTE_WALKS,
+        description=WALKS_DESCRIPTION,
     )
     # Missing from an older API, and in a GPX request from an older app.
     on_foot: list[Stretch] = Field(
@@ -571,9 +579,10 @@ MAX_ROUTE_POINTS = 50_000
 
 
 class TrackFixBody(BaseModel):
-    """One GPS fix of a run: TrackFix in packages/shared-types."""
+    """One GPS fix of a run: TrackFix in packages/shared-types. Its numbers
+    are finite: Python's JSON reads NaN and Infinity (TASK-568)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     point: tuple[float, float] = Field(description="Where, as [lat, lon].")
     time_ms: float = Field(description="When, in milliseconds on the phone's clock.")
@@ -584,9 +593,10 @@ class TrackFixBody(BaseModel):
 
 class TrackScoreRequestBody(BaseModel):
     """What the app sends to POST /track-scores: TrackScoreRequest in
-    packages/shared-types."""
+    packages/shared-types. Its numbers are finite: a NaN in the route made a
+    500 (TASK-568)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     points: list[tuple[float, float]] = Field(
         max_length=MAX_ROUTE_POINTS,
@@ -600,7 +610,7 @@ class TrackScoreRequestBody(BaseModel):
     )
     walks: list[Walk] = Field(
         default_factory=list,
-        max_length=MAX_WALKS,
+        max_length=MAX_ROUTE_WALKS,
         description=(
             "The planned route's: RouteResult.walks (TASK-197). The run is "
             "then judged on the letters alone. Missing from an older app."

@@ -16,11 +16,13 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
 import { Tap } from "../ui/Tap";
 import { markUnblocked } from "./blockedNow";
 import { useFollowsDoor } from "./followsDoor";
 import { moderationProblem } from "./ReportMenu";
 import { RowIcon } from "../sportSigns/RowIcon";
+import { useGlassMode } from "../ui/useGlassMode";
 
 /** The side of a member's picture in the list, as in the lists of who follows. */
 const PHOTO_SIDE = 40;
@@ -45,6 +47,7 @@ type Props = {
  * block. A blocked profile does not open: the API has it as nobody's.
  */
 export function BlockedPeople({ fetchFn, apiKey }: Props) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   const { apiUrl, account } = useFollowsDoor();
   const group = useSettingsGroup();
   const { state, sessionEnded: onSessionEnded } = account;
@@ -194,7 +197,7 @@ export function BlockedPeople({ fetchFn, apiKey }: Props) {
                     {person.username}
                   </Text>
                   <Tap
-                    style={[styles.action, waiting && styles.dim]}
+                    style={[styles.action, plain, waiting && styles.dim]}
                     onPress={() => unblock(person)}
                     disabled={waiting}
                     accessibilityRole="button"

@@ -20,6 +20,7 @@ from fastapi.testclient import TestClient
 from test_drawings import (
     OTHER_KEY,
     WallClock,
+    _load,
     client,  # noqa: F401  (the fixtures of the drawings' tests)
     database,  # noqa: F401
     drawn,
@@ -49,6 +50,7 @@ from shaperoute_api.report_email import (
     ReportSetup,
     email_of,
     install_report_email,
+    recipe_lines,
 )
 from shaperoute_api.send_email import SEND_URL, Mailer, send_email
 from shaperoute_api.strava_client import Call, Reply
@@ -214,6 +216,33 @@ def test_a_profile_is_called_a_profile() -> None:
 
 
 # --- Resend ---
+
+
+def test_a_recipe_is_its_name_its_ingredients_and_its_steps() -> None:
+    """TASK-564: a recipe has no title and no description; whoever runs MuW
+    reads what its author wrote."""
+    recipe = _load("recipe-post-request.json")["recipe"]
+    assert recipe_lines(recipe) == (
+        "Recipe: Lemon risotto",
+        "Group: first, servings: 2, language: en",
+        "Ingredient 1: 160 g of usda-168877",
+        "Ingredient 2: 20 g of usda-173430",
+        "Ingredient 3: 30 g of usda-170848",
+        "Ingredient 4: The zest and juice of one lemon",
+        "Ingredient 5: A litre of vegetable stock",
+        "Step 1: Toast the rice in half of the butter for a minute, stirring.",
+        "Step 2: Add the hot stock a ladle at a time, stirring, until the rice"
+        " is tender.",
+        "Step 3: Off the heat, stir in the rest of the butter, the Parmesan,"
+        " the lemon zest and a little juice.",
+        "Its photos are not in this email: they are on the post.",
+    )
+    email = email_of(
+        reported_one(lines=recipe_lines(recipe)), "https://x.example/l", NOW
+    )
+    assert "Recipe: Lemon risotto" in email.text
+    assert "<p>Ingredient 4: The zest and juice of one lemon</p>" in email.html
+    assert "Title:" not in email.text and "Description:" not in email.text
 
 
 def test_resend_takes_the_email() -> None:
@@ -505,3 +534,53 @@ def test_a_group_run_is_emailed_and_hidden_for_the_others_only(
     assert client.get(f"/group-runs/{run}", headers=me).status_code == 200
     assert "Shown again" in press(client, undo_url(page))
     assert client.get(f"/group-runs/{run}", headers=you).status_code == 200
+
+
+def test_a_recipe_reported_is_emailed_with_its_words(
+    client: TestClient, emails: ReportEmails, resend: FakeResend  # noqa: F811
+) -> None:
+    """TASK-564: of a member's recipe the email holds the name, the
+    ingredients and the steps, not «Title: (none)»; hidden from its link,
+    it is out of the community's recipes for the others only."""
+    me = signed_up(client)
+    you = other(client)
+    assert client.put("/me/recipe-rules", headers=me).status_code == 200
+    asked = _load("recipe-post-request.json")
+    kept = client.put(f"/me/recipe-posts/{OTHER_KEY}", json=asked, headers=me)
+    assert kept.status_code == 200, kept.text
+    cover = client.put(
+        f"/me/recipe-posts/{OTHER_KEY}/photos/1",
+        json=_load("drawing-photo-request.json"),
+        headers=me,
+    )
+    assert cover.status_code == 200, cover.text
+    recipe = cover.json()["id"]
+    assert report(client, you, "drawing", recipe, "offensive").status_code == 204
+    (email,) = resend.emails()
+    assert email["subject"] == "MuW report: drawing, offensive"
+    for words in (
+        "other_runner reported a drawing by",
+        "Recipe: Lemon risotto",
+        "Group: first, servings: 2, language: en",
+        "Ingredient 1: 160 g of usda-168877",
+        "Ingredient 4: The zest and juice of one lemon",
+        "Step 1: Toast the rice in half of the butter for a minute, stirring.",
+        "Reports on this drawing: 1",
+        f"Drawing id: {recipe}",
+    ):
+        assert words in email["text"], words
+    assert "Title:" not in email["text"]
+    assert "Description:" not in email["text"]
+
+    def listed(headers: Headers) -> list[str]:
+        answer = client.get("/recipes", headers=headers)
+        assert answer.status_code == 200, answer.text
+        return [one["id"] for one in answer.json()["recipes"]]
+
+    assert listed(you) == [recipe]
+    page = press(client, hide_url(resend))
+    assert "Hidden" in page
+    assert listed(you) == []
+    assert listed(me) == [recipe]
+    assert "Shown again" in press(client, undo_url(page))
+    assert listed(you) == [recipe]

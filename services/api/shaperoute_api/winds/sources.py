@@ -2,9 +2,12 @@
 under CC BY 4.0, asked by the server alone, never with a user's place.
 
 - **DWD ICON-D2** (opendata.dwd.de): about 2 km over Germany, the Alps and
-  their neighbours, hourly to 48 h. One bz2 GRIB file per variable, level
-  and hour: 392 files and some 380 MB a run for LEVELS (measured on
-  2026-11-26), cut to the Alps.
+  their neighbours, hourly to 48 h. One GRIB file per variable, level and
+  hour: 392 files and some 270 MB a run for LEVELS. Since 2026-12-03 DWD
+  gives them under weather/nwp/v1 and only on the model's own cells
+  (TASK-533 D1a, ADR-0388 precisazione): the cells' centres come from
+  CLAT and CLON, and each point of the Alps' grid takes its nearest cell
+  (icosahedral.py).
 - **ECMWF IFS open data** (data.ecmwf.int): 0.25° over the earth, every
   3 h. One big file per step; its .index says where each field lies, so
   only the 8 fields of LEVELS are fetched by byte range, 4.8 MB of 98 MB.
@@ -15,7 +18,6 @@ image), a fake in the tests.
 
 from __future__ import annotations
 
-import bz2
 import json
 import time
 import urllib.request
@@ -28,6 +30,7 @@ import eccodes
 import numpy as np
 
 from shaperoute_api.winds.grid import LEVELS, Area, Field, WindGrid, crop, quantize
+from shaperoute_api.winds.icosahedral import Nearest, nearest_cells
 
 USER_AGENT = "MuW/1.0 (https://getmuw.app)"
 TIMEOUT_S = 60.0
@@ -40,7 +43,7 @@ ICON_D2 = "icon-d2"
 ECMWF = "ecmwf"
 ATTRIBUTION = {ICON_D2: "DWD ICON-D2, CC BY 4.0", ECMWF: "ECMWF open data, CC BY 4.0"}
 
-ICON_D2_BASE = "https://opendata.dwd.de/weather/nwp/icon-d2/grib"
+ICON_D2_BASE = "https://opendata.dwd.de/weather/nwp/v1/m/icon-d2/p"
 ECMWF_BASE = "https://data.ecmwf.int/forecasts"
 
 # The areas of the take-offs: the Alps for ICON-D2; Europe and the USA,
@@ -50,6 +53,9 @@ EUROPE = Area("europe", 35.0, 72.0, -12.0, 35.0)
 USA = Area("usa", 24.0, 50.0, -125.0, -66.0)
 
 ICON_D2_HOURS = tuple(range(0, 49))
+# The Alps' grid made from ICON-D2's cells: as the regular files DWD gave
+# until 2026-12-02.
+ICON_D2_STEP_DEG = 0.02
 ECMWF_HOURS = tuple(range(0, 121, 3))
 
 
@@ -166,11 +172,49 @@ def grid_of(
     )
 
 
+def cells_of(grib: bytes) -> tuple[np.ndarray, str]:
+    """The values of a GRIB message on ICON's own cells, NaN where the
+    model has none, and the id of the cells' grid."""
+    handle = eccodes.codes_new_from_message(grib[grib.find(b"GRIB") :])
+    try:
+        if eccodes.codes_get(handle, "gridType") != "unstructured_grid":
+            raise ValueError("not on ICON's cells")
+        grid_id = str(eccodes.codes_get(handle, "uuidOfHGrid"))
+        missing = eccodes.codes_get(handle, "missingValue")
+        values = eccodes.codes_get_values(handle).astype(np.float32)
+    finally:
+        eccodes.codes_release(handle)
+    values[values == missing] = np.nan
+    values[np.abs(values) > 500] = np.nan
+    return values, grid_id
+
+
+def icon_d2_run_path(run: datetime) -> str:
+    return f"r/{run:%Y-%m-%dT%H:%M}/s"
+
+
 def icon_d2_url(run: datetime, var: str, level: int, hour: int) -> str:
+    """A pressure level's file: the level in Pa, type 100 (isobaric)."""
     return (
-        f"{ICON_D2_BASE}/{run:%H}/{var}/icon-d2_germany_regular-lat-lon_pressure-level_"
-        f"{run:%Y%m%d%H}_{hour:03d}_{level}_{var}.grib2.bz2"
+        f"{ICON_D2_BASE}/{var.upper()}/lvt1/100/lv1/{level * 100}/"
+        f"{icon_d2_run_path(run)}/PT{hour:03d}H00M.grib2"
     )
+
+
+def icon_d2_cells_url(run: datetime, name: str) -> str:
+    """CLAT or CLON: where the run's cells lie, in degrees."""
+    return f"{ICON_D2_BASE}/{name}/{icon_d2_run_path(run)}/PT000H00M.grib2"
+
+
+def icon_d2_nearest(
+    run: datetime, transport: Transport, area: Area, step_deg: float
+) -> tuple[Nearest, str]:
+    """Where each point of `area` takes its value, for the run's cells."""
+    lat, lat_grid = cells_of(transport.get(icon_d2_cells_url(run, "CLAT")))
+    lon, lon_grid = cells_of(transport.get(icon_d2_cells_url(run, "CLON")))
+    if lat_grid != lon_grid:
+        raise ValueError("CLAT and CLON of two grids")
+    return nearest_cells(lat, lon, area, step_deg), lat_grid
 
 
 def icon_d2(
@@ -178,16 +222,27 @@ def icon_d2(
     transport: Transport,
     hours: Sequence[int] = ICON_D2_HOURS,
     area: Area = ALPS,
+    step_deg: float = ICON_D2_STEP_DEG,
 ) -> WindGrid:
     wanted = [(var, level) for level in LEVELS for var in ("u", "v")]
+    nearest, grid_id = icon_d2_nearest(run, transport, area, step_deg)
 
-    def one(hour: int, var: str, level: int) -> list[Field]:
-        packed = transport.get(icon_d2_url(run, var, level, hour))
-        return fields_of(bz2.decompress(packed))
+    def one(hour: int, var: str, level: int) -> Field:
+        values, of_grid = cells_of(transport.get(icon_d2_url(run, var, level, hour)))
+        if of_grid != grid_id:
+            raise ValueError(f"{var} {level} hPa +{hour} h on other cells")
+        return Field(
+            var,
+            level,
+            nearest.lat0,
+            nearest.lon0,
+            nearest.dlat,
+            nearest.dlon,
+            nearest.values(values),
+        )
 
     def hour_fields(pool: ThreadPoolExecutor, hour: int) -> list[Field]:
-        parts = pool.map(lambda wanted_one: one(hour, *wanted_one), wanted)
-        return [field for part in parts for field in part]
+        return list(pool.map(lambda wanted_one: one(hour, *wanted_one), wanted))
 
     with ThreadPoolExecutor(WORKERS) as pool:
         return grid_of(ICON_D2, area, run, hours, (hour_fields(pool, h) for h in hours))

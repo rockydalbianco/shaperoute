@@ -10,7 +10,9 @@ import pytest
 from ci_api_shards import (
     API,
     api_test_files,
+    cases,
     collected_files,
+    fingerprint,
     main,
     not_covered,
     split,
@@ -193,3 +195,129 @@ def test_the_real_suite_splits_into_whole_shards() -> None:
         together = [name for shard in shards for name in shard]
         assert sorted(together) == api_test_files(API)
         assert all(shards)
+
+
+def test_the_cases_are_counted_per_file() -> None:
+    lines = [
+        "tests/test_a.py::test_one[1]",
+        "tests/test_a.py::test_one[2]",
+        "tests/test_a.py::test_one[x::y]",
+        "tests/deep/test_c.py::TestThing::test_three",
+        "",
+        "4 tests collected in 0.10s",
+    ]
+    assert cases(lines) == {"tests/test_a.py": 3, "tests/deep/test_c.py": 1}
+
+
+def test_with_the_listing_a_file_weighs_its_collected_tests(tmp_path: Path) -> None:
+    api = tree(
+        tmp_path,
+        {
+            # One parametrized function, five cases.
+            "tests/test_a.py": some_tests(1),
+            "tests/test_b.py": some_tests(3),
+            # Nothing collected (every test deselected): still in a shard.
+            "tests/test_c.py": some_tests(2),
+        },
+    )
+    listing = [f"tests/test_a.py::test_0[{case}]" for case in range(5)] + [
+        f"tests/test_b.py::test_{index}" for index in range(3)
+    ]
+    assert weights(api, listing) == {
+        "tests/test_a.py": 5,
+        "tests/test_b.py": 3,
+        "tests/test_c.py": 1,
+    }
+    assert weights(api) == {
+        "tests/test_a.py": 1,
+        "tests/test_b.py": 3,
+        "tests/test_c.py": 2,
+    }
+
+
+def test_main_splits_by_the_collected_tests(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    api = tree(
+        tmp_path / "api",
+        {
+            "tests/test_a.py": some_tests(1),
+            "tests/test_b.py": some_tests(2),
+            "tests/test_c.py": some_tests(3),
+        },
+    )
+    listed = tmp_path / "collected.txt"
+    listed.write_text(
+        "".join(f"tests/test_a.py::test_0[{case}]\n" for case in range(9))
+        + "tests/test_b.py::test_0\ntests/test_b.py::test_1\n"
+        + "".join(f"tests/test_c.py::test_{index}\n" for index in range(3)),
+        encoding="utf-8",
+    )
+    assert main(["--shard", "1", "--of", "2"], api) == 0
+    assert capsys.readouterr().out == "tests/test_c.py\n"
+    assert main(["--shard", "1", "--of", "2", "--collected", str(listed)], api) == 0
+    assert capsys.readouterr().out == "tests/test_a.py\n"
+    assert (
+        main(["--of", "2", "--check", str(listed), "--collected", str(listed)], api)
+        == 0
+    )
+    assert "shard 1: 1 files, 9 collected tests" in capsys.readouterr().out
+
+
+def test_main_refuses_a_listing_without_tests(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    api = tree(tmp_path / "api", {"tests/test_a.py": some_tests(1)})
+    listed = tmp_path / "collected.txt"
+    listed.write_text("ERROR: collection failed\n", encoding="utf-8")
+    assert main(["--shard", "1", "--of", "1", "--collected", str(listed)], api) == 1
+    assert "no test listed" in capsys.readouterr().out
+
+
+def test_the_same_collection_gives_the_same_split_holding_every_file_once(
+    tmp_path: Path,
+) -> None:
+    """What every shard job relies on: each one collects for itself, and
+    from the same listing they must all get the same four lists."""
+    files = {
+        f"tests/test_{index:02d}.py": some_tests(1 + index % 4) for index in range(23)
+    }
+    api = tree(tmp_path, files)
+    listing = [
+        f"{name}::test_0[{case}]"
+        for index, name in enumerate(files)
+        for case in range(index % 7)
+    ]
+    first = split(weights(api, listing), 4)
+    assert split(weights(api, list(reversed(listing))), 4) == first
+    together = [name for shard in first for name in shard]
+    assert sorted(together) == sorted(files)
+    assert len(together) == len(set(together))
+    assert fingerprint(first) == fingerprint(split(weights(api, listing), 4))
+
+
+def test_the_fingerprint_changes_when_a_file_moves() -> None:
+    shards = [["tests/test_a.py", "tests/test_b.py"], ["tests/test_c.py"]]
+    moved = [["tests/test_a.py"], ["tests/test_b.py", "tests/test_c.py"]]
+    assert len(fingerprint(shards)) == 64
+    assert fingerprint(shards) != fingerprint(moved)
+    assert fingerprint(shards) != fingerprint([shards[1], shards[0]])
+
+
+def test_main_prints_the_fingerprint(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    api = tree(
+        tmp_path / "api",
+        {"tests/test_a.py": some_tests(2), "tests/test_b.py": some_tests(1)},
+    )
+    listed = tmp_path / "collected.txt"
+    listed.write_text(
+        "tests/test_a.py::test_0\ntests/test_b.py::test_0\n", encoding="utf-8"
+    )
+    args = ["--of", "2", "--collected", str(listed), "--fingerprint"]
+    assert main(args, api) == 0
+    printed = capsys.readouterr().out.strip()
+    assert printed == fingerprint([["tests/test_a.py"], ["tests/test_b.py"]])
+    with pytest.raises(SystemExit):
+        main(["--of", "2", "--shard", "1", "--fingerprint"], api)

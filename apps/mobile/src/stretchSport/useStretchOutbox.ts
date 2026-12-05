@@ -2,6 +2,7 @@ import type { StretchSessionActivity } from "@shaperoute/shared-types";
 import { useCallback, useEffect, useRef } from "react";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { saveStretchSession } from "../api/stretchSessions";
 import { gymKey } from "../gym/gymKey";
 import { useFollowsDoor } from "../social/followsDoor";
@@ -36,52 +37,55 @@ export function useStretchOutbox(
   const { owner, refresh } = useActivitiesDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
-  const sending = useRef(false);
   const latest = useRef({ apiUrl, token, owner, refresh, fetchFn, random });
   // The latest of each, for a send that waits on the network.
   useEffect(() => {
     latest.current = { apiUrl, token, owner, refresh, fetchFn, random };
   });
 
-  const send = useCallback(async () => {
-    const { apiUrl: url, token: key, owner: who } = latest.current;
-    if (sending.current || url === null || key === null || who === null) {
-      return;
-    }
-    sending.current = true;
-    let sent = false;
-    const options = { fetchFn: latest.current.fetchFn };
-    try {
-      for (const waiting of stretchToSend(who)) {
-        const outcome = await saveStretchSession(
-          url,
-          key,
-          waiting.key,
-          waiting.request,
-          options,
-        );
-        if (outcome.kind === "ok") {
-          stopStretchWaiting(who, waiting.key);
-          sent = true;
-        } else if (
-          outcome.kind === "api_error" &&
-          (outcome.code === "invalid_request" || outcome.code === "http_error")
-        ) {
-          refuseStretchWaiting(who, waiting.key, {
-            code: outcome.code,
-            message: outcome.message,
-          });
-        } else {
-          // No network, or the API is away: they wait for the next time.
-          break;
+  // One round at a time, and a «Save» made during one makes it go again
+  // as soon as it ends (TASK-569).
+  const rounds = useRef<(() => Promise<void>) | null>(null);
+  const send = useCallback(() => {
+    rounds.current ??= oneRoundAtATime(async () => {
+      const { apiUrl: url, token: key, owner: who } = latest.current;
+      if (url === null || key === null || who === null) {
+        return;
+      }
+      let sent = false;
+      const options = { fetchFn: latest.current.fetchFn };
+      try {
+        for (const waiting of stretchToSend(who)) {
+          const outcome = await saveStretchSession(
+            url,
+            key,
+            waiting.key,
+            waiting.request,
+            options,
+          );
+          if (outcome.kind === "ok") {
+            stopStretchWaiting(who, waiting.key);
+            sent = true;
+          } else if (
+            outcome.kind === "api_error" &&
+            (outcome.code === "invalid_request" || outcome.code === "http_error")
+          ) {
+            refuseStretchWaiting(who, waiting.key, {
+              code: outcome.code,
+              message: outcome.message,
+            });
+          } else {
+            // No network, or the API is away: they wait for the next time.
+            break;
+          }
+        }
+      } finally {
+        if (sent) {
+          latest.current.refresh();
         }
       }
-    } finally {
-      sending.current = false;
-      if (sent) {
-        latest.current.refresh();
-      }
-    }
+    });
+    return rounds.current();
   }, []);
 
   // Those left from before go as soon as somebody is signed in.

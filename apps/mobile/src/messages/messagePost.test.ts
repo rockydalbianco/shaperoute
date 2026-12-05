@@ -1,3 +1,4 @@
+import planExample from "@shaperoute/shared-types/fixtures/message-post-plan.json";
 import postExample from "@shaperoute/shared-types/fixtures/message-post.json";
 import type { MessagePostCard } from "@shaperoute/shared-types";
 
@@ -5,6 +6,7 @@ import {
   followersNote,
   postAttachment,
   postByline,
+  postKind,
   postOfDrawing,
   postOfFeed,
   postTitle,
@@ -59,4 +61,21 @@ test("the card says who published it and how long it is", () => {
   expect(postByline(CARD)).toBe("by cleo_draws · 4.0 km");
   // A workout at the gym has no line, so no length.
   expect(postByline({ ...CARD, preview: [] })).toBe("by cleo_draws");
+});
+
+// A gym plan or a stretching routine posted, sent in a message (TASK-562).
+const PLAN = planExample as MessagePostCard;
+
+test("a plan or a routine sent says which it is; a run says nothing", () => {
+  expect(postKind(PLAN)).toBe("Workout plan");
+  expect(postKind({ source: "routine" })).toBe("Stretching routine");
+  expect(postKind(CARD)).toBeNull();
+  // An API of before sends no source.
+  expect(postKind({})).toBeNull();
+});
+
+test("a plan without a title of its owner is called by its name, with no length", () => {
+  expect(postTitle(PLAN)).toBe("My push day");
+  expect(postTitle({ ...PLAN, title: null })).toBe("Push, pull, legs");
+  expect(postByline(PLAN)).toBe("by cleo_draws");
 });

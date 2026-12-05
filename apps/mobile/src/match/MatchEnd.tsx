@@ -29,6 +29,7 @@ import {
   minuteOf,
   type Result,
   resultOf,
+  withHeat,
   withPitch,
 } from "./matchState";
 import { MATCHES_ON } from "./matchesOn";
@@ -87,6 +88,11 @@ export function MatchEnd({
   // heat map on it.
   const on = pitchesOn ?? MATCHES_ON;
   const { unavailable } = usePitch(match, update, track.fixes, fetchFn, on);
+  // The heat map kept with the match for its activity page (part B5e): as
+  // drawn here, worked out again when the pitch or the halves change.
+  useEffect(() => {
+    update((before) => withHeat(before, track.fixes));
+  }, [update, match.pitch, match.halves, track.fixes]);
   // No pitch from OpenStreetMap, or no answer: two taps (part B5c).
   const tapCorners =
     on &&

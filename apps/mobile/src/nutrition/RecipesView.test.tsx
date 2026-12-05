@@ -222,3 +222,10 @@ test("the subject is in the app's language, and a mail app that is not there is 
   await fireEvent.press(screen.getByTestId("recipes-write"));
   expect(screen.getByTestId("nutrition-recipes")).toBeOnTheScreen();
 });
+
+test("the members' recipes are off: «Recipes» ends as before, with no «Community recipes»", async () => {
+  await render(<RecipesView today={TODAY} />);
+  expect(screen.queryByTestId("user-recipes-section")).toBeNull();
+  expect(screen.queryByText("Community recipes")).toBeNull();
+  expect(screen.queryByText("Write your recipe")).toBeNull();
+});

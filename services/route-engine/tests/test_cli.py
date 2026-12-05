@@ -39,16 +39,17 @@ def test_main_prints_interpreted_request(capsys: pytest.CaptureFixture[str]) -> 
 
 
 def test_boundary_coordinates_are_accepted() -> None:
-    request = parse_request(_args(start="-90,180"))
-    assert request.start == (-90.0, 180.0)
+    request = parse_request(_args(start="-85,180"))
+    assert request.start == (-85.0, 180.0)
 
 
 @pytest.mark.parametrize(
     ("overrides", "message"),
     [
-        ({"start": "91,11"}, "latitude must be between -90 and 90"),
+        ({"start": "91,11"}, "latitude must be between -85 and 85"),
+        ({"start": "85.1,11"}, "latitude must be between -85 and 85"),
         ({"start": "46,-181"}, "longitude must be between -180 and 180"),
-        ({"start": "nan,11"}, "latitude must be between -90 and 90"),
+        ({"start": "nan,11"}, "latitude must be between -85 and 85"),
         ({"start": "46.0122"}, "expected LAT,LON"),
         ({"start": "abc,11"}, "LAT and LON must be numbers"),
         ({"distance": "0"}, "distance must be between"),

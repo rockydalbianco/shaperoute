@@ -417,9 +417,11 @@ def test_the_job_keeps_one_source_when_the_other_fails(
     monkeypatch.setenv("SHAPEROUTE_WINDS_DIR", str(tmp_path))
     monkeypatch.setattr(job, "icon_d2", lambda run, transport: a_grid(run))
 
-    def broken(run, transport):
-        raise OSError("ECMWF did not answer")
+    def broken(run, transport, **_):
+        raise OSError("did not answer")
 
+    # The 10 m wind failing too (TASK-533 D1b) leaves the wind aloft.
+    monkeypatch.setattr(job, "icon_d2_surface", broken)
     monkeypatch.setattr(job, "ecmwf", broken)
     assert job.run([ICON_D2, ECMWF], now=RUN + timedelta(hours=3)) == 0
     assert [p.name for p in tmp_path.glob("*.npz")] == ["icon-d2-alps.npz"]

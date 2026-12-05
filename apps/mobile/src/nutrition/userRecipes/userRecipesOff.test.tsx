@@ -117,8 +117,10 @@ test("only «Recipes» and the app's reads reach this folder", () => {
     .map((path) => relative(APP, path).split(sep).join("/"));
   // Part C1: the page of the recipes shows the section, and the header of
   // what the app reads follows the switch. Both ask the switch first.
+  // Part D: a recipe touched in a chat opens its page, behind the switch.
   expect(reaching.sort()).toEqual([
     "src/api/reads.ts",
+    "src/messages/MessageRecipe.tsx",
     "src/nutrition/RecipesView.tsx",
   ]);
   for (const path of reaching) {

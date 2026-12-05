@@ -220,3 +220,11 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   l'attrezzatura che si sta scrivendo non passa all'account nuovo;
   `phoneOwners.ts` dimentica `ski-day.json` e `ski-notes.json` con le
   copie. Test nuovi `ownedKept.test.ts`, `ski/skiOwner.test.ts`. PR #2054.
+- 2026-12-05: **D in `main`** (#2048, 3f73dedc), **E in `main`** (#2050,
+  ac131729), **C2 in `main`** (#2054, bce3e4a4).
+- 2026-12-05: **E2** — via del Coordinatore dopo «C2 in main». Progressi
+  dello yoga per account con `ownedKept`; al cambio di account si rilegge e
+  le pagine sono avvisate; `phoneOwners.ts` dimentica `yoga-courses.json`
+  con la copia. Test nuovo `yoga/courseOwner.test.ts`. PR #2063. Con la E2
+  in `main` restano solo F (ferma, da chiedere col rischio scritto) e la
+  chiusura del task.

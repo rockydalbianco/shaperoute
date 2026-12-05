@@ -32,6 +32,8 @@ import {
 import { feetInchesOf, weightIn, weightUnit } from "../body/bodyUnits";
 import { useBody } from "../body/useBody";
 import { t, tLater } from "../i18n";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
@@ -93,6 +95,7 @@ function keep(change: Partial<BodyProfile>) {
 
 function Page({ onClose }: { onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const body = useBody();
   const units = useUnits();
   const [zonesOpen, setZonesOpen] = useState(false);
@@ -126,7 +129,11 @@ function Page({ onClose }: { onClose: () => void }) {
             {SEXES.map((sex) => (
               <Tap
                 key={sex}
-                style={[styles.choice, body.sex === sex && styles.chosen]}
+                style={[
+                  styles.choice,
+                  body.sex === sex && styles.chosen,
+                  body.sex === sex && plain,
+                ]}
                 onPress={() => keep({ sex })}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: body.sex === sex }}

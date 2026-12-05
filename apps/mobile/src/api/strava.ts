@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import { type AccountOutcome, ask } from "./accounts";
+import { isRecord } from "./guards";
 
 /**
  * Send to Strava (TASK-187, ADR-0156): the calls of docs/API.md, «Send to
@@ -230,10 +231,6 @@ export function stravaProblem(outcome: StravaOutcome<unknown>): string | null {
 
 function isEmpty(body: unknown, status: number): body is null {
   return status === 204 && body === null;
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null;
 }
 
 export function isStravaStatus(body: unknown): body is StravaStatus {

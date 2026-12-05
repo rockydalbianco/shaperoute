@@ -35,11 +35,6 @@ export function knotsLabel(mps: number): string {
   return `${knotsNumber(mps)} ${KNOTS_UNIT}`;
 }
 
-/** The knots of a pace: `secondsPerKm` seconds for each kilometre. */
-export function knotsOfPace(secondsPerKm: number): number {
-  return secondsPerKm > 0 ? knots(1000 / secondsPerKm) : 0;
-}
-
 /** "5.4 kn": the average speed of `metres` in `ms`; none for a way too
  * short to tell, as a run's pace (`MIN_PACE_M`). */
 export function averageKnotsLabel(metres: number, ms: number): string | null {

@@ -22,7 +22,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { runDistanceLabel } from "../units/format";
+import { KM_PER_MILE, runDistanceLabel } from "../units/format";
 import { paceUnit, speedUnit } from "../units/runFormat";
 import type { Units } from "../units/units";
 import { NO_NUMBER, Tile, useRunNumbers } from "./RunPanel";
@@ -46,7 +46,7 @@ export function speedOf(mps: number | null, units: Units): string {
     return NO_NUMBER;
   }
   const kmh = mps * 3.6;
-  return (units === "mi" ? kmh / 1.609344 : kmh).toFixed(1);
+  return (units === "mi" ? kmh / KM_PER_MILE : kmh).toFixed(1);
 }
 
 function countOf(count: number | null): string {

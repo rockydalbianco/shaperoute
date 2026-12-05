@@ -13,7 +13,8 @@ import {
   volumeOf,
   withinOutline,
 } from "./airspaceNear";
-import { type Airspace, METRES_PER_FOOT } from "./openair";
+import { type Airspace } from "./openair";
+import { METRES_PER_FOOT } from "../units/format";
 
 // An invented square of about 2.2 km a side, 45.00–45.02 N, 10.00–10.03 E.
 const SQUARE: Airspace = {

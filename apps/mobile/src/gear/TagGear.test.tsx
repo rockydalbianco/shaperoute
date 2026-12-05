@@ -20,7 +20,7 @@ const TOKEN = "the-token";
 
 async function show(
   fetchFn: jest.Mock,
-  { on = true, owner = ANNA }: { on?: boolean; owner?: typeof ANNA | null } = {},
+  { owner = ANNA }: { owner?: typeof ANNA | null } = {},
 ) {
   const sessionEnded = jest.fn();
   await render(
@@ -32,18 +32,10 @@ async function show(
       onSessionEnded={sessionEnded}
       fetchFn={fetchFn}
       apiKey={null}
-      on={on}
     />,
   );
   return sessionEnded;
 }
-
-test("off, nothing is asked and nothing shown", async () => {
-  const fetchFn: jest.Mock = answers();
-  await show(fetchFn, { on: false });
-  expect(screen.queryByTestId("tag-gear")).toBeNull();
-  expect(fetchFn).not.toHaveBeenCalled();
-});
 
 test("an item one does not see, or an API without gear, shows nothing", async () => {
   const fetchFn: jest.Mock = answers({ status: 404, body: apiError("http_error") });

@@ -14,6 +14,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { apiKey as configuredKey, keyHeaders } from "./apiUrl";
+import { isRecord } from "./guards";
 
 /** How often the app asks where a route job stands (ADR-0032), at most. */
 export const POLL_MS = 2_000;
@@ -264,10 +265,6 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
     }, ms);
     signal?.addEventListener("abort", stop, { once: true });
   });
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function isPoint(value: unknown): boolean {

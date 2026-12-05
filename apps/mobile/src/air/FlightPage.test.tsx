@@ -294,7 +294,7 @@ test("a weak GPS keeps its dot faint: the words say it is weak", async () => {
   expect(styleOf("ready-gps-dot")).toMatchObject({ backgroundColor: color.textFaint });
 });
 
-test("in «Draw», no «Last flight»; the «Takeoffs» row while TAKEOFFS_ON", async () => {
+test("in «Draw», no «Last flight»; the «Takeoffs» row", async () => {
   await shown(api(), gps(5));
   expect(screen.queryByTestId("last-flight")).toBeNull();
   expect(screen.getByTestId("takeoffs-button")).toBeOnTheScreen();

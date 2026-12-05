@@ -9,6 +9,7 @@ import type {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber, isNullable, isRecord } from "./guards";
 
 /**
  * The runs an account recorded (TASK-172): GET, PUT and DELETE
@@ -450,10 +451,6 @@ function isEmpty(body: unknown, status: number): body is null {
   return status === 204 && body === null;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 function isPoint(value: unknown): value is LatLon {
   return (
     Array.isArray(value) &&
@@ -470,9 +467,8 @@ function isText(value: unknown): value is string | null {
   return value === null || typeof value === "string";
 }
 
-function isNumber(value: unknown): value is number | null {
-  return value === null || typeof value === "number";
-}
+/** A number of the answer, or null for none. */
+const isNumberOrNull = isNullable(isFiniteNumber);
 
 function isPause(value: unknown): value is SavedPause {
   return (
@@ -517,11 +513,11 @@ function hasFields(body: Record<string, unknown>): boolean {
     isText(body.title) &&
     typeof body.distance_m === "number" &&
     typeof body.duration_s === "number" &&
-    isNumber(body.score) &&
-    isNumber(body.fidelity) &&
-    (body.rotation_deg === undefined || isNumber(body.rotation_deg)) &&
+    isNumberOrNull(body.score) &&
+    isNumberOrNull(body.fidelity) &&
+    (body.rotation_deg === undefined || isNumberOrNull(body.rotation_deg)) &&
     (body.source === undefined || typeof body.source === "string") &&
-    (body.climb_m === undefined || isNumber(body.climb_m))
+    (body.climb_m === undefined || isNumberOrNull(body.climb_m))
   );
 }
 
@@ -538,7 +534,7 @@ export function isActivityDetail(body: unknown): body is ActivityDetail {
   return (
     isRecord(body) &&
     hasFields(body) &&
-    isNumber(body.similarity) &&
+    isNumberOrNull(body.similarity) &&
     (body.points === null || isLine(body.points)) &&
     isLine(body.track) &&
     body.track.length >= 2 &&

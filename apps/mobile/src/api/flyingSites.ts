@@ -10,6 +10,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber } from "./guards";
 
 /**
  * The takeoffs and landings of free flying and the history of a takeoff
@@ -27,14 +28,12 @@ export type Box = { south: number; west: number; north: number; east: number };
 /** A box goes with this many decimals: about ten metres, enough for a map. */
 const BOX_DECIMALS = 4;
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const isNumberOrNull = (value: unknown) => value === null || isNumber(value);
+const isNumberOrNull = (value: unknown) => value === null || isFiniteNumber(value);
 const isTextOrNull = (value: unknown) => value === null || typeof value === "string";
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isCount = (value: unknown): value is number =>
-  isNumber(value) && Number.isInteger(value) && value >= 0;
+  isFiniteNumber(value) && Number.isInteger(value) && value >= 0;
 
 export function isFlyingSite(body: unknown): body is FlyingSite {
   if (!isObject(body)) {
@@ -44,8 +43,8 @@ export function isFlyingSite(body: unknown): body is FlyingSite {
   return (
     isCount(id) &&
     (FLYING_SITE_KINDS as readonly unknown[]).includes(kind) &&
-    isNumber(lat) &&
-    isNumber(lon) &&
+    isFiniteNumber(lat) &&
+    isFiniteNumber(lon) &&
     isTextOrNull(body.name) &&
     isNumberOrNull(body.ele_m) &&
     Array.isArray(orientation) &&
@@ -81,7 +80,7 @@ function isRecordOrNull(body: unknown): body is FlyingRecord | null {
   return (
     body === null ||
     (isObject(body) &&
-      isNumber(body.value) &&
+      isFiniteNumber(body.value) &&
       typeof body.drawing_id === "string" &&
       typeof body.username === "string" &&
       typeof body.started_at === "string")

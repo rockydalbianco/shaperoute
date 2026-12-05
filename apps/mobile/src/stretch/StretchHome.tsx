@@ -45,6 +45,7 @@ import { choiceFor, useChoices } from "./stretchChoices";
 import { StretchWeek } from "./StretchWeek";
 import { todayCategory } from "./today";
 import { TodayCard } from "./TodayCard";
+import { useOpenedDay } from "./useOpenedDay";
 import { type StretchWeek as Week, useStretchWeek } from "./useStretchWeek";
 
 /** How long each part of the home takes to come in, and how far apart. */
@@ -211,8 +212,9 @@ function TodayPart({
   const choices = useChoices();
   // The proposal of the moment the home was opened: it does not change
   // under the finger at ten o'clock sharp. It does once the week is read,
-  // when a sport was done in the last hours (part D2).
-  const [opened] = useState(() => now ?? new Date());
+  // when a sport was done in the last hours (part D2), and on coming back
+  // to the app on another day (TASK-571 part B).
+  const opened = useOpenedDay(now);
   const week = useStretchWeek(opened, fetchFn);
   const last = week?.last ?? null;
   const today = useMemo(() => category(todayCategory(opened, last)), [opened, last]);

@@ -14,6 +14,7 @@ import type {
 
 import { authHeaders } from "../api/accounts";
 import { apiKey, keyHeaders } from "../api/apiUrl";
+import { isRecord } from "../api/guards";
 
 /**
  * The three requests of «Share live» (TASK-424 part B1, ADR-0352;
@@ -88,10 +89,6 @@ async function send<T>(
   return { kind: "rejected", status };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
 function isCreated(value: unknown): value is LiveShareCreated {
   return (
     isRecord(value) &&
@@ -114,13 +111,13 @@ function isSent(value: unknown): value is LiveShareSent {
   return isRecord(value) && Array.isArray(value.sent) && Array.isArray(value.skipped);
 }
 
-function isView(value: unknown): value is LiveView {
+export function isView(value: unknown): value is LiveView {
   return (
     isRecord(value) && typeof value.status === "string" && Array.isArray(value.points)
   );
 }
 
-function isLiveItem(value: unknown): value is LiveItem {
+export function isLiveItem(value: unknown): value is LiveItem {
   return (
     isRecord(value) && typeof value.id === "string" && typeof value.state === "string"
   );

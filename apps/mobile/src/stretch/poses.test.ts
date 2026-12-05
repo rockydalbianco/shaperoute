@@ -1,4 +1,4 @@
-import { EXERCISES, MORE_EXERCISES, routineSeconds, SIDE_SECONDS } from "./exercises";
+import { EXERCISES, MORE_EXERCISES, SIDE_SECONDS } from "./exercises";
 import {
   bones,
   BREATH_MAX_DEGREES,
@@ -123,7 +123,9 @@ describe("the five exercises", () => {
   });
 
   it("take three minutes and twenty seconds, both sides held", () => {
-    expect(routineSeconds()).toBe(200);
+    expect(EXERCISES.reduce((sum, e) => sum + e.seconds * (e.sides ? 2 : 1), 0)).toBe(
+      200,
+    );
   });
 });
 

@@ -39,6 +39,8 @@ from shaperoute_api.data_copy import (
     unclassified,
 )
 from shaperoute_api.db import Database
+from shaperoute_api.media_files import MediaFolder
+from shaperoute_api.message_media import MessageMedia, install_message_media
 
 Headers = dict[str, str]
 OWNER_EMAIL = "runner@example.com"
@@ -180,6 +182,37 @@ def test_only_the_owner_downloads_it(client: TestClient, copies: DataCopies) -> 
     assert client.get("/me/data-copy/file", headers=someone).status_code == 404
     assert client.get("/me/data-copy", headers=someone).json()["state"] == "none"
     assert client.get("/me/data-copy/file").status_code == 401
+
+
+def test_no_other_route_reaches_the_copies(
+    client: TestClient,
+    copies: DataCopies,
+    told: Told,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    tmp_path: Path,
+) -> None:
+    """The messages' photos and videos share --media-dir: a name made by
+    the client, the copy's own id or a path to copies/, answers 404 even
+    to the copy's owner."""
+    install_message_media(
+        client.app,  # type: ignore[arg-type]
+        MessageMedia(database, MediaFolder(tmp_path / "messages"), 10**9, wall),
+    )
+    me = signed_up(client)
+    client.post("/me/data-copy", headers=me)
+    made(copies)
+    ((_, copy_id),) = told.copies
+    assert copies.path(copy_id).is_file()
+    for name in (
+        copy_id,
+        f"{copy_id}.zip",
+        f"..%2Fcopies%2F{copy_id}.zip",
+        f"%2E%2E%2Fcopies%2F{copy_id}.zip",
+    ):
+        for path in (f"/message-media/{name}", f"/message-media/{name}/poster"):
+            assert client.get(path, headers=me).status_code == 404, path
+    assert client.get(f"/message-media/../copies/{copy_id}.zip", headers=me).status_code == 404
 
 
 def test_gone_after_seven_days(

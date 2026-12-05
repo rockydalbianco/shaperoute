@@ -3793,7 +3793,10 @@ Coordinatore.
    per zona»): l'editor offre i 65 esercizi di stretching di TASK-520, per
    zona del corpo come le categorie; le pose dello yoga no. Il post nel
    Feed arriva solo a un'app che dice `routines` (EB2); fino a EC la
-   griglia del profilo lo lascia fuori.
+   griglia del profilo lo lascia fuori. Con EC (#2019) ha la sua cella
+   (nome e figure dei primi esercizi) e si apre per id come ogni disegno;
+   una routine che non si legge resta fuori, mai una linea vuota (deciso
+   dall'agente su delega dell'utente).
 3. **Privacy**: una frase per le sessioni di stretching (anche quelle di
    TASK-475, mai nominate finora) e una per le routine e i loro post,
    entrambe col sì dell'utente.

@@ -212,9 +212,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
 - **TASK-466 — Lo stretching nuovo** (ADR-0378) · A–D in `main`; E (routine
   proprie e pubblicate): EA sul server (passo 39), EB1, EB2 (#1982) e
-  privacy (#1999) in `main`, nell'OTA 35. Restano: EC (lista file prima del
-  codice), riga nel riepilogo dopo 511 B, prove sul telefono. File: — ·
-  `tasks/TASK-466.md`
+  privacy (#1999) in `main`, nell'OTA 35; EC (post routine dal profilo) =
+  #2019. Restano: merge di #2019 e OTA, riga nel riepilogo dopo 511 B, prove
+  sul telefono. File: — · `tasks/TASK-466.md`
 
 - **TASK-482 — Il link di un post apre l'app** (ADR-0391) · B2 e A in
   produzione (OTA 21), provate dall'utente; C: i due file `.well-known`

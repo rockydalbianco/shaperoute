@@ -439,9 +439,24 @@ parte, numero di migrazione da lui):
   approvate dall'utente il 2026-12-05 («Sì, approvo»). Esce con l'OTA 35
   insieme a EB2; la copia del sito la fa il Coordinatore, col sì
   dell'utente.
-- **Resta**: **EC** (il post aperto da profilo con una cella sua,
-  campanella, link e chat), in una sessione nuova: lista dei file al
-  Coordinatore prima del codice; le prove sul telefono dopo l'OTA 35.
+- **EC, app**: PR #2019 (`feat/TASK-466-ec-routine-profile`,
+  2026-12-05). La routine pubblicata ha la sua cella nella griglia del
+  profilo (`social/RoutineGridTile.tsx`, come `PlanGridTile`): «Stretching
+  routine», il nome, le figure ferme dei primi tre esercizi; toccata si apre
+  per id sulla mappa con `DrawingCard`, che da EB2 ha il riquadro, «Do this
+  routine» e «Save to my routines». Una routine che non si legge resta fuori
+  dalla griglia, mai una linea vuota. Campanella, push, link del post e chat
+  aprivano già per id con `drawings.open` (la strada di TASK-485 C): un test
+  nuovo (`social/drawingsDoorRoutine.test.tsx`) lo fissa. Nessun testo
+  nuovo, nessun cambio all'API. Lista dei file al Coordinatore, via libera
+  dell'utente («ok vai avanti»). Non provata nel simulatore.
+  **Vista e lasciata fuori**: nel Feed «Share › Send to a friend» compare
+  anche su un post piano o routine, ma il server risponde 404
+  (`messages.py`, `_sendable_post` unisce `runs`): uguale per i piani da
+  TASK-485, segnalato al Coordinatore come task a parte.
+- **Resta**: il merge di #2019 e l'OTA, col sì dell'utente; le prove sul
+  telefono (post routine dal Feed e dal profilo); la riga «Stretching ·
+  N min» nel riepilogo dopo 511 B.
 
 ## Criteri di accettazione (parte A)
 
@@ -516,7 +531,7 @@ La prima sessione si è archiviata qui; chi riprende parte da questo file.
   `src/gym`. Prima va visto dove finisce TASK-475 (lo stretching come
   sport, ADR-0386): ogni file di `src/stretch/**` che chiede va
   concordato con questo task.
-- **E**: EA, EB1, EB2 e la privacy in `main` (OTA 35); resta EC: vedi
+- **E**: EA, EB1, EB2 e la privacy in `main` (OTA 35); EC = #2019: vedi
   «Stato di E» nella parte E.
 - La lettura della prossima sveglia su Android (nativa, in una build)
   non ha ancora una parte sua.

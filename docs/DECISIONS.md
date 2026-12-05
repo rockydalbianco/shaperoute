@@ -676,8 +676,89 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0365 — I test dell'API su una copia di un database migrato una volta per giro (TASK-559 C1b, assorbe TASK-439): `migrated_database_url` copia un modello migrato a inizio giro, `database_url` resta vuoto, mai tutti e due in un test · 2026-12-05 · Attiva
+- ADR-0437 — CI per area (TASK-559 C2): una PR solo dell'app fa girare solo il job mobile; `CROSS_READS` elenca i file dell'app letti dagli altri job, `tools/test_ci_cross_reads.py` la tiene onesta · 2026-12-05 · Attiva
 
 ## Voci nuove
+
+## ADR-0437 — CI per area: ogni job gira solo per i file che legge, le letture incrociate dell'app in una lista tenuta onesta da un test
+
+**Data**: 2026-12-05 · **Stato**: Attiva · **Task**: TASK-559 C2 · numero
+dal Coordinatore (fork 4) · PR #1983 (64515df1). Deciso dall'agente su
+delega dell'utente; lista e regola approvate da fork 4.
+
+**Contesto.** Dopo l'ADR-0331 una PR saltava i test solo se toccava
+soltanto documenti: una PR che cambiava un file dell'app faceva girare
+anche engine, le 4 parti dell'API, ai e docker, circa 100 minuti di
+macchina. Il 2026-12-04 la coda di GitHub (3–4 job alla volta) era il
+collo di bottiglia: 15–20 PR in fila. 35 delle ultime 60 PR unite
+toccavano solo l'app.
+
+**Decisione.**
+- `tools/ci_changes.py` scrive, oltre a `code`, un output per job:
+  `engine`, `api`, `ai`, `mobile`, `docker`. Solo sulle pull request: un
+  push su `main`, un merge commit che manca o un errore di git fanno
+  girare tutto.
+- Regola: documenti → nessun job; un file sotto `apps/mobile/` che non
+  sta in `CROSS_READS` → solo `mobile`; qualunque altro file → tutti i job.
+- `CROSS_READS` elenca i file dell'app letti dagli altri job (16 voci: i
+  generatori di `tools/` che confrontano il file che scrivono, i
+  cataloghi d'acqua dell'API, i JSON di `paddle/` dell'immagine Docker).
+- `tools/test_ci_cross_reads.py` la tiene onesta: legge con l'albero
+  sintattico ogni `.py` di `services/` e `tools/` (commenti e docstring
+  non contano), segue le catene `ROOT / "apps" / "mobile" / …` attraverso
+  le costanti del modulo, legge `Dockerfile` e `.dockerignore`, e fallisce
+  se una lettura non è coperta, se una voce non esiste più o non è più
+  letta, e se una stringa nomina la cartella dell'app in un modo che non
+  sa seguire (`os.path.join`, catena tagliata).
+- Nessun job si salta a livello di job: come per i documenti, ogni job
+  parte con lo stesso nome e salta i passi dopo «Changes», quindi i check
+  obbligatori restano soddisfatti; `api` resta l'aggregato `always()`.
+
+**Conseguenze.** Una PR solo dell'app fa girare solo il job mobile (circa
+10 minuti di macchina invece di circa 100): verificato su 6 PR del
+2026-12-05, nessuna rimasta BLOCKED. Chi aggiunge in `services/` o
+`tools/` una lettura di un file dell'app deve aggiungere la voce a
+`CROSS_READS`, altrimenti il test fallisce. Il test non vede un percorso
+costruito da una costante importata da un altro modulo: su `main` gira
+comunque tutto.
+
+## ADR-0365 — I test dell'API su una copia di un database migrato una volta per giro
+
+**Data**: 2026-12-05 · **Stato**: Attiva · **Task**: TASK-559 C1b (assorbe
+la TASK-439, mai avviata) · numero riservato alla 439, confermato dal
+Coordinatore (fork 4) · PR #2005. Deciso dall'agente su delega
+dell'utente.
+
+**Contesto.** Ogni test dell'API che usa il database ne creava uno vuoto
+e ci applicava tutte le migrazioni (102): quasi tutto il tempo delle 4
+parti `api-tests`. La C1a (fsync spento, dati su tmpfs) aveva già tolto
+il 23 %.
+
+**Decisione.**
+- In `services/api/tests/conftest.py` un fixture di sessione
+  `migrated_template` crea un database e lo migra una volta per giro; il
+  fixture `migrated_database_url` dà a ogni test
+  `CREATE DATABASE … TEMPLATE … STRATEGY FILE_COPY`, cancellato dopo il
+  test come prima.
+- Una copia non riceve le impostazioni proprie del database
+  (`ALTER DATABASE … SET`, come `jit = off` della migrazione 0104): il
+  fixture le riapplica a ogni copia, e un test le confronta.
+- `database_url` resta un database vuoto per i test che costruiscono uno
+  stato vecchio e lo migrano. Un test che riceve tutti e due ferma la
+  raccolta con un errore: sarebbero due database diversi.
+- Passano alla copia solo i fixture che facevano `Database(url).migrate()`
+  e nient'altro: un test dimenticato resta lento, non sbagliato. Quattro
+  file restano sul vuoto finché le PR aperte su di loro non sono unite
+  (`test_accounts`, `test_connection_pool`, `test_profiles`,
+  `test_yoga_classes`): un piccolo seguito.
+- Senza `pytest-xdist`: scelta dell'utente «sì, solo se serve»; dopo C1a,
+  C1b e C5b non serve.
+
+**Conseguenze.** Le 4 parti sono passate da 961/792/1017/800 s (solo C1a)
+a 950/596/669/886 s (−13 % in tutto, con più test). Un test nuovo che
+migra e basta dovrebbe usare `migrated_database_url`; se usa
+`database_url` funziona uguale, solo più lento.
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 

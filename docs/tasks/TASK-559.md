@@ -1,7 +1,8 @@
 # TASK-559 — CI più veloce e più leggera (gruppo 7 della scansione del 2026-12-04)
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-04: lista dei file
-approvata da fork 4 nell'ordine proposto; via sulla C1a
+**Stato**: In corso · C1a, C5a, C4, C2 in main; C1b = PR #2005 (pronta
+dopo l'ultimo merge di main); C5b pronta in locale, si apre dopo la #2005;
+poi C3, C5c
 **Fase**: 5 · **Filone**: piccola corsia (CI)
 **Branch**: parte 0 `docs/TASK-559-part-0` (senza PR, la raccoglie il
 Coordinatore); poi una PR per parte, ognuna da `main`
@@ -270,6 +271,7 @@ Per parte, sopra. In tutto:
 
 ```
 services/api/tests/conftest.py                       (C1a, C1b)
+services/api/tests/test_database_server.py           (C1a nuovo, C1b)
 services/api/tests/test_*.py con un fixture database (C1b, lista nella PR)
 tools/test_featured_catalog.py                       (C5a)
 tools/test_sample_feed.py                            (C5a)
@@ -277,6 +279,7 @@ tools/test_sample_feed.py                            (C5a)
 package.json, apps/mobile/package.json               (C4, solo script :ci)
 apps/mobile/src/route/exploreCatalogEdit.test.ts     (C4, diviso)
 apps/mobile/src/route/exploreCatalogEdit.*.test.ts   (C4, nuovi)
+apps/mobile/src/route/exploreCatalogEditCases.ts     (C4, nuovo)
 tools/ci_changes.py, tools/test_ci_changes.py        (C2)
 tools/test_ci_cross_reads.py                         (C2, nuovo)
 tools/ci_api_shards.py, tools/test_ci_api_shards.py  (C5b)
@@ -287,3 +290,29 @@ out/coordinatore/annulla-ci-superate.sh              (C3, fuori dal repo, del Co
 
 - Parte 0 (2026-12-04): questo file (c88690c3), approvato da fork 4 lo
   stesso giorno con le risposte sopra.
+- C1a (2026-12-05): PR #1954, 9c7617c2. Parti API su PR alla stessa ora:
+  1344/1145/1099/1035 s senza, 961/792/1017/800 s con (−23 %).
+- C5a (2026-12-05): PR #1956, f37c357d. In locale gli stessi 27 test da
+  24,2 s a 4,9 s; route-engine 590 → 462 s.
+- C4 (2026-12-05): PR #1967, ab017b70. Job mobile 517 s prima, 511 s a
+  freddo, 496 s a caldo: npm ci 42 → 4 s, lint 105 → 30 s, Jest 303 →
+  408 s su un solo campione (più suite). Da ricontrollare sulla prima run
+  completa di `main`: se Jest resta più lento con la cache, una piccola PR
+  toglie dalla cache la sua cartella (lista dei file a fork 4 prima).
+- C2 (2026-12-05): PR #1983, 64515df1, ADR-0437. Le 6 PR solo dell'app
+  finite dopo il merge: gira solo il job mobile (490–622 s), gli altri
+  job verdi in 7–15 s; nessuna rimasta BLOCKED.
+- C1b (2026-12-05): PR #2005, ADR-0365. Parti API 950/596/669/886 s
+  contro 961/792/1017/800 s (−13 %, con più test). Primo giro rosso su
+  `test_jit_off.py`: la copia perdeva `ALTER DATABASE … SET jit = off`
+  (0104), ora riapplicato. Restano sul database vuoto, per un piccolo
+  seguito dopo le loro PR: `test_accounts`, `test_connection_pool`,
+  `test_profiles`, `test_yoga_classes`.
+- xdist (2026-12-05): scelta dell'utente «sì, solo se serve»; non serve
+  dopo C1a, C1b e C5b, quindi nessuna dipendenza nuova.
+- C5b (preparata il 2026-12-05): ogni file pesa i test che pytest
+  raccoglie; sui tempi veri della run della C1b la parte più lenta passa
+  da +21,5 % a +9 % sulla media (previsti 705/662/736/800 s contro
+  882/554/628/840 s). Ogni parte scrive l'impronta della divisione; `api`
+  fallisce se sono diverse o ne manca una. Tempi per file in
+  `out/TASK-559/c5b/`.

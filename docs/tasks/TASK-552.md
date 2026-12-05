@@ -564,12 +564,14 @@ per il parapendio, apre una pagina con il risultato, i quattro contatori
 coi minuti e «Where you played» con la mappa di calore. La scheda resta
 corta.
 
-Deciso dall'agente su delega dell'utente: la traccia salvata sul server
-non ha gli orari dei punti, e la mappa di calore pesa ogni punto col
-tempo e conta solo i due tempi. Per questo la griglia (12 × 8 zone,
-secondi in ogni zona) si calcola a fine partita, quando il campo viene
-fissato, e si salva con la partita. La pagina la ridisegna uguale su
-qualsiasi telefono.
+Deciso dall'agente su delega dell'utente: la pagina dell'attività riceve
+la traccia accorciata e senza orari (`GET /me/activities/{key}` dà
+`short_line`; gli orari restano solo nella linea di `runs`), mentre la
+mappa di calore pesa ogni punto col tempo e conta solo i due tempi.
+Invece di allargare la risposta dell'attività per ogni corsa, la griglia
+(12 × 8 zone, secondi in ogni zona) si calcola a fine partita, quando il
+campo viene fissato, e si salva con la partita. La pagina la ridisegna
+uguale a quella vista a fine partita, su qualsiasi telefono.
 
 **B5d — server e contratto** (una migrazione, numero dal Coordinatore):
 

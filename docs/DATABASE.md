@@ -1744,6 +1744,15 @@ la tabella non è riscritta né letta, le partite di prima restano senza
 campo (`NULL`). Su righe finte (PostGIS locale): 0,028 s con 1 000 000 di
 partite (misura nella #2025). Test in `test_matches.py`.
 
+Migrazione `0108_match_heat.sql` (TASK-552 parte B5d, ADR-0436; numero del
+Coordinatore). **La mappa di calore della partita**: colonna `heat`
+(`integer[]`) in `run_matches`, i secondi in ognuna delle 12 × 8 zone del
+campo, calcolati dall'app a fine partita (la pagina dell'attività riceve
+la traccia senza orari). Il vincolo vuole 96 valori e mai senza `pitch`;
+gli estremi di ogni zona li controlla l'API. Senza default e col vincolo
+`NOT VALID`, come la `0105`: le partite di prima restano senza mappa
+(`NULL`). Test in `test_matches.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

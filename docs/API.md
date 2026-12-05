@@ -3739,6 +3739,14 @@ esempio in `fixtures/match.json`; il codice in `matches.py`.
   un lato fuori da 15–130 m o un angolo lontano più di 10° da quello
   retto. Rimandata senza `pitch`, la partita non ha più il campo.
   Test in `test_pitches.py` e `test_matches.py`.
+- Con il campo, la mappa di calore (parte B5d): `heat`, 96 interi
+  (`MATCH_HEAT_COLUMNS` 12 × `MATCH_HEAT_ROWS` 8), i secondi in ogni zona,
+  riga per riga dall'alto come l'app disegna il campo, ogni riga lungo il
+  lato lungo (esempio `fixtures/match-heat.json`). La calcola l'app a fine
+  partita dai punti e dai loro orari; la pagina dell'attività, che riceve
+  la traccia senza orari, la ridisegna. **`422`** senza `pitch`, con zone
+  che non sono 96, con un valore negativo, oltre 10 800 s o non intero.
+  Rimandata senza `heat`, la partita non ha più la mappa.
 
 ### Stretching (TASK-475, ADR-0386)
 

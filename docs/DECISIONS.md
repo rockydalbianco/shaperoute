@@ -677,7 +677,7 @@ lasciando le righe d'indice.
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
 - ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
-- ADR-0428, precisazione E (TASK-533) — La mappa degli spot: una tabella `water_spots` (migrazione `0109`) estratta da OpenStreetMap (`sport=*` dei quattro, più circoli velici e porti turistici sotto la sola vela), `GET /water-spots` per riquadro e sport come i decolli, «Your outings here» contato sul server dalle sole uscite di chi chiede; nell'app «Spots» terzo tab del modo `water`, spento finché `SPOTS_ON`, la scheda col vento di D · 2026-12-05 · Proposta
+- ADR-0428, precisazione E (TASK-533) — La mappa degli spot: una tabella `water_sport_spots` (migrazione `0109`; `water_spots` era già dei punti di «Paddle») estratta da OpenStreetMap (`sport=*` dei quattro, più circoli velici e porti turistici sotto la sola vela), `GET /water-sport-spots` per riquadro e sport come i decolli, «Your outings here» contato sul server dalle sole uscite di chi chiede; nell'app «Spots» terzo tab del modo `water`, spento finché `SPOTS_ON`, la scheda col vento di D · 2026-12-05 · Proposta
 
 ## Voci nuove
 
@@ -708,15 +708,15 @@ mondo 192 windsurf e 428 kite.
 - **Sotto il nome** (scelta dell'utente): gli sport dello spot e il luogo
   solo quando OSM lo dice (`addr:city`, poi `is_in`), senza un servizio di
   luoghi nuovo.
-- **Sul server** (deciso dall'agente): tabella `water_spots` (`0109`), una
+- **Sul server** (deciso dall'agente): tabella `water_sport_spots` (`0109`; il nome `water_spots` è già dei punti di «Paddle», TASK-246), una
   riga per oggetto OSM (nodo o area, l'area nel suo centro), `sports`
   sottoinsieme dei quattro, `kind` fra `spot`, `club`, `marina`, indice su
   `point::geometry` dall'inizio; estrattore da estratti Geofabrik con
-  osmium (`water_spots_extract.py`, come `flying_sites_extract.py`);
-  `GET /water-spots` per riquadro (al più 5° di lato, al più 1000, filtro
-  per sport) e `GET /water-spots/{id}`. «Your outings here» è contato dalle
+  osmium (`water_sport_spots_extract.py`, come `flying_sites_extract.py`);
+  `GET /water-sport-spots` per riquadro (al più 5° di lato, al più 1000, filtro
+  per sport) e `GET /water-sport-spots/{id}`. «Your outings here» è contato dalle
   sole uscite dei quattro sport di chi chiede, dal primo punto della
-  traccia entro un raggio dallo spot; `null` senza accesso. Nessuna colonna
+  traccia entro 1500 m dallo spot; `null` senza accesso. Nessuna colonna
   nuova su `runs`, `schemas.py` ed `engine.zip` intatti.
 - **Nell'app** (deciso dall'agente): «Spots» terzo tab del modo `water`
   finché `SPOTS_ON` lo accende; file nuovi in `spots/` copiati dal modello

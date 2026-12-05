@@ -653,6 +653,18 @@ dopo #2057 e 526 B2, `trainingMode.ts` dopo 526 B2, i18n nel blocco
 «TASK-533 part E»; una PR privacy sola con D0, aperta dalla sessione D.
 Scelte tecniche in `DECISIONS.md`, «ADR-0428, precisazione E».
 
+**E1 — PR #2086** (`feat/TASK-533-e1-water-sport-spots`, 2026-12-05).
+Il nome previsto `water_spots` era già preso dai punti di «Paddle»
+(`water_spots.py`, `test_water_spots.py`, `paddle/waterSpots.ts`, TASK-246):
+tutto si chiama **`water_sport_spots`** — tabella, migrazione
+`0109_water_sport_spots.sql`, `water_sport_spots.py`,
+`water_sport_spots_extract.py`, `GET /water-sport-spots`, shared-types
+`waterSportSpots.ts`, fixture `water-sport-spots.json` e
+`water-sport-spot.json`. «Your outings here» = uscite di chi chiede partite
+entro 1500 m. **Resta**: il passo sul server (Coordinatore, col sì
+dell'utente; i valori multipli come `sport=sailing;windsurfing` sfuggono ai
+valori esatti di osmium: il passo conta quanti), poi E2.
+
 Le domande com'erano state poste:
 
 1. **Cos'è uno spot e da dove viene**, coi numeri qui sopra. Proposta: gli

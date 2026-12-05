@@ -1735,6 +1735,29 @@ prova, gratuite (`API.md` «Yoga classes»):
   blocco su tabelle in uso. Test in `test_yoga_classes.py` e
   `test_yoga_teachers.py`.
 
+Migrazione `0109_water_sport_spots.sql` (TASK-533 parte E1, ADR-0428
+precisazione E, `API.md` «Water sport spots»; numero del Coordinatore):
+
+- **`water_sport_spots`**: gli spot di vela, windsurf, kitesurf e surf da
+  OpenStreetMap (ODbL), una riga per oggetto OSM. Non sono i punti di
+  «Paddle» (`water_spots.py`, nessuna tabella).
+  - **Identità:** `id` (generato, stabile da un'estrazione all'altra),
+    `osm_type` (`node` o `way`), `osm_id`, unici insieme.
+  - **Cosa:** `kind` (`spot` per `sport=*`, `club` per `club=sailing`,
+    `marina` per `leisure=marina`), `sports` (almeno uno dei quattro;
+    circoli e porti hanno sempre la vela).
+  - **Dove:** `point` (`geography(Point)`, indice GIST su
+    `(point::geometry)` dall'inizio); una via è il centro dei suoi nodi.
+  - **Altro:** `name` e `place` (1–120; il luogo da `addr:city`, se no da
+    `is_in`), `updated_at`.
+- **Chi la scrive:** solo l'estrazione (`water_sport_spots_extract.py`), che
+  rimpiazza ogni riga per oggetto. Con `--clean` toglie gli spot non
+  riscritti in quel giro.
+- **Nessun dato degli utenti**: le stesse righe per tutti. «Your outings
+  here» si conta a ogni richiesta dalle sole corse di chi chiede, e non si
+  tiene. Una tabella nuova e vuota. Test in `test_water_sport_spots.py` e
+  `test_water_sport_spots_extract.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

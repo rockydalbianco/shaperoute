@@ -4695,6 +4695,48 @@ quindi non serve il token; la chiave dell'API serve come su ogni percorso.
 vicino, con `kind=landing`). I campi si possono solo aggiungere, mai
 togliere o cambiare di senso.
 
+### Water sport spots (TASK-533 parte E1, ADR-0428 precisazione E)
+
+Gli spot di vela, windsurf, kitesurf e surf, per la mappa «Spots». Sono
+dati di OpenStreetMap (ODbL), uguali per tutti; il token serve solo per
+«Your outings here». La chiave dell'API serve come su ogni percorso. Non
+sono i punti di «Paddle».
+
+**Le rotte**
+- **`GET /water-sport-spots?south=…&west=…&north=…&east=…`**: gli spot di
+  un riquadro della mappa, per `id`.
+  - Il riquadro è al massimo 5° per lato.
+  - `sport` (`sailing`, `windsurfing`, `kitesurfing`, `surfing`) li
+    filtra; circoli e porti escono sotto `sailing`.
+  - `limit` va da 1 a 1000, 1000 se manca; `more` è `true` quando il
+    riquadro ne ha altri.
+  - Il riquadro resta fuori dal registro degli accessi.
+- **`GET /water-sport-spots/{id}`**: uno spot e `outings_here`: le uscite
+  dei quattro sport di chi chiede partite entro 1500 m dallo spot, `null`
+  senza token. Si contano a ogni richiesta, solo le proprie.
+
+**La forma**
+- Ogni spot è: `id`, `kind` (`spot`, `club`, `marina`), `sports` (almeno
+  uno, nell'ordine vela, windsurf, kitesurf, surf), `lat`, `lon`, `name`,
+  `place` (da `addr:city` o `is_in`, o `null`), `osm_url`.
+- Il riquadro risponde `{"spots": [...], "more": false, "attribution": "©
+  OpenStreetMap contributors"}`; uno spot `{"spot": {...},
+  "outings_here": 4, "attribution": "…"}`. L'app mostra sempre
+  l'attribuzione.
+- Tipi in `packages/shared-types/src/waterSportSpots.ts`, fixture
+  `water-sport-spots.json` e `water-sport-spot.json`.
+
+**Gli errori**
+- **`422`:** un riquadro più largo di 5°, rovesciato, un valore mancante o
+  fuori dai limiti, uno `sport` che non c'è.
+- **`401`:** un token che non è una sessione.
+- **`404`:** un id che non c'è.
+
+**Da dove vengono**
+- Da estratti Geofabrik filtrati con osmium, con
+  `water_sport_spots_extract.py`; il giro sul server è un passo del
+  Coordinatore col sì dell'utente.
+
 ### Drawing search (TASK-344, ADR-0297)
 
 La ricerca dei disegni dalla lente del Feed: le stesse regole del feed su

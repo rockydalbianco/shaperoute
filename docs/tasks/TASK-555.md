@@ -2,7 +2,7 @@
 
 **Stato**: Done (2026-12-05) · A #1978, B #1984, C2+C3 #1985, D2 #1987,
 D3 #2004 in `main`; C1 chiusa senza codice; C4 passa alla 556; D1 ferma.
-Sul server col passo 41 (2026-12-06, `3b17c837`)
+Sul server col passo 41 (2026-12-05, `3b17c837`)
 **Fase**: 5 · **Branch**: parte 0 `docs/TASK-555-part-0` (senza PR, la
 raccoglie il lotto docs del Coordinatore); poi una PR per parte
 **Numero**: dal Coordinatore (fork 4), 2026-12-04; avvio dell'utente il
@@ -292,7 +292,7 @@ Parte 0 scritta il 2026-12-05.
 - **Chiusura** (2026-12-05): tutte le parti con codice sono in `main`.
   Restano, fuori da questo task:
   - **passo 41** FATTO (sì dell'utente, script del Coordinatore,
-    2026-12-06 08:16Z, server a `3b17c837`): 0104 applicata (`SHOW jit` =
+    2026-12-05 08:16Z, server a `3b17c837`): 0104 applicata (`SHOW jit` =
     off sulle connessioni nuove), `KEEP_ALIVE_S` 130 in esecuzione, senza
     chiave 401 anche su una strada che non esiste, con chiave 200, nessun
     Traceback. Resta la rilettura dei 502 delle POST dal journal di Caddy

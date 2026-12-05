@@ -633,8 +633,9 @@ fondo, mostrata; si vede anche prima della prima uscita e senza account
 it/de/fr/es. In `main` il 2026-12-05 (`7f20e324`). Foto dal simulatore
 (Torbole ICON-D2, Cagliari ICON-EU, posto senza vento) approvate
 dall'utente il 2026-12-05 alle 13:34Z («Sì, approvo»).
-**Resta**: l'OTA 38 (Coordinatore, col sì dell'utente), la prova sul
-telefono; lo step 45 di D1c.
+Step 45 (D1c sul server) fatto il 2026-12-05 alle 13:42Z; OTA 38 uscito
+alle 14:11Z da `51d0e7db`. Prova sul telefono fatta dall'utente il
+2026-12-05: «la scheda funziona». **D chiusa.**
 
 ## File toccati
 

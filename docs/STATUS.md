@@ -92,7 +92,7 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; 0, A, B1–B3, B2b, C in `main` (OTA 35 fino a C). D tutta in
   `main` (D1a/D1b sul server, step 43/44; D1c ICON-EU #2101 allo step 45;
-  D2 scheda «Wind» #2109, foto approvate, per l'OTA 38); poi E.
+  D2 scheda «Wind» #2109 nell'OTA 38, provata sul telefono); poi E.
   File: lista nel task file · `tasks/TASK-533.md`
 - **TASK-549 — Lo sci: mappa della stagione, giornate con numeri e foto,
   scheda della stazione, voto e après-ski** · ADR-0433; richiesta

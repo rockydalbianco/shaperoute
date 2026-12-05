@@ -4613,4 +4613,13 @@ export const IT: Table = {
   "Record your match": "Registra la partita",
   "Record your round": "Registra il giro",
   // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Piste e impianti",
+  "Skied@@pistes": "Già fatte",
+  "Not yet": "Non ancora",
+  "Map of the resort's pistes and lifts": "Mappa di piste e impianti della stazione",
+  "Season leaderboard": "Classifica della stagione",
+  "You and whom you follow, on published days.":
+    "Tu e chi segui, sulle giornate pubblicate.",
 };

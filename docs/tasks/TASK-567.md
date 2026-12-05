@@ -358,16 +358,26 @@ Coordinatore).
 | A tag e blocchi | #2076 | in main fc13759f, server step 44 |
 | B1 token dopo l'accesso | #2058 | in main a6814405, OTA 37 |
 | B2 token via con reset e collegamento | #2092 (bozza) | verde 898d9f61; il Coordinatore la arma non prima del 12-08, col sì dell'utente |
-| C1 `POST /me/push-token/forget` | #2078 | in main d29351c1; server allo step 45 |
+| C1 `POST /me/push-token/forget` | #2078 | in main d29351c1, server step 45 |
 | C2 login per email e IP | #2061 | in main 1ecc7989, server step 44 |
 | C3 codici di squadra | #2065 | in main 2044d198, server step 43 |
-| D l'app usa la rotta nuova | — | commit locale sopra main; PR dopo «C1 sul server» |
+| D l'app usa la rotta nuova | #2125 | in main 0686577e, OTA 39 |
 | E testo di «Blocca» con i tag | #2108 | in main 05803008, OTA 38 (sì dell'utente 12-05) |
-| F1 `DELETE /drawings/{id}/tags/me` | #2091 | in main 6a8e18fb; server allo step 45 |
-| F2 «Remove my tag» nell'app | — | commit locale sopra main; PR dopo «F1 sul server», il turno su `FeedPost.tsx` e le foto del simulatore |
+| F1 `DELETE /drawings/{id}/tags/me` | #2091 | in main 6a8e18fb, server step 45 |
+| F2 «Remove my tag» nell'app | #2130 | in main 99328b02, OTA 39 (foto del simulatore approvate dall'utente 12-05 14:06Z) |
 
 La pagina privacy del sito non ha una parte sui blocchi: lì non cambia
 niente (deciso dall'agente su delega dell'utente, 12-05).
+
+F2 come è stato fatto (deciso dall'agente su delega dell'utente): invece di
+`myTag` (`drawingId`, `onRemoved`) `ReportMenu` riceve `myTagIn` (l'id del
+disegno, o niente) e la funzione `taggedIn(drawing, me)` lo calcola nei tre
+chiamanti; dopo il tocco la riga sparisce dal foglio. L'app non mostra i
+taggati sui post degli altri, quindi sullo schermo non c'è un nome da
+togliere: si vedono solo il messaggio nell'isola e la riga che non c'è più.
+
+`docs/API.md` aggiornato il 12-05 su questo branch per A, C1, C2, C3, D,
+F1; B2 si aggiunge quando entra in main. Resta solo B2 (#2092).
 
 ## File toccati
 

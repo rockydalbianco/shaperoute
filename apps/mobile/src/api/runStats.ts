@@ -1,5 +1,8 @@
 import type {
   DrawingDetail,
+  FlightPartRequest,
+  FlightSide,
+  FlightSplit,
   SkiDescents,
   SkiPart,
   SkiPartRequest,
@@ -29,29 +32,16 @@ export type RunSplit = {
 export type ElevationPoint = { distance_m: number; altitude_m: number };
 
 /** A part of a flight on foot or in the air as the phone sends it (TASK-305
- * part R6a, packages/shared-types/src/flightParts.ts): its times on the
- * clock of the track's `time_ms`. */
-export type FlightPartSent = {
-  kind: "foot" | "air";
-  start_ms: number;
-  end_ms: number;
-  moving_s: number;
-  metres: number;
-  climb_m: number;
-  max_alt_m: number | null;
-};
+ * part R6a): its times on the clock of the track's `time_ms`. The contract's
+ * own type (packages/shared-types/src/flightParts.ts, TASK-575 B2). */
+export type FlightPartSent = FlightPartRequest;
 
 /** The parts of one kind added up, as the API gives them. */
-export type FlightSideStats = {
-  seconds: number;
-  metres: number;
-  climb_m: number;
-  max_alt_m: number | null;
-};
+export type FlightSideStats = FlightSide;
 
 /** A flight with parts on foot and in the air (`flight_split`): in the
  * figures of its post and in every list of posts. */
-export type FlightSplitStats = { foot: FlightSideStats; air: FlightSideStats };
+export type FlightSplitStats = FlightSplit;
 
 function isFlightSide(value: unknown): value is FlightSideStats {
   return (

@@ -19,6 +19,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import prettier from "prettier";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const mapPage = readFileSync(join(root, "src/map/mapPage.ts"), "utf8");
@@ -76,8 +78,7 @@ const comment = licence
   .join("\n")
   .replace(/\*\//g, "* /");
 
-const source = `/* eslint-disable */
-// Written by scripts/copy-maplibre.mjs (TASK-557 part F, ADR-0439): do not
+const source = `// Written by scripts/copy-maplibre.mjs (TASK-557 part F, ADR-0439): do not
 // edit. MapLibre GL JS ${version}, its script and its style, as the map pages
 // put them inline; their sha384 is checked against MAPLIBRE_JS_SRI and
 // MAPLIBRE_CSS_SRI in mapPage.ts, here and by mapLibreSource.test.ts.
@@ -91,7 +92,11 @@ export const MAPLIBRE_JS: string = ${JSON.stringify(js)};
 /** maplibre-gl.css ${version}. */
 export const MAPLIBRE_CSS: string = ${JSON.stringify(css)};
 `;
-writeFileSync(join(root, "src/map/mapLibreSource.ts"), source);
+// Written as the repository's Prettier writes it, so the format check
+// passes on the file as it comes out.
+const target = join(root, "src/map/mapLibreSource.ts");
+const options = (await prettier.resolveConfig(target)) ?? {};
+writeFileSync(target, await prettier.format(source, { ...options, filepath: target }));
 console.log(
   `src/map/mapLibreSource.ts: maplibre-gl ${version}, ${js.length + css.length} characters.`,
 );

@@ -694,6 +694,43 @@ battito (`apps/mobile/src/about/content/*.ts`, poi
     le match n'a que son temps.» Consentement : «la lecture de ta fréquence
     cardiaque et de ta distance depuis Apple Santé».
 
+**Esito della B6a** (2026-12-05): PR #2093, unita a 5f9efe82; la 0110 è
+sul server con lo step 45.
+
+**Esito della B6b-1** (2026-12-05): PR #2120, unita a 6017ee84. I dati
+della partita al chiuso nell'app, ancora senza schermate: lettore della
+distanza da Salute, partita in corso in un file dell'account (ADR-0446),
+coda di invio (prima la corsa, poi la partita), «Al chiuso» ricordato per
+sport. In `account/phoneOwners.ts` i due file dell'account (approvato dal
+Coordinatore).
+
+**Esito della B6b-2** (2026-12-05): PR #2142 «pronta» 6ae05123, 39 file:
+- l'interruttore «Al chiuso» nella scheda prima del fischio, con la nota;
+- con «Fatto» la partita all'aperto lascia il posto a quella al chiuso,
+  dallo stesso fischio; la corsa libera sotto si chiude
+  (`useIndoorHandover`);
+- la partita senza mappa né GPS, con lo stesso tabellone; alla fine i km
+  «(stima)» e il battito da Salute, oppure solo il tempo;
+- le righe in «Le mie attività», «Partite» e «Oggi»;
+- `indoor` in X-MuW-Reads dell'app;
+- la frase della privacy nelle 5 lingue e le pagine del sito rigenerate.
+Le foto dal simulatore (dati di esempio, `out/TASK-552-b6b2/`) sono
+piaciute all'utente: «Sì, così», 2026-12-05 15:52Z. Dalle foto: la
+casella del battito massimo dice «Max» (chiave che c'era già), perché
+«Frequenza cardiaca massima» veniva tagliata. File in più approvati dal
+Coordinatore: `App.tsx`, `MatchEnd.tsx` (tre export), `accounts.test.ts`,
+`test_reads.py`, `test_indoor_matches.py`, `fixtures/reads.json`,
+`shared-types/test/indoorMatch.test.ts`. Dopo il merge: il controllo App
+Privacy del Coordinatore, poi l'OTA e la copia della privacy sul sito, ognuno
+con il sì dell'utente. Il post di una partita al chiuso è una parte dopo.
+
+**Richieste nuove dell'utente** (2026-12-05, 15:51Z e dopo), fuori da
+questo task: dati di tutta la partita (marcatori, angoli, posizioni),
+squadre registrate con le loro rose, campionati e giocatori di tutto il
+mondo fino alla Seconda Categoria, poi la trasmissione delle partite; «stessa
+cosa per la pallavolo basket golf tennis». Chiesti al Coordinatore i
+numeri di cinque task nuovi, ognuno con una parte 0 solo documento.
+
 **Per il prossimo taglio nativo**:
 - il testo `NSHealthShareUsageDescription` con la distanza;
 - su Android, il plugin di Health Connect e il permesso di lettura della

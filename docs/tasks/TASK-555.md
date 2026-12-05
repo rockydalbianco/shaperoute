@@ -1,7 +1,7 @@
 # TASK-555 — Server: piccole migliorie sicure (JIT, tile dello sci, tracce, costo fisso)
 
 **Stato**: In corso · A PR #1978, B PR #1984, C2+C3 PR #1985, D2 PR #1987;
-C1 chiusa senza codice; C4 e D1 ferme; D3 rimandata
+C1 chiusa senza codice; C4 e D1 ferme; D3 correzione pronta in locale
 **Fase**: 5 · **Branch**: parte 0 `docs/TASK-555-part-0` (senza PR, la
 raccoglie il lotto docs del Coordinatore); poi una PR per parte
 **Numero**: dal Coordinatore (fork 4), 2026-12-04; avvio dell'utente il
@@ -204,6 +204,17 @@ suite intera in locale; pytest sempre con il limite duro).
   sia di un riavvio dell'API sia della connessione riusata; nello stesso
   periodo ci sono stati 2–3 deploy (passi 37–39). Il confronto tra l'ora dei
   6 e l'ora dei passi decide: se cadono tutti sui deploy, D3 si chiude.
+  Confronto (Coordinatore, 2026-12-05): i 3 GET `/route-jobs/…` delle
+  2026-11-28 04:25Z cadono sul passo 28 (riavvio); le 3 POST `/route-jobs`
+  con «EOF» (11-28 05:49Z, 12-03 10:19Z, 12-03 19:38Z) sono a 84, 96 e 131
+  minuti dal deploy più vicino: è la connessione riusata, e Caddy non
+  riprova le POST. **D3 diventa una correzione**, solo nel codice dell'API
+  (nessun cambio al Caddyfile): `KEEP_ALIVE_S = 130` in `__main__.py`,
+  `timeout_keep_alive` di uvicorn oltre i 2 minuti di Caddy, test nuovo
+  `tests/test_keep_alive.py` e `**_` nei cinque test che sostituiscono
+  `uvicorn.run`. Commit locale sul ramo `fix/TASK-555-d3-keep-alive`
+  (95 test verdi); push col sì del Coordinatore sulla lista, a coda scesa;
+  poi il passo 41 col sì dell'utente.
 - `uvicorn[standard]` (httptools, uvloop) **non** fa parte del task: è una
   dipendenza nuova, va chiesta a parte.
 - Se D0 mostra meno della soglia, D si chiude con la misura scritta qui.
@@ -233,7 +244,7 @@ Ordine proposto al Coordinatore: D2 con D3, poi D1 col numero dell'ADR.
 | C2 | `services/api/shaperoute_api/message_media.py`, `media_files.py`, i loro test |
 | C3 | `services/api/shaperoute_api/phone_zone_api.py`, il suo test |
 | C4 | `services/api/shaperoute_api/{avatars,groups,drawing_photos,message_media}.py` (solo se resta in questo task) |
-| D | `out/TASK-555/` (D0); `db.py` (D1, ferma); `access.py`, `phone_zone_places.py`, `tests/test_access.py`, `tests/test_phone_zone_places.py` (D2); `__main__.py` e i cinque test di `uvicorn.run` (D3, rimandata) |
+| D | `out/TASK-555/` (D0); `db.py` (D1, ferma); `access.py`, `phone_zone_places.py`, `tests/test_access.py`, `tests/test_phone_zone_places.py` (D2); `__main__.py`, `tests/test_keep_alive.py` (nuovo) e i cinque test di `uvicorn.run` (D3) |
 
 `STATUS.md`, `DECISIONS.md`, `INDEX.md`, `docs/API.md`, `docs/DATABASE.md`:
 solo nel lotto docs del Coordinatore. I test esatti di ogni parte vanno nella
@@ -266,7 +277,7 @@ Parte 0 scritta il 2026-12-05.
   `media_files.py`); **C4** ferma; **D0** misurato.
 - **D2** (2026-12-05): PR #1987, i due middleware come ASGI puri; un test
   tiene il middleware di prima parola per parola e prova stesse risposte e
-  stessi header su nove richieste. **D1** ferma, **D3** rimandata (sopra).
+  stessi header su nove richieste. **D1** ferma; **D3** correzione dei 502 (sopra).
 - Letture JIT, dettagli: nessuna riga «JIT:» nei piani (costi stimati tra 9
   e 19, contro una soglia di 100 000); il 3,07 → 0,28 ms di Q2 è la prima
   esecuzione a freddo, non il JIT.

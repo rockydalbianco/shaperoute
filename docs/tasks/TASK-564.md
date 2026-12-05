@@ -844,6 +844,36 @@ passare ai task aperti»; sì dell'utente alla scansione alle 12:12Z.
    confermata su `main` (`61a02eb9`) e la corregge in una PR piccola,
    **C1b** (salvataggio sicuro; lista dei file al Coordinatore): va in
    `main` prima dell'interruttore.
+
+   **Stato della C1b (2026-12-05)**: **PR #2103**, branch
+   `fix/TASK-564-c1b-recipes-safe-save`, otto file in
+   `m/nutrition/userRecipes/` approvati dal Coordinatore, tutto ancora
+   dietro `USER_RECIPES_ON` (`false`). Deciso dall'agente su delega
+   dell'utente, sulla strada dell'ADR-0446 (TASK-566):
+   - `myRecipesStore.ts` (le ricette scritte) e `savedRecipes.ts` (le
+     copie salvate delle ricette altrui: stesso difetto, trovato scrivendo
+     la C1b) leggono e scrivono con `ownedKept`: copia accanto al file e
+     un file per account (`nutrition-my-recipes.<id>.json`,
+     `nutrition-saved-recipes.<id>.json`);
+   - `useMyRecipes.ts` e `savedRecipes.ts` dimenticano quello che hanno
+     letto quando entra un altro account, o nessuno (`onOwnerChange`): le
+     pagine seguono chi è entrato;
+   - `publishedRecipes.ts` (cosa è su MuW) scrive con `keptDocument`:
+     resta un file del telefono, perché ogni riga ha già il suo account;
+   - `keepRecipePhoto` resta com'è: una foto ha un nome nuovo che la
+     ricetta elenca solo dopo, quindi una scrittura interrotta non perde
+     nulla;
+   - **il file unico di prima** passa al primo account che lo legge
+     (`ownedFile`, come corpo, sci e yoga), contatore compreso; le foto
+     non si spostano. Con nessuno entrato le ricette sono del telefono e
+     passano al primo che entra. A vista: chi esce dall'account vede «My
+     recipes» e le salvate vuote finché non rientra, e un secondo account
+     parte da zero (detto all'utente dal Coordinatore).
+
+   In locale: i test della cartella, di `storage` e di `account` verdi (23
+   suite, 228 test), `tsc`, ESLint e Prettier puliti sui file toccati.
+   **Resta**: l'unione di #2103; poi la C1c (punto 3), che dimentica anche
+   le copie salvate dell'account.
 2. **Prima dell'accensione — l'app deve saper leggere un post di
    ricetta**: la PR piccola `fix/TASK-564-recipe-post-reader`
    (`m/api/drawings.ts`, trovata dalla D2; stato nella sezione della D2)

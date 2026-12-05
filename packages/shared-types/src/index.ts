@@ -3517,6 +3517,7 @@ export interface ImagePenUpRouteRequest extends Omit<ImageRouteRequest, "pen_up"
 export * from "./gym.ts";
 export * from "./poolSwim.ts";
 export * from "./match.ts";
+export * from "./indoorMatch.ts";
 export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";

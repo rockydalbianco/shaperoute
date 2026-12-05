@@ -91,6 +91,7 @@ from shaperoute_api.images import (
     trace,
     with_placed,
 )
+from shaperoute_api.indoor_matches import install_indoor_matches
 from shaperoute_api.insights import Insights, route_fields
 from shaperoute_api.jobs import Job, JobEnd, Planner, RouteJobs
 from shaperoute_api.line_directions import (
@@ -437,6 +438,7 @@ def create_app(
     # The football and five-a-side matches, besides their runs (TASK-552
     # part B2); they need a token.
     install_matches(app)
+    install_indoor_matches(app)  # their runs indoors, without a track (B6a)
     # The nights of sleep a person publishes, on the profile and in the
     # post of an activity (TASK-467 B1); they need a token.
     install_sleep(app)

@@ -10,6 +10,7 @@ import type {
 
 import { type AccountOutcome, ask } from "./accounts";
 import { apiKey, keyHeaders } from "./apiUrl";
+import { isFiniteNumber } from "./guards";
 
 /**
  * The ski resorts of the world and their weather (TASK-406 part C,
@@ -27,9 +28,7 @@ export type ResortQuery = { name: string } | { near: LatLon };
  * around (places/photon.ts, TASK-254). Enough to sort the resorts. */
 const NEAR_DECIMALS = 2;
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const isNumberOrNull = (value: unknown) => value === null || isNumber(value);
+const isNumberOrNull = (value: unknown) => value === null || isFiniteNumber(value);
 const isTextOrNull = (value: unknown) => value === null || typeof value === "string";
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -46,17 +45,17 @@ export function isSkiResort(body: unknown): body is SkiResort {
     typeof name === "string" &&
     isTextOrNull(country) &&
     isTextOrNull(region) &&
-    isNumber(lat) &&
-    isNumber(lon) &&
+    isFiniteNumber(lat) &&
+    isFiniteNumber(lon) &&
     Array.isArray(bbox) &&
     bbox.length === 4 &&
-    bbox.every(isNumber) &&
-    isNumber(lifts) &&
+    bbox.every(isFiniteNumber) &&
+    isFiniteNumber(lifts) &&
     lifts >= 0 &&
-    isNumber(piste_km) &&
+    isFiniteNumber(piste_km) &&
     piste_km >= 0 &&
     isObject(byDifficulty) &&
-    Object.values(byDifficulty).every(isNumber) &&
+    Object.values(byDifficulty).every(isFiniteNumber) &&
     isNumberOrNull(body.min_elevation_m) &&
     isNumberOrNull(body.max_elevation_m) &&
     isTextOrNull(body.website) &&
@@ -93,8 +92,8 @@ function isWeatherDay(body: unknown): body is WeatherDay {
     isNumberOrNull(body.low_c) &&
     isNumberOrNull(body.high_c) &&
     isTextOrNull(body.symbol) &&
-    isNumber(body.precipitation_mm) &&
-    isNumber(body.fresh_snow_cm) &&
+    isFiniteNumber(body.precipitation_mm) &&
+    isFiniteNumber(body.fresh_snow_cm) &&
     body.fresh_snow_cm >= 0
   );
 }
@@ -106,7 +105,7 @@ function isAltitudeWeather(body: unknown): body is AltitudeWeather {
     isTextOrNull(body.updated_at) &&
     Array.isArray(body.hours) &&
     body.hours.every(isWeatherHour) &&
-    isNumber(body.fresh_snow_cm) &&
+    isFiniteNumber(body.fresh_snow_cm) &&
     body.fresh_snow_cm >= 0 &&
     // The 7 days since TASK-549 part B: missing from an API before it.
     (body.days === undefined ||

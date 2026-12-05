@@ -78,8 +78,8 @@ def ticks() -> Clock:
 
 
 @pytest.fixture
-def database(database_url: str) -> Database:
-    database = Database(database_url)
+def database(migrated_database_url: str) -> Database:
+    database = Database(migrated_database_url)
     database.migrate()
     return database
 

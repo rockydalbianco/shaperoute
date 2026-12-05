@@ -143,12 +143,15 @@ export function ClassForm({
     setProblem(classProblem(outcome));
   };
 
-  const day = at.toLocaleDateString(undefined, {
+  const day = at.toLocaleDateString(appLanguage(), {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
-  const time = at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  const time = at.toLocaleTimeString(appLanguage(), {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <View style={styles.page} testID="yoga-class-form">

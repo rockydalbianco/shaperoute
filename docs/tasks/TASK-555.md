@@ -1,13 +1,13 @@
 # TASK-555 — Server: piccole migliorie sicure (JIT, tile dello sci, tracce, costo fisso)
 
-**Stato**: In corso · parte 0 (piano, misure di partenza, lista dei file),
-nessun codice
+**Stato**: In corso · A in PR #1978, B in PR #1984, C2+C3 in attesa del
+sì su `media_files.py`, C1 chiusa senza codice, D0 misurato
 **Fase**: 5 · **Branch**: parte 0 `docs/TASK-555-part-0` (senza PR, la
 raccoglie il lotto docs del Coordinatore); poi una PR per parte
 **Numero**: dal Coordinatore (fork 4), 2026-12-04; avvio dell'utente il
 2026-12-05 («avvia la 555»)
-**Migrazione**: una sola, per la parte A (prossima libera oggi `0104`, da
-chiedere al Coordinatore)
+**Migrazione**: una sola, per la parte A: `0104_jit_off.sql`, assegnata dal
+Coordinatore il 2026-12-05
 **ADR**: nessuna per A, B, C (stesso risultato, nessuna scelta
 architetturale); una precisazione di ADR-0249 solo se la misura di D0 porta
 a D1 (prossima libera oggi ADR-0438, da chiedere quando D1 parte)
@@ -109,8 +109,8 @@ suite intera in locale; pytest sempre con il limite duro).
 ### B — S5: la stazione sciistica legge meno
 
 - `read_tile` con una piccola cache dei tile già letti, per (percorso,
-  `st_mtime_ns`, dimensione), al massimo N tile (N dalla misura della
-  dimensione dei tile sul server, solo letture: `ls -l` della cartella `ski`);
+  `st_mtime_ns`, dimensione), al massimo 8 tile (la dimensione dei tile sul
+  server, se serve, la legge il Coordinatore: `ls -l` della cartella `ski`);
   un tile riscritto ha un altro `mtime` e si rilegge.
 - `my_days_at` e le query dello sci leggono
   `jsonb_build_object('ski_parts', rs.stats -> 'ski_parts') AS stats`
@@ -129,31 +129,39 @@ suite intera in locale; pytest sempre con il limite duro).
 
 ### C — S6: varie, quattro PR piccole
 
-- **C1 — tracce delle corse a 7 decimali**: solo la colonna `track` (e
-  `track_preview`) di `activities.py` e la traccia del link pubblico
-  (`post_links.py`, pagina web). **Non** `route` delle corse, **non**
-  `drawings.py`, `messages.py`, `drawing_retrack.py`: da lì l'app può fare
-  `favoriteKey` (vedi sopra). Prima del codice, una grep nell'app su chi legge
-  `track` delle attività dal server, scritta nella PR. Test: stessa forma,
-  coordinate a ≤ 7 decimali. File: `activities.py`, `post_links.py` e i loro
-  test. `activities.py` è citato da 531/533/544: via del Coordinatore.
-- **C2 — video in un file temporaneo**: `_body` scrive i pezzi in un file
-  temporaneo nella cartella media mentre arrivano (stesso limite, stesso 422),
-  il file va a `media.upload` e si cancella sempre. Test: limite rispettato,
-  file temporaneo tolto anche con errore. File: `message_media.py`, il suo
-  test.
+- **C1 — chiusa senza codice (2026-12-05)**: è già fatta. Dalla TASK-501
+  (O11, `answer_lines.py`) l'API riscrive le tracce a 6 decimali prima di
+  risponderle (`short_line`, in `activities.py`, `post_links.py`,
+  `drawings.py`, `favorites.py`, `group_runs.py`); il 15 di `ST_AsGeoJSON`
+  vale solo tra PostgreSQL e l'API. Scendere a 7 lì romperebbe `short()`,
+  che sceglie il sesto decimale guardando il valore intero per restare nella
+  cella a 5 decimali di `line_key`/`favoriteKey`: arrotondato prima, circa 3
+  valori su mille cambiano cella (misura sopra). La lettura del 12-04 non
+  aveva visto `answer_lines.py`.
+- **C2 — una sola copia del video in memoria**: il picco non era solo in
+  `_body` (lista di pezzi + `join`), ma in `media_files.without_metadata`,
+  che copiava il file due volte (`bytearray(data)` e `bytes(out)`): fino a
+  ~120 MB per un video da 40 MB. Ora `_body` riempie un `bytearray` (stesso
+  limite, stesso 422) e `blank_metadata` azzera i metadati sul posto:
+  ~40 MB, file scritto uguale byte per byte. File: `message_media.py`,
+  `media_files.py` (chiesto al Coordinatore il 2026-12-05) e i loro test.
+  Nella stessa PR di C3.
 - **C3 — indice delle zone**: lato API un indice in memoria dei file zona per
   rete, rifatto quando cambia l'`mtime` della cartella (le zone si
   ricostruiscono a parte e si spostano dentro: lo spostamento cambia
   l'`mtime`). `network.py` del motore non si tocca. Test: stessa lista di
-  `covering_zones`; zona aggiunta → vista. File: `phone_zone_api.py`, il suo
-  test.
+  `covering_zones`; zona aggiunta → vista; rilettura almeno ogni 60 s, se due
+  cambi cadono nello stesso scatto dell'orologio della cartella. Serve solo
+  alle zone «larghe» (`margin_m` oltre il normale, TASK-214 parte E): la zona
+  normale passa da `covering_path` del motore, che non si tocca. File:
+  `phone_zone_api.py`, il suo test.
 - **C4 — `Cache-Control` lungo sulle immagini a indirizzo versionato**:
   **solo se** una verifica mostra che la cache immagini dell'app (expo-image)
   tiene conto di `Cache-Control`; altrimenti si chiude senza codice. Tocca
   `avatars.py`, `groups.py`, `drawing_photos.py`, che la TASK-556 cambierà:
   propongo di passarla alla 556 o di farla dopo di lei (la decide il
   Coordinatore). I media dei messaggi solo se il loro id non torna mai.
+  **Ferma** (Coordinatore, 2026-12-05): si decide con la parte 0 della 556.
 - Passo sul server per ogni PR unita, col sì dell'utente (anche raccolte in
   un solo deploy).
 
@@ -175,6 +183,20 @@ suite intera in locale; pytest sempre con il limite duro).
   dipendenza nuova, va chiesta a parte.
 - Se D0 mostra meno della soglia, D si chiude con la misura scritta qui.
 
+**D0, misurato il 2026-12-05** (Mac, `out/TASK-555/misura_d0.py` e `.txt`):
+
+| Cosa | Oggi | Cambiato |
+|---|---|---|
+| GET piccola via ASGI, due `@app.middleware("http")` | 614 µs (+447 µs su nessun middleware) | due middleware ASGI puri: 152 µs (−15 µs) |
+| `connect()` + `SELECT 1` del pool | 4,9 giri | senza check 3,6; senza `DISCARD ALL` 3,7; senza tutti e due 2,1 |
+
+Un giro sul Mac costa 508 µs (porta di colima); sul server, con API e
+database nella stessa rete docker, molto meno: stimo 0,15–0,3 ms risparmiati
+a `connect()`, due a richiesta autenticata. D2 da solo supera la soglia e non
+tocca ADR-0249; D1 la supera di poco e la rivede. Il pool ha già
+`prepare_threshold=None` per via di `DISCARD ALL`: D1 deve tenerne conto.
+Ordine proposto al Coordinatore: D2 con D3, poi D1 col numero dell'ADR.
+
 ## File toccati
 
 | Parte | File |
@@ -182,8 +204,8 @@ suite intera in locale; pytest sempre con il limite duro).
 | 0 | `docs/tasks/TASK-555.md` (nuovo) |
 | A | `services/api/migrations/0104_jit_off.sql` (nuovo), `services/api/tests/test_jit_off.py` (nuovo) |
 | B | `services/api/shaperoute_api/{ski_extract,ski_resort_lines,ski_resort_mine,ski_season,ski_season_days,ski_resort_board}.py`, i loro test, `services/api/tests/test_ski_tile_cache.py` (nuovo) |
-| C1 | `services/api/shaperoute_api/activities.py`, `post_links.py`, i loro test |
-| C2 | `services/api/shaperoute_api/message_media.py`, il suo test |
+| C1 | — (chiusa senza codice) |
+| C2 | `services/api/shaperoute_api/message_media.py`, `media_files.py`, i loro test |
 | C3 | `services/api/shaperoute_api/phone_zone_api.py`, il suo test |
 | C4 | `services/api/shaperoute_api/{avatars,groups,drawing_photos,message_media}.py` (solo se resta in questo task) |
 | D | `out/TASK-555/` (D0); `services/api/shaperoute_api/db.py` (D1), `access.py`, `phone_zone_places.py` (D2), `__main__.py` (D3), i loro test |
@@ -197,7 +219,7 @@ lista mandata al Coordinatore prima del codice.
 - [ ] Ogni parte ha test deterministici; CI verde; pytest in locale solo sui
       file toccati, col limite duro.
 - [ ] Risposte identiche prima e dopo (B, C2, C3, D), provate da un test;
-      C1 cambia solo i decimali delle tracce delle corse.
+      C1 chiusa senza codice.
 - [ ] Nessun file dell'app, nessuna dipendenza nuova, nessun cambio del
       contratto (`shared-types` invariato).
 - [ ] Misure scritte qui (A dalle letture sul server, B dimensione dei tile,
@@ -207,3 +229,13 @@ lista mandata al Coordinatore prima del codice.
 ## Esito
 
 Parte 0 scritta il 2026-12-05.
+
+- **A** (2026-12-05): PR #1978. Letture sul server (Coordinatore,
+  `out/TASK-555/letture-jit.txt`): `runs` ha 15 righe, nessuna query si
+  avvicina a `jit_above_cost`: oggi nessun guadagno, è una protezione per
+  quando le tabelle crescono. Il `search_path` già impostato sul database
+  resta.
+- **B** (2026-12-05): PR #1984, cache di 8 tile e `PARTS_COLUMN`; 80 test
+  dello sci verdi in locale. Anche qui il guadagno cresce con i dati.
+- **C1** chiusa senza codice; **C2+C3** commit locale, PR dopo il sì su
+  `media_files.py`; **C4** ferma; **D0** misurato.

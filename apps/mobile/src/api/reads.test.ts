@@ -22,6 +22,7 @@ test("this app says every activity it can save, and only values the API knows", 
     "pool",
     "photos",
     "plans",
+    "routines",
   ]);
   for (const kind of READS) {
     expect(fixture.kinds).toContain(kind);
@@ -39,6 +40,10 @@ test("a post of photos only is said, now that the app shows one (TASK-312 C2)", 
 
 test("a gym plan posted is said, now that the Feed shows one (TASK-485 B)", () => {
   expect(READS).toContain("plans");
+});
+
+test("a stretching routine posted is said, now that the Feed shows one (TASK-466 EB)", () => {
+  expect(READS).toContain("routines");
 });
 
 test("the post of a night is said, now that the sleep is on (TASK-467 C)", () => {

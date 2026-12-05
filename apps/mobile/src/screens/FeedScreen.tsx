@@ -30,6 +30,7 @@ import { FeedContest } from "../contest/FeedContest";
 import { useContest } from "../contest/useContest";
 import { AddToFeed } from "../feed/AddToFeed";
 import { onPlanPostsSent, usePlanPostOutbox } from "../feed/PlanPostFlow";
+import { useRoutinePostsInFeed } from "../feed/RoutinePostFlow";
 import { FeedMapShooter } from "../feed/FeedMaps";
 import {
   FeedRow,
@@ -206,6 +207,8 @@ export function FeedScreen({
       }),
     [refreshAll, refreshFollowing],
   );
+  // The stretching routines posted (TASK-466 part EB), the same way.
+  useRoutinePostsInFeed(refreshAll, refreshFollowing);
   // Without an account there is no «Following»; the choice waits for the next one.
   const tab: FeedTab =
     (chosen === "following" && !withFollowing) || (chosen === "style" && !withStyle)

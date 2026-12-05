@@ -805,6 +805,7 @@ export const FR: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Parcours {label}, {distance}, ressemble à la forme à {likeness}",
+  "Similarity {percent}%": "Similarité {percent}%",
   "The outline traced from the picture": "Le contour tracé d'après la photo",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -2237,7 +2238,7 @@ export const FR: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Ceci n'est pas un avis médical. Si vous avez mal au dos, consultez un médecin.",
   "{count} sessions · {minutes} min": "{count} séances · {minutes} min",
-  "1 session · {minutes} min": "1 séance · {minutes} min",
+  "{count} session · {minutes} min": "{count} séance · {minutes} min",
   "After your activity today": "Après votre activité du jour",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)

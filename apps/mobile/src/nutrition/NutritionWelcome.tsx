@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { readNumber } from "../body/bodyUnits";
 import { gymStyles } from "../gym/gymStyles";
 import { t, tLater } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { ringShares } from "./dayRings";
@@ -189,7 +190,7 @@ export function NutritionWelcome({ onDone, now }: Props) {
           keyboardType="number-pad"
           maxLength={String(TARGET_KCAL.max).length}
           placeholderTextColor={color.textFaint}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           returnKeyType="done"
           accessibilityLabel={t("kcal a day")}
           testID="welcome-target"

@@ -4602,6 +4602,7 @@ export const ES: Table = {
   "Day {day}": "Día {day}",
   "Course done": "Curso terminado",
   "Start again": "Empezar de nuevo",
+  "Your course": "Tu curso",
   // end of TASK-531 part C
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
@@ -4627,4 +4628,13 @@ export const ES: Table = {
   "Record your match": "Registra tu partido",
   "Record your round": "Registra tu recorrido",
   // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Pistas y remontes",
+  "Skied@@pistes": "Ya esquiadas",
+  "Not yet": "Todavía no",
+  "Map of the resort's pistes and lifts": "Mapa de pistas y remontes de la estación",
+  "Season leaderboard": "Clasificación de la temporada",
+  "You and whom you follow, on published days.":
+    "Tú y quienes sigues, en los días publicados.",
 };

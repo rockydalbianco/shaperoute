@@ -137,3 +137,16 @@ test("who is not in the group reads nothing", async () => {
   ).toBeOnTheScreen();
   expect(screen.queryByLabelText("Message")).toBeNull();
 });
+
+test("the group's sign is its sport, the plain one from an API of before (TASK-540)", async () => {
+  const withSport = {
+    ...chatMessage,
+    group: { ...chatMessage.group, sports: ["hiking"] },
+  };
+  const { fetchFn } = fakeApi({ [PAGE]: { status: 200, body: withSport } });
+  await shown(fetchFn);
+  expect(await screen.findByText(bobs.text)).toBeOnTheScreen();
+  expect(
+    screen.getAllByTestId("sport-icon-hiking", { includeHiddenElements: true }).length,
+  ).toBeGreaterThan(0);
+});

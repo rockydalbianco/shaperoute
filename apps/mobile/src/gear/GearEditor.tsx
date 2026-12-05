@@ -46,6 +46,7 @@ import { runActivityOf, SPORTS } from "../settings/sport";
 import { IconChip } from "../sportSigns/IconChip";
 import { sportIconOf } from "../sportSigns/sportIcons";
 import { SPORT_PROFILES } from "../sports";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -536,7 +537,7 @@ function Input({ style, ...input }: TextInputProps) {
     <TextInput
       style={[styles.input, style]}
       placeholderTextColor={color.textFaint}
-      keyboardAppearance="dark"
+      keyboardAppearance={keyboardTone}
       {...input}
     />
   );

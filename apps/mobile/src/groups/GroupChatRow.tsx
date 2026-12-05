@@ -128,7 +128,10 @@ export function GroupChatRow({ chat }: { chat: GroupChat }) {
       accessibilityLabel={when === "" ? words : `${words}, ${when}`}
       testID="group-chat-row"
     >
-      <GroupPicture group={{ ...group, sports: [] }} size={PHOTO_SIDE} />
+      <GroupPicture
+        group={{ ...group, sports: group.sports ?? [] }}
+        size={PHOTO_SIDE}
+      />
       <View style={styles.words}>
         <Text style={styles.name} numberOfLines={1}>
           {group.name}

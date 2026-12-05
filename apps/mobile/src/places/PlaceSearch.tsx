@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -169,7 +170,7 @@ export function PlaceSearch({
           style={styles.input}
           placeholder={placeholder ? t(placeholder) : t("City or street")}
           placeholderTextColor={color.textFaint}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           value={query}
           onChangeText={onText}
           onSubmitEditing={submit}

@@ -4,6 +4,7 @@ import type {
   LatLon,
   LetterStyle,
   PenUpShape,
+  RunActivity,
   Shape,
   Stretch,
   Walk,
@@ -390,6 +391,9 @@ type FreeFinished = {
   lifts: Lifts | null;
   /** The numbers of its descents and lifts on the map (TASK-429 part B). */
   liftLabels: SkiLabel[];
+  /** The sport a workout of the watch came with, over «Settings» at its end
+   * (TASK-533 part F); absent for a run of the phone. */
+  sport?: RunActivity;
 };
 
 function freeFinishedRun(run: FreeRun, resumable: boolean): FreeFinished {
@@ -1137,7 +1141,10 @@ function MuW() {
       setFinished(finishedRun(watch.run, false));
       setScreen("finish");
     } else {
-      setFreeFinished(freeFinishedRun(watch.run, false));
+      setFreeFinished({
+        ...freeFinishedRun(watch.run, false),
+        sport: (watch.run.activity ?? "running") as RunActivity,
+      });
       setScreen("runFinish");
     }
   });
@@ -1721,7 +1728,7 @@ function MuW() {
           ) : finishing ? (
             <FinishBanner />
           ) : freeFinishing ? (
-            <FreeFinishBanner />
+            <FreeFinishBanner sport={freeFinished.sport} />
           ) : running ? (
             <LiveFreeRunBanner />
           ) : navigating ? (
@@ -1896,6 +1903,7 @@ function MuW() {
         ) : freeFinishing ? (
           <FreeFinishCard
             run={freeFinished.run}
+            sport={freeFinished.sport}
             onResume={
               freeFinished.resumable
                 ? () => {
@@ -2073,7 +2081,12 @@ function MuW() {
         {/* Under the card of a run that ended: «Save» or «Discard», with an
             account (TASK-172). */}
         {(finishing || freeFinishing) && (
-          <RunEnd onSave={onSaveRun} onDiscard={onDiscardRun} saveRef={endSave} />
+          <RunEnd
+            onSave={onSaveRun}
+            onDiscard={onDiscardRun}
+            saveRef={endSave}
+            sport={freeFinishing ? freeFinished.sport : undefined}
+          />
         )}
         {/* The stretching, over the whole screen, until done or skipped
             (TASK-285 part B). */}

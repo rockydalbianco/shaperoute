@@ -8,11 +8,9 @@ import {
   waterTileValue,
 } from "./waterOutings";
 
-// What «Today» of the four sports on the water shows (TASK-533 part C): this
-// month and the bests, from the outings of the last year.
+// What «Today» of the four sports on the water shows (TASK-533 part C): the
+// bests and the tiles of the last outing, from the outings of the last year.
 
-/** Fri 4 Dec 2026. */
-const TODAY = new Date(2026, 11, 4);
 const out = (id: string, day: Date, fields = {}) =>
   outingOn(id, day, { climb_m: null, top_m: null, ...fields });
 

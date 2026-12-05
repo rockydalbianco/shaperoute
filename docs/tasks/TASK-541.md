@@ -1,7 +1,8 @@
 # TASK-541 — Accessibilità (gruppo H della scansione del 2026-12-03)
 
-**Stato**: In corso · parte 0 scritta il 2026-12-05; aspetta il via del
-Coordinatore (fork 4) sulla lista dei file e le scelte dell'utente sui testi
+**Stato**: In corso · parte 0 chiusa il 2026-12-05: lista approvata dal
+Coordinatore (D1 sì, D2 sì, D3 sì), testi 1–4 approvati dall'utente; parte A
+nella PR #2021; restano le scelte S1 e S2
 **Fase**: 5 · **Filone**: piccola corsia, solo app (OTA)
 **Branch**: parte 0 `docs/TASK-541-part-0` (senza PR, la raccoglie fork 4);
 poi una PR per parte (A, B)
@@ -87,6 +88,10 @@ scelta: `accessibilityRole="button"`, senza stato.
    tocco resta «togli».
 
 ## Testi nuovi (scelta dell'utente)
+
+**Approvati** il 2026-12-05 così come proposti (inglese e italiano):
+l'utente ha risposto «Sì, approvate» a Pompo (`local_bc1a9101`), che lo ha
+riferito a questa sessione.
 
 Solo etichette lette da VoiceOver/TalkBack, mai a vista. In inglese nel
 codice, con le traduzioni in `i18n/{it,de,es,fr}.ts`.
@@ -189,3 +194,12 @@ stili: sono di TASK-561. Nessun test delle immagini, nessun server.
 - 2026-12-05: parte 0. Controllo su `main` `3b17c837`; nessuna PR né
   sessione su 541 prima di questa. Lista dei file, testi 1–4, scelte S1–S2
   e domande D1–D3 mandate al Coordinatore (fork 4). Nessun codice.
+- 2026-12-05: fork 4 risponde D1 sì (4 radio + test-guardia nella A), D2
+  via libera su `nutrition/` per la B, D3 sì (541 prima delle fette 561 su
+  gym/nutrition/gruppi/share); la 560 parte su `RunnerStep`, `RunDayEditor`,
+  `GymPlanWizard` dopo la A. Parte A: PR #2021 (`8ba9133d`); `GymRadios.test`
+  non serve (lo copre `a11y/radioChecked.test.ts`); 3 test fuori lista
+  (`GymPlans.test`, `ExploredCard.test`, `__tests__/AppExploreChoices.test`,
+  solo `toBeSelected` → `toBeChecked`) chiesti a fork 4.
+- 2026-12-05: testi 1–4 approvati dall'utente («Sì, approvate», riferito da
+  Pompo). Restano S1 e S2.

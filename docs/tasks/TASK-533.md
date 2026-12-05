@@ -413,7 +413,8 @@ Scelta dell'utente sui numeri al polso: «Velocità, onde live».
   - Salute la scrive l'orologio, il telefono non la riscrive;
   - «Discard» non cancella una corsa del telefono rimasta da salvare
     (`watch/watchRunEnd.ts`, `activities/RunEndWatch.test.tsx`).
-- **F2 — #2111** (Swift, parte con la prossima build nativa):
+- **F2 — #2111, in `main` 37d5e573** (Swift; entra nella build iOS 1.2.2,
+  non nell'OTA 38, che esce da 51d0e7db):
   - WatchCore: `TopSpeed.swift` (`TopSpeedScan`, `WaterLive`),
     `SurfWaves.swift` (`SurfScan`) e `Fixtures/water.json`. Sono 9 tracce
     finte; `src/water/waterParity.test.ts` le scrive
@@ -429,8 +430,8 @@ Scelta dell'utente sui numeri al polso: «Velocità, onde live».
     - la velocità massima tenuta 10 s, 3 s nel surf, come `waterNumbers`.
   - Telefono: i quattro escono da `NOT_ON_WATCH`. `WATER_ON_WATCH = false`
     (`src/watch/waterOnWatch.ts`): finché è spento, il telefono non sveglia
-    l'orologio per loro. Con l'OTA 38 sull'orologio di oggi non cambia
-    nulla (`waterOnWatch.test.ts`).
+    l'orologio per loro. Anche con il JS della #2111 sull'orologio di oggi
+    non cambia nulla (`waterOnWatch.test.ts`).
   - Wear OS legge lo stesso `sports.json`, quindi alla sua prima build offre
     anche i quattro, mappati in `Exercises.kt`: vela → `SAILING`; windsurf,
     kite e surf → `SURFING`, come Health Connect e l'iPhone.

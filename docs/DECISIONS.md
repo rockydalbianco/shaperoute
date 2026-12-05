@@ -683,7 +683,7 @@ lasciando le righe d'indice.
 ## ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch
 
 **Stato**: Proposta · 2026-12-05 · TASK-533 parte F (F1 #2094, F1b #2100,
-F2 #2111). I numeri al polso sono una scelta dell'utente («Velocità, onde
+F2 #2111 in `main` 37d5e573). I numeri al polso sono una scelta dell'utente («Velocità, onde
 live»). Il resto è **deciso dall'agente su delega dell'utente**; la lista
 dei file l'ha data il Coordinatore. Diventa «Attiva» quando
 `WATER_ON_WATCH` si accende con la build nativa.

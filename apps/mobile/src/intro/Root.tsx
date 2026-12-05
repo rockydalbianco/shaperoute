@@ -8,7 +8,7 @@ import { IslandLayer } from "../ui/IslandLayer";
 import { Tour } from "../tour/Tour";
 import { useTour } from "../tour/useTour";
 import { AppBoundary } from "./AppBoundary";
-import { markFirstPage } from "./firstPage";
+import { introStarts, markFirstPage } from "./firstPage";
 import { markWholeIntroSeen, wholeIntroSeen } from "./introSeen";
 import { LaunchIntro } from "./LaunchIntro";
 import { SavedLogoLayer } from "./SavedLogo";
@@ -29,7 +29,12 @@ import { SavedLogoLayer } from "./SavedLogo";
  * of the app, the short one every other time (TASK-505, introSeen.ts).
  */
 export function Root() {
-  const [intro, setIntro] = useState(true);
+  const [intro, setIntro] = useState(() => {
+    // Before the app draws: the map behind another page waits for the end
+    // of the animation (TASK-536).
+    introStarts();
+    return true;
+  });
   // Which of the two this opening shows: read once, before the first frame.
   const [short] = useState(() => wholeIntroSeen());
   const tour = useTour();

@@ -18,6 +18,7 @@ import {
   View,
 } from "react-native";
 
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -324,7 +325,7 @@ export function RouteChoice({
             maxLength={MAX_WORD_FIELD_LENGTH}
             placeholder={t("Write a word, e.g. CIAO")}
             placeholderTextColor={color.textMuted}
-            keyboardAppearance="dark"
+            keyboardAppearance={keyboardTone}
             autoCapitalize="characters"
             autoCorrect={false}
             spellCheck={false}

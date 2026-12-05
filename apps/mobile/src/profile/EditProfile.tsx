@@ -11,6 +11,7 @@ import {
 
 import type { Account } from "../account/useAccount";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -133,7 +134,7 @@ function Field({ label, ref, style, ...input }: FieldProps) {
         ref={ref}
         style={style ?? styles.input}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         autoCapitalize="none"
         autoCorrect={false}
         accessibilityLabel={label.toLowerCase()}

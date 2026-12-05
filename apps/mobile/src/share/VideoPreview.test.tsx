@@ -107,6 +107,32 @@ describe("VideoPreview (TASK-408 C2c)", () => {
     expect(calls()).toContain("window.muwVideo.resume(); true;");
   });
 
+  it("holds the picture while the video is made, and goes on after (TASK-538)", async () => {
+    const view = await render(
+      <VideoPreview edit={{ ...FIRST_EDIT, style: "2d" }} sceneOf={sceneOf} held />,
+    );
+    await page({ type: "ready", codec: "avc1.42e028" });
+    // Played and held at once: the picture of its first second.
+    const first = calls().filter((call) => !call.includes("prepare"));
+    expect(first[first.length - 2].startsWith("window.muwVideo.play({")).toBe(true);
+    expect(first[first.length - 1]).toBe("window.muwVideo.pause(); true;");
+    await view.rerender(
+      <VideoPreview edit={{ ...FIRST_EDIT, style: "2d" }} sceneOf={sceneOf} />,
+    );
+    expect(calls()[calls().length - 1]).toBe("window.muwVideo.resume(); true;");
+  });
+
+  it("stays held after the video when a tap held it before", async () => {
+    const edit = { ...FIRST_EDIT, style: "2d" as const };
+    const view = await render(<VideoPreview edit={edit} sceneOf={sceneOf} />);
+    await page({ type: "ready", codec: "avc1.42e028" });
+    await fireEvent.press(screen.getByRole("button", { name: "Video preview" }));
+    const told = calls().length;
+    await view.rerender(<VideoPreview edit={edit} sceneOf={sceneOf} held />);
+    await view.rerender(<VideoPreview edit={edit} sceneOf={sceneOf} />);
+    expect(calls()).toHaveLength(told);
+  });
+
   it("takes a choice half a second after it is made, on the same page", async () => {
     const { rerender } = await render(
       <VideoPreview edit={FIRST_EDIT} sceneOf={sceneOf} />,

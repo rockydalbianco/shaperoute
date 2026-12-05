@@ -1,0 +1,175 @@
+# TASK-574 — Privacy: la copia dei dati promessa
+
+**Stato**: In corso · parte 0 (sola lettura) · 2026-12-05
+**Fase**: 5 · **Branch**: `docs/TASK-574-part-0` (parte 0), poi un branch per parte
+
+## Obiettivo
+
+La privacy promette «chiederci una copia dei tuoi dati» e oggi non c'è modo
+di darla. Alla fine, chi usa MuW scarica da solo la copia dei suoi dati
+dalle Impostazioni, e chi aveva prenotato una lezione di yoga sa che è
+annullata quando l'insegnante cancella l'account.
+
+Viene dalla scansione del 2026-12-05 pomeriggio, gruppo 4
+(`out/scan-2026-12-05/PROPOSTE.md`, rapporto intero in
+`out/scan-2026-12-05/lettura/server.md`, punto 3). Numero dal Coordinatore
+(fork 4).
+
+## Scelte dell'utente già date (2026-12-05, 12:29Z)
+
+1. Copia dei dati: **«Pulsante nell'app»** — «Scarica i miei dati» nelle
+   Impostazioni, archivio preparato in coda sul server.
+2. Insegnante di yoga che cancella l'account: **«Sì, avvisali»** — chi ha
+   prenotato riceve l'avviso di lezione annullata, come per le uscite di
+   gruppo.
+
+## Cosa c'è oggi (letto su `origin/main` `5311afad`)
+
+- **Cancellazione**: `DELETE /me` (`accounts.py:551`) chiama gli
+  `app.state.before_account_delete` (gruppi, squadre, uscite di gruppo,
+  Strava, accesso con Apple/Google) e poi `DELETE FROM users`: il resto va
+  con `ON DELETE CASCADE`.
+- **Dove stanno i dati di un utente**: 80 tabelle nelle migrazioni; 53 hanno
+  una colonna verso `users`, 18 ci arrivano passando da corse, disegni,
+  attrezzatura, gruppi o condivisioni live (`activity_gear`, `drawing_photos`,
+  `gym_sets`, `pool_swims`, `run_stats`, `stretch_sessions`, …). Le foto sono
+  `bytea` in `profile_photos`, `drawing_photos` (con `thumb`), `gear_photos`,
+  `group_photos`; foto e video dei messaggi sono file su disco
+  (`media_files.py`, `data/media/messages`). La traccia di una corsa è
+  `geometry(LineStringM)` in `runs.track`.
+- **Nessuna esportazione**: nessuna rotta, nessuno script. TASK-184 aveva
+  scelto «scrivici» invece del download (`docs/tasks/TASK-184.md:247`);
+  la scelta 1 qui la cambia.
+- **Yoga**: `yoga_classes.py` non manda nessuna notifica, nemmeno quando
+  l'insegnante annulla una lezione (`DELETE /yoga-classes/{id}`): chi ha
+  prenotato vede «annullata» solo aprendo l'app. Con l'account cancellato,
+  le righe spariscono e la lezione non si vede più. Le uscite di gruppo
+  invece avvisano (`group_runs.py:1252`, tipo `group_run_cancelled`).
+- **Privacy nell'app**: `apps/mobile/src/about/content/{en,it,…}.ts`
+  (riga «chiederci una copia dei tuoi dati»); **sul sito**:
+  `site/privacy/index.html:52` e `it/` (passo del Coordinatore).
+- **Lavori in coda sul server**: i job dei percorsi vivono in memoria
+  (`jobs.py`, persi al riavvio); i file su disco hanno già la loro cartella e
+  pulizia oraria (`media_files.py`, `message_media.py`).
+
+## Proposta, per parti
+
+### A — Server: la copia dei dati (S, taglia M)
+
+- Una riga per richiesta: tabella nuova `data_copies` (migrazione **0111**,
+  da confermare dal Coordinatore): utente, chiesta il, pronta il, scade il,
+  byte. Una richiesta sopravvive al riavvio: alla partenza il lavoratore
+  riprende quelle non pronte.
+- `data_copy.py` (file nuovo): un solo thread, una copia per volta. Trova le
+  tabelle dal catalogo (`pg_constraint`): tutte quelle con una colonna verso
+  `users`, più quelle a un passo da `runs`, `drawings`, `gear`, `groups`,
+  `live_shares`, `gym_sessions`. Così una tabella nuova entra da sola.
+  Scrive uno ZIP su disco (`data/media/copies/`, scritto intero o niente):
+  - un JSON per tabella, letto a blocchi (memoria bassa: il server ha ~666 MB
+    liberi);
+  - le foto come file JPEG (profilo, disegni, attrezzatura, gruppi che si
+    amministrano, messaggi inviati);
+  - un GPX per corsa;
+  - un `LEGGIMI.txt` con cosa c'è e cosa no.
+- **Mai nella copia**: password, sessioni, token delle notifiche, chiavi di
+  Strava e degli accessi Apple/Google (`password_hash`, `token_hash`,
+  `push_tokens.token`, `strava_accounts` token, `user_identities.subject`).
+- **Test che protegge la promessa**: fallisce se una tabella con una colonna
+  verso `users` non è né nella copia né nell'elenco «tolte apposta», con il
+  motivo.
+- Rotte, tutte con l'account:
+  - `POST /me/data-copy`: 202, mette in coda. Una al giorno per account
+    (429 dopo).
+  - `GET /me/data-copy`: lo stato (`none` · `preparing` · `ready` con byte e
+    scadenza).
+  - `GET /me/data-copy/file`: lo ZIP.
+- Pronta: notifica `data_copy_ready` (tipo nuovo in `push.py`). Il file resta
+  7 giorni, poi lo toglie la pulizia oraria; con l'account cancellato va via
+  la riga e il file.
+
+### B — Server: lezione di yoga annullata (S, taglia S)
+
+- `before_account_delete` in `yoga_classes.py`, come `group_runs.py:1252`:
+  chi ha prenotato una lezione futura dell'insegnante riceve la notifica
+  `yoga_class_cancelled` prima che le righe vadano via. Non blocca mai la
+  cancellazione.
+- Domanda per l'utente (sotto): la stessa notifica anche quando l'insegnante
+  annulla una sola lezione.
+
+### C — App: «Scarica i miei dati» (A, taglia M)
+
+- Componente nuovo `DataCopySetting.tsx` e `api/dataCopy.ts`; una riga in
+  `profile/SettingsPage.tsx`, sopra «Elimina account».
+- Stati: pulsante → «Stiamo preparando la tua copia…» → pronta, con
+  dimensione e scadenza e «Scarica». Lo ZIP si scarica con l'account
+  (`expo-file-system`) e si apre col foglio di condivisione (`expo-sharing`):
+  entrambi già nell'app, nessuna dipendenza nuova.
+- Tocco sulla notifica `data_copy_ready`: apre le Impostazioni;
+  `yoga_class_cancelled`: apre le lezioni di yoga.
+- Testi nelle 5 lingue; privacy nell'app: «chiederci una copia» diventa
+  «scaricare una copia da Impostazioni, «Scarica i miei dati»».
+
+### D — Sito (passo del Coordinatore, col sì dell'utente)
+
+`site/privacy/index.html` e `it/`: la stessa frase di C; l'elenco di ciò che
+la cancellazione toglie aggiornato con gruppi, chat, attrezzatura, sonno,
+ricette, yoga, partite (gruppo 4, punto 2).
+
+## File per parte
+
+| Parte | File | Occupato oggi |
+|---|---|---|
+| A | `services/api/migrations/0111_data_copies.sql` (nuovo) | — |
+| A | `services/api/shaperoute_api/data_copy.py` (nuovo) | — |
+| A | `services/api/shaperoute_api/app.py` (registra rotte e lavoratore) | **564 A** |
+| A | `services/api/shaperoute_api/push.py` (tipo `data_copy_ready`) | — |
+| A | `packages/shared-types/src/index.ts` (stato della copia, tipo di notifica) | da controllare all'avvio |
+| A | `services/api/tests/test_data_copy.py` (nuovo) | — |
+| B | `services/api/shaperoute_api/yoga_classes.py` | area della 548 (nessuna PR aperta) |
+| B | `services/api/shaperoute_api/push.py` (tipo `yoga_class_cancelled`) | dopo A |
+| B | `packages/shared-types/src/index.ts` | dopo A |
+| B | `services/api/tests/test_yoga_classes_cancel_push.py` (nuovo) | — |
+| C | `apps/mobile/src/settings/DataCopySetting.tsx` + test (nuovi) | — |
+| C | `apps/mobile/src/api/dataCopy.ts` + test (nuovi) | — |
+| C | `apps/mobile/src/profile/SettingsPage.tsx` | — |
+| C | `apps/mobile/src/notifications/notificationTap.ts` | — |
+| C | `apps/mobile/src/i18n/{en,it,de,es,fr}.ts` | **#2108, #2099** (coda i18n) |
+| C | `apps/mobile/src/about/content/{en,it,de,es,fr}.ts` | — |
+| D | `site/privacy/index.html`, `site/privacy/it/index.html` | Coordinatore |
+
+Docs (nel PR docs del giorno, mai nei PR di codice): `docs/API.md`
+(«Account»), `docs/DATABASE.md` (0111), `docs/DECISIONS.md` (ADR-0447 se il
+Coordinatore lo dà: la copia letta dal catalogo, cosa resta fuori e perché).
+
+Ordine: A → B (stesso `push.py`) → C (dopo A in `main` e la coda i18n) →
+D (col passo del server di A). Server: A e B arrivano con un passo del
+Coordinatore (sì dell'utente); C con un OTA.
+
+## Domande per l'utente (una alla volta)
+
+1. **Cosa c'è nella copia**: i propri dati interi e, delle conversazioni e
+   delle chat di gruppo, anche i messaggi degli altri, come fanno
+   WhatsApp e Instagram? O solo ciò che si è scritto?
+2. **Yoga**: la notifica anche quando l'insegnante annulla una sola
+   lezione, non solo quando cancella l'account?
+3. **Testi** dell'app e delle due notifiche (in italiano, poi le altre
+   lingue).
+
+## Criteri di accettazione
+
+- [ ] Dalle Impostazioni si chiede la copia, arriva la notifica, lo ZIP si
+      scarica e contiene i dati di ogni tabella legata all'account, le foto
+      e un GPX per corsa.
+- [ ] Nessun segreto (password, sessioni, token) nello ZIP.
+- [ ] Un test fallisce se una tabella nuova con una colonna verso `users`
+      non è né nella copia né tra le escluse col motivo.
+- [ ] Una copia al giorno per account; il file sparisce dopo 7 giorni o con
+      l'account.
+- [ ] Chi ha prenotato una lezione futura riceve l'avviso quando
+      l'insegnante cancella l'account.
+- [ ] La privacy (app e sito) dice dove si scarica la copia.
+
+## Registro
+
+- 2026-12-05: parte 0 in sola lettura sulla sessione dello scan del mattino
+  (ex 549), data dal Coordinatore su «passa al prossimo task in coda».

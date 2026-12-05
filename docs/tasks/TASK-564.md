@@ -662,9 +662,47 @@ sera, tutte col Coordinatore (fork 4):
   `m/social/DrawingCardRecipe.test.tsx`).
 - La casella della griglia del profilo legge il nome della ricetta nella
   sua etichetta per lo screen reader, non il giorno del post.
-- Resta: unire `main` dopo il lettore, le foto dal simulatore all'utente
-  (scheda del Feed, voce del «+», passaggio guida → pubblicazione su iOS),
-  poi «pronta».
+- **Prova nel simulatore (2026-12-05 sera, turno dato da fork 4)**: iPhone
+  17e, Expo Go, API e database usa-e-getta sul Mac, interruttore acceso
+  solo in una copia locale. Visto: la scheda nel Feed, la pagina della
+  ricetta al tocco, «Share» con il solo «Send to a friend», la voce
+  «Recipe» in fondo al «+», la guida dentro il «+» con la foto, e il
+  passaggio guida → regole → «Your recipe is on MuW.» → Feed riletto con
+  la ricetta nuova in cima: `onGone` regge su iOS. Poi il riquadro nella
+  griglia del proprio profilo e di un altro autore, e la pagina del post
+  aperta dalla griglia. Foto in `out/TASK-564/c2/` (11, non nel
+  repository), mandate all'utente come informazione.
+- Due difetti trovati con la prova e corretti nella #2099:
+  1. accanto al nome dell'autore di una ricetta compariva l'emoji della
+     corsa (`postSport` prende la corsa quando il post non ha sport, e una
+     ricetta arriva con `activity: null`). Ora un post-ricetta non ha
+     emoji (`m/feed/FeedPost.tsx`, test in `m/feed/RecipePost.test.tsx`).
+     Deciso dall'agente su delega dell'utente: una ricetta non è uno sport;
+  2. sul profilo di **un altro** autore il riquadro restava senza
+     copertina: `RecipeGridTile` leggeva indirizzo dell'API e token dalla
+     porta dei follow (`useFollowsDoor`), che `screens/ProfileLayer.tsx`
+     dà solo a «Profile», non alla pagina di un membro (`PeopleScreen`).
+     Ora la copertina passa dalla porta dei disegni (`thumbSource` /
+     `photoSource` di `useDrawingsDoor`), la stessa da cui la griglia legge
+     la sua pagina e `DrawingCard` la copertina; se la miniatura non si
+     legge, la foto intera una volta. Il test della griglia ora monta la
+     griglia come sul profilo di un membro, senza porta dei follow.
+- Visto e **non** toccato (fuori dalla C2, per fork 4 / parte E):
+  - `FirstPhoto` in `m/social/DrawingsGrid.tsx` (il post di sole foto
+    nella griglia) legge allo stesso modo da `useFollowsDoor`: sul profilo
+    di un altro autore avrebbe lo stesso buio. Non provato nel simulatore;
+  - la pagina di un post aperta dal profilo mostra in alto la mappa anche
+    per una ricetta (come per un piano o una routine): una mappa vuota
+    sull'Italia;
+  - le foto di una ricetta compaiono anche nella scheda «Photos» del
+    profilo, come le foto di ogni post;
+  - sul proprio profilo il riquadro «Your first drawing» resta finché non
+    c'è una corsa, anche con una ricetta pubblicata (una ricetta non è un
+    disegno: sembra giusto così).
+- `main` unito nel ramo dopo «lettore ricette in `main`» (#2097,
+  5d68a771): i quattro test rossi apposta ora passano;
+  `userRecipesOff.test.tsx` tiene le righe della C2 e quella della parte D
+  (`src/messages/MessageRecipe.tsx`). Resta solo «pronta» al verde.
 
 ### D — La ricetta in chat (dopo TASK-562 B1 e B2)
 

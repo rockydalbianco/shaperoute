@@ -271,10 +271,23 @@ def _summary(found: optimizer.Search) -> list[tuple[Any, ...]]:
     ]
 
 
-@pytest.mark.parametrize("name", ["heart", "star"])
-def test_the_second_run_gives_what_measuring_again_gives(
-    name: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
+# Searches on the town of Trento. Whether the first run of one is already
+# clean, with no second run to compare, depends on the platform and on the
+# versions of numpy, networkx and osmnx (TASK-577: on the server's, the heart
+# at 6000 m is clean on Linux and not on the Mac). Each case without a second
+# run is skipped; test_some_search_has_a_second_run keeps at least one.
+SECOND_RUN_CASES = [
+    (name, distance_m)
+    for name in ("heart", "star")
+    for distance_m in (4000.0, 6000.0, 8000.0)
+]
+
+
+def _second_run_search(
+    name: str, distance_m: float, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Any, list[bool]]:
+    """A function drawing the search of the case, and the runs it makes, each
+    noted as whether it weighs its whiskers."""
     graph = _town(TRENTO)
     shape = tuple(get_shape(name)(SHAPE_POINTS))
     runs: list[bool] = []
@@ -291,15 +304,36 @@ def test_the_second_run_gives_what_measuring_again_gives(
             graph,
             shape,
             TRENTO,
-            6000.0,
+            distance_m,
             max_traces=8,
             tilted_traces=4,
             max_tilt_deg=tilt_limit(name),
             doubled=doubled_weight(name),
         )
 
+    return go, runs
+
+
+def test_some_search_has_a_second_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    clean = []
+    for name, distance_m in SECOND_RUN_CASES:
+        go, runs = _second_run_search(name, distance_m, monkeypatch)
+        go()
+        if True not in runs:
+            clean.append(f"{name} {distance_m:.0f} m")
+    assert len(clean) < len(
+        SECOND_RUN_CASES
+    ), "every first route was clean, no second run to compare: " + ", ".join(clean)
+
+
+@pytest.mark.parametrize(("name", "distance_m"), SECOND_RUN_CASES)
+def test_the_second_run_gives_what_measuring_again_gives(
+    name: str, distance_m: float, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    go, runs = _second_run_search(name, distance_m, monkeypatch)
     kept = go()
-    assert True in runs, "the first route was clean: no second run to compare"
+    if True not in runs:
+        pytest.skip(f"{name} at {distance_m:.0f} m is clean here: no second run")
 
     class Forgetful(optimizer._Shared):
         def __post_init__(self) -> None:

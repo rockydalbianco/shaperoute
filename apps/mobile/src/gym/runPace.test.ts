@@ -42,6 +42,11 @@ test("the paces of each kind come from the pace over 10 km", () => {
   expect(clock(paceOf({ kind: "intervals", reps: 8, rep_s: 90 }, RUNNER))).toBe("5:10");
 });
 
+test("a pace is rounded to the second, never «0:60»", () => {
+  expect(clock(359.6)).toBe("6:00");
+  expect(clock(3725)).toBe("62:05");
+});
+
 test("how long a run takes at its pace", () => {
   expect(timeOf({ kind: "long", distance_m: 13000 }, 405)).toBe("≈ 1 h 28");
   expect(timeOf({ kind: "easy", distance_m: 5000 }, 395)).toBe("≈ 33 min");

@@ -2,6 +2,7 @@ import type { LatLon } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
 import { WIND_DECIMALS } from "./winds";
+import { isFiniteNumber } from "./guards";
 
 /**
  * The wind 10 m above the ground and its gusts, for the water sports
@@ -30,8 +31,6 @@ export type SurfaceWinds = {
   hours: SurfaceHour[];
 };
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -40,9 +39,9 @@ function isSurfaceHour(value: unknown): value is SurfaceHour {
     isObject(value) &&
     typeof value.time === "string" &&
     !Number.isNaN(Date.parse(value.time)) &&
-    isNumber(value.speed_ms) &&
-    isNumber(value.from_deg) &&
-    (value.gust_ms === null || isNumber(value.gust_ms))
+    isFiniteNumber(value.speed_ms) &&
+    isFiniteNumber(value.from_deg) &&
+    (value.gust_ms === null || isFiniteNumber(value.gust_ms))
   );
 }
 
@@ -52,8 +51,8 @@ export function isSurfaceWinds(body: unknown): body is SurfaceWinds {
     typeof body.source === "string" &&
     typeof body.run === "string" &&
     typeof body.attribution === "string" &&
-    isNumber(body.lat) &&
-    isNumber(body.lon) &&
+    isFiniteNumber(body.lat) &&
+    isFiniteNumber(body.lon) &&
     Array.isArray(body.hours) &&
     body.hours.every(isSurfaceHour)
   );

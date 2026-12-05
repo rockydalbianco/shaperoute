@@ -18,10 +18,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import date, datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
+from fastapi import APIRouter, Depends, FastAPI, Query
 from pydantic import BaseModel, Field
 
 from shaperoute_api.accounts import (
@@ -31,13 +31,13 @@ from shaperoute_api.accounts import (
     accounts_of,
     current_user,
 )
+from shaperoute_api.day_range import MAX_RANGE_DAYS, day_bounds
 from shaperoute_api.schemas import ErrorBody
 from shaperoute_api.ski_day_parts import StoredPartBody, stored_parts
 
-# A season is a winter: asking for more is a mistake.
-MAX_SEASON_DAYS = 400
-LONG_SEASON = f"A season is at most {MAX_SEASON_DAYS} days."
-BACKWARDS = "«to» comes before «from»."
+# A season is a winter: asking for more is a mistake. The checks and their
+# words are day_range.py's (TASK-573 part C1).
+MAX_SEASON_DAYS = MAX_RANGE_DAYS
 
 
 # Of a day's run_stats, the ski queries read only its parts (stored_parts),
@@ -182,14 +182,9 @@ def season_of(
 
 def season_bounds(from_day: date, to_day: date) -> tuple[datetime, datetime]:
     """The first instant of `from_day` and the first after `to_day`, in UTC;
-    422 for days backwards or a season too long."""
-    if to_day < from_day:
-        raise HTTPException(422, BACKWARDS)
-    if (to_day - from_day).days + 1 > MAX_SEASON_DAYS:
-        raise HTTPException(422, LONG_SEASON)
-    since = datetime.combine(from_day, time.min, tzinfo=UTC)
-    until = datetime.combine(to_day + timedelta(days=1), time.min, tzinfo=UTC)
-    return since, until
+    422 for days backwards, a season too long or a `to_day` with no day
+    after it (day_range.py, TASK-573 part C1)."""
+    return day_bounds(from_day, to_day, MAX_SEASON_DAYS)
 
 
 def ski_season_routes() -> APIRouter:

@@ -546,27 +546,30 @@ def _goers(conn: Connection[DictRow], group_run_id: UUID) -> tuple[int, ...]:
 PusherOf = Callable[[], Pusher | None]
 
 
+def _events(told: Sequence[_Told]) -> list[PushEvent]:
+    """One push for each recipient of each of `told`."""
+    return [
+        PushEvent(
+            one.kind,
+            one.actor_id,
+            recipient,
+            text=one.title,
+            key=one.key,
+            group_run_id=one.group_run_id,
+            names=None if one.group_name is None else {"en": one.group_name},
+        )
+        for one in told
+        for recipient in one.recipients
+    ]
+
+
 def _tell(pusher_of: PusherOf, told: Sequence[_Told]) -> None:
     """The pushes, after the write, outside the request
     (Pusher.notify_all); never raises."""
     pusher = pusher_of()
     if pusher is None:
         return
-    pusher.notify_all(
-        [
-            PushEvent(
-                one.kind,
-                one.actor_id,
-                recipient,
-                text=one.title,
-                key=one.key,
-                group_run_id=one.group_run_id,
-                names=None if one.group_name is None else {"en": one.group_name},
-            )
-            for one in told
-            for recipient in one.recipients
-        ]
-    )
+    pusher.notify_all(_events(told))
 
 
 @dataclass
@@ -1251,9 +1254,15 @@ class GroupRuns:
 
     def before_account_delete(self, user_id: int) -> None:
         """Who goes to a group run of the account not started yet is told it
-        is cancelled, before the rows go with the account. Never raises: the
-        account is deleted all the same."""
+        is cancelled, before the rows go with the account. Each push reads
+        the organiser's name here, while the account is still there, and
+        not with notify_all on the push thread, which would find it gone
+        (TASK-574); only the sending waits for that thread. Never raises:
+        the account is deleted all the same."""
         try:
+            pusher = self.pusher_of()
+            if pusher is None:
+                return
             with self.database.connect() as conn:
                 rows = conn.execute(
                     "SELECT id, title FROM group_runs WHERE owner_id = %s"
@@ -1272,7 +1281,8 @@ class GroupRuns:
                     )
                     for row in rows
                 ]
-            _tell(self.pusher_of, told)
+            for event in _events(told):
+                pusher.notify(event)
         except Exception:
             log.exception("group runs: who goes was not told of an account deleted")
 

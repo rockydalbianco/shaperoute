@@ -186,6 +186,25 @@ test("its recipes, their photos and the ones it saved go with an account's data 
   expect(left.sort()).toEqual([...others].sort());
 });
 
+test("its match indoors and those waiting go with an account's data (TASK-552 B6b)", () => {
+  const doc = (name: string) => `file:///documents/${name}`;
+  const kept = (owner: number): string[] =>
+    [
+      `indoor-match.${owner}.json`,
+      `indoor-match.json.${owner}.copy`,
+      `indoor-outbox.${owner}.json`,
+      `indoor-outbox.json.${owner}.copy`,
+    ].map((name) => {
+      files.set(doc(name), "{}");
+      return doc(name);
+    });
+  kept(ME.id);
+  const others = kept(OTHER);
+  forgetPhoneDataOf(ME.id);
+  const left = [...files.keys()].filter((uri) => /indoor-(match|outbox)/.test(uri));
+  expect(left.sort()).toEqual([...others].sort());
+});
+
 test("the pictures of the maps go with an account's data (TASK-502)", () => {
   const forgetMapPictures = jest.spyOn(mapPictures, "forgetMapPictures");
   try {

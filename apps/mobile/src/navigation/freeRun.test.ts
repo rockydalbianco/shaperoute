@@ -3,16 +3,14 @@ import type { LatLon } from "@shaperoute/shared-types";
 import {
   canResume,
   clockLabel,
-  elapsedMs,
   endFreeRun,
   FREE_ROUTE,
   kmAnnouncement,
   kmLabel,
-  paceLabel,
   pendingFreeRun,
   wholeKm,
 } from "./freeRun";
-import { emptyTrack, type TrackFix } from "./trackRecorder";
+import type { TrackFix } from "./trackRecorder";
 import { clearRun, loadRun, RESUME_WITHIN_MS, saveRun, startRun } from "./trackStore";
 
 // The phone's documents folder, in memory, as after closing the app.
@@ -70,23 +68,6 @@ test("the clock shows minutes and seconds, and hours once there are some", () =>
   expect(clockLabel(754_000)).toBe("12:34");
   expect(clockLabel(3_723_000)).toBe("1:02:03");
   expect(clockLabel(-5_000)).toBe("0:00");
-});
-
-test("the pace is minutes per km, and nothing over the first 100 m", () => {
-  // 1 km in 5 min 42 s.
-  expect(paceLabel(1000, 342_000)).toBe("5:42 /km");
-  // 2.5 km in 15 min: 6 min per km.
-  expect(paceLabel(2500, 900_000)).toBe("6:00 /km");
-  expect(paceLabel(99, 60_000)).toBeNull();
-  expect(paceLabel(500, 0)).toBeNull();
-});
-
-test("the time runs from the first fix", () => {
-  expect(elapsedMs(emptyTrack(), 10_000)).toBe(0);
-  const track = { fixes: [fix(0, 100)], distanceM: 0 };
-  expect(elapsedMs(track, 160_000)).toBe(60_000);
-  // The phone's clock behind the GPS's: never below zero.
-  expect(elapsedMs(track, 90_000)).toBe(0);
 });
 
 test("a free run is kept with no route, and comes back once stopped", () => {

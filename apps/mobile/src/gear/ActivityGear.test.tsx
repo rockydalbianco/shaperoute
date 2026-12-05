@@ -49,7 +49,7 @@ const [SHOES, HELMET] = list.gear as Gear[];
 const BIKE: Gear = { ...SHOES, id: "bike", kind: "bike", name: "Canyon" };
 const OWNER = (session as Session).user.id;
 
-async function show(fetchFn: jest.Mock, on = true) {
+async function show(fetchFn: jest.Mock) {
   const onClosed = jest.fn();
   await render(
     <FollowsContext.Provider
@@ -66,18 +66,15 @@ async function show(fetchFn: jest.Mock, on = true) {
         activityKey={KEY}
         onClosed={onClosed}
         api={{ baseUrl: URL, fetchFn, key: null }}
-        on={on}
       />
     </FollowsContext.Provider>,
   );
   return onClosed;
 }
 
-test("off, or without items, there is no «Gear» in the «…»", async () => {
-  const off: jest.Mock = answers();
-  await show(off, false);
+test("without items there is no «Gear» in the «…»", async () => {
+  await show(answers({ status: 200, body: { gear: [] } }));
   expect(screen.queryByTestId("activity-gear")).toBeNull();
-  expect(off).not.toHaveBeenCalled();
 });
 
 test("the items on it and in use are offered, a retired one only if on it", async () => {

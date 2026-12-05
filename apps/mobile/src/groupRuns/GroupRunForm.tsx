@@ -50,6 +50,7 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { timeOfDay } from "../units/timeOfDay";
 import { firstStart, movedTime, onDay, withOffset } from "./dayTime";
 import { DayCalendar } from "./DayCalendar";
 import { changeGroupRun, createGroupOuting, createGroupRun } from "./groupRunsApi";
@@ -350,10 +351,7 @@ function Form({
     day: "numeric",
     month: "short",
   });
-  const time = at.toLocaleTimeString(appLanguage(), {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const time = timeOfDay(at.getTime());
   const heading =
     mode.kind === "change"
       ? t("Edit")

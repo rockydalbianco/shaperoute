@@ -22,7 +22,7 @@ import { isPaddle, paddlePaceLabel } from "../navigation/paddle";
 import { climbM } from "../navigation/runMetrics";
 import { isSwim, swimPaceLabel } from "../navigation/swim";
 import { durationMs, type Track } from "../navigation/trackRecorder";
-import { paceLabel, runDistanceLabel } from "../units/format";
+import { FEET_PER_METRE, paceLabel, runDistanceLabel } from "../units/format";
 import { appUnits, type Units } from "../units/units";
 
 /**
@@ -168,12 +168,10 @@ export const POST_RESULTS: readonly PostResult[] = [
   "climb",
 ];
 
-const FEET_IN_A_METRE = 3.28084;
-
 /** «↑ 120 m», «↑ 394 ft»: the metres climbed, in the app's units. */
 export function climbLabel(metres: number, units: Units = appUnits()): string {
   return units === "mi"
-    ? `↑ ${Math.round(metres * FEET_IN_A_METRE)} ft`
+    ? `↑ ${Math.round(metres * FEET_PER_METRE)} ft`
     : `↑ ${Math.round(metres)} m`;
 }
 

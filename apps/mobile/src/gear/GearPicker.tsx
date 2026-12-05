@@ -12,7 +12,6 @@ import { useFollowsDoor } from "../social/followsDoor";
 import { IconChip } from "../sportSigns/IconChip";
 import { color, fontSize, space } from "../theme/tokens";
 import { gearTitle, lookOf } from "./gearKinds";
-import { GEAR_ON } from "./gearOn";
 import type { GearApi } from "./GearSetting";
 import { readMyGear, useMyGearVersion } from "./gearStore";
 
@@ -20,12 +19,9 @@ import { readMyGear, useMyGearVersion } from "./gearStore";
  * The items of the account, read once from the API for the session signed
  * in (TASK-486 part C) and shared by every row that shows them (TASK-537,
  * `gearStore`): null until they come, and for good on an API without gear
- * (404), without an account or with GEAR_ON off.
+ * (404) or without an account.
  */
-export function useMyGear(
-  api: Partial<GearApi> = {},
-  on: boolean = GEAR_ON,
-): Gear[] | null {
+export function useMyGear(api: Partial<GearApi> = {}): Gear[] | null {
   const { apiUrl, account } = useFollowsDoor();
   const baseUrl = api.baseUrl === undefined ? apiUrl : api.baseUrl;
   const { fetchFn, key } = api;
@@ -34,7 +30,7 @@ export function useMyGear(
   const [mine, setMine] = useState<{ token: string; gear: Gear[] } | null>(null);
   const version = useMyGearVersion();
   useEffect(() => {
-    if (!on || token === null || baseUrl === null) {
+    if (token === null || baseUrl === null) {
       return;
     }
     let live = true;
@@ -51,8 +47,8 @@ export function useMyGear(
     return () => {
       live = false;
     };
-  }, [baseUrl, fetchFn, key, on, onSessionEnded, token, version]);
-  return on && mine !== null && mine.token === token ? mine.gear : null;
+  }, [baseUrl, fetchFn, key, onSessionEnded, token, version]);
+  return mine !== null && mine.token === token ? mine.gear : null;
 }
 
 /** The items in use whose defaults have `activity`, in the list's order. */
@@ -88,13 +84,9 @@ export type GearChoice = {
  */
 export function useGearChoice(
   activity: RunActivity,
-  {
-    api,
-    on,
-    withDefaults = true,
-  }: { api?: Partial<GearApi>; on?: boolean; withDefaults?: boolean } = {},
+  { api, withDefaults = true }: { api?: Partial<GearApi>; withDefaults?: boolean } = {},
 ): GearChoice {
-  const mine = useMyGear(api, on);
+  const mine = useMyGear(api);
   const [touched, setTouched] = useState<string[] | null>(null);
   const gear = mine === null ? null : mine.filter((item) => !item.retired);
   const chosen =

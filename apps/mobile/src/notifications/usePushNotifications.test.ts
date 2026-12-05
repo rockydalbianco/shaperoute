@@ -144,9 +144,7 @@ test("turned off, the token comes back from the API", async () => {
   const { rerender } = await hook(fetchFn, { token: "one", push: true });
   await rerender({ token: "one", push: false });
   await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
-  expect(calls(fetchFn)[1]).toBe(
-    `DELETE http://api/me/push-token/${encodeURIComponent(PHONE)}`,
-  );
+  expect(calls(fetchFn)[1]).toBe("POST http://api/me/push-token/forget");
   expect(keychain.kept.has(SENT_KEY)).toBe(false);
 });
 

@@ -43,6 +43,11 @@ from shaperoute_api.away_email import (
 )
 from shaperoute_api.cities import CitySearch
 from shaperoute_api.city_photos import PHOTOS_FOLDER, CityPhotos, install_city_photos
+from shaperoute_api.data_copy import (
+    DataCopyRound,
+    data_copies_from,
+    install_data_copy,
+)
 from shaperoute_api.db import DATABASE_VARIABLE, Database, MigrationError
 from shaperoute_api.email_rounds import (
     RoundsConfigError,
@@ -397,6 +402,20 @@ def main(argv: Sequence[str] | None = None) -> None:
     install_message_media(app, message_media)
     if message_media is not None:
         SweepRound(message_media).start()
+    # The copies of one's data, «Download my data» (TASK-574): ZIPs under
+    # --media-dir/copies, written one at a time by a worker of their own,
+    # kept 7 days; off without the database.
+    try:
+        data_copies = (
+            None
+            if accounts is None
+            else data_copies_from(accounts.database, args.media_dir, accounts.now)
+        )
+    except MediaConfigError as exc:
+        raise SystemExit(str(exc)) from None
+    install_data_copy(app, data_copies)
+    if data_copies is not None:
+        DataCopyRound(data_copies).start()
     # Each message of «Send feedback» emailed to whoever runs MuW (TASK-308):
     # off without Resend and the address; the messages are kept either way.
     feedback_emails = None if feedback_setup is None else FeedbackEmails(feedback_setup)

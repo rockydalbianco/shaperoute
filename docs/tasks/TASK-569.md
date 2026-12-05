@@ -5,10 +5,9 @@ codice prima del via del Coordinatore
 **Fase**: 5 · **Filone**: corsia piccola (scansione dei difetti del 2026-12-05)
 **Branch**: parte 0 `docs/TASK-569-part-0` (senza PR, la raccoglie il
 Coordinatore nel lotto docs); codice `fix/TASK-569-<parte>`, una PR a parte
-**ADR**: una voce per la «chiave del telefono» nelle creazioni (parte D),
-numero dal Coordinatore; le parti A–C sono «decise dall'agente su delega
+**ADR**: ADR-0445 per la «chiave del telefono» nelle creazioni (parte D); le parti A–C sono «decise dall'agente su delega
 dell'utente» e non chiedono una voce
-**Migrazione**: una (parte D), numero dal Coordinatore
+**Migrazione**: `0107_client_keys.sql` (parte D)
 **Numero**: dal Coordinatore (fork 4) il 2026-12-05
 **Fonte**: `out/prova-app-2026-12-05/PROPOSTE.md`, gruppo 5 (punti 1–5),
 nel checkout principale; l'utente: «Sì, tutti e 6»
@@ -134,14 +133,13 @@ qualcuno l'ha chiamata nel frattempo. Sta in `api/` e non in `storage/`
 
 | Parte | Cosa | File nuovi | File da cambiare | Quando |
 |---|---|---|---|---|
-| A1 | L'aiutante + routine (punto 1 e la sua parte del 5) | `api/oneRoundAtATime.ts`, `api/oneRoundAtATime.test.ts` | `stretch/routineStore.ts`, `stretch/routineStore.test.ts` | subito dopo il via |
-| A2 | Schede della palestra, e la coda degli allenamenti (punti 1 e 5) | `gym/useGymOutbox.test.tsx` | `gym/plans.ts`, `gym/plans.test.ts`, `gym/useGymOutbox.ts` | dopo A1, **quando il Coordinatore libera `gym/`** (occupata il 2026-12-05) |
-| B | Post con foto: la cancellazione arriva (punto 2) + la sua coda (5) | — | `social/photoPostOutbox.ts`, `social/photoPostOutbox.test.ts`, `social/usePhotoPostOutbox.ts`, `social/usePhotoPostOutbox.test.tsx` (nuovo) | dopo A1 (usa l'aiutante); `social/` va liberata |
-| C | Le altre code rimandano invece di saltare (punto 5) | `pool/usePoolOutbox.test.tsx`, `stretchSport/useStretchOutbox.test.tsx` | `feed/RoutinePostFlow.tsx`, `feed/RoutinePostFlow.test.tsx`, `feed/PlanPostFlow.tsx`, `feed/PlanPostFlow.test.tsx`, `pool/usePoolOutbox.ts`, `stretchSport/useStretchOutbox.ts` | dopo A1 |
-| D | Server: la chiave del telefono per messaggi di gruppo e lezioni (punti 3, 4) | `services/api/migrations/0107_client_keys.sql` (numero da confermare) | `services/api/shaperoute_api/group_chat.py`, `services/api/shaperoute_api/yoga_classes.py`, `services/api/tests/test_group_chat.py`, `services/api/tests/test_yoga_classes.py`, `packages/shared-types/src/groupChat.ts`, `packages/shared-types/src/yogaClasses.ts`, `packages/shared-types/fixtures/group-chat-message-request.json`, `packages/shared-types/fixtures/yoga-class-request.json`, `packages/shared-types/test/groupChat.test.ts`, `packages/shared-types/test/yogaClasses.test.ts` | quando il Coordinatore dà migrazione e ADR, e dopo TASK-540 S (stesso `group_chat.py`) |
+| A | L'aiutante + routine e schede (punto 1 e la sua parte del 5) | `api/oneRoundAtATime.ts`, `api/oneRoundAtATime.test.ts` | `stretch/routineStore.ts`, `stretch/routineStore.test.ts`, `gym/plans.ts`, `gym/plans.test.ts` | via del Coordinatore il 2026-12-05 |
+| B | Post con foto: la cancellazione arriva (punto 2) + la sua coda (5) | — | `social/photoPostOutbox.ts`, `social/photoPostOutbox.test.ts`, `social/usePhotoPostOutbox.ts`, `social/usePhotoPostOutbox.test.tsx` (nuovo) | dopo A in `main` (usa l'aiutante); `social/` va liberata |
+| C | Le altre code rimandano invece di saltare (punto 5) | `gym/useGymOutbox.test.tsx`, `pool/usePoolOutbox.test.tsx`, `stretchSport/useStretchOutbox.test.tsx` | `feed/RoutinePostFlow.tsx`, `feed/RoutinePostFlow.test.tsx`, `feed/PlanPostFlow.tsx`, `feed/PlanPostFlow.test.tsx`, `gym/useGymOutbox.ts`, `pool/usePoolOutbox.ts`, `stretchSport/useStretchOutbox.ts` | dopo A in `main` |
+| D | Server: la chiave del telefono per messaggi di gruppo e lezioni (punti 3, 4) | `services/api/migrations/0107_client_keys.sql` | `services/api/shaperoute_api/group_chat.py`, `services/api/shaperoute_api/yoga_classes.py`, `services/api/tests/test_group_chat.py`, `services/api/tests/test_yoga_classes.py`, `packages/shared-types/src/groupChat.ts`, `packages/shared-types/src/yogaClasses.ts`, `packages/shared-types/fixtures/group-chat-message-request.json`, `packages/shared-types/fixtures/yoga-class-request.json`, `packages/shared-types/test/groupChat.test.ts`, `packages/shared-types/test/yogaClasses.test.ts` | quando il Coordinatore dà migrazione e ADR, e dopo TASK-540 S (stesso `group_chat.py`) |
 | E | App: manda la chiave (punti 3, 4) | — | `groups/groupChatApi.ts`, `groups/groupChatApi.test.ts`, `groups/GroupChat.tsx`, `groups/GroupChat.test.tsx`, `yoga/classes/classesApi.ts`, `yoga/classes/classesApi.test.ts`, `yoga/classes/ClassForm.tsx`, `yoga/classes/ClassForm.test.tsx` | **solo dopo D sul server** (`extra="forbid"`: prima darebbe 422) e dopo TASK-540 E3 (`GroupChat.tsx`) |
 
-### A1 e A2 — cosa cambia (A1 routine, A2 le stesse righe in `gym/plans.ts`)
+### A — cosa cambia
 
 - `sent(owner, routine, sentAt)`: la risposta prende il posto della voce
   solo se la voce è ancora `waiting` **e** la sua `updated_at` è quella
@@ -228,7 +226,7 @@ Parte 0: `docs/tasks/TASK-569.md` (nuovo). `STATUS.md`, `DECISIONS.md` e
 
 Parti A–E: le colonne «File nuovi» e «File da cambiare» della tabella
 sopra, tutti sotto `apps/mobile/src/` salvo quelli della parte D. Il numero
-della migrazione (prossimo libero `0107`, ADR prossimo libero ADR-0444, dalla sessione 555 il 2026-12-05) va confermato dal Coordinatore; `docs/API.md` e
+della migrazione è `0107` e l'ADR è ADR-0445 (dal Coordinatore il 2026-12-05); `docs/API.md` e
 `docs/DATABASE.md` per D vanno nel ramo docs della parte.
 
 ## Criteri di accettazione
@@ -272,3 +270,8 @@ della migrazione (prossimo libero `0107`, ADR prossimo libero ADR-0444, dalla se
   e `gym/useGymOutbox.ts`, tolta da C, quando `gym/` si libera). Prossimi
   numeri liberi indicati: migrazione 0107, ADR-0444, da confermare prima
   dell'uso. `messages.py` (562) non è toccato da nessuna parte.
+- 2026-12-05: via del Coordinatore alla parte A intera (`gym/` libera:
+  la divisione A1/A2 di prima non serve più). Numeri: migrazione 0107,
+  ADR-0445. Prima di B, C ed E si chiede il turno su `feed/`, `social/`,
+  `groups/` (TASK-561) e `stretch/` (TASK-526 B). D va sul server con un
+  passo del Coordinatore; E solo dopo.

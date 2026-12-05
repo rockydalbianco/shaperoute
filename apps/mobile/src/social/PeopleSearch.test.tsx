@@ -75,6 +75,41 @@ test("the members found show with their picture and name, and one opens", async 
   expect(onPick).toHaveBeenCalledWith(adam);
 });
 
+test("the picture at its address over the base64 (TASK-556), read with the token", async () => {
+  await show(answers({ status: 200, body: people }));
+  await type("ada");
+  await pause();
+  // One address only: Adam has no picture.
+  expect(screen.getByTestId("person-photo")).toHaveProp("source", {
+    uri: `${URL}${ada.photo_url}`,
+    headers: { Authorization: `Bearer ${session.token}` },
+  });
+  expect(screen.getByTestId("avatar-photo")).toBeOnTheScreen();
+});
+
+test("a server of today, without addresses: the pictures in base64 as before", async () => {
+  const before = { people: people.people.map(({ photo_url: _, ...person }) => person) };
+  await show(answers({ status: 200, body: before }));
+  await type("ada");
+  await pause();
+  expect(screen.queryByTestId("person-photo")).toBeNull();
+  expect(screen.getByTestId("avatar-photo")).toHaveProp("source", {
+    uri: `data:image/jpeg;base64,${ada.photo}`,
+  });
+});
+
+test("an app that says photo_urls: the address alone, the letter under it", async () => {
+  const now = { people: people.people.map((person) => ({ ...person, photo: null })) };
+  await show(answers({ status: 200, body: now }));
+  await type("ada");
+  await pause();
+  expect(screen.queryByTestId("avatar-photo")).toBeNull();
+  expect(screen.getByTestId("person-photo")).toHaveProp("source", {
+    uri: `${URL}${ada.photo_url}`,
+    headers: { Authorization: `Bearer ${session.token}` },
+  });
+});
+
 test("one request once the typing pauses, none for one letter", async () => {
   const fetchFn = answers({ status: 200, body: people });
   await show(fetchFn);

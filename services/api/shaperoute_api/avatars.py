@@ -14,10 +14,11 @@ picture, 404.
 from __future__ import annotations
 
 import base64
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Response
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Response
 
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
@@ -32,6 +33,7 @@ from shaperoute_api.db import Database
 # put it (TASK-556); here as before for whom imports it from here.
 from shaperoute_api.follows import SMALL_PHOTOS, apart_sql
 from shaperoute_api.follows import avatar_url as avatar_url
+from shaperoute_api.profile_photos import PHOTO_SIDE
 from shaperoute_api.schemas import ErrorBody
 
 # A day in the phone's own cache, never in a shared one: a new picture is a
@@ -39,6 +41,13 @@ from shaperoute_api.schemas import ErrorBody
 CACHE_CONTROL = "private, max-age=86400"
 
 NO_AVATAR = "This member has no picture here."
+
+
+def big_avatar_url(public_id: UUID, updated_at: datetime) -> str:
+    """Where the picture of `public_id` is read as kept, PHOTO_SIDE px a
+    side, as the profile shows it (TASK-556, ADR-0440): avatar_url with
+    `side`."""
+    return f"{avatar_url(public_id, updated_at)}&side={PHOTO_SIDE}"
 
 
 class Avatars:
@@ -51,6 +60,12 @@ class Avatars:
         """The picture of `public_id`, SMALL_PHOTO_SIDE px a side, as
         `viewer_id` may see it; None without one, as for an id that is not
         there."""
+        kept = self.kept_jpeg(viewer_id, public_id)
+        return None if kept is None else base64.b64decode(SMALL_PHOTOS.of(kept))
+
+    def kept_jpeg(self, viewer_id: int, public_id: str) -> bytes | None:
+        """The picture of `public_id` as kept, PHOTO_SIDE px a side, under
+        the same rules as small_jpeg."""
         try:
             wanted = UUID(public_id)
         except ValueError:
@@ -63,7 +78,7 @@ class Avatars:
             ).fetchone()
         if row is None:
             return None
-        return base64.b64decode(SMALL_PHOTOS.of(bytes(row["jpeg"])))
+        return bytes(row["jpeg"])
 
 
 def avatars_of(accounts: Annotated[Accounts, Depends(accounts_of)]) -> Avatars:
@@ -84,8 +99,14 @@ def avatar_routes() -> APIRouter:
         public_id: str,
         avatars: Annotated[Avatars, Depends(avatars_of)],
         user: Annotated[UserBody, Depends(current_user)],
+        # PHOTO_SIDE: the picture as kept, for the profile (TASK-556); any
+        # other side, or none, the small one of the lists.
+        side: Annotated[int | None, Query()] = None,
     ) -> Response:
-        jpeg = avatars.small_jpeg(user.id, public_id)
+        if side == PHOTO_SIDE:
+            jpeg = avatars.kept_jpeg(user.id, public_id)
+        else:
+            jpeg = avatars.small_jpeg(user.id, public_id)
         if jpeg is None:
             raise HTTPException(404, NO_AVATAR)
         return Response(

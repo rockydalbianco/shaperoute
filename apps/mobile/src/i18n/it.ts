@@ -1307,6 +1307,11 @@ export const IT: Table = {
   Custom: "Personalizzato",
   "Next: {exercise} · set {n}": "Dopo: {exercise} · serie {n}",
   "Rest over — next set": "Recupero finito: prossima serie",
+  // TASK-541 part A: what a screen reader says, never shown
+  "{seconds} seconds less rest": "{seconds} secondi di recupero in meno",
+  "{seconds} seconds more rest": "{seconds} secondi di recupero in più",
+  "Start time": "Ora di partenza",
+  // end of TASK-541 part A
   "Show exercises": "Mostra gli esercizi",
   "Still training?": "Ti stai ancora allenando?",
   "Yes, keep going": "Sì, continuo",
@@ -1442,28 +1447,29 @@ export const IT: Table = {
   "Intermediate@@runner": "Intermedio",
   "Expert@@runner": "Esperto",
   Yes: "Sì",
-  "Your runs say {pace}/km over 10 km: update the paces?":
-    "Le tue corse dicono {pace}/km sui 10 km: aggiorno i ritmi?",
-  "From your {pace}/km over 10 km and your long run of {long}.":
-    "Dal tuo {pace}/km sui 10 km e dal tuo lungo di {long}.",
+  "Your runs say {pace} over {race}: update the paces?":
+    "Le tue corse dicono {pace} sui {race}: aggiorno i ritmi?",
+  "From your {pace} over {race} and your long run of {long}.":
+    "Dal tuo {pace} sui {race} e dal tuo lungo di {long}.",
   "How do you run today?": "Come corri oggi?",
   "Make my paces": "Fai i miei ritmi",
   "Two answers and the plan's paces are yours.":
     "Due risposte e i ritmi del piano sono i tuoi.",
   "Your paces": "I tuoi ritmi",
-  "at {pace}/km": "a {pace}/km",
-  "10 km in {time}": "10 km in {time}",
+  "at {pace}": "a {pace}",
+  "{race} in {time}": "{race} in {time}",
   "At the end of each cycle": "A fine ciclo",
-  "Easy: your pace over 10 km + 1:05. Long: + 1:15. Intervals of 400 m: − 0:25. The long run starts from yours and grows 1 km a week; the easy run is about half of it.":
-    "Lenta: il tuo ritmo dei 10 km + 1:05. Lungo: + 1:15. Ripetute da 400 m: − 0:25. Il lungo parte dal tuo e cresce di 1 km a settimana; la lenta è circa metà del lungo.",
+  "Easy: your pace over {race} + {easy}. Long: + {long}. Intervals of 400 m: − {intervals}. The long run starts from yours and grows {step} a week; the easy run is about half of it.":
+    "Lenta: il tuo ritmo sui {race} + {easy}. Lungo: + {long}. Ripetute da 400 m: − {intervals}. Il lungo parte dal tuo e cresce di {step} a settimana; la lenta è circa metà del lungo.",
   "How I work them out": "Come li calcolo",
   "I don't know: I'll pick my level": "Non lo so: scelgo il mio livello",
   "I look at your runs: if you got faster, I propose new paces.":
     "Guardo le tue corse: se sei migliorato, ti propongo ritmi nuovi.",
   "The longest run you do without strain": "La corsa più lunga che fai senza fatica",
   "Your long run, today": "Il tuo lungo, oggi",
-  "Your pace over 10 km": "Il tuo ritmo sui 10 km",
+  "Your pace over {race}": "Il tuo ritmo sui {race}",
   "minutes per km": "minuti al km",
+  "minutes per mile": "minuti al miglio",
   "{n} minutes": "{n} minuti",
   Beginner: "Principiante",
   // src/gym/SportsDoor.tsx, bodyweight.ts, GymPlanWizard.tsx (TASK-461 A2, approved 2026-11-11)
@@ -1614,6 +1620,7 @@ export const IT: Table = {
   "Weeks: {first} · {second} · {third} … {last}":
     "Settimane: {first} · {second} · {third} … {last}",
   "Toward 5, 10, 21 or 42 km": "Verso 5, 10, 21 o 42 km",
+  "Toward 3.1 · 6.2 · 13.1 · 26.2 mi": "Verso 3,1 · 6,2 · 13,1 · 26,2 mi",
   "Walking and hiking": "Camminata e hike",
   "Toward 10, 15, 20, 30 km": "Verso 10, 15, 20, 30 km",
   Cycling: "Bici",
@@ -1663,6 +1670,7 @@ export const IT: Table = {
   "easy, you can talk": "facile, parli",
   "fast + recovery": "veloce + recupero",
   "more km, slowly": "più km, piano",
+  "more miles, slowly": "più miglia, piano",
   Workout: "Allenamento",
   "Only sets logged live count.":
     "Contano solo le serie segnate durante l'allenamento.",
@@ -2264,6 +2272,17 @@ export const IT: Table = {
     "Hai già 20 routine: eliminane una per aggiungere questa.",
   "Some exercises are from a newer MuW: update the app.":
     "Alcuni esercizi vengono da un MuW più nuovo: aggiorna l'app.",
+  // src/feed/RoutinePost*.tsx, AddToFeed (TASK-466 part EB2, English approved 2026-11-26, translations approved by the user on 2026-12-05: «Sì, approvo»)
+  "Stretching routine": "Routine di stretching",
+  "Share one of your routines": "Condividi una delle tue routine",
+  "Choose a routine": "Scegli una routine",
+  "No routines yet: make one in Draw › Stretching.":
+    "Ancora nessuna routine: creane una in Disegna › Stretching.",
+  "Say something about this routine (optional)":
+    "Scrivi qualcosa su questa routine (facoltativo)",
+  "Do this routine": "Fai questa routine",
+  "Save to my routines": "Salva nelle mie routine",
+  "Added to your routines": "Aggiunta alle tue routine",
   // end of TASK-466 part E
   Morning: "Mattino",
   "After run": "Dopo la corsa",
@@ -3993,6 +4012,9 @@ export const IT: Table = {
   "Only the barcode goes to Open Food Facts, to find the product.":
     "A Open Food Facts va solo il codice a barre, per trovare il prodotto.",
   "from Open Food Facts": "da Open Food Facts",
+  // TASK-541 part B: what a screen reader says, never shown
+  "{kcal} per 100 g": "{kcal} per 100 g",
+  // end of TASK-541 part B
   "Check the numbers against the label: you can correct them.":
     "Controlla i numeri sull'etichetta: puoi correggerli.",
   "Use this food": "Usa questo cibo",
@@ -4186,9 +4208,13 @@ export const IT: Table = {
   "A usual day is the average of what you used in your last seven days. To lose weight MuW takes 600 kcal a day off it, the amount the NHS gives, only for adults with a body mass index of 25 or more, and never below 1,400 kcal a day for women or 1,900 for men (NHS 12-week weight loss plan). To gain weight MuW suggests no number. Sources read on 24 November 2026. MuW is not made by health professionals: better to write your own number, or your dietitian's.":
     "Una giornata tipo è la media di quello che hai consumato negli ultimi sette giorni. Per perdere peso MuW toglie 600 kcal al giorno, la quantità indicata dall'NHS, solo per adulti con indice di massa corporea da 25 in su, e mai sotto 1.400 kcal al giorno per le donne o 1.900 per gli uomini (piano dell'NHS di 12 settimane per perdere peso). Per prendere peso MuW non propone un numero. Fonti lette il 24 novembre 2026. MuW non è fatta da professionisti della salute: meglio scrivere il tuo numero, o quello del tuo dietista.",
 
+  // src/nutrition (TASK-563: the groups of the recipes; approved by the user on 2026-12-05)
+  "First courses": "Primi",
+  "Main courses": "Secondi",
+  Desserts: "Dolci",
+
   // src/nutrition (TASK-489 part L: the recipes; approved by the user on 2026-11-27)
   Recipes: "Ricette",
-  "Lunch and dinner": "Pranzo e cena",
   "1 serving": "1 porzione",
   "{count} servings": "{count} porzioni",
   "Preparation: {minutes} min": "Preparazione: {minutes} min",
@@ -4729,6 +4755,25 @@ export const IT: Table = {
   "Normal@@magnet": "Normale",
   "Roads@@magnet": "Strade",
   // end of TASK-347 part E1
+  // TASK-347 part E3: «Trace a photo», the guide of «Draw on the map» (texts approved 2026-12-05)
+  "Trace a photo": "Ricalca una foto",
+  "The photo stays on your phone.": "La foto resta sul telefono.",
+  "That photo could not be opened.": "Non è stato possibile aprire quella foto.",
+  "Move the photo": "Sposta la foto",
+  "Faint@@guide": "Leggera",
+  "Medium@@guide": "Media",
+  "Strong@@guide": "Forte",
+  "One finger drags the photo, two resize it.":
+    "Con un dito sposti la foto, con due la ridimensioni.",
+  "Trace the photo with Draw or Line. It stays on your phone.":
+    "Ricalca la foto con Disegna o Linea. Resta sul telefono.",
+  // end of TASK-347 part E3
+
+  // TASK-347 part E4: «Measure», the ruler of «Draw on the map»
+  Measure: "Misura",
+  "Tap two points to measure the distance as the crow flies. Tap again to start over.":
+    "Tocca due punti per misurare la distanza in linea d'aria. Tocca ancora per ricominciare.",
+  // end of TASK-347 part E4
 
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
@@ -4742,5 +4787,10 @@ export const IT: Table = {
   "Leave it empty to keep the saved link.":
     "Lascialo vuoto per tenere il link salvato.",
   "{count} booked": "Prenotati: {count}",
+  // TASK-548 part D: «Classes» signed out
+  "Log in to book a live class.": "Accedi per prenotare una lezione dal vivo.",
+  // TASK-548 part D3: the teachers' line on «Classes»
+  "Are you a yoga teacher? Write to us to hold your classes in MuW.":
+    "Insegni yoga? Scrivici per tenere le tue lezioni su MuW.",
   "Delete class": "Elimina lezione",
 };

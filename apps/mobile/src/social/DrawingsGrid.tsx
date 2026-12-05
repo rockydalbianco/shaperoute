@@ -1,4 +1,9 @@
-import { type Drawing, isPhotoPost, PLAN_SOURCE } from "@shaperoute/shared-types";
+import {
+  type Drawing,
+  isPhotoPost,
+  PLAN_SOURCE,
+  ROUTINE_SOURCE,
+} from "@shaperoute/shared-types";
 import { memo, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -182,16 +187,21 @@ export function DrawingsGrid({ publicId, own, titled = true }: Props) {
       ) : shown.kind === "ready" ? (
         <>
           <View style={styles.grid}>
-            {shown.drawings.map((drawing) => (
-              <DrawingCell
-                key={drawing.id}
-                drawing={drawing}
-                size={cell}
-                opening={opening === drawing.id}
-                disabled={opening !== null}
-                onOpen={open}
-              />
-            ))}
+            {/* A stretching routine posted (TASK-466 part EB) has no cell
+                yet: it comes with part EC, never as an empty line. The
+                shared type of a post's `source` names only a run's. */}
+            {shown.drawings
+              .filter(({ source }: { source?: string }) => source !== ROUTINE_SOURCE)
+              .map((drawing) => (
+                <DrawingCell
+                  key={drawing.id}
+                  drawing={drawing}
+                  size={cell}
+                  opening={opening === drawing.id}
+                  disabled={opening !== null}
+                  onOpen={open}
+                />
+              ))}
           </View>
           <CardMapsCredit />
           {shown.next !== null && (

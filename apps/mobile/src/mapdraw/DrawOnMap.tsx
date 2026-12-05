@@ -31,6 +31,8 @@ import { distanceLabel } from "../units/format";
 import type { Anchoring } from "./anchoring";
 import type { Placed } from "./figure";
 import { FigureTiles } from "./FigureTiles";
+import type { GuideState } from "./guide";
+import { GuideControls } from "./GuideControls";
 import type { AnchoringWithMagnet } from "./magnet";
 import { MagnetSwitch } from "./MagnetSwitch";
 import { placedTile } from "./resultFigure";
@@ -44,6 +46,7 @@ const MODES = [
   { value: "line", label: tLater("Line") },
   { value: "erase", label: tLater("Erase") },
   { value: "move", label: tLater("Move") },
+  { value: "measure", label: tLater("Measure") },
 ] as const;
 
 /** What the fingers do, said under the switch: with «Draw», a first line
@@ -61,6 +64,10 @@ const HINTS: Record<CanvasMode, string> = {
   ),
   move: tLater(
     "Drag the figure or the map. Hold a line still, then drag to bend it. Two fingers resize and turn it.",
+  ),
+  // The ruler (TASK-347 part E4): it never changes the drawing.
+  measure: tLater(
+    "Tap two points to measure the distance as the crow flies. Tap again to start over.",
   ),
 };
 /** With «Move» on a drawing with a line tapped point by point (TASK-347
@@ -120,6 +127,9 @@ type Props = {
    * a stroke in the fields. None leaves them out. With the magnet (part
    * E1), its switch over them. */
   anchoring?: AnchoringWithMagnet;
+  /** «Trace a photo» (TASK-347 part E3): the photo under the figure, and
+   * what moves it; «Draw route» takes it away. None leaves it out. */
+  guide?: GuideState;
 };
 
 /**
@@ -134,7 +144,8 @@ type Props = {
  * to the roads (TASK-347 part C): «Snapping to roads…» while a stroke is
  * anchored, then how closely the roads follow it, over the distance; a
  * stroke in the fields says so in the note. A figure asked anchored has
- * «Magnet: Faithful | Normal | Roads» over that line (part E1).
+ * «Magnet: Faithful | Normal | Roads» over that line (part E1). Under the
+ * tiles, «Trace a photo» (part E3).
  */
 export function DrawOnMap({
   mode,
@@ -155,6 +166,7 @@ export function DrawOnMap({
   onTurn,
   pieces,
   anchoring,
+  guide,
 }: Props) {
   // What the angle and the tiles are of: the piece chosen, or the figure.
   const chosen = pieces?.chosen ?? null;
@@ -215,6 +227,7 @@ export function DrawOnMap({
         photoBusy={photo.status === "tracing"}
         testID="map-tiles"
       />
+      {guide !== undefined ? <GuideControls {...guide} /> : null}
       {anchoring?.magnet ? <MagnetSwitch {...anchoring.magnet} /> : null}
       <Fidelity anchoring={anchoring} />
       <View style={styles.foot}>
@@ -222,7 +235,14 @@ export function DrawOnMap({
           {distanceM === null ? " " : `≈ ${distanceLabel(distanceM)}`}
         </Text>
         <View style={styles.draw}>
-          <DrawButton enabled={onDraw !== null} onDraw={() => onDraw?.()} />
+          <DrawButton
+            enabled={onDraw !== null}
+            onDraw={() => {
+              // The photo traced is never sent: it goes with the route.
+              guide?.remove();
+              onDraw?.();
+            }}
+          />
         </View>
       </View>
     </View>

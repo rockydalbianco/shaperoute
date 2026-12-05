@@ -653,3 +653,16 @@ test("«Privacy» and «Terms» say what happens to the photo of a meal, its lis
     expect(all(content.terms)).toMatch(estimate[language]);
   }
 });
+
+test("«Privacy» says what is kept of one's stretching routines and what their post shows (TASK-466 E)", () => {
+  const routines: Record<Language, RegExp> = {
+    en: /Your stretching routines \(their names, exercises and seconds\) are kept on your phone and on your account/,
+    it: /Le tue routine di stretching \(nome, esercizi e secondi\) restano sul telefono/,
+    de: /Deine Dehn-Routinen \(Name, Übungen und Sekunden\) bleiben auf deinem Telefon/,
+    fr: /Tes routines d'étirements \(nom, exercices et secondes\) restent sur ton téléphone/,
+    es: /Tus rutinas de estiramientos \(nombre, ejercicios y segundos\) se quedan en tu teléfono/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(routines[language]);
+  }
+});

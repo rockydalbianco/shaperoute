@@ -49,11 +49,12 @@ def _load(name: str) -> Any:
 
 # An app of before part C2: what this app reads, but `photos`; nor the gym
 # plans posted, which it says since TASK-485 part B; nor the posts of a
-# night of sleep, which it says since TASK-467 part C.
+# night of sleep, which it says since TASK-467 part C; nor the stretching
+# routines posted, which it says since TASK-466 part EB.
 TODAY_APP = ",".join(
     kind
     for kind in _load("reads.json")["this_app"].split(",")
-    if kind not in ("photos", "plans", "sleep")
+    if kind not in ("photos", "plans", "sleep", "routines")
 )
 # The app of part C2 says `photos` too.
 THIS_APP = f"{TODAY_APP},photos"
@@ -73,8 +74,8 @@ def expo() -> FakeExpo:
 
 
 @pytest.fixture
-def database(database_url: str) -> Database:
-    database = Database(database_url)
+def database(migrated_database_url: str) -> Database:
+    database = Database(migrated_database_url)
     database.migrate()
     return database
 

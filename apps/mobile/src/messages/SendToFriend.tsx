@@ -21,9 +21,9 @@ import {
 
 import { fetchFollowList } from "../api/follows";
 import { fetchConversations, messageProblem, sendMessage } from "../api/messages";
-import { findPeople, personPhotoUri, searchable } from "../api/people";
+import { findPeople, personPhotoSource, searchable } from "../api/people";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -232,10 +232,10 @@ function Friends({ drawing, post, onClose, fetchFn, apiKey }: Props) {
               accessibilityLabel={item.username}
               accessibilityState={{ disabled: sending !== null }}
             >
-              <Avatar
-                name={item.username}
+              <PersonPhoto
+                person={item}
                 size={PHOTO_SIDE}
-                photo={personPhotoUri(item)}
+                source={personPhotoSource(apiUrl, token, item, apiKey)}
               />
               <Text style={styles.name} numberOfLines={1}>
                 {item.username}

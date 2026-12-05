@@ -94,7 +94,6 @@ from shaperoute_api.follows import (
     MAX_PAGE_SIZE,
     NO_PROFILE,
     PAGE_SIZE,
-    PERSON_COLUMNS,
     PeoplePageBody,
     PersonBody,
     _account,
@@ -102,6 +101,8 @@ from shaperoute_api.follows import (
     _person,
     apart_sql,
     follows_sql,
+    person_columns,
+    reads_photo_urls,
 )
 from shaperoute_api.push import Kind, Pusher, PushEvent
 from shaperoute_api.reads import EVERYTHING, Reads, Shown
@@ -221,19 +222,24 @@ def counted_sql(viewer: str) -> str:
 
 # Who goes, as `viewer` sees them: the organiser first (rank 0), then the
 # others in the order they said «I'm going».
-PEOPLE_SQL = (
-    "SELECT 0 AS rank, g.id AS group_run_id, g.created_at AS at,"
-    f" {PERSON_COLUMNS} FROM group_runs g JOIN users u ON u.id = g.owner_id"
-    " LEFT JOIN profile_photos p ON p.user_id = u.id"
-    " WHERE g.id = ANY(%(ids)s)"
-    " UNION ALL"
-    " SELECT 1, g.id, gg.created_at, u.public_id, u.username, p.jpeg"
-    " FROM group_run_going gg JOIN group_runs g ON g.id = gg.group_run_id"
-    " JOIN users u ON u.id = gg.user_id"
-    " LEFT JOIN profile_photos p ON p.user_id = u.id"
-    " WHERE g.id = ANY(%(ids)s) AND gg.user_id <> g.owner_id"
-    f" AND {counted_sql('%(viewer)s')}"
-)
+# Their pictures as follows.person_columns reads them: the JPEG only for an
+# app without READS_PHOTO_URLS (TASK-556, ADR-0440).
+def people_sql(photo_urls: bool) -> str:
+    columns = person_columns(photo_urls)
+    return (
+        "SELECT 0 AS rank, g.id AS group_run_id, g.created_at AS at,"
+        f" {columns} FROM group_runs g JOIN users u ON u.id = g.owner_id"
+        " LEFT JOIN profile_photos p ON p.user_id = u.id"
+        " WHERE g.id = ANY(%(ids)s)"
+        " UNION ALL"
+        f" SELECT 1, g.id, gg.created_at, {columns}"
+        " FROM group_run_going gg JOIN group_runs g ON g.id = gg.group_run_id"
+        " JOIN users u ON u.id = gg.user_id"
+        " LEFT JOIN profile_photos p ON p.user_id = u.id"
+        " WHERE g.id = ANY(%(ids)s) AND gg.user_id <> g.owner_id"
+        f" AND {counted_sql('%(viewer)s')}"
+    )
+
 
 # The viewer is the organiser, or the admin or a co-admin of the group of
 # an outing: who cancels it before the start (GroupRuns.cancel). In the
@@ -570,6 +576,9 @@ class GroupRuns:
     database: Database
     now: Callable[[], datetime]
     pusher_of: PusherOf = field(default=lambda: None)
+    # The app of the request says follows.READS_PHOTO_URLS: the pictures go
+    # as addresses only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
 
     # --- Reading ---
 
@@ -584,7 +593,8 @@ class GroupRuns:
             " row_number() OVER (PARTITION BY group_run_id"
             " ORDER BY rank, at, public_id) AS n,"
             " count(*) OVER (PARTITION BY group_run_id) AS total"
-            f" FROM ({PEOPLE_SQL}) people) numbered WHERE n <= %(faces)s"
+            f" FROM ({people_sql(self.photo_urls)}) people) numbered"
+            " WHERE n <= %(faces)s"
             " ORDER BY group_run_id, n",
             {"ids": [row["id"] for row in rows], "viewer": viewer_id, "faces": FACES},
         ).fetchall()
@@ -687,12 +697,14 @@ class GroupRuns:
             )
             where = "(rank, at, public_id) > (%(rank)s, %(at)s, %(last)s)"
         rows = conn.execute(
-            f"SELECT * FROM ({PEOPLE_SQL}) people WHERE {where}"
+            f"SELECT * FROM ({people_sql(self.photo_urls)}) people WHERE {where}"
             " ORDER BY rank, at, public_id LIMIT %(limit)s",
             values,
         ).fetchall()
         total = conn.execute(
-            f"SELECT count(*) AS n FROM ({PEOPLE_SQL}) people", values
+            # How many: no picture needed, whatever the app.
+            f"SELECT count(*) AS n FROM ({people_sql(True)}) people",
+            values,
         ).fetchone()
         assert total is not None
         return rows[:limit], len(rows) > limit, int(total["n"])
@@ -1368,6 +1380,7 @@ def group_runs_of(
         accounts.database,
         accounts.now,
         lambda: getattr(request.app.state, "pusher", None),
+        reads_photo_urls(request),
     )
 
 

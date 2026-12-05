@@ -156,7 +156,7 @@ function Plan({ api, onClose, onPlanned, now = () => new Date() }: Props) {
             style={[styles.choice, audience === one && styles.chosen]}
             onPress={() => setAudience(one)}
             accessibilityRole="radio"
-            accessibilityState={{ selected: audience === one }}
+            accessibilityState={{ checked: audience === one }}
             testID={`plan-live-${one}`}
           >
             <Text style={[styles.choiceText, audience === one && styles.chosenText]}>

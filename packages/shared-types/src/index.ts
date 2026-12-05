@@ -1068,8 +1068,17 @@ export interface PublicProfile {
   username: string;
   /** "" without one. */
   bio: string;
-  /** The square JPEG of the picture in base64, as /me/photo; null without. */
+  /**
+   * The square JPEG of the picture in base64, as /me/photo; null without,
+   * and for an app that says READS_PHOTO_URLS (TASK-556, ADR-0440).
+   */
   photo: string | null;
+  /**
+   * GET /users/{public_id}/photo?v=…&side=256, the same picture at its
+   * address: a new picture has a new address. Null without one; missing from
+   * an API older than TASK-556.
+   */
+  photo_url?: string | null;
   /** How many runs it made public as drawings (TASK-117). */
   drawings: number;
   /**
@@ -3259,6 +3268,14 @@ export interface MessagePostCard {
   rotation_deg: number | null;
   /** At most 64 points of its line; none for a post without one. */
   preview: LatLon[];
+  /** A gym plan posted (TASK-485) or a stretching routine posted (TASK-466
+   * part E), without a run (TASK-562): `activity` is "gym" or
+   * "stretching", no distance, no line. Null for the post of a run; absent
+   * from an API of before. Only an app that says PLANS_READ or
+   * ROUTINES_READ is given one (fixtures/message-post-plan.json). */
+  source?: typeof PLAN_SOURCE | typeof ROUTINE_SOURCE | null;
+  /** The plan's or the routine's name; null for the post of a run. */
+  name?: string | null;
 }
 
 /**

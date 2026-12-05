@@ -3,7 +3,7 @@ import type { SkiResortLine, SkiResortLines } from "@shaperoute/shared-types";
 import { act, render, screen } from "@testing-library/react-native";
 
 import { translate } from "../i18n/translate";
-import { MAPLIBRE_JS_URL } from "../map/mapPage";
+import { MAPLIBRE_SCRIPT_SLOT } from "../map/mapPage";
 import { ATTRIBUTION } from "../skimode/SeasonMap";
 import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { color } from "../theme/tokens";
@@ -59,7 +59,7 @@ test("the box of every point; none without lines", () => {
 
 test("the page: MapLibre, done in the snow's colour, the rest faint, the attribution", () => {
   const page = buildPistesPage(color, "en", [LIFT, PISTE]);
-  expect(page).toContain(MAPLIBRE_JS_URL);
+  expect(page).toContain(MAPLIBRE_SCRIPT_SLOT);
   expect(page).toContain(JSON.stringify(color.sport.snow));
   expect(page).toContain(JSON.stringify(color.textFaint));
   expect(page).toContain(ATTRIBUTION);

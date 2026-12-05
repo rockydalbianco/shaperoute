@@ -105,8 +105,8 @@ test("`routines` is a kind an app may read, and `routine` a source of a drawing"
   assert.equal(source, "routine");
   assert.ok(reads.kinds.includes(ROUTINES_READ));
   assert.equal(reads.kinds.indexOf(ROUTINES_READ), reads.kinds.indexOf("plans") + 1);
-  // The app says it from TASK-466 part EB on: the server goes out first.
-  assert.ok(!reads.this_app.split(",").includes(ROUTINES_READ));
+  // The app says it since TASK-466 part EB: the Feed shows one.
+  assert.ok(reads.this_app.split(",").includes(ROUTINES_READ));
 });
 
 test("a post written before the routines is still read, without `routine`", () => {

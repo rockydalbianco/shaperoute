@@ -23,8 +23,8 @@ import {
   makeCall,
   type PageTimes,
   prepareMapCall,
-  VIDEO_PAGE,
   VIDEO_PAGE_BASE,
+  videoPageHtml,
 } from "./videoPage";
 import { MAP_HEIGHT, MAP_WIDTH } from "./videoMap";
 import { type VideoScene, withNote } from "./videoScene";
@@ -271,7 +271,7 @@ export function RunVideo({
         testID="run-video"
         containerStyle={styles.web}
         style={styles.web}
-        source={{ html: VIDEO_PAGE, baseUrl: VIDEO_PAGE_BASE }}
+        source={{ html: videoPageHtml(), baseUrl: VIDEO_PAGE_BASE }}
         originWhitelist={["*"]}
         javaScriptEnabled
         scrollEnabled={false}

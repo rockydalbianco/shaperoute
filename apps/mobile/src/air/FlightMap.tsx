@@ -5,6 +5,7 @@ import { WebView } from "react-native-webview";
 
 import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
+import { withMapLibre } from "../map/mapPage";
 import type { Track } from "../navigation/trackRecorder";
 import { fontWeight, type Palette } from "../theme/tokens";
 import { courseOf, varioPieces } from "./flightMapData";
@@ -85,7 +86,7 @@ export function FlightMap({
 }: Props) {
   const language = useLanguage();
   const page = useMemo(
-    () => buildFlightMapPage(palette, language, { fps: __DEV__ }),
+    () => withMapLibre(buildFlightMapPage(palette, language, { fps: __DEV__ })),
     [palette, language],
   );
   const prefs = useFlightMapPrefs();

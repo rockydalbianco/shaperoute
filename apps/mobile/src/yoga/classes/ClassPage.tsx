@@ -11,11 +11,11 @@ import {
 } from "react-native";
 
 import type { AccountOutcome } from "../../api/accounts";
-import { personPhotoUri } from "../../api/people";
+import { personPhotoSource } from "../../api/people";
 import { whenLabel } from "../../groupRuns/GroupRunsRow";
 import { t } from "../../i18n";
 import { languageOption } from "../../i18n/languages";
-import { Avatar } from "../../profile/Avatar";
+import { PersonPhoto } from "../../profile/PersonPhoto";
 import { useFollowsDoor } from "../../social/followsDoor";
 import {
   color,
@@ -155,7 +155,6 @@ export function ClassPage({ lesson: first, onChanged, onClose, fetchFn }: Props)
   const cancelled = lesson.status === "cancelled";
   const upcoming = lesson.status === "upcoming";
   const canBook = upcoming && !lesson.i_booked && !lesson.mine && lesson.seats_left > 0;
-  const photo = personPhotoUri(lesson.teacher);
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <View style={styles.page} testID="yoga-class-page">
@@ -185,7 +184,11 @@ export function ClassPage({ lesson: first, onChanged, onClose, fetchFn }: Props)
           )}
 
           <View style={styles.teacher}>
-            <Avatar name={lesson.teacher.username} size={FACE} photo={photo} />
+            <PersonPhoto
+              person={lesson.teacher}
+              size={FACE}
+              source={personPhotoSource(apiUrl, token, lesson.teacher)}
+            />
             <View style={styles.teacherWords}>
               <Text style={styles.teacherName}>{teacherLine(lesson)}</Text>
               {lesson.teacher.about !== null && (
@@ -347,10 +350,10 @@ function TeacherSide({
       <Text style={styles.bookedText}>{t("{count} booked", { count })}</Text>
       {people.map((person) => (
         <View key={person.public_id} style={styles.person}>
-          <Avatar
-            name={person.username}
+          <PersonPhoto
+            person={person}
             size={SMALL_FACE}
-            photo={personPhotoUri(person)}
+            source={personPhotoSource(apiUrl, token, person)}
           />
           <Text style={styles.personName}>{person.username}</Text>
         </View>

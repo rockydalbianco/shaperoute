@@ -1,13 +1,9 @@
 import type { Language } from "../i18n/languages";
 import { kindLayers, PITCH_3D, TERRAIN_SPEC, withKinds } from "../map/mapKindStyle";
-import {
-  MAPLIBRE_CSS_SRI,
-  MAPLIBRE_CSS_URL,
-  MAPLIBRE_JS_SRI,
-  MAPLIBRE_JS_URL,
-} from "../map/mapPage";
+import { MAPLIBRE_SCRIPT_SLOT, MAPLIBRE_STYLE_SLOT } from "../map/mapPage";
 import { LABEL_FONT, mapStyleFor } from "../map/mapStyle";
 import { type Palette, vario } from "../theme/tokens";
+import { toScript } from "../ui/toScript";
 
 /**
  * The flight map's page (TASK-479 part A1, ADR-0388): MapLibre in a
@@ -60,10 +56,6 @@ export const VARIO_STOPS: readonly [number, string][] = [
   [1, vario.climb],
   [3, vario.climbStrong],
 ];
-
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
-}
 
 /** The frames the map drew a second, told every few seconds: what the hills
  * in 3D cost while the camera follows. Only in a page built with `fps`. */
@@ -118,7 +110,7 @@ export function buildFlightMapPage(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${MAPLIBRE_CSS_URL}" integrity="${MAPLIBRE_CSS_SRI}" crossorigin="anonymous">
+${MAPLIBRE_STYLE_SLOT}
 <style>
   html, body, #map { margin: 0; width: 100%; height: 100%; background: ${palette.map.background}; }
   .maplibregl-ctrl.maplibregl-ctrl-attrib { font-size: 9px; }
@@ -127,7 +119,7 @@ export function buildFlightMapPage(
 </head>
 <body>
 <div id="map"></div>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>
   var STYLE = ${toScript(style)};
   var LAYERS = ${toScript(layers)};

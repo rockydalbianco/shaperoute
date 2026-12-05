@@ -1,7 +1,7 @@
 # TASK-549 — Lo sci: la mappa della stagione, le giornate con numeri e foto, la scheda della stazione
 
-**Stato**: In lavorazione · parte 0 (documenti) dal 2026-12-03, domande
-aperte
+**Stato**: Done · 2026-12-05 · parti A–G in `main` (ultime: G2 #1995 e la
+correzione #1998); restano l'OTA 35 e la prova sul telefono
 **Fase**: 5 · **Branch**: `docs/TASK-549-part-0` (parte 0); i rami del
 codice si decidono con la lista dei file
 **ADR**: ADR-0433 · **Migrazione**: `0099` per la parte C (dal Coordinatore),
@@ -386,10 +386,10 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
 
 ## Criteri di accettazione
 
-- [ ] Ogni domanda ha una risposta scritta in «Scelte dell'utente».
-- [ ] Ogni parte ha la lista dei file approvata dal Coordinatore e test
+- [x] Ogni domanda ha una risposta scritta in «Scelte dell'utente».
+- [x] Ogni parte ha la lista dei file approvata dal Coordinatore e test
   deterministici.
-- [ ] Nessun logo di terzi nell'app senza la scelta scritta dell'utente.
+- [x] Nessun logo di terzi nell'app senza la scelta scritta dell'utente.
 
 ## Registro
 
@@ -503,3 +503,34 @@ disegna la mappa dentro una pagina (D, F) si vede aprendo
   del Coordinatore (fork 4): migrazione 0103_ski_day_notes; G1 server →
   passo sul server (sì dell'utente) → G-privacy (sì dell'utente sui
   testi) → G2 app, che non va in un OTA prima che G1 sia sul server.
+- 2026-12-05: G1 = #1955 unita (`3ed2d804`): `PUT`/`DELETE
+  /me/activities/{key}/ski-notes`, `GET /me/ski-evenings-board`,
+  migrazione `0103_ski_day_notes` (due colonne senza default e un CHECK
+  `NOT VALID`: misurata su 200.000 giornate, 0,33 s, tabella non
+  riscritta). Passo 40 sul server fatto dal Coordinatore col sì
+  dell'utente (`32e44779`, la `0103` applicata).
+- 2026-12-05: testi della privacy della G: «Sì, così». Un paragrafo dopo
+  quello del meteo dello sci, in cinque lingue, e la data della privacy al
+  5 dicembre 2026: #1960 unita (`39d04201`). La copia sul sito è del
+  Coordinatore, col sì dell'utente.
+- 2026-12-05: testi della parte G2: «Sì, così». In cinque lingue: «Share
+  rating and après-ski» → «Condividi voto e après-ski»; «Shared: it counts
+  on the evenings leaderboard once the day is published.» → «Condiviso:
+  conta nella classifica delle serate quando la giornata è pubblicata.»;
+  «Could not share. Try again.» → «Condivisione non riuscita. Riprova.»;
+  «Evenings leaderboard» → «Classifica delle serate»; «{count} evening /
+  {count} evenings» → «{count} serata / {count} serate»; «No shared
+  evenings yet.» → «Ancora nessuna serata condivisa.»; «The leaderboard
+  could not load.» → «La classifica non si è caricata.» (de, fr, es in
+  `out/TASK-549/G2-testi.md`). La media si scrive «4.5» come nella
+  tessera della stagione.
+- 2026-12-05: G2 = #1995 unita (`abf5b5ee`): l'interruttore per giornata
+  in `SkiDayNotes`, lo stato della condivisione in `ski-notes.json`
+  (`sharing`: put, sent, delete), gli invii in attesa che ripartono
+  all'apertura di «Giornate», la classifica delle serate in fondo a
+  «Giornate». Prova nel simulatore contro un'API locale: tutto giusto,
+  tranne che la classifica non si richiedeva dopo una condivisione fatta
+  dalla pagina della giornata. Correzione #1998 (solo `SkiDaysPage.tsx` e
+  il suo test, lista dal Coordinatore): la classifica si richiede quando
+  una condivisione arriva al server. Task chiuso: restano l'OTA 35 e la
+  prova sul telefono.

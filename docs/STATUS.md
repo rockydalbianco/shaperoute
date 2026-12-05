@@ -64,6 +64,9 @@ schede di sci e allenamento (`tasks/TASK-469.md`, «Cosa resta»).
 nuovo (4782 percorsi, sul server dal passo 32).
 **TASK-544** (chiuso): dopo l'OTA 32, sul telefono, la mappa dei decolli
 trascinata a scatti carica i siti appena si ferma.
+**TASK-549** (chiuso): dopo l'OTA 35, sul telefono, in modalità sci:
+«Giornate» con la mappa, le stazioni e la classifica delle serate; un voto
+condiviso da una giornata pubblicata che entra in classifica.
 
 ## In lavorazione
 
@@ -94,12 +97,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto
   e app, «Soon» finché spenti), poi B2 e B3. File: lista nel task file ·
   `tasks/TASK-533.md`
-- **TASK-549 — Lo sci: mappa della stagione, giornate con numeri e foto,
-  scheda della stazione, voto e après-ski** · ADR-0433; richiesta
-  dell'utente del 2026-12-03; A, B, C (server) in `main` (#1909, #1911,
-  #1912), sul server il deploy con la `0099`, l'import e le icone col sì
-  dell'utente; dentro anche la 429 E (parte F). D: lista approvata, testi
-  dall'utente. File: lista nel task file · `tasks/TASK-549.md`
 - **TASK-548 — Lezioni di yoga online tenute da insegnanti** · ADR-0432;
   parte 0 chiusa il 2026-12-03: dal vivo sul link dell'insegnante, pagate
   in-app (80 % all'insegnante), niente vendita prima della società; prima

@@ -14,22 +14,35 @@ GET /me/matches/{key} gives it back to its owner. A run that is not there,
 not the owner's, or of another sport answers 404, for both. Deleting the
 run, or the account, deletes the match.
 
+GET /me/matches?sport=&from=YYYY-MM-DD&to=YYYY-MM-DD (part B4a) lists the
+owner's runs of that sport begun between the two days (both counted, by
+UTC, as the outings of sport_outings.py), the latest first, each with its
+match when it has one, and what the «Matches» page sums: the matches, the
+wins, draws and losses, the goals, the assists, the metres; and the records,
+the most goals and the most metres in one match. The app says the season.
+
+A match keeps its pitch (part B5a), the rectangle the app draws the heat
+map of the track on: four corners and where they come from, OpenStreetMap
+(GET /pitches, pitches.py) or two taps on the corners.
+
 Basketball, tennis and padel widen this in their own parts (D, H); a match
 without a track is part B6.
 """
 
 from __future__ import annotations
 
+import math
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Any, Literal, get_args
 
-from fastapi import APIRouter, Depends, FastAPI, Response
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Response
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from route_engine.geo import latlon_to_local
 
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
@@ -41,6 +54,14 @@ from shaperoute_api.accounts import (
 )
 from shaperoute_api.activities import Key
 from shaperoute_api.db import Database
+from shaperoute_api.pitches import (
+    PITCH_SIDE_MAX_M,
+    PITCH_SIDE_MIN_M,
+    Pitches,
+    PitchesBody,
+    pitches_dependency,
+    pitches_near,
+)
 from shaperoute_api.schemas import ErrorBody
 
 MatchSport = Literal["football", "futsal"]
@@ -56,6 +77,7 @@ Position = Literal[
     "universal",
 ]
 EventKind = Literal["goal", "assist", "yellow", "red"]
+PitchSource = Literal["osm", "taps"]
 
 # The positions each sport lets choose before the whistle (part 0, choice 6).
 POSITIONS: dict[str, tuple[str, ...]] = {
@@ -74,6 +96,15 @@ MAX_EVENTS = 200
 TRACK_SLACK_S = 120
 # Two yellows make the red; one red ends a player's match.
 MAX_CARDS = {"yellow": 2, "red": 1}
+
+# A pitch's corners are right angles, within what two taps on a phone's
+# map or OpenStreetMap's outline give.
+PITCH_ANGLE_SLACK_DEG = 10.0
+
+# As the outings (sport_outings.py): a season is a year at most.
+MAX_LIST_DAYS = 400
+LONG_SEASON = f"A season is at most {MAX_LIST_DAYS} days."
+BACKWARDS = "«to» comes before «from»."
 
 UNKNOWN_MATCH = "No football or five-a-side match with this key."
 NO_FORMAT = "Only football has a format, eleven or seven a side."
@@ -118,6 +149,40 @@ class MatchEventBody(BaseModel):
         return self
 
 
+Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
+Longitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
+
+
+class MatchPitchBody(BaseModel):
+    """The pitch of a match (part B5a): four (lat, lon) around a rectangle,
+    and where they come from."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    corners: list[tuple[Latitude, Longitude]] = Field(min_length=4, max_length=4)
+    source: PitchSource
+
+    @model_validator(mode="after")
+    def a_pitch(self) -> MatchPitchBody:
+        origin = self.corners[0]
+        xy = [latlon_to_local(origin, corner) for corner in self.corners]
+        for i in range(4):
+            before, here, after = xy[i - 1], xy[i], xy[(i + 1) % 4]
+            side = math.dist(here, after)
+            if not PITCH_SIDE_MIN_M <= side <= PITCH_SIDE_MAX_M:
+                raise ValueError(
+                    f"a pitch's sides are {PITCH_SIDE_MIN_M:g}"
+                    f" to {PITCH_SIDE_MAX_M:g} m"
+                )
+            a = (before[0] - here[0], before[1] - here[1])
+            b = (after[0] - here[0], after[1] - here[1])
+            cos = (a[0] * b[0] + a[1] * b[1]) / (math.hypot(*a) * math.hypot(*b))
+            angle = math.degrees(math.acos(max(-1.0, min(1.0, cos))))
+            if abs(angle - 90) > PITCH_ANGLE_SLACK_DEG:
+                raise ValueError("a pitch's corners are right angles")
+        return self
+
+
 class MatchRequestBody(BaseModel):
     """PUT /me/matches/{key}: packages/shared-types/fixtures/match.json."""
 
@@ -131,6 +196,7 @@ class MatchRequestBody(BaseModel):
     score_them: int = Field(ge=0, le=MAX_SCORE)
     halves: list[HalfBody] = Field(default_factory=list, max_length=MAX_HALVES)
     events: list[MatchEventBody] = Field(default_factory=list, max_length=MAX_EVENTS)
+    pitch: MatchPitchBody | None = None
 
     @model_validator(mode="after")
     def halves_one_after_the_other(self) -> MatchRequestBody:
@@ -175,6 +241,11 @@ class MatchEventSavedBody(BaseModel):
     second: float | None = None
 
 
+class MatchPitchSavedBody(BaseModel):
+    corners: list[tuple[float, float]]
+    source: PitchSource
+
+
 class MatchBody(BaseModel):
     """A match as saved: packages/shared-types src/match.ts."""
 
@@ -189,7 +260,131 @@ class MatchBody(BaseModel):
     score_them: int
     halves: list[MatchHalfBody]
     events: list[MatchEventSavedBody]
+    pitch: MatchPitchSavedBody | None = None
     updated_at: datetime
+
+
+class MatchRowBody(BaseModel):
+    """A match of the list: packages/shared-types/fixtures/match-list.json.
+    The run's numbers always; the match's null for a run saved without
+    one."""
+
+    id: str
+    """The key of its run."""
+    started_at: datetime
+    distance_m: float = Field(ge=0)
+    duration_s: int = Field(ge=0)
+    format: MatchFormat | None = None
+    team: str | None = None
+    opponent: str | None = None
+    position: Position | None = None
+    score_us: int | None = None
+    score_them: int | None = None
+    goals: int = 0
+    assists: int = 0
+
+
+class MatchTotalsBody(BaseModel):
+    played: int
+    """Every run of the sport in the days, with its match or not."""
+    wins: int
+    draws: int
+    losses: int
+    """Of the matches with their score."""
+    goals: int
+    assists: int
+    distance_m: float
+
+
+class MatchRecordBody(BaseModel):
+    """The match of a record, by its run's key, and what it reached."""
+
+    id: str
+    value: float
+
+
+class MatchRecordsBody(BaseModel):
+    goals: MatchRecordBody | None = None
+    """The most goals in one match; none without a goal."""
+    distance: MatchRecordBody | None = None
+    """The most metres in one match; none without a match."""
+
+
+class MatchListBody(BaseModel):
+    activity: MatchSport
+    from_day: date = Field(serialization_alias="from")
+    to_day: date = Field(serialization_alias="to")
+    matches: list[MatchRowBody]
+    totals: MatchTotalsBody
+    records: MatchRecordsBody
+
+
+# A match's own goals and assists, counted from its taps.
+_COUNT_SQL = (
+    "(SELECT count(*) FROM jsonb_array_elements(m.events) e" " WHERE e ->> 'kind' = %s)"
+)
+LIST_SQL = (
+    "SELECT r.key, r.started_at, r.distance_m, r.duration_s, m.format,"
+    " m.team, m.opponent, m.position, m.score_us, m.score_them,"
+    f" coalesce({_COUNT_SQL}, 0) AS goals,"
+    f" coalesce({_COUNT_SQL}, 0) AS assists"
+    " FROM runs r LEFT JOIN run_matches m ON m.run_id = r.id"
+    " WHERE r.user_id = %s AND r.activity = %s"
+    " AND r.started_at >= %s AND r.started_at < %s"
+    " ORDER BY r.started_at DESC, r.id DESC"
+)
+
+
+def _row(row: Mapping[str, Any]) -> MatchRowBody:
+    return MatchRowBody(
+        id=row["key"],
+        started_at=row["started_at"],
+        distance_m=float(row["distance_m"]),
+        duration_s=row["duration_s"],
+        format=row["format"],
+        team=row["team"],
+        opponent=row["opponent"],
+        position=row["position"],
+        score_us=row["score_us"],
+        score_them=row["score_them"],
+        goals=row["goals"],
+        assists=row["assists"],
+    )
+
+
+def match_totals(rows: list[MatchRowBody]) -> MatchTotalsBody:
+    """What the «Matches» page sums of `rows`."""
+    scored = [
+        (row.score_us, row.score_them)
+        for row in rows
+        if row.score_us is not None and row.score_them is not None
+    ]
+    return MatchTotalsBody(
+        played=len(rows),
+        wins=sum(us > them for us, them in scored),
+        draws=sum(us == them for us, them in scored),
+        losses=sum(us < them for us, them in scored),
+        goals=sum(row.goals for row in rows),
+        assists=sum(row.assists for row in rows),
+        distance_m=sum(row.distance_m for row in rows),
+    )
+
+
+def match_records(rows: list[MatchRowBody]) -> MatchRecordsBody:
+    """The most goals and the most metres in one match; on a tie, the
+    earlier match keeps it (`rows` are the latest first)."""
+    goals = max(reversed(rows), key=lambda row: row.goals, default=None)
+    far = max(reversed(rows), key=lambda row: row.distance_m, default=None)
+    return MatchRecordsBody(
+        goals=(
+            None
+            if goals is None or goals.goals == 0
+            else MatchRecordBody(id=goals.id, value=goals.goals)
+        ),
+        distance=(
+            None if far is None else MatchRecordBody(id=far.id, value=far.distance_m)
+        ),
+    )
 
 
 def _sport_checked(activity: str, body: MatchRequestBody) -> None:
@@ -211,6 +406,15 @@ def _events(body: MatchRequestBody) -> list[dict[str, Any]]:
     ]
 
 
+def _pitch(body: MatchRequestBody) -> dict[str, Any] | None:
+    if body.pitch is None:
+        return None
+    return {
+        "corners": [[round(lat, 7), round(lon, 7)] for lat, lon in body.pitch.corners],
+        "source": body.pitch.source,
+    }
+
+
 def _halves(body: MatchRequestBody) -> list[dict[str, float]]:
     return [
         {"from_s": round(half.from_s, 3), "to_s": round(half.to_s, 3)}
@@ -220,7 +424,7 @@ def _halves(body: MatchRequestBody) -> list[dict[str, float]]:
 
 MATCH_SQL = (
     "SELECT r.key, r.activity, m.format, m.team, m.opponent, m.position,"
-    " m.score_us, m.score_them, m.halves, m.events, m.updated_at"
+    " m.score_us, m.score_them, m.halves, m.events, m.pitch, m.updated_at"
     " FROM runs r JOIN run_matches m ON m.run_id = r.id"
     " WHERE r.user_id = %s AND r.key = %s AND r.activity = ANY(%s)"
 )
@@ -245,6 +449,7 @@ def _body(row: DictRow) -> MatchBody:
         score_them=row["score_them"],
         halves=[MatchHalfBody(**half) for half in row["halves"]],
         events=[MatchEventSavedBody(**event) for event in row["events"]],
+        pitch=None if row["pitch"] is None else MatchPitchSavedBody(**row["pitch"]),
         updated_at=row["updated_at"],
     )
 
@@ -286,17 +491,20 @@ class Matches:
                 body.score_them,
                 Jsonb(_halves(body)),
                 Jsonb(_events(body)),
+                None if body.pitch is None else Jsonb(_pitch(body)),
                 self.now(),
             )
             created = conn.execute(
                 "INSERT INTO run_matches (run_id, format, team, opponent,"
-                " position, score_us, score_them, halves, events, updated_at)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                " position, score_us, score_them, halves, events, pitch,"
+                " updated_at)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
                 " ON CONFLICT (run_id) DO UPDATE SET format = EXCLUDED.format,"
                 " team = EXCLUDED.team, opponent = EXCLUDED.opponent,"
                 " position = EXCLUDED.position, score_us = EXCLUDED.score_us,"
                 " score_them = EXCLUDED.score_them, halves = EXCLUDED.halves,"
-                " events = EXCLUDED.events, updated_at = EXCLUDED.updated_at"
+                " events = EXCLUDED.events, pitch = EXCLUDED.pitch,"
+                " updated_at = EXCLUDED.updated_at"
                 " RETURNING (xmax = 0) AS created",
                 (run["id"], *values),
             ).fetchone()
@@ -304,6 +512,25 @@ class Matches:
             row = conn.execute(MATCH_SQL, (user_id, key, list(MATCH_SPORTS))).fetchone()
             assert row is not None
             return _body(row), bool(created["created"])
+
+    def season(
+        self, user_id: int, sport: MatchSport, from_day: date, to_day: date
+    ) -> MatchListBody:
+        since = datetime.combine(from_day, time.min, tzinfo=UTC)
+        until = datetime.combine(to_day + timedelta(days=1), time.min, tzinfo=UTC)
+        with self.database.connect() as conn:
+            found = conn.execute(
+                LIST_SQL, ("goal", "assist", user_id, sport, since, until)
+            ).fetchall()
+        rows = [_row(row) for row in found]
+        return MatchListBody(
+            activity=sport,
+            from_day=from_day,
+            to_day=to_day,
+            matches=rows,
+            totals=match_totals(rows),
+            records=match_records(rows),
+        )
 
 
 # --- The endpoints ---
@@ -318,6 +545,7 @@ def matches_of(
 
 Kept = Annotated[Matches, Depends(matches_of)]
 Me = Annotated[UserBody, Depends(current_user)]
+Near = Annotated[Pitches, Depends(pitches_dependency)]
 
 
 def match_routes() -> APIRouter:
@@ -332,6 +560,39 @@ def match_routes() -> APIRouter:
         if match is None:
             raise AccountError(404, "http_error", UNKNOWN_MATCH)
         return match
+
+    # The season of the «Matches» page (part B4a).
+    @router.get(
+        "/me/matches",
+        responses={422: {"model": ErrorBody}},
+        response_model_by_alias=True,
+    )
+    def list_matches(
+        sport: MatchSport,
+        from_day: Annotated[date, Query(alias="from")],
+        to_day: Annotated[date, Query(alias="to")],
+        matches: Kept,
+        user: Me,
+    ) -> MatchListBody:
+        if to_day < from_day:
+            raise HTTPException(422, BACKWARDS)
+        if (to_day - from_day).days + 1 > MAX_LIST_DAYS:
+            raise HTTPException(422, LONG_SEASON)
+        return matches.season(user.id, sport, from_day, to_day)
+
+    # The football pitches of OpenStreetMap near the end of a match (part
+    # B5a, pitches.py): signed in only.
+    @router.get(
+        "/pitches",
+        responses={503: {"model": ErrorBody}},
+    )
+    def near_pitches(
+        lat: Annotated[float, Query(ge=-90, le=90, allow_inf_nan=False)],
+        lon: Annotated[float, Query(ge=-180, le=180, allow_inf_nan=False)],
+        pitches: Near,
+        user: Me,
+    ) -> PitchesBody:
+        return pitches_near(pitches, (lat, lon))
 
     # The first time 201, then 200 with what was sent in place of what was.
     @router.put(

@@ -37,11 +37,11 @@ import {
   readConversation,
   sendMessage,
 } from "../api/messages";
-import { personPhotoUri } from "../api/people";
+import { type PersonPicture, personPhotoSource } from "../api/people";
 import { useFavoritesDoor } from "../favorites/favoritesDoor";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { ReportMenu } from "../social/ReportMenu";
 import {
   color,
@@ -713,7 +713,11 @@ export function ConversationScreen({
     <View style={styles.screen}>
       <View style={styles.titleRow}>
         <BackButton onPress={onBack} />
-        <Avatar name={who.username} size={PHOTO_SIDE} photo={personPhotoUri(who)} />
+        <PersonPhoto
+          person={who}
+          size={PHOTO_SIDE}
+          source={personPhotoSource(apiUrl, token, who, apiKey)}
+        />
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           {who.username}
         </Text>
@@ -740,7 +744,13 @@ export function ConversationScreen({
             // Outside the list: an inverted list shows its empty part upside down.
             <View style={styles.messages}>
               {(shown.state === "open" || shown.state === "first") &&
-                draft === null && <Starters person={who} onPick={setText} />}
+                draft === null && (
+                  <Starters
+                    person={who}
+                    source={personPhotoSource(apiUrl, token, who, apiKey)}
+                    onPick={setText}
+                  />
+                )}
             </View>
           ) : (
             <FlatList
@@ -967,9 +977,12 @@ function Bubble({
  */
 function Starters({
   person,
+  source,
   onPick,
 }: {
   person: Person;
+  /** Their picture at its address (TASK-556); null: none. */
+  source: PersonPicture | null;
   onPick: (text: string) => void;
 }) {
   const name = person.username;
@@ -984,7 +997,7 @@ function Starters({
       keyboardShouldPersistTaps="handled"
       testID="conversation-empty"
     >
-      <Avatar name={name} size={EMPTY_PHOTO_SIDE} photo={personPhotoUri(person)} />
+      <PersonPhoto person={person} size={EMPTY_PHOTO_SIDE} source={source} />
       <Text style={styles.emptyName} numberOfLines={1}>
         {name}
       </Text>

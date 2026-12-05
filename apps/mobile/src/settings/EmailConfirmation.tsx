@@ -4,6 +4,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { AccountEmail } from "../account/accountEmail";
 import { t } from "../i18n";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import {
   color,
   fontSize,
@@ -101,9 +103,10 @@ function Button({
   busy: boolean;
   onPress: () => void;
 }) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   return (
     <Pressable
-      style={[styles.button, busy && styles.busy]}
+      style={[styles.button, plain, busy && styles.busy]}
       onPress={onPress}
       disabled={busy}
       accessibilityRole="button"

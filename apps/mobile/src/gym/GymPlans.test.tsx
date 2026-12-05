@@ -145,7 +145,7 @@ async function gymAndRun() {
   expect(screen.getByText("Next · 2 chosen")).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("wizard-next"));
   // Running first with a distance: «Just keep fit» as before (TASK-461 B).
-  expect(screen.getByTestId("target-keep-fit")).toBeSelected();
+  expect(screen.getByTestId("target-keep-fit")).toBeChecked();
   await fireEvent.press(screen.getByTestId("wizard-next"));
 }
 
@@ -161,7 +161,7 @@ test("«New plan» is the guide: goal, days, the plan ready, the weeks, the name
 
   // 1. The goal, «More muscle» chosen already; more strength instead.
   expect(screen.getByText("STEP 2 OF 7")).toBeOnTheScreen();
-  expect(screen.getByTestId("wizard-goal-muscle")).toBeSelected();
+  expect(screen.getByTestId("wizard-goal-muscle")).toBeChecked();
   expect(screen.getByText("5 × 5 · rest 3 min")).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("wizard-goal-strength"));
   await fireEvent.press(screen.getByTestId("wizard-next"));
@@ -194,7 +194,7 @@ test("«New plan» is the guide: goal, days, the plan ready, the weeks, the name
   await fireEvent.press(screen.getByTestId("wizard-next"));
 
   // 4. More load each week, four weeks; six instead.
-  expect(screen.getByTestId("wizard-mode-load")).toBeSelected();
+  expect(screen.getByTestId("wizard-mode-load")).toBeChecked();
   expect(screen.getByTestId("wizard-week-4")).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("wizard-weeks-6"));
   expect(screen.getByTestId("wizard-week-6")).toBeOnTheScreen();
@@ -277,14 +277,14 @@ test("a bodyweight plan with running: no kg, A and B, more reps and seconds (TAS
   ).toBeOnTheScreen();
   expect(screen.getByText("4 × 12 · rest 60 s")).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("wizard-goal-tone"));
-  expect(screen.getByTestId("wizard-equipment-none")).toBeSelected();
+  expect(screen.getByTestId("wizard-equipment-none")).toBeChecked();
   await fireEvent.press(screen.getByTestId("wizard-equipment-bar"));
   await fireEvent.press(screen.getByTestId("wizard-next"));
 
   // 2. Days for each sport: A, run, B, A, run.
   expect(screen.getByText("How many days for each sport?")).toBeOnTheScreen();
-  expect(screen.getByTestId("wizard-count-body-3")).toBeSelected();
-  expect(screen.getByTestId("wizard-runs-2")).toBeSelected();
+  expect(screen.getByTestId("wizard-count-body-3")).toBeChecked();
+  expect(screen.getByTestId("wizard-runs-2")).toBeChecked();
   expect(screen.getByTestId("wizard-day-1")).toHaveTextContent("A");
   expect(screen.getByTestId("wizard-day-3")).toHaveTextContent("B");
   expect(screen.getByTestId("wizard-day-5")).toHaveTextContent("A");
@@ -303,11 +303,11 @@ test("a bodyweight plan with running: no kg, A and B, more reps and seconds (TAS
   );
   expect(screen.getByTestId("session-item-2")).toHaveTextContent(/Pull-up/);
   expect(screen.getByText("A pull-up bar")).toBeOnTheScreen();
-  expect(screen.queryByText("Write the kg at the first workout")).toBeNull();
+  expect(screen.queryByText("Write the weight at the first workout")).toBeNull();
   await fireEvent.press(screen.getByTestId("wizard-next"));
 
   // 4. More each week: 15 · 40 s, 16 · 45 s, 17 · 50 s, then lighter.
-  expect(screen.getByTestId("wizard-mode-reps")).toBeSelected();
+  expect(screen.getByTestId("wizard-mode-reps")).toBeChecked();
   expect(screen.queryByTestId("wizard-mode-load")).toBeNull();
   expect(screen.getByTestId("wizard-week-2")).toHaveTextContent(/16 · 45 s/);
   expect(screen.getByTestId("wizard-week-4")).toHaveTextContent(/Lighter/);
@@ -346,11 +346,11 @@ test("toward 60 km by bike with bodyweight: the target, today, when, the ladder 
 
   // 1. Where to: 60 km chosen already.
   expect(screen.getByText("Where do you want to get to?")).toBeOnTheScreen();
-  expect(screen.getByTestId("target-chip-60000")).toBeSelected();
+  expect(screen.getByTestId("target-chip-60000")).toBeChecked();
   await fireEvent.press(screen.getByTestId("wizard-next"));
 
   // 2. Where one is today: from zero (no rides), then 30 km.
-  expect(screen.getByTestId("target-zero")).toBeSelected();
+  expect(screen.getByTestId("target-zero")).toBeChecked();
   for (let i = 0; i < 20; i += 1) {
     await fireEvent.press(screen.getByTestId("target-level-more"));
   }
@@ -360,7 +360,7 @@ test("toward 60 km by bike with bodyweight: the target, today, when, the ladder 
   // 3. The bodyweight goal, then the days: bodyweight Mon, Wed, Fri; the
   // bike Tue and Sat.
   await fireEvent.press(screen.getByTestId("wizard-next"));
-  expect(screen.getByTestId("wizard-count-bike-2")).toBeSelected();
+  expect(screen.getByTestId("wizard-count-bike-2")).toBeChecked();
   expect(
     within(screen.getByTestId("wizard-day-2")).getByTestId("sport-icon-cycling", {
       includeHiddenElements: true,
@@ -374,7 +374,7 @@ test("toward 60 km by bike with bodyweight: the target, today, when, the ladder 
   await fireEvent.press(screen.getByTestId("wizard-next"));
 
   // 4. When I'm ready: the plan counts its weeks.
-  expect(screen.getByTestId("target-when-ready")).toBeSelected();
+  expect(screen.getByTestId("target-when-ready")).toBeChecked();
   expect(
     screen.getByText("The plan counts the weeks by itself: 11 weeks"),
   ).toBeOnTheScreen();
@@ -594,7 +594,7 @@ test("run days in the guide: «And running?», the week, the run's editor (TASK-
   await fireEvent.press(screen.getByTestId("wizard-next"));
 
   // Two runs at first, on Tuesday and Saturday.
-  expect(screen.getByTestId("wizard-runs-2")).toBeSelected();
+  expect(screen.getByTestId("wizard-runs-2")).toBeChecked();
   expect(
     within(screen.getByTestId("wizard-day-2")).getByTestId("sport-icon-running", {
       includeHiddenElements: true,

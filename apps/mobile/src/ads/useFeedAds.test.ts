@@ -132,3 +132,24 @@ test("when the Feed goes, its ads go, and one on its way too", async () => {
   });
   expect(coming.destroyed).toBe(true);
 });
+
+test("without an ad network nothing is asked, and a post seen draws nothing again", async () => {
+  // TASK-557 part C: the store build has no AdMob, `views` is null.
+  const load = jest.fn(() => Promise.resolve(null));
+  const network: FeedAds = { views: null, load };
+  let renders = 0;
+  const { result } = await renderHook(() => {
+    renders += 1;
+    return useFeedAds(30, true, network);
+  });
+  await act(async () => {});
+  const before = renders;
+  await act(async () => {
+    for (let post = 1; post < 30; post += 1) {
+      result.current.see(post);
+    }
+  });
+  expect(renders).toBe(before);
+  expect(load).not.toHaveBeenCalled();
+  expect(result.current.ads).toEqual([]);
+});

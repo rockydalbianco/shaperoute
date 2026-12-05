@@ -6,7 +6,7 @@ import {
   type Stretch,
   type Walk,
 } from "@shaperoute/shared-types";
-import { File, Paths } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
 import { AppState, type AppStateStatus } from "react-native";
 
 import { currentOwner } from "../account/currentOwner";
@@ -228,14 +228,56 @@ const MAX_ASIDE = 100;
 /** The file of the `n`th run of `owner` set aside, and its journal:
  * «current-run.12.json», then «current-run.12-2.json»… (TASK-507). */
 function asideFiles(owner: number, n: number): { run: File; journal: File } {
+  const names = asideNames(owner, n);
+  return {
+    run: new File(Paths.document, names.run),
+    journal: new File(Paths.document, names.journal),
+  };
+}
+
+/** The names of those two files. */
+function asideNames(owner: number, n: number): { run: string; journal: string } {
   const tag = n === 1 ? `${owner}` : `${owner}-${n}`;
   return {
-    run: new File(Paths.document, RUN_FILE.replace(/\.json$/, `.${tag}.json`)),
-    journal: new File(
-      Paths.document,
-      JOURNAL_FILE.replace(/\.journal$/, `.${tag}.journal`),
-    ),
+    run: RUN_FILE.replace(/\.json$/, `.${tag}.json`),
+    journal: JOURNAL_FILE.replace(/\.journal$/, `.${tag}.journal`),
   };
+}
+
+/** The names in the phone's documents folder, read in one call (TASK-536):
+ * a file made and asked for each of the `MAX_ASIDE` names held the app's
+ * first render for ~0.16 s each time the run file was read. Null when the
+ * folder does not list: each file is then asked for on its own, as before. */
+function documentNames(): ReadonlySet<string> | null {
+  try {
+    return new Set(new Directory(Paths.document).list().map((item) => item.name));
+  } catch {
+    return null;
+  }
+}
+
+/** The lowest number from 1 to `MAX_ASIDE` for which `wanted` says yes of
+ * `owner`'s two names, or null. From the folder's names when they read,
+ * else asking the phone for each file. */
+function firstAside(
+  owner: number,
+  wanted: (run: boolean, journal: boolean) => boolean,
+): number | null {
+  const names = documentNames();
+  for (let n = 1; n <= MAX_ASIDE; n += 1) {
+    if (names !== null) {
+      const each = asideNames(owner, n);
+      if (wanted(names.has(each.run), names.has(each.journal))) {
+        return n;
+      }
+    } else {
+      const aside = asideFiles(owner, n);
+      if (wanted(aside.run.exists, aside.journal.exists)) {
+        return n;
+      }
+    }
+  }
+  return null;
 }
 
 /**
@@ -260,30 +302,27 @@ function moveRuns(): void {
   const who = currentOwner();
   const there = ownerInFile();
   if (there !== null && there !== who) {
-    for (let n = 1; n <= MAX_ASIDE; n += 1) {
-      const aside = asideFiles(there, n);
-      if (aside.run.exists || aside.journal.exists) {
-        continue;
-      }
+    // The first number with neither file: nothing is written over.
+    const free = firstAside(there, (run, journal) => !run && !journal);
+    if (free !== null) {
+      const aside = asideFiles(there, free);
       // The journal first: a file without its journal would lose its end.
       if (moveText(journalFile(), aside.journal) && moveText(runFile(), aside.run)) {
         journalEmptied = true;
       }
-      break;
     }
   }
   if (who === null || !slotHoldsNothing()) {
     return;
   }
-  for (let n = 1; n <= MAX_ASIDE; n += 1) {
-    const aside = asideFiles(who, n);
-    if (!aside.run.exists) {
-      continue;
-    }
-    if (moveText(aside.journal, journalFile())) {
-      moveText(aside.run, runFile());
-    }
+  // The lowest number of this account's own comes back.
+  const own = firstAside(who, (run) => run);
+  if (own === null) {
     return;
+  }
+  const aside = asideFiles(who, own);
+  if (moveText(aside.journal, journalFile())) {
+    moveText(aside.run, runFile());
   }
 }
 

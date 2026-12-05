@@ -39,6 +39,7 @@ import {
 } from "./addToFeedEntries";
 import { PastActivityPost } from "./PastActivityPost";
 import { PlanPostFlow } from "./PlanPostFlow";
+import { RoutinePostFlow } from "./RoutinePostFlow";
 import { SleepPostPage } from "./SleepPostPage";
 
 type Props = {
@@ -225,6 +226,15 @@ export function AddToFeed({
             {entry?.id === "plan" && (
               <View style={styles.card}>
                 <PlanPostFlow
+                  onDone={close}
+                  fetchFn={fetchFn}
+                  width={width - 2 * (space.lg + space.md)}
+                />
+              </View>
+            )}
+            {entry?.id === "routine" && (
+              <View style={styles.card}>
+                <RoutinePostFlow
                   onDone={close}
                   fetchFn={fetchFn}
                   width={width - 2 * (space.lg + space.md)}

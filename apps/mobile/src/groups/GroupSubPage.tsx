@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { Animated, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { personPhotoUri } from "../api/people";
+import type { PersonPicture } from "../api/people";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -98,10 +98,14 @@ export function useListBottom(): { gap: number; paddingBottom: number } {
 export function PersonLine({
   person,
   note,
+  source = null,
   onOpen,
   children,
 }: {
   person: Person;
+  /** Their picture at its address (TASK-556, personPhotoSource); null or
+   * left out: the base64 or the letter, as before. */
+  source?: PersonPicture | null;
   /** A word under the name: the role. */
   note?: string | null;
   onOpen: (person: Person) => void;
@@ -115,7 +119,7 @@ export function PersonLine({
         accessibilityRole="button"
         accessibilityLabel={t("{name}'s profile", { name: person.username })}
       >
-        <Avatar name={person.username} size={FACE} photo={personPhotoUri(person)} />
+        <PersonPhoto person={person} size={FACE} source={source} />
         <View style={styles.names}>
           <Text style={styles.name} numberOfLines={1}>
             {person.username}

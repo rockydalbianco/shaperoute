@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { t } from "../i18n";
@@ -6,7 +6,7 @@ import type { Track } from "../navigation/trackRecorder";
 import { Tile } from "../screens/RunPanel";
 import { color, radius, space } from "../theme/tokens";
 import { useUnits } from "../units/useUnits";
-import { NM_UNIT, waterNumbers } from "./waterNumbers";
+import { NM_UNIT, waterNumbersKeeper } from "./waterNumbers";
 import type { WaterSport } from "./waterSport";
 
 /**
@@ -16,13 +16,16 @@ import type { WaterSport } from "./waterSport";
  * far and the longest: its top speed is at the end. The speed now, the
  * average and the time are the recording's, under it, in knots where the
  * sport has them. Two to a row at most, as the flight's: «Longest wave» is
- * cut short three abreast. Worked out once per fix: nothing ticks here.
+ * cut short three abreast. Worked out once per fix, and from that fix
+ * alone (TASK-557 part E): nothing ticks here.
  */
 export function WaterLive({ sport, track }: { sport: WaterSport; track: Track }) {
   const units = useUnits();
+  // One keeper for the life of the panel: it holds what it has read.
+  const [keeper] = useState(waterNumbersKeeper);
   const numbers = useMemo(
-    () => waterNumbers(sport, track, units),
-    [sport, track, units],
+    () => keeper(sport, track, units),
+    [keeper, sport, track, units],
   );
   return (
     <View style={styles.box} testID="water-live">

@@ -105,13 +105,14 @@ from shaperoute_api.follows import (
     MAX_PAGE_SIZE,
     NO_PROFILE,
     PAGE_SIZE,
-    PERSON_COLUMNS,
     PersonBody,
     _account,
     _apart,
     _person,
     apart_sql,
     follows_sql,
+    person_columns,
+    reads_photo_urls,
 )
 from shaperoute_api.push import PushEvent, notify
 from shaperoute_api.reads import EVERYTHING, READS_HEADER, Reads, Shown
@@ -271,6 +272,11 @@ class DrawingCardBody(BaseModel):
     """At most 64 points of its line."""
 
 
+# What a post without a run that can be sent is (TASK-562): drawings.py
+# calls them so in a drawing's `source`.
+PostCardSource = Literal["plan", "routine"]
+
+
 class PostCardBody(BaseModel):
     """A post as the conversation shows it to who asks (TASK-455, ADR-0382):
     packages/shared-types/fixtures/message-post.json. GET /drawings/{id} has
@@ -291,6 +297,14 @@ class PostCardBody(BaseModel):
     rotation_deg: float | None
     preview: list[LatLon]
     """At most 64 points of its line; none for a post without one."""
+    source: PostCardSource | None = None
+    """A gym plan posted (TASK-485) or a stretching routine posted (TASK-466
+    part E), without a run (TASK-562): its activity is `gym` or
+    `stretching`, no distance, no line. Null for the post of a run. Only an
+    app that reads `plans` or `routines` is given one."""
+    name: str | None = None
+    """The plan's or the routine's name, as its post carries it; null for
+    the post of a run."""
 
 
 class LiveCardBody(BaseModel):
@@ -583,9 +597,11 @@ def _other(conn: Connection[DictRow], user_id: int, public_id: str) -> int:
     return other
 
 
-def _person_of(conn: Connection[DictRow], user_id: int) -> PersonBody:
+def _person_of(
+    conn: Connection[DictRow], user_id: int, photo_urls: bool = False
+) -> PersonBody:
     row = conn.execute(
-        f"SELECT {PERSON_COLUMNS} FROM users u"
+        f"SELECT {person_columns(photo_urls)} FROM users u"
         " LEFT JOIN profile_photos p ON p.user_id = u.id WHERE u.id = %s",
         (user_id,),
     ).fetchone()
@@ -712,6 +728,12 @@ def drawing_card(drawing: FavoriteRequestBody) -> DrawingCardBody:
 # asks ?with=attachments already, never says it.
 READS_POST = "post"
 POST_ONLY_YOU = "Only you can see this post: choose who can see it, then send it."
+# The drawing `d` is a post that can be sent: of a run, of a gym plan or of
+# a stretching routine (TASK-562). One of photos only or of a night of
+# sleep is not sent in a chat: the app offers no «Share» under it.
+SENDABLE_SQL = (
+    "(d.run_id IS NOT NULL OR d.plan IS NOT NULL OR d.stretch_routine IS NOT NULL)"
+)
 
 
 def reads_posts(request: Request) -> bool:
@@ -728,6 +750,7 @@ def _post_cards(
     viewer_id: int,
     rows: Sequence[DictRow],
     reads: Reads,
+    photo_urls: bool = False,
 ) -> dict[UUID, PostCardBody]:
     """The posts the messages of `rows` point at, as `viewer_id` sees them
     now: those it may open and no other (drawing_seen_sql: who can see it, a
@@ -738,42 +761,69 @@ def _post_cards(
     wanted = [row["post_id"] for row in rows if row["post_id"] is not None]
     if not wanted:
         return {}
+    # A plan or a routine posted has no run (TASK-562): only an app that
+    # reads it is given it (Reads.drawings_sql), as in the feed.
     found = conn.execute(
         "SELECT d.id, d.title, r.shape, r.word, r.style, r.title AS route_title,"
         " r.distance_m, r.activity, r.route_rotation_deg,"
-        f" ST_AsGeoJSON(d.preview, 15) AS track, {PERSON_COLUMNS}"
-        " FROM drawings d JOIN runs r ON r.id = d.run_id"
-        " JOIN users u ON u.id = r.user_id"
+        " d.plan ->> 'name' AS plan_name, d.plan IS NOT NULL AS is_plan,"
+        " d.stretch_routine ->> 'name' AS routine_name,"
+        " d.stretch_routine IS NOT NULL AS is_routine,"
+        f" ST_AsGeoJSON(d.preview, 15) AS track, {person_columns(photo_urls)}"
+        " FROM drawings d LEFT JOIN runs r ON r.id = d.run_id"
+        " JOIN users u ON u.id = d.user_id"
         " LEFT JOIN profile_photos p ON p.user_id = u.id"
         f" WHERE d.id = ANY(%s) AND {drawing_seen_sql('%s')}"
-        f" AND {reads.sql('r.activity', 'r.track IS NOT NULL')}",
+        f" AND {SENDABLE_SQL} AND {reads.drawings_sql()}",
         (wanted, viewer_id),
     ).fetchall()
-    return {
-        row["id"]: PostCardBody(
+    return {row["id"]: _post_card(row) for row in found}
+
+
+def _post_card(row: DictRow) -> PostCardBody:
+    """The card of one post `_post_cards` found: of a run, or of a plan or a
+    routine posted, without a run (TASK-562)."""
+    if row["is_plan"] or row["is_routine"]:
+        plan = bool(row["is_plan"])
+        return PostCardBody(
             id=row["id"],
             author=_person(row),
             title=row["title"],
-            shape=row["shape"],
-            word=row["word"],
-            style=row["style"],
-            route_title=row["route_title"],
-            distance_m=row["distance_m"],
-            activity=row["activity"],
-            rotation_deg=turn_kept(row["route_rotation_deg"]),
-            preview=preview(_line(row["track"])),
+            shape=None,
+            word=None,
+            style=None,
+            route_title=None,
+            distance_m=0,
+            activity="gym" if plan else "stretching",
+            rotation_deg=None,
+            preview=[],
+            source="plan" if plan else "routine",
+            name=row["plan_name"] if plan else row["routine_name"],
         )
-        for row in found
-    }
+    return PostCardBody(
+        id=row["id"],
+        author=_person(row),
+        title=row["title"],
+        shape=row["shape"],
+        word=row["word"],
+        style=row["style"],
+        route_title=row["route_title"],
+        distance_m=row["distance_m"],
+        activity=row["activity"],
+        rotation_deg=turn_kept(row["route_rotation_deg"]),
+        preview=preview(_line(row["track"])),
+    )
 
 
 def _sendable_post(conn: Connection[DictRow], user_id: int, post_id: UUID) -> None:
     """Nothing when `user_id` may send the drawing `post_id`: it sees it, and
-    somebody else may. 404 for one it does not see, as for an id that is not
-    there; 422 for its own that only it sees."""
+    somebody else may. A post of a run, of a gym plan or of a stretching
+    routine (TASK-562, SENDABLE_SQL). 404 for one it does not see, or of
+    photos only or of a night of sleep, as for an id that is not there; 422
+    for its own that only it sees."""
     row = conn.execute(
-        "SELECT d.visibility FROM drawings d JOIN runs r ON r.id = d.run_id"
-        f" WHERE d.id = %s AND {drawing_seen_sql('%s')}",
+        "SELECT d.visibility FROM drawings d"
+        f" WHERE d.id = %s AND {SENDABLE_SQL} AND {drawing_seen_sql('%s')}",
         (post_id, user_id),
     ).fetchone()
     if row is None:
@@ -894,6 +944,9 @@ class Messages:
     # The photos and videos (message_media.py, TASK-333): None on a server
     # without their folder, where only drawings are attached.
     media: MessageMedia | None = None
+    # The app of the request says follows.READS_PHOTO_URLS: the pictures go
+    # as addresses only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
 
     def conversations(
         self,
@@ -916,7 +969,8 @@ class Messages:
         now = self.now()
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"SELECT cm.conversation_id, {PERSON_COLUMNS}, {LAST_COLUMNS}"
+                f"SELECT cm.conversation_id, {person_columns(self.photo_urls)},"
+                f" {LAST_COLUMNS}"
                 f" FROM {paged}"
                 " ORDER BY last.created_at DESC, cm.conversation_id DESC LIMIT %s",
                 (*values, limit + 1),
@@ -936,7 +990,11 @@ class Messages:
                     (user_id, [row["conversation_id"] for row in page]),
                 ).fetchall()
             }
-            posts = _post_cards(conn, user_id, page, reads) if with_posts else None
+            posts = (
+                _post_cards(conn, user_id, page, reads, self.photo_urls)
+                if with_posts
+                else None
+            )
             lives = _live_cards(conn, user_id, page, now) if with_lives else None
         assert count is not None
         return ConversationsBody(
@@ -1018,7 +1076,7 @@ class Messages:
         now = self.now()
         with self.database.connect() as conn:
             other = _other(conn, user_id, public_id)
-            person = _person_of(conn, other)
+            person = _person_of(conn, other, self.photo_urls)
             state = _state(conn, user_id, other)
             mine = _member(conn, user_id, other)
             if mine is None:
@@ -1043,7 +1101,11 @@ class Messages:
                 (*values, limit + 1),
             ).fetchall()
             page, more = rows[:limit], len(rows) > limit
-            posts = _post_cards(conn, user_id, page, reads) if with_posts else None
+            posts = (
+                _post_cards(conn, user_id, page, reads, self.photo_urls)
+                if with_posts
+                else None
+            )
             lives = _live_cards(conn, user_id, page, now) if with_lives else None
         return MessagesBody(
             person=person,
@@ -1107,7 +1169,11 @@ class Messages:
                     (user_id, who["conversation_id"], *_after_cursor(after), limit + 1),
                 ).fetchall()
             page, more = rows[:limit], len(rows) > limit
-            posts = _post_cards(conn, user_id, page, reads) if with_posts else None
+            posts = (
+                _post_cards(conn, user_id, page, reads, self.photo_urls)
+                if with_posts
+                else None
+            )
             lives = _live_cards(conn, user_id, page, now) if with_lives else None
         return MessageNewsBody(
             state=state,
@@ -1229,7 +1295,7 @@ class Messages:
                 ).fetchone()
                 assert kept_row is not None
                 posts = (
-                    _post_cards(conn, user.id, [kept_row], EVERYTHING)
+                    _post_cards(conn, user.id, [kept_row], EVERYTHING, self.photo_urls)
                     if with_posts
                     else None
                 )
@@ -1364,7 +1430,7 @@ def messages_of(
     """In the database of the accounts, on the same clock, with the photos
     and videos when the server has their folder."""
     media: MessageMedia | None = getattr(request.app.state, "message_media", None)
-    return Messages(accounts.database, accounts.now, media)
+    return Messages(accounts.database, accounts.now, media, reads_photo_urls(request))
 
 
 Them = Annotated[Messages, Depends(messages_of)]

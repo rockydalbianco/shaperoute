@@ -89,3 +89,52 @@ test("the badges of the drawings follow «Winner»; on one's own too, only those
   expect(screen.getByTestId("badge-row")).toHaveTextContent("✏️First drawing");
   expect(screen.queryByLabelText(/Not earned yet/)).toBeNull();
 });
+
+describe("the picture at its address (TASK-556)", () => {
+  const SOURCE = { uri: "http://api/users/p/photo?v=1&side=256", headers: {} };
+
+  test("over the initial, which shows while it is read", async () => {
+    await render(
+      <ProfileHeader
+        username="runner_42"
+        bio=""
+        photo={null}
+        detail=""
+        source={SOURCE}
+      />,
+    );
+    expect(screen.getByTestId("profile-photo-over")).toHaveProp("source", SOURCE);
+    expect(screen.getByText("R")).toBeOnTheScreen();
+  });
+
+  test("one that does not come leaves the initial; a new address is tried", async () => {
+    const { rerender } = await render(
+      <ProfileHeader
+        username="runner_42"
+        bio=""
+        photo={null}
+        detail=""
+        source={SOURCE}
+      />,
+    );
+    await fireEvent(screen.getByTestId("profile-photo-over"), "error");
+    expect(screen.queryByTestId("profile-photo-over")).toBeNull();
+    expect(screen.getByText("R")).toBeOnTheScreen();
+    const newer = { ...SOURCE, uri: "http://api/users/p/photo?v=2&side=256" };
+    await rerender(
+      <ProfileHeader
+        username="runner_42"
+        bio=""
+        photo={null}
+        detail=""
+        source={newer}
+      />,
+    );
+    expect(screen.getByTestId("profile-photo-over")).toHaveProp("source", newer);
+  });
+
+  test("left out, as on one's own «Profile»: nothing over", async () => {
+    await show();
+    expect(screen.queryByTestId("profile-photo-over")).toBeNull();
+  });
+});

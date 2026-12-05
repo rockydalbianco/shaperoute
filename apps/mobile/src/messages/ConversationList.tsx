@@ -9,10 +9,10 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { sessionEnded } from "../account/messages";
 import { fetchConversations, messageProblem } from "../api/messages";
-import { personPhotoUri } from "../api/people";
+import { type PersonPicture, personPhotoSource } from "../api/people";
 import { GroupChatRow, inboxItems, useGroupChats } from "../groups/GroupChatRow";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { settingsRowFace, useSettingsGroup } from "../settings/settingsGroup";
 import {
   color,
@@ -216,6 +216,12 @@ export function ConversationList({ box, visit, onOpen, fetchFn, apiKey }: Props)
                 <View style={[settingsRowFace(), styles.cell]}>
                   <Row
                     conversation={item.conversation}
+                    source={personPhotoSource(
+                      apiUrl,
+                      token,
+                      item.conversation.person,
+                      apiKey,
+                    )}
                     onPress={() => onOpen(item.conversation.person)}
                   />
                 </View>
@@ -282,9 +288,12 @@ function more(
 
 function Row({
   conversation,
+  source,
   onPress,
 }: {
   conversation: Conversation;
+  /** Who it is with, at the address of their picture (TASK-556); null: none. */
+  source: PersonPicture | null;
   onPress: () => void;
 }) {
   const { person, unread, unread_count: count = 0 } = conversation;
@@ -307,7 +316,7 @@ function Row({
       accessibilityRole="button"
       accessibilityLabel={when === "" ? words : `${words}, ${when}`}
     >
-      <Avatar name={person.username} size={PHOTO_SIDE} photo={personPhotoUri(person)} />
+      <PersonPhoto person={person} size={PHOTO_SIDE} source={source} />
       <View style={styles.words}>
         <Text style={styles.name} numberOfLines={1}>
           {person.username}

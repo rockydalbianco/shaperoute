@@ -1,8 +1,15 @@
-import type { Track } from "../navigation/trackRecorder";
+import type { Pause, Track, TrackFix } from "../navigation/trackRecorder";
 import { speedIn, speedUnit } from "../units/runFormat";
 import type { Units } from "../units/units";
-import { surfSession, WAVE_SPEED_HOLD_MS } from "./surfWaves";
-import { topSpeedMps } from "./topSpeed";
+import {
+  scanSurf,
+  sessionOf,
+  surfScan,
+  type SurfScan,
+  type SurfSession,
+  WAVE_SPEED_HOLD_MS,
+} from "./surfWaves";
+import { scanTopSpeed, topSpeedScan, type TopSpeedScan } from "./topSpeed";
 import { countsWaves, inKnots, inNauticalMiles, type WaterSport } from "./waterSport";
 import {
   KNOTS_UNIT,
@@ -36,15 +43,15 @@ export type WaterNumbers = {
 
 export const NM_UNIT = NAUTICAL_MILES_UNIT;
 
-export function waterNumbers(
+/** The numbers of `sport` from its top speed and its session. */
+function numbersOf(
   sport: WaterSport,
   track: Track,
   units: Units,
+  top: number | null,
+  session: SurfSession | null,
 ): WaterNumbers {
   const knots = inKnots(sport);
-  const surf = countsWaves(sport);
-  const top = topSpeedMps(track, surf ? WAVE_SPEED_HOLD_MS : undefined);
-  const session = surf ? surfSession(track) : null;
   return {
     topSpeed:
       top === null
@@ -61,5 +68,85 @@ export function waterNumbers(
         : session.longestM === null
           ? NONE
           : String(Math.round(session.longestM)),
+  };
+}
+
+export function waterNumbers(
+  sport: WaterSport,
+  track: Track,
+  units: Units,
+): WaterNumbers {
+  return waterNumbersKeeper()(sport, track, units);
+}
+
+/** The pauses that began before `ms`, the only ones the steps up to a fix
+ * at `ms` can hold. */
+function pausesBefore(pauses: readonly Pause[] | undefined, ms: number): Pause[] {
+  return (pauses ?? []).filter((pause) => pause.fromMs < ms);
+}
+
+/** What a reading has read of a track: enough to tell the same track grown
+ * at its end from any other. */
+type Read = { first: TrackFix; last: TrackFix; length: number; pauses: Pause[] };
+
+/** Whether `track` is the one `read` read, with fixes added at its end and
+ * nothing changed in the steps already read. */
+function grownFrom(read: Read | null, track: Track): boolean {
+  if (read === null || track.fixes.length < read.length) {
+    return false;
+  }
+  if (track.fixes[0] !== read.first || track.fixes[read.length - 1] !== read.last) {
+    return false;
+  }
+  const pauses = pausesBefore(track.pauses, read.last.timeMs);
+  return (
+    pauses.length === read.pauses.length &&
+    pauses.every(
+      (pause, at) =>
+        pause.fromMs === read.pauses[at].fromMs && pause.toMs === read.pauses[at].toMs,
+    )
+  );
+}
+
+/**
+ * The numbers of an outing as it goes, worked out a fix at a time
+ * (TASK-557 part E): a keeper reads only the fixes added since the last
+ * call, not the whole track again, and gives the very numbers
+ * `waterNumbers` gives. Another sport, or a track that did not just grow
+ * at its end (a new outing, a fix taken away), is read again from the
+ * start.
+ */
+export type WaterNumbersKeeper = (
+  sport: WaterSport,
+  track: Track,
+  units: Units,
+) => WaterNumbers;
+
+export function waterNumbersKeeper(): WaterNumbersKeeper {
+  let read: Read | null = null;
+  let sportRead: WaterSport | null = null;
+  let top: TopSpeedScan = topSpeedScan();
+  let surf: SurfScan | null = null;
+  return (sport, track, units) => {
+    const counts = countsWaves(sport);
+    if (sport !== sportRead || !grownFrom(read, track)) {
+      top = topSpeedScan(counts ? WAVE_SPEED_HOLD_MS : undefined);
+      surf = counts ? surfScan() : null;
+      sportRead = sport;
+    }
+    scanTopSpeed(top, track);
+    const session = surf === null ? null : sessionOf(scanSurf(surf, track), track);
+    const first = track.fixes[0];
+    const last = track.fixes[track.fixes.length - 1];
+    read =
+      first === undefined || last === undefined
+        ? null
+        : {
+            first,
+            last,
+            length: track.fixes.length,
+            pauses: pausesBefore(track.pauses, last.timeMs),
+          };
+    return numbersOf(sport, track, units, top.top, session);
   };
 }

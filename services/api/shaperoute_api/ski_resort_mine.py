@@ -25,6 +25,7 @@ from pathlib import Path as FilePath
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from psycopg import Connection
 from pydantic import BaseModel, Field
 from route_engine.geo import LatLon
 
@@ -40,7 +41,7 @@ from shaperoute_api.ski_day_parts import stored_parts
 from shaperoute_api.ski_extract import BBox, Kind, SkiLine, read_lines
 from shaperoute_api.ski_resorts import Resort, resort_of
 from shaperoute_api.ski_resorts_api import NO_RESORT
-from shaperoute_api.ski_season import season_bounds, vertical_of
+from shaperoute_api.ski_season import PARTS_COLUMN, season_bounds, vertical_of
 
 # About 200 m around the resort's box: a lift on its edge is in.
 MARGIN_DEG = 0.002
@@ -142,24 +143,25 @@ def window(
 
 
 def my_days_at(
-    accounts: Accounts,
+    conn: Connection[Any],
     user_id: int,
     resort_id: str,
     since: datetime | None,
     until: datetime | None,
+    parts: bool = True,
 ) -> list[Mapping[str, Any]]:
-    """The asker's days of skiing at the resort, with their figures and
-    names, in the days asked or all."""
-    with accounts.database.connect() as conn:
-        return conn.execute(
-            "SELECT rs.stats, r.ski_names FROM runs r"
-            " LEFT JOIN run_stats rs ON rs.run_id = r.id"
-            " WHERE r.user_id = %s AND r.activity = 'skiing'"
-            " AND r.ski_resort_id = %s"
-            " AND (%s::timestamptz IS NULL OR r.started_at >= %s)"
-            " AND (%s::timestamptz IS NULL OR r.started_at < %s)",
-            (user_id, resort_id, since, since, until, until),
-        ).fetchall()
+    """The asker's days of skiing at the resort, with their names and, when
+    `parts`, their parts, in the days asked or all."""
+    columns = f"{PARTS_COLUMN}, r.ski_names" if parts else "r.ski_names"
+    return conn.execute(
+        f"SELECT {columns} FROM runs r"
+        " LEFT JOIN run_stats rs ON rs.run_id = r.id"
+        " WHERE r.user_id = %s AND r.activity = 'skiing'"
+        " AND r.ski_resort_id = %s"
+        " AND (%s::timestamptz IS NULL OR r.started_at >= %s)"
+        " AND (%s::timestamptz IS NULL OR r.started_at < %s)",
+        (user_id, resort_id, since, since, until, until),
+    ).fetchall()
 
 
 def mine_of(
@@ -205,9 +207,9 @@ def ski_resort_mine_routes(cache_dir: FilePath | None) -> APIRouter:
         since, until = window(from_day, to_day)
         with accounts.database.connect() as conn:
             resort = resort_of(conn, resort_id)
-        if resort is None:
-            raise HTTPException(404, NO_RESORT)
-        rows = my_days_at(accounts, user.id, resort.id, since, until)
+            if resort is None:
+                raise HTTPException(404, NO_RESORT)
+            rows = my_days_at(conn, user.id, resort.id, since, until)
         return mine_of(resort, from_day, to_day, rows, resort_lines(cache_dir, resort))
 
     return router

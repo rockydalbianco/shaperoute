@@ -1,10 +1,14 @@
-"""Whether a pull request touches code, for .github/workflows/ci.yml
-(TASK-393, ADR-0331).
+"""Which jobs of .github/workflows/ci.yml a pull request needs (TASK-393,
+ADR-0331; per job since TASK-559 C2, ADR-0437).
 
-Each job of ci.yml runs this first and its other steps only when it writes
-`code=true` to $GITHUB_OUTPUT: a pull request that changes only documents
-skips the tests, and the required checks still report, green. A push to main
-always runs everything.
+Each job of ci.yml runs this first and its other steps only when its own
+output is `true` in $GITHUB_OUTPUT (`engine`, `api`, `ai`, `mobile`,
+`docker`; `code` is true when any is). The job always runs, under the same
+name, and ends green when its steps are skipped: the required checks still
+report. A pull request that changes only documents skips every job's tests;
+one that changes only the app's own files (under apps/mobile/, none of them
+read by Python or Docker: CROSS_READS) runs only `mobile`; anything else runs
+everything. A push to main always runs everything.
 
 On a pull request the checkout is GitHub's merge commit (fetch-depth 2): its
 first parent is the base, so the diff between the two is exactly what the
@@ -26,6 +30,36 @@ from collections.abc import Iterable
 # others hold code. Anywhere else a .md file is only read by people.
 CODE_ROOTS = ("apps/", "packages/", "services/", "tools/", "site/", "deploy/")
 
+JOBS = ("engine", "api", "ai", "mobile", "docker")
+
+# What only the mobile job reads: the app's own files.
+APP = "apps/mobile/"
+
+# The app's files that the other jobs read too: the Python of services/ and
+# tools/ (generators whose tests compare the file they write, the API's water
+# catalogues) and the Docker image (.dockerignore, Dockerfile). A change to
+# one of these runs everything. tools/test_ci_cross_reads.py finds every app
+# path that Python or Docker names and fails when one is not covered here, or
+# when an entry no longer exists: keep it in step. A folder ends with "/".
+CROSS_READS = (
+    "apps/mobile/assets/engine/",
+    "apps/mobile/assets/music/",
+    "apps/mobile/assets/pictures/",
+    "apps/mobile/assets/sounds/",
+    "apps/mobile/assets/splash-logo-dark.png",
+    "apps/mobile/assets/stretch/",
+    "apps/mobile/assets/ui/scrim.png",
+    "apps/mobile/src/air/egm96Grid.ts",
+    "apps/mobile/src/explore/bikeIdeas.json",
+    "apps/mobile/src/explore/presets.ts",
+    "apps/mobile/src/explore/themedIdeas.json",
+    "apps/mobile/src/feed/sampleFeed.json",
+    "apps/mobile/src/mapdraw/catalogueShapes.json",
+    "apps/mobile/src/nutrition/foodTable.ts",
+    "apps/mobile/src/paddle/",
+    "apps/mobile/src/route/samplePictures.json",
+)
+
 
 def is_document(path: str) -> bool:
     """docs/ is never read by ci.yml; a .md file elsewhere outside CODE_ROOTS
@@ -37,8 +71,32 @@ def is_document(path: str) -> bool:
 
 def touches_code(paths: Iterable[str]) -> bool:
     """True unless there are paths and every one is a document."""
+    return bool(jobs_for(paths))
+
+
+def is_cross_read(path: str) -> bool:
+    return any(
+        path.startswith(entry) if entry.endswith("/") else path == entry
+        for entry in CROSS_READS
+    )
+
+
+def jobs_of(path: str) -> set[str]:
+    """The jobs one changed path needs."""
+    if is_document(path):
+        return set()
+    if path.startswith(APP) and not is_cross_read(path):
+        return {"mobile"}
+    return set(JOBS)
+
+
+def jobs_for(paths: Iterable[str]) -> set[str]:
+    """The jobs a set of changed paths needs: every job when there are none
+    (nothing certain to go by)."""
     paths = [path for path in paths if path]
-    return not paths or not all(is_document(path) for path in paths)
+    if not paths:
+        return set(JOBS)
+    return set().union(*(jobs_of(path) for path in paths))
 
 
 def git(*args: str) -> str:
@@ -64,27 +122,38 @@ def pull_request_paths() -> list[str] | None:
         return None
 
 
+def outputs(jobs: set[str]) -> list[str]:
+    """The lines for $GITHUB_OUTPUT: `code`, then one per job."""
+    flag = {True: "true", False: "false"}
+    return [f"code={flag[bool(jobs)]}"] + [f"{job}={flag[job in jobs]}" for job in JOBS]
+
+
 def main() -> int:
     event = os.environ.get("GITHUB_EVENT_NAME", "")
     if event != "pull_request":
-        code, why = True, f"event {event or '(none)'}: everything runs"
+        jobs, why = set(JOBS), f"event {event or '(none)'}: everything runs"
     else:
         paths = pull_request_paths()
         if paths is None:
-            code, why = True, "no merge commit to compare: everything runs"
+            jobs, why = set(JOBS), "no merge commit to compare: everything runs"
         else:
-            code = touches_code(paths)
-            listed = "\n".join(f"  {path}" for path in paths)
+            jobs = jobs_for(paths)
+            listed = "\n".join(
+                f"  {path}  -> {', '.join(sorted(jobs_of(path))) or 'no job'}"
+                for path in paths
+            )
             why = f"{len(paths)} paths changed:\n{listed}"
-            if not code:
+            if not jobs:
                 print("::notice::Only documents changed: the tests are skipped.")
+            elif jobs == {"mobile"}:
+                print("::notice::Only the app changed: only the mobile job runs.")
     print(why)
-    line = f"code={'true' if code else 'false'}"
-    print(line)
+    lines = outputs(jobs)
+    print("\n".join(lines))
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as file:
-            file.write(line + "\n")
+            file.write("".join(line + "\n" for line in lines))
     return 0
 
 

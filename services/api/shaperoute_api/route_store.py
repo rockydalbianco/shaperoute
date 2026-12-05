@@ -202,6 +202,25 @@ SAME_ROUTES_AS: dict[str, str] = {
     # (ADR-0368). Runs, walks and rides are drawn anew (no line for them);
     # the swims draw the same, and the paddling keeps its fingerprint.
     "ad566e4cc2c6": "d92a2a5f3401",  # the swims
+    # TASK-553 M-a: the engine faster, the same arithmetic on fewer pairs or
+    # fewer times (nearest nodes in a window, sides drawn twice at once,
+    # outlines read on first use, the two runs of the whiskers sharing what
+    # they measure); every route of the proof drawn the same.
+    "21d14546fe6c": "a50f813f6892",  # every route but a swim
+    "ae9c68f0fa65": "ad566e4cc2c6",  # the swims
+    "8a4ff90956e1": "6dffc96ddaf5",  # the app's paddling examples
+    # TASK-553 M-b: the corridor measures each road point only against the
+    # sides of the outline that can be its nearest, with the same arithmetic;
+    # every route of the proof drawn the same.
+    "03eab452d46d": "21d14546fe6c",  # every route but a swim
+    "95e194a82958": "ae9c68f0fa65",  # the swims
+    "34ef85dd255b": "8a4ff90956e1",  # the app's paddling examples
+    # TASK-553 M-c: on Linux the nearby starts' workers come from a fork
+    # server that already imported the engine; every route from a start is
+    # drawn the same, only more nearby starts may end before the deadline
+    # (which already hung on the load). The paddling keeps its fingerprint.
+    "17ef3bbcf27e": "03eab452d46d",  # every route but a swim
+    "e7605969c56c": "95e194a82958",  # the swims
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

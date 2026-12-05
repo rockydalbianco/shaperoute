@@ -116,3 +116,26 @@ test("off, the three sports stay in the app as always", async () => {
   expect(screen.queryByTestId("outings-today")).toBeNull();
   expect(screen.queryByTestId("ski-messages")).toBeNull();
 });
+
+// The four on the water (TASK-533 part C): «Feed · Today · Explore ·
+// Profile», «Spots» after part E (the user's choice of 2026-12-04).
+const WATER = ["Feed", "Today", "Explore", "Profile"];
+
+test("with «Windsurf» the bar has no «Outings» and «Today» is the water's", async () => {
+  jest.mocked(loadSport).mockReturnValue("windsurf");
+  await render(<App />);
+  expect(tabs()).toEqual(WATER);
+  expect(screen.getByTestId("water-today")).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Record your outing" })).toBeOnTheScreen();
+  expect(screen.getByTestId("ski-messages")).toBeOnTheScreen();
+});
+
+test("from mountaineering's «Outings» to sailing, «Today» opens", async () => {
+  jest.mocked(loadSport).mockReturnValue("alpinism");
+  await render(<App />);
+  await fireEvent.press(screen.getByRole("tab", { name: "Outings" }));
+  await act(async () => saveSport("sail"));
+  expect(tabs()).toEqual(WATER);
+  expect(screen.getByRole("tab", { name: "Today" })).toBeSelected();
+  expect(screen.getByTestId("water-today")).toBeOnTheScreen();
+});

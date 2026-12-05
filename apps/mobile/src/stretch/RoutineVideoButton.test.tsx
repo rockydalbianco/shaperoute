@@ -45,6 +45,7 @@ function Page({ routine }: { routine: RoutineVideo }) {
   return (
     <View>
       {video.layer}
+      {video.problem}
       {video.pill}
     </View>
   );

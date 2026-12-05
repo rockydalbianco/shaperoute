@@ -22,7 +22,13 @@ type Props = {
   width: number;
   height: number;
   place: TrackPlace;
+  /** Where the line ends: when the fingers let go, or at a step of
+   * VoiceOver. */
   onPlace: (place: TrackPlace) => void;
+  /** Where the fingers have it now, at each move (TASK-538): the photo
+   * follows them, and the editor hears only where it ends. Without it,
+   * each move is a place. */
+  onDrag?: (place: TrackPlace) => void;
 };
 
 /** What VoiceOver offers on the line: larger, smaller, a step each way;
@@ -76,6 +82,9 @@ class PlaceGesture {
   /** Where the line was, and how far apart two fingers were, when they
    * touched. */
   private start: { place: TrackPlace; spread: number | null };
+  /** Where the fingers have taken it since they touched; null before they
+   * move. */
+  private moved: TrackPlace | null = null;
 
   constructor(latest: Latest) {
     this.latest = latest;
@@ -84,6 +93,20 @@ class PlaceGesture {
 
   readonly update = (latest: Latest): void => {
     this.latest = latest;
+  };
+
+  private readonly drag = (place: TrackPlace): void => {
+    this.moved = place;
+    (this.latest.onDrag ?? this.latest.onPlace)(place);
+  };
+
+  /** The fingers gone: the place they left it in, once. */
+  private readonly end = (): void => {
+    const moved = this.moved;
+    this.moved = null;
+    if (moved !== null && this.latest.onDrag !== undefined) {
+      this.latest.onPlace(moved);
+    }
   };
 
   readonly handlers = PanResponder.create({
@@ -103,7 +126,7 @@ class PlaceGesture {
           this.start = { place: this.latest.place, spread: apart };
           return;
         }
-        this.latest.onPlace(pinched(from, apart / was));
+        this.drag(pinched(from, apart / was));
         return;
       }
       if (was !== null) {
@@ -111,9 +134,11 @@ class PlaceGesture {
         this.start = { place: this.latest.place, spread: null };
         return;
       }
-      const { width, height, onPlace } = this.latest;
-      onPlace(dragged(from, gesture.dx, gesture.dy, width, height));
+      const { width, height } = this.latest;
+      this.drag(dragged(from, gesture.dx, gesture.dy, width, height));
     },
+    onPanResponderRelease: () => this.end(),
+    onPanResponderTerminate: () => this.end(),
   }).panHandlers;
 }
 
@@ -124,11 +149,13 @@ class PlaceGesture {
  * made of the photo does not have it. With VoiceOver, the line is one
  * element: swipe up and down to size it, its actions move it a step.
  */
-export function TrackPlacement({ width, height, place, onPlace }: Props) {
-  const [gesture] = useState(() => new PlaceGesture({ place, width, height, onPlace }));
+export function TrackPlacement({ width, height, place, onPlace, onDrag }: Props) {
+  const [gesture] = useState(
+    () => new PlaceGesture({ place, width, height, onPlace, onDrag }),
+  );
   // The latest values, for the responder made once.
   useEffect(() => {
-    gesture.update({ place, width, height, onPlace });
+    gesture.update({ place, width, height, onPlace, onDrag });
   });
 
   function act(event: AccessibilityActionEvent) {

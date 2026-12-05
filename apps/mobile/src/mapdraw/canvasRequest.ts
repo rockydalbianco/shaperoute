@@ -128,6 +128,8 @@ export function anchorable(figure: Figure): boolean {
  * as it is on the map, never turned, moved or rescaled. Only for a server
  * that answered the probe (GET /stroke-matches): an older one refuses the
  * field. A shape turned on the map is asked by its outline, anchored too.
+ * Anchored, it carries the magnet's `fit` when there is one (part E1); the
+ * engine refuses `fit` on a free request, so a free one never has it.
  */
 export function canvasRequest(
   placed: Placed,
@@ -135,11 +137,14 @@ export function canvasRequest(
   activity: Activity,
   units: Units = appUnits(),
   anchored = false,
+  fit?: number,
 ): AnyRouteRequest {
   // A shape of the catalogue turned is asked by its outline (ADR-0336).
   const figure = shownFigure(placed);
   const placement =
-    anchored && anchorable(placed.figure) ? { placement: "anchored" as const } : {};
+    anchored && anchorable(placed.figure)
+      ? { placement: "anchored" as const, ...(fit === undefined ? {} : { fit }) }
+      : {};
   const apart = figureApart(figure, penUp, activity);
   const shown = { ...placed, figure };
   const common = {
@@ -177,8 +182,9 @@ export function piecesRequest(
   activity: Activity,
   units: Units = appUnits(),
   anchored = false,
+  fit?: number,
 ): AnyRouteRequest {
   const placed = pieces.length === 1 ? pieces[0] : joinedPieces(pieces).placed;
   const all = anchored && pieces.every((piece) => anchorable(piece.figure));
-  return canvasRequest(placed, penUp, activity, units, all);
+  return canvasRequest(placed, penUp, activity, units, all, fit);
 }

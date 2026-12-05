@@ -805,6 +805,7 @@ export const FR: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Parcours {label}, {distance}, ressemble à la forme à {likeness}",
+  "Similarity {percent}%": "Similarité {percent}%",
   "The outline traced from the picture": "Le contour tracé d'après la photo",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -2237,7 +2238,7 @@ export const FR: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Ceci n'est pas un avis médical. Si vous avez mal au dos, consultez un médecin.",
   "{count} sessions · {minutes} min": "{count} séances · {minutes} min",
-  "1 session · {minutes} min": "1 séance · {minutes} min",
+  "{count} session · {minutes} min": "{count} séance · {minutes} min",
   "After your activity today": "Après votre activité du jour",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)
@@ -4478,6 +4479,19 @@ export const FR: Table = {
 
   // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
   "Most waves": "Le plus de vagues",
+  // src/water/WaterToday.tsx, WaterCharts.tsx, WaterLastOuting.tsx, WaterTodayEditor.tsx (TASK-533 part C3, proposed to the user on 2026-12-05)
+  Customize: "Personnaliser",
+  "Hours in the water": "Heures dans l'eau",
+  "Waves caught": "Vagues prises",
+  "Hours in the water by month": "Heures dans l'eau par mois",
+  "Waves per outing": "Vagues par sortie",
+  "Top speed per outing": "Vitesse max par sortie",
+  "Last {count}": "{count} dernières",
+  "Choose another number": "Choisir un autre chiffre",
+  "Long press to choose another number": "Appui long pour choisir un autre chiffre",
+  "Long press a tile of «Last outing» to choose its number.":
+    "Appuie longuement sur une case de «Dernière sortie» pour choisir son chiffre.",
+  "Restore defaults": "Rétablir",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Ta sortie",
@@ -4672,4 +4686,11 @@ export const FR: Table = {
   "Season leaderboard": "Classement de la saison",
   "You and whom you follow, on published days.":
     "Toi et les personnes que tu suis, sur les journées publiées.",
+
+  // TASK-347 part E1: the magnet of «Draw on the map»
+  Magnet: "Aimant",
+  "Faithful@@magnet": "Fidèle",
+  "Normal@@magnet": "Normal",
+  "Roads@@magnet": "Routes",
+  // end of TASK-347 part E1
 };

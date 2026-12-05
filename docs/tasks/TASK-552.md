@@ -575,28 +575,42 @@ uguale a quella vista a fine partita, su qualsiasi telefono.
 
 **B5d — server e contratto** (una migrazione, numero dal Coordinatore):
 
-- [ ] `run_matches.heat`: 96 interi (secondi per zona, nell'ordine di
+- [x] `run_matches.heat`: 96 interi (secondi per zona, nell'ordine di
       `heatOf`: righe dall'alto come disegnato, colonne lungo il lato
       lungo); può essere null; mai senza `pitch`.
-- [ ] `PUT /me/matches/{key}` la accetta; 422 se manca il campo, se le
+- [x] `PUT /me/matches/{key}` la accetta; 422 se manca il campo, se le
       zone non sono 96 o se un valore è negativo o oltre i due tempi.
       `GET` la rende.
-- [ ] Contratto: `heat` e le costanti delle zone in `match.ts`, una
+- [x] Contratto: `heat` e le costanti delle zone in `match.ts`, una
       fixture nuova, letta uguale dai test dell'API. `docs/API.md` e
       `docs/DATABASE.md` sul ramo dei documenti.
 
 **B5e — l'app**:
 
-- [ ] Quando il campo viene fissato (da OSM o coi due tocchi) la partita
+- [x] Quando il campo viene fissato (da OSM o coi due tocchi) la partita
       in corso tiene anche la griglia, e «Save» la manda insieme al campo.
-- [ ] Sulla scheda di un'attività di calcio o calcetto, con account, il
+- [x] Sulla scheda di un'attività di calcio o calcetto, con account, il
       tasto «Match» chiede la partita (`GET /me/matches/{key}`) e apre la
       pagina: risultato e esito, gol, assist, gialli e rossi coi minuti,
       «Where you played» col campo e la griglia salvata. Senza griglia
       niente mappa; senza partita (404) nessun tasto.
-- [ ] Test deterministici della pagina, del tasto e della griglia
+- [x] Test deterministici della pagina, del tasto e della griglia
       salvata. Testo «Match» dell'allegato A; tedesco, spagnolo e
       francese col sì dell'utente.
+
+**Esito della B5d** (2026-12-05): PR #2064, merge 300949e8. Migrazione
+`0108_match_heat.sql` (`heat integer[]`, vincolo NOT VALID come la `0105`);
+ogni zona va da 0 a 10 800 s, con numeri interi stretti. Sul server con lo
+step 43 del Coordinatore, col sì dell'utente.
+
+**Esito della B5e** (2026-12-05): PR #2085 «pronta» ab998174. La griglia
+sta nella partita in corso (`withHeat`) e si ricalcola se cambiano il
+campo o i tempi; «Save» la manda col campo senza toccare
+`activitiesDoor.ts`. Il disegno è condiviso tra la fine della partita e la
+pagina (`PitchHeatCells`). Il tasto chiede `GET /me/matches/{key}` solo per
+calcio e calcetto, con account e modalità accesa. Foto dal simulatore con
+dati di esempio e traduzioni de/es/fr approvate dall'utente insieme
+(«Sì, approvo tutto»).
 
 ## Criteri di accettazione
 

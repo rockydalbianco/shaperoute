@@ -1310,6 +1310,11 @@ export const FR: Table = {
   Custom: "Personnalisé",
   "Next: {exercise} · set {n}": "Ensuite : {exercise} · série {n}",
   "Rest over — next set": "Récup terminée : série suivante",
+  // TASK-541 part A: what a screen reader says, never shown
+  "{seconds} seconds less rest": "{seconds} secondes de récup en moins",
+  "{seconds} seconds more rest": "{seconds} secondes de récup en plus",
+  "Start time": "Heure de départ",
+  // end of TASK-541 part A
   "Show exercises": "Afficher les exercices",
   "Still training?": "Tu t'entraînes encore ?",
   "Yes, keep going": "Oui, je continue",
@@ -4027,6 +4032,9 @@ export const FR: Table = {
   "Only the barcode goes to Open Food Facts, to find the product.":
     "Seul le code-barres est envoyé à Open Food Facts, pour trouver le produit.",
   "from Open Food Facts": "d'Open Food Facts",
+  // TASK-541 part B: what a screen reader says, never shown
+  "{kcal} per 100 g": "{kcal} pour 100 g",
+  // end of TASK-541 part B
   "Check the numbers against the label: you can correct them.":
     "Vérifie les chiffres sur l'étiquette : tu peux les corriger.",
   "Use this food": "Utiliser cet aliment",

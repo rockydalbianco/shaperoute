@@ -90,8 +90,8 @@ test("a sport not ready is not a choice in the menu", async () => {
   // Paragliding (TASK-305 R2), Wheelchair & stroller (TASK-414 B) and
   // Snowshoes (TASK-413 B), Mountaineering (TASK-463 B), Stretching
   // (TASK-475 B), Sailing, Windsurf, Kitesurf and Surf (TASK-533 B), Yoga
-  // (TASK-531 B2).
-  expect(screen.getAllByText("Soon")).toHaveLength(22);
+  // (TASK-531 B2), the six field sports (TASK-552 B1).
+  expect(screen.getAllByText("Soon")).toHaveLength(28);
 });
 
 test("in the menu «Swim» is a choice like the others (TASK-323)", async () => {

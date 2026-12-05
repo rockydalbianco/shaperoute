@@ -42,8 +42,9 @@ const SINCE_LIMITS: Readonly<Record<string, readonly [number, number]>> = {
 };
 const SINCE = Object.keys(SINCE_LIMITS);
 // And a day of ski touring (TASK-415), a paragliding flight (TASK-305
-// parts R), a day of mountaineering (TASK-463) and the four water sports
-// (TASK-533), recorded without a shape after the days on the snow of before.
+// parts R), a day of mountaineering (TASK-463), the four water sports
+// (TASK-533) and the six field sports (TASK-552), recorded without a shape
+// after the days on the snow of before.
 const SINCE_RECORD_ACTIVITIES = [
   "ski_touring",
   "paragliding",
@@ -52,6 +53,12 @@ const SINCE_RECORD_ACTIVITIES = [
   "windsurfing",
   "kitesurfing",
   "surfing",
+  "football",
+  "futsal",
+  "basketball",
+  "golf",
+  "tennis",
+  "padel",
 ];
 const NOW_RECORD_ACTIVITIES = [...BEFORE_RECORD_ACTIVITIES, ...SINCE_RECORD_ACTIVITIES];
 const NOW_ACTIVITIES = [

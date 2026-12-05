@@ -1,6 +1,14 @@
 import type { GymSetKind } from "@shaperoute/shared-types";
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { memo, useState } from "react";
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import { t } from "../i18n";
 import { appLanguage } from "../i18n/language";
@@ -64,14 +72,55 @@ function kindName(kind: GymSetKind, language: Language): string {
 }
 
 /**
+ * One exercise found by the search: its figure still at the pose where the
+ * effort is, its muscles, its name, and «ⓘ» for its guide. Drawn again
+ * only when what it shows changes (TASK-535 part D): typing a letter
+ * redraws the list, not the rows that stay.
+ */
+const FoundRow = memo(function FoundRow({
+  exercise,
+  language,
+  onPick,
+  onGuide,
+}: {
+  exercise: GymExercise;
+  language: Language;
+  onPick: (entry: Entry) => void;
+  onGuide: (exercise: GymExercise) => void;
+}) {
+  const move = moveOf(exercise.key);
+  const worked = musclesOf(exercise.key);
+  return (
+    <View style={styles.found}>
+      <Pressable
+        style={styles.foundPick}
+        onPress={() => onPick({ exercise: exercise.key, kind: exercise.kind })}
+        accessibilityRole="button"
+        testID={`exercise-${exercise.key}`}
+      >
+        {move !== null && <ExerciseFigure move={move} size={ROW_FIGURE} still />}
+        {worked !== null && (
+          <MuscleMap worked={worked} height={ROW_FIGURE} language={language} />
+        )}
+        <Text style={[gymStyles.text, styles.foundName]}>
+          {exercise.names[language]}
+        </Text>
+      </Pressable>
+      <GuideButton exercise={exercise} language={language} onGuide={onGuide} />
+    </View>
+  );
+});
+
+/**
  * «+ Exercise» (TASK-385 part B, the user's «Sì, così»): the catalog by
  * group, a search, and «Add “{name}”» for one it has not, with the kind
  * chosen by whoever writes it (by the words of its fields: weight, reps,
  * time, cardio). The groups are a grid of tiles, then the group's
  * exercises a grid too (TASK-411 part A, the user's «Gruppi, poi
  * macchinari»); typing searches every group, as a list. Each exercise has
- * its figure moving beside its name and «ⓘ» for its guide (part E, the
- * user's «Omino nell'app»).
+ * its figure beside its name and «ⓘ» for its guide (part E, the user's
+ * «Omino nell'app»): moving in the grids, still in the search's list,
+ * where many show at once (TASK-535 part D).
  */
 export function ExercisePicker({
   onPick,
@@ -173,12 +222,42 @@ export function ExercisePicker({
           </Text>
         </View>
       )}
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
-      >
-        {!searching &&
-          (group === null ? (
+      {searching ? (
+        // A list that draws only the rows in sight, each drawn again only
+        // when it changes (TASK-535 part D).
+        <FlatList
+          data={found}
+          keyExtractor={(exercise) => exercise.key}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.list}
+          initialNumToRender={12}
+          ListHeaderComponent={
+            name !== "" && !exact ? (
+              <Pressable
+                style={styles.row}
+                onPress={() => setOwn(name)}
+                accessibilityRole="button"
+                testID="add-own-exercise"
+              >
+                <Text style={gymStyles.text}>{t("Add “{name}”", { name })}</Text>
+              </Pressable>
+            ) : null
+          }
+          renderItem={({ item }) => (
+            <FoundRow
+              exercise={item}
+              language={language}
+              onPick={onPick}
+              onGuide={setGuide}
+            />
+          )}
+        />
+      ) : (
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.list}
+        >
+          {group === null ? (
             <GroupGrid language={language} onGroup={setGroup} />
           ) : (
             <MachineGrid
@@ -187,52 +266,9 @@ export function ExercisePicker({
               onPick={onPick}
               onGuide={setGuide}
             />
-          ))}
-        {searching && name !== "" && !exact && (
-          <Pressable
-            style={styles.row}
-            onPress={() => setOwn(name)}
-            accessibilityRole="button"
-            testID="add-own-exercise"
-          >
-            <Text style={gymStyles.text}>{t("Add “{name}”", { name })}</Text>
-          </Pressable>
-        )}
-        {searching &&
-          found.map((exercise) => {
-            const move = moveOf(exercise.key);
-            const worked = musclesOf(exercise.key);
-            return (
-              <View key={exercise.key} style={styles.found}>
-                <Pressable
-                  style={styles.foundPick}
-                  onPress={() =>
-                    onPick({ exercise: exercise.key, kind: exercise.kind })
-                  }
-                  accessibilityRole="button"
-                  testID={`exercise-${exercise.key}`}
-                >
-                  {move !== null && <ExerciseFigure move={move} size={ROW_FIGURE} />}
-                  {worked !== null && (
-                    <MuscleMap
-                      worked={worked}
-                      height={ROW_FIGURE}
-                      language={language}
-                    />
-                  )}
-                  <Text style={[gymStyles.text, styles.foundName]}>
-                    {exercise.names[language]}
-                  </Text>
-                </Pressable>
-                <GuideButton
-                  exercise={exercise}
-                  language={language}
-                  onGuide={setGuide}
-                />
-              </View>
-            );
-          })}
-      </ScrollView>
+          )}
+        </ScrollView>
+      )}
     </View>
   );
 }

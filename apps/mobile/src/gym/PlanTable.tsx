@@ -6,7 +6,9 @@ import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
+import { useUnits } from "../units/useUnits";
 import { gymStyles } from "./gymStyles";
+import { planWeightUnit } from "./planUnits";
 import { planTable, type TableCell } from "./tableOfPlan";
 
 /** The height of a row of the table, so the names and the weeks line up. */
@@ -22,7 +24,7 @@ const NAMES = 116;
  * «Table» (TASK-506 A, the user's «Da guardare + Settimane» of
  * 2026-11-23): the whole plan on one page, a tab a workout, a row an
  * exercise, a column a week of the cycle in progress with its sets × reps
- * and kg. This week's column is ringed, the weeks gone by are quiet, the
+ * and load. This week's column is ringed, the weeks gone by are quiet, the
  * lighter one says so. It is only to look at: a week's head opens the
  * guide's «Weeks», where a week is changed by hand.
  */
@@ -41,7 +43,8 @@ export function PlanTable({
   onWeeks: () => void;
 }) {
   const language = useLanguage();
-  const table = planTable(program, today, language);
+  const units = useUnits();
+  const table = planTable(program, today, language, units);
   const [shown, setShown] = useState(0);
   const tab = table.tabs[Math.min(shown, table.tabs.length - 1)];
   const weeks = Array.from({ length: table.weeks }, (_, i) => i + 1);
@@ -152,7 +155,9 @@ export function PlanTable({
             </ScrollView>
           </View>
         )}
-        <Text style={styles.hint}>{t("kg · touch a week to change it")}</Text>
+        <Text style={styles.hint}>
+          {t("{unit} · touch a week to change it", { unit: planWeightUnit(units) })}
+        </Text>
       </ScrollView>
     </View>
   );
@@ -174,8 +179,8 @@ function Cell({
       ) : (
         <>
           <Text style={[styles.amount, quiet && styles.quiet]}>{cell.amount}</Text>
-          {cell.kg !== null && (
-            <Text style={[styles.kg, quiet && styles.quiet]}>{cell.kg}</Text>
+          {cell.weight !== null && (
+            <Text style={[styles.kg, quiet && styles.quiet]}>{cell.weight}</Text>
           )}
         </>
       )}

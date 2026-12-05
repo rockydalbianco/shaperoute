@@ -325,20 +325,34 @@ type SaveOptions = Options & {
   offsetAt?: (ms: number) => number;
 };
 
+/** The most activities a page of the list holds (`MAX_PAGE_SIZE` of the
+ * API): what a reader of days far back asks for (TASK-538). */
+export const MAX_ACTIVITIES_PAGE = 50;
+
+type PageOptions = Options & {
+  /** How many activities the page holds; the API's own page without it. */
+  limit?: number;
+};
+
 /** GET /me/activities: a page, the first without a `cursor`. */
 export function fetchActivities(
   baseUrl: string,
   token: string,
   cursor: string | null = null,
-  options: Options = {},
+  options: PageOptions = {},
 ): Promise<AccountOutcome<ActivitiesPage>> {
-  const query = cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`;
+  const { limit, ...asked } = options;
+  const params = [
+    ...(cursor === null ? [] : [`cursor=${encodeURIComponent(cursor)}`]),
+    ...(limit === undefined ? [] : [`limit=${limit}`]),
+  ];
+  const query = params.length === 0 ? "" : `?${params.join("&")}`;
   return ask(
     baseUrl,
     `/me/activities${query}`,
     { method: "GET", token },
     isActivitiesPage,
-    options,
+    asked,
   );
 }
 

@@ -114,6 +114,7 @@ export type MapCanvas = {
    * being tapped. */
   links: boolean[];
   bendable: number[];
+  cornered?: number[];
   marks: LatLon[];
   centre: LatLon | null;
   /** How much two fingers may shrink and grow the figure. */
@@ -700,6 +701,7 @@ export function MapView({
             lines: canvas.lines,
             links: canvas.links,
             bendable: canvas.bendable,
+            cornered: canvas.cornered,
             marks: canvas.marks,
             centre: canvas.centre,
             shrink: canvas.shrink,

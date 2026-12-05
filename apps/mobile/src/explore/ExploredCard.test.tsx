@@ -70,7 +70,7 @@ test("an example with alternatives has the tiles A · B, above Start", async () 
   const { explored, choose } = opened([shorter]);
   await card(explored);
   expect(screen.getByTestId("route-A")).toBeSelected();
-  expect(screen.getByText("4.6 km · 81%")).toBeOnTheScreen();
+  expect(screen.getByText("4.6 km · Similarity 81%")).toBeOnTheScreen();
   expect(screen.getByText("Start")).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByTestId("route-B"));

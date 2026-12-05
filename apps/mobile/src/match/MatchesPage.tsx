@@ -1,0 +1,209 @@
+import type { MatchList, MatchRow, MatchSport } from "@shaperoute/shared-types";
+import { ScrollView, Text, View } from "react-native";
+
+import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { dayLabel } from "../activities/activityText";
+import { t } from "../i18n";
+import { Tile } from "../screens/RunPanel";
+import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
+import { useTabBarRoom } from "../tabs/tabBarRoom";
+import { space } from "../theme/tokens";
+import { Hairline } from "../ui/Hairline";
+import { Tap } from "../ui/Tap";
+import { runDistanceLabel } from "../units/format";
+import type { Units } from "../units/units";
+import { useUnits } from "../units/useUnits";
+import { RESULT_LABELS } from "./MatchEnd";
+import { pageStyles as styles } from "./matchPageStyles";
+import { matchLine, matchSeasonOf, rowResultOf } from "./matchStats";
+import { useMatches } from "./useMatches";
+
+type Props = {
+  sport: MatchSport;
+  /** Today, on the phone's clock: the tests give theirs. */
+  today?: Date;
+  /** For the tests: the API asked with this. */
+  fetchFn?: typeof fetch;
+};
+
+/**
+ * «Matches», the page of football and five-a-side (TASK-552 part B4b,
+ * ADR-0436), as «Outings» (sportmode/OutingsPage): the season's totals
+ * (from August to July, the user's choice of 2026-12-04), «Your best» and
+ * the matches, the latest first; a touch on one opens its activity.
+ */
+export function MatchesPage({ sport, today = new Date(), fetchFn }: Props) {
+  const headerScroll = useHeaderScroll();
+  const underHeader = useUnderHeader();
+  const barRoom = useTabBarRoom();
+  const units = useUnits();
+  const activities = useActivitiesDoor();
+  const { from, to, years } = matchSeasonOf(today);
+  const data = useMatches(sport, from, to, fetchFn);
+  const list = data?.list ?? null;
+  const open = (id: string) => activities.open({ id });
+  return (
+    <ScrollView
+      {...headerScroll}
+      style={[styles.page, underHeader]}
+      contentContainerStyle={[styles.content, { paddingBottom: space.xxl + barRoom }]}
+      testID="matches-page"
+    >
+      <Text style={styles.title} accessibilityRole="header">
+        {t("Matches")}
+      </Text>
+      {data === null ? (
+        <Text style={styles.empty}>{t("Log in to count your activities.")}</Text>
+      ) : list === null ? null : (
+        <>
+          <Season list={list} years={years} units={units} />
+          <Bests list={list} units={units} onOpen={open} />
+          {list.matches.length > 0 && (
+            <AllMatches matches={list.matches} units={units} onOpen={open} />
+          )}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+/** «Season 2026/27»: the matches played, the wins, the goals scored and
+ * the kilometres. */
+export function Season({
+  list,
+  years,
+  units,
+}: {
+  list: MatchList;
+  years: string;
+  units: Units;
+}) {
+  const { totals } = list;
+  return (
+    <View style={styles.card} testID="matches-season">
+      <Text style={styles.label} accessibilityRole="header">
+        {t("Season {years}", { years })}
+      </Text>
+      <View style={styles.tiles}>
+        <Tile label={t("Matches played")} value={String(totals.played)} />
+        <Tile label={t("Wins")} value={String(totals.wins)} />
+      </View>
+      <View style={styles.tiles}>
+        <Tile label={t("Goals scored")} value={String(totals.goals)} />
+        <Tile
+          label={t("Distance")}
+          value={runDistanceLabel(totals.distance_m, units)}
+        />
+      </View>
+    </View>
+  );
+}
+
+type OpenProps = { units: Units; onOpen: (id: string) => void };
+
+/** «Your best»: the most goals in a match and the most kilometres, each
+ * opening its match; nothing before the first one. */
+export function Bests({ list, units, onOpen }: OpenProps & { list: MatchList }) {
+  const { goals, distance } = list.records;
+  if (goals === null && distance === null) {
+    return null;
+  }
+  const dayOf = (id: string) => {
+    const match = list.matches.find((one) => one.id === id);
+    return match === undefined ? null : dayLabel(match.started_at);
+  };
+  return (
+    <View style={styles.card} testID="matches-bests">
+      <Text style={styles.cardTitle} accessibilityRole="header">
+        {t("Your best")}
+      </Text>
+      {goals !== null && (
+        <Row
+          label={t("Goals scored")}
+          detail={dayOf(goals.id)}
+          value={String(goals.value)}
+          onPress={() => onOpen(goals.id)}
+          testID="matches-best-goals"
+        />
+      )}
+      {goals !== null && distance !== null && <Hairline />}
+      {distance !== null && (
+        <Row
+          label={t("Distance")}
+          detail={dayOf(distance.id)}
+          value={runDistanceLabel(distance.value, units)}
+          onPress={() => onOpen(distance.id)}
+          testID="matches-best-distance"
+        />
+      )}
+    </View>
+  );
+}
+
+/** The matches, the latest first: the teams and the score, or the day;
+ * under it the day and the result; the kilometres. */
+export function AllMatches({
+  matches,
+  units,
+  onOpen,
+}: OpenProps & { matches: readonly MatchRow[] }) {
+  return (
+    <View style={styles.card} testID="matches-all">
+      {matches.map((match, i) => {
+        const line = matchLine(match);
+        const day = dayLabel(match.started_at);
+        const result = rowResultOf(match);
+        const detail = [line === null ? null : day, result && t(RESULT_LABELS[result])]
+          .filter((part): part is string => part !== null && part !== "")
+          .join(" · ");
+        return (
+          <View key={match.id}>
+            {i > 0 && <Hairline />}
+            <Row
+              label={line ?? day}
+              detail={detail === "" ? null : detail}
+              value={runDistanceLabel(match.distance_m, units)}
+              onPress={() => onOpen(match.id)}
+              testID={`matches-row-${match.id}`}
+            />
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+type RowProps = {
+  label: string;
+  detail: string | null;
+  value: string;
+  onPress: () => void;
+  testID: string;
+};
+
+function Row({ label, detail, value, onPress, testID }: RowProps) {
+  return (
+    <Tap
+      style={styles.row}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={[label, detail, value].filter(Boolean).join(", ")}
+      testID={testID}
+    >
+      <View style={styles.rowText}>
+        <Text style={styles.rowLabel} numberOfLines={1}>
+          {label}
+        </Text>
+        {detail !== null && (
+          <Text style={styles.muted} numberOfLines={1}>
+            {detail}
+          </Text>
+        )}
+      </View>
+      <Text style={styles.rowValue}>{value}</Text>
+      <Text style={styles.muted} importantForAccessibility="no">
+        ›
+      </Text>
+    </Tap>
+  );
+}

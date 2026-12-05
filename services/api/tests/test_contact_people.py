@@ -149,7 +149,7 @@ def test_a_number_saved_by_a_member_finds_it_however_it_was_written(
     answer = look(client, me, sha(ADA_PHONE))
     assert names(answer) == ["runner_2"]
     (found,) = answer.json()["people"]
-    assert set(found) == {"public_id", "username", "photo", "follow"}
+    assert set(found) == {"public_id", "username", "photo", "photo_url", "follow"}
     assert found["follow"] == "none"
     assert names(look(client, me, sha(ADA_PHONE), sha(OTHER_PHONE))) == [
         "runner_2",

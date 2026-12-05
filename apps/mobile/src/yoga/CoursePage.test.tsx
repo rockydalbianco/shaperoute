@@ -11,6 +11,12 @@ import { composeDay, courseByKey, dayKey } from "./courses";
 // A yoga course's page (TASK-531 part C, ADR-0426): how far it has gone, a
 // circle for each day, and the day chosen with «Start day N».
 
+// The stretching pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
+
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));
@@ -183,9 +189,36 @@ describe("a course's page", () => {
     ).toBeOnTheScreen();
   });
 
-  it("opens nothing for a course not open yet, or no course", async () => {
-    await open("course_sun");
-    expect(screen.queryByTestId("yoga-course-page")).toBeNull();
+  it("lists a sun salutation's poses once each and starts its day", async () => {
+    doDays("course_sun", 2);
+    await open("course_sun", "yoga");
+    expect(screen.getByTestId("yoga-course-day-title")).toHaveTextContent(
+      "Day 3 · Slow salutation",
+    );
+    expect(screen.getByText("10 min")).toBeOnTheScreen();
+    expect(
+      screen
+        .getAllByTestId(/^yoga-course-row-\d+$/)
+        .map((row) => row.props.accessibilityLabel),
+    ).toEqual([
+      "1. Mountain",
+      "2. Forward fold",
+      "3. Low lunge",
+      "4. Plank",
+      "5. Cobra",
+      "6. Downward dog",
+    ]);
+    await press("yoga-course-start");
+    const sun = courseByKey("course_sun")!;
+    expect(startCategorySession).toHaveBeenCalledWith(
+      "course_sun_d03",
+      10,
+      composeDay(sun, 3).exercises,
+      "yoga",
+    );
+  });
+
+  it("opens nothing for no course", async () => {
     await open("yoga_strength");
     expect(screen.queryByTestId("yoga-course-page")).toBeNull();
   });

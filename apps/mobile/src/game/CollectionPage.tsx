@@ -1,17 +1,10 @@
 import type { GameMe, GameShape, GameShapeState } from "@shaperoute/shared-types";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
-import {
-  color,
-  fontSize,
-  fontWeight,
-  MIN_TAP_SIZE,
-  radius,
-  space,
-} from "../theme/tokens";
-import { Tap } from "../ui/Tap";
+import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import type { Units } from "../units/units";
 import { type CollectionRow, collectionNameIn, countText } from "./collections";
 import { ProfileFrame } from "./ProfileFrame";
@@ -51,15 +44,7 @@ export function CollectionPage({
   return (
     <View style={styles.page} testID={`collection-page-${row.collection.id}`}>
       <View style={styles.header}>
-        <Tap
-          style={styles.back}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="collection-back"
-        >
-          <Text style={styles.backText}>←</Text>
-        </Tap>
+        <BackButton onPress={onBack} testID="collection-back" />
         <Text style={styles.name} accessibilityRole="header" numberOfLines={1}>
           {name}
         </Text>
@@ -124,19 +109,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.bold,
   },
   name: {
     flex: 1,

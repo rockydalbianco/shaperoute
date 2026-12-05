@@ -139,11 +139,40 @@ export function saveSnow(snow: SnowType | null): void {
 
 /** The gear of the last day, or what is being written now. */
 export function loadGear(): string {
+  flushGear();
   return load().gear;
 }
 
 export function saveGear(gear: string): void {
   save({ ...load(), gear: gear.slice(0, SKI_GEAR_MAX) });
+}
+
+/** How long the gear being written waits before it goes to the file. */
+export const GEAR_SAVE_MS = 400;
+
+let gearSoon: { gear: string; timer: ReturnType<typeof setTimeout> } | null = null;
+
+/**
+ * The gear as it is being written (TASK-557 part B): kept GEAR_SAVE_MS after
+ * the last letter, not at each one. Whatever reads the gear writes it first
+ * (`flushGear`), so «Save» touched at once still sends every letter.
+ */
+export function saveGearSoon(gear: string): void {
+  if (gearSoon !== null) {
+    clearTimeout(gearSoon.timer);
+  }
+  gearSoon = { gear, timer: setTimeout(flushGear, GEAR_SAVE_MS) };
+}
+
+/** The gear still waiting goes to the file now; none waiting, nothing. */
+export function flushGear(): void {
+  if (gearSoon === null) {
+    return;
+  }
+  const { gear, timer } = gearSoon;
+  clearTimeout(timer);
+  gearSoon = null;
+  saveGear(gear);
 }
 
 /** What `kept` would send: null when the skier gave nothing. */
@@ -169,6 +198,7 @@ export function requestOf(kept: {
  * the snow are of this day only; the gear stays for the next.
  */
 export function queueSkiDay(run: SavedRun, now: number = Date.now()): void {
+  flushGear();
   const kept = load();
   const first = run.track.fixes[0];
   const resort =

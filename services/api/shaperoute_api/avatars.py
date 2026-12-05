@@ -14,7 +14,6 @@ picture, 404.
 from __future__ import annotations
 
 import base64
-from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -27,9 +26,12 @@ from shaperoute_api.accounts import (
     accounts_of,
     current_user,
 )
-from shaperoute_api.activities import EPOCH, MICROSECOND
 from shaperoute_api.db import Database
+
+# avatar_url, where a picture is read, is made in follows.py, where the lists
+# put it (TASK-556); here as before for whom imports it from here.
 from shaperoute_api.follows import SMALL_PHOTOS, apart_sql
+from shaperoute_api.follows import avatar_url as avatar_url
 from shaperoute_api.schemas import ErrorBody
 
 # A day in the phone's own cache, never in a shared one: a new picture is a
@@ -37,13 +39,6 @@ from shaperoute_api.schemas import ErrorBody
 CACHE_CONTROL = "private, max-age=86400"
 
 NO_AVATAR = "This member has no picture here."
-
-
-def avatar_url(public_id: UUID, updated_at: datetime) -> str:
-    """Where the picture of `public_id` is read; a new picture has a new
-    address, so a phone never shows the one before from its cache."""
-    version = (updated_at - EPOCH) // MICROSECOND
-    return f"/users/{public_id}/photo?v={version}"
 
 
 class Avatars:

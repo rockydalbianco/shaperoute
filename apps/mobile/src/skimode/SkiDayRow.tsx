@@ -1,10 +1,12 @@
 import type { SkiSeasonDay } from "@shaperoute/shared-types";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { memo, useState } from "react";
+import { Image, type ImageSourcePropType, StyleSheet, Text, View } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
 import { EndSquare } from "../activities/EndHero";
 import { isPublished } from "../api/skiSeasonDays";
 import { t, tPlural } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import { durationText } from "../route/runTime";
 import { speedOf } from "../screens/SnowFinishCard";
 import { settingsRowFace } from "../settings/settingsGroup";
@@ -37,8 +39,33 @@ export function dayTitle(day: SkiSeasonDay): string {
 type Props = {
   day: SkiSeasonDay;
   /** Opens the day; undefined for a day without a post, which does not open. */
-  onOpen?: () => void;
+  onOpen?: (day: SkiSeasonDay) => void;
 };
+
+/**
+ * One of a day's first photos, as its thumbnail (TASK-557 part D, as
+ * TASK-503 did for the grids): a 44 pt square needs no photo at 1080 px.
+ * A thumbnail that cannot be read asks for the photo itself, once.
+ */
+function DayThumb({
+  thumb,
+  whole,
+  testID,
+}: {
+  thumb: ImageSourcePropType;
+  whole: ImageSourcePropType;
+  testID: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <Image
+      source={failed ? whole : thumb}
+      style={styles.thumb}
+      onError={failed ? undefined : () => setFailed(true)}
+      testID={testID}
+    />
+  );
+}
 
 /**
  * One day of skiing in «Days» (TASK-549 part D, ADR-0433): the day and its
@@ -48,12 +75,12 @@ type Props = {
  * since part E its stars and «Après-ski», kept on this phone only.
  * In a card as a group of «Settings», as before.
  */
-export function SkiDayRow({ day, onOpen }: Props) {
+export const SkiDayRow = memo(function SkiDayRow({ day, onOpen }: Props) {
   const units = useUnits();
-  const { photoSource } = useDrawingsDoor();
+  const { photoSource, thumbSource } = useDrawingsDoor();
   const numbers = day.has_parts
     ? [
-        `${Math.round(day.vertical_m).toLocaleString()} m`,
+        `${Math.round(day.vertical_m).toLocaleString(appLanguage())} m`,
         `${t("Descents")} ${day.descents}`,
         `${speedOf(day.top_mps, units)} ${speedUnit(units)}`,
         durationText(day.duration_s),
@@ -79,7 +106,7 @@ export function SkiDayRow({ day, onOpen }: Props) {
   return (
     <Tap
       style={[settingsRowFace(), styles.row]}
-      onPress={onOpen}
+      onPress={onOpen === undefined ? undefined : () => onOpen(day)}
       disabled={onOpen === undefined}
       accessibilityRole={onOpen === undefined ? "text" : "button"}
       accessibilityLabel={label}
@@ -107,8 +134,14 @@ export function SkiDayRow({ day, onOpen }: Props) {
           <View style={styles.thumbs} testID={`ski-day-${day.key}-photos`}>
             {photos.map((photo) => {
               const source = photoSource(photo);
-              return source === null ? null : (
-                <Image key={photo.n} source={source} style={styles.thumb} />
+              const thumb = thumbSource?.(photo) ?? source;
+              return source === null || thumb === null ? null : (
+                <DayThumb
+                  key={photo.n}
+                  thumb={thumb}
+                  whole={source}
+                  testID={`ski-day-${day.key}-photo-${photo.n}`}
+                />
               );
             })}
             {count > photos.length && (
@@ -124,7 +157,7 @@ export function SkiDayRow({ day, onOpen }: Props) {
       )}
     </Tap>
   );
-}
+});
 
 const styles = StyleSheet.create({
   row: {

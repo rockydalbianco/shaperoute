@@ -4,6 +4,7 @@ import {
   AccessibilityInfo,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -21,10 +22,12 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BreathCircle } from "./BreathCircle";
 import { chime, tick } from "./chime";
 import { type Exercise, EXERCISES, READY_S, SWITCH_S } from "./exercises";
 import { Figure } from "./Figure";
 import { FigureFront } from "./FigureFront";
+import { chainOf } from "./flows";
 import { RoutineChooser } from "./RoutineChooser";
 import { type Minutes, routineExercises, type RoutineKey } from "./routines";
 
@@ -41,6 +44,13 @@ import { type Minutes, routineExercises, type RoutineKey } from "./routines";
  * end of an exercise the next one is named. «Pause» holds the time,
  * «Skip» goes on to the next exercise, «End» leaves for «Your run» at any
  * moment, and so does «Done» on the last one.
+ *
+ * A sequence (TASK-531 part D, `flows.ts`) has one «Get ready», on its
+ * first pose: each pose after it begins at once, with a tick, and the bell
+ * rings when the sequence ends. Its poses tick no last seconds; held for
+ * one breath they say «Breathe in» or «Breathe out»; the second half of a
+ * salutation is mirrored, and its lunge says its side. A half salutation
+ * done counts as one exercise.
  */
 
 /** The countdown's step. */
@@ -54,6 +64,11 @@ export const COUNT_IN_S = 3;
 export const NEXT_SHOWN_S = 5;
 /** How often the time left is said to a screen reader. */
 export const SAID_EVERY_S = 10;
+
+/** The breath's circle at its largest, in points (TASK-531 part D). */
+const BREATH_CIRCLE_MAX = 150;
+/** The clock's line, which the circle stands in for when it shows. */
+const CLOCK_LINE = fontSize.display * 1.25;
 
 /** What a session was, told to `onDone` as it ends (TASK-475 part B,
  * ADR-0386): enough for the API to keep it as a stretching session. */
@@ -110,6 +125,22 @@ type Step = { index: number; side: 0 | 1; phase: Phase; left: number };
 /** The start of exercise `index`: «Get ready» on its first side. */
 function start(index: number): Step {
   return { index, side: 0, phase: "ready", left: READY_S };
+}
+
+/** Whether exercise `index` goes on from a step of the same sequence. */
+function chainedOn(exercises: readonly Exercise[], index: number): boolean {
+  return (
+    index > 0 &&
+    chainOf(exercises[index]) !== undefined &&
+    chainOf(exercises[index - 1]) !== undefined
+  );
+}
+
+/** Where exercise `index` begins: «Get ready», or in a sequence its hold. */
+function entry(exercises: readonly Exercise[], index: number): Step {
+  return chainedOn(exercises, index)
+    ? { index, side: 0, phase: "hold", left: exercises[index].seconds }
+    : start(index);
 }
 
 /** How long the phase of `step` lasts in all. */
@@ -261,16 +292,25 @@ function StretchRun({
         go({ ...from, phase: "hold", left: done.seconds });
         return;
       }
-      chime();
+      // On to the next pose of a sequence with a tick; the bell at its end.
+      if (chainedOn(exercises, from.index + 1)) {
+        tick();
+      } else {
+        chime();
+      }
       if (done.sides && from.side === 0) {
         go({ index: from.index, side: 1, phase: "ready", left: SWITCH_S });
         AccessibilityInfo.announceForAccessibility(t("Switch sides"));
         return;
       }
-      // Held to its end, its last side too (TASK-475).
-      held.current += 1;
+      // Held to its end, its last side too (TASK-475); in a sequence, a half
+      // salutation ended.
+      const chain = chainOf(done);
+      if (chain === undefined || chain.ends) {
+        held.current += 1;
+      }
       if (from.index + 1 < exercises.length) {
-        go(start(from.index + 1));
+        go(entry(exercises, from.index + 1));
         AccessibilityInfo.announceForAccessibility(t(exercises[from.index + 1].name));
         return;
       }
@@ -289,7 +329,11 @@ function StretchRun({
       const at = now.current;
       if (at.left > 1) {
         go({ ...at, left: at.left - 1 });
-        if (at.phase === "hold" && at.left - 1 <= COUNT_IN_S) {
+        if (
+          at.phase === "hold" &&
+          at.left - 1 <= COUNT_IN_S &&
+          chainOf(exercises[at.index]) === undefined
+        ) {
           tick();
         }
       } else if (at.left === 1) {
@@ -297,7 +341,7 @@ function StretchRun({
       }
     }, TICK_MS);
     return () => clearInterval(timer);
-  }, [paused, advance, go]);
+  }, [paused, advance, go, exercises]);
 
   // The time left, now and then, for a screen reader.
   useEffect(() => {
@@ -313,20 +357,21 @@ function StretchRun({
     }
   }, [step.phase, step.left, exercise.seconds]);
 
-  /** «Skip»: straight to the next exercise's «Get ready». */
+  /** «Skip»: straight to the next exercise's «Get ready», or in a
+   * sequence to its next pose. */
   const skip = useCallback(() => {
     if (next === undefined) {
       return;
     }
-    go(start(step.index + 1));
+    go(entry(exercises, step.index + 1));
     AccessibilityInfo.announceForAccessibility(t(next.name));
-  }, [go, next, step.index]);
+  }, [exercises, go, next, step.index]);
 
-  const sideLabel = exercise.sides
-    ? step.side === 0
-      ? t("Right side")
-      : t("Left side")
-    : null;
+  const chain = chainOf(exercise);
+  const side = exercise.sides ? step.side : chain?.sided ? chain.side : null;
+  const sideLabel =
+    side === null ? null : side === 0 ? t("Right side") : t("Left side");
+  const mirrored = step.side === 1 || chain?.side === 1;
   const holding = step.phase === "hold";
   const phaseLabel = holding
     ? null
@@ -339,11 +384,30 @@ function StretchRun({
     holding && lastSide && next !== undefined && step.left <= NEXT_SHOWN_S
       ? t("Next: {exercise}", { exercise: t(next.name) })
       : null;
+  const breathLabel =
+    holding && chain?.breath === "in"
+      ? t("Breathe in")
+      : holding && chain?.breath === "out"
+        ? t("Breathe out")
+        : null;
   const total = phaseSeconds(step, exercise);
-  const figureHeight = Math.min(360, windowHeight * 0.4);
+  // The breath's circle behind the clock, in a sequence held a breath a pose:
+  // the figure gives up the height the circle takes over the clock's line,
+  // so the screen still fits.
+  const breath = chain?.breath ?? null;
+  const circle = Math.min(BREATH_CIRCLE_MAX, windowHeight * 0.18);
+  const figureHeight =
+    Math.min(360, windowHeight * 0.4) - (breath !== null ? circle - CLOCK_LINE : 0);
 
   return (
-    <View style={styles.screen} testID="stretch-screen">
+    // It scrolls when the phone's text is large (TASK-540, O26): the clock,
+    // the figure and the buttons stay reachable, never cut at the bottom.
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.screen}
+      bounces={false}
+      testID="stretch-screen"
+    >
       <View style={styles.top}>
         <Text style={styles.count}>
           {t("{index} of {total}", {
@@ -364,7 +428,7 @@ function StretchRun({
           breathing={holding && !paused}
           breathMs={exercise.tempoMs}
           height={figureHeight}
-          mirrored={step.side === 1}
+          mirrored={mirrored}
           testID="stretch-figure"
         />
       ) : (
@@ -374,19 +438,42 @@ function StretchRun({
           breathing={holding && !paused}
           breathMs={exercise.tempoMs}
           height={figureHeight}
-          mirrored={step.side === 1}
+          mirrored={mirrored}
           testID="stretch-figure"
         />
       )}
       <View style={styles.bottom}>
-        <Text style={styles.phase}>{phaseLabel ?? nextLabel ?? " "}</Text>
         <Text
-          style={[styles.clock, !holding && styles.clockReady]}
-          accessibilityRole="timer"
-          accessibilityLabel={t("{seconds} seconds left", { seconds: step.left })}
+          style={[
+            styles.phase,
+            phaseLabel === null && breathLabel !== null && styles.phaseBreath,
+          ]}
         >
-          {clockLabel(step.left)}
+          {phaseLabel ?? breathLabel ?? nextLabel ?? " "}
         </Text>
+        <View
+          style={[
+            styles.clockBox,
+            breath !== null && { width: circle, height: circle },
+          ]}
+        >
+          {breath !== null && holding && (
+            <BreathCircle
+              breath={breath}
+              breathKey={step.index}
+              running={!paused}
+              secondsLeft={step.left}
+              size={circle}
+            />
+          )}
+          <Text
+            style={[styles.clock, !holding && styles.clockReady]}
+            accessibilityRole="timer"
+            accessibilityLabel={t("{seconds} seconds left", { seconds: step.left })}
+          >
+            {clockLabel(step.left)}
+          </Text>
+        </View>
         <View style={styles.bar} accessible={false}>
           <View
             style={[styles.barLeft, !holding && styles.barReady, { flex: step.left }]}
@@ -395,11 +482,13 @@ function StretchRun({
         </View>
         <View style={styles.buttons}>
           <Pressable
-            style={styles.button}
+            style={[styles.button, styles.buttonMain]}
             onPress={() => setPaused((p) => !p)}
             accessibilityRole="button"
           >
-            <Text style={styles.buttonText}>{paused ? t("Resume") : t("Pause")}</Text>
+            <Text style={[styles.buttonText, styles.buttonMainText]}>
+              {paused ? t("Resume") : t("Pause")}
+            </Text>
           </Pressable>
           {!last && (
             <Pressable style={styles.button} onPress={skip} accessibilityRole="button">
@@ -412,13 +501,17 @@ function StretchRun({
         </View>
         <Text style={styles.care}>{t("Stop if it hurts.")}</Text>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  scroll: {
     flex: 1,
+    backgroundColor: color.background,
+  },
+  screen: {
+    flexGrow: 1,
     justifyContent: "space-between",
     paddingTop: space.xxl * 2,
     paddingBottom: space.xxl,
@@ -458,6 +551,15 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
     textAlign: "center",
   },
+  // «Breathe in», «Breathe out»: read at a glance, from the mat.
+  phaseBreath: {
+    fontSize: fontSize.title,
+    fontWeight: fontWeight.bold,
+  },
+  clockBox: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
   clock: {
     color: color.text,
     fontSize: fontSize.display,
@@ -470,8 +572,8 @@ const styles = StyleSheet.create({
   bar: {
     alignSelf: "stretch",
     flexDirection: "row",
-    height: space.sm,
-    borderRadius: space.sm / 2,
+    height: space.xs,
+    borderRadius: space.xs / 2,
     overflow: "hidden",
     backgroundColor: color.surfaceRaised,
   },
@@ -502,6 +604,14 @@ const styles = StyleSheet.create({
     color: color.text,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
+  },
+  // «Pause» is the one most pressed: filled, the others around it.
+  buttonMain: {
+    borderColor: color.accent,
+    backgroundColor: color.accent,
+  },
+  buttonMainText: {
+    color: color.onAccent,
   },
   care: {
     color: color.textFaint,

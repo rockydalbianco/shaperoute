@@ -5,7 +5,7 @@ import type {
 } from "@shaperoute/shared-types";
 import { GAME_SHOWN_BADGES_MAX } from "@shaperoute/shared-types";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { selectionFeel } from "../haptics/haptics";
 import { t } from "../i18n";
@@ -19,6 +19,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import type { Units } from "../units/units";
 import { collectionNameIn } from "./collections";
@@ -98,15 +99,7 @@ export function PrizesPage({
   return (
     <View style={styles.page} testID="prizes-page">
       <View style={styles.header}>
-        <Tap
-          style={styles.back}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="prizes-back"
-        >
-          <Text style={styles.backText}>←</Text>
-        </Tap>
+        <BackButton onPress={onBack} testID="prizes-back" />
         <Text style={styles.title} accessibilityRole="header">
           {t("Prizes")}
         </Text>
@@ -295,19 +288,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.bold,
   },
   title: {
     flex: 1,

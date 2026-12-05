@@ -15,8 +15,6 @@ import { forgetNutrition, seeNotice } from "./useNutrition";
 // The page stands still, as with «Reduce Motion».
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 
-jest.mock("./nutritionOn", () => ({ NUTRITION_ON: true }));
-
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,

@@ -21,8 +21,6 @@ import { forgetNutrition, seeNotice, writeDay } from "./useNutrition";
 // once. What moves is tried in CountUp.test.tsx and Ring.test.tsx.
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 
-jest.mock("./nutritionOn", () => ({ NUTRITION_ON: true }));
-
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,

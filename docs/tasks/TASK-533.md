@@ -567,7 +567,7 @@ costruire la mappa». Prima domanda all'utente, qui sotto.
 **E1 — server e contratto** (una PR; prima dell'app)
 
 ```
-services/api/migrations/01NN_water_spots.sql        (nuova, numero dal Coordinatore)
+services/api/migrations/0109_water_spots.sql        (nuova, numero dal Coordinatore)
 services/api/shaperoute_api/water_spots.py          (nuovo: tabella, GET /water-spots per riquadro e sport, GET /water-spots/{id})
 services/api/shaperoute_api/water_spots_extract.py  (nuovo: osmium tags-filter + water_extract.read_osm_xml, come flying_sites_extract)
 services/api/shaperoute_api/app.py                  (una riga install_water_spots) — OCCUPATO da #2041 (TASK-564 A)
@@ -642,7 +642,18 @@ de/fr/es):
 «Try again», «© OpenStreetMap contributors», i nomi dei quattro sport e
 «Wind» ci sono già.
 
-**Domande di prodotto per l'utente** (una per volta, ognuna con proposta):
+**Risposte dell'utente (2026-12-05)**, tutte sulla proposta: 1) «OSM +
+porti»: gli spot OSM dei quattro sport, più circoli velici e porti
+turistici sotto la sola vela, e il link a OpenStreetMap; 2) «Search spots»
+cerca i luoghi; 3) sotto il nome gli sport, e il luogo solo se OSM lo dice;
+4) i 9 testi in italiano approvati così (de/fr/es con la parte di codice).
+Via del Coordinatore lo stesso giorno: migrazione `0109_water_spots.sql`,
+`app.py` e `shared-types/src/index.ts` dopo #2041 in `main`, `App.tsx`
+dopo #2057 e 526 B2, `trainingMode.ts` dopo 526 B2, i18n nel blocco
+«TASK-533 part E»; una PR privacy sola con D0, aperta dalla sessione D.
+Scelte tecniche in `DECISIONS.md`, «ADR-0428, precisazione E».
+
+Le domande com'erano state poste:
 
 1. **Cos'è uno spot e da dove viene**, coi numeri qui sopra. Proposta: gli
    oggetti OSM `sport=windsurfing/kitesurfing/surfing/sailing`, più i

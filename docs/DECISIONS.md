@@ -677,8 +677,58 @@ lasciando le righe d'indice.
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
 - ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
+- ADR-0428, precisazione E (TASK-533) — La mappa degli spot: una tabella `water_spots` (migrazione `0109`) estratta da OpenStreetMap (`sport=*` dei quattro, più circoli velici e porti turistici sotto la sola vela), `GET /water-spots` per riquadro e sport come i decolli, «Your outings here» contato sul server dalle sole uscite di chi chiede; nell'app «Spots» terzo tab del modo `water`, spento finché `SPOTS_ON`, la scheda col vento di D · 2026-12-05 · Proposta
 
 ## Voci nuove
+
+## ADR-0428, precisazione E (TASK-533) — La mappa degli spot: da OpenStreetMap, con porti e circoli per la vela
+
+**Stato**: Proposta · 2026-12-05 · TASK-533 parte E. **Scelte dell'utente**
+(2026-12-05, domande della parte 0 E): cos'è uno spot, cosa cerca «Search
+spots», la riga sotto il nome, i 9 testi nuovi. Il resto **deciso
+dall'agente su delega dell'utente**; numero della migrazione dal
+Coordinatore (fork 4).
+
+**Contesto**: ADR-0428 vuole una mappa degli spot da OpenStreetMap, come i
+decolli (ADR-0400, ADR-0430), contando prima la copertura. Contata il
+2026-12-05 su taginfo: in Italia 7 oggetti `sport=windsurfing`, 24
+`kitesurfing`, 51 `surfing`, 105 `sailing`, 1136 `leisure=marina`; nel
+mondo 192 windsurf e 428 kite.
+
+**Decisione**:
+- **Cos'è uno spot** (scelta dell'utente, «OSM + porti»): gli oggetti OSM
+  con `sport=windsurfing`, `kitesurfing`, `surfing`, `sailing` (anche più
+  valori con «;»), più `club=sailing` e `leisure=marina` mostrati sotto la
+  sola «Sailing». In fondo alla mappa «Missing a spot? Add it on
+  OpenStreetMap.»; una zona senza spot lo dice («No spots here on
+  OpenStreetMap yet.»). Gli spot dalle uscite di MuW restano fuori.
+- **«Search spots»** (scelta dell'utente, «I luoghi»): cerca un luogo come
+  la ricerca di «Disegna» sull'acqua e sposta la mappa lì; nessuna ricerca
+  nuova sul server.
+- **Sotto il nome** (scelta dell'utente): gli sport dello spot e il luogo
+  solo quando OSM lo dice (`addr:city`, poi `is_in`), senza un servizio di
+  luoghi nuovo.
+- **Sul server** (deciso dall'agente): tabella `water_spots` (`0109`), una
+  riga per oggetto OSM (nodo o area, l'area nel suo centro), `sports`
+  sottoinsieme dei quattro, `kind` fra `spot`, `club`, `marina`, indice su
+  `point::geometry` dall'inizio; estrattore da estratti Geofabrik con
+  osmium (`water_spots_extract.py`, come `flying_sites_extract.py`);
+  `GET /water-spots` per riquadro (al più 5° di lato, al più 1000, filtro
+  per sport) e `GET /water-spots/{id}`. «Your outings here» è contato dalle
+  sole uscite dei quattro sport di chi chiede, dal primo punto della
+  traccia entro un raggio dallo spot; `null` senza accesso. Nessuna colonna
+  nuova su `runs`, `schemas.py` ed `engine.zip` intatti.
+- **Nell'app** (deciso dall'agente): «Spots» terzo tab del modo `water`
+  finché `SPOTS_ON` lo accende; file nuovi in `spots/` copiati dal modello
+  dei decolli invece di generalizzarlo; il vento della scheda è quello
+  della parte D (`SurfaceWindCard`). Solo numeri e frecce, nessun giudizio.
+
+**Conseguenze**: molte zone avranno la mappa vuota o quasi, soprattutto
+per windsurf e kite: la mappa lo dice e manda a OpenStreetMap. Un passo sul
+server (deploy, `0109`, un giro dell'estrattore) col sì dell'utente; una
+frase privacy nella stessa PR della parte D.
+
+---
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 

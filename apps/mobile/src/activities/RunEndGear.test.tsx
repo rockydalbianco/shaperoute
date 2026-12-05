@@ -45,7 +45,6 @@ jest.mock(
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 jest.mock("../settings/useSport", () => ({ useSport: () => "run" }));
-jest.mock("../gear/gearOn", () => ({ GEAR_ON: true }));
 jest.mock("../api/gear", () => ({
   ...jest.requireActual("../api/gear"),
   fetchMyGear: jest.fn(async () => ({ kind: "ok", value: mockMine })),

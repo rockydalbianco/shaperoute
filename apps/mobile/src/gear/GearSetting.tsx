@@ -16,7 +16,6 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { GEAR_ON } from "./gearOn";
 import { GearPage } from "./GearPage";
 import { forgetMyGear, readMyGear } from "./gearStore";
 import { RowIcon } from "../sportSigns/RowIcon";
@@ -31,20 +30,14 @@ type Props = {
   account: Pick<Account, "state" | "sessionEnded">;
   /** The API and, in the tests, its fake fetch. */
   api?: GearApi;
-  /** GEAR_ON; the tests turn it on. */
-  on?: boolean;
 };
 
 /**
  * «Gear» in «Settings» (TASK-486 part B, ADR-0393): how many items there
- * are, and a tap opens the list. Only with GEAR_ON and on an API that has
- * the gear: an older one answers 404 and the row is not there.
+ * are, and a tap opens the list. Only on an API that has the gear: an
+ * older one answers 404 and the row is not there.
  */
-export function GearSetting({
-  account,
-  api = { baseUrl: apiUrl() },
-  on = GEAR_ON,
-}: Props) {
+export function GearSetting({ account, api = { baseUrl: apiUrl() } }: Props) {
   const group = useSettingsGroup();
   const { baseUrl, fetchFn, key } = api;
   const { state, sessionEnded: onSessionEnded } = account;
@@ -57,7 +50,7 @@ export function GearSetting({
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    if (!on || token === null || baseUrl === null) {
+    if (token === null || baseUrl === null) {
       return;
     }
     let live = true;
@@ -75,9 +68,9 @@ export function GearSetting({
     return () => {
       live = false;
     };
-  }, [baseUrl, fetchFn, key, on, onSessionEnded, token, version]);
+  }, [baseUrl, fetchFn, key, onSessionEnded, token, version]);
 
-  if (!on || token === null || baseUrl === null || items?.token !== token) {
+  if (token === null || baseUrl === null || items?.token !== token) {
     return null;
   }
   const inUse = items.gear.filter((item) => !item.retired).length;

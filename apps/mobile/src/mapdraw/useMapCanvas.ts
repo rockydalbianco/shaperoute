@@ -680,7 +680,17 @@ export function useMapCanvas({
           change(within(turnedBy(moved, turning)), "put", null, { tool: "turn" });
           return;
         }
-        setKept(moved);
+        // Moved or sized: one step for the gesture, given when the finger
+        // lifts, «Undo» takes back (the user's choice, TASK-347 part E5).
+        // A gesture that left it where and as it was is none.
+        if (
+          event.factor === 1 &&
+          event.centre[0] === placed.centre[0] &&
+          event.centre[1] === placed.centre[1]
+        ) {
+          return;
+        }
+        change(moved, "put", null, { tool: "move" });
         return;
       }
       // A tap with «Move» chooses the piece under it, or none (TASK-402

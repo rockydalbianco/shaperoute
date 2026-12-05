@@ -32,6 +32,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { useIsland } from "../ui/useIsland";
 import { followersNote, postAttachment, type PostToSend } from "./messagePost";
 import { useMessagesDoor } from "./messagesDoor";
@@ -89,6 +91,7 @@ export function SendToFriend(props: Props) {
 
 function Friends({ drawing, post, onClose, fetchFn, apiKey }: Props) {
   const insets = useSafeAreaInsets();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const { apiUrl, account } = useMessagesDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
@@ -190,7 +193,7 @@ function Friends({ drawing, post, onClose, fetchFn, apiKey }: Props) {
           {t("Send to…")}
         </Text>
         <Pressable
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.close, plain, pressed && styles.pressed]}
           onPress={onClose}
           accessibilityRole="button"
         >

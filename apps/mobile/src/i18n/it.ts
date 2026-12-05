@@ -170,6 +170,10 @@ export const IT: Table = {
   "Up to {count} places.": "Fino a {count} posti.",
   "Places you add stay on the phone, so shapes there are drawn faster, even without signal.":
     "I posti che aggiungi restano sul telefono: lì le forme si disegnano più in fretta, anche senza segnale.",
+  // TASK-565 part F2: offline maps need an account for a new map
+  "Sign in to get this map": "Accedi per avere questa mappa",
+  "To ask for a new map, sign in. Maps already ready download anyway.":
+    "Per chiedere una mappa nuova, accedi. Quelle già pronte si scaricano comunque.",
 
   // src/engine/ZoneNotice.tsx
   "Downloading the maps of your area ({size}) so routes work without signal.":
@@ -4878,6 +4882,16 @@ export const IT: Table = {
   "Tap two points to measure the distance as the crow flies. Tap again to start over.":
     "Tocca due punti per misurare la distanza in linea d'aria. Tocca ancora per ricominciare.",
   // end of TASK-347 part E4
+
+  // TASK-347 part E5: «History» of «Draw on the map», «go back to» a step
+  "History@@draw": "Cronologia",
+  "Beginning@@history": "Inizio",
+  "Turn@@history": "Ruota",
+  "Start point@@history": "Partenza",
+  "Picture@@history": "Immagine",
+  "Tap a step to go back to it. Redo takes you forward again.":
+    "Tocca un passo per tornarci. Con Ripeti vai di nuovo avanti.",
+  // end of TASK-347 part E5
 
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":

@@ -1,6 +1,5 @@
-import { onOwnerChange, ownedFile } from "../account/currentOwner";
-import { COPY_SUFFIX } from "../storage/keptList";
-import { keptValue } from "../storage/keptValue";
+import { onOwnerChange } from "../account/currentOwner";
+import { ownedKept } from "../storage/ownedKept";
 
 import { ageIn, type BodyProfile } from "./bodyProfile";
 
@@ -187,10 +186,7 @@ export const HEART_FILE = "heart.json";
 
 /** The file of the account signed in, written through a copy beside it
  * (TASK-566): a write cut short leaves the settings of before. */
-const heartFile = keptValue(
-  () => ownedFile(HEART_FILE),
-  () => ownedFile(`${HEART_FILE}${COPY_SUFFIX}`),
-);
+const heartFile = ownedKept(HEART_FILE);
 
 /** The settings of the account signed in (TASK-507: each account its
  * own); empty when none were kept or neither the file nor its copy

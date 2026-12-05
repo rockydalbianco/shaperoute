@@ -70,6 +70,16 @@ export interface MatchPitch {
   source: PitchSource;
 }
 
+/** The heat map of a match (part B5d): the seconds in each of these zones
+ * of its pitch, row by row from the top as the app draws it (the long side
+ * across), worked out at the end of the match from the fixes and their
+ * times, within the halves. The activity page gets the track short and
+ * without its times: it draws this, the map the end of the match showed.
+ * No zone holds more than a long match. fixtures/match-heat.json. */
+export const MATCH_HEAT_COLUMNS = 12;
+export const MATCH_HEAT_ROWS = 8;
+export const MATCH_HEAT_ZONE_MAX_S = 10800;
+
 /**
  * PUT /me/matches/{key}, for a saved run of football or five-a-side with
  * its track: fixtures/match.json. 201 the first time, then 200 with this in
@@ -90,6 +100,9 @@ export interface MatchRequest {
   events?: MatchEvent[];
   /** Part B5a; none, or null, for a match without its pitch. */
   pitch?: MatchPitch | null;
+  /** Part B5d: MATCH_HEAT_COLUMNS × MATCH_HEAT_ROWS whole seconds, only
+   * with a pitch (422 without one); none, or null, for no heat map. */
+  heat?: number[] | null;
 }
 
 /** The match as saved, from PUT and GET /me/matches/{key}. */
@@ -106,6 +119,8 @@ export interface Match {
   halves: MatchHalf[];
   events: MatchEvent[];
   pitch: MatchPitch | null;
+  /** Part B5d; null for a match without its heat map. */
+  heat: number[] | null;
   updated_at: string;
 }
 

@@ -1,7 +1,6 @@
-import { onOwnerChange, ownedFile } from "../account/currentOwner";
+import { onOwnerChange } from "../account/currentOwner";
 import { addDays, isLocalDay, type LocalDay, startOf } from "../nutrition/localDay";
-import { COPY_SUFFIX } from "../storage/keptList";
-import { keptValue } from "../storage/keptValue";
+import { ownedKept } from "../storage/ownedKept";
 import { WEIGHT_KG } from "./bodyProfile";
 
 /**
@@ -253,10 +252,7 @@ export function weeksIn(days: number): number {
 
 /** The file of the account signed in, written through a copy beside it
  * (TASK-566): a write cut short leaves the weigh-ins of before. */
-const weighInsFile = keptValue(
-  () => ownedFile(WEIGH_INS_FILE),
-  () => ownedFile(`${WEIGH_INS_FILE}${COPY_SUFFIX}`),
-);
+const weighInsFile = ownedKept(WEIGH_INS_FILE);
 
 /** The weigh-ins of the account signed in; none when none were kept or
  * neither the file nor its copy reads. */

@@ -29,8 +29,11 @@ app at the end of the match from the fixes and their times, within the
 halves; the activity page, which gets the track short and without its
 times, draws it as the end of the match did.
 
-Basketball, tennis and padel widen this in their own parts (D, H); a match
-without a track is part B6.
+A match indoors (part B6a) is of a run without a track
+(PUT /me/indoor-matches/{key}, indoor_matches.py): its halves are inside the
+run's time, and it has no pitch and no heat map, as indoors there is no map.
+
+Basketball, tennis and padel widen this in their own parts (D, H).
 """
 
 from __future__ import annotations
@@ -66,6 +69,7 @@ from shaperoute_api.pitches import (
     pitches_dependency,
     pitches_near,
 )
+from shaperoute_api.reads import EVERYTHING, Reads, Shown
 from shaperoute_api.schemas import ErrorBody
 
 MatchSport = Literal["football", "futsal"]
@@ -122,6 +126,7 @@ UNKNOWN_MATCH = "No football or five-a-side match with this key."
 NO_FORMAT = "Only football has a format, eleven or seven a side."
 WRONG_POSITION = "This position is not one of this sport."
 HALVES_AFTER = "The halves are not inside the run."
+NO_PITCH_INDOORS = "A match indoors has no pitch: there is no map."
 
 Name = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_NAME)
@@ -301,6 +306,9 @@ class MatchRowBody(BaseModel):
     started_at: datetime
     distance_m: float = Field(ge=0)
     duration_s: int = Field(ge=0)
+    indoor: bool = False
+    """A match indoors (part B6a): no track, its metres estimated from the
+    steps. Only to an app that reads one (reads.py `indoor`)."""
     format: MatchFormat | None = None
     team: str | None = None
     opponent: str | None = None
@@ -351,13 +359,15 @@ _COUNT_SQL = (
     "(SELECT count(*) FROM jsonb_array_elements(m.events) e" " WHERE e ->> 'kind' = %s)"
 )
 LIST_SQL = (
-    "SELECT r.key, r.started_at, r.distance_m, r.duration_s, m.format,"
+    "SELECT r.key, r.started_at, r.distance_m, r.duration_s,"
+    " r.track IS NULL AS indoor, m.format,"
     " m.team, m.opponent, m.position, m.score_us, m.score_them,"
     f" coalesce({_COUNT_SQL}, 0) AS goals,"
     f" coalesce({_COUNT_SQL}, 0) AS assists"
     " FROM runs r LEFT JOIN run_matches m ON m.run_id = r.id"
     " WHERE r.user_id = %s AND r.activity = %s"
     " AND r.started_at >= %s AND r.started_at < %s"
+    " AND (r.track IS NOT NULL OR %s)"
     " ORDER BY r.started_at DESC, r.id DESC"
 )
 
@@ -368,6 +378,7 @@ def _row(row: Mapping[str, Any]) -> MatchRowBody:
         started_at=row["started_at"],
         distance_m=float(row["distance_m"]),
         duration_s=row["duration_s"],
+        indoor=row["indoor"],
         format=row["format"],
         team=row["team"],
         opponent=row["opponent"],
@@ -456,12 +467,14 @@ MATCH_SQL = (
     " FROM runs r JOIN run_matches m ON m.run_id = r.id"
     " WHERE r.user_id = %s AND r.key = %s AND r.activity = ANY(%s)"
 )
-# The run of a match, locked while its match changes; how long its track
-# lasts, in seconds since it began.
+# The run of a match, locked while its match changes; how long it lasts, in
+# seconds since it began: its track, or its time for a match indoors, which
+# has none (part B6a).
 RUN_OF_MATCH = (
-    "SELECT id, activity, ST_M(ST_EndPoint(track)) AS last_s FROM runs"
-    " WHERE user_id = %s AND key = %s AND activity = ANY(%s)"
-    " AND track IS NOT NULL FOR UPDATE"
+    "SELECT id, activity, track IS NULL AS indoor,"
+    " CASE WHEN track IS NULL THEN duration_s"
+    " ELSE ST_M(ST_EndPoint(track)) END AS last_s FROM runs"
+    " WHERE user_id = %s AND key = %s AND activity = ANY(%s) FOR UPDATE"
 )
 
 
@@ -508,6 +521,8 @@ class Matches:
             if run is None:
                 raise AccountError(404, "http_error", UNKNOWN_MATCH)
             _sport_checked(run["activity"], body)
+            if run["indoor"] and (body.pitch is not None or body.heat is not None):
+                raise AccountError(422, "invalid_request", NO_PITCH_INDOORS)
             last_s = float(run["last_s"] or 0)
             if any(half.to_s > last_s + TRACK_SLACK_S for half in body.halves):
                 raise AccountError(422, "invalid_request", HALVES_AFTER)
@@ -544,13 +559,29 @@ class Matches:
             return _body(row), bool(created["created"])
 
     def season(
-        self, user_id: int, sport: MatchSport, from_day: date, to_day: date
+        self,
+        user_id: int,
+        sport: MatchSport,
+        from_day: date,
+        to_day: date,
+        reads: Reads = EVERYTHING,
     ) -> MatchListBody:
+        """The runs of `sport` in the days; the matches indoors only for an
+        app that reads them."""
         since = datetime.combine(from_day, time.min, tzinfo=UTC)
         until = datetime.combine(to_day + timedelta(days=1), time.min, tzinfo=UTC)
         with self.database.connect() as conn:
             found = conn.execute(
-                LIST_SQL, ("goal", "assist", user_id, sport, since, until)
+                LIST_SQL,
+                (
+                    "goal",
+                    "assist",
+                    user_id,
+                    sport,
+                    since,
+                    until,
+                    reads.shows(sport, tracked=False),
+                ),
             ).fetchall()
         rows = [_row(row) for row in found]
         return MatchListBody(
@@ -603,12 +634,13 @@ def match_routes() -> APIRouter:
         to_day: Annotated[date, Query(alias="to")],
         matches: Kept,
         user: Me,
+        reads: Shown,
     ) -> MatchListBody:
         if to_day < from_day:
             raise HTTPException(422, BACKWARDS)
         if (to_day - from_day).days + 1 > MAX_LIST_DAYS:
             raise HTTPException(422, LONG_SEASON)
-        return matches.season(user.id, sport, from_day, to_day)
+        return matches.season(user.id, sport, from_day, to_day, reads)
 
     # The football pitches of OpenStreetMap near the end of a match (part
     # B5a, pitches.py): signed in only.

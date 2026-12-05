@@ -88,7 +88,8 @@ def test_the_app_of_today_reads_everything() -> None:
     # posted since TASK-466 part EB (the server went out first, in EA).
     # A member's recipe posted (TASK-564 part A) only from part C1 on: the
     # server goes out first, and the app says `recipes` when it shows one.
-    assert reads == replace(EVERYTHING, recipes=False)
+    # A match indoors (TASK-552 part B6a) only from part B6b on, likewise.
+    assert reads == replace(EVERYTHING, recipes=False, indoor=False)
     assert reads.routines
     assert not reads.recipes and reads_from(["recipes"]).recipes
 

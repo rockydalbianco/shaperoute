@@ -1,7 +1,7 @@
 # TASK-555 — Server: piccole migliorie sicure (JIT, tile dello sci, tracce, costo fisso)
 
-**Stato**: In corso · A in PR #1978, B in PR #1984, C2+C3 in attesa del
-sì su `media_files.py`, C1 chiusa senza codice, D0 misurato
+**Stato**: In corso · A PR #1978, B PR #1984, C2+C3 PR #1985, D2 PR #1987;
+C1 chiusa senza codice; C4 e D1 ferme; D3 da decidere
 **Fase**: 5 · **Branch**: parte 0 `docs/TASK-555-part-0` (senza PR, la
 raccoglie il lotto docs del Coordinatore); poi una PR per parte
 **Numero**: dal Coordinatore (fork 4), 2026-12-04; avvio dell'utente il
@@ -176,9 +176,20 @@ suite intera in locale; pytest sempre con il limite duro).
 - **D1, solo se D0 mostra ≥ 0,5 ms o ≥ 10 % a richiesta**: `db.py` (check e
   reset) con la precisazione di ADR-0249 (numero dal Coordinatore). Da
   verificare in D0: psycopg 3 e le istruzioni preparate dopo `DISCARD ALL`.
+  **Ferma** (Coordinatore, 2026-12-05): il guadagno è una stima dal Mac e
+  supera la soglia di poco, mentre togliere `DISCARD ALL` cambia una garanzia
+  di ADR-0249 (nessuno stato di sessione passa da una richiesta all'altra).
+  Da riaprire con una misura sul server e la decisione dell'utente; il
+  Coordinatore la mette nell'elenco per l'utente.
 - **D2**: `access.py`, `phone_zone_places.py` come middleware ASGI puri, test
   invariati più uno sullo streaming dei file grandi.
-- **D3**: `timeout_keep_alive` ~75 s in `__main__.py` (dietro Caddy).
+- **D3**: `timeout_keep_alive` in `__main__.py` (dietro Caddy). Visto il
+  2026-12-05: cinque file di test sostituiscono `uvicorn.run` con una
+  funzione `(app, host, port)` (`test_email_rounds`, `test_phone_zone_places`,
+  `test_phone_zone_api`, `test_warm_zones`, `test_connection_pool`), quindi D3
+  li tocca tutti; il valore giusto è sopra i 2 minuti di keep-alive che Caddy
+  usa verso l'API (130 s). Proposto al Coordinatore di lasciarla: guadagno
+  piccolo, una PR in più con la coda lunga.
 - `uvicorn[standard]` (httptools, uvloop) **non** fa parte del task: è una
   dipendenza nuova, va chiesta a parte.
 - Se D0 mostra meno della soglia, D si chiude con la misura scritta qui.
@@ -208,7 +219,7 @@ Ordine proposto al Coordinatore: D2 con D3, poi D1 col numero dell'ADR.
 | C2 | `services/api/shaperoute_api/message_media.py`, `media_files.py`, i loro test |
 | C3 | `services/api/shaperoute_api/phone_zone_api.py`, il suo test |
 | C4 | `services/api/shaperoute_api/{avatars,groups,drawing_photos,message_media}.py` (solo se resta in questo task) |
-| D | `out/TASK-555/` (D0); `services/api/shaperoute_api/db.py` (D1), `access.py`, `phone_zone_places.py` (D2), `__main__.py` (D3), i loro test |
+| D | `out/TASK-555/` (D0); `db.py` (D1, ferma); `access.py`, `phone_zone_places.py`, `tests/test_access.py`, `tests/test_phone_zone_places.py` (D2); `__main__.py` e i cinque test di `uvicorn.run` (D3, da decidere) |
 
 `STATUS.md`, `DECISIONS.md`, `INDEX.md`, `docs/API.md`, `docs/DATABASE.md`:
 solo nel lotto docs del Coordinatore. I test esatti di ogni parte vanno nella
@@ -237,5 +248,20 @@ Parte 0 scritta il 2026-12-05.
   resta.
 - **B** (2026-12-05): PR #1984, cache di 8 tile e `PARTS_COLUMN`; 80 test
   dello sci verdi in locale. Anche qui il guadagno cresce con i dati.
-- **C1** chiusa senza codice; **C2+C3** commit locale, PR dopo il sì su
-  `media_files.py`; **C4** ferma; **D0** misurato.
+- **C1** chiusa senza codice; **C2+C3** PR #1985 (sì del Coordinatore su
+  `media_files.py`); **C4** ferma; **D0** misurato.
+- **D2** (2026-12-05): PR #1987, i due middleware come ASGI puri; un test
+  tiene il middleware di prima parola per parola e prova stesse risposte e
+  stessi header su nove richieste. **D1** ferma, **D3** da decidere (sopra).
+- Letture JIT, dettagli: nessuna riga «JIT:» nei piani (costi stimati tra 9
+  e 19, contro una soglia di 100 000); il 3,07 → 0,28 ms di Q2 è la prima
+  esecuzione a freddo, non il JIT.
+
+## Nota per il giorno dell'accensione delle foto del cibo (TASK-489 M5)
+
+Dalla scansione 12-04, scelta dell'utente su qwen3: «Sì, così». Il
+`KEEP_ALIVE` di 15 minuti resta; qwen3 si scarica solo quando una lettura di
+foto del cibo non trova memoria. Letto sul server dal Coordinatore il
+2026-12-05: nessun contenitore Ollama acceso (servizi db, data-owner,
+offsite, api, backup; RAM 5,7 su 7,7 GB). Oggi non c'è niente da cambiare:
+da riguardare quando la 489 M5 accende le foto del cibo.

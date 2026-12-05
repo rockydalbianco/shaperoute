@@ -9,7 +9,7 @@ import os
 
 import psycopg
 import pytest
-from conftest import URL_VARIABLE, _throwaway
+from conftest import URL_VARIABLE, _throwaway, database_settings
 
 from shaperoute_api.db import Database, migrations
 
@@ -56,3 +56,13 @@ def test_what_a_test_writes_never_reaches_the_next_copy(
                 "SELECT to_regclass('written_by_this_test')"
             ).fetchone()[0]
     assert found is None
+
+
+def test_the_copy_has_the_model_s_own_settings(
+    migrated_database_url: str, database_server: str, migrated_template: str
+) -> None:
+    copy = psycopg.conninfo.conninfo_to_dict(migrated_database_url)["dbname"]
+    with psycopg.connect(database_server, autocommit=True) as admin:
+        model = database_settings(admin, migrated_template)
+        assert model, "the migrations give the database settings of its own (0104)"
+        assert database_settings(admin, copy) == model

@@ -118,6 +118,18 @@ def database_server() -> Iterator[str]:
     yield from _docker_server()
 
 
+def database_settings(admin: psycopg.Connection, name: str) -> list[str]:
+    """The settings given to database `name` itself, for every role, as
+    "key=value", sorted."""
+    row = admin.execute(
+        "SELECT s.setconfig FROM pg_db_role_setting s"
+        " JOIN pg_database d ON d.oid = s.setdatabase"
+        " WHERE d.datname = %s AND s.setrole = 0",
+        (name,),
+    ).fetchone()
+    return sorted(row[0]) if row else []
+
+
 @contextmanager
 def _throwaway(server: str, template: str | None = None) -> Iterator[str]:
     """A database of its own, copied from `template` when given, dropped
@@ -133,6 +145,16 @@ def _throwaway(server: str, template: str | None = None) -> Iterator[str]:
         )
     with psycopg.connect(server, autocommit=True) as admin:
         admin.execute(create)
+        if template is not None:
+            # A copy does not get the template's own settings (ALTER DATABASE
+            # ... SET, as migration 0104's jit = off): they are set again.
+            for setting in database_settings(admin, template):
+                key, value = setting.split("=", 1)
+                admin.execute(
+                    sql.SQL("ALTER DATABASE {} SET {} = {}").format(
+                        sql.Identifier(name), sql.Identifier(key), sql.Literal(value)
+                    )
+                )
     url = psycopg.conninfo.make_conninfo(server, dbname=name)
     try:
         yield url

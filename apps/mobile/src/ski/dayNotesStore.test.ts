@@ -1,17 +1,23 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { File, Paths } from "expo-file-system";
 
+import type { SkiDaySent } from "../api/skiDays";
 import {
   DAY_NOTES_FILE,
   forgetNotes,
+  isShared,
+  lastShareOf,
   loadNotes,
   NO_NOTES,
   notesOf,
   rate,
   saveNotes,
   seasonNotesOf,
+  sendShares,
+  shareNotes,
   useDayNotes,
   useNotesVersion,
+  waitingShares,
 } from "./dayNotesStore";
 
 jest.mock("expo-file-system", () => {
@@ -118,4 +124,117 @@ test("the hook gives the day's notes and changes them; every change is counted",
   await act(async () => notes.result.current[1](rate(NO_NOTES, 4)));
   expect(notes.result.current[0].rating).toBe(4);
   expect(version.result.current).toBe(before + 1);
+});
+
+// Shared by the skier's choice (part G): the file says what the server has
+// to hear of each day, and a send that did not go waits for the next.
+
+function senders(answer: SkiDaySent = "sent") {
+  return {
+    share: jest.fn(async (_key: string, _notes: unknown) => answer),
+    unshare: jest.fn(async (_key: string) => answer),
+  };
+}
+
+test("off at first; on, the day waits to be sent, and sent it is shared", async () => {
+  saveNotes("k1", { rating: 4, apres: true });
+  expect(isShared(loadNotes("k1"))).toBe(false);
+  expect(waitingShares()).toEqual([]);
+  shareNotes("k1", true);
+  expect(loadNotes("k1").sharing).toBe("put");
+  expect(waitingShares()).toEqual(["k1"]);
+  const sent = senders();
+  await sendShares(sent);
+  expect(sent.share).toHaveBeenCalledWith("k1", { rating: 4, apres: true });
+  expect(loadNotes("k1").sharing).toBe("sent");
+  expect(lastShareOf("k1")).toBe("sent");
+  forgetNotes();
+  expect(loadNotes("k1")).toEqual({ rating: 4, apres: true, sharing: "sent" });
+});
+
+test("a day with nothing said has nothing to share", () => {
+  shareNotes("k1", true);
+  expect(loadNotes("k1")).toEqual(NO_NOTES);
+  expect(waitingShares()).toEqual([]);
+});
+
+test("a shared day changed is sent again; with nothing said, forgotten", async () => {
+  saveNotes("k1", { rating: 4, apres: true });
+  shareNotes("k1", true);
+  await sendShares(senders());
+  saveNotes("k1", { ...loadNotes("k1"), rating: 2 });
+  expect(loadNotes("k1")).toEqual({ rating: 2, apres: true, sharing: "put" });
+  await sendShares(senders());
+  saveNotes("k1", { rating: null, apres: null });
+  // Kept, empty, while the server has to forget it.
+  expect(loadNotes("k1").sharing).toBe("delete");
+  const gone = senders();
+  await sendShares(gone);
+  expect(gone.unshare).toHaveBeenCalledWith("k1");
+  expect(loadNotes("k1")).toEqual(NO_NOTES);
+  expect(JSON.parse(file().textSync())).toEqual({});
+});
+
+test("off, the server forgets them and the day stays on the phone", async () => {
+  saveNotes("k1", { rating: 5, apres: false });
+  shareNotes("k1", true);
+  await sendShares(senders());
+  shareNotes("k1", false);
+  expect(loadNotes("k1").sharing).toBe("delete");
+  await sendShares(senders());
+  expect(loadNotes("k1")).toEqual({ rating: 5, apres: false });
+});
+
+test("not sent: it waits; refused: it is shared no more", async () => {
+  saveNotes("k1", { rating: 3, apres: true });
+  shareNotes("k1", true);
+  await sendShares(senders("later"));
+  expect(loadNotes("k1").sharing).toBe("put");
+  expect(lastShareOf("k1")).toBe("later");
+  await sendShares(senders("refused"));
+  expect(isShared(loadNotes("k1"))).toBe(false);
+  expect(waitingShares()).toEqual([]);
+});
+
+test("only the days asked for are sent", async () => {
+  saveNotes("k1", { rating: 3, apres: null });
+  saveNotes("k2", { rating: 4, apres: null });
+  shareNotes("k1", true);
+  shareNotes("k2", true);
+  const sent = senders();
+  await sendShares(sent, new Set(["k2"]));
+  expect(sent.share).toHaveBeenCalledTimes(1);
+  expect(waitingShares()).toEqual(["k1"]);
+});
+
+test("a day changed while on its way is sent again", async () => {
+  saveNotes("k1", { rating: 3, apres: null });
+  shareNotes("k1", true);
+  const share = jest.fn(async (_key: string, _notes: unknown): Promise<SkiDaySent> => {
+    if (share.mock.calls.length === 1) {
+      saveNotes("k1", { ...loadNotes("k1"), rating: 5 });
+    }
+    return "sent";
+  });
+  await sendShares({ share, unshare: jest.fn(async () => "sent" as const) });
+  expect(share).toHaveBeenNthCalledWith(2, "k1", { rating: 5, apres: null });
+  expect(loadNotes("k1").sharing).toBe("sent");
+});
+
+test("a file's sharing: kept only with notes, or to forget them", () => {
+  expect(notesOf({ rating: 3, apres: null, sharing: "sent" })).toEqual({
+    rating: 3,
+    apres: null,
+    sharing: "sent",
+  });
+  expect(notesOf({ rating: null, apres: null, sharing: "delete" })).toEqual({
+    rating: null,
+    apres: null,
+    sharing: "delete",
+  });
+  expect(notesOf({ rating: null, apres: null, sharing: "put" })).toBeNull();
+  expect(notesOf({ rating: 2, apres: null, sharing: "yes" })).toEqual({
+    rating: 2,
+    apres: null,
+  });
 });

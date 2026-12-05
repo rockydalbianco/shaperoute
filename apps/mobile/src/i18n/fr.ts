@@ -4664,4 +4664,14 @@ export const FR: Table = {
   "Season leaderboard": "Classement de la saison",
   "You and whom you follow, on published days.":
     "Toi et les personnes que tu suis, sur les journées publiées.",
+  // TASK-549 part G: the shared rating and après-ski, the evenings.
+  "Share rating and après-ski": "Partager la note et l'après-ski",
+  "Shared: it counts on the evenings leaderboard once the day is published.":
+    "Partagé : compte dans le classement des soirées une fois la journée publiée.",
+  "Could not share. Try again.": "Le partage n'a pas marché. Réessaie.",
+  "Evenings leaderboard": "Classement des soirées",
+  "{count} evening": "{count} soirée",
+  "{count} evenings": "{count} soirées",
+  "No shared evenings yet.": "Pas encore de soirée partagée.",
+  "The leaderboard could not load.": "Le classement n'a pas pu se charger.",
 };

@@ -4673,4 +4673,14 @@ export const DE: Table = {
   "Season leaderboard": "Saisonrangliste",
   "You and whom you follow, on published days.":
     "Du und wem du folgst, an veröffentlichten Tagen.",
+  // TASK-549 part G: the shared rating and après-ski, the evenings.
+  "Share rating and après-ski": "Bewertung und Après-Ski teilen",
+  "Shared: it counts on the evenings leaderboard once the day is published.":
+    "Geteilt: zählt in der Rangliste der Abende, sobald der Tag veröffentlicht ist.",
+  "Could not share. Try again.": "Teilen hat nicht geklappt. Versuch es noch einmal.",
+  "Evenings leaderboard": "Rangliste der Abende",
+  "{count} evening": "{count} Abend",
+  "{count} evenings": "{count} Abende",
+  "No shared evenings yet.": "Noch keine geteilten Abende.",
+  "The leaderboard could not load.": "Die Rangliste konnte nicht geladen werden.",
 };

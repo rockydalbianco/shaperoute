@@ -3817,9 +3817,9 @@ export const ES: Table = {
   "Go to your workouts": "Ir a tus entrenamientos",
   "Tips are general, not medical advice. If something hurts, stop and ask a professional.":
     "Son consejos generales, no consejo médico. Si algo te duele, para y consulta a un profesional.",
-  "{exercise}: {kg} kg": "{exercise}: {kg} kg",
-  "You did all your reps at {old} kg twice in a row. Add weight and start again from {min} reps.":
-    "Hiciste todas las repeticiones con {old} kg dos veces seguidas. Sube el peso y vuelve a empezar desde {min} repeticiones.",
+  "{exercise}: {load}": "{exercise}: {load}",
+  "You did all your reps at {old} twice in a row. Add weight and start again from {min} reps.":
+    "Hiciste todas las repeticiones con {old} dos veces seguidas. Sube el peso y vuelve a empezar desde {min} repeticiones.",
   "{exercise}: one more rep": "{exercise}: una repetición más",
   "You did all your reps twice in a row. Add one rep to each set.":
     "Hiciste todas las repeticiones dos veces seguidas. Añade una repetición a cada serie.",
@@ -3840,7 +3840,7 @@ export const ES: Table = {
   "{muscle} is still recovering": "{muscle} aún se está recuperando",
   "You trained it hard {hours} hours ago. Today pick another muscle, or keep it light.":
     "Lo entrenaste fuerte hace {hours} horas. Hoy elige otro músculo o hazlo suave.",
-  "Keep {km} km this week": "Mantén {km} km esta semana",
+  "Keep {distance} this week": "Mantén {distance} esta semana",
   "Last week you ran {pct}% more than your usual. Hold the distance before adding more.":
     "La semana pasada corriste un {pct} % más de lo habitual. Mantén la distancia antes de aumentar.",
   "Next run: slow and long": "Próxima carrera: lenta y larga",
@@ -3880,7 +3880,7 @@ export const ES: Table = {
   "WHO guidelines 2020": "Directrices de la OMS 2020",
   OK: "OK",
   "Nothing to change for now: keep going.": "Por ahora nada que cambiar: sigue así.",
-  "Next time: {exercise} {kg} kg": "La próxima vez: {exercise} {kg} kg",
+  "Next time: {exercise} {load}": "La próxima vez: {exercise} {load}",
   // src/air/ (TASK-479 part E2: airspaces in flight; notices 5 and 7 approved by the user on 2026-11-21, the other texts on 2026-11-23)
   "Nearest airspace": "Espacio aéreo más cercano",
   inside: "dentro",

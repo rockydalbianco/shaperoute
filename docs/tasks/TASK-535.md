@@ -1,8 +1,16 @@
 # TASK-535 — Allenamento leggero: stretching e palestra
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-04, codice non iniziato ·
+**Stato**: Done · 2026-12-05 · parti F, A, D, B, C, E in `main` (#1962,
+#1974, #1972, #1979, #2003, #2006); restano l'OTA e la prova sul telefono ·
 **Coordinatore**: fork 4 · 2026-12-04
-**Branch**: `docs/TASK-535-part-0` (parte 0); il codice in un ramo per parte
+**Branch**: `docs/TASK-535-part-0` (parte 0), `docs/TASK-535-closing`
+(chiusura); il codice in un ramo per parte
+
+**Esito**: stretching e palestra più leggeri (figura e allenamento non si
+ridisegnano a ogni secondo, «Riduci movimento» e vetro chiesti una volta),
+anteprima ferma con «Export video» in fondo, stretching in pausa fuori
+dall'app e suoni anche in silenzioso, Coach e «Questo mese» per chi è
+nuovo; nessuna ADR, nessuna migrazione.
 
 Gruppo B della scansione del 2026-12-03 (`out/prova-app-2026-12-03/PROPOSTE.md`
 della copia principale, sezione «B. Allenamento» e U9, U10): O6, O7, O8, O9,
@@ -179,8 +187,21 @@ Nessuna ADR: nessun contratto, nessun dato salvato in modo nuovo (le pause
 dello stretching usano il campo `pauses` che c'è già).
 
 - L'ora che scorre si legge solo nei componenti che la mostrano
-  (`useNow()` in palestra, un figlio per il numero nello stretching): il
-  resto della pagina non riceve i secondi.
+  (`useNow()` in palestra): il resto della pagina non riceve i secondi.
+  `useNow()` legge un orologio mosso dal tick di `useWorkout` stesso: due
+  `setInterval` separati facevano cadere i timer finti dei test.
+- Nello stretching niente figlio per il numero (deciso nella parte C, con
+  l'ok di fork 4): dopo la parte A `Figure`/`FigureFront` sono `memo` e
+  non ricevono i secondi, quindi il conto alla rovescia non li ridisegna;
+  lo prova `StretchScreenRenders.test.tsx` (10 s di tenuta, nessun nodo
+  della figura rifatto).
+- La pausa fuori dall'app prende l'ora nel listener di `AppState`, non
+  nell'effetto di `paused`: su iOS l'effetto può girare solo al ritorno.
+- Ogni suono di `chime.ts` aspetta `stretchAudio()`, che chiede
+  `STRETCH_AUDIO` una volta (di nuovo dopo una corsa) e dice `false`
+  mentre una corsa tiene il suono.
+- `useRoutineVideo` restituisce `{layer, pill, problem}`: l'errore del
+  video va sopra la riga in fondo, a tutta larghezza.
 - «Riduci movimento» e le tre impostazioni del vetro in un solo modulo
   (`ui/systemPrefs.ts`, `useSyncExternalStore`), chiesto all'import con un
   listener per impostazione; `useReduceMotion` e `useGlassMode` restano
@@ -255,23 +276,23 @@ i18n.
 
 - [x] Parte 0: scelte 1–5 dell'utente scritte qui con le sue parole
       (2026-12-04).
-- [ ] A: durante una tenuta la figura non si ridisegna a ogni secondo
+- [x] A: durante una tenuta la figura non si ridisegna a ogni secondo
       (test che conta i disegni); respiro, cambio di lato, pausa e
       «Riduci movimento» come prima (test di `src/stretch` verdi).
-- [ ] B: come scelto al punto 3; test aggiornati.
-- [ ] C: uscire dall'app a metà mette in pausa e la pausa è nelle `pauses`
+- [x] B: come scelto al punto 3; test aggiornati.
+- [x] C: uscire dall'app a metà mette in pausa e la pausa è nelle `pauses`
       salvate e al ritorno lo stretching è in pausa (test con `AppState`
       finto); prima del primo suono `chime.ts` chiede la modalità del
       punto 1 (test col modulo finto); la corsa resta con le sue modalità.
-- [ ] D: con l'allenamento in corso `WorkoutScreen` non si ridisegna a
+- [x] D: con l'allenamento in corso `WorkoutScreen` non si ridisegna a
       ogni secondo (solo orologio e recupero); la ricerca esercizi non si
       ridisegna col secondo; storico con l'ora fissa; test di `src/gym`
       toccati verdi.
-- [ ] E: come scelto ai punti 4 e 5; testi nelle 5 lingue.
-- [ ] F: un `Tap` non viene smontato quando arriva la risposta di
+- [x] E: come scelto ai punti 4 e 5; testi nelle 5 lingue.
+- [x] F: un `Tap` non viene smontato quando arriva la risposta di
       «Riduci movimento»; una sola domanda al sistema per impostazione
       (test); API di `Tap`, `useReduceMotion`, `useGlassMode` invariata.
-- [ ] `tsc` pulito, test toccati verdi in locale, suite completa in CI.
+- [x] `tsc` pulito, test toccati verdi in locale, suite completa in CI.
 - [ ] Prova sul telefono dopo l'OTA: stretching in silenzioso con la
       musica, telefonata a metà, ricerca esercizi fluida.
 
@@ -283,3 +304,13 @@ i18n.
   cinque, testi approvati nelle 5 lingue). **Parte 0 chiusa.** Prossimo
   passo: la lista dei file a fork 4; il codice dopo TASK-466 EB e col suo
   via, una parte per PR, ricontrollando prima i file occupati.
+- 2026-12-05 — via di fork 4, una parte per PR nell'ordine F → A → D → B
+  → C → E: F #1962 (`ui/systemPrefs.ts`, `Tap` sempre animabile), A #1974
+  (`memo` e interpolazioni in `useMemo`, tessere ferme), D #1972
+  (`useNow`, `FlatList` nella ricerca esercizi, storico con l'ora fissa),
+  B #1979 (esercizio fermo, `still`, «Export video» accanto a «Start»),
+  C #2003 (pausa con `AppState`, `STRETCH_AUDIO`), E #2006 (riga del
+  Coach, «{n} volte», testi in it/fr/de/es nel blocco «TASK-535 part E»).
+  **Task chiuso.** Restano l'OTA e la prova sul telefono: stretching in
+  silenzioso con la musica, telefonata a metà (pausa e ripresa a mano),
+  ricerca esercizi fluida, riga del Coach di un account nuovo.

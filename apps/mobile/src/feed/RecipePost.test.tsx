@@ -147,6 +147,8 @@ test("the card of a recipe: its cover, «RECIPE», its name, its group and its n
   expect(cover).toHaveStyle({ width: 358, height: 269 });
   // Who wrote it is the head of the post, as of any other.
   expect(within(card).getByTestId("feed-author")).toHaveTextContent(/ada/);
+  // It was never a sport: no emoji of one beside the name.
+  expect(screen.queryByTestId("feed-author-sport")).toBeNull();
   // Never run: no map, no numbers of a run.
   expect(screen.queryByTestId("feed-post")).toBeNull();
   // Its likes and comments, as any post.

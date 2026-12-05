@@ -467,7 +467,10 @@ export function FeedPost({ post, width, onOpen }: Props) {
           headers: { ...keyHeaders(), ...authHeaders(state.session.token) },
         }
       : null;
-  const sport = postSport(post);
+  // A recipe posted was never a sport: no emoji beside who wrote it
+  // (TASK-564 part C2; the API sends it with no activity).
+  const sport =
+    isShown(post) && recipeOfPost(post.drawing) !== null ? null : postSport(post);
   const whoBody = (
     <>
       <View style={styles.avatar}>

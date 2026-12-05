@@ -1,7 +1,9 @@
 # TASK-562 — «Send to a friend» su un post di piano o di routine
 
-**Stato**: In corso · B1 = #2023 («pronta» a fork 4, passo 42); B2 dopo
-il passo 42
+**Stato**: Done (2026-12-05) · B1 (#2023) in `main` e sul server col
+passo 42; B2 = #2066 («pronta» a fork 4). Esito: piani e routine si
+mandano in chat con una scheda loro. Resta l'OTA (e la prova sul
+telefono)
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-562-part-0`, senza PR (la raccoglie fork 4
 nel lotto docs); poi una PR per parte
@@ -142,16 +144,16 @@ Ordine: B1 → passo 42 → B2 → OTA. Nessun codice prima del via di fork 4.
 
 ## Criteri di accettazione
 
-- [ ] Un post di piano e uno di routine si mandano a un amico: niente più
+- [x] Un post di piano e uno di routine si mandano a un amico: niente più
       404 (test del server).
-- [ ] Chi legge `plans` / `routines` vede in chat la scheda del piano o
+- [x] Chi legge `plans` / `routines` vede in chat la scheda del piano o
       della routine; un'app che non li legge non riceve la scheda (test).
-- [ ] I post di foto e del sonno restano non mandabili (test).
-- [ ] Il contratto `message-post.json` ha solo campi in più (test dei
+- [x] I post di foto e del sonno restano non mandabili (test).
+- [x] Il contratto `message-post.json` ha solo campi in più (test dei
       fixture).
-- [ ] La scheda in chat mostra il piano o la routine e si apre col tocco
+- [x] La scheda in chat mostra il piano o la routine e si apre col tocco
       (test dell'app).
-- [ ] Test toccati verdi e `tsc` pulito in locale; il resto in CI.
+- [x] Test toccati verdi e `tsc` pulito in locale; il resto in CI.
 
 ## Stato
 
@@ -171,3 +173,11 @@ Ordine: B1 → passo 42 → B2 → OTA. Nessun codice prima del via di fork 4.
   e `test/message-post-plan.test.ts`. In locale 16 test di
   `test_message_posts.py` verdi. `PostCard.tsx` e `messagePost.ts` sono
   liberi per la B2 (fork 4); la B2 mostra foto all'utente prima della PR.
+- 2026-12-05 — passo 42 fatto (95059555): B1 viva. **B2** = #2066: in chat
+  la scheda di un piano o di una routine dice il tipo in alto («Workout
+  plan» / «Stretching routine», testi del Feed, nessun i18n), poi il
+  titolo o il nome e «by {user}», senza linea. Dalla foto del simulatore
+  (fixture, `out/TASK-562/b2-chat-card.png`) è uscita una correzione: in
+  italiano «PIANO DI ALLENAMENTO» era tagliato, ora va su due righe.
+  L'utente ha detto «Sì, così». `UI.md` aggiornato. Task chiuso: resta
+  l'OTA.

@@ -150,6 +150,8 @@ export function ExercisePage({ exercise, tint, onClose }: Props) {
                 height={FIGURE}
                 breathing={playing}
                 mirrored={side === 1}
+                // In its pose at once, with no rise from standing (TASK-535 B).
+                still
               />
             </DotRing>
           </View>

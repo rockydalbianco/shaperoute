@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Animated } from "react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
 import { color } from "../theme/tokens";
@@ -97,6 +98,18 @@ describe("an exercise's page", () => {
     expect(screen.getByRole("button", { name: "Pause" })).toBeOnTheScreen();
     await wait(4);
     expect(clock()).toBe("0:20");
+  });
+
+  it("shows the figure in its pose at once, with no rise from standing", async () => {
+    const timing = jest.spyOn(Animated, "timing");
+    try {
+      await open(of("hipFlexor", 30));
+      // Nothing moves to a pose until ▶: only the breath settling at rest.
+      const moves = timing.mock.calls.filter(([, config]) => config.toValue !== 0);
+      expect(moves).toHaveLength(0);
+    } finally {
+      timing.mockRestore();
+    }
   });
 
   it("counts the seconds down, the ring going out with them", async () => {

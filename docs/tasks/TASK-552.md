@@ -611,6 +611,50 @@ pagina (`PitchHeatCells`). Il tasto chiede `GET /me/matches/{key}` solo per
 calcio e calcetto, con account e modalità accesa. Foto dal simulatore con
 dati di esempio e traduzioni de/es/fr approvate dall'utente insieme
 («Sì, approvo tutto»).
+La #2085 è in main (32dad611). La 0108 è sul server con lo step 43
+(2026-12-05).
+
+### La partita al chiuso (B6a, B6b)
+
+**Il permesso** (controllato il 2026-12-05):
+- **iPhone**: la distanza a piedi e di corsa
+  (`HKQuantityTypeIdentifierDistanceWalkingRunning`) si chiede a Salute
+  mentre l'app gira, senza build nativa. Il testo
+  `NSHealthShareUsageDescription` però non nomina distanza né passi: il
+  testo nuovo arriva solo con la prossima build nativa.
+- **Android**: Health Connect non ha né il plugin né i permessi di lettura
+  nella build nativa (`app.json`). Lì non si legge niente fino al taglio
+  nativo.
+- **Privacy**: la pagina dice che da Salute si legge il battito «e
+  nient'altro». Serve una frase nuova nelle 5 lingue, approvata
+  dall'utente; il turno sui file della privacy lo dà il Coordinatore
+  all'inizio della B6b. L'etichetta App Privacy la legge il Coordinatore
+  prima dell'accensione.
+
+**Divisione** (deciso dall'agente su delega dell'utente, file approvati
+dal Coordinatore):
+- **B6a**, server e contratto, PR #2093:
+  - la 0110 allarga `runs_track_check` a calcio, calcetto, basket, tennis
+    e padel; il golf resta con la traccia;
+  - `PUT` e `GET /me/indoor-matches/{key}`;
+  - la partita senza campo né mappa di calore;
+  - il tipo nuovo `indoor` di X-MuW-Reads: un'app che non lo dice non
+    riceve mai una corsa di campo senza traccia, neanche nella stagione.
+- **B6b**, l'app: parte dopo le scelte dell'utente.
+
+**Le scelte dell'utente per la B6b**, una per volta:
+- (a) 2026-12-05 «SI INTERRUTTORE»: un interruttore «Al chiuso» nella
+  scheda prima del fischio, ricordato per la volta dopo;
+- (b) cosa si vede senza la distanza da Salute (proposta: solo il tempo):
+  chiesta, senza risposta;
+- (c) proposta del Coordinatore, da chiedere dopo la (b): la lettura della
+  distanza resta dietro un interruttore spento fino alla build nativa col
+  testo aggiornato, e il resto della B6b esce prima.
+
+**Per il prossimo taglio nativo**:
+- il testo `NSHealthShareUsageDescription` con la distanza;
+- su Android, il plugin di Health Connect e il permesso di lettura della
+  distanza (`READ_DISTANCE`).
 
 ## Criteri di accettazione
 

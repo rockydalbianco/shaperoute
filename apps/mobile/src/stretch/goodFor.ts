@@ -1,5 +1,4 @@
 import { goalsOf } from "../yoga/practices";
-import { YOGA_ON } from "../yoga/yogaOn";
 import { CATEGORIES } from "./categories";
 
 /**
@@ -18,17 +17,14 @@ const TWINS: Readonly<Record<string, string>> = {
  * moments, the sports, intimacy and the rest. The exercise's page lists
  * them by name.
  *
- * While yoga is on (TASK-531 part B3, ADR-0426), the goals of yoga that
- * have it come after them: the only thing a yoga pose no stretching
- * category has is good for. Off, as until part B4, nothing is said of them.
+ * The goals of yoga that have it come after them (TASK-531 part B3,
+ * ADR-0426): the only thing a yoga pose no stretching category has is
+ * good for.
  */
-export function goodFor(exercise: string, yogaOn: boolean = YOGA_ON): string[] {
+export function goodFor(exercise: string): string[] {
   const categories = CATEGORIES.filter((category) =>
     category.exercises.includes(exercise),
   ).map((category) => category.key);
-  if (!yogaOn) {
-    return categories;
-  }
   const goals = goalsOf(exercise).filter((key) => !categories.includes(TWINS[key]));
   return [...categories, ...goals];
 }

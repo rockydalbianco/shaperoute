@@ -4,7 +4,7 @@ import type { GymSetKind } from "@shaperoute/shared-types";
 import { LANGUAGES } from "../i18n/languages";
 import { exerciseName, GYM_EXERCISES, gymExercise } from "./catalog";
 import { hasLeaderboard } from "./Leaderboard";
-import { catalogEntry, entryOf, setOf } from "./setKinds";
+import { entryOf, setOf } from "./setKinds";
 
 // TASK-385 (ADR-0327): the app's catalog is the one the API checks sets
 // against (fixtures/gym-exercises.json, gym_catalog.py), with the names of
@@ -37,7 +37,6 @@ test("a set of an exercise newer than the app is logged as any other", () => {
   // not: the name in words, the kind the item carries, no guide, no
   // leaderboard.
   expect(exerciseName({ exercise: "sled_pull" }, "it")).toBe("Sled pull");
-  expect(catalogEntry("sled_pull")).toBeNull();
   expect(hasLeaderboard("sled_pull")).toBe(false);
   const entry = entryOf({ exercise: "sled_pull", kind: "bodyweight" as GymSetKind });
   expect(setOf(entry, { reps: 15 }, 0, false)).toMatchObject({

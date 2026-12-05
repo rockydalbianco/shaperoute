@@ -11,7 +11,6 @@ import {
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
-import { NUTRITION_ON } from "../nutrition/nutritionOn";
 import { NutritionFamily } from "../nutrition/NutritionTile";
 import { isSkiMode } from "../skimode/skiMode";
 import { SportIcon } from "../sportSigns/SportIcon";
@@ -181,8 +180,8 @@ export function SportMenu({ open, sports, chosen, onChoose, onClose, top }: Prop
             </View>
           ))}
           {/* «Nutrition» is not a sport: it opens its page (TASK-489,
-              ADR-0397). Off until the native build that reads Health. */}
-          {NUTRITION_ON && <NutritionFamily size={tile} />}
+              ADR-0397). */}
+          <NutritionFamily size={tile} />
         </ScrollView>
       </View>
     </Modal>

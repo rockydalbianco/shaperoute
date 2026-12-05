@@ -29,6 +29,11 @@ concurrency:
   group: wear-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
+# The workflow's token only reads (TASK-577): no step writes to the
+# repository.
+permissions:
+  contents: read
+
 jobs:
   wear:
     runs-on: ubuntu-latest
@@ -37,9 +42,9 @@ jobs:
       run:
         working-directory: apps/mobile/targets/wear
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"

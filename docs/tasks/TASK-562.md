@@ -1,6 +1,7 @@
 # TASK-562 — «Send to a friend» su un post di piano o di routine
 
-**Stato**: Parte 0 · scelta di prodotto da fare all'utente
+**Stato**: Parte 0 · l'utente ha scelto (b), mandarli davvero; lista dei
+file a fork 4
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-562-part-0`, senza PR (la raccoglie fork 4
 nel lotto docs); poi una PR per parte
@@ -94,28 +95,62 @@ l'utente vuole poter mandare un piano o una routine a un amico.
 
 1. **Piani e routine in chat**: (a) togliere «Send to a friend» da quei
    post, oppure (b) farli mandare davvero? Proposta: (a) adesso, (b)
-   dopo, se la vuole. → *da chiedere*
+   dopo, se la vuole. → **«Falli mandare davvero»** (b), 2026-12-05
 
 ## Parti e lista dei file (da approvare da fork 4)
 
-`m/` = `apps/mobile/src/`.
+`m/` = `apps/mobile/src/`, `api/` = `services/api/`. Strada (b), scelta
+dall'utente.
 
-- **A — strada (a)**: `m/feed/PostActions.tsx`, `m/feed/PostShareSheet.tsx`,
-  `m/feed/PostActionsShare.test.tsx`, `m/feed/PostShareSheet.test.tsx`;
-  forse nuovo `m/feed/sendablePost.ts` (+ test). Niente i18n, niente
-  server, niente `messages/`.
-- **B — strada (b)**, solo se scelta: `services/api/shaperoute_api/messages.py`,
-  `services/api/tests/test_message_posts.py` (+ forse `schemas.py`, che
-  sta dentro engine.zip), poi la scheda in `m/messages/` dopo la 556 D1a e
-  la 561 fetta 4. Lista precisa nella sua parte 0.
+- **B1 — server**: il post di piano o di routine si manda e la chat lo
+  mostra.
+  - `api/shaperoute_api/messages.py`:
+    - `_sendable_post` con `LEFT JOIN runs`, così passano il piano
+      (`d.plan`) e la routine (`d.stretch_routine`). I post di foto e del
+      sonno restano non mandabili: l'app non offre «Share» su quelli.
+      `drawing_seen_sql` resta il controllo di chi lo vede.
+    - `_post_cards` con `LEFT JOIN runs` e la condizione
+      `reads.drawings_sql()` (`reads.py`): un'app che non legge `plans` o
+      `routines` non riceve la scheda e vede quello che vede oggi per un
+      post sparito.
+    - `PostCardBody` con un campo nuovo facoltativo `source`
+      (`plan` / `routine`; null per una corsa) e i dati per la scheda
+      (nome del piano o della routine). `activity` e `distance_m` di un
+      post senza corsa sono da fissare nella B1, senza rompere le app di
+      prima.
+  - `packages/shared-types/fixtures/message-post.json` e i tipi di
+    `MessagePostCard` in `packages/shared-types/src/` (contratto
+    condiviso: campo nuovo facoltativo, mai tolto né cambiato).
+  - `api/tests/test_message_posts.py`: il test di riproduzione
+    (piano e routine mandati, scheda letta da chi legge `plans` /
+    `routines`, assente per chi non li legge).
+  - Va col **passo 42** del server. Nessuna migrazione: `messages.post_id`
+    punta già a `drawings`.
+- **B2 — app**: la scheda in chat di un piano e di una routine.
+  - `m/messages/PostCard.tsx`, `m/messages/messagePost.ts` e i loro test:
+    per un post di piano o di routine, titolo, autore e il tipo, senza la
+    linea; un tocco apre il post come dal Feed.
+  - Testi: si riusano quelli dei post di piano e di routine del Feed; se
+    ne serve uno nuovo, si chiede all'utente e si aspetta il turno i18n.
+  - Da verificare con fork 4: `PostCard.tsx` e `messagePost.ts` non sono
+    nella lista della 556 D1a e della 561 fetta 4 (`SendToFriend`,
+    ConversationList/Screen, NewMessage), ma stanno in `messages/`. Se uno
+    di quei task li tocca, la B2 aspetta.
+  - Dopo il passo 42, in OTA.
 
-Nessun codice prima del via di fork 4.
+Ordine: B1 → passo 42 → B2 → OTA. Nessun codice prima del via di fork 4.
 
 ## Criteri di accettazione
 
-- [ ] Sotto un post di piano o di routine di un altro il foglio di «Share»
-      non ha «Send to a friend»; sotto un post di corsa sì (test).
-- [ ] Un post di piano o di routine senza link non ha «Share» (test).
+- [ ] Un post di piano e uno di routine si mandano a un amico: niente più
+      404 (test del server).
+- [ ] Chi legge `plans` / `routines` vede in chat la scheda del piano o
+      della routine; un'app che non li legge non riceve la scheda (test).
+- [ ] I post di foto e del sonno restano non mandabili (test).
+- [ ] Il contratto `message-post.json` ha solo campi in più (test dei
+      fixture).
+- [ ] La scheda in chat mostra il piano o la routine e si apre col tocco
+      (test dell'app).
 - [ ] Test toccati verdi e `tsc` pulito in locale; il resto in CI.
 
 ## Stato
@@ -125,3 +160,5 @@ Nessun codice prima del via di fork 4.
   (`_sendable_post`, `_post_cards`), `drawings.py` (`_SEEN_FIELDS`),
   `feed/PostActions.tsx`, `feed/PostShareSheet.tsx`. Scelta 1 da fare
   all'utente.
+- 2026-12-05 — l'utente sceglie (b): piani e routine si mandano davvero.
+  Parti B1 (server, passo 42) e B2 (scheda in chat, app); lista a fork 4.

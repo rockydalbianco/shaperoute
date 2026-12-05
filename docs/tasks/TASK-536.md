@@ -106,6 +106,38 @@ Cosa dicono:
    il bundle servito contenga la variante (`curl` del bundle e `grep`). Il
    dump arriva 28–47 s dopo l'apertura: lo script aspetta fino a 90 s.
 
+## Rimisura della parte A e misura A6 (2026-12-05)
+
+Turno al simulatore del 2026-12-05, 10:11–10:41. Due copie con gli stessi
+segni: `main` prima della #1939 (`67a42177`) e dopo (`bff227bf`), ciascuna
+con il suo Metro (porte 8164 e 8165). Aperture alternate prima/dopo, con
+l'app su «Disegna» e la mappa dietro la scheda. Carico a 1 minuto sotto 8;
+le aperture finite sopra 8 sono state ripetute. Dati in
+`out/TASK-536/runs2/`, riassunto in `out/TASK-536/summary-remeasure.txt`.
+
+| | prima, corta (5) | dopo, corta (5) | prima, intera (3) | dopo, intera (3) |
+|---|---|---|---|---|
+| primo disegno (M3) | 264 (209–434) | 351 (215–657) | 214 (208–221) | 245 (233–319) |
+| fine animazione (M4) | 1980 (1567–3751) | 2294 (1563–3085) | 3019 (3010–3040) | 3060 (3042–3110) |
+| thread JS occupato nei primi 3 s | 1496 (1079–2466) | 1799 (1074–2479) | 1131 (1106–1237) | 1105 (1036–1788) |
+| quattro tabelle delle lingue (A6) | 44 (30–68) | 65 (33–76) | 32 (30–32) | 33 (31–43) |
+
+Cosa dicono:
+
+1. **La parte A non dà un guadagno misurabile.** Con l'animazione intera, dove
+   le aperture sono pulite, il blocco è lo stesso (1131 contro 1105 ms).
+   Le serie corte hanno troppo rumore, e la differenza va nell'altro verso.
+2. **La mappa costa solo ~40 ms di JS.** Dopo la parte A il suo disegno si
+   vede a fine animazione: 55–80 ms invece di 18–46 ms. Il guadagno visto
+   nella parte 0 (punto 5 dei numeri) veniva dal Mac, come temuto.
+3. **Il blocco sotto l'animazione è il resto del primo disegno di `MuW`**:
+   ~0,8 s nelle aperture pulite, mappa esclusa. È la parte B.
+4. **A6**: le quattro tabelle delle lingue costano ~32 ms nelle aperture
+   pulite (30–76 in tutto), sotto la soglia di 50 ms. Non diventa una parte.
+5. Rispetto alla parte 0 il blocco è più corto (1,1 s contro 1,9 s con
+   l'animazione intera). Nel frattempo `main` è cambiato e la prima pagina
+   è un'altra: i numeri delle due giornate non si confrontano tra loro.
+
 ## Domande all'utente
 
 Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
@@ -116,6 +148,12 @@ Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
    che già pronta. Proposta: accettarlo, perché l'animazione più corta lo
    vede chiunque apra l'app, la mappa in ritardo solo chi va su «Disegna»
    nel primo secondo.
+
+2. (2026-12-05, in attesa) La rimisura dice che la parte A non accorcia il
+   blocco: la mappa più tarda resta, senza guadagno. Proposta: togliere la
+   parte A con una PR piccola (gli stessi file della #1939), così la mappa
+   torna pronta dietro l'animazione come prima.
+
 
 ## Parti
 
@@ -156,9 +194,6 @@ Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
 
 ## Cosa resta
 
-- Rimisura della parte A alternata con `main`, più la misura A6 (le quattro
-  tabelle delle lingue caricate insieme da `src/i18n/translate.ts`, segni
-  attorno al modulo): turno al simulatore dal Coordinatore. A6 diventa una
-  parte solo se pesa più di ~50 ms.
-- OTA e prova sul telefono della parte A (Coordinatore e utente).
+- Risposta dell'utente alla domanda 2 (togliere la parte A).
+- Se la parte A resta: OTA e prova sul telefono (Coordinatore e utente).
 - Parte B: dopo la 533 C2 e la 526 C2, con il turno su `App.tsx`.

@@ -184,6 +184,7 @@ services/api/shaperoute_api/contact_people.py
 services/api/shaperoute_api/game_teams.py
 services/api/shaperoute_api/group_chat.py         (una riga in _sender)
 services/api/tests/test_person_photo_urls.py      (nuovo)
+services/api/tests/test_group_chat_sender_unchanged.py (nuovo)
 services/api/tests/test_follows.py                (chiavi esatte + photo_url)
 services/api/tests/test_contact_people.py         (idem)
 services/api/tests/test_game_teams.py             (idem)

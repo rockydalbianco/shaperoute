@@ -40,7 +40,9 @@ import {
  * often eaten at. The sheet is called «Add an ingredient», not by it. */
 const MEAL_OF: { readonly [G in RecipeGroup]: Meal } = {
   breakfast: "breakfast",
-  main: "lunch",
+  first: "lunch",
+  second: "lunch",
+  desserts: "snacks",
   snacks: "snacks",
 };
 

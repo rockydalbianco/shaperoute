@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import { t } from "../i18n";
 import { profileOf } from "../sports";
 import { color } from "../theme/tokens";
+import { saveUnitsChoice } from "../units/units";
 import { bodyweightSession } from "./bodyweight";
 import {
   countsFor,
@@ -31,6 +32,25 @@ test("the door: seven sports to choose, those with a distance in blue", async ()
   expect(screen.getByTestId("door-bike")).toHaveTextContent(/Road, gravel, MTB/);
   await fireEvent.press(screen.getByTestId("door-gym"));
   expect(onToggle).toHaveBeenCalledWith("gym");
+});
+
+test("the running door in miles with miles in «Settings» (TASK-560 B)", async () => {
+  try {
+    await act(async () => saveUnitsChoice("km"));
+    await render(<SportsDoor chosen={DOOR_CHOSEN} onToggle={jest.fn()} />);
+    expect(screen.getByTestId("door-run")).toHaveTextContent(
+      /Toward 5, 10, 21 or 42 km/,
+    );
+    await act(async () => saveUnitsChoice("mi"));
+    await render(<SportsDoor chosen={DOOR_CHOSEN} onToggle={jest.fn()} />);
+    expect(screen.getByTestId("door-run")).toHaveTextContent(
+      /Toward 3\.1 · 6\.2 · 13\.1 · 26\.2 mi/,
+    );
+    // Walking and cycling stay as they are.
+    expect(screen.getByTestId("door-bike")).toHaveTextContent(/toward 30–150 km/);
+  } finally {
+    await act(async () => saveUnitsChoice("phone"));
+  }
 });
 
 test("the days proposed: three of the gym alone, apart", () => {

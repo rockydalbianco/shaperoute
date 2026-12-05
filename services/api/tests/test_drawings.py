@@ -108,6 +108,10 @@ SOURCE |= {"plan"}
 # (test_routine_posts.py).
 NEW_FIELDS |= {"routine"}
 SOURCE |= {"routine"}
+# The recipe of a member's recipe posted, TASK-564 part A
+# (test_recipe_posts.py).
+NEW_FIELDS |= {"recipe"}
+SOURCE |= {"recipe"}
 # A race's flights on the post's line, TASK-305 part R6e
 # (test_drawing_flight.py).
 NEW_FIELDS |= {"flight"}
@@ -138,8 +142,8 @@ def wall() -> WallClock:
 
 
 @pytest.fixture
-def database(database_url: str) -> Database:
-    database = Database(database_url)
+def database(migrated_database_url: str) -> Database:
+    database = Database(migrated_database_url)
     database.migrate()
     return database
 

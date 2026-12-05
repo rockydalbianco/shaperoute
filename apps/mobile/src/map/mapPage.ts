@@ -219,6 +219,17 @@ export const DRAWN_GHOST_WIDTH = 2;
 export const DRAWN_GHOST_OPACITY = 0.45;
 export const FAR_COLOR = color.warning;
 
+/** The ruler of «Measure» (TASK-347 part E4): a dashed line in the text's
+ * colour between its two ends, dots at the ends, and the distance written
+ * along the middle of the line, with a halo of the background so it reads
+ * over any map. */
+export const RULER_COLOR = color.text;
+export const RULER_HALO = color.background;
+export const RULER_WIDTH = 3;
+export const RULER_DASH = [2, 1.5];
+export const RULER_END_RADIUS = 6;
+export const RULER_TEXT_SIZE = 15;
+
 /** Where the route of the figure starts (TASK-426, ADR-0354): a dot in the
  * colour of a start, which a finger drags with «Move». */
 export const START_DOT_RADIUS = 9;
@@ -491,6 +502,8 @@ ${MAPLIBRE_SCRIPT_SLOT}
     var ghostFigure = false;
     var marks = noRoute;
     var startDot = noRoute;
+    // The ruler of «Measure» (TASK-347 part E4): its ends and the line.
+    var rulerData = noRoute;
     var ink = [];
     // The bearing the map keeps (TASK-232): the one of the route shown, so
     // its drawing is upright, until the app or two fingers turn the map.
@@ -857,6 +870,53 @@ ${MAPLIBRE_SCRIPT_SLOT}
           "circle-color": ${toScript(START_DOT_COLOR)},
           "circle-stroke-color": ${toScript(stop.outline)},
           "circle-stroke-width": 3,
+        },
+      });
+      // The ruler of «Measure» (TASK-347 part E4), over the figure.
+      map.addSource("ruler", { type: "geojson", data: rulerData });
+      map.addLayer({
+        id: "ruler-line",
+        type: "line",
+        source: "ruler",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-cap": "round" },
+        paint: {
+          "line-color": ${toScript(RULER_COLOR)},
+          "line-width": ${RULER_WIDTH},
+          "line-dasharray": ${toScript(RULER_DASH)},
+        },
+      });
+      map.addLayer({
+        id: "ruler-ends",
+        type: "circle",
+        source: "ruler",
+        filter: ["==", ["geometry-type"], "Point"],
+        paint: {
+          "circle-radius": ${RULER_END_RADIUS},
+          "circle-color": ${toScript(RULER_COLOR)},
+          "circle-stroke-color": ${toScript(RULER_HALO)},
+          "circle-stroke-width": 2,
+        },
+      });
+      map.addLayer({
+        id: "ruler-label",
+        type: "symbol",
+        source: "ruler",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: {
+          "symbol-placement": "line-center",
+          "text-field": ["get", "label"],
+          "text-font": ${toScript(LABEL_FONT)},
+          "text-size": ${RULER_TEXT_SIZE},
+          "text-offset": [0, -1],
+          "text-allow-overlap": true,
+          "text-ignore-placement": true,
+          "text-keep-upright": true,
+        },
+        paint: {
+          "text-color": ${toScript(RULER_COLOR)},
+          "text-halo-color": ${toScript(RULER_HALO)},
+          "text-halo-width": 2,
         },
       });
       if (canvas) {
@@ -1659,6 +1719,23 @@ ${MAPLIBRE_SCRIPT_SLOT}
         : noRoute;
       setSource("canvas-start", startDot);
     }
+    // The ruler of «Measure» (TASK-347 part E4): a dot at each end, and
+    // with both the dashed line with the distance the app wrote.
+    function setRuler(next) {
+      var points = next ? next.points : [];
+      var features = points.map(function (p) {
+        return { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: p } };
+      });
+      if (points.length === 2) {
+        features.push({
+          type: "Feature",
+          properties: { label: next.label || "" },
+          geometry: { type: "LineString", coordinates: points },
+        });
+      }
+      rulerData = { type: "FeatureCollection", features: features };
+      setSource("ruler", rulerData);
+    }
     // Whether a finger at \`point\` is on the start dot, which may move.
     function onStart(point) {
       return Boolean(
@@ -1990,6 +2067,9 @@ ${MAPLIBRE_SCRIPT_SLOT}
         } else if (canvas.mode === "line") {
           gesture = { kind: "tap", at: at };
           bandTo(at);
+        } else if (canvas.mode === "measure") {
+          // With «Measure» a finger moves the map; a tap is the ruler's.
+          gesture = { kind: "pan", from: at, last: at };
         } else if (onStart(at)) {
           // The start dot, dragged along the figure's line (TASK-426).
           gesture = { kind: "start", from: at, at: canvas.start };
@@ -2107,9 +2187,10 @@ ${MAPLIBRE_SCRIPT_SLOT}
       }
     }
     // A tap with «Move» among pieces: the app chooses the one there, or
-    // none (TASK-402 part B).
+    // none (TASK-402 part B). With «Measure», an end of the ruler
+    // (TASK-347 part E4).
     function tellTap(at) {
-      if (canvas.choosing && canvas.mode === "move") {
+      if (canvas.mode === "measure" || (canvas.choosing && canvas.mode === "move")) {
         post({ type: "tapped", lngLat: lngLatAt(at), metresPerPx: metresPerPx() });
       }
     }
@@ -2464,6 +2545,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
       drawMarks([]);
       drawStart(null);
       setGuide(null);
+      setRuler(null);
       GESTURES.forEach(function (name) {
         var handler = map[name];
         if (handler && gesturesBefore && gesturesBefore[name]) {
@@ -2782,6 +2864,8 @@ ${MAPLIBRE_SCRIPT_SLOT}
           clearCanvas();
         } else if (message.type === "setGuide") {
           setGuide(message.guide);
+        } else if (message.type === "setRuler") {
+          setRuler(message.ruler);
         } else if (message.type === "setPick") {
           setPick(message.on);
         } else if (message.type === "showRejoin") {

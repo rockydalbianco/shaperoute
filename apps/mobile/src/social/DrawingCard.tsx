@@ -109,7 +109,9 @@ export const PHOTO_HEIGHT = 160;
  * «Imported» under its facts (TASK-312). A gym plan posted (TASK-485 part
  * C), opened from a profile, a notification, a link or a chat, shows its
  * tile as in the Feed, opened whole by a tap, with «Use this plan» on
- * somebody else's; it was never run, so nothing of a run. The title is the card's, medium
+ * somebody else's; it was never run, so nothing of a run. A stretching
+ * routine posted the same (TASK-466 parts EB and EC), with «Save to my
+ * routines». The title is the card's, medium
  * and not bold, the reactions and the buttons come after a hairline and
  * answer the finger through `Tap` (TASK-339, ADR-0293).
  */
@@ -153,7 +155,7 @@ export function DrawingCard({
   const plan =
     source === PLAN_SOURCE && isGymPlanPosted(drawing.plan) ? drawing.plan : null;
   // A stretching routine posted (TASK-466 part EB) the same, with its own
-  // tile; the profile's grid leaves it out until part EC.
+  // tile; opened from its cell of a profile's grid too (part EC).
   const routine =
     source === ROUTINE_SOURCE && isStretchRoutinePosted(drawing.routine)
       ? drawing.routine

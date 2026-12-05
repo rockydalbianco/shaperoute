@@ -1,4 +1,6 @@
 import { onOwnerChange, ownedFile } from "../account/currentOwner";
+import { COPY_SUFFIX } from "../storage/keptList";
+import { keptValue } from "../storage/keptValue";
 
 import { ageIn, type BodyProfile } from "./bodyProfile";
 
@@ -183,18 +185,18 @@ export function isEmptyHeart(heart: HeartSettings): boolean {
 
 export const HEART_FILE = "heart.json";
 
+/** The file of the account signed in, written through a copy beside it
+ * (TASK-566): a write cut short leaves the settings of before. */
+const heartFile = keptValue(
+  () => ownedFile(HEART_FILE),
+  () => ownedFile(`${HEART_FILE}${COPY_SUFFIX}`),
+);
+
 /** The settings of the account signed in (TASK-507: each account its
- * own); empty when none were kept or they do not read. */
+ * own); empty when none were kept or neither the file nor its copy
+ * reads. */
 export function loadHeart(): HeartSettings {
-  try {
-    const file = ownedFile(HEART_FILE);
-    if (!file.exists) {
-      return NO_HEART;
-    }
-    return heartOf(JSON.parse(file.textSync()));
-  } catch {
-    return NO_HEART;
-  }
+  return heartOf(heartFile.load());
 }
 
 /** The settings now; read from the phone on first use. */
@@ -234,19 +236,8 @@ export function subscribeHeart(listener: (heart: HeartSettings) => void): () => 
  */
 export function saveHeart(heart: HeartSettings): void {
   const kept = heartOf(heart);
-  try {
-    const file = ownedFile(HEART_FILE);
-    if (isEmptyHeart(kept)) {
-      if (file.exists) {
-        file.delete();
-      }
-    } else {
-      file.create({ overwrite: true });
-      file.write(JSON.stringify(kept));
-    }
-  } catch {
-    // The settings still hold while the app is open.
-  }
+  // Refused, the settings still hold while the app is open.
+  heartFile.save(isEmptyHeart(kept) ? null : kept);
   current = kept;
   for (const listener of listeners) {
     listener(kept);

@@ -122,6 +122,7 @@ from shaperoute_api.profile_photos import install_profile_photos
 from shaperoute_api.profiles import install_profiles
 from shaperoute_api.push import install_push
 from shaperoute_api.reactions import install_reactions
+from shaperoute_api.recipe_posts import install_recipe_posts
 from shaperoute_api.recommended import (
     DEFAULT_PAGE,
     DEFAULT_RADIUS_M,
@@ -458,6 +459,10 @@ def create_app(
     # Stretching routines posted, drawings without a run that carry the
     # routine (TASK-466 part E); they need a token.
     install_routine_posts(app)
+    # The members' own recipes posted, drawings without a run that carry the
+    # recipe and its photos, and «Community recipes» (TASK-564 part A); they
+    # need a token.
+    install_recipe_posts(app)
     install_together(app)
     # The photos of a profile's drawings, a page at a time (TASK-324); they
     # need a token.

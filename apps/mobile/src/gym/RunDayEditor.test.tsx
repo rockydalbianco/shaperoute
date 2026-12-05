@@ -96,3 +96,33 @@ test("from minutes to miles, to the half mile", async () => {
   expect(onRun).toHaveBeenLastCalledWith({ kind: "long", distance_m: 9656 });
   expect(screen.getByTestId("run-value")).toHaveTextContent("6");
 });
+
+test("with miles the pace is in min/mi and the long run says miles (TASK-560 B)", async () => {
+  await act(async () => saveUnitsChoice("mi"));
+  await render(
+    <RunDayEditor
+      run={{ kind: "easy", distance_m: 6000 }}
+      mode="load"
+      weeks={4}
+      runner={{ pace_10k_s: 330, long_m: 12_000 }}
+      onChange={jest.fn()}
+    />,
+  );
+  expect(screen.getByTestId("run-pace")).toHaveTextContent("at 10:36/mi");
+  expect(screen.getByText("more miles, slowly")).toBeOnTheScreen();
+});
+
+test("with kilometres the pace and the line as before (TASK-560 B)", async () => {
+  await act(async () => saveUnitsChoice("km"));
+  await render(
+    <RunDayEditor
+      run={{ kind: "easy", distance_m: 6000 }}
+      mode="load"
+      weeks={4}
+      runner={{ pace_10k_s: 330, long_m: 12_000 }}
+      onChange={jest.fn()}
+    />,
+  );
+  expect(screen.getByTestId("run-pace")).toHaveTextContent("at 6:35/km");
+  expect(screen.getByText("more km, slowly")).toBeOnTheScreen();
+});

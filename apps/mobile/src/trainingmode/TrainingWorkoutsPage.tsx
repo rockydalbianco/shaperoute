@@ -19,7 +19,7 @@ import { historyKey } from "../gym/exerciseHistory";
 import { ExerciseHistory } from "../gym/ExerciseHistoryPage";
 import { ExercisePicker } from "../gym/ExercisePicker";
 import { GymCalendarSheet } from "../gym/GymCalendar";
-import { GUIDE_STEPS, lastLine, monthLine, whenLabel } from "../gym/GymDrawGuide";
+import { GUIDE_STEPS, lastLine, whenLabel } from "../gym/GymDrawGuide";
 import { showGymIntro } from "../gym/gymIntro";
 import { GymPlansSheet, planLine } from "../gym/GymPlans";
 import { gymStyles } from "../gym/gymStyles";
@@ -48,6 +48,15 @@ const HOW_STEPS = [
   tLater("Find an exercise or start from a plan"),
   ...GUIDE_STEPS.slice(1),
 ];
+
+/**
+ * «3 times», under the «This month» title (TASK-535 part E, U10; the
+ * user's choice of 2026-12-04): the title says the month already, so the
+ * line does not say it again; «0 times» for a month with none.
+ */
+export function timesLine(count: number): string {
+  return count === 1 ? t("1 time") : t("{n} times", { n: String(count) });
+}
 
 /** The workouts of the month, the latest first. */
 export function workoutsOf(calendar: GymCalendar): GymCalendarWorkout[] {
@@ -242,7 +251,7 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                   {t("Gym calendar")}
                 </SportLine>
                 {shown !== null && (
-                  <Text style={styles.small}>{monthLine(shown.count)}</Text>
+                  <Text style={styles.small}>{timesLine(shown.count)}</Text>
                 )}
                 {shown?.last != null && (
                   <Text style={styles.small}>{lastLine(shown.last)}</Text>

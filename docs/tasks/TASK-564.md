@@ -606,13 +606,14 @@ Test nuovi, oltre a quelli dei tre file nuovi:
 `m/feed/PostActionsRecipe.test.tsx`, `m/social/DrawingCardRecipe.test.tsx`,
 `m/social/DrawingsGridRecipe.test.tsx`.
 
-**Chiesto al Coordinatore (fork 4) il 2026-12-05, risposta attesa** — due
-file fuori dalla lista qui sopra:
+**Aggiunte alla lista, ok del Coordinatore (fork 4) il 2026-12-05** (la
+lista qui sopra e i test nuovi approvati come scritti; il turno su
+`PostActions.tsx` si chiede al momento) — due file fuori dalla lista:
 
 - `m/social/DrawingsGrid.tsx`: la casella della griglia del profilo è lì
   (`DrawingCell`), non in `DrawingCard.tsx`; senza un ramo una ricetta
   esce come una corsa vuota. Un import e un ramo che monta
-  `RecipeGridTile`. È nella #2019 aperta: solo dopo di lei.
+  `RecipeGridTile`. È nella #2019 aperta: solo dopo «#2019 in `main`».
 - `m/feed/PostActions.tsx`: una condizione accanto a `isPhotoPost` e
   `isSleepPost`. Oggi «Share» esce su ogni post proprio che non è foto o
   sonno (per una ricetta aprirebbe «Poster and video» di una corsa) e sui

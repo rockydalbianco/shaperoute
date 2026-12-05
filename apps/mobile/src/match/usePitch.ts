@@ -1,0 +1,57 @@
+import { useEffect } from "react";
+
+import { fetchPitches } from "../api/pitches";
+import type { TrackFix } from "../navigation/trackRecorder";
+import { useFollowsDoor } from "../social/followsDoor";
+import { type MatchUnderWay, withPitch } from "./matchState";
+import { middleOf, pitchOfMatch } from "./pitchMap";
+
+/**
+ * At the end of a match (TASK-552 part B5b, ADR-0436), the pitch it was
+ * played on: the pitches of OpenStreetMap near the middle of its fixes
+ * (GET /pitches), the one that holds most of its time. Kept in the match
+ * under way, so «Save» sends it and an app opened again does not ask
+ * twice: null when none holds it (two taps, part B5c). Signed out, without
+ * fixes, or with OpenStreetMap not answering, nothing is kept and nothing
+ * is drawn.
+ */
+export function usePitch(
+  match: MatchUnderWay,
+  update: (change: (match: MatchUnderWay) => MatchUnderWay) => void,
+  fixes: readonly TrackFix[],
+  fetchFn?: typeof fetch,
+): void {
+  const { apiUrl, account } = useFollowsDoor();
+  const token =
+    account.state.status === "signedIn" ? account.state.session.token : null;
+  const asked = match.pitch !== undefined;
+  const middle = asked ? null : middleOf(fixes, match.halves);
+  const lat = middle?.[0] ?? null;
+  const lon = middle?.[1] ?? null;
+
+  useEffect(() => {
+    if (asked || apiUrl === null || token === null || lat === null || lon === null) {
+      return;
+    }
+    let live = true;
+    void fetchPitches(apiUrl, token, [lat, lon], { fetchFn }).then((outcome) => {
+      if (!live || outcome.kind !== "ok") {
+        return;
+      }
+      update((before) =>
+        before.pitch !== undefined
+          ? before
+          : withPitch(
+              before,
+              pitchOfMatch(outcome.value.pitches, fixes, before.halves),
+            ),
+      );
+    });
+    return () => {
+      live = false;
+    };
+    // The fixes are those of a recording that stopped: the middle says
+    // when they changed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked, apiUrl, token, lat, lon, update, fetchFn]);
+}

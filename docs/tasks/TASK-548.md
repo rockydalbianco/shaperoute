@@ -5,7 +5,8 @@ documenti, nessun codice); parte A (server) unita il 2026-12-03 (#1910),
 sul server dal passo 38 con zero insegnanti; parte B (contratto e app di
 chi prenota, spenta) unita il 2026-12-04 (#1927); parte C (il lato
 dell'insegnante, spento) unita il 2026-12-05 (#1969); parte D: la privacy
-unita il 2026-12-05 (#1992), l'accensione unita lo stesso giorno (#2008, 4aa8fa9d); nessun
+unita il 2026-12-05 (#1992), l'accensione unita lo stesso giorno (#2008, 4aa8fa9d); parte
+D3 (la riga per gli insegnanti in cima a «Classes») in PR; nessun
 insegnante acceso sul server
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: documenti `docs/TASK-548-part-0`, `docs/TASK-548-part-a`,
@@ -15,7 +16,8 @@ documenti del Coordinatore); codice della parte A
 `feat/TASK-548-b-yoga-classes-app` (#1927), della parte C
 `feat/TASK-548-c-yoga-classes-teacher` (#1969), della parte D
 `feat/TASK-548-d1-privacy` (#1992) e `feat/TASK-548-d2-classes-on`
-(#2008); documenti della D su `docs/TASK-548-part-d`
+(#2008), della D3 `feat/TASK-548-d3-teacher-line`; documenti della D su
+`docs/TASK-548-part-d`, della D3 su `docs/TASK-548-part-d3`
 **ADR**: ADR-0432 · numero del task e dell'ADR dal Coordinatore (fork 3)
 il 2026-12-03
 **Dipende da**: TASK-531 (Yoga e la sua modalità, ADR-0426: le parti B3 e
@@ -436,6 +438,28 @@ il primo insegnante acceso sul server
 (`python -m shaperoute_api.yoga_teachers on …`), uno per uno; l'OTA.
 Fino al primo insegnante chi ha l'account vede «No classes yet».
 
+## Parte D3 — la riga per gli insegnanti in cima a «Classes» (2026-12-05)
+
+Le parole dell'utente, riferite dalla sessione della parte 0: «pubblica
+l'OTA con le lezioni però aggiungi le frasi se sei un maestro
+contattaci»; poi la scelta «In cima, frase nuova». Lista dei file al
+Coordinatore (fork 4).
+
+- In «Classes», sopra l'elenco, un riquadro che si nota (bordo giallo
+  `accent`, testo pieno) con «Are you a yoga teacher? Write to us to hold
+  your classes in MuW.» e il bottone giallo «Write to MuW»: la stessa
+  e-mail della riga in fondo (`writeToMuwUrl`, oggetto «Working with
+  MuW»). Niente «a pagamento»: le lezioni ora sono gratis. Testo in
+  cinque lingue approvato dall'utente il 2026-12-05 («Sì, approvo»).
+- In «Classes» la vecchia riga in fondo («…paid online classes…») non c'è
+  più, per non dire due volte la stessa cosa; in Pratiche e Corsi resta
+  com'era.
+- Chiamata D3 e non E: la parte E di questo file è quella a pagamento,
+  dopo la società.
+
+L'OTA con le lezioni, dopo la merge, è un passo del Coordinatore col sì
+dell'utente.
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-548.md`, `docs/DECISIONS.md` (ADR-0432),
@@ -485,6 +509,10 @@ Parte D2 (codice, #2008): `apps/mobile/src/yoga/classes/classesOn.ts`,
 (una riga, col sì del Coordinatore), `apps/mobile/src/i18n/it.ts`, `de.ts`,
 `fr.ts`, `es.ts` (1 testo). Documenti, su `docs/TASK-548-part-d`:
 `docs/DECISIONS.md` (aggiunta ad ADR-0432), questo file.
+Parte D3 (codice): `apps/mobile/src/yoga/YogaPractice.tsx` e il suo test,
+`apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`, `es.ts` (1 testo).
+Documenti, su `docs/TASK-548-part-d3`: `docs/DECISIONS.md` (aggiunta ad
+ADR-0432), questo file.
 
 Parte E: lista provvisoria in «Ordine delle parti»; va al Coordinatore
 prima di qualsiasi codice, dopo la società.
@@ -519,5 +547,8 @@ prima di qualsiasi codice, dopo la società.
   accensione (#2008, unita) con la riga per chi non ha l'account; foto approvate
   dall'utente. Restano la copia del sito, gli insegnanti accesi uno per
   uno e l'OTA, ognuno col sì dell'utente.
+- **Parte D3** (2026-12-05): la riga per gli insegnanti in cima a
+  «Classes», col testo approvato dall'utente; in «Classes» non più in
+  fondo. Test toccato verde in locale.
 
 *(il resto a fine task)*

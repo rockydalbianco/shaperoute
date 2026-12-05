@@ -785,6 +785,13 @@ non chiede niente al server e dice «Log in to book a live class.».
 Nessun insegnante acceso: ognuno è un passo sul server col sì
 dell'utente. Dettagli in `tasks/TASK-548.md`, «Parte D».
 
+**Aggiunta, parte D3 (2026-12-05, chiesta dall'utente; il posto e il
+testo scelti dall'utente, il riquadro deciso dall'agente su delega)**: in
+«Classes» la riga per gli insegnanti va in cima, in un riquadro col bordo
+`accent` e il bottone «Write to MuW» pieno, e non più in fondo; il testo
+nuovo non dice «a pagamento». Pratiche e Corsi tengono la riga in fondo.
+Dettagli in `tasks/TASK-548.md`, «Parte D3».
+
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
 **Stato**: Attiva · 2026-12-02 · TASK-526 parte A. Deciso dall'agente su

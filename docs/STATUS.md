@@ -226,6 +226,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-03. Server #1888 (poi un passo sul server), app #1889 (poi OTA):
   aspettano il sì dell'utente ai due testi e le foto della riga. File:
   `strava.py`, `app.py` (`gpx_file_name`), `StravaActivityRow.tsx`, `api/gpx.ts`, i18n · `tasks/TASK-547.md`
+- **TASK-566 — Salvataggi del telefono che non perdono la storia** (scansione
+  12-05, G4) · parte 0 chiusa il 2026-12-05: 9 store a rischio, parti A–F
+  (A `storage/keptValue.ts` nuovo, poi corpo, sci, alimentazione, yoga).
+  Aspetta il via del Coordinatore e la scelta dell'utente sul «per
+  account» di yoga e sci. File: — · `tasks/TASK-566.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

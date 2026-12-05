@@ -424,9 +424,11 @@ dopo «466 EC in `main`»):
   checkout principale: «Oggi», «Routine», il pannello degli sport con
   «Modalità stretching». Senza account: niente settimana, «My routines» e
   ultima sessione, come previsto.
-- **Da guardare**: il titolo della pagina «Oggi» e l'etichetta «OGGI»
-  della scheda della routine si ripetono (segnalato all'utente; si toglie
-  l'etichetta con una riga in `TodayCard`, se lo chiede).
+- **«Oggi» ripetuto**: il titolo della pagina «Oggi» e l'etichetta «OGGI»
+  della scheda della routine si ripetevano. L'utente ha chiesto di togliere
+  l'etichetta (2026-12-05): #2105 (unita fd6a66f7), prop `titled` di
+  `TodayCard`, spenta solo in «Oggi» della modalità; la «Draw» a modalità
+  spenta la tiene.
 - **Restano**: l'OTA 38 (del Coordinatore) e la prova sul telefono con un
   account vero (settimana, «Le mie routine», ultima sessione, «Il tuo
   corso»).

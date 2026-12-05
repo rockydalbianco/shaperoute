@@ -648,9 +648,10 @@ dal Coordinatore):
 - (b) 2026-12-05 «Sì, solo il tempo»: senza la distanza da Salute (su
   Android, o con il permesso negato) la partita mostra solo il tempo,
   senza km; scartato «Mostra un avviso»;
-- (c) proposta del Coordinatore, da chiedere dopo la (b): la lettura della
-  distanza resta dietro un interruttore spento fino alla build nativa col
-  testo aggiornato, e il resto della B6b esce prima.
+- (c) 2026-12-05 «Accesa da subito»: la lettura della distanza da Salute
+  è accesa con la B6b, senza aspettare la build nativa col testo nuovo di
+  `NSHealthShareUsageDescription`. Scartata la proposta del Coordinatore di
+  tenerla spenta fino ad allora.
 
 **Per il prossimo taglio nativo**:
 - il testo `NSHealthShareUsageDescription` con la distanza;

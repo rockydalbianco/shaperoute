@@ -3,6 +3,7 @@ import {
   nativeLiveActivity,
 } from "../../modules/live-activity";
 import { t } from "../i18n";
+import { type LiveTile, liveTilesNow, subscribeLiveTiles } from "../runTiles/liveTiles";
 import { appLanguage } from "../i18n/language";
 import type { Language } from "../i18n/languages";
 import { color, type Palette } from "../theme/tokens";
@@ -18,10 +19,16 @@ import { upcomingOnWay } from "./wayBackShown";
  * The run's directions as an iOS Live Activity (TASK-401 part B, ADR-0335):
  * on the lock screen and in the Dynamic Island, with the turn's arrow, the
  * way to it and the banner's words, and a bar with the drawing done and the
- * way left (the user's «Solo la guida»). Only along a route («No, solo con
- * percorso»). At the end it says so and goes after five minutes; stopped
- * before, it goes at once («Riepilogo per qualche minuto»). Every word and
- * colour is the app's: the widget only lays them out.
+ * way left (the user's «Solo la guida»). At the end it says so and goes
+ * after five minutes; stopped before, it goes at once («Riepilogo per
+ * qualche minuto»). Every word and colour is the app's: the widget only lays
+ * them out.
+ *
+ * Since TASK-528 part B (ADR-0424, the user's «Sempre, anche corsa libera»
+ * and «I primi riquadri di Dati»), on a build whose widget draws them, it
+ * also shows the first tiles of «Data» in their colours, and a run without
+ * a route has one too, with the tiles alone. An older build (an update over
+ * the 1.2.0) keeps the directions alone, along a route only.
  */
 
 /** How long the end stays on the lock screen after arriving. */
@@ -40,6 +47,10 @@ export type LiveState = {
   left: string;
   arrived: boolean;
   off: boolean;
+  /** The first tiles of «Data» (TASK-528 B), on a build that draws them. */
+  tiles?: LiveTile[];
+  /** False on a run without a route, whose activity has the tiles alone. */
+  route?: boolean;
 };
 
 /** The app's colours the widget uses, from the tokens. */
@@ -141,6 +152,62 @@ export function liveStateOf(
   };
 }
 
+/** Whether this build's widget draws the tiles (TASK-528 B): a function
+ * the module has only from that build. */
+export function drawsTiles(native: NativeLiveActivity): boolean {
+  return typeof native.supportsTiles === "function" && native.supportsTiles();
+}
+
+/** The state of a run without a route: the tiles alone. */
+export function freeLiveState(tiles: LiveTile[] = liveTilesNow()): LiveState {
+  return {
+    sign: "",
+    distance: "",
+    instruction: "",
+    done: 0,
+    drawn: "",
+    left: "",
+    arrived: false,
+    off: false,
+    route: false,
+    tiles,
+  };
+}
+
+/** Sends the states to the widget, at most one a second unless `urgent`. */
+function liveSender(native: NativeLiveActivity, first: LiveState, now: () => number) {
+  let sent = JSON.stringify(first);
+  let sentMs = now();
+  let ended = false;
+  return {
+    get ended() {
+      return ended;
+    },
+    send(state: LiveState, urgent = false) {
+      if (ended) {
+        return;
+      }
+      const json = JSON.stringify(state);
+      if (json === sent || (!urgent && now() - sentMs < UPDATE_EVERY_MS)) {
+        return;
+      }
+      sent = json;
+      sentMs = now();
+      void native.update(json).catch(() => {});
+    },
+    end(state: LiveState, staysS: number) {
+      if (ended) {
+        return;
+      }
+      ended = true;
+      void native.end(JSON.stringify(state), staysS).catch(() => {});
+    },
+    last(): LiveState {
+      return JSON.parse(sent) as LiveState;
+    },
+  };
+}
+
 export type LiveActivityRun = {
   /** After each fix. */
   update: (navigation: Navigation) => void;
@@ -151,7 +218,8 @@ export type LiveActivityRun = {
 /**
  * Starts the Live Activity of a run along a route; null where the phone has
  * none (no module in this build, or turned off by the user), and the
- * notification of part A writes the directions instead.
+ * notification of part A writes the directions instead. With a widget that
+ * draws them, the tiles of «Data» go along, again as they change.
  */
 export function startLiveActivity(
   navigation: Navigation,
@@ -161,39 +229,63 @@ export function startLiveActivity(
   if (native === null || !native.isAvailable()) {
     return null;
   }
-  let sent = JSON.stringify(liveStateOf(navigation));
-  let sentMs = now();
-  let ended = false;
-  void native.start(JSON.stringify(liveColorsOf()), sent).catch(() => false);
+  const tiles = drawsTiles(native);
+  let latest = navigation;
+  const stateOf = (next: Navigation): LiveState =>
+    tiles
+      ? { ...liveStateOf(next), route: true, tiles: liveTilesNow() }
+      : liveStateOf(next);
+  const first = stateOf(navigation);
+  const sender = liveSender(native, first, now);
+  void native
+    .start(JSON.stringify(liveColorsOf()), JSON.stringify(first))
+    .catch(() => false);
+  const stopTiles = tiles
+    ? subscribeLiveTiles(() => sender.send(stateOf(latest)))
+    : () => {};
   return {
     update(next) {
-      if (ended) {
-        return;
-      }
-      const state = liveStateOf(next);
-      const json = JSON.stringify(state);
-      if (json === sent) {
-        return;
-      }
+      latest = next;
+      const state = stateOf(next);
       // Leaving the route or arriving shows at once; the metres can wait.
-      const before = JSON.parse(sent) as LiveState;
-      const turned = state.off !== before.off || state.arrived !== before.arrived;
-      if (!turned && now() - sentMs < UPDATE_EVERY_MS) {
-        return;
-      }
-      sent = json;
-      sentMs = now();
-      void native.update(json).catch(() => {});
+      const before = sender.last();
+      sender.send(state, state.off !== before.off || state.arrived !== before.arrived);
     },
     end(last) {
-      if (ended) {
-        return;
-      }
-      ended = true;
-      const state = liveStateOf(last);
-      void native
-        .end(JSON.stringify(state), state.arrived ? ARRIVED_STAYS_S : 0)
-        .catch(() => {});
+      stopTiles();
+      const state = stateOf(last);
+      sender.end(state, state.arrived ? ARRIVED_STAYS_S : 0);
+    },
+  };
+}
+
+export type FreeLiveActivity = {
+  /** The run is over: the activity goes at once. */
+  end: () => void;
+};
+
+/**
+ * The Live Activity of a run without a route (TASK-528 B): the first tiles
+ * of «Data», again as they change. Null where the widget does not draw
+ * tiles: an older build has no activity without a route.
+ */
+export function startFreeLiveActivity(
+  native: NativeLiveActivity | null = nativeLiveActivity(),
+  now: () => number = Date.now,
+): FreeLiveActivity | null {
+  if (native === null || !native.isAvailable() || !drawsTiles(native)) {
+    return null;
+  }
+  const first = freeLiveState();
+  const sender = liveSender(native, first, now);
+  void native
+    .start(JSON.stringify(liveColorsOf()), JSON.stringify(first))
+    .catch(() => false);
+  const stopTiles = subscribeLiveTiles(() => sender.send(freeLiveState()));
+  return {
+    end() {
+      stopTiles();
+      sender.end(freeLiveState(), 0);
     },
   };
 }

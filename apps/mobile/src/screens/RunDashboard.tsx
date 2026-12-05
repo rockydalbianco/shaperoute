@@ -53,8 +53,10 @@ import {
 import { RunTileEditor } from "../runTiles/RunTileEditor";
 import { RunTiles } from "../runTiles/RunTiles";
 import { TileGuide } from "../runTiles/TileGuide";
+import { useLiveTiles } from "../runTiles/liveTiles";
 import { useTileLayout } from "../runTiles/tileStore";
-import { runActivityOf, type Sport } from "../settings/sport";
+import type { TileLayout, TileSport } from "../runTiles/tiles";
+import { runActivityOf } from "../settings/sport";
 import { usePlanToGo } from "../gym/planToGo";
 import { useSport } from "../settings/useSport";
 import { metresPer } from "../units/format";
@@ -155,6 +157,15 @@ export function RunCard({
   // The Apple Watch along (TASK-370 A3): the same state on both, its heart
   // rate here.
   const bpm = useWatch(sport, onStop);
+  // The tiles of «Data» (TASK-528, ADR-0424): the sport's own; the first of
+  // them go to the Live Activity too (part B), «Data» open or not.
+  const has: TileSport = {
+    paddle: numbers.paddle,
+    swim: numbers.swim,
+    energy: numbers.energy !== null,
+  };
+  const [layout, setLayout] = useTileLayout(chosen, has);
+  useLiveTiles(layout, numbers, bpm, shown);
   const page = useRunPage();
   // The next run opens on «Map» again.
   useEffect(() => () => setRunPage(FIRST_PAGE), []);
@@ -242,7 +253,9 @@ export function RunCard({
       <DataPage
         open={page === "data"}
         onClose={setRunPage}
-        sport={chosen}
+        layout={layout}
+        onLayout={setLayout}
+        has={has}
         track={track}
         numbers={numbers}
         bpm={bpm}
@@ -504,8 +517,10 @@ type DataProps = {
   open: boolean;
   /** The page has slid away: the one it leaves for. */
   onClose: (page: RunPage) => void;
-  /** The sport of «Settings»: whose tiles these are (TASK-528). */
-  sport: Sport;
+  /** The tiles of the sport of «Settings» (TASK-528), and what it has. */
+  layout: TileLayout;
+  onLayout: (layout: TileLayout) => void;
+  has: TileSport;
   track: Track;
   numbers: RunNumbers;
   /** The watch's heart rate, as the card has it; null for none. */
@@ -530,7 +545,9 @@ type DataProps = {
 function DataPage({
   open,
   onClose,
-  sport,
+  layout,
+  onLayout: setLayout,
+  has,
   track,
   numbers,
   bpm,
@@ -544,14 +561,8 @@ function DataPage({
   const { width } = useWindowDimensions();
   const insets = useContext(SafeAreaInsetsContext) ?? NO_INSETS;
   const control = useRunControl();
-  // The tiles of the numbers (TASK-528, ADR-0424): the sport's own, held
-  // to edit; while editing the page does not swipe and a drag is a tile's.
-  const has = {
-    paddle: numbers.paddle,
-    swim: numbers.swim,
-    energy: numbers.energy !== null,
-  };
-  const [layout, setLayout] = useTileLayout(sport, has);
+  // The tiles, held to edit (TASK-528): while editing the page does not
+  // swipe and a drag is a tile's.
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);

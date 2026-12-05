@@ -2873,6 +2873,72 @@ tipi in `shared-types` (`PlanPostRequest`, `MyPlanPost`, `GymPlanPosted`,
   link pubblico e chat; non è in «My activities». Le rotte
   `/me/photo-posts` non la vedono.
 
+### Stretching routines (TASK-466 parte EA, ADR-0378)
+
+Le **routine di stretching fatte dall'utente** («My routines» nella home
+dello stretching): un nome e fino a 20 esercizi nell'ordine scelto, ognuno
+tenuto 20, 30, 45 o 60 secondi (per lato se ne ha due). Come le schede
+della palestra: vogliono il token, solo il proprietario (`/me`), vanno via
+con l'account. Codice in `stretch_routines.py` (tabella
+`stretch_routines`, migrazione `0100`); tipi in `shared-types`
+(`StretchRoutine`, `StretchRoutineRequest`, `StretchRoutines`,
+`StretchRoutineItem`, `STRETCH_ROUTINES_MAX`, `STRETCH_ROUTINE_SECONDS`,
+`stretchRoutines.ts`); esempio in `fixtures/stretch-routines.json`.
+
+- `GET /me/stretch-routines` → `200` `{ "routines": [StretchRoutine, …] }`,
+  per `position` (0–100) e poi per chiave.
+- `PUT /me/stretch-routines/{key}` → `201` la prima volta, poi `200`:
+  `name` (1–40), `items` (1–20 `{ exercise, seconds }`), `position`,
+  `updated_at` (con fuso). `key` scelta dal telefono (`[a-z0-9]{8,40}`):
+  una routine fatta senza rete sale dopo, mandata due volte è una riga
+  sola. **Una più vecchia di quella tenuta non la sostituisce** (risponde
+  quella tenuta). **Al più 20 per account**: la 21ª è `422
+  invalid_request` «An account keeps at most 20 stretching routines.».
+- **Gli esercizi sono le chiavi del telefono** (`quad`, `catCow`…,
+  `^[A-Za-z0-9_]{1,40}$`): l'API non conosce l'elenco, quindi passa anche
+  un esercizio di un'app più nuova; l'app che non lo conosce lo salta e
+  dice di aggiornare.
+- `DELETE /me/stretch-routines/{key}` → `204` sempre.
+- Una routine pubblicata è una **copia** («Routine posts»): cambiarla o
+  cancellarla qui lascia il post com'era.
+
+### Routine posts (TASK-466 parte EA, ADR-0378)
+
+Una **routine di stretching pubblicata** («Stretching routine» nel «+» del
+Feed, o «Post» in «My routines») è un disegno senza corsa che porta una
+copia della routine (`drawings.stretch_routine`, migrazione `0100`), come
+una scheda pubblicata. Vogliono il token. Codice in `routine_posts.py`;
+tipi in `shared-types` (`RoutinePostRequest`, `MyRoutinePost`,
+`StretchRoutinePosted`, `ROUTINE_SOURCE`, `ROUTINES_READ`,
+`ROUTINE_POST_VISIBILITIES`); esempi in `fixtures/routine-post-request.json`
+e `my-routine-post.json`.
+
+- `PUT /me/routine-posts/{key}` → `200` `MyRoutinePost`: `routine` (nome
+  ed esercizi, regole di «Stretching routines»; nient'altro, `422` se
+  mandato), `description` (la riga dell'autore, regole di un disegno) e
+  `visibility` (`everyone` o `followers`; `only_me` è `422`). Fatto e
+  pubblicato la prima volta; rimandato cambiano solo la riga e chi lo
+  vede, **la routine resta quella della prima volta**. `409` se la chiave
+  è di un altro post dell'account.
+- `GET /me/routine-posts/{key}` → `200` `MyRoutinePost`; `404` «No post of
+  a stretching routine with this key.». `DELETE /me/routine-posts/{key}`
+  → `204` sempre, con reazioni, commenti e segnalazioni; le copie già
+  fatte restano a chi le ha fatte.
+- **Si legge come ogni disegno**, con `source: "routine"` e la routine nel
+  campo `routine` (`null` per ogni altro post): in `GET /feed`,
+  `GET /users/{id}/drawings` e `GET /drawings/{id}`, **solo** a un'app che
+  dice `routines` in `X-MuW-Reads` (l'app lo dice da EB2). Niente
+  attività (`null`), linea, foto né titolo; `distance_m` e `duration_s`
+  `0`, `started_at` la pubblicazione, `linkable` falso.
+- **«Do this routine»** e **«Save to my routines»** non hanno rotte loro:
+  la prima salva una sessione di stretching (`stretch_sessions`), la
+  seconda una routine nuova con `PUT /me/stretch-routines/{key}`, che
+  tiene il limite di 20.
+- Reazioni, commenti, segnalazioni (`kind: "drawing"`), blocchi e nascosti
+  come ogni disegno. Fuori da concorso, gioco, badge, totali, ricerca,
+  link pubblico e chat; non è in «My activities». Le rotte
+  `/me/photo-posts` non la vedono.
+
 ### Follow (TASK-211, ADR-0173; TASK-459, ADR-0370)
 
 Un iscritto ne cerca un altro per nome e gli chiede di seguirlo. Se

@@ -7,8 +7,7 @@ punto S8)
 **Branch**: parte 0 `docs/TASK-556-part-0` (senza PR: la raccoglie il
 Coordinatore); codice `feat/TASK-556-a-...`, `-b-`, `-c-`, `-d1-`, `-d2-`,
 una PR per parte, da `origin/main`
-**ADR**: da chiedere al Coordinatore (un ADR nuovo, oppure un'aggiunta
-all'ADR-0429) · nessuna migrazione
+**ADR**: ADR-0440 (dal Coordinatore, fork 4, 2026-12-05) · nessuna migrazione
 **Dipende da**: TASK-543 (ADR-0429: `photo_urls` in `X-MuW-Reads`,
 `photo_url` nella chat del gruppo), TASK-355 B e TASK-497 (`avatars.py`,
 `avatar_url`, la foto piccola a un indirizzo suo; `CommentAvatar`

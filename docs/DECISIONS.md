@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0440 — Le foto delle persone come indirizzi (TASK-556): `photo_url` in ogni persona di campanella, posta, liste, gruppi, uscite, live e yoga, e la foto grande del profilo a `/users/{id}/photo?side=256`; il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads` (ADR-0429 esteso); l'app passa agli indirizzi con ripiego · 2026-12-05 · Proposta
 
 ## Voci nuove
 
@@ -862,6 +863,68 @@ crescono di due indirizzi corti. Le righe della campanella e i push dei
 gruppi arrivano qualche millisecondo dopo la risposta, non prima. Le foto
 fuori dalla chat (card e dettaglio del gruppo, membri, card delle uscite)
 restano in base64: stesso modello, un task a sé se serve.
+
+## ADR-0440 — Le foto delle persone come indirizzi in tutte le liste e nel profilo
+
+**Stato**: Proposta · 2026-12-05 · TASK-556 (gruppo 4, punto S8 delle
+«Migliorie 12-04», `out/prova-app-2026-12-04/PROPOSTE.md`; l'utente le ha
+approvate il 2026-12-04). Niente che l'utente veda: tutto **deciso
+dall'agente su delega dell'utente**. Numero dal Coordinatore (fork 4).
+Estende ADR-0429 punto 1 (la chat del gruppo) a tutte le persone.
+
+**Contesto**: `follows.PERSON_COLUMNS` e `_person` mettono la foto piccola
+(128 px) in base64 in ogni persona di 17 endpoint in 11 file: campanella,
+posta, ricerca, follower, bloccati, contatti, squadre, uscite, membri e
+richieste dei gruppi, live, yoga; il profilo manda la foto da 256 px
+intera. Ogni riga legge dal database il JPEG salvato (~19 KB). Una pagina
+della campanella con 30 persone diverse pesa ~253 KB contro ~8 KB con gli
+indirizzi (`out/TASK-556/PARTE-0.md`), e il telefono riscarica le stesse
+facce a ogni apertura. L'indirizzo versionato esiste già (`avatars.py`,
+TASK-355 B, TASK-497).
+
+**Decisione**:
+
+1. **Lo stesso valore `photo_urls`** in `X-MuW-Reads` di ADR-0429, ora
+   letto per tutte le persone: `READS_PHOTO_URLS` e `photo_urls_of(header)`
+   in `avatars.py`; nei tipi condivisi `READS_PHOTO_URLS`, con
+   `READS_GROUP_CHAT_PHOTO_URLS` lasciato come alias.
+2. **`photo_url` sempre presente in `PersonBody`** (e nei corpi che lo
+   estendono): `avatar_url(public_id, updated_at)`, `null` senza foto. Le
+   query leggono `p.updated_at`; il JPEG solo per chi non dice
+   `photo_urls` (`person_columns(photo_urls)` in `follows.py`, con
+   `NULL::bytea` al posto di `p.jpeg`, come `message_columns` della chat).
+3. **`photo` invariato per chi non dice `photo_urls`**: stesso base64 di
+   prima, fissato da un test su una risposta registrata da `main`; `null`
+   per chi lo dice.
+4. **Profilo**: `PublicProfileBody.photo_url` =
+   `/users/{id}/photo?v=<µs>&side=256`; la rotta di `avatars.py` con
+   `side=256` dà il JPEG salvato così com'è, con gli stessi controlli
+   (blocco, `404`) e lo stesso `Cache-Control`; senza `side`, o con un altro
+   valore, la foto piccola come oggi.
+5. **L'app**: legge `photo_url` con il base64 come ripiego (la lettera
+   sotto, la foto sopra, come `CommentAvatar`), anche nella chat del gruppo;
+   dice `photo_urls` in `READS` solo quando nessuna schermata legge più
+   soltanto `photo`.
+6. **Compatibilità**: solo campi aggiunti; nei tipi condivisi facoltativi
+   (un'app nuova parla con un'API di prima). Nessuna migrazione, nessuna
+   dipendenza, nessuna modifica al motore; l'impronta iOS non cambia. Il
+   base64 resta senza scadenza per le app che non dicono `photo_urls`.
+
+**Alternative scartate**:
+- Un valore nuovo per ogni famiglia di endpoint: l'app manda `X-MuW-Reads`
+  in ogni chiamata, e un valore solo, acceso quando tutte le schermate
+  leggono l'indirizzo, è più semplice da tenere giusto.
+- `photo` con l'indirizzo dentro: le app installate lo leggono come base64.
+- Una rotta nuova per la foto grande: `side=256` sulla rotta che c'è tiene un
+  solo posto per i controlli di blocco e visibilità.
+- Togliere il base64 alle app vecchie dopo un tempo: chi non aggiorna
+  vedrebbe le iniziali; è una scelta dell'utente, da chiedere a parte.
+
+**Conseguenze**: finché l'app non dice `photo_urls` le risposte crescono di
+un indirizzo corto per persona; dopo l'OTA la campanella, le liste e il
+profilo pesano qualche KB invece di centinaia, e il database non legge più i
+JPEG per quelle righe. Le foto **dei gruppi** nelle liste dei gruppi restano
+in base64 (stesso modello, un task a sé se serve).
 
 ## ADR-0156, precisazione (TASK-547) — La firma su Strava con l'indirizzo di MuW, la riga del poster, i file `muw-`
 

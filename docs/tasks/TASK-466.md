@@ -448,8 +448,14 @@ parte, numero di migrazione da lui):
   dalla griglia, mai una linea vuota. Campanella, push, link del post e chat
   aprivano già per id con `drawings.open` (la strada di TASK-485 C): un test
   nuovo (`social/drawingsDoorRoutine.test.tsx`) lo fissa. Nessun testo
-  nuovo, nessun cambio all'API. Lista dei file al Coordinatore, via libera
-  dell'utente («ok vai avanti»). Non provata nel simulatore.
+  nuovo, nessun cambio all'API. Lista dei file approvata dal Coordinatore,
+  via libera dell'utente («ok vai avanti»). Nel simulatore (Expo Go, una
+  schermata di prova con la griglia, in inglese e in italiano) la prima
+  foto ha mostrato le figure fuori dal fondo della cella quando «Routine di
+  stretching» e il nome vanno entrambi su due righe: ora le figure prendono
+  l'altezza che le parole lasciano, misurata sul posto, e nessuna se non
+  c'è spazio. Foto in `out/TASK-466/ec/`; **l'utente le ha approvate il
+  2026-12-05 («Sì, approvo»)**.
   **Vista e lasciata fuori**: nel Feed «Share › Send to a friend» compare
   anche su un post piano o routine, ma il server risponde 404
   (`messages.py`, `_sendable_post` unisce `runs`): uguale per i piani da

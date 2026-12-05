@@ -226,6 +226,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-03. Server #1888 (poi un passo sul server), app #1889 (poi OTA):
   aspettano il sì dell'utente ai due testi e le foto della riga. File:
   `strava.py`, `app.py` (`gpx_file_name`), `StravaActivityRow.tsx`, `api/gpx.ts`, i18n · `tasks/TASK-547.md`
+- **TASK-571 — Difetti nelle pagine nuove dell'allenamento e
+  dell'attrezzatura** (scansione 12-05 pomeriggio, gruppo 1) · parte 0 il
+  2026-12-05: sei punti verificati, quattro parti (A gear, B «Oggi», C
+  Coach in lb/mi, D plurali); lista dei file al Coordinatore, nessun codice
+  prima del via. File: — · `tasks/TASK-571.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

@@ -4354,6 +4354,12 @@ export const IT: Table = {
   "Remove from saved": "Togli dalle salvate",
   "This recipe is no longer on MuW. This is the copy saved on your phone.":
     "Questa ricetta non è più su MuW. Questa è la copia salvata sul tuo telefono.",
+  // src/feed, src/social (TASK-564 part C2: the recipe in the Feed, in the «+» and on the profile; approved by the user on 2026-12-05)
+  Recipe: "Ricetta",
+  "Share a recipe of yours, with photo and steps":
+    "Condividi una tua ricetta, con foto e passi",
+  "Choose a recipe": "Scegli una ricetta",
+  // end of TASK-564 part C2
   // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
   "Send it to a friend": "Mandala a un amico",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)

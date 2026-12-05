@@ -4749,6 +4749,8 @@ export const IT: Table = {
   "Goals scored": "Gol segnati",
   // TASK-552 part B5c: the two taps on the pitch's corners (English in Annex A)
   "Tap two opposite corners of the pitch": "Tocca due angoli opposti del campo",
+  // TASK-552 part B5e: the «Match» page of an activity (English in Annex A)
+  Match: "Partita",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

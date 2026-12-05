@@ -9,6 +9,8 @@ import { type ActivityDetail, isImported } from "../api/activities";
 import { ActivityGear } from "../gear/ActivityGear";
 import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
+import { MatchPage } from "../match/MatchPage";
+import { useActivityMatch } from "../match/useActivityMatch";
 import { drawingOfRun } from "../messages/messageDrawing";
 import { SendDrawingButton } from "../messages/SendDrawingButton";
 import { postOfActivity } from "../share/postRun";
@@ -57,7 +59,9 @@ type Props = {
  * file of another app says «Imported», and has no «Send to Strava»
  * (TASK-312): it often comes from Strava itself. A paragliding flight
  * has «Flight analysis» (TASK-479 part F3b): the whole page from the copy
- * kept on this phone, or only the XC score from its points.
+ * kept on this phone, or only the XC score from its points. A match of
+ * football or five-a-side has «Match» (TASK-552 part B5e): its score, its
+ * taps and where it was played, as saved with it.
  */
 export function ActivityCard({ activity, onDelete }: Props) {
   const { choiceOf, publicKeys } = useDrawingsDoor();
@@ -80,6 +84,9 @@ export function ActivityCard({ activity, onDelete }: Props) {
   const [menu, setMenu] = useState(0);
   // «Flight analysis» open, with the copy on this phone read when tapped.
   const [analysis, setAnalysis] = useState<{ fixes: FlightFix[] | null } | null>(null);
+  // «Match» (TASK-552 part B5e): there once the API gave the match.
+  const match = useActivityMatch(activity.id, activity.activity);
+  const [matchOpen, setMatchOpen] = useState(false);
   // The facts are written again when «Settings» changes the units (TASK-182).
   useUnits();
   useEffect(() => {
@@ -170,6 +177,16 @@ export function ActivityCard({ activity, onDelete }: Props) {
           <Text style={styles.buttonText}>{t("Flight analysis")}</Text>
         </Tap>
       )}
+      {match !== null && (
+        <Tap
+          style={styles.button}
+          onPress={() => setMatchOpen(true)}
+          accessibilityRole="button"
+          testID="activity-match"
+        >
+          <Text style={styles.buttonText}>{t("Match")}</Text>
+        </Tap>
+      )}
       <View style={styles.buttons}>
         <View style={styles.half}>
           {/* The poster has the post's title, as the card (TASK-450). */}
@@ -194,6 +211,13 @@ export function ActivityCard({ activity, onDelete }: Props) {
           onClose={() => setAnalysis(null)}
           fixes={analysis?.fixes ?? null}
           points={activity.track}
+        />
+      )}
+      {match !== null && (
+        <MatchPage
+          visible={matchOpen}
+          onClose={() => setMatchOpen(false)}
+          match={match}
         />
       )}
       <PostSheet

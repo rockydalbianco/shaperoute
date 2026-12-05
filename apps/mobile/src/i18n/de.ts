@@ -4787,6 +4787,8 @@ export const DE: Table = {
   // TASK-552 part B5c: the two taps on the pitch's corners (English in Annex A); approved by the user on 2026-12-05
   "Tap two opposite corners of the pitch":
     "Tippe auf zwei gegenüberliegende Ecken des Spielfelds",
+  // TASK-552 part B5e: the «Match» page of an activity (English in Annex A); PROPOSED, waiting for the user's yes
+  Match: "Spiel",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

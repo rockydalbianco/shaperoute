@@ -170,6 +170,10 @@ export const IT: Table = {
   "Up to {count} places.": "Fino a {count} posti.",
   "Places you add stay on the phone, so shapes there are drawn faster, even without signal.":
     "I posti che aggiungi restano sul telefono: lì le forme si disegnano più in fretta, anche senza segnale.",
+  // TASK-565 part F2: offline maps need an account for a new map
+  "Sign in to get this map": "Accedi per avere questa mappa",
+  "To ask for a new map, sign in. Maps already ready download anyway.":
+    "Per chiedere una mappa nuova, accedi. Quelle già pronte si scaricano comunque.",
 
   // src/engine/ZoneNotice.tsx
   "Downloading the maps of your area ({size}) so routes work without signal.":

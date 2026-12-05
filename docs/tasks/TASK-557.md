@@ -1,7 +1,12 @@
 # TASK-557 — L'app più fluida e più leggera, senza cambiare cosa si vede
 
-**Stato**: In lavorazione — A–E in PR (B, A1 e attrezzatura unite; C, D,
-A2, E armate); F (MapLibre dentro l'app) dopo #1973 e la 347 E2
+**Stato**: Done (2026-12-05) — A–F tutte in main: A1 #1964, A2 #1991, B
+#1959, attrezzatura #1971, C #1976, D #1980, E #1993, F #2014 (2af28d83),
+privacy #2015 (30419532). Esito: stesso aspetto, meno lavoro (animazioni
+ferme fuori schermo, meno risvegli e render, numeri dell'acqua e dello
+scialpinismo per fix da ~25–46 ms a ~0,01 ms), mappa pronta ~450 ms prima e
+senza unpkg. Restano l'OTA dopo il 35 (F e privacy), la copia della privacy
+sul sito (Coordinatore, col sì dell'utente) e lo sguardo sul telefono.
 **Fase**: 5 · **Branch**: `docs/TASK-557-part-0`
 **ADR**: ADR-0439 (parte F: MapLibre dentro l'app al posto di unpkg). A–E
 nessuna: memo, accumulatori incrementali come la 534 C, un hook.
@@ -241,12 +246,14 @@ Sul Mac solo i test jest dei file toccati più `tsc` (`CI=true`,
   script ora lo scrive già formattato, 6d91c317) e il file spostato in
   `vendor/` fuori da `src/` (b230b82a, percorso confermato dal
   Coordinatore).
+- 2026-12-05: #2014 in main 2af28d83, #2015 in main 30419532; turno della
+  privacy restituito; task Done.
 
 ## Cosa resta
 
-- F: merge della #2014 (armata a b230b82a), poi la #2015 (privacy, in
-  catena); poi «privacy: libera» al Coordinatore. La copia sul sito è un
-  passo del Coordinatore col sì dell'utente.
+- OTA dopo il 35 con la F (#2014) e la privacy (#2015), dal Coordinatore
+  col sì dell'utente; la copia della privacy sul sito è un passo del
+  Coordinatore col sì dell'utente.
 - Dopo il merge: OTA dal Coordinatore (la B è nell'OTA 35) e uno sguardo sul
   telefono (Feed che scorre, «Giorni» con foto, uscita in acqua, mappa senza
   rete verso unpkg).

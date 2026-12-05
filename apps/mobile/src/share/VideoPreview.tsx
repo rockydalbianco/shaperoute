@@ -4,6 +4,7 @@ import { WebView } from "react-native-webview";
 
 import { t } from "../i18n";
 import { color, fontSize, radius, space } from "../theme/tokens";
+import { clockText } from "../units/duration";
 import { pageMessageOf } from "./videoFile";
 import { useMyImageStamp } from "./myImage";
 import { prepareActorCall } from "./videoActor";
@@ -38,8 +39,7 @@ const SCALE = PREVIEW_WIDTH / MAP_WIDTH;
 
 /** «0:06 / 0:12». */
 function clock(seconds: number): string {
-  const whole = Math.floor(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+  return clockText(seconds, { rounding: "floor", hours: false });
 }
 
 /**

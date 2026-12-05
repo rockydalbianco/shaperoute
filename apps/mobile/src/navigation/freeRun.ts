@@ -1,10 +1,11 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
 import { BASE_LANGUAGE, type Language } from "../i18n/languages";
+import { clockText } from "../units/duration";
 import { METRES_PER_MILE, metresPer } from "../units/format";
 import { appUnits, type Units } from "../units/units";
 import { wordsOf } from "../voice/words";
-import { activeMs, durationMs, type Track } from "./trackRecorder";
+import { durationMs, type Track } from "./trackRecorder";
 import { endRecording, loadRun, RESUME_WITHIN_MS, type SavedRun } from "./trackStore";
 
 /**
@@ -49,12 +50,6 @@ export function canResume(run: FreeRun, nowMs: number): boolean {
   );
 }
 
-/** From the first fix to `nowMs`, in milliseconds, pauses left out: 0
- * before the first fix. */
-export function elapsedMs(track: Track, nowMs: number): number {
-  return activeMs(track, nowMs);
-}
-
 /** "0.00 km", "12.34 km": the distance of a run, as runners read it. */
 export function kmLabel(metres: number): string {
   return `${(Math.max(0, metres) / 1000).toFixed(2)} km`;
@@ -68,27 +63,11 @@ export function kmNumber(metres: number): string {
 
 /** "0:07", "12:34", "1:02:03": a running clock. */
 export function clockLabel(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const seconds = String(total % 60).padStart(2, "0");
-  return hours > 0
-    ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}`
-    : `${minutes}:${seconds}`;
+  return clockText(ms / 1000, { rounding: "floor" });
 }
 
 /** Below this the pace is noise: the first strides and the GPS settling. */
 export const MIN_PACE_M = 100;
-
-/** "5:42 /km", the average pace; null before MIN_PACE_M. */
-export function paceLabel(metres: number, ms: number): string | null {
-  if (metres < MIN_PACE_M || ms <= 0) {
-    return null;
-  }
-  const secondsPerKm = Math.round(ms / metres);
-  const minutes = Math.floor(secondsPerKm / 60);
-  return `${minutes}:${String(secondsPerKm % 60).padStart(2, "0")} /km`;
-}
 
 /** The whole kilometres in `track`: the voice says each one once. */
 export function wholeKm(track: Track): number {

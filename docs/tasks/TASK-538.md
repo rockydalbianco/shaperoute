@@ -6,8 +6,7 @@ dell'energia una volta al minuto con l'indice per giorno e pagine da 50;
 ultime 30 pesate più «Show more»; anteprima ferma mentre si fa il video,
 «Together» solo col video, base64 a tabella; trascinamento salvato al
 rilascio; «kcal» accanto a ogni numero di energia. Restano l'OTA e la
-prova sul telefono; la misura del video nel simulatore solo col turno
-del Coordinatore
+prova sul telefono (anche il tempo di «Making the video…» su un 3D)
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-538-part-0` (senza PR, la raccoglie fork 3);
 poi una PR per parte
@@ -238,3 +237,9 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   anteprima del video). Task chiuso: restano l'OTA e la prova sul
   telefono; la misura «Making the video…» prima/dopo nel simulatore resta
   da fare col turno del Coordinatore.
+- 2026-12-05 — turno del simulatore saltato (deciso dall'agente su delega
+  dell'utente). Il video del 3D si fa in una WebView e scrive un file:
+  misurarlo prima e dopo voleva dire due bundle con un'impalcatura senza
+  tocchi, oltre i 15 minuti concessi e su un Mac già carico. Il guadagno
+  della base64 è già misurato in Node (sopra). Il tempo di «Making the
+  video…» si guarda sul telefono dopo l'OTA 35, insieme alla prova.

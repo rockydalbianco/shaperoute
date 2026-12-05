@@ -1,7 +1,8 @@
 # TASK-555 — Server: piccole migliorie sicure (JIT, tile dello sci, tracce, costo fisso)
 
-**Stato**: In corso · A PR #1978, B PR #1984, C2+C3 PR #1985, D2 PR #1987;
-C1 chiusa senza codice; C4 e D1 ferme; D3 correzione pronta in locale
+**Stato**: Done (2026-12-05) · A #1978, B #1984, C2+C3 #1985, D2 #1987,
+D3 #2004 in `main`; C1 chiusa senza codice; C4 passa alla 556; D1 ferma.
+Resta il passo 41 sul server (sì dell'utente)
 **Fase**: 5 · **Branch**: parte 0 `docs/TASK-555-part-0` (senza PR, la
 raccoglie il lotto docs del Coordinatore); poi una PR per parte
 **Numero**: dal Coordinatore (fork 4), 2026-12-04; avvio dell'utente il
@@ -248,7 +249,7 @@ Ordine proposto al Coordinatore: D2 con D3, poi D1 col numero dell'ADR.
 | C2 | `services/api/shaperoute_api/message_media.py`, `media_files.py`, i loro test |
 | C3 | `services/api/shaperoute_api/phone_zone_api.py`, il suo test |
 | C4 | `services/api/shaperoute_api/{avatars,groups,drawing_photos,message_media}.py` (solo se resta in questo task) |
-| D | `out/TASK-555/` (D0); `db.py` (D1, ferma); `access.py`, `phone_zone_places.py`, `tests/test_access.py`, `tests/test_phone_zone_places.py` (D2); `__main__.py`, `tests/test_keep_alive.py` (nuovo) e i cinque test di `uvicorn.run` (D3) |
+| D | `out/TASK-555/` (D0); `db.py` (D1, ferma); `access.py`, `phone_zone_places.py`, `tests/test_access.py`, `tests/test_phone_zone_places.py` (D2); `__main__.py`, `tests/test_keep_alive.py` (nuovo) e i sette test di `uvicorn.run`: i cinque sopra più `test_main.py` e `test_accounts.py` (D3, sì del Coordinatore) |
 
 `STATUS.md`, `DECISIONS.md`, `INDEX.md`, `docs/API.md`, `docs/DATABASE.md`:
 solo nel lotto docs del Coordinatore. I test esatti di ogni parte vanno nella
@@ -256,15 +257,17 @@ lista mandata al Coordinatore prima del codice.
 
 ## Criteri di accettazione
 
-- [ ] Ogni parte ha test deterministici; CI verde; pytest in locale solo sui
+- [x] Ogni parte ha test deterministici; CI verde; pytest in locale solo sui
       file toccati, col limite duro.
-- [ ] Risposte identiche prima e dopo (B, C2, C3, D), provate da un test;
+- [x] Risposte identiche prima e dopo (B, C2, C3, D), provate da un test;
       C1 chiusa senza codice.
-- [ ] Nessun file dell'app, nessuna dipendenza nuova, nessun cambio del
+- [x] Nessun file dell'app, nessuna dipendenza nuova, nessun cambio del
       contratto (`shared-types` invariato).
-- [ ] Misure scritte qui (A dalle letture sul server, B dimensione dei tile,
-      D0) con i dati in `out/TASK-555/`.
-- [ ] Ogni passo sul server col sì dell'utente, script del Coordinatore.
+- [x] Misure scritte qui (A dalle letture sul server, D0, i 502 di D3) con i
+      dati in `out/TASK-555/`; la dimensione dei tile non è servita (la
+      cache tiene al massimo 8 tile qualunque sia la loro dimensione).
+- [ ] Ogni passo sul server col sì dell'utente, script del Coordinatore:
+      passo 41, ancora da fare.
 
 ## Esito
 
@@ -282,6 +285,18 @@ Parte 0 scritta il 2026-12-05.
 - **D2** (2026-12-05): PR #1987, i due middleware come ASGI puri; un test
   tiene il middleware di prima parola per parola e prova stesse risposte e
   stessi header su nove richieste. **D1** ferma; **D3** correzione dei 502 (sopra).
+- **D3** (2026-12-05): PR #2004, merge `897bf8ef`. Al momento del rebase su
+  `main` erano due i test in più che sostituivano `uvicorn.run` senza `**_`
+  (`test_main.py`, `test_accounts.py`): aggiunti col sì del Coordinatore,
+  9 file in tutto; una ricerca su `services/` non ne trova altri.
+- **Chiusura** (2026-12-05): tutte le parti con codice sono in `main`.
+  Restano, fuori da questo task:
+  - **passo 41** sul server (deploy di A–D3 e migrazione 0104): col sì
+    dell'utente, script del Coordinatore; dopo, il Coordinatore rilegge i
+    502 delle POST dal journal di Caddy a distanza di giorni;
+  - **C4** si decide con la parte 0 della TASK-556;
+  - **D1** si riapre solo con una misura sul server e la decisione
+    dell'utente (la tiene in lista il Coordinatore).
 - Letture JIT, dettagli: nessuna riga «JIT:» nei piani (costi stimati tra 9
   e 19, contro una soglia di 100 000); il 3,07 → 0,28 ms di Q2 è la prima
   esecuzione a freddo, non il JIT.

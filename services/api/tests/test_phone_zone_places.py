@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from route_engine.network import BBox, FileSource, OsmnxSource, area_around
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from shaperoute_api import __main__ as entry
 from shaperoute_api.app import create_app
@@ -21,6 +22,7 @@ from shaperoute_api.phone_zone_places import (
     PAUSE_FILE,
     PLACE_MARGIN_M,
     QUIET_S,
+    NoteRouteWork,
     PlaceBuilds,
     RouteWork,
     download_zone,
@@ -294,3 +296,15 @@ def test_the_api_sees_the_route_jobs_asked_and_followed(
     assert work.busy()
     clock.now += 1
     assert not work.busy()
+
+
+def test_the_route_work_is_watched_by_a_plain_asgi_middleware(
+    cache: Path, builds: PlaceBuilds
+) -> None:
+    # TASK-555 part D2: no @app.middleware("http") (a task group and a
+    # stream in memory for every request, the zones' files in pieces).
+    app = create_app(FileSource(LEVICO_GRAPH))
+    install_phone_zones(app, cache, places=builds, work=RouteWork())
+    kinds = [m.cls for m in app.user_middleware]
+    assert NoteRouteWork in kinds
+    assert BaseHTTPMiddleware not in kinds

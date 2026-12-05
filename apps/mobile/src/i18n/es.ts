@@ -4851,4 +4851,8 @@ export const ES: Table = {
   "Are you a yoga teacher? Write to us to hold your classes in MuW.":
     "¿Enseñas yoga? Escríbenos para dar tus clases en MuW.",
   "Delete class": "Eliminar clase",
+  // TASK-565 part F2: offline maps need an account for a new map
+  "Sign in to get this map": "Inicia sesión para obtener este mapa",
+  "To ask for a new map, sign in. Maps already ready download anyway.":
+    "Para pedir un mapa nuevo, inicia sesión. Los mapas ya listos se descargan igualmente.",
 };

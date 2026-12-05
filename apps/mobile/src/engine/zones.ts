@@ -6,6 +6,8 @@ import {
   type FileSystemDownloadResult,
 } from "expo-file-system/legacy";
 
+import { loadSession } from "../account/sessionStore";
+import { authHeaders } from "../api/accounts";
 import { apiKey as configuredKey, keyHeaders } from "../api/apiUrl";
 import { nearParams } from "../places/photon";
 import { type Network, tableOf } from "../sports";
@@ -351,6 +353,10 @@ export const downloadTelling: Download = (url, fileUri, options, onSize) => {
  * `kept`: the zone of a place the user keeps (TASK-334), out of the limit.
  * A zone once kept stays so when a download around the phone saves it
  * again; only the place, or «Delete», lets it go.
+ *
+ * The zone around the phone carries the session's token when there is one
+ * (TASK-565, ADR-0443): only for an account does the server prepare a zone
+ * it does not have yet. A zone ahead or of a kept place goes without it.
  */
 export async function downloadZone(
   baseUrl: string,
@@ -358,6 +364,7 @@ export async function downloadZone(
   [lat, lon]: LatLon,
   {
     apiKey = configuredKey(),
+    token,
     now = Date.now,
     download = downloadTelling,
     onSize,
@@ -366,6 +373,8 @@ export async function downloadZone(
     kept = false,
   }: {
     apiKey?: string | null;
+    /** The session's token; the one kept on the phone when not given. */
+    token?: string | null;
     now?: () => number;
     download?: Download;
     onSize?: (bytes: number) => void;
@@ -405,12 +414,19 @@ export async function downloadZone(
     const query = `${point}${prefetch ? "&prefetch=1" : ""}${
       marginM === undefined ? "" : `&margin_m=${marginM}`
     }`;
+    const around = !kept && !prefetch;
+    const session = around
+      ? token === undefined
+        ? loadSession()?.token
+        : token
+      : null;
     const answer = await download(
       `${baseUrl}/phone-zones/${network}?${query}`,
       partial.uri,
       {
         headers: {
           ...keyHeaders(apiKey),
+          ...(session ? authHeaders(session) : {}),
           ...(first?.etag ? { "If-None-Match": first.etag } : {}),
           ...(others.length > 0
             ? { [ZONE_TAGS_HEADER]: others.map((zone) => zone.etag).join(", ") }

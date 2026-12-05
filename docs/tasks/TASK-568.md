@@ -174,9 +174,25 @@ una PR sola, un solo rebuild.
 
 ### Ordine
 
-A e B in parallelo (file diversi). C dopo A se entrambe cambiano
-`engine.zip` nello stesso momento: chi arriva seconda fa merge di `main` e
-rifà lo zip.
+Condizioni del Coordinatore (fork 4), 2026-12-05:
+
+- **A dopo «565 A+B+D in main»**: TASK-565 A+B+D (`GpxRequestBody`, parte
+  dopo «#2026 in main») tocca anche `schemas.py` ed `engine.zip`; uno zip
+  alla volta. Vale per 3-1 e per 3-4, che stanno nella stessa PR.
+- **C dopo «568 A in main»** (553 M-c è già in `main`, def98dec): coda del
+  motore, uno zip alla volta, 565 A+B+D → 568 A → 568 C → 570. Prova delle
+  stesse rotte, con l'impronta calcolata sopra def98dec; riga
+  `SAME_ROUTES_AS` in `route_store.py` approvata da fork 4. La unisce
+  l'utente; sul server va con un passo del Coordinatore.
+- **B: via subito** (fork 4, 2026-12-05). A si può scrivere in locale, ma
+  push e PR solo dopo «565 A+B+D in main»; poi merge di `main` e rebuild
+  dello zip per ultimo.
+- Nessun file delle tre PR è tra quelli del server già presi oggi
+  (`messages.py`, `profile_photos.py`, `photo_limits.py`,
+  `drawing_photos.py`, `gear.py`, `drawings.py`, `photo_posts.py`,
+  `reads.py`, `app.py`, `phone_zone_*.py`).
+- Prossimi numeri liberi, se servissero: migrazione 0107, ADR-0444 (qui
+  non servono).
 
 ## Criteri di accettazione
 

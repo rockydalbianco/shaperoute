@@ -4313,6 +4313,63 @@ export const ES: Table = {
   "Delete recipe": "Eliminar receta",
   "Delete this recipe? It is removed from this phone, with its photos.":
     "¿Eliminar esta receta? Se quita de este teléfono, con sus fotos.",
+  // src/nutrition/userRecipes (TASK-564 part C1: publishing, «Community recipes», the page of a recipe; approved by the user on 2026-12-05)
+  "Community recipes": "Recetas de la comunidad",
+  "There's room for your recipe here.": "Aquí hay sitio para tu receta.",
+  "Share the dish you make best: a photo, the ingredients and the steps. We guide you one step at a time.":
+    "Comparte el plato que mejor te sale: una foto, los ingredientes y los pasos. Te guiamos paso a paso.",
+  "1 · Take a photo of the dish": "1 · Haz una foto del plato",
+  "2 · Choose the ingredients": "2 · Elige los ingredientes",
+  "3 · Write how to make it": "3 · Escribe cómo se hace",
+  "No recipes yet. Be the first to publish one.":
+    "Todavía no hay recetas. Publica tú la primera.",
+  "Recipe by {name}": "Receta de {name}",
+  "Written by a user, not checked by MuW.":
+    "Escrita por un usuario, no revisada por MuW.",
+  "Your recipe is on MuW.": "Tu receta está en MuW.",
+  "Before you publish": "Antes de publicar",
+  "Everyone who uses MuW will see your recipe, with your name.":
+    "Tu receta la verá cualquiera que use MuW, con tu nombre.",
+  "Publish only recipes and photos that are yours.":
+    "Publica solo recetas y fotos tuyas.",
+  "Nothing copied from websites or books.": "Nada copiado de webs o libros.",
+  "Nothing offensive.": "Nada ofensivo.",
+  "No health or diet promises.": "Nada de promesas de salud o de dieta.",
+  "MuW can hide a recipe that is reported.": "MuW puede ocultar una receta denunciada.",
+  "I agree": "Acepto",
+  "Log in to publish your recipe.": "Inicia sesión para publicar tu receta.",
+  "Publish this recipe? Everyone who uses MuW will see it, with your name.":
+    "¿Publicar esta receta? La verá cualquiera que use MuW, con tu nombre.",
+  "Foods you added yourself are published as written lines: for others they are not counted in the calories.":
+    "Los alimentos que has añadido tú se publican como líneas escritas: para los demás no cuentan en las calorías.",
+  "Publishing…": "Publicando…",
+  "This recipe can't be published: its name, a hand-typed ingredient or a step has words that can't be used. Change them and try again.":
+    "Esta receta no se puede publicar: en el nombre, en un ingrediente escrito a mano o en un paso hay palabras que no se pueden usar. Cámbialas y vuelve a intentarlo.",
+  "The recipe could not be published. Try again.":
+    "No se ha podido publicar la receta. Vuelve a intentarlo.",
+  "The recipe is on MuW, but a photo could not be sent. Try again.":
+    "La receta está en MuW, pero una foto no se ha podido enviar. Vuelve a intentarlo.",
+  "On MuW": "En MuW",
+  "Changed after publishing.": "Cambiada después de publicarla.",
+  "Update on MuW": "Actualizar en MuW",
+  "Remove from MuW": "Quitar de MuW",
+  "Remove this recipe from MuW? It stays on your phone. Copies that others saved stay on their phones.":
+    "¿Quitar esta receta de MuW? Se queda en tu teléfono. Las copias que otros han guardado se quedan en sus teléfonos.",
+  "Removed from MuW.": "Quitada de MuW.",
+  "Delete this recipe? It is removed from this phone, with its photos, and from MuW.":
+    "¿Eliminar esta receta? Se quita de este teléfono, con sus fotos, y de MuW.",
+  "Log in to see the community's recipes.":
+    "Inicia sesión para ver las recetas de la comunidad.",
+  "The recipes could not be loaded.": "No se han podido cargar las recetas.",
+  "All@@recipes": "Todas",
+  "No recipes in this category yet.": "Todavía no hay recetas en esta categoría.",
+  "Saved@@recipe": "Guardada",
+  "A saved copy stays on your phone, with the author's name, even if the recipe is removed from MuW.":
+    "La copia guardada se queda en tu teléfono, con el nombre del autor, aunque la receta se quite de MuW.",
+  "Saved recipes": "Recetas guardadas",
+  "Remove from saved": "Quitar de las guardadas",
+  "This recipe is no longer on MuW. This is the copy saved on your phone.":
+    "Esta receta ya no está en MuW. Esta es la copia guardada en tu teléfono.",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Añadir desde una foto",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Text } from "react-native";
 
 import type { MemoryDisk } from "../photo/memoryDisk";
 import { tableFood } from "../recipeMath";
@@ -127,4 +128,71 @@ test("a recipe deleted leaves the list and the phone, with its photos", async ()
   expect(screen.getByTestId("my-recipe-mine-2")).toBeOnTheScreen();
   expect(myRecipe("mine-1")).toBeNull();
   expect(recipePhotoUri(whole.photos[0])).toBeNull();
+});
+
+describe("what part C1 gives the list", () => {
+  test("left out, the list is the one of part B", async () => {
+    writeTwo();
+    await render(<MyRecipesList />);
+    expect(screen.getByTestId("my-recipes-write")).toBeOnTheScreen();
+    expect(screen.queryByText("On MuW")).toBeNull();
+  });
+
+  test("`under` stands under each row; `writeButton` off hides the button", async () => {
+    writeTwo();
+    await render(
+      <MyRecipesList
+        writeButton={false}
+        under={(recipe) => <Text testID={`said-${recipe.id}`}>{recipe.name}</Text>}
+      />,
+    );
+    expect(screen.queryByTestId("my-recipes-write")).toBeNull();
+    expect(screen.getByTestId("said-mine-1")).toHaveTextContent("Grandma's pasta");
+    expect(screen.getByTestId("my-recipe-mine-1")).toContainElement(
+      screen.getByTestId("said-mine-1"),
+    );
+    expect(screen.getByTestId("said-mine-2")).toBeOnTheScreen();
+  });
+
+  test("`deleteQuestion` gives the question for a recipe; null keeps the list's own", async () => {
+    writeTwo();
+    await render(
+      <MyRecipesList
+        deleteQuestion={(recipe) => (recipe.id === "mine-1" ? "Also from MuW?" : null)}
+      />,
+    );
+    await fireEvent.press(screen.getByTestId("my-recipe-mine-1-delete"));
+    expect(screen.getByTestId("my-recipe-mine-1-ask")).toHaveTextContent(
+      "Also from MuW?CancelDelete",
+    );
+    await fireEvent.press(screen.getByTestId("my-recipe-mine-1-keep"));
+    await fireEvent.press(screen.getByTestId("my-recipe-mine-2-delete"));
+    expect(screen.getByTestId("my-recipe-mine-2-ask")).toHaveTextContent(
+      "Delete this recipe? It is removed from this phone, with its photos.CancelDelete",
+    );
+  });
+
+  test("`beforeDelete` is done first: its words keep the recipe, null lets it go", async () => {
+    writeTwo();
+    const beforeDelete = jest
+      .fn<Promise<string | null>, [MyRecipe]>()
+      .mockResolvedValueOnce("Not now.")
+      .mockResolvedValueOnce(null);
+    await render(<MyRecipesList beforeDelete={beforeDelete} />);
+    await fireEvent.press(screen.getByTestId("my-recipe-mine-1-delete"));
+    await fireEvent.press(screen.getByTestId("my-recipe-mine-1-delete-yes"));
+    expect(
+      await screen.findByTestId("my-recipe-mine-1-delete-problem"),
+    ).toHaveTextContent("Not now.");
+    expect(beforeDelete.mock.calls[0][0].id).toBe("mine-1");
+    expect(myRecipe("mine-1")).not.toBeNull();
+    // Asked again, the words of before are gone.
+    await fireEvent.press(screen.getByTestId("my-recipe-mine-1-keep"));
+    await fireEvent.press(screen.getByTestId("my-recipe-mine-1-delete"));
+    expect(screen.queryByTestId("my-recipe-mine-1-delete-problem")).toBeNull();
+    await fireEvent.press(screen.getByTestId("my-recipe-mine-1-delete-yes"));
+    await act(async () => {});
+    expect(myRecipe("mine-1")).toBeNull();
+    expect(screen.queryByTestId("my-recipe-mine-1")).toBeNull();
+  });
 });

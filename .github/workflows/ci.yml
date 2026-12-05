@@ -7,6 +7,8 @@ name: CI
 # dell'AI (job "ai"), senza nessun modello vero.
 # La cache di pip ha per chiave il pyproject.toml del route-engine: finché
 # le dipendenze non cambiano, OSMnx e il resto non si riscaricano a ogni run.
+# Ogni pip install usa constraints.txt (TASK-577, ADR-0451): le versioni
+# esatte del server, anche nella chiave della cache.
 # Ogni job ha un tempo massimo, almeno il doppio del suo tempo normale
 # (TASK-248): senza, un test che non termina tiene il job sei ore. Dove si è
 # fermato lo dice `faulthandler_timeout` nei pyproject.toml.
@@ -53,6 +55,11 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('ci-{0}', github.ref) || inputs.sha && format('ci-release-{0}', inputs.sha) || 'ci-main' }}
   cancel-in-progress: true
 
+# Il token del workflow legge soltanto (TASK-577): nessun passo scrive nel
+# repository.
+permissions:
+  contents: read
+
 jobs:
   # Un rilancio (workflow_dispatch) prova solo un commit di main: `sha` deve
   # essere uno SHA intero raggiungibile da main, altrimenti nessun job parte.
@@ -62,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
@@ -89,7 +96,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           ref: ${{ inputs.sha }}
@@ -98,19 +105,21 @@ jobs:
         id: changes
         run: python3 tools/ci_changes.py
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.changes.outputs.engine == 'true'
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: services/route-engine/pyproject.toml
+          cache-dependency-path: |
+            constraints.txt
+            services/route-engine/pyproject.toml
 
       - name: Install
         if: steps.changes.outputs.engine == 'true'
         working-directory: services/route-engine
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -c ../../constraints.txt -e ".[dev]"
 
       - name: Lint
         if: steps.changes.outputs.engine == 'true'
@@ -166,7 +175,7 @@ jobs:
       fp_3: ${{ steps.split.outputs.fp_3 }}
       fp_4: ${{ steps.split.outputs.fp_4 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           ref: ${{ inputs.sha }}
@@ -175,12 +184,13 @@ jobs:
         id: changes
         run: python3 tools/ci_changes.py
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.changes.outputs.api == 'true'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: |
+            constraints.txt
             services/route-engine/pyproject.toml
             services/ai/pyproject.toml
             services/api/pyproject.toml
@@ -190,7 +200,7 @@ jobs:
         working-directory: services/api
         run: |
           python -m pip install --upgrade pip
-          pip install -e ../route-engine -e ../ai -e ".[dev]"
+          pip install -c ../../constraints.txt -e ../route-engine -e ../ai -e ".[dev]"
 
       # Lint e controllo delle parti una volta sola, nella prima.
       - name: Lint
@@ -303,7 +313,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
 
@@ -311,12 +321,13 @@ jobs:
         id: changes
         run: python3 tools/ci_changes.py
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.changes.outputs.routes == 'true'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: |
+            constraints.txt
             services/route-engine/pyproject.toml
             services/ai/pyproject.toml
             services/api/pyproject.toml
@@ -326,7 +337,7 @@ jobs:
         working-directory: services/api
         run: |
           python -m pip install --upgrade pip
-          pip install -e ../route-engine -e ../ai -e ".[dev]"
+          pip install -c ../../constraints.txt -e ../route-engine -e ../ai -e ".[dev]"
 
       # Il codice di main in una cartella sua, prima delle copie installate
       # (PYTHONPATH viene prima dei pacchetti editabili).
@@ -359,7 +370,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           ref: ${{ inputs.sha }}
@@ -368,19 +379,21 @@ jobs:
         id: changes
         run: python3 tools/ci_changes.py
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.changes.outputs.ai == 'true'
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: services/ai/pyproject.toml
+          cache-dependency-path: |
+            constraints.txt
+            services/ai/pyproject.toml
 
       - name: Install
         if: steps.changes.outputs.ai == 'true'
         working-directory: services/ai
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -c ../../constraints.txt -e ".[dev]"
 
       - name: Lint
         if: steps.changes.outputs.ai == 'true'
@@ -405,7 +418,7 @@ jobs:
     # on several PRs on 2026-12-02 (no test had failed).
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           ref: ${{ inputs.sha }}
@@ -414,7 +427,7 @@ jobs:
         id: changes
         run: python3 tools/ci_changes.py
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         id: node
         if: steps.changes.outputs.code == 'true'
         with:
@@ -429,7 +442,7 @@ jobs:
       - name: Restore node_modules
         id: node-modules
         if: steps.changes.outputs.code == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             node_modules
@@ -443,7 +456,7 @@ jobs:
 
       - name: Save node_modules
         if: steps.changes.outputs.code == 'true' && steps.node-modules.outputs.cache-hit != 'true' && github.event_name == 'push'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             node_modules
@@ -460,7 +473,7 @@ jobs:
       # on main's runs that restored it).
       - name: Restore lint caches
         if: steps.changes.outputs.code == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: apps/mobile/.expo/cache
           key: mobile-lint-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
@@ -485,7 +498,7 @@ jobs:
 
       - name: Save lint caches
         if: steps.changes.outputs.code == 'true' && github.event_name == 'push'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: apps/mobile/.expo/cache
           key: mobile-lint-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
@@ -499,7 +512,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           ref: ${{ inputs.sha }}
@@ -511,6 +524,14 @@ jobs:
       - name: Build
         if: steps.changes.outputs.docker == 'true'
         run: docker build -t shaperoute-api:ci .
+
+      # Ogni pacchetto dell'immagine alla versione di constraints.txt
+      # (TASK-577, ADR-0451): pip freeze dell'immagine, riga per riga.
+      - name: Exact versions
+        if: steps.changes.outputs.docker == 'true'
+        run: |
+          docker run --rm shaperoute-api:ci pip freeze | tee "$RUNNER_TEMP/freeze.txt"
+          python3 tools/freeze_check.py constraints.txt "$RUNNER_TEMP/freeze.txt"
 
       - name: Smoke test
         if: steps.changes.outputs.docker == 'true'
@@ -589,7 +610,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           ref: ${{ inputs.sha }}

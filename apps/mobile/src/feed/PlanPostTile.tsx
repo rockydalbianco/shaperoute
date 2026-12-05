@@ -21,6 +21,7 @@ import { t, tLater, tPlural } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { clockText } from "../units/duration";
 import { PlanPostDetail } from "./PlanPostDetail";
 
 /**
@@ -77,10 +78,6 @@ export function planSports(plan: GymPlanPosted): string {
     .join(" · ");
 }
 
-function clock(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
-}
-
 /** «Bench press 4 × 10 · 60 kg», «Plank 3 × 0:45»: an exercise of the plan
  * with its sets, what each aims at and its kg (the user's «Anche i kg»), in
  * lb for whoever reads in miles (TASK-539 C). */
@@ -90,7 +87,7 @@ export function planItemText(item: GymPlanItem, language: Language): string {
     item.reps !== undefined
       ? String(item.reps)
       : item.duration_s !== undefined
-        ? clock(item.duration_s)
+        ? clockText(item.duration_s, { hours: false })
         : item.distance_m !== undefined
           ? `${item.distance_m} m`
           : null;

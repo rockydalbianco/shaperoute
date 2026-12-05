@@ -1,5 +1,7 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
+import { METRES_PER_FOOT } from "../units/format";
+
 /**
  * The pilot's airspace file, read (TASK-479 part E, ADR-0388): OpenAir, the
  * plain text most flight instruments load. MuW never includes airspace
@@ -41,7 +43,6 @@ export type OpenAirResult = {
   unread: number;
 };
 
-export const METRES_PER_FOOT = 0.3048;
 const METRES_PER_NM = 1852;
 const EARTH_M = 6_371_008.8;
 /** An arc is drawn with a point every this many degrees. */

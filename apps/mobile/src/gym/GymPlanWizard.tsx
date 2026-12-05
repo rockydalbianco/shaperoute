@@ -46,7 +46,6 @@ import { MAX_NAME } from "./ExercisePicker";
 import { WEEK_DAYS } from "./planLimits";
 import {
   CYCLE_WEEKS,
-  itemInWeek,
   isoDate,
   programDays,
   programItemCount,
@@ -56,14 +55,12 @@ import {
 import {
   dayLetter,
   emptyProgram,
-  isGymDay,
   isRunDay,
   RUN_NAMES,
   GOALS,
   goalOf,
   type Naming,
   proposeProgram,
-  sessionLetter,
   withCycle,
   withDays,
 } from "./proposal";
@@ -87,6 +84,16 @@ import { outingTitle } from "./outingDay";
 import { OutingDayEditor } from "./OutingDayEditor";
 import { planReminderOn, setPlanReminder } from "./planReminder";
 import { planWeightStep } from "./planUnits";
+import {
+  exampleItems,
+  hasGym,
+  minutesOf,
+  nextMonday,
+  weekCaption,
+  weekHeight,
+  withAdaptOf,
+  withoutRunnerIfNoRuns,
+} from "./planWizardWeeks";
 import {
   MAX_TARGET_DAYS,
   sportDays,
@@ -193,138 +200,17 @@ const BODY_MODES: readonly { mode: GymPlanMode; title: string; line: string }[] 
   ...MODES.filter((one) => one.mode === "alternate" || one.mode === "same"),
 ];
 
-/** Whether a program has days of the gym: without, its weeks grow by reps
- * and seconds. */
-function hasGym(program: GymProgram): boolean {
-  return program.sessions.some(isGymDay);
-}
-
-/** The example of a plan without the gym's weeks: its first exercise of
- * reps and its first held one («Piegamenti e plank, per esempio»). */
-function exampleItems(program: GymProgram) {
-  const items = program.sessions.flatMap((one) => one.items);
-  return {
-    reps: items.find((item) => item.reps !== undefined && item.load_kg === undefined),
-    held: items.find((item) => item.kind === "timed" && item.duration_s !== undefined),
-  };
-}
-
 /** «Get back in shape»: the beginner's pace and long run at first. */
 const FIT_RUNNER: GymPlanRunner = {
   pace_10k_s: LEVELS[0].pace10kS,
   long_m: LEVELS[0].longM,
 };
 
-/** A plan whose run days were all taken away keeps no runner. */
-/** The plan's answers (TASK-488) kept through the guide, for the days it
- * still has: the guide's steps make the program again without them. */
-function withAdaptOf(
-  program: GymProgram,
-  was: GymProgram | null | undefined,
-): GymProgram {
-  const adapt = program.adapt ?? was?.adapt;
-  if (adapt === undefined) {
-    return program;
-  }
-  const days = programDays(program);
-  return {
-    ...program,
-    adapt: { off: adapt.off, days: adapt.days.filter((one) => days.includes(one.day)) },
-  };
-}
-
-function withoutRunnerIfNoRuns(program: GymProgram): GymProgram {
-  if (program.sessions.some((one) => one.run !== undefined)) {
-    return program;
-  }
-  const { runner: _runner, ...rest } = program;
-  return rest;
-}
-
-/** About how long a workout lasts: a set and its rest, two minutes or
- * the goal's rest. */
-function minutesOf(session: GymPlanSession, restS: number): number {
-  const sets = session.items.reduce((count, item) => count + item.sets, 0);
-  return Math.max(5, Math.round((sets * (40 + restS)) / 60 / 5) * 5);
-}
-
 /** «rest 90 s», «rest 3 min». */
 function restLabel(seconds: number): string {
   return seconds >= 120 && seconds % 60 === 0
     ? t("rest {n} min", { n: String(seconds / 60) })
     : t("rest {n} s", { n: String(seconds) });
-}
-
-/** The day after `date` that is a Monday; `date` itself when it is one. */
-function nextMonday(date: Date): Date {
-  const days = (8 - date.getDay()) % 7;
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
-}
-
-/** What a week of the cycle is, under its bar: «+2.5 kg» («+5.5 lb» with
- * miles), «Lighter»,
- * «11 reps», «A», «B». */
-function weekCaption(program: GymProgram, week: number): string {
-  if (program.custom.some((one) => one.week === week) && program.mode !== "alternate") {
-    return t("By hand");
-  }
-  switch (program.mode) {
-    case "load":
-      if (program.weeks >= 3 && week === program.weeks) {
-        return t("Lighter");
-      }
-      return week === 1
-        ? t("Base@@week")
-        : planWeightStep(program.step_kg * (week - 1));
-    case "reps": {
-      if (!hasGym(program)) {
-        if (program.weeks >= 3 && week === program.weeks) {
-          return t("Lighter");
-        }
-        const { reps, held } = exampleItems(program);
-        const values = [
-          reps === undefined
-            ? null
-            : String(itemInWeek(reps, "reps", program.weeks, 0, week, 0).reps),
-          held === undefined
-            ? null
-            : `${itemInWeek(held, "reps", program.weeks, 0, week, 0).duration_s} s`,
-        ].filter((one): one is string => one !== null);
-        return values.length > 0 ? values.join(" · ") : t("Base@@week");
-      }
-      const step = week - 1;
-      if (step % 3 === 0) {
-        const kg = Math.floor(step / 3) * program.step_kg;
-        return kg > 0 ? planWeightStep(kg) : t("Base@@week");
-      }
-      return step % 3 === 1 ? t("+1 rep") : t("+{n} reps", { n: String(step % 3) });
-    }
-    case "alternate":
-      return sessionLetter(week - 1);
-    case "same":
-      return t("Every week");
-  }
-}
-
-/** How high a week's bar is, from 0 to 1. */
-function weekHeight(program: GymProgram, week: number): number {
-  switch (program.mode) {
-    case "load":
-      if (program.weeks >= 3 && week === program.weeks) {
-        return 0.35;
-      }
-      return 0.5 + (0.5 * (week - 1)) / Math.max(1, program.weeks - 2);
-    case "reps":
-      if (!hasGym(program)) {
-        if (program.weeks >= 3 && week === program.weeks) {
-          return 0.35;
-        }
-        return 0.5 + (0.5 * (week - 1)) / Math.max(1, program.weeks - 2);
-      }
-      return 0.5 + 0.17 * ((week - 1) % 3) + 0.05 * Math.floor((week - 1) / 3);
-    default:
-      return 0.75;
-  }
 }
 
 /**

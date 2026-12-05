@@ -13,6 +13,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import type { AccountState } from "../account/useAccount";
 import { isConversation } from "../api/messages";
 import { ConversationList } from "./ConversationList";
+import { timeOfDay } from "../units/timeOfDay";
 import { ConversationScreen } from "./ConversationScreen";
 import { MessagesContext, type MessagesDoor } from "./messagesDoor";
 import { listWhen } from "./messageTime";
@@ -89,9 +90,7 @@ async function scrollUp() {
 }
 
 function clock(iso: string): string {
-  const when = new Date(iso);
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `${two(when.getHours())}:${two(when.getMinutes())}`;
+  return timeOfDay(Date.parse(iso));
 }
 
 test("the list says how many are new, and «9+» beyond nine", async () => {
@@ -144,7 +143,7 @@ test("each message says its time, and a title opens its day", async () => {
   );
   await showConversation(fetchFn);
   expect(screen.getByText("Today")).toBeOnTheScreen();
-  expect(screen.getAllByText("09:15").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("9:15 AM").length).toBeGreaterThan(0);
   const older = page.messages[page.messages.length - 1].created_at;
   expect(screen.getAllByText(clock(older)).length).toBeGreaterThan(0);
   expect(screen.getByText("Mon 26 Oct 2026")).toBeOnTheScreen();

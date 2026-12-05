@@ -8,6 +8,7 @@ import type {
 import { File, Paths } from "expo-file-system";
 
 import { tLater } from "../i18n";
+import { clockText } from "../units/duration";
 import { paceUnit, perUnitS } from "../units/runFormat";
 import { appUnits, type Units } from "../units/units";
 import { planDistance } from "./planUnits";
@@ -65,10 +66,9 @@ export function paceOf(run: GymPlanRun, runner: GymPlanRunner): number {
   }
 }
 
-/** «6:35»: seconds as minutes and seconds. */
+/** «6:35»: seconds as minutes and seconds, as a pace is written. */
 export function clock(seconds: number): string {
-  const whole = Math.round(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+  return clockText(seconds, { hours: false });
 }
 
 /**

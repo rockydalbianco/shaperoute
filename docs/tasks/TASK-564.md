@@ -840,13 +840,23 @@ passare ai task aperti»; sì dell'utente alla scansione alle 12:12Z.
      suo nome (contro TASK-507 / ADR-0406, «i dati del telefono restano di
      chi li ha fatti»).
 
-   Passata dal Coordinatore alla sessione della parte C1: va in `main`
-   prima dell'interruttore.
+   Passata dal Coordinatore alla sessione della parte C1, che l'ha
+   confermata su `main` (`61a02eb9`) e la corregge in una PR piccola,
+   **C1b** (salvataggio sicuro; lista dei file al Coordinatore): va in
+   `main` prima dell'interruttore.
 2. **Prima dell'accensione — l'app deve saper leggere un post di
    ricetta**: la PR piccola `fix/TASK-564-recipe-post-reader`
    (`m/api/drawings.ts`, trovata dalla D2; stato nella sezione della D2)
    in `main`.
-3. **Dopo, non ferma l'accensione — `GET /recipes` legge tutte le ricette
+3. **Prima dell'accensione — C1c: dimenticare le ricette di un account
+   cancellato** (aggiunta del Coordinatore, 2026-12-05). Quando un
+   account viene cancellato, o il suo numero passa a un altro,
+   `forgetPhoneDataOf` (`m/account/phoneOwners.ts`) toglie dal telefono
+   tutto quello che era suo; le ricette scritte e le copie salvate, con le
+   loro foto, oggi non sono nell'elenco. Viene dopo la C1b (che dà a ogni
+   account il suo file) e parte dopo «C2 e D2 in `main`»; sessione C1,
+   lista dei file al Coordinatore.
+4. **Dopo, non ferma l'accensione — `GET /recipes` legge tutte le ricette
    a ogni pagina** (`recipe_posts.py`, `community`, righe 468–528 su
    `main` `8f1765ff`; letto il 2026-12-05, **non misurato**: nessuna
    prova su un database).

@@ -916,7 +916,8 @@ passare ai task aperti»; sì dell'utente alla scansione alle 12:12Z.
 
    In locale: i test della cartella, di `storage` e di `account` e i 12
    controlli su tutto il codice dell'app verdi, `tsc`, ESLint e Prettier
-   puliti sui file toccati. **Resta**: l'unione di #2110.
+   puliti sui file toccati. **#2110 unita in `main` il 2026-12-05
+   (`bed23328`): condizione 3 a posto**, `USER_RECIPES_ON` ancora `false`.
 4. **Dopo, non ferma l'accensione — `GET /recipes` legge tutte le ricette
    a ogni pagina** (`recipe_posts.py`, `community`, righe 468–528 su
    `main` `8f1765ff`; letto il 2026-12-05, **non misurato**: nessuna

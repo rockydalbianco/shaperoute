@@ -296,12 +296,49 @@ Scelte dell'utente dentro la proposta (2026-12-05, «Sì, approvo»):
 4. **Senza ingredienti dell'elenco la scheda non mostra «Add to diary» e
    «Add to my plan»**: non c'è niente da scrivere.
 
+### Testi della parte C2 (il «+» del Feed, la scheda del post, il profilo), approvati dall'utente il 2026-12-05
+
+L'utente ha visto l'italiano e ha risposto «Sì, approvo». L'inglese è il
+testo dell'app; tedesco, spagnolo e francese sono scritti da MuW.
+
+| # | Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|---|
+| 1 | Voce del «+» del Feed; anche l'etichetta sopra il nome nella scheda del Feed e nella casella del profilo (come «Workout plan» e «Stretching routine») | Recipe | Ricetta | Rezept | Receta | Recette |
+| 2 | Riga sotto la voce del «+» | Share a recipe of yours, with photo and steps | Condividi una tua ricetta, con foto e passi | Teile ein eigenes Rezept, mit Foto und Schritten | Comparte una receta tuya, con foto y pasos | Partage une de tes recettes, avec photo et étapes |
+| 3 | Titolo dell'elenco, nel «+», delle ricette già scritte e non ancora su MuW | Choose a recipe | Scegli una ricetta | Rezept auswählen | Elige una receta | Choisis une recette |
+
+Non sono qui, perché già approvati o già nell'app: i nomi dei cinque
+gruppi (TASK-563), «{kcal} kcal per serving (est.)», «{count} servings»,
+«{minutes} min», «Write your recipe» (parte 0), «Draft», «Untitled recipe»
+e «You need at least one photo to publish the recipe.» (parte B); il foglio
+delle regole, la domanda e «Your recipe is on MuW.» sono della parte C1.
+
+Scelte dell'utente dentro la proposta (2026-12-05, «Sì, approvo»):
+
+1. **Il «+» › «Recipe»**: se sul telefono ci sono ricette scritte e non
+   ancora su MuW, si apre «Choose a recipe» con in cima «Write your
+   recipe»; una ricetta completa va alla pubblicazione (parte C1), una
+   bozza riapre la creazione guidata. Se non ce n'è nessuna si apre subito
+   la creazione guidata; salvata la ricetta, si passa alla pubblicazione.
+2. **La scheda nel Feed**: la foto di copertina larga quanto il post;
+   sotto «RECIPE», il nome, il gruppo e i numeri («420 kcal per serving
+   (est.) · 4 servings · 30 min»; senza ingredienti dell'elenco, niente
+   calorie). Un tocco apre la scheda intera della ricetta
+   (`UserRecipeSheet`, parte C1). Sotto: like e commenti. L'autore è la
+   riga in cima al post, come per gli altri post: «Recipe by {name}» e
+   «Written by a user, not checked by MuW.» non sono ripetuti nel Feed,
+   stanno sulla scheda che si apre.
+3. **«Share» sotto un post di ricetta non c'è** finché la ricetta non si
+   può mandare in chat (parte D, che lo riaccende).
+4. **Sul profilo**: la casella è la foto di copertina con «Recipe» e il
+   nome sopra; aperta, la pagina del post mostra la stessa scheda del Feed.
+
 ### Testi ancora da approvare (li propone chi scrive il codice, prima della parte)
 
-- Le etichette della creazione guidata (parte B) e i testi della parte C1
-  (foglio delle regole, pubblicazione, «Salva») sono nelle due tabelle qui
-  sopra: approvati.
-- La voce «Ricetta» del «+» del Feed e la scheda del post (parte C2).
+- Le etichette della creazione guidata (parte B), i testi della parte C1
+  (foglio delle regole, pubblicazione, «Salva») e quelli della parte C2
+  (la voce «Ricetta» del «+», la scheda del post) sono nelle tre tabelle
+  qui sopra: approvati.
 - La frase della privacy e quella dei termini (parte B0, sotto).
 
 ## Decisioni tecniche (proposta; diventano ADR-0442)
@@ -534,6 +571,53 @@ di una scheda all'utente prima di «pronta» (turno dal Coordinatore).
   routine) e `m/social/RecipeGridTile.tsx` (**nuovo**, sul modello di
   `PlanGridTile.tsx`)
 - `m/i18n/{it,fr,de,es}.ts` (a turno)
+
+**Stato della parte C2 (2026-12-05)**: sessione
+`local_f79f3fce-4a03-4633-b402-b754e273d039`. Testi e scelte approvati
+dall'utente (tabella sopra). Nessun codice e nessun ramo di codice: si
+parte quando il Coordinatore scrive che la PR della C1 è in `main`; i due
+file di `social/` solo dopo «#2019 in `main`» (TASK-466 EC). Poi ramo
+`feat/TASK-564-c2-recipe-feed`, worktree `.claude/worktrees/task-564-c2`.
+Foto dal simulatore della scheda del Feed e della voce del «+» all'utente
+prima di «pronta» (turno dal Coordinatore).
+
+Letto in `main` (`be6c5562`) e nel ramo della parte A:
+
+- `isPhotoPost` resta `source === "photos"`: un post di ricetta non è
+  preso per un post di sole foto, `feed/FeedRow.tsx` lo manda a
+  `FeedPost` e il ramo sta lì, accanto a `PLAN_SOURCE` e `ROUTINE_SOURCE`.
+  **`FeedRow.tsx` non si tocca.**
+- La voce del «+» usa il segno `assets/ui/icons/utensils.png`, già in
+  `main`: nessun file nuovo tra le immagini.
+- Dopo una pubblicazione dal «+» il Feed rilegge con `onActivityPosted`
+  di `AddToFeed`, che c'è già: `FeedScreen.tsx` non si tocca.
+- In `social/DrawingCard.tsx` la ricetta entra tra i post senza corsa
+  (`runless`, `posted`): niente numeri di una corsa, niente «Send to a
+  friend», niente «Draw it near me»; al posto della striscia di foto, la
+  stessa scheda del Feed.
+- Il conto a porzione, la guardia `isRecipePosted`, la scheda, il passo di
+  pubblicazione e l'elenco delle ricette già pubblicate si importano dalla
+  parte C1 (accordo tra le due sessioni del 2026-12-05, nomi definitivi
+  nella PR della C1); dalla parte B, senza toccarli, `RecipeWizard`,
+  `useMyRecipes`, `isDraft`, `groupName`, `USER_RECIPES_ON`.
+
+Test nuovi, oltre a quelli dei tre file nuovi:
+`m/feed/AddToFeedRecipe.test.tsx`, `m/feed/addToFeedEntriesRecipe.test.ts`,
+`m/feed/PostActionsRecipe.test.tsx`, `m/social/DrawingCardRecipe.test.tsx`,
+`m/social/DrawingsGridRecipe.test.tsx`.
+
+**Chiesto al Coordinatore (fork 4) il 2026-12-05, risposta attesa** — due
+file fuori dalla lista qui sopra:
+
+- `m/social/DrawingsGrid.tsx`: la casella della griglia del profilo è lì
+  (`DrawingCell`), non in `DrawingCard.tsx`; senza un ramo una ricetta
+  esce come una corsa vuota. Un import e un ramo che monta
+  `RecipeGridTile`. È nella #2019 aperta: solo dopo di lei.
+- `m/feed/PostActions.tsx`: una condizione accanto a `isPhotoPost` e
+  `isSleepPost`. Oggi «Share» esce su ogni post proprio che non è foto o
+  sonno (per una ricetta aprirebbe «Poster and video» di una corsa) e sui
+  post altrui offre «Send to a friend», che dà 404 fino alla parte D.
+  `PostShareSheet.tsx` non si tocca. **La parte D toglie la condizione.**
 
 ### D — La ricetta in chat (dopo TASK-562 B1 e B2)
 

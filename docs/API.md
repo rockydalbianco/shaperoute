@@ -1308,7 +1308,8 @@ pubblicata, un disegno senza corsa che porta la ricetta e le sue foto
 (TASK-564 parte A, ADR-0442, «Recipe posts», sotto): senza, ogni elenco la
 lascia fuori e `GET /drawings/{id}` è `404`. È un tipo a sé e non `photos`:
 ha delle foto, e l'app delle sole foto la mostrerebbe come un post di sole
-foto, senza la ricetta. L'app lo dirà con la parte C1; il server esce prima.
+foto, senza la ricetta. L'app lo dirà a interruttore acceso (parte E); il
+server esce prima.
 
 Nello stesso header un'app dice **`post`** quando sa mostrare un post
 allegato a un messaggio (TASK-455, ADR-0382, «Un post in un messaggio»,

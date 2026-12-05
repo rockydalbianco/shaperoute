@@ -275,7 +275,8 @@ disegni e Feed, due righe in `tests/test_drawings.py` e una in
 Deciso leggendo il codice (ADR-0442): l'autore può rimandare la ricetta
 cambiata; le regole sono `GET`/`PUT /me/recipe-rules` con una data; l'elenco
 è `GET /recipes?language=&group=&limit=&cursor=`. **Per le parti dopo**:
-C1 aggiunge `recipes` a `this_app` di `reads.json` (e toglie `recipes` da
+E (accensione, non C1: l'app dice `recipes` solo a interruttore acceso)
+aggiunge `recipes` a `this_app` di `reads.json` (e toglie `recipes` da
 `TODAY_APP` in `test_photo_posts.py`); D aggiunge la ricetta a
 `messages.SENDABLE_SQL`; prima di E va guardata l'email delle
 segnalazioni, che non mostra il testo della ricetta.

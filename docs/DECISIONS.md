@@ -11433,10 +11433,12 @@ cibi, e i numeri cambierebbero da telefono a telefono.
 
 **Conseguenze.**
 
-- Il server esce prima dell'app (un passo, col sì dell'utente). La parte
-  C1 aggiunge `recipes` a `this_app` di `fixtures/reads.json`: allora
-  `TODAY_APP` di `tests/test_photo_posts.py` deve togliere anche `recipes`,
-  e `test_the_app_of_today_reads_everything` torna a `EVERYTHING`.
+- Il server esce prima dell'app (un passo, col sì dell'utente). L'app dice
+  `recipes` solo a interruttore acceso, come `sleep`: è la parte E
+  (accensione, ok del Coordinatore del 2026-12-05) che aggiunge `recipes` a
+  `this_app` di `fixtures/reads.json`; allora `TODAY_APP` di
+  `tests/test_photo_posts.py` deve togliere anche `recipes`, e
+  `test_the_app_of_today_reads_everything` torna a `EVERYTHING`.
 - **In chat** una ricetta non si manda finché la parte D non la aggiunge a
   `messages.SENDABLE_SQL`; `_post_cards` filtra già con `drawings_sql`,
   quindi un'app senza `recipes` non la riceverà nemmeno lì.

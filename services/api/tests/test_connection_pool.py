@@ -83,8 +83,8 @@ def the_pool(database: Database) -> ConnectionPool[Any]:
 
 
 @pytest.fixture
-def migrated(database_url: str) -> Database:
-    database = Database(database_url)
+def migrated(migrated_database_url: str) -> Database:
+    database = Database(migrated_database_url)
     database.migrate()
     return database
 

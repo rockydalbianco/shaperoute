@@ -1,12 +1,12 @@
 import type { SportOuting } from "@shaperoute/shared-types";
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { dayLabel } from "../activities/activityText";
 import { t, tPlural } from "../i18n";
 import { durationText } from "../route/runTime";
-import { Tile } from "../screens/RunPanel";
-import { lastYearOf, outingHeading } from "../sportmode/outingText";
+import { lastYearOf } from "../sportmode/outingText";
 import { useSportOutings } from "../sportmode/useSportOutings";
 import { SportIcon } from "../sportSigns/SportIcon";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
@@ -24,17 +24,24 @@ import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { WaterMonthsCard, WaterOutingsCard } from "./WaterCharts";
+import { tileColour, TileSign, WaterLastOuting } from "./WaterLastOuting";
 import {
   type WaterBest,
   waterBestsOf,
   waterBestValue,
   waterDistanceLabel,
-  waterMonthLine,
-  waterMonthOf,
-  waterSpeedLabel,
-  waveLabel,
 } from "./waterOutings";
+import { waterSeasonOf } from "./waterSeason";
 import { countsWaves, type WaterSport } from "./waterSport";
+import { TileChooser, WaterTodayEditor } from "./WaterTodayEditor";
+import {
+  setWaterLayout,
+  shownCards,
+  type WaterCard,
+  type WaterTile,
+  useWaterLayout,
+} from "./waterTodayLayout";
 
 type Props = {
   activity: WaterSport;
@@ -48,13 +55,17 @@ type Props = {
 
 /**
  * «Today» of sailing, windsurf, kitesurf and surf (TASK-533 part C,
- * ADR-0428, the sketch the user approved on 2026-12-02): «Record your
- * outing», the last outing, this month and «Your best», from the outings of
- * the last year (GET /me/sport-outings). Speeds in knots under sail, on a
- * windsurf and with a kite, in km/h or mph on a surfboard; a boat's distance
- * in nautical miles. Signed out, the button alone; the cards wait for the
- * API and stay away without an outing. The wind here (part D) comes under
- * the button.
+ * ADR-0428; part C3 the user's «Sì, così» of 2026-12-05, «più info, più
+ * bella, stile Apple, più colorata, con grafici, personalizzabile come la
+ * sezione volo»): «Record your outing», then the cards in the runner's
+ * order: the season, the last outing with its track and coloured tiles,
+ * the hours in the water month by month, one number for each of the last
+ * outings, «Your best». «Customize» shows, hides and moves them; a long
+ * press on a tile chooses its number. From the outings of the last year
+ * (GET /me/sport-outings); speeds in knots under sail, on a windsurf and
+ * with a kite, in km/h or mph on a surfboard; a boat's distance in
+ * nautical miles. Signed out, the button alone; the cards wait for the API
+ * and stay away without an outing.
  */
 export function WaterToday({ activity, onRecord, today = new Date(), fetchFn }: Props) {
   const headerScroll = useHeaderScroll();
@@ -67,6 +78,67 @@ export function WaterToday({ activity, onRecord, today = new Date(), fetchFn }: 
   const { from, to } = lastYearOf(today);
   const data = useSportOutings(activity, from, to, fetchFn);
   const outings = data?.outings ?? null;
+  const layout = useWaterLayout(activity);
+  const [editing, setEditing] = useState(false);
+  const [choosing, setChoosing] = useState<number | null>(null);
+  const hasOutings = outings !== null && outings.length > 0;
+
+  function card(kind: WaterCard, list: SportOuting[]) {
+    switch (kind) {
+      case "season":
+        return (
+          <WaterSeasonCard
+            key={kind}
+            outings={list}
+            today={today}
+            sport={activity}
+            units={units}
+          />
+        );
+      case "last":
+        return (
+          <WaterLastOuting
+            key={kind}
+            outing={list[0]}
+            sport={activity}
+            units={units}
+            tiles={layout.tiles}
+            onChooseTile={setChoosing}
+            fetchFn={fetchFn}
+          />
+        );
+      case "months":
+        return (
+          <WaterMonthsCard
+            key={kind}
+            outings={list}
+            today={today}
+            colour={color.runDay}
+          />
+        );
+      case "perOuting":
+        return (
+          <WaterOutingsCard
+            key={kind}
+            outings={list}
+            sport={activity}
+            units={units}
+            colour={countsWaves(activity) ? color.food : color.muscle}
+          />
+        );
+      case "bests":
+        return (
+          <WaterBests
+            key={kind}
+            outings={list}
+            sport={activity}
+            units={units}
+            onOpen={(outing) => activities.open({ id: outing.id })}
+          />
+        );
+    }
+  }
+
   return (
     <ScrollView
       {...headerScroll}
@@ -74,9 +146,21 @@ export function WaterToday({ activity, onRecord, today = new Date(), fetchFn }: 
       contentContainerStyle={[styles.content, { paddingBottom: space.xxl + barRoom }]}
       testID="water-today"
     >
-      <Text style={styles.title} accessibilityRole="header">
-        {t("Today")}
-      </Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title} accessibilityRole="header">
+          {t("Today")}
+        </Text>
+        {hasOutings && (
+          <Tap
+            style={styles.customize}
+            onPress={() => setEditing(true)}
+            accessibilityRole="button"
+            testID="water-customize"
+          >
+            <Text style={styles.customizeText}>{t("Customize")}</Text>
+          </Tap>
+        )}
+      </View>
       <Tap
         style={styles.record}
         onPress={onRecord}
@@ -87,15 +171,21 @@ export function WaterToday({ activity, onRecord, today = new Date(), fetchFn }: 
         <SportIcon activity={activity} size={fontSize.heading} tint={color.onAccent} />
         <Text style={styles.recordText}>{t("Record your outing")}</Text>
       </Tap>
-      {outings !== null && outings.length > 0 && (
+      {hasOutings && shownCards(layout).map((kind) => card(kind, outings))}
+      {hasOutings && (
         <>
-          <LastWaterOuting outing={outings[0]} sport={activity} units={units} />
-          <WaterMonth outings={outings} today={today} sport={activity} units={units} />
-          <WaterBests
-            outings={outings}
-            sport={activity}
-            units={units}
-            onOpen={(outing) => activities.open({ id: outing.id })}
+          <WaterTodayEditor
+            visible={editing}
+            layout={layout}
+            year={today.getFullYear()}
+            onChange={setWaterLayout}
+            onClose={() => setEditing(false)}
+          />
+          <TileChooser
+            index={choosing}
+            layout={layout}
+            onChange={setWaterLayout}
+            onClose={() => setChoosing(null)}
           />
         </>
       )}
@@ -103,93 +193,63 @@ export function WaterToday({ activity, onRecord, today = new Date(), fetchFn }: 
   );
 }
 
-type LastProps = { outing: SportOuting; sport: WaterSport; units: Units };
-
-/**
- * «Last outing»: its day and name, then under sail, on a windsurf and with
- * a kite the top speed, the distance and the time, three abreast as in the
- * sketch; on a surfboard the waves and the longest one, then the top speed
- * and the time, two to a row (three cut the names, seen in part B2). A
- * number the API did not know is left out.
- */
-export function LastWaterOuting({ outing, sport, units }: LastProps) {
-  const top =
-    outing.top_speed_mps === null || outing.top_speed_mps === undefined ? null : (
-      <Tile
-        label={t("Top speed")}
-        value={waterSpeedLabel(sport, outing.top_speed_mps, units)}
-      />
-    );
-  const time = <Tile label={t("Time")} value={durationText(outing.duration_s)} />;
-  return (
-    <View style={styles.card} testID="water-last">
-      <Text style={styles.cardTitle} accessibilityRole="header">
-        {t("Last outing")}
-      </Text>
-      <Text style={styles.muted}>{outingHeading(outing)}</Text>
-      {countsWaves(sport) ? (
-        <>
-          {outing.waves !== null && outing.waves !== undefined && (
-            <View style={styles.tiles}>
-              <Tile label={t("Waves")} value={String(outing.waves)} />
-              {outing.longest_wave_m !== null &&
-                outing.longest_wave_m !== undefined && (
-                  <Tile
-                    label={t("Longest wave")}
-                    value={waveLabel(outing.longest_wave_m)}
-                  />
-                )}
-            </View>
-          )}
-          <View style={styles.tiles}>
-            {top}
-            {time}
-          </View>
-        </>
-      ) : (
-        <View style={styles.tiles}>
-          {top}
-          <Tile
-            label={t("Distance")}
-            value={waterDistanceLabel(sport, outing.distance_m, units)}
-          />
-          {time}
-        </View>
-      )}
-    </View>
-  );
-}
-
-type MonthProps = {
+type SeasonProps = {
   outings: readonly SportOuting[];
   today: Date;
   sport: WaterSport;
   units: Units;
 };
 
-/** «This month»: how many outings, then the distance and the time. */
-export function WaterMonth({ outings, today, sport, units }: MonthProps) {
-  const month = waterMonthOf(outings, today);
-  const count = tPlural(month.count, "{count} outing", "{count} outings");
-  const line = month.count === 0 ? null : waterMonthLine(sport, month, units);
+/** «Season 2026»: how many outings, the hours in the water and, on a
+ * surfboard, the waves caught; under sail the distance. */
+export function WaterSeasonCard({ outings, today, sport, units }: SeasonProps) {
+  const season = waterSeasonOf(outings, today);
+  const heading = t("Season {years}", { years: String(season.year) });
+  const count = tPlural(season.count, "{count} outing", "{count} outings");
+  const hours = durationText(season.duration_s);
+  const second = countsWaves(sport)
+    ? {
+        label: t("Waves caught"),
+        value: String(season.waves ?? 0),
+        face: color.dish.leaf,
+      }
+    : {
+        label: t("Distance"),
+        value: waterDistanceLabel(sport, season.distance_m, units),
+        face: color.dish.plum,
+      };
   return (
     <View
       style={styles.card}
-      testID="water-month"
+      testID="water-season"
       accessible
-      accessibilityLabel={[t("This month"), count, line].filter(Boolean).join(", ")}
+      accessibilityLabel={[
+        heading,
+        count,
+        `${t("Hours in the water")}: ${hours}`,
+        `${second.label}: ${second.value}`,
+      ].join(", ")}
     >
       <View style={styles.head}>
-        <Text style={styles.cardTitle}>{t("This month")}</Text>
-        <Text style={styles.muted} testID="water-month-count">
+        <Text style={styles.cardTitle}>{heading}</Text>
+        <Text style={styles.muted} testID="water-season-count">
           {count}
         </Text>
       </View>
-      {line !== null && (
-        <Text style={styles.big} testID="water-month-line">
-          {line}
-        </Text>
-      )}
+      <View style={styles.tiles}>
+        <View style={[styles.seasonTile, { backgroundColor: color.dish.sea }]}>
+          <Text style={styles.seasonLabel}>{t("Hours in the water")}</Text>
+          <Text style={styles.seasonValue} testID="water-season-hours">
+            {hours}
+          </Text>
+        </View>
+        <View style={[styles.seasonTile, { backgroundColor: second.face }]}>
+          <Text style={styles.seasonLabel}>{second.label}</Text>
+          <Text style={styles.seasonValue} testID="water-season-second">
+            {second.value}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -208,6 +268,14 @@ function bestName(kind: WaterBest["kind"]): string {
   }
 }
 
+/** The number a best is of, for its colour and its sign. */
+const BEST_TILE: Readonly<Record<WaterBest["kind"], WaterTile>> = {
+  topSpeed: "topSpeed",
+  longest: "time",
+  waves: "waves",
+  longestWave: "longestWave",
+};
+
 type BestsProps = {
   outings: readonly SportOuting[];
   sport: WaterSport;
@@ -215,8 +283,8 @@ type BestsProps = {
   onOpen: (outing: SportOuting) => void;
 };
 
-/** «Your best»: each best with its day, opening its outing, as the bests
- * of «Outings». */
+/** «Your best»: each best with its sign in its number's colour and its day,
+ * opening its outing, as the bests of «Outings». */
 export function WaterBests({ outings, sport, units, onOpen }: BestsProps) {
   const bests = waterBestsOf(outings, sport);
   if (bests.length === 0) {
@@ -231,6 +299,7 @@ export function WaterBests({ outings, sport, units, onOpen }: BestsProps) {
         const label = bestName(best.kind);
         const day = dayLabel(best.outing.started_at);
         const value = waterBestValue(best, sport, units);
+        const tile = BEST_TILE[best.kind];
         return (
           <View key={best.kind}>
             {i > 0 && <Hairline />}
@@ -241,6 +310,7 @@ export function WaterBests({ outings, sport, units, onOpen }: BestsProps) {
               accessibilityLabel={`${label}, ${day}, ${value}`}
               testID={`water-best-${best.kind}`}
             >
+              <TileSign tile={tile} tint={tileColour(tile)} size={fontSize.heading} />
               <View style={styles.rowText}>
                 <Text style={styles.rowLabel} numberOfLines={1}>
                   {label}
@@ -271,9 +341,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingTop: space.sm,
   },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.sm,
+  },
   title: {
     ...font.title,
     color: color.text,
+  },
+  customize: {
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: color.surfaceRaised,
+  },
+  customizeText: {
+    color: color.text,
+    fontSize: fontSize.small,
+    fontWeight: fontWeight.semibold,
   },
   // The only big control of the page, so in the brand's yellow, as «Record
   // your outing» of the other sports' «Today».
@@ -299,6 +387,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     ...font.cardTitle,
+    flexShrink: 1,
     color: color.text,
   },
   head: {
@@ -312,22 +401,33 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     color: color.textMuted,
   },
-  big: {
-    ...font.body,
-    fontWeight: fontWeight.semibold,
-    color: color.text,
-    fontVariant: ["tabular-nums"],
-  },
   tiles: {
     flexDirection: "row",
     gap: space.sm,
     marginTop: space.xs,
   },
+  // On a dish's tint the text keeps 4.5:1 in every tone (tokens.ts).
+  seasonTile: {
+    flex: 1,
+    gap: space.xs,
+    padding: space.md,
+    borderRadius: radius.md,
+  },
+  seasonLabel: {
+    ...font.small,
+    color: color.text,
+  },
+  seasonValue: {
+    fontSize: fontSize.heading,
+    fontWeight: fontWeight.bold,
+    color: color.text,
+    fontVariant: ["tabular-nums"],
+  },
   row: {
     minHeight: MIN_TAP_SIZE,
     flexDirection: "row",
     alignItems: "center",
-    gap: space.sm,
+    gap: space.md,
     paddingVertical: space.xs,
   },
   rowText: {

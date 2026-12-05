@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import type { VideoPageMessage } from "../share/videoPage";
 import type { VideoScene } from "../share/videoScene";
@@ -53,9 +53,16 @@ afterEach(() => {
 });
 
 describe("«Export video» on a stretching category's page", () => {
-  it("is at the top, next to «Close», with nothing hidden under the page yet", async () => {
+  it("is at the foot, small beside «Start», with nothing hidden under the page yet", async () => {
     await render(<CategoryPage categoryKey="neck" onClose={() => {}} />);
-    expect(screen.getByRole("button", { name: "Export video" })).toBeOnTheScreen();
+    // Beside «Start» (TASK-535 part B, U9), which stays the main button.
+    const foot = within(screen.getByTestId("stretch-category-foot"));
+    const video = foot.getByRole("button", { name: "Export video" });
+    const start = foot.getByTestId("stretch-category-start");
+    expect(start).toHaveStyle({ flex: 1, backgroundColor: color.accent });
+    expect(video).not.toHaveStyle({ flex: 1 });
+    expect(video).not.toHaveStyle({ backgroundColor: color.accent });
+    // Nothing but «Close» at the top any more.
     expect(screen.getByRole("button", { name: "Close" })).toBeOnTheScreen();
     expect(
       screen.queryByTestId("run-video", { includeHiddenElements: true }),

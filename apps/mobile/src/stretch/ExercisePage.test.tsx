@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Animated } from "react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
 import { color } from "../theme/tokens";
@@ -37,6 +38,8 @@ const press = (testID: string) =>
   act(async () => {
     fireEvent.press(screen.getByTestId(testID));
   });
+// It opens still (TASK-535 part B): ▶ starts it.
+const play = () => press("stretch-exercise-toggle");
 const clock = () => screen.getByTestId("stretch-exercise-clock").props.children;
 const lit = () =>
   screen.queryAllByTestId("stretch-ring-on", { includeHiddenElements: true });
@@ -82,10 +85,38 @@ describe("an exercise's page", () => {
     expect(screen.getByLabelText("Position: Chair")).toBeOnTheScreen();
   });
 
+  it("opens still, the time full, and starts on ▶", async () => {
+    await open(of("overheadReach", 24));
+    expect(screen.getByRole("button", { name: "Play" })).toBeOnTheScreen();
+    await wait(10);
+    expect(clock()).toBe("0:24");
+    expect(lit()).toHaveLength(48);
+    expect(screen.getByTestId("stretch-exercise-under")).toHaveTextContent(
+      "Breathe in",
+    );
+    await play();
+    expect(screen.getByRole("button", { name: "Pause" })).toBeOnTheScreen();
+    await wait(4);
+    expect(clock()).toBe("0:20");
+  });
+
+  it("shows the figure in its pose at once, with no rise from standing", async () => {
+    const timing = jest.spyOn(Animated, "timing");
+    try {
+      await open(of("hipFlexor", 30));
+      // Nothing moves to a pose until ▶: only the breath settling at rest.
+      const moves = timing.mock.calls.filter(([, config]) => config.toValue !== 0);
+      expect(moves).toHaveLength(0);
+    } finally {
+      timing.mockRestore();
+    }
+  });
+
   it("counts the seconds down, the ring going out with them", async () => {
     await open(of("overheadReach", 24));
     expect(clock()).toBe("0:24");
     expect(lit()).toHaveLength(48);
+    await play();
     await wait(12);
     expect(clock()).toBe("0:12");
     expect(lit()).toHaveLength(24);
@@ -101,6 +132,7 @@ describe("an exercise's page", () => {
 
   it("says when to breathe in and out, four seconds each", async () => {
     await open(of("overheadReach", 30));
+    await play();
     const under = () => screen.getByTestId("stretch-exercise-under");
     expect(under()).toHaveTextContent("Breathe in");
     await wait(BREATH_S);
@@ -111,6 +143,7 @@ describe("an exercise's page", () => {
 
   it("does one side and then the other, saying which", async () => {
     await open(of("hipFlexor", 10));
+    await play();
     const under = () => screen.getByTestId("stretch-exercise-under");
     expect(under()).toHaveTextContent("Right side · Breathe in");
     await wait(11);
@@ -132,6 +165,7 @@ describe("an exercise's page", () => {
 
   it("stops the time on «Pause» and goes on on «Play»", async () => {
     await open(of("overheadReach", 30));
+    await play();
     await wait(5);
     expect(clock()).toBe("0:25");
     expect(screen.getByRole("button", { name: "Pause" })).toBeOnTheScreen();

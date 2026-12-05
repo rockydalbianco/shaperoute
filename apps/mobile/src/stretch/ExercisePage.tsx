@@ -69,6 +69,9 @@ export function tryOf(exercise: Exercise): Exercise {
  * keeps no session. At the end of its time it begins again, on the other
  * side when it has two.
  *
+ * It opens still, the figure in its pose and the time full (TASK-535 part
+ * B, U9): ▶ starts it. The figure stays still with «Reduce Motion» on.
+ *
  * A yoga pose has its Sanskrit name on a small line under the name
  * (TASK-531 part A, ADR-0426): the same in every language, and only where
  * there is one.
@@ -76,7 +79,7 @@ export function tryOf(exercise: Exercise): Exercise {
 export function ExercisePage({ exercise, tint, onClose }: Props) {
   // The seconds left of this side, and which side it is.
   const [{ left, side }, setClock] = useState({ left: exercise.seconds, side: 0 });
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [trying, setTrying] = useState(false);
   useEffect(() => {
     if (!playing || trying) {
@@ -147,6 +150,8 @@ export function ExercisePage({ exercise, tint, onClose }: Props) {
                 height={FIGURE}
                 breathing={playing}
                 mirrored={side === 1}
+                // In its pose at once, with no rise from standing (TASK-535 B).
+                still
               />
             </DotRing>
           </View>

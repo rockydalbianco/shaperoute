@@ -20,11 +20,12 @@ import os
 import threading
 import time
 from collections import deque
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from shaperoute_api.schemas import ErrorBody, ErrorCode
 
@@ -158,18 +159,40 @@ def protect(
     environment's."""
     rules = access if access is not None else Access.from_env()
     limiter = RateLimiter(rules.posts_per_minute, clock=clock)
+    app.add_middleware(CheckAccess, rules=rules, limiter=limiter)
 
-    @app.middleware("http")
-    async def check_access(
-        request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
+
+class CheckAccess:
+    """The check of `protect`, as a plain ASGI middleware (TASK-555 part D2):
+    the request goes on as it came, the answer comes back as the app sends
+    it. As `@app.middleware("http")` it cost about 0.2 ms a request (a task
+    group and a stream in memory each), and sent big files in pieces."""
+
+    def __init__(self, app: ASGIApp, rules: Access, limiter: RateLimiter) -> None:
+        self.app = app
+        self.rules = rules
+        self.limiter = limiter
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request = Request(scope)
+        refused = self.refused(request)
+        if refused is not None:
+            await refused(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
+
+    def refused(self, request: Request) -> JSONResponse | None:
+        """The answer that stops `request`; None when it goes on."""
         if request.url.path in OPEN_PATHS:
-            return await call_next(request)
-        if not rules.allows(request.headers.get(KEY_HEADER)):
+            return None
+        if not self.rules.allows(request.headers.get(KEY_HEADER)):
             return refuse(401, "unauthorized", WRONG_KEY)
         if request.method in LIMITED_METHODS:
             client = request.client.host if request.client else "unknown"
-            wait = limiter.wait_s(client)
+            wait = self.limiter.wait_s(client)
             if wait > 0:
                 return refuse(
                     429,
@@ -177,4 +200,4 @@ def protect(
                     TOO_MANY,
                     **{"Retry-After": str(math.ceil(wait))},
                 )
-        return await call_next(request)
+        return None

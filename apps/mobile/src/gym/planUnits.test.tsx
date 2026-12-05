@@ -1,10 +1,12 @@
 import plans from "@shaperoute/shared-types/fixtures/gym-plans.json";
-import type { GymPlan, GymProgram } from "@shaperoute/shared-types";
-import { act, render, screen } from "@testing-library/react-native";
+import type { GymPlan, GymPlanRunner, GymProgram } from "@shaperoute/shared-types";
+import { useState } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
 import { saveUnitsChoice } from "../units/units";
 import { itemValues, nextWorkout, NextWorkout } from "./NextWorkout";
+import { RunnerPaces, RunnerQuestions } from "./RunnerStep";
 import {
   planDistance,
   planWeight,
@@ -59,6 +61,14 @@ test("the stepper moves by metres, or by round miles", () => {
   // From a round step, a whole step: 6.5 mi → 7 mi.
   const half = steppedPlanDistance(10_000, 1000, 1, "mi");
   expect(planDistance(steppedPlanDistance(half, 1000, 1, "mi"), "mi")).toBe("7 mi");
+  // From the miles shown (TASK-560 A): 12 km reads 7.5 mi, «+» is 8 mi.
+  expect(planDistance(12_000, "mi")).toBe("7.5 mi");
+  expect(planDistance(steppedPlanDistance(12_000, 1000, 1, "mi"), "mi")).toBe("8 mi");
+  expect(planDistance(steppedPlanDistance(12_000, 1000, -1, "mi"), "mi")).toBe("7 mi");
+  // A run day's half kilometre is half a mile: 3.4 mi, then 3.5 and 4.
+  const run = steppedPlanDistance(5500, 500, 1, "mi");
+  expect(planDistance(run, "mi")).toBe("3.5 mi");
+  expect(planDistance(steppedPlanDistance(run, 500, 1, "mi"), "mi")).toBe("4 mi");
   // A bike's 2 km steps are whole miles.
   expect(planDistance(steppedPlanDistance(60_000, 2000, 1, "mi"), "mi")).toBe("38 mi");
 });
@@ -78,4 +88,59 @@ test("the next workout of a plan in lb with miles", async () => {
     <NextWorkout program={PROGRAM} coming={next} now={SATURDAY} language="en" />,
   );
   expect(screen.getByText("4 × 10 · 137.8 lb")).toBeOnTheScreen();
+});
+
+/** The runner's questions, keeping what they are given. */
+function Runner({ onRunner }: { onRunner: (runner: GymPlanRunner) => void }) {
+  const [runner, setRunner] = useState<GymPlanRunner>({
+    pace_10k_s: 330,
+    long_m: 12_000,
+  });
+  return (
+    <RunnerQuestions
+      runner={runner}
+      onChange={(next) => {
+        setRunner(next);
+        onRunner(next);
+      }}
+    />
+  );
+}
+
+test("the long run of today in miles, by half a mile (TASK-560 A)", async () => {
+  saveUnitsChoice("mi");
+  const onRunner = jest.fn();
+  await render(<Runner onRunner={onRunner} />);
+  expect(screen.getByTestId("runner-long")).toHaveTextContent("7.5");
+  expect(screen.getByTestId("runner-unit-km")).toHaveTextContent("mi");
+  await fireEvent.press(screen.getByTestId("runner-long-more"));
+  expect(screen.getByTestId("runner-long")).toHaveTextContent("8");
+  // The plan keeps metres: 8 mi.
+  expect(onRunner).toHaveBeenLastCalledWith({ pace_10k_s: 330, long_m: 12_875 });
+  await fireEvent.press(screen.getByTestId("runner-long-less"));
+  await fireEvent.press(screen.getByTestId("runner-long-less"));
+  expect(screen.getByTestId("runner-long")).toHaveTextContent("7");
+});
+
+test("the long run of today in km, by a km as before (TASK-560 A)", async () => {
+  saveUnitsChoice("km");
+  const onRunner = jest.fn();
+  await render(<Runner onRunner={onRunner} />);
+  expect(screen.getByTestId("runner-long")).toHaveTextContent("12");
+  await fireEvent.press(screen.getByTestId("runner-long-more"));
+  expect(onRunner).toHaveBeenLastCalledWith({ pace_10k_s: 330, long_m: 13_000 });
+});
+
+test("«Your paces» writes each run in mi with miles (TASK-560 A)", async () => {
+  saveUnitsChoice("mi");
+  const LIFT_AND_RUN = (plans.plans as GymPlan[])[3].program as GymProgram;
+  await render(
+    <RunnerPaces
+      runner={{ pace_10k_s: 330, long_m: 12_000 }}
+      sessions={LIFT_AND_RUN.sessions}
+    />,
+  );
+  // The easy run is half the long one: 6 km, 3.7 mi; the long 7.5 mi.
+  expect(screen.getByText("3.7 mi")).toBeOnTheScreen();
+  expect(screen.getByText("7.5 mi")).toBeOnTheScreen();
 });

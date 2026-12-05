@@ -669,7 +669,30 @@ battito (`apps/mobile/src/about/content/*.ts`, poi
   the match on our server as its estimated distance and shows in its post.
   Without the permission, the match has only its time.» Consent: «reading
   your heart rate and distance from Apple Health».
-- de, es, fr: da approvare.
+- de, es, fr approvate dall'utente il 2026-12-05 («Sì, approvo»), con il
+  nome dell'interruttore «Al chiuso»: de «In der Halle», es «Bajo techo»,
+  fr «En salle». Testi:
+  - de: «Während eines Spiels in der Halle (Fußball oder Futsal mit «In der
+    Halle» eingeschaltet) liest MuW am Ende aus Apple Health die Geh- und
+    Laufdistanz, die dein Telefon oder deine Uhr in dieser Zeit
+    aufgezeichnet hat, nur die Summe. Sie bleibt mit dem Spiel auf unserem
+    Server als geschätzte Distanz und ist in seinem Beitrag zu sehen. Ohne
+    die Erlaubnis hat das Spiel nur seine Zeit.» Einwilligung: «das Lesen
+    deiner Herzfrequenz und Distanz aus Apple Health».
+  - es: «Durante un partido bajo techo (fútbol o fútbol sala con «Bajo
+    techo» activado), al final MuW lee de Apple Salud la distancia andando
+    y corriendo que tu teléfono o tu reloj registraron en ese tiempo, solo
+    el total. Se guarda con el partido en nuestro servidor como distancia
+    estimada y se ve en su publicación. Sin el permiso, el partido solo
+    tiene su tiempo.» Consentimiento: «la lectura de tu frecuencia cardiaca
+    y tu distancia desde Apple Salud».
+  - fr: «Pendant un match en salle (football ou futsal avec «En salle»
+    activé), à la fin MuW lit dans Apple Santé la distance de marche et de
+    course que ton téléphone ou ta montre ont enregistrée pendant ce temps,
+    seulement le total. Elle reste avec le match sur notre serveur comme
+    distance estimée et se voit dans sa publication. Sans l'autorisation,
+    le match n'a que son temps.» Consentement : «la lecture de ta fréquence
+    cardiaque et de ta distance depuis Apple Santé».
 
 **Per il prossimo taglio nativo**:
 - il testo `NSHealthShareUsageDescription` con la distanza;

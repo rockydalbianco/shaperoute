@@ -23,12 +23,17 @@ import {
 
 const BENCH: GymPlanItem = {
   exercise: "bench_press",
-  kind: "reps",
+  kind: "load",
   sets: 4,
   reps: 10,
   load_kg: 40,
 };
-const PUSH_UP: GymPlanItem = { exercise: "push_up", kind: "reps", sets: 3, reps: 12 };
+const PUSH_UP: GymPlanItem = {
+  exercise: "push_up",
+  kind: "bodyweight",
+  sets: 3,
+  reps: 12,
+};
 const PLANK: GymPlanItem = {
   exercise: "plank",
   kind: "timed",

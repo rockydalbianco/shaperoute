@@ -430,9 +430,11 @@ parte, numero di migrazione da lui):
   riquadro, senza numeri: la scelta del Coordinatore, perché un disegno
   vuoto non esca con un OTA. Traduzioni di EB2 approvate dall'utente il
   2026-12-05 («Sì, approvo»).
-- **Resta**: la frase della **privacy** di E (approvata nella parte 0,
-  non ancora in `about/content` né in `site/privacy`): va in produzione
-  prima o con l'OTA che porta EB2; **EC** (il post aperto da profilo con
+- **Privacy di E**: PR #1999 (frase in `about/content` e `site/privacy`,
+  data 5 dicembre 2026); inglese approvato nella parte 0, traduzioni
+  approvate dall'utente il 2026-12-05 («Sì, approvo»). Va in produzione
+  prima o con l'OTA che porta EB2.
+- **Resta**: **EC** (il post aperto da profilo con
   una cella sua, campanella, link e chat); le prove sul telefono dopo
   l'OTA.
 

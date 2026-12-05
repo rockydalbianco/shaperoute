@@ -153,8 +153,10 @@ export function IndoorMatchEnd({
               unit="bpm"
               veil={colour}
             />
+            {/* «Max» beside «Avg heart rate»: the long name is cut in the
+                tile («Frequenza cardiaca massima»). */}
             <Tile
-              label={t("Max heart rate")}
+              label={t("Max")}
               value={String(beats.maxBpm)}
               unit="bpm"
               veil={colour}

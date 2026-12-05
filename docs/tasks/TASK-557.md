@@ -117,14 +117,23 @@ file oggi (verificato il 2026-12-04 su `main` bec8d9aa e sulle PR aperte).
   `scripts/copy-maplibre.mjs`, SHA controllato) tiene la libreria come
   testo; i costruttori di pagina scrivono due segni, e `withMapLibre` ci
   mette la libreria quando la pagina va alla WebView. Nessun asset, nessuna
-  modifica di Metro: solo JS, quindi **un OTA** (vedi ADR-0439). Prima della
-  PR si misura al simulatore il costo della pagina da 1,1 MB.
-- three.js di `share/videoPage.ts` resta su unpkg: parte a sé, dopo.
+  modifica di Metro: solo JS, quindi **un OTA** (vedi ADR-0439). Il bundle
+  cresce di circa 1,1 MB, una volta.
+- Anche la pagina del video della corsa (`share/videoPage.ts`) prende
+  MapLibre da dentro l'app; solo three.js (gli animali 3D) resta su unpkg.
+- Misura al simulatore (2026-12-05, Expo Go, aperture a freddo con la mappa
+  per prima, mediane): dal disegno della mappa a MapLibre pronta 1519 ms su
+  main, 1069 ms con la F (circa 450 ms prima); senza rete verso unpkg la
+  mappa di main non arriva mai (0 su 3), con la F non dipende dalla rete.
+  Costo: il blocco JS al disegno della mappa passa da circa 63 a circa
+  100 ms. Dati in `out/TASK-557/runs/` e `summary.txt` del checkout
+  principale.
 - La riga della privacy su unpkg («serve la libreria della mappa») cambia in
   un commit a parte, al turno della privacy dato dal Coordinatore, nello
   stesso OTA della F; il testo nuovo è una scelta dell'utente (domanda fatta
-  il 2026-12-05, proposta: «unpkg serve la libreria degli animali 3D del
-  video, quando ne crei uno.»).
+  il 2026-12-05; l'utente ha scelto «unpkg serve la libreria degli animali
+  3D del video, quando ne crei uno.», con le traduzioni nelle altre quattro
+  lingue).
 
 ## File toccati
 
@@ -221,15 +230,17 @@ Sul Mac solo i test jest dei file toccati più `tsc` (`CI=true`,
   modulo JS: niente asset né Metro, test dei componenti invariati.
 - 2026-12-05: A2 #1991 (3acbf12e) ed E #1993 (b6d776b5) unite: A–E tutte
   in main.
+- 2026-12-05: misura della F al simulatore (turno dal Coordinatore,
+  14:07–14:23); F come PR #2014 (e15be024, su main db355053). Privacy in un
+  commit locale (370f2e4c) sopra la F.
 
 ## Cosa resta
 
-- Merge di C, D, A2, E (armate).
-- F: codice pronto in locale sul ramo `feat/TASK-557-f-maplibre-asset`;
-  manca la misura al simulatore (turno dal Coordinatore), poi la PR. La riga
-  della privacy, col testo scelto dall'utente il 2026-12-05, è su un ramo
-  locale a parte (`feat/TASK-557-f-privacy`): si pusha dopo «privacy: tocca
-  a te».
+- F: merge della #2014 dal Coordinatore.
+- Privacy: il commit locale `feat/TASK-557-f-privacy` (370f2e4c) si pusha
+  come PR a parte dopo «privacy: tocca a te». Se il giorno è cambiato,
+  aggiornare `PRIVACY_UPDATED` e rigenerare `site/privacy` con
+  `node site/tools/make_privacy.mjs`.
 - Dopo il merge: OTA dal Coordinatore (la B è nell'OTA 35) e uno sguardo sul
   telefono (Feed che scorre, «Giorni» con foto, uscita in acqua, mappa senza
   rete verso unpkg).

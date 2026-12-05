@@ -210,12 +210,97 @@ foto. «Write your recipe» (tabella della parte 0) entra nelle tabelle con
 la parte B, che lo usa in «Le mie ricette». «First courses», «Main
 courses», «Desserts» sono della TASK-563 e non sono nel blocco «TASK-564».
 
+### Testi della parte C1 (pubblicare, la sezione, la scheda), approvati dall'utente il 2026-12-05
+
+Mostrati in italiano con le quattro scelte sotto; risposta «Sì, approvo».
+L'inglese è il testo dell'app; tedesco, spagnolo e francese sono scritti
+da MuW. «All (per le ricette)» e «Saved (per una ricetta)» sono chiavi con
+il contesto (`All@@recipes`, `Saved@@recipe`): in italiano «Tutte» e
+«Salvata», non «Tutti» e «Salvato».
+
+**Il foglio delle regole (una volta per account, alla prima pubblicazione)**
+
+| # | Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|---|
+| 1 | Titolo | Before you publish | Prima di pubblicare | Bevor du veröffentlichst | Antes de publicar | Avant de publier |
+| 2 | Sotto il titolo | Everyone who uses MuW will see your recipe, with your name. | La tua ricetta la vedrà chiunque usi MuW, con il tuo nome. | Alle, die MuW nutzen, sehen dein Rezept, mit deinem Namen. | Tu receta la verá cualquiera que use MuW, con tu nombre. | Tous ceux qui utilisent MuW verront ta recette, avec ton nom. |
+| 3 | Regola 1 | Publish only recipes and photos that are yours. | Pubblica solo ricette e foto tue. | Veröffentliche nur eigene Rezepte und Fotos. | Publica solo recetas y fotos tuyas. | Ne publie que des recettes et des photos à toi. |
+| 4 | Regola 2 | Nothing copied from websites or books. | Niente copiato da siti o libri. | Nichts, was von Webseiten oder aus Büchern kopiert ist. | Nada copiado de webs o libros. | Rien de copié de sites ou de livres. |
+| 5 | Regola 3 | Nothing offensive. | Niente offese. | Nichts Beleidigendes. | Nada ofensivo. | Rien d'offensant. |
+| 6 | Regola 4 | No health or diet promises. | Niente promesse di salute o di dieta. | Keine Gesundheits- oder Diätversprechen. | Nada de promesas de salud o de dieta. | Pas de promesses de santé ou de régime. |
+| 7 | Sotto le regole | MuW can hide a recipe that is reported. | MuW può nascondere una ricetta segnalata. | MuW kann ein gemeldetes Rezept ausblenden. | MuW puede ocultar una receta denunciada. | MuW peut masquer une recette signalée. |
+| 8 | Tasto | I agree | Accetto | Einverstanden | Acepto | J'accepte |
+
+**Pubblicare (in «My recipes», sulla riga di una ricetta completa)**
+
+| # | Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|---|
+| 9 | Senza account | Log in to publish your recipe. | Accedi per pubblicare la tua ricetta. | Melde dich an, um dein Rezept zu veröffentlichen. | Inicia sesión para publicar tu receta. | Connecte-toi pour publier ta recette. |
+| 10 | Domanda prima di pubblicare (dalla seconda volta: la prima c'è il foglio) | Publish this recipe? Everyone who uses MuW will see it, with your name. | Pubblicare questa ricetta? La vedrà chiunque usi MuW, con il tuo nome. | Dieses Rezept veröffentlichen? Alle, die MuW nutzen, sehen es, mit deinem Namen. | ¿Publicar esta receta? La verá cualquiera que use MuW, con tu nombre. | Publier cette recette ? Tous ceux qui utilisent MuW la verront, avec ton nom. |
+| 11 | Nella domanda, solo se la ricetta ha cibi aggiunti dall'utente | Foods you added yourself are published as written lines: for others they are not counted in the calories. | I cibi che hai aggiunto tu vengono pubblicati come righe scritte: per gli altri non contano nelle calorie. | Selbst hinzugefügte Lebensmittel werden als geschriebene Zeilen veröffentlicht: Bei den anderen zählen sie nicht zu den Kalorien. | Los alimentos que has añadido tú se publican como líneas escritas: para los demás no cuentan en las calorías. | Les aliments que tu as ajoutés toi-même sont publiés comme des lignes écrites : pour les autres, ils ne comptent pas dans les calories. |
+| 12 | Mentre parte | Publishing… | Pubblico… | Wird veröffentlicht… | Publicando… | Publication… |
+| 13 | Il filtro delle parole rifiuta | This recipe can't be published: its name, a hand-typed ingredient or a step has words that can't be used. Change them and try again. | Questa ricetta non si può pubblicare: nel nome, in un ingrediente scritto a mano o in un passo ci sono parole che non si possono usare. Cambiale e riprova. | Dieses Rezept kann nicht veröffentlicht werden: Im Namen, in einer von Hand geschriebenen Zutat oder in einem Schritt stehen Wörter, die nicht verwendet werden können. Ändere sie und versuche es noch einmal. | Esta receta no se puede publicar: en el nombre, en un ingrediente escrito a mano o en un paso hay palabras que no se pueden usar. Cámbialas y vuelve a intentarlo. | Cette recette ne peut pas être publiée : son nom, un ingrédient écrit à la main ou une étape contient des mots qui ne peuvent pas être utilisés. Change-les et réessaie. |
+| 14 | Non è partita (altro motivo) | The recipe could not be published. Try again. | Non è stato possibile pubblicare la ricetta. Riprova. | Das Rezept konnte nicht veröffentlicht werden. Versuche es noch einmal. | No se ha podido publicar la receta. Vuelve a intentarlo. | La recette n'a pas pu être publiée. Réessaie. |
+| 15 | Pubblicata, ma una foto dopo la copertina non è partita | The recipe is on MuW, but a photo could not be sent. Try again. | La ricetta è su MuW, ma una foto non è partita. Riprova. | Das Rezept ist auf MuW, aber ein Foto konnte nicht gesendet werden. Versuche es noch einmal. | La receta está en MuW, pero una foto no se ha podido enviar. Vuelve a intentarlo. | La recette est sur MuW, mais une photo n'a pas pu être envoyée. Réessaie. |
+| 16 | Stato sulla riga | On MuW | Su MuW | Auf MuW | En MuW | Sur MuW |
+| 17 | La ricetta è stata cambiata sul telefono dopo | Changed after publishing. | Cambiata dopo la pubblicazione. | Nach dem Veröffentlichen geändert. | Cambiada después de publicarla. | Modifiée après la publication. |
+| 18 | Tasto accanto al 17 | Update on MuW | Aggiorna su MuW | Auf MuW aktualisieren | Actualizar en MuW | Mettre à jour sur MuW |
+| 19 | Tasto | Remove from MuW | Togli da MuW | Von MuW entfernen | Quitar de MuW | Retirer de MuW |
+| 20 | Domanda del 19 | Remove this recipe from MuW? It stays on your phone. Copies that others saved stay on their phones. | Togliere questa ricetta da MuW? Resta sul tuo telefono. Le copie salvate dagli altri restano sui loro telefoni. | Dieses Rezept von MuW entfernen? Es bleibt auf deinem Handy. Kopien, die andere gespeichert haben, bleiben auf ihren Handys. | ¿Quitar esta receta de MuW? Se queda en tu teléfono. Las copias que otros han guardado se quedan en sus teléfonos. | Retirer cette recette de MuW ? Elle reste sur ton téléphone. Les copies enregistrées par d'autres restent sur leurs téléphones. |
+| 21 | Dopo il 19 | Removed from MuW. | Tolta da MuW. | Von MuW entfernt. | Quitada de MuW. | Retirée de MuW. |
+| 22 | «Delete recipe» su una ricetta pubblicata | Delete this recipe? It is removed from this phone, with its photos, and from MuW. | Eliminare questa ricetta? Viene tolta da questo telefono, con le sue foto, e da MuW. | Dieses Rezept löschen? Es wird von diesem Handy entfernt, mit seinen Fotos, und von MuW. | ¿Eliminar esta receta? Se quita de este teléfono, con sus fotos, y de MuW. | Supprimer cette recette ? Elle est retirée de ce téléphone, avec ses photos, et de MuW. |
+
+Dopo la pubblicazione: «Your recipe is on MuW.» (già approvato).
+
+**La sezione e l'elenco intero**
+
+| # | Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|---|
+| 23 | Sezione, senza account (l'invito e «Write your recipe» restano) | Log in to see the community's recipes. | Accedi per vedere le ricette degli utenti. | Melde dich an, um die Rezepte der Community zu sehen. | Inicia sesión para ver las recetas de la comunidad. | Connecte-toi pour voir les recettes de la communauté. |
+| 24 | L'elenco non si carica (con «Try again») | The recipes could not be loaded. | Non è stato possibile caricare le ricette. | Die Rezepte konnten nicht geladen werden. | No se han podido cargar las recetas. | Les recettes n'ont pas pu être chargées. |
+| 25 | Elenco intero, prima etichetta dei gruppi | All (per le ricette) | Tutte | Alle | Todas | Toutes |
+| 26 | Elenco intero, gruppo vuoto | No recipes in this category yet. | Ancora nessuna ricetta in questa categoria. | Noch keine Rezepte in dieser Kategorie. | Todavía no hay recetas en esta categoría. | Pas encore de recettes dans cette catégorie. |
+
+**La scheda di una ricetta e «Save»**
+
+| # | Dove | English | Italiano | Deutsch | Español | Français |
+|---|---|---|---|---|---|---|
+| 27 | Tasto, dopo «Save» | Saved (per una ricetta) | Salvata | Gespeichert | Guardada | Enregistrée |
+| 28 | Sotto «Save» | A saved copy stays on your phone, with the author's name, even if the recipe is removed from MuW. | La copia salvata resta sul tuo telefono, col nome dell'autore, anche se la ricetta viene tolta da MuW. | Die gespeicherte Kopie bleibt auf deinem Handy, mit dem Namen des Autors, auch wenn das Rezept von MuW entfernt wird. | La copia guardada se queda en tu teléfono, con el nombre del autor, aunque la receta se quite de MuW. | La copie enregistrée reste sur ton téléphone, avec le nom de l'auteur, même si la recette est retirée de MuW. |
+| 29 | Titolo dell'elenco delle copie, nella sezione | Saved recipes | Ricette salvate | Gespeicherte Rezepte | Recetas guardadas | Recettes enregistrées |
+| 30 | Tasto sulla copia | Remove from saved | Togli dalle salvate | Aus den gespeicherten entfernen | Quitar de las guardadas | Retirer des enregistrées |
+| 31 | Copia aperta quando l'autore ha tolto la ricetta | This recipe is no longer on MuW. This is the copy saved on your phone. | Questa ricetta non è più su MuW. Questa è la copia salvata sul tuo telefono. | Dieses Rezept ist nicht mehr auf MuW. Das ist die Kopie, die auf deinem Handy gespeichert ist. | Esta receta ya no está en MuW. Esta es la copia guardada en tu teléfono. | Cette recette n'est plus sur MuW. Voici la copie enregistrée sur ton téléphone. |
+
+Riusati come sono, già approvati o già nell'app: i 13 testi dell'invito
+(parte 0), «Calories count only the ingredients from the list.» e «You
+need at least one photo to publish the recipe.» (parte B), i nomi dei
+cinque gruppi (TASK-563), Publish, Cancel, Save, Try again, Loading…, Show
+more, «No connection. Try again when you are online.», Servings,
+Ingredients, How to make it, Cook step by step, Add to diary, Add to my
+plan, Which day?, Which meal?, Added, «Check the ingredients if you have
+an allergy or an intolerance.», Report, Block, Like, Comment,
+«Preparation: {minutes} min», «Cooking: {minutes} min», «{kcal} kcal per
+serving (est.)». Dopo la pubblicazione: «Your recipe is on MuW.» (parte
+0); il tasto «Send it to a friend» resta alla parte D.
+
+Scelte dell'utente dentro la proposta (2026-12-05, «Sì, approvo»):
+
+1. **La copia salvata tiene i testi e il nome dell'autore, non le foto**:
+   le foto si vedono finché la ricetta è su MuW; tolta dall'autore, la
+   copia mostra la scheda senza foto e la riga 31.
+2. **«Publish» sta sulla riga della ricetta in «My recipes»**, solo per
+   una ricetta completa. La prima volta apre il foglio delle regole e con
+   «I agree» la ricetta esce subito; dalla seconda volta c'è la domanda 10.
+3. **Una ricetta cambiata sul telefono dopo la pubblicazione non si
+   aggiorna da sola**: la riga dice 17 e offre 18.
+4. **Senza ingredienti dell'elenco la scheda non mostra «Add to diary» e
+   «Add to my plan»**: non c'è niente da scrivere.
+
 ### Testi ancora da approvare (li propone chi scrive il codice, prima della parte)
 
-- «Pubblica» (parte C1); le altre etichette della creazione guidata e la
-  riga sotto i numeri sono nella tabella qui sopra.
-- Il foglio delle regole (parte C1): la sostanza è la scelta 5; le parole
-  nelle cinque lingue vanno mostrate all'utente.
+- Le etichette della creazione guidata (parte B) e i testi della parte C1
+  (foglio delle regole, pubblicazione, «Salva») sono nelle due tabelle qui
+  sopra: approvati.
 - La voce «Ricetta» del «+» del Feed e la scheda del post (parte C2).
 - La frase della privacy e quella dei termini (parte B0, sotto).
 
@@ -403,6 +488,38 @@ nell'ADR-0442):
   senza modifiche (`CookSteps` prende già `name` e `steps`)
 - `m/i18n/{it,fr,de,es}.ts` (a turno)
 
+**Stato della parte C1 (2026-12-05)**: testi approvati dall'utente
+(tabella sopra), nessun codice. Il codice parte dal `main` che ha già la
+#2046 (TASK-563), la #2041 (parte A) e la #2039 (parte B), e dopo i testi
+della B0 approvati: il via lo scrive il Coordinatore. Branch
+`feat/TASK-564-c1-community-recipes`. Foto dal simulatore della sezione e
+di una scheda all'utente prima di «pronta» (turno dal Coordinatore).
+
+**Aggiunte alla lista, ok del Coordinatore (fork 4) il 2026-12-05**:
+
+- file **nuovi**: `m/nutrition/userRecipes/publishedRecipes.ts` (quale
+  ricetta del telefono è pubblicata e con quale chiave: il tipo `MyRecipe`
+  della parte B butta ogni campo che non conosce),
+  `m/nutrition/userRecipes/MyRecipePublish.tsx` («Publish», «Update on
+  MuW», «Remove from MuW» sulla riga di «My recipes»),
+  `m/api/readsRecipes.test.ts` (sul modello di `readsSleep.test.ts`), coi
+  loro test;
+- `m/nutrition/userRecipes/MyRecipesList.tsx` e il suo test (parte B): una
+  prop facoltativa per la riga, solo dopo «#2039 in `main`», nessun cambio
+  per chi non la passa; `RecipeWizard.tsx` non si tocca;
+- like e commenti sulla scheda: codice nuovo in `UserRecipeSheet.tsx` che
+  riusa `useDrawingReactions`, `useDrawingComments`, `CommentsSheet` e
+  `ReactionMark` senza modifiche; `feed/PostActions.tsx` non si tocca (un
+  export mancante si chiede prima);
+- da `nutrition/AddFoodSheet.tsx` solo l'import di `NutritionSheet`;
+- **spostato a E, ok del coordinatore 12-05**: `this_app` in
+  `packages/shared-types/fixtures/reads.json`, `TODAY_APP` in
+  `services/api/tests/test_photo_posts.py` e la riga di
+  `m/api/reads.test.ts`. L'app dice `recipes` solo a interruttore acceso
+  (come `sleep` con `sleepPostsOn`): spenta è l'app di oggi, e il Feed non
+  sa disegnare un post di ricetta prima della C2. In C1 entrano solo
+  `m/api/reads.ts` e `m/api/readsRecipes.test.ts`.
+
 ### C2 — App: il post nel Feed, il «+», il profilo
 
 - `m/feed/RecipePost.tsx`, `m/feed/RecipePostFlow.tsx` (**nuovi**) e test
@@ -437,6 +554,12 @@ nell'ADR-0442):
 ### E — Accensione
 
 - `m/nutrition/userRecipes/userRecipesOn.ts` a `true`
+- Con l'interruttore l'app comincia a dire `recipes`: nella stessa PR
+  `packages/shared-types/fixtures/reads.json` (`this_app` con `recipes`),
+  `services/api/tests/test_photo_posts.py` (`TODAY_APP` senza `recipes`,
+  `test_the_app_of_today_reads_everything` di nuovo su `EVERYTHING`) e la
+  riga di `m/api/reads.test.ts` (spostati qui dalla C1, ok del
+  Coordinatore il 2026-12-05)
 - Solo dopo: A e D sul server, B0 in `main` e sul sito, le foto del
   simulatore viste dall'utente, la nota per l'App Store qui sotto
   controllata. OTA dal Coordinatore, col sì dell'utente.

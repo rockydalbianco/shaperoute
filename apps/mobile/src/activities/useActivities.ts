@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { accountProblem, sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
-import { type Activity, fetchActivities, removeActivity } from "../api/activities";
+import {
+  type Activity,
+  fetchActivities,
+  MAX_ACTIVITIES_PAGE,
+  removeActivity,
+} from "../api/activities";
 import { forgetHomeArea, noteHomeArea } from "../paddle/homeArea";
 
 /**
@@ -30,6 +35,11 @@ export type ActivitiesState = {
   refresh: () => void;
   /** Asks for the page after the last one here. */
   loadMore: () => void;
+  /** The same with the biggest page the API gives: for a reader of days
+   * far back, like the balance of «Nutrition» (TASK-538), which would
+   * otherwise ask for page after page. Absent where there is no list of
+   * the API (the doors of the tests): `loadMore` does. */
+  loadOlder?: () => void;
   remove: (id: string) => void;
   clearProblem: () => void;
 };
@@ -166,51 +176,61 @@ export function useActivities(
     }
   }, [change, load, token]);
 
-  const loadMore = useCallback(() => {
-    const now = current.current;
-    if (
-      token === null ||
-      baseUrl === null ||
-      now === null ||
-      now.token !== token ||
-      now.next === null ||
-      now.loadingMore
-    ) {
-      return;
-    }
-    const mine = asked.current;
-    const cursor = now.next;
-    change(token, () => ({ loadingMore: true, problem: null }));
-    void fetchActivities(baseUrl, token, cursor, { fetchFn, key }).then((outcome) => {
-      // The list was asked for again from its first page: this page
-      // belongs to the old one.
-      if (asked.current !== mine) {
+  const loadPage = useCallback(
+    (limit?: number) => {
+      const now = current.current;
+      if (
+        token === null ||
+        baseUrl === null ||
+        now === null ||
+        now.token !== token ||
+        now.next === null ||
+        now.loadingMore
+      ) {
         return;
       }
-      if (outcome.kind === "ok") {
-        change(token, (was) => {
-          const here = new Set(was.list.map((activity) => activity.id));
-          return {
-            list: [
-              ...was.list,
-              ...outcome.value.activities.filter((activity) => !here.has(activity.id)),
-            ],
-            total: outcome.value.total,
-            next: outcome.value.next,
+      const mine = asked.current;
+      const cursor = now.next;
+      change(token, () => ({ loadingMore: true, problem: null }));
+      void fetchActivities(baseUrl, token, cursor, { fetchFn, key, limit }).then(
+        (outcome) => {
+          // The list was asked for again from its first page: this page
+          // belongs to the old one.
+          if (asked.current !== mine) {
+            return;
+          }
+          if (outcome.kind === "ok") {
+            change(token, (was) => {
+              const here = new Set(was.list.map((activity) => activity.id));
+              return {
+                list: [
+                  ...was.list,
+                  ...outcome.value.activities.filter(
+                    (activity) => !here.has(activity.id),
+                  ),
+                ],
+                total: outcome.value.total,
+                next: outcome.value.next,
+                loadingMore: false,
+              };
+            });
+            return;
+          }
+          change(token, () => ({
             loadingMore: false,
-          };
-        });
-        return;
-      }
-      change(token, () => ({
-        loadingMore: false,
-        problem: activityProblem(outcome),
-      }));
-      if (sessionEnded(outcome)) {
-        onSessionEnded(token);
-      }
-    });
-  }, [baseUrl, change, fetchFn, key, onSessionEnded, token]);
+            problem: activityProblem(outcome),
+          }));
+          if (sessionEnded(outcome)) {
+            onSessionEnded(token);
+          }
+        },
+      );
+    },
+    [baseUrl, change, fetchFn, key, onSessionEnded, token],
+  );
+  // Not handed as `loadPage`: a button's `onPress` would pass its event.
+  const loadMore = useCallback(() => loadPage(), [loadPage]);
+  const loadOlder = useCallback(() => loadPage(MAX_ACTIVITIES_PAGE), [loadPage]);
 
   const remove = useCallback(
     (id: string) => {
@@ -278,6 +298,7 @@ export function useActivities(
       problem,
       refresh,
       loadMore,
+      loadOlder,
       remove,
       clearProblem,
     }),
@@ -290,6 +311,7 @@ export function useActivities(
       problem,
       refresh,
       loadMore,
+      loadOlder,
       remove,
       clearProblem,
     ],

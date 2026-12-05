@@ -285,21 +285,29 @@ Nuovo `units/timeOfDay.ts`: `timeOfDay(ms)` e `hourOfDay(ms)` con
 Se un nome è usato dentro il suo file, cade solo `export` e il test passa
 dalla funzione pubblica; se non è usato nemmeno lì, si cancella con i suoi
 casi di test.
-- C1a export morti, cartelle libere: `stretchSport/stretchChoice.ts`,
-  `water/waterTodayLayout.ts`, `liveShare/liveViewDoor.tsx`,
-  `explore/bikeIdeas.ts`, `groupRuns/groupRunsApi.ts`,
+- C1a export morti, cartelle libere — **PR #2131**: tolti 8 nomi in
+  `stretchSport/stretchChoice.ts`, `water/waterTodayLayout.ts`,
+  `liveShare/liveViewDoor.tsx`, `groupRuns/groupRunsApi.ts`,
   `feed/drawAgainDoor.ts`, `api/photoPosts.ts`, `api/messages.ts`,
-  `watch/watchRoute.ts`, `engine/zones.ts` (+ i loro test se nominano il
-  nome tolto).
+  `engine/zones.ts`. **Restano**: `explore/bikeIdeas.ts` `BIKE_IDEA_CITIES`
+  (i suoi `tLater` registrano i nomi delle città per la tabella delle
+  traduzioni, che `i18n/tables.test.ts` controlla) e `watch/watchRoute.ts`
+  `WATCH_ROUTES_KEPT` (lo copia `RouteShelf.swift` dell'orologio).
 - C1b: `social/followRequests.ts` (+ test).
 - C1c: `gym/targetWeeks.ts`, `gym/ExerciseGuide.tsx`, `gym/moves.ts` (+ test).
-- C2a funzioni solo-test, cartelle libere: `body/energy.ts`,
-  `water/waterUnits.ts`, `stretch/exercises.ts`, `navigation/runMetrics.ts`,
-  `navigation/phrases.ts`, `ui/motion.ts`, `ui/backLayers.ts`,
-  `screens/ProfileLayer.tsx`, `share/postLook.ts`, `share/videoActor.ts`,
-  `share/postStyle.ts`, `air/xctskQr.ts`, `air/airspaceProfile.ts`,
-  `tour/tourParts.ts`, `route/samplePictures.ts`, `route/figureLines.ts`,
-  e i loro `*.test.ts(x)`.
+- C2a funzioni solo-test, cartelle libere — **PR #2137**: tolte 6, coi
+  loro casi di test: `water/waterUnits.ts` `knotsOfPace`,
+  `stretch/exercises.ts` `routineSeconds`, `navigation/phrases.ts`
+  `thenText`, `air/airspaceProfile.ts` `hasBands`,
+  `route/samplePictures.ts` `sampleOf`, `share/videoActor.ts` `actorName`
+  (test: `waterUnits`, `poses`, `phrases`, `airspaceProfile`,
+  `samplePictures`, `videoActor`). **Restano**, perché i test di *altro*
+  codice li usano come riferimento o aggancio: `metAt` (`sportProfiles`),
+  `kmTimesMs` (`mileSplits`), `springResponse`/`springOvershoot` (le molle
+  di SwiftUI), `openLayers` e `partNames` (agganci «per i test»),
+  `ProfileButton` (tre test di flusso), `POST_LOOKS`/`lookColours`/`lookName`
+  (`PostImageLook`), `linesOn` (`shareContrast`), `decodeNumbers` (andata e
+  ritorno del QR), `requestLines` (`mapdraw/edit`).
 - C2b (cartelle occupate, nel loro turno): `social/commentThreads.ts`,
   `gym/setKinds.ts` (`catalogEntry`), `nutrition/diary.ts`,
   `nutrition/dayBalance.ts`, `nutrition/photo/matchFoods.ts`, e i loro test.
@@ -339,10 +347,12 @@ Si cancellano la costante, i rami «spento» e i test del caso spento.
 
 ### E — Server
 
-- E1: `services/api/shaperoute_api/accepted_after_0091.py` (via) e la riga
-  di `docs/DATABASE.md:1608` che lo cita (diventa «comando una tantum,
-  tolto con TASK-576 dopo il deploy»). Nessun test da cambiare. Arriva al
-  server col passo dopo, senza fretta (non cambia nessuna risposta).
+- E1 — **PR #2138**: `services/api/shaperoute_api/accepted_after_0091.py`
+  (via) e i suoi due test in fondo a `services/api/tests/test_approve_followers.py`
+  (la scansione diceva «nessun test»: sbagliato). La riga di
+  `docs/DATABASE.md` è riscritta su questo ramo docs. Il commento nella
+  migrazione 0091 già applicata resta. Arriva al server col passo dopo,
+  senza fretta (non cambia nessuna risposta).
 
 ### F — Copie minori
 
@@ -402,4 +412,11 @@ visibile), poi A2, B1–B4, D1, D2, D4; le fette nelle cartelle degli altri
 - 2026-12-05: parte 0 chiusa su `origin/main` 32c2f852. Lista dei file
   mandata al Coordinatore (b7d12bb4). Le tre scelte dell'utente, lo stesso
   giorno: «1 min» ovunque; ora secondo la lingua dell'app; interruttori
-  tutti subito. Nessun codice.
+  tutti subito.
+- 2026-12-05: via del Coordinatore a C1a, C2a, E1 (una PR per fetta):
+  #2131, #2137, #2138 aperte. Dopo il suo «taglio fatto» (build iOS 1.2.2):
+  A1a, A1b, A1c, F1, F2, C1b, C1c, C2b. A2 tocca `feed/FeedPost.tsx` (ora
+  turno della 567 F2) e `social/DrawingCard.tsx`: turno da chiedere. D5 e
+  D6 toccano `trainingmode/trainingMode.ts`: una PR alla volta.
+  `removeActivitySleep`, `fetchDrawingSleep`, `fetchMyPlanPost` restano
+  (proprietari chiusi).

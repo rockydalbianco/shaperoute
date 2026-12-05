@@ -1605,10 +1605,10 @@ Migrazione `0091_approve_followers.sql` (TASK-459 parte A, ADR-0370,
   2026-11-28): quei disegni non si aprono a chi chiede senza una scelta
   del proprietario.
 - Le richieste in attesa verso un account lasciato aperto **non le tocca
-  la migrazione**: le accetta `python -m shaperoute_api.accepted_after_0091`
-  subito dopo, nel passo del server, che avvisa chi aveva chiesto
-  (`follow_accepted`, push e campanella). `--count` le conta soltanto.
-  Rifatto, non trova più niente.
+  la migrazione**: le ha accettate, una volta sola, il comando
+  `python -m shaperoute_api.accepted_after_0091` subito dopo, nel passo del
+  server, avvisando chi aveva chiesto (`follow_accepted`, push e
+  campanella). Fatto il passo, il comando è stato tolto (TASK-576, E1).
 - `email_notices` prende il tipo `new_follower`:
   `email_notices_kind_check` ed `email_notices_check` (senza disegno per i
   tre tipi dei follow) rifatti coi loro nomi. Test in

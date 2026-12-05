@@ -741,6 +741,20 @@ nell'OTA 38. La partita ricorda i punti alzati da sola (`raisedUs`) e il
 tempo chiuso dalla fine (`closedAtEnd`, riaperto da `resumeMatch`). «Oggi»
 chiede `lastYearOf`. Una partita salvata prima si carica come prima.
 
+**Esito della B8** (2026-12-05): PR #2114, unita a d97ffdca, va sul
+server con lo step 46. `GET /pitches`:
+- aspetta chi sta chiedendo a Overpass al massimo 5 s (`LOCK_WAIT_S`),
+  poi 503;
+- lascia stare per 5 minuti una cella a cui Overpass non ha risposto
+  (`MISS_KEEP_S`, anche una risposta senza elementi): 503 senza chiedere;
+- accetta al massimo 10 richieste al minuto per account
+  (`LOOKS_PER_MINUTE`, `RateLimiter` di `access.py`), poi 429
+  `too_many_requests` con `Retry-After`.
+
+Niente contratto nuovo (`too_many_requests` c'è già) e niente app: per
+`usePitch.ts` ogni risposta che non è ok vuol dire «tocca due angoli».
+Deciso dall'agente su delega dell'utente: 5 s, 5 minuti e 10 al minuto.
+
 **Dove vanno** (deciso dall'agente su delega dell'utente):
 - **B7, app**: (a), (b) e (c), prima della B6b, perché (a) e (b) rovinano
   dati salvati.

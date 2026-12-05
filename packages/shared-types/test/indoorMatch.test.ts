@@ -41,7 +41,8 @@ test("its match fits it: the halves end before the match does", () => {
   const saved: MatchRequest = match as MatchRequest;
   const length_s =
     (Date.parse(request.ended_at) - Date.parse(request.started_at)) / 1000;
-  assert.ok(saved.halves.every((half) => half.to_s <= length_s));
+  assert.ok((saved.halves ?? []).length === 2);
+  assert.ok((saved.halves ?? []).every((half) => half.to_s <= length_s));
   // Indoors there is no map: the example match has no pitch.
   assert.equal(saved.pitch, undefined);
 });

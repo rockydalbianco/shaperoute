@@ -355,3 +355,59 @@ def test_the_migration_widens_the_track_check_and_keeps_its_order(
         "padel",
     ]
     assert set(INDOOR_ACTIVITIES) <= set(_track_check(migrated))
+
+
+# --- Its match, without a pitch (matches.py) ---
+
+
+def _match(**changes: Any) -> dict[str, Any]:
+    body = json.loads((FIXTURES / "match.json").read_text(encoding="utf-8"))
+    return {**body, **changes}
+
+
+def test_its_match_is_kept_on_it_inside_its_time_without_a_pitch(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    kept(client, me)
+    path = f"/me/matches/{INDOOR_KEY}"
+    first = client.put(path, json=_match(), headers=me)
+    assert first.status_code == 201, first.text
+    assert first.json()["activity"] == "football"
+    assert first.json()["pitch"] is None and first.json()["heat"] is None
+    # The halves inside its 70 minutes, a little slack at the end as for a
+    # track; after it, no.
+    late = _match(
+        halves=[{"from_s": 120, "to_s": 1980}, {"from_s": 2280, "to_s": 4400}]
+    )
+    assert client.put(path, json=late, headers=me).status_code == 422
+    # Indoors there is no map: no pitch, no heat map.
+    corners = json.loads((FIXTURES / "match-pitch.json").read_text(encoding="utf-8"))
+    heated = json.loads((FIXTURES / "match-heat.json").read_text(encoding="utf-8"))
+    for extra in ({"pitch": corners}, heated):
+        answer = client.put(path, json=_match(**extra), headers=me)
+        assert answer.status_code == 422, answer.text
+    assert client.get(path, headers=me).json() == first.json()
+
+
+def test_the_season_has_a_match_indoors_only_for_an_app_that_reads_it(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    kept(client, me)
+    assert (
+        client.put(f"/me/matches/{INDOOR_KEY}", json=_match(), headers=me).status_code
+        == 201
+    )
+    params = {"sport": "football", "from": "2026-08-01", "to": "2027-07-31"}
+    for headers in (me, reading(me, THIS_APP)):
+        answer = client.get("/me/matches", params=params, headers=headers)
+        assert answer.status_code == 200, answer.text
+        assert answer.json()["matches"] == []
+        assert answer.json()["totals"]["played"] == 0
+    answer = client.get("/me/matches", params=params, headers=reading(me))
+    assert answer.status_code == 200, answer.text
+    (row,) = answer.json()["matches"]
+    assert (row["id"], row["indoor"], row["distance_m"]) == (INDOOR_KEY, True, 5_400)
+    assert (row["score_us"], row["score_them"], row["goals"]) == (4, 2, 2)
+    assert answer.json()["totals"]["played"] == 1

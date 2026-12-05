@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 import type { Session, StretchRoutine } from "@shaperoute/shared-types";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import routines from "@shaperoute/shared-types/fixtures/stretch-routines.json";
@@ -239,4 +239,45 @@ test("exercises of a newer app: said, not shown, kept when saved", async () => {
     { exercise: "quad", seconds: 60 },
     { exercise: "someNewPose", seconds: 30 },
   ]);
+});
+
+test("«Post» puts the routine in the Feed: no choosing, a line, who sees it", async () => {
+  await show();
+  await press(`my-routine-post-${LONG_RUN.key}`);
+  expect(screen.getByTestId("my-routine-posting")).toBeOnTheScreen();
+  // The routine already chosen: its tile, then the line and «Post».
+  expect(screen.queryByTestId("routine-post-choose")).toBeNull();
+  expect(
+    within(screen.getByTestId("routine-tile")).getByText(LONG_RUN.name),
+  ).toBeOnTheScreen();
+  await act(async () => {
+    fireEvent.changeText(
+      screen.getByTestId("routine-post-line"),
+      "  After Sunday's run ",
+    );
+  });
+  await press("routine-post-who");
+  await press("routine-post-who-followers");
+  await press("routine-post-post");
+  expect(screen.queryByTestId("my-routine-posting")).toBeNull();
+  const put = api.mock.calls.find(
+    ([url, init]) => url.includes("/me/routine-posts/") && init?.method === "PUT",
+  );
+  expect(put).toBeDefined();
+  // Only its name and exercises: never its key, place or time.
+  expect(JSON.parse(String(put?.[1]?.body))).toEqual({
+    routine: { name: LONG_RUN.name, items: LONG_RUN.items },
+    description: "After Sunday's run",
+    visibility: "followers",
+  });
+});
+
+test("«Post» closed with ✕ posts nothing", async () => {
+  await show();
+  await press(`my-routine-post-${DESK.key}`);
+  await press("my-routine-posting-close");
+  expect(screen.queryByTestId("my-routine-posting")).toBeNull();
+  expect(api.mock.calls.some(([url]) => url.includes("/me/routine-posts/"))).toBe(
+    false,
+  );
 });

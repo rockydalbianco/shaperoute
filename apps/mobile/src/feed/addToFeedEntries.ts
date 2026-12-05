@@ -6,17 +6,19 @@ import { t } from "../i18n";
  * The entries of the Feed's «+» (TASK-481, ADR-0390), in the user's order:
  * «Record now», «Already recorded» (TASK-481 part F), «Photos only», «From
  * a file», then «Sleep» (TASK-467 E),
- * «Gym workout» (TASK-484) and «Workout plan» (TASK-485). Only the ready
+ * «Gym workout» (TASK-484), «Workout plan» (TASK-485) and «Stretching
+ * routine» (TASK-466 part EB). Only the ready
  * ones are listed, with no «Soon»: each of the last three adds its own line
  * here, at its place in the order, when its flow is in the app. «Gym
  * workout» and «Workout plan» are always ready: the «+» is there only with
- * an account; with no plans the second says how to make one. «Already
+ * an account; with no plans the second says how to make one, and so does
+ * «Stretching routine» with no routines. «Already
  * recorded» is always ready too: with no activity left to post, its flow
  * says so. Each has its line sign (TASK-509, `ADD_TO_FEED_ICONS`), left
  * of its words: an entry added here without one does not compile.
  */
 export type AddToFeedEntryId =
-  "record" | "done" | "photos" | "file" | "sleep" | "gym" | "plan";
+  "record" | "done" | "photos" | "file" | "sleep" | "gym" | "plan" | "routine";
 
 /**
  * The entries' signs: Lucide's icons (ISC, `assets/ui/icons/`), white and
@@ -32,6 +34,7 @@ export const ADD_TO_FEED_ICONS = {
   sleep: require("../../assets/ui/icons/moon.png"),
   gym: require("../../assets/ui/icons/dumbbell.png"),
   plan: require("../../assets/ui/icons/clipboard-list.png"),
+  routine: require("../../assets/ui/icons/list-ordered.png"),
 } satisfies Record<AddToFeedEntryId, ImageSourcePropType>;
 
 export type AddToFeedEntry = {
@@ -107,6 +110,14 @@ export function addToFeedEntries({
         id: "plan",
         title: t("Workout plan"),
         detail: t("Share one of your gym plans"),
+      },
+    ],
+    [
+      true,
+      {
+        id: "routine",
+        title: t("Stretching routine"),
+        detail: t("Share one of your routines"),
       },
     ],
   ];

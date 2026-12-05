@@ -12,6 +12,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 
 /**
  * The sport's sign beside «… without a route» (TASK-361): its activity, for
@@ -26,7 +28,8 @@ export function withoutRouteIcon(sport: Sport): RunActivity {
  * «Run without a route» in the header of «Draw» (TASK-361): outlined, no
  * more yellow (ADR-0183 set aside), so the only yellow on the screen is the
  * route's button at its foot. The runner and the words are one button:
- * the runner alone did not say what it does.
+ * the runner alone did not say what it does. On the glass it is a pill of
+ * veiled glass (TASK-561, ADR-0441); the touch still lights it.
  */
 export function RunNoRouteButton({
   label,
@@ -39,9 +42,10 @@ export function RunNoRouteButton({
   icon?: string;
   onPress: () => void;
 }) {
+  const face = buttonGlass(useGlassMode(), "plain");
   return (
     <Pressable
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.button, face, pressed && styles.pressed]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}

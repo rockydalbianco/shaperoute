@@ -94,9 +94,10 @@ test("the «+» opens «Add to Feed» on the list, in the user's order", async (
     "From a file",
     "Gym workout",
     "Workout plan",
+    "Stretching routine",
   ];
   const rows = titles.map((title) => screen.getByText(title));
-  expect(rows).toHaveLength(6);
+  expect(rows).toHaveLength(7);
   expect(screen.getByText("Start an activity now")).toBeTruthy();
   expect(screen.getByText("Post an activity from My activities")).toBeTruthy();
   expect(screen.getByText("Up to 10 photos, also from Instagram")).toBeTruthy();
@@ -105,8 +106,9 @@ test("the «+» opens «Add to Feed» on the list, in the user's order", async (
   ).toBeTruthy();
   expect(screen.getByText("A workout you already did, written by hand")).toBeTruthy();
   expect(screen.getByText("Share one of your gym plans")).toBeTruthy();
+  expect(screen.getByText("Share one of your routines")).toBeTruthy();
   const ids = screen
-    .getAllByTestId(/^feed-add-(record|done|photos|file|gym|plan)$/)
+    .getAllByTestId(/^feed-add-(record|done|photos|file|gym|plan|routine)$/)
     .map((row) => row.props.testID);
   expect(ids).toEqual([
     "feed-add-record",
@@ -115,9 +117,18 @@ test("the «+» opens «Add to Feed» on the list, in the user's order", async (
     "feed-add-file",
     "feed-add-gym",
     "feed-add-plan",
+    "feed-add-routine",
   ]);
   // Each with its own sign beside the words (TASK-509).
-  for (const id of ["record", "done", "photos", "file", "gym", "plan"] as const) {
+  for (const id of [
+    "record",
+    "done",
+    "photos",
+    "file",
+    "gym",
+    "plan",
+    "routine",
+  ] as const) {
     const icon = screen.getByTestId(`feed-add-icon-${id}`);
     expect(icon.props.source).toBe(ADD_TO_FEED_ICONS[id]);
   }
@@ -178,6 +189,22 @@ test("«Workout plan» opens «Choose a plan» in the sheet; «‹» goes back t
   expect(screen.queryByText("Photos only")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Back" }));
   expect(screen.queryByTestId("plan-post-choose")).toBeNull();
+  expect(screen.getByText("Photos only")).toBeTruthy();
+});
+
+test("«Stretching routine» opens «Choose a routine» in the sheet; «‹» goes back to the list", async () => {
+  await show(spies());
+  await openSheet();
+  await fireEvent.press(screen.getByText("Stretching routine"));
+  expect(screen.getByRole("header", { name: "Stretching routine" })).toBeTruthy();
+  expect(screen.getByTestId("routine-post-choose")).toBeTruthy();
+  expect(screen.getByText("Choose a routine")).toBeTruthy();
+  // No routines on this phone: the way to make one.
+  expect(
+    screen.getByText("No routines yet: make one in Draw › Stretching."),
+  ).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Back" }));
+  expect(screen.queryByTestId("routine-post-choose")).toBeNull();
   expect(screen.getByText("Photos only")).toBeTruthy();
 });
 

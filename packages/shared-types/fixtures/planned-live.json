@@ -5,7 +5,8 @@
   "owner": {
     "public_id": "6f1e2d3c-4b5a-4987-a6b5-c4d3e2f1a0b9",
     "username": "ada",
-    "photo": null
+    "photo": null,
+    "photo_url": null
   },
   "activity": "running",
   "title": "Milano Marathon",

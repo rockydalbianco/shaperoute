@@ -240,7 +240,7 @@ def test_the_api_started_from_the_command_line_has_them(
 ) -> None:
     served: dict[str, Any] = {}
 
-    def run(app: Any, host: str, port: int) -> None:
+    def run(app: Any, host: str, port: int, **_: object) -> None:
         served["app"] = app
 
     monkeypatch.setattr(entry.uvicorn, "run", run)

@@ -85,7 +85,7 @@ test("with «Yoga» the app opens on «Today», with the mode's tabs", async () 
   expect(screen.getByTestId("ski-messages")).toBeOnTheScreen();
 });
 
-test("«Practice» has the practices, the courses to come and the poses", async () => {
+test("«Practice» has the practices, the courses to come, the live classes and the poses", async () => {
   jest.mocked(loadSport).mockReturnValue("yoga");
   await render(<App />);
   await fireEvent.press(screen.getByRole("tab", { name: "Practice" }));
@@ -93,7 +93,7 @@ test("«Practice» has the practices, the courses to come and the poses", async 
   expect(screen.getByTestId("yoga-practice")).toBeOnTheScreen();
   expect(
     screen.getAllByRole("radio").map((part) => part.props.accessibilityLabel),
-  ).toEqual(["Practices", "Courses", "Poses"]);
+  ).toEqual(["Practices", "Courses", "Classes", "Poses"]);
 });
 
 test("leaving the mode on «Practice» brings the app back, on «Draw»", async () => {

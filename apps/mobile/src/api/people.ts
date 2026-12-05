@@ -4,7 +4,8 @@ import {
   type Person,
 } from "@shaperoute/shared-types";
 
-import { type AccountOutcome, ask } from "./accounts";
+import { type AccountOutcome, ask, authHeaders } from "./accounts";
+import { apiKey, keyHeaders } from "./apiUrl";
 
 /**
  * The members found by name (TASK-211, docs/API.md, «Follow»): GET
@@ -45,6 +46,31 @@ export function findPeople(
 /** The picture of a member in a list as an `Image` shows it; null without one. */
 export function personPhotoUri(person: Person): string | null {
   return person.photo === null ? null : `data:image/jpeg;base64,${person.photo}`;
+}
+
+/** What an `Image` reads a member's picture on the API with: its address and
+ * the headers of every other call (the token, the API's key). */
+export type PersonPicture = { uri: string; headers: Record<string, string> };
+
+/**
+ * The picture of a member at its own address (TASK-556, ADR-0440), read
+ * with the token and the API's key as a drawing's photos are; null without
+ * `photo_url` (no picture, or a server from before: `photo` then, as
+ * personPhotoUri) or without an API and a session.
+ */
+export function personPhotoSource(
+  baseUrl: string | null,
+  token: string | null,
+  person: Person,
+  key: string | null = apiKey(),
+): PersonPicture | null {
+  if (baseUrl === null || token === null || typeof person.photo_url !== "string") {
+    return null;
+  }
+  return {
+    uri: `${baseUrl}${person.photo_url}`,
+    headers: { ...keyHeaders(key), ...authHeaders(token) },
+  };
 }
 
 export function isPerson(body: unknown): body is Person {

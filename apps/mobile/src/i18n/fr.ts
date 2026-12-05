@@ -831,6 +831,7 @@ export const FR: Table = {
   "Kilometre {km}: {speed} km/h": "Kilomètre {km} : {speed} km/h",
   Mi: "Mi",
   miles: "miles",
+  kilometres: "kilomètres",
   "Your first mile will show here.": "Ton premier mile s'affichera ici.",
   "Mile {mile}: {pace}": "Mile {mile} : {pace}",
   "Mile {mile}: {speed} mph": "Mile {mile} : {speed} mph",
@@ -1326,6 +1327,7 @@ export const FR: Table = {
   // src/gym/Leaderboard.tsx (TASK-385 F)
   "Gym leaderboard · {month}": "Classement salle · {month}",
   "Pick an exercise from the grid": "Choisis un exercice dans la grille",
+  "Find an exercise or start from a plan": "Trouve un exercice ou pars d'un plan",
   "Log each set: the rest starts by itself":
     "Note chaque série : la récup démarre toute seule",
   "«Save»: calories, milestones and leaderboard":
@@ -1354,11 +1356,11 @@ export const FR: Table = {
   // src/gym/GymPlanWizard.tsx, GymPlans.tsx, SessionEditor.tsx, proposal.ts (the guided plans, 2026-11-10)
   "Week {n} of {total}": "Semaine {n} sur {total}",
   "More load each week": "Plus de charge chaque semaine",
-  "+{kg} kg, the last week lighter to recover":
-    "+{kg} kg, la dernière semaine plus légère pour récupérer",
+  "{weight}, the last week lighter to recover":
+    "{weight}, la dernière semaine plus légère pour récupérer",
   "More reps each week": "Plus de répétitions chaque semaine",
-  "10, 11, 12, then more kg and back to 10":
-    "10, 11, 12, puis plus de kg et retour à 10",
+  "10, 11, 12, then more weight and back to 10":
+    "10, 11, 12, puis plus de poids et retour à 10",
   "Weeks A / B in turn": "Semaines A / B en alternance",
   "Other exercises every other week": "D'autres exercices une semaine sur deux",
   "Always the same": "Toujours pareil",
@@ -1391,7 +1393,7 @@ export const FR: Table = {
     "Prêt à l'emploi. Touche un exercice pour le changer.",
   "Workout name": "Nom de la séance",
   "About {n} minutes": "Environ {n} minutes",
-  "Write the kg at the first workout": "Tu notes les kg à la première séance",
+  "Write the weight at the first workout": "Tu notes le poids à la première séance",
   "The same week, again and again.": "La même semaine, encore et encore.",
   "Two weeks in turn, again and again.":
     "Deux semaines en alternance, encore et encore.",
@@ -1406,8 +1408,8 @@ export const FR: Table = {
   "Back to the automatic week": "Revenir à la semaine automatique",
   "Monday {day}": "Lundi {day}",
   "Today, {day}": "Aujourd'hui, {day}",
-  "+{kg} kg a week · the last one lighter":
-    "+{kg} kg par semaine · la dernière plus légère",
+  "{weight} a week · the last one lighter":
+    "{weight} par semaine · la dernière plus légère",
   "A rep more each week": "Une répétition de plus chaque semaine",
   "All set": "Tout est prêt",
   "It starts": "Début",
@@ -1477,7 +1479,7 @@ export const FR: Table = {
   Table: "Tableau",
   "No exercises yet.": "Pas encore d'exercice.",
   "Change week {n}": "Change la semaine {n}",
-  "kg · touch a week to change it": "kg · touche une semaine pour la changer",
+  "{unit} · touch a week to change it": "{unit} · touche une semaine pour la changer",
   // src/gym/NextWorkout.tsx, GymPlans.tsx (TASK-506 part C: the next workout in «My plans»; approved by the user on 2026-11-23)
   Tomorrow: "Demain",
   "+ 1 more": "+ 1 autre",
@@ -1548,9 +1550,9 @@ export const FR: Table = {
   "Look for at least {m} m of climb": "Cherche au moins {m} m de dénivelé",
   "Record freely and see how much climb is left.":
     "Enregistre librement et vois combien de dénivelé il reste.",
-  "Draw draws the hike with its km ({km}); the climb depends on where you start. Or record freely and see how much climb is left.":
-    "Draw dessine la randonnée avec ses km ({km}) ; le dénivelé dépend du départ. Ou enregistre librement et vois combien il en reste.",
-  "Draw the hike · {km}": "Dessine la randonnée · {km}",
+  "Draw draws the hike with its distance ({distance}); the climb depends on where you start. Or record freely and see how much climb is left.":
+    "Draw dessine la randonnée avec sa distance ({distance}) ; le dénivelé dépend du départ. Ou enregistre librement et vois combien il en reste.",
+  "Draw the hike · {distance}": "Dessine la randonnée · {distance}",
   "Record freely · {amount}": "Enregistrer librement · {amount}",
   "Draw draws {max} at most": "Draw dessine {max} au maximum",
   "Record freely and see how much is left to {amount}, or draw {max} of shape and do the rest freely.":
@@ -2271,6 +2273,17 @@ export const FR: Table = {
     "Vous avez déjà 20 routines : supprimez-en une pour ajouter celle-ci.",
   "Some exercises are from a newer MuW: update the app.":
     "Certains exercices viennent d'une version plus récente de MuW : mettez l'app à jour.",
+  // src/feed/RoutinePost*.tsx, AddToFeed (TASK-466 part EB2, English approved 2026-11-26, translations approved by the user on 2026-12-05: «Sì, approvo»)
+  "Stretching routine": "Routine d'étirements",
+  "Share one of your routines": "Partage une de tes routines",
+  "Choose a routine": "Choisis une routine",
+  "No routines yet: make one in Draw › Stretching.":
+    "Aucune routine pour l'instant : crée-en une dans Dessiner › Étirements.",
+  "Say something about this routine (optional)":
+    "Dis quelque chose sur cette routine (facultatif)",
+  "Do this routine": "Faire cette routine",
+  "Save to my routines": "Enregistrer dans mes routines",
+  "Added to your routines": "Ajoutée à tes routines",
   // end of TASK-466 part E
   Morning: "Matin",
   "After run": "Après la course",
@@ -3730,6 +3743,8 @@ export const FR: Table = {
   "Height above ground": "Hauteur sol",
   "Heading up": "Cap en haut",
   "North up": "Nord en haut",
+  "Show the map in 2D": "Afficher la carte en 2D",
+  "Show the map in 3D": "Afficher la carte en 3D",
   // The plan that adapts (TASK-488): gym/AdaptQuestion.tsx, gym/GymPlans.tsx.
   "Easy@@feel": "Facile",
   "Right@@feel": "Juste",
@@ -3775,6 +3790,13 @@ export const FR: Table = {
   // TASK-491 Coach: coach/CoachPage.tsx, coach/TipCard.tsx, coach/tipText.ts, coach/nextTime.ts.
   Coach: "Coach",
   "Based on your last 4 weeks": "D'après tes 4 dernières semaines",
+  // TASK-535 part E (U10): the Coach with nothing done in 4 weeks, «Workouts»
+  // under «This month»; texts approved by the user on 2026-12-04, choice 5
+  "Tips come after your next workout":
+    "Les conseils arrivent après ta prochaine séance",
+  "{n} times": "{n} fois",
+  "1 time": "1 fois",
+  // end of TASK-535 part E
   "Apply to plan": "Appliquer au programme",
   "Add to {day}": "Ajouter au {day}",
   "Create an account to get tips from your workouts":
@@ -4681,6 +4703,12 @@ export const FR: Table = {
   Padel: "Padel",
   "Record your match": "Enregistrer le match",
   "Record your round": "Enregistrer le parcours",
+  // src/match/ (TASK-552 part B4b: the mode's «Today» and «Matches»; texts of Allegato A, approved by the user on 2026-12-05: «Approvo»)
+  Matches: "Matchs",
+  "Last match": "Dernier match",
+  "Matches played": "Matchs joués",
+  Wins: "Victoires",
+  "Goals scored": "Buts marqués",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).
@@ -4737,8 +4765,33 @@ export const FR: Table = {
   "Normal@@magnet": "Normal",
   "Roads@@magnet": "Routes",
   // end of TASK-347 part E1
+  // TASK-347 part E3: «Trace a photo», the guide of «Draw on the map» (texts approved 2026-12-05)
+  "Trace a photo": "Décalquer une photo",
+  "The photo stays on your phone.": "La photo reste sur ton téléphone.",
+  "That photo could not be opened.": "Impossible d'ouvrir cette photo.",
+  "Move the photo": "Déplacer la photo",
+  "Faint@@guide": "Légère",
+  "Medium@@guide": "Moyenne",
+  "Strong@@guide": "Forte",
+  "One finger drags the photo, two resize it.":
+    "Un doigt déplace la photo, deux la redimensionnent.",
+  "Trace the photo with Draw or Line. It stays on your phone.":
+    "Décalque la photo avec Dessiner ou Ligne. Elle reste sur ton téléphone.",
+  // end of TASK-347 part E3
+
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
     "Fais glisser la figure ou la carte. Garde le doigt immobile sur une ligne ou un coin, puis fais glisser. Deux doigts changent la taille et la font tourner.",
   // end of TASK-347 part E2
+
+  // src/yoga/classes/ (TASK-548 part C)
+  "New class": "Nouveau cours",
+  Seats: "Places",
+  "Link to the video call": "Lien de l'appel vidéo",
+  "Leave it empty to keep the saved link.":
+    "Laisse-le vide pour garder le lien enregistré.",
+  "{count} booked": "Réservations : {count}",
+  // TASK-548 part D: «Classes» signed out
+  "Log in to book a live class.": "Connecte-toi pour réserver un cours en direct.",
+  "Delete class": "Supprimer le cours",
 };

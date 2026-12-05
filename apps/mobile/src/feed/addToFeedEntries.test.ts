@@ -3,7 +3,7 @@ import { ADD_TO_FEED_ICONS, addToFeedEntries } from "./addToFeedEntries";
 // The entries of the Feed's «+» (TASK-481, ADR-0390): the ready ones, in
 // the user's order, without «Soon».
 
-test("all ready: «Record now», «Already recorded», «Photos only», «From a file», «Gym workout», «Workout plan», in this order", () => {
+test("all ready: «Record now», «Already recorded», «Photos only», «From a file», «Gym workout», «Workout plan», «Stretching routine», in this order", () => {
   const entries = addToFeedEntries({ record: true, filePicker: true });
   expect(entries.map((entry) => entry.id)).toEqual([
     "record",
@@ -12,6 +12,7 @@ test("all ready: «Record now», «Already recorded», «Photos only», «From a
     "file",
     "gym",
     "plan",
+    "routine",
   ]);
   expect(entries.map((entry) => entry.title)).toEqual([
     "Record now",
@@ -20,6 +21,7 @@ test("all ready: «Record now», «Already recorded», «Photos only», «From a
     "From a file",
     "Gym workout",
     "Workout plan",
+    "Stretching routine",
   ]);
   expect(entries[0].detail).toBe("Start an activity now");
   expect(entries[1].detail).toBe("Post an activity from My activities");
@@ -27,6 +29,7 @@ test("all ready: «Record now», «Already recorded», «Photos only», «From a
   expect(entries[3].detail).toBe("GPX, TCX, FIT or IGC from Strava, Garmin, Komoot…");
   expect(entries[4].detail).toBe("A workout you already did, written by hand");
   expect(entries[5].detail).toBe("Share one of your gym plans");
+  expect(entries[6].detail).toBe("Share one of your routines");
 });
 
 test("without the file picker in the app there is no «From a file»", () => {
@@ -37,6 +40,7 @@ test("without the file picker in the app there is no «From a file»", () => {
     "photos",
     "gym",
     "plan",
+    "routine",
   ]);
 });
 
@@ -48,12 +52,19 @@ test("without a way to record there is no «Record now»", () => {
     "file",
     "gym",
     "plan",
+    "routine",
   ]);
 });
 
-test("«Already recorded», «Photos only», «Gym workout» and «Workout plan» are always there", () => {
+test("«Already recorded», «Photos only», «Gym workout», «Workout plan» and «Stretching routine» are always there", () => {
   const entries = addToFeedEntries({ record: false, filePicker: false });
-  expect(entries.map((entry) => entry.id)).toEqual(["done", "photos", "gym", "plan"]);
+  expect(entries.map((entry) => entry.id)).toEqual([
+    "done",
+    "photos",
+    "gym",
+    "plan",
+    "routine",
+  ]);
 });
 
 test("«Sleep» comes after «From a file» when it is ready", () => {
@@ -66,6 +77,7 @@ test("«Sleep» comes after «From a file» when it is ready", () => {
     "sleep",
     "gym",
     "plan",
+    "routine",
   ]);
 });
 
@@ -81,6 +93,7 @@ test("every entry has its own icon, «Sleep» too", () => {
     "sleep",
     "gym",
     "plan",
+    "routine",
   ]);
   for (const entry of entries) {
     expect(ADD_TO_FEED_ICONS[entry.id]).toBeDefined();

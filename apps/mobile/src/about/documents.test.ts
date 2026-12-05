@@ -139,6 +139,7 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for a ski day's rating and après-ski, shared (TASK-549 part G).
     // And for the live yoga classes held by teachers (TASK-548 part D).
     // And for the recipes users publish (TASK-564 part B0).
+    // And for the wind on the water and the map of spots (TASK-533 parts D0, E0).
     expect(content.privacy.updated).toMatch(
       /^5 December 2026$|^5 dicembre 2026$|^5\. Dezember 2026$|^5 décembre 2026$|^5 de diciembre de 2026$/,
     );

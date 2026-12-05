@@ -95,8 +95,8 @@ from shaperoute_api.route_archive import count_run
 from shaperoute_api.run_climb import climb_m
 from shaperoute_api.schemas import (
     MAX_ROUTE_POINTS,
+    MAX_ROUTE_WALKS,
     MAX_TRACK_FIXES,
-    MAX_WALKS,
     ErrorBody,
     TrackFixBody,
     Walk,
@@ -258,7 +258,7 @@ class ActivityRequestBody(BaseModel):
     word: str | None = Field(default=None, max_length=40)
     style: Literal["round", "block"] | None = None
     title: str | None = Field(default=None, max_length=60)
-    walks: list[Walk] = Field(default_factory=list, max_length=MAX_WALKS)
+    walks: list[Walk] = Field(default_factory=list, max_length=MAX_ROUTE_WALKS)
     """The planned route's, RouteResult.walks, for a word with the pen up
     (TASK-199): the score is then of the letters alone. Only with `points`;
     missing from an older app."""

@@ -4736,4 +4736,6 @@ export const IT: Table = {
     "Lascialo vuoto per tenere il link salvato.",
   "{count} booked": "Prenotati: {count}",
   "Delete class": "Elimina lezione",
+  // TASK-548 part D: «Classes» signed out
+  "Log in to book a live class.": "Accedi per prenotare una lezione dal vivo.",
 };

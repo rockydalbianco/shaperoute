@@ -4773,4 +4773,6 @@ export const DE: Table = {
     "Leer lassen, um den gespeicherten Link zu behalten.",
   "{count} booked": "Gebucht: {count}",
   "Delete class": "Stunde löschen",
+  // TASK-548 part D: «Classes» signed out
+  "Log in to book a live class.": "Melde dich an, um eine Live-Stunde zu buchen.",
 };

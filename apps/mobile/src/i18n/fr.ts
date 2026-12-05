@@ -4761,4 +4761,6 @@ export const FR: Table = {
     "Laisse-le vide pour garder le lien enregistré.",
   "{count} booked": "Réservations : {count}",
   "Delete class": "Supprimer le cours",
+  // TASK-548 part D: «Classes» signed out
+  "Log in to book a live class.": "Connecte-toi pour réserver un cours en direct.",
 };

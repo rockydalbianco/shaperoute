@@ -162,9 +162,10 @@ salvataggio, lettura da feed, profilo, ricerca, gara e «together».
 Branch `fix/TASK-567-b1-push-after-sign-in`. In un OTA prima di B2.
 
 1. `PushSent` (`pushSent.ts:10`) tiene anche un'impronta della sessione
-   (gli ultimi 8 caratteri dello SHA-256 del token di sessione, non il
-   token). `sendPushToken` risponde `already` solo per lo stesso account,
-   token, lingua **e sessione**: dopo un accesso nuovo il token riparte.
+   (`sessionMark`: FNV-1a a 32 bit, 8 cifre esadecimali, sincrono, senza
+   dipendenze; mai il token). `sendPushToken` risponde `already` solo per
+   lo stesso account, token, lingua **e sessione**: dopo un accesso nuovo il
+   token riparte.
 2. Un record vecchio senza impronta vale come sessione diversa: il token
    riparte una volta, poi torna come oggi.
 
@@ -175,8 +176,10 @@ Branch `fix/TASK-567-b1-push-after-sign-in`. In un OTA prima di B2.
 - [ ] Il record vecchio senza impronta si legge e porta a un invio.
 - [ ] Il token di sessione non è mai scritto nel record.
 
-**Test**: casi nuovi in `pushRegistration.test.ts`; `npx tsc` e solo i
-test toccati in locale.
+**Test**: casi nuovi in `pushRegistration.test.ts` e
+`usePushNotifications.test.ts`; `npx tsc` e solo i test toccati in locale.
+
+Stato: PR #2058 (a04561f2).
 
 ### Parte B2 — Reset e collegamento chiudono anche i token push (server)
 
@@ -218,8 +221,16 @@ Branch `fix/TASK-567-c2-sign-in-lockout`.
 1. `FailedSignIns` conta per **(email, IP)**: 5 sbagliate in 15 minuti
    fermano quell'indirizzo per quell'email. Per non aprire la prova da
    tanti IP resta un tetto per sola email più alto: **50** in 15 minuti
-   (scelta dell'agente su delega). Una password giusta azzera entrambi.
+   (scelta dell'agente su delega). Una password giusta azzera il conto di
+   quel client e quello dell'email; il reset della password (senza client)
+   azzera ogni conto dell'email.
 2. `POST /session` passa `request.client.host` a `sign_in`.
+3. Gli sbagli da una sessione già aperta («Change email», `contact.py`,
+   senza IP) hanno un conto loro, che come prima ferma il login da ogni IP:
+   un estraneo non ha una sessione per usarlo. `contact.py` e
+   `account_email.py` non cambiano.
+
+Stato: PR #2061 (3b1a70c0).
 
 **Criteri**
 
@@ -236,10 +247,20 @@ Branch `fix/TASK-567-c2-sign-in-lockout`.
 
 Branch `fix/TASK-567-c3-team-code-tries`.
 
-1. In `Teams.join` (`game_teams.py:286`): **10** codici sbagliati in un'ora
-   per account danno 429 con «Too many wrong codes. Try again later.»
-   (testo nuovo: va al sì dell'utente prima della PR pronta); in memoria,
-   come `FailedSignIns`. Un codice giusto non azzera (non serve).
+1. In `Teams.join` (`game_teams.py:286`): **10** codici sbagliati
+   (`MAX_WRONG_CODES`) in **un'ora** (`WRONG_CODES_WINDOW_S`, finestra
+   scorrevole) per account danno 429 `too_many_requests` con `Retry-After`,
+   anche per un codice giusto. Il conto sta in memoria (`WrongCodes` su
+   `app.state`), come `FailedSignIns`. Un codice giusto non azzera (non
+   serve); una stringa che non è un codice (`normalized_code` None) non
+   indovina niente e non si conta. Scelta dell'agente su delega, approvata
+   da fork 4 il 2026-12-05.
+2. Nessun testo nuovo nell'app: per un 429 mostra il suo «Too many tries.
+   Wait {minutes} minutes and try again.», già tradotto (`teamProblem` →
+   `accountProblem`, `account/messages.ts:79`). Il messaggio dell'API
+   (`TOO_MANY_CODES`, solo nel JSON) non si vede.
+
+Stato: PR #2065 (54a8c5d5).
 
 **Criteri**
 
@@ -334,6 +355,7 @@ apps/mobile/src/notifications/pushSent.ts                (B1)
 apps/mobile/src/notifications/pushRegistration.ts        (B1)
 apps/mobile/src/notifications/usePushNotifications.ts    (B1)
 apps/mobile/src/notifications/pushRegistration.test.ts   (B1)
+apps/mobile/src/notifications/usePushNotifications.test.ts (B1, ok di fork 4)
 services/api/shaperoute_api/account_email.py             (B2)
 services/api/shaperoute_api/sign_in_providers.py         (B2)
 services/api/tests/test_push_tokens_reset.py             (B2, nuovo)

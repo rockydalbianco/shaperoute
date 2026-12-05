@@ -1,7 +1,8 @@
 # TASK-554 — Server: Explore più veloce e il catalogo più leggero in memoria
 
-**Stato**: In corso · parte 0 (piano, misure di partenza, lista dei file),
-nessun codice
+**Stato**: In chiusura · A (#1975) e B (#1981) armate da fork 4, si
+uniscono a CI verde; sul server col prossimo passo, col sì dell'utente.
+A2 e C chiuse senza codice con le letture del server (vedi «Esito»)
 **Fase**: 5 · **Branch**: parte 0 `docs/TASK-554-part-0` (senza PR, la
 raccoglie il lotto docs del Coordinatore); poi una PR per parte
 **ADR**: nessuna per A e B (stesso risultato, nessuna scelta architetturale);
@@ -160,4 +161,43 @@ anche in parallelo) → A2 e C secondo le letture sul server.
 
 ## Esito
 
-—
+**Letture sul server** (2026-12-05, fork 4; `out/TASK-554/letture-server.txt`
+della copia principale, fatte con la copia corretta
+`out/coordinatore/letture-554.sh`: lo script della parte 0 aveva due
+difetti, l'apice nella stringa remota e `docker exec -T` che consumava lo
+stdin):
+
+- `runs`: 15 righe, 6 con percorso, 632 kB. La query di `GET /recommended`
+  a Milano: 30 ms di esecuzione e 28 di pianificazione, scansione di 15
+  righe.
+- Contenitore api 4,86 GiB su 7,57; processo principale 2,74 GB di RSS,
+  due worker 1,26 e 1,07 GB.
+- Conteggi delle richieste: nessuno, il log dell'api non le scrive in quel
+  formato.
+
+**A** — #1975 (`b34aaadb`): `RouteKeys`, la chiave di ogni percorso del
+catalogo calcolata una volta.
+
+**B** — #1981 (`d151cbc6`): i punti in numpy (`Line`), l'ordine di
+`/catalog` tenuto per gli ultimi 32 punti. Stesso script su `main` e sul
+ramo (`out/TASK-554/misura_dopo_b.py`, Mac carico): 112,5 → 16,8 B a punto
+(512 → 76 MB), pagine successive di `/catalog` 93 → 3 ms, `near()` a Milano
+9,9 → 2,1 ms. Risposte identiche byte per byte
+(`test_recommended_same_answers.py`, hash scritti col codice di `main`
+32e44779).
+
+**A2 — chiusa, non serve**, deciso dall'agente su delega dell'utente:
+6 corse con percorso e 30 ms, sotto entrambe le soglie (50 ms, 20 000
+corse). Nessuna migrazione. Da riaprire, come task nuovo, se le corse con
+percorso superano le 20 000.
+
+**C — chiusa senza codice**, deciso dall'agente su delega dell'utente. Il
+processo principale tiene 2,74 GB, ma i numeri non dicono che a tenerli
+siano i percorsi a tema e i tratti: nessun conteggio d'uso, e le zone di
+`ActivityGraphs` nel processo principale servono anche ad altro (indicazioni
+`directions_of`, archivio dei percorsi), quindi spostare nei worker solo
+quei due lavori non garantisce memoria liberata e cambierebbe
+l'orchestrazione (M–L, un ADR) su una stima. Il passo giusto viene prima:
+dopo il deploy di B rimisurare l'RSS del processo principale (atteso circa
+0,44 GB in meno) e capire cosa tiene il resto. È un task nuovo, se il
+Coordinatore lo vuole.

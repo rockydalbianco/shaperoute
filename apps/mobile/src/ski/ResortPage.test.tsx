@@ -1,4 +1,11 @@
-import type { SkiResort, SkiResortMine } from "@shaperoute/shared-types";
+import type {
+  SkiResort,
+  SkiResortBoard,
+  SkiResortLines,
+  SkiResortMine,
+} from "@shaperoute/shared-types";
+import board from "@shaperoute/shared-types/fixtures/ski-resort-board.json";
+import lines from "@shaperoute/shared-types/fixtures/ski-resort-lines.json";
 import mine from "@shaperoute/shared-types/fixtures/ski-resort-mine.json";
 import resorts from "@shaperoute/shared-types/fixtures/ski-resorts.json";
 import weather from "@shaperoute/shared-types/fixtures/ski-resort-weather.json";
@@ -9,6 +16,7 @@ import { answers } from "../account/testing";
 import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { elevationsLabel, ResortPage, websiteOf } from "./ResortPage";
 
+jest.mock("react-native-webview");
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -110,4 +118,24 @@ test("under the next 24 hours, the next 7 days; then one's own days there", asyn
   expect(await screen.findByTestId("resort-days")).toBeOnTheScreen();
   expect(await screen.findByTestId("resort-mine")).toBeOnTheScreen();
   expect(skiResortMineOf).toHaveBeenCalledWith(FULL.id);
+});
+
+test("then the map of its pistes and lifts, and the season's leaderboard", async () => {
+  const skiResortLinesOf = jest.fn(async () => lines as SkiResortLines);
+  const skiResortBoardOf = jest.fn(async () => board as SkiResortBoard);
+  await render(
+    <DrawingsContext.Provider
+      value={{ skiResortLinesOf, skiResortBoardOf } as unknown as DrawingsDoor}
+    >
+      {page(FULL)}
+    </DrawingsContext.Provider>,
+  );
+  expect(await screen.findByTestId("resort-pistes")).toBeOnTheScreen();
+  expect(await screen.findByTestId("resort-board")).toBeOnTheScreen();
+  expect(skiResortLinesOf).toHaveBeenCalledWith(FULL.id);
+  expect(skiResortBoardOf).toHaveBeenCalledWith(
+    FULL.id,
+    expect.any(String),
+    expect.any(String),
+  );
 });

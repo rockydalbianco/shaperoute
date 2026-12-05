@@ -36,6 +36,7 @@ import { missingFields } from "../groups/GroupForm";
 import { fetchMyGroups } from "../groups/groupsApi";
 import { ALPINISM_SAFETY, GROUP_SAFETY } from "../groups/groupText";
 import { t, tLater } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import { negativeComment } from "../social/commentText";
 import { useFollowsDoor } from "../social/followsDoor";
 import { SportLine } from "../sportSigns/SportIcon";
@@ -343,12 +344,15 @@ function Form({
     setProblem(groupRunProblem(outcome));
   }
 
-  const day = at.toLocaleDateString(undefined, {
+  const day = at.toLocaleDateString(appLanguage(), {
     weekday: "short",
     day: "numeric",
     month: "short",
   });
-  const time = at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  const time = at.toLocaleTimeString(appLanguage(), {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   const heading =
     mode.kind === "change"
       ? t("Edit")

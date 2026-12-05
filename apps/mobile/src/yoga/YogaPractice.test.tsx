@@ -8,8 +8,8 @@ import { resetChoicesForTests } from "../stretch/stretchChoices";
 import { YogaPractice } from "./YogaPractice";
 
 // «Practice» of the Yoga mode (TASK-531 part B3, ADR-0426, the sketch the
-// user approved on 2026-12-02): Practices · Courses · Poses. «Courses» says
-// «Soon» until part C (the user's choice of 2026-12-03).
+// user approved on 2026-12-02): Practices · Courses · Poses. «Courses» lists
+// the courses since part C.
 
 // The stretching pages have their own safe-area edges (TASK-540, O21).
 jest.mock(
@@ -28,6 +28,10 @@ jest.mock("./classes/classesOn", () => ({
   },
 }));
 
+const { startCategorySession } = jest.requireMock<{ startCategorySession: jest.Mock }>(
+  "../stretchSport/StretchSessionHost",
+);
+
 function press(testID: string) {
   return act(async () => {
     fireEvent.press(screen.getByTestId(testID));
@@ -39,6 +43,7 @@ const radio = (testID: string) => screen.getByTestId(testID).props.accessibility
 beforeEach(() => {
   jest.useFakeTimers();
   resetChoicesForTests();
+  startCategorySession.mockClear();
   mockClassesOn = false;
 });
 afterEach(() => {
@@ -89,14 +94,18 @@ describe("«Practice»", () => {
     expect(screen.queryByTestId("yoga-practice-page")).toBeNull();
   });
 
-  it("says «Soon» for the courses", async () => {
+  it("lists the courses, whose page starts a day as yoga (TASK-531 part C)", async () => {
     await render(<YogaPractice />);
     await press("yoga-part-courses");
     expect(radio("yoga-part-courses").checked).toBe(true);
-    expect(
-      within(screen.getByTestId("yoga-courses-soon")).getByText("Soon"),
-    ).toBeOnTheScreen();
+    expect(screen.getByTestId("yoga-courses")).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^yoga-course-course_[a-z]+$/)).toHaveLength(9);
     expect(screen.queryByTestId("yoga-group-goals")).toBeNull();
+    await press("yoga-course-course_toes");
+    expect(screen.getByRole("header", { name: "Touch your toes" })).toBeOnTheScreen();
+    await press("yoga-course-start");
+    expect(startCategorySession.mock.calls[0][0]).toBe("course_toes_d01");
+    expect(startCategorySession.mock.calls[0][3]).toBe("yoga");
   });
 
   it("asks yoga teachers to write, under the practices and the courses", async () => {

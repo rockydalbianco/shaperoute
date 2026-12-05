@@ -20,6 +20,15 @@ import {
 import { Tap } from "../ui/Tap";
 import { YOGA_CLASSES_ON } from "./classes/classesOn";
 import { YourClass } from "./classes/YourClass";
+import { CoursePage } from "./CoursePage";
+import {
+  coursesInProgress,
+  openDay,
+  progressOf,
+  useCourseProgress,
+} from "./courseProgress";
+import { type Course, daysOf } from "./courses";
+import { courseName } from "./courseText";
 import { PracticePage } from "./PracticePage";
 import {
   composePractice,
@@ -42,8 +51,9 @@ type Props = {
  * sketch the user approved on 2026-12-02): this week from Monday, the
  * practice suggested for this time of the day with «Start», and the last
  * session. Signed out, the suggestion alone: the week and the last session
- * come from one's own activities. The course in progress («Your course»)
- * comes with the courses, in part C. With the live classes on, the nearest
+ * come from one's own activities. Over the suggestion, the course moved
+ * last and not finished, «Your course», with its open day; a touch opens
+ * its page (TASK-531 part C). With the live classes on, the nearest
  * class booked, «Your class» (TASK-548 part B, ADR-0432).
  */
 export function YogaToday({ now, fetchFn }: Props) {
@@ -57,6 +67,9 @@ export function YogaToday({ now, fetchFn }: Props) {
   // under the finger at eleven o'clock sharp.
   const [opened] = useState(() => now ?? new Date());
   const [open, setOpen] = useState<string | null>(null);
+  const [course, setCourse] = useState<string | null>(null);
+  const kept = useCourseProgress();
+  const mine = coursesInProgress(kept)[0];
   const week = useYogaWeek(opened, fetchFn);
   const practice = suggestedPractice(opened);
   const routine = composePractice(
@@ -87,6 +100,22 @@ export function YogaToday({ now, fetchFn }: Props) {
         )}
 
         {YOGA_CLASSES_ON && <YourClass fetchFn={fetchFn} />}
+
+        {mine !== undefined && (
+          <Tap
+            style={[styles.card, styles.course]}
+            onPress={() => setCourse(mine.key)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t("Your course")}: ${courseName(mine)}, ${courseDayLine(mine, kept)}`}
+            testID="yoga-your-course"
+          >
+            <Text style={[styles.over, { color: color.stretch.body }]}>
+              {t("Your course")}
+            </Text>
+            <Text style={styles.name}>{courseName(mine)}</Text>
+            <Text style={styles.muted}>{courseDayLine(mine, kept)}</Text>
+          </Tap>
+        )}
 
         <View style={styles.card} testID="yoga-suggested">
           <Tap
@@ -132,8 +161,25 @@ export function YogaToday({ now, fetchFn }: Props) {
       {open !== null && (
         <PracticePage key={open} practiceKey={open} onClose={() => setOpen(null)} />
       )}
+      {course !== null && (
+        <CoursePage
+          key={course}
+          courseKey={course}
+          activity={YOGA}
+          onClose={() => setCourse(null)}
+        />
+      )}
     </View>
   );
+}
+
+/** «Day 4 of 14»: the open day of a course in progress. */
+function courseDayLine(course: Course, kept: Parameters<typeof progressOf>[1]): string {
+  const days = daysOf(course);
+  return t("Day {day} of {days}", {
+    day: openDay(course, progressOf(course, kept)) ?? days,
+    days,
+  });
 }
 
 const styles = StyleSheet.create({
@@ -168,6 +214,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.border,
     backgroundColor: color.surface,
+  },
+  // The course's words one under the other, the whole card one button.
+  course: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: space.xs,
   },
   words: {
     flex: 1,

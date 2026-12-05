@@ -11,6 +11,9 @@ import { forgetGymOf } from "../gym/gymOutbox";
 import { forgetHistoriesOf } from "../gym/gymHistoryCache";
 import { forgetPlansOf } from "../gym/plans";
 import { forgetWorkoutOf } from "../gym/workoutStore";
+import { forgetMatchesOf } from "../match/matchOut";
+import { forgetNamesOf } from "../match/matchNames";
+import { forgetMatchOf } from "../match/matchStore";
 import { forgetRunsOf } from "../navigation/trackStore";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
@@ -20,6 +23,7 @@ import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
 import { keptList } from "../storage/keptList";
 import { forgetStravaOf } from "../strava/stravaOutbox";
+import { forgetRoutinesOf } from "../stretch/routineStore";
 import { forgetStretchOf } from "../stretchSport/stretchOutbox";
 import { forgetWatchRunsOf } from "../watch/watchRuns";
 import { forgetOwnedFile } from "./currentOwner";
@@ -86,6 +90,10 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetPlansOf(owner);
   forgetPoolOf(owner);
   forgetStretchOf(owner);
+  forgetRoutinesOf(owner);
+  // Its matches not sent, and the teams it wrote (TASK-552 part B3).
+  forgetMatchesOf(owner);
+  forgetNamesOf(owner);
   // Its body and its heart (part D), and its weigh-ins (TASK-489 K1): each
   // account has its own.
   forgetOwnedFile(BODY_FILE, owner);
@@ -96,6 +104,7 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetRunsOf(owner);
   forgetWorkoutOf(owner);
   forgetPoolSwimOf(owner);
+  forgetMatchOf(owner);
   forgetWatchRunsOf(owner);
   forgetMapPictures();
   forgetSavedFeedOf(owner);

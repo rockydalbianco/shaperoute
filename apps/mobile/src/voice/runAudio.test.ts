@@ -9,6 +9,8 @@ import {
   RUN_AUDIO,
   say,
   startRunAudio,
+  STRETCH_AUDIO,
+  stretchAudio,
 } from "./runAudio";
 
 jest.mock("expo-speech", () => ({
@@ -163,4 +165,46 @@ test("an app built before expo-audio, and Android, speak as before", async () =>
   await jest.advanceTimersByTimeAsync(QUIET_CHECK_MS * 3);
   expect(mockExpoAudio.setAudioModeAsync).not.toHaveBeenCalled();
   expect(mockExpoAudio.setIsAudioActiveAsync).not.toHaveBeenCalled();
+});
+
+describe("the stretching's sound (TASK-535 part C)", () => {
+  it("is heard with the silent switch, mixed with the music, asked once", async () => {
+    expect(STRETCH_AUDIO).toEqual({
+      playsInSilentMode: true,
+      shouldPlayInBackground: false,
+      interruptionMode: "mixWithOthers",
+      allowsRecording: false,
+    });
+    await expect(stretchAudio()).resolves.toBe(true);
+    await expect(stretchAudio()).resolves.toBe(true);
+    expect(mockExpoAudio.setAudioModeAsync.mock.calls).toEqual([[STRETCH_AUDIO]]);
+  });
+
+  it("gives way to a run, which keeps its own mode, and is asked again after it", async () => {
+    await stretchAudio();
+    startRunAudio();
+    await expect(stretchAudio()).resolves.toBe(false);
+    endRunAudio();
+    await settled();
+    await expect(stretchAudio()).resolves.toBe(true);
+    expect(mockExpoAudio.setAudioModeAsync.mock.calls).toEqual([
+      [STRETCH_AUDIO],
+      [RUN_AUDIO],
+      [AFTER_RUN_AUDIO],
+      [STRETCH_AUDIO],
+    ]);
+  });
+
+  it("rings all the same when the mode cannot be set, on Android, or without expo-audio", async () => {
+    mockExpoAudio.setAudioModeAsync.mockRejectedValueOnce(new Error("busy"));
+    await expect(stretchAudio()).resolves.toBe(true);
+    resetRunAudio();
+    Platform.OS = "android";
+    await expect(stretchAudio()).resolves.toBe(true);
+    resetRunAudio();
+    Platform.OS = "ios";
+    mockNativeThere = false;
+    await expect(stretchAudio()).resolves.toBe(true);
+    expect(mockExpoAudio.setAudioModeAsync).toHaveBeenCalledTimes(1);
+  });
 });

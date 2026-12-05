@@ -132,12 +132,13 @@ test("each is saved as itself and never asked to the route engine", () => {
   }
 });
 
-test("the profiles come after mountaineering, before the gym, in the contract's order", () => {
+test("the profiles come after mountaineering, before the field sports, in the contract's order", () => {
   const order = SPORT_PROFILES.map((profile) => profile.activity);
   const first = order.indexOf("sailing");
   expect(order[first - 1]).toBe("alpinism");
   expect(order.slice(first, first + 4)).toEqual(WATER.map((sport) => sport.activity));
-  expect(order[first + 4]).toBe("gym");
+  // The six field sports (TASK-552) come after them, then the gym.
+  expect(order[first + 4]).toBe("football");
 });
 
 test("each says its name, its sign and what Health calls it", () => {

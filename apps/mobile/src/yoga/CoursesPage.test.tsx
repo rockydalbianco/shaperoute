@@ -5,7 +5,13 @@ import { stretchingCourses } from "./courses";
 import { CoursesPage } from "./CoursesPage";
 
 // «Courses» (TASK-531 part C, ADR-0426): the courses in progress, then all
-// of them, «Sun salutation» still «Soon».
+// of them, «Sun salutation» open since the flows (part D).
+
+// The stretching pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
@@ -66,15 +72,18 @@ describe("«Courses»", () => {
     expect(screen.getByText("Front splits")).toBeOnTheScreen();
   });
 
-  it("shows «Sun salutation» as «Soon», opening nothing", async () => {
+  it("opens «Sun salutation» like the others, «Soon» no more", async () => {
     await render(<CoursesPage activity="yoga" />);
     const sun = screen.getByTestId("yoga-course-course_sun");
-    expect(sun.props.accessibilityLabel).toBe(
-      "Sun salutation, 7 days · 5–10 min, Soon",
+    expect(sun.props.accessibilityLabel).toBe("Sun salutation, 7 days · 5–10 min");
+    expect(screen.queryByText("Soon")).toBeNull();
+    await act(async () => {
+      fireEvent.press(sun);
+    });
+    expect(screen.getByTestId("yoga-course-page")).toBeOnTheScreen();
+    expect(screen.getByTestId("yoga-course-day-title")).toHaveTextContent(
+      "Day 1 · Piece by piece",
     );
-    expect(screen.getByText("Soon")).toBeOnTheScreen();
-    fireEvent.press(sun);
-    expect(screen.queryByTestId("yoga-course-page")).toBeNull();
   });
 
   it("puts the courses begun first, the one moved last first, with their day", async () => {

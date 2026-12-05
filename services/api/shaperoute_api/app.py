@@ -99,6 +99,7 @@ from shaperoute_api.line_directions import (
     directions_of,
 )
 from shaperoute_api.live_shares import install_live_shares
+from shaperoute_api.matches import install_matches
 from shaperoute_api.messages import install_messages
 from shaperoute_api.moderation import install_moderation
 from shaperoute_api.muw_routes import MuwRouteCatalog, install_muw_routes
@@ -432,6 +433,9 @@ def create_app(
     # The stretching routines an account makes (TASK-466 part E); they need
     # a token.
     install_stretch_routines(app)
+    # The football and five-a-side matches, besides their runs (TASK-552
+    # part B2); they need a token.
+    install_matches(app)
     # The nights of sleep a person publishes, on the profile and in the
     # post of an activity (TASK-467 B1); they need a token.
     install_sleep(app)

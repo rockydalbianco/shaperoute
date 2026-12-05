@@ -85,7 +85,7 @@ describe("a course's progress", () => {
   it("does not move for a routine that is no course's day", () => {
     noteCourseDay("yoga_strength");
     noteCourseDay("neck");
-    noteCourseDay("course_sun_d01");
+    noteCourseDay("course_sun_d08");
     expect(files.has(PATH)).toBe(false);
   });
 

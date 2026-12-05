@@ -1,9 +1,9 @@
 import type { StretchSessionActivity } from "@shaperoute/shared-types";
 import { useState } from "react";
-import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
-import { ExercisePage } from "../stretch/ExercisePage";
+import { ExercisePage, SafeTop, StretchModal } from "../stretch/ExercisePage";
 import type { Exercise } from "../stretch/exercises";
 import { startCategorySession } from "../stretchSport/StretchSessionHost";
 import {
@@ -15,6 +15,7 @@ import {
   space,
   tracking,
 } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { Tap } from "../ui/Tap";
 import {
   finished,
@@ -23,6 +24,7 @@ import {
   startAgain,
   useCourseProgress,
 } from "./courseProgress";
+import { posesOf } from "../stretch/flows";
 import { composeDay, courseByKey, dayKey, daysOf } from "./courses";
 import {
   BACK_COURSES,
@@ -77,6 +79,8 @@ export function CoursePage({ courseKey, activity, onClose }: Props) {
   // once finished, the last.
   const day = asked !== null && stateOf(asked) !== "closed" ? asked : (open ?? days);
   const session = composeDay(course, day);
+  // A sequence's poses once each (part D), not every step of every round.
+  const poses = posesOf(session.exercises);
   const tint = color.stretch.body;
   const name = courseName(course);
   const start = () => {
@@ -89,19 +93,11 @@ export function CoursePage({ courseKey, activity, onClose }: Props) {
     onClose();
   };
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
+    <StretchModal onClose={onClose}>
       <View style={styles.page} testID="yoga-course-page">
-        <View style={styles.bar}>
-          <Tap
-            style={styles.close}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-            testID="yoga-course-close"
-          >
-            <Text style={styles.closeText}>✕</Text>
-          </Tap>
-        </View>
+        <SafeTop style={styles.bar}>
+          <CloseButton onPress={onClose} testID="yoga-course-close" />
+        </SafeTop>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.names}>
             <Text style={[styles.eyebrow, { color: tint }]}>{t("Course")}</Text>
@@ -211,7 +207,7 @@ export function CoursePage({ courseKey, activity, onClose }: Props) {
             </Text>
           </View>
           <View style={styles.list}>
-            {session.exercises.map((exercise, i) => (
+            {poses.map((exercise, i) => (
               <Tap
                 key={`${exercise.key}-${i}`}
                 style={styles.row}
@@ -224,7 +220,7 @@ export function CoursePage({ courseKey, activity, onClose }: Props) {
                   <View style={[styles.number, { borderColor: tint }]}>
                     <Text style={[styles.numberText, { color: tint }]}>{i + 1}</Text>
                   </View>
-                  {i < session.exercises.length - 1 && <View style={styles.line} />}
+                  {i < poses.length - 1 && <View style={styles.line} />}
                 </View>
                 <View style={styles.rowWords}>
                   <Text style={styles.rowName}>{t(exercise.name)}</Text>
@@ -254,7 +250,7 @@ export function CoursePage({ courseKey, activity, onClose }: Props) {
           <ExercisePage exercise={shown} tint={tint} onClose={() => setShown(null)} />
         )}
       </View>
-    </Modal>
+    </StretchModal>
   );
 }
 
@@ -266,22 +262,8 @@ const styles = StyleSheet.create({
     backgroundColor: color.background,
   },
   bar: {
-    paddingTop: space.xxl * 1.5,
     paddingHorizontal: space.lg,
     alignItems: "flex-end",
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-  },
-  closeText: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
   },
   content: {
     gap: space.md,

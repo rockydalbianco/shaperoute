@@ -157,7 +157,6 @@ export function CategoryPage({ categoryKey, onClose }: Props) {
         {/* Under the page's content, at its top corner (RunVideo). */}
         {video.layer}
         <SafeTop style={styles.bar}>
-          {video.pill}
           <CloseButton onPress={onClose} testID="stretch-category-close" />
         </SafeTop>
         <ScrollView contentContainerStyle={styles.content}>
@@ -287,15 +286,20 @@ export function CategoryPage({ categoryKey, onClose }: Props) {
           <Text style={styles.stop}>{t("Stop if it hurts.")}</Text>
         </ScrollView>
         <View style={styles.foot}>
-          <Tap
-            style={styles.start}
-            onPress={start}
-            accessibilityRole="button"
-            accessibilityLabel={`${t("Start")}, ${categoryName(key)}`}
-            testID="stretch-category-start"
-          >
-            <Text style={styles.startText}>{t("Start")}</Text>
-          </Tap>
+          {video.problem}
+          <View style={styles.footRow} testID="stretch-category-foot">
+            <Tap
+              style={styles.start}
+              onPress={start}
+              accessibilityRole="button"
+              accessibilityLabel={`${t("Start")}, ${categoryName(key)}`}
+              testID="stretch-category-start"
+            >
+              <Text style={styles.startText}>{t("Start")}</Text>
+            </Tap>
+            {/* Small, beside «Start», which stays the main button (TASK-535 B). */}
+            {video.pill}
+          </View>
         </View>
         {shown !== null && (
           <ExercisePage exercise={shown} tint={tint} onClose={() => setShown(null)} />
@@ -314,9 +318,7 @@ const styles = StyleSheet.create({
   },
   bar: {
     paddingHorizontal: space.lg,
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: space.md,
+    alignItems: "flex-end",
   },
   content: {
     gap: space.md,
@@ -432,12 +434,19 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   foot: {
+    gap: space.xs,
     paddingHorizontal: space.lg,
     paddingTop: space.sm,
     paddingBottom: space.xxl,
     backgroundColor: color.background,
   },
+  footRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
   start: {
+    flex: 1,
     minHeight: MIN_TAP_SIZE,
     alignItems: "center",
     justifyContent: "center",

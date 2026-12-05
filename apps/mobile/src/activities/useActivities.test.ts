@@ -96,6 +96,28 @@ test("the next page comes after the ones here, with its cursor", async () => {
   expect(fetchFn).toHaveBeenCalledTimes(2);
 });
 
+test("a reader of days far back asks for the biggest page, the list for its own (TASK-538)", async () => {
+  const fetchFn = answers(
+    { status: 200, body: page([STAR], CURSOR, 3) },
+    { status: 200, body: page([FREE], "1789796401000000-2", 3) },
+    { status: 200, body: page([earlier(5)], null, 3) },
+  );
+  const { result } = await hook(fetchFn);
+  await act(async () => result.current.loadOlder?.());
+  expect(fetchFn.mock.calls[1][0]).toBe(
+    `http://api/me/activities?cursor=${CURSOR}&limit=50`,
+  );
+  await act(async () => result.current.loadMore());
+  expect(fetchFn.mock.calls[2][0]).toBe(
+    "http://api/me/activities?cursor=1789796401000000-2",
+  );
+  expect(result.current.list.map((activity) => activity.id)).toEqual([
+    STAR.id,
+    FREE.id,
+    earlier(5).id,
+  ]);
+});
+
 test("a page never repeats a run already here", async () => {
   const fetchFn = answers(
     { status: 200, body: page([STAR, FREE], CURSOR, 3) },

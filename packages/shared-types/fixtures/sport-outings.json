@@ -10,6 +10,9 @@
       "duration_s": 13200,
       "climb_m": 1240,
       "top_m": 2861.4,
+      "top_speed_mps": null,
+      "waves": null,
+      "longest_wave_m": null,
       "title": "Punta Rossa",
       "place": "Ceresole Reale"
     },
@@ -20,6 +23,9 @@
       "duration_s": 7800,
       "climb_m": null,
       "top_m": null,
+      "top_speed_mps": null,
+      "waves": null,
+      "longest_wave_m": null,
       "title": null,
       "place": null
     }

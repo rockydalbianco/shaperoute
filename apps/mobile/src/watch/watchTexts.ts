@@ -5,7 +5,7 @@ import fr from "../../locales/fr.json";
 import it from "../../locales/it.json";
 import { tLater } from "../i18n";
 import { LANGUAGES, type Language } from "../i18n/languages";
-import { TABLES } from "../i18n/translate";
+import { CONTEXT_MARK, TABLES } from "../i18n/translate";
 import { WATCH_SPORTS } from "./watchSports";
 
 /**
@@ -142,11 +142,14 @@ function quoted(text: string): string {
   return `"${text.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n")}"`;
 }
 
-/** The Localizable.strings of `language`: each text by its English one. */
+/** The Localizable.strings of `language`: each text by its English one. A
+ * text told apart by its context, «Football@@sport» (TASK-552), is written
+ * in English without it, as the app writes it (CONTEXT_MARK). */
 export function watchStrings(language: Language): string {
   const table = language === "en" ? undefined : TABLES[language];
   const lines = [...WATCH_TEXTS, ...WATCH_SPORT_NAMES].map(
-    (text) => `${quoted(text)} = ${quoted(table?.[text] ?? text)};`,
+    (text) =>
+      `${quoted(text)} = ${quoted(table?.[text] ?? text.split(CONTEXT_MARK)[0])};`,
   );
   return stringsFile(lines);
 }

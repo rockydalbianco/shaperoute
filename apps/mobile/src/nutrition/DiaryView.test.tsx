@@ -108,7 +108,7 @@ test("a food is found by name, its grams typed, its calories estimated", async (
   const lunch = within(screen.getByTestId("meal-lunch"));
   expect(lunch.getByLabelText("Pasta, cooked, 180 g, 284 kcal")).toBeOnTheScreen();
   expect(screen.getByTestId("meal-lunch-kcal")).toHaveTextContent("284 kcal");
-  expect(screen.getByLabelText("Eaten, 284")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Eaten, 284 kcal")).toBeOnTheScreen();
   // Kept on the phone, under the day.
   expect(loadDiaryMonth("2026-11")[TODAY].lunch).toEqual([
     { food: expect.objectContaining({ key: PASTA, kcalPer100g: 158 }), grams: 180 },
@@ -133,7 +133,7 @@ test("a portion touched changes its grams, or is removed", async () => {
   expect(screen.getByTestId("add-food-grams-input")).toHaveDisplayValue("180");
   await fireEvent.changeText(screen.getByTestId("add-food-grams-input"), "100");
   await fireEvent.press(screen.getByTestId("add-food-confirm"));
-  expect(screen.getByLabelText("Eaten, 158")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Eaten, 158 kcal")).toBeOnTheScreen();
   expect(loadDiaryMonth("2026-11")[TODAY].lunch[0].grams).toBe(100);
 
   await fireEvent.press(screen.getByTestId("meal-lunch-portion-0"));
@@ -214,17 +214,33 @@ test("the target is the number the user writes, with what is left of it", async 
   await fireEvent.changeText(screen.getByTestId("target-input"), "2000");
   await fireEvent.press(screen.getByTestId("target-save"));
   expect(loadSettings().target).toBe(2000);
-  expect(screen.getByText("My daily target 2000 (set by you)")).toBeOnTheScreen();
+  expect(screen.getByText("My daily target 2000 kcal (set by you)")).toBeOnTheScreen();
   // In Italian the line is longer than the card: the name takes a second
   // line and «Left» stays whole (seen in the simulator, 2026-12-02).
   expect(
     StyleSheet.flatten(screen.getByTestId("diary-target-name").props.style).flexShrink,
   ).toBe(1);
-  expect(screen.getByTestId("diary-left")).toHaveTextContent("Left 2000");
+  expect(screen.getByTestId("diary-left")).toHaveTextContent("Left 2000 kcal");
 
   await addFood("lunch", "pasta cooked", PASTA, "180");
   await fireEvent.press(screen.getByTestId("add-food-confirm"));
-  expect(screen.getByTestId("diary-left")).toHaveTextContent("Left 1716");
+  expect(screen.getByTestId("diary-left")).toHaveTextContent("Left 1716 kcal");
+});
+
+test("every number of energy has a small «kcal» beside it, never a «—» (TASK-538)", async () => {
+  await render(<DiaryView today={TODAY} />);
+  // Nothing eaten yet: «—» alone.
+  expect(screen.queryByTestId("diary-unit-eaten")).toBeNull();
+  expect(screen.queryByTestId("diary-unit-balance")).toBeNull();
+
+  await addFood("lunch", "pasta cooked", PASTA, "180");
+  await fireEvent.press(screen.getByTestId("add-food-confirm"));
+  for (const id of ["diary-unit-eaten", "diary-unit-used", "diary-unit-balance"]) {
+    expect(screen.getByTestId(id)).toHaveTextContent("kcal");
+    expect(StyleSheet.flatten(screen.getByTestId(id).props.style).color).toBe(
+      color.textMuted,
+    );
+  }
 });
 
 test("after a weigh-in only MuW's estimate offers to be worked out again", async () => {
@@ -279,7 +295,7 @@ test("in Italian the foods are looked for and shown in Italian", async () => {
   expect(screen.getByRole("header", { name: "Pasta, cotta" })).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("add-food-confirm"));
   expect(screen.getByLabelText("Pasta, cotta, 180 g, 284 kcal")).toBeOnTheScreen();
-  expect(screen.getByLabelText("Mangiate, 284")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Mangiate, 284 kcal")).toBeOnTheScreen();
 });
 
 test("«Eaten as planned» writes the day as the plan has it", async () => {
@@ -296,7 +312,7 @@ test("«Eaten as planned» writes the day as the plan has it", async () => {
   await render(<DiaryView today={TODAY} />);
   await fireEvent.press(screen.getByRole("button", { name: "Eaten as planned" }));
   expect(screen.getByLabelText("Pasta, cooked, 180 g, 284 kcal")).toBeOnTheScreen();
-  expect(screen.getByLabelText("Eaten, 284")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Eaten, 284 kcal")).toBeOnTheScreen();
   expect(loadDiaryMonth("2026-11")[TODAY].lunch).toHaveLength(1);
   // Written once: it is not offered over what the day already has.
   expect(screen.queryByTestId("diary-as-planned")).toBeNull();
@@ -371,7 +387,9 @@ async function showDiary(fields: Partial<ActivitiesDoor>, now: Date = EVENING) {
 
 test("«Used (est.)» is the rest so far and the activities of the day", async () => {
   await showDiary({ list: [MORNING_RUN] });
-  expect(screen.getByLabelText(`Used (est.), ${REST_SO_FAR + RUN}`)).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(`Used (est.), ${REST_SO_FAR + RUN} kcal`),
+  ).toBeOnTheScreen();
   expect(
     screen.getByText("Today the energy at rest is counted up to now."),
   ).toBeOnTheScreen();
@@ -382,7 +400,7 @@ test("«Used (est.)» is the rest so far and the activities of the day", async (
 test("a day that is over counts its whole rest, and does not say «so far»", async () => {
   await showDiary({ list: [MORNING_RUN] });
   await fireEvent.press(screen.getByTestId("diary-previous"));
-  expect(screen.getByLabelText(`Used (est.), ${REST}`)).toBeOnTheScreen();
+  expect(screen.getByLabelText(`Used (est.), ${REST} kcal`)).toBeOnTheScreen();
   expect(screen.queryByTestId("diary-so-far")).toBeNull();
 });
 
@@ -391,20 +409,20 @@ test("«Balance» is eaten less used, with its sign and its word", async () => {
   await addFood("lunch", "pasta cooked", PASTA, "180");
   await fireEvent.press(screen.getByTestId("add-food-confirm"));
   const balance = REST_SO_FAR + RUN - 284;
-  expect(screen.getByLabelText(`Balance, −${balance}, Deficit`)).toBeOnTheScreen();
+  expect(screen.getByLabelText(`Balance, −${balance} kcal, Deficit`)).toBeOnTheScreen();
 
   // More eaten than used: a surplus, with its plus.
   await act(async () => {
     writeRest(1);
   });
   expect(
-    screen.getByLabelText(`Balance, +${284 - 1 - RUN}, Surplus`),
+    screen.getByLabelText(`Balance, +${284 - 1 - RUN} kcal, Surplus`),
   ).toBeOnTheScreen();
 });
 
 test("with nobody signed in only the rest is counted, and the sheet says why", async () => {
   await render(<DiaryView today={TODAY} now={EVENING} />);
-  expect(screen.getByLabelText(`Used (est.), ${REST_SO_FAR}`)).toBeOnTheScreen();
+  expect(screen.getByLabelText(`Used (est.), ${REST_SO_FAR} kcal`)).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("diary-used"));
   expect(screen.getByRole("header", { name: "Energy you use" })).toBeOnTheScreen();
   expect(screen.getByText("Log in to count your activities.")).toBeOnTheScreen();
@@ -413,7 +431,7 @@ test("with nobody signed in only the rest is counted, and the sheet says why", a
 
 test("a list that did not come leaves the rest alone, and the sheet says so", async () => {
   await showDiary({ status: "failed" });
-  expect(screen.getByLabelText(`Used (est.), ${REST_SO_FAR}`)).toBeOnTheScreen();
+  expect(screen.getByLabelText(`Used (est.), ${REST_SO_FAR} kcal`)).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("diary-used"));
   expect(
     screen.getByText(
@@ -441,7 +459,7 @@ test("a page that did not come is not asked for again by itself", async () => {
   const loadMore = jest.fn();
   await showDiary({ list: [MORNING_RUN], more: true, problem: "No network", loadMore });
   expect(loadMore).not.toHaveBeenCalled();
-  expect(screen.getByLabelText(`Used (est.), ${REST_SO_FAR}`)).toBeOnTheScreen();
+  expect(screen.getByLabelText(`Used (est.), ${REST_SO_FAR} kcal`)).toBeOnTheScreen();
 });
 
 test("«Energy you use» lists the rest and each activity with its calories", async () => {
@@ -480,7 +498,7 @@ test("the rest is written by the user, and the estimate comes back", async () =>
   await fireEvent.press(screen.getByTestId("energy-edit-save"));
   expect(loadSettings().edits.restKcalPerDay).toBe(2000);
   expect(screen.getByLabelText("At rest (set by you), 1500 kcal")).toBeOnTheScreen();
-  expect(screen.getByLabelText(`Used (est.), ${1500 + RUN}`)).toBeOnTheScreen();
+  expect(screen.getByLabelText(`Used (est.), ${1500 + RUN} kcal`)).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByTestId("energy-rest"));
   expect(screen.getByTestId("energy-edit-input")).toHaveProp("value", "2000");
@@ -516,7 +534,9 @@ test("the calories of an activity are written by the user, and say «edited»", 
   expect(
     screen.getByLabelText("Run · 4.01 km, 07:10, 350 kcal, edited"),
   ).toBeOnTheScreen();
-  expect(screen.getByLabelText(`Used (est.), ${REST_SO_FAR + 350}`)).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(`Used (est.), ${REST_SO_FAR + 350} kcal`),
+  ).toBeOnTheScreen();
 
   await fireEvent.press(screen.getByTestId("energy-activity-run"));
   await fireEvent.press(screen.getByTestId("energy-edit-estimate-back"));
@@ -546,14 +566,16 @@ test("the balance of a day written before follows the diary of that day", async 
   await showDiary({ list: [MORNING_RUN] });
   await fireEvent.press(screen.getByTestId("diary-previous"));
   const eaten = Math.round(FOOD_TABLE[0].kcalPer100g);
-  expect(screen.getByLabelText(`Balance, −${REST - eaten}, Deficit`)).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(`Balance, −${REST - eaten} kcal, Deficit`),
+  ).toBeOnTheScreen();
 });
 
 test("in Italian the energy is said in Italian", async () => {
   await act(async () => saveLanguageChoice("it"));
   await showDiary({ list: [MORNING_RUN] });
   expect(
-    screen.getByText("Oggi l'energia a riposo è contata fino a adesso."),
+    screen.getByText("Oggi l'energia a riposo è contata finora."),
   ).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("diary-used"));
   expect(screen.getByRole("header", { name: "Energia che consumi" })).toBeOnTheScreen();
@@ -687,6 +709,24 @@ test("the week under the diary has a day to a button, none after today", async (
   expect(week.getAllByRole("button")).toHaveLength(7);
 });
 
+test("the week tells eaten from used by shape and two words, not colour alone (TASK-540)", async () => {
+  await render(<DiaryView today={TODAY} now={EVENING} />);
+  const week = within(screen.getByTestId("diary-week"));
+  const eaten = StyleSheet.flatten(
+    week.getAllByTestId("diary-week-eaten")[0].props.style,
+  );
+  const used = StyleSheet.flatten(
+    week.getAllByTestId("diary-week-used")[0].props.style,
+  );
+  // Eaten: a full column; used: its rim only.
+  expect(eaten.backgroundColor).toBe(color.food);
+  expect(used.backgroundColor).toBe("transparent");
+  expect(used.borderColor).toBe(color.energy);
+  const legend = within(screen.getByTestId("diary-week-legend"));
+  expect(legend.getByText("Eaten")).toBeOnTheScreen();
+  expect(legend.getByText("Used (est.)")).toBeOnTheScreen();
+});
+
 test("a day touched in the week takes the diary there", async () => {
   await act(async () => {
     writeDay(
@@ -708,7 +748,7 @@ test("a day touched in the week takes the diary there", async () => {
   ).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("diary-week-2026-11-18"));
   expect(screen.getByTestId("diary-day")).toHaveTextContent("Wed 18 Nov 2026");
-  expect(screen.getByLabelText("Eaten, 158")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Eaten, 158 kcal")).toBeOnTheScreen();
   expect(screen.getByTestId("diary-week-2026-11-18")).toBeSelected();
 });
 

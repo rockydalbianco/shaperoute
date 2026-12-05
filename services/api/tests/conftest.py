@@ -28,6 +28,18 @@ IMAGE = "postgis/postgis:16-3.4"
 PASSWORD = "test-only"
 START_TIMEOUT_S = 120
 
+# The server only ever holds throwaway databases (TASK-559 C1a): its data
+# lives in memory and it never waits for the disk. Durability is all these
+# settings give up; SQL behaves exactly the same. Each test creates a
+# database and applies every migration, so the disk waits were most of the
+# API suite's time in CI.
+THROWAWAY_SETTINGS = (
+    "-c", "fsync=off",
+    "-c", "synchronous_commit=off",
+    "-c", "full_page_writes=off",
+)  # fmt: skip
+DATA_DIR = "/var/lib/postgresql/data"
+
 
 def _docker_server() -> Iterator[str]:
     container = subprocess.run(
@@ -35,7 +47,9 @@ def _docker_server() -> Iterator[str]:
             "docker", "run", "-d", "--rm",
             "-e", f"POSTGRES_PASSWORD={PASSWORD}",
             "-p", "127.0.0.1::5432",
+            "--tmpfs", DATA_DIR,
             IMAGE,
+            *THROWAWAY_SETTINGS,
         ],
         check=True, capture_output=True, text=True,
     ).stdout.strip()  # fmt: skip

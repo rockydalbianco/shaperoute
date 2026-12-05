@@ -4,17 +4,22 @@ import {
   YOGA_CLASS_LEVELS,
   YOGA_CLASS_STATUSES,
   type YogaClass,
+  type YogaClassBookings,
+  type YogaClassChange,
   type YogaClasses,
   type YogaClassLanguage,
   type YogaClassLevel,
+  type YogaClassRequest,
   type YogaClassStatus,
   type YogaTeacher,
+  type YogaTeacherMe,
 } from "@shaperoute/shared-types";
 
 import { accountProblem } from "../../account/messages";
 import { type AccountOutcome, ask } from "../../api/accounts";
 import { isPerson } from "../../api/people";
 import { t } from "../../i18n";
+import { negativeComment } from "../../social/commentText";
 
 /**
  * The live yoga classes of the API (TASK-548 part A, ADR-0432, docs/API.md
@@ -78,6 +83,19 @@ export function isMyYogaClasses(body: unknown): body is MyYogaClasses {
     body.booked.every(isYogaClass) &&
     Array.isArray(body.teaching) &&
     body.teaching.every(isYogaClass)
+  );
+}
+
+export function isYogaTeacherMe(body: unknown): body is YogaTeacherMe {
+  return isRecord(body) && typeof body.teacher === "boolean" && isText(body.about);
+}
+
+export function isYogaClassBookings(body: unknown): body is YogaClassBookings {
+  return (
+    isRecord(body) &&
+    Array.isArray(body.people) &&
+    body.people.every(isPerson) &&
+    isCount(body.total)
   );
 }
 
@@ -157,7 +175,78 @@ export function unbookYogaClass(
   );
 }
 
-/** What the API said, as the class's page shows it. */
+/** GET /me/yoga-teacher: whether this account may publish classes. */
+export function fetchYogaTeacherMe(
+  baseUrl: string,
+  token: string,
+  options: Options = {},
+): Promise<AccountOutcome<YogaTeacherMe>> {
+  return ask(
+    baseUrl,
+    "/me/yoga-teacher",
+    { method: "GET", token },
+    isYogaTeacherMe,
+    options,
+  );
+}
+
+/** POST /yoga-classes: a teacher publishes a class (201). */
+export function createYogaClass(
+  baseUrl: string,
+  token: string,
+  body: YogaClassRequest,
+  options: Options = {},
+): Promise<AccountOutcome<YogaClass>> {
+  return ask(
+    baseUrl,
+    "/yoga-classes",
+    { method: "POST", body, token },
+    isYogaClass,
+    options,
+  );
+}
+
+/** PUT /yoga-classes/{id}: all of it, before the start; a link left out
+ * stays as saved. */
+export function changeYogaClass(
+  baseUrl: string,
+  token: string,
+  id: string,
+  body: YogaClassChange,
+  options: Options = {},
+): Promise<AccountOutcome<YogaClass>> {
+  return ask(baseUrl, path(id), { method: "PUT", body, token }, isYogaClass, options);
+}
+
+/** DELETE /yoga-classes/{id}: the teacher cancels it, before the start;
+ * who booked reads «cancelled». */
+export function cancelYogaClass(
+  baseUrl: string,
+  token: string,
+  id: string,
+  options: Options = {},
+): Promise<AccountOutcome<null>> {
+  return ask(baseUrl, path(id), { method: "DELETE", token }, nothing, options);
+}
+
+/** GET /yoga-classes/{id}/bookings: for the teacher, name and picture of
+ * who booked. */
+export function fetchYogaClassBookings(
+  baseUrl: string,
+  token: string,
+  id: string,
+  options: Options = {},
+): Promise<AccountOutcome<YogaClassBookings>> {
+  return ask(
+    baseUrl,
+    path(id, "/bookings"),
+    { method: "GET", token },
+    isYogaClassBookings,
+    options,
+  );
+}
+
+/** What the API said, as the class's page and the teacher's form show it. */
 export function classProblem(outcome: AccountOutcome<unknown>): string | null {
   if (outcome.kind === "ok") {
     return null;
@@ -167,9 +256,13 @@ export function classProblem(outcome: AccountOutcome<unknown>): string | null {
     if (outcome.code === "http_error" && outcome.message === "The class is full.") {
       return t("Class full");
     }
-    // A class cancelled or started meanwhile.
+    // A class cancelled or started meanwhile; a title too long, a time
+    // too soon, twenty classes already.
     if (outcome.code === "invalid_request") {
       return outcome.message;
+    }
+    if (outcome.code === "comment_rejected") {
+      return negativeComment();
     }
     if (outcome.code === "http_error") {
       return t("Something went wrong.");

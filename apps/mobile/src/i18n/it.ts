@@ -3194,6 +3194,9 @@ export const IT: Table = {
   // drawing of the catalog in «Explore», the nearest first)
   "{count} drawings in {cities} cities · the nearest first":
     "{count} disegni in {cities} città · prima i più vicini",
+  "{count} drawings in {cities} city · the nearest first":
+    "{count} disegni in {cities} città · prima i più vicini",
+  "{count} drawing in {cities} city": "{count} disegno in {cities} città",
   "{count} drawings · the nearest first": "{count} disegni · prima i più vicini",
   "within {distance} · {count}": "entro {distance} · {count}",
   "FARTHER AWAY": "PIÙ LONTANO",

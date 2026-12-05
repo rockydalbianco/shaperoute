@@ -4,7 +4,7 @@ import type {
 } from "@shaperoute/shared-types";
 
 import type { StretchDone } from "../stretch/StretchScreen";
-import { keptList } from "../storage/keptList";
+import { waitingList, type WaitingKept } from "../storage/waitingList";
 
 /**
  * The stretching sessions finished and not on the API yet (TASK-475 part B,
@@ -15,7 +15,8 @@ import { keptList } from "../storage/keptList";
 
 export const STRETCH_OUTBOX_FILE = "stretch-outbox.json";
 
-/** The sessions of one account the phone holds, as for the gym. */
+/** The sessions of one account the phone holds to send, as for the gym;
+ * those the API refused do not count (TASK-572). */
 export const MAX_STRETCH_WAITING = 20;
 
 export type StretchWaiting = {
@@ -45,36 +46,23 @@ function isStretchWaiting(value: unknown): value is StretchWaiting {
   );
 }
 
-const kept = keptList(STRETCH_OUTBOX_FILE, isStretchWaiting);
+const kept = waitingList(STRETCH_OUTBOX_FILE, isStretchWaiting, MAX_STRETCH_WAITING);
 
 export function loadStretchOutbox(): StretchWaiting[] {
   return kept.load();
 }
 
 /** What keepStretchWaiting did, as keepGymWaiting. */
-export type StretchKept = "kept" | "full" | "not_written";
+export type StretchKept = WaitingKept;
 
 /** Adds `session` to the file, once. */
 export function keepStretchWaiting(session: StretchWaiting): StretchKept {
-  const list = kept.load();
-  if (list.some((item) => item.key === session.key && item.owner === session.owner)) {
-    return "kept";
-  }
-  if (
-    list.filter((item) => item.owner === session.owner).length >= MAX_STRETCH_WAITING
-  ) {
-    return "full";
-  }
-  return kept.save([...list, session]) ? "kept" : "not_written";
+  return kept.keep(session);
 }
 
 /** Takes the session `key` of `owner` out of the file. */
 export function stopStretchWaiting(owner: number, key: string): void {
-  const list = kept.load();
-  const next = list.filter((item) => !(item.key === key && item.owner === owner));
-  if (next.length !== list.length) {
-    kept.save(next);
-  }
+  kept.stop(owner, key);
 }
 
 /** Marks the session `key` of `owner` as one the API will not take. */
@@ -83,19 +71,12 @@ export function refuseStretchWaiting(
   key: string,
   refused: { code: string; message: string },
 ): void {
-  const list = kept.load();
-  kept.save(
-    list.map((item) =>
-      item.key === key && item.owner === owner ? { ...item, refused } : item,
-    ),
-  );
+  kept.refuse(owner, key, refused);
 }
 
 /** The sessions of `owner` still to send, the oldest first. */
 export function stretchToSend(owner: number): StretchWaiting[] {
-  return kept
-    .load()
-    .filter((item) => item.owner === owner && item.refused === undefined);
+  return kept.toSend(owner);
 }
 
 /** The API keeps a session of at most four hours (stretch_sessions.py). */
@@ -142,9 +123,5 @@ export function stretchRequest(
  * account signed in (account/phoneOwners.ts, TASK-507), or the account is
  * deleted. Those of the other accounts stay. */
 export function forgetStretchOf(owner: number): void {
-  const list = kept.load();
-  const next = list.filter((item) => item.owner !== owner);
-  if (next.length !== list.length) {
-    kept.save(next);
-  }
+  kept.forgetOf(owner);
 }

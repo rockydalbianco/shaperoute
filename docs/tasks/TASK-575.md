@@ -1,6 +1,8 @@
 # TASK-575 — Rete di sicurezza tra app e server, e test dove mancano
 
-**Stato**: In corso · parte 0 (sola lettura) · 2026-12-05
+**Stato**: In corso · parte 0 chiusa; A, B1, B2, C1, D1, C2a, C2c, C3a in
+`main`; C2b, C2d, C3b, C4-groups, C4-social-yoga, D2 armate; restano
+C4-match (dopo #2142) e C4-gym-pool (dopo #2129) · 2026-12-05
 **Fase**: 5 · **Filone**: piccola corsia · **Branch**: `docs/TASK-575-part-0`
 (parte 0, senza PR), poi un branch e una PR per parte
 **Origine**: scansione 2026-12-05 pomeriggio, gruppo 5
@@ -66,7 +68,9 @@ Nessun cambio visibile all'utente. Nessuna scelta di prodotto.
 ### Punto 2 — copie private di `isRecord` e `isNumber` (verificato)
 
 - `isRecord` è definito in privato in **33** file di produzione (la
-  scansione: 32). **19 accettano gli array**, **14 li rifiutano**:
+  scansione: 32). Correzione in C2a: l'`isRecord` di `api/gymHistory.ts`
+  è un altro guard (un record della palestra), non una copia: le copie
+  vere sono **32**, e `gymHistory.ts` esce dalla lista di C2. **19 accettano gli array**, **14 li rifiutano**:
   - accettano: `api/accounts.ts:177`, `api/activities.ts:453`,
     `api/comments.ts:205`, `api/drawings.ts:392`, `api/favorites.ts:253`,
     `api/gymHistory.ts:50`, `api/messages.ts:321`,
@@ -289,7 +293,6 @@ apps/mobile/src/api/comments.ts
 apps/mobile/src/api/drawings.ts
 apps/mobile/src/api/favorites.ts
 apps/mobile/src/api/flyingSites.ts
-apps/mobile/src/api/gymHistory.ts
 apps/mobile/src/api/keptRoutes.ts
 apps/mobile/src/api/matches.ts
 apps/mobile/src/api/messages.ts
@@ -311,7 +314,7 @@ apps/mobile/src/api/together.ts
 apps/mobile/src/api/waterSportSpots.ts
 apps/mobile/src/api/winds.ts
 ```
-(28 file, in 3–4 PR da ~8 file dopo il «taglio fatto».)
+(27 file, in quattro PR: C2a #2144, C2b #2145, C2c #2147, C2d #2152.)
 
 ### C3
 ```
@@ -449,3 +452,19 @@ Nessuna: è tutto tecnico, senza effetti visibili.
   aspettano il via del Coordinatore.
 - 2026-12-05 — la 576 conferma: guard della 575; lei passa prima su
   `api/photoPosts.ts`, `api/messages.ts`, `groupRuns/groupRunsApi.ts`.
+- 2026-12-05 — in `main`: A #2127 50b5caed, C1 #2128 455870a0, D1 #2135
+  1e888b52, B2 #2139 e083bb39, B1 #2132 962975e2 (prima rossa: la #2120
+  della 552 aveva fatto leggere `indoor-match` a un test dell'app; tolto
+  dalla lista dei «non risposte» dopo un merge di `main`).
+- 2026-12-05 — «taglio fatto» del Coordinatore (1.2.2 da ab213d42): C2 in
+  quattro fette, C2a #2144 (in `main` df5bbccf), C2b #2145, C2c #2147 (in
+  `main` d0210989), C2d #2152 (`matches`, `surfaceWinds`,
+  `waterSportSpots`); C3a #2148 (in `main` d45bd87c), C3b #2149; C4-groups
+  #2153, C4-social-yoga #2154; D2 #2157 (8 funzioni pure del wizard in
+  `gym/planWizardWeeks.ts`, 21 test). `api/reads.ts` (552) non ha copie:
+  nessuna parte lo tocca.
+- Restano: C4-match (`match/matchStore.ts`, `match/pitchCornersMapPage.ts`)
+  dopo #2142 della 552; C4-gym-pool (`gym/workoutStore.ts`,
+  `pool/poolStore.ts`) dopo #2129 della 572. Fuori dal task, da proporre se
+  serve: gli `isObject` privati di `api/surfaceWinds.ts`,
+  `api/waterSportSpots.ts`, `api/winds.ts` (stessa regola di `isRecord`).

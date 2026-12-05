@@ -2,9 +2,10 @@
 
 **Stato**: Parte 0 chiusa il 2026-12-05 (sette scelte dell'utente) · lista
 dei file approvata dal Coordinatore (fork 4) lo stesso giorno · codice
-partito il 2026-12-05 sulla parola dell'utente · **parte A (server): PR
-#2041**, da mergiare e da portare sul server con un passo (Coordinatore,
-col sì dell'utente) · parte B in un'altra sessione
+partito il 2026-12-05 sulla parola dell'utente · **parte A (server): fatta,
+PR #2041 in `main` il 2026-12-05 (`9e3f6f87`)**; resta da portarla sul
+server con un passo (migrazione `0106`; Coordinatore, col sì dell'utente)
+· parte B in un'altra sessione
 **Fase**: 5 · **Filone**: Allenamento/Alimentazione
 **Branch**: parte 0 `docs/TASK-564-part-0` (senza PR: la raccoglie il
 Coordinatore nel lotto docs); poi una PR per parte, da `origin/main`
@@ -278,8 +279,15 @@ cambiata; le regole sono `GET`/`PUT /me/recipe-rules` con una data; l'elenco
 E (accensione, non C1: l'app dice `recipes` solo a interruttore acceso)
 aggiunge `recipes` a `this_app` di `reads.json` (e toglie `recipes` da
 `TODAY_APP` in `test_photo_posts.py`); D aggiunge la ricetta a
-`messages.SENDABLE_SQL`; prima di E va guardata l'email delle
-segnalazioni, che non mostra il testo della ricetta.
+`messages.SENDABLE_SQL`; prima di E l'email delle segnalazioni
+(`report_email.py`) deve mostrare il testo della ricetta segnalata: oggi
+mostra solo titolo e descrizione, che una ricetta non ha (chiesto dal
+Coordinatore il 2026-12-05, una PR piccola a parte).
+**Esito**: in `main` il 2026-12-05 con la PR #2041 (`9e3f6f87`), dopo aver
+unito `main` una volta (la #2005 aveva toccato `tests/test_drawings.py`;
+`test_recipe_posts.py` usa solo il database già migrato, regola del
+conftest della TASK-559). `tests/test_reads.py` è nel diff perché segue
+`reads.json` (ok del Coordinatore). Resta: il passo sul server (`0106`).
 
 ### B — App: scrivere la ricetta (solo telefono, spenta)
 

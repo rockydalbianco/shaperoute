@@ -65,7 +65,9 @@ export const NEXT_SHOWN_S = 5;
 export const SAID_EVERY_S = 10;
 
 /** The breath's circle at its largest, in points (TASK-531 part D). */
-const BREATH_CIRCLE_MAX = 132;
+const BREATH_CIRCLE_MAX = 150;
+/** The clock's line, which the circle stands in for when it shows. */
+const CLOCK_LINE = fontSize.display * 1.25;
 
 /** What a session was, told to `onDone` as it ends (TASK-475 part B,
  * ADR-0386): enough for the API to keep it as a stretching session. */
@@ -388,10 +390,13 @@ function StretchRun({
         ? t("Breathe out")
         : null;
   const total = phaseSeconds(step, exercise);
-  const figureHeight = Math.min(360, windowHeight * 0.4);
-  // The breath's circle behind the clock, in a sequence held a breath a pose.
+  // The breath's circle behind the clock, in a sequence held a breath a pose:
+  // the figure gives up the height the circle takes over the clock's line,
+  // so the screen still fits.
   const breath = chain?.breath ?? null;
-  const circle = Math.min(BREATH_CIRCLE_MAX, windowHeight * 0.16);
+  const circle = Math.min(BREATH_CIRCLE_MAX, windowHeight * 0.18);
+  const figureHeight =
+    Math.min(360, windowHeight * 0.4) - (breath !== null ? circle - CLOCK_LINE : 0);
 
   return (
     <View style={styles.screen} testID="stretch-screen">
@@ -438,7 +443,12 @@ function StretchRun({
         >
           {phaseLabel ?? breathLabel ?? nextLabel ?? " "}
         </Text>
-        <View style={[styles.clockBox, breath !== null && { height: circle }]}>
+        <View
+          style={[
+            styles.clockBox,
+            breath !== null && { width: circle, height: circle },
+          ]}
+        >
           {breath !== null && holding && (
             <BreathCircle
               breath={breath}

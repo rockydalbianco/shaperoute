@@ -17,7 +17,7 @@ import { useReduceMotion } from "../ui/useReduceMotion";
  */
 
 /** The circle breathed out, as a share of its size breathed in. */
-export const BREATH_SMALL = 0.6;
+export const BREATH_SMALL = 0.62;
 /** How much the circle shows: a faint wash of the accent. */
 const BREATH_OPACITY = 0.18;
 
@@ -30,7 +30,8 @@ type Props = {
   running: boolean;
   /** The seconds this breath still has. */
   secondsLeft: number;
-  /** The circle's size breathed in, in points. */
+  /** The circle's size breathed in, in points: its box's size too, the
+   * circle drawn over the whole of it. */
   size: number;
 };
 
@@ -79,8 +80,6 @@ export function BreathCircle({ breath, breathKey, running, secondsLeft, size }: 
           width: size,
           height: size,
           borderRadius: size / 2,
-          marginLeft: -size / 2,
-          marginTop: -size / 2,
           transform: [{ scale }],
         },
       ]}
@@ -91,8 +90,8 @@ export function BreathCircle({ breath, breathKey, running, secondsLeft, size }: 
 const styles = StyleSheet.create({
   circle: {
     position: "absolute",
-    left: "50%",
-    top: "50%",
+    left: 0,
+    top: 0,
     backgroundColor: color.accent,
     opacity: BREATH_OPACITY,
   },

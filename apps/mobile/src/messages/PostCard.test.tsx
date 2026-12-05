@@ -1,8 +1,10 @@
+import planExample from "@shaperoute/shared-types/fixtures/message-post-plan.json";
 import postExample from "@shaperoute/shared-types/fixtures/message-post.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type {
   Message,
   MessageAttachment,
+  MessagePostCard,
   MessagesPage,
   Person,
   Session,
@@ -60,6 +62,19 @@ test("the card shows the line's name, who published it and how long it is", asyn
   expect(screen.getByTestId("message-post")).toBeOnTheScreen();
   expect(screen.getByText("Sunday star")).toBeOnTheScreen();
   expect(screen.getByText("by cleo_draws · 4.0 km")).toBeOnTheScreen();
+});
+
+test("a plan sent has no line: it says it is a plan, its title and who published it", async () => {
+  // TASK-562: a gym plan posted, without a run.
+  await render(<PostCard post={planExample as MessagePostCard} />);
+  expect(screen.getByTestId("message-post-kind")).toHaveTextContent("WORKOUT PLAN");
+  expect(screen.getByText("My push day")).toBeOnTheScreen();
+  expect(screen.getByText("by cleo_draws")).toBeOnTheScreen();
+});
+
+test("a run sent has no kind on top", async () => {
+  await render(<PostCard post={card} />);
+  expect(screen.queryByTestId("message-post-kind")).toBeNull();
 });
 
 test("a post who reads may not open says so, and shows nothing of it", async () => {

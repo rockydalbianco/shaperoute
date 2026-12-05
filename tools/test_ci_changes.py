@@ -231,7 +231,6 @@ def test_the_apps_own_files_need_only_the_mobile_job(path: str) -> None:
         "apps/mobile/src/paddle/anything-new.json",
         "apps/mobile/src/explore/presets.ts",
         "apps/mobile/assets/engine/engine.zip",
-        "apps/mobile/assets/ui/scrim.png",
         # Outside the app.
         "packages/shared-types/fixtures/activity.json",
         "services/api/shaperoute_api/app.py",

@@ -324,27 +324,20 @@ jobs:
             packages/shared-types/node_modules
           key: ${{ steps.node-modules.outputs.cache-primary-key }}
 
-      # The lint and transform caches of the last main run. None of them
-      # stores a verdict a changed file could reuse: ESLint and Prettier,
-      # with --cache-strategy content, check again every file whose content,
-      # config or tool version differs; Jest caches only Babel's output,
-      # keyed by the source, the config and the transformer, never a test's
-      # result. The lockfile in the key starts them cold after any upgrade.
-      - name: Where Jest keeps its cache
-        id: jest-cache
-        if: steps.changes.outputs.code == 'true'
-        working-directory: apps/mobile
-        run: echo "dir=$(npx jest --showConfig | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).configs[0].cacheDirectory))')" >> "$GITHUB_OUTPUT"
-
-      - name: Restore lint and test caches
+      # The lint caches of the last main run. Neither stores a verdict a
+      # changed file could reuse: ESLint and Prettier, with
+      # --cache-strategy content, check again every file whose content,
+      # config or tool version differs. The lockfile in the key starts them
+      # cold after any upgrade. Jest's own cache is not kept: restored, it
+      # made the Test step slower (TASK-559, 303 s cold against 439-461 s
+      # on main's runs that restored it).
+      - name: Restore lint caches
         if: steps.changes.outputs.code == 'true'
         uses: actions/cache/restore@v4
         with:
-          path: |
-            apps/mobile/.expo/cache
-            ${{ steps.jest-cache.outputs.dir }}
-          key: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
-          restore-keys: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+          path: apps/mobile/.expo/cache
+          key: mobile-lint-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: mobile-lint-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
       # expo lint keeps its ESLint cache in apps/mobile/.expo/cache/eslint/;
       # the Prettier one goes beside it. Both folders are ignored by git.
@@ -363,14 +356,12 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: npm test
 
-      - name: Save lint and test caches
+      - name: Save lint caches
         if: steps.changes.outputs.code == 'true' && github.event_name == 'push'
         uses: actions/cache/save@v4
         with:
-          path: |
-            apps/mobile/.expo/cache
-            ${{ steps.jest-cache.outputs.dir }}
-          key: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          path: apps/mobile/.expo/cache
+          key: mobile-lint-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
 
   # L'immagine Docker dell'API (TASK-081, ADR-0076): si costruisce e si
   # prova che risponde a /health, con e senza chiave; non si pubblica.

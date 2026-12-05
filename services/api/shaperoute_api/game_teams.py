@@ -23,9 +23,13 @@ time or a place.
 from __future__ import annotations
 
 import logging
+import math
 import re
 import secrets
+import threading
+import time
 import unicodedata
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -77,12 +81,18 @@ CODE_PATTERN = re.compile(r"^[A-HJ-NP-Z2-9]{6}$")
 # A code drawn is free almost always (32⁶ of them): this many draws before
 # giving up.
 CODE_TRIES = 20
+# Wrong invite codes an account may send in WRONG_CODES_WINDOW_S (TASK-567
+# part C3): enough for typos, far too few to guess one of 32⁶.
+MAX_WRONG_CODES = 10
+WRONG_CODES_WINDOW_S = 60 * 60
 
 NAME_EMPTY = "A team needs a name."
 NAME_TOO_LONG = f"A team's name is at most {MAX_NAME_LENGTH} characters."
 NAME_NOT_TEXT = "A team's name is words: it cannot hold control characters."
 TOO_MANY_TEAMS = f"You are in {MAX_TEAMS} teams already: leave one first."
 NO_TEAM_CODE = "No team with this code."
+# The app says its own words for a 429 (account/messages.ts).
+TOO_MANY_CODES = "Too many wrong codes: wait a while and try again."
 # The same words whatever the reason (GIOCO.md §6.1).
 CANT_JOIN = "You can't join this team."
 ONLY_OWNER = "Only who created the team removes a member."
@@ -233,6 +243,47 @@ def _apart_from_a_member(
     return row is not None
 
 
+class WrongCodes:
+    """The wrong invite codes of each account in the last `window_s`
+    seconds, in memory (TASK-567 part C3): the only brake was the limit of
+    POSTs per IP address."""
+
+    def __init__(
+        self,
+        limit: int = MAX_WRONG_CODES,
+        window_s: float = WRONG_CODES_WINDOW_S,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._limit = limit
+        self._window_s = window_s
+        self._clock = clock
+        self._wrong: dict[int, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def wait_s(self, user_id: int) -> float:
+        """0 if the account may try a code, or the seconds before it may."""
+        now = self._clock()
+        with self._lock:
+            # Forget accounts with no recent wrong code, so the dict does not
+            # grow.
+            for other in [
+                u for u, w in self._wrong.items() if w[-1] <= now - self._window_s
+            ]:
+                del self._wrong[other]
+            wrong = self._wrong.get(user_id)
+            if wrong is None:
+                return 0.0
+            while wrong and wrong[0] <= now - self._window_s:
+                wrong.popleft()
+            if len(wrong) < self._limit:
+                return 0.0
+            return wrong[-self._limit] + self._window_s - now
+
+    def wrong(self, user_id: int) -> None:
+        with self._lock:
+            self._wrong.setdefault(user_id, deque()).append(self._clock())
+
+
 @dataclass
 class Teams:
     """The teams, in the database of the accounts."""
@@ -244,6 +295,8 @@ class Teams:
     # The app of the request says follows.READS_PHOTO_URLS: the pictures go
     # as addresses only, and no JPEG is read (ADR-0440).
     photo_urls: bool = False
+    # The wrong codes of every request (app.state), None: not counted.
+    wrong_codes: WrongCodes | None = None
 
     def create(self, user_id: int, body: TeamRequestBody) -> TeamBody:
         name = checked_name(body.name)
@@ -285,9 +338,17 @@ class Teams:
 
     def join(self, user_id: int, body: JoinRequestBody) -> TeamBody:
         """In, with the code; a member already stays as it is. Full, too
-        many teams, or a block with a member: refused without the reason."""
+        many teams, or a block with a member: refused without the reason.
+        After MAX_WRONG_CODES wrong codes, 429 even for a right one."""
+        if self.wrong_codes is not None:
+            wait = self.wrong_codes.wait_s(user_id)
+            if wait > 0:
+                raise AccountError(
+                    429, "too_many_requests", TOO_MANY_CODES, math.ceil(wait)
+                )
         code = normalized_code(body.code)
         if code is None:
+            # Not a code at all: it guesses nothing, and is not counted.
             raise AccountError(404, "http_error", NO_TEAM_CODE)
         with self.database.connect() as conn:
             # The team's members change one at a time: the counts below are
@@ -296,6 +357,8 @@ class Teams:
                 "SELECT id FROM game_teams WHERE invite_code = %s FOR UPDATE", (code,)
             ).fetchone()
             if team is None:
+                if self.wrong_codes is not None:
+                    self.wrong_codes.wrong(user_id)
                 raise AccountError(404, "http_error", NO_TEAM_CODE)
             team_id: UUID = team["id"]
             now = self.now()
@@ -421,8 +484,13 @@ def teams_of(
     request: Request, accounts: Annotated[Accounts, Depends(accounts_of)]
 ) -> Teams:
     """In the database of the accounts, on the same clock, with what the app
-    of the request reads of the pictures."""
-    return Teams(accounts.database, accounts.now, photo_urls=reads_photo_urls(request))
+    of the request reads of the pictures and the wrong codes counted."""
+    return Teams(
+        accounts.database,
+        accounts.now,
+        photo_urls=reads_photo_urls(request),
+        wrong_codes=getattr(request.app.state, "wrong_team_codes", None),
+    )
 
 
 Them = Annotated[Teams, Depends(teams_of)]
@@ -464,6 +532,7 @@ def install_game_teams(app: FastAPI) -> None:
     """The teams, and what they do when an account is deleted or blocks
     another; after install_accounts and install_moderation (game.install_game
     calls it). Without a database the endpoints answer 503."""
+    app.state.wrong_team_codes = WrongCodes()
     accounts: Accounts | None = app.state.accounts
     if accounts is not None:
         teams = Teams(accounts.database, accounts.now)

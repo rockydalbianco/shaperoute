@@ -4827,6 +4827,16 @@ export const IT: Table = {
     "Tocca due punti per misurare la distanza in linea d'aria. Tocca ancora per ricominciare.",
   // end of TASK-347 part E4
 
+  // TASK-347 part E5: «History» of «Draw on the map», «go back to» a step
+  "History@@draw": "Cronologia",
+  "Beginning@@history": "Inizio",
+  "Turn@@history": "Ruota",
+  "Start point@@history": "Partenza",
+  "Picture@@history": "Immagine",
+  "Tap a step to go back to it. Redo takes you forward again.":
+    "Tocca un passo per tornarci. Con Ripeti vai di nuovo avanti.",
+  // end of TASK-347 part E5
+
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
     "Trascina la figura o la mappa. Tieni fermo il dito su una linea o su un angolo, poi trascina. Con due dita la ridimensioni e la ruoti.",

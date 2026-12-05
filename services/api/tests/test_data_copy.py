@@ -212,7 +212,10 @@ def test_no_other_route_reaches_the_copies(
     ):
         for path in (f"/message-media/{name}", f"/message-media/{name}/poster"):
             assert client.get(path, headers=me).status_code == 404, path
-    assert client.get(f"/message-media/../copies/{copy_id}.zip", headers=me).status_code == 404
+    assert (
+        client.get(f"/message-media/../copies/{copy_id}.zip", headers=me).status_code
+        == 404
+    )
 
 
 def test_gone_after_seven_days(

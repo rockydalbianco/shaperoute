@@ -1,17 +1,43 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { useEffect } from "react";
 import { Animated, StyleSheet, Text } from "react-native";
 
+import { motion } from "../theme/tokens";
 import { Tap } from "./Tap";
 import { useReduceMotion } from "./useReduceMotion";
 
 // In its own file: after the animated presses of `Tap.test.tsx`, the next
 // async render in the same file does not commit (a quirk of the renderer),
-// and this test is about the other branch of `Tap` anyway.
+// and these tests are about «Reduce Motion» anyway.
 jest.mock("./useReduceMotion");
 jest.mocked(useReduceMotion).mockReturnValue(true);
 
-test("with «Reduce Motion» on, nothing is animated: a plain Pressable that only dims when held", async () => {
+test("when the phone's answer comes, the control is not rebuilt (TASK-535 part F)", async () => {
+  let mounts = 0;
+  function Inside() {
+    useEffect(() => {
+      mounts += 1;
+    }, []);
+    return <Text>Go</Text>;
+  }
+  jest.mocked(useReduceMotion).mockReturnValue(false);
+  const view = await render(
+    <Tap testID="tap">
+      <Inside />
+    </Tap>,
+  );
+  jest.mocked(useReduceMotion).mockReturnValue(true);
+  await view.rerender(
+    <Tap testID="tap">
+      <Inside />
+    </Tap>,
+  );
+  expect(mounts).toBe(1);
+});
+
+test("with «Reduce Motion» on, nothing is animated: it only dims while held", async () => {
   const timing = jest.spyOn(Animated, "timing");
+  const spring = jest.spyOn(Animated, "spring");
   const onPressIn = jest.fn();
   const onPress = jest.fn();
   await render(
@@ -19,19 +45,21 @@ test("with «Reduce Motion» on, nothing is animated: a plain Pressable that onl
       <Text>Go</Text>
     </Tap>,
   );
+  const look = () =>
+    StyleSheet.flatten(screen.getByTestId("tap").props.style) as {
+      opacity?: number;
+      transform?: unknown;
+    };
   const tap = screen.getByTestId("tap");
-  fireEvent(tap, "pressIn");
-  fireEvent(tap, "pressOut");
-  fireEvent.press(tap);
+  await fireEvent(tap, "pressIn");
+  // Dimmed at once, never smaller.
+  expect(look().opacity).toBe(motion.pressOpacity);
+  expect(look().transform).toBeUndefined();
+  await fireEvent(tap, "pressOut");
+  expect(look().opacity).toBe(1);
+  await fireEvent.press(tap);
   expect(onPressIn).toHaveBeenCalledTimes(1);
   expect(onPress).toHaveBeenCalledTimes(1);
   expect(timing).not.toHaveBeenCalled();
-
-  // No scale, no animated opacity: the only pressed look is the held style.
-  const style = StyleSheet.flatten(tap.props.style) as {
-    opacity?: number;
-    transform?: unknown;
-  };
-  expect(style.transform).toBeUndefined();
-  expect(style.opacity).toBeUndefined();
+  expect(spring).not.toHaveBeenCalled();
 });

@@ -9,6 +9,7 @@ import type {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber, isRecord } from "./guards";
 
 /**
  * The figures of a run for the page of its post (TASK-410 part C, ADR-0340,
@@ -46,9 +47,9 @@ export type FlightSplitStats = FlightSplit;
 function isFlightSide(value: unknown): value is FlightSideStats {
   return (
     isRecord(value) &&
-    isNumber(value.seconds) &&
-    isNumber(value.metres) &&
-    isNumber(value.climb_m) &&
+    isFiniteNumber(value.seconds) &&
+    isFiniteNumber(value.metres) &&
+    isFiniteNumber(value.climb_m) &&
     isNumberOrNull(value.max_alt_m)
   );
 }
@@ -134,16 +135,8 @@ export const MAX_ELEVATION_POINTS = 120;
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
-
 function isNumberOrNull(value: unknown): boolean {
-  return value === null || value === undefined || isNumber(value);
+  return value === null || value === undefined || isFiniteNumber(value);
 }
 
 function isListOrNull<T>(value: unknown, item: (one: unknown) => one is T): boolean {
@@ -155,26 +148,30 @@ function isListOrNull<T>(value: unknown, item: (one: unknown) => one is T): bool
 function isSplit(value: unknown): value is RunSplit {
   return (
     isRecord(value) &&
-    isNumber(value.n) &&
-    isNumber(value.seconds) &&
+    isFiniteNumber(value.n) &&
+    isFiniteNumber(value.seconds) &&
     isNumberOrNull(value.partial_m)
   );
 }
 
 function isElevationPoint(value: unknown): value is ElevationPoint {
-  return isRecord(value) && isNumber(value.distance_m) && isNumber(value.altitude_m);
+  return (
+    isRecord(value) &&
+    isFiniteNumber(value.distance_m) &&
+    isFiniteNumber(value.altitude_m)
+  );
 }
 
 function isSkiPart(value: unknown): value is SkiPart {
   return (
     isRecord(value) &&
     (value.kind === "lift" || value.kind === "descent") &&
-    isNumber(value.n) &&
-    isNumber(value.start_s) &&
-    isNumber(value.end_s) &&
-    isNumber(value.moving_s) &&
-    isNumber(value.metres) &&
-    isNumber(value.height_m) &&
+    isFiniteNumber(value.n) &&
+    isFiniteNumber(value.start_s) &&
+    isFiniteNumber(value.end_s) &&
+    isFiniteNumber(value.moving_s) &&
+    isFiniteNumber(value.metres) &&
+    isFiniteNumber(value.height_m) &&
     isNumberOrNull(value.top_mps)
   );
 }
@@ -182,19 +179,21 @@ function isSkiPart(value: unknown): value is SkiPart {
 /** The descents of a day of skiing, as a post or its figures give them;
  * null or missing for none (TASK-424 part C2b). */
 export function isSkiDescents(value: unknown): value is SkiDescents {
-  return isRecord(value) && isNumber(value.metres) && isNumber(value.moving_s);
+  return (
+    isRecord(value) && isFiniteNumber(value.metres) && isFiniteNumber(value.moving_s)
+  );
 }
 
 /** A weather the page can show; anything else is read as none, never as a
  * body refused: the rest of the figures stay. */
 export function weatherOf(value: unknown): RunWeather | null {
-  if (!isRecord(value) || !isNumber(value.temperature_c)) {
+  if (!isRecord(value) || !isFiniteNumber(value.temperature_c)) {
     return null;
   }
   return {
     temperature_c: value.temperature_c,
     symbol: typeof value.symbol === "string" ? value.symbol : null,
-    wind_ms: isNumber(value.wind_ms) ? value.wind_ms : null,
+    wind_ms: isFiniteNumber(value.wind_ms) ? value.wind_ms : null,
   };
 }
 
@@ -220,7 +219,9 @@ export function isRunStats(body: unknown): body is RunStats {
       isFlightSplit(body.flight_split)) &&
     (heart === null ||
       heart === undefined ||
-      (isRecord(heart) && isNumber(heart.avg_bpm) && isNumber(heart.max_bpm)))
+      (isRecord(heart) &&
+        isFiniteNumber(heart.avg_bpm) &&
+        isFiniteNumber(heart.max_bpm)))
   );
 }
 

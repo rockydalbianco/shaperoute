@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Text } from "react-native";
 
 import { sessionEnded } from "../account/messages";
+import { personPhotoSource } from "../api/people";
 import { t } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
 import { color } from "../theme/tokens";
@@ -137,7 +138,12 @@ export function GroupRequests({
         <Text style={subStyles.empty}>{t("No requests to join.")}</Text>
       )}
       {listed?.people.map((person) => (
-        <PersonLine key={person.public_id} person={person} onOpen={onOpenProfile}>
+        <PersonLine
+          key={person.public_id}
+          person={person}
+          source={personPhotoSource(apiUrl, token, person, apiKey)}
+          onOpen={onOpenProfile}
+        >
           <LineButton
             label={t("Accept")}
             onPress={() => void answer(person, true)}

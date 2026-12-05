@@ -1307,6 +1307,11 @@ export const IT: Table = {
   Custom: "Personalizzato",
   "Next: {exercise} · set {n}": "Dopo: {exercise} · serie {n}",
   "Rest over — next set": "Recupero finito: prossima serie",
+  // TASK-541 part A: what a screen reader says, never shown
+  "{seconds} seconds less rest": "{seconds} secondi di recupero in meno",
+  "{seconds} seconds more rest": "{seconds} secondi di recupero in più",
+  "Start time": "Ora di partenza",
+  // end of TASK-541 part A
   "Show exercises": "Mostra gli esercizi",
   "Still training?": "Ti stai ancora allenando?",
   "Yes, keep going": "Sì, continuo",
@@ -4766,5 +4771,10 @@ export const IT: Table = {
   "Leave it empty to keep the saved link.":
     "Lascialo vuoto per tenere il link salvato.",
   "{count} booked": "Prenotati: {count}",
+  // TASK-548 part D: «Classes» signed out
+  "Log in to book a live class.": "Accedi per prenotare una lezione dal vivo.",
+  // TASK-548 part D3: the teachers' line on «Classes»
+  "Are you a yoga teacher? Write to us to hold your classes in MuW.":
+    "Insegni yoga? Scrivici per tenere le tue lezioni su MuW.",
   "Delete class": "Elimina lezione",
 };

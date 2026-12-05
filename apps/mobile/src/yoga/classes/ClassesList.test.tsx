@@ -52,11 +52,14 @@ describe("«Classes»", () => {
     expect(screen.getByText("No classes yet")).toBeOnTheScreen();
   });
 
-  it("signed out asks nothing", async () => {
+  it("signed out asks nothing and says to log in", async () => {
     const fetchFn = jest.fn();
     await show(fetchFn, false);
     expect(fetchFn).not.toHaveBeenCalled();
-    expect(screen.getByText("No classes yet")).toBeOnTheScreen();
+    expect(screen.getByTestId("yoga-classes-signed-out")).toHaveTextContent(
+      "Log in to book a live class.",
+    );
+    expect(screen.queryByText("No classes yet")).toBeNull();
   });
 
   it("an API that cannot answer says so, and no empty list", async () => {

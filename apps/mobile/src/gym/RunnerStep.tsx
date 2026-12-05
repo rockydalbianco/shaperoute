@@ -136,7 +136,7 @@ export function RunnerQuestions({
                   onChange({ pace_10k_s: level.pace10kS, long_m: level.longM })
                 }
                 accessibilityRole="radio"
-                accessibilityState={{ selected: level.pace10kS === runner.pace_10k_s }}
+                accessibilityState={{ checked: level.pace10kS === runner.pace_10k_s }}
                 testID={`runner-level-${level.pace10kS}`}
               >
                 <Text style={styles.toggleText}>{t(level.title)}</Text>
@@ -174,7 +174,7 @@ export function RunnerQuestions({
               style={[styles.toggleOption, minutes === byTime && styles.toggleOn]}
               onPress={() => unit(minutes)}
               accessibilityRole="radio"
-              accessibilityState={{ selected: minutes === byTime }}
+              accessibilityState={{ checked: minutes === byTime }}
               testID={minutes ? "runner-unit-min" : "runner-unit-km"}
             >
               <Text style={styles.toggleText}>{minutes ? t("minutes") : "km"}</Text>

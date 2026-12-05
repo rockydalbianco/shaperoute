@@ -676,8 +676,8 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-
 - ADR-0447 — La copia dei propri dati (TASK-574): «Scarica i miei dati» nelle Impostazioni, uno ZIP preparato in coda sul server, una volta al giorno, tenuto 7 giorni; le tabelle lette dal catalogo del database con le colonne verso `users` classificate («own» / «other») e un test che ferma una tabella nuova non classificata; degli altri solo testo, data e nome utente dei messaggi delle proprie conversazioni e chat; mai password, sessioni, token, chiavi; il file su disco, mai servito che al proprietario · 2026-12-05 · Attiva
+
 ## Voci nuove
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione

@@ -7,15 +7,17 @@ import {
   GUSTS,
   NO_SURFACE_WIND,
   SURFACE_HOURS_SHOWN,
+  SpotWindCard,
   SurfaceWindCard,
   WIND_CARD_TITLE,
 } from "./SurfaceWindCard";
 
+const mockPositionRead = jest.fn();
 jest.mock("../location/useCurrentPosition", () => ({
-  useCurrentPosition: () => ({
-    position: { status: "ok", point: [45.87, 10.87] },
-    refresh: () => {},
-  }),
+  useCurrentPosition: () => {
+    mockPositionRead();
+    return { position: { status: "ok", point: [45.87, 10.87] }, refresh: () => {} };
+  },
 }));
 
 jest.mock("expo-file-system", () => {
@@ -62,7 +64,10 @@ const WINDS: SurfaceWinds = {
   })),
 };
 
-beforeEach(() => resetSurfaceWinds());
+beforeEach(() => {
+  resetSurfaceWinds();
+  mockPositionRead.mockClear();
+});
 
 it("says so when there is no wind, under its title", async () => {
   await render(<SurfaceWindCard nowMs={NOW} place={[10, 0]} />);
@@ -112,4 +117,19 @@ it("shows a spot's wind for its place, not the phone's", async () => {
   });
   await render(<SurfaceWindCard nowMs={NOW} place={[39.2, 9.17]} />);
   expect(screen.getByTestId("surface-wind-run")).toHaveTextContent(/^ECMWF/);
+});
+
+it("on the map of spots, the spot's wind without reading the phone's place", async () => {
+  await act(async () => {
+    await refreshSurfaceWinds([39.2, 9.17], Date.now(), () =>
+      Promise.resolve({ kind: "ok", value: { ...WINDS, attribution: "ECMWF" } }),
+    );
+  });
+  await render(<SpotWindCard nowMs={NOW} place={[39.2, 9.17]} />);
+  expect(screen.getAllByTestId("surface-wind-hour")).toHaveLength(SURFACE_HOURS_SHOWN);
+  expect(screen.getByTestId("surface-wind-run")).toHaveTextContent(/^ECMWF/);
+  // «Today»'s card reads it; the spot's never does (the map never asks).
+  expect(mockPositionRead).not.toHaveBeenCalled();
+  await render(<SurfaceWindCard nowMs={NOW} />);
+  expect(mockPositionRead).toHaveBeenCalled();
 });

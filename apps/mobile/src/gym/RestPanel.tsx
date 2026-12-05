@@ -1,5 +1,12 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
@@ -14,6 +21,27 @@ import {
   restClock,
   restLeftMs,
 } from "./restTimer";
+
+/**
+ * What a screen reader hears of a rest (TASK-541, the user's choice «Solo
+ * alla fine»): «Rest over — next set» when the panel goes because the rest
+ * ran out, not after a «Skip» or a set, which leave time on the clock; no
+ * countdown before.
+ */
+function useRestOverSaid(rest: Rest) {
+  const endsMs = useRef(rest.endsMs);
+  useEffect(() => {
+    endsMs.current = rest.endsMs;
+  }, [rest.endsMs]);
+  useEffect(
+    () => () => {
+      if (Date.now() >= endsMs.current) {
+        AccessibilityInfo.announceForAccessibility(t("Rest over — next set"));
+      }
+    },
+    [],
+  );
+}
 
 /**
  * The rest between two sets (TASK-385 part B, the user's «Sì, così»): what
@@ -43,6 +71,7 @@ export function RestPanel({
   const chipRaise = glassRaise(useGlassMode());
   const left = restLeftMs(rest, nowMs);
   const customS = custom === null ? null : readDuration(custom, "timed");
+  useRestOverSaid(rest);
   return (
     <View style={styles.panel} testID="rest-panel">
       <Text style={styles.title} accessibilityRole="header">
@@ -56,6 +85,9 @@ export function RestPanel({
           style={gymStyles.button}
           onPress={() => onShift(-REST_STEP_S)}
           accessibilityRole="button"
+          accessibilityLabel={t("{seconds} seconds less rest", {
+            seconds: REST_STEP_S,
+          })}
           testID="rest-less"
         >
           <Text style={gymStyles.buttonText}>{`−${REST_STEP_S} s`}</Text>
@@ -64,6 +96,9 @@ export function RestPanel({
           style={gymStyles.button}
           onPress={() => onShift(REST_STEP_S)}
           accessibilityRole="button"
+          accessibilityLabel={t("{seconds} seconds more rest", {
+            seconds: REST_STEP_S,
+          })}
           testID="rest-more"
         >
           <Text style={gymStyles.buttonText}>{`+${REST_STEP_S} s`}</Text>

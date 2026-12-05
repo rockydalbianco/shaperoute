@@ -8,10 +8,10 @@ import { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { sessionEnded } from "../account/messages";
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -259,10 +259,10 @@ export function TeamView({
               }
               testID={`member-${member.public_id}`}
             >
-              <Avatar
-                name={member.username}
+              <PersonPhoto
+                person={member}
                 size={PHOTO_SIDE}
-                photo={personPhotoUri(member)}
+                source={personPhotoSource(apiUrl, token, member, apiKey)}
               />
               <Text style={styles.memberName} numberOfLines={1}>
                 {member.username}

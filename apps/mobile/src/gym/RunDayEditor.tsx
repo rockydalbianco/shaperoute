@@ -139,7 +139,7 @@ export function RunDayEditor({
               style={[styles.kind, on && styles.kindOn]}
               onPress={() => onChange(asKind(run, one.kind))}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`run-kind-${one.kind}`}
             >
               <Text style={styles.kindTitle}>{t(one.title)}</Text>
@@ -193,7 +193,7 @@ export function RunDayEditor({
                     onChange({ kind: "intervals", reps: run.reps, rep_m: metres })
                   }
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
+                  accessibilityState={{ checked: on }}
                   testID={`run-rep-${metres}`}
                 >
                   <Text style={[styles.toggleText, on && styles.toggleTextOn]}>
@@ -213,7 +213,7 @@ export function RunDayEditor({
                   style={[styles.toggleOption, on && styles.toggleOn]}
                   onPress={() => unit(minutes)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
+                  accessibilityState={{ checked: on }}
                   testID={minutes ? "run-unit-min" : "run-unit-km"}
                 >
                   <Text style={[styles.toggleText, on && styles.toggleTextOn]}>

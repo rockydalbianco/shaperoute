@@ -32,8 +32,10 @@ from test_messages import (
     sent,
     signed_up,
 )
+from test_photo_posts import kept, with_photo
 from test_push import FakeExpo, push_on, put_token
 from test_report_email import FakeResend, setup_with, token_of
+from test_sleep_posts import published as sleep_published
 
 from shaperoute_api.accounts import Accounts
 from shaperoute_api.activities import PlaceNames
@@ -170,6 +172,12 @@ def test_the_examples_are_the_bodies() -> None:
     shown, gone = (m["attachment"] for m in example["messages"])
     assert set(shown["post"]) == set(PostCardBody.model_fields)
     assert gone["post"] is None
+    # A plan sent (TASK-562): the card of a post without a run, the same
+    # fields.
+    plan = PostCardBody.model_validate(_load("message-post-plan.json"))
+    assert (plan.source, plan.activity, plan.preview) == ("plan", "gym", [])
+    assert set(_load("message-post-plan.json")) == set(PostCardBody.model_fields)
+    assert shown["post"]["source"] is None
     asked = {"text": "", "attachment": {"post_id": shown["post"]["id"]}}
     assert MessageRequestBody.model_validate(asked).attachment is not None
     # One thing in a message: never a post with a photo or a drawing.
@@ -247,6 +255,53 @@ def test_who_does_not_see_a_post_cannot_send_it(
     alone = attach(client, cleo, ada, post_id)
     assert alone.status_code == 422
     assert error(alone) == POST_ONLY_YOU
+    assert rows(database, "SELECT 1 FROM messages WHERE attachment IS NOT NULL") == []
+
+
+# A gym plan and a stretching routine posted, without a run (TASK-562):
+# where each is put, what an app says to read it, and what its card says.
+WITHOUT_RUN = [
+    ("plan-posts", "plan-post-request.json", "plans", "plan", "gym"),
+    ("routine-posts", "routine-post-request.json", "routines", "routine", "stretching"),
+]
+
+
+@pytest.mark.parametrize(
+    ("path", "example", "reads", "source", "activity"), WITHOUT_RUN
+)
+def test_a_plan_or_a_routine_is_sent_with_its_card(
+    client: TestClient, path: str, example: str, reads: str, source: str, activity: str
+) -> None:
+    ada, bob = talking(client)
+    body = _load(example)
+    put = client.put(f"/me/{path}/pp7k2m9q4x1c", json=body, headers=ada)
+    assert put.status_code == 200, put.text
+    post_id = str(put.json()["id"])
+    message = attached(client, ada, bob, post_id, "Try this one")
+    assert message["attachment"]["kind"] == "post"
+    shown = page(client, {**bob, READS_HEADER: f"{READS_POST},{reads}"}, ada, **WITH)
+    post = shown["messages"][0]["attachment"]["post"]
+    assert post["id"] == post_id
+    assert post["author"]["username"] == "ada"
+    assert (post["source"], post["activity"]) == (source, activity)
+    assert post["name"] == body[source]["name"]
+    assert (post["distance_m"], post["preview"], post["shape"]) == (0, [], None)
+    # An app that does not read plans or routines is not given the card: it
+    # shows what it shows for a post it may not open.
+    assert card(client, bob, ada) is None
+
+
+def test_a_post_of_photos_or_of_a_night_is_not_sent(
+    client: TestClient, database: Database
+) -> None:
+    ada, bob = talking(client)
+    kept(client, ada)
+    photos = str(with_photo(client, ada)["id"])
+    night = str(sleep_published(client, ada)["id"])
+    for post_id in (photos, night):
+        refused = attach(client, ada, bob, post_id)
+        assert refused.status_code == 404
+        assert error(refused) == NO_DRAWING
     assert rows(database, "SELECT 1 FROM messages WHERE attachment IS NOT NULL") == []
 
 

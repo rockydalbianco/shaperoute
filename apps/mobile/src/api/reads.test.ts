@@ -1,7 +1,14 @@
 import fixture from "@shaperoute/shared-types/fixtures/reads.json";
 import { RUN_ACTIVITIES } from "@shaperoute/shared-types";
 
-import { OLD_APP_ACTIVITIES, READS, READS_HEADER, reads, readsHeaders } from "./reads";
+import {
+  OLD_APP_ACTIVITIES,
+  READS,
+  READS_HEADER,
+  reads,
+  readsHeaders,
+  readsHeadersWith,
+} from "./reads";
 
 // The same JSON is read by the API's tests/test_reads.py (TASK-387).
 
@@ -15,7 +22,7 @@ test("the header and the activities of before are the API's", () => {
 });
 
 test("this app says every activity it can save, and only values the API knows", () => {
-  expect(readsHeaders()).toEqual({ "X-MuW-Reads": fixture.this_app });
+  expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${fixture.this_app},photo_urls` });
   expect([...OLD_APP_ACTIVITIES, ...READS]).toEqual([
     ...RUN_ACTIVITIES,
     "trackless",
@@ -54,4 +61,14 @@ test("the post of a night is said, now that the sleep is on (TASK-467 C)", () =>
 test("a swim in a pool is said, now that the app records one (TASK-400 B)", () => {
   expect(READS).toContain("swimming");
   expect(READS).toContain("pool");
+});
+
+test("the pictures of people as addresses are said, now that every screen reads them (TASK-556 D2)", () => {
+  expect(readsHeaders()["X-MuW-Reads"].split(",")).toContain("photo_urls");
+  expect(readsHeadersWith("post")["X-MuW-Reads"].split(",")).toEqual(
+    expect.arrayContaining(["photo_urls", "post"]),
+  );
+  // Not a kind of post: the API's list of kinds does not have it.
+  expect(READS).not.toContain("photo_urls");
+  expect(fixture.kinds).not.toContain("photo_urls");
 });

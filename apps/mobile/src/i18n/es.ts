@@ -806,6 +806,7 @@ export const ES: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Ruta {label}, {distance}, {likeness} parecida a la forma",
+  "Similarity {percent}%": "Similitud {percent}%",
   "The outline traced from the picture": "El contorno trazado de la foto",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -2236,7 +2237,7 @@ export const ES: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Esto no es un consejo médico. Si te duele la espalda, ve al médico.",
   "{count} sessions · {minutes} min": "{count} sesiones · {minutes} min",
-  "1 session · {minutes} min": "1 sesión · {minutes} min",
+  "{count} session · {minutes} min": "{count} sesión · {minutes} min",
   "After your activity today": "Después de tu actividad de hoy",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)
@@ -4460,6 +4461,9 @@ export const ES: Table = {
   "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
     "MuW registra tu salida y muestra el viento previsto: no te dice si salir. Ve con tu equipo, tu experiencia y tu criterio, y revisa las condiciones antes de salir.",
 
+  // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
+  "Most waves": "Más olas",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Tu salida",
   "White: your track.": "Blanco: tu recorrido.",
@@ -4662,4 +4666,7 @@ export const ES: Table = {
   "{count} evenings": "{count} tardes",
   "No shared evenings yet.": "Todavía no hay tardes compartidas.",
   "The leaderboard could not load.": "La clasificación no se ha podido cargar.",
+
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Último vuelo",
 };

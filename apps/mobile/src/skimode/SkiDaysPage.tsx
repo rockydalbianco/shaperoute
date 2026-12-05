@@ -4,7 +4,7 @@ import type {
   SkiSeasonDay,
   SkiSeasonDays,
 } from "@shaperoute/shared-types";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { seasonOf } from "../api/skiSeason";
@@ -130,7 +130,9 @@ export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
 
   const shown = read !== null && read.owner === owner ? read.days : null;
   const days = shown === null || shown === "failed" ? [] : shown.days;
-  const resorts = seasonResortsOf(season);
+  // The same list while the season stays: the map's page is not built
+  // again at every touch (TASK-557 part D).
+  const resorts = useMemo(() => seasonResortsOf(season), [season]);
   const listed = daysAt(days, resort);
 
   // The season's days the server has: the shared notes still waiting go
@@ -168,6 +170,14 @@ export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
   const openedKey =
     opened === null ? undefined : days.find((day) => day.post?.id === opened.id)?.key;
 
+  // The rows keep one «open» while «Days» is built again: a row draws again
+  // only when its own day changes (TASK-557 part D).
+  const opens = useRef(open);
+  useEffect(() => {
+    opens.current = open;
+  });
+  const openDay = useCallback((day: SkiSeasonDay) => opens.current(day), []);
+
   function rows(of: readonly SkiSeasonDay[], testID: string) {
     // One card, as a group of «Settings» (TASK-523 C1): its corners hide
     // the first row's line.
@@ -177,10 +187,7 @@ export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
           <View style={styles.firstLineHidden}>
             {of.map((day, at) => (
               <Cascade key={day.key} index={at}>
-                <SkiDayRow
-                  day={day}
-                  onOpen={day.post === null ? undefined : () => open(day)}
-                />
+                <SkiDayRow day={day} onOpen={day.post === null ? undefined : openDay} />
               </Cascade>
             ))}
           </View>

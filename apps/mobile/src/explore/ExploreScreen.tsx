@@ -1,5 +1,5 @@
 import type { Activity, LatLon } from "@shaperoute/shared-types";
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { decimal, t } from "../i18n";
@@ -275,22 +275,41 @@ export function ExploreScreen({
       credit={routes.length === 0 && !credited}
     />
   );
-  const routeCard = (route: RecommendedRoute, width: number = card) => (
-    <RouteCard
-      key={route.id}
-      width={width}
-      line={route.preview}
-      // A word of the catalogue written letter by letter (TASK-441): the
-      // walks between the letters are not drawn.
-      gaps={route.gaps}
-      rotationDeg={route.rotation_deg}
-      title={`${capitalised(routeTitle(route))} · ${distanceLabel(route.route_m, units)}`}
-      detail={`${cityName(route.city)} · ${awayText(route.away_m)}`}
-      match={route.similarity}
-      map
-      onPress={() => onOpen(route)}
-      accessibilityLabel={`${routeTitle(route)}, ${kmLabel(route.route_m)}, ${awayText(route.away_m)}`}
-    />
+  // The same card maker while the width and the units stay: the rows of
+  // «Farther away» are not drawn again for nothing (TASK-557 part C).
+  const opens = useRef(onOpen);
+  useEffect(() => {
+    opens.current = onOpen;
+  });
+  const routeCard = useCallback(
+    (route: RecommendedRoute, width: number = card) => (
+      <RouteCard
+        key={route.id}
+        width={width}
+        line={route.preview}
+        // A word of the catalogue written letter by letter (TASK-441): the
+        // walks between the letters are not drawn.
+        gaps={route.gaps}
+        rotationDeg={route.rotation_deg}
+        title={`${capitalised(routeTitle(route))} · ${distanceLabel(route.route_m, units)}`}
+        detail={`${cityName(route.city)} · ${awayText(route.away_m)}`}
+        match={route.similarity}
+        map
+        onPress={() => opens.current(route)}
+        accessibilityLabel={`${routeTitle(route)}, ${kmLabel(route.route_m)}, ${awayText(route.away_m)}`}
+      />
+    ),
+    [card, units],
+  );
+  const farCard = useCallback(
+    (route: RecommendedRoute) => routeCard(route),
+    [routeCard],
+  );
+  const farRow = useCallback(
+    ({ item }: { item: FarRow }) => (
+      <FarRowShown row={item} units={units} card={farCard} />
+    ),
+    [farCard, units],
   );
 
   return (
@@ -316,9 +335,7 @@ export function ExploreScreen({
         {...headerScroll}
         data={farRowsOfPage}
         keyExtractor={(row) => row.key}
-        renderItem={({ item }) => (
-          <FarRowView row={item} units={units} card={(route) => routeCard(route)} />
-        )}
+        renderItem={farRow}
         onEndReached={
           catalog.more || catalog.status === "failed" ? catalog.loadMore : undefined
         }
@@ -541,6 +558,9 @@ export function ExploreScreen({
     </View>
   );
 }
+
+/** A row of «Farther away», drawn again only when its own row changes. */
+const FarRowShown = memo(FarRowView);
 
 function capitalised(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);

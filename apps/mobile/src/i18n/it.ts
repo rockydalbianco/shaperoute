@@ -802,6 +802,7 @@ export const IT: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Percorso {label}, {distance}, somiglia alla forma al {likeness}",
+  "Similarity {percent}%": "Somiglianza {percent}%",
   "The outline traced from the picture": "Il contorno ricavato dalla foto",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -2227,7 +2228,7 @@ export const IT: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Non è un consiglio medico. Se la schiena ti fa male, vai da un medico.",
   "{count} sessions · {minutes} min": "{count} sessioni · {minutes} min",
-  "1 session · {minutes} min": "1 sessione · {minutes} min",
+  "{count} session · {minutes} min": "{count} sessione · {minutes} min",
   "After your activity today": "Dopo l'attività di oggi",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)
@@ -4444,6 +4445,9 @@ export const IT: Table = {
   "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
     "MuW registra la tua uscita e mostra il vento previsto: non ti dice se uscire. Vai con la tua attrezzatura, la tua esperienza e il tuo giudizio, e controlla le condizioni prima di partire.",
 
+  // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-02, Allegato A)
+  "Most waves": "Più onde",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "La tua uscita",
   "White: your track.": "Bianco: la tua traccia.",
@@ -4647,4 +4651,7 @@ export const IT: Table = {
   "{count} evenings": "{count} serate",
   "No shared evenings yet.": "Ancora nessuna serata condivisa.",
   "The leaderboard could not load.": "La classifica non si è caricata.",
+
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-11-29 (Annex A).
+  "Last flight": "Ultimo volo",
 };

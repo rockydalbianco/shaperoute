@@ -37,7 +37,7 @@ from shaperoute_api.run_stats import (
     WATER_SPORTS,
     RunStatsRequestBody,
 )
-from shaperoute_api.sport_outings import OutingActivity
+from shaperoute_api.sport_outings import OutingActivity, SportOutingsBody
 
 NOVEMBER = {"from": "2026-11-01", "to": "2026-11-30"}
 Headers = dict[str, str]
@@ -79,6 +79,16 @@ def test_the_water_sports_are_activities_with_outings() -> None:
 def test_the_example_is_a_request() -> None:
     sent = RunStatsRequestBody.model_validate(_sent())
     assert (sent.top_speed_mps, sent.waves, sent.longest_wave_m) == (6.53, 6, 124.0)
+
+
+def test_the_water_outings_example_is_the_body() -> None:
+    # packages/shared-types/fixtures/water-outings.json, read by the app (C2).
+    example = json.loads((FIXTURES / "water-outings.json").read_text(encoding="utf-8"))
+    body = SportOutingsBody.model_validate(
+        {**example, "from_day": example["from"], "to_day": example["to"]}
+    )
+    assert body.activity == SURF
+    assert (body.outings[0].waves, body.outings[1].waves) == (6, None)
 
 
 @pytest.mark.parametrize(

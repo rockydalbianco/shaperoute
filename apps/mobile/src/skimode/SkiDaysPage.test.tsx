@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { StyleSheet } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
+import * as seasonDays from "../api/skiSeasonDays";
 import { forgetNotes, loadNotes, saveNotes, shareNotes } from "../ski/dayNotesStore";
 import {
   DrawingsContext,
@@ -146,6 +147,25 @@ test("the map of the season from its resorts, a touch stops the list at one", as
   expect(screen.queryByTestId("ski-day-m3k9x2p4q7r1")).toBeNull();
   await fireEvent.press(screen.getByTestId("season-map-all"));
   expect(screen.getByTestId("ski-day-m3k9x2p4q7r1")).toBeOnTheScreen();
+});
+
+test("a touch builds the map's resorts again only with a new season", async () => {
+  // TASK-557 part D: the map's page is not built again at every touch.
+  const resortsOf = jest.spyOn(seasonDays, "seasonResortsOf");
+  try {
+    await shown({
+      skiDaysOf: async () => answer(DAYS),
+      skiSeasonOf: async () => skiSeason as Season,
+    });
+    const built = resortsOf.mock.calls.length;
+    await fireEvent(screen.getByTestId("season-map-view"), "message", {
+      nativeEvent: { data: JSON.stringify({ type: "resort", id: "9c41e2d7" }) },
+    });
+    await fireEvent.press(screen.getByTestId("season-map-all"));
+    expect(resortsOf.mock.calls.length).toBe(built);
+  } finally {
+    resortsOf.mockRestore();
+  }
 });
 
 test("an API before the resorts: the map says how one gets there", async () => {

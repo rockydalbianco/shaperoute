@@ -1,9 +1,7 @@
 # TASK-558 — Pulizia dell'app: import pesanti e componenti morti
 
-**Stato**: In lavorazione · parte 0 chiusa il 2026-12-05; A1 #2030
-(`95059555`), A2 #2028 (`dd3747f4`), A3 #2029 (`9692f472`), B8 #2031
-(`78d73812`) in `main` il 2026-12-05; parte B chiusa per il runtime (B1–B7
-non si fanno); resta solo la **A1b**, dopo «559 C5b in main».
+**Stato**: Done · 2026-12-05 · A1 #2030, A2 #2028, A3 #2029, B8 #2031 in
+`main`; A1b #2070 armata dal Coordinatore; parte B chiusa per il runtime.
 **Fase**: 5 · **Branch**: `docs/TASK-558-part-0` (questo file, senza PR:
 va nel lotto docs del giorno); poi uno per parte
 (`chore/TASK-558-a1-ui-dead`, `chore/TASK-558-b1-write-to-muw`, …)
@@ -367,11 +365,12 @@ Quelli elencati per parte qui sopra, e nessun altro.
   spostati su `ShapeGrid` (aperta con `shape-grid-more`) invece di
   cancellarli; nella B8 `toScript` sta in `ui/toScript.ts` perché `map/` era
   occupato (`map/mapPage.ts` tiene la sua copia).
-- Resta la **A1b**: `apps/mobile/assets/ui/scrim.png`, `tools/ui_scrim.py`,
-  la riga di `tools/ci_changes.py` (CROSS_READS) e quella di
-  `tools/test_ci_changes.py`; il commento di `share/videoPage.ts:107` che
-  cita `ui_scrim.py` va riscritto nella stessa PR. Si chiede la lista al
-  Coordinatore dopo «559 C5b in main».
+- A1b, via del Coordinatore dopo «559 C5b in main» (#2052): #2070
+  (`391efc30`) toglie `assets/ui/scrim.png` e `tools/ui_scrim.py`, la riga
+  di `scrim.png` in `tools/ci_changes.py` (CROSS_READS) e in
+  `tools/test_ci_changes.py`, e riscrive il commento di
+  `share/videoPage.ts:107` con la curva (t² (3 − 2t)). pytest di `tools/`
+  verdi (105).
 - Prova B6 (sola lettura, nessuna PR): la chiusura di `gym/useSignUpAside.ts`
   scenderebbe da 1 075 a ~169 moduli, ma `ProfileLayer` avvolge tutta l'app
   (`App.tsx:430`) ed è già valutato all'avvio: guadagno a runtime **zero**.
@@ -379,4 +378,12 @@ Quelli elencati per parte qui sopra, e nessun altro.
 
 ## Esito
 
-*(a fine task)*
+Tolti dall'app quattro componenti che nessuno montava più (`DistanceStepper`,
+`ShapeTiles`, `StretchRoutines`, `Scrim` con la sua immagine e il suo
+generatore) e scritto `toScript` una volta sola per sette pagine di mappa;
+niente di visibile cambia, niente OTA obbligato. `ui/Tile.tsx` resta (kit
+523). La parte B (import pesanti) è chiusa per il runtime: la prova B6 ha
+mostrato guadagno zero; si riapre solo con una misura sul telefono.
+Rimandato ai titolari dei file occupati: il ciclo di lettura della chat
+doppio, `toScript` di `map/mapPage.ts`, gli import da `social/` e
+`messages/` (tabella «Aspettano il titolare»).

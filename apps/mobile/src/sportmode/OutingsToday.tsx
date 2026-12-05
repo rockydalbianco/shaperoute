@@ -21,6 +21,8 @@ import { Tap } from "../ui/Tap";
 import { paceLabel, runDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { isWaterSport } from "../water/waterSport";
+import { WaterToday } from "../water/WaterToday";
 import { weekOf } from "./outingStats";
 import {
   climbLabel,
@@ -43,18 +45,25 @@ type Props = {
 };
 
 /**
- * «Today», the first page of the «Outings» mode of cross-country skiing,
- * ski touring and mountaineering (TASK-526 part A, ADR-0421, the sketch the
- * user approved on 2026-11-29): «Record your outing», the last outing and
- * this week from Monday. Signed out, the button alone; the cards wait for
- * the API and stay away without an outing.
+ * «Today», the first page of the «Outings» mode: on the water (TASK-533
+ * part C) the four sports' own page, water/WaterToday; else the page below.
  */
-export function OutingsToday({
-  activity,
-  onRecord,
-  today = new Date(),
-  fetchFn,
-}: Props) {
+export function OutingsToday(props: Props) {
+  const { activity } = props;
+  return isWaterSport(activity) ? (
+    <WaterToday {...props} activity={activity} />
+  ) : (
+    <TrailToday {...props} />
+  );
+}
+
+/**
+ * «Today» of cross-country skiing, ski touring and mountaineering (TASK-526
+ * part A, ADR-0421, the sketch the user approved on 2026-11-29): «Record
+ * your outing», the last outing and this week from Monday. Signed out, the
+ * button alone; the cards wait for the API and stay away without an outing.
+ */
+function TrailToday({ activity, onRecord, today = new Date(), fetchFn }: Props) {
   const headerScroll = useHeaderScroll();
   // Under a floating header the page goes on showing behind it (TASK-469 B3).
   const underHeader = useUnderHeader();

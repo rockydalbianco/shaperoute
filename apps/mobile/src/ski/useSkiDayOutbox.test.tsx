@@ -1,5 +1,6 @@
 import { act, render } from "@testing-library/react-native";
 import { File, Paths } from "expo-file-system";
+import { AppState, type AppStateStatus } from "react-native";
 
 import { DrawingsContext, useDrawingsDoor } from "../social/drawingsDoor";
 import type { SavedRun } from "../navigation/trackStore";
@@ -62,14 +63,56 @@ function App({ keep, now = () => NOW }: { keep: jest.Mock; now?: () => number })
   );
 }
 
+let listeners: ((next: AppStateStatus) => void)[] = [];
+function goTo(next: AppStateStatus) {
+  return act(async () => listeners.forEach((listener) => listener(next)));
+}
+
+// The outbox's own minute timers alive now: other modules keep timers too.
+let retries = new Set<unknown>();
+function retryTimers(): number {
+  return retries.size;
+}
+
 beforeEach(() => {
   jest.useFakeTimers();
+  retries = new Set();
+  const setEvery = global.setInterval;
+  const clearEvery = global.clearInterval;
+  jest.spyOn(global, "setInterval").mockImplementation(((
+    handler: () => void,
+    ms?: number,
+  ) => {
+    const id = setEvery(handler, ms);
+    if (ms === RETRY_MS) {
+      retries.add(id);
+    }
+    return id;
+  }) as typeof setInterval);
+  jest.spyOn(global, "clearInterval").mockImplementation(((
+    id: ReturnType<typeof setInterval>,
+  ) => {
+    retries.delete(id);
+    clearEvery(id);
+  }) as typeof clearInterval);
+  listeners = [];
+  jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+    listeners.push(listener as (next: AppStateStatus) => void);
+    return {
+      remove: () => {
+        listeners = listeners.filter((other) => other !== listener);
+      },
+    } as ReturnType<typeof AppState.addEventListener>;
+  });
   const file = new File(Paths.document, SKI_DAY_FILE);
   if (file.exists) {
     file.delete();
   }
 });
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
 
 test("a day queued is sent at once, and leaves the phone once sent", async () => {
   const keep = jest.fn(async (_key: string, _request: unknown) => "sent");
@@ -121,4 +164,61 @@ test("a day waiting too long is let go unsent", async () => {
   await act(async () => {});
   expect(keep).not.toHaveBeenCalled();
   expect(loadPending()).toEqual([]);
+});
+
+// TASK-557 part B: no minute's try for a phone with nothing queued, nor
+// behind another app; back in front, a day still queued goes at once.
+
+test("with nothing queued no timer waits, and a day queued arms it", async () => {
+  const keep = jest.fn(async () => "later");
+  await render(<App keep={keep} />);
+  await act(async () => {});
+  expect(retryTimers()).toBe(0);
+  // The gear written letter by letter arms nothing.
+  await act(async () => {
+    saveSnow("powder");
+  });
+  expect(retryTimers()).toBe(0);
+  await act(async () => {
+    queueSkiDay(runAt(NOW - 1000), NOW);
+  });
+  expect(keep).toHaveBeenCalledTimes(1);
+  expect(retryTimers()).toBe(1);
+  await act(async () => {
+    jest.advanceTimersByTime(RETRY_MS);
+  });
+  expect(keep).toHaveBeenCalledTimes(2);
+});
+
+test("the timer stops once the last day leaves the phone", async () => {
+  saveSnow("icy");
+  queueSkiDay(runAt(NOW - 1000), NOW);
+  const keep = jest.fn().mockResolvedValueOnce("later").mockResolvedValueOnce("sent");
+  await render(<App keep={keep} />);
+  await act(async () => {});
+  expect(retryTimers()).toBe(1);
+  await act(async () => {
+    jest.advanceTimersByTime(RETRY_MS);
+  });
+  expect(keep).toHaveBeenCalledTimes(2);
+  expect(loadPending()).toEqual([]);
+  expect(retryTimers()).toBe(0);
+});
+
+test("behind another app nothing is tried; back in front, at once", async () => {
+  saveSnow("icy");
+  queueSkiDay(runAt(NOW - 1000), NOW);
+  const keep = jest.fn(async () => "later");
+  await render(<App keep={keep} />);
+  await act(async () => {});
+  expect(keep).toHaveBeenCalledTimes(1);
+  await goTo("background");
+  expect(retryTimers()).toBe(0);
+  await act(async () => {
+    jest.advanceTimersByTime(RETRY_MS * 3);
+  });
+  expect(keep).toHaveBeenCalledTimes(1);
+  await goTo("active");
+  expect(keep).toHaveBeenCalledTimes(2);
+  expect(retryTimers()).toBe(1);
 });

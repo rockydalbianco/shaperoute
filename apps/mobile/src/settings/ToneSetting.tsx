@@ -131,7 +131,11 @@ export function ToneSetting() {
             <Preview choice={draft} />
             {changed && (
               <View style={styles.applyBox}>
-                <Tap style={[styles.apply, plain]} onPress={apply} accessibilityRole="button">
+                <Tap
+                  style={[styles.apply, plain]}
+                  onPress={apply}
+                  accessibilityRole="button"
+                >
                   <Text style={styles.applyText}>{t("Apply")}</Text>
                 </Tap>
                 <Text style={styles.note}>{t("MuW opens again in the new tone.")}</Text>

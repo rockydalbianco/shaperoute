@@ -155,7 +155,12 @@ describe("«Sun salutation» (part D)", () => {
 
   it("is one pose at a time, then slow, then a breath a pose", () => {
     expect(
-      sun.stages.map((stage) => [stage.title, stage.days, stage.minutes, stage.breaths]),
+      sun.stages.map((stage) => [
+        stage.title,
+        stage.days,
+        stage.minutes,
+        stage.breaths,
+      ]),
     ).toEqual([
       ["Piece by piece", 2, 5, undefined],
       ["Slow salutation", 2, 10, 3],

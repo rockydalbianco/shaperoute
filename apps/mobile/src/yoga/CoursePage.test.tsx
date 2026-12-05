@@ -197,7 +197,9 @@ describe("a course's page", () => {
     );
     expect(screen.getByText("10 min")).toBeOnTheScreen();
     expect(
-      screen.getAllByTestId(/^yoga-course-row-\d+$/).map((row) => row.props.accessibilityLabel),
+      screen
+        .getAllByTestId(/^yoga-course-row-\d+$/)
+        .map((row) => row.props.accessibilityLabel),
     ).toEqual([
       "1. Mountain",
       "2. Forward fold",

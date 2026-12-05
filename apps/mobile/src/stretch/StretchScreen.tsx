@@ -362,7 +362,8 @@ function StretchRun({
 
   const chain = chainOf(exercise);
   const side = exercise.sides ? step.side : chain?.sided ? chain.side : null;
-  const sideLabel = side === null ? null : side === 0 ? t("Right side") : t("Left side");
+  const sideLabel =
+    side === null ? null : side === 0 ? t("Right side") : t("Left side");
   const mirrored = step.side === 1 || chain?.side === 1;
   const holding = step.phase === "hold";
   const phaseLabel = holding
@@ -422,7 +423,9 @@ function StretchRun({
         />
       )}
       <View style={styles.bottom}>
-        <Text style={styles.phase}>{phaseLabel ?? breathLabel ?? nextLabel ?? " "}</Text>
+        <Text style={styles.phase}>
+          {phaseLabel ?? breathLabel ?? nextLabel ?? " "}
+        </Text>
         <Text
           style={[styles.clock, !holding && styles.clockReady]}
           accessibilityRole="timer"

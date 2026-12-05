@@ -805,6 +805,7 @@ export const FR: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Parcours {label}, {distance}, ressemble à la forme à {likeness}",
+  "Similarity {percent}%": "Similarité {percent}%",
   "The outline traced from the picture": "Le contour tracé d'après la photo",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -2237,7 +2238,7 @@ export const FR: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Ceci n'est pas un avis médical. Si vous avez mal au dos, consultez un médecin.",
   "{count} sessions · {minutes} min": "{count} séances · {minutes} min",
-  "1 session · {minutes} min": "1 séance · {minutes} min",
+  "{count} session · {minutes} min": "{count} séance · {minutes} min",
   "After your activity today": "Après votre activité du jour",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)
@@ -2256,6 +2257,21 @@ export const FR: Table = {
   "Try it · {minutes} min": "Essayez · {minutes} min",
   "Play@@timer": "Reprendre",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "My routines": "Mes routines",
+  "New routine": "Nouvelle routine",
+  "Edit routine": "Modifier la routine",
+  "My routine": "Ma routine",
+  "Add exercises": "Ajouter des exercices",
+  "each side": "par côté",
+  "Save routine": "Enregistrer la routine",
+  "Delete routine": "Supprimer la routine",
+  "Up to 20 exercises.": "Jusqu'à 20 exercices.",
+  "You already have 20 routines: delete one to add this.":
+    "Vous avez déjà 20 routines : supprimez-en une pour ajouter celle-ci.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Certains exercices viennent d'une version plus récente de MuW : mettez l'app à jour.",
+  // end of TASK-466 part E
   Morning: "Matin",
   "After run": "Après la course",
   "After gym": "Après la salle",
@@ -4456,6 +4472,22 @@ export const FR: Table = {
   "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
     "MuW enregistre ta sortie et affiche le vent prévu : il ne te dit pas s'il faut sortir. Pars avec ton matériel, ton expérience et ton jugement, et vérifie les conditions avant de partir.",
 
+  // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
+  "Most waves": "Le plus de vagues",
+  // src/water/WaterToday.tsx, WaterCharts.tsx, WaterLastOuting.tsx, WaterTodayEditor.tsx (TASK-533 part C3, proposed to the user on 2026-12-05)
+  Customize: "Personnaliser",
+  "Hours in the water": "Heures dans l'eau",
+  "Waves caught": "Vagues prises",
+  "Hours in the water by month": "Heures dans l'eau par mois",
+  "Waves per outing": "Vagues par sortie",
+  "Top speed per outing": "Vitesse max par sortie",
+  "Last {count}": "{count} dernières",
+  "Choose another number": "Choisir un autre chiffre",
+  "Long press to choose another number": "Appui long pour choisir un autre chiffre",
+  "Long press a tile of «Last outing» to choose its number.":
+    "Appuie longuement sur une case de «Dernière sortie» pour choisir son chiffre.",
+  "Restore defaults": "Rétablir",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Ta sortie",
   "White: your track.": "Blanc : ta trace.",
@@ -4614,6 +4646,7 @@ export const FR: Table = {
   "Day {day}": "Jour {day}",
   "Course done": "Cours terminé",
   "Start again": "Recommencer",
+  "Your course": "Ton cours",
   // end of TASK-531 part C
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
@@ -4639,4 +4672,61 @@ export const FR: Table = {
   "Record your match": "Enregistrer le match",
   "Record your round": "Enregistrer le parcours",
   // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Pistes et remontées",
+  "Skied@@pistes": "Déjà skiées",
+  "Not yet": "Pas encore",
+  "Map of the resort's pistes and lifts": "Carte des pistes et remontées de la station",
+  "Season leaderboard": "Classement de la saison",
+  "You and whom you follow, on published days.":
+    "Toi et les personnes que tu suis, sur les journées publiées.",
+  // TASK-549 part G: the shared rating and après-ski, the evenings.
+  "Share rating and après-ski": "Partager la note et l'après-ski",
+  "Shared: it counts on the evenings leaderboard once the day is published.":
+    "Partagé : compte dans le classement des soirées une fois la journée publiée.",
+  "Could not share. Try again.": "Le partage n'a pas marché. Réessaie.",
+  "Evenings leaderboard": "Classement des soirées",
+  "{count} evening": "{count} soirée",
+  "{count} evenings": "{count} soirées",
+  "No shared evenings yet.": "Pas encore de soirée partagée.",
+  "The leaderboard could not load.": "Le classement n'a pas pu se charger.",
+
+  // src/match/ (TASK-552 part B3: the match recorded; approved by the user on 2026-12-04: «Sì, approvo»)
+  "11-a-side": "À 11",
+  "7-a-side": "À 7",
+  "Position@@match": "Poste",
+  Goalkeeper: "Gardien",
+  Defender: "Défenseur",
+  Midfielder: "Milieu",
+  Forward: "Attaquant",
+  Winger: "Ailier",
+  Pivot: "Pivot",
+  Universal: "Universel",
+  "Your team": "Ton équipe",
+  Opponent: "Adversaire",
+  Goal: "But",
+  Assist: "Passe décisive",
+  "Yellow card": "Jaune",
+  "Red card": "Rouge",
+  "1st half": "1re mi-temps",
+  "Half-time": "Mi-temps",
+  "2nd half": "2e mi-temps",
+  "Final score": "Score final",
+  Us: "Nous",
+  Them: "Eux",
+  Won: "Gagné",
+  Lost: "Perdu",
+  Tied: "Nul",
+  "Where you played": "Où tu as joué",
+  // end of TASK-552 part B3
+
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Dernier vol",
+  // TASK-347 part E1: the magnet of «Draw on the map»
+  Magnet: "Aimant",
+  "Faithful@@magnet": "Fidèle",
+  "Normal@@magnet": "Normal",
+  "Roads@@magnet": "Routes",
+  // end of TASK-347 part E1
 };

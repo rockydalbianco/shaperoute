@@ -7,6 +7,7 @@ import type { Account } from "../account/useAccount";
 import { apiUrl } from "../api/apiUrl";
 import { sendFeedback } from "../api/feedback";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, fontSize, radius, space } from "../theme/tokens";
 import { contactStyles } from "./ContactField";
 import {
@@ -129,7 +130,7 @@ export function FeedbackSetting({
               onChangeText={setText}
               placeholder={t("Write here…")}
               placeholderTextColor={color.textFaint}
-              keyboardAppearance="dark"
+              keyboardAppearance={keyboardTone}
               multiline
               maxLength={MAX_FEEDBACK_LENGTH}
               textAlignVertical="top"

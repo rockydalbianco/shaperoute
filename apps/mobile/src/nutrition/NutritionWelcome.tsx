@@ -4,6 +4,7 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { readNumber } from "../body/bodyUnits";
 import { gymStyles } from "../gym/gymStyles";
 import { t, tLater } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
 import { ringShares } from "./dayRings";
@@ -129,10 +130,23 @@ export function NutritionWelcome({ onDone, now }: Props) {
               style={[styles.choice, purpose === each && styles.chosen]}
               onPress={() => setPurpose(each)}
               accessibilityRole="radio"
+              accessibilityLabel={t(PURPOSE_NAMES[each])}
               accessibilityState={{ checked: purpose === each }}
               testID={`welcome-why-${each}`}
             >
               <Text style={styles.text}>{t(PURPOSE_NAMES[each])}</Text>
+              {/* Not the edge alone (TASK-540, U11): a tick, as the sport
+                  chosen in the panel. The radio already says it. */}
+              {purpose === each && (
+                <Text
+                  style={styles.tick}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                  testID={`welcome-why-${each}-tick`}
+                >
+                  ✓
+                </Text>
+              )}
             </Tap>
           ))}
         </View>
@@ -189,7 +203,7 @@ export function NutritionWelcome({ onDone, now }: Props) {
           keyboardType="number-pad"
           maxLength={String(TARGET_KCAL.max).length}
           placeholderTextColor={color.textFaint}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           returnKeyType="done"
           accessibilityLabel={t("kcal a day")}
           testID="welcome-target"
@@ -237,6 +251,7 @@ const styles = StyleSheet.create({
   },
   text: {
     ...font.body,
+    flexShrink: 1,
     color: color.text,
   },
   note: {
@@ -262,7 +277,10 @@ const styles = StyleSheet.create({
   },
   choice: {
     minHeight: MIN_TAP_SIZE,
-    justifyContent: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.sm,
     paddingHorizontal: space.md,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -271,6 +289,10 @@ const styles = StyleSheet.create({
   },
   chosen: {
     borderColor: color.text,
+  },
+  tick: {
+    ...font.body,
+    color: color.text,
   },
   field: {
     gap: space.xs,

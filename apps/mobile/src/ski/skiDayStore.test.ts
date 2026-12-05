@@ -6,6 +6,8 @@ import {
   clearSkiDay,
   DAY_MS,
   dropPending,
+  flushGear,
+  GEAR_SAVE_MS,
   loadDayResort,
   loadGear,
   loadPending,
@@ -15,6 +17,7 @@ import {
   requestOf,
   saveDayResort,
   saveGear,
+  saveGearSoon,
   saveSnow,
   SKI_DAY_FILE,
 } from "./skiDayStore";
@@ -124,4 +127,49 @@ test("a broken file is an empty day", () => {
   expect(loadDayResort(NOW)).toBeNull();
   expect(loadPending()).toEqual([]);
   expect(loadGear()).toBe("");
+});
+
+// TASK-557 part B: the gear being written goes to the file once, a moment
+// after the last letter; whatever reads it writes it first.
+
+test("the gear written letter by letter is kept once, after the last letter", () => {
+  jest.useFakeTimers();
+  try {
+    const told = jest.fn();
+    const stop = onSkiDayChange(told);
+    saveGearSoon("S");
+    saveGearSoon("Sk");
+    saveGearSoon("Ski");
+    expect(told).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(GEAR_SAVE_MS);
+    expect(told).toHaveBeenCalledTimes(1);
+    stop();
+    expect(loadGear()).toBe("Ski");
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("«Save» touched within the wait still sends every letter", () => {
+  jest.useFakeTimers();
+  try {
+    saveSnow("powder");
+    saveGearSoon("Ski Atomic Redster");
+    queueSkiDay(RUN, NOW);
+    expect(loadPending()[0].request).toEqual({
+      resort_id: null,
+      gear: "Ski Atomic Redster",
+      snow: "powder",
+    });
+    // Nothing waits after: the timer does not write it a second time.
+    const told = jest.fn();
+    const stop = onSkiDayChange(told);
+    jest.advanceTimersByTime(GEAR_SAVE_MS);
+    stop();
+    expect(told).not.toHaveBeenCalled();
+    flushGear();
+    expect(told).not.toHaveBeenCalled();
+  } finally {
+    jest.useRealTimers();
+  }
 });

@@ -9,11 +9,11 @@ import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { exerciseName } from "../gym/catalog";
-import { kgText } from "../gym/GymPlanWizard";
 import { gymStyles } from "../gym/gymStyles";
 import { outingTitle } from "../gym/outingDay";
 import { WEEK_DAYS } from "../gym/planLimits";
 import { plansOf } from "../gym/plans";
+import { planWeight } from "../gym/planUnits";
 import { dayLetter, goalOf, isRunDay } from "../gym/proposal";
 import { runTitle } from "../gym/runDay";
 import { type PlanSport, sportOfSession, sportsOf } from "../gym/SportsDoor";
@@ -82,7 +82,8 @@ function clock(seconds: number): string {
 }
 
 /** «Bench press 4 × 10 · 60 kg», «Plank 3 × 0:45»: an exercise of the plan
- * with its sets, what each aims at and its kg (the user's «Anche i kg»). */
+ * with its sets, what each aims at and its kg (the user's «Anche i kg»), in
+ * lb for whoever reads in miles (TASK-539 C). */
 export function planItemText(item: GymPlanItem, language: Language): string {
   const name = exerciseName(item, language);
   const each =
@@ -96,7 +97,7 @@ export function planItemText(item: GymPlanItem, language: Language): string {
   const sets = each === null ? `${item.sets} ×` : `${item.sets} × ${each}`;
   const kg =
     item.load_kg !== undefined && item.load_kg > 0
-      ? ` · ${kgText(item.load_kg)} kg`
+      ? ` · ${planWeight(item.load_kg)}`
       : "";
   return `${name} ${sets}${kg}`;
 }

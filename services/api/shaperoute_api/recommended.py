@@ -10,6 +10,10 @@ catalogue a page at a time, city by city from the nearest, for the end of
 
 Until the database (TASK-114) the files are the catalogue: a new file needs
 a restart of the API.
+
+The points of the routes are kept in numpy arrays (TASK-554): 16 bytes a
+point instead of a Python tuple of two floats, about 113; the same floats,
+so every answer is the one of before.
 """
 
 from __future__ import annotations
@@ -17,13 +21,16 @@ from __future__ import annotations
 import json
 import logging
 import math
-from collections import Counter
-from collections.abc import Callable, Hashable, Iterable, Sequence
+import threading
+from collections import Counter, OrderedDict
+from collections.abc import Callable, Hashable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
+from functools import cached_property
 from itertools import groupby
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any, TypeVar, overload
 
+import numpy as np
 from pydantic import BaseModel, SerializerFunctionWrapHandler, model_serializer
 
 log = logging.getLogger(__name__)
@@ -36,6 +43,9 @@ MAX_ROUTES = 60
 # A page of the whole catalogue (GET /catalog): a screenful and the next.
 DEFAULT_PAGE = 40
 MAX_PAGE = 200
+# The orders of the whole catalogue kept for the next pages (TASK-554): one
+# for each point and activity asked about lately, a list of references each.
+KEPT_ORDERS = 32
 # The preview of a line: enough to recognise the shape on a small card.
 PREVIEW_POINTS = 64
 # A word with the pen up (TASK-441): as many points for each letter, the
@@ -147,6 +157,56 @@ class RecommendedRouteDetailBody(BaseModel):
         return _drop_none(handler(self), "walks", "activity")
 
 
+class Line(Sequence[LatLon]):
+    """The points of a route kept in a numpy array of float64 (TASK-554),
+    read as `(lat, lon)` tuples of Python floats: the same values as the
+    floats they were made from, so keys, previews and answers are the same.
+    A slice is another Line over the same array, nothing copied."""
+
+    __slots__ = ("_array",)
+
+    def __init__(self, points: Sequence[LatLon] | np.ndarray) -> None:
+        if isinstance(points, Line):
+            array = points._array
+        else:
+            array = np.array(points, dtype=np.float64).reshape(-1, 2)
+            array.setflags(write=False)
+        self._array = array
+
+    def __len__(self) -> int:
+        return len(self._array)
+
+    @overload
+    def __getitem__(self, index: int) -> LatLon: ...
+
+    @overload
+    def __getitem__(self, index: slice) -> Line: ...
+
+    def __getitem__(self, index: int | slice) -> LatLon | Line:
+        if isinstance(index, slice):
+            return Line(self._array[index])
+        lat, lon = self._array[index].tolist()
+        return (lat, lon)
+
+    def at(self, indices: Sequence[int]) -> list[LatLon]:
+        """The points at `indices`, in one read of the array."""
+        return [(lat, lon) for lat, lon in self._array[list(indices)].tolist()]
+
+    def __iter__(self) -> Iterator[LatLon]:
+        yield from ((lat, lon) for lat, lon in self._array.tolist())
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Line):
+            return NotImplemented
+        return bool(np.array_equal(self._array, other._array))
+
+    def __hash__(self) -> int:
+        return hash(self._array.tobytes())
+
+    def __repr__(self) -> str:
+        return f"Line({len(self)} points)"
+
+
 @dataclass(frozen=True)
 class CatalogRoute:
     id: str
@@ -157,7 +217,8 @@ class CatalogRoute:
     distance_m: int
     route_m: int
     similarity: float
-    points: tuple[LatLon, ...]
+    points: Sequence[LatLon]
+    """A Line, whatever sequence of points it was made with."""
     license: str
     rotation_deg: float = 0.0
     walks: tuple[tuple[int, int], ...] = ()
@@ -165,8 +226,13 @@ class CatalogRoute:
     activity: str = RUNNING
     """What it was drawn for: a run, unless its city file says another."""
 
-    @property
+    def __post_init__(self) -> None:
+        if not isinstance(self.points, Line):
+            object.__setattr__(self, "points", Line(self.points))
+
+    @cached_property
     def start(self) -> LatLon:
+        """Kept as a tuple once read: every list measures from it."""
         return self.points[0]
 
     @property
@@ -205,7 +271,12 @@ def preview(points: Sequence[LatLon], size: int = PREVIEW_POINTS) -> list[LatLon
         chosen = list(points)
     else:
         step = (len(points) - 1) / (size - 1)
-        chosen = [points[round(i * step)] for i in range(size)]
+        indices = [round(i * step) for i in range(size)]
+        chosen = (
+            points.at(indices)
+            if isinstance(points, Line)
+            else [points[i] for i in indices]
+        )
     return [
         (round(lat, PREVIEW_DECIMALS), round(lon, PREVIEW_DECIMALS))
         for lat, lon in chosen
@@ -358,6 +429,12 @@ class RecommendedCatalog:
         self.routes = {r.id: r for r in every if r.activity == RUNNING}
         # The routes drawn for something else (TASK-441 B2): the rides.
         self.others = {r.id: r for r in every if r.activity != RUNNING}
+        # GET /catalog: the whole order for a point and an activity, kept
+        # for the next pages (KEPT_ORDERS), with how many cities it has.
+        self._orders: OrderedDict[
+            tuple[float, float, str], tuple[list[CatalogRoute], int]
+        ] = OrderedDict()
+        self._orders_lock = threading.Lock()
 
     @classmethod
     def from_dir(cls, directory: Path) -> RecommendedCatalog:
@@ -423,7 +500,25 @@ class RecommendedCatalog:
         by city from the one whose nearest start is nearest `point`, and
         inside a city as `near`: the best of every shape and word, then the
         second best of each, in a turn the best first and equally good ones
-        nearer first. The same order on every page, so pages join."""
+        nearer first. The same order on every page, so pages join: the
+        order is kept for the next pages from the same point (TASK-554)."""
+        ordered, cities = self._order(point, activity)
+        page = ordered[max(0, offset) : max(0, offset) + max(0, limit)]
+        return CatalogPageBody(
+            total=len(ordered),
+            cities=cities,
+            routes=[listed(r, distance_m(point, r.start)) for r in page],
+        )
+
+    def _order(self, point: LatLon, activity: str) -> tuple[list[CatalogRoute], int]:
+        """The order of `page` from `point`, and how many cities it has:
+        kept for the last KEPT_ORDERS points and activities asked about."""
+        key = (point[0], point[1], activity)
+        with self._orders_lock:
+            kept = self._orders.get(key)
+            if kept is not None:
+                self._orders.move_to_end(key)
+                return kept
         routes = self.of(activity)
         away = {r.id: distance_m(point, r.start) for r in routes}
         city_away: dict[str, float] = {}
@@ -444,12 +539,12 @@ class RecommendedCatalog:
             for _, routes in groupby(ordered, key=lambda r: r.city)
             for r in varied(list(routes), lambda r: r.name)
         ]
-        page = ordered[max(0, offset) : max(0, offset) + max(0, limit)]
-        return CatalogPageBody(
-            total=len(ordered),
-            cities=len(city_away),
-            routes=[listed(r, away[r.id]) for r in page],
-        )
+        found = (ordered, len(city_away))
+        with self._orders_lock:
+            self._orders[key] = found
+            while len(self._orders) > KEPT_ORDERS:
+                self._orders.popitem(last=False)
+        return found
 
     def get(self, route_id: str) -> RecommendedRouteDetailBody | None:
         r = (

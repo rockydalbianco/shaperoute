@@ -65,6 +65,37 @@ test("a day with its parts: metres down, descents, top speed, time; its photos",
   ).toMatchObject({ backgroundColor: color.sport.snow });
   await fireEvent.press(row);
   expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(onOpen).toHaveBeenCalledWith(paganella);
+});
+
+test("its photos are thumbnails; one that cannot be read asks for the photo itself", async () => {
+  // TASK-557 part D: a 44 pt square needs no photo at 1080 px.
+  function WithThumbs({ children }: { children: ReactNode }) {
+    const door = useDrawingsDoor();
+    return (
+      <DrawingsContext.Provider
+        value={{
+          ...door,
+          photoSource: (photo: DrawingPhoto) => ({ uri: photo.url }),
+          thumbSource: (photo: DrawingPhoto) => ({ uri: `${photo.url}?size=thumb` }),
+        }}
+      >
+        {children}
+      </DrawingsContext.Provider>
+    );
+  }
+  await render(
+    <WithThumbs>
+      <SkiDayRow day={paganella} />
+    </WithThumbs>,
+  );
+  const [first] = paganella.post?.photos ?? [];
+  const id = `ski-day-${paganella.key}-photo-${first.n}`;
+  expect(screen.getByTestId(id).props.source).toEqual({
+    uri: `${first.url}?size=thumb`,
+  });
+  await fireEvent(screen.getByTestId(id), "error");
+  expect(screen.getByTestId(id).props.source).toEqual({ uri: first.url });
 });
 
 test("a day without a post: «Not published», no photos, it does not open", async () => {

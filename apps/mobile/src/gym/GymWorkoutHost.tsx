@@ -47,7 +47,7 @@ function endedNow(workout: Workout): boolean {
  * workout at «Save» (gymStretch.ts).
  */
 export function GymWorkoutHost({ fetchFn }: { fetchFn?: typeof fetch } = {}) {
-  const { workout, nowMs } = useWorkout();
+  const { workout } = useWorkout();
   const { save } = useGymOutbox(fetchFn);
   const { aside, signIn } = useSignUpAside();
   const key = workout?.key ?? null;
@@ -81,7 +81,7 @@ export function GymWorkoutHost({ fetchFn }: { fetchFn?: typeof fetch } = {}) {
   }
   let screen;
   if (workout.endedMs === null) {
-    screen = <WorkoutScreen key={workout.key} workout={workout} nowMs={nowMs} />;
+    screen = <WorkoutScreen key={workout.key} workout={workout} />;
   } else if (step === "ask") {
     screen = (
       <View style={[gymStyles.screen, styles.ask]} testID="gym-stretch-ask">

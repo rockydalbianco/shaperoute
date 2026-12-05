@@ -18,6 +18,7 @@ import {
   View,
 } from "react-native";
 
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -41,6 +42,7 @@ import { distanceLabel, inUnits, METRES_PER_MILE } from "../units/format";
 import { appUnits, type Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import { RingStat } from "../ui/RingStat";
+import { useOnScreen } from "../ui/useOnScreen";
 import { useReduceMotion } from "../ui/useReduceMotion";
 import {
   betterDistanceM,
@@ -324,7 +326,7 @@ export function RouteChoice({
             maxLength={MAX_WORD_FIELD_LENGTH}
             placeholder={t("Write a word, e.g. CIAO")}
             placeholderTextColor={color.textMuted}
-            keyboardAppearance="dark"
+            keyboardAppearance={keyboardTone}
             autoCapitalize="characters"
             autoCorrect={false}
             spellCheck={false}
@@ -407,6 +409,22 @@ export function RouteChoice({
 /** The sheen's pause between two passes, and how long one takes. */
 export const SHEEN_PAUSE_MS = 2600;
 export const SHEEN_PASS_MS = 1100;
+/** One pause and one pass, as a single animation (TASK-557 part A). */
+export const SHEEN_CYCLE_MS = SHEEN_PAUSE_MS + SHEEN_PASS_MS;
+const SHEEN_STILL = SHEEN_PAUSE_MS / SHEEN_CYCLE_MS;
+const sheenPass = Easing.inOut(Easing.quad);
+
+/**
+ * Where the sheen is at `progress` (0 to 1) of a cycle: still for the
+ * pause, then the pass with its own curve. As one native timing the loop
+ * never wakes the JS thread, where `Animated.delay` did at every pass.
+ */
+export function sheenAt(progress: number): number {
+  return progress <= SHEEN_STILL
+    ? 0
+    : sheenPass((progress - SHEEN_STILL) / (1 - SHEEN_STILL));
+}
+
 /** The sheen's width, as a share of the button's. */
 const SHEEN_SHARE = 0.35;
 /** How much light the sheen adds. */
@@ -416,7 +434,8 @@ const SHEEN_OPACITY = 0.28;
  * The one yellow control: it makes the route, and the route is yellow. A
  * sheen crosses it now and then while it is on (TASK-523 part D, the user's
  * choice of 2026-12-02: yellow as the route, with the sketch's sheen); none
- * while it is off, and none with «Reduce Motion».
+ * while it is off, and none with «Reduce Motion». Out of sight (another tab,
+ * the app behind another) it rests.
  */
 export function DrawButton({
   enabled,
@@ -433,28 +452,27 @@ export function DrawButton({
   testID?: string;
 }) {
   const still = useReduceMotion();
+  const seen = useOnScreen();
   const [width, setWidth] = useState(0);
   const [pass] = useState(() => new Animated.Value(0));
   const shines = enabled && !still && width > 0;
+  const moving = shines && seen;
   useEffect(() => {
-    if (!shines) {
+    if (!moving) {
       pass.setValue(0);
       return undefined;
     }
     const loop = Animated.loop(
-      Animated.sequence([
-        Animated.delay(SHEEN_PAUSE_MS),
-        Animated.timing(pass, {
-          toValue: 1,
-          duration: SHEEN_PASS_MS,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-      ]),
+      Animated.timing(pass, {
+        toValue: 1,
+        duration: SHEEN_CYCLE_MS,
+        easing: sheenAt,
+        useNativeDriver: true,
+      }),
     );
     loop.start();
     return () => loop.stop();
-  }, [shines, pass]);
+  }, [moving, pass]);
   const band = width * SHEEN_SHARE;
   return (
     <Pressable

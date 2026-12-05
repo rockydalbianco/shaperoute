@@ -124,6 +124,22 @@ test("an answer is kept; «Next» waits for one", async () => {
   expect(loadSettings().purpose).toBe("lose");
 });
 
+test("the answer chosen has a tick, not its edge alone (TASK-540)", async () => {
+  await show();
+  await fireEvent.press(screen.getByTestId("welcome-next"));
+  await fireEvent.press(screen.getByTestId("nutrition-understood"));
+  expect(
+    screen.queryByTestId("welcome-why-lose-tick", { includeHiddenElements: true }),
+  ).toBeNull();
+  await fireEvent.press(screen.getByRole("radio", { name: "Lose weight" }));
+  expect(
+    screen.getByTestId("welcome-why-lose-tick", { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+  expect(
+    screen.queryByTestId("welcome-why-gain-tick", { includeHiddenElements: true }),
+  ).toBeNull();
+});
+
 test("the user's own number comes first, and «Start» keeps it", async () => {
   const onDone = await show();
   await toStart();

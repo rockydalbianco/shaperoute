@@ -1,0 +1,327 @@
+# TASK-567 — Scansione difetti 12-05, gruppo 2: server, privacy e account
+
+**Stato**: In corso (parte 0 chiusa, codice dopo il via del Coordinatore)
+**Fase**: 5 · **Branch**: `docs/TASK-567-part-0` (parte 0); i branch del
+codice sono nelle parti
+
+## Obiettivo
+
+Confermare o scartare le sei voci del gruppo 2 della scansione dei difetti
+del 2026-12-05 (`out/prova-app-2026-12-05/PROPOSTE.md`, «Gruppo 2 —
+Server: privacy e account»), e dare per quelle confermate la correzione, la
+divisione in PR, i file e i test. L'utente ha detto sì al gruppo; resta la
+sua scelta n. 1 («Togli il mio tag», parte F).
+
+## Contesto da leggere
+
+- `services/api/shaperoute_api/follows.py` `apart_sql` (blocco o account
+  nascosto: ADR-0228, ADR-0251)
+- `services/api/shaperoute_api/drawings.py` `drawing_seen_sql`, `_tagged`,
+  `_details`
+- `services/api/shaperoute_api/moderation.py` `Moderation.block`
+- `services/api/shaperoute_api/push.py` `PushTokens`, `blocked_between`
+- `apps/mobile/src/notifications/pushRegistration.ts` (parte B1)
+- `docs/API.md`, voci dei tag, dei blocchi e di `/me/push-token`
+
+## Esito della parte 0 (2026-12-05, letto su `origin/main` 51e60eb5)
+
+### Voce 1 — Tag e blocchi: **confermata in tre punti su quattro**
+
+- **Il tag non guarda i blocchi.** `drawings.py:778-791` `_tagged` rifiuta
+  solo il doppione, chi non esiste e sé stessi: chi ti ha bloccato (o chi
+  hai bloccato tu) si tagga. Lo usano sia il disegno di una corsa
+  (`drawings.py:867`) sia il post di sole foto (`photo_posts.py:267`).
+  La notifica no: `push.py:872` ferma ogni evento fra bloccati (`blocked_between`,
+  `push.py:751`), e la lista delle notifiche lo toglie con
+  `drawing_seen_sql` (`notification_list.py:182-190`). Il tag resta però
+  scritto e visibile sul post.
+- **Il blocco lascia i tag.** `moderation.py:171-198` `block` scrive il
+  blocco, cancella i follow nei due versi e chiama gli `on_block`; l'unico
+  registrato è delle squadre (`game_teams.py:397`, `:471`). `drawing_tags`
+  non si tocca.
+- **La lista dei tag non filtra.** `drawings.py:659-666` (`_details`) dà
+  ogni riga di `drawing_tags` con nome e `public_id`, a chiunque veda il
+  post: un terzo vede «A ha taggato T» anche se A e T si sono bloccati, e
+  chi ha bloccato T vede T fra i taggati di un amico.
+- **`together.py:268`: scartata.** I taggati sono letti senza filtro, ma la
+  traccia a tempo di ognuno passa da `_same_run` (`together.py:289-316`),
+  che vuole `drawing_seen_sql` dell'autore sul disegno del taggato: «never
+  across a block» (`drawings.py:158-169`, `apart_sql`). Fra due account
+  bloccati la traccia non esce già oggi. Un test della parte A lo fissa.
+
+### Voce 2 — Token push dopo il cambio di password: **confermata**
+
+- Il reset (`account_email.py:452-461`) e il collegamento Apple/Google a un
+  account non confermato (`sign_in_providers.py:519-529`) cancellano le
+  `sessions`, non i `push_tokens` (`push.py:205-227`; l'unico DELETE per
+  account è quello del telefono stesso, `forget`). Un telefono entrato con
+  la vecchia password, ora senza sessione, riceve ancora ogni notifica, con
+  l'inizio dei messaggi.
+- **Trappola per la correzione.** L'app manda il token «once; again only
+  for another account, another token or another language»
+  (`pushRegistration.ts:16-18`, `:56-63`); lo ripulisce solo quando lo
+  spegni o esci tu (`takeBackPushToken`, `:77-94`). Dopo un reset il
+  telefono del proprietario rientra con lo stesso account e lo stesso
+  token: risponde `already` e non lo rimanda. Se il server cancellasse i
+  token prima che l'app lo rimandi a ogni accesso nuovo, il proprietario
+  perderebbe le notifiche senza saperlo. Quindi prima l'app (B1, in un OTA),
+  poi il server (B2).
+
+### Voce 3 — Account «pre-preso» col collegamento: **scartata**
+
+- `sign_in_providers.py:487-529` `_settle`: un'identità Apple/Google si
+  aggancia a un account solo per email uguale, e l'email la verifica il
+  fornitore. Chi apre un account con l'indirizzo di un altro (con l'email
+  del server spenta resta non confermato, `accounts.py:322`) non può
+  agganciarci identità sue. Quando il vero proprietario entra con Apple o
+  Google, il ramo «non confermato» (`:523-529`) cambia la password e chiude
+  le sessioni. Non c'è un'«altra identità» da togliere. Resta solo il token
+  push dell'intruso, che è la voce 2 (B2 copre anche `:529`).
+
+### Voce 4 — Token push nel percorso: **confermata**
+
+- `push.py:1104` `DELETE /me/push-token/{token}`: il token Expo intero
+  finisce nella riga del log d'accesso (uvicorn e Caddy). Chi legge i log
+  può mandare notifiche a quel telefono solo con la chiave Expo del
+  progetto, che non ha. Il rischio è basso, ma un token non sta nei log.
+- La rotta resta per le app vecchie (il contratto è in uso). Si aggiunge
+  `POST /me/push-token/forget` col token nel corpo (parte C1), e l'app la
+  usa (parte D). Quando nessuna build in giro usa più la rotta vecchia, la
+  si toglie in un task a parte.
+
+### Voce 5 — Blocco del login per sola email: **confermata**
+
+- `accounts.py:357-370`: `FailedSignIns` conta le password sbagliate per
+  `email` (`accounts.py:234-273`, `MAX_FAILED_SIGN_INS = 5` in
+  `FAILED_WINDOW_S = 15 min`, `:67-68`). Chi conosce l'indirizzo tiene fuori
+  il proprietario per 15 minuti alla volta, da qualsiasi IP.
+- L'IP vero arriva: `deploy/compose.yaml:121` `FORWARDED_ALLOW_IPS: "*"`,
+  e gli altri limiti per indirizzo leggono già `request.client.host`
+  (`access.py:194`, `feedback.py:288`).
+
+### Voce 6 — Codici delle squadre: **confermata**
+
+- `game_teams.py:72-75`: 6 caratteri su 32 (32⁶ ≈ 1,07·10⁹); un codice
+  sbagliato dà 404 (`game_teams.py:286-299`), senza conto per account.
+  L'unico freno è il limite generale per IP sui POST (`access.py:38`,
+  `DEFAULT_POSTS_PER_MINUTE = 30`). Con poche centinaia di squadre servono
+  milioni di tentativi per entrare in una: basso, ma un conto per account
+  costa poco.
+
+## Parti, una PR ciascuna (server prima)
+
+Ordine: **A → B1 (OTA) → B2 → C1 → C2 → C3 → D**; F dopo la scelta
+dell'utente. A, C2 e C3 sono indipendenti fra loro e possono andare in
+parallelo se il Coordinatore lo dice. Nessuna parte chiede una migrazione
+o un ADR: le scelte tecniche vanno in «Voci nuove» di `DECISIONS.md` col
+lotto docs di fork 4.
+
+### Parte A — Tag fra account bloccati (server)
+
+Branch `fix/TASK-567-a-tags-and-blocks`. **Aspetta #2041** (TASK-564 A,
+tocca `drawings.py` e `photo_posts.py`): si parte da `main` dopo il suo merge.
+
+1. `_tagged` (`drawings.py:778`) **toglie in silenzio** i membri tenuti
+   lontani dal proprietario (`apart_sql`, nei due versi, account nascosto
+   compreso) invece di dare 422. Scelta dell'agente su delega: la coda
+   dell'app (`drawingOutbox.ts`, `photoPostOutbox.ts`) rimanda la lista
+   intera dei tag; con un 422 un post salvato dopo un blocco resterebbe in
+   coda per sempre. Toglierlo in silenzio non dice neanche chi ha bloccato
+   chi (come un id che non c'è, ADR-0228).
+2. `Moderation.block` (`moderation.py:171`) cancella, nella stessa
+   transazione dei follow, i tag fra i due nei due versi: i post del primo
+   che taggano il secondo e viceversa. Lo sblocco non li rimette.
+3. `_details` (`drawings.py:648`) lascia fuori un taggato tenuto lontano
+   dal **proprietario del post** (copre anche le righe vecchie, scritte
+   prima di questa PR, senza migrazione) o dal **lettore**, quando c'è.
+   I tre chiamanti che oggi non passano il lettore e ce l'hanno
+   (`contest_entries.py:226`, `contests.py:394`, `drawing_search.py:324`)
+   lo passano. Il parametro dei tag è separato da quello degli oggetti sulle
+   foto (`tags_on_photos`), che non cambia significato.
+
+**Criteri**
+
+- [ ] Taggare chi ti ha bloccato, o chi hai bloccato, salva il post senza
+      quel tag (corsa e sole foto); gli altri tag restano nell'ordine.
+- [ ] Un blocco cancella i tag fra i due nei due versi; quelli con terzi
+      restano; lo sblocco non li rimette.
+- [ ] Una riga di tag fra due account bloccati scritta prima (inserita a
+      mano nel test) non compare nel post per nessuno.
+- [ ] Chi ha bloccato T non vede T fra i taggati del post di un terzo;
+      gli altri lettori lo vedono.
+- [ ] `GET` «together»: un taggato che ha bloccato l'autore non dà la sua
+      traccia (fissa il comportamento di oggi).
+- [ ] Nessuna notifica `tag` fra bloccati (già oggi; test di regressione).
+
+**Test**: file nuovo `services/api/tests/test_tags_and_blocks.py`
+(PostgreSQL del test come gli altri `test_drawings*`): due account, blocco,
+salvataggio, lettura da feed, profilo, ricerca, gara e «together».
+
+### Parte B1 — L'app rimanda il token a ogni accesso nuovo (app)
+
+Branch `fix/TASK-567-b1-push-after-sign-in`. In un OTA prima di B2.
+
+1. `PushSent` (`pushSent.ts:10`) tiene anche un'impronta della sessione
+   (gli ultimi 8 caratteri dello SHA-256 del token di sessione, non il
+   token). `sendPushToken` risponde `already` solo per lo stesso account,
+   token, lingua **e sessione**: dopo un accesso nuovo il token riparte.
+2. Un record vecchio senza impronta vale come sessione diversa: il token
+   riparte una volta, poi torna come oggi.
+
+**Criteri**
+
+- [ ] Stesso account, stesso token, sessione nuova: il token va all'API.
+- [ ] Stessa sessione: `already`, nessuna chiamata (come oggi).
+- [ ] Il record vecchio senza impronta si legge e porta a un invio.
+- [ ] Il token di sessione non è mai scritto nel record.
+
+**Test**: casi nuovi in `pushRegistration.test.ts`; `npx tsc` e solo i
+test toccati in locale.
+
+### Parte B2 — Reset e collegamento chiudono anche i token push (server)
+
+Branch `fix/TASK-567-b2-push-tokens-on-reset`. Dopo che il Coordinatore
+dice «B1 in un OTA pubblicato».
+
+1. `account_email.py:461` e `sign_in_providers.py:529`: accanto al DELETE
+   delle sessioni, `DELETE FROM push_tokens WHERE user_id = %s`.
+
+**Criteri**
+
+- [ ] Dopo un reset riuscito l'account non ha token push; un reset
+      fallito (password di prima cambiata nel frattempo) li lascia.
+- [ ] Dopo il collegamento Apple/Google a un account non confermato non ha
+      token push; il collegamento a un account confermato li lascia.
+
+**Test**: file nuovo `services/api/tests/test_push_tokens_reset.py`.
+
+### Parte C1 — Togliere il token senza metterlo nel percorso (server)
+
+Branch `fix/TASK-567-c1-push-token-forget`.
+
+1. `POST /me/push-token/forget`, corpo `{"token": "..."}` (stesso controllo
+   di forma del PUT), 204; fa ciò che fa `forget`. Il tipo del corpo va in
+   `packages/shared-types`. La rotta vecchia resta, uguale.
+
+**Criteri**
+
+- [ ] Il POST toglie il token dell'account; quello di un altro resta.
+- [ ] Senza sessione 401, come il PUT; corpo non valido 422.
+- [ ] `DELETE /me/push-token/{token}` risponde come prima.
+
+**Test**: file nuovo `services/api/tests/test_push_token_forget.py`.
+
+### Parte C2 — Blocco del login per email e IP (server)
+
+Branch `fix/TASK-567-c2-sign-in-lockout`.
+
+1. `FailedSignIns` conta per **(email, IP)**: 5 sbagliate in 15 minuti
+   fermano quell'indirizzo per quell'email. Per non aprire la prova da
+   tanti IP resta un tetto per sola email più alto: **50** in 15 minuti
+   (scelta dell'agente su delega). Una password giusta azzera entrambi.
+2. `POST /session` passa `request.client.host` a `sign_in`.
+
+**Criteri**
+
+- [ ] 5 sbagliate da un IP: il sesto tentativo da quell'IP dà 429; da un
+      altro IP la password giusta entra.
+- [ ] 50 sbagliate da IP diversi: 429 da qualsiasi IP fino alla fine della
+      finestra.
+- [ ] Una password giusta azzera il conto di quell'email.
+
+**Test**: file nuovo `services/api/tests/test_sign_in_lockout_ip.py`
+(orologio finto di `FailedSignIns`).
+
+### Parte C3 — Conto dei codici di squadra sbagliati (server)
+
+Branch `fix/TASK-567-c3-team-code-tries`.
+
+1. In `Teams.join` (`game_teams.py:286`): **10** codici sbagliati in un'ora
+   per account danno 429 con «Too many wrong codes. Try again later.»
+   (testo nuovo: va al sì dell'utente prima della PR pronta); in memoria,
+   come `FailedSignIns`. Un codice giusto non azzera (non serve).
+
+**Criteri**
+
+- [ ] Il decimo codice sbagliato dà ancora 404, l'undicesimo 429, anche
+      con un codice giusto.
+- [ ] Un altro account non è toccato; dopo un'ora si riprova.
+
+**Test**: file nuovo `services/api/tests/test_team_code_tries.py`.
+
+### Parte D — L'app usa la rotta nuova (app)
+
+Branch `fix/TASK-567-d-forget-push-token-body`. Dopo C1 sul server.
+
+1. `forgetPushToken` (`apps/mobile/src/api/pushToken.ts`) chiama
+   `POST /me/push-token/forget`; con un 404 (server vecchio) riprova la
+   rotta vecchia.
+
+**Criteri**
+
+- [ ] Il token non compare più nell'URL di nessuna chiamata.
+- [ ] Server senza la rotta nuova: il token si toglie lo stesso.
+
+**Test**: casi nuovi in `pushToken.test.ts`.
+
+### Parte F — «Togli il mio tag» (server + app) — **aspetta la scelta**
+
+Scelta n. 1 dell'utente. Proposta che gli viene chiesta:
+
+- Server: `DELETE /drawings/{drawing_id}/tags/me`, 204 anche se il tag non
+  c'era più; 404 se il post non è visibile a chi chiede. L'autore non è
+  avvisato e può taggare di nuovo.
+- App: nel foglio «…» del post (`social/ReportMenu.tsx`, dove oggi ci sono
+  «Report» e «Block»), solo se sei fra i taggati, una riga
+  «Remove my tag»; un tocco la toglie subito e dice «Your tag was
+  removed.».
+
+File, criteri e branch si scrivono dopo il sì, in questo file.
+
+## File toccati
+
+```
+docs/tasks/TASK-567.md                                   (parte 0)
+services/api/shaperoute_api/drawings.py                  (A)
+services/api/shaperoute_api/moderation.py                (A)
+services/api/shaperoute_api/contest_entries.py           (A)
+services/api/shaperoute_api/contests.py                  (A)
+services/api/shaperoute_api/drawing_search.py            (A)
+services/api/tests/test_tags_and_blocks.py               (A, nuovo)
+apps/mobile/src/notifications/pushSent.ts                (B1)
+apps/mobile/src/notifications/pushRegistration.ts        (B1)
+apps/mobile/src/notifications/usePushNotifications.ts    (B1)
+apps/mobile/src/notifications/pushRegistration.test.ts   (B1)
+services/api/shaperoute_api/account_email.py             (B2)
+services/api/shaperoute_api/sign_in_providers.py         (B2)
+services/api/tests/test_push_tokens_reset.py             (B2, nuovo)
+services/api/shaperoute_api/push.py                      (C1)
+packages/shared-types/src/index.ts                       (C1)
+services/api/tests/test_push_token_forget.py             (C1, nuovo)
+services/api/shaperoute_api/accounts.py                  (C2)
+services/api/tests/test_sign_in_lockout_ip.py            (C2, nuovo)
+services/api/shaperoute_api/game_teams.py                (C3)
+services/api/tests/test_team_code_tries.py               (C3, nuovo)
+apps/mobile/src/api/pushToken.ts                         (D)
+apps/mobile/src/api/pushToken.test.ts                    (D)
+```
+
+Il 2026-12-05 nessuna PR aperta tocca questi file tranne #2041 (TASK-564 A:
+`drawings.py`, `photo_posts.py`): la parte A parte dopo il suo merge.
+`photo_posts.py` non serve (usa `_tagged` di `drawings.py`).
+
+## Fuori scope
+
+- Togliere `DELETE /me/push-token/{token}`: dopo che nessuna build lo usa.
+- Testo «Block» dell'app (`BLOCK_EXPLAINED`) e pagina privacy del sito che
+  dicano «i tag fra voi si tolgono»: testi nuovi, ciascuno col sì
+  dell'utente, chiesti dopo la scelta F.
+- `docs/API.md` (tag, `/me/push-token/forget`, 429 di login e squadre):
+  col lotto docs di fork 4 a fine task, come `STATUS`, `DECISIONS` e
+  `INDEX`.
+- Le altre scelte della scansione (G1-4 mappe offline, archivio dei
+  percorsi): non sono di questo gruppo.
+
+## Esito
+
+*(a fine task)*

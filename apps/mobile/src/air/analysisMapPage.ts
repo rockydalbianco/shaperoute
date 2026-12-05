@@ -13,6 +13,7 @@ import { PILOT_PX, TRACK_WIDTH, VARIO_STOPS } from "./flightMapPage";
 import { UNIT_LABEL, type VarioUnit, varioText } from "./flightUnits";
 import { xcFeatures } from "./xcMapData";
 import type { XcScore } from "./xcScore";
+import { toScript } from "../ui/toScript";
 
 /**
  * The map of «Flight analysis» (TASK-479 part F3c, ADR-0388 addition F, A2
@@ -195,10 +196,6 @@ export function analysisFlightOf(
     takeoff: lonLat(fixes[0].point),
     bounds,
   };
-}
-
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
 export function buildAnalysisMapPage(palette: Palette, language: Language): string {

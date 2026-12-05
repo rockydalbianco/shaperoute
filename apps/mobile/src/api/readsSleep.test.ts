@@ -21,17 +21,19 @@ test("off: the header is the one of before, without `sleep`", () => {
   on.mockReturnValue(false);
   expect(said()).toEqual(READS);
   expect(BEFORE).not.toBe(reads.this_app);
-  expect(readsHeaders()).toEqual({ "X-MuW-Reads": BEFORE });
+  expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${BEFORE},photo_urls` });
   expect(readsHeaders()["X-MuW-Reads"].split(",")).not.toContain("sleep");
-  expect(readsHeadersWith("post")["X-MuW-Reads"]).toBe(`${BEFORE},post`);
+  expect(readsHeadersWith("post")["X-MuW-Reads"]).toBe(`${BEFORE},photo_urls,post`);
 });
 
 test("on: `sleep` is said after everything of before, a kind the API knows", () => {
   on.mockReturnValue(true);
   expect(said()).toEqual([...READS, "sleep"]);
   expect(reads.kinds).toContain("sleep");
-  expect(readsHeaders()).toEqual({ "X-MuW-Reads": reads.this_app });
-  expect(readsHeadersWith("post")["X-MuW-Reads"]).toBe(`${reads.this_app},post`);
+  expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${reads.this_app},photo_urls` });
+  expect(readsHeadersWith("post")["X-MuW-Reads"]).toBe(
+    `${reads.this_app},photo_urls,post`,
+  );
 });
 
 test("the list of before is never changed by the switch", () => {

@@ -13,6 +13,9 @@ import {
   space,
 } from "../theme/tokens";
 import { SectionHeader } from "../ui/SectionHeader";
+import type { Units } from "../units/units";
+import { useUnits } from "../units/useUnits";
+import { steppedPlanDistance } from "./planUnits";
 import { RUN_NAMES } from "./proposal";
 import {
   clock,
@@ -23,9 +26,10 @@ import {
   paceOf,
   runFor,
 } from "./runPace";
-import { runAmount } from "./runDay";
+import { roundRunDistance, runAmount, runDistanceValue } from "./runDay";
 
-/** The steps of the boxes: five seconds a km, a km, five minutes. */
+/** The steps of the boxes: five seconds a km, a km (half a mile with
+ * miles, TASK-560 A), five minutes. */
 const PACE_STEP_S = 5;
 const LONG_STEP_M = 1000;
 const LONG_STEP_S = 300;
@@ -56,6 +60,8 @@ export function RunnerQuestions({
   onChange: (runner: GymPlanRunner) => void;
 }) {
   const [levels, setLevels] = useState(false);
+  // The long run in km or mi, as «Settings» says (TASK-560 A).
+  const units = useUnits();
   const byTime = runner.long_s !== undefined;
 
   function long(by: number) {
@@ -67,7 +73,15 @@ export function RunnerQuestions({
           }
         : {
             pace_10k_s: runner.pace_10k_s,
-            long_m: clamp((runner.long_m ?? 0) + by * LONG_STEP_M, LONG_RANGE_M),
+            long_m: clamp(
+              steppedPlanDistance(
+                runner.long_m ?? 0,
+                LONG_STEP_M,
+                by > 0 ? 1 : -1,
+                units,
+              ),
+              LONG_RANGE_M,
+            ),
           },
     );
   }
@@ -91,8 +105,11 @@ export function RunnerQuestions({
         : {
             pace_10k_s: runner.pace_10k_s,
             long_m: clamp(
-              Math.round((((runner.long_s ?? 3600) / paceS) * 1000) / LONG_STEP_M) *
+              roundRunDistance(
+                ((runner.long_s ?? 3600) / paceS) * 1000,
                 LONG_STEP_M,
+                units,
+              ),
               LONG_RANGE_M,
             ),
           },
@@ -136,7 +153,7 @@ export function RunnerQuestions({
                   onChange({ pace_10k_s: level.pace10kS, long_m: level.longM })
                 }
                 accessibilityRole="radio"
-                accessibilityState={{ selected: level.pace10kS === runner.pace_10k_s }}
+                accessibilityState={{ checked: level.pace10kS === runner.pace_10k_s }}
                 testID={`runner-level-${level.pace10kS}`}
               >
                 <Text style={styles.toggleText}>{t(level.title)}</Text>
@@ -160,9 +177,9 @@ export function RunnerQuestions({
           value={
             byTime
               ? String(Math.round((runner.long_s ?? 0) / 60))
-              : String((runner.long_m ?? 0) / 1000)
+              : runDistanceValue(runner.long_m ?? 0, units)
           }
-          unit={byTime ? "min" : "km"}
+          unit={byTime ? "min" : units}
           testID="runner-long"
           onLess={() => long(-1)}
           onMore={() => long(1)}
@@ -174,10 +191,10 @@ export function RunnerQuestions({
               style={[styles.toggleOption, minutes === byTime && styles.toggleOn]}
               onPress={() => unit(minutes)}
               accessibilityRole="radio"
-              accessibilityState={{ selected: minutes === byTime }}
+              accessibilityState={{ checked: minutes === byTime }}
               testID={minutes ? "runner-unit-min" : "runner-unit-km"}
             >
-              <Text style={styles.toggleText}>{minutes ? t("minutes") : "km"}</Text>
+              <Text style={styles.toggleText}>{minutes ? t("minutes") : units}</Text>
             </Pressable>
           ))}
         </View>
@@ -231,8 +248,8 @@ function Stepper({
 }
 
 /** The kind's line under its name on «Your paces». */
-function detailOf(session: GymPlanSession): string {
-  return session.run === undefined ? "" : runAmount(session.run);
+function detailOf(session: GymPlanSession, units: Units): string {
+  return session.run === undefined ? "" : runAmount(session.run, units);
 }
 
 /**
@@ -247,6 +264,7 @@ export function RunnerPaces({
   runner: GymPlanRunner;
   sessions: GymPlanSession[];
 }) {
+  const units = useUnits();
   const runs = sessions.filter((one) => one.run !== undefined);
   return (
     <View style={styles.page}>
@@ -260,7 +278,7 @@ export function RunnerPaces({
               </Text>
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle}>{t(RUN_NAMES[run.kind])}</Text>
-                <Text style={styles.note}>{detailOf({ ...session, run })}</Text>
+                <Text style={styles.note}>{detailOf({ ...session, run }, units)}</Text>
               </View>
               <Text style={styles.pace} testID={`runner-pace-${run.kind}`}>
                 {clock(paceOf(run, runner))}

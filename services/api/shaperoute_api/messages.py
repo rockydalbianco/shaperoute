@@ -272,6 +272,11 @@ class DrawingCardBody(BaseModel):
     """At most 64 points of its line."""
 
 
+# What a post without a run that can be sent is (TASK-562): drawings.py
+# calls them so in a drawing's `source`.
+PostCardSource = Literal["plan", "routine"]
+
+
 class PostCardBody(BaseModel):
     """A post as the conversation shows it to who asks (TASK-455, ADR-0382):
     packages/shared-types/fixtures/message-post.json. GET /drawings/{id} has
@@ -292,6 +297,14 @@ class PostCardBody(BaseModel):
     rotation_deg: float | None
     preview: list[LatLon]
     """At most 64 points of its line; none for a post without one."""
+    source: PostCardSource | None = None
+    """A gym plan posted (TASK-485) or a stretching routine posted (TASK-466
+    part E), without a run (TASK-562): its activity is `gym` or
+    `stretching`, no distance, no line. Null for the post of a run. Only an
+    app that reads `plans` or `routines` is given one."""
+    name: str | None = None
+    """The plan's or the routine's name, as its post carries it; null for
+    the post of a run."""
 
 
 class LiveCardBody(BaseModel):
@@ -715,6 +728,12 @@ def drawing_card(drawing: FavoriteRequestBody) -> DrawingCardBody:
 # asks ?with=attachments already, never says it.
 READS_POST = "post"
 POST_ONLY_YOU = "Only you can see this post: choose who can see it, then send it."
+# The drawing `d` is a post that can be sent: of a run, of a gym plan or of
+# a stretching routine (TASK-562). One of photos only or of a night of
+# sleep is not sent in a chat: the app offers no «Share» under it.
+SENDABLE_SQL = (
+    "(d.run_id IS NOT NULL OR d.plan IS NOT NULL OR d.stretch_routine IS NOT NULL)"
+)
 
 
 def reads_posts(request: Request) -> bool:
@@ -742,42 +761,69 @@ def _post_cards(
     wanted = [row["post_id"] for row in rows if row["post_id"] is not None]
     if not wanted:
         return {}
+    # A plan or a routine posted has no run (TASK-562): only an app that
+    # reads it is given it (Reads.drawings_sql), as in the feed.
     found = conn.execute(
         "SELECT d.id, d.title, r.shape, r.word, r.style, r.title AS route_title,"
         " r.distance_m, r.activity, r.route_rotation_deg,"
+        " d.plan ->> 'name' AS plan_name, d.plan IS NOT NULL AS is_plan,"
+        " d.stretch_routine ->> 'name' AS routine_name,"
+        " d.stretch_routine IS NOT NULL AS is_routine,"
         f" ST_AsGeoJSON(d.preview, 15) AS track, {person_columns(photo_urls)}"
-        " FROM drawings d JOIN runs r ON r.id = d.run_id"
-        " JOIN users u ON u.id = r.user_id"
+        " FROM drawings d LEFT JOIN runs r ON r.id = d.run_id"
+        " JOIN users u ON u.id = d.user_id"
         " LEFT JOIN profile_photos p ON p.user_id = u.id"
         f" WHERE d.id = ANY(%s) AND {drawing_seen_sql('%s')}"
-        f" AND {reads.sql('r.activity', 'r.track IS NOT NULL')}",
+        f" AND {SENDABLE_SQL} AND {reads.drawings_sql()}",
         (wanted, viewer_id),
     ).fetchall()
-    return {
-        row["id"]: PostCardBody(
+    return {row["id"]: _post_card(row) for row in found}
+
+
+def _post_card(row: DictRow) -> PostCardBody:
+    """The card of one post `_post_cards` found: of a run, or of a plan or a
+    routine posted, without a run (TASK-562)."""
+    if row["is_plan"] or row["is_routine"]:
+        plan = bool(row["is_plan"])
+        return PostCardBody(
             id=row["id"],
             author=_person(row),
             title=row["title"],
-            shape=row["shape"],
-            word=row["word"],
-            style=row["style"],
-            route_title=row["route_title"],
-            distance_m=row["distance_m"],
-            activity=row["activity"],
-            rotation_deg=turn_kept(row["route_rotation_deg"]),
-            preview=preview(_line(row["track"])),
+            shape=None,
+            word=None,
+            style=None,
+            route_title=None,
+            distance_m=0,
+            activity="gym" if plan else "stretching",
+            rotation_deg=None,
+            preview=[],
+            source="plan" if plan else "routine",
+            name=row["plan_name"] if plan else row["routine_name"],
         )
-        for row in found
-    }
+    return PostCardBody(
+        id=row["id"],
+        author=_person(row),
+        title=row["title"],
+        shape=row["shape"],
+        word=row["word"],
+        style=row["style"],
+        route_title=row["route_title"],
+        distance_m=row["distance_m"],
+        activity=row["activity"],
+        rotation_deg=turn_kept(row["route_rotation_deg"]),
+        preview=preview(_line(row["track"])),
+    )
 
 
 def _sendable_post(conn: Connection[DictRow], user_id: int, post_id: UUID) -> None:
     """Nothing when `user_id` may send the drawing `post_id`: it sees it, and
-    somebody else may. 404 for one it does not see, as for an id that is not
-    there; 422 for its own that only it sees."""
+    somebody else may. A post of a run, of a gym plan or of a stretching
+    routine (TASK-562, SENDABLE_SQL). 404 for one it does not see, or of
+    photos only or of a night of sleep, as for an id that is not there; 422
+    for its own that only it sees."""
     row = conn.execute(
-        "SELECT d.visibility FROM drawings d JOIN runs r ON r.id = d.run_id"
-        f" WHERE d.id = %s AND {drawing_seen_sql('%s')}",
+        "SELECT d.visibility FROM drawings d"
+        f" WHERE d.id = %s AND {SENDABLE_SQL} AND {drawing_seen_sql('%s')}",
         (post_id, user_id),
     ).fetchone()
     if row is None:

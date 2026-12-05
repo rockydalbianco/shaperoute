@@ -1,9 +1,8 @@
 import type { SkiDayRequest, SnowType } from "@shaperoute/shared-types";
 import { SKI_GEAR_MAX, SNOW_TYPES } from "@shaperoute/shared-types";
-import { File, Paths } from "expo-file-system";
-
 import { activityKey } from "../activities/activityKey";
 import type { SavedRun } from "../navigation/trackStore";
+import { keptDocument } from "../storage/keptValue";
 
 /**
  * What the skier gives of a day of skiing (TASK-406 part D2, ADR-0338), on
@@ -74,37 +73,28 @@ function pendingOf(value: unknown): PendingSkiDay[] {
   });
 }
 
+/** Written through a copy beside it (TASK-566): a write cut short leaves
+ * the day, and the days still to send, of before. */
+const dayFile = keptDocument(SKI_DAY_FILE);
+
 function load(): Kept {
-  try {
-    const file = new File(Paths.document, SKI_DAY_FILE);
-    if (!file.exists) {
-      return EMPTY;
-    }
-    const data: unknown = JSON.parse(file.textSync());
-    if (!isObject(data)) {
-      return EMPTY;
-    }
-    return {
-      resort: resortOf(data.resort),
-      snow: snowOf(data.snow),
-      gear: typeof data.gear === "string" ? data.gear : "",
-      pending: pendingOf(data.pending),
-    };
-  } catch {
+  const data = dayFile.load();
+  if (!isObject(data)) {
     return EMPTY;
   }
+  return {
+    resort: resortOf(data.resort),
+    snow: snowOf(data.snow),
+    gear: typeof data.gear === "string" ? data.gear : "",
+    pending: pendingOf(data.pending),
+  };
 }
 
 const listeners = new Set<() => void>();
 
 function save(kept: Kept): void {
-  try {
-    const file = new File(Paths.document, SKI_DAY_FILE);
-    file.create({ overwrite: true });
-    file.write(JSON.stringify(kept));
-  } catch {
-    // The day goes on with what the file still says.
-  }
+  // Refused, the day goes on with what the file still says.
+  dayFile.save(kept);
   for (const listener of listeners) {
     listener();
   }

@@ -33,6 +33,7 @@ import {
 import { BackButton } from "../ui/BackButton";
 import { CloseButton } from "../ui/CloseButton";
 import { SectionHeader } from "../ui/SectionHeader";
+import { useUnits } from "../units/useUnits";
 import {
   BODYWEIGHT_GOALS,
   EQUIPMENT_OPTIONS,
@@ -108,7 +109,7 @@ import {
   type When,
 } from "./TargetSteps";
 import { roundClimb, roundDistance } from "./targetWeeks";
-import { runTitle } from "./runDay";
+import { runDistanceText, runTitle } from "./runDay";
 import { clock, DEFAULT_RUNNER, LEVELS, withRunner } from "./runPace";
 import { RunnerPaces, RunnerQuestions } from "./RunnerStep";
 import { RunDayEditor } from "./RunDayEditor";
@@ -354,6 +355,8 @@ export function GymPlanWizard({
   onClose: () => void;
 }) {
   const language = appLanguage();
+  // The runs in km or mi, as «Settings» says (TASK-560 A).
+  const units = useUnits();
   const naming: Naming = { t, language };
   const today = new Date();
   const kept = plan === null ? null : programOfPlan(plan, today);
@@ -1011,7 +1014,7 @@ export function GymPlanWizard({
               ]}
               onPress={() => setGoal(one.goal)}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`wizard-goal-${one.goal}`}
             >
               <View style={styles.optionText}>
@@ -1043,7 +1046,7 @@ export function GymPlanWizard({
                     ]}
                     onPress={() => setEquipment(one.equipment)}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
+                    accessibilityState={{ checked: on }}
                     testID={`wizard-equipment-${one.equipment}`}
                   >
                     <Text style={[styles.optionTitle, styles.centered]}>
@@ -1148,7 +1151,7 @@ export function GymPlanWizard({
                   respread(roundOfDays(), counts);
                 }}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                accessibilityState={{ checked: on }}
                 testID={
                   sport === "run"
                     ? `wizard-runs-${count}`
@@ -1275,7 +1278,9 @@ export function GymPlanWizard({
                 {mark(sessions, session)}
                 <View style={styles.optionText}>
                   <Text style={styles.optionTitle}>
-                    {session.run !== undefined ? runTitle(session.run) : session.name}
+                    {session.run !== undefined
+                      ? runTitle(session.run, units)
+                      : session.name}
                   </Text>
                   <Text style={styles.optionLine}>{t(WEEK_DAYS[session.day - 1])}</Text>
                 </View>
@@ -1307,7 +1312,7 @@ export function GymPlanWizard({
     if (paces) {
       const long =
         runner.long_m !== undefined
-          ? `${runner.long_m / 1000} km`
+          ? runDistanceText(runner.long_m, units)
           : `${Math.round((runner.long_s ?? 0) / 60)} min`;
       return (
         <>
@@ -1564,7 +1569,7 @@ export function GymPlanWizard({
                 setProgram(withCycle(current, one.mode, weeksChoice, naming))
               }
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`wizard-mode-${one.mode}`}
             >
               <View style={styles.optionText}>
@@ -1594,7 +1599,7 @@ export function GymPlanWizard({
                       setProgram(withCycle(current, current.mode, count, naming));
                     }}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
+                    accessibilityState={{ checked: on }}
                     testID={`wizard-weeks-${count}`}
                   >
                     <Text style={styles.countTextSmall}>{count}</Text>
@@ -1720,7 +1725,7 @@ export function GymPlanWizard({
                 style={[styles.count, styles.startChoice, on && styles.optionOn]}
                 onPress={() => setStartsOn(one.iso)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                accessibilityState={{ checked: on }}
                 testID={`wizard-start-${one.iso}`}
               >
                 <Text style={styles.optionTitle}>{one.label}</Text>
@@ -1750,7 +1755,7 @@ export function GymPlanWizard({
                 <Text style={styles.summaryKey}>{t(WEEK_DAYS[session.day - 1])}</Text>
                 <Text style={styles.summaryValue} numberOfLines={1}>
                   {session.run !== undefined
-                    ? runTitle(session.run)
+                    ? runTitle(session.run, units)
                     : session.outing !== undefined
                       ? outingTitle(session.outing)
                       : `${dayLetter(current.sessions, session.day)} · ${session.name}`}

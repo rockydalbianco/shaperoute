@@ -46,6 +46,7 @@ import {
 } from "./pieces";
 import { type AnchoringWithMagnet, DEFAULT_MAGNET, fitOf, type Magnet } from "./magnet";
 import { type FigureChoice, figureOf } from "./resultFigure";
+import { rulerOnMap, useRuler } from "./ruler";
 import { tappedLines } from "./tapped";
 import { MATCH_DEBOUNCE_MS, useMapMatching } from "./useMapMatching";
 import { startedAt, startLineOf } from "./startPoint";
@@ -281,6 +282,9 @@ export function useMapCanvas({
     [placed, start],
   );
   const { move: moveGuide, ...guide } = useGuide(guideCentre, distanceM);
+  // The ruler of «Measure» (TASK-347 part E4): apart from the figure and
+  // from «Undo».
+  const { points: rulerPoints, tap: tapRuler, clear: clearRuler } = useRuler();
   const rest = useMemo(() => pieces.slice(1), [pieces]);
   // The pieces as one drawing, as they are drawn and asked; none alone.
   const joined = useMemo(
@@ -336,13 +340,18 @@ export function useMapCanvas({
     [placed, rest, straight, chosenNow],
   );
 
-  const setMode = useCallback((next: CanvasMode) => {
-    setModeState(next);
-    setProblem(null);
-    // Another tool finishes the straight line, and lets the piece go.
-    setStraight(null);
-    setChosen(null);
-  }, []);
+  const setMode = useCallback(
+    (next: CanvasMode) => {
+      setModeState(next);
+      setProblem(null);
+      // Another tool finishes the straight line, and lets the piece go;
+      // the ruler starts again each time «Measure» is chosen.
+      setStraight(null);
+      setChosen(null);
+      clearRuler();
+    },
+    [clearRuler],
+  );
 
   /** A new piece of `figure` in the middle of the map, a third of the
    * figure's size, chosen; at most MAX_PIECES (TASK-402 part B). */
@@ -657,9 +666,12 @@ export function useMapCanvas({
         return;
       }
       // A tap with «Move» chooses the piece under it, or none (TASK-402
-      // part B).
+      // part B); with «Measure» it is an end of the ruler (TASK-347 part
+      // E4), and the drawing stays as it is.
       if (event.type === "tapped") {
-        if (mode === "move" && pieces.length > 1) {
+        if (mode === "measure") {
+          tapRuler(event.point);
+        } else if (mode === "move" && pieces.length > 1) {
           setChosen(pieceAt(pieces, event.point, REACH_PX * event.metresPerPx));
         }
         return;
@@ -721,6 +733,7 @@ export function useMapCanvas({
       change,
       changePiece,
       moveGuide,
+      tapRuler,
     ],
   );
 
@@ -960,8 +973,15 @@ export function useMapCanvas({
   ]);
   // The guide under the figure, where the fingers left it.
   const shownGuide = guide.guide;
-  const canvasWithGuide = useMemo(
-    (): MapCanvas =>
+  // And the ruler, only with «Measure» (TASK-347 part E4), in the app's
+  // units of now.
+  const rulerUnits = appUnits();
+  const shownRuler = useMemo(
+    () => (mode === "measure" ? rulerOnMap(rulerPoints, rulerUnits) : null),
+    [mode, rulerPoints, rulerUnits],
+  );
+  const canvasWithGuide = useMemo((): MapCanvas => {
+    const withGuide =
       shownGuide === null
         ? canvas
         : {
@@ -972,9 +992,9 @@ export function useMapCanvas({
               opacity: shownGuide.opacity,
               adjusting: shownGuide.adjusting,
             },
-          },
-    [canvas, shownGuide],
-  );
+          };
+    return shownRuler === null ? withGuide : { ...withGuide, ruler: shownRuler };
+  }, [canvas, shownGuide, shownRuler]);
 
   // A drawing alone is anchored to the roads as it is drawn (TASK-347 part
   // C, ADR-0300): its lines as the map shows them, a line tapped with

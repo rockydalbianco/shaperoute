@@ -4527,6 +4527,9 @@ export const ES: Table = {
   "Turns MuW into your paragliding app": "Convierte MuW en tu app de parapente",
   // TASK-526 part B: the page «Routines» of the Stretching mode; approved by the user on 2026-11-29 (Annex A) and 2026-12-05.
   Routines: "Rutinas",
+  // TASK-526 part B: the Stretching mode in the sport panel; approved by the user on 2026-12-05.
+  "Stretching mode": "Modo estiramientos",
+  "Turns MuW into your stretching app": "Convierte MuW en tu app de estiramientos",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Abre la página del grupo",
@@ -4838,6 +4841,16 @@ export const ES: Table = {
   "Tap two points to measure the distance as the crow flies. Tap again to start over.":
     "Toca dos puntos para medir la distancia en línea recta. Toca otra vez para empezar de nuevo.",
   // end of TASK-347 part E4
+
+  // TASK-347 part E5: «History» of «Draw on the map», «go back to» a step
+  "History@@draw": "Historial",
+  "Beginning@@history": "Inicio",
+  "Turn@@history": "Girar",
+  "Start point@@history": "Salida",
+  "Picture@@history": "Imagen",
+  "Tap a step to go back to it. Redo takes you forward again.":
+    "Toca un paso para volver a él. Con Rehacer vuelves a avanzar.",
+  // end of TASK-347 part E5
 
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":

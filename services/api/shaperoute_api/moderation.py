@@ -169,8 +169,8 @@ class Moderation:
     photo_urls: bool = False
 
     def block(self, user_id: int, public_id: str) -> None:
-        """`public_id` blocked by `user_id`, and every follow between the
-        two gone; blocked already, it stays so."""
+        """`public_id` blocked by `user_id`, and every follow and every tag
+        between the two gone; blocked already, it stays so."""
         try:
             with self.database.connect() as conn:
                 other = _account(conn, public_id)
@@ -186,6 +186,15 @@ class Moderation:
                 conn.execute(
                     "DELETE FROM follows WHERE (follower_id = %s AND followed_id = %s)"
                     " OR (follower_id = %s AND followed_id = %s)",
+                    (user_id, other, other, user_id),
+                )
+                # And the tags between the two, either way (TASK-567 part
+                # A): an unblock does not bring them back.
+                conn.execute(
+                    "DELETE FROM drawing_tags t USING drawings d"
+                    " WHERE d.id = t.drawing_id"
+                    " AND ((d.user_id = %s AND t.user_id = %s)"
+                    " OR (d.user_id = %s AND t.user_id = %s))",
                     (user_id, other, other, user_id),
                 )
                 for hook in self.on_block:

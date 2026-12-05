@@ -28,9 +28,11 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
 import { SheetModal } from "../ui/SheetModal";
 import { useGlassSheet } from "../ui/SheetGlass";
 import { Tap } from "../ui/Tap";
+import { useGlassMode } from "../ui/useGlassMode";
 import { useReduceMotion } from "../ui/useReduceMotion";
 
 /** The side of the Sgrava heart that comes up over the drawing. */
@@ -77,6 +79,7 @@ export function SuperLikeSheet({ visible, sending, problem, onSend, onCancel }: 
 }
 
 function SheetBody({ sending, problem, onSend, onCancel }: Omit<Props, "visible">) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   const insets = useSafeAreaInsets();
   // The sheet in the glass look (TASK-469 A7a).
   const [glassSheet, glassBack] = useGlassSheet();
@@ -153,11 +156,15 @@ function SheetBody({ sending, problem, onSend, onCancel }: Omit<Props, "visible"
           )}
         </View>
         <View style={styles.buttons}>
-          <Tap style={styles.button} onPress={onCancel} accessibilityRole="button">
+          <Tap
+            style={[styles.button, plain]}
+            onPress={onCancel}
+            accessibilityRole="button"
+          >
             <Text style={styles.buttonText}>{t("Cancel")}</Text>
           </Tap>
           <Tap
-            style={[styles.button, !canSend && styles.buttonOff]}
+            style={[styles.button, plain, !canSend && styles.buttonOff]}
             onPress={() => onSend(text)}
             disabled={!canSend}
             accessibilityRole="button"

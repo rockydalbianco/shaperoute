@@ -99,10 +99,18 @@ export interface YogaClassRequest {
   seats: number;
   /** https:// only, YOGA_CLASS_LINK_MAX at most. */
   link: string;
+  /**
+   * The phone's key of this class (TASK-569, ADR-0445), made when the form
+   * of a new class opens: sent again with a try after a timeout, the API
+   * gives back the class made the first time. Matches CLIENT_KEY_PATTERN
+   * (groupChat.ts); left out, every POST is a new class. Only for an API
+   * with migration 0107: an API of before answers 422 to it.
+   */
+  client_key?: string;
 }
 
 /** PUT /yoga-classes/{id}: all of the class, before the start. A link left
  * out stays as saved; the seats never fewer than who booked. */
-export interface YogaClassChange extends Omit<YogaClassRequest, "link"> {
+export interface YogaClassChange extends Omit<YogaClassRequest, "link" | "client_key"> {
   link?: string | null;
 }

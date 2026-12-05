@@ -215,10 +215,10 @@ def _fresh(code: str) -> str:
 
 def test_importing_the_shapes_reads_no_outline() -> None:
     out = _fresh(
-        "import route_engine.shapes as s;"
-        "print(sum(not isinstance(v, s._OnFirstUse) for v in s._ENTRIES.values()));"
+        "import route_engine.shapes as s; e = s.SHAPES._entries;"
+        "print(sum(not isinstance(v, s._OnFirstUse) for v in e.values()));"
         "s.get_shape('cat');"
-        "print(sum(not isinstance(v, s._OnFirstUse) for v in s._ENTRIES.values()))"
+        "print(sum(not isinstance(v, s._OnFirstUse) for v in e.values()))"
     )
     assert out.split() == ["2", "3"]  # the circle and the heart, then the cat
 

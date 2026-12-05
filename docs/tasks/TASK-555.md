@@ -2,7 +2,7 @@
 
 **Stato**: Done (2026-12-05) · A #1978, B #1984, C2+C3 #1985, D2 #1987,
 D3 #2004 in `main`; C1 chiusa senza codice; C4 passa alla 556; D1 ferma.
-Resta il passo 41 sul server (sì dell'utente)
+Sul server col passo 41 (2026-12-06, `3b17c837`)
 **Fase**: 5 · **Branch**: parte 0 `docs/TASK-555-part-0` (senza PR, la
 raccoglie il lotto docs del Coordinatore); poi una PR per parte
 **Numero**: dal Coordinatore (fork 4), 2026-12-04; avvio dell'utente il
@@ -266,8 +266,8 @@ lista mandata al Coordinatore prima del codice.
 - [x] Misure scritte qui (A dalle letture sul server, D0, i 502 di D3) con i
       dati in `out/TASK-555/`; la dimensione dei tile non è servita (la
       cache tiene al massimo 8 tile qualunque sia la loro dimensione).
-- [ ] Ogni passo sul server col sì dell'utente, script del Coordinatore:
-      passo 41, ancora da fare.
+- [x] Ogni passo sul server col sì dell'utente, script del Coordinatore:
+      passo 41.
 
 ## Esito
 
@@ -291,9 +291,13 @@ Parte 0 scritta il 2026-12-05.
   9 file in tutto; una ricerca su `services/` non ne trova altri.
 - **Chiusura** (2026-12-05): tutte le parti con codice sono in `main`.
   Restano, fuori da questo task:
-  - **passo 41** sul server (deploy di A–D3 e migrazione 0104): col sì
-    dell'utente, script del Coordinatore; dopo, il Coordinatore rilegge i
-    502 delle POST dal journal di Caddy a distanza di giorni;
+  - **passo 41** FATTO (sì dell'utente, script del Coordinatore,
+    2026-12-06 08:16Z, server a `3b17c837`): 0104 applicata (`SHOW jit` =
+    off sulle connessioni nuove), `KEEP_ALIVE_S` 130 in esecuzione, senza
+    chiave 401 anche su una strada che non esiste, con chiave 200, nessun
+    Traceback. Resta la rilettura dei 502 delle POST dal journal di Caddy
+    tra qualche giorno (`out/TASK-555/letture-502.sh`, sola lettura, la fa
+    il Coordinatore);
   - **C4** si decide con la parte 0 della TASK-556;
   - **D1** si riapre solo con una misura sul server e la decisione
     dell'utente (la tiene in lista il Coordinatore).

@@ -1857,8 +1857,8 @@ export const FR: Table = {
   "Thanks for telling us. We will look at it.":
     "Merci de nous l'avoir signalé. Nous allons vérifier.",
   "Block {user}?": "Bloquer {user} ?",
-  "You will not see each other's drawings, comments, messages or profile, any follow between you ends and your conversation is deleted. They are not told.":
-    "Vous ne verrez plus les dessins, commentaires, messages ni le profil l'un de l'autre, tout abonnement entre vous prend fin et votre conversation est supprimée. La personne n'est pas prévenue.",
+  "You will not see each other's drawings, comments, messages or profile, any follow between you ends, the tags between you are removed and your conversation is deleted. They are not told.":
+    "Vous ne verrez plus les dessins, commentaires, messages ni le profil l'un de l'autre, tout abonnement entre vous prend fin, les identifications entre vous sont retirées et votre conversation est supprimée. La personne n'est pas prévenue.",
   Block: "Bloquer",
   "Sending…": "Envoi…",
   "This is not available any more.": "Ce n'est plus disponible.",

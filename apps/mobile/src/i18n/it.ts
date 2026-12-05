@@ -1848,8 +1848,8 @@ export const IT: Table = {
   "Thanks for telling us. We will look at it.":
     "Grazie per avercelo detto. Lo controlleremo.",
   "Block {user}?": "Bloccare {user}?",
-  "You will not see each other's drawings, comments, messages or profile, any follow between you ends and your conversation is deleted. They are not told.":
-    "Non vedrete più i disegni, i commenti, i messaggi e il profilo l'uno dell'altro, ogni follow fra voi finisce e la vostra conversazione viene cancellata. Non riceverà alcun avviso.",
+  "You will not see each other's drawings, comments, messages or profile, any follow between you ends, the tags between you are removed and your conversation is deleted. They are not told.":
+    "Non vedrete più i disegni, i commenti, i messaggi e il profilo l'uno dell'altro, ogni follow fra voi finisce, i tag fra voi vengono tolti e la vostra conversazione viene cancellata. Non riceverà alcun avviso.",
   Block: "Blocca",
   "Sending…": "Invio…",
   "This is not available any more.": "Non è più disponibile.",

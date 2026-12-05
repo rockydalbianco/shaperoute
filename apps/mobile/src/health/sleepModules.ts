@@ -1,6 +1,5 @@
 import { Platform, TurboModuleRegistry } from "react-native";
 
-import { isPreview } from "../updates/channel";
 import { appleSleepReader, type SleepKitModule } from "./appleSleep";
 import type { SleepReader } from "./sleepSamples";
 
@@ -20,16 +19,11 @@ type AppleLibrary = typeof import("@kingstinct/react-native-healthkit");
  * from Apple Health» of the profile and on «Sleep» of the Feed's «+».
  */
 
-/** Whether the stores' build shows and publishes the sleep: on with part
- * C. Typed as a boolean, so that what it hides still compiles and is
- * tested either way. */
-export const SLEEP_POSTS_ON: boolean = true;
-
 /** Whether this copy of the app shows and publishes the sleep: everywhere
- * with `SLEEP_POSTS_ON`, and on the testers' preview also without it. A
- * test turns it on or off by replacing this. */
+ * since part C (its switch, `SLEEP_POSTS_ON`, went with TASK-576). A test
+ * turns it off by replacing this. */
 export function sleepPostsOn(): boolean {
-  return SLEEP_POSTS_ON || isPreview();
+  return true;
 }
 
 let shared: SleepReader | null | undefined;

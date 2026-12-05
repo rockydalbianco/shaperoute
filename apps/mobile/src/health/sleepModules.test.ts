@@ -41,7 +41,6 @@ function copyOf({ channel, native = false, os = "ios" }: Phone) {
   mockChannel = channel;
   const loaded = jest.fn(() => mockKit);
   let seen!: {
-    constant: boolean;
     on: boolean;
     store: string | null;
     asked: unknown[];
@@ -60,7 +59,6 @@ function copyOf({ channel, native = false, os = "ios" }: Phone) {
     // Asked again: the same one, not made twice.
     expect(modules.sleepReader()).toBe(reader);
     seen = {
-      constant: modules.SLEEP_POSTS_ON,
       on: modules.sleepPostsOn(),
       store: reader?.store ?? null,
       asked: registry.mock.calls.map(([name]) => name),
@@ -80,17 +78,12 @@ afterEach(() => {
 test.each(["production", "preview", null, "mock"])(
   "the sleep is on, on the channel %p",
   (channel) => {
-    const { constant, on } = copyOf({ channel });
-    expect(constant).toBe(true);
-    expect(on).toBe(true);
+    expect(copyOf({ channel }).on).toBe(true);
   },
 );
 
 test("the build that turns it on says in its permission text that it reads the sleep", () => {
-  const { constant } = copyOf({ channel: "production" });
-  const text = appJson.expo.ios.infoPlist.NSHealthShareUsageDescription;
-  expect(constant && !/sleep/.test(text)).toBe(false);
-  expect(text).toMatch(/sleep/);
+  expect(appJson.expo.ios.infoPlist.NSHealthShareUsageDescription).toMatch(/sleep/);
 });
 
 test.each(["production", "preview"])(

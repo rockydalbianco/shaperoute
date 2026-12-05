@@ -5,12 +5,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { accountProblem, sessionEnded } from "../account/messages";
 import { fetchNotifications, readNotifications } from "../api/notificationList";
-import { personPhotoUri } from "../api/people";
+import { type PersonPicture, personPhotoSource } from "../api/people";
 import { t } from "../i18n";
 import { listWhen } from "../messages/messageTime";
 import { tapTarget } from "../notifications/notificationTap";
 import { type Opens, openTarget } from "../notifications/openTarget";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -168,7 +168,12 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
           <View style={styles.lines}>
             {list.lines.map((line, index) => (
               <Cascade key={line.id} index={index}>
-                <Line line={line} now={now} onPress={() => touch(line)} />
+                <Line
+                  line={line}
+                  now={now}
+                  source={personPhotoSource(apiUrl, token, line.actor, apiKey)}
+                  onPress={() => touch(line)}
+                />
               </Cascade>
             ))}
           </View>
@@ -194,10 +199,13 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
 function Line({
   line,
   now,
+  source,
   onPress,
 }: {
   line: NotificationLine;
   now: Date;
+  /** Who acted, at the address of their picture (TASK-556); null: none. */
+  source: PersonPicture | null;
   onPress: () => void;
 }) {
   const when = listWhen(line.at, now);
@@ -211,11 +219,7 @@ function Line({
       accessibilityLabel={when === "" ? line.text : `${line.text}, ${when}`}
       testID={`bell-line-${line.id}`}
     >
-      <Avatar
-        name={line.actor.username}
-        size={PHOTO_SIDE}
-        photo={personPhotoUri(line.actor)}
-      />
+      <PersonPhoto person={line.actor} size={PHOTO_SIDE} source={source} />
       <Text style={[styles.text, !line.read && styles.textNew]}>
         {line.text}
         <Text style={styles.when}>{when === "" ? "" : `  ${when}`}</Text>

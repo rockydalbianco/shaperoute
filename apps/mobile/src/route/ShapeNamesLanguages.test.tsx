@@ -4,8 +4,8 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { saveLanguageChoice } from "../i18n/language";
 import type { Language } from "../i18n/languages";
 import { RouteChoice } from "./RoutePanel";
+import { ShapeGrid } from "./ShapeGrid";
 import { shapeList, shapeName, toShape } from "./shapeWords";
-import { ShapeTiles } from "./ShapeTiles";
 import { checkWord } from "./wordInput";
 
 // The shapes' names in «Draw» in the app's language (TASK-210, part F): on
@@ -64,7 +64,8 @@ test("the placeholder's shapes are known in every language", () => {
 test("the tiles are in German, and a tap writes the German name in the field", async () => {
   saveLanguageChoice("de");
   const onPick = jest.fn();
-  await render(<ShapeTiles chosen={null} onPick={onPick} />);
+  await render(<ShapeGrid chosen={null} onPick={onPick} />);
+  await fireEvent.press(screen.getByTestId("shape-grid-more"));
   expect(screen.getByText("Herz")).toBeTruthy();
   expect(screen.getByText("Weihnachtsbaum")).toBeTruthy();
   await fireEvent.press(screen.getByLabelText("Hundekopf"));

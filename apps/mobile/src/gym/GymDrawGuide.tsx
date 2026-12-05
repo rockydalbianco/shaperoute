@@ -25,6 +25,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { useUnits } from "../units/useUnits";
 import { exerciseName } from "./catalog";
 import { GymCalendarSheet } from "./GymCalendar";
 import { closeGymIntro, showGymIntro, useGymIntro } from "./gymIntro";
@@ -141,6 +142,8 @@ export function GymDrawGuide({
   const { apiUrl, account } = useFollowsDoor();
   const { total, list } = useActivitiesDoor();
   const language = useLanguage();
+  // The run's distance in km or mi, as «Settings» says (TASK-560 A).
+  const units = useUnits();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
   const [calendar, setCalendar] = useState<GymCalendar | null>(null);
@@ -287,7 +290,7 @@ export function GymDrawGuide({
                 </Text>
                 <View style={styles.runText}>
                   <Text style={styles.title} accessibilityRole="header">
-                    {runTitle(today.run)}
+                    {runTitle(today.run, units)}
                   </Text>
                   <Text style={styles.muted}>{today.plan}</Text>
                 </View>
@@ -318,7 +321,9 @@ export function GymDrawGuide({
                 testID="gym-guide-go-run"
               >
                 <Text style={styles.startText}>
-                  {t("Go to the run · {amount}", { amount: runAmount(today.run) })}
+                  {t("Go to the run · {amount}", {
+                    amount: runAmount(today.run, units),
+                  })}
                 </Text>
               </Pressable>
               <Pressable

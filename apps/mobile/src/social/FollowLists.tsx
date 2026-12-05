@@ -13,10 +13,10 @@ import {
   followProblem,
   removeFollower,
 } from "../api/follows";
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { fetchProfile } from "../api/profiles";
 import { t, tLater } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -427,10 +427,10 @@ export function FollowLists({ fetchFn, apiKey }: Props) {
                       accessibilityRole="button"
                       accessibilityLabel={person.username}
                     >
-                      <Avatar
-                        name={person.username}
+                      <PersonPhoto
+                        person={person}
                         size={PHOTO_SIDE}
-                        photo={personPhotoUri(person)}
+                        source={personPhotoSource(apiUrl, token, person, apiKey)}
                       />
                       <Text style={styles.name} numberOfLines={1}>
                         {person.username}

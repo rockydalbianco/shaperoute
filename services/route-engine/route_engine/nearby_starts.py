@@ -598,6 +598,21 @@ def _work(pipe: Connection) -> None:
         pipe.send((False, RuntimeError(f"{type(exc).__name__}: {exc}")))
 
 
+def _start_context() -> Any:
+    """How the workers start (TASK-553 M-c, ADR-0438). On Linux, the
+    server's system, from a process that already imported this module:
+    each worker is born with the engine in memory instead of importing it,
+    tenths of a second each on the server, and more nearby starts end
+    before the deadline. Elsewhere a new interpreter, as before: on macOS a
+    process forked after NumPy's libraries started is not safe, and on
+    Windows and on the phone there is nothing to fork."""
+    if sys.platform.startswith("linux"):
+        context = multiprocessing.get_context("forkserver")
+        context.set_forkserver_preload([__name__])
+        return context
+    return multiprocessing.get_context("spawn")
+
+
 class _Workers:
     """A process for each nearby start, all planning at the same time.
 
@@ -610,7 +625,7 @@ class _Workers:
     always returns."""
 
     def __init__(self, job: Job, starts: list[LatLon], source: GraphLoader) -> None:
-        context = multiprocessing.get_context("spawn")
+        context = _start_context()
         self._processes = []
         self._pipes: list[Connection] = []
         self._failed: dict[int, Exception] = {}

@@ -55,7 +55,8 @@ function milesStep(stepM: number): number {
 
 /** The distance one touch of «−» (`by` −1) or «+» (`by` 1) gives: `stepM`
  * metres away with kilometres; with miles, the next round step of miles, so
- * the stepper reads «6,5 mi», «7 mi» and not «6,8 mi». */
+ * the stepper reads «6,5 mi», «7 mi» and not «6,8 mi»; the step starts
+ * from the miles as they are shown. */
 export function steppedPlanDistance(
   metres: number,
   stepM: number,
@@ -66,7 +67,9 @@ export function steppedPlanDistance(
     return metres + by * stepM;
   }
   const step = milesStep(stepM);
-  const miles = metres / METRES_PER_MILE;
+  // From the miles shown, to a tenth (TASK-560 A): 12 km reads «7.5 mi»,
+  // so «+» gives 8 mi and not 7.5 mi again.
+  const miles = Math.round((metres / METRES_PER_MILE) * 10) / 10;
   const next =
     by > 0
       ? Math.floor(miles / step + 1e-9) * step + step

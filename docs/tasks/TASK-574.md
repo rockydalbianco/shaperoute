@@ -1,6 +1,6 @@
 # TASK-574 — Privacy: la copia dei dati promessa
 
-**Stato**: In corso · parte 0 (sola lettura) · 2026-12-05
+**Stato**: In corso · A, B, C1 fatte; restano C2, privacy, D · 2026-12-05
 **Fase**: 5 · **Branch**: `docs/TASK-574-part-0` (parte 0), poi un branch per parte
 
 ## Obiettivo
@@ -201,3 +201,28 @@ Coordinatore (sì dell'utente); C con un OTA.
 - 2026-12-05: le tre domande chieste una alla volta, tutte «Sì, così».
   Parte 0 chiusa: lista dei file al Coordinatore; niente codice prima del
   suo via; ADR-0447 e migrazione 0111 da confermare.
+- 2026-12-05: **A** #2121 in main 35cbde61 (0111, `data_copy.py`, push
+  `data_copy_ready`, `.env.example` con i due tetti; note dello step in
+  `out/TASK-574/STEP-SERVER.md`). **B** #2143 in main b3a85201: push
+  `yoga_class_cancelled` da `cancel` e da `before_account_delete`, la
+  campanella apre la lezione; cinque testi approvati dall'utente alle
+  15:49Z. **Fix** #2140 in main 71a7a9a6: `group_runs.py`
+  `before_account_delete` leggeva l'organizzatore dopo la cancellazione
+  dell'account (push perso). A, B e fix vanno sul server con lo step 46.
+- 2026-12-05: **C1** #2177 «pronta» 03fc485c: riga «Scarica i miei dati» in
+  Impostazioni, `api/dataCopy.ts`, testi it/de/es/fr (de/es/fr approvati
+  dall'utente ~15:58Z), `SettingsPage.test.tsx` 16→17 pulsanti.
+
+## Dove riprendere
+
+- **C2 — tocco sulle notifiche**: `data_copy_ready` → Impostazioni,
+  `yoga_class_cancelled` → lezioni di yoga. L'app non ha una «porta» verso
+  nessuna delle due pagine: servono `notifications/notificationTap.ts`,
+  `notifications/openTarget.ts`, file porta nuovi (come
+  `nutrition/nutritionDoor.ts`) e l'ascolto in `App.tsx`, che è della 552:
+  dopo il suo via. Il tipo `YogaClassPushData` è già in shared-types.
+- **Privacy**: in `about/content/{en,it,de,es,fr}.ts` e `site/privacy`
+  «chiederci una copia» diventa il testo approvato (sopra, «Testi»); dopo
+  «#2142 in main», col turno privacy dato dal Coordinatore.
+- **D — sito**: passo del Coordinatore, col sì dell'utente.
+- Poi i criteri di accettazione e il task a `Done`.

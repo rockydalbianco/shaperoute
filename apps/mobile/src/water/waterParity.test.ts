@@ -13,7 +13,8 @@ import { topSpeedMps } from "./topSpeed";
  * TopSpeed.swift), the phone when the track arrives (surfWaves.ts,
  * topSpeed.ts). Both read the made-up tracks of
  * targets/watch/Core/Fixtures/water.json and the numbers written there;
- * `WRITE_WATER_FIXTURE=1` writes the file again from the cases below.
+ * `WRITE_WATER_FIXTURE=1` writes the file again from the cases below; then
+ * `npx prettier --write` it, as CI checks its format.
  */
 
 const FILE = path.join(__dirname, "..", "..", "targets/watch/Core/Fixtures/water.json");
@@ -153,7 +154,7 @@ describe("the water numbers of the phone and of the watch", () => {
   };
 
   it("are the ones of water.json, as the cases write it", () => {
-    // When this fails, run the test with WRITE_WATER_FIXTURE=1.
+    // When this fails, run the test with WRITE_WATER_FIXTURE=1, then prettier.
     expect(file).toEqual({ version: 1, cases: CASES.map(caseOf) });
   });
 

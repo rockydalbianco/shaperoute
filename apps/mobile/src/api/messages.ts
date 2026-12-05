@@ -213,18 +213,6 @@ export function isMessageDrawing(body: unknown): body is MessageDrawing {
   );
 }
 
-/**
- * What a photo or a video may be attached as in a conversation now: none
- * outside an open one, none on a server before TASK-333 (its page has no
- * `attachments`), no video while the server is full.
- */
-export function attachableFiles(page: MessagesPage): ("photo" | "video")[] {
-  const kinds = page.attachments?.kinds ?? [];
-  return kinds.filter(
-    (kind): kind is "photo" | "video" => kind === "photo" || kind === "video",
-  );
-}
-
 /** PUT /conversations/{public_id}/accept: the request taken into «Messages». */
 export function acceptConversation(
   baseUrl: string,

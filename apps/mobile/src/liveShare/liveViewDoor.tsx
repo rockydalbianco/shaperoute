@@ -39,12 +39,6 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** For the tests: as when the app opens. */
-export function resetLiveViewDoor(): void {
-  watching = null;
-  listeners.clear();
-}
-
 /** GET /planned-lives/{id}: whose live it is, for the title; "" without. */
 async function ownerName(
   baseUrl: string,

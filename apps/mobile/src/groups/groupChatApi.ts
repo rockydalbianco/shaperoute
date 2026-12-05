@@ -83,20 +83,40 @@ export function fetchNewGroupMessages(
   );
 }
 
+/**
+ * The phone's key of a send (TASK-569 part E, ADR-0445): sixteen random
+ * letters or digits, within the API's `CLIENT_KEY_PATTERN`. Made when
+ * «Send» is touched and kept for every try of the same message, so a try
+ * again after an answer lost on the way gets the message already kept
+ * instead of a second one. Not a secret: only the name of one send.
+ */
+export function newClientKey(random: () => number = Math.random): string {
+  let key = "";
+  for (let i = 0; i < 16; i += 1) {
+    key += Math.floor(random() * 36)
+      .toString(36)
+      .slice(-1);
+  }
+  return key;
+}
+
 /** POST /groups/{id}/messages: the message as kept. With a photo uploaded
- * first (POST /me/message-media) the text may be empty. */
+ * first (POST /me/message-media) the text may be empty. With `clientKey`
+ * the same key sent again gives back the message kept the first time. */
 export function sendGroupMessage(
   baseUrl: string,
   token: string,
   groupId: string,
   text: string,
   mediaId: string | null = null,
+  clientKey: string | null = null,
   options: Options = {},
 ): Promise<AccountOutcome<GroupMessage>> {
-  const body: GroupMessageRequest =
-    mediaId === null
-      ? { text: messageOf(text) }
-      : { text: messageOf(text), attachment: { media_id: mediaId } };
+  const body: GroupMessageRequest = {
+    text: messageOf(text),
+    ...(mediaId === null ? {} : { attachment: { media_id: mediaId } }),
+    ...(clientKey === null ? {} : { client_key: clientKey }),
+  };
   return ask(
     baseUrl,
     groupPath(groupId),

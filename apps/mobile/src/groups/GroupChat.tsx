@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
 import { uploadMedia, type Upload } from "../api/messageMedia";
+import { messageOf } from "../api/messages";
 import { personPhotoSource } from "../api/people";
 import { t } from "../i18n";
 import { type AttachKind, AttachButton } from "../messages/AttachButton";
@@ -55,6 +56,7 @@ import {
   fetchNewGroupMessages,
   groupChatProblem,
   groupMessageTextProblem,
+  newClientKey,
   readGroupChat,
   sendGroupMessage,
 } from "./groupChatApi";
@@ -157,6 +159,12 @@ export function GroupChat({
   const changed = useRef(0);
   // A message sent: the questions go fast again, from now.
   const wake = useRef(() => {});
+  // The key of the message not yet answered (TASK-569 part E): the same
+  // words and photo sent again keep it, so a try after an answer lost on
+  // the way gets the message kept instead of a second one.
+  const unanswered = useRef<{ text: string; mediaId: string | null; key: string } | null>(
+    null,
+  );
   const options = { fetchFn, key: apiKey };
   const { fastMs, slowMs, slowestMs, slowAfterMs, slowestAfterMs, pageEveryMs } =
     rhythm;
@@ -393,6 +401,19 @@ export function GroupChat({
     }));
   }
 
+  /** The key of these words and photo: the one not yet answered when it is
+   * the same message, a new one when anything changed. */
+  function keyOf(words: string, mediaId: string | null): string {
+    const was = unanswered.current;
+    const kept = messageOf(words);
+    if (was !== null && was.text === kept && was.mediaId === mediaId) {
+      return was.key;
+    }
+    const key = newClientKey();
+    unanswered.current = { text: kept, mediaId, key };
+    return key;
+  }
+
   function send() {
     if (token === null || apiUrl === null || held === null) {
       return;
@@ -404,13 +425,15 @@ export function GroupChat({
     }
     setSending(true);
     setProblem(null);
-    void sendGroupMessage(apiUrl, token, groupId, text, null, options).then(
+    const key = keyOf(text, null);
+    void sendGroupMessage(apiUrl, token, groupId, text, null, key, options).then(
       (outcome) => {
         setSending(false);
         if (outcome.kind !== "ok") {
           failed(outcome);
           return;
         }
+        unanswered.current = null;
         setText("");
         added(outcome.value);
       },
@@ -470,12 +493,14 @@ export function GroupChat({
       groupId,
       draft.text,
       mediaId,
+      keyOf(draft.text, mediaId),
       options,
     );
     if (outcome.kind !== "ok") {
       fail(outcome, mediaId);
       return;
     }
+    unanswered.current = null;
     setDraft(null);
     added(outcome.value);
   }

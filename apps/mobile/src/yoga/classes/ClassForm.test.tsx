@@ -1,4 +1,4 @@
-import type { YogaClass } from "@shaperoute/shared-types";
+import { CLIENT_KEY_PATTERN, type YogaClass } from "@shaperoute/shared-types";
 import one from "@shaperoute/shared-types/fixtures/yoga-class.json";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
@@ -81,9 +81,46 @@ describe("a new class", () => {
         language: "it",
         seats: 9,
         link: LINK,
+        client_key: expect.stringMatching(CLIENT_KEY_PATTERN),
       },
     });
     expect(onSaved).toHaveBeenCalledWith(one);
+  });
+
+  it("publishes again after a lost answer with the same key: one class (TASK-569)", async () => {
+    const fetchFn = jest
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Network request failed"))
+      .mockImplementation(async () => Response.json(one, { status: 201 }));
+    const onSaved = jest.fn();
+    await show(fetchFn, { onSaved });
+    await type("yoga-class-form-title", "Morning flow");
+    await type("yoga-class-form-link", LINK);
+    await press("yoga-class-form-send");
+    expect(onSaved).not.toHaveBeenCalled();
+    // Changed before the try again: still the class of this form.
+    await type("yoga-class-form-title", "Morning flow, slow");
+    await press("yoga-class-form-send");
+    expect(onSaved).toHaveBeenCalledWith(one);
+    const [first, second] = [sent(fetchFn, 0).body, sent(fetchFn, 1).body];
+    expect(first.client_key).toMatch(CLIENT_KEY_PATTERN);
+    expect(second.client_key).toBe(first.client_key);
+    expect(second.title).toBe("Morning flow, slow");
+  });
+
+  it("makes a new key for each new form", async () => {
+    const keys: string[] = [];
+    for (let n = 0; n < 2; n += 1) {
+      const fetchFn = answers({ status: 201, body: one });
+      await show(fetchFn);
+      await type("yoga-class-form-title", "Morning flow");
+      await type("yoga-class-form-link", LINK);
+      await press("yoga-class-form-send");
+      keys.push(sent(fetchFn).body.client_key);
+      screen.unmount();
+    }
+    expect(keys[0]).toMatch(CLIENT_KEY_PATTERN);
+    expect(keys[1]).not.toBe(keys[0]);
   });
 
   it("waits for a title and an https link", async () => {

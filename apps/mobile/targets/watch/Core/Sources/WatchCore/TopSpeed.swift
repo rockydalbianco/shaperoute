@@ -110,7 +110,11 @@ public struct WaterLive: Equatable, Sendable {
     private var last: TrackFixPoint?
     private var resumed = false
 
-    public init() {}
+    /// `waves` for a surf session: the waves counted, and the top speed held
+    /// for `SurfScan.speedHoldMs`, as the phone's `waterNumbers`.
+    public init(waves: Bool = false) {
+        top = TopSpeedScan(holdMs: waves ? SurfScan.speedHoldMs : TopSpeedScan.holdMs)
+    }
 
     /// The workout went on after a pause: the next fix starts a new stretch.
     public mutating func resume() {

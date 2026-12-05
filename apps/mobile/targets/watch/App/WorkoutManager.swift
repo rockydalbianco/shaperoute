@@ -180,7 +180,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         if sport.gps {
             recorder.prepare(
                 store: store, ride: (route?.ride ?? false) || sport.speed != nil,
-                air: sport.activity == "paragliding")
+                air: sport.activity == "paragliding", waves: sport.waves)
         }
         self.sport = sport
         workout = next

@@ -34,9 +34,9 @@ final class TrackRecorder: NSObject {
     /// roads and paths.
     /// On the water (TASK-533 part F) as a ride: Apple's `.otherNavigation`
     /// does not hold the positions to roads.
-    func prepare(store: HKHealthStore, ride: Bool, air: Bool = false) {
+    func prepare(store: HKHealthStore, ride: Bool, air: Bool = false, waves: Bool = false) {
         log = TrackLog()
-        water = WaterLive()
+        water = WaterLive(waves: waves)
         routeBuilder = HKHealthStore.isHealthDataAvailable()
             ? HKWorkoutRouteBuilder(healthStore: store, device: nil) : nil
         location.activityType = air ? .airborne : ride ? .otherNavigation : .fitness

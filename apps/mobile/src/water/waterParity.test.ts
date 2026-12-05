@@ -3,7 +3,7 @@ import path from "path";
 
 import type { Pause, Track, TrackFix } from "../navigation/trackRecorder";
 import { type Stretch, trackOf, withDistance } from "./fakeTrack";
-import { surfSession } from "./surfWaves";
+import { surfSession, WAVE_SPEED_HOLD_MS } from "./surfWaves";
 import { topSpeedMps } from "./topSpeed";
 
 /**
@@ -29,6 +29,8 @@ type FixtureCase = {
   longestM: number | null;
   /** Held for ten seconds, in metres a second. */
   topSpeedMps: number | null;
+  /** Held for three seconds, as a surf session's, in metres a second. */
+  surfTopSpeedMps: number | null;
 };
 
 type Made = { name: string; track: Track };
@@ -120,6 +122,7 @@ function caseOf({ name, track }: Made): FixtureCase {
     waves: session.waves.map((wave) => wave.metres),
     longestM: session.longestM,
     topSpeedMps: topSpeedMps(track),
+    surfTopSpeedMps: topSpeedMps(track, WAVE_SPEED_HOLD_MS),
   };
 }
 
@@ -163,6 +166,10 @@ describe("the water numbers of the phone and of the watch", () => {
         entry.waves,
       ]);
       expect([entry.name, topSpeedMps(track)]).toEqual([entry.name, entry.topSpeedMps]);
+      expect([entry.name, topSpeedMps(track, WAVE_SPEED_HOLD_MS)]).toEqual([
+        entry.name,
+        entry.surfTopSpeedMps,
+      ]);
     }
   });
 

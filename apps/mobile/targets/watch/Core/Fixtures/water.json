@@ -1806,7 +1806,8 @@
         119.9999208357487
       ],
       "longestM": 119.9999208357487,
-      "topSpeedMps": 5.9999960417874325
+      "topSpeedMps": 5.9999960417874325,
+      "surfTopSpeedMps": 5.999996041840105
     },
     {
       "name": "reach with a gust",
@@ -2482,7 +2483,8 @@
         695.9995408484494
       ],
       "longestM": 695.9995408484494,
-      "topSpeedMps": 7.999994722409582
+      "topSpeedMps": 7.999994722409582,
+      "surfTopSpeedMps": 7.999994722541261
     },
     {
       "name": "paddling only",
@@ -3096,7 +3098,8 @@
       "pauses": [],
       "waves": [],
       "longestM": null,
-      "topSpeedMps": 1.1999992084206936
+      "topSpeedMps": 1.1999992084206936,
+      "surfTopSpeedMps": 1.199999208473366
     },
     {
       "name": "a short slow moment inside a ride",
@@ -3257,7 +3260,8 @@
         40.99997295239848
       ],
       "longestM": 40.99997295239848,
-      "topSpeedMps": 4.149997262277129
+      "topSpeedMps": 4.149997262277129,
+      "surfTopSpeedMps": 4.9999967016212095
     },
     {
       "name": "a long slow moment splits a ride",
@@ -3439,7 +3443,8 @@
         24.999983507579323
       ],
       "longestM": 24.999983507579323,
-      "topSpeedMps": 3.7999974931741782
+      "topSpeedMps": 3.7999974931741782,
+      "surfTopSpeedMps": 4.9999967016212095
     },
     {
       "name": "a ride too short",
@@ -3568,7 +3573,8 @@
       "pauses": [],
       "waves": [],
       "longestM": null,
-      "topSpeedMps": 1.8499987795893127
+      "topSpeedMps": 1.8499987795893127,
+      "surfTopSpeedMps": 4.9999967016212095
     },
     {
       "name": "a jump of the GPS",
@@ -3750,7 +3756,8 @@
         29.99998020893717
       ],
       "longestM": 29.99998020893717,
-      "topSpeedMps": 3.199997888963833
+      "topSpeedMps": 3.199997888963833,
+      "surfTopSpeedMps": 4.9999967016212095
     },
     {
       "name": "a pause in a ride",
@@ -3933,7 +3940,8 @@
         24.999983507579323
       ],
       "longestM": 29.99998020893717,
-      "topSpeedMps": 3.1999978889638316
+      "topSpeedMps": 3.1999978889638316,
+      "surfTopSpeedMps": 4.9999967016212095
     },
     {
       "name": "a hole in the fixes",
@@ -4120,7 +4128,8 @@
         34.999976911085106
       ],
       "longestM": 34.999976911085106,
-      "topSpeedMps": 3.6499975921413443
+      "topSpeedMps": 3.6499975921413443,
+      "surfTopSpeedMps": 4.9999967016212095
     }
   ]
 }

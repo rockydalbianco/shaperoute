@@ -16,6 +16,10 @@ public struct SurfScan: Equatable, Sendable {
     public static let waveMinM = 15.0
     /// A slower moment shorter than this is still the same wave.
     public static let waveGapMs: Int64 = 2_000
+    /// The top speed of a surf session is held for this long, not the ten
+    /// seconds of the wind sports: a ride lasts a few seconds
+    /// (`WAVE_SPEED_HOLD_MS`, ADR-0428 precisazione B).
+    public static let speedHoldMs: Int64 = 3_000
 
     /// The metres of each wave ended, in their order.
     public private(set) var waveMetres: [Double] = []

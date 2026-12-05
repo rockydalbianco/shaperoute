@@ -12,6 +12,7 @@ final class WaterTests: XCTestCase {
         let waves: [Double]
         let longestM: Double?
         let topSpeedMps: Double?
+        let surfTopSpeedMps: Double?
     }
 
     private func waterCases() throws -> [Case] {
@@ -43,7 +44,8 @@ final class WaterTests: XCTestCase {
                 name: name, steps: steps,
                 waves: entry["waves"] as? [Double] ?? [],
                 longestM: entry["longestM"] as? Double,
-                topSpeedMps: entry["topSpeedMps"] as? Double)
+                topSpeedMps: entry["topSpeedMps"] as? Double,
+                surfTopSpeedMps: entry["surfTopSpeedMps"] as? Double)
         }
     }
 
@@ -67,12 +69,18 @@ final class WaterTests: XCTestCase {
 
     func testTheTopSpeedIsThePhones() throws {
         for entry in try waterCases() {
-            var scan = TopSpeedScan()
-            entry.steps.forEach { scan.add($0) }
-            if let top = entry.topSpeedMps {
-                XCTAssertEqual(try XCTUnwrap(scan.topMps, entry.name), top, accuracy: 1e-6)
-            } else {
-                XCTAssertNil(scan.topMps, entry.name)
+            for (holdMs, expected) in [
+                (TopSpeedScan.holdMs, entry.topSpeedMps),
+                (SurfScan.speedHoldMs, entry.surfTopSpeedMps),
+            ] {
+                var scan = TopSpeedScan(holdMs: holdMs)
+                entry.steps.forEach { scan.add($0) }
+                if let top = expected {
+                    XCTAssertEqual(
+                        try XCTUnwrap(scan.topMps, entry.name), top, accuracy: 1e-6, entry.name)
+                } else {
+                    XCTAssertNil(scan.topMps, entry.name)
+                }
             }
         }
     }
@@ -111,25 +119,29 @@ final class WaterTests: XCTestCase {
                 fromMs: ($0["fromMs"] as? NSNumber)?.int64Value ?? 0,
                 toMs: ($0["toMs"] as? NSNumber)?.int64Value ?? 0)
         }
-        var live = WaterLive()
-        for fix in cases(entry["fixes"]) {
-            if fix["gap"] as? Bool == true {
-                live.resume()
+        // The wind sports hold their top speed for ten seconds, a surf
+        // session for three, as the phone's waterNumbers.
+        for (waves, key) in [(false, "topSpeedMps"), (true, "surfTopSpeedMps")] {
+            var live = WaterLive(waves: waves)
+            for fix in cases(entry["fixes"]) {
+                if fix["gap"] as? Bool == true {
+                    live.resume()
+                }
+                let point = TrackFixPoint(
+                    point: LatLon(fix["lat"] as? Double ?? 0, fix["lon"] as? Double ?? 0),
+                    timeMs: (fix["timeMs"] as? NSNumber)?.int64Value ?? 0, accuracyM: 4,
+                    altitudeM: nil)
+                live.add(point, pauses: pauses)
             }
-            let point = TrackFixPoint(
-                point: LatLon(fix["lat"] as? Double ?? 0, fix["lon"] as? Double ?? 0),
-                timeMs: (fix["timeMs"] as? NSNumber)?.int64Value ?? 0, accuracyM: 4,
-                altitudeM: nil)
-            live.add(point, pauses: pauses)
+            let expected = entry["waves"] as? [Double] ?? []
+            XCTAssertEqual(live.surf.waves.count, expected.count)
+            for (wave, metres) in zip(live.surf.waves, expected) {
+                XCTAssertEqual(wave, metres, accuracy: 1e-6)
+            }
+            XCTAssertEqual(
+                try XCTUnwrap(live.top.topMps), try XCTUnwrap(entry[key] as? Double),
+                accuracy: 1e-6, key)
         }
-        let expected = entry["waves"] as? [Double] ?? []
-        XCTAssertEqual(live.surf.waves.count, expected.count)
-        for (wave, metres) in zip(live.surf.waves, expected) {
-            XCTAssertEqual(wave, metres, accuracy: 1e-6)
-        }
-        XCTAssertEqual(
-            try XCTUnwrap(live.top.topMps), try XCTUnwrap(entry["topSpeedMps"] as? Double),
-            accuracy: 1e-6)
     }
 
     func testTheSpeedsAndMilesAreWrittenAsTheApp() {

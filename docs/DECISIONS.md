@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0438 — Il motore più veloce senza cambiare percorsi (TASK-553): si toglie solo lavoro ripetuto o su coppie che non possono vincere, con la stessa aritmetica per elemento; ogni parte porta la prova «stessi percorsi» e un confronto su zone vere; le partenze vicine con `forkserver` solo dopo il sì dell'utente · 2026-12-05 · Attiva (M-a), Proposta (M-b, M-c)
+- ADR-0438 — Il motore più veloce senza cambiare percorsi (TASK-553): si toglie solo lavoro ripetuto o su coppie che non possono vincere, con la stessa aritmetica per elemento; ogni parte porta la prova «stessi percorsi» e un confronto su zone vere; le partenze vicine con `forkserver` solo dopo il sì dell'utente · 2026-12-05 · Attiva
 
 ## Voci nuove
 
@@ -11365,11 +11365,11 @@ confrontare prima e dopo la parte A.
 
 ## ADR-0438 — Il motore più veloce senza cambiare percorsi
 
-**Stato**: Attiva per M-a, Proposta per M-b e M-c · 2026-12-05 ·
+**Stato**: Attiva · 2026-12-05 ·
 TASK-553 (gruppo 1 della scansione «migliorie 12-04», approvata
 dall'utente il 2026-12-04). Numero dal Coordinatore (fork 4). Deciso
 dall'agente su delega dell'utente; la PR del motore la unisce l'utente.
-PR #1986 (M-a).
+PR #1986 (M-a), #2013 (M-b), #2026 (M-c).
 
 **Contesto**: la lettura del codice del 2026-12-04
 (`out/prova-app-2026-12-04/lettura/route-engine.md`) ha trovato nel
@@ -11416,3 +11416,18 @@ Levico, tempo totale da 41,4 a 32,8 s; nodi vicini da 23 a 2,6 ms
 schermata cambia. Fuori: `_road_points` per grafo e il dict dei costi
 pigro (da proporre dopo M-a), il ritaglio bici e le copie dei dict nel
 ritaglio (solo dopo un profilo vero), una Dijkstra scritta in proprio.
+
+M-b (prova `03eab452d46d`, 9 su 9 uguali a M-a): celle quadrate di circa
+100 m (scelte su zone vere), per ogni cella i soli lati entro la distanza
+dal centro del lato più vicino più una diagonale e un metro; 32 piani su
+32 identici; il corridoio da 2,5 a 3,3 volte più veloce su Milano e
+Bologna. M-c (prova `17ef3bbcf27e`, 9 su 9 uguali a M-b; risposta
+dell'utente «Sì, va bene»): `forkserver` con il motore precaricato **solo
+su Linux** (il server); su macOS una fork dopo le librerie di NumPy non è
+sicura, su Windows e sul telefono resta `spawn`. La riga `SAME_ROUTES_AS`
+resta anche per M-c, d'accordo col Coordinatore: ogni percorso da una
+partenza è lo stesso, cambia solo quante partenze vicine arrivano entro la
+scadenza, cosa che dipendeva già dal carico. Il confronto su zone vere
+per M-c non serve (`plan_route` non importa `nearby_starts`): al suo posto
+i test delle partenze vicine con `forkserver` forzato. Da guardare dopo il
+passo 43: `job_times`, quota di partenze vicine senza risposta e `chosen`.

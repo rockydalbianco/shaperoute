@@ -1,7 +1,9 @@
 # TASK-553 — Motore più veloce, stessi percorsi
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-05 (via del Coordinatore);
-M-a unita (PR #1986, merge `5bd9c5b3`, 2026-12-05); M-a, M-b unite (#1986, #2013); M-c = PR #2026, aspetta l'unione dell'utente
+**Stato**: Done · 2026-12-05 · M-a #1986 (`5bd9c5b3`), M-b #2013
+(`8c8bbc60`), M-c #2026 (`def98dec`), unite per decisione dell'utente;
+restano il passo 43 sul server (M-c), l'OTA dopo il 36 (M-c) e la lettura
+di `job_times`
 **Fase**: 5 · **Gruppo**: 1 della scansione «migliorie 12-04» (approvata
 dall'utente il 2026-12-04, «Sì, tutti e 7»; numero dal Coordinatore, fork 4)
 **Branch**: parte 0 `docs/TASK-553-part-0` (senza PR, la raccoglie il
@@ -160,7 +162,7 @@ il controllo dei log): va bene che, a parità di richiesta, a volte esca un
 percorso diverso perché arrivano in tempo più partenze vicine? Oggi succede
 già, secondo il carico del server.
 
-**Stato M-c (2026-12-05)**: PR #2026, ramo `feat/TASK-553-c-forkserver`.
+**Stato M-c (2026-12-05)**: unita, PR #2026 (merge `def98dec`, CI verde).
 Risposta dell'utente alla domanda: «Sì, va bene» (più partenze in tempo
 possono cambiare la scelta finale, mai peggiore; controllo di `job_times`
 dopo il rilascio). `forkserver` solo su Linux (il server): su macOS una
@@ -180,22 +182,22 @@ deploy; script `out/TASK-553/lettura_job_times.py`.
 
 ## Criteri di accettazione
 
-- [ ] M-a, M-b, M-c: ognuna con la prova «stessi percorsi» verde (stessi 9
+- [x] M-a, M-b, M-c: ognuna con la prova «stessi percorsi» verde (stessi 9
       hash della prova precedente) e le sue righe in `SAME_ROUTES_AS`.
-- [ ] M-a: i test di confronto con le versioni di oggi passano; il
+- [x] M-a: i test di confronto con le versioni di oggi passano; il
       confronto su 3–4 zone vere dà 0 differenze, scritto in `out/TASK-553/`.
-- [ ] M-a: misurato di nuovo con `misure_parte0.py` (e un piano intero su
+- [x] M-a: misurato di nuovo con `misure_parte0.py` (e un piano intero su
       una zona vera): nodi vicini e `twice_drawn` almeno 3 volte più veloci;
       una zona letta dal pickle non importa più osmnx; importare
       `route_engine.shapes` non legge nessun outline.
-- [ ] M-b: test di confronto esatto verde; 0 differenze su zone vere;
+- [x] M-b: test di confronto esatto verde; 0 differenze su zone vere;
       corridoio almeno 2 volte più veloce su 150k punti × 64 segmenti.
-- [ ] M-c: un worker nasce col motore già importato (misurato); i test delle
+- [x] M-c: un worker nasce col motore già importato (misurato); i test delle
       partenze vicine e dell'API restano verdi, nessun `Pool`; risposta
       dell'utente alla domanda sopra.
-- [ ] `engine.zip` ricostruito per ultimo in ogni PR,
+- [x] `engine.zip` ricostruito per ultimo in ogni PR,
       `tools/phone_engine/test_phone_engine.py` verde.
-- [ ] Nessun import da `services/api/` o `services/ai/` dentro il motore.
+- [x] Nessun import da `services/api/` o `services/ai/` dentro il motore.
 
 ## File toccati
 
@@ -261,4 +263,23 @@ confronti su zone vere).
 
 ## Esito
 
-*(a fine task)*
+Done il 2026-12-05: le tre parti in `main`, ognuna con la prova «stessi
+percorsi» uguale 9 su 9 alla precedente e le sue righe `SAME_ROUTES_AS`
+(impronte del codice: M-a `21d14546fe6c`, M-b `03eab452d46d`, M-c
+`17ef3bbcf27e`; le risolte restano quelle di prima, sul server non si
+ridisegna niente). Nodi vicini da 23 a 2,6 ms, `twice_drawn` da 1,86 a
+0,12 ms, import di `nearby_starts` da 0,53 a 0,20 s, corridoio 2,5–3,3
+volte più veloce su zone vere; con `forkserver` (solo Linux) un gruppo di
+worker risponde in 0,01 s invece di 0,18 s dal secondo in poi (Mac).
+Zone vere: 32 su 32 identiche per M-a e M-b.
+
+Cosa resta, fuori dal codice (li tiene il Coordinatore, ognuno col sì
+dell'utente):
+
+- server: M-a col passo 41 (fatto), M-b col passo 42, M-c col passo 43
+  (impronta del codice attesa `17ef3bbcf27e`);
+- telefono: M-a e M-b nell'OTA 36 (uscito), M-c nell'OTA successivo;
+- `job_times`: dopo il passo 42 confrontare il periodo M-a (righe salvate
+  prima del deploy) col periodo M-b, e dopo il passo 43 il periodo M-c
+  (quota di partenze vicine senza risposta e `chosen` ≠ 0), con
+  `out/TASK-553/lettura_job_times.py`.

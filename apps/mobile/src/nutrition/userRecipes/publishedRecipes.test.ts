@@ -44,6 +44,19 @@ test("a recipe that went is kept on the phone, with its key and its post", () =>
   expect(publishedOf("mine-1", 7)).toEqual(ONE);
 });
 
+test("a save cut short after the file was emptied forgets no recipe on MuW", () => {
+  expect(keepPublished(ONE)).toBe(true);
+  // A full phone, or the app closed between the two steps of a write.
+  disk.files.set(FILE, "");
+  forgetPublishedRecipes();
+  expect(publishedOf("mine-1", 7)).toEqual(ONE);
+  // The save after it writes over nothing it has not read.
+  expect(keepPublished({ ...ONE, owner: 8 })).toBe(true);
+  forgetPublishedRecipes();
+  expect(publishedOf("mine-1", 7)).toEqual(ONE);
+  expect(publishedOf("mine-1", 8)).not.toBeNull();
+});
+
 test("what is kept is of the account that published", () => {
   keepPublished(ONE);
   expect(publishedOf("mine-1", 8)).toBeNull();

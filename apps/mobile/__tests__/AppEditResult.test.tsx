@@ -105,7 +105,7 @@ async function drawn() {
 test("under A, B and C «Edit the drawing» puts the line of the route chosen on the map, and «Draw route» asks for it as a drawing", async () => {
   await drawn();
   await fireEvent.press(screen.getByTestId("route-B"));
-  expect(screen.getByRole("radio", { name: /^Route B/ })).toBeSelected();
+  expect(screen.getByRole("radio", { name: /^Route B/ })).toBeChecked();
   const before = posted().length;
 
   await fireEvent.press(screen.getByRole("button", { name: "Edit the drawing" }));

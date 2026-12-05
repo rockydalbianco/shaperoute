@@ -117,13 +117,3 @@ export function samplePicture(sample: SamplePicture): Picture {
   pictures.set(sample.id, picture);
   return picture;
 }
-
-/** The ready-made picture `picture` is, when it is one. */
-export function sampleOf(picture: Picture): SamplePictureId | null {
-  for (const [id, made] of pictures) {
-    if (made === picture) {
-      return id;
-    }
-  }
-  return null;
-}

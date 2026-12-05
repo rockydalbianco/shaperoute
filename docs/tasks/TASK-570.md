@@ -112,8 +112,10 @@ scelte di prodotto.
 L'ordine è A, poi B0, poi E, poi B. A è indipendente; E e B solo dopo il
 via del Coordinatore.
 
-**A — app, `fix/TASK-570-a-flight-max-alt`** (si può fare subito al via;
-`air/` è libero: nessun worktree né PR aperta lo tocca il 2026-12-05)
+**A — app, `fix/TASK-570-a-flight-max-alt`** (filone Parapendio; si può
+fare subito al via; `air/` è libero: nessun worktree né PR aperta lo tocca
+il 2026-12-05). Di `air/` cambiano solo i due file qui sotto; `imports/`
+non si tocca (`importFile.ts` è stato solo letto).
 
 ```
 apps/mobile/src/air/flightAnalysis.ts        # ciclo per maxAltM
@@ -130,9 +132,9 @@ server), qualche giorno di `job_times` (`out/TASK-553/lettura_job_times.py`):
 quanti job con una partenza vicina `-`. Se sono quasi zero, la voce 3 resta
 una nota in `ROUTE_ENGINE.md` ed E porta solo la voce 2.
 
-**E — motore, `fix/TASK-570-e-engine-limits`** (dopo «553 M-c in main», già
-vero: def98dec; in coda per `engine.zip` dopo 565 A+B+D e 568; la mergia
-l'utente)
+**E — motore, `fix/TASK-570-e-engine-limits`** (553 M-c è già in `main`,
+def98dec; coda di `engine.zip`, uno alla volta: 565 A+B+D → 568 3-1/3-2 →
+570; la mergia l'utente; sul server con un passo del Coordinatore)
 
 ```
 services/route-engine/route_engine/models.py          # MAX_START_LAT = 85

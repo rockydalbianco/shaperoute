@@ -408,7 +408,8 @@ principale (`sail_bench.py`, `fetch_light.py`, `draw_svg.py`, `*.svg.png`).
    forma posata è il percorso. Nessuna rete nuova, nessun grafo, nessun
    dato OSM nuovo. Per la vela cambia solo **la fascia** e il resto si
    tiene in moduli suoi, come il nuoto (`swim_water.py`).
-2. **La fascia provata**: entro 6 km dalla riva (la canoa 1 km), 300 m dalla
+2. **La fascia provata per prima** (poi l'utente ha scelto 1 NM al mare,
+   vedi sotto): entro 6 km dalla riva (la canoa 1 km), 300 m dalla
    riva al mare (la canoa 200), 150 m sul lago (la canoa 50), il tratto dal
    punto di partenza alla forma fino a 1,5 km (la canoa 300 m).
 3. **I risultati** (cerchio, cuore, stella; «3/3» = tutte e tre entro il
@@ -450,25 +451,45 @@ principale (`sail_bench.py`, `fetch_light.py`, `draw_svg.py`, `*.svg.png`).
    restano ostacoli. A Rimini la forma parte a 90–100 m dall'imboccatura
    del porto: anche questo va nell'avviso (traffico di barche).
 
-### Domande di prodotto (una per volta all'utente)
+### Le scelte dell'utente (2026-12-05)
 
-1. **Le distanze offerte**: proposta 2–10 NM, passo 1 NM, «Disegna» parte
-   da 5 NM. Oltre 10 NM non entra in modo affidabile; quando non entra il
-   motore dice a quanto entra, come per la canoa.
-2. **Quanto al largo**: proposta al mare entro 3 NM (~6 km) dalla riva e
-   almeno 300 m da essa; sul lago tutto il lago oltre 150 m dalla riva.
-3. **L'avviso e il pulsante**: titolo «Before you sail» e quattro righe
-   (testo nella domanda); il pulsante «Draw a route» in «Today» della vela.
-4. **Esempi in «Explore» e il gioco**: proposta nessun esempio pronto
-   all'inizio (servirebbe una notte di `draw_examples` sul server) e la
-   vela fuori dal gioco delle forme, come la canoa.
+1. **Quanto al largo** («1 NM al mare, lago intero»): al mare entro 1 NM
+   (1852 m) dalla riva e almeno 300 m da essa; sul lago tutto il lago oltre
+   150 m dalla riva. Scartate 3 NM (proposta) e 6 NM.
+   Rimisurato con 1 NM al mare: Rimini e Trieste 2 e 3 NM 3/3 (82–88%);
+   5 NM solo cuore e stella (67–85%), il cerchio entra a 3–3,7 NM; 10 NM
+   0/3 (entra a 4–5 NM). Il lago non cambia.
+2. **Le distanze** («Al mare 2–5, lago 2–10»): passo 1 NM; al mare fino a
+   5 NM, sul lago fino a 10 NM. Prima scelta «2–10 NM, passo 1», cambiata
+   dopo la misura con 1 NM al mare. «Disegna» non sa se si è al mare o al
+   lago: lo sa il motore, che al mare oltre 5 NM rifiuta con un errore suo
+   e l'app dice il testo qui sotto (deciso dall'agente su delega
+   dell'utente).
+3. **I testi** («Sì, approvo»), da tradurre in tedesco, francese e spagnolo
+   con G3 e da far passare dall'utente:
+
+   | Inglese | Italiano |
+   |---|---|
+   | Before you sail | Prima di uscire in barca |
+   | Check the forecast wind and the weather before you go out. | Controlla il vento previsto e il meteo prima di uscire. |
+   | Upwind the boat cannot follow the line: tack along it. | Controvento la barca non segue la linea: risalila a bordi. |
+   | MuW does not know depths, rocks, buoys, boat lanes, harbour entrances or local rules. Follow the charts and the local rules. | MuW non conosce fondali, scogli, boe, corridoi di lancio, imboccature dei porti né le regole del posto. Segui le carte e le regole locali. |
+   | At sea the route stays within 1 NM of the shore. That does not make it safe or allowed. | Al mare il percorso resta entro 1 NM dalla riva. Questo non lo rende sicuro né permesso. |
+   | Draw a route | Disegna un percorso |
+   | At sea, sailing routes go up to 5 NM. | Al mare i percorsi a vela arrivano fino a 5 NM. |
+
+4. **Explore e il gioco** («Niente esempi, fuori dal gioco»): nessun
+   esempio pronto in «Explore», niente notte di `draw_examples`; la vela
+   resta fuori dal gioco delle forme e dalle sfide, come la canoa. I suoi
+   percorsi vanno nel Feed come gli altri.
 
 ### Divisione proposta (da confermare col Coordinatore)
 
 - **G1 — motore** (merge dell'utente): `activities/sailing.py`
   (`Activity("sailing", …, on_water=True)` in `ENGINE_ONLY`),
   `sail_water.py` (la fascia della vela sopra `water.build_area`, come
-  `swim_water.py`), `sailing.py` (`plan_sailing`), `__main__.py`
+  `swim_water.py`: 300 m–1 NM al mare, tutto il lago oltre 150 m),
+  `sailing.py` (`plan_sailing`, con il tetto di 5 NM al mare), `__main__.py`
   (`--activity sailing`), `tests/test_sailing.py` su acqua finta. `water.py`
   e `water_fit.py` restano byte per byte; prova `test_same_routes` che
   canoa, nuoto e strade non cambiano.
@@ -594,13 +615,14 @@ G3 apps/mobile/src/sports/sailing.ts, route/distance.ts, water/WaterToday.tsx
       scheda di uno spot col vento.
 - [ ] F: un'uscita di surf registrata dall'Apple Watch senza telefono
       arriva sul telefono con le onde contate.
-- [ ] G: il motore disegna cerchio, cuore e stella a 3, 5 e 10 NM sul
-      Garda sud e al mare dentro la fascia della vela, con test
-      deterministici su acqua finta; canoa, nuoto e strade danno i
+- [ ] G: il motore disegna cerchio, cuore e stella fino a 10 NM sul lago
+      (oltre 150 m dalla riva) e fino a 3 NM al mare (fra 300 m e 1 NM
+      dalla riva), con test deterministici su acqua finta; al mare oltre
+      5 NM rifiuta con un errore suo; canoa, nuoto e strade danno i
       percorsi di prima (`test_same_routes`); una distanza che non entra
-      dice a quanto entra; l'app offre le distanze in NM, mostra l'avviso
-      prima del primo percorso di vela e apre «Disegna» da «Draw a route»
-      in «Today» della vela senza cambiare la barra.
+      dice a quanto entra; l'app offre 2–10 NM, mostra l'avviso prima del
+      primo percorso di vela e apre «Disegna» da «Draw a route» in «Today»
+      della vela senza cambiare la barra; niente esempi in «Explore».
 
 ## Fuori scope
 

@@ -1,4 +1,5 @@
 import readingExample from "@shaperoute/shared-types/fixtures/food-photo-reading.json";
+import { AppState, type AppStateStatus } from "react-native";
 
 import { answers, apiError } from "../../account/testing";
 import { FOOD_PHOTO_POLL_MS } from "./foodPhotoApi";
@@ -167,6 +168,47 @@ test("while the reading waits the server is asked every few seconds, by one cloc
   expect(photoReading()).toMatchObject({ state: "ready" });
   await jest.advanceTimersByTimeAsync(FOOD_PHOTO_POLL_MS * 3);
   expect(fetchFn).toHaveBeenCalledTimes(3);
+});
+
+test("behind another app the server is not asked; back in front, at once", async () => {
+  // TASK-557 part B: on Android the timers go on behind another app.
+  jest.useFakeTimers();
+  let listeners: ((next: AppStateStatus) => void)[] = [];
+  const spy = jest
+    .spyOn(AppState, "addEventListener")
+    .mockImplementation((_type, listener) => {
+      listeners.push(listener as (next: AppStateStatus) => void);
+      return {
+        remove: () => {
+          listeners = listeners.filter((other) => other !== listener);
+        },
+      } as ReturnType<typeof AppState.addEventListener>;
+    });
+  const goTo = (next: AppStateStatus) =>
+    listeners.forEach((listener) => listener(next));
+  savePhotoReading(
+    newPhotoReading(readingExample.id, "2026-12-03", "lunch", NAME, SENT),
+  );
+  const fetchFn: jest.Mock = answers(
+    { status: 200, body: QUEUED },
+    { status: 200, body: QUEUED },
+    { status: 200, body: readingExample },
+  );
+  watchPhotoReading(door(fetchFn));
+  await jest.advanceTimersByTimeAsync(0);
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+  goTo("background");
+  await jest.advanceTimersByTimeAsync(FOOD_PHOTO_POLL_MS * 4);
+  expect(fetchFn).toHaveBeenCalledTimes(1);
+  goTo("active");
+  await jest.advanceTimersByTimeAsync(0);
+  expect(fetchFn).toHaveBeenCalledTimes(2);
+  await jest.advanceTimersByTimeAsync(FOOD_PHOTO_POLL_MS);
+  expect(fetchFn).toHaveBeenCalledTimes(3);
+  expect(photoReading()).toMatchObject({ state: "ready" });
+  // Read, it stops listening too.
+  expect(listeners).toHaveLength(0);
+  spy.mockRestore();
 });
 
 test("a reading given up takes its photo with it; one that went to the diary leaves it", async () => {

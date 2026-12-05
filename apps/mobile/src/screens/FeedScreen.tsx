@@ -4,7 +4,14 @@ import {
   type MuwRoute,
   type StylePost as StylePostBody,
 } from "@shaperoute/shared-types";
-import { type ReactElement, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   FlatList,
   RefreshControl,
@@ -14,7 +21,6 @@ import {
   View,
   type ViewToken,
 } from "react-native";
-import type { NativeAd } from "react-native-google-mobile-ads";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { feedAds } from "../ads/admob";
@@ -25,31 +31,32 @@ import { useContest } from "../contest/useContest";
 import { AddToFeed } from "../feed/AddToFeed";
 import { onPlanPostsSent, usePlanPostOutbox } from "../feed/PlanPostFlow";
 import { useRoutinePostsInFeed } from "../feed/RoutinePostFlow";
-import { FeedAd } from "../feed/FeedAd";
 import { FeedMapShooter } from "../feed/FeedMaps";
-import { drawingHeight, FeedPost } from "../feed/FeedPost";
+import {
+  FeedRow,
+  type FeedRowItem,
+  type FeedRowPost,
+  feedRowKey,
+} from "../feed/FeedRow";
+import { drawingHeight } from "../feed/FeedPost";
 import { isShown, type ShownPost, shownPost } from "../feed/feedPosts";
-import { PhotoFeedPost } from "../feed/PhotoFeedPost";
 import { PhotoPostPage } from "../feed/PhotoPostPage";
 import { PostPage } from "../feed/PostPage";
-import { SleepFeedPost } from "../feed/SleepFeedPost";
 import { isSleepPost } from "../feed/sleepPost";
 import { SleepPostDetailPage } from "../feed/SleepPostDetailPage";
 import { loadFeedTab, saveFeedTab } from "../feed/feedTabChoice";
 import { type FeedTab, feedTabName, FeedTabs } from "../feed/FeedTabs";
 import { FeedSkeleton } from "../feed/FeedSkeleton";
 import type { SamplePost } from "../feed/sampleFeed";
-import { type FeedItem, feedWithAds } from "../feed/feedWithAds";
+import { feedWithAds } from "../feed/feedWithAds";
 import { type Feed, type FeedShown, useFeed } from "../feed/useFeed";
 // MuW Style (TASK-384, ADR-0326): its posts in «All» and its lens.
-import { feedWithStyle, type StyleItem } from "../feed/feedWithStyle";
+import { feedWithStyle } from "../feed/feedWithStyle";
 import { useStyleInFeed } from "../feed/styleInFeedChoice";
 import { StyleLens } from "../feed/StyleLens";
-import { StylePost } from "../feed/StylePost";
 import { useStylePosts } from "../feed/useStylePosts";
 // The routes MuW drew (TASK-365, ADR-0310): in «All», one row in 6 at most.
-import { feedWithMuw, type MuwItem } from "../feed/feedWithMuw";
-import { MuwPost } from "../feed/MuwPost";
+import { feedWithMuw } from "../feed/feedWithMuw";
 import { MUW_ROUTES_IN_FEED } from "../feed/muwInFeed";
 import { useMuwRoutes } from "../feed/useMuwRoutes";
 import { GroupRunsRow, useGroupRuns } from "../groupRuns/GroupRunsRow";
@@ -87,8 +94,8 @@ type Props = {
 };
 
 /** A row of the list: a member's drawing, or an example. */
-type Post = SamplePost | ShownPost;
-type Item = FeedItem<Post, NativeAd> | StyleItem | MuwItem;
+type Post = FeedRowPost;
+type Item = FeedRowItem;
 
 /** How far from the end of the list, in screens, the next page is asked. */
 const MORE_AT_SCREENS = 1;
@@ -491,6 +498,36 @@ function FeedList({
     },
     [see],
   );
+  // The rows are drawn again only when their own item changes (TASK-557
+  // part C): the handlers stay the same, whatever the app hands down.
+  const opens = useRef({ openPost, onOpen, onOpenMuw });
+  useEffect(() => {
+    opens.current = { openPost, onOpen, onOpenMuw };
+  });
+  const openRow = useCallback((post: Post) => {
+    if (isShown(post)) {
+      opens.current.openPost(post);
+    } else {
+      opens.current.onOpen(post);
+    }
+  }, []);
+  const openMuw = useCallback(
+    (route: MuwRoute) => opens.current.onOpenMuw?.(route),
+    [],
+  );
+  const adViews = ads.views;
+  const renderItem = useCallback(
+    ({ item }: { item: Item }) => (
+      <FeedRow
+        item={item}
+        width={cardWidth}
+        adViews={adViews}
+        openPost={openRow}
+        openMuw={openMuw}
+      />
+    ),
+    [adViews, cardWidth, openMuw, openRow],
+  );
   // Its tab touched again: back to the newest drawings (TASK-367).
   const scroll = useScrollToTopOnReselect<FlatList<Item>>(visible);
   // The header turns to glass as the list scrolls (TASK-469 A5c-2).
@@ -543,51 +580,8 @@ function FeedList({
         onEndReached={visible ? more : undefined}
         onEndReachedThreshold={MORE_AT_SCREENS}
         data={items}
-        keyExtractor={(item) =>
-          item.kind === "post"
-            ? item.post.id
-            : item.kind === "style"
-              ? `style-${item.style.id}`
-              : item.kind === "muw"
-                ? `muw-${item.route.id}`
-                : `ad-${item.slot}`
-        }
-        renderItem={({ item }) =>
-          item.kind === "style" ? (
-            <StylePost post={item.style} width={cardWidth} />
-          ) : item.kind === "muw" ? (
-            <MuwPost
-              route={item.route}
-              width={cardWidth}
-              onOpen={(route) => onOpenMuw?.(route)}
-            />
-          ) : item.kind === "post" &&
-            isShown(item.post) &&
-            isPhotoPost(item.post.drawing) ? (
-            <PhotoFeedPost
-              post={item.post}
-              width={cardWidth}
-              onOpen={() => isShown(item.post) && openPost(item.post)}
-            />
-          ) : item.kind === "post" &&
-            isShown(item.post) &&
-            isSleepPost(item.post.drawing) ? (
-            <SleepFeedPost
-              post={item.post}
-              onOpen={() => isShown(item.post) && openPost(item.post)}
-            />
-          ) : item.kind === "post" ? (
-            <FeedPost
-              post={item.post}
-              width={cardWidth}
-              onOpen={() =>
-                isShown(item.post) ? openPost(item.post) : onOpen(item.post)
-              }
-            />
-          ) : ads.views === null ? null : (
-            <FeedAd ad={item.ad} views={ads.views} width={cardWidth} />
-          )
-        }
+        keyExtractor={feedRowKey}
+        renderItem={renderItem}
         onViewableItemsChanged={onViewableItemsChanged}
         testID={tab === "all" ? "feed-list" : "feed-list-following"}
         // A drawing is a hundred views: a few at a time, the others as they come.

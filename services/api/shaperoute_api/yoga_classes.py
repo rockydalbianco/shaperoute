@@ -5,7 +5,9 @@ ADR-0432, docs/API.md «Yoga classes»).
 
 These are the free trial classes: no price, no payment, no credit. Nothing
 is recorded and no video goes through MuW: the class runs on the teacher's
-own video call. No push and no reminder in this part.
+own video call. No reminder; who booked is told by push when the teacher
+cancels a class not started yet, or deletes the account (TASK-574 part B,
+ADR-0447).
 
 Who may publish: an account with a row in yoga_teachers, written only by
 hand (yoga_teachers.py) after whoever runs MuW checked the teacher's papers
@@ -36,14 +38,16 @@ in UTC. The time zone is the phone's. «Adults only» is a line of the app:
 an account has no date of birth, so nothing is checked here.
 
 Deleting an account deletes its row of teacher, its classes and its
-bookings (ON DELETE CASCADE).
+bookings (ON DELETE CASCADE); who booked one of its classes not started
+yet is told it is cancelled first (before_account_delete).
 """
 
 from __future__ import annotations
 
+import logging
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
@@ -74,7 +78,10 @@ from shaperoute_api.follows import (
     person_columns,
     reads_photo_urls,
 )
+from shaperoute_api.push import Pusher, PushEvent
 from shaperoute_api.schemas import ErrorBody
+
+log = logging.getLogger(__name__)
 
 MAX_TITLE = 80
 MAX_ABOUT = 300
@@ -387,6 +394,8 @@ class YogaClasses:
     # The app of the request says follows.READS_PHOTO_URLS: the pictures go
     # as addresses only, and no JPEG is read (ADR-0440).
     photo_urls: bool = False
+    # Who tells who booked of a class cancelled; none without push.
+    pusher_of: PusherOf = field(default=lambda: None)
 
     @property
     def _select(self) -> str:
@@ -602,16 +611,47 @@ class YogaClasses:
             return _body(self._seen(conn, user_id, class_id), user_id, now)
 
     def cancel(self, user_id: int, class_id: UUID) -> None:
-        """Cancelled before the start by its teacher; cancelled already, it
-        stays so. Who booked reads it on the class: nobody is told."""
+        """Cancelled before the start by its teacher, and who booked told
+        (TASK-574 part B); cancelled already, it stays so and nobody is told
+        again."""
         with self.database.connect() as conn:
             self._teacher_locked(conn, user_id)
             if self._own_before_start(conn, user_id, class_id) is None:
                 return
-            conn.execute(
-                "UPDATE yoga_classes SET cancelled_at = %s WHERE id = %s",
+            row = conn.execute(
+                "UPDATE yoga_classes SET cancelled_at = %s WHERE id = %s"
+                " RETURNING id, title",
                 (self.now(), class_id),
-            )
+            ).fetchone()
+            assert row is not None
+            told = _told(conn, user_id, row)
+        pusher = self.pusher_of()
+        if pusher is not None:
+            # After the write, outside the request (Pusher.notify_all).
+            pusher.notify_all(told)
+
+    def before_account_delete(self, user_id: int) -> None:
+        """Who booked a class of the account not started yet is told it is
+        cancelled, before the rows go with the account. Each push reads the
+        teacher's name here, while the account is still there; only the
+        sending waits for the push thread. Never raises: the account is
+        deleted all the same."""
+        try:
+            pusher = self.pusher_of()
+            if pusher is None:
+                return
+            with self.database.connect() as conn:
+                rows = conn.execute(
+                    "SELECT id, title FROM yoga_classes WHERE teacher_id = %s"
+                    " AND cancelled_at IS NULL AND starts_at > %s"
+                    " ORDER BY starts_at, id",
+                    (user_id, self.now()),
+                ).fetchall()
+                told = [event for row in rows for event in _told(conn, user_id, row)]
+            for event in told:
+                pusher.notify(event)
+        except Exception:
+            log.exception("yoga classes: who booked was not told of an account deleted")
 
     # --- Writing, who books ---
 
@@ -666,6 +706,40 @@ class YogaClasses:
             )
 
 
+PusherOf = Callable[[], Pusher | None]
+
+
+def _told(conn: Connection[DictRow], teacher_id: int, row: DictRow) -> list[PushEvent]:
+    """The push of a class cancelled to each who booked it and is not kept
+    apart from the teacher (follows.apart_sql)."""
+    booked = conn.execute(
+        "SELECT b.user_id FROM yoga_class_bookings b"
+        " WHERE b.class_id = %(id)s AND b.user_id <> %(teacher)s"
+        f" AND NOT {apart_sql('b.user_id', '%(teacher)s::bigint')}"
+        " ORDER BY b.created_at, b.user_id",
+        {"id": row["id"], "teacher": teacher_id},
+    ).fetchall()
+    return [
+        PushEvent(
+            "yoga_class_cancelled",
+            teacher_id,
+            int(one["user_id"]),
+            text=row["title"],
+            key=str(row["id"]),
+            yoga_class_id=row["id"],
+        )
+        for one in booked
+    ]
+
+
+def _pusher_of(app: FastAPI) -> PusherOf:
+    def pusher() -> Pusher | None:
+        found: Pusher | None = getattr(app.state, "pusher", None)
+        return found
+
+    return pusher
+
+
 # --- The endpoints ---
 
 
@@ -675,7 +749,12 @@ def yoga_classes_of(
 ) -> YogaClasses:
     """In the database of the accounts, on the same clock, with what the app
     of the request reads of the pictures."""
-    return YogaClasses(accounts.database, accounts.now, reads_photo_urls(request))
+    return YogaClasses(
+        accounts.database,
+        accounts.now,
+        reads_photo_urls(request),
+        _pusher_of(request.app),
+    )
 
 
 Them = Annotated[YogaClasses, Depends(yoga_classes_of)]
@@ -742,6 +821,12 @@ def yoga_class_routes() -> APIRouter:
 
 def install_yoga_classes(app: FastAPI) -> None:
     """The yoga classes of the teachers; after install_accounts. Without a
-    database the endpoints answer 503. Nothing to do when an account is
-    deleted: its classes and bookings go with it (ON DELETE CASCADE)."""
+    database the endpoints answer 503. An account deleted takes its classes
+    and bookings (ON DELETE CASCADE), after who booked one not started yet
+    is told (before_account_delete); the pusher is read when it is needed,
+    so install_push may come before or after."""
+    accounts: Accounts | None = getattr(app.state, "accounts", None)
+    if accounts is not None:
+        classes = YogaClasses(accounts.database, accounts.now, False, _pusher_of(app))
+        app.state.before_account_delete.append(classes.before_account_delete)
     app.include_router(yoga_class_routes())

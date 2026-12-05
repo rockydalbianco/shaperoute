@@ -2852,6 +2852,16 @@ export interface GroupRunPushData {
   group_run_id: string;
 }
 
+/**
+ * The push notification of a yoga class its teacher cancelled, or that
+ * went with the teacher's account (TASK-574 part B, ADR-0447), to who
+ * booked it: the app opens the class, or the yoga classes once it is gone.
+ */
+export interface YogaClassPushData {
+  kind: "yoga_class_cancelled";
+  yoga_class_id: string;
+}
+
 // --- The outings of a group (TASK-495 part C, ADR-0402; docs/GRUPPI.md §6) ---
 
 /** An outing of a group: for its members only, or for everyone in a

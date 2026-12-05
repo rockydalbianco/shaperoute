@@ -1,6 +1,5 @@
 import { MATCHES_ON } from "../match/matchesOn";
 import { isMatchSport } from "../match/matchSport";
-import { NUTRITION_ON } from "../nutrition/nutritionOn";
 import type { Sport } from "../settings/sport";
 import {
   APP_PAGES,
@@ -146,16 +145,15 @@ export type BarPage =
  * the page «choose» of the app, as in the ski mode: every way back to
  * «Draw» (the end of a workout, «Discard») lands on it. «Messages» has no
  * tab here: it opens from its button in the header. «Food» is the
- * «Nutrition» page of TASK-489 (part D): only while «Nutrition» is on,
- * else the bar has four tabs.
+ * «Nutrition» page of TASK-489 (part D).
  */
-export function trainingPagesOf(nutritionOn: boolean): readonly BarPage[] {
-  return nutritionOn
-    ? ["feed", "choose", "trainingWorkouts", "trainingFood", "profile"]
-    : ["feed", "choose", "trainingWorkouts", "profile"];
-}
-
-export const TRAINING_PAGES: readonly BarPage[] = trainingPagesOf(NUTRITION_ON);
+export const TRAINING_PAGES: readonly BarPage[] = [
+  "feed",
+  "choose",
+  "trainingWorkouts",
+  "trainingFood",
+  "profile",
+];
 
 /**
  * The pages of the «Outings» mode: Feed, Today, Outings, Explore, Profile
@@ -306,7 +304,7 @@ export function pageAfterModeChange(
 /** The pages each mode draws itself; «Feed» and «Profile» are the app's. */
 export type ModePages<P> = {
   ski: { choose: P; skiDays: P; skiResorts: P };
-  /** «Food» only where the bar has it (`NUTRITION_ON`). */
+  /** «Food» (TASK-490 part D): without it the bar keeps the app's page. */
   training: { choose: P; trainingWorkouts: P; trainingFood?: P };
   /** «Today» and «Outings» (TASK-526): given by App.tsx.
    * On the water (TASK-533 part C) its «Today», and «Spots» (part E) with

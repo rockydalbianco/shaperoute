@@ -4,7 +4,6 @@ import { readNumber, weightIn, weightKgOf } from "../body/bodyUnits";
 import { clockLabel } from "../navigation/freeRun";
 import { KM_PER_MILE } from "../units/format";
 import type { Units } from "../units/units";
-import { gymExercise } from "./catalog";
 
 /**
  * The fields of a set, by its kind (docs/sports/gym.md «I tipi di serie»,
@@ -120,12 +119,6 @@ export function entryKey(entry: Entry): string {
 /** Whether two entries are the same exercise. */
 export function sameEntry(a: Entry, b: Entry): boolean {
   return entryKey(a) === entryKey(b) && a.kind === b.kind;
-}
-
-/** The entry of an exercise of the catalog; null for a key it has not. */
-export function catalogEntry(key: string): Entry | null {
-  const found = gymExercise(key);
-  return found === undefined ? null : { exercise: found.key, kind: found.kind };
 }
 
 /** A set of `entry` with `values`, logged `atS` seconds into the workout;

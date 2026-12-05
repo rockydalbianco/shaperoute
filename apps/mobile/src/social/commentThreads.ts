@@ -58,23 +58,6 @@ function merged(replies: Comment[], more: Comment[]): Comment[] {
 }
 
 /**
- * The comment `id`, or the reply, wherever it is in the list; null when it
- * is not there (deleted meanwhile, or on a page not asked for).
- */
-export function findComment(comments: Comment[], id: string): Comment | null {
-  for (const comment of comments) {
-    if (comment.id === id) {
-      return comment;
-    }
-    const reply = shownReplies(comment).find((one) => one.id === id);
-    if (reply !== undefined) {
-      return reply;
-    }
-  }
-  return null;
-}
-
-/**
  * The list with `reply`, just written, under its comment: shown at once,
  * also when older replies are still to ask for (they come before it). Null
  * when its comment is not in the list: the caller asks the page again.

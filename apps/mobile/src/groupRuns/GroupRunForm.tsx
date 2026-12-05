@@ -13,6 +13,7 @@ import {
 } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
 import {
+  type AccessibilityActionEvent,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -473,6 +474,7 @@ function Form({
           />
         )}
         <Stepper
+          label={t("Start time")}
           value={time}
           onLess={() => setAt((then) => movedTime(then, -1, now()))}
           onMore={() => setAt((then) => movedTime(then, 1, now()))}
@@ -603,7 +605,7 @@ function Choice({
       style={[styles.choice, !radio && styles.chip, chosen && styles.chosen]}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected: chosen }}
+      accessibilityState={{ checked: chosen }}
       testID={testID}
     >
       {activity === undefined ? (
@@ -628,36 +630,56 @@ function Choice({
   );
 }
 
+/** The start time: «−» and «+» on the screen; for a screen reader one
+ * adjustable element (TASK-541), «Start time» and its value, moved a step
+ * by swiping up or down. */
 function Stepper({
+  label,
   value,
   onLess,
   onMore,
   testID,
 }: {
+  label: string;
   value: string;
   onLess: () => void;
   onMore: () => void;
   testID: string;
 }) {
+  const act = (event: AccessibilityActionEvent) => {
+    if (event.nativeEvent.actionName === "increment") {
+      onMore();
+    } else if (event.nativeEvent.actionName === "decrement") {
+      onLess();
+    }
+  };
   return (
-    <View style={styles.stepper} testID={testID}>
+    <View
+      style={styles.stepper}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: value }}
+      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+      onAccessibilityAction={act}
+      accessibilityLiveRegion="polite"
+      testID={testID}
+    >
       <Tap
         style={styles.step}
         onPress={onLess}
-        accessibilityRole="button"
-        accessibilityLabel="−"
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
         testID={`${testID}-less`}
       >
         <Text style={styles.stepText}>−</Text>
       </Tap>
-      <Text style={styles.value} accessibilityLiveRegion="polite">
-        {value}
-      </Text>
+      <Text style={styles.value}>{value}</Text>
       <Tap
         style={styles.step}
         onPress={onMore}
-        accessibilityRole="button"
-        accessibilityLabel="+"
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
         testID={`${testID}-more`}
       >
         <Text style={styles.stepText}>+</Text>

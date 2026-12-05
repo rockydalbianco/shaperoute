@@ -144,7 +144,7 @@ function Option({
       ]}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
       testID={testID}
     >
       <View style={styles.optionText}>
@@ -181,7 +181,7 @@ function Chip({
       ]}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
       testID={testID}
     >
       <Text style={styles.chipText}>{label}</Text>

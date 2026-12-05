@@ -1,7 +1,6 @@
 # TASK-556 — Foto delle persone come indirizzi
 
-**Stato**: Parte 0 · 2026-12-05 · nessun codice prima del via del
-Coordinatore
+**Stato**: In lavorazione · 2026-12-05 · parte 0 fatta; A = #1988
 **Fase**: 5 · **Filone**: corsia piccola delle «Migliorie 12-04» (gruppo 4,
 punto S8)
 **Branch**: parte 0 `docs/TASK-556-part-0` (senza PR: la raccoglie il
@@ -173,7 +172,9 @@ Parte 0 (questo branch, documenti):
 docs/tasks/TASK-556.md            (nuovo)
 ```
 
-Parte A:
+Parte A (PR #1988; `avatar_url` passa in `follows.py` per evitare un import
+circolare, `avatars.py` lo reimporta; `groupChat.ts` non serve: la sua
+costante resta com'è):
 
 ```
 services/api/shaperoute_api/avatars.py
@@ -181,9 +182,15 @@ services/api/shaperoute_api/follows.py
 services/api/shaperoute_api/moderation.py
 services/api/shaperoute_api/contact_people.py
 services/api/shaperoute_api/game_teams.py
+services/api/shaperoute_api/group_chat.py         (una riga in _sender)
 services/api/tests/test_person_photo_urls.py      (nuovo)
+services/api/tests/test_follows.py                (chiavi esatte + photo_url)
+services/api/tests/test_contact_people.py         (idem)
+services/api/tests/test_game_teams.py             (idem)
+services/api/tests/test_yoga_classes.py           (idem, due righe)
 packages/shared-types/src/index.ts                (Person, READS_PHOTO_URLS)
-packages/shared-types/src/groupChat.ts            (alias)
+packages/shared-types/test/follows.test.ts
+packages/shared-types/test/contactsPeople.test.ts
 packages/shared-types/fixtures/people.json
 packages/shared-types/fixtures/people-page.json
 packages/shared-types/fixtures/contacts-people.json

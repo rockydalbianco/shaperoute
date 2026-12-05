@@ -1,6 +1,6 @@
 # TASK-539 — Testi, date e unità
 
-**Stato**: In corso (B in `main`, C1 #1970, A al turno i18n)
+**Stato**: Done (2026-12-05: B #1943, C1 #1970, A #2001 in `main`)
 **Fase**: migliorie 2026-12-03, gruppo F · **Branch**: `docs/TASK-539-part-0`
 (parte 0), poi `feat/TASK-539-a-texts`, `feat/TASK-539-b-app-locale`,
 `feat/TASK-539-c-plan-units`
@@ -250,7 +250,18 @@ apps/mobile/src/feed/PlanPostTile.tsx           (fuori dalla lista del 12-03)
 - 2026-12-05 — C1: #1970 «pronta» e1360120 al Coordinatore (fork 4), con
   due file fuori lista da approvare; perimetro S5. Prossima: A, al turno
   i18n (dopo la 540 E1).
+- 2026-12-05 — C1 in `main` (17eb04b3). A: lista allargata (S5) approvata
+  dal Coordinatore dopo la #1965; sette testi dei piani con `{weight}`,
+  `{unit}`, `{distance}` approvati dall'utente nelle cinque lingue; #2001
+  in `main` (0ffdb02e) dopo il merge della #1996; un file fuori lista
+  approvato (`gym/GymPlans.test.tsx`, una riga). TASK-560 avviata in una
+  sessione nuova su parola dell'utente.
 
 ## Esito
 
-*(a fine task)*
+Fatto: con l'app in una lingua e un'unità, i testi di corsa e volo sono
+tradotti (e il riquadro del volo si legge tutto insieme), date, ore e numeri
+seguono la lingua dell'app (un test lo vieta per sempre), i piani mostrano
+pesi e distanze in kg/km o lb/mi, i tre testi italiani sono corretti.
+Restano: OTA 35 (C1, A) e prova sul telefono; i ritmi dei piani di corsa in
+min/mi sono la TASK-560.

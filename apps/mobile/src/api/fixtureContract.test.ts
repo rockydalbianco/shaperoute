@@ -101,7 +101,6 @@ const NOT_READ_BY_THE_APP = new Set([
   // Bodies the app sends, despite the name.
   "gym-session-heart",
   "gym-session-stretch",
-  "indoor-match",
   "pool-swim-heart",
   "yoga-session",
   // What the server sends to Strava.

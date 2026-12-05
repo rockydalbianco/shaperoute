@@ -1,10 +1,12 @@
 import plans from "@shaperoute/shared-types/fixtures/gym-plans.json";
-import type { GymPlan, GymProgram } from "@shaperoute/shared-types";
-import { act, render, screen } from "@testing-library/react-native";
+import type { GymPlan, GymPlanRunner, GymProgram } from "@shaperoute/shared-types";
+import { useState } from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
 import { saveUnitsChoice } from "../units/units";
 import { itemValues, nextWorkout, NextWorkout } from "./NextWorkout";
+import { RunnerPaces, RunnerQuestions } from "./RunnerStep";
 import {
   planDistance,
   planWeight,
@@ -86,4 +88,59 @@ test("the next workout of a plan in lb with miles", async () => {
     <NextWorkout program={PROGRAM} coming={next} now={SATURDAY} language="en" />,
   );
   expect(screen.getByText("4 × 10 · 137.8 lb")).toBeOnTheScreen();
+});
+
+/** The runner's questions, keeping what they are given. */
+function Runner({ onRunner }: { onRunner: (runner: GymPlanRunner) => void }) {
+  const [runner, setRunner] = useState<GymPlanRunner>({
+    pace_10k_s: 330,
+    long_m: 12_000,
+  });
+  return (
+    <RunnerQuestions
+      runner={runner}
+      onChange={(next) => {
+        setRunner(next);
+        onRunner(next);
+      }}
+    />
+  );
+}
+
+test("the long run of today in miles, by half a mile (TASK-560 A)", async () => {
+  saveUnitsChoice("mi");
+  const onRunner = jest.fn();
+  await render(<Runner onRunner={onRunner} />);
+  expect(screen.getByTestId("runner-long")).toHaveTextContent("7.5");
+  expect(screen.getByTestId("runner-unit-km")).toHaveTextContent("mi");
+  await fireEvent.press(screen.getByTestId("runner-long-more"));
+  expect(screen.getByTestId("runner-long")).toHaveTextContent("8");
+  // The plan keeps metres: 8 mi.
+  expect(onRunner).toHaveBeenLastCalledWith({ pace_10k_s: 330, long_m: 12_875 });
+  await fireEvent.press(screen.getByTestId("runner-long-less"));
+  await fireEvent.press(screen.getByTestId("runner-long-less"));
+  expect(screen.getByTestId("runner-long")).toHaveTextContent("7");
+});
+
+test("the long run of today in km, by a km as before (TASK-560 A)", async () => {
+  saveUnitsChoice("km");
+  const onRunner = jest.fn();
+  await render(<Runner onRunner={onRunner} />);
+  expect(screen.getByTestId("runner-long")).toHaveTextContent("12");
+  await fireEvent.press(screen.getByTestId("runner-long-more"));
+  expect(onRunner).toHaveBeenLastCalledWith({ pace_10k_s: 330, long_m: 13_000 });
+});
+
+test("«Your paces» writes each run in mi with miles (TASK-560 A)", async () => {
+  saveUnitsChoice("mi");
+  const LIFT_AND_RUN = (plans.plans as GymPlan[])[3].program as GymProgram;
+  await render(
+    <RunnerPaces
+      runner={{ pace_10k_s: 330, long_m: 12_000 }}
+      sessions={LIFT_AND_RUN.sessions}
+    />,
+  );
+  // The easy run is half the long one: 6 km, 3.7 mi; the long 7.5 mi.
+  expect(screen.getByText("3.7 mi")).toBeOnTheScreen();
+  expect(screen.getByText("7.5 mi")).toBeOnTheScreen();
 });

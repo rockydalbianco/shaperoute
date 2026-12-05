@@ -33,12 +33,28 @@ function minutesText(seconds: number): string {
   return `${Math.round(seconds / 60)} min`;
 }
 
+/** «5.5», «0.5»; with miles «3.4», to a tenth: a run's distance without its
+ * unit, as a stepper writes it beside «km» or «mi». */
+export function runDistanceValue(metres: number, units: Units = appUnits()): string {
+  const value =
+    units === "mi" ? Math.round((metres / METRES_PER_MILE) * 10) / 10 : metres / 1000;
+  return Number.isInteger(value) ? String(value) : decimal(value);
+}
+
 /** «5.5 km», «0.5 km»; with miles «3.4 mi», «0.5 mi», to a tenth (TASK-560
  * A): a run is always in km or mi, even under one. */
 export function runDistanceText(metres: number, units: Units = appUnits()): string {
-  const value =
-    units === "mi" ? Math.round((metres / METRES_PER_MILE) * 10) / 10 : metres / 1000;
-  return `${Number.isInteger(value) ? String(value) : decimal(value)} ${units}`;
+  return `${runDistanceValue(metres, units)} ${units}`;
+}
+
+/** The metres of `metres` rounded to the stepper's step: `stepM` with
+ * kilometres, half a mile with miles (TASK-560 A, the user's S3). */
+export function roundRunDistance(metres: number, stepM: number, units: Units): number {
+  if (units === "km") {
+    return Math.round(metres / stepM) * stepM;
+  }
+  const half = METRES_PER_MILE / 2;
+  return Math.round(Math.round(metres / half) * half);
 }
 
 /** How much: «5.5 km», «3.4 mi» with miles (TASK-560 A), «45 min»,

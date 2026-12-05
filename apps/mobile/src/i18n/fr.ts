@@ -4471,6 +4471,9 @@ export const FR: Table = {
   "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
     "MuW enregistre ta sortie et affiche le vent prévu : il ne te dit pas s'il faut sortir. Pars avec ton matériel, ton expérience et ton jugement, et vérifie les conditions avant de partir.",
 
+  // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
+  "Most waves": "Le plus de vagues",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Ta sortie",
   "White: your track.": "Blanc : ta trace.",
@@ -4693,4 +4696,7 @@ export const FR: Table = {
   Tied: "Nul",
   "Where you played": "Où tu as joué",
   // end of TASK-552 part B3
+
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Dernier vol",
 };

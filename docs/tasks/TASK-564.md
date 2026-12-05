@@ -744,17 +744,70 @@ cancello aperto dal Coordinatore (fork 4).
      TASK-455 e una ricetta non ha uno sport; l'app guarda `source`;
   4. chi la riceve lo decide `Reads.drawings_sql()` della parte A (la
      parola `recipes`): nessun controllo nuovo in `messages.py`.
-- **D2 — app**: ferma. Aspetta «562 B2 in `main`» (#2066) e «564 C1 in
-  `main`» (e la C2 per le righe di «Share»), più il turno su `messages/`.
-  File previsti: `messages/PostCard.tsx`, `messages/messagePost.ts` e
-  test; il tasto «Send it to a friend» nel file di C1 che mostra «Your
-  recipe is on MuW.»; la condizione «non una ricetta» da togliere in
-  `feed/PostActions.tsx`; un ramo piccolo in
-  `messages/ConversationScreen.tsx` (`postOpener`: una ricetta apre
-  `UserRecipeSheet` di C1, con un `CommunityRecipe` fatto da `GET
-  /drawings/{id}`), approvato da fork 4 il 2026-12-05 ma solo dopo che la
-  TASK-561 fetta 4 è in `main`. La lista esatta va a fork 4 letta su
-  `main` in quel momento.
+- **D1 unita il 2026-12-05: #2073 = `5bec525f`.** Sul server con lo step
+  44 del Coordinatore (sì dell'utente).
+- **D2 — app = PR #2098** (`feat/TASK-564-d2-recipe-chat-card`, da
+  `origin/main` `61a02eb9`, quello che ha 562 B2, 561 fetta 4 e 564 C1).
+  Tutto dietro `USER_RECIPES_ON` (ancora `false`). Lista approvata da
+  fork 4 il 2026-12-05, 15 file:
+  - `messages/messagePost.ts` (+ test): `postByline` dice «Recipe by
+    {name}» per una ricetta; `postCover(card, apiUrl, token, apiKey?)` dà
+    la sorgente della copertina con le intestazioni delle foto di un post,
+    `null` per ogni altro post;
+  - `messages/PostCard.tsx` (+ test): la copertina al posto della linea
+    disegnata (`testID` `message-post-cover`), nome, autore, tipo;
+  - `messages/MessageMedia.tsx`: una riga, indirizzo e token arrivano alla
+    scheda;
+  - `messages/MessageRecipe.tsx` (**nuovo**, + test): `opensRecipe(card)`
+    (`USER_RECIPES_ON` e `source === "recipe"`), `recipeOfDrawing(drawing)`
+    (un `CommunityRecipe` dalla risposta di `GET /drawings/{id}`) e il
+    componente che legge il post e apre `UserRecipeSheet` della C1; un
+    post sparito dice «This post is no longer available.»;
+  - `messages/ConversationScreen.tsx`: il ramo piccolo in `postOpener`
+    (una ricetta apre `MessageRecipe`, ogni altro post la mappa);
+  - `nutrition/userRecipes/MyRecipePublish.tsx` (+ test): «Send it to a
+    friend» sotto «Your recipe is on MuW.» (`testID` `publish-send`), solo
+    per chi può scrivere messaggi; apre `messages/SendToFriend.tsx` (usato,
+    non toccato) col post appena pubblicato;
+  - `nutrition/userRecipes/userRecipesOff.test.tsx`: `MessageRecipe.tsx`
+    entra nell'elenco dei file che raggiungono la cartella (chiede prima
+    l'interruttore);
+  - `i18n/{it,fr,de,es}.ts`: un blocco «TASK-564 part D» col solo «Send it
+    to a friend», accanto al blocco della C1.
+- **Il lettore dei post di ricetta = PR #2097**
+  (`fix/TASK-564-recipe-post-reader`, da `origin/main` `8721b3b7`; PR a
+  parte per decisione di fork 4, così C2 e D2 non dipendono l'una
+  dall'altra). Difetto trovato scrivendo la D2: su `main` `readsActivity`
+  in `m/api/drawings.ts` lasciava passare `activity: null` solo per foto,
+  piano, routine e sonno, quindi `isDrawing` e `isDrawingDetail`
+  rifiutavano un post di ricetta: `GET /drawings/{id}` illeggibile e una
+  pagina del Feed con dentro una ricetta rifiutata **intera**
+  (`isFeedPage` vuole ogni post leggibile). Tre file: `api/drawings.ts`
+  (`|| body.source === RECIPE_SOURCE`), `api/drawings.test.ts`,
+  `api/feed.test.ts`. Nessun effetto oggi: l'app non dice `recipes`. La
+  #2098 resta in bozza, con un test rosso, finché la #2097 non è in
+  `main` e unita nel ramo.
+- **Decisioni della D2** (dell'agente su delega dell'utente):
+  1. il tocco sulla scheda in chat apre la **scheda intera** della
+     ricetta (`UserRecipeSheet` della C1), non la mappa: una ricetta non
+     ha un disegno. Scartato aprire la pagina del post del Feed (è della
+     C2, non ancora in `main`);
+  2. la scheda si legge con `GET /drawings/{id}` al momento del tocco,
+     coi permessi di chi legge: niente copia della ricetta nel messaggio;
+  3. la copertina usa la miniatura delle foto dei post
+     (`drawingThumbSource`, TASK-503), stesso lato della linea disegnata;
+  4. il tasto dopo la pubblicazione c'è solo per chi può scrivere messaggi
+     (accesso fatto e messaggi disponibili), come «Send to a friend»
+     altrove.
+- **Fuori dalla D2** (fork 4, 2026-12-05): «Share» sotto un post di
+  ricetta nel Feed lo fa la **C2** — su una ricetta offre soltanto «Send
+  to a friend» (scelta n. 4 dell'utente), niente terza PR; le foto del
+  simulatore della scheda in chat e del tasto vanno nella **parte E**,
+  prima dell'accensione, con una prova con una ricetta vera nel Feed e in
+  chat.
+- In locale (D2): test dei file toccati verdi tranne quello che aspetta
+  la #2097, `tsc`, Prettier ed eslint puliti; `a11y/radioChecked` e
+  `tabs/TabSwipeOwners` verdi.
 
 ### E — Accensione
 

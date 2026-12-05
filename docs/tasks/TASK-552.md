@@ -402,27 +402,33 @@ di ogni sport senza percorso (`FreeRunScreen`), con una scheda sopra durante
 e la sua fine al posto dei numeri della corsa; quello che va al server
 segue la corsa come l'attrezzatura (`gear/gearOut.ts`).
 
-- [ ] Prima del fischio, sopra la registrazione appena partita: formato (a
+- [x] Prima del fischio, sopra la registrazione appena partita: formato (a
       11 o a 7, solo calcio), la tua squadra e l'avversario (i nomi usati
       ritornano come scelte), il ruolo dello sport; tutto si può saltare.
       Niente in `ChooseScreen`.
-- [ ] Durante: «1st half» / «Half-time» / «2nd half» e i quattro tasti
+- [x] Durante: «1st half» / «Half-time» / «2nd half» e i quattro tasti
       grandi (gol, assist, giallo, rosso), ognuno col minuto («Goal 23'»),
       l'ultimo tocco si toglie; lo stato resta sul telefono se l'app si
       chiude a metà.
-- [ ] A fine partita, al posto dei numeri della corsa: risultato noi–loro,
+- [x] A fine partita, al posto dei numeri della corsa: risultato noi–loro,
       i contatori + / − dei quattro, km, tempo e calorie; i limiti sono
       quelli dell'API (gol più assist non oltre i gol della squadra, al più
       2 gialli e 1 rosso).
-- [ ] «Save»: la corsa come sempre; la partita aspetta in un file finché
+- [x] «Save»: la corsa come sempre; la partita aspetta in un file finché
       l'API ha la corsa, poi `PUT /me/matches/{key}`; «Discard» la toglie,
       un rifiuto dell'API la lascia cadere, 30 giorni al più.
-- [ ] Test deterministici dei file puri (tempi, minuto, contatori, corpo
+- [x] Test deterministici dei file puri (tempi, minuto, contatori, corpo
       della richiesta, nomi ricordati, coda) e delle schede.
-- [ ] Testi inglesi della tabella dell'allegato A con le traduzioni
+- [x] Testi inglesi della tabella dell'allegato A con le traduzioni
       italiane; tedesco, spagnolo e francese col sì dell'utente.
-- [ ] Gli sport restano «Soon»: nessun cambiamento visibile in una build
+- [x] Gli sport restano «Soon»: nessun cambiamento visibile in una build
       dello store.
+
+**Esito della B3** (2026-12-05): PR #1958, unita in main 2a625bd5 il
+2026-12-05. La partita in corso sta in `match/matchStore.ts`, quella da
+mandare in `match/matchOut.ts`; il cambio account le dimentica. Testi
+tedeschi, spagnoli e francesi approvati dall'utente il 2026-12-04. Va in un
+OTA solo dopo il passo 40 del server (0102, fatto il 2026-12-05 04:06Z).
 
 ### Criteri della B4 (deciso dall'agente su delega dell'utente)
 
@@ -433,31 +439,41 @@ la B4 si divide in due PR.
 
 **B4a — server e contratto** (nessuna migrazione):
 
-- [ ] `GET /me/matches?sport=&from=&to=`: le partite del proprietario in
+- [x] `GET /me/matches?sport=&from=&to=`: le partite del proprietario in
       quei giorni, la più recente prima (data, km, tempo, squadre,
       risultato, i propri gol e assist), con i totali (partite, vittorie,
       pareggi, sconfitte, gol, assist, km) e i record (più gol in una
       partita, più km); la stagione la sceglie l'app.
-- [ ] Contratto: i tipi in `match.ts`, `fixtures/match-list.json`, test;
+- [x] Contratto: i tipi in `match.ts`, `fixtures/match-list.json`, test;
       test dell'API col database (vuoto, un altro proprietario, un altro
       sport, fuori dai giorni).
+
+**Esito della B4a** (2026-12-05): PR #1961, unita 446292be; sul server
+col passo 41 (serve il sì dell'utente).
 
 **B4b — l'app**, spenta (`MATCHES_ON` falso) fino all'accensione di B, C,
 D e H insieme:
 
-- [ ] «Oggi»: «Record your match», l'ultima partita (risultato, squadre,
+- [x] «Oggi»: «Record your match», l'ultima partita (risultato, squadre,
       gol, km), la settimana.
-- [ ] «Matches»: i totali della stagione (partite giocate, vittorie, gol
+- [x] «Matches»: i totali della stagione (partite giocate, vittorie, gol
       segnati, km), i record, l'elenco; una partita apre la sua attività.
       **La stagione di calcio e calcetto va da agosto a luglio**
       («2026/27», come i campionati): risposta dell'utente del 2026-12-04,
       scartato l'anno solare. L'app chiede al server dal 1° agosto al 31
       luglio.
-- [ ] La modalità nel guscio dell'app (`trainingMode.ts`, `App.tsx`) come
+- [x] La modalità nel guscio dell'app (`trainingMode.ts`, `App.tsx`) come
       quella delle uscite; icone delle tab: il segno dello sport e il
       calendario che c'è.
-- [ ] Testi dell'allegato A; tedesco, spagnolo e francese col sì
+- [x] Testi dell'allegato A; tedesco, spagnolo e francese col sì
       dell'utente. Test deterministici di stagione, totali, pagine e guscio.
+
+**Esito della B4b** (2026-12-05): PR #2002, armata dal Coordinatore a
+9e2f07bb. Usa solo testi dell'allegato A già approvati: l'elenco delle
+partite non ha un titolo suo e una stagione vuota mostra i totali a zero.
+Tedesco, spagnolo e francese delle 5 chiavi approvati dall'utente il
+2026-12-05 («Approvo»). Calcio e calcetto non sono ancora sceglibili in
+«Settings» (`canChoose`): la modalità si vede solo all'accensione.
 
 ## Criteri di accettazione
 

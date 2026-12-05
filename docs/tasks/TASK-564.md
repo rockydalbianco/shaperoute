@@ -1,9 +1,10 @@
 # TASK-564 — Le ricette degli utenti: scriverle, pubblicarle nel Feed, mandarle agli amici
 
-**Stato**: Parte 0 chiusa il 2026-12-05 (sette scelte dell'utente, nessun
-codice) · lista dei file approvata dal Coordinatore (fork 4) lo stesso
-giorno, con le note sotto; il codice parte in una sessione nuova, sulla
-parola dell'utente
+**Stato**: Parte 0 chiusa il 2026-12-05 (sette scelte dell'utente) · lista
+dei file approvata dal Coordinatore (fork 4) lo stesso giorno · codice
+partito il 2026-12-05 sulla parola dell'utente · **parte A (server): PR
+#2041**, da mergiare e da portare sul server con un passo (Coordinatore,
+col sì dell'utente) · parte B in un'altra sessione
 **Fase**: 5 · **Filone**: Allenamento/Alimentazione
 **Branch**: parte 0 `docs/TASK-564-part-0` (senza PR: la raccoglie il
 Coordinatore nel lotto docs); poi una PR per parte, da `origin/main`
@@ -258,6 +259,26 @@ Coordinatore (fork 4) il 2026-12-05**, con queste note:
   `community-recipes.json`
 - Va sul server con un passo, col sì dell'utente (Coordinatore). Documenti
   (ramo docs): `API.md` «Recipe posts», `DATABASE.md`, la voce ADR.
+
+**Parte A, com'è andata (2026-12-05, PR #2041, ADR-0442).** Fatto
+quello che la lista dice, più i file che una parola nuova in
+`X-MuW-Reads` e un campo nuovo del post chiedono sempre (come la 466 EA):
+`fixtures/reads.json` (solo `kinds`), `"recipe": null` in otto esempi di
+disegni e Feed, due righe in `tests/test_drawings.py` e una in
+`tests/test_feed.py`, e il test nuovo `shared-types/test/recipePosts.test.ts`.
+**File fuori lista, ok del Coordinatore (fork 4) il 2026-12-05**:
+`packages/shared-types/fixtures/reads.json`,
+`fixtures/{drawing-details-imported,drawing-details-photos,drawing-flight,drawing-ski,drawing-sleep,feed-imported,feed-photos,feed-sleep}.json`,
+`services/api/tests/test_drawings.py`, `services/api/tests/test_feed.py`,
+`packages/shared-types/test/recipePosts.test.ts`; in
+`shared-types/src/index.ts`, oltre all'export, `recipe?` e `RECIPE_SOURCE`.
+Deciso leggendo il codice (ADR-0442): l'autore può rimandare la ricetta
+cambiata; le regole sono `GET`/`PUT /me/recipe-rules` con una data; l'elenco
+è `GET /recipes?language=&group=&limit=&cursor=`. **Per le parti dopo**:
+C1 aggiunge `recipes` a `this_app` di `reads.json` (e toglie `recipes` da
+`TODAY_APP` in `test_photo_posts.py`); D aggiunge la ricetta a
+`messages.SENDABLE_SQL`; prima di E va guardata l'email delle
+segnalazioni, che non mostra il testo della ricetta.
 
 ### B — App: scrivere la ricetta (solo telefono, spenta)
 

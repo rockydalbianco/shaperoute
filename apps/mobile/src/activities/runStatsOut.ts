@@ -19,6 +19,9 @@ import { activeKcal } from "../body/energy";
 import { metresBetween } from "../map/coordinates";
 import type { Track } from "../navigation/trackRecorder";
 import { findProfile } from "../sports";
+import { surfSession, WAVE_SPEED_HOLD_MS } from "../water/surfWaves";
+import { MAX_WATER_MPS, topSpeedMps as waterTopSpeedMps } from "../water/topSpeed";
+import { countsWaves, isWaterSport } from "../water/waterSport";
 import { snowParts } from "./snowDay";
 import { trackEffort } from "./trackEffort";
 
@@ -62,7 +65,17 @@ export function runStatsRequest(
     ? flightFiguresOf(request, counted.metres)
     : {};
   const flown = Object.keys(flight).length > 0;
-  if (elevation === null && kcal === null && parts.length === 0 && !flown) {
+  // An outing's top speed on the water and a surf session's waves (TASK-533
+  // part C1): what its «Today» shows.
+  const water = isWaterSport(counted.activity ?? undefined)
+    ? waterFiguresOf(
+        request,
+        counted.metres,
+        countsWaves(counted.activity ?? undefined),
+      )
+    : {};
+  const wet = Object.keys(water).length > 0;
+  if (elevation === null && kcal === null && parts.length === 0 && !flown && !wet) {
     return null;
   }
   return {
@@ -72,6 +85,38 @@ export function runStatsRequest(
     ...(parts.length > 0 ? { ski_parts: parts } : {}),
     ...flight,
     ...(raced === null ? {} : { flight_parts: raced.map(sentPart) }),
+    ...water,
+  };
+}
+
+/** The most waves and the longest wave a session sends, as the API takes
+ * them (run_stats.py, TASK-533 part C1). */
+export const MAX_WAVES = 1_000;
+export const MAX_WAVE_M = 5_000;
+
+/**
+ * An outing's figures on the water, read from the fixes sent as at the end
+ * of the outing (water/waterNumbers): the top speed held ten seconds, three
+ * on a surfboard (to the hundredth of a metre a second); a surf session its
+ * waves and its longest wave (to the tenth of a metre). Each left out when
+ * the fixes do not give it.
+ */
+export function waterFiguresOf(
+  request: ActivityRequest,
+  metres: number,
+  surf: boolean,
+): Pick<RunStatsRequest, "top_speed_mps" | "waves" | "longest_wave_m"> {
+  const track = trackOf(request, metres);
+  const top = waterTopSpeedMps(track, surf ? WAVE_SPEED_HOLD_MS : undefined);
+  const session = surf ? surfSession(track) : null;
+  return {
+    ...(top === null || top <= 0
+      ? {}
+      : { top_speed_mps: Math.round(Math.min(MAX_WATER_MPS, top) * 100) / 100 }),
+    ...(session === null ? {} : { waves: Math.min(MAX_WAVES, session.waves.length) }),
+    ...(session === null || session.longestM === null
+      ? {}
+      : { longest_wave_m: tenth(Math.min(MAX_WAVE_M, session.longestM)) }),
   };
 }
 
@@ -196,13 +241,17 @@ export async function sendRunStats(
     request.ski_parts !== undefined ||
     request.max_alt_m !== undefined ||
     request.top_speed_mps !== undefined ||
-    request.flight_parts !== undefined;
+    request.flight_parts !== undefined ||
+    request.waves !== undefined ||
+    request.longest_wave_m !== undefined;
   if (outcome.kind === "api_error" && outcome.code === "invalid_request" && newer) {
     const {
       ski_parts: _parts,
       max_alt_m: _highest,
       top_speed_mps: _top,
       flight_parts: _raced,
+      waves: _waves,
+      longest_wave_m: _longest,
       ...without
     } = request;
     return save(baseUrl, token, key, without, options);

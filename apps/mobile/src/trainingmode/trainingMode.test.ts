@@ -12,6 +12,7 @@ import {
   shellPagesOf,
   TRAINING_PAGES,
   trainingPagesOf,
+  WATER_PAGES,
   YOGA_PAGES,
 } from "./trainingMode";
 
@@ -194,6 +195,54 @@ describe("the «Outings» mode (TASK-526 part A)", () => {
     expect(pageAfterModeChange("outings", "outings", "app")).toBe("choose");
     expect(pageAfterModeChange("explore", "outings", "app")).toBeNull();
     expect(pageAfterModeChange("outings", "outings", "training")).toBe("choose");
+  });
+});
+
+describe("the four on the water (TASK-533 part C)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    outings: { choose: "Today out", outings: "Outings" },
+  };
+  const WATER = ["sail", "windsurf", "kitesurf", "surf"] as const;
+
+  it("are in the «Outings» mode, with a mode of their own for the app", () => {
+    for (const sport of WATER) {
+      expect(isOutingsMode(sport)).toBe(true);
+      expect(modeOf(sport)).toBe("water");
+      expect(barPagesOf(sport)).toBe(WATER_PAGES);
+    }
+    expect(modeOf("paddle")).toBe("app");
+    expect(modeOf("swim")).toBe("app");
+  });
+
+  it("off with the «Outings» mode, they stay in the app", () => {
+    for (const sport of WATER) {
+      expect(modeOf(sport, false)).toBe("app");
+      expect(shellPagesOf(sport, app, own, false)).toBe(app);
+    }
+  });
+
+  it("have Feed, Today, Explore, Profile until «Spots» (the user, 2026-12-04)", () => {
+    expect(WATER_PAGES).toEqual(["feed", "choose", "explore", "profile"]);
+    expect(pagesOfMode("water")).toBe(WATER_PAGES);
+    // «Today» is the «Outings» mode's; no «Outings» page.
+    expect(shellPagesOf("windsurf", app, own, true)).toEqual([
+      "Feed",
+      "Today out",
+      "Explore",
+      "Profile",
+    ]);
+    const { outings: _, ...withoutOutings } = own;
+    expect(shellPagesOf("windsurf", app, withoutOutings, true)).toBe(app);
+  });
+
+  it("open «Today» from mountaineering's «Outings», a page their bar has not", () => {
+    expect(pageAfterModeChange("outings", "outings", "water")).toBe("choose");
+    expect(pageAfterModeChange("explore", "water", "outings")).toBe("choose");
+    expect(pageAfterModeChange("explore", "water", "app")).toBeNull();
+    expect(pageAfterModeChange("choose", "app", "water")).toBeNull();
   });
 });
 

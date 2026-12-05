@@ -1,11 +1,7 @@
 # TASK-531 — Yoga, corsi e nuove posizioni
 
-**Stato**: In corso · parte 0 e parte A in `main` (2026-12-03); parte B
-avviata il 2026-12-03, in quattro PR (B1 server #1881 e B2 contratto e
-registro #1885 in `main`; B3 e B4 in una sessione nuova, al turno del
-Coordinatore su `App.tsx`); B in `main` (#1914, OTA 33); parte C in
-`main` il 2026-12-04 (C1 #1931, C2 #1942); parte D avviata il 2026-12-04
-(lista approvata, sequenza e testi col sì dell'utente)
+**Stato**: Done (2026-12-05) · parti 0, A, B, C, D in `main` (D #1966,
+`f1b3b1de`); restano l'OTA e la prova sul telefono, passi in «Esito»
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: parte 0 `docs/TASK-531-part-0`; poi una PR per parte
 **ADR**: ADR-0426 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -672,5 +668,24 @@ tappe, nelle cinque lingue. Nient'altro: «Breathe in», «Breathe out» e
   Pratica, Oggi e dalla home dello Stretching (C2 #1942, `81bded15`).
   «Sun salutation» resta «Soon» fino alla parte D. Resta: OTA e vederli su
   un telefono vero.
+- **Parte B** (2026-12-03): lo yoga come sport con la sua modalità (B1
+  server #1881, B2 contratto e registro #1885, B #1914), uscita con l'OTA 33.
+- **Parte D** (2026-12-05): il Saluto al sole, sette giorni in tre tappe,
+  come sequenza senza «Preparati» fra le posizioni; lato dell'affondo
+  detto e figura specchiata nel secondo mezzo; «Inspira/Espira» col
+  cerchio del respiro attorno al timer, «Pausa» piena dell'accento (#1966,
+  `f1b3b1de`; foto `out/yoga-corsi/shots/d2-*.png`, sì dell'utente).
+  Tutti i nove corsi sono aperti.
 
-*(il resto a fine task)*
+**Esito del task**: fatto. Yoga come sport, 37 posizioni col nome
+sanscrito, nove corsi giorno per giorno col progresso, il Saluto al sole
+in sequenza. Restano, fuori dal codice:
+
+1. l'OTA (la pubblica il Coordinatore, col sì dell'utente);
+2. la prova dell'utente sul telefono: Yoga → Pratica → Corsi → «Sun
+   salutation», giorno 1 avviato; al giorno 3 (dopo i giorni 1 e 2) la
+   pagina mostra sei posizioni e «10 min»; nella sessione niente
+   «Preparati» fra una posizione e l'altra, il cerchio cresce su
+   «Inspira» e cala su «Espira», l'affondo dice «Lato destro» e poi
+   «Lato sinistro» con la figura girata; a fine sessione il giorno è
+   segnato fatto.

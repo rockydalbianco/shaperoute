@@ -54,6 +54,6 @@ test("the sports indoors are the sports of a match", () => {
 test("an app reads a match indoors with `indoor`, after `pool`", () => {
   assert.ok(reads.kinds.includes(INDOOR_READ));
   assert.equal(reads.kinds.indexOf(INDOOR_READ), reads.kinds.indexOf("pool") + 1);
-  // The app says it only once it shows one (part B6b).
-  assert.ok(!reads.this_app.split(",").includes(INDOOR_READ));
+  // The app says it since it shows one (part B6b-2).
+  assert.ok(reads.this_app.split(",").includes(INDOOR_READ));
 });

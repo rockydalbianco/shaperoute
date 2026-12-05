@@ -20,6 +20,7 @@ import { WebView } from "react-native-webview";
 import { type Box, flyingSitesIn } from "../api/flyingSites";
 import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
+import { withMapLibre } from "../map/mapPage";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -138,7 +139,10 @@ export function TakeoffsPage({
   const { height } = useWindowDimensions();
   const language = useLanguage();
   const { apiUrl } = useFollowsDoor();
-  const page = useMemo(() => buildTakeoffsMapPage(color, language, null), [language]);
+  const page = useMemo(
+    () => withMapLibre(buildTakeoffsMapPage(color, language, null)),
+    [language],
+  );
   const view = useRef<WebView>(null);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);

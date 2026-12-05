@@ -34,7 +34,7 @@ import { fromLngLat, type LngLat } from "./coordinates";
 import { useMapCover } from "./mapCover";
 import { type MapKind, useMapKind } from "./mapKind";
 import { grownPieces, type Pieces } from "./grownPieces";
-import { buildMapPage, isExternalUrl } from "./mapPage";
+import { buildMapPage, isExternalUrl, withMapLibre } from "./mapPage";
 import {
   type CanvasMode,
   clearCanvas,
@@ -290,7 +290,7 @@ export function MapView({
   // The names on the map in the app's language: a new language loads the
   // page again, as «Retry» does, and the map is told everything again.
   const language = useLanguage();
-  const page = useMemo(() => buildMapPage(language), [language]);
+  const page = useMemo(() => withMapLibre(buildMapPage(language)), [language]);
   // A run behind another app has no page (TASK-304, ADR-0264): iOS keeps
   // MuW and its GPS more readily when it asks less. Back in front the page
   // loads again and is told everything again, as after «Retry».

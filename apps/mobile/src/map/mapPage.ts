@@ -21,23 +21,47 @@ import { BEND_SHARE, CORNER_SHARE } from "../mapdraw/tools";
 import { MIN_TURN_DEG } from "../mapdraw/turn";
 import { toLngLat } from "./coordinates";
 import { kindLayers, PITCH_3D, TERRAIN_SPEC, withKinds } from "./mapKindStyle";
+import { MAPLIBRE_CSS, MAPLIBRE_JS } from "./mapLibreSource";
 import { darkMapStyle, LABEL_FONT } from "./mapStyle";
 
 /**
- * The map page shown in the WebView (ADR-0029): MapLibre GL JS from a CDN,
- * pinned with SRI hashes, and the app's own dark style over OpenFreeMap's
- * tiles (ADR-0046). No key is needed.
+ * The map page shown in the WebView (ADR-0029): MapLibre GL JS and the app's
+ * own dark style over OpenFreeMap's tiles (ADR-0046). No key is needed.
+ *
+ * The library travels with the app (TASK-557 part F, ADR-0439): its script
+ * and style go inline in every map page (`withMapLibre`), from
+ * `mapLibreSource.ts`, which
+ * `scripts/copy-maplibre.mjs` writes from the files of this version and
+ * refuses unless they match these hashes (the SRI the pages used when they
+ * loaded it from unpkg). Nothing of it comes from the network.
  *
  * 5.x is the last release shipped as a single script; 6.x is ES modules only,
  * with a separate worker file.
  */
 export const MAPLIBRE_VERSION = "5.24.0";
-export const MAPLIBRE_JS_URL = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.js`;
 export const MAPLIBRE_JS_SRI =
   "sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp";
-export const MAPLIBRE_CSS_URL = `https://unpkg.com/maplibre-gl@${MAPLIBRE_VERSION}/dist/maplibre-gl.css`;
 export const MAPLIBRE_CSS_SRI =
   "sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK";
+
+/**
+ * Where a map page wants MapLibre GL JS's style and script. The pages are
+ * built with these two marks, small to test and to read; `withMapLibre`
+ * puts the library in their place when the page goes to its WebView.
+ */
+export const MAPLIBRE_STYLE_SLOT = "<!--maplibre-gl.css-->";
+export const MAPLIBRE_SCRIPT_SLOT = "<!--maplibre-gl.js-->";
+
+/** `page` with MapLibre GL JS inline where its marks are: the style in a
+ * `<style>`, the script in a `<script>` that defines `maplibregl` for the
+ * scripts after it. A megabyte: made when a page goes to its WebView, once
+ * per page, not when this file loads. */
+export function withMapLibre(page: string): string {
+  // Replacers, not strings: a `$` in the library is the library's.
+  return page
+    .replace(MAPLIBRE_STYLE_SLOT, () => `<style>${MAPLIBRE_CSS}</style>`)
+    .replace(MAPLIBRE_SCRIPT_SLOT, () => `<script>${MAPLIBRE_JS}</script>`);
+}
 
 /**
  * The style, written into the page: nothing to fetch, colours from the
@@ -352,7 +376,7 @@ export function buildMapPage(language: Language = appLanguage()): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${MAPLIBRE_CSS_URL}" integrity="${MAPLIBRE_CSS_SRI}" crossorigin="anonymous">
+${MAPLIBRE_STYLE_SLOT}
 <style>
   html, body, #map { margin: 0; width: 100%; height: 100%; background: ${MAP_BACKGROUND}; }
   .maplibregl-ctrl.maplibregl-ctrl-attrib {
@@ -400,11 +424,11 @@ export function buildMapPage(language: Language = appLanguage()): string {
     post({ type: "error", message: text });
   }
 </script>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"
-  onerror="fail('MapLibre GL JS did not load')"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>
   (function () {
     if (!window.maplibregl) {
+      fail("MapLibre GL JS did not load");
       return;
     }
     var styleLoaded = false;

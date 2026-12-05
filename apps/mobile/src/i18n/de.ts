@@ -1867,8 +1867,8 @@ export const DE: Table = {
   "Thanks for telling us. We will look at it.":
     "Danke für den Hinweis. Wir sehen es uns an.",
   "Block {user}?": "{user} blockieren?",
-  "You will not see each other's drawings, comments, messages or profile, any follow between you ends and your conversation is deleted. They are not told.":
-    "Ihr seht gegenseitig keine Zeichnungen, Kommentare, Nachrichten oder Profile mehr, jedes Folgen zwischen euch endet und eure Unterhaltung wird gelöscht. Die Person erfährt es nicht.",
+  "You will not see each other's drawings, comments, messages or profile, any follow between you ends, the tags between you are removed and your conversation is deleted. They are not told.":
+    "Ihr seht gegenseitig keine Zeichnungen, Kommentare, Nachrichten oder Profile mehr, jedes Folgen zwischen euch endet, die Markierungen zwischen euch werden entfernt und eure Unterhaltung wird gelöscht. Die Person erfährt es nicht.",
   Block: "Blockieren",
   "Sending…": "Wird gesendet…",
   "This is not available any more.": "Das ist nicht mehr verfügbar.",
@@ -4391,6 +4391,12 @@ export const DE: Table = {
   "Remove from saved": "Aus den gespeicherten entfernen",
   "This recipe is no longer on MuW. This is the copy saved on your phone.":
     "Dieses Rezept ist nicht mehr auf MuW. Das ist die Kopie, die auf deinem Telefon gespeichert ist.",
+  // src/feed, src/social (TASK-564 part C2: the recipe in the Feed, in the «+» and on the profile; approved by the user on 2026-12-05)
+  Recipe: "Rezept",
+  "Share a recipe of yours, with photo and steps":
+    "Teile ein eigenes Rezept, mit Foto und Schritten",
+  "Choose a recipe": "Rezept auswählen",
+  // end of TASK-564 part C2
   // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
   "Send it to a friend": "An einen Freund senden",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
@@ -4669,6 +4675,10 @@ export const DE: Table = {
   Spots: "Spots",
   "Search spots": "Spots suchen",
   "Your outings here: {count}": "Deine Touren hier: {count}",
+
+  // src/water/SurfaceWindCard.tsx (TASK-533 part D2, Allegato A approved 2026-12-02)
+  "Gusts {speed}": "Böen {speed}",
+  "Wind not available": "Wind nicht verfügbar",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Deine Tour",

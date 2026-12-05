@@ -39,6 +39,8 @@ import {
 /** A card's name, as it heads the card. */
 export function cardName(card: WaterCard, sport: WaterSport, year: number): string {
   switch (card) {
+    case "wind":
+      return t("Wind");
     case "season":
       return t("Season {years}", { years: String(year) });
     case "last":

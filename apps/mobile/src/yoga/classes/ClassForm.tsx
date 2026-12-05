@@ -17,6 +17,7 @@ import { Modal, ScrollView, StyleSheet, Text, TextInput, View } from "react-nati
 
 import { firstStart, movedTime, onDay, withOffset } from "../../groupRuns/dayTime";
 import { DayCalendar } from "../../groupRuns/DayCalendar";
+import { newClientKey } from "../../groups/groupChatApi";
 import { t } from "../../i18n";
 import { appLanguage } from "../../i18n/language";
 import { languageOption } from "../../i18n/languages";
@@ -101,6 +102,10 @@ export function ClassForm({
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The key of a new class (TASK-569 part E, ADR-0445): made when the form
+  // opens and sent with every «Publish», so a try after an answer lost on
+  // the way gets the class already kept instead of a second one.
+  const [clientKey] = useState(() => newClientKey());
 
   const typedLink = link.trim();
   const ready =
@@ -131,7 +136,7 @@ export function ClassForm({
         ? await createYogaClass(
             apiUrl,
             token,
-            { ...body, link: typedLink },
+            { ...body, link: typedLink, client_key: clientKey },
             { fetchFn },
           )
         : await changeYogaClass(apiUrl, token, lesson.id, body, { fetchFn });

@@ -58,14 +58,21 @@ test("waves are a choice only on a surfboard", () => {
 test("a card moves up and down, and stays at an end", () => {
   const layout = defaultWaterLayout("windsurfing");
   const up = moveCard(layout, "bests", -1);
-  expect(shownCards(up)).toEqual(["season", "last", "months", "bests", "perOuting"]);
-  expect(moveCard(layout, "season", -1)).toBe(layout);
+  expect(shownCards(up)).toEqual([
+    "wind",
+    "season",
+    "last",
+    "months",
+    "bests",
+    "perOuting",
+  ]);
+  expect(moveCard(layout, "wind", -1)).toBe(layout);
   expect(moveCard(layout, "bests", 1)).toBe(layout);
 });
 
 test("a hidden card is left out, in the order kept", () => {
   const layout = showCard(defaultWaterLayout("surfing"), "months", false);
-  expect(shownCards(layout)).toEqual(["season", "last", "perOuting", "bests"]);
+  expect(shownCards(layout)).toEqual(["wind", "season", "last", "perOuting", "bests"]);
   expect(shownCards(showCard(layout, "months", true))).toEqual([...WATER_CARDS]);
 });
 
@@ -96,11 +103,32 @@ test("a kept layout is tidied: unknown cards out, later ones in, bad tiles back"
   expect(tidy.cards).toEqual([
     { card: "bests", shown: false },
     { card: "season", shown: true },
+    { card: "wind", shown: true },
     { card: "last", shown: true },
     { card: "months", shown: true },
     { card: "perOuting", shown: true },
   ]);
   expect(tidy.tiles).toEqual(["topSpeed", "time", "distance", "avgSpeed"]);
+});
+
+test("a layout kept before the wind card gets it at the end, shown (part D2)", () => {
+  const before = tidyWaterLayout({
+    sport: "kitesurfing",
+    cards: ["season", "last", "months", "perOuting", "bests"].map((card) => ({
+      card,
+      shown: true,
+    })) as WaterLayout["cards"],
+    tiles: ["topSpeed", "distance", "time", "avgSpeed"],
+  });
+  expect(shownCards(before)).toEqual([
+    "season",
+    "last",
+    "months",
+    "perOuting",
+    "bests",
+    "wind",
+  ]);
+  expect(shownCards(defaultWaterLayout("kitesurfing"))[0]).toBe("wind");
 });
 
 test("one layout for each sport, kept beside the others", () => {

@@ -1857,8 +1857,8 @@ export const FR: Table = {
   "Thanks for telling us. We will look at it.":
     "Merci de nous l'avoir signalé. Nous allons vérifier.",
   "Block {user}?": "Bloquer {user} ?",
-  "You will not see each other's drawings, comments, messages or profile, any follow between you ends and your conversation is deleted. They are not told.":
-    "Vous ne verrez plus les dessins, commentaires, messages ni le profil l'un de l'autre, tout abonnement entre vous prend fin et votre conversation est supprimée. La personne n'est pas prévenue.",
+  "You will not see each other's drawings, comments, messages or profile, any follow between you ends, the tags between you are removed and your conversation is deleted. They are not told.":
+    "Vous ne verrez plus les dessins, commentaires, messages ni le profil l'un de l'autre, tout abonnement entre vous prend fin, les identifications entre vous sont retirées et votre conversation est supprimée. La personne n'est pas prévenue.",
   Block: "Bloquer",
   "Sending…": "Envoi…",
   "This is not available any more.": "Ce n'est plus disponible.",
@@ -4377,6 +4377,12 @@ export const FR: Table = {
   "Remove from saved": "Retirer des enregistrées",
   "This recipe is no longer on MuW. This is the copy saved on your phone.":
     "Cette recette n'est plus sur MuW. Voici la copie enregistrée sur ton téléphone.",
+  // src/feed, src/social (TASK-564 part C2: the recipe in the Feed, in the «+» and on the profile; approved by the user on 2026-12-05)
+  Recipe: "Recette",
+  "Share a recipe of yours, with photo and steps":
+    "Partage une de tes recettes, avec photo et étapes",
+  "Choose a recipe": "Choisis une recette",
+  // end of TASK-564 part C2
   // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
   "Send it to a friend": "Envoie-la à un ami",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
@@ -4655,6 +4661,10 @@ export const FR: Table = {
   Spots: "Spots",
   "Search spots": "Chercher des spots",
   "Your outings here: {count}": "Tes sorties ici : {count}",
+
+  // src/water/SurfaceWindCard.tsx (TASK-533 part D2, Allegato A approved 2026-12-02)
+  "Gusts {speed}": "Rafales {speed}",
+  "Wind not available": "Vent non disponible",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Ta sortie",

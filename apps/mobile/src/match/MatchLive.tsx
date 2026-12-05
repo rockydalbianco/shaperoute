@@ -24,6 +24,7 @@ import {
   minuteOf,
   newMatch,
   phaseOf,
+  resumeMatch,
   tap,
   undoLast,
   whistle,
@@ -89,8 +90,9 @@ export function useMatchUnderWay(
       kept.sport === sport &&
       belongsToRun(kept, first, last, now())
     ) {
-      // Back from the end with «Keep running»: it goes on.
-      const resumed = { ...kept, endedMs: null };
+      // Back from the end with «Keep running»: it goes on, the half the
+      // end closed with it (part B7).
+      const resumed = resumeMatch(kept);
       saveMatch(resumed);
       return resumed;
     }

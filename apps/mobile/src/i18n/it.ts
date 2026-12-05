@@ -1848,8 +1848,8 @@ export const IT: Table = {
   "Thanks for telling us. We will look at it.":
     "Grazie per avercelo detto. Lo controlleremo.",
   "Block {user}?": "Bloccare {user}?",
-  "You will not see each other's drawings, comments, messages or profile, any follow between you ends and your conversation is deleted. They are not told.":
-    "Non vedrete più i disegni, i commenti, i messaggi e il profilo l'uno dell'altro, ogni follow fra voi finisce e la vostra conversazione viene cancellata. Non riceverà alcun avviso.",
+  "You will not see each other's drawings, comments, messages or profile, any follow between you ends, the tags between you are removed and your conversation is deleted. They are not told.":
+    "Non vedrete più i disegni, i commenti, i messaggi e il profilo l'uno dell'altro, ogni follow fra voi finisce, i tag fra voi vengono tolti e la vostra conversazione viene cancellata. Non riceverà alcun avviso.",
   Block: "Blocca",
   "Sending…": "Invio…",
   "This is not available any more.": "Non è più disponibile.",
@@ -4354,6 +4354,12 @@ export const IT: Table = {
   "Remove from saved": "Togli dalle salvate",
   "This recipe is no longer on MuW. This is the copy saved on your phone.":
     "Questa ricetta non è più su MuW. Questa è la copia salvata sul tuo telefono.",
+  // src/feed, src/social (TASK-564 part C2: the recipe in the Feed, in the «+» and on the profile; approved by the user on 2026-12-05)
+  Recipe: "Ricetta",
+  "Share a recipe of yours, with photo and steps":
+    "Condividi una tua ricetta, con foto e passi",
+  "Choose a recipe": "Scegli una ricetta",
+  // end of TASK-564 part C2
   // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
   "Send it to a friend": "Mandala a un amico",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
@@ -4630,6 +4636,10 @@ export const IT: Table = {
   Spots: "Spot",
   "Search spots": "Cerca spot",
   "Your outings here: {count}": "Le tue uscite qui: {count}",
+
+  // src/water/SurfaceWindCard.tsx (TASK-533 part D2, Allegato A approved 2026-12-02)
+  "Gusts {speed}": "Raffiche {speed}",
+  "Wind not available": "Vento non disponibile",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "La tua uscita",

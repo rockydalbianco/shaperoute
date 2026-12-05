@@ -7,6 +7,8 @@ name: CI
 # dell'AI (job "ai"), senza nessun modello vero.
 # La cache di pip ha per chiave il pyproject.toml del route-engine: finché
 # le dipendenze non cambiano, OSMnx e il resto non si riscaricano a ogni run.
+# Ogni pip install usa constraints.txt (TASK-577, ADR-0451): le versioni
+# esatte del server, anche nella chiave della cache.
 # Ogni job ha un tempo massimo, almeno il doppio del suo tempo normale
 # (TASK-248): senza, un test che non termina tiene il job sei ore. Dove si è
 # fermato lo dice `faulthandler_timeout` nei pyproject.toml.
@@ -103,14 +105,16 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: services/route-engine/pyproject.toml
+          cache-dependency-path: |
+            constraints.txt
+            services/route-engine/pyproject.toml
 
       - name: Install
         if: steps.changes.outputs.engine == 'true'
         working-directory: services/route-engine
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -c ../../constraints.txt -e ".[dev]"
 
       - name: Lint
         if: steps.changes.outputs.engine == 'true'
@@ -181,6 +185,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: |
+            constraints.txt
             services/route-engine/pyproject.toml
             services/ai/pyproject.toml
             services/api/pyproject.toml
@@ -190,7 +195,7 @@ jobs:
         working-directory: services/api
         run: |
           python -m pip install --upgrade pip
-          pip install -e ../route-engine -e ../ai -e ".[dev]"
+          pip install -c ../../constraints.txt -e ../route-engine -e ../ai -e ".[dev]"
 
       # Lint e controllo delle parti una volta sola, nella prima.
       - name: Lint
@@ -317,6 +322,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: |
+            constraints.txt
             services/route-engine/pyproject.toml
             services/ai/pyproject.toml
             services/api/pyproject.toml
@@ -326,7 +332,7 @@ jobs:
         working-directory: services/api
         run: |
           python -m pip install --upgrade pip
-          pip install -e ../route-engine -e ../ai -e ".[dev]"
+          pip install -c ../../constraints.txt -e ../route-engine -e ../ai -e ".[dev]"
 
       # Il codice di main in una cartella sua, prima delle copie installate
       # (PYTHONPATH viene prima dei pacchetti editabili).
@@ -373,14 +379,16 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: services/ai/pyproject.toml
+          cache-dependency-path: |
+            constraints.txt
+            services/ai/pyproject.toml
 
       - name: Install
         if: steps.changes.outputs.ai == 'true'
         working-directory: services/ai
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -c ../../constraints.txt -e ".[dev]"
 
       - name: Lint
         if: steps.changes.outputs.ai == 'true'
@@ -511,6 +519,14 @@ jobs:
       - name: Build
         if: steps.changes.outputs.docker == 'true'
         run: docker build -t shaperoute-api:ci .
+
+      # Ogni pacchetto dell'immagine alla versione di constraints.txt
+      # (TASK-577, ADR-0451): pip freeze dell'immagine, riga per riga.
+      - name: Exact versions
+        if: steps.changes.outputs.docker == 'true'
+        run: |
+          docker run --rm shaperoute-api:ci pip freeze | tee "$RUNNER_TEMP/freeze.txt"
+          python3 tools/freeze_check.py constraints.txt "$RUNNER_TEMP/freeze.txt"
 
       - name: Smoke test
         if: steps.changes.outputs.docker == 'true'

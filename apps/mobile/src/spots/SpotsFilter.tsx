@@ -1,5 +1,5 @@
 import type { WaterSpotSport } from "@shaperoute/shared-types";
-import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
   color,
@@ -15,7 +15,9 @@ import { SPOT_SPORTS, sportName } from "./spotText";
  * The four pills over the map of spots (TASK-533 part E, the approved
  * sketch): one sport at a time; a tap on the one that is on turns it off,
  * and the map shows every spot. The pill that is on is filled; the state is
- * also told to screen readers, not by colour alone.
+ * also told to screen readers, not by colour alone. A row that wraps, not
+ * one that scrolls: the four fit, and the swipe between the tabs keeps
+ * every finger (tabs/TabSwipeOwners.test.ts).
  */
 export function SpotsFilter({
   chosen,
@@ -25,12 +27,7 @@ export function SpotsFilter({
   onChoose: (sport: WaterSpotSport | null) => void;
 }) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
-      testID="spots-filter"
-    >
+    <View style={styles.row} testID="spots-filter">
       {SPOT_SPORTS.map((sport) => {
         const on = sport === chosen;
         return (
@@ -46,12 +43,14 @@ export function SpotsFilter({
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: space.sm,
   },
   pill: {

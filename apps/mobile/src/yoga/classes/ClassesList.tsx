@@ -5,9 +5,17 @@ import { StyleSheet, Text, View } from "react-native";
 import { whenLabel } from "../../groupRuns/GroupRunsRow";
 import { t } from "../../i18n";
 import { useFollowsDoor } from "../../social/followsDoor";
-import { color, fontSize, fontWeight, radius, space } from "../../theme/tokens";
+import {
+  color,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../../theme/tokens";
 import { Tap } from "../../ui/Tap";
-import { classProblem, fetchYogaClasses } from "./classesApi";
+import { classProblem, fetchYogaClasses, fetchYogaTeacherMe } from "./classesApi";
+import { ClassForm } from "./ClassForm";
 import { ClassPage, classLine, seatsLine, teacherLine } from "./ClassPage";
 
 type Props = {
@@ -19,7 +27,8 @@ type Props = {
  * «Classes» on «Practice» (TASK-548 part B, ADR-0432): the free live classes
  * of the yoga teachers MuW approved, the nearest first; a touch opens the
  * class's page, with «Book». Signed out there is nothing to ask: the API
- * shows classes only to an account.
+ * shows classes only to an account. A teacher MuW approved has «New class»
+ * on top (part C).
  */
 export function ClassesList({ fetchFn }: Props) {
   const { apiUrl, account } = useFollowsDoor();
@@ -28,13 +37,16 @@ export function ClassesList({ fetchFn }: Props) {
   const [classes, setClasses] = useState<YogaClass[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [open, setOpen] = useState<YogaClass | null>(null);
+  const [teacher, setTeacher] = useState(false);
+  const [writing, setWriting] = useState(false);
 
   useEffect(() => {
     if (apiUrl === null || token === null) {
       return;
     }
     let live = true;
-    void fetchYogaClasses(apiUrl, token, { fetchFn }).then((outcome) => {
+    void (async () => {
+      const outcome = await fetchYogaClasses(apiUrl, token, { fetchFn });
       if (!live) {
         return;
       }
@@ -44,7 +56,12 @@ export function ClassesList({ fetchFn }: Props) {
       } else {
         setProblem(classProblem(outcome));
       }
-    });
+      // Then whether this account may publish: no answer, no «New class».
+      const me = await fetchYogaTeacherMe(apiUrl, token, { fetchFn });
+      if (live) {
+        setTeacher(me.kind === "ok" && me.value.teacher);
+      }
+    })();
     return () => {
       live = false;
     };
@@ -58,6 +75,16 @@ export function ClassesList({ fetchFn }: Props) {
     setOpen((now) => (now?.id === lesson.id ? lesson : now));
   };
 
+  /** A class just published: in the list by its time. */
+  const published = (lesson: YogaClass) => {
+    setWriting(false);
+    setClasses((now) =>
+      [...(now ?? []), lesson].sort((a, b) =>
+        a.starts_at < b.starts_at ? -1 : a.starts_at > b.starts_at ? 1 : 0,
+      ),
+    );
+  };
+
   const shown = token === null ? [] : classes;
   return (
     <View style={styles.list} testID="yoga-classes">
@@ -67,6 +94,16 @@ export function ClassesList({ fetchFn }: Props) {
         </Text>
         <Text style={styles.muted}>{t("Live classes are for adults (18+).")}</Text>
       </View>
+      {teacher && token !== null && (
+        <Tap
+          style={styles.write}
+          onPress={() => setWriting(true)}
+          accessibilityRole="button"
+          testID="yoga-classes-new"
+        >
+          <Text style={styles.writeText}>{t("New class")}</Text>
+        </Tap>
+      )}
       {problem !== null && (
         <Text style={styles.problem} testID="yoga-classes-problem">
           {problem}
@@ -101,6 +138,13 @@ export function ClassesList({ fetchFn }: Props) {
           </Text>
         </Tap>
       ))}
+      {writing && (
+        <ClassForm
+          onSaved={published}
+          onClose={() => setWriting(false)}
+          fetchFn={fetchFn}
+        />
+      )}
       {open !== null && (
         <ClassPage
           key={open.id}
@@ -117,6 +161,18 @@ export function ClassesList({ fetchFn }: Props) {
 const styles = StyleSheet.create({
   list: {
     gap: space.md,
+  },
+  write: {
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
+  },
+  writeText: {
+    color: color.onAccent,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.bold,
   },
   names: {
     gap: space.xs,

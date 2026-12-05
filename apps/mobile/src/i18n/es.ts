@@ -4737,8 +4737,18 @@ export const ES: Table = {
   "Normal@@magnet": "Normal",
   "Roads@@magnet": "Calles",
   // end of TASK-347 part E1
+
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
     "Arrastra la figura o el mapa. Mantén el dedo quieto en una línea o en una esquina y arrastra. Con dos dedos cambias el tamaño y la giras.",
   // end of TASK-347 part E2
+
+  // src/yoga/classes/ (TASK-548 part C)
+  "New class": "Nueva clase",
+  Seats: "Plazas",
+  "Link to the video call": "Enlace de la videollamada",
+  "Leave it empty to keep the saved link.":
+    "Déjalo vacío para mantener el enlace guardado.",
+  "{count} booked": "Reservas: {count}",
+  "Delete class": "Eliminar clase",
 };

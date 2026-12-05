@@ -1,6 +1,14 @@
-import type { YogaClass } from "@shaperoute/shared-types";
+import type { Person, YogaClass } from "@shaperoute/shared-types";
 import { useCallback, useEffect, useState } from "react";
-import { Linking, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  Linking,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import type { AccountOutcome } from "../../api/accounts";
 import { personPhotoUri } from "../../api/people";
@@ -22,10 +30,13 @@ import { Tap } from "../../ui/Tap";
 import { levelName } from "../practiceText";
 import {
   bookYogaClass,
+  cancelYogaClass,
   classProblem,
   fetchYogaClass,
+  fetchYogaClassBookings,
   unbookYogaClass,
 } from "./classesApi";
+import { ClassForm } from "./ClassForm";
 
 /** «60 min · Gentle · Italiano»: how long, how hard, in which language. */
 export function classLine(lesson: YogaClass): string {
@@ -53,6 +64,8 @@ export function teacherLine(lesson: YogaClass): string {
 
 /** The side of the teacher's picture. */
 const FACE = 48;
+/** The side of the pictures of who booked. */
+const SMALL_FACE = 32;
 
 /** Opens the teacher's video call: the phone picks the app for it. A link
  * nothing opens leaves the page as it is. */
@@ -75,6 +88,8 @@ type Props = {
  * how hard, in which language, the teacher with two lines, the seats left;
  * «Book» or «Cancel booking»; from 15 minutes before the start, «Join»
  * opens the teacher's own video call. MuW holds no call and records none.
+ * On the teacher's own class (part C), who booked, «Edit» and «Delete
+ * class» instead of «Book».
  */
 export function ClassPage({ lesson: first, onChanged, onClose, fetchFn }: Props) {
   const { apiUrl, account } = useFollowsDoor();
@@ -243,6 +258,18 @@ export function ClassPage({ lesson: first, onChanged, onClose, fetchFn }: Props)
             </View>
           )}
 
+          {lesson.mine && apiUrl !== null && token !== null && (
+            <TeacherSide
+              lesson={lesson}
+              apiUrl={apiUrl}
+              token={token}
+              fetchFn={fetchFn}
+              onChanged={took}
+              onProblem={setProblem}
+              reread={read}
+            />
+          )}
+
           <View style={styles.notes}>
             <Text style={styles.muted}>
               {t(
@@ -254,6 +281,115 @@ export function ClassPage({ lesson: first, onChanged, onClose, fetchFn }: Props)
         </ScrollView>
       </View>
     </Modal>
+  );
+}
+
+/**
+ * The teacher's own class (TASK-548 part C): «{count} booked» with name
+ * and picture of each, never the e-mail; before the start «Edit» (the
+ * form) and «Delete class», asked twice: who booked reads it cancelled.
+ */
+function TeacherSide({
+  lesson,
+  apiUrl,
+  token,
+  fetchFn,
+  onChanged,
+  onProblem,
+  reread,
+}: {
+  lesson: YogaClass;
+  apiUrl: string;
+  token: string;
+  fetchFn?: typeof fetch;
+  onChanged: (lesson: YogaClass | null) => void;
+  onProblem: (problem: string | null) => void;
+  reread: () => Promise<YogaClass | null>;
+}) {
+  const [people, setPeople] = useState<Person[]>([]);
+  const [total, setTotal] = useState<number | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    void fetchYogaClassBookings(apiUrl, token, lesson.id, { fetchFn }).then(
+      (outcome) => {
+        if (live && outcome.kind === "ok") {
+          setPeople(outcome.value.people);
+          setTotal(outcome.value.total);
+        }
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [apiUrl, token, lesson.id, fetchFn]);
+
+  const remove = async () => {
+    setBusy(true);
+    const outcome = await cancelYogaClass(apiUrl, token, lesson.id, { fetchFn });
+    onProblem(classProblem(outcome));
+    onChanged(await reread());
+    setBusy(false);
+  };
+
+  const askRemove = () =>
+    Alert.alert(t("Delete class"), lesson.title, [
+      { text: t("Cancel"), style: "cancel" },
+      { text: t("Delete class"), style: "destructive", onPress: () => void remove() },
+    ]);
+
+  const upcoming = lesson.status === "upcoming";
+  const count = total ?? lesson.booked;
+  return (
+    <View style={styles.bookedBox} testID="yoga-class-teacher">
+      <Text style={styles.bookedText}>{t("{count} booked", { count })}</Text>
+      {people.map((person) => (
+        <View key={person.public_id} style={styles.person}>
+          <Avatar
+            name={person.username}
+            size={SMALL_FACE}
+            photo={personPhotoUri(person)}
+          />
+          <Text style={styles.personName}>{person.username}</Text>
+        </View>
+      ))}
+      {upcoming && (
+        <>
+          <Tap
+            style={styles.second}
+            onPress={() => setEditing(true)}
+            accessibilityRole="button"
+            testID="yoga-class-edit"
+          >
+            <Text style={styles.secondText}>{t("Edit")}</Text>
+          </Tap>
+          <Tap
+            style={[styles.second, busy && styles.waiting]}
+            onPress={askRemove}
+            disabled={busy}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy }}
+            testID="yoga-class-delete"
+          >
+            <Text style={[styles.secondText, styles.danger]}>{t("Delete class")}</Text>
+          </Tap>
+        </>
+      )}
+      {editing && (
+        <ClassForm
+          lesson={lesson}
+          onSaved={(saved) => {
+            setEditing(false);
+            onProblem(null);
+            onChanged(saved);
+          }}
+          onClose={() => setEditing(false)}
+          fetchFn={fetchFn}
+        />
+      )}
+    </View>
   );
 }
 
@@ -376,5 +512,17 @@ const styles = StyleSheet.create({
   notes: {
     gap: space.sm,
     paddingTop: space.md,
+  },
+  person: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  personName: {
+    color: color.text,
+    fontSize: fontSize.body,
+  },
+  danger: {
+    color: color.error,
   },
 });

@@ -676,8 +676,69 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch: onde e velocità massima contate al polso con le stesse regole del telefono (file di tracce condiviso JS↔Swift), 3 s nel surf e 10 s per il vento, blocco dell'acqua, sport presi dalla corsa dell'orologio e non da «Settings», `WATER_ON_WATCH` spento fino al taglio nativo · 2026-12-05 · Proposta
 
 ## Voci nuove
+
+## ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch
+
+**Stato**: Proposta · 2026-12-05 · TASK-533 parte F (F1 #2094, F1b #2100,
+F2 #2111). I numeri al polso sono una scelta dell'utente («Velocità, onde
+live»). Il resto è **deciso dall'agente su delega dell'utente**; la lista
+dei file l'ha data il Coordinatore. Diventa «Attiva» quando
+`WATER_ON_WATCH` si accende con la build nativa.
+
+**Contesto**: vela, windsurf, kitesurf e surf si registrano sul telefono
+(precisazione B). L'orologio non li offriva (`NOT_ON_WATCH`). Il criterio F
+chiede un'uscita di surf dall'Apple Watch, senza telefono, che arrivi con
+le onde contate.
+
+**Decisione**:
+
+1. **Le stesse regole del telefono, portate in Swift.** `TopSpeedScan` e
+   `SurfScan` (WatchCore) leggono passo per passo i fix che il TrackLog
+   tiene, con le soglie di `topSpeed.ts` e `surfWaves.ts`. Una pausa, un
+   buco oltre 5 s o un salto oltre 36 m/s spezzano la finestra e l'onda.
+   La velocità massima si tiene 10 s; nel surf 3 s, come `waterNumbers`.
+2. **Un file di tracce condiviso** (`targets/watch/Core/Fixtures/water.json`,
+   9 casi). Lo scrive `waterParity.test.ts` dalle tracce finte di
+   `fakeTrack.ts`, e i test JS e Swift controllano le stesse onde e le
+   stesse velocità. Cambiare una soglia da una parte sola rompe un test.
+3. **Il conto al polso è una stima del momento.** Quando la traccia arriva,
+   il telefono ricalcola onde e velocità con il suo registratore, che
+   scarta qualche fix in più (un'onda di 120 m può diventare 114 m). Fa
+   fede il numero del telefono.
+4. **La corsa dell'orologio porta il suo sport.** La scheda di fine, il
+   titolo e «Save» lo leggono da `run.activity`, non da «Settings». La fine
+   di una corsa dell'orologio:
+   - non cancella né salva il file della corsa del telefono;
+   - non scrive in Salute, perché lo fa già l'orologio
+     (`clearsPhoneRun`, `RunEnd watchRun`).
+5. **Blocco dell'acqua** (`enableWaterLock`) alla fine del conto alla
+   rovescia, per i quattro. Posizioni come una corsa in bici
+   (`.otherNavigation`), non legate alle strade.
+6. **Chiavi nuove in coda**: `speed`, `nauticalMiles` e `waves` in fondo a
+   ogni voce di `sports.json`, versione sempre 1. Il decoder Swift accetta
+   un file senza le chiavi.
+7. **`WATER_ON_WATCH` spento fino al taglio nativo.** I quattro escono da
+   `NOT_ON_WATCH`, ma il telefono non sveglia l'orologio per loro finché
+   l'interruttore è spento: l'orologio di oggi non li conosce e si
+   aprirebbe sulla lista degli sport. Così l'OTA 38 non cambia niente
+   sull'orologio di oggi. L'accensione è una PR di una riga, con la build
+   che porta l'orologio nuovo.
+
+**Conseguenze**: nessuna dipendenza nuova; `targets/watch/**` resta fuori
+dalle impronte, quindi niente runtime nuovo per gli OTA. Le soglie delle
+onde restano da tarare con una traccia vera (`PROVE-SUL-CAMPO.md`). Wear OS
+viene dopo la build di TASK-527.
+
+**Alternative scartate**:
+- Contare le onde solo sul telefono, all'arrivo: niente onde in diretta,
+  mentre l'utente le ha scelte.
+- Una seconda tabella di soglie scritta a mano in Swift: si sarebbe
+  allontanata in silenzio da quella JS.
+- La F2 come bozza «DO NOT MERGE»: il Coordinatore ha scelto l'unione in
+  `main`, come TASK-305 R4.
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 

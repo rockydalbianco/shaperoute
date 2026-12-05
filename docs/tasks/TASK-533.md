@@ -394,6 +394,61 @@ Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione B». Le
 soglie delle onde sono una stima da scrivania: la prova è in
 `PROVE-SUL-CAMPO.md`, «Sull'acqua».
 
+## Parte F — l'orologio (2026-12-05)
+
+Sessione «TASK-533 F watch». Via del Coordinatore (fork 4): F1 e F2, una PR
+ciascuna; F2 unita in `main` come TASK-305 R4, non come bozza.
+`targets/watch/**` è fuori da tutte e due le impronte (`WATCH_BUILD_PATHS`).
+Scelta dell'utente sui numeri al polso: «Velocità, onde live».
+
+- **F1 — #2094, in `main` 39bb5915.** Chiavi `speed` (`knots` / `units`),
+  `nauticalMiles` e `waves` in `watchSports.ts` e `sports.json`, coi
+  quattro ancora spenti. Testi dell'orologio «Speed now», «Avg speed», «Top
+  speed», «Waves», «Longest wave», già nell'app e tradotti. Un'uscita
+  dell'orologio aperta sul telefono prende il suo sport, non quello di
+  «Settings», per la scheda, il titolo e «Save» (`FreeFinishCard`,
+  `FreeFinishBanner`, `RunEnd`); prova in `watch/watchSurfRun.test.tsx`.
+- **F1b — #2100, in `main` 1fa9a002.** La fine di un'uscita dell'orologio:
+  - si salva la corsa dell'orologio, non il file del telefono;
+  - Salute la scrive l'orologio, il telefono non la riscrive;
+  - «Discard» non cancella una corsa del telefono rimasta da salvare
+    (`watch/watchRunEnd.ts`, `activities/RunEndWatch.test.tsx`).
+- **F2 — #2111** (Swift, parte con la prossima build nativa):
+  - WatchCore: `TopSpeed.swift` (`TopSpeedScan`, `WaterLive`),
+    `SurfWaves.swift` (`SurfScan`) e `Fixtures/water.json`. Sono 9 tracce
+    finte; `src/water/waterParity.test.ts` le scrive
+    (`WRITE_WATER_FIXTURE=1`) e le controlla dal lato JS, `WaterTests.swift`
+    dal lato Swift. `WatchSports.swift` legge le chiavi nuove e accetta un
+    file senza. `WatchFormat.swift` scrive nodi, km/h, mph e NM.
+  - App dell'orologio:
+    - nel surf, Waves e Speed now in diretta;
+    - per vela, windsurf e kite, distanza (NM per la vela), Speed now e Top
+      speed in nodi;
+    - media, massima, onde e onda più lunga nei dettagli e nel riepilogo;
+    - il blocco dell'acqua alla fine del conto alla rovescia;
+    - la velocità massima tenuta 10 s, 3 s nel surf, come `waterNumbers`.
+  - Telefono: i quattro escono da `NOT_ON_WATCH`. `WATER_ON_WATCH = false`
+    (`src/watch/waterOnWatch.ts`): finché è spento, il telefono non sveglia
+    l'orologio per loro. Con l'OTA 38 sull'orologio di oggi non cambia
+    nulla (`waterOnWatch.test.ts`).
+  - Prove: `swift test` verde; build del solo target dell'orologio verde
+    (schema `watch`, simulatore watchOS, `CODE_SIGNING_ALLOWED=NO`, al
+    turno Mac di fork 4).
+
+### Per il prossimo taglio nativo (TASK-370 C)
+
+- [ ] Una PR di una riga: `WATER_ON_WATCH = true` in
+      `apps/mobile/src/watch/waterOnWatch.ts` (e l'attesa di
+      `waterOnWatch.test.ts` sul valore). Va con la build che porta
+      l'orologio nuovo, mai prima: l'orologio di oggi non conosce i quattro
+      e si aprirebbe sulla lista degli sport.
+- [ ] Criterio F sull'orologio vero: un'uscita di surf dall'Apple Watch
+      senza telefono arriva sul telefono con le onde contate. Il percorso è
+      provato dai test (`watchSurfRun.test.tsx`: Waves 2, Longest wave
+      114 m). La prova vera è dell'utente, dopo la build.
+- Wear OS (eventuale F3): la stessa tabella in WearCore, dopo la build di
+  TASK-527.
+
 ## File toccati
 
 Parte 0 (questa PR): `docs/tasks/TASK-533.md`, `docs/STATUS.md` (la voce

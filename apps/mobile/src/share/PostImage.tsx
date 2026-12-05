@@ -1,5 +1,11 @@
 import { forwardRef, memo, useMemo, useRef, useState } from "react";
-import { type GestureResponderEvent, StyleSheet, Text, View } from "react-native";
+import {
+  type AccessibilityActionEvent,
+  type GestureResponderEvent,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { dayLabel } from "../activities/activityText";
 import { fitLines, type Segment } from "../activities/fitLines";
@@ -226,6 +232,21 @@ function placed(s: Segment, thickness: number) {
   };
 }
 
+/** How far a VoiceOver «Move» takes an emoji: a twentieth of the post. */
+export const STICKER_STEP = 0.05;
+
+/** The VoiceOver moves of an emoji, as the shape's (TASK-541). */
+const STICKER_MOVES: Readonly<Record<string, { dx: number; dy: number }>> = {
+  up: { dx: 0, dy: -STICKER_STEP },
+  down: { dx: 0, dy: STICKER_STEP },
+  left: { dx: -STICKER_STEP, dy: 0 },
+  right: { dx: STICKER_STEP, dy: 0 },
+};
+
+function inPost(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
 type StickerProps = {
   sticker: Sticker;
   width: number;
@@ -298,11 +319,24 @@ function StickerView({ sticker, width, height, onMove, onRemove }: StickerProps)
       accessibilityRole="button"
       accessibilityLabel={sticker.emoji}
       accessibilityHint={t("Drag it to move it. Tap it to take it off.")}
-      // VoiceOver cannot drag: its double tap takes the emoji off.
-      accessibilityActions={[{ name: "activate" }]}
-      onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === "activate") {
+      // VoiceOver cannot drag (TASK-541): its actions move the emoji a step,
+      // and its double tap takes it off.
+      accessibilityActions={[
+        { name: "activate", label: t("Remove {name}", { name: sticker.emoji }) },
+        { name: "up", label: t("Move up") },
+        { name: "down", label: t("Move down") },
+        { name: "left", label: t("Move left") },
+        { name: "right", label: t("Move right") },
+      ]}
+      onAccessibilityAction={(event: AccessibilityActionEvent) => {
+        const action = event.nativeEvent.actionName;
+        if (action === "activate") {
           onRemove(sticker.id);
+          return;
+        }
+        const move = STICKER_MOVES[action];
+        if (move !== undefined) {
+          onMove(sticker.id, inPost(sticker.x + move.dx), inPost(sticker.y + move.dy));
         }
       }}
       testID="post-sticker"

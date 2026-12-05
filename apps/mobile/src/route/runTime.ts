@@ -1,5 +1,6 @@
 import type { Activity as SavedRun } from "../api/activities";
 import { t } from "../i18n";
+import { minutesText } from "../units/duration";
 import { paceLabel } from "../units/format";
 import type { Units } from "../units/units";
 
@@ -104,16 +105,9 @@ function paceOf(runs: readonly SavedRun[], kind: OnFoot): Pace {
     : { sPerKm: Math.round(seconds / (metres / 1000)), own: true };
 }
 
-/** "42 min", "1 h 05 min": a time to the minute. */
+/** "42 min", "1 h 05 min": a time to the minute (`units/duration`). */
 export function durationText(seconds: number): string {
-  const minutes = Math.max(1, Math.round(seconds / 60));
-  if (minutes < 60) {
-    return t("{minutes} min", { minutes });
-  }
-  return t("{hours} h {minutes} min", {
-    hours: Math.floor(minutes / 60),
-    minutes: String(minutes % 60).padStart(2, "0"),
-  });
+  return minutesText(seconds);
 }
 
 /**

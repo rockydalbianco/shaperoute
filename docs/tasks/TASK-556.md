@@ -1,6 +1,7 @@
 # TASK-556 — Foto delle persone come indirizzi
 
-**Stato**: In lavorazione · 2026-12-05 · parte 0 fatta; A = #1988
+**Stato**: In lavorazione · 2026-12-05 · A #1988, B #2007, C #2012 in main;
+server col passo 41 (sì dell'utente); D1/D2 = lista sotto
 **Fase**: 5 · **Filone**: corsia piccola delle «Migliorie 12-04» (gruppo 4,
 punto S8)
 **Branch**: parte 0 `docs/TASK-556-part-0` (senza PR: la raccoglie il
@@ -233,35 +234,84 @@ packages/shared-types/fixtures/planned-live.json
 packages/shared-types/fixtures/yoga-class.json
 packages/shared-types/fixtures/yoga-classes.json
 packages/shared-types/fixtures/my-yoga-classes.json
+packages/shared-types/fixtures/yoga-class-bookings.json (da B: viene da yoga_classes.py)
 packages/shared-types/fixtures/public-profile.json
+services/api/tests/test_profiles.py               (chiavi esatte)
+packages/shared-types/test/accounts.test.ts       (chiavi esatte)
+packages/shared-types/test/yogaClasses.test.ts    (chiavi esatte)
 ```
 
-Parte D1 / D2 (elenco preciso dopo il passo sul server, dai file di
-`PARTE-0.md` §3):
+Parte D1 / D2 (dopo C in `main`; il passo sul server non serve prima: ogni
+schermata legge `photo_url` se c'è, se no il base64 come oggi).
+
+L'indirizzo si legge come le foto dei disegni (`drawingPhotoSource` in
+`api/drawings.ts`): `{ uri: baseUrl + photo_url, headers: token + chiave }`.
+`personPhotoSource(baseUrl, token, person)` in `api/people.ts` dà quello, o
+`null` senza `photo_url`; `PersonPhoto` disegna la lettera e il base64 sotto
+(`Avatar`), l'indirizzo sopra, come `CommentAvatar`. Le schermate passano il
+`baseUrl` e il token che hanno già; `PersonLine` dei gruppi prende la foto
+dai chiamanti.
+
+D1a — posta, campanella, persone:
 
 ```
 apps/mobile/src/profile/PersonPhoto.tsx           (nuovo)
-apps/mobile/src/api/people.ts
-apps/mobile/src/api/profiles.ts
+apps/mobile/src/profile/PersonPhoto.test.tsx      (nuovo)
+apps/mobile/src/api/people.ts                     (personPhotoSource)
+apps/mobile/src/api/people.test.ts
 apps/mobile/src/bell/BellOverlay.tsx
 apps/mobile/src/messages/ConversationList.tsx
 apps/mobile/src/messages/ConversationScreen.tsx
+apps/mobile/src/messages/ConversationScreen.test.tsx
 apps/mobile/src/messages/NewMessage.tsx
+apps/mobile/src/messages/NewMessage.test.tsx
 apps/mobile/src/messages/SendToFriend.tsx
 apps/mobile/src/liveShare/SendLiveSheet.tsx
+apps/mobile/src/liveShare/SendLiveSheet.test.ts
 apps/mobile/src/social/PeopleSearch.tsx
+apps/mobile/src/social/PeopleSearch.test.tsx
 apps/mobile/src/social/FollowLists.tsx
+apps/mobile/src/social/FollowLists.test.tsx
 apps/mobile/src/social/BlockedPeople.tsx
+apps/mobile/src/social/BlockedPeople.test.tsx
 apps/mobile/src/social/ContactsFriends.tsx
-apps/mobile/src/game/TeamView.tsx
-apps/mobile/src/groupRuns/GroupRunsRow.tsx
-apps/mobile/src/groups/GroupSubPage.tsx
-apps/mobile/src/groups/GroupChat.tsx
-apps/mobile/src/yoga/classes/ClassPage.tsx
-apps/mobile/src/profile/UserProfilePage.tsx
-apps/mobile/src/api/reads.ts                      (solo D2)
-e i loro test
+apps/mobile/src/social/ContactsFriends.test.tsx
 ```
+
+D1b — gruppi, uscite, gioco, yoga, profilo (dopo D1a in `main`):
+
+```
+apps/mobile/src/groups/GroupSubPage.tsx           (PersonLine: la foto)
+apps/mobile/src/groups/GroupMembers.tsx
+apps/mobile/src/groups/GroupMembers.test.tsx
+apps/mobile/src/groups/GroupRequests.tsx
+apps/mobile/src/groups/GroupRequests.test.tsx
+apps/mobile/src/groups/GroupInvite.tsx
+apps/mobile/src/groups/GroupInvite.test.tsx
+apps/mobile/src/groups/GroupPage.tsx
+apps/mobile/src/groups/GroupPage.test.tsx
+apps/mobile/src/groups/GroupChat.tsx              (sender.photo_url)
+apps/mobile/src/groups/GroupChat.test.tsx
+apps/mobile/src/groupRuns/GroupRunsRow.tsx
+apps/mobile/src/groupRuns/GroupRunsRow.test.tsx
+apps/mobile/src/game/TeamView.tsx
+apps/mobile/src/yoga/classes/ClassPage.tsx        (insegnante, prenotazioni)
+apps/mobile/src/yoga/classes/ClassPage.test.tsx
+apps/mobile/src/api/profiles.ts                   (foto grande)
+apps/mobile/src/api/profiles.test.ts
+apps/mobile/src/profile/UserProfilePage.tsx
+apps/mobile/src/profile/UserProfilePage.test.tsx
+```
+
+D2 — l'app dice `photo_urls` (dopo D1b in `main` e A+B+C sul server):
+
+```
+apps/mobile/src/api/reads.ts
+apps/mobile/src/api/reads.test.ts
+```
+
+Poi OTA (Coordinatore, col sì dell'utente). Fuori: `social/commentsDoor.ts`
+(ripiego per un'API più vecchia di TASK-497, che il server non è più).
 
 Chiusura (branch docs): `docs/tasks/TASK-556.md`, `docs/API.md`,
 la voce ADR in `docs/DECISIONS.md`.

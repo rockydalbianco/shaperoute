@@ -215,6 +215,12 @@ SAME_ROUTES_AS: dict[str, str] = {
     "03eab452d46d": "21d14546fe6c",  # every route but a swim
     "95e194a82958": "ae9c68f0fa65",  # the swims
     "34ef85dd255b": "8a4ff90956e1",  # the app's paddling examples
+    # TASK-553 M-c: on Linux the nearby starts' workers come from a fork
+    # server that already imported the engine; every route from a start is
+    # drawn the same, only more nearby starts may end before the deadline
+    # (which already hung on the load). The paddling keeps its fingerprint.
+    "17ef3bbcf27e": "03eab452d46d",  # every route but a swim
+    "e7605969c56c": "95e194a82958",  # the swims
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

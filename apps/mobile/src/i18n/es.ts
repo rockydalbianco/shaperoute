@@ -2255,6 +2255,21 @@ export const ES: Table = {
   "Try it · {minutes} min": "Pruébalo · {minutes} min",
   "Play@@timer": "Reanudar",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "My routines": "Mis rutinas",
+  "New routine": "Nueva rutina",
+  "Edit routine": "Editar rutina",
+  "My routine": "Mi rutina",
+  "Add exercises": "Añadir ejercicios",
+  "each side": "por lado",
+  "Save routine": "Guardar rutina",
+  "Delete routine": "Eliminar rutina",
+  "Up to 20 exercises.": "Hasta 20 ejercicios.",
+  "You already have 20 routines: delete one to add this.":
+    "Ya tienes 20 rutinas: elimina una para añadir esta.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Algunos ejercicios son de un MuW más reciente: actualiza la app.",
+  // end of TASK-466 part E
   Morning: "Mañana",
   "After run": "Después de correr",
   "After gym": "Después del gimnasio",
@@ -4628,6 +4643,15 @@ export const ES: Table = {
   "Record your match": "Registra tu partido",
   "Record your round": "Registra tu recorrido",
   // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Pistas y remontes",
+  "Skied@@pistes": "Ya esquiadas",
+  "Not yet": "Todavía no",
+  "Map of the resort's pistes and lifts": "Mapa de pistas y remontes de la estación",
+  "Season leaderboard": "Clasificación de la temporada",
+  "You and whom you follow, on published days.":
+    "Tú y quienes sigues, en los días publicados.",
   // src/yoga/classes/ (TASK-548 part C)
   "New class": "Nueva clase",
   Seats: "Plazas",

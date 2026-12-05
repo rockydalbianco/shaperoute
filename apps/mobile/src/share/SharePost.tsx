@@ -222,8 +222,14 @@ function SharePage({ run, onClose, owner, first }: Props) {
   // no emoji of its own when the post opens (TASK-351, TASK-408).
   const [edit, setEdit] = useState<VideoEdit>(FIRST_EDIT);
   // «Together» (TASK-417 part D2b): the people tagged who ran with the
-  // author, for a post of the Feed only; asked once, as the post opens.
-  const together = useTogether(run.drawingId ?? null);
+  // author, for a post of the Feed only. Asked once the video is opened,
+  // not for a poster or a photo (TASK-538): it is the heaviest question of
+  // the editor, and kept while the editor is open.
+  const [videoOpened, setVideoOpened] = useState(format === "video");
+  if (format === "video" && !videoOpened) {
+    setVideoOpened(true);
+  }
+  const together = useTogether(videoOpened ? (run.drawingId ?? null) : null);
   const page = together.page;
   /** The scene's options of an edit: the runners when «Together» is on. */
   const optionsOf = useCallback(
@@ -469,7 +475,7 @@ function SharePage({ run, onClose, owner, first }: Props) {
               height={postWidth * POST_RATIO}
             />
           ) : onVideo ? (
-            <VideoPreview edit={edit} sceneOf={sceneOf} />
+            <VideoPreview edit={edit} sceneOf={sceneOf} held={video !== null} />
           ) : format === "photo" && ownName !== null ? (
             photo === null ? (
               <View

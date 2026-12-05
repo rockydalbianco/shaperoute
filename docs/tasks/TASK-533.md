@@ -5,7 +5,8 @@ fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
 `a78b3f91`), la `0095` sul server dal passo 34 (2026-12-03); parte B in
 corso dal 2026-12-03: B1 in `main` (#1877, `e4320d08`, sport spenti), B2
 in `main` (#1883, `4b655022`), l'accensione B3 in `main` (#1919,
-`c20b6ece`), poi B2b dopo #1798 — vedi «Parte B — dove siamo»; parte C
+`c20b6ece`), poi B2b = PR #2047 (2026-12-05, senza aspettare #1798) — vedi «Parte B —
+dove siamo»; parte C
 («Today») in `main` il 2026-12-05: C1 server #1944 (`291d2fcf`, sul
 server dal passo 40), C2 app #1952 (`271c1146`), C3 «Today» più ricca #1989
 (`43061ff5`) — vedi «Parte C — dove siamo»
@@ -372,6 +373,44 @@ la tabella dei parziali in km/h, e offre «Elev. gain» in acqua (`TileSport`
 nasce in `RunDashboard.tsx`); la pagina «Data» copre il pannello, quindi
 lì «Top speed» e le miglia nautiche non si vedono. Una PR piccola.
 
+**B2b — fatta il 2026-12-05, senza aspettare #1798** (via e turno su
+`RunDashboard.tsx` del Coordinatore, fork 4: #1798 è una bozza ferma e
+unirà comunque `main`). PR #2047 (`feat/TASK-533-b2b-water-units`); foto
+dal simulatore approvate dall'utente il 2026-12-05 in
+`out/TASK-533/shots-b2b/` (vela card, «Dati», parziali; windsurf; surf).
+
+- Cosa cambia: in vela la card (`RunStrip`), la riga di «Compass», il numero
+  grande in pausa e il tile grande di «Data» sono in miglia nautiche («2.16
+  NM»); in vela, windsurf e kite i parziali di «Data» sono in nodi (in vela
+  una riga ogni miglio nautico, intestazione «NM», e prima del primo miglio
+  nessuna frase: quella giusta sarebbe un testo nuovo); il surf resta in
+  km/h. Nessuna delle quattro mostra «Elev. gain»: né la griglia in pausa
+  (`RunGrid`) né i tile (`kindsFor` senza «climb»; un layout salvato col
+  dislivello lo perde). Corsa, bici e gli altri sport identici: lo fissa
+  `water/waterCardUnits.test.tsx`. Nessun testo nuovo: le etichette di
+  VoiceOver dei parziali in nodi riusano «Kilometre {km}: {pace}» e «Mile
+  {mile}: {pace}» col valore «9.7 kn»; in vela «1 NM: 9.7 kn».
+- Come: `RunNumbers` prende `nautical` e `water` (opzionali, come `knots`),
+  `distanceUnitOf()` in `screens/RunPanel.tsx`; `TileSport.water` in
+  `runTiles/tiles.ts`. File: `screens/RunPanel.tsx`, `CompassLine.tsx`,
+  `RunDashboard.tsx`, `runTiles/tiles.ts`, `tileValues.ts`, `RunTiles.tsx`
+  (il «NM» sotto il numero grande, aggiunto chiedendo al Coordinatore),
+  i commenti di `i18n/{it,de,fr,es}.ts`, il test nuovo.
+- **Per chi riprende #1798** (TASK-528 B): in `RunDashboard.tsx` B2b tocca
+  gli import (`distanceUnitOf`, le unità di `water/waterUnits`),
+  `Kilometres` (etichetta e unità «NM»), una riga in `DataPage` dentro
+  `has` (`water: numbers.water === true`), le due props `knots` e
+  `nautical` passate a `<Splits>`, e sotto `MIN_SPLIT_SHARE` tutto il blocco
+  dei parziali (`KnotsRow`, `rowKnots`, `splitSpeed`, `splitChange`,
+  `splitName`, `Splits`). L'unico conflitto è `has`: #1798 lo sposta in
+  `RunCard` col tipo `TileSport`; lì va aggiunta la riga `water:
+  numbers.water === true`, altrimenti in acqua il dislivello torna tra i
+  tile (e nella Live Activity).
+- Resta per dopo, fuori da B2b: in vela `water/WaterLive.tsx` mostra già
+  «Distance 7.30 NM» sopra la card, che ora dice lo stesso numero; toglierlo
+  è una scelta su cosa vede l'utente. «Last km» in vela resta un chilometro
+  in nodi, come deciso in B2.
+
 **B3 — l'accensione, PR #1919** (`feat/TASK-533-b3-water-sports-on`,
 `main` unito, head `30826529`, «pronta» al Coordinatore il 2026-12-04): i
 quattro `true` in `settings/sport.ts` e i sette test che contano gli sport
@@ -388,7 +427,8 @@ la fa il Coordinatore col «Sì, unisci 1919» dell'utente.
 linea con #1877; le traduzioni dei dieci testi di B1 e B2 e i due testi
 nuovi del titolo a fine uscita («Your outing», «White: your track.») con
 #1883; l'accensione con #1919. Nelle tabelle delle lingue i commenti dicono
-ancora «proposed to the user on 2026-12-03»: diventano «approved» con B2b.
+ancora «proposed to the user on 2026-12-03»: diventano «approved» con B2b
+(fatto).
 
 **Dopo B3**: B2b; la pubblicazione e la prova sul telefono (Coordinatore e
 utente); le parti C–G nelle loro sessioni.

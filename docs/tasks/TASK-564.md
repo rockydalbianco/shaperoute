@@ -702,7 +702,13 @@ sera, tutte col Coordinatore (fork 4):
 - `main` unito nel ramo dopo «lettore ricette in `main`» (#2097,
   5d68a771): i quattro test rossi apposta ora passano;
   `userRecipesOff.test.tsx` tiene le righe della C2 e quella della parte D
-  (`src/messages/MessageRecipe.tsx`). Resta solo «pronta» al verde.
+  (`src/messages/MessageRecipe.tsx`).
+- **Parte C2 fatta il 2026-12-05**: PR #2099 unita in `main` (a0163ba1)
+  dal Coordinatore, a CI verde, 25 file tutti in `apps/mobile/src/`.
+  Resta spenta dietro `USER_RECIPES_ON` fino alla parte E; entra nell'OTA
+  38 senza cambiare l'app di oggi. Restano, non della C2: i quattro punti
+  «visto e non toccato» qui sopra (nella lista della parte E), la prova
+  sul telefono vero e l'accensione.
 
 ### D — La ricetta in chat (dopo TASK-562 B1 e B2)
 

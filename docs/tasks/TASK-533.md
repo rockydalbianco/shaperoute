@@ -686,11 +686,19 @@ osmium nel container `shaperoute-prefetch`, filtro `sport=*sailing` /
 `sport=*surfing` (prende anche i valori multipli), circa 2.000–3.000 righe
 attese, controlli: rotta = SQL su Genova, Antibes, Garda nord.
 
-**Resta per E**: il passo dell'estratto (conteggi qui quando c'è); la riga
-della docstring di `water_sport_spots_extract.py` (il filtro e `--osm` invece di
-`--extract`) nella prossima PR; il vento di D2 in `windOf`; **E3**
-accensione = sì dell'utente dopo estratto, foto dal simulatore e la copia
-del sito con la frase degli spot.
+La docstring dell'estrattore (filtro `*sailing`/`*surfing`, `--osm`) =
+**#2104, in `main` 36e972f9**. Il vento nella scheda dello spot = **#2124**
+(`feat/TASK-533-e4-spot-wind`): `SpotWindCard` in `water/SurfaceWindCard.tsx`
+usa solo il punto dello spot e non legge mai la posizione del telefono (la
+mappa non la chiede mai); `SpotsTabPage` lo passa come `windOf`.
+Step 44 (12-05 12:42Z, server 8f1765ff): `0109` applicata, tabella vuota.
+
+**Resta per E** (sessione E archiviata dopo #2124; chi riprende parte da
+qui): il passo dell'estratto del Coordinatore col sì dell'utente (righe
+nella nota `task-533-e-server-spots.md`; i conteggi vanno scritti qui);
+**E3** accensione (`SPOTS_ON = true` in `spots/spotsOn.ts`, una PR) = sì
+dell'utente dopo estratto, foto dal simulatore al turno del Coordinatore e
+la copia del sito con la frase degli spot (privacy #2089 in `main`).
 
 Le domande com'erano state poste:
 

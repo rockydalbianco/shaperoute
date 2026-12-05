@@ -57,6 +57,9 @@ SESSION_DAYS = 90
 # account only read it (TASK-288). A session lasts as much longer, so it
 # never ends sooner than SESSION_DAYS after its real last use.
 USE_WRITTEN_EVERY = timedelta(hours=1)
+# Expired sessions are deleted at most this often per process, on the next
+# new session (TASK-573 part B, open_session).
+SWEEP_EVERY = timedelta(days=1)
 TOKEN_BYTES = 32
 MIN_PASSWORD_LENGTH = 8
 # Argon2 reads it all: a cap keeps a megabyte "password" from costing time.
@@ -222,9 +225,50 @@ def now_utc() -> datetime:
     return datetime.now(UTC)
 
 
-def open_session(conn: psycopg.Connection[DictRow], user_id: int, now: datetime) -> str:
+def session_ended_before(now: datetime) -> datetime:
+    """A session last used at or before this instant has expired: the
+    bound of `Accounts.current_user` and of the sweep."""
+    return now - timedelta(days=SESSION_DAYS) - USE_WRITTEN_EVERY
+
+
+@dataclass
+class SessionSweep:
+    """When expired sessions were last deleted, one per Accounts.
+
+    An expired session's row used to go only when its token came back
+    (current_user); a phone reinstalled or lost never sends it again, and
+    its row, with its device times, stayed forever. A new session, where the
+    table grows, deletes every expired one at most once every SWEEP_EVERY
+    (TASK-573 part B). They open nothing already, so a token swept answers
+    not_signed_in instead of session_expired: the app treats the two alike
+    (the session ended, sign in again)."""
+
+    swept_at: datetime | None = None
+    lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+    def due(self, now: datetime) -> bool:
+        """True once every SWEEP_EVERY, and marks it done."""
+        with self.lock:
+            if self.swept_at is not None and now - self.swept_at < SWEEP_EVERY:
+                return False
+            self.swept_at = now
+            return True
+
+
+def open_session(
+    conn: psycopg.Connection[DictRow],
+    user_id: int,
+    now: datetime,
+    sweep: SessionSweep | None = None,
+) -> str:
     """A new session of `user_id` in the transaction of `conn`: its token.
-    Also for the sign-ins with Apple and Google (sign_in_providers.py)."""
+    Also for the sign-ins with Apple and Google (sign_in_providers.py).
+    With a `sweep` that is due, also deletes everyone's expired sessions."""
+    if sweep is not None and sweep.due(now):
+        conn.execute(
+            "DELETE FROM sessions WHERE last_used_at <= %s",
+            (session_ended_before(now),),
+        )
     token = secrets.token_urlsafe(TOKEN_BYTES)
     conn.execute(
         "INSERT INTO sessions (token_hash, user_id, created_at, last_used_at)"
@@ -313,6 +357,7 @@ class Accounts:
     # Argon2id with the library's defaults (RFC 9106's second choice).
     hasher: PasswordHasher = field(default_factory=PasswordHasher)
     failed: FailedSignIns = field(default_factory=FailedSignIns)
+    sweep: SessionSweep = field(default_factory=SessionSweep)
 
     def __post_init__(self) -> None:
         # Checked against when the email is unknown: the answer takes as long
@@ -433,7 +478,7 @@ class Accounts:
                 {
                     "token": token_hash(token),
                     "now": now,
-                    "ended": now - timedelta(days=SESSION_DAYS) - USE_WRITTEN_EVERY,
+                    "ended": session_ended_before(now),
                     "written": now - USE_WRITTEN_EVERY,
                 },
             ).fetchone()
@@ -471,7 +516,7 @@ class Accounts:
         self, conn: psycopg.Connection[DictRow], user_id: int, now: datetime
     ) -> str:
         # A method of its own: test_connection_pool.py breaks it on purpose.
-        return open_session(conn, user_id, now)
+        return open_session(conn, user_id, now, self.sweep)
 
 
 bearer = HTTPBearer(auto_error=False, description="The token of POST /session.")

@@ -4473,13 +4473,13 @@ export const ES: Table = {
   "This chat is only for the group's members.":
     "Este chat es solo para los miembros del grupo.",
 
-  // src/sports/sailing.ts, windsurfing.ts, kitesurfing.ts, surfing.ts (TASK-533 part B, proposed to the user on 2026-12-03)
+  // src/sports/sailing.ts, windsurfing.ts, kitesurfing.ts, surfing.ts (TASK-533 part B, approved by the user with #1877, #1883 and #1919)
   Sailing: "Vela",
   Windsurf: "Windsurf",
   Kitesurf: "Kitesurf",
   Surf: "Surf",
 
-  // src/water/WaterLive.tsx, WaterEnd.tsx, outNotice.ts (TASK-533 part B, proposed to the user on 2026-12-03)
+  // src/water/WaterLive.tsx, WaterEnd.tsx, outNotice.ts (TASK-533 part B, approved by the user with #1877, #1883 and #1919)
   Waves: "Olas",
   "Longest wave": "Ola más larga",
   "Time in the water": "Tiempo en el agua",
@@ -4505,7 +4505,7 @@ export const ES: Table = {
     "Mantén pulsada una casilla de «Última salida» para elegir su número.",
   "Restore defaults": "Restablecer",
 
-  // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
+  // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Tu salida",
   "White: your track.": "Blanco: tu recorrido.",
 

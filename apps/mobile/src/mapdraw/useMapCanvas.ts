@@ -890,6 +890,11 @@ export function useMapCanvas({
       water || (chosenNow !== null && chosenNow > 0)
         ? null
         : startLineOf(startFigure, joined === null && apart);
+    const bendable =
+      figure.kind === "shape" || (chosenNow !== null && chosenNow > 0)
+        ? []
+        : lines.map((_, i) => i).filter((i) => owners[i] === 0 && (i > 0 || !open));
+    const tapped = tappedLines(figure);
     return {
       mode,
       lines,
@@ -901,10 +906,10 @@ export function useMapCanvas({
       // An emoji is not changed, nor the ring of an open line, which nothing
       // of shows; with pieces, only the first's lines, while it is not
       // another piece that is chosen.
-      bendable:
-        figure.kind === "shape" || (chosenNow !== null && chosenNow > 0)
-          ? []
-          : lines.map((_, i) => i).filter((i) => owners[i] === 0 && (i > 0 || !open)),
+      bendable,
+      // Of those, a line tapped point by point moves a corner alone
+      // (TASK-347 part E2).
+      cornered: bendable.filter((i) => tapped[i] === true),
       marks,
       centre: chosenNow === null ? placed.centre : pieces[chosenNow].centre,
       shrink,

@@ -62,7 +62,7 @@ test("the strokes of the lines take the corners line by line", () => {
   expect(strokesOfLines([L])[0].points).toEqual(byLine(0)[0].points);
 });
 
-test("the straight tool marks the lines it taps; a line bent is a finger's again", () => {
+test("the straight tool marks the lines it taps; a corner moved keeps it tapped", () => {
   const started = straightStarted(null, L[0], L[1], 40);
   if ("problem" in started) throw new Error(started.problem);
   const first = started.placed.figure as Drawing;
@@ -72,9 +72,11 @@ test("the straight tool marks the lines it taps; a line bent is a finger's again
   if ("problem" in gone) throw new Error(gone.problem);
   expect(tappedLines(gone.drawing)).toEqual([false, true]);
 
+  // Since part E2 a tapped line held does not bend: its corner moves, and
+  // the line is still tapped.
   const result = bent(gone.drawing, [1, 0], [1.2, -0.2], 0.3);
   if (result === null || "problem" in result) throw new Error("not bent");
-  expect(isTapped(result.drawing.details[0])).toBe(false);
+  expect(isTapped(result.drawing.details[0])).toBe(true);
 });
 
 test("a line tapped on a drawing is marked, the drawing's own lines are not", () => {

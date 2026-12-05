@@ -24,6 +24,7 @@ import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { SurfaceWindCard } from "./SurfaceWindCard";
 import { WaterMonthsCard, WaterOutingsCard } from "./WaterCharts";
 import { tileColour, TileSign, WaterLastOuting } from "./WaterLastOuting";
 import {
@@ -58,7 +59,8 @@ type Props = {
  * ADR-0428; part C3 the user's «Sì, così» of 2026-12-05, «più info, più
  * bella, stile Apple, più colorata, con grafici, personalizzabile come la
  * sezione volo»): «Record your outing», then the cards in the runner's
- * order: the season, the last outing with its track and coloured tiles,
+ * order: the wind of the next hours (part D2, also before the first
+ * outing), the season, the last outing with its track and coloured tiles,
  * the hours in the water month by month, one number for each of the last
  * outings, «Your best». «Customize» shows, hides and moves them; a long
  * press on a tile chooses its number. From the outings of the last year
@@ -85,6 +87,8 @@ export function WaterToday({ activity, onRecord, today = new Date(), fetchFn }: 
 
   function card(kind: WaterCard, list: SportOuting[]) {
     switch (kind) {
+      case "wind":
+        return <SurfaceWindCard key={kind} />;
       case "season":
         return (
           <WaterSeasonCard
@@ -171,7 +175,11 @@ export function WaterToday({ activity, onRecord, today = new Date(), fetchFn }: 
         <SportIcon activity={activity} size={fontSize.heading} tint={color.onAccent} />
         <Text style={styles.recordText}>{t("Record your outing")}</Text>
       </Tap>
-      {hasOutings && shownCards(layout).map((kind) => card(kind, outings))}
+      {shownCards(layout).map((kind) =>
+        // The wind also before the first outing (part D2); the rest is
+        // made of the outings.
+        hasOutings ? card(kind, outings) : kind === "wind" ? card(kind, []) : null,
+      )}
       {hasOutings && (
         <>
           <WaterTodayEditor

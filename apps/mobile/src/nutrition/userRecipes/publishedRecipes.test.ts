@@ -1,6 +1,7 @@
 import type { MemoryDisk } from "../photo/memoryDisk";
 import {
   forgetPublished,
+  forgetPublishedOf,
   forgetPublishedRecipes,
   keepPublished,
   PUBLISHED_FILE,
@@ -82,6 +83,19 @@ test("a recipe taken off MuW is forgotten, for that account only", () => {
   // Nothing to forget: nothing is written.
   disk.state.failing = true;
   expect(forgetPublished("mine-9", 7)).toBe(true);
+});
+
+test("an account leaving the phone: all of its lines go, no other's", () => {
+  keepPublished(ONE);
+  keepPublished({ ...ONE, id: "mine-2" });
+  keepPublished({ ...ONE, owner: 8 });
+  expect(forgetPublishedOf(7)).toBe(true);
+  expect(publishedOf("mine-1", 7)).toBeNull();
+  expect(publishedOf("mine-2", 7)).toBeNull();
+  expect(JSON.parse(disk.files.get(FILE)!)).toEqual([{ ...ONE, owner: 8 }]);
+  // Nothing of that account: nothing is written.
+  disk.state.failing = true;
+  expect(forgetPublishedOf(7)).toBe(true);
 });
 
 test("a full phone: the line is known until the app closes, and it says so", () => {

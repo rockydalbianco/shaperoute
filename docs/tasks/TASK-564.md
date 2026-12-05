@@ -746,7 +746,7 @@ cancello aperto dal Coordinatore (fork 4).
      parola `recipes`): nessun controllo nuovo in `messages.py`.
 - **D1 unita il 2026-12-05: #2073 = `5bec525f`.** Sul server con lo step
   44 del Coordinatore (sì dell'utente).
-- **D2 — app = PR #2098** (`feat/TASK-564-d2-recipe-chat-card`, da
+- **D2 — app = PR #2098, unita il 2026-12-05 = `29a191cc`** (`feat/TASK-564-d2-recipe-chat-card`, da
   `origin/main` `61a02eb9`, quello che ha 562 B2, 561 fetta 4 e 564 C1).
   Tutto dietro `USER_RECIPES_ON` (ancora `false`). Lista approvata da
   fork 4 il 2026-12-05, 15 file:
@@ -774,7 +774,8 @@ cancello aperto dal Coordinatore (fork 4).
     l'interruttore);
   - `i18n/{it,fr,de,es}.ts`: un blocco «TASK-564 part D» col solo «Send it
     to a friend», accanto al blocco della C1.
-- **Il lettore dei post di ricetta = PR #2097**
+- **Il lettore dei post di ricetta = PR #2097, unita il 2026-12-05 =
+  `5d68a771`**
   (`fix/TASK-564-recipe-post-reader`, da `origin/main` `8721b3b7`; PR a
   parte per decisione di fork 4, così C2 e D2 non dipendono l'una
   dall'altra). Difetto trovato scrivendo la D2: su `main` `readsActivity`
@@ -785,8 +786,8 @@ cancello aperto dal Coordinatore (fork 4).
   (`isFeedPage` vuole ogni post leggibile). Tre file: `api/drawings.ts`
   (`|| body.source === RECIPE_SOURCE`), `api/drawings.test.ts`,
   `api/feed.test.ts`. Nessun effetto oggi: l'app non dice `recipes`. La
-  #2098 resta in bozza, con un test rosso, finché la #2097 non è in
-  `main` e unita nel ramo.
+  #2098 è rimasta in bozza, con un test rosso, finché la #2097 non è
+  entrata in `main` ed è stata unita nel ramo.
 - **Decisioni della D2** (dell'agente su delega dell'utente):
   1. il tocco sulla scheda in chat apre la **scheda intera** della
      ricetta (`UserRecipeSheet` della C1), non la mappa: una ricetta non
@@ -805,9 +806,16 @@ cancello aperto dal Coordinatore (fork 4).
   simulatore della scheda in chat e del tasto vanno nella **parte E**,
   prima dell'accensione, con una prova con una ricetta vera nel Feed e in
   chat.
-- In locale (D2): test dei file toccati verdi tranne quello che aspetta
-  la #2097, `tsc`, Prettier ed eslint puliti; `a11y/radioChecked` e
-  `tabs/TabSwipeOwners` verdi.
+- In locale (D2), dopo l'unione di `main` con la #2097: 9 file di test,
+  105 test verdi, `tsc`, Prettier ed eslint puliti; `a11y/radioChecked` e
+  `tabs/TabSwipeOwners` verdi. CI verde alla testa `bde8db47`.
+- **Parte D chiusa il 2026-12-05.** Tre PR in `main`: D1 #2073
+  (`5bec525f`), il lettore #2097 (`5d68a771`), D2 #2098 (`29a191cc`).
+  Tutto spento dietro `USER_RECIPES_ON`. Resta, non di questa parte: la
+  D1 sul server (step 44 del Coordinatore), l'OTA 38 con la funzione
+  spenta (Coordinatore, sì dell'utente), e nella **parte E**, prima
+  dell'accensione, le foto del simulatore della scheda in chat e del
+  tasto e una prova con una ricetta vera nel Feed e in chat.
 
 ### E — Accensione
 
@@ -905,8 +913,9 @@ stesso per la scheda «Sicurezza dei dati» di Google Play (TASK-294).
 - [ ] La sezione sta sotto i gruppi di MuW e sopra il blocco di chef e
       negozi, coi testi approvati nelle cinque lingue; vuota, mostra la
       riga della sezione vuota.
-- [ ] Una ricetta mandata a un amico esce in chat con nome e copertina e
-      si apre.
+- [x] Una ricetta mandata a un amico esce in chat con nome e copertina e
+      si apre (parte D, nei test; la prova con una ricetta vera è della
+      parte E).
 - [ ] Cancellare l'account cancella ricette e foto dal server (test).
 - [ ] La frase della privacy e quella dei termini sono in `main` e sul
       sito prima dell'accensione.

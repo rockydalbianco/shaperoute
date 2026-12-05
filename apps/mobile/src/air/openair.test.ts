@@ -3,14 +3,8 @@
  * for the test (no real airspace anywhere in the repository), its limits,
  * points, circles and arcs, and the lines that cannot be read, counted.
  */
-import {
-  arcPoints,
-  destination,
-  METRES_PER_FOOT,
-  readLimit,
-  readOpenAir,
-  readPoint,
-} from "./openair";
+import { arcPoints, destination, readLimit, readOpenAir, readPoint } from "./openair";
+import { METRES_PER_FOOT } from "../units/format";
 
 // Invented: a made-up place, made-up names.
 const FILE = `

@@ -226,6 +226,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-03. Server #1888 (poi un passo sul server), app #1889 (poi OTA):
   aspettano il sì dell'utente ai due testi e le foto della riga. File:
   `strava.py`, `app.py` (`gpx_file_name`), `StravaActivityRow.tsx`, `api/gpx.ts`, i18n · `tasks/TASK-547.md`
+- **TASK-564 — Le ricette degli utenti: scriverle, pubblicarle nel Feed,
+  mandarle agli amici** · richiesta dell'utente del 2026-12-05; parte 0
+  chiusa lo stesso giorno (sette scelte, testi dell'invito approvati),
+  nessun codice. Parti A (server), B, B0 (privacy), C1, C2, D (chat, dopo
+  562 B2), E: aspettano il via del Coordinatore. File: — · `tasks/TASK-564.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

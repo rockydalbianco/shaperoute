@@ -13,6 +13,7 @@ import { WeatherIcon, weatherKeyOf, weatherName } from "../sportSigns/WeatherIco
 import { color, font, fontWeight, radius, space } from "../theme/tokens";
 import { METRES_PER_FOOT } from "../units/format";
 import { speedIn, speedUnit } from "../units/runFormat";
+import { hourOfDay } from "../units/timeOfDay";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 
@@ -201,9 +202,7 @@ function Altitude({
         <View style={styles.hours}>
           {shownHours(side.hours).map((hour) => (
             <View key={hour.time} style={styles.hour} testID="weather-hour">
-              <Text style={styles.hourTime}>
-                {String(new Date(hour.time).getHours()).padStart(2, "0")}
-              </Text>
+              <Text style={styles.hourTime}>{hourOfDay(Date.parse(hour.time))}</Text>
               <View style={styles.hourSign}>
                 <WeatherIcon
                   weather={weatherKeyOf(hour.symbol)}

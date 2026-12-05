@@ -116,6 +116,13 @@ di un'app vecchia senza copia si legge come prima.
 | E | Yoga: progressi (+ voci sconosciute tenute, + per account se sì) | — | `yoga/courseProgress.ts`, `yoga/courseProgress.test.ts` | dopo A; `YogaPractice.tsx` non si tocca |
 | F | (piccola, facoltativa) lo spostamento del file al primo account | — | `account/currentOwner.ts` (`ownedFile`), `account/accountData.test.ts` | dopo B; vedi sotto |
 
+**F, nota della C2** (Coordinatore, 2026-12-05): quando F si apre, anche
+`body/bodyProfile.ts`, `body/heartZones.ts` e `body/weighIns.ts` passano a
+`storage/ownedKept.ts` (tre righe) invece di `keptValue` con due
+`ownedFile`: oggi un file comune del corpo va al primo account che lo legge
+ma la sua copia comune resta, e l'account dopo la leggerebbe. Succede solo
+con dati scritti senza nessuno dentro; in alternativa lo fa `ownedFile`.
+
 **F, perché**: `ownedFile` sposta il file comune in quello dell'account con
 `create` + `write` e poi cancella il comune. Interrotto in mezzo, il file
 dell'account esiste vuoto, il comune resta ma non viene più letto. Succede
@@ -204,3 +211,12 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   tornano nel file così com'erano (`othersFrom`), un `done` oltre i giorni
   di un corso accorciato si legge come finito («Start again»). PR #2050.
   E2 (yoga per account) dopo C2.
+- 2026-12-05: **B in `main`** (#2037, merge 254bec54).
+- 2026-12-05: **C2** — via del Coordinatore. Sci per account: nuovo
+  `storage/ownedKept.ts` (file e copia passano insieme allo stesso
+  account: `ownedFile` da solo sposta solo il file letto, e la copia
+  comune resterebbe all'account dopo); note e giornata dello sci con
+  `ownedKept`, cache e outbox avvisati al cambio di account,
+  l'attrezzatura che si sta scrivendo non passa all'account nuovo;
+  `phoneOwners.ts` dimentica `ski-day.json` e `ski-notes.json` con le
+  copie. Test nuovi `ownedKept.test.ts`, `ski/skiOwner.test.ts`. PR #2054.

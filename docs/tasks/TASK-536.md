@@ -1,6 +1,6 @@
 # TASK-536 — L'avvio dell'app, seguito della TASK-500: meno lavoro dopo il primo schermo
 
-**Stato**: In lavorazione — parte 0, parte A (in `main`, #1939, resta) e rimisura fatte; resta la parte B (B0 misura, poi B1)
+**Stato**: In lavorazione — parte 0, parte A (in `main`, #1939, resta) e rimisura fatte; B0 misurata; resta B1 (`moveRuns()` in `trackStore.ts`)
 **Fase**: 5 · **Branch**: `docs/TASK-536-part-0`
 **ADR**: nessuna per ora; se la parte A cambia ADR-0404 (che aveva scartato
 `React.lazy` sulle pagine), si chiede un numero al Coordinatore (il prossimo
@@ -156,6 +156,44 @@ Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
    «No lasciala»: la #1994 è chiusa senza merge, la parte A resta in main.
 
 
+## Numeri della parte B0 (2026-12-05)
+
+Turno al simulatore del 2026-12-05, 07:42–07:52Z (dopo l'OTA 35), carico
+2–6. Due copie di `main` (`f1b3b1de`) con un segno prima e dopo ogni pezzo
+del primo disegno di `MuW` (`out/TASK-536/variant3.py`) e un segno a ogni
+istruzione degli hook (`variant4.py`): `main` così com'è e `main` con il
+Feed rimandato (`lazy: true`), aperture alternate. Dati in
+`out/TASK-536/runs3/`, riassunti `summary-b0.txt` e `summary-b0-hooks.txt`.
+
+| ms, animazione intera (4 coppie) | `main` | Feed rimandato |
+|---|---|---|
+| thread JS occupato nei primi 3 s | 1114 (1100–1121) | 1056 (996–1073) |
+| hook di `MuW` (prima del JSX) | 548 (530–566) | 538 (525–585) |
+| `TabShell` intera | 130 (125–145) | 102 (101–104) |
+| — pagina Feed | 31 (28–35) | — |
+| — pagina «Disegna» | 54 (53–60) | 56 (55–60) |
+| `MapScreen` con i figli, strati, avvisi | ~11 | ~11 |
+| `MuW` fino al suo `useLayoutEffect` | 716 (701–748) | 682 (667–734) |
+
+Con l'animazione corta (3 coppie) i numeri sono gli stessi entro 30 ms.
+
+Cosa dicono:
+
+1. **Il Feed rimandato toglie solo ~30–60 ms**: sotto la soglia di 150 ms.
+   Non diventa una parte.
+2. **Metà del blocco sta in tre righe all'inizio di `MuW`**:
+   `useState(leftRunning)`, `leftRun()` e `leftFreeRun()`, ~165 ms ciascuna,
+   ~490 ms in tutto. Il resto degli hook pesa ~60 ms.
+3. **La causa è `moveRuns()` in `trackStore.ts`** (TASK-507). Ognuna delle
+   tre righe chiama `loadRun()`. Con un account connesso e senza corsa nel
+   file, `moveRuns()` cerca una corsa messa da parte provando i numeri da 1
+   a `MAX_ASIDE` (100): per ognuno crea due `File` e chiede `.exists`, una
+   chiamata nativa sincrona. Sono 100 chiamate per lettura, 300 all'apertura.
+4. **Controprova** (solo misura, `MAX_ASIDE = 1`, 3 aperture): hook di
+   `MuW` 548 → 63 ms, thread JS occupato 1114 → 566 ms.
+5. Senza account connesso `moveRuns()` esce subito: il costo lo paga chi è
+   connesso, cioè quasi tutti.
+
 ## Parti
 
 - **A — La mappa dopo il primo schermo** — **fatta** il 2026-12-05,
@@ -180,18 +218,20 @@ Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
     senza la mappa e gli strati sopra (`MorningStretchLayer`,
     `FavoriteHeart`). Stesso metodo della rimisura: aperture alternate,
     animazione intera, carico sotto 8, con il «via simulatore».
-  - **B1 — il cambio**: si sceglie dopo B0 e si propone solo se toglie
-    almeno ~150 ms dal blocco. Candidato principale: la pagina che non si
-    vede (oggi il Feed) costruita dopo la fine dell'animazione invece che
-    sotto. Se il cambio si vede (per esempio il primo passaggio al Feed
-    più lento), è una scelta di prodotto e si chiede all'utente.
+  - **B0 fatta** il 2026-12-05 (numeri sopra): il Feed rimandato non
+    serve; il costo sta in `moveRuns()`.
+  - **B1 — una sola lettura della cartella**: `moveRuns()` legge una volta
+    la lista di `Paths.document` (`Directory.list()`, come già fa
+    `src/nutrition/diaryDays.ts`) e sceglie la corsa messa da parte con il
+    numero più basso, come oggi. Se la lista non si legge, torna alla
+    ricerca di adesso. Il comportamento della TASK-507 non cambia: stesso
+    ordine, niente sovrascritto né cancellato. Non si vede niente: non è
+    una scelta di prodotto. Atteso: ~490 ms in meno sotto l'animazione.
 
-## File toccati (parte B, da confermare dopo B0)
+## File toccati (parte B1, lista mandata al Coordinatore dopo B0)
 
-- `apps/mobile/App.tsx` (le pagine della `TabShell`)
-- `apps/mobile/src/tabs/TabShell.tsx` e `apps/mobile/src/tabs/TabShell.test.tsx`,
-  se serve un modo «costruisci dopo la prima pagina» accanto a `lazy`
-- un test nuovo `apps/mobile/src/tabs/TabShellAfterFirstPage.test.tsx`
+- `apps/mobile/src/navigation/trackStore.ts` (`moveRuns()`)
+- un test nuovo `apps/mobile/src/navigation/trackStoreAsideList.test.ts`
 - `docs/tasks/TASK-536.md` (sul ramo docs, non nella PR di codice)
 
 ## File toccati (parte A, approvati dal Coordinatore)

@@ -513,12 +513,16 @@ jobs:
   # emulata con QEMU nel job docker (265 s di sola build). Non è un check
   # obbligatorio del ruleset, come non lo era il passo.
   docker-arm64:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+          ref: ${{ inputs.sha }}
 
       - name: Changes
         id: changes

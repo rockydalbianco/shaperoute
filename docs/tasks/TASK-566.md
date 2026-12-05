@@ -1,7 +1,8 @@
 # TASK-566 — I dati che stanno solo sul telefono: salvataggi che non perdono la storia
 
-**Stato**: In corso · parte 0 (sola lettura) chiusa il 2026-12-05; nessun
-codice prima del via del Coordinatore
+**Stato**: Done · 2026-12-05 · **Esito**: parti A–F, C2 ed E2 in `main`
+(#2032, #2037, #2040, #2048, #2050, #2054, #2063, #2068); restano l'OTA
+(F nell'OTA 37) e la prova sul telefono
 **Fase**: 5 · **Filone**: corsia piccola (scansione dei difetti del 2026-12-05)
 **Branch**: parte 0 `docs/TASK-566-part-0` (senza PR, la raccoglie il
 Coordinatore nel lotto docs); codice `fix/TASK-566-<parte>`, una PR a parte
@@ -149,16 +150,16 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
 
 ## Criteri di accettazione
 
-- [ ] Ogni store della tabella marcato «a rischio» scrive con la copia
+- [x] Ogni store della tabella marcato «a rischio» scrive con la copia
       accanto (`keptValue` o `keptList`).
-- [ ] Per ogni famiglia, un test deterministico che interrompe la scrittura
+- [x] Per ogni famiglia, un test deterministico che interrompe la scrittura
       e ritrova la storia di prima.
-- [ ] Un file scritto da una versione vecchia dell'app (senza copia) si
+- [x] Un file scritto da una versione vecchia dell'app (senza copia) si
       legge come prima: nessuna migrazione.
-- [ ] `courseProgress`: un corso sconosciuto o accorciato non perde i suoi
+- [x] `courseProgress`: un corso sconosciuto o accorciato non perde i suoi
       progressi a un salvataggio.
-- [ ] Per account (C, E): come ha scelto l'utente, col test a due account.
-- [ ] Test toccati + `tsc` verdi in locale; la suite intera è della CI.
+- [x] Per account (C, E): come ha scelto l'utente, col test a due account.
+- [x] Test toccati + `tsc` verdi in locale; la suite intera è della CI.
 
 ## Registro
 
@@ -247,3 +248,8 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   Corpo, zone e pesate passano a `ownedKept`. Test nuovo
   `account/ownedFileMove.test.ts`, con e senza `moveSync`. Dopo F ed E2 in
   `main` resta solo la chiusura.
+- 2026-12-05: **F** unita (#2068, 0b5b74af), nell'OTA 37. Task chiuso:
+  riga in `archive/COMPLETATI.md`, voce tolta da `STATUS.md`. Resta da
+  fare: la prova sul telefono, cioè salvare corpo, pesate, sci e yoga,
+  chiudere l'app a metà e ritrovare i dati; poi un secondo account che non
+  li vede.

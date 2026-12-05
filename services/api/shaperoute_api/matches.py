@@ -51,6 +51,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from route_engine.geo import latlon_to_local
 
+from shaperoute_api.access import RateLimiter
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
     AccountError,
@@ -62,8 +63,10 @@ from shaperoute_api.accounts import (
 from shaperoute_api.activities import Key
 from shaperoute_api.db import Database
 from shaperoute_api.pitches import (
+    LOOKS_PER_MINUTE,
     PITCH_SIDE_MAX_M,
     PITCH_SIDE_MIN_M,
+    TOO_MANY_LOOKS,
     Pitches,
     PitchesBody,
     pitches_dependency,
@@ -643,10 +646,12 @@ def match_routes() -> APIRouter:
         return matches.season(user.id, sport, from_day, to_day, reads)
 
     # The football pitches of OpenStreetMap near the end of a match (part
-    # B5a, pitches.py): signed in only.
+    # B5a, pitches.py): signed in only, LOOKS_PER_MINUTE an account (B8).
+    looks = RateLimiter(LOOKS_PER_MINUTE)
+
     @router.get(
         "/pitches",
-        responses={503: {"model": ErrorBody}},
+        responses={429: {"model": ErrorBody}, 503: {"model": ErrorBody}},
     )
     def near_pitches(
         lat: Annotated[float, Query(ge=-90, le=90, allow_inf_nan=False)],
@@ -654,6 +659,11 @@ def match_routes() -> APIRouter:
         pitches: Near,
         user: Me,
     ) -> PitchesBody:
+        wait = looks.wait_s(str(user.id))
+        if wait > 0:
+            raise AccountError(
+                429, "too_many_requests", TOO_MANY_LOOKS, math.ceil(wait)
+            )
         return pitches_near(pitches, (lat, lon))
 
     # The first time 201, then 200 with what was sent in place of what was.

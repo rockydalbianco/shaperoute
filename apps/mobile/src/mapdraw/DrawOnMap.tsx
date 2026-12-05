@@ -33,6 +33,8 @@ import type { Placed } from "./figure";
 import { FigureTiles } from "./FigureTiles";
 import type { GuideState } from "./guide";
 import { GuideControls } from "./GuideControls";
+import type { HistoryState } from "./history";
+import { HistoryButton } from "./HistorySheet";
 import type { AnchoringWithMagnet } from "./magnet";
 import { MagnetSwitch } from "./MagnetSwitch";
 import { placedTile } from "./resultFigure";
@@ -130,6 +132,9 @@ type Props = {
   /** «Trace a photo» (TASK-347 part E3): the photo under the figure, and
    * what moves it; «Draw route» takes it away. None leaves it out. */
   guide?: GuideState;
+  /** «History» (TASK-347 part E5): the steps with their tools, and «go back
+   * to» one, by «Redo». None leaves it out. */
+  history?: HistoryState;
 };
 
 /**
@@ -145,7 +150,7 @@ type Props = {
  * anchored, then how closely the roads follow it, over the distance; a
  * stroke in the fields says so in the note. A figure asked anchored has
  * «Magnet: Faithful | Normal | Roads» over that line (part E1). Under the
- * tiles, «Trace a photo» (part E3).
+ * tiles, «Trace a photo» (part E3). After «Redo», «History» (part E5).
  */
 export function DrawOnMap({
   mode,
@@ -167,6 +172,7 @@ export function DrawOnMap({
   pieces,
   anchoring,
   guide,
+  history,
 }: Props) {
   // What the angle and the tiles are of: the piece chosen, or the figure.
   const chosen = pieces?.chosen ?? null;
@@ -186,6 +192,7 @@ export function DrawOnMap({
       <View style={styles.top}>
         <Step label={t("Undo")} onPress={onUndo} enabled={canUndo} />
         <Step label={t("Redo")} onPress={onRedo} enabled={canRedo} />
+        {history !== undefined ? <HistoryButton history={history} /> : null}
         <View style={styles.gap} />
         <Step label={t("Clear all")} onPress={askClear} enabled={placed !== null} />
       </View>

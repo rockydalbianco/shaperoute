@@ -117,6 +117,26 @@ test("what changes next time, beside today's", () => {
   expect(nextTime(muscle, easy, 1, new Date(2026, 9, 26), "km", "en")).toEqual([]);
 });
 
+test("a run of a distance, next time in km or in mi (TASK-560 A)", () => {
+  const saturday = liftAndRun.sessions[3];
+  const byDistance = {
+    ...liftAndRun,
+    sessions: liftAndRun.sessions.map((one) =>
+      one.day === saturday.day
+        ? { ...one, run: { kind: "long" as const, distance_m: 12_000 } }
+        : one,
+    ),
+  };
+  const day = byDistance.sessions[3];
+  const after = answered(byDistance, day, "easy");
+  const when = new Date(2026, 10, 7, 9);
+  const [km] = nextTime(byDistance, after, 6, when, "km", "en");
+  const [mi] = nextTime(byDistance, after, 6, when, "mi", "en");
+  expect(km.was).toMatch(/ km$/);
+  expect(mi.was).toMatch(/ mi$/);
+  expect(mi.next).toMatch(/ mi$/);
+});
+
 test("the day a workout or a run was: of its plan, a day that adapts", () => {
   const list = [kept(MUSCLE), kept(LIFT_AND_RUN)];
   expect(adaptDayOf(list, MONDAY, "gym", MUSCLE.key)?.session.day).toBe(1);

@@ -1,7 +1,7 @@
 # TASK-562 — «Send to a friend» su un post di piano o di routine
 
-**Stato**: Parte 0 · l'utente ha scelto (b), mandarli davvero; lista dei
-file a fork 4
+**Stato**: In corso · B1 = #2023 («pronta» a fork 4, passo 42); B2 dopo
+il passo 42
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-562-part-0`, senza PR (la raccoglie fork 4
 nel lotto docs); poi una PR per parte
@@ -162,3 +162,12 @@ Ordine: B1 → passo 42 → B2 → OTA. Nessun codice prima del via di fork 4.
   all'utente.
 - 2026-12-05 — l'utente sceglie (b): piani e routine si mandano davvero.
   Parti B1 (server, passo 42) e B2 (scheda in chat, app); lista a fork 4.
+- 2026-12-05 — fork 4 approva la lista; via sulla B1. **B1** = #2023:
+  `_sendable_post` senza JOIN su runs e con `SENDABLE_SQL` (corsa, piano,
+  routine; foto e sonno restano rifiutati); `_post_cards` con `LEFT JOIN`
+  e `Reads.drawings_sql()`; `PostCardBody.source` e `name` facoltativi
+  (scheda: `activity` `gym` / `stretching`, distanza 0, nessuna linea).
+  Fuori lista due file nuovi, detti a fork 4: `fixtures/message-post-plan.json`
+  e `test/message-post-plan.test.ts`. In locale 16 test di
+  `test_message_posts.py` verdi. `PostCard.tsx` e `messagePost.ts` sono
+  liberi per la B2 (fork 4); la B2 mostra foto all'utente prima della PR.

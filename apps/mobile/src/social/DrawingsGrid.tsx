@@ -12,6 +12,7 @@ import { dayLabel } from "../activities/activityText";
 import { RUN_DRAWING_PAD, RunDrawing } from "../activities/RunDrawing";
 import { isTrackless } from "../activities/snow";
 import { isGymPlanPosted } from "../api/planPosts";
+import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { CardMapsCredit } from "../explore/RouteCard";
 import { useFeedMap } from "../feed/FeedMaps";
 import { isSleepPost } from "../feed/sleepPost";
@@ -32,6 +33,7 @@ import { Tap } from "../ui/Tap";
 import { useDrawingsDoor } from "./drawingsDoor";
 import { useFollowsDoor } from "./followsDoor";
 import { PlanGridTile } from "./PlanGridTile";
+import { RoutineGridTile } from "./RoutineGridTile";
 import { useSeen } from "./scrollSight";
 import { ThumbPhoto } from "./ThumbPhoto";
 
@@ -187,11 +189,11 @@ export function DrawingsGrid({ publicId, own, titled = true }: Props) {
       ) : shown.kind === "ready" ? (
         <>
           <View style={styles.grid}>
-            {/* A stretching routine posted (TASK-466 part EB) has no cell
-                yet: it comes with part EC, never as an empty line. The
-                shared type of a post's `source` names only a run's. */}
+            {/* A stretching routine posted has its cell (TASK-466 part
+                EC); one that does not read is left out, never shown as an
+                empty line. */}
             {shown.drawings
-              .filter(({ source }: { source?: string }) => source !== ROUTINE_SOURCE)
+              .filter((drawing) => !unreadRoutine(drawing))
               .map((drawing) => (
                 <DrawingCell
                   key={drawing.id}
@@ -221,6 +223,14 @@ export function DrawingsGrid({ publicId, own, titled = true }: Props) {
       ) : null}
     </View>
   );
+}
+
+/** A stretching routine posted whose routine this version cannot read: it
+ * has no line to draw either, so it has no cell. The shared type of a
+ * post's `source` names only a run's. */
+function unreadRoutine(drawing: Drawing): boolean {
+  const source: string | undefined = drawing.source;
+  return source === ROUTINE_SOURCE && !isStretchRoutinePosted(drawing.routine);
 }
 
 /** A drawing is one line: the run, drawn in the route's yellow as in «Feed». */
@@ -265,6 +275,10 @@ const DrawingCell = memo(function DrawingCell({
   const source: string | undefined = drawing.source;
   const plan =
     source === PLAN_SOURCE && isGymPlanPosted(drawing.plan) ? drawing.plan : null;
+  const routine =
+    source === ROUTINE_SOURCE && isStretchRoutinePosted(drawing.routine)
+      ? drawing.routine
+      : null;
   return (
     <Tap
       ref={place}
@@ -287,6 +301,10 @@ const DrawingCell = memo(function DrawingCell({
       ) : /* A gym plan posted: its name and week (TASK-485 part C). */
       plan !== null ? (
         <PlanGridTile plan={plan} size={size} />
+      ) : /* A stretching routine posted: its name and first exercises
+         (TASK-466 part EC). */
+      routine !== null ? (
+        <RoutineGridTile routine={routine} size={size} />
       ) : /* A workout at the gym has no line: its tile (TASK-385 B0). */
       isTrackless(drawing.activity) ? (
         <GymTile width={size} height={size} />

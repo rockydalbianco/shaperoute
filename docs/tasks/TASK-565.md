@@ -174,7 +174,9 @@ tardi», già nell'app:
 
 La riga prende il posto di «Preparo la mappa…» per un posto che il server
 deve ancora costruire; la nota appare solo senza account, sotto «Fino a
-{count} posti.». Toccando la riga si apre l'accesso, come altrove.
+{count} posti.». La riga è grigia e non si tocca, come «Accedi per
+condividere dal vivo» (scritto qui prima come «toccando la riga si apre
+l'accesso»: cambiato in F2, #2069, e detto all'utente il 2026-12-05).
 
 ### 1-5 · Un PNG da 50 MP prende ~600 MB
 

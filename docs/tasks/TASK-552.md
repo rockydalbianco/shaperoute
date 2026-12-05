@@ -520,6 +520,23 @@ PR, ognuna con la sua lista al Coordinatore.
       della B5b. Testo «Tap two opposite corners of the pitch»; tedesco,
       spagnolo e francese col sì dell'utente.
 
+**Esito della B5a** (2026-12-05): PR #2025 «pronta» 495c4734. Due
+fixture nuove al posto della modifica di `match.json` (i test B3 dell'app
+confrontano la richiesta con quel file): `match-pitch.json`,
+`pitches.json`. Il 503 usa il codice `map_data_unavailable` che c'era:
+`schemas.py` non è toccato. Cache del server in
+`/app/data/cache/pitches/`, pochi kB per cella. Sul server con un passo
+dopo il 41 (`0105` e riavvio).
+
+**Bozza della riga privacy** (per la PR privacy dell'accensione di B; la
+decide l'utente, la porta il Coordinatore): «Quando registri una partita
+di calcio o calcetto all'aperto, a fine partita il nostro server chiede a
+OpenStreetMap (Overpass) i campi da calcio nella zona di circa un
+chilometro dove hai giocato, per disegnare la tua mappa di calore. A
+OpenStreetMap arriva solo il riquadro della zona, mai chi sei o il punto
+esatto; la risposta resta sul nostro server 30 giorni ed è la stessa per
+chiunque giochi lì.»
+
 La mappa di calore nella pagina dell'attività di una partita (dal campo
 salvato) è una parte a sé dopo la B5c, con la sua lista.
 

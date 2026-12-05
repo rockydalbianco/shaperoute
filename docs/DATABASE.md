@@ -1734,6 +1734,16 @@ Coordinatore). **La partita di calcio o calcetto**, oltre alla sua corsa:
   finte (PostGIS locale): 0,2 s con 0, 10 000, 100 000 e 1 000 000 di
   corse (misura nella #1950). Test in `test_matches.py`.
 
+Migrazione `0105_match_pitch.sql` (TASK-552 parte B5a, ADR-0436; numero del
+Coordinatore). **Il campo della partita**: colonna `pitch` (jsonb) in
+`run_matches`, `{corners: [[lat, lon] ×4], source: "osm" | "taps"}`, il
+rettangolo su cui l'app disegna la mappa di calore della traccia. Il
+vincolo dice solo che è un oggetto; angoli e lati li controlla l'API
+(`matches.py`). Senza default e col vincolo `NOT VALID`, come la `0103`:
+la tabella non è riscritta né letta, le partite di prima restano senza
+campo (`NULL`). Su righe finte (PostGIS locale): 0,028 s con 1 000 000 di
+partite (misura nella #2025). Test in `test_matches.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

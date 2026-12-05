@@ -1,6 +1,7 @@
 # TASK-563 — Più ricette, divise in primi, secondi e dolci
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-05, codice in una PR
+**Stato**: Done · 2026-12-05 · #2046 · 36 ricette in cinque gruppi; restano
+l'OTA (il Coordinatore la chiede all'utente) e la prova sul telefono
 **Fase**: 5 · **Filone**: Allenamento/Alimentazione
 **Branch**: parte 0 `docs/TASK-563-part-0` (senza PR, la raccoglie il
 Coordinatore nel lotto docs); codice `feat/TASK-563-more-recipes`
@@ -88,12 +89,26 @@ dei passi in francese, tedesco e spagnolo scritte da MuW come per la parte L.
   stava, i tre nomi nuovi in un blocco «TASK-563» accanto a quello della
   parte L
 
-## Prima di «pronta»
+## Com'è uscita
 
-- Foto dal simulatore all'utente (lista coi gruppi nuovi e una ricetta
-  nuova): turno dal Coordinatore.
-- OTA dal Coordinatore, col sì dell'utente.
+- **#2046** (branch `feat/TASK-563-more-recipes`, 6cc19861, 14 file della
+  lista): gruppi `breakfast`, `first`, `second`, `desserts`, `snacks`; le 24
+  ricette coi testi in 4 lingue e il loro aspetto; un test controlla le
+  regole leggere di ognuna (kcal, olio, miele/acero, niente zucchero).
+- Nei passi inglesi nessuna parola «light» (anche «lightly»): il test dei
+  testi la rifiuta come parola da dieta.
+- Foto dal simulatore (iPhone 17, app in italiano) in
+  `out/TASK-563/shots/` nella copia principale: approvate dall'utente il
+  2026-12-05 («Sì, vanno bene»).
+
+## Resta
+
+- OTA: la chiede il Coordinatore all'utente.
+- Prova sul telefono: le cinque sezioni e una ricetta nuova.
+- TASK-564 mette la sezione «Ricette degli utenti» sotto la lista.
 
 ## Registro
 
 - 2026-12-05: parte 0 chiusa con l'utente; numero dal Coordinatore (fork 4).
+- 2026-12-05: sì dell'utente ai nomi (gruppi e 24 ricette, 5 lingue) e alle
+  foto; #2046 armata dal Coordinatore a 6cc19861.

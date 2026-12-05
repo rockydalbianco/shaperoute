@@ -15,6 +15,7 @@ import {
   paceLabel,
   runDistanceLabel,
 } from "../units/format";
+import { clockText } from "../units/duration";
 import { speedIn, speedUnit } from "../units/runFormat";
 import { appUnits, type Units } from "../units/units";
 import { inKnots, inNauticalMiles } from "../water/waterSport";
@@ -89,11 +90,7 @@ export const MIN_COLUMN = 0.06;
 
 /** "28:10", "1:02:03": a time as a watch shows it. */
 export function clockLabel(seconds: number): string {
-  const whole = Math.max(0, Math.round(seconds));
-  const h = Math.floor(whole / 3600);
-  const m = Math.floor((whole % 3600) / 60);
-  const s = String(whole % 60).padStart(2, "0");
-  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+  return clockText(seconds);
 }
 
 /** "18.4 km/h", "11.4 mph"; none for a way too short to tell. */

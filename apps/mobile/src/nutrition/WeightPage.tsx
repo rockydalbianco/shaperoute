@@ -18,6 +18,7 @@ import {
 } from "../body/weighIns";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
@@ -25,7 +26,7 @@ import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { signedKcal } from "./activityEnergy";
 import { NutritionSheet } from "./AddFoodSheet";
-import type { LocalDay } from "./localDay";
+import { type LocalDay, startOf } from "./localDay";
 import { chartPoints, WeightChart } from "./WeightChart";
 import { WeightGoalView } from "./WeightGoalSheet";
 import { useWeightPeriod } from "./weightPeriod";
@@ -233,6 +234,11 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
         style={styles.row}
         onPress={() => setView({ at: "goal" })}
         accessibilityRole="button"
+        accessibilityLabel={
+          weighIns.goal === null
+            ? t("My goal weight")
+            : `${t("My goal weight")}, ${label(weighIns.goal.kg)}`
+        }
         testID="weight-open-goal"
       >
         <Text style={styles.text}>{t("My goal weight")}</Text>
@@ -255,6 +261,7 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
                 style={styles.row}
                 onPress={() => setView({ at: "edit", day: entry.day })}
                 accessibilityRole="button"
+                accessibilityLabel={`${wordDay(entry.day, today)}, ${label(entry.kg)}`}
                 testID={`weight-entry-${entry.day}`}
               >
                 <Text style={styles.text}>{shortDay(entry.day, today)}</Text>
@@ -275,6 +282,25 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
       )}
     </ScrollView>
   );
+}
+
+/** The day of a weigh-in in words, for a screen reader (TASK-541):
+ * «Wednesday 4 September», with its year when it is of another year; the
+ * row itself shows «4 Sep». */
+export function wordDay(day: LocalDay, today: LocalDay): string {
+  const date = startOf(day);
+  if (date === null) {
+    return "";
+  }
+  const words: Intl.DateTimeFormatOptions = {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  };
+  if (day.slice(0, 4) !== today.slice(0, 4)) {
+    words.year = "numeric";
+  }
+  return date.toLocaleDateString(appLanguage(), words);
 }
 
 /** A view inside the page, with a way back to it. */
@@ -434,7 +460,7 @@ function Choices({
             style={[styles.choice, chosen && styles.choiceOn]}
             onPress={() => onChoose(option.key)}
             accessibilityRole="radio"
-            accessibilityState={{ selected: chosen }}
+            accessibilityState={{ checked: chosen }}
             testID={`${testID}-${option.key}`}
           >
             <Text style={chosen ? styles.text : styles.muted}>{option.label}</Text>

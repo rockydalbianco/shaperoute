@@ -1,5 +1,10 @@
 import { t } from "../i18n";
-import { type RouteProgress, type RunNumbers, unitOf } from "../screens/RunPanel";
+import {
+  distanceUnitOf,
+  type RouteProgress,
+  type RunNumbers,
+  unitOf,
+} from "../screens/RunPanel";
 import type { TileKind } from "./tiles";
 
 /**
@@ -80,13 +85,14 @@ export function tileValue(
 ): TileValue | null {
   switch (kind) {
     case "distance":
+      // Under sail in nautical miles (TASK-533 part B2b).
       return {
         label: t("Distance"),
         value: numbers.km,
-        unit: numbers.units,
+        unit: distanceUnitOf(numbers),
         spoken: t("Distance: {distance} {units}", {
           distance: numbers.km,
-          units: numbers.units,
+          units: distanceUnitOf(numbers),
         }),
       };
     case "route":

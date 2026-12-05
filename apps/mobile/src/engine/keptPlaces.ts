@@ -1,7 +1,9 @@
 import type { LatLon } from "@shaperoute/shared-types";
 import { File, Paths } from "expo-file-system";
 
+import { authHeaders } from "../api/accounts";
 import { apiKey as configuredKey, keyHeaders } from "../api/apiUrl";
+import { loadSession } from "../account/sessionStore";
 import { PHONE_HEADER, phoneId, retryAt } from "./prefetch";
 import {
   AROUND_MARGIN_M,
@@ -24,6 +26,12 @@ import {
  * at each opening of the app). After a 429 (three new places a day) or a
  * 503 (Overpass refused) it waits for Retry-After. A server without the
  * places answers 404: the phone then downloads what it has there, if any.
+ *
+ * Only an account asks for a zone the server has yet to prepare (TASK-565,
+ * ADR-0443, the user's choice of 2026-12-05): the request carries the
+ * session's token when there is one, and a 401 marks the place
+ * `needsAccount`, shown as «Sign in to get this map» and not asked again
+ * until the phone is signed in. A zone already ready comes without one.
  *
  * The zones of kept places are out of the 2 GB and never deleted by
  * themselves (`ZoneEntry.kept`): only removing the place, or «Delete».
@@ -59,6 +67,9 @@ export type KeptPlace = {
   status: PlaceStatus;
   /** Not asked again before this, in ms since 1970 (after 429 or 503). */
   waitUntil: number;
+  /** The server prepares it only for an account (a 401): asked again once
+   * the phone is signed in. Missing in a list from before TASK-565. */
+  needsAccount?: boolean;
 };
 
 export type AddOutcome = "added" | "already" | "full";
@@ -88,7 +99,8 @@ function isPlace(value: unknown): value is KeptPlace {
     (place.status === "ready" ||
       place.status === "preparing" ||
       place.status === "later") &&
-    typeof place.waitUntil === "number"
+    typeof place.waitUntil === "number" &&
+    (place.needsAccount === undefined || typeof place.needsAccount === "boolean")
   );
 }
 
@@ -187,6 +199,8 @@ export function forgetPlaces(): void {
 
 type KeepOptions = {
   apiKey?: string | null;
+  /** The session's token; the one kept on the phone when not given. */
+  token?: string | null;
   fetchFn?: typeof fetch;
   download?: typeof downloadZone;
   now?: () => number;
@@ -212,6 +226,7 @@ async function keepAll(
   baseUrl: string,
   {
     apiKey = configuredKey(),
+    token = loadSession()?.token ?? null,
     fetchFn = fetch,
     download = downloadZone,
     now = Date.now,
@@ -221,7 +236,16 @@ async function keepAll(
     if (place.status === "ready" || now() < place.waitUntil) {
       continue;
     }
-    const next = await keepOne(baseUrl, place, { apiKey, fetchFn, download, now });
+    if (place.needsAccount === true && token === null) {
+      continue; // asked again once signed in
+    }
+    const next = await keepOne(baseUrl, place, {
+      apiKey,
+      token,
+      fetchFn,
+      download,
+      now,
+    });
     if (next === null) {
       return; // no answer: offline, the others would not come either
     }
@@ -231,24 +255,26 @@ async function keepAll(
       (each) => each.network === place.network && samePoint(each.point, place.point),
     );
     if (at >= 0) {
-      places[at] = { ...places[at], ...next };
+      places[at] = { ...places[at], needsAccount: false, ...next };
       savePlaces(places);
     }
   }
 }
 
-type Change = Pick<KeptPlace, "zone" | "status" | "waitUntil">;
+type Change = Pick<KeptPlace, "zone" | "status" | "waitUntil" | "needsAccount">;
 
 async function keepOne(
   baseUrl: string,
   place: KeptPlace,
   {
     apiKey,
+    token,
     fetchFn,
     download,
     now,
   }: Required<Pick<KeepOptions, "fetchFn" | "download" | "now">> & {
     apiKey: string | null;
+    token: string | null;
   },
 ): Promise<Change | null> {
   const [lat, lon] = place.point;
@@ -259,6 +285,7 @@ async function keepOne(
       headers: {
         "Content-Type": "application/json",
         ...keyHeaders(apiKey),
+        ...(token === null ? {} : authHeaders(token)),
         [PHONE_HEADER]: phoneId(),
       },
       body: JSON.stringify({ lat, lon }),
@@ -268,6 +295,12 @@ async function keepOne(
   }
   if (answer.status === 202) {
     return { zone: null, status: "preparing", waitUntil: 0 };
+  }
+  if (answer.status === 401) {
+    // Not ready, and only an account asks for it (TASK-565). With a token
+    // the session ended: not asked again for a while, as any refusal.
+    const waitUntil = token === null ? 0 : now() + LATER_MS;
+    return { zone: null, status: "later", waitUntil, needsAccount: true };
   }
   if (answer.status === 429 || answer.status === 503) {
     return {

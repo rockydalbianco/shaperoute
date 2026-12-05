@@ -10,7 +10,7 @@ import threading
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from shaperoute_api.winds.grid import WindGrid
+from shaperoute_api.winds.grid import MISSING, WindGrid
 from shaperoute_api.winds.sources import ECMWF, ICON_D2
 
 DIR_VARIABLE = "SHAPEROUTE_WINDS_DIR"
@@ -18,6 +18,16 @@ DIR_VARIABLE = "SHAPEROUTE_WINDS_DIR"
 FRESH = {ICON_D2: timedelta(hours=12), ECMWF: timedelta(hours=36)}
 # The finer model first, where it reaches.
 PREFERRED = (ICON_D2, ECMWF)
+
+
+def has_wind(grid: WindGrid, lat: float, lon: float) -> bool:
+    """Whether the grid point nearest (lat, lon) has a wind at the highest
+    level, never under the ground. ICON-D2's own rim is empty at every
+    level (TASK-533 D1a): there the next model answers."""
+    nlat, nlon = grid.shape
+    i = min(nlat - 1, max(0, round((lat - grid.lat0) / grid.dlat)))
+    j = min(nlon - 1, max(0, round((lon - grid.lon0) / grid.dlon)))
+    return MISSING not in (int(grid.u[0, -1, i, j]), int(grid.v[0, -1, i, j]))
 
 
 def file_of(directory: Path, grid: WindGrid) -> Path:
@@ -61,12 +71,14 @@ class WindStore:
         return out
 
     def best(self, lat: float, lon: float, now: datetime) -> WindGrid | None:
-        """The finest fresh grid that covers (lat, lon), or None."""
+        """The finest fresh grid that covers (lat, lon) with a wind there,
+        or None."""
         grids = [
             grid
             for grid in self.grids()
             if grid.covers(lat, lon)
             and now - grid.run <= FRESH.get(grid.source, FRESH[ECMWF])
+            and has_wind(grid, lat, lon)
         ]
         for source in PREFERRED:
             for grid in grids:

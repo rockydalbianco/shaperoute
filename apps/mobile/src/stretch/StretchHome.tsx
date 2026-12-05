@@ -1,4 +1,12 @@
-import { type Ref, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Animated, Easing, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
@@ -37,18 +45,48 @@ import { choiceFor, useChoices } from "./stretchChoices";
 import { StretchWeek } from "./StretchWeek";
 import { todayCategory } from "./today";
 import { TodayCard } from "./TodayCard";
-import { useStretchWeek } from "./useStretchWeek";
+import { type StretchWeek as Week, useStretchWeek } from "./useStretchWeek";
 
 /** How long each part of the home takes to come in, and how far apart. */
 export const ENTER_MS = 320;
 export const ENTER_GAP_MS = 70;
+
+/**
+ * What of the home is drawn (TASK-526 part B, ADR-0421): all of it in
+ * «Draw», as always; in the Stretching mode «today» on the page «Today»
+ * and «routines» on the page «Routines».
+ */
+export type HomePart = "all" | "today" | "routines";
 
 type Props = {
   /** The moment «Today» is asked for; now, unless a test says. */
   now?: Date;
   /** For the tests: the API asked with this instead of `fetch`. */
   fetchFn?: typeof fetch;
+  /** What of the home is drawn; all of it unless the mode says. */
+  part?: HomePart;
+  /** Over the routine of «Today», under the week: the course in progress
+   * of the mode's «Today». */
+  over?: ReactNode;
+  /** Under «My routines», once the week is read (null until then and for
+   * whoever is not signed in): the last session of the mode's «Today». */
+  under?: (week: Week | null) => ReactNode;
 };
+
+/** The style of a part coming in: up from below, from clear. */
+function coming(part: Animated.Value) {
+  return {
+    opacity: part,
+    transform: [
+      {
+        translateY: part.interpolate({
+          inputRange: [0, 1],
+          outputRange: [space.lg, 0],
+        }),
+      },
+    ],
+  };
+}
 
 /** A group's title in its colour, with what it holds beside it. `ref` is
  * the view a shortcut scrolls the page to. */
@@ -87,16 +125,86 @@ function GroupTitle({
  * a touch scrolls the page of «Draw» down to that group (`jumpTo`).
  *
  * The routines someone made (TASK-466 part E, «My routines») go between
- * «Today» and the groups: that part mounts them there.
+ * «Today» and the groups.
+ *
+ * In the Stretching mode (TASK-526 part B, ADR-0421) the home is split in
+ * two pages by `part`: «today» is the week, the routine of the moment and
+ * «My routines»; «routines» is the shortcuts, the groups and the courses.
+ * Only the part drawn asks the API for the week.
  */
-export function StretchHome({ now, fetchFn }: Props) {
-  const choices = useChoices();
+export function StretchHome({ now, fetchFn, part = "all", over, under }: Props) {
   const reduced = useReduceMotion();
   const [open, setOpen] = useState<string | null>(null);
-  // The page of «Draw» this home scrolls in, and each group's title on it:
-  // a shortcut brings one to the top.
-  const page = useContext(TourScrollContext);
-  const titles = useRef<Partial<Record<CategoryGroup, View | null>>>({});
+  const today = part !== "routines";
+  const groups = part !== "today";
+
+  const [entered] = useState(() => GROUPS.map(() => new Animated.Value(0)));
+  const [first] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const parts = groups ? [first, ...entered] : [first];
+    if (reduced) {
+      parts.forEach((one) => one.setValue(1));
+      return;
+    }
+    const arriving = Animated.stagger(
+      ENTER_GAP_MS,
+      parts.map((one) =>
+        Animated.timing(one, {
+          toValue: 1,
+          duration: ENTER_MS,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ),
+    );
+    arriving.start();
+    return () => arriving.stop();
+  }, [entered, first, groups, reduced]);
+
+  return (
+    <View style={styles.home} testID="stretch-home">
+      {today && (
+        <TodayPart
+          now={now}
+          fetchFn={fetchFn}
+          first={first}
+          over={over}
+          under={under}
+          onOpen={setOpen}
+        />
+      )}
+      {groups && (
+        <GroupsPart
+          first={first}
+          entered={entered}
+          reduced={reduced}
+          onOpen={setOpen}
+        />
+      )}
+      {open !== null && (
+        <CategoryPage key={open} categoryKey={open} onClose={() => setOpen(null)} />
+      )}
+    </View>
+  );
+}
+
+/** The week, the routine for this moment with «Start», «My routines». */
+function TodayPart({
+  now,
+  fetchFn,
+  first,
+  over,
+  under,
+  onOpen,
+}: {
+  now?: Date;
+  fetchFn?: typeof fetch;
+  first: Animated.Value;
+  over?: ReactNode;
+  under?: (week: Week | null) => ReactNode;
+  onOpen: (key: string) => void;
+}) {
+  const choices = useChoices();
   // The proposal of the moment the home was opened: it does not change
   // under the finger at ten o'clock sharp. It does once the week is read,
   // when a sport was done in the last hours (part D2).
@@ -105,40 +213,50 @@ export function StretchHome({ now, fetchFn }: Props) {
   const last = week?.last ?? null;
   const today = useMemo(() => category(todayCategory(opened, last)), [opened, last]);
   const routine = compose(today, choiceFor(today, choices));
+  return (
+    <>
+      {week !== null && (
+        <StretchWeek
+          week={week}
+          today={(opened.getDay() + 6) % 7}
+          tint={color.stretch.more}
+        />
+      )}
+      {over}
+      <Animated.View style={coming(first)}>
+        <TodayCard
+          of={today}
+          routine={routine}
+          tint={color.stretch[today.group]}
+          onStart={() =>
+            startCategorySession(today.key, routine.choice.minutes, routine.exercises)
+          }
+          onSee={() => onOpen(today.key)}
+        />
+      </Animated.View>
+      <MyRoutines fetchFn={fetchFn} />
+      {under?.(week)}
+    </>
+  );
+}
 
-  const [entered] = useState(() => GROUPS.map(() => new Animated.Value(0)));
-  const [first] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    const parts = [first, ...entered];
-    if (reduced) {
-      parts.forEach((part) => part.setValue(1));
-      return;
-    }
-    const coming = Animated.stagger(
-      ENTER_GAP_MS,
-      parts.map((part) =>
-        Animated.timing(part, {
-          toValue: 1,
-          duration: ENTER_MS,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-      ),
-    );
-    coming.start();
-    return () => coming.stop();
-  }, [entered, first, reduced]);
-  const coming = (part: Animated.Value) => ({
-    opacity: part,
-    transform: [
-      {
-        translateY: part.interpolate({
-          inputRange: [0, 1],
-          outputRange: [space.lg, 0],
-        }),
-      },
-    ],
-  });
+/** The shortcuts, every category by group, the courses that are
+ * stretching too. */
+function GroupsPart({
+  first,
+  entered,
+  reduced,
+  onOpen,
+}: {
+  first: Animated.Value;
+  entered: readonly Animated.Value[];
+  reduced: boolean;
+  onOpen: (key: string) => void;
+}) {
+  // The page this home scrolls in, and each group's title on it: a
+  // shortcut brings one to the top.
+  const page = useContext(TourScrollContext);
+  const titles = useRef<Partial<Record<CategoryGroup, View | null>>>({});
 
   const tile = (
     of: Category,
@@ -155,7 +273,7 @@ export function StretchHome({ now, fetchFn }: Props) {
       detail={detail}
       tint={color.stretch[of.group]}
       icon={MOMENT_ICONS[of.key] ?? SPORT_ICONS[pairOf(of.key)?.of ?? ""]}
-      onPress={() => setOpen(of.key)}
+      onPress={() => onOpen(of.key)}
       wide={wide}
       testID={`stretch-tile-${of.key}`}
     />
@@ -172,27 +290,7 @@ export function StretchHome({ now, fetchFn }: Props) {
   const sportFaces = facesOf(sports);
 
   return (
-    <View style={styles.home} testID="stretch-home">
-      {week !== null && (
-        <StretchWeek
-          week={week}
-          today={(opened.getDay() + 6) % 7}
-          tint={color.stretch.more}
-        />
-      )}
-      <Animated.View style={coming(first)}>
-        <TodayCard
-          of={today}
-          routine={routine}
-          tint={color.stretch[today.group]}
-          onStart={() =>
-            startCategorySession(today.key, routine.choice.minutes, routine.exercises)
-          }
-          onSee={() => setOpen(today.key)}
-        />
-      </Animated.View>
-      <MyRoutines fetchFn={fetchFn} />
-
+    <>
       {/* The shortcuts to the groups: far down a long page, one touch away. */}
       <Animated.View style={coming(first)}>
         <ScrollView
@@ -279,10 +377,7 @@ export function StretchHome({ now, fetchFn }: Props) {
       </View>
 
       <Text style={styles.stop}>{t("Stop if it hurts.")}</Text>
-      {open !== null && (
-        <CategoryPage key={open} categoryKey={open} onClose={() => setOpen(null)} />
-      )}
-    </View>
+    </>
   );
 }
 

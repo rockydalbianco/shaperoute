@@ -4464,6 +4464,8 @@ export const IT: Table = {
   "Paragliding mode": "Modalità parapendio",
   "Turns MuW into your paragliding app":
     "Trasforma MuW nella tua app per il parapendio",
+  // TASK-526 part B: the page «Routines» of the Stretching mode; approved by the user on 2026-11-29 (Annex A) and 2026-12-05.
+  Routines: "Routine",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Apre la pagina del gruppo",

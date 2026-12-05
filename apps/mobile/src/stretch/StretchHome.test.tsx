@@ -205,6 +205,69 @@ describe("the stretching home", () => {
   });
 });
 
+/** The test ids in the rendered tree, in the order of the page. */
+function testIDs(node: unknown): string[] {
+  if (node === null || typeof node !== "object") {
+    return [];
+  }
+  if (Array.isArray(node)) {
+    return node.flatMap(testIDs);
+  }
+  const { props, children } = node as {
+    props?: { testID?: string };
+    children?: unknown[] | null;
+  };
+  return [
+    ...(typeof props?.testID === "string" ? [props.testID] : []),
+    ...testIDs(children ?? null),
+  ];
+}
+
+describe("the home split in two for the Stretching mode (TASK-526 part B)", () => {
+  it("«today» has the routine of the moment and «My routines», no group", async () => {
+    await render(<StretchHome now={at(7)} part="today" />);
+    await act(() => jest.advanceTimersByTimeAsync(ENTER_MS + 6 * ENTER_GAP_MS));
+    expect(screen.getByRole("header", { name: "Morning" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("stretch-shortcuts")).toBeNull();
+    expect(screen.queryByTestId("stretch-tile-neck")).toBeNull();
+    expect(screen.queryByTestId("stretch-courses")).toBeNull();
+  });
+
+  it("«today» puts `over` above the routine and `under` after it", async () => {
+    const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
+    const under = jest.fn(() => <Text testID="under">under</Text>);
+    await render(
+      <StretchHome
+        now={at(7)}
+        part="today"
+        over={<Text testID="over">over</Text>}
+        under={under}
+      />,
+    );
+    await act(() => jest.advanceTimersByTimeAsync(ENTER_MS + 6 * ENTER_GAP_MS));
+    expect(testIDs(screen.toJSON())).toEqual(
+      expect.arrayContaining(["over", "stretch-today", "under"]),
+    );
+    const order = testIDs(screen.toJSON()).filter((id) =>
+      ["over", "stretch-today", "under"].includes(id),
+    );
+    expect(order).toEqual(["over", "stretch-today", "under"]);
+    // Signed out, no week.
+    expect(under).toHaveBeenLastCalledWith(null);
+  });
+
+  it("«routines» has the shortcuts, the groups and the courses, no «Today»", async () => {
+    await render(<StretchHome now={at(7)} part="routines" />);
+    await act(() => jest.advanceTimersByTimeAsync(ENTER_MS + 6 * ENTER_GAP_MS));
+    expect(screen.queryByTestId("stretch-today")).toBeNull();
+    expect(screen.getByTestId("stretch-shortcuts")).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^stretch-tile-[A-Za-z_]+$/)).toHaveLength(
+      12 + 7 + 14 + 1 + 5,
+    );
+    expect(screen.getByTestId("stretch-courses")).toBeOnTheScreen();
+  });
+});
+
 describe("the week and the sport just done, for whoever is signed in", () => {
   const door = {
     apiUrl: "http://api",

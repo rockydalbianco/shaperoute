@@ -226,8 +226,9 @@ test("«Customize» hides a card and moves another, at once", async () => {
     "water-bests",
     "water-per-outing",
   ]);
-  // The first card cannot go up.
-  expect(within(editor).getByTestId("water-editor-up-season")).toBeDisabled();
+  // The first card, the wind (part D2), cannot go up.
+  expect(within(editor).getByTestId("water-editor-up-wind")).toBeDisabled();
+  expect(within(editor).getByTestId("water-editor-up-season")).not.toBeDisabled();
   await fireEvent.press(within(editor).getByTestId("water-editor-reset"));
   expect(cardOrder()).toHaveLength(5);
 });
@@ -252,18 +253,20 @@ test("a long press on a tile chooses its number; a sailing layout is its own", a
   ]);
 });
 
-test("signed out, the button alone", async () => {
+test("signed out, the button and the wind alone", async () => {
   const onRecord = jest.fn();
   await shown(outingsApi([TORBOLE]), { signedIn: false, onRecord });
+  expect(screen.getByTestId("surface-wind-card")).toBeTruthy();
   expect(screen.queryByTestId("water-last")).toBeNull();
   expect(screen.queryByTestId("water-customize")).toBeNull();
   await fireEvent.press(screen.getByTestId("outings-record"));
   expect(onRecord).toHaveBeenCalledTimes(1);
 });
 
-test("without outings, no card", async () => {
+test("without outings, no card but the wind (part D2)", async () => {
   await shown(outingsApi([]));
   expect(screen.getByTestId("outings-record")).toBeTruthy();
+  expect(screen.getByTestId("surface-wind-card")).toBeTruthy();
   expect(screen.queryByTestId("water-season")).toBeNull();
   expect(screen.queryByTestId("water-customize")).toBeNull();
 });

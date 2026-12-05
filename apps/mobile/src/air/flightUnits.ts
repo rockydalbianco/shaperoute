@@ -1,4 +1,5 @@
 import { METRES_PER_FOOT, METRES_PER_KM, METRES_PER_MILE } from "../units/format";
+import { timeOfDay } from "../units/timeOfDay";
 import type { Units } from "../units/units";
 
 /**
@@ -170,8 +171,7 @@ export function durationText(ms: number | null): string {
   return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
-/** "14:05", the phone's clock. */
+/** "14:05", or "2:05 PM" in English: a time of the flight's day. */
 export function clockText(ms: number): string {
-  const at = new Date(ms);
-  return `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`;
+  return timeOfDay(ms);
 }

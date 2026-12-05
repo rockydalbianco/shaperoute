@@ -600,8 +600,14 @@ Mac: Torbole ~3 kn raffiche ~5, Cagliari 4–5 kn da NNO (ECMWF), Florida
 ECMWF; ICON-EU fresco 18 h), `job.py` (sorgente `icon-eu`, corse ogni
 6 h), `tests/test_winds_surface.py`. Prova vera dal Mac sul run delle 06Z:
 reticolo 593 × 753, 4 ore in 19 s; Tarifa levante ~18 kn raffiche ~25,
-Cagliari ~4 kn. **Resta**: la PR (dopo il via del Coordinatore) e lo step
-sul server con una riga di cron sua per `winds.job icon-eu`.
+Cagliari ~4 kn. PR #2101, in `main` il 2026-12-05 (`5311afad`); in più
+un 404 o la rete scrivono una riga sola senza Traceback e il file buono di
+prima resta, e senza argomenti il lavoro resta `icon-d2 ecmwf`. Misura del
+giro intero (49 h): 191 s dal Mac, picco 142 MB, griglia 66 MB caricata da
+un solo processo dell'API, file 19 MB. **Resta**: lo step 45 sul server
+(riga di cron sua con lock `/tmp/muw-winds-icon-eu.lock`, giro a mano,
+controlli: Torbole icon-d2, Cagliari e Tarifa icon-eu, Capo Nord ecmwf) col
+sì dell'utente; il pezzo dello step è nelle note della sessione.
 
 **D0 + E0 — privacy, PR #2089** (una sola per il vento e gli spot, al turno
 «privacy: libera» del Coordinatore dopo #2051): nel paragrafo «La tua
@@ -614,7 +620,21 @@ Testi approvati dall'utente il 2026-12-05 («Sì, approvo»), cinque lingue;
 il sito rifatto con `site/tools/make_privacy.mjs`, online con lo step del
 Coordinatore all'accensione. In `main` il 2026-12-05 (`b9c1e9e9`).
 
-**Poi**: D2 (la scheda «Wind»), dopo lo step 44.
+**D2 — la scheda «Wind», PR #2109** (`feat/TASK-533-d2-wind-card`, dopo
+lo step 44): `api/surfaceWinds.ts` (`GET /winds/surface`, posto a 2
+decimali), `water/surfaceWind.ts` (tenuto sul telefono fino a 5 posti, di
+nuovo dopo 3 h o altrove; senza risposta resta il tenuto; nodi interi),
+`water/SurfaceWindCard.tsx` (8 ore: ora, freccia verso dove va il vento,
+nodi, «Gusts {speed}», `{source} · run of {time}`; «Wind not available»
+senza corsa; solo numeri e frecce; un `place` facoltativo per gli spot).
+In «Oggi» la scheda `wind` è la prima; un layout tenuto prima la riceve in
+fondo, mostrata; si vede anche prima della prima uscita e senza account
+(scelta dell'agente, detta al Coordinatore). Testi dell'Allegato A in
+it/de/fr/es. In `main` il 2026-12-05 (`7f20e324`). Foto dal simulatore
+(Torbole ICON-D2, Cagliari ICON-EU, posto senza vento) approvate
+dall'utente il 2026-12-05 alle 13:34Z («Sì, approvo»).
+**Resta**: l'OTA 38 (Coordinatore, col sì dell'utente), la prova sul
+telefono; lo step 45 di D1c.
 
 ## File toccati
 

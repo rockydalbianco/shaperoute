@@ -538,7 +538,18 @@ in `out/TASK-564/c1/` (la sezione, «See all» coi gruppi, la scheda con una
 e due foto, il menu della segnalazione, «Save», pubblicare, togliere da
 MuW). **L'utente le ha viste e ha detto «Sì, pronta» il 2026-12-05**:
 bozza tolta, «#2080 pronta al verde» `7d353aee` al Coordinatore, che la
-unisce a CI verde. **Resta**: l'unione, poi «564 C1 fatto».
+unisce a CI verde. **CI rossa a `7d353aee` (job mobile), corretta il
+2026-12-05, testa nuova `2da620c2`** (dentro anche `main` unito): due
+controlli su tutto il codice non fatti girare in locale —
+`a11y/radioChecked.test.ts` (i chip dei gruppi di «See all» hanno ruolo
+`radio`: dicono `checked`, non `selected`; `CommunityRecipes.tsx` e il suo
+test) e `tabs/TabSwipeOwners.test.ts` (le foto della scheda sono uno
+scorrimento orizzontale: una voce per `UserRecipeSheet.tsx` in `ROWS`,
+unico file fuori lista, con l'ok del Coordinatore). «#2080 pronta»
+`2da620c2`, riarmata dal Coordinatore. Per la prossima volta: un
+componente nuovo con un `radio` o uno `ScrollView` orizzontale vuole
+`src/a11y` e `src/tabs/TabSwipeOwners.test.ts` in locale. **Resta**:
+l'unione, poi «564 C1 fatto».
 
 **Decise scrivendo il codice (dall'agente su delega dell'utente; da
 portare nella voce dell'ADR-0442)**:

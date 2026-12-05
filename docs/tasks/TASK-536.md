@@ -1,6 +1,6 @@
 # TASK-536 — L'avvio dell'app, seguito della TASK-500: meno lavoro dopo il primo schermo
 
-**Stato**: In lavorazione — parte 0, parte A (in `main`, #1939, resta) e rimisura fatte; B0 misurata; resta B1 (`moveRuns()` in `trackStore.ts`)
+**Stato**: Done (2026-12-05) — esito: il thread JS sotto l'animazione d'apertura passa da ~1,14 s a ~0,75 s (B1, #2016); la parte A (#1939) resta per scelta dell'utente
 **Fase**: 5 · **Branch**: `docs/TASK-536-part-0`
 **ADR**: nessuna per ora; se la parte A cambia ADR-0404 (che aveva scartato
 `React.lazy` sulle pagine), si chiede un numero al Coordinatore (il prossimo
@@ -194,6 +194,31 @@ Cosa dicono:
 5. Senza account connesso `moveRuns()` esce subito: il costo lo paga chi è
    connesso, cioè quasi tutti.
 
+## Rimisura dopo la parte B1 (2026-12-05)
+
+Turno al simulatore del 2026-12-05, 08:28–08:35Z (prima un carico fino a 92
+per lavori di altre sessioni: le aperture aspettano il carico sotto 8).
+Due copie con gli stessi segni di B0: `main` prima di B1 e la stessa con il
+solo `trackStore.ts` di `995a2cb9` (il diff della #2016), aperture alternate,
+5 coppie, carico 3–8. Dati in `out/TASK-536/runs4/`, riassunto
+`summary-b1.txt`.
+
+| ms | prima, intera (3) | dopo, intera (3) | prima, corta (2) | dopo, corta (2) |
+|---|---|---|---|---|
+| hook di `MuW` | 548 (533–705) | 144 (133–159) | 553 (533–573) | 132 (132–133) |
+| `MuW` fino al suo `useLayoutEffect` | 737 (719–1004) | 332 (320–431) | 730 (705–755) | 309 (306–312) |
+| thread JS occupato nei primi 3 s | 1138 (1080–1574) | 750 (680–924) | 1198 (1197–1198) | 698 (674–721) |
+| fine animazione (M4) | 3027 | 3012 | 1630 | 1308 |
+
+Cosa dicono:
+
+1. **B1 toglie ~400–500 ms di JS sotto l'animazione**, come previsto da B0.
+2. **L'animazione corta finisce ~0,3 s prima**: la sua fine aspettava il
+   blocco. Quella intera ha una durata sua e non cambia.
+3. Rispetto alla controprova con `MAX_ASIDE = 1` (63 ms) restano ~80 ms:
+   sono le tre letture della cartella, ~25 ms l'una. Sotto la soglia di
+   50 ms per lettura: nessuna parte nuova.
+
 ## Parti
 
 - **A — La mappa dopo il primo schermo** — **fatta** il 2026-12-05,
@@ -220,13 +245,11 @@ Cosa dicono:
     animazione intera, carico sotto 8, con il «via simulatore».
   - **B0 fatta** il 2026-12-05 (numeri sopra): il Feed rimandato non
     serve; il costo sta in `moveRuns()`.
-  - **B1 — una sola lettura della cartella**: `moveRuns()` legge una volta
-    la lista di `Paths.document` (`Directory.list()`, come già fa
-    `src/nutrition/diaryDays.ts`) e sceglie la corsa messa da parte con il
-    numero più basso, come oggi. Se la lista non si legge, torna alla
-    ricerca di adesso. Il comportamento della TASK-507 non cambia: stesso
-    ordine, niente sovrascritto né cancellato. Non si vede niente: non è
-    una scelta di prodotto. Atteso: ~490 ms in meno sotto l'animazione.
+  - **B1 — una sola lettura della cartella** — **fatta** il 2026-12-05,
+    PR #2016, merge `995a2cb9`: `moveRuns()` legge una volta la lista di
+    `Paths.document` e crea i `File` solo per il numero scelto; se la lista
+    non si legge torna alla ricerca di prima. Comportamento della TASK-507
+    fissato da `trackStoreAsideList.test.ts`. Rimisura qui sopra.
 
 ## File toccati (parte B1, lista mandata al Coordinatore dopo B0)
 
@@ -259,6 +282,6 @@ Cosa dicono:
 
 ## Cosa resta
 
-- Parte A (resta): OTA e prova sul telefono (Coordinatore e utente).
-- Parte B: dopo la 526 C2 e la 552 B4b, con il turno su `App.tsx` dato dal
-  Coordinatore.
+- OTA: la parte A è uscita con l'OTA 35; B1 esce con il prossimo
+  (Coordinatore).
+- Prova sul telefono dell'apertura (utente).

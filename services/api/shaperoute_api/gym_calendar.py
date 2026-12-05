@@ -33,7 +33,10 @@ from shaperoute_api.db import Database
 from shaperoute_api.gym_plans import OUTING_ACTIVITY, planned_on, program_of
 from shaperoute_api.schemas import ErrorBody
 
-MONTH = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
+# A month asked, as YYYY-MM. The year starts at 1000: PostgreSQL and
+# Python have no year 0, and the 12 months of the calendar's trend
+# (activity_calendar) reach back into the year before (TASK-568).
+MONTH = re.compile(r"^([1-9]\d{3})-(0[1-9]|1[0-2])$")
 UNKNOWN_ZONE = "unknown_time_zone"
 
 

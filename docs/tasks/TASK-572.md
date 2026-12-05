@@ -178,9 +178,11 @@ A e B non si toccano: possono andare in parallelo, o B dopo A senza attese.
    «My activities»). **Proposta**: in questo task niente di nuovo da vedere,
    si sblocca solo la coda; un avviso «un allenamento non è stato salvato»
    resta un'idea per un task a parte.
+   **Risposta dell'utente (2026-12-05, 13:15Z)**: «Sì, come oggi».
 2. **I rifiutati restano nel file per sempre?** **Proposta**: sì, non si
    cancella nulla; escono solo dal conto del massimo di 20. Sono pochi
    (succede solo con un 422 o un 409) e piccoli.
+   **Risposta dell'utente (2026-12-05, 13:35Z)**: «Sì, restano».
 
 ## ADR
 

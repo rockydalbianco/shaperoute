@@ -32,6 +32,7 @@ from shaperoute_api.activities import PlaceNames
 from shaperoute_api.app import create_app
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
+from shaperoute_api.notification_list import NotificationList
 from shaperoute_api.push import TEXTS, Pusher, PushEvent, data_of, text_of
 
 Headers = dict[str, str]
@@ -75,9 +76,10 @@ def client(
         accounts=accounts,
         run_places=PlaceNames(None),
     )
-    app.state.pusher = Pusher(
-        database, Expo(send=expo), run=later, later=lambda *_: None
-    )
+    pusher = Pusher(database, Expo(send=expo), run=later, later=lambda *_: None)
+    # The bell, as install_notification_list hangs it on the app's pusher.
+    pusher.listeners.append(NotificationList(database, wall).record)
+    app.state.pusher = pusher
     return TestClient(app)
 
 
@@ -153,6 +155,13 @@ def test_cancelling_a_class_tells_who_booked_once(
             {"kind": "yoga_class_cancelled", "yoga_class_id": flow["id"]},
         )
     ]
+    # The bell says it too, and opens the class.
+    (line,) = client.get("/notifications", headers=bob).json()["notifications"]
+    assert line["kind"] == "yoga_class_cancelled"
+    assert line["opens"] == {
+        "kind": "yoga_class_cancelled",
+        "yoga_class_id": flow["id"],
+    }
     # Cancelled again: done already, nobody told again.
     assert client.delete(f"/yoga-classes/{flow['id']}", headers=ada).status_code == 204
     later.run()

@@ -7,8 +7,8 @@
 (`out/scan-2026-12-05/PROPOSTE.md`, dettagli in `lettura/app-structure.md`
 F1, F7, F9 e `lettura/engine-ci.md` F9, F10); «Sì, tutti e 7» dell'utente,
 numero dal Coordinatore (fork 4) alle 12:20Z.
-**ADR**: una voce per la regola comune dei guard (parte C); il numero lo dà
-il Coordinatore all'inizio del codice.
+**ADR**: ADR-0452 (parte C1, «un array non è un oggetto»), numero dal
+Coordinatore il 2026-12-05.
 
 ## Obiettivo
 
@@ -131,8 +131,14 @@ logica sua da testare, i calcoli sono in `body/weightGoal.ts` (`withGoal`
 
 ## Proposta, per parti
 
-Ordine: A e C1 subito (solo file nuovi), poi B1, D1; il resto quando i
-proprietari dei file sono liberi, col via del Coordinatore.
+Ordine (via del Coordinatore del 2026-12-05): A, C1, B1, D1 subito (file
+nuovi o solo `export`), poi B2. **C2 e C3 fermi** fino al «taglio fatto»
+del Coordinatore (build iOS 1.2.2 per lo store: niente guard più stretti
+dentro il taglio); poi a fette, C2 in 3–4 PR da ~8 file, e per ogni fetta
+il Coordinatore ricontrolla i file occupati (il 2026-12-05: `accounts*` =
+552 B6b-2, `waterSportSpots`/`surfaceWinds` = 533 E, `matches` = 552).
+C4 e D2 col suo via file per file (`GymPlanWizard.tsx` con la 540,
+`workoutStore`/`poolStore` dopo la 572 B).
 
 ### A — Test del motore senza rete e confine del motore (S, solo file nuovi)
 
@@ -306,7 +312,7 @@ apps/mobile/src/api/together.ts
 apps/mobile/src/api/waterSportSpots.ts
 apps/mobile/src/api/winds.ts
 ```
-(28 file; si può spezzare in C2a/C2b se il diff è grande.)
+(28 file, in 3–4 PR da ~8 file dopo il «taglio fatto».)
 
 ### C3
 ```
@@ -399,9 +405,9 @@ Nessuna: è tutto tecnico, senza effetti visibili.
 
 ## ADR
 
-Una voce per C1 («un array non è un oggetto; i guard comuni stanno in
-`api/guards.ts`»), decisa dall'agente su delega dell'utente. Numero dal
-Coordinatore all'inizio del codice.
+**ADR-0452** per C1 («un array non è un oggetto; i guard comuni stanno in
+`api/guards.ts`»), decisa dall'agente su delega dell'utente; voce intera in
+`docs/DECISIONS.md` su questo ramo docs.
 
 ## Criteri di accettazione
 
@@ -430,3 +436,7 @@ Coordinatore all'inizio del codice.
 - 2026-12-05 — parte 0 scritta su `origin/main` `32c2f852` (conteggi
   rifatti: 328 esempi, 75 mai importati da un test dell'app, 21 risposte vere;
   33 `isRecord`, 19 `isNumber`).
+- 2026-12-05 — fork 4: la parte C resta alla 575 (la 576 avvisata da lui);
+  ADR-0452; via ad A, C1, B1, D1, poi B2; C2/C3 fermi fino al «taglio
+  fatto» (1.2.2), poi a fette; C4 e D2 col suo via file per file. A la
+  unisce lui se il diff è solo i due file nuovi e same-routes è verde.

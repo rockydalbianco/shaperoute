@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-import { keptDocument } from "../storage/keptValue";
+import { onOwnerChange } from "../account/currentOwner";
+import { ownedKept } from "../storage/ownedKept";
 import { type Course, COURSES, courseByKey, dayOfRoutine, daysOf } from "./courses";
 
 /**
@@ -9,8 +10,9 @@ import { type Course, COURSES, courseByKey, dayOfRoutine, daysOf } from "./cours
  * opening when the one before is done; a missed day resets nothing (no date
  * counts); a finished course can be done again.
  *
- * Kept on this phone only, in a file as the choices of stretching are
- * (`stretch/stretchChoices.ts`): the server keeps the routine of each day
+ * Kept on this phone only, in a file of the account signed in (TASK-566,
+ * the user's choice «Sì, per account»: another account on the same phone
+ * starts its courses at day one): the server keeps the routine of each day
  * done, but lists no sessions by routine. A new phone starts a course at day
  * one. The four courses shown on the stretching home too have one progress,
  * whichever mode their days are done in.
@@ -73,7 +75,7 @@ export function othersFrom(data: unknown): Record<string, unknown> {
 
 /** Written through a copy beside it (TASK-566): a write cut short leaves
  * the progress of before. */
-const progressFile = keptDocument(PROGRESS_FILE);
+const progressFile = ownedKept(PROGRESS_FILE);
 
 /** The courses of the file the app does not have, as read last. */
 let others: Record<string, unknown> = {};
@@ -93,6 +95,16 @@ function kept(): Kept {
   }
   return current;
 }
+
+// Another account signed in, or none (TASK-566): its own progress, read
+// again at the next look.
+onOwnerChange(() => {
+  current = null;
+  others = {};
+  for (const listener of listeners) {
+    listener();
+  }
+});
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);

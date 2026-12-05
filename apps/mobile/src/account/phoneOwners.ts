@@ -20,6 +20,7 @@ import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
 import { keptList } from "../storage/keptList";
 import { forgetStravaOf } from "../strava/stravaOutbox";
+import { forgetRoutinesOf } from "../stretch/routineStore";
 import { forgetStretchOf } from "../stretchSport/stretchOutbox";
 import { forgetWatchRunsOf } from "../watch/watchRuns";
 import { forgetOwnedFile } from "./currentOwner";
@@ -86,6 +87,7 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetPlansOf(owner);
   forgetPoolOf(owner);
   forgetStretchOf(owner);
+  forgetRoutinesOf(owner);
   // Its body and its heart (part D), and its weigh-ins (TASK-489 K1): each
   // account has its own.
   forgetOwnedFile(BODY_FILE, owner);

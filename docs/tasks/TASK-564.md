@@ -369,9 +369,23 @@ utenti né i loro numeri.
 
 ### B0 — testi approvati dall'utente (2026-12-05)
 
-PR #2051 (`feat/TASK-564-b0-privacy`, sessione `local_754cde16`): solo
-testo, tutto resta spento. Il turno sui file di privacy dato dal
-Coordinatore (fork 4) lo stesso giorno.
+**Fatta il 2026-12-05**: PR #2051 (`feat/TASK-564-b0-privacy`, sessione
+`local_754cde16`) in `main` a `8a18a85e`, unita dal Coordinatore (fork 4).
+Solo testo, tutto resta spento. Il turno sui file di privacy, dato dal
+Coordinatore lo stesso giorno, è tornato libero al merge (passato alla
+533 D).
+
+- File: i cinque `about/content/*.ts`, `about/documents.test.ts` (un test
+  nuovo per le cinque lingue; le righe «On your phone only» del test di
+  TASK-489 M4 seguono il testo nuovo), `site/privacy/**` e, fuori dalla
+  lista di partenza, `about/AboutPage.test.tsx` con l'ok del Coordinatore:
+  due righe, la pagina legge la data dei termini. Chi cambia di nuovo la
+  data dei termini tocca anche quel file (la prima CI è caduta lì).
+- **Resta per la parte E**: copiare `site/privacy/**` online (passo del
+  Coordinatore col sì dell'utente; se prima serve copiare la privacy per
+  un'altra frase, da uno SHA precedente a `8a18a85e`) e il controllo delle
+  schede degli store, qui sotto. Il criterio «in `main` e sul sito prima
+  dell'accensione» è a metà: `main` sì, sito no.
 
 L'utente ha visto italiano e inglese in una sola domanda e ha scelto «Sì,
 con riga allergie» il 2026-12-05: i due paragrafi come proposti, più

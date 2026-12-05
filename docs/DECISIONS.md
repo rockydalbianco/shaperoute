@@ -677,6 +677,7 @@ lasciando le righe d'indice.
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
 
+- ADR-0447 — La copia dei propri dati (TASK-574): «Scarica i miei dati» nelle Impostazioni, uno ZIP preparato in coda sul server, una volta al giorno, tenuto 7 giorni; le tabelle lette dal catalogo del database con le colonne verso `users` classificate («own» / «other») e un test che ferma una tabella nuova non classificata; degli altri solo testo, data e nome utente dei messaggi delle proprie conversazioni e chat; mai password, sessioni, token, chiavi; il file su disco, mai servito che al proprietario · 2026-12-05 · Attiva
 ## Voci nuove
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
@@ -11361,3 +11362,70 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0447 — La copia dei propri dati: «Scarica i miei dati», uno ZIP preparato in coda sul server
+
+**Data**: 2026-12-05 · **Stato**: Attiva (scelte dell'utente del
+2026-12-05: «Pulsante nell'app», «Sì, così» ai messaggi degli altri e ai
+testi; il resto deciso dall'agente su delega dell'utente) · **Task**:
+TASK-574 · numero dal Coordinatore (fork 4)
+
+**Contesto.** La privacy promette «chiederci una copia dei tuoi dati» (GDPR
+art. 15 e 20), ma non c'era né una rotta né uno script; TASK-184 aveva
+scelto «scrivici». I dati di un account stanno in una sessantina di tabelle,
+più le foto (`bytea`) e i file dei messaggi su disco: una risposta scritta a
+mano ne avrebbe dimenticata qualcuna.
+
+**Decisione.**
+
+1. **Dall'app, in coda**: `POST /me/data-copy` (202, una al giorno per
+   account, poi 429), `GET /me/data-copy` (`none` · `preparing` · `ready`
+   con byte e scadenza), `GET /me/data-copy/file` (lo ZIP, solo al
+   proprietario: a chiunque altro 404). Una riga per richiesta in
+   `data_copies` (migrazione `0111`): la coda sopravvive al riavvio. Un solo
+   thread, una copia per volta; pronta, la notifica `data_copy_ready` (mai
+   nella campanella: il file vive 7 giorni, la campanella 90).
+2. **Cosa entra, letto dal catalogo** (`pg_constraint`), così una tabella
+   nuova entra senza codice:
+   - le tabelle con una colonna verso `users`: le righe dove una colonna
+     «own» è l'account. Ogni colonna verso `users` è classificata in
+     `data_copy.USER_COLUMNS`: «own» (le righe dell'account) o «other»
+     (l'altra persona di una riga: chi ho bloccato, chi ha agito su una mia
+     notifica; mai un motivo per copiare la riga);
+   - le tabelle senza colonne verso `users`: le righe sotto una riga già
+     copiata (foto dei disegni, serie della palestra, punti delle proprie
+     condivisioni live), a ogni profondità;
+   - i messaggi delle proprie conversazioni e delle chat dei propri gruppi,
+     anche degli altri (scelta dell'utente), e quei gruppi;
+   - un GPX per corsa; le foto come JPEG; foto e video mandati nei
+     messaggi, dal disco; un `manifest.json` con i conteggi.
+   Ogni colonna verso un'altra persona mostra il suo **nome utente**, mai il
+   suo id.
+3. **Mai nella copia**: password, sessioni, token delle notifiche, chiavi
+   di Strava e di Apple, il `subject` degli accessi con Apple o Google
+   (`SECRET_COLUMNS`, `SKIPPED_TABLES`).
+4. **Un test che tiene la promessa**: fallisce se una colonna verso
+   `users` non è né classificata né in una tabella saltata; un altro se
+   nella copia entra l'email, il telefono, il token o la corsa di un altro
+   utente.
+5. **Su disco, a flusso**: `data/media/copies/<id>.zip`, scritto a parte e
+   rinominato quando è intero, letto a blocchi di 500 righe (l'API sta
+   intorno a 1 GB). Caddy fa solo `reverse_proxy`: la cartella non è
+   servita. Non è nei backup. Tetti: `SHAPEROUTE_DATA_COPY_MAX_GB` (2) per
+   copia, oltre il quale foto e video rimasti restano fuori, nominati nel
+   manifest, mentre dati e GPX entrano sempre; `SHAPEROUTE_DATA_COPIES_MAX_GB`
+   (10) per tutte, oltre il quale la coda aspetta. Pulizia: dopo 7 giorni
+   (giro orario) e subito alla cancellazione dell'account.
+6. **Nessun testo nuovo nello ZIP**: niente «leggimi» (sarebbe un testo da
+   approvare); il manifest è solo dati.
+
+**Scartato**: lo script per l'operatore (la prima proposta della scansione:
+l'utente ha scelto il pulsante); un elenco scritto a mano delle tabelle
+(dimentica le nuove); il job in memoria come i percorsi (perso al riavvio);
+lo ZIP in memoria (troppa RAM); un link firmato da aprire nel browser (una
+chiave in più da tenere: basta la sessione).
+
+**Conseguenze.** Parte A: server (`data_copy.py`, `0111`, `push.py`,
+`notification_list.py`, `__main__.py`), col passo del Coordinatore. Parte
+B: l'avviso delle lezioni di yoga annullate (`yoga_class_cancelled`). Parte
+C: il pulsante nell'app e la riga della privacy; parte D: il sito.

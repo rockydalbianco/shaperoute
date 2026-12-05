@@ -248,7 +248,7 @@ export function WeightGoalView({ year = new Date().getFullYear() }: Props) {
               style={[gymStyles.chip, on && gymStyles.chipOn]}
               onPress={() => writeEvery(every)}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`weight-every-${every}`}
             >
               <Text style={[gymStyles.chipText, on && gymStyles.chipTextOn]}>

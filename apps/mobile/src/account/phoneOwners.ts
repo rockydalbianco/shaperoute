@@ -21,7 +21,7 @@ import { forgetDrawingsOf } from "../social/drawingOutbox";
 import { forgetAllPhotosOf } from "../social/drawingPhotos";
 import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
-import { keptList } from "../storage/keptList";
+import { COPY_SUFFIX, keptList } from "../storage/keptList";
 import { forgetStravaOf } from "../strava/stravaOutbox";
 import { forgetRoutinesOf } from "../stretch/routineStore";
 import { forgetStretchOf } from "../stretchSport/stretchOutbox";
@@ -96,9 +96,11 @@ export function forgetPhoneDataOf(owner: number): void {
   forgetNamesOf(owner);
   // Its body and its heart (part D), and its weigh-ins (TASK-489 K1): each
   // account has its own.
-  forgetOwnedFile(BODY_FILE, owner);
-  forgetOwnedFile(HEART_FILE, owner);
-  forgetOwnedFile(WEIGH_INS_FILE, owner);
+  // Each with the copy it is written through (TASK-566).
+  for (const name of [BODY_FILE, HEART_FILE, WEIGH_INS_FILE]) {
+    forgetOwnedFile(name, owner);
+    forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);
+  }
   // What it left under way (part B): its runs, its workout, its swim and
   // the workouts of its watch, set aside or not.
   forgetRunsOf(owner);

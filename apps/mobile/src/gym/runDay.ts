@@ -14,11 +14,22 @@ import { RUN_NAMES } from "./proposal";
  * without a route.
  */
 
-/** The kinds, in the guide's order, with their short line. */
-export const RUN_KINDS: readonly { kind: GymRunKind; title: string; line: string }[] = [
+/** The kinds, in the guide's order, with their short line; `lineMi` is the
+ * line with miles in «Settings» (TASK-560 B), when it says a unit. */
+export const RUN_KINDS: readonly {
+  kind: GymRunKind;
+  title: string;
+  line: string;
+  lineMi?: string;
+}[] = [
   { kind: "easy", title: tLater("Easy@@run"), line: tLater("easy, you can talk") },
   { kind: "intervals", title: tLater("Intervals"), line: tLater("fast + recovery") },
-  { kind: "long", title: tLater("Long@@run"), line: tLater("more km, slowly") },
+  {
+    kind: "long",
+    title: tLater("Long@@run"),
+    line: tLater("more km, slowly"),
+    lineMi: tLater("more miles, slowly"),
+  },
 ];
 
 /** What the day's card says under its title, by kind. */

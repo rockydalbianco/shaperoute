@@ -14,12 +14,6 @@ import ts from "typescript";
 
 const SRC = join(__dirname, "..");
 
-/** Still to do in TASK-541 part B, which empties this list. */
-const PART_B: readonly string[] = [
-  "nutrition/WeightGoalSheet.tsx",
-  "nutrition/WeightPage.tsx",
-];
-
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {
     const path = join(directory, name);
@@ -89,10 +83,7 @@ function selectedRadios(): string[] {
         saysSelected(node.attributes)
       ) {
         const { line } = file.getLineAndCharacterOfPosition(node.getStart());
-        const name = relative(SRC, path);
-        if (!PART_B.includes(name)) {
-          found.push(`${name}:${line + 1}`);
-        }
+        found.push(`${relative(SRC, path)}:${line + 1}`);
       }
       ts.forEachChild(node, visit);
     };

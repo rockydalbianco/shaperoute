@@ -128,19 +128,25 @@ account chiede una zona offline nuova». Vuol dire:
 Scartata la strada «senza account» (contare per indirizzo IP e dividere le
 20 zone fra GET e luoghi), che non cambiava l'app.
 
-**Un punto aperto, con proposta** (per il Coordinatore): oggi il GET
-prepara da solo la zona *attorno al telefono* (TASK-214 parte G), senza che
-l'utente aggiunga un posto. Tolta la coda dal GET, quella zona non si
-prepara più per nessuno, anche con un account. Proposta: il GET **con un
-token valido** continua a metterla in coda, contata nei 3 al giorno
-dell'account; senza token no. L'app manda il token anche sul GET (parte
-F2). Se invece la scelta va presa alla lettera, la parte G sparisce e lo si
-scrive nella chiusura.
+**La zona attorno al telefono** (TASK-214 parte G) — *deciso dall'agente
+su delega dell'utente, coerente con la scelta dell'utente del 12-05; via
+del Coordinatore il 2026-12-05*: il GET **con un token valido** continua a
+mettere in coda la zona attorno al telefono, contata nei 3 al giorno
+dell'account; senza token no. L'app manda il token anche sul GET. La scelta
+dell'utente è «solo un account chiede una zona nuova», non togliere la
+parte G a chi ha un account: chi è entrato continua come oggi.
+
+**L'ordine** (Coordinatore, 2026-12-05): l'app di oggi non manda il token,
+quindi F1 sul server prima dell'OTA di F2 toglierebbe le zone nuove anche a
+chi ha un account. Si fa **F2 → OTA → qualche giorno → F1** col passo sul
+server, senza interruttore: è la via più semplice (niente variabile in
+`deploy/.env`, niente doppio percorso nel codice). Finché F1 non c'è, il
+server ignora il token su queste due chiamate e l'app nuova funziona come
+oggi. F resta l'ultima parte, dopo A, C1, C2, B+D, E.
 
 **Cosa cambia nel codice.** L'app oggi non manda il token né sul GET
 (`zones.ts:412-419`) né sul POST dei luoghi (`keptPlaces.ts:259-263`):
-- **F1, server**: `phone_zone_api.py` (GET senza coda, o con coda solo con
-  token), `phone_zone_places.py` (`ask` con la persona dell'account, POST
+- **F1, server**: `phone_zone_api.py` (GET in coda solo con token), `phone_zone_places.py` (`ask` con la persona dell'account, POST
   con utente obbligatorio → 401), un utente facoltativo dal token in un
   file nuovo `services/api/shaperoute_api/optional_user.py` (per non
   toccare `accounts.py`), nuovo
@@ -150,8 +156,7 @@ scrive nella chiusura.
   non arriva l'OTA di F2.
 - **F2, app**: `apps/mobile/src/engine/keptPlaces.ts` (token sul POST; 401
   → stato nuovo `sign_in`, non richiesto di nuovo finché si entra),
-  `apps/mobile/src/engine/zones.ts` (token sul GET, solo se il punto aperto
-  passa), `apps/mobile/src/engine/OfflineMapsSetting.tsx` (la riga e la
+  `apps/mobile/src/engine/zones.ts` (token sul GET), `apps/mobile/src/engine/OfflineMapsSetting.tsx` (la riga e la
   nota), `apps/mobile/src/i18n/{it,de,es,fr}.ts`, i test accanto
   (`keptPlaces.test.ts`, `OfflineMapsSetting.test.tsx`). Poi OTA.
 
@@ -242,8 +247,8 @@ veri più grandi sono
 | C2 | 1-5 | `drawing_photos.py`, `gear.py`, `services/api/tests/test_photo_limits.py` | dopo C1 in `main` (`gear.py` libero: 486 Done) |
 | D | 1-6 | `services/api/shaperoute_api/schemas.py` (`GpxRequestBody`), nuovo `services/api/tests/test_gpx_limits.py`, `apps/mobile/assets/engine/engine.zip` | una sola PR con A e B, un solo zip per ultimo, dopo #2026 |
 | E | 1-6 | `deploy/Caddyfile` + passo sul server | #2035; Caddyfile vivo proposto in `out/TASK-565/Caddyfile-vivo-proposto`; il passo lo prepara il Coordinatore |
-| F1 | 1-4 | `services/api/shaperoute_api/phone_zone_api.py`, `phone_zone_places.py`, nuovo `services/api/shaperoute_api/optional_user.py`, nuovo `services/api/tests/test_phone_zone_account.py` | scelta dell'utente del 12-05; dopo la risposta sul punto aperto |
-| F2 | 1-4 | `apps/mobile/src/engine/keptPlaces.ts`, `zones.ts`, `OfflineMapsSetting.tsx`, `apps/mobile/src/i18n/{it,de,es,fr}.ts`, `keptPlaces.test.ts`, `OfflineMapsSetting.test.tsx` | dopo il sì dell'utente al testo; insieme o subito dopo F1; poi OTA |
+| F2 | 1-4 | `apps/mobile/src/engine/keptPlaces.ts`, `zones.ts`, `OfflineMapsSetting.tsx`, `apps/mobile/src/i18n/{it,de,es,fr}.ts`, `keptPlaces.test.ts`, `OfflineMapsSetting.test.tsx` | prima di F1; dopo il sì dell'utente al testo; poi OTA |
+| F1 | 1-4 | `services/api/shaperoute_api/phone_zone_api.py`, `phone_zone_places.py`, nuovo `services/api/shaperoute_api/optional_user.py`, nuovo `services/api/tests/test_phone_zone_account.py` | qualche giorno dopo l'OTA di F2, col passo sul server |
 
 Nessuna parte tocca `app.py`, `messages.py`, `matches.py`, `pitches.py`,
 `tools/`, `ci.yml`. Docs di chiusura (`API.md` per i nuovi 422/503,

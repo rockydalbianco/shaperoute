@@ -151,3 +151,13 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   Trovato in più: `ski/skiDayStore.ts` non è per account, e lo spostamento
   di `ownedFile` non è atomico (parte F). Domanda all'utente sul «per
   account». Nessun codice.
+- 2026-12-05: via del Coordinatore (fork 4): A subito; B dopo «A in main»
+  (nel test, un file scritto col formato di oggi si legge ancora); C ed E,
+  la scrittura sicura dopo B, il «per account» solo dopo la risposta
+  dell'utente e in una PR separata (o detto nella PR); D ferma fino a
+  «541 B in main», poi «566 D: parto?»; F ferma finché A–C non sono in
+  `main`, poi richiesta col rischio scritto. Nessuna ADR per `keptValue`:
+  basta questa nota.
+- 2026-12-05: **A** — `storage/keptValue.ts` (`keptValue(fileOf, copyOf)`,
+  `keptDocument(name)`; `COPY_SUFFIX` preso da `keptList.ts`, che non
+  cambia) + `keptValue.test.ts` (10 casi), PR #2032.

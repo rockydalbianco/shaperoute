@@ -21,6 +21,7 @@ import type { SkiDescents } from "./skiParts.ts";
 import type { SLEEP_SOURCE, SleepSummary } from "./sleep.ts";
 import type { GymPlanPosted, PLAN_SOURCE } from "./planPosts.ts";
 import type { ROUTINE_SOURCE, StretchRoutinePosted } from "./stretchRoutines.ts";
+import type { RECIPE_SOURCE, RecipePosted } from "./recipePosts.ts";
 
 /** A point as [latitude, longitude], WGS84, in that order. */
 export type LatLon = [lat: number, lon: number];
@@ -1537,6 +1538,14 @@ interface DrawingFields {
    */
   routine?: StretchRoutinePosted | null;
   /**
+   * A member's recipe posted (TASK-564 part A, recipePosts.ts, `source`
+   * `recipe`): the recipe as its owner sent it last, with its ingredients
+   * and steps and no number of calories; its photos are in `photos`. Null
+   * for any other post; missing from an API before it, and an app before
+   * it never reads it.
+   */
+  recipe?: RecipePosted | null;
+  /**
    * The drawing can be opened by its link on the site, without an account
    * (TASK-455 part C, PostLink): it is for everyone, it has a line, and its
    * owner leaves «Links to my posts» on. The app shows «Share link» only
@@ -1869,14 +1878,16 @@ export interface FollowingFeedPage extends FilteredFeedPage {
 /** `source` of a post of photos only, and the value said in X-MuW-Reads. */
 export const PHOTOS_SOURCE = "photos" as const;
 /** Where a drawing comes from: its run, photos only, a night of sleep
- * (TASK-467 part E, sleep.ts), a gym plan posted (TASK-485, planPosts.ts)
- * or a stretching routine posted (TASK-466 part E, stretchRoutines.ts). */
+ * (TASK-467 part E, sleep.ts), a gym plan posted (TASK-485, planPosts.ts),
+ * a stretching routine posted (TASK-466 part E, stretchRoutines.ts) or a
+ * member's recipe posted (TASK-564 part A, recipePosts.ts). */
 export type DrawingSource =
   | RunSource
   | typeof PHOTOS_SOURCE
   | typeof SLEEP_SOURCE
   | typeof PLAN_SOURCE
-  | typeof ROUTINE_SOURCE;
+  | typeof ROUTINE_SOURCE
+  | typeof RECIPE_SOURCE;
 /** Never «Only me»: its photos are on the server only while others see it. */
 export const PHOTO_POST_VISIBILITIES = ["everyone", "followers"] as const;
 export type PhotoPostVisibility = (typeof PHOTO_POST_VISIBILITIES)[number];
@@ -1956,6 +1967,9 @@ interface WithoutRun {
   /** Not a stretching routine posted (TASK-466 part E); missing from an API
    * before it. */
   routine?: null;
+  /** Not a member's recipe posted (TASK-564 part A); missing from an API
+   * before it. */
+  recipe?: null;
   /** Never: a link shows a line, and it has none. */
   linkable: false;
 }
@@ -3608,6 +3622,7 @@ export * from "./postFlight.ts";
 export * from "./sleep.ts";
 export * from "./planPosts.ts";
 export * from "./stretchRoutines.ts";
+export * from "./recipePosts.ts";
 export * from "./together.ts";
 export * from "./gymHistory.ts";
 export * from "./gear.ts";

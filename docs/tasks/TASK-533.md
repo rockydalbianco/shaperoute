@@ -431,6 +431,13 @@ Scelta dell'utente sui numeri al polso: «Velocità, onde live».
     (`src/watch/waterOnWatch.ts`): finché è spento, il telefono non sveglia
     l'orologio per loro. Con l'OTA 38 sull'orologio di oggi non cambia
     nulla (`waterOnWatch.test.ts`).
+  - Wear OS legge lo stesso `sports.json`, quindi alla sua prima build offre
+    anche i quattro, mappati in `Exercises.kt`: vela → `SAILING`; windsurf,
+    kite e surf → `SURFING`, come Health Connect e l'iPhone.
+    `ExercisesTest.kt` controlla solo gli sport offerti (via di fork 4).
+    Prima era rosso anche su `main`, per yoga e gli sport di campo; si è
+    visto solo perché la F2 tocca `Core/Fixtures/**`. Onde e nodi su Wear
+    OS restano per la F3, dopo la build di TASK-527.
   - Prove: `swift test` verde; build del solo target dell'orologio verde
     (schema `watch`, simulatore watchOS, `CODE_SIGNING_ALLOWED=NO`, al
     turno Mac di fork 4).

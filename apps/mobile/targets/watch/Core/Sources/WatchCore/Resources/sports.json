@@ -10,7 +10,10 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "cycling",
@@ -21,7 +24,10 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "paddling",
@@ -32,7 +38,10 @@
       "onWater": true,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "swimming",
@@ -43,7 +52,10 @@
       "onWater": true,
       "guided": true,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "hiking",
@@ -54,7 +66,10 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "mountain_biking",
@@ -65,7 +80,10 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "inline_skating",
@@ -76,7 +94,10 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "snowshoeing",
@@ -87,7 +108,10 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "wheelchair",
@@ -98,7 +122,10 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "walking",
@@ -109,7 +136,10 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "gravel_biking",
@@ -120,7 +150,10 @@
       "onWater": false,
       "guided": true,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "skiing",
@@ -131,7 +164,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "xc_skiing",
@@ -142,7 +178,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "ski_touring",
@@ -153,7 +192,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "paragliding",
@@ -164,7 +206,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "alpinism",
@@ -175,7 +220,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "sailing",
@@ -186,7 +234,10 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": "knots",
+      "nauticalMiles": true,
+      "waves": false
     },
     {
       "activity": "windsurfing",
@@ -197,7 +248,10 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": "knots",
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "kitesurfing",
@@ -208,7 +262,10 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": "knots",
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "surfing",
@@ -219,7 +276,10 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": "units",
+      "nauticalMiles": false,
+      "waves": true
     },
     {
       "activity": "football",
@@ -230,7 +290,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "futsal",
@@ -241,7 +304,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "basketball",
@@ -252,7 +318,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "golf",
@@ -263,7 +332,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "tennis",
@@ -274,7 +346,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "padel",
@@ -285,7 +360,10 @@
       "onWater": false,
       "guided": false,
       "gps": true,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "gym",
@@ -296,7 +374,10 @@
       "onWater": false,
       "guided": false,
       "gps": false,
-      "onWatch": true
+      "onWatch": true,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "stretching",
@@ -307,7 +388,10 @@
       "onWater": false,
       "guided": false,
       "gps": false,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     },
     {
       "activity": "yoga",
@@ -318,7 +402,10 @@
       "onWater": false,
       "guided": false,
       "gps": false,
-      "onWatch": false
+      "onWatch": false,
+      "speed": null,
+      "nauticalMiles": false,
+      "waves": false
     }
   ]
 }

@@ -62,3 +62,16 @@ test("its pitch is kept with it; a pitch that is not one is no match (part B5b)"
   written.delete(`${uri}.copy`);
   expect(loadMatch()).toBeNull();
 });
+
+test("its heat map is kept with it; one that is not one is no match (part B5e)", () => {
+  const heat = Array.from({ length: 96 }, (_, i) => i % 7);
+  const m = { ...withPitch(newMatch("football", T0), pitch as MatchPitch), heat };
+  saveMatch(m);
+  expect(loadMatch()?.heat).toEqual(heat);
+  saveMatch({ ...m, heat: null });
+  expect(loadMatch()?.heat).toBeNull();
+  const uri = [...written.keys()].find((key) => key.endsWith(MATCH_FILE)) ?? "";
+  written.set(uri, JSON.stringify([{ ...m, heat: heat.slice(1), owner: 7 }]));
+  written.delete(`${uri}.copy`);
+  expect(loadMatch()).toBeNull();
+});

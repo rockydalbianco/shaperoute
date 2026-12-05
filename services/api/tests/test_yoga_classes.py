@@ -274,6 +274,7 @@ def test_a_teacher_publishes_a_class_and_the_others_read_it(
             "public_id": ada_id,
             "username": "ada",
             "photo": None,
+            "photo_url": None,
             "about": "Hatha since 2012.",
         },
         "i_booked": False,
@@ -726,7 +727,7 @@ def test_the_teacher_reads_name_and_picture_of_who_booked_never_the_email(
     # In the order they booked.
     assert [person.username for person in body.people] == ["cleo", "bob"]
     for person in answer.json()["people"]:
-        assert set(person) == {"public_id", "username", "photo"}
+        assert set(person) == {"public_id", "username", "photo", "photo_url"}
     assert "@" not in answer.text and "email" not in answer.text
     # Nor anywhere a class is answered.
     for path in ("/yoga-classes", "/me/yoga-classes", f"/yoga-classes/{lesson['id']}"):
@@ -897,6 +898,11 @@ def test_the_examples_of_the_app_are_the_bodies() -> None:
     me = _example("yoga-teacher-me.json")
     assert set(me) == set(YogaTeacherMeBody.model_fields)
     YogaTeacherMeBody.model_validate(me)
+    asked = YogaClassRequestBody.model_validate(_example("yoga-class-request.json"))
+    assert asked.starts_at.utcoffset() == HOUR
+    people = _example("yoga-class-bookings.json")
+    assert set(people) == set(YogaClassBookingsBody.model_fields)
+    assert YogaClassBookingsBody.model_validate(people).total == len(people["people"])
 
 
 def test_the_app_knows_the_same_limits() -> None:

@@ -1,0 +1,33 @@
+{
+  "activity": "surfing",
+  "from": "2025-12-05",
+  "to": "2026-12-05",
+  "outings": [
+    {
+      "id": "c3d4e5f607182930",
+      "started_at": "2026-12-02T07:40:00Z",
+      "distance_m": 3120.4,
+      "duration_s": 4320,
+      "climb_m": null,
+      "top_m": null,
+      "top_speed_mps": 6.53,
+      "waves": 6,
+      "longest_wave_m": 124.0,
+      "title": null,
+      "place": "Hossegor"
+    },
+    {
+      "id": "d4e5f60718293a4b",
+      "started_at": "2026-11-28T08:10:00Z",
+      "distance_m": 2650,
+      "duration_s": 3600,
+      "climb_m": null,
+      "top_m": null,
+      "top_speed_mps": null,
+      "waves": null,
+      "longest_wave_m": null,
+      "title": null,
+      "place": null
+    }
+  ]
+}

@@ -8,8 +8,8 @@ import { resetChoicesForTests } from "../stretch/stretchChoices";
 import { YogaPractice } from "./YogaPractice";
 
 // «Practice» of the Yoga mode (TASK-531 part B3, ADR-0426, the sketch the
-// user approved on 2026-12-02): Practices · Courses · Poses. «Courses» says
-// «Soon» until part C (the user's choice of 2026-12-03).
+// user approved on 2026-12-02): Practices · Courses · Poses. «Courses» lists
+// the courses since part C.
 
 // The stretching pages have their own safe-area edges (TASK-540, O21).
 jest.mock(
@@ -28,6 +28,10 @@ jest.mock("./classes/classesOn", () => ({
   },
 }));
 
+const { startCategorySession } = jest.requireMock<{ startCategorySession: jest.Mock }>(
+  "../stretchSport/StretchSessionHost",
+);
+
 function press(testID: string) {
   return act(async () => {
     fireEvent.press(screen.getByTestId(testID));
@@ -39,6 +43,7 @@ const radio = (testID: string) => screen.getByTestId(testID).props.accessibility
 beforeEach(() => {
   jest.useFakeTimers();
   resetChoicesForTests();
+  startCategorySession.mockClear();
   mockClassesOn = false;
 });
 afterEach(() => {
@@ -89,14 +94,18 @@ describe("«Practice»", () => {
     expect(screen.queryByTestId("yoga-practice-page")).toBeNull();
   });
 
-  it("says «Soon» for the courses", async () => {
+  it("lists the courses, whose page starts a day as yoga (TASK-531 part C)", async () => {
     await render(<YogaPractice />);
     await press("yoga-part-courses");
     expect(radio("yoga-part-courses").checked).toBe(true);
-    expect(
-      within(screen.getByTestId("yoga-courses-soon")).getByText("Soon"),
-    ).toBeOnTheScreen();
+    expect(screen.getByTestId("yoga-courses")).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^yoga-course-course_[a-z]+$/)).toHaveLength(9);
     expect(screen.queryByTestId("yoga-group-goals")).toBeNull();
+    await press("yoga-course-course_toes");
+    expect(screen.getByRole("header", { name: "Touch your toes" })).toBeOnTheScreen();
+    await press("yoga-course-start");
+    expect(startCategorySession.mock.calls[0][0]).toBe("course_toes_d01");
+    expect(startCategorySession.mock.calls[0][3]).toBe("yoga");
   });
 
   it("asks yoga teachers to write, under the practices and the courses", async () => {
@@ -149,8 +158,33 @@ describe("«Practice» with the live classes on", () => {
     expect(radio("yoga-part-classes").checked).toBe(true);
     expect(screen.getByRole("header", { name: "Live classes" })).toBeOnTheScreen();
     expect(screen.getByText("Morning flow")).toBeOnTheScreen();
-    // The line for the teachers stays under the classes.
+    // The line for the teachers comes first, without «paid», and not at the
+    // foot too (TASK-548 part D3).
+    expect(screen.getByTestId("yoga-teachers-top")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Are you a yoga teacher? Write to us to hold your classes in MuW.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("yoga-teachers")).toBeNull();
+    expect(screen.getAllByTestId("yoga-write")).toHaveLength(1);
+  });
+
+  it("writes to MuW from the teachers' line on «Classes»", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    await render(
+      <Doors signedIn={false}>
+        <YogaPractice first="classes" />
+      </Doors>,
+    );
+    await press("yoga-write");
+    expect(openURL).toHaveBeenCalledWith(
+      "mailto:hello@getmuw.app?subject=Working%20with%20MuW",
+    );
+    await press("yoga-part-practices");
+    expect(screen.queryByTestId("yoga-teachers-top")).toBeNull();
     expect(screen.getByTestId("yoga-teachers")).toBeOnTheScreen();
+    openURL.mockRestore();
   });
 
   it("opens on «Classes» when asked", async () => {

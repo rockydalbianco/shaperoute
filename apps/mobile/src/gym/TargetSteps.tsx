@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
 import { fetchActivities } from "../api/activities";
-import { decimal, t, tLater } from "../i18n";
+import { t, tLater } from "../i18n";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -17,6 +17,7 @@ import {
   space,
 } from "../theme/tokens";
 import { type Best, lastMonthOutings, longestOf, mostClimbOf } from "./outingHistory";
+import { planDistance, steppedPlanDistance } from "./planUnits";
 import type { PlanSport } from "./SportsDoor";
 import { FROM_ZERO_CLIMB_M, FROM_ZERO_M, type TargetPlan } from "./targetPlan";
 import {
@@ -29,6 +30,7 @@ import {
 } from "./targetWeeks";
 import { glassRaise } from "../ui/glassRaise";
 import { useGlassMode } from "../ui/useGlassMode";
+import { useUnits } from "../units/useUnits";
 
 /**
  * The guide's steps toward a target (TASK-461 B and C, ADR-0371; rows F
@@ -95,13 +97,9 @@ export function firstAim(door: PlanSport, paddle: boolean): Aim {
   return { kind: "distance", metres: GOAL_CHIPS_M[targetSportOf(door, paddle)][1] };
 }
 
-/** «10 km», «21,1 km», «800 m». */
+/** «10 km», «21,1 km», «13,1 mi» with miles (TASK-539 C), «800 m». */
 export function metresText(metres: number): string {
-  if (metres < 1000) {
-    return `${metres} m`;
-  }
-  const km = Math.round(metres / 100) / 10;
-  return `${Number.isInteger(km) ? String(km) : decimal(km)} km`;
+  return planDistance(metres);
 }
 
 /** The aim as it reads: «10 km», «1000 m». */
@@ -146,7 +144,7 @@ function Option({
       ]}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
       testID={testID}
     >
       <View style={styles.optionText}>
@@ -183,7 +181,7 @@ function Chip({
       ]}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
       testID={testID}
     >
       <Text style={styles.chipText}>{label}</Text>
@@ -263,7 +261,11 @@ export function TargetGoalPage({
   const chips = GOAL_CHIPS_M[mountain ? "climb" : sport];
   const other = aim.kind !== "keepFit" && !chips.includes(aim.metres);
   const [otherOpen, setOtherOpen] = useState(other);
+  const units = useUnits();
   const step = mountain ? 100 : distanceStep(sport) * 2;
+  // With miles a distance moves by round miles; the climb by 100 m.
+  const moved = (metres: number, by: 1 | -1) =>
+    mountain ? metres + by * step : steppedPlanDistance(metres, step, by, units);
   const value = aim.kind === "keepFit" ? chips[1] : aim.metres;
   const set = (metres: number) =>
     onAim(mountain ? { kind: "climb", metres } : { kind: "distance", metres });
@@ -322,8 +324,8 @@ export function TargetGoalPage({
       {otherOpen && aim.kind !== "keepFit" && (
         <Stepper
           value={mountain ? `${aim.metres} m` : metresText(aim.metres)}
-          onLess={() => set(Math.max(mountain ? 100 : 1000, aim.metres - step))}
-          onMore={() => set(Math.min(mountain ? 5000 : 300_000, aim.metres + step))}
+          onLess={() => set(Math.max(mountain ? 100 : 1000, moved(aim.metres, -1)))}
+          onMore={() => set(Math.min(mountain ? 5000 : 300_000, moved(aim.metres, 1)))}
           testID="target-amount"
         />
       )}

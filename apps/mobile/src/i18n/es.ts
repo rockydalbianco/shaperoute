@@ -806,6 +806,7 @@ export const ES: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Ruta {label}, {distance}, {likeness} parecida a la forma",
+  "Similarity {percent}%": "Similitud {percent}%",
   "The outline traced from the picture": "El contorno trazado de la foto",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -831,6 +832,7 @@ export const ES: Table = {
   "Kilometre {km}: {speed} km/h": "Kilómetro {km}: {speed} km/h",
   Mi: "Mi",
   miles: "millas",
+  kilometres: "kilómetros",
   "Your first mile will show here.": "Tu primera milla aparecerá aquí.",
   "Mile {mile}: {pace}": "Milla {mile}: {pace}",
   "Mile {mile}: {speed} mph": "Milla {mile}: {speed} mph",
@@ -1309,6 +1311,11 @@ export const ES: Table = {
   Custom: "Personalizado",
   "Next: {exercise} · set {n}": "Siguiente: {exercise} · serie {n}",
   "Rest over — next set": "Descanso terminado: siguiente serie",
+  // TASK-541 part A: what a screen reader says, never shown
+  "{seconds} seconds less rest": "{seconds} segundos menos de descanso",
+  "{seconds} seconds more rest": "{seconds} segundos más de descanso",
+  "Start time": "Hora de salida",
+  // end of TASK-541 part A
   "Show exercises": "Mostrar ejercicios",
   "Still training?": "¿Sigues entrenando?",
   "Yes, keep going": "Sí, sigo",
@@ -1326,6 +1333,7 @@ export const ES: Table = {
   // src/gym/Leaderboard.tsx (TASK-385 F)
   "Gym leaderboard · {month}": "Clasificación gimnasio · {month}",
   "Pick an exercise from the grid": "Elige un ejercicio de la cuadrícula",
+  "Find an exercise or start from a plan": "Busca un ejercicio o empieza con un plan",
   "Log each set: the rest starts by itself":
     "Anota cada serie: el descanso empieza solo",
   "«Save»: calories, milestones and leaderboard":
@@ -1354,10 +1362,11 @@ export const ES: Table = {
   // src/gym/GymPlanWizard.tsx, GymPlans.tsx, SessionEditor.tsx, proposal.ts (the guided plans, 2026-11-10)
   "Week {n} of {total}": "Semana {n} de {total}",
   "More load each week": "Más peso cada semana",
-  "+{kg} kg, the last week lighter to recover":
-    "+{kg} kg, la última semana más ligera para recuperar",
+  "{weight}, the last week lighter to recover":
+    "{weight}, la última semana más ligera para recuperar",
   "More reps each week": "Más repeticiones cada semana",
-  "10, 11, 12, then more kg and back to 10": "10, 11, 12, luego más kg y vuelta a 10",
+  "10, 11, 12, then more weight and back to 10":
+    "10, 11, 12, luego más peso y vuelta a 10",
   "Weeks A / B in turn": "Semanas A / B alternas",
   "Other exercises every other week": "Otros ejercicios una semana sí y otra no",
   "Always the same": "Siempre igual",
@@ -1390,7 +1399,8 @@ export const ES: Table = {
     "Listo para usar. Toca un ejercicio para cambiarlo.",
   "Workout name": "Nombre del entrenamiento",
   "About {n} minutes": "Unos {n} minutos",
-  "Write the kg at the first workout": "Los kg los escribes en el primer entrenamiento",
+  "Write the weight at the first workout":
+    "El peso lo escribes en el primer entrenamiento",
   "The same week, again and again.": "La misma semana, una y otra vez.",
   "Two weeks in turn, again and again.": "Dos semanas alternas, una y otra vez.",
   "A cycle of {n} weeks, then again with the new weights.":
@@ -1404,8 +1414,8 @@ export const ES: Table = {
   "Back to the automatic week": "Volver a la semana automática",
   "Monday {day}": "Lunes {day}",
   "Today, {day}": "Hoy, {day}",
-  "+{kg} kg a week · the last one lighter":
-    "+{kg} kg por semana · la última más ligera",
+  "{weight} a week · the last one lighter":
+    "{weight} por semana · la última más ligera",
   "A rep more each week": "Una repetición más cada semana",
   "All set": "Todo listo",
   "It starts": "Empieza",
@@ -1475,7 +1485,7 @@ export const ES: Table = {
   Table: "Tabla",
   "No exercises yet.": "Todavía no hay ejercicios.",
   "Change week {n}": "Cambia la semana {n}",
-  "kg · touch a week to change it": "kg · toca una semana para cambiarla",
+  "{unit} · touch a week to change it": "{unit} · toca una semana para cambiarla",
   // src/gym/NextWorkout.tsx, GymPlans.tsx (TASK-506 part C: the next workout in «My plans»; approved by the user on 2026-11-23)
   Tomorrow: "Mañana",
   "+ 1 more": "+ 1 más",
@@ -1545,9 +1555,9 @@ export const ES: Table = {
   "Look for at least {m} m of climb": "Busca al menos {m} m de desnivel",
   "Record freely and see how much climb is left.":
     "Graba libre y mira cuánto desnivel falta.",
-  "Draw draws the hike with its km ({km}); the climb depends on where you start. Or record freely and see how much climb is left.":
-    "Draw dibuja la ruta con sus km ({km}); el desnivel depende de dónde salgas. O graba libre y mira cuánto falta.",
-  "Draw the hike · {km}": "Dibuja la ruta · {km}",
+  "Draw draws the hike with its distance ({distance}); the climb depends on where you start. Or record freely and see how much climb is left.":
+    "Draw dibuja la ruta con su distancia ({distance}); el desnivel depende de dónde salgas. O graba libre y mira cuánto falta.",
+  "Draw the hike · {distance}": "Dibuja la ruta · {distance}",
   "Record freely · {amount}": "Graba libre · {amount}",
   "Draw draws {max} at most": "Draw dibuja como máximo {max}",
   "Record freely and see how much is left to {amount}, or draw {max} of shape and do the rest freely.":
@@ -2236,7 +2246,7 @@ export const ES: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Esto no es un consejo médico. Si te duele la espalda, ve al médico.",
   "{count} sessions · {minutes} min": "{count} sesiones · {minutes} min",
-  "1 session · {minutes} min": "1 sesión · {minutes} min",
+  "{count} session · {minutes} min": "{count} sesión · {minutes} min",
   "After your activity today": "Después de tu actividad de hoy",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)
@@ -2255,6 +2265,31 @@ export const ES: Table = {
   "Try it · {minutes} min": "Pruébalo · {minutes} min",
   "Play@@timer": "Reanudar",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "My routines": "Mis rutinas",
+  "New routine": "Nueva rutina",
+  "Edit routine": "Editar rutina",
+  "My routine": "Mi rutina",
+  "Add exercises": "Añadir ejercicios",
+  "each side": "por lado",
+  "Save routine": "Guardar rutina",
+  "Delete routine": "Eliminar rutina",
+  "Up to 20 exercises.": "Hasta 20 ejercicios.",
+  "You already have 20 routines: delete one to add this.":
+    "Ya tienes 20 rutinas: elimina una para añadir esta.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Algunos ejercicios son de un MuW más reciente: actualiza la app.",
+  // src/feed/RoutinePost*.tsx, AddToFeed (TASK-466 part EB2, English approved 2026-11-26, translations approved by the user on 2026-12-05: «Sì, approvo»)
+  "Stretching routine": "Rutina de estiramientos",
+  "Share one of your routines": "Comparte una de tus rutinas",
+  "Choose a routine": "Elige una rutina",
+  "No routines yet: make one in Draw › Stretching.":
+    "Aún no tienes rutinas: crea una en Dibuja › Estiramientos.",
+  "Say something about this routine (optional)": "Di algo sobre esta rutina (opcional)",
+  "Do this routine": "Hacer esta rutina",
+  "Save to my routines": "Guardar en mis rutinas",
+  "Added to your routines": "Añadida a tus rutinas",
+  // end of TASK-466 part E
   Morning: "Mañana",
   "After run": "Después de correr",
   "After gym": "Después del gimnasio",
@@ -3710,6 +3745,8 @@ export const ES: Table = {
   "Height above ground": "Altura sobre el suelo",
   "Heading up": "Rumbo arriba",
   "North up": "Norte arriba",
+  "Show the map in 2D": "Mostrar el mapa en 2D",
+  "Show the map in 3D": "Mostrar el mapa en 3D",
   // The plan that adapts (TASK-488): gym/AdaptQuestion.tsx, gym/GymPlans.tsx.
   "Easy@@feel": "Fácil",
   "Right@@feel": "Bien",
@@ -3755,6 +3792,13 @@ export const ES: Table = {
   // TASK-491 Coach: coach/CoachPage.tsx, coach/TipCard.tsx, coach/tipText.ts, coach/nextTime.ts.
   Coach: "Coach",
   "Based on your last 4 weeks": "Según tus últimas 4 semanas",
+  // TASK-535 part E (U10): the Coach with nothing done in 4 weeks, «Workouts»
+  // under «This month»; texts approved by the user on 2026-12-04, choice 5
+  "Tips come after your next workout":
+    "Los consejos llegan después de tu próximo entrenamiento",
+  "{n} times": "{n} veces",
+  "1 time": "1 vez",
+  // end of TASK-535 part E
   "Apply to plan": "Aplicar a la rutina",
   "Add to {day}": "Añadir al {day}",
   "Create an account to get tips from your workouts":
@@ -4420,6 +4464,11 @@ export const ES: Table = {
   "Outings mode": "Modo salidas",
   "Turns MuW into your outings app": "Convierte MuW en tu app de salidas",
   "Top@@outing": "Cota máx.",
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Último vuelo",
+  // TASK-526 part C: the paragliding mode in the sport panel; approved by the user on 2026-12-05.
+  "Paragliding mode": "Modo parapente",
+  "Turns MuW into your paragliding app": "Convierte MuW en tu app de parapente",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Abre la página del grupo",
@@ -4444,6 +4493,22 @@ export const ES: Table = {
     "Las olas se cuentan a partir de tu track GPS: es una estimación. Lleva el móvil contigo, en una funda estanca.",
   "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
     "MuW registra tu salida y muestra el viento previsto: no te dice si salir. Ve con tu equipo, tu experiencia y tu criterio, y revisa las condiciones antes de salir.",
+
+  // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
+  "Most waves": "Más olas",
+  // src/water/WaterToday.tsx, WaterCharts.tsx, WaterLastOuting.tsx, WaterTodayEditor.tsx (TASK-533 part C3, proposed to the user on 2026-12-05)
+  Customize: "Personalizar",
+  "Hours in the water": "Horas en el agua",
+  "Waves caught": "Olas cogidas",
+  "Hours in the water by month": "Horas en el agua por mes",
+  "Waves per outing": "Olas por salida",
+  "Top speed per outing": "Vel. máx. por salida",
+  "Last {count}": "Últimas {count}",
+  "Choose another number": "Elegir otro número",
+  "Long press to choose another number": "Mantén pulsado para elegir otro número",
+  "Long press a tile of «Last outing» to choose its number.":
+    "Mantén pulsada una casilla de «Última salida» para elegir su número.",
+  "Restore defaults": "Restablecer",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Tu salida",
@@ -4602,7 +4667,13 @@ export const ES: Table = {
   "Day {day}": "Día {day}",
   "Course done": "Curso terminado",
   "Start again": "Empezar de nuevo",
+  "Your course": "Tu curso",
   // end of TASK-531 part C
+  // TASK-531 part D: the stages of «Sun salutation».
+  "Piece by piece": "Pieza a pieza",
+  "Slow salutation": "Saludo lento",
+  "The whole salutation": "El saludo completo",
+  // end of TASK-531 part D
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
   "Near {place}": "Cerca de {place}",
@@ -4626,5 +4697,98 @@ export const ES: Table = {
   Padel: "Pádel",
   "Record your match": "Registra tu partido",
   "Record your round": "Registra tu recorrido",
+  // src/match/ (TASK-552 part B4b: the mode's «Today» and «Matches»; texts of Allegato A, approved by the user on 2026-12-05: «Approvo»)
+  Matches: "Partidos",
+  "Last match": "Último partido",
+  "Matches played": "Partidos jugados",
+  Wins: "Victorias",
+  "Goals scored": "Goles marcados",
   // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Pistas y remontes",
+  "Skied@@pistes": "Ya esquiadas",
+  "Not yet": "Todavía no",
+  "Map of the resort's pistes and lifts": "Mapa de pistas y remontes de la estación",
+  "Season leaderboard": "Clasificación de la temporada",
+  "You and whom you follow, on published days.":
+    "Tú y quienes sigues, en los días publicados.",
+  // TASK-549 part G: the shared rating and après-ski, the evenings.
+  "Share rating and après-ski": "Compartir valoración y après-ski",
+  "Shared: it counts on the evenings leaderboard once the day is published.":
+    "Compartido: cuenta en la clasificación de las tardes cuando la jornada se publica.",
+  "Could not share. Try again.": "No se ha podido compartir. Inténtalo de nuevo.",
+  "Evenings leaderboard": "Clasificación de las tardes",
+  "{count} evening": "{count} tarde",
+  "{count} evenings": "{count} tardes",
+  "No shared evenings yet.": "Todavía no hay tardes compartidas.",
+  "The leaderboard could not load.": "La clasificación no se ha podido cargar.",
+
+  // src/match/ (TASK-552 part B3: the match recorded; approved by the user on 2026-12-04: «Sì, approvo»)
+  "11-a-side": "Fútbol 11",
+  "7-a-side": "Fútbol 7",
+  "Position@@match": "Posición",
+  Goalkeeper: "Portero",
+  Defender: "Defensa",
+  Midfielder: "Centrocampista",
+  Forward: "Delantero",
+  Winger: "Ala",
+  Pivot: "Pívot",
+  Universal: "Universal",
+  "Your team": "Tu equipo",
+  Opponent: "Rival",
+  Goal: "Gol",
+  Assist: "Asistencia",
+  "Yellow card": "Amarilla",
+  "Red card": "Roja",
+  "1st half": "1.ª parte",
+  "Half-time": "Descanso",
+  "2nd half": "2.ª parte",
+  "Final score": "Resultado final",
+  Us: "Nosotros",
+  Them: "Ellos",
+  Won: "Ganado",
+  Lost: "Perdido",
+  Tied: "Empate",
+  "Where you played": "Dónde jugaste",
+  // end of TASK-552 part B3
+
+  // TASK-347 part E1: the magnet of «Draw on the map»
+  Magnet: "Imán",
+  "Faithful@@magnet": "Fiel",
+  "Normal@@magnet": "Normal",
+  "Roads@@magnet": "Calles",
+  // end of TASK-347 part E1
+  // TASK-347 part E3: «Trace a photo», the guide of «Draw on the map» (texts approved 2026-12-05)
+  "Trace a photo": "Calca una foto",
+  "The photo stays on your phone.": "La foto se queda en tu teléfono.",
+  "That photo could not be opened.": "No se pudo abrir esa foto.",
+  "Move the photo": "Mover la foto",
+  "Faint@@guide": "Suave",
+  "Medium@@guide": "Media",
+  "Strong@@guide": "Fuerte",
+  "One finger drags the photo, two resize it.":
+    "Con un dedo mueves la foto, con dos cambias su tamaño.",
+  "Trace the photo with Draw or Line. It stays on your phone.":
+    "Calca la foto con Dibuja o Línea. Se queda en tu teléfono.",
+  // end of TASK-347 part E3
+
+  // TASK-347 part E2: a corner of a tapped line moved with «Move»
+  "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
+    "Arrastra la figura o el mapa. Mantén el dedo quieto en una línea o en una esquina y arrastra. Con dos dedos cambias el tamaño y la giras.",
+  // end of TASK-347 part E2
+
+  // src/yoga/classes/ (TASK-548 part C)
+  "New class": "Nueva clase",
+  Seats: "Plazas",
+  "Link to the video call": "Enlace de la videollamada",
+  "Leave it empty to keep the saved link.":
+    "Déjalo vacío para mantener el enlace guardado.",
+  "{count} booked": "Reservas: {count}",
+  // TASK-548 part D: «Classes» signed out
+  "Log in to book a live class.": "Inicia sesión para reservar una clase en directo.",
+  // TASK-548 part D3: the teachers' line on «Classes»
+  "Are you a yoga teacher? Write to us to hold your classes in MuW.":
+    "¿Enseñas yoga? Escríbenos para dar tus clases en MuW.",
+  "Delete class": "Eliminar clase",
 };

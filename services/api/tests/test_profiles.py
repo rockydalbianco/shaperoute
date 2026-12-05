@@ -351,6 +351,8 @@ def test_another_member_sees_the_profile_and_never_the_email(
         "username": "Ada_runs",
         "bio": "Hearts on Sunday mornings.\nTrento, 10 km at a time.",
         "photo": None,
+        # No picture, no address (TASK-556, ADR-0440).
+        "photo_url": None,
         "drawings": 0,
         # Nobody follows nor is followed yet (TASK-211).
         "followers": 0,

@@ -1,12 +1,7 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
 import { thumbSegments } from "../explore/RouteThumb";
-import {
-  MAP_BACKGROUND,
-  MAP_STYLE,
-  MAPLIBRE_JS_SRI,
-  MAPLIBRE_JS_URL,
-} from "../map/mapPage";
+import { MAP_BACKGROUND, MAP_STYLE, MAPLIBRE_SCRIPT_SLOT } from "../map/mapPage";
 import { color } from "../theme/tokens";
 import {
   buildFeedMapPage,
@@ -85,7 +80,9 @@ test("no camera for a line with nothing to frame", () => {
 });
 
 test("loads the MapLibre GL JS of the map page, pinned, and its style", () => {
-  expect(page).toContain(`src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}"`);
+  // Inside the app, put in place of its mark (TASK-557 part F, ADR-0439).
+  expect(page).toContain(MAPLIBRE_SCRIPT_SLOT);
+  expect(page).not.toMatch(/unpkg|<script src=/);
   expect(page).toContain(
     `style: ${JSON.stringify(MAP_STYLE).replace(/</g, "\\u003c")}`,
   );
@@ -137,7 +134,7 @@ test("answers when every tile is drawn, and says when one did not come", () => {
 });
 
 test("reports a script that did not load", () => {
-  expect(page).toContain("message: 'MapLibre GL JS did not load'");
+  expect(page).toContain('message: "MapLibre GL JS did not load"');
 });
 
 test("a picture is asked with its key, its camera and its size", () => {

@@ -6,7 +6,7 @@ import { accountProblem, sessionEnded } from "../account/messages";
 import type { Account } from "../account/useAccount";
 import type { AccountOutcome } from "../api/accounts";
 import { findContactsPeople } from "../api/contactsPeople";
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { contactHashes } from "../contacts/contactHashes";
 import {
   askForContacts,
@@ -16,7 +16,7 @@ import {
 import { phoneRegion } from "../contacts/phoneNumbers";
 import { t } from "../i18n";
 import { OpenSettings } from "../permissions/OpenSettings";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import {
   color,
   fontSize,
@@ -193,10 +193,10 @@ export function ContactsFriends({
               accessibilityRole="button"
               accessibilityLabel={person.username}
             >
-              <Avatar
-                name={person.username}
+              <PersonPhoto
+                person={person}
                 size={PHOTO_SIDE}
-                photo={personPhotoUri(person)}
+                source={personPhotoSource(apiUrl, token, person, apiKey)}
               />
               <Text style={styles.name} numberOfLines={1}>
                 {person.username}

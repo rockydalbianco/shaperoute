@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react-n
 import { useState } from "react";
 
 import type { RunNumbers } from "../screens/RunPanel";
+import { saveLanguageChoice } from "../i18n/language";
 import { runTileFaceOf } from "../theme/tokens";
 import { RunTileEditor } from "./RunTileEditor";
 import { RunTiles } from "./RunTiles";
@@ -88,6 +89,16 @@ test("untouched: the numbers of before, read as before", async () => {
   expect(screen.getByTestId("run-tile-calories")).toHaveStyle({
     backgroundColor: runTileFaceOf("red").fill,
   });
+});
+
+test("the distance tile says kilometres in the app's language", async () => {
+  saveLanguageChoice("it");
+  try {
+    await render(<Page />);
+    expect(screen.getByText("chilometri")).toBeOnTheScreen();
+  } finally {
+    saveLanguageChoice("phone");
+  }
 });
 
 test("with a watch, the heart rate tile", async () => {

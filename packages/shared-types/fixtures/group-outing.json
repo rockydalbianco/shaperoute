@@ -8,14 +8,16 @@
   "organiser": {
     "public_id": "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13",
     "username": "Ada_runs",
-    "photo": null
+    "photo": null,
+    "photo_url": null
   },
   "going": 1,
   "faces": [
     {
       "public_id": "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13",
       "username": "Ada_runs",
-      "photo": null
+      "photo": null,
+      "photo_url": null
     }
   ],
   "i_am_going": true,
@@ -42,7 +44,8 @@
     {
       "public_id": "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13",
       "username": "Ada_runs",
-      "photo": null
+      "photo": null,
+      "photo_url": null
     }
   ],
   "next": null,

@@ -32,7 +32,7 @@ from datetime import datetime
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Response
+from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from psycopg import Connection
 from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
@@ -50,11 +50,12 @@ from shaperoute_api.comment_filter import check_comment
 from shaperoute_api.comments import CommentRejected
 from shaperoute_api.db import Database
 from shaperoute_api.follows import (
-    PERSON_COLUMNS,
     PersonBody,
     _account,
     _person,
     apart_sql,
+    person_columns,
+    reads_photo_urls,
 )
 from shaperoute_api.game_challenges import (
     NO_TEAM,
@@ -240,6 +241,9 @@ class Teams:
     now: Callable[[], datetime]
     # How an invite code is drawn; the tests draw known ones.
     codes: Callable[[], str] | None = None
+    # The app of the request says follows.READS_PHOTO_URLS: the pictures go
+    # as addresses only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
 
     def create(self, user_id: int, body: TeamRequestBody) -> TeamBody:
         name = checked_name(body.name)
@@ -355,7 +359,7 @@ class Teams:
         ).fetchone()
         assert row is not None
         members = conn.execute(
-            f"SELECT {PERSON_COLUMNS} FROM game_team_members m"
+            f"SELECT {person_columns(self.photo_urls)} FROM game_team_members m"
             " JOIN users u ON u.id = m.user_id"
             " LEFT JOIN profile_photos p ON p.user_id = u.id"
             " WHERE m.team_id = %s ORDER BY m.joined_at, u.id",
@@ -413,9 +417,12 @@ class Teams:
 # --- The endpoints ---
 
 
-def teams_of(accounts: Annotated[Accounts, Depends(accounts_of)]) -> Teams:
-    """In the database of the accounts, on the same clock."""
-    return Teams(accounts.database, accounts.now)
+def teams_of(
+    request: Request, accounts: Annotated[Accounts, Depends(accounts_of)]
+) -> Teams:
+    """In the database of the accounts, on the same clock, with what the app
+    of the request reads of the pictures."""
+    return Teams(accounts.database, accounts.now, photo_urls=reads_photo_urls(request))
 
 
 Them = Annotated[Teams, Depends(teams_of)]

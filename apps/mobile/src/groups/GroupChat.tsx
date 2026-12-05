@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
 import { uploadMedia, type Upload } from "../api/messageMedia";
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { t } from "../i18n";
 import { type AttachKind, AttachButton } from "../messages/AttachButton";
 import { AttachmentPreview, type DraftStatus } from "../messages/AttachmentPreview";
@@ -36,7 +36,7 @@ import { MessageMedia } from "../messages/MessageMedia";
 import { dayTitle, opensDay, timeLabel } from "../messages/messageTime";
 import { useMessagesDoor } from "../messages/messagesDoor";
 import { type MessageFile, pickMessageFile } from "../messages/pickMessageMedia";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
   color,
@@ -560,7 +560,10 @@ export function GroupChat({
               accessibilityHint={t("Opens the group's page")}
               testID="group-chat-title"
             >
-              <GroupPicture group={{ ...group, sports: [] }} size={PICTURE_SIDE} />
+              <GroupPicture
+                group={{ ...group, sports: group.sports ?? [] }}
+                size={PICTURE_SIDE}
+              />
               <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
                 {group.name}
               </Text>
@@ -578,7 +581,10 @@ export function GroupChat({
             {shown.messages.length === 0 ? (
               // Outside the list: an inverted list shows its empty part upside down.
               <View style={[styles.messages, styles.empty]} testID="group-chat-empty">
-                <GroupPicture group={{ ...shown.group, sports: [] }} size={64} />
+                <GroupPicture
+                  group={{ ...shown.group, sports: shown.group.sports ?? [] }}
+                  size={64}
+                />
                 <Text style={styles.emptyLine}>
                   {t("No messages yet. Say hi to the group.")}
                 </Text>
@@ -753,10 +759,10 @@ const Bubble = memo(function Bubble({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Avatar
-            name={message.sender.username}
+          <PersonPhoto
+            person={message.sender}
             size={SENDER_SIDE}
-            photo={personPhotoUri(message.sender)}
+            source={personPhotoSource(apiUrl, token, message.sender, apiKey)}
           />
           <Text style={styles.senderName} numberOfLines={1}>
             {message.sender.username}

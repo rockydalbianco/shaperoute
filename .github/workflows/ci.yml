@@ -17,6 +17,10 @@ name: CI
 # Il job finisce verde con lo stesso nome, così i check obbligatori del
 # ruleset di main (route-engine, mobile, api, ai) non restano «Expected»
 # come farebbero con un filtro `paths` in `on:`. Su main gira sempre tutto.
+# Da TASK-559 C2 (ADR-0437) ogni job ha la sua uscita (engine, api, ai,
+# mobile, docker): una PR che tocca solo i file dell'app, nessuno letto da
+# Python o da Docker (CROSS_READS), fa girare i passi del solo job mobile;
+# il job mobile usa `code`, vero per ogni PR con codice.
 
 on:
   pull_request:
@@ -45,21 +49,21 @@ jobs:
         run: python3 tools/ci_changes.py
 
       - uses: actions/setup-python@v5
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.engine == 'true'
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: services/route-engine/pyproject.toml
 
       - name: Install
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.engine == 'true'
         working-directory: services/route-engine
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
       - name: Lint
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.engine == 'true'
         working-directory: services/route-engine
         run: |
           ruff check .
@@ -69,14 +73,14 @@ jobs:
       # e fallirebbero per motivi che non riguardano il codice.
       # Vedi docs/TESTING.md.
       - name: Test
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.engine == 'true'
         working-directory: services/route-engine
         run: pytest -m "not network"
 
       # Gli script di tools/ usano solo la libreria standard: bastano gli
       # strumenti già installati sopra, con le regole del route-engine.
       - name: Tools
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.engine == 'true'
         run: |
           ruff check --config services/route-engine/pyproject.toml tools
           black --check --config services/route-engine/pyproject.toml tools
@@ -110,7 +114,7 @@ jobs:
         run: python3 tools/ci_changes.py
 
       - uses: actions/setup-python@v5
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.api == 'true'
         with:
           python-version: "3.11"
           cache: pip
@@ -120,7 +124,7 @@ jobs:
             services/api/pyproject.toml
 
       - name: Install
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.api == 'true'
         working-directory: services/api
         run: |
           python -m pip install --upgrade pip
@@ -128,7 +132,7 @@ jobs:
 
       # Lint e controllo delle parti una volta sola, nella prima.
       - name: Lint
-        if: steps.changes.outputs.code == 'true' && matrix.shard == 1
+        if: steps.changes.outputs.api == 'true' && matrix.shard == 1
         working-directory: services/api
         run: |
           ruff check .
@@ -138,7 +142,7 @@ jobs:
       # raccoglie un test da un file che nessuna parte esegue, il job
       # fallisce invece di perderlo in silenzio. Stampa anche il totale.
       - name: Every test is in a shard
-        if: steps.changes.outputs.code == 'true' && matrix.shard == 1
+        if: steps.changes.outputs.api == 'true' && matrix.shard == 1
         working-directory: services/api
         run: |
           pytest --collect-only -q -m "not network" > "$RUNNER_TEMP/api-collected.txt" \
@@ -149,7 +153,7 @@ jobs:
       # Senza file pytest eseguirebbe tutta la suite: la lista vuota è un
       # errore. --durations lascia nel log i test più lenti della parte.
       - name: Test
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.api == 'true'
         working-directory: services/api
         run: |
           python ../../tools/ci_api_shards.py --shard ${{ matrix.shard }} \
@@ -187,28 +191,28 @@ jobs:
         run: python3 tools/ci_changes.py
 
       - uses: actions/setup-python@v5
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.ai == 'true'
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: services/ai/pyproject.toml
 
       - name: Install
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.ai == 'true'
         working-directory: services/ai
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
       - name: Lint
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.ai == 'true'
         working-directory: services/ai
         run: |
           ruff check .
           black --check .
 
       - name: Test
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.ai == 'true'
         working-directory: services/ai
         run: pytest -m "not network"
 
@@ -229,20 +233,72 @@ jobs:
         run: python3 tools/ci_changes.py
 
       - uses: actions/setup-node@v4
+        id: node
         if: steps.changes.outputs.code == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Install
+      # TASK-559 C4: the installed node_modules of a lockfile, Node version
+      # and postinstall patch, exactly: no restore-keys, so a cache made for
+      # another lockfile is never used, and `npm ci` runs whenever the key
+      # misses. Saved only by main (a PR can read main's caches, not the
+      # other way round), so pull requests do not fill the 10 GB.
+      - name: Restore node_modules
+        id: node-modules
         if: steps.changes.outputs.code == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules
+            apps/mobile/node_modules
+            packages/shared-types/node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'apps/mobile/scripts/patch-watch-connectivity.js') }}
+
+      - name: Install
+        if: steps.changes.outputs.code == 'true' && steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci
 
+      - name: Save node_modules
+        if: steps.changes.outputs.code == 'true' && steps.node-modules.outputs.cache-hit != 'true' && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            node_modules
+            apps/mobile/node_modules
+            packages/shared-types/node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
+
+      # The lint and transform caches of the last main run. None of them
+      # stores a verdict a changed file could reuse: ESLint and Prettier,
+      # with --cache-strategy content, check again every file whose content,
+      # config or tool version differs; Jest caches only Babel's output,
+      # keyed by the source, the config and the transformer, never a test's
+      # result. The lockfile in the key starts them cold after any upgrade.
+      - name: Where Jest keeps its cache
+        id: jest-cache
+        if: steps.changes.outputs.code == 'true'
+        working-directory: apps/mobile
+        run: echo "dir=$(npx jest --showConfig | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).configs[0].cacheDirectory))')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore lint and test caches
+        if: steps.changes.outputs.code == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            apps/mobile/.expo/cache
+            ${{ steps.jest-cache.outputs.dir }}
+          key: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      # expo lint keeps its ESLint cache in apps/mobile/.expo/cache/eslint/;
+      # the Prettier one goes beside it. Both folders are ignored by git.
       - name: Lint
         if: steps.changes.outputs.code == 'true'
         run: |
-          npm run lint
-          npm run format:check
+          npm run lint --workspaces --if-present -- -- --cache-strategy content
+          npm run format:check -- --cache --cache-strategy content \
+            --cache-location apps/mobile/.expo/cache/prettier/.prettier-cache
 
       - name: Typecheck
         if: steps.changes.outputs.code == 'true'
@@ -251,6 +307,15 @@ jobs:
       - name: Test
         if: steps.changes.outputs.code == 'true'
         run: npm test
+
+      - name: Save lint and test caches
+        if: steps.changes.outputs.code == 'true' && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            apps/mobile/.expo/cache
+            ${{ steps.jest-cache.outputs.dir }}
+          key: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
 
   # L'immagine Docker dell'API (TASK-081, ADR-0076): si costruisce e si
   # prova che risponde a /health, con e senza chiave; non si pubblica.
@@ -267,11 +332,11 @@ jobs:
         run: python3 tools/ci_changes.py
 
       - name: Build
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.docker == 'true'
         run: docker build -t shaperoute-api:ci .
 
       - name: Smoke test
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.docker == 'true'
         run: |
           docker run -d --name api -p 8000:8000 \
             -e SHAPEROUTE_API_KEY=ci-key-only-for-this-run shaperoute-api:ci
@@ -285,7 +350,7 @@ jobs:
             -H 'X-API-Key: ci-key-only-for-this-run' http://127.0.0.1:8000/docs)" = 200
 
       - name: Log
-        if: always() && steps.changes.outputs.code == 'true'
+        if: always() && steps.changes.outputs.docker == 'true'
         run: docker logs api || true
 
       # La configurazione del server della strada F (TASK-144, ADR-0111):
@@ -295,7 +360,7 @@ jobs:
       # copia notturna fatta subito e il suo ripristino in un database a
       # parte; senza Storage Box il servizio offsite lascia le copie qui.
       - name: Compose
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.docker == 'true'
         run: |
           docker rm -f api
           cp .env.example deploy/.env
@@ -331,17 +396,17 @@ jobs:
             caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
       - name: Compose log
-        if: always() && steps.changes.outputs.code == 'true'
+        if: always() && steps.changes.outputs.docker == 'true'
         run: docker compose -f deploy/compose.yaml logs || true
 
       # Raspberry Pi 5 e Oracle Ampere sono ARM64: l'immagine deve
       # costruirsi anche per loro (emulata con QEMU, solo la build).
       - uses: docker/setup-qemu-action@v3
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.docker == 'true'
 
       - uses: docker/setup-buildx-action@v3
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.docker == 'true'
 
       - name: Build for ARM64
-        if: steps.changes.outputs.code == 'true'
+        if: steps.changes.outputs.docker == 'true'
         run: docker buildx build --platform linux/arm64 -t shaperoute-api:arm64 .

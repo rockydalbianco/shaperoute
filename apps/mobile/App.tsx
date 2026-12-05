@@ -223,10 +223,13 @@ import { drawnOf, followedOf } from "./src/social/drawingRoute";
 import { useDrawingsDoor } from "./src/social/drawingsDoor";
 import { t } from "./src/i18n";
 import { color, statusBarStyle } from "./src/theme/tokens";
+import { FlightTabIcon } from "./src/sportmode/FlightTabIcon";
+import { FlightToday } from "./src/sportmode/FlightToday";
 import { OutingsPage } from "./src/sportmode/OutingsPage";
 import { OutingsToday } from "./src/sportmode/OutingsToday";
 import { outingActivityOf } from "./src/sportmode/sportMode";
 import { SportTabIcon } from "./src/sportmode/SportTabIcon";
+import { TakeoffsTabPage } from "./src/sportmode/TakeoffsTabPage";
 import { TrainingTabIcon } from "./src/trainingmode/TrainingTabIcon";
 import { TrainingTodayPage } from "./src/trainingmode/TrainingTodayPage";
 import { TrainingWorkoutsPage } from "./src/trainingmode/TrainingWorkoutsPage";
@@ -245,6 +248,10 @@ import { useUnits } from "./src/units/useUnits";
 import { YogaPractice } from "./src/yoga/YogaPractice";
 import { YogaTabIcon } from "./src/yoga/YogaTabIcon";
 import { YogaToday } from "./src/yoga/YogaToday";
+import { MatchesPage } from "./src/match/MatchesPage";
+import { MatchesTabIcon } from "./src/match/MatchesTabIcon";
+import { MatchesToday } from "./src/match/MatchesToday";
+import { isMatchSport } from "./src/match/matchSport";
 
 /** A route without directions: one list, so navigation does not restart. */
 const NO_DIRECTIONS: Direction[] = [];
@@ -282,8 +289,12 @@ type Screen =
   | "trainingFood"
   // The page of the «Outings» mode (TASK-526, ADR-0421).
   | "outings"
+  // The page of the paragliding mode (TASK-526 part C): «Takeoffs».
+  | "takeoffs"
   // The page of the Yoga mode (TASK-531 part B3, ADR-0426): «Practice».
-  | "yogaPractice";
+  | "yogaPractice"
+  // The page of the football and five-a-side mode (TASK-552 part B4b).
+  | "matches";
 
 /** The screens that are pages of the tab bar, in the order of their tabs
  * (TASK-367, ADR-0311): «Feed», «Draw», «Messages», «Explore», «Profile».
@@ -494,8 +505,13 @@ function MuW() {
   // «Messages» in the header instead of a tab.
   const mode = modeOf(barSport);
   const ownBar = mode !== "app";
-  // The sport of the «Outings» mode (TASK-526); null in any other.
-  const outingsActivity = mode === "outings" ? outingActivityOf(barSport) : null;
+  // The sport of the «Outings» mode (TASK-526), on the water too (TASK-533
+  // part C: its own mode, its own bar, the same «Today»); null in any other.
+  const outingsActivity =
+    mode === "outings" || mode === "water" ? outingActivityOf(barSport) : null;
+  // The sport of the football and five-a-side mode (TASK-552 part B4b);
+  // null in any other.
+  const matchesSport = mode === "matches" && isMatchSport(barSport) ? barSport : null;
   const pages: readonly Screen[] = barPagesOf(barSport);
   useEffect(() => {
     void refreshGameCatalog(API_URL);
@@ -1840,6 +1856,7 @@ function MuW() {
             onTurn={mapDraw.turnTo}
             pieces={mapDraw.pieces}
             anchoring={mapDraw.anchoring}
+            guide={mapDraw.guide}
           />
         ) : reviewing && activity !== null ? (
           <ActivityCard
@@ -2480,6 +2497,37 @@ function MuW() {
                         render: () => <OutingsPage activity={outingsActivity} />,
                       },
                     },
+              // The paragliding mode's own pages (TASK-526 part C, ADR-0421):
+              // only while FLIGHT_MODE_ON puts the sport in it.
+              flight:
+                mode !== "flight"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <FlightTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => (
+                          <FlightToday
+                            onRecord={() => {
+                              Keyboard.dismiss();
+                              setScreen("run");
+                            }}
+                          />
+                        ),
+                      },
+                      takeoffs: {
+                        title: t("Takeoffs"),
+                        label: t("Takeoffs"),
+                        face: (selected) => (
+                          <FlightTabIcon name="takeoffs" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <TakeoffsTabPage />,
+                      },
+                    },
               // The Yoga mode's own pages (TASK-531 part B3, ADR-0426): only
               // while YOGA_ON puts the sport in it.
               yoga:
@@ -2502,6 +2550,46 @@ function MuW() {
                         ),
                         lazy: true,
                         render: () => <YogaPractice />,
+                      },
+                    },
+              // The football and five-a-side mode's own pages (TASK-552 part
+              // B4b, ADR-0436): only while MATCHES_ON puts the sport in it.
+              matches:
+                matchesSport === null
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <MatchesTabIcon
+                            sport={matchesSport}
+                            name="today"
+                            selected={selected}
+                          />
+                        ),
+                        render: () => (
+                          <MatchesToday
+                            sport={matchesSport}
+                            onRecord={() => {
+                              Keyboard.dismiss();
+                              setScreen("run");
+                            }}
+                          />
+                        ),
+                      },
+                      matches: {
+                        title: t("Matches"),
+                        label: t("Matches"),
+                        face: (selected) => (
+                          <MatchesTabIcon
+                            sport={matchesSport}
+                            name="matches"
+                            selected={selected}
+                          />
+                        ),
+                        lazy: true,
+                        render: () => <MatchesPage sport={matchesSport} />,
                       },
                     },
             },

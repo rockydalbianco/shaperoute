@@ -147,6 +147,16 @@ function Card({ now, onOpen }: Props & { onOpen: () => void }) {
           <Text style={styles.arrowMark}>›</Text>
         </Tap>
       </View>
+      {/* One unit for the three columns (TASK-538, U3): written the same in
+          every language, as on the foods (MealCard.tsx). */}
+      <Text
+        style={styles.unit}
+        importantForAccessibility="no"
+        accessibilityElementsHidden
+        testID="balance-unit"
+      >
+        kcal
+      </Text>
       <View style={styles.row} importantForAccessibility="no-hide-descendants">
         <Text style={styles.day} />
         <Text style={styles.heading}>{t("Eaten")}</Text>
@@ -297,6 +307,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize.small,
   },
   soFar: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
+  },
+  unit: {
+    textAlign: "right",
     color: color.textMuted,
     fontSize: fontSize.small,
   },

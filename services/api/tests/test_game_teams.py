@@ -100,7 +100,7 @@ def test_the_creator_is_the_owner_and_the_only_member(client: TestClient) -> Non
     assert team["challenge"] is None
     assert my_teams(client, ada) == [team]
     # The others see the name and the picture, nothing else.
-    assert set(team["members"][0]) == {"public_id", "username", "photo"}
+    assert set(team["members"][0]) == {"public_id", "username", "photo", "photo_url"}
 
 
 def test_the_name_is_checked_like_a_comment(client: TestClient) -> None:

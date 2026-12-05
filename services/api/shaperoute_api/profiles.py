@@ -32,7 +32,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from psycopg import errors as pg_errors
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -50,6 +50,7 @@ from shaperoute_api.accounts import (
     current_user,
     now_utc,
 )
+from shaperoute_api.avatars import big_avatar_url
 from shaperoute_api.badges import Badge, badges_sql
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import published_count_sql
@@ -59,6 +60,7 @@ from shaperoute_api.follows import (
     follow_state_sql,
     followers_count_sql,
     following_count_sql,
+    reads_photo_urls,
 )
 from shaperoute_api.game_prizes_api import ShownBody, shown_prizes
 from shaperoute_api.gym_leaderboard import gym_wins_sql
@@ -103,7 +105,18 @@ class PublicProfileBody(BaseModel):
     username: str
     bio: str
     photo: str | None = Field(
-        description="The square JPEG of the picture in base64; null without one."
+        description=(
+            "The square JPEG of the picture in base64; null without one, and"
+            " for an app that says 'photo_urls' in X-MuW-Reads."
+        )
+    )
+    photo_url: str | None = Field(
+        default=None,
+        description=(
+            "Where the same picture is read, /users/{public_id}/photo?v=…&side=256:"
+            " a new picture has a new address. Null without one (TASK-556,"
+            " ADR-0440)."
+        ),
     )
     drawings: int = Field(description="The drawings it published.")
     # Only the requests accepted count (TASK-211, ADR-0173).
@@ -197,9 +210,12 @@ class Profiles:
             raise AccountError(401, "not_signed_in", NOT_SIGNED_IN)
         return UserBody.model_validate(row)
 
-    def public(self, viewer_id: int, public_id: str) -> PublicProfileBody | None:
+    def public(
+        self, viewer_id: int, public_id: str, photo_urls: bool = False
+    ) -> PublicProfileBody | None:
         """The profile with this id as `viewer_id` sees it, or None: unknown,
-        or not an id at all."""
+        or not an id at all. With `photo_urls` the picture goes as an address
+        only, and no JPEG is read (ADR-0440)."""
         try:
             wanted = UUID(public_id)
         except ValueError:
@@ -207,7 +223,9 @@ class Profiles:
         now = self.now()
         with self.database.connect() as conn:
             row = conn.execute(
-                "SELECT u.id, u.public_id, u.username, u.bio, p.jpeg,"
+                "SELECT u.id, u.public_id, u.username, u.bio,"
+                f" {'NULL::bytea AS jpeg' if photo_urls else 'p.jpeg'},"
+                " p.updated_at AS photo_at,"
                 # Only the runs published, and those the viewer may see
                 # (TASK-117, TASK-208, ADR-0114 point 4).
                 f" {published_count_sql('u.id', '%s')} AS drawings,"
@@ -241,6 +259,11 @@ class Profiles:
             username=row["username"],
             bio=row["bio"],
             photo=None if jpeg is None else base64.b64encode(jpeg).decode("ascii"),
+            photo_url=(
+                None
+                if row["photo_at"] is None
+                else big_avatar_url(row["public_id"], row["photo_at"])
+            ),
             drawings=row["drawings"],
             followers=row["followers"],
             following=row["following"],
@@ -278,8 +301,9 @@ def profile_routes() -> APIRouter:
         public_id: str,
         profiles: Annotated[Profiles, Depends(profiles_of)],
         user: Annotated[UserBody, Depends(current_user)],
+        request: Request,
     ) -> PublicProfileBody:
-        found = profiles.public(user.id, public_id)
+        found = profiles.public(user.id, public_id, reads_photo_urls(request))
         if found is None:
             raise HTTPException(404, NO_PROFILE)
         return found

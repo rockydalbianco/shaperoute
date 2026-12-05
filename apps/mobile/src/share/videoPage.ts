@@ -1,4 +1,4 @@
-import { MAPLIBRE_JS_SRI, MAPLIBRE_JS_URL } from "../map/mapPage";
+import { MAPLIBRE_SCRIPT_SLOT, withMapLibre } from "../map/mapPage";
 
 /**
  * The page of the hidden WebView that makes a run's video (TASK-295,
@@ -1543,8 +1543,9 @@ const SCRIPT = String.raw`
   // pictures drawn as they come, on a canvas over the whole page, round
   // and round, with no encoding; the map and the animal as for the video.
   // A new scene takes the old one's place at the same second; "pause"
-  // holds the picture. The second shown goes to the app four times a
-  // second.
+  // holds the picture, and the page rests until "resume" (TASK-538: the
+  // preview held while the video is made, so that only one page works).
+  // The second shown goes to the app four times a second while it plays.
   var playing = null;
   var PLAY_STEP_MS = 33;
   var TIME_EVERY_MS = 250;
@@ -1564,12 +1565,25 @@ const SCRIPT = String.raw`
       document.body.appendChild(canvas);
       var g = canvas.getContext("2d");
       g.setTransform(k, 0, 0, k, 0, 0);
-      playing = { scene: scene, g: g, start: now(), paused: false, at: 0, drawn: -1, told: 0 };
+      playing = {
+        scene: scene,
+        g: g,
+        start: now(),
+        paused: false,
+        at: 0,
+        drawn: -1,
+        told: 0,
+        ticking: false,
+      };
       tick();
       return;
     }
     playing.scene = scene;
     playing.drawn = -1;
+    // Held: the new scene's picture is drawn once, at the same second.
+    if (!playing.ticking) {
+      tick();
+    }
   }
   function secondsOf(p) {
     var length = p.scene.frames.length / p.scene.fps;
@@ -1594,6 +1608,12 @@ const SCRIPT = String.raw`
       p.told = now();
       post({ type: "time", seconds: Math.round(at * 10) / 10 });
     }
+    // Held, its picture drawn: nothing more until it goes on.
+    if (p.paused) {
+      p.ticking = false;
+      return;
+    }
+    p.ticking = true;
     setTimeout(tick, PLAY_STEP_MS);
   }
   function pause() {
@@ -1609,6 +1629,9 @@ const SCRIPT = String.raw`
     if (playing !== null && playing.paused) {
       playing.start = now() - playing.at * 1000;
       playing.paused = false;
+      if (!playing.ticking) {
+        tick();
+      }
     }
   }
 
@@ -1678,21 +1701,29 @@ const FRAMES = String.raw`
 `;
 
 /**
- * The whole page: the frames from a timer, MapLibre GL JS from the same
- * pinned address as the map page, for the map under the video, then the
- * script. Nothing else from the network: the tiles come through the map,
- * and only once the app asks.
+ * The whole page: the frames from a timer, MapLibre GL JS inline as in the
+ * map page (TASK-557 part F, ADR-0439), for the map under the video, then
+ * the script. Nothing else from the network: the tiles come through the
+ * map, and only once the app asks; three.js only for an animal.
  */
 export const VIDEO_PAGE = `<!doctype html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
 <body>
 <script>${FRAMES}</script>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>${SCRIPT}</script>
 </body>
 </html>
 `;
+
+/** The page with MapLibre GL JS in place of its mark, as the WebView takes
+ * it: made the first time a video is made, then kept. */
+let videoPageFilled: string | null = null;
+export function videoPageHtml(): string {
+  videoPageFilled ??= withMapLibre(VIDEO_PAGE);
+  return videoPageFilled;
+}
 
 /** Where the page says it is: an https address, so WebCodecs, which only
  * secure pages have, is there. It never loads anything from it. */

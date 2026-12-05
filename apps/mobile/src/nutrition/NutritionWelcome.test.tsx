@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import type { BodyProfile } from "../body/bodyProfile";
 import { useBody } from "../body/useBody";
 import { saveLanguageChoice } from "../i18n/language";
+import { color } from "../theme/tokens";
 import { loadSettings } from "./nutritionStore";
 import { NutritionWelcome } from "./NutritionWelcome";
 import { forgetNutrition, seeNotice, writePurpose, writeRest } from "./useNutrition";
@@ -85,9 +87,23 @@ async function toStart(purpose?: "track" | "lose" | "gain" | "plan") {
   }
 }
 
+// The dots and the unit are hidden from screen readers: the lines say it.
+const HIDDEN = { includeHiddenElements: true } as const;
+
 test("the first step says what it does, with a picture said to be an example", async () => {
   await show();
   expect(screen.getByText("Example")).toBeOnTheScreen();
+  // Which ring is which, with the unit (TASK-538): the dots of the diary.
+  expect(screen.getByText("Eaten 1850 kcal")).toBeOnTheScreen();
+  expect(screen.getByText("Used (est.) 2300 kcal")).toBeOnTheScreen();
+  expect(
+    StyleSheet.flatten(screen.getByTestId("welcome-dot-eaten", HIDDEN).props.style)
+      .backgroundColor,
+  ).toBe(color.food);
+  expect(
+    StyleSheet.flatten(screen.getByTestId("welcome-dot-used", HIDDEN).props.style)
+      .backgroundColor,
+  ).toBe(color.energy);
   for (const line of ["Write your plan", "Log what you eat", "See your balance"]) {
     expect(screen.getByText(line)).toBeOnTheScreen();
   }
@@ -124,6 +140,22 @@ test("an answer is kept; «Next» waits for one", async () => {
   expect(loadSettings().purpose).toBe("lose");
 });
 
+test("the answer chosen has a tick, not its edge alone (TASK-540)", async () => {
+  await show();
+  await fireEvent.press(screen.getByTestId("welcome-next"));
+  await fireEvent.press(screen.getByTestId("nutrition-understood"));
+  expect(
+    screen.queryByTestId("welcome-why-lose-tick", { includeHiddenElements: true }),
+  ).toBeNull();
+  await fireEvent.press(screen.getByRole("radio", { name: "Lose weight" }));
+  expect(
+    screen.getByTestId("welcome-why-lose-tick", { includeHiddenElements: true }),
+  ).toBeOnTheScreen();
+  expect(
+    screen.queryByTestId("welcome-why-gain-tick", { includeHiddenElements: true }),
+  ).toBeNull();
+});
+
 test("the user's own number comes first, and «Start» keeps it", async () => {
   const onDone = await show();
   await toStart();
@@ -131,6 +163,7 @@ test("the user's own number comes first, and «Start» keeps it", async () => {
     screen.getByText("Best: write your own number, or your dietitian's."),
   ).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByTestId("welcome-target"), "1850");
+  expect(screen.getByTestId("welcome-unit", HIDDEN)).toHaveTextContent("kcal");
   await fireEvent.press(screen.getByTestId("welcome-start-button"));
   expect(loadSettings().target).toBe(1850);
   expect(onDone).toHaveBeenCalledTimes(1);

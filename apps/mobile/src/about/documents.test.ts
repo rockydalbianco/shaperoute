@@ -135,8 +135,10 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // And for the chat of a group, its messages and photos (TASK-495 part E).
     // Redated for a picture of «Share» as a photo of the post (TASK-546 part B).
     // Redated for the photo of a meal read on our server (TASK-489 part M4).
+    // Redated for a ski day's rating and après-ski, shared (TASK-549 part G).
+    // And for the live yoga classes held by teachers (TASK-548 part D).
     expect(content.privacy.updated).toMatch(
-      /^4 December 2026$|^4 dicembre 2026$|^4\. Dezember 2026$|^4 décembre 2026$|^4 de diciembre de 2026$/,
+      /^5 December 2026$|^5 dicembre 2026$|^5\. Dezember 2026$|^5 décembre 2026$|^5 de diciembre de 2026$/,
     );
   });
 
@@ -649,5 +651,18 @@ test("«Privacy» and «Terms» say what happens to the photo of a meal, its lis
     expect(all(content.privacy)).toMatch(photo[language]);
     expect(all(content.privacy)).toContain(phoneOnly[language]);
     expect(all(content.terms)).toMatch(estimate[language]);
+  }
+});
+
+test("«Privacy» says what is kept of one's stretching routines and what their post shows (TASK-466 E)", () => {
+  const routines: Record<Language, RegExp> = {
+    en: /Your stretching routines \(their names, exercises and seconds\) are kept on your phone and on your account/,
+    it: /Le tue routine di stretching \(nome, esercizi e secondi\) restano sul telefono/,
+    de: /Deine Dehn-Routinen \(Name, Übungen und Sekunden\) bleiben auf deinem Telefon/,
+    fr: /Tes routines d'étirements \(nom, exercices et secondes\) restent sur ton téléphone/,
+    es: /Tus rutinas de estiramientos \(nombre, ejercicios y segundos\) se quedan en tu teléfono/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(routines[language]);
   }
 });

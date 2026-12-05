@@ -1,12 +1,12 @@
 import type { SnowType } from "@shaperoute/shared-types";
 import { SKI_GEAR_MAX, SNOW_TYPES } from "@shaperoute/shared-types";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { t, tLater } from "../i18n";
 import { SkiDayNotes } from "../skimode/SkiDayNotes";
 import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
-import { loadGear, loadSnow, saveGear, saveSnow } from "./skiDayStore";
+import { flushGear, loadGear, loadSnow, saveGearSoon, saveSnow } from "./skiDayStore";
 import { SnowBurst } from "./SnowBurst";
 import { SnowSign } from "./SnowSign";
 import { glassRaise } from "../ui/glassRaise";
@@ -47,6 +47,8 @@ export function DayChoices({
   const chipRaise = glassRaise(useGlassMode());
   const [snow, setSnow] = useState<SnowType | null>(loadSnow);
   const [gear, setGear] = useState(loadGear);
+  // Leaving the day, the gear written last is kept at once.
+  useEffect(() => flushGear, []);
   // How many snows were chosen here: each choice plays its animation anew.
   const [chosenTimes, setChosenTimes] = useState(0);
   return (
@@ -112,8 +114,9 @@ export function DayChoices({
         value={gear}
         onChangeText={(text) => {
           setGear(text);
-          saveGear(text);
+          saveGearSoon(text);
         }}
+        onBlur={flushGear}
         placeholder={t("Ski or snowboard, brand and model")}
         placeholderTextColor={color.textMuted}
         accessibilityLabel={t("Your gear")}

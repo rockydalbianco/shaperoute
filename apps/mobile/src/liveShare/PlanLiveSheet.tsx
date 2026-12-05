@@ -8,6 +8,7 @@ import {
 } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import { runActivityOf } from "../settings/sport";
 import { useSport } from "../settings/useSport";
 import {
@@ -105,12 +106,15 @@ function Plan({ api, onClose, onPlanned, now = () => new Date() }: Props) {
     setProblem(t("Couldn't plan the live. Try again."));
   }
 
-  const day = at.toLocaleDateString(undefined, {
+  const day = at.toLocaleDateString(appLanguage(), {
     weekday: "short",
     day: "numeric",
     month: "short",
   });
-  const time = at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  const time = at.toLocaleTimeString(appLanguage(), {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   return (
     <View
       style={[
@@ -152,7 +156,7 @@ function Plan({ api, onClose, onPlanned, now = () => new Date() }: Props) {
             style={[styles.choice, audience === one && styles.chosen]}
             onPress={() => setAudience(one)}
             accessibilityRole="radio"
-            accessibilityState={{ selected: audience === one }}
+            accessibilityState={{ checked: audience === one }}
             testID={`plan-live-${one}`}
           >
             <Text style={[styles.choiceText, audience === one && styles.chosenText]}>

@@ -592,8 +592,16 @@ ECMWF dagli stessi file del vento in quota (`ecmwf(…, surface=True)`);
 (`test_winds_surface.py` nuovo, una riga in `test_winds.py`). Prova vera dal
 Mac: Torbole ~3 kn raffiche ~5, Cagliari 4–5 kn da NNO (ECMWF), Florida
 13–15 kn da E raffiche ~19. In `main` il 2026-12-05 (`2594263d`).
-**Resta**: lo step 44 sul server (deploy e un giro a mano), ICON-EU solo se
-l'utente lo vuole (D1c, domanda aperta).
+**Resta**: lo step 44 sul server (deploy e un giro a mano).
+
+**D1c — ICON-EU** (`feat/TASK-533-d1c-icon-eu`, sì dell'utente del
+2026-12-05): `sources.py` (le funzioni DWD comuni a ICON-D2 e ICON-EU,
+`icon_eu_surface` sull'Europa a 0,0625°), `store.py` (ICON-D2, ICON-EU,
+ECMWF; ICON-EU fresco 18 h), `job.py` (sorgente `icon-eu`, corse ogni
+6 h), `tests/test_winds_surface.py`. Prova vera dal Mac sul run delle 06Z:
+reticolo 593 × 753, 4 ore in 19 s; Tarifa levante ~18 kn raffiche ~25,
+Cagliari ~4 kn. **Resta**: la PR (dopo il via del Coordinatore) e lo step
+sul server con una riga di cron sua per `winds.job icon-eu`.
 
 **D0 + E0 — privacy, PR #2089** (una sola per il vento e gli spot, al turno
 «privacy: libera» del Coordinatore dopo #2051): nel paragrafo «La tua
@@ -673,6 +681,8 @@ D1a  services/api/shaperoute_api/winds/sources.py, winds/icosahedral.py (nuovo)
      services/api/tests/test_winds.py, tests/test_winds_icosahedral.py (nuovo)
 D1b  services/api/shaperoute_api/winds/grid.py, sources.py, store.py, job.py, api.py
      services/api/tests/test_winds_surface.py (nuovo)
+D1c  services/api/shaperoute_api/winds/sources.py, store.py, job.py,
+     services/api/tests/test_winds_surface.py (ICON-EU, sì dell'utente)
 D0   apps/mobile/src/about/content/{en,it,de,fr,es}.ts, about/documents.test.ts,
      site/privacy/**/index.html (al turno «privacy: libera»)
 D2   apps/mobile/src/api/surfaceWinds.ts, water/surfaceWind.ts,
@@ -680,7 +690,7 @@ D2   apps/mobile/src/api/surfaceWinds.ts, water/surfaceWind.ts,
      WaterToday.tsx, WaterTodayEditor.tsx, waterTodayLayout.test.ts; i18n
 ```
 
-Il cron sul server non cambia (una riga in più solo se entra ICON-EU).
+Il cron sul server ha una riga in più per `winds.job icon-eu` (D1c).
 
 **E**: `services/api/shaperoute_api/water_spots.py`,
 `water_spots_extract.py` (nuovi), `migrations/00NN_water_spots.sql`,

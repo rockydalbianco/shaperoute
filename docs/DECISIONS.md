@@ -678,7 +678,7 @@ lasciando le righe d'indice.
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
 - ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
 - ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD (`weather/nwp/v1/m/icon-d2/p/…`, GRIB2 senza bz2), dato solo sulle celle icosaedriche del modello: il lavoro `winds` legge CLAT e CLON una volta per run e dà a ogni punto del reticolo delle Alpi a 0,02° la cella più vicina (solo numpy, nessuna dipendenza nuova); `WindGrid`, i file tenuti e `GET /winds` restano uguali · 2026-12-05 · Attiva
-- ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche per gli sport d'acqua dal lavoro `winds`: ICON-D2 (`U_10M`, `V_10M`, `VMAX_10M`) sul reticolo delle Alpi e ECMWF (`10u`, `10v`, `10fg`) dagli stessi file del vento in quota, tenuti in file `-surface.npz` a parte; `GET /winds/surface` rotta a sé (le app che leggono `GET /winds` non vedono niente di nuovo); nessuna raffica all'ora 0; il vento in quota non si perde se fallisce quello a 10 m · 2026-12-05 · Attiva
+- ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche per gli sport d'acqua dal lavoro `winds`: ICON-D2 (`U_10M`, `V_10M`, `VMAX_10M`) sul reticolo delle Alpi e ECMWF (`10u`, `10v`, `10fg`) dagli stessi file del vento in quota, tenuti in file `-surface.npz` a parte; `GET /winds/surface` rotta a sé (le app che leggono `GET /winds` non vedono niente di nuovo); nessuna raffica all'ora 0; il vento in quota non si perde se fallisce quello a 10 m; aggiunta D1c: ICON-EU fra ICON-D2 ed ECMWF · 2026-12-05 · Attiva
 
 ## Voci nuove
 
@@ -724,6 +724,15 @@ copre); `100u`/`100v` (il vento a 100 m non è quello sull'acqua).
 Francia del Sud, Spagna, Grecia, Mare del Nord) il vento a 10 m è ECMWF a
 ~25 km, grezzo per le brezze di costa: ICON-EU (DWD, ~5 km) è una domanda
 all'utente, fatta il 2026-12-05. La memoria dell'API cresce di ~25–30 MB.
+
+**Aggiunta D1c (2026-12-05, sì dell'utente «Sì, aggiungi ICON-EU»)**:
+ICON-EU (`U_10M`, `V_10M`, `VMAX_10M`, 0–48 h) sulle sue celle e poi su
+un reticolo dell'Europa (35–72 N, 12 W–35 E) a 0,0625°, scatole da 0,2°;
+solo il vento a 10 m, non quello in quota. Ordine: ICON-D2, ICON-EU,
+ECMWF; ICON-EU fresco per 18 h. Il lavoro prende le corse delle 00, 06,
+12 e 18 (~3,5 h dopo), `winds.job icon-eu` con una riga di cron sua.
+~155 MB e 1–2 min a giro, file ~20 MB, memoria dell'API ~+65 MB. Oltre
+70,5 N (fuori dal dominio di ICON-EU) resta ECMWF.
 
 ## ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD, sulle celle del modello
 

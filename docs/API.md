@@ -4640,13 +4640,15 @@ il posto arriva arrotondato a 2 decimali (~1 km) e non si tiene.
 - **`GET /winds/surface?lat=…&lon=…`** (TASK-533 D1b): il vento a 10 m e
   le raffiche, per gli sport d'acqua: `{source, run, attribution, lat, lon,
   hours: [{time, speed_ms, from_deg, gust_ms}]}`. `gust_ms` è la raffica
-  più forte dell'ora prima (ICON-D2) o delle 3 ore prima (ECMWF), `null`
+  più forte dell'ora prima (ICON-D2, ICON-EU) o delle 3 ore prima (ECMWF), `null`
   all'inizio della corsa del modello.
 
 **Da dove**: ICON-D2 (~2 km) sul riquadro delle Alpi (43,5–48,5 N,
 4,5–17,5 E: anche Garda, alto Adriatico, Liguria), dove ha un valore; fuori
 o sulla sua cornice vuota ECMWF a 0,25° (Europa 35–72 N, 12 W–35 E; USA).
-Una corsa più vecchia di 12 h (ICON-D2) o 36 h (ECMWF) non si dà.
+Per `GET /winds/surface`, fra i due, ICON-EU (~5 km, Europa 35–72 N,
+12 W–35 E; TASK-533 D1c). Una corsa più vecchia di 12 h (ICON-D2), 18 h
+(ICON-EU) o 36 h (ECMWF) non si dà.
 
 **Gli errori**
 - **`503`:** nessun modello fresco arriva al posto, o il server non ha

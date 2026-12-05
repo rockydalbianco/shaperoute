@@ -1,8 +1,8 @@
 # TASK-541 — Accessibilità (gruppo H della scansione del 2026-12-03)
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-05: lista approvata dal
-Coordinatore (D1 sì, D2 sì, D3 sì), testi 1–4 approvati dall'utente; parte A
-nella PR #2021; scelte S1 (c) e S2 (a) fatte dall'utente
+**Stato**: Done · 2026-12-05 · parte A #2021 (merge 4db4692d), parte B
+#2036 · restano l'OTA (A non è nell'OTA 36: va nella 37) e la prova
+sull'iPhone con VoiceOver
 **Fase**: 5 · **Filone**: piccola corsia, solo app (OTA)
 **Branch**: parte 0 `docs/TASK-541-part-0` (senza PR, la raccoglie fork 4);
 poi una PR per parte (A, B)
@@ -212,3 +212,27 @@ stili: sono di TASK-561. Nessun test delle immagini, nessun server.
 - 2026-12-05: S1 corretta dall'utente in **(c)** «Solo alla fine» (Pompo
   aveva riferito lo stesso): `RestPanel` dice solo «Rest over — next set»
   quando il recupero finisce, nessun conto alla rovescia. #2021 a `c3975f09`.
+- 2026-12-05: A in `main` (#2021, merge 4db4692d), dopo 4 test delle
+  tessere dei percorsi corretti (`AppChoices`, `AppEditResult`,
+  `AppShapeGhost`, approvati da fork 4). B: PR #2036 (`9b2c36d0`), 14 file
+  della lista, testo 4; la guardia dei radio senza eccezioni.
+
+## Esito
+
+Fatto: VoiceOver e TalkBack sentono i radio «checked» in tutta l'app, i
+tasti del recupero in parole e la sola fine del recupero, l'ora delle uscite
+come un elemento regolabile, i risultati del cibo, le pesate e i giorni del
+piano in parole intere; le emoji del poster si spostano con le azioni di
+VoiceOver. Regole in `UI.md`, «Cosa sentono VoiceOver e TalkBack».
+
+**Cosa resta** (non codice): l'OTA con A e B; poi, sull'iPhone con
+VoiceOver acceso:
+1. Palestra, un recupero: «−15 s» si sente «15 secondi di recupero in
+   meno»; alla fine «Recupero finito: prossima serie», nient'altro prima.
+2. Un piano della palestra: le scelte dicono «selezionato».
+3. Nuova uscita di gruppo: «Ora di partenza», scorrere su/giù sposta di 15
+   minuti.
+4. Alimentazione: un risultato della ricerca «…, 52 kcal per 100 g»; una
+   pesata col giorno intero; i giorni del piano interi.
+5. Poster: un'emoji, «Azioni» → «Sposta a destra» la sposta.
+

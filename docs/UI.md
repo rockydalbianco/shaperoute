@@ -6157,6 +6157,27 @@ qui esce dal telefono.
 - I pulsanti sono quelli neutri dell'app, mai gialli; i numeri non hanno il
   separatore delle migliaia.
 
+## Cosa sentono VoiceOver e TalkBack (TASK-541)
+
+Regole fisse, dalla scansione del 2026-12-03 (O25); a vista niente cambia.
+
+- Un pulsante radio dice di essere scelto con `accessibilityState.checked`,
+  mai `selected` (TalkBack non dice niente per un radio «selected»).
+  `selected` resta per schede e bottoni. Lo controlla
+  `src/a11y/radioChecked.test.ts` su tutto `src/`.
+- Una risposta che con un tocco va avanti è un bottone, non un radio.
+- Un numero da regolare a passi («−» / «+») è, per il lettore di schermo, un
+  solo elemento `adjustable` con etichetta e valore: si sposta scorrendo su
+  e giù; i due tasti non si leggono (l'ora delle uscite di gruppo).
+- Niente abbreviazioni né segni letti come sono: il giorno intero
+  («martedì», non «Mar»), «per 100 g» e non «/ 100 g», niente «›»; il giorno
+  in parole viene da `toLocaleDateString(appLanguage(), …)`.
+- Quello che si trascina col dito si sposta anche con le azioni di
+  VoiceOver «Move up / down / left / right», a passi di un ventesimo (le
+  emoji del poster, come la foto con la traccia).
+- Il recupero della palestra dice solo la fine, «Rest over — next set»
+  (scelta dell'utente «Solo alla fine»): nessun conto alla rovescia.
+
 ## Export del GPX
 
 «Export GPX» chiede il file all'API e apre il foglio di condivisione di

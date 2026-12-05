@@ -149,10 +149,11 @@ Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
    vede chiunque apra l'app, la mappa in ritardo solo chi va su «Disegna»
    nel primo secondo.
 
-2. (2026-12-05, in attesa) La rimisura dice che la parte A non accorcia il
-   blocco: la mappa più tarda resta, senza guadagno. Proposta: togliere la
-   parte A con una PR piccola (gli stessi file della #1939), così la mappa
-   torna pronta dietro l'animazione come prima.
+2. (2026-12-05, risposta: la parte A **resta**) La rimisura dice che la
+   parte A non accorcia il blocco: la mappa più tarda resta, senza guadagno.
+   Proposta: togliere la parte A con una PR piccola. L'utente ha risposto
+   prima «Sì toglila» (PR di ritiro #1994 aperta), poi al Coordinatore
+   «No lasciala»: la #1994 è chiusa senza merge, la parte A resta in main.
 
 
 ## Parti
@@ -194,6 +195,6 @@ Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
 
 ## Cosa resta
 
-- Risposta dell'utente alla domanda 2 (togliere la parte A).
-- Se la parte A resta: OTA e prova sul telefono (Coordinatore e utente).
-- Parte B: dopo la 533 C2 e la 526 C2, con il turno su `App.tsx`.
+- Parte A (resta): OTA e prova sul telefono (Coordinatore e utente).
+- Parte B: dopo la 526 C2 e la 552 B4b, con il turno su `App.tsx` dato dal
+  Coordinatore.

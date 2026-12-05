@@ -428,6 +428,13 @@ const privacy: AboutDocument = {
       ],
     },
     {
+      heading: "Clases de yoga en directo",
+      blocks: [
+        "Las clases de yoga en directo son para adultos (18+). Un profesor que quiere darlas envía a la persona que gestiona MuW, por correo electrónico, un documento de identidad, un certificado de profesor y un justificante del seguro. Los comprobamos y no los guardamos: nuestro servidor guarda solo el día de la comprobación y las dos líneas que el profesor escribe sobre sí mismo. Quien ha iniciado sesión en MuW ve las clases de un profesor con su nombre, su foto y esas dos líneas.",
+        "Si reservas una clase, el profesor ve tu nombre y tu foto, nunca tu correo electrónico ni tu número de teléfono. El enlace de la videollamada del profesor llega solo a quienes reservaron, desde 15 minutos antes del inicio. La clase se da en la videollamada del propio profesor, no dentro de MuW: ni MuW ni el profesor la graban, y se aplica la política de privacidad de ese servicio de videollamadas. Cuando eliminas tu cuenta, eliminamos tus clases y tus reservas.",
+      ],
+    },
+    {
       heading: "Comentarios",
       blocks: [
         "Cuando nos escribes desde «Envíanos tus comentarios» en «Ajustes», guardamos tu mensaje, la versión de la app, el sistema de tu teléfono (iOS o Android) y cuándo lo enviaste. Quien gestiona MuW lo recibe por correo con tu nombre de usuario y tu dirección de correo, para leerlo y, si hace falta, responderte por correo. Nunca se muestra a los demás miembros. Cuando eliminas tu cuenta, tus mensajes se eliminan con ella de nuestro servidor.",

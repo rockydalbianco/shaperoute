@@ -36,8 +36,8 @@ import { usePostLink } from "./postLink";
 import { PostShareSheet, usePostReader, usePostSendable } from "./PostShareSheet";
 import { isSleepPost } from "./sleepPost";
 
-/** A member's recipe posted (TASK-564 part C2). The shared type of a
- * post's `source` names only a run's. */
+/** A member's recipe posted (TASK-564 part C2): «Share» only sends it to a
+ * friend. The shared type of a post's `source` names only a run's. */
 function isRecipePost(post: { source?: string | null }): boolean {
   return post.source === RECIPE_SOURCE;
 }
@@ -141,6 +141,7 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
   const [sharing, setSharing] = useState(false);
   const [shared, setShared] = useState(false);
   const sendable = usePostSendable();
+  const recipe = isRecipePost(post.drawing);
   const trackPhoto = trackPhotoOf(post, mine);
   // «Share link» (TASK-455 part E): only on a post the API says has a link,
   // and on none of one's own once «Links to my posts» is off.
@@ -225,9 +226,12 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
             of sleep the same (TASK-467 part E). */}
         {!isPhotoPost(post.drawing) &&
           !isSleepPost(post.drawing) &&
-          // A member's recipe is not sent in a chat yet: until TASK-564 part D.
-          !isRecipePost(post.drawing) &&
-          (mine || sendable || link !== null || trackPhoto !== null) && (
+          // A member's recipe is only sent to a friend (TASK-564, the user's
+          // choice 4): it has no line for a poster, a link or a photo, so
+          // without the messages there is no «Share», on one's own too.
+          (recipe
+            ? sendable
+            : mine || sendable || link !== null || trackPhoto !== null) && (
             <Action
               icon={ICONS.share}
               label={t("Share")}
@@ -276,9 +280,9 @@ export function PostActions({ post, mine, onEditRun, reactionsHandle }: Props) {
         <PostShareSheet
           visible={sharing}
           post={postOfFeed(post.drawing)}
-          poster={mine ? () => postOfDrawing(post) : undefined}
-          link={link}
-          trackPhoto={trackPhoto}
+          poster={mine && !recipe ? () => postOfDrawing(post) : undefined}
+          link={recipe ? null : link}
+          trackPhoto={recipe ? null : trackPhoto}
           onClose={() => setSharing(false)}
         />
       )}

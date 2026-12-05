@@ -19,6 +19,9 @@ test("a day out says its sport and how much", () => {
   expect(outingTitle({ sport: "bike", kind: "intervals", reps: 5, rep_s: 180 })).toBe(
     "Bike intervals · 5 × 3:00",
   );
+  expect(outingTitle({ sport: "bike", kind: "intervals", reps: 6, rep_s: 75 })).toBe(
+    "Bike intervals · 6 × 1:15",
+  );
   expect(
     outingTitle({ sport: "walk", kind: "brisk", duration_s: 2700, climb_m: 150 }),
   ).toBe("Brisk walk uphill · 45 min");

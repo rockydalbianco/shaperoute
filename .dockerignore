@@ -2,6 +2,8 @@
 # app: nothing else is sent to Docker, above all no .env and no downloaded
 # road graphs.
 *
+# The exact versions of the packages (TASK-577).
+!constraints.txt
 !services/route-engine/pyproject.toml
 !services/route-engine/route_engine/
 !services/ai/pyproject.toml

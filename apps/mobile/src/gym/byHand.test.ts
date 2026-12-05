@@ -12,10 +12,10 @@ import {
   clockMinutes,
   clockText,
   durationSeconds,
-  durationText,
   EARLIEST_DAY,
   endsByNow,
   firstTime,
+  hoursMinutesText,
   nearDay,
   planWorkouts,
   rowsReady,
@@ -87,7 +87,7 @@ describe("the start and the length", () => {
     expect(durationSeconds("0")).toBeNull();
     expect(durationSeconds("24:01")).toBeNull();
     expect(durationSeconds("1:75")).toBeNull();
-    expect(durationText(3900)).toBe("1:05");
+    expect(hoursMinutesText(3900)).toBe("1:05");
   });
 
   it("ends after now: not yet", () => {

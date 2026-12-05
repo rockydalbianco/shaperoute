@@ -111,7 +111,7 @@ di un'app vecchia senza copia si legge come prima.
 |---|---|---|---|---|
 | A | Il salvataggio sicuro per un valore | `storage/keptValue.ts`, `storage/keptValue.test.ts` | — | subito dopo il via |
 | B | Corpo: pesate, profilo, zone | — | `body/weighIns.ts`, `body/bodyProfile.ts`, `body/heartZones.ts`, `body/weighIns.test.ts`, `body/bodyProfile.test.ts`, `body/heartZones.test.ts`, `account/phoneOwners.ts` (le copie dimenticate), `body/weighInsOwner.test.ts` | dopo A |
-| C | Sci: note e giornata (+ per account se l'utente dice sì) | — | `ski/dayNotesStore.ts`, `ski/skiDayStore.ts`, `ski/dayNotesStore.test.ts`, `ski/skiDayStore.test.ts` | dopo A; libero da TASK-549 (nessuna PR aperta su questi file) |
+| C | Sci: note e giornata, scrittura sicura (il per account è C2) | — | `ski/dayNotesStore.ts`, `ski/skiDayStore.ts`, `ski/dayNotesStore.test.ts`, `ski/skiDayStore.test.ts`, e il solo `beforeEach` di `ski/DayChoices.test.tsx`, `ski/DayResort.test.tsx`, `ski/skiDayFlow.test.tsx`, `ski/useSkiDayOutbox.test.tsx` | dopo A; libero da TASK-549 (nessuna PR aperta su questi file) |
 | D | Alimentazione: diario, cibi propri, piano, impostazioni, ricette, elenco delle foto, lettura in corso | — | `nutrition/nutritionStore.ts`, `nutrition/nutritionStore.test.ts`, `nutrition/photo/mealPhotoStore.ts`, `nutrition/photo/mealPhotoStore.test.ts`, `nutrition/photo/photoReadings.ts`, `nutrition/photo/photoReadings.test.ts` | dopo A, **quando il Coordinatore libera `nutrition/`** (TASK-563, TASK-564) |
 | E | Yoga: progressi (+ voci sconosciute tenute, + per account se sì) | — | `yoga/courseProgress.ts`, `yoga/courseProgress.test.ts` | dopo A; `YogaPractice.tsx` non si tocca |
 | F | (piccola, facoltativa) lo spostamento del file al primo account | — | `account/currentOwner.ts` (`ownedFile`), `account/accountData.test.ts` | dopo B; vedi sotto |
@@ -185,3 +185,9 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   copia da dimenticare, `phoneOwners.ts`). Come chiesto dal Coordinatore, il
   cambio per account va in PR separate dalla scrittura sicura di C ed E
   (C2 sci, E2 yoga), dopo di loro.
+- 2026-12-05: **C** — via del Coordinatore con 4 test in più: il loro
+  `beforeEach` cancellava solo `ski-day.json` e la copia di un test restava
+  nel successivo (2 file fallivano). Note e giornata dello sci scrivono con
+  `keptDocument`; test della scrittura interrotta, della copia che non si
+  scrive e del file di oggi senza copia. PR #2040. C2 (sci per account, con
+  `phoneOwners.ts`) dopo che B e C sono in `main`.

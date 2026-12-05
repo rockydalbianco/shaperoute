@@ -4722,6 +4722,19 @@ export const IT: Table = {
   "Normal@@magnet": "Normale",
   "Roads@@magnet": "Strade",
   // end of TASK-347 part E1
+  // TASK-347 part E3: «Trace a photo», the guide of «Draw on the map» (texts to approve)
+  "Trace a photo": "Ricalca una foto",
+  "The photo stays on your phone.": "La foto resta sul telefono.",
+  "That photo could not be opened.": "Non è stato possibile aprire quella foto.",
+  "Move the photo": "Sposta la foto",
+  "Faint@@guide": "Leggera",
+  "Medium@@guide": "Media",
+  "Strong@@guide": "Forte",
+  "One finger drags the photo, two resize it.":
+    "Con un dito sposti la foto, con due la ridimensioni.",
+  "Trace the photo with Draw or Line. It stays on your phone.":
+    "Ricalca la foto con Disegna o Linea. Resta sul telefono.",
+  // end of TASK-347 part E3
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
     "Trascina la figura o la mappa. Tieni fermo il dito su una linea o su un angolo, poi trascina. Con due dita la ridimensioni e la ruoti.",

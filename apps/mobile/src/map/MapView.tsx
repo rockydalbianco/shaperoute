@@ -54,6 +54,7 @@ import {
   parsePageMessage,
   setAnchored,
   setCanvas,
+  setGuide,
   setCover,
   setDoubleTap,
   setKind,
@@ -135,6 +136,18 @@ export type MapCanvas = {
   start?: LatLon | null;
   startLine?: LatLon[];
   startEnds?: boolean;
+  /** The photo to trace under the figure (TASK-347 part E3): its corners
+   * (top left, top right, bottom right, bottom left), how much of it shows,
+   * and whether the fingers move and size it. None without one. */
+  guide?: GuideOnMap | null;
+};
+
+/** The guide as the map shows it (TASK-347 part E3). */
+export type GuideOnMap = {
+  url: string;
+  corners: LatLon[];
+  opacity: number;
+  adjusting: boolean;
 };
 
 /** A drawing anchored to the roads, as the map draws it (TASK-347 part C). */
@@ -149,7 +162,10 @@ export type CanvasEvent =
   /** A tap with «Move», among pieces (TASK-402 part B). */
   | { type: "tapped"; point: LatLon; metresPerPx: number }
   /** The start dot left with «Move» (TASK-426): where on its line. */
-  | { type: "started"; point: LatLon; metresPerPx: number };
+  | { type: "started"; point: LatLon; metresPerPx: number }
+  /** The guide moved and sized by the fingers (TASK-347 part E3): by how
+   * many degrees of latitude and longitude, and how many times wider. */
+  | { type: "guide"; by: LatLon; factor: number };
 
 type Props = {
   /** Where the route will start; the map centres on it with a marker. */
@@ -345,6 +361,7 @@ export function MapView({
   const canvasShown = useRef(false);
   const framed = useRef<number | null>(null);
   const anchoredShown = useRef(false);
+  const guideShown = useRef(false);
   const pickAsked = useRef(false);
   // The map's kind, chosen with its button (TASK-264), and the last one the
   // page was told.
@@ -725,6 +742,27 @@ export function MapView({
     }
   }, [ready, canvas]);
 
+  // The photo to trace, under the figure (TASK-347 part E3): told each
+  // change, and again when the page loads again; it goes with the figure.
+  const guide = canvas?.guide ?? null;
+  useEffect(() => {
+    if (!ready) {
+      guideShown.current = false;
+      return;
+    }
+    if (canvas && guide) {
+      webView.current?.injectJavaScript(pageScript(setGuide(guide)));
+      guideShown.current = true;
+    } else if (canvas && guideShown.current) {
+      webView.current?.injectJavaScript(pageScript(setGuide(null)));
+      guideShown.current = false;
+    } else if (!canvas) {
+      guideShown.current = false;
+    }
+    // A canvas told again keeps the photo the page drew.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, guide, canvas === null]);
+
   // After the figure, which it is drawn with (TASK-347 part C): told each
   // change, and again when the page loads again; cleared with the figure.
   useEffect(() => {
@@ -836,6 +874,12 @@ export function MapView({
               type: "started",
               point: fromLngLat(message.lngLat),
               metresPerPx: message.metresPerPx,
+            });
+          } else if (message?.type === "guide") {
+            onCanvas?.({
+              type: "guide",
+              by: fromLngLat(message.by),
+              factor: message.factor,
             });
           } else if (message?.type === "centre") {
             const point = fromLngLat(message.lngLat);

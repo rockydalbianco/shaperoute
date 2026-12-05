@@ -172,6 +172,10 @@ export const FIGURE_PADDING_PX = 60;
 export const ERASER_PX = 14;
 export const REACH_PX = 24;
 export const HOLD_MS = 450;
+/** How much two fingers may shrink and grow the guide in one go
+ * (TASK-347 part E3): the app keeps it between its own bounds after. */
+export const GUIDE_SHRINK = 0.2;
+export const GUIDE_GROW = 5;
 export const ERASER_COLOR = color.text;
 export const ERASER_OPACITY = 0.35;
 export const MARK_RADIUS = 6;
@@ -1500,6 +1504,9 @@ export function buildMapPage(language: Language = appLanguage()): string {
     var canvas = null;
     var canvasListening = false;
     var gesture = null;
+    // The photo to trace (TASK-347 part E3): under the figure, see-through;
+    // while \`adjusting\`, one finger drags it and two size it.
+    var guide = null;
     var inkLast = null;
     var GESTURES = ["dragPan", "touchZoomRotate", "doubleClickZoom", "dragRotate", "touchPitch"];
     var gesturesBefore = null;
@@ -1944,6 +1951,10 @@ export function buildMapPage(language: Language = appLanguage()): string {
       if (map.stop) {
         map.stop();
       }
+      if (guide && guide.adjusting) {
+        startGuideGesture(touches);
+        return;
+      }
       if (touches.length === 1) {
         var at = pointOf(touches[0]);
         if (canvas.mode === "draw" || canvas.mode === "erase") {
@@ -1998,6 +2009,10 @@ export function buildMapPage(language: Language = appLanguage()): string {
       var was = gesture;
       gesture = null;
       if (!was) {
+        return;
+      }
+      if (was.kind === "guideDrag" || was.kind === "guideSize") {
+        endGuideGesture(was);
         return;
       }
       if (was.kind === "ink") {
@@ -2089,6 +2104,9 @@ export function buildMapPage(language: Language = appLanguage()): string {
       gesture = null;
     }
     function moveGesture(touches, time) {
+      if (moveGuideGesture(touches)) {
+        return;
+      }
       if (gesture.kind === "ink" && touches.length === 1) {
         var at = pointOf(touches[0]);
         if (Math.hypot(at.x - inkLast.x, at.y - inkLast.y) >= ${INK_STEP_PX}) {
@@ -2163,6 +2181,137 @@ export function buildMapPage(language: Language = appLanguage()): string {
         }
       }
     }
+    // The guide (TASK-347 part E3): an image source under the figure, made
+    // when the first photo comes, its corners and see-through changed after.
+    function drawGuide(corners) {
+      var source = map.getSource("guide");
+      if (!guide) {
+        // Only a photo shown is taken away.
+        if (source) {
+          map.removeLayer("guide");
+          map.removeSource("guide");
+        }
+        return;
+      }
+      if (!source) {
+        map.addSource("guide", { type: "image", url: guide.url, coordinates: corners });
+        map.addLayer(
+          {
+            id: "guide",
+            type: "raster",
+            source: "guide",
+            paint: { "raster-opacity": guide.opacity, "raster-fade-duration": 0 },
+          },
+          map.getLayer("canvas") ? "canvas" : undefined,
+        );
+        guide.shown = guide.url;
+        return;
+      }
+      if (guide.shown !== guide.url) {
+        source.updateImage({ url: guide.url, coordinates: corners });
+        guide.shown = guide.url;
+      } else {
+        source.setCoordinates(corners);
+      }
+      map.setPaintProperty("guide", "raster-opacity", guide.opacity);
+    }
+    function setGuide(next) {
+      var shown = guide ? guide.shown : null;
+      guide = next
+        ? {
+            url: next.url,
+            corners: next.corners,
+            opacity: next.opacity,
+            adjusting: next.adjusting === true,
+            shown: shown,
+          }
+        : null;
+      if (gesture && (gesture.kind === "guideDrag" || gesture.kind === "guideSize")) {
+        gesture = null;
+      }
+      drawGuide(guide ? guide.corners : null);
+    }
+    function guideMiddle() {
+      var c = guide.corners;
+      return [(c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2];
+    }
+    // Whether a point of the screen is on the photo: inside its four
+    // corners as the map shows them.
+    function onGuide(point) {
+      var inside = false;
+      var corners = guide.corners.map(function (lngLat) {
+        return map.project(lngLat);
+      });
+      for (var i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+        var a = corners[i];
+        var b = corners[j];
+        if ((a.y > point.y) !== (b.y > point.y) &&
+            point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    }
+    function guideChanged(by, factor) {
+      var middle = guideMiddle();
+      return guide.corners.map(function (p) {
+        return [
+          middle[0] + (p[0] - middle[0]) * factor + by[0],
+          middle[1] + (p[1] - middle[1]) * factor + by[1],
+        ];
+      });
+    }
+    function startGuideGesture(touches) {
+      if (touches.length === 1) {
+        var at = pointOf(touches[0]);
+        gesture = onGuide(at)
+          ? { kind: "guideDrag", from: at, by: [0, 0] }
+          : { kind: "pan", from: at, last: at };
+        return;
+      }
+      if (touches.length === 2) {
+        var a = pointOf(touches[0]);
+        var b = pointOf(touches[1]);
+        var middle = middleOf(a, b);
+        gesture = onGuide(middle)
+          ? { kind: "guideSize", from: apart(a, b), factor: 1 }
+          : {
+              kind: "zoom",
+              from: apart(a, b),
+              zoom: map.getZoom(),
+              anchor: map.unproject([middle.x, middle.y]),
+            };
+        return;
+      }
+      gesture = { kind: "wait" };
+    }
+    function moveGuideGesture(touches) {
+      if (gesture.kind === "guideDrag" && touches.length === 1) {
+        var now = pointOf(touches[0]);
+        var a = map.unproject([gesture.from.x, gesture.from.y]);
+        var b = map.unproject([now.x, now.y]);
+        gesture.by = [b.lng - a.lng, b.lat - a.lat];
+        drawGuide(guideChanged(gesture.by, 1));
+        return true;
+      }
+      if (gesture.kind === "guideSize" && touches.length === 2) {
+        var ratio = apart(pointOf(touches[0]), pointOf(touches[1])) / gesture.from;
+        gesture.factor = Math.min(${GUIDE_GROW}, Math.max(${GUIDE_SHRINK}, ratio));
+        drawGuide(guideChanged([0, 0], gesture.factor));
+        return true;
+      }
+      return gesture.kind === "guideDrag" || gesture.kind === "guideSize";
+    }
+    // Kept as the fingers left it, until the app tells it again.
+    function endGuideGesture(was) {
+      var by = was.by || [0, 0];
+      var factor = was.factor || 1;
+      if (by[0] === 0 && by[1] === 0 && factor === 1) {
+        return;
+      }
+      guide.corners = guideChanged(by, factor);
+      post({ type: "guide", by: by, factor: factor });
+    }
     function listenToCanvas() {
       var surface = map.getCanvasContainer();
       var passive = { passive: true };
@@ -2185,7 +2334,11 @@ export function buildMapPage(language: Language = appLanguage()): string {
         }
         if (event.touches.length === 0) {
           endGesture(true);
-        } else if (gesture.kind === "size" || gesture.kind === "zoom") {
+        } else if (
+          gesture.kind === "size" ||
+          gesture.kind === "zoom" ||
+          gesture.kind === "guideSize"
+        ) {
           // One of two fingers up: what they did is kept, and the one left
           // does nothing until it is lifted too.
           endGesture(true);
@@ -2285,6 +2438,7 @@ export function buildMapPage(language: Language = appLanguage()): string {
       drawBox([]);
       drawMarks([]);
       drawStart(null);
+      setGuide(null);
       GESTURES.forEach(function (name) {
         var handler = map[name];
         if (handler && gesturesBefore && gesturesBefore[name]) {
@@ -2601,6 +2755,8 @@ export function buildMapPage(language: Language = appLanguage()): string {
           }
         } else if (message.type === "clearCanvas") {
           clearCanvas();
+        } else if (message.type === "setGuide") {
+          setGuide(message.guide);
         } else if (message.type === "setPick") {
           setPick(message.on);
         } else if (message.type === "showRejoin") {

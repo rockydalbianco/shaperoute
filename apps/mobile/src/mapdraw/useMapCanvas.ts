@@ -15,6 +15,7 @@ import { type AnchoredLines, anchoredLines, anchoringOf } from "./anchoring";
 import { anchorable, canvasRequest, figureApart, piecesRequest } from "./canvasRequest";
 import { isOpenLine, linkedOf, newDrawing, withDetail } from "./drawing";
 import { asDrawing, drawingOf, type FigureLines, touchesLines } from "./edit";
+import { guideCorners, type GuideState, useGuide } from "./guide";
 import {
   distanceOf,
   type Figure,
@@ -157,6 +158,9 @@ export type MapCanvasState = {
   anchored: AnchoredLines;
   /** With the magnet (part E1) when the figure is asked anchored. */
   anchoring: AnchoringWithMagnet;
+  /** The photo to trace under the figure (TASK-347 part E3): never sent,
+   * gone with «Draw route». */
+  guide: GuideState;
   /** «Draw route»: the request for the figure where it is. */
   request: AnyRouteRequest | null;
   /** Why the last line drawn, the last tool or tile gave nothing. */
@@ -270,6 +274,13 @@ export function useMapCanvas({
     return clamped === total ? all : piecesSized(all, clamped / total);
   }, [kept, keptRest, within, lowest, highest]);
   const placed = pieces.length === 0 ? null : pieces[0];
+  // The photo to trace (TASK-347 part E3): put in the middle of the map,
+  // as wide as the distance of «Draw» makes a figure.
+  const guideCentre = useCallback(
+    () => centre.current ?? placed?.centre ?? start,
+    [placed, start],
+  );
+  const { move: moveGuide, ...guide } = useGuide(guideCentre, distanceM);
   const rest = useMemo(() => pieces.slice(1), [pieces]);
   // The pieces as one drawing, as they are drawn and asked; none alone.
   const joined = useMemo(
@@ -600,6 +611,10 @@ export function useMapCanvas({
         centre.current = event.point;
         return;
       }
+      if (event.type === "guide") {
+        moveGuide(event.by, event.factor);
+        return;
+      }
       if (event.type === "figure") {
         if (placed === null) {
           return;
@@ -705,6 +720,7 @@ export function useMapCanvas({
       moveStart,
       change,
       changePiece,
+      moveGuide,
     ],
   );
 
@@ -942,6 +958,23 @@ export function useMapCanvas({
     framing,
     answers,
   ]);
+  // The guide under the figure, where the fingers left it.
+  const shownGuide = guide.guide;
+  const canvasWithGuide = useMemo(
+    (): MapCanvas =>
+      shownGuide === null
+        ? canvas
+        : {
+            ...canvas,
+            guide: {
+              url: shownGuide.uri,
+              corners: guideCorners(shownGuide),
+              opacity: shownGuide.opacity,
+              adjusting: shownGuide.adjusting,
+            },
+          },
+    [canvas, shownGuide],
+  );
 
   // A drawing alone is anchored to the roads as it is drawn (TASK-347 part
   // C, ADR-0300): its lines as the map shows them, a line tapped with
@@ -1129,7 +1162,7 @@ export function useMapCanvas({
     mode,
     setMode,
     placed,
-    canvas,
+    canvas: canvasWithGuide,
     onCanvas,
     pick,
     pickSample,
@@ -1150,6 +1183,7 @@ export function useMapCanvas({
     distanceM: distanceNow,
     anchored,
     anchoring,
+    guide,
     turnDeg: target === null ? 0 : turnOf(target),
     turnBy,
     turnTo,

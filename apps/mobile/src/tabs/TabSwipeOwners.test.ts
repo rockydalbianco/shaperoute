@@ -65,6 +65,9 @@ const ROWS = [
   // The flight screen, over the whole screen in its own Modal: its pages of
   // widgets (TASK-479 B1).
   "air/FlightScreen.tsx",
+  // The page of a user's recipe, over the whole screen: its photos
+  // (TASK-564 part C1).
+  "nutrition/userRecipes/UserRecipeSheet.tsx",
 ];
 
 /** The one that hands the finger on: the drawing, then the photo, of a card

@@ -55,6 +55,7 @@ import {
   setAnchored,
   setCanvas,
   setGuide,
+  setRuler,
   setCover,
   setDoubleTap,
   setKind,
@@ -140,7 +141,13 @@ export type MapCanvas = {
    * (top left, top right, bottom right, bottom left), how much of it shows,
    * and whether the fingers move and size it. None without one. */
   guide?: GuideOnMap | null;
+  /** The ruler of «Measure» (TASK-347 part E4): one point, or the two ends
+   * and the distance written by the line. None without one. */
+  ruler?: RulerOnMap | null;
 };
+
+/** The ruler as the map shows it (TASK-347 part E4). */
+export type RulerOnMap = { points: LatLon[]; label: string | null };
 
 /** The guide as the map shows it (TASK-347 part E3). */
 export type GuideOnMap = {
@@ -159,7 +166,8 @@ export type CanvasEvent =
   | { type: "bent"; from: LatLon; to: LatLon; metresPerPx: number }
   | { type: "figure"; centre: LatLon; factor: number; done: boolean; turn?: number }
   | { type: "centre"; point: LatLon }
-  /** A tap with «Move», among pieces (TASK-402 part B). */
+  /** A tap with «Move», among pieces (TASK-402 part B), or with «Measure»
+   * (TASK-347 part E4). */
   | { type: "tapped"; point: LatLon; metresPerPx: number }
   /** The start dot left with «Move» (TASK-426): where on its line. */
   | { type: "started"; point: LatLon; metresPerPx: number }
@@ -362,6 +370,7 @@ export function MapView({
   const framed = useRef<number | null>(null);
   const anchoredShown = useRef(false);
   const guideShown = useRef(false);
+  const rulerShown = useRef(false);
   const pickAsked = useRef(false);
   // The map's kind, chosen with its button (TASK-264), and the last one the
   // page was told.
@@ -762,6 +771,26 @@ export function MapView({
     // A canvas told again keeps the photo the page drew.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, guide, canvas === null]);
+
+  // The ruler of «Measure» (TASK-347 part E4), the same way: told each
+  // change, and again when the page loads again; it goes with the figure.
+  const ruler = canvas?.ruler ?? null;
+  useEffect(() => {
+    if (!ready) {
+      rulerShown.current = false;
+      return;
+    }
+    if (canvas && ruler) {
+      webView.current?.injectJavaScript(pageScript(setRuler(ruler)));
+      rulerShown.current = true;
+    } else if (canvas && rulerShown.current) {
+      webView.current?.injectJavaScript(pageScript(setRuler(null)));
+      rulerShown.current = false;
+    } else if (!canvas) {
+      rulerShown.current = false;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, ruler, canvas === null]);
 
   // After the figure, which it is drawn with (TASK-347 part C): told each
   // change, and again when the page loads again; cleared with the figure.

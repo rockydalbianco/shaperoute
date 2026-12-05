@@ -1,15 +1,20 @@
 import {
   MATCH_CARDS_MAX,
   MATCH_HALF_MAX_S,
+  MATCH_HEAT_ZONE_MAX_S,
   MATCH_NAME_MAX,
   MATCH_POSITIONS,
   MATCH_SCORE_MAX,
   type MatchEventKind,
   type MatchFormat,
+  type MatchPitch,
   type MatchPosition,
   type MatchRequest,
   type MatchSport,
 } from "@shaperoute/shared-types";
+
+import type { TrackFix } from "../navigation/trackRecorder";
+import { frameOf, heatOf } from "./pitchMap";
 
 /**
  * A football or five-a-side match as it goes (TASK-552 part B3, ADR-0436):
@@ -50,6 +55,13 @@ export type MatchUnderWay = {
   scoreThem: number;
   /** When its recording stopped, for its end; null while it goes on. */
   endedMs: number | null;
+  /** The pitch it was played on (part B5b), found at the end; absent in a
+   * match kept before, or without one. */
+  pitch?: MatchPitch | null;
+  /** The seconds in each zone of the heat map on `pitch` (part B5e), as
+   * the end showed it: kept with the match, for its activity page, whose
+   * track has no times. Absent or null without a pitch. */
+  heat?: number[] | null;
 };
 
 export type MatchPhase = "before" | "first" | "break" | "second" | "over";
@@ -312,6 +324,44 @@ export function minuteOf(match: MatchUnderWay, event: LiveEvent): number | null 
   return firstMinutes + inHalf;
 }
 
+/** The match with the pitch found at its end (part B5b). */
+export function withPitch(
+  match: MatchUnderWay,
+  pitch: MatchPitch | null,
+): MatchUnderWay {
+  return { ...match, pitch };
+}
+
+/** The seconds in each zone of the heat map of `fixes` on `pitch`, within
+ * the halves: whole seconds, at most what the API takes in a zone. */
+export function heatSeconds(
+  pitch: MatchPitch,
+  fixes: readonly TrackFix[],
+  halves: readonly LiveHalf[],
+): number[] {
+  return heatOf(frameOf(pitch.corners), fixes, halves).cells.map((ms) =>
+    Math.min(Math.round(ms / 1000), MATCH_HEAT_ZONE_MAX_S),
+  );
+}
+
+/** The match with the heat map of `fixes` on its pitch (part B5e), worked
+ * out again when its pitch or its halves changed; the same match when
+ * nothing did, so that keeping it does not write the file again. */
+export function withHeat(
+  match: MatchUnderWay,
+  fixes: readonly TrackFix[],
+): MatchUnderWay {
+  if (!match.pitch) {
+    return match.heat ? { ...match, heat: null } : match;
+  }
+  const heat = heatSeconds(match.pitch, fixes, match.halves);
+  const kept = match.heat;
+  if (kept && kept.length === heat.length && kept.every((s, i) => s === heat[i])) {
+    return match;
+  }
+  return { ...match, heat };
+}
+
 /**
  * What PUT /me/matches/{key} takes, for the run that began at `runStartMs`
  * (its first fix) and ended at `runEndMs` (its last). Each half is cut to
@@ -362,6 +412,11 @@ export function matchRequest(
       to_s: round3((half.toMs - runStartMs) / 1000),
     })),
     events,
+    // Only with one: a match without its pitch sends what it sent before.
+    // The heat map goes with its pitch, never alone (part B5e).
+    ...(match.pitch
+      ? { pitch: match.pitch, ...(match.heat ? { heat: match.heat } : {}) }
+      : {}),
   };
 }
 

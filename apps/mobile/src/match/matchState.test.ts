@@ -1,5 +1,10 @@
 import match from "@shaperoute/shared-types/fixtures/match.json";
+import pitch from "@shaperoute/shared-types/fixtures/match-pitch.json";
+import type { LatLon, MatchPitch } from "@shaperoute/shared-types";
+import { MATCH_HEAT_ZONE_MAX_S } from "@shaperoute/shared-types";
 
+import { fromPlane } from "../mapdraw/plane";
+import type { TrackFix } from "../navigation/trackRecorder";
 import {
   belongsToRun,
   canAdd,
@@ -8,6 +13,7 @@ import {
   cleanName,
   countOf,
   endMatch,
+  heatSeconds,
   matchRequest,
   minuteOf,
   newMatch,
@@ -17,8 +23,11 @@ import {
   tap,
   undoLast,
   whistle,
+  withHeat,
+  withPitch,
   withSetup,
 } from "./matchState";
+import { frameOf } from "./pitchMap";
 
 // A football or five-a-side match as it goes (TASK-552 part B3, ADR-0436):
 // the halves, the taps with their minute, the summary's + / −, and the body
@@ -155,6 +164,72 @@ test("the request is the contract's example for the same match", () => {
   m = changeScore(changeScore(m, "them", 1), "them", 1);
   // The run began a minute before the sheet, its last fix at 70'.
   expect(matchRequest(m, T0, T0 + 70 * MIN)).toEqual(match);
+});
+
+test("its pitch goes with the request, and only when it has one (part B5b)", () => {
+  const m = played();
+  expect(matchRequest(m, T0, T0 + 70 * MIN)).not.toHaveProperty("pitch");
+  expect(matchRequest(withPitch(m, null), T0, T0 + 70 * MIN)).not.toHaveProperty(
+    "pitch",
+  );
+  const found = withPitch(m, pitch as MatchPitch);
+  expect(matchRequest(found, T0, T0 + 70 * MIN).pitch).toEqual(pitch);
+});
+
+// The heat map kept with the match for its activity page (part B5e).
+
+const PITCH = pitch as MatchPitch;
+
+/** `count` fixes five seconds apart, `s` metres along the pitch and `t`
+ * across it. */
+function standing(s: number, t: number, count: number, fromMs = T0): TrackFix[] {
+  const frame = frameOf(PITCH.corners);
+  const at: LatLon = fromPlane(frame.origin, [
+    frame.start[0] + s * frame.u[0] + t * frame.v[0],
+    frame.start[1] + s * frame.u[1] + t * frame.v[1],
+  ]);
+  return Array.from({ length: count }, (_, i) => ({
+    point: at,
+    timeMs: fromMs + i * 5000,
+    accuracyM: 5,
+  }));
+}
+
+test("the heat map in whole seconds: the time on each zone, the last fix none", () => {
+  const heat = heatSeconds(PITCH, standing(12, 9, 61), []);
+  expect(heat).toHaveLength(96);
+  expect(heat.every((seconds) => Number.isInteger(seconds))).toBe(true);
+  expect(heat.reduce((a, b) => a + b, 0)).toBe(300);
+  expect(heat.filter((seconds) => seconds > 0)).toEqual([300]);
+  // Hours on one zone: at most what the API takes.
+  const day = standing(12, 9, 4 * 720 + 1);
+  expect(Math.max(...heatSeconds(PITCH, day, []))).toBe(MATCH_HEAT_ZONE_MAX_S);
+});
+
+test("the heat map follows the pitch and the halves; the same match when nothing changed", () => {
+  // Ten minutes before the whistle, on the pitch.
+  const fixes = standing(12, 9, 61, T0 - 10 * MIN);
+  const none = played();
+  expect(withHeat(none, fixes)).toBe(none);
+  const found = withHeat(withPitch(none, PITCH), fixes);
+  // Only the minutes inside the halves count: none of these fixes is.
+  expect(found.heat?.reduce((a, b) => a + b, 0)).toBe(0);
+  expect(withHeat(found, fixes)).toBe(found);
+  const inHalf = standing(12, 9, 61, T0 + 5 * MIN);
+  expect(withHeat(found, inHalf).heat?.reduce((a, b) => a + b, 0)).toBe(300);
+  // The pitch gone, the heat map with it.
+  expect(withHeat({ ...found, pitch: null }, fixes).heat).toBeNull();
+});
+
+test("the heat map goes with its pitch in the request, never alone", () => {
+  const m = played();
+  const heat = Array.from({ length: 96 }, (_, i) => i);
+  expect(matchRequest({ ...m, heat }, T0, T0 + 70 * MIN)).not.toHaveProperty("heat");
+  const found = { ...withPitch(m, PITCH), heat };
+  expect(matchRequest(found, T0, T0 + 70 * MIN).heat).toEqual(heat);
+  expect(matchRequest(withPitch(m, PITCH), T0, T0 + 70 * MIN)).not.toHaveProperty(
+    "heat",
+  );
 });
 
 test("halves are cut to the run and to an hour; a tap outside goes untimed", () => {

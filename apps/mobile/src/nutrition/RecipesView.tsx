@@ -16,11 +16,15 @@ import { type Recipe, RECIPE_GROUPS, type RecipeGroup, RECIPES } from "./recipes
 import { RecipeSheet } from "./RecipeSheet";
 import { recipeTextIn } from "./recipeTexts";
 import { useNutrition } from "./useNutrition";
+import { UserRecipesSection } from "./userRecipes/UserRecipesSection";
+import { USER_RECIPES_ON } from "./userRecipes/userRecipesOn";
 
 // In English; shown with t() in the app's language.
 const GROUPS: { readonly [G in RecipeGroup]: string } = {
   breakfast: tLater("Breakfast"),
-  main: tLater("Lunch and dinner"),
+  first: tLater("First courses"),
+  second: tLater("Main courses"),
+  desserts: tLater("Desserts"),
   snacks: tLater("Snacks"),
 };
 
@@ -166,6 +170,8 @@ export function RecipesView({ today }: Props) {
           ))}
         </View>
       ))}
+
+      {USER_RECIPES_ON && <UserRecipesSection />}
 
       <View style={styles.foot}>
         <Text style={styles.small}>

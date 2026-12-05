@@ -1,0 +1,47 @@
+import reads from "@shaperoute/shared-types/fixtures/reads.json";
+
+import { READS, reads as said, readsHeaders, readsHeadersWith } from "./reads";
+
+// What the app says it reads about a member's recipe posted (TASK-564 part
+// C1): `recipes` only while the users' recipes are on, so that until part E
+// the header is the one of before and the API never sends this phone a
+// recipe post. `this_app` of the JSON gets `recipes` with part E.
+
+const mockSwitch = { on: false };
+
+jest.mock("../nutrition/userRecipes/userRecipesOn", () => ({
+  get USER_RECIPES_ON() {
+    return mockSwitch.on;
+  },
+}));
+
+afterEach(() => {
+  mockSwitch.on = false;
+});
+
+test("off: the header is the one of before, without `recipes`", () => {
+  expect(said()).not.toContain("recipes");
+  expect(readsHeaders()).toEqual({ "X-MuW-Reads": `${reads.this_app},photo_urls` });
+  expect(readsHeadersWith("post")["X-MuW-Reads"]).toBe(
+    `${reads.this_app},photo_urls,post`,
+  );
+});
+
+test("on: `recipes` is said after everything of before, a kind the API knows", () => {
+  const before = said();
+  mockSwitch.on = true;
+  expect(said()).toEqual([...before, "recipes"]);
+  expect(reads.kinds).toContain("recipes");
+  expect(readsHeaders()).toEqual({
+    "X-MuW-Reads": `${reads.this_app},recipes,photo_urls`,
+  });
+  expect(readsHeadersWith("post")["X-MuW-Reads"]).toBe(
+    `${reads.this_app},recipes,photo_urls,post`,
+  );
+});
+
+test("the list of before is never changed by the switch", () => {
+  mockSwitch.on = true;
+  said();
+  expect(READS).not.toContain("recipes");
+});

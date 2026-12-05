@@ -27,22 +27,69 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # Il commit di un'uscita la cui run su main è stata annullata da un push
+  # più nuovo: la CI si rilancia su quel commit (TASK-559 C3).
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit of main to test again (full SHA)"
+        required: true
+        type: string
+
+# Il nome di sempre (il messaggio del commit, il titolo della PR); per un
+# rilancio «CI release <sha>», così si ritrova fra le run.
+run-name: ${{ inputs.sha && format('CI release {0}', inputs.sha) || github.event.head_commit.message || github.event.pull_request.title }}
 
 # Un push nuovo su una PR cancella il run ancora in corso della stessa PR.
-# Su main ogni run ha un gruppo suo: nessuno aspetta né viene cancellato.
+# Su main (TASK-559 C3) un push nuovo cancella la run di main ancora in
+# corso: conta solo la più nuova, la coda di GitHub resta libera. Un commit
+# che deve finire la sua CI (un'uscita) si rilancia con workflow_dispatch e
+# `sha`: gruppo suo, «ci-release-<sha>», che i push non toccano.
 # I gruppi valgono per tutto il repository: site.yml ha i suoi, «site-».
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: ${{ github.event_name == 'pull_request' && format('ci-{0}', github.ref) || inputs.sha && format('ci-release-{0}', inputs.sha) || 'ci-main' }}
   cancel-in-progress: true
 
 jobs:
+  # Un rilancio (workflow_dispatch) prova solo un commit di main: `sha` deve
+  # essere uno SHA intero raggiungibile da main, altrimenti nessun job parte.
+  # Su push e PR questo job è saltato e gli altri partono come sempre.
+  release-sha:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: The commit is on main
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          if ! [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::sha must be a full 40-character commit SHA, not «$SHA»"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" HEAD; then
+            echo "::error::$SHA is not a commit of main"
+            exit 1
+          fi
+          echo "$SHA is on main"
+
   route-engine:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+          ref: ${{ inputs.sha }}
 
       - name: Changes
         id: changes
@@ -98,16 +145,28 @@ jobs:
   # `strategy.job-total`. Una parte che fallisce non ferma le altre: la PR
   # vede tutti i test rotti in un giro solo.
   api-tests:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
+    # L'impronta della divisione di ogni parte, una chiave per parte: ognuna
+    # la scrive solo la sua parte, e `api` le confronta (TASK-559 C5b).
+    # Con un'altra matrice, chiavi e confronto in `api` cambiano con lei.
+    outputs:
+      fp_1: ${{ steps.split.outputs.fp_1 }}
+      fp_2: ${{ steps.split.outputs.fp_2 }}
+      fp_3: ${{ steps.split.outputs.fp_3 }}
+      fp_4: ${{ steps.split.outputs.fp_4 }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+          ref: ${{ inputs.sha }}
 
       - name: Changes
         id: changes
@@ -138,17 +197,41 @@ jobs:
           ruff check .
           black --check .
 
-      # pytest elenca tutta la suite senza eseguirla (circa 10 secondi): se
-      # raccoglie un test da un file che nessuna parte esegue, il job
-      # fallisce invece di perderlo in silenzio. Stampa anche il totale.
-      - name: Every test is in a shard
-        if: steps.changes.outputs.api == 'true' && matrix.shard == 1
+      # pytest elenca tutta la suite senza eseguirla (circa 10 secondi), in
+      # ogni parte: ogni file pesa i test che pytest raccoglie da lui, casi
+      # dei parametrize compresi (TASK-559 C5b). Stesso commit e stessi
+      # pacchetti in ogni parte: la stessa lista, quindi la stessa divisione.
+      - name: Collect
+        if: steps.changes.outputs.api == 'true'
         working-directory: services/api
         run: |
           pytest --collect-only -q -m "not network" > "$RUNNER_TEMP/api-collected.txt" \
             || { tail -n 50 "$RUNNER_TEMP/api-collected.txt"; exit 1; }
+
+      # Sempre, anche senza file dell'API: «skipped» in ogni parte, così
+      # `api` trova quattro impronte anche quando la suite non gira.
+      - name: Split
+        id: split
+        working-directory: services/api
+        run: |
+          if [ "${{ steps.changes.outputs.api }}" = true ]; then
+            fp=$(python3 ../../tools/ci_api_shards.py --of ${{ strategy.job-total }} \
+              --collected "$RUNNER_TEMP/api-collected.txt" --fingerprint)
+          else
+            fp=skipped
+          fi
+          echo "split fingerprint: $fp"
+          echo "fp_${{ matrix.shard }}=$fp" >> "$GITHUB_OUTPUT"
+
+      # Se pytest raccoglie un test da un file che nessuna parte esegue, il
+      # job fallisce invece di perderlo in silenzio. Stampa anche il totale.
+      - name: Every test is in a shard
+        if: steps.changes.outputs.api == 'true' && matrix.shard == 1
+        working-directory: services/api
+        run: |
           python ../../tools/ci_api_shards.py --of ${{ strategy.job-total }} \
-            --check "$RUNNER_TEMP/api-collected.txt"
+            --check "$RUNNER_TEMP/api-collected.txt" \
+            --collected "$RUNNER_TEMP/api-collected.txt"
 
       # Senza file pytest eseguirebbe tutta la suite: la lista vuota è un
       # errore. --durations lascia nel log i test più lenti della parte.
@@ -157,7 +240,8 @@ jobs:
         working-directory: services/api
         run: |
           python ../../tools/ci_api_shards.py --shard ${{ matrix.shard }} \
-            --of ${{ strategy.job-total }} > "$RUNNER_TEMP/api-shard.txt"
+            --of ${{ strategy.job-total }} \
+            --collected "$RUNNER_TEMP/api-collected.txt" > "$RUNNER_TEMP/api-shard.txt"
           mapfile -t files < "$RUNNER_TEMP/api-shard.txt"
           test "${#files[@]}" -gt 0
           pytest -m "not network" --durations=25 "${files[@]}"
@@ -175,16 +259,42 @@ jobs:
       - name: Every shard passed
         run: test "${{ needs.api-tests.result }}" = success
 
+      # Ogni parte raccoglie e divide per conto suo: se due parti avessero
+      # diviso in modo diverso, un file potrebbe non girare in nessuna. Una
+      # impronta che manca (parte saltata o annullata) è un errore anche lei.
+      - name: Every shard split the suite the same way
+        env:
+          FP_1: ${{ needs.api-tests.outputs.fp_1 }}
+          FP_2: ${{ needs.api-tests.outputs.fp_2 }}
+          FP_3: ${{ needs.api-tests.outputs.fp_3 }}
+          FP_4: ${{ needs.api-tests.outputs.fp_4 }}
+        run: |
+          echo "fingerprints: 1=$FP_1 2=$FP_2 3=$FP_3 4=$FP_4"
+          for fp in "$FP_1" "$FP_2" "$FP_3" "$FP_4"; do
+            if [ -z "$fp" ]; then
+              echo "::error::a shard left no fingerprint of its split"
+              exit 1
+            fi
+          done
+          if [ "$FP_2" != "$FP_1" ] || [ "$FP_3" != "$FP_1" ] || [ "$FP_4" != "$FP_1" ]; then
+            echo "::error::the shards split the suite in different ways"
+            exit 1
+          fi
+
   # Il pacchetto che legge le parole della forma (ADR-0012): solo libreria
   # standard. I test usano un modello finto e un server HTTP locale finto;
   # Ollama non c'è, e measure_phrases.py non gira qui.
   ai:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+          ref: ${{ inputs.sha }}
 
       - name: Changes
         id: changes
@@ -219,6 +329,9 @@ jobs:
   # App Expo e packages/shared-types, workspace npm dalla radice (ADR-0028).
   # La cache di npm ha per chiave package-lock.json.
   mobile:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     # 20, not 10: with ~1450 test files the job hit 10 minutes and was cancelled
     # on several PRs on 2026-12-02 (no test had failed).
@@ -227,6 +340,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+          ref: ${{ inputs.sha }}
 
       - name: Changes
         id: changes
@@ -269,27 +383,20 @@ jobs:
             packages/shared-types/node_modules
           key: ${{ steps.node-modules.outputs.cache-primary-key }}
 
-      # The lint and transform caches of the last main run. None of them
-      # stores a verdict a changed file could reuse: ESLint and Prettier,
-      # with --cache-strategy content, check again every file whose content,
-      # config or tool version differs; Jest caches only Babel's output,
-      # keyed by the source, the config and the transformer, never a test's
-      # result. The lockfile in the key starts them cold after any upgrade.
-      - name: Where Jest keeps its cache
-        id: jest-cache
-        if: steps.changes.outputs.code == 'true'
-        working-directory: apps/mobile
-        run: echo "dir=$(npx jest --showConfig | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).configs[0].cacheDirectory))')" >> "$GITHUB_OUTPUT"
-
-      - name: Restore lint and test caches
+      # The lint caches of the last main run. Neither stores a verdict a
+      # changed file could reuse: ESLint and Prettier, with
+      # --cache-strategy content, check again every file whose content,
+      # config or tool version differs. The lockfile in the key starts them
+      # cold after any upgrade. Jest's own cache is not kept: restored, it
+      # made the Test step slower (TASK-559, 303 s cold against 439-461 s
+      # on main's runs that restored it).
+      - name: Restore lint caches
         if: steps.changes.outputs.code == 'true'
         uses: actions/cache/restore@v4
         with:
-          path: |
-            apps/mobile/.expo/cache
-            ${{ steps.jest-cache.outputs.dir }}
-          key: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
-          restore-keys: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+          path: apps/mobile/.expo/cache
+          key: mobile-lint-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: mobile-lint-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
 
       # expo lint keeps its ESLint cache in apps/mobile/.expo/cache/eslint/;
       # the Prettier one goes beside it. Both folders are ignored by git.
@@ -308,24 +415,26 @@ jobs:
         if: steps.changes.outputs.code == 'true'
         run: npm test
 
-      - name: Save lint and test caches
+      - name: Save lint caches
         if: steps.changes.outputs.code == 'true' && github.event_name == 'push'
         uses: actions/cache/save@v4
         with:
-          path: |
-            apps/mobile/.expo/cache
-            ${{ steps.jest-cache.outputs.dir }}
-          key: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          path: apps/mobile/.expo/cache
+          key: mobile-lint-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
 
   # L'immagine Docker dell'API (TASK-081, ADR-0076): si costruisce e si
   # prova che risponde a /health, con e senza chiave; non si pubblica.
   docker:
+    # Saltato su push e PR: si parte lo stesso; fallito su un rilancio: no.
+    needs: release-sha
+    if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+          ref: ${{ inputs.sha }}
 
       - name: Changes
         id: changes

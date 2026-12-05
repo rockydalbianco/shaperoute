@@ -13,7 +13,8 @@ the gym, a stretching or a yoga session, which have none, need both; and
 `pool` for a swim in a pool (TASK-400), which needs `swimming`, `trackless`
 and `pool`; and `photos`
 for a post of photos only, a drawing without a run (TASK-312 part C,
-photo_posts.py), which has no activity. A request
+photo_posts.py), which has no activity; `sleep`, `plans`, `routines` and
+`recipes` for the other posts without a run, each said below. A request
 without it comes from a build of before, which reads those three only, each
 with its track. Every list of runs, drawings, routes or group runs leaves
 out what the request does not read; a drawing or a group run it does not
@@ -99,6 +100,11 @@ PLANS = "plans"
 # `photos` and not `routines` would show it as a post without photos, so it
 # has a kind of its own.
 ROUTINES = "routines"
+# A member's recipe as a post (TASK-564 part A, ADR-0442): a drawing without
+# a run that carries the recipe, with its photos. An app that reads `photos`
+# and not `recipes` would show it as a post of photos only, so it has a kind
+# of its own.
+RECIPES = "recipes"
 KINDS: tuple[str, ...] = (
     *NEWER_ACTIVITIES,
     TRACKLESS,
@@ -107,6 +113,7 @@ KINDS: tuple[str, ...] = (
     SLEEP,
     PLANS,
     ROUTINES,
+    RECIPES,
 )
 
 
@@ -114,8 +121,8 @@ KINDS: tuple[str, ...] = (
 class Reads:
     """The activities an app shows, whether it shows what has no track,
     whether a swim in a pool, whether a post of photos only, whether the
-    post of a night of sleep, whether a gym plan posted, and whether a
-    stretching routine posted."""
+    post of a night of sleep, whether a gym plan posted, whether a
+    stretching routine posted, and whether a recipe posted."""
 
     activities: tuple[str, ...]
     trackless: bool = False
@@ -124,6 +131,7 @@ class Reads:
     sleep: bool = False
     plans: bool = False
     routines: bool = False
+    recipes: bool = False
 
     def shows(self, activity: Any, tracked: bool = True) -> bool:
         """True when the app shows an item of `activity`, with a track or
@@ -153,13 +161,15 @@ class Reads:
         with its night (TASK-467 part E), only when it reads `sleep`; a gym
         plan posted, without a run and with its plan (TASK-485), only when
         it reads `plans`; a stretching routine posted, without a run and with
-        its routine (TASK-466 part E), only when it reads `routines`."""
+        its routine (TASK-466 part E), only when it reads `routines`; a
+        recipe posted, without a run and with its recipe (TASK-564 part A),
+        only when it reads `recipes`."""
         runs = self.sql("r.activity", "r.track IS NOT NULL")
         shown = [f"(d.run_id IS NOT NULL AND {runs})"]
         if self.photos:
             shown.append(
                 "(d.run_id IS NULL AND d.sleep_night_id IS NULL AND d.plan IS NULL"
-                " AND d.stretch_routine IS NULL)"
+                " AND d.stretch_routine IS NULL AND d.recipe IS NULL)"
             )
         if self.sleep:
             shown.append("d.sleep_night_id IS NOT NULL")
@@ -167,6 +177,8 @@ class Reads:
             shown.append("d.plan IS NOT NULL")
         if self.routines:
             shown.append("d.stretch_routine IS NOT NULL")
+        if self.recipes:
+            shown.append("d.recipe IS NOT NULL")
         return f"({' OR '.join(shown)})"
 
 
@@ -181,6 +193,7 @@ EVERYTHING = Reads(
     sleep=True,
     plans=True,
     routines=True,
+    recipes=True,
 )
 
 
@@ -196,6 +209,7 @@ def reads_from(lines: Iterable[str]) -> Reads:
         sleep=SLEEP in said,
         plans=PLANS in said,
         routines=ROUTINES in said,
+        recipes=RECIPES in said,
     )
 
 

@@ -122,6 +122,7 @@ from shaperoute_api.profile_photos import install_profile_photos
 from shaperoute_api.profiles import install_profiles
 from shaperoute_api.push import install_push
 from shaperoute_api.reactions import install_reactions
+from shaperoute_api.recipe_posts import install_recipe_posts
 from shaperoute_api.recommended import (
     DEFAULT_PAGE,
     DEFAULT_RADIUS_M,
@@ -175,6 +176,7 @@ from shaperoute_api.track_photos import install_track_photos
 from shaperoute_api.track_scores import score_run
 from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
+from shaperoute_api.water_sport_spots import install_water_sport_spots
 from shaperoute_api.way_back_api import install_way_back
 from shaperoute_api.winds.api import install_winds
 from shaperoute_api.yoga_classes import install_yoga_classes
@@ -458,6 +460,10 @@ def create_app(
     # Stretching routines posted, drawings without a run that carry the
     # routine (TASK-466 part E); they need a token.
     install_routine_posts(app)
+    # The members' own recipes posted, drawings without a run that carry the
+    # recipe and its photos, and «Community recipes» (TASK-564 part A); they
+    # need a token.
+    install_recipe_posts(app)
     install_together(app)
     # The photos of a profile's drawings, a page at a time (TASK-324); they
     # need a token.
@@ -923,5 +929,7 @@ def create_app(
     install_flying_history(app)
     # The wind aloft for paragliding (TASK-479 part H): no run, no wind (503).
     install_winds(app)
+    # The spots of the four sports on the water (TASK-533 part E, ADR-0428).
+    install_water_sport_spots(app)
 
     return app

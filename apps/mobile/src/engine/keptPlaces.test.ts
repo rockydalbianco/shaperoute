@@ -263,3 +263,90 @@ test("a list that does not read is no list", () => {
   );
   expect(readPlaces()).toEqual([]);
 });
+
+// --- Only an account asks for a new zone (TASK-565 part F2) ---
+
+test("a place is asked with the session's token when there is one", async () => {
+  addPlace("Levico Terme", LEVICO, "foot");
+  const fetchFn = answering(202);
+  await keepPlaces(BASE, {
+    fetchFn,
+    download: saving(LEVICO_ZONE),
+    apiKey: "key",
+    token: "tok",
+    now: () => NOW,
+  });
+  expect(fetchFn.mock.calls[0][1]?.headers).toEqual({
+    "Content-Type": "application/json",
+    "X-API-Key": "key",
+    Authorization: "Bearer tok",
+    "X-Phone-Id": phoneId(),
+  });
+});
+
+test("a 401 asks for an account, and the place waits until the phone is signed in", async () => {
+  addPlace("Riva del Garda", RIVA, "foot");
+  const download = saving(RIVA_ZONE);
+  const refused = answering(401);
+  await keepPlaces(BASE, { fetchFn: refused, download, token: null, now: () => NOW });
+  expect(only()).toEqual(
+    expect.objectContaining({ status: "later", waitUntil: 0, needsAccount: true }),
+  );
+  // Not asked again without an account, however long after.
+  await keepPlaces(BASE, {
+    fetchFn: refused,
+    download,
+    token: null,
+    now: () => NOW + LATER_MS,
+  });
+  expect(refused).toHaveBeenCalledTimes(1);
+  // Signed in: asked again, and prepared as any place.
+  await keepPlaces(BASE, {
+    fetchFn: answering(202),
+    download,
+    token: "tok",
+    now: () => NOW,
+  });
+  expect(only()).toEqual(
+    expect.objectContaining({ status: "preparing", needsAccount: false }),
+  );
+  expect(download).not.toHaveBeenCalled();
+});
+
+test("a 401 with a token is a session that ended: asked again later", async () => {
+  addPlace("Riva del Garda", RIVA, "foot");
+  const refused = answering(401);
+  const download = saving(RIVA_ZONE);
+  await keepPlaces(BASE, { fetchFn: refused, download, token: "old", now: () => NOW });
+  expect(only()).toEqual(
+    expect.objectContaining({ needsAccount: true, waitUntil: NOW + LATER_MS }),
+  );
+  await keepPlaces(BASE, {
+    fetchFn: refused,
+    download,
+    token: "old",
+    now: () => NOW + 1,
+  });
+  expect(refused).toHaveBeenCalledTimes(1);
+});
+
+test("a list from before TASK-565 still reads, and a wrong flag does not", () => {
+  const place = {
+    label: "x",
+    point: LEVICO,
+    network: "foot",
+    zone: null,
+    status: "later",
+    waitUntil: 0,
+  };
+  files.set(
+    "file:///documents/engine/places.json",
+    JSON.stringify({ places: [place] }),
+  );
+  expect(readPlaces()).toHaveLength(1);
+  files.set(
+    "file:///documents/engine/places.json",
+    JSON.stringify({ places: [{ ...place, needsAccount: "yes" }] }),
+  );
+  expect(readPlaces()).toEqual([]);
+});

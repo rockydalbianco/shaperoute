@@ -58,6 +58,7 @@ from shaperoute_api.activities import EPOCH, MICROSECOND
 from shaperoute_api.db import Database
 from shaperoute_api.profile_photos import JPEG_QUALITY, PHOTO_SIDE
 from shaperoute_api.push import notify_account
+from shaperoute_api.reads import READS_HEADER
 from shaperoute_api.schemas import ErrorBody
 
 MIN_QUERY_LENGTH = 2
@@ -75,6 +76,12 @@ MAX_PAGE_SIZE = 50
 # Where a page ended: when its last follow began, in microseconds, and the
 # public id of that member, as the cursor of a profile's drawings.
 CURSOR_PATTERN = r"^\d{1,17}-[0-9a-f]{32}$"
+# What an app says in X-MuW-Reads when it shows the members' pictures from
+# their addresses, `photo_url` (TASK-543, ADR-0429 for a group's chat;
+# TASK-556, ADR-0440 for every list): then `photo` is null and no JPEG is
+# read. Not in reads.py, which lists what a run can be; an app of before
+# never says it and reads `photo` in base64 as before.
+READS_PHOTO_URLS = "photo_urls"
 
 # Where the one who asks stands towards a profile. Own profile: none.
 FollowState = Literal["none", "requested", "following"]
@@ -166,8 +173,17 @@ class PersonBody(BaseModel):
     photo: str | None = Field(
         description=(
             f"A square JPEG, {SMALL_PHOTO_SIDE} px a side, in base64; null"
-            " without a picture."
+            f" without a picture, and for an app that says {READS_PHOTO_URLS!r}"
+            " in X-MuW-Reads."
         )
+    )
+    photo_url: str | None = Field(
+        default=None,
+        description=(
+            "Where the same picture is read, /users/{public_id}/photo?v=…: a"
+            " new picture has a new address. Null without a picture (TASK-556,"
+            " ADR-0440)."
+        ),
     )
 
 
@@ -253,6 +269,33 @@ class SmallPhotos:
 SMALL_PHOTOS = SmallPhotos()
 
 
+def avatar_url(public_id: UUID, updated_at: datetime) -> str:
+    """Where the picture of `public_id` is read (avatars.py); a new picture
+    has a new address, so a phone never shows the one before from its
+    cache."""
+    version = (updated_at - EPOCH) // MICROSECOND
+    return f"/users/{public_id}/photo?v={version}"
+
+
+def reads_photo_urls(request: Request) -> bool:
+    """True when the app of the request shows the members' pictures from
+    their addresses (READS_PHOTO_URLS), whatever the case and the spaces."""
+    return any(
+        value.strip().lower() == READS_PHOTO_URLS
+        for line in request.headers.getlist(READS_HEADER)
+        for value in line.split(",")
+    )
+
+
+def person_columns(photo_urls: bool) -> str:
+    """PERSON_COLUMNS with the picture's version, `photo_at`, always, and the
+    picture itself only for an app without READS_PHOTO_URLS: for the others
+    no JPEG is read (TASK-556, ADR-0440). `p` is the member's
+    profile_photos."""
+    jpeg = "NULL::bytea AS jpeg" if photo_urls else "p.jpeg"
+    return f"u.public_id, u.username, {jpeg}, p.updated_at AS photo_at"
+
+
 def checked_query(q: str) -> str | None:
     """The part of a name to look for, in lower case; None when no name can
     hold it. 422 for less than MIN_QUERY_LENGTH characters."""
@@ -272,12 +315,16 @@ def like_itself(text: str) -> str:
 
 
 def _person(row: DictRow) -> PersonBody:
-    """A member of a list, from the PERSON_COLUMNS of its row."""
+    """A member of a list, from the PERSON_COLUMNS or person_columns of its
+    row; the address of the picture only from the latter, which reads its
+    version (`photo_at`)."""
     jpeg = row["jpeg"]
+    photo_at = row.get("photo_at")
     return PersonBody(
         public_id=row["public_id"],
         username=row["username"],
         photo=None if jpeg is None else SMALL_PHOTOS.of(bytes(jpeg)),
+        photo_url=None if photo_at is None else avatar_url(row["public_id"], photo_at),
     )
 
 
@@ -312,6 +359,8 @@ LISTS: dict[Which, tuple[str, str, str]] = {
     ),
 }
 
+# A member of a list without the address of its picture: person_columns
+# has it, and leaves the JPEG to the apps that read it.
 PERSON_COLUMNS = "u.public_id, u.username, p.jpeg"
 
 
@@ -324,6 +373,9 @@ class Follows:
 
     database: Database
     now: Callable[[], datetime]
+    # The app of the request says READS_PHOTO_URLS: the pictures go as
+    # addresses only, and no JPEG is read.
+    photo_urls: bool = False
 
     def follows(self, follower_id: int, followed_id: int) -> bool:
         """Whether the first account follows the second, the request
@@ -344,7 +396,7 @@ class Follows:
         holds, begins = f"%{like_itself(query)}%", f"{like_itself(query)}%"
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"SELECT {PERSON_COLUMNS} FROM users u"
+                f"SELECT {person_columns(self.photo_urls)} FROM users u"
                 " LEFT JOIN profile_photos p ON p.user_id = u.id"
                 " WHERE u.id <> %s AND lower(u.username) LIKE %s"
                 # Nobody on either side of a block (TASK-121).
@@ -477,7 +529,7 @@ class Follows:
             values += _after_cursor(cursor)
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"SELECT {PERSON_COLUMNS}, {at} AS at FROM follows f"
+                f"SELECT {person_columns(self.photo_urls)}, {at} AS at FROM follows f"
                 f" JOIN users u ON u.id = {other}"
                 " LEFT JOIN profile_photos p ON p.user_id = u.id"
                 f" WHERE {where} ORDER BY {at} DESC, u.public_id DESC LIMIT %s",
@@ -521,9 +573,12 @@ def _apart(conn: psycopg.Connection[DictRow], user_id: int, other: int) -> bool:
     return bool(row["apart"])
 
 
-def follows_of(accounts: Annotated[Accounts, Depends(accounts_of)]) -> Follows:
-    """In the database of the accounts, on the same clock."""
-    return Follows(accounts.database, accounts.now)
+def follows_of(
+    request: Request, accounts: Annotated[Accounts, Depends(accounts_of)]
+) -> Follows:
+    """In the database of the accounts, on the same clock, with what the app
+    of the request reads of the pictures."""
+    return Follows(accounts.database, accounts.now, reads_photo_urls(request))
 
 
 Them = Annotated[Follows, Depends(follows_of)]

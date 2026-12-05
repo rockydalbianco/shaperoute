@@ -191,3 +191,11 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   `keptDocument`; test della scrittura interrotta, della copia che non si
   scrive e del file di oggi senza copia. PR #2040. C2 (sci per account, con
   `phoneOwners.ts`) dopo che B e C sono in `main`.
+- 2026-12-05: **C in `main`** (#2040, merge dc3922a4).
+- 2026-12-05: **D** — via del Coordinatore dopo «541 B in main», lista
+  della parte 0 (sei file, `memoryDisk.ts` intatto: la scrittura interrotta
+  nei test di `photo/` con `jest.spyOn`). Diario, cibi propri, piano,
+  impostazioni, ricette cambiate, elenco delle foto e lettura in corso
+  scrivono con `keptDocument`. Due vecchi conteggi dei file contano anche
+  le copie. `diaryDays.ts` elenca i mesi con `/\.json$/`: le copie non
+  diventano mesi. PR #2048.

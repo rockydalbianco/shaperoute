@@ -20,6 +20,7 @@ import { type AccountOutcome, ask } from "../../api/accounts";
 import { isPerson } from "../../api/people";
 import { t } from "../../i18n";
 import { negativeComment } from "../../social/commentText";
+import { isRecord } from "../../api/guards";
 
 /**
  * The live yoga classes of the API (TASK-548 part A, ADR-0432, docs/API.md
@@ -29,10 +30,6 @@ import { negativeComment } from "../../social/commentText";
  */
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
-}
 
 function isText(value: unknown): value is string | null {
   return value === null || typeof value === "string";

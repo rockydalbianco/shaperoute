@@ -14,6 +14,10 @@ every file belongs to exactly one share.
         reads the output of `pytest --collect-only -q` and fails when pytest
         collects a test from a file that no shard runs.
 
+    python tools/ci_api_shards.py --of 4 --collected collected.txt --fingerprint
+        prints the sha256 of the whole split: every shard job prints it, and
+        the `api` job fails unless all of them printed the same.
+
 The split is a function of the files and of what pytest collects from them:
 no saved timings to go stale, no randomness. With --collected (as in CI) a
 file weighs the tests pytest lists for it, every case of a parametrized test
@@ -29,6 +33,7 @@ Standard library only: it runs before anything is installed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import sys
 from collections.abc import Iterable, Mapping
@@ -97,6 +102,13 @@ def split(sizes: Mapping[str, int], count: int) -> list[list[str]]:
     return [sorted(shard) for shard in shards]
 
 
+def fingerprint(shards: list[list[str]]) -> str:
+    """The sha256 of the whole split: the same shards, in the same order,
+    always give the same hex digest; any file moved gives another."""
+    text = "\n\n".join("\n".join(shard) for shard in shards)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def collected_files(lines: Iterable[str]) -> set[str]:
     """The files of the tests listed by `pytest --collect-only -q`: one
     `tests/test_x.py::test_name` per line, then a summary without `::`."""
@@ -114,13 +126,19 @@ def main(argv: list[str] | None = None, api: Path = API) -> int:
     parser.add_argument("--shard", type=int, help="which one, from 1")
     parser.add_argument("--check", type=Path, help="pytest --collect-only -q output")
     parser.add_argument(
+        "--fingerprint",
+        action="store_true",
+        help="print the sha256 of the whole split",
+    )
+    parser.add_argument(
         "--collected",
         type=Path,
         help="pytest --collect-only -q output: weigh each file by its tests",
     )
     args = parser.parse_args(argv)
-    if (args.shard is None) == (args.check is None):
-        parser.error("give --shard or --check, one of the two")
+    modes = [args.shard is not None, args.check is not None, args.fingerprint]
+    if sum(modes) != 1:
+        parser.error("give --shard, --check or --fingerprint, one of the three")
 
     listing = None
     if args.collected is not None:
@@ -136,6 +154,10 @@ def main(argv: list[str] | None = None, api: Path = API) -> int:
         print(f"{args.of} shards for {len(sizes)} test files", file=sys.stderr)
         return 1
     shards = split(sizes, args.of)
+
+    if args.fingerprint:
+        print(fingerprint(shards))
+        return 0
 
     if args.check is not None:
         lines = args.check.read_text(encoding="utf-8").splitlines()

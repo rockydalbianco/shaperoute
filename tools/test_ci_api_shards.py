@@ -12,6 +12,7 @@ from ci_api_shards import (
     api_test_files,
     cases,
     collected_files,
+    fingerprint,
     main,
     not_covered,
     split,
@@ -271,3 +272,52 @@ def test_main_refuses_a_listing_without_tests(
     listed.write_text("ERROR: collection failed\n", encoding="utf-8")
     assert main(["--shard", "1", "--of", "1", "--collected", str(listed)], api) == 1
     assert "no test listed" in capsys.readouterr().out
+
+
+def test_the_same_collection_gives_the_same_split_holding_every_file_once(
+    tmp_path: Path,
+) -> None:
+    """What every shard job relies on: each one collects for itself, and
+    from the same listing they must all get the same four lists."""
+    files = {
+        f"tests/test_{index:02d}.py": some_tests(1 + index % 4) for index in range(23)
+    }
+    api = tree(tmp_path, files)
+    listing = [
+        f"{name}::test_0[{case}]"
+        for index, name in enumerate(files)
+        for case in range(index % 7)
+    ]
+    first = split(weights(api, listing), 4)
+    assert split(weights(api, list(reversed(listing))), 4) == first
+    together = [name for shard in first for name in shard]
+    assert sorted(together) == sorted(files)
+    assert len(together) == len(set(together))
+    assert fingerprint(first) == fingerprint(split(weights(api, listing), 4))
+
+
+def test_the_fingerprint_changes_when_a_file_moves() -> None:
+    shards = [["tests/test_a.py", "tests/test_b.py"], ["tests/test_c.py"]]
+    moved = [["tests/test_a.py"], ["tests/test_b.py", "tests/test_c.py"]]
+    assert len(fingerprint(shards)) == 64
+    assert fingerprint(shards) != fingerprint(moved)
+    assert fingerprint(shards) != fingerprint([shards[1], shards[0]])
+
+
+def test_main_prints_the_fingerprint(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    api = tree(
+        tmp_path / "api",
+        {"tests/test_a.py": some_tests(2), "tests/test_b.py": some_tests(1)},
+    )
+    listed = tmp_path / "collected.txt"
+    listed.write_text(
+        "tests/test_a.py::test_0\ntests/test_b.py::test_0\n", encoding="utf-8"
+    )
+    args = ["--of", "2", "--collected", str(listed), "--fingerprint"]
+    assert main(args, api) == 0
+    printed = capsys.readouterr().out.strip()
+    assert printed == fingerprint([["tests/test_a.py"], ["tests/test_b.py"]])
+    with pytest.raises(SystemExit):
+        main(["--of", "2", "--shard", "1", "--fingerprint"], api)

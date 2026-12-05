@@ -5,34 +5,17 @@ import { runDistanceLabel } from "../units/format";
 import { speedIn, speedUnit } from "../units/runFormat";
 import type { Units } from "../units/units";
 import { countsWaves, inKnots, inNauticalMiles, type WaterSport } from "./waterSport";
+import type { WaterTile } from "./waterTodayLayout";
 import { knotsLabel, nauticalMilesLabel } from "./waterUnits";
 
 /**
  * What «Today» of the four sports on the water shows (TASK-533 part C,
  * ADR-0428, the sketch the user approved on 2026-12-02), from the outings
- * the API gave (GET /me/sport-outings): this month, and the bests. Pure, the
+ * the API gave (GET /me/sport-outings): the bests and the tiles of the last
+ * outing (part C3; this month gave way to the season, waterSeason.ts). Pure, the
  * phone's own clock for the days. A number the API did not know (an outing
  * saved before part C1) counts nothing.
  */
-
-/** This month's outings: how many, their distance and their time. */
-export type WaterMonth = { count: number; distance_m: number; duration_s: number };
-
-export function waterMonthOf(outings: readonly SportOuting[], today: Date): WaterMonth {
-  const month: WaterMonth = { count: 0, distance_m: 0, duration_s: 0 };
-  for (const outing of outings) {
-    const at = new Date(outing.started_at);
-    if (
-      at.getFullYear() === today.getFullYear() &&
-      at.getMonth() === today.getMonth()
-    ) {
-      month.count += 1;
-      month.distance_m += outing.distance_m;
-      month.duration_s += outing.duration_s;
-    }
-  }
-  return month;
-}
 
 /** A best of the outings on the water: which, its value, who holds it. */
 export type WaterBest = {
@@ -132,15 +115,42 @@ export function waterBestValue(
   }
 }
 
-/** «84 km · 9 h 10 min»: this month's distance and time; on a surfboard
- * the time alone, the distance of a session saying little. */
-export function waterMonthLine(
+/** The average speed of an outing, pauses left out; null without a time. */
+export function averageSpeedOf(outing: SportOuting): number | null {
+  return outing.duration_s > 0 ? outing.distance_m / outing.duration_s : null;
+}
+
+/**
+ * The value of one tile of «Last outing» (TASK-533 part C3), in the sport's
+ * units; null for a number the API did not know (an outing saved before
+ * part C1, a session without waves): the tile then says «–».
+ */
+export function waterTileValue(
+  tile: WaterTile,
+  outing: SportOuting,
   sport: WaterSport,
-  month: WaterMonth,
   units: Units,
-): string {
-  const time = durationText(month.duration_s);
-  return countsWaves(sport)
-    ? time
-    : `${waterDistanceLabel(sport, month.distance_m, units)} · ${time}`;
+): string | null {
+  switch (tile) {
+    case "waves":
+      return outing.waves === null || outing.waves === undefined
+        ? null
+        : String(outing.waves);
+    case "longestWave":
+      return outing.longest_wave_m === null || outing.longest_wave_m === undefined
+        ? null
+        : waveLabel(outing.longest_wave_m);
+    case "topSpeed":
+      return outing.top_speed_mps === null || outing.top_speed_mps === undefined
+        ? null
+        : waterSpeedLabel(sport, outing.top_speed_mps, units);
+    case "distance":
+      return waterDistanceLabel(sport, outing.distance_m, units);
+    case "time":
+      return durationText(outing.duration_s);
+    case "avgSpeed": {
+      const mps = averageSpeedOf(outing);
+      return mps === null ? null : waterSpeedLabel(sport, mps, units);
+    }
+  }
 }

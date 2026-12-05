@@ -806,6 +806,7 @@ export const ES: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Ruta {label}, {distance}, {likeness} parecida a la forma",
+  "Similarity {percent}%": "Similitud {percent}%",
   "The outline traced from the picture": "El contorno trazado de la foto",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -2236,7 +2237,7 @@ export const ES: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Esto no es un consejo médico. Si te duele la espalda, ve al médico.",
   "{count} sessions · {minutes} min": "{count} sesiones · {minutes} min",
-  "1 session · {minutes} min": "1 sesión · {minutes} min",
+  "{count} session · {minutes} min": "{count} sesión · {minutes} min",
   "After your activity today": "Después de tu actividad de hoy",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)
@@ -4462,6 +4463,19 @@ export const ES: Table = {
 
   // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
   "Most waves": "Más olas",
+  // src/water/WaterToday.tsx, WaterCharts.tsx, WaterLastOuting.tsx, WaterTodayEditor.tsx (TASK-533 part C3, proposed to the user on 2026-12-05)
+  Customize: "Personalizar",
+  "Hours in the water": "Horas en el agua",
+  "Waves caught": "Olas cogidas",
+  "Hours in the water by month": "Horas en el agua por mes",
+  "Waves per outing": "Olas por salida",
+  "Top speed per outing": "Vel. máx. por salida",
+  "Last {count}": "Últimas {count}",
+  "Choose another number": "Elegir otro número",
+  "Long press to choose another number": "Mantén pulsado para elegir otro número",
+  "Long press a tile of «Last outing» to choose its number.":
+    "Mantén pulsada una casilla de «Última salida» para elegir su número.",
+  "Restore defaults": "Restablecer",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Tu salida",
@@ -4658,6 +4672,12 @@ export const ES: Table = {
 
   // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
   "Last flight": "Último vuelo",
+  // TASK-347 part E1: the magnet of «Draw on the map»
+  Magnet: "Imán",
+  "Faithful@@magnet": "Fiel",
+  "Normal@@magnet": "Normal",
+  "Roads@@magnet": "Calles",
+  // end of TASK-347 part E1
 
   // src/yoga/classes/ (TASK-548 part C)
   "New class": "Nueva clase",

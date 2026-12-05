@@ -4,7 +4,6 @@ import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import { routeActivity } from "../activities/snow";
 import { type AnyRouteRequest, isImageRequest } from "../api/routes";
 import { cityName } from "../explore/recommendedRoutes";
-import { CardMapsCredit } from "../explore/RouteCard";
 import { thumbSegments } from "../explore/RouteThumb";
 import { postsFor } from "../explore/WhileDrawing";
 import { FeedMapShooter, useFeedMap } from "../feed/FeedMaps";
@@ -122,7 +121,8 @@ export function WhileRouting({ request, startedAt }: Props) {
             />
           ))}
         </ScrollView>
-        <CardMapsCredit />
+        {/* No credit of the cards' maps here: the big map above, on the
+            same screen, names the same makers in its own bar (TASK-540). */}
       </View>
     </View>
   );

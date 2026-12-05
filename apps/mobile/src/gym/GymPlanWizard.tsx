@@ -85,6 +85,7 @@ import {
 import { outingTitle } from "./outingDay";
 import { OutingDayEditor } from "./OutingDayEditor";
 import { planReminderOn, setPlanReminder } from "./planReminder";
+import { planWeightStep } from "./planUnits";
 import {
   MAX_TARGET_DAYS,
   sportDays,
@@ -264,7 +265,8 @@ function nextMonday(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
-/** What a week of the cycle is, under its bar: «+2.5 kg», «Lighter»,
+/** What a week of the cycle is, under its bar: «+2.5 kg» («+5.5 lb» with
+ * miles), «Lighter»,
  * «11 reps», «A», «B». */
 function weekCaption(program: GymProgram, week: number): string {
   if (program.custom.some((one) => one.week === week) && program.mode !== "alternate") {
@@ -277,7 +279,7 @@ function weekCaption(program: GymProgram, week: number): string {
       }
       return week === 1
         ? t("Base@@week")
-        : `+${kgText(program.step_kg * (week - 1))} kg`;
+        : planWeightStep(program.step_kg * (week - 1));
     case "reps": {
       if (!hasGym(program)) {
         if (program.weeks >= 3 && week === program.weeks) {
@@ -297,7 +299,7 @@ function weekCaption(program: GymProgram, week: number): string {
       const step = week - 1;
       if (step % 3 === 0) {
         const kg = Math.floor(step / 3) * program.step_kg;
-        return kg > 0 ? `+${kgText(kg)} kg` : t("Base@@week");
+        return kg > 0 ? planWeightStep(kg) : t("Base@@week");
       }
       return step % 3 === 1 ? t("+1 rep") : t("+{n} reps", { n: String(step % 3) });
     }

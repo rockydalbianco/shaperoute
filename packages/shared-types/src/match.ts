@@ -82,3 +82,60 @@ export interface Match {
   events: MatchEvent[];
   updated_at: string;
 }
+
+/** GET /me/matches?sport=&from=&to= (part B4a): a season at most this
+ * long, in days; longer, or «to» before «from», is 422. */
+export const MATCH_LIST_MAX_DAYS = 400;
+
+/** A match of the list: the run's numbers always, the match's null for a
+ * run saved without one. */
+export interface MatchRow {
+  /** The key of its run. */
+  id: string;
+  started_at: string;
+  distance_m: number;
+  duration_s: number;
+  format: MatchFormat | null;
+  team: string | null;
+  opponent: string | null;
+  position: MatchPosition | null;
+  score_us: number | null;
+  score_them: number | null;
+  /** The player's own, counted from the taps. */
+  goals: number;
+  assists: number;
+}
+
+export interface MatchTotals {
+  /** Every run of the sport in the days, with its match or not. */
+  played: number;
+  /** Of the matches with their score. */
+  wins: number;
+  draws: number;
+  losses: number;
+  goals: number;
+  assists: number;
+  distance_m: number;
+}
+
+/** The match of a record, by its run's key, and what it reached. */
+export interface MatchRecord {
+  id: string;
+  value: number;
+}
+
+/** The answer of GET /me/matches: fixtures/match-list.json. The days are
+ * both counted, by UTC; the latest match first. */
+export interface MatchList {
+  activity: MatchSport;
+  from: string;
+  to: string;
+  matches: MatchRow[];
+  totals: MatchTotals;
+  records: {
+    /** The most goals in one match; null without a goal. */
+    goals: MatchRecord | null;
+    /** The most metres in one match; null without a match. */
+    distance: MatchRecord | null;
+  };
+}

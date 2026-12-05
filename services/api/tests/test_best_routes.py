@@ -22,6 +22,7 @@ from shaperoute_api.activities import PlaceNames
 from shaperoute_api.app import create_app
 from shaperoute_api.best_routes import (
     ROW_SIZE,
+    RouteKeys,
     Uses,
     line_key,
     near,
@@ -127,6 +128,75 @@ def test_the_key_is_the_apps_favorite_key() -> None:
     # Less than a metre apart is the same line.
     assert line_key(SQUARE) == line_key([(a + 2e-6, b - 2e-6) for a, b in SQUARE])
     assert line_key(SQUARE) != line_key(moved(SQUARE, 20))
+
+
+def test_a_routes_key_is_its_lines_key_worked_out_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import shaperoute_api.best_routes as best
+
+    worked: list[int] = []
+
+    def counted(points: Any) -> str:
+        worked.append(1)
+        return line_key(points)
+
+    monkeypatch.setattr(best, "line_key", counted)
+    keys = RouteKeys()
+    a, b = route("a", 0.9), route("b", 0.9, moved(SQUARE, 300))
+    for _ in range(3):
+        assert keys(a) == line_key(SQUARE)
+        assert keys(b) == line_key(moved(SQUARE, 300))
+    assert len(worked) == 2
+    assert len(keys) == 2
+
+
+def test_the_kept_keys_are_used_from_one_row_to_the_next(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import shaperoute_api.best_routes as best
+
+    asked: list[str] = []
+
+    class NoRuns:
+        """A database where nobody ran or kept anything."""
+
+        def connect(self) -> Any:
+            return self
+
+        def __enter__(self) -> Any:
+            return self
+
+        def __exit__(self, *_: object) -> None:
+            return None
+
+        def execute(self, _sql: str, params: Any) -> Any:
+            if (
+                isinstance(params[0], list)
+                and params[0]
+                and isinstance(params[0][0], str)
+            ):
+                asked.append(",".join(sorted(params[0])))
+            return self
+
+        def fetchall(self) -> list[Any]:
+            return []
+
+    worked: list[int] = []
+
+    def counted(points: Any) -> str:
+        worked.append(1)
+        return line_key(points)
+
+    monkeypatch.setattr(best, "line_key", counted)
+    keys = RouteKeys()
+    routes = [route("a", 0.9), route("b", 0.9, moved(SQUARE, 300))]
+    for _ in range(2):
+        assert best.uses_of(NoRuns(), routes, TRENTO, 5_000, keys) == {}  # type: ignore[arg-type]
+    assert len(worked) == 2
+    # The favorites are asked with the same keys every time.
+    both = sorted([line_key(SQUARE), line_key(moved(SQUARE, 300))])
+    assert asked == [",".join(both)] * 2
 
 
 def test_near_is_within_the_radius() -> None:

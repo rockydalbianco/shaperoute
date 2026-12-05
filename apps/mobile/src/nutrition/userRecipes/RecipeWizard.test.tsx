@@ -245,3 +245,29 @@ test("a recipe keeps the language it was started in", async () => {
   });
   expect(myRecipe("mine-1")!.language).toBe("it");
 });
+
+test("in Italian the guide speaks Italian", async () => {
+  await act(async () => {
+    saveLanguageChoice("it");
+  });
+  await open();
+  expect(screen.getByTestId("wizard-count")).toHaveTextContent(
+    "La tua ricetta · Passo 1 di 4",
+  );
+  expect(screen.getByRole("header", { name: "Il piatto" })).toBeOnTheScreen();
+  expect(
+    screen.getByText("Si salva su questo telefono mentre scrivi."),
+  ).toBeOnTheScreen();
+  expect(screen.getByText("Categoria")).toBeOnTheScreen();
+  await next();
+  await next();
+  expect(screen.getByText("Non lo trovi? Scrivilo a mano")).toBeOnTheScreen();
+  await next();
+  await fireEvent.press(screen.getByTestId("wizard-save"));
+  expect(screen.getByTestId("wizard-missing-name")).toHaveTextContent(
+    "Scrivi il nome.",
+  );
+  expect(screen.getByTestId("wizard-missing-ingredient")).toHaveTextContent(
+    "Aggiungi almeno un ingrediente.",
+  );
+});

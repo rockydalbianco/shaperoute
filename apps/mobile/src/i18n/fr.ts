@@ -4258,6 +4258,49 @@ export const FR: Table = {
   "Back to MuW's recipe": "Revenir à la recette de MuW",
   "Cook step by step": "Cuisiner pas à pas",
   "Step {step} of {steps}": "Étape {step} sur {steps}",
+  // src/nutrition/userRecipes (TASK-564 part B: writing your own recipe; approved by the user on 2026-12-05)
+  "Write your recipe": "Écris ta recette",
+  "Your recipe": "Ta recette",
+  "Saved on this phone as you write.":
+    "Elle s'enregistre sur ce téléphone pendant que tu écris.",
+  "The dish": "Le plat",
+  "E.g. Grandma's lasagne": "Ex. Les lasagnes de grand-mère",
+  Category: "Catégorie",
+  "Preparation, in minutes (optional)": "Préparation, en minutes (facultatif)",
+  "Cooking, in minutes (optional)": "Cuisson, en minutes (facultatif)",
+  "From 1 to 4 photos. The first is the cover.":
+    "De 1 à 4 photos. La première est la couverture.",
+  "You need at least one photo to publish the recipe.":
+    "Pour publier la recette, il faut au moins une photo.",
+  Cover: "Couverture",
+  "Use as cover": "Utiliser comme couverture",
+  "Search each ingredient in the list and type its grams, for all the servings.":
+    "Cherche chaque ingrédient dans la liste et écris les grammes, pour toutes les portions.",
+  "Can't find it? Type it by hand": "Tu ne le trouves pas ? Écris-le à la main",
+  "Ingredient typed by hand": "Ingrédient écrit à la main",
+  "E.g. a pinch of salt": "Ex. une pincée de sel",
+  "Calories count only the ingredients from the list.":
+    "Les calories ne comptent que les ingrédients de la liste.",
+  "One action per step, in the order you do them.":
+    "Une action par étape, dans l'ordre où tu les fais.",
+  "Step {step}": "Étape {step}",
+  "Write what to do": "Écris quoi faire",
+  "Add a step": "Ajouter une étape",
+  "Before you save:": "Avant d'enregistrer :",
+  "Write the name.": "Écris le nom.",
+  "Choose the category.": "Choisis la catégorie.",
+  "Add at least one ingredient.": "Ajoute au moins un ingrédient.",
+  "Write at least one step.": "Écris au moins une étape.",
+  "This recipe could not be kept on the phone. Try again.":
+    "Cette recette n'a pas pu être gardée sur le téléphone. Réessaie.",
+  "My recipes": "Mes recettes",
+  "No recipes of yours yet. Write the first one.":
+    "Pas encore de recette à toi. Écris la première.",
+  Draft: "Brouillon",
+  "Untitled recipe": "Recette sans nom",
+  "Delete recipe": "Supprimer la recette",
+  "Delete this recipe? It is removed from this phone, with its photos.":
+    "Supprimer cette recette ? Elle est retirée de ce téléphone, avec ses photos.",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Ajouter depuis une photo",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":

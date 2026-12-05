@@ -1,6 +1,6 @@
 # TASK-539 — Testi, date e unità
 
-**Stato**: In corso (parte 0 chiusa, codice in attesa del via del Coordinatore)
+**Stato**: In corso (B in `main`, C1 #1970, A al turno i18n)
 **Fase**: migliorie 2026-12-03, gruppo F · **Branch**: `docs/TASK-539-part-0`
 (parte 0), poi `feat/TASK-539-a-texts`, `feat/TASK-539-b-app-locale`,
 `feat/TASK-539-c-plan-units`
@@ -132,6 +132,17 @@ Ognuna con una proposta pronta; le risposte dell'utente si scrivono qui.
   | **Find an exercise or start from a plan** *(nuovo, primo passo in «Allenamenti»)* | Trova un esercizio o parti da un piano | Finde eine Übung oder starte mit einem Plan | Trouve un exercice ou pars d'un plan | Busca un ejercicio o empieza con un plan |
 
   *Risposta (utente, 2026-12-04)*: sì, come proposto.
+- **S5 — Perimetro di O24** (emerso scrivendo la C: i punti in kg/km sono
+  molti più dei quattro file della scansione). Proposta: C1 converte solo i
+  pesi e le distanze scritti come numeri; i testi con l'unità scritta dentro
+  («+{kg} kg a week · the last one lighter», «+{kg} kg, the last week lighter
+  to recover», «Write the kg at the first workout», «kg · touch a week to
+  change it», «Draw draws the hike with its km ({km})…») diventano testi con
+  `{weight}` / `{distance}`, identici in kg e km, e vanno con la A al turno
+  i18n, mostrati all'utente nelle cinque lingue; i ritmi «/km» dei piani di
+  corsa (ritmo sui 10 km, giorni di corsa, guida, pagina del corridore)
+  restano in km e diventano un task a parte, perché serve un inserimento del
+  ritmo in min/mi. *Risposta (utente, 2026-12-04)*: sì, come proposto.
 
 ## Cosa fare
 
@@ -145,9 +156,10 @@ lista dei file.
 2. **B — Lingua dell'app per date e numeri (U1)**: `appLanguage()` nelle
    sette chiamate; test nuovo che vieta il locale del telefono. Nessuna
    tabella delle lingue: può partire prima di A.
-3. **C — Unità nei piani (O24)**: conversione a schermo in quattro file di
-   `gym/`. Nessuna tabella delle lingue (le unità «lb», «mi» sono simboli
-   già scritti così nell'app).
+3. **C1 — Unità nei piani (O24)**: conversione a schermo dei numeri (S5),
+   con un helper nuovo `gym/planUnits.ts`. Nessuna tabella delle lingue (le
+   unità «lb», «mi» sono simboli già scritti così nell'app).
+4. **A** comprende anche i testi dei piani con l'unità dentro (S5).
 
 ## Criteri di accettazione
 
@@ -185,6 +197,10 @@ apps/mobile/src/i18n/de.ts
 apps/mobile/src/i18n/fr.ts
 apps/mobile/src/i18n/es.ts
 apps/mobile/src/air/FlightWidgetLabel.test.tsx  (nuovo)
+apps/mobile/src/gym/GymPlanWizard.tsx           (testi con «kg», S5)
+apps/mobile/src/gym/PlanTable.tsx               (intestazione «kg», S5)
+apps/mobile/src/gym/tableOfPlan.ts              (S5)
+apps/mobile/src/gym/PlanTodayCard.tsx           (testo con «km», S5)
 ```
 
 **B — lingua dell'app**:
@@ -200,15 +216,16 @@ apps/mobile/src/skimode/SkiSeason.tsx
 apps/mobile/src/i18n/appLocaleOnly.test.ts      (nuovo)
 ```
 
-**C — unità nei piani**:
+**C1 — unità nei piani** (#1970, file effettivi):
 ```
+apps/mobile/src/gym/planUnits.ts                (nuovo)
+apps/mobile/src/gym/planUnits.test.tsx          (nuovo)
 apps/mobile/src/gym/NextWorkout.tsx
-apps/mobile/src/gym/NextWorkout.test.tsx
 apps/mobile/src/gym/GymPlanWizard.tsx
 apps/mobile/src/gym/PlanTodayCard.tsx
-apps/mobile/src/gym/PlanTodayCard.test.tsx
 apps/mobile/src/gym/TargetSteps.tsx
-apps/mobile/src/gym/planUnits.test.tsx          (nuovo)
+apps/mobile/src/gym/outingDay.ts                (fuori dalla lista del 12-03)
+apps/mobile/src/feed/PlanPostTile.tsx           (fuori dalla lista del 12-03)
 ```
 
 ## Fuori scope
@@ -218,6 +235,8 @@ apps/mobile/src/gym/planUnits.test.tsx          (nuovo)
 - Salita in piedi con le miglia: la regola dell'app è «la salita resta in
   metri»; cambiarla è una scelta a parte.
 - Piani salvati in libbre o miglia: il contratto resta in kg e metri.
+- Ritmi dei piani di corsa in min/mi (S5): task a parte, numero dal
+  Coordinatore.
 
 ## Diario
 
@@ -227,6 +246,11 @@ apps/mobile/src/gym/planUnits.test.tsx          (nuovo)
   chiamate). Scelte S1–S4 chieste all'utente: tutte approvate come
   proposte (testi nelle cinque lingue compresi). Lista dei file mandata al
   Coordinatore; si aspetta il suo via e l'ordine i18n (A dopo #1924).
+- 2026-12-04 — B: #1943, in `main` (018062fe) il 2026-12-05; un file fuori
+  lista approvato dal Coordinatore (`skimode/SeasonMap.test.tsx`).
+- 2026-12-05 — C1: #1970 «pronta» e1360120 al Coordinatore (fork 4), con
+  due file fuori lista da approvare; perimetro S5. Prossima: A, al turno
+  i18n (dopo la 540 E1).
 
 ## Esito
 

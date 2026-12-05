@@ -73,16 +73,31 @@ export function foodsFor(
 type FrameProps = {
   visible: boolean;
   onClose: () => void;
+  /** The sheet is gone from the screen: only then may another sheet open
+   * in its place (iOS shows none opened while this one closes). */
+  onGone?: () => void;
   testID: string;
   children: ReactNode;
 };
 
 /** A sheet of «Nutrition»: the card from the bottom, above the keyboard,
  * closed by a touch on what is behind it. */
-export function NutritionSheet({ visible, onClose, testID, children }: FrameProps) {
+export function NutritionSheet({
+  visible,
+  onClose,
+  onGone,
+  testID,
+  children,
+}: FrameProps) {
   const insets = useContext(SafeAreaInsetsContext);
   return (
-    <SheetModal visible={visible} onRequestClose={onClose} dim>
+    <SheetModal
+      visible={visible}
+      onRequestClose={onClose}
+      onHidden={Platform.OS === "ios" ? undefined : onGone}
+      onDismiss={Platform.OS === "ios" ? onGone : undefined}
+      dim
+    >
       <KeyboardAvoidingView
         style={styles.fill}
         behavior={Platform.OS === "ios" ? "padding" : undefined}

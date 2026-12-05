@@ -66,6 +66,7 @@ import { isImportedPost, isShown } from "./feedPosts";
 import { PhotoViewer } from "./PhotoViewer";
 import { PlanPost } from "./PlanPostTile";
 import { PostActions } from "./PostActions";
+import { RecipePost, recipeOfPost } from "./RecipePost";
 import { RoutinePost } from "./RoutinePostDetail";
 import type { PostReactionsHandle } from "./PostReactions";
 import { gymPostEnergy, postEnergy } from "./postEnergy";
@@ -703,6 +704,24 @@ export function FeedPost({ post, width, onOpen }: Props) {
           drawingId={post.drawing.id}
           width={width}
         />
+        {menu !== null && <View style={styles.menu}>{menu}</View>}
+        {onOpen !== undefined && (
+          <>
+            <Hairline />
+            <PostActions post={post} mine={mine} reactionsHandle={reactions} />
+          </>
+        )}
+      </View>
+    );
+  }
+  // A member's recipe posted (TASK-564 part C2): its cover and its numbers
+  // in place of the drawing, the recipe whole at a tap; it was never run.
+  const recipe = recipeOfPost(post.drawing);
+  if (recipe !== null) {
+    return (
+      <View style={styles.card} testID="feed-recipe-post">
+        {who}
+        <RecipePost recipe={recipe} cover={photos[0]?.source ?? null} width={width} />
         {menu !== null && <View style={styles.menu}>{menu}</View>}
         {onOpen !== undefined && (
           <>

@@ -4391,6 +4391,12 @@ export const DE: Table = {
   "Remove from saved": "Aus den gespeicherten entfernen",
   "This recipe is no longer on MuW. This is the copy saved on your phone.":
     "Dieses Rezept ist nicht mehr auf MuW. Das ist die Kopie, die auf deinem Telefon gespeichert ist.",
+  // src/feed, src/social (TASK-564 part C2: the recipe in the Feed, in the «+» and on the profile; approved by the user on 2026-12-05)
+  Recipe: "Rezept",
+  "Share a recipe of yours, with photo and steps":
+    "Teile ein eigenes Rezept, mit Foto und Schritten",
+  "Choose a recipe": "Rezept auswählen",
+  // end of TASK-564 part C2
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Aus einem Foto hinzufügen",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":

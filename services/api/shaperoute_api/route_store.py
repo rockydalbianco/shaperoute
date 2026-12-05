@@ -206,9 +206,9 @@ SAME_ROUTES_AS: dict[str, str] = {
     # fewer times (nearest nodes in a window, sides drawn twice at once,
     # outlines read on first use, the two runs of the whiskers sharing what
     # they measure); every route of the proof drawn the same.
-    "75ba82de462a": "a50f813f6892",  # every route but a swim
-    "4a4dfab0a785": "ad566e4cc2c6",  # the swims
-    "3fcf7ebe6972": "6dffc96ddaf5",  # the app's paddling examples
+    "21d14546fe6c": "a50f813f6892",  # every route but a swim
+    "ae9c68f0fa65": "ad566e4cc2c6",  # the swims
+    "8a4ff90956e1": "6dffc96ddaf5",  # the app's paddling examples
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

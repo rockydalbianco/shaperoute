@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0439 — MapLibre dentro l'app (TASK-557 F): la libreria della mappa viaggia con l'app come asset di testo e va in linea nelle pagine, non arriva più da unpkg; sostituisce la parte «unpkg» dell'ADR-0029; esce con un OTA (impronta invariata) · 2026-12-05 · Proposta
+- ADR-0439 — MapLibre dentro l'app (TASK-557 F): la libreria della mappa viaggia con l'app dentro il JS e va in linea nelle pagine, non arriva più da unpkg; sostituisce la parte «unpkg» dell'ADR-0029; solo JS, esce con un OTA · 2026-12-05 · Proposta
 
 ## Voci nuove
 

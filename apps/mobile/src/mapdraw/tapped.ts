@@ -28,3 +28,9 @@ export function tappedLines(figure: Figure): boolean[] {
   }
   return [figure.outline, ...figure.details].map(isTapped);
 }
+
+/** Whether `figure` has a line tapped point by point, whose corners move
+ * one by one with «Move» (TASK-347 part E2). */
+export function hasTapped(figure: Figure): boolean {
+  return tappedLines(figure).some(Boolean);
+}

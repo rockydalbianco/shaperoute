@@ -4699,4 +4699,8 @@ export const DE: Table = {
   "Normal@@magnet": "Normal",
   "Roads@@magnet": "Straßen",
   // end of TASK-347 part E1
+  // TASK-347 part E2: a corner of a tapped line moved with «Move»
+  "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
+    "Ziehe die Figur oder die Karte. Halte eine Linie oder eine Ecke still und ziehe dann. Zwei Finger ändern die Größe und drehen sie.",
+  // end of TASK-347 part E2
 };

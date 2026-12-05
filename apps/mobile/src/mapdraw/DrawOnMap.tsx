@@ -34,6 +34,7 @@ import { FigureTiles } from "./FigureTiles";
 import type { AnchoringWithMagnet } from "./magnet";
 import { MagnetSwitch } from "./MagnetSwitch";
 import { placedTile } from "./resultFigure";
+import { hasTapped } from "./tapped";
 import { normalDeg, TURN_STEP_DEG, turnOf } from "./turn";
 import type { CanvasProblem, PiecesState } from "./useMapCanvas";
 
@@ -62,6 +63,11 @@ const HINTS: Record<CanvasMode, string> = {
     "Drag the figure or the map. Hold a line still, then drag to bend it. Two fingers resize and turn it.",
   ),
 };
+/** With «Move» on a drawing with a line tapped point by point (TASK-347
+ * part E2): its corners move one by one. */
+const ON_CORNERS = tLater(
+  "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.",
+);
 const ON_FIGURE = tLater("Each new line joins the drawing. Two fingers move the map.");
 /** With «Move» on two pieces or more (TASK-402 part B). */
 const AMONG_PIECES = tLater(
@@ -183,6 +189,7 @@ export function DrawOnMap({
         // A line joins a drawing or a photo; on a shape it is a new drawing.
         onFigure={placed !== null && placed.figure.kind !== "shape"}
         amongPieces={(pieces?.count ?? 0) > 1}
+        corners={placed !== null && hasTapped(placed.figure)}
         photo={photo}
         problem={problem}
         offRoads={anchoring?.offRoads === true}
@@ -379,6 +386,7 @@ function Note({
   mode,
   onFigure,
   amongPieces,
+  corners,
   photo,
   problem,
   offRoads,
@@ -386,6 +394,7 @@ function Note({
   mode: CanvasMode;
   onFigure: boolean;
   amongPieces: boolean;
+  corners: boolean;
   photo: ImageState;
   problem: CanvasProblem | null;
   offRoads: boolean;
@@ -417,7 +426,9 @@ function Note({
       ? ON_FIGURE
       : mode === "move" && amongPieces
         ? AMONG_PIECES
-        : HINTS[mode];
+        : mode === "move" && corners
+          ? ON_CORNERS
+          : HINTS[mode];
   return <Text style={styles.note}>{t(hint)}</Text>;
 }
 

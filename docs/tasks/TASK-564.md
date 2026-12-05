@@ -330,6 +330,9 @@ Scelte dell'utente dentro la proposta (2026-12-05, «Sì, approvo»):
    stanno sulla scheda che si apre.
 3. **«Share» sotto un post di ricetta non c'è** finché la ricetta non si
    può mandare in chat (parte D, che lo riaccende).
+   *Aggiornamento della sera del 2026-12-05*: la D1 è in `main`, quindi la
+   C2 lo porta già acceso, con il solo «Send to a friend» (vedi «Codice
+   della parte C2»).
 4. **Sul profilo**: la casella è la foto di copertina con «Recipe» e il
    nome sopra; aperta, la pagina del post mostra la stessa scheda del Feed.
 
@@ -619,6 +622,49 @@ lista qui sopra e i test nuovi approvati come scritti; il turno su
   sonno (per una ricetta aprirebbe «Poster and video» di una corsa) e sui
   post altrui offre «Send to a friend», che dà 404 fino alla parte D.
   `PostShareSheet.tsx` non si tocca. **La parte D toglie la condizione.**
+
+**Codice della parte C2 (2026-12-05, sera)**: dopo «564 C1 in `main`»
+(`61a02eb9`), ramo `feat/TASK-564-c2-recipe-feed`, PR #2099 in bozza
+(`b03e080d`), 25 file. Nomi: `recipeOfPost`, `postedRecipeOf`,
+`recipePostLine`, `RecipePostTile`, `RecipePost` in
+`m/feed/RecipePost.tsx`; `RecipePostFlow` in `m/feed/RecipePostFlow.tsx`;
+`RecipeGridTile` in `m/social/RecipeGridTile.tsx`. Decisioni prese quella
+sera, tutte col Coordinatore (fork 4):
+
+- **«Share» sotto un post di ricetta non è nascosto: offre solo «Send to a
+  friend»**, anche sul proprio post (scelta n. 4 dell'utente nella parte 0;
+  la scelta 3 qui sopra valeva «finché la ricetta non si può mandare in
+  chat», e la D1 è in `main`). Senza i messaggi «Share» non c'è. Niente
+  «Poster and video», «Share link», «Photo with track»: una ricetta non ha
+  una linea. Cambia solo `m/feed/PostActions.tsx`; `PostShareSheet.tsx`
+  non è toccato. Alla parte D non resta niente da togliere lì.
+- **Prop opzionale `onGone`** su `NutritionSheet`
+  (`m/nutrition/AddFoodSheet.tsx`) e su `RecipeWizard`
+  (`m/nutrition/userRecipes/RecipeWizard.tsx`), due file fuori lista con
+  l'ok di fork 4: il foglio è sparito dallo schermo (`onHidden` su
+  Android, `onDismiss` su iOS). Nel «+» la pubblicazione si apre solo
+  allora: su iOS un foglio aperto mentre un altro si chiude non si vede.
+  Chi non la passa ha il foglio di prima (test
+  `m/nutrition/userRecipes/RecipeWizardGone.test.tsx`). Deciso
+  dall'agente su delega dell'utente; niente attesa a tempo.
+- `m/nutrition/userRecipes/userRecipesOff.test.tsx` (ok di fork 4): tre
+  righe nell'elenco dei file che raggiungono la cartella,
+  `src/feed/AddToFeed.tsx`, `src/feed/RecipePost.tsx`,
+  `src/feed/RecipePostFlow.tsx`, ognuno chiede prima l'interruttore.
+- **Difetto trovato in `main`**: `readsActivity` in `m/api/drawings.ts`
+  rifiuta un post con `source: "recipe"` e `activity: null` (così lo manda
+  il server), quindi a interruttore acceso `isFeedPage` rifiuterebbe
+  l'intera pagina del Feed con dentro una ricetta, e così la griglia del
+  profilo e `GET /drawings/{id}`. La correzione **non è nella C2**: va
+  nella PR `fix/TASK-564-recipe-post-reader` della parte D. Fino a «lettore
+  ricette in `main`» quattro test della #2099 sono rossi apposta (il post
+  realistico in `m/feed/RecipePost.test.tsx`, i tre di
+  `m/social/DrawingCardRecipe.test.tsx`).
+- La casella della griglia del profilo legge il nome della ricetta nella
+  sua etichetta per lo screen reader, non il giorno del post.
+- Resta: unire `main` dopo il lettore, le foto dal simulatore all'utente
+  (scheda del Feed, voce del «+», passaggio guida → pubblicazione su iOS),
+  poi «pronta».
 
 ### D — La ricetta in chat (dopo TASK-562 B1 e B2)
 

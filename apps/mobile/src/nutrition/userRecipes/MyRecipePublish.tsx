@@ -4,6 +4,8 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../../gym/gymStyles";
 import { t } from "../../i18n";
+import { useMessagesDoor } from "../../messages/messagesDoor";
+import { SendToFriend } from "../../messages/SendToFriend";
 import { color, font, MIN_TAP_SIZE, space } from "../../theme/tokens";
 import { Tap } from "../../ui/Tap";
 import { NutritionSheet } from "../AddFoodSheet";
@@ -40,7 +42,9 @@ type FlowProps = {
  * publishes it shows the rules, once, and «I agree» publishes at once;
  * after that a question says who will see the recipe. Then «Publishing…»,
  * and «Your recipe is on MuW.» or why not. A recipe already on MuW is sent
- * again with no question: it is «Update on MuW».
+ * again with no question: it is «Update on MuW». Once it is on MuW, «Send
+ * it to a friend» (part D) sends its post in a message, as a post of the
+ * Feed is sent.
  *
  * Usable from any page that has the id of a recipe of the phone (the row
  * of «My recipes» here, the «+» of the Feed in part C2). Off with the rest
@@ -154,6 +158,14 @@ function Flow({
   const [stage, setStage] = useState<Stage>(
     update ? { at: "busy" } : { at: "checking" },
   );
+  // «Send it to a friend» (part D): with an account and an API that has
+  // the messages, as «Send to a friend» everywhere (usePostSendable).
+  const messages = useMessagesDoor();
+  const me =
+    messages.account.state.status === "signedIn" && messages.unread !== null
+      ? messages.account.state.session.user
+      : null;
+  const [sending, setSending] = useState(false);
 
   /** Shows where the sheet got to; null: the recipe is gone, it closes. */
   function show(next: Stage | null) {
@@ -274,9 +286,9 @@ function Flow({
     );
   }
   if (stage.at === "done") {
-    // The view of a recipe that went: its line and the button that closes.
-    // The post's id (`stage.post.id`) is in reach here for what part D
-    // adds above the button, «Send it to a friend».
+    // The view of a recipe that went: its line, «Send it to a friend»
+    // (part D: its post goes as a pointer, MessagePostRequest) and the
+    // button that closes.
     return (
       <View style={styles.flow} testID="publish-done">
         <Text style={styles.title} accessibilityRole="header">
@@ -286,6 +298,29 @@ function Flow({
           <Text style={styles.problem} accessibilityRole="alert" testID="publish-left">
             {t("The recipe is on MuW, but a photo could not be sent. Try again.")}
           </Text>
+        )}
+        {me !== null && (
+          <Tap
+            style={[gymStyles.button, styles.wide]}
+            onPress={() => setSending(true)}
+            accessibilityRole="button"
+            testID="publish-send"
+          >
+            <Text style={gymStyles.buttonText}>{t("Send it to a friend")}</Text>
+          </Tap>
+        )}
+        {sending && me !== null && (
+          <SendToFriend
+            post={{
+              id: stage.post.id,
+              author: { public_id: me.public_id ?? "", username: me.username },
+              // A recipe is always for everyone (the user's choice 1).
+              everyone: true,
+            }}
+            onClose={() => setSending(false)}
+            fetchFn={door.fetchFn}
+            apiKey={door.key}
+          />
         )}
         <View style={gymStyles.row}>
           {stage.left && (

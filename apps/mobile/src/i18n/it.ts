@@ -4354,6 +4354,8 @@ export const IT: Table = {
   "Remove from saved": "Togli dalle salvate",
   "This recipe is no longer on MuW. This is the copy saved on your phone.":
     "Questa ricetta non è più su MuW. Questa è la copia salvata sul tuo telefono.",
+  // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
+  "Send it to a friend": "Mandala a un amico",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Aggiungi da una foto",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
@@ -4613,6 +4615,21 @@ export const IT: Table = {
   "Long press a tile of «Last outing» to choose its number.":
     "Tieni premuto un riquadro di «Ultima uscita» per sceglierne il numero.",
   "Restore defaults": "Ripristina",
+
+  // src/spots/SpotsMap.tsx, SpotSheet.tsx, spotText.ts and the «Spots» tab (TASK-533 part E, approved by the user on 2026-12-05)
+  "Zoom in to see the spots.": "Avvicina la mappa per vedere gli spot.",
+  "Zoom in to see all the spots.": "Avvicina la mappa per vederli tutti.",
+  "The spots could not be loaded.": "Non è stato possibile caricare gli spot.",
+  "Unnamed spot": "Spot senza nome",
+  "Missing a spot? Add it on OpenStreetMap.":
+    "Manca uno spot? Aggiungilo su OpenStreetMap.",
+  "No spots here on OpenStreetMap yet.": "Qui OpenStreetMap non ha ancora spot.",
+  Marina: "Porto turistico",
+  "Sailing club": "Circolo velico",
+  "Spots map": "Mappa degli spot",
+  Spots: "Spot",
+  "Search spots": "Cerca spot",
+  "Your outings here: {count}": "Le tue uscite qui: {count}",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "La tua uscita",

@@ -2,24 +2,35 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, Animated } from "react-native";
 
 import { color } from "../theme/tokens";
+import { OnScreenContext } from "../ui/backLayers";
 import { category, compose, defaultChoice } from "./compose";
 import { PULSE_MS, TodayCard } from "./TodayCard";
 
 const start = jest.fn();
 const see = jest.fn();
 
-async function show(key: string) {
+function card(key: string, onScreen = true) {
   const of = category(key);
   const routine = compose(of, defaultChoice(of));
-  await render(
-    <TodayCard
-      of={of}
-      routine={routine}
-      tint={color.stretch[of.group]}
-      onStart={start}
-      onSee={see}
-    />,
-  );
+  return {
+    routine,
+    element: (
+      <OnScreenContext.Provider value={onScreen}>
+        <TodayCard
+          of={of}
+          routine={routine}
+          tint={color.stretch[of.group]}
+          onStart={start}
+          onSee={see}
+        />
+      </OnScreenContext.Provider>
+    ),
+  };
+}
+
+async function show(key: string) {
+  const { routine, element } = card(key);
+  await render(element);
   return routine;
 }
 
@@ -105,5 +116,20 @@ describe("«Today» on the stretching home", () => {
     for (const stop of stops) {
       expect(stop).toHaveBeenCalled();
     }
+  });
+
+  it("rests its rings while its page is out of sight, and pulses again back on it", async () => {
+    // TASK-557 part A: a tab out of sight draws nothing. Motion on: the
+    // test above leaves the phone's answer mocked.
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
+    const timing = jest.spyOn(Animated, "timing");
+    const halves = () =>
+      timing.mock.calls.filter(([, config]) => config.duration === PULSE_MS / 2).length;
+    const { rerender } = await render(card("desk", false).element);
+    await act(() => jest.advanceTimersByTimeAsync(PULSE_MS * 3));
+    expect(halves()).toBe(0);
+    await rerender(card("desk", true).element);
+    await act(() => jest.advanceTimersByTimeAsync(PULSE_MS));
+    expect(halves()).toBe(2);
   });
 });

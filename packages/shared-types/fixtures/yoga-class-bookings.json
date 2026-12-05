@@ -3,17 +3,20 @@
     {
       "public_id": "6d2e8f41-5a7b-4c9d-8e1f-0a3b5c7d9e21",
       "username": "bruno.runs",
-      "photo": null
+      "photo": null,
+      "photo_url": null
     },
     {
       "public_id": "9a4c1e72-3b5d-4f8a-b6c0-2d4e6f8a0b13",
       "username": "chiara_m",
-      "photo": null
+      "photo": null,
+      "photo_url": null
     },
     {
       "public_id": "2f7b9d13-8c4e-4a6f-9d2b-5e7a9c1f3b46",
       "username": "dario.yoga",
-      "photo": null
+      "photo": null,
+      "photo_url": null
     }
   ],
   "total": 3

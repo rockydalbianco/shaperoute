@@ -55,6 +55,8 @@ from shaperoute_api.follows import (
     _person,
     apart_sql,
     follows_sql,
+    person_columns,
+    reads_photo_urls,
 )
 from shaperoute_api.group_runs import _text
 from shaperoute_api.live_shares import (
@@ -181,33 +183,39 @@ class LivesPageBody(BaseModel):
 
 # --- In the SQL ---
 
+
 # A planned live `pl` with its owner and its latest share `s` (none before
-# the start), as the viewer %(viewer)s sees it.
-PLANNED_SQL = (
-    "SELECT pl.id AS item_id, pl.id AS planned_live_id, s.id AS share_id,"
-    " pl.owner_id, u.public_id, u.username, p.jpeg, pl.activity, pl.title,"
-    " pl.starts_at, pl.audience_feed, pl.heart_visible, pl.post_id,"
-    " s.created_at, s.expires_at, s.finished_at, s.stopped_at, s.paused, s.stats,"
-    " EXISTS (SELECT 1 FROM planned_live_reminders r"
-    " WHERE r.planned_live_id = pl.id AND r.user_id = %(viewer)s) AS reminded"
-    " FROM planned_lives pl JOIN users u ON u.id = pl.owner_id"
-    " LEFT JOIN profile_photos p ON p.user_id = u.id"
-    " LEFT JOIN LATERAL (SELECT * FROM live_shares s0"
-    " WHERE s0.planned_live_id = pl.id ORDER BY s0.created_at DESC LIMIT 1) s"
-    " ON TRUE"
-)
+# the start), as the viewer %(viewer)s sees it; the owner's picture as
+# follows.person_columns reads it (TASK-556, ADR-0440).
+def planned_sql(photo_urls: bool) -> str:
+    return (
+        "SELECT pl.id AS item_id, pl.id AS planned_live_id, s.id AS share_id,"
+        f" pl.owner_id, {person_columns(photo_urls)}, pl.activity, pl.title,"
+        " pl.starts_at, pl.audience_feed, pl.heart_visible, pl.post_id,"
+        " s.created_at, s.expires_at, s.finished_at, s.stopped_at, s.paused, s.stats,"
+        " EXISTS (SELECT 1 FROM planned_live_reminders r"
+        " WHERE r.planned_live_id = pl.id AND r.user_id = %(viewer)s) AS reminded"
+        " FROM planned_lives pl JOIN users u ON u.id = pl.owner_id"
+        " LEFT JOIN profile_photos p ON p.user_id = u.id"
+        " LEFT JOIN LATERAL (SELECT * FROM live_shares s0"
+        " WHERE s0.planned_live_id = pl.id ORDER BY s0.created_at DESC LIMIT 1) s"
+        " ON TRUE"
+    )
+
 
 # A share put in the Feed without planning.
-SHARE_SQL = (
-    "SELECT s.id AS item_id, NULL::uuid AS planned_live_id, s.id AS share_id,"
-    " s.user_id AS owner_id, u.public_id, u.username, p.jpeg, s.activity,"
-    " NULL::text AS title, NULL::timestamptz AS starts_at, s.audience_feed,"
-    " s.heart_visible, NULL::uuid AS post_id, s.created_at, s.expires_at,"
-    " s.finished_at, s.stopped_at, s.paused, s.stats, false AS reminded"
-    " FROM live_shares s JOIN users u ON u.id = s.user_id"
-    " LEFT JOIN profile_photos p ON p.user_id = u.id"
-    " WHERE s.planned_live_id IS NULL AND s.audience_feed <> 'none'"
-)
+def share_sql(photo_urls: bool) -> str:
+    return (
+        "SELECT s.id AS item_id, NULL::uuid AS planned_live_id, s.id AS share_id,"
+        f" s.user_id AS owner_id, {person_columns(photo_urls)}, s.activity,"
+        " NULL::text AS title, NULL::timestamptz AS starts_at, s.audience_feed,"
+        " s.heart_visible, NULL::uuid AS post_id, s.created_at, s.expires_at,"
+        " s.finished_at, s.stopped_at, s.paused, s.stats, false AS reminded"
+        " FROM live_shares s JOIN users u ON u.id = s.user_id"
+        " LEFT JOIN profile_photos p ON p.user_id = u.id"
+        " WHERE s.planned_live_id IS NULL AND s.audience_feed <> 'none'"
+    )
+
 
 # The share `s` shows something still: going on, paused, finished this hour.
 SHARE_ON = "(s.stopped_at IS NULL AND s.expires_at > %(now)s)"
@@ -361,6 +369,17 @@ class PlannedLives:
     now: Callable[[], datetime]
     # The app's pusher, for «Remind me» (part A2b); None: nobody is told.
     pusher_of: Callable[[], Pusher | None] = lambda: None
+    # The app of the request says follows.READS_PHOTO_URLS: the owners'
+    # pictures go as addresses only, and no JPEG is read (ADR-0440).
+    photo_urls: bool = False
+
+    @property
+    def _planned(self) -> str:
+        return planned_sql(self.photo_urls)
+
+    @property
+    def _share(self) -> str:
+        return share_sql(self.photo_urls)
 
     def _values(self, viewer_id: int, **more: Any) -> dict[str, Any]:
         now = self.now()
@@ -376,7 +395,7 @@ class PlannedLives:
         another's or none."""
         values = self._values(user_id, id=_id(planned_live_id))
         row: DictRow | None = conn.execute(
-            f"{PLANNED_SQL} WHERE pl.id = %(id)s AND pl.owner_id = %(viewer)s"
+            f"{self._planned} WHERE pl.id = %(id)s AND pl.owner_id = %(viewer)s"
             " FOR UPDATE OF pl",
             values,
         ).fetchone()
@@ -387,7 +406,7 @@ class PlannedLives:
     def _seen(self, conn: Any, viewer_id: int, planned_live_id: str) -> DictRow:
         values = self._values(viewer_id, id=_id(planned_live_id))
         row: DictRow | None = conn.execute(
-            f"{PLANNED_SQL} WHERE pl.id = %(id)s"
+            f"{self._planned} WHERE pl.id = %(id)s"
             f" AND {seen_sql('pl.owner_id', 'pl.audience_feed')}",
             values,
         ).fetchone()
@@ -410,7 +429,7 @@ class PlannedLives:
         values = self._values(user_id)
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"{PLANNED_SQL} WHERE pl.owner_id = %(viewer)s"
+                f"{self._planned} WHERE pl.owner_id = %(viewer)s"
                 " AND pl.post_id IS NULL AND (pl.starts_at > %(over_before)s"
                 f" OR (s.id IS NOT NULL AND {SHARE_ON}))"
                 " ORDER BY pl.starts_at, pl.id",
@@ -435,9 +454,9 @@ class PlannedLives:
             )
         sql = (
             f"SELECT * FROM (SELECT *, {ORDER_SQL} AS rank, {KEY_SQL} AS sort_key"
-            f" FROM ({PLANNED_SQL} WHERE {PLANNED_ON}"
+            f" FROM ({self._planned} WHERE {PLANNED_ON}"
             f" AND {mine_or_followed_sql('pl.owner_id')}"
-            f" UNION ALL {SHARE_SQL} AND {SHARE_ON}"
+            f" UNION ALL {self._share} AND {SHARE_ON}"
             f" AND {mine_or_followed_sql('s.user_id')}) items) ranked{after}"
             " ORDER BY rank, sort_key, item_id LIMIT %(limit)s"
         )
@@ -461,9 +480,9 @@ class PlannedLives:
             values = self._values(viewer_id, owner=owner, limit=PROFILE_SIZE)
             rows = conn.execute(
                 f"SELECT *, {ORDER_SQL} AS rank, {KEY_SQL} AS sort_key"
-                f" FROM ({PLANNED_SQL} WHERE pl.owner_id = %(owner)s"
+                f" FROM ({self._planned} WHERE pl.owner_id = %(owner)s"
                 f" AND {PLANNED_ON} AND {seen_sql('pl.owner_id', 'pl.audience_feed')}"
-                f" UNION ALL {SHARE_SQL} AND s.user_id = %(owner)s AND {SHARE_ON}"
+                f" UNION ALL {self._share} AND s.user_id = %(owner)s AND {SHARE_ON}"
                 f" AND {seen_sql('s.user_id', 's.audience_feed')}) items"
                 " ORDER BY rank, sort_key, item_id LIMIT %(limit)s",
                 values,
@@ -655,6 +674,7 @@ def planned_lives_of(
         accounts.database,
         accounts.now,
         lambda: getattr(request.app.state, "pusher", None),
+        reads_photo_urls(request),
     )
 
 

@@ -111,6 +111,7 @@ test("the teacher shows a name and a picture, never an e-mail", () => {
     assert.deepEqual(Object.keys(one.teacher).sort(), [
       "about",
       "photo",
+      "photo_url",
       "public_id",
       "username",
     ]);
@@ -148,7 +149,12 @@ test("who booked shows a name and a picture, never an e-mail", () => {
   const read: YogaClassBookings = bookings;
   assert.equal(read.total, read.people.length);
   for (const one of read.people) {
-    assert.deepEqual(Object.keys(one).sort(), ["photo", "public_id", "username"]);
+    assert.deepEqual(Object.keys(one).sort(), [
+      "photo",
+      "photo_url",
+      "public_id",
+      "username",
+    ]);
   }
   assert.ok(!JSON.stringify(read).includes("@"));
 });

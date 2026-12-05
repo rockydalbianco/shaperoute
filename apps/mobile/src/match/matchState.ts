@@ -62,6 +62,13 @@ export type MatchUnderWay = {
    * the end showed it: kept with the match, for its activity page, whose
    * track has no times. Absent or null without a pitch. */
   heat?: number[] | null;
+  /** The points «Us» went up on its own, to the player's goals and assists
+   * (TASK-552 part B7): taken back with the tap that raised them. Absent
+   * in a match kept before, which keeps its score as it was. */
+  raisedUs?: number;
+  /** Whether the end of the recording closed the half that was on (part
+   * B7): «Keep running» opens it again. Absent in a match kept before. */
+  closedAtEnd?: boolean;
 };
 
 export type MatchPhase = "before" | "first" | "break" | "second" | "over";
@@ -183,9 +190,31 @@ function closeOpen(halves: LiveHalf[], nowMs: number): LiveHalf[] {
   );
 }
 
-/** At the end of the recording: a half still on ends with it. */
+/** At the end of the recording: a half still on ends with it, and the
+ * match remembers it did. */
 export function endMatch(match: MatchUnderWay, nowMs: number): MatchUnderWay {
-  return { ...match, halves: closeOpen(match.halves, nowMs), endedMs: nowMs };
+  const on = match.halves.some((half) => half.toMs === null);
+  return {
+    ...match,
+    halves: closeOpen(match.halves, nowMs),
+    endedMs: nowMs,
+    closedAtEnd: on,
+  };
+}
+
+/** Back from the end with «Keep running» (part B7): the half the end
+ * closed goes on, and the minutes stopped count in it, as on the referee's
+ * watch (the user's choice of 2026-12-05). A match kept before, which does
+ * not say, goes on as it did. */
+export function resumeMatch(match: MatchUnderWay): MatchUnderWay {
+  const last = match.halves.length - 1;
+  const halves =
+    match.closedAtEnd === true && last >= 0
+      ? match.halves.map((half, index) =>
+          index === last ? { ...half, toMs: null } : half,
+        )
+      : match.halves;
+  return { ...match, halves, endedMs: null, closedAtEnd: false };
 }
 
 /** A tap during the match: timed inside a half, untimed in the break or
@@ -204,11 +233,12 @@ export function tap(
   return raiseScore({ ...match, events });
 }
 
-/** Takes the last tap away (a tap by mistake). */
+/** Takes the last tap away (a tap by mistake), and the point it raised. */
 export function undoLast(match: MatchUnderWay): MatchUnderWay {
-  return match.events.length === 0
+  const last = match.events[match.events.length - 1];
+  return last === undefined
     ? match
-    : { ...match, events: match.events.slice(0, -1) };
+    : lowerScore({ ...match, events: match.events.slice(0, -1) }, last.kind);
 }
 
 export function countOf(match: MatchUnderWay, kind: MatchEventKind): number {
@@ -245,7 +275,10 @@ export function changeCount(
       : lastIndexWhere(match.events, (event) => event.kind === kind);
   return index === -1
     ? match
-    : { ...match, events: match.events.filter((_, i) => i !== index) };
+    : lowerScore(
+        { ...match, events: match.events.filter((_, i) => i !== index) },
+        kind,
+      );
 }
 
 /** The last index of what `test` says, or -1: as `findLastIndex`, which
@@ -259,9 +292,31 @@ function lastIndexWhere<T>(list: readonly T[], test: (item: T) => boolean): numb
   return -1;
 }
 
-/** The team scored at least the player's goals and assists. */
+/** The team scored at least the player's goals and assists: what «Us»
+ * goes up on its own is remembered, to take it back with its tap. */
 function raiseScore(match: MatchUnderWay): MatchUnderWay {
-  return { ...match, scoreUs: Math.max(match.scoreUs, leastScore(match)) };
+  const scoreUs = Math.max(match.scoreUs, leastScore(match));
+  if (scoreUs === match.scoreUs) {
+    return match;
+  }
+  return {
+    ...match,
+    scoreUs,
+    raisedUs: (match.raisedUs ?? 0) + scoreUs - match.scoreUs,
+  };
+}
+
+/** A goal or an assist taken away (part B7): the point it raised on its
+ * own goes too. A score written by hand stays as it was. */
+function lowerScore(match: MatchUnderWay, kind: MatchEventKind): MatchUnderWay {
+  const raised = match.raisedUs ?? 0;
+  if ((kind !== "goal" && kind !== "assist") || raised === 0) {
+    return match;
+  }
+  if (match.scoreUs <= leastScore(match)) {
+    return match;
+  }
+  return { ...match, scoreUs: match.scoreUs - 1, raisedUs: raised - 1 };
 }
 
 /** The least the team scored: one goal per goal or assist of the player. */
@@ -277,9 +332,10 @@ export function changeScore(
 ): MatchUnderWay {
   if (side === "us") {
     const next = match.scoreUs + delta;
+    // Written by hand: no tap takes it back any more.
     return next < leastScore(match) || next > MATCH_SCORE_MAX
       ? match
-      : { ...match, scoreUs: next };
+      : { ...match, scoreUs: next, raisedUs: 0 };
   }
   const next = match.scoreThem + delta;
   return next < 0 || next > MATCH_SCORE_MAX ? match : { ...match, scoreThem: next };

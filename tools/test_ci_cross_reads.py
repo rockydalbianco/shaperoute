@@ -89,6 +89,17 @@ def _leftmost_name(node: ast.AST) -> str | None:
 def app_paths_in_python(source: str) -> set[str]:
     """The app paths a Python source names outside its docstrings: a folder
     read through a variable part ends with "/"."""
+    return _read_python(source)[0]
+
+
+def unresolved_app_strings(source: str) -> list[int]:
+    """The lines where a string names the app's folder in a way the reading
+    above did not turn into a path (`os.path.join(root, "apps", ...)`, a
+    chain ending at "apps"): the guard fails there rather than stay silent."""
+    return _read_python(source)[1]
+
+
+def _read_python(source: str) -> tuple[set[str], list[int]]:
     tree = ast.parse(source)
     docstrings = _docstrings(tree)
     # The module's path constants, `NAME = <chain>`, in order.
@@ -115,6 +126,11 @@ def app_paths_in_python(source: str) -> set[str]:
             if base is not None:
                 bases.add(base)
     as_bases = {id(constants[name]) for name in bases if name in constants}
+    # The strings that became a path, directly or through a constant.
+    used: set[int] = set()
+    for name in bases:
+        if name in constants and _app_paths("/".join(names[name] + [UNKNOWN])):
+            used.update(id(piece) for piece in ast.walk(constants[name]))
     found: set[str] = set()
     for node in ast.walk(tree):
         if id(node) in inner or id(node) in as_bases or id(node) in docstrings:
@@ -125,8 +141,20 @@ def app_paths_in_python(source: str) -> set[str]:
             parts = [node.value]
         else:
             continue
-        found.update(_app_paths("/".join(parts)))
-    return found
+        paths = _app_paths("/".join(parts))
+        if paths:
+            found.update(paths)
+            used.update(id(piece) for piece in ast.walk(node))
+    unresolved = sorted(
+        node.lineno
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant)
+        and isinstance(node.value, str)
+        and id(node) not in docstrings
+        and id(node) not in used
+        and (node.value.strip("/") == "apps" or "apps/mobile" in node.value)
+    )
+    return found, unresolved
 
 
 def _app_paths(text: str) -> set[str]:
@@ -198,6 +226,24 @@ def test_every_app_file_read_by_another_job_is_in_cross_reads() -> None:
         + "; ".join(
             f"{path} (read by {', '.join(readers)})"
             for path, readers in missing.items()
+        )
+    )
+
+
+def test_no_app_path_is_left_unread() -> None:
+    """A string naming the app's folder that the reading could not follow
+    (os.path.join, a chain cut at "apps") fails here instead of being lost."""
+    unread = {}
+    for path in python_files():
+        lines = unresolved_app_strings(path.read_text(encoding="utf-8"))
+        if lines:
+            unread[path.relative_to(REPO_ROOT).as_posix()] = lines
+    assert not unread, (
+        'write these app paths as `ROOT / "apps" / "mobile" / ...` or a plain '
+        "string, so the guard can read them: "
+        + "; ".join(
+            f"{name} line {', '.join(map(str, lines))}"
+            for name, lines in unread.items()
         )
     )
 
@@ -291,3 +337,21 @@ def test_a_folder_is_covered_only_by_a_folder_that_holds_it() -> None:
     assert not covered("apps/mobile/src/")
     assert not covered("apps/mobile/src/explore/")
     assert covered("apps/mobile/src/explore/presets.ts")
+
+
+def test_a_join_the_reading_cannot_follow_fails_the_guard() -> None:
+    source = 'import os\nOUT = os.path.join(ROOT, "apps", "mobile", "src", "c.json")\n'
+    assert unresolved_app_strings(source) == [2]
+    source = 'BASE = ROOT / "apps"\n'
+    assert unresolved_app_strings(source) == [1]
+
+
+def test_paths_the_reading_follows_are_not_unresolved() -> None:
+    source = (
+        'APPDIR = ROOT / "apps" / "mobile"\n'
+        'A = APPDIR / "src" / "a.ts"\n'
+        'B = Path("apps/mobile/src/b.ts")\n'
+        'C = f"apps/mobile/{name}.json"\n'
+        '"""apps is a word here, in a docstring of the module."""\n'
+    )
+    assert unresolved_app_strings(source) == []

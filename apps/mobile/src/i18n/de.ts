@@ -4679,4 +4679,7 @@ export const DE: Table = {
 
   // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
   "Last flight": "Letzter Flug",
+  // TASK-526 part C: the paragliding mode in the sport panel; proposed to the user on 2026-12-05.
+  "Paragliding mode": "Gleitschirm-Modus",
+  "Turns MuW into your paragliding app": "Macht MuW zu deiner Gleitschirm-App",
 };

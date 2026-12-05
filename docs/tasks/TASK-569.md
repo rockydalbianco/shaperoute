@@ -1,7 +1,10 @@
 # TASK-569 — App: invii doppi o persi quando si cambia mentre un invio è in corso
 
-**Stato**: In corso · A in `main` (#2059), B (#2067) e C (#2077) armate,
-D (server) nella PR #2079; E dopo D sul server
+**Stato**: Done (2026-12-05) · A #2059, B #2067, C #2077, D #2079 (`0107`
+sul server con il passo 44), E #2107: nessuna modifica fatta durante un
+invio va persa, e un invio ripetuto dopo una risposta persa non crea un
+doppione di messaggi di gruppo né di lezioni; restano l'OTA (A, B, C, E) e
+la prova sul telefono
 **Fase**: 5 · **Filone**: corsia piccola (scansione dei difetti del 2026-12-05)
 **Branch**: parte 0 `docs/TASK-569-part-0` (senza PR, la raccoglie il
 Coordinatore nel lotto docs); codice `fix/TASK-569-<parte>`, una PR a parte
@@ -282,3 +285,16 @@ della migrazione è `0107` e l'ADR è ADR-0445 (dal Coordinatore il 2026-12-05);
   della chat vale per autore e gruppo, non solo per autore: niente 409.
   Resta: il passo sul server con la `0107` (Coordinatore, sì dell'utente),
   poi E (l'app manda la chiave), col turno su `groups/` e `yoga/classes/`.
+- 2026-12-05: B in `main` (#2067), C in `main` (#2077, c994731a), D in
+  `main` (#2079, 8bfe68aa). La `0107` è andata sul server con il passo 44
+  del Coordinatore (sì dell'utente; 12:37–12:42Z, server a 8f1765ff, 0 righe
+  con chiave). E = #2107: `newClientKey()` in `groups/groupChatApi.ts`; la
+  chat tiene la chiave del messaggio non ancora arrivato insieme al testo e
+  alla foto (stessi testo e foto → stessa chiave, cambiati → chiave nuova,
+  arrivato → si azzera); il modulo di una lezione nuova crea la chiave
+  quando si apre e la manda a ogni «Publish», una modifica (PUT) no.
+  `classesApi.ts` non è servito toccarlo. Test: risposta persa e secondo
+  tocco con la stessa chiave (chat, foto, lezione), testo cambiato con
+  chiave nuova. Esito: task chiuso; restano l'OTA e la prova sul telefono.
+  Le code di palestra, vasca e stretching (parte C) sono il punto di
+  partenza di TASK-572.

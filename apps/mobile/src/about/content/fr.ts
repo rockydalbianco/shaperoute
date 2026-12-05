@@ -11,7 +11,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "4 décembre 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). */
-const PRIVACY_UPDATED = "4 décembre 2026";
+const PRIVACY_UPDATED = "5 décembre 2026";
 
 const help: AboutDocument = {
   title: "Comment fonctionne MuW",
@@ -379,6 +379,7 @@ const privacy: AboutDocument = {
         "Un vol en parapente que tu enregistres compte, sans ton nom, dans l'historique du déco d'où tu es parti, sur la carte des décos : combien de vols et combien de pilotes différents, mois par mois et aujourd'hui. Notre serveur le déduit du point de décollage du vol enregistré, même quand le vol est privé, et ne montre ces chiffres que lorsqu'il y a au moins trois pilotes différents. Ton nom et ton vol apparaissent dans les records du déco (le vol le plus long, le plus haut, le plus loin) seulement si la publication du vol est visible par tous. Pendant que tu partages un vol en direct, le déco montre que quelqu'un est en l'air, sans ton nom ; ton lien n'y apparaît que si tu partages déjà avec tout le monde dans le Feed. Les décos et les atterrissages viennent d'OpenStreetMap.",
         "Quand tu partages un vol en parapente dans le Feed, la publication contient aussi des chiffres calculés sur ton téléphone : le score XC, l'altitude max, la meilleure montée, et la montée et la descente le long du vol, qui colorent sa ligne. Qui peut voir la publication les voit, comme sa distance et son temps.",
         "Pour une journée de ski, l'app envoie à notre serveur ta position arrondie à environ 1 km pour trouver la station la plus proche ; la météo, c'est le serveur qui la demande à MET Norway avec la position de la station, jamais la tienne. La station, la neige et l'équipement que tu ajoutes apparaissent sur la publication, pour qui peut la voir, et la neige compte aussi, sans ton nom, dans la neige du jour de la station.",
+        "La note et l'après-ski que tu donnes à une journée de ski restent sur ce téléphone. Active «Partager la note et l'après-ski» sur cette journée et ils vont à notre serveur, pour compter dans le classement des soirées : tu vois toi-même et les personnes que tu suis, seulement pour les journées dont tu peux voir la publication. Qui te suit et peut voir la publication de cette journée voit, avec ton nom d'utilisateur, tes soirées d'après-ski et ta note moyenne, en totaux, jamais journée par journée. Désactive-le, supprime la journée ou ton compte, et le serveur les oublie.",
         "Quand tu enregistres une activité en plein air dans les 3 heures après sa fin, notre serveur envoie à MET Norway son point de départ, arrondi à environ 1 km, pour demander la météo de cette heure ; MET Norway ne reçoit pas ton nom. La météo (température, ciel et vent) apparaît sur la publication, pour qui peut la voir.",
       ],
     },

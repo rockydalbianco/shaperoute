@@ -33,14 +33,16 @@ export const MY_RECIPE_GROUPS = [
 
 export type MyRecipeGroup = (typeof MY_RECIPE_GROUPS)[number];
 
-/** What a recipe holds at most, and how long a text of it is. */
+/** What a recipe holds at most, and how long a text of it is: never more
+ * than the server takes for a published one (part A, recipe_posts.py), so
+ * a recipe written here can always be published as it is. */
 export const MY_RECIPE = {
-  nameMax: 80,
+  nameMax: 60,
   ingredientsMax: 40,
   /** A line typed by hand. */
   textMax: 80,
   stepsMax: 30,
-  stepMax: 600,
+  stepMax: 500,
   photosMax: 4,
   /** Minutes of preparation or of cooking. */
   minutesMax: 1440,

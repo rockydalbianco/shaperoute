@@ -6,8 +6,9 @@ fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
 corso dal 2026-12-03: B1 in `main` (#1877, `e4320d08`, sport spenti), B2
 in `main` (#1883, `4b655022`), l'accensione B3 in `main` (#1919,
 `c20b6ece`), poi B2b dopo #1798 — vedi «Parte B — dove siamo»; parte C
-(«Today») dal 2026-12-04: C1 server #1944, C2 app #1952 — vedi «Parte C —
-dove siamo»
+(«Today») in `main` il 2026-12-05: C1 server #1944 (`291d2fcf`, sul
+server dal passo 40), C2 app #1952 (`271c1146`), C3 «Today» più ricca #1989
+(`43061ff5`) — vedi «Parte C — dove siamo»
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
@@ -444,11 +445,38 @@ deploy) dal Coordinatore col sì dell'utente, prima dell'OTA con C2.
   `outingStats.ts` (nessuna misura nuova), `api/sportOutings.ts` (il
   controllo del corpo lascia passare i campi in più).
 
-**Resta dopo C**: le foto dal simulatore di «Today» (turno del
-Coordinatore) prima della merge di C2; il passo sul server di C1; l'OTA e
-la prova sul telefono; le uscite salvate prima di C1 restano senza
-velocità massima e onde. Poi D (vento a 10 m), E («Spots», terza pagina di
-`WATER_PAGES`), B2b dopo #1798.
+**C3 — «Today» più ricca, PR #1989** (`feat/TASK-533-c3-water-today-more`,
+2026-12-05). Alle foto di C2 l'utente ha risposto «Da cambiare»: più numeri,
+più colore, grafici, personalizzabile come la sezione volo. Schizzo
+approvato il 2026-12-05, foto dal simulatore e 11 testi approvati lo
+stesso giorno.
+
+- **Stagione** (anno solare): ore in acqua e distanza; nel surf le onde
+  prese.
+- **Ultima uscita**: giorno e luogo, la traccia piccola (chiesta una volta
+  per uscita), quattro riquadri colorati, un colore e un segno per numero.
+  Tenendo premuto un riquadro si sceglie un altro numero.
+- **Ore in acqua per mese**: dodici barre, il mese corrente pieno.
+- **Onde per uscita** (surf) / **Vel. max per uscita** (gli altri tre):
+  una linea sulle ultime 8 uscite, il punto più alto col suo valore.
+- **I tuoi record** coi segni colorati.
+- **Personalizza**: mostra, nasconde e riordina le carte; salvato sul
+  telefono per sport (`water-today.json`).
+- File: solo `water/*` (nuovi `waterSeason.ts`, `waterTodayLayout.ts`,
+  `WaterCharts.tsx`, `WaterLastOuting.tsx`, `WaterTodayEditor.tsx`; cambiati
+  `WaterToday.tsx`, `waterOutings.ts`) e 11 chiavi in it/de/fr/es nel blocco
+  dell'acqua. «This month» di C2 è sostituito dalla stagione e dalle barre.
+- Testi nuovi (it): Personalizza · Ore in acqua · Onde prese · Ore in acqua
+  per mese · Onde per uscita · Vel. max per uscita · Ultime {count} ·
+  Scegli un altro numero · Tieni premuto per scegliere un altro numero ·
+  Tieni premuto un riquadro di «Ultima uscita» per sceglierne il numero. ·
+  Ripristina.
+
+**Resta dopo C**: l'OTA 35 (il Coordinatore, col sì dell'utente) e la prova
+sul telefono; le uscite salvate prima di C1 restano senza velocità massima e
+onde. Visti di passaggio, fuori da C: un'uscita d'acqua aperta dice «Corsa»;
+da un record il «Back» passa prima dal Profilo. Poi D (vento a 10 m), E
+(«Spots», terza pagina di `WATER_PAGES`), B2b dopo #1798.
 
 ## File toccati
 
@@ -503,7 +531,10 @@ apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
 `trainingmode/trainingMode.ts`, `App.tsx` (una riga, al suo turno),
 `water/WaterToday.tsx` e `water/waterOutings.ts` (nuovi),
 `activities/runStatsOut.ts`, `api/runStats.ts`, fixture
-`water-outings.json` (nuova), i18n e i test.
+`water-outings.json` (nuova), i18n e i test; C3 `water/waterSeason.ts`,
+`water/waterTodayLayout.ts`, `water/WaterCharts.tsx`,
+`water/WaterLastOuting.tsx`, `water/WaterTodayEditor.tsx` (nuovi),
+`water/WaterToday.tsx`, `water/waterOutings.ts`, i18n e i test.
 
 **D**: `services/api/shaperoute_api/winds/grid.py`, `sources.py`,
 `job.py`, `api.py` e i loro test; `apps/mobile/src/water/surfaceWind.ts`,
@@ -533,10 +564,11 @@ contratto, API, `apps/mobile/src/sports/sailing.ts` con `drawKm`).
       nautiche per la vela) e della scelta 3 (surf); l'avviso esce una
       volta; test deterministici su tracce finte per velocità massima e
       onde.
-- [ ] C: scelto uno dei quattro sport la barra è Home · Today · Spots ·
-      Explore · Profile. — Today con ultima uscita, mese e record in C2
-      (#1952); fino alla parte E la barra è Home · Today · Explore ·
-      Profile (scelta dell'utente del 2026-12-04), «Spots» arriva con E.
+- [x] C: scelto uno dei quattro sport la barra è Home · Today · Spots ·
+      Explore · Profile. — «Today» in C2 (#1952) e C3 (#1989: stagione,
+      grafici, Personalizza); fino alla parte E la barra è Home · Today ·
+      Explore · Profile (scelta dell'utente del 2026-12-04), «Spots» arriva
+      con E.
 - [ ] D: la scheda «Wind» mostra vento e raffiche a 10 m in nodi, con
       fonte e corsa; senza corsa «Wind not available».
 - [ ] E: la mappa mostra gli spot con «© OpenStreetMap contributors» e la

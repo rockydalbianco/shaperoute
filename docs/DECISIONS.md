@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno · 2026-12-04 · Proposta
+- ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
 
 ## Voci nuove
 
@@ -1301,10 +1301,10 @@ R, B, D hanno i punti salvati nei semi: restano di TASK-521. Una prossima
 parole che hanno solo lettere di ADR-0418 e di questa voce.
 ## ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: numeri salvati, un modo per l'app
 
-**Stato**: Proposta · 2026-12-04 · TASK-533 parte C (C1 = #1944 server,
-C2 = #1952 app), deciso dall'agente su delega dell'utente; lista dei file e
-turno di `App.tsx` dal Coordinatore (fork 4). Diventa «Attiva» con la merge
-di C2.
+**Stato**: Attiva · 2026-12-04, C3 il 2026-12-05 · TASK-533 parte C (C1 =
+#1944 server `291d2fcf`, C2 = #1952 app `271c1146`, C3 = #1989 `43061ff5`),
+deciso dall'agente su delega dell'utente; lista dei file e turno di
+`App.tsx` dal Coordinatore (fork 4).
 
 **Contesto**: la scelta 5 dell'utente (ADR-0428) dà ai quattro sport
 «Today» con registrare, ultima uscita, mese e record. Leggendo il codice: la
@@ -1341,6 +1341,19 @@ Spots dopo».
   dei quattro, se un giorno servisse, è l'anno solare.
 - **Testi**: uno solo nuovo, «Most waves» (Allegato A); tedesco, francese
   e spagnolo approvati dall'utente il 2026-12-04.
+
+- **C3, la «Today» più ricca** (schizzo, foto e testi approvati
+  dall'utente il 2026-12-05): la stagione è l'anno solare; i grafici sono
+  disegnati con View come quelli del volo (nessun SVG, nessuna dipendenza);
+  la linea per uscita prende le ultime 8 uscite che conoscono la misura
+  (onde nel surf, velocità massima negli altri tre), a parità vince la più
+  recente, le velocità partono un po' sotto la più lenta per non stendere
+  la linea. Ogni numero ha lo stesso colore ovunque (riquadro, record,
+  grafico), con nome e segno, mai il giallo del percorso. Le carte e i
+  riquadri sono salvati sul telefono per sport in `water-today.json`
+  (`keptList`, con copia); una lista rovinata si ripara (carte ignote o
+  doppie via, mancanti in fondo, riquadri rifatti dai predefiniti). La
+  traccia piccola si chiede una volta per uscita, al più 160 punti.
 
 **Conseguenze**: un passo sul server (solo deploy) prima dell'OTA con C2;
 un'app con C2 su un server vecchio vede «Today» col solo pulsante e rimanda

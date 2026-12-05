@@ -32,7 +32,7 @@ test("the same numbers of the same account keep their object", () => {
 });
 
 test("an answer that changes nothing leaves the door as it was", async () => {
-  const fetchFn = answers(
+  const fetchFn: jest.Mock = answers(
     { status: 200, body: { unread: 2, requests: 1 } },
     { status: 200, body: { unread: 2, requests: 1 } },
     { status: 200, body: { unread: 3, requests: 1 } },

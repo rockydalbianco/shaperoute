@@ -4,6 +4,8 @@ import { Pressable, Text, type TextInput, View } from "react-native";
 
 import type { Account } from "../account/useAccount";
 import { t } from "../i18n";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { ContactField, contactStyles as styles } from "./ContactField";
@@ -28,6 +30,7 @@ type Props = {
  */
 export function EmailSetting({ user, account }: Props) {
   const group = useSettingsGroup();
+  const plain = buttonGlass(useGlassMode(), "plain");
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -123,7 +126,7 @@ export function EmailSetting({ user, account }: Props) {
               onSubmitEditing={() => void save()}
             />
             <Pressable
-              style={[styles.button, saving && styles.busy]}
+              style={[styles.button, plain, saving && styles.busy]}
               onPress={() => void save()}
               disabled={saving}
               accessibilityRole="button"

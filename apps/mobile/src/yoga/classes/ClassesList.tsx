@@ -109,7 +109,12 @@ export function ClassesList({ fetchFn }: Props) {
           {problem}
         </Text>
       )}
-      {shown !== null && shown.length === 0 && problem === null && (
+      {token === null && (
+        <View style={styles.empty} testID="yoga-classes-signed-out">
+          <Text style={styles.emptyText}>{t("Log in to book a live class.")}</Text>
+        </View>
+      )}
+      {token !== null && shown !== null && shown.length === 0 && problem === null && (
         <View style={styles.empty} testID="yoga-classes-empty">
           <Text style={styles.emptyText}>{t("No classes yet")}</Text>
         </View>

@@ -585,8 +585,23 @@ corso si propone come «Front splits».
 ## Parte D — parte 0 (2026-12-04)
 
 Lista dei file approvata dal Coordinatore (fork 4) il 2026-12-04. Il
-codice è la PR #1966 (`feat/TASK-531-d-sun-salutation`, `10fd19a3`), partita
-da `main` dopo il merge della #1942 (C2). Non vista sul simulatore.
+codice è la PR #1966 (`feat/TASK-531-d-sun-salutation`, `e9043ccc`), partita
+da `main` dopo il merge della #1942 (C2), con `main` unito dopo la #1965.
+
+**Le foto e lo stile** (2026-12-05): prime foto dal simulatore, l'utente
+risponde «Sì ma migliora la qualità stile Apple», poi «Sì tutto subito» ai
+quattro punti proposti. Aggiunto il cerchio del respiro
+(`BreathCircle.tsx`, file nuovo approvato dal Coordinatore): dietro il
+timer, l'accento al 18% di opacità, cresce su «Breathe in» e cala su
+«Breathe out», solo nelle sequenze a un respiro per posa; si ferma in
+pausa, resta fermo con «Riduci movimento». La figura cede l'altezza che il
+cerchio prende in più della riga del timer, così lo schermo ci sta.
+«Breathe in/out» più grandi, barra più sottile, «Pause» piena
+dell'accento. Il timer aveva già le cifre a larghezza fissa. La «doppia
+linea» sul braccio è il braccio lontano sbiadito, come in ogni figura con
+le braccia in alto: lasciata com'è. Foto nuove in
+`out/yoga-corsi/shots/d2-*.png`, sì dell'utente il 2026-12-05 («Sì va
+bene»).
 
 **La sequenza** (sì dell'utente il 2026-12-04, «Sì, solo quelle»): il
 Saluto si fa solo con posizioni già approvate, senza figure nuove. Mezzo

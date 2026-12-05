@@ -4537,6 +4537,9 @@ export const FR: Table = {
   "Turns MuW into your paragliding app": "Fait de MuW ton appli de parapente",
   // TASK-526 part B: the page «Routines» of the Stretching mode; approved by the user on 2026-11-29 (Annex A) and 2026-12-05.
   Routines: "Routines",
+  // TASK-526 part B: the Stretching mode in the sport panel; approved by the user on 2026-12-05.
+  "Stretching mode": "Mode étirements",
+  "Turns MuW into your stretching app": "Fait de MuW ton appli d'étirements",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Ouvre la page du groupe",

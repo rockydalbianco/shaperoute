@@ -25,6 +25,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { paceUnit } from "../units/runFormat";
 import { useUnits } from "../units/useUnits";
 import { exerciseName } from "./catalog";
 import { GymCalendarSheet } from "./GymCalendar";
@@ -37,11 +38,13 @@ import { usePlanReminders } from "./planReminder";
 import { OutingToday } from "./PlanTodayCard";
 import { goToRun, RUN_HINTS, runAmount, runTitle } from "./runDay";
 import {
-  clock,
   fasterRunner,
   keepPaceAsked,
   paceAsked,
+  paceClock,
   paceOf,
+  raceText,
+  referenceText,
   timeOf,
   withRunner,
 } from "./runPace";
@@ -220,8 +223,9 @@ export function GymDrawGuide({
       {proposal !== null && (
         <View style={styles.box} testID="gym-guide-new-paces">
           <Text style={styles.proposalText}>
-            {t("Your runs say {pace}/km over 10 km: update the paces?", {
-              pace: clock(proposal.runner.pace_10k_s),
+            {t("Your runs say {pace} over {race}: update the paces?", {
+              pace: referenceText(proposal.runner.pace_10k_s, units),
+              race: raceText(units),
             })}
           </Text>
           <View style={styles.proposalRow}>
@@ -300,7 +304,7 @@ export function GymDrawGuide({
                   <View style={styles.paceTile}>
                     <Text style={styles.tileLabel}>{t("Pace@@run").toUpperCase()}</Text>
                     <Text style={styles.paceValue} testID="gym-guide-pace">
-                      {`${clock(paceOf(today.run, today.runner))} /km`}
+                      {`${paceClock(paceOf(today.run, today.runner), units)} ${paceUnit(units)}`}
                     </Text>
                   </View>
                   {timeOf(today.run, paceOf(today.run, today.runner)) !== null && (

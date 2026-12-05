@@ -1,7 +1,7 @@
 # TASK-553 — Motore più veloce, stessi percorsi
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-05 (via del Coordinatore);
-M-a unita (PR #1986, merge `5bd9c5b3`, 2026-12-05); M-b = PR #2013, aspetta l'unione dell'utente; poi M-c
+M-a unita (PR #1986, merge `5bd9c5b3`, 2026-12-05); M-a, M-b unite (#1986, #2013); M-c = PR #2026, aspetta l'unione dell'utente
 **Fase**: 5 · **Gruppo**: 1 della scansione «migliorie 12-04» (approvata
 dall'utente il 2026-12-04, «Sì, tutti e 7»; numero dal Coordinatore, fork 4)
 **Branch**: parte 0 `docs/TASK-553-part-0` (senza PR, la raccoglie il
@@ -136,7 +136,7 @@ sintetici (anche celle vuote, segmenti lunghi, punti sul contorno). Più il
 confronto su zone vere come in M-a: le fixture della prova sono piccole e
 non toccano la potatura.
 
-**Stato M-b (2026-12-05)**: PR #2013, ramo `feat/TASK-553-b-corridor`.
+**Stato M-b (2026-12-05)**: unita, PR #2013 (merge `8c8bbc60`, CI verde).
 Prova `03eab452d46d`: 9 hash su 9 uguali a `21d14546fe6c` (M-a); righe
 `SAME_ROUTES_AS` motore `03eab452d46d`, nuoto `95e194a82958`, pagaia
 `34ef85dd255b`. Zone vere: 32 piani su 32 identici alla M-a
@@ -159,6 +159,24 @@ Da guardare sul server nei log dei tempi (`job_times`) dopo il rilascio.
 il controllo dei log): va bene che, a parità di richiesta, a volte esca un
 percorso diverso perché arrivano in tempo più partenze vicine? Oggi succede
 già, secondo il carico del server.
+
+**Stato M-c (2026-12-05)**: PR #2026, ramo `feat/TASK-553-c-forkserver`.
+Risposta dell'utente alla domanda: «Sì, va bene» (più partenze in tempo
+possono cambiare la scelta finale, mai peggiore; controllo di `job_times`
+dopo il rilascio). `forkserver` solo su Linux (il server): su macOS una
+fork dopo le librerie di NumPy non è sicura, su Windows e sul telefono resta
+`spawn`. Sesto file approvato dal Coordinatore:
+`services/route-engine/tests/test_nearby_workers.py` (il test fissava la
+classe `Process` di `spawn`). Prova `17ef3bbcf27e`: 9 hash su 9 uguali a
+`03eab452d46d`; righe `SAME_ROUTES_AS` motore `17ef3bbcf27e`, nuoto
+`e7605969c56c`; pagaia invariata (`34ef85dd255b`). Riga tenuta d'accordo col
+Coordinatore: ogni percorso da una partenza resta bit per bit. Confronto su
+zone vere saltato d'accordo col Coordinatore (`plan_route` non importa
+`nearby_starts`); test delle partenze vicine con `forkserver` forzato sul
+Mac 54/54 verdi. Misura: 4 worker 0,18 s → 0,01 s dal secondo giro
+(`out/TASK-553/misure_mc.txt`). `job_times` sul server: la base di prima
+della M-a è andata persa al passo 41; il passo 42 salva le righe prima del
+deploy; script `out/TASK-553/lettura_job_times.py`.
 
 ## Criteri di accettazione
 
@@ -217,6 +235,7 @@ M-c:
 ```
 services/route-engine/route_engine/nearby_starts.py
 services/route-engine/tests/test_task553_forkserver.py        (nuovo)
+services/route-engine/tests/test_nearby_workers.py            (una riga, approvato il 2026-12-05)
 services/api/shaperoute_api/route_store.py                    (solo righe SAME_ROUTES_AS)
 services/api/tests/fixtures/same_routes/<impronta>.json       (nuovi)
 apps/mobile/assets/engine/engine.zip                          (ricostruito)

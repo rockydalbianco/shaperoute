@@ -1,7 +1,7 @@
 # TASK-577 — Motore, CI e server: riproducibilità
 
-**Stato**: In corso — parte 0 (piano, nessun codice prima del via del
-Coordinatore)
+**Stato**: In corso — A, B, F in `main`; C in PR; D, G, E pronte in
+locale, una alla volta (ADR-0451)
 **Fase**: scansione del 2026-12-05 pomeriggio, gruppo 7 (G7) ·
 **Branch**: una per parte (sotto)
 
@@ -294,13 +294,29 @@ deploy/backup.sh
 tools/test_backup_weekly.py
 ```
 
-## Numeri da chiedere al Coordinatore
+## Numeri
 
-- Un ADR (deciso dall'agente su delega dell'utente): riserva del token del
-  Mirror solo dopo un rifiuto; confronto «stessi percorsi» base↔PR sulla
-  macchina della CI; versioni bloccate su quelle del server e un
-  aggiornamento = una PR; CI sul Python del server.
-- Nessuna migrazione.
+- **ADR-0451** (dal Coordinatore): riserva del token del Mirror solo dopo un
+  rifiuto; confronto «stessi percorsi» base↔PR sulla macchina della CI;
+  versioni bloccate su quelle del server e un aggiornamento = una PR; CI
+  sul Python del server. Nessuna migrazione.
+
+## La scoperta della parte C (2026-12-05)
+
+Il server è **x86_64** (Ubuntu 24.04.5, Python 3.12.16; letto dal
+Coordinatore, `out/TASK-577/versioni-server.txt` nel checkout principale),
+non ARM come diceva un commento di `ci.yml`. Con Python 3.12 la CI installa
+le stesse versioni del server: numpy 2.5.5, networkx 3.7, osmnx 2.2.0,
+pyproj 3.8.0 (su 3.11 erano numpy 2.4.6, networkx 3.6.1, osmnx 2.1.2,
+pyproj 3.7.2). Con queste il cuore di prova di `test_task553_same_answers`
+(Trento, 6000 m) **esce diverso**: il primo giro è già pulito, senza la
+seconda passata che c'era con le versioni della CI su 3.11 e sul Mac. Fino
+a oggi, quindi, il server disegnava con pacchetti che nessun test aveva
+provato: è il fatto che giustifica G7-3 (parte D). Su 3.12
+`test_same_routes` e il job `same-routes` sono verdi, e gli altri 3942
+test del motore pure. Il test ora prova sei casi (cuore e stella a 4, 6 e
+8 km, il cuore a 6 km sempre fra questi), salta quelli già puliti al primo
+giro e ha un test di guardia che fallisce, nominandoli, se lo sono tutti.
 
 ## Fuori scope
 
@@ -319,6 +335,25 @@ tools/test_backup_weekly.py
 - 2026-12-05: parte 0 scritta (sessione aperta su «Avvia 577 e 573»).
   Nessun codice prima del via del Coordinatore (fork 4) sulla lista dei
   file di ogni parte.
+- 2026-12-05: via del Coordinatore, ordine A → B → C → D → G → E → F.
+  - **A** #2112 in `main` (`effd00a1`). Restano dell'utente, chiesti dal
+    Coordinatore: il segreto `MIRROR_TOKEN` (scope `repo` e `workflow`) in
+    LPPL1316/MUW e una spinta fast-forward del `main` di MUW (passi nella
+    PR). Fino ad allora il Mirror di MUW resta rosso come prima.
+  - **B** #2115 in `main` (`51d0e7db`); file in più approvati:
+    `tools/ci_changes.py`, `tools/test_ci_changes.py` (uscita `routes`).
+    Il job costa ~51 s sulle PR dei percorsi.
+  - **F** #2118 in `main` (`ac50e6cb`); sul server col passo 46 del
+    Coordinatore (note per lo step nella cartella delle note delle
+    sessioni). Scelta dell'utente: istantanee dello Storage Box sì, una al
+    giorno tenute 7 giorni; le attiva lui dalla console di Hetzner.
+  - **C** #2126: rosso su 3.12 per la scoperta sopra; file in più
+    approvato: `services/route-engine/tests/test_task553_same_answers.py`.
+  - **D**: file in più `.dockerignore` (deve lasciar passare
+    `constraints.txt`), da dire al Coordinatore prima della PR.
+  - **E**: Ollama per digest (`sha256:7e8c7ba3…`, l'immagine presente sul
+    server dal 2026-11-27, senza etichetta di versione), Caddy a 2.6 come
+    quello vivo (2.6.2).
 
 ## Esito
 

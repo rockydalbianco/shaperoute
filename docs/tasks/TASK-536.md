@@ -1,6 +1,6 @@
 # TASK-536 — L'avvio dell'app, seguito della TASK-500: meno lavoro dopo il primo schermo
 
-**Stato**: In lavorazione — parte 0 e parte A fatte (A in `main`, #1939); restano la rimisura con A6 e la parte B
+**Stato**: In lavorazione — parte 0, parte A (in `main`, #1939, resta) e rimisura fatte; resta la parte B (B0 misura, poi B1)
 **Fase**: 5 · **Branch**: `docs/TASK-536-part-0`
 **ADR**: nessuna per ora; se la parte A cambia ADR-0404 (che aveva scartato
 `React.lazy` sulle pagine), si chiede un numero al Coordinatore (il prossimo
@@ -169,6 +169,30 @@ Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
 - **B — Il resto del primo disegno di `MuW`** (~0,8 s senza la mappa): da
   misurare pagina per pagina prima di proporre qualcosa. Tocca `App.tsx`,
   quindi si fa solo con il turno del Coordinatore e dopo la parte A.
+  Turno su `App.tsx` dato dal Coordinatore il 2026-12-05.
+  - **B0 — misura per pezzi** (nessun file di codice; patch di sola misura
+    in `out/TASK-536/`, numeri qui). All'apertura la prima pagina è
+    «Disegna» (`screen` parte da `"choose"`), ma la `TabShell` costruisce
+    subito anche il **Feed**: solo Messaggi, Esplora e Profilo hanno
+    `lazy: true`. Si misura il tempo di disegno di: corpo di `MuW` (gli
+    hook), `TabShell` con la testata, pagina Feed, pagina «Disegna»
+    (`ChooseScreen` con `RouteChoice`, `DrawHero`, `NearYou`), `MapScreen`
+    senza la mappa e gli strati sopra (`MorningStretchLayer`,
+    `FavoriteHeart`). Stesso metodo della rimisura: aperture alternate,
+    animazione intera, carico sotto 8, con il «via simulatore».
+  - **B1 — il cambio**: si sceglie dopo B0 e si propone solo se toglie
+    almeno ~150 ms dal blocco. Candidato principale: la pagina che non si
+    vede (oggi il Feed) costruita dopo la fine dell'animazione invece che
+    sotto. Se il cambio si vede (per esempio il primo passaggio al Feed
+    più lento), è una scelta di prodotto e si chiede all'utente.
+
+## File toccati (parte B, da confermare dopo B0)
+
+- `apps/mobile/App.tsx` (le pagine della `TabShell`)
+- `apps/mobile/src/tabs/TabShell.tsx` e `apps/mobile/src/tabs/TabShell.test.tsx`,
+  se serve un modo «costruisci dopo la prima pagina» accanto a `lazy`
+- un test nuovo `apps/mobile/src/tabs/TabShellAfterFirstPage.test.tsx`
+- `docs/tasks/TASK-536.md` (sul ramo docs, non nella PR di codice)
 
 ## File toccati (parte A, approvati dal Coordinatore)
 

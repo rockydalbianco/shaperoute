@@ -158,6 +158,9 @@ https://claude.ai/artifact/XRMFiZ9BWbWnKkdJ9Udtjf. Sei regole, tutte in
    restano sotto, per non coprire la figura. **Aggiornato da TASK-469 A4c
    (ADR-0383):** nel Feed le parole sopra una foto stanno su una capsula
    di vetro dentro la foto, non più su `Scrim`; le card hanno il raggio 28.
+   **TASK-558 A1 (#2030):** il componente `ui/Scrim.tsx` non c'è più (nessuno
+   lo montava dalla 469); `scrim.png` e `tools/ui_scrim.py` restano fino alla
+   A1b, e la curva resta quella del video (`share/videoPage.ts`).
 4. **Il movimento** (`motion`): un comando toccato scende a 0,97 e
    all'85 % in 120 ms e torna in 180 (`Tap`, un Pressable animato sul
    driver nativo: al posto dell'opacità 0,6 di prima); ciò che compare

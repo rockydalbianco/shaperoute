@@ -1,8 +1,9 @@
 # TASK-558 — Pulizia dell'app: import pesanti e componenti morti
 
-**Stato**: In lavorazione · parte 0 chiusa il 2026-12-05; A2 #2028, A3
-#2029, A1 #2030, B8 #2031 armate; A1b dopo «559 C5b in main»; parte B
-chiusa per il runtime (B1–B7 non si fanno: prova B6, guadagno zero).
+**Stato**: In lavorazione · parte 0 chiusa il 2026-12-05; A1 #2030
+(`95059555`), A2 #2028 (`dd3747f4`), A3 #2029 (`9692f472`), B8 #2031
+(`78d73812`) in `main` il 2026-12-05; parte B chiusa per il runtime (B1–B7
+non si fanno); resta solo la **A1b**, dopo «559 C5b in main».
 **Fase**: 5 · **Branch**: `docs/TASK-558-part-0` (questo file, senza PR:
 va nel lotto docs del giorno); poi uno per parte
 (`chore/TASK-558-a1-ui-dead`, `chore/TASK-558-b1-write-to-muw`, …)
@@ -357,8 +358,20 @@ Quelli elencati per parte qui sopra, e nessun altro.
   righe di `tools/ci_changes.py`/`test_ci_changes.py` = **A1b**, da chiedere
   dopo «559 C5b in main»); B1–B5 e B7 ferme (file occupati, guadagno non
   provato).
-- PR aperte, «pronte» al Coordinatore: A2 #2028 (`05d30541`), A3 #2029
-  (`fc9bdb15`), A1 #2030 (`2cc362ed`), B8 #2031 (`53a80a1a`).
+- In `main` il 2026-12-05 (armate dal Coordinatore a CI verde): A1 #2030
+  merge `95059555`, A3 #2029 `9692f472`, A2 #2028 `dd3747f4`, B8 #2031
+  `78d73812`. Nessun cambiamento visibile: niente OTA obbligato, niente
+  prova sul telefono.
+- Scelte dell'agente su delega dell'utente, troppo piccole per un ADR:
+  nella A2 i controlli dei nomi delle forme di `ShapeTiles` sono stati
+  spostati su `ShapeGrid` (aperta con `shape-grid-more`) invece di
+  cancellarli; nella B8 `toScript` sta in `ui/toScript.ts` perché `map/` era
+  occupato (`map/mapPage.ts` tiene la sua copia).
+- Resta la **A1b**: `apps/mobile/assets/ui/scrim.png`, `tools/ui_scrim.py`,
+  la riga di `tools/ci_changes.py` (CROSS_READS) e quella di
+  `tools/test_ci_changes.py`; il commento di `share/videoPage.ts:107` che
+  cita `ui_scrim.py` va riscritto nella stessa PR. Si chiede la lista al
+  Coordinatore dopo «559 C5b in main».
 - Prova B6 (sola lettura, nessuna PR): la chiusura di `gym/useSignUpAside.ts`
   scenderebbe da 1 075 a ~169 moduli, ma `ProfileLayer` avvolge tutta l'app
   (`App.tsx:430`) ed è già valutato all'avvio: guadagno a runtime **zero**.

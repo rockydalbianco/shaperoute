@@ -233,3 +233,17 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   comune se quello dell'account è vuoto o rotto; corpo, zone e pesate a
   `ownedKept`. Rischio: `currentOwner.ts` decide di chi sono i dati; la
   modifica resta dentro `ownedFile`. La porta lui all'utente come domanda.
+- 2026-12-05: **F** — sì dell'utente («Sì, fallo», tramite il Coordinatore)
+  e «F VIA». PR #2068 (5556fb6e). `ownedFile` sposta con `moveSync`, oppure
+  scrive, rilegge intero e solo allora cancella il comune. Alla lettura
+  dopo:
+  - file dell'account mancante: il comune si sposta;
+  - file dell'account intero con lo stesso testo: il comune si cancella;
+  - file dell'account intero con un altro testo: il comune aspetta;
+  - file dell'account vuoto o rotto, comune intero: il comune prende il
+    suo posto, salvo che la copia dell'account (`<nome>.<id>.copy`) tenga
+    un altro testo intero, cioè l'ultimo salvataggio dell'account.
+
+  Corpo, zone e pesate passano a `ownedKept`. Test nuovo
+  `account/ownedFileMove.test.ts`, con e senza `moveSync`. Dopo F ed E2 in
+  `main` resta solo la chiusura.

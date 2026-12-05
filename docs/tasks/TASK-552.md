@@ -653,6 +653,24 @@ dal Coordinatore):
   `NSHealthShareUsageDescription`. Scartata la proposta del Coordinatore di
   tenerla spenta fino ad allora.
 
+**La frase della privacy** (it ed en approvate dall'utente il 2026-12-05,
+«Sì, approvo»): va in «Apple Salute e Health Connect», dopo la frase sul
+battito (`apps/mobile/src/about/content/*.ts`, poi
+`node site/tools/make_privacy.mjs`):
+- it: «Durante una partita al chiuso (calcio o calcetto con «Al chiuso»
+  acceso), alla fine MuW legge da Apple Salute la distanza a piedi e di
+  corsa che il telefono o l'orologio hanno registrato in quel tempo, solo
+  il totale. Resta con la partita sul nostro server come distanza stimata
+  e si vede nel suo post. Senza il permesso, la partita ha solo il tempo.»
+  Consenso: «la lettura del battito e della distanza da Apple Salute».
+- en: «During a match indoors (football or five-a-side with «Indoors» on),
+  at the end MuW reads from Apple Health the walking and running distance
+  your phone or watch recorded in that time, only its total. It stays with
+  the match on our server as its estimated distance and shows in its post.
+  Without the permission, the match has only its time.» Consent: «reading
+  your heart rate and distance from Apple Health».
+- de, es, fr: da approvare.
+
 **Per il prossimo taglio nativo**:
 - il testo `NSHealthShareUsageDescription` con la distanza;
 - su Android, il plugin di Health Connect e il permesso di lettura della

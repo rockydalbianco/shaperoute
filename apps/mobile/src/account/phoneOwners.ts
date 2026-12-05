@@ -28,6 +28,7 @@ import { forgetStravaOf } from "../strava/stravaOutbox";
 import { forgetRoutinesOf } from "../stretch/routineStore";
 import { forgetStretchOf } from "../stretchSport/stretchOutbox";
 import { forgetWatchRunsOf } from "../watch/watchRuns";
+import { PROGRESS_FILE } from "../yoga/courseProgress";
 import { forgetOwnedFile } from "./currentOwner";
 
 /**
@@ -103,9 +104,11 @@ export function forgetPhoneDataOf(owner: number): void {
     BODY_FILE,
     HEART_FILE,
     WEIGH_INS_FILE,
-    // Its ski days and ski notes (TASK-566, «Sì, per account»).
+    // Its ski days and ski notes, and its yoga courses (TASK-566, «Sì,
+    // per account»).
     SKI_DAY_FILE,
     DAY_NOTES_FILE,
+    PROGRESS_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

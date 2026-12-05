@@ -1857,6 +1857,7 @@ function MuW() {
             pieces={mapDraw.pieces}
             anchoring={mapDraw.anchoring}
             guide={mapDraw.guide}
+            history={mapDraw.history}
           />
         ) : reviewing && activity !== null ? (
           <ActivityCard

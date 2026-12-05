@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { AppState } from "react-native";
 
+import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { useFollowsDoor } from "./followsDoor";
 import {
   keepPhotoPost,
@@ -15,13 +16,24 @@ import {
  * part C2): first into the file on the phone (photoPostOutbox.ts), then to
  * the API, now or when there is a network: when somebody signs in, when the
  * app comes back to the front, after each change. One round at a time for
- * the whole app, whichever screen asked; once something reached the API
- * the screens that listen (the Feed) read it again.
+ * the whole app, whichever screen asked, and a change made during one
+ * makes it go again (TASK-569); once something reached the API the screens
+ * that listen (the Feed) read it again.
  */
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
-let sending = false;
+
+const sendRound = oneRoundAtATime(
+  async (url: string, token: string, owner: number, fetchFn?: typeof fetch) => {
+    const { sent } = await sendWaitingPhotoPosts(url, token, owner, { fetchFn });
+    if (sent) {
+      for (const listener of [...listeners]) {
+        listener();
+      }
+    }
+  },
+);
 
 /** Called after a round that reached the API; returns the way to stop. */
 export function onPhotoPostsSent(listener: Listener): () => void {
@@ -53,24 +65,11 @@ export function usePhotoPostOutbox(fetchFn?: typeof fetch): {
   });
 
   const send = useCallback(async () => {
-    const { apiUrl: url, token: key, owner: who } = latest.current;
-    if (sending || url === null || key === null || who === null) {
+    const { apiUrl: url, token: key, owner: who, fetchFn: fetching } = latest.current;
+    if (url === null || key === null || who === null) {
       return;
     }
-    sending = true;
-    let sent = false;
-    try {
-      ({ sent } = await sendWaitingPhotoPosts(url, key, who, {
-        fetchFn: latest.current.fetchFn,
-      }));
-    } finally {
-      sending = false;
-    }
-    if (sent) {
-      for (const listener of [...listeners]) {
-        listener();
-      }
-    }
+    await sendRound(url, key, who, fetching);
   }, []);
 
   // Those left from before go as soon as somebody is signed in, and when

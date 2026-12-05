@@ -1,6 +1,7 @@
 import list from "@shaperoute/shared-types/fixtures/community-recipes.json";
 import type { CommunityRecipe, CommunityRecipes } from "@shaperoute/shared-types";
 
+import { setCurrentOwner } from "../../account/currentOwner";
 import type { MemoryDisk } from "../photo/memoryDisk";
 import {
   copyOf,
@@ -23,10 +24,12 @@ jest.mock("expo-file-system", () =>
 );
 
 const disk = jest.requireMock<MemoryDisk>("expo-file-system");
-const FILE = `file:///documents/${SAVED_FILE}`;
+const doc = (name: string) => `file:///documents/${name}`;
+const FILE = doc(SAVED_FILE);
 const [RISOTTO, PORRIDGE] = (list as CommunityRecipes).recipes;
 
 afterEach(() => {
+  setCurrentOwner(null);
   forgetSavedRecipes();
   disk.files.clear();
   disk.state.failing = false;
@@ -79,6 +82,50 @@ test("saved twice a recipe has one copy, the last; «Remove from saved» takes i
   // Nothing to take away: nothing is written.
   disk.state.failing = true;
   expect(unsaveRecipe("no-such")).toBe(true);
+});
+
+test("a save cut short after the file was emptied loses no saved recipe", () => {
+  expect(saveRecipe(RISOTTO)).toBe(true);
+  // A full phone, or the app closed between the two steps of a write.
+  disk.files.set(FILE, "");
+  forgetSavedRecipes();
+  expect(isSaved(RISOTTO.id)).toBe(true);
+  // The save after it writes over nothing it has not read.
+  expect(saveRecipe(PORRIDGE)).toBe(true);
+  forgetSavedRecipes();
+  expect(isSaved(RISOTTO.id)).toBe(true);
+  expect(isSaved(PORRIDGE.id)).toBe(true);
+});
+
+test("each account has its own copies, without the app being closed", () => {
+  setCurrentOwner(11);
+  expect(saveRecipe(RISOTTO)).toBe(true);
+  setCurrentOwner(22);
+  expect(isSaved(RISOTTO.id)).toBe(false);
+  expect(saveRecipe(PORRIDGE)).toBe(true);
+  expect(disk.files.has(doc("nutrition-saved-recipes.11.json"))).toBe(true);
+  expect(disk.files.has(doc("nutrition-saved-recipes.22.json"))).toBe(true);
+  // Nobody signed in: neither's.
+  setCurrentOwner(null);
+  expect(isSaved(RISOTTO.id)).toBe(false);
+  expect(isSaved(PORRIDGE.id)).toBe(false);
+  setCurrentOwner(11);
+  expect(isSaved(RISOTTO.id)).toBe(true);
+  expect(isSaved(PORRIDGE.id)).toBe(false);
+});
+
+test("the one file of before goes to the first account that reads it", () => {
+  // Written by the app of before: one file, no copy, nobody's.
+  disk.files.set(FILE, JSON.stringify([copyOf(RISOTTO)]));
+  setCurrentOwner(11);
+  expect(isSaved(RISOTTO.id)).toBe(true);
+  expect(disk.files.has(FILE)).toBe(false);
+  expect(disk.files.has(doc("nutrition-saved-recipes.11.json"))).toBe(true);
+  // The next account finds none of them.
+  setCurrentOwner(22);
+  expect(isSaved(RISOTTO.id)).toBe(false);
+  setCurrentOwner(11);
+  expect(isSaved(RISOTTO.id)).toBe(true);
 });
 
 test("a full phone: «Save» says it did not keep", () => {

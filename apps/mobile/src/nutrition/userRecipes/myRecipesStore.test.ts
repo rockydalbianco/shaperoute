@@ -1,3 +1,4 @@
+import { setCurrentOwner } from "../../account/currentOwner";
 import type { MemoryDisk } from "../photo/memoryDisk";
 import { type MyRecipe, myRecipePhotoName, newMyRecipe } from "./myRecipes";
 import {
@@ -25,9 +26,11 @@ const disk = jest.requireMock<MemoryDisk>("expo-file-system");
 afterEach(() => {
   disk.files.clear();
   disk.state.failing = false;
+  setCurrentOwner(null);
 });
 
-const FILE = `file:///documents/${MY_RECIPES_FILE}`;
+const doc = (name: string) => `file:///documents/${name}`;
+const FILE = doc(MY_RECIPES_FILE);
 
 function recipe(id: string, name: string): MyRecipe {
   return { ...newMyRecipe(id, "it"), name };
@@ -88,6 +91,65 @@ test("a full phone says it did not keep the recipes", () => {
   expect(saveMyRecipes(withMyRecipe(NO_MY_RECIPES, recipe("mine-1", "Pasta")))).toBe(
     false,
   );
+});
+
+test("a save cut short after the file was emptied loses no recipe", () => {
+  const mine = withMyRecipe(NO_MY_RECIPES, recipe("mine-1", "Pasta"));
+  expect(saveMyRecipes(mine)).toBe(true);
+  // A full phone, or the app closed between the two steps of a write.
+  disk.files.set(FILE, "");
+  expect(loadMyRecipes()).toEqual(mine);
+  // The save after it writes over nothing it has not read.
+  const more = withMyRecipe(loadMyRecipes(), recipe("mine-2", "Torta"));
+  expect(saveMyRecipes(more)).toBe(true);
+  expect(loadMyRecipes().recipes.map((one) => one.name)).toEqual(["Pasta", "Torta"]);
+});
+
+test("each account has its own recipes, and its own numbers", () => {
+  setCurrentOwner(11);
+  const first = withMyRecipe(NO_MY_RECIPES, recipe("mine-1", "Pasta"));
+  expect(saveMyRecipes(first)).toBe(true);
+  setCurrentOwner(22);
+  expect(loadMyRecipes()).toEqual(NO_MY_RECIPES);
+  expect(saveMyRecipes(withMyRecipe(NO_MY_RECIPES, recipe("mine-1", "Torta")))).toBe(
+    true,
+  );
+  setCurrentOwner(11);
+  expect(loadMyRecipes()).toEqual(first);
+  expect(disk.files.has(doc("nutrition-my-recipes.11.json"))).toBe(true);
+  expect(disk.files.has(doc("nutrition-my-recipes.22.json"))).toBe(true);
+  // Nobody signed in: neither's.
+  setCurrentOwner(null);
+  expect(loadMyRecipes()).toEqual(NO_MY_RECIPES);
+});
+
+test("the one file of before goes to the first account that reads it", () => {
+  const mine = withMyRecipe(
+    withMyRecipe(NO_MY_RECIPES, recipe("mine-1", "Pasta")),
+    recipe("mine-2", "Torta"),
+  );
+  // Written by the app of before: one file, no copy, nobody's.
+  disk.files.set(FILE, JSON.stringify(mine));
+  setCurrentOwner(11);
+  expect(loadMyRecipes()).toEqual(mine);
+  expect(disk.files.has(FILE)).toBe(false);
+  expect(disk.files.has(doc("nutrition-my-recipes.11.json"))).toBe(true);
+  // The next account finds none of them, and nobody signed in neither.
+  setCurrentOwner(22);
+  expect(loadMyRecipes()).toEqual(NO_MY_RECIPES);
+  setCurrentOwner(null);
+  expect(loadMyRecipes()).toEqual(NO_MY_RECIPES);
+  setCurrentOwner(11);
+  expect(loadMyRecipes()).toEqual(mine);
+});
+
+test("recipes written with nobody signed in go to the first who signs in", () => {
+  const mine = withMyRecipe(NO_MY_RECIPES, recipe("mine-1", "Pasta"));
+  expect(saveMyRecipes(mine)).toBe(true);
+  setCurrentOwner(11);
+  expect(loadMyRecipes()).toEqual(mine);
+  setCurrentOwner(null);
+  expect(loadMyRecipes()).toEqual(NO_MY_RECIPES);
 });
 
 test("a photo is kept on the phone, shown from there and removed", () => {

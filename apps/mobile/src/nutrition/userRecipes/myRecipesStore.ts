@@ -1,5 +1,6 @@
 import { File, Paths } from "expo-file-system";
 
+import { ownedKept } from "../../storage/ownedKept";
 import {
   type MyRecipe,
   myRecipeFrom,
@@ -16,6 +17,12 @@ import {
  *
  * A file of its own, not the one of the recipes of MuW the user changed
  * (ownRecipes.ts), which keeps only ids of MuW's catalogue.
+ *
+ * Each account has its own file (part C1b, as ADR-0446 does for the body,
+ * the ski days and the yoga courses): the recipes exist nowhere else, and
+ * another account signing in on this phone must not find them as its own.
+ * The one file of before goes to the first account that reads it; with
+ * nobody signed in the recipes are the phone's, until somebody signs in.
  */
 
 export const MY_RECIPES_FILE = "nutrition-my-recipes.json";
@@ -76,29 +83,20 @@ export function withoutMyRecipe(mine: MyRecipes, id: string): MyRecipes {
     : mine;
 }
 
+/** Written through a copy beside it (TASK-566): a write cut short, which
+ * leaves the file empty, loses no recipe; the copy is read then. */
+const recipesFile = ownedKept(MY_RECIPES_FILE);
+
+/** The recipes of the account signed in, or the phone's with nobody. */
 export function loadMyRecipes(): MyRecipes {
-  try {
-    const file = new File(Paths.document, MY_RECIPES_FILE);
-    return file.exists
-      ? myRecipesFrom(JSON.parse(file.textSync()) as unknown)
-      : NO_MY_RECIPES;
-  } catch {
-    return NO_MY_RECIPES;
-  }
+  return myRecipesFrom(recipesFile.load());
 }
 
 /** Keeps `mine`. Whether the phone kept it: a full phone refuses, and what
  * is on the screen then holds only while the app is open. The counter is
  * kept even with no recipe left. */
 export function saveMyRecipes(mine: MyRecipes): boolean {
-  try {
-    const file = new File(Paths.document, MY_RECIPES_FILE);
-    file.create({ overwrite: true });
-    file.write(JSON.stringify(myRecipesFrom(mine)));
-    return true;
-  } catch {
-    return false;
-  }
+  return recipesFile.save(myRecipesFrom(mine));
 }
 
 /** Keeps the JPEG `base64` as the recipe's photo `name`. What is kept is

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { onOwnerChange } from "../../account/currentOwner";
 import type { Language } from "../../i18n/languages";
 import {
   MY_RECIPE,
@@ -23,7 +24,9 @@ import {
  * from the phone once and written back at every change (myRecipesStore.ts),
  * as «Nutrition» does (useNutrition.ts). One copy for the whole app.
  *
- * Nothing here leaves the phone, and nothing here needs an account.
+ * Nothing here leaves the phone, and nothing here needs an account: with
+ * nobody signed in the recipes are the phone's. Each account has its own
+ * (part C1b), so what was read is of the account signed in then.
  */
 
 let state: MyRecipes | null = null;
@@ -40,6 +43,15 @@ function change(next: MyRecipes): void {
     listener();
   }
 }
+
+// Another account signed in, or none (part C1b): its own recipes, read
+// again at the next look.
+onOwnerChange(() => {
+  state = null;
+  for (const listener of listeners) {
+    listener();
+  }
+});
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);

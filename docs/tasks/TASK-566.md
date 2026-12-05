@@ -90,7 +90,7 @@ Per i file dell'account: `keptValue(() => ownedFile(N), () => ownedFile(N + COPY
 per il telefono. Lo stesso vale per `ski/skiDayStore.ts` (trovato rileggendo:
 i giorni `pending` di A partono col token di B, come le condivisioni di
 `dayNotesStore`). Renderli per account cambia cosa vede chi cambia account:
-**lo decide l'utente** (domanda fatta il 2026-12-05, risposta nel registro).
+**lo decide l'utente**: il 2026-12-05 ha risposto «Sì, per account».
 Proposta pronta: come il corpo e le pesate (ADR-0406), ogni account i suoi;
 il file di oggi va al primo account che entra (`ownedFile` lo sposta da sé).
 
@@ -176,3 +176,12 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   con `keptValue` su `ownedFile`; test della scrittura interrotta, della
   copia che non si scrive, del file di oggi senza copia e delle copie
   dimenticate. PR #2037.
+- 2026-12-05: **scelta dell'utente** sul per account: «Sì, per account».
+  Progressi dei corsi yoga (`yoga/courseProgress.ts`), voti e après-ski
+  (`ski/dayNotesStore.ts`) e giornata di sci con i giorni in attesa
+  (`ski/skiDayStore.ts`) diventano di ogni account, come corpo e pesate
+  (ADR-0406): il file comune di oggi va al primo account che entra
+  (`ownedFile`), un account tolto se li porta via con le copie (regola della
+  copia da dimenticare, `phoneOwners.ts`). Come chiesto dal Coordinatore, il
+  cambio per account va in PR separate dalla scrittura sicura di C ed E
+  (C2 sci, E2 yoga), dopo di loro.

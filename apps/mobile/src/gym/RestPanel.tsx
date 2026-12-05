@@ -1,5 +1,12 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
@@ -14,6 +21,42 @@ import {
   restClock,
   restLeftMs,
 } from "./restTimer";
+
+/** The seconds left that a screen reader says aloud (TASK-541). */
+export const REST_SAID_AT_S: readonly number[] = [30, 10];
+
+/**
+ * What a screen reader hears of a rest (TASK-541, as the stretching does):
+ * the seconds left at each of REST_SAID_AT_S the clock goes past, and
+ * «Rest over — next set» when the panel goes because the rest ran out (not
+ * after a «Skip» or a set, which leave time on the clock).
+ */
+function useRestSaid(rest: Rest, left: number) {
+  const secondsLeft = Math.ceil(left / 1000);
+  const before = useRef(secondsLeft);
+  useEffect(() => {
+    const from = before.current;
+    before.current = secondsLeft;
+    const passed = REST_SAID_AT_S.find((at) => from > at && secondsLeft <= at);
+    if (passed !== undefined && secondsLeft > 0) {
+      AccessibilityInfo.announceForAccessibility(
+        t("{seconds} seconds left", { seconds: passed }),
+      );
+    }
+  }, [secondsLeft]);
+  const endsMs = useRef(rest.endsMs);
+  useEffect(() => {
+    endsMs.current = rest.endsMs;
+  }, [rest.endsMs]);
+  useEffect(
+    () => () => {
+      if (Date.now() >= endsMs.current) {
+        AccessibilityInfo.announceForAccessibility(t("Rest over — next set"));
+      }
+    },
+    [],
+  );
+}
 
 /**
  * The rest between two sets (TASK-385 part B, the user's «Sì, così»): what
@@ -43,6 +86,7 @@ export function RestPanel({
   const chipRaise = glassRaise(useGlassMode());
   const left = restLeftMs(rest, nowMs);
   const customS = custom === null ? null : readDuration(custom, "timed");
+  useRestSaid(rest, left);
   return (
     <View style={styles.panel} testID="rest-panel">
       <Text style={styles.title} accessibilityRole="header">
@@ -56,6 +100,9 @@ export function RestPanel({
           style={gymStyles.button}
           onPress={() => onShift(-REST_STEP_S)}
           accessibilityRole="button"
+          accessibilityLabel={t("{seconds} seconds less rest", {
+            seconds: REST_STEP_S,
+          })}
           testID="rest-less"
         >
           <Text style={gymStyles.buttonText}>{`−${REST_STEP_S} s`}</Text>
@@ -64,6 +111,9 @@ export function RestPanel({
           style={gymStyles.button}
           onPress={() => onShift(REST_STEP_S)}
           accessibilityRole="button"
+          accessibilityLabel={t("{seconds} seconds more rest", {
+            seconds: REST_STEP_S,
+          })}
           testID="rest-more"
         >
           <Text style={gymStyles.buttonText}>{`+${REST_STEP_S} s`}</Text>

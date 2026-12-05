@@ -1310,6 +1310,11 @@ export const FR: Table = {
   Custom: "Personnalisé",
   "Next: {exercise} · set {n}": "Ensuite : {exercise} · série {n}",
   "Rest over — next set": "Récup terminée : série suivante",
+  // TASK-541 part A: what a screen reader says, never shown
+  "{seconds} seconds less rest": "{seconds} secondes de récup en moins",
+  "{seconds} seconds more rest": "{seconds} secondes de récup en plus",
+  "Start time": "Heure de départ",
+  // end of TASK-541 part A
   "Show exercises": "Afficher les exercices",
   "Still training?": "Tu t'entraînes encore ?",
   "Yes, keep going": "Oui, je continue",

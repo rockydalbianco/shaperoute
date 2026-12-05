@@ -125,6 +125,10 @@ def test_the_outings_need_an_account_a_sport_without_draw_and_sensible_days(
     assert status(**{**SEASON, "from": "2027-06-30", "to": "2026-07-01"}) == 422
     assert status(**{**SEASON, "from": "2026-01-01", "to": "2027-12-31"}) == 422
     assert status() == 422
+    # The last day Python counts has no day after it: 422, not a 500
+    # (TASK-573 part C1); the day before it is a season like any other.
+    assert status(**{**SEASON, "from": "9999-12-31", "to": "9999-12-31"}) == 422
+    assert status(**{**SEASON, "from": "9999-12-30", "to": "9999-12-30"}) == 200
     assert MAX_OUTING_DAYS == 400
 
 

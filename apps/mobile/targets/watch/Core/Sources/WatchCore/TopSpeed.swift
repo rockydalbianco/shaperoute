@@ -98,3 +98,36 @@ public struct TopSpeedScan: Equatable, Sendable {
         }
     }
 }
+
+/// The water numbers of a workout while it is recorded (TASK-533 part F):
+/// each fix the TrackLog keeps goes on as a step to the top speed and, for a
+/// surf session, to the waves. The phone counts them again from the track
+/// when it arrives; the two read the same steps, but the phone's recorder
+/// leaves out a few more fixes, so the wrist's is the count so far. Pure.
+public struct WaterLive: Equatable, Sendable {
+    public private(set) var top = TopSpeedScan()
+    public private(set) var surf = SurfScan()
+    private var last: TrackFixPoint?
+    private var resumed = false
+
+    public init() {}
+
+    /// The workout went on after a pause: the next fix starts a new stretch.
+    public mutating func resume() {
+        resumed = true
+    }
+
+    /// A fix the TrackLog kept, with the workout's pauses so far.
+    public mutating func add(_ fix: TrackFixPoint, pauses: [TrackPause]) {
+        defer {
+            last = fix
+            resumed = false
+        }
+        guard let last else {
+            return
+        }
+        let step = WaterStep.between(last, fix, gap: resumed, pauses: pauses)
+        top.add(step)
+        surf.add(step)
+    }
+}

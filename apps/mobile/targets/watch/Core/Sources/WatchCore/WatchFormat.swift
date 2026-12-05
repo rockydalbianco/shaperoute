@@ -58,6 +58,27 @@ public enum WatchFormat {
         }
     }
 
+    /// The international nautical mile, in metres (src/water/waterUnits.ts).
+    public static let metresPerNM = 1852.0
+
+    /// "7.30 NM": a boat's distance (TASK-533 part F), two decimals as a
+    /// run's kilometres.
+    public static func nauticalMiles(metres: Double) -> String {
+        "\(fixed2(max(0, metres) / metresPerNM)) NM"
+    }
+
+    /// "15.6 kn", "21.6 km/h", "13.4 mph": a speed on the water as the app
+    /// writes it (waterUnits.ts `knotsLabel`, waterNumbers.ts), one decimal.
+    public static func speed(mps: Double, speed: WatchSpeed, units: WatchUnits = .km) -> String {
+        let value = max(0, mps)
+        switch speed {
+        case .knots:
+            return "\(fixed1(value * 3600 / metresPerNM)) kn"
+        case .units:
+            return "\(fixed1(value * 3.6 * 1000 / units.metres)) \(units == .mi ? "mph" : "km/h")"
+        }
+    }
+
     /// "5:42": minutes and seconds, rounded as JavaScript's Math.round.
     public static func paceClock(_ seconds: Double) -> String {
         let whole = Int64((seconds + 0.5).rounded(.down))
@@ -71,6 +92,15 @@ public enum WatchFormat {
     /// `value` with two decimals as JavaScript's toFixed(2) writes it. The
     /// two differ only on an exact half (0.125): toFixed takes the larger,
     /// "%.2f" the even one. Such a value times 8 is an odd whole number.
+    /// `value` with one decimal as JavaScript's toFixed(1): an exact half
+    /// (0.25) times 4 is an odd whole number.
+    static func fixed1(_ value: Double) -> String {
+        let quarters = value * 4
+        let half = quarters.rounded(.down) == quarters
+            && quarters.truncatingRemainder(dividingBy: 2) == 1
+        return String(format: "%.1f", half ? value + 0.001 : value)
+    }
+
     private static func fixed2(_ value: Double) -> String {
         let eighths = value * 8
         let half = eighths.rounded(.down) == eighths

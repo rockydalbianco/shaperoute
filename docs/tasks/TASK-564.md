@@ -1,12 +1,16 @@
 # TASK-564 — Le ricette degli utenti: scriverle, pubblicarle nel Feed, mandarle agli amici
 
 **Stato**: Parte 0 chiusa il 2026-12-05 (sette scelte dell'utente, nessun
-codice) · lista dei file al Coordinatore, il codice aspetta il suo via
+codice) · lista dei file approvata dal Coordinatore (fork 4) lo stesso
+giorno, con le note sotto; il codice parte in una sessione nuova, sulla
+parola dell'utente
 **Fase**: 5 · **Filone**: Allenamento/Alimentazione
 **Branch**: parte 0 `docs/TASK-564-part-0` (senza PR: la raccoglie il
 Coordinatore nel lotto docs); poi una PR per parte, da `origin/main`
-**ADR**: una voce nuova, numero dal Coordinatore con la lista dei file ·
-**Migrazione**: una, numero dal Coordinatore
+**ADR**: ADR-0442 (dal Coordinatore, fork 4, 2026-12-05) ·
+**Migrazione**: `0106_recipe_posts.sql` (dal Coordinatore; se prima del
+merge ne entra un'altra in `main` si rinumera: vale il primo numero
+libero in `main` quando la PR entra)
 **Numero**: dato dal Coordinatore (fork 4) il 2026-12-05
 **Dipende da**: TASK-489 parte L (le ricette di MuW, ADR-0397 precisazione
 7, che la chiamava «L2»), TASK-563 (cinque gruppi, `RecipesView.tsx`),
@@ -165,7 +169,7 @@ TASK-489; l'utente ha visto l'italiano.
 - La voce «Ricetta» del «+» del Feed e la scheda del post (parte C2).
 - La frase della privacy e quella dei termini (parte B0, sotto).
 
-## Decisioni tecniche (proposta; diventano l'ADR col numero del Coordinatore)
+## Decisioni tecniche (proposta; diventano ADR-0442)
 
 Decise dall'agente su delega dell'utente, da confermare da chi scrive il
 codice leggendo i file.
@@ -212,14 +216,28 @@ codice leggendo i file.
 
 ## Le parti e i «File toccati»
 
-`m/` = `apps/mobile/src/`, `api/` = `services/api/`. Le liste sono la
-proposta della parte 0: quella vera va al Coordinatore prima di ogni
-parte. I file segnati **nuovo** non hanno padroni.
+`m/` = `apps/mobile/src/`, `api/` = `services/api/`. I file segnati
+**nuovo** non hanno padroni. La lista per parti è **approvata dal
+Coordinatore (fork 4) il 2026-12-05**, con queste note:
+
+- **A** può partire subito: `reads.py`, `drawings.py`, `photo_posts.py`,
+  `app.py` e `shared-types/src/index.ts` non sono in nessuna PR aperta
+  oggi. TASK-565 e TASK-569 potranno chiedere `drawings.py` e
+  `photo_posts.py`: prima questa.
+- **B** in parallelo ad A: la cartella nuova è libera.
+  `nutrition/AddFoodSheet.tsx` **no** senza chiederlo al Coordinatore
+  (può servire a TASK-541 B).
+- **B0**: il turno sui file di privacy va chiesto; il testo all'utente.
+- **C1** dopo «563 in `main`» (`RecipesView.tsx`).
+- **C2**: `social/DrawingCard.tsx` è nella #2019 aperta (TASK-466 EC):
+  dopo di lei. `feed/FeedPost.tsx` è libero.
+- **D** dopo TASK-562 B2, col turno su `messages/`.
+- **E** è del Coordinatore, col sì dell'utente.
+- **i18n**: la regola del blocco («TASK-564»), niente in coda.
 
 ### A — Server: il post di ricetta e l'elenco
 
-- `api/migrations/NNNN_recipe_posts.sql` (**nuovo**, numero dal
-  Coordinatore): `drawings.recipe jsonb` + CHECK `NOT VALID`, l'indice
+- `api/migrations/0106_recipe_posts.sql` (**nuovo**): `drawings.recipe jsonb` + CHECK `NOT VALID`, l'indice
   parziale, la data delle regole accettate
 - `api/shaperoute_api/recipe_posts.py` (**nuovo**): `GET/PUT/DELETE
   /me/recipe-posts/{key}`, `PUT/DELETE /me/recipe-posts/{key}/photos/{n}`

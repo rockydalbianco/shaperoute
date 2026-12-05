@@ -1,7 +1,7 @@
 # TASK-553 — Motore più veloce, stessi percorsi
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-05 (via del Coordinatore);
-M-a = PR #1986, aspetta l'unione dell'utente; poi M-b, poi M-c
+M-a unita (PR #1986, merge `5bd9c5b3`, 2026-12-05); prossima M-b, poi M-c
 **Fase**: 5 · **Gruppo**: 1 della scansione «migliorie 12-04» (approvata
 dall'utente il 2026-12-04, «Sì, tutti e 7»; numero dal Coordinatore, fork 4)
 **Branch**: parte 0 `docs/TASK-553-part-0` (senza PR, la raccoglie il
@@ -111,7 +111,7 @@ confronto punto per punto fuori dal repository su 3–4 zone vere della cache
 locale (`data/cache/` della copia principale: Milano, Barcellona, Bologna,
 Levico), script e risultati in `out/TASK-553/`.
 
-**Stato M-a (2026-12-05)**: PR #1986, ramo `feat/TASK-553-a-same-routes`.
+**Stato M-a (2026-12-05)**: unita, PR #1986 (merge `5bd9c5b3`, CI verde).
 Prova `21d14546fe6c`: 9 hash su 9 uguali a `a50f813f6892` (main); righe
 `SAME_ROUTES_AS` engine `21d14546fe6c`, nuoto `ae9c68f0fa65`, pagaia
 `8a4ff90956e1`. Zone vere: 32 piani su 32 identici, 41,4 → 32,8 s

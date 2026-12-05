@@ -4804,5 +4804,8 @@ export const DE: Table = {
   "{count} booked": "Gebucht: {count}",
   // TASK-548 part D: «Classes» signed out
   "Log in to book a live class.": "Melde dich an, um eine Live-Stunde zu buchen.",
+  // TASK-548 part D3: the teachers' line on «Classes»
+  "Are you a yoga teacher? Write to us to hold your classes in MuW.":
+    "Du unterrichtest Yoga? Schreib uns, um deine Stunden in MuW zu geben.",
   "Delete class": "Stunde löschen",
 };

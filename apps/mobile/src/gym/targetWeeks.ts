@@ -326,11 +326,3 @@ export function targetDayInWeek(
   }
   return session;
 }
-
-/** The sport of a day out, or "run" for a run day. */
-export function sportOfDay(session: GymPlanSession): TargetSport | null {
-  if (session.run !== undefined) {
-    return "run";
-  }
-  return session.outing?.sport ?? null;
-}

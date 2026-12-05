@@ -713,6 +713,11 @@ ha letto 9216f809. Tutti e quattro i difetti sono confermati su main
       chiedere;
     - un limite per account (`RateLimiter` di `access.py`), poi 429.
 
+**Esito della B7** (2026-12-05): PR #2106, unita a 803abfff, va
+nell'OTA 38. La partita ricorda i punti alzati da sola (`raisedUs`) e il
+tempo chiuso dalla fine (`closedAtEnd`, riaperto da `resumeMatch`). «Oggi»
+chiede `lastYearOf`. Una partita salvata prima si carica come prima.
+
 **Dove vanno** (deciso dall'agente su delega dell'utente):
 - **B7, app**: (a), (b) e (c), prima della B6b, perché (a) e (b) rovinano
   dati salvati.

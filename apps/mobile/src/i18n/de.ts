@@ -838,6 +838,7 @@ export const DE: Table = {
   "Kilometre {km}: {speed} km/h": "Kilometer {km}: {speed} km/h",
   Mi: "Mi",
   miles: "Meilen",
+  kilometres: "Kilometer",
   "Your first mile will show here.": "Deine erste Meile erscheint hier.",
   "Mile {mile}: {pace}": "Meile {mile}: {pace}",
   "Mile {mile}: {speed} mph": "Meile {mile}: {speed} mph",
@@ -1336,6 +1337,8 @@ export const DE: Table = {
   // src/gym/Leaderboard.tsx (TASK-385 F)
   "Gym leaderboard · {month}": "Fitness-Rangliste · {month}",
   "Pick an exercise from the grid": "Wähle eine Übung aus dem Raster",
+  "Find an exercise or start from a plan":
+    "Finde eine Übung oder starte mit einem Plan",
   "Log each set: the rest starts by itself":
     "Trag jeden Satz ein: die Satzpause startet von selbst",
   "«Save»: calories, milestones and leaderboard":
@@ -1364,11 +1367,11 @@ export const DE: Table = {
   // src/gym/GymPlanWizard.tsx, GymPlans.tsx, SessionEditor.tsx, proposal.ts (the guided plans, 2026-11-10)
   "Week {n} of {total}": "Woche {n} von {total}",
   "More load each week": "Jede Woche mehr Gewicht",
-  "+{kg} kg, the last week lighter to recover":
-    "+{kg} kg, die letzte Woche leichter zur Erholung",
+  "{weight}, the last week lighter to recover":
+    "{weight}, die letzte Woche leichter zur Erholung",
   "More reps each week": "Jede Woche mehr Wiederholungen",
-  "10, 11, 12, then more kg and back to 10":
-    "10, 11, 12, dann mehr kg und zurück auf 10",
+  "10, 11, 12, then more weight and back to 10":
+    "10, 11, 12, dann mehr Gewicht und zurück auf 10",
   "Weeks A / B in turn": "Wochen A / B im Wechsel",
   "Other exercises every other week": "Andere Übungen jede zweite Woche",
   "Always the same": "Immer gleich",
@@ -1401,7 +1404,8 @@ export const DE: Table = {
     "Fertig zum Loslegen. Tippe auf eine Übung, um sie zu ändern.",
   "Workout name": "Name des Trainings",
   "About {n} minutes": "Etwa {n} Minuten",
-  "Write the kg at the first workout": "Die kg trägst du beim ersten Training ein",
+  "Write the weight at the first workout":
+    "Das Gewicht trägst du beim ersten Training ein",
   "The same week, again and again.": "Dieselbe Woche, immer wieder.",
   "Two weeks in turn, again and again.": "Zwei Wochen im Wechsel, immer wieder.",
   "A cycle of {n} weeks, then again with the new weights.":
@@ -1415,7 +1419,7 @@ export const DE: Table = {
   "Back to the automatic week": "Zurück zur automatischen Woche",
   "Monday {day}": "Montag, {day}.",
   "Today, {day}": "Heute, {day}",
-  "+{kg} kg a week · the last one lighter": "+{kg} kg pro Woche · die letzte leichter",
+  "{weight} a week · the last one lighter": "{weight} pro Woche · die letzte leichter",
   "A rep more each week": "Jede Woche eine Wiederholung mehr",
   "All set": "Alles bereit",
   "It starts": "Beginn",
@@ -1485,7 +1489,8 @@ export const DE: Table = {
   Table: "Tabelle",
   "No exercises yet.": "Noch keine Übungen.",
   "Change week {n}": "Woche {n} ändern",
-  "kg · touch a week to change it": "kg · tippe auf eine Woche, um sie zu ändern",
+  "{unit} · touch a week to change it":
+    "{unit} · tippe auf eine Woche, um sie zu ändern",
   // src/gym/NextWorkout.tsx, GymPlans.tsx (TASK-506 part C: the next workout in «My plans»; approved by the user on 2026-11-23)
   Tomorrow: "Morgen",
   "+ 1 more": "+ 1 weitere",
@@ -1555,9 +1560,9 @@ export const DE: Table = {
   "Look for at least {m} m of climb": "Suche mindestens {m} Höhenmeter",
   "Record freely and see how much climb is left.":
     "Zeichne frei auf und sieh, wie viele Höhenmeter fehlen.",
-  "Draw draws the hike with its km ({km}); the climb depends on where you start. Or record freely and see how much climb is left.":
-    "Draw zeichnet die Wanderung mit ihren km ({km}); die Höhenmeter hängen vom Start ab. Oder zeichne frei auf und sieh, wie viele fehlen.",
-  "Draw the hike · {km}": "Wanderung zeichnen · {km}",
+  "Draw draws the hike with its distance ({distance}); the climb depends on where you start. Or record freely and see how much climb is left.":
+    "Draw zeichnet die Wanderung mit ihrer Distanz ({distance}); die Höhenmeter hängen vom Start ab. Oder zeichne frei auf und sieh, wie viele fehlen.",
+  "Draw the hike · {distance}": "Wanderung zeichnen · {distance}",
   "Record freely · {amount}": "Frei aufzeichnen · {amount}",
   "Draw draws {max} at most": "Draw zeichnet höchstens {max}",
   "Record freely and see how much is left to {amount}, or draw {max} of shape and do the rest freely.":
@@ -3742,6 +3747,8 @@ export const DE: Table = {
   "Height above ground": "Höhe über Grund",
   "Heading up": "Kurs oben",
   "North up": "Norden oben",
+  "Show the map in 2D": "Karte in 2D zeigen",
+  "Show the map in 3D": "Karte in 3D zeigen",
   // The plan that adapts (TASK-488): gym/AdaptQuestion.tsx, gym/GymPlans.tsx.
   "Easy@@feel": "Leicht",
   "Right@@feel": "Passend",
@@ -4746,4 +4753,8 @@ export const DE: Table = {
   "Normal@@magnet": "Normal",
   "Roads@@magnet": "Straßen",
   // end of TASK-347 part E1
+  // TASK-347 part E2: a corner of a tapped line moved with «Move»
+  "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
+    "Ziehe die Figur oder die Karte. Halte eine Linie oder eine Ecke still und ziehe dann. Zwei Finger ändern die Größe und drehen sie.",
+  // end of TASK-347 part E2
 };

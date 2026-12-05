@@ -828,6 +828,7 @@ export const IT: Table = {
   "Kilometre {km}: {speed} km/h": "Chilometro {km}: {speed} km/h",
   Mi: "Mi",
   miles: "miglia",
+  kilometres: "chilometri",
   "Your first mile will show here.": "Il tuo primo miglio apparirà qui.",
   "Mile {mile}: {pace}": "Miglio {mile}: {pace}",
   "Mile {mile}: {speed} mph": "Miglio {mile}: {speed} mph",
@@ -1323,6 +1324,7 @@ export const IT: Table = {
   // src/gym/Leaderboard.tsx (TASK-385 F)
   "Gym leaderboard · {month}": "Classifica palestra · {month}",
   "Pick an exercise from the grid": "Scegli un esercizio dalla griglia",
+  "Find an exercise or start from a plan": "Trova un esercizio o parti da un piano",
   "Log each set: the rest starts by itself":
     "Segna ogni serie: il recupero parte da solo",
   "«Save»: calories, milestones and leaderboard":
@@ -1351,10 +1353,11 @@ export const IT: Table = {
   // src/gym/GymPlanWizard.tsx, GymPlans.tsx, SessionEditor.tsx, proposal.ts (the guided plans, 2026-11-10)
   "Week {n} of {total}": "Settimana {n} di {total}",
   "More load each week": "Più peso ogni settimana",
-  "+{kg} kg, the last week lighter to recover":
-    "+{kg} kg, l'ultima settimana più leggera per recuperare",
+  "{weight}, the last week lighter to recover":
+    "{weight}, l'ultima settimana più leggera per recuperare",
   "More reps each week": "Più ripetizioni ogni settimana",
-  "10, 11, 12, then more kg and back to 10": "10, 11, 12, poi più kg e si torna a 10",
+  "10, 11, 12, then more weight and back to 10":
+    "10, 11, 12, poi più peso e si torna a 10",
   "Weeks A / B in turn": "Settimane alternate A / B",
   "Other exercises every other week": "Esercizi diversi una settimana sì e una no",
   "Always the same": "Sempre uguale",
@@ -1387,7 +1390,7 @@ export const IT: Table = {
     "Pronto da usare. Tocca un esercizio per cambiarlo.",
   "Workout name": "Nome dell'allenamento",
   "About {n} minutes": "Circa {n} minuti",
-  "Write the kg at the first workout": "I kg li scrivi al primo allenamento",
+  "Write the weight at the first workout": "Il peso lo scrivi al primo allenamento",
   "The same week, again and again.": "La stessa settimana, sempre uguale.",
   "Two weeks in turn, again and again.": "Due settimane alternate, sempre così.",
   "A cycle of {n} weeks, then again with the new weights.":
@@ -1401,8 +1404,8 @@ export const IT: Table = {
   "Back to the automatic week": "Torna alla settimana automatica",
   "Monday {day}": "Lunedì {day}",
   "Today, {day}": "Oggi, {day}",
-  "+{kg} kg a week · the last one lighter":
-    "+{kg} kg a settimana · l'ultima più leggera",
+  "{weight} a week · the last one lighter":
+    "{weight} a settimana · l'ultima più leggera",
   "A rep more each week": "Una ripetizione in più a settimana",
   "All set": "Tutto pronto",
   "It starts": "Si comincia",
@@ -1471,7 +1474,7 @@ export const IT: Table = {
   Table: "Tabella",
   "No exercises yet.": "Ancora nessun esercizio.",
   "Change week {n}": "Cambia la settimana {n}",
-  "kg · touch a week to change it": "kg · tocca una settimana per cambiarla",
+  "{unit} · touch a week to change it": "{unit} · tocca una settimana per cambiarla",
   // src/gym/NextWorkout.tsx, GymPlans.tsx (TASK-506 part C: the next workout in «My plans»; approved by the user on 2026-11-23)
   Tomorrow: "Domani",
   "+ 1 more": "+ 1 altro",
@@ -1541,9 +1544,9 @@ export const IT: Table = {
   "Look for at least {m} m of climb": "Cerca almeno {m} m di salita",
   "Record freely and see how much climb is left.":
     "Registra libero e vedi quanta salita manca.",
-  "Draw draws the hike with its km ({km}); the climb depends on where you start. Or record freely and see how much climb is left.":
-    "Draw disegna l'hike coi km già scritti ({km}); la salita dipende da dove parti. Oppure registra libero e vedi quanta salita manca.",
-  "Draw the hike · {km}": "Disegna l'hike · {km}",
+  "Draw draws the hike with its distance ({distance}); the climb depends on where you start. Or record freely and see how much climb is left.":
+    "Draw disegna l'hike con la distanza già scritta ({distance}); la salita dipende da dove parti. Oppure registra libero e vedi quanta salita manca.",
+  "Draw the hike · {distance}": "Disegna l'hike · {distance}",
   "Record freely · {amount}": "Registra libero · {amount}",
   "Draw draws {max} at most": "Draw disegna al massimo {max}",
   "Record freely and see how much is left to {amount}, or draw {max} of shape and do the rest freely.":
@@ -2174,7 +2177,7 @@ export const IT: Table = {
   "A little of everything": "Un po' di tutto",
   Gentle: "Dolce",
   Intense: "Intenso",
-  "See the {count} exercises": "Vedi i {count} esercizi",
+  "See the {count} exercises": "Vedi tutti gli esercizi ({count})",
   Moments: "Momenti",
   Sports: "Sport",
   Intimacy: "Intimità",
@@ -3708,6 +3711,8 @@ export const IT: Table = {
   "Height above ground": "Quota sul terreno",
   "Heading up": "Rotta in alto",
   "North up": "Nord in alto",
+  "Show the map in 2D": "Mostra la mappa in 2D",
+  "Show the map in 3D": "Mostra la mappa in 3D",
   // The plan that adapts (TASK-488): gym/AdaptQuestion.tsx, gym/GymPlans.tsx.
   "Easy@@feel": "Facile",
   "Right@@feel": "Giusto",
@@ -3900,7 +3905,7 @@ export const IT: Table = {
     "I valori reali cambiano con il prodotto, la ricetta e la persona. MuW non fornisce diete né consigli medici.",
   // src/nutrition (TASK-489 part C1)
   "Today the energy at rest is counted up to now.":
-    "Oggi l'energia a riposo è contata fino a adesso.",
+    "Oggi l'energia a riposo è contata finora.",
   Surplus: "Surplus",
   Deficit: "Deficit",
   "At rest": "A riposo",
@@ -4711,4 +4716,8 @@ export const IT: Table = {
   "Normal@@magnet": "Normale",
   "Roads@@magnet": "Strade",
   // end of TASK-347 part E1
+  // TASK-347 part E2: a corner of a tapped line moved with «Move»
+  "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
+    "Trascina la figura o la mappa. Tieni fermo il dito su una linea o su un angolo, poi trascina. Con due dita la ridimensioni e la ruoti.",
+  // end of TASK-347 part E2
 };

@@ -832,6 +832,7 @@ export const ES: Table = {
   "Kilometre {km}: {speed} km/h": "Kilómetro {km}: {speed} km/h",
   Mi: "Mi",
   miles: "millas",
+  kilometres: "kilómetros",
   "Your first mile will show here.": "Tu primera milla aparecerá aquí.",
   "Mile {mile}: {pace}": "Milla {mile}: {pace}",
   "Mile {mile}: {speed} mph": "Milla {mile}: {speed} mph",
@@ -1327,6 +1328,7 @@ export const ES: Table = {
   // src/gym/Leaderboard.tsx (TASK-385 F)
   "Gym leaderboard · {month}": "Clasificación gimnasio · {month}",
   "Pick an exercise from the grid": "Elige un ejercicio de la cuadrícula",
+  "Find an exercise or start from a plan": "Busca un ejercicio o empieza con un plan",
   "Log each set: the rest starts by itself":
     "Anota cada serie: el descanso empieza solo",
   "«Save»: calories, milestones and leaderboard":
@@ -1355,10 +1357,11 @@ export const ES: Table = {
   // src/gym/GymPlanWizard.tsx, GymPlans.tsx, SessionEditor.tsx, proposal.ts (the guided plans, 2026-11-10)
   "Week {n} of {total}": "Semana {n} de {total}",
   "More load each week": "Más peso cada semana",
-  "+{kg} kg, the last week lighter to recover":
-    "+{kg} kg, la última semana más ligera para recuperar",
+  "{weight}, the last week lighter to recover":
+    "{weight}, la última semana más ligera para recuperar",
   "More reps each week": "Más repeticiones cada semana",
-  "10, 11, 12, then more kg and back to 10": "10, 11, 12, luego más kg y vuelta a 10",
+  "10, 11, 12, then more weight and back to 10":
+    "10, 11, 12, luego más peso y vuelta a 10",
   "Weeks A / B in turn": "Semanas A / B alternas",
   "Other exercises every other week": "Otros ejercicios una semana sí y otra no",
   "Always the same": "Siempre igual",
@@ -1391,7 +1394,8 @@ export const ES: Table = {
     "Listo para usar. Toca un ejercicio para cambiarlo.",
   "Workout name": "Nombre del entrenamiento",
   "About {n} minutes": "Unos {n} minutos",
-  "Write the kg at the first workout": "Los kg los escribes en el primer entrenamiento",
+  "Write the weight at the first workout":
+    "El peso lo escribes en el primer entrenamiento",
   "The same week, again and again.": "La misma semana, una y otra vez.",
   "Two weeks in turn, again and again.": "Dos semanas alternas, una y otra vez.",
   "A cycle of {n} weeks, then again with the new weights.":
@@ -1405,8 +1409,8 @@ export const ES: Table = {
   "Back to the automatic week": "Volver a la semana automática",
   "Monday {day}": "Lunes {day}",
   "Today, {day}": "Hoy, {day}",
-  "+{kg} kg a week · the last one lighter":
-    "+{kg} kg por semana · la última más ligera",
+  "{weight} a week · the last one lighter":
+    "{weight} por semana · la última más ligera",
   "A rep more each week": "Una repetición más cada semana",
   "All set": "Todo listo",
   "It starts": "Empieza",
@@ -1476,7 +1480,7 @@ export const ES: Table = {
   Table: "Tabla",
   "No exercises yet.": "Todavía no hay ejercicios.",
   "Change week {n}": "Cambia la semana {n}",
-  "kg · touch a week to change it": "kg · toca una semana para cambiarla",
+  "{unit} · touch a week to change it": "{unit} · toca una semana para cambiarla",
   // src/gym/NextWorkout.tsx, GymPlans.tsx (TASK-506 part C: the next workout in «My plans»; approved by the user on 2026-11-23)
   Tomorrow: "Mañana",
   "+ 1 more": "+ 1 más",
@@ -1546,9 +1550,9 @@ export const ES: Table = {
   "Look for at least {m} m of climb": "Busca al menos {m} m de desnivel",
   "Record freely and see how much climb is left.":
     "Graba libre y mira cuánto desnivel falta.",
-  "Draw draws the hike with its km ({km}); the climb depends on where you start. Or record freely and see how much climb is left.":
-    "Draw dibuja la ruta con sus km ({km}); el desnivel depende de dónde salgas. O graba libre y mira cuánto falta.",
-  "Draw the hike · {km}": "Dibuja la ruta · {km}",
+  "Draw draws the hike with its distance ({distance}); the climb depends on where you start. Or record freely and see how much climb is left.":
+    "Draw dibuja la ruta con su distancia ({distance}); el desnivel depende de dónde salgas. O graba libre y mira cuánto falta.",
+  "Draw the hike · {distance}": "Dibuja la ruta · {distance}",
   "Record freely · {amount}": "Graba libre · {amount}",
   "Draw draws {max} at most": "Draw dibuja como máximo {max}",
   "Record freely and see how much is left to {amount}, or draw {max} of shape and do the rest freely.":
@@ -3726,6 +3730,8 @@ export const ES: Table = {
   "Height above ground": "Altura sobre el suelo",
   "Heading up": "Rumbo arriba",
   "North up": "Norte arriba",
+  "Show the map in 2D": "Mostrar el mapa en 2D",
+  "Show the map in 3D": "Mostrar el mapa en 3D",
   // The plan that adapts (TASK-488): gym/AdaptQuestion.tsx, gym/GymPlans.tsx.
   "Easy@@feel": "Fácil",
   "Right@@feel": "Bien",
@@ -4725,4 +4731,8 @@ export const ES: Table = {
   "Normal@@magnet": "Normal",
   "Roads@@magnet": "Calles",
   // end of TASK-347 part E1
+  // TASK-347 part E2: a corner of a tapped line moved with «Move»
+  "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
+    "Arrastra la figura o el mapa. Mantén el dedo quieto en una línea o en una esquina y arrastra. Con dos dedos cambias el tamaño y la giras.",
+  // end of TASK-347 part E2
 };

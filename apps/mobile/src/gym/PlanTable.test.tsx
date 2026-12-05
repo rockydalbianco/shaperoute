@@ -14,6 +14,7 @@ import { ActivitiesContext, type ActivitiesDoor } from "../activities/activities
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { GymPlansSheet } from "./GymPlans";
 import { forgetPlans, mergePlans } from "./plans";
+import { saveUnitsChoice } from "../units/units";
 
 jest.mock(
   "react-native-safe-area-context",
@@ -105,6 +106,21 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+test("with miles in «Settings», the table writes the loads in lb (TASK-539 A)", async () => {
+  saveUnitsChoice("mi");
+  try {
+    await shownPlans([MUSCLE, PUSH]);
+    await fireEvent.press(screen.getByTestId("gym-plan-table-open"));
+    expect(screen.getByTestId("plan-table-cell-0-1")).toHaveTextContent(
+      /4 × 10.*132\.3/,
+    );
+    expect(screen.getByText("lb · touch a week to change it")).toBeOnTheScreen();
+  } finally {
+    // Back to the phone's units inside act: the table hears the change.
+    await act(async () => saveUnitsChoice("phone"));
+  }
+});
+
 test("«Table» shows the plan: a tab a workout, a row an exercise, a column a week", async () => {
   await shownPlans([MUSCLE, PUSH]);
   // A plan of before has no weeks, so no «Table».
@@ -125,6 +141,7 @@ test("«Table» shows the plan: a tab a workout, a row an exercise, a column a w
   // The bench press is not in the week written by hand.
   expect(screen.getByTestId("plan-table-cell-0-4")).toHaveTextContent("—");
   expect(screen.getByTestId("plan-table-cell-0-1")).toHaveTextContent(/4 × 10/);
+  expect(screen.getByText("kg · touch a week to change it")).toBeOnTheScreen();
 
   // Another workout: its own exercises.
   await fireEvent.press(screen.getByTestId("plan-table-tab-1"));

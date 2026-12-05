@@ -27,7 +27,7 @@ import {
   simplify,
 } from "./geometry";
 import { toPlane } from "./plane";
-import { tapped } from "./tapped";
+import { isTapped, tapped } from "./tapped";
 
 /**
  * The tools of «Draw on the map» past the pen (TASK-331 part B, ADR-0288):
@@ -410,8 +410,10 @@ function placeOn(line: readonly P[], point: P): { side: number; t: number } {
  * when one is that near, else a new one — and the line bends with it,
  * less and less, along BEND_SHARE of the drawing's size either side. The
  * start of a detail stays where it hangs; a detail hung on the line bent
- * moves with it. Null when no line is held; `crosses` when the outline
- * would cross itself.
+ * moves with it. A line tapped point by point (TASK-347 part E2) does not
+ * bend: only the corner held, or the new one, moves, and the line stays
+ * tapped, so its corners stay kept on the roads. Null when no line is held;
+ * `crosses` when the outline would cross itself.
  */
 export function bent(
   drawing: Drawing,
@@ -452,15 +454,23 @@ export function bent(
     return null;
   }
   const by: P = [to[0] - points[corner][0], to[1] - points[corner][1]];
+  const cornered = isTapped(line);
   const reachAlong = BEND_SHARE * boxOf([drawing.outline, ...drawing.details]).size;
   const at = along(points);
   const total = at[at.length - 1];
   const moved = points.map((point, k): P => {
     const apart = Math.abs(at[k] - at[corner]);
     const away = ring ? Math.min(apart, total - apart) : apart;
-    const part = !ring && k === 0 ? 0 : share(away, reachAlong);
+    const part = cornered
+      ? Number(k === corner)
+      : !ring && k === 0
+        ? 0
+        : share(away, reachAlong);
     return [point[0] + part * by[0], point[1] + part * by[1]];
   });
+  if (cornered) {
+    tapped(moved);
+  }
   if (ring) {
     moved[moved.length - 1] = moved[0];
     if (!isSimpleRing(moved)) {

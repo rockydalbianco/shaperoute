@@ -1708,7 +1708,8 @@ export function buildMapPage(language: Language = appLanguage()): string {
     // makes it (mapdraw/tools.ts): the corner held, or a new one, goes as
     // far as the finger, and the line along ${BEND_SHARE} of the figure's
     // size either side, less and less. The outline goes round; the start of
-    // a detail stays.
+    // a detail stays. A line tapped point by point does not bend: only its
+    // corner moves (TASK-347 part E2).
     function bendOf(grab, start) {
       var points = canvas.lines[grab.index].map(function (p) {
         var q = map.project(p);
@@ -1739,6 +1740,7 @@ export function buildMapPage(language: Language = appLanguage()): string {
         points: points,
         corner: corner,
         ring: ring,
+        cornered: canvas.cornered.indexOf(grab.index) >= 0,
         along: along,
         reach: ${BEND_SHARE} * Math.max(box.right - box.left, box.bottom - box.top),
         from: lngLatAt(points[corner]),
@@ -1767,7 +1769,9 @@ export function buildMapPage(language: Language = appLanguage()): string {
       var moved = bend.points.map(function (p, k) {
         var apartAlong = Math.abs(bend.along[k] - bend.along[bend.corner]);
         var away = bend.ring ? Math.min(apartAlong, total - apartAlong) : apartAlong;
-        var part = !bend.ring && k === 0 ? 0 : bendShare(away, bend.reach);
+        var part = bend.cornered
+          ? (k === bend.corner ? 1 : 0)
+          : !bend.ring && k === 0 ? 0 : bendShare(away, bend.reach);
         return lngLatAt({ x: p.x + part * by.x, y: p.y + part * by.y });
       });
       if (bend.ring) {
@@ -2243,6 +2247,7 @@ export function buildMapPage(language: Language = appLanguage()): string {
         lines: message.lines,
         links: message.links,
         bendable: message.bendable,
+        cornered: message.cornered || [],
         marks: message.marks,
         centre: message.centre,
         shrink: message.shrink,

@@ -5,7 +5,8 @@ fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
 `a78b3f91`), la `0095` sul server dal passo 34 (2026-12-03); parte B in
 corso dal 2026-12-03: B1 in `main` (#1877, `e4320d08`, sport spenti), B2
 in `main` (#1883, `4b655022`), l'accensione B3 in `main` (#1919,
-`c20b6ece`), poi B2b = PR #2047 (2026-12-05, senza aspettare #1798) — vedi «Parte B —
+`c20b6ece`), B2b in `main` (#2047, `376cd96a`, 2026-12-05, senza aspettare #1798) e
+B2c (#2055, `2d968eb3`); parte B chiusa, resta OTA 37 e prova sul telefono — vedi «Parte B —
 dove siamo»; parte C
 («Today») in `main` il 2026-12-05: C1 server #1944 (`291d2fcf`, sul
 server dal passo 40), C2 app #1952 (`271c1146`), C3 «Today» più ricca #1989
@@ -406,10 +407,10 @@ dal simulatore approvate dall'utente il 2026-12-05 in
   `RunCard` col tipo `TileSport`; lì va aggiunta la riga `water:
   numbers.water === true`, altrimenti in acqua il dislivello torna tra i
   tile (e nella Live Activity).
-- #2047 in `main` il 2026-12-05. «Last km» in vela resta un chilometro in
+- #2047 in `main` il 2026-12-05 (`376cd96a`). «Last km» in vela resta un chilometro in
   nodi, come deciso in B2.
 
-**B2c — PR #2055** (`feat/TASK-533-b2c-sail-panel`, 2026-12-05): con B2b in
+**B2c — in `main` il 2026-12-05** (#2055, `2d968eb3`, nell'OTA 37): con B2b in
 vela le miglia nautiche comparivano due volte durante l'uscita, nel
 pannello sopra la card («Distance 7.30 NM») e nella card. L'utente il
 2026-12-05: «togli il doppio 7.30 NM dal pannello in vela». In vela il

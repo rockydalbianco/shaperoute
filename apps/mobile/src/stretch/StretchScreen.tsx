@@ -4,6 +4,7 @@ import {
   AccessibilityInfo,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -343,7 +344,14 @@ function StretchRun({
   const figureHeight = Math.min(360, windowHeight * 0.4);
 
   return (
-    <View style={styles.screen} testID="stretch-screen">
+    // It scrolls when the phone's text is large (TASK-540, O26): the clock,
+    // the figure and the buttons stay reachable, never cut at the bottom.
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.screen}
+      bounces={false}
+      testID="stretch-screen"
+    >
       <View style={styles.top}>
         <Text style={styles.count}>
           {t("{index} of {total}", {
@@ -412,13 +420,17 @@ function StretchRun({
         </View>
         <Text style={styles.care}>{t("Stop if it hurts.")}</Text>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  scroll: {
     flex: 1,
+    backgroundColor: color.background,
+  },
+  screen: {
+    flexGrow: 1,
     justifyContent: "space-between",
     paddingTop: space.xxl * 2,
     paddingBottom: space.xxl,

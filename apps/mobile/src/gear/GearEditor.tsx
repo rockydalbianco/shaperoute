@@ -46,6 +46,7 @@ import { runActivityOf, SPORTS } from "../settings/sport";
 import { IconChip } from "../sportSigns/IconChip";
 import { sportIconOf } from "../sportSigns/sportIcons";
 import { SPORT_PROFILES } from "../sports";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -58,6 +59,7 @@ import { Tap } from "../ui/Tap";
 import { inUnits, metresPer } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { GearIcon } from "./GearIcon";
+import { GEAR_EXAMPLES } from "./gearExamples";
 import { GEAR_LOOKS, lookOf } from "./gearKinds";
 import type { GearApi } from "./GearSetting";
 
@@ -408,7 +410,7 @@ function Editor({
             onChangeText={setBrand}
             maxLength={GEAR_MAX_BRAND}
             accessibilityLabel={t("Brand")}
-            placeholder="Nike"
+            placeholder={GEAR_EXAMPLES[kind].brand}
           />
         </Field>
         <Field label={t("Model")}>
@@ -417,7 +419,7 @@ function Editor({
             onChangeText={setModel}
             maxLength={GEAR_MAX_MODEL}
             accessibilityLabel={t("Model")}
-            placeholder="Pegasus 41"
+            placeholder={GEAR_EXAMPLES[kind].model}
           />
         </Field>
         <Field label={t("Your name for it")}>
@@ -536,7 +538,7 @@ function Input({ style, ...input }: TextInputProps) {
     <TextInput
       style={[styles.input, style]}
       placeholderTextColor={color.textFaint}
-      keyboardAppearance="dark"
+      keyboardAppearance={keyboardTone}
       {...input}
     />
   );

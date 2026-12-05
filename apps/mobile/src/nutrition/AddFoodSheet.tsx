@@ -15,6 +15,7 @@ import { readNumber } from "../body/bodyUnits";
 import { gymStyles } from "../gym/gymStyles";
 import { t, tLater } from "../i18n";
 import type { Language } from "../i18n/languages";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { SheetModal } from "../ui/SheetModal";
 import { Tap } from "../ui/Tap";
@@ -225,7 +226,7 @@ function Body({
           keyboardType="number-pad"
           maxLength={String(GRAMS.max).length}
           placeholderTextColor={color.textFaint}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           returnKeyType="done"
           autoFocus
           accessibilityLabel={t("Grams")}
@@ -304,7 +305,7 @@ function Body({
         onChangeText={setQuery}
         placeholder={t("Search food")}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         autoCorrect={false}
         returnKeyType="search"
         accessibilityLabel={t("Search food")}

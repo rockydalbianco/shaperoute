@@ -1,4 +1,4 @@
-import type { GroupRole, MessageAttachment, Person } from "./index.ts";
+import type { GroupRole, MessageAttachment, Person, RunActivity } from "./index.ts";
 
 /**
  * The chat of a group (TASK-495 part E, ADR-0402 precisazione E,
@@ -60,6 +60,9 @@ export interface GroupChatGroup {
   /** GET /groups/{id}/photo?v=…, a new address for a new photo; null
    * without one. Absent from an API of before (TASK-543). */
   photo_url?: string | null;
+  /** The group's sports, for its sign when it has no photo (TASK-540 S).
+   * Absent from an API of before: the sign is then the plain one. */
+  sports?: RunActivity[];
 }
 
 /** GET /groups/{id}/messages: a page, the latest first. */

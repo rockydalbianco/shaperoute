@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -86,7 +87,7 @@ export function OtherShapeField({ text, shape, onText, onDone, children }: Props
         maxLength={MAX_SHAPE_TEXT_LENGTH}
         placeholder={t("heart, star, horse…")}
         placeholderTextColor={color.textMuted}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="done"

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { AppState, type NativeEventSubscription } from "react-native";
 
 import { loadSession } from "../../account/sessionStore";
 import { apiUrl } from "../../api/apiUrl";
@@ -31,7 +32,9 @@ import type { FoodPhoto } from "./pickFoodPhoto";
  * The server is asked every FOOD_PHOTO_POLL_MS while the app is open, from
  * the moment a photo is sent or a page that shows the reading is looked
  * at, whichever page the user is on after that. A closed app asks nothing:
- * the notification that the list is ready is another step (M3c).
+ * the notification that the list is ready is another step (M3c). Behind
+ * another app it asks nothing either, also on Android where the timers go on
+ * (TASK-557 part B): back in front it asks at once, then as before.
  */
 
 /** Where to ask and as whom; the tests give their own. */
@@ -47,6 +50,8 @@ let loaded = false;
 let reading: PhotoReading | null = null;
 let asking = false;
 let timer: ReturnType<typeof setInterval> | null = null;
+let inFront = true;
+let frontWatch: NativeEventSubscription | null = null;
 const listeners = new Set<() => void>();
 
 function current(): PhotoReading | null {
@@ -81,6 +86,9 @@ function stop(): void {
     clearInterval(timer);
     timer = null;
   }
+  frontWatch?.remove();
+  frontWatch = null;
+  inFront = true;
 }
 
 function placeOf(door: PhotoDoor): { baseUrl: string | null; token: string | null } {
@@ -183,7 +191,19 @@ export function watchPhotoReading(door: PhotoDoor = {}): void {
   if (timer !== null || current()?.state !== "waiting") {
     return;
   }
-  timer = setInterval(() => void askPhotoReading(door), FOOD_PHOTO_POLL_MS);
+  inFront = true;
+  timer = setInterval(() => {
+    if (inFront) {
+      void askPhotoReading(door);
+    }
+  }, FOOD_PHOTO_POLL_MS);
+  frontWatch = AppState.addEventListener("change", (next) => {
+    const was = inFront;
+    inFront = next === "active";
+    if (inFront && !was) {
+      void askPhotoReading(door);
+    }
+  });
   void askPhotoReading(door);
 }
 

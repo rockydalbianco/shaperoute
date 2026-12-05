@@ -1,25 +1,30 @@
 import { type ReactNode, useMemo, useState } from "react";
 import {
   PanResponder,
-  Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
+import { useMapWaits } from "../intro/firstPage";
 import { mapCover, MapCoverContext } from "../map/mapCover";
 import { MapKindButton } from "../map/MapKindButton";
-import { color, fontSize, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { color, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { RoundIconButton } from "../ui/CloseButton";
 import { useBackCloses } from "../ui/backLayers";
 import { MapError } from "./ChooseScreen";
 import { FoldHandle, foldedAfter, upOrDown } from "./RunFoldedStrip";
 
+/** Lucide's chevron (ISC), as `BackButton`'s: round here, over the map (TASK-540). */
+const BACK_SIGN = require("../../assets/ui/icons/chevron-left.png");
+
 type Props = {
-  /** The map itself: mounted by the app for both screens, so it never reloads. */
+  /** The map itself: mounted by the app for both screens, so it never
+   * reloads. Behind another page it waits for the end of the launch
+   * animation (TASK-536). */
   map: ReactNode;
   /** True on the second screen: the controls over and under the map show. */
   active: boolean;
@@ -64,6 +69,14 @@ export function MapScreen({
   endStrip,
 }: Props) {
   const insets = useSafeAreaInsets();
+  // Behind another page the map is built once the launch animation has
+  // ended (TASK-536): under the animation it held the app for most of a
+  // second. Built once, it stays, so it never reloads.
+  const waits = useMapWaits();
+  const [mapOn, setMapOn] = useState(active || !waits);
+  if (!mapOn && (active || !waits)) {
+    setMapOn(true);
+  }
   // What lies over the top of the map (TASK-443): the map frames its
   // route clear of it. The map goes from side to side of the window; a
   // banner is as high as it turns out.
@@ -113,7 +126,9 @@ export function MapScreen({
   return (
     <View style={styles.screen}>
       <View style={styles.map} testID="map-area">
-        <MapCoverContext.Provider value={cover}>{map}</MapCoverContext.Provider>
+        <MapCoverContext.Provider value={cover}>
+          {mapOn || active ? map : null}
+        </MapCoverContext.Provider>
         {active && (
           <View
             style={[styles.top, { top: insets.top + space.sm }]}
@@ -126,14 +141,7 @@ export function MapScreen({
               onLayout={(event) => setRowHeight(event.nativeEvent.layout.height)}
             >
               {banner ?? (
-                <Pressable
-                  style={styles.back}
-                  onPress={onBack}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("Back")}
-                >
-                  <Text style={styles.backText}>←</Text>
-                </Pressable>
+                <RoundIconButton sign={BACK_SIGN} label={t("Back")} onPress={onBack} />
               )}
               {mapError && !banner && (
                 <View style={styles.errorBox}>
@@ -229,20 +237,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   // The rest of the row: the map's kind at its right end.
   end: {

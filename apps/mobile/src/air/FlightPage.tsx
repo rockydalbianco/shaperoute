@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { ActivityCalendarSheet } from "../activities/ActivityCalendar";
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { hasBests } from "../api/flightBests";
+import { LastFlight } from "../sportmode/LastFlight";
 import { space } from "../theme/tokens";
 import { TakeoffsButton } from "../takeoffs/TakeoffsButton";
 import { TAKEOFFS_ON } from "../takeoffs/takeoffsOn";
@@ -24,6 +25,16 @@ type Props = {
   /** For the tests: the API asked with this, and the GPS read with this. */
   fetchFn?: typeof fetch;
   watch?: WatchAccuracy;
+  /**
+   * «Last flight» under «Ready to fly»: on «Today» of the paragliding mode
+   * (TASK-526 part C), not in «Draw».
+   */
+  last?: boolean;
+  /**
+   * The «Takeoffs» row, while TAKEOFFS_ON: not in the paragliding mode,
+   * where «Takeoffs» is a tab of its own (TASK-526 part C).
+   */
+  takeoffs?: boolean;
 };
 
 /**
@@ -31,9 +42,16 @@ type Props = {
  * user's choices of 2026-11-12): «Ready to fly» first, what matters before
  * the start; then «Your flights», the month, and «Your best flights». The
  * month and the bests need an account; the GPS does not. The blocks come
- * in one after the other (`Cascade`, TASK-523 part G4).
+ * in one after the other (`Cascade`, TASK-523 part G4). «Today» of the
+ * paragliding mode shows the same page with «Last flight» and without the
+ * «Takeoffs» row (TASK-526 part C, ADR-0421).
  */
-export function FlightPage({ fetchFn, watch }: Props) {
+export function FlightPage({
+  fetchFn,
+  watch,
+  last = false,
+  takeoffs = TAKEOFFS_ON,
+}: Props) {
   const data = useFlightData(fetchFn);
   const gps: GpsState = useGpsAccuracy(true, watch);
   const units = useUnits();
@@ -49,9 +67,19 @@ export function FlightPage({ fetchFn, watch }: Props) {
           <ReadyToFly gps={gps} signedIn={data !== null} />
         </Cascade>
       )}
-      {TAKEOFFS_ON && (
+      {last && data !== null && (
         <Cascade index={1}>
-          <TakeoffsButton fetchFn={fetchFn} />
+          <LastFlight
+            month={data.month}
+            units={units}
+            onOpen={(id) => activities.open({ id })}
+            fetchFn={fetchFn}
+          />
+        </Cascade>
+      )}
+      {takeoffs && (
+        <Cascade index={1}>
+          <TakeoffsButton fetchFn={fetchFn} on />
         </Cascade>
       )}
       {data?.month && (

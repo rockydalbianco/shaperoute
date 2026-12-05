@@ -126,3 +126,18 @@ test("the words of what did not go", () => {
   );
   expect(groupChatProblem({ kind: "ok", value: null })).toBeNull();
 });
+
+test("a group's sports read when there, and only as a list of words (TASK-540)", () => {
+  const group = chatPage.group;
+  expect(
+    isGroupMessagesPage({ ...chatPage, group: { ...group, sports: ["hiking"] } }),
+  ).toBe(true);
+  // An API of before sends none: the chat still reads.
+  expect(isGroupMessagesPage(chatPage)).toBe(true);
+  expect(isGroupMessagesPage({ ...chatPage, group: { ...group, sports: [3] } })).toBe(
+    false,
+  );
+  expect(
+    isGroupMessagesPage({ ...chatPage, group: { ...group, sports: "hiking" } }),
+  ).toBe(false);
+});

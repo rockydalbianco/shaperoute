@@ -1,6 +1,6 @@
 # TASK-568 — Errori 500 su richieste normali (scansione difetti 12-05, gruppo 3)
 
-**Stato**: In corso (parte 0 chiusa il 2026-12-05; codice dopo il via del Coordinatore)
+**Stato**: Done (2026-12-05)
 **Fase**: 5 · **Branch**: `docs/TASK-568-part-0` (parte 0); A `fix/TASK-568-a-walks-nan`, B `fix/TASK-568-b-month-year`, C `fix/TASK-568-c-outline-zero-side`
 
 ## Obiettivo
@@ -196,13 +196,13 @@ Condizioni del Coordinatore (fork 4), 2026-12-05:
 
 ## Criteri di accettazione
 
-- [ ] Un sole a nuoto con 2 o più giri (e un'immagine di 9 pezzi a pagaia):
+- [x] Un sole a nuoto con 2 o più giri (e un'immagine di 9 pezzi a pagaia):
       `GET /route-jobs/{id}` 200, corsa e preferito si salvano, il punteggio
       della traccia si calcola.
-- [ ] Il contorno dell'esempio 3-2 non dà più 500.
-- [ ] `?month=0000-06` e `?month=0001-05` danno 422 sui tre endpoint.
-- [ ] `NaN`/`Infinity` in `/track-scores` danno 422.
-- [ ] PR C: stessi hash nella prova delle stesse rotte, riga in
+- [x] Il contorno dell'esempio 3-2 non dà più 500.
+- [x] `?month=0000-06` e `?month=0001-05` danno 422 sui tre endpoint.
+- [x] `NaN`/`Infinity` in `/track-scores` danno 422.
+- [x] PR C: stessi hash nella prova delle stesse rotte, riga in
       `SAME_ROUTES_AS`; `engine.zip` ricostruito in A e in C.
 
 ## File toccati
@@ -253,5 +253,25 @@ toccano STATUS, DECISIONS, INDEX.
 
 ## Esito
 
-*(parte 0 chiusa: i quattro punti confermati; 3-4 è un 500, non un
-punteggio 0. Codice in attesa del via del Coordinatore.)*
+Done il 2026-12-05. I quattro 500 del gruppo 3 non ci sono più:
+
+- **B #2044** (bdc01784): i mesi prima dell'anno 1000 ricevono 422 su
+  calendario della palestra, calendario delle attività e classifica.
+- **A #2056** (b49b4b36): un risultato, una corsa, un preferito e un
+  punteggio tengono fino a `MAX_ROUTE_WALKS` = 50 passaggi (nuoto e pagaia a
+  pezzi, con i giri); NaN/Infinity in `/track-scores` ricevono 422.
+  `engine.zip`: cambia solo `shaperoute_api/schemas.py`.
+- **C #2075** (motore, unita col sì dell'utente): un lato lungo zero in un
+  tratto è il suo punto, non una divisione per zero. Prova delle stesse rotte
+  `f7896790c1f0` con gli stessi 9 hash di `17ef3bbcf27e`; tre righe in
+  `SAME_ROUTES_AS` (motore, nuoto, pagaia: si muove anche l'impronta della
+  pagaia, perché conta `outline.py`). `engine.zip`: cambia solo
+  `route_engine/shapes/outline.py`. Con i pezzi, dove gli incroci non sono
+  permessi, quell'input ora riceve 422 «crosses the outline».
+
+In più rispetto alla lista: la fixture della prova
+`services/api/tests/fixtures/same_routes/f7896790c1f0.json` nella PR C.
+
+Restano: l'OTA con i due `engine.zip` (A e C) e il passo sul server del
+Coordinatore per A, B e C. Non serve una prova sul telefono: sono risposte
+d'errore e limiti del contratto.

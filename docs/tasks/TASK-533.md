@@ -390,6 +390,106 @@ ancora «proposed to the user on 2026-12-03»: diventano «approved» con B2b.
 **Dopo B3**: B2b; la pubblicazione e la prova sul telefono (Coordinatore e
 utente); le parti C–G nelle loro sessioni.
 
+## Parte G — parte 0: la vela disegna (2026-12-05)
+
+Senza codice. Misure con lo stesso motore della canoa (`plan_paddling`),
+con la fascia cambiata al volo da uno script: nel repository non cambia
+niente. `tools/sport_bench/` misura la canoa solo su zone senza vela
+(Levico, Milano, Mantova), quindi lo script è a parte: script, risposte di
+Overpass, risultati e immagini in `out/TASK-533/g-bench/` del checkout
+principale (`sail_bench.py`, `fetch_light.py`, `draw_svg.py`, `*.svg.png`).
+
+### Cosa dicono le misure
+
+1. **Acqua come area, non come rete: il motore la sa già fare.** Dal
+   TASK-191 (canoa) e dal TASK-323 (nuoto) `water.py` costruisce l'acqua
+   da `natural=water` e `natural=coastline`, toglie gli ostacoli (moli,
+   frangiflutti, scogliere, porti, marine) e posa la forma dove ci sta: la
+   forma posata è il percorso. Nessuna rete nuova, nessun grafo, nessun
+   dato OSM nuovo. Per la vela cambia solo **la fascia** e il resto si
+   tiene in moduli suoi, come il nuoto (`swim_water.py`).
+2. **La fascia provata**: entro 6 km dalla riva (la canoa 1 km), 300 m dalla
+   riva al mare (la canoa 200), 150 m sul lago (la canoa 50), il tratto dal
+   punto di partenza alla forma fino a 1,5 km (la canoa 300 m).
+3. **I risultati** (cerchio, cuore, stella; «3/3» = tutte e tre entro il
+   10% della distanza chiesta; tra parentesi quanto della forma resta):
+
+   | Zona | 3 NM | 5 NM | 10 NM | 20 NM |
+   |---|---|---|---|---|
+   | Garda sud (Desenzano) | 3/3 (94%) | 3/3 (94–97%) | 3/3 (82–97%) | 0/3: entra a 10–14 NM |
+   | Garda nord (Torbole) | 3/3 (91–94%) | 3/3 (79–94%) | 0/3: entra a 4,4–6,3 NM | 0/3 |
+   | Rimini (porto) | 3/3 (88%) | 3/3 (91–94%) | 3/3 (94–97%) | non misurato |
+   | Trieste (Barcola) | 3/3 (88%) | 3/3 (91–94%) | 3/3 (97%) | non misurato |
+
+   Da 0,3 a 2,7 s per forma. Con la fascia allargata a tutto il lago
+   (20 km) Garda sud a 20 NM resta 0/3: la forma deve stare vicino al
+   porto e il bacino è largo 17 km. Garda nord a 10 NM con un tratto di
+   avvicinamento di 6 km «esce», ma la forma è al 43–52% e il resto è
+   strada per arrivarci: non è un disegno. **Sul lago stretto il tetto è
+   ~5 NM, sul lago largo e al mare 10 NM.**
+4. **Overpass non regge le misure della vela.** La query della canoa (che
+   scarica anche le strade lungo la riva) va in 502 o in timeout sui
+   riquadri da 20 NM (~45 km) e a tratti su quelli da 10 NM (~32 km); una
+   query senza le strade risponde in 50–76 s. Sul server l'acqua della
+   vela va quindi da **file preparati**, come la canoa dal 2026-10-04 (sei
+   riquadri tagliati dall'estratto Italia dell'acqua, già sul server):
+   dove non c'è il file la risposta è «Map data unavailable». Prepararli è
+   un passo sul server, col sì dell'utente.
+5. **Sul telefono niente**: l'acqua si disegna solo sul server
+   (`engine/zones.ts`: la canoa è del server). `engine.zip` si rifà solo
+   perché cambia `shaperoute_api/sports/sailing.py` (non più
+   `record_only`).
+6. **Le distanze**: il contratto resta in metri (regola del progetto); le
+   miglia nautiche solo nell'app, con `water/waterUnits.ts` di B2.
+7. **Controvento** una barca non risale oltre ~45° dal vento: i lati della
+   forma col vento in faccia si fanno a bordi, e la traccia vera sarà a
+   zig-zag sopra la linea. Il motore non conosce il vento e non lo usa (il
+   vento non decide il percorso, ADR-0428): lo dice l'avviso.
+8. **La partenza** resta quella della canoa: il punto di riva raggiungibile
+   a piedi più vicino (spiaggia, scivolo, pontile, strada); porti e marine
+   restano ostacoli. A Rimini la forma parte a 90–100 m dall'imboccatura
+   del porto: anche questo va nell'avviso (traffico di barche).
+
+### Domande di prodotto (una per volta all'utente)
+
+1. **Le distanze offerte**: proposta 2–10 NM, passo 1 NM, «Disegna» parte
+   da 5 NM. Oltre 10 NM non entra in modo affidabile; quando non entra il
+   motore dice a quanto entra, come per la canoa.
+2. **Quanto al largo**: proposta al mare entro 3 NM (~6 km) dalla riva e
+   almeno 300 m da essa; sul lago tutto il lago oltre 150 m dalla riva.
+3. **L'avviso e il pulsante**: titolo «Before you sail» e quattro righe
+   (testo nella domanda); il pulsante «Draw a route» in «Today» della vela.
+4. **Esempi in «Explore» e il gioco**: proposta nessun esempio pronto
+   all'inizio (servirebbe una notte di `draw_examples` sul server) e la
+   vela fuori dal gioco delle forme, come la canoa.
+
+### Divisione proposta (da confermare col Coordinatore)
+
+- **G1 — motore** (merge dell'utente): `activities/sailing.py`
+  (`Activity("sailing", …, on_water=True)` in `ENGINE_ONLY`),
+  `sail_water.py` (la fascia della vela sopra `water.build_area`, come
+  `swim_water.py`), `sailing.py` (`plan_sailing`), `__main__.py`
+  (`--activity sailing`), `tests/test_sailing.py` su acqua finta. `water.py`
+  e `water_fit.py` restano byte per byte; prova `test_same_routes` che
+  canoa, nuoto e strade non cambiano.
+- **G2 — contratto e API** (server prima dell'app): `sailing` da
+  `RecordedSport` a `PlannedSport` (si registra ancora senza percorso, come
+  la canoa), fixture, `sports/sailing.py`, `paddling.py` dell'API che passa
+  la vela a `plan_sailing`, `route_store.py` (`SAIL_ONLY` fuori
+  dall'impronta), migrazione che allarga `favorites` e `group_runs`,
+  `reads.py`, `engine.zip` per ultimo. Passo sul server: migrazione e file
+  dell'acqua (Garda intero e i tratti di costa scelti), col sì
+  dell'utente.
+- **G3 — app**: `sports/sailing.ts` con `drawKm`, le distanze in NM in
+  `route/distance.ts`, «Draw a route» in `water/WaterToday.tsx` (solo
+  vela, la barra non cambia), `water/SailNotice.tsx` (nuovo), i18n. Foto
+  dal simulatore, poi l'accensione col sì dell'utente.
+
+Rischi da guardare in G2: `RUN_ACTIVITIES` cambia ordine (la vela passa
+fra le attività dell'API) e le app vecchie conoscono la vela solo come
+registrata: un percorso di vela (preferito, uscita di gruppo) non deve
+arrivare a chi non lo sa leggere (`X-MuW-Reads`, ADR-0328).
+
 Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione B». Le
 soglie delle onde sono una stima da scrivania: la prova è in
 `PROVE-SUL-CAMPO.md`, «Sull'acqua».
@@ -456,8 +556,23 @@ apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
 **F**: `apps/mobile/src/watch/watchSports.ts`, `sports.json`,
 `targets/watch/**`, `watch/watchTexts.ts`; per Wear OS i file di TASK-527.
 
-**G**: da scrivere con la sua parte 0 (`services/route-engine/**`,
-contratto, API, `apps/mobile/src/sports/sailing.ts` con `drawKm`).
+**G** (provvisoria, dalla parte 0 del 2026-12-05):
+
+```
+G1 services/route-engine/route_engine/activities/sailing.py, sail_water.py, sailing.py   (nuovi)
+   services/route-engine/route_engine/activities/__init__.py   (ENGINE_ONLY)
+   services/route-engine/route_engine/__main__.py              (--activity sailing)
+   services/route-engine/tests/test_sailing.py                 (nuovo)
+G2 packages/shared-types/src/sports/sailing.ts, src/sports/index.ts, fixtures/*.json
+   packages/shared-types/fixtures/route-request-sailing.json   (nuovo)
+   services/api/shaperoute_api/sports/sailing.py, paddling.py, route_store.py, reads.py
+   services/api/migrations/00NN_sailing_routes.sql             (nuovo, numero dal Coordinatore)
+   services/api/tests/test_sailing_routes_api.py               (nuovo)
+   apps/mobile/assets/engine/engine.zip                        (rigenerato per ultimo)
+G3 apps/mobile/src/sports/sailing.ts, route/distance.ts, water/WaterToday.tsx
+   apps/mobile/src/water/SailNotice.tsx                        (nuovo)
+   apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
+```
 
 ## Criteri di accettazione
 
@@ -479,7 +594,13 @@ contratto, API, `apps/mobile/src/sports/sailing.ts` con `drawKm`).
       scheda di uno spot col vento.
 - [ ] F: un'uscita di surf registrata dall'Apple Watch senza telefono
       arriva sul telefono con le onde contate.
-- [ ] G: criteri nella sua parte 0.
+- [ ] G: il motore disegna cerchio, cuore e stella a 3, 5 e 10 NM sul
+      Garda sud e al mare dentro la fascia della vela, con test
+      deterministici su acqua finta; canoa, nuoto e strade danno i
+      percorsi di prima (`test_same_routes`); una distanza che non entra
+      dice a quanto entra; l'app offre le distanze in NM, mostra l'avviso
+      prima del primo percorso di vela e apre «Disegna» da «Draw a route»
+      in «Today» della vela senza cambiare la barra.
 
 ## Fuori scope
 

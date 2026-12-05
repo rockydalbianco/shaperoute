@@ -861,10 +861,10 @@ passare ai task aperti»; sì dell'utente alla scansione alle 12:12Z.
      pubblicate, apre il `jsonb` di ognuna per la lingua (e per il gruppo,
      se chiesto), controlla blocchi e ricette nascoste riga per riga, e
      tiene le prime 21.
-   - Stima, da leggere come ordine di grandezza: con qualche migliaio di
-     ricette pochi decimi di millisecondo per riga, quindi decine di
-     millisecondi a pagina; da decine di migliaia in su diventano
-     centinaia. All'accensione le ricette sono zero.
+   - Stima, da leggere come ordine di grandezza: uno o due centesimi di
+     millisecondo per ricetta letta, quindi con qualche migliaio di
+     ricette decine di millisecondi a pagina; da decine di migliaia in su
+     diventano centinaia. All'accensione le ricette sono zero.
    - **Soglia per riaprirla**: quando le ricette pubblicate passano le
      2000, o `GET /recipes` supera i 150 ms nel registro delle richieste,
      un `EXPLAIN (ANALYZE, BUFFERS)` in sola lettura sul server

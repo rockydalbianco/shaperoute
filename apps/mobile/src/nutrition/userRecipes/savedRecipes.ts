@@ -3,10 +3,11 @@ import type {
   DrawingAuthor,
   RecipePosted,
 } from "@shaperoute/shared-types";
-import { File, Paths } from "expo-file-system";
 import { useSyncExternalStore } from "react";
 
+import { onOwnerChange } from "../../account/currentOwner";
 import { isRecipePosted } from "../../api/recipePosts";
+import { ownedKept } from "../../storage/ownedKept";
 
 /**
  * The copies of other members' recipes the user saved (TASK-564 part C1,
@@ -18,6 +19,11 @@ import { isRecipePosted } from "../../api/recipePosts";
  * steps), **not the photos** (the user's choice of 2026-12-05): those stay
  * the author's, shown from MuW while the recipe is there. Like every
  * recipe, a copy has no number of calories: the phone counts them.
+ *
+ * Each account has its own copies (part C1b, as «My recipes» does): what
+ * one member saved is not shown to another signing in on this phone. The
+ * one file of before goes to the first account that reads it; with nobody
+ * signed in the copies are the phone's, until somebody signs in.
  */
 
 export const SAVED_FILE = "nutrition-saved-recipes.json";
@@ -115,24 +121,16 @@ export function postedOfCopy(saved: SavedRecipe): CommunityRecipe {
   };
 }
 
+/** Written through a copy beside it (TASK-566): a write cut short, which
+ * leaves the file empty, loses no saved recipe. */
+const savedFile = ownedKept(SAVED_FILE);
+
 function load(): readonly SavedRecipe[] {
-  try {
-    const file = new File(Paths.document, SAVED_FILE);
-    return file.exists ? savedListFrom(JSON.parse(file.textSync()) as unknown) : [];
-  } catch {
-    return [];
-  }
+  return savedListFrom(savedFile.load());
 }
 
 function save(list: readonly SavedRecipe[]): boolean {
-  try {
-    const file = new File(Paths.document, SAVED_FILE);
-    file.create({ overwrite: true });
-    file.write(JSON.stringify(list));
-    return true;
-  } catch {
-    return false;
-  }
+  return savedFile.save(list);
 }
 
 let state: readonly SavedRecipe[] | null = null;
@@ -150,6 +148,15 @@ function change(next: readonly SavedRecipe[]): boolean {
   }
   return save(next);
 }
+
+// Another account signed in, or none (part C1b): its own copies, read
+// again at the next look.
+onOwnerChange(() => {
+  state = null;
+  for (const listener of listeners) {
+    listener();
+  }
+});
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);

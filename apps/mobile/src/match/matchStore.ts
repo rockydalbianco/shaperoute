@@ -94,7 +94,11 @@ export function isMatchUnderWay(value: unknown): value is MatchUnderWay {
     isNumber(value.scoreThem) &&
     (value.endedMs === null || isNumber(value.endedMs)) &&
     isPitchOrNone(value.pitch) &&
-    isHeatOrNone(value.heat)
+    isHeatOrNone(value.heat) &&
+    // Part B7: absent in a match kept before.
+    (value.raisedUs === undefined ||
+      (isNumber(value.raisedUs) && value.raisedUs >= 0)) &&
+    (value.closedAtEnd === undefined || typeof value.closedAtEnd === "boolean")
   );
 }
 

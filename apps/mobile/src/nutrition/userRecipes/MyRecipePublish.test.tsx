@@ -1,9 +1,10 @@
 import myPost from "@shaperoute/shared-types/fixtures/my-recipe-post.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
 import type { MyRecipePost, Session } from "@shaperoute/shared-types";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
 import { answers, apiError } from "../../account/testing";
+import { MessagesContext, type MessagesDoor } from "../../messages/messagesDoor";
 import type { MemoryDisk } from "../photo/memoryDisk";
 import { tableFood } from "../recipeMath";
 import { MyRecipePublish, PublishRecipeFlow } from "./MyRecipePublish";
@@ -86,6 +87,115 @@ function calls(fetchFn: jest.Mock): string[] {
   );
 }
 
+/** The messages as the app has them around every page, with who is in. */
+function messagesDoor(over: Partial<MessagesDoor> = {}): MessagesDoor {
+  return {
+    apiUrl: URL,
+    account: {
+      state: { status: "signedIn", session: SESSION },
+      sessionEnded: jest.fn(),
+    },
+    screen: null,
+    openList: jest.fn(),
+    openConversation: jest.fn(),
+    back: jest.fn(),
+    close: jest.fn(),
+    unread: { unread: 0, requests: 0 },
+    recount: jest.fn(),
+    ...over,
+  };
+}
+
+describe("«Send it to a friend», once the recipe is on MuW (part D)", () => {
+  const ADA = {
+    public_id: "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13",
+    username: "Ada_runs",
+    photo: null,
+  };
+
+  test("it sends the recipe's post as a pointer to the friend chosen", async () => {
+    const recipe = written();
+    const fetchFn = jest.fn(async (input: string, init?: RequestInit) => {
+      const url = input.replace(URL, "");
+      const method = init?.method ?? "GET";
+      if (url === "/me/recipe-rules") {
+        return Response.json(ACCEPTED.body);
+      }
+      if (method === "PUT" && url === `/me/recipe-posts/${KEY}`) {
+        return Response.json(WAITING);
+      }
+      if (method === "PUT" && url === `/me/recipe-posts/${KEY}/photos/1`) {
+        return Response.json(POST);
+      }
+      if (url.startsWith("/me/conversations")) {
+        return Response.json({ conversations: [], next: null });
+      }
+      if (url.startsWith("/me/following")) {
+        return Response.json({ people: [ADA], next: null, total: 1 });
+      }
+      if (
+        method === "POST" &&
+        url.includes(`/conversations/${ADA.public_id}/messages`)
+      ) {
+        return Response.json({}, { status: 201 });
+      }
+      return Response.json({}, { status: 404 });
+    });
+    await render(
+      <MessagesContext.Provider value={messagesDoor()}>
+        <PublishRecipeFlow
+          visible
+          recipeId={recipe.id}
+          onDone={jest.fn()}
+          door={door(fetchFn)}
+        />
+      </MessagesContext.Provider>,
+    );
+    await fireEvent.press(await screen.findByTestId("publish-yes"));
+    const done = await screen.findByTestId("publish-done");
+    expect(done).toHaveTextContent("Your recipe is on MuW.Send it to a friendClose");
+
+    await fireEvent.press(screen.getByTestId("publish-send"));
+    await fireEvent.press(await screen.findByText("Ada_runs"));
+    await waitFor(() =>
+      expect(
+        fetchFn.mock.calls.some(
+          ([url, init]) =>
+            String(url).includes(`/conversations/${ADA.public_id}/messages`) &&
+            init?.method === "POST",
+        ),
+      ).toBe(true),
+    );
+    const [, sent] = fetchFn.mock.calls.find(
+      ([url, init]) =>
+        String(url).includes(`/conversations/${ADA.public_id}/messages`) &&
+        init?.method === "POST",
+    ) as [string, RequestInit];
+    // The message carries the post's id and nothing of the recipe.
+    expect(JSON.parse(String(sent.body)).attachment).toEqual({ post_id: POST.id });
+  });
+
+  test("with an API older than the messages there is no such button", async () => {
+    const recipe = written();
+    const fetchFn = answers(ACCEPTED, ...SENT);
+    await render(
+      <MessagesContext.Provider value={messagesDoor({ unread: null })}>
+        <PublishRecipeFlow
+          visible
+          recipeId={recipe.id}
+          onDone={jest.fn()}
+          door={door(fetchFn)}
+        />
+      </MessagesContext.Provider>,
+    );
+    await fireEvent.press(await screen.findByTestId("publish-yes"));
+    expect(await screen.findByTestId("publish-done")).toHaveTextContent(
+      "Your recipe is on MuW.Close",
+    );
+    expect(screen.queryByTestId("publish-send")).toBeNull();
+  });
+});
+
 describe("the sheet of publishing", () => {
   test("the first time it shows the rules, once; «I agree» publishes at once", async () => {
     const recipe = written();
@@ -124,7 +234,7 @@ describe("the sheet of publishing", () => {
       `PUT /me/recipe-posts/${KEY}`,
       `PUT /me/recipe-posts/${KEY}/photos/1`,
     ]);
-    // «Send it to a friend» is part D's.
+    // «Send it to a friend» (part D) needs the messages around the sheet.
     expect(screen.queryByText("Send it to a friend")).toBeNull();
     await fireEvent.press(screen.getByTestId("publish-close"));
     expect(onDone).toHaveBeenCalledWith(true);

@@ -12,13 +12,17 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from shaperoute_api.winds.grid import MISSING, SurfaceGrid, WindGrid
-from shaperoute_api.winds.sources import ECMWF, ICON_D2
+from shaperoute_api.winds.sources import ECMWF, ICON_D2, ICON_EU
 
 DIR_VARIABLE = "SHAPEROUTE_WINDS_DIR"
 # A run older than this is not given: the next one should be there.
-FRESH = {ICON_D2: timedelta(hours=12), ECMWF: timedelta(hours=36)}
+FRESH = {
+    ICON_D2: timedelta(hours=12),
+    ICON_EU: timedelta(hours=18),
+    ECMWF: timedelta(hours=36),
+}
 # The finer model first, where it reaches.
-PREFERRED = (ICON_D2, ECMWF)
+PREFERRED = (ICON_D2, ICON_EU, ECMWF)
 
 
 def has_wind(grid: WindGrid, lat: float, lon: float) -> bool:

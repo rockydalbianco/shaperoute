@@ -19,6 +19,7 @@ import {
   TRAINING_PAGES,
   trainingPagesOf,
   WATER_PAGES,
+  waterPagesOf,
   YOGA_PAGES,
 } from "./trainingMode";
 
@@ -250,6 +251,56 @@ describe("the four on the water (TASK-533 part C)", () => {
     expect(pageAfterModeChange("explore", "water", "outings")).toBe("choose");
     expect(pageAfterModeChange("explore", "water", "app")).toBeNull();
     expect(pageAfterModeChange("choose", "app", "water")).toBeNull();
+  });
+});
+
+describe("«Spots» on the water (TASK-533 part E)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    outings: { choose: "Today out", outings: "Outings", waterSpots: "Spots" },
+  };
+
+  it("is the third tab with SPOTS_ON, none without", () => {
+    expect(waterPagesOf(true)).toEqual([
+      "feed",
+      "choose",
+      "waterSpots",
+      "explore",
+      "profile",
+    ]);
+    expect(waterPagesOf(false)).toEqual(["feed", "choose", "explore", "profile"]);
+    // Off until part E3: the page App.tsx gives is not in the bar.
+    expect(WATER_PAGES).toEqual(waterPagesOf(false));
+    expect(shellPagesOf("kitesurf", app, own, true)).toEqual([
+      "Feed",
+      "Today out",
+      "Explore",
+      "Profile",
+    ]);
+  });
+
+  it("switched on, the bar shows the page App.tsx gives", () => {
+    jest.isolateModules(() => {
+      jest.doMock("../spots/spotsOn", () => ({ SPOTS_ON: true }));
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const on = require("./trainingMode") as typeof import("./trainingMode");
+      expect(on.barPagesOf("sail")).toEqual(waterPagesOf(true));
+      expect(on.shellPagesOf("sail", app, own, true)).toEqual([
+        "Feed",
+        "Today out",
+        "Spots",
+        "Explore",
+        "Profile",
+      ]);
+    });
+  });
+
+  it("leaving the water, «Spots» goes to «Draw» as «Takeoffs» does", () => {
+    expect(pageAfterModeChange("waterSpots", "water", "app")).toBe("choose");
+    expect(pageAfterModeChange("waterSpots", "water", "outings")).toBe("choose");
+    expect(pageAfterModeChange("explore", "water", "app")).toBeNull();
   });
 });
 

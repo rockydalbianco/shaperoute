@@ -3,7 +3,7 @@ import type { MatchPitch } from "@shaperoute/shared-types";
 
 import { setCurrentOwner } from "../account/currentOwner";
 import { forgetMatchOf, loadMatch, MATCH_FILE, saveMatch } from "./matchStore";
-import { newMatch, tap, whistle, withPitch } from "./matchState";
+import { endMatch, newMatch, tap, undoLast, whistle, withPitch } from "./matchState";
 
 // The match under way survives an app closed in the middle (TASK-552 part
 // B3), each account its own (TASK-507).
@@ -74,4 +74,33 @@ test("its heat map is kept with it; one that is not one is no match (part B5e)",
   written.set(uri, JSON.stringify([{ ...m, heat: heat.slice(1), owner: 7 }]));
   written.delete(`${uri}.copy`);
   expect(loadMatch()).toBeNull();
+});
+
+test("a match kept before part B7 loads as it was; one after keeps what it raised", () => {
+  const uri = () => [...written.keys()].find((key) => key.endsWith(MATCH_FILE)) ?? "";
+  // As the app before B7 wrote it: no raisedUs, no closedAtEnd.
+  const {
+    raisedUs: _r,
+    closedAtEnd: _c,
+    ...before
+  } = endMatch(
+    tap(whistle(newMatch("futsal", T0), T0 + 1000), "goal", T0 + 5000),
+    T0 + 9000,
+  );
+  saveMatch(before);
+  expect(loadMatch()).toEqual(before);
+  expect(undoLast(loadMatch() ?? before).scoreUs).toBe(1);
+  // After: what the goal raised and the half the end closed are kept.
+  const after = endMatch(
+    tap(whistle(newMatch("futsal", T0), T0 + 1000), "goal", T0 + 5000),
+    T0 + 9000,
+  );
+  saveMatch(after);
+  expect(loadMatch()).toEqual(after);
+  expect([loadMatch()?.raisedUs, loadMatch()?.closedAtEnd]).toEqual([1, true]);
+  for (const wrong of [{ raisedUs: -1 }, { raisedUs: "1" }, { closedAtEnd: "yes" }]) {
+    written.set(uri(), JSON.stringify([{ ...after, ...wrong, owner: 7 }]));
+    written.delete(`${uri()}.copy`);
+    expect(loadMatch()).toBeNull();
+  }
 });

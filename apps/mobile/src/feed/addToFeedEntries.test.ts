@@ -83,8 +83,13 @@ test("«Sleep» comes after «From a file» when it is ready", () => {
 
 // TASK-509: no row of words alone. Every entry the sheet can list has its
 // own sign: a new entry without one fails here (and does not compile).
-test("every entry has its own icon, «Sleep» too", () => {
-  const entries = addToFeedEntries({ record: true, filePicker: true, sleep: true });
+test("every entry has its own icon, «Sleep» and «Recipe» too", () => {
+  const entries = addToFeedEntries({
+    record: true,
+    filePicker: true,
+    sleep: true,
+    recipe: true,
+  });
   expect(entries.map((entry) => entry.id)).toEqual([
     "record",
     "done",
@@ -94,6 +99,7 @@ test("every entry has its own icon, «Sleep» too", () => {
     "gym",
     "plan",
     "routine",
+    "recipe",
   ]);
   for (const entry of entries) {
     expect(ADD_TO_FEED_ICONS[entry.id]).toBeDefined();

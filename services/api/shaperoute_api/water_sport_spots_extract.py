@@ -7,15 +7,22 @@ come from Geofabrik's extracts, as the takeoffs do
 osmium keeps the objects with a tag of these sports, and this command writes
 the spots, each replacing the row of its OSM object.
 
-    osmium tags-filter italy-latest.osm.pbf \
-        nwr/sport=sailing,windsurfing,kitesurfing,surfing \
-        nwr/club=sailing nwr/leisure=marina -o italy-water-sports.osm.pbf
+    osmium tags-filter italy-latest.osm.pbf nwr/leisure=marina \
+        nwr/sport=*sailing nwr/sport=*surfing nwr/club=sailing \
+        -o italy-water-sports.osm.pbf
+    osmium cat italy-water-sports.osm.pbf -o italy-water-sports.osm.xml
     python -m shaperoute_api.water_sport_spots_extract \
-        --extract italy-water-sports.osm.pbf france-water-sports.osm.pbf --clean
+        --osm italy-water-sports.osm.xml france-water-sports.osm.xml --clean
+
+On the server osmium runs in its own container and the API's container has
+none, so the files come as XML (`--osm`); `--extract` runs `osmium cat`
+itself, where osmium is on the same machine. A leading `*` in osmium's
+filter matches a part of the value: `sport=*surfing` keeps windsurfing,
+kitesurfing and surfing, and the values with «;» (`sailing;windsurfing`),
+which exact values would leave out; `sports_of` keeps only the four.
 
 Read (taginfo, 2026-12-05): `sport=sailing`, `windsurfing`, `kitesurfing`,
-`surfing` (several with «;», which osmium's exact values leave out: the
-step on the server says how many), `club=sailing`, `leisure=marina`,
+`surfing` (some several with «;»), `club=sailing`, `leisure=marina`,
 `name`, `addr:city` and `is_in` for the place. The user chose on 2026-12-05
 the spots of `sport=*` plus the sailing clubs and the marinas, these as
 sailing's (with any of the four their `sport` names too). Nodes are points,

@@ -39,7 +39,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
 from psycopg import errors as pg_errors
 from psycopg.rows import DictRow
 from pydantic import (
@@ -79,7 +79,7 @@ from shaperoute_api.flight_takeoffs import refresh_takeoff
 from shaperoute_api.follows import apart_sql, follows_sql
 from shaperoute_api.outfit_tags import OutfitTagBody, tags_on_photos
 from shaperoute_api.push import notify_tagged, tagged_before
-from shaperoute_api.reads import EVERYTHING, Reads, Shown
+from shaperoute_api.reads import EVERYTHING, INDOOR_ACTIVITIES, Reads, Shown
 from shaperoute_api.recommended import preview
 from shaperoute_api.run_stats import (
     FlightSplitBody,
@@ -606,7 +606,7 @@ MINE_COLUMNS = (
 )
 # The run of a drawing, locked while its drawing changes.
 RUN_TO_DRAW = (
-    "SELECT id, ST_AsGeoJSON(ST_Force2D(track), 15) AS track,"
+    "SELECT id, activity, ST_AsGeoJSON(ST_Force2D(track), 15) AS track,"
     " EXISTS (SELECT 1 FROM pool_swims p WHERE p.run_id = runs.id) AS pool"
     " FROM runs"
     " WHERE user_id = %s AND key = %s FOR UPDATE"
@@ -908,13 +908,19 @@ class Drawings:
                 trackless = run["track"] is None
                 if visibility != "only_me" and not shown and not trackless:
                     raise AccountError(422, "invalid_request", TOO_SHORT)
-                # A swim in a pool (TASK-400) stays `swimming`; no other run
+                # A swim in a pool (TASK-400) stays `swimming`, a match
+                # indoors (TASK-552 part B6a) its own sport; no other run
                 # without a track becomes an activity with one: an app that
                 # reads only `trackless` could not show it.
+                indoor = trackless and run["activity"] in INDOOR_ACTIVITIES
                 if body.activity is not None and (
                     body.activity != "swimming"
                     if run["pool"]
-                    else (body.activity in TRACKLESS_ACTIVITIES) != trackless
+                    else (
+                        body.activity != run["activity"]
+                        if indoor
+                        else (body.activity in TRACKLESS_ACTIVITIES) != trackless
+                    )
                 ):
                     raise AccountError(422, "invalid_request", NOT_TRACKLESS)
                 before = conn.execute(
@@ -1089,6 +1095,47 @@ class Drawings:
             flight=flight,
         )
 
+    def untag(self, viewer_id: int, drawing_id: str) -> bool:
+        """«Remove my tag» (TASK-567 part F1): `viewer_id` no longer among
+        the people tagged in the drawing, the others kept in their order.
+        True also when it was not tagged; False when the drawing is not
+        one `viewer_id` may see (drawing_seen_sql), as for an id that is
+        not there. Nobody is told; the author may tag it again."""
+        try:
+            wanted = UUID(drawing_id)
+        except ValueError:
+            return False
+        with self.database.connect() as conn:
+            seen = conn.execute(
+                "SELECT 1 FROM drawings d"
+                f" WHERE d.id = %s AND {drawing_seen_sql('%s')}",
+                (wanted, viewer_id),
+            ).fetchone()
+            if seen is None:
+                return False
+            rows = conn.execute(
+                "SELECT user_id FROM drawing_tags WHERE drawing_id = %s"
+                " ORDER BY position FOR UPDATE",
+                (wanted,),
+            ).fetchall()
+            others = [int(row["user_id"]) for row in rows]
+            if viewer_id not in others:
+                return True
+            others.remove(viewer_id)
+            # Written again, not shifted: (drawing_id, position) is unique
+            # row by row.
+            conn.execute("DELETE FROM drawing_tags WHERE drawing_id = %s", (wanted,))
+            if others:
+                conn.cursor().executemany(
+                    "INSERT INTO drawing_tags (drawing_id, user_id, position)"
+                    " VALUES (%s, %s, %s)",
+                    [
+                        (wanted, user_id, position)
+                        for position, user_id in enumerate(others, start=1)
+                    ],
+                )
+        return True
+
 
 def drawings_of(accounts: Annotated[Accounts, Depends(accounts_of)]) -> Drawings:
     """In the database of the accounts, on the same clock."""
@@ -1159,6 +1206,21 @@ def drawing_routes() -> APIRouter:
         if found is None:
             raise HTTPException(404, NO_DRAWING)
         return found
+
+    # «Remove my tag» (TASK-567 part F1).
+    @router.delete(
+        "/drawings/{drawing_id}/tags/me",
+        status_code=204,
+        responses={404: {"model": ErrorBody}},
+    )
+    def remove_my_tag(
+        drawing_id: str,
+        drawings: Annotated[Drawings, Depends(drawings_of)],
+        user: Annotated[UserBody, Depends(current_user)],
+    ) -> Response:
+        if not drawings.untag(user.id, drawing_id):
+            raise HTTPException(404, NO_DRAWING)
+        return Response(status_code=204)
 
     return router
 

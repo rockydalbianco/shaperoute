@@ -20,6 +20,7 @@ import {
   phaseOf,
   positionsOf,
   resultOf,
+  resumeMatch,
   tap,
   undoLast,
   whistle,
@@ -260,4 +261,75 @@ test("a match is its recording's, not one discarded before or of another day", (
   expect(belongsToRun(m, T0 + 3 * MIN, T0 + 60 * MIN, T0 + 61 * MIN)).toBe(true);
   expect(belongsToRun(m, T0 + 10 * MIN, T0 + 60 * MIN, T0 + 61 * MIN)).toBe(false);
   expect(belongsToRun(m, T0 - 60 * MIN, T0 - MIN, T0)).toBe(false);
+});
+
+// Part B7: what the scan of 2026-12-05 found.
+
+test("undo and − take back the point a goal or an assist raised", () => {
+  let m = whistle(newMatch("football", T0), T0 + MIN);
+  // A goal by mistake: «1–0 · Won» no more once it is taken away.
+  m = tap(m, "goal", T0 + 5 * MIN);
+  expect(m.scoreUs).toBe(1);
+  m = undoLast(m);
+  expect([m.scoreUs, countOf(m, "goal"), resultOf(m)]).toEqual([0, 0, "tied"]);
+  // The same with − at the end, for a goal and an assist.
+  m = changeCount(tap(m, "assist", T0 + 6 * MIN), "goal", 1);
+  expect(m.scoreUs).toBe(2);
+  m = changeCount(m, "goal", -1);
+  expect(m.scoreUs).toBe(1);
+  m = changeCount(m, "assist", -1);
+  expect(m.scoreUs).toBe(0);
+  // A card taken away leaves the score as it is.
+  m = undoLast(tap(tap(m, "goal", T0 + 7 * MIN), "yellow", T0 + 8 * MIN));
+  expect([m.scoreUs, countOf(m, "goal")]).toEqual([1, 1]);
+});
+
+test("a score written by hand stays when a tap is taken away", () => {
+  let m = tap(whistle(newMatch("football", T0), T0 + MIN), "goal", T0 + 5 * MIN);
+  m = changeScore(changeScore(m, "us", 1), "us", 1);
+  expect(m.scoreUs).toBe(3);
+  m = undoLast(m);
+  expect([m.scoreUs, countOf(m, "goal")]).toEqual([3, 0]);
+  // Written before the goal: the goal raised nothing, so nothing goes.
+  let n = changeScore(newMatch("futsal", T0), "us", 1);
+  n = undoLast(tap(n, "goal", T0));
+  expect(n.scoreUs).toBe(1);
+});
+
+test("a match kept before part B7 keeps its score as it did", () => {
+  const { raisedUs: _raised, ...before } = tap(newMatch("football", T0), "goal", T0);
+  expect(before.scoreUs).toBe(1);
+  expect(undoLast(before).scoreUs).toBe(1);
+});
+
+test("«Keep running» after the end opens again the half the end closed", () => {
+  // Stopped in the first half at 20', back at 24': the first half goes
+  // on, the four minutes counted, as on the referee's watch.
+  let m = whistle(newMatch("football", T0), T0 + 2 * MIN);
+  m = endMatch(m, T0 + 20 * MIN);
+  expect(phaseOf(m)).toBe("break");
+  m = resumeMatch(m);
+  expect([phaseOf(m), m.endedMs]).toEqual(["first", null]);
+  m = tap(m, "goal", T0 + 26 * MIN);
+  expect(minuteOf(m, m.events[0])).toBe(25);
+  // The whistle then ends the first half, as always.
+  m = whistle(m, T0 + 33 * MIN);
+  expect(m.halves).toEqual([{ fromMs: T0 + 2 * MIN, toMs: T0 + 33 * MIN }]);
+  // In the second half, the same: not «over».
+  m = endMatch(whistle(m, T0 + 38 * MIN), T0 + 50 * MIN);
+  expect(phaseOf(m)).toBe("over");
+  expect(phaseOf(resumeMatch(m))).toBe("second");
+});
+
+test("ended in the break, «Keep running» goes back to the break", () => {
+  let m = whistle(whistle(newMatch("futsal", T0), T0 + MIN), T0 + 21 * MIN);
+  m = resumeMatch(endMatch(m, T0 + 23 * MIN));
+  expect(phaseOf(m)).toBe("break");
+  expect(m.halves).toEqual([{ fromMs: T0 + MIN, toMs: T0 + 21 * MIN }]);
+  // A match kept before, which does not say: it goes on as it did.
+  const { closedAtEnd: _closed, ...before } = endMatch(
+    whistle(newMatch("futsal", T0), T0 + MIN),
+    T0 + 9 * MIN,
+  );
+  expect(phaseOf(resumeMatch(before))).toBe("break");
 });

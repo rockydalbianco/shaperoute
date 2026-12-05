@@ -4370,6 +4370,14 @@ export const ES: Table = {
   "Remove from saved": "Quitar de las guardadas",
   "This recipe is no longer on MuW. This is the copy saved on your phone.":
     "Esta receta ya no está en MuW. Esta es la copia guardada en tu teléfono.",
+  // src/feed, src/social (TASK-564 part C2: the recipe in the Feed, in the «+» and on the profile; approved by the user on 2026-12-05)
+  Recipe: "Receta",
+  "Share a recipe of yours, with photo and steps":
+    "Comparte una receta tuya, con foto y pasos",
+  "Choose a recipe": "Elige una receta",
+  // end of TASK-564 part C2
+  // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
+  "Send it to a friend": "Envíasela a un amigo",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Añadir desde una foto",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
@@ -4627,6 +4635,25 @@ export const ES: Table = {
   "Long press a tile of «Last outing» to choose its number.":
     "Mantén pulsada una casilla de «Última salida» para elegir su número.",
   "Restore defaults": "Restablecer",
+
+  // src/spots/SpotsMap.tsx, SpotSheet.tsx, spotText.ts and the «Spots» tab (TASK-533 part E, approved by the user on 2026-12-05)
+  "Zoom in to see the spots.": "Acerca el mapa para ver los spots.",
+  "Zoom in to see all the spots.": "Acerca el mapa para verlos todos.",
+  "The spots could not be loaded.": "No se pudieron cargar los spots.",
+  "Unnamed spot": "Spot sin nombre",
+  "Missing a spot? Add it on OpenStreetMap.":
+    "¿Falta un spot? Añádelo en OpenStreetMap.",
+  "No spots here on OpenStreetMap yet.": "OpenStreetMap aún no tiene spots aquí.",
+  Marina: "Puerto deportivo",
+  "Sailing club": "Club náutico",
+  "Spots map": "Mapa de spots",
+  Spots: "Spots",
+  "Search spots": "Buscar spots",
+  "Your outings here: {count}": "Tus salidas aquí: {count}",
+
+  // src/water/SurfaceWindCard.tsx (TASK-533 part D2, Allegato A approved 2026-12-02)
+  "Gusts {speed}": "Rachas {speed}",
+  "Wind not available": "Viento no disponible",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Tu salida",

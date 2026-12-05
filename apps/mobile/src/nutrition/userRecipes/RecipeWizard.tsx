@@ -73,6 +73,9 @@ type Props = {
   /** The recipe to go on writing; null starts a new one. */
   recipeId: string | null;
   onClose: () => void;
+  /** The guide is gone from the screen: what follows it may open (the
+   * publishing, from the Feed's «+», part C2). */
+  onGone?: () => void;
 };
 
 /**
@@ -87,12 +90,17 @@ type Props = {
  *
  * Off with the rest of the users' recipes (userRecipesOn.ts).
  */
-export function RecipeWizard({ visible, recipeId, onClose }: Props) {
+export function RecipeWizard({ visible, recipeId, onClose, onGone }: Props) {
   if (!USER_RECIPES_ON) {
     return null;
   }
   return (
-    <NutritionSheet visible={visible} onClose={onClose} testID="recipe-wizard">
+    <NutritionSheet
+      visible={visible}
+      onClose={onClose}
+      onGone={onGone}
+      testID="recipe-wizard"
+    >
       {/* Mounted with the sheet: the recipe as it is at every opening. */}
       <Body key={recipeId ?? "new"} recipeId={recipeId} onClose={onClose} />
     </NutritionSheet>

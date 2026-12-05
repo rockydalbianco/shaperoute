@@ -1,6 +1,6 @@
-import { File, Paths } from "expo-file-system";
 import { useSyncExternalStore } from "react";
 
+import { keptDocument } from "../../storage/keptValue";
 import { myRecipeNumber } from "./myRecipes";
 
 /**
@@ -76,24 +76,17 @@ export function publishedListFrom(data: unknown): readonly PublishedRecipe[] {
   return list;
 }
 
+/** Written through a copy beside it (TASK-566, part C1b): a write cut
+ * short, which leaves the file empty, does not make the phone forget which
+ * recipes are on MuW. */
+const publishedFile = keptDocument(PUBLISHED_FILE);
+
 function load(): readonly PublishedRecipe[] {
-  try {
-    const file = new File(Paths.document, PUBLISHED_FILE);
-    return file.exists ? publishedListFrom(JSON.parse(file.textSync()) as unknown) : [];
-  } catch {
-    return [];
-  }
+  return publishedListFrom(publishedFile.load());
 }
 
 function save(list: readonly PublishedRecipe[]): boolean {
-  try {
-    const file = new File(Paths.document, PUBLISHED_FILE);
-    file.create({ overwrite: true });
-    file.write(JSON.stringify(list));
-    return true;
-  } catch {
-    return false;
-  }
+  return publishedFile.save(list);
 }
 
 let state: readonly PublishedRecipe[] | null = null;

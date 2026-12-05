@@ -63,6 +63,7 @@ import { useThemedRoute } from "./src/explore/useThemedRoute";
 import { FavoriteHeart } from "./src/favorites/FavoriteHeart";
 import { SaveRouteButton } from "./src/favorites/SaveRouteButton";
 import { useWatchRuns } from "./src/watch/useWatchRuns";
+import { clearsPhoneRun } from "./src/watch/watchRunEnd";
 import {
   drawnKeepable,
   exploredKeepable,
@@ -231,6 +232,9 @@ import { OutingsToday } from "./src/sportmode/OutingsToday";
 import { outingActivityOf } from "./src/sportmode/sportMode";
 import { SportTabIcon } from "./src/sportmode/SportTabIcon";
 import { TakeoffsTabPage } from "./src/sportmode/TakeoffsTabPage";
+import { SpotsTabIcon } from "./src/spots/SpotsTabIcon";
+import { SPOTS_TAB_TITLE, SpotsTabPage } from "./src/spots/SpotsTabPage";
+import { isWaterSport } from "./src/water/waterSport";
 import { TrainingTabIcon } from "./src/trainingmode/TrainingTabIcon";
 import { TrainingTodayPage } from "./src/trainingmode/TrainingTodayPage";
 import { TrainingWorkoutsPage } from "./src/trainingmode/TrainingWorkoutsPage";
@@ -295,6 +299,8 @@ type Screen =
   | "outings"
   // The page of the paragliding mode (TASK-526 part C): «Takeoffs».
   | "takeoffs"
+  // The page of the mode on the water (TASK-533 part E): «Spots».
+  | "waterSpots"
   // The page of the Yoga mode (TASK-531 part B3, ADR-0426): «Practice».
   | "yogaPractice"
   // The page of the football and five-a-side mode (TASK-552 part B4b).
@@ -320,6 +326,9 @@ type Finished = {
   line: ScorableRun["route"];
   /** Stopped just now, its route still on screen: it can go on. */
   resumable: boolean;
+  /** The sport a workout of the watch came with, over «Settings» at its
+   * «Save» (TASK-533 part F1b); absent for a run of the phone. */
+  sport?: RunActivity;
 };
 
 /** A route of "Explore" run with the directions asked for it (TASK-145). */
@@ -970,6 +979,10 @@ function MuW() {
   // «Save & redo» (TASK-451): what «Draw» opens with once «Save» kept the run.
   const redoAfterSave = useRef<Redo | null>(null);
   const ended = finishing ? finished.run : freeFinishing ? freeFinished.run : null;
+  // The end on screen, with the sport a workout of the watch came with: its
+  // «Save» reads that workout, not the file of the phone's run (TASK-533
+  // part F1b).
+  const endedHere = finishing ? finished : freeFinishing ? freeFinished : null;
   // Whose the run on screen is (TASK-507 part B2, the user's choice
   // «Nascosta finché rientra»): the end of another account's run leaves the
   // screen, and the run waits on the phone, set aside (trackStore), until
@@ -1138,7 +1151,10 @@ function MuW() {
   // activities» (TASK-370 part B3c2): the end of a run of always.
   useWatchRuns((watch) => {
     if (watch.kind === "route") {
-      setFinished(finishedRun(watch.run, false));
+      setFinished({
+        ...finishedRun(watch.run, false),
+        sport: (watch.run.activity ?? "running") as RunActivity,
+      });
       setScreen("finish");
     } else {
       setFreeFinished({
@@ -1274,7 +1290,11 @@ function MuW() {
   /** «Discard», or what follows «Save»: the run leaves the file of the run
    * in progress, with its score or without, and the screen. */
   function onDiscardRun() {
-    clearRun();
+    // A workout of the watch was never in the file: a run of the phone left
+    // there stays (TASK-533 part F1b).
+    if (clearsPhoneRun(finished ?? freeFinished)) {
+      clearRun();
+    }
     if (finished !== null) {
       leaveFinish();
     } else {
@@ -2085,7 +2105,8 @@ function MuW() {
             onSave={onSaveRun}
             onDiscard={onDiscardRun}
             saveRef={endSave}
-            sport={freeFinishing ? freeFinished.sport : undefined}
+            sport={endedHere?.sport}
+            watchRun={endedHere?.sport !== undefined ? endedHere.run : undefined}
           />
         )}
         {/* The stretching, over the whole screen, until done or skipped
@@ -2515,6 +2536,17 @@ function MuW() {
                         lazy: true,
                         render: () => <OutingsPage activity={outingsActivity} />,
                       },
+                      // On the water, «Spots» (TASK-533 part E): in the bar
+                      // only while SPOTS_ON.
+                      waterSpots: isWaterSport(outingsActivity)
+                        ? {
+                            title: t(SPOTS_TAB_TITLE),
+                            label: t(SPOTS_TAB_TITLE),
+                            face: (selected) => <SpotsTabIcon selected={selected} />,
+                            lazy: true,
+                            render: () => <SpotsTabPage sport={outingsActivity} />,
+                          }
+                        : undefined,
                     },
               // The paragliding mode's own pages (TASK-526 part C, ADR-0421):
               // only while FLIGHT_MODE_ON puts the sport in it.

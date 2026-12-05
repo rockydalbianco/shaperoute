@@ -2090,13 +2090,24 @@ export type PushLanguage = "en" | "de" | "it" | "es" | "fr";
  * PUT /me/push-token (TASK-262): this phone's Expo push token, sent once the
  * phone allowed notifications and «Push notifications» is on. `language`
  * is the app's on this phone: the notifications are written in it, in
- * English without it. Taken back with DELETE /me/push-token/{token}. Both
- * answer 204.
+ * English without it. Taken back with POST /me/push-token/forget
+ * (`PushTokenForgetRequest`; DELETE /me/push-token/{token} stays for the
+ * apps of before). Both answer 204.
  */
 export interface PushTokenRequest {
   token: string;
   platform: PushPlatform;
   language?: PushLanguage | null;
+}
+
+/**
+ * POST /me/push-token/forget (TASK-567 part C1): the token this phone takes
+ * back, in the body and not in the path, so that no access log writes it.
+ * 204, also for a token the account did not have; 422 for one that is not
+ * an Expo token.
+ */
+export interface PushTokenForgetRequest {
+  token: string;
 }
 
 /**
@@ -3517,6 +3528,7 @@ export interface ImagePenUpRouteRequest extends Omit<ImageRouteRequest, "pen_up"
 export * from "./gym.ts";
 export * from "./poolSwim.ts";
 export * from "./match.ts";
+export * from "./indoorMatch.ts";
 export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";

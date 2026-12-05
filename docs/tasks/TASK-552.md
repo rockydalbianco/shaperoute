@@ -657,6 +657,48 @@ dal Coordinatore):
 - su Android, il plugin di Health Connect e il permesso di lettura della
   distanza (`READ_DISTANCE`).
 
+### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
+
+La scansione del pomeriggio (`out/scan-2026-12-05/PROPOSTE.md`, «Da
+passare ai task aperti»; sì dell'utente a tutta la scansione alle 12:12Z)
+ha letto 9216f809. Tutti e quattro i difetti sono confermati su main
+8f1765ff.
+
+- **(a) «Annulla» e «−» lasciano il punteggio alzato.** `tap` e il «+»
+  del riepilogo alzano «Noi» fino a gol + assist (`raiseScore`). `undoLast`
+  e il «−» tolgono il tocco ma non abbassano il punteggio: un gol toccato
+  per sbaglio salva «1–0 · Vinta». Correzione: la partita ricorda quanti
+  punti ha alzato da sola e li toglie quando toglie il tocco. Un punteggio
+  scritto a mano non si tocca.
+- **(b) «Continua» dopo «Stop» chiude il tempo in corso.** `endMatch`
+  chiude il tempo aperto all'ultimo punto della traccia. Tornando con
+  «Continua», `useMatchUnderWay` toglie solo `endedMs`, e la partita va in
+  «Intervallo» (o finisce, se era il 2° tempo). Il fischio dopo apre un
+  tempo nuovo e i minuti di mezzo si perdono. Correzione: `endMatch`
+  ricorda il tempo che ha chiuso e «Continua» lo riapre. Cosa contano i
+  minuti fermi è una scelta dell'utente, chiesta con una proposta.
+- **(c) «Oggi» chiede solo la stagione in corso** (`matchSeasonOf`): dal
+  1° agosto l'ultima partita sparisce e la settimana a cavallo si taglia.
+  Correzione: `lastYearOf`, come «Oggi» delle uscite e dell'acqua.
+- **(d) `GET /pitches` senza limite.**
+  - Il lucchetto `_asking` è globale e senza scadenza: ogni richiesta di
+    una cella nuova aspetta in fila le altre, ognuna fino a 15 s, e tiene
+    un thread dell'API.
+  - Usa lo stesso Overpass del motore, senza un limite per account e
+    senza ricordare i fallimenti: un Overpass giù viene richiesto a ogni
+    richiesta.
+  - Correzione:
+    - il lucchetto con un'attesa massima, poi 503;
+    - un fallimento ricordato per cella per qualche minuto, poi 503 senza
+      chiedere;
+    - un limite per account (`RateLimiter` di `access.py`), poi 429.
+
+**Dove vanno** (deciso dall'agente su delega dell'utente):
+- **B7, app**: (a), (b) e (c), prima della B6b, perché (a) e (b) rovinano
+  dati salvati.
+- **B8, server**: (d), dopo la #2093 in main, perché tocca anche
+  `matches.py`.
+
 ## Criteri di accettazione
 
 - [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.

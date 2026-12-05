@@ -114,13 +114,13 @@ function isSent(value: unknown): value is LiveShareSent {
   return isRecord(value) && Array.isArray(value.sent) && Array.isArray(value.skipped);
 }
 
-function isView(value: unknown): value is LiveView {
+export function isView(value: unknown): value is LiveView {
   return (
     isRecord(value) && typeof value.status === "string" && Array.isArray(value.points)
   );
 }
 
-function isLiveItem(value: unknown): value is LiveItem {
+export function isLiveItem(value: unknown): value is LiveItem {
   return (
     isRecord(value) && typeof value.id === "string" && typeof value.state === "string"
   );

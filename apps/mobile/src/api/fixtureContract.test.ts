@@ -1,0 +1,157 @@
+/// <reference types="node" />
+
+import { readdirSync, readFileSync, statSync } from "fs";
+import { join } from "path";
+
+import approveFollowers from "@shaperoute/shared-types/fixtures/approve-followers.json";
+import commentError from "@shaperoute/shared-types/fixtures/comment-error.json";
+import drawingSki from "@shaperoute/shared-types/fixtures/drawing-ski.json";
+import drawingSleep from "@shaperoute/shared-types/fixtures/drawing-sleep.json";
+import drawingsDetails from "@shaperoute/shared-types/fixtures/drawings-details.json";
+import feedFollowing from "@shaperoute/shared-types/fixtures/feed-following.json";
+import flightBests from "@shaperoute/shared-types/fixtures/flight-bests.json";
+import flightSplit from "@shaperoute/shared-types/fixtures/flight-split.json";
+import groupActivity from "@shaperoute/shared-types/fixtures/group-activity.json";
+import liveView from "@shaperoute/shared-types/fixtures/live-view.json";
+import myDrawingImported from "@shaperoute/shared-types/fixtures/my-drawing-imported.json";
+import newAccountError from "@shaperoute/shared-types/fixtures/new-account-error.json";
+import plannedLive from "@shaperoute/shared-types/fixtures/planned-live.json";
+import recommendedBike from "@shaperoute/shared-types/fixtures/recommended-route-bike.json";
+import recommendedPenUp from "@shaperoute/shared-types/fixtures/recommended-route-pen-up.json";
+import resortPosts from "@shaperoute/shared-types/fixtures/resort-posts.json";
+import routeJobFirst from "@shaperoute/shared-types/fixtures/route-job-first.json";
+import routeJobRunning from "@shaperoute/shared-types/fixtures/route-job-running.json";
+import routeResultAnchored from "@shaperoute/shared-types/fixtures/route-result-anchored.json";
+import routeResultPaddling from "@shaperoute/shared-types/fixtures/route-result-paddling.json";
+import runPostFlight from "@shaperoute/shared-types/fixtures/run-post-flight.json";
+
+import { isRecommendedDetail } from "../explore/recommendedRoutes";
+import { isLiveItem, isView } from "../liveShare/liveShareApi";
+import { isRunPost } from "./activities";
+import { isApproveFollowersSwitch } from "./approveFollowers";
+import { isDrawing, isDrawingsPage, isMyDrawing } from "./drawings";
+import { isFeedPage } from "./feed";
+import { isFlightBests } from "./flightBests";
+import { isResortPostsPage } from "./resortFollows";
+import { isApiError, isRouteJob, isRouteResult, withKnownTurns } from "./routes";
+import { isFlightSplit } from "./runStats";
+
+/**
+ * Every server answer in `packages/shared-types/fixtures` that the app reads
+ * goes through the guard the app checks it with (TASK-575 B1). A server
+ * change that the app would refuse turns this test red instead of making the
+ * phone answer «bad answer».
+ *
+ * Every answer passes `withKnownTurns` first, as `call` in `routes.ts` does
+ * with every body the app gets.
+ */
+
+type Guard = (body: unknown) => boolean;
+
+const ANSWERS: readonly [name: string, fixture: unknown, guard: Guard][] = [
+  ["approve-followers", approveFollowers, isApproveFollowersSwitch],
+  ["comment-error", commentError, isApiError],
+  ["new-account-error", newAccountError, isApiError],
+  ["drawing-ski", drawingSki, isDrawing],
+  ["drawing-sleep", drawingSleep, isDrawing],
+  ["drawings-details", drawingsDetails, isDrawingsPage],
+  ["my-drawing-imported", myDrawingImported, isMyDrawing],
+  ["feed-following", feedFollowing, isFeedPage],
+  ["group-activity", groupActivity, isFeedPage],
+  ["flight-bests", flightBests, isFlightBests],
+  ["flight-split", flightSplit, isFlightSplit],
+  ["live-view", liveView, isView],
+  ["planned-live", plannedLive, isLiveItem],
+  ["recommended-route-bike", recommendedBike, isRecommendedDetail],
+  ["recommended-route-pen-up", recommendedPenUp, isRecommendedDetail],
+  ["resort-posts", resortPosts, isResortPostsPage],
+  ["route-job-first", routeJobFirst, isRouteJob],
+  ["route-job-running", routeJobRunning, isRouteJob],
+  ["route-result-anchored", routeResultAnchored, isRouteResult],
+  ["route-result-paddling", routeResultPaddling, isRouteResult],
+  ["run-post-flight", runPostFlight, isRunPost],
+];
+
+test.each(ANSWERS)("the app accepts the server answer %s", (_name, fixture, guard) => {
+  expect(guard(withKnownTurns(fixture))).toBe(true);
+});
+
+test("the first route of a job asked with ?first=1 can be drawn", () => {
+  const job = withKnownTurns(routeJobFirst) as { first?: unknown };
+  expect(isRouteResult(job.first)).toBe(true);
+});
+
+/**
+ * Fixtures that are no answer the app reads: requests and push data are
+ * checked by the API's tests (by name, below); these are contract constants,
+ * requests with an answer-like name, what the server sends to Strava, and
+ * an answer no app screen asks for yet.
+ */
+const NOT_READ_BY_THE_APP = new Set([
+  // Contract constants, checked by packages/shared-types and the API.
+  "contract",
+  "directions",
+  "edit-reasons",
+  "image-limits",
+  "image-reasons",
+  "route-alternatives",
+  "route-job-statuses",
+  "run-activities",
+  "shape-reading-limits",
+  // Bodies the app sends, despite the name.
+  "gym-session-heart",
+  "gym-session-stretch",
+  "indoor-match",
+  "pool-swim-heart",
+  "yoga-session",
+  // What the server sends to Strava.
+  "strava-send-description",
+  "strava-send-post",
+  // No app screen asks for the sign-in providers yet.
+  "sign-in-providers",
+]);
+
+const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);
+
+const APP = join(__dirname, "..", "..");
+const FIXTURES = join(APP, "..", "..", "packages", "shared-types", "fixtures");
+const SKIPPED = new Set(["node_modules", "ios", "android", ".expo"]);
+
+function appTests(directory: string): string[] {
+  return readdirSync(directory).flatMap((name) => {
+    if (SKIPPED.has(name)) {
+      return [];
+    }
+    const path = join(directory, name);
+    if (statSync(path).isDirectory()) {
+      return appTests(path);
+    }
+    return /\.test\.tsx?$/.test(name) ? [path] : [];
+  });
+}
+
+test("every answer fixture is read by an app test or listed as not an app answer", () => {
+  const read = new Set<string>();
+  for (const path of appTests(APP)) {
+    for (const match of readFileSync(path, "utf8").matchAll(
+      /fixtures\/([\w.-]+)\.json/g,
+    )) {
+      read.add(match[1]);
+    }
+  }
+  const fixtures = readdirSync(FIXTURES)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => name.slice(0, -".json".length));
+  expect(fixtures.length).toBeGreaterThan(300);
+  const unread = fixtures.filter(
+    (name) =>
+      !read.has(name) && !isRequestOrPush(name) && !NOT_READ_BY_THE_APP.has(name),
+  );
+  expect(unread).toEqual([]);
+  // A name listed here that a test now reads, or that no longer exists,
+  // leaves the list.
+  const stale = [...NOT_READ_BY_THE_APP].filter(
+    (name) => read.has(name) || !fixtures.includes(name),
+  );
+  expect(stale).toEqual([]);
+});

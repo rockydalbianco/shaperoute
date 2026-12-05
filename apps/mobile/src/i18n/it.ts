@@ -4612,4 +4612,10 @@ export const IT: Table = {
   "Record your match": "Registra la partita",
   "Record your round": "Registra il giro",
   // end of TASK-552 part B1
+  // TASK-347 part E1: the magnet of «Draw on the map»
+  Magnet: "Magnete",
+  "Faithful@@magnet": "Fedele",
+  "Normal@@magnet": "Normale",
+  "Roads@@magnet": "Strade",
+  // end of TASK-347 part E1
 };

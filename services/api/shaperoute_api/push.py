@@ -3,9 +3,10 @@
 
 The app sends its Expo push token once the phone allowed notifications and
 «Push notifications» is on in «Settings» (PUT /me/push-token); it takes it
-back when the switch goes off or the account logs out (DELETE
-/me/push-token/{token}). One row per token: a phone belongs to the account
-that sent its token last.
+back when the switch goes off or the account logs out (POST
+/me/push-token/forget, the token in the body; DELETE /me/push-token/{token}
+stays for the apps of before, TASK-567 part C1). One row per token: a
+phone belongs to the account that sent its token last.
 
 Five events are notified, the same list for every channel (the user's
 choice of 2026-10-07): a follow request, a follow request accepted, a
@@ -185,6 +186,16 @@ class PushTokenRequestBody(BaseModel):
         default=None,
         description="The app's language on this phone; English without it.",
     )
+
+
+class PushTokenForgetRequestBody(BaseModel):
+    """POST /me/push-token/forget: the token this phone takes back, in the
+    body, so that it is not written in the access log as a path would be
+    (TASK-567 part C1)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(max_length=MAX_TOKEN_LENGTH, pattern=TOKEN_PATTERN)
 
 
 # --- The tokens, in the database ---
@@ -1100,7 +1111,16 @@ def push_routes() -> APIRouter:
         tokens.keep(user.id, body)
         return Response(status_code=204)
 
-    # Any text: a token that is not one was never kept, and is gone already.
+    # The token in the body, out of the access log (TASK-567 part C1).
+    @router.post("/me/push-token/forget", status_code=204)
+    def forget_push_token_in_body(
+        body: PushTokenForgetRequestBody, tokens: Tokens, user: Me
+    ) -> Response:
+        tokens.forget(user.id, body.token)
+        return Response(status_code=204)
+
+    # The apps of before. Any text: a token that is not one was never kept,
+    # and is gone already.
     @router.delete("/me/push-token/{token}", status_code=204)
     def forget_push_token(token: str, tokens: Tokens, user: Me) -> Response:
         tokens.forget(user.id, token)

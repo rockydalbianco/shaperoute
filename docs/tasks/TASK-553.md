@@ -1,7 +1,7 @@
 # TASK-553 — Motore più veloce, stessi percorsi
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-05 (via del Coordinatore);
-M-a unita (PR #1986, merge `5bd9c5b3`, 2026-12-05); prossima M-b, poi M-c
+M-a unita (PR #1986, merge `5bd9c5b3`, 2026-12-05); M-b = PR #2013, aspetta l'unione dell'utente; poi M-c
 **Fase**: 5 · **Gruppo**: 1 della scansione «migliorie 12-04» (approvata
 dall'utente il 2026-12-04, «Sì, tutti e 7»; numero dal Coordinatore, fork 4)
 **Branch**: parte 0 `docs/TASK-553-part-0` (senza PR, la raccoglie il
@@ -135,6 +135,15 @@ Test nuovo: confronto esatto con la funzione di oggi su punti e contorni
 sintetici (anche celle vuote, segmenti lunghi, punti sul contorno). Più il
 confronto su zone vere come in M-a: le fixture della prova sono piccole e
 non toccano la potatura.
+
+**Stato M-b (2026-12-05)**: PR #2013, ramo `feat/TASK-553-b-corridor`.
+Prova `03eab452d46d`: 9 hash su 9 uguali a `21d14546fe6c` (M-a); righe
+`SAME_ROUTES_AS` motore `03eab452d46d`, nuoto `95e194a82958`, pagaia
+`34ef85dd255b`. Zone vere: 32 piani su 32 identici alla M-a
+(`out/TASK-553/confronto-ma-mb.txt`; i tempi totali non confrontabili, Mac
+carico). Corridoio 150k punti × 64 lati circa 73 → 27 ms; su Milano e
+Bologna 2,5–3,3 volte più veloce (`out/TASK-553/misure_mb.txt`). Celle da
+100 m, scelte sulle zone vere.
 
 ### M-c — forkserver per le partenze vicine (da solo)
 

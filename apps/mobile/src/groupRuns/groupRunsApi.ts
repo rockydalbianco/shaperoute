@@ -12,6 +12,7 @@ import type {
 
 import { type AccountOutcome, ask } from "../api/accounts";
 import { isPerson } from "../api/people";
+import { isRecord } from "../api/guards";
 
 /**
  * The group runs of the API (TASK-309 part A, docs/API.md «Group runs»),
@@ -29,10 +30,6 @@ const STATUSES: readonly GroupRunStatus[] = [
   "over",
   "cancelled",
 ];
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
-}
 
 function isPoint(value: unknown): boolean {
   return (

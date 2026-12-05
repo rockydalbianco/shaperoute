@@ -1,10 +1,10 @@
 # TASK-569 — App: invii doppi o persi quando si cambia mentre un invio è in corso
 
 **Stato**: Done (2026-12-05) · A #2059, B #2067, C #2077, D #2079 (`0107`
-sul server con il passo 44), E #2107: nessuna modifica fatta durante un
+sul server con il passo 44), E #2107 (b4980985): nessuna modifica fatta durante un
 invio va persa, e un invio ripetuto dopo una risposta persa non crea un
-doppione di messaggi di gruppo né di lezioni; restano l'OTA (A, B, C, E) e
-la prova sul telefono
+doppione di messaggi di gruppo né di lezioni; restano l'OTA 38 (E; A, B, C
+se non già uscite) e la prova sul telefono
 **Fase**: 5 · **Filone**: corsia piccola (scansione dei difetti del 2026-12-05)
 **Branch**: parte 0 `docs/TASK-569-part-0` (senza PR, la raccoglie il
 Coordinatore nel lotto docs); codice `fix/TASK-569-<parte>`, una PR a parte

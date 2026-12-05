@@ -93,6 +93,18 @@ fette): `ui/CloseButton.test.tsx`, `route/DrawButtonSheen.test.tsx`,
     su iOS 26; altrove la velatura di A. Esce in OTA perché il modulo è
     già nella build, ma il vetro vero lo vede solo chi ha la 1.2.0 su
     iOS 26.
+  - **Per la domanda all'utente** (verificato il 2026-12-05):
+    `expo-glass-effect` `~57.0.5` è in `apps/mobile/package.json` su main
+    dalla #1557 (TASK-469 B1, merge c61a42e8), antenato del commit
+    1fc55bfe da cui è stata fatta la build 1.2.0 (iOS 8abaeb92). Quindi B
+    esce in OTA senza cambiare l'impronta nativa. B non si fotografa sui
+    tasti: niente `npm ci` in un worktree su T9 (pesa sulle altre sessioni),
+    e in Expo Go il modulo nativo non è garantito. All'utente si mostrano
+    le foto della parte B di TASK-469 (barra e header di vetro vero),
+    dicendo chiaro che sono il vetro **già in app**, non i tasti nuovi.
+    Rischio noto da TASK-469 B2: sul vetro vero le icone a colore fisso
+    scendono sotto 4,5:1 sopra una foto chiara (vincolo 2), quindi per B
+    ogni tasto va misurato.
 - **1 — I pezzi condivisi** (prima fetta di codice, lista al
   Coordinatore prima): le facce dei tasti in un file nuovo
   (`ui/buttonGlass.ts`, con un componente `ui/GlassButton.tsx` se serve),

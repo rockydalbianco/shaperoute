@@ -1,6 +1,7 @@
 import type { RunActivity } from "@shaperoute/shared-types";
 
 import { SPORT_PROFILES, type SportProfile } from "../sports";
+import { countsWaves, inKnots, inNauticalMiles, isWaterSport } from "../water/waterSport";
 
 /**
  * The sports of the Apple Watch (TASK-370 part A1, ADR-0314), read from the
@@ -22,6 +23,11 @@ export const WATCH_SPORTS_FILE =
  * per 500 m on the water, per 100 m swimming. */
 export type WatchPace = "km" | "paddle" | "swim";
 
+/** Speeds in place of a pace, on the water (TASK-533 part F, ADR-0428): in
+ * knots always, under sail, on a windsurf and with a kite; in km/h or mph,
+ * as «Settings» says, surfing. */
+export type WatchSpeed = "knots" | "units";
+
 export interface WatchSport {
   activity: RunActivity;
   /** In English, as the app names it; the watch translates it. */
@@ -38,6 +44,15 @@ export interface WatchSport {
   gps: boolean;
   /** Offered on the watch. */
   onWatch: boolean;
+  /** Its speeds in place of `pace` (TASK-533 part F); null, the pace.
+   * These three come last and are new: a watch built before part F reads
+   * sports.json all the same, its decoder leaving out keys it does not
+   * know, so the file keeps its version. */
+  speed: WatchSpeed | null;
+  /** Its distance in nautical miles: a boat's (the user's choice 2). */
+  nauticalMiles: boolean;
+  /** It counts its waves, from the watch's own GPS (the user's choice 3). */
+  waves: boolean;
 }
 
 /** What the registry does not say: the sports done indoors, with no GPS. */
@@ -87,6 +102,13 @@ export function watchSportOf(profile: SportProfile): WatchSport {
     guided: profile.drawKm !== undefined,
     gps: !INDOORS.has(profile.activity),
     onWatch: !NOT_ON_WATCH.has(profile.activity),
+    speed: !isWaterSport(profile.activity)
+      ? null
+      : inKnots(profile.activity)
+        ? "knots"
+        : "units",
+    nauticalMiles: inNauticalMiles(profile.activity),
+    waves: countsWaves(profile.activity),
   };
 }
 

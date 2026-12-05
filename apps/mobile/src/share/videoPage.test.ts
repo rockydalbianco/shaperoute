@@ -3,7 +3,7 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
 import { MAPLIBRE_SCRIPT_SLOT } from "../map/mapPage";
-import { MAPLIBRE_JS } from "../map/mapLibreSource";
+import { MAPLIBRE_JS } from "../../vendor/mapLibreSource";
 import { mp4Of, type VideoSample } from "./mp4";
 import { POST_RESULTS } from "./postRun";
 import { bytesOfBase64, samplesOf } from "./videoFile";

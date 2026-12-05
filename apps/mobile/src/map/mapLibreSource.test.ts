@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { MAPLIBRE_CSS, MAPLIBRE_JS } from "./mapLibreSource";
+import { MAPLIBRE_CSS, MAPLIBRE_JS } from "../../vendor/mapLibreSource";
 import {
   MAPLIBRE_CSS_SRI,
   MAPLIBRE_JS_SRI,

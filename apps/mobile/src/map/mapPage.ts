@@ -21,7 +21,7 @@ import { BEND_SHARE, CORNER_SHARE } from "../mapdraw/tools";
 import { MIN_TURN_DEG } from "../mapdraw/turn";
 import { toLngLat } from "./coordinates";
 import { kindLayers, PITCH_3D, TERRAIN_SPEC, withKinds } from "./mapKindStyle";
-import { MAPLIBRE_CSS, MAPLIBRE_JS } from "./mapLibreSource";
+import { MAPLIBRE_CSS, MAPLIBRE_JS } from "../../vendor/mapLibreSource";
 import { darkMapStyle, LABEL_FONT } from "./mapStyle";
 
 /**
@@ -30,7 +30,8 @@ import { darkMapStyle, LABEL_FONT } from "./mapStyle";
  *
  * The library travels with the app (TASK-557 part F, ADR-0439): its script
  * and style go inline in every map page (`withMapLibre`), from
- * `mapLibreSource.ts`, which
+ * `vendor/mapLibreSource.ts` (outside `src/`, so the tests that read the
+ * app's own code do not read the library), which
  * `scripts/copy-maplibre.mjs` writes from the files of this version and
  * refuses unless they match these hashes (the SRI the pages used when they
  * loaded it from unpkg). Nothing of it comes from the network.

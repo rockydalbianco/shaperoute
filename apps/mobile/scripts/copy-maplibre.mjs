@@ -1,10 +1,12 @@
 // TASK-557 part F (ADR-0439): MapLibre GL JS inside the app, not from unpkg.
 //
-// Writes src/map/mapLibreSource.ts: the library's script and style, as two
+// Writes vendor/mapLibreSource.ts: the library's script and style, as two
 // strings the map pages put inline, with the library's licence on top. The
 // version and the SRI hashes are the ones in src/map/mapPage.ts; the files
 // are refused unless their sha384 matches them, so the app ships the very
 // bytes the pages used to load from unpkg. No package in package.json.
+// Outside src/: the tests that read the app's own code (sizes, colours,
+// texts written by hand) must not read a library that is not ours.
 //
 // Run from apps/mobile, when MAPLIBRE_VERSION and its hashes change:
 //
@@ -94,9 +96,9 @@ export const MAPLIBRE_CSS: string = ${JSON.stringify(css)};
 `;
 // Written as the repository's Prettier writes it, so the format check
 // passes on the file as it comes out.
-const target = join(root, "src/map/mapLibreSource.ts");
+const target = join(root, "vendor/mapLibreSource.ts");
 const options = (await prettier.resolveConfig(target)) ?? {};
 writeFileSync(target, await prettier.format(source, { ...options, filepath: target }));
 console.log(
-  `src/map/mapLibreSource.ts: maplibre-gl ${version}, ${js.length + css.length} characters.`,
+  `vendor/mapLibreSource.ts: maplibre-gl ${version}, ${js.length + css.length} characters.`,
 );

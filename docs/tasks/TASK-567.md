@@ -260,6 +260,16 @@ Branch `fix/TASK-567-c3-team-code-tries`.
    `accountProblem`, `account/messages.ts:79`). Il messaggio dell'API
    (`TOO_MANY_CODES`, solo nel JSON) non si vede.
 
+Processi (verificato su `main` il 2026-12-05): l'API in produzione è **un
+solo processo HTTP**. `deploy/compose.yaml:104-133` ha un solo servizio `api`,
+senza `replicas`, con `python -m shaperoute_api --lan`, e
+`__main__.py:484` chiama `uvicorn.run(app, …)` senza `workers`. I
+`RouteProcesses` (`__main__.py:310-316`) sono processi del motore, non
+servono richieste. Quindi la soglia reale è 10, non 10 × processi. Lo
+stesso vale per il conto del login di C2 (5 per IP, 50 per email). Se un
+giorno l'API gira con più worker uvicorn o più repliche, le soglie diventano
+N volte tanto e i conti vanno spostati nel database.
+
 Stato: PR #2065 (54a8c5d5).
 
 **Criteri**

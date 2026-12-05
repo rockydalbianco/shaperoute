@@ -1,8 +1,8 @@
 # TASK-558 — Pulizia dell'app: import pesanti e componenti morti
 
 **Stato**: In lavorazione · parte 0 chiusa il 2026-12-05; A2 #2028, A3
-#2029, A1 #2030, B8 #2031 aperte; A1b dopo «559 C5b in main»; parte B
-proposta chiusa (prova B6: guadagno a runtime zero).
+#2029, A1 #2030, B8 #2031 armate; A1b dopo «559 C5b in main»; parte B
+chiusa per il runtime (B1–B7 non si fanno: prova B6, guadagno zero).
 **Fase**: 5 · **Branch**: `docs/TASK-558-part-0` (questo file, senza PR:
 va nel lotto docs del giorno); poi uno per parte
 (`chore/TASK-558-a1-ui-dead`, `chore/TASK-558-b1-write-to-muw`, …)
@@ -166,6 +166,25 @@ Nella tabella: importatore → modulo (righe) {nomi} · chiusura del modulo.
   {`varioColour`} (44): chiusure piccole.
 - `screens/FeedScreen.tsx` da `feed/FeedPost.tsx`, `PlanPostFlow.tsx`,
   `RoutinePostFlow.tsx`: il Feed le monta comunque.
+
+## Parte B chiusa per il runtime (2026-12-05)
+
+Deciso dal Coordinatore (fork 4) dopo la prova B6: **B1–B7 non si fanno**.
+Si riaprono solo con una misura sul telefono che mostri un guadagno.
+
+- Prova B6, misurata prima del codice: senza gli import di solo tipo, la
+  chiusura di `gym/useSignUpAside.ts` scenderebbe da **1 075** a **~169**
+  moduli (`screens/ownPage.ts` + `activities/activitiesDoor.ts`, 167).
+- Guadagno a runtime **zero**: `ProfileLayer` avvolge tutta l'app
+  (`App.tsx:430`, `<ProfileLayer apiUrl={API_URL}>`) e `App.tsx` importa
+  `useOwnPage` da lì, quindi il modulo è già valutato all'avvio, prima di
+  ogni fine allenamento.
+- Per le altre parti B il modulo di partenza è lazy o si carica al primo
+  uso: con `inlineRequires` il costo resta il corpo del modulo al primo
+  tocco, mai misurato. Muovere ~40 file in zone occupate per un guadagno
+  non provato non vale.
+- Fatta solo la **B8** (`toScript`, codice doppio), che non dipende dal
+  guadagno a runtime.
 
 ## Parti (una PR per gruppo di file)
 
@@ -343,8 +362,7 @@ Quelli elencati per parte qui sopra, e nessun altro.
 - Prova B6 (sola lettura, nessuna PR): la chiusura di `gym/useSignUpAside.ts`
   scenderebbe da 1 075 a ~169 moduli, ma `ProfileLayer` avvolge tutta l'app
   (`App.tsx:430`) ed è già valutato all'avvio: guadagno a runtime **zero**.
-  Proposta al Coordinatore: chiudere la parte B per il runtime; riprenderla
-  solo come pulizia del grafo, a file liberi.
+  Il Coordinatore ha chiuso la parte B (vedi «Parte B chiusa» sotto).
 
 ## Esito
 

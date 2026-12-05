@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
-import { gymToSend } from "./gymOutbox";
+import { gymToSend, keepGymWaiting } from "./gymOutbox";
 import { useGymOutbox } from "./useGymOutbox";
 
 jest.mock("expo-file-system", () => {
@@ -93,6 +93,22 @@ function heldApi(answer: unknown) {
   return { calls, fetchFn, firstOnItsWay, release: () => release() };
 }
 
+/** The API, faked for a whole round: each path answers as told (taken,
+ * a 500, or no network); every call recorded. */
+function scriptedApi(answers: Record<string, "ok" | 500 | "offline">, taken: unknown) {
+  const calls: string[] = [];
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    const path = url.slice(API.length);
+    calls.push(`${init?.method ?? "GET"} ${path}`);
+    const answer = answers[path] ?? "ok";
+    if (answer === "offline") {
+      throw new TypeError("Network request failed");
+    }
+    return answer === 500 ? new Response("{}", { status: 500 }) : Response.json(taken);
+  }) as unknown as typeof fetch;
+  return { calls, fetchFn };
+}
+
 beforeEach(() => {
   files.clear();
   refresh.mockClear();
@@ -122,4 +138,73 @@ test("a workout saved while one goes up goes right after it", async () => {
   );
   await waitFor(() => expect(gymToSend(OWNER)).toEqual([]));
   expect(refresh).toHaveBeenCalled();
+});
+
+const TAKEN = {
+  id: "x",
+  started_at: "2026-11-04T17:30:00Z",
+  duration_s: 3900,
+  rests: 0,
+  rest_s: 0,
+  show_exercises: true,
+  sets: [],
+};
+
+/** Workouts already waiting on the phone, in this order. */
+function waitingWorkouts(keys: string[], show?: boolean): void {
+  for (const key of keys) {
+    keepGymWaiting({
+      owner: OWNER,
+      key,
+      request: manual as GymSessionRequest,
+      ...(show === undefined ? {} : { show }),
+    });
+  }
+}
+
+// The rule of the runs (TASK-572, TASK-252): one workout the API fails on
+// does not keep those after it waiting.
+
+test("a workout the API answers with a 500 does not hold those after it", async () => {
+  waitingWorkouts(["a", "b"]);
+  const api = scriptedApi({ "/me/gym-sessions/a": 500 }, TAKEN);
+  await renderHook(() => useGymOutbox(api.fetchFn), { wrapper });
+  await waitFor(() => expect(gymToSend(OWNER).map((each) => each.key)).toEqual(["a"]));
+  expect(api.calls).toEqual(["PUT /me/gym-sessions/a", "PUT /me/gym-sessions/b"]);
+  expect(refresh).toHaveBeenCalled();
+});
+
+test("two 500s in a row stop the round", async () => {
+  waitingWorkouts(["a", "b", "c"]);
+  const api = scriptedApi(
+    { "/me/gym-sessions/a": 500, "/me/gym-sessions/b": 500 },
+    TAKEN,
+  );
+  await renderHook(() => useGymOutbox(api.fetchFn), { wrapper });
+  await waitFor(() => expect(api.calls).toHaveLength(2));
+  expect(api.calls).toEqual(["PUT /me/gym-sessions/a", "PUT /me/gym-sessions/b"]);
+  expect(gymToSend(OWNER).map((each) => each.key)).toEqual(["a", "b", "c"]);
+});
+
+test("with no network the round stops at the first workout", async () => {
+  waitingWorkouts(["a", "b"]);
+  const api = scriptedApi({ "/me/gym-sessions/a": "offline" }, TAKEN);
+  await renderHook(() => useGymOutbox(api.fetchFn), { wrapper });
+  await waitFor(() => expect(api.calls).toHaveLength(1));
+  expect(api.calls).toEqual(["PUT /me/gym-sessions/a"]);
+  expect(gymToSend(OWNER).map((each) => each.key)).toEqual(["a", "b"]);
+  expect(refresh).not.toHaveBeenCalled();
+});
+
+test("a workout whose exercises cannot be hidden waits, and the next goes", async () => {
+  waitingWorkouts(["a"], false);
+  waitingWorkouts(["b"]);
+  const api = scriptedApi({ "/me/gym-sessions/a/show-exercises": 500 }, TAKEN);
+  await renderHook(() => useGymOutbox(api.fetchFn), { wrapper });
+  await waitFor(() => expect(gymToSend(OWNER).map((each) => each.key)).toEqual(["a"]));
+  expect(api.calls).toEqual([
+    "PUT /me/gym-sessions/a",
+    "PUT /me/gym-sessions/a/show-exercises",
+    "PUT /me/gym-sessions/b",
+  ]);
 });

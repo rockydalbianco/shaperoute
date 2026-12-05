@@ -1,10 +1,12 @@
 import { exerciseByKey } from "../stretch/allExercises";
+import { chainOf, posesOf, SUN_HALF } from "../stretch/flows";
 import {
   composeDay,
   COURSE_DAYS,
   courseByKey,
   COURSES,
   dayKey,
+  dayMinutes,
   dayOfRoutine,
   daysOf,
   stageOf,
@@ -48,11 +50,8 @@ describe("the yoga courses", () => {
     }
   });
 
-  it("keep «Sun salutation» for the flows, with no days yet", () => {
-    expect(COURSES.filter((course) => course.soon).map((course) => course.key)).toEqual(
-      ["course_sun"],
-    );
-    expect(courseByKey("course_sun")?.stages).toEqual([]);
+  it("are all open since the flows (part D)", () => {
+    expect(COURSES.filter((course) => course.soon)).toEqual([]);
   });
 
   it("show four on the stretching home too", () => {
@@ -105,7 +104,7 @@ describe("a day of a course", () => {
     expect(dayOfRoutine("neck")).toBeNull();
     expect(dayOfRoutine("course_toes_d31")).toBeNull();
     expect(dayOfRoutine("course_toes_d00")).toBeNull();
-    expect(dayOfRoutine("course_sun_d01")).toBeNull();
+    expect(dayOfRoutine("course_sun_d08")).toBeNull();
     expect(dayOfRoutine("course_nope_d01")).toBeNull();
   });
 
@@ -118,7 +117,7 @@ describe("a day of a course", () => {
         key,
         day,
         {
-          minutes: course.minutes[0],
+          minutes: dayMinutes(course, day),
           level: intense ? "intense" : "gentle",
           where: "any",
         },
@@ -131,7 +130,8 @@ describe("a day of a course", () => {
     for (const [key, day] of everyDay()) {
       const course = courseByKey(key)!;
       expect(composeDay(course, day)).toEqual(composeDay(course, day));
-      if (day > 1 && stageOf(course, day).index > 0) {
+      const { stage, index } = stageOf(course, day);
+      if (day > 1 && index > 0 && stage.breaths === undefined) {
         expect([key, day, composeDay(course, day).exercises]).not.toEqual([
           key,
           day,
@@ -147,5 +147,49 @@ describe("a day of a course", () => {
     expect(stageOf(beginners, 4)).toEqual({ stage: beginners.stages[1], index: 0 });
     expect(stageOf(beginners, 14)).toEqual({ stage: beginners.stages[3], index: 2 });
     expect(() => stageOf(beginners, 15)).toThrow();
+  });
+});
+
+describe("«Sun salutation» (part D)", () => {
+  const sun = courseByKey("course_sun")!;
+
+  it("is one pose at a time, then slow, then a breath a pose", () => {
+    expect(
+      sun.stages.map((stage) => [stage.title, stage.days, stage.minutes, stage.breaths]),
+    ).toEqual([
+      ["Piece by piece", 2, 5, undefined],
+      ["Slow salutation", 2, 10, 3],
+      ["The whole salutation", 3, 10, 1],
+    ]);
+    for (const stage of sun.stages) {
+      expect(new Set(stage.exercises)).toEqual(new Set(SUN_HALF));
+    }
+  });
+
+  it("holds the poses on their own on the first days, «Get ready» and all", () => {
+    for (const day of [1, 2]) {
+      const session = composeDay(sun, day);
+      expect(session.exercises.some((step) => chainOf(step) !== undefined)).toBe(false);
+      expect(session.choice.minutes).toBe(5);
+    }
+  });
+
+  it("chains them after, the same session every day of a stage", () => {
+    const slow = composeDay(sun, 3);
+    expect(slow.exercises.every((step) => chainOf(step) !== undefined)).toBe(true);
+    expect(slow.hold).toBe(15);
+    expect(composeDay(sun, 4)).toBe(slow);
+    const whole = composeDay(sun, 5);
+    expect(whole.hold).toBe(5);
+    expect(composeDay(sun, 7)).toBe(whole);
+    expect(whole.exercises.filter((step) => chainOf(step)?.ends)).toHaveLength(14);
+    expect(posesOf(whole.exercises).map((pose) => pose.key)).toEqual([
+      "mountain",
+      "forwardFold",
+      "lowLunge",
+      "plank",
+      "cobra",
+      "downDog",
+    ]);
   });
 });

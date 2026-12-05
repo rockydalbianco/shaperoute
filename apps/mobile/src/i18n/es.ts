@@ -4604,6 +4604,11 @@ export const ES: Table = {
   "Start again": "Empezar de nuevo",
   "Your course": "Tu curso",
   // end of TASK-531 part C
+  // TASK-531 part D: the stages of «Sun salutation».
+  "Piece by piece": "Pieza a pieza",
+  "Slow salutation": "Saludo lento",
+  "The whole salutation": "El saludo completo",
+  // end of TASK-531 part D
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
   "Near {place}": "Cerca de {place}",

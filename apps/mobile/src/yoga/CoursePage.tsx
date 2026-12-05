@@ -24,6 +24,7 @@ import {
   startAgain,
   useCourseProgress,
 } from "./courseProgress";
+import { posesOf } from "../stretch/flows";
 import { composeDay, courseByKey, dayKey, daysOf } from "./courses";
 import {
   BACK_COURSES,
@@ -78,6 +79,8 @@ export function CoursePage({ courseKey, activity, onClose }: Props) {
   // once finished, the last.
   const day = asked !== null && stateOf(asked) !== "closed" ? asked : (open ?? days);
   const session = composeDay(course, day);
+  // A sequence's poses once each (part D), not every step of every round.
+  const poses = posesOf(session.exercises);
   const tint = color.stretch.body;
   const name = courseName(course);
   const start = () => {
@@ -204,7 +207,7 @@ export function CoursePage({ courseKey, activity, onClose }: Props) {
             </Text>
           </View>
           <View style={styles.list}>
-            {session.exercises.map((exercise, i) => (
+            {poses.map((exercise, i) => (
               <Tap
                 key={`${exercise.key}-${i}`}
                 style={styles.row}
@@ -217,7 +220,7 @@ export function CoursePage({ courseKey, activity, onClose }: Props) {
                   <View style={[styles.number, { borderColor: tint }]}>
                     <Text style={[styles.numberText, { color: tint }]}>{i + 1}</Text>
                   </View>
-                  {i < session.exercises.length - 1 && <View style={styles.line} />}
+                  {i < poses.length - 1 && <View style={styles.line} />}
                 </View>
                 <View style={styles.rowWords}>
                   <Text style={styles.rowName}>{t(exercise.name)}</Text>

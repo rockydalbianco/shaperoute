@@ -1,8 +1,8 @@
 # TASK-576 — Logica copiata che dà numeri diversi, e codice morto
 
-**Stato**: In corso · parte 0 (lettura) chiusa il 2026-12-05; nessun codice
-prima del via del Coordinatore sulla lista dei file e delle tre risposte
-dell'utente (vedi «Scelte dell'utente»)
+**Stato**: In corso · parte 0 (lettura) chiusa il 2026-12-05, le tre scelte
+dell'utente fatte lo stesso giorno; nessun codice prima del via del
+Coordinatore sulla lista dei file
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-576-part-0` (questo file, senza PR: va nel
 lotto docs del giorno); poi una PR per fetta
@@ -203,16 +203,19 @@ davvero (`MATCHES_ON`, `USER_RECIPES_ON`, `FOOD_PHOTO_ON`,
 1. **Durate sotto il minuto**: oggi la stessa sessione corta si legge
    «0 min» sulla scheda del Feed e della palestra e «1 min» nelle pagine di
    uscite e partite. Proposta: **«1 min» ovunque** (la regola che usano già
-   18 moduli). → risposta: _da chiedere_
+   18 moduli). → **risposta dell'utente (2026-12-05): «1 min» ovunque.**
 2. **Ora del giorno in inglese**: oggi metà dell'app scrive «14:05» e metà
    «02:05 PM». Proposta: **seguire la lingua dell'app** (inglese «2:05 PM»,
-   italiano e le altre «14:05»), come fanno già 6 punti. → _da chiedere_
+   italiano e le altre «14:05»), come fanno già 6 punti. → **risposta
+   dell'utente (2026-12-05): secondo la lingua dell'app.**
 3. **Interruttori sempre accesi**: tolti, la funzione resta uguale; sparisce
    solo la possibilità di spegnerla con un OTA cambiando una riga. Proposta:
    **togliere subito quelli accesi da almeno una settimana** (GEAR_ON,
    TAKEOFFS_ON, SLEEP_POSTS_ON); **gli altri (NUTRITION_ON, YOGA_ON,
    OUTINGS_ON, FLIGHT_MODE_ON) dopo due OTA di produzione** in cui sono
-   usciti accesi. → _da chiedere_
+   usciti accesi. → **risposta dell'utente (2026-12-05): «Tutti subito»** —
+   via tutti e sette adesso, ciascuno nel turno di chi tiene la cartella
+   (D3 con 467, D5 con 489, D6 con 526).
 
 Le risposte si scrivono qui con la data; se cambiano una fetta, la fetta si
 riscrive prima del codice.
@@ -371,9 +374,9 @@ non unito tocca questi file negli ultimi 4 giorni.
 | `map/coordinates.ts` | solo letto da F2 | — |
 | `isRecord`, guardie | TASK-575 | nessuna |
 
-Ordine proposto: A1a, C1a, C2a, F1, E1 subito (cartelle libere, niente di
-visibile); A2 e B dopo le scelte 1 e 2; D1, D2, D3 dopo la scelta 3; le
-fette nelle cartelle degli altri al loro turno, chiesto al Coordinatore.
+Ordine proposto: A1a, C1a, C2a, F1, E1 (cartelle libere, niente di
+visibile), poi A2, B1–B4, D1, D2, D4; le fette nelle cartelle degli altri
+(B5, C2b, D3, D5, D6) al loro turno, chiesto al Coordinatore.
 
 ## Criteri di accettazione
 
@@ -397,5 +400,6 @@ fette nelle cartelle degli altri al loro turno, chiesto al Coordinatore.
 ## Dove siamo
 
 - 2026-12-05: parte 0 chiusa su `origin/main` 32c2f852. Lista dei file
-  mandata al Coordinatore; le tre scelte si chiedono all'utente una alla
-  volta. Nessun codice.
+  mandata al Coordinatore (b7d12bb4). Le tre scelte dell'utente, lo stesso
+  giorno: «1 min» ovunque; ora secondo la lingua dell'app; interruttori
+  tutti subito. Nessun codice.

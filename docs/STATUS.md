@@ -229,7 +229,7 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-576 — Logica copiata che dà numeri diversi, e codice morto**
   (gruppo 6 della scansione del 2026-12-05 pomeriggio, piccola corsia);
   parte 0 chiusa il 2026-12-05 su `docs/TASK-576-part-0`: fette A–F per
-  cartella, tre scelte dell'utente da chiedere, nessun codice prima del via
+  cartella, tre scelte dell'utente fatte; nessun codice prima del via
   del Coordinatore. File: — · `tasks/TASK-576.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si

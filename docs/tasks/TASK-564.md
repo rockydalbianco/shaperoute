@@ -528,13 +528,17 @@ nell'ADR-0442):
 **Stato della parte C1 (2026-12-05)**: testi approvati dall'utente
 (tabella sopra); codice scritto sul `main` che ha la #2046 (TASK-563), la
 #2041 (parte A) e la #2039 (parte B), dopo il via del Coordinatore.
-**PR #2080** in bozza, branch `feat/TASK-564-c1-community-recipes`, solo i
+**PR #2080**, branch `feat/TASK-564-c1-community-recipes`, solo i
 file della lista qui sotto, tutto dietro `USER_RECIPES_ON` (ancora
-`false`). In locale: 228 test dei file toccati e il test delle tabelle dei
+`false`). In locale: i test dei file toccati e il test delle tabelle dei
 testi verdi, `tsc`, lint e Prettier puliti sui file toccati; la suite
-intera la fa la CI. **Resta**: le foto dal simulatore della sezione e di
-una scheda all'utente (turno dal Coordinatore), poi `gh pr ready` e
-«pronta».
+intera la fa la CI. **Prova nel simulatore il 2026-12-05** (Expo Go, API e
+database locali di prova, interruttore acceso solo nel worktree): 16 foto
+in `out/TASK-564/c1/` (la sezione, «See all» coi gruppi, la scheda con una
+e due foto, il menu della segnalazione, «Save», pubblicare, togliere da
+MuW). **L'utente le ha viste e ha detto «Sì, pronta» il 2026-12-05**:
+bozza tolta, «#2080 pronta al verde» `7d353aee` al Coordinatore, che la
+unisce a CI verde. **Resta**: l'unione, poi «564 C1 fatto».
 
 **Decise scrivendo il codice (dall'agente su delega dell'utente; da
 portare nella voce dell'ADR-0442)**:
@@ -583,6 +587,16 @@ portare nella voce dell'ADR-0442)**:
     solo `nutrition/RecipesView.tsx` e `api/reads.ts`, e tutti e due
     chiedono prima l'interruttore; i componenti nuovi, spenti, non
     disegnano e non chiedono nulla.
+11. **Le schede della sezione si chiedono di nuovo quando una ricetta del
+    telefono va su MuW o ne esce** (visto nel simulatore: dopo «Publish» o
+    «Remove from MuW» restavano quelle di prima fino a riaprire la pagina).
+    `UserRecipesSection.tsx` guarda `usePublishedRecipes()` e richiama
+    `reload` dell'elenco; un test lo copre.
+12. **Spazio sopra «Publish» / «On MuW»** nella riga di «My recipes»
+    (`MyRecipePublish.tsx`): il tasto toccava la foto della ricetta.
+13. **Il foglio delle regole pubblica subito** («I agree», la prima
+    volta); la domanda del testo «Publish this recipe?» arriva dalla
+    seconda pubblicazione, come nella scelta 5 dell'utente.
 
 **Aggiunte alla lista, ok del Coordinatore (fork 4) il 2026-12-05**:
 

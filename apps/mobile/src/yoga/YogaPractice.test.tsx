@@ -158,8 +158,33 @@ describe("«Practice» with the live classes on", () => {
     expect(radio("yoga-part-classes").checked).toBe(true);
     expect(screen.getByRole("header", { name: "Live classes" })).toBeOnTheScreen();
     expect(screen.getByText("Morning flow")).toBeOnTheScreen();
-    // The line for the teachers stays under the classes.
+    // The line for the teachers comes first, without «paid», and not at the
+    // foot too (TASK-548 part D3).
+    expect(screen.getByTestId("yoga-teachers-top")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Are you a yoga teacher? Write to us to hold your classes in MuW.",
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("yoga-teachers")).toBeNull();
+    expect(screen.getAllByTestId("yoga-write")).toHaveLength(1);
+  });
+
+  it("writes to MuW from the teachers' line on «Classes»", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    await render(
+      <Doors signedIn={false}>
+        <YogaPractice first="classes" />
+      </Doors>,
+    );
+    await press("yoga-write");
+    expect(openURL).toHaveBeenCalledWith(
+      "mailto:hello@getmuw.app?subject=Working%20with%20MuW",
+    );
+    await press("yoga-part-practices");
+    expect(screen.queryByTestId("yoga-teachers-top")).toBeNull();
     expect(screen.getByTestId("yoga-teachers")).toBeOnTheScreen();
+    openURL.mockRestore();
   });
 
   it("opens on «Classes» when asked", async () => {

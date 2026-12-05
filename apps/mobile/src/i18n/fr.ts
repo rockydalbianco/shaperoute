@@ -4798,5 +4798,8 @@ export const FR: Table = {
   "{count} booked": "Réservations : {count}",
   // TASK-548 part D: «Classes» signed out
   "Log in to book a live class.": "Connecte-toi pour réserver un cours en direct.",
+  // TASK-548 part D3: the teachers' line on «Classes»
+  "Are you a yoga teacher? Write to us to hold your classes in MuW.":
+    "Tu enseignes le yoga ? Écris-nous pour donner tes cours dans MuW.",
   "Delete class": "Supprimer le cours",
 };

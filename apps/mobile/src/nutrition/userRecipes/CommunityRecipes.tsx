@@ -305,7 +305,7 @@ function Page({ door, onClose }: { door: RecipeDoor; onClose: () => void }) {
               style={[gymStyles.chip, on && styles.chipOn]}
               onPress={() => setGroup(one)}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`community-group-${one ?? "all"}`}
             >
               <Text style={gymStyles.chipText}>

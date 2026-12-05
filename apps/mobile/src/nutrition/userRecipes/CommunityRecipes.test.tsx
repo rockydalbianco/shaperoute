@@ -122,11 +122,11 @@ test("the five groups: one chosen asks for its recipes only", async () => {
     "community-group-desserts",
     "community-group-snacks",
   ]);
-  expect(screen.getByTestId("community-group-all")).toBeSelected();
+  expect(screen.getByTestId("community-group-all")).toBeChecked();
   expect(screen.getByTestId("community-group-all")).toHaveTextContent("All");
 
   await fireEvent.press(screen.getByTestId("community-group-breakfast"));
-  expect(screen.getByTestId("community-group-breakfast")).toBeSelected();
+  expect(screen.getByTestId("community-group-breakfast")).toBeChecked();
   // The recipes of before are not shown as this group's.
   expect(screen.queryByTestId(`community-recipe-${RISOTTO.id}`)).toBeNull();
   await screen.findByTestId(`community-recipe-${PORRIDGE.id}`);

@@ -27,7 +27,7 @@ import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
 import { showSavedLogo } from "../intro/SavedLogo";
 import { flightFixesOf, keepFlight } from "../air/flightArchive";
-import { loadRun } from "../navigation/trackStore";
+import { loadRun, type SavedRun } from "../navigation/trackStore";
 import { NutritionInvite } from "../nutrition/NutritionInvite";
 import { runActivityOf } from "../settings/sport";
 import { useSport } from "../settings/useSport";
@@ -92,6 +92,14 @@ type Props = {
    */
   sport?: RunActivity;
   /**
+   * The workout of the Apple Watch on screen (TASK-533 part F1b): the line
+   * of the photos, the night before it and a flight kept come from it, not
+   * from the file of the phone's run, which may hold another run not saved
+   * yet. Nothing goes to the phone's health data: the watch saved the
+   * workout there itself. Absent for a run of the phone.
+   */
+  watchRun?: SavedRun;
+  /**
    * The card folded at the end (TASK-478 part b): this form's «Save», for
    * the strip's, so that it does all that this one does, the choices of
    * the form with it. Null without an account: no «Save» then.
@@ -142,6 +150,7 @@ export function RunEnd({
   sleep: phoneSleep = sleepReader(),
   imported,
   sport: cameWith,
+  watchRun,
   saveRef,
 }: Props) {
   const {
@@ -211,7 +220,9 @@ export function RunEnd({
   // The pages of the post, the map among the photos (TASK-348).
   const [items, setItems] = useState<PostItem[]>([{ kind: "drawing" }]);
   // The line a photo can carry: the run just ended, never an imported one.
-  const [ended] = useState(() => (imported === undefined ? loadRun() : null));
+  const [ended] = useState(
+    () => watchRun ?? (imported === undefined ? loadRun() : null),
+  );
   const [line] = useState<LatLon[] | null>(
     () => ended?.track.fixes.map((fix) => fix.point) ?? null,
   );
@@ -273,11 +284,15 @@ export function RunEnd({
     toGear?.(gear.chosen);
     // The run as the phone keeps it, read before «Save» lets the file go:
     // only after the user's yes to the phone's health data.
-    const run = health !== null && loadHealthOn() ? loadRun() : null;
+    // Never for a workout of the watch: Apple Health has it from the watch.
+    const run =
+      watchRun === undefined && health !== null && loadHealthOn() ? loadRun() : null;
     // A flight is kept whole on the phone too, for its analysis and its
     // IGC file (TASK-479 part F1): the API keeps only its line.
     const flown =
-      imported === undefined && choice.activity === "paragliding" ? loadRun() : null;
+      imported === undefined && choice.activity === "paragliding"
+        ? (watchRun ?? loadRun())
+        : null;
     const kept = onSave();
     setFailed(!kept);
     if (kept) {

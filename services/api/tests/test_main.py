@@ -13,7 +13,7 @@ from shaperoute_api import __main__ as entry
 def served(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     calls: dict[str, Any] = {}
 
-    def run(app: object, host: str, port: int) -> None:
+    def run(app: object, host: str, port: int, **_: object) -> None:
         calls.update(host=host, port=port)
 
     monkeypatch.setattr(entry.uvicorn, "run", run)

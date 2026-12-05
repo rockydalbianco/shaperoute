@@ -30,12 +30,17 @@ from shaperoute_api.winds.grid import (
 from shaperoute_api.winds.sources import (
     ECMWF,
     ICON_D2,
+    ICON_EU,
+    ICON_EU_BASE,
+    dwd_cells_url,
     ecmwf,
     ecmwf_surface_ranges,
     ecmwf_url,
     icon_d2_cells_url,
     icon_d2_single_url,
     icon_d2_surface,
+    icon_eu_single_url,
+    icon_eu_surface,
 )
 from shaperoute_api.winds.store import WindStore
 
@@ -130,18 +135,22 @@ def surface_cells(var: str, hour: int) -> np.ndarray:
     return np.full(CELL_LAT.shape, 8.0 + hour)  # VMAX_10M
 
 
-def icon_files(hours: range) -> dict[str, bytes]:
+def icon_files(hours: range, model: str = ICON_D2) -> dict[str, bytes]:
+    if model == ICON_D2:
+        cells, single = icon_d2_cells_url, icon_d2_single_url
+    else:
+        cells, single = (
+            lambda run, name: dwd_cells_url(ICON_EU_BASE, run, name)
+        ), icon_eu_single_url
     files = {
-        icon_d2_cells_url(RUN, "CLAT"): cells_grib(CELL_LAT),
-        icon_d2_cells_url(RUN, "CLON"): cells_grib(CELL_LON),
+        cells(RUN, "CLAT"): cells_grib(CELL_LAT),
+        cells(RUN, "CLON"): cells_grib(CELL_LON),
     }
     for hour in hours:
         for number, var in ((2, "U_10M"), (3, "V_10M"), (22, "VMAX_10M")):
             if var == "VMAX_10M" and hour == 0:
                 continue
-            files[icon_d2_single_url(RUN, var, hour)] = cells_grib(
-                surface_cells(var, hour), number
-            )
+            files[single(RUN, var, hour)] = cells_grib(surface_cells(var, hour), number)
     return files
 
 
@@ -178,6 +187,23 @@ def test_icon_d2_surface_refuses_a_field_on_other_cells():
     )
     with pytest.raises(ValueError, match="other cells"):
         icon_d2_surface(RUN, Fake(files), hours=range(1), area=GARDA, step_deg=0.1)
+
+
+def test_icon_eu_surface_from_its_own_files_on_the_cells():
+    """ICON-EU (TASK-533 D1c): the same files as ICON-D2's, in its own tree,
+    for the coasts ICON-D2 does not reach."""
+    transport = Fake(icon_files(range(2), ICON_EU))
+    grid = icon_eu_surface(
+        RUN, transport, hours=range(2), area=GARDA, step_deg=0.1, box_deg=0.2
+    )
+    assert grid.source == ICON_EU and grid.hours == (0, 1)
+    assert all("/m/icon-eu/" in url for url, _ in transport.asked)
+    wind, gust = grid.at(45.8, 10.8)[1]
+    assert wind is not None and gust == 9.0
+    assert icon_eu_single_url(RUN, "U_10M", 48) == (
+        "https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/p/U_10M/"
+        "r/2026-12-05T06:00/s/PT048H00M.grib2"
+    )
 
 
 class StepFile:
@@ -309,6 +335,20 @@ def test_the_finest_fresh_surface_with_a_value_is_given(tmp_path: Path):
     assert WindStore(None).best_surface(45.8, 10.8, later) is None
 
 
+def test_icon_eu_comes_between_icon_d2_and_ecmwf(tmp_path: Path):
+    store = WindStore(tmp_path)
+    store.save(a_surface(RUN, ICON_D2, "alps", empty_row=True))
+    store.save(a_surface(RUN, ICON_EU, "europe"))
+    store.save(a_surface(RUN - timedelta(hours=6), ECMWF, "europe"))
+    later = RUN + timedelta(hours=2)
+    assert store.best_surface(45.8, 10.8, later).source == ICON_D2
+    # ICON-D2's empty rim, or ICON-D2 too old: ICON-EU before ECMWF.
+    assert store.best_surface(45.7, 10.8, later).source == ICON_EU
+    assert store.best_surface(45.8, 10.8, RUN + timedelta(hours=13)).source == ICON_EU
+    # ICON-EU is fresh for 18 hours, then ECMWF.
+    assert store.best_surface(45.8, 10.8, RUN + timedelta(hours=19)).source == ECMWF
+
+
 def test_get_winds_surface_numbers_only_from_the_hour_on(tmp_path: Path):
     store = WindStore(tmp_path)
     store.save(a_surface(RUN))
@@ -398,3 +438,48 @@ def test_the_job_fails_only_when_nothing_is_kept(
     for name in ("icon_d2", "icon_d2_surface", "ecmwf"):
         monkeypatch.setattr(job, name, broken)
     assert job.run([ICON_D2, ECMWF], now=RUN + timedelta(hours=3)) == 1
+
+
+def test_the_job_fetches_icon_eu_for_the_surface_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    from shaperoute_api.winds import job
+
+    monkeypatch.setenv("SHAPEROUTE_WINDS_DIR", str(tmp_path))
+    asked: list[datetime] = []
+
+    def surface(run, transport):
+        asked.append(run)
+        return a_surface(run, ICON_EU, "europe")
+
+    monkeypatch.setattr(job, "icon_eu_surface", surface)
+    # At 09:00 the 06 run is not whole yet: the 00 one.
+    assert job.run([ICON_EU], now=RUN + timedelta(hours=3)) == 0
+    assert asked == [RUN - timedelta(hours=6)]
+    assert [p.name for p in tmp_path.glob("*.npz")] == ["icon-eu-europe-surface.npz"]
+    assert len(job.fetches(ICON_EU, RUN, Fake({}))) == 1
+    assert ICON_EU in job.SOURCES
+
+
+def test_a_failed_icon_eu_run_keeps_the_last_good_file_in_one_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+):
+    from urllib.error import HTTPError
+
+    from shaperoute_api.winds import job
+
+    monkeypatch.setenv("SHAPEROUTE_WINDS_DIR", str(tmp_path))
+    WindStore(tmp_path).save(a_surface(RUN - timedelta(hours=6), ICON_EU, "europe"))
+    kept = (tmp_path / "icon-eu-europe-surface.npz").read_bytes()
+
+    def not_yet(run, transport):
+        raise HTTPError("https://opendata.dwd.de/…", 404, "Not Found", None, None)
+
+    monkeypatch.setattr(job, "icon_eu_surface", not_yet)
+    with caplog.at_level("INFO", logger="winds.job"):
+        assert job.run([ICON_EU], now=RUN + timedelta(hours=6)) == 1
+    assert (tmp_path / "icon-eu-europe-surface.npz").read_bytes() == kept
+    assert not list(tmp_path.glob("*.part"))
+    failed = [r for r in caplog.records if "failed" in r.getMessage()]
+    assert len(failed) == 1 and failed[0].exc_info is None
+    assert "404" in failed[0].getMessage()

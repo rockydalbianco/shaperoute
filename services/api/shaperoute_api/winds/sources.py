@@ -8,6 +8,10 @@ under CC BY 4.0, asked by the server alone, never with a user's place.
   (TASK-533 D1a, ADR-0388 precisazione): the cells' centres come from
   CLAT and CLON, and each point of the Alps' grid takes its nearest cell
   (icosahedral.py).
+- **DWD ICON-EU** (TASK-533 D1c): about 5 km over Europe, only the 10 m
+  wind and its gusts for the water, 0–48 h, on the model's own cells like
+  ICON-D2: where ICON-D2 does not reach (Sardinia, the south of Italy,
+  France, Spain, Greece, the North Sea).
 - **ECMWF IFS open data** (data.ecmwf.int): 0.25° over the earth, every
   3 h. One big file per step; its .index says where each field lies, so
   only the 8 fields of LEVELS are fetched by byte range, 4.8 MB of 98 MB.
@@ -39,7 +43,7 @@ from shaperoute_api.winds.grid import (
     crop,
     quantize,
 )
-from shaperoute_api.winds.icosahedral import Nearest, nearest_cells
+from shaperoute_api.winds.icosahedral import BOX_DEG, Nearest, nearest_cells
 
 USER_AGENT = "MuW/1.0 (https://getmuw.app)"
 TIMEOUT_S = 60.0
@@ -49,10 +53,16 @@ TRIES = 3
 WORKERS = 8
 
 ICON_D2 = "icon-d2"
+ICON_EU = "icon-eu"
 ECMWF = "ecmwf"
-ATTRIBUTION = {ICON_D2: "DWD ICON-D2, CC BY 4.0", ECMWF: "ECMWF open data, CC BY 4.0"}
+ATTRIBUTION = {
+    ICON_D2: "DWD ICON-D2, CC BY 4.0",
+    ICON_EU: "DWD ICON-EU, CC BY 4.0",
+    ECMWF: "ECMWF open data, CC BY 4.0",
+}
 
 ICON_D2_BASE = "https://opendata.dwd.de/weather/nwp/v1/m/icon-d2/p"
+ICON_EU_BASE = "https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/p"
 ECMWF_BASE = "https://data.ecmwf.int/forecasts"
 
 # The areas of the take-offs: the Alps for ICON-D2; Europe and the USA,
@@ -71,6 +81,12 @@ ICON_D2_SURFACE = ("U_10M", "V_10M", "VMAX_10M")
 # ECMWF's 10 m wind and the strongest gust of the 3 hours before: in the
 # same file of each step, by byte range like the wind aloft.
 ECMWF_SURFACE = ("10u", "10v", "10fg")
+# ICON-EU's 10 m wind on Europe (TASK-533 D1c): hourly to 48 h; a grid of
+# 0.0625° over cells some 5 km apart, searched in boxes of 0.2° so that the
+# north of Europe still finds its nearest cell.
+ICON_EU_HOURS = tuple(range(0, 49))
+ICON_EU_STEP_DEG = 0.0625
+ICON_EU_BOX_DEG = 0.2
 ECMWF_HOURS = tuple(range(0, 121, 3))
 
 
@@ -259,20 +275,35 @@ def icon_d2_url(run: datetime, var: str, level: int, hour: int) -> str:
     )
 
 
-def icon_d2_cells_url(run: datetime, name: str) -> str:
+def dwd_cells_url(base: str, run: datetime, name: str) -> str:
     """CLAT or CLON: where the run's cells lie, in degrees."""
-    return f"{ICON_D2_BASE}/{name}/{icon_d2_run_path(run)}/PT000H00M.grib2"
+    return f"{base}/{name}/{icon_d2_run_path(run)}/PT000H00M.grib2"
+
+
+def icon_d2_cells_url(run: datetime, name: str) -> str:
+    return dwd_cells_url(ICON_D2_BASE, run, name)
+
+
+def dwd_nearest(
+    base: str,
+    run: datetime,
+    transport: Transport,
+    area: Area,
+    step_deg: float,
+    box_deg: float = BOX_DEG,
+) -> tuple[Nearest, str]:
+    """Where each point of `area` takes its value, for the run's cells."""
+    lat, lat_grid = cells_of(transport.get(dwd_cells_url(base, run, "CLAT")))
+    lon, lon_grid = cells_of(transport.get(dwd_cells_url(base, run, "CLON")))
+    if lat_grid != lon_grid:
+        raise ValueError("CLAT and CLON of two grids")
+    return nearest_cells(lat, lon, area, step_deg, box_deg), lat_grid
 
 
 def icon_d2_nearest(
     run: datetime, transport: Transport, area: Area, step_deg: float
 ) -> tuple[Nearest, str]:
-    """Where each point of `area` takes its value, for the run's cells."""
-    lat, lat_grid = cells_of(transport.get(icon_d2_cells_url(run, "CLAT")))
-    lon, lon_grid = cells_of(transport.get(icon_d2_cells_url(run, "CLON")))
-    if lat_grid != lon_grid:
-        raise ValueError("CLAT and CLON of two grids")
-    return nearest_cells(lat, lon, area, step_deg), lat_grid
+    return dwd_nearest(ICON_D2_BASE, run, transport, area, step_deg)
 
 
 def icon_d2(
@@ -306,26 +337,37 @@ def icon_d2(
         return grid_of(ICON_D2, area, run, hours, (hour_fields(pool, h) for h in hours))
 
 
-def icon_d2_single_url(run: datetime, var: str, hour: int) -> str:
+def dwd_single_url(base: str, run: datetime, var: str, hour: int) -> str:
     """A field at one height above the ground, as U_10M."""
-    return f"{ICON_D2_BASE}/{var}/{icon_d2_run_path(run)}/PT{hour:03d}H00M.grib2"
+    return f"{base}/{var}/{icon_d2_run_path(run)}/PT{hour:03d}H00M.grib2"
 
 
-def icon_d2_surface(
+def icon_d2_single_url(run: datetime, var: str, hour: int) -> str:
+    return dwd_single_url(ICON_D2_BASE, run, var, hour)
+
+
+def icon_eu_single_url(run: datetime, var: str, hour: int) -> str:
+    return dwd_single_url(ICON_EU_BASE, run, var, hour)
+
+
+def dwd_surface(
+    model: str,
+    base: str,
     run: datetime,
     transport: Transport,
-    hours: Sequence[int] = ICON_D2_HOURS,
-    area: Area = ALPS,
-    step_deg: float = ICON_D2_STEP_DEG,
+    hours: Sequence[int],
+    area: Area,
+    step_deg: float,
+    box_deg: float = BOX_DEG,
 ) -> SurfaceGrid:
-    """The 10 m wind and gusts of ICON-D2 on the Alps' grid: the Garda, the
-    upper Adriatic, the Ligurian coast."""
-    nearest, grid_id = icon_d2_nearest(run, transport, area, step_deg)
+    """The 10 m wind and gusts of a DWD model on `area`'s grid, from the
+    model's own cells: U_10M, V_10M and VMAX_10M, one file an hour."""
+    nearest, grid_id = dwd_nearest(base, run, transport, area, step_deg, box_deg)
 
     def one(hour: int, var: str) -> Field | None:
         if var == "VMAX_10M" and hour == 0:
             return None
-        values, of_grid = cells_of(transport.get(icon_d2_single_url(run, var, hour)))
+        values, of_grid = cells_of(transport.get(dwd_single_url(base, run, var, hour)))
         if of_grid != grid_id:
             raise ValueError(f"{var} +{hour} h on other cells")
         return Field(
@@ -343,13 +385,40 @@ def icon_d2_surface(
     ) -> tuple[Field, Field, Field | None]:
         u, v, gust = pool.map(lambda var: one(hour, var), ICON_D2_SURFACE)
         if u is None or v is None:
-            raise ValueError(f"{ICON_D2}: no 10 m wind at +{hour} h")
+            raise ValueError(f"{model}: no 10 m wind at +{hour} h")
         return u, v, gust
 
     with ThreadPoolExecutor(WORKERS) as pool:
         return surface_grid_of(
-            ICON_D2, area, run, hours, (hour_fields(pool, h) for h in hours)
+            model, area, run, hours, (hour_fields(pool, h) for h in hours)
         )
+
+
+def icon_d2_surface(
+    run: datetime,
+    transport: Transport,
+    hours: Sequence[int] = ICON_D2_HOURS,
+    area: Area = ALPS,
+    step_deg: float = ICON_D2_STEP_DEG,
+) -> SurfaceGrid:
+    """The 10 m wind and gusts of ICON-D2 on the Alps' grid: the Garda, the
+    upper Adriatic, the Ligurian coast."""
+    return dwd_surface(ICON_D2, ICON_D2_BASE, run, transport, hours, area, step_deg)
+
+
+def icon_eu_surface(
+    run: datetime,
+    transport: Transport,
+    hours: Sequence[int] = ICON_EU_HOURS,
+    area: Area = EUROPE,
+    step_deg: float = ICON_EU_STEP_DEG,
+    box_deg: float = ICON_EU_BOX_DEG,
+) -> SurfaceGrid:
+    """The 10 m wind and gusts of ICON-EU on Europe (TASK-533 D1c): every
+    coast of MuW's European zone at about 5 km."""
+    return dwd_surface(
+        ICON_EU, ICON_EU_BASE, run, transport, hours, area, step_deg, box_deg
+    )
 
 
 def ecmwf_url(run: datetime, hour: int) -> str:

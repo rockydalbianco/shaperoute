@@ -108,7 +108,7 @@ Nessun test importa questi moduli:
 | `gym/SessionEditor.tsx` | 382 | `setsLabel` :25 |
 | `gear/GearEditor.tsx` | 758 | `boughtOn` :140 |
 | `activities/trackEffort.ts` | 45 | `skiedDay` :19, `trackEffort` :28 |
-| `nutrition/useListKcal.ts` | 40 | `useListKcal` :26 (hook) |
+| `nutrition/useListKcal.ts` | 40 | `useListKcal` :26 (hook): ha già `useListKcal.test.tsx` (TASK-489 C1, attraverso `ActivityRow`), che la scansione non aveva visto. Esce dal task |
 
 Corretto rispetto alla scansione: `nutrition/WeightGoalSheet.tsx` non ha
 logica sua da testare, i calcoli sono in `body/weightGoal.ts` (`withGoal`
@@ -239,8 +239,7 @@ stato): B1 li prova così come sono, non li rinforza.
 
 - **D1** — solo file di test nuovi, nessun file esistente cambia:
   `activities/trackEffort.test.ts` (`trackEffort`, `skiedDay`, anche il
-  ramo dello sci), `nutrition/useListKcal.test.tsx` (con `renderHook`, «412
-  kcal» e «(edited)»), `nutrition/EnergySheet.test.ts` (`activityName`,
+  ramo dello sci), `nutrition/EnergySheet.test.ts` (`activityName`,
   `startTime`, `workoutName`), `water/WaterTodayEditor.test.ts`
   (`cardName`), `gym/SessionEditor.test.ts` (`setsLabel`).
 - **D2** — `gym/GymPlanWizard.tsx`: le sei funzioni pure (`withAdaptOf`,
@@ -346,7 +345,6 @@ apps/mobile/src/pool/poolStore.ts
 ### D1
 ```
 apps/mobile/src/activities/trackEffort.test.ts     (nuovo)
-apps/mobile/src/nutrition/useListKcal.test.tsx     (nuovo)
 apps/mobile/src/nutrition/EnergySheet.test.ts      (nuovo)
 apps/mobile/src/water/WaterTodayEditor.test.ts     (nuovo)
 apps/mobile/src/gym/SessionEditor.test.ts          (nuovo)
@@ -426,7 +424,7 @@ Nessuna: è tutto tecnico, senza effetti visibili.
 - [ ] C2–C4: `grep -rn "function isRecord\|const isRecord\|function isNumber\|const isNumber" apps/mobile/src`
       non trova più nulla fuori da `api/guards.ts` (C4 nel turno di chi
       tiene le cartelle); test toccati verdi.
-- [ ] D1: i cinque test nuovi verdi, nessun file esistente cambiato.
+- [ ] D1: i quattro test nuovi verdi, nessun file esistente cambiato.
 - [ ] D2: il wizard importa le sei funzioni da `planWizardWeeks.ts`;
       test verdi; nessun cambio visibile.
 - [ ] Per ogni PR il diff tocca solo i file della sua parte.
@@ -440,3 +438,7 @@ Nessuna: è tutto tecnico, senza effetti visibili.
   ADR-0452; via ad A, C1, B1, D1, poi B2; C2/C3 fermi fino al «taglio
   fatto» (1.2.2), poi a fette; C4 e D2 col suo via file per file. A la
   unisce lui se il diff è solo i due file nuovi e same-routes è verde.
+- 2026-12-05 — PR aperte: A #2127 (382d502d), C1 #2128 (076dc907), B1
+  #2132 (f98ec9ba), D1 #2135 (bdabc13c, quattro test: `useListKcal` ha già
+  il suo test, lasciato com'è), B2 #2139 (a4c2915b). C2, C3, C4, D2
+  aspettano il via del Coordinatore.

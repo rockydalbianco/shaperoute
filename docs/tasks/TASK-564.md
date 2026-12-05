@@ -548,8 +548,10 @@ scorrimento orizzontale: una voce per `UserRecipeSheet.tsx` in `ROWS`,
 unico file fuori lista, con l'ok del Coordinatore). «#2080 pronta»
 `2da620c2`, riarmata dal Coordinatore. Per la prossima volta: un
 componente nuovo con un `radio` o uno `ScrollView` orizzontale vuole
-`src/a11y` e `src/tabs/TabSwipeOwners.test.ts` in locale. **Resta**:
-l'unione, poi «564 C1 fatto».
+`src/a11y` e `src/tabs/TabSwipeOwners.test.ts` in locale. **#2080 unita
+in `main` il 2026-12-05 (`61a02eb9`): la parte C1 è chiusa per il
+codice**, `USER_RECIPES_ON` ancora `false`. **Resta**: l'OTA 38 a funzione
+spenta (Coordinatore); l'accensione è della parte E.
 
 **Decise scrivendo il codice (dall'agente su delega dell'utente; da
 portare nella voce dell'ADR-0442)**:

@@ -8,6 +8,7 @@ import {
 
 import { type AccountOutcome, ask } from "./accounts";
 import { isDrawingPhoto, isDrawingTag } from "./drawings";
+import { isRecord } from "./guards";
 
 /**
  * The posts of photos only of an account (TASK-312 part C, ADR-0272,
@@ -29,10 +30,6 @@ export type PhotoPostChoice = {
 
 function postPath(key: string): string {
   return `/me/photo-posts/${encodeURIComponent(key)}`;
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
 }
 
 function isStringOrNull(value: unknown): value is string | null {

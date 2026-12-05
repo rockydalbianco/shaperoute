@@ -17,6 +17,7 @@ import { accountProblem, SESSION_ENDED } from "../account/messages";
 import { t } from "../i18n";
 import { type AccountOutcome, ask } from "./accounts";
 import { isDrawingPhoto } from "./drawings";
+import { isRecord } from "./guards";
 
 /**
  * The recipes of the members (TASK-564 part C1, ADR-0442, docs/API.md
@@ -33,10 +34,6 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 function postPath(key: string): string {
   return `/me/recipe-posts/${encodeURIComponent(key)}`;
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
 }
 
 function isNothing(body: unknown): body is null {

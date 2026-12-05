@@ -113,12 +113,12 @@ file oggi (verificato il 2026-12-04 su `main` bec8d9aa e sulle PR aperte).
   compressi; 70 KB di CSS) viaggia con l'app invece di arrivare da unpkg a
   ogni avvio a freddo. Copiata nel repo con la sua LICENSE BSD-3 e uno script
   che ne controlla lo SHA; **niente `maplibre-gl` in `package.json`**.
-- Strada A: `map/mapLibreAsset.ts` la legge una volta come testo (asset
-  `.js.txt`/`.css.txt`, `metro.config.js` aggiunge `txt` alle assetExts) e i
-  costruttori di pagina la mettono in linea; l'origine delle pagine resta
-  about:blank. Prima della PR si misura il costo della stringa da 1,1 MB.
-- **Basta un OTA**: impronta di expo-updates misurata dal Coordinatore con la
-  modifica di `metro.config.js` (iOS 8abaeb92, Android 3e94d1b9: invariata).
+- Strada A, poi rifatta come modulo: `map/mapLibreSource.ts` (scritto da
+  `scripts/copy-maplibre.mjs`, SHA controllato) tiene la libreria come
+  testo; i costruttori di pagina scrivono due segni, e `withMapLibre` ci
+  mette la libreria quando la pagina va alla WebView. Nessun asset, nessuna
+  modifica di Metro: solo JS, quindi **un OTA** (vedi ADR-0439). Prima della
+  PR si misura al simulatore il costo della pagina da 1,1 MB.
 - three.js di `share/videoPage.ts` resta su unpkg: parte a sé, dopo.
 - La riga della privacy su unpkg («serve la libreria della mappa») cambia in
   un commit a parte, al turno della privacy dato dal Coordinatore, nello
@@ -137,7 +137,7 @@ Percorsi sotto `apps/mobile/src/`, ciascuno coi suoi test.
 | C | `feed/FeedRow.tsx`, `feed/FeedRenders.test.tsx` | `ads/useFeedAds.ts`, `screens/FeedScreen.tsx`, `feed/FeedPost.tsx`, `feed/PhotoFeedPost.tsx`, `feed/SleepFeedPost.tsx`, `feed/StylePost.tsx`, `feed/MuwPost.tsx`, `explore/ExploreScreen.tsx` (+ test); alla fine le card non sono state toccate |
 | D | — | `skimode/SkiDayRow.tsx`, `skimode/SkiDaysPage.tsx`, `social/drawingsDoor.ts` (una voce, `thumbSource`) (+ test) **dopo #1943** |
 | E | `water/waterNumbersSame.test.ts`, `activities/mountainTourKeeper.ts` (+ test «stessi numeri») | `water/topSpeed.ts`, `water/surfWaves.ts`, `water/waterNumbers.ts`, `water/WaterLive.tsx`, `screens/SkiTourLive.tsx` (+ test) **dopo 533 C2** |
-| F | `assets/maplibre/*`, `map/mapLibreAsset.ts` (+ test), script di copia | `metro.config.js`, i 5 costruttori di pagina della mappa e le 7 WebView che li mostrano (+ test); `about/content/*` e `site/privacy/*` solo al turno della privacy |
+| F | `map/mapLibreSource.ts` (+ test), `scripts/copy-maplibre.mjs` | `map/mapPage.ts`, i costruttori di pagina (`air/analysisMapPage.ts`, `air/flightMapPage.ts`, `feed/feedMapPage.ts`, `takeoffs/takeoffsMapPage.ts`, `share/videoPage.ts`) e le WebView che li mostrano (`map/MapView.tsx`, `air/AnalysisMap.tsx`, `air/FlightMap.tsx`, `feed/FeedMaps.tsx`, `takeoffs/TakeoffsMap.tsx`, `ski/ResortPistes.tsx`, `skimode/SeasonMap.tsx`, `share/RunVideo.tsx`, `share/VideoPreview.tsx`) (+ test); `about/content/*` e `site/privacy/*` solo al turno della privacy |
 
 Documenti: `docs/tasks/TASK-557.md`; alla chiusura una riga in
 `docs/archive/COMPLETATI.md` e la voce in `STATUS.md` (nella PR docs del
@@ -217,15 +217,19 @@ Sul Mac solo i test jest dei file toccati più `tsc` (`CI=true`,
   46,4 → 0,004 ms, scialpinismo 24,6 → 0,011 ms). Tutte armate dal
   Coordinatore.
 - 2026-12-05: F aggiunta; parte 0 (peso, OTA, strada A) mandata al
-  Coordinatore; impronta invariata; ADR-0439.
+  Coordinatore; impronta invariata; ADR-0439. Poi la strada A rifatta come
+  modulo JS: niente asset né Metro, test dei componenti invariati.
+- 2026-12-05: A2 #1991 (3acbf12e) ed E #1993 (b6d776b5) unite: A–E tutte
+  in main.
 
 ## Cosa resta
 
 - Merge di C, D, A2, E (armate).
-- F dopo #1973 e la 347 E2 in main: commit locale 59c4d977
-  (`metro.config.js`) sul ramo `feat/TASK-557-f-maplibre-asset`, non
-  pushato; poi la riga della privacy al turno dato dal Coordinatore, con il
-  testo scelto dall'utente.
+- F: codice pronto in locale sul ramo `feat/TASK-557-f-maplibre-asset`;
+  manca la misura al simulatore (turno dal Coordinatore), poi la PR. La riga
+  della privacy, col testo scelto dall'utente il 2026-12-05, è su un ramo
+  locale a parte (`feat/TASK-557-f-privacy`): si pusha dopo «privacy: tocca
+  a te».
 - Dopo il merge: OTA dal Coordinatore (la B è nell'OTA 35) e uno sguardo sul
   telefono (Feed che scorre, «Giorni» con foto, uscita in acqua, mappa senza
   rete verso unpkg).

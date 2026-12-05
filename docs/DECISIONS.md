@@ -11368,44 +11368,54 @@ confrontare prima e dopo la parte A.
 **Data**: 2026-12-05 · **Stato**: Proposta (attiva col merge della parte F)
 · **Task**: TASK-557 parte F · numero dal Coordinatore (fork 4) · deciso
 dall'agente su delega dell'utente, scelte confermate dal Coordinatore;
-il testo della privacy è dell'utente · Sostituisce la parte «unpkg»
-dell'ADR-0029
+il testo della privacy l'ha scelto l'utente il 2026-12-05 · Sostituisce la
+parte «unpkg» dell'ADR-0029
 
-**Contesto.** Le pagine della mappa (WebView con `source={{ html }}`, ADR-0029)
-caricano MapLibre GL JS 5.24.0 da unpkg, con SRI, a ogni avvio a freddo:
-1,06 MB di JS (275 KB compressi) e 70 KB di CSS. Senza unpkg raggiungibile
-la mappa non parte, e unpkg vede ogni avvio.
+**Contesto.** Le pagine della mappa (WebView con `source={{ html }}`, ADR-0029),
+la mappa sotto il video compresa, caricano MapLibre GL JS 5.24.0 da unpkg, con
+SRI, a ogni avvio a freddo: 1,06 MB di JS (275 KB compressi) e 70 KB di CSS.
+Senza unpkg raggiungibile la mappa non parte, e unpkg vede ogni avvio.
 
 **Decisione.**
 
-1. La libreria viaggia con l'app: i due file, copiati dal pacchetto npm alla
-   versione fissata con la LICENSE BSD-3, stanno in `apps/mobile/assets/maplibre/`
-   come `.js.txt` e `.css.txt`. Uno script li ricopia e ne controlla lo SHA
-   contro l'SRI di oggi. **Niente `maplibre-gl` in `package.json`.**
-2. `metro.config.js` aggiunge `txt` alle `assetExts`: `.js` sarebbe codice
-   del bundle, e `.css` è tra le `sourceExts` di Expo.
-3. `map/mapLibreAsset.ts` li legge una volta come testo (expo-asset più
-   expo-file-system, già nel binario) e i costruttori di pagina li mettono in
-   linea in `<script>` e `<style>`. L'origine delle pagine resta about:blank,
-   come oggi: tile e API non vedono un'origine nuova.
-4. Prima della PR si misura il costo della stringa da 1,1 MB passata alla
-   WebView. Se pesa, si passa alla strada B: pagina scritta su file accanto
-   alla libreria e caricata con `allowingReadAccessToURL`, come il motore
-   (`PhoneEngineView`).
-5. Esce con un **OTA**: l'impronta di expo-updates con la modifica di
-   `metro.config.js`, misurata dal Coordinatore su una copia pulita, non
-   cambia (iOS 8abaeb92, Android 3e94d1b9).
+1. La libreria viaggia con l'app, dentro il codice JS: `src/map/mapLibreSource.ts`
+   tiene lo script e lo stile come due stringhe, con la licenza BSD-3 in
+   testa. Lo scrive `scripts/copy-maplibre.mjs` dai file della versione di
+   `mapPage.ts`, e li rifiuta se il loro sha384 non è l'SRI di prima; lo
+   ricontrolla `mapLibreSource.test.ts`. **Niente `maplibre-gl` in
+   `package.json`, niente asset, nessuna modifica di Metro.**
+2. I costruttori delle pagine scrivono due segni (`MAPLIBRE_STYLE_SLOT`,
+   `MAPLIBRE_SCRIPT_SLOT`) dove prima c'erano i tag di unpkg. `withMapLibre`
+   ci mette la libreria in linea quando la pagina va alla sua WebView, una
+   volta per pagina, nel `useMemo` che già la costruiva. Così le pagine nei
+   test restano piccole, e i loro script si provano senza la libreria.
+   L'origine delle pagine non cambia: tile e API non vedono un'origine nuova.
+3. Con `inlineRequires` (ADR-0404) il modulo da un megabyte si carica alla
+   prima mappa, non all'apertura dell'app.
+4. Prima della PR si misura al simulatore il costo della pagina da 1,1 MB
+   (bridge e lettura nella WebView) contro unpkg. Se pesa, si passa alla
+   pagina scritta su file accanto alla libreria e caricata con
+   `allowingReadAccessToURL`, come il motore (`PhoneEngineView`).
+5. Esce con un **OTA**: cambia solo il JS. L'impronta non c'entra, perché
+   non si tocca nemmeno `metro.config.js`.
 
-**Scartato**: aggiungere `maplibre-gl` alle dipendenze (una dipendenza nuova
-per due file); un solo `.html` con dentro CSS e JS (nessuna modifica di
-Metro, ma diff e licenza illeggibili); la pagina su file subito (cambia
-l'origine e il modo in cui sette WebView ricevono la pagina, da provare
-prima).
+**Scartato**:
+- aggiungere `maplibre-gl` alle dipendenze: una dipendenza nuova per due file;
+- i file come asset `.js.txt`/`.css.txt` letti con expo-asset (la prima
+  idea): servono `txt` nelle `assetExts` di Metro, che jest-expo non conosce,
+  una lettura asincrona prima di ogni mappa, e i test di ogni componente con
+  una mappa da cambiare;
+- `injectedJavaScriptBeforeContentLoaded`: su Android non è affidabile;
+- la pagina su file subito: cambia l'origine e il modo in cui otto WebView
+  ricevono la pagina, da provare prima.
 
-**Conseguenze**: l'OTA cresce di circa 1,1 MB. La mappa si apre anche senza
-unpkg (le tile restano in rete). Aggiornare MapLibre vuol dire rilanciare lo
-script, non cambiare una costante. three.js di `share/videoPage.ts` resta su
-unpkg fino a una parte sua. Per questo la riga della privacy su unpkg non si
-toglie: dirà che serve la libreria degli animali 3D del video. Il testo lo
-sceglie l'utente; esce in un commit a parte, al turno della privacy e nello
-stesso OTA della F.
+**Conseguenze**:
+- il bundle JS dell'OTA cresce di circa 1,1 MB (circa 285 KB compressi);
+- la mappa si apre anche senza unpkg (le tile restano in rete);
+- aggiornare MapLibre vuol dire cambiare versione e SRI in `mapPage.ts` e
+  rilanciare lo script;
+- three.js di `share/videoPage.ts` resta su unpkg fino a una parte sua. Per
+  questo la riga della privacy su unpkg non sparisce: diventa «unpkg serve
+  la libreria degli animali 3D del video, quando ne crei uno.» nelle 5
+  lingue. Esce in un commit a parte, al turno della privacy dato dal
+  Coordinatore, nello stesso OTA della F.

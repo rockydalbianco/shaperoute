@@ -2,16 +2,21 @@ import drawings from "@shaperoute/shared-types/fixtures/drawings.json";
 import myPost from "@shaperoute/shared-types/fixtures/my-routine-post.json";
 import publicProfile from "@shaperoute/shared-types/fixtures/public-profile.json";
 import type { Drawing, DrawingsPage } from "@shaperoute/shared-types";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import type { AccountOutcome } from "../api/accounts";
 import { forgetFeedMaps } from "../feed/FeedMaps";
 import { DrawingsContext, type DrawingsDoor } from "./drawingsDoor";
 import { DrawingsGrid } from "./DrawingsGrid";
+import { ROUTINE_GRID_TILE_TEST_ID } from "./RoutineGridTile";
 
-// A stretching routine posted in the grid of a profile (TASK-466 part EB):
-// until part EC gives it a cell of its own it is left out, never shown as
-// an empty line; the others stay.
+// A stretching routine posted in the grid of a profile (TASK-466 part EC):
+// a cell of its own, «Stretching routine», its name and the figures of its
+// first exercises, opened by a tap as every drawing is; one that cannot be
+// read is left out, never shown as an empty line, and the others stay.
+
+/** The tile is hidden from a screen reader: the cell's words are heard. */
+const HIDDEN = { includeHiddenElements: true };
 
 const [HEART] = drawings.drawings as Drawing[];
 const ID = publicProfile.public_id;
@@ -57,15 +62,56 @@ function door(list: Drawing[]) {
     back: () => {},
     leave: () => {},
   };
-  return { value };
+  return { value, open: value.open as jest.Mock };
 }
 
 beforeEach(() => {
   forgetFeedMaps();
 });
 
-test("a routine posted has no cell yet; the drawings beside it stay", async () => {
-  const { value } = door([routinePost(), HEART]);
+test("the cell of a routine posted shows its name and figures; a tap opens it", async () => {
+  const post = routinePost();
+  const { value, open } = door([post, HEART]);
+  await render(
+    <DrawingsContext.Provider value={value}>
+      <DrawingsGrid publicId={ID} own={false} />
+    </DrawingsContext.Provider>,
+  );
+  const cells = await screen.findAllByTestId("drawing-cell");
+  expect(cells).toHaveLength(2);
+  // One tile, in the cell of the routine only.
+  expect(screen.getAllByTestId(ROUTINE_GRID_TILE_TEST_ID, HIDDEN)).toHaveLength(1);
+  expect(screen.getByText("Stretching routine", HIDDEN)).toBeTruthy();
+  expect(screen.getByText("After the long run", HIDDEN)).toBeTruthy();
+  // Eight exercises: the first three have a figure.
+  expect(screen.getAllByTestId("routine-grid-figure", HIDDEN)).toHaveLength(3);
+  await fireEvent.press(cells[0]);
+  expect(open).toHaveBeenCalledWith(post);
+});
+
+test("a routine of exercises from a newer MuW shows only the figures it knows", async () => {
+  const post = routinePost();
+  const routine = post.routine;
+  if (routine == null) {
+    throw new Error("the example has a routine");
+  }
+  post.routine = {
+    ...routine,
+    items: [{ exercise: "fromANewerApp", seconds: 30 }, routine.items[0]],
+  };
+  const { value } = door([post]);
+  await render(
+    <DrawingsContext.Provider value={value}>
+      <DrawingsGrid publicId={ID} own={false} />
+    </DrawingsContext.Provider>,
+  );
+  await screen.findAllByTestId("drawing-cell");
+  expect(screen.getAllByTestId("routine-grid-figure", HIDDEN)).toHaveLength(1);
+});
+
+test("a routine posted that cannot be read has no cell; the drawings beside it stay", async () => {
+  const post = { ...routinePost(), routine: { name: 3 } } as unknown as Drawing;
+  const { value } = door([post, HEART]);
   await render(
     <DrawingsContext.Provider value={value}>
       <DrawingsGrid publicId={ID} own={false} />
@@ -73,4 +119,5 @@ test("a routine posted has no cell yet; the drawings beside it stay", async () =
   );
   const cells = await screen.findAllByTestId("drawing-cell");
   expect(cells).toHaveLength(1);
+  expect(screen.queryByTestId(ROUTINE_GRID_TILE_TEST_ID, HIDDEN)).toBeNull();
 });

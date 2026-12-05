@@ -1,6 +1,6 @@
 # TASK-570 — Scansione difetti 12-05, gruppo 6: piccoli, da verificare
 
-**Stato**: In corso (parte 0 chiusa, codice dopo il via del Coordinatore)
+**Stato**: In corso (A ed E in `main`; resta la voce 3, che aspetta B0)
 **Fase**: 5 · **Branch**: `docs/TASK-570-part-0` (parte 0); i branch
 del codice sono in «Pull Request»
 
@@ -169,10 +169,39 @@ Nessuno di questi file è fra quelli già presi oggi (`messages.py`,
 sotto carico), `API.md:1062` (la latitudine impossibile ora vale oltre
 ±85), una voce ADR se E porta `whole` (numero dal Coordinatore).
 
+## Stato al 2026-12-05 sera
+
+- **A** — #2045 unita (`51e60eb5`); va sul telefono con l'OTA del
+  Coordinatore.
+- **E** — #2088 unita (`01c974cc`), solo voce 2: `MAX_START_LAT = 85`,
+  prova dei percorsi uguali `8a02091b6e7f` (9 hash uguali a
+  `f7896790c1f0`), righe `SAME_ROUTES_AS` per motore, nuotate e paddle,
+  `engine.zip` rifatto. Sul server con lo step 44 (12:42Z, server
+  `8f1765ff`, risposte uguali); sul telefono con l'OTA 38.
+- **B0** — del Coordinatore. Le righe dei tempi di prima degli step 43 e 44
+  sono perse: il grep cercava `job_times`, ma la riga del log è
+  `job <id>: times …`. Da passo45 il Coordinatore le salva prima di ogni
+  deploy in `out/coordinatore/logs/` (`grep -E 'job [^ ]+: times '`) e le
+  somma finché l'impronta resta `8a02091b6e7f`; se un'altra PR del motore
+  la cambia, il conto riparte. La base di prima è il 12% della voce 3.
+- **Regola di B0** (accordata col Coordinatore): con
+  `out/TASK-553/lettura_job_times.py`, per id distinto, servono almeno
+  **50 job con partenze vicine**. Il Coordinatore manda quattro numeri:
+  job con partenze vicine, con almeno un `-`, con tutti `-`, con
+  `chosen` ≠ 0. Poi:
+  - 0–1 con un `-` → la voce 3 resta una nota in `ROUTE_ENGINE.md` (PR
+    docs del giorno) e il task si chiude;
+  - ≥3 → `NearbyPlan.whole` nel motore (la stessa procedura di E: prova
+    dei percorsi uguali, `SAME_ROUTES_AS`, `engine.zip` per ultimo, la
+    mergia l'utente) e poi PR B; ADR-0444 tenuta dal Coordinatore;
+  - 2 → altri 50 job.
+- La sessione di A ed E è archiviata: a B0 il Coordinatore apre una
+  sessione nuova che parte da questo file.
+
 ## Criteri di accettazione
 
-- [ ] A: un volo di 200 000 fix ha `maxAltM` giusto, senza `RangeError`.
-- [ ] E: `check_start` rifiuta |lat| > 85 con 422 `invalid_request`
+- [x] A: un volo di 200 000 fix ha `maxAltM` giusto, senza `RangeError`.
+- [x] E: `check_start` rifiuta |lat| > 85 con 422 `invalid_request`
       dall'API e accetta 85; i percorsi di `test_same_routes` restano uguali.
 - [ ] E/B (se B0 li chiede): una risposta con una partenza vicina tolta
       per la memoria o in ritardo non entra né in `route_store` né in

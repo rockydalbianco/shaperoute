@@ -3794,6 +3794,12 @@ export const DE: Table = {
   // TASK-491 Coach: coach/CoachPage.tsx, coach/TipCard.tsx, coach/tipText.ts, coach/nextTime.ts.
   Coach: "Coach",
   "Based on your last 4 weeks": "Aus deinen letzten 4 Wochen",
+  // TASK-535 part E (U10): the Coach with nothing done in 4 weeks, «Workouts»
+  // under «This month»; texts approved by the user on 2026-12-04, choice 5
+  "Tips come after your next workout": "Tipps gibt es nach deinem nächsten Training",
+  "{n} times": "{n} Mal",
+  "1 time": "1 Mal",
+  // end of TASK-535 part E
   "Apply to plan": "In den Plan übernehmen",
   "Add to {day}": "Zu {day} hinzufügen",
   "Create an account to get tips from your workouts":
@@ -4759,7 +4765,7 @@ export const DE: Table = {
   "Normal@@magnet": "Normal",
   "Roads@@magnet": "Straßen",
   // end of TASK-347 part E1
-  // TASK-347 part E3: «Trace a photo», the guide of «Draw on the map» (texts to approve)
+  // TASK-347 part E3: «Trace a photo», the guide of «Draw on the map» (texts approved 2026-12-05)
   "Trace a photo": "Foto nachzeichnen",
   "The photo stays on your phone.": "Das Foto bleibt auf deinem Telefon.",
   "That photo could not be opened.": "Dieses Foto ließ sich nicht öffnen.",
@@ -4772,8 +4778,18 @@ export const DE: Table = {
   "Trace the photo with Draw or Line. It stays on your phone.":
     "Zeichne das Foto mit Zeichnen oder Linie nach. Es bleibt auf deinem Telefon.",
   // end of TASK-347 part E3
+
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
     "Ziehe die Figur oder die Karte. Halte eine Linie oder eine Ecke still und ziehe dann. Zwei Finger ändern die Größe und drehen sie.",
   // end of TASK-347 part E2
+
+  // src/yoga/classes/ (TASK-548 part C)
+  "New class": "Neue Stunde",
+  Seats: "Plätze",
+  "Link to the video call": "Link zum Videoanruf",
+  "Leave it empty to keep the saved link.":
+    "Leer lassen, um den gespeicherten Link zu behalten.",
+  "{count} booked": "Gebucht: {count}",
+  "Delete class": "Stunde löschen",
 };

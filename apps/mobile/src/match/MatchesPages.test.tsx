@@ -80,11 +80,12 @@ describe("«Today»", () => {
     expect(screen.queryByTestId("matches-last")).toBeNull();
   });
 
-  test("the season is asked from August to July", async () => {
+  test("the last year is asked, across the season's turn (part B7)", async () => {
     const fetchFn = matchesApi();
     await today(fetchFn);
+    // Not the season from August: «Matches» asks that one.
     expect(fetchFn.mock.calls[0][0]).toBe(
-      "http://api/me/matches?sport=football&from=2026-08-01&to=2027-07-31",
+      "http://api/me/matches?sport=football&from=2025-11-06&to=2026-11-06",
     );
   });
 

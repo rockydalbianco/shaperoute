@@ -676,8 +676,50 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0441 — Tutti i tasti in stile Liquid Glass (TASK-561): la «Capsula» di ADR-0383 sui tasti, una famiglia sola di pillole di vetro, cerchi di vetro per i tasti tondi, il giallo resta giallo col filo di luce; direzione da scegliere fra A (solo velatura, OTA) e B (più il vetro vero sui tasti che galleggiano) · 2026-12-05 · Proposta
+
 
 ## Voci nuove
+
+## ADR-0441 — Tutti i tasti dell'app in stile Liquid Glass
+
+**Data**: 2026-12-05 · **Stato**: Proposta (direzione da scegliere
+dall'utente con le foto del simulatore) · **Task**: TASK-561 · numero
+dal Coordinatore (fork 4)
+
+**Contesto.** L'utente il 2026-12-05: «Rendi i tasti più belli tipo
+Liquid Glass», poi «Tutti i tasti dell'app». TASK-469 (ADR-0383,
+«Capsula») ha portato il vetro su barra, segmenti, chip, header, fogli e
+card, ma non sui tasti: oggi sono piatti in quattro famiglie scritte a
+mano (pillola grigia con contorno ~123 blocchi, senza contorno 25,
+rettangolo grigio 29, solo contorno 23) più il primario giallo (28) e i
+componenti condivisi (`CloseButton`, `HoldButton`, `RunNoRouteButton`,
+`DrawButton`, `gym/gymStyles.ts`). Inventario in `docs/tasks/TASK-561.md`.
+
+**Decisione proposta.**
+
+1. **A — Capsula sui tasti** (proposta): una famiglia sola; pillole,
+   rettangoli e tasti a contorno diventano pillole di vetro (faccia
+   velata dei segmenti, filo di luce in alto e ombra corta di
+   `glassRaise`); i tasti tondi cerchi di vetro come l'header; il
+   primario giallo resta giallo e prende solo filo di luce e ombra.
+2. **B — A più il vetro vero** sui tasti che galleggiano sopra mappa e
+   foto (`NativeGlass`, già nella build 1.2.0), solo su iOS 26.
+3. In tutte e due: con «Riduci trasparenza» o «Aumenta contrasto» i tasti
+   restano piatti come oggi; contrasto ≥ 4,5:1; la zona da toccare non
+   cambia.
+
+**Deciso dall'agente su delega dell'utente.** Le facce stanno in un file
+nuovo (`ui/buttonGlass.ts`) che riusa `glassRaise`, `segmentTrackFace` e
+i token `glass` di ADR-0383; nessun colore nuovo scritto a mano, nessuna
+dipendenza. Prima fetta i pezzi condivisi, poi il comando giallo (dopo
+la 540 E2, che tiene `RoutePanel.tsx`), poi le schermate a gruppi.
+
+**Conseguenze.** Solo app, in OTA in tutte e due le direzioni (con B il
+vetro vero si vede solo con la 1.2.0 su iOS 26). Una quindicina di test
+che controllano la faccia di un tasto cambiano nelle loro fette. I tasti
+sono di TASK-561: TASK-541 (accessibilità) chiede qui prima di cambiarne
+uno.
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 

@@ -29,7 +29,16 @@ from typing import Protocol
 import eccodes
 import numpy as np
 
-from shaperoute_api.winds.grid import LEVELS, Area, Field, WindGrid, crop, quantize
+from shaperoute_api.winds.grid import (
+    LEVELS,
+    MISSING,
+    Area,
+    Field,
+    SurfaceGrid,
+    WindGrid,
+    crop,
+    quantize,
+)
 from shaperoute_api.winds.icosahedral import Nearest, nearest_cells
 
 USER_AGENT = "MuW/1.0 (https://getmuw.app)"
@@ -56,6 +65,12 @@ ICON_D2_HOURS = tuple(range(0, 49))
 # The Alps' grid made from ICON-D2's cells: as the regular files DWD gave
 # until 2026-12-02.
 ICON_D2_STEP_DEG = 0.02
+# The wind 10 m above the ground and the strongest gust of the hour before
+# (TASK-533 D1b, ADR-0428 precisazione D): files of their own, one an hour.
+ICON_D2_SURFACE = ("U_10M", "V_10M", "VMAX_10M")
+# ECMWF's 10 m wind and the strongest gust of the 3 hours before: in the
+# same file of each step, by byte range like the wind aloft.
+ECMWF_SURFACE = ("10u", "10v", "10fg")
 ECMWF_HOURS = tuple(range(0, 121, 3))
 
 
@@ -172,6 +187,49 @@ def grid_of(
     )
 
 
+def no_gust(like: np.ndarray) -> np.ndarray:
+    return np.full(like.shape, MISSING, dtype=np.int8)
+
+
+def surface_grid_of(
+    source: str,
+    area: Area,
+    run: datetime,
+    hours: Sequence[int],
+    by_hour: Iterable[tuple[Field, Field, Field | None]],
+) -> SurfaceGrid:
+    """The 10 m wind and gust of each hour, cut to `area`, as one grid. At
+    the run's start the gust is none: the model has had no hour to see."""
+    u_hours: list[np.ndarray] = []
+    v_hours: list[np.ndarray] = []
+    gust_hours: list[np.ndarray] = []
+    first: Field | None = None
+    for hour, (u, v, gust) in zip(hours, by_hour, strict=True):
+        u, v = crop(u, area), crop(v, area)
+        first = first or u
+        u_hours.append(quantize(u.values))
+        v_hours.append(quantize(v.values))
+        if gust is None or hour == 0:
+            gust_hours.append(no_gust(u.values))
+        else:
+            gust_hours.append(quantize(crop(gust, area).values))
+    if first is None:
+        raise ValueError(f"{source}: no hour")
+    return SurfaceGrid(
+        source,
+        area.name,
+        run,
+        tuple(hours),
+        first.lat0,
+        first.lon0,
+        first.dlat,
+        first.dlon,
+        np.stack(u_hours),
+        np.stack(v_hours),
+        np.stack(gust_hours),
+    )
+
+
 def cells_of(grib: bytes) -> tuple[np.ndarray, str]:
     """The values of a GRIB message on ICON's own cells, NaN where the
     model has none, and the id of the cells' grid."""
@@ -248,6 +306,52 @@ def icon_d2(
         return grid_of(ICON_D2, area, run, hours, (hour_fields(pool, h) for h in hours))
 
 
+def icon_d2_single_url(run: datetime, var: str, hour: int) -> str:
+    """A field at one height above the ground, as U_10M."""
+    return f"{ICON_D2_BASE}/{var}/{icon_d2_run_path(run)}/PT{hour:03d}H00M.grib2"
+
+
+def icon_d2_surface(
+    run: datetime,
+    transport: Transport,
+    hours: Sequence[int] = ICON_D2_HOURS,
+    area: Area = ALPS,
+    step_deg: float = ICON_D2_STEP_DEG,
+) -> SurfaceGrid:
+    """The 10 m wind and gusts of ICON-D2 on the Alps' grid: the Garda, the
+    upper Adriatic, the Ligurian coast."""
+    nearest, grid_id = icon_d2_nearest(run, transport, area, step_deg)
+
+    def one(hour: int, var: str) -> Field | None:
+        if var == "VMAX_10M" and hour == 0:
+            return None
+        values, of_grid = cells_of(transport.get(icon_d2_single_url(run, var, hour)))
+        if of_grid != grid_id:
+            raise ValueError(f"{var} +{hour} h on other cells")
+        return Field(
+            var,
+            10,
+            nearest.lat0,
+            nearest.lon0,
+            nearest.dlat,
+            nearest.dlon,
+            nearest.values(values),
+        )
+
+    def hour_fields(
+        pool: ThreadPoolExecutor, hour: int
+    ) -> tuple[Field, Field, Field | None]:
+        u, v, gust = pool.map(lambda var: one(hour, var), ICON_D2_SURFACE)
+        if u is None or v is None:
+            raise ValueError(f"{ICON_D2}: no 10 m wind at +{hour} h")
+        return u, v, gust
+
+    with ThreadPoolExecutor(WORKERS) as pool:
+        return surface_grid_of(
+            ICON_D2, area, run, hours, (hour_fields(pool, h) for h in hours)
+        )
+
+
 def ecmwf_url(run: datetime, hour: int) -> str:
     return (
         f"{ECMWF_BASE}/{run:%Y%m%d}/{run:%H}z/ifs/0p25/oper/"
@@ -272,29 +376,61 @@ def ecmwf_ranges(index: str) -> list[tuple[int, int]]:
     return sorted(ranges)
 
 
+def ecmwf_surface_ranges(index: str) -> list[tuple[int, int]]:
+    """Where the 10 m wind and the gust lie in a step's file."""
+    ranges = []
+    for line in index.splitlines():
+        if not line.strip():
+            continue
+        entry = json.loads(line)
+        if entry.get("levtype") == "sfc" and entry.get("param") in ECMWF_SURFACE:
+            ranges.append((int(entry["_offset"]), int(entry["_length"])))
+    return sorted(ranges)
+
+
+def surface_fields(fields: Sequence[Field]) -> tuple[Field, Field, Field | None]:
+    found = {f.var: f for f in fields}
+    u, v = found.get("10u"), found.get("10v")
+    if u is None or v is None:
+        raise ValueError(f"{ECMWF}: no 10 m wind")
+    return u, v, found.get("10fg")
+
+
 def ecmwf(
     run: datetime,
     transport: Transport,
     hours: Sequence[int] = ECMWF_HOURS,
     areas: Sequence[Area] = (EUROPE, USA),
-) -> list[WindGrid]:
+    surface: bool = False,
+) -> list[WindGrid | SurfaceGrid]:
+    """The wind aloft of each area; with `surface`, in the same files, also
+    the 10 m wind and gusts (TASK-533 D1b), given after."""
     # Cut as they come: 41 steps of the whole earth would be over a GB.
     by_area: list[list[list[Field]]] = [[] for _ in areas]
     for hour in hours:
         url = ecmwf_url(run, hour)
         index = transport.get(url.removesuffix(".grib2") + ".index").decode()
+        ranges = ecmwf_ranges(index)
+        if surface:
+            ranges = sorted(ranges + ecmwf_surface_ranges(index))
         with ThreadPoolExecutor(WORKERS) as pool:
             parts = pool.map(
                 lambda byte_range, url=url: fields_of(transport.get(url, byte_range)),
-                ecmwf_ranges(index),
+                ranges,
             )
             fields = [field for part in parts for field in part]
         for kept, area in zip(by_area, areas, strict=True):
             kept.append([crop(field, area) for field in fields])
-    return [
+    grids: list[WindGrid | SurfaceGrid] = [
         grid_of(ECMWF, area, run, hours, kept)
         for kept, area in zip(by_area, areas, strict=True)
     ]
+    if surface:
+        grids += [
+            surface_grid_of(ECMWF, area, run, hours, (surface_fields(f) for f in kept))
+            for kept, area in zip(by_area, areas, strict=True)
+        ]
+    return grids
 
 
 def latest_run(now: datetime, every_h: int, ready_after_h: float) -> datetime:

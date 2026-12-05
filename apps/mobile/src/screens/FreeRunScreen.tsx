@@ -15,6 +15,9 @@ import { type FreeRun, pendingFreeRun } from "../navigation/freeRun";
 import { freeRunActivity } from "../navigation/freeSport";
 import { t } from "../i18n";
 import { LocationOff } from "../location/LocationOff";
+import { MatchEnd } from "../match/MatchEnd";
+import { MatchLive } from "../match/MatchLive";
+import { isMatchSport } from "../match/matchSport";
 import { distanceLabel } from "../navigation/phrases";
 import {
   AT_START_M,
@@ -179,7 +182,8 @@ export function FreeRunCard({
   // climbed and the height (TASK-415 part B); in flight, the altitude, the
   // vario and the highest altitude (TASK-305 part R2); under sail and on a
   // board, the top speed, a boat's nautical miles, a surf session's waves
-  // (TASK-533 part B).
+  // (TASK-533 part B); in a football or five-a-side match, the sheet before
+  // the whistle, then the halves and the taps (TASK-552 part B3).
   return sport === "skiing" ? (
     <View style={styles.skiing}>
       <DayResort />
@@ -198,6 +202,11 @@ export function FreeRunCard({
   ) : isWaterSport(sport) ? (
     <View style={styles.skiing}>
       <WaterLive sport={sport} track={track} />
+      {card}
+    </View>
+  ) : isMatchSport(sport) ? (
+    <View style={styles.skiing}>
+      <MatchLive sport={sport} track={track} />
       {card}
     </View>
   ) : (
@@ -239,6 +248,15 @@ export function FreeFinishBanner() {
       </View>
     );
   }
+  if (isMatchSport(activity)) {
+    // A match (TASK-552 part B3): where it was played.
+    return (
+      <View style={styles.banner}>
+        <Text style={styles.title}>{t("Where you played")}</Text>
+        <Text style={styles.message}>{t("White: your track.")}</Text>
+      </View>
+    );
+  }
   const snow = isOnSnow(activity);
   // A day on snowshoes is a day too, walked (TASK-413 part C).
   const snowshoes = activity === "snowshoeing";
@@ -274,7 +292,8 @@ type FinishProps = {
 /** The end of a run without a route or, on the snow, of the day
  * (TASK-375 part C), or of a ski tour with its phases (TASK-415 part B), or
  * of a flight (TASK-305 part R2), or of a day on snowshoes (TASK-413 C),
- * or of an outing under sail or on a board (TASK-533 part B): the sport of
+ * or of an outing under sail or on a board (TASK-533 part B), or of a
+ * football or five-a-side match (TASK-552 part B3): the sport of
  * «Settings» says which. */
 export function FreeFinishCard(props: FinishProps) {
   const activity = runActivityOf(useSport());
@@ -286,6 +305,9 @@ export function FreeFinishCard(props: FinishProps) {
     // Before the days on the snow: `isOnSnow` is every sport recorded
     // without a shape, these four too.
     <WaterEnd {...props} activity={activity} />
+  ) : isMatchSport(activity) ? (
+    // Before the days on the snow too, for the same reason.
+    <MatchEnd {...props} activity={activity} />
   ) : isOnSnow(activity) || activity === "snowshoeing" ? (
     // A day on snowshoes ends as a day of cross-country (TASK-413 part C).
     <SnowFinishCard {...props} activity={activity} />

@@ -1,4 +1,4 @@
-import { forwardRef, useMemo, useRef } from "react";
+import { forwardRef, memo, useMemo, useRef, useState } from "react";
 import { type GestureResponderEvent, StyleSheet, Text, View } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
@@ -158,17 +158,7 @@ export const PostImage = forwardRef<View, Props>(function PostImage(
         ]}
         accessible={false}
       >
-        {segments.map((s, i) => (
-          <View
-            key={i}
-            testID="post-drawing"
-            style={[
-              styles.line,
-              placed(s, line),
-              { borderRadius: line / 2, backgroundColor: colours.line },
-            ]}
-          />
-        ))}
+        <DrawingLines segments={segments} line={line} colour={colours.line} />
       </View>
       <View
         style={[
@@ -201,6 +191,31 @@ export const PostImage = forwardRef<View, Props>(function PostImage(
   );
 });
 
+/** The run's line, a View a segment: hundreds of them on a long run, drawn
+ * again only when the line changes, not at each move of an emoji or each
+ * choice of the editor around it (TASK-538). */
+const DrawingLines = memo(function DrawingLines({
+  segments,
+  line,
+  colour,
+}: {
+  segments: readonly Segment[];
+  line: number;
+  colour: string;
+}) {
+  return segments.map((s, i) => (
+    <View
+      key={i}
+      testID="post-drawing"
+      style={[
+        styles.line,
+        placed(s, line),
+        { borderRadius: line / 2, backgroundColor: colour },
+      ]}
+    />
+  ));
+});
+
 function placed(s: Segment, thickness: number) {
   return {
     left: s.left,
@@ -219,14 +234,24 @@ type StickerProps = {
   onRemove: (id: number) => void;
 };
 
-/** One emoji on the post: dragged, it moves; tapped, it goes. */
+/** One emoji on the post: dragged, it moves; tapped, it goes. While the
+ * finger is on it, it moves here alone; the editor hears where it ended
+ * when the finger lets go (TASK-538): a move is not the whole editor drawn
+ * again. */
 function StickerView({ sticker, width, height, onMove, onRemove }: StickerProps) {
   const size = width * EMOJI;
   // Where the finger went down, on the screen, and the emoji then.
   const from = useRef({ pageX: 0, pageY: 0, x: sticker.x, y: sticker.y });
+  // Where the finger has it now; null when no finger is on it.
+  const [dragging, setDragging] = useState<{ x: number; y: number } | null>(null);
+  const at = dragging ?? sticker;
   const moved = (event: GestureResponderEvent) => ({
     dx: event.nativeEvent.pageX - from.current.pageX,
     dy: event.nativeEvent.pageY - from.current.pageY,
+  });
+  const placedAt = (dx: number, dy: number) => ({
+    x: from.current.x + dx / width,
+    y: from.current.y + dy / height,
   });
   return (
     <View
@@ -240,19 +265,31 @@ function StickerView({ sticker, width, height, onMove, onRemove }: StickerProps)
       }}
       onResponderMove={(event) => {
         const { dx, dy } = moved(event);
-        onMove(sticker.id, from.current.x + dx / width, from.current.y + dy / height);
+        setDragging(placedAt(dx, dy));
       }}
       onResponderRelease={(event) => {
         const { dx, dy } = moved(event);
+        setDragging(null);
         if (isTap(dx, dy)) {
           onRemove(sticker.id);
+          return;
         }
+        const end = placedAt(dx, dy);
+        onMove(sticker.id, end.x, end.y);
+      }}
+      // Taken by the system (a call, a swipe from the edge): it stays where
+      // the finger left it.
+      onResponderTerminate={() => {
+        if (dragging !== null) {
+          onMove(sticker.id, dragging.x, dragging.y);
+        }
+        setDragging(null);
       }}
       style={[
         styles.sticker,
         {
-          left: sticker.x * width - size * 0.7,
-          top: sticker.y * height - size * 0.7,
+          left: at.x * width - size * 0.7,
+          top: at.y * height - size * 0.7,
           width: size * 1.4,
           height: size * 1.4,
         },

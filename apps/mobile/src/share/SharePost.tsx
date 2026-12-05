@@ -50,7 +50,7 @@ import {
   toolsOf,
 } from "./editor/shareEditor";
 import { ToolBar } from "./editor/ToolBar";
-import { TrackPlacement } from "./editor/TrackPlacement";
+import { PlacedTrackPhoto } from "./editor/PlacedTrackPhoto";
 import { VideoPanel } from "./editor/VideoPanels";
 import { togetherTracks } from "./togetherClock";
 import { useTogether } from "./useTogether";
@@ -77,7 +77,6 @@ import {
   stickersOf,
 } from "./stickers";
 import { StravaPostRow } from "./StravaPostRow";
-import { TrackPhoto } from "./TrackPhoto";
 import {
   canMakeTrackPhoto,
   FIRST_PLACE,
@@ -488,29 +487,20 @@ function SharePage({ run, onClose, owner, first }: Props) {
                 <PhotoButtons onChoose={(source) => void choosePhoto(source)} />
               </View>
             ) : (
-              <View>
-                <TrackPhoto
-                  ref={post}
-                  source={{ uri: `data:image/jpeg;base64,${photo}` }}
-                  run={run}
-                  username={ownName}
-                  width={photoWidth}
-                  line={trackLine}
-                  thickness={trackThickness}
-                  results={trackShown}
-                  place={place}
-                  onLoad={() => setPhotoReady(true)}
-                  onError={() =>
-                    setProblem(t("Could not open the picture. Try again."))
-                  }
-                />
-                <TrackPlacement
-                  width={photoWidth}
-                  height={photoWidth * TRACK_PHOTO_RATIO}
-                  place={place}
-                  onPlace={setPlace}
-                />
-              </View>
+              <PlacedTrackPhoto
+                ref={post}
+                photo={photo}
+                run={run}
+                username={ownName}
+                width={photoWidth}
+                line={trackLine}
+                thickness={trackThickness}
+                results={trackShown}
+                place={place}
+                onPlace={setPlace}
+                onLoad={() => setPhotoReady(true)}
+                onError={() => setProblem(t("Could not open the picture. Try again."))}
+              />
             )
           ) : format === "sticker" && ownName !== null ? (
             // A ground under the sticker, not in it: the PNG stays clear.

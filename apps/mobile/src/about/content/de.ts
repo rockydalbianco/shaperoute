@@ -11,7 +11,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "4. Dezember 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). */
-const PRIVACY_UPDATED = "4. Dezember 2026";
+const PRIVACY_UPDATED = "5. Dezember 2026";
 
 const help: AboutDocument = {
   title: "So funktioniert MuW",
@@ -380,6 +380,7 @@ const privacy: AboutDocument = {
         "Ein Gleitschirmflug, den du speicherst, zählt ohne deinen Namen in der Chronik des Startplatzes, von dem du gestartet bist, auf der Karte der Startplätze: wie viele Flüge und wie viele verschiedene Piloten, Monat für Monat und heute. Unser Server ermittelt das aus dem Startpunkt des gespeicherten Flugs, auch wenn der Flug privat ist, und zeigt diese Zahlen nur, wenn es mindestens drei verschiedene Piloten sind. Dein Name und dein Flug erscheinen in den Rekorden des Startplatzes (der längste Flug, der höchste, der weiteste) nur, wenn der Beitrag des Flugs für alle sichtbar ist. Während du einen Flug live teilst, zeigt der Startplatz, dass jemand in der Luft ist, ohne deinen Namen; dein Link erscheint dort nur, wenn du schon mit allen im Feed teilst. Die Start- und Landeplätze stammen von OpenStreetMap.",
         "Wenn du einen Gleitschirmflug im Feed teilst, enthält der Beitrag auch Zahlen, die auf deinem Telefon berechnet werden: die XC-Wertung, die maximale Höhe, das beste Steigen sowie Steigen und Sinken entlang des Flugs, die seine Linie einfärben. Wer den Beitrag sehen kann, sieht sie, so wie seine Distanz und Zeit.",
         "Bei einem Skitag sendet die App unserem Server deine Position, auf etwa 1 km gerundet, um das nächste Skigebiet zu finden; das Wetter fragt der Server bei MET Norway mit der Position des Skigebiets ab, nie mit deiner. Skigebiet, Schnee und Ausrüstung, die du hinzufügst, stehen auf dem Beitrag, für alle, die ihn sehen können, und der Schnee zählt außerdem, ohne deinen Namen, zum Schnee des Tages im Skigebiet.",
+        "Bewertung und Après-Ski, die du einem Skitag gibst, bleiben auf diesem Telefon. Schalte an diesem Tag «Bewertung und Après-Ski teilen» ein, und sie gehen an unseren Server, um in der Rangliste der Abende zu zählen: Du siehst dich und die Personen, denen du folgst, nur an den Tagen, deren Beitrag du sehen kannst. Wer dir folgt und den Beitrag dieses Tages sehen kann, sieht mit deinem Benutzernamen deine Après-Ski-Abende und deine durchschnittliche Bewertung, als Summen, nie Tag für Tag. Schalte es aus, lösche den Tag oder dein Konto, und der Server vergisst sie.",
         "Wenn du eine Aktivität im Freien innerhalb von 3 Stunden nach ihrem Ende speicherst, schickt unser Server MET Norway ihren Startpunkt, auf etwa 1 km gerundet, um das Wetter dieser Stunde abzufragen; MET Norway erhält deinen Namen nicht. Das Wetter (Temperatur, Himmel und Wind) steht auf dem Beitrag, für alle, die ihn sehen können.",
       ],
     },
@@ -425,6 +426,13 @@ const privacy: AboutDocument = {
         "Wenn du einen Ausflug einer Gruppe ohne Route planst, sehen ihre Mitglieder den Treffpunkt genau dort, wo du ihn auf der Karte setzt, und das «Ziel», das du schreibst; in einer öffentlichen Gruppe sieht sie jeder auf MuW, wenn du «Alle» wählst.",
         "Der Chat einer Gruppe liegt auf unserem Server: wer geschrieben hat, in welcher Gruppe, der Text, das Foto, wenn es eines gibt, und wann, und für jedes Mitglied, bis wohin es gelesen hat. Er ist nicht Ende-zu-Ende-verschlüsselt. Ihn sehen nur die Mitglieder der Gruppe, und nur die Nachrichten, die seit ihrem Beitritt geschrieben wurden; niemand erfährt, ob eine Nachricht gelesen wurde. Zwei Mitglieder, die eine Blockierung trennt, sehen die Nachrichten des anderen nicht. Jeder Text geht durch denselben Wortfilter wie die Kommentare. Ein Foto speichern wir wie bei privaten Nachrichten: verkleinert, ohne die Daten, die dein Handy hinzufügt, und nicht in unseren Sicherungskopien. Wer die Gruppe verlässt oder aus ihr entfernt wird, liest den Chat nicht mehr; seine Nachrichten bleiben mit seinem Namen.",
         "Du kannst deine eigenen Nachrichten löschen, und die Admins und Co-Admins der Gruppe können die Nachrichten aller löschen, für alle. Wenn du eine Nachricht meldest, enthält die E-Mail an die Person, die MuW betreibt, nur diese Nachricht, mit ihrem Foto. Mit Push trägt die Benachrichtigung einer Nachricht, wer sie geschrieben hat, die Gruppe und den Anfang des Textes, über den Push-Dienst von Expo und Apple oder Google, wie bei Kommentaren. Wir löschen deine Nachrichten und ihre Fotos, wenn du dein Konto löschst, und den ganzen Chat, wenn die Gruppe gelöscht wird.",
+      ],
+    },
+    {
+      heading: "Live-Yogastunden",
+      blocks: [
+        "Live-Yogastunden sind für Erwachsene (18+). Eine Lehrkraft, die sie geben möchte, schickt der Person, die MuW betreibt, per E-Mail ein Ausweisdokument, ein Lehrerzertifikat und einen Versicherungsnachweis. Wir prüfen sie und bewahren sie nicht auf: Unser Server speichert nur den Tag der Prüfung und die zwei Zeilen, die die Lehrkraft über sich schreibt. Alle, die bei MuW angemeldet sind, sehen die Stunden einer Lehrkraft mit ihrem Namen, ihrem Foto und diesen zwei Zeilen.",
+        "Wenn du eine Stunde buchst, sieht die Lehrkraft deinen Namen und dein Foto, nie deine E-Mail-Adresse oder deine Telefonnummer. Den Link zum Videoanruf der Lehrkraft bekommen nur die, die gebucht haben, ab 15 Minuten vor Beginn. Die Stunde findet im eigenen Videoanruf der Lehrkraft statt, nicht in MuW: Weder MuW noch die Lehrkraft nehmen sie auf, und es gilt die Datenschutzerklärung dieses Videoanruf-Dienstes. Wenn du dein Konto löschst, löschen wir deine Stunden und deine Buchungen.",
       ],
     },
     {

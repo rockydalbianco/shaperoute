@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { memo, type ReactNode, useEffect, useMemo, useState } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 
 import { color } from "../theme/tokens";
@@ -75,6 +75,9 @@ type Props = {
    * goes as far as it needs at its own pace: leg swings, arm circles.
    */
   breathMs?: number;
+  /** Already in its pose, without coming in standing: the many small
+   * figures of a list (TASK-535 part A). */
+  still?: boolean;
   testID?: string;
 };
 
@@ -165,15 +168,23 @@ function Limb({
   children?: ReactNode;
 }) {
   const { t, b, move, breath, height, line } = frame;
-  const { inputRange, outputRange } = keyframes(turns(segment, move.poses));
-  const rotate = t.interpolate({
-    inputRange,
-    outputRange: outputRange.map((angle) => `${angle}deg`),
-  });
-  const deeper = b.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0deg", `${breathTurn(segment, breath)}deg`],
-  });
+  // Made again only with a new move or breath: a node made each render
+  // would be detached and attached again on the native side (TASK-535 A).
+  const rotate = useMemo(() => {
+    const { inputRange, outputRange } = keyframes(turns(segment, move.poses));
+    return t.interpolate({
+      inputRange,
+      outputRange: outputRange.map((angle) => `${angle}deg`),
+    });
+  }, [t, segment, move]);
+  const deeper = useMemo(
+    () =>
+      b.interpolate({
+        inputRange: [0, 1],
+        outputRange: ["0deg", `${breathTurn(segment, breath)}deg`],
+      }),
+    [b, segment, breath],
+  );
   const length = LENGTH[segment] * height;
   const head = length * HEAD_SHARE;
   return (
@@ -231,22 +242,27 @@ function Limb({
   );
 }
 
-export function Figure({
+/** No breath: the same object each time, for the memo below. */
+const NO_BREATH: Breath = {};
+
+function FigureView({
   pose,
   height,
   mirrored = false,
-  breath = {},
+  breath = NO_BREATH,
   breathing = false,
   breathMs = BREATH_MS,
+  still = false,
   testID,
 }: Props) {
   const reduced = useReduceMotion();
   const facing: Facing = mirrored ? -1 : 1;
   const [t] = useState(() => new Animated.Value(0));
   const [b] = useState(() => new Animated.Value(0));
-  // The figure comes in standing and goes down into its first pose.
+  // The figure comes in standing and goes down into its first pose; a
+  // `still` one is in it already.
   const [move, setMove] = useState<Move>(() => ({
-    poses: path(STAND, pose, false),
+    poses: path(still ? pose : STAND, pose, false),
     from: facing,
     to: facing,
   }));
@@ -307,27 +323,35 @@ export function Figure({
   }, [breathing, breathMs, reduced, b]);
 
   const line = LINE_SHARE * height;
-  const frame: Frame = { t, b, move, breath, height, line };
-
-  // The hip rises and falls with the pose: a kneeling figure sits lower.
-  const ground = keyframes(move.poses.map((p) => -grounding(p) * height));
-  const sink = (grounding(at) - grounding(deepen(at, breath))) * height;
-  const lift = Animated.add(
-    t.interpolate(ground),
-    b.interpolate({ inputRange: [0, 1], outputRange: [0, sink] }),
+  const frame: Frame = useMemo(
+    () => ({ t, b, move, breath, height, line }),
+    [t, b, move, breath, height, line],
   );
-  // A pose that reaches far slides back, to stay whole on the screen. The
-  // figure looks to the left, so back is to the right.
-  const slide = t.interpolate(keyframes(move.poses.map((p) => drift(p) * height)));
-  // Turning round: narrow to the edge while standing, open the other way.
-  const middle = (move.poses.length - 1) / 2;
-  const scaleX =
-    move.from === move.to
-      ? move.to
-      : t.interpolate({
-          inputRange: [0, middle - 0.3, middle + 0.3, move.poses.length - 1],
-          outputRange: [move.from, move.from, move.to, move.to],
-        });
+
+  const { lift, slide, scaleX } = useMemo(() => {
+    const last = move.poses[move.poses.length - 1];
+    // The hip rises and falls with the pose: a kneeling figure sits lower.
+    const ground = keyframes(move.poses.map((p) => -grounding(p) * height));
+    const sink = (grounding(last) - grounding(deepen(last, breath))) * height;
+    // Turning round: narrow to the edge while standing, open the other way.
+    const middle = (move.poses.length - 1) / 2;
+    return {
+      lift: Animated.add(
+        t.interpolate(ground),
+        b.interpolate({ inputRange: [0, 1], outputRange: [0, sink] }),
+      ),
+      // A pose that reaches far slides back, to stay whole on the screen.
+      // The figure looks to the left, so back is to the right.
+      slide: t.interpolate(keyframes(move.poses.map((p) => drift(p) * height))),
+      scaleX:
+        move.from === move.to
+          ? move.to
+          : t.interpolate({
+              inputRange: [0, middle - 0.3, middle + 0.3, move.poses.length - 1],
+              outputRange: [move.from, move.from, move.to, move.to],
+            }),
+    };
+  }, [t, b, move, breath, height]);
   const shoulders = -LENGTH.torso * height * (1 - SHOULDER_SHARE);
 
   return (
@@ -371,6 +395,12 @@ export function Figure({
     </Animated.View>
   );
 }
+
+/**
+ * The figure, drawn again only when what it is told changes (TASK-535 part
+ * A): the seconds of the stretching screen around it do not redraw it.
+ */
+export const Figure = memo(FigureView);
 
 const styles = StyleSheet.create({
   stage: {

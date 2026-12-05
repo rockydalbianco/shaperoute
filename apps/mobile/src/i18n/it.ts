@@ -802,6 +802,7 @@ export const IT: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Percorso {label}, {distance}, somiglia alla forma al {likeness}",
+  "Similarity {percent}%": "Somiglianza {percent}%",
   "The outline traced from the picture": "Il contorno ricavato dalla foto",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -2227,7 +2228,7 @@ export const IT: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Non è un consiglio medico. Se la schiena ti fa male, vai da un medico.",
   "{count} sessions · {minutes} min": "{count} sessioni · {minutes} min",
-  "1 session · {minutes} min": "1 sessione · {minutes} min",
+  "{count} session · {minutes} min": "{count} sessione · {minutes} min",
   "After your activity today": "Dopo l'attività di oggi",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)
@@ -4444,6 +4445,22 @@ export const IT: Table = {
   "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
     "MuW registra la tua uscita e mostra il vento previsto: non ti dice se uscire. Vai con la tua attrezzatura, la tua esperienza e il tuo giudizio, e controlla le condizioni prima di partire.",
 
+  // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-02, Allegato A)
+  "Most waves": "Più onde",
+  // src/water/WaterToday.tsx, WaterCharts.tsx, WaterLastOuting.tsx, WaterTodayEditor.tsx (TASK-533 part C3, proposed to the user on 2026-12-05)
+  Customize: "Personalizza",
+  "Hours in the water": "Ore in acqua",
+  "Waves caught": "Onde prese",
+  "Hours in the water by month": "Ore in acqua per mese",
+  "Waves per outing": "Onde per uscita",
+  "Top speed per outing": "Vel. max per uscita",
+  "Last {count}": "Ultime {count}",
+  "Choose another number": "Scegli un altro numero",
+  "Long press to choose another number": "Tieni premuto per scegliere un altro numero",
+  "Long press a tile of «Last outing» to choose its number.":
+    "Tieni premuto un riquadro di «Ultima uscita» per sceglierne il numero.",
+  "Restore defaults": "Ripristina",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "La tua uscita",
   "White: your track.": "Bianco: la tua traccia.",
@@ -4637,4 +4654,52 @@ export const IT: Table = {
   "Season leaderboard": "Classifica della stagione",
   "You and whom you follow, on published days.":
     "Tu e chi segui, sulle giornate pubblicate.",
+  // TASK-549 part G: the shared rating and après-ski, the evenings.
+  "Share rating and après-ski": "Condividi voto e après-ski",
+  "Shared: it counts on the evenings leaderboard once the day is published.":
+    "Condiviso: conta nella classifica delle serate quando la giornata è pubblicata.",
+  "Could not share. Try again.": "Condivisione non riuscita. Riprova.",
+  "Evenings leaderboard": "Classifica delle serate",
+  "{count} evening": "{count} serata",
+  "{count} evenings": "{count} serate",
+  "No shared evenings yet.": "Ancora nessuna serata condivisa.",
+  "The leaderboard could not load.": "La classifica non si è caricata.",
+
+  // src/match/ (TASK-552 part B3: the match recorded; texts of Allegato A, approved by the user on 2026-12-04, choice 12)
+  "11-a-side": "A 11",
+  "7-a-side": "A 7",
+  "Position@@match": "Ruolo",
+  Goalkeeper: "Portiere",
+  Defender: "Difensore",
+  Midfielder: "Centrocampista",
+  Forward: "Attaccante",
+  Winger: "Laterale",
+  Pivot: "Pivot",
+  Universal: "Universale",
+  "Your team": "La tua squadra",
+  Opponent: "Avversario",
+  Goal: "Gol",
+  Assist: "Assist",
+  "Yellow card": "Giallo",
+  "Red card": "Rosso",
+  "1st half": "1° tempo",
+  "Half-time": "Intervallo",
+  "2nd half": "2° tempo",
+  "Final score": "Risultato finale",
+  Us: "Noi",
+  Them: "Loro",
+  Won: "Vinta",
+  Lost: "Persa",
+  Tied: "Pareggio",
+  "Where you played": "Dove hai giocato",
+  // end of TASK-552 part B3
+
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-11-29 (Annex A).
+  "Last flight": "Ultimo volo",
+  // TASK-347 part E1: the magnet of «Draw on the map»
+  Magnet: "Magnete",
+  "Faithful@@magnet": "Fedele",
+  "Normal@@magnet": "Normale",
+  "Roads@@magnet": "Strade",
+  // end of TASK-347 part E1
 };

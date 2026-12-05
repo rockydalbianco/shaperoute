@@ -9,7 +9,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "4 dicembre 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). */
-const PRIVACY_UPDATED = "4 dicembre 2026";
+const PRIVACY_UPDATED = "5 dicembre 2026";
 
 const help: AboutDocument = {
   title: "Come funziona MuW",
@@ -378,6 +378,7 @@ const privacy: AboutDocument = {
         "Un volo in parapendio che salvi conta, senza il tuo nome, nello storico del decollo da cui sei partito, nella mappa dei decolli: quanti voli e quanti piloti diversi, mese per mese e oggi. Il nostro server lo ricava dal punto di decollo del volo salvato, anche quando il volo è privato, e mostra questi numeri solo quando i piloti diversi sono almeno tre. Il tuo nome e il tuo volo compaiono nei record del decollo (il volo più lungo, il più alto, il più lontano) solo se il post del volo è visibile a tutti. Mentre condividi un volo dal vivo, il decollo mostra che c'è qualcuno in volo, senza il tuo nome; il tuo link compare lì solo se condividi già con tutti nel Feed. I decolli e gli atterraggi vengono da OpenStreetMap.",
         "Quando condividi un volo di parapendio nel Feed, il post porta anche dei numeri calcolati sul tuo telefono: il punteggio XC, la quota massima, la salita migliore e la salita e la discesa lungo il volo, che ne colorano la linea. Li vede chi può vedere il post, come ne vede la distanza e il tempo.",
         "Per una giornata di sci, l'app manda al nostro server la tua posizione arrotondata a circa 1 km per trovare la stazione più vicina; il meteo lo chiede il server a MET Norway con la posizione della stazione, mai la tua. Stazione, neve e attrezzatura che aggiungi si vedono sul post, per chi può vederlo, e la neve conta anche, senza il tuo nome, nella neve del giorno della stazione.",
+        "Il voto e l'après-ski che dai a una giornata di sci restano su questo telefono. Accendi «Condividi voto e après-ski» su quella giornata e vanno al nostro server, per contare nella classifica delle serate: vedi te e chi segui, solo nelle giornate di cui puoi vedere il post. Chi ti segue e può vedere il post di quella giornata vede, con il tuo nome utente, le tue serate di après-ski e il tuo voto medio, come totali, mai giornata per giornata. Spegnilo, cancella la giornata o l'account, e il server li dimentica.",
         "Quando salvi un'attività all'aperto entro 3 ore dalla fine, il nostro server manda a MET Norway il suo punto di partenza, arrotondato a circa 1 km, per chiedere il meteo di quell'ora; MET Norway non riceve il tuo nome. Il meteo (temperatura, cielo e vento) si vede sul post, per chi può vederlo.",
       ],
     },
@@ -423,6 +424,13 @@ const privacy: AboutDocument = {
         "Se organizzi un'uscita di un gruppo senza percorso, i membri del gruppo vedono il punto di ritrovo esattamente dove lo metti sulla mappa e la «Meta» che scrivi; in un gruppo Public, se scegli «Tutti», li vede chiunque su MuW.",
         "La chat di un gruppo è sul nostro server: chi ha scritto, in quale gruppo, il testo, la foto se c'è e quando, e per ogni membro fin dove ha letto. Non è cifrata end-to-end. La vedono solo i membri del gruppo, e solo i messaggi scritti da quando sono entrati; nessuno sa se un messaggio è stato letto. Due membri separati da un blocco non vedono i messaggi l'uno dell'altro. Ogni testo passa dallo stesso filtro di parole dei commenti. Una foto la teniamo come nei messaggi privati: ridotta, senza i dati che il telefono le aggiunge, e fuori dalle nostre copie di sicurezza. Chi esce dal gruppo, o ne viene tolto, non legge più la chat; i suoi messaggi restano col suo nome.",
         "Puoi eliminare i tuoi messaggi, e gli admin e i co-admin del gruppo possono eliminare quelli di tutti, per tutti. Quando segnali un messaggio, l'email a chi gestisce MuW contiene solo quel messaggio, con la sua foto. Con le push accese, la notifica di un messaggio porta chi l'ha scritto, il gruppo e l'inizio del testo, attraverso il servizio push di Expo e Apple o Google, come per i commenti. Cancelliamo i tuoi messaggi e le loro foto quando cancelli l'account, e tutta la chat quando il gruppo viene cancellato.",
+      ],
+    },
+    {
+      heading: "Lezioni di yoga dal vivo",
+      blocks: [
+        "Le lezioni di yoga dal vivo sono per maggiorenni (18+). Un insegnante che vuole tenerle manda a chi gestisce MuW, per e-mail, un documento d'identità, un attestato da insegnante e la prova dell'assicurazione. Li controlliamo e non li teniamo: il nostro server tiene solo il giorno del controllo e le due righe che l'insegnante scrive su di sé. Chi ha fatto l'accesso a MuW vede le lezioni di un insegnante con il suo nome, la sua foto e quelle due righe.",
+        "Se prenoti una lezione, l'insegnante vede il tuo nome e la tua foto, mai la tua e-mail o il tuo numero di telefono. Il link della videochiamata dell'insegnante va solo a chi ha prenotato, da 15 minuti prima dell'inizio. La lezione si tiene sulla videochiamata dell'insegnante, non dentro MuW: né MuW né l'insegnante la registrano, e vale l'informativa sulla privacy di quel servizio di videochiamate. Cancelliamo le tue lezioni e le tue prenotazioni quando cancelli l'account.",
       ],
     },
     {

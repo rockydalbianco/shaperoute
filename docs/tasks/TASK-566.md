@@ -228,3 +228,8 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   con la copia. Test nuovo `yoga/courseOwner.test.ts`. PR #2063. Con la E2
   in `main` restano solo F (ferma, da chiedere col rischio scritto) e la
   chiusura del task.
+- 2026-12-05: **F** chiesta al Coordinatore col rischio scritto: `ownedFile`
+  sposta con `moveSync` (o copia, rilegge e solo poi cancella), prende il
+  comune se quello dell'account è vuoto o rotto; corpo, zone e pesate a
+  `ownedKept`. Rischio: `currentOwner.ts` decide di chi sono i dati; la
+  modifica resta dentro `ownedFile`. La porta lui all'utente come domanda.

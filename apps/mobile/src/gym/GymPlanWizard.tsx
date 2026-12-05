@@ -1011,7 +1011,7 @@ export function GymPlanWizard({
               ]}
               onPress={() => setGoal(one.goal)}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`wizard-goal-${one.goal}`}
             >
               <View style={styles.optionText}>
@@ -1043,7 +1043,7 @@ export function GymPlanWizard({
                     ]}
                     onPress={() => setEquipment(one.equipment)}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
+                    accessibilityState={{ checked: on }}
                     testID={`wizard-equipment-${one.equipment}`}
                   >
                     <Text style={[styles.optionTitle, styles.centered]}>
@@ -1148,7 +1148,7 @@ export function GymPlanWizard({
                   respread(roundOfDays(), counts);
                 }}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                accessibilityState={{ checked: on }}
                 testID={
                   sport === "run"
                     ? `wizard-runs-${count}`
@@ -1564,7 +1564,7 @@ export function GymPlanWizard({
                 setProgram(withCycle(current, one.mode, weeksChoice, naming))
               }
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
               testID={`wizard-mode-${one.mode}`}
             >
               <View style={styles.optionText}>
@@ -1594,7 +1594,7 @@ export function GymPlanWizard({
                       setProgram(withCycle(current, current.mode, count, naming));
                     }}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: on }}
+                    accessibilityState={{ checked: on }}
                     testID={`wizard-weeks-${count}`}
                   >
                     <Text style={styles.countTextSmall}>{count}</Text>
@@ -1720,7 +1720,7 @@ export function GymPlanWizard({
                 style={[styles.count, styles.startChoice, on && styles.optionOn]}
                 onPress={() => setStartsOn(one.iso)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                accessibilityState={{ checked: on }}
                 testID={`wizard-start-${one.iso}`}
               >
                 <Text style={styles.optionTitle}>{one.label}</Text>

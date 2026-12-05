@@ -21,6 +21,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BreathCircle } from "./BreathCircle";
 import { chime, tick } from "./chime";
 import { type Exercise, EXERCISES, READY_S, SWITCH_S } from "./exercises";
 import { Figure } from "./Figure";
@@ -62,6 +63,9 @@ export const COUNT_IN_S = 3;
 export const NEXT_SHOWN_S = 5;
 /** How often the time left is said to a screen reader. */
 export const SAID_EVERY_S = 10;
+
+/** The breath's circle at its largest, in points (TASK-531 part D). */
+const BREATH_CIRCLE_MAX = 132;
 
 /** What a session was, told to `onDone` as it ends (TASK-475 part B,
  * ADR-0386): enough for the API to keep it as a stretching session. */
@@ -385,6 +389,9 @@ function StretchRun({
         : null;
   const total = phaseSeconds(step, exercise);
   const figureHeight = Math.min(360, windowHeight * 0.4);
+  // The breath's circle behind the clock, in a sequence held a breath a pose.
+  const breath = chain?.breath ?? null;
+  const circle = Math.min(BREATH_CIRCLE_MAX, windowHeight * 0.16);
 
   return (
     <View style={styles.screen} testID="stretch-screen">
@@ -423,16 +430,32 @@ function StretchRun({
         />
       )}
       <View style={styles.bottom}>
-        <Text style={styles.phase}>
+        <Text
+          style={[
+            styles.phase,
+            phaseLabel === null && breathLabel !== null && styles.phaseBreath,
+          ]}
+        >
           {phaseLabel ?? breathLabel ?? nextLabel ?? " "}
         </Text>
-        <Text
-          style={[styles.clock, !holding && styles.clockReady]}
-          accessibilityRole="timer"
-          accessibilityLabel={t("{seconds} seconds left", { seconds: step.left })}
-        >
-          {clockLabel(step.left)}
-        </Text>
+        <View style={[styles.clockBox, breath !== null && { height: circle }]}>
+          {breath !== null && holding && (
+            <BreathCircle
+              breath={breath}
+              breathKey={step.index}
+              running={!paused}
+              secondsLeft={step.left}
+              size={circle}
+            />
+          )}
+          <Text
+            style={[styles.clock, !holding && styles.clockReady]}
+            accessibilityRole="timer"
+            accessibilityLabel={t("{seconds} seconds left", { seconds: step.left })}
+          >
+            {clockLabel(step.left)}
+          </Text>
+        </View>
         <View style={styles.bar} accessible={false}>
           <View
             style={[styles.barLeft, !holding && styles.barReady, { flex: step.left }]}
@@ -441,11 +464,13 @@ function StretchRun({
         </View>
         <View style={styles.buttons}>
           <Pressable
-            style={styles.button}
+            style={[styles.button, styles.buttonMain]}
             onPress={() => setPaused((p) => !p)}
             accessibilityRole="button"
           >
-            <Text style={styles.buttonText}>{paused ? t("Resume") : t("Pause")}</Text>
+            <Text style={[styles.buttonText, styles.buttonMainText]}>
+              {paused ? t("Resume") : t("Pause")}
+            </Text>
           </Pressable>
           {!last && (
             <Pressable style={styles.button} onPress={skip} accessibilityRole="button">
@@ -504,6 +529,15 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.semibold,
     textAlign: "center",
   },
+  // «Breathe in», «Breathe out»: read at a glance, from the mat.
+  phaseBreath: {
+    fontSize: fontSize.title,
+    fontWeight: fontWeight.bold,
+  },
+  clockBox: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
   clock: {
     color: color.text,
     fontSize: fontSize.display,
@@ -516,8 +550,8 @@ const styles = StyleSheet.create({
   bar: {
     alignSelf: "stretch",
     flexDirection: "row",
-    height: space.sm,
-    borderRadius: space.sm / 2,
+    height: space.xs,
+    borderRadius: space.xs / 2,
     overflow: "hidden",
     backgroundColor: color.surfaceRaised,
   },
@@ -548,6 +582,14 @@ const styles = StyleSheet.create({
     color: color.text,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
+  },
+  // «Pause» is the one most pressed: filled, the others around it.
+  buttonMain: {
+    borderColor: color.accent,
+    backgroundColor: color.accent,
+  },
+  buttonMainText: {
+    color: color.onAccent,
   },
   care: {
     color: color.textFaint,

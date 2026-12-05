@@ -184,9 +184,10 @@ A e B non si toccano: possono andare in parallelo, o B dopo A senza attese.
 
 ## ADR
 
-Una regola che vale per le code di ogni sport nuovo («un modulo comune, la
-regola della TASK-252»): ADR-0447 chiesto al Coordinatore. Se basta una voce
-in `DECISIONS.md` «deciso dall'agente su delega dell'utente», va lì.
+**ADR-0449** (numero dal Coordinatore): la coda d'invio di ogni sport usa
+un modulo comune per il file e uno per il giro, con la regola della
+TASK-252. Voce intera in `DECISIONS.md`, solo sul ramo docs; le PR di codice
+non toccano `DECISIONS.md`.
 
 ## Criteri di accettazione
 
@@ -209,3 +210,7 @@ in `DECISIONS.md` «deciso dall'agente su delega dell'utente», va lì.
   scritta su `origin/main` `b4980985`: difetti 1 e 2 verificati, piano in
   due parti (A file, B giro), nessun file in comune con 560, 466 EC, 569.
   Nessun codice prima del via del Coordinatore.
+- **2026-12-05**: il Coordinatore approva le liste A e B così come sono
+  scritte, due PR separate, e dà ADR-0449 (scritto sul ramo docs). Il via al
+  codice arriva dopo le due risposte dell'utente. Controlli locali: solo i
+  test toccati con `--maxWorkers=2` e un `tsc`.

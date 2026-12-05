@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0449 — La coda d'invio di ogni sport (TASK-572): un solo modulo per il file in attesa (`storage/waitingList.ts`) e uno per il giro (`api/sendWaitingRound.ts`) con la regola della TASK-252; un elemento rifiutato non blocca gli altri e non conta nel massimo di 20 · 2026-12-05 · Attiva
 
 ## Voci nuove
 
@@ -11361,3 +11362,45 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0449 — La coda d'invio di ogni sport: un modulo comune e la regola della TASK-252
+
+**Stato**: Attiva · 2026-12-05 · TASK-572 (parte 0 scritta, parti A e B
+da fare). Deciso dall'agente su delega dell'utente, numero dal Coordinatore:
+è una scelta tecnica, non cambia niente di ciò che l'utente vede.
+
+**Contesto**: palestra, vasca e stretching (con lo yoga) hanno tre code
+d'invio quasi copiate (`gym/gymOutbox.ts`, `pool/poolOutbox.ts`,
+`stretchSport/stretchOutbox.ts` e i loro `use…Outbox`). Nel giro ogni
+risposta che non sia `ok`, `invalid_request` o `http_error` fa `break`: un
+solo elemento con un 500 resta primo e ferma per sempre quelli dopo. Gli
+elementi rifiutati non escono mai e contano nel massimo di 20: dopo 20
+rifiuti non si salva più niente. Le corse l'hanno risolto nella TASK-252
+(`activities/activitiesDoor.ts`).
+
+**Decisione**:
+1. **Un solo modulo per il file in attesa**, `storage/waitingList.ts`
+   (`waitingList<T>(file, isT, max)`, su `keptList` di ADR-0446): tenere una
+   volta per chiave e account, togliere, segnare rifiutato, da mandare,
+   dimenticare un account. Il massimo per account conta **solo gli elementi
+   non rifiutati**. I tre moduli di oggi diventano involucri con gli stessi
+   nomi esportati.
+2. **Un solo giro d'invio**, `api/sendWaitingRound.ts`, con la regola della
+   TASK-252: l'elemento che il server non prende adesso resta e il giro
+   passa al successivo; si ferma senza rete o con `too_many_requests`, a
+   sessione scaduta, o dopo 2 errori del server (`bad_answer` ≥ 500) di fila,
+   con il conteggio che riparte a ogni invio riuscito. `invalid_request` e
+   `http_error` segnano l'elemento rifiutato, come oggi.
+3. **Ogni sport nuovo con una coda d'invio usa questi due moduli**, invece
+   di ricopiare una coda.
+
+**Scartato**: correggere le tre code una per una (il prossimo sport
+ricopierebbe il difetto); far passare anche le corse dal modulo nuovo
+(`activitiesDoor.ts` fa di più: Strava, sblocchi, sessione chiusa; un
+altro task, se serve); cancellare i rifiutati dopo un tempo (si perderebbe
+un allenamento che esiste solo sul telefono).
+
+**Conseguenze**: due PR di app (A il file, B il giro), solo OTA, nessuna
+migrazione. La sessione scaduta resta com'è oggi (il giro si ferma, senza
+`endSession`). `ski/useSkiDayOutbox.ts` e `strava/stravaOutbox.ts` restano
+fuori, con forma diversa.

@@ -277,6 +277,11 @@ apps/mobile/src/i18n/es.ts
   proposte; S2 «Scrivere 6.2 mi» (i 10 km diventano `{race}`, da cui S5 e i
   testi di S4 col `{race}`). Lista dei file definitiva al Coordinatore; si
   aspetta il suo via.
+- 2026-12-05 — Coordinatore: ordine A poi B, nessun ADR; la B chiede prima
+  «i18n: tocca a me?». TASK-541 A (accessibilità) ha la precedenza su
+  `RunnerStep.tsx`, `RunDayEditor.tsx`, `GymPlanWizard.tsx`: la A di 560 li
+  tocca solo dopo il suo «541 A in main»; gli altri file della A possono
+  partire prima, col via sulla lista.
 
 ## Esito
 

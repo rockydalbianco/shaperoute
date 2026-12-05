@@ -765,6 +765,18 @@ link `https://` con il telefono, nessun browser dentro MuW. Le fixture le
 ricontrolla `test_yoga_classes.py`, non `test_contract.py`. Dettagli in
 `tasks/TASK-548.md`, «Parte B».
 
+**Aggiunta, parte C (2026-12-05, deciso dall'agente su delega
+dell'utente; la scelta del link dal Coordinatore)**: il lato
+dell'insegnante, ancora dietro `YOGA_CLASSES_ON`, senza cambi al server.
+«New class» compare solo a chi `/me/yoga-teacher` dice insegnante. Nella
+modifica il campo del link resta vuoto e vuoto tiene il link salvato
+(il server non lo ridà prima di 15 minuti), con la riga «Leave it empty
+to keep the saved link.» approvata dall'utente; un orario non spostato
+torna uguale nel `PUT`. Giorno e ora con il calendario e i passi di 15
+minuti delle uscite di gruppo (stessa finestra), nessuna dipendenza.
+«Delete class» chiede conferma e annulla la lezione per chi ha
+prenotato. Dettagli in `tasks/TASK-548.md`, «Parte C».
+
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
 **Stato**: Attiva · 2026-12-02 · TASK-526 parte A. Deciso dall'agente su

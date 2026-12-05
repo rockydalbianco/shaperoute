@@ -14,7 +14,6 @@ import { outingActivityOf } from "../sportmode/sportMode";
 import { STRETCH_MODE_ON } from "../sportmode/stretchModeOn";
 import { SPOTS_ON } from "../spots/spotsOn";
 import { isWaterSport } from "../water/waterSport";
-import { YOGA_ON } from "../yoga/yogaOn";
 
 /**
  * The training mode (TASK-490, ADR-0398): with «Gym» chosen, MuW is an app
@@ -39,11 +38,10 @@ export function isOutingsMode(sport: Sport, outingsOn: boolean = OUTINGS_ON): bo
 
 /**
  * The Yoga mode (TASK-531 part B3, ADR-0426): with «Yoga» chosen MuW is an
- * app for yoga, on the shell of the «Outings» mode. Only while `yogaOn`
- * (YOGA_ON, off until part B4).
+ * app for yoga, on the shell of the «Outings» mode.
  */
-export function isYogaMode(sport: Sport, yogaOn: boolean = YOGA_ON): boolean {
-  return yogaOn && sport === "yoga";
+export function isYogaMode(sport: Sport): boolean {
+  return sport === "yoga";
 }
 
 /**
@@ -110,7 +108,6 @@ function isWaterOutings(sport: Sport): boolean {
 export function modeOf(
   sport: Sport,
   outingsOn: boolean = OUTINGS_ON,
-  yogaOn: boolean = YOGA_ON,
   flightModeOn: boolean = FLIGHT_MODE_ON,
   matchesOn: boolean = MATCHES_ON,
   stretchModeOn: boolean = STRETCH_MODE_ON,
@@ -121,7 +118,7 @@ export function modeOf(
   if (isTrainingMode(sport)) {
     return "training";
   }
-  if (isYogaMode(sport, yogaOn)) {
+  if (isYogaMode(sport)) {
     return "yoga";
   }
   if (isStretchMode(sport, stretchModeOn)) {
@@ -327,7 +324,7 @@ export type ModePages<P> = {
   /** «Today» and «Takeoffs» (TASK-526 part C): given by App.tsx with
    * FLIGHT_MODE_ON. */
   flight?: { choose: P; takeoffs: P };
-  /** «Today» and «Practice» (TASK-531): given by App.tsx with YOGA_ON. */
+  /** «Today» and «Practice» (TASK-531): given by App.tsx. */
   yoga?: { choose: P; yogaPractice: P };
   /** «Today» and «Matches» (TASK-552 part B4b): given by App.tsx with
    * MATCHES_ON. */
@@ -347,12 +344,11 @@ export function shellPagesOf<P>(
   appPages: readonly P[],
   own: ModePages<P>,
   outingsOn: boolean = OUTINGS_ON,
-  yogaOn: boolean = YOGA_ON,
   flightModeOn: boolean = FLIGHT_MODE_ON,
   matchesOn: boolean = MATCHES_ON,
   stretchModeOn: boolean = STRETCH_MODE_ON,
 ): readonly P[] {
-  const mode = modeOf(sport, outingsOn, yogaOn, flightModeOn, matchesOn, stretchModeOn);
+  const mode = modeOf(sport, outingsOn, flightModeOn, matchesOn, stretchModeOn);
   // On the water «Today» is the «Outings» mode's (sportmode/OutingsToday).
   const mine: Partial<Record<BarPage, P>> | undefined =
     mode === "app" ? undefined : own[mode === "water" ? "outings" : mode];

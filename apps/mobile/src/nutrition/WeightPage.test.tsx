@@ -8,7 +8,7 @@ import {
   saveWeighIns,
 } from "../body/weighIns";
 import { saveLanguageChoice } from "../i18n/language";
-import { WEIGH_INS_SHOWN, WeightPage } from "./WeightPage";
+import { WEIGH_INS_SHOWN, WeightPage, wordDay } from "./WeightPage";
 
 jest.mock("../ui/useReduceMotion", () => ({ useReduceMotion: () => true }));
 
@@ -250,4 +250,16 @@ test("the goal is never under a body mass index of 18.5; milestones go on the wa
   expect(appWeighIns().every).toBe(4);
   await fireEvent.press(screen.getByTestId("weight-goal-remove"));
   expect(appWeighIns().goal).toBeNull();
+});
+
+test("a weigh-in is read with the whole day and the weight, no «›» (TASK-541)", async () => {
+  expect(wordDay("2026-11-04", TODAY)).toBe("Wednesday, November 4");
+  expect(wordDay("2025-11-04", TODAY)).toBe("Tuesday, November 4, 2025");
+  saveWeighIns({ ...NO_WEIGH_INS, entries: TWELVE_WEEKS });
+  await page();
+  const label = screen.getByTestId("weight-entry-2026-10-30").props.accessibilityLabel;
+  expect(label).toMatch(/^Friday, October 30, 80[.,]5 kg$/);
+  expect(screen.getByTestId("weight-open-goal").props.accessibilityLabel).toBe(
+    "My goal weight",
+  );
 });

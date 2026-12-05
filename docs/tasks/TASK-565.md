@@ -6,8 +6,8 @@ nessun codice prima del via del Coordinatore (fork 4)
 del 2026-12-05, gruppo G1)
 **Branch**: parte 0 `docs/TASK-565-part-0` (senza PR, la raccoglie il
 Coordinatore nel giro dei docs); poi una PR per parte
-**ADR**: uno solo, per i limiti scelti qui (numero chiesto al Coordinatore)
-· **Migrazioni**: nessuna
+**ADR**: ADR-0443 (i tetti delle richieste: riquadro, distanza, pixel,
+corpo, zone), dal Coordinatore il 2026-12-05 · **Migrazioni**: nessuna
 **Numero**: dal Coordinatore (fork 4) il 2026-12-05, dopo il «Sì, tutti e
 6» dell'utente alla scansione
 **Si incrocia con**: TASK-553 (rifà `engine.zip`, #2026), TASK-559 (#2005
@@ -60,6 +60,15 @@ motore): aspetta TASK-553 M-c e la PR la unisce l'utente.
   il percorso si vede lo stesso, senza indicazioni. La lettura sul server
   (sotto) dice se negli ultimi giorni una richiesta ha mai scaricato; se sì,
   si torna qui prima del codice.
+- **Il dato manca** (lettura del Coordinatore del 2026-12-05, 08:50Z): il
+  container era stato ricreato alle 08:15Z col passo 41, quindi il log aveva
+  35 minuti e tutti i conteggi erano zero. Si tiene il 503 come `/way-back`;
+  il Coordinatore rilegge fra qualche giorno (il passo 42 salva il log prima
+  del deploy).
+- **`line_directions.py` è dentro `engine.zip`** (lo importa `way_back.py`,
+  che `on_phone.py` usa): la parte A cambia lo zip, quindi va nella stessa
+  PR di B e D, dopo la #2026. Toccare invece `app.py` vorrebbe dire entrare
+  nel file di TASK-547.
 
 ### 1-3 · `/stroke-matches`: `from` senza limite di distanza
 
@@ -227,12 +236,12 @@ veri più grandi sono
 
 | Parte | Punto | File | Note |
 |---|---|---|---|
-| A | 1-2 | `services/api/shaperoute_api/line_directions.py`, nuovo `services/api/tests/test_route_directions_limits.py` | dopo la lettura sul server |
+| A | 1-2 | `services/api/shaperoute_api/line_directions.py`, nuovo `services/api/tests/test_route_directions_limits.py`, `apps/mobile/assets/engine/engine.zip` | nella PR di B + D (un solo zip), dopo #2026 |
 | B | 1-3 | `services/api/shaperoute_api/stroke_matches.py`, nuovo `services/api/tests/test_stroke_matches_limits.py`, `apps/mobile/assets/engine/engine.zip` | dopo #2026 (553); zip per ultimo |
-| C1 | 1-5 | nuovo `services/api/shaperoute_api/photo_limits.py`, `profile_photos.py`, nuovo `services/api/tests/test_photo_limits.py` | test nuovi, non in `test_profile_photos.py` (#2005) |
-| C2 | 1-5 | `drawing_photos.py`, `gear.py`, `services/api/tests/test_photo_limits.py` | se `gear.py` non è occupato da TASK-486 |
-| D | 1-6 | `services/api/shaperoute_api/schemas.py` (`GpxRequestBody`), nuovo `services/api/tests/test_gpx_limits.py`, `apps/mobile/assets/engine/engine.zip` | dopo #2026; zip per ultimo; insieme a B se il Coordinatore preferisce un solo zip |
-| E | 1-6 | `deploy/Caddyfile` + passo sul server | il passo lo prepara il Coordinatore |
+| C1 | 1-5 | nuovo `services/api/shaperoute_api/photo_limits.py`, `profile_photos.py`, nuovo `services/api/tests/test_photo_limits.py` | #2034; copre anche la foto dei gruppi (`groups.py` usa `square_jpeg`) |
+| C2 | 1-5 | `drawing_photos.py`, `gear.py`, `services/api/tests/test_photo_limits.py` | dopo C1 in `main` (`gear.py` libero: 486 Done) |
+| D | 1-6 | `services/api/shaperoute_api/schemas.py` (`GpxRequestBody`), nuovo `services/api/tests/test_gpx_limits.py`, `apps/mobile/assets/engine/engine.zip` | una sola PR con A e B, un solo zip per ultimo, dopo #2026 |
+| E | 1-6 | `deploy/Caddyfile` + passo sul server | #2035; Caddyfile vivo proposto in `out/TASK-565/Caddyfile-vivo-proposto`; il passo lo prepara il Coordinatore |
 | F1 | 1-4 | `services/api/shaperoute_api/phone_zone_api.py`, `phone_zone_places.py`, nuovo `services/api/shaperoute_api/optional_user.py`, nuovo `services/api/tests/test_phone_zone_account.py` | scelta dell'utente del 12-05; dopo la risposta sul punto aperto |
 | F2 | 1-4 | `apps/mobile/src/engine/keptPlaces.ts`, `zones.ts`, `OfflineMapsSetting.tsx`, `apps/mobile/src/i18n/{it,de,es,fr}.ts`, `keptPlaces.test.ts`, `OfflineMapsSetting.test.tsx` | dopo il sì dell'utente al testo; insieme o subito dopo F1; poi OTA |
 

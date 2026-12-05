@@ -113,11 +113,14 @@ file oggi (verificato il 2026-12-04 su `main` bec8d9aa e sulle PR aperte).
   compressi; 70 KB di CSS) viaggia con l'app invece di arrivare da unpkg a
   ogni avvio a freddo. Copiata nel repo con la sua LICENSE BSD-3 e uno script
   che ne controlla lo SHA; **niente `maplibre-gl` in `package.json`**.
-- Strada A, poi rifatta come modulo: `map/mapLibreSource.ts` (scritto da
+- Strada A, poi rifatta come modulo: `apps/mobile/vendor/mapLibreSource.ts` (scritto da
   `scripts/copy-maplibre.mjs`, SHA controllato) tiene la libreria come
   testo; i costruttori di pagina scrivono due segni, e `withMapLibre` ci
   mette la libreria quando la pagina va alla WebView. Nessun asset, nessuna
-  modifica di Metro: solo JS, quindi **un OTA** (vedi ADR-0439). Il bundle
+  modifica di Metro: solo JS, quindi **un OTA** (vedi ADR-0439).
+  `vendor/` = codice di terzi generato, fuori dai test che leggono il codice
+  dell'app (il primo giro in `src/map/` faceva rosso `noHandFontSize` della
+  TASK-540 per un `fontSize:48` della libreria). Il bundle
   cresce di circa 1,1 MB, una volta.
 - Anche la pagina del video della corsa (`share/videoPage.ts`) prende
   MapLibre da dentro l'app; solo three.js (gli animali 3D) resta su unpkg.
@@ -146,7 +149,7 @@ Percorsi sotto `apps/mobile/src/`, ciascuno coi suoi test.
 | C | `feed/FeedRow.tsx`, `feed/FeedRenders.test.tsx` | `ads/useFeedAds.ts`, `screens/FeedScreen.tsx`, `feed/FeedPost.tsx`, `feed/PhotoFeedPost.tsx`, `feed/SleepFeedPost.tsx`, `feed/StylePost.tsx`, `feed/MuwPost.tsx`, `explore/ExploreScreen.tsx` (+ test); alla fine le card non sono state toccate |
 | D | — | `skimode/SkiDayRow.tsx`, `skimode/SkiDaysPage.tsx`, `social/drawingsDoor.ts` (una voce, `thumbSource`) (+ test) **dopo #1943** |
 | E | `water/waterNumbersSame.test.ts`, `activities/mountainTourKeeper.ts` (+ test «stessi numeri») | `water/topSpeed.ts`, `water/surfWaves.ts`, `water/waterNumbers.ts`, `water/WaterLive.tsx`, `screens/SkiTourLive.tsx` (+ test) **dopo 533 C2** |
-| F | `map/mapLibreSource.ts` (+ test), `scripts/copy-maplibre.mjs` | `map/mapPage.ts`, i costruttori di pagina (`air/analysisMapPage.ts`, `air/flightMapPage.ts`, `feed/feedMapPage.ts`, `takeoffs/takeoffsMapPage.ts`, `share/videoPage.ts`) e le WebView che li mostrano (`map/MapView.tsx`, `air/AnalysisMap.tsx`, `air/FlightMap.tsx`, `feed/FeedMaps.tsx`, `takeoffs/TakeoffsMap.tsx`, `ski/ResortPistes.tsx`, `skimode/SeasonMap.tsx`, `share/RunVideo.tsx`, `share/VideoPreview.tsx`) (+ test); `about/content/*` e `site/privacy/*` solo al turno della privacy |
+| F | `vendor/mapLibreSource.ts`, `map/mapLibreSource.test.ts`, `scripts/copy-maplibre.mjs` | `map/mapPage.ts`, i costruttori di pagina (`air/analysisMapPage.ts`, `air/flightMapPage.ts`, `feed/feedMapPage.ts`, `takeoffs/takeoffsMapPage.ts`, `share/videoPage.ts`) e le WebView che li mostrano (`map/MapView.tsx`, `air/AnalysisMap.tsx`, `air/FlightMap.tsx`, `feed/FeedMaps.tsx`, `takeoffs/TakeoffsMap.tsx`, `ski/ResortPistes.tsx`, `skimode/SeasonMap.tsx`, `share/RunVideo.tsx`, `share/VideoPreview.tsx`) (+ test); `about/content/*` e `site/privacy/*` solo al turno della privacy |
 
 Documenti: `docs/tasks/TASK-557.md`; alla chiusura una riga in
 `docs/archive/COMPLETATI.md` e la voce in `STATUS.md` (nella PR docs del
@@ -233,14 +236,17 @@ Sul Mac solo i test jest dei file toccati più `tsc` (`CI=true`,
 - 2026-12-05: misura della F al simulatore (turno dal Coordinatore,
   14:07–14:23); F come PR #2014 (e15be024, su main db355053). Privacy in un
   commit locale (370f2e4c) sopra la F.
+- 2026-12-05: privacy come PR #2015 (a9973330, su main, in catena dopo la
+  #2014). Due rossi della #2014 sistemati: Prettier sul file generato (lo
+  script ora lo scrive già formattato, 6d91c317) e il file spostato in
+  `vendor/` fuori da `src/` (b230b82a, percorso confermato dal
+  Coordinatore).
 
 ## Cosa resta
 
-- F: merge della #2014 dal Coordinatore.
-- Privacy: il commit locale `feat/TASK-557-f-privacy` (370f2e4c) si pusha
-  come PR a parte dopo «privacy: tocca a te». Se il giorno è cambiato,
-  aggiornare `PRIVACY_UPDATED` e rigenerare `site/privacy` con
-  `node site/tools/make_privacy.mjs`.
+- F: merge della #2014 (armata a b230b82a), poi la #2015 (privacy, in
+  catena); poi «privacy: libera» al Coordinatore. La copia sul sito è un
+  passo del Coordinatore col sì dell'utente.
 - Dopo il merge: OTA dal Coordinatore (la B è nell'OTA 35) e uno sguardo sul
   telefono (Feed che scorre, «Giorni» con foto, uscita in acqua, mappa senza
   rete verso unpkg).

@@ -11378,12 +11378,14 @@ Senza unpkg raggiungibile la mappa non parte, e unpkg vede ogni avvio.
 
 **Decisione.**
 
-1. La libreria viaggia con l'app, dentro il codice JS: `src/map/mapLibreSource.ts`
-   tiene lo script e lo stile come due stringhe, con la licenza BSD-3 in
+1. La libreria viaggia con l'app, dentro il codice JS:
+   `apps/mobile/vendor/mapLibreSource.ts` tiene lo script e lo stile come due stringhe, con la licenza BSD-3 in
    testa. Lo scrive `scripts/copy-maplibre.mjs` dai file della versione di
    `mapPage.ts`, e li rifiuta se il loro sha384 non è l'SRI di prima; lo
    ricontrolla `mapLibreSource.test.ts`. **Niente `maplibre-gl` in
-   `package.json`, niente asset, nessuna modifica di Metro.**
+   `package.json`, niente asset, nessuna modifica di Metro.** `vendor/` =
+   codice di terzi generato, fuori dai test che leggono il codice dell'app
+   (sotto `src/` una libreria minificata li fa rossi: `fontSize:48`).
 2. I costruttori delle pagine scrivono due segni (`MAPLIBRE_STYLE_SLOT`,
    `MAPLIBRE_SCRIPT_SLOT`) dove prima c'erano i tag di unpkg. `withMapLibre`
    ci mette la libreria in linea quando la pagina va alla sua WebView, una

@@ -11,6 +11,8 @@ import { forgetGymOf } from "../gym/gymOutbox";
 import { forgetHistoriesOf } from "../gym/gymHistoryCache";
 import { forgetPlansOf } from "../gym/plans";
 import { forgetWorkoutOf } from "../gym/workoutStore";
+import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
+import { INDOOR_OUTBOX_FILE } from "../match/indoorOutbox";
 import { forgetMatchesOf } from "../match/matchOut";
 import { forgetNamesOf } from "../match/matchNames";
 import { forgetMatchOf } from "../match/matchStore";
@@ -114,6 +116,10 @@ export function forgetPhoneDataOf(owner: number): void {
     SKI_DAY_FILE,
     DAY_NOTES_FILE,
     PROGRESS_FILE,
+    // Its match indoors under way and those waiting for the API (TASK-552
+    // part B6b).
+    INDOOR_MATCH_FILE,
+    INDOOR_OUTBOX_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

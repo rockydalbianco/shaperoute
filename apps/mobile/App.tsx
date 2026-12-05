@@ -320,6 +320,9 @@ type Finished = {
   line: ScorableRun["route"];
   /** Stopped just now, its route still on screen: it can go on. */
   resumable: boolean;
+  /** The sport a workout of the watch came with, over «Settings» at its
+   * «Save» (TASK-533 part F1b); absent for a run of the phone. */
+  sport?: RunActivity;
 };
 
 /** A route of "Explore" run with the directions asked for it (TASK-145). */
@@ -970,6 +973,10 @@ function MuW() {
   // «Save & redo» (TASK-451): what «Draw» opens with once «Save» kept the run.
   const redoAfterSave = useRef<Redo | null>(null);
   const ended = finishing ? finished.run : freeFinishing ? freeFinished.run : null;
+  // The end on screen, with the sport a workout of the watch came with: its
+  // «Save» reads that workout, not the file of the phone's run (TASK-533
+  // part F1b).
+  const endedHere = finishing ? finished : freeFinishing ? freeFinished : null;
   // Whose the run on screen is (TASK-507 part B2, the user's choice
   // «Nascosta finché rientra»): the end of another account's run leaves the
   // screen, and the run waits on the phone, set aside (trackStore), until
@@ -1138,7 +1145,10 @@ function MuW() {
   // activities» (TASK-370 part B3c2): the end of a run of always.
   useWatchRuns((watch) => {
     if (watch.kind === "route") {
-      setFinished(finishedRun(watch.run, false));
+      setFinished({
+        ...finishedRun(watch.run, false),
+        sport: (watch.run.activity ?? "running") as RunActivity,
+      });
       setScreen("finish");
     } else {
       setFreeFinished({
@@ -2085,7 +2095,8 @@ function MuW() {
             onSave={onSaveRun}
             onDiscard={onDiscardRun}
             saveRef={endSave}
-            sport={freeFinishing ? freeFinished.sport : undefined}
+            sport={endedHere?.sport}
+            watchRun={endedHere?.sport !== undefined ? endedHere.run : undefined}
           />
         )}
         {/* The stretching, over the whole screen, until done or skipped

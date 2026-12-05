@@ -84,7 +84,8 @@ const PHONE_RUN: SavedRun = {
 const WATCH_RUN: SavedRun = {
   version: 1,
   route: [],
-  activity: "surfing",
+  // As watchRunOf writes it: the watch's activity, whatever the type says.
+  activity: "surfing" as SavedRun["activity"],
   track: {
     fixes: [
       { point: [45.8805, 10.8402], timeMs: START + 3_600_000, accuracyM: 4 },

@@ -525,7 +525,7 @@ const privacy: AboutDocument = {
             "Con el mapa «Satélite» Esri da las imágenes, y con el mapa «3D» Amazon Web Services da las alturas: como cualquier servicio de mapas, ven qué zona miras.",
             "Nuestro servidor pide a los servicios Overpass de datos de OpenStreetMap (overpass-api.de y, cuando no responde, overpass.private.coffee) el mapa de una zona que aún no tiene: ven qué zona, no quién la pidió.",
             "Para una ruta con raquetas, nuestro servidor pide a Amazon Web Services las alturas de una zona que aún no tiene: ve qué zona, no quién la pidió.",
-            "unpkg sirve la biblioteca del mapa cuando arranca la app.",
+            "unpkg sirve la biblioteca de los animales 3D del vídeo, cuando creas uno.",
             "Expo sirve las actualizaciones de la app.",
             "Google Ireland Limited (Firebase Cloud Messaging), para entregar las notificaciones push a los teléfonos Android. Cuando enciendes push, la app pide a Firebase un token de registro para tu teléfono; el servicio push de Expo pasa cada notificación (quién hizo qué, y el principio de un comentario) a Google, que la entrega a tu teléfono. Google ve el token y el contenido de cada notificación, no tu cuenta ni tu posición. El token se quita de nuestro servidor cuando apagas push, cierras sesión o borras tu cuenta; el del teléfono se va cuando desinstalas la app.",
             "Resend, en Estados Unidos, envía los correos de MuW: tu dirección de correo con el correo mismo. En una denuncia lleva a quien gestiona MuW lo denunciado, su texto, el motivo y los nombres de usuario de quien lo denunció y de quien lo escribió. En «Envíanos tus comentarios» lleva tu mensaje, tu nombre de usuario y tu dirección de correo.",

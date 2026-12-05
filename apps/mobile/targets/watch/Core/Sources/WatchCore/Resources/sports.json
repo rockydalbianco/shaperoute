@@ -234,7 +234,7 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": false,
+      "onWatch": true,
       "speed": "knots",
       "nauticalMiles": true,
       "waves": false
@@ -248,7 +248,7 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": false,
+      "onWatch": true,
       "speed": "knots",
       "nauticalMiles": false,
       "waves": false
@@ -262,7 +262,7 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": false,
+      "onWatch": true,
       "speed": "knots",
       "nauticalMiles": false,
       "waves": false
@@ -276,7 +276,7 @@
       "onWater": true,
       "guided": false,
       "gps": true,
-      "onWatch": false,
+      "onWatch": true,
       "speed": "units",
       "nauticalMiles": false,
       "waves": true

@@ -14,6 +14,9 @@ import { useFollowsDoor } from "../social/followsDoor";
  */
 export type SportOutingsData = { outings: SportOuting[] | null };
 
+/** The outings read, with the sport and account they were asked for. */
+type Read = { asked: string; outings: SportOuting[] | null };
+
 export function useSportOutings(
   activity: OutingActivity,
   from: string,
@@ -24,7 +27,12 @@ export function useSportOutings(
   const { total } = useActivitiesDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
-  const [outings, setOutings] = useState<SportOuting[] | null>(null);
+  // What a sport or an account asked shows only under it: switching sport
+  // (or account) shows nothing until its own outings come, not the last
+  // sport's (TASK-571 part B). Another activity saved keeps the list shown
+  // while it is read again.
+  const asked = `${activity} ${token ?? ""}`;
+  const [read, setRead] = useState<Read | null>(null);
 
   useEffect(() => {
     if (apiUrl === null || token === null) {
@@ -34,14 +42,19 @@ export function useSportOutings(
     void fetchSportOutings(apiUrl, token, activity, from, to, { fetchFn }).then(
       (outcome) => {
         if (live) {
-          setOutings(outcome.kind === "ok" ? outcome.value.outings : null);
+          setRead({
+            asked,
+            outings: outcome.kind === "ok" ? outcome.value.outings : null,
+          });
         }
       },
     );
     return () => {
       live = false;
     };
-  }, [apiUrl, token, activity, from, to, total, fetchFn]);
+  }, [apiUrl, token, activity, from, to, total, fetchFn, asked]);
 
-  return token === null || apiUrl === null ? null : { outings };
+  return token === null || apiUrl === null
+    ? null
+    : { outings: read !== null && read.asked === asked ? read.outings : null };
 }

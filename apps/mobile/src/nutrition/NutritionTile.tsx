@@ -17,8 +17,6 @@ type Props = {
  * «Food», after the sports. It is not a sport: touching it opens the page
  * above the panel and the sport chosen stays the one it was. Closed, the
  * panel is there again.
- *
- * `settings/SportButton.tsx` shows it only with `NUTRITION_ON`.
  */
 export function NutritionFamily({ size }: Props) {
   const [open, setOpen] = useState(false);

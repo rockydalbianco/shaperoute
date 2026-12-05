@@ -1,6 +1,7 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber } from "./guards";
 
 /**
  * The wind aloft (TASK-479 part H, ADR-0388, docs/API.md «Winds»): GET
@@ -31,17 +32,15 @@ export type Winds = {
 /** The place sent: about a kilometre. */
 export const WIND_DECIMALS = 2;
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 function isLevelWind(value: unknown): value is LevelWind {
   return (
     isObject(value) &&
-    isNumber(value.hpa) &&
-    (value.speed_ms === null || isNumber(value.speed_ms)) &&
-    (value.from_deg === null || isNumber(value.from_deg))
+    isFiniteNumber(value.hpa) &&
+    (value.speed_ms === null || isFiniteNumber(value.speed_ms)) &&
+    (value.from_deg === null || isFiniteNumber(value.from_deg))
   );
 }
 
@@ -51,10 +50,10 @@ export function isWinds(body: unknown): body is Winds {
     typeof body.source === "string" &&
     typeof body.run === "string" &&
     typeof body.attribution === "string" &&
-    isNumber(body.lat) &&
-    isNumber(body.lon) &&
+    isFiniteNumber(body.lat) &&
+    isFiniteNumber(body.lon) &&
     Array.isArray(body.levels) &&
-    body.levels.every(isNumber) &&
+    body.levels.every(isFiniteNumber) &&
     Array.isArray(body.hours) &&
     body.hours.every(
       (hour: unknown) =>

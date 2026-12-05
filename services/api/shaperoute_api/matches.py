@@ -42,15 +42,16 @@ import math
 from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import date, datetime
 from typing import Annotated, Any, Literal, get_args
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, FastAPI, Query, Response
 from psycopg.rows import DictRow
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from route_engine.geo import latlon_to_local
 
+from shaperoute_api.access import RateLimiter
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
     AccountError,
@@ -60,10 +61,13 @@ from shaperoute_api.accounts import (
     current_user,
 )
 from shaperoute_api.activities import Key
+from shaperoute_api.day_range import MAX_RANGE_DAYS, day_bounds
 from shaperoute_api.db import Database
 from shaperoute_api.pitches import (
+    LOOKS_PER_MINUTE,
     PITCH_SIDE_MAX_M,
     PITCH_SIDE_MIN_M,
+    TOO_MANY_LOOKS,
     Pitches,
     PitchesBody,
     pitches_dependency,
@@ -117,10 +121,9 @@ HEAT_ROWS = 8
 HEAT_ZONE_MAX_S = 10_800
 HEAT_ZONES = HEAT_COLUMNS * HEAT_ROWS
 
-# As the outings (sport_outings.py): a season is a year at most.
-MAX_LIST_DAYS = 400
-LONG_SEASON = f"A season is at most {MAX_LIST_DAYS} days."
-BACKWARDS = "«to» comes before «from»."
+# As the outings (sport_outings.py): a season is a year at most. The checks
+# and their words are day_range.py's (TASK-573 part C2).
+MAX_LIST_DAYS = MAX_RANGE_DAYS
 
 UNKNOWN_MATCH = "No football or five-a-side match with this key."
 NO_FORMAT = "Only football has a format, eleven or seven a side."
@@ -567,9 +570,8 @@ class Matches:
         reads: Reads = EVERYTHING,
     ) -> MatchListBody:
         """The runs of `sport` in the days; the matches indoors only for an
-        app that reads them."""
-        since = datetime.combine(from_day, time.min, tzinfo=UTC)
-        until = datetime.combine(to_day + timedelta(days=1), time.min, tzinfo=UTC)
+        app that reads them. 422 for days that make no season (day_range.py)."""
+        since, until = day_bounds(from_day, to_day, MAX_LIST_DAYS)
         with self.database.connect() as conn:
             found = conn.execute(
                 LIST_SQL,
@@ -636,17 +638,15 @@ def match_routes() -> APIRouter:
         user: Me,
         reads: Shown,
     ) -> MatchListBody:
-        if to_day < from_day:
-            raise HTTPException(422, BACKWARDS)
-        if (to_day - from_day).days + 1 > MAX_LIST_DAYS:
-            raise HTTPException(422, LONG_SEASON)
         return matches.season(user.id, sport, from_day, to_day, reads)
 
     # The football pitches of OpenStreetMap near the end of a match (part
-    # B5a, pitches.py): signed in only.
+    # B5a, pitches.py): signed in only, LOOKS_PER_MINUTE an account (B8).
+    looks = RateLimiter(LOOKS_PER_MINUTE)
+
     @router.get(
         "/pitches",
-        responses={503: {"model": ErrorBody}},
+        responses={429: {"model": ErrorBody}, 503: {"model": ErrorBody}},
     )
     def near_pitches(
         lat: Annotated[float, Query(ge=-90, le=90, allow_inf_nan=False)],
@@ -654,6 +654,11 @@ def match_routes() -> APIRouter:
         pitches: Near,
         user: Me,
     ) -> PitchesBody:
+        wait = looks.wait_s(str(user.id))
+        if wait > 0:
+            raise AccountError(
+                429, "too_many_requests", TOO_MANY_LOOKS, math.ceil(wait)
+            )
         return pitches_near(pitches, (lat, lon))
 
     # The first time 201, then 200 with what was sent in place of what was.

@@ -23,11 +23,6 @@ export const GUIDE_FIGURE_SIZE = 200;
 /** The height of the bodies beside it, with the muscles worked (TASK-465). */
 export const GUIDE_BODY_HEIGHT = 132;
 
-/** Whether `key` has a guide: every exercise of the catalog does. */
-export function hasGuide(key: string, language: Language): boolean {
-  return guideOf(key, language) !== null && moveOf(key) !== null;
-}
-
 /**
  * How to do an exercise (TASK-411 part E, ADR-0341): the figure big, beside
  * it the body with the muscles it works (TASK-465), its three steps and

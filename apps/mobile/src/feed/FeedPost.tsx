@@ -35,14 +35,13 @@ import { t } from "../i18n";
 import { shapeName } from "../i18n/shapeNames";
 import { useLanguage } from "../i18n/useLanguage";
 import { bearingOf } from "../map/turnedMap";
-import { durationLabel } from "../screens/FinishScreen";
 import { segmentTrackFace } from "../screens/Segmented";
 import { useBlockedNow } from "../social/blockedNow";
 import { itemsOf } from "../social/composer/postOrder";
 import { useFollowsDoor } from "../social/followsDoor";
 import { agoLabel } from "../social/commentText";
 import { OutfitTagLayer, OutfitTotals } from "../social/outfit/OutfitTagLayer";
-import { ReportMenu } from "../social/ReportMenu";
+import { ReportMenu, taggedIn } from "../social/ReportMenu";
 import {
   color,
   font,
@@ -56,6 +55,7 @@ import { DEFAULT_ACTIVITY, findProfile } from "../sports";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { useGlassMode } from "../ui/useGlassMode";
+import { minutesText } from "../units/duration";
 import { distanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { useEditRunDoor } from "./editRunDoor";
@@ -129,7 +129,7 @@ export function postFacts(post: SamplePost, exercises?: GymExercises | null): st
   const facts = [
     what,
     gym ? null : distanceLabel(post.route_m),
-    durationLabel(post.minutes * 60_000),
+    minutesText(post.minutes * 60),
     gym ? null : sportPaceLabel(post.activity, post.route_m, ms),
     gym ? gymPostEnergy(post, exercises) : postEnergy(post),
   ]
@@ -263,6 +263,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
         token={state.session.token}
         target={{ kind: "drawing", id: post.drawing.id }}
         person={author}
+        myTagIn={taggedIn(post.drawing, state.session.user.public_id)}
         onSessionEnded={account.sessionEnded}
       />
     ) : null;

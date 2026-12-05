@@ -35,9 +35,6 @@ export const WATER_TILES = [
 ] as const;
 export type WaterTile = (typeof WATER_TILES)[number];
 
-/** How many tiles «Last outing» has: two rows of two. */
-export const TILE_COUNT = 4;
-
 export type WaterLayout = {
   sport: WaterSport;
   cards: { card: WaterCard; shown: boolean }[];

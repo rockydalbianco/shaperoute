@@ -1,9 +1,11 @@
 import { dayLabel, MONTHS } from "../activities/activityText";
 import { t } from "../i18n";
+import { timeOfDay } from "../units/timeOfDay";
 
 /**
- * When a message was sent, in words (TASK-353), on the phone's clock: 24
- * hours, as the times of «My activities». "" for a moment that is not one.
+ * When a message was sent, in words (TASK-353), on the phone's clock; the
+ * hour as the app's language writes it (TASK-576, `units/timeOfDay`). ""
+ * for a moment that is not one.
  */
 
 function moment(sentAt: string): Date | null {
@@ -25,15 +27,10 @@ function dayBefore(now: Date): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
 }
 
-/** "08:12": under a message. */
+/** "8:12 AM", "08:12": under a message. */
 export function timeLabel(sentAt: string): string {
   const when = moment(sentAt);
-  if (when === null) {
-    return "";
-  }
-  const hours = String(when.getHours()).padStart(2, "0");
-  const minutes = String(when.getMinutes()).padStart(2, "0");
-  return `${hours}:${minutes}`;
+  return when === null ? "" : timeOfDay(when.getTime());
 }
 
 /** "Today", "Yesterday" or "Fri 2 Oct 2026": over a day's messages. */
@@ -51,7 +48,7 @@ export function dayTitle(sentAt: string, now: Date): string {
   return dayLabel(sentAt);
 }
 
-/** "08:12", "Yesterday", "2 Oct" or, of another year, the whole date: beside
+/** "8:12 AM", "Yesterday", "2 Oct" or, of another year, the whole date: beside
  * a conversation in the list, where the room is little. */
 export function listWhen(sentAt: string, now: Date): string {
   const when = moment(sentAt);

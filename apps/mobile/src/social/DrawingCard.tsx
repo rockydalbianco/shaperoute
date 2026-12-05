@@ -31,7 +31,6 @@ import { drawingOfDrawing } from "../messages/messageDrawing";
 import { postOfDrawing } from "../messages/messagePost";
 import { useMessagesDoor } from "../messages/messagesDoor";
 import { SendDrawingButton } from "../messages/SendDrawingButton";
-import { durationLabel } from "../screens/FinishScreen";
 import { SkiDayLine } from "../ski/SkiDayLine";
 import {
   color,
@@ -44,6 +43,7 @@ import {
 } from "../theme/tokens";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
+import { minutesText } from "../units/duration";
 import { runDistanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { DrawingComments } from "./DrawingComments";
@@ -173,9 +173,7 @@ export function DrawingCard({
   const [planWidth, setPlanWidth] = useState(0);
   const facts = [
     ...(drawing.activity === undefined ? [] : [activityName(drawing.activity)]),
-    gym
-      ? durationLabel(drawing.duration_s * 1000)
-      : runDistanceLabel(drawing.distance_m, units),
+    gym ? minutesText(drawing.duration_s) : runDistanceLabel(drawing.distance_m, units),
   ].join(" · ");
   return (
     <View style={styles.card}>

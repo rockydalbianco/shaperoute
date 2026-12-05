@@ -18,7 +18,9 @@
 # (ADR-0123, update of 2026-10-02; DEPLOY.md F.13). Without them the copies
 # stay here.
 #
-#   bash backup.sh               copy at BACKUP_AT, every day      (backup)
+#   bash backup.sh               copy at BACKUP_AT, every day, and on
+#                                BACKUP_CHECK_DAY the check below  (backup)
+#   bash backup.sh day           that day's work once, now         (backup)
 #   bash backup.sh now           one copy now (before an update)   (backup)
 #   bash backup.sh check [FILE]  restore FILE (default: the newest copy) into
 #                                a scratch database, count the accounts,
@@ -38,6 +40,11 @@ insights="${INSIGHTS_DIR:-/insights}"
 box_host="${STORAGEBOX_HOST:-}"
 box_user="${STORAGEBOX_USER:-}"
 key_dir="${STORAGEBOX_SSH_DIR:-/storagebox}"
+# Once a week (TASK-577), after the copy, the newest copy is restored into a
+# scratch database (check): a copy that cannot be restored is found within
+# days, not on the day it is needed. ISO day of the week, 7 = Sunday;
+# BACKUP_WEEKDAY stands in for today's in the tests.
+check_day="${BACKUP_CHECK_DAY:-7}"
 # The host key is checked against known_hosts, written once at setup
 # (DEPLOY.md F.13). Tests swap in a stand-in for ssh (tools/test_backup_push.py).
 ssh_command="${BACKUP_SSH:-ssh -p 23 -i $key_dir/id_ed25519 -o UserKnownHostsFile=$key_dir/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20}"
@@ -86,13 +93,25 @@ check() {
         file="$(find "$dir" -maxdepth 1 -name 'shaperoute-*.dump' | sort | tail -n 1)"
     fi
     [[ -f "$file" ]] || { echo "check: no copy to restore" >&2; return 1; }
-    dropdb --if-exists "$scratch"
-    createdb "$scratch"
-    pg_restore --no-owner --exit-on-error --dbname="$scratch" "$file"
-    echo "check: $(basename "$file") restores; $(psql -At -d "$scratch" \
-        -c 'SELECT count(*) FROM users') accounts, migrations $(psql -At \
-        -d "$scratch" -c "SELECT string_agg(version, ',' ORDER BY version) FROM schema_migrations")"
-    dropdb "$scratch"
+    # Explicit returns, as in copy: under "day || …" bash ignores set -e.
+    local accounts migrations
+    dropdb --if-exists "$scratch" || return 1
+    createdb "$scratch" || return 1
+    pg_restore --no-owner --exit-on-error --dbname="$scratch" "$file" || return 1
+    accounts="$(psql -At -d "$scratch" -c 'SELECT count(*) FROM users')" || return 1
+    migrations="$(psql -At -d "$scratch" \
+        -c "SELECT string_agg(version, ',' ORDER BY version) FROM schema_migrations")" || return 1
+    echo "check: $(basename "$file") restores; $accounts accounts, migrations $migrations"
+    dropdb "$scratch" || return 1
+}
+
+# A day's work of the backup service: the copy, then on check_day the check
+# of the copy just written. A failed copy is not checked.
+day() {
+    copy || return 1
+    if [[ "${BACKUP_WEEKDAY:-$(date -u +%u)}" == "$check_day" ]]; then
+        check || return 1
+    fi
 }
 
 # Runs JOB every day at AT (UTC, HH:MM). A failed night is said in the log
@@ -117,6 +136,9 @@ now)
 check)
     check "${2:-}"
     ;;
+day)
+    day
+    ;;
 push)
     push
     ;;
@@ -125,11 +147,11 @@ push-nightly)
     nightly "$push_at" push
     ;;
 "")
-    echo "backup: every day at $at UTC into $dir, $keep_days days kept"
-    nightly "$at" copy
+    echo "backup: every day at $at UTC into $dir, $keep_days days kept; the newest restored on ISO weekday $check_day"
+    nightly "$at" day
     ;;
 *)
-    echo "usage: backup.sh [now | check [FILE] | push | push-nightly]" >&2
+    echo "usage: backup.sh [now | day | check [FILE] | push | push-nightly]" >&2
     exit 2
     ;;
 esac

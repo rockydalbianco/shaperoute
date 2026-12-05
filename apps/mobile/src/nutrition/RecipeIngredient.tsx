@@ -5,6 +5,7 @@ import { readNumber } from "../body/bodyUnits";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   font,
@@ -109,7 +110,7 @@ export function RecipeIngredient({
             onChangeText={setText}
             keyboardType="number-pad"
             maxLength={String(GRAMS.max).length}
-            keyboardAppearance="dark"
+            keyboardAppearance={keyboardTone}
             returnKeyType="done"
             accessibilityLabel={`${t("Grams")}, ${name}`}
             testID={`recipe-ingredient-${index}-input`}

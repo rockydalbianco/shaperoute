@@ -2256,6 +2256,21 @@ export const FR: Table = {
   "Try it · {minutes} min": "Essayez · {minutes} min",
   "Play@@timer": "Reprendre",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "My routines": "Mes routines",
+  "New routine": "Nouvelle routine",
+  "Edit routine": "Modifier la routine",
+  "My routine": "Ma routine",
+  "Add exercises": "Ajouter des exercices",
+  "each side": "par côté",
+  "Save routine": "Enregistrer la routine",
+  "Delete routine": "Supprimer la routine",
+  "Up to 20 exercises.": "Jusqu'à 20 exercices.",
+  "You already have 20 routines: delete one to add this.":
+    "Vous avez déjà 20 routines : supprimez-en une pour ajouter celle-ci.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Certains exercices viennent d'une version plus récente de MuW : mettez l'app à jour.",
+  // end of TASK-466 part E
   Morning: "Matin",
   "After run": "Après la course",
   "After gym": "Après la salle",
@@ -4645,4 +4660,13 @@ export const FR: Table = {
   "Record your match": "Enregistrer le match",
   "Record your round": "Enregistrer le parcours",
   // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Pistes et remontées",
+  "Skied@@pistes": "Déjà skiées",
+  "Not yet": "Pas encore",
+  "Map of the resort's pistes and lifts": "Carte des pistes et remontées de la station",
+  "Season leaderboard": "Classement de la saison",
+  "You and whom you follow, on published days.":
+    "Toi et les personnes que tu suis, sur les journées publiées.",
 };

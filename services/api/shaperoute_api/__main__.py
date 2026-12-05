@@ -95,6 +95,7 @@ from shaperoute_api.route_archive import RouteArchive
 from shaperoute_api.route_processes import WORKERS, RouteProcesses
 from shaperoute_api.route_store import STORE_FOLDER, RouteStore
 from shaperoute_api.run_weather import install_run_weather
+from shaperoute_api.ski_day_notes import install_ski_day_notes
 from shaperoute_api.ski_days import install_ski_days
 from shaperoute_api.ski_names_api import install_ski_names
 from shaperoute_api.ski_resorts_api import install_ski_resorts
@@ -335,6 +336,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     # The weather of a run, asked of MET Norway after its figures (TASK-410 E).
     install_run_weather(app)
     install_ski_days(app)
+    # A day's rating and après-ski, shared; the evenings (TASK-549 part G).
+    install_ski_day_notes(app)
     install_ski_season(app)
     # The outings of a sport without «Draw» (TASK-526 part A, ADR-0421).
     install_sport_outings(app)

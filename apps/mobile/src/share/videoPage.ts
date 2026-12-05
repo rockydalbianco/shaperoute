@@ -1543,8 +1543,9 @@ const SCRIPT = String.raw`
   // pictures drawn as they come, on a canvas over the whole page, round
   // and round, with no encoding; the map and the animal as for the video.
   // A new scene takes the old one's place at the same second; "pause"
-  // holds the picture. The second shown goes to the app four times a
-  // second.
+  // holds the picture, and the page rests until "resume" (TASK-538: the
+  // preview held while the video is made, so that only one page works).
+  // The second shown goes to the app four times a second while it plays.
   var playing = null;
   var PLAY_STEP_MS = 33;
   var TIME_EVERY_MS = 250;
@@ -1564,12 +1565,25 @@ const SCRIPT = String.raw`
       document.body.appendChild(canvas);
       var g = canvas.getContext("2d");
       g.setTransform(k, 0, 0, k, 0, 0);
-      playing = { scene: scene, g: g, start: now(), paused: false, at: 0, drawn: -1, told: 0 };
+      playing = {
+        scene: scene,
+        g: g,
+        start: now(),
+        paused: false,
+        at: 0,
+        drawn: -1,
+        told: 0,
+        ticking: false,
+      };
       tick();
       return;
     }
     playing.scene = scene;
     playing.drawn = -1;
+    // Held: the new scene's picture is drawn once, at the same second.
+    if (!playing.ticking) {
+      tick();
+    }
   }
   function secondsOf(p) {
     var length = p.scene.frames.length / p.scene.fps;
@@ -1594,6 +1608,12 @@ const SCRIPT = String.raw`
       p.told = now();
       post({ type: "time", seconds: Math.round(at * 10) / 10 });
     }
+    // Held, its picture drawn: nothing more until it goes on.
+    if (p.paused) {
+      p.ticking = false;
+      return;
+    }
+    p.ticking = true;
     setTimeout(tick, PLAY_STEP_MS);
   }
   function pause() {
@@ -1609,6 +1629,9 @@ const SCRIPT = String.raw`
     if (playing !== null && playing.paused) {
       playing.start = now() - playing.at * 1000;
       playing.paused = false;
+      if (!playing.ticking) {
+        tick();
+      }
     }
   }
 

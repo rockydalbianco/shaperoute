@@ -70,3 +70,43 @@ export interface ResortSnow {
   since: string;
   snow: { snow: SnowType; days: number }[];
 }
+
+/** The stars of a day's rating: 1 to 5 (TASK-549 part E). */
+export const SKI_RATING_MAX = 5;
+
+/** PUT /me/activities/{key}/ski-notes, and its answer (TASK-549 part G,
+ * ADR-0433): a day's rating and après-ski, shared by the skier's choice,
+ * off by default: fixtures/ski-day-notes.json. Only for a day of skiing
+ * (422 otherwise); null for what was not given, not both. DELETE shares
+ * them no more and the server forgets them. Never the drinks. */
+export interface SkiDayNotes {
+  rating: number | null;
+  apres: boolean | null;
+}
+
+/** The leaderboard's rows, at most. */
+export const SKI_EVENINGS_ROWS_MAX = 50;
+
+/** One row of GET /me/ski-evenings-board. */
+export interface SkiEveningsRow {
+  /** 1 is the first; the same evenings and average, the same rank. */
+  rank: number;
+  user: { public_id: string; username: string };
+  me: boolean;
+  /** The shared days with après-ski. */
+  evenings: number;
+  /** Of the shared days with a rating, to one decimal; null without one. */
+  average_rating: number | null;
+  rated_days: number;
+}
+
+/** GET /me/ski-evenings-board?from&to (TASK-549 part G): the asker and whom
+ * it follows, by the evenings of après-ski and the average rating of the
+ * shared days between the two days, on the published days the asker may
+ * open, the most evenings first: fixtures/ski-evenings-board.json. Only
+ * the sums, never a single day's notes. */
+export interface SkiEveningsBoard {
+  from: string;
+  to: string;
+  rows: SkiEveningsRow[];
+}

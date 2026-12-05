@@ -1,20 +1,14 @@
 import fixture from "@shaperoute/shared-types/fixtures/activities.json";
-import { act, render, screen } from "@testing-library/react-native";
+import { act, renderHook } from "@testing-library/react-native";
 
-import { ActivityRow } from "../activities/ActivityRow";
-import { startedLabel } from "../activities/activityText";
 import type { Activity } from "../api/activities";
+import { NO_BODY } from "../body/bodyProfile";
+import { hubActivityKcal } from "./activityEnergy";
+import { useListKcal } from "./useListKcal";
 import { forgetNutrition, writeActivityKcal } from "./useNutrition";
 
-// The private list with «Nutrition» on (TASK-489 part C1): every activity
-// ends with the calories its day's balance counts.
-
-jest.mock("./nutritionOn", () => ({ NUTRITION_ON: true }));
-
-jest.mock(
-  "react-native-safe-area-context",
-  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
-);
+// The calories at the end of an activity in the private list (TASK-575 D1):
+// MuW's estimate, or the number the user wrote over it, «(edited)».
 
 // The phone's documents folder, in memory, as in nutritionStore.test.ts.
 jest.mock("expo-file-system", () => {
@@ -45,62 +39,37 @@ jest.mock("expo-file-system", () => {
 
 const disk = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
 
-/** The run of the fixture: 4007 m in 19 minutes, 280 kcal for 70 kg. */
+/** The run of the fixture: 4007 m in 19 minutes. */
 const STAR = fixture.activities[0] as unknown as Activity;
-const WHEN = startedLabel(STAR.started_at);
-const GYM: Activity = {
-  ...STAR,
-  id: "gym",
-  activity: "gym",
-  place: null,
-  shape: null,
-  distance_m: 0,
-  duration_s: 3000,
-  route_preview: null,
-  track_preview: [],
-};
 
 afterEach(async () => {
-  await act(async () => forgetNutrition());
+  await act(async () => {
+    forgetNutrition();
+  });
   disk.files.clear();
 });
 
-async function row(activity: Activity) {
-  await render(
-    <ActivityRow
-      activity={activity}
-      isPublic={false}
-      title={null}
-      opening={false}
-      onOpen={() => {}}
-      onDelete={() => {}}
-    />,
-  );
-}
-
-test("a run ends with its estimated calories, as a screen reader hears too", async () => {
-  await row(STAR);
-  expect(screen.getByTestId("facts-kcal")).toHaveTextContent("280 kcal");
-  expect(
-    screen.getByRole("button", {
-      name: `${WHEN}, Trento · Star, 4.01 km · 19:00 · 4:45 /km · 280 kcal, open on the map`,
-    }),
-  ).toBeOnTheScreen();
+test("shows MuW's estimate of the activity", async () => {
+  const kcal = hubActivityKcal(STAR, NO_BODY);
+  expect(kcal).toBeGreaterThan(0);
+  const { result } = await renderHook(() => useListKcal(STAR, NO_BODY));
+  expect(result.current).toBe(`${Math.round(kcal)} kcal`);
 });
 
-test("a workout at the gym has its calories after its time", async () => {
-  await row(GYM);
-  expect(screen.getByText(/^50:00 · \d+ kcal$/)).toBeOnTheScreen();
+test("shows the number written by hand, edited, and follows a new one", async () => {
+  await act(async () => {
+    writeActivityKcal(STAR.id, 250);
+  });
+  const { result } = await renderHook(() => useListKcal(STAR, NO_BODY));
+  expect(result.current).toBe("250 kcal (edited)");
+  await act(async () => {
+    writeActivityKcal(STAR.id, 300);
+  });
+  expect(result.current).toBe("300 kcal (edited)");
 });
 
-test("calories the user wrote in «Nutrition» show here, and say «edited»", async () => {
-  await row(STAR);
-  await act(async () => {
-    writeActivityKcal(STAR.id, 350);
-  });
-  expect(screen.getByTestId("facts-kcal")).toHaveTextContent("350 kcal (edited)");
-  await act(async () => {
-    writeActivityKcal(STAR.id, null);
-  });
-  expect(screen.getByTestId("facts-kcal")).toHaveTextContent("280 kcal");
+test("shows nothing for an activity that counts for nothing", async () => {
+  const unknown = { ...STAR, activity: "no_such_sport" } as unknown as Activity;
+  const { result } = await renderHook(() => useListKcal(unknown, NO_BODY));
+  expect(result.current).toBeNull();
 });

@@ -1,8 +1,9 @@
 # TASK-573 — Database: indici, pulizie, date limite
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-05; via del Coordinatore
-(fork 4) per A, B, C1 lo stesso giorno (migrazione **0112**, la 0111 è della
-574; **ADR-0450**). Stato delle parti in fondo, «Registro».
+**Stato**: Done · 2026-12-05. A, B, C1 in `main`, C2 armata (#2133);
+migrazione **0112**, **ADR-0450**. Resta lo step 46 del server (utente);
+D e il seguito su `sign_in_providers.py` non ora. «Registro» ed «Esito» in
+fondo.
 **Fase**: rete di sicurezza del server · **Branch**: uno per parte
 (`feat/TASK-573-a-fk-indexes`, `fix/TASK-573-b-session-sweep`,
 `fix/TASK-573-c1-day-range`, `fix/TASK-573-c2-match-days`,
@@ -323,10 +324,28 @@ sul test (nel ramo dei documenti, non nelle PR di codice).
   il file è libero (la 567 B2, bozza #2092, ferma fino al 12-08) basta
   passare `self.accounts.sweep`; le entrate via email puliscono già le
   righe di tutti. Non ora (Coordinatore).
-- **C2**: aspetta «#2114 in main» (552 B8 su `matches.py`), poi da `main`
-  aggiornato: `matches.py` + `tests/test_matches_list.py`.
-- **D**: non ora.
+- 2026-12-05 — A #2113 in `main` (32c2f852), B #2119 in `main`
+  (956e7722), C1 #2116 in `main` (c892e71c).
+- 2026-12-05 — **C2** #2133 (347212f5), partita da `main` dopo #2114 (552
+  B8) e #2116; armata dal Coordinatore, entra al verde. `matches.py` usa
+  `day_bounds`: `to_day + timedelta` resta solo in `day_range.py`.
+- **D**: non ora (Coordinatore).
 
 ## Esito
 
-*(a fine task)*
+Cancellare una corsa o un account non scorre più per intero le tabelle del
+gioco (13 indici nuovi, migrazione 0112), e `test_schema_keys.py` ferma le
+migrazioni future che lasciano una chiave esterna senza indice o senza
+`ON DELETE`. Le sessioni scadute si tolgono una volta al giorno, e le date
+fuori scala delle stagioni (sci, uscite, partite) danno 422 invece di 500,
+con un controllo solo (`day_range.py`).
+
+Resta:
+- **step 46 del server** (passo dell'utente, preparato dal Coordinatore):
+  0112, B, C1, C2. Note del passo in `TASK-573/PASSO-SERVER-A.md`, nella
+  cartella delle note della sessione;
+- **seguito di B**: anche l'entrata con Apple/Google
+  (`sign_in_providers.py:472`) passi `self.accounts.sweep`, quando la 567
+  lascia il file. Non ora;
+- **D** (`FOR NO KEY UPDATE` nei 18 punti): non ora, quando i 15 file sono
+  liberi.

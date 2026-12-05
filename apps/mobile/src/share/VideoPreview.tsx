@@ -13,8 +13,8 @@ import {
   playCall,
   prepareMapCall,
   resumeCall,
-  VIDEO_PAGE,
   VIDEO_PAGE_BASE,
+  videoPageHtml,
 } from "./videoPage";
 import type { VideoEdit } from "./videoEdit";
 import type { VideoScene } from "./videoScene";
@@ -180,7 +180,7 @@ function PreviewPage({ sceneJson, mapJson, character, seconds, held }: PageProps
             testID="video-preview-page"
             containerStyle={styles.page}
             style={styles.page}
-            source={{ html: VIDEO_PAGE, baseUrl: VIDEO_PAGE_BASE }}
+            source={{ html: videoPageHtml(), baseUrl: VIDEO_PAGE_BASE }}
             originWhitelist={["*"]}
             javaScriptEnabled
             scrollEnabled={false}

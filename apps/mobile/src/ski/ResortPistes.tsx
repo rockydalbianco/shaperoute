@@ -7,10 +7,9 @@ import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { useLanguage } from "../i18n/useLanguage";
 import {
-  MAPLIBRE_CSS_SRI,
-  MAPLIBRE_CSS_URL,
-  MAPLIBRE_JS_SRI,
-  MAPLIBRE_JS_URL,
+  MAPLIBRE_SCRIPT_SLOT,
+  MAPLIBRE_STYLE_SLOT,
+  withMapLibre,
 } from "../map/mapPage";
 import { mapStyleFor } from "../map/mapStyle";
 import { ATTRIBUTION, SEASON_MAP_HEIGHT } from "../skimode/SeasonMap";
@@ -81,7 +80,7 @@ export function buildPistesPage(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="${MAPLIBRE_CSS_URL}" integrity="${MAPLIBRE_CSS_SRI}" crossorigin="anonymous">
+${MAPLIBRE_STYLE_SLOT}
 <style>
   html, body, #map { margin: 0; width: 100%; height: 100%; background: ${palette.map.background}; }
   .maplibregl-ctrl.maplibregl-ctrl-attrib { font-size: 10px; }
@@ -89,7 +88,7 @@ export function buildPistesPage(
 </head>
 <body>
 <div id="map"></div>
-<script src="${MAPLIBRE_JS_URL}" integrity="${MAPLIBRE_JS_SRI}" crossorigin="anonymous"></script>
+${MAPLIBRE_SCRIPT_SLOT}
 <script>
   var STYLE = ${toScript(style)};
   var LINES = ${toScript(linesCollection(lines))};
@@ -191,7 +190,7 @@ export function ResortPistes({ resortId }: Props) {
     () =>
       lines === null || !lines.covered || lines.lines.length === 0
         ? null
-        : buildPistesPage(color, language, lines.lines),
+        : withMapLibre(buildPistesPage(color, language, lines.lines)),
     [language, lines],
   );
   if (page === null) {

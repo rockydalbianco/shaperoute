@@ -3,7 +3,7 @@ import type { SkiSeasonResort } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
-import { MAPLIBRE_JS_URL } from "../map/mapPage";
+import { MAPLIBRE_SCRIPT_SLOT } from "../map/mapPage";
 import { color } from "../theme/tokens";
 import {
   ATTRIBUTION,
@@ -51,7 +51,7 @@ test("the resorts as dots with their days", () => {
 
 test("the page: MapLibre, the dots in the snow's colour, the attribution", () => {
   const page = buildSeasonMapPage(color, "en", RESORTS);
-  expect(page).toContain(MAPLIBRE_JS_URL);
+  expect(page).toContain(MAPLIBRE_SCRIPT_SLOT);
   expect(page).toContain(JSON.stringify(color.sport.snow));
   expect(page).toContain(ATTRIBUTION);
   expect(page).toContain("fitBounds");

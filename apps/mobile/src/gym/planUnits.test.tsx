@@ -59,6 +59,14 @@ test("the stepper moves by metres, or by round miles", () => {
   // From a round step, a whole step: 6.5 mi → 7 mi.
   const half = steppedPlanDistance(10_000, 1000, 1, "mi");
   expect(planDistance(steppedPlanDistance(half, 1000, 1, "mi"), "mi")).toBe("7 mi");
+  // From the miles shown (TASK-560 A): 12 km reads 7.5 mi, «+» is 8 mi.
+  expect(planDistance(12_000, "mi")).toBe("7.5 mi");
+  expect(planDistance(steppedPlanDistance(12_000, 1000, 1, "mi"), "mi")).toBe("8 mi");
+  expect(planDistance(steppedPlanDistance(12_000, 1000, -1, "mi"), "mi")).toBe("7 mi");
+  // A run day's half kilometre is half a mile: 3.4 mi, then 3.5 and 4.
+  const run = steppedPlanDistance(5500, 500, 1, "mi");
+  expect(planDistance(run, "mi")).toBe("3.5 mi");
+  expect(planDistance(steppedPlanDistance(run, 500, 1, "mi"), "mi")).toBe("4 mi");
   // A bike's 2 km steps are whole miles.
   expect(planDistance(steppedPlanDistance(60_000, 2000, 1, "mi"), "mi")).toBe("38 mi");
 });

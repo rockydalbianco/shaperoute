@@ -3,6 +3,8 @@ import type { GymPlanRun, GymRunKind } from "@shaperoute/shared-types";
 import { decimal, t, tLater } from "../i18n";
 import { saveSport } from "../settings/sport";
 import { chooseDrawDistance } from "../units/useDrawDistance";
+import { METRES_PER_MILE } from "../units/format";
+import { appUnits, type Units } from "../units/units";
 import { RUN_NAMES } from "./proposal";
 
 /**
@@ -26,19 +28,23 @@ export const RUN_HINTS: Readonly<Record<GymRunKind, string>> = {
   long: tLater("Longer than the others, slowly."),
 };
 
-/** «5.5 km», «5 km». */
-export function kmText(metres: number): string {
-  const km = metres / 1000;
-  return `${Number.isInteger(km) ? String(km) : decimal(km)} km`;
-}
-
 /** «45 min». */
 function minutesText(seconds: number): string {
   return `${Math.round(seconds / 60)} min`;
 }
 
-/** How much: «5.5 km», «45 min», «6 × 400 m», «8 × 1:30». */
-export function runAmount(run: GymPlanRun): string {
+/** «5.5 km», «0.5 km»; with miles «3.4 mi», «0.5 mi», to a tenth (TASK-560
+ * A): a run is always in km or mi, even under one. */
+export function runDistanceText(metres: number, units: Units = appUnits()): string {
+  const value =
+    units === "mi" ? Math.round((metres / METRES_PER_MILE) * 10) / 10 : metres / 1000;
+  return `${Number.isInteger(value) ? String(value) : decimal(value)} ${units}`;
+}
+
+/** How much: «5.5 km», «3.4 mi» with miles (TASK-560 A), «45 min»,
+ * «6 × 400 m», «8 × 1:30»: the reps of intervals stay in metres, as on a
+ * track. Only on the screen: the run keeps its metres. */
+export function runAmount(run: GymPlanRun, units: Units = appUnits()): string {
   if (run.kind === "intervals") {
     const each =
       run.rep_m !== undefined
@@ -47,13 +53,13 @@ export function runAmount(run: GymPlanRun): string {
     return `${run.reps ?? 1} × ${each}`;
   }
   return run.distance_m !== undefined
-    ? kmText(run.distance_m)
+    ? runDistanceText(run.distance_m, units)
     : minutesText(run.duration_s ?? 0);
 }
 
-/** «Easy run · 5.5 km». */
-export function runTitle(run: GymPlanRun): string {
-  return `${t(RUN_NAMES[run.kind])} · ${runAmount(run)}`;
+/** «Easy run · 5.5 km», «Easy run · 3.4 mi». */
+export function runTitle(run: GymPlanRun, units: Units = appUnits()): string {
+  return `${t(RUN_NAMES[run.kind])} · ${runAmount(run, units)}`;
 }
 
 /** The distance «Draw» is given: the run's, when it is one. */

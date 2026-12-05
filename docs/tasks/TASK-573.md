@@ -1,7 +1,8 @@
 # TASK-573 — Database: indici, pulizie, date limite
 
-**Stato**: In corso · parte 0 (solo documenti, nessun codice) aperta il
-2026-12-05; nessuna parte di codice prima del via del Coordinatore (fork 4)
+**Stato**: In corso · parte 0 chiusa il 2026-12-05; via del Coordinatore
+(fork 4) per A, B, C1 lo stesso giorno (migrazione **0112**, la 0111 è della
+574; **ADR-0450**). Stato delle parti in fondo, «Registro».
 **Fase**: rete di sicurezza del server · **Branch**: uno per parte
 (`feat/TASK-573-a-fk-indexes`, `fix/TASK-573-b-session-sweep`,
 `fix/TASK-573-c1-day-range`, `fix/TASK-573-c2-match-days`,
@@ -297,6 +298,34 @@ sul test (nel ramo dei documenti, non nelle PR di codice).
 - La copia dei dati e l'insegnante di yoga: TASK-574.
 - Un orologio di pulizia generale in `app.py` (è a turno): non serve.
 - Toccare migrazioni già in `main`.
+
+## Registro
+
+- 2026-12-05 — parte 0 chiusa (c91ec513, nel lotto dei documenti). Numeri
+  dal Coordinatore: migrazione 0112 (non 0111), ADR-0450.
+- 2026-12-05 — **A** #2113 (bd002601), armata. Il test senza migrazione
+  era rosso con 13 colonne (le 12 attese più `email_notices.comment_id`,
+  contata insieme a `drawing_id`). Righe lette dal Coordinatore sul server:
+  `game_unlocks` 79, `conversation_members` 6, `game_personal` 3,
+  `game_teams` 1, `game_challenges` 1, le altre sei 0: `CREATE INDEX`
+  semplice. La 0112 va sul server con lo step dopo il 45 (passo
+  dell'utente); note del passo nella cartella delle note della sessione
+  (`TASK-573/PASSO-SERVER-A.md`).
+- 2026-12-05 — **C1** #2116 (b1d74440), armata. L'app di oggi manda solo
+  periodi costruiti da oggi (`seasonOf`, anno solare, `lastYearOf`): il
+  422 nuovo non le arriva.
+- 2026-12-05 — **B** #2119 (54719982), armata. Lo stato della pulizia sta
+  in ogni `Accounts` (`Accounts.sweep`), non nel modulo: i test con orologi
+  finti non dipendono dall'ordine. Dopo la pulizia un token scaduto riceve
+  `not_signed_in` invece di `session_expired`; l'app li tratta uguali.
+- **Seguito di B, non fatto**: l'entrata con Apple/Google
+  (`sign_in_providers.py:472`) chiama `open_session` senza pulizia. Quando
+  il file è libero (la 567 B2, bozza #2092, ferma fino al 12-08) basta
+  passare `self.accounts.sweep`; le entrate via email puliscono già le
+  righe di tutti. Non ora (Coordinatore).
+- **C2**: aspetta «#2114 in main» (552 B8 su `matches.py`), poi da `main`
+  aggiornato: `matches.py` + `tests/test_matches_list.py`.
+- **D**: non ora.
 
 ## Esito
 

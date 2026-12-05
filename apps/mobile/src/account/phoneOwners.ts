@@ -17,6 +17,8 @@ import { forgetMatchOf } from "../match/matchStore";
 import { forgetRunsOf } from "../navigation/trackStore";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
+import { DAY_NOTES_FILE } from "../ski/dayNotesStore";
+import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
 import { forgetAllPhotosOf } from "../social/drawingPhotos";
 import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
@@ -97,7 +99,14 @@ export function forgetPhoneDataOf(owner: number): void {
   // Its body and its heart (part D), and its weigh-ins (TASK-489 K1): each
   // account has its own.
   // Each with the copy it is written through (TASK-566).
-  for (const name of [BODY_FILE, HEART_FILE, WEIGH_INS_FILE]) {
+  for (const name of [
+    BODY_FILE,
+    HEART_FILE,
+    WEIGH_INS_FILE,
+    // Its ski days and ski notes (TASK-566, «Sì, per account»).
+    SKI_DAY_FILE,
+    DAY_NOTES_FILE,
+  ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);
   }

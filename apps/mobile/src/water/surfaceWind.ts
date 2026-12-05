@@ -84,7 +84,9 @@ export function stillGood(
   nowMs: number,
 ): boolean {
   return (
-    winds !== null && samePlace(winds.place, here) && nowMs - winds.fetchedAtMs < FRESH_MS
+    winds !== null &&
+    samePlace(winds.place, here) &&
+    nowMs - winds.fetchedAtMs < FRESH_MS
   );
 }
 

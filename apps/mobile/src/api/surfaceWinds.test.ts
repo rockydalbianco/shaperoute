@@ -32,9 +32,10 @@ test("the surface winds of the API are what the app reads", () => {
 
 test("the place goes rounded to about a kilometre, without a token", async () => {
   const fetchFn = answers({ status: 200, body: WINDS });
-  expect(await fetchSurfaceWinds(URL, [45.87321, 10.86789], options(fetchFn))).toEqual(
-    { kind: "ok", value: WINDS },
-  );
+  expect(await fetchSurfaceWinds(URL, [45.87321, 10.86789], options(fetchFn))).toEqual({
+    kind: "ok",
+    value: WINDS,
+  });
   const [url, init] = fetchFn.mock.calls[0];
   expect(url).toBe("http://api/winds/surface?lat=45.87&lon=10.87");
   expect((init?.headers as Record<string, string>).Authorization).toBeUndefined();

@@ -4645,6 +4645,10 @@ export const ES: Table = {
   "Search spots": "Buscar spots",
   "Your outings here: {count}": "Tus salidas aquí: {count}",
 
+  // src/water/SurfaceWindCard.tsx (TASK-533 part D2, Allegato A approved 2026-12-02)
+  "Gusts {speed}": "Rachas {speed}",
+  "Wind not available": "Viento no disponible",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Tu salida",
   "White: your track.": "Blanco: tu recorrido.",

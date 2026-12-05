@@ -4670,6 +4670,10 @@ export const DE: Table = {
   "Search spots": "Spots suchen",
   "Your outings here: {count}": "Deine Touren hier: {count}",
 
+  // src/water/SurfaceWindCard.tsx (TASK-533 part D2, Allegato A approved 2026-12-02)
+  "Gusts {speed}": "Böen {speed}",
+  "Wind not available": "Wind nicht verfügbar",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Deine Tour",
   "White: your track.": "Weiß: deine Spur.",

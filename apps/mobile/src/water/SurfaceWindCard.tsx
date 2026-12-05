@@ -7,7 +7,12 @@ import { MODEL_RUN } from "../air/WindCard";
 import { t, tLater } from "../i18n";
 import { useCurrentPosition } from "../location/useCurrentPosition";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
-import { hoursFrom, refreshSurfaceWinds, useSurfaceWinds, windKnots } from "./surfaceWind";
+import {
+  hoursFrom,
+  refreshSurfaceWinds,
+  useSurfaceWinds,
+  windKnots,
+} from "./surfaceWind";
 import { KNOTS_UNIT } from "./waterUnits";
 
 /**

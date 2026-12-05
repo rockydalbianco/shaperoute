@@ -1,7 +1,12 @@
 # TASK-565 — Una richiesta non deve poter fermare il server
 
-**Stato**: In corso · parte 0 (solo lettura e docs) fatta il 2026-12-05;
-nessun codice prima del via del Coordinatore (fork 4)
+**Stato**: In corso · il 2026-12-05 in `main`: C1 #2034, E #2035 (solo il
+file del repository), A+B+D #2042, C2 #2049, F2 #2069 (app, nell'OTA 37).
+Restano: il passo 43 sul server (C1, C2, A+B+D), il passo del Caddyfile
+vivo (`out/TASK-565/Caddyfile-vivo-proposto`), entrambi col sì
+dell'utente; F1 (server delle mappe offline) qualche giorno dopo l'OTA 37,
+col via del Coordinatore; la rilettura dei download di `/route-directions`
+nei log (Coordinatore).
 **Fase**: manutenzione · **Filone**: corsia piccola (scansione dei difetti
 del 2026-12-05, gruppo G1)
 **Branch**: parte 0 `docs/TASK-565-part-0` (senza PR, la raccoglie il

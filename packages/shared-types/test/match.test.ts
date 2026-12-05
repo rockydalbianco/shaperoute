@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import match from "../fixtures/match.json" with { type: "json" };
+import matchHeat from "../fixtures/match-heat.json" with { type: "json" };
 import matchPitch from "../fixtures/match-pitch.json" with { type: "json" };
 import nearPitches from "../fixtures/pitches.json" with { type: "json" };
 import {
@@ -9,6 +10,9 @@ import {
   MATCH_EVENT_KINDS,
   MATCH_FORMATS,
   MATCH_HALF_MAX_S,
+  MATCH_HEAT_COLUMNS,
+  MATCH_HEAT_ROWS,
+  MATCH_HEAT_ZONE_MAX_S,
   MATCH_NAME_MAX,
   MATCH_POSITIONS,
   MATCH_SCORE_MAX,
@@ -138,6 +142,20 @@ test("the example pitch is four right corners, sides within the limits", () => {
   }
   const withPitch: MatchRequest = { ...request, pitch };
   assert.equal(withPitch.pitch?.source, "osm");
+});
+
+// The heat map of a match (part B5d). The same fixture is checked by the
+// API's test_matches.py.
+test("the example heat map: one whole number of seconds per zone, with its pitch", () => {
+  const heat = matchHeat as { pitch: MatchPitch; heat: number[] };
+  assert.equal(heat.heat.length, MATCH_HEAT_COLUMNS * MATCH_HEAT_ROWS);
+  for (const seconds of heat.heat) {
+    assert.ok(Number.isInteger(seconds) && seconds >= 0);
+    assert.ok(seconds <= MATCH_HEAT_ZONE_MAX_S);
+  }
+  assert.deepEqual(heat.pitch, matchPitch);
+  const withHeat: MatchRequest = { ...(match as MatchRequest), ...heat };
+  assert.equal(withHeat.heat?.length, 96);
 });
 
 test("the pitches near a point: the nearest first, long side first", () => {

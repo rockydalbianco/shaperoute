@@ -75,6 +75,8 @@ import { type MessageFile, pickMessageFile } from "./pickMessageMedia";
 import { VideoPoster } from "./VideoPoster";
 import { LiveViewScreen } from "../liveShare/LiveViewScreen";
 import { BackButton } from "../ui/BackButton";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 
 /** How often an open conversation is asked again while the two write: a
  * reply within seconds. Slower after a while of silence (RHYTHM). */
@@ -985,6 +987,7 @@ function Starters({
   source: PersonPicture | null;
   onPick: (text: string) => void;
 }) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   const name = person.username;
   const starters = [
     t("Hi {name}!", { name }),
@@ -1005,7 +1008,7 @@ function Starters({
       {starters.map((starter) => (
         <Pressable
           key={starter}
-          style={({ pressed }) => [styles.starter, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.starter, plain, pressed && styles.pressed]}
           onPress={() => onPick(starter)}
           accessibilityRole="button"
           accessibilityHint={t("Writes it in the box. Nothing is sent yet.")}
@@ -1047,6 +1050,8 @@ function Foot({
   onDelete,
   onBlock,
 }: FootProps) {
+  // Before any answer: the hooks of every Foot are the same.
+  const primary = buttonGlass(useGlassMode(), "primary");
   if (state === "waiting") {
     return (
       <Text style={styles.hint}>
@@ -1104,6 +1109,7 @@ function Foot({
         <Pressable
           style={({ pressed }) => [
             styles.send,
+            primary,
             (pressed || sending || empty) && styles.pressed,
           ]}
           onPress={onSend}
@@ -1129,9 +1135,14 @@ function Answer({
   disabled: boolean;
   danger?: boolean;
 }) {
+  const plain = buttonGlass(useGlassMode(), "plain");
   return (
     <Pressable
-      style={({ pressed }) => [styles.answer, (pressed || disabled) && styles.pressed]}
+      style={({ pressed }) => [
+        styles.answer,
+        plain,
+        (pressed || disabled) && styles.pressed,
+      ]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"

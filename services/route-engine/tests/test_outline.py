@@ -233,6 +233,23 @@ def test_a_start_close_to_a_line_is_moved_onto_it() -> None:
     assert corner.strokes[0][0] == _file(4, 0)
 
 
+def test_a_stroke_moved_onto_its_own_second_point_takes_another_after_it() -> None:
+    # Moved onto the corner, the start of the first stroke is its second
+    # point: a side of no length, which the next stroke's start was measured
+    # against with a division by zero, a 500 of the API (TASK-568).
+    strokes = [[[3.999, 4], [4, 4], [3, 3]], [[3, 3], [2, 2]]]
+    # Drawn by hand, lines may cross (as the API reads them, TASK-079).
+    outline = parse_outline(_data(SQUARE, strokes=strokes), allow_crossings=True)
+    first, second = outline.strokes
+    assert first[0] == first[1] == _file(4, 4)
+    assert second[0] == _file(3, 3)
+    assert all(math.isfinite(c) for p in outline(N) for c in p)
+    # Where nothing may cross, the side of no length lies on the outline: the
+    # stroke is refused, with a reason.
+    with pytest.raises(InvalidOutlineError, match="crosses"):
+        _read(*strokes)
+
+
 def test_strokes_are_resampled_keeping_every_vertex() -> None:
     outline = _read(WINDOW, BRANCH)
     path = outline.path()

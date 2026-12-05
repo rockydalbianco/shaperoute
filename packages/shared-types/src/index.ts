@@ -3297,10 +3297,27 @@ export interface MessagePostCard {
    * part E), without a run (TASK-562): `activity` is "gym" or
    * "stretching", no distance, no line. Null for the post of a run; absent
    * from an API of before. Only an app that says PLANS_READ or
-   * ROUTINES_READ is given one (fixtures/message-post-plan.json). */
-  source?: typeof PLAN_SOURCE | typeof ROUTINE_SOURCE | null;
-  /** The plan's or the routine's name; null for the post of a run. */
+   * ROUTINES_READ is given one (fixtures/message-post-plan.json). A
+   * member's recipe posted (TASK-564 part D) is RECIPE_SOURCE: `activity`
+   * says "recipe" too, which is no sport, and only an app that says
+   * RECIPES_READ is given one (fixtures/message-post-recipe.json). */
+  source?: typeof PLAN_SOURCE | typeof ROUTINE_SOURCE | typeof RECIPE_SOURCE | null;
+  /** The plan's, the routine's or the recipe's name; null for the post of
+   * a run. */
   name?: string | null;
+  /** The cover of a recipe posted (TASK-564 part D): the first of its
+   * photos. Null for every other post; absent from an API of before. */
+  cover?: MessagePostCover | null;
+}
+
+/** The cover of a recipe on the card of its post in a message (TASK-564
+ * part D): a JPEG fetched with the token, as a photo of a drawing. */
+export interface MessagePostCover {
+  /** On this API (GET /drawings/{id}/photos/{n}); it changes when the
+   * photo does. */
+  url: string;
+  width: number;
+  height: number;
 }
 
 /**

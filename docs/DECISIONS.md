@@ -676,14 +676,14 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch: onde e velocità massima contate al polso con le stesse regole del telefono (file di tracce condiviso JS↔Swift), 3 s nel surf e 10 s per il vento, blocco dell'acqua, sport presi dalla corsa dell'orologio e non da «Settings», `WATER_ON_WATCH` spento fino al taglio nativo · 2026-12-05 · Proposta
+- ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch: onde e velocità massima contate al polso con le stesse regole del telefono (file di tracce condiviso JS↔Swift), 3 s nel surf e 10 s per il vento, blocco dell'acqua, sport presi dalla corsa dell'orologio e non da «Settings», `WATER_ON_WATCH` acceso solo dalla build 19 del telefono (1.2.2) · 2026-12-05 · Proposta
 
 ## Voci nuove
 
 ## ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch
 
 **Stato**: Proposta · 2026-12-05 · TASK-533 parte F (F1 #2094, F1b #2100,
-F2 #2111 in `main` 37d5e573). I numeri al polso sono una scelta dell'utente («Velocità, onde
+F2 #2111 in `main` 37d5e573, F3 #2136 in `main` ed21aad6). I numeri al polso sono una scelta dell'utente («Velocità, onde
 live»). Il resto è **deciso dall'agente su delega dell'utente**; la lista
 dei file l'ha data il Coordinatore. Diventa «Attiva» quando
 `WATER_ON_WATCH` si accende con la build nativa.
@@ -724,10 +724,15 @@ le onde contate.
    `NOT_ON_WATCH`, ma il telefono non sveglia l'orologio per loro finché
    l'interruttore è spento: l'orologio di oggi non li conosce e si
    aprirebbe sulla lista degli sport. Così l'OTA 38 non cambia niente
-   sull'orologio di oggi. La 1.2.2 parte spenta, e l'interruttore si
-   accende con un OTA di una riga quando la 1.2.2 è diffusa, col sì
-   dell'utente. Lo stesso runtime serve la 1.2.1 e la 1.2.2, e il
-   telefono non legge la versione dell'orologio.
+   sull'orologio di oggi. La 1.2.2 parte spenta.
+8. **Accensione per build del telefono (F3, #2136).** L'utente ha detto
+   «accendi gli sport d'acqua sull'orologio». Lo stesso runtime serve la
+   1.2.1 e la 1.2.2, quindi `WATER_ON_WATCH` vale vero solo quando il
+   numero di build dell'app installata (CFBundleVersion, da
+   `expo-constants`) è almeno `MIN_PHONE_BUILD_FOR_WATER` = 19, cioè la
+   1.2.2. L'app dell'orologio viaggia dentro quella del telefono. Con un
+   numero mancante o non numerico, e su Android, resta spento. Arriva
+   con l'OTA 39. La strada è del Coordinatore.
 
 **Conseguenze**: nessuna dipendenza nuova; `targets/watch/**` resta fuori
 dalle impronte, quindi niente runtime nuovo per gli OTA. Le soglie delle

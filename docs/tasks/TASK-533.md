@@ -438,7 +438,7 @@ Scelta dell'utente sui numeri al polso: «Velocità, onde live».
     `ExercisesTest.kt` controlla solo gli sport offerti (via di fork 4).
     Prima era rosso anche su `main`, per yoga e gli sport di campo; si è
     visto solo perché la F2 tocca `Core/Fixtures/**`. Onde e nodi su Wear
-    OS restano per la F3, dopo la build di TASK-527.
+    OS restano per la F4, dopo la build di TASK-527.
   - Prove: `swift test` verde; build del solo target dell'orologio verde
     (schema `watch`, simulatore watchOS, `CODE_SIGNING_ALLOWED=NO`, al
     turno Mac di fork 4).
@@ -449,19 +449,27 @@ Scelta dell'utente sui numeri al polso: «Velocità, onde live».
   (Coordinatore, 2026-12-05). Il runtime resta 8abaeb92, quindi lo stesso
   JS arriva sia alla 1.2.1 (orologio vecchio) sia alla 1.2.2 (orologio
   nuovo).
-- [ ] Una PR di una riga, da pubblicare con un OTA quando la 1.2.2 è
-      diffusa e con il sì dell'utente: `WATER_ON_WATCH = true` in
-      `apps/mobile/src/watch/waterOnWatch.ts` (più l'attesa di
-      `waterOnWatch.test.ts`). Su un orologio vecchio non si rompe niente:
-      l'orologio ignora lo «start» di uno sport che non conosce, l'app si
-      apre sulla lista degli sport e il telefono registra normalmente.
-      Niente F2b (l'orologio che dice i suoi sport al telefono) e niente
-      `expo-application`.
+- **F3 — #2136, in `main` ed21aad6.** L'utente ha detto «accendi gli sport
+  d'acqua sull'orologio» (2026-12-05, 14:02Z, sessione della parte C).
+  `WATER_ON_WATCH` non è più fisso: si legge una volta dal numero di build
+  dell'app installata (`Constants.platform.ios.buildNumber`, il
+  CFBundleVersion del binario, mai quello del manifest OTA).
+  - Acceso da `MIN_PHONE_BUILD_FOR_WATER` = 19, la build EAS della 1.2.2
+    (ee8553f7, commit ab213d42, impronta 8abaeb92). La 1.2.1 è la build 18.
+  - Spento con un numero mancante (Expo Go), vuoto o non numerico, e su
+    Android.
+  - L'app dell'orologio viaggia dentro quella del telefono, quindi lo
+    stesso JS lascia spenta la 1.2.1 (orologio vecchio) e accende la 1.2.2.
+  - Resta un caso: un orologio con gli aggiornamenti automatici spenti si
+    apre sulla lista degli sport, e il telefono registra normalmente.
+  - Arriva sui telefoni con l'OTA 39, che il Coordinatore chiede
+    all'utente dopo che la 1.2.2 è approvata e diffusa.
+  - Strada scelta dal Coordinatore; niente `expo-application`, niente F2b.
 - [ ] Criterio F sull'orologio vero: un'uscita di surf dall'Apple Watch
       senza telefono arriva sul telefono con le onde contate. Il percorso è
       provato dai test (`watchSurfRun.test.tsx`: Waves 2, Longest wave
-      114 m). La prova vera è dell'utente, dopo la build.
-- Wear OS (eventuale F3): la stessa tabella in WearCore, dopo la build di
+      114 m). La prova vera è dell'utente, sull'orologio, dopo l'OTA 39.
+- Wear OS (eventuale F4): onde e nodi in WearCore, dopo la build di
   TASK-527.
 
 ## File toccati

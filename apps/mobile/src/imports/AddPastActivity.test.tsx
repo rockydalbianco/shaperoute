@@ -113,9 +113,7 @@ test("a Strava GPX becomes the form, «Imported», and «Save» keeps it", async
   await fromFile();
   expect(await screen.findByTestId("imported-form")).toBeTruthy();
   expect(screen.getByText("Imported")).toBeTruthy();
-  expect(
-    screen.getByText("Imported activities don't count for Play or contests."),
-  ).toBeTruthy();
+  expect(screen.getByText("Imported activities don't count for Play.")).toBeTruthy();
   // The run of the file: the sport it says, and no «Send to Strava».
   expect(screen.getByRole("radio", { name: "Run", checked: true })).toBeTruthy();
   expect(screen.queryByText("Send to Strava")).toBeNull();

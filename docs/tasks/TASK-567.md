@@ -9,8 +9,8 @@ codice sono nelle parti
 Confermare o scartare le sei voci del gruppo 2 della scansione dei difetti
 del 2026-12-05 (`out/prova-app-2026-12-05/PROPOSTE.md`, «Gruppo 2 —
 Server: privacy e account»), e dare per quelle confermate la correzione, la
-divisione in PR, i file e i test. L'utente ha detto sì al gruppo; resta la
-sua scelta n. 1 («Togli il mio tag», parte F).
+divisione in PR, i file e i test. L'utente ha detto sì al gruppo e alla
+sua scelta n. 1 («Togli il mio tag», parte F): sì, come proposto.
 
 ## Contesto da leggere
 
@@ -110,8 +110,8 @@ sua scelta n. 1 («Togli il mio tag», parte F).
 
 ## Parti, una PR ciascuna (server prima)
 
-Ordine: **A → B1 (OTA) → B2 → C1 → C2 → C3 → D**; F dopo la scelta
-dell'utente. A, C2 e C3 sono indipendenti fra loro e possono andare in
+Ordine: **A → B1 (OTA) → B2 → C1 → C2 → C3 → D**, e **F1 → F2** dopo A.
+A, C2 e C3 sono indipendenti fra loro e possono andare in
 parallelo se il Coordinatore lo dice. Nessuna parte chiede una migrazione
 o un ADR: le scelte tecniche vanno in «Voci nuove» di `DECISIONS.md` col
 lotto docs di fork 4.
@@ -264,19 +264,61 @@ Branch `fix/TASK-567-d-forget-push-token-body`. Dopo C1 sul server.
 
 **Test**: casi nuovi in `pushToken.test.ts`.
 
-### Parte F — «Togli il mio tag» (server + app) — **aspetta la scelta**
+### Parte F — «Togli il mio tag» (server + app)
 
-Scelta n. 1 dell'utente. Proposta che gli viene chiesta:
+Scelta n. 1 dell'utente, **sì come proposto** (2026-12-05, in questa
+sessione): nel foglio «…» del post, solo per chi è fra i taggati, la riga
+«Remove my tag»; un tocco toglie subito il suo nome dal post e mostra
+«Your tag was removed.». L'autore non è avvisato, il post resta com'è,
+l'autore può taggare di nuovo. Testi inglesi approvati; le traduzioni
+seguono le regole di `i18n/`.
 
-- Server: `DELETE /drawings/{drawing_id}/tags/me`, 204 anche se il tag non
-  c'era più; 404 se il post non è visibile a chi chiede. L'autore non è
-  avvisato e può taggare di nuovo.
-- App: nel foglio «…» del post (`social/ReportMenu.tsx`, dove oggi ci sono
-  «Report» e «Block»), solo se sei fra i taggati, una riga
-  «Remove my tag»; un tocco la toglie subito e dice «Your tag was
-  removed.».
+**F1 — server**, branch `feat/TASK-567-f1-remove-my-tag`, dopo A (stesso
+`drawings.py`).
 
-File, criteri e branch si scrivono dopo il sì, in questo file.
+1. `DELETE /drawings/{drawing_id}/tags/me` nel router dei disegni: toglie la
+   riga di `drawing_tags` di chi chiede e ricompatta le `position` degli
+   altri. 204 anche se il tag non c'era più; 404 se il post non è visibile a
+   chi chiede (`drawing_seen_sql`), come un id che non c'è. Nessuna
+   notifica. La notifica `tag` già arrivata sparisce dalla lista da sola
+   (`notification_list.py:182`).
+2. Il prossimo salvataggio dell'autore che lo tagga di nuovo lo rimette e lo
+   avvisa di nuovo (`notify_tagged`: non era fra quelli di prima).
+
+Criteri F1:
+
+- [ ] Un taggato si toglie: il post non lo elenca più, gli altri tag restano
+      nell'ordine; la sua notifica `tag` non è più nella lista.
+- [ ] Una seconda chiamata dà 204; chi non è taggato riceve 204 e non cambia
+      niente.
+- [ ] Post non visibile (solo per l'autore, bloccati, id inventato): 404.
+- [ ] L'autore non riceve notifiche; se lo tagga di nuovo, il taggato è
+      avvisato di nuovo.
+
+Test: file nuovo `services/api/tests/test_remove_my_tag.py`.
+
+**F2 — app**, branch `feat/TASK-567-f2-remove-my-tag`, dopo F1 sul server.
+
+1. `ReportMenu` (`social/ReportMenu.tsx`) riceve un `myTag` facoltativo
+   (`drawingId`, `onRemoved`): se c'è, la riga «Remove my tag» sta sopra
+   «Report». Un tocco chiama la rotta (file nuovo `api/myTag.ts`), chiude il
+   foglio, dice «Your tag was removed.» nell'isola e toglie il nome dal post
+   sullo schermo.
+2. `myTag` lo passano i post dove l'utente è fra i taggati:
+   `feed/FeedPost.tsx`, `feed/PostPage.tsx`, `feed/PhotoPostPage.tsx`.
+3. I due testi in `i18n/it.ts`, `de.ts`, `es.ts`, `fr.ts`.
+
+Criteri F2:
+
+- [ ] La riga c'è solo sui post dove sei taggato, mai sui tuoi.
+- [ ] Dopo il tocco il nome sparisce dal post senza ricaricare; errore di
+      rete: il messaggio di errore solito, il nome resta.
+- [ ] Sessione scaduta: `onSessionEnded`, come «Report».
+
+Test: casi nuovi in `social/ReportMenu.test.tsx`, file nuovo
+`api/myTag.test.ts`; `npx tsc` e solo i test toccati in locale. Prima della
+PR «pronta», le foto del simulatore all'utente (turno del simulatore dal
+Coordinatore).
 
 ## File toccati
 
@@ -304,6 +346,18 @@ services/api/shaperoute_api/game_teams.py                (C3)
 services/api/tests/test_team_code_tries.py               (C3, nuovo)
 apps/mobile/src/api/pushToken.ts                         (D)
 apps/mobile/src/api/pushToken.test.ts                    (D)
+services/api/tests/test_remove_my_tag.py                 (F1, nuovo; drawings.py già in A)
+apps/mobile/src/api/myTag.ts                             (F2, nuovo)
+apps/mobile/src/api/myTag.test.ts                        (F2, nuovo)
+apps/mobile/src/social/ReportMenu.tsx                    (F2)
+apps/mobile/src/social/ReportMenu.test.tsx               (F2)
+apps/mobile/src/feed/FeedPost.tsx                        (F2)
+apps/mobile/src/feed/PostPage.tsx                        (F2)
+apps/mobile/src/feed/PhotoPostPage.tsx                   (F2)
+apps/mobile/src/i18n/it.ts                               (F2)
+apps/mobile/src/i18n/de.ts                               (F2)
+apps/mobile/src/i18n/es.ts                               (F2)
+apps/mobile/src/i18n/fr.ts                               (F2)
 ```
 
 Il 2026-12-05 nessuna PR aperta tocca questi file tranne #2041 (TASK-564 A:

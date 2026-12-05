@@ -6,8 +6,6 @@ import {
   type PhotoPostVisibility,
 } from "@shaperoute/shared-types";
 
-import { accountProblem, SESSION_ENDED } from "../account/messages";
-import { t } from "../i18n";
 import { type AccountOutcome, ask } from "./accounts";
 import { isDrawingPhoto, isDrawingTag } from "./drawings";
 
@@ -186,24 +184,4 @@ export async function fetchMyPhotoPosts(
   return outcome.kind === "api_error" && outcome.code === "http_error"
     ? { kind: "ok", value: [] }
     : outcome;
-}
-
-/** Words for a call of a post that did not go; null when it did. */
-export function photoPostProblem(outcome: AccountOutcome<unknown>): string | null {
-  if (outcome.kind === "ok") {
-    return null;
-  }
-  if (outcome.kind === "unreachable") {
-    return t("No connection. Try again when you are online.");
-  }
-  if (outcome.kind === "api_error") {
-    if (outcome.code === "session_expired" || outcome.code === "not_signed_in") {
-      return t(SESSION_ENDED);
-    }
-    // The API's own words: a title too long, a member that is not one.
-    if (outcome.code === "invalid_request") {
-      return outcome.message;
-    }
-  }
-  return accountProblem(outcome);
 }

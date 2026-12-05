@@ -25,6 +25,7 @@ import { accountProblem, SESSION_ENDED } from "../account/messages";
 import { t } from "../i18n";
 import { type AccountOutcome, ask, authHeaders } from "./accounts";
 import { apiKey, keyHeaders } from "./apiUrl";
+import { isRecord } from "./guards";
 
 /**
  * Drawings (TASK-117, ADR-0159; TASK-208, ADR-0170): the calls of
@@ -387,10 +388,6 @@ export function drawingProblem(outcome: AccountOutcome<unknown>): string | null 
     }
   }
   return accountProblem(outcome);
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null;
 }
 
 function isNothing(body: unknown): body is null {

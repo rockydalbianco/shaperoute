@@ -151,6 +151,12 @@ def test_what_a_season_cannot_be(
     other_sport = {**SEASON, "sport": "running"}
     assert client.get("/me/matches", params=other_sport, headers=me).status_code == 422
     assert client.get("/me/matches", params=SEASON).status_code == 401
+    # The last day Python counts has no day after it: 422, not a 500
+    # (TASK-573 part C2); the day before it is a season like any other.
+    last = {**SEASON, "from": "9999-12-31", "to": "9999-12-31"}
+    assert client.get("/me/matches", params=last, headers=me).status_code == 422
+    near = {**SEASON, "from": "9999-12-30", "to": "9999-12-30"}
+    assert client.get("/me/matches", params=near, headers=me).status_code == 200
 
 
 def test_the_example_match_is_the_one_saved() -> None:

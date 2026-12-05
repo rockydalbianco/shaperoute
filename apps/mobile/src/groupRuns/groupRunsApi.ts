@@ -8,11 +8,9 @@ import type {
   GroupRunRequest,
   GroupRunStatus,
   LatLon,
-  PeoplePage,
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "../api/accounts";
-import { isPeoplePage } from "../api/follows";
 import { isPerson } from "../api/people";
 
 /**
@@ -218,23 +216,6 @@ export function setGoing(
     path(id, "/going"),
     { method: going ? "PUT" : "DELETE", token },
     nothing,
-    options,
-  );
-}
-
-/** GET /group-runs/{id}/going?cursor=…: who goes after the first 20. */
-export function fetchGoing(
-  baseUrl: string,
-  token: string,
-  id: string,
-  cursor: string,
-  options: Options = {},
-): Promise<AccountOutcome<PeoplePage>> {
-  return ask(
-    baseUrl,
-    path(id, `/going?cursor=${encodeURIComponent(cursor)}`),
-    { method: "GET", token },
-    isPeoplePage,
     options,
   );
 }

@@ -1451,20 +1451,20 @@ export const FR: Table = {
   "Intermediate@@runner": "Intermédiaire",
   "Expert@@runner": "Confirmé",
   Yes: "Oui",
-  "Your runs say {pace}/km over 10 km: update the paces?":
-    "Tes courses disent {pace}/km sur 10 km : je mets à jour les allures ?",
-  "From your {pace}/km over 10 km and your long run of {long}.":
-    "D'après ton {pace}/km sur 10 km et ta sortie longue de {long}.",
+  "Your runs say {pace} over {race}: update the paces?":
+    "Tes courses disent {pace} sur {race} : je mets à jour les allures ?",
+  "From your {pace} over {race} and your long run of {long}.":
+    "D'après ton {pace} sur {race} et ta sortie longue de {long}.",
   "How do you run today?": "Comment cours-tu aujourd'hui ?",
   "Make my paces": "Calculer mes allures",
   "Two answers and the plan's paces are yours.":
     "Deux réponses et les allures du programme sont les tiennes.",
   "Your paces": "Tes allures",
-  "at {pace}/km": "à {pace}/km",
-  "10 km in {time}": "10 km en {time}",
+  "at {pace}": "à {pace}",
+  "{race} in {time}": "{race} en {time}",
   "At the end of each cycle": "À la fin de chaque cycle",
-  "Easy: your pace over 10 km + 1:05. Long: + 1:15. Intervals of 400 m: − 0:25. The long run starts from yours and grows 1 km a week; the easy run is about half of it.":
-    "Lente : ton allure sur 10 km + 1:05. Longue : + 1:15. Fractionné de 400 m : − 0:25. La sortie longue part de la tienne et grandit de 1 km par semaine ; la lente en fait environ la moitié.",
+  "Easy: your pace over {race} + {easy}. Long: + {long}. Intervals of 400 m: − {intervals}. The long run starts from yours and grows {step} a week; the easy run is about half of it.":
+    "Lente : ton allure sur {race} + {easy}. Longue : + {long}. Fractionné de 400 m : − {intervals}. La sortie longue part de la tienne et grandit de {step} par semaine ; la lente en fait environ la moitié.",
   "How I work them out": "Comment je les calcule",
   "I don't know: I'll pick my level": "Je ne sais pas : je choisis mon niveau",
   "I look at your runs: if you got faster, I propose new paces.":
@@ -1472,8 +1472,9 @@ export const FR: Table = {
   "The longest run you do without strain":
     "La plus longue course que tu fais sans peine",
   "Your long run, today": "Ta sortie longue, aujourd'hui",
-  "Your pace over 10 km": "Ton allure sur 10 km",
+  "Your pace over {race}": "Ton allure sur {race}",
   "minutes per km": "minutes au km",
+  "minutes per mile": "minutes au mile",
   "{n} minutes": "{n} minutes",
   Beginner: "Débutant",
   // src/gym/SportsDoor.tsx, bodyweight.ts, GymPlanWizard.tsx (TASK-461 A2, approved 2026-11-11)
@@ -1626,6 +1627,7 @@ export const FR: Table = {
   "Weeks: {first} · {second} · {third} … {last}":
     "Semaines : {first} · {second} · {third} … {last}",
   "Toward 5, 10, 21 or 42 km": "Vers 5, 10, 21 ou 42 km",
+  "Toward 3.1 · 6.2 · 13.1 · 26.2 mi": "Vers 3,1 · 6,2 · 13,1 · 26,2 mi",
   "Walking and hiking": "Marche et randonnée",
   "Toward 10, 15, 20, 30 km": "Vers 10, 15, 20, 30 km",
   Cycling: "Vélo",
@@ -1675,6 +1677,7 @@ export const FR: Table = {
   "easy, you can talk": "facile, tu parles",
   "fast + recovery": "rapide + récup",
   "more km, slowly": "plus de km, doucement",
+  "more miles, slowly": "plus de miles, doucement",
   Workout: "Séance",
   "Only sets logged live count.": "Seules les séries notées en direct comptent.",
   // src/screens/ChooseScreen.tsx (TASK-375)

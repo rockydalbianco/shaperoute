@@ -258,6 +258,41 @@ posizione). `sportMode.ts` non lo tocco.
 - **Restano**: l'OTA (la C1 è nell'OTA 35) e la prova sul telefono con un
   account vero (ultimo volo e decolli caricati).
 
+### Note dalla parte C per la parte B (2026-12-05)
+
+Per chi fa lo Stretching (B). Quello che dice il codice si verifica lì;
+qui c'è quello che il codice non dice.
+
+- **Tre PR, come A e C**: pagine spente dietro un interruttore in un file
+  a sé (`sportmode/<x>On.ts`), poi la shell ancora spenta (`trainingMode.ts`,
+  `SportMenu.tsx`, `App.tsx`), poi l'accensione di una riga coi test.
+- **`trainingMode.ts`**: un modo nuovo tocca `AppMode`, `modeOf` (l'ordine
+  oggi: sci, allenamento, yoga, parapendio, uscite/acqua), `BarPage`, la
+  lista delle pagine e il suo `case` in `pagesOfMode`, `OWN_PAGES`,
+  `ModePages` e un parametro in più di `shellPagesOf` e `modeOf`. Anche
+  altri task toccano questo file e il suo test (552 B4b ha aggiunto un
+  modo): prima della PR unire `main`.
+- **Test che contano i modi**: oggi `modeOf("stretch", …)` dà `"app"` in
+  più punti di `trainingMode.test.ts`. Con B acceso cambiano: passare
+  l'interruttore esplicito (`false`) dove il test vuole il modo spento.
+- **Test della shell e del pannello**: `sportmode/flightModeShell.test.tsx`
+  e `settings/SportMenuFlight.test.tsx` sono il modello. L'interruttore si
+  finge acceso con `jest.mock` del suo file e un getter.
+- **i18n**: i testi nuovi vanno nel blocco di TASK-526 subito dopo quelli
+  della parte A, non in coda ai file. In coda ogni PR degli altri andava
+  in conflitto.
+- **Nomi di file**: il disco del Mac non distingue le maiuscole. Due file
+  che differiscono solo per una maiuscola (`lastFlight.ts` e
+  `LastFlight.tsx`) sono lo stesso file.
+- **Foto senza tocchi** (Expo Go, iPhone 17, 8 minuti):
+  - modifiche temporanee mai committate: lo sport iniziale in
+    `settings/useSport.ts`, un `setTimeout` su `setScreen` in `App.tsx`,
+    un `setTimeout(openMenu)` in `settings/SportButton.tsx`;
+  - Metro con `--clear` a ogni variante, perché sul T9 non vede le
+    modifiche;
+  - prima di aprire, il bundle scaricato una volta con `curl`;
+  - una foto ogni 5 secondi, poi si scelgono quelle giuste.
+
 ## File toccati
 
 **A** (lista al Coordinatore prima del codice):

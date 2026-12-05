@@ -1,6 +1,6 @@
 # TASK-536 — L'avvio dell'app, seguito della TASK-500: meno lavoro dopo il primo schermo
 
-**Stato**: In lavorazione — parte 0 (misura e domande), nessun codice
+**Stato**: In lavorazione — parte 0 e parte A fatte (A in `main`, #1939); restano la rimisura con A6 e la parte B
 **Fase**: 5 · **Branch**: `docs/TASK-536-part-0`
 **ADR**: nessuna per ora; se la parte A cambia ADR-0404 (che aveva scartato
 `React.lazy` sulle pagine), si chiede un numero al Coordinatore (il prossimo
@@ -117,26 +117,28 @@ Si fanno con i numeri in mano, una alla volta, ognuna con la sua proposta.
    vede chiunque apra l'app, la mappa in ritardo solo chi va su «Disegna»
    nel primo secondo.
 
-## Parti (provvisorie, da confermare dopo la misura)
+## Parti
 
-- **A — La mappa dopo il primo schermo**: in `MapScreen` la mappa si
-  disegna quando la pagina è attiva o dopo `markFirstPage()`
-  (`useFirstPageShown`, esiste già). Si rimisura con `main` alternato. Solo
-  app (OTA). Le tabelle sono escluse (punto 4 dei numeri).
+- **A — La mappa dopo il primo schermo** — **fatta** il 2026-12-05,
+  PR #1939, merge `bff227bf`. In `MapScreen` la mappa si
+  disegna quando la pagina è attiva o dopo `markFirstPage()`; una volta
+  disegnata resta. Aspetta solo se l'animazione è partita davvero
+  (`introStarts()` in `Root`, `useMapWaits()` in `firstPage.ts`): i test di
+  `App`, che montano l'app senza `Root`, vedono la mappa come prima (la prima
+  versione li rompeva, 37 suite). Solo app (OTA). Le tabelle sono escluse
+  (punto 4 dei numeri). Esito sul telefono e nuova misura: da fare.
 - **B — Il resto del primo disegno di `MuW`** (~0,8 s senza la mappa): da
   misurare pagina per pagina prima di proporre qualcosa. Tocca `App.tsx`,
   quindi si fa solo con il turno del Coordinatore e dopo la parte A.
 
-## File toccati (parte A; la lista va al Coordinatore prima del codice)
+## File toccati (parte A, approvati dal Coordinatore)
 
 - `apps/mobile/src/screens/MapScreen.tsx`
-- `apps/mobile/src/screens/MapScreenFirstPage.test.tsx` (nuovo):
-  la mappa non si monta prima di `markFirstPage()`, si monta appena dopo, e
-  si monta subito se la pagina è attiva
-- `docs/tasks/TASK-536.md`
-
-`App.tsx`, `useMapCanvas.ts`, `figure.ts` e `themedIdeas.ts` non servono più
-alla parte A.
+- `apps/mobile/src/screens/MapScreenFirstPage.test.tsx` (nuovo)
+- `apps/mobile/src/intro/firstPage.ts`, `apps/mobile/src/intro/firstPage.test.ts`
+- `apps/mobile/src/intro/Root.tsx` (l'inizializzatore di `useState` che
+  chiama `introStarts()`)
+- `docs/tasks/TASK-536.md` (sul ramo docs, non nella PR di codice)
 
 ## Criteri di accettazione
 
@@ -154,6 +156,9 @@ alla parte A.
 
 ## Cosa resta
 
-- Parte A: codice, test, nuova misura alternata con `main` (turno al
-  simulatore dal Coordinatore).
-- Parte B: solo dopo A, con il turno su `App.tsx`.
+- Rimisura della parte A alternata con `main`, più la misura A6 (le quattro
+  tabelle delle lingue caricate insieme da `src/i18n/translate.ts`, segni
+  attorno al modulo): turno al simulatore dal Coordinatore. A6 diventa una
+  parte solo se pesa più di ~50 ms.
+- OTA e prova sul telefono della parte A (Coordinatore e utente).
+- Parte B: dopo la 533 C2 e la 526 C2, con il turno su `App.tsx`.

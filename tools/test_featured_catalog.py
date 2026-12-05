@@ -10,6 +10,7 @@ shapes in the catalogue, or moved away from them, fails here.
 
 from __future__ import annotations
 
+import functools
 import json
 import math
 import re
@@ -65,8 +66,11 @@ def featured_cities() -> list[str]:
     return re.findall(r'"([^"]+)"', block.group(1))
 
 
-def starts() -> list[tuple[str, LatLon]]:
-    """(shape, where it starts) of every shape of the catalogue."""
+@functools.cache
+def starts() -> tuple[tuple[str, LatLon], ...]:
+    """(shape, where it starts) of every shape of the catalogue. Read once:
+    the seed files are 94 MB and every city asks (TASK-559 C5a); a tuple, so
+    no test can change what the next one reads."""
     found = []
     for path in sorted(SEED.glob("*.json")):
         body = json.loads(path.read_text(encoding="utf-8"))
@@ -74,7 +78,7 @@ def starts() -> list[tuple[str, LatLon]]:
             if "shape" in route:
                 lat, lon = route["points"][0]
                 found.append((route["shape"], (lat, lon)))
-    return found
+    return tuple(found)
 
 
 def test_every_featured_city_has_its_centre_here() -> None:

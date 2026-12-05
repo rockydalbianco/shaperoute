@@ -86,8 +86,10 @@ describe("«Today» of the Stretching mode", () => {
     const fetchFn = jest.fn();
     await show(at(7), { fetchFn });
     expect(screen.getByText("Stretching")).toBeOnTheScreen();
-    expect(screen.getAllByRole("header", { name: "Today" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("header", { name: "Today" })).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Morning" })).toBeOnTheScreen();
+    // The page title says «Today»: the card does not say it again.
+    expect(screen.queryByRole("header", { name: "TODAY" })).toBeNull();
     expect(screen.queryByTestId("stretch-week")).toBeNull();
     expect(screen.queryByTestId("stretch-last")).toBeNull();
     expect(fetchFn).not.toHaveBeenCalled();

@@ -93,6 +93,10 @@ def run(sources: list[str], now: datetime | None = None) -> int:
                         grid.run,
                         path,
                     )
+            except OSError as error:
+                # Not published yet, or no answer: one line, the last good
+                # file stays (D1c).
+                log.error("%s failed: %s", source, error)
             except Exception:  # noqa: BLE001 — one part failing leaves the rest
                 log.exception("%s failed", source)
         if not kept:
@@ -103,7 +107,8 @@ def run(sources: list[str], now: datetime | None = None) -> int:
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    wanted = sys.argv[1:] or list(SOURCES)
+    # ICON-EU only when asked: its cron line is its own (D1c).
+    wanted = sys.argv[1:] or [ICON_D2, ECMWF]
     unknown = [s for s in wanted if s not in SOURCES]
     if unknown:
         log.error("unknown sources: %s", unknown)

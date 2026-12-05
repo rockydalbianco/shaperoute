@@ -459,3 +459,27 @@ def test_the_job_fetches_icon_eu_for_the_surface_only(
     assert [p.name for p in tmp_path.glob("*.npz")] == ["icon-eu-europe-surface.npz"]
     assert len(job.fetches(ICON_EU, RUN, Fake({}))) == 1
     assert ICON_EU in job.SOURCES
+
+
+def test_a_failed_icon_eu_run_keeps_the_last_good_file_in_one_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+):
+    from urllib.error import HTTPError
+
+    from shaperoute_api.winds import job
+
+    monkeypatch.setenv("SHAPEROUTE_WINDS_DIR", str(tmp_path))
+    WindStore(tmp_path).save(a_surface(RUN - timedelta(hours=6), ICON_EU, "europe"))
+    kept = (tmp_path / "icon-eu-europe-surface.npz").read_bytes()
+
+    def not_yet(run, transport):
+        raise HTTPError("https://opendata.dwd.de/…", 404, "Not Found", None, None)
+
+    monkeypatch.setattr(job, "icon_eu_surface", not_yet)
+    with caplog.at_level("INFO", logger="winds.job"):
+        assert job.run([ICON_EU], now=RUN + timedelta(hours=6)) == 1
+    assert (tmp_path / "icon-eu-europe-surface.npz").read_bytes() == kept
+    assert not list(tmp_path.glob("*.part"))
+    failed = [r for r in caplog.records if "failed" in r.getMessage()]
+    assert len(failed) == 1 and failed[0].exc_info is None
+    assert "404" in failed[0].getMessage()

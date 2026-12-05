@@ -2,7 +2,7 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-05: lista approvata dal
 Coordinatore (D1 sì, D2 sì, D3 sì), testi 1–4 approvati dall'utente; parte A
-nella PR #2021; restano le scelte S1 e S2
+nella PR #2021; scelte S1 (a) e S2 (a) fatte dall'utente
 **Fase**: 5 · **Filone**: piccola corsia, solo app (OTA)
 **Branch**: parte 0 `docs/TASK-541-part-0` (senza PR, la raccoglie fork 4);
 poi una PR per parte (A, B)
@@ -109,6 +109,8 @@ weight».
 
 ## Scelte per l'utente
 
+**Fatte** il 2026-12-05: l'utente ha risposto «S1 (a) e S2 (a), vai pure».
+
 - **S1 — Ogni quanto si annuncia il recupero.** (a) **proposta**: a 30 s e
   a 10 s dalla fine, e alla fine «Recupero finito: prossima serie»; (b)
   ogni 10 s come lo stretching (in un recupero di 2 min sono 11 annunci);
@@ -203,3 +205,6 @@ stili: sono di TASK-561. Nessun test delle immagini, nessun server.
   solo `toBeSelected` → `toBeChecked`) chiesti a fork 4.
 - 2026-12-05: testi 1–4 approvati dall'utente («Sì, approvate», riferito da
   Pompo). Restano S1 e S2.
+- 2026-12-05: S1 (a) e S2 (a) scelte dall'utente in questa sessione; il
+  codice della A le seguiva già. #2021 aggiornata con `main` (`eb7d8184`),
+  «pronta» a fork 4. Poi la parte B, dopo la A in `main`.

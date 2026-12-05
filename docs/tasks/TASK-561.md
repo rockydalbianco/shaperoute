@@ -165,3 +165,31 @@ fette): `ui/CloseButton.test.tsx`, `route/DrawButtonSheen.test.tsx`,
 
 - 2026-12-05: richiesta dell'utente nella sessione di TASK-347; numeri
   TASK-561 e ADR-0441 dal Coordinatore (fork 4); inventario fatto.
+- 2026-12-05: **fetta 1** in `main` (#2000, 0c7df6db): `ui/buttonGlass.ts`
+  con le facce `plain` / `primary` / `round`; `CloseButton`,
+  `RoundIconButton` e `BackButton` cerchi di vetro vero (`NativeGlass`,
+  velatura dove non c'è); `HoldButton` e `RunNoRouteButton` velati.
+  Contrasto del segno sul vetro vero: scuro 15,6:1 su mappa, 12:1 su
+  satellite; chiaro 19,8:1 e 16,8:1. Pubblicata sull'app di prova dal
+  Coordinatore (gruppo d0185565, da `main` 0ffdb02e).
+- 2026-12-05: **fetta 2** in `main` (#2010, 772bc436): il giallo di
+  «Disegna» e «Avvia» in `route/RoutePanel.tsx` prende la faccia
+  `primary` (luce dentro, ombra fuori). L'ombra esterna va su una `View`
+  che avvolge il tasto (un `boxShadow` esterno è tagliato da `overflow:
+  hidden`), la luce resta sul tasto; spento e «Aumenta contrasto» restano
+  piatti. Foto al simulatore approvate dall'utente. Non è nell'OTA 35:
+  va col prossimo.
+- 2026-12-05: **fetta 3 proposta** (lista al Coordinatore prima del
+  codice): i tasti di **Impostazioni**. Delle schermate a gruppi è il primo
+  libero: le schermate della corsa sono nelle 370, 385, 526, 528 (#1798),
+  533; `settings/`, `messages/`, `social/` non sono in nessun task in
+  lavorazione né in PR aperte. Solo i tasti veri, faccia `plain`:
+  `settings/EmailSetting.tsx`, `settings/PhoneSetting.tsx`,
+  `settings/FeedbackSetting.tsx` (il `button` di `contactStyles`, che
+  resta com'è in `ContactField.tsx`), `settings/EmailConfirmation.tsx`,
+  `settings/BodyPage.tsx` (`choice`), `settings/ToneSetting.tsx`
+  (`apply`); test `settings/ToneSetting.test.tsx` e nuovo
+  `settings/SettingsButtonGlass.test.tsx`. Fuori: gli interruttori
+  (`track`/`knob`), i menu e i campi, l'anteprima dei colori. Poi
+  fetta 4 = `messages/`, fetta 5 = `social/`.
+

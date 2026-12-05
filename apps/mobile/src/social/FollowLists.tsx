@@ -25,8 +25,10 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
 import { Tap } from "../ui/Tap";
 import { inkOn, tintOver } from "../ui/tint";
+import { useGlassMode } from "../ui/useGlassMode";
 import { useFollowsDoor } from "./followsDoor";
 
 /** What the app has of one list. */
@@ -530,9 +532,16 @@ function Action({
   disabled?: boolean;
   onPress: () => void;
 }) {
+  // The strong one keeps its fill: only the light and shadow.
+  const face = buttonGlass(useGlassMode(), strong ? "primary" : "plain");
   return (
     <Tap
-      style={[styles.action, strong && styles.actionStrong, disabled && styles.dim]}
+      style={[
+        styles.action,
+        face,
+        strong && styles.actionStrong,
+        disabled && styles.dim,
+      ]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"

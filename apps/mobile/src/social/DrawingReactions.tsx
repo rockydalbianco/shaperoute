@@ -21,6 +21,8 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassMode } from "../ui/useGlassMode";
 import { negativeComment } from "./commentText";
 import { REACTION_EMOJI, reactionName, topKinds } from "./reactionKinds";
 import { SuperLikeHeart, SuperLikeSheet } from "./SuperLikeSheet";
@@ -62,6 +64,7 @@ type Props = {
  * or on an API without reactions, only what is `beside`, in its place.
  */
 export function DrawingReactions({ drawingId, onSuperLiked, beside }: Props) {
+  const round = buttonGlass(useGlassMode(), "round");
   const reactions = useDrawingReactions(drawingId);
   const [barOpen, setBarOpen] = useState(false);
   const [writing, setWriting] = useState(false);
@@ -128,7 +131,12 @@ export function DrawingReactions({ drawingId, onSuperLiked, beside }: Props) {
         {ready && (
           <>
             <Pressable
-              style={[styles.own, mine !== null && styles.choiceMine]}
+              style={[
+                styles.own,
+                mine !== null && styles.choiceMine,
+                round,
+                mine !== null && styles.mineEdge,
+              ]}
               onPress={() => setBarOpen((open) => !open)}
               accessibilityRole="button"
               accessibilityLabel={
@@ -202,12 +210,18 @@ type BarProps = {
  * row (`feed/PostReactions.tsx`, TASK-454).
  */
 export function ReactionBar({ mine, onChoose, style, testID }: BarProps) {
+  const round = buttonGlass(useGlassMode(), "round");
   return (
     <View style={[styles.bar, style]} accessibilityRole="toolbar" testID={testID}>
       {REACTION_KINDS.map((kind) => (
         <Pressable
           key={kind}
-          style={[styles.choice, mine === kind && styles.choiceMine]}
+          style={[
+            styles.choice,
+            mine === kind && styles.choiceMine,
+            mine === kind && round,
+            mine === kind && styles.mineEdge,
+          ]}
           onPress={() => onChoose(kind)}
           accessibilityRole="button"
           accessibilityLabel={reactionName(kind)}
@@ -275,6 +289,10 @@ const styles = StyleSheet.create({
   choiceMine: {
     borderColor: color.text,
     backgroundColor: color.surfaceRaised,
+  },
+  // One's own on the glass: its edge stays the text's, to be told apart.
+  mineEdge: {
+    borderColor: color.text,
   },
   row: {
     flexDirection: "row",

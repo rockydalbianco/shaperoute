@@ -20,7 +20,7 @@ const OWNER = { public_id: "p-1", username: "anna" };
 
 async function show(
   fetchFn: jest.Mock,
-  { on = true, owner = OWNER }: { on?: boolean; owner?: typeof OWNER | null } = {},
+  { owner = OWNER }: { owner?: typeof OWNER | null } = {},
 ) {
   const onSessionEnded = jest.fn();
   await render(
@@ -32,18 +32,10 @@ async function show(
       onSessionEnded={onSessionEnded}
       fetchFn={fetchFn}
       apiKey={null}
-      on={on}
     />,
   );
   return onSessionEnded;
 }
-
-test("off, nothing is asked and nothing shown", async () => {
-  const fetchFn: jest.Mock = answers();
-  await show(fetchFn, { on: false });
-  expect(screen.queryByTestId("profile-gear")).toBeNull();
-  expect(fetchFn).not.toHaveBeenCalled();
-});
 
 test("no items shows nothing", async () => {
   const empty: jest.Mock = answers({ status: 200, body: { gear: [] } });

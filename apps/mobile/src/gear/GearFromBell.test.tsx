@@ -24,7 +24,7 @@ afterEach(async () => {
   await act(() => closeGearItem());
 });
 
-async function show(fetchFn: jest.Mock, on = true) {
+async function show(fetchFn: jest.Mock) {
   const sessionEnded = jest.fn();
   await render(
     <FollowsContext.Provider
@@ -37,7 +37,7 @@ async function show(fetchFn: jest.Mock, on = true) {
         openProfile: () => {},
       }}
     >
-      <GearFromBellHost api={{ fetchFn, key: null }} on={on} />
+      <GearFromBellHost api={{ fetchFn, key: null }} />
     </FollowsContext.Provider>,
   );
   return sessionEnded;
@@ -71,13 +71,6 @@ test("the item asked opens in its editor, as it is now", async () => {
   await waitFor(() => expect(fetchFn).toHaveBeenCalled());
   expect(await screen.findByDisplayValue("The red ones")).toBeOnTheScreen();
   expect(String(fetchFn.mock.calls[0][0])).toBe("http://api/me/gear");
-});
-
-test("off, the item is not asked for", async () => {
-  const fetchFn: jest.Mock = answers({ status: 200, body: list });
-  await show(fetchFn, false);
-  await act(() => openGearItem(SHOES.id));
-  expect(fetchFn).not.toHaveBeenCalled();
 });
 
 test("an item deleted since opens nothing, and the request goes", async () => {

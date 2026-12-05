@@ -5,14 +5,12 @@ import { sessionEnded } from "../account/messages";
 import { useFollowsDoor } from "../social/followsDoor";
 import { type AskedGear, closeGearItem, useAskedGear } from "./gearDoor";
 import { GearEditor } from "./GearEditor";
-import { GEAR_ON } from "./gearOn";
 import type { GearApi } from "./GearSetting";
 import { forgetMyGear, readMyGear } from "./gearStore";
 
 type Props = {
-  /** For the tests: the API, its fake fetch and key, and GEAR_ON. */
+  /** For the tests: the API, its fake fetch and key. */
   api?: Partial<GearApi>;
-  on?: boolean;
 };
 
 /**
@@ -22,7 +20,7 @@ type Props = {
  * again from the list, so it is as it is now; an item deleted since opens
  * nothing. Saved, deleted or closed, it goes.
  */
-export function GearFromBellHost({ api = {}, on = GEAR_ON }: Props) {
+export function GearFromBellHost({ api = {} }: Props) {
   const asked = useAskedGear();
   const { apiUrl, account } = useFollowsDoor();
   const baseUrl = api.baseUrl === undefined ? apiUrl : api.baseUrl;
@@ -32,7 +30,7 @@ export function GearFromBellHost({ api = {}, on = GEAR_ON }: Props) {
   const [found, setFound] = useState<{ asked: AskedGear; item: Gear } | null>(null);
 
   useEffect(() => {
-    if (!on || asked === null || token === null || baseUrl === null) {
+    if (asked === null || token === null || baseUrl === null) {
       return;
     }
     let live = true;
@@ -56,9 +54,9 @@ export function GearFromBellHost({ api = {}, on = GEAR_ON }: Props) {
     return () => {
       live = false;
     };
-  }, [asked, baseUrl, fetchFn, key, on, onSessionEnded, token]);
+  }, [asked, baseUrl, fetchFn, key, onSessionEnded, token]);
 
-  if (!on || asked === null || token === null || found?.asked !== asked) {
+  if (asked === null || token === null || found?.asked !== asked) {
     return null;
   }
   return (

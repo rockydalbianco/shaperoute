@@ -13,7 +13,7 @@ const [SHOES, HELMET] = list.gear as Gear[];
 
 async function show(
   fetchFn: jest.Mock,
-  { chosen = null, on = true }: { chosen?: string | null; on?: boolean } = {},
+  { chosen = null }: { chosen?: string | null } = {},
 ) {
   const onChoose = jest.fn();
   await render(
@@ -27,12 +27,7 @@ async function show(
         openProfile: () => {},
       }}
     >
-      <GearTagChoice
-        chosen={chosen}
-        onChoose={onChoose}
-        api={{ fetchFn, key: null }}
-        on={on}
-      />
+      <GearTagChoice chosen={chosen} onChoose={onChoose} api={{ fetchFn, key: null }} />
     </FollowsContext.Provider>,
   );
   return onChoose;
@@ -58,13 +53,6 @@ test("an item gives the tag its kind, brand, model and id", () => {
     gearId: SHOES?.id,
   });
   expect(tagOfGear(HELMET as Gear)).toMatchObject({ brand: "Petzl", model: "" });
-});
-
-test("off, nothing is asked and nothing shown", async () => {
-  const fetchFn: jest.Mock = answers();
-  await show(fetchFn, { on: false });
-  expect(screen.queryByTestId("gear-tag-choice")).toBeNull();
-  expect(fetchFn).not.toHaveBeenCalled();
 });
 
 test("without items nothing is shown", async () => {

@@ -202,6 +202,13 @@ SAME_ROUTES_AS: dict[str, str] = {
     # (ADR-0368). Runs, walks and rides are drawn anew (no line for them);
     # the swims draw the same, and the paddling keeps its fingerprint.
     "ad566e4cc2c6": "d92a2a5f3401",  # the swims
+    # TASK-553 M-a: the engine faster, the same arithmetic on fewer pairs or
+    # fewer times (nearest nodes in a window, sides drawn twice at once,
+    # outlines read on first use, the two runs of the whiskers sharing what
+    # they measure); every route of the proof drawn the same.
+    "75ba82de462a": "a50f813f6892",  # every route but a swim
+    "4a4dfab0a785": "ad566e4cc2c6",  # the swims
+    "3fcf7ebe6972": "6dffc96ddaf5",  # the app's paddling examples
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

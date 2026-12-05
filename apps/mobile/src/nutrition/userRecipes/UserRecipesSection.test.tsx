@@ -220,7 +220,7 @@ test("one's own recipe says what it is on MuW, under its row", async () => {
 
 test("deleting a recipe that is on MuW says so, and takes it off MuW first", async () => {
   const recipe = await onMuw();
-  const fetchFn = answers(NONE, new Error("offline"), { status: 204 });
+  const fetchFn = answers(NONE, new Error("offline"), { status: 204 }, NONE);
   await render(<UserRecipesSection door={door(fetchFn)} />);
   expect(screen.getByTestId(`my-recipe-${recipe.id}-on-muw`)).toHaveTextContent(
     "On MuW",
@@ -239,13 +239,27 @@ test("deleting a recipe that is on MuW says so, and takes it off MuW first", asy
 
   await fireEvent.press(screen.getByTestId(`my-recipe-${recipe.id}-delete-yes`));
   await act(async () => {});
-  expect(asked(fetchFn).slice(1)).toEqual([
+  expect(asked(fetchFn).slice(1, 3)).toEqual([
     `DELETE /me/recipe-posts/${KEY}`,
     `DELETE /me/recipe-posts/${KEY}`,
   ]);
   expect(myRecipe(recipe.id)).toBeNull();
   expect(publishedOf(recipe.id, OWNER)).toBeNull();
   expect(screen.queryByTestId(`my-recipe-${recipe.id}`)).toBeNull();
+});
+
+test("a recipe that leaves MuW has the cards asked again: it is no longer among them", async () => {
+  const recipe = await onMuw();
+  const fetchFn = answers(LAST, { status: 204 }, NONE);
+  await render(<UserRecipesSection door={door(fetchFn)} />);
+  await screen.findByTestId(`community-recipe-${RISOTTO.id}`);
+  await fireEvent.press(screen.getByTestId(`my-recipe-${recipe.id}-remove`));
+  await fireEvent.press(screen.getByTestId(`my-recipe-${recipe.id}-remove-yes`));
+  expect(await screen.findByTestId("user-recipes-none")).toBeOnTheScreen();
+  expect(screen.queryByTestId(`community-recipe-${RISOTTO.id}`)).toBeNull();
+  expect(asked(fetchFn).filter((one) => one.startsWith("GET /recipes"))).toHaveLength(
+    2,
+  );
 });
 
 test("deleting a recipe that never went asks the question of before and calls nothing", async () => {

@@ -1,5 +1,5 @@
 import type { CommunityRecipe } from "@shaperoute/shared-types";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../../gym/gymStyles";
@@ -73,8 +73,17 @@ function Section({ door }: { door: RecipeDoor }) {
   const mine = useMyRecipes();
   const saved = useSavedRecipes();
   // Read so that a recipe that goes on MuW, or leaves it, is drawn again.
-  usePublishedRecipes();
+  const onMuw = usePublishedRecipes();
   const list = useCommunityRecipes(null, SECTION_CARDS, door);
+  // The cards below are asked again then: they show it now, or no longer.
+  const { reload } = list;
+  const asked = useRef(onMuw);
+  useEffect(() => {
+    if (asked.current !== onMuw) {
+      asked.current = onMuw;
+      reload();
+    }
+  }, [onMuw, reload]);
   const [writing, setWriting] = useState(false);
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<Shown | null>(null);

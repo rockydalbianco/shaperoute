@@ -516,9 +516,10 @@ const styles = StyleSheet.create({
     ...font.small,
     color: color.error,
   },
+  // Room above too: the recipe's photo ends where this begins.
   row: {
     gap: space.sm,
-    paddingBottom: space.sm,
+    paddingVertical: space.sm,
   },
   ask: {
     gap: space.sm,

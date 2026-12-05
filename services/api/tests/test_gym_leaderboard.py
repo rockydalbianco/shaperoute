@@ -124,12 +124,13 @@ def test_an_exercise_without_a_scale_has_none(client: TestClient) -> None:  # no
     )
     assert missing.status_code == 404
     assert missing.json()["error"]["message"] == "unknown_exercise"
-    month = client.get(
-        "/gym/leaderboard",
-        params={"exercise": "bench_press", "month": "2026-13"},
-        headers=me,
-    )
-    assert month.status_code == 422
+    for wrong in ("2026-13", "0000-06"):
+        month = client.get(
+            "/gym/leaderboard",
+            params={"exercise": "bench_press", "month": wrong},
+            headers=me,
+        )
+        assert month.status_code == 422, wrong
     assert (
         client.get("/gym/leaderboard", params={"exercise": "bench_press"}).status_code
         == 401

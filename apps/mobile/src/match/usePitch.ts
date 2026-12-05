@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { fetchPitches } from "../api/pitches";
 import type { TrackFix } from "../navigation/trackRecorder";
@@ -16,6 +16,9 @@ import { middleOf, pitchOfMatch } from "./pitchMap";
  * fixes, or with OpenStreetMap not answering, nothing is kept and nothing
  * is drawn. Off (`MATCHES_ON` false, matchesOn.ts), /pitches is never asked:
  * the point of a match goes to the server only once the mode is on.
+ *
+ * `unavailable` when the API was asked and did not answer with the
+ * pitches: the corners are tapped then (part B5c).
  */
 export function usePitch(
   match: MatchUnderWay,
@@ -23,7 +26,8 @@ export function usePitch(
   fixes: readonly TrackFix[],
   fetchFn?: typeof fetch,
   on: boolean = MATCHES_ON,
-): void {
+): { unavailable: boolean } {
+  const [unavailable, setUnavailable] = useState(false);
   const { apiUrl, account } = useFollowsDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
@@ -45,7 +49,11 @@ export function usePitch(
     }
     let live = true;
     void fetchPitches(apiUrl, token, [lat, lon], { fetchFn }).then((outcome) => {
-      if (!live || outcome.kind !== "ok") {
+      if (!live) {
+        return;
+      }
+      if (outcome.kind !== "ok") {
+        setUnavailable(true);
         return;
       }
       update((before) =>
@@ -64,4 +72,5 @@ export function usePitch(
     // when they changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, asked, apiUrl, token, lat, lon, update, fetchFn]);
+  return { unavailable };
 }

@@ -4267,6 +4267,48 @@ export const ES: Table = {
   "Back to MuW's recipe": "Volver a la receta de MuW",
   "Cook step by step": "Cocinar paso a paso",
   "Step {step} of {steps}": "Paso {step} de {steps}",
+  // src/nutrition/userRecipes (TASK-564 part B: writing your own recipe; approved by the user on 2026-12-05)
+  "Write your recipe": "Escribe tu receta",
+  "Your recipe": "Tu receta",
+  "Saved on this phone as you write.": "Se guarda en este teléfono mientras escribes.",
+  "The dish": "El plato",
+  "E.g. Grandma's lasagne": "Ej. La lasaña de la abuela",
+  Category: "Categoría",
+  "Preparation, in minutes (optional)": "Preparación, en minutos (opcional)",
+  "Cooking, in minutes (optional)": "Cocción, en minutos (opcional)",
+  "From 1 to 4 photos. The first is the cover.":
+    "De 1 a 4 fotos. La primera es la portada.",
+  "You need at least one photo to publish the recipe.":
+    "Para publicar la receta hace falta al menos una foto.",
+  Cover: "Portada",
+  "Use as cover": "Usar como portada",
+  "Search each ingredient in the list and type its grams, for all the servings.":
+    "Busca cada ingrediente en la lista y escribe los gramos, para todas las raciones.",
+  "Can't find it? Type it by hand": "¿No lo encuentras? Escríbelo a mano",
+  "Ingredient typed by hand": "Ingrediente escrito a mano",
+  "E.g. a pinch of salt": "Ej. una pizca de sal",
+  "Calories count only the ingredients from the list.":
+    "Las calorías solo cuentan los ingredientes de la lista.",
+  "One action per step, in the order you do them.":
+    "Una acción por paso, en el orden en que las haces.",
+  "Step {step}": "Paso {step}",
+  "Write what to do": "Escribe qué hacer",
+  "Add a step": "Añadir un paso",
+  "Before you save:": "Antes de guardar:",
+  "Write the name.": "Escribe el nombre.",
+  "Choose the category.": "Elige la categoría.",
+  "Add at least one ingredient.": "Añade al menos un ingrediente.",
+  "Write at least one step.": "Escribe al menos un paso.",
+  "This recipe could not be kept on the phone. Try again.":
+    "Esta receta no se ha podido guardar en el teléfono. Inténtalo de nuevo.",
+  "My recipes": "Mis recetas",
+  "No recipes of yours yet. Write the first one.":
+    "Todavía no tienes recetas. Escribe la primera.",
+  Draft: "Borrador",
+  "Untitled recipe": "Receta sin nombre",
+  "Delete recipe": "Eliminar receta",
+  "Delete this recipe? It is removed from this phone, with its photos.":
+    "¿Eliminar esta receta? Se quita de este teléfono, con sus fotos.",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Añadir desde una foto",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
@@ -4479,6 +4521,8 @@ export const ES: Table = {
   // TASK-526 part C: the paragliding mode in the sport panel; approved by the user on 2026-12-05.
   "Paragliding mode": "Modo parapente",
   "Turns MuW into your paragliding app": "Convierte MuW en tu app de parapente",
+  // TASK-526 part B: the page «Routines» of the Stretching mode; approved by the user on 2026-11-29 (Annex A) and 2026-12-05.
+  Routines: "Rutinas",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Abre la página del grupo",
@@ -4713,6 +4757,8 @@ export const ES: Table = {
   "Matches played": "Partidos jugados",
   Wins: "Victorias",
   "Goals scored": "Goles marcados",
+  // TASK-552 part B5c: the two taps on the pitch's corners (English in Annex A); approved by the user on 2026-12-05
+  "Tap two opposite corners of the pitch": "Toca dos esquinas opuestas del campo",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

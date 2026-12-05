@@ -29,7 +29,10 @@ import {
   minuteOf,
   type Result,
   resultOf,
+  withPitch,
 } from "./matchState";
+import { MATCHES_ON } from "./matchesOn";
+import { PitchCorners } from "./PitchCorners";
 import { PitchHeat } from "./PitchHeat";
 import { usePitch } from "./usePitch";
 
@@ -82,7 +85,14 @@ export function MatchEnd({
   }, [update, lastMs, now]);
   // Where it was played (part B5b): the pitch of OpenStreetMap, then the
   // heat map on it.
-  usePitch(match, update, track.fixes, fetchFn, pitchesOn);
+  const on = pitchesOn ?? MATCHES_ON;
+  const { unavailable } = usePitch(match, update, track.fixes, fetchFn, on);
+  // No pitch from OpenStreetMap, or no answer: two taps (part B5c).
+  const tapCorners =
+    on &&
+    !match.pitch &&
+    track.fixes.length > 1 &&
+    (match.pitch === null || unavailable);
   const calories = numbers.energy !== null && (
     <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
   );
@@ -119,8 +129,16 @@ export function MatchEnd({
         <Tile label={t("Time")} value={numbers.time} />
       </View>
       {calories && <View style={styles.tiles}>{calories}</View>}
-      {match.pitch && (
+      {match.pitch ? (
         <PitchHeat pitch={match.pitch} fixes={track.fixes} halves={match.halves} />
+      ) : (
+        tapCorners && (
+          <PitchCorners
+            fixes={track.fixes}
+            halves={match.halves}
+            onPitch={(pitch) => update((before) => withPitch(before, pitch))}
+          />
+        )
       )}
       <View style={styles.buttons}>
         <SharePostButton makeRun={() => postOfTrack(track, run.activity)} />

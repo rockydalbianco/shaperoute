@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { dropGymPlan, fetchGymPlans, isGymPlan, saveGymPlan } from "../api/gymPlans";
+import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import { useFollowsDoor } from "../social/followsDoor";
 import { keptList } from "../storage/keptList";
 import { gymKey } from "./gymKey";
@@ -106,11 +107,16 @@ export function keepPlan(
   return next;
 }
 
-/** A plan dropped here: gone from the list, waiting to tell the API. */
-export function dropPlan(owner: number, key: string): void {
+/** A plan dropped here: gone from the list, waiting to tell the API. Its
+ * time is the drop's, so a copy of the API changed before it does not bring
+ * it back (TASK-569); one changed after it still does. */
+export function dropPlan(owner: number, key: string, nowMs: number = Date.now()): void {
+  const updated_at = new Date(nowMs).toISOString();
   put(
     everything().map((one) =>
-      one.owner === owner && one.key === key ? { ...one, state: "dropped" } : one,
+      one.owner === owner && one.key === key
+        ? { ...one, updated_at, state: "dropped" }
+        : one,
     ),
   );
 }
@@ -145,10 +151,16 @@ export function mergePlans(owner: number, remote: GymPlan[]): void {
   put([...others, ...merged]);
 }
 
-function sent(owner: number, plan: GymPlan): void {
+/** The API has the version of `plan.key` changed at `sentAt`: it is
+ * «sent» if it is still that one here; one changed again meanwhile keeps
+ * waiting, for the next round (TASK-569). */
+function sent(owner: number, plan: GymPlan, sentAt: string): void {
   put(
     everything().map((one) =>
-      one.owner === owner && one.key === plan.key && one.state === "waiting"
+      one.owner === owner &&
+      one.key === plan.key &&
+      one.state === "waiting" &&
+      one.updated_at === sentAt
         ? { ...plan, owner, state: "sent" }
         : one,
     ),
@@ -159,22 +171,17 @@ function forget(owner: number, key: string): void {
   put(everything().filter((one) => !(one.owner === owner && one.key === key)));
 }
 
-let syncing = false;
-
 /** The API's plans in, then what waits here out; quiet when the API cannot
- * be reached or has no plans yet (404 before part C). */
-export async function syncPlans(
-  apiUrl: string,
-  token: string,
-  owner: number,
-  fetchFn?: typeof fetch,
-): Promise<void> {
-  if (syncing) {
-    return;
-  }
-  syncing = true;
-  const options = { fetchFn };
-  try {
+ * be reached or has no plans yet (404 before part C). One round at a time:
+ * a change made during one makes it go again (TASK-569). */
+export const syncPlans = oneRoundAtATime(
+  async (
+    apiUrl: string,
+    token: string,
+    owner: number,
+    fetchFn?: typeof fetch,
+  ): Promise<void> => {
+    const options = { fetchFn };
     const list = await fetchGymPlans(apiUrl, token, options);
     if (list.kind !== "ok") {
       return;
@@ -190,14 +197,12 @@ export async function syncPlans(
         const { key, owner: _owner, state: _state, ...request } = plan;
         const outcome = await saveGymPlan(apiUrl, token, key, request, options);
         if (outcome.kind === "ok") {
-          sent(owner, outcome.value);
+          sent(owner, outcome.value, request.updated_at);
         }
       }
     }
-  } finally {
-    syncing = false;
-  }
-}
+  },
+);
 
 /** The ISO day of the week of `date`: 1 Monday to 7 Sunday. */
 export function isoDay(date: Date): number {

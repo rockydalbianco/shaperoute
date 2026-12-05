@@ -4693,4 +4693,10 @@ export const DE: Table = {
 
   // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
   "Last flight": "Letzter Flug",
+  // TASK-347 part E1: the magnet of «Draw on the map»
+  Magnet: "Magnet",
+  "Faithful@@magnet": "Treu",
+  "Normal@@magnet": "Normal",
+  "Roads@@magnet": "Straßen",
+  // end of TASK-347 part E1
 };

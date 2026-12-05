@@ -111,6 +111,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   corso, una scelta alla volta (1–6 e 1 bis fatte); poi le parti A–H, la
   lista dei file al Coordinatore prima di ognuna. File: — ·
   `tasks/TASK-552.md`
+- **TASK-565 — Una richiesta non deve poter fermare il server** (scansione
+  del 2026-12-05, gruppo 1, punti 2–6) · parte 0 fatta il 2026-12-05:
+  limiti, errori e parti A–F al Coordinatore; 1-4 aspetta la scelta
+  dell'utente «mappe offline solo con un account». Nessun codice prima del
+  via. File: — · `tasks/TASK-565.md`
 - **TASK-540 — Coerenza dell'interfaccia** (gruppo G della scansione del
   2026-12-03) · parte 0: scelte 1–5 fatte dall'utente il 2026-12-04; manca
   il via di fork 3 sulla lista dei file. File: — · `tasks/TASK-540.md`

@@ -196,6 +196,14 @@ suite intera in locale; pytest sempre con il limite duro).
   (solo letture dei log di Caddy, lo lancia il Coordinatore). Se i 502 ci
   sono davvero, D3 diventa una correzione e si fa a coda scesa: 130 s e i
   cinque test.
+  Letto dal Coordinatore il 2026-12-05: sul server Caddy è un servizio
+  systemd dell'host, non un container (lo script ora legge
+  `journalctl -u caddy`). In 14 giorni il journal ha 97 righe (solo errori,
+  nessun totale delle richieste) e 6 risposte 502: 3 × «EOF», 3 ×
+  «connection reset by peer» verso `127.0.0.1:8000`. Sono le stesse cause
+  sia di un riavvio dell'API sia della connessione riusata; nello stesso
+  periodo ci sono stati 2–3 deploy (passi 37–39). Il confronto tra l'ora dei
+  6 e l'ora dei passi decide: se cadono tutti sui deploy, D3 si chiude.
 - `uvicorn[standard]` (httptools, uvloop) **non** fa parte del task: è una
   dipendenza nuova, va chiesta a parte.
 - Se D0 mostra meno della soglia, D si chiude con la misura scritta qui.

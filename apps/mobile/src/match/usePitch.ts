@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { fetchPitches } from "../api/pitches";
 import type { TrackFix } from "../navigation/trackRecorder";
 import { useFollowsDoor } from "../social/followsDoor";
+import { MATCHES_ON } from "./matchesOn";
 import { type MatchUnderWay, withPitch } from "./matchState";
 import { middleOf, pitchOfMatch } from "./pitchMap";
 
@@ -13,13 +14,15 @@ import { middleOf, pitchOfMatch } from "./pitchMap";
  * under way, so «Save» sends it and an app opened again does not ask
  * twice: null when none holds it (two taps, part B5c). Signed out, without
  * fixes, or with OpenStreetMap not answering, nothing is kept and nothing
- * is drawn.
+ * is drawn. Off (`MATCHES_ON` false, matchesOn.ts), /pitches is never asked:
+ * the point of a match goes to the server only once the mode is on.
  */
 export function usePitch(
   match: MatchUnderWay,
   update: (change: (match: MatchUnderWay) => MatchUnderWay) => void,
   fixes: readonly TrackFix[],
   fetchFn?: typeof fetch,
+  on: boolean = MATCHES_ON,
 ): void {
   const { apiUrl, account } = useFollowsDoor();
   const token =
@@ -30,7 +33,14 @@ export function usePitch(
   const lon = middle?.[1] ?? null;
 
   useEffect(() => {
-    if (asked || apiUrl === null || token === null || lat === null || lon === null) {
+    if (
+      !on ||
+      asked ||
+      apiUrl === null ||
+      token === null ||
+      lat === null ||
+      lon === null
+    ) {
       return;
     }
     let live = true;
@@ -53,5 +63,5 @@ export function usePitch(
     // The fixes are those of a recording that stopped: the middle says
     // when they changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asked, apiUrl, token, lat, lon, update, fetchFn]);
+  }, [on, asked, apiUrl, token, lat, lon, update, fetchFn]);
 }

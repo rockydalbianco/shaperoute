@@ -57,6 +57,8 @@ type Props = {
   now?: () => number;
   /** For the tests: the API asked with this. */
   fetchFn?: typeof fetch;
+  /** For the tests: the mode on, whatever matchesOn.ts says. */
+  pitchesOn?: boolean;
 };
 
 export function MatchEnd({
@@ -66,6 +68,7 @@ export function MatchEnd({
   onDone,
   now = Date.now,
   fetchFn,
+  pitchesOn,
 }: Props) {
   const { track } = run;
   const numbers = useRunNumbers(track, false, undefined, undefined, activity);
@@ -79,7 +82,7 @@ export function MatchEnd({
   }, [update, lastMs, now]);
   // Where it was played (part B5b): the pitch of OpenStreetMap, then the
   // heat map on it.
-  usePitch(match, update, track.fixes, fetchFn);
+  usePitch(match, update, track.fixes, fetchFn, pitchesOn);
   const calories = numbers.energy !== null && (
     <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
   );

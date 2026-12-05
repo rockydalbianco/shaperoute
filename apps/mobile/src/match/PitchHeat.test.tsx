@@ -67,7 +67,7 @@ function pitchesApi(status = 200, body: unknown = PITCHES): jest.Mock {
   });
 }
 
-async function end(track: Track, fetchFn: jest.Mock, signedIn = true) {
+async function end(track: Track, fetchFn: jest.Mock, signedIn = true, on = true) {
   saveMatch(newMatch("football", T0));
   const last = track.fixes[track.fixes.length - 1].timeMs;
   await render(
@@ -77,6 +77,7 @@ async function end(track: Track, fetchFn: jest.Mock, signedIn = true) {
         activity="football"
         now={() => last + 1000}
         fetchFn={fetchFn}
+        pitchesOn={on}
       />
     </Doors>,
   );
@@ -125,6 +126,7 @@ test("a match whose pitch was found is not asked again", async () => {
         activity="football"
         now={() => last + 1000}
         fetchFn={fetchFn}
+        pitchesOn
       />
     </Doors>,
   );
@@ -150,6 +152,16 @@ test("signed out, or OpenStreetMap not answering: nothing kept or drawn", async 
   });
   await end(wing(), down);
   await waitFor(() => expect(down).toHaveBeenCalled());
+  expect(loadMatch()?.pitch).toBeUndefined();
+  expect(screen.queryByTestId("pitch-heat")).toBeNull();
+});
+
+test("while the mode is off, the point of a match never goes to /pitches", async () => {
+  const fetchFn = pitchesApi();
+  // MATCHES_ON as it is in matchesOn.ts: false until part B is switched on.
+  await end(wing(), fetchFn, true, false);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(fetchFn).not.toHaveBeenCalled();
   expect(loadMatch()?.pitch).toBeUndefined();
   expect(screen.queryByTestId("pitch-heat")).toBeNull();
 });

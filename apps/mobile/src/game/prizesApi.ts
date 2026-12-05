@@ -1,6 +1,7 @@
 import type { GamePrizes, GamePrizesShown } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "../api/accounts";
+import { isRecord } from "../api/guards";
 
 /**
  * The prizes of the shape game on the API (TASK-423 part E, ADR-0351;
@@ -9,10 +10,6 @@ import { type AccountOutcome, ask } from "../api/accounts";
  */
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function isState(value: unknown): boolean {
   return (

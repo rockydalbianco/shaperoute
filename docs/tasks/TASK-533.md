@@ -524,6 +524,148 @@ onde. Visti di passaggio, fuori da C: un'uscita d'acqua aperta dice «Corsa»;
 da un record il «Back» passa prima dal Profilo. Poi D (vento a 10 m), E
 («Spots», terza pagina di `WATER_PAGES`), B2b dopo #1798.
 
+## Parte E — parte 0 (2026-12-05)
+
+Sessione «task-533-e-spots», solo lettura. Nessuna sessione, PR o branch
+aveva già la parte E. Codice letto: `water/*`, `trainingmode/trainingMode.ts`
+(`WATER_PAGES` = Feed · Today · Explore · Profile), il blocco «outings» di
+`App.tsx` (il modo `water` usa le pagine di `own.outings`), la mappa dei
+decolli (`takeoffs/*`, `sportmode/TakeoffsTabPage.tsx`,
+`api/flyingSites.ts`), sul server `flying_sites.py`,
+`flying_sites_extract.py`, `0086_flying_sites.sql`, `0097_takeoff_point.sql`.
+Lo schizzo approvato (`out/TASK-533/canvas/project/Spots.dc.html`): la
+casella «Search spots», quattro pastiglie (Sailing, Windsurf, Kitesurf,
+Surf), l'attribuzione, la scheda dello spot (nome, «Windsurf · Sailing ·
+Lake Garda», vento ora e raffica in nodi, le ore, «Your outings here: 4»,
+fonte e corsa).
+
+**Da verificare 3 — gli spot su OpenStreetMap, contati** (taginfo, mondo, e
+taginfo di Geofabrik per paese, 2026-12-05; oggetti, nodi + aree):
+
+| | windsurf | kitesurf | surf | sailing | marina | club=sailing |
+|---|---|---|---|---|---|---|
+| Mondo | 192 | 428 | 1294 | 1770 | 32 062 | 626 |
+| Italia | 7 | 24 | 51 | 105 | 1136 | — |
+| Francia | 9 | 41 | 197 | 289 | 1571 | — |
+| Spagna | 9 | 10 | 65 | 47 | 513 | — |
+| Portogallo | 0 | 8 | 93 | 10 | 222 | — |
+| Germania | 40 | 23 | 63 | 297 | 2776 | — |
+| Grecia | 14 | 8 | 13 | 18 | 491 | — |
+| USA | 6 | 6 | 87 | 86 | 5751 | — |
+
+(`sport=…` per i primi quattro, `leisure=marina`; le chiavi a sé
+`windsurfing=*`, `kitesurfing=*`, `surfing=*` sono quasi vuote: 33, 0, 6.)
+**Gli spot di windsurf e kite su OSM sono pochissimi** (7 e 24 in tutta
+Italia; Torbole dello schizzo va controllato a mano), il surf è scarso, la
+vela c'è soprattutto come porti turistici e circoli. È il caso che la parte
+0 aveva previsto: «se sono pochi o sporchi, dirlo all'utente prima di
+costruire la mappa». Prima domanda all'utente, qui sotto.
+
+**La lista vera dei file** (provvisoria fino al via del Coordinatore;
+«occupato» = file di una PR aperta o di un task in lavorazione oggi):
+
+**E1 — server e contratto** (una PR; prima dell'app)
+
+```
+services/api/migrations/01NN_water_spots.sql        (nuova, numero dal Coordinatore)
+services/api/shaperoute_api/water_spots.py          (nuovo: tabella, GET /water-spots per riquadro e sport, GET /water-spots/{id})
+services/api/shaperoute_api/water_spots_extract.py  (nuovo: osmium tags-filter + water_extract.read_osm_xml, come flying_sites_extract)
+services/api/shaperoute_api/app.py                  (una riga install_water_spots) — OCCUPATO da #2041 (TASK-564 A)
+services/api/tests/test_water_spots.py, test_water_spots_extract.py   (nuovi)
+services/api/tests/fixtures/water_spots.osm.xml     (nuovo)
+packages/shared-types/src/waterSpots.ts             (nuovo)
+packages/shared-types/src/index.ts                  (una riga export) — OCCUPATO da #2041
+packages/shared-types/fixtures/water-spots.json, water-spot.json   (nuovi)
+packages/shared-types/test/waterSpots.test.ts       (nuovo)
+```
+
+- Tabella `water_spots`: id OSM, punto, nome, `sports text[]` (i quattro),
+  `kind` (`spot`, `club`, `marina` se l'utente li vuole), `updated_at`;
+  indice su `point::geometry` dall'inizio (la lezione della `0097`).
+- «Your outings here»: contato sul server dalle **sole uscite dell'utente
+  che chiede** (i quattro sport, primo punto della traccia entro un raggio
+  dallo spot), `null` senza accesso. Nessuna colonna nuova su `runs`:
+  le uscite di una persona sono poche, si leggono col suo `user_id`.
+- `schemas.py` non cambia: `engine.zip` intatto.
+- **Passo sul server** (Coordinatore, col sì dell'utente): deploy, la
+  migrazione, un giro dell'estrattore su estratti Geofabrik (quali paesi:
+  col Coordinatore; 5 GB liberi per osmium come per le zone).
+
+**E2 — l'app, spenta** (`SPOTS_ON = false`; dopo E1 in `main`; la scheda
+col vento dopo D2)
+
+```
+apps/mobile/src/api/waterSpots.ts (+ test)            (nuovo: il client, controllo dei corpi)
+apps/mobile/src/spots/spotsOn.ts                      (nuovo: SPOTS_ON)
+apps/mobile/src/spots/SpotsMap.tsx, spotsMapPage.ts   (nuovi: MapLibre nella WebView, copiati dal modello dei decolli, col filtro per sport)
+apps/mobile/src/spots/SpotsFilter.tsx                 (nuovo: le quattro pastiglie, lo sport scelto acceso all'apertura)
+apps/mobile/src/spots/SpotSheet.tsx                   (nuovo: nome, sport · luogo, vento di D2, «Your outings here», attribuzione)
+apps/mobile/src/spots/SpotsTabPage.tsx, SpotsTabIcon.tsx (nuovi: il tab, l'icona riusa assets/ui/icons/map-pin.png)
+apps/mobile/src/spots/*.test.ts(x)                    (nuovi)
+apps/mobile/src/trainingmode/trainingMode.ts (+ test) (BarPage "waterSpots", WATER_PAGES con «Spots» terzo se SPOTS_ON, OWN_PAGES) — lo prenderà TASK-526 B2 (lo stretching) al suo turno
+apps/mobile/App.tsx                                    (il tipo Page e il tab nel blocco «outings», ~12 righe) — OCCUPATO da #2057 (TASK-347 E5), turno dal Coordinatore
+apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts        — più PR aperte (#2053, #2057, #2060): turno dal Coordinatore
+```
+
+Letti e non toccati: `takeoffs/*` (il modello si copia, non si
+generalizza: file nuovi invece di cambiare quelli del parapendio),
+`water/*` (D li tocca), `sportmode/*`. Dalla parte D si **importano
+soltanto** `api/surfaceWinds.ts` e `water/SurfaceWindCard.tsx` (nuovi di
+D2): la scheda dello spot aspetta D2 in `main`, la mappa no.
+
+**E0 — privacy** (prima dell'accensione): una frase sugli spot e su «Your
+outings here» in `about/content/{en,it,de,fr,es}.ts` (OCCUPATI da #2051),
+`site/privacy/**`, `about/documents.test.ts`. Proposta al Coordinatore:
+**una sola PR privacy per D0 ed E0**, al turno «privacy: libera».
+
+**E3 — l'accensione**: `spotsOn.ts` = `true` e i test che contano i tab
+del modo `water`, dopo il passo sul server, le foto dal simulatore e il sì
+dell'utente.
+
+**Testi nuovi** (oltre all'Allegato A, dove ci sono già «Spots», «Search
+spots», «Gusts {speed}», «Wind not available», «Your outings here:
+{count}»; tutti da approvare dall'utente in italiano, uno per volta, poi
+de/fr/es):
+
+| Inglese | Italiano (proposta) | Dove |
+|---|---|---|
+| Zoom in to see the spots. | Avvicina la mappa per vedere gli spot. | mappa, riquadro troppo largo |
+| Zoom in to see all the spots. | Avvicina la mappa per vederli tutti. | mappa, più di 1000 |
+| The spots could not be loaded. | Non è stato possibile caricare gli spot. | mappa e scheda |
+| Unnamed spot | Spot senza nome | scheda e segnaposto |
+| Missing a spot? Add it on OpenStreetMap. | Manca uno spot? Aggiungilo su OpenStreetMap. | fondo della mappa |
+| No spots here on OpenStreetMap yet. | Qui OpenStreetMap non ha ancora spot. | mappa vuota (con la copertura misurata, capiterà spesso) |
+| Marina | Porto turistico | scheda, se l'utente vuole i porti |
+| Sailing club | Circolo velico | scheda, se l'utente vuole i circoli |
+| Spots map | Mappa degli spot | lettore di schermo |
+
+«Try again», «© OpenStreetMap contributors», i nomi dei quattro sport e
+«Wind» ci sono già.
+
+**Domande di prodotto per l'utente** (una per volta, ognuna con proposta):
+
+1. **Cos'è uno spot e da dove viene**, coi numeri qui sopra. Proposta: gli
+   oggetti OSM `sport=windsurfing/kitesurfing/surfing/sailing`, più i
+   circoli velici e i porti turistici sotto la sola «Sailing», e «Manca uno
+   spot? Aggiungilo su OpenStreetMap.»; la mappa dice chiaro quando un posto
+   non ha spot. Alternativa da spiegare: spot anche dalle uscite di MuW (dove
+   almeno 3 persone diverse sono uscite, come lo storico dei decolli), una
+   parte a sé, con una frase privacy nuova.
+2. **Cosa cerca «Search spots»**. Proposta: i luoghi, come la ricerca di
+   «Disegna» sull'acqua (laghi e spiagge), e sposta la mappa lì; i nomi
+   degli spot sono già sulla mappa.
+3. **La riga sotto il nome** («Windsurf · Sailing · Lake Garda» nello
+   schizzo). Proposta: gli sport dello spot; il luogo solo quando OSM lo
+   dice (`addr:city`, `is_in`), senza un servizio di luoghi nuovo.
+4. **Cosa promette la mappa**: solo dove sono gli spot, il vento previsto
+   e le proprie uscite; nessun «buono», «sicuro», nessuna altezza delle
+   onde (fuori scope). Da confermare insieme alla 1, non è una domanda a sé.
+
+**Domande per il Coordinatore**: il via; il numero della migrazione;
+`app.py` e `shared-types/src/index.ts` dopo #2041; il turno di `App.tsx`,
+`trainingMode.ts` (prima o dopo 526 B2) e i18n; una PR privacy sola con D0;
+«ADR-0428, precisazione E» per le scelte tecniche (proposta).
+
 ## File toccati
 
 Parte 0 (questa PR): `docs/tasks/TASK-533.md`, `docs/STATUS.md` (la voce

@@ -357,10 +357,15 @@ nell'ADR-0442):
    chiuderla senza scrivere niente non lascia nulla. «Salva» chiude solo
    una ricetta intera, toglie gli spazi attorno a nome e passi e i passi
    vuoti. La foto non è chiesta per salvare, solo per pubblicare (C1).
-4. **Limiti** (costante `MY_RECIPE`): nome 80 caratteri, 40 ingredienti,
-   riga a mano 80, 30 passi da 600 caratteri, 4 foto, porzioni 1–12,
-   minuti 0–1440, grammi 1–5000. Se il server (parte A) ne sceglie altri,
-   il telefono segue.
+4. **Limiti** (costante `MY_RECIPE`), mai più larghi di quelli del server
+   (parte A), così una ricetta scritta qui si pubblica com'è: nome 60
+   caratteri, 40 ingredienti, riga a mano 80, 30 passi da 500 caratteri,
+   4 foto, minuti 0–1440, grammi 1–5000. Le porzioni sul telefono sono
+   1–12 (come le ricette di MuW, `SERVINGS`), dentro l'1–24 del server.
+   **Per la C1**: il server rifiuta le chiavi `own-…` e ogni campo in più
+   (`ownName`): vanno tolti o resi riga di testo prima di mandare; il
+   filtro delle parole può rifiutare nome, righe a mano e passi, e la
+   pubblicazione deve dirlo chiaramente.
 5. **I cinque gruppi** sono una costante di `myRecipes.ts`
    (`MY_RECIPE_GROUPS`) perché la 563 non era in `main`: la C1 li prende
    da `recipes.ts`.

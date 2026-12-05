@@ -3268,6 +3268,14 @@ export interface MessagePostCard {
   rotation_deg: number | null;
   /** At most 64 points of its line; none for a post without one. */
   preview: LatLon[];
+  /** A gym plan posted (TASK-485) or a stretching routine posted (TASK-466
+   * part E), without a run (TASK-562): `activity` is "gym" or
+   * "stretching", no distance, no line. Null for the post of a run; absent
+   * from an API of before. Only an app that says PLANS_READ or
+   * ROUTINES_READ is given one (fixtures/message-post-plan.json). */
+  source?: typeof PLAN_SOURCE | typeof ROUTINE_SOURCE | null;
+  /** The plan's or the routine's name; null for the post of a run. */
+  name?: string | null;
 }
 
 /**

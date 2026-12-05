@@ -35,8 +35,13 @@ import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { tintOver } from "../ui/tint";
 import { metresPer } from "../units/format";
 import { paceUnit, perUnitS, runDistanceNumber, speedUnit } from "../units/runFormat";
-import { inKnots } from "../water/waterSport";
-import { KNOTS_UNIT, knotsNumber } from "../water/waterUnits";
+import { inKnots, inNauticalMiles, isWaterSport } from "../water/waterSport";
+import {
+  KNOTS_UNIT,
+  knotsNumber,
+  NAUTICAL_MILES_UNIT,
+  nauticalMilesNumber,
+} from "../water/waterUnits";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 
@@ -55,7 +60,9 @@ import { useUnits } from "../units/useUnits";
  * kilometre and the metres climbed, which a lake does not have. A swim
  * (TASK-323 D) is the paddle's with a swimmer's pace, of 100 m. Under sail,
  * on a windsurf and on a kite (TASK-533 part B) every speed is in knots,
- * with kilometres and with miles: the user's choice of 2026-12-02.
+ * with kilometres and with miles: the user's choice of 2026-12-02. Under
+ * sail the distance is in nautical miles too, and on all four the metres
+ * climbed are not shown, which the sea does not have (part B2b).
  */
 
 /** The clock ticks once a second. */
@@ -103,6 +110,12 @@ export type RunNumbers = {
    * `recent` and `lastKm` are speeds in knots, whatever `units`. Absent:
    * not in knots. */
   knots?: boolean;
+  /** Under sail (TASK-533 part B2b): `km` is in nautical miles, whatever
+   * `units`. Absent: in `units`. */
+  nautical?: boolean;
+  /** One of the four water sports (TASK-533 part B2b): no metres climbed
+   * are shown. Absent: not on the water. */
+  water?: boolean;
   /** "5:21", or NO_NUMBER before the pace means anything; on a bike
    * "24.3", in km/h. With miles, a mile's pace and mph. */
   average: string;
@@ -173,6 +186,8 @@ export function useRunNumbers(
   const swim = isSwim(activity);
   // The sport recorded says it, not the numbers it borrows (a ride's).
   const knots = inKnots(sport);
+  const nautical = inNauticalMiles(sport);
+  const water = isWaterSport(sport);
   // The last whole kilometre; with miles, the last whole mile; on the
   // water, the last whole 500 m, or 100 m swum.
   const lastM = paddle ? PADDLE_PACE_M : swim ? SWIM_PACE_M : metresPer(units);
@@ -199,12 +214,16 @@ export function useRunNumbers(
   const perUnit = (secondsPerKm: number | null) =>
     secondsPerKm === null ? null : perUnitS(secondsPerKm, units);
   return {
-    km: runDistanceNumber(track.distanceM, units),
+    km: nautical
+      ? nauticalMilesNumber(track.distanceM)
+      : runDistanceNumber(track.distanceM, units),
     units,
     ride,
     paddle,
     swim,
     ...(knots ? { knots } : {}),
+    ...(nautical ? { nautical } : {}),
+    ...(water ? { water } : {}),
     average: said(perUnit(average)),
     recent: said(perUnit(recent)),
     lastKm: paddle || swim ? clock(lastKm) : said(lastKm),
@@ -247,6 +266,11 @@ export function unitOf(numbers: RunNumbers): string {
   return speeds(numbers) ? speedUnit(numbers.units) : paceUnit(numbers.units);
 }
 
+/** What the distance is written in: "km" or "mi", "NM" under sail. */
+export function distanceUnitOf(numbers: RunNumbers): string {
+  return numbers.nautical === true ? NAUTICAL_MILES_UNIT : numbers.units;
+}
+
 /** The name of the last whole kilometre's tile or, with miles, of the last
  * whole mile's. */
 function lastLabel(numbers: RunNumbers): string {
@@ -261,7 +285,12 @@ function lastLabel(numbers: RunNumbers): string {
 export function RunStrip({ numbers }: { numbers: RunNumbers }) {
   return (
     <View style={styles.strip}>
-      <Metric label={t("Distance")} value={numbers.km} unit={numbers.units} lead />
+      <Metric
+        label={t("Distance")}
+        value={numbers.km}
+        unit={distanceUnitOf(numbers)}
+        lead
+      />
       <View style={styles.divider} />
       <Metric
         label={speeds(numbers) ? t("Speed now") : t("Pace now")}
@@ -396,7 +425,10 @@ export function RunGrid({ numbers, veil }: { numbers: RunNumbers; veil?: string 
             value={numbers.lastKm}
             unit={unitOf(numbers)}
           />
-          <Tile veil={veil} label={t("Elev. gain")} value={numbers.climb} unit="m" />
+          {/* The sea has no climb (TASK-533 part B2b). */}
+          {numbers.water !== true && (
+            <Tile veil={veil} label={t("Elev. gain")} value={numbers.climb} unit="m" />
+          )}
           {/* Each sport its own energy (TASK-374, ADR-0318): the tile is
               back on a bike, where the runner's formula had taken it off. */}
           {numbers.energy !== null && (

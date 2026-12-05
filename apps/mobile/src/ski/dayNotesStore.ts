@@ -1,14 +1,16 @@
-import { File, Paths } from "expo-file-system";
 import { useCallback, useSyncExternalStore } from "react";
 
+import { onOwnerChange } from "../account/currentOwner";
 import type { SkiDaySent } from "../api/skiDays";
+import { ownedKept } from "../storage/ownedKept";
 
 /**
  * The rating and the après-ski of a day of skiing (TASK-549 part E,
  * ADR-0433; the user's «Solo sul telefono», question 7): only on this
- * phone, in one file of the app's documents, as the diary of «Nutrition». Nothing
- * here goes to the server and nobody else sees it; a new phone starts
- * without. A day is found by its key, the one the phone gives its run
+ * phone, in a file of the account signed in (TASK-566, the user's choice
+ * «Sì, per account»: another account on the same phone sees none of them,
+ * and its shares go with its own token). Nothing here goes to the server
+ * and nobody else sees it; a new phone starts without. A day is found by its key, the one the phone gives its run
  * (`activityKey`), the same as GET /me/ski-days. No drinks: taken away
  * by the user on 2026-12-04, for privacy.
  *
@@ -85,6 +87,10 @@ export function isEmpty(notes: DayNotes): boolean {
   return notes.rating === null && notes.apres === null;
 }
 
+/** The file of the account signed in, written through a copy beside it
+ * (TASK-566): a write cut short leaves the notes of before. */
+const notesFile = ownedKept(DAY_NOTES_FILE);
+
 let cache: Kept | null = null;
 
 function read(): Kept {
@@ -92,21 +98,15 @@ function read(): Kept {
     return cache;
   }
   const kept: Kept = {};
-  try {
-    const file = new File(Paths.document, DAY_NOTES_FILE);
-    if (file.exists) {
-      const data: unknown = JSON.parse(file.textSync());
-      if (isObject(data)) {
-        for (const [key, value] of Object.entries(data)) {
-          const notes = notesOf(value);
-          if (notes !== null) {
-            kept[key] = notes;
-          }
-        }
+  // Neither the file nor its copy read: an empty one.
+  const data = notesFile.load();
+  if (isObject(data)) {
+    for (const [key, value] of Object.entries(data)) {
+      const notes = notesOf(value);
+      if (notes !== null) {
+        kept[key] = notes;
       }
     }
-  } catch {
-    // A file that cannot be read is an empty one.
   }
   cache = kept;
   return kept;
@@ -120,15 +120,18 @@ function notify(): void {
   }
 }
 
+// Another account signed in, or none (TASK-566): its own notes, and what
+// came of the last sends was the other account's.
+onOwnerChange(() => {
+  cache = null;
+  lastSent.clear();
+  notify();
+});
+
 function write(kept: Kept): void {
   cache = kept;
-  try {
-    const file = new File(Paths.document, DAY_NOTES_FILE);
-    file.create({ overwrite: true });
-    file.write(JSON.stringify(kept));
-  } catch {
-    // The phone keeps them until the app closes.
-  }
+  // Refused, the phone keeps them until the app closes.
+  notesFile.save(kept);
   notify();
 }
 

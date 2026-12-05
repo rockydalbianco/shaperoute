@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
+import { personPhotoSource } from "../api/people";
 import { FeedPost } from "../feed/FeedPost";
 import { shownPost } from "../feed/feedPosts";
 import { fetchGroupOutings } from "../groupRuns/groupRunsApi";
@@ -554,6 +555,7 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
                     key={one.public_id}
                     person={one}
                     note={roleLabel(one.role)}
+                    source={personPhotoSource(apiUrl, token, one, apiKey)}
                     onOpen={openProfile}
                   />
                 ))}

@@ -1,4 +1,6 @@
 import match from "@shaperoute/shared-types/fixtures/match.json";
+import pitch from "@shaperoute/shared-types/fixtures/match-pitch.json";
+import type { MatchPitch } from "@shaperoute/shared-types";
 
 import {
   belongsToRun,
@@ -17,6 +19,7 @@ import {
   tap,
   undoLast,
   whistle,
+  withPitch,
   withSetup,
 } from "./matchState";
 
@@ -155,6 +158,16 @@ test("the request is the contract's example for the same match", () => {
   m = changeScore(changeScore(m, "them", 1), "them", 1);
   // The run began a minute before the sheet, its last fix at 70'.
   expect(matchRequest(m, T0, T0 + 70 * MIN)).toEqual(match);
+});
+
+test("its pitch goes with the request, and only when it has one (part B5b)", () => {
+  const m = played();
+  expect(matchRequest(m, T0, T0 + 70 * MIN)).not.toHaveProperty("pitch");
+  expect(matchRequest(withPitch(m, null), T0, T0 + 70 * MIN)).not.toHaveProperty(
+    "pitch",
+  );
+  const found = withPitch(m, pitch as MatchPitch);
+  expect(matchRequest(found, T0, T0 + 70 * MIN).pitch).toEqual(pitch);
 });
 
 test("halves are cut to the run and to an hour; a tap outside goes untimed", () => {

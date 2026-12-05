@@ -22,6 +22,9 @@ import {
 
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
+  // A write that fails after the file was emptied: the app closed by iOS
+  // in between, or the phone full (TASK-566).
+  const failingWrites = new Set<string>();
   class File {
     uri: string;
     constructor(directory: { uri: string }, name: string) {
@@ -34,6 +37,9 @@ jest.mock("expo-file-system", () => {
       files.set(this.uri, "");
     }
     write(text: string): void {
+      if (failingWrites.has(this.uri)) {
+        throw new Error("No space left on device");
+      }
       files.set(this.uri, text);
     }
     textSync(): string {
@@ -43,17 +49,27 @@ jest.mock("expo-file-system", () => {
       files.delete(this.uri);
     }
   }
-  return { File, Paths: { document: { uri: "file:///documents/" } } };
+  return {
+    File,
+    Paths: { document: { uri: "file:///documents/" } },
+    files,
+    failingWrites,
+  };
 });
+
+const disk = jest.requireMock<{
+  files: Map<string, string>;
+  failingWrites: Set<string>;
+}>("expo-file-system");
 
 // The rating and the après-ski of a day (TASK-549 part E), on the phone only.
 
 const file = () => new File(Paths.document, DAY_NOTES_FILE);
 
 beforeEach(() => {
-  if (file().exists) {
-    file().delete();
-  }
+  // The file and its copy (TASK-566).
+  disk.files.clear();
+  disk.failingWrites.clear();
   forgetNotes();
 });
 
@@ -237,4 +253,40 @@ test("a file's sharing: kept only with notes, or to forget them", () => {
     rating: 2,
     apres: null,
   });
+});
+
+// TASK-566: the file is written through a copy beside it.
+const NOTES_URI = `file:///documents/${DAY_NOTES_FILE}`;
+const NOTES_COPY_URI = `${NOTES_URI}.copy`;
+
+test("a save cut short after the file was emptied loses no day's notes", () => {
+  saveNotes("k1", { rating: 4, apres: true });
+  disk.failingWrites.add(NOTES_URI);
+  saveNotes("k2", { rating: 2, apres: false });
+  expect(disk.files.get(NOTES_URI)).toBe("");
+  // The next opening reads the copy.
+  forgetNotes();
+  expect(loadNotes("k1")).toEqual({ rating: 4, apres: true });
+  expect(loadNotes("k2")).toEqual({ rating: 2, apres: false });
+});
+
+test("a copy that could not be written leaves the notes of before", () => {
+  saveNotes("k1", { rating: 4, apres: true });
+  disk.failingWrites.add(NOTES_COPY_URI);
+  saveNotes("k1", { rating: 1, apres: true });
+  forgetNotes();
+  expect(loadNotes("k1")).toEqual({ rating: 4, apres: true });
+});
+
+test("a file kept before the copy existed is read as it is, a shared day too", () => {
+  disk.files.set(
+    NOTES_URI,
+    JSON.stringify({
+      k1: { rating: 5, apres: true, sharing: "sent" },
+      k2: { rating: 3, apres: null },
+    }),
+  );
+  expect(loadNotes("k1")).toEqual({ rating: 5, apres: true, sharing: "sent" });
+  expect(loadNotes("k2")).toEqual({ rating: 3, apres: null });
+  expect(disk.files.has(NOTES_COPY_URI)).toBe(false);
 });

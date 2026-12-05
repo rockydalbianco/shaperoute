@@ -1,4 +1,4 @@
-import { flightFixesOf } from "./flightArchive";
+import { type FlightFix, flightFixesOf } from "./flightArchive";
 import { analysisOf, MAX_SAMPLES, trackOfFixes } from "./flightAnalysis";
 import { flightOf, T0 } from "./syntheticFlight";
 
@@ -79,6 +79,18 @@ describe("analysisOf", () => {
     expect(flat.bestClimbMps).toBeNull();
     expect(flat.glides.every((g) => g.ld === null)).toBe(true);
     expect(flat.samples.every((s) => s.varioMps === null)).toBe(true);
+  });
+
+  it("finds the highest point of a long flight without a RangeError", () => {
+    // 200 000 fixes, a 5 Hz flight of 11 h: an IGC is imported whole, and a
+    // spread this long throws in Node and Hermes (TASK-570).
+    const long = Array.from({ length: 200_000 }, (_, i): FlightFix => ({
+      timeMs: T0 + i * 200,
+      point: [46 + i * 1e-6, 11],
+      altM: i % 7 === 0 ? null : 1000 + ((i * 37) % 2000),
+    }));
+    long[123_456] = { ...long[123_456], altM: 3456 };
+    expect(analysisOf(long)!.maxAltM).toBe(3456);
   });
 
   it("has no analysis of a single fix", () => {

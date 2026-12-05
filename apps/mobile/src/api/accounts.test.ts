@@ -51,7 +51,7 @@ test("signing up sends the contract's request and gets a session", async () => {
   expect(init.headers).toEqual({
     "Content-Type": "application/json",
     "X-MuW-Reads":
-      "swimming,hiking,mountain_biking,inline_skating,snowshoeing,wheelchair,walking,gravel_biking,skiing,xc_skiing,ski_touring,paragliding,alpinism,sailing,windsurfing,kitesurfing,surfing,football,futsal,basketball,golf,tennis,padel,gym,stretching,yoga,trackless,pool,photos,plans,routines,sleep",
+      "swimming,hiking,mountain_biking,inline_skating,snowshoeing,wheelchair,walking,gravel_biking,skiing,xc_skiing,ski_touring,paragliding,alpinism,sailing,windsurfing,kitesurfing,surfing,football,futsal,basketball,golf,tennis,padel,gym,stretching,yoga,trackless,pool,photos,plans,routines,sleep,photo_urls",
   });
   expect(JSON.parse(init.body as string)).toEqual(signUpRequest);
 });

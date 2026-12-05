@@ -7,6 +7,12 @@ import { CoursesPage } from "./CoursesPage";
 // «Courses» (TASK-531 part C, ADR-0426): the courses in progress, then all
 // of them, «Sun salutation» still «Soon».
 
+// The stretching pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
+
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));

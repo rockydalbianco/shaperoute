@@ -1022,16 +1022,36 @@ describe("the video page, playing the preview (TASK-408 C2c)", () => {
     // The picture of the second it stopped at, drawn once, then held.
     await pause(100);
     const held = p.context.fillRect.mock.calls.length;
+    // Held, the page rests (TASK-538): no more pictures nor seconds.
+    const toldHeld = times(p.posted).length;
     await pause(300);
-    const still = times(p.posted).slice(-2);
-    expect(still[0]).toBe(still[1]);
+    expect(times(p.posted)).toHaveLength(toldHeld);
+    const still = times(p.posted).slice(-1);
     expect(p.context.fillRect.mock.calls.length).toBe(held);
     p.resume();
     await pause(300);
     p.stop();
     expect(p.context.fillRect.mock.calls.length).toBeGreaterThan(held);
     const after = times(p.posted);
-    expect(after[after.length - 1]).toBeGreaterThan(still[1]);
+    expect(after.length).toBeGreaterThan(toldHeld);
+    expect(after[after.length - 1]).toBeGreaterThanOrEqual(still[0]);
+  });
+
+  it("draws a new scene once while held, and rests again (TASK-538)", async () => {
+    const p = started();
+    await until(p.posted, "ready");
+    p.play(SCENE);
+    await pause(100);
+    p.pause();
+    await pause(100);
+    const before = p.context.fillRect.mock.calls.length;
+    p.play(videoScene({ ...RUN, title: "Second scene" }, POST_RESULTS, [], "paper"));
+    await pause(50);
+    // The new scene's picture of the same second, drawn once.
+    const fills = p.context.fillRect.mock.calls.length;
+    expect(fills).toBeGreaterThan(before);
+    await pause(200);
+    expect(p.context.fillRect.mock.calls.length).toBe(fills);
   });
 
   it("takes a new scene in place of the old one at once", async () => {

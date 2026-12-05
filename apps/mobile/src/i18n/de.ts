@@ -2264,6 +2264,21 @@ export const DE: Table = {
   "Try it · {minutes} min": "Ausprobieren · {minutes} Min.",
   "Play@@timer": "Fortsetzen",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "My routines": "Meine Routinen",
+  "New routine": "Neue Routine",
+  "Edit routine": "Routine bearbeiten",
+  "My routine": "Meine Routine",
+  "Add exercises": "Übungen hinzufügen",
+  "each side": "pro Seite",
+  "Save routine": "Routine speichern",
+  "Delete routine": "Routine löschen",
+  "Up to 20 exercises.": "Bis zu 20 Übungen.",
+  "You already have 20 routines: delete one to add this.":
+    "Du hast schon 20 Routinen: Lösche eine, um diese hinzuzufügen.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Einige Übungen stammen aus einer neueren MuW-Version: Aktualisiere die App.",
+  // end of TASK-466 part E
   Morning: "Morgens",
   "After run": "Nach dem Laufen",
   "After gym": "Nach dem Fitnessstudio",
@@ -4623,6 +4638,7 @@ export const DE: Table = {
   "Day {day}": "Tag {day}",
   "Course done": "Kurs geschafft",
   "Start again": "Neu beginnen",
+  "Your course": "Dein Kurs",
   // end of TASK-531 part C
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
@@ -4648,6 +4664,15 @@ export const DE: Table = {
   "Record your match": "Spiel aufzeichnen",
   "Record your round": "Runde aufzeichnen",
   // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Pisten und Lifte",
+  "Skied@@pistes": "Schon gefahren",
+  "Not yet": "Noch nicht",
+  "Map of the resort's pistes and lifts": "Karte der Pisten und Lifte des Skigebiets",
+  "Season leaderboard": "Saisonrangliste",
+  "You and whom you follow, on published days.":
+    "Du und wem du folgst, an veröffentlichten Tagen.",
   // TASK-347 part E1: the magnet of «Draw on the map»
   Magnet: "Magnet",
   "Faithful@@magnet": "Treu",

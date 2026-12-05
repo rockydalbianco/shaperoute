@@ -216,3 +216,14 @@ non toccano `DECISIONS.md`.
   scritte, due PR separate, e dà ADR-0449 (scritto sul ramo docs). Il via al
   codice arriva dopo le due risposte dell'utente. Controlli locali: solo i
   test toccati con `--maxWorkers=2` e un `tsc`.
+- **2026-12-05**: parte A #2122 in `main` (`bfcde803`). Parte B presa dalla
+  sessione `local_70530049` (sostituisce la 569); via del Coordinatore al
+  «A in main». B = #2129 (`feat/TASK-572-b-send-round`, `ab80f9a4`):
+  `api/sendWaitingRound.ts` con la regola della TASK-252 (copiate
+  `restWaits`, `serverFailed`, massimo 2 di fila; `sessionEnded` da
+  `account/messages.ts`); i tre hook lo chiamano al posto del `for`. In
+  palestra lo spegnimento di «Show exercises» fa parte dell'invio di un
+  allenamento: se fallisce (`unreachable`/`bad_answer`) quell'allenamento
+  aspetta e il giro passa al successivo. Test: 7 dei nuovi test degli hook
+  falliscono sui vecchi hook. Resta: merge, OTA (Coordinatore), chiusura nel
+  lotto docs.

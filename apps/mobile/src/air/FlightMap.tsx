@@ -294,7 +294,9 @@ export function FlightMap({
         <View style={styles.buttons}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={prefs.threeD ? "2D" : "3D"}
+            accessibilityLabel={
+              prefs.threeD ? t("Show the map in 2D") : t("Show the map in 3D")
+            }
             onPress={() => setFlightMapPrefs({ ...prefs, threeD: !prefs.threeD })}
             style={button}
             testID="flight-map-kind"

@@ -553,7 +553,7 @@ test("in Italian the energy is said in Italian", async () => {
   await act(async () => saveLanguageChoice("it"));
   await showDiary({ list: [MORNING_RUN] });
   expect(
-    screen.getByText("Oggi l'energia a riposo è contata fino a adesso."),
+    screen.getByText("Oggi l'energia a riposo è contata finora."),
   ).toBeOnTheScreen();
   await fireEvent.press(screen.getByTestId("diary-used"));
   expect(screen.getByRole("header", { name: "Energia che consumi" })).toBeOnTheScreen();

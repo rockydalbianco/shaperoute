@@ -26,7 +26,7 @@ import { gymStyles } from "../gym/gymStyles";
 import { useGymPlans } from "../gym/plans";
 import type { Entry } from "../gym/setKinds";
 import { useExerciseHistory } from "../gym/useExerciseHistory";
-import { t } from "../i18n";
+import { t, tLater } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { clockLabel } from "../navigation/freeRun";
 import { useFollowsDoor } from "../social/followsDoor";
@@ -38,6 +38,16 @@ import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
+
+/**
+ * «How it works» here: the gym's own steps start from its grid, which this
+ * page has not; here the first step is «Find an exercise» or a plan
+ * (TASK-539 part A, U2). The other two steps are the gym's.
+ */
+const HOW_STEPS = [
+  tLater("Find an exercise or start from a plan"),
+  ...GUIDE_STEPS.slice(1),
+];
 
 /** The workouts of the month, the latest first. */
 export function workoutsOf(calendar: GymCalendar): GymCalendarWorkout[] {
@@ -305,7 +315,7 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
           {t("How it works")}
         </Text>
         <View style={[styles.card, styles.steps]} testID="training-how">
-          {GUIDE_STEPS.map((step, index) => (
+          {HOW_STEPS.map((step, index) => (
             <View key={step} style={styles.step}>
               <View style={styles.number}>
                 <Text style={styles.numberText} importantForAccessibility="no">

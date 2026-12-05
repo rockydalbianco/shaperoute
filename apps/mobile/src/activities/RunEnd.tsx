@@ -85,6 +85,13 @@ type Props = {
    */
   imported?: { sport: RunActivity | null; visibility?: Visibility };
   /**
+   * The sport the run came with, over the one of «Settings»: a workout of
+   * the Apple Watch says its own (TASK-533 part F), so a surf session from
+   * the wrist is saved as one with «Settings» on «Run». Absent for a run of
+   * the phone, recorded with the sport of «Settings».
+   */
+  sport?: RunActivity;
+  /**
    * The card folded at the end (TASK-478 part b): this form's «Save», for
    * the strip's, so that it does all that this one does, the choices of
    * the form with it. Null without an account: no «Save» then.
@@ -134,6 +141,7 @@ export function RunEnd({
   health: phoneHealth = healthPhone(),
   sleep: phoneSleep = sleepReader(),
   imported,
+  sport: cameWith,
   saveRef,
 }: Props) {
   const {
@@ -167,10 +175,11 @@ export function RunEnd({
   // saved (the user's choice, ADR-0304): nobody is public without having
   // chosen it. An activity added from a file is an old one: «Only me», but
   // from the Feed's «+» «Everyone» (TASK-476, the user's choice).
-  // The activity is the sport chosen in «Settings», or the one the file says.
+  // The activity is the sport chosen in «Settings», or the one the file or
+  // the watch says.
   const [choice, setChoice] = useState<DrawingChoice>(() => ({
     ...NOT_CHOSEN,
-    activity: imported?.sport ?? runActivityOf(sport),
+    activity: imported?.sport ?? cameWith ?? runActivityOf(sport),
     visibility:
       imported === undefined
         ? loadVisibility(owner)

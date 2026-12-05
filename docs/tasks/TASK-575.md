@@ -368,6 +368,11 @@ apps/mobile/src/gym/GymPlanWizard.tsx
   (gruppo 5 punto 2); la 576 tiene durate, ore, date, distanze, `clamp`,
   kcal e codice morto. Avvisata la sua sessione il 2026-12-05. Se un file
   di C2/C3 entra anche nella 576, chi arriva secondo fa merge di `main`.
+  La 576 (fetta C1a, via di fork 4) passa **prima** su `api/photoPosts.ts`,
+  `api/messages.ts` (C2) e `groupRuns/groupRunsApi.ts` (C4), solo per
+  togliere export morti: la fetta di C2/C4 che li tocca parte dopo che la
+  sua PR è in `main` (la 576 lo scrive). Tocca anche
+  `liveShare/liveViewDoor.tsx`, che non è nella lista della 575.
 - **TASK-571** (gruppo 1): `gear/GearEditor.tsx` (`boughtOn`, salvataggio).
   La 575 non lo tocca.
 - **TASK-572**: `gym/`, `pool/` (code d'invio). C4 per `gym/workoutStore.ts`
@@ -442,3 +447,5 @@ Nessuna: è tutto tecnico, senza effetti visibili.
   #2132 (f98ec9ba), D1 #2135 (bdabc13c, quattro test: `useListKcal` ha già
   il suo test, lasciato com'è), B2 #2139 (a4c2915b). C2, C3, C4, D2
   aspettano il via del Coordinatore.
+- 2026-12-05 — la 576 conferma: guard della 575; lei passa prima su
+  `api/photoPosts.ts`, `api/messages.ts`, `groupRuns/groupRunsApi.ts`.

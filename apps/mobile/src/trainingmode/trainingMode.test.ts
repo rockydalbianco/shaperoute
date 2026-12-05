@@ -170,7 +170,8 @@ describe("the «Outings» mode (TASK-526 part A)", () => {
     expect(modeOf("skimo", true)).toBe("outings");
     expect(modeOf("alpinism", true)).toBe("outings");
     expect(modeOf("stretch", true)).toBe("app");
-    expect(modeOf("paragliding", true)).toBe("app");
+    // Paragliding has its own mode (TASK-526 part C3); off, it stays in the app.
+    expect(modeOf("paragliding", true, true, false)).toBe("app");
     expect(modeOf("ski", true)).toBe("ski");
     expect(modeOf("gym", true)).toBe("training");
   });
@@ -323,11 +324,23 @@ describe("the paragliding mode (TASK-526 part C)", () => {
     flight: { choose: "Today flight", takeoffs: "Takeoffs" },
   };
 
-  it("off until part C3: paragliding stays in the app as always", () => {
-    expect(isFlightMode("paragliding")).toBe(false);
-    expect(modeOf("paragliding")).toBe("app");
-    expect(barPagesOf("paragliding")).toBe(APP_PAGES);
-    expect(shellPagesOf("paragliding", app, own)).toBe(app);
+  it("on since part C3: paragliding has its own bar", () => {
+    expect(isFlightMode("paragliding")).toBe(true);
+    expect(modeOf("paragliding")).toBe("flight");
+    expect(barPagesOf("paragliding")).toBe(FLIGHT_PAGES);
+    expect(shellPagesOf("paragliding", app, own)).toEqual([
+      "Feed",
+      "Today flight",
+      "Takeoffs",
+      "Explore",
+      "Profile",
+    ]);
+  });
+
+  it("off: paragliding stays in the app as always", () => {
+    expect(isFlightMode("paragliding", false)).toBe(false);
+    expect(modeOf("paragliding", true, true, false)).toBe("app");
+    expect(shellPagesOf("paragliding", app, own, true, true, false)).toBe(app);
   });
 
   it("on, takes paragliding only", () => {

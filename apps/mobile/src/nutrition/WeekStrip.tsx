@@ -94,7 +94,7 @@ export function WeekStrip({ day, today, now, onDay }: Props) {
             >
               <View style={styles.pair}>
                 <Column share={heights[index].eaten} colour={color.food} />
-                <Column share={heights[index].used} colour={color.energy} />
+                <Column share={heights[index].used} colour={color.energy} hollow />
               </View>
               <Text style={[styles.name, later && styles.later]}>
                 {weekdayName(weekdayOf(each.day))}
@@ -103,12 +103,34 @@ export function WeekStrip({ day, today, now, onDay }: Props) {
           );
         })}
       </View>
+      {/* Not the colour alone (TASK-540, O26, the user's choice): what was
+          eaten is a full column, what was used an empty one with its rim,
+          and two words say which is which. */}
+      <View style={styles.legend} testID="diary-week-legend">
+        <View style={styles.key}>
+          <View style={[styles.swatch, { backgroundColor: color.food }]} />
+          <Text style={styles.name}>{t("Eaten")}</Text>
+        </View>
+        <View style={styles.key}>
+          <View style={[styles.swatch, styles.hollow, { borderColor: color.energy }]} />
+          <Text style={styles.name}>{t("Used (est.)")}</Text>
+        </View>
+      </View>
     </View>
   );
 }
 
 /** A column that grows from its foot to `share` of the tallest. */
-function Column({ share, colour }: { share: number; colour: string }) {
+function Column({
+  share,
+  colour,
+  hollow = false,
+}: {
+  share: number;
+  colour: string;
+  /** Only its rim: what was used, beside the full column of what was eaten. */
+  hollow?: boolean;
+}) {
   const still = useReduceMotion();
   const [at] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -122,7 +144,12 @@ function Column({ share, colour }: { share: number; colour: string }) {
   }, [at, share, still]);
   return (
     <Animated.View
-      style={[styles.column, { backgroundColor: colour, transform: [{ scaleY: at }] }]}
+      style={[
+        styles.column,
+        hollow ? [styles.hollow, { borderColor: colour }] : { backgroundColor: colour },
+        { transform: [{ scaleY: at }] },
+      ]}
+      testID={hollow ? "diary-week-used" : "diary-week-eaten"}
     />
   );
 }
@@ -174,6 +201,25 @@ const styles = StyleSheet.create({
   name: {
     ...font.small,
     color: color.textMuted,
+  },
+  hollow: {
+    borderWidth: 1.5,
+    backgroundColor: "transparent",
+  },
+  legend: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: space.lg,
+  },
+  key: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
+  swatch: {
+    width: WIDE,
+    height: WIDE * 2,
+    borderRadius: WIDE / 2,
   },
   later: {
     opacity: 0.4,

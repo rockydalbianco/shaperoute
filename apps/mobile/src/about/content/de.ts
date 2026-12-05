@@ -11,7 +11,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 const UPDATED = "4. Dezember 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). */
-const PRIVACY_UPDATED = "4. Dezember 2026";
+const PRIVACY_UPDATED = "5. Dezember 2026";
 
 const help: AboutDocument = {
   title: "So funktioniert MuW",
@@ -379,6 +379,7 @@ const privacy: AboutDocument = {
         "Ein Gleitschirmflug, den du speicherst, zählt ohne deinen Namen in der Chronik des Startplatzes, von dem du gestartet bist, auf der Karte der Startplätze: wie viele Flüge und wie viele verschiedene Piloten, Monat für Monat und heute. Unser Server ermittelt das aus dem Startpunkt des gespeicherten Flugs, auch wenn der Flug privat ist, und zeigt diese Zahlen nur, wenn es mindestens drei verschiedene Piloten sind. Dein Name und dein Flug erscheinen in den Rekorden des Startplatzes (der längste Flug, der höchste, der weiteste) nur, wenn der Beitrag des Flugs für alle sichtbar ist. Während du einen Flug live teilst, zeigt der Startplatz, dass jemand in der Luft ist, ohne deinen Namen; dein Link erscheint dort nur, wenn du schon mit allen im Feed teilst. Die Start- und Landeplätze stammen von OpenStreetMap.",
         "Wenn du einen Gleitschirmflug im Feed teilst, enthält der Beitrag auch Zahlen, die auf deinem Telefon berechnet werden: die XC-Wertung, die maximale Höhe, das beste Steigen sowie Steigen und Sinken entlang des Flugs, die seine Linie einfärben. Wer den Beitrag sehen kann, sieht sie, so wie seine Distanz und Zeit.",
         "Bei einem Skitag sendet die App unserem Server deine Position, auf etwa 1 km gerundet, um das nächste Skigebiet zu finden; das Wetter fragt der Server bei MET Norway mit der Position des Skigebiets ab, nie mit deiner. Skigebiet, Schnee und Ausrüstung, die du hinzufügst, stehen auf dem Beitrag, für alle, die ihn sehen können, und der Schnee zählt außerdem, ohne deinen Namen, zum Schnee des Tages im Skigebiet.",
+        "Bewertung und Après-Ski, die du einem Skitag gibst, bleiben auf diesem Telefon. Schalte an diesem Tag «Bewertung und Après-Ski teilen» ein, und sie gehen an unseren Server, um in der Rangliste der Abende zu zählen: Du siehst dich und die Personen, denen du folgst, nur an den Tagen, deren Beitrag du sehen kannst. Wer dir folgt und den Beitrag dieses Tages sehen kann, sieht mit deinem Benutzernamen deine Après-Ski-Abende und deine durchschnittliche Bewertung, als Summen, nie Tag für Tag. Schalte es aus, lösche den Tag oder dein Konto, und der Server vergisst sie.",
         "Wenn du eine Aktivität im Freien innerhalb von 3 Stunden nach ihrem Ende speicherst, schickt unser Server MET Norway ihren Startpunkt, auf etwa 1 km gerundet, um das Wetter dieser Stunde abzufragen; MET Norway erhält deinen Namen nicht. Das Wetter (Temperatur, Himmel und Wind) steht auf dem Beitrag, für alle, die ihn sehen können.",
       ],
     },

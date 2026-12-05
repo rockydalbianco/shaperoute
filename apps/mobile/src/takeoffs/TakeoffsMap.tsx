@@ -113,14 +113,28 @@ export function TakeoffsMap({ visible, onClose, fetchFn }: Props) {
   );
 }
 
-function TakeoffsPage({
+/** The room the map leaves at its top and bottom, in points. */
+export type MapRoom = { top: number; bottom: number };
+
+/**
+ * The map's page: in the Modal of the «Takeoffs» row, with its ✕ and the
+ * phone's safe area; as the «Takeoffs» tab of the paragliding mode
+ * (TASK-526 part C, ADR-0421), without `onClose` and so without ✕, in the
+ * `room` the tab bar leaves.
+ */
+export function TakeoffsPage({
   onClose,
   fetchFn,
+  room,
 }: {
-  onClose: () => void;
+  /** The ✕, and what the site's card closes with it; absent in a tab. */
+  onClose?: () => void;
   fetchFn?: typeof fetch;
+  /** Absent: the safe area. */
+  room?: MapRoom;
 }) {
   const insets = useSafeAreaInsets();
+  const { top, bottom } = room ?? insets;
   const { height } = useWindowDimensions();
   const language = useLanguage();
   const { apiUrl } = useFollowsDoor();
@@ -222,10 +236,12 @@ function TakeoffsPage({
         }}
       />
       <View
-        style={[styles.top, { paddingTop: insets.top + space.sm }]}
+        style={[styles.top, { paddingTop: top + space.sm }]}
         pointerEvents="box-none"
       >
-        <CloseButton onPress={onClose} testID="takeoffs-close" />
+        {onClose !== undefined && (
+          <CloseButton onPress={onClose} testID="takeoffs-close" />
+        )}
         <Text style={styles.title} accessibilityRole="header">
           {t("Takeoffs")}
         </Text>
@@ -239,7 +255,7 @@ function TakeoffsPage({
         <View
           style={[
             styles.bottom,
-            { paddingBottom: insets.bottom, maxHeight: height * SHEET_SHARE },
+            { paddingBottom: bottom, maxHeight: height * SHEET_SHARE },
           ]}
           testID="takeoffs-card"
         >
@@ -248,7 +264,7 @@ function TakeoffsPage({
             baseUrl={apiUrl}
             onClose={() => {
               setChosen(null);
-              onClose();
+              onClose?.();
             }}
             onDismiss={() => setChosen(null)}
             fetchFn={fetchFn}
@@ -256,7 +272,7 @@ function TakeoffsPage({
         </View>
       ) : (
         <Pressable
-          style={[styles.missing, { marginBottom: insets.bottom + space.xl }]}
+          style={[styles.missing, { marginBottom: bottom + space.xl }]}
           onPress={() => void Linking.openURL(OSM_EDIT_URL)}
           accessibilityRole="link"
           testID="takeoffs-missing"

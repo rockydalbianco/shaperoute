@@ -806,6 +806,7 @@ export const ES: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Ruta {label}, {distance}, {likeness} parecida a la forma",
+  "Similarity {percent}%": "Similitud {percent}%",
   "The outline traced from the picture": "El contorno trazado de la foto",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -2236,7 +2237,7 @@ export const ES: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Esto no es un consejo médico. Si te duele la espalda, ve al médico.",
   "{count} sessions · {minutes} min": "{count} sesiones · {minutes} min",
-  "1 session · {minutes} min": "1 sesión · {minutes} min",
+  "{count} session · {minutes} min": "{count} sesión · {minutes} min",
   "After your activity today": "Después de tu actividad de hoy",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)
@@ -2255,6 +2256,21 @@ export const ES: Table = {
   "Try it · {minutes} min": "Pruébalo · {minutes} min",
   "Play@@timer": "Reanudar",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "My routines": "Mis rutinas",
+  "New routine": "Nueva rutina",
+  "Edit routine": "Editar rutina",
+  "My routine": "Mi rutina",
+  "Add exercises": "Añadir ejercicios",
+  "each side": "por lado",
+  "Save routine": "Guardar rutina",
+  "Delete routine": "Eliminar rutina",
+  "Up to 20 exercises.": "Hasta 20 ejercicios.",
+  "You already have 20 routines: delete one to add this.":
+    "Ya tienes 20 rutinas: elimina una para añadir esta.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Algunos ejercicios son de un MuW más reciente: actualiza la app.",
+  // end of TASK-466 part E
   Morning: "Mañana",
   "After run": "Después de correr",
   "After gym": "Después del gimnasio",
@@ -4445,6 +4461,22 @@ export const ES: Table = {
   "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
     "MuW registra tu salida y muestra el viento previsto: no te dice si salir. Ve con tu equipo, tu experiencia y tu criterio, y revisa las condiciones antes de salir.",
 
+  // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
+  "Most waves": "Más olas",
+  // src/water/WaterToday.tsx, WaterCharts.tsx, WaterLastOuting.tsx, WaterTodayEditor.tsx (TASK-533 part C3, proposed to the user on 2026-12-05)
+  Customize: "Personalizar",
+  "Hours in the water": "Horas en el agua",
+  "Waves caught": "Olas cogidas",
+  "Hours in the water by month": "Horas en el agua por mes",
+  "Waves per outing": "Olas por salida",
+  "Top speed per outing": "Vel. máx. por salida",
+  "Last {count}": "Últimas {count}",
+  "Choose another number": "Elegir otro número",
+  "Long press to choose another number": "Mantén pulsado para elegir otro número",
+  "Long press a tile of «Last outing» to choose its number.":
+    "Mantén pulsada una casilla de «Última salida» para elegir su número.",
+  "Restore defaults": "Restablecer",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Tu salida",
   "White: your track.": "Blanco: tu recorrido.",
@@ -4628,4 +4660,16 @@ export const ES: Table = {
   "Record your match": "Registra tu partido",
   "Record your round": "Registra tu recorrido",
   // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Pistas y remontes",
+  "Skied@@pistes": "Ya esquiadas",
+  "Not yet": "Todavía no",
+  "Map of the resort's pistes and lifts": "Mapa de pistas y remontes de la estación",
+  "Season leaderboard": "Clasificación de la temporada",
+  "You and whom you follow, on published days.":
+    "Tú y quienes sigues, en los días publicados.",
+
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Último vuelo",
 };

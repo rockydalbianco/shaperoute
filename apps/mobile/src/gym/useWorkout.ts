@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import { onOwnerChange } from "../account/currentOwner";
 import { gymKey } from "./gymKey";
@@ -23,15 +23,44 @@ import { loadWorkout, saveWorkout } from "./workoutStore";
 let held: Workout | null | undefined;
 const listeners = new Set<() => void>();
 
+/**
+ * The time the workout's moving pieces show (the clock, the rest, «Still
+ * training?», TASK-535 part D): moved by the workout's own tick, once a
+ * second, with no timer of their own; set again at every change of the
+ * workout, so a piece drawn then reads the time of that change.
+ */
+let clockMs = Date.now();
+const clockListeners = new Set<() => void>();
+
+function moveClock(at: number): void {
+  clockMs = at;
+  for (const listener of [...clockListeners]) {
+    listener();
+  }
+}
+
+/** For `useNow`: called again each second while a workout lasts. */
+export function subscribeClock(listener: () => void): () => void {
+  clockListeners.add(listener);
+  return () => clockListeners.delete(listener);
+}
+
+/** For `useNow`: the time as the workout's tick last moved it. */
+export function clockNow(): number {
+  return clockMs;
+}
+
 function now(): Workout | null {
   if (held === undefined) {
     held = loadWorkout();
+    clockMs = Date.now();
   }
   return held;
 }
 
 function put(next: Workout | null): void {
   held = next;
+  clockMs = Date.now();
   saveWorkout(next);
   for (const listener of [...listeners]) {
     listener();
@@ -91,19 +120,21 @@ export function endGymWorkout(): void {
 export function forgetHeldWorkout(): void {
   held = undefined;
   listeners.clear();
+  clockListeners.clear();
 }
 
 /** How often the screen ticks while a workout lasts. */
 export const TICK_MS = 1000;
 
 /**
- * The workout and the time, ticking each second while it lasts: a rest
- * that ran out is counted, and a workout nobody answered «Still training?»
- * for ends at its last set.
+ * The workout, looked at each second while it lasts: a rest that ran out
+ * is counted, and a workout nobody answered «Still training?» for ends at
+ * its last set. Only a change of the workout draws its screen again: the
+ * time that moves is read by the pieces that show it (`useNow`, TASK-535
+ * part D).
  */
-export function useWorkout(): { workout: Workout | null; nowMs: number } {
+export function useWorkout(): { workout: Workout | null } {
   const workout = useSyncExternalStore(subscribe, now, now);
-  const [nowMs, setNowMs] = useState(() => Date.now());
   const going = workout !== null && workout.endedMs === null;
   useEffect(() => {
     if (!going) {
@@ -111,7 +142,7 @@ export function useWorkout(): { workout: Workout | null; nowMs: number } {
     }
     const tick = () => {
       const at = Date.now();
-      setNowMs(at);
+      moveClock(at);
       changeWorkout((current) => {
         if (current.endedMs !== null) {
           return null;
@@ -129,5 +160,5 @@ export function useWorkout(): { workout: Workout | null; nowMs: number } {
     const timer = setInterval(tick, TICK_MS);
     return () => clearInterval(timer);
   }, [going]);
-  return { workout, nowMs };
+  return { workout };
 }

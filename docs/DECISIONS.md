@@ -677,8 +677,55 @@ lasciando le righe d'indice.
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
 - ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
+- ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD (`weather/nwp/v1/m/icon-d2/p/…`, GRIB2 senza bz2), dato solo sulle celle icosaedriche del modello: il lavoro `winds` legge CLAT e CLON una volta per run e dà a ogni punto del reticolo delle Alpi a 0,02° la cella più vicina (solo numpy, nessuna dipendenza nuova); `WindGrid`, i file tenuti e `GET /winds` restano uguali · 2026-12-05 · Attiva
 
 ## Voci nuove
+
+## ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD, sulle celle del modello
+
+**Stato**: Attiva · 2026-12-05 · TASK-533 parte D1a (#2062), deciso
+dall'agente su delega dell'utente; via del Coordinatore (fork 4) lo stesso
+giorno, come riparazione.
+
+**Contesto**: il lavoro `winds` (TASK-479 H) scaricava ICON-D2 da
+`opendata.dwd.de/weather/nwp/icon-d2/grib/`, un file bz2 per variabile,
+livello e ora sul reticolo lat-lon regolare. Dal 2026-12-03 quel percorso
+dà 404: sotto `weather/nwp/` resta solo `v1/`, e lì ICON-D2 c'è solo sulle
+celle icosaedriche del modello (`gridType = unstructured_grid`, 542 040
+celle, ~1,7 km), GRIB2 con compressione CCSDS, i centri delle celle nei
+campi `CLAT` e `CLON` di ogni run. Sul server il lavoro falliva dalla corsa
+delle 12:15 del 2026-12-03 e `GET /winds` dava ECMWF a 0,25° anche sulle
+Alpi.
+
+**Decisione**:
+
+1. **Gli indirizzi nuovi**: `…/v1/m/icon-d2/p/{U,V}/lvt1/100/lv1/{Pa}/r/
+   {YYYY-MM-DDTHH:MM}/s/PT{HHH}H00M.grib2` per i livelli di pressione
+   (tipo 100, il livello in pascal) e `…/p/{CLAT,CLON}/r/{run}/s/
+   PT000H00M.grib2` per le celle. I «:» vanno bene scritti così.
+2. **Dalle celle al reticolo di prima**: ogni punto del reticolo delle Alpi
+   a 0,02° (43,5–48,5 N, 4,5–17,5 E, come i file regolari di prima) prende
+   il valore della cella più vicina. Solo numpy: le celle in scatole da
+   0,1°, la più vicina cercata nelle nove scatole intorno; più lontano di
+   una scatola (est-ovest, alla latitudine più larga) un punto è fuori dal
+   modello e resta vuoto. Distanze in metri su piano locale.
+3. **Celle dello stesso run**: CLAT e CLON si leggono una volta per run; un
+   campo con un altro `uuidOfHGrid` è rifiutato e il run di ICON-D2 non si
+   tiene (resta quello di prima, o ECMWF).
+4. **Niente cambia fuori dal lavoro**: `WindGrid`, i file `.npz`,
+   `GET /winds`, il cron e l'app restano uguali.
+
+**Scartate**: scipy (`cKDTree`), una dipendenza nuova per una ricerca che
+numpy fa in pochi secondi; l'interpolazione fra tre celle, inutile a
+0,02° con celle a ~1,7 km; un servizio terzo che rigriglia (ADR-0388: solo
+DWD ed ECMWF dal nostro server).
+
+**Conseguenze**: DWD lascia vuote a tutti i livelli le celle della cornice
+del dominio (16 968, una fascia di ~10 km): dentro il riquadro delle Alpi la
+striscia 43,5–43,6 N e il bordo est, il 2 % dei punti. Lì
+`WindStore.best()` salta ICON-D2 (nessun vento a 500 hPa nel punto) e dà
+ECMWF. Ogni run scarica ~270 MB invece di ~380 MB. Lo step sul server (deploy e un giro a mano) è del Coordinatore
+col sì dell'utente.
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 

@@ -524,6 +524,61 @@ onde. Visti di passaggio, fuori da C: un'uscita d'acqua aperta dice «Corsa»;
 da un record il «Back» passa prima dal Profilo. Poi D (vento a 10 m), E
 («Spots», terza pagina di `WATER_PAGES`), B2b dopo #1798.
 
+## Parte D — dove siamo (2026-12-05)
+
+Sessione «task-533-d-wind». Misure dei punti 1, 2 e 4 di «Da verificare» e
+lista dei file al Coordinatore (fork 4) il 2026-12-05; via su D1a lo
+stesso giorno. Le scelte tecniche sono in `DECISIONS.md`, «ADR-0388,
+precisazione» (l'albero DWD) e «ADR-0428, precisazione D» (il vento a 10 m,
+con D1b).
+
+**Trovato misurando**: DWD ha spostato il suo open data. Sotto
+`opendata.dwd.de/weather/nwp/` resta solo `v1/`; il vecchio
+`icon-d2/grib/…regular-lat-lon…grib2.bz2` dà 404, e nel nuovo albero
+(`v1/m/icon-d2/p/{VAR}/r/{run}/s/PT{HHH}H00M.grib2`) ICON-D2 c'è solo sulle
+celle icosaedriche del modello (542 040, ~1,7 km), con i centri in `CLAT` e
+`CLON`. Sul server `winds.job icon-d2` falliva dalla corsa del 2026-12-03
+12:15 (8 volte, letto dal Coordinatore in `/var/log/muw-winds.log`):
+`GET /winds` rispondeva solo grazie a ECMWF, a ~25 km sulle Alpi invece
+che a ~2 km.
+
+**Punto 1 — il vento a 10 m nei file**: ECMWF dà `10u`, `10v`, `10fg` negli
+stessi file di ogni passo (+2,1 MB a passo, +87 MB a run; 10fg = raffica
+massima nelle 3 h prima). ICON-D2 li ha in file a parte (`U_10M`, `V_10M`,
+`VMAX_10M`, raffica massima nell'ora prima): 147 file, ~116 MB a run in
+più.
+
+**Punto 2 — dove arriva**: il dominio di ICON-D2 finisce a 43,0–58,2 N,
+−4,2–20,5 E (Garda 0,5 km dalla cella più vicina, alto Adriatico, Liguria,
+Mare del Nord, Baltico); allargare il ritaglio non serve. Sardegna, Sud
+Italia, Francia del Sud, Spagna e Grecia cadrebbero su ECMWF a ~25 km;
+ICON-EU (DWD, ~5 km) ha una cella entro 2,5–4 km da Cagliari, Taranto,
+Tarifa e Leucate, ~155 MB e 1–2 min a run per il solo 10 m fino a 48 h.
+Aggiungerlo è una domanda all'utente, fatta il 2026-12-05.
+
+**Punto 4 — la privacy**: la frase di #1636 nomina solo «il vento in quota
+per il volo»: per il vento sull'acqua serve una frase nuova, dall'utente,
+online prima dell'accensione (parte D0, al turno «privacy: libera»).
+
+**D1a — ICON-D2 dal nuovo albero, PR #2062**
+(`fix/TASK-533-d1a-dwd-icosahedral`): `winds/sources.py` (indirizzi v1,
+GRIB2 senza bz2, `cells_of`, CLAT/CLON una volta per run, un campo su altre
+celle rifiutato) e `winds/icosahedral.py` (nuovo: ogni punto del reticolo
+delle Alpi a 0,02° prende la cella più vicina; solo numpy, celle in
+scatole da 0,1°, NaN oltre una scatola). `WindGrid`, i file tenuti e
+`GET /winds` non cambiano; l'app non si tocca. `winds/store.py`
+(aggiunto col sì del Coordinatore): `best()` salta una griglia senza vento
+a 500 hPa nel punto più vicino. Test senza rete
+(`test_winds.py`, `test_winds_icosahedral.py` nuovo). Prova vera dal Mac sul
+run delle 06Z del 2026-12-05: reticolo 251 × 651, 2 ore in 13 s. Il 2 % dei punti
+cade nella cornice del dominio, che DWD lascia vuota a tutti i livelli (la
+striscia 43,5–43,6 N e il bordo est): lì `WindStore.best()` passa a ECMWF. **Resta**: lo step sul server
+(deploy e un giro a mano di `winds.job icon-d2`) dal Coordinatore col sì
+dell'utente; il pezzo dello step è nelle note della sessione.
+
+**Poi**: D1b (10 m e raffiche, `GET /winds/surface`), lo step sul server,
+D0 (privacy), D2 (la scheda «Wind»).
+
 ## File toccati
 
 Parte 0 (questa PR): `docs/tasks/TASK-533.md`, `docs/STATUS.md` (la voce
@@ -582,9 +637,21 @@ apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
 `water/WaterLastOuting.tsx`, `water/WaterTodayEditor.tsx` (nuovi),
 `water/WaterToday.tsx`, `water/waterOutings.ts`, i18n e i test.
 
-**D**: `services/api/shaperoute_api/winds/grid.py`, `sources.py`,
-`job.py`, `api.py` e i loro test; `apps/mobile/src/water/surfaceWind.ts`,
-`water/SurfaceWindCard.tsx` (nuovi), i18n. Il cron sul server non cambia.
+**D** (lista vera, approvata dal Coordinatore il 2026-12-05):
+
+```
+D1a  services/api/shaperoute_api/winds/sources.py, winds/icosahedral.py (nuovo)
+     services/api/tests/test_winds.py, tests/test_winds_icosahedral.py (nuovo)
+D1b  services/api/shaperoute_api/winds/grid.py, sources.py, store.py, job.py, api.py
+     services/api/tests/test_winds_surface.py (nuovo)
+D0   apps/mobile/src/about/content/{en,it,de,fr,es}.ts, about/documents.test.ts,
+     site/privacy/**/index.html (al turno «privacy: libera»)
+D2   apps/mobile/src/api/surfaceWinds.ts, water/surfaceWind.ts,
+     water/SurfaceWindCard.tsx (nuovi, coi test); water/waterTodayLayout.ts,
+     WaterToday.tsx, WaterTodayEditor.tsx, waterTodayLayout.test.ts; i18n
+```
+
+Il cron sul server non cambia (una riga in più solo se entra ICON-EU).
 
 **E**: `services/api/shaperoute_api/water_spots.py`,
 `water_spots_extract.py` (nuovi), `migrations/00NN_water_spots.sql`,

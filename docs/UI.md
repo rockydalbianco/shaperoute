@@ -5881,9 +5881,9 @@ TASK-305.md, «Testi di R6».
 
 ### La mappa dei decolli (TASK-493 parte C, ADR-0400)
 
-Spenta finché `TAKEOFFS_ON` è `false` (`src/takeoffs/takeoffsOn.ts`): si
-accende quando i siti sono estratti sul server e lo storico (parte B) è
-acceso.
+Accesa dal 2026-11-27; l'interruttore `TAKEOFFS_ON` è stato tolto da
+TASK-576 (D1, scelta dell'utente del 2026-12-05 «Tutti subito»): il
+bottone c'è sempre.
 
 - **Dove si apre:** il bottone «Takeoffs» sotto «Ready to fly», nella
   pagina del volo (`TakeoffsButton.tsx`, una riga in `air/FlightPage.tsx`).

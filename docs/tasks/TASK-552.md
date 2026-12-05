@@ -556,8 +556,45 @@ toccarne due angoli sulla mappa: il campo che ne esce (i suoi quattro
 angoli), come quello trovato su OpenStreetMap, resta salvato con la
 partita nel tuo account e se ne va quando cancelli la partita.»
 
-La mappa di calore nella pagina dell'attività di una partita (dal campo
-salvato) è una parte a sé dopo la B5c, con la sua lista.
+### La partita nella pagina dell'attività (B5d, B5e)
+
+Scelta dell'utente (2026-12-05, «Sì, tasto Partita»): sulla scheda di
+un'attività di calcio o calcetto un tasto «Match», come «Flight analysis»
+per il parapendio, apre una pagina con il risultato, i quattro contatori
+coi minuti e «Where you played» con la mappa di calore. La scheda resta
+corta.
+
+Deciso dall'agente su delega dell'utente: la traccia salvata sul server
+non ha gli orari dei punti, e la mappa di calore pesa ogni punto col
+tempo e conta solo i due tempi. Per questo la griglia (12 × 8 zone,
+secondi in ogni zona) si calcola a fine partita, quando il campo viene
+fissato, e si salva con la partita. La pagina la ridisegna uguale su
+qualsiasi telefono.
+
+**B5d — server e contratto** (una migrazione, numero dal Coordinatore):
+
+- [ ] `run_matches.heat`: 96 interi (secondi per zona, nell'ordine di
+      `heatOf`: righe dall'alto come disegnato, colonne lungo il lato
+      lungo); può essere null; mai senza `pitch`.
+- [ ] `PUT /me/matches/{key}` la accetta; 422 se manca il campo, se le
+      zone non sono 96 o se un valore è negativo o oltre i due tempi.
+      `GET` la rende.
+- [ ] Contratto: `heat` e le costanti delle zone in `match.ts`, una
+      fixture nuova, letta uguale dai test dell'API. `docs/API.md` e
+      `docs/DATABASE.md` sul ramo dei documenti.
+
+**B5e — l'app**:
+
+- [ ] Quando il campo viene fissato (da OSM o coi due tocchi) la partita
+      in corso tiene anche la griglia, e «Save» la manda insieme al campo.
+- [ ] Sulla scheda di un'attività di calcio o calcetto, con account, il
+      tasto «Match» chiede la partita (`GET /me/matches/{key}`) e apre la
+      pagina: risultato e esito, gol, assist, gialli e rossi coi minuti,
+      «Where you played» col campo e la griglia salvata. Senza griglia
+      niente mappa; senza partita (404) nessun tasto.
+- [ ] Test deterministici della pagina, del tasto e della griglia
+      salvata. Testo «Match» dell'allegato A; tedesco, spagnolo e
+      francese col sì dell'utente.
 
 ## Criteri di accettazione
 

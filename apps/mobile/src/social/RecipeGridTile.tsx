@@ -1,10 +1,10 @@
 import type { DrawingPhoto, RecipePosted } from "@shaperoute/shared-types";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Image, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { color, font, fontWeight, radius, space } from "../theme/tokens";
-import { useFollowsDoor } from "./followsDoor";
-import { ThumbPhoto } from "./ThumbPhoto";
+import { useDrawingsDoor } from "./drawingsDoor";
 
 export const RECIPE_GRID_TILE_TEST_ID = "recipe-grid-tile";
 
@@ -27,11 +27,24 @@ const PAD = space.sm;
  * «Recipe» and the recipe's name, on the tile's own colour so that they
  * read on any photo. The dark in place of a cover that cannot be read. A
  * screen reader hears the cell's words, not the tile's.
+ *
+ * The cover is read through the drawings' door, as the grid's page is: a
+ * member's profile has it too, while the follows' door is «Profile»'s
+ * only. If the thumbnail cannot be read, the photo itself is asked for
+ * once (as ThumbPhoto does).
  */
 export function RecipeGridTile({ recipe, cover, size }: Props) {
-  const { apiUrl, account } = useFollowsDoor();
-  const token =
-    account.state.status === "signedIn" ? account.state.session.token : null;
+  const { photoSource, thumbSource } = useDrawingsDoor();
+  // The photo the thumbnail failed for: a new photo tries its thumbnail.
+  const [failed, setFailed] = useState<string | null>(null);
+  const url = cover?.url;
+  const whole = url !== undefined && failed === url;
+  const source =
+    cover === undefined
+      ? null
+      : whole
+        ? photoSource(cover)
+        : (thumbSource?.(cover) ?? photoSource(cover));
   return (
     <View
       style={[styles.tile, { width: size, height: size }]}
@@ -39,13 +52,14 @@ export function RecipeGridTile({ recipe, cover, size }: Props) {
       importantForAccessibility="no-hide-descendants"
       testID={RECIPE_GRID_TILE_TEST_ID}
     >
-      {cover !== undefined && apiUrl !== null && token !== null && (
-        <ThumbPhoto
-          apiUrl={apiUrl}
-          token={token}
-          photo={cover}
+      {source !== null && (
+        <Image
+          source={source}
           style={StyleSheet.absoluteFill}
+          resizeMode="cover"
           accessible={false}
+          accessibilityIgnoresInvertColors
+          onError={whole || url === undefined ? undefined : () => setFailed(url)}
           testID="recipe-grid-cover"
         />
       )}

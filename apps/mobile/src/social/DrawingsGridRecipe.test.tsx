@@ -11,17 +11,19 @@ import type {
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import type { AccountOutcome } from "../api/accounts";
+import { drawingPhotoSource, drawingThumbSource } from "../api/drawings";
 import { forgetFeedMaps } from "../feed/FeedMaps";
 import { DrawingsContext, type DrawingsDoor } from "./drawingsDoor";
 import { DrawingsGrid } from "./DrawingsGrid";
-import { FollowsContext, type FollowsDoor } from "./followsDoor";
 import { RECIPE_GRID_TILE_TEST_ID } from "./RecipeGridTile";
 
 // A member's recipe posted in the grid of a profile (TASK-564 part C2,
 // ADR-0442, the user's «Sì, approvo» of 2026-12-05): a cell of its own,
 // its cover with «Recipe» and its name, opened by a tap as every drawing
 // is; one that cannot be read, or met while the users' recipes are off,
-// is left out, never shown as an empty line.
+// is left out, never shown as an empty line. The grid stands as on a
+// member's profile: the drawings' door only, no follows' door around it
+// (screens/ProfileLayer.tsx), and the cover is read all the same.
 
 // The switch, turned by each test.
 const mockSwitch = { on: true };
@@ -73,7 +75,8 @@ function door(drawn: Drawing[]) {
     removePhotoOf: () => {},
     orderOf: () => null,
     keepOrderOf: () => false,
-    photoSource: () => null,
+    photoSource: (photo) => drawingPhotoSource("http://api", SESSION.token, photo),
+    thumbSource: (photo) => drawingThumbSource("http://api", SESSION.token, photo),
     pageOf: jest.fn(async () => answer),
     opening: null,
     openProblem: null,
@@ -87,22 +90,9 @@ function door(drawn: Drawing[]) {
 
 async function show(value: DrawingsDoor) {
   await render(
-    <FollowsContext.Provider
-      value={
-        {
-          apiUrl: "http://api",
-          account: {
-            state: { status: "signedIn", session: SESSION },
-            sessionEnded: jest.fn(),
-          },
-          openProfile: jest.fn(),
-        } as unknown as FollowsDoor
-      }
-    >
-      <DrawingsContext.Provider value={value}>
-        <DrawingsGrid publicId={ID} own={false} />
-      </DrawingsContext.Provider>
-    </FollowsContext.Provider>,
+    <DrawingsContext.Provider value={value}>
+      <DrawingsGrid publicId={ID} own={false} />
+    </DrawingsContext.Provider>,
   );
   return screen.findAllByTestId("drawing-cell");
 }
@@ -130,6 +120,22 @@ test("the cell of a recipe shows its cover, «Recipe» and its name; a tap opens
   expect(cells[0]).toHaveProp("accessibilityLabel", "Lemon risotto, open on the map");
   await fireEvent.press(cells[0]);
   expect(open).toHaveBeenCalledWith(post);
+});
+
+test("a thumbnail that cannot be read: the photo itself, asked for once", async () => {
+  const { value } = door([recipePost()]);
+  await show(value);
+  const cover = () => screen.getByTestId("recipe-grid-cover", HIDDEN);
+  await fireEvent(cover(), "error");
+  expect(cover().props.source.uri).toBe(`http://api${RISOTTO.photos[0].url}`);
+  expect(cover().props.onError).toBeUndefined();
+});
+
+test("with nobody signed in the door reads no photo: the words on the dark", async () => {
+  const { value } = door([recipePost()]);
+  await show({ ...value, photoSource: () => null, thumbSource: () => null });
+  const tile = screen.getByTestId(RECIPE_GRID_TILE_TEST_ID, HIDDEN);
+  expect(within(tile).queryByTestId("recipe-grid-cover", HIDDEN)).toBeNull();
 });
 
 test("a recipe with no photo read has its words on the dark", async () => {

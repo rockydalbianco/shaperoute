@@ -46,6 +46,7 @@ const MODES = [
   { value: "line", label: tLater("Line") },
   { value: "erase", label: tLater("Erase") },
   { value: "move", label: tLater("Move") },
+  { value: "measure", label: tLater("Measure") },
 ] as const;
 
 /** What the fingers do, said under the switch: with «Draw», a first line
@@ -63,6 +64,10 @@ const HINTS: Record<CanvasMode, string> = {
   ),
   move: tLater(
     "Drag the figure or the map. Hold a line still, then drag to bend it. Two fingers resize and turn it.",
+  ),
+  // The ruler (TASK-347 part E4): it never changes the drawing.
+  measure: tLater(
+    "Tap two points to measure the distance as the crow flies. Tap again to start over.",
   ),
 };
 /** With «Move» on a drawing with a line tapped point by point (TASK-347

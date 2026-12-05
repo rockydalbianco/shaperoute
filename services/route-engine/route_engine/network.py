@@ -1163,7 +1163,87 @@ def _distance_to_outline(
     to_box = np.hypot(gap[:, 0], gap[:, 1])
     result = to_box.copy()
     near = to_box <= exact_within_m
-    result[near] = distance_to_polyline(outline, points[near])
+    result[near] = _distance_to_polyline_pruned(outline, points[near])
+    return result
+
+
+# The corridor measures each road point against the sides that can be its
+# nearest (TASK-553 M-b, ADR-0438): the points in cells of about this side,
+# every pair at most this many at once.
+CORRIDOR_CELL_M = 100.0
+_CORRIDOR_PAIRS = 2**20
+
+
+def _distance_to_polyline_pruned(
+    polyline: np.ndarray, points: np.ndarray
+) -> np.ndarray:
+    """`distance_to_polyline(polyline, points)`, the same floats, measuring
+    only the pairs that can give the minimum (TASK-553 M-b, ADR-0438).
+
+    The points go in cells. For a cell, no point is farther from its
+    nearest side than the middle of the cell's box is from its own nearest
+    side, plus half the box's diagonal; a side whose box is farther than
+    that from the cell's box, with a metre to spare for rounding, is never
+    the nearest of any point in it. The pairs left are measured with the
+    arithmetic of `distance_to_segments`, the same operations on the same
+    numbers, and the minimum over a set that holds the nearest side is the
+    same float as over all of them.
+    """
+    a, b = polyline[:-1], polyline[1:]
+    if (
+        len(a) < 2
+        or len(points) == 0
+        or not (np.isfinite(polyline).all() and np.isfinite(points).all())
+    ):
+        return distance_to_segments(a, b, points)
+    # Square cells, big enough that cells × sides stays about two million.
+    low_all = points.min(axis=0)
+    width, height = points.max(axis=0) - low_all + CORRIDOR_CELL_M
+    side = max(CORRIDOR_CELL_M, math.sqrt(width * height * len(a) / 2**21))
+    cell = np.floor((points - low_all) / side).astype(np.int64)
+    rows = int(cell[:, 1].max()) + 1
+    key = cell[:, 0] * rows + cell[:, 1]
+    used = np.flatnonzero(np.bincount(key))
+    compact = np.zeros(int(used[-1]) + 1, np.int64)
+    compact[used] = np.arange(len(used))
+    point_cell = compact[key]
+    # A point is within half a diagonal of the middle of its cell (a metre
+    # spare covers the rounding of the cell it was put in): its nearest side
+    # is no farther than the nearest side of the middle plus that, and any
+    # side is no nearer than it is from the middle minus that.
+    middle = low_all + (np.c_[used // rows, used % rows] + 0.5) * side
+    mx, my = middle[:, 0][:, None], middle[:, 1][:, None]
+    ab = b - a
+    ab2 = np.maximum((ab**2).sum(axis=1), 1e-12)
+    ax, ay, abx, aby = a[:, 0], a[:, 1], ab[:, 0], ab[:, 1]
+    t = np.clip(((mx - ax) * abx + (my - ay) * aby) / ab2, 0.0, 1.0)
+    from_middle = np.hypot(mx - (ax + t * abx), my - (ay + t * aby))
+    reach = from_middle.min(axis=1) + side * math.sqrt(2.0) + 1.0
+    candidate = from_middle <= reach[:, None]
+    counts = candidate.sum(axis=1)
+    per_point = counts[point_cell]
+    total = np.cumsum(per_point)
+    if int(total[-1]) * 2 > len(points) * len(a):
+        return distance_to_segments(a, b, points)  # little to leave out
+    _, sides = np.nonzero(candidate)  # cell by cell, sides in order
+    first_side = np.r_[0, np.cumsum(counts)[:-1]]
+    # The arithmetic of distance_to_segments, on the pairs left.
+    result = np.empty(len(points))
+    cuts = np.searchsorted(
+        total, np.arange(_CORRIDOR_PAIRS, total[-1], _CORRIDOR_PAIRS)
+    )
+    bounds = np.unique(np.r_[0, cuts, len(points)])
+    for s, e in zip(bounds[:-1], bounds[1:], strict=True):
+        n = per_point[s:e]
+        first = np.r_[0, np.cumsum(n)[:-1]]
+        within = np.arange(int(n.sum())) - np.repeat(first, n)
+        seg = sides[np.repeat(first_side[point_cell[s:e]], n) + within]
+        point = np.repeat(np.arange(s, e), n)
+        px, py = points[point, 0], points[point, 1]
+        sx, sy, sbx, sby = ax[seg], ay[seg], abx[seg], aby[seg]
+        t = np.clip(((px - sx) * sbx + (py - sy) * sby) / ab2[seg], 0.0, 1.0)
+        d = np.hypot(px - (sx + t * sbx), py - (sy + t * sby))
+        result[s:e] = np.minimum.reduceat(d, first)
     return result
 
 

@@ -20,7 +20,9 @@ import { useNutrition } from "./useNutrition";
 // In English; shown with t() in the app's language.
 const GROUPS: { readonly [G in RecipeGroup]: string } = {
   breakfast: tLater("Breakfast"),
-  main: tLater("Lunch and dinner"),
+  first: tLater("First courses"),
+  second: tLater("Main courses"),
+  desserts: tLater("Desserts"),
   snacks: tLater("Snacks"),
 };
 

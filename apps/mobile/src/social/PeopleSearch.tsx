@@ -5,9 +5,9 @@ import { Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
 import { accountProblem, NO_API, sessionEnded } from "../account/messages";
 import type { Account } from "../account/useAccount";
 import type { AccountOutcome } from "../api/accounts";
-import { findPeople, peopleQuery, personPhotoUri, searchable } from "../api/people";
+import { findPeople, peopleQuery, personPhotoSource, searchable } from "../api/people";
 import { t, tLater } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
@@ -175,10 +175,10 @@ export function PeopleSearch({ apiUrl, account, onPick, fetchFn, apiKey }: Props
             accessibilityRole="button"
             accessibilityLabel={person.username}
           >
-            <Avatar
-              name={person.username}
+            <PersonPhoto
+              person={person}
               size={PHOTO_SIDE}
-              photo={personPhotoUri(person)}
+              source={personPhotoSource(apiUrl, token, person, apiKey)}
             />
             <Text style={styles.name} numberOfLines={1}>
               {person.username}

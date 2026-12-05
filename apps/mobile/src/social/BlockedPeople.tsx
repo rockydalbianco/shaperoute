@@ -4,9 +4,9 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { sessionEnded } from "../account/messages";
 import { fetchBlocked, unblockMember } from "../api/moderation";
-import { personPhotoUri } from "../api/people";
+import { personPhotoSource } from "../api/people";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { useSettingsGroup } from "../settings/settingsGroup";
 import {
   color,
@@ -185,10 +185,10 @@ export function BlockedPeople({ fetchFn, apiKey }: Props) {
               const waiting = busy.has(person.public_id);
               return (
                 <View key={person.public_id} style={styles.member}>
-                  <Avatar
-                    name={person.username}
+                  <PersonPhoto
+                    person={person}
                     size={PHOTO_SIDE}
-                    photo={personPhotoUri(person)}
+                    source={personPhotoSource(apiUrl, token, person, apiKey)}
                   />
                   <Text style={styles.name} numberOfLines={1}>
                     {person.username}

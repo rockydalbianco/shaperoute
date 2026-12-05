@@ -24,6 +24,9 @@ import {
 
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
+  // A write that fails after the file was emptied: the app closed by iOS
+  // in between, or the phone full (TASK-566).
+  const failingWrites = new Set<string>();
   class File {
     uri: string;
     constructor(directory: { uri: string }, name: string) {
@@ -36,6 +39,9 @@ jest.mock("expo-file-system", () => {
       files.set(this.uri, "");
     }
     write(text: string): void {
+      if (failingWrites.has(this.uri)) {
+        throw new Error("No space left on device");
+      }
       files.set(this.uri, text);
     }
     textSync(): string {
@@ -45,8 +51,18 @@ jest.mock("expo-file-system", () => {
       files.delete(this.uri);
     }
   }
-  return { File, Paths: { document: { uri: "file:///documents/" } } };
+  return {
+    File,
+    Paths: { document: { uri: "file:///documents/" } },
+    files,
+    failingWrites,
+  };
 });
+
+const disk = jest.requireMock<{
+  files: Map<string, string>;
+  failingWrites: Set<string>;
+}>("expo-file-system");
 
 // What the skier gives of a day (TASK-406 part D2), on the phone.
 
@@ -56,10 +72,9 @@ const FIRST = { point: [46.38, 11.52] as [number, number], timeMs: NOW - 3_600_0
 const RUN = { track: { fixes: [FIRST] } } as unknown as SavedRun;
 
 beforeEach(() => {
-  const file = new File(Paths.document, SKI_DAY_FILE);
-  if (file.exists) {
-    file.delete();
-  }
+  // The file and its copy (TASK-566).
+  disk.files.clear();
+  disk.failingWrites.clear();
 });
 
 test("a resort chosen today is the day's; one of another day is not", () => {
@@ -172,4 +187,42 @@ test("«Save» touched within the wait still sends every letter", () => {
   } finally {
     jest.useRealTimers();
   }
+});
+
+// TASK-566: the file is written through a copy beside it.
+const DAY_URI = `file:///documents/${SKI_DAY_FILE}`;
+const DAY_COPY_URI = `${DAY_URI}.copy`;
+
+test("a save cut short after the file was emptied keeps the days still to send", () => {
+  saveDayResort(RESORT, NOW);
+  saveSnow("powder");
+  queueSkiDay(RUN, NOW);
+  disk.failingWrites.add(DAY_URI);
+  saveGear("Skis 170");
+  expect(disk.files.get(DAY_URI)).toBe("");
+  expect(loadPending().map((day) => day.key)).toEqual([activityKey(FIRST)]);
+  expect(loadGear()).toBe("Skis 170");
+});
+
+test("a copy that could not be written leaves the day of before", () => {
+  saveGear("Skis 170");
+  disk.failingWrites.add(DAY_COPY_URI);
+  saveGear("Board");
+  expect(loadGear()).toBe("Skis 170");
+});
+
+test("a file kept before the copy existed is read as it is", () => {
+  disk.files.set(
+    DAY_URI,
+    JSON.stringify({
+      resort: { ...RESORT, at: NOW },
+      snow: "powder",
+      gear: "Skis 170",
+      pending: [],
+    }),
+  );
+  expect(loadDayResort(NOW)).toEqual({ ...RESORT, at: NOW });
+  expect(loadSnow()).toBe("powder");
+  expect(loadGear()).toBe("Skis 170");
+  expect(disk.files.has(DAY_COPY_URI)).toBe(false);
 });

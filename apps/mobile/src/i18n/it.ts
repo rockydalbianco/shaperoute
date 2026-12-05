@@ -1307,6 +1307,11 @@ export const IT: Table = {
   Custom: "Personalizzato",
   "Next: {exercise} · set {n}": "Dopo: {exercise} · serie {n}",
   "Rest over — next set": "Recupero finito: prossima serie",
+  // TASK-541 part A: what a screen reader says, never shown
+  "{seconds} seconds less rest": "{seconds} secondi di recupero in meno",
+  "{seconds} seconds more rest": "{seconds} secondi di recupero in più",
+  "Start time": "Ora di partenza",
+  // end of TASK-541 part A
   "Show exercises": "Mostra gli esercizi",
   "Still training?": "Ti stai ancora allenando?",
   "Yes, keep going": "Sì, continuo",
@@ -4004,6 +4009,9 @@ export const IT: Table = {
   "Only the barcode goes to Open Food Facts, to find the product.":
     "A Open Food Facts va solo il codice a barre, per trovare il prodotto.",
   "from Open Food Facts": "da Open Food Facts",
+  // TASK-541 part B: what a screen reader says, never shown
+  "{kcal} per 100 g": "{kcal} per 100 g",
+  // end of TASK-541 part B
   "Check the numbers against the label: you can correct them.":
     "Controlla i numeri sull'etichetta: puoi correggerli.",
   "Use this food": "Usa questo cibo",
@@ -4197,9 +4205,13 @@ export const IT: Table = {
   "A usual day is the average of what you used in your last seven days. To lose weight MuW takes 600 kcal a day off it, the amount the NHS gives, only for adults with a body mass index of 25 or more, and never below 1,400 kcal a day for women or 1,900 for men (NHS 12-week weight loss plan). To gain weight MuW suggests no number. Sources read on 24 November 2026. MuW is not made by health professionals: better to write your own number, or your dietitian's.":
     "Una giornata tipo è la media di quello che hai consumato negli ultimi sette giorni. Per perdere peso MuW toglie 600 kcal al giorno, la quantità indicata dall'NHS, solo per adulti con indice di massa corporea da 25 in su, e mai sotto 1.400 kcal al giorno per le donne o 1.900 per gli uomini (piano dell'NHS di 12 settimane per perdere peso). Per prendere peso MuW non propone un numero. Fonti lette il 24 novembre 2026. MuW non è fatta da professionisti della salute: meglio scrivere il tuo numero, o quello del tuo dietista.",
 
+  // src/nutrition (TASK-563: the groups of the recipes; approved by the user on 2026-12-05)
+  "First courses": "Primi",
+  "Main courses": "Secondi",
+  Desserts: "Dolci",
+
   // src/nutrition (TASK-489 part L: the recipes; approved by the user on 2026-11-27)
   Recipes: "Ricette",
-  "Lunch and dinner": "Pranzo e cena",
   "1 serving": "1 porzione",
   "{count} servings": "{count} porzioni",
   "Preparation: {minutes} min": "Preparazione: {minutes} min",
@@ -4784,5 +4796,8 @@ export const IT: Table = {
   "{count} booked": "Prenotati: {count}",
   // TASK-548 part D: «Classes» signed out
   "Log in to book a live class.": "Accedi per prenotare una lezione dal vivo.",
+  // TASK-548 part D3: the teachers' line on «Classes»
+  "Are you a yoga teacher? Write to us to hold your classes in MuW.":
+    "Insegni yoga? Scrivici per tenere le tue lezioni su MuW.",
   "Delete class": "Elimina lezione",
 };

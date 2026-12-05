@@ -66,6 +66,11 @@ test("the values are those «Today» works out, the answers' steps in", () => {
   expect(table.lighter).toEqual([false, false, false, true]);
 });
 
+test("with miles in «Settings», a run day in miles (TASK-560 A)", () => {
+  const [easy] = planTable(LIFT, WEEK_3, "en", "mi").tabs[1].rows;
+  expect(easy.cells[0]?.amount).toBe("3.1 mi");
+});
+
 test("with miles in «Settings», the loads in pounds to the tenth (TASK-539 A)", () => {
   const [bench] = planTable(PROGRAM, WEEK_3, "en", "mi").tabs[0].rows;
   expect(bench.cells.slice(0, 3)).toEqual([

@@ -1,6 +1,7 @@
 import {
   PHOTOS_SOURCE,
   PLANS_READ,
+  READS_PHOTO_URLS,
   ROUTINES_READ,
   RUN_ACTIVITIES,
   SLEEP_SOURCE,
@@ -58,9 +59,19 @@ export function reads(): readonly string[] {
   return sleepPostsOn() ? [...READS, SLEEP_SOURCE] : READS;
 }
 
+/**
+ * What the app says besides the kinds of a post: `photo_urls` (TASK-556,
+ * ADR-0440), the members' pictures as addresses in every list of people,
+ * the bell, the mail, the groups, the lives, yoga and the profile, since
+ * every screen of them reads `photo_url` (parts D1a, D1b). Not a kind: not
+ * among READS, which the API's list of kinds matches (reads.json). An API
+ * of before leaves it out as every value it does not know.
+ */
+export const SAYS: readonly string[] = [READS_PHOTO_URLS];
+
 /** The header, for `ask` (accounts.ts). */
 export function readsHeaders(): Record<string, string> {
-  return { [READS_HEADER]: reads().join(",") };
+  return { [READS_HEADER]: [...reads(), ...SAYS].join(",") };
 }
 
 /**
@@ -70,5 +81,5 @@ export function readsHeaders(): Record<string, string> {
  * before leaves it out as every value it does not know.
  */
 export function readsHeadersWith(...more: string[]): Record<string, string> {
-  return { [READS_HEADER]: [...reads(), ...more].join(",") };
+  return { [READS_HEADER]: [...reads(), ...SAYS, ...more].join(",") };
 }

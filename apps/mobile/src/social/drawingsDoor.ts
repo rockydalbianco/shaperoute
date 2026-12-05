@@ -34,6 +34,7 @@ import {
   type DrawingChoice,
   drawingPhotoSource,
   drawingProblem,
+  drawingThumbSource,
   fetchDrawing,
   fetchMyDrawing,
   fetchMyDrawings,
@@ -148,6 +149,9 @@ export type DrawingsDoor = {
   keepOrderOf: (key: string, order: readonly string[]) => boolean;
   /** What an `Image` shows of a photo on the API; null with nobody signed in. */
   photoSource: (photo: DrawingPhoto) => PhotoShown["source"] | null;
+  /** The same photo as its thumbnail, for a small square (TASK-557 part D);
+   * null with nobody signed in. Without it, the photo itself. */
+  thumbSource?: (photo: DrawingPhoto) => PhotoShown["source"] | null;
   /** A page of the drawings of a profile; null with nobody signed in. */
   pageOf: (
     publicId: string,
@@ -227,6 +231,7 @@ const NOTHING: DrawingsDoor = {
   orderOf: (_key, fromApi) => fromApi,
   keepOrderOf: () => false,
   photoSource: () => null,
+  thumbSource: () => null,
   pageOf: async () => null,
   opening: null,
   openProblem: null,
@@ -602,6 +607,14 @@ export function useDrawingsOf(
     [baseUrl, token],
   );
 
+  const thumbSource = useCallback(
+    (photo: DrawingPhoto) =>
+      token === null || baseUrl === null
+        ? null
+        : drawingThumbSource(baseUrl, token, photo),
+    [baseUrl, token],
+  );
+
   const photosOf = useCallback(
     (runKey: string, fromApi: readonly DrawingPhoto[]): PhotoShown[] => {
       if (owner === null) {
@@ -958,6 +971,7 @@ export function useDrawingsOf(
       orderOf,
       keepOrderOf,
       photoSource,
+      thumbSource,
       pageOf,
       opening: token === null ? null : opening,
       openProblem,
@@ -991,6 +1005,7 @@ export function useDrawingsOf(
       orderOf,
       keepOrderOf,
       photoSource,
+      thumbSource,
       pageOf,
       opening,
       openProblem,

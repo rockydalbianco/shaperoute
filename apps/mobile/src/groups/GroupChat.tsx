@@ -162,9 +162,11 @@ export function GroupChat({
   // The key of the message not yet answered (TASK-569 part E): the same
   // words and photo sent again keep it, so a try after an answer lost on
   // the way gets the message kept instead of a second one.
-  const unanswered = useRef<{ text: string; mediaId: string | null; key: string } | null>(
-    null,
-  );
+  const unanswered = useRef<{
+    text: string;
+    mediaId: string | null;
+    key: string;
+  } | null>(null);
   const options = { fetchFn, key: apiKey };
   const { fastMs, slowMs, slowestMs, slowAfterMs, slowestAfterMs, pageEveryMs } =
     rhythm;

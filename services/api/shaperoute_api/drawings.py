@@ -113,8 +113,9 @@ Visibility = Literal["everyone", "followers", "only_me"]
 # photos only, without a run (TASK-312 part C, photo_posts.py).
 PHOTOS_SOURCE = "photos"
 # `plan` for a gym plan posted (TASK-485, plan_posts.py), `routine` for a
-# stretching routine posted (TASK-466 part E, routine_posts.py).
-DrawingSource = RunSource | Literal["photos", "sleep", "plan", "routine"]
+# stretching routine posted (TASK-466 part E, routine_posts.py), `recipe`
+# for a member's recipe posted (TASK-564 part A, recipe_posts.py).
+DrawingSource = RunSource | Literal["photos", "sleep", "plan", "routine", "recipe"]
 # The only ones that come with the line of a description.
 LINE_BREAK = "\n"
 
@@ -451,6 +452,13 @@ class SeenFields(BaseModel):
     `StretchRoutinePosted`, with its exercises and seconds; null for any
     other post. Always answered; the default is for the examples written
     before, and an app that does not know it leaves it unread."""
+    recipe: dict[str, Any] | None = None
+    """A member's recipe posted (TASK-564 part A, recipe_posts.py, `source`
+    `recipe`): the recipe as its owner sent it last, `RecipePosted`, with
+    its ingredients and steps and no number of calories; its photos are in
+    `photos`. Null for any other post. Always answered; the default is for
+    the examples written before, and an app that does not know it leaves it
+    unread."""
     sleep: SleepSummaryBody | None = None
     """«Sleep last night» (TASK-467 part B1b, sleep_seen.py): the night
     before the activity, while its owner shows it in the post; null for a
@@ -560,11 +568,14 @@ _SEEN_FIELDS = (
     " WHEN d.sleep_night_id IS NOT NULL THEN 'sleep'"
     " WHEN d.plan IS NOT NULL THEN 'plan'"
     " WHEN d.stretch_routine IS NOT NULL THEN 'routine'"
+    " WHEN d.recipe IS NOT NULL THEN 'recipe'"
     f" ELSE '{PHOTOS_SOURCE}' END) AS source,"
     # The plan of a gym plan posted (TASK-485): on the drawing itself.
     " d.plan,"
     # The routine of a stretching routine posted (TASK-466 part E): the same.
     " d.stretch_routine AS routine,"
+    # The recipe of a member's recipe posted (TASK-564 part A): the same.
+    " d.recipe,"
     # The descents of a day of skiing (TASK-424 part C2b): one key of its
     # run_stats row, by its primary key.
     " (SELECT s.stats -> 'ski_descents' FROM run_stats s WHERE s.run_id = r.id)"
@@ -722,6 +733,7 @@ def _seen(row: DictRow, details: Details) -> dict[str, Any]:
         "flight_numbers": row.get("flight_numbers"),
         "plan": row.get("plan"),
         "routine": row.get("routine"),
+        "recipe": row.get("recipe"),
         "sleep": seen_sleep(row.get("sleep")),
         "linkable": bool(row.get("linkable")),
         "track_photo": bool(row.get("track_photo")),

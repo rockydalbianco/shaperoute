@@ -414,7 +414,7 @@ dopo «466 EC in `main`»):
   aggiunti i quattro file i18n (sì di fork 4), perché il test delle
   traduzioni rifiuta i testi non mostrati: «Stretching mode» e la riga del
   lettore di schermo potevano entrare solo con il pannello.
-- **B3 #2096**: `STRETCH_MODE_ON = true`; nei test che contano i modi i
+- **B3 #2096** (unita 8f1765ff): `STRETCH_MODE_ON = true`; nei test che contano i modi i
   casi spenti passano l'interruttore `false`. Il sì all'accensione è
   dell'utente («accendi lo Stretching», 2026-12-05, nella sessione «Sport
   tennis e paddle», riferito dal Coordinatore); le foto sono andate

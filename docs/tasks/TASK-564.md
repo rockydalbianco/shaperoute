@@ -822,6 +822,65 @@ cancello aperto dal Coordinatore (fork 4).
   simulatore viste dall'utente, la nota per l'App Store qui sotto
   controllata. OTA dal Coordinatore, col sì dell'utente.
 
+#### Condizioni dalla scansione del 2026-12-05 (pomeriggio)
+
+Dal Coordinatore (fork 4), da `out/scan-2026-12-05/PROPOSTE.md`, «Da
+passare ai task aperti»; sì dell'utente alla scansione alle 12:12Z.
+
+1. **Prima dell'accensione — le ricette scritte sul telefono si possono
+   perdere o mescolare** (`m/nutrition/userRecipes/myRecipesStore.ts`,
+   `saveMyRecipes`, righe 93–101 su `main` `8f1765ff`). Due cose:
+   - la scrittura non è atomica: `file.create({ overwrite: true })` vuota
+     il file e solo dopo `file.write(...)` lo riempie. Se l'app viene
+     chiusa in mezzo resta un file vuoto; `loadMyRecipes` allora non
+     riesce a leggerlo e risponde «nessuna ricetta», e il salvataggio dopo
+     ci scrive sopra;
+   - il file è uno solo per il telefono, non uno per account: chi entra
+     con un altro account trova le ricette del primo e le può pubblicare a
+     suo nome (contro TASK-507 / ADR-0406, «i dati del telefono restano di
+     chi li ha fatti»).
+
+   Passata dal Coordinatore alla sessione della parte C1: va in `main`
+   prima dell'interruttore.
+2. **Prima dell'accensione — l'app deve saper leggere un post di
+   ricetta**: la PR piccola `fix/TASK-564-recipe-post-reader`
+   (`m/api/drawings.ts`, trovata dalla D2; stato nella sezione della D2)
+   in `main`.
+3. **Dopo, non ferma l'accensione — `GET /recipes` legge tutte le ricette
+   a ogni pagina** (`recipe_posts.py`, `community`, righe 468–528 su
+   `main` `8f1765ff`; letto il 2026-12-05, **non misurato**: nessuna
+   prova su un database).
+   - L'ordine è fatto in SQL, non in Python, e le pagine sono a cursore
+     con `LIMIT`: il server non carica l'elenco in memoria.
+   - Ma la prima chiave dell'ordine è «è nella lingua chiesta?»
+     (`(d.recipe ->> 'language' = …)::int`), che cambia a ogni richiesta:
+     l'indice della `0106` (`drawings_recipes_idx`, `published_at DESC, id
+     DESC` sulle righe con `recipe`) trova le ricette ma non può dare
+     quell'ordine, e nemmeno la condizione del cursore lo può usare. Ogni
+     pagina, anche la seconda e le successive, legge **tutte** le ricette
+     pubblicate, apre il `jsonb` di ognuna per la lingua (e per il gruppo,
+     se chiesto), controlla blocchi e ricette nascoste riga per riga, e
+     tiene le prime 21.
+   - Stima, da leggere come ordine di grandezza: con qualche migliaio di
+     ricette pochi decimi di millisecondo per riga, quindi decine di
+     millisecondi a pagina; da decine di migliaia in su diventano
+     centinaia. All'accensione le ricette sono zero.
+   - **Soglia per riaprirla**: quando le ricette pubblicate passano le
+     2000, o `GET /recipes` supera i 150 ms nel registro delle richieste,
+     un `EXPLAIN (ANALYZE, BUFFERS)` in sola lettura sul server
+     (Coordinatore).
+   - **Correzione proposta** (una PR piccola del server, lista dei file al
+     Coordinatore prima): due letture in fila al posto di una. Prima le
+     ricette nella lingua chiesta, poi le altre, ognuna ordinata per
+     `published_at DESC, id DESC` e fermata dal `LIMIT`; il cursore porta
+     già la fase (`1-…` / `0-…`), quindi il contratto non cambia. La fase
+     «le altre» usa l'indice di oggi; per la fase «nella lingua» serve un
+     indice in più su `((recipe ->> 'language'), published_at DESC, id
+     DESC)` per le righe con `recipe` (una migrazione, numero dal
+     Coordinatore). Senza la migrazione la riscrittura aiuta già le lingue
+     più usate, che si fermano presto; una lingua rara continuerebbe a
+     scorrere tutto.
+
 **Ordine**: TASK-563 in `main` → A (può partire subito: non tocca file
 dell'app) → B → B0 → C1 → C2 → D (dopo 562 B2) → E. A e B possono andare
 insieme, in due PR.

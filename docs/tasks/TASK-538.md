@@ -1,7 +1,7 @@
 # TASK-538 — Alimentazione e condivisione (gruppo E della scansione del 2026-12-03)
 
-**Stato**: In corso · A (#1947), D1 (#1949), B (#1957) in `main`; D2 = #1963
-(«pronta» a fork 4); C dopo 540 E1
+**Stato**: In corso · A (#1947), D1 (#1949), B (#1957), D2 (#1963) in
+`main`; C dopo 540 E1
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-538-part-0` (senza PR, la raccoglie fork 3);
 poi una PR per parte
@@ -218,3 +218,6 @@ Nessun codice prima che fork 3 approvi la lista dei file.
   nuovo, detto a fork 4), che fa la `source` della foto una volta;
   `TrackPlacement` ha `onDrag`; segmenti in componenti `memo`. Resta C,
   dopo 540 E1.
+- 2026-12-05 — D2 (#1963) in `main` (99ff057e), va nell'OTA 35. Resta C,
+  da `origin/main` quando fork 4 dice «1965 in main»; poi i docs di
+  chiusura.

@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0440 — Le foto delle persone come indirizzi (TASK-556): `photo_url` in ogni persona di campanella, posta, liste, gruppi, uscite, live e yoga, e la foto grande del profilo a `/users/{id}/photo?side=256`; il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads` (ADR-0429 esteso); l'app passa agli indirizzi con ripiego · 2026-12-05 · Proposta
+- ADR-0440 — Le foto delle persone come indirizzi (TASK-556): `photo_url` in ogni persona di campanella, posta, liste, gruppi, uscite, live e yoga, e la foto grande del profilo a `/users/{id}/photo?side=256`; il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads` (ADR-0429 esteso); l'app passa agli indirizzi con ripiego · 2026-12-05 · Attiva
 
 ## Voci nuove
 
@@ -866,7 +866,10 @@ restano in base64: stesso modello, un task a sé se serve.
 
 ## ADR-0440 — Le foto delle persone come indirizzi in tutte le liste e nel profilo
 
-**Stato**: Proposta · 2026-12-05 · TASK-556 (gruppo 4, punto S8 delle
+**Stato**: Attiva · 2026-12-05 · server #1988 (A), #2007 (B), #2012 (C), sul
+server col passo 41; app #2018 (D1a), #2020 (D1b) nell'OTA 36, #2027 (D2)
+nella successiva.
+Proposta lo stesso giorno: TASK-556 (gruppo 4, punto S8 delle
 «Migliorie 12-04», `out/prova-app-2026-12-04/PROPOSTE.md`; l'utente le ha
 approvate il 2026-12-04). Niente che l'utente veda: tutto **deciso
 dall'agente su delega dell'utente**. Numero dal Coordinatore (fork 4).
@@ -925,6 +928,25 @@ un indirizzo corto per persona; dopo l'OTA la campanella, le liste e il
 profilo pesano qualche KB invece di centinaia, e il database non legge più i
 JPEG per quelle righe. Le foto **dei gruppi** nelle liste dei gruppi restano
 in base64 (stesso modello, un task a sé se serve).
+
+**Come è stato fatto** (precisazioni, 2026-12-05, deciso dall'agente su
+delega dell'utente):
+- `reads_photo_urls(request)`, `person_columns(photo_urls)` e `avatar_url`
+  stanno in `follows.py` (non in `avatars.py`, per non fare un ciclo di
+  import; `avatars.py` riesporta `avatar_url`), con `big_avatar_url` per il
+  profilo in `avatars.py`.
+- «La risposta di prima» è fissata confrontando chiave per chiave, e
+  nell'ordine, con la persona come `main` la faceva (stessa attesa provata
+  su `main` prima della modifica), non con un base64 registrato: la
+  versione di Pillow non è fissata.
+- Nell'app `photo_urls` **non è in `READS`**: quella lista deve restare uguale
+  ai tipi dell'API (`reads.json`), e `photo_urls` non è un tipo di post. Lo
+  aggiungono `readsHeaders()` e `readsHeadersWith()` dopo i tipi (`SAYS` in
+  `api/reads.ts`).
+- Il ripiego dell'app: senza `photo_url` (un server di prima) il base64 come
+  prima; un indirizzo che non carica lascia ciò che sta sotto, cioè, dopo
+  D2, l'iniziale (il server non manda più il base64 a quest'app), come per
+  gli autori dei commenti da TASK-497.
 
 ## ADR-0156, precisazione (TASK-547) — La firma su Strava con l'indirizzo di MuW, la riga del poster, i file `muw-`
 

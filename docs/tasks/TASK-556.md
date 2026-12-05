@@ -1,7 +1,8 @@
 # TASK-556 — Foto delle persone come indirizzi
 
-**Stato**: In lavorazione · 2026-12-05 · A #1988, B #2007, C #2012 in main;
-server col passo 41 (sì dell'utente); D1/D2 = lista sotto
+**Stato**: Done · 2026-12-05 · A #1988, B #2007, C #2012, D1a #2018, D1b
+#2020 in main, D2 #2027 armata; server col passo 41; D1a e D1b nell'OTA 36,
+D2 nella successiva
 **Fase**: 5 · **Filone**: corsia piccola delle «Migliorie 12-04» (gruppo 4,
 punto S8)
 **Branch**: parte 0 `docs/TASK-556-part-0` (senza PR: la raccoglie il
@@ -328,4 +329,24 @@ la voce ADR in `docs/DECISIONS.md`.
 
 ## Esito
 
-—
+2026-12-05 — fatto. Server: ogni persona di campanella, posta, liste,
+gruppi, uscite, live e yoga porta `photo_url`; il profilo la foto grande a
+`…/photo?v=…&side=256`; chi dice `photo_urls` non riceve più il base64 e il
+server non legge il JPEG (A #1988, B #2007, C #2012; sul server col passo
+41, 08:16Z). App: `PersonPhoto` e `personPhotoSource` in tutte le schermate
+di `PARTE-0.md` §3, chat del gruppo e profilo compresi, col base64 come
+ripiego (D1a #2018, D1b #2020); `photo_urls` nell'header, non in `READS`
+(D2 #2027). Fuori lista, approvati dal Coordinatore: `group_chat.py`
+(`_sender`), i test con le chiavi esatte (`test_follows`,
+`test_contact_people`, `test_game_teams`, `test_yoga_classes`,
+`test_profiles`, `accounts.test.ts`, `yogaClasses.test.ts`,
+`readsSleep.test.ts`), `profile/ProfileHeader.tsx` (+ test).
+`commentsDoor.ts` non toccato (ripiego per un'API prima di TASK-497).
+
+D1a e D1b escono con l'OTA 36 (da 9455b443): le schermate leggono già
+`photo_url`, il base64 arriva ancora. Resta: l'**OTA dopo D2**
+(Coordinatore, col sì dell'utente), che toglie il base64, e la prova sul
+telefono: campanella, posta, un gruppo, un profilo con la foto. Se un
+indirizzo non carica si vede l'iniziale (dopo D2 il base64 non arriva
+più). Seguito possibile, da proporre a parte: le foto dei gruppi nelle
+liste dei gruppi, stesso modello.

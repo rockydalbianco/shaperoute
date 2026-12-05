@@ -1,4 +1,4 @@
-import { clockText } from "./duration";
+import { clockText, minutesText } from "./duration";
 
 test("a clock writes minutes and seconds, and hours once there are some", () => {
   expect(clockText(0)).toBe("0:00");
@@ -29,4 +29,12 @@ test("nothing below zero, and nothing that is not a number", () => {
   expect(clockText(-5)).toBe("0:00");
   expect(clockText(Number.NaN)).toBe("0:00");
   expect(clockText(Number.POSITIVE_INFINITY)).toBe("0:00");
+});
+
+test("to the minute, never «0 min»: 25 s are «1 min» on every screen", () => {
+  expect(minutesText(0)).toBe("1 min");
+  expect(minutesText(25)).toBe("1 min");
+  expect(minutesText(32 * 60 + 20)).toBe("32 min");
+  expect(minutesText(65 * 60)).toBe("1 h 05 min");
+  expect(minutesText(Number.NaN)).toBe("1 min");
 });

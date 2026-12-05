@@ -665,6 +665,16 @@ entro 1500 m. **Resta**: il passo sul server (Coordinatore, col sì
 dell'utente; i valori multipli come `sport=sailing;windsurfing` sfuggono ai
 valori esatti di osmium: il passo conta quanti), poi E2.
 
+**E2 — ramo `feat/TASK-533-e2-spots-app`** (2026-12-05, commit `82f56695`,
+sopra E1, nessuna PR ancora). File nuovi in `apps/mobile/src/spots/`
+(`SpotsMap.tsx`, `SpotSheet.tsx`, `SpotsFilter.tsx`, `spotsMapPage.ts`,
+`spotText.ts`, `SpotsTabPage.tsx`, `SpotsTabIcon.tsx`, `spotsOn.ts` con
+`SPOTS_ON = false`) e `api/waterSportSpots.ts`, coi test; i 12 testi nel
+blocco «TASK-533 part E» delle quattro tabelle (de/fr/es approvati
+dall'utente il 2026-12-05, «Sì, tutte»). La scheda dello spot prende il vento
+da `windOf`, dove si aggancia la scheda di D2. **Resta**: `trainingMode.ts`
+e `App.tsx` dopo 526 B2 (e #2057 per `App.tsx`), poi la PR dopo E1 in `main`.
+
 Le domande com'erano state poste:
 
 1. **Cos'è uno spot e da dove viene**, coi numeri qui sopra. Proposta: gli

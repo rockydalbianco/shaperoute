@@ -1,8 +1,8 @@
 # TASK-559 — CI più veloce e più leggera (gruppo 7 della scansione del 2026-12-04)
 
-**Stato**: In corso · C1a, C5a, C4, C2, C1b, C5b in main, più la
-correzione della cache di Jest (#2071); seguito C1b = PR #2084; C3 = bozza
-#2072, aspetta il «C3 via» del Coordinatore; poi C5c
+**Stato**: Done · 2026-12-05 · tutte le parti in main (C1a, C5a, C4, C2,
+C1b, C5b, C3, C5c), più la cache di Jest tolta (#2071) e il seguito C1b
+(#2084). Esito in fondo
 **Fase**: 5 · **Filone**: piccola corsia (CI)
 **Branch**: parte 0 `docs/TASK-559-part-0` (senza PR, la raccoglie il
 Coordinatore); poi una PR per parte, ognuna da `main`
@@ -258,12 +258,12 @@ CI di tutte le PR armate).
 
 ## Criteri di accettazione
 
-- [ ] Ogni parte mergiata con CI verde, una PR per parte.
-- [ ] Nessun controllo perso: stesso numero di test raccolti per API e
+- [x] Ogni parte mergiata con CI verde, una PR per parte.
+- [x] Nessun controllo perso: stesso numero di test raccolti per API e
       Jest (salvo i file divisi, con il test d'unione), stessi check
       obbligatori, su `main` gira tutto.
-- [ ] «Prima» e «dopo» scritti qui per ogni parte, da `gh`.
-- [ ] Task file chiuso, «TASK-559 fatto» al Coordinatore.
+- [x] «Prima» e «dopo» scritti qui per ogni parte, da `gh`.
+- [x] Task file chiuso, «TASK-559 fatto» al Coordinatore.
 
 ## File toccati
 
@@ -275,7 +275,7 @@ services/api/tests/test_database_server.py           (C1a nuovo, C1b)
 services/api/tests/test_*.py con un fixture database (C1b, lista nella PR)
 tools/test_featured_catalog.py                       (C5a)
 tools/test_sample_feed.py                            (C5a)
-.github/workflows/ci.yml                             (C4, C2, C1b, C5b, C3, C5c)
+.github/workflows/ci.yml                             (C4, C2, C5b, C3, C5c, cache di Jest)
 package.json, apps/mobile/package.json               (C4, solo script :ci)
 apps/mobile/src/route/exploreCatalogEdit.test.ts     (C4, diviso)
 apps/mobile/src/route/exploreCatalogEdit.*.test.ts   (C4, nuovi)
@@ -320,16 +320,37 @@ out/coordinatore/annulla-ci-superate.sh              (C3, fuori dal repo, del Co
   se sono diverse o ne manca una: le quattro impronte arrivano uguali.
   Tempi per file in `out/TASK-559/c5b/` e `c5b-after/`.
 - Cache di Jest (2026-12-05): PR #2071, c9618b53. Con la cartella di Jest
-  nella cache il passo Test durava 439–461 s su main, senza 322 s (1679
-  suite): resta la cache di node_modules e di ESLint/Prettier.
-- Seguito C1b (2026-12-05): PR #2084, `test_accounts`, `test_connection_pool`,
-  `test_profiles` sulla copia (77 test in locale). `test_yoga_classes`
-  resta sul vuoto finché la #2079 lo tocca.
-- C3 (2026-12-05): bozza #2072. `ci-main` con cancel-in-progress, rilancio
-  con `workflow_dispatch` e `sha` (gruppo `ci-release-<sha>`, titolo
-  «CI release <sha>»), job `release-sha` che ferma uno `sha` fuori da
-  main. Dopo il «C3 via» e il merge, due prove di rilancio (sì del
-  Coordinatore).
-- C5c (preparata): job `docker-arm64` su `ubuntu-24.04-arm` al posto della
-  build ARM64 emulata (265 dei 373 s del job docker); si apre dopo la C3,
-  con `needs: release-sha`.
+  nella cache il passo Test durava 408 (PR) e 439/445/461 s su main;
+  senza, 322 (PR), 504 e 387 s su main. In media ~438 contro ~404 s, ma lo
+  stesso passo varia fino a 180 s fra una run e l'altra: la cache di Jest
+  non aiutava, toglierla non è un guadagno dimostrato. Il Coordinatore:
+  si lascia così. La cache del lint resta (lint 20 s).
+- Seguito C1b (2026-12-05): PR #2084, 4086f5b2. `test_accounts`,
+  `test_connection_pool`, `test_profiles` sulla copia (77 test in locale).
+  `test_yoga_classes` resta sul database vuoto (lo tocca la #2079): un
+  test nuovo che migra soltanto può passare a `migrated_database_url`
+  quando vuole, non è un obbligo.
+- C3 (2026-12-05): PR #2072, d656baa7, dopo il «C3 via» (OTA 37 e step 43
+  fatti). `ci-main` con cancel-in-progress; rilancio con
+  `gh workflow run ci.yml --ref main -f sha=<SHA>` (gruppo
+  `ci-release-<sha>`, titolo «CI release <sha>», headSha = punta di main);
+  job `release-sha` che ferma uno `sha` fuori da main. Prove dopo il merge:
+  rilancio di d656baa7 tutto verde e intatto dopo 7 push su main (run
+  47516286359); `sha` fuori da main fermato in `release-sha` (run
+  47516332824); nessuna run di PR annullata da `ci-main`. Il Coordinatore
+  usa il rilancio al posto di `ci-da-tenere.txt` (step 44, run
+  47518776606).
+- C5c (2026-12-05): PR #2102, 14c29b24. Job `docker-arm64` su
+  `ubuntu-24.04-arm`: build nativa 23 s e prova di avvio (`/health` ok), al
+  posto della build ARM64 emulata nel job docker. Docker 373 s → 89 s,
+  più 32 s del job ARM: 121 s contro 373. In coda il runner ARM ha
+  aspettato quanto il job docker (214 contro 213 s). Non è un check
+  obbligatorio né nell'aggregato `api`; farlo obbligatorio è
+  un'impostazione del repository, dell'utente.
+- **Esito**: la CI fa le stesse prove con meno macchina e meno coda. Una PR
+  solo dell'app fa girare solo il job mobile (circa 10 invece di circa 100
+  minuti di macchina); le 4 parti dell'API sono passate da
+  933/1023/1271/1290 s (prima della C1a) a 919/705/852/710 s di solo pytest
+  con più test, con la divisione controllata fra le parti; il job docker
+  da 373 a 121 s in tutto; le run superate di `main` non occupano più la
+  coda. Nessuna dipendenza nuova (xdist non è servito).

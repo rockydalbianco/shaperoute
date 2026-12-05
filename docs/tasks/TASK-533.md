@@ -406,10 +406,16 @@ dal simulatore approvate dall'utente il 2026-12-05 in
   `RunCard` col tipo `TileSport`; lì va aggiunta la riga `water:
   numbers.water === true`, altrimenti in acqua il dislivello torna tra i
   tile (e nella Live Activity).
-- Resta per dopo, fuori da B2b: in vela `water/WaterLive.tsx` mostra già
-  «Distance 7.30 NM» sopra la card, che ora dice lo stesso numero; toglierlo
-  è una scelta su cosa vede l'utente. «Last km» in vela resta un chilometro
-  in nodi, come deciso in B2.
+- #2047 in `main` il 2026-12-05. «Last km» in vela resta un chilometro in
+  nodi, come deciso in B2.
+
+**B2c — PR #2055** (`feat/TASK-533-b2c-sail-panel`, 2026-12-05): con B2b in
+vela le miglia nautiche comparivano due volte durante l'uscita, nel
+pannello sopra la card («Distance 7.30 NM») e nella card. L'utente il
+2026-12-05: «togli il doppio 7.30 NM dal pannello in vela». In vela il
+pannello (`water/WaterLive.tsx`) tiene solo «Top speed», come windsurf e
+kite; la scheda a fine uscita tiene le sue miglia nautiche. File:
+`water/WaterLive.tsx`, `water/WaterCards.test.tsx`. Nessun testo nuovo.
 
 **B3 — l'accensione, PR #1919** (`feat/TASK-533-b3-water-sports-on`,
 `main` unito, head `30826529`, «pronta» al Coordinatore il 2026-12-04): i

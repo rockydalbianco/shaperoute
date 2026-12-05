@@ -5,6 +5,7 @@ import type { Language } from "../i18n/languages";
 import { type LngLat, toLngLat } from "../map/coordinates";
 import { MAP_BACKGROUND, MAPLIBRE_SCRIPT_SLOT, mapStyle } from "../map/mapPage";
 import { turnedLine, unturnedPoint } from "./turnedLine";
+import { toScript } from "../ui/toScript";
 
 /**
  * The map under a drawing of «Feed» (TASK-162, ADR-0131). A card is not a
@@ -135,11 +136,6 @@ export function parseFeedMapMessage(data: string): FromFeedMapPage | null {
     return { type: "shot", key: message.key, image: message.image };
   }
   return null;
-}
-
-/** As in `mapPage`: `<` escaped, so no string of the style closes the script. */
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
 /**

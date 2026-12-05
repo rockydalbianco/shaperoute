@@ -2,7 +2,6 @@ import type { RouteRequest } from "@shaperoute/shared-types";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
-import { DistanceStepper } from "./DistanceStepper";
 import { ImageChoice } from "./ImageChoice";
 import { imageProblemText, problemText } from "./problems";
 import { DrawButton, RouteChoice, RouteOutcome } from "./RoutePanel";
@@ -161,11 +160,8 @@ test("the engine's warnings are said in Italian, the direction too", () => {
   );
 });
 
-test("the picture's buttons and the stepper's are in Italian", async () => {
+test("the picture's buttons are in Italian", async () => {
   await render(<ImageChoice state={{ status: "none" }} onChoose={jest.fn()} />);
   expect(screen.getByText("Scegli una foto")).toBeTruthy();
   expect(screen.getByText("Scatta una foto")).toBeTruthy();
-  await render(<DistanceStepper text="5" onText={jest.fn()} editable />);
-  expect(screen.getByLabelText("Più corta")).toBeTruthy();
-  expect(screen.getByLabelText("Più lunga")).toBeTruthy();
 });

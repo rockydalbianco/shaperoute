@@ -21,6 +21,9 @@ import {
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
   const state = { failing: false };
+  // A write that fails after the file was emptied: the app closed by iOS
+  // in between, or the phone full (TASK-566).
+  const failingWrites = new Set<string>();
   class File {
     uri: string;
     constructor(directory: { uri: string }, name: string) {
@@ -36,6 +39,9 @@ jest.mock("expo-file-system", () => {
       files.set(this.uri, "");
     }
     write(text: string): void {
+      if (failingWrites.has(this.uri)) {
+        throw new Error("No space left on device");
+      }
       files.set(this.uri, text);
     }
     textSync(): string {
@@ -45,12 +51,19 @@ jest.mock("expo-file-system", () => {
       files.delete(this.uri);
     }
   }
-  return { File, Paths: { document: { uri: "file:///documents/" } }, files, state };
+  return {
+    File,
+    Paths: { document: { uri: "file:///documents/" } },
+    files,
+    state,
+    failingWrites,
+  };
 });
 
 const disk = jest.requireMock<{
   files: Map<string, string>;
   state: { failing: boolean };
+  failingWrites: Set<string>;
 }>("expo-file-system");
 const HEART_URI = `file:///documents/${HEART_FILE}`;
 const YEAR = 2026;
@@ -58,6 +71,7 @@ const YEAR = 2026;
 afterEach(() => {
   disk.files.clear();
   disk.state.failing = false;
+  disk.failingWrites.clear();
 });
 
 /** The six limits of `zones`, bottom of zone 1 to the max. */
@@ -212,4 +226,35 @@ test("the app follows saved settings at once, even if the phone refuses them", (
   stop();
   expect(seen).toEqual([{ ...NO_HEART, maxBpm: 200 }]);
   expect(appHeart().maxBpm).toBe(200);
+});
+
+// TASK-566: the file is written through a copy beside it.
+const HEART_COPY_URI = `${HEART_URI}.copy`;
+
+test("a save cut short after the file was emptied loses nothing", () => {
+  saveHeart({ ...NO_HEART, restBpm: 50 });
+  disk.failingWrites.add(HEART_URI);
+  saveHeart({ ...NO_HEART, restBpm: 50, maxBpm: 190 });
+  expect(disk.files.get(HEART_URI)).toBe("");
+  expect(loadHeart()).toEqual({ ...NO_HEART, restBpm: 50, maxBpm: 190 });
+});
+
+test("a copy that could not be written leaves the settings of before", () => {
+  saveHeart({ ...NO_HEART, restBpm: 50 });
+  disk.failingWrites.add(HEART_COPY_URI);
+  saveHeart({ ...NO_HEART, restBpm: 60 });
+  expect(loadHeart()).toEqual({ ...NO_HEART, restBpm: 50 });
+});
+
+test("nothing set by hand removes the copy too", () => {
+  saveHeart(hand(null, 120, null, null, null));
+  expect(disk.files.has(HEART_COPY_URI)).toBe(true);
+  saveHeart(NO_HEART);
+  expect(disk.files.has(HEART_COPY_URI)).toBe(false);
+});
+
+test("settings kept before the copy existed are read as they are", () => {
+  const heart = { maxBpm: 188, restBpm: 52, limits: [null, null, 150, null, null] };
+  disk.files.set(HEART_URI, JSON.stringify(heart));
+  expect(loadHeart()).toEqual(heart);
 });

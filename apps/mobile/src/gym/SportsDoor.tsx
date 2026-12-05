@@ -17,6 +17,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { useUnits } from "../units/useUnits";
 import { type Equipment, isBodyweightDay } from "./bodyweight";
 import { ExerciseFigure } from "./ExerciseFigure";
 import { MOVES } from "./moves";
@@ -151,14 +152,26 @@ export function proposalKey(
   return `${goal}|${equipment}|${sports.join(",")}`;
 }
 
-const OPTIONS: readonly { sport: PlanSport; title: string; line: string }[] = [
+/** `lineMi` is the line with miles in «Settings» (TASK-560 B, the user's
+ * S5), where it says the distances. */
+const OPTIONS: readonly {
+  sport: PlanSport;
+  title: string;
+  line: string;
+  lineMi?: string;
+}[] = [
   { sport: "gym", title: tLater("Gym"), line: tLater("With weights and machines") },
   {
     sport: "body",
     title: tLater("Bodyweight"),
     line: tLater("At home or in the park, no equipment"),
   },
-  { sport: "run", title: tLater("Running"), line: tLater("Toward 5, 10, 21 or 42 km") },
+  {
+    sport: "run",
+    title: tLater("Running"),
+    line: tLater("Toward 5, 10, 21 or 42 km"),
+    lineMi: tLater("Toward 3.1 · 6.2 · 13.1 · 26.2 mi"),
+  },
   {
     sport: "walk",
     title: tLater("Walking and hiking"),
@@ -211,6 +224,7 @@ export function SportsDoor({
   chosen: readonly PlanSport[];
   onToggle: (sport: PlanSport) => void;
 }) {
+  const units = useUnits();
   return (
     <>
       <View style={styles.heading}>
@@ -252,7 +266,9 @@ export function SportsDoor({
             </View>
             <View style={styles.optionText}>
               <Text style={styles.optionTitle}>{t(one.title)}</Text>
-              <Text style={styles.optionLine}>{t(one.line)}</Text>
+              <Text style={styles.optionLine}>
+                {t(units === "mi" && one.lineMi !== undefined ? one.lineMi : one.line)}
+              </Text>
             </View>
             <View style={[styles.box, on && styles.boxOn]}>
               {on && <Text style={styles.boxText}>✓</Text>}

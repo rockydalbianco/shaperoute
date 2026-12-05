@@ -1461,20 +1461,20 @@ export const DE: Table = {
   "Intermediate@@runner": "Fortgeschritten",
   "Expert@@runner": "Erfahren",
   Yes: "Ja",
-  "Your runs say {pace}/km over 10 km: update the paces?":
-    "Deine Läufe sagen {pace}/km auf 10 km: Tempos aktualisieren?",
-  "From your {pace}/km over 10 km and your long run of {long}.":
-    "Aus deinem {pace}/km auf 10 km und deinem langen Lauf von {long}.",
+  "Your runs say {pace} over {race}: update the paces?":
+    "Deine Läufe sagen {pace} auf {race}: Tempos aktualisieren?",
+  "From your {pace} over {race} and your long run of {long}.":
+    "Aus deinem {pace} auf {race} und deinem langen Lauf von {long}.",
   "How do you run today?": "Wie läufst du heute?",
   "Make my paces": "Meine Tempos erstellen",
   "Two answers and the plan's paces are yours.":
     "Zwei Antworten, und die Tempos des Plans sind deine.",
   "Your paces": "Deine Tempos",
-  "at {pace}/km": "mit {pace}/km",
-  "10 km in {time}": "10 km in {time}",
+  "at {pace}": "mit {pace}",
+  "{race} in {time}": "{race} in {time}",
   "At the end of each cycle": "Am Ende jedes Zyklus",
-  "Easy: your pace over 10 km + 1:05. Long: + 1:15. Intervals of 400 m: − 0:25. The long run starts from yours and grows 1 km a week; the easy run is about half of it.":
-    "Locker: dein 10-km-Tempo + 1:05. Lang: + 1:15. Intervalle über 400 m: − 0:25. Der lange Lauf beginnt bei deinem und wächst 1 km pro Woche; der lockere ist etwa halb so lang.",
+  "Easy: your pace over {race} + {easy}. Long: + {long}. Intervals of 400 m: − {intervals}. The long run starts from yours and grows {step} a week; the easy run is about half of it.":
+    "Locker: dein Tempo auf {race} + {easy}. Lang: + {long}. Intervalle über 400 m: − {intervals}. Der lange Lauf beginnt bei deinem und wächst {step} pro Woche; der lockere ist etwa halb so lang.",
   "How I work them out": "So berechne ich sie",
   "I don't know: I'll pick my level": "Weiß ich nicht: ich wähle mein Niveau",
   "I look at your runs: if you got faster, I propose new paces.":
@@ -1482,8 +1482,9 @@ export const DE: Table = {
   "The longest run you do without strain":
     "Der längste Lauf, den du ohne Mühe schaffst",
   "Your long run, today": "Dein langer Lauf, heute",
-  "Your pace over 10 km": "Dein Tempo auf 10 km",
+  "Your pace over {race}": "Dein Tempo auf {race}",
   "minutes per km": "Minuten pro km",
+  "minutes per mile": "Minuten pro Meile",
   "{n} minutes": "{n} Minuten",
   Beginner: "Einsteiger",
   // src/gym/SportsDoor.tsx, bodyweight.ts, GymPlanWizard.tsx (TASK-461 A2, approved 2026-11-11)
@@ -1635,6 +1636,7 @@ export const DE: Table = {
   "Weeks: {first} · {second} · {third} … {last}":
     "Wochen: {first} · {second} · {third} … {last}",
   "Toward 5, 10, 21 or 42 km": "Richtung 5, 10, 21 oder 42 km",
+  "Toward 3.1 · 6.2 · 13.1 · 26.2 mi": "Richtung 3,1 · 6,2 · 13,1 · 26,2 mi",
   "Walking and hiking": "Gehen und Wandern",
   "Toward 10, 15, 20, 30 km": "Richtung 10, 15, 20, 30 km",
   Cycling: "Radfahren",
@@ -1684,6 +1686,7 @@ export const DE: Table = {
   "easy, you can talk": "locker, du kannst reden",
   "fast + recovery": "schnell + Erholung",
   "more km, slowly": "mehr km, langsam",
+  "more miles, slowly": "mehr Meilen, langsam",
   Workout: "Training",
   "Only sets logged live count.": "Es zählen nur live eingetragene Sätze.",
   // src/screens/ChooseScreen.tsx (TASK-375)
@@ -4045,6 +4048,9 @@ export const DE: Table = {
   "Only the barcode goes to Open Food Facts, to find the product.":
     "Nur der Barcode geht an Open Food Facts, um das Produkt zu finden.",
   "from Open Food Facts": "von Open Food Facts",
+  // TASK-541 part B: what a screen reader says, never shown
+  "{kcal} per 100 g": "{kcal} pro 100 g",
+  // end of TASK-541 part B
   "Check the numbers against the label: you can correct them.":
     "Vergleiche die Zahlen mit dem Etikett: Du kannst sie korrigieren.",
   "Use this food": "Dieses Lebensmittel verwenden",
@@ -4237,9 +4243,13 @@ export const DE: Table = {
   "A usual day is the average of what you used in your last seven days. To lose weight MuW takes 600 kcal a day off it, the amount the NHS gives, only for adults with a body mass index of 25 or more, and never below 1,400 kcal a day for women or 1,900 for men (NHS 12-week weight loss plan). To gain weight MuW suggests no number. Sources read on 24 November 2026. MuW is not made by health professionals: better to write your own number, or your dietitian's.":
     "Ein üblicher Tag ist der Durchschnitt dessen, was du in den letzten sieben Tagen verbraucht hast. Zum Abnehmen zieht MuW 600 kcal am Tag ab, die Menge, die der NHS nennt, nur für Erwachsene mit einem Body-Mass-Index ab 25 und nie unter 1.400 kcal am Tag für Frauen oder 1.900 für Männer (12-Wochen-Abnehmplan des NHS). Zum Zunehmen schlägt MuW keine Zahl vor. Quellen gelesen am 24. November 2026. MuW wird nicht von Gesundheitsfachleuten gemacht: Besser schreibst du deine eigene Zahl oder die deiner Ernährungsberatung.",
 
+  // src/nutrition (TASK-563: the groups of the recipes; approved by the user on 2026-12-05)
+  "First courses": "Erste Gänge",
+  "Main courses": "Hauptgerichte",
+  Desserts: "Desserts",
+
   // src/nutrition (TASK-489 part L: the recipes; approved by the user on 2026-11-27)
   Recipes: "Rezepte",
-  "Lunch and dinner": "Mittag- und Abendessen",
   "1 serving": "1 Portion",
   "{count} servings": "{count} Portionen",
   "Preparation: {minutes} min": "Vorbereitung: {minutes} Min.",
@@ -4797,6 +4807,12 @@ export const DE: Table = {
   "Trace the photo with Draw or Line. It stays on your phone.":
     "Zeichne das Foto mit Zeichnen oder Linie nach. Es bleibt auf deinem Telefon.",
   // end of TASK-347 part E3
+
+  // TASK-347 part E4: «Measure», the ruler of «Draw on the map»
+  Measure: "Messen",
+  "Tap two points to measure the distance as the crow flies. Tap again to start over.":
+    "Tippe auf zwei Punkte, um die Luftlinie zu messen. Tippe erneut, um neu anzufangen.",
+  // end of TASK-347 part E4
 
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":

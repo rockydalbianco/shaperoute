@@ -6,6 +6,7 @@ import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { answers, apiError, type MemorySecureStore } from "../account/testing";
 import type { AccountState } from "../account/useAccount";
 import { saveLanguageChoice } from "../i18n/language";
+import { sessionMark } from "./pushSent";
 import { usePushNotifications } from "./usePushNotifications";
 
 jest.mock("expo-notifications");
@@ -101,11 +102,25 @@ test("on, with the phone allowing it, the token goes once in the app's language"
     userId: user.id,
     token: PHONE,
     language: "it",
+    session: sessionMark("one"),
   });
   // The account read again, or another opening: nothing new to send.
   await rerender({ token: "one", push: true });
   await act(async () => {});
   expect(fetchFn).toHaveBeenCalledTimes(1);
+});
+
+test("signed in again, a new session sends the token again (TASK-567)", async () => {
+  phone.phone.permission = "granted";
+  const fetchFn = answers({ status: 204 }, { status: 204 });
+  const { rerender } = await hook(fetchFn, { token: "one", push: true });
+  await rerender({ token: "two", push: true });
+  await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
+  expect(calls(fetchFn)).toEqual([
+    "PUT http://api/me/push-token",
+    "PUT http://api/me/push-token",
+  ]);
+  expect(keychain.kept.get(SENT_KEY)).not.toContain("two");
 });
 
 test("the phone is never asked from here: only the switch asks", async () => {

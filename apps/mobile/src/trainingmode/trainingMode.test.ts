@@ -2,6 +2,8 @@ import { NUTRITION_ON } from "../nutrition/nutritionOn";
 import { APP_PAGES, SKI_PAGES } from "../skimode/skiMode";
 import {
   barPagesOf,
+  FLIGHT_PAGES,
+  isFlightMode,
   isOutingsMode,
   isTrainingMode,
   isYogaMode,
@@ -307,5 +309,57 @@ describe("the Yoga mode (TASK-531 part B3)", () => {
     expect(pageAfterModeChange("yogaPractice", "yoga", "app")).toBe("choose");
     expect(pageAfterModeChange("explore", "yoga", "app")).toBeNull();
     expect(pageAfterModeChange("yogaPractice", "yoga", "training")).toBe("choose");
+  });
+});
+
+describe("the paragliding mode (TASK-526 part C)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    outings: { choose: "Today out", outings: "Outings" },
+    flight: { choose: "Today flight", takeoffs: "Takeoffs" },
+  };
+
+  it("off until part C3: paragliding stays in the app as always", () => {
+    expect(isFlightMode("paragliding")).toBe(false);
+    expect(modeOf("paragliding")).toBe("app");
+    expect(barPagesOf("paragliding")).toBe(APP_PAGES);
+    expect(shellPagesOf("paragliding", app, own)).toBe(app);
+  });
+
+  it("on, takes paragliding only", () => {
+    expect(isFlightMode("paragliding", true)).toBe(true);
+    expect(modeOf("paragliding", true, true, true)).toBe("flight");
+    expect(modeOf("skimo", true, true, true)).toBe("outings");
+    expect(modeOf("stretch", true, true, true)).toBe("app");
+    expect(modeOf("run", true, true, true)).toBe("app");
+    expect(modeOf("yoga", true, true, true)).toBe("yoga");
+  });
+
+  it("keeps Explore: Feed, Today, Takeoffs, Explore, Profile", () => {
+    expect(FLIGHT_PAGES).toEqual(["feed", "choose", "takeoffs", "explore", "profile"]);
+    expect(pagesOfMode("flight")).toBe(FLIGHT_PAGES);
+    expect(FLIGHT_PAGES).not.toContain("messages");
+  });
+
+  it("builds its bar from its two pages and the app's Feed, Explore and Profile", () => {
+    expect(shellPagesOf("paragliding", app, own, true, true, true)).toEqual([
+      "Feed",
+      "Today flight",
+      "Takeoffs",
+      "Explore",
+      "Profile",
+    ]);
+    // Without its pages given, the app's bar as always.
+    const { flight: _, ...withoutFlight } = own;
+    expect(shellPagesOf("paragliding", app, withoutFlight, true, true, true)).toBe(app);
+  });
+
+  it("opens «Today» coming on, sends «Takeoffs» to «Draw» going off", () => {
+    expect(pageAfterModeChange("explore", "app", "flight")).toBe("choose");
+    expect(pageAfterModeChange("takeoffs", "flight", "app")).toBe("choose");
+    expect(pageAfterModeChange("explore", "flight", "app")).toBeNull();
+    expect(pageAfterModeChange("takeoffs", "flight", "outings")).toBe("choose");
   });
 });

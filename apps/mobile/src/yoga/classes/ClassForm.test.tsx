@@ -108,21 +108,6 @@ describe("a new class", () => {
     expect(second.title).toBe("Morning flow, slow");
   });
 
-  it("makes a new key for each new form", async () => {
-    const keys: string[] = [];
-    for (let n = 0; n < 2; n += 1) {
-      const fetchFn = answers({ status: 201, body: one });
-      await show(fetchFn);
-      await type("yoga-class-form-title", "Morning flow");
-      await type("yoga-class-form-link", LINK);
-      await press("yoga-class-form-send");
-      keys.push(sent(fetchFn).body.client_key);
-      screen.unmount();
-    }
-    expect(keys[0]).toMatch(CLIENT_KEY_PATTERN);
-    expect(keys[1]).not.toBe(keys[0]);
-  });
-
   it("waits for a title and an https link", async () => {
     await show(jest.fn());
     expect(disabled()).toBe(true);

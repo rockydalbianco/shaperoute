@@ -274,6 +274,7 @@ def test_a_teacher_publishes_a_class_and_the_others_read_it(
             "public_id": ada_id,
             "username": "ada",
             "photo": None,
+            "photo_url": None,
             "about": "Hatha since 2012.",
         },
         "i_booked": False,
@@ -726,7 +727,7 @@ def test_the_teacher_reads_name_and_picture_of_who_booked_never_the_email(
     # In the order they booked.
     assert [person.username for person in body.people] == ["cleo", "bob"]
     for person in answer.json()["people"]:
-        assert set(person) == {"public_id", "username", "photo"}
+        assert set(person) == {"public_id", "username", "photo", "photo_url"}
     assert "@" not in answer.text and "email" not in answer.text
     # Nor anywhere a class is answered.
     for path in ("/yoga-classes", "/me/yoga-classes", f"/yoga-classes/{lesson['id']}"):

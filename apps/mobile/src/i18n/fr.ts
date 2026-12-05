@@ -4446,6 +4446,11 @@ export const FR: Table = {
   "Outings mode": "Mode sorties",
   "Turns MuW into your outings app": "Fait de MuW ton appli de sorties",
   "Top@@outing": "Alt. max",
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Dernier vol",
+  // TASK-526 part C: the paragliding mode in the sport panel; approved by the user on 2026-12-05.
+  "Paragliding mode": "Mode parapente",
+  "Turns MuW into your paragliding app": "Fait de MuW ton appli de parapente",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Ouvre la page du groupe",
@@ -4648,6 +4653,11 @@ export const FR: Table = {
   "Start again": "Recommencer",
   "Your course": "Ton cours",
   // end of TASK-531 part C
+  // TASK-531 part D: the stages of «Sun salutation».
+  "Piece by piece": "Morceau par morceau",
+  "Slow salutation": "Salutation lente",
+  "The whole salutation": "La salutation complète",
+  // end of TASK-531 part D
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
   "Near {place}": "Près de {place}",
@@ -4681,15 +4691,57 @@ export const FR: Table = {
   "Season leaderboard": "Classement de la saison",
   "You and whom you follow, on published days.":
     "Toi et les personnes que tu suis, sur les journées publiées.",
+  // TASK-549 part G: the shared rating and après-ski, the evenings.
+  "Share rating and après-ski": "Partager la note et l'après-ski",
+  "Shared: it counts on the evenings leaderboard once the day is published.":
+    "Partagé : compte dans le classement des soirées une fois la journée publiée.",
+  "Could not share. Try again.": "Le partage n'a pas marché. Réessaie.",
+  "Evenings leaderboard": "Classement des soirées",
+  "{count} evening": "{count} soirée",
+  "{count} evenings": "{count} soirées",
+  "No shared evenings yet.": "Pas encore de soirée partagée.",
+  "The leaderboard could not load.": "Le classement n'a pas pu se charger.",
 
-  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
-  "Last flight": "Dernier vol",
+  // src/match/ (TASK-552 part B3: the match recorded; approved by the user on 2026-12-04: «Sì, approvo»)
+  "11-a-side": "À 11",
+  "7-a-side": "À 7",
+  "Position@@match": "Poste",
+  Goalkeeper: "Gardien",
+  Defender: "Défenseur",
+  Midfielder: "Milieu",
+  Forward: "Attaquant",
+  Winger: "Ailier",
+  Pivot: "Pivot",
+  Universal: "Universel",
+  "Your team": "Ton équipe",
+  Opponent: "Adversaire",
+  Goal: "But",
+  Assist: "Passe décisive",
+  "Yellow card": "Jaune",
+  "Red card": "Rouge",
+  "1st half": "1re mi-temps",
+  "Half-time": "Mi-temps",
+  "2nd half": "2e mi-temps",
+  "Final score": "Score final",
+  Us: "Nous",
+  Them: "Eux",
+  Won: "Gagné",
+  Lost: "Perdu",
+  Tied: "Nul",
+  "Where you played": "Où tu as joué",
+  // end of TASK-552 part B3
+
   // TASK-347 part E1: the magnet of «Draw on the map»
   Magnet: "Aimant",
   "Faithful@@magnet": "Fidèle",
   "Normal@@magnet": "Normal",
   "Roads@@magnet": "Routes",
   // end of TASK-347 part E1
+
+  // TASK-347 part E2: a corner of a tapped line moved with «Move»
+  "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
+    "Fais glisser la figure ou la carte. Garde le doigt immobile sur une ligne ou un coin, puis fais glisser. Deux doigts changent la taille et la font tourner.",
+  // end of TASK-347 part E2
 
   // src/yoga/classes/ (TASK-548 part C)
   "New class": "Nouveau cours",

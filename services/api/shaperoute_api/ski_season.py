@@ -40,6 +40,13 @@ LONG_SEASON = f"A season is at most {MAX_SEASON_DAYS} days."
 BACKWARDS = "«to» comes before «from»."
 
 
+# Of a day's run_stats, the ski queries read only its parts (stored_parts),
+# as a `stats` of that one key: the rest (splits, profile) is not sent nor
+# parsed (TASK-555 part B). No stats, or none of parts, is {"ski_parts":
+# null}, which stored_parts reads as no parts, as it read the whole.
+PARTS_COLUMN = "jsonb_build_object('ski_parts', rs.stats -> 'ski_parts') AS stats"
+
+
 class SkiSeasonResortBody(BaseModel):
     """A resort of the season: one of `SkiSeasonBody.resorts`."""
 
@@ -202,7 +209,7 @@ def ski_season_routes() -> APIRouter:
         since, until = season_bounds(from_day, to_day)
         with accounts.database.connect() as conn:
             rows: list[Mapping[str, Any]] = conn.execute(
-                "SELECT rs.stats, s.id AS resort_id, s.name AS resort_name,"
+                f"SELECT {PARTS_COLUMN}, s.id AS resort_id, s.name AS resort_name,"
                 " ST_Y(s.center::geometry) AS resort_lat,"
                 " ST_X(s.center::geometry) AS resort_lon"
                 " FROM runs r"

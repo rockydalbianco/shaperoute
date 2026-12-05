@@ -19,6 +19,10 @@ import { useUsualUse } from "./useUsualUse";
 /** The numbers of the picture at the door: an example, and said so. */
 const EXAMPLE = { eaten: 1850, used: 2300 } as const;
 
+/** The unit beside the numbers of energy (TASK-538, U3): written the same in
+ * every language, as on the foods (MealCard.tsx). */
+const KCAL = "kcal";
+
 // In English; shown with t() in the app's language.
 const PURPOSE_NAMES: { readonly [P in Purpose]: string } = {
   track: tLater("Keep track of what I eat"),
@@ -79,8 +83,19 @@ export function NutritionWelcome({ onDone, now }: Props) {
           <EnergyRings shares={ringShares(EXAMPLE.eaten, EXAMPLE.used, null)} />
           <View style={styles.exampleText}>
             <Text style={styles.note}>{t("Example")}</Text>
-            <Text style={styles.text}>{`${t("Eaten")} ${EXAMPLE.eaten}`}</Text>
-            <Text style={styles.text}>{`${t("Used (est.)")} ${EXAMPLE.used}`}</Text>
+            {/* The dots of the diary: which ring is which. */}
+            <View style={styles.exampleLine}>
+              <Dot colour={color.food} testID="welcome-dot-eaten" />
+              <Text style={styles.text}>
+                {`${t("Eaten")} ${EXAMPLE.eaten} ${KCAL}`}
+              </Text>
+            </View>
+            <View style={styles.exampleLine}>
+              <Dot colour={color.energy} testID="welcome-dot-used" />
+              <Text style={styles.text}>
+                {`${t("Used (est.)")} ${EXAMPLE.used} ${KCAL}`}
+              </Text>
+            </View>
           </View>
         </View>
         {HOW.map(([title, line]) => (
@@ -196,18 +211,29 @@ export function NutritionWelcome({ onDone, now }: Props) {
         <Text style={styles.note}>
           {t("Best: write your own number, or your dietitian's.")}
         </Text>
-        <TextInput
-          style={gymStyles.input}
-          value={text}
-          onChangeText={setText}
-          keyboardType="number-pad"
-          maxLength={String(TARGET_KCAL.max).length}
-          placeholderTextColor={color.textFaint}
-          keyboardAppearance={keyboardTone}
-          returnKeyType="done"
-          accessibilityLabel={t("kcal a day")}
-          testID="welcome-target"
-        />
+        <View style={styles.unitLine}>
+          <TextInput
+            style={[gymStyles.input, styles.unitField]}
+            value={text}
+            onChangeText={setText}
+            keyboardType="number-pad"
+            maxLength={String(TARGET_KCAL.max).length}
+            placeholderTextColor={color.textFaint}
+            keyboardAppearance={keyboardTone}
+            returnKeyType="done"
+            accessibilityLabel={t("kcal a day")}
+            testID="welcome-target"
+          />
+          <Text
+            style={styles.note}
+            // The field's label says it already.
+            importantForAccessibility="no"
+            accessibilityElementsHidden
+            testID="welcome-unit"
+          >
+            {KCAL}
+          </Text>
+        </View>
       </View>
       <EstimateBox
         purpose={settings.purpose}
@@ -230,6 +256,19 @@ export function NutritionWelcome({ onDone, now }: Props) {
         <Text style={gymStyles.buttonText}>{t("Start@@nutrition")}</Text>
       </Tap>
     </View>
+  );
+}
+
+/** Which ring a line is: a dot of the ring's colour, as in the diary. The
+ * line says it already, so a screen reader passes over it. */
+function Dot({ colour, testID }: { colour: string; testID: string }) {
+  return (
+    <View
+      style={[styles.dot, { backgroundColor: colour }]}
+      importantForAccessibility="no"
+      accessibilityElementsHidden
+      testID={testID}
+    />
   );
 }
 
@@ -272,6 +311,16 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: space.xs,
   },
+  exampleLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+  },
+  dot: {
+    width: space.sm,
+    height: space.sm,
+    borderRadius: space.sm / 2,
+  },
   choices: {
     gap: space.sm,
   },
@@ -296,6 +345,15 @@ const styles = StyleSheet.create({
   },
   field: {
     gap: space.xs,
+  },
+  // The field, and «kcal» beside it.
+  unitLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
+  unitField: {
+    flex: 1,
   },
   wide: {
     flex: 0,

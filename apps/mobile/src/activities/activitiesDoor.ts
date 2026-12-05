@@ -26,6 +26,7 @@ import { type DrawingChoice, isSeen } from "../api/drawings";
 import { appBody } from "../body/bodyProfile";
 import { tellUnlocked } from "../game/unlockedRuns";
 import { forgetGearFor, keepGearFor, sendWaitingGear } from "../gear/gearOut";
+import { forgetMatchFor, keepMatchOfRun, sendWaitingMatches } from "../match/matchOut";
 import { t, tLater } from "../i18n";
 import { metresBetween } from "../map/coordinates";
 import type { SavedRun } from "../navigation/trackStore";
@@ -455,6 +456,15 @@ export function useActivitiesOf(
           ended = true;
           endSession(token);
         }
+        // The matches of football and five-a-side (TASK-552 part B3).
+        if (
+          !ended &&
+          (await sendWaitingMatches(baseUrl, token, owner, { fetchFn, key })) ===
+            "session_ended"
+        ) {
+          ended = true;
+          endSession(token);
+        }
         // And what waits for Strava. A run that ends meanwhile still makes
         // another round.
         if (
@@ -583,6 +593,13 @@ export function useActivitiesOf(
       }
       // Its gear (gear/gearOut.ts).
       keepGearFor(owner, recorded.id, gear);
+      // Its match, for football and five-a-side (match/matchOut.ts).
+      keepMatchOfRun(
+        owner,
+        recorded.id,
+        drawing?.activity ?? null,
+        recorded.request.track,
+      );
       recount();
       justKept.current.set(recorded.id, Date.now());
       void send();
@@ -629,6 +646,7 @@ export function useActivitiesOf(
         stopWaiting(owner, id);
         forgetSleepFor(owner, id);
         forgetGearFor(owner, id);
+        forgetMatchFor(owner, id);
         recount();
       }
     },

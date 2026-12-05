@@ -17,6 +17,13 @@ import { StyleSheet } from "react-native";
 import { dayLabel } from "../activities/activityText";
 import * as seasonDays from "../api/skiSeasonDays";
 import {
+  forgetNotes,
+  loadNotes,
+  saveNotes,
+  sendShares,
+  shareNotes,
+} from "../ski/dayNotesStore";
+import {
   DrawingsContext,
   type DrawingsDoor,
   useDrawingsDoor,
@@ -57,6 +64,9 @@ type Door = {
   skiDaysOf?: DrawingsDoor["skiDaysOf"];
   skiDayDrawingOf?: DrawingsDoor["skiDayDrawingOf"];
   skiSeasonOf?: DrawingsDoor["skiSeasonOf"];
+  shareSkiNotesOf?: DrawingsDoor["shareSkiNotesOf"];
+  unshareSkiNotesOf?: DrawingsDoor["unshareSkiNotesOf"];
+  skiEveningsBoardOf?: DrawingsDoor["skiEveningsBoardOf"];
 };
 
 function DoorWith({ children, ...given }: Door & { children: ReactNode }) {
@@ -101,6 +111,7 @@ async function shown(door: Door, signedIn = true) {
 beforeEach(() => {
   saveUnitsChoice("km");
   keepSkiDay(null);
+  forgetNotes();
 });
 
 test("the days of a resort, or all of them", () => {
@@ -253,4 +264,69 @@ test("the rows have no face of their own: the card's shows through", async () =>
         .props.style,
     ),
   ).toMatchObject({ backgroundColor: color.sport.snow });
+});
+
+test("the shared notes waiting go once the days come, then the evenings' board", async () => {
+  // Shared at the end of the day, before it was saved (TASK-549 part G).
+  saveNotes(paganella.key, { rating: 4, apres: true });
+  shareNotes(paganella.key, true);
+  saveNotes("never-saved", { rating: 2, apres: null });
+  shareNotes("never-saved", true);
+  const shareSkiNotesOf = jest.fn(async () => "sent" as const);
+  const skiEveningsBoardOf = jest.fn(async (from: string, to: string) => ({
+    from,
+    to,
+    rows: [],
+  }));
+  await shown({
+    skiDaysOf: async () => answer(DAYS),
+    shareSkiNotesOf,
+    unshareSkiNotesOf: async () => "sent",
+    skiEveningsBoardOf,
+  });
+  expect(shareSkiNotesOf).toHaveBeenCalledTimes(1);
+  expect(shareSkiNotesOf).toHaveBeenCalledWith(paganella.key, {
+    rating: 4,
+    apres: true,
+  });
+  expect(loadNotes(paganella.key).sharing).toBe("sent");
+  expect(loadNotes("never-saved").sharing).toBe("put");
+  expect(skiEveningsBoardOf).toHaveBeenLastCalledWith("2026-07-01", "2027-06-30");
+  expect(
+    screen.getByRole("header", { name: "Evenings leaderboard" }),
+  ).toBeOnTheScreen();
+  expect(screen.getByText("No shared evenings yet.")).toBeOnTheScreen();
+});
+
+test("a day shared on its own page while «Days» stays: the board asks again", async () => {
+  // The day's page sends the share itself (SkiDayNotes): the board under
+  // the days hears of it when it lands, not at the next start.
+  const share = jest.fn(async () => "sent" as const);
+  const skiEveningsBoardOf = jest.fn(async (from: string, to: string) => ({
+    from,
+    to,
+    rows: [],
+  }));
+  await shown({
+    skiDaysOf: async () => answer(DAYS),
+    shareSkiNotesOf: share,
+    unshareSkiNotesOf: async () => "sent",
+    skiEveningsBoardOf,
+  });
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    saveNotes(kronplatz.key, { rating: 5, apres: true });
+    shareNotes(kronplatz.key, true);
+  });
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    await sendShares({ share, unshare: async () => "sent" });
+  });
+  expect(loadNotes(kronplatz.key).sharing).toBe("sent");
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    shareNotes(kronplatz.key, false);
+    await sendShares({ share, unshare: async () => "sent" });
+  });
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(3);
 });

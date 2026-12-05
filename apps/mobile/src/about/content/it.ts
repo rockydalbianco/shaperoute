@@ -426,6 +426,13 @@ const privacy: AboutDocument = {
       ],
     },
     {
+      heading: "Lezioni di yoga dal vivo",
+      blocks: [
+        "Le lezioni di yoga dal vivo sono per maggiorenni (18+). Un insegnante che vuole tenerle manda a chi gestisce MuW, per e-mail, un documento d'identità, un attestato da insegnante e la prova dell'assicurazione. Li controlliamo e non li teniamo: il nostro server tiene solo il giorno del controllo e le due righe che l'insegnante scrive su di sé. Chi ha fatto l'accesso a MuW vede le lezioni di un insegnante con il suo nome, la sua foto e quelle due righe.",
+        "Se prenoti una lezione, l'insegnante vede il tuo nome e la tua foto, mai la tua e-mail o il tuo numero di telefono. Il link della videochiamata dell'insegnante va solo a chi ha prenotato, da 15 minuti prima dell'inizio. La lezione si tiene sulla videochiamata dell'insegnante, non dentro MuW: né MuW né l'insegnante la registrano, e vale l'informativa sulla privacy di quel servizio di videochiamate. Cancelliamo le tue lezioni e le tue prenotazioni quando cancelli l'account.",
+      ],
+    },
+    {
       heading: "Feedback",
       blocks: [
         "Quando ci scrivi da «Mandaci un feedback» in «Impostazioni», teniamo il tuo messaggio, la versione dell'app, il sistema del telefono (iOS o Android) e quando l'hai mandato. Chi gestisce MuW lo riceve per email con il tuo nome utente e il tuo indirizzo email, per leggerlo e, se serve, risponderti per email. Non è mai mostrato agli altri iscritti. Quando cancelli l'account, i tuoi messaggi sono cancellati con esso dal nostro server.",

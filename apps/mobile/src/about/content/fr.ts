@@ -428,6 +428,13 @@ const privacy: AboutDocument = {
       ],
     },
     {
+      heading: "Cours de yoga en direct",
+      blocks: [
+        "Les cours de yoga en direct sont réservés aux adultes (18+). Un professeur qui veut en donner envoie à la personne qui gère MuW, par e-mail, une pièce d'identité, un diplôme de professeur et une attestation d'assurance. Nous les vérifions et ne les gardons pas : notre serveur garde seulement le jour de la vérification et les deux lignes que le professeur écrit sur lui. Toute personne connectée à MuW voit les cours d'un professeur avec son nom, sa photo et ces deux lignes.",
+        "Si tu réserves un cours, le professeur voit ton nom et ta photo, jamais ton e-mail ni ton numéro de téléphone. Le lien de l'appel vidéo du professeur va seulement à ceux qui ont réservé, à partir de 15 minutes avant le début. Le cours a lieu sur l'appel vidéo du professeur, pas dans MuW : ni MuW ni le professeur ne l'enregistrent, et la politique de confidentialité de ce service d'appel vidéo s'applique. Quand tu supprimes ton compte, nous supprimons tes cours et tes réservations.",
+      ],
+    },
+    {
       heading: "Avis",
       blocks: [
         "Quand tu nous écris depuis «Envoie-nous ton avis» dans «Réglages», nous gardons ton message, la version de l'app, le système de ton téléphone (iOS ou Android) et quand tu l'as envoyé. La personne qui gère MuW le reçoit par e-mail avec ton nom d'utilisateur et ton adresse e-mail, pour le lire et, si besoin, te répondre par e-mail. Il n'est jamais montré aux autres membres. Quand tu supprimes ton compte, tes messages sont supprimés avec lui de notre serveur.",

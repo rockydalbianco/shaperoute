@@ -6,6 +6,7 @@ import {
   isSkiMode,
   SKI_PAGES,
 } from "../skimode/skiMode";
+import { FLIGHT_MODE_ON } from "../sportmode/flightModeOn";
 import { OUTINGS_ON } from "../sportmode/outingsOn";
 import { outingActivityOf } from "../sportmode/sportMode";
 import { isWaterSport } from "../water/waterSport";
@@ -41,10 +42,23 @@ export function isYogaMode(sport: Sport, yogaOn: boolean = YOGA_ON): boolean {
   return yogaOn && sport === "yoga";
 }
 
+/**
+ * The paragliding mode (TASK-526 part C, ADR-0421): «Today» with the
+ * flight page, «Takeoffs» the map of takeoffs as a tab. Only while
+ * `flightModeOn` (FLIGHT_MODE_ON, off until part C3).
+ */
+export function isFlightMode(
+  sport: Sport,
+  flightModeOn: boolean = FLIGHT_MODE_ON,
+): boolean {
+  return flightModeOn && sport === "paragliding";
+}
+
 /** The ways the app can be: as always, for skiing, for training, for the
  * outings of a sport without «Draw», for the outings on the water, for
- * yoga. */
-export type AppMode = "app" | "ski" | "training" | "outings" | "water" | "yoga";
+ * flying, for yoga. */
+export type AppMode =
+  "app" | "ski" | "training" | "outings" | "water" | "flight" | "yoga";
 
 /**
  * The four sports on the water (TASK-533 part C, ADR-0428): in the «Outings»
@@ -61,6 +75,7 @@ export function modeOf(
   sport: Sport,
   outingsOn: boolean = OUTINGS_ON,
   yogaOn: boolean = YOGA_ON,
+  flightModeOn: boolean = FLIGHT_MODE_ON,
 ): AppMode {
   if (isSkiMode(sport)) {
     return "ski";
@@ -71,6 +86,9 @@ export function modeOf(
   if (isYogaMode(sport, yogaOn)) {
     return "yoga";
   }
+  if (isFlightMode(sport, flightModeOn)) {
+    return "flight";
+  }
   if (!isOutingsMode(sport, outingsOn)) {
     return "app";
   }
@@ -79,7 +97,12 @@ export function modeOf(
 
 /** A page of the tab bar, as the app names its screens. */
 export type BarPage =
-  SkiBarPage | "trainingWorkouts" | "trainingFood" | "outings" | "yogaPractice";
+  | SkiBarPage
+  | "trainingWorkouts"
+  | "trainingFood"
+  | "outings"
+  | "takeoffs"
+  | "yogaPractice";
 
 /**
  * The pages of the training mode: Feed, Today, Workouts, Food, Profile. As
@@ -124,6 +147,20 @@ export const OUTINGS_PAGES: readonly BarPage[] = [
 export const WATER_PAGES: readonly BarPage[] = ["feed", "choose", "explore", "profile"];
 
 /**
+ * The pages of the paragliding mode: Feed, Today, Takeoffs, Explore,
+ * Profile (the user's choices of 2026-11-28 and 2026-11-29, ADR-0421).
+ * «Today» is the page «choose» of the app, as in the other modes;
+ * «Takeoffs» the map of takeoffs (TASK-493) over the whole page.
+ */
+export const FLIGHT_PAGES: readonly BarPage[] = [
+  "feed",
+  "choose",
+  "takeoffs",
+  "explore",
+  "profile",
+];
+
+/**
  * The pages of the Yoga mode: Feed, Today, Practice, Explore, Profile (the
  * user's choice of 2026-12-02, ADR-0426), as the «Outings» mode's. The
  * courses have no tab: they are inside «Practice».
@@ -147,6 +184,8 @@ export function pagesOfMode(mode: AppMode): readonly BarPage[] {
       return OUTINGS_PAGES;
     case "water":
       return WATER_PAGES;
+    case "flight":
+      return FLIGHT_PAGES;
     case "yoga":
       return YOGA_PAGES;
     default:
@@ -166,13 +205,14 @@ const OWN_PAGES: Readonly<Record<AppMode, readonly string[]>> = {
   training: ["trainingWorkouts", "trainingFood"],
   outings: ["outings"],
   water: [],
+  flight: ["takeoffs"],
   yoga: ["yogaPractice"],
 };
 
 /**
  * Where the app goes when the mode changes under it: entering a mode opens
  * «Today»; going back to the app as always, a page it has no more («Days»,
- * «Resorts», «Workouts», «Food», «Outings», «Practice») goes to «Draw». Any other page
+ * «Resorts», «Workouts», «Food», «Outings», «Takeoffs», «Practice») goes to «Draw». Any other page
  * stays where it is. Null: nothing to do.
  */
 export function pageAfterModeChange(
@@ -197,6 +237,9 @@ export type ModePages<P> = {
   /** «Today» and «Outings» (TASK-526): given by App.tsx with OUTINGS_ON.
    * On the water (TASK-533 part C) its «Today» alone. */
   outings?: { choose: P; outings: P };
+  /** «Today» and «Takeoffs» (TASK-526 part C): given by App.tsx with
+   * FLIGHT_MODE_ON. */
+  flight?: { choose: P; takeoffs: P };
   /** «Today» and «Practice» (TASK-531): given by App.tsx with YOGA_ON. */
   yoga?: { choose: P; yogaPractice: P };
 };
@@ -212,8 +255,9 @@ export function shellPagesOf<P>(
   own: ModePages<P>,
   outingsOn: boolean = OUTINGS_ON,
   yogaOn: boolean = YOGA_ON,
+  flightModeOn: boolean = FLIGHT_MODE_ON,
 ): readonly P[] {
-  const mode = modeOf(sport, outingsOn, yogaOn);
+  const mode = modeOf(sport, outingsOn, yogaOn, flightModeOn);
   // On the water «Today» is the «Outings» mode's (sportmode/OutingsToday).
   const mine: Partial<Record<BarPage, P>> | undefined =
     mode === "app" ? undefined : own[mode === "water" ? "outings" : mode];

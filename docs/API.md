@@ -1554,6 +1554,9 @@ Tipi e esempi in `shared-types` (`SignUpRequest`, `SignInRequest`,
 | `DELETE /session` | uscire, solo da questo telefono | `204` |
 | `GET /me` | chi sono | `200` `User` |
 | `DELETE /me` | cancellare l'account e tutto ciò che è suo, subito | `204` |
+| `POST /me/data-copy` | chiedere la copia dei propri dati (TASK-574) | `202` `DataCopy` `preparing`; `429 too_many_requests` se già chiesta nelle ultime 24 ore |
+| `GET /me/data-copy` | dov'è la copia | `200` `DataCopy` |
+| `GET /me/data-copy/file` | lo ZIP della copia pronta, solo al proprietario | `200` `application/zip`; `404` senza una copia pronta |
 
 - `Session` è `{ "token": "…", "user": User }`; `User` è `id`, `email`,
   `username`, `role` (`user` o `admin`) e `created_at`, più `bio` e
@@ -1586,6 +1589,19 @@ Tipi e esempi in `shared-types` (`SignUpRequest`, `SignInRequest`,
   15 minuti per la stessa email, `429 too_many_requests` con `Retry-After`,
   anche con quella giusta. Il limite dei POST di `SHAPEROUTE_RATE_LIMIT`
   vale in più.
+- **La copia dei propri dati** (TASK-574, ADR-0447): `DataCopy` è
+  `{ "state": "none" | "preparing" | "ready", "bytes": int | null,
+  "expires_at": datetime | null }`. Una copia al giorno per account; la
+  prepara un lavoratore del server, una alla volta, e la notifica
+  `data_copy_ready` dice che è pronta (mai nella campanella). Resta 7 giorni.
+  Lo ZIP ha un JSON per tabella (`data/<tabella>.json`), un GPX per corsa
+  (`runs/<id>.gpx`), le foto (`photos/…`), foto e video mandati nei
+  messaggi (`messages/…`) e `manifest.json` (conteggi, `left_out`). Degli
+  altri solo testo, data e nome utente dei messaggi delle proprie
+  conversazioni e chat; mai password, sessioni, token o chiavi. Oltre
+  `SHAPEROUTE_DATA_COPY_MAX_GB` le foto e i video rimasti restano fuori,
+  nominati in `left_out`. Senza la cartella dei media (`--media-dir`) le tre
+  rotte danno `404`.
 
 ### Sign in with Apple and Google (TASK-322, ADR-0282)
 

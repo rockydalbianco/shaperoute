@@ -140,6 +140,8 @@ test("a run day in miles: the card of today writes the run in mi (TASK-560 A)", 
     expect(screen.getByTestId("gym-guide-go-run")).toHaveTextContent(
       "Go to the run · 3.4 mi",
     );
+    // The pace in min/mi (TASK-560 B): 6:35 a km is 10:36 a mile.
+    expect(screen.getByTestId("gym-guide-pace")).toHaveTextContent("10:36 /mi");
     // Back to kilometres: the card follows at once.
     await act(async () => saveUnitsChoice("km"));
     expect(
@@ -147,6 +149,7 @@ test("a run day in miles: the card of today writes the run in mi (TASK-560 A)", 
         name: "Easy run · 5.5 km",
       }),
     ).toBeOnTheScreen();
+    expect(screen.getByTestId("gym-guide-pace")).toHaveTextContent("6:35 /km");
   } finally {
     await act(async () => saveUnitsChoice("phone"));
     forgetPlans();

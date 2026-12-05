@@ -110,7 +110,7 @@ import {
 } from "./TargetSteps";
 import { roundClimb, roundDistance } from "./targetWeeks";
 import { runDistanceText, runTitle } from "./runDay";
-import { clock, DEFAULT_RUNNER, LEVELS, withRunner } from "./runPace";
+import { DEFAULT_RUNNER, LEVELS, raceText, referenceText, withRunner } from "./runPace";
 import { RunnerPaces, RunnerQuestions } from "./RunnerStep";
 import { RunDayEditor } from "./RunDayEditor";
 import { SessionEditor } from "./SessionEditor";
@@ -1318,8 +1318,9 @@ export function GymPlanWizard({
         <>
           {heading(
             t("Your paces"),
-            t("From your {pace}/km over 10 km and your long run of {long}.", {
-              pace: clock(runner.pace_10k_s),
+            t("From your {pace} over {race} and your long run of {long}.", {
+              pace: referenceText(runner.pace_10k_s, units),
+              race: raceText(units),
               long,
             }),
           )}

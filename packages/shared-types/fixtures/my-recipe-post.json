@@ -1,0 +1,34 @@
+{
+  "key": "rc5m8q2w7x3k",
+  "id": "5b0e9c41-7a2d-4f36-8c1e-2d9f6a4b7e03",
+  "published_at": "2026-12-05T12:00:00Z",
+  "recipe": {
+    "name": "Lemon risotto",
+    "group": "first",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 20,
+    "language": "en",
+    "ingredients": [
+      { "key": "usda-168877", "grams": 160 },
+      { "key": "usda-173430", "grams": 20 },
+      { "key": "usda-170848", "grams": 30 },
+      { "text": "The zest and juice of one lemon" },
+      { "text": "A litre of vegetable stock" }
+    ],
+    "steps": [
+      "Toast the rice in half of the butter for a minute, stirring.",
+      "Add the hot stock a ladle at a time, stirring, until the rice is tender.",
+      "Off the heat, stir in the rest of the butter, the Parmesan, the lemon zest and a little juice."
+    ]
+  },
+  "photos": [
+    {
+      "n": 1,
+      "url": "/drawings/5b0e9c41-7a2d-4f36-8c1e-2d9f6a4b7e03/photos/1?v=1796472000000000",
+      "width": 4,
+      "height": 3,
+      "outfit_tags": []
+    }
+  ]
+}

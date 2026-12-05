@@ -50,6 +50,9 @@ export type TileSport = {
   swim: boolean;
   /** Calories are counted: not at the gym. */
   energy: boolean;
+  /** One of the four water sports (TASK-533 part B2b): no climb, which
+   * the sea does not have. Absent: not on the water. */
+  water?: boolean;
 };
 
 export const DEFAULT_THEME: RunTileTheme = "aurora";
@@ -68,7 +71,9 @@ export function kindsFor(sport: TileSport): TileKind[] {
     ? ["pace500", "lastSplit"]
     : sport.swim
       ? ["pace100", "lastSplit"]
-      : ["lastSplit", "climb"];
+      : sport.water === true
+        ? ["lastSplit"]
+        : ["lastSplit", "climb"];
   return [
     "distance",
     "route",

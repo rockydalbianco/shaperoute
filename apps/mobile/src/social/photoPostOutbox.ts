@@ -351,10 +351,12 @@ export async function sendWaitingPhotoPosts(
       }
     }
     // A change made while this one went stays for the next round, whole:
-    // sending it again changes nothing the API has already.
+    // sending it again changes nothing the API has already. So does a
+    // deletion: its DELETE goes then (TASK-569).
     const now = waitingPost(owner, item.key);
     if (
       now !== null &&
+      now.deleted !== true &&
       now.photos.length === 0 &&
       now.removed.length === 0 &&
       JSON.stringify([now.choice, now.order]) ===

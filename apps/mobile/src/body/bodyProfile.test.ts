@@ -15,6 +15,9 @@ import {
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
   const state = { failing: false };
+  // A write that fails after the file was emptied: the app closed by iOS
+  // in between, or the phone full (TASK-566).
+  const failingWrites = new Set<string>();
   class File {
     uri: string;
     constructor(directory: { uri: string }, name: string) {
@@ -30,6 +33,9 @@ jest.mock("expo-file-system", () => {
       files.set(this.uri, "");
     }
     write(text: string): void {
+      if (failingWrites.has(this.uri)) {
+        throw new Error("No space left on device");
+      }
       files.set(this.uri, text);
     }
     textSync(): string {
@@ -39,12 +45,19 @@ jest.mock("expo-file-system", () => {
       files.delete(this.uri);
     }
   }
-  return { File, Paths: { document: { uri: "file:///documents/" } }, files, state };
+  return {
+    File,
+    Paths: { document: { uri: "file:///documents/" } },
+    files,
+    state,
+    failingWrites,
+  };
 });
 
 const disk = jest.requireMock<{
   files: Map<string, string>;
   state: { failing: boolean };
+  failingWrites: Set<string>;
 }>("expo-file-system");
 const BODY_URI = `file:///documents/${BODY_FILE}`;
 const YEAR = 2026;
@@ -52,6 +65,7 @@ const YEAR = 2026;
 afterEach(() => {
   disk.files.clear();
   disk.state.failing = false;
+  disk.failingWrites.clear();
 });
 
 test("with nothing kept, the body is empty", () => {
@@ -108,4 +122,36 @@ test("the app follows a saved body at once, even if the phone refuses it", () =>
 test("the age is the year alone", () => {
   expect(ageIn({ ...NO_BODY, birthYear: 1990 }, YEAR)).toBe(36);
   expect(ageIn(NO_BODY, YEAR)).toBeNull();
+});
+
+// TASK-566: the file is written through a copy beside it.
+const BODY_COPY_URI = `${BODY_URI}.copy`;
+
+test("a save cut short after the file was emptied loses nothing", () => {
+  saveBody({ ...NO_BODY, weightKg: 70 }, YEAR);
+  disk.failingWrites.add(BODY_URI);
+  saveBody({ ...NO_BODY, weightKg: 70, heightCm: 180 }, YEAR);
+  expect(disk.files.get(BODY_URI)).toBe("");
+  expect(loadBody(YEAR)).toEqual({ ...NO_BODY, weightKg: 70, heightCm: 180 });
+});
+
+test("a copy that could not be written leaves the body of before", () => {
+  saveBody({ ...NO_BODY, weightKg: 70 }, YEAR);
+  disk.failingWrites.add(BODY_COPY_URI);
+  saveBody({ ...NO_BODY, weightKg: 90 }, YEAR);
+  expect(loadBody(YEAR)).toEqual({ ...NO_BODY, weightKg: 70 });
+});
+
+test("an empty body removes the copy too", () => {
+  saveBody({ ...NO_BODY, weightKg: 70 }, YEAR);
+  expect(disk.files.has(BODY_COPY_URI)).toBe(true);
+  saveBody(NO_BODY, YEAR);
+  expect(disk.files.has(BODY_COPY_URI)).toBe(false);
+  expect(loadBody(YEAR)).toEqual(NO_BODY);
+});
+
+test("a body kept before the copy existed is read as it is", () => {
+  const body = { sex: "male", weightKg: 82, heightCm: 178, birthYear: 1990 };
+  disk.files.set(BODY_URI, JSON.stringify(body));
+  expect(loadBody(YEAR)).toEqual(body);
 });

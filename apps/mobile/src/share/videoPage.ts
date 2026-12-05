@@ -104,7 +104,7 @@ const WAITING_EVERY_MS = 4000;
 const PULSE_MS = 100;
 const PULSES_STILL = 3;
 /** The dark under the words: as opaque as this at the bottom edge, along a
- * smoothstep from clear at the top (tools/ui_scrim.py), unless the scene's
+ * smoothstep from clear at the top (t² (3 − 2t)), unless the scene's
  * op says how opaque (the light veil of «Day», TASK-351 part C). */
 const SCRIM_PEAK = 0.82;
 /** On «3D», the bearings the dry run draws the map at, from one end of the

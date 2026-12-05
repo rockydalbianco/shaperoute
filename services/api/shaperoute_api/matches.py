@@ -23,7 +23,11 @@ the most goals and the most metres in one match. The app says the season.
 
 A match keeps its pitch (part B5a), the rectangle the app draws the heat
 map of the track on: four corners and where they come from, OpenStreetMap
-(GET /pitches, pitches.py) or two taps on the corners.
+(GET /pitches, pitches.py) or two taps on the corners. With it, the heat
+map (part B5d): the seconds in each of its 12 x 8 zones, worked out by the
+app at the end of the match from the fixes and their times, within the
+halves; the activity page, which gets the track short and without its
+times, draws it as the end of the match did.
 
 Basketball, tennis and padel widen this in their own parts (D, H); a match
 without a track is part B6.
@@ -101,6 +105,14 @@ MAX_CARDS = {"yellow": 2, "red": 1}
 # map or OpenStreetMap's outline give.
 PITCH_ANGLE_SLACK_DEG = 10.0
 
+# The heat map of a match (part B5d): the seconds in each zone of its
+# pitch, row by row from the top as the app draws it, each row along the
+# long side. No zone holds more than a long match.
+HEAT_COLUMNS = 12
+HEAT_ROWS = 8
+HEAT_ZONE_MAX_S = 10_800
+HEAT_ZONES = HEAT_COLUMNS * HEAT_ROWS
+
 # As the outings (sport_outings.py): a season is a year at most.
 MAX_LIST_DAYS = 400
 LONG_SEASON = f"A season is at most {MAX_LIST_DAYS} days."
@@ -114,6 +126,11 @@ HALVES_AFTER = "The halves are not inside the run."
 Name = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_NAME)
 ]
+
+
+# The whole seconds in a zone of the heat map; a JSON number with a
+# fraction, or a string, is refused rather than rounded.
+HeatZone = Annotated[int, Field(ge=0, le=HEAT_ZONE_MAX_S, strict=True)]
 
 
 class HalfBody(BaseModel):
@@ -197,6 +214,15 @@ class MatchRequestBody(BaseModel):
     halves: list[HalfBody] = Field(default_factory=list, max_length=MAX_HALVES)
     events: list[MatchEventBody] = Field(default_factory=list, max_length=MAX_EVENTS)
     pitch: MatchPitchBody | None = None
+    heat: list[HeatZone] | None = Field(
+        default=None, min_length=HEAT_ZONES, max_length=HEAT_ZONES
+    )
+
+    @model_validator(mode="after")
+    def heat_on_its_pitch(self) -> MatchRequestBody:
+        if self.heat is not None and self.pitch is None:
+            raise ValueError("a heat map is drawn on its pitch")
+        return self
 
     @model_validator(mode="after")
     def halves_one_after_the_other(self) -> MatchRequestBody:
@@ -261,6 +287,7 @@ class MatchBody(BaseModel):
     halves: list[MatchHalfBody]
     events: list[MatchEventSavedBody]
     pitch: MatchPitchSavedBody | None = None
+    heat: list[int] | None = None
     updated_at: datetime
 
 
@@ -424,7 +451,8 @@ def _halves(body: MatchRequestBody) -> list[dict[str, float]]:
 
 MATCH_SQL = (
     "SELECT r.key, r.activity, m.format, m.team, m.opponent, m.position,"
-    " m.score_us, m.score_them, m.halves, m.events, m.pitch, m.updated_at"
+    " m.score_us, m.score_them, m.halves, m.events, m.pitch, m.heat,"
+    " m.updated_at"
     " FROM runs r JOIN run_matches m ON m.run_id = r.id"
     " WHERE r.user_id = %s AND r.key = %s AND r.activity = ANY(%s)"
 )
@@ -450,6 +478,7 @@ def _body(row: DictRow) -> MatchBody:
         halves=[MatchHalfBody(**half) for half in row["halves"]],
         events=[MatchEventSavedBody(**event) for event in row["events"]],
         pitch=None if row["pitch"] is None else MatchPitchSavedBody(**row["pitch"]),
+        heat=row["heat"],
         updated_at=row["updated_at"],
     )
 
@@ -492,19 +521,20 @@ class Matches:
                 Jsonb(_halves(body)),
                 Jsonb(_events(body)),
                 None if body.pitch is None else Jsonb(_pitch(body)),
+                body.heat,
                 self.now(),
             )
             created = conn.execute(
                 "INSERT INTO run_matches (run_id, format, team, opponent,"
                 " position, score_us, score_them, halves, events, pitch,"
-                " updated_at)"
-                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                " heat, updated_at)"
+                " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
                 " ON CONFLICT (run_id) DO UPDATE SET format = EXCLUDED.format,"
                 " team = EXCLUDED.team, opponent = EXCLUDED.opponent,"
                 " position = EXCLUDED.position, score_us = EXCLUDED.score_us,"
                 " score_them = EXCLUDED.score_them, halves = EXCLUDED.halves,"
                 " events = EXCLUDED.events, pitch = EXCLUDED.pitch,"
-                " updated_at = EXCLUDED.updated_at"
+                " heat = EXCLUDED.heat, updated_at = EXCLUDED.updated_at"
                 " RETURNING (xmax = 0) AS created",
                 (run["id"], *values),
             ).fetchone()

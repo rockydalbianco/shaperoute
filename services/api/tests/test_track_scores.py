@@ -129,3 +129,33 @@ def test_a_route_of_one_point_is_refused() -> None:
     response = client().post("/track-scores", json=data)
     assert response.status_code == 422
     assert "planned route" in response.json()["error"]["message"]
+
+
+@pytest.mark.parametrize(
+    "where",
+    ["first point", "middle point", "last point", "fix", "time", "infinity"],
+)
+def test_a_number_that_is_not_finite_is_refused(where: str) -> None:
+    # Python's JSON reads NaN and Infinity: a NaN in the route made a 500
+    # (TASK-568, defect scan 2026-12-05 item 3-4).
+    data = body()
+    nan = float("nan")
+    if where == "first point":
+        data["points"][0] = [nan, nan]
+    elif where == "middle point":
+        data["points"][len(data["points"]) // 2] = [nan, nan]
+    elif where == "last point":
+        data["points"][-1][1] = nan
+    elif where == "fix":
+        data["track"][1]["point"] = [nan, 11.0]
+    elif where == "time":
+        data["track"][1]["time_ms"] = nan
+    else:
+        data["points"][-1][0] = float("inf")
+    response = client().post(
+        "/track-scores",
+        content=json.dumps(data),
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["error"]["code"] == "invalid_request"

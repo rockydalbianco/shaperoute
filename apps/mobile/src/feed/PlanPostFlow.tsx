@@ -2,6 +2,7 @@ import type { GymPlan, PlanPostVisibility } from "@shaperoute/shared-types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
+import { oneRoundAtATime } from "../api/oneRoundAtATime";
 import {
   keepPlanPost,
   keepPlanPostDeleted,
@@ -34,7 +35,19 @@ const MAX_LINE = 500;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
-let sending = false;
+
+/** One round at a time for the whole app, and a post made during one
+ * makes it go again as soon as it ends (TASK-569). */
+const sendRound = oneRoundAtATime(
+  async (url: string, token: string, owner: number, fetchFn?: typeof fetch) => {
+    const { sent } = await sendWaitingPlanPosts(url, token, owner, { fetchFn });
+    if (sent) {
+      for (const listener of [...listeners]) {
+        listener();
+      }
+    }
+  },
+);
 
 /** Called after a round that reached the API (the Feed reads again);
  * returns the way to stop. */
@@ -73,24 +86,11 @@ export function usePlanPostOutbox(fetchFn?: typeof fetch): {
   });
 
   const send = useCallback(async () => {
-    const { apiUrl: url, token: key, owner: who } = latest.current;
-    if (sending || url === null || key === null || who === null) {
+    const { apiUrl: url, token: key, owner: who, fetchFn: fetching } = latest.current;
+    if (url === null || key === null || who === null) {
       return;
     }
-    sending = true;
-    let sent = false;
-    try {
-      ({ sent } = await sendWaitingPlanPosts(url, key, who, {
-        fetchFn: latest.current.fetchFn,
-      }));
-    } finally {
-      sending = false;
-    }
-    if (sent) {
-      for (const listener of [...listeners]) {
-        listener();
-      }
-    }
+    await sendRound(url, key, who, fetching);
   }, []);
 
   useEffect(() => {

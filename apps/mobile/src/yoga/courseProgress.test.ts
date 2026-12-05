@@ -1,4 +1,4 @@
-import { courseByKey, dayKey } from "./courses";
+import { courseByKey, dayKey, daysOf } from "./courses";
 import {
   coursesInProgress,
   finished,
@@ -17,6 +17,9 @@ import {
 
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
+  // A write that fails after the file was emptied: the app closed by iOS
+  // in between, or the phone full (TASK-566).
+  const failingWrites = new Set<string>();
   class File {
     uri: string;
     constructor(directory: { uri: string }, name: string) {
@@ -29,16 +32,27 @@ jest.mock("expo-file-system", () => {
       files.set(this.uri, "");
     }
     write(text: string): void {
+      if (failingWrites.has(this.uri)) {
+        throw new Error("No space left on device");
+      }
       files.set(this.uri, text);
     }
     textSync(): string {
       return files.get(this.uri) ?? "";
     }
   }
-  return { File, files, Paths: { document: { uri: "file:///documents/" } } };
+  return {
+    File,
+    files,
+    failingWrites,
+    Paths: { document: { uri: "file:///documents/" } },
+  };
 });
 
-const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
+const { files, failingWrites } = jest.requireMock<{
+  files: Map<string, string>;
+  failingWrites: Set<string>;
+}>("expo-file-system");
 const PATH = `file:///documents/${PROGRESS_FILE}`;
 
 const desk = courseByKey("course_desk")!;
@@ -53,6 +67,7 @@ function doDays(course: typeof desk, days: number, from = 1, at = 1000) {
 
 beforeEach(() => {
   files.clear();
+  failingWrites.clear();
   resetCourseProgressForTests();
 });
 
@@ -145,11 +160,66 @@ describe("a kept file", () => {
         course_back: { done: "2", rounds: 0, at: 7 },
         course_hips: { done: 1.5, rounds: 0, at: 7 },
       }),
-    ).toEqual({ course_desk: { done: 3, rounds: 1, at: 7 } });
+    ).toEqual({
+      course_desk: { done: 3, rounds: 1, at: 7 },
+      // More days than the course has now: finished (TASK-566).
+      course_toes: { done: daysOf(toes), rounds: 0, at: 7 },
+    });
   });
 
   it("broken is nothing done", () => {
     files.set(PATH, "{not json");
     expect(progressOf(desk).done).toBe(0);
+  });
+});
+
+// TASK-566: written through a copy beside the file; nothing read is lost
+// at the next save.
+describe("a save", () => {
+  it("cut short after the file was emptied loses no day done", () => {
+    doDays(desk, 2);
+    failingWrites.add(PATH);
+    noteCourseDay(dayKey(desk, 3), 9000);
+    expect(files.get(PATH)).toBe("");
+    // The next opening reads the copy.
+    resetCourseProgressForTests();
+    expect(progressOf(desk)).toEqual({ done: 3, rounds: 0, at: 9000 });
+  });
+
+  it("whose copy could not be written leaves the progress of before", () => {
+    doDays(desk, 2);
+    failingWrites.add(`${PATH}.copy`);
+    noteCourseDay(dayKey(desk, 3), 9000);
+    resetCourseProgressForTests();
+    expect(progressOf(desk).done).toBe(2);
+  });
+
+  it("writes back the courses the app no longer has, as they were", () => {
+    const gone = { done: 4, rounds: 2, at: 77, extra: "kept" };
+    files.set(
+      PATH,
+      JSON.stringify({ course_gone: gone, course_desk: { done: 1, rounds: 0, at: 5 } }),
+    );
+    expect(coursesInProgress().map((course) => course.key)).toEqual(["course_desk"]);
+    noteCourseDay(dayKey(desk, 2), 6000);
+    expect(JSON.parse(files.get(PATH)!)).toEqual({
+      course_gone: gone,
+      course_desk: { done: 2, rounds: 0, at: 6000 },
+    });
+  });
+
+  it("of a course made shorter by an update keeps it finished, ready to start again", () => {
+    files.set(PATH, JSON.stringify({ course_toes: { done: 99, rounds: 1, at: 5 } }));
+    const was = progressOf(toes);
+    expect(finished(toes, was)).toBe(true);
+    expect(openDay(toes, was)).toBeNull();
+    startAgain(toes, 8000);
+    expect(progressOf(toes)).toEqual({ done: 0, rounds: 1, at: 8000 });
+  });
+
+  it("reads a file kept before the copy existed as it is", () => {
+    files.set(PATH, JSON.stringify({ course_sleep: { done: 2, rounds: 0, at: 5 } }));
+    expect(progressOf(sleep)).toEqual({ done: 2, rounds: 0, at: 5 });
+    expect(files.has(`${PATH}.copy`)).toBe(false);
   });
 });

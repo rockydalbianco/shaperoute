@@ -9,7 +9,6 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
-import { useMapWaits } from "../intro/firstPage";
 import { mapCover, MapCoverContext } from "../map/mapCover";
 import { MapKindButton } from "../map/MapKindButton";
 import { color, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
@@ -22,9 +21,7 @@ import { FoldHandle, foldedAfter, upOrDown } from "./RunFoldedStrip";
 const BACK_SIGN = require("../../assets/ui/icons/chevron-left.png");
 
 type Props = {
-  /** The map itself: mounted by the app for both screens, so it never
-   * reloads. Behind another page it waits for the end of the launch
-   * animation (TASK-536). */
+  /** The map itself: mounted by the app for both screens, so it never reloads. */
   map: ReactNode;
   /** True on the second screen: the controls over and under the map show. */
   active: boolean;
@@ -69,14 +66,6 @@ export function MapScreen({
   endStrip,
 }: Props) {
   const insets = useSafeAreaInsets();
-  // Behind another page the map is built once the launch animation has
-  // ended (TASK-536): under the animation it held the app for most of a
-  // second. Built once, it stays, so it never reloads.
-  const waits = useMapWaits();
-  const [mapOn, setMapOn] = useState(active || !waits);
-  if (!mapOn && (active || !waits)) {
-    setMapOn(true);
-  }
   // What lies over the top of the map (TASK-443): the map frames its
   // route clear of it. The map goes from side to side of the window; a
   // banner is as high as it turns out.
@@ -126,9 +115,7 @@ export function MapScreen({
   return (
     <View style={styles.screen}>
       <View style={styles.map} testID="map-area">
-        <MapCoverContext.Provider value={cover}>
-          {mapOn || active ? map : null}
-        </MapCoverContext.Provider>
+        <MapCoverContext.Provider value={cover}>{map}</MapCoverContext.Provider>
         {active && (
           <View
             style={[styles.top, { top: insets.top + space.sm }]}

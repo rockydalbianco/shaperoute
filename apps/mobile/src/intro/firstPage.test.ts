@@ -4,9 +4,7 @@ import { AppState, type AppStateStatus } from "react-native";
 import {
   firstPageShown,
   forgetFirstPage,
-  introStarts,
   markFirstPage,
-  useMapWaits,
   useMayWorkAhead,
 } from "./firstPage";
 
@@ -52,24 +50,4 @@ test("not before the first page, nor while busy, nor in the background", async (
   // Behind a panel of the system it is still in front.
   await act(async () => change?.("inactive"));
   expect(result.current).toBe(true);
-});
-
-test("the map waits only while a launch animation plays (TASK-536)", async () => {
-  const { result } = await renderHook(() => useMapWaits());
-  // No animation, as in the tests of the app: nothing waits.
-  expect(result.current).toBe(false);
-  introStarts();
-  const started = await renderHook(() => useMapWaits());
-  expect(started.result.current).toBe(true);
-  await act(() => {
-    markFirstPage();
-  });
-  expect(started.result.current).toBe(false);
-});
-
-test("a new opening forgets the animation too", () => {
-  introStarts();
-  markFirstPage();
-  forgetFirstPage();
-  expect(firstPageShown()).toBe(false);
 });

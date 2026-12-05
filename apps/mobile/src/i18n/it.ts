@@ -4754,6 +4754,12 @@ export const IT: Table = {
     "Ricalca la foto con Disegna o Linea. Resta sul telefono.",
   // end of TASK-347 part E3
 
+  // TASK-347 part E4: «Measure», the ruler of «Draw on the map»
+  Measure: "Misura",
+  "Tap two points to measure the distance as the crow flies. Tap again to start over.":
+    "Tocca due punti per misurare la distanza in linea d'aria. Tocca ancora per ricominciare.",
+  // end of TASK-347 part E4
+
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
     "Trascina la figura o la mappa. Tieni fermo il dito su una linea o su un angolo, poi trascina. Con due dita la ridimensioni e la ruoti.",

@@ -4768,6 +4768,12 @@ export const ES: Table = {
     "Calca la foto con Dibuja o Línea. Se queda en tu teléfono.",
   // end of TASK-347 part E3
 
+  // TASK-347 part E4: «Measure», the ruler of «Draw on the map»
+  Measure: "Medir",
+  "Tap two points to measure the distance as the crow flies. Tap again to start over.":
+    "Toca dos puntos para medir la distancia en línea recta. Toca otra vez para empezar de nuevo.",
+  // end of TASK-347 part E4
+
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
     "Arrastra la figura o el mapa. Mantén el dedo quieto en una línea o en una esquina y arrastra. Con dos dedos cambias el tamaño y la giras.",

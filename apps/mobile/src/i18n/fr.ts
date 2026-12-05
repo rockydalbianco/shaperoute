@@ -4779,6 +4779,12 @@ export const FR: Table = {
     "Décalque la photo avec Dessiner ou Ligne. Elle reste sur ton téléphone.",
   // end of TASK-347 part E3
 
+  // TASK-347 part E4: «Measure», the ruler of «Draw on the map»
+  Measure: "Mesurer",
+  "Tap two points to measure the distance as the crow flies. Tap again to start over.":
+    "Touche deux points pour mesurer la distance à vol d'oiseau. Touche encore pour recommencer.",
+  // end of TASK-347 part E4
+
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
     "Fais glisser la figure ou la carte. Garde le doigt immobile sur une ligne ou un coin, puis fais glisser. Deux doigts changent la taille et la font tourner.",

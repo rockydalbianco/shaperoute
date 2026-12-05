@@ -4673,4 +4673,7 @@ export const DE: Table = {
   "Season leaderboard": "Saisonrangliste",
   "You and whom you follow, on published days.":
     "Du und wem du folgst, an veröffentlichten Tagen.",
+
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Letzter Flug",
 };

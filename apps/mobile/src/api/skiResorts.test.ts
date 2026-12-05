@@ -7,6 +7,7 @@ import {
   findSkiResorts,
   isSkiResorts,
   isSkiResortWeather,
+  resortIconSource,
 } from "./skiResorts";
 
 const URL = "http://api";
@@ -66,4 +67,38 @@ test("no weather is an error, not a forecast", async () => {
   const fetchFn = answers({ status: 503, body: apiError("http_503") });
   const outcome = await fetchSkiResortWeather(URL, ID, options(fetchFn));
   expect(outcome.kind).toBe("api_error");
+});
+
+// TASK-549 part F1: the icon and the 7 days.
+
+test("the icon and the 7 days are read; a wrong one is not", () => {
+  const resort = resorts.resorts[0];
+  const { icon_url: _icon, ...without } = resort;
+  expect(isSkiResorts({ resorts: [without] })).toBe(true);
+  expect(isSkiResorts({ resorts: [{ ...resort, icon_url: 3 }] })).toBe(false);
+  const { days: _days, ...older } = weather.base;
+  expect(isSkiResortWeather({ ...weather, base: older })).toBe(true);
+  expect(
+    isSkiResortWeather({
+      ...weather,
+      base: { ...weather.base, days: [{ ...weather.base.days[0], day: "today" }] },
+    }),
+  ).toBe(false);
+});
+
+test("the icon is read from MuW's server only, with the API key", () => {
+  expect(resortIconSource(URL, { icon_url: "/ski-resorts/a1/icon?v=2" }, "k1")).toEqual(
+    {
+      uri: `${URL}/ski-resorts/a1/icon?v=2`,
+      headers: { "X-API-Key": "k1" },
+    },
+  );
+  expect(resortIconSource(URL, { icon_url: "/ski-resorts/a1/icon" }, null)).toEqual({
+    uri: `${URL}/ski-resorts/a1/icon`,
+    headers: {},
+  });
+  expect(resortIconSource(URL, {}, "k1")).toBeNull();
+  expect(
+    resortIconSource(URL, { icon_url: "https://elsewhere.example/a.png" }),
+  ).toBeNull();
 });

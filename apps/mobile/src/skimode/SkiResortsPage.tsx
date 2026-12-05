@@ -18,7 +18,8 @@ type Props = {
  * ski resorts that were the «Ski» tab of the search, as they are. Nothing
  * typed, «Your resorts» and those near the phone; a name typed, the resorts
  * with it. A resort opens its page over this one, and «Back» comes here.
- * The new look of «Your resorts» comes with part E.
+ * «Your resorts» as cards with the weather since TASK-549 part F1 (the part
+ * E of TASK-429), and «Near …» when the name typed is also a place.
  */
 export function SkiResortsPage({ apiUrl }: Props) {
   const [typed, setTyped] = useState("");

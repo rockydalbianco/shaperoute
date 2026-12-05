@@ -49,6 +49,9 @@ export type Near = {
   /** Metres under the floor (+) or over the ceiling (+); 0 between them;
    * null when the altitude or a limit is not known. */
   verticalM: number | null;
+  /** Which way `verticalM` is: under the floor or over the ceiling; null
+   * between them or when it is not known (TASK-542). */
+  side: "below" | "above" | null;
   /** Inside the outline and between floor and ceiling. */
   inside: boolean;
   /** A flight level is in the reckoning. */
@@ -142,19 +145,24 @@ export function nearAirspaces(
     const floor = heightOf(airspace.floor, groundM);
     const ceiling = heightOf(airspace.ceiling, groundM);
     let verticalM: number | null = null;
+    let side: Near["side"] = null;
     if (altM !== null && floor.metres !== null && ceiling.metres !== null) {
-      verticalM =
-        altM < floor.metres
-          ? floor.metres - altM
-          : altM > ceiling.metres
-            ? altM - ceiling.metres
-            : 0;
+      if (altM < floor.metres) {
+        verticalM = floor.metres - altM;
+        side = "below";
+      } else if (altM > ceiling.metres) {
+        verticalM = altM - ceiling.metres;
+        side = "above";
+      } else {
+        verticalM = 0;
+      }
     }
     near.push({
       airspace,
       within,
       horizontalM,
       verticalM,
+      side,
       inside: within && verticalM === 0,
       approx: floor.approx || ceiling.approx,
     });

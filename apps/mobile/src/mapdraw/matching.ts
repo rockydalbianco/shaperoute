@@ -43,10 +43,14 @@ export type Stroke = {
 /** What one stroke needs for its request, and its key in the cache. */
 export type Ask = { request: StrokeMatchRequest; key: string };
 
-/** The strokes of the lines drawn, in order, none anchored yet. */
-export function strokesOfLines(lines: readonly (readonly LatLon[])[]): Stroke[] {
+/** The strokes of the lines drawn, in order, none anchored yet. `corners`,
+ * line by line: tapped point by point, its corners kept (TASK-347 part D). */
+export function strokesOfLines(
+  lines: readonly (readonly LatLon[])[],
+  corners: readonly boolean[] = [],
+): Stroke[] {
   return lines.flatMap((line, index) =>
-    strokesOf(line).map((points): Stroke => ({
+    strokesOf(line, corners[index] === true).map((points): Stroke => ({
       line: index,
       points,
       state: "pending",

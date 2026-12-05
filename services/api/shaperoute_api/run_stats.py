@@ -46,6 +46,14 @@ TASK-409 B (migration 0061: runs.heart_avg_bpm, heart_max_bpm, heart_shown).
   (`flight_split`) when the flight has both: every list of posts gives it
   (drawings.py), for «On foot {time} · In the air {time}». Only for a
   flight; ignored for any other sport.
+- An outing on the water (TASK-533 part C1, ADR-0428): the phone sends
+  its top speed held ten seconds (three on a surfboard), `top_speed_mps`
+  as a flight's, and a surf session its waves and its longest wave
+  (`waves`, `longest_wave_m`), counted from the track at the end: what
+  «Today» of the four sports shows (sport_outings.py). The top speed is
+  kept for the four alone, the waves for surfing alone; ignored for any
+  other sport, as a flight's figures. A PUT with `waves` to a server
+  without this part is refused (422): the server goes first.
 - The weather (TASK-410 part E): asked of MET Norway after the answer to
   the PUT, when the run may have it (run_weather.py), and kept as
   `weather`; a PUT again keeps it.
@@ -127,6 +135,14 @@ SKI_EPSILON_S = 1.0
 FLIGHT = "paragliding"
 MAX_FLIGHT_MPS = 100.0
 FLIGHT_FIELDS = ("max_alt_m", "top_speed_mps", "flight_parts")
+# The sports on the water (TASK-533 part C1, ADR-0428): the four keep their
+# top speed, surfing its waves too. A session of a thousand waves, or a
+# ride of five kilometres, is no session nor ride.
+WATER_SPORTS = ("sailing", "windsurfing", "kitesurfing", "surfing")
+SURF = "surfing"
+WAVE_FIELDS = ("waves", "longest_wave_m")
+MAX_WAVES = 1_000
+MAX_WAVE_M = 5_000.0
 # A flight's parts (TASK-305 part R6a): a race takes off and lands a few
 # times at most.
 MAX_FLIGHT_PARTS = 200
@@ -324,12 +340,19 @@ class RunStatsRequestBody(BaseModel):
     top_speed_mps: float | None = Field(
         None, ge=0, le=MAX_FLIGHT_MPS, allow_inf_nan=False
     )
-    """A flight's top speed over the ground; kept only for a flight."""
+    """A flight's top speed over the ground, or an outing's on the water held
+    ten seconds (TASK-533 part C1); kept only for those."""
     flight_parts: list[FlightPartRequestBody] | None = Field(
         None, max_length=MAX_FLIGHT_PARTS
     )
     """A flight's parts on foot and in the air, in their order (TASK-305
     part R6a); null, or empty, for none. Kept only for a flight."""
+    waves: int | None = Field(None, ge=0, le=MAX_WAVES)
+    """A surf session's waves, counted from its track (TASK-533 part C1);
+    kept only for surfing."""
+    longest_wave_m: float | None = Field(None, ge=0, le=MAX_WAVE_M, allow_inf_nan=False)
+    """A surf session's longest wave, in metres along the track; null with
+    no wave. Kept only for surfing."""
 
     @model_validator(mode="after")
     def along_the_run(self) -> RunStatsRequestBody:
@@ -465,6 +488,26 @@ def kept_flight(body: RunStatsRequestBody) -> dict[str, Any]:
             None if body.top_speed_mps is None else round(body.top_speed_mps, 2)
         ),
     }
+
+
+def kept_water(activity: str, body: RunStatsRequestBody) -> dict[str, Any]:
+    """An outing's top speed on the water, and a surf session's waves, as
+    `run_stats.stats` keeps them: to the hundredth of a metre a second, the
+    waves whole, the longest to the tenth of a metre. Nothing for another
+    sport."""
+    if activity not in WATER_SPORTS:
+        return {}
+    kept: dict[str, Any] = {
+        "top_speed_mps": (
+            None if body.top_speed_mps is None else round(body.top_speed_mps, 2)
+        ),
+    }
+    if activity == SURF:
+        kept["waves"] = body.waves
+        kept["longest_wave_m"] = (
+            None if body.longest_wave_m is None else round(body.longest_wave_m, 1)
+        )
+    return kept
 
 
 def kept_flight_parts(
@@ -623,13 +666,16 @@ class RunStats:
                 track, pauses = kept_track(run)
                 kept = counted(track, pauses)
             kept.update(
-                body.model_dump(mode="json", exclude={"ski_parts", *FLIGHT_FIELDS})
+                body.model_dump(
+                    mode="json", exclude={"ski_parts", *FLIGHT_FIELDS, *WAVE_FIELDS}
+                )
             )
             # The run started at its first kept point (activities.recorded).
             first_s = (run["started_at"] - EPOCH).total_seconds()
             if run["activity"] == FLIGHT:
                 kept.update(kept_flight(body))
                 kept.update(kept_flight_parts(body.flight_parts, first_s))
+            kept.update(kept_water(run["activity"], body))
             kept.update(kept_ski(body.ski_parts, first_s))
             # The weather is asked once (run_weather.py): a PUT again keeps it.
             before = conn.execute(

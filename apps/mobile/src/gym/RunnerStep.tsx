@@ -12,6 +12,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
 import { RUN_NAMES } from "./proposal";
 import {
   clock,
@@ -101,7 +102,7 @@ export function RunnerQuestions({
   return (
     <View style={styles.page}>
       <View style={styles.card}>
-        <Text style={styles.label}>{t("Your pace over 10 km").toUpperCase()}</Text>
+        <SectionHeader title={t("Your pace over 10 km").toUpperCase()} />
         <Stepper
           value={clock(runner.pace_10k_s)}
           unit="/km"
@@ -154,7 +155,7 @@ export function RunnerQuestions({
         )}
       </View>
       <View style={styles.card}>
-        <Text style={styles.label}>{t("Your long run, today").toUpperCase()}</Text>
+        <SectionHeader title={t("Your long run, today").toUpperCase()} />
         <Stepper
           value={
             byTime
@@ -300,10 +301,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.border,
     backgroundColor: color.surface,
-  },
-  label: {
-    ...font.label,
-    color: color.textMuted,
   },
   stepper: {
     flexDirection: "row",

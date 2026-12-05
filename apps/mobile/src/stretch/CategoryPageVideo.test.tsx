@@ -8,6 +8,11 @@ import { category, compose } from "./compose";
 import { routineVideoScene } from "./routineVideo";
 import { resetChoicesForTests } from "./stretchChoices";
 
+// The pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("expo-file-system");
 jest.mock("react-native-webview");
 jest.mock("expo-sharing", () => ({

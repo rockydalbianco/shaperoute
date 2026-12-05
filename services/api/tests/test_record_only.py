@@ -27,6 +27,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import FIELD
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -215,5 +216,7 @@ def test_the_migration_keeps_the_walk_of_0043(
         "windsurfing",
         "kitesurfing",
         "surfing",
+        # The field sports (TASK-552).
+        *FIELD,
     }
     assert after == [a for a in get_args(RunActivity) if a not in later]

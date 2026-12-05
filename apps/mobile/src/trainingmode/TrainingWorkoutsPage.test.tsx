@@ -11,6 +11,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { forgetPlans } from "../gym/plans";
+import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import {
   planEntries,
@@ -63,7 +64,12 @@ function api(remote: GymPlan[]) {
   });
 }
 
-async function shown(signedIn: boolean, fetchFn: jest.Mock, onLogIn = jest.fn()) {
+async function shown(
+  signedIn: boolean,
+  fetchFn: jest.Mock,
+  onLogIn = jest.fn(),
+  open = jest.fn(),
+) {
   await render(
     <FollowsContext.Provider
       value={
@@ -88,10 +94,12 @@ async function shown(signedIn: boolean, fetchFn: jest.Mock, onLogIn = jest.fn())
           } as unknown as ActivitiesDoor
         }
       >
-        <TrainingWorkoutsPage
-          onLogIn={onLogIn}
-          fetchFn={fetchFn as unknown as typeof fetch}
-        />
+        <DrawingsContext.Provider value={{ open } as unknown as DrawingsDoor}>
+          <TrainingWorkoutsPage
+            onLogIn={onLogIn}
+            fetchFn={fetchFn as unknown as typeof fetch}
+          />
+        </DrawingsContext.Provider>
       </ActivitiesContext.Provider>
     </FollowsContext.Provider>,
   );
@@ -188,4 +196,29 @@ test("«How it works» is at the end, with «How plans work» (part E)", async (
   expect(screen.getByRole("header", { name: "How it works" })).toBeOnTheScreen();
   expect(screen.getByText("Pick an exercise from the grid")).toBeOnTheScreen();
   expect(screen.getByTestId("training-how-plans")).toBeOnTheScreen();
+});
+
+test("a plan touched opens on its page, not on the list (TASK-542)", async () => {
+  await shown(true, api([PUSH]));
+  await fireEvent.press(screen.getByTestId(`training-plan-${PUSH.key}`));
+  expect(screen.getByTestId("gym-plan")).toBeOnTheScreen();
+  expect(screen.queryByTestId("gym-plans")).toBeNull();
+});
+
+test("a workout done with a post opens it; one without is words only (TASK-542)", async () => {
+  const open = jest.fn();
+  await shown(true, api([PUSH]), jest.fn(), open);
+  const done = workoutsOf(calendar as GymCalendar);
+  const posted = done.find((one) => one.drawing_id !== null)!;
+  const bare = done.find((one) => one.drawing_id === null)!;
+  await fireEvent.press(screen.getByTestId(`training-done-${posted.id}`));
+  expect(open).toHaveBeenCalledWith({ id: posted.drawing_id });
+  expect(screen.getByTestId(`training-done-${posted.id}`)).toHaveProp(
+    "accessibilityRole",
+    "button",
+  );
+  expect(screen.getByTestId(`training-done-${bare.id}`)).toHaveProp(
+    "accessibilityRole",
+    "text",
+  );
 });

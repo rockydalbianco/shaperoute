@@ -4,6 +4,7 @@ import {
   AccessibilityInfo,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -14,6 +15,7 @@ import { t } from "../i18n";
 import { useRunAwake } from "../navigation/useRunAwake";
 import {
   color,
+  font,
   fontSize,
   fontWeight,
   MIN_TAP_SIZE,
@@ -342,7 +344,14 @@ function StretchRun({
   const figureHeight = Math.min(360, windowHeight * 0.4);
 
   return (
-    <View style={styles.screen} testID="stretch-screen">
+    // It scrolls when the phone's text is large (TASK-540, O26): the clock,
+    // the figure and the buttons stay reachable, never cut at the bottom.
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.screen}
+      bounces={false}
+      testID="stretch-screen"
+    >
       <View style={styles.top}>
         <Text style={styles.count}>
           {t("{index} of {total}", {
@@ -411,13 +420,17 @@ function StretchRun({
         </View>
         <Text style={styles.care}>{t("Stop if it hurts.")}</Text>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
+  scroll: {
     flex: 1,
+    backgroundColor: color.background,
+  },
+  screen: {
+    flexGrow: 1,
     justifyContent: "space-between",
     paddingTop: space.xxl * 2,
     paddingBottom: space.xxl,
@@ -428,10 +441,8 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   count: {
+    ...font.label,
     color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: 1.2,
     textTransform: "uppercase",
   },
   name: {

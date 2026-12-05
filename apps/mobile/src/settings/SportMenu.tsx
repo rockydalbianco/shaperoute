@@ -24,6 +24,7 @@ import {
   space,
 } from "../theme/tokens";
 import { isOutingsMode, isTrainingMode } from "../trainingmode/trainingMode";
+import { CloseButton } from "../ui/CloseButton";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { runActivityOf, type Sport, type SportOption } from "./sport";
@@ -128,14 +129,7 @@ export function SportMenu({ open, sports, chosen, onChoose, onClose, top }: Prop
       >
         <View style={styles.header}>
           <Text style={styles.title}>{t("Sport")}</Text>
-          <Pressable
-            style={styles.close}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-          >
-            <Text style={styles.closeMark}>✕</Text>
-          </Pressable>
+          <CloseButton onPress={onClose} />
         </View>
         <ScrollView
           testID="sport-scroll"
@@ -315,17 +309,6 @@ const styles = StyleSheet.create({
   title: {
     color: color.text,
     fontSize: fontSize.heading,
-    fontWeight: fontWeight.semibold,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeMark: {
-    color: color.textMuted,
-    fontSize: fontSize.input,
     fontWeight: fontWeight.semibold,
   },
   content: {

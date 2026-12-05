@@ -71,6 +71,23 @@ test("the first page is asked with the token, the next with its cursor", async (
   );
 });
 
+test("a page can ask for more activities than the API's own page (TASK-538)", async () => {
+  const fetchFn: jest.Mock = answers(
+    { status: 200, body: activities },
+    { status: 200, body: activities },
+  );
+  await fetchActivities(URL, TOKEN, null, { fetchFn, key: null, limit: 50 });
+  expect(fetchFn.mock.calls[0][0]).toBe("http://api/me/activities?limit=50");
+  await fetchActivities(URL, TOKEN, "1790000000000000-7", {
+    fetchFn,
+    key: null,
+    limit: 50,
+  });
+  expect(fetchFn.mock.calls[1][0]).toBe(
+    "http://api/me/activities?cursor=1790000000000000-7&limit=50",
+  );
+});
+
 test("one run comes whole", async () => {
   const fetchFn: jest.Mock = answers({ status: 200, body: activity });
   const outcome = await fetchActivity(URL, TOKEN, ID, { fetchFn, key: null });

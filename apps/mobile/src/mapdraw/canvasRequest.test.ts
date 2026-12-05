@@ -187,7 +187,7 @@ test("the pieces on the map: one asks what it always asked, two ask one drawing 
   expect(request.distance_m).toBeGreaterThan(distanceOf(heart) + distanceOf(star));
 });
 
-test("a hand drawing asked anchored stays where it was drawn; shapes and pictures stay free (TASK-347 part C3)", () => {
+test("a hand drawing asked anchored stays where it was drawn; a photo stays free (TASK-347 parts C3 and D)", () => {
   const { line, placed } = drawnCircle(1000);
   const free = asImage(canvasRequest(placed, true, "running", "km"));
   const anchored = asImage(canvasRequest(placed, true, "running", "km", true));
@@ -206,10 +206,13 @@ test("a hand drawing asked anchored stays where it was drawn; shapes and picture
     sameRequest(anchored, canvasRequest(placed, true, "running", "km", true)),
   ).toBe(true);
 
+  // A shape of the catalogue too, since part D (canvasRequestAnchoredShapes).
   const heart = placeAt({ kind: "shape", shape: "heart" }, TRENTO, 6200);
-  expect(canvasRequest(heart, true, "running", "km", true)).toEqual(
-    canvasRequest(heart, true, "running", "km"),
-  );
+  expect(canvasRequest(heart, true, "running", "km", true)).toEqual({
+    ...canvasRequest(heart, true, "running", "km"),
+    placement: "anchored",
+  });
+  // A photo's outline waits for part E.
   const picture = placeAt(
     {
       kind: "picture",

@@ -6,6 +6,11 @@ import { TourScroll, TourScrollContext } from "../tour/tourParts";
 import { resetChoicesForTests } from "./stretchChoices";
 import { ENTER_GAP_MS, ENTER_MS, StretchHome } from "./StretchHome";
 
+// The pages have their own safe-area edges (TASK-540, O21).
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("../stretchSport/StretchSessionHost", () => ({
   startCategorySession: jest.fn(),
 }));

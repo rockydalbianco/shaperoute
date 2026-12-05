@@ -16,6 +16,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
 import { runInWeek } from "./program";
 import { proposedRun } from "./proposal";
 import { RUN_KINDS, runAmount } from "./runDay";
@@ -128,7 +129,7 @@ export function RunDayEditor({
 
   return (
     <View style={styles.editor} testID="run-day-editor">
-      <Text style={styles.label}>{t("Which run").toUpperCase()}</Text>
+      <SectionHeader title={t("Which run").toUpperCase()} />
       <View style={styles.kinds}>
         {RUN_KINDS.map((one) => {
           const on = one.kind === run.kind;
@@ -148,7 +149,7 @@ export function RunDayEditor({
         })}
       </View>
       <View style={styles.card}>
-        <Text style={styles.label}>{t("How much").toUpperCase()}</Text>
+        <SectionHeader title={t("How much").toUpperCase()} />
         <View style={styles.amount}>
           <Pressable
             style={styles.round}
@@ -239,10 +240,6 @@ const ROUND = 52;
 const styles = StyleSheet.create({
   editor: {
     gap: space.md,
-  },
-  label: {
-    ...font.label,
-    color: color.textMuted,
   },
   kinds: {
     flexDirection: "row",

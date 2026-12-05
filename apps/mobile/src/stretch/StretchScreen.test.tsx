@@ -3,6 +3,7 @@ import { AccessibilityInfo } from "react-native";
 
 import type { Exercise } from "./exercises";
 import { nearest } from "./Figure";
+import { BREATH_S, flowSteps, SUN_HALF } from "./flows";
 import { QUAD, STAND } from "./poses";
 import { clockLabel, READY_S, StretchScreen, SWITCH_S, TICK_MS } from "./StretchScreen";
 
@@ -237,6 +238,78 @@ describe("the stretching after a run", () => {
     );
     expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalledWith(
       "25 seconds left",
+    );
+  });
+});
+
+describe("a sequence (TASK-531 part D)", () => {
+  // Two half salutations, one breath a pose: 17 poses, Mountain once between.
+  const FLOW = flowSteps(SUN_HALF, 2, 1);
+
+  it("has one «Get ready», then goes from pose to pose with a tick, breathing", async () => {
+    await render(<StretchScreen onLeave={jest.fn()} exercises={FLOW} />);
+    expect(screen.getByText("1 of 17")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Mountain" })).toBeTruthy();
+    expect(screen.getByText("Get ready")).toBeTruthy();
+    await wait(TICK_MS * READY_S);
+    expect(screen.getByText("Breathe in")).toBeTruthy();
+    expect(screen.getByText(clockLabel(BREATH_S))).toBeTruthy();
+    await wait(TICK_MS * BREATH_S);
+    // Straight into the next pose: no «Get ready», no last seconds ticked,
+    // no bell.
+    expect(screen.getByText("2 of 17")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Forward fold" })).toBeTruthy();
+    expect(screen.queryByText("Get ready")).toBeNull();
+    expect(screen.getByText("Breathe out")).toBeTruthy();
+    expect(screen.getByText(clockLabel(BREATH_S))).toBeTruthy();
+    expect(sounds()).toEqual(["tick", "tick"]);
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(
+      "Forward fold",
+    );
+  });
+
+  it("says the lunge's side, the right leg first and the left in the second half", async () => {
+    await render(<StretchScreen onLeave={jest.fn()} exercises={FLOW} />);
+    await wait(TICK_MS * (READY_S + 2 * BREATH_S));
+    expect(screen.getByRole("header", { name: "Low lunge" })).toBeTruthy();
+    expect(screen.getByText("Right side")).toBeTruthy();
+    await wait(TICK_MS * BREATH_S);
+    expect(screen.getByRole("header", { name: "Plank" })).toBeTruthy();
+    expect(screen.queryByText("Right side")).toBeNull();
+    // The second half's first lunge, after Mountain (9 of 17) and the fold.
+    await wait(TICK_MS * 7 * BREATH_S);
+    expect(screen.getByText("11 of 17")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Low lunge" })).toBeTruthy();
+    expect(screen.getByText("Left side")).toBeTruthy();
+  });
+
+  it("goes to the next pose at once on «Skip»", async () => {
+    await render(<StretchScreen onLeave={jest.fn()} exercises={FLOW} />);
+    await wait(TICK_MS * (READY_S + 1));
+    await press("Skip");
+    expect(screen.getByText("2 of 17")).toBeTruthy();
+    expect(screen.queryByText("Get ready")).toBeNull();
+    expect(screen.getByText(clockLabel(BREATH_S))).toBeTruthy();
+  });
+
+  it("rings once at its end and counts the half salutations done", async () => {
+    const onLeave = jest.fn();
+    const onDone = jest.fn();
+    await render(
+      <StretchScreen
+        onLeave={onLeave}
+        exercises={FLOW}
+        session={{ routine: "course_sun_d05", minutes: 10 }}
+        onDone={onDone}
+      />,
+    );
+    await wait(TICK_MS * (READY_S + 17 * BREATH_S - 1));
+    expect(onLeave).not.toHaveBeenCalled();
+    await wait(TICK_MS);
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(sounds().filter((s) => s === "ding")).toEqual(["ding"]);
+    expect(onDone).toHaveBeenCalledWith(
+      expect.objectContaining({ routine: "course_sun_d05", minutes: 10, exercises: 2 }),
     );
   });
 });

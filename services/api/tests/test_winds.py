@@ -341,6 +341,21 @@ def test_the_finest_fresh_model_is_given(tmp_path: Path):
     assert WindStore(None).best(46.1, 11.1, RUN) is None
 
 
+def test_icon_d2s_empty_rim_gives_way_to_ecmwf(tmp_path: Path):
+    store = WindStore(tmp_path)
+    alps = a_grid(RUN, ICON_D2, "alps")
+    # The southern row is ICON-D2's rim: empty at every level.
+    alps.u[:, :, 0, :] = MISSING
+    alps.v[:, :, 0, :] = MISSING
+    store.save(alps)
+    store.save(a_grid(RUN - timedelta(hours=6), ECMWF, "europe"))
+    later = RUN + timedelta(hours=2)
+    assert store.best(46.0, 11.1, later).source == ECMWF
+    assert store.best(46.1, 11.1, later).source == ICON_D2
+    # Under the ground at 850 hPa only: still ICON-D2.
+    assert store.best(46.2, 11.2, later).source == ICON_D2
+
+
 def test_get_winds_numbers_only_from_the_hour_on(tmp_path: Path):
     store = WindStore(tmp_path)
     store.save(a_grid(RUN))

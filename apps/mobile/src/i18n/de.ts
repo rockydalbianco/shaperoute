@@ -1320,6 +1320,11 @@ export const DE: Table = {
   Custom: "Eigene",
   "Next: {exercise} · set {n}": "Als Nächstes: {exercise} · Satz {n}",
   "Rest over — next set": "Pause vorbei – nächster Satz",
+  // TASK-541 part A: what a screen reader says, never shown
+  "{seconds} seconds less rest": "{seconds} Sekunden weniger Pause",
+  "{seconds} seconds more rest": "{seconds} Sekunden mehr Pause",
+  "Start time": "Startzeit",
+  // end of TASK-541 part A
   "Show exercises": "Übungen zeigen",
   "Still training?": "Trainierst du noch?",
   "Yes, keep going": "Ja, weiter",
@@ -4040,6 +4045,9 @@ export const DE: Table = {
   "Only the barcode goes to Open Food Facts, to find the product.":
     "Nur der Barcode geht an Open Food Facts, um das Produkt zu finden.",
   "from Open Food Facts": "von Open Food Facts",
+  // TASK-541 part B: what a screen reader says, never shown
+  "{kcal} per 100 g": "{kcal} pro 100 g",
+  // end of TASK-541 part B
   "Check the numbers against the label: you can correct them.":
     "Vergleiche die Zahlen mit dem Etikett: Du kannst sie korrigieren.",
   "Use this food": "Dieses Lebensmittel verwenden",
@@ -4232,9 +4240,13 @@ export const DE: Table = {
   "A usual day is the average of what you used in your last seven days. To lose weight MuW takes 600 kcal a day off it, the amount the NHS gives, only for adults with a body mass index of 25 or more, and never below 1,400 kcal a day for women or 1,900 for men (NHS 12-week weight loss plan). To gain weight MuW suggests no number. Sources read on 24 November 2026. MuW is not made by health professionals: better to write your own number, or your dietitian's.":
     "Ein üblicher Tag ist der Durchschnitt dessen, was du in den letzten sieben Tagen verbraucht hast. Zum Abnehmen zieht MuW 600 kcal am Tag ab, die Menge, die der NHS nennt, nur für Erwachsene mit einem Body-Mass-Index ab 25 und nie unter 1.400 kcal am Tag für Frauen oder 1.900 für Männer (12-Wochen-Abnehmplan des NHS). Zum Zunehmen schlägt MuW keine Zahl vor. Quellen gelesen am 24. November 2026. MuW wird nicht von Gesundheitsfachleuten gemacht: Besser schreibst du deine eigene Zahl oder die deiner Ernährungsberatung.",
 
+  // src/nutrition (TASK-563: the groups of the recipes; approved by the user on 2026-12-05)
+  "First courses": "Erste Gänge",
+  "Main courses": "Hauptgerichte",
+  Desserts: "Desserts",
+
   // src/nutrition (TASK-489 part L: the recipes; approved by the user on 2026-11-27)
   Recipes: "Rezepte",
-  "Lunch and dinner": "Mittag- und Abendessen",
   "1 serving": "1 Portion",
   "{count} servings": "{count} Portionen",
   "Preparation: {minutes} min": "Vorbereitung: {minutes} Min.",
@@ -4832,6 +4844,12 @@ export const DE: Table = {
   "Trace the photo with Draw or Line. It stays on your phone.":
     "Zeichne das Foto mit Zeichnen oder Linie nach. Es bleibt auf deinem Telefon.",
   // end of TASK-347 part E3
+
+  // TASK-347 part E4: «Measure», the ruler of «Draw on the map»
+  Measure: "Messen",
+  "Tap two points to measure the distance as the crow flies. Tap again to start over.":
+    "Tippe auf zwei Punkte, um die Luftlinie zu messen. Tippe erneut, um neu anzufangen.",
+  // end of TASK-347 part E4
 
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":

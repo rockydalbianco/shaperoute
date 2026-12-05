@@ -47,6 +47,29 @@ export interface MatchEvent {
   second: number | null;
 }
 
+/** Where the corners of a match's pitch come from (part B5a): OpenStreetMap
+ * (GET /pitches) or two taps on the corners (part B5c). */
+export const PITCH_SOURCES = ["osm", "taps"] as const;
+export type PitchSource = (typeof PITCH_SOURCES)[number];
+
+/** The sides a pitch of football or five-a-side can have, in metres: a
+ * futsal court is 25–42 m by 16–25, a pitch of eleven up to 120 by 90. */
+export const PITCH_SIDE_MIN_M = 15;
+export const PITCH_SIDE_MAX_M = 130;
+/** How far from a right angle a corner may be, in degrees. */
+export const PITCH_ANGLE_SLACK_DEG = 10;
+
+/** A corner, as (lat, lon). */
+export type PitchCorner = [lat: number, lon: number];
+
+/** The pitch of a match (part B5a): the rectangle the heat map of the
+ * track is drawn on. Four corners around it, sides within the limits,
+ * corners right angles. */
+export interface MatchPitch {
+  corners: [PitchCorner, PitchCorner, PitchCorner, PitchCorner];
+  source: PitchSource;
+}
+
 /**
  * PUT /me/matches/{key}, for a saved run of football or five-a-side with
  * its track: fixtures/match.json. 201 the first time, then 200 with this in
@@ -65,6 +88,8 @@ export interface MatchRequest {
   /** At most two, the second after the first. */
   halves?: MatchHalf[];
   events?: MatchEvent[];
+  /** Part B5a; none, or null, for a match without its pitch. */
+  pitch?: MatchPitch | null;
 }
 
 /** The match as saved, from PUT and GET /me/matches/{key}. */
@@ -80,6 +105,7 @@ export interface Match {
   score_them: number;
   halves: MatchHalf[];
   events: MatchEvent[];
+  pitch: MatchPitch | null;
   updated_at: string;
 }
 
@@ -138,4 +164,29 @@ export interface MatchList {
     /** The most metres in one match; null without a match. */
     distance: MatchRecord | null;
   };
+}
+
+/** GET /pitches?lat=&lon= (part B5a): the football pitches of
+ * OpenStreetMap (`leisure=pitch`, `sport=soccer` or `futsal`) this near the
+ * point, in metres. Signed in only; 503 when OpenStreetMap does not answer. */
+export const PITCH_NEAR_M = 400;
+export const PITCH_SPORTS = ["soccer", "futsal"] as const;
+export type PitchSport = (typeof PITCH_SPORTS)[number];
+
+/** A pitch near the point: the rectangle that holds its outline. */
+export interface Pitch {
+  /** OpenStreetMap's: `way/123` or `relation/45`. */
+  id: string;
+  sport: PitchSport;
+  /** Around the rectangle; the first side the long one. */
+  corners: [PitchCorner, PitchCorner, PitchCorner, PitchCorner];
+  length_m: number;
+  width_m: number;
+  /** From the point to the pitch; 0 inside it. */
+  distance_m: number;
+}
+
+/** The answer of GET /pitches: fixtures/pitches.json. The nearest first. */
+export interface Pitches {
+  pitches: Pitch[];
 }

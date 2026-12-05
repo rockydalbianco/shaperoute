@@ -44,7 +44,7 @@ export function RouteTiles({ choices, chosen, onChoose }: Props) {
             style={[styles.tile, selected && styles.chosen]}
             onPress={() => onChoose(index)}
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            accessibilityState={{ checked: selected }}
             accessibilityLabel={t(
               "Route {label}, {distance}, {likeness} like the shape",
               {

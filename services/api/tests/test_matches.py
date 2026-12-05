@@ -26,19 +26,27 @@ from shaperoute_api.db import Database, migrations
 from shaperoute_api.matches import (
     MATCH_SPORTS,
     MAX_HALF_S,
+    PITCH_ANGLE_SLACK_DEG,
     POSITIONS,
     MatchRequestBody,
 )
+from shaperoute_api.pitches import PITCH_SIDE_MIN_M
 
 REPO = Path(__file__).resolve().parents[3]
 FIXTURES = REPO / "packages" / "shared-types" / "fixtures"
 CONTRACT = REPO / "packages" / "shared-types" / "src" / "match.ts"
 MIGRATION = "0102_matches.sql"
+PITCH_MIGRATION = "0105_match_pitch.sql"
 Headers = dict[str, str]
 
 
 def match(**changes: Any) -> dict[str, Any]:
     body = json.loads((FIXTURES / "match.json").read_text(encoding="utf-8"))
+    return {**body, **changes}
+
+
+def pitch(**changes: Any) -> dict[str, Any]:
+    body = json.loads((FIXTURES / "match-pitch.json").read_text(encoding="utf-8"))
     return {**body, **changes}
 
 
@@ -77,6 +85,41 @@ def test_the_contract_says_the_same_positions_and_limits() -> None:
         assert tuple(re.findall(r'"([a-z]+)"', said.group(1))) == positions
     assert f"MATCH_HALF_MAX_S = {MAX_HALF_S};" in contract
     assert tuple(POSITIONS) == MATCH_SPORTS
+
+
+def test_the_contract_says_the_same_pitch_limits() -> None:
+    contract = CONTRACT.read_text(encoding="utf-8")
+    assert f"PITCH_SIDE_MIN_M = {PITCH_SIDE_MIN_M:g};" in contract
+    assert f"PITCH_ANGLE_SLACK_DEG = {PITCH_ANGLE_SLACK_DEG:g};" in contract
+    assert 'PITCH_SOURCES = ["osm", "taps"]' in contract
+
+
+def test_the_example_pitch_is_a_pitch() -> None:
+    body = MatchRequestBody.model_validate(match(pitch=pitch()))
+    assert body.pitch is not None and body.pitch.source == "osm"
+    assert MatchRequestBody.model_validate(match(pitch=None)).pitch is None
+
+
+# A corner of the example moved: a side of 9 m, a corner far from square.
+_SMALL = [[46.0670355, 11.1209329], [46.0670355, 11.1210329]]
+_SKEW = [[46.0670355, 11.1209329], [46.0673431, 11.1221509]]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"source": "gps"},
+        {"corners": pitch()["corners"][:3]},
+        {"corners": [*pitch()["corners"], pitch()["corners"][0]]},
+        {"corners": [[91, 11], *pitch()["corners"][1:]]},
+        {"corners": [*_SMALL, [46.0676, 11.1210329], [46.0676, 11.1209329]]},
+        {"corners": [*_SKEW, [46.0680, 11.1225], [46.0675764, 11.1206491]]},
+        {"extra": 1},
+    ],
+)
+def test_what_a_pitch_cannot_be(changes: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        MatchRequestBody.model_validate(match(pitch=pitch(**changes)))
 
 
 def test_names_are_kept_without_the_spaces_around() -> None:
@@ -136,6 +179,33 @@ def test_it_is_saved_for_its_run_and_given_back(
     assert kept["halves"] == match()["halves"]
     assert kept["events"] == match()["events"]
     assert client.get(f"/me/matches/{KEYS[0]}", headers=me).json() == kept
+
+
+def test_its_pitch_is_saved_and_given_back(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client, 1)
+    football(client, me)
+    answer = put(client, me, pitch=pitch())
+    assert answer.status_code == 201, answer.text
+    assert answer.json()["pitch"] == pitch()
+    got = client.get(f"/me/matches/{KEYS[0]}", headers=me).json()
+    assert got["pitch"] == pitch()
+    # Sent again without it, the match has none: what was sent replaces.
+    again = put(client, me)
+    assert again.status_code == 200 and again.json()["pitch"] is None
+    tapped = put(client, me, pitch=pitch(source="taps"))
+    assert tapped.json()["pitch"]["source"] == "taps"
+
+
+def test_a_pitch_of_no_pitch_is_refused(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client, 1)
+    football(client, me)
+    bad = pitch(corners=[*_SMALL, [46.0676, 11.1210329], [46.0676, 11.1209329]])
+    assert put(client, me, pitch=bad).status_code == 422
+    assert rows(database) == 0
 
 
 def test_sent_again_it_replaces_what_was_there(
@@ -279,3 +349,36 @@ def test_the_migration_adds_its_table_once(database_url: str, tmp_path: Path) ->
         "events",
         "updated_at",
     ]
+
+
+def test_the_pitch_migration_leaves_the_matches_of_before_without_one(
+    database_url: str, tmp_path: Path
+) -> None:
+    ours = [path for path in migrations() if path.name == PITCH_MIGRATION]
+    assert len(ours) == 1
+    for path in migrations():
+        if path.name < PITCH_MIGRATION:
+            shutil.copy(path, tmp_path / path.name)
+    migrated = Database(database_url)
+    migrated.migrate(tmp_path)
+    with migrated.connect() as conn:
+        before = conn.execute(
+            "SELECT count(*) AS n FROM information_schema.columns"
+            " WHERE table_name = 'run_matches' AND column_name = 'pitch'"
+        ).fetchone()
+    assert before is not None and before["n"] == 0
+    shutil.copy(ours[0], tmp_path / PITCH_MIGRATION)
+    assert migrated.migrate(tmp_path) == [PITCH_MIGRATION.removesuffix(".sql")]
+    assert migrated.migrate(tmp_path) == []
+    with migrated.connect() as conn:
+        column = conn.execute(
+            "SELECT is_nullable, column_default FROM information_schema.columns"
+            " WHERE table_name = 'run_matches' AND column_name = 'pitch'"
+        ).fetchone()
+        check = conn.execute(
+            "SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint"
+            " WHERE conname = 'run_matches_pitch_check'"
+        ).fetchone()
+    assert column is not None
+    assert column["is_nullable"] == "YES" and column["column_default"] is None
+    assert check is not None and "jsonb_typeof(pitch)" in check["def"]

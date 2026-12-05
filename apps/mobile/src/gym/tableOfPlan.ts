@@ -79,7 +79,7 @@ function rowsOf(
     }
     if (session.run !== undefined) {
       find("run", session.name).cells[week] = {
-        amount: runAmount(session.run),
+        amount: runAmount(session.run, units),
         weight: null,
       };
       return;

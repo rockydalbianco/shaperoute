@@ -3,6 +3,7 @@ import { kindLayers, PITCH_3D, TERRAIN_SPEC, withKinds } from "../map/mapKindSty
 import { MAPLIBRE_SCRIPT_SLOT, MAPLIBRE_STYLE_SLOT } from "../map/mapPage";
 import { LABEL_FONT, mapStyleFor } from "../map/mapStyle";
 import { type Palette, vario } from "../theme/tokens";
+import { toScript } from "../ui/toScript";
 
 /**
  * The flight map's page (TASK-479 part A1, ADR-0388): MapLibre in a
@@ -55,10 +56,6 @@ export const VARIO_STOPS: readonly [number, string][] = [
   [1, vario.climb],
   [3, vario.climbStrong],
 ];
-
-function toScript(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, "\\u003c");
-}
 
 /** The frames the map drew a second, told every few seconds: what the hills
  * in 3D cost while the camera follows. Only in a page built with `fps`. */

@@ -2,9 +2,9 @@
 
 **Stato**: In corso · il 2026-12-05 in `main`: C1 #2034, E #2035 (solo il
 file del repository), A+B+D #2042, C2 #2049, F2 #2069 (app, nell'OTA 37).
-Restano: il passo 43 sul server (C1, C2, A+B+D), il passo del Caddyfile
-vivo (`out/TASK-565/Caddyfile-vivo-proposto`), entrambi col sì
-dell'utente; F1 (server delle mappe offline) qualche giorno dopo l'OTA 37,
+C1, C2 e A+B+D sul server col passo 43 (2026-12-05 11:41Z, `20384c34`);
+OTA 37 uscita alle 11:26Z. Restano: il passo del Caddyfile vivo
+(`out/TASK-565/Caddyfile-vivo-proposto`), col sì dell'utente; F1 (server delle mappe offline) qualche giorno dopo l'OTA 37,
 col via del Coordinatore; la rilettura dei download di `/route-directions`
 nei log (Coordinatore).
 **Fase**: manutenzione · **Filone**: corsia piccola (scansione dei difetti

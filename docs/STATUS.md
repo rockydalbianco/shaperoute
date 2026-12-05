@@ -113,9 +113,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   `tasks/TASK-552.md`
 - **TASK-565 — Una richiesta non deve poter fermare il server** (scansione
   del 2026-12-05, gruppo 1) · ADR-0443; C1, C2, A+B+D, E (file del repo) e
-  F2 (app, OTA 37) in `main` il 2026-12-05. Restano il passo 43 e quello
-  del Caddyfile vivo (sì dell'utente), poi F1 server qualche giorno dopo
-  l'OTA 37. File: — · `tasks/TASK-565.md`
+  F2 (app) in `main` il 2026-12-05; passo 43 e OTA 37 fatti. Restano il
+  Caddyfile vivo (sì dell'utente) e F1 server qualche giorno dopo l'OTA
+  37. File: — · `tasks/TASK-565.md`
 - **TASK-540 — Coerenza dell'interfaccia** (gruppo G della scansione del
   2026-12-03) · parte 0: scelte 1–5 fatte dall'utente il 2026-12-04; manca
   il via di fork 3 sulla lista dei file. File: — · `tasks/TASK-540.md`

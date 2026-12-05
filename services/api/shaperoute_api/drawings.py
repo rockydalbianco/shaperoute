@@ -79,7 +79,7 @@ from shaperoute_api.flight_takeoffs import refresh_takeoff
 from shaperoute_api.follows import apart_sql, follows_sql
 from shaperoute_api.outfit_tags import OutfitTagBody, tags_on_photos
 from shaperoute_api.push import notify_tagged, tagged_before
-from shaperoute_api.reads import EVERYTHING, Reads, Shown
+from shaperoute_api.reads import EVERYTHING, INDOOR_ACTIVITIES, Reads, Shown
 from shaperoute_api.recommended import preview
 from shaperoute_api.run_stats import (
     FlightSplitBody,
@@ -606,7 +606,7 @@ MINE_COLUMNS = (
 )
 # The run of a drawing, locked while its drawing changes.
 RUN_TO_DRAW = (
-    "SELECT id, ST_AsGeoJSON(ST_Force2D(track), 15) AS track,"
+    "SELECT id, activity, ST_AsGeoJSON(ST_Force2D(track), 15) AS track,"
     " EXISTS (SELECT 1 FROM pool_swims p WHERE p.run_id = runs.id) AS pool"
     " FROM runs"
     " WHERE user_id = %s AND key = %s FOR UPDATE"
@@ -908,13 +908,19 @@ class Drawings:
                 trackless = run["track"] is None
                 if visibility != "only_me" and not shown and not trackless:
                     raise AccountError(422, "invalid_request", TOO_SHORT)
-                # A swim in a pool (TASK-400) stays `swimming`; no other run
+                # A swim in a pool (TASK-400) stays `swimming`, a match
+                # indoors (TASK-552 part B6a) its own sport; no other run
                 # without a track becomes an activity with one: an app that
                 # reads only `trackless` could not show it.
+                indoor = trackless and run["activity"] in INDOOR_ACTIVITIES
                 if body.activity is not None and (
                     body.activity != "swimming"
                     if run["pool"]
-                    else (body.activity in TRACKLESS_ACTIVITIES) != trackless
+                    else (
+                        body.activity != run["activity"]
+                        if indoor
+                        else (body.activity in TRACKLESS_ACTIVITIES) != trackless
+                    )
                 ):
                     raise AccountError(422, "invalid_request", NOT_TRACKLESS)
                 before = conn.execute(

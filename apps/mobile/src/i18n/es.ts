@@ -1855,11 +1855,13 @@ export const ES: Table = {
   "Harassment or bullying": "Acoso o bullying",
   "Nudity or sexual content": "Desnudos o contenido sexual",
   "Something else": "Otro motivo",
+  "Remove my tag": "Quitar mi etiqueta",
+  "Your tag was removed.": "Se quitó tu etiqueta.",
   "Thanks for telling us. We will look at it.":
     "Gracias por avisarnos. Lo revisaremos.",
   "Block {user}?": "¿Bloquear a {user}?",
-  "You will not see each other's drawings, comments, messages or profile, any follow between you ends and your conversation is deleted. They are not told.":
-    "Dejaréis de ver los dibujos, comentarios, mensajes y perfil del otro, termina cualquier seguimiento entre vosotros y se borra vuestra conversación. No recibirá ningún aviso.",
+  "You will not see each other's drawings, comments, messages or profile, any follow between you ends, the tags between you are removed and your conversation is deleted. They are not told.":
+    "Dejaréis de ver los dibujos, comentarios, mensajes y perfil del otro, termina cualquier seguimiento entre vosotros, se quitan las etiquetas entre vosotros y se borra vuestra conversación. No recibirá ningún aviso.",
   Block: "Bloquear",
   "Sending…": "Enviando…",
   "This is not available any more.": "Ya no está disponible.",
@@ -4650,6 +4652,10 @@ export const ES: Table = {
   Spots: "Spots",
   "Search spots": "Buscar spots",
   "Your outings here: {count}": "Tus salidas aquí: {count}",
+
+  // src/water/SurfaceWindCard.tsx (TASK-533 part D2, Allegato A approved 2026-12-02)
+  "Gusts {speed}": "Rachas {speed}",
+  "Wind not available": "Viento no disponible",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Tu salida",

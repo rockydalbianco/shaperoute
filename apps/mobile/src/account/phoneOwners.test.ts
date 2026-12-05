@@ -15,6 +15,7 @@ import * as mapPictures from "../feed/mapPictureFiles";
 import * as savedFeed from "../feed/savedFeed";
 import type { ActivityRequest } from "../api/activities";
 import { keepGymWaiting, loadGymOutbox } from "../gym/gymOutbox";
+import { myRecipePhotoName, newMyRecipe } from "../nutrition/userRecipes/myRecipes";
 import { keepPoolWaiting, loadPoolOutbox } from "../pool/poolOutbox";
 import { keepStretchWaiting, loadStretchOutbox } from "../stretchSport/stretchOutbox";
 import {
@@ -151,6 +152,57 @@ test("everything of one account goes, nothing of another", () => {
   fill(OTHER);
   forgetPhoneDataOf(ME.id);
   expect(owners()).toEqual([[OTHER], [OTHER], [OTHER], [OTHER]]);
+});
+
+test("its recipes, their photos and the ones it saved go with an account's data (TASK-564)", () => {
+  const doc = (name: string) => `file:///documents/${name}`;
+  // What the app keeps for an account that wrote a recipe with a photo.
+  const kept = (owner: number, at: number): string[] => {
+    const photo = myRecipePhotoName("mine-1", at);
+    const mine = JSON.stringify({
+      next: 2,
+      recipes: [{ ...newMyRecipe("mine-1", "en"), name: "Soup", photos: [photo] }],
+    });
+    const names = [
+      `nutrition-my-recipes.${owner}.json`,
+      `nutrition-my-recipes.json.${owner}.copy`,
+      `nutrition-saved-recipes.${owner}.json`,
+      `nutrition-saved-recipes.json.${owner}.copy`,
+      photo,
+    ];
+    files.set(doc(names[0]), mine);
+    files.set(doc(names[1]), mine);
+    files.set(doc(names[2]), "[]");
+    files.set(doc(names[3]), "[]");
+    files.set(doc(photo), "QUJD");
+    return names.map(doc);
+  };
+  kept(ME.id, 1_764_900_000_000);
+  const others = kept(OTHER, 1_764_900_000_500);
+  forgetPhoneDataOf(ME.id);
+  const left = [...files.keys()].filter((uri) =>
+    /nutrition-(my|saved)-recipe/.test(uri),
+  );
+  expect(left.sort()).toEqual([...others].sort());
+});
+
+test("its match indoors and those waiting go with an account's data (TASK-552 B6b)", () => {
+  const doc = (name: string) => `file:///documents/${name}`;
+  const kept = (owner: number): string[] =>
+    [
+      `indoor-match.${owner}.json`,
+      `indoor-match.json.${owner}.copy`,
+      `indoor-outbox.${owner}.json`,
+      `indoor-outbox.json.${owner}.copy`,
+    ].map((name) => {
+      files.set(doc(name), "{}");
+      return doc(name);
+    });
+  kept(ME.id);
+  const others = kept(OTHER);
+  forgetPhoneDataOf(ME.id);
+  const left = [...files.keys()].filter((uri) => /indoor-(match|outbox)/.test(uri));
+  expect(left.sort()).toEqual([...others].sort());
 });
 
 test("the pictures of the maps go with an account's data (TASK-502)", () => {

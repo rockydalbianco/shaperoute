@@ -42,7 +42,7 @@ import { itemsOf } from "../social/composer/postOrder";
 import { useFollowsDoor } from "../social/followsDoor";
 import { agoLabel } from "../social/commentText";
 import { OutfitTagLayer, OutfitTotals } from "../social/outfit/OutfitTagLayer";
-import { ReportMenu } from "../social/ReportMenu";
+import { ReportMenu, taggedIn } from "../social/ReportMenu";
 import {
   color,
   font,
@@ -263,6 +263,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
         token={state.session.token}
         target={{ kind: "drawing", id: post.drawing.id }}
         person={author}
+        myTagIn={taggedIn(post.drawing, state.session.user.public_id)}
         onSessionEnded={account.sessionEnded}
       />
     ) : null;

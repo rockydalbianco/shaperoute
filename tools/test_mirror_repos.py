@@ -8,6 +8,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import mirror_repos
 import pytest
 from mirror_repos import Delete, Diverged, Push, mirror, plan, refusal_reason
 
@@ -67,11 +68,11 @@ class Sides:
         git(work, "commit", "-q", "-m", name)
         return git(work, "rev-parse", "HEAD")
 
-    def mirror(self) -> int:
+    def mirror(self, fallback_a: str | None = None) -> int:
         workdir = self.a.parent / "mirror"
         shutil.rmtree(workdir, ignore_errors=True)
         workdir.mkdir()
-        return mirror(str(self.a), str(self.b), workdir)
+        return mirror(str(self.a), str(self.b), workdir, fallback_a)
 
 
 @pytest.fixture
@@ -238,3 +239,119 @@ def test_the_reason_of_a_refusal_is_what_the_server_said() -> None:
         "error: failed to push some refs to 'x'"
     )
     assert refusal_reason("") == "no reason given"
+    # The last line names a URL, maybe with its token: left out.
+    unable = (
+        "fatal: unable to access 'https://x-access-token:secret@github.com/o/r/':"
+        " The requested URL returned error: 403\n"
+    )
+    assert refusal_reason("error: one\n" + unable) == "error: one"
+    assert refusal_reason(unable) == "no reason given"
+
+
+# --- The fallback of side A (TASK-577) ---
+
+REFUSAL = (
+    "remote: error: refusing to allow a GitHub App to create or update"
+    " workflow `.github/workflows/ci.yml` without `workflows` permission\n"
+    " ! [remote rejected] abc -> main (refusing to allow a GitHub App)\n"
+)
+
+
+def refusing_a(monkeypatch: pytest.MonkeyPatch, pushes: list[str]) -> None:
+    """Side A, through its first remote, refuses every push, as MUW refuses
+    the token of the workflow a commit that touches the workflows; every
+    push is noted in `pushes` by the remote it went to."""
+    real = mirror_repos.git
+
+    def git_refusing_a(repo: Path, *args: str) -> str:
+        if args[:1] == ("push",):
+            remote = args[2]
+            pushes.append(remote)
+            if remote == "a":
+                raise subprocess.CalledProcessError(
+                    1, ["git", *args], output="", stderr=REFUSAL
+                )
+        return real(repo, *args)
+
+    monkeypatch.setattr(mirror_repos, "git", git_refusing_a)
+
+
+def test_a_push_side_a_refuses_goes_through_the_fallback(
+    sides: Sides, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    git(sides.work_b, "pull", "-q", "origin", "main")
+    tip = sides.commit(sides.work_b, "from b")
+    git(sides.work_b, "push", "-q", "origin", "main")
+    pushes: list[str] = []
+    refusing_a(monkeypatch, pushes)
+    assert sides.mirror(fallback_a=str(sides.a)) == 0
+    assert heads(sides.a)["main"] == tip
+    assert pushes == ["a", "a-fallback"]
+    out = capsys.readouterr().out
+    assert "main: b -> a (fallback)" in out
+    assert str(sides.a) not in out
+
+
+def test_a_deletion_side_a_refuses_goes_through_the_fallback(
+    sides: Sides, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    git(sides.work_a, "checkout", "-q", "-b", "feat/z")
+    sides.commit(sides.work_a, "z")
+    git(sides.work_a, "push", "-q", "origin", "feat/z")
+    assert sides.mirror() == 0
+    git(sides.work_a, "checkout", "-q", "main")
+    git(sides.work_a, "merge", "-q", "--no-ff", "-m", "merge z", "feat/z")
+    git(sides.work_a, "push", "-q", "origin", "main")
+    assert sides.mirror() == 0
+    assert "feat/z" in heads(sides.b)
+    # Deleted on b after its merge: the deletion on a is refused, then done.
+    git(sides.work_b, "push", "-q", "origin", "--delete", "feat/z")
+    pushes: list[str] = []
+    refusing_a(monkeypatch, pushes)
+    assert sides.mirror(fallback_a=str(sides.a)) == 0
+    assert "feat/z" not in heads(sides.a)
+    assert pushes == ["a", "a-fallback"]
+
+
+def test_without_a_fallback_the_refusal_is_reported(
+    sides: Sides, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    git(sides.work_b, "pull", "-q", "origin", "main")
+    sides.commit(sides.work_b, "from b")
+    git(sides.work_b, "push", "-q", "origin", "main")
+    before = heads(sides.a)["main"]
+    pushes: list[str] = []
+    refusing_a(monkeypatch, pushes)
+    assert sides.mirror() == 1
+    assert heads(sides.a)["main"] == before
+    assert pushes == ["a"]
+    assert "refused: main: remote: error: refusing" in capsys.readouterr().out
+
+
+def test_a_refusal_of_the_fallback_too_is_reported(
+    sides: Sides, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    git(sides.work_b, "pull", "-q", "origin", "main")
+    sides.commit(sides.work_b, "from b")
+    git(sides.work_b, "push", "-q", "origin", "main")
+    before = heads(sides.a)["main"]
+    pushes: list[str] = []
+    refusing_a(monkeypatch, pushes)
+    # A fallback that is no repository: its push fails too.
+    missing = str(sides.a.parent / "missing.git")
+    assert sides.mirror(fallback_a=missing) == 1
+    assert heads(sides.a)["main"] == before
+    assert pushes == ["a", "a-fallback"]
+    assert "refused: main:" in capsys.readouterr().out
+
+
+def test_side_b_never_uses_the_fallback_of_a(
+    sides: Sides, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tip = sides.commit(sides.work_a, "from a")
+    git(sides.work_a, "push", "-q", "origin", "main")
+    pushes: list[str] = []
+    refusing_a(monkeypatch, pushes)
+    assert sides.mirror(fallback_a=str(sides.a)) == 0
+    assert heads(sides.b)["main"] == tip
+    assert pushes == ["b"]

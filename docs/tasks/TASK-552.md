@@ -676,8 +676,9 @@ ha letto 9216f809. Tutti e quattro i difetti sono confermati su main
   «Continua», `useMatchUnderWay` toglie solo `endedMs`, e la partita va in
   «Intervallo» (o finisce, se era il 2° tempo). Il fischio dopo apre un
   tempo nuovo e i minuti di mezzo si perdono. Correzione: `endMatch`
-  ricorda il tempo che ha chiuso e «Continua» lo riapre. Cosa contano i
-  minuti fermi è una scelta dell'utente, chiesta con una proposta.
+  ricorda il tempo che ha chiuso e «Continua» lo riapre. Scelta
+  dell'utente del 2026-12-05 («Sì, contano»): i minuti fermi contano nel
+  tempo, come l'orologio dell'arbitro. Scartato «No, non contano».
 - **(c) «Oggi» chiede solo la stagione in corso** (`matchSeasonOf`): dal
   1° agosto l'ultima partita sparisce e la settimana a cavallo si taglia.
   Correzione: `lastYearOf`, come «Oggi» delle uscite e dell'acqua.

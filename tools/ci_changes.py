@@ -10,6 +10,11 @@ one that changes only the app's own files (under apps/mobile/, none of them
 read by Python or Docker: CROSS_READS) runs only `mobile`; anything else runs
 everything. A push to main always runs everything.
 
+`routes` (TASK-577 B) is not a job of its own: it says whether the pull
+request touches what can change the routes the engine draws, or the claim
+that they are the same (ROUTES). Only then the job `same-routes` draws the
+fixed routes with main and with the pull request and compares them.
+
 On a pull request the checkout is GitHub's merge commit (fetch-depth 2): its
 first parent is the base, so the diff between the two is exactly what the
 pull request would change in main. Whenever the answer is not certain (no
@@ -60,6 +65,19 @@ CROSS_READS = (
 )
 
 
+# What can change the routes drawn, or SAME_ROUTES_AS's claim that they are
+# the same (TASK-577 B): the engine's package, route_store (SAME_ROUTES_AS),
+# the paddling examples' fingerprint, and the proof and its comparison. A
+# folder ends with "/".
+ROUTES = (
+    "services/route-engine/route_engine/",
+    "services/api/shaperoute_api/route_store.py",
+    "services/api/shaperoute_api/paddle_examples.py",
+    "services/api/tests/test_same_routes.py",
+    "services/api/tests/same_routes_vs_main.py",
+)
+
+
 def is_document(path: str) -> bool:
     """docs/ is never read by ci.yml; a .md file elsewhere outside CODE_ROOTS
     (README.md, CLAUDE.md, samples/LOG.md, ...) neither."""
@@ -77,6 +95,15 @@ def is_cross_read(path: str) -> bool:
     return any(
         path.startswith(entry) if entry.endswith("/") else path == entry
         for entry in CROSS_READS
+    )
+
+
+def touches_routes(paths: Iterable[str]) -> bool:
+    """Whether one of `paths` is in ROUTES."""
+    return any(
+        path.startswith(entry) if entry.endswith("/") else path == entry
+        for path in paths
+        for entry in ROUTES
     )
 
 
@@ -121,14 +148,19 @@ def pull_request_paths() -> list[str] | None:
         return None
 
 
-def outputs(jobs: set[str]) -> list[str]:
-    """The lines for $GITHUB_OUTPUT: `code`, then one per job."""
+def outputs(jobs: set[str], routes: bool = True) -> list[str]:
+    """The lines for $GITHUB_OUTPUT: `code`, one per job, then `routes`."""
     flag = {True: "true", False: "false"}
-    return [f"code={flag[bool(jobs)]}"] + [f"{job}={flag[job in jobs]}" for job in JOBS]
+    return (
+        [f"code={flag[bool(jobs)]}"]
+        + [f"{job}={flag[job in jobs]}" for job in JOBS]
+        + [f"routes={flag[routes]}"]
+    )
 
 
 def main() -> int:
     event = os.environ.get("GITHUB_EVENT_NAME", "")
+    routes = True
     if event != "pull_request":
         jobs, why = set(JOBS), f"event {event or '(none)'}: everything runs"
     else:
@@ -137,6 +169,7 @@ def main() -> int:
             jobs, why = set(JOBS), "no merge commit to compare: everything runs"
         else:
             jobs = jobs_for(paths)
+            routes = touches_routes(paths)
             listed = "\n".join(
                 f"  {path}  -> {', '.join(sorted(jobs_of(path))) or 'no job'}"
                 for path in paths
@@ -147,7 +180,7 @@ def main() -> int:
             elif jobs == {"mobile"}:
                 print("::notice::Only the app changed: only the mobile job runs.")
     print(why)
-    lines = outputs(jobs)
+    lines = outputs(jobs, routes)
     print("\n".join(lines))
     output = os.environ.get("GITHUB_OUTPUT")
     if output:

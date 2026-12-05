@@ -199,3 +199,8 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
   scrivono con `keptDocument`. Due vecchi conteggi dei file contano anche
   le copie. `diaryDays.ts` elenca i mesi con `/\.json$/`: le copie non
   diventano mesi. PR #2048.
+- 2026-12-05: **E** — via del Coordinatore, due file. Progressi dello yoga
+  con `keptDocument`; al salvataggio le voci di corsi che l'app non ha più
+  tornano nel file così com'erano (`othersFrom`), un `done` oltre i giorni
+  di un corso accorciato si legge come finito («Start again»). PR #2050.
+  E2 (yoga per account) dopo C2.

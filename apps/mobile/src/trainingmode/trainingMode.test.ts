@@ -2,7 +2,11 @@ import { NUTRITION_ON } from "../nutrition/nutritionOn";
 import { APP_PAGES, SKI_PAGES } from "../skimode/skiMode";
 import {
   barPagesOf,
+  FLIGHT_PAGES,
+  isFlightMode,
+  isMatchesMode,
   isOutingsMode,
+  MATCHES_PAGES,
   isTrainingMode,
   isYogaMode,
   OUTINGS_PAGES,
@@ -12,6 +16,7 @@ import {
   shellPagesOf,
   TRAINING_PAGES,
   trainingPagesOf,
+  WATER_PAGES,
   YOGA_PAGES,
 } from "./trainingMode";
 
@@ -197,6 +202,54 @@ describe("the «Outings» mode (TASK-526 part A)", () => {
   });
 });
 
+describe("the four on the water (TASK-533 part C)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    outings: { choose: "Today out", outings: "Outings" },
+  };
+  const WATER = ["sail", "windsurf", "kitesurf", "surf"] as const;
+
+  it("are in the «Outings» mode, with a mode of their own for the app", () => {
+    for (const sport of WATER) {
+      expect(isOutingsMode(sport)).toBe(true);
+      expect(modeOf(sport)).toBe("water");
+      expect(barPagesOf(sport)).toBe(WATER_PAGES);
+    }
+    expect(modeOf("paddle")).toBe("app");
+    expect(modeOf("swim")).toBe("app");
+  });
+
+  it("off with the «Outings» mode, they stay in the app", () => {
+    for (const sport of WATER) {
+      expect(modeOf(sport, false)).toBe("app");
+      expect(shellPagesOf(sport, app, own, false)).toBe(app);
+    }
+  });
+
+  it("have Feed, Today, Explore, Profile until «Spots» (the user, 2026-12-04)", () => {
+    expect(WATER_PAGES).toEqual(["feed", "choose", "explore", "profile"]);
+    expect(pagesOfMode("water")).toBe(WATER_PAGES);
+    // «Today» is the «Outings» mode's; no «Outings» page.
+    expect(shellPagesOf("windsurf", app, own, true)).toEqual([
+      "Feed",
+      "Today out",
+      "Explore",
+      "Profile",
+    ]);
+    const { outings: _, ...withoutOutings } = own;
+    expect(shellPagesOf("windsurf", app, withoutOutings, true)).toBe(app);
+  });
+
+  it("open «Today» from mountaineering's «Outings», a page their bar has not", () => {
+    expect(pageAfterModeChange("outings", "outings", "water")).toBe("choose");
+    expect(pageAfterModeChange("explore", "water", "outings")).toBe("choose");
+    expect(pageAfterModeChange("explore", "water", "app")).toBeNull();
+    expect(pageAfterModeChange("choose", "app", "water")).toBeNull();
+  });
+});
+
 describe("the Yoga mode (TASK-531 part B3)", () => {
   const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
   const own = {
@@ -258,5 +311,110 @@ describe("the Yoga mode (TASK-531 part B3)", () => {
     expect(pageAfterModeChange("yogaPractice", "yoga", "app")).toBe("choose");
     expect(pageAfterModeChange("explore", "yoga", "app")).toBeNull();
     expect(pageAfterModeChange("yogaPractice", "yoga", "training")).toBe("choose");
+  });
+});
+
+describe("the paragliding mode (TASK-526 part C)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    outings: { choose: "Today out", outings: "Outings" },
+    flight: { choose: "Today flight", takeoffs: "Takeoffs" },
+  };
+
+  it("off until part C3: paragliding stays in the app as always", () => {
+    expect(isFlightMode("paragliding")).toBe(false);
+    expect(modeOf("paragliding")).toBe("app");
+    expect(barPagesOf("paragliding")).toBe(APP_PAGES);
+    expect(shellPagesOf("paragliding", app, own)).toBe(app);
+  });
+
+  it("on, takes paragliding only", () => {
+    expect(isFlightMode("paragliding", true)).toBe(true);
+    expect(modeOf("paragliding", true, true, true)).toBe("flight");
+    expect(modeOf("skimo", true, true, true)).toBe("outings");
+    expect(modeOf("stretch", true, true, true)).toBe("app");
+    expect(modeOf("run", true, true, true)).toBe("app");
+    expect(modeOf("yoga", true, true, true)).toBe("yoga");
+  });
+
+  it("keeps Explore: Feed, Today, Takeoffs, Explore, Profile", () => {
+    expect(FLIGHT_PAGES).toEqual(["feed", "choose", "takeoffs", "explore", "profile"]);
+    expect(pagesOfMode("flight")).toBe(FLIGHT_PAGES);
+    expect(FLIGHT_PAGES).not.toContain("messages");
+  });
+
+  it("builds its bar from its two pages and the app's Feed, Explore and Profile", () => {
+    expect(shellPagesOf("paragliding", app, own, true, true, true)).toEqual([
+      "Feed",
+      "Today flight",
+      "Takeoffs",
+      "Explore",
+      "Profile",
+    ]);
+    // Without its pages given, the app's bar as always.
+    const { flight: _, ...withoutFlight } = own;
+    expect(shellPagesOf("paragliding", app, withoutFlight, true, true, true)).toBe(app);
+  });
+
+  it("opens «Today» coming on, sends «Takeoffs» to «Draw» going off", () => {
+    expect(pageAfterModeChange("explore", "app", "flight")).toBe("choose");
+    expect(pageAfterModeChange("takeoffs", "flight", "app")).toBe("choose");
+    expect(pageAfterModeChange("explore", "flight", "app")).toBeNull();
+    expect(pageAfterModeChange("takeoffs", "flight", "outings")).toBe("choose");
+  });
+});
+
+describe("the football and five-a-side mode (TASK-552 part B4b)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    matches: { choose: "Today match", matches: "Matches" },
+  };
+
+  it("off until parts B, C, D and H together: the two sports as always", () => {
+    expect(isMatchesMode("football")).toBe(false);
+    expect(modeOf("football")).toBe("app");
+    expect(modeOf("futsal")).toBe("app");
+    expect(barPagesOf("futsal")).toBe(APP_PAGES);
+    expect(shellPagesOf("football", app, own)).toBe(app);
+  });
+
+  it("on, takes football and five-a-side only", () => {
+    expect(isMatchesMode("football", true)).toBe(true);
+    expect(modeOf("football", true, true, true, true)).toBe("matches");
+    expect(modeOf("futsal", true, true, true, true)).toBe("matches");
+    expect(modeOf("basketball", true, true, true, true)).toBe("app");
+    expect(modeOf("tennis", true, true, true, true)).toBe("app");
+    expect(modeOf("paragliding", true, true, true, true)).toBe("flight");
+    expect(modeOf("run", true, true, true, true)).toBe("app");
+  });
+
+  it("keeps Explore: Feed, Today, Matches, Explore, Profile", () => {
+    expect(MATCHES_PAGES).toEqual(["feed", "choose", "matches", "explore", "profile"]);
+    expect(pagesOfMode("matches")).toBe(MATCHES_PAGES);
+  });
+
+  it("builds its bar from its two pages and the app's Feed, Explore and Profile", () => {
+    expect(shellPagesOf("futsal", app, own, true, true, true, true)).toEqual([
+      "Feed",
+      "Today match",
+      "Matches",
+      "Explore",
+      "Profile",
+    ]);
+    const { matches: _, ...withoutMatches } = own;
+    expect(shellPagesOf("futsal", app, withoutMatches, true, true, true, true)).toBe(
+      app,
+    );
+  });
+
+  it("opens «Today» coming on, sends «Matches» to «Draw» going off", () => {
+    expect(pageAfterModeChange("explore", "app", "matches")).toBe("choose");
+    expect(pageAfterModeChange("matches", "matches", "app")).toBe("choose");
+    expect(pageAfterModeChange("explore", "matches", "app")).toBeNull();
+    expect(pageAfterModeChange("matches", "matches", "yoga")).toBe("choose");
   });
 });

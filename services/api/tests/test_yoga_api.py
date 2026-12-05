@@ -37,6 +37,7 @@ from test_drawings import (
     signed_up,
     wall,  # noqa: F401
 )
+from test_sport_registry_api import FIELD
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -355,5 +356,6 @@ def test_the_migration_adds_it_to_the_two_checks_of_runs_and_keeps_the_rest(
     # Every activity of a run is let in once all migrations up to this one
     # ran, and what goes without a track is what the API saves without one
     # (a swim in a pool besides, TASK-400).
-    assert set(get_args(RunActivity)) <= set(after["runs_activity_check"])
+    # But the field sports, of a later migration (TASK-552).
+    assert set(get_args(RunActivity)) - set(FIELD) <= set(after["runs_activity_check"])
     assert set(after["runs_track_check"]) == {*TRACKLESS_ACTIVITIES, "swimming"}

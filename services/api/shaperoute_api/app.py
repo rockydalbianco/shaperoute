@@ -99,6 +99,7 @@ from shaperoute_api.line_directions import (
     directions_of,
 )
 from shaperoute_api.live_shares import install_live_shares
+from shaperoute_api.matches import install_matches
 from shaperoute_api.messages import install_messages
 from shaperoute_api.moderation import install_moderation
 from shaperoute_api.muw_routes import MuwRouteCatalog, install_muw_routes
@@ -134,6 +135,7 @@ from shaperoute_api.recommended import (
 )
 from shaperoute_api.request_log import RequestLog
 from shaperoute_api.route_store import RouteStore
+from shaperoute_api.routine_posts import install_routine_posts
 from shaperoute_api.run_gpx import with_type
 from shaperoute_api.run_stats import install_run_stats
 from shaperoute_api.schemas import (
@@ -163,6 +165,7 @@ from shaperoute_api.sleep import install_sleep
 from shaperoute_api.sleep_posts import install_sleep_posts
 from shaperoute_api.strava import install_strava
 from shaperoute_api.strava_client import Strava
+from shaperoute_api.stretch_routines import install_stretch_routines
 from shaperoute_api.stretch_sessions import install_stretch_sessions
 from shaperoute_api.stroke_matches_api import install_stroke_matches
 from shaperoute_api.style_posts import install_style_posts
@@ -427,6 +430,12 @@ def create_app(
     # The stretching sessions, saved without a track, and their routine
     # (TASK-475); they need a token.
     install_stretch_sessions(app)
+    # The stretching routines an account makes (TASK-466 part E); they need
+    # a token.
+    install_stretch_routines(app)
+    # The football and five-a-side matches, besides their runs (TASK-552
+    # part B2); they need a token.
+    install_matches(app)
     # The nights of sleep a person publishes, on the profile and in the
     # post of an activity (TASK-467 B1); they need a token.
     install_sleep(app)
@@ -446,6 +455,9 @@ def create_app(
     # Gym plans posted, drawings without a run that carry the plan
     # (TASK-485); they need a token.
     install_plan_posts(app)
+    # Stretching routines posted, drawings without a run that carry the
+    # routine (TASK-466 part E); they need a token.
+    install_routine_posts(app)
     install_together(app)
     # The photos of a profile's drawings, a page at a time (TASK-324); they
     # need a token.

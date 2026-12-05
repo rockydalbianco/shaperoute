@@ -25,6 +25,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { closeTopLayer } from "../ui/backLayers";
 import { Tap } from "../ui/Tap";
 import type { ShownPost } from "./feedPosts";
@@ -117,17 +118,7 @@ function Page({ post, onClose, onRemoved, fetchFn, apiKey }: Props) {
   return (
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.top}>
-        <Tap
-          style={styles.back}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="post-back"
-        >
-          <Text style={styles.backMark} accessible={false}>
-            ‹
-          </Text>
-        </Tap>
+        <BackButton onPress={onClose} testID="post-back" />
         {!mine && apiUrl !== null && signedIn !== null && (
           <ReportMenu
             apiUrl={apiUrl}
@@ -202,16 +193,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backMark: {
-    ...font.title,
-    color: color.text,
   },
   who: {
     flexDirection: "row",

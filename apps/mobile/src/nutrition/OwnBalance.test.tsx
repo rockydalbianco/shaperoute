@@ -165,6 +165,10 @@ test("the week has a row a day, and says only its owner sees it", async () => {
   expect(screen.getByRole("header", { name: "Calorie balance" })).toBeOnTheScreen();
   expect(screen.getByText("Only you see this")).toBeOnTheScreen();
   expect(screen.getByTestId("balance-week")).toHaveTextContent("This week");
+  // One «kcal» over the three columns (TASK-538).
+  expect(
+    screen.getByTestId("balance-unit", { includeHiddenElements: true }),
+  ).toHaveTextContent("kcal");
   // Monday: its food, its rest and its run.
   expect(
     screen.getByLabelText(

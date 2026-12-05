@@ -18,10 +18,11 @@ export function EmojiPanel({ count, onAdd }: Props) {
   return (
     <View style={styles.panel} testID="share-panel-emoji">
       <View style={styles.row}>
-        {POST_EMOJI.map((emoji) => (
+        {POST_EMOJI.map((emoji, index) => (
           <Pressable
             key={emoji}
             style={styles.emoji}
+            testID={`share-emoji-${index}`}
             onPress={() => onAdd(emoji)}
             accessibilityRole="button"
             accessibilityLabel={t("Add {emoji}", { emoji })}
@@ -56,7 +57,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radius.md,
-    backgroundColor: color.surface,
+    // A box that shows on the panel's own colour (TASK-540, O26): before,
+    // the same colour as the panel, the emoji floated with no edge.
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surfaceRaised,
   },
   emojiText: {
     fontSize: fontSize.title,

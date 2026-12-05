@@ -29,6 +29,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
+from test_sport_registry_api import FIELD
 
 from shaperoute_api.activities import RECORD_ACTIVITIES, RunActivity
 from shaperoute_api.activity_graphs import check_supported
@@ -62,6 +63,8 @@ def test_ski_touring_is_recorded_without_a_shape_after_the_snow() -> None:
         "windsurfing",
         "kitesurfing",
         "surfing",
+        # The field sports (TASK-552).
+        *FIELD,
     )
     order = list(get_args(RunActivity))
     assert order.index(TOURING) == order.index("xc_skiing") + 1
@@ -233,5 +236,7 @@ def test_the_migration_adds_ski_touring_to_runs_only_and_keeps_the_rest(
         "kitesurfing",
         "surfing",
         "yoga",
+        # The field sports (TASK-552).
+        *FIELD,
     }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

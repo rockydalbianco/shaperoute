@@ -24,6 +24,9 @@ type Props = {
   edit: VideoEdit;
   /** The video of the post with `edit`. */
   sceneOf: (edit: VideoEdit) => VideoScene;
+  /** The picture held, whatever a tap says: the video is being made, and
+   * one page at work is enough (TASK-538, the user's choice 3). */
+  held?: boolean;
 };
 
 /** How long after the last choice the preview takes it, in milliseconds. */
@@ -50,7 +53,7 @@ function clock(seconds: number): string {
  * starts once the map is ready (on «3D» it can take some seconds), the
  * page's ground still until then; without the map, it plays all the same.
  */
-export function VideoPreview({ edit, sceneOf }: Props) {
+export function VideoPreview({ edit, sceneOf, held = false }: Props) {
   const [shown, setShown] = useState(() => sceneOf(edit));
   const first = useRef(true);
   useEffect(() => {
@@ -79,6 +82,7 @@ export function VideoPreview({ edit, sceneOf }: Props) {
       mapJson={mapJson}
       character={shown.character}
       seconds={shown.frames.length / shown.fps}
+      held={held}
     />
   );
 }
@@ -88,14 +92,27 @@ type PageProps = {
   mapJson: string | null;
   character: VideoScene["character"];
   seconds: number;
+  held: boolean;
 };
 
-function PreviewPage({ sceneJson, mapJson, character, seconds }: PageProps) {
+function PreviewPage({ sceneJson, mapJson, character, seconds, held }: PageProps) {
   const webView = useRef<WebView>(null);
   // Playing: once the map is there, or at once with no map to wait for.
   const playing = useRef(false);
   const [paused, setPaused] = useState(false);
   const [at, setAt] = useState(0);
+  // The picture still: by a tap, or while the video is made. A page that
+  // said it is ready is told when that changes; one that starts playing
+  // still is held at once (`play`).
+  const ready = useRef(false);
+  const still = paused || held;
+  const told = useRef(false);
+  useEffect(() => {
+    if (ready.current && still !== told.current) {
+      webView.current?.injectJavaScript(still ? pauseCall() : resumeCall());
+    }
+    told.current = still;
+  }, [still]);
 
   // A new scene for the same page: played at once, at the same second.
   useEffect(() => {
@@ -107,6 +124,9 @@ function PreviewPage({ sceneJson, mapJson, character, seconds }: PageProps) {
   function play() {
     playing.current = true;
     webView.current?.injectJavaScript(playCall(sceneJson));
+    if (told.current) {
+      webView.current?.injectJavaScript(pauseCall());
+    }
   }
 
   function start() {
@@ -131,6 +151,7 @@ function PreviewPage({ sceneJson, mapJson, character, seconds }: PageProps) {
   function receive(data: string) {
     const message = pageMessageOf(data);
     if (message?.type === "ready") {
+      ready.current = true;
       start();
     } else if (message?.type === "map" && !playing.current) {
       play();
@@ -140,7 +161,6 @@ function PreviewPage({ sceneJson, mapJson, character, seconds }: PageProps) {
   }
 
   function toggle() {
-    webView.current?.injectJavaScript(paused ? resumeCall() : pauseCall());
     setPaused(!paused);
   }
 

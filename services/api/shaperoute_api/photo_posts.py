@@ -177,9 +177,13 @@ class Kept:
 
 
 # A drawing without a run that is a post of photos only: not the post of a
-# night of sleep (TASK-467 part E, migration 0082) nor a gym plan posted
-# (TASK-485, migration 0084), which have no run either.
-PHOTO_POST_SQL = "run_id IS NULL AND sleep_night_id IS NULL AND plan IS NULL"
+# night of sleep (TASK-467 part E, migration 0082), a gym plan posted
+# (TASK-485, migration 0084) nor a stretching routine posted (TASK-466 part
+# E, migration 0100), which have no run either.
+PHOTO_POST_SQL = (
+    "run_id IS NULL AND sleep_night_id IS NULL AND plan IS NULL"
+    " AND stretch_routine IS NULL"
+)
 NOT_A_PHOTO_POST = "This key is of another post, not of photos only."
 
 # The post of the account with this key, locked until the transaction ends.
@@ -271,8 +275,10 @@ class PhotoPosts:
                     " visibility = EXCLUDED.visibility,"
                     " description = EXCLUDED.description,"
                     " updated_at = EXCLUDED.updated_at"
-                    # Never over the post of a night or a plan with the key.
+                    # Never over the post of a night, a plan or a routine
+                    # with the key.
                     " WHERE drawings.sleep_night_id IS NULL AND drawings.plan IS NULL"
+                    " AND drawings.stretch_routine IS NULL"
                     " RETURNING id, key, title, description, visibility, published_at",
                     (user_id, key, title, body.visibility, description, now),
                 ).fetchone()

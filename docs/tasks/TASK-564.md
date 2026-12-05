@@ -289,6 +289,15 @@ unito `main` una volta (la #2005 aveva toccato `tests/test_drawings.py`;
 conftest della TASK-559). `tests/test_reads.py` è nel diff perché segue
 `reads.json` (ok del Coordinatore). Resta: il passo sul server (`0106`).
 
+**Parte A2, l'email delle segnalazioni (2026-12-05, ok del Coordinatore
+ai due file).** `services/api/shaperoute_api/report_email.py` e
+`services/api/tests/test_report_email.py`: di una ricetta segnalata
+l'email porta nome, gruppo, porzioni, lingua, ingredienti e passi
+(`recipe_lines`) al posto di «Title: (none)» e «Description: (none)».
+Nessuna migrazione, nessun testo che l'utente vede (l'email va a chi
+modera, in inglese). Le foto non sono nell'email, come per ogni altro
+post. Va sul server con un passo dopo il 43 (Coordinatore).
+
 ### B — App: scrivere la ricetta (solo telefono, spenta)
 
 - `m/nutrition/userRecipes/` (**cartella nuova**): `userRecipesOn.ts`,

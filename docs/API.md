@@ -4889,6 +4889,13 @@ senza le quattro variabili di `DEPLOY.md`, «Email delle segnalazioni»:
 allora la segnalazione si salva come prima e non parte niente. Un errore
 di Resend non cambia mai la risposta di `POST /reports`.
 
+Di una **ricetta pubblicata** (TASK-564, «Recipe posts»), che non ha né
+titolo né descrizione, l'email porta quello che l'autore ha scritto
+(`recipe_lines`): `Recipe:` il nome, gruppo, porzioni e lingua, una riga
+`Ingredient N:` per ingrediente (il testo scritto a mano, oppure grammi e
+chiave per un alimento dell'elenco) e una riga `Step N:` per passo. Le
+foto non sono nell'email: restano sul post.
+
 | Endpoint | Cosa | Risposta |
 |---|---|---|
 | `GET /report-link?t=…` | cosa farà il link, con un pulsante; **non cambia niente** | `200` una pagina HTML |

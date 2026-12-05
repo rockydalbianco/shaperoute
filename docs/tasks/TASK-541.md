@@ -1,8 +1,8 @@
 # TASK-541 — Accessibilità (gruppo H della scansione del 2026-12-03)
 
 **Stato**: Done · 2026-12-05 · parte A #2021 (merge 4db4692d), parte B
-#2036 · restano l'OTA (A non è nell'OTA 36: va nella 37) e la prova
-sull'iPhone con VoiceOver
+#2036 (merge 9bc65815) · restano l'OTA 37 (A e B) e la prova sull'iPhone
+con VoiceOver
 **Fase**: 5 · **Filone**: piccola corsia, solo app (OTA)
 **Branch**: parte 0 `docs/TASK-541-part-0` (senza PR, la raccoglie fork 4);
 poi una PR per parte (A, B)
@@ -214,7 +214,7 @@ stili: sono di TASK-561. Nessun test delle immagini, nessun server.
   quando il recupero finisce, nessun conto alla rovescia. #2021 a `c3975f09`.
 - 2026-12-05: A in `main` (#2021, merge 4db4692d), dopo 4 test delle
   tessere dei percorsi corretti (`AppChoices`, `AppEditResult`,
-  `AppShapeGhost`, approvati da fork 4). B: PR #2036 (`9b2c36d0`), 14 file
+  `AppShapeGhost`, approvati da fork 4). B in `main` (#2036, merge 9bc65815), 14 file
   della lista, testo 4; la guardia dei radio senza eccezioni.
 
 ## Esito

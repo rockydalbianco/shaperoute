@@ -777,6 +777,14 @@ minuti delle uscite di gruppo (stessa finestra), nessuna dipendenza.
 «Delete class» chiede conferma e annulla la lezione per chi ha
 prenotato. Dettagli in `tasks/TASK-548.md`, «Parte C».
 
+**Aggiunta, parte D (2026-12-05, deciso dall'agente su delega
+dell'utente; i testi e l'accensione approvati dall'utente)**: l'accensione
+della prova in due PR, la privacy prima (la sezione «Live yoga classes»
+in cinque lingue) e poi `YOGA_CLASSES_ON = true`. Senza account «Classes»
+non chiede niente al server e dice «Log in to book a live class.».
+Nessun insegnante acceso: ognuno è un passo sul server col sì
+dell'utente. Dettagli in `tasks/TASK-548.md`, «Parte D».
+
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
 **Stato**: Attiva · 2026-12-02 · TASK-526 parte A. Deciso dall'agente su

@@ -323,8 +323,10 @@ Coordinatore (fork 4) il 2026-12-05**, con queste note:
 - `m/i18n/{it,fr,de,es}.ts`: un blocco «TASK-564» (a turno)
 - Nessun server. Foto dal simulatore all'utente (turno dal Coordinatore).
 
-**Stato della parte B (2026-12-05)**: codice nella PR #2039, branch
-`feat/TASK-564-b-recipe-wizard`. Tocca solo la cartella nuova e il blocco
+**Stato della parte B (2026-12-05)**: FATTA. La PR #2039 (branch
+`feat/TASK-564-b-recipe-wizard`) è in `main` dal 2026-12-05, merge
+`0bdf6110`. Resta spenta (`USER_RECIPES_ON = false`) fino alla parte E;
+la monta la C1. Tocca solo la cartella nuova e il blocco
 «TASK-564 part B» nelle quattro tabelle; `AddFoodSheet.tsx` non è toccato
 (riusato con la prop `title`; «Non lo trovi? Scrivilo a mano» è una riga
 di `IngredientsStep.tsx`). La 563 è entrata in `main` (#2046) e la PR ha

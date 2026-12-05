@@ -3,10 +3,18 @@ import { useEffect, useMemo } from "react";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { useBody } from "../body/useBody";
-import { type DayEnergy, dayEnergy, type HubState, listCovers } from "./activityEnergy";
+import {
+  type DayEnergy,
+  dayEnergy,
+  hubActivitiesByDay,
+  type HubState,
+  listCovers,
+} from "./activityEnergy";
 import type { LocalDay } from "./localDay";
 import { useHealthEnergy } from "./useHealthEnergy";
 import { useNutrition } from "./useNutrition";
+
+const MINUTE_MS = 60_000;
 
 /**
  * The energy of each of `days` at `now`, in their order (TASK-489 parts C1
@@ -22,7 +30,12 @@ import { useNutrition } from "./useNutrition";
  * The list comes a page at a time, the latest first: for days older than
  * the pages held, the next ones are asked for until the earliest day is
  * covered, and nothing is said of the days meanwhile. A page that does not
- * come is not asked again by itself.
+ * come is not asked again by itself. Those pages are the biggest the API
+ * gives (TASK-538): a year back is a few of them, not one per 20 outings.
+ *
+ * The days are worked out again when the minute of `now` changes, not at
+ * each new `now` of a render (TASK-538): what the rest of a day running has
+ * used moves by the minute, and a page of a year of days stays still.
  */
 export function useDaysEnergy(
   days: readonly LocalDay[],
@@ -37,6 +50,7 @@ export function useDaysEnergy(
   const { edits } = useNutrition().settings;
   const health = useHealthEnergy(days);
   const { status, list, more, loadingMore, problem, loadMore } = door;
+  const askOlder = door.loadOlder ?? loadMore;
 
   // Days are «YYYY-MM-DD»: the earliest is the first in the alphabet.
   const key = days.join(",");
@@ -49,9 +63,10 @@ export function useDaysEnergy(
   const missing = status === "ready" && !covered;
   useEffect(() => {
     if (asks && missing && !loadingMore && problem === null) {
-      loadMore();
+      askOlder();
     }
-  }, [asks, missing, loadingMore, problem, loadMore]);
+  }, [asks, missing, loadingMore, problem, askOlder]);
+  const byDay = useMemo(() => hubActivitiesByDay(list), [list]);
 
   const hub: HubState =
     status === "off"
@@ -62,6 +77,7 @@ export function useDaysEnergy(
           ? "ready"
           : "loading";
   const at = now.getTime();
+  const minute = Math.floor(at / MINUTE_MS);
   const { state, days: read } = health;
   return useMemo(
     () =>
@@ -71,6 +87,7 @@ export function useDaysEnergy(
           now: new Date(at),
           hub,
           list,
+          byDay,
           body,
           edits,
           health: state,
@@ -78,7 +95,9 @@ export function useDaysEnergy(
           ownBundleId: Constants.expoConfig?.ios?.bundleIdentifier ?? null,
         }),
       ),
-    [key, at, hub, list, body, edits, state, read],
+    // `minute`, not `at`: the readers hand a new moment at every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key, minute, hub, list, byDay, body, edits, state, read],
   );
 }
 

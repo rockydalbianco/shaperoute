@@ -1,11 +1,13 @@
 """How large a picture the API opens, and how many at once (TASK-565 part
 C, ADR-0443): a PNG stops at 12 megapixels, a JPEG at 50, and at most two
-pictures are reduced together."""
+pictures are reduced together: the profile and group pictures (C1), the
+photos of posts, messages and gear (C2)."""
 
 from __future__ import annotations
 
 import io
 import threading
+from collections.abc import Callable
 
 import pytest
 from PIL import Image
@@ -13,6 +15,8 @@ from route_engine.models import InvalidRequestError
 
 from shaperoute_api import photo_limits
 from shaperoute_api.accounts import AccountError
+from shaperoute_api.drawing_photos import fitted_jpeg
+from shaperoute_api.gear import gear_jpeg
 from shaperoute_api.photo_limits import (
     BUSY,
     MAX_PNG_PIXELS,
@@ -139,3 +143,34 @@ def test_at_most_two_pictures_are_reduced_together() -> None:
     for thread in threads:
         thread.join(10.0)
     assert most == REDUCING_AT_ONCE
+
+
+# --- The photos of the posts, messages and gear (part C2) ---
+
+
+@pytest.mark.parametrize("reduce", [fitted_jpeg, gear_jpeg])
+def test_a_post_or_gear_photo_too_large_as_png_is_refused_but_not_as_jpeg(
+    monkeypatch: pytest.MonkeyPatch, reduce: Callable[[bytes], object]
+) -> None:
+    monkeypatch.setattr(photo_limits, "MAX_PNG_PIXELS", 1_000_000)
+    picture = Image.new("RGB", (2000, 1000), (200, 30, 30))
+    with pytest.raises(InvalidRequestError, match="^image: at most 1 megapixels"):
+        reduce(file_of(picture, "PNG"))
+    assert reduce(file_of(picture, "JPEG"))
+
+
+@pytest.mark.parametrize("reduce", [fitted_jpeg, gear_jpeg])
+def test_a_post_or_gear_photo_with_no_turn_free_is_refused_with_429(
+    monkeypatch: pytest.MonkeyPatch, reduce: Callable[[bytes], object]
+) -> None:
+    monkeypatch.setattr(photo_limits, "_reducing", threading.BoundedSemaphore(1))
+    monkeypatch.setattr(photo_limits, "WAIT_S", 0.01)
+    small = file_of(Image.new("RGB", (8, 8), (30, 30, 200)), "PNG")
+    photo_limits._reducing.acquire()
+    try:
+        with pytest.raises(AccountError) as refused:
+            reduce(small)
+        assert (refused.value.status, refused.value.code) == (429, "too_many_requests")
+    finally:
+        photo_limits._reducing.release()
+    assert reduce(small)

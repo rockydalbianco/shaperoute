@@ -585,7 +585,8 @@ corso si propone come «Front splits».
 ## Parte D — parte 0 (2026-12-04)
 
 Lista dei file approvata dal Coordinatore (fork 4) il 2026-12-04. Il
-codice parte da `main` dopo il merge della #1942 (C2).
+codice è la PR #1966 (`feat/TASK-531-d-sun-salutation`, `10fd19a3`), partita
+da `main` dopo il merge della #1942 (C2). Non vista sul simulatore.
 
 **La sequenza** (sì dell'utente il 2026-12-04, «Sì, solo quelle»): il
 Saluto si fa solo con posizioni già approvate, senza figure nuove. Mezzo
@@ -599,11 +600,11 @@ punti» restano fuori.
 
 | Giorni | Tappa | Come |
 |---|---|---|
-| 1–2 | Piece by piece | Le sei posizioni una per volta, col «Get ready», tenute come in una sessione normale e ripetute fino ai minuti |
-| 3–4 | Slow salutation | In catena, tre respiri per posizione (15 s): 5 min = 1 giro, 10 min = 2 giri |
-| 5–7 | The whole salutation | In catena, un respiro per posizione (5 s): 5 min = 3 giri, 10 min = 6 giri |
+| 1–2 | Piece by piece | 5 min. Le sei posizioni una per volta, col «Get ready», composte come un giorno degli altri corsi (al livello «intense»: Downward dog è una posizione intensa) |
+| 3–4 | Slow salutation | 10 min. In catena, tre respiri per posizione (15 s): 2 giri, 8:20 sullo schermo |
+| 5–7 | The whole salutation | 10 min. In catena, un respiro per posizione (5 s): 7 giri, 9:30 sullo schermo |
 
-Dentro una tappa i giorni sono uguali: in una sequenza ripetere è il
+Dove due mezzi saluti si toccano, Mountain si fa una volta sola. I mezzi saluti sono sempre in numero pari, così le due gambe lavorano uguale. Dentro una tappa in catena i giorni sono uguali: in una sequenza ripetere è il
 punto, quindi qui la rotazione degli altri corsi non serve.
 
 **Scelte tecniche** (decise dall'agente su delega dell'utente):

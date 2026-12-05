@@ -75,12 +75,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)
   nella bozza #1798, da unire al taglio nativo. File: `useFreeRun.ts`,
   `RunDashboard.tsx`, `modules/live-activity/**` (#1798) · `tasks/TASK-528.md`
-- **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
-  A fatta il 2026-12-02 («Uscite» accesa, #1841); C fatta il 2026-12-05
-  (modalità parapendio accesa, #1948, #1990, #2009). Restano OTA e prova
-  sul telefono di A e C. B (Stretching): parte 0 il 2026-12-05 sul
-  branch `docs/TASK-526-part-b`; codice dopo il via di fork 4 e 466 EC.
-  File: — · `tasks/TASK-526.md`
 - **TASK-527 — L'app per Wear OS** · ADR-0423; codice completo il
   2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì

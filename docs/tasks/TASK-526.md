@@ -1,11 +1,11 @@
 # TASK-526 — Una modalità per ogni sport senza «Disegna»
 
-**Stato**: In corso · parte 0 chiusa il 2026-11-29; **parte A fatta il
-2026-12-02** (A1 #1760, A2 #1767, A3 #1828, accensione #1841: la modalità
-«Uscite» è accesa in `main`); **B: parte 0 il 2026-12-05**, codice dopo
-TASK-466 EC e il via di fork 4; **parte C fatta il
-2026-12-05** (C1 #1948, C2 #1990, accensione C3 #2009: la modalità
-parapendio accesa, foto approvate dall'utente il 2026-12-05)
+**Stato**: Done · 2026-12-05 · parte 0 chiusa il 2026-11-29; **parte A
+fatta il 2026-12-02** (A1 #1760, A2 #1767, A3 #1828, accensione #1841: la
+modalità «Uscite» è accesa in `main`); **parte B fatta il 2026-12-05**
+(B1 #2060, B2 #2087, accensione B3 #2096: la modalità Stretching accesa);
+**parte C fatta il 2026-12-05** (C1 #1948, C2 #1990, accensione C3 #2009:
+la modalità parapendio accesa, foto approvate dall'utente il 2026-12-05)
 **Fase**: 5 · **Filone**: Allenamento (tocca anche Parapendio)
 **Branch**: parte 0 `docs/TASK-526-part-0`; poi una PR per parte
 **ADR**: ADR-0421 · numero del task e dell'ADR dal Coordinatore (fork 3)
@@ -397,6 +397,49 @@ dopo «466 EC in `main`»):
 - **B3 — l'accensione**: `STRETCH_MODE_ON = true`, una riga, coi test che
   contano i modi; foto dal simulatore, sì dell'utente prima del merge.
 
+### Parte B — esito (2026-12-05)
+
+- **B1 #2060** (unita decae881): le pagine spente dietro
+  `STRETCH_MODE_ON`. `StretchHome` ha la prop `part` e due spazi per
+  «Oggi»: `over` (sopra la routine: «Your course») e `under(week)` (dopo
+  «My routines»: «Last session»). La home è divisa dentro il file in
+  `TodayPart` e `GroupsPart`, così «Routine» non chiede la settimana
+  all'API. «Routine» scorre in un `TourScrollView`: le scorciatoie ai
+  gruppi scorrono la pagina come nella «Draw», e un secondo tocco sul tab
+  torna in cima. `lastSessionLine` viene da `yoga/useYogaWeek.ts` senza
+  spostarla (lo stretching importava già dallo yoga).
+- **B2 #2087** (unita 7468970e): il modo `"stretch"` dopo lo yoga, barra
+  Feed · Oggi · Routine · Explore · Profilo, nome e riga nel pannello
+  degli sport, le due pagine in `App.tsx`. Alla lista approvata si sono
+  aggiunti i quattro file i18n (sì di fork 4), perché il test delle
+  traduzioni rifiuta i testi non mostrati: «Stretching mode» e la riga del
+  lettore di schermo potevano entrare solo con il pannello.
+- **B3 #2096**: `STRETCH_MODE_ON = true`; nei test che contano i modi i
+  casi spenti passano l'interruttore `false`. Il sì all'accensione è
+  dell'utente («accendi lo Stretching», 2026-12-05, nella sessione «Sport
+  tennis e paddle», riferito dal Coordinatore); le foto sono andate
+  all'utente per informazione.
+- **Foto dal simulatore** (Expo Go, iPhone 17, `main` 8bfe68aa con
+  l'interruttore acceso solo in locale) in `out/TASK-526/b3/` nel
+  checkout principale: «Oggi», «Routine», il pannello degli sport con
+  «Modalità stretching». Senza account: niente settimana, «My routines» e
+  ultima sessione, come previsto.
+- **Da guardare**: il titolo della pagina «Oggi» e l'etichetta «OGGI»
+  della scheda della routine si ripetono (segnalato all'utente; si toglie
+  l'etichetta con una riga in `TodayCard`, se lo chiede).
+- **Restano**: l'OTA 38 (del Coordinatore) e la prova sul telefono con un
+  account vero (settimana, «Le mie routine», ultima sessione, «Il tuo
+  corso»).
+
+### Note per chi fa le foto dal simulatore
+
+- Un clone `--shared` in `/Volumes/T9/Progetti/tmp/` con i
+  `node_modules` di `tmp/cut-build` copiati con `cp -c -R` (stesse
+  dipendenze di `main`, c'è anche `expo-glass-effect`, che manca nei
+  `node_modules` del checkout principale).
+- `xcrun simctl io … screenshot` non può scrivere in `out/` del checkout
+  principale (permesso negato): foto nello scratchpad, poi `cp`.
+
 ## File toccati
 
 **A** (lista al Coordinatore prima del codice):
@@ -506,4 +549,6 @@ Parte 0: `docs/tasks/TASK-526.md`, `docs/STATUS.md`, `docs/DECISIONS.md`
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-05: Stretching, Sci di fondo, Scialpinismo, Alpinismo e
+Parapendio hanno ognuno la sua modalità, con Explore e Home. Restano gli
+OTA (A e C già usciti, B con il 38) e la prova sul telefono.

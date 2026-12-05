@@ -38,7 +38,8 @@ export function PostCard({ post }: Props) {
   return (
     <View style={styles.post} testID="message-post">
       {kind !== null && (
-        <Text style={styles.kind} numberOfLines={1} testID="message-post-kind">
+        // Two lines: «PIANO DI ALLENAMENTO» is wider than the card.
+        <Text style={styles.kind} numberOfLines={2} testID="message-post-kind">
           {kind.toUpperCase()}
         </Text>
       )}

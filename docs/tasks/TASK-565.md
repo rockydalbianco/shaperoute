@@ -85,7 +85,7 @@ fantasma, come oggi per un tratto oltre i 10 km.
 
 ### 1-4 · GET `/phone-zones/{network}` mette in coda download
 
-- `phone_zone_api.py:151-153`: senza zona attorno al punto, il GET chiama
+- `phone_zone_api.py:150-152`: senza zona attorno al punto, il GET chiama
   `missing.ask(network, point, phone_of(request))`, che mette in coda un
   download Overpass (`phone_zone_places.py:187`, `PlaceBuilds.ask`).
 - Il tetto: `PLACES_A_DAY = 3` a telefono, `SERVER_PLACES_A_DAY = 20` per
@@ -100,25 +100,66 @@ fantasma, come oggi per un tratto oltre i 10 km.
   `prefetch`); lo manda sul POST dei luoghi (`keptPlaces.ts:262`). Né il GET
   né il POST mandano il token dell'account.
 
-**Scelta dell'utente** («mappe offline solo con un account»): la chiede la
-sessione della scansione, **qui non si decide**. Le due strade, pronte:
+**Scelta dell'utente del 2026-12-05** (chiesta dalla sessione della
+scansione, local_132273f4; riferita dal Coordinatore, che la rilegge nel
+transcript dello scan prima di armare la PR): «Sì, così» a «solo un
+account chiede una zona offline nuova». Vuol dire:
 
-- **(a) Solo con un account.** Il GET mette in coda la zona solo con un
-  token valido; il POST dei luoghi senza token dà **401 `not_signed_in`**;
-  il tetto a persona diventa per account (3 al giorno), quello del server
-  resta 20. Le zone già pronte si scaricano come oggi, anche senza account.
-  *Costo*: l'app oggi non manda il token su queste due chiamate, quindi
-  serve anche una parte app (`zones.ts`, `keptPlaces.ts`) + OTA; le app
-  vecchie e chi non ha un account non si vedono più preparare i luoghi
-  nuovi. **L'utente lo vede.**
-- **(b) Senza account (proposta della parte 0).** Nessuna modifica all'app:
-  (1) sul GET il telefono si conta **solo per indirizzo IP**, ignorando
-  `X-Phone-Id` (l'app vera non lo manda lì); (2) sul POST si conta sia per
-  id sia per IP (6 al giorno a indirizzo); (3) le zone messe in coda dal GET
-  ne usano al massimo 10 delle 20 del giorno, così i luoghi chiesti
-  dall'utente ne hanno sempre almeno 10. Errori come oggi (il GET resta 404,
-  il POST 429 `too_many_requests` con `Retry-After`). Resta possibile con
-  molti indirizzi diversi, ma non più con un solo computer.
+- le zone già pronte si scaricano **senza account, come oggi**;
+- solo una zona che il server deve ancora costruire richiede un account:
+  `POST /phone-zones/{network}/places` senza token valido risponde **401
+  `not_signed_in`** e non mette niente in coda;
+- il GET **non mette più in coda** uno scarico (resta 404 `NO_ZONE` quando
+  la zona non c'è);
+- il tetto di 3 al giorno si conta **per account** (`user:<id>`), non per
+  `X-Phone-Id`; quello del server resta 20;
+- senza account l'app spiega che serve entrare per chiedere una zona nuova
+  (parte F2, testo sotto).
+
+Scartata la strada «senza account» (contare per indirizzo IP e dividere le
+20 zone fra GET e luoghi), che non cambiava l'app.
+
+**Un punto aperto, con proposta** (per il Coordinatore): oggi il GET
+prepara da solo la zona *attorno al telefono* (TASK-214 parte G), senza che
+l'utente aggiunga un posto. Tolta la coda dal GET, quella zona non si
+prepara più per nessuno, anche con un account. Proposta: il GET **con un
+token valido** continua a metterla in coda, contata nei 3 al giorno
+dell'account; senza token no. L'app manda il token anche sul GET (parte
+F2). Se invece la scelta va presa alla lettera, la parte G sparisce e lo si
+scrive nella chiusura.
+
+**Cosa cambia nel codice.** L'app oggi non manda il token né sul GET
+(`zones.ts:412-419`) né sul POST dei luoghi (`keptPlaces.ts:259-263`):
+- **F1, server**: `phone_zone_api.py` (GET senza coda, o con coda solo con
+  token), `phone_zone_places.py` (`ask` con la persona dell'account, POST
+  con utente obbligatorio → 401), un utente facoltativo dal token in un
+  file nuovo `services/api/shaperoute_api/optional_user.py` (per non
+  toccare `accounts.py`), nuovo
+  `services/api/tests/test_phone_zone_account.py`. Le app di oggi senza
+  token ricevono 401 sul POST: `keptPlaces.ts:281` lo tratta come «later»
+  (riprova più tardi), quindi nessun errore, solo nessuna zona nuova finché
+  non arriva l'OTA di F2.
+- **F2, app**: `apps/mobile/src/engine/keptPlaces.ts` (token sul POST; 401
+  → stato nuovo `sign_in`, non richiesto di nuovo finché si entra),
+  `apps/mobile/src/engine/zones.ts` (token sul GET, solo se il punto aperto
+  passa), `apps/mobile/src/engine/OfflineMapsSetting.tsx` (la riga e la
+  nota), `apps/mobile/src/i18n/{it,de,es,fr}.ts`, i test accanto
+  (`keptPlaces.test.ts`, `OfflineMapsSetting.test.tsx`). Poi OTA.
+
+**Testo di F2, da far approvare all'utente** (stesso tono di «Accedi per
+condividere dal vivo» e «Riprovo più tardi», già nell'app):
+
+| | Riga del posto senza account | Nota sotto la lista, senza account |
+|---|---|---|
+| en | {posto} · Sign in to get this map | To ask for a new map, sign in. Maps already ready download anyway. |
+| it | {posto} · Accedi per avere questa mappa | Per chiedere una mappa nuova, accedi. Quelle già pronte si scaricano comunque. |
+| de | {posto} · Melde dich an, um diese Karte zu bekommen | Um eine neue Karte anzufordern, melde dich an. Fertige Karten werden trotzdem geladen. |
+| es | {posto} · Inicia sesión para obtener este mapa | Para pedir un mapa nuevo, inicia sesión. Los mapas ya listos se descargan igualmente. |
+| fr | {posto} · Connecte-toi pour obtenir cette carte | Pour demander une nouvelle carte, connecte-toi. Les cartes déjà prêtes se téléchargent quand même. |
+
+La riga prende il posto di «Preparo la mappa…» per un posto che il server
+deve ancora costruire; la nota appare solo senza account, sotto «Fino a
+{count} posti.». Toccando la riga si apre l'accesso, come altrove.
 
 ### 1-5 · Un PNG da 50 MP prende ~600 MB
 
@@ -192,15 +233,16 @@ veri più grandi sono
 | C2 | 1-5 | `drawing_photos.py`, `gear.py`, `services/api/tests/test_photo_limits.py` | se `gear.py` non è occupato da TASK-486 |
 | D | 1-6 | `services/api/shaperoute_api/schemas.py` (`GpxRequestBody`), nuovo `services/api/tests/test_gpx_limits.py`, `apps/mobile/assets/engine/engine.zip` | dopo #2026; zip per ultimo; insieme a B se il Coordinatore preferisce un solo zip |
 | E | 1-6 | `deploy/Caddyfile` + passo sul server | il passo lo prepara il Coordinatore |
-| F | 1-4 | (b): `phone_zone_api.py`, `phone_zone_places.py`, nuovo `services/api/tests/test_phone_zone_queue_limits.py`; (a): in più `accounts.py` o un file nuovo per l'utente facoltativo, `apps/mobile/src/engine/zones.ts`, `keptPlaces.ts` | dopo la scelta dell'utente |
+| F1 | 1-4 | `services/api/shaperoute_api/phone_zone_api.py`, `phone_zone_places.py`, nuovo `services/api/shaperoute_api/optional_user.py`, nuovo `services/api/tests/test_phone_zone_account.py` | scelta dell'utente del 12-05; dopo la risposta sul punto aperto |
+| F2 | 1-4 | `apps/mobile/src/engine/keptPlaces.ts`, `zones.ts`, `OfflineMapsSetting.tsx`, `apps/mobile/src/i18n/{it,de,es,fr}.ts`, `keptPlaces.test.ts`, `OfflineMapsSetting.test.tsx` | dopo il sì dell'utente al testo; insieme o subito dopo F1; poi OTA |
 
 Nessuna parte tocca `app.py`, `messages.py`, `matches.py`, `pitches.py`,
 `tools/`, `ci.yml`. Docs di chiusura (`API.md` per i nuovi 422/503,
 `DEPLOY.md` per Caddy, `DECISIONS.md`) nel giro dei docs del Coordinatore.
 
-Passi sul server: A, B, C, D, F vanno con il prossimo aggiornamento
+Passi sul server: A, B, C, D, F1 vanno con il prossimo aggiornamento
 dell'API; E è un `caddy validate` + `systemctl reload caddy` (l'API non si
-ferma). B e D cambiano `engine.zip`: arrivano sui telefoni con l'OTA.
+ferma). B e D cambiano `engine.zip`, F2 è l'app: arrivano sui telefoni con l'OTA.
 
 ## Letture sul server (le esegue il Coordinatore)
 

@@ -4682,6 +4682,35 @@ export const FR: Table = {
   "You and whom you follow, on published days.":
     "Toi et les personnes que tu suis, sur les journées publiées.",
 
+  // src/match/ (TASK-552 part B3: the match recorded; approved by the user on 2026-12-04: «Sì, approvo»)
+  "11-a-side": "À 11",
+  "7-a-side": "À 7",
+  "Position@@match": "Poste",
+  Goalkeeper: "Gardien",
+  Defender: "Défenseur",
+  Midfielder: "Milieu",
+  Forward: "Attaquant",
+  Winger: "Ailier",
+  Pivot: "Pivot",
+  Universal: "Universel",
+  "Your team": "Ton équipe",
+  Opponent: "Adversaire",
+  Goal: "But",
+  Assist: "Passe décisive",
+  "Yellow card": "Jaune",
+  "Red card": "Rouge",
+  "1st half": "1re mi-temps",
+  "Half-time": "Mi-temps",
+  "2nd half": "2e mi-temps",
+  "Final score": "Score final",
+  Us: "Nous",
+  Them: "Eux",
+  Won: "Gagné",
+  Lost: "Perdu",
+  Tied: "Nul",
+  "Where you played": "Où tu as joué",
+  // end of TASK-552 part B3
+
   // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
   "Last flight": "Dernier vol",
   // TASK-347 part E1: the magnet of «Draw on the map»

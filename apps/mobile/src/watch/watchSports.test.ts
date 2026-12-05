@@ -87,6 +87,7 @@ describe("the watch's sports", () => {
     const of = (activity: string) =>
       WATCH_SPORTS.find((sport) => sport.activity === activity);
     expect(of("sailing")).toMatchObject({
+      onWatch: true,
       appleWorkout: 38,
       onWater: true,
       gps: true,
@@ -97,6 +98,7 @@ describe("the watch's sports", () => {
     });
     for (const board of ["windsurfing", "kitesurfing"]) {
       expect(of(board)).toMatchObject({
+        onWatch: true,
         appleWorkout: 45,
         speed: "knots",
         nauticalMiles: false,
@@ -104,6 +106,7 @@ describe("the watch's sports", () => {
       });
     }
     expect(of("surfing")).toMatchObject({
+      onWatch: true,
       appleWorkout: 45,
       speed: "units",
       nauticalMiles: false,

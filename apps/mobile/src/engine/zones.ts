@@ -32,7 +32,6 @@ import {
 
 /** The user's choice of 2026-10-03: up to 2 GB of zones on the phone. */
 export const SPACE_LIMIT_BYTES = 2_000_000_000;
-export const ZONE_SUFFIX = ".zone.json.gz";
 
 export type { Network };
 

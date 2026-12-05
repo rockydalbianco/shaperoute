@@ -4714,6 +4714,8 @@ export const FR: Table = {
   "Matches played": "Matchs joués",
   Wins: "Victoires",
   "Goals scored": "Buts marqués",
+  // TASK-552 part B5c: the two taps on the pitch's corners (English in Annex A); PROPOSED, waiting for the user's yes
+  "Tap two opposite corners of the pitch": "Touche deux coins opposés du terrain",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

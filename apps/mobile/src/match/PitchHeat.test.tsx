@@ -21,6 +21,7 @@ import { frameOf } from "./pitchMap";
 
 jest.mock("../settings/useSport", () => ({ useSport: () => "football" }));
 jest.mock("expo-file-system", () => jest.requireActual("./memoryFiles.testing"));
+jest.mock("react-native-webview");
 
 const { files: written } = jest.requireMock<{ files: Map<string, string> }>(
   "expo-file-system",
@@ -134,18 +135,21 @@ test("a match whose pitch was found is not asked again", async () => {
   expect(fetchFn).not.toHaveBeenCalled();
 });
 
-test("played off every pitch: none is kept, nothing is drawn", async () => {
+test("played off every pitch: none is kept, the corners are asked", async () => {
   const fetchFn = pitchesApi();
   await end(wing(true), fetchFn);
   await waitFor(() => expect(loadMatch()?.pitch).toBeNull());
   expect(screen.queryByTestId("pitch-heat")).toBeNull();
+  // Part B5c: two taps instead.
+  expect(screen.getByTestId("pitch-corners")).toBeOnTheScreen();
 });
 
-test("signed out, or OpenStreetMap not answering: nothing kept or drawn", async () => {
+test("signed out nothing is asked; OpenStreetMap not answering, two taps", async () => {
   const signedOut = pitchesApi();
   await end(wing(), signedOut, false);
   expect(signedOut).not.toHaveBeenCalled();
   expect(screen.queryByTestId("pitch-heat")).toBeNull();
+  expect(screen.queryByTestId("pitch-corners")).toBeNull();
   written.clear();
   const down = pitchesApi(503, {
     error: { code: "map_data_unavailable", message: "No." },
@@ -154,6 +158,7 @@ test("signed out, or OpenStreetMap not answering: nothing kept or drawn", async 
   await waitFor(() => expect(down).toHaveBeenCalled());
   expect(loadMatch()?.pitch).toBeUndefined();
   expect(screen.queryByTestId("pitch-heat")).toBeNull();
+  expect(await screen.findByTestId("pitch-corners")).toBeOnTheScreen();
 });
 
 test("while the mode is off, the point of a match never goes to /pitches", async () => {
@@ -164,4 +169,5 @@ test("while the mode is off, the point of a match never goes to /pitches", async
   expect(fetchFn).not.toHaveBeenCalled();
   expect(loadMatch()?.pitch).toBeUndefined();
   expect(screen.queryByTestId("pitch-heat")).toBeNull();
+  expect(screen.queryByTestId("pitch-corners")).toBeNull();
 });

@@ -8,16 +8,9 @@ import { loadSport, saveSport } from "../settings/sport";
 // The «Outings» mode in the app itself (TASK-526 part A, ADR-0421): with
 // cross-country skiing, ski touring or mountaineering the tab bar is «Feed ·
 // Today · Outings · Explore · Profile», «Messages» in the header; another
-// sport brings the app back. Only while OUTINGS_ON: off, the three sports
-// stay in the app as always. The setup is `../trainingmode/trainingModeShell.test.tsx`'s.
+// sport brings the app back. The setup is
+// `../trainingmode/trainingModeShell.test.tsx`'s.
 
-// The switch as each test sets it: read when the app asks.
-let mockOutingsOn = true;
-jest.mock("./outingsOn", () => ({
-  get OUTINGS_ON() {
-    return mockOutingsOn;
-  },
-}));
 jest.mock("react-native-webview");
 jest.mock(
   "react-native-safe-area-context",
@@ -73,10 +66,6 @@ function tabs(): string[] {
 
 const OUTINGS = ["Feed", "Today", "Outings", "Explore", "Profile"];
 
-beforeEach(() => {
-  mockOutingsOn = true;
-});
-
 test("with «Ski touring» the app opens on «Today», with the mode's tabs", async () => {
   jest.mocked(loadSport).mockReturnValue("skimo");
   await render(<App />);
@@ -105,15 +94,6 @@ test("leaving the mode on «Outings» brings the app back, on «Draw»", async (
   await act(async () => saveSport("run"));
   expect(tabs()).toEqual(always);
   expect(screen.queryByTestId("outings-page")).toBeNull();
-  expect(screen.queryByTestId("ski-messages")).toBeNull();
-});
-
-test("off, the three sports stay in the app as always", async () => {
-  mockOutingsOn = false;
-  jest.mocked(loadSport).mockReturnValue("skimo");
-  await render(<App />);
-  expect(tabs()).not.toContain("Outings");
-  expect(screen.queryByTestId("outings-today")).toBeNull();
   expect(screen.queryByTestId("ski-messages")).toBeNull();
 });
 

@@ -8,8 +8,6 @@ import {
   isSkiMode,
   SKI_PAGES,
 } from "../skimode/skiMode";
-import { FLIGHT_MODE_ON } from "../sportmode/flightModeOn";
-import { OUTINGS_ON } from "../sportmode/outingsOn";
 import { outingActivityOf } from "../sportmode/sportMode";
 import { STRETCH_MODE_ON } from "../sportmode/stretchModeOn";
 import { SPOTS_ON } from "../spots/spotsOn";
@@ -29,11 +27,10 @@ export function isTrainingMode(sport: Sport): boolean {
 /**
  * The «Outings» mode (TASK-526 part A, ADR-0421): cross-country skiing, ski
  * touring and mountaineering, sports without «Draw», each an app of its own
- * outings. Only while `outingsOn` (OUTINGS_ON, on since the server has the
- * outings to give, the Coordinatore's step 30).
+ * outings.
  */
-export function isOutingsMode(sport: Sport, outingsOn: boolean = OUTINGS_ON): boolean {
-  return outingsOn && outingActivityOf(sport) !== null;
+export function isOutingsMode(sport: Sport): boolean {
+  return outingActivityOf(sport) !== null;
 }
 
 /**
@@ -46,14 +43,10 @@ export function isYogaMode(sport: Sport): boolean {
 
 /**
  * The paragliding mode (TASK-526 part C, ADR-0421): «Today» with the
- * flight page, «Takeoffs» the map of takeoffs as a tab. Only while
- * `flightModeOn` (FLIGHT_MODE_ON, off until part C3).
+ * flight page, «Takeoffs» the map of takeoffs as a tab.
  */
-export function isFlightMode(
-  sport: Sport,
-  flightModeOn: boolean = FLIGHT_MODE_ON,
-): boolean {
-  return flightModeOn && sport === "paragliding";
+export function isFlightMode(sport: Sport): boolean {
+  return sport === "paragliding";
 }
 
 /**
@@ -107,8 +100,6 @@ function isWaterOutings(sport: Sport): boolean {
 
 export function modeOf(
   sport: Sport,
-  outingsOn: boolean = OUTINGS_ON,
-  flightModeOn: boolean = FLIGHT_MODE_ON,
   matchesOn: boolean = MATCHES_ON,
   stretchModeOn: boolean = STRETCH_MODE_ON,
 ): AppMode {
@@ -124,13 +115,13 @@ export function modeOf(
   if (isStretchMode(sport, stretchModeOn)) {
     return "stretch";
   }
-  if (isFlightMode(sport, flightModeOn)) {
+  if (isFlightMode(sport)) {
     return "flight";
   }
   if (isMatchesMode(sport, matchesOn)) {
     return "matches";
   }
-  if (!isOutingsMode(sport, outingsOn)) {
+  if (!isOutingsMode(sport)) {
     return "app";
   }
   return isWaterOutings(sport) ? "water" : "outings";
@@ -317,12 +308,11 @@ export type ModePages<P> = {
   ski: { choose: P; skiDays: P; skiResorts: P };
   /** «Food» only where the bar has it (`NUTRITION_ON`). */
   training: { choose: P; trainingWorkouts: P; trainingFood?: P };
-  /** «Today» and «Outings» (TASK-526): given by App.tsx with OUTINGS_ON.
+  /** «Today» and «Outings» (TASK-526): given by App.tsx.
    * On the water (TASK-533 part C) its «Today», and «Spots» (part E) with
    * SPOTS_ON. */
   outings?: { choose: P; outings: P; waterSpots?: P };
-  /** «Today» and «Takeoffs» (TASK-526 part C): given by App.tsx with
-   * FLIGHT_MODE_ON. */
+  /** «Today» and «Takeoffs» (TASK-526 part C): given by App.tsx. */
   flight?: { choose: P; takeoffs: P };
   /** «Today» and «Practice» (TASK-531): given by App.tsx. */
   yoga?: { choose: P; yogaPractice: P };
@@ -343,12 +333,10 @@ export function shellPagesOf<P>(
   sport: Sport,
   appPages: readonly P[],
   own: ModePages<P>,
-  outingsOn: boolean = OUTINGS_ON,
-  flightModeOn: boolean = FLIGHT_MODE_ON,
   matchesOn: boolean = MATCHES_ON,
   stretchModeOn: boolean = STRETCH_MODE_ON,
 ): readonly P[] {
-  const mode = modeOf(sport, outingsOn, flightModeOn, matchesOn, stretchModeOn);
+  const mode = modeOf(sport, matchesOn, stretchModeOn);
   // On the water «Today» is the «Outings» mode's (sportmode/OutingsToday).
   const mine: Partial<Record<BarPage, P>> | undefined =
     mode === "app" ? undefined : own[mode === "water" ? "outings" : mode];

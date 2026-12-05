@@ -1,9 +1,10 @@
 # TASK-557 — L'app più fluida e più leggera, senza cambiare cosa si vede
 
-**Stato**: In lavorazione — parte 0 (piano e lista dei file), nessun codice
+**Stato**: In lavorazione — A–E in PR (B, A1 e attrezzatura unite; C, D,
+A2, E armate); F (MapLibre dentro l'app) dopo #1973 e la 347 E2
 **Fase**: 5 · **Branch**: `docs/TASK-557-part-0`
-**ADR**: nessuna prevista (nessuna scelta architetturale: memo, accumulatori
-incrementali come la 534 C, un hook). Se servisse, numero dal Coordinatore.
+**ADR**: ADR-0439 (parte F: MapLibre dentro l'app al posto di unpkg). A–E
+nessuna: memo, accumulatori incrementali come la 534 C, un hook.
 **Numero**: dal Coordinatore (fork 4), 2026-12-04
 
 ## Obiettivo
@@ -106,6 +107,25 @@ file oggi (verificato il 2026-12-04 su `main` bec8d9aa e sulle PR aperte).
 - **Attesa**: parte solo **dopo la TASK-533 C2** (`feat/TASK-533-c2-water-today`;
   non tocca questi file, ma l'ordine è quello deciso dal Coordinatore).
 
+### F — MapLibre dentro l'app (aggiunta dal Coordinatore il 2026-12-05, ADR-0439)
+
+- La libreria della mappa (MapLibre GL JS 5.24.0: 1,06 MB di JS, 275 KB
+  compressi; 70 KB di CSS) viaggia con l'app invece di arrivare da unpkg a
+  ogni avvio a freddo. Copiata nel repo con la sua LICENSE BSD-3 e uno script
+  che ne controlla lo SHA; **niente `maplibre-gl` in `package.json`**.
+- Strada A: `map/mapLibreAsset.ts` la legge una volta come testo (asset
+  `.js.txt`/`.css.txt`, `metro.config.js` aggiunge `txt` alle assetExts) e i
+  costruttori di pagina la mettono in linea; l'origine delle pagine resta
+  about:blank. Prima della PR si misura il costo della stringa da 1,1 MB.
+- **Basta un OTA**: impronta di expo-updates misurata dal Coordinatore con la
+  modifica di `metro.config.js` (iOS 8abaeb92, Android 3e94d1b9: invariata).
+- three.js di `share/videoPage.ts` resta su unpkg: parte a sé, dopo.
+- La riga della privacy su unpkg («serve la libreria della mappa») cambia in
+  un commit a parte, al turno della privacy dato dal Coordinatore, nello
+  stesso OTA della F; il testo nuovo è una scelta dell'utente (domanda fatta
+  il 2026-12-05, proposta: «unpkg serve la libreria degli animali 3D del
+  video, quando ne crei uno.»).
+
 ## File toccati
 
 Percorsi sotto `apps/mobile/src/`, ciascuno coi suoi test.
@@ -113,10 +133,11 @@ Percorsi sotto `apps/mobile/src/`, ciascuno coi suoi test.
 | Parte | File nuovi | File da cambiare |
 |---|---|---|
 | A | `ui/useOnScreen.ts`, `ui/useOnScreen.test.tsx` | `stretch/TodayCard.tsx` (+ test); `route/RoutePanel.tsx` (+ test del bagliore) **dopo #1945** |
-| B | — | `ski/DayChoices.tsx`, `ski/useSkiDayOutbox.ts`, `nutrition/photo/photoReadingStore.ts`, `messages/messagesDoor.ts` (+ i loro test) |
-| C | `feed/FeedRow.tsx`, `feed/FeedRenders.test.tsx` | `ads/useFeedAds.ts`, `screens/FeedScreen.tsx`, `feed/FeedPost.tsx`, `feed/PhotoFeedPost.tsx`, `feed/SleepFeedPost.tsx`, `feed/StylePost.tsx`, `feed/MuwPost.tsx`, `explore/ExploreScreen.tsx` (+ test) |
+| B | — | `ski/skiDayStore.ts` (aggiunto dal Coordinatore il 2026-12-05), `ski/DayChoices.tsx`, `ski/useSkiDayOutbox.ts`, `nutrition/photo/photoReadingStore.ts`, `messages/messagesDoor.ts` (+ i loro test) |
+| C | `feed/FeedRow.tsx`, `feed/FeedRenders.test.tsx` | `ads/useFeedAds.ts`, `screens/FeedScreen.tsx`, `feed/FeedPost.tsx`, `feed/PhotoFeedPost.tsx`, `feed/SleepFeedPost.tsx`, `feed/StylePost.tsx`, `feed/MuwPost.tsx`, `explore/ExploreScreen.tsx` (+ test); alla fine le card non sono state toccate |
 | D | — | `skimode/SkiDayRow.tsx`, `skimode/SkiDaysPage.tsx`, `social/drawingsDoor.ts` (una voce, `thumbSource`) (+ test) **dopo #1943** |
 | E | `water/waterNumbersSame.test.ts`, `activities/mountainTourKeeper.ts` (+ test «stessi numeri») | `water/topSpeed.ts`, `water/surfWaves.ts`, `water/waterNumbers.ts`, `water/WaterLive.tsx`, `screens/SkiTourLive.tsx` (+ test) **dopo 533 C2** |
+| F | `assets/maplibre/*`, `map/mapLibreAsset.ts` (+ test), script di copia | `metro.config.js`, i 5 costruttori di pagina della mappa e le 7 WebView che li mostrano (+ test); `about/content/*` e `site/privacy/*` solo al turno della privacy |
 
 Documenti: `docs/tasks/TASK-557.md`; alla chiusura una riga in
 `docs/archive/COMPLETATI.md` e la voce in `STATUS.md` (nella PR docs del
@@ -184,10 +205,27 @@ Sul Mac solo i test jest dei file toccati più `tsc` (`CI=true`,
 
 - 2026-12-04: parte 0 — piano e lista dei file al Coordinatore (fork 4)
   prima di ogni codice.
+- 2026-12-05: B #1959 (unita e2d66695: outbox, foto del cibo, non letti),
+  attrezzatura #1971 (unita ad371f18: scrittura dopo 400 ms di pausa, una per
+  pausa invece di una per lettera), A1 #1964 (unita 83bac13e: `useOnScreen`,
+  «Oggi» dello stretching fermo fuori schermo).
+- 2026-12-05: C #1976 (render delle card con un post nuovo visto: 2→8 su
+  main, 2→2 con la PR), D #1980 (miniature `size=thumb`; mappa dei Giorni
+  ricostruita 2 volte in più su main, 0 con la PR), A2 #1991 (bagliore di
+  «Disegna» in un solo timing nativo, fermo fuori schermo), E #1993 (stessi
+  numeri fix per fix; tempo per fix a fine uscita da 14 400 fix: acqua
+  46,4 → 0,004 ms, scialpinismo 24,6 → 0,011 ms). Tutte armate dal
+  Coordinatore.
+- 2026-12-05: F aggiunta; parte 0 (peso, OTA, strada A) mandata al
+  Coordinatore; impronta invariata; ADR-0439.
 
 ## Cosa resta
 
-- Via del Coordinatore sulla lista dei file; poi B e A1 (liberi), C, A2 dopo
-  #1945, D dopo #1943, E dopo 533 C2.
-- Dopo il merge: OTA dal Coordinatore e uno sguardo sul telefono (Feed che
-  scorre, «Giorni» con foto, uscita in acqua).
+- Merge di C, D, A2, E (armate).
+- F dopo #1973 e la 347 E2 in main: commit locale 59c4d977
+  (`metro.config.js`) sul ramo `feat/TASK-557-f-maplibre-asset`, non
+  pushato; poi la riga della privacy al turno dato dal Coordinatore, con il
+  testo scelto dall'utente.
+- Dopo il merge: OTA dal Coordinatore (la B è nell'OTA 35) e uno sguardo sul
+  telefono (Feed che scorre, «Giorni» con foto, uscita in acqua, mappa senza
+  rete verso unpkg).

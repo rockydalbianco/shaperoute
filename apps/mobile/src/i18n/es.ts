@@ -4669,6 +4669,16 @@ export const ES: Table = {
   "Season leaderboard": "Clasificación de la temporada",
   "You and whom you follow, on published days.":
     "Tú y quienes sigues, en los días publicados.",
+  // TASK-549 part G: the shared rating and après-ski, the evenings.
+  "Share rating and après-ski": "Compartir valoración y après-ski",
+  "Shared: it counts on the evenings leaderboard once the day is published.":
+    "Compartido: cuenta en la clasificación de las tardes cuando la jornada se publica.",
+  "Could not share. Try again.": "No se ha podido compartir. Inténtalo de nuevo.",
+  "Evenings leaderboard": "Clasificación de las tardes",
+  "{count} evening": "{count} tarde",
+  "{count} evenings": "{count} tardes",
+  "No shared evenings yet.": "Todavía no hay tardes compartidas.",
+  "The leaderboard could not load.": "La clasificación no se ha podido cargar.",
 
   // src/match/ (TASK-552 part B3: the match recorded; approved by the user on 2026-12-04: «Sì, approvo»)
   "11-a-side": "Fútbol 11",

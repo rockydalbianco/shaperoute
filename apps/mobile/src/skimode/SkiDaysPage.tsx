@@ -11,6 +11,7 @@ import { seasonOf } from "../api/skiSeason";
 import { daysByResort, seasonResortsOf } from "../api/skiSeasonDays";
 import { t, tLater } from "../i18n";
 import { useSettingsGroup } from "../settings/settingsGroup";
+import { sendShares, waitingShares } from "../ski/dayNotesStore";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { useFollowsDoor } from "../social/followsDoor";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
@@ -24,6 +25,7 @@ import { daysLine, SeasonMap } from "./SeasonMap";
 import { SkiDayPage } from "./SkiDayPage";
 import { SkiDayRow } from "./SkiDayRow";
 import { SkiDaysMonth } from "./SkiDaysMonth";
+import { SkiEveningsBoard } from "./SkiEveningsBoard";
 import { SkiSeason } from "./SkiSeason";
 
 /** The three ways to see the days. */
@@ -64,7 +66,8 @@ type Props = {
  */
 export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
   const { account } = useFollowsDoor();
-  const { skiDaysOf, skiDayDrawingOf } = useDrawingsDoor();
+  const { skiDaysOf, skiDayDrawingOf, shareSkiNotesOf, unshareSkiNotesOf } =
+    useDrawingsDoor();
   // Kept out of the page: «Map» on a day takes the pages away (TASK-470 D).
   const [opened, setOpenedHere] = useState<Drawing | null>(openedSkiDay);
   const setOpened = (day: Drawing | null) => {
@@ -131,6 +134,37 @@ export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
   // again at every touch (TASK-557 part D).
   const resorts = useMemo(() => seasonResortsOf(season), [season]);
   const listed = daysAt(days, resort);
+
+  // The season's days the server has: the shared notes still waiting go
+  // now (TASK-549 part G), and then the evenings' board is asked again.
+  const [boardTurn, setBoardTurn] = useState(0);
+  const savedKeys =
+    shown === null || shown === "failed" ? null : days.map((d) => d.key);
+  const savedJoined = savedKeys?.join("|") ?? null;
+  useEffect(() => {
+    if (
+      savedJoined === null ||
+      shareSkiNotesOf === undefined ||
+      unshareSkiNotesOf === undefined
+    ) {
+      return;
+    }
+    const only = new Set(savedJoined.split("|"));
+    if (!waitingShares().some((key) => only.has(key))) {
+      return;
+    }
+    let live = true;
+    void sendShares({ share: shareSkiNotesOf, unshare: unshareSkiNotesOf }, only).then(
+      () => {
+        if (live) {
+          setBoardTurn((n) => n + 1);
+        }
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [savedJoined, shareSkiNotesOf, unshareSkiNotesOf]);
   // The opened day among the season's: its key finds its rating and
   // après-ski (TASK-549 part E), also when «Days» is built again.
   const openedKey =
@@ -267,6 +301,9 @@ export function SkiDaysPage({ onLogIn, today = new Date() }: Props) {
                 </View>
               ))}
           </>
+        )}
+        {owner !== null && shown !== null && shown !== "failed" && (
+          <SkiEveningsBoard from={from} to={to} turn={boardTurn} />
         )}
       </ScrollView>
       {opened !== null && (

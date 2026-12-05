@@ -31,11 +31,17 @@ export const TRACKLESS = "trackless";
  * its pool and lengths in place of the line. */
 export const POOL = "pool";
 
+/** A match indoors (TASK-552 part B6, ADR-0436): football or five-a-side
+ * without a track, its metres estimated from the steps. */
+export const INDOOR = "indoor";
+
 /**
  * Every activity a run of this app may be (RUN_ACTIVITIES) but those of
  * before, `trackless`: the Feed, the profiles, the search and the drawing
  * show a post without a line since TASK-385 B0; and `pool`: «My
- * activities» shows a swim in a pool since TASK-400 B; and `photos`: the
+ * activities» shows a swim in a pool since TASK-400 B; and `indoor`:
+ * «My activities» and «Matches» show a match indoors since TASK-552 part
+ * B6b; and `photos`: the
  * Feed, the profiles and the post show a post of photos only, a drawing
  * without a run, since TASK-312 part C; and `plans`: the Feed shows a gym
  * plan posted, a drawing without a run, since TASK-485 part B (ADR-0394);
@@ -46,6 +52,7 @@ export const READS: readonly string[] = [
   ...RUN_ACTIVITIES.filter((activity) => !OLD_APP_ACTIVITIES.includes(activity)),
   TRACKLESS,
   POOL,
+  INDOOR,
   PHOTOS_SOURCE,
   PLANS_READ,
   ROUTINES_READ,

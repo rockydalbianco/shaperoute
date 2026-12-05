@@ -15,6 +15,7 @@ import { Tap } from "../ui/Tap";
 import { runDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { matchDistanceText } from "./indoorRows";
 import { RESULT_LABELS } from "./MatchEnd";
 import { BAR_HEIGHT, MIN_BAR, pageStyles as styles } from "./matchPageStyles";
 import { matchLine, matchWeekOf, rowResultOf } from "./matchStats";
@@ -101,7 +102,10 @@ export function LastMatch({ match, units }: { match: MatchRow; units: Units }) {
       )}
       <View style={styles.tiles}>
         <Tile label={t("Goals scored")} value={String(match.goals)} />
-        <Tile label={t("Distance")} value={runDistanceLabel(match.distance_m, units)} />
+        {/* Indoors (part B6b): «(estimate)», or no distance at all. */}
+        {(match.indoor !== true || match.distance_m > 0) && (
+          <Tile label={t("Distance")} value={matchDistanceText(match, units)} />
+        )}
         <Tile label={t("Time")} value={durationText(match.duration_s)} />
       </View>
     </View>

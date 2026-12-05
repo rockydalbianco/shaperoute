@@ -4880,6 +4880,11 @@ export const DE: Table = {
     "Tippe auf zwei gegenüberliegende Ecken des Spielfelds",
   // TASK-552 part B5e: the «Match» page of an activity (English in Annex A); approved by the user on 2026-12-05
   Match: "Spiel",
+  // TASK-552 part B6b: a match indoors (English in Annex A)
+  Indoors: "In der Halle",
+  "Indoors the GPS cannot reach you: distance is estimated from your steps and there is no pitch map.":
+    "In der Halle erreicht dich das GPS nicht: Die Distanz wird aus deinen Schritten geschätzt, und es gibt keine Spielfeldkarte.",
+  "{distance} (estimate)": "{distance} (geschätzt)",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react-native";
 
+import { setCurrentOwner } from "../../account/currentOwner";
 import type { MemoryDisk } from "../photo/memoryDisk";
 import { myRecipePhotoName } from "./myRecipes";
 import { MY_RECIPES_FILE, recipePhotoUri } from "./myRecipesStore";
@@ -26,6 +27,7 @@ const disk = jest.requireMock<MemoryDisk>("expo-file-system");
 const fetchSpy = jest.spyOn(globalThis, "fetch");
 
 afterEach(() => {
+  setCurrentOwner(null);
   forgetMyRecipes();
   disk.files.clear();
   disk.state.failing = false;
@@ -68,6 +70,34 @@ test("a page follows the recipes as they change", async () => {
     removeMyRecipe(recipe.id);
   });
   expect(result.current).toEqual([]);
+});
+
+test("another account signing in has its own recipes, and a page follows", async () => {
+  setCurrentOwner(11);
+  const { result } = await renderHook(() => useMyRecipes());
+  await act(async () => {
+    writeMyRecipe({ ...startMyRecipe("en"), name: "Soup" });
+  });
+  expect(result.current.map((one) => one.name)).toEqual(["Soup"]);
+  await act(async () => {
+    setCurrentOwner(22);
+  });
+  expect(result.current).toEqual([]);
+  expect(myRecipe("mine-1")).toBeNull();
+  // Its numbers start from one: they are its own.
+  await act(async () => {
+    writeMyRecipe({ ...startMyRecipe("en"), name: "Cake" });
+  });
+  expect(result.current.map((one) => one.id)).toEqual(["mine-1"]);
+  await act(async () => {
+    setCurrentOwner(null);
+  });
+  expect(result.current).toEqual([]);
+  await act(async () => {
+    setCurrentOwner(11);
+  });
+  expect(result.current.map((one) => one.name)).toEqual(["Soup"]);
+  expect(startMyRecipe("en").id).toBe("mine-2");
 });
 
 test("a full phone says it did not keep the recipe", () => {

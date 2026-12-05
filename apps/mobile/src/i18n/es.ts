@@ -4675,6 +4675,12 @@ export const ES: Table = {
   Padel: "Pádel",
   "Record your match": "Registra tu partido",
   "Record your round": "Registra tu recorrido",
+  // src/match/ (TASK-552 part B4b: the mode's «Today» and «Matches»; texts of Allegato A, approved by the user on 2026-12-05: «Approvo»)
+  Matches: "Partidos",
+  "Last match": "Último partido",
+  "Matches played": "Partidos jugados",
+  Wins: "Victorias",
+  "Goals scored": "Goles marcados",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

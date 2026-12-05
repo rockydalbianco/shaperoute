@@ -1,8 +1,8 @@
 # TASK-576 — Logica copiata che dà numeri diversi, e codice morto
 
-**Stato**: In corso · parte 0 (lettura) chiusa il 2026-12-05, le tre scelte
-dell'utente fatte lo stesso giorno; nessun codice prima del via del
-Coordinatore sulla lista dei file
+**Stato**: Done · 2026-12-05 · tutte le fette in PR (A1a–c, A2, B1–B5,
+C1a–c, C2a–b, D1–D6, E1, F1, F2); restano l'OTA, la prova sul telefono ed E1
+sul server col passo 46
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-576-part-0` (questo file, senza PR: va nel
 lotto docs del giorno); poi una PR per fetta
@@ -454,3 +454,10 @@ visibile), poi A2, B1–B4, D1, D2, D4; le fette nelle cartelle degli altri
   `main`, perché tocca lo stesso `trainingMode.ts`; chiesto al Coordinatore
   `trainingmode/trainingMode.test.ts`. `STRETCH_MODE_ON` e `App.tsx` non si
   toccano.
+- 2026-12-05, chiusura: in `main` D3 #2170, D5 #2171, C2b #2173. B5 #2172
+  con in più `nutrition/DiaryView.test.tsx` e `HealthEnergy.test.tsx` (solo
+  le attese dell'ora, sì del Coordinatore dopo il rosso in CI), riarmata.
+  D6 #2174 con `trainingmode/trainingMode.test.ts` (sì del Coordinatore):
+  `OUTINGS_ON` e `FLIGHT_MODE_ON` erano `true`, file tolti, `App.tsx` non
+  cambia. Esito: task chiuso; restano l'OTA, la prova sul telefono ed E1
+  sul server col passo 46.

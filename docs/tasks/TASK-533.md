@@ -442,13 +442,20 @@ Scelta dell'utente sui numeri al polso: «Velocità, onde live».
     (schema `watch`, simulatore watchOS, `CODE_SIGNING_ALLOWED=NO`, al
     turno Mac di fork 4).
 
-### Per il prossimo taglio nativo (TASK-370 C)
+### Per la build 1.2.2 e dopo
 
-- [ ] Una PR di una riga: `WATER_ON_WATCH = true` in
-      `apps/mobile/src/watch/waterOnWatch.ts` (e l'attesa di
-      `waterOnWatch.test.ts` sul valore). Va con la build che porta
-      l'orologio nuovo, mai prima: l'orologio di oggi non conosce i quattro
-      e si aprirebbe sulla lista degli sport.
+- La build iOS 1.2.2 porta la #2111 con `WATER_ON_WATCH = false`
+  (Coordinatore, 2026-12-05). Il runtime resta 8abaeb92, quindi lo stesso
+  JS arriva sia alla 1.2.1 (orologio vecchio) sia alla 1.2.2 (orologio
+  nuovo).
+- [ ] Una PR di una riga, da pubblicare con un OTA quando la 1.2.2 è
+      diffusa e con il sì dell'utente: `WATER_ON_WATCH = true` in
+      `apps/mobile/src/watch/waterOnWatch.ts` (più l'attesa di
+      `waterOnWatch.test.ts`). Su un orologio vecchio non si rompe niente:
+      l'orologio ignora lo «start» di uno sport che non conosce, l'app si
+      apre sulla lista degli sport e il telefono registra normalmente.
+      Niente F2b (l'orologio che dice i suoi sport al telefono) e niente
+      `expo-application`.
 - [ ] Criterio F sull'orologio vero: un'uscita di surf dall'Apple Watch
       senza telefono arriva sul telefono con le onde contate. Il percorso è
       provato dai test (`watchSurfRun.test.tsx`: Waves 2, Longest wave

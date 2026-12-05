@@ -724,8 +724,10 @@ le onde contate.
    `NOT_ON_WATCH`, ma il telefono non sveglia l'orologio per loro finché
    l'interruttore è spento: l'orologio di oggi non li conosce e si
    aprirebbe sulla lista degli sport. Così l'OTA 38 non cambia niente
-   sull'orologio di oggi. L'accensione è una PR di una riga, con la build
-   che porta l'orologio nuovo.
+   sull'orologio di oggi. La 1.2.2 parte spenta, e l'interruttore si
+   accende con un OTA di una riga quando la 1.2.2 è diffusa, col sì
+   dell'utente. Lo stesso runtime serve la 1.2.1 e la 1.2.2, e il
+   telefono non legge la versione dell'orologio.
 
 **Conseguenze**: nessuna dipendenza nuova; `targets/watch/**` resta fuori
 dalle impronte, quindi niente runtime nuovo per gli OTA. Le soglie delle

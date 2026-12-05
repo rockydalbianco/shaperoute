@@ -10,7 +10,7 @@ export type DishTint = keyof Palette["dish"];
 export type DishLook = { readonly tint: DishTint; readonly figure: string };
 
 /**
- * The look of each of MuW's recipes, by its id (TASK-489 part L). Two
+ * The look of each of MuW's recipes, by its id (TASK-489 part L, TASK-563). Two
  * cards side by side in the list never have the same tint. The figures are
  * like the meals' in the diary (MealCard.tsx), as on the screens the user
  * approved: no photo, the recipes are MuW's own and nobody has cooked them
@@ -29,6 +29,32 @@ export const DISH_LOOKS: { readonly [id: string]: DishLook } = {
   "couscous-chickpeas-vegetables": { tint: "plum", figure: "🥘" },
   "caprese-bread": { tint: "tomato", figure: "🍅" },
   "hummus-pita-carrots": { tint: "amber", figure: "🥕" },
+  // TASK-563: the twenty-four added with the first courses, main courses
+  // and desserts.
+  "wholemeal-pasta-courgettes-prawns": { tint: "sea", figure: "🦐" },
+  "pasta-chickpeas": { tint: "amber", figure: "🍜" },
+  minestrone: { tint: "leaf", figure: "🥬" },
+  "mushroom-risotto": { tint: "sand", figure: "🍄" },
+  "barley-salad-feta": { tint: "plum", figure: "🌾" },
+  "pumpkin-soup": { tint: "amber", figure: "🎃" },
+  "wholemeal-pasta-broccoli-anchovies": { tint: "leaf", figure: "🥦" },
+  "spaghetti-clams": { tint: "sea", figure: "🐚" },
+  "baked-cod-tomatoes-olives": { tint: "sea", figure: "🐠" },
+  "lemon-turkey-salad": { tint: "amber", figure: "🦃" },
+  "tofu-vegetable-stir-fry": { tint: "leaf", figure: "🥢" },
+  "sea-bass-papillote-potatoes": { tint: "sea", figure: "🍋" },
+  "tagliata-rocket-parmesan": { tint: "tomato", figure: "🥩" },
+  "eggs-tomato-wholemeal-bread": { tint: "sand", figure: "🥚" },
+  "chicken-pepper-skewers": { tint: "amber", figure: "🍢" },
+  "octopus-potato-salad": { tint: "plum", figure: "🐙" },
+  "baked-apples-walnuts": { tint: "tomato", figure: "🍎" },
+  "wholemeal-banana-bread": { tint: "sand", figure: "🍞" },
+  "greek-yogurt-cocoa-mousse": { tint: "plum", figure: "🍫" },
+  "yogurt-cheesecake-jar": { tint: "tomato", figure: "🍰" },
+  "banana-cocoa-nice-cream": { tint: "amber", figure: "🍨" },
+  "oat-banana-cookies": { tint: "sand", figure: "🍪" },
+  "pear-oat-crumble": { tint: "leaf", figure: "🍐" },
+  "chia-cocoa-pudding": { tint: "plum", figure: "🍮" },
 };
 
 export const PLAIN_LOOK: DishLook = { tint: "sand", figure: "🍽️" };

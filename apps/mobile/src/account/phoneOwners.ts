@@ -15,6 +15,7 @@ import { forgetMatchesOf } from "../match/matchOut";
 import { forgetNamesOf } from "../match/matchNames";
 import { forgetMatchOf } from "../match/matchStore";
 import { forgetRunsOf } from "../navigation/trackStore";
+import { forgetRecipesOf } from "../nutrition/userRecipes/forgetRecipesOf";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
 import { DAY_NOTES_FILE } from "../ski/dayNotesStore";
@@ -73,7 +74,7 @@ export function serverOf(baseUrl: string): string {
  * runs, nights, workouts, swims and stretching sessions not sent, what was
  * to follow them (Strava, drawings, photos, order, outfits, «Public»), its
  * gym plans and the gym history kept, its body, its heart and its
- * weigh-ins, and what it
+ * weigh-ins, the recipes it wrote and the ones it saved, and what it
  * left under way (a run, a workout, a swim, the watch's). With them the
  * pictures of the maps under the drawings it saw and the first page of its
  * «Feed» kept on the phone (TASK-502): they show where the people it
@@ -97,6 +98,10 @@ export function forgetPhoneDataOf(owner: number): void {
   // Its matches not sent, and the teams it wrote (TASK-552 part B3).
   forgetMatchesOf(owner);
   forgetNamesOf(owner);
+  // The recipes it wrote and their photos, the copies it saved, and which
+  // of its recipes are on MuW (TASK-564 part C1c): each account has its
+  // own, switch on or off.
+  forgetRecipesOf(owner);
   // Its body and its heart (part D), and its weigh-ins (TASK-489 K1): each
   // account has its own.
   // Each with the copy it is written through (TASK-566).

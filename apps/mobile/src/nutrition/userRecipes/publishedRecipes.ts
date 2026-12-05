@@ -145,6 +145,15 @@ export function forgetPublished(id: string, owner: number): boolean {
   return next.length === list.length ? true : change(next);
 }
 
+/** No recipe of `owner` is known to be on MuW any longer (part C1c): for
+ * an account deleted, or whose number is now somebody else's. Only what
+ * the phone remembers goes; nothing is asked of MuW. */
+export function forgetPublishedOf(owner: number): boolean {
+  const list = current();
+  const next = list.filter((one) => one.owner !== owner);
+  return next.length === list.length ? true : change(next);
+}
+
 /** Forgets what was read, so that the next look reads the phone again: for
  * the tests, which each start from their own files. */
 export function forgetPublishedRecipes(): void {

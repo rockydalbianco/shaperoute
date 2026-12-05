@@ -1,6 +1,7 @@
 import type { GameCatalog, GameMe, RunGame } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "../api/accounts";
+import { isRecord } from "../api/guards";
 
 /**
  * The shape game on the API (TASK-296 part B, ADR-0255; docs/API.md,
@@ -10,10 +11,6 @@ import { type AccountOutcome, ask } from "../api/accounts";
  */
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function isPoint(value: unknown): value is [number, number] {
   return (

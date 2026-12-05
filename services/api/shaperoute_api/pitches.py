@@ -15,6 +15,14 @@ else: no one's point, no one's name. One request at a time, with a short
 time limit; when Overpass does not answer, 503 and nothing is kept: the app
 asks for two taps on the corners instead (part B5c).
 
+The limits (part B8, from the scan of 2026-12-05):
+- a request waits for the one asking Overpass LOCK_WAIT_S at most, then
+  503, and no longer holds a thread of the API for every cell in the queue;
+- a cell Overpass did not answer for is not asked again for MISS_KEEP_S:
+  503 at once, so an Overpass that is down is not asked at every request;
+- an account asks LOOKS_PER_MINUTE times a minute at most, then 429
+  (`RateLimiter` of access.py, in matches.py where the route is).
+
 The folder is `data/cache/pitches/` under the API's working folder, on the
 server the cache's volume (/app/data/cache); a cell's file is a few
 kilobytes.
@@ -27,11 +35,12 @@ import logging
 import math
 import os
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -56,6 +65,11 @@ KEEP_DAYS = 30
 # Overpass's own limit, and how long the API waits for its answer.
 OVERPASS_TIMEOUT_S = 10
 WAIT_S = 15.0
+# How long a request waits for another one asking Overpass, how long a cell
+# Overpass did not answer for is left alone, and how often an account asks.
+LOCK_WAIT_S = 5.0
+MISS_KEEP_S = 300.0
+LOOKS_PER_MINUTE = 10
 # The sides a pitch of football or five-a-side can have: a futsal court is
 # 25–42 m by 16–25, a pitch of eleven up to 120 by 90. A sports ground
 # drawn as one pitch is larger, and left out.
@@ -66,6 +80,7 @@ DEFAULT_FOLDER = Path("data/cache/pitches")
 DEGREE_M = 111_320.0
 
 NO_OVERPASS = "OpenStreetMap does not answer: tap two corners of the pitch."
+TOO_MANY_LOOKS = "Too many pitches asked: tap two corners of the pitch."
 
 QUERY = (
     "[out:json][timeout:{timeout}];"
@@ -231,6 +246,36 @@ def overpass(query: str) -> dict[str, Any]:
 _asking = threading.Lock()
 
 
+class Misses:
+    """The cells Overpass did not answer for, each until MISS_KEEP_S after:
+    kept in memory, for every request of the API's process."""
+
+    def __init__(
+        self,
+        keep_s: float = MISS_KEEP_S,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._keep_s = keep_s
+        self._clock = clock
+        self._until: dict[tuple[int, int], float] = {}
+        self._lock = threading.Lock()
+
+    def recent(self, cell: tuple[int, int]) -> bool:
+        with self._lock:
+            return self._until.get(cell, 0.0) > self._clock()
+
+    def remember(self, cell: tuple[int, int]) -> None:
+        now = self._clock()
+        with self._lock:
+            # Forget the cells whose time is over, so the dict does not grow.
+            for old in [c for c, until in self._until.items() if until <= now]:
+                del self._until[old]
+            self._until[cell] = now + self._keep_s
+
+
+_misses = Misses()
+
+
 @dataclass
 class Pitches:
     """The pitches, kept by cell in `folder`."""
@@ -238,6 +283,9 @@ class Pitches:
     folder: Path
     now: Callable[[], datetime]
     fetch: Fetch = overpass
+    misses: Misses = field(default_factory=lambda: _misses)
+    lock: threading.Lock = field(default_factory=lambda: _asking)
+    lock_wait_s: float = LOCK_WAIT_S
 
     def path(self, cell: tuple[int, int]) -> Path:
         return self.folder / f"{cell[0]}_{cell[1]}.json"
@@ -257,15 +305,25 @@ class Pitches:
         kept = self._kept(cell)
         if kept is not None:
             return kept
-        with _asking:
+        if self.misses.recent(cell):
+            raise PitchesUnavailable(f"cell {cell} not answered a moment ago")
+        if not self.lock.acquire(timeout=self.lock_wait_s):
+            raise PitchesUnavailable("another request is asking Overpass")
+        try:
             # Another request may have asked for it while this one waited.
             kept = self._kept(cell)
             if kept is not None:
                 return kept
-            answer = self.fetch(query_of(cell))
-            elements = answer.get("elements")
-            if not isinstance(elements, list):
-                raise PitchesUnavailable("no elements in Overpass's answer")
+            if self.misses.recent(cell):
+                raise PitchesUnavailable(f"cell {cell} not answered a moment ago")
+            try:
+                answer = self.fetch(query_of(cell))
+                elements = answer.get("elements")
+                if not isinstance(elements, list):
+                    raise PitchesUnavailable("no elements in Overpass's answer")
+            except PitchesUnavailable:
+                self.misses.remember(cell)
+                raise
             pitches = pitches_of(elements)
             self.folder.mkdir(parents=True, exist_ok=True)
             path = self.path(cell)
@@ -277,6 +335,8 @@ class Pitches:
             os.replace(partial, path)
             log.info("pitches: cell %s asked, %d found", cell, len(pitches))
             return pitches
+        finally:
+            self.lock.release()
 
     def near(self, point: LatLon) -> PitchesBody:
         """The pitches within NEAR_M of `point`, the nearest first."""

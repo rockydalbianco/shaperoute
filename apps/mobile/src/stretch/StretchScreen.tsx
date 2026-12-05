@@ -23,6 +23,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { clockText } from "../units/duration";
 import { BreathCircle } from "./BreathCircle";
 import { chime, tick } from "./chime";
 import { type Exercise, EXERCISES, READY_S, SWITCH_S } from "./exercises";
@@ -117,8 +118,7 @@ type Props = {
 
 /** "0:20", "1:05": the seconds left as a clock. */
 export function clockLabel(seconds: number): string {
-  const s = Math.max(0, seconds);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  return clockText(seconds, { rounding: "ceil", hours: false });
 }
 
 /** Getting into the pose, or holding it. */

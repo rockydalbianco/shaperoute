@@ -71,12 +71,14 @@ log = logging.getLogger(__name__)
 # Every kind push.py tells but the messages', private or of a group's chat
 # (TASK-495 part E), and the list of a food photo (TASK-489 part M, the
 # user's choice of 2026-12-03): the server keeps that list half an hour,
-# and a line of the bell would outlive it.
+# and a line of the bell would outlive it. So for the copy of one's data
+# (TASK-574 part A), kept 7 days against the bell's KEPT_DAYS.
 BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
     "message",
     "message_request",
     "group_message",
     "food_list_ready",
+    "data_copy_ready",
 }
 KEPT_DAYS = 90
 # The rows older than KEPT_DAYS go at most this often, not with every row
@@ -122,7 +124,14 @@ def extra_of(event: PushEvent) -> dict[str, Any]:
         extra["number"] = event.number
     if event.names is not None:
         extra["names"] = dict(event.names)
-    for name in ("challenge_id", "group_run_id", "contest_id", "gear_id", "group_id"):
+    for name in (
+        "challenge_id",
+        "group_run_id",
+        "contest_id",
+        "gear_id",
+        "group_id",
+        "yoga_class_id",
+    ):
         value = getattr(event, name)
         if value is not None:
             extra[name] = str(value)
@@ -302,6 +311,7 @@ def notification_of(row: Mapping[str, Any], language: Language) -> NotificationB
         contest_id=_uuid(extra.get("contest_id")),
         gear_id=_uuid(extra.get("gear_id")),
         group_id=_uuid(extra.get("group_id")),
+        yoga_class_id=_uuid(extra.get("yoga_class_id")),
     )
     actor = _person(row)  # type: ignore[arg-type]
     return NotificationBody(

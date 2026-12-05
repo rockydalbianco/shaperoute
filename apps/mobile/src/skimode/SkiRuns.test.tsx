@@ -37,8 +37,8 @@ const after = part("lift", 2, descent.endMs + 52 * 60_000, 9, 640);
 
 const speedText = (mps: number) => `${(mps * 3.6).toFixed(1)} km/h`;
 
-test("writes a moment of the day on the phone's clock", () => {
-  expect(clockOf(NINE)).toBe("09:12");
+test("writes a moment of the day as the app's language does", () => {
+  expect(clockOf(NINE)).toBe("9:12 AM");
 });
 
 test("a stop of STOP_MS or more is a line of its own; a shorter one is not", () => {
@@ -53,10 +53,10 @@ test("shows each part with its number, its time and its metres", async () => {
   await render(<SkiRuns parts={[lift, descent, after]} speedText={speedText} />);
   expect(screen.getByText("L1")).toBeOnTheScreen();
   expect(screen.getAllByText("Lift")).toHaveLength(2);
-  expect(screen.getByText("09:12 · 6 min")).toBeOnTheScreen();
+  expect(screen.getByText("9:12 AM · 6 min")).toBeOnTheScreen();
   expect(screen.getByText("+620 m")).toBeOnTheScreen();
   expect(screen.getByText("1")).toBeOnTheScreen();
-  expect(screen.getByText("09:19 · 4 min")).toBeOnTheScreen();
+  expect(screen.getByText("9:19 AM · 4 min")).toBeOnTheScreen();
   expect(screen.getByText("−619 m")).toBeOnTheScreen();
   expect(screen.getByText("68.4 km/h top")).toBeOnTheScreen();
   expect(screen.getByText("Stopped 52 min")).toBeOnTheScreen();
@@ -85,5 +85,5 @@ test("a saved day's parts have their names, a descent without one says so (part 
   expect(screen.getByText("Ciampinoi")).toBeOnTheScreen();
   expect(screen.queryByText("Lift")).toBeNull();
   expect(screen.getByText("Piste without a name")).toBeOnTheScreen();
-  expect(screen.getByText("09:19 · 4 min")).toBeOnTheScreen();
+  expect(screen.getByText("9:19 AM · 4 min")).toBeOnTheScreen();
 });

@@ -13,7 +13,6 @@ import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import { GearIcon } from "./GearIcon";
 import { gearTitle, hoursLabel, lookOf } from "./gearKinds";
-import { GEAR_ON } from "./gearOn";
 import { GearSheet } from "./GearSheet";
 
 type Props = {
@@ -21,10 +20,9 @@ type Props = {
   drawingId: string;
   /** Who posted it, for «Report» and «Block» on an item that is not one's own. */
   author: { public_id: string; username: string };
-  /** For the tests: the fake fetch, the API's key, and GEAR_ON. */
+  /** For the tests: the fake fetch and the API's key. */
   fetchFn?: typeof fetch;
   apiKey?: string | null;
-  on?: boolean;
 };
 
 /** "412 km", "12 h": what an item has done, the kind's measure only. */
@@ -42,9 +40,9 @@ export function measureLabel(
  * its detail and never on the Feed card: a small line an item, «👟 Pegasus
  * 41 · 412 km», that opens the item's sheet. The items «Hide from profile»
  * are not there (the API leaves them out). Nothing while they come, for a
- * post without gear, from an API of before (404), or with GEAR_ON off.
+ * post without gear, or from an API of before (404).
  */
-export function PostGear({ drawingId, author, fetchFn, apiKey, on = GEAR_ON }: Props) {
+export function PostGear({ drawingId, author, fetchFn, apiKey }: Props) {
   const { apiUrl, account } = useFollowsDoor();
   const { state, sessionEnded: onSessionEnded } = account;
   const token = state.status === "signedIn" ? state.session.token : null;
@@ -57,7 +55,7 @@ export function PostGear({ drawingId, author, fetchFn, apiKey, on = GEAR_ON }: P
   const [opened, setOpened] = useState<Gear | null>(null);
 
   useEffect(() => {
-    if (!on || apiUrl === null || token === null) {
+    if (apiUrl === null || token === null) {
       return;
     }
     let live = true;
@@ -76,9 +74,9 @@ export function PostGear({ drawingId, author, fetchFn, apiKey, on = GEAR_ON }: P
     return () => {
       live = false;
     };
-  }, [apiKey, apiUrl, asked, drawingId, fetchFn, on, onSessionEnded, token]);
+  }, [apiKey, apiUrl, asked, drawingId, fetchFn, onSessionEnded, token]);
 
-  const gear = on && answer?.asked === asked ? answer.gear : [];
+  const gear = answer?.asked === asked ? answer.gear : [];
   if (apiUrl === null || token === null || gear.length === 0) {
     return null;
   }

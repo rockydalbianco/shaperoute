@@ -11,7 +11,9 @@ paddling, separated by commas: `swimming`, `hiking`, `mountain_biking`,
 `trackless` for a run or a drawing without a track (TASK-385): a workout at
 the gym, a stretching or a yoga session, which have none, need both; and
 `pool` for a swim in a pool (TASK-400), which needs `swimming`, `trackless`
-and `pool`; and `photos`
+and `pool`; `indoor` for a match indoors (TASK-552 part B6a), a run of
+football, five-a-side, basketball, tennis or padel without a track, which
+needs its sport, `trackless` and `indoor`; and `photos`
 for a post of photos only, a drawing without a run (TASK-312 part C,
 photo_posts.py), which has no activity; `sleep`, `plans`, `routines` and
 `recipes` for the other posts without a run, each said below. A request
@@ -85,6 +87,17 @@ TRACKLESS = "trackless"
 # lengths, so it needs all three.
 POOL = "pool"
 POOL_ACTIVITY = "swimming"
+# A match indoors (TASK-552 part B6a, ADR-0436): a run of one of these sports
+# without a track. An app that reads `trackless` but not `indoor` would show
+# it as a match without its line and its pitch, so it needs all three.
+INDOOR = "indoor"
+INDOOR_ACTIVITIES: tuple[str, ...] = (
+    "football",
+    "futsal",
+    "basketball",
+    "tennis",
+    "padel",
+)
 # A post of photos only (TASK-312 part C): no run, so no activity, no line.
 PHOTOS = "photos"
 # A night of sleep as a post of its own (TASK-467 part E): a drawing without
@@ -109,6 +122,7 @@ KINDS: tuple[str, ...] = (
     *NEWER_ACTIVITIES,
     TRACKLESS,
     POOL,
+    INDOOR,
     PHOTOS,
     SLEEP,
     PLANS,
@@ -120,13 +134,15 @@ KINDS: tuple[str, ...] = (
 @dataclass(frozen=True)
 class Reads:
     """The activities an app shows, whether it shows what has no track,
-    whether a swim in a pool, whether a post of photos only, whether the
-    post of a night of sleep, whether a gym plan posted, whether a
-    stretching routine posted, and whether a recipe posted."""
+    whether a swim in a pool, whether a match indoors, whether a post of
+    photos only, whether the post of a night of sleep, whether a gym plan
+    posted, whether a stretching routine posted, and whether a recipe
+    posted."""
 
     activities: tuple[str, ...]
     trackless: bool = False
     pool: bool = False
+    indoor: bool = False
     photos: bool = False
     sleep: bool = False
     plans: bool = False
@@ -138,19 +154,31 @@ class Reads:
         not as `tracked` says."""
         if activity == POOL_ACTIVITY and not tracked and not self.pool:
             return False
+        if activity in INDOOR_ACTIVITIES and not tracked and not self.indoor:
+            return False
         return activity in self.activities and (tracked or self.trackless)
 
     def sql(self, activity: str, tracked: str | None = None) -> str:
         """An SQL condition: the column `activity` is one the app shows and,
         unless it reads what has no track, the condition `tracked` holds
         (as "r.track IS NOT NULL"); None for what always has a line. A swim
-        without a track, which is in a pool, also needs `pool`."""
+        without a track, which is in a pool, also needs `pool`; a match
+        without one, which is indoors, `indoor`."""
         listed = ", ".join(f"'{name}'" for name in self.activities)
         condition = f"{activity} IN ({listed})"
         if tracked is not None and not self.trackless:
             condition += f" AND {tracked}"
-        elif tracked is not None and POOL_ACTIVITY in self.activities and not self.pool:
-            condition += f" AND ({activity} <> '{POOL_ACTIVITY}' OR {tracked})"
+        elif tracked is not None:
+            tracked_only = [
+                *([] if self.pool else [POOL_ACTIVITY]),
+                *(() if self.indoor else INDOOR_ACTIVITIES),
+            ]
+            names = [name for name in tracked_only if name in self.activities]
+            if len(names) == 1:
+                condition += f" AND ({activity} <> '{names[0]}' OR {tracked})"
+            elif names:
+                some = ", ".join(f"'{name}'" for name in names)
+                condition += f" AND ({activity} NOT IN ({some}) OR {tracked})"
         return f"({condition})"
 
     def drawings_sql(self) -> str:
@@ -189,6 +217,7 @@ EVERYTHING = Reads(
     (*OLD_APP_ACTIVITIES, *NEWER_ACTIVITIES),
     trackless=True,
     pool=True,
+    indoor=True,
     photos=True,
     sleep=True,
     plans=True,
@@ -205,6 +234,7 @@ def reads_from(lines: Iterable[str]) -> Reads:
         (*OLD_APP_ACTIVITIES, *(a for a in NEWER_ACTIVITIES if a in said)),
         trackless=TRACKLESS in said,
         pool=POOL in said,
+        indoor=INDOOR in said,
         photos=PHOTOS in said,
         sleep=SLEEP in said,
         plans=PLANS in said,

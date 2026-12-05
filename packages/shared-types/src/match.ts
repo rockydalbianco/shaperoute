@@ -136,6 +136,10 @@ export interface MatchRow {
   started_at: string;
   distance_m: number;
   duration_s: number;
+  /** A match indoors (part B6a): no track, its metres estimated from the
+   * steps; only to an app that reads one (X-MuW-Reads `indoor`). Always
+   * answered since B6a; missing from an API of before. */
+  indoor?: boolean;
   format: MatchFormat | null;
   team: string | null;
   opponent: string | null;

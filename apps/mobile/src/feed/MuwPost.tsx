@@ -14,11 +14,9 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
-import { distanceLabel } from "../units/format";
+import { distanceLabel, FEET_PER_METRE } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { muwLabel, muwSport, muwTitle } from "./muwLabel";
-
-const FEET_IN_A_METRE = 3.28084;
 
 /** The sport of the route, with its emoji, in the app's words: a ride's
  * for a sport that has no MuW label of its own (muwSport). */
@@ -48,7 +46,7 @@ export function MuwPost({ route, width, onOpen }: Props) {
   const title = muwTitle(route, appLanguage());
   const climb =
     units === "mi"
-      ? `↑ ${Math.round(route.climb_m * FEET_IN_A_METRE)} ft`
+      ? `↑ ${Math.round(route.climb_m * FEET_PER_METRE)} ft`
       : `↑ ${route.climb_m} m`;
   const facts = [sport(route.activity), distanceLabel(route.route_m, units)];
   // No climb on the water.

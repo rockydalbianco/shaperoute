@@ -12,8 +12,16 @@ import { countsWaves, WATER_SPORTS, type WaterSport } from "./waterSport";
  * phone; nothing goes to the server.
  */
 
-/** The cards of the page, under «Record your outing». */
-export const WATER_CARDS = ["season", "last", "months", "perOuting", "bests"] as const;
+/** The cards of the page, under «Record your outing»: the wind first
+ * (part D2), shown also before the first outing. */
+export const WATER_CARDS = [
+  "wind",
+  "season",
+  "last",
+  "months",
+  "perOuting",
+  "bests",
+] as const;
 export type WaterCard = (typeof WATER_CARDS)[number];
 
 /** The numbers a tile of «Last outing» can show. */
@@ -26,9 +34,6 @@ export const WATER_TILES = [
   "avgSpeed",
 ] as const;
 export type WaterTile = (typeof WATER_TILES)[number];
-
-/** How many tiles «Last outing» has: two rows of two. */
-export const TILE_COUNT = 4;
 
 export type WaterLayout = {
   sport: WaterSport;

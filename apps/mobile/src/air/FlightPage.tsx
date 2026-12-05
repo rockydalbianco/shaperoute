@@ -7,7 +7,6 @@ import { hasBests } from "../api/flightBests";
 import { LastFlight } from "../sportmode/LastFlight";
 import { space } from "../theme/tokens";
 import { TakeoffsButton } from "../takeoffs/TakeoffsButton";
-import { TAKEOFFS_ON } from "../takeoffs/takeoffsOn";
 import { Cascade } from "../ui/Cascade";
 import { useUnits } from "../units/useUnits";
 import { FlightBests } from "./FlightBests";
@@ -31,7 +30,7 @@ type Props = {
    */
   last?: boolean;
   /**
-   * The «Takeoffs» row, while TAKEOFFS_ON: not in the paragliding mode,
+   * The «Takeoffs» row: not in the paragliding mode,
    * where «Takeoffs» is a tab of its own (TASK-526 part C).
    */
   takeoffs?: boolean;
@@ -46,12 +45,7 @@ type Props = {
  * paragliding mode shows the same page with «Last flight» and without the
  * «Takeoffs» row (TASK-526 part C, ADR-0421).
  */
-export function FlightPage({
-  fetchFn,
-  watch,
-  last = false,
-  takeoffs = TAKEOFFS_ON,
-}: Props) {
+export function FlightPage({ fetchFn, watch, last = false, takeoffs = true }: Props) {
   const data = useFlightData(fetchFn);
   const gps: GpsState = useGpsAccuracy(true, watch);
   const units = useUnits();
@@ -79,7 +73,7 @@ export function FlightPage({
       )}
       {takeoffs && (
         <Cascade index={1}>
-          <TakeoffsButton fetchFn={fetchFn} on />
+          <TakeoffsButton fetchFn={fetchFn} />
         </Cascade>
       )}
       {data?.month && (

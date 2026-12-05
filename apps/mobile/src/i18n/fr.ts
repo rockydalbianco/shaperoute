@@ -1854,11 +1854,13 @@ export const FR: Table = {
   "Harassment or bullying": "Harcèlement ou intimidation",
   "Nudity or sexual content": "Nudité ou contenu sexuel",
   "Something else": "Autre chose",
+  "Remove my tag": "Retirer mon identification",
+  "Your tag was removed.": "Ton identification a été retirée.",
   "Thanks for telling us. We will look at it.":
     "Merci de nous l'avoir signalé. Nous allons vérifier.",
   "Block {user}?": "Bloquer {user} ?",
-  "You will not see each other's drawings, comments, messages or profile, any follow between you ends and your conversation is deleted. They are not told.":
-    "Vous ne verrez plus les dessins, commentaires, messages ni le profil l'un de l'autre, tout abonnement entre vous prend fin et votre conversation est supprimée. La personne n'est pas prévenue.",
+  "You will not see each other's drawings, comments, messages or profile, any follow between you ends, the tags between you are removed and your conversation is deleted. They are not told.":
+    "Vous ne verrez plus les dessins, commentaires, messages ni le profil l'un de l'autre, tout abonnement entre vous prend fin, les identifications entre vous sont retirées et votre conversation est supprimée. La personne n'est pas prévenue.",
   Block: "Bloquer",
   "Sending…": "Envoi…",
   "This is not available any more.": "Ce n'est plus disponible.",
@@ -4661,6 +4663,10 @@ export const FR: Table = {
   Spots: "Spots",
   "Search spots": "Chercher des spots",
   "Your outings here: {count}": "Tes sorties ici : {count}",
+
+  // src/water/SurfaceWindCard.tsx (TASK-533 part D2, Allegato A approved 2026-12-02)
+  "Gusts {speed}": "Rafales {speed}",
+  "Wind not available": "Vent non disponible",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Ta sortie",

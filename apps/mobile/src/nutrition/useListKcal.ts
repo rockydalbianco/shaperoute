@@ -4,14 +4,9 @@ import type { Activity } from "../api/activities";
 import type { BodyProfile } from "../body/bodyProfile";
 import { t } from "../i18n";
 import { hubActivityKcal } from "./activityEnergy";
-import { activityKcalOf, type EnergyEdits } from "./energyEdits";
+import { activityKcalOf } from "./energyEdits";
 import { kcalLabel } from "./MealCard";
-import { NUTRITION_ON } from "./nutritionOn";
 import { energyEdits, subscribeNutrition } from "./useNutrition";
-
-function none(): EnergyEdits | null {
-  return null;
-}
 
 /**
  * The calories that end the facts of an activity in the private list
@@ -20,15 +15,10 @@ function none(): EnergyEdits | null {
  * «250 kcal (edited)» the number the user wrote over it in «Nutrition».
  * Kept on this phone: the post of the activity is not touched.
  *
- * None while «Nutrition» is off, and nothing is read from the phone then:
- * the list is as it was. None for an activity that counts for nothing.
+ * None for an activity that counts for nothing.
  */
 export function useListKcal(activity: Activity, body: BodyProfile): string | null {
-  const edits = useSyncExternalStore(
-    subscribeNutrition,
-    NUTRITION_ON ? energyEdits : none,
-    NUTRITION_ON ? energyEdits : none,
-  );
+  const edits = useSyncExternalStore(subscribeNutrition, energyEdits, energyEdits);
   if (edits === null) {
     return null;
   }

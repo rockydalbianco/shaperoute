@@ -21,6 +21,7 @@ import { isFeedPage } from "../api/feed";
 import { isPeoplePage } from "../api/follows";
 import { isPerson } from "../api/people";
 import { nearParams } from "../places/photon";
+import { isRecord } from "../api/guards";
 
 /**
  * The groups of the API (TASK-495 part A, docs/API.md «Groups»), read
@@ -33,10 +34,6 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 const ACCESSES: readonly GroupAccess[] = ["public", "request", "invite"];
 const ROLES: readonly GroupRole[] = ["admin", "coadmin", "member"];
 const MES: readonly GroupMe[] = [...ROLES, "requested", "invited", "none"];
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
-}
 
 function isPoint(value: unknown): boolean {
   return (

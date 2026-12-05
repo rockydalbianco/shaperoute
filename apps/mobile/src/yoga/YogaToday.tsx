@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { t } from "../i18n";
 import { useChoices } from "../stretch/stretchChoices";
 import { StretchWeek } from "../stretch/StretchWeek";
+import { useOpenedDay } from "../stretch/useOpenedDay";
 import { startCategorySession } from "../stretchSport/StretchSessionHost";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
@@ -64,8 +65,9 @@ export function YogaToday({ now, fetchFn }: Props) {
   const barRoom = useTabBarRoom();
   const choices = useChoices();
   // The suggestion of the moment the page was opened: it does not change
-  // under the finger at eleven o'clock sharp.
-  const [opened] = useState(() => now ?? new Date());
+  // under the finger at eleven o'clock sharp, only on coming back to the
+  // app on another day (TASK-571 part B).
+  const opened = useOpenedDay(now);
   const [open, setOpen] = useState<string | null>(null);
   const [course, setCourse] = useState<string | null>(null);
   const kept = useCourseProgress();

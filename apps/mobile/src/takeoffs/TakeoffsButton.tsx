@@ -13,26 +13,15 @@ import {
   space,
 } from "../theme/tokens";
 import { TakeoffsMap } from "./TakeoffsMap";
-import { TAKEOFFS_ON } from "./takeoffsOn";
 
 /**
  * «Takeoffs» under «Ready to fly» (TASK-493 part C): opens the map of
- * takeoffs over the whole screen. Nothing while TAKEOFFS_ON is off. Its own
- * file, so the flight page (TASK-479's) only places it. A row with its
- * square in the indigo of the air and «›» (TASK-523 part G4, ADR-0417).
+ * takeoffs over the whole screen. Its own file, so the flight page
+ * (TASK-479's) only places it. A row with its square in the indigo of the
+ * air and «›» (TASK-523 part G4, ADR-0417).
  */
-export function TakeoffsButton({
-  fetchFn,
-  on = TAKEOFFS_ON,
-}: {
-  fetchFn?: typeof fetch;
-  /** For the tests: the switch as if it were on. */
-  on?: boolean;
-}) {
+export function TakeoffsButton({ fetchFn }: { fetchFn?: typeof fetch }) {
   const [open, setOpen] = useState(false);
-  if (!on) {
-    return null;
-  }
   return (
     <>
       <Pressable

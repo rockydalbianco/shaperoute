@@ -1,11 +1,5 @@
-import { t } from "../i18n";
 import { MY_IMAGE, myImageForPage } from "./myImage";
-import {
-  base64OfBytes,
-  type Character,
-  characterModel,
-  characterName,
-} from "./videoCharacter";
+import { base64OfBytes, type Character, characterModel } from "./videoCharacter";
 import { prepareCharacterCall, prepareImageCall } from "./videoPage";
 
 /**
@@ -13,14 +7,6 @@ import { prepareCharacterCall, prepareImageCall } from "./videoPage";
  * or the runner's own image (ADR-0345 point 1).
  */
 export type Actor = Character | typeof MY_IMAGE;
-
-/** The actor's name, for «Share your run»'s line of the video's choices. */
-export function actorName(actor: Actor | null): string {
-  if (actor === null) {
-    return t("No animal");
-  }
-  return actor === MY_IMAGE ? t("My image") : characterName(actor);
-}
 
 /** The call of each model's bytes, made once (TASK-538): the same bytes
  * come back for an animal while the app is open, and the preview loads a

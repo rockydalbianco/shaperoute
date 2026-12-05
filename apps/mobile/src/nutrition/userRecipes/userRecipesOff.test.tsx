@@ -118,8 +118,12 @@ test("only «Recipes» and the app's reads reach this folder", () => {
   // Part C1: the page of the recipes shows the section, and the header of
   // what the app reads follows the switch. Part C2: the Feed's «+», its
   // flow and the post of a recipe. Part D: a recipe touched in a chat
-  // opens its page. All ask the switch first.
+  // opens its page. All ask the switch first. Part C1c: an account's data
+  // leaving the phone takes its recipes with it, and that one does not
+  // ask: what a phone kept while the switch was on goes all the same.
+  const forgets = "src/account/phoneOwners.ts";
   expect(reaching.sort()).toEqual([
+    forgets,
     "src/api/reads.ts",
     "src/feed/AddToFeed.tsx",
     "src/feed/RecipePost.tsx",
@@ -127,7 +131,7 @@ test("only «Recipes» and the app's reads reach this folder", () => {
     "src/messages/MessageRecipe.tsx",
     "src/nutrition/RecipesView.tsx",
   ]);
-  for (const path of reaching) {
+  for (const path of reaching.filter((one) => one !== forgets)) {
     expect(readFileSync(join(APP, path), "utf8")).toMatch(/USER_RECIPES_ON\s*[&?]/);
   }
 });

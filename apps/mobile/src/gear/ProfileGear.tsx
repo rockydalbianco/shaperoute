@@ -6,7 +6,6 @@ import { sessionEnded } from "../account/messages";
 import { fetchProfileGear } from "../api/profileGear";
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, space } from "../theme/tokens";
-import { GEAR_ON } from "./gearOn";
 import { GearRow } from "./GearRow";
 import { GearSheet } from "./GearSheet";
 
@@ -17,18 +16,17 @@ type Props = {
   /** Whose profile, for «Report» and «Block»; null: one's own. */
   owner: { public_id: string; username: string } | null;
   onSessionEnded: (token: string) => void;
-  /** For the tests: the fake fetch, and GEAR_ON. */
+  /** For the tests: the fake fetch. */
   fetchFn?: typeof fetch;
   apiKey?: string | null;
-  on?: boolean;
 };
 
 /**
  * «Gear» on a profile (TASK-486 part D, ADR-0393, the user's choice 4): the
  * items in use, then «Retired», as whoever sees the profile sees them: the
  * items «Hide from profile» are not there, not even on one's own. A touch
- * opens the item. Nothing at all without items, from an API of before
- * (404), or with GEAR_ON off.
+ * opens the item. Nothing at all without items, or from an API of before
+ * (404).
  */
 export function ProfileGear({
   apiUrl,
@@ -38,7 +36,6 @@ export function ProfileGear({
   onSessionEnded,
   fetchFn,
   apiKey,
-  on = GEAR_ON,
 }: Props) {
   const asked = `${token} ${publicId}`;
   // The gear of one profile, asked with one token.
@@ -46,9 +43,6 @@ export function ProfileGear({
   const [opened, setOpened] = useState<Gear | null>(null);
 
   useEffect(() => {
-    if (!on) {
-      return;
-    }
     let live = true;
     void fetchProfileGear(apiUrl, token, publicId, { fetchFn, key: apiKey }).then(
       (outcome) => {
@@ -65,9 +59,9 @@ export function ProfileGear({
     return () => {
       live = false;
     };
-  }, [apiKey, apiUrl, asked, fetchFn, on, onSessionEnded, publicId, token]);
+  }, [apiKey, apiUrl, asked, fetchFn, onSessionEnded, publicId, token]);
 
-  const gear = on && answer?.asked === asked ? answer.gear : [];
+  const gear = answer?.asked === asked ? answer.gear : [];
   if (gear.length === 0) {
     return null;
   }

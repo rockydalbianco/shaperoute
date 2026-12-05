@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { accountProblem, sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
 import { blockMember, report } from "../api/moderation";
+import { removeMyTag } from "../api/myTag";
 import { t, tLater } from "../i18n";
 import {
   color,
@@ -38,8 +39,21 @@ export const REASON_TEXTS: Record<ReportReason, string> = {
 
 /** In English: shown with `t()` (TASK-210). */
 export const REPORTED = tLater("Thanks for telling us. We will look at it.");
+/** «Remove my tag» (TASK-567 F, the user's yes of 2026-12-05). */
+export const REMOVE_MY_TAG = tLater("Remove my tag");
+export const TAG_REMOVED = tLater("Your tag was removed.");
+
+/** The post's id when `me` is among its tags, for `myTagIn` (TASK-567 F). */
+export function taggedIn(
+  drawing: { id: string; tags?: { public_id: string }[] },
+  me: string | undefined,
+): string | undefined {
+  return me !== undefined && (drawing.tags ?? []).some((tag) => tag.public_id === me)
+    ? drawing.id
+    : undefined;
+}
 export const BLOCK_EXPLAINED = tLater(
-  "You will not see each other's drawings, comments, messages or profile, any follow between you ends and your conversation is deleted. They are not told.",
+  "You will not see each other's drawings, comments, messages or profile, any follow between you ends, the tags between you are removed and your conversation is deleted. They are not told.",
 );
 
 type Failed = Exclude<AccountOutcome<unknown>, { kind: "ok" }>;
@@ -63,6 +77,11 @@ type Props = {
   person: { public_id: string; username: string };
   /** The member is blocked: the page shows it no more. */
   onBlocked?: () => void;
+  /**
+   * The id of the post the account is tagged in (TASK-567 F): «Remove my
+   * tag» comes first, until the tag is gone.
+   */
+  myTagIn?: string;
   onSessionEnded: (token: string) => void;
   /** The fake fetch of the tests. */
   fetchFn?: typeof fetch;
@@ -83,7 +102,9 @@ export function moderationProblem(failed: Failed): string {
  * ADR-0228): a small sheet with «Report» and «Block». «Report» asks why,
  * from a short list; once sent, the sheet closes and the island says thanks
  * (TASK-388). The report is kept for whoever runs the app. «Block» asks first, saying what it does; once blocked, the
- * member's cards leave «Feed» at once and `onBlocked` is called.
+ * member's cards leave «Feed» at once and `onBlocked` is called. On a post
+ * the account is tagged in, «Remove my tag» comes first (TASK-567 F): one
+ * tap, no question, and the island says it is done; the author is not told.
  */
 export function ReportMenu({
   apiUrl,
@@ -91,11 +112,14 @@ export function ReportMenu({
   target,
   person,
   onBlocked,
+  myTagIn,
   onSessionEnded,
   fetchFn,
   apiKey,
 }: Props) {
   const [step, setStep] = useState<Step>({ kind: "closed" });
+  // The tag removed from here: the row is not offered again.
+  const [untagged, setUntagged] = useState(false);
   const close = () => setStep({ kind: "closed" });
   const options = { fetchFn, key: apiKey };
 
@@ -118,6 +142,17 @@ export function ReportMenu({
           close();
           sayInIsland(t(REPORTED));
         }),
+    );
+  }
+
+  function untag(drawingId: string) {
+    setStep({ kind: "sending" });
+    void removeMyTag(apiUrl, token, drawingId, options).then((outcome) =>
+      sent(outcome, () => {
+        close();
+        setUntagged(true);
+        sayInIsland(t(TAG_REMOVED));
+      }),
     );
   }
 
@@ -156,6 +191,9 @@ export function ReportMenu({
         <Sheet>
           {step.kind === "menu" && (
             <>
+              {myTagIn !== undefined && !untagged && (
+                <Choice label={t(REMOVE_MY_TAG)} onPress={() => untag(myTagIn)} />
+              )}
               <Choice
                 label={t("Report")}
                 onPress={() => setStep({ kind: "reasons" })}

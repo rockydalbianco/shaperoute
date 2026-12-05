@@ -50,9 +50,12 @@ FIXTURES = (
 )
 MIGRATION = "0110_indoor_matches.sql"
 INDOOR_KEY = "4d3c2b1a0f9e8d7c"
-THIS_APP = json.loads((FIXTURES / "reads.json").read_text(encoding="utf-8"))["this_app"]
-# The app of part B6b, which reads a match indoors.
-INDOOR_APP = f"{THIS_APP},{INDOOR}"
+# The app of part B6b, which reads a match indoors (fixtures/reads.json).
+INDOOR_APP = json.loads((FIXTURES / "reads.json").read_text(encoding="utf-8"))[
+    "this_app"
+]
+# The app of before part B6b: the same, without `indoor`.
+THIS_APP = ",".join(kind for kind in INDOOR_APP.split(",") if kind != INDOOR)
 Headers = dict[str, str]
 
 

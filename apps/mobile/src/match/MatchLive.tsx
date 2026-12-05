@@ -12,6 +12,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { startIndoorMatch } from "./useIndoorMatch";
 import { rememberNames } from "./matchNames";
 import { MatchStart } from "./MatchStart";
 import {
@@ -124,13 +125,36 @@ export function MatchLive({ sport, track, now = Date.now }: Props) {
     return (
       <MatchStart
         sport={sport}
-        onDone={(setup) => {
+        onDone={(setup, indoors) => {
           rememberNames(setup.team, setup.opponent);
+          if (indoors) {
+            // Indoors (part B6b): the match goes on without the GPS, over
+            // the app (IndoorMatchHost); the recording just started is let
+            // go (App.tsx, useIndoorHandover) and so is this file's match.
+            saveMatch(null);
+            startIndoorMatch(sport, setup, match.startedMs, now());
+            return;
+          }
           update((before) => withSetup(before, setup));
         }}
       />
     );
   }
+  return <MatchBoard match={match} update={update} now={now} />;
+}
+
+/** The halves, the whistle and the four taps of a match set (part B3),
+ * with or without its recording: a match indoors has the same (part B6b,
+ * IndoorMatchScreen). */
+export function MatchBoard({
+  match,
+  update,
+  now = Date.now,
+}: {
+  match: MatchUnderWay;
+  update: (change: (match: MatchUnderWay) => MatchUnderWay) => void;
+  now?: () => number;
+}) {
   const phase = phaseOf(match);
   const action = WHISTLE[phase];
   const status =

@@ -4852,6 +4852,11 @@ export const ES: Table = {
   "Tap two opposite corners of the pitch": "Toca dos esquinas opuestas del campo",
   // TASK-552 part B5e: the «Match» page of an activity (English in Annex A); approved by the user on 2026-12-05
   Match: "Partido",
+  // TASK-552 part B6b: a match indoors (English in Annex A)
+  Indoors: "Bajo techo",
+  "Indoors the GPS cannot reach you: distance is estimated from your steps and there is no pitch map.":
+    "Bajo techo el GPS no llega: la distancia se estima con tus pasos y no hay mapa del campo.",
+  "{distance} (estimate)": "{distance} (estimada)",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

@@ -576,8 +576,9 @@ striscia 43,5–43,6 N e il bordo est): lì `WindStore.best()` passa a ECMWF. **
 (deploy e un giro a mano di `winds.job icon-d2`) dal Coordinatore col sì
 dell'utente; il pezzo dello step è nelle note della sessione.
 
-D1a è in `main` (`fc828852`); va sul server con lo step 43 del
-Coordinatore, col sì dell'utente.
+D1a è in `main` (`fc828852`) e sul server dallo step 43 (2026-12-05
+11:41Z, server `20384c34`): il giro a mano di ICON-D2 in 15 s,
+`icon-d2-alps.npz` 10,8 MB, `GET /winds` sul Grappa di nuovo `icon-d2`.
 
 **D1b — il vento a 10 m e le raffiche, PR #2083**
 (`feat/TASK-533-d1b-surface-wind`): `SurfaceGrid` in `grid.py` (u, v e
@@ -590,12 +591,22 @@ ECMWF dagli stessi file del vento in quota (`ecmwf(…, surface=True)`);
 `api.py` `GET /winds/surface`. All'ora 0 nessuna raffica. Test senza rete
 (`test_winds_surface.py` nuovo, una riga in `test_winds.py`). Prova vera dal
 Mac: Torbole ~3 kn raffiche ~5, Cagliari 4–5 kn da NNO (ECMWF), Florida
-13–15 kn da E raffiche ~19. **Resta**: lo step sul server (solo deploy e un
-giro a mano), ICON-EU se l'utente lo vuole (una parte a sé).
+13–15 kn da E raffiche ~19. In `main` il 2026-12-05 (`2594263d`).
+**Resta**: lo step 44 sul server (deploy e un giro a mano), ICON-EU solo se
+l'utente lo vuole (D1c, domanda aperta).
 
-**Poi**: D0 (privacy, una PR sola con E0: turno «privacy: libera» dato il
-2026-12-05, testi all'utente insieme a quelli degli spot), D2 (la scheda
-«Wind»).
+**D0 + E0 — privacy, PR #2089** (una sola per il vento e gli spot, al turno
+«privacy: libera» del Coordinatore dopo #2051): nel paragrafo «La tua
+posizione» la posizione arrotondata a ~1 km va anche per «il vento
+sull'acqua», e «Il vento lo scarica il nostro server da DWD ed ECMWF per
+zone intere» (prima «il vento in quota»); un paragrafo nuovo dopo quello dei
+decolli sulla mappa degli spot (luoghi di OpenStreetMap, il conto delle
+proprie uscite vicino a uno spot visto solo da chi apre e non conservato).
+Testi approvati dall'utente il 2026-12-05 («Sì, approvo»), cinque lingue;
+il sito rifatto con `site/tools/make_privacy.mjs`, online con lo step del
+Coordinatore all'accensione. In `main` il 2026-12-05 (`b9c1e9e9`).
+
+**Poi**: D2 (la scheda «Wind»), dopo lo step 44.
 
 ## File toccati
 

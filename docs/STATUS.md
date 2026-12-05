@@ -90,9 +90,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   Coordinatore, testi approvati dall'utente); D aspetta. File: lista di C
   nel task file · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
-  ADR-0428; 0, A, B1–B3, B2b, C in `main` (OTA 35 fino a C). D: D1a in
-  `main` (ICON-D2 dal nuovo albero DWD), step 43; D1b #2083 (`GET
-  /winds/surface`); poi D0+E0 privacy, D2 la scheda «Wind»; poi E.
+  ADR-0428; 0, A, B1–B3, B2b, C in `main` (OTA 35 fino a C). D: D1a sul
+  server (step 43); D1b `GET /winds/surface` e D0+E0 privacy (#2089) in
+  `main`, D1b allo step 44; poi D2 la scheda «Wind»; poi E.
   File: lista nel task file · `tasks/TASK-533.md`
 - **TASK-549 — Lo sci: mappa della stagione, giornate con numeri e foto,
   scheda della stazione, voto e après-ski** · ADR-0433; richiesta

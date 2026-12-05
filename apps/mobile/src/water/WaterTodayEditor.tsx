@@ -184,7 +184,7 @@ function Arrow({
 }) {
   return (
     <Tap
-      style={[styles.arrow, disabled && styles.arrowOff]}
+      style={styles.arrow}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
@@ -192,7 +192,8 @@ function Arrow({
       accessibilityState={{ disabled }}
       testID={testID}
     >
-      <Text style={styles.arrowText}>{sign}</Text>
+      {/* On the sign: the press's own opacity is laid over the control's. */}
+      <Text style={[styles.arrowText, disabled && styles.arrowOff]}>{sign}</Text>
     </Tap>
   );
 }

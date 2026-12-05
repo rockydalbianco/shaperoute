@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { memo, type ReactNode, useEffect, useMemo, useState } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 
 import { color } from "../theme/tokens";
@@ -59,6 +59,8 @@ type Props = {
   breathing?: boolean;
   /** One breath's time, or one go of a movement, there and back. */
   breathMs?: number;
+  /** Already in its pose, without coming in standing (TASK-535 part A). */
+  still?: boolean;
   testID?: string;
 };
 
@@ -148,15 +150,22 @@ function Limb({
   children?: ReactNode;
 }) {
   const { t, b, poses, breath, height, line } = frame;
-  const { inputRange, outputRange } = keyframes(frontTurns(segment, poses));
-  const rotate = t.interpolate({
-    inputRange,
-    outputRange: outputRange.map((angle) => `${angle}deg`),
-  });
-  const deeper = b.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0deg", `${breathTurn(segment, breath)}deg`],
-  });
+  // Made again only with new poses or breath (TASK-535 A).
+  const rotate = useMemo(() => {
+    const { inputRange, outputRange } = keyframes(frontTurns(segment, poses));
+    return t.interpolate({
+      inputRange,
+      outputRange: outputRange.map((angle) => `${angle}deg`),
+    });
+  }, [t, segment, poses]);
+  const deeper = useMemo(
+    () =>
+      b.interpolate({
+        inputRange: [0, 1],
+        outputRange: ["0deg", `${breathTurn(segment, breath)}deg`],
+      }),
+    [b, segment, breath],
+  );
   const length = FRONT_LENGTH[segment] * height;
   const head = length * HEAD_SHARE;
   return (
@@ -228,13 +237,14 @@ function Bar({ half, top, line }: { half: number; top: number; line: number }) {
   );
 }
 
-export function FigureFront({
+function FigureFrontView({
   pose,
   height,
   mirrored = false,
   breath,
   breathing = false,
   breathMs = BREATH_MS,
+  still = false,
   testID,
 }: Props) {
   const reduced = useReduceMotion();
@@ -247,9 +257,10 @@ export function FigureFront({
   const [t] = useState(() => new Animated.Value(0));
   const [b] = useState(() => new Animated.Value(0));
   const [shown] = useState(() => new Animated.Value(1));
-  // The figure comes in standing and goes into its first pose.
+  // The figure comes in standing and goes into its first pose; a `still`
+  // one is in it already.
   const [poses, setPoses] = useState<readonly FrontPose[]>(() =>
-    frontPath(FRONT_STAND, target),
+    frontPath(still ? target : FRONT_STAND, target),
   );
   const at = poses[poses.length - 1];
   if (target !== at) {
@@ -321,22 +332,31 @@ export function FigureFront({
   }, [breathing, breathMs, reduced, b]);
 
   const line = LINE_SHARE * height;
-  const frame: Frame = { t, b, poses, breath: swing, height, line };
+  const frame: Frame = useMemo(
+    () => ({ t, b, poses, breath: swing, height, line }),
+    [t, b, poses, swing, height, line],
+  );
 
-  // The hip rises and falls with the pose: a sitting figure is lower.
-  const ground = keyframes(poses.map((p) => -frontGrounding(p) * height));
-  const sink = (frontGrounding(at) - frontGrounding(deepenFront(at, swing))) * height;
-  const lift = Animated.add(
-    t.interpolate(ground),
-    b.interpolate({ inputRange: [0, 1], outputRange: [0, sink] }),
-  );
-  // A pose that reaches far to a side slides back, to stay on the screen;
-  // one planted on its feet takes the hip across over them as it moves.
-  const sway = frontSway(at, deepenFront(at, swing)) * height;
-  const slide = Animated.add(
-    t.interpolate(keyframes(poses.map((p) => frontDrift(p) * height))),
-    b.interpolate({ inputRange: [0, 1], outputRange: [0, sway] }),
-  );
+  const { lift, slide } = useMemo(() => {
+    const last = poses[poses.length - 1];
+    // The hip rises and falls with the pose: a sitting figure is lower.
+    const ground = keyframes(poses.map((p) => -frontGrounding(p) * height));
+    const sink =
+      (frontGrounding(last) - frontGrounding(deepenFront(last, swing))) * height;
+    // A pose that reaches far to a side slides back, to stay on the screen;
+    // one planted on its feet takes the hip across over them as it moves.
+    const sway = frontSway(last, deepenFront(last, swing)) * height;
+    return {
+      lift: Animated.add(
+        t.interpolate(ground),
+        b.interpolate({ inputRange: [0, 1], outputRange: [0, sink] }),
+      ),
+      slide: Animated.add(
+        t.interpolate(keyframes(poses.map((p) => frontDrift(p) * height))),
+        b.interpolate({ inputRange: [0, 1], outputRange: [0, sway] }),
+      ),
+    };
+  }, [t, b, poses, swing, height]);
   const torso = FRONT_LENGTH.torso * height;
   const shoulders = torso * FRONT_SHOULDER_SHARE;
   const arm = (segment: "upperArmLeft" | "upperArmRight") => ({
@@ -404,6 +424,10 @@ export function FigureFront({
     </View>
   );
 }
+
+/** The figure from the front, drawn again only when what it is told
+ * changes (TASK-535 part A). */
+export const FigureFront = memo(FigureFrontView);
 
 const styles = StyleSheet.create({
   stage: {

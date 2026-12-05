@@ -152,7 +152,22 @@ export function overGoalM(
     : altM - need - goal.waypoint.altM;
 }
 
-function Box({
+/**
+ * What VoiceOver reads for a box: name, number, unit and the line under it
+ * in one go, «Altitude, 1,250 m, 30 m above take-off», instead of three or
+ * four loose pieces (TASK-539 part A, O20).
+ */
+export function boxLabel(
+  name: string,
+  value: string,
+  unit?: string,
+  under?: string,
+): string {
+  const number = unit === undefined ? value : `${value} ${unit}`;
+  return [name, number, under].filter((part) => part !== undefined).join(", ");
+}
+
+export function Box({
   name,
   value,
   unit,
@@ -196,6 +211,8 @@ function Box({
         { backgroundColor: background ?? palette.surface, borderColor: palette.border },
       ]}
       testID={testID}
+      accessible
+      accessibilityLabel={boxLabel(name, value, unit, under)}
     >
       <Text
         style={[styles.name, { color: ink ?? palette.textMuted }]}

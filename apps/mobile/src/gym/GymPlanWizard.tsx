@@ -18,7 +18,7 @@ import {
   View,
 } from "react-native";
 
-import { decimal, t, tLater } from "../i18n";
+import { t, tLater } from "../i18n";
 import { appLanguage } from "../i18n/language";
 import { SportIcon } from "../sportSigns/SportIcon";
 import {
@@ -162,12 +162,12 @@ const MODES: readonly { mode: GymPlanMode; title: string; line: string }[] = [
   {
     mode: "load",
     title: tLater("More load each week"),
-    line: tLater("+{kg} kg, the last week lighter to recover"),
+    line: tLater("{weight}, the last week lighter to recover"),
   },
   {
     mode: "reps",
     title: tLater("More reps each week"),
-    line: tLater("10, 11, 12, then more kg and back to 10"),
+    line: tLater("10, 11, 12, then more weight and back to 10"),
   },
   {
     mode: "alternate",
@@ -206,11 +206,6 @@ function exampleItems(program: GymProgram) {
     reps: items.find((item) => item.reps !== undefined && item.load_kg === undefined),
     held: items.find((item) => item.kind === "timed" && item.duration_s !== undefined),
   };
-}
-
-/** «2,5», «5»: kg without a needless «,0». */
-export function kgText(kg: number): string {
-  return Number.isInteger(kg) ? String(kg) : decimal(kg);
 }
 
 /** «Get back in shape»: the beginner's pace and long run at first. */
@@ -1480,7 +1475,7 @@ export function GymPlanWizard({
                       EQUIPMENT_OPTIONS.find((one) => one.equipment === equipment)
                         ?.title ?? "",
                     )
-                : t("Write the kg at the first workout")}
+                : t("Write the weight at the first workout")}
             </Text>
           </View>
         )}
@@ -1576,7 +1571,7 @@ export function GymPlanWizard({
                 <Text style={styles.optionTitle}>{t(one.title)}</Text>
                 <Text style={styles.optionLine}>
                   {t(one.line, {
-                    kg: kgText(current.step_kg || 2.5),
+                    weight: planWeightStep(current.step_kg || 2.5),
                     n: String(length),
                   })}
                 </Text>
@@ -1693,7 +1688,9 @@ export function GymPlanWizard({
     }
     const modeLine =
       current.mode === "load"
-        ? t("+{kg} kg a week · the last one lighter", { kg: kgText(current.step_kg) })
+        ? t("{weight} a week · the last one lighter", {
+            weight: planWeightStep(current.step_kg),
+          })
         : current.mode === "reps"
           ? t("A rep more each week")
           : current.mode === "alternate"

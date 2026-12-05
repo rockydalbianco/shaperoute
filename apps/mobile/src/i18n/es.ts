@@ -4370,6 +4370,8 @@ export const ES: Table = {
   "Remove from saved": "Quitar de las guardadas",
   "This recipe is no longer on MuW. This is the copy saved on your phone.":
     "Esta receta ya no está en MuW. Esta es la copia guardada en tu teléfono.",
+  // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
+  "Send it to a friend": "Envíasela a un amigo",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Añadir desde una foto",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":

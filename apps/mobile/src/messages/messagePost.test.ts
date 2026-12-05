@@ -1,4 +1,5 @@
 import planExample from "@shaperoute/shared-types/fixtures/message-post-plan.json";
+import recipeExample from "@shaperoute/shared-types/fixtures/message-post-recipe.json";
 import postExample from "@shaperoute/shared-types/fixtures/message-post.json";
 import type { MessagePostCard } from "@shaperoute/shared-types";
 
@@ -6,6 +7,7 @@ import {
   followersNote,
   postAttachment,
   postByline,
+  postCover,
   postKind,
   postOfDrawing,
   postOfFeed,
@@ -78,4 +80,30 @@ test("a plan without a title of its owner is called by its name, with no length"
   expect(postTitle(PLAN)).toBe("My push day");
   expect(postTitle({ ...PLAN, title: null })).toBe("Push, pull, legs");
   expect(postByline(PLAN)).toBe("by cleo_draws");
+});
+
+// A recipe a member published, sent in a message (TASK-564 part D).
+const RECIPE = recipeExample as MessagePostCard;
+
+test("a recipe sent is called by its name and says it is a recipe, and whose", () => {
+  expect(postTitle(RECIPE)).toBe("Lemon risotto");
+  expect(postByline(RECIPE)).toBe("Recipe by cleo_draws");
+  // No kind on top: its line says it.
+  expect(postKind(RECIPE)).toBeNull();
+});
+
+test("the cover of a recipe is its thumbnail, read with the token", () => {
+  expect(postCover(RECIPE, "http://api", "tok", "key")).toEqual({
+    uri: `http://api${RECIPE.cover?.url}&size=thumb`,
+    headers: { "X-API-Key": "key", Authorization: "Bearer tok" },
+  });
+  // Nobody in, or no API: no picture to ask for.
+  expect(postCover(RECIPE, "http://api", null)).toBeNull();
+  expect(postCover(RECIPE, null, "tok")).toBeNull();
+  // A recipe whose card has no cover, and any other post.
+  expect(postCover({ ...RECIPE, cover: null }, "http://api", "tok")).toBeNull();
+  expect(postCover(PLAN, "http://api", "tok")).toBeNull();
+  expect(postCover(CARD, "http://api", "tok")).toBeNull();
+  // An API of before sends neither field.
+  expect(postCover({}, "http://api", "tok")).toBeNull();
 });

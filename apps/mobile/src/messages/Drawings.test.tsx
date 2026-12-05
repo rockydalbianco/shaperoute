@@ -409,7 +409,9 @@ test("a drawing touched opens on the map, and «←» comes back", async () => {
     </SafeAreaProvider>,
   );
   await fireEvent.press(
-    await screen.findByRole("button", { name: /^Drawing: Heart, 5.1 km, \d\d:\d\d$/ }),
+    await screen.findByRole("button", {
+      name: /^Drawing: Heart, 5.1 km, \d{1,2}:\d\d [AP]M$/,
+    }),
   );
   await waitFor(() => expect(show).toHaveBeenCalled());
   const [detail, back] = show.mock.calls[0] as [FavoriteDetail, () => void];

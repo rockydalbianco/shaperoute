@@ -1,3 +1,4 @@
+import type { RunActivity } from "@shaperoute/shared-types";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -214,11 +215,19 @@ export function FreeRunCard({
   );
 }
 
-export function FreeFinishBanner() {
+/** The sport of the run that ended: the one it came with, for a workout of
+ * the watch (TASK-533 part F), else the one of «Settings», which a run of
+ * the phone was recorded with. */
+function useEndedSport(sport: RunActivity | undefined): RunActivity {
+  const settings = runActivityOf(useSport());
+  return sport ?? settings;
+}
+
+export function FreeFinishBanner({ sport }: { sport?: RunActivity } = {}) {
   // A day on the snow is a day, not a run (TASK-375 part C); a day of
   // skiing has its descents yellow and its lifts red and dashed on the map,
   // numbered, and the legend says so (TASK-429 part B, ADR-0357).
-  const activity = runActivityOf(useSport());
+  const activity = useEndedSport(sport);
   // A race on foot and in the air, its map in two colours (TASK-305 part
   // R6c): the run that ended, read once.
   const race = useMemo(
@@ -287,6 +296,9 @@ type FinishProps = {
   /** Leaves the screen, and the run with it. Absent when the way out is
    * not the card's: «Save» and «Discard», under it (TASK-172). */
   onDone?: () => void;
+  /** The sport the run came with, over the one of «Settings»: a workout of
+   * the watch says its own (TASK-533 part F). */
+  sport?: RunActivity;
 };
 
 /** The end of a run without a route or, on the snow, of the day
@@ -294,9 +306,9 @@ type FinishProps = {
  * of a flight (TASK-305 part R2), or of a day on snowshoes (TASK-413 C),
  * or of an outing under sail or on a board (TASK-533 part B), or of a
  * football or five-a-side match (TASK-552 part B3): the sport of
- * «Settings» says which. */
+ * «Settings» says which, or the watch's for its workout (TASK-533 part F). */
 export function FreeFinishCard(props: FinishProps) {
-  const activity = runActivityOf(useSport());
+  const activity = useEndedSport(props.sport);
   return activity === "paragliding" ? (
     <FlightFinishCard {...props} activity={activity} />
   ) : activity === "ski_touring" ? (

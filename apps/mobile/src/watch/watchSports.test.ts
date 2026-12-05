@@ -114,7 +114,11 @@ describe("the watch's sports", () => {
     expect(
       WATCH_SPORTS.filter((sport) => sport.speed !== null).map((s) => s.activity),
     ).toEqual(["sailing", "windsurfing", "kitesurfing", "surfing"]);
-    expect(of("running")).toMatchObject({ speed: null, nauticalMiles: false, waves: false });
+    expect(of("running")).toMatchObject({
+      speed: null,
+      nauticalMiles: false,
+      waves: false,
+    });
   });
 
   it("keep the version a watch built before the water sports reads", () => {

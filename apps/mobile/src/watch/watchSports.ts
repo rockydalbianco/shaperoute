@@ -1,7 +1,12 @@
 import type { RunActivity } from "@shaperoute/shared-types";
 
 import { SPORT_PROFILES, type SportProfile } from "../sports";
-import { countsWaves, inKnots, inNauticalMiles, isWaterSport } from "../water/waterSport";
+import {
+  countsWaves,
+  inKnots,
+  inNauticalMiles,
+  isWaterSport,
+} from "../water/waterSport";
 
 /**
  * The sports of the Apple Watch (TASK-370 part A1, ADR-0314), read from the

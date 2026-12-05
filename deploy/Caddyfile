@@ -1,8 +1,23 @@
 # HTTPS in front of the API (TASK-144, docs/DEPLOY.md, F.8). Caddy asks
 # Let's Encrypt for the certificate of SHAPEROUTE_DOMAIN (deploy/.env) and
 # renews it alone; the domain's DNS must point to this server first.
+#
+# The size of a request's body (TASK-565, ADR-0443): a video of a message
+# is at most 40 MB (messages.VIDEO_MAX_BYTES), everything else at most a
+# picture in base64 inside JSON (schemas.MAX_IMAGE_BASE64, about 13.4 MB).
+# The two matchers exclude each other: two limits on one request would
+# both hold, and the smaller one would cut the videos. The server's own
+# /etc/caddy/Caddyfile carries the same lines in its API block.
 
 {$SHAPEROUTE_DOMAIN} {
+	@media path /me/message-media*
+	@other not path /me/message-media*
+	request_body @media {
+		max_size 45MB
+	}
+	request_body @other {
+		max_size 16MB
+	}
 	encode gzip
 	reverse_proxy api:8000
 }

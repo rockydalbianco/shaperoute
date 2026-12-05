@@ -1,0 +1,25 @@
+{
+  "id": "7a1e4c92-3b6d-4f05-a8c7-2e9d5b0f6a31",
+  "author": {
+    "public_id": "c2a9f4d1-5e7b-4a63-b0d8-1f3e6a9c7b24",
+    "username": "cleo_draws",
+    "photo": null,
+    "photo_url": null
+  },
+  "title": null,
+  "shape": null,
+  "word": null,
+  "style": null,
+  "route_title": null,
+  "distance_m": 0,
+  "activity": "recipe",
+  "rotation_deg": null,
+  "preview": [],
+  "source": "recipe",
+  "name": "Lemon risotto",
+  "cover": {
+    "url": "/drawings/7a1e4c92-3b6d-4f05-a8c7-2e9d5b0f6a31/photos/1?v=1796465400000000",
+    "width": 1080,
+    "height": 810
+  }
+}

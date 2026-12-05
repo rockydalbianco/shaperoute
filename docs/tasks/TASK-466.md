@@ -439,8 +439,7 @@ parte, numero di migrazione da lui):
   approvate dall'utente il 2026-12-05 («Sì, approvo»). Esce con l'OTA 35
   insieme a EB2; la copia del sito la fa il Coordinatore, col sì
   dell'utente.
-- **EC, app**: PR #2019 (`feat/TASK-466-ec-routine-profile`,
-  2026-12-05). La routine pubblicata ha la sua cella nella griglia del
+- **EC, app**: in `main` (#2019, merge `2b4b8af7`, 2026-12-05). La routine pubblicata ha la sua cella nella griglia del
   profilo (`social/RoutineGridTile.tsx`, come `PlanGridTile`): «Stretching
   routine», il nome, le figure ferme dei primi tre esercizi; toccata si apre
   per id sulla mappa con `DrawingCard`, che da EB2 ha il riquadro, «Do this
@@ -460,7 +459,7 @@ parte, numero di migrazione da lui):
   anche su un post piano o routine, ma il server risponde 404
   (`messages.py`, `_sendable_post` unisce `runs`): uguale per i piani da
   TASK-485, segnalato al Coordinatore come task a parte.
-- **Resta**: il merge di #2019 e l'OTA, col sì dell'utente; le prove sul
+- **Resta**: l'OTA di EC, col sì dell'utente; le prove sul
   telefono (post routine dal Feed e dal profilo); la riga «Stretching ·
   N min» nel riepilogo dopo 511 B.
 
@@ -537,7 +536,8 @@ La prima sessione si è archiviata qui; chi riprende parte da questo file.
   `src/gym`. Prima va visto dove finisce TASK-475 (lo stretching come
   sport, ADR-0386): ogni file di `src/stretch/**` che chiede va
   concordato con questo task.
-- **E**: EA, EB1, EB2 e la privacy in `main` (OTA 35); EC = #2019: vedi
+- **E**: EA, EB1, EB2 e la privacy in `main` (OTA 35); EC in `main`
+  (#2019), aspetta l'OTA: vedi
   «Stato di E» nella parte E.
 - La lettura della prossima sveglia su Android (nativa, in una build)
   non ha ancora una parte sua.

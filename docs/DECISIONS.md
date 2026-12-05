@@ -3770,7 +3770,7 @@ telefono.
 
 ## ADR-0378, aggiunta C ed E (TASK-466) — Lo stretching in palestra e le routine pubblicate
 
-**Stato**: Attiva (C: C1 #1670, C2 #1697, 2026-11-27; E: EA #1930 e EB1 #1946, 2026-12-04, EB2 #1982) · 2026-11-26 · TASK-466 parti C ed E, parte 0.
+**Stato**: Attiva (C: C1 #1670, C2 #1697, 2026-11-27; E: EA #1930 e EB1 #1946, 2026-12-04, EB2 #1982, EC #2019, 2026-12-05) · 2026-11-26 · TASK-466 parti C ed E, parte 0.
 **Scelte dell'utente** del 2026-11-26 (task file, «Parte 0 di C» e «Parte
 0 di E»); il modo **deciso dall'agente su delega**, file e forma dal
 Coordinatore.

@@ -213,8 +213,12 @@ suite intera in locale; pytest sempre con il limite duro).
   `timeout_keep_alive` di uvicorn oltre i 2 minuti di Caddy, test nuovo
   `tests/test_keep_alive.py` e `**_` nei cinque test che sostituiscono
   `uvicorn.run`. Commit locale sul ramo `fix/TASK-555-d3-keep-alive`
-  (95 test verdi); push col sì del Coordinatore sulla lista, a coda scesa;
-  poi il passo 41 col sì dell'utente.
+  (95 test verdi). Lista approvata dal Coordinatore il 2026-12-05: una PR
+  sola, da `main` dopo #1985 e #1987, push a coda scesa; entra nel passo 41
+  col sì dell'utente, poi il Coordinatore rilegge i 502 dal journal a
+  distanza di giorni. Nessuna ADR: basta questa nota. **Vincolo**: vale
+  finché il Caddyfile non mette un `transport`; chi aggiunge un `keepalive`
+  lo tiene sotto i 130 s di `KEEP_ALIVE_S`.
 - `uvicorn[standard]` (httptools, uvloop) **non** fa parte del task: è una
   dipendenza nuova, va chiesta a parte.
 - Se D0 mostra meno della soglia, D si chiude con la misura scritta qui.

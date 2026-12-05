@@ -160,8 +160,9 @@ oggi. F resta l'ultima parte, dopo A, C1, C2, B+D, E.
   nota), `apps/mobile/src/i18n/{it,de,es,fr}.ts`, i test accanto
   (`keptPlaces.test.ts`, `OfflineMapsSetting.test.tsx`). Poi OTA.
 
-**Testo di F2, da far approvare all'utente** (stesso tono di «Accedi per
-condividere dal vivo» e «Riprovo più tardi», già nell'app):
+**Testo di F2 — approvato dall'utente il 2026-12-05** («Sì, approvo»),
+nello stesso tono di «Accedi per condividere dal vivo» e «Riprovo più
+tardi», già nell'app:
 
 | | Riga del posto senza account | Nota sotto la lista, senza account |
 |---|---|---|
@@ -247,7 +248,7 @@ veri più grandi sono
 | C2 | 1-5 | `drawing_photos.py`, `gear.py`, `services/api/tests/test_photo_limits.py` | dopo C1 in `main` (`gear.py` libero: 486 Done) |
 | D | 1-6 | `services/api/shaperoute_api/schemas.py` (`GpxRequestBody`), nuovo `services/api/tests/test_gpx_limits.py`, `apps/mobile/assets/engine/engine.zip` | una sola PR con A e B, un solo zip per ultimo, dopo #2026 |
 | E | 1-6 | `deploy/Caddyfile` + passo sul server | #2035; Caddyfile vivo proposto in `out/TASK-565/Caddyfile-vivo-proposto`; il passo lo prepara il Coordinatore |
-| F2 | 1-4 | `apps/mobile/src/engine/keptPlaces.ts`, `zones.ts`, `OfflineMapsSetting.tsx`, `apps/mobile/src/i18n/{it,de,es,fr}.ts`, `keptPlaces.test.ts`, `OfflineMapsSetting.test.tsx` | prima di F1; dopo il sì dell'utente al testo; poi OTA |
+| F2 | 1-4 | `apps/mobile/src/engine/keptPlaces.ts`, `zones.ts`, `OfflineMapsSetting.tsx`, `apps/mobile/src/i18n/{it,de,es,fr}.ts`, `keptPlaces.test.ts`, `OfflineMapsSetting.test.tsx` | prima di F1 (testo approvato il 12-05); poi OTA |
 | F1 | 1-4 | `services/api/shaperoute_api/phone_zone_api.py`, `phone_zone_places.py`, nuovo `services/api/shaperoute_api/optional_user.py`, nuovo `services/api/tests/test_phone_zone_account.py` | qualche giorno dopo l'OTA di F2, col passo sul server |
 
 Nessuna parte tocca `app.py`, `messages.py`, `matches.py`, `pitches.py`,

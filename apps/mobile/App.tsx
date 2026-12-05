@@ -223,10 +223,13 @@ import { drawnOf, followedOf } from "./src/social/drawingRoute";
 import { useDrawingsDoor } from "./src/social/drawingsDoor";
 import { t } from "./src/i18n";
 import { color, statusBarStyle } from "./src/theme/tokens";
+import { FlightTabIcon } from "./src/sportmode/FlightTabIcon";
+import { FlightToday } from "./src/sportmode/FlightToday";
 import { OutingsPage } from "./src/sportmode/OutingsPage";
 import { OutingsToday } from "./src/sportmode/OutingsToday";
 import { outingActivityOf } from "./src/sportmode/sportMode";
 import { SportTabIcon } from "./src/sportmode/SportTabIcon";
+import { TakeoffsTabPage } from "./src/sportmode/TakeoffsTabPage";
 import { TrainingTabIcon } from "./src/trainingmode/TrainingTabIcon";
 import { TrainingTodayPage } from "./src/trainingmode/TrainingTodayPage";
 import { TrainingWorkoutsPage } from "./src/trainingmode/TrainingWorkoutsPage";
@@ -282,6 +285,8 @@ type Screen =
   | "trainingFood"
   // The page of the «Outings» mode (TASK-526, ADR-0421).
   | "outings"
+  // The page of the paragliding mode (TASK-526 part C): «Takeoffs».
+  | "takeoffs"
   // The page of the Yoga mode (TASK-531 part B3, ADR-0426): «Practice».
   | "yogaPractice";
 
@@ -2480,6 +2485,37 @@ function MuW() {
                         ),
                         lazy: true,
                         render: () => <OutingsPage activity={outingsActivity} />,
+                      },
+                    },
+              // The paragliding mode's own pages (TASK-526 part C, ADR-0421):
+              // only while FLIGHT_MODE_ON puts the sport in it.
+              flight:
+                mode !== "flight"
+                  ? undefined
+                  : {
+                      choose: {
+                        title: t("Today"),
+                        label: t("Today"),
+                        face: (selected) => (
+                          <FlightTabIcon name="today" selected={selected} />
+                        ),
+                        render: () => (
+                          <FlightToday
+                            onRecord={() => {
+                              Keyboard.dismiss();
+                              setScreen("run");
+                            }}
+                          />
+                        ),
+                      },
+                      takeoffs: {
+                        title: t("Takeoffs"),
+                        label: t("Takeoffs"),
+                        face: (selected) => (
+                          <FlightTabIcon name="takeoffs" selected={selected} />
+                        ),
+                        lazy: true,
+                        render: () => <TakeoffsTabPage />,
                       },
                     },
               // The Yoga mode's own pages (TASK-531 part B3, ADR-0426): only

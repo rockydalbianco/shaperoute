@@ -2,7 +2,7 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-05: lista approvata dal
 Coordinatore (D1 sì, D2 sì, D3 sì), testi 1–4 approvati dall'utente; parte A
-nella PR #2021; scelte S1 (a) e S2 (a) fatte dall'utente
+nella PR #2021; scelte S1 (c) e S2 (a) fatte dall'utente
 **Fase**: 5 · **Filone**: piccola corsia, solo app (OTA)
 **Branch**: parte 0 `docs/TASK-541-part-0` (senza PR, la raccoglie fork 4);
 poi una PR per parte (A, B)
@@ -109,7 +109,8 @@ weight».
 
 ## Scelte per l'utente
 
-**Fatte** il 2026-12-05: l'utente ha risposto «S1 (a) e S2 (a), vai pure».
+**Fatte** il 2026-12-05: S1 **(c)**, solo alla fine («(c) Solo alla
+fine», dopo un primo «S1 (a)» corretto); S2 **(a)**, nessuna pressione lunga.
 
 - **S1 — Ogni quanto si annuncia il recupero.** (a) **proposta**: a 30 s e
   a 10 s dalla fine, e alla fine «Recupero finito: prossima serie»; (b)
@@ -182,7 +183,7 @@ stili: sono di TASK-561. Nessun test delle immagini, nessun server.
 - [ ] Nessun `accessibilityRole="radio"` con `selected` nei file toccati
       (con D1: in tutto `src/`, controllato da un test).
 - [ ] «−15 s»/«+15 s» hanno l'etichetta dei testi 1 e 2; il recupero
-      annuncia come la scelta S1 (test con `announceForAccessibility` finto).
+      annuncia solo la fine, scelta S1 (c) (test con `announceForAccessibility` finto).
 - [ ] L'ora dell'uscita è `adjustable` con etichetta, valore e
       `increment`/`decrement` di 15 min (test).
 - [ ] Risultati del cibo, righe dei pesi e giorni del piano hanno
@@ -208,3 +209,6 @@ stili: sono di TASK-561. Nessun test delle immagini, nessun server.
 - 2026-12-05: S1 (a) e S2 (a) scelte dall'utente in questa sessione; il
   codice della A le seguiva già. #2021 aggiornata con `main` (`eb7d8184`),
   «pronta» a fork 4. Poi la parte B, dopo la A in `main`.
+- 2026-12-05: S1 corretta dall'utente in **(c)** «Solo alla fine» (Pompo
+  aveva riferito lo stesso): `RestPanel` dice solo «Rest over — next set»
+  quando il recupero finisce, nessun conto alla rovescia. #2021 a `c3975f09`.

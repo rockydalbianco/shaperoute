@@ -468,12 +468,60 @@ D e H insieme:
 - [x] Testi dell'allegato A; tedesco, spagnolo e francese col sì
       dell'utente. Test deterministici di stagione, totali, pagine e guscio.
 
-**Esito della B4b** (2026-12-05): PR #2002, armata dal Coordinatore a
-9e2f07bb. Usa solo testi dell'allegato A già approvati: l'elenco delle
+**Esito della B4b** (2026-12-05): PR #2002, unita cbd41ec8; nell'OTA 35
+(spenta). Usa solo testi dell'allegato A già approvati: l'elenco delle
 partite non ha un titolo suo e una stagione vuota mostra i totali a zero.
 Tedesco, spagnolo e francese delle 5 chiavi approvati dall'utente il
 2026-12-05 («Approvo»). Calcio e calcetto non sono ancora sceglibili in
 «Settings» (`canChoose`): la modalità si vede solo all'accensione.
+
+### Criteri della B5 (deciso dall'agente su delega dell'utente)
+
+La scelta 7: a fine partita la traccia sul campo disegnato, come mappa di
+calore. Il campo viene da OpenStreetMap attraverso il server (il telefono
+non parla con Overpass); senza campo in OSM, due tocchi sugli angoli. Tre
+PR, ognuna con la sua lista al Coordinatore.
+
+**B5a — server e contratto** (migrazione `0105`):
+
+- [ ] `GET /pitches?lat=&lon=`: i campi da calcio (`leisure=pitch` con
+      `sport=soccer` o `futsal`) entro 400 m, ognuno come rettangolo
+      (i quattro angoli, il lato lungo, il lato corto), dal più vicino.
+      Una richiesta a Overpass per cella, tenuta su disco 30 giorni; con
+      Overpass che non risponde, 503 e l'app passa ai due tocchi. Solo con
+      l'account.
+- [ ] La partita salva il suo campo: `pitch` (quattro angoli e da dove
+      viene, `osm` o `taps`) in `PUT` e `GET /me/matches/{key}`; il
+      server controlla quattro angoli e lati fra 15 e 130 m. `0105` aggiunge
+      la colonna a `run_matches`.
+- [ ] Contratto (`match.ts`, fixture, test) e test dell'API col database;
+      Overpass finto nei test.
+
+**B5b — l'app, il campo da OSM**:
+
+- [ ] A fine partita, con la traccia GPS, la scheda «Where you played»: il
+      campo con le sue linee (metà campo, cerchio, aree), il lato lungo in
+      orizzontale, e sopra la griglia di calore (12 × 8 zone, più colore
+      dove si è stati più tempo). Contano solo i punti dei due tempi,
+      pesati col tempo; zone, non passi.
+- [ ] Il campo scelto è quello di OSM che contiene più tempo della
+      partita; sotto metà del tempo dentro, nessun campo (la B5c).
+- [ ] Il campo va al server con la partita (`pitch`, `osm`).
+- [ ] Test deterministici della geometria (rettangolo, verso, griglia) e
+      della scheda. Testo «Where you played» dell'allegato A; tedesco,
+      spagnolo e francese col sì dell'utente.
+
+**B5c — l'app, due tocchi** quando OSM non ha il campo:
+
+- [ ] La mappa con la traccia; due tocchi su due angoli opposti; il verso
+      del campo lo dà la direzione in cui la traccia si allunga di più
+      (due angoli opposti da soli non bastano a dire un rettangolo).
+- [ ] Il campo toccato va al server (`pitch`, `taps`) e la scheda è quella
+      della B5b. Testo «Tap two opposite corners of the pitch»; tedesco,
+      spagnolo e francese col sì dell'utente.
+
+La mappa di calore nella pagina dell'attività di una partita (dal campo
+salvato) è una parte a sé dopo la B5c, con la sua lista.
 
 ## Criteri di accettazione
 

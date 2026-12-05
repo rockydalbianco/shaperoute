@@ -21,6 +21,15 @@ describe("bytesOfBase64", () => {
 
   it("refuses what is not base64", () => {
     expect(() => bytesOfBase64("ab$d")).toThrow();
+    // Beyond the table: a character past 127, padding in the middle.
+    expect(() => bytesOfBase64("abé=")).toThrow();
+    expect(() => bytesOfBase64("ab=d")).toThrow();
+  });
+
+  it("reads a long piece as Node does (TASK-538)", () => {
+    const bytes = Uint8Array.from({ length: 300_001 }, (_, i) => (i * 7919) & 0xff);
+    const text = Buffer.from(bytes).toString("base64");
+    expect(Buffer.from(bytesOfBase64(text)).equals(Buffer.from(bytes))).toBe(true);
   });
 });
 

@@ -687,6 +687,24 @@ test("the week under the diary has a day to a button, none after today", async (
   expect(week.getAllByRole("button")).toHaveLength(7);
 });
 
+test("the week tells eaten from used by shape and two words, not colour alone (TASK-540)", async () => {
+  await render(<DiaryView today={TODAY} now={EVENING} />);
+  const week = within(screen.getByTestId("diary-week"));
+  const eaten = StyleSheet.flatten(
+    week.getAllByTestId("diary-week-eaten")[0].props.style,
+  );
+  const used = StyleSheet.flatten(
+    week.getAllByTestId("diary-week-used")[0].props.style,
+  );
+  // Eaten: a full column; used: its rim only.
+  expect(eaten.backgroundColor).toBe(color.food);
+  expect(used.backgroundColor).toBe("transparent");
+  expect(used.borderColor).toBe(color.energy);
+  const legend = within(screen.getByTestId("diary-week-legend"));
+  expect(legend.getByText("Eaten")).toBeOnTheScreen();
+  expect(legend.getByText("Used (est.)")).toBeOnTheScreen();
+});
+
 test("a day touched in the week takes the diary there", async () => {
   await act(async () => {
     writeDay(

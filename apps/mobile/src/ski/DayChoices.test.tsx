@@ -3,7 +3,15 @@ import { File, Paths } from "expo-file-system";
 
 import { color } from "../theme/tokens";
 import { DayChoices } from "./DayChoices";
-import { loadGear, loadSnow, saveGear, SKI_DAY_FILE } from "./skiDayStore";
+import { forgetNotes, loadNotes } from "./dayNotesStore";
+import {
+  GEAR_SAVE_MS,
+  loadGear,
+  loadSnow,
+  onSkiDayChange,
+  saveGear,
+  SKI_DAY_FILE,
+} from "./skiDayStore";
 
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
@@ -65,6 +73,33 @@ test("the gear of the last day fills the field, and stays as written", async () 
   expect(field.props.placeholder).toBe("Ski or snowboard, brand and model");
   await fireEvent.changeText(field, "Snowboard Burton");
   expect(loadGear()).toBe("Snowboard Burton");
+});
+
+test("the gear is kept a moment after the last letter, at once on leaving the field or the day", async () => {
+  // TASK-557 part B: not a file write at each letter.
+  jest.useFakeTimers();
+  try {
+    const told = jest.fn();
+    const stop = onSkiDayChange(told);
+    const view = await render(<DayChoices />);
+    const field = screen.getByLabelText("Your gear");
+    await fireEvent.changeText(field, "S");
+    await fireEvent.changeText(field, "Sn");
+    await fireEvent.changeText(field, "Sno");
+    expect(told).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(GEAR_SAVE_MS);
+    expect(told).toHaveBeenCalledTimes(1);
+    await fireEvent.changeText(field, "Snow");
+    await fireEvent(field, "blur");
+    expect(told).toHaveBeenCalledTimes(2);
+    await fireEvent.changeText(field, "Snowb");
+    await view.unmount();
+    expect(told).toHaveBeenCalledTimes(3);
+    stop();
+    expect(loadGear()).toBe("Snowb");
+  } finally {
+    jest.useRealTimers();
+  }
 });
 
 test("with a colour, the snow chosen is filled with it (TASK-523 G2)", async () => {
@@ -129,4 +164,19 @@ test("without a colour, no signs", async () => {
   expect(
     screen.queryByTestId(/^snow-sign-/, { includeHiddenElements: true }),
   ).toBeNull();
+});
+
+// TASK-549 part E: with the day's key, its rating and après-ski under the snow.
+
+test("with the day's key: the rating and the après-ski, kept for that day", async () => {
+  forgetNotes();
+  await render(<DayChoices dayKey="day1" />);
+  await fireEvent.press(screen.getByTestId("day-rating-5"));
+  await fireEvent.press(screen.getByTestId("apres-no"));
+  expect(loadNotes("day1")).toEqual({ rating: 5, apres: false });
+});
+
+test("without a key: the snow and the gear only", async () => {
+  await render(<DayChoices />);
+  expect(screen.queryByTestId("ski-day-notes")).toBeNull();
 });

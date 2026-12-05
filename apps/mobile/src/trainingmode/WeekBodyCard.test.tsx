@@ -131,7 +131,7 @@ test("each muscle by its look, and the share of the body", async () => {
   expect(screen.queryByTestId(/week-muscle-lats/)).toBeNull();
   // (1 + 0.6 + 0.2) / 17 muscles = 10.6%.
   expect(screen.getByTestId("week-body-percent")).toHaveTextContent("11%");
-  expect(screen.getByText("This week")).toBeOnTheScreen();
+  expect(screen.getByRole("header", { name: "THIS WEEK" })).toBeOnTheScreen();
 });
 
 test("the screen reader hears every look in words", () => {

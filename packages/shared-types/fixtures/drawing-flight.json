@@ -39,6 +39,7 @@
     "vario": [2.1, 3.4, 2.8, 0.6, -1.2, -1.5, -0.9, 1.8, 2.6, 1.1, -1.4, -2.0]
   },
   "plan": null,
+  "routine": null,
   "sleep": null,
   "linkable": false,
   "track_photo": false

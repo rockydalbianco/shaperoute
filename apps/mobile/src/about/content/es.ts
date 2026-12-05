@@ -9,9 +9,9 @@ import type { AboutContent, AboutDocument } from "../documents";
  * of 2026-10-07).
  */
 
-const UPDATED = "27 de noviembre de 2026";
-/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). */
-const PRIVACY_UPDATED = "3 de diciembre de 2026";
+const UPDATED = "4 de diciembre de 2026";
+/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). */
+const PRIVACY_UPDATED = "5 de diciembre de 2026";
 
 const help: AboutDocument = {
   title: "Cómo funciona MuW",
@@ -226,6 +226,7 @@ const terms: AboutDocument = {
         "«Nutrición» es un diario y una calculadora, no un servicio de salud. MuW no está hecha por médicos, dietistas ni otros profesionales de la salud.",
         "Las calorías de los alimentos, la energía que gastas y, si la pides, la estimación de un objetivo del día vienen de tablas y fórmulas públicas. Son estimaciones, solo informativas: no son un consejo médico ni dietético y no sustituyen a un profesional que te conozca. MuW no te deja fijar un peso objetivo por debajo de un índice de masa corporal de 18,5, ni antes de los 18 años: este límite viene de umbrales públicos y no dice si un objetivo es adecuado para ti.",
         "Si tienes menos de 18 años, estás embarazada o das el pecho, tienes una enfermedad, o tienes o has tenido un trastorno alimentario, habla con tu médico antes de contar calorías, de fijarte un objetivo de peso o de cambiar lo que comes.",
+        "Los alimentos y gramos propuestos a partir de una foto son estimaciones de un modelo de IA y pueden estar mal: revísalos, y nunca te fíes de ellos para alergias o intolerancias.",
       ],
     },
     {
@@ -378,6 +379,7 @@ const privacy: AboutDocument = {
         "Un vuelo en parapente que guardas cuenta, sin tu nombre, en el historial del despegue desde el que saliste, en el mapa de despegues: cuántos vuelos y cuántos pilotos distintos, mes a mes y hoy. Nuestro servidor lo deduce del punto de despegue del vuelo guardado, aunque el vuelo sea privado, y solo muestra estas cifras cuando hay al menos tres pilotos distintos. Tu nombre y tu vuelo aparecen en los récords del despegue (el vuelo más largo, el más alto, el más lejano) solo si la publicación del vuelo es visible para todos. Mientras compartes un vuelo en directo, el despegue muestra que hay alguien en el aire, sin tu nombre; tu enlace aparece allí solo si ya compartes con todos en el Feed. Los despegues y los aterrizajes vienen de OpenStreetMap.",
         "Cuando compartes un vuelo en parapente en el Feed, la publicación lleva también números calculados en tu teléfono: la puntuación XC, la altitud máxima, el mejor ascenso, y el ascenso y el descenso a lo largo del vuelo, que colorean su línea. Quien puede ver la publicación los ve, como ve su distancia y su tiempo.",
         "En una jornada de esquí, la app envía a nuestro servidor tu posición redondeada a cerca de 1 km para encontrar la estación más cercana; el tiempo lo pide el servidor a MET Norway con la posición de la estación, nunca con la tuya. La estación, la nieve y el equipo que añades se ven en la publicación, para quien pueda verla, y la nieve también cuenta, sin tu nombre, en la nieve del día de la estación.",
+        "La valoración y el après-ski que das a una jornada de esquí se quedan en este teléfono. Activa «Compartir valoración y après-ski» en esa jornada y van a nuestro servidor, para contar en la clasificación de las tardes: te ves a ti y a las personas que sigues, solo en las jornadas cuya publicación puedes ver. Quien te sigue y puede ver la publicación de esa jornada ve, con tu nombre de usuario, tus tardes de après-ski y tu valoración media, como totales, nunca jornada por jornada. Desactívalo, borra la jornada o tu cuenta, y el servidor las olvida.",
         "Cuando guardas una actividad al aire libre en las 3 horas siguientes a su final, nuestro servidor envía a MET Norway su punto de salida, redondeado a cerca de 1 km, para pedir el tiempo de esa hora; MET Norway no recibe tu nombre. El tiempo (temperatura, cielo y viento) se ve en la publicación, para quien pueda verla.",
       ],
     },
@@ -491,6 +493,7 @@ const privacy: AboutDocument = {
         "«Nutrición» es un diario que llevas para ti. Los alimentos que añades, tu plan de la semana, lo que escribes que comiste cada día, tu objetivo diario, el motivo por el que has dicho que la usas, las calorías que corriges a mano, tus pesadas, tu peso objetivo y tus etapas se guardan solo en tu teléfono: no llegan a nuestro servidor y nadie más puede verlos. El «Balance de calorías» de tu perfil se calcula en tu teléfono y solo lo ves tú.",
         "Para estimar la energía que gastas, MuW cuenta en tu teléfono las actividades de tu cuenta y los datos del cuerpo que introdujiste en «Ajustes». Si lo pides, MuW calcula también en tu teléfono, con los mismos datos y una fórmula pública, una estimación de un objetivo de calorías al día: solo demostrativa, y nunca mostrada a menores de 18 años. Cada número es una estimación: MuW no está hecha por profesionales de la salud y no ofrece dietas ni consejos médicos. Tu última pesada pasa a ser también tu peso en «Ajustes». Tus pesadas, tu peso objetivo y tus etapas son de la cuenta con la que has entrado en el teléfono: otra cuenta en el mismo teléfono no los ve, y se borran de este teléfono cuando eliminas la cuenta en la app. Los objetivos de peso nunca se ofrecen a menores de 18 años.",
         "Estos datos nunca estuvieron en nuestro servidor, así que cerrar sesión o eliminar tu cuenta no los borra, salvo tus pesadas, tu peso objetivo y tus etapas, que se borran cuando eliminas la cuenta: el resto se queda en tu teléfono hasta que lo quites allí o desinstales la app.",
+        "Si añades alimentos desde una foto, la foto se envía a nuestro servidor junto con tu cuenta, para que un modelo de IA que funciona allí proponga los alimentos y los gramos que ve. El servidor conserva la foto solo mientras la lee: no se guarda, no entra en las copias de seguridad y no se usa para entrenar modelos, y ninguna otra empresa la recibe. La lista de alimentos encontrados espera en la memoria del servidor a que tu teléfono la recoja, 30 minutos como máximo, y luego se borra. Para aplicar el límite diario contamos las fotos que envías cada día, una cuenta que vuelve a empezar cada día; nuestro registro guarda cuánto duró cada lectura y cuántos alimentos encontró, sin tu cuenta: nunca la foto ni los alimentos. Con las push encendidas, una notificación te avisa de que la lista está lista, a través del servicio push de Expo y de Apple o Google: nunca nombra los alimentos. La foto y los alimentos que confirmas se quedan en tu teléfono, en tu diario, hasta que los quites.",
       ],
     },
     {
@@ -535,7 +538,7 @@ const privacy: AboutDocument = {
             "Cuando eliminas tu cuenta, todo lo que es tuyo se elimina al momento: perfil, foto, número de teléfono, carreras, dibujos, favoritos, comentarios, reacciones, seguimientos, datos del juego y las novedades que esperan tu correo. Las rutas que dibujó nuestro motor se quedan: no dicen nada de quién las pidió.",
             "Cada noche se hace una copia de seguridad de la base de datos y se guarda 13 días: una cuenta eliminada sale de todas las copias en 14 días como máximo.",
             "En tu teléfono: la sesión, tus elecciones (idioma, deporte, lagos o mar), los mapas sin conexión, las carreras que aún esperan para enviarse y, con una cuenta, la zona desde la que suelen empezar tus actividades, para sugerirte lagos y mar cerca; se borra al cerrar sesión.",
-            "Solo en tu teléfono, también después de cerrar sesión: lo que escribes en «Nutrición».",
+            "Solo en tu teléfono, también después de cerrar sesión: lo que escribes en «Nutrición» y las fotos de tus comidas.",
           ],
         },
         "La conexión entre la app y nuestro servidor está cifrada (HTTPS).",

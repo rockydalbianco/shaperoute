@@ -36,7 +36,11 @@ import { profileOf } from "../sports";
  * «Windsurf», «Kitesurf», «Surf», TASK-533 part B, ADR-0428) is recorded
  * without a shape, «Soon» until the four are turned on together. A yoga
  * session («Yoga», TASK-531 part B, ADR-0426) has no route and no GPS, as
- * a stretching session: «Soon» until its own pages are there. */
+ * a stretching session: «Soon» until its own pages are there. A football
+ * match, a five-a-side match, a basketball game, a round of golf, a tennis
+ * or a padel match («Football», «Five-a-side», «Basketball», «Golf»,
+ * «Tennis», «Padel», TASK-552 part B1, ADR-0436) is recorded without a
+ * shape, «Soon» until the six are turned on together. */
 export type Sport =
   | "run"
   | "bike"
@@ -60,6 +64,12 @@ export type Sport =
   | "windsurf"
   | "kitesurf"
   | "surf"
+  | "football"
+  | "futsal"
+  | "basketball"
+  | "golf"
+  | "tennis"
+  | "padel"
   | "yoga";
 
 export type SportOption = {
@@ -117,6 +127,12 @@ const ACTIVITY: { readonly [S in Sport]?: RunActivity } = {
   windsurf: "windsurfing",
   kitesurf: "kitesurfing",
   surf: "surfing",
+  football: "football",
+  futsal: "futsal",
+  basketball: "basketball",
+  golf: "golf",
+  tennis: "tennis",
+  padel: "padel",
   yoga: "yoga",
 };
 
@@ -171,13 +187,25 @@ export const ALL_SPORTS: readonly SportOption[] = [
   // Under sail, on a windsurf, with a kite, on a surfboard: saved as
   // "sailing", "windsurfing", "kitesurfing" and "surfing", recorded without
   // a shape (TASK-533 part B, ADR-0428). The server has had part A and its
-  // migration 0095 since step 34 (2026-12-03). «Soon», the four together,
-  // until the user says yes on the screens: turning them on is a small PR
-  // of its own (part B3).
-  fromProfile("sail", false),
-  fromProfile("windsurf", false),
-  fromProfile("kitesurf", false),
-  fromProfile("surf", false),
+  // migration 0095 since step 34 (2026-12-03). On together (part B3), the
+  // four at once, after the user's yes on the screens of part B2.
+  fromProfile("sail", true),
+  fromProfile("windsurf", true),
+  fromProfile("kitesurf", true),
+  fromProfile("surf", true),
+  // On the field: a football match (11 or 7 a side), a five-a-side match, a
+  // basketball game, a round of golf, a tennis and a padel match, saved as
+  // themselves and recorded without a shape (TASK-552 part B1, ADR-0436).
+  // The server has had part A and its migration 0101 since #1933. «Soon»,
+  // the six together (the user's «Tutti e quattro insieme», tennis and padel
+  // with them), until parts B, C, D and H are in and the user says yes on
+  // the screens.
+  fromProfile("football", false),
+  fromProfile("futsal", false),
+  fromProfile("basketball", false),
+  fromProfile("golf", false),
+  fromProfile("tennis", false),
+  fromProfile("padel", false),
   // On the snow, saved as "skiing" and "xc_skiing" (runActivityOf). The
   // alpine ski is on since TASK-375 D4: the server has parts A-D
   // (migrations 0044 and 0048) and the day its numbers, lifts and pistes.
@@ -429,6 +457,16 @@ export function withoutRouteLabel(sport: Sport): string {
       // No shapes for the wind and the waves (TASK-533): the outing only,
       // in the words of the sports with «Outings» (TASK-526).
       return t("Record your outing");
+    case "football":
+    case "futsal":
+    case "basketball":
+    case "tennis":
+    case "padel":
+      // No shapes on a pitch or a court (TASK-552): the match only.
+      return t("Record your match");
+    case "golf":
+      // No shapes on a course (TASK-552): the round only.
+      return t("Record your round");
     default:
       return t("Run without a route");
   }

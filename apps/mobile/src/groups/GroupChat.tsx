@@ -46,6 +46,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { EdgeKeyboardAvoidingView, useEdgeBack } from "../ui/EdgeBack";
 import { GroupPicture } from "./GroupCard";
@@ -550,14 +551,7 @@ export function GroupChat({
       {edge.shade}
       <View style={[styles.inside, padding]}>
         <View style={styles.titleRow}>
-          <Pressable
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Pressable>
+          <BackButton onPress={onBack} />
           {group !== null && (
             <Pressable
               style={({ pressed }) => [styles.titleTap, pressed && styles.pressed]}
@@ -566,7 +560,10 @@ export function GroupChat({
               accessibilityHint={t("Opens the group's page")}
               testID="group-chat-title"
             >
-              <GroupPicture group={{ ...group, sports: [] }} size={PICTURE_SIDE} />
+              <GroupPicture
+                group={{ ...group, sports: group.sports ?? [] }}
+                size={PICTURE_SIDE}
+              />
               <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
                 {group.name}
               </Text>
@@ -584,7 +581,10 @@ export function GroupChat({
             {shown.messages.length === 0 ? (
               // Outside the list: an inverted list shows its empty part upside down.
               <View style={[styles.messages, styles.empty]} testID="group-chat-empty">
-                <GroupPicture group={{ ...shown.group, sports: [] }} size={64} />
+                <GroupPicture
+                  group={{ ...shown.group, sports: shown.group.sports ?? [] }}
+                  size={64}
+                />
                 <Text style={styles.emptyLine}>
                   {t("No messages yet. Say hi to the group.")}
                 </Text>
@@ -815,20 +815,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   titleTap: {
     flex: 1,

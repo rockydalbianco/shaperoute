@@ -23,6 +23,7 @@ import { useGymPlans } from "../gym/plans";
 import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { color, font, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { usePlanPostOutbox } from "./PlanPostFlow";
 import {
   planItemText,
@@ -137,15 +138,7 @@ function DetailPage({
     >
       <View style={styles.top}>
         <Text style={styles.kind}>{t("Workout plan").toUpperCase()}</Text>
-        <Pressable
-          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("Close")}
-          testID="plan-detail-close"
-        >
-          <Text style={styles.closeText}>✕</Text>
-        </Pressable>
+        <CloseButton onPress={onClose} testID="plan-detail-close" />
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={gymStyles.title} accessibilityRole="header">
@@ -262,16 +255,6 @@ const styles = StyleSheet.create({
   },
   kind: {
     ...font.label,
-    color: color.textMuted,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeText: {
-    ...font.body,
     color: color.textMuted,
   },
   content: {

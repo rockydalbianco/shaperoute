@@ -494,8 +494,10 @@ function MuW() {
   // «Messages» in the header instead of a tab.
   const mode = modeOf(barSport);
   const ownBar = mode !== "app";
-  // The sport of the «Outings» mode (TASK-526); null in any other.
-  const outingsActivity = mode === "outings" ? outingActivityOf(barSport) : null;
+  // The sport of the «Outings» mode (TASK-526), on the water too (TASK-533
+  // part C: its own mode, its own bar, the same «Today»); null in any other.
+  const outingsActivity =
+    mode === "outings" || mode === "water" ? outingActivityOf(barSport) : null;
   const pages: readonly Screen[] = barPagesOf(barSport);
   useEffect(() => {
     void refreshGameCatalog(API_URL);

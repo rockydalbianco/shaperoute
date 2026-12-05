@@ -46,6 +46,17 @@ strategia dei task aperti (mossa 6).
   prima di dire «fatto» al parapendio completo (il task resta aperto, ha
   ancora parti da scrivere).
 
+## Sull'acqua
+
+- **TASK-533 B — le onde del surf e i nodi.** Dopo l'accensione dei
+  quattro sport: una sessione di surf col telefono addosso in custodia
+  stagna, e contare le onde prese a mano. Guardare «Waves» e «Longest
+  wave» a fine uscita: le soglie (≥ 3 m/s per ≥ 4 s e ≥ 15 m) sono una
+  stima da scrivania e si tarano su questa traccia. Un'uscita in vela, in
+  windsurf o in kite: «Top speed» (tenuta 10 secondi) e la velocità in
+  nodi contro lo strumento di bordo o un orologio. Quando: la prima
+  uscita.
+
 ## Fatte
 
 - **TASK-496 — la batteria durante la corsa.** Una corsa vera, col telefono

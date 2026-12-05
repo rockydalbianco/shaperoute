@@ -55,7 +55,9 @@ BEFORE_STREET_NAMES = {"running": True, "cycling": False}
 # wheelchair after snowshoeing (TASK-414); a day of ski touring after the
 # days on the snow (TASK-415); a paragliding flight after it (TASK-305
 # parts R); a day of alpinism after the flight (TASK-463); the water sports
-# after it, under sail, windsurf, kitesurf and surf (TASK-533).
+# after it, under sail, windsurf, kitesurf and surf (TASK-533); the field
+# sports after them, football, five-a-side, basketball, golf, tennis and
+# padel (TASK-552).
 SINCE_SPORT_TYPES = {
     "hiking": "Hike",
     "mountain_biking": "MountainBikeRide",
@@ -70,6 +72,12 @@ SINCE_SPORT_TYPES = {
     "windsurfing": "Windsurf",
     "kitesurfing": "Kitesurf",
     "surfing": "Surfing",
+    "football": "Soccer",
+    "futsal": "Soccer",
+    "basketball": "Basketball",
+    "golf": "Golf",
+    "tennis": "Tennis",
+    "padel": "Padel",
 }
 SINCE = tuple(SINCE_SPORT_TYPES)
 SINCE_GPX_TYPES = {
@@ -86,12 +94,30 @@ SINCE_GPX_TYPES = {
     "windsurfing": "windsurfing",
     "kitesurfing": "kitesurfing",
     "surfing": "surfing",
+    "football": "football",
+    "futsal": "futsal",
+    "basketball": "basketball",
+    "golf": "golf",
+    "tennis": "tennis",
+    "padel": "padel",
 }
 
 # The water sports (TASK-533, ADR-0428), after a day of alpinism: the API
 # saved them before the contract had them (part A), as a day of alpinism
 # before them (TASK-463 part A); the contract has them since part B.
 WATER: tuple[str, ...] = ("sailing", "windsurfing", "kitesurfing", "surfing")
+
+# The field sports (TASK-552, ADR-0436), after the water sports: the API
+# saved them before the contract had them (part A), as the water sports
+# before them (TASK-533 part A); the contract has them since part B1.
+FIELD: tuple[str, ...] = (
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
+)
 
 
 def _without_since(table: dict[str, object]) -> list[tuple[str, object]]:
@@ -124,12 +150,15 @@ def test_the_tables_are_those_of_before_in_their_order() -> None:
     assert order.index("paragliding") == order.index("ski_touring") + 1
     assert order.index("alpinism") == order.index("paragliding") + 1
     assert order[order.index("alpinism") + 1 :][: len(WATER)] == list(WATER)
+    first = order.index("surfing") + 1
+    assert order[first : first + len(FIELD)] == list(FIELD)
     assert RECORD_ACTIVITIES == (
         *BEFORE_RECORD_ACTIVITIES,
         "ski_touring",
         "paragliding",
         "alpinism",
         *WATER,
+        *FIELD,
     )
     assert _without_since(GPX_TYPES) == list(BEFORE_GPX_TYPES.items())
     assert {name: GPX_TYPES[name] for name in SINCE} == SINCE_GPX_TYPES

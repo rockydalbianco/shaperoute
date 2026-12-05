@@ -1,4 +1,4 @@
-import { forwardRef, useMemo } from "react";
+import { forwardRef, memo, useMemo } from "react";
 import { Image, type ImageSourcePropType, StyleSheet, Text, View } from "react-native";
 
 import { fitLines, type Segment } from "../activities/fitLines";
@@ -71,7 +71,7 @@ export const TrackPhoto = forwardRef<View, Props>(function TrackPhoto(
     [run, drawing.width, drawing.height, pad, bearing],
   );
   const numbers = trackPhotoNumbers(run, results);
-  const lineColour = { backgroundColor: shareColour[colour].vivid };
+  const lineColour = shareColour[colour].vivid;
   const name = ownerName(username);
   return (
     <View
@@ -96,24 +96,7 @@ export const TrackPhoto = forwardRef<View, Props>(function TrackPhoto(
       <View style={[styles.absolute, styles.band, boxStyle(frame.topBand)]} />
       <View style={[styles.absolute, styles.band, boxStyle(frame.bottomBand)]} />
       <View style={[styles.absolute, boxStyle(drawing)]} testID="track-photo-drawing">
-        {segments.map((s, i) => (
-          <View
-            key={`edge-${i}`}
-            style={[styles.edge, placed(s, line * 2), { borderRadius: line }]}
-          />
-        ))}
-        {segments.map((s, i) => (
-          <View
-            key={i}
-            testID="track-photo-line"
-            style={[
-              styles.trackLine,
-              lineColour,
-              placed(s, line),
-              { borderRadius: line / 2 },
-            ]}
-          />
-        ))}
+        <PhotoLines segments={segments} line={line} colour={lineColour} />
       </View>
       <View
         style={[styles.absolute, styles.mark, { top: frame.side, left: frame.side }]}
@@ -154,6 +137,42 @@ export const TrackPhoto = forwardRef<View, Props>(function TrackPhoto(
 function boxStyle(box: Box) {
   return { left: box.left, top: box.top, width: box.width, height: box.height };
 }
+
+/** The line with its dark edge, two Views a segment: drawn again only when
+ * the line changes, not when it is dragged on the photo (TASK-538), where
+ * only the box around it moves. */
+const PhotoLines = memo(function PhotoLines({
+  segments,
+  line,
+  colour,
+}: {
+  segments: readonly Segment[];
+  line: number;
+  colour: string;
+}) {
+  return (
+    <>
+      {segments.map((s, i) => (
+        <View
+          key={`edge-${i}`}
+          style={[styles.edge, placed(s, line * 2), { borderRadius: line }]}
+        />
+      ))}
+      {segments.map((s, i) => (
+        <View
+          key={i}
+          testID="track-photo-line"
+          style={[
+            styles.trackLine,
+            { backgroundColor: colour },
+            placed(s, line),
+            { borderRadius: line / 2 },
+          ]}
+        />
+      ))}
+    </>
+  );
+});
 
 function placed(s: Segment, thickness: number) {
   return {

@@ -70,12 +70,17 @@ export function GymPlansSheet({
   onClose,
   fetchFn,
   startNew = false,
+  startPlan,
 }: {
   visible: boolean;
   onClose: () => void;
   fetchFn?: typeof fetch;
   /** Open on a new plan's editor; back from it, the list (TASK-411 F). */
   startNew?: boolean;
+  /** Open on this plan's page, as its row in the list does; leaving it
+   * closes the sheet, back where it was touched (TASK-542, the user's
+   * choice of 2026-12-04). */
+  startPlan?: string;
 }) {
   return (
     <Modal
@@ -87,7 +92,12 @@ export function GymPlansSheet({
       {/* Over the whole screen: the Pager's pages have no top edge of their own. */}
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         {visible && (
-          <PlansPage onClose={onClose} fetchFn={fetchFn} startNew={startNew} />
+          <PlansPage
+            onClose={onClose}
+            fetchFn={fetchFn}
+            startNew={startNew}
+            startPlan={startPlan}
+          />
         )}
       </SafeAreaProvider>
     </Modal>
@@ -98,10 +108,12 @@ function PlansPage({
   onClose,
   fetchFn,
   startNew,
+  startPlan,
 }: {
   onClose: () => void;
   fetchFn?: typeof fetch;
   startNew: boolean;
+  startPlan?: string;
 }) {
   const insets = useSafeAreaInsets();
   const { plans, keep, drop } = useGymPlans(fetchFn);
@@ -111,9 +123,18 @@ function PlansPage({
   const language = useLanguage();
   // The plan in the guide: «new», a plan's key, or none (the list); and
   // the step it opens on.
-  const [editing, setEditing] = useState<{ key: string; at: WizardStep } | null>(
-    startNew ? { key: "new", at: "goal" } : null,
+  const [editing, setEditing] = useState<{ key: string; at: WizardStep } | null>(() =>
+    startNew
+      ? { key: "new", at: "goal" }
+      : startPlan !== undefined && plans.some((one) => one.key === startPlan)
+        ? { key: startPlan, at: "plan" }
+        : null,
   );
+  // Opened on one plan: done with it, the sheet closes.
+  const leave = () =>
+    startPlan !== undefined && editing?.key === startPlan
+      ? onClose()
+      : setEditing(null);
   // «Coach» (TASK-491 part C): its page over the list, «‹» back to it.
   const [coaching, setCoaching] = useState(false);
   // «Table» (TASK-506 A): the key of the plan shown as a table.
@@ -159,19 +180,17 @@ function PlansPage({
           startAt={plan === null ? "goal" : editing.at}
           onSave={(draft) => {
             keep(plan === null ? null : plan.key, draft);
-            setEditing(null);
+            leave();
           }}
           onDelete={
             plan === null
               ? undefined
               : () => {
                   drop(plan.key);
-                  setEditing(null);
+                  leave();
                 }
           }
-          onClose={() =>
-            startNew && plans.length === 0 ? onClose() : setEditing(null)
-          }
+          onClose={() => (startNew && plans.length === 0 ? onClose() : leave())}
         />
       </View>
     );

@@ -30,6 +30,7 @@ from route_engine.track_score import TrackPoint
 from route_engine.walking import API_ACTIVITIES, API_DISTANCE_LIMITS_M, engine_activity
 from test_cycling import RESULT, TOWN, Network, finished, loading
 from test_game_rules import Runner
+from test_sport_registry_api import FIELD
 
 from shaperoute_api import prefetch_zones
 from shaperoute_api.activities import RunActivity
@@ -361,5 +362,7 @@ def test_the_migration_adds_wheelchair_to_the_four_tables_and_keeps_the_rest(
         "kitesurfing",
         "surfing",
         "yoga",
+        # The field sports (TASK-552).
+        *FIELD,
     }
     assert set(get_args(RunActivity)) - later <= set(after["runs_activity_check"])

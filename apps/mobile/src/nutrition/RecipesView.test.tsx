@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react-native";
-import { Linking } from "react-native";
+import { Linking, StyleSheet } from "react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
 import { DISH_LOOKS, dishLookOf, PLAIN_LOOK } from "./DishFigure";
@@ -123,6 +123,18 @@ test("a card shows the calories in large, and two labels for servings and time",
   expect(pasta.getByText("Per serving (est.)")).toBeOnTheScreen();
   expect(pasta.getByText("2 servings")).toBeOnTheScreen();
   expect(pasta.getByText("20 min")).toBeOnTheScreen();
+});
+
+test("a card grows with what it holds: it is never started from no height", async () => {
+  // `flex: 1` (flexBasis 0) in its cell, a column, shrank every card to its
+  // padding, with the figure and the words spilling out under the next row.
+  await render(<RecipesView today={TODAY} />);
+  for (const id of ["recipe-pasta-tomato", "recipe-porridge-banana-walnuts"]) {
+    const card = StyleSheet.flatten(screen.getByTestId(id).props.style);
+    expect(card.flex).toBeUndefined();
+    expect(card.flexBasis).toBeUndefined();
+    expect(card.flexGrow).toBe(1);
+  }
 });
 
 test("every recipe has a figure of its dish", () => {

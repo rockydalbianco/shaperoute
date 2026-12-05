@@ -1,0 +1,33 @@
+{
+  "routines": [
+    {
+      "key": "sr4k8m2q7x1c",
+      "name": "Desk break",
+      "items": [
+        { "exercise": "neck", "seconds": 30 },
+        { "exercise": "shoulder", "seconds": 30 },
+        { "exercise": "upperBack", "seconds": 45 },
+        { "exercise": "catCow", "seconds": 30 },
+        { "exercise": "hipFlexor", "seconds": 45 }
+      ],
+      "position": 0,
+      "updated_at": "2026-12-04T08:15:00Z"
+    },
+    {
+      "key": "sr9p3n6w2d5h",
+      "name": "After the long run",
+      "items": [
+        { "exercise": "quad", "seconds": 60 },
+        { "exercise": "hamstring", "seconds": 60 },
+        { "exercise": "calf", "seconds": 45 },
+        { "exercise": "glute", "seconds": 45 },
+        { "exercise": "figureFour", "seconds": 45 },
+        { "exercise": "child", "seconds": 60 },
+        { "exercise": "kneeHug", "seconds": 30 },
+        { "exercise": "forwardFold", "seconds": 20 }
+      ],
+      "position": 1,
+      "updated_at": "2026-12-03T19:40:00Z"
+    }
+  ]
+}

@@ -140,6 +140,14 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     windsurfing: 45,
     kitesurfing: 45,
     surfing: 45,
+    // `.soccer` for both kinds of football, `.basketball`, `.golf`, and
+    // `.tennis` for padel too: Apple Health has no padel (TASK-552).
+    football: 41,
+    futsal: 41,
+    basketball: 6,
+    golf: 21,
+    tennis: 48,
+    padel: 48,
     // `.traditionalStrengthTraining` (TASK-385).
     gym: 50,
     // `.flexibility` (TASK-475).
@@ -187,6 +195,14 @@ it("gives Apple Health and Health Connect the numbers of before", () => {
     windsurfing: 72,
     kitesurfing: 72,
     surfing: 72,
+    // EXERCISE_TYPE_SOCCER, _BASKETBALL, _GOLF and _TENNIS, padel's too
+    // (TASK-552).
+    football: 64,
+    futsal: 64,
+    basketball: 5,
+    golf: 32,
+    tennis: 76,
+    padel: 76,
     // EXERCISE_TYPE_STRENGTH_TRAINING (TASK-385).
     gym: 70,
     // EXERCISE_TYPE_STRETCHING (TASK-475).
@@ -245,6 +261,14 @@ it("counts the energy as before", () => {
     windsurfing: "met",
     kitesurfing: "met",
     surfing: "met",
+    // The field sports, the Compendium's soccer, basketball, golf and tennis
+    // (TASK-552).
+    football: "met",
+    futsal: "met",
+    basketball: "met",
+    golf: "met",
+    tennis: "met",
+    padel: "met",
     // Snowshoeing as a hike (TASK-413).
     snowshoeing: "oxygen",
     // A stretching session, the Compendium's light stretching (TASK-475).
@@ -356,6 +380,14 @@ it("starts a run without a route and labels a MuW route as before", () => {
     "cycling",
     "cycling",
     "cycling",
+    // The field sports as a run until the match has its screen, a round of
+    // golf as a walk (TASK-552).
+    undefined,
+    undefined,
+    undefined,
+    "walking",
+    undefined,
+    undefined,
     undefined,
   ]);
   expect(muwLabel("running")).toBe("Route created by MuW – run it yourself");
@@ -409,6 +441,12 @@ it("gives the screens what they told apart before (part B3b)", () => {
     windsurfing: "🌬️",
     kitesurfing: "🪁",
     surfing: "🏄",
+    football: "⚽",
+    futsal: "⚽",
+    basketball: "🏀",
+    golf: "⛳",
+    tennis: "🎾",
+    padel: "🎾",
     gym: "🏋️",
     stretching: "🧘",
     yoga: "🪷",

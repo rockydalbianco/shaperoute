@@ -8,6 +8,14 @@ public enum WatchPace: String, Codable, Sendable {
     case swim
 }
 
+/// Speeds in place of a pace, on the water (TASK-533 part F, ADR-0428): in
+/// knots always under sail, on a windsurf and with a kite; in km/h or mph,
+/// as the phone's units, surfing.
+public enum WatchSpeed: String, Codable, Sendable {
+    case knots
+    case units
+}
+
 /// A sport as the watch knows it (TASK-370 part A1). The table is
 /// Resources/sports.json, generated from the app's sport registry
 /// (src/watch/watchSports.ts, scripts/watch-sports.sh); a jest test keeps
@@ -31,6 +39,55 @@ public struct WatchSport: Codable, Equatable, Sendable {
     /// Offered on the watch: the open-water swim is not, until it is tried
     /// in the water.
     public let onWatch: Bool
+    /// Its speeds in place of `pace` (TASK-533 part F); nil, the pace.
+    public let speed: WatchSpeed?
+    /// Its distance in nautical miles: a boat's.
+    public let nauticalMiles: Bool
+    /// It counts its waves while it is recorded: surfing.
+    public let waves: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case activity, name, emoji, appleWorkout, pace, onWater, guided, gps, onWatch
+        case speed, nauticalMiles, waves
+    }
+
+    public init(
+        activity: String, name: String, emoji: String, appleWorkout: Int, pace: WatchPace,
+        onWater: Bool, guided: Bool, gps: Bool, onWatch: Bool, speed: WatchSpeed? = nil,
+        nauticalMiles: Bool = false, waves: Bool = false
+    ) {
+        self.activity = activity
+        self.name = name
+        self.emoji = emoji
+        self.appleWorkout = appleWorkout
+        self.pace = pace
+        self.onWater = onWater
+        self.guided = guided
+        self.gps = gps
+        self.onWatch = onWatch
+        self.speed = speed
+        self.nauticalMiles = nauticalMiles
+        self.waves = waves
+    }
+
+    /// The three keys of the water sports may be missing, as in a
+    /// sports.json written before them: then a pace, kilometres, no waves.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            activity: try values.decode(String.self, forKey: .activity),
+            name: try values.decode(String.self, forKey: .name),
+            emoji: try values.decode(String.self, forKey: .emoji),
+            appleWorkout: try values.decode(Int.self, forKey: .appleWorkout),
+            pace: try values.decode(WatchPace.self, forKey: .pace),
+            onWater: try values.decode(Bool.self, forKey: .onWater),
+            guided: try values.decode(Bool.self, forKey: .guided),
+            gps: try values.decode(Bool.self, forKey: .gps),
+            onWatch: try values.decode(Bool.self, forKey: .onWatch),
+            speed: try values.decodeIfPresent(WatchSpeed.self, forKey: .speed),
+            nauticalMiles: try values.decodeIfPresent(Bool.self, forKey: .nauticalMiles) ?? false,
+            waves: try values.decodeIfPresent(Bool.self, forKey: .waves) ?? false)
+    }
 }
 
 /// The sport table of the watch.

@@ -1,8 +1,15 @@
 import match from "@shaperoute/shared-types/fixtures/match.json";
+import list from "@shaperoute/shared-types/fixtures/match-list.json";
 import type { MatchRequest } from "@shaperoute/shared-types";
 
 import { answers as answered } from "../account/testing";
-import { fetchMatch, isMatch, saveMatchOnApi } from "./matches";
+import {
+  fetchMatch,
+  fetchMatchList,
+  isMatch,
+  isMatchList,
+  saveMatchOnApi,
+} from "./matches";
 
 const answers = (...given: Parameters<typeof answered>): jest.Mock =>
   answered(...given);
@@ -41,4 +48,30 @@ test("an answer that is not a match is not taken for one", () => {
   expect(isMatch({ ...saved, activity: "running" })).toBe(false);
   expect(isMatch({ ...saved, score_us: -1 })).toBe(false);
   expect(isMatch(null)).toBe(false);
+});
+
+test("GET /me/matches asks for a sport between two days (part B4b)", async () => {
+  const fetchFn = answers({ status: 200, body: list });
+  const got = await fetchMatchList(
+    "http://api",
+    "t",
+    "football",
+    "2026-08-01",
+    "2027-07-31",
+    { fetchFn },
+  );
+  expect(got).toEqual({ kind: "ok", value: list });
+  const [url, init] = fetchFn.mock.calls[0] as [string, RequestInit];
+  expect(url).toBe(
+    "http://api/me/matches?sport=football&from=2026-08-01&to=2027-07-31",
+  );
+  expect(init.method).toBe("GET");
+});
+
+test("an answer that is not a season is not taken for one", () => {
+  expect(isMatchList(list)).toBe(true);
+  expect(isMatchList({ ...list, activity: "running" })).toBe(false);
+  expect(isMatchList({ ...list, matches: [{ id: 1 }] })).toBe(false);
+  expect(isMatchList({ ...list, totals: null })).toBe(false);
+  expect(isMatchList(null)).toBe(false);
 });

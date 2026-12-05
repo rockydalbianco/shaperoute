@@ -1,3 +1,5 @@
+import { MATCHES_ON } from "../match/matchesOn";
+import { isMatchSport } from "../match/matchSport";
 import { NUTRITION_ON } from "../nutrition/nutritionOn";
 import type { Sport } from "../settings/sport";
 import {
@@ -54,11 +56,20 @@ export function isFlightMode(
   return flightModeOn && sport === "paragliding";
 }
 
+/**
+ * The mode of football and five-a-side (TASK-552 part B4b, ADR-0436):
+ * «Today» with «Record your match», «Matches» with the season. Only while
+ * `matchesOn` (MATCHES_ON, off until parts B, C, D and H together).
+ */
+export function isMatchesMode(sport: Sport, matchesOn: boolean = MATCHES_ON): boolean {
+  return matchesOn && isMatchSport(sport);
+}
+
 /** The ways the app can be: as always, for skiing, for training, for the
  * outings of a sport without «Draw», for the outings on the water, for
- * flying, for yoga. */
+ * flying, for yoga, for the matches of football and five-a-side. */
 export type AppMode =
-  "app" | "ski" | "training" | "outings" | "water" | "flight" | "yoga";
+  "app" | "ski" | "training" | "outings" | "water" | "flight" | "yoga" | "matches";
 
 /**
  * The four sports on the water (TASK-533 part C, ADR-0428): in the «Outings»
@@ -76,6 +87,7 @@ export function modeOf(
   outingsOn: boolean = OUTINGS_ON,
   yogaOn: boolean = YOGA_ON,
   flightModeOn: boolean = FLIGHT_MODE_ON,
+  matchesOn: boolean = MATCHES_ON,
 ): AppMode {
   if (isSkiMode(sport)) {
     return "ski";
@@ -88,6 +100,9 @@ export function modeOf(
   }
   if (isFlightMode(sport, flightModeOn)) {
     return "flight";
+  }
+  if (isMatchesMode(sport, matchesOn)) {
+    return "matches";
   }
   if (!isOutingsMode(sport, outingsOn)) {
     return "app";
@@ -102,7 +117,8 @@ export type BarPage =
   | "trainingFood"
   | "outings"
   | "takeoffs"
-  | "yogaPractice";
+  | "yogaPractice"
+  | "matches";
 
 /**
  * The pages of the training mode: Feed, Today, Workouts, Food, Profile. As
@@ -173,6 +189,18 @@ export const YOGA_PAGES: readonly BarPage[] = [
   "profile",
 ];
 
+/**
+ * The pages of the football and five-a-side mode: Feed, Today, Matches,
+ * Explore, Profile (TASK-552 part B4, ADR-0436), as the «Outings» mode's.
+ */
+export const MATCHES_PAGES: readonly BarPage[] = [
+  "feed",
+  "choose",
+  "matches",
+  "explore",
+  "profile",
+];
+
 /** The pages of the tab bar in `mode`. */
 export function pagesOfMode(mode: AppMode): readonly BarPage[] {
   switch (mode) {
@@ -188,6 +216,8 @@ export function pagesOfMode(mode: AppMode): readonly BarPage[] {
       return FLIGHT_PAGES;
     case "yoga":
       return YOGA_PAGES;
+    case "matches":
+      return MATCHES_PAGES;
     default:
       return APP_PAGES;
   }
@@ -207,13 +237,15 @@ const OWN_PAGES: Readonly<Record<AppMode, readonly string[]>> = {
   water: [],
   flight: ["takeoffs"],
   yoga: ["yogaPractice"],
+  matches: ["matches"],
 };
 
 /**
  * Where the app goes when the mode changes under it: entering a mode opens
  * «Today»; going back to the app as always, a page it has no more («Days»,
- * «Resorts», «Workouts», «Food», «Outings», «Takeoffs», «Practice») goes to «Draw». Any other page
- * stays where it is. Null: nothing to do.
+ * «Resorts», «Workouts», «Food», «Outings», «Takeoffs», «Practice»,
+ * «Matches») goes to «Draw». Any other page stays where it is. Null:
+ * nothing to do.
  */
 export function pageAfterModeChange(
   page: string,
@@ -242,6 +274,9 @@ export type ModePages<P> = {
   flight?: { choose: P; takeoffs: P };
   /** «Today» and «Practice» (TASK-531): given by App.tsx with YOGA_ON. */
   yoga?: { choose: P; yogaPractice: P };
+  /** «Today» and «Matches» (TASK-552 part B4b): given by App.tsx with
+   * MATCHES_ON. */
+  matches?: { choose: P; matches: P };
 };
 
 /**
@@ -256,8 +291,9 @@ export function shellPagesOf<P>(
   outingsOn: boolean = OUTINGS_ON,
   yogaOn: boolean = YOGA_ON,
   flightModeOn: boolean = FLIGHT_MODE_ON,
+  matchesOn: boolean = MATCHES_ON,
 ): readonly P[] {
-  const mode = modeOf(sport, outingsOn, yogaOn, flightModeOn);
+  const mode = modeOf(sport, outingsOn, yogaOn, flightModeOn, matchesOn);
   // On the water «Today» is the «Outings» mode's (sportmode/OutingsToday).
   const mine: Partial<Record<BarPage, P>> | undefined =
     mode === "app" ? undefined : own[mode === "water" ? "outings" : mode];

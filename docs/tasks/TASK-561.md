@@ -1,6 +1,6 @@
 # TASK-561 — Tutti i tasti dell'app in stile Liquid Glass
 
-**Stato**: In lavorazione — parte 0 (inventario e direzioni), 2026-12-05
+**Stato**: In lavorazione — parte 0 chiusa il 2026-12-05: l'utente ha scelto la **direzione B** («Direzione b», sulle foto prima/dopo di A `out/TASK-561/TASK-561-A-prima-dopo.jpg` e sul vetro vero di TASK-469 `out/TASK-469/shots/TASK-469-B2-barra-vetro-vero.jpg`); prossima la fetta 1 dopo il via del Coordinatore sulla lista
 **Fase**: 5 · **ADR**: ADR-0441 (Proposta) · **Branch**: parte 0
 `docs/TASK-561-part-0` (senza PR, lotto docs del giorno); poi una per
 fetta, da `main` · numeri dal Coordinatore (fork 4) il 2026-12-05
@@ -106,11 +106,21 @@ fette): `ui/CloseButton.test.tsx`, `route/DrawButtonSheen.test.tsx`,
     scendono sotto 4,5:1 sopra una foto chiara (vincolo 2), quindi per B
     ogni tasto va misurato.
 - **1 — I pezzi condivisi** (prima fetta di codice, lista al
-  Coordinatore prima): le facce dei tasti in un file nuovo
-  (`ui/buttonGlass.ts`, con un componente `ui/GlassButton.tsx` se serve),
-  `ui/CloseButton.tsx`, `screens/HoldButton.tsx`,
-  `screens/RunNoRouteButton.tsx`, `gym/gymStyles.ts` e i fogli condivisi;
-  `tokens.ts` solo se serve, solo aggiunte.
+  Coordinatore prima), con la direzione B:
+  - nuovo `ui/buttonGlass.ts` (+ `ui/ButtonGlass.test.tsx`): le facce
+    `plain` / `primary` / `round` costruite da `segmentTrackFace`,
+    `glassRaise` e dai token `glass`, senza importare da `bell/`;
+  - `ui/CloseButton.tsx` (+ `CloseButton.test.tsx`): `RoundIconButton` e
+    `CloseButton` cerchi di vetro vero con `NativeGlass` (velatura dove
+    non c'è), segno nel colore pieno del testo;
+  - `ui/BackButton.tsx` (+ `BackButton.test.tsx`): lo stesso cerchio;
+  - `screens/HoldButton.tsx`, `screens/RunNoRouteButton.tsx`: faccia
+    `plain` / `round` (velatura, non galleggiano);
+  - `gym/gymStyles.ts` resta fuori: è uno `StyleSheet`, la faccia dipende
+    dalla modalità e va messa dove si usa, nella fetta delle schermate
+    di allenamento; `tokens.ts` solo se serve, solo aggiunte.
+  - Prova al simulatore prima della PR: contrasto del segno sul vetro
+    vero sopra una foto chiara e una scura (mappa e `MealPhoto`).
 - **2 — Il comando giallo** (`route/RoutePanel.tsx` `DrawButton`), dopo
   la 540 E2 che tiene `RoutePanel.tsx`.
 - **3…n — Le schermate a gruppi**: allenamento (gym, pool, training),

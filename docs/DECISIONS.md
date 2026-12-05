@@ -676,16 +676,16 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0441 — Tutti i tasti in stile Liquid Glass (TASK-561): la «Capsula» di ADR-0383 sui tasti, una famiglia sola di pillole di vetro, cerchi di vetro per i tasti tondi, il giallo resta giallo col filo di luce; direzione da scegliere fra A (solo velatura, OTA) e B (più il vetro vero sui tasti che galleggiano) · 2026-12-05 · Proposta
+- ADR-0441 — Tutti i tasti in stile Liquid Glass (TASK-561): la «Capsula» di ADR-0383 sui tasti, una famiglia sola di pillole di vetro, cerchi di vetro per i tasti tondi, il giallo resta giallo col filo di luce; scelta dell'utente: B (velatura su tutti i tasti più il vetro vero sui tasti che galleggiano), OTA · 2026-12-05 · Attiva
 
 
 ## Voci nuove
 
 ## ADR-0441 — Tutti i tasti dell'app in stile Liquid Glass
 
-**Data**: 2026-12-05 · **Stato**: Proposta (direzione da scegliere
-dall'utente con le foto del simulatore) · **Task**: TASK-561 · numero
-dal Coordinatore (fork 4)
+**Data**: 2026-12-05 · **Stato**: Attiva (l'utente il 2026-12-05,
+sulle foto prima/dopo di A e su quelle del vetro vero di TASK-469:
+«Direzione b») · **Task**: TASK-561 · numero dal Coordinatore (fork 4)
 
 **Contesto.** L'utente il 2026-12-05: «Rendi i tasti più belli tipo
 Liquid Glass», poi «Tutti i tasti dell'app». TASK-469 (ADR-0383,
@@ -708,6 +708,14 @@ componenti condivisi (`CloseButton`, `HoldButton`, `RunNoRouteButton`,
 3. In tutte e due: con «Riduci trasparenza» o «Aumenta contrasto» i tasti
    restano piatti come oggi; contrasto ≥ 4,5:1; la zona da toccare non
    cambia.
+
+**Scelta dell'utente: B.** Tutti i tasti prendono le facce di A; i tasti
+tondi che galleggiano sopra mappa e foto (`RoundIconButton`,
+`CloseButton`, `BackButton`) sono di vetro vero con `NativeGlass` dove il
+telefono lo disegna (1.2.0 su iOS 26), altrove la velatura di A. Sul
+vetro vero il segno del tasto sta nel colore pieno del testo, come vuole
+`NativeGlass`, e ogni tasto si misura sopra una foto chiara e una scura
+prima della sua PR (vincolo 2): se non arriva a 4,5:1 resta la velatura.
 
 **Deciso dall'agente su delega dell'utente.** Le facce stanno in un file
 nuovo (`ui/buttonGlass.ts`) che riusa `glassRaise`, `segmentTrackFace` e

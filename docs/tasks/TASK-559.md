@@ -1,8 +1,8 @@
 # TASK-559 — CI più veloce e più leggera (gruppo 7 della scansione del 2026-12-04)
 
-**Stato**: In corso · C1a, C5a, C4, C2 in main; C1b = PR #2005 (pronta
-dopo l'ultimo merge di main); C5b pronta in locale, si apre dopo la #2005;
-poi C3, C5c
+**Stato**: In corso · C1a, C5a, C4, C2, C1b, C5b in main, più la
+correzione della cache di Jest (#2071); seguito C1b = PR #2084; C3 = bozza
+#2072, aspetta il «C3 via» del Coordinatore; poi C5c
 **Fase**: 5 · **Filone**: piccola corsia (CI)
 **Branch**: parte 0 `docs/TASK-559-part-0` (senza PR, la raccoglie il
 Coordinatore); poi una PR per parte, ognuna da `main`
@@ -310,9 +310,26 @@ out/coordinatore/annulla-ci-superate.sh              (C3, fuori dal repo, del Co
   `test_profiles`, `test_yoga_classes`.
 - xdist (2026-12-05): scelta dell'utente «sì, solo se serve»; non serve
   dopo C1a, C1b e C5b, quindi nessuna dipendenza nuova.
-- C5b (preparata il 2026-12-05): ogni file pesa i test che pytest
-  raccoglie; sui tempi veri della run della C1b la parte più lenta passa
-  da +21,5 % a +9 % sulla media (previsti 705/662/736/800 s contro
-  882/554/628/840 s). Ogni parte scrive l'impronta della divisione; `api`
-  fallisce se sono diverse o ne manca una. Tempi per file in
-  `out/TASK-559/c5b/`.
+- C1b (2026-12-05): unita be6c5562 dopo due merge di main (nessun file
+  nuovo da spostare: i test nuovi importano fixture già spostate).
+- C5b (2026-12-05): PR #2052, 4fba8b06. Ogni file pesa i test che pytest
+  raccoglie; solo pytest, la parte più lenta passa da +21 % a +15 % sulla
+  media (885/559/634/848 → 919/705/852/710 s, run più lenta dell'8 %), il
+  distacco fra la più lenta e la più veloce da 326 a 214 s. Ogni parte
+  scrive l'impronta della divisione (output `fp_<parte>`), `api` fallisce
+  se sono diverse o ne manca una: le quattro impronte arrivano uguali.
+  Tempi per file in `out/TASK-559/c5b/` e `c5b-after/`.
+- Cache di Jest (2026-12-05): PR #2071, c9618b53. Con la cartella di Jest
+  nella cache il passo Test durava 439–461 s su main, senza 322 s (1679
+  suite): resta la cache di node_modules e di ESLint/Prettier.
+- Seguito C1b (2026-12-05): PR #2084, `test_accounts`, `test_connection_pool`,
+  `test_profiles` sulla copia (77 test in locale). `test_yoga_classes`
+  resta sul vuoto finché la #2079 lo tocca.
+- C3 (2026-12-05): bozza #2072. `ci-main` con cancel-in-progress, rilancio
+  con `workflow_dispatch` e `sha` (gruppo `ci-release-<sha>`, titolo
+  «CI release <sha>»), job `release-sha` che ferma uno `sha` fuori da
+  main. Dopo il «C3 via» e il merge, due prove di rilancio (sì del
+  Coordinatore).
+- C5c (preparata): job `docker-arm64` su `ubuntu-24.04-arm` al posto della
+  build ARM64 emulata (265 dei 373 s del job docker); si apre dopo la C3,
+  con `needs: release-sha`.

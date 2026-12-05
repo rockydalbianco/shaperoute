@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0446 — I dati che stanno solo sul telefono (TASK-566): scrittura con la copia accanto (`keptValue`, `ownedKept`), yoga e sci di ogni account, `ownedFile` che non perde il file comune se lo spostamento si interrompe · 2026-12-05 · Attiva
 
 ## Voci nuove
 
@@ -1224,6 +1225,74 @@ di schermate nuove.
 passo sul server col sì dell'utente; quattro sport in più da mantenere in
 icone, traduzioni, Salute, orologio e scheda dello store. È un filone nuovo
 rispetto ai tre del 2026-11-26, aperto dalla richiesta diretta dell'utente.
+
+## ADR-0446 — I dati che stanno solo sul telefono: scrittura con la copia accanto e file di ogni account
+
+**Stato**: Attiva · 2026-12-05 · TASK-566. Deciso dall'agente su delega
+dell'utente; le scelte di prodotto sono dell'utente: «Sì, tutti e 6»
+(scansione dei difetti del 2026-12-05), «Sì, per account» per yoga e sci,
+«Sì, fallo» per lo spostamento sicuro del file comune. Numero dal
+Coordinatore (fork 4). Estende TASK-252 (`storage/keptList.ts`) e
+ADR-0406 (i dati di ogni account).
+
+**Contesto**: molti store dell'app tengono dati che esistono solo sul
+telefono: corpo, zone del cuore, pesate, alimentazione, foto dei pasti,
+sci, progressi dei corsi di yoga. Li scrivevano con `create` + `write` di
+`expo-file-system`, che non è atomico: `create` svuota il file prima della
+scrittura. Un'app chiusa a metà lasciava il file vuoto, e il salvataggio
+successivo cancellava tutta la storia. `keptList` risolveva già il
+problema, ma solo per le liste e per un nome fisso. Inoltre `ownedFile`
+spostava il file comune (scritto prima di TASK-507, o senza nessuno
+connesso) al primo account che lo leggeva con le stesse tre chiamate: uno
+spostamento interrotto dopo `create` perdeva i dati e non si riprovava più.
+
+**Decisione**:
+
+1. **`storage/keptValue.ts`** (`keptValue(fileOf, copyOf)`,
+   `keptDocument(name)`): un valore qualsiasi si scrive prima in
+   `<file>.copy`, poi nel file. In lettura vale il file; se manca, è vuoto
+   o non si legge, vale la copia. Salvare `null` cancella prima la copia,
+   poi il file. Un file scritto da una versione vecchia, senza copia, si
+   legge come prima: nessuna migrazione.
+2. **`storage/ownedKept.ts`** (`ownedKept(name)`): lo stesso, per i file
+   di un account (`ownedFile`). A ogni lettura chiede prima la copia e poi
+   il file, così il file comune e la sua copia passano allo **stesso**
+   account. Una copia rimasta indietro arriverebbe al prossimo account
+   con i dati del primo.
+3. **Per account** (scelta dell'utente): corpo, zone e pesate (già da
+   ADR-0406), giornate e note dello sci, progressi dei corsi di yoga.
+   `forgetPhoneDataOf` (`account/phoneOwners.ts`) cancella i file **e le
+   loro copie**.
+4. **`ownedFile` sposta senza perdere** il file comune. Dove il telefono
+   ha `moveSync` lo sposta intero. Altrimenti scrive il file dell'account,
+   lo rilegge intero e solo allora cancella il comune. Alla lettura dopo,
+   se il comune c'è ancora:
+   - file dell'account mancante: il comune si sposta;
+   - file dell'account intero con lo stesso testo: il comune si cancella;
+   - file dell'account intero con un altro testo: il comune aspetta, come
+     prima;
+   - file dell'account vuoto o rotto, comune intero: il comune prende il
+     suo posto, salvo che la copia dell'account tenga un altro testo
+     intero (è l'ultimo salvataggio dell'account e `keptValue` la legge).
+
+   `ownerFile`, `setCurrentOwner` e `forgetOwnedFile` non cambiano.
+5. **`courseProgress`** limita i giorni fatti alla lunghezza del corso e
+   conserva i progressi dei corsi che l'app non conosce più, così un
+   salvataggio non li cancella.
+
+**Alternative scartate**:
+- un database sul telefono (SQLite o simili): dipendenza nuova e
+  migrazione di tutti gli store per un problema che una copia risolve;
+- scrivere in un file a parte e poi spostarlo sopra (come `trackStore`)
+  in ogni store: dipende da `moveSync`, che non tutti i file system dei
+  test hanno, e lascia comunque da gestire lo spostamento interrotto;
+- lasciare yoga e sci del telefono: l'utente ha scelto «per account».
+
+**Conseguenze**: ogni store a rischio occupa il doppio dello spazio, che
+per questi dati è piccolo. Un file comune spostato a metà e poi letto da
+un **altro** account va a quell'account: sono i dati del telefono di prima,
+come succedeva già. Un nuovo store che tiene dati solo sul telefono deve
+usare `keptValue`, `keptList` o `ownedKept`, non `create` + `write`.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

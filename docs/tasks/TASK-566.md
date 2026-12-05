@@ -6,10 +6,9 @@
 **Fase**: 5 · **Filone**: corsia piccola (scansione dei difetti del 2026-12-05)
 **Branch**: parte 0 `docs/TASK-566-part-0` (senza PR, la raccoglie il
 Coordinatore nel lotto docs); codice `fix/TASK-566-<parte>`, una PR a parte
-**ADR**: nessuna voce nuova per ora: estende il rimedio di TASK-252
-(`storage/keptList.ts`). Il nuovo `storage/keptValue.ts` è «deciso
-dall'agente su delega dell'utente»; se il Coordinatore vuole una voce in
-`DECISIONS.md`, il numero lo dà lui
+**ADR**: ADR-0446 (numero dal Coordinatore, 2026-12-05): scrittura con la
+copia accanto (`keptValue`, `ownedKept`) e file di ogni account; estende
+TASK-252 (`storage/keptList.ts`) e ADR-0406
 **Numero**: dal Coordinatore (fork 4) il 2026-12-05
 **Fonte**: `out/prova-app-2026-12-05/PROPOSTE.md`, gruppo 4 (G4-1, G4-2),
 nel checkout principale; l'utente: «Sì, tutti e 6»

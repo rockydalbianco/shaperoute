@@ -122,3 +122,26 @@ def test_ci_runs_the_python_of_the_image() -> None:
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")
     used = set(re.findall(r'python-version: "([\d.]+)"', ci))
     assert used == {f"{image.group(1)}.{image.group(2)}"}
+
+
+# --- tools/freeze_check.py, the image's pip freeze against the file ---
+
+
+def test_a_freeze_at_the_pinned_versions_passes() -> None:
+    from freeze_check import faults
+
+    pinned = "# comment\nnumpy==2.5.5\nPyJWT==2.15.1\n"
+    assert faults(pinned, "numpy==2.5.5\npyjwt==2.15.1\n") == []
+    assert faults(pinned, "numpy==2.5.6\n") == [
+        "numpy==2.5.6: constraints.txt says 2.5.5"
+    ]
+    assert faults(pinned, "scipy==1.0\n") == ["scipy==1.0: not in constraints.txt"]
+
+
+def test_the_packages_that_draw_the_routes_are_pinned() -> None:
+    """The packages the engine and the API stand on, by name."""
+    from freeze_check import exact
+
+    pinned = exact(CONSTRAINTS.read_text("utf-8"))
+    for name in ("numpy", "networkx", "osmnx", "shapely", "pyproj", "fastapi"):
+        assert name in pinned

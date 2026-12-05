@@ -1,0 +1,53 @@
+{
+  "booked": [
+    {
+      "id": "5f0c2a1e-8b7d-4c3a-9e6f-1d2b3c4a5e60",
+      "title": "Morning flow",
+      "about": "Slow and steady.\nBring a mat.",
+      "starts_at": "2026-12-04T07:00:00Z",
+      "minutes": 60,
+      "level": "gentle",
+      "language": "it",
+      "seats": 8,
+      "booked": 3,
+      "seats_left": 5,
+      "status": "upcoming",
+      "teacher": {
+        "public_id": "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13",
+        "username": "ada_yoga",
+        "photo": null,
+        "photo_url": null,
+        "about": "Hatha since 2012."
+      },
+      "i_booked": true,
+      "mine": false,
+      "link_opens_at": "2026-12-04T06:45:00Z",
+      "link": "https://meet.example.com/ada-morning-flow"
+    },
+    {
+      "id": "c7d1e2f3-0a4b-4c5d-9e8f-7a6b5c4d3e21",
+      "title": "Evening yin",
+      "about": null,
+      "starts_at": "2026-12-06T19:00:00Z",
+      "minutes": 75,
+      "level": "gentle",
+      "language": "en",
+      "seats": 10,
+      "booked": 4,
+      "seats_left": 6,
+      "status": "cancelled",
+      "teacher": {
+        "public_id": "3b9d2e10-7c4a-4f8e-a1d6-5e2f9c0b7a44",
+        "username": "cleo.yin",
+        "photo": null,
+        "photo_url": null,
+        "about": null
+      },
+      "i_booked": true,
+      "mine": false,
+      "link_opens_at": "2026-12-06T18:45:00Z",
+      "link": null
+    }
+  ],
+  "teaching": []
+}

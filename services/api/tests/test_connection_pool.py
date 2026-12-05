@@ -302,7 +302,7 @@ def started(
 def test_the_api_closes_its_pool_when_it_stops(
     started: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def run(app: FastAPI, host: str, port: int) -> None:
+    def run(app: FastAPI, host: str, port: int, **_: object) -> None:
         database: Database = app.state.accounts.database
         pool = the_pool(database)
         with TestClient(app) as client:
@@ -329,7 +329,7 @@ def test_the_api_closes_its_pool_when_it_stops(
 def test_the_pool_closes_when_the_app_never_started(
     started: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def run(app: FastAPI, host: str, port: int) -> None:
+    def run(app: FastAPI, host: str, port: int, **_: object) -> None:
         database: Database = app.state.accounts.database
         pool = the_pool(database)
         started["pool"] = pool

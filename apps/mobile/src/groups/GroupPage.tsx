@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { sessionEnded } from "../account/messages";
 import type { AccountOutcome } from "../api/accounts";
+import { personPhotoSource } from "../api/people";
 import { FeedPost } from "../feed/FeedPost";
 import { shownPost } from "../feed/feedPosts";
 import { fetchGroupOutings } from "../groupRuns/groupRunsApi";
@@ -34,6 +35,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { useBackCloses } from "../ui/backLayers";
 import { useEdgeBack } from "../ui/EdgeBack";
 import { Tap } from "../ui/Tap";
@@ -408,14 +410,7 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
         contentContainerStyle={[styles.content, { paddingTop, paddingBottom }]}
       >
         <View style={styles.titleRow}>
-          <Tap
-            style={styles.back}
-            onPress={onBack}
-            accessibilityRole="button"
-            accessibilityLabel={t("Back")}
-          >
-            <Text style={styles.backText}>←</Text>
-          </Tap>
+          <BackButton onPress={onBack} />
           <Text style={styles.eyebrow} accessibilityRole="header">
             {t("Groups")}
           </Text>
@@ -560,6 +555,7 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
                     key={one.public_id}
                     person={one}
                     note={roleLabel(one.role)}
+                    source={personPhotoSource(apiUrl, token, one, apiKey)}
                     onOpen={openProfile}
                   />
                 ))}
@@ -791,16 +787,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.sm,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   eyebrow: {
     color: color.textMuted,

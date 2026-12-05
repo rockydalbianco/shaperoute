@@ -106,7 +106,21 @@ export type ToPage =
   /** Off the route (TASK-303): a dotted line from the runner to where the
    * route goes on, `showRejoin`; none after. */
   | { type: "showRejoin"; line: LngLat[] }
-  | { type: "clearRejoin" };
+  | { type: "clearRejoin" }
+  /** The guide of «Draw on the map» (TASK-347 part E3): a photo under the
+   * figure, see-through; none takes it away. */
+  | { type: "setGuide"; guide: GuideOnPage | null };
+
+/** The photo to trace on the map of «Draw on the map» (TASK-347 part E3):
+ * a data URI, its corners (top left, top right, bottom right, bottom
+ * left), how much of it shows, and whether the fingers move and size it —
+ * one drags it, two size it, as with «Move»; told back as `guide`. */
+export type GuideOnPage = {
+  url: string;
+  corners: LngLat[];
+  opacity: number;
+  adjusting: boolean;
+};
 
 /** What fingers do on the map of «Draw on the map» (TASK-281): «Draw», one
  * finger draws, and two move and zoom the map (TASK-331); «Line» (TASK-331
@@ -128,6 +142,9 @@ export type CanvasOnPage = {
   links: boolean[];
   /** The lines a finger may bend with «Move», by their index. */
   bendable: number[];
+  /** Of those, the lines tapped point by point: held, only the corner
+   * moves, and they do not bend (TASK-347 part E2). None when left out. */
+  cornered?: number[];
   /** The points of a straight line being tapped, the first to close it. */
   marks: LngLat[];
   /** The middle of the figure's frame, told back moved or sized. */
@@ -192,6 +209,9 @@ export type FromPage =
   /** The start dot dragged with «Move» and left (TASK-426): where on its
    * line, and how many metres a pixel is, for a finger's reach. */
   | { type: "started"; lngLat: LngLat; metresPerPx: number }
+  /** The guide moved and sized by the fingers (TASK-347 part E3): by how
+   * many degrees of longitude and of latitude, and how many times wider. */
+  | { type: "guide"; by: LngLat; factor: number }
   | { type: "error"; message: string };
 
 export function setPosition(point: LatLon): ToPage {
@@ -478,6 +498,7 @@ export function setCanvas(canvas: {
   lines: LatLon[][];
   links: boolean[];
   bendable: number[];
+  cornered?: number[];
   marks: LatLon[];
   centre: LatLon | null;
   shrink: number;
@@ -503,6 +524,16 @@ export function setCanvas(canvas: {
     ...(canvas.startLine === undefined
       ? {}
       : { startLine: canvas.startLine.map(toLngLat) }),
+  };
+}
+
+/** The photo to trace under the figure (TASK-347 part E3), or none. */
+export function setGuide(
+  guide: { url: string; corners: LatLon[]; opacity: number; adjusting: boolean } | null,
+): ToPage {
+  return {
+    type: "setGuide",
+    guide: guide === null ? null : { ...guide, corners: guide.corners.map(toLngLat) },
   };
 }
 
@@ -648,6 +679,12 @@ export function parsePageMessage(data: string): FromPage | null {
     const { lngLat, metresPerPx } = message;
     return isLngLat(lngLat) && isScale(metresPerPx)
       ? { type: "started", lngLat: [lngLat[0], lngLat[1]], metresPerPx }
+      : null;
+  }
+  if (message.type === "guide" && "by" in message && "factor" in message) {
+    const { by, factor } = message;
+    return isLngLat(by) && isScale(factor)
+      ? { type: "guide", by: [by[0], by[1]], factor }
       : null;
   }
   if (message.type === "centre" && "lngLat" in message) {

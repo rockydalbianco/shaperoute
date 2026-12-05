@@ -303,7 +303,7 @@ test("a bodyweight plan with running: no kg, A and B, more reps and seconds (TAS
   );
   expect(screen.getByTestId("session-item-2")).toHaveTextContent(/Pull-up/);
   expect(screen.getByText("A pull-up bar")).toBeOnTheScreen();
-  expect(screen.queryByText("Write the kg at the first workout")).toBeNull();
+  expect(screen.queryByText("Write the weight at the first workout")).toBeNull();
   await fireEvent.press(screen.getByTestId("wizard-next"));
 
   // 4. More each week: 15 · 40 s, 16 · 45 s, 17 · 50 s, then lighter.
@@ -823,4 +823,44 @@ test("a new plan has nothing to delete", async () => {
     />,
   );
   expect(screen.queryByTestId("plan-delete")).toBeNull();
+});
+
+test("opened on one plan: its page at once, and done with it the sheet closes (TASK-542)", async () => {
+  mergePlans(OWNER, [MUSCLE, PUSH]);
+  const onClose = jest.fn();
+  await shown(
+    <GymPlansSheet
+      visible
+      startPlan={PUSH.key}
+      onClose={onClose}
+      fetchFn={api([MUSCLE, PUSH]) as unknown as typeof fetch}
+    />,
+  );
+  // The plan's page, as its row in the list opens it: not the list.
+  expect(screen.queryByTestId("gym-plans")).toBeNull();
+  expect(screen.getByText("STEP 3 OF 5")).toBeOnTheScreen();
+  expect(screen.getByTestId("session-item-0")).toHaveTextContent(/Bench press/);
+
+  // Deleted from there: back where it was touched, not to the list.
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await fireEvent.press(screen.getByTestId("plan-delete"));
+  await act(async () => {
+    alert.mock.calls[0][2]?.find((one) => one.style === "destructive")?.onPress?.();
+  });
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(plansOf(OWNER).map((one) => one.key)).toEqual([MUSCLE.key]);
+  alert.mockRestore();
+});
+
+test("a plan to open that is no longer there: the list", async () => {
+  mergePlans(OWNER, [MUSCLE]);
+  await shown(
+    <GymPlansSheet
+      visible
+      startPlan="gone"
+      onClose={jest.fn()}
+      fetchFn={api([MUSCLE]) as unknown as typeof fetch}
+    />,
+  );
+  expect(screen.getByTestId("gym-plans")).toBeOnTheScreen();
 });

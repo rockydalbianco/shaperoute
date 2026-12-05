@@ -426,7 +426,7 @@ function TileView({
           </View>
           {large && kind === "distance" && value !== null && (
             <Text style={[styles.unitLine, { color: face.label }]}>
-              {value.unit === "mi" ? t("miles") : "kilometres"}
+              {value.unit === "mi" ? t("miles") : t("kilometres")}
             </Text>
           )}
         </Pressable>

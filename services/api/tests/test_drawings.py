@@ -104,6 +104,10 @@ SOURCE |= {"track_photo"}
 # The plan of a gym plan posted, TASK-485 (test_plan_posts.py).
 NEW_FIELDS |= {"plan"}
 SOURCE |= {"plan"}
+# The routine of a stretching routine posted, TASK-466 part E
+# (test_routine_posts.py).
+NEW_FIELDS |= {"routine"}
+SOURCE |= {"routine"}
 # A race's flights on the post's line, TASK-305 part R6e
 # (test_drawing_flight.py).
 NEW_FIELDS |= {"flight"}

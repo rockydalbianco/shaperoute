@@ -18,7 +18,7 @@ import {
   View,
 } from "react-native";
 
-import { decimal, t, tLater } from "../i18n";
+import { t, tLater } from "../i18n";
 import { appLanguage } from "../i18n/language";
 import { SportIcon } from "../sportSigns/SportIcon";
 import {
@@ -30,6 +30,9 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
+import { CloseButton } from "../ui/CloseButton";
+import { SectionHeader } from "../ui/SectionHeader";
 import {
   BODYWEIGHT_GOALS,
   EQUIPMENT_OPTIONS,
@@ -82,6 +85,7 @@ import {
 import { outingTitle } from "./outingDay";
 import { OutingDayEditor } from "./OutingDayEditor";
 import { planReminderOn, setPlanReminder } from "./planReminder";
+import { planWeightStep } from "./planUnits";
 import {
   MAX_TARGET_DAYS,
   sportDays,
@@ -158,12 +162,12 @@ const MODES: readonly { mode: GymPlanMode; title: string; line: string }[] = [
   {
     mode: "load",
     title: tLater("More load each week"),
-    line: tLater("+{kg} kg, the last week lighter to recover"),
+    line: tLater("{weight}, the last week lighter to recover"),
   },
   {
     mode: "reps",
     title: tLater("More reps each week"),
-    line: tLater("10, 11, 12, then more kg and back to 10"),
+    line: tLater("10, 11, 12, then more weight and back to 10"),
   },
   {
     mode: "alternate",
@@ -202,11 +206,6 @@ function exampleItems(program: GymProgram) {
     reps: items.find((item) => item.reps !== undefined && item.load_kg === undefined),
     held: items.find((item) => item.kind === "timed" && item.duration_s !== undefined),
   };
-}
-
-/** «2,5», «5»: kg without a needless «,0». */
-export function kgText(kg: number): string {
-  return Number.isInteger(kg) ? String(kg) : decimal(kg);
 }
 
 /** «Get back in shape»: the beginner's pace and long run at first. */
@@ -261,7 +260,8 @@ function nextMonday(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 }
 
-/** What a week of the cycle is, under its bar: «+2.5 kg», «Lighter»,
+/** What a week of the cycle is, under its bar: «+2.5 kg» («+5.5 lb» with
+ * miles), «Lighter»,
  * «11 reps», «A», «B». */
 function weekCaption(program: GymProgram, week: number): string {
   if (program.custom.some((one) => one.week === week) && program.mode !== "alternate") {
@@ -274,7 +274,7 @@ function weekCaption(program: GymProgram, week: number): string {
       }
       return week === 1
         ? t("Base@@week")
-        : `+${kgText(program.step_kg * (week - 1))} kg`;
+        : planWeightStep(program.step_kg * (week - 1));
     case "reps": {
       if (!hasGym(program)) {
         if (program.weeks >= 3 && week === program.weeks) {
@@ -294,7 +294,7 @@ function weekCaption(program: GymProgram, week: number): string {
       const step = week - 1;
       if (step % 3 === 0) {
         const kg = Math.floor(step / 3) * program.step_kg;
-        return kg > 0 ? `+${kgText(kg)} kg` : t("Base@@week");
+        return kg > 0 ? planWeightStep(kg) : t("Base@@week");
       }
       return step % 3 === 1 ? t("+1 rep") : t("+{n} reps", { n: String(step % 3) });
     }
@@ -889,17 +889,11 @@ export function GymPlanWizard({
   return (
     <View style={styles.wizard} testID="plan-wizard">
       <View style={styles.top}>
-        <Pressable
-          style={({ pressed }) => [styles.round, pressed && styles.pressed]}
-          onPress={back}
-          accessibilityRole="button"
-          accessibilityLabel={index === 0 && week === null ? t("Close") : t("Back")}
-          testID="wizard-back"
-        >
-          <Text style={styles.roundText}>
-            {index === 0 && week === null ? "✕" : "‹"}
-          </Text>
-        </Pressable>
+        {index === 0 && week === null ? (
+          <CloseButton onPress={back} testID="wizard-back" />
+        ) : (
+          <BackButton onPress={back} testID="wizard-back" />
+        )}
         <Text style={styles.stepLabel}>
           {(step === "door"
             ? t("New plan")
@@ -1034,7 +1028,7 @@ export function GymPlanWizard({
         })}
         {sports.includes("body") && (
           <>
-            <Text style={styles.label}>{t("What do you have?").toUpperCase()}</Text>
+            <SectionHeader title={t("What do you have?").toUpperCase()} />
             <View style={styles.counts}>
               {EQUIPMENT_OPTIONS.map((one) => {
                 const on = one.equipment === equipment;
@@ -1117,9 +1111,12 @@ export function GymPlanWizard({
     const current = daysOf(sport).length;
     return (
       <View key={sport}>
-        <Text style={styles.label}>
-          {(withDoor || !run ? sportLabel(sport) : t("And running?")).toUpperCase()}
-        </Text>
+        <SectionHeader
+          title={(withDoor || !run
+            ? sportLabel(sport)
+            : t("And running?")
+          ).toUpperCase()}
+        />
         <View style={styles.counts}>
           {choices.map((count) => {
             const on = current === count;
@@ -1207,7 +1204,7 @@ export function GymPlanWizard({
         {withDoor
           ? sports.filter(isEndurance).map(countRow)
           : roundOfDays().includes("run") && countRow("run")}
-        <Text style={styles.label}>{t("Your week").toUpperCase()}</Text>
+        <SectionHeader title={t("Your week").toUpperCase()} />
         <View style={styles.weekDays}>
           {WEEK_DAYS.map((day, i) => {
             const number = i + 1;
@@ -1272,9 +1269,7 @@ export function GymPlanWizard({
         </Text>
         {sessions.length > 0 && !scratch && (
           <View style={styles.card}>
-            <Text style={[styles.label, styles.cardLabel]}>
-              {t("How the work is split").toUpperCase()}
-            </Text>
+            <SectionHeader title={t("How the work is split").toUpperCase()} />
             {sessions.map((session) => (
               <View key={session.day} style={styles.splitRow}>
                 {mark(sessions, session)}
@@ -1480,7 +1475,7 @@ export function GymPlanWizard({
                       EQUIPMENT_OPTIONS.find((one) => one.equipment === equipment)
                         ?.title ?? "",
                     )
-                : t("Write the kg at the first workout")}
+                : t("Write the weight at the first workout")}
             </Text>
           </View>
         )}
@@ -1576,7 +1571,7 @@ export function GymPlanWizard({
                 <Text style={styles.optionTitle}>{t(one.title)}</Text>
                 <Text style={styles.optionLine}>
                   {t(one.line, {
-                    kg: kgText(current.step_kg || 2.5),
+                    weight: planWeightStep(current.step_kg || 2.5),
                     n: String(length),
                   })}
                 </Text>
@@ -1586,7 +1581,7 @@ export function GymPlanWizard({
         })}
         {counted && (
           <View style={styles.cycle}>
-            <Text style={styles.label}>{t("Weeks").toUpperCase()}</Text>
+            <SectionHeader title={t("Weeks").toUpperCase()} />
             <View style={styles.counts}>
               {CYCLE_WEEKS.map((count) => {
                 const on = count === length;
@@ -1693,7 +1688,9 @@ export function GymPlanWizard({
     }
     const modeLine =
       current.mode === "load"
-        ? t("+{kg} kg a week · the last one lighter", { kg: kgText(current.step_kg) })
+        ? t("{weight} a week · the last one lighter", {
+            weight: planWeightStep(current.step_kg),
+          })
         : current.mode === "reps"
           ? t("A rep more each week")
           : current.mode === "alternate"
@@ -1702,7 +1699,7 @@ export function GymPlanWizard({
     return (
       <>
         {heading(t("All set"))}
-        <Text style={styles.label}>{t("Name").toUpperCase()}</Text>
+        <SectionHeader title={t("Name").toUpperCase()} />
         <TextInput
           style={styles.input}
           value={name}
@@ -1713,7 +1710,7 @@ export function GymPlanWizard({
           accessibilityLabel={t("Plan name")}
           testID="plan-name"
         />
-        <Text style={styles.label}>{t("It starts").toUpperCase()}</Text>
+        <SectionHeader title={t("It starts").toUpperCase()} />
         <View style={styles.counts}>
           {choices.map((one) => {
             const on = one.iso === startsOn;
@@ -1819,10 +1816,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: MIN_TAP_SIZE / 2,
   },
-  roundText: {
-    color: color.text,
-    fontSize: fontSize.heading,
-  },
   stepLabel: {
     ...font.label,
     color: color.textMuted,
@@ -1850,11 +1843,8 @@ const styles = StyleSheet.create({
     marginBottom: space.xs,
   },
   title: {
+    ...font.title,
     color: color.text,
-    fontSize: 28,
-    lineHeight: 33,
-    fontWeight: fontWeight.bold,
-    letterSpacing: -0.5,
   },
   lead: {
     ...font.body,
@@ -1938,11 +1928,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: fontWeight.semibold,
   },
-  label: {
-    ...font.label,
-    color: color.textMuted,
-    marginTop: space.xs,
-  },
   weekDays: {
     flexDirection: "row",
     gap: 6,
@@ -2004,9 +1989,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.border,
     backgroundColor: color.surface,
-  },
-  cardLabel: {
-    marginTop: 0,
   },
   splitRow: {
     flexDirection: "row",

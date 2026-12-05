@@ -37,11 +37,11 @@ import {
   readConversation,
   sendMessage,
 } from "../api/messages";
-import { personPhotoUri } from "../api/people";
+import { type PersonPicture, personPhotoSource } from "../api/people";
 import { useFavoritesDoor } from "../favorites/favoritesDoor";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { t } from "../i18n";
-import { Avatar } from "../profile/Avatar";
+import { PersonPhoto } from "../profile/PersonPhoto";
 import { ReportMenu } from "../social/ReportMenu";
 import {
   color,
@@ -74,6 +74,7 @@ import { useMessagesDoor } from "./messagesDoor";
 import { type MessageFile, pickMessageFile } from "./pickMessageMedia";
 import { VideoPoster } from "./VideoPoster";
 import { LiveViewScreen } from "../liveShare/LiveViewScreen";
+import { BackButton } from "../ui/BackButton";
 
 /** How often an open conversation is asked again while the two write: a
  * reply within seconds. Slower after a while of silence (RHYTHM). */
@@ -711,15 +712,12 @@ export function ConversationScreen({
   return (
     <View style={styles.screen}>
       <View style={styles.titleRow}>
-        <Pressable
-          style={styles.back}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-        >
-          <Text style={styles.backText}>←</Text>
-        </Pressable>
-        <Avatar name={who.username} size={PHOTO_SIDE} photo={personPhotoUri(who)} />
+        <BackButton onPress={onBack} />
+        <PersonPhoto
+          person={who}
+          size={PHOTO_SIDE}
+          source={personPhotoSource(apiUrl, token, who, apiKey)}
+        />
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           {who.username}
         </Text>
@@ -746,7 +744,13 @@ export function ConversationScreen({
             // Outside the list: an inverted list shows its empty part upside down.
             <View style={styles.messages}>
               {(shown.state === "open" || shown.state === "first") &&
-                draft === null && <Starters person={who} onPick={setText} />}
+                draft === null && (
+                  <Starters
+                    person={who}
+                    source={personPhotoSource(apiUrl, token, who, apiKey)}
+                    onPick={setText}
+                  />
+                )}
             </View>
           ) : (
             <FlatList
@@ -973,9 +977,12 @@ function Bubble({
  */
 function Starters({
   person,
+  source,
   onPick,
 }: {
   person: Person;
+  /** Their picture at its address (TASK-556); null: none. */
+  source: PersonPicture | null;
   onPick: (text: string) => void;
 }) {
   const name = person.username;
@@ -990,7 +997,7 @@ function Starters({
       keyboardShouldPersistTaps="handled"
       testID="conversation-empty"
     >
-      <Avatar name={name} size={EMPTY_PHOTO_SIDE} photo={personPhotoUri(person)} />
+      <PersonPhoto person={person} size={EMPTY_PHOTO_SIDE} source={source} />
       <Text style={styles.emptyName} numberOfLines={1}>
         {name}
       </Text>
@@ -1145,20 +1152,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-  },
-  back: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-  },
-  backText: {
-    color: color.text,
-    fontSize: fontSize.title,
   },
   title: {
     flex: 1,

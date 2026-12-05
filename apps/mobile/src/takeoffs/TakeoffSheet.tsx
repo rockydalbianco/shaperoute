@@ -17,6 +17,7 @@ import { durationText } from "../route/runTime";
 import { altitudeLabel } from "../ski/ResortWeather";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { color, fontSize, fontWeight, MIN_TAP_SIZE, space } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
 import { nearDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
@@ -166,17 +167,7 @@ export function TakeoffSheet({ siteId, baseUrl, onClose, onDismiss, fetchFn }: P
         <Text style={styles.title} accessibilityRole="header">
           {siteName(site)}
         </Text>
-        {onDismiss && (
-          <Pressable
-            style={styles.dismiss}
-            onPress={onDismiss}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-            testID="takeoff-dismiss"
-          >
-            <Text style={styles.value}>✕</Text>
-          </Pressable>
-        )}
+        {onDismiss && <CloseButton onPress={onDismiss} testID="takeoff-dismiss" />}
       </View>
       <Text style={styles.muted}>
         {[
@@ -295,12 +286,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: space.md,
-  },
-  dismiss: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
   },
   body: {
     gap: space.sm,

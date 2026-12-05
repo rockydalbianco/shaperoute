@@ -19,6 +19,12 @@
     "windsurfing",
     "kitesurfing",
     "surfing",
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
     "gym",
     "stretching",
     "yoga",
@@ -26,7 +32,8 @@
     "pool",
     "photos",
     "sleep",
-    "plans"
+    "plans",
+    "routines"
   ],
-  "this_app": "swimming,hiking,mountain_biking,inline_skating,snowshoeing,wheelchair,walking,gravel_biking,skiing,xc_skiing,ski_touring,paragliding,alpinism,sailing,windsurfing,kitesurfing,surfing,gym,stretching,yoga,trackless,pool,photos,plans,sleep"
+  "this_app": "swimming,hiking,mountain_biking,inline_skating,snowshoeing,wheelchair,walking,gravel_biking,skiing,xc_skiing,ski_touring,paragliding,alpinism,sailing,windsurfing,kitesurfing,surfing,football,futsal,basketball,golf,tennis,padel,gym,stretching,yoga,trackless,pool,photos,plans,routines,sleep"
 }

@@ -109,7 +109,7 @@ describe("«Terms» is a draft", () => {
   test.each(CONTENTS)("in «%s», with its day", (_, content) => {
     expect(content.terms.draft).toBe(true);
     expect(content.terms.updated).toMatch(
-      /^27 (November|novembre) 2026$|^27\. November 2026$|^27 de noviembre de 2026$/,
+      /^4 (December|dicembre|décembre) 2026$|^4\. Dezember 2026$|^4 de diciembre de 2026$/,
     );
   });
 
@@ -134,8 +134,11 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for a paragliding flight's numbers in its post (TASK-479 F4a).
     // And for the chat of a group, its messages and photos (TASK-495 part E).
     // Redated for a picture of «Share» as a photo of the post (TASK-546 part B).
+    // Redated for the photo of a meal read on our server (TASK-489 part M4).
+    // Redated for a ski day's rating and après-ski, shared (TASK-549 part G).
+    // And for the live yoga classes held by teachers (TASK-548 part D).
     expect(content.privacy.updated).toMatch(
-      /^3 December 2026$|^3 dicembre 2026$|^3\. Dezember 2026$|^3 décembre 2026$|^3 de diciembre de 2026$/,
+      /^5 December 2026$|^5 dicembre 2026$|^5\. Dezember 2026$|^5 décembre 2026$|^5 de diciembre de 2026$/,
     );
   });
 
@@ -619,5 +622,47 @@ test("«Privacy» says what a group's chat keeps, who sees it, who deletes it an
   };
   for (const [language, content] of CONTENTS) {
     expect(all(content.privacy)).toMatch(chat[language]);
+  }
+});
+
+test("«Privacy» and «Terms» say what happens to the photo of a meal, its list and its push (TASK-489 M4)", () => {
+  const photo: Record<Language, RegExp> = {
+    en: /If you add food from a photo, the photo is sent to our server with your account[^]*The server keeps the photo only while it reads it: it is not saved, not copied to backups and not used to train models, and no other company receives it[^]*for 30 minutes at most[^]*without your account: never the photo or the foods[^]*it never names the foods/,
+    it: /Se aggiungi cibo da una foto, la foto viene mandata al nostro server insieme al tuo account[^]*Il server tiene la foto solo mentre la legge: non viene salvata, non entra nelle copie di sicurezza e non serve ad addestrare modelli, e nessun'altra azienda la riceve[^]*al massimo 30 minuti[^]*senza il tuo account: mai la foto né i cibi[^]*non nomina mai i cibi/,
+    de: /Wenn du Lebensmittel aus einem Foto hinzufügst, wird das Foto zusammen mit deinem Konto an unseren Server gesendet[^]*Der Server behält das Foto nur, während er es liest: Es wird nicht gespeichert, kommt nicht in Sicherungskopien und wird nicht zum Trainieren von Modellen verwendet, und kein anderes Unternehmen erhält es[^]*höchstens 30 Minuten[^]*ohne dein Konto: nie das Foto oder die Lebensmittel[^]*Sie nennt nie die Lebensmittel/,
+    fr: /Si tu ajoutes des aliments depuis une photo, la photo est envoyée à notre serveur avec ton compte[^]*Le serveur ne conserve la photo que le temps de la lire : elle n'est pas enregistrée, n'entre pas dans les sauvegardes et ne sert pas à entraîner des modèles, et aucune autre entreprise ne la reçoit[^]*30 minutes au plus[^]*sans ton compte : jamais la photo ni les aliments[^]*elle ne nomme jamais les aliments/,
+    es: /Si añades alimentos desde una foto, la foto se envía a nuestro servidor junto con tu cuenta[^]*El servidor conserva la foto solo mientras la lee: no se guarda, no entra en las copias de seguridad y no se usa para entrenar modelos, y ninguna otra empresa la recibe[^]*30 minutos como máximo[^]*sin tu cuenta: nunca la foto ni los alimentos[^]*nunca nombra los alimentos/,
+  };
+  const phoneOnly: Record<Language, string> = {
+    en: "what you write in «Nutrition» and the photos of your meals.",
+    it: "quello che scrivi in «Alimentazione» e le foto dei tuoi pasti.",
+    de: "was du in «Ernährung» einträgst und die Fotos deiner Mahlzeiten.",
+    fr: "ce que tu écris dans «Nutrition» et les photos de tes repas.",
+    es: "lo que escribes en «Nutrición» y las fotos de tus comidas.",
+  };
+  const estimate: Record<Language, RegExp> = {
+    en: /Foods and grams suggested from a photo are estimates made by an AI model[^]*never rely on them for allergies or intolerances/,
+    it: /I cibi e i grammi proposti da una foto sono stime di un modello di AI[^]*non fidarti mai di loro per allergie o intolleranze/,
+    de: /Aus einem Foto vorgeschlagene Lebensmittel und Gramm sind Schätzungen eines KI-Modells[^]*verlass dich bei Allergien oder Unverträglichkeiten nie auf sie/,
+    fr: /Les aliments et les grammes proposés d'après une photo sont des estimations d'un modèle d'IA[^]*ne t'y fie jamais pour les allergies ou les intolérances/,
+    es: /Los alimentos y gramos propuestos a partir de una foto son estimaciones de un modelo de IA[^]*nunca te fíes de ellos para alergias o intolerancias/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(photo[language]);
+    expect(all(content.privacy)).toContain(phoneOnly[language]);
+    expect(all(content.terms)).toMatch(estimate[language]);
+  }
+});
+
+test("«Privacy» says what is kept of one's stretching routines and what their post shows (TASK-466 E)", () => {
+  const routines: Record<Language, RegExp> = {
+    en: /Your stretching routines \(their names, exercises and seconds\) are kept on your phone and on your account/,
+    it: /Le tue routine di stretching \(nome, esercizi e secondi\) restano sul telefono/,
+    de: /Deine Dehn-Routinen \(Name, Übungen und Sekunden\) bleiben auf deinem Telefon/,
+    fr: /Tes routines d'étirements \(nom, exercices et secondes\) restent sur ton téléphone/,
+    es: /Tus rutinas de estiramientos \(nombre, ejercicios y segundos\) se quedan en tu teléfono/,
+  };
+  for (const [language, content] of CONTENTS) {
+    expect(all(content.privacy)).toMatch(routines[language]);
   }
 });

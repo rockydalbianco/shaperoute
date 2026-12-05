@@ -1,17 +1,19 @@
 import { useState } from "react";
-import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { startCategorySession } from "../stretchSport/StretchSessionHost";
 import {
   color,
+  font,
   fontSize,
   fontWeight,
   MIN_TAP_SIZE,
   radius,
   space,
-  tracking,
 } from "../theme/tokens";
+import { CloseButton } from "../ui/CloseButton";
+import { SectionHeader } from "../ui/SectionHeader";
 import { Tap } from "../ui/Tap";
 import { isMove } from "./allExercises";
 import {
@@ -22,7 +24,7 @@ import {
   type When,
 } from "./categoryText";
 import { category, type Choice, compose, settle } from "./compose";
-import { ExercisePage } from "./ExercisePage";
+import { ExercisePage, SafeTop, StretchModal } from "./ExercisePage";
 import type { Exercise } from "./exercises";
 import { useRoutineVideo } from "./RoutineVideoButton";
 import { choiceFor, rememberChoice, useChoices } from "./stretchChoices";
@@ -150,22 +152,13 @@ export function CategoryPage({ categoryKey, onClose }: Props) {
     tint,
   });
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
+    <StretchModal onClose={onClose}>
       <View style={styles.page} testID="stretch-category">
         {/* Under the page's content, at its top corner (RunVideo). */}
         {video.layer}
-        <View style={styles.bar}>
-          {video.pill}
-          <Tap
-            style={styles.close}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-            testID="stretch-category-close"
-          >
-            <Text style={styles.closeText}>✕</Text>
-          </Tap>
-        </View>
+        <SafeTop style={styles.bar}>
+          <CloseButton onPress={onClose} testID="stretch-category-close" />
+        </SafeTop>
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title} accessibilityRole="header">
             {title}
@@ -183,7 +176,7 @@ export function CategoryPage({ categoryKey, onClose }: Props) {
               testID="stretch-when"
             />
           )}
-          <Text style={styles.section}>{t("Length")}</Text>
+          <SectionHeader title={t("Length").toUpperCase()} />
           <Choices
             label={t("Length")}
             options={of.minutes.map((minutes) => ({
@@ -293,21 +286,26 @@ export function CategoryPage({ categoryKey, onClose }: Props) {
           <Text style={styles.stop}>{t("Stop if it hurts.")}</Text>
         </ScrollView>
         <View style={styles.foot}>
-          <Tap
-            style={styles.start}
-            onPress={start}
-            accessibilityRole="button"
-            accessibilityLabel={`${t("Start")}, ${categoryName(key)}`}
-            testID="stretch-category-start"
-          >
-            <Text style={styles.startText}>{t("Start")}</Text>
-          </Tap>
+          {video.problem}
+          <View style={styles.footRow} testID="stretch-category-foot">
+            <Tap
+              style={styles.start}
+              onPress={start}
+              accessibilityRole="button"
+              accessibilityLabel={`${t("Start")}, ${categoryName(key)}`}
+              testID="stretch-category-start"
+            >
+              <Text style={styles.startText}>{t("Start")}</Text>
+            </Tap>
+            {/* Small, beside «Start», which stays the main button (TASK-535 B). */}
+            {video.pill}
+          </View>
         </View>
         {shown !== null && (
           <ExercisePage exercise={shown} tint={tint} onClose={() => setShown(null)} />
         )}
       </View>
-    </Modal>
+    </StretchModal>
   );
 }
 
@@ -319,24 +317,8 @@ const styles = StyleSheet.create({
     backgroundColor: color.background,
   },
   bar: {
-    paddingTop: space.xxl * 1.5,
     paddingHorizontal: space.lg,
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: space.md,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.pill,
-    backgroundColor: color.surfaceRaised,
-  },
-  closeText: {
-    color: color.text,
-    fontSize: fontSize.input,
-    fontWeight: fontWeight.semibold,
+    alignItems: "flex-end",
   },
   content: {
     gap: space.md,
@@ -344,17 +326,8 @@ const styles = StyleSheet.create({
     paddingBottom: space.xl,
   },
   title: {
+    ...font.title,
     color: color.text,
-    fontSize: fontSize.title,
-    fontWeight: fontWeight.bold,
-    letterSpacing: tracking.title,
-  },
-  section: {
-    color: color.textMuted,
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.semibold,
-    letterSpacing: tracking.label,
-    textTransform: "uppercase",
   },
   choices: {
     flexDirection: "row",
@@ -461,12 +434,19 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   foot: {
+    gap: space.xs,
     paddingHorizontal: space.lg,
     paddingTop: space.sm,
     paddingBottom: space.xxl,
     backgroundColor: color.background,
   },
+  footRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+  },
   start: {
+    flex: 1,
     minHeight: MIN_TAP_SIZE,
     alignItems: "center",
     justifyContent: "center",

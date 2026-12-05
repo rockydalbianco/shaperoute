@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 
+import { InSettingsGroup } from "./settingsGroup";
 import { loadSport, saveSport, SPORTS, type SportOption } from "./sport";
 import { SportSetting } from "./SportSetting";
 
@@ -34,6 +35,16 @@ test("«Sport» is one row with the sport chosen, and no list until it is touche
   expect(screen.queryByTestId("sport-panel")).toBeNull();
 });
 
+test("in the card of «Settings» the group's name says SPORT, not the row (TASK-523 C2)", async () => {
+  await render(
+    <InSettingsGroup.Provider value={true}>
+      <SportSetting />
+    </InSettingsGroup.Provider>,
+  );
+  expect(screen.queryByText("SPORT")).toBeNull();
+  expect(row("Run")).toBeOnTheScreen();
+});
+
 test("touched, it opens the sport panel: every sport by family, «Run» chosen", async () => {
   await render(<SportSetting />);
   await fireEvent.press(row("Run"));
@@ -44,9 +55,12 @@ test("touched, it opens the sport panel: every sport by family, «Run» chosen",
   // the gym (TASK-385 B), the flight (TASK-305 R2), the wheelchair
   // (TASK-414 B), the snowshoes (TASK-413), mountaineering (TASK-463 C),
   // stretching (TASK-475 C), yoga (TASK-531 B4) and the four water sports,
-  // on together since TASK-533 part B3: none says «Soon».
+  // on together since TASK-533 part B3. Only the six field sports (TASK-552
+  // part B1) say «Soon», until they are turned on together.
   expect(screen.getAllByRole("radio")).toHaveLength(23);
-  expect(screen.queryByText("Soon")).toBeNull();
+  expect(screen.getAllByText("Soon")).toHaveLength(6);
+  expect(screen.getByLabelText("Football, coming soon")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Padel, coming soon")).toBeOnTheScreen();
   expect(screen.queryByLabelText("Yoga, coming soon")).toBeNull();
   expect(screen.getByRole("radio", { name: "Sailing" })).toBeOnTheScreen();
   expect(screen.getByRole("radio", { name: "Run" })).toBeChecked();
@@ -92,7 +106,8 @@ test("a sport not ready says «Soon» in the panel and takes no tap", async () =
   await fireEvent.press(row("Run"));
   expect(screen.getAllByRole("radio")).toHaveLength(1);
   expect(screen.getByLabelText("Bike, coming soon")).toBeOnTheScreen();
-  expect(screen.getAllByText("Soon")).toHaveLength(22);
+  // And the six field sports (TASK-552 B1).
+  expect(screen.getAllByText("Soon")).toHaveLength(28);
   await fireEvent.press(screen.getByLabelText("Bike, coming soon"));
   expect(saveSport).not.toHaveBeenCalled();
   expect(screen.getByTestId("sport-panel")).toBeOnTheScreen();

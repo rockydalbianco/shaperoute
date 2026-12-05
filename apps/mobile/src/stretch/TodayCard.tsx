@@ -9,9 +9,10 @@ import {
   MIN_TAP_SIZE,
   radius,
   space,
-  tracking,
 } from "../theme/tokens";
+import { SectionHeader } from "../ui/SectionHeader";
 import { Tap } from "../ui/Tap";
+import { useOnScreen } from "../ui/useOnScreen";
 import { useReduceMotion } from "../ui/useReduceMotion";
 import type { Category } from "./categories";
 import { categoryName, todayLine } from "./categoryText";
@@ -43,9 +44,11 @@ type Props = {
  */
 export function TodayCard({ of, routine, tint, onStart, onSee }: Props) {
   const reduced = useReduceMotion();
+  // Out of sight, or behind another app, the rings rest (TASK-557 part A).
+  const seen = useOnScreen();
   const [pulse] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    if (reduced) {
+    if (reduced || !seen) {
       pulse.setValue(0);
       return;
     }
@@ -62,7 +65,7 @@ export function TodayCard({ of, routine, tint, onStart, onSee }: Props) {
     );
     beating.start();
     return () => beating.stop();
-  }, [pulse, reduced]);
+  }, [pulse, reduced, seen]);
 
   const line = todayLine(of.key);
   const count = routine.exercises.length;
@@ -77,7 +80,7 @@ export function TodayCard({ of, routine, tint, onStart, onSee }: Props) {
     <View style={styles.card} testID="stretch-today">
       <View style={styles.top}>
         <View style={styles.words}>
-          <Text style={[styles.eyebrow, { color: tint }]}>{t("Today")}</Text>
+          <SectionHeader title={t("Today").toUpperCase()} colour={tint} />
           <Text style={styles.name} accessibilityRole="header">
             {categoryName(of.key)}
           </Text>
@@ -153,12 +156,6 @@ const styles = StyleSheet.create({
   words: {
     flex: 1,
     gap: space.xs,
-  },
-  eyebrow: {
-    fontSize: fontSize.label,
-    fontWeight: fontWeight.bold,
-    letterSpacing: tracking.label,
-    textTransform: "uppercase",
   },
   name: {
     color: color.text,

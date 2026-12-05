@@ -82,4 +82,11 @@ describe("base64OfBytes", () => {
       expect(Array.from(bytesOfBase64(text))).toEqual(Array.from(bytes));
     }
   });
+
+  it("writes a model's size, in many pieces, as Node does (TASK-538)", () => {
+    for (const length of [8191 * 3, 8192 * 3, 8192 * 3 + 1, 358_000]) {
+      const bytes = Uint8Array.from({ length }, (_, i) => (i * 7919 + 3) & 255);
+      expect(base64OfBytes(bytes)).toBe(Buffer.from(bytes).toString("base64"));
+    }
+  });
 });

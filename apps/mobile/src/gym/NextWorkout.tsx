@@ -4,13 +4,15 @@ import { StyleSheet, Text, View } from "react-native";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
 import { color, font, fontSize, fontWeight, space } from "../theme/tokens";
+import type { Units } from "../units/units";
+import { useUnits } from "../units/useUnits";
 import { exerciseName } from "./catalog";
-import { kgText } from "./GymPlanWizard";
 import { gymStyles } from "./gymStyles";
 import { MuscleMap } from "./MuscleMap";
 import { type Muscle, musclesOf, type Worked } from "./muscles";
 import { outingTitle } from "./outingDay";
 import { WEEK_DAYS } from "./planLimits";
+import { planWeight } from "./planUnits";
 import { isoDay } from "./plans";
 import { sessionOn } from "./program";
 import { dayLetter } from "./proposal";
@@ -62,11 +64,11 @@ export function comingTitle(program: GymProgram, coming: Coming, now: Date): str
   return `${when} · ${what}`;
 }
 
-/** «4 × 10 · 65 kg», «3 × 0:45». */
-export function itemValues(item: GymPlanItem): string {
+/** «4 × 10 · 65 kg», «4 × 10 · 143,3 lb», «3 × 0:45». */
+export function itemValues(item: GymPlanItem, units?: Units): string {
   return item.load_kg === undefined
     ? setsLabel(item)
-    : `${setsLabel(item)} · ${kgText(item.load_kg)} kg`;
+    : `${setsLabel(item)} · ${planWeight(item.load_kg, units)}`;
 }
 
 /** What the workout works: the main muscles of its exercises, and those
@@ -109,6 +111,7 @@ export function NextWorkout({
   now: Date;
   language: Language;
 }) {
+  const units = useUnits();
   const { session } = coming;
   const worked = workedBy(session.items);
   const shown = session.items.slice(0, SHOWN_ITEMS);
@@ -139,7 +142,7 @@ export function NextWorkout({
           <Text style={styles.name} numberOfLines={1}>
             {exerciseName(item, language)}
           </Text>
-          <Text style={styles.values}>{itemValues(item)}</Text>
+          <Text style={styles.values}>{itemValues(item, units)}</Text>
         </View>
       ))}
       {more > 0 && (

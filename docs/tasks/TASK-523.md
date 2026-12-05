@@ -3,7 +3,8 @@
 **Stato**: In lavorazione · parte 0 chiusa il 2026-11-27; parte A: A1 (i
 colori di sezione, #1700), A2 (il kit, #1707) e A3 (i colori più vivi nel
 tono chiaro, #1728) in `main`; parte B (Accesso, #1734) in `main`; parte
-C1 (Impostazioni, #1755) in `main`; parte E (Profilo «come iPhone» e
+C1 (Impostazioni, #1755) in `main`; C2 (il resto delle Impostazioni,
+#1916) approvata dall'utente sulle foto, la unisce il Coordinatore; parte E (Profilo «come iPhone» e
 colorato): E0 (#1778) ed E (#1770) in `main`. Parte D (Disegno): D1
 (#1803) approvata dall'utente sulle foto, la unisce il Coordinatore; D2 (il
 riquadro collegato in `App.tsx`) è pronta in locale e parte quando il
@@ -17,7 +18,11 @@ unisce il Coordinatore. Parte G
 (fine attività e pagine degli sport): parte 0 chiusa il 2026-12-02 (cinque
 tavole e i colori per sport approvati, lista dei file al Coordinatore); G1
 (strada, #1871) approvata dall'utente sulle foto, la unisce il
-Coordinatore.
+Coordinatore; G2 (neve, #1876) approvata dall'utente sulle foto, la unisce
+il Coordinatore; G3
+(vasca, #1879) approvata dall'utente sulle foto («Sì, unisci 1879»,
+2026-12-03), la unisce il Coordinatore subito dopo G2 (#1876); G5 (modalità sci, #1898) approvata dall'utente sulle foto
+(«Sì, vanno bene», 2026-12-03), la unisce il Coordinatore.
 **Fase**: 5 · **Branch**: uno per parte (`feat/TASK-523-a1-section-colours`,
 `feat/TASK-523-a2-kit`, …)
 **Dipende da**: TASK-489 parte H (la pagina animata di Alimentazione, in
@@ -185,6 +190,12 @@ Una domanda alla volta, con la proposta dell'agente; le parole sono sue.
     numeri in riquadri col velo; «Share» e «Keep running» neutri; «Save» e
     «Record your day» gialli; le calorie rosse; i giorni volati
     nell'indaco invece che nel giallo) → **«Sì, approvo»**.
+27. Le Impostazioni, parte C2 (2026-12-04), sulle foto prima/dopo del
+    simulatore in scuro e in chiaro (SPORT, Gear e Strava in una card;
+    NOTIFICATIONS e ABOUT una card ciascuno con le linee da bordo a bordo):
+    «Settings as in the photos, with no «STRAVA» label inside the SPORT
+    card: OK?» (proposta: togliere l'etichetta, il pulsante dice già
+    Strava) → **«Sì, va bene»**.
 
 Lo schizzo approvato: https://claude.ai/artifact/Lv6FnzHFoF3RkAswzwE2Cn
 (sorgenti nel checkout principale, `out/stile-app/canvas/project/`).
@@ -340,6 +351,24 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
   «SPORT», che è dentro `SportSetting`. Le icone quadrate dello schizzo
   sono di TASK-510 parte E (dopo 459 B su `SettingsPage.tsx`); «Profile
   78% complete» e le tre scorciatoie non sono promesse.
+- **C2 — Impostazioni, il resto** (#1916): `profile/SettingsPage.tsx`,
+  `settings/NotificationsSetting.tsx`, `about/AboutRows.tsx`,
+  `settings/SportSetting.tsx`, `strava/StravaSetting.tsx` e i loro test
+  (`SettingsPage.test.tsx`, `NotificationsSetting.test.tsx`,
+  `AboutRows.test.tsx`, `SportSetting.test.tsx`, `StravaParts.test.tsx`);
+  file approvati dal Coordinatore, `gear/GearSetting.tsx` non è servito.
+  SPORT, Gear e Strava sono una `GroupCard` sotto un `SectionHeader`
+  «SPORT» grigio; NOTIFICATIONS (con la riga «Push notifications are
+  off…» e la nota, dentro la card come le note di PREFERENCES) e ABOUT
+  sono una `GroupCard` ciascuno. Dentro una card (`InSettingsGroup`) le
+  linee interne di NotificationsSetting, AboutRows e StravaSetting sono
+  `Hairline` da bordo a bordo (non `contactStyles.divider`, che resta di
+  ACCOUNT); SportSetting e StravaSetting non mettono la loro etichetta
+  (scelta 27), quindi il rientro di 4 punti non c'è più; «Connect with
+  Strava» e la sua riga hanno `space.md` dai bordi. Fuori da una card ogni
+  componente è come prima. Nessun testo, token o comportamento nuovo. Le
+  foto: Strava non collegato (API locale con un client finto); lo stato
+  «collegato» è provato solo nei test.
 - **D — Disegno**, in due PR per il turno su `App.tsx` (Coordinatore);
   file approvati dal Coordinatore.
   - **D1** (#1803): nuovi `route/DrawHero.tsx` (il riquadro: `HeroCard`
@@ -477,17 +506,62 @@ simulatore prima/dopo, chiaro e scuro, e il sì dell'utente prima del merge.
     passa ancora (`RunEnd.tsx` di 489, `GymEnd`, `PoolSwimEnd`). Col via
     del Coordinatore, solo le ricerche della distanza in
     `__tests__/AppFreeRun.test.tsx` e `__tests__/AppStretch.test.tsx`.
-  - **G2**, neve (dopo G0): `SnowFinishCard.tsx` (anello «Skied»),
-    `SkiTourFinishCard.tsx` (anello «Time up»), `skimode/SkiDaySections.tsx`,
-    `ski/DayChoices.tsx` (colore facoltativo), i18n della parola nuova.
-  - **G3**, vasca (dopo G0): `PoolSwimEnd.tsx`, `PoolHeartLines.tsx` (le
-    barre; senza colore com'è, per la palestra), `PoolSwimScreen.tsx`.
+  - **G2**, neve (azzurro ghiaccio, `sport.snow`, #1876):
+    `SnowFinishCard.tsx` (l'`EndHero` con la distanza; anello «Skied» solo
+    per lo sci di pista: la parte sciata della traccia, «Skied: 67%»;
+    fondo e ciaspole senza anello), `SkiTourFinishCard.tsx` (l'`EndHero`
+    col dislivello, anello «Time up»: il tempo in salita sul tempo totale,
+    nessun anello senza quote; le fasi con un `EndSquare` al posto
+    dell'orologio, le salite nel colore), `skimode/SkiDaySections.tsx`
+    (la scheda scelta piena del colore), `ski/DayChoices.tsx` (`colour`
+    facoltativo: la neve scelta piena del colore, un segno in ogni neve,
+    un'animazione per neve), `endColourOf` in `activities/EndHero.tsx` (le
+    quattro attività sulla neve azzurre), i18n della parola «Skied» in
+    it/fr/es/de; nuovi `ski/SnowBurst.tsx` (le animazioni) e
+    `ski/SnowSign.tsx` (i segni) coi test, due PNG nuove in
+    `assets/ui/icons/` (`groomed-lines`, `snow-clumps`, a 1x/2x/3x). Col
+    via del Coordinatore, `activities/EndFoldedStrip.test.tsx` (G1): lo sci
+    ora ha il velo azzurro.
+  - **G3**, vasca (turchese, `sport.pool`, #1879): `PoolSwimEnd.tsx` (il
+    segno della vasca in un `EndSquare` turchese accanto a «Pool swim ·
+    25 m»; − vasche + in un `HeroCard`, il numero grande come le altre
+    fini, il bordo rosso solo se non valido; Distance, Time, Pace /100 m,
+    Calories in riquadri col velo, due per riga: il riquadro «Lengths»
+    esce, il numero è nel riquadro in alto; `HealthRunEnd` e `SleepRunEnd`
+    ricevono il colore; «Save» resta giallo), `PoolHeartLines.tsx`
+    (`colour` facoltativo: la frequenza in una card col cuore nel
+    quadratino, ogni zona nome e tempo su una riga e sotto la barra del
+    suo tempo, la più lunga a tutta larghezza, che cresce sulla molla
+    `smooth` e sta ferma con «Riduci movimento»; ai lettori di schermo la
+    riga di prima, «Zone 3 Tempo · 12:05»; senza colore, la palestra, com'è
+    oggi), `PoolSwimScreen.tsx` (cronometro, vasche e calorie in un
+    `HeroCard` turchese; «Pause» e «Stop» come prima); test nuovo
+    `PoolHeartLines.test.tsx`, `PoolHeart.test.tsx` e
+    `PoolSwimHost.test.tsx` adeguati. Scostamento dallo schizzo, deciso
+    dall'agente: nome e tempo della zona sopra la barra (come `MacroBars`)
+    invece di nome | barra | tempo in fila, perché i nomi lunghi in
+    italiano e tedesco non si taglino.
   - **G4**, volo (dopo G0): `FlightFinishCard.tsx` (anello «In the air»
     in gara; dopo 479 F3c se la tocca), `FlightPage.tsx`,
     `ReadyToFly.tsx`, `FlightsMonth.tsx` (giorni volati indaco),
     `FlightBests.tsx`, `takeoffs/TakeoffsButton.tsx`.
-  - **G5**, modalità sci (dopo G0): `SkiTodayPage.tsx`,
-    `SkiDaysPage.tsx`, `SkiSeason.tsx`, `SkiDayPage.tsx`.
+  - **G5**, modalità sci (blu ghiaccio, `sport.snow`, #1898):
+    `SkiTodayPage.tsx` (la stazione, `DayResort` com'è, in un `HeroCard`
+    col segno dello sci in un `EndSquare`; «Record your day» resta
+    giallo), `SkiDaysPage.tsx` (i giorni in una card sola col volto di
+    `settingsGroup`, un quadratino pieno di blu ghiaccio e «›» per riga,
+    la prima linea sotto il bordo come nei Messaggi; «Your days» nel
+    colore dove il tono lo legge come parola, `inkOn`), `SkiSeason.tsx`
+    (un `HeroCard` col quadratino, «Season 2026/27», i metri che contano
+    con `CountUp`, fermi con «Riduci movimento», e sotto «Vertical this
+    season»; i sei numeri in riquadri col velo; ai lettori di schermo i
+    metri una volta, interi), `SkiDayPage.tsx` (come la fine sci di G2:
+    i km sciati in `EndHero` con l'anello «Skied», sciati sul totale del
+    giorno; i numeri in riquadri col velo; «Summary · Map · Runs» con la
+    scheda scelta piena del colore; un giorno salvato prima delle parti
+    ha la distanza nel riquadro in alto e il tempo in un riquadro col
+    velo); i loro test. Nessun testo nuovo; `ski/DayResort.tsx` e
+    `SkiResortsPage.tsx` non toccati.
   - Dopo, quando si liberano: `activities/RunEnd.tsx` (489),
     `gym/GymEnd.tsx` (489, 511 B), `sportmode/*` (526).
 
@@ -536,7 +610,9 @@ Parte 0: `docs/tasks/TASK-523.md`. Parte A: vedi «Parti» (A1 tre file in
 `docs/tasks/TASK-523.md`, `docs/DECISIONS.md`, `docs/UI.md`. Parte C1:
 `profile/SettingsPage.tsx`, `profile/SettingsPage.test.tsx`,
 `settings/settingsGroup.ts`, `settings/SettingsGroup.test.tsx`; documenti:
-`docs/tasks/TASK-523.md`, `docs/UI.md`. Parte E0: `theme/tokens.ts`,
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Parte C2: vedi «Parti» (cinque
+file con i loro test); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`.
+Parte E0: `theme/tokens.ts`,
 `theme/palettes.test.ts`, `theme/hueContrast.test.ts`. Parte E:
 `profile/ProfileHome.tsx`, `profile/ProfileHome.test.tsx`,
 `social/FollowLists.tsx`, `social/FollowListsColours.test.tsx`; documenti:
@@ -551,7 +627,18 @@ approvato dal Coordinatore); documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte F3b: vedi «Parti»; documenti: `docs/tasks/TASK-523.md`,
 `docs/UI.md`. Parte G1: vedi «Parti» (più i test toccati delle fini:
 `FinishScreen`, `FreeRunScreen`, `RunPanel`, `RunMiles`, `RunFreeRide`,
-`EndFoldedStrip`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`. Le
+`EndFoldedStrip`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`.
+Parte G2: vedi «Parti» (più `EndHero.test.tsx`, `EndFoldedStrip.test.tsx`
+e i test di `SnowFinishCard`, `SkiTourFinishCard`, `SkiDaySections`,
+`DayChoices`); documenti: `docs/tasks/TASK-523.md`, `docs/UI.md`.
+Parte G4 (#1905, lista `out/stile-app/LISTA-FILE-PARTE-G4.md` approvata dal
+Coordinatore): `activities/EndHero.tsx` (`endColourOf` del volo) col suo
+test ed `EndFoldedStrip.test.tsx`, `air/FlightFinishCard.tsx`,
+`air/FlightPage.tsx`, `air/ReadyToFly.tsx`, `air/FlightsMonth.tsx`,
+`air/FlightBests.tsx`, `takeoffs/TakeoffsButton.tsx`, nuovo
+`air/flightIcons.ts`, i test `air/FlightPage.test.tsx`,
+`air/FlightRace.test.tsx`, `takeoffs/TakeoffsButton.test.tsx`; documenti:
+`docs/tasks/TASK-523.md`, `docs/UI.md`. Le
 altre parti: la lista esatta va al Coordinatore prima di
 ognuna.
 
@@ -654,3 +741,44 @@ ognuna.
   approvo». Sonno e Apple Salute restano neutri alla fine della corsa finché
   `RunEnd.tsx` (489) non passa il colore. Il numero che conta e l'anello che
   si riempie verificati solo nei test.
+- 2026-12-03 — parte G2 (#1876): i file della lista più un test di G1
+  (`EndFoldedStrip.test.tsx`, segnalato al Coordinatore: aspettava lo sci
+  senza colore). Tre richieste dell'utente durante il lavoro, ognuna con una
+  proposta: le animazioni sul tipo di neve → «Una per neve» (powder una
+  nuvola di fiocchi, groomed le righe del gatto, icy i luccichii, spring le
+  gocce, heavy le palle che cadono); «Animazioni più grandi»; un segno
+  dentro ogni bottone → «Un segno in ogni neve» (fiocco, righe, scintille,
+  sole, palle di neve; il segno si muove a modo suo quando la neve si
+  sceglie). «Time up» resta il tempo in salita sul tempo totale. Foto e
+  video nel simulatore in chiaro e in scuro, prima e dopo, su un banco di
+  prova provvisorio con giornate finte di sci, fondo e scialpinismo, senza
+  mappa (`out/TASK-523-g2/G2-*.jpg` e `G2-*.mp4` nel checkout principale):
+  «Sì, approvo». Provato su un solo modello di iPhone; con «Riduci
+  movimento» niente animazioni, verificato solo nei test.
+- 2026-12-03 — parte G4 (#1905): il sì dell'utente all'avvio e il via del
+  Coordinatore il 2026-12-03, lista dei file approvata (in più rispetto alla
+  lista di partenza `activities/EndHero.tsx`: il volo prende
+  `color.sport.air` come la neve in G2). Nessun testo nuovo: l'anello «In
+  the air» ai lettori di schermo è composto come «Time up: 76%» di G2. Le
+  icone dello schizzo (mirino, orologio, tachimetro) non sono nell'app: al
+  loro posto le Lucide che ci sono (montagna, cronologia, righello, vento,
+  segnaposto, curva), via del Coordinatore, nominate all'utente con le
+  foto. Foto nel simulatore in chiaro e in scuro, prima e dopo, su un banco
+  di prova provvisorio con una gara finta (54 min a piedi, 2 h 14 in volo),
+  un volo semplice e la pagina del volo con un mese e quattro migliori
+  finti (`out/TASK-523-g4/G4-{pagina-volo,fine-gara,fine-volo}-scuro-chiaro.jpg`
+  nel checkout principale). Durante le foto la card della gara, che aveva il
+  fondo del foglio, ha preso un bordo sottile e «Flight analysis» il fondo
+  rialzato. «Approvi l'aspetto del volo in indaco nelle foto di G4?» →
+  «Sì, approvo». Il vento in quota non c'era nel banco (senza rete); la
+  cascata, il numero che conta e l'anello che si riempie verificati solo
+  nei test. Provato su un solo modello di iPhone.
+- 2026-12-04 — parte C2 (#1916): i file della lista del Coordinatore
+  (`out/stile-app/LISTA-FILE-PARTE-C2.md`), una PR; `main` unito dopo
+  #1914 (531 B4, `SportSetting.test.tsx`). Foto nel simulatore prima e dopo,
+  in scuro e in chiaro, con un account di prova su un'API locale
+  (`out/stile-app/shots/TASK-523-C2-impostazioni-{scuro,chiaro}.png` nel
+  checkout principale): «Settings as in the photos, with no «STRAVA» label
+  inside the SPORT card: OK?» → «Sì, va bene». Durante le foto il carico
+  del Mac è salito a 302 per qualche minuto: lavoro fermo finché non è
+  sceso. Provato su un solo modello di iPhone.

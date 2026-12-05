@@ -23,7 +23,12 @@ import {
   radius,
   space,
 } from "../theme/tokens";
-import { isOutingsMode, isTrainingMode } from "../trainingmode/trainingMode";
+import {
+  isFlightMode,
+  isOutingsMode,
+  isTrainingMode,
+} from "../trainingmode/trainingMode";
+import { CloseButton } from "../ui/CloseButton";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
 import { runActivityOf, type Sport, type SportOption } from "./sport";
@@ -128,14 +133,7 @@ export function SportMenu({ open, sports, chosen, onChoose, onClose, top }: Prop
       >
         <View style={styles.header}>
           <Text style={styles.title}>{t("Sport")}</Text>
-          <Pressable
-            style={styles.close}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("Close")}
-          >
-            <Text style={styles.closeMark}>✕</Text>
-          </Pressable>
+          <CloseButton onPress={onClose} />
         </View>
         <ScrollView
           testID="sport-scroll"
@@ -248,12 +246,15 @@ function SportTile({ option, size, chosen, onChoose }: TileProps) {
 
 /** The mode `sport` puts the app in, by its name in the test ids; null for
  * the app as always. */
-function modeName(sport: Sport): "ski" | "training" | "outings" | null {
+function modeName(sport: Sport): "ski" | "training" | "flight" | "outings" | null {
   if (isSkiMode(sport)) {
     return "ski";
   }
   if (isTrainingMode(sport)) {
     return "training";
+  }
+  if (isFlightMode(sport)) {
+    return "flight";
   }
   return isOutingsMode(sport) ? "outings" : null;
 }
@@ -265,6 +266,8 @@ function modeTitle(sport: Sport): string {
       return t("Ski mode");
     case "training":
       return t("Training mode");
+    case "flight":
+      return t("Paragliding mode");
     default:
       return t("Outings mode");
   }
@@ -277,6 +280,8 @@ function modeHint(sport: Sport): string | undefined {
       return t("Turns MuW into your ski app");
     case "training":
       return t("Turns MuW into your training app");
+    case "flight":
+      return t("Turns MuW into your paragliding app");
     case "outings":
       return t("Turns MuW into your outings app");
     default:
@@ -315,17 +320,6 @@ const styles = StyleSheet.create({
   title: {
     color: color.text,
     fontSize: fontSize.heading,
-    fontWeight: fontWeight.semibold,
-  },
-  close: {
-    width: MIN_TAP_SIZE,
-    height: MIN_TAP_SIZE,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  closeMark: {
-    color: color.textMuted,
-    fontSize: fontSize.input,
     fontWeight: fontWeight.semibold,
   },
   content: {

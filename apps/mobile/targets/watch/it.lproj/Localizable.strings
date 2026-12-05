@@ -49,6 +49,12 @@
 "Windsurf" = "Windsurf";
 "Kitesurf" = "Kitesurf";
 "Surf" = "Surf";
+"Football@@sport" = "Calcio";
+"Five-a-side" = "Calcetto";
+"Basketball" = "Basket";
+"Golf" = "Golf";
+"Tennis" = "Tennis";
+"Padel" = "Padel";
 "Gym" = "Palestra";
 "Stretching" = "Stretching";
 "Yoga" = "Yoga";

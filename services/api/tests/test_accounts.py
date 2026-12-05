@@ -385,7 +385,7 @@ def test_the_api_migrates_when_it_starts(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setattr(entry.uvicorn, "run", lambda app, host, port: None)
+    monkeypatch.setattr(entry.uvicorn, "run", lambda app, host, port, **_: None)
     monkeypatch.setenv(DATABASE_VARIABLE, database_url)
     entry.main(["--no-insights"])
     assert "migrations: 0001_users_sessions" in capsys.readouterr().out
@@ -396,7 +396,7 @@ def test_the_api_migrates_when_it_starts(
 def test_a_database_out_of_reach_stops_the_api(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(entry.uvicorn, "run", lambda app, host, port: None)
+    monkeypatch.setattr(entry.uvicorn, "run", lambda app, host, port, **_: None)
     monkeypatch.setenv(DATABASE_VARIABLE, "postgresql://nobody:secret@127.0.0.1:1/x")
     with pytest.raises(SystemExit, match=DATABASE_VARIABLE) as stop:
         entry.main(["--no-insights"])

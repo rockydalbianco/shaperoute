@@ -672,3 +672,47 @@ test("the piece chosen alone moves with a finger, its box with it; the others fa
   const box = again.drawn("canvas-box") as number[][];
   expect(box[0][1]).toBeCloseTo(45.995 + 0.005, 9);
 });
+
+test("with «Move» a corner of a tapped line held and dragged moves alone, the line not bent (TASK-347 E2)", () => {
+  // The square with a point 10 px below its top right corner, (250, 250).
+  const line: LatLon[] = [
+    [45.995, 10.995],
+    [45.995, 11.005],
+    [46.004, 11.005],
+    [46.005, 11.005],
+    [46.005, 10.995],
+    [45.995, 10.995],
+  ];
+  const held = (cornered: number[]) => {
+    const page = runPage();
+    page.send(
+      setCanvas({
+        mode: "move",
+        lines: [line],
+        links: [false],
+        bendable: [0],
+        cornered,
+        marks: [],
+        centre: [46, 11],
+        shrink: 0.5,
+        grow: 2,
+        frame: false,
+      }),
+    );
+    page.down(250, 250);
+    page.wait(HOLD_MS);
+    page.to(290, 250);
+    const [preview] = page.drawn("canvas") as [number, number][][];
+    page.up();
+    expect(only(page.told(), "bent")).toHaveLength(1);
+    return preview;
+  };
+  // Tapped: the corner goes to the finger, the point next to it stays.
+  const tapped = held([0]);
+  expect(tapped).toHaveLength(6);
+  tapped[3].forEach((value, i) => expect(value).toBeCloseTo(lngLatOf(290, 250)[i], 9));
+  tapped[2].forEach((value, i) => expect(value).toBeCloseTo(lngLatOf(250, 260)[i], 9));
+  // A finger's line bends: the point next to it goes some of the way.
+  const bent = held([]);
+  expect(bent[2][0]).toBeGreaterThan(lngLatOf(250, 260)[0] + 1e-6);
+});

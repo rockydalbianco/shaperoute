@@ -1,6 +1,7 @@
 import {
   PHOTOS_SOURCE,
   PLANS_READ,
+  ROUTINES_READ,
   RUN_ACTIVITIES,
   SLEEP_SOURCE,
 } from "@shaperoute/shared-types";
@@ -34,7 +35,9 @@ export const POOL = "pool";
  * activities» shows a swim in a pool since TASK-400 B; and `photos`: the
  * Feed, the profiles and the post show a post of photos only, a drawing
  * without a run, since TASK-312 part C; and `plans`: the Feed shows a gym
- * plan posted, a drawing without a run, since TASK-485 part B (ADR-0394).
+ * plan posted, a drawing without a run, since TASK-485 part B (ADR-0394);
+ * and `routines`: the Feed shows a stretching routine posted, a drawing
+ * without a run, since TASK-466 part EB (ADR-0378).
  */
 export const READS: readonly string[] = [
   ...RUN_ACTIVITIES.filter((activity) => !OLD_APP_ACTIVITIES.includes(activity)),
@@ -42,6 +45,7 @@ export const READS: readonly string[] = [
   POOL,
   PHOTOS_SOURCE,
   PLANS_READ,
+  ROUTINES_READ,
 ];
 
 /**

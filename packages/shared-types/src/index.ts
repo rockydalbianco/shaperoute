@@ -20,6 +20,7 @@ import type { PostFlightNumbers } from "./postFlight.ts";
 import type { SkiDescents } from "./skiParts.ts";
 import type { SLEEP_SOURCE, SleepSummary } from "./sleep.ts";
 import type { GymPlanPosted, PLAN_SOURCE } from "./planPosts.ts";
+import type { ROUTINE_SOURCE, StretchRoutinePosted } from "./stretchRoutines.ts";
 
 /** A point as [latitude, longitude], WGS84, in that order. */
 export type LatLon = [lat: number, lon: number];
@@ -1067,8 +1068,17 @@ export interface PublicProfile {
   username: string;
   /** "" without one. */
   bio: string;
-  /** The square JPEG of the picture in base64, as /me/photo; null without. */
+  /**
+   * The square JPEG of the picture in base64, as /me/photo; null without,
+   * and for an app that says READS_PHOTO_URLS (TASK-556, ADR-0440).
+   */
   photo: string | null;
+  /**
+   * GET /users/{public_id}/photo?v=…&side=256, the same picture at its
+   * address: a new picture has a new address. Null without one; missing from
+   * an API older than TASK-556.
+   */
+  photo_url?: string | null;
   /** How many runs it made public as drawings (TASK-117). */
   drawings: number;
   /**
@@ -1270,9 +1280,26 @@ export const PERSON_PHOTO_SIDE = 128;
 export interface Person {
   public_id: string;
   username: string;
-  /** A square JPEG of PERSON_PHOTO_SIDE px in base64; null without a picture. */
+  /**
+   * A square JPEG of PERSON_PHOTO_SIDE px in base64; null without a picture,
+   * and for an app that says READS_PHOTO_URLS.
+   */
   photo: string | null;
+  /**
+   * GET /users/{public_id}/photo?v=…, the same picture at its address: a new
+   * picture has a new address. Null without one; absent from an API of
+   * before (TASK-556, ADR-0440).
+   */
+  photo_url?: string | null;
 }
+
+/**
+ * What an app says in the header X-MuW-Reads when it shows the members'
+ * pictures from their addresses (TASK-556, ADR-0440; the group's chat since
+ * TASK-543, READS_GROUP_CHAT_PHOTO_URLS): then `photo` is null and
+ * `photo_url` is the picture. Without it `photo` stays in base64.
+ */
+export const READS_PHOTO_URLS = "photo_urls";
 
 /**
  * GET /users?q= (TASK-211): at most PEOPLE_FOUND_MAX members whose name
@@ -1502,6 +1529,13 @@ interface DrawingFields {
    * missing from an API before it.
    */
   plan?: GymPlanPosted | null;
+  /**
+   * A stretching routine posted (TASK-466 part E, stretchRoutines.ts,
+   * `source` `routine`): the routine as it was posted, with its exercises
+   * and seconds. Null for any other post; missing from an API before it,
+   * and an app before it never reads it.
+   */
+  routine?: StretchRoutinePosted | null;
   /**
    * The drawing can be opened by its link on the site, without an account
    * (TASK-455 part C, PostLink): it is for everyone, it has a line, and its
@@ -1835,10 +1869,14 @@ export interface FollowingFeedPage extends FilteredFeedPage {
 /** `source` of a post of photos only, and the value said in X-MuW-Reads. */
 export const PHOTOS_SOURCE = "photos" as const;
 /** Where a drawing comes from: its run, photos only, a night of sleep
- * (TASK-467 part E, sleep.ts) or a gym plan posted (TASK-485,
- * planPosts.ts). */
+ * (TASK-467 part E, sleep.ts), a gym plan posted (TASK-485, planPosts.ts)
+ * or a stretching routine posted (TASK-466 part E, stretchRoutines.ts). */
 export type DrawingSource =
-  RunSource | typeof PHOTOS_SOURCE | typeof SLEEP_SOURCE | typeof PLAN_SOURCE;
+  | RunSource
+  | typeof PHOTOS_SOURCE
+  | typeof SLEEP_SOURCE
+  | typeof PLAN_SOURCE
+  | typeof ROUTINE_SOURCE;
 /** Never «Only me»: its photos are on the server only while others see it. */
 export const PHOTO_POST_VISIBILITIES = ["everyone", "followers"] as const;
 export type PhotoPostVisibility = (typeof PHOTO_POST_VISIBILITIES)[number];
@@ -1915,6 +1953,9 @@ interface WithoutRun {
   sleep: null;
   /** Not a gym plan posted (TASK-485). */
   plan: null;
+  /** Not a stretching routine posted (TASK-466 part E); missing from an API
+   * before it. */
+  routine?: null;
   /** Never: a link shows a line, and it has none. */
   linkable: false;
 }
@@ -3436,6 +3477,7 @@ export interface ImagePenUpRouteRequest extends Omit<ImageRouteRequest, "pen_up"
 
 export * from "./gym.ts";
 export * from "./poolSwim.ts";
+export * from "./match.ts";
 export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";
@@ -3557,9 +3599,11 @@ export * from "./flightParts.ts";
 export * from "./postFlight.ts";
 export * from "./sleep.ts";
 export * from "./planPosts.ts";
+export * from "./stretchRoutines.ts";
 export * from "./together.ts";
 export * from "./gymHistory.ts";
 export * from "./gear.ts";
 export * from "./groups.ts";
 export * from "./groupChat.ts";
 export * from "./flyingSites.ts";
+export * from "./yogaClasses.ts";

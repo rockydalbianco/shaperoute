@@ -2,8 +2,10 @@
 
 **Stato**: In corso · parte 0 chiusa il 2026-12-02 (scelte dell'utente
 fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
-`a78b3f91`): resta il passo sul server con la `0095` (Coordinatore, col sì
-dell'utente), poi la parte B in una sessione nuova
+`a78b3f91`), la `0095` sul server dal passo 34 (2026-12-03); parte B in
+corso dal 2026-12-03: B1 in `main` (#1877, `e4320d08`, sport spenti), B2
+in `main` (#1883, `4b655022`), l'accensione B3 = PR #1919 col sì
+dell'utente del 2026-12-04, poi B2b dopo #1798 — vedi «Parte B — dove siamo»
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
@@ -294,6 +296,103 @@ tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione A». Resta,
 nell'ordine: il passo sul server con la `0095` (Coordinatore, col sì
 dell'utente); la voce in `STATUS.md` (Coordinatore, col giro dei
 documenti); poi la **parte B** in una sessione nuova, che parte da qui.
+
+## Parte B — dove siamo (2026-12-03)
+
+Sessione «Sport d'acqua: parte B». Via del Coordinatore il 2026-12-03 sulla
+lista vera dei file, divisa in tre pezzi: **B1** contratto e profili con gli
+sport spenti, **B2** i numeri, **B3** l'accensione. La `0095` è sul server
+dal passo 34 (2026-12-03, server a `40f537fb`): B3 aspetta solo le foto e il
+sì dell'utente.
+
+**B1 — in `main` il 2026-12-03** (#1877, `e4320d08`, col «Sì, unisci
+1877» dell'utente su nomi, segni, emoji e traduzioni dei nomi; foto «Soon»
+in `out/TASK-533/shots/b1-soon-sport-panel.png`): i quattro sport nel
+contratto e nell'app, sotto
+«On the water» dopo il nuoto, `ready=false` («Soon» in Expo Go e
+`preview`, fuori dalle build dello store).
+
+- Contratto: `packages/shared-types/src/sports/{sailing,windsurfing,
+  kitesurfing,surfing}.ts`, `RECORDED_SPORTS`, `run-activities.json`,
+  `reads.json` (l'app dice i quattro in `X-MuW-Reads`).
+- API, solo test: via `SERVER_FIRST` e `in_the_contract` da
+  `test_sport_registry_api.py` e dai dieci test che li usavano.
+- App: i quattro profili in `src/sports/`, le righe in `settings/sport.ts`
+  e `sportFamilies.ts`, i segni a linea in `assets/ui/sports/` (tre misure
+  ciascuno), `sportIcons.ts`, `PublicParts.tsx` (fuori dagli sport sulla
+  neve), `watchSports.ts` e `targets/watch/**` (non offerti dall'orologio
+  fino alla parte F; quei file sono fuori dall'impronta iOS), i quattro
+  nomi nelle tabelle delle lingue.
+- Non toccati rispetto alla lista: `imports/fit.ts` e
+  `imports/fileTrack.ts` (le loro tabelle danno solo attività disegnate,
+  come per l'alpinismo: un file FIT o GPX di vela oggi non entra come vela;
+  è un seguito, non di questa parte), `SettingsPage.test.tsx`, `engine.zip`,
+  `App.tsx`.
+
+**B2 — in `main` il 2026-12-03** (#1883, `4b655022`, col «Sì, unisci
+1883» dell'utente, testi nuovi e traduzioni compresi). Foto dal simulatore
+il 2026-12-03 in `out/TASK-533/shots/b2-*.png` (avviso, registrazione e
+pagina «Data» in vela, fine in vela, registrazione e fine nel surf,
+registrazione in windsurf), fatte accendendo i quattro sport solo in
+locale.
+
+- Nuovi in `apps/mobile/src/water/`: `waterSport.ts` (chi è in nodi, chi in
+  miglia nautiche, chi conta le onde), `waterUnits.ts`, `topSpeed.ts`,
+  `surfWaves.ts`, `waterNumbers.ts`, `outNotice.ts`, `WaterLive.tsx`,
+  `WaterEnd.tsx`, `fakeTrack.ts` (le tracce finte dei test) e i loro test.
+- Agganci: `screens/FreeRunScreen.tsx` (l'avviso, `WaterLive` sopra la
+  card, `WaterEnd` e il titolo a fine uscita), `screens/RunPanel.tsx` e
+  `runTiles/tileValues.ts` (le velocità della card in nodi),
+  `activities/activityText.ts`, `feed/postSections.ts`,
+  `sports/postMetrics.ts` (l'uscita salvata e il post), i testi nelle
+  quattro tabelle delle lingue.
+- Cosa si vede: durante l'uscita, sopra la card, «Top speed» (tenuta 10
+  secondi) in nodi e per la vela «Distance» in miglia nautiche; nella card
+  «Speed now», «Avg speed» e l'ultimo chilometro in nodi. Nel surf «Waves»
+  e «Longest wave» in metri, due per riga (in tre i nomi venivano
+  troncati: visto nel simulatore); la sua «Top speed» in km/h (o mph) è a
+  fine uscita. Alla fine la
+  scheda dell'uscita: per la vela le miglia nautiche in grande, velocità
+  massima e media in nodi, tempo, calorie; per il surf onde, onda più
+  lunga, velocità massima, «Time in the water», distanza, calorie e la
+  frase della stima. In «Le mie attività» e nel post: «7.30 NM · 1:21:00 ·
+  5.4 kn», niente tabella dei chilometri, niente dislivello.
+- **Trovato facendola**: `isOnSnow` vale per ogni sport registrato senza
+  forma, quindi senza un ramo suo un'uscita in acqua finiva sulla scheda
+  della neve e sotto «Your day» / «White: where you skied.». B2 dà alle
+  quattro la loro scheda e il loro titolo.
+
+**B2b — dopo #1798** (TASK-528 B, che tiene `screens/RunDashboard.tsx`).
+Visto nelle foto: in vela la card dice ancora «13.52 km» accanto a «7.30
+NM» del pannello, la pagina «Data» ha il numero grande in «kilometres» e
+la tabella dei parziali in km/h, e offre «Elev. gain» in acqua (`TileSport`
+nasce in `RunDashboard.tsx`); la pagina «Data» copre il pannello, quindi
+lì «Top speed» e le miglia nautiche non si vedono. Una PR piccola.
+
+**B3 — l'accensione, PR #1919** (`feat/TASK-533-b3-water-sports-on`,
+`main` unito, head `30826529`, «pronta» al Coordinatore il 2026-12-04): i
+quattro `true` in `settings/sport.ts` e i sette test che contano gli sport
+accesi. Il sì dell'utente il 2026-12-04, «Sì, accendi», sapendo che in vela
+la card dice ancora i km accanto alle miglia nautiche fino a B2b. La merge
+la fa il Coordinatore col «Sì, unisci 1919» dell'utente.
+
+- **Trovato facendola**: nelle build dello store il pannello degli sport
+  passa da 8 a 9 righe; su un iPhone da 390×844 punti il pannello è alto
+  691 punti e nove righe ne fanno 756, quindi l'ultima riga (lo yoga) si
+  raggiunge scorrendo.
+
+**Risposte dell'utente** (tutte date): nomi, emoji (⛵ 🌬️ 🪁 🏄) e segni a
+linea con #1877; le traduzioni dei dieci testi di B1 e B2 e i due testi
+nuovi del titolo a fine uscita («Your outing», «White: your track.») con
+#1883; l'accensione con #1919. Nelle tabelle delle lingue i commenti dicono
+ancora «proposed to the user on 2026-12-03»: diventano «approved» con B2b.
+
+**Dopo B3**: B2b; la pubblicazione e la prova sul telefono (Coordinatore e
+utente); le parti C–G nelle loro sessioni.
+
+Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione B». Le
+soglie delle onde sono una stima da scrivania: la prova è in
+`PROVE-SUL-CAMPO.md`, «Sull'acqua».
 
 ## File toccati
 

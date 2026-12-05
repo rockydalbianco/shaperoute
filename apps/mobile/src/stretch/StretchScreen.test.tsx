@@ -240,3 +240,8 @@ describe("the stretching after a run", () => {
     );
   });
 });
+
+test("the session scrolls, so large text never cuts its buttons (TASK-540)", async () => {
+  await render(<StretchScreen onLeave={jest.fn()} exercises={TWO} />);
+  expect(screen.getByTestId("stretch-screen").type).toBe("RCTScrollView");
+});

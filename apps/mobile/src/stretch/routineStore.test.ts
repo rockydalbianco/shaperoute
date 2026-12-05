@@ -155,3 +155,95 @@ test("an account's routines leave with it, the others' stay", () => {
   expect(routinesOf(OWNER)).toEqual([]);
   expect(routinesOf(OWNER + 1).map((one) => one.name)).toEqual(["Theirs"]);
 });
+
+/** A fake API (TASK-569): its list, and the PUTs held until the test lets
+ * each one go; what it was asked, in order. */
+function fakeApi(start: StretchRoutine[]) {
+  let remote = start;
+  const calls: string[] = [];
+  let hold = false;
+  const waiting: ((release: () => void) => void)[] = [];
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET";
+    const key = url.split("/").pop() ?? "";
+    calls.push(`${method} ${key}`);
+    if (method === "GET") {
+      return Response.json({ routines: remote });
+    }
+    if (method === "DELETE") {
+      remote = remote.filter((one) => one.key !== key);
+      return new Response(null, { status: 204 });
+    }
+    const body = { key, ...JSON.parse(String(init?.body)) } as StretchRoutine;
+    if (hold) {
+      await new Promise<void>((release) => waiting.shift()?.(release));
+    }
+    remote = [...remote.filter((one) => one.key !== key), body];
+    return Response.json(body, { status: 201 });
+  });
+  return {
+    fetchFn: fetchFn as unknown as typeof fetch,
+    calls,
+    remote: () => remote,
+    /** The next PUT waits; resolves with what lets it go once it is asked. */
+    holdNext: () => {
+      hold = true;
+      return new Promise<() => void>((reached) => {
+        waiting.push((release) => {
+          hold = false;
+          reached(release);
+        });
+      });
+    },
+  };
+}
+
+test("a change made while the one before is on its way is sent after it", async () => {
+  const api = fakeApi([]);
+  const v1 = keepRoutine(OWNER, null, MINE, T0);
+  if (v1 === "full") throw new Error("full");
+  const reached = api.holdNext();
+  const round = syncRoutines("http://api", "t", OWNER, api.fetchFn);
+  const release = await reached;
+  // While v1 is on its way: v2, and the sync the editor asks for.
+  keepRoutine(OWNER, v1.key, { ...MINE, name: "Mine v2" }, T0 + 1000);
+  void syncRoutines("http://api", "t", OWNER, api.fetchFn);
+  release();
+  await round;
+  expect(api.calls).toEqual([
+    "GET stretch-routines",
+    `PUT ${v1.key}`,
+    "GET stretch-routines",
+    `PUT ${v1.key}`,
+  ]);
+  expect(routinesOf(OWNER).map((one) => [one.name, one.state])).toEqual([
+    ["Mine v2", "sent"],
+  ]);
+  expect(api.remote().map((one) => one.name)).toEqual(["Mine v2"]);
+});
+
+test("a routine deleted here does not come back from an older change of the API", async () => {
+  mergeRoutines(OWNER, [DESK]);
+  dropRoutine(OWNER, DESK.key, Date.UTC(2026, 11, 4, 11));
+  // Changed on another phone after this one had it, before the deletion.
+  const api = fakeApi([
+    { ...DESK, name: "Desk, other phone", updated_at: "2026-12-04T10:00:00Z" },
+  ]);
+  await syncRoutines("http://api", "t", OWNER, api.fetchFn);
+  expect(api.calls).toEqual(["GET stretch-routines", `DELETE ${DESK.key}`]);
+  expect(routinesOf(OWNER)).toEqual([]);
+  expect(api.remote()).toEqual([]);
+});
+
+test("a change of the API made after the deletion here still wins", async () => {
+  mergeRoutines(OWNER, [DESK]);
+  dropRoutine(OWNER, DESK.key, Date.UTC(2026, 11, 4, 11));
+  const api = fakeApi([
+    { ...DESK, name: "Desk, other phone", updated_at: "2026-12-04T12:00:00Z" },
+  ]);
+  await syncRoutines("http://api", "t", OWNER, api.fetchFn);
+  expect(api.calls).toEqual(["GET stretch-routines"]);
+  expect(routinesOf(OWNER).map((one) => [one.name, one.state])).toEqual([
+    ["Desk, other phone", "sent"],
+  ]);
+});

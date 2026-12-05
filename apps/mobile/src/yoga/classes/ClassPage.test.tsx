@@ -1,8 +1,9 @@
 import type { YogaClass } from "@shaperoute/shared-types";
+import bookings from "@shaperoute/shared-types/fixtures/yoga-class-bookings.json";
 import one from "@shaperoute/shared-types/fixtures/yoga-class.json";
 import list from "@shaperoute/shared-types/fixtures/yoga-classes.json";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Linking } from "react-native";
+import { Alert, Linking } from "react-native";
 
 import { apiError } from "../../account/testing";
 import { whenLabel } from "../../groupRuns/GroupRunsRow";
@@ -190,5 +191,74 @@ describe("the page of a class", () => {
     await show(open, fetchFn, { onClose });
     await press("yoga-class-close");
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("the teacher's own class", () => {
+  const own = { ...open, mine: true, booked: 3, seats_left: 5 };
+  const classPath = `/yoga-classes/${own.id}`;
+
+  it("shows who booked, by name, and no «Book»", async () => {
+    const fetchFn = api({
+      [`GET ${classPath}`]: [{ status: 200, body: own }],
+      [`GET ${classPath}/bookings`]: [{ status: 200, body: bookings }],
+    });
+    await show(own, fetchFn);
+    expect(screen.getByText("3 booked")).toBeOnTheScreen();
+    for (const person of bookings.people) {
+      expect(screen.getByText(person.username)).toBeOnTheScreen();
+    }
+    expect(screen.queryByTestId("yoga-class-book")).toBeNull();
+    expect(screen.getByTestId("yoga-class-edit")).toBeOnTheScreen();
+  });
+
+  it("«Edit» opens the form and the page shows the class changed", async () => {
+    const changed = { ...own, title: "Slow flow" };
+    const fetchFn = api({
+      [`GET ${classPath}`]: [{ status: 200, body: own }],
+      [`GET ${classPath}/bookings`]: [
+        { status: 200, body: bookings },
+        { status: 200, body: bookings },
+      ],
+      [`PUT ${classPath}`]: [{ status: 200, body: changed }],
+    });
+    const onChanged = jest.fn();
+    await show(own, fetchFn, { onChanged });
+    await press("yoga-class-edit");
+    expect(screen.getByTestId("yoga-class-form")).toBeOnTheScreen();
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId("yoga-class-form-title"), "Slow flow");
+    });
+    await press("yoga-class-form-send");
+    expect(screen.queryByTestId("yoga-class-form")).toBeNull();
+    expect(screen.getByRole("header", { name: "Slow flow" })).toBeOnTheScreen();
+    expect(onChanged).toHaveBeenLastCalledWith(changed);
+  });
+
+  it("«Delete class» asks first, then cancels it for who booked", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    const fetchFn = api({
+      [`GET ${classPath}`]: [
+        { status: 200, body: own },
+        { status: 200, body: { ...own, status: "cancelled" } },
+      ],
+      [`GET ${classPath}/bookings`]: [{ status: 200, body: bookings }],
+      [`DELETE ${classPath}`]: [{ status: 204 }],
+    });
+    await show(own, fetchFn);
+    await press("yoga-class-delete");
+    expect(fetchFn.mock.calls.some(([, init]) => init?.method === "DELETE")).toBe(
+      false,
+    );
+    const [title, message, buttons] = alert.mock.calls[0];
+    expect([title, message]).toEqual(["Delete class", own.title]);
+    const sure = buttons?.find((button) => button.text === "Delete class");
+    await act(async () => {
+      sure?.onPress?.();
+    });
+    expect(screen.getByTestId("yoga-class-cancelled")).toBeOnTheScreen();
+    expect(screen.queryByTestId("yoga-class-delete")).toBeNull();
+    expect(screen.queryByTestId("yoga-class-edit")).toBeNull();
+    alert.mockRestore();
   });
 });

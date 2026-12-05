@@ -25,6 +25,8 @@ import {
 /**
  * What the Coach's line says under «Coach»: the first tip's title when
  * there is one, else what the Coach reads («Based on your last 4 weeks»).
+ * With nothing done in those 4 weeks, new or back after a while, it says
+ * when tips come (TASK-535 part E, U10; the user's choice of 2026-12-04).
  * Null without an account: the Coach needs one (ADR-0399), so «Today»
  * shows no line, as it shows no body of the week.
  */
@@ -34,6 +36,9 @@ export function coachLine(state: CoachState, language: Language): string | null 
   }
   if (state.kind === "ready" && state.tips.length > 0) {
     return tipText(state.tips[0], language).title;
+  }
+  if (state.kind === "ready" && state.empty) {
+    return t("Tips come after your next workout");
   }
   return t("Based on your last 4 weeks");
 }

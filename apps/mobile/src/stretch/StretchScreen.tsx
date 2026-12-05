@@ -2,6 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
+  AppState,
   Modal,
   Pressable,
   ScrollView,
@@ -51,6 +52,10 @@ import { type Minutes, routineExercises, type RoutineKey } from "./routines";
  * one breath they say «Breathe in» or «Breathe out»; the second half of a
  * salutation is mirrored, and its lunge says its side. A half salutation
  * done counts as one exercise.
+ *
+ * Leaving the app pauses it (TASK-535 part C, O9; the user's choice of
+ * 2026-12-04): the time away is a pause of the saved session, and back in
+ * the app it waits, paused, for «Resume».
  */
 
 /** The countdown's step. */
@@ -254,7 +259,11 @@ function StretchRun({
   }, [register]);
   useEffect(() => {
     if (paused) {
-      pausedAt.current = Date.now();
+      // Leaving the app has noted when already: the effect may run only once
+      // the app is back.
+      if (pausedAt.current === null) {
+        pausedAt.current = Date.now();
+      }
     } else if (pausedAt.current !== null) {
       const startedAt = began.current ?? pausedAt.current ?? Date.now();
       const since = (ms: number) => Math.max(0, (ms - startedAt) / 1000);
@@ -262,6 +271,20 @@ function StretchRun({
       pausedAt.current = null;
     }
   }, [paused]);
+  // Out of the app (a call, another app, the phone locked): paused from
+  // that moment, and so when back (TASK-535 C).
+  useEffect(() => {
+    const listening = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        return;
+      }
+      if (pausedAt.current === null) {
+        pausedAt.current = Date.now();
+      }
+      setPaused(true);
+    });
+    return () => listening.remove();
+  }, []);
   const exercise = exercises[step.index];
   const next = exercises[step.index + 1];
   const last = next === undefined;

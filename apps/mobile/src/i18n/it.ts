@@ -3758,6 +3758,13 @@ export const IT: Table = {
   // TASK-491 Coach: coach/CoachPage.tsx, coach/TipCard.tsx, coach/tipText.ts, coach/nextTime.ts.
   Coach: "Coach",
   "Based on your last 4 weeks": "In base alle ultime 4 settimane",
+  // TASK-535 part E (U10): the Coach with nothing done in 4 weeks, «Workouts»
+  // under «This month»; texts approved by the user on 2026-12-04, choice 5
+  "Tips come after your next workout":
+    "I consigli arrivano dopo il prossimo allenamento",
+  "{n} times": "{n} volte",
+  "1 time": "1 volta",
+  // end of TASK-535 part E
   "Apply to plan": "Applica alla scheda",
   "Add to {day}": "Aggiungi a {day}",
   "Create an account to get tips from your workouts":
@@ -4722,8 +4729,18 @@ export const IT: Table = {
   "Normal@@magnet": "Normale",
   "Roads@@magnet": "Strade",
   // end of TASK-347 part E1
+
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
     "Trascina la figura o la mappa. Tieni fermo il dito su una linea o su un angolo, poi trascina. Con due dita la ridimensioni e la ruoti.",
   // end of TASK-347 part E2
+
+  // src/yoga/classes/ (TASK-548 part C)
+  "New class": "Nuova lezione",
+  Seats: "Posti",
+  "Link to the video call": "Link della videochiamata",
+  "Leave it empty to keep the saved link.":
+    "Lascialo vuoto per tenere il link salvato.",
+  "{count} booked": "Prenotati: {count}",
+  "Delete class": "Elimina lezione",
 };

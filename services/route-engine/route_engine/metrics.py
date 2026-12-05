@@ -138,7 +138,11 @@ def coverage_similarity(route: Sequence[LatLon], shape: Sequence[LatLon]) -> flo
 def fit_similarity(route: Sequence[LatLon], shape: Sequence[LatLon]) -> float:
     """Harmonic mean of coverage and precision: the route follows the whole
     outline and nothing else."""
-    tolerance = cover_tolerance_m(shape)
+    return _fit(route, shape, cover_tolerance_m(shape))
+
+
+def _fit(route: Sequence[LatLon], shape: Sequence[LatLon], tolerance: float) -> float:
+    """`fit_similarity` with the shape's tolerance already worked out."""
     c = coverage(route, shape, tolerance)
     p = precision(route, shape, tolerance)
     return 0.0 if c + p == 0 else 2 * c * p / (c + p)
@@ -169,7 +173,8 @@ def shape_similarity(route: Sequence[LatLon], shape: Sequence[LatLon]) -> float:
     without its tip is not a heart, even if the rest follows the outline."""
     tolerance = cover_tolerance_m(shape)
     missed = corners_missed(route, shape, tolerance)
-    return max(0.0, fit_similarity(route, shape) - CORNER_PENALTY * missed)
+    # The tolerance once: it finds the sides drawn twice (TASK-553).
+    return max(0.0, _fit(route, shape, tolerance) - CORNER_PENALTY * missed)
 
 
 def hausdorff_similarity(route: Sequence[LatLon], shape: Sequence[LatLon]) -> float:

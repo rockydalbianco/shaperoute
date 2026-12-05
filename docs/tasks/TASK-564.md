@@ -526,11 +526,63 @@ nell'ADR-0442):
 - `m/i18n/{it,fr,de,es}.ts` (a turno)
 
 **Stato della parte C1 (2026-12-05)**: testi approvati dall'utente
-(tabella sopra), nessun codice. Il codice parte dal `main` che ha già la
-#2046 (TASK-563), la #2041 (parte A) e la #2039 (parte B), e dopo i testi
-della B0 approvati: il via lo scrive il Coordinatore. Branch
-`feat/TASK-564-c1-community-recipes`. Foto dal simulatore della sezione e
-di una scheda all'utente prima di «pronta» (turno dal Coordinatore).
+(tabella sopra); codice scritto sul `main` che ha la #2046 (TASK-563), la
+#2041 (parte A) e la #2039 (parte B), dopo il via del Coordinatore.
+**PR #2080** in bozza, branch `feat/TASK-564-c1-community-recipes`, solo i
+file della lista qui sotto, tutto dietro `USER_RECIPES_ON` (ancora
+`false`). In locale: 228 test dei file toccati e il test delle tabelle dei
+testi verdi, `tsc`, lint e Prettier puliti sui file toccati; la suite
+intera la fa la CI. **Resta**: le foto dal simulatore della sezione e di
+una scheda all'utente (turno dal Coordinatore), poi `gh pr ready` e
+«pronta».
+
+**Decise scrivendo il codice (dall'agente su delega dell'utente; da
+portare nella voce dell'ADR-0442)**:
+
+1. **Tedesco**: nei testi 20, 22, 28 e 31 «Telefon» al posto di «Handy»,
+   come nel blocco della parte B («…von diesem Telefon entfernt…»): la
+   stessa cartella non parla del telefono in due modi. L'italiano
+   approvato non cambia.
+2. **Quel che il telefono sa di una pubblicazione è dell'account**
+   (`publishedRecipes.ts`, file `nutrition-published-recipes.json`:
+   ricetta, account, chiave, id del post, quel che è partito, le foto
+   arrivate). Un altro account sullo stesso telefono non vede «On MuW» e
+   pubblica con una chiave sua.
+3. **«On MuW» solo dopo la prima foto arrivata** (il server pubblica con
+   la prima foto). Se la prima foto non parte la ricetta non è pubblica, la
+   chiave resta e il tentativo dopo la riusa; se non parte una foto dopo la
+   prima, la ricetta è su MuW e il foglio offre «Try again» (testo 15).
+4. **«Update on MuW»** rimanda le parole con la stessa chiave, solo le
+   foto cambiate (per posto) e toglie i posti oltre le foto della ricetta
+   (DELETE fino al posto 4). Nessuna domanda e nessun foglio delle regole:
+   la ricetta è già pubblica.
+5. **Eliminare una ricetta che è su MuW** (testo 22): prima il DELETE del
+   post, poi il telefono. Senza rete resta su entrambi e la riga dice
+   perché.
+6. **Copia salvata** (`savedRecipes.ts`, file
+   `nutrition-saved-recipes.json`, le ultime 200): aperta, chiede il post
+   (`GET /drawings/{id}`); se c'è ancora tornano foto, reazioni, commenti e
+   segnalazione; con 404 la riga 31 e solo la copia. Senza account la copia
+   si legge lo stesso e non si chiede nulla.
+7. **Sulla propria ricetta** la scheda non ha «Save» né la segnalazione.
+8. **Elenco non arrivato**: «The recipes could not be loaded.» (testo 24)
+   più, se è la rete o la sessione, la loro riga; mai il testo della
+   pubblicazione. La sezione mostra 4 schede, «See all» 20 a pagina con
+   «Show more».
+9. **Nomi che le altre parti importano** (C2, D): `UserRecipeSheet({
+   visible, recipe: CommunityRecipe | null, copy?, onClose, onBlocked?,
+   door? })`; `PublishRecipeFlow({ visible, recipeId, onDone(published),
+   door? })` e `MyRecipePublish` in `MyRecipePublish.tsx` (la vista «Your
+   recipe is on MuW.» ha l'id del post a portata per il tasto della parte
+   D); `usePublishedRecipes()`, `publishedOf(id, owner)`,
+   `signedInOwner(door)`; `isRecipePosted`, `isCommunityRecipe` in
+   `api/recipePosts.ts`; `postedPortions`, `postedNumbers`,
+   `postedHasUncounted`, `shownIngredients` in `postedRecipe.ts`;
+   `CommunityRecipeCard`, `useCommunityRecipes` in `CommunityRecipes.tsx`.
+10. **`userRecipesOff.test.tsx`**: fuori dalla cartella la raggiungono
+    solo `nutrition/RecipesView.tsx` e `api/reads.ts`, e tutti e due
+    chiedono prima l'interruttore; i componenti nuovi, spenti, non
+    disegnano e non chiedono nulla.
 
 **Aggiunte alla lista, ok del Coordinatore (fork 4) il 2026-12-05**:
 

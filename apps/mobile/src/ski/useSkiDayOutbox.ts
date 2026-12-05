@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { AppState } from "react-native";
 
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { dropPending, loadPending, onSkiDayChange, PENDING_MS } from "./skiDayStore";
@@ -12,6 +13,9 @@ export const RETRY_MS = 60_000;
  * still on its way answers 404, as does one without a connection: tried again
  * every RETRY_MS, and let go after PENDING_MS. Sent, or refused for good, it
  * leaves the phone. Nothing of activitiesDoor changes: the day goes as before.
+ * The tries wait only while a day is queued and the app is in front
+ * (TASK-557 part B): nobody else's phone wakes every minute, and back in
+ * front a day still queued goes at once.
  */
 export function useSkiDayOutbox(now: () => number = Date.now): void {
   const { keepSkiDay } = useDrawingsDoor();
@@ -54,6 +58,26 @@ export function useSkiDayOutbox(now: () => number = Date.now): void {
         } while (again && !gone);
       } finally {
         sending = false;
+        sync();
+      }
+    };
+    // The minute's try, armed only while a day waits and the app is in front.
+    let awake = true;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const sync = (queued: number = loadPending().length) => {
+      const wanted = !gone && awake && queued > 0;
+      if (wanted && timer === null) {
+        timer = setInterval(() => {
+          const waiting = loadPending().length;
+          if (waiting > 0) {
+            void send();
+          } else {
+            sync(0);
+          }
+        }, RETRY_MS);
+      } else if (!wanted && timer !== null) {
+        clearInterval(timer);
+        timer = null;
       }
     };
     void send();
@@ -69,17 +93,24 @@ export function useSkiDayOutbox(now: () => number = Date.now): void {
       seen = new Set(keys);
       if (queued) {
         void send();
+      } else if (!sending) {
+        sync(keys.length);
       }
     });
-    const timer = setInterval(() => {
-      if (loadPending().length > 0) {
+    const subscription = AppState.addEventListener("change", (next) => {
+      const was = awake;
+      awake = next === "active";
+      if (awake && !was) {
         void send();
+      } else if (!awake && was) {
+        sync(0);
       }
-    }, RETRY_MS);
+    });
     return () => {
       gone = true;
       stop();
-      clearInterval(timer);
+      subscription.remove();
+      sync(0);
     };
   }, [keepSkiDay, now]);
 }

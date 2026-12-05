@@ -1,4 +1,6 @@
-import { render, screen } from "@testing-library/react-native";
+import { act, render, screen } from "@testing-library/react-native";
+
+import { saveLanguageChoice } from "../i18n/language";
 
 import { color } from "../theme/tokens";
 import { StretchWeek } from "./StretchWeek";
@@ -53,5 +55,19 @@ describe("«This week» on the stretching home", () => {
     );
     expect(screen.getByText("0 sessions · 0 min")).toBeOnTheScreen();
     expect(screen.queryByText("✓")).toBeNull();
+  });
+
+  it("speaks of one session as the language does: French says «0 séance» (TASK-540)", async () => {
+    await act(async () => saveLanguageChoice("fr"));
+    const none = week([false, false, false, false, false, false, false], 0, 0);
+    await render(<StretchWeek week={none} today={0} tint={color.stretch.more} />);
+    expect(screen.getByText("0 séance · 0 min")).toBeOnTheScreen();
+    await act(async () => saveLanguageChoice("phone"));
+  });
+
+  it("says «1 session» for one, «2 sessions» for two", async () => {
+    const one = week([true, false, false, false, false, false, false], 1, 5);
+    await render(<StretchWeek week={one} today={0} tint={color.stretch.more} />);
+    expect(screen.getByText("1 session · 5 min")).toBeOnTheScreen();
   });
 });

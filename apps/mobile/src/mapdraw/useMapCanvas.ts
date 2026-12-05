@@ -11,12 +11,7 @@ import type { SamplePicture } from "../route/samplePictures";
 import { type ImageState, useImageOutline } from "../route/useImageOutline";
 import { isPlacedFree } from "../snow/snow";
 import { appUnits } from "../units/units";
-import {
-  type AnchoredLines,
-  type Anchoring,
-  anchoredLines,
-  anchoringOf,
-} from "./anchoring";
+import { type AnchoredLines, anchoredLines, anchoringOf } from "./anchoring";
 import { anchorable, canvasRequest, figureApart, piecesRequest } from "./canvasRequest";
 import { isOpenLine, linkedOf, newDrawing, withDetail } from "./drawing";
 import { asDrawing, drawingOf, type FigureLines, touchesLines } from "./edit";
@@ -48,6 +43,7 @@ import {
   piecesSized,
   piecesTurnedBy,
 } from "./pieces";
+import { type AnchoringWithMagnet, DEFAULT_MAGNET, fitOf, type Magnet } from "./magnet";
 import { type FigureChoice, figureOf } from "./resultFigure";
 import { tappedLines } from "./tapped";
 import { MATCH_DEBOUNCE_MS, useMapMatching } from "./useMapMatching";
@@ -159,7 +155,8 @@ export type MapCanvasState = {
   /** A drawing alone, anchored to the roads as it is drawn (TASK-347 part
    * C): what the map draws of it, and what the panel says. */
   anchored: AnchoredLines;
-  anchoring: Anchoring;
+  /** With the magnet (part E1) when the figure is asked anchored. */
+  anchoring: AnchoringWithMagnet;
   /** «Draw route»: the request for the figure where it is. */
   request: AnyRouteRequest | null;
   /** Why the last line drawn, the last tool or tile gave nothing. */
@@ -951,11 +948,16 @@ export function useMapCanvas({
     () => (handDrawn && shownNow !== null ? tappedLines(shownNow) : NO_CORNERS),
     [handDrawn, shownNow],
   );
+  // The magnet (part E1): every stroke anchored again when it changes, and
+  // «Draw route» asked with it.
+  const [magnet, setMagnet] = useState<Magnet>(DEFAULT_MAGNET);
+  const fit = fitOf(magnet);
   const matching = useMapMatching({
     apiUrl,
     activity,
     lines: handDrawn ? canvas.lines : NO_LINES,
     corners,
+    fit,
     enabled: handDrawn,
   });
   // What «Draw route» asks anchored where it is (TASK-347 parts C3 and D):
@@ -967,10 +969,11 @@ export function useMapCanvas({
     pieces.length > 0 &&
     pieces.every((piece) => anchorable(piece.figure));
   const anchored = useMemo(() => anchoredLines(matching.strokes), [matching.strokes]);
-  const anchoring = useMemo(
-    () => anchoringOf(matching.strokes, matching.snapping),
-    [matching.strokes, matching.snapping],
-  );
+  const anchoring = useMemo<AnchoringWithMagnet>(() => {
+    const now = anchoringOf(matching.strokes, matching.snapping);
+    // The switch is there whenever the figure would be asked anchored.
+    return anchorsHere ? { ...now, magnet: { magnet, setMagnet } } : now;
+  }, [matching.strokes, matching.snapping, anchorsHere, magnet]);
   // «Draw route» asks anchored (TASK-347 parts C3 and D) only of a server
   // that answered the probe: an older one refuses the field. The answer is
   // kept for its server, so another server asks again. For a hand drawing,
@@ -1011,8 +1014,8 @@ export function useMapCanvas({
     () =>
       placed === null
         ? null
-        : canvasRequest(joined?.placed ?? placed, penUp, activity, units, anchors),
-    [placed, joined, penUp, activity, units, anchors],
+        : canvasRequest(joined?.placed ?? placed, penUp, activity, units, anchors, fit),
+    [placed, joined, penUp, activity, units, anchors, fit],
   );
 
   // What the figure would make, following two fingers: of a piece chosen,
@@ -1074,16 +1077,28 @@ export function useMapCanvas({
         const all = piecesSized(pieces, metres / distanceOf(shown));
         setKept(all[0]);
         setKeptRest(all.slice(1));
-        return piecesRequest(all, penUp, activity, units, anchors);
+        return piecesRequest(all, penUp, activity, units, anchors, fit);
       }
       const sized = within(
         placeTurned(placed.figure, placed.centre, metres, turnOf(placed)),
       );
       setKept(sized);
       // A figure stays anchored as it was asked before.
-      return canvasRequest(sized, penUp, activity, units, anchors);
+      return canvasRequest(sized, penUp, activity, units, anchors, fit);
     },
-    [placed, pieces, rest, shown, within, placeTurned, penUp, activity, units, anchors],
+    [
+      placed,
+      pieces,
+      rest,
+      shown,
+      within,
+      placeTurned,
+      penUp,
+      activity,
+      units,
+      anchors,
+      fit,
+    ],
   );
 
   const changeTo = useCallback(
@@ -1100,9 +1115,9 @@ export function useMapCanvas({
       // In place of all the pieces.
       change(changed, "put", null, { rest: [] });
       // Anchored where the figure of before was (TASK-347 part D).
-      return canvasRequest(changed, penUp, activity, units, anchors);
+      return canvasRequest(changed, penUp, activity, units, anchors, fit);
     },
-    [placed, within, placeTurned, penUp, activity, units, change, anchors],
+    [placed, within, placeTurned, penUp, activity, units, change, anchors, fit],
   );
 
   return {

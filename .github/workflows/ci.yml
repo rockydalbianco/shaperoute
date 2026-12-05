@@ -138,17 +138,26 @@ jobs:
           ruff check .
           black --check .
 
-      # pytest elenca tutta la suite senza eseguirla (circa 10 secondi): se
-      # raccoglie un test da un file che nessuna parte esegue, il job
-      # fallisce invece di perderlo in silenzio. Stampa anche il totale.
-      - name: Every test is in a shard
-        if: steps.changes.outputs.api == 'true' && matrix.shard == 1
+      # pytest elenca tutta la suite senza eseguirla (circa 10 secondi), in
+      # ogni parte: ogni file pesa i test che pytest raccoglie da lui, casi
+      # dei parametrize compresi (TASK-559 C5b). Stesso commit e stessi
+      # pacchetti in ogni parte: la stessa lista, quindi la stessa divisione.
+      - name: Collect
+        if: steps.changes.outputs.api == 'true'
         working-directory: services/api
         run: |
           pytest --collect-only -q -m "not network" > "$RUNNER_TEMP/api-collected.txt" \
             || { tail -n 50 "$RUNNER_TEMP/api-collected.txt"; exit 1; }
+
+      # Se pytest raccoglie un test da un file che nessuna parte esegue, il
+      # job fallisce invece di perderlo in silenzio. Stampa anche il totale.
+      - name: Every test is in a shard
+        if: steps.changes.outputs.api == 'true' && matrix.shard == 1
+        working-directory: services/api
+        run: |
           python ../../tools/ci_api_shards.py --of ${{ strategy.job-total }} \
-            --check "$RUNNER_TEMP/api-collected.txt"
+            --check "$RUNNER_TEMP/api-collected.txt" \
+            --collected "$RUNNER_TEMP/api-collected.txt"
 
       # Senza file pytest eseguirebbe tutta la suite: la lista vuota è un
       # errore. --durations lascia nel log i test più lenti della parte.
@@ -157,7 +166,8 @@ jobs:
         working-directory: services/api
         run: |
           python ../../tools/ci_api_shards.py --shard ${{ matrix.shard }} \
-            --of ${{ strategy.job-total }} > "$RUNNER_TEMP/api-shard.txt"
+            --of ${{ strategy.job-total }} \
+            --collected "$RUNNER_TEMP/api-collected.txt" > "$RUNNER_TEMP/api-shard.txt"
           mapfile -t files < "$RUNNER_TEMP/api-shard.txt"
           test "${#files[@]}" -gt 0
           pytest -m "not network" --durations=25 "${files[@]}"

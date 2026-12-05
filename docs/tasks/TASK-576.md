@@ -430,12 +430,14 @@ visibile), poi A2, B1–B4, D1, D2, D4; le fette nelle cartelle degli altri
   di schermate fingono `ProfileGear` / `PostGear`; C1b toglie anche
   `FollowRequestsContext`, che nessuno forniva; A1b rinomina `durationText`
   in `hoursMinutesText` e ne tiene il corpo (formato del campo «Length»).
-- In attesa del Coordinatore (file fuori lista): D4 vuole
-  `trainingmode/trainingMode.test.ts` (`yogaOn` è un parametro
-  posizionale di `modeOf`/`shellPagesOf`); B3 vuole
-  `screens/SkiTourFinishCard.test.tsx` (importa `clockOf`); B4 vuole
-  `messages/Attachments.test.tsx`, `Drawings.test.tsx`, `ChatLook.test.tsx`
-  (cercano l'ora a 24 h). B3 e B4 sono pronte in locale. Il commento di
-  `App.tsx` che nomina `YOGA_ON` resta (file di altri). Poi A2 (turno su
-  `feed/FeedPost.tsx` e `social/DrawingCard.tsx`) e B5, C2b, D3, D5, D6 al
-  turno dei proprietari.
+- 2026-12-05, sera: in `main` anche C1c #2161, A1b #2162, A1c #2163, B2
+  #2164. Il Coordinatore ha aggiunto i file fuori lista: D4 #2167 con
+  `trainingmode/trainingMode.test.ts` (`YOGA_ON` era `true`; `App.tsx`
+  non cambia, l'unico chiamante è `modeOf(barSport)`; il suo commento che
+  nomina `YOGA_ON` resta), B3 #2165 con `screens/SkiTourFinishCard.test.tsx`
+  (anche la scheda dello scialpinismo segue la lingua), B4 #2166 con
+  `messages/Attachments.test.tsx`, `Drawings.test.tsx`, `ChatLook.test.tsx`.
+  A2 #2169 al turno dato dal Coordinatore su `feed/FeedPost.tsx` e
+  `social/DrawingCard.tsx`: `minutesText` sta in `units/duration.ts`
+  (chiesto al Coordinatore, non era nella lista scritta). Restano B5, C2b,
+  D3, D5, D6 al turno dei proprietari, chiesti uno alla volta.

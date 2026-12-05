@@ -256,7 +256,7 @@ jobs:
         run: npm ci
 
       - name: Save node_modules
-        if: steps.changes.outputs.code == 'true' && steps.node-modules.outputs.cache-hit != 'true' && (github.event_name == 'push' || github.event_name == 'pull_request')
+        if: steps.changes.outputs.code == 'true' && steps.node-modules.outputs.cache-hit != 'true' && github.event_name == 'push'
         uses: actions/cache/save@v4
         with:
           path: |
@@ -305,7 +305,7 @@ jobs:
         run: npm test
 
       - name: Save lint and test caches
-        if: steps.changes.outputs.code == 'true' && (github.event_name == 'push' || github.event_name == 'pull_request')
+        if: steps.changes.outputs.code == 'true' && github.event_name == 'push'
         uses: actions/cache/save@v4
         with:
           path: |

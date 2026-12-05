@@ -24,8 +24,10 @@ from shaperoute_api.db import Database
 from shaperoute_api.pitches import (
     CELL_DEG,
     KEEP_DAYS,
+    MISS_KEEP_S,
     NEAR_M,
     PITCH_SIDE_MAX_M,
+    Misses,
     Pitches,
     PitchesUnavailable,
     cell_box,
@@ -122,7 +124,9 @@ def clock() -> Clock:
 
 @pytest.fixture
 def pitches(tmp_path: Path, overpass: FakeOverpass, clock: Clock) -> Pitches:
-    return Pitches(tmp_path / "pitches", clock, overpass)
+    # Its own cells not answered, on the same clock (part B8).
+    misses = Misses(clock=lambda: clock.at.timestamp())
+    return Pitches(tmp_path / "pitches", clock, overpass, misses)
 
 
 # --- The geometry ---
@@ -238,13 +242,21 @@ def test_a_cell_without_pitches_is_kept_too(tmp_path: Path, clock: Clock) -> Non
     assert len(overpass.queries) == 1
 
 
-def test_overpass_down_keeps_nothing(pitches: Pitches, overpass: FakeOverpass) -> None:
+def test_overpass_down_keeps_nothing(
+    pitches: Pitches, overpass: FakeOverpass, clock: Clock
+) -> None:
     overpass.down = True
     with pytest.raises(PitchesUnavailable):
         pitches.near(START)
     assert not pitches.path(cell_of(START)).exists()
     overpass.down = False
+    # The cell is left alone for a while (part B8), then asked again.
+    with pytest.raises(PitchesUnavailable):
+        pitches.near(START)
+    assert len(overpass.queries) == 1
+    clock.at += timedelta(seconds=MISS_KEEP_S)
     assert len(pitches.near(START).pitches) == 2
+    assert len(overpass.queries) == 2
 
 
 def test_a_broken_file_is_asked_again(pitches: Pitches, overpass: FakeOverpass) -> None:

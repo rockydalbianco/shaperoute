@@ -3779,6 +3779,13 @@ export const FR: Table = {
   // TASK-491 Coach: coach/CoachPage.tsx, coach/TipCard.tsx, coach/tipText.ts, coach/nextTime.ts.
   Coach: "Coach",
   "Based on your last 4 weeks": "D'après tes 4 dernières semaines",
+  // TASK-535 part E (U10): the Coach with nothing done in 4 weeks, «Workouts»
+  // under «This month»; texts approved by the user on 2026-12-04, choice 5
+  "Tips come after your next workout":
+    "Les conseils arrivent après ta prochaine séance",
+  "{n} times": "{n} fois",
+  "1 time": "1 fois",
+  // end of TASK-535 part E
   "Apply to plan": "Appliquer au programme",
   "Add to {day}": "Ajouter au {day}",
   "Create an account to get tips from your workouts":

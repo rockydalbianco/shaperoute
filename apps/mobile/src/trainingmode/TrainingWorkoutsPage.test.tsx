@@ -15,6 +15,7 @@ import { DrawingsContext, type DrawingsDoor } from "../social/drawingsDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import {
   planEntries,
+  timesLine,
   TrainingWorkoutsPage,
   workoutLine,
   workoutsOf,
@@ -142,6 +143,12 @@ test("a workout: its day, its plan or «Workout at the gym», its time", () => {
   ).toBe("Today · Workout at the gym · 10:00");
 });
 
+test("«{n} times» under «This month», «0 times» too, and «1 time»", () => {
+  expect(timesLine(0)).toBe("0 times");
+  expect(timesLine(1)).toBe("1 time");
+  expect(timesLine(12)).toBe("12 times");
+});
+
 test("the exercises of the plans, once each, without empty names", () => {
   const entries = planEntries([
     {
@@ -177,7 +184,10 @@ test("with an account: the plans, the month with its workouts, the exercises", a
   expect(screen.getByRole("header", { name: "My plans" })).toBeOnTheScreen();
   expect(screen.getByTestId(`training-plan-${PUSH.key}`)).toBeOnTheScreen();
   expect(screen.getByText(PUSH.name)).toBeOnTheScreen();
-  expect(screen.getByText(`This month: ${calendar.count} times`)).toBeOnTheScreen();
+  // Under the «This month» title, the month is not said again (TASK-535 E).
+  expect(screen.getByRole("header", { name: "This month" })).toBeOnTheScreen();
+  expect(screen.getByText(`${calendar.count} times`)).toBeOnTheScreen();
+  expect(screen.queryByText(/^This month: /)).toBeNull();
   for (const workout of workoutsOf(calendar as GymCalendar)) {
     expect(screen.getByTestId(`training-done-${workout.id}`)).toBeOnTheScreen();
   }

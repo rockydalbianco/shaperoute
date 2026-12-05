@@ -1,7 +1,13 @@
 # TASK-538 — Alimentazione e condivisione (gruppo E della scansione del 2026-12-03)
 
-**Stato**: In corso · A (#1947), D1 (#1949), B (#1957), D2 (#1963) in
-`main`; C dopo 540 E1
+**Stato**: Done (2026-12-05) · A (#1947), D1 (#1949), B (#1957), D2
+(#1963) in `main`; C = #1996 («pronta» a fork 4). Esito: conti
+dell'energia una volta al minuto con l'indice per giorno e pagine da 50;
+ultime 30 pesate più «Show more»; anteprima ferma mentre si fa il video,
+«Together» solo col video, base64 a tabella; trascinamento salvato al
+rilascio; «kcal» accanto a ogni numero di energia. Restano l'OTA e la
+prova sul telefono; la misura del video nel simulatore solo col turno
+del Coordinatore
 **Fase**: 5 · **Filone**: piccola corsia
 **Branch**: parte 0 `docs/TASK-538-part-0` (senza PR, la raccoglie fork 3);
 poi una PR per parte
@@ -174,20 +180,20 @@ Nessun codice prima che fork 3 approvi la lista dei file.
 
 ## Criteri di accettazione
 
-- [ ] Con un anno di attività finte, `useDaysEnergy` su 365 giorni non
+- [x] Con un anno di attività finte, `useDaysEnergy` su 365 giorni non
       ricalcola se cambia solo il render (test) e `dayEnergy` non scorre
       la lista per giorno (test sull'indice).
-- [ ] Il Diario e la pagina Peso chiedono pagine da 50; «Le mie attività»
+- [x] Il Diario e la pagina Peso chiedono pagine da 50; «Le mie attività»
       resta a 20 (test).
-- [ ] «Tutte le pesate» mostra al più 30 righe e «Mostra altro» (test).
-- [ ] Ogni numero di energia del Diario e l'esempio dell'introduzione
+- [x] «Tutte le pesate» mostra al più 30 righe e «Mostra altro» (test).
+- [x] Ogni numero di energia del Diario e l'esempio dell'introduzione
       hanno «kcal», anche per VoiceOver (test).
-- [ ] Durante la creazione del video l'anteprima non manda `time` (test);
+- [x] Durante la creazione del video l'anteprima non manda `time` (test);
       «Together» non viene chiesto per un poster (test); trascinare non
       cambia lo stato dell'editor prima del rilascio (test).
-- [ ] Base64: stessi byte di prima su campioni (test), tempo misurato su
+- [x] Base64: stessi byte di prima su campioni (test), tempo misurato su
       un pezzo da 9 MB prima/dopo, scritto qui.
-- [ ] Test toccati verdi e `tsc` pulito in locale; il resto in CI.
+- [x] Test toccati verdi e `tsc` pulito in locale; il resto in CI.
 
 ## Stato
 
@@ -221,3 +227,14 @@ Nessun codice prima che fork 3 approvi la lista dei file.
 - 2026-12-05 — D2 (#1963) in `main` (99ff057e), va nell'OTA 35. Resta C,
   da `origin/main` quando fork 4 dice «1965 in main»; poi i docs di
   chiusura.
+- 2026-12-05 — 540 E1 in `main` (c6645bb0): via di fork 4 sulla C.
+  **C** = #1996: «kcal» piccola e grigia dopo Eaten, Used (est.) e Balance
+  (mai dopo «—»), dopo l'obiettivo e «Left», e nelle etichette di
+  VoiceOver; nell'esempio dell'introduzione i puntini degli anelli e
+  «kcal»; «kcal» accanto al campo dell'obiettivo (introduzione e foglio);
+  una «kcal» sopra le colonne di «Calorie balance». Nessun testo i18n.
+  Fuori lista una riga di `HealthEnergy.test.tsx` (rende il Diario), detta
+  a fork 4. `UI.md` aggiornato (Diario, introduzione, tabella del Profilo,
+  anteprima del video). Task chiuso: restano l'OTA e la prova sul
+  telefono; la misura «Making the video…» prima/dopo nel simulatore resta
+  da fare col turno del Coordinatore.

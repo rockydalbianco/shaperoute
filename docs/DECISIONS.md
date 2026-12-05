@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0438 — Il motore più veloce senza cambiare percorsi (TASK-553): si toglie solo lavoro ripetuto o su coppie che non possono vincere, con la stessa aritmetica per elemento; ogni parte porta la prova «stessi percorsi» e un confronto su zone vere; le partenze vicine con `forkserver` solo dopo il sì dell'utente · 2026-12-05 · Attiva (M-a), Proposta (M-b, M-c)
 
 ## Voci nuove
 
@@ -11361,3 +11362,57 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0438 — Il motore più veloce senza cambiare percorsi
+
+**Stato**: Attiva per M-a, Proposta per M-b e M-c · 2026-12-05 ·
+TASK-553 (gruppo 1 della scansione «migliorie 12-04», approvata
+dall'utente il 2026-12-04). Numero dal Coordinatore (fork 4). Deciso
+dall'agente su delega dell'utente; la PR del motore la unisce l'utente.
+PR #1986 (M-a).
+
+**Contesto**: la lettura del codice del 2026-12-04
+(`out/prova-app-2026-12-04/lettura/route-engine.md`) ha trovato nel
+motore lavoro ripetuto a ogni traccia e a ogni avvio di processo. Ogni
+modifica a `route_engine/` sposta l'impronta e, senza riga in
+`SAME_ROUTES_AS` (ADR-0320), fa ridisegnare i percorsi in archivio.
+ADR-0362 aveva già fatto lo stesso tipo di lavoro sulle tabelle per grafo.
+
+**Decisione**:
+- **Regola «bit per bit»**: si accetta solo una modifica che lasci
+  identica l'aritmetica di ogni elemento (stesse operazioni IEEE, stesso
+  ordine) e cambi soltanto quante volte o su quali coppie si calcola. Un
+  minimo su un sottoinsieme che contiene di sicuro il vincitore è lo stesso
+  float; un pareggio va al primo in ordine di grafo come prima. Niente
+  formule «più veloci ma nelle ultime cifre» (come `shapely.distance` per
+  il corridoio).
+- **Il prodotto matrice-vettore resta lato per lato** dove decide un segno
+  (`twice_drawn`, `ab @ ab[i]`): un prodotto di tutta la matrice può
+  arrotondare un angolo retto dall'altra parte.
+- **Tre parti, tre PR**: M-a (nodi vicini in una finestra ordinata, peso di
+  Dijkstra senza `frozenset`, `import osmnx` solo per GraphML o download,
+  `twice_drawn` vettoriale con la tolleranza calcolata una volta, outline
+  letti al primo uso, le due ricerche dei baffi che si passano ciò che
+  hanno misurato, la classifica delle parole con cache); M-b (il corridoio
+  potato per celle); M-c (`forkserver` per le partenze vicine).
+- **Prova per ogni parte**: `test_same_routes.py` sul Mac con il motore del
+  worktree per primo su `sys.path` (la venv dell'API ha `route_engine`
+  installato dalla copia principale), hash uguali, righe «nuova →
+  precedente» per corse, nuoto e pagaia; più un confronto punto per punto
+  su zone vere della cache (`out/TASK-553/confronto_zone.py`), perché le
+  fixture della prova sono piccole. Se un hash cambia, la parte si ferma.
+- **`engine.zip` ricostruito per ultimo** in ogni PR: il telefono impacchetta
+  `route_engine` intero.
+- **M-c dopo il sì dell'utente**: i percorsi calcolati non cambiano, ma con
+  i worker che nascono col motore già importato possono arrivare in tempo
+  più partenze vicine, quindi la scelta finale può cambiare (mai in peggio
+  per punteggio). Restano `Process` + `Pipe`, niente `Pool` (TASK-248).
+
+**Conseguenze**: M-a (prova `75ba82de462a`, 9 hash su 9 uguali a
+`a50f813f6892`): 32 piani su 32 identici su Milano, Barcellona, Bologna e
+Levico, tempo totale da 41,4 a 32,8 s; nodi vicini da 23 a 2,6 ms
+(60k nodi × 64 punti), `twice_drawn` da 1,86 a 0,12 ms a contorno,
+`import route_engine.nearby_starts` da 0,53 a 0,20 s. Nessun testo né
+schermata cambia. Fuori: `_road_points` per grafo e il dict dei costi
+pigro (da proporre dopo M-a), il ritaglio bici e le copie dei dict nel
+ritaglio (solo dopo un profilo vero), una Dijkstra scritta in proprio.

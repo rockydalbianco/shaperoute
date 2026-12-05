@@ -46,6 +46,26 @@ test("the list says the roles; nothing may be done to the admin", async () => {
   expect(screen.queryByTestId(`member-more-${ADA.public_id}`)).toBeNull();
 });
 
+test("a member's picture at its address (TASK-556); without one, as before", async () => {
+  const address = `/users/${ADA.public_id}/photo?v=1`;
+  const pictured = {
+    ...members,
+    members: [{ ...ADA, photo_url: address }, BOB, CLEO],
+  };
+  const { fetchFn } = fakeApi({
+    [`GET /groups/${ID}/members?limit=20`]: { status: 200, body: pictured },
+  });
+  await shown(GROUP, fetchFn);
+  expect(await screen.findByText("cleo")).toBeTruthy();
+  // One address only: Bob and Cleo have no picture, their initials stay.
+  const [photo] = screen.getAllByTestId("person-photo");
+  expect(screen.getAllByTestId("person-photo")).toHaveLength(1);
+  expect(photo).toHaveProp("source", {
+    uri: `http://api${address}`,
+    headers: { Authorization: expect.stringMatching(/^Bearer /) },
+  });
+});
+
 test("the admin makes a co-admin, and unmakes one", async () => {
   const { fetchFn, calls } = fakeApi(LIST);
   const onChanged = await shown(GROUP, fetchFn);

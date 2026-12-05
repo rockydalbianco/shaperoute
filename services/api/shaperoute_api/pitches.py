@@ -1,0 +1,318 @@
+"""The football pitches near a point, from OpenStreetMap (TASK-552 part B5a,
+ADR-0436, part 0 choice 7; docs/API.md, «Pitches»).
+
+At the end of a match the app draws the track on its pitch, as a heat map.
+GET /pitches?lat=&lon= gives the pitches of OpenStreetMap within NEAR_M of
+the point (`leisure=pitch` with `sport=soccer` or `futsal`), the nearest
+first, each as the rectangle that holds its outline: four corners, the long
+side first. The phone never asks Overpass itself.
+
+Overpass is asked once a cell of the map, never once a person: a cell is
+CELL_DEG of latitude by CELL_DEG of longitude (about 1.1 km by 0.8 km in
+Italy), asked with a margin of NEAR_M around it, and its answer is kept on
+disk for KEEP_DAYS, an empty one too. The query holds the cell and nothing
+else: no one's point, no one's name. One request at a time, with a short
+time limit; when Overpass does not answer, 503 and nothing is kept: the app
+asks for two taps on the corners instead (part B5c).
+
+The folder is `data/cache/pitches/` under the API's working folder, on the
+server the cache's volume (/app/data/cache); a cell's file is a few
+kilobytes.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import os
+import threading
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+import numpy as np
+from fastapi import Depends, Request
+from pydantic import BaseModel
+from route_engine.geo import latlon_to_local, local_to_latlon
+from shapely.geometry import MultiPoint, Point, Polygon
+
+from shaperoute_api.accounts import AccountError, Accounts, accounts_of
+
+log = logging.getLogger(__name__)
+
+LatLon = tuple[float, float]
+PitchSport = Literal["soccer", "futsal"]
+PITCH_SPORTS: tuple[str, ...] = ("soccer", "futsal")
+
+NEAR_M = 400.0
+CELL_DEG = 0.01
+KEEP_DAYS = 30
+# Overpass's own limit, and how long the API waits for its answer.
+OVERPASS_TIMEOUT_S = 10
+WAIT_S = 15.0
+# The sides a pitch of football or five-a-side can have: a futsal court is
+# 25–42 m by 16–25, a pitch of eleven up to 120 by 90. A sports ground
+# drawn as one pitch is larger, and left out.
+PITCH_SIDE_MIN_M = 15.0
+PITCH_SIDE_MAX_M = 130.0
+
+DEFAULT_FOLDER = Path("data/cache/pitches")
+DEGREE_M = 111_320.0
+
+NO_OVERPASS = "OpenStreetMap does not answer: tap two corners of the pitch."
+
+QUERY = (
+    "[out:json][timeout:{timeout}];"
+    '(way["leisure"="pitch"]["sport"~"(^|;)(soccer|futsal)(;|$)"]({box});'
+    'relation["leisure"="pitch"]["sport"~"(^|;)(soccer|futsal)(;|$)"]({box}););'
+    "out tags geom;"
+)
+
+Fetch = Callable[[str], dict[str, Any]]
+
+
+class PitchesUnavailable(Exception):
+    """Overpass did not answer, or not with its JSON."""
+
+
+class PitchBody(BaseModel):
+    """A pitch near the point: packages/shared-types/fixtures/pitches.json."""
+
+    id: str
+    """OpenStreetMap's: `way/123` or `relation/45`."""
+    sport: PitchSport
+    corners: list[tuple[float, float]]
+    """Four (lat, lon), around the rectangle; the first side the long one."""
+    length_m: float
+    width_m: float
+    distance_m: float
+    """From the point to the pitch; 0 inside it."""
+
+
+class PitchesBody(BaseModel):
+    pitches: list[PitchBody]
+
+
+# --- The geometry, in metres on a plane ---
+
+
+def sides_m(corners: Sequence[LatLon]) -> tuple[float, float]:
+    """The first two sides of four corners, in metres."""
+    origin = corners[0]
+    xy = [latlon_to_local(origin, corner) for corner in corners]
+    return math.dist(xy[0], xy[1]), math.dist(xy[1], xy[2])
+
+
+def rectangle_of(points: Sequence[LatLon]) -> list[LatLon] | None:
+    """The smallest rectangle around an outline, as four (lat, lon) with the
+    long side first; none for an outline of no area or of a size no pitch
+    has."""
+    if len(points) < 3:
+        return None
+    origin = points[0]
+    xy = [latlon_to_local(origin, point) for point in points]
+    # GEOS divides by an edge's length on a box already square to the axes:
+    # the answer is right, the warning is noise.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        box = MultiPoint(xy).minimum_rotated_rectangle
+    if not isinstance(box, Polygon) or box.area <= 0:
+        return None
+    ring = list(box.exterior.coords)[:4]
+    if math.dist(ring[0], ring[1]) < math.dist(ring[1], ring[2]):
+        ring = ring[1:] + ring[:1]
+    long, short = math.dist(ring[0], ring[1]), math.dist(ring[1], ring[2])
+    if not (PITCH_SIDE_MIN_M <= short and long <= PITCH_SIDE_MAX_M):
+        return None
+    corners = []
+    for x, y in ring:
+        lat, lon = local_to_latlon(origin, x, y)
+        corners.append((round(lat, 7), round(lon, 7)))
+    return corners
+
+
+def distance_m(point: LatLon, corners: Sequence[LatLon]) -> float:
+    """From `point` to the rectangle; 0 inside it."""
+    xy = [latlon_to_local(point, corner) for corner in corners]
+    return float(Polygon(xy).distance(Point(0.0, 0.0)))
+
+
+def _sport(tags: dict[str, str]) -> str | None:
+    said = [value.strip() for value in tags.get("sport", "").split(";")]
+    return next((sport for sport in PITCH_SPORTS if sport in said), None)
+
+
+def _outline(element: dict[str, Any]) -> list[LatLon]:
+    """A way's points, or the points of a relation's outer ways."""
+    if element.get("type") == "way":
+        nodes = element.get("geometry") or []
+    else:
+        nodes = [
+            node
+            for member in element.get("members") or []
+            if member.get("role") in ("outer", "")
+            for node in member.get("geometry") or []
+        ]
+    return [(float(node["lat"]), float(node["lon"])) for node in nodes]
+
+
+def pitches_of(elements: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The pitches of an answer of Overpass, as the cell keeps them."""
+    found = []
+    for element in elements:
+        sport = _sport(element.get("tags") or {})
+        corners = rectangle_of(_outline(element))
+        if sport is None or corners is None:
+            continue
+        found.append(
+            {
+                "id": f"{element['type']}/{element['id']}",
+                "sport": sport,
+                "corners": corners,
+            }
+        )
+    return found
+
+
+# --- The cells ---
+
+
+def cell_of(point: LatLon) -> tuple[int, int]:
+    lat, lon = point
+    return math.floor(lat / CELL_DEG), math.floor(lon / CELL_DEG)
+
+
+def cell_box(cell: tuple[int, int]) -> tuple[float, float, float, float]:
+    """South, west, north, east of the cell with NEAR_M around it: every
+    pitch within NEAR_M of a point of the cell touches it."""
+    i, j = cell
+    south, west = i * CELL_DEG, j * CELL_DEG
+    north, east = south + CELL_DEG, west + CELL_DEG
+    lat_margin = NEAR_M / DEGREE_M
+    widest = max(abs(south), abs(north))
+    lon_margin = NEAR_M / (DEGREE_M * max(math.cos(math.radians(widest)), 0.01))
+    return (
+        round(south - lat_margin, 5),
+        round(west - lon_margin, 5),
+        round(north + lat_margin, 5),
+        round(east + lon_margin, 5),
+    )
+
+
+def query_of(cell: tuple[int, int]) -> str:
+    box = ",".join(f"{value:.5f}" for value in cell_box(cell))
+    return QUERY.format(timeout=OVERPASS_TIMEOUT_S, box=box)
+
+
+def overpass(query: str) -> dict[str, Any]:
+    """One request to the Overpass server the API uses, with its
+    User-Agent, waiting WAIT_S at most."""
+    import osmnx as ox
+
+    request = urllib.request.Request(
+        f"{ox.settings.overpass_url.rstrip('/')}/interpreter",
+        data=urllib.parse.urlencode({"data": query}).encode(),
+        headers={"User-Agent": ox.settings.http_user_agent},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=WAIT_S) as answer:
+            result: dict[str, Any] = json.load(answer)
+    except (OSError, ValueError) as exc:
+        raise PitchesUnavailable(str(exc)) from exc
+    return result
+
+
+# One request to Overpass at a time, for every cell.
+_asking = threading.Lock()
+
+
+@dataclass
+class Pitches:
+    """The pitches, kept by cell in `folder`."""
+
+    folder: Path
+    now: Callable[[], datetime]
+    fetch: Fetch = overpass
+
+    def path(self, cell: tuple[int, int]) -> Path:
+        return self.folder / f"{cell[0]}_{cell[1]}.json"
+
+    def _kept(self, cell: tuple[int, int]) -> list[dict[str, Any]] | None:
+        try:
+            kept = json.loads(self.path(cell).read_text(encoding="utf-8"))
+            fetched = datetime.fromisoformat(kept["fetched_at"])
+            pitches: list[dict[str, Any]] = kept["pitches"]
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+        if self.now() - fetched > timedelta(days=KEEP_DAYS):
+            return None
+        return pitches
+
+    def _cell(self, cell: tuple[int, int]) -> list[dict[str, Any]]:
+        kept = self._kept(cell)
+        if kept is not None:
+            return kept
+        with _asking:
+            # Another request may have asked for it while this one waited.
+            kept = self._kept(cell)
+            if kept is not None:
+                return kept
+            answer = self.fetch(query_of(cell))
+            elements = answer.get("elements")
+            if not isinstance(elements, list):
+                raise PitchesUnavailable("no elements in Overpass's answer")
+            pitches = pitches_of(elements)
+            self.folder.mkdir(parents=True, exist_ok=True)
+            path = self.path(cell)
+            partial = path.with_suffix(".part")
+            partial.write_text(
+                json.dumps({"fetched_at": self.now().isoformat(), "pitches": pitches}),
+                encoding="utf-8",
+            )
+            os.replace(partial, path)
+            log.info("pitches: cell %s asked, %d found", cell, len(pitches))
+            return pitches
+
+    def near(self, point: LatLon) -> PitchesBody:
+        """The pitches within NEAR_M of `point`, the nearest first."""
+        found = []
+        for pitch in self._cell(cell_of(point)):
+            corners = [(float(lat), float(lon)) for lat, lon in pitch["corners"]]
+            away = distance_m(point, corners)
+            if away > NEAR_M:
+                continue
+            length, width = sides_m(corners)
+            found.append(
+                PitchBody(
+                    id=pitch["id"],
+                    sport=pitch["sport"],
+                    corners=corners,
+                    length_m=round(length, 1),
+                    width_m=round(width, 1),
+                    distance_m=round(away, 1),
+                )
+            )
+        found.sort(key=lambda pitch: (pitch.distance_m, pitch.id))
+        return PitchesBody(pitches=found)
+
+
+def pitches_dependency(
+    request: Request,
+    accounts: Annotated[Accounts, Depends(accounts_of)],
+) -> Pitches:
+    """In the cache's folder, on the accounts' clock."""
+    folder = getattr(request.app.state, "pitch_dir", DEFAULT_FOLDER)
+    return Pitches(Path(folder), accounts.now)
+
+
+def pitches_near(pitches: Pitches, point: LatLon) -> PitchesBody:
+    try:
+        return pitches.near(point)
+    except PitchesUnavailable as exc:
+        log.warning("pitches: Overpass did not answer: %s", exc)
+        raise AccountError(503, "map_data_unavailable", NO_OVERPASS) from None

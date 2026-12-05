@@ -20,6 +20,17 @@ export interface SportOuting {
   climb_m: number | null;
   /** The highest point of its profile; null without one. */
   top_m: number | null;
+  /**
+   * On the water (TASK-533 part C1, ADR-0428): the top speed held ten
+   * seconds (three on a surfboard), in metres a second; null for any other
+   * sport, or for an outing saved without one. Absent from a server before
+   * part C1.
+   */
+  top_speed_mps?: number | null;
+  /** A surf session's waves; null for any other sport, or without them. */
+  waves?: number | null;
+  /** A surf session's longest wave, in metres; null without one. */
+  longest_wave_m?: number | null;
   title: string | null;
   place: string | null;
 }

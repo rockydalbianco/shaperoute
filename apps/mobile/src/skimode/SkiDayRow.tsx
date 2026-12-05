@@ -5,6 +5,7 @@ import { dayLabel } from "../activities/activityText";
 import { EndSquare } from "../activities/EndHero";
 import { isPublished } from "../api/skiSeasonDays";
 import { t, tPlural } from "../i18n";
+import { appLanguage } from "../i18n/language";
 import { durationText } from "../route/runTime";
 import { speedOf } from "../screens/SnowFinishCard";
 import { settingsRowFace } from "../settings/settingsGroup";
@@ -53,7 +54,7 @@ export function SkiDayRow({ day, onOpen }: Props) {
   const { photoSource } = useDrawingsDoor();
   const numbers = day.has_parts
     ? [
-        `${Math.round(day.vertical_m).toLocaleString()} m`,
+        `${Math.round(day.vertical_m).toLocaleString(appLanguage())} m`,
         `${t("Descents")} ${day.descents}`,
         `${speedOf(day.top_mps, units)} ${speedUnit(units)}`,
         durationText(day.duration_s),

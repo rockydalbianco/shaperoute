@@ -222,11 +222,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: space.md,
   },
+  // Shares the row's width with its neighbour.
   cell: {
     flex: 1,
   },
+  // Fills its cell's height, so two cards side by side end level. Not
+  // `flex: 1`: in the cell (a column) that starts the card from no height
+  // at all, and the card shrank to its padding with the figure and the
+  // words spilling out under the next row (fixed 2026-12-04).
   card: {
-    flex: 1,
+    flexGrow: 1,
     gap: space.md,
     padding: space.lg,
     borderRadius: radius.xl,

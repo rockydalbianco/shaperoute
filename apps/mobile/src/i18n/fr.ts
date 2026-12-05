@@ -4614,6 +4614,7 @@ export const FR: Table = {
   "Day {day}": "Jour {day}",
   "Course done": "Cours terminé",
   "Start again": "Recommencer",
+  "Your course": "Ton cours",
   // end of TASK-531 part C
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
@@ -4629,4 +4630,14 @@ export const FR: Table = {
   "{done} of {total}": "{done} sur {total}",
   "Still to ski": "Encore à skier",
   "Next 7 days": "7 prochains jours",
+
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "On the field": "Sur le terrain",
+  "Five-a-side": "Foot à 5",
+  Basketball: "Basket",
+  Tennis: "Tennis",
+  Padel: "Padel",
+  "Record your match": "Enregistrer le match",
+  "Record your round": "Enregistrer le parcours",
+  // end of TASK-552 part B1
 };

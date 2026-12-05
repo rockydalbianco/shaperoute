@@ -18,6 +18,7 @@ import {
 } from "../body/weighIns";
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
+import { keyboardTone } from "../theme/keyboardTone";
 import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
@@ -318,7 +319,7 @@ function WeighInForm({
           onChangeText={setText}
           keyboardType="decimal-pad"
           maxLength={6}
-          keyboardAppearance="dark"
+          keyboardAppearance={keyboardTone}
           returnKeyType="done"
           onSubmitEditing={save}
           autoFocus

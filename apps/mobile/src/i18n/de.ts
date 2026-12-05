@@ -4623,6 +4623,7 @@ export const DE: Table = {
   "Day {day}": "Tag {day}",
   "Course done": "Kurs geschafft",
   "Start again": "Neu beginnen",
+  "Your course": "Dein Kurs",
   // end of TASK-531 part C
   // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
   // approved 2026-12-04)
@@ -4638,4 +4639,14 @@ export const DE: Table = {
   "{done} of {total}": "{done} von {total}",
   "Still to ski": "Noch zu fahren",
   "Next 7 days": "Nächste 7 Tage",
+
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "On the field": "Auf dem Platz",
+  "Five-a-side": "Kleinfeldfußball",
+  Basketball: "Basketball",
+  Tennis: "Tennis",
+  Padel: "Padel",
+  "Record your match": "Spiel aufzeichnen",
+  "Record your round": "Runde aufzeichnen",
+  // end of TASK-552 part B1
 };

@@ -2,12 +2,14 @@ import { tLater } from "../i18n";
 import type { Sport, SportOption } from "./sport";
 
 /** The families of the sport menu, in the order they are shown: the order
- * of `ALL_SPORTS` (on foot, on wheels, on the water, on the snow, then the
- * rest). `title` is in English: where it is shown, `t(title)`. */
+ * of `ALL_SPORTS` (on foot, on wheels, on the water, on the field, on the
+ * snow, then the rest). `title` is in English: where it is shown, `t(title)`. */
 export const SPORT_FAMILIES = [
   { id: "foot", title: tLater("On foot") },
   { id: "wheels", title: tLater("On wheels") },
   { id: "water", title: tLater("On the water") },
+  // The field sports (TASK-552), after the water (the user's choice 2).
+  { id: "field", title: tLater("On the field") },
   { id: "snow", title: tLater("On snow") },
   { id: "other", title: tLater("Other@@sport") },
 ] as const;
@@ -32,6 +34,13 @@ export const FAMILY_OF: { readonly [S in Sport]: SportFamily } = {
   windsurf: "water",
   kitesurf: "water",
   surf: "water",
+  // A pitch, a court or a course (TASK-552), after the water.
+  football: "field",
+  futsal: "field",
+  basketball: "field",
+  golf: "field",
+  tennis: "field",
+  padel: "field",
   ski: "snow",
   xc_ski: "snow",
   skimo: "snow",

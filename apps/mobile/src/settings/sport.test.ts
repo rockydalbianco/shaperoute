@@ -79,6 +79,13 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
     "Windsurf",
     "Kitesurf",
     "Surf",
+    // «Soon» since TASK-552 part B1: the six field sports.
+    "Football@@sport",
+    "Five-a-side",
+    "Basketball",
+    "Golf",
+    "Tennis",
+    "Padel",
     "Ski",
     "Cross-country ski",
     "Ski touring",
@@ -144,6 +151,7 @@ test("walk, run, bike, paddle, swim and the alpine ski can be chosen (TASK-190, 
   // And a day of mountaineering (TASK-463 part C).
   expect(canChoose("alpinism")).toBe(true);
   expect(canChoose("golf")).toBe(false);
+  expect(canChoose("football")).toBe(false);
 });
 
 test("«Snowshoes» ❄️ on the snow: shapes on the open snow, and «Record your day» (TASK-413 B, C)", () => {
@@ -284,7 +292,7 @@ test("a saved sport that is not ready reads as run", () => {
 });
 
 test("a file that does not read gives run", () => {
-  for (const text of ["", "not json", "null", '"bike"', '{"sport":"golf"}', "{}"]) {
+  for (const text of ["", "not json", "null", '"bike"', '{"sport":"curling"}', "{}"]) {
     disk.files.set(SPORT_URI, text);
     expect(loadSport()).toBe("run");
   }

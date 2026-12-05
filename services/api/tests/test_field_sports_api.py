@@ -1,4 +1,4 @@
-"""The field sports in the API (TASK-552 part A, ADR-0436).
+"""The field sports in the API (TASK-552 parts A and B1, ADR-0436).
 
 A football match (`football`), a five-a-side match (`futsal`), a basketball
 game (`basketball`), a round of golf (`golf`), a tennis match (`tennis`) and
@@ -11,9 +11,9 @@ personal best. Their migration widens the check of runs and, for the outings
 of a group without a route (0090), the check of group runs, keeping what was
 there before.
 
-The server has them before the contract (part A): packages/shared-types does
-not list them, so no app says them in X-MuW-Reads and none receives them
-until the app part brings the contract and the app's hidden profiles.
+The server had them before the contract (part A); since the app part (B1)
+the contract of packages/shared-types has them too, in the same order, and
+an app that says them in X-MuW-Reads receives them.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ from test_personal_bests import (
     saved,
     signed_up,
 )
-from test_sport_registry_api import FIELD, SERVER_FIRST, WATER, in_the_contract
+from test_sport_registry_api import FIELD, WATER
 
 from shaperoute_api.activities import (
     RECORD_ACTIVITIES,
@@ -71,7 +71,7 @@ STRAVA = {
 each = pytest.mark.parametrize("sport", FIELD)
 
 
-# --- the order, and the contract that has them not yet ----------------------------
+# --- the order, and the contract that has them too -------------------------------
 
 
 def test_they_are_the_sports_of_the_task_in_its_order() -> None:
@@ -95,21 +95,17 @@ def test_they_are_recorded_without_a_shape_after_the_water_sports() -> None:
     assert tuple(order[first + len(FIELD) :]) == TRACKLESS_ACTIVITIES
 
 
-def test_the_server_has_them_before_the_contract() -> None:
-    assert SERVER_FIRST == FIELD
+def test_the_contract_has_them_in_the_same_order() -> None:
     run_activities = json.loads((CONTRACT / "run-activities.json").read_text())
     reads = json.loads((CONTRACT / "reads.json").read_text())
     contract = json.loads((CONTRACT / "contract.json").read_text())
+    assert list(get_args(RunActivity)) == run_activities["run_activities"]
+    assert list(RECORD_ACTIVITIES) == run_activities["record_activities"]
+    assert list(KINDS) == reads["kinds"]
     for sport in FIELD:
-        assert sport not in run_activities["run_activities"]
-        assert sport not in run_activities["record_activities"]
-        assert sport not in reads["kinds"]
-        assert sport not in reads["this_app"].split(",")
+        # The contract of the routes keeps only what is drawn: no line there.
         assert sport not in contract["activities"]
         assert sport not in contract["distance_limits_m"]
-    # Everything else is the contract's, in its order.
-    assert in_the_contract(get_args(RunActivity)) == run_activities["run_activities"]
-    assert in_the_contract(KINDS) == reads["kinds"]
 
 
 @each
@@ -176,12 +172,15 @@ def test_a_group_and_its_outings_take_it(sport: str) -> None:
 def test_only_an_app_that_says_it_reads_it(sport: str) -> None:
     assert sport in NEWER_ACTIVITIES and sport in KINDS
     assert not OLD_APP.shows(sport)
-    # The app of today says what the contract has: none of the six.
+    # The app of today says what the contract has: the six of them, since
+    # the app part (B1).
     reads = json.loads((CONTRACT / "reads.json").read_text())
-    today = reads["this_app"]
-    assert not reads_from([today]).shows(sport)
-    # One that says this one alone reads it and not the other five.
-    said = reads_from([f"{today},{sport}"])
+    assert reads_from([reads["this_app"]]).shows(sport)
+    # An app of before the app part did not say them; one that says this one
+    # alone reads it and not the other five.
+    before = ",".join(k for k in reads["this_app"].split(",") if k not in FIELD)
+    assert not reads_from([before]).shows(sport)
+    said = reads_from([f"{before},{sport}"])
     assert [one for one in FIELD if said.shows(one)] == [sport]
 
 
@@ -199,8 +198,8 @@ def test_it_is_saved_listed_and_opened(
 ) -> None:
     me = signed_up(client, 1)
     saved(client, me, KEYS[0], five_k(90, activity=sport))
-    # An app that does not say it reads it sees nothing: not the app of
-    # today, nor one that says another field sport.
+    # An app that does not say it reads it sees nothing: not an app of
+    # before, nor one that says another field sport.
     assert client.get("/me/activities", headers=me).json()["activities"] == []
     other = next(one for one in FIELD if one != sport)
     assert (

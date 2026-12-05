@@ -22,28 +22,13 @@ import {
   restLeftMs,
 } from "./restTimer";
 
-/** The seconds left that a screen reader says aloud (TASK-541). */
-export const REST_SAID_AT_S: readonly number[] = [30, 10];
-
 /**
- * What a screen reader hears of a rest (TASK-541, as the stretching does):
- * the seconds left at each of REST_SAID_AT_S the clock goes past, and
- * «Rest over — next set» when the panel goes because the rest ran out (not
- * after a «Skip» or a set, which leave time on the clock).
+ * What a screen reader hears of a rest (TASK-541, the user's choice «Solo
+ * alla fine»): «Rest over — next set» when the panel goes because the rest
+ * ran out, not after a «Skip» or a set, which leave time on the clock; no
+ * countdown before.
  */
-function useRestSaid(rest: Rest, left: number) {
-  const secondsLeft = Math.ceil(left / 1000);
-  const before = useRef(secondsLeft);
-  useEffect(() => {
-    const from = before.current;
-    before.current = secondsLeft;
-    const passed = REST_SAID_AT_S.find((at) => from > at && secondsLeft <= at);
-    if (passed !== undefined && secondsLeft > 0) {
-      AccessibilityInfo.announceForAccessibility(
-        t("{seconds} seconds left", { seconds: passed }),
-      );
-    }
-  }, [secondsLeft]);
+function useRestOverSaid(rest: Rest) {
   const endsMs = useRef(rest.endsMs);
   useEffect(() => {
     endsMs.current = rest.endsMs;
@@ -86,7 +71,7 @@ export function RestPanel({
   const chipRaise = glassRaise(useGlassMode());
   const left = restLeftMs(rest, nowMs);
   const customS = custom === null ? null : readDuration(custom, "timed");
-  useRestSaid(rest, left);
+  useRestOverSaid(rest);
   return (
     <View style={styles.panel} testID="rest-panel">
       <Text style={styles.title} accessibilityRole="header">

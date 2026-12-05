@@ -1,12 +1,12 @@
 /**
  * What a screen reader hears of a rest (TASK-541): «−15 s» and «+15 s» in
- * words, the seconds left at 30 s and 10 s, and «Rest over — next set» only
- * when the rest ran out.
+ * words, and only «Rest over — next set» when the rest ran out (the user's
+ * choice «Solo alla fine»).
  */
 import { render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 
-import { REST_SAID_AT_S, RestPanel } from "./RestPanel";
+import { RestPanel } from "./RestPanel";
 import type { Rest } from "./restTimer";
 
 const REST: Rest = { fromMs: 0, endsMs: 60_000 };
@@ -50,25 +50,11 @@ test("«−15 s» and «+15 s» are read in words", async () => {
   );
 });
 
-test("the seconds left are said as the clock passes 30 s and 10 s", async () => {
-  expect(REST_SAID_AT_S).toEqual([30, 10]);
+test("no countdown is said while the rest runs", async () => {
   const { rerender } = await render(panel(20_000));
-  expect(said).not.toHaveBeenCalled();
-  await rerender(panel(29_500));
-  expect(said).not.toHaveBeenCalled();
-  // 30.5 s left still shows 0:31; at 29.2 s the clock has passed 30 s.
-  await rerender(panel(30_800));
-  expect(said).toHaveBeenLastCalledWith("30 seconds left");
-  await rerender(panel(45_000));
-  // A tick skipped (the phone was busy): 10 s is still said once.
-  await rerender(panel(51_000));
-  expect(said).toHaveBeenLastCalledWith("10 seconds left");
-  await rerender(panel(55_000));
-  expect(said).toHaveBeenCalledTimes(2);
-});
-
-test("a rest shorter than 30 s says nothing at its start", async () => {
-  await render(panel(40_000));
+  for (const nowMs of [30_800, 45_000, 51_000, 59_400]) {
+    await rerender(panel(nowMs));
+  }
   expect(said).not.toHaveBeenCalled();
 });
 

@@ -121,5 +121,9 @@ test("it is done indoors and stays off the watch", () => {
     guided: false,
     gps: false,
     onWatch: false,
+    // Not on the water (TASK-533 part F): a pace, no waves.
+    speed: null,
+    nauticalMiles: false,
+    waves: false,
   });
 });

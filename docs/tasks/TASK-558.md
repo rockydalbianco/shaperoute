@@ -1,8 +1,8 @@
 # TASK-558 — Pulizia dell'app: import pesanti e componenti morti
 
-**Stato**: In lavorazione · parte 0 (sola lettura) chiusa il 2026-12-05;
-liste e file per parte al Coordinatore (fork 4). Nessun codice prima del
-suo via sulla lista dei file.
+**Stato**: In lavorazione · parte 0 chiusa il 2026-12-05; A2 #2028, A3
+#2029, A1 #2030, B8 #2031 aperte; A1b dopo «559 C5b in main»; parte B
+proposta chiusa (prova B6: guadagno a runtime zero).
 **Fase**: 5 · **Branch**: `docs/TASK-558-part-0` (questo file, senza PR:
 va nel lotto docs del giorno); poi uno per parte
 (`chore/TASK-558-a1-ui-dead`, `chore/TASK-558-b1-write-to-muw`, …)
@@ -332,8 +332,19 @@ Quelli elencati per parte qui sopra, e nessun altro.
 
 - 2026-12-05: parte 0 chiusa (sola lettura). Nessuno aveva il task
   (`gh pr list --search TASK-558`, worktree, branch remoti). Liste e file
-  per parte al Coordinatore (fork 4); si aspetta il suo via, e il sì di
-  chi tiene 523 su `ui/Tile.tsx`.
+  per parte al Coordinatore (fork 4).
+- 2026-12-05, risposte del Coordinatore: `ui/Tile.tsx` **resta** (kit 523,
+  serve a 540/561); A1 solo `Scrim.tsx` + test (png, `tools/ui_scrim.py` e
+  righe di `tools/ci_changes.py`/`test_ci_changes.py` = **A1b**, da chiedere
+  dopo «559 C5b in main»); B1–B5 e B7 ferme (file occupati, guadagno non
+  provato).
+- PR aperte, «pronte» al Coordinatore: A2 #2028 (`05d30541`), A3 #2029
+  (`fc9bdb15`), A1 #2030 (`2cc362ed`), B8 #2031 (`53a80a1a`).
+- Prova B6 (sola lettura, nessuna PR): la chiusura di `gym/useSignUpAside.ts`
+  scenderebbe da 1 075 a ~169 moduli, ma `ProfileLayer` avvolge tutta l'app
+  (`App.tsx:430`) ed è già valutato all'avvio: guadagno a runtime **zero**.
+  Proposta al Coordinatore: chiudere la parte B per il runtime; riprenderla
+  solo come pulizia del grafo, a file liberi.
 
 ## Esito
 

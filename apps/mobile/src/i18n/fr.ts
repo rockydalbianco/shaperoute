@@ -4473,6 +4473,19 @@ export const FR: Table = {
 
   // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
   "Most waves": "Le plus de vagues",
+  // src/water/WaterToday.tsx, WaterCharts.tsx, WaterLastOuting.tsx, WaterTodayEditor.tsx (TASK-533 part C3, proposed to the user on 2026-12-05)
+  Customize: "Personnaliser",
+  "Hours in the water": "Heures dans l'eau",
+  "Waves caught": "Vagues prises",
+  "Hours in the water by month": "Heures dans l'eau par mois",
+  "Waves per outing": "Vagues par sortie",
+  "Top speed per outing": "Vitesse max par sortie",
+  "Last {count}": "{count} dernières",
+  "Choose another number": "Choisir un autre chiffre",
+  "Long press to choose another number": "Appui long pour choisir un autre chiffre",
+  "Long press a tile of «Last outing» to choose its number.":
+    "Appuie longuement sur une case de «Dernière sortie» pour choisir son chiffre.",
+  "Restore defaults": "Rétablir",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Ta sortie",

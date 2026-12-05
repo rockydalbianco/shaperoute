@@ -4,9 +4,8 @@ import {
   waterBestsOf,
   waterBestValue,
   waterDistanceLabel,
-  waterMonthLine,
-  waterMonthOf,
   waterSpeedLabel,
+  waterTileValue,
 } from "./waterOutings";
 
 // What «Today» of the four sports on the water shows (TASK-533 part C): this
@@ -17,22 +16,27 @@ const TODAY = new Date(2026, 11, 4);
 const out = (id: string, day: Date, fields = {}) =>
   outingOn(id, day, { climb_m: null, top_m: null, ...fields });
 
-test("this month's outings: how many, how far, how long", () => {
-  const outings = [
-    out("w1", new Date(2026, 11, 3), { distance_m: 18_600, duration_s: 6_120 }),
-    out("w2", new Date(2026, 11, 1), { distance_m: 10_000, duration_s: 3_600 }),
-    out("w3", new Date(2026, 10, 28), { distance_m: 50_000, duration_s: 9_000 }),
-  ];
-  expect(waterMonthOf(outings, TODAY)).toEqual({
-    count: 2,
-    distance_m: 28_600,
-    duration_s: 9_720,
+test("the tiles of the last outing, «–» for a number the API did not know", () => {
+  const outing = out("s1", new Date(2026, 11, 2), {
+    distance_m: 3_120,
+    duration_s: 4_320,
+    top_speed_mps: 6.53,
+    waves: 6,
+    longest_wave_m: 124,
   });
-  const month = waterMonthOf(outings, TODAY);
-  expect(waterMonthLine("windsurfing", month, "km")).toBe("28.60 km · 2 h 42 min");
-  // A boat in nautical miles; a surf session its time alone.
-  expect(waterMonthLine("sailing", month, "km")).toBe("15.44 NM · 2 h 42 min");
-  expect(waterMonthLine("surfing", month, "km")).toBe("2 h 42 min");
+  expect(waterTileValue("waves", outing, "surfing", "km")).toBe("6");
+  expect(waterTileValue("longestWave", outing, "surfing", "km")).toBe("124 m");
+  expect(waterTileValue("topSpeed", outing, "surfing", "km")).toBe("23.5 km/h");
+  expect(waterTileValue("time", outing, "surfing", "km")).toBe("1 h 12 min");
+  expect(waterTileValue("distance", outing, "surfing", "km")).toBe("3.12 km");
+  // 3 120 m in 72 min: 2.6 km/h; under sail in knots, a boat's miles nautical.
+  expect(waterTileValue("avgSpeed", outing, "surfing", "km")).toBe("2.6 km/h");
+  expect(waterTileValue("avgSpeed", outing, "sailing", "km")).toBe("1.4 kn");
+  expect(waterTileValue("distance", outing, "sailing", "km")).toBe("1.68 NM");
+  const before = out("b1", new Date(2026, 11, 1), { duration_s: 0 });
+  expect(waterTileValue("waves", before, "surfing", "km")).toBeNull();
+  expect(waterTileValue("topSpeed", before, "windsurfing", "km")).toBeNull();
+  expect(waterTileValue("avgSpeed", before, "windsurfing", "km")).toBeNull();
 });
 
 test("speeds in knots under sail, in km/h or mph on a surfboard", () => {

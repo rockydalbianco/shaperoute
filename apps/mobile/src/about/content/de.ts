@@ -428,6 +428,13 @@ const privacy: AboutDocument = {
       ],
     },
     {
+      heading: "Live-Yogastunden",
+      blocks: [
+        "Live-Yogastunden sind für Erwachsene (18+). Eine Lehrkraft, die sie geben möchte, schickt der Person, die MuW betreibt, per E-Mail ein Ausweisdokument, ein Lehrerzertifikat und einen Versicherungsnachweis. Wir prüfen sie und bewahren sie nicht auf: Unser Server speichert nur den Tag der Prüfung und die zwei Zeilen, die die Lehrkraft über sich schreibt. Alle, die bei MuW angemeldet sind, sehen die Stunden einer Lehrkraft mit ihrem Namen, ihrem Foto und diesen zwei Zeilen.",
+        "Wenn du eine Stunde buchst, sieht die Lehrkraft deinen Namen und dein Foto, nie deine E-Mail-Adresse oder deine Telefonnummer. Den Link zum Videoanruf der Lehrkraft bekommen nur die, die gebucht haben, ab 15 Minuten vor Beginn. Die Stunde findet im eigenen Videoanruf der Lehrkraft statt, nicht in MuW: Weder MuW noch die Lehrkraft nehmen sie auf, und es gilt die Datenschutzerklärung dieses Videoanruf-Dienstes. Wenn du dein Konto löschst, löschen wir deine Stunden und deine Buchungen.",
+      ],
+    },
+    {
       heading: "Feedback",
       blocks: [
         "Wenn du uns über «Feedback senden» in «Einstellungen» schreibst, behalten wir deine Nachricht, die Version der App, das System deines Handys (iOS oder Android) und wann du sie geschickt hast. Wer MuW betreibt, bekommt sie per E-Mail mit deinem Benutzernamen und deiner E-Mail-Adresse, um sie zu lesen und dir, wenn nötig, per E-Mail zu antworten. Sie wird den anderen Mitgliedern nie gezeigt. Wenn du dein Konto löschst, werden deine Nachrichten mit ihm von unserem Server gelöscht.",

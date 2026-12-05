@@ -718,6 +718,14 @@ mondo 192 windsurf e 428 kite.
   sole uscite dei quattro sport di chi chiede, dal primo punto della
   traccia entro 1500 m dallo spot; `null` senza accesso. Nessuna colonna
   nuova su `runs`, `schemas.py` ed `engine.zip` intatti.
+- **Il filtro di osmium** (deciso dall'agente): `nwr/leisure=marina
+  nwr/sport=*sailing nwr/sport=*surfing nwr/club=sailing`, cioè `sport`
+  che *contiene* uno dei quattro (`*` iniziale di `osmium tags-filter`),
+  non i valori esatti: così entrano anche i valori multipli
+  (`sport=sailing;windsurfing`), e l'estrattore tiene poi solo i quattro
+  sport veri. Il primo giro usa gli otto estratti dei decolli già sul server
+  (Italia, Costa Azzurra, Rodano-Alpi, Svizzera, Austria, Baviera,
+  Slovenia, Liechtenstein); altri paesi solo col sì dell'utente.
 - **Nell'app** (deciso dall'agente): «Spots» terzo tab del modo `water`
   finché `SPOTS_ON` lo accende; file nuovi in `spots/` copiati dal modello
   dei decolli invece di generalizzarlo; il vento della scheda è quello

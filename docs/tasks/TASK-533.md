@@ -672,8 +672,25 @@ sopra E1, nessuna PR ancora). File nuovi in `apps/mobile/src/spots/`
 `SPOTS_ON = false`) e `api/waterSportSpots.ts`, coi test; i 12 testi nel
 blocco «TASK-533 part E» delle quattro tabelle (de/fr/es approvati
 dall'utente il 2026-12-05, «Sì, tutte»). La scheda dello spot prende il vento
-da `windOf`, dove si aggancia la scheda di D2. **Resta**: `trainingMode.ts`
-e `App.tsx` dopo 526 B2 (e #2057 per `App.tsx`), poi la PR dopo E1 in `main`.
+da `windOf`, dove si aggancia la scheda di D2. Poi `trainingMode.ts`
+(`waterPagesOf(spotsOn)`, «Spots» terzo solo con `SPOTS_ON`) e `App.tsx`
+(il tab nel blocco «outings»); le pastiglie vanno a capo invece di
+scorrere di lato (`tabs/TabSwipeOwners.test.ts`).
+**E2 = PR #2095, in `main` 211b93cd** (2026-12-05), dopo E1 #2086 in `main`
+8721b3b7; entra nell'OTA 38 a mappa spenta.
+
+**Passo dell'estratto** (Coordinatore, dopo lo step 44 che porta la `0109`,
+col sì dell'utente): le righe sono nella nota della sessione
+`task-533-e-server-spots.md`. Otto estratti dei decolli già sul server,
+osmium nel container `shaperoute-prefetch`, filtro `sport=*sailing` /
+`sport=*surfing` (prende anche i valori multipli), circa 2.000–3.000 righe
+attese, controlli: rotta = SQL su Genova, Antibes, Garda nord.
+
+**Resta per E**: il passo dell'estratto (conteggi qui quando c'è); la riga
+della docstring di `water_sport_spots_extract.py` (il filtro e `--osm` invece di
+`--extract`) nella prossima PR; il vento di D2 in `windOf`; **E3**
+accensione = sì dell'utente dopo estratto, foto dal simulatore e la copia
+del sito con la frase degli spot.
 
 Le domande com'erano state poste:
 

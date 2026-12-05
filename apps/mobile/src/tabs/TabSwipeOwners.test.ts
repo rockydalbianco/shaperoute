@@ -43,7 +43,6 @@ const ROWS = [
   // Out of the pages: on the map («Draw on the map», a card over the map,
   // the photos of a themed route), in the game, in the route's panel.
   "mapdraw/FigureTiles.tsx",
-  "route/ShapeTiles.tsx",
   "social/DrawingCard.tsx",
   "explore/StopPhotos.tsx",
   "game/NewChallenge.tsx",

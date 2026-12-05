@@ -501,6 +501,51 @@ class RouteJobWithFirstBody(RouteJobBody):
     )
 
 
+# What POST /gpx takes of a result (TASK-565, ADR-0443): far more than the
+# engine writes, far less than a body made to fill a worker. The limits are
+# the request's own: RouteResultBody is the answer of the routes too, and a
+# max_length there would turn a real answer into a 500.
+GPX_MAX_ALTERNATIVES = 3
+GPX_MAX_DIRECTIONS = 10_000
+GPX_MAX_TURNS = 1_000
+GPX_MAX_STRETCHES = 1_000
+GPX_MAX_OUTLINE_POINTS = 50_000
+GPX_MAX_WARNINGS = 50
+
+
+def gpx_result_problem(
+    result: RouteResultBody, alternative: bool = False
+) -> str | None:
+    """What of `result` is beyond the limits of POST /gpx, in words; None
+    when nothing is. An alternative has no alternatives of its own."""
+    what = "an alternative's" if alternative else "the result's"
+    counts = (
+        ("points", len(result.points), MAX_ROUTE_POINTS),
+        ("directions", len(result.directions), GPX_MAX_DIRECTIONS),
+        ("turns", len(result.turns), GPX_MAX_TURNS),
+        ("on_foot", len(result.on_foot), GPX_MAX_STRETCHES),
+        (
+            "placed_outline points",
+            sum(len(line) for line in result.placed_outline),
+            GPX_MAX_OUTLINE_POINTS,
+        ),
+        ("warnings", len(result.warnings), GPX_MAX_WARNINGS),
+        (
+            "alternatives",
+            len(result.alternatives),
+            0 if alternative else GPX_MAX_ALTERNATIVES,
+        ),
+    )
+    for name, count, most in counts:
+        if count > most:
+            return f"{what} {name}: at most {most}, got {count}"
+    for other in result.alternatives:
+        problem = gpx_result_problem(other, alternative=True)
+        if problem is not None:
+            return problem
+    return None
+
+
 class GpxRequestBody(BaseModel):
     """What the app sends to POST /gpx: GpxRequest in packages/shared-types."""
 
@@ -509,6 +554,13 @@ class GpxRequestBody(BaseModel):
     # An image route has its own request (TASK-073), defined below.
     request: RouteRequestBody | ImageRouteRequestBody
     result: RouteResultBody
+
+    @model_validator(mode="after")
+    def _within_limits(self) -> Self:
+        problem = gpx_result_problem(self.result)
+        if problem is not None:
+            raise ValueError(problem)
+        return self
 
 
 # The longest run POST /track-scores takes: a fix every 5 m (the app's

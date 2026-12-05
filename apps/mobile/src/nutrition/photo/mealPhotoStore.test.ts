@@ -78,7 +78,50 @@ test("what the phone kept is read again; anything else in the file is left out",
   expect(kept()).toEqual([LUNCH, DINNER]);
 
   forgetMealPhotos();
+  // The file and the copy it is written through (TASK-566) both broken.
   disk.files.set(INDEX, "not json");
+  disk.files.set(`${INDEX}.copy`, "not json");
   showMealPhoto(DINNER);
   expect(kept()).toEqual([DINNER]);
+});
+
+/** Makes each write of `uri` fail after the file was emptied: the app
+ * closed by iOS in between, or the phone full (TASK-566). */
+function failWritesOf(uri: string): jest.SpyInstance {
+  const write = disk.File.prototype.write;
+  return jest.spyOn(disk.File.prototype, "write").mockImplementation(function (
+    this: { uri: string },
+    text: string,
+  ) {
+    if (this.uri === uri) {
+      throw new Error("No space left on device");
+    }
+    write.call(this, text);
+  });
+}
+
+test("a save cut short after the list was emptied hides no photo", () => {
+  keepMealPhoto(LUNCH, "QUJD");
+  keepMealPhoto(DINNER, "QUJD");
+  expect(showMealPhoto(LUNCH)).toBe(true);
+  const spy = failWritesOf(INDEX);
+  try {
+    expect(showMealPhoto(DINNER)).toBe(false);
+  } finally {
+    spy.mockRestore();
+  }
+  expect(disk.files.get(INDEX)).toBe("");
+  // The next opening reads the copy.
+  forgetMealPhotos();
+  keepMealPhoto(LATER, "QUJD");
+  expect(showMealPhoto(LATER)).toBe(true);
+  expect(kept()).toEqual([LUNCH, DINNER, LATER]);
+});
+
+test("a list kept before the copy existed is read as it is", () => {
+  keepMealPhoto(LUNCH, "QUJD");
+  keepMealPhoto(DINNER, "QUJD");
+  disk.files.set(INDEX, JSON.stringify([LUNCH]));
+  expect(showMealPhoto(DINNER)).toBe(true);
+  expect(kept()).toEqual([LUNCH, DINNER]);
 });

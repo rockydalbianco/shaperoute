@@ -1,4 +1,6 @@
 import { onOwnerChange, ownedFile } from "../account/currentOwner";
+import { COPY_SUFFIX } from "../storage/keptList";
+import { keptValue } from "../storage/keptValue";
 
 /**
  * The runner's body (TASK-374, ADR-0318): sex, weight, height and year of
@@ -89,19 +91,18 @@ function thisYear(): number {
   return new Date().getFullYear();
 }
 
+/** The file of the account signed in, written through a copy beside it
+ * (TASK-566): a write cut short leaves the body of before. */
+const bodyFile = keptValue(
+  () => ownedFile(BODY_FILE),
+  () => ownedFile(`${BODY_FILE}${COPY_SUFFIX}`),
+);
+
 /** The body of the account signed in (TASK-507: each account its own,
- * none with nobody signed in); empty when none was kept or it does not
- * read. */
+ * none with nobody signed in); empty when none was kept or neither the
+ * file nor its copy reads. */
 export function loadBody(year: number = thisYear()): BodyProfile {
-  try {
-    const file = ownedFile(BODY_FILE);
-    if (!file.exists) {
-      return NO_BODY;
-    }
-    return bodyOf(JSON.parse(file.textSync()), year);
-  } catch {
-    return NO_BODY;
-  }
+  return bodyOf(bodyFile.load(), year);
 }
 
 /** The body now; read from the phone on first use. */
@@ -142,19 +143,8 @@ export function subscribeBody(listener: (body: BodyProfile) => void): () => void
  */
 export function saveBody(body: BodyProfile, year: number = thisYear()): void {
   const kept = bodyOf(body, year);
-  try {
-    const file = ownedFile(BODY_FILE);
-    if (isEmptyBody(kept)) {
-      if (file.exists) {
-        file.delete();
-      }
-    } else {
-      file.create({ overwrite: true });
-      file.write(JSON.stringify(kept));
-    }
-  } catch {
-    // The body still holds while the app is open.
-  }
+  // Refused, the body still holds while the app is open.
+  bodyFile.save(isEmptyBody(kept) ? null : kept);
   current = kept;
   for (const listener of listeners) {
     listener(kept);

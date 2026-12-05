@@ -33,6 +33,7 @@ import {
   tracking,
 } from "../theme/tokens";
 import { useReduceMotion } from "../ui/useReduceMotion";
+import { NAUTICAL_MILES_UNIT } from "../water/waterUnits";
 import { zoneOf } from "../watch/WatchHeart";
 import {
   moveTile,
@@ -426,7 +427,12 @@ function TileView({
           </View>
           {large && kind === "distance" && value !== null && (
             <Text style={[styles.unitLine, { color: face.label }]}>
-              {value.unit === "mi" ? t("miles") : t("kilometres")}
+              {/* Under sail in nautical miles (TASK-533 part B2b). */}
+              {value.unit === NAUTICAL_MILES_UNIT
+                ? NAUTICAL_MILES_UNIT
+                : value.unit === "mi"
+                  ? t("miles")
+                  : t("kilometres")}
             </Text>
           )}
         </Pressable>

@@ -70,6 +70,7 @@ from shaperoute_api.drawings import NO_DRAWING, drawing_seen_sql
 from shaperoute_api.follows import apart_sql
 from shaperoute_api.images import decode_image
 from shaperoute_api.outfit_links import has_address
+from shaperoute_api.photo_limits import check_pixels, reducing
 from shaperoute_api.profile_photos import FORMATS, JPEG_QUALITY, MAX_PIXELS
 from shaperoute_api.push import PushEvent, notify
 from shaperoute_api.schemas import MAX_IMAGE_BASE64, MAX_IMAGE_BYTES, ErrorBody
@@ -293,7 +294,13 @@ def _item(body: GearRequestBody, today: date) -> _Item:
 def gear_jpeg(image: bytes) -> bytes:
     """The photo upright, at most PHOTO_SIDE pixels on its longer side, as a
     JPEG with nothing of the file it came from; InvalidRequestError, which
-    says why, when it is not a picture."""
+    says why, when it is not a picture, and AccountError 429 when too many
+    are being reduced (photo_limits.py)."""
+    with reducing():
+        return _gear_jpeg(image)
+
+
+def _gear_jpeg(image: bytes) -> bytes:
     try:
         picture = Image.open(io.BytesIO(image))
         kind = picture.format
@@ -301,11 +308,8 @@ def gear_jpeg(image: bytes) -> bytes:
             raise InvalidRequestError(
                 f"image: only JPEG and PNG pictures are supported, got {kind}"
             )
-        if picture.width * picture.height > MAX_PIXELS:
-            raise InvalidRequestError(
-                f"image: at most {MAX_PIXELS // 1_000_000} megapixels, got "
-                f"{picture.width * picture.height / 1_000_000:.0f}"
-            )
+        # A PNG has a lower limit: it is unfolded whole (TASK-565).
+        check_pixels(picture, MAX_PIXELS)
         picture.draft("RGB", (2 * PHOTO_SIDE, 2 * PHOTO_SIDE))
         picture = ImageOps.exif_transpose(picture)
         if picture.mode in ("RGBA", "LA") or "transparency" in picture.info:

@@ -105,7 +105,9 @@ test("«Publish» sends the route whole with when, where and who sees it", async
     " MUSE entrance ",
   );
   await fireEvent.press(screen.getByTestId("group-run-followers"));
-  await fireEvent.press(screen.getByTestId("group-run-time-more"));
+  await fireEvent.press(
+    screen.getByTestId("group-run-time-more", { includeHiddenElements: true }),
+  );
   await fireEvent.press(screen.getByTestId("group-run-publish"));
   const [url, init] = sent(fetchFn);
   expect(url).toBe("http://api/group-runs");
@@ -167,6 +169,48 @@ test("the day is chosen on the month calendar, the time kept (TASK-537, U4)", as
   expect(JSON.parse(String(init?.body)).starts_at).toBe(
     withOffset(new Date(2026, 10, 28, 8, 0)),
   );
+});
+
+test("a screen reader hears «Start time» and moves it a step up or down (TASK-541)", async () => {
+  const fetchFn = fetchAnswering(201, detail);
+  await shown({ kind: "new", route: ROUTE }, fetchFn);
+  const time = screen.getByTestId("group-run-time");
+  expect(time.props.accessibilityRole).toBe("adjustable");
+  expect(time.props.accessibilityLabel).toBe("Start time");
+  const first = time.props.accessibilityValue.text;
+  expect(first).toMatch(/\d/);
+  // «−» and «+» are not read one by one: the swipe takes their place.
+  expect(
+    screen.getByTestId("group-run-time-more", { includeHiddenElements: true }).props
+      .accessible,
+  ).toBe(false);
+  await fireEvent(time, "accessibilityAction", {
+    nativeEvent: { actionName: "increment" },
+  });
+  await fireEvent(time, "accessibilityAction", {
+    nativeEvent: { actionName: "increment" },
+  });
+  await fireEvent(time, "accessibilityAction", {
+    nativeEvent: { actionName: "decrement" },
+  });
+  expect(screen.getByTestId("group-run-time").props.accessibilityValue.text).not.toBe(
+    first,
+  );
+  await fireEvent.press(screen.getByTestId("group-run-publish"));
+  const [, init] = sent(fetchFn);
+  expect(JSON.parse(String(init?.body)).starts_at).toBe(
+    withOffset(new Date(firstStart(NOW).getTime() + 15 * 60_000)),
+  );
+});
+
+test("the group and who sees it are radios, «checked» when chosen (TASK-541)", async () => {
+  const fetchFn = fetchWithGroups(201, detail);
+  await shown({ kind: "new", route: ROUTE }, fetchFn);
+  const mine = myGroups.groups[0];
+  await fireEvent.press(await screen.findByTestId(`group-run-group-${mine.id}`));
+  expect(
+    screen.getByTestId(`group-run-group-${mine.id}`).props.accessibilityState,
+  ).toEqual({ checked: true });
 });
 
 test("the «Destination» hint goes with the sport (TASK-537, U4)", () => {

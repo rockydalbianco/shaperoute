@@ -1307,6 +1307,11 @@ export const IT: Table = {
   Custom: "Personalizzato",
   "Next: {exercise} · set {n}": "Dopo: {exercise} · serie {n}",
   "Rest over — next set": "Recupero finito: prossima serie",
+  // TASK-541 part A: what a screen reader says, never shown
+  "{seconds} seconds less rest": "{seconds} secondi di recupero in meno",
+  "{seconds} seconds more rest": "{seconds} secondi di recupero in più",
+  "Start time": "Ora di partenza",
+  // end of TASK-541 part A
   "Show exercises": "Mostra gli esercizi",
   "Still training?": "Ti stai ancora allenando?",
   "Yes, keep going": "Sì, continuo",
@@ -1442,28 +1447,29 @@ export const IT: Table = {
   "Intermediate@@runner": "Intermedio",
   "Expert@@runner": "Esperto",
   Yes: "Sì",
-  "Your runs say {pace}/km over 10 km: update the paces?":
-    "Le tue corse dicono {pace}/km sui 10 km: aggiorno i ritmi?",
-  "From your {pace}/km over 10 km and your long run of {long}.":
-    "Dal tuo {pace}/km sui 10 km e dal tuo lungo di {long}.",
+  "Your runs say {pace} over {race}: update the paces?":
+    "Le tue corse dicono {pace} sui {race}: aggiorno i ritmi?",
+  "From your {pace} over {race} and your long run of {long}.":
+    "Dal tuo {pace} sui {race} e dal tuo lungo di {long}.",
   "How do you run today?": "Come corri oggi?",
   "Make my paces": "Fai i miei ritmi",
   "Two answers and the plan's paces are yours.":
     "Due risposte e i ritmi del piano sono i tuoi.",
   "Your paces": "I tuoi ritmi",
-  "at {pace}/km": "a {pace}/km",
-  "10 km in {time}": "10 km in {time}",
+  "at {pace}": "a {pace}",
+  "{race} in {time}": "{race} in {time}",
   "At the end of each cycle": "A fine ciclo",
-  "Easy: your pace over 10 km + 1:05. Long: + 1:15. Intervals of 400 m: − 0:25. The long run starts from yours and grows 1 km a week; the easy run is about half of it.":
-    "Lenta: il tuo ritmo dei 10 km + 1:05. Lungo: + 1:15. Ripetute da 400 m: − 0:25. Il lungo parte dal tuo e cresce di 1 km a settimana; la lenta è circa metà del lungo.",
+  "Easy: your pace over {race} + {easy}. Long: + {long}. Intervals of 400 m: − {intervals}. The long run starts from yours and grows {step} a week; the easy run is about half of it.":
+    "Lenta: il tuo ritmo sui {race} + {easy}. Lungo: + {long}. Ripetute da 400 m: − {intervals}. Il lungo parte dal tuo e cresce di {step} a settimana; la lenta è circa metà del lungo.",
   "How I work them out": "Come li calcolo",
   "I don't know: I'll pick my level": "Non lo so: scelgo il mio livello",
   "I look at your runs: if you got faster, I propose new paces.":
     "Guardo le tue corse: se sei migliorato, ti propongo ritmi nuovi.",
   "The longest run you do without strain": "La corsa più lunga che fai senza fatica",
   "Your long run, today": "Il tuo lungo, oggi",
-  "Your pace over 10 km": "Il tuo ritmo sui 10 km",
+  "Your pace over {race}": "Il tuo ritmo sui {race}",
   "minutes per km": "minuti al km",
+  "minutes per mile": "minuti al miglio",
   "{n} minutes": "{n} minuti",
   Beginner: "Principiante",
   // src/gym/SportsDoor.tsx, bodyweight.ts, GymPlanWizard.tsx (TASK-461 A2, approved 2026-11-11)
@@ -1614,6 +1620,7 @@ export const IT: Table = {
   "Weeks: {first} · {second} · {third} … {last}":
     "Settimane: {first} · {second} · {third} … {last}",
   "Toward 5, 10, 21 or 42 km": "Verso 5, 10, 21 o 42 km",
+  "Toward 3.1 · 6.2 · 13.1 · 26.2 mi": "Verso 3,1 · 6,2 · 13,1 · 26,2 mi",
   "Walking and hiking": "Camminata e hike",
   "Toward 10, 15, 20, 30 km": "Verso 10, 15, 20, 30 km",
   Cycling: "Bici",
@@ -1663,6 +1670,7 @@ export const IT: Table = {
   "easy, you can talk": "facile, parli",
   "fast + recovery": "veloce + recupero",
   "more km, slowly": "più km, piano",
+  "more miles, slowly": "più miglia, piano",
   Workout: "Allenamento",
   "Only sets logged live count.":
     "Contano solo le serie segnate durante l'allenamento.",
@@ -4004,6 +4012,9 @@ export const IT: Table = {
   "Only the barcode goes to Open Food Facts, to find the product.":
     "A Open Food Facts va solo il codice a barre, per trovare il prodotto.",
   "from Open Food Facts": "da Open Food Facts",
+  // TASK-541 part B: what a screen reader says, never shown
+  "{kcal} per 100 g": "{kcal} per 100 g",
+  // end of TASK-541 part B
   "Check the numbers against the label: you can correct them.":
     "Controlla i numeri sull'etichetta: puoi correggerli.",
   "Use this food": "Usa questo cibo",
@@ -4197,9 +4208,13 @@ export const IT: Table = {
   "A usual day is the average of what you used in your last seven days. To lose weight MuW takes 600 kcal a day off it, the amount the NHS gives, only for adults with a body mass index of 25 or more, and never below 1,400 kcal a day for women or 1,900 for men (NHS 12-week weight loss plan). To gain weight MuW suggests no number. Sources read on 24 November 2026. MuW is not made by health professionals: better to write your own number, or your dietitian's.":
     "Una giornata tipo è la media di quello che hai consumato negli ultimi sette giorni. Per perdere peso MuW toglie 600 kcal al giorno, la quantità indicata dall'NHS, solo per adulti con indice di massa corporea da 25 in su, e mai sotto 1.400 kcal al giorno per le donne o 1.900 per gli uomini (piano dell'NHS di 12 settimane per perdere peso). Per prendere peso MuW non propone un numero. Fonti lette il 24 novembre 2026. MuW non è fatta da professionisti della salute: meglio scrivere il tuo numero, o quello del tuo dietista.",
 
+  // src/nutrition (TASK-563: the groups of the recipes; approved by the user on 2026-12-05)
+  "First courses": "Primi",
+  "Main courses": "Secondi",
+  Desserts: "Dolci",
+
   // src/nutrition (TASK-489 part L: the recipes; approved by the user on 2026-11-27)
   Recipes: "Ricette",
-  "Lunch and dinner": "Pranzo e cena",
   "1 serving": "1 porzione",
   "{count} servings": "{count} porzioni",
   "Preparation: {minutes} min": "Preparazione: {minutes} min",
@@ -4235,6 +4250,48 @@ export const IT: Table = {
   "Back to MuW's recipe": "Torna alla ricetta di MuW",
   "Cook step by step": "Cucina passo per passo",
   "Step {step} of {steps}": "Passo {step} di {steps}",
+  // src/nutrition/userRecipes (TASK-564 part B: writing your own recipe; approved by the user on 2026-12-05)
+  "Write your recipe": "Scrivi la tua ricetta",
+  "Your recipe": "La tua ricetta",
+  "Saved on this phone as you write.": "Si salva su questo telefono mentre scrivi.",
+  "The dish": "Il piatto",
+  "E.g. Grandma's lasagne": "Es. Le lasagne della nonna",
+  Category: "Categoria",
+  "Preparation, in minutes (optional)": "Preparazione, in minuti (facoltativo)",
+  "Cooking, in minutes (optional)": "Cottura, in minuti (facoltativo)",
+  "From 1 to 4 photos. The first is the cover.":
+    "Da 1 a 4 foto. La prima è la copertina.",
+  "You need at least one photo to publish the recipe.":
+    "Per pubblicare la ricetta serve almeno una foto.",
+  Cover: "Copertina",
+  "Use as cover": "Usa come copertina",
+  "Search each ingredient in the list and type its grams, for all the servings.":
+    "Cerca ogni ingrediente nell'elenco e scrivi i grammi, per tutte le porzioni.",
+  "Can't find it? Type it by hand": "Non lo trovi? Scrivilo a mano",
+  "Ingredient typed by hand": "Ingrediente scritto a mano",
+  "E.g. a pinch of salt": "Es. un pizzico di sale",
+  "Calories count only the ingredients from the list.":
+    "Le calorie contano solo gli ingredienti dell'elenco.",
+  "One action per step, in the order you do them.":
+    "Un'azione per passo, nell'ordine in cui le fai.",
+  "Step {step}": "Passo {step}",
+  "Write what to do": "Scrivi cosa fare",
+  "Add a step": "Aggiungi un passo",
+  "Before you save:": "Prima di salvare:",
+  "Write the name.": "Scrivi il nome.",
+  "Choose the category.": "Scegli la categoria.",
+  "Add at least one ingredient.": "Aggiungi almeno un ingrediente.",
+  "Write at least one step.": "Scrivi almeno un passo.",
+  "This recipe could not be kept on the phone. Try again.":
+    "Questa ricetta non si è potuta tenere sul telefono. Riprova.",
+  "My recipes": "Le mie ricette",
+  "No recipes of yours yet. Write the first one.":
+    "Ancora nessuna ricetta tua. Scrivi la prima.",
+  Draft: "Bozza",
+  "Untitled recipe": "Ricetta senza nome",
+  "Delete recipe": "Elimina ricetta",
+  "Delete this recipe? It is removed from this phone, with its photos.":
+    "Eliminare questa ricetta? Viene tolta da questo telefono, con le sue foto.",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Aggiungi da una foto",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
@@ -4490,7 +4547,7 @@ export const IT: Table = {
     "Tieni premuto un riquadro di «Ultima uscita» per sceglierne il numero.",
   "Restore defaults": "Ripristina",
 
-  // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
+  // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "La tua uscita",
   "White: your track.": "Bianco: la tua traccia.",
 
@@ -4684,6 +4741,8 @@ export const IT: Table = {
   "Matches played": "Partite giocate",
   Wins: "Vittorie",
   "Goals scored": "Gol segnati",
+  // TASK-552 part B5c: the two taps on the pitch's corners (English in Annex A)
+  "Tap two opposite corners of the pitch": "Tocca due angoli opposti del campo",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).
@@ -4753,6 +4812,12 @@ export const IT: Table = {
   "Trace the photo with Draw or Line. It stays on your phone.":
     "Ricalca la foto con Disegna o Linea. Resta sul telefono.",
   // end of TASK-347 part E3
+
+  // TASK-347 part E4: «Measure», the ruler of «Draw on the map»
+  Measure: "Misura",
+  "Tap two points to measure the distance as the crow flies. Tap again to start over.":
+    "Tocca due punti per misurare la distanza in linea d'aria. Tocca ancora per ricominciare.",
+  // end of TASK-347 part E4
 
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":

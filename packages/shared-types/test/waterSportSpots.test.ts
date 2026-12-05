@@ -44,10 +44,11 @@ test("a box gives its spots with the attribution", () => {
   for (const spot of spots.spots) {
     checkSpot(spot);
   }
-  assert.deepEqual(
-    [...new Set(spots.spots.map((s) => s.kind))].sort(),
-    ["club", "marina", "spot"],
-  );
+  assert.deepEqual([...new Set(spots.spots.map((s) => s.kind))].sort(), [
+    "club",
+    "marina",
+    "spot",
+  ]);
 });
 
 test("a spot may come without a name or a place", () => {

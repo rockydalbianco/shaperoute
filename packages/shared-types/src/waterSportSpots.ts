@@ -17,7 +17,12 @@ export const WATER_SPORT_SPOTS_MAX = 1000;
 export const WATER_SPORT_SPOTS_OUTINGS_NEAR_M = 1500;
 
 /** The four sports, in the order a spot's `sports` lists them. */
-export const WATER_SPOT_SPORTS = ["sailing", "windsurfing", "kitesurfing", "surfing"] as const;
+export const WATER_SPOT_SPORTS = [
+  "sailing",
+  "windsurfing",
+  "kitesurfing",
+  "surfing",
+] as const;
 export type WaterSpotSport = (typeof WATER_SPOT_SPORTS)[number];
 
 /** A spot of `sport=*`, a sailing club or a marina (these are sailing's). */

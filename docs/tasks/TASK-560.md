@@ -1,7 +1,7 @@
 # TASK-560 — I piani di corsa in miglia: ritmi in min/mi
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-05 (scelte S1–S5
-risposte); A e B aspettano il via del Coordinatore
+**Stato**: Done · 2026-12-05 · A #2022, B #2043 in `main`; restano l'OTA 37
+e la prova sul telefono
 **Fase**: 5 · **Filone**: piccolo (seguito di TASK-539, scansione 12-03,
 gruppo F)
 **Branch**: parte 0 `docs/TASK-560-part-0` (senza PR, la raccoglie il
@@ -215,6 +215,10 @@ lista dei file.
 
 **Parte 0** (questo branch): `docs/tasks/TASK-560.md` (nuovo).
 
+**Chiusura** (branch `docs/TASK-560-closing`, senza PR):
+`docs/tasks/TASK-560.md`, `docs/archive/COMPLETATI.md`, `docs/STATUS.md`
+(una riga in «Prossimo passo»), `docs/UI.md` («Units», «Con le miglia»).
+
 **A — distanze delle corse**:
 ```
 apps/mobile/src/gym/runDay.ts
@@ -282,7 +286,30 @@ apps/mobile/src/i18n/es.ts
   `RunnerStep.tsx`, `RunDayEditor.tsx`, `GymPlanWizard.tsx`: la A di 560 li
   tocca solo dopo il suo «541 A in main»; gli altri file della A possono
   partire prima, col via sulla lista.
+- 2026-12-05 — A: via del Coordinatore sulla lista e sì dell'utente («Sì,
+  parti ora»). Prima metà in bozza #2022, poi, dopo «541 A in main»
+  (#2021), i tre file in comune; #2022 «pronta» 15594ceb, in `main`
+  (113d7fde). I 14 file della lista, nessuno in più.
+- 2026-12-05 — B: turno i18n dal Coordinatore; #2043 «pronta» a664478e, in
+  `main` (bb1bbe8f). I 16 file della lista, nessuno in più; nelle tabelle 6
+  chiavi sostituite al loro posto e 3 nuove accanto alle sorelle.
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-05 (A #2022, B #2043). Con le miglia in «Settings» i piani
+di corsa scrivono le corse in mi al decimo (titoli, carta di oggi, tabella,
+«Next workout», «Com'è andata?», notifica, Feed), il lungo e la corsa del
+giorno si muovono di mezzo miglio, i ritmi sono in min/mi al secondo, il
+ritmo dei 10 km è «sui 6,2 mi» a passi di 5 s/mi, la spiegazione dei ritmi
+dice +1:45 / +2:01 / −0:40 e «0,6 mi», la porta «Running» dice «Toward 3.1 ·
+6.2 · 13.1 · 26.2 mi». Con i km tutto come prima, salvo i tre ritocchi di S4
+(de, it, es). Il piano salvato resta in metri e secondi al km; le ripetute
+restano in metri. Nessun ADR (Coordinatore). Corretto anche il primo «+»
+muto dello stepper in miglia (`steppedPlanDistance` parte dal numero
+mostrato).
+
+**Cosa resta** (l'utente): con l'OTA 37 (la chiede il Coordinatore), sul
+telefono con «Units» su «Miles»: un piano con la corsa, il passo del
+corridore («Il tuo ritmo sui 6,2 mi», 8:50/mi, il «+» a 8:55, il lungo a
+7,5 → 8 mi), «I tuoi ritmi» in min/mi, la carta di oggi in «Draw» («3,4 mi»,
+il ritmo in /mi); poi «Units» su «Kilometres» e tutto torna in km.

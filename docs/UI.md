@@ -1637,7 +1637,10 @@ grande compare alla sua misura, senza crescere, qui e sul disegno aperto.
   «Draw» e il suo risultato (sotto, «Forma e distanza» e «Il risultato»),
   i post del «Feed», i disegni pubblici, «Explore» con «Paddle», la corsa
   e la sua fine, la voce (sotto, «La navigazione»), il post di «Share»
-  («3.23 mi · 28:10 · 8:43 /mi»). Restano in km, perché sono limiti del
+  («3.23 mi · 28:10 · 8:43 /mi»), i piani di allenamento (pesi in lb e
+  distanze in mi, TASK-539; le corse in mi, il lungo e la corsa a mezzo
+  miglio, i ritmi in min/mi e il ritmo di riferimento «sui 6,2 mi» a passi
+  di 5 s/mi, TASK-560). Restano in km, perché sono limiti del
   motore detti così: «Shapes to paddle, within 1 km of the shore» e
   l'avviso di sicurezza sull'acqua. Con «Kilometres» niente cambia. Il
   GPX, l'API e il motore restano in metri.

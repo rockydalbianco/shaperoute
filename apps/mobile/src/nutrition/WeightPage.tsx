@@ -19,7 +19,7 @@ import {
 import { gymStyles } from "../gym/gymStyles";
 import { t } from "../i18n";
 import { keyboardTone } from "../theme/keyboardTone";
-import { color, font, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
+import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
@@ -39,6 +39,11 @@ type Props = {
 };
 
 type View_ = { at: "page" } | { at: "goal" } | { at: "edit"; day: LocalDay | null };
+
+/** The weigh-ins «All weigh-ins» shows at first, the latest, and how many
+ * more each «Show more» adds (TASK-538, the user's choice 2): a year of
+ * daily weigh-ins is not 365 rows at once. */
+export const WEIGH_INS_SHOWN = 30;
 
 /**
  * The weight page (TASK-489 part K1, ADR-0397 precisazione 8): the weight
@@ -62,6 +67,7 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
   const [mode, setMode] = useState<WeightMode>("kg");
   const [range, setRange] = useState<WeightRange>("months");
   const [view, setView] = useState<View_>({ at: "page" });
+  const [listed, setListed] = useState(WEIGH_INS_SHOWN);
   const stats = weightStats(weighIns);
   const total = useWeightPeriod(stats?.start.day ?? null, today, now);
 
@@ -240,18 +246,31 @@ function Body({ today, now }: { today: LocalDay; now: Date }) {
           <Text style={styles.section} accessibilityRole="header">
             {t("All weigh-ins")}
           </Text>
-          {[...weighIns.entries].reverse().map((entry) => (
+          {[...weighIns.entries]
+            .reverse()
+            .slice(0, listed)
+            .map((entry) => (
+              <Tap
+                key={entry.day}
+                style={styles.row}
+                onPress={() => setView({ at: "edit", day: entry.day })}
+                accessibilityRole="button"
+                testID={`weight-entry-${entry.day}`}
+              >
+                <Text style={styles.text}>{shortDay(entry.day, today)}</Text>
+                <Text style={styles.muted}>{`${label(entry.kg)} ›`}</Text>
+              </Tap>
+            ))}
+          {weighIns.entries.length > listed && (
             <Tap
-              key={entry.day}
-              style={styles.row}
-              onPress={() => setView({ at: "edit", day: entry.day })}
+              style={styles.more}
+              onPress={() => setListed(listed + WEIGH_INS_SHOWN)}
               accessibilityRole="button"
-              testID={`weight-entry-${entry.day}`}
+              testID="weight-more"
             >
-              <Text style={styles.text}>{shortDay(entry.day, today)}</Text>
-              <Text style={styles.muted}>{`${label(entry.kg)} ›`}</Text>
+              <Text style={styles.moreText}>{t("Show more")}</Text>
             </Tap>
-          ))}
+          )}
         </>
       )}
     </ScrollView>
@@ -474,6 +493,16 @@ const styles = StyleSheet.create({
   muted: {
     ...font.small,
     color: color.textMuted,
+  },
+  more: {
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  moreText: {
+    ...font.body,
+    fontWeight: fontWeight.semibold,
+    color: color.text,
   },
   problem: {
     ...font.small,

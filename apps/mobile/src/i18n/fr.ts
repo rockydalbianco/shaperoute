@@ -4579,6 +4579,21 @@ export const FR: Table = {
     "Appuie longuement sur une case de «Dernière sortie» pour choisir son chiffre.",
   "Restore defaults": "Rétablir",
 
+  // src/spots/SpotsMap.tsx, SpotSheet.tsx, spotText.ts and the «Spots» tab (TASK-533 part E, approved by the user on 2026-12-05)
+  "Zoom in to see the spots.": "Zoome pour voir les spots.",
+  "Zoom in to see all the spots.": "Zoome pour voir tous les spots.",
+  "The spots could not be loaded.": "Impossible de charger les spots.",
+  "Unnamed spot": "Spot sans nom",
+  "Missing a spot? Add it on OpenStreetMap.":
+    "Il manque un spot ? Ajoute-le sur OpenStreetMap.",
+  "No spots here on OpenStreetMap yet.": "OpenStreetMap n'a pas encore de spot ici.",
+  Marina: "Port de plaisance",
+  "Sailing club": "Club de voile",
+  "Spots map": "Carte des spots",
+  Spots: "Spots",
+  "Search spots": "Chercher des spots",
+  "Your outings here: {count}": "Tes sorties ici : {count}",
+
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Ta sortie",
   "White: your track.": "Blanc : ta trace.",

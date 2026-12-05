@@ -5754,6 +5754,31 @@ Con **`photo_urls`** in `X-MuW-Reads` `sender.photo` e `group.photo` sono
 base64 come prima. Il controllo «sono membro?» della chat non legge mai la
 foto del gruppo.
 
+#### La chiave del telefono (TASK-569 parte D, ADR-0445)
+
+`POST /groups/{id}/messages` e `POST /yoga-classes` prendono un campo
+facoltativo **`client_key`**: 8–64 caratteri `[A-Za-z0-9_-]`
+(`CLIENT_KEY_PATTERN` in `shared-types`); un'altra forma è `422`. L'app lo
+crea quando si preme «Send» (o quando si apre il modulo di una lezione
+nuova) e lo rimanda uguale quando ritenta dopo un tempo scaduto.
+
+- **Chat del gruppo**: una chiave già mandata dalla stessa persona allo
+  stesso gruppo restituisce il messaggio fatto allora, uguale, `201`,
+  **senza un secondo push** e senza ricollegare la foto (prima il
+  secondo invio con la stessa foto dava `404` «sent already»). Il
+  controllo «sei membro?» viene prima. La stessa chiave in un altro
+  gruppo è un messaggio nuovo.
+- **Lezioni di yoga**: una chiave già mandata dallo stesso insegnante
+  restituisce la lezione fatta allora, com'è adesso, `201`; anche quando
+  l'inizio è ormai più vicino dei 30 minuti richiesti per una lezione
+  nuova. Due richieste insieme fanno una lezione sola (la riga
+  dell'insegnante è bloccata).
+- **Senza chiave** tutto come prima: ogni invio è un messaggio o una
+  lezione nuova. Le app di prima non la mandano.
+- **Un'API precedente** rifiuta il campo (`422`, i corpi sono
+  `extra="forbid"`): l'app lo manda solo dopo il passo sul server con la
+  migrazione `0107` (parte E del task).
+
 #### I push dei gruppi (TASK-543 parte B, ADR-0429)
 
 I push di un messaggio della chat, di un'uscita nuova o annullata e di un

@@ -1735,6 +1735,21 @@ prova, gratuite (`API.md` «Yoga classes»):
   blocco su tabelle in uso. Test in `test_yoga_classes.py` e
   `test_yoga_teachers.py`.
 
+Migrazione `0107_client_keys.sql` (TASK-569 parte D, ADR-0445; numero del
+Coordinatore). **La chiave del telefono** di un messaggio di gruppo e di
+una lezione di yoga (`API.md` «La chiave del telefono»):
+
+- `group_messages.client_key` e `yoga_classes.client_key`: `text`, `NULL`
+  senza chiave, `CHECK (client_key ~ '^[A-Za-z0-9_-]{8,64}$')`.
+- Indici unici parziali `WHERE client_key IS NOT NULL`:
+  `group_messages_client_key` su (`group_id`, `sender_id`, `client_key`) e
+  `yoga_classes_client_key` su (`teacher_id`, `client_key`). Una riga
+  senza chiave (le app di prima) non viene mai rifiutata.
+- Colonne senza default: nessuna riga riscritta. Gli indici sono normali,
+  nella transazione della migrazione: le due tabelle sono giovani (0094,
+  0098) e piccole, le scritture si fermano solo per quel momento. Test in
+  `test_group_chat.py` e `test_yoga_classes.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

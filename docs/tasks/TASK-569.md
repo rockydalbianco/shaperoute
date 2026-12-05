@@ -1,7 +1,7 @@
 # TASK-569 — App: invii doppi o persi quando si cambia mentre un invio è in corso
 
-**Stato**: In corso · parte 0 (sola lettura) chiusa il 2026-12-05; nessun
-codice prima del via del Coordinatore
+**Stato**: In corso · A in `main` (#2059), B (#2067) e C (#2077) armate,
+D (server) nella PR #2079; E dopo D sul server
 **Fase**: 5 · **Filone**: corsia piccola (scansione dei difetti del 2026-12-05)
 **Branch**: parte 0 `docs/TASK-569-part-0` (senza PR, la raccoglie il
 Coordinatore nel lotto docs); codice `fix/TASK-569-<parte>`, una PR a parte
@@ -176,8 +176,10 @@ gli hook, uno per istanza in un `useRef`). Nessun altro cambiamento.
   `CONCURRENTLY`; la misura sui dati del server va nella PR.
 - Con una chiave già vista dallo stesso autore il server restituisce la
   riga che c'è (stessa risposta 201), **senza** una seconda notifica né un
-  secondo collegamento della foto; senza chiave, tutto come oggi. Una
-  chiave riusata con un altro gruppo: 409.
+  secondo collegamento della foto; senza chiave, tutto come oggi. Nella
+  chat la chiave vale per autore e gruppo (indice su `group_id`,
+  `sender_id`, `client_key`): la stessa chiave in un altro gruppo è un
+  messaggio nuovo, niente 409.
 - Un'app vecchia non manda la chiave: nessun cambiamento per lei.
 
 ### E — cosa cambia
@@ -213,7 +215,7 @@ Ogni corsa si riproduce con un `fetch` finto che **trattiene** la risposta
   piano.
 - **D** (`pytest`): stessa chiave due volte → una riga, la stessa risposta,
   una notifica; chiavi diverse → due righe; senza chiave → due righe come
-  oggi; chiave su un altro gruppo → 409; foto: seconda POST con stessa
+  oggi; chiave su un altro gruppo → un messaggio nuovo; foto: seconda POST con stessa
   chiave e stesso `media_id` → il messaggio, non 404. Le fixture nuove
   provate da `shared-types` e dai test del server.
 - **E**: tempo scaduto (il `fetch` finto rifiuta) → secondo tocco → le due
@@ -275,3 +277,8 @@ della migrazione è `0107` e l'ADR è ADR-0445 (dal Coordinatore il 2026-12-05);
   ADR-0445. Prima di B, C ed E si chiede il turno su `feed/`, `social/`,
   `groups/` (TASK-561) e `stretch/` (TASK-526 B). D va sul server con un
   passo del Coordinatore; E solo dopo.
+- 2026-12-05: A in `main` (#2059, 65147ee6). B = #2067 (armata), C = #2077
+  (armata), D = #2079 (server: `0107_client_keys.sql`, ADR-0445). La chiave
+  della chat vale per autore e gruppo, non solo per autore: niente 409.
+  Resta: il passo sul server con la `0107` (Coordinatore, sì dell'utente),
+  poi E (l'app manda la chiave), col turno su `groups/` e `yoga/classes/`.

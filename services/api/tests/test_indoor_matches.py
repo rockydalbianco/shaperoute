@@ -21,6 +21,7 @@ from test_drawings import (
     WallClock,
     client,  # noqa: F401  (the fixtures of the drawings' tests)
     database,  # noqa: F401
+    drawn,
     other,
     saved,
     signed_up,
@@ -411,3 +412,38 @@ def test_the_season_has_a_match_indoors_only_for_an_app_that_reads_it(
     assert (row["id"], row["indoor"], row["distance_m"]) == (INDOOR_KEY, True, 5_400)
     assert (row["score_us"], row["score_them"], row["goals"]) == (4, 2, 2)
     assert answer.json()["totals"]["played"] == 1
+
+
+# --- Published without a line (drawings.py) ---
+
+
+def test_it_is_published_without_a_line_only_to_an_app_that_reads_it(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me, reader = signed_up(client), other(client)
+    kept(client, me)
+    drawing_id = str(drawn(client, me, INDOOR_KEY, activity="football")["id"])
+    with database.connect() as conn:
+        row = conn.execute("SELECT track IS NULL AS lineless, trackless FROM drawings")
+        assert tuple(row.fetchone().values()) == (True, True)
+    seen = client.get(f"/drawings/{drawing_id}", headers=reading(reader))
+    assert seen.status_code == 200, seen.text
+    assert (seen.json()["activity"], seen.json()["track"]) == ("football", [])
+    # The app of before the header and the one of today have none of it.
+    for headers in (reader, reading(reader, THIS_APP)):
+        assert client.get(f"/drawings/{drawing_id}", headers=headers).status_code == 404
+        feed = client.get("/feed", headers=headers)
+        assert feed.status_code == 200, feed.text
+        assert feed.json()["posts"] == []
+
+
+def test_a_drawing_cannot_change_what_a_match_indoors_was(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    kept(client, me)
+    for activity in ("running", "gym", "futsal", "swimming"):
+        drawn(client, me, INDOOR_KEY, status=422, activity=activity)
+    drawn(client, me, INDOOR_KEY, activity="football")
+    # Without an activity, it stays what it was.
+    drawn(client, me, INDOOR_KEY)

@@ -8,7 +8,7 @@ import {
 import { useMemo, useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import {
   color,
   font,
@@ -136,10 +136,7 @@ export function RoutineEditor({ routine, onSave, onDelete, onClose }: Props) {
             testID="routine-name"
           />
           <Text style={styles.total} testID="routine-total">
-            {t("{minutes} min · {count} exercises", {
-              minutes: exercises.length === 0 ? 0 : routineMinutes(exercises),
-              count: exercises.length,
-            })}
+            {`${t("{minutes} min", { minutes: exercises.length === 0 ? 0 : routineMinutes(exercises) })} · ${tPlural(exercises.length, "{count} exercise", "{count} exercises")}`}
           </Text>
           {unknown.length > 0 && (
             <Text style={styles.note}>

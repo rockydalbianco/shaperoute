@@ -1,4 +1,4 @@
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import { HEART_BOX, HEART_POINTS, heartHeight } from "../intro/heartLine";
 import {
   VIDEO_FPS,
@@ -473,10 +473,8 @@ export function routineVideoScene(routine: RoutineVideo): VideoScene {
 
   const left = w * SIDE;
   const wide = w * (1 - 2 * SIDE);
-  const meta = `${t("Stretching")} · ${t("{minutes} min · {count} exercises", {
-    minutes: routine.minutes,
-    count: routine.exercises.length,
-  })}`;
+  // «1 exercise» with one (TASK-571 part D1).
+  const meta = `${t("Stretching")} · ${t("{minutes} min", { minutes: routine.minutes })} · ${tPlural(routine.exercises.length, "{count} exercise", "{count} exercises")}`;
 
   const figure = (drawing: FigureDrawing, alpha: number): VideoOp[] => {
     const ops: VideoOp[] = [];

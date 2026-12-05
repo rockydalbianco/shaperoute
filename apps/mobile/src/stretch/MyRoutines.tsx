@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-n
 
 import { RoutinePostFlow } from "../feed/RoutinePostFlow";
 
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import { startCategorySession } from "../stretchSport/StretchSessionHost";
 import {
   color,
@@ -93,10 +93,7 @@ export function MyRoutines({ fetchFn }: Props) {
                   {routine.name}
                 </Text>
                 <Text style={styles.detail}>
-                  {t("{minutes} min · {count} exercises", {
-                    minutes: exercises.length === 0 ? 0 : routineMinutes(exercises),
-                    count: exercises.length,
-                  })}
+                  {`${t("{minutes} min", { minutes: exercises.length === 0 ? 0 : routineMinutes(exercises) })} · ${tPlural(exercises.length, "{count} exercise", "{count} exercises")}`}
                 </Text>
                 {unknown > 0 && (
                   <Text style={styles.detail}>

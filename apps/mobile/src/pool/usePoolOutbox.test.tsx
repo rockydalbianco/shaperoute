@@ -10,8 +10,8 @@ import type { ReactNode } from "react";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
-import { poolToSend } from "./poolOutbox";
-import type { PoolSwim } from "./poolSwim";
+import { keepPoolWaiting, poolToSend } from "./poolOutbox";
+import { poolSwimRequest, type PoolSwim } from "./poolSwim";
 import { usePoolOutbox } from "./usePoolOutbox";
 
 jest.mock("expo-file-system", () => {
@@ -93,6 +93,22 @@ function heldApi(answer: unknown) {
   return { calls, fetchFn, firstOnItsWay, release: () => release() };
 }
 
+/** The API, faked for a whole round: each path answers as told (taken,
+ * a 500, or no network); every call recorded. */
+function scriptedApi(answers: Record<string, "ok" | 500 | "offline">, taken: unknown) {
+  const calls: string[] = [];
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    const path = url.slice(API.length);
+    calls.push(`${init?.method ?? "GET"} ${path}`);
+    const answer = answers[path] ?? "ok";
+    if (answer === "offline") {
+      throw new TypeError("Network request failed");
+    }
+    return answer === 500 ? new Response("{}", { status: 500 }) : Response.json(taken);
+  }) as unknown as typeof fetch;
+  return { calls, fetchFn };
+}
+
 beforeEach(() => {
   files.clear();
   refresh.mockClear();
@@ -133,4 +149,55 @@ test("a swim saved while one goes up goes right after it", async () => {
   );
   await waitFor(() => expect(poolToSend(OWNER)).toEqual([]));
   expect(refresh).toHaveBeenCalled();
+});
+
+const TAKEN = {
+  id: "x",
+  started_at: new Date(T0).toISOString(),
+  duration_s: 1800,
+  distance_m: 1000,
+  pool_length_m: 25,
+  lengths: 40,
+};
+
+/** Swims already waiting on the phone, in this order. */
+function waitingSwims(keys: string[]): void {
+  keys.forEach((key, at) => {
+    const request = poolSwimRequest(swim(key, T0 + at * 3_600_000), 40);
+    if (request === null) {
+      throw new Error("not a swim");
+    }
+    keepPoolWaiting({ owner: OWNER, key, request });
+  });
+}
+
+// The rule of the runs (TASK-572, TASK-252): one swim the API fails on
+// does not keep those after it waiting.
+
+test("a swim the API answers with a 500 does not hold those after it", async () => {
+  waitingSwims(["a", "b"]);
+  const api = scriptedApi({ "/me/pool-swims/a": 500 }, TAKEN);
+  await renderHook(() => usePoolOutbox(api.fetchFn), { wrapper });
+  await waitFor(() => expect(poolToSend(OWNER).map((each) => each.key)).toEqual(["a"]));
+  expect(api.calls).toEqual(["PUT /me/pool-swims/a", "PUT /me/pool-swims/b"]);
+  expect(refresh).toHaveBeenCalled();
+});
+
+test("two 500s in a row stop the round", async () => {
+  waitingSwims(["a", "b", "c"]);
+  const api = scriptedApi({ "/me/pool-swims/a": 500, "/me/pool-swims/b": 500 }, TAKEN);
+  await renderHook(() => usePoolOutbox(api.fetchFn), { wrapper });
+  await waitFor(() => expect(api.calls).toHaveLength(2));
+  expect(api.calls).toEqual(["PUT /me/pool-swims/a", "PUT /me/pool-swims/b"]);
+  expect(poolToSend(OWNER).map((each) => each.key)).toEqual(["a", "b", "c"]);
+});
+
+test("with no network the round stops at the first swim", async () => {
+  waitingSwims(["a", "b"]);
+  const api = scriptedApi({ "/me/pool-swims/a": "offline" }, TAKEN);
+  await renderHook(() => usePoolOutbox(api.fetchFn), { wrapper });
+  await waitFor(() => expect(api.calls).toHaveLength(1));
+  expect(api.calls).toEqual(["PUT /me/pool-swims/a"]);
+  expect(poolToSend(OWNER).map((each) => each.key)).toEqual(["a", "b"]);
+  expect(refresh).not.toHaveBeenCalled();
 });

@@ -150,10 +150,35 @@ Coordinatore (sì dell'utente); C con un OTA.
 1. **Cosa c'è nella copia**: i propri dati interi e, delle conversazioni e
    delle chat di gruppo, anche i messaggi degli altri, come fanno
    WhatsApp e Instagram? O solo ciò che si è scritto?
+   → **«Sì, così»** (2026-12-05): anche i messaggi degli altri nelle
+   conversazioni e nelle chat di gruppo di cui si fa parte (testo, data,
+   nome utente di chi scrive; mai email, telefono o altri dati privati
+   degli altri).
 2. **Yoga**: la notifica anche quando l'insegnante annulla una sola
    lezione, non solo quando cancella l'account?
+   → **«Sì, così»** (2026-12-05): `yoga_class_cancelled` anche da
+   `DELETE /yoga-classes/{id}` (parte B, `yoga_classes.py` `cancel`).
 3. **Testi** dell'app e delle due notifiche (in italiano, poi le altre
-   lingue).
+   lingue). → **«Sì, così»** (2026-12-05), approvati in italiano; le altre
+   lingue le traduce la parte C, l'inglese è la chiave:
+   - Impostazioni, titolo: «Scarica i miei dati» (*Download my data*);
+     sotto: «Una copia di tutto ciò che hai su MuW: attività, foto,
+     messaggi. La prepariamo noi e ti avvisiamo quando è pronta.»
+   - Pulsante: «Prepara la copia».
+   - In preparazione: «Stiamo preparando la tua copia. Ti mandiamo una
+     notifica quando è pronta.»
+   - Pronta: «La tua copia è pronta · {dimensione} · disponibile fino al
+     {data}», pulsante «Scarica».
+   - Seconda richiesta nel giorno (429): «Puoi chiedere una copia al giorno.
+     Riprova domani.»
+   - Download fallito: «Non siamo riusciti a scaricare la copia. Riprova.»
+   - Notifica `data_copy_ready`: «La copia dei tuoi dati è pronta.
+     Scaricala entro 7 giorni.»
+   - Notifica `yoga_class_cancelled`: «{name} ha annullato la lezione
+     «{title}».»
+   - Privacy (app e sito): «scaricare una copia dei tuoi dati da
+     «Impostazioni», «Scarica i miei dati», o chiederci di fermare o
+     limitare un loro uso;»
 
 ## Criteri di accettazione
 
@@ -173,3 +198,6 @@ Coordinatore (sì dell'utente); C con un OTA.
 
 - 2026-12-05: parte 0 in sola lettura sulla sessione dello scan del mattino
   (ex 549), data dal Coordinatore su «passa al prossimo task in coda».
+- 2026-12-05: le tre domande chieste una alla volta, tutte «Sì, così».
+  Parte 0 chiusa: lista dei file al Coordinatore; niente codice prima del
+  suo via; ADR-0447 e migrazione 0111 da confermare.

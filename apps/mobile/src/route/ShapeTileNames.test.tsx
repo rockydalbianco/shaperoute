@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import { saveLanguageChoice } from "../i18n/language";
 import { ShapeGrid } from "./ShapeGrid";
-import { ShapeTiles } from "./ShapeTiles";
 
 // The names under the shapes of «Draw» (TASK-508): written small, «cuore»,
 // among labels that all have their capital. The tile shows the name with
@@ -14,21 +13,15 @@ afterEach(async () => {
   await act(async () => saveLanguageChoice("phone"));
 });
 
-test.each([
-  ["the grid", ShapeGrid],
-  ["the row", ShapeTiles],
-] as const)(
-  "%s shows the name with its capital and writes it small",
-  async (_, Tiles) => {
-    const onPick = jest.fn();
-    await render(<Tiles chosen={null} onPick={onPick} />);
-    expect(screen.getByText("Heart")).toBeOnTheScreen();
-    expect(screen.getByText("Star")).toBeOnTheScreen();
-    expect(screen.queryByText("heart")).toBeNull();
-    await fireEvent.press(screen.getByText("Heart"));
-    expect(onPick).toHaveBeenCalledWith("heart");
-  },
-);
+test("the grid shows the name with its capital and writes it small", async () => {
+  const onPick = jest.fn();
+  await render(<ShapeGrid chosen={null} onPick={onPick} />);
+  expect(screen.getByText("Heart")).toBeOnTheScreen();
+  expect(screen.getByText("Star")).toBeOnTheScreen();
+  expect(screen.queryByText("heart")).toBeNull();
+  await fireEvent.press(screen.getByText("Heart"));
+  expect(onPick).toHaveBeenCalledWith("heart");
+});
 
 test("in Italian «Cuore» on the tile, «cuore» in the field", async () => {
   await act(async () => saveLanguageChoice("it"));
@@ -42,6 +35,7 @@ test("in Italian «Cuore» on the tile, «cuore» in the field", async () => {
 });
 
 test("more than one word keeps one capital: «Dog head»", async () => {
-  await render(<ShapeTiles chosen={null} onPick={jest.fn()} />);
+  await render(<ShapeGrid chosen={null} onPick={jest.fn()} />);
+  await fireEvent.press(screen.getByTestId("shape-grid-more"));
   expect(screen.getByText("Dog head")).toBeOnTheScreen();
 });

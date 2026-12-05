@@ -1,5 +1,14 @@
 import { useMemo, useState } from "react";
-import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from "react-native";
 
 import { t } from "../i18n";
 import { writeToMuwUrl } from "../nutrition/RecipesView";
@@ -66,6 +75,31 @@ function groupHint(group: PracticeGroup, practices: readonly Practice[]): string
 }
 
 /**
+ * «Write to MuW»: the phone's mail app on a new message to MuW. A phone with
+ * no mail app set up opens nothing: there is nothing to say about it here.
+ */
+function WriteToMuw({
+  style,
+  textStyle,
+}: {
+  style: StyleProp<ViewStyle>;
+  textStyle: StyleProp<TextStyle>;
+}) {
+  return (
+    <Tap
+      style={style}
+      onPress={() => {
+        void Linking.openURL(writeToMuwUrl(t("Working with MuW"))).catch(() => {});
+      }}
+      accessibilityRole="link"
+      testID="yoga-write"
+    >
+      <Text style={textStyle}>{t("Write to MuW")}</Text>
+    </Tap>
+  );
+}
+
+/**
  * «Practice», the page of the Yoga mode between «Today» and «Explore»
  * (TASK-531 part B3, ADR-0426, the sketch the user approved on 2026-12-02):
  * a selector Practices · Courses · Poses over the page. «Practices» has the
@@ -80,6 +114,8 @@ function groupHint(group: PracticeGroup, practices: readonly Practice[]): string
  *
  * With the live classes on, «Classes» between «Courses» and «Poses»: the
  * free classes of the teachers MuW approved (TASK-548 part B, ADR-0432).
+ * On «Classes» the line for the teachers comes first, in a box that stands
+ * out, and not at the foot (the user's ask of 2026-12-05, TASK-548 part D3).
  */
 export function YogaPractice({
   first = "practices",
@@ -198,6 +234,15 @@ export function YogaPractice({
 
         {part === "courses" && <CoursesPage activity={YOGA} />}
 
+        {part === "classes" && (
+          <View style={styles.teachersBox} testID="yoga-teachers-top">
+            <Text style={styles.teachersText}>
+              {t("Are you a yoga teacher? Write to us to hold your classes in MuW.")}
+            </Text>
+            <WriteToMuw style={styles.writeStrong} textStyle={styles.writeStrongText} />
+          </View>
+        )}
+
         {part === "classes" && <ClassesList fetchFn={fetchFn} />}
 
         {part === "poses" && (
@@ -228,27 +273,14 @@ export function YogaPractice({
           </View>
         )}
 
-        {part !== "poses" && (
+        {(part === "practices" || part === "courses") && (
           <View style={styles.foot} testID="yoga-teachers">
             <Text style={styles.footText}>
               {t(
                 "Are you a yoga teacher? Write to us to hold paid online classes in MuW.",
               )}
             </Text>
-            <Tap
-              style={styles.write}
-              onPress={() => {
-                // A phone with no mail app set up opens nothing: there is
-                // nothing to say about it here.
-                void Linking.openURL(writeToMuwUrl(t("Working with MuW"))).catch(
-                  () => {},
-                );
-              }}
-              accessibilityRole="link"
-              testID="yoga-write"
-            >
-              <Text style={styles.writeText}>{t("Write to MuW")}</Text>
-            </Tap>
+            <WriteToMuw style={styles.write} textStyle={styles.writeText} />
           </View>
         )}
       </ScrollView>
@@ -394,6 +426,33 @@ const styles = StyleSheet.create({
   },
   writeText: {
     color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+  },
+  // The teachers' line on «Classes»: first, in a box that stands out.
+  teachersBox: {
+    gap: space.md,
+    alignItems: "flex-start",
+    padding: space.lg,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderColor: color.accent,
+    backgroundColor: color.surface,
+  },
+  teachersText: {
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+  },
+  writeStrong: {
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent,
+  },
+  writeStrongText: {
+    color: color.onAccent,
     fontSize: fontSize.body,
     fontWeight: fontWeight.semibold,
   },

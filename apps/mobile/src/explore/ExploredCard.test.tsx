@@ -69,7 +69,7 @@ async function card(
 test("an example with alternatives has the tiles A · B, above Start", async () => {
   const { explored, choose } = opened([shorter]);
   await card(explored);
-  expect(screen.getByTestId("route-A")).toBeSelected();
+  expect(screen.getByTestId("route-A")).toBeChecked();
   expect(screen.getByText("4.6 km · Similarity 81%")).toBeOnTheScreen();
   expect(screen.getByText("Start")).toBeOnTheScreen();
 
@@ -80,7 +80,7 @@ test("an example with alternatives has the tiles A · B, above Start", async () 
 test("the card is about the route chosen", async () => {
   const { explored } = opened([shorter], 1);
   await card(explored);
-  expect(screen.getByTestId("route-B")).toBeSelected();
+  expect(screen.getByTestId("route-B")).toBeChecked();
   expect(screen.getByText("4.6 km")).toBeOnTheScreen();
   expect(screen.getByText(/looks 81% like it/)).toBeOnTheScreen();
 });

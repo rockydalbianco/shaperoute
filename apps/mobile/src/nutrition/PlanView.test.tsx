@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react-n
 import { saveLanguageChoice } from "../i18n/language";
 import { loadDiaryMonth, loadPlan } from "./nutritionStore";
 import { isEmptyPlan } from "./plan";
-import { PlanView, weekdayName } from "./PlanView";
+import { PlanView, weekdayName, weekdayWord } from "./PlanView";
 import { forgetNutrition } from "./useNutrition";
 
 jest.mock(
@@ -138,4 +138,14 @@ test("in Italian the days and the words are Italian", async () => {
   expect(
     screen.getByText("Questo è il piano che scrivi tu. MuW non lo cambia mai."),
   ).toBeOnTheScreen();
+});
+
+test("a screen reader hears the whole day, not «Tue» (TASK-541)", async () => {
+  expect(weekdayWord("mon")).toBe("Monday");
+  expect(weekdayWord("sun")).toBe("Sunday");
+  await render(<PlanView today={TODAY} />);
+  expect(screen.getByTestId("plan-day-tue").props.accessibilityLabel).toBe("Tuesday");
+  expect(screen.getByTestId("plan-day-tue")).toHaveTextContent("Tue");
+  await act(async () => saveLanguageChoice("it"));
+  expect(screen.getByTestId("plan-day-tue").props.accessibilityLabel).toBe("martedì");
 });

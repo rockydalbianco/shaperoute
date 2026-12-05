@@ -1311,6 +1311,11 @@ export const ES: Table = {
   Custom: "Personalizado",
   "Next: {exercise} · set {n}": "Siguiente: {exercise} · serie {n}",
   "Rest over — next set": "Descanso terminado: siguiente serie",
+  // TASK-541 part A: what a screen reader says, never shown
+  "{seconds} seconds less rest": "{seconds} segundos menos de descanso",
+  "{seconds} seconds more rest": "{seconds} segundos más de descanso",
+  "Start time": "Hora de salida",
+  // end of TASK-541 part A
   "Show exercises": "Mostrar ejercicios",
   "Still training?": "¿Sigues entrenando?",
   "Yes, keep going": "Sí, sigo",
@@ -4022,6 +4027,9 @@ export const ES: Table = {
   "Only the barcode goes to Open Food Facts, to find the product.":
     "A Open Food Facts solo va el código de barras, para encontrar el producto.",
   "from Open Food Facts": "de Open Food Facts",
+  // TASK-541 part B: what a screen reader says, never shown
+  "{kcal} per 100 g": "{kcal} por 100 g",
+  // end of TASK-541 part B
   "Check the numbers against the label: you can correct them.":
     "Comprueba los números con la etiqueta: puedes corregirlos.",
   "Use this food": "Usar este alimento",
@@ -4782,5 +4790,8 @@ export const ES: Table = {
   "{count} booked": "Reservas: {count}",
   // TASK-548 part D: «Classes» signed out
   "Log in to book a live class.": "Inicia sesión para reservar una clase en directo.",
+  // TASK-548 part D3: the teachers' line on «Classes»
+  "Are you a yoga teacher? Write to us to hold your classes in MuW.":
+    "¿Enseñas yoga? Escríbenos para dar tus clases en MuW.",
   "Delete class": "Eliminar clase",
 };

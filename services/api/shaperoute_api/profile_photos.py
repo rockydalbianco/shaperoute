@@ -40,6 +40,7 @@ from shaperoute_api.accounts import (
 )
 from shaperoute_api.db import Database
 from shaperoute_api.images import decode_image
+from shaperoute_api.photo_limits import check_pixels, reducing
 from shaperoute_api.schemas import MAX_IMAGE_BASE64, MAX_IMAGE_BYTES, ErrorBody
 
 # The side of the square kept, in pixels (ADR-0115).
@@ -48,7 +49,8 @@ JPEG_QUALITY = 85
 # What phones take and the picker sends; anything else is refused by name.
 FORMATS = ("JPEG", "PNG")
 # A phone's largest photo is 48 megapixels. Read before the pixels are: a
-# small file may unfold into a picture that fills the memory.
+# small file may unfold into a picture that fills the memory. A PNG stops
+# at photo_limits.MAX_PNG_PIXELS.
 MAX_PIXELS = 50_000_000
 # Behind a transparent picture: a JPEG has no transparency.
 BACKGROUND = (255, 255, 255)
@@ -84,7 +86,13 @@ class ProfilePhotoBody(BaseModel):
 def square_jpeg(image: bytes) -> bytes:
     """The picture upright, cropped to its middle square, PHOTO_SIDE pixels a
     side, as a JPEG with nothing of the file it came from;
-    InvalidRequestError, which says why, when it is not a picture."""
+    InvalidRequestError, which says why, when it is not a picture, and
+    AccountError 429 when too many are being reduced (photo_limits.py)."""
+    with reducing():
+        return _square_jpeg(image)
+
+
+def _square_jpeg(image: bytes) -> bytes:
     try:
         picture = Image.open(io.BytesIO(image))
         kind = picture.format
@@ -92,11 +100,8 @@ def square_jpeg(image: bytes) -> bytes:
             raise InvalidRequestError(
                 f"image: only JPEG and PNG pictures are supported, got {kind}"
             )
-        if picture.width * picture.height > MAX_PIXELS:
-            raise InvalidRequestError(
-                f"image: at most {MAX_PIXELS // 1_000_000} megapixels, got "
-                f"{picture.width * picture.height / 1_000_000:.0f}"
-            )
+        # A PNG has a lower limit: it is unfolded whole (TASK-565).
+        check_pixels(picture, MAX_PIXELS)
         # JPEG only: decoded near the size wanted, in a fraction of the time.
         picture.draft("RGB", (2 * PHOTO_SIDE, 2 * PHOTO_SIDE))
         # A photo taken sideways says so in its EXIF: turned here, since the

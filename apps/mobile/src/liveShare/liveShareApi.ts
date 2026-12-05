@@ -14,6 +14,7 @@ import type {
 
 import { authHeaders } from "../api/accounts";
 import { apiKey, keyHeaders } from "../api/apiUrl";
+import { isRecord } from "../api/guards";
 
 /**
  * The three requests of «Share live» (TASK-424 part B1, ADR-0352;
@@ -86,10 +87,6 @@ async function send<T>(
     return { kind: "retry", status };
   }
   return { kind: "rejected", status };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 function isCreated(value: unknown): value is LiveShareCreated {

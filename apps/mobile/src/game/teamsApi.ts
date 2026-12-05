@@ -11,6 +11,7 @@ import { accountProblem } from "../account/messages";
 import { type AccountOutcome, ask } from "../api/accounts";
 import { isPerson } from "../api/people";
 import { t, tLater } from "../i18n";
+import { isRecord } from "../api/guards";
 
 /**
  * The teams and the challenges of the shape game on the API (TASK-296 part
@@ -24,10 +25,6 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 type Failed = Exclude<AccountOutcome<unknown>, { kind: "ok" }>;
 
 const STATUSES: readonly string[] = ["active", "completed", "expired"];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function isPoint(value: unknown): value is [number, number] {
   return (

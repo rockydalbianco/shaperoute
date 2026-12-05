@@ -108,6 +108,58 @@ test("a photo only the copy lists goes too", () => {
   expect(disk.files.has(doc("nutrition-my-recipes.json.11.copy"))).toBe(false);
 });
 
+/** Everything the recipes keep for the account `owner`, as the disk has it. */
+function keptFor(owner: number, photo: string): Map<string, string | undefined> {
+  return new Map(
+    [
+      `nutrition-my-recipes.${owner}.json`,
+      `nutrition-my-recipes.json.${owner}.copy`,
+      `nutrition-saved-recipes.${owner}.json`,
+      `nutrition-saved-recipes.json.${owner}.copy`,
+      photo,
+    ].map((name) => [name, disk.files.get(doc(name))]),
+  );
+}
+
+test("with its copies missing, another account's files and photos are not touched", () => {
+  const first = fill(11, AT);
+  const second = fill(22, AT + 500, PORRIDGE);
+  const others = keptFor(22, second);
+  disk.files.delete(doc("nutrition-my-recipes.json.11.copy"));
+  disk.files.delete(doc("nutrition-saved-recipes.json.11.copy"));
+  forgetRecipesOf(11);
+  expect(disk.files.has(doc("nutrition-my-recipes.11.json"))).toBe(false);
+  expect(disk.files.has(doc("nutrition-saved-recipes.11.json"))).toBe(false);
+  expect(recipePhotoUri(first)).toBeNull();
+  expect(keptFor(22, second)).toEqual(others);
+  expect([...others.values()]).not.toContain(undefined);
+  expect(publishedOf("mine-1", 22)).toEqual(onMuw(22));
+});
+
+test("with its file and its copy broken, another account's files and photos are not touched", () => {
+  const first = fill(11, AT);
+  const second = fill(22, AT + 500, PORRIDGE);
+  const others = keptFor(22, second);
+  // Neither says which photos were the account's: both recipes are
+  // «mine-1», and only the names listed tell their photos apart.
+  disk.files.set(doc("nutrition-my-recipes.11.json"), "{not json");
+  disk.files.set(doc("nutrition-my-recipes.json.11.copy"), "");
+  forgetRecipesOf(11);
+  for (const name of [
+    "nutrition-my-recipes.11.json",
+    "nutrition-my-recipes.json.11.copy",
+    "nutrition-saved-recipes.11.json",
+    "nutrition-saved-recipes.json.11.copy",
+  ]) {
+    expect(disk.files.has(doc(name))).toBe(false);
+  }
+  expect(keptFor(22, second)).toEqual(others);
+  expect([...others.values()]).not.toContain(undefined);
+  // The photo nobody lists any more is left: no recipe shows it, and no
+  // guess is made on whose a photo is.
+  expect(recipePhotoUri(first)).not.toBeNull();
+});
+
 test("the recipes written with nobody signed in are nobody's, and stay", () => {
   const { recipe } = withNewPhotos(startMyRecipe("en"), ["QUJD"], AT);
   writeMyRecipe({ ...recipe, name: "Soup" });

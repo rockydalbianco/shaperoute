@@ -636,6 +636,47 @@ lista qui sopra e i test nuovi approvati come scritti; il turno su
   legge `recipes`, assente per chi non le legge
 - Un passo sul server, poi l'app.
 
+**Stato della parte D (2026-12-05)**: sessione
+`local_0714fbb7-c276-4c0a-9804-d0f164aa2c74`, due PR, ognuna col suo
+cancello aperto dal Coordinatore (fork 4).
+
+- **D1 — server = PR #2073** (`feat/TASK-564-d1-recipe-message`, da
+  `origin/main` `9e3f6f87`, quello che ha la parte A). File:
+  `messages.py`, `test_message_posts.py`, `shared-types/src/index.ts`,
+  `fixtures/message-post.json`; fuori lista, col sì di fork 4:
+  `fixtures/message-post-plan.json` (una riga: il campo nuovo a `null`,
+  perché il test del server vuole nell'esempio gli stessi campi di
+  `PostCardBody`) e i nuovi `fixtures/message-post-recipe.json` e
+  `test/message-post-recipe.test.ts`. Nessuna migrazione, niente
+  `schemas.py`, niente motore. In locale: `test_message_posts.py` 21
+  verdi (5 nuovi), `ruff` e `black` puliti, `tsc` di `shared-types`
+  pulito. Documento: `API.md`, «Un post in un messaggio».
+- **Decisioni della D1** (dell'agente su delega dell'utente; precisazione
+  di ADR-0442, da riportare nella sua voce):
+  1. si manda solo una ricetta **pubblicata** (`published_at` pieno):
+     quella senza foto è `404` anche per chi l'ha scritta, e una ricetta
+     rimasta senza foto dopo l'invio dà «non più disponibile» a tutti;
+  2. la scheda ha `source = "recipe"`, `name` = nome della ricetta e il
+     campo nuovo facoltativo `cover` (`url` con versione, `width`,
+     `height`): la prima foto per posto, come dice `recipe_posts.py`.
+     Scartato riusare `PhotoBody` (porta posto e `outfit_tags`, che alla
+     scheda non servono);
+  3. `activity` della scheda dice `recipe`: il campo è obbligatorio dal
+     TASK-455 e una ricetta non ha uno sport; l'app guarda `source`;
+  4. chi la riceve lo decide `Reads.drawings_sql()` della parte A (la
+     parola `recipes`): nessun controllo nuovo in `messages.py`.
+- **D2 — app**: ferma. Aspetta «562 B2 in `main`» (#2066) e «564 C1 in
+  `main`» (e la C2 per le righe di «Share»), più il turno su `messages/`.
+  File previsti: `messages/PostCard.tsx`, `messages/messagePost.ts` e
+  test; il tasto «Send it to a friend» nel file di C1 che mostra «Your
+  recipe is on MuW.»; la condizione «non una ricetta» da togliere in
+  `feed/PostActions.tsx`; un ramo piccolo in
+  `messages/ConversationScreen.tsx` (`postOpener`: una ricetta apre
+  `UserRecipeSheet` di C1, con un `CommunityRecipe` fatto da `GET
+  /drawings/{id}`), approvato da fork 4 il 2026-12-05 ma solo dopo che la
+  TASK-561 fetta 4 è in `main`. La lista esatta va a fork 4 letta su
+  `main` in quel momento.
+
 ### E — Accensione
 
 - `m/nutrition/userRecipes/userRecipesOn.ts` a `true`

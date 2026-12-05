@@ -5073,6 +5073,24 @@ nel blocco «A post attached» di `messages.py`, la migrazione
   può non essere tra quelli che lo vedono.
 - **Un'API di prima** ignora `post` nell'header e rifiuta `post_id` con
   `422` (campo in più).
+- **Una ricetta pubblicata (TASK-564 parte D1, ADR-0442)** si manda come
+  ogni altro post, con lo stesso `post_id`: il messaggio tiene solo l'id.
+  Si manda solo se è pubblicata (ha la prima foto): quella che aspetta
+  ancora la foto è `404` «No drawing with this id.» anche per chi l'ha
+  scritta, perché nessun altro la aprirebbe. La scheda ha `source:
+  "recipe"`, `name` (il nome della ricetta) e il campo nuovo `cover`
+  (`MessagePostCover`: `url`, `width`, `height`): la prima foto per posto,
+  all'indirizzo con versione di `GET /drawings/{id}/photos/{n}?v=…`, che
+  cambia quando cambia la foto. `activity` dice `recipe` (non è uno
+  sport: l'app guarda `source`), `distance_m` è `0`, `preview` è vuota,
+  `title` è `null`. `cover` è `null` nella scheda di ogni altro post.
+  **La riceve solo un'app che dice `recipes`** in `X-MuW-Reads`, oltre a
+  `post`: a ogni altra `post` è `null`, come per un post che non può
+  aprire, e legge «This post is no longer available.». Una ricetta
+  cancellata, nascosta, di un autore bloccato (nei due versi) o rimasta
+  senza foto dà `post` `null` dalla lettura dopo, anche a chi l'ha
+  mandata. I post di sole foto e della notte di sonno restano non
+  mandabili. Esempio in `fixtures/message-post-recipe.json`.
 
 #### Una live in un messaggio (TASK-468 parte A1b, ADR-0381)
 

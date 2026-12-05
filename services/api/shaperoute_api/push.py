@@ -130,6 +130,7 @@ Kind = Literal[
     "group_deleted",
     "group_message",
     "food_list_ready",
+    "data_copy_ready",
     "yoga_class_cancelled",
 ]
 # The events of what one did oneself, or of nobody's doing: told to
@@ -151,6 +152,7 @@ OWN_KINDS: frozenset[str] = frozenset(
         "group_run_soon",
         "gear_limit",
         "food_list_ready",
+        "data_copy_ready",
     }
 )
 
@@ -697,6 +699,18 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "Tu lista de alimentos está lista.",
         "fr": "Ta liste d'aliments est prête.",
     },
+    # The copy of one's data (TASK-574 part A, ADR-0447): approved by the
+    # user in Italian 2026-12-05, the other languages its translation.
+    "data_copy_ready": {
+        "en": "The copy of your data is ready. Download it within 7 days.",
+        "de": (
+            "Die Kopie deiner Daten ist fertig. "
+            "Lade sie innerhalb von 7 Tagen herunter."
+        ),
+        "it": "La copia dei tuoi dati è pronta. Scaricala entro 7 giorni.",
+        "es": "La copia de tus datos está lista. Descárgala en un plazo de 7 días.",
+        "fr": "La copie de tes données est prête. Télécharge-la sous 7 jours.",
+    },
 }
 
 
@@ -747,6 +761,9 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
         return {"kind": event.kind, "yoga_class_id": str(event.yoga_class_id)}
     if event.kind == "group_deleted":
         # The group is gone: nothing to open, not even who deleted it.
+        return {"kind": event.kind}
+    if event.kind == "data_copy_ready":
+        # Settings opens it; the copy's id says nothing to the phone.
         return {"kind": event.kind}
     if event.kind == "food_list_ready":
         # The list waits in the diary of the app: no person, and no id of

@@ -13,12 +13,14 @@ import pytest
 from ci_changes import (
     CROSS_READS,
     JOBS,
+    ROUTES,
     changed_paths,
     is_document,
     jobs_for,
     jobs_of,
     main,
     touches_code,
+    touches_routes,
 )
 
 # A commit's author, whatever the machine has.
@@ -70,9 +72,11 @@ def merge_repo(tmp_path: Path, change: dict[str, str]) -> Path:
     return repo
 
 
-EVERYTHING = {"code": "true", **{job: "true" for job in JOBS}}
-NOTHING = {"code": "false", **{job: "false" for job in JOBS}}
+EVERYTHING = {"code": "true", **{job: "true" for job in JOBS}, "routes": "true"}
+NOTHING = {"code": "false", **{job: "false" for job in JOBS}, "routes": "false"}
 ONLY_MOBILE = {**NOTHING, "code": "true", "mobile": "true"}
+# Every job, but nothing that changes the routes (TASK-577 B).
+EVERY_JOB = {**EVERYTHING, "routes": "false"}
 
 
 def run_main(
@@ -176,7 +180,7 @@ def test_a_pull_request_with_code_writes_true(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     repo = merge_repo(tmp_path, {"docs/STATUS.md": "done\n", "tools/x.py": "y = 2\n"})
-    assert run_main(monkeypatch, tmp_path, repo, "pull_request") == EVERYTHING
+    assert run_main(monkeypatch, tmp_path, repo, "pull_request") == EVERY_JOB
 
 
 @needs_git
@@ -295,3 +299,55 @@ def test_a_push_of_the_app_runs_everything(
 ) -> None:
     repo = merge_repo(tmp_path, {"apps/mobile/src/x.ts": "export {};\n"})
     assert run_main(monkeypatch, tmp_path, repo, "push") == EVERYTHING
+
+
+# --- routes: what starts the job same-routes (TASK-577 B) ---
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "services/route-engine/route_engine/optimizer.py",
+        "services/route-engine/route_engine/letters.json",
+        "services/route-engine/route_engine/shapes/outlines/heart.json",
+        "services/api/shaperoute_api/route_store.py",
+        "services/api/shaperoute_api/paddle_examples.py",
+        "services/api/tests/test_same_routes.py",
+        "services/api/tests/same_routes_vs_main.py",
+    ],
+)
+def test_what_can_change_the_routes(path: str) -> None:
+    assert touches_routes([path])
+    assert touches_routes(["docs/STATUS.md", path])
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "services/route-engine/tests/test_optimizer.py",
+        "services/route-engine/pyproject.toml",
+        "services/api/shaperoute_api/app.py",
+        "services/api/shaperoute_api/route_store.pyi",
+        "services/api/tests/test_same_routes_vs_main.py",
+        "apps/mobile/assets/engine/engine.zip",
+        "tools/ci_changes.py",
+        "docs/STATUS.md",
+    ],
+)
+def test_what_cannot(path: str) -> None:
+    assert not touches_routes([path])
+
+
+def test_every_entry_of_routes_exists() -> None:
+    root = Path(__file__).resolve().parents[1]
+    for entry in ROUTES:
+        assert (root / entry).exists(), entry
+
+
+@needs_git
+def test_a_pull_request_of_the_engine_writes_routes_true(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    change = {"services/route-engine/route_engine/geo.py": "R = 1\n"}
+    repo = merge_repo(tmp_path, change)
+    assert run_main(monkeypatch, tmp_path, repo, "pull_request") == EVERYTHING

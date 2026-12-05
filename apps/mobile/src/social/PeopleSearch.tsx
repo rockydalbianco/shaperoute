@@ -8,6 +8,7 @@ import type { AccountOutcome } from "../api/accounts";
 import { findPeople, peopleQuery, personPhotoUri, searchable } from "../api/people";
 import { t, tLater } from "../i18n";
 import { Avatar } from "../profile/Avatar";
+import { keyboardTone } from "../theme/keyboardTone";
 import {
   color,
   fontSize,
@@ -139,7 +140,7 @@ export function PeopleSearch({ apiUrl, account, onPick, fetchFn, apiKey }: Props
         style={styles.input}
         placeholder={t("Name")}
         placeholderTextColor={color.textFaint}
-        keyboardAppearance="dark"
+        keyboardAppearance={keyboardTone}
         value={typed}
         onChangeText={onText}
         onSubmitEditing={() => {

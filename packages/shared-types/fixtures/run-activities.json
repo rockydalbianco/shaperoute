@@ -8,7 +8,13 @@
     "sailing",
     "windsurfing",
     "kitesurfing",
-    "surfing"
+    "surfing",
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel"
   ],
   "trackless_activities": ["gym", "stretching", "yoga"],
   "run_activities": [
@@ -32,6 +38,12 @@
     "windsurfing",
     "kitesurfing",
     "surfing",
+    "football",
+    "futsal",
+    "basketball",
+    "golf",
+    "tennis",
+    "padel",
     "gym",
     "stretching",
     "yoga"

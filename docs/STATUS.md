@@ -35,6 +35,8 @@ li tiene il Coordinatore (`AGENTI.md`, «L'albero»), col sì dell'utente.
 l'OTA in sospeso, 343, 408 D2, 410 E, 442, 455 E, 459, 475, 476, 478, 488,
 490–493, 496, 497, 499, 500, 505, 506, 508, 520, 522. Dove non è già
 fatta, resta la prova dell'utente sul telefono, coi passi nel task file.
+**TASK-534 Done** (2026-12-03, A–C in `main`): resta l'OTA, poi la prova
+dell'utente in volo coi passi in `tasks/TASK-534.md`, «Esito».
 **Usciti con l'OTA 29** (2026-12-02, da `225cd916`, sulla 1.2.0; visto su
 EAS): 503 B–D, 520 G, 523 D ed E, 525 B e C, 528 A, 510 C, 479 F3c e F4a,
 504 A. Resta la prova dell'utente sul telefono. Non nel 29: 526 A3 (#1828).
@@ -60,6 +62,8 @@ vetro di barra, header e fogli, anche con «Aumenta contrasto», e alle
 schede di sci e allenamento (`tasks/TASK-469.md`, «Cosa resta»).
 **TASK-521** (chiuso): sul telefono, uno sguardo a «Explore» col catalogo
 nuovo (4782 percorsi, sul server dal passo 32).
+**TASK-544** (chiuso): dopo l'OTA 32, sul telefono, la mappa dei decolli
+trascinata a scatti carica i siti appena si ferma.
 
 ## In lavorazione
 
@@ -71,11 +75,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   dal Coordinatore. B (i riquadri nella Live Activity, anche corsa libera)
   nella bozza #1798, da unire al taglio nativo. File: `useFreeRun.ts`,
   `RunDashboard.tsx`, `modules/live-activity/**` (#1798) · `tasks/TASK-528.md`
-- **TASK-529 — La pagina «Poster and video» come un editor solo** ·
-  ADR-0425; parte 0 chiusa il 2026-12-02 (video quarto formato, solo
-  «Share», «Climb» quando c'è, sfondo e linea fra otto colori). A0 server
-  e A (`tokens.ts`) aspettano il via del Coordinatore; B dopo 525 B
-  (#1783). File: — · `tasks/TASK-529.md`
 - **TASK-526 — Una modalità per ogni sport senza «Disegna»** · ADR-0421;
   A fatta il 2026-12-02: «Uscite» accesa per fondo, scialpinismo e
   alpinismo (#1760, #1767, #1828, #1841); restano OTA e prova sul
@@ -85,17 +84,43 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
-- **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parti 0 e A in
-  `main` (#1819, #1873). Parte B in quattro PR: B1 il server (#1881,
-  `0096` sul server dal passo 36) e B2 contratto e registro, Yoga «Soon»
-  (#1885, OTA 31) in `main`, resta la prova sul telefono; B3 la modalità,
-  in una sessione sua; B4 l'accensione. C e D aspettano. File: lista di
-  B3 nel task file · `tasks/TASK-531.md`
+- **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parti 0, A e B
+  in `main` (B1 #1881, B2 #1885, B in #1914, OTA 33), resta la prova sul
+  telefono. Parte C avviata il 2026-12-04 (parte 0: lista dei file al
+  Coordinatore, testi approvati dall'utente); D aspetta. File: lista di C
+  nel task file · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
   #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto
   e app, «Soon» finché spenti), poi B2 e B3. File: lista nel task file ·
   `tasks/TASK-533.md`
+- **TASK-549 — Lo sci: mappa della stagione, giornate con numeri e foto,
+  scheda della stazione, voto e après-ski** · ADR-0433; richiesta
+  dell'utente del 2026-12-03; A, B, C (server) in `main` (#1909, #1911,
+  #1912), sul server il deploy con la `0099`, l'import e le icone col sì
+  dell'utente; dentro anche la 429 E (parte F). D: lista approvata, testi
+  dall'utente. File: lista nel task file · `tasks/TASK-549.md`
+- **TASK-548 — Lezioni di yoga online tenute da insegnanti** · ADR-0432;
+  parte 0 chiusa il 2026-12-03: dal vivo sul link dell'insegnante, pagate
+  in-app (80 % all'insegnante), niente vendita prima della società; prima
+  le lezioni di prova gratuite (parti A–D), poi il pagamento (E). Parte A
+  (server) nella PR #1910, la unisce il Coordinatore; B, C, D aspettano il
+  suo via. File: — · `tasks/TASK-548.md`
+- **TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf, tennis,
+  padel** · ADR-0436; richiesta dell'utente del 2026-12-04. Parte 0 in
+  corso, una scelta alla volta (1–6 e 1 bis fatte); poi le parti A–H, la
+  lista dei file al Coordinatore prima di ognuna. File: — ·
+  `tasks/TASK-552.md`
+- **TASK-540 — Coerenza dell'interfaccia** (gruppo G della scansione del
+  2026-12-03) · parte 0: scelte 1–5 fatte dall'utente il 2026-12-04; manca
+  il via di fork 3 sulla lista dei file. File: — · `tasks/TASK-540.md`
+- **TASK-542 — Tre scelte piccole: editor del post, Workouts, spazio
+  aereo** (O27 a/b/c) · parte 0 fatta il 2026-12-04: (a) chiusa senza
+  codice, (b) e (c) solo app. File: lista nel task file ·
+  `tasks/TASK-542.md`
+- **TASK-536 — L'avvio dell'app, seguito della TASK-500** (O10) · parte 0
+  (misura e domande), nessun codice; la misura aspetta il turno al
+  simulatore. File: — · `tasks/TASK-536.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`
@@ -132,9 +157,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   sull'iPhone e C (Android) al taglio nativo. File: — · `tasks/TASK-321.md`
 - **TASK-322 — Entrare con Apple e Google** · A (API) in `main`; prossima B
   (app), C (chiavi sul server) col sì. File: — · `tasks/TASK-322.md`
-- **TASK-347 — Il disegno libero ancorato alle strade** · A fatta; prossima
-  B (il telefono). File: — · `tasks/TASK-347.md`
-  **2026-11-22**: B in `main` (#1389); C1 #1398, poi C2 (schermate) e C3.
+- **TASK-347 — Il disegno libero ancorato alle strade** · A, B, C1–C3b in
+  `main`. D (la linea a tocchi e le forme ancorate, solo app) parte 0 il
+  2026-12-04: quattro scelte e la lista dei file; E (foto e strumenti)
+  dopo. File: — · `tasks/TASK-347.md`
 - **TASK-370 — L'app per Apple Watch** · A e B nella 1.1.0 (build 14,
   sullo Store dal 2026-11-11; #1116 in `main`); resta C, sport per sport,
   alla prossima build dell'orologio. File: — · `tasks/TASK-370.md`
@@ -195,6 +221,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   online. D (link verificati in `app.json`): bozza #1461, da unire solo al
   taglio della build nativa; poi la prova dell'utente sul telefono. Sessione
   archiviata: chi riprende legge il Registro. File: — · `tasks/TASK-482.md`
+- **TASK-547 — Strava: la firma con l'indirizzo, il poster, «sgrava» fuori
+  dai nomi dei file** · precisazione di ADR-0156; chiesto dall'utente il
+  2026-12-03. Server #1888 (poi un passo sul server), app #1889 (poi OTA):
+  aspettano il sì dell'utente ai due testi e le foto della riga. File:
+  `strava.py`, `app.py` (`gpx_file_name`), `StravaActivityRow.tsx`, `api/gpx.ts`, i18n · `tasks/TASK-547.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:
@@ -205,7 +236,7 @@ frasi a penna alzata, 282 il percorso dove sta la figura, 305 il
 pianificatore del parapendio, 311 C e D parole scritte meglio, 336 video
 nei post, 339 E «Draw» e il risultato col look nuovo, 341 badge sul
 profilo, 345 calorie e battito nel Feed, 348 B–D il compositore del post,
-384 «MuW Style», 427, 429 E la grafica nuova delle stazioni. Fino
+384 «MuW Style», 427. Fino
 all'inverno: 415 B2, C, D lo scialpinismo (la prova sulla neve è in
 `docs/PROVE-SUL-CAMPO.md`).
 

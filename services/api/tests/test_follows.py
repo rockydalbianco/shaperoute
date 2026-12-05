@@ -387,7 +387,7 @@ def test_the_search_gives_only_name_photo_and_public_id(
     answer = client.get("/users", params={"q": "bea"}, headers=ada.headers)
     assert answer.status_code == 200
     (person,) = answer.json()["people"]
-    assert set(person) == {"public_id", "username", "photo"}
+    assert set(person) == {"public_id", "username", "photo", "photo_url"}
     assert (person["public_id"], person["username"]) == (bea.public_id, "bea.trento")
     small = Image.open(io.BytesIO(base64.b64decode(person["photo"])))
     assert small.size == (SMALL_PHOTO_SIDE,) * 2
@@ -644,7 +644,12 @@ def test_a_list_comes_in_pages_the_latest_first(
     ).json()
     assert second == {
         "people": [
-            {"public_id": others[0].public_id, "username": "runner0", "photo": None}
+            {
+                "public_id": others[0].public_id,
+                "username": "runner0",
+                "photo": None,
+                "photo_url": None,
+            }
         ],
         "next": None,
         "total": 4,

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
@@ -34,7 +34,13 @@ export function NutritionFamily({ size }: Props) {
         accessibilityLabel={t("Nutrition")}
         testID="nutrition-tile"
       >
-        <Text style={styles.tileEmoji}>🥗</Text>
+        <Image
+          source={FOOD_SIGN}
+          style={styles.tileSign}
+          tintColor={color.text}
+          accessibilityIgnoresInvertColors
+          testID="nutrition-tile-sign"
+        />
         {/* One word, long in some languages («Alimentazione»): on one
             line, a little smaller rather than broken in two. */}
         <Text
@@ -50,6 +56,12 @@ export function NutritionFamily({ size }: Props) {
     </View>
   );
 }
+
+/** A line sign as the sports beside it (TASK-540, U7): Lucide «utensils». */
+const FOOD_SIGN = require("../../assets/ui/icons/utensils.png");
+
+/** The side of the sign, as the sports' own (settings/SportMenu.tsx). */
+const TILE_SIGN = 28;
 
 /** How small the tile's name may get before it is cut. */
 export const TILE_NAME_MIN_SCALE = 0.75;
@@ -76,8 +88,9 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surfaceRaised,
   },
-  tileEmoji: {
-    fontSize: fontSize.title + space.sm,
+  tileSign: {
+    width: TILE_SIGN,
+    height: TILE_SIGN,
   },
   // As the names of the sports beside it (settings/SportMenu.tsx).
   tileName: {

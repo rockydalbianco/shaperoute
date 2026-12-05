@@ -1683,6 +1683,58 @@ Coordinatore). **Una sessione di yoga**:
   con un vincolo su `runs`, è misurata in `tasks/TASK-533.md`). Test in
   `test_yoga_api.py`.
 
+Migrazione `0097_takeoff_point.sql` (TASK-544 parte A, ADR-0430; numero del
+Coordinatore). **Il punto di decollo dei voli**:
+
+- **`runs.takeoff_point`** (`geography(Point)`, nullable, senza default:
+  la tabella non si riscrive): dove un volo in parapendio lascia terra, il
+  primo punto del primo tratto in aria, altrimenti il primo punto della
+  traccia. `NULL` per ogni altro sport e per un volo senza traccia.
+- **Chi la scrive**: l'API (`flight_takeoffs.py`) quando una corsa si
+  salva, quando si salvano le parti del volo e quando lo sport cambia dal
+  post; le corse di prima le riempie `python -m
+  shaperoute_api.flight_takeoffs`, una alla volta, da rilanciare senza
+  danni (la seconda volta riempie 0).
+- **Indici**: `runs_takeoff_point`, GIST parziale `WHERE takeoff_point IS
+  NOT NULL` (solo i voli), letto dallo storico di un decollo (parte B);
+  `flying_sites_point_geom`, GIST sull'espressione `(point::geometry)`,
+  letto dal riquadro della mappa (`GET /flying-sites`) senza cambiarne la
+  query né i siti che escono.
+- L'indice parziale nasce vuoto: nella transazione della migrazione
+  PostgreSQL legge `runs` una volta, con le scritture ferme per quel tempo.
+  Test in `test_flight_takeoffs.py`.
+Migrazione `0098_yoga_classes.sql` (TASK-548 parte A, ADR-0432; numero del
+Coordinatore). **Le lezioni di yoga degli insegnanti**, per ora solo di
+prova, gratuite (`API.md` «Yoga classes»):
+
+- `yoga_teachers`: `user_id` (chiave, `users` `ON DELETE CASCADE`),
+  `verified_at` (il giorno in cui chi gestisce MuW ha guardato i documenti
+  dell'insegnante, per e-mail), `about` (due righe, 1–300, `NULL` senza).
+  **La riga c'è = l'account può pubblicare.** La scrive solo il comando a
+  mano `python -m shaperoute_api.yoga_teachers`, col sì dell'utente.
+  Documento d'identità, attestato e assicurazione **non** stanno da nessuna
+  parte: solo la data (scelta 7 dell'utente).
+- `yoga_classes`: `id` (uuid), `teacher_id` (`users` `ON DELETE CASCADE`:
+  la lezione è dell'account, non della riga di `yoga_teachers`, così un
+  insegnante spento tiene lo storico), `title` 1–80, `about` 1–300 o
+  `NULL`, `starts_at` (`timestamptz`), `minutes` 15–180, `level`
+  (`gentle`, `moderate`, `intense`), `language` (`en`, `de`, `it`, `es`,
+  `fr`), `seats` 1–50, `link` (`CHECK (link LIKE 'https://%')`, al più
+  500), `created_at`, `updated_at`, `cancelled_at` (`NULL` finché tiene).
+  Indici: le non annullate per `starts_at` (l'elenco), e `(teacher_id,
+  starts_at)` (le sue).
+- `yoga_class_bookings`: `class_id` (`ON DELETE CASCADE`), `user_id`
+  (`ON DELETE CASCADE`), `created_at`; chiave (`class_id`, `user_id`):
+  un posto per account. Indice su `user_id` («Today»).
+- Nessuna colonna di prezzo, credito o pagamento: arrivano con la parte E,
+  in una migrazione sua.
+- Il posto: la prenotazione blocca la riga della lezione (`FOR UPDATE`)
+  prima di contare le prenotazioni, così due richieste insieme per
+  l'ultimo posto ne prendono uno (`409` all'altra).
+- Tre tabelle nuove e vuote: nessuna riga esistente toccata, nessun
+  blocco su tabelle in uso. Test in `test_yoga_classes.py` e
+  `test_yoga_teachers.py`.
+
 ## Come si memorizza una traccia
 
 In PostGIS, non come GPX su un disco: le domande «vicino a me» si fanno

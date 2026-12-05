@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react";
-import { AccessibilityInfo } from "react-native";
+import {
+  darkerSystemColors,
+  highTextContrast,
+  reduceTransparency,
+  useSystemSetting,
+} from "./systemPrefs";
 
 /**
  * How the glass is drawn (TASK-469, ADR-0383):
@@ -22,40 +26,15 @@ export function glassModeOf(
 }
 
 /**
- * The glass mode the phone asks for, read once when mounted and followed
- * after, like `useReduceMotion`. Until the phone has answered, the glass
- * is see-through, as the settings are for most. Each question answers
- * `false` on the platform that does not have it.
+ * The glass mode the phone asks for, followed after, like
+ * `useReduceMotion`. Until the phone has answered, the glass is
+ * see-through, as the settings are for most. Each question answers
+ * `false` on the platform that does not have it. The three settings are
+ * asked once for the whole app (`systemPrefs.ts`, TASK-535 part F).
  */
 export function useGlassMode(): GlassMode {
-  const [clear, setClear] = useState(false);
-  const [darker, setDarker] = useState(false);
-  const [highText, setHighText] = useState(false);
-  useEffect(() => {
-    let mounted = true;
-    const ask = (question: () => Promise<boolean>, set: (on: boolean) => void) =>
-      question().then(
-        (on) => {
-          if (mounted) {
-            set(on);
-          }
-        },
-        () => {},
-      );
-    ask(() => AccessibilityInfo.isReduceTransparencyEnabled(), setClear);
-    ask(() => AccessibilityInfo.isDarkerSystemColorsEnabled(), setDarker);
-    ask(() => AccessibilityInfo.isHighTextContrastEnabled(), setHighText);
-    const listening = [
-      AccessibilityInfo.addEventListener("reduceTransparencyChanged", setClear),
-      AccessibilityInfo.addEventListener("darkerSystemColorsChanged", setDarker),
-      AccessibilityInfo.addEventListener("highTextContrastChanged", setHighText),
-    ];
-    return () => {
-      mounted = false;
-      for (const each of listening) {
-        each.remove();
-      }
-    };
-  }, []);
+  const clear = useSystemSetting(reduceTransparency);
+  const darker = useSystemSetting(darkerSystemColors);
+  const highText = useSystemSetting(highTextContrast);
   return glassModeOf(clear, darker || highText);
 }

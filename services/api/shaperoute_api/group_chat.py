@@ -58,7 +58,6 @@ from shaperoute_api.accounts import (
     accounts_of,
     current_user,
 )
-from shaperoute_api.avatars import avatar_url
 from shaperoute_api.comment_filter import check_comment
 from shaperoute_api.comments import CommentRejected
 from shaperoute_api.db import Database
@@ -255,6 +254,10 @@ class GroupChatGroupBody(BaseModel):
     """Where the small square photo is read (GET /groups/{id}/photo?v=), a
     new address for a new photo; null without one. Absent from an API of
     before (TASK-543, ADR-0429)."""
+    sports: list[str] = Field(default_factory=list)
+    """The group's sports, as runs.activity, in the group's order: the sign
+    of a group without a photo is its first sport's (TASK-540, O26). Absent
+    from an API of before, where the app shows the run's."""
 
 
 class GroupChatAllowedBody(BaseModel):
@@ -333,11 +336,8 @@ def _attachment(row: DictRow) -> AttachmentBody | None:
 
 
 def _sender(row: DictRow) -> GroupChatPersonBody:
-    photo_at = row["photo_at"]
-    return GroupChatPersonBody(
-        **_person(row).model_dump(),
-        photo_url=None if photo_at is None else avatar_url(row["public_id"], photo_at),
-    )
+    # `photo_url` from the `photo_at` of message_columns (follows._person).
+    return GroupChatPersonBody(**_person(row).model_dump())
 
 
 def _message(row: DictRow, user_id: int) -> GroupMessageBody:
@@ -357,6 +357,7 @@ def _group(row: DictRow) -> GroupChatGroupBody:
         name=row["name"],
         photo=_photo(row["photo"], small=True),
         photo_url=group_photo_url(row["group_id"], row["group_photo_at"]),
+        sports=list(row["sports"]),
     )
 
 
@@ -401,7 +402,7 @@ class GroupChat:
         photo's version; with `photo`, the photo too: 404 when it does not
         see the group, 403 when it sees it from outside."""
         row = conn.execute(
-            "SELECT g.id AS group_id, g.name,"
+            "SELECT g.id AS group_id, g.name, g.sports,"
             f" {group_photo_columns(not photo)}, gm.role,"
             " gm.joined_at, gm.chat_read_at"
             " FROM groups g LEFT JOIN group_photos ph ON ph.group_id = g.id"
@@ -655,7 +656,7 @@ class GroupChat:
             values += _after_cursor(cursor)
         with self.database.connect() as conn:
             rows = conn.execute(
-                "SELECT g.id AS group_id, g.name,"
+                "SELECT g.id AS group_id, g.name, g.sports,"
                 f" {group_photo_columns(self.photo_urls)}, {LAST_COLUMNS}"
                 " FROM group_members gm JOIN groups g ON g.id = gm.group_id"
                 " LEFT JOIN group_photos ph ON ph.group_id = g.id"

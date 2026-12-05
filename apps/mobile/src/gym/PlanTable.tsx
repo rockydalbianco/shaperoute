@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { t } from "../i18n";
 import { useLanguage } from "../i18n/useLanguage";
 import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { BackButton } from "../ui/BackButton";
 import { gymStyles } from "./gymStyles";
 import { planTable, type TableCell } from "./tableOfPlan";
 
@@ -50,15 +51,7 @@ export function PlanTable({
   return (
     <View style={styles.page} testID="plan-table">
       <View style={styles.top}>
-        <Pressable
-          style={gymStyles.chip}
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={t("Back")}
-          testID="plan-table-back"
-        >
-          <Text style={gymStyles.chipText}>‹</Text>
-        </Pressable>
+        <BackButton onPress={onBack} testID="plan-table-back" />
         <View style={styles.titles}>
           <Text style={gymStyles.title} accessibilityRole="header">
             {t("Table")}

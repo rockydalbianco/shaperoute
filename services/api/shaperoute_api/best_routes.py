@@ -16,13 +16,15 @@ chose for the user ("consiglia tu i migliori disegni", 2026-10-07):
 A run, or a favorite, is of a catalogue route when its line is that route's
 line: the app sends the route's points as it shows them, and the favorites
 name the line with `line_key`, the same key as the app's favoriteKey.
-Nothing is written and nothing new is kept: no migration.
+Nothing is written: no migration. Only the catalogue routes' keys are
+kept, in memory (RouteKeys, TASK-554).
 """
 
 from __future__ import annotations
 
 import json
 import math
+import threading
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Annotated
@@ -76,6 +78,28 @@ def line_key(points: Iterable[LatLon]) -> str:
                 a = ((a ^ byte) * 0x01000193) & _WORD
                 b = ((b ^ byte) * 0x85EBCA6B + 0x9E3779B9) & _WORD
     return f"{a:08x}{b:08x}"
+
+
+class RouteKeys:
+    """The `line_key` of each route of a catalogue, worked out the first
+    time it is asked for and kept (TASK-554): a city's routes cost a quarter
+    of a second of keys on every «Recommended» row otherwise. The catalogue
+    does not change without a restart, so a key once found stays right."""
+
+    def __init__(self) -> None:
+        self._keys: dict[str, str] = {}
+        self._lock = threading.Lock()
+
+    def __call__(self, route: CatalogRoute) -> str:
+        key = self._keys.get(route.id)
+        if key is None:
+            key = line_key(route.points)
+            with self._lock:
+                self._keys[route.id] = key
+        return key
+
+    def __len__(self) -> int:
+        return len(self._keys)
 
 
 def shown_percent(similarity: float) -> int:
@@ -140,13 +164,16 @@ def uses_of(
     routes: Sequence[CatalogRoute],
     point: LatLon,
     radius_m: float,
+    keys: RouteKeys | None = None,
 ) -> dict[str, Uses]:
     """What the members did with `routes`, by route id: one read of the
     runs that start near `point` with as many points as one of them, and
-    one of the favorites with their keys."""
+    one of the favorites with their keys. `keys` keeps the routes' keys
+    from one call to the next; without, they are worked out again."""
     if not routes:
         return {}
-    by_key = {line_key(route.points): route.id for route in routes}
+    key_of = keys if keys is not None else RouteKeys()
+    by_key = {key_of(route): route.id for route in routes}
     sizes = sorted({len(route.points) for route in routes})
     reactions: dict[str, int] = {}
     runs: dict[str, int] = {}
@@ -187,6 +214,7 @@ def uses_of(
 
 def best_routes(catalog: RecommendedCatalog) -> APIRouter:
     router = APIRouter(tags=["recommended"], responses=ACCOUNT_ERRORS)
+    keys = RouteKeys()
 
     # The point is in the query: not in the access log (ADR-0096).
     @router.get("/recommended")
@@ -200,7 +228,7 @@ def best_routes(catalog: RecommendedCatalog) -> APIRouter:
     ) -> RecommendedRoutesBody:
         point = (lat, lon)
         found = near(catalog, point, radius_m)
-        uses = uses_of(accounts.database, [r for r, _ in found], point, radius_m)
+        uses = uses_of(accounts.database, [r for r, _ in found], point, radius_m, keys)
         return RecommendedRoutesBody(
             routes=[listed(r, away) for r, away in ranked(found, uses)[:limit]]
         )

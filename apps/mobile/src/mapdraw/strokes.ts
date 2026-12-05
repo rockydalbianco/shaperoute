@@ -131,8 +131,12 @@ export function pieces(
  * The strokes to anchor for a line drawn with a finger, in order: resampled,
  * smoothed, straightened at 1% of its size (2–30 m), cut where too long. None for a
  * tap (one point, or all in one place).
+ *
+ * With `corners`, a line tapped point by point (TASK-347 part D): sent as
+ * it was tapped, every point a corner the roads go through, only cut where
+ * too long. Smoothing would round the corners the taps meant.
  */
-export function strokesOf(line: readonly LatLon[]): LatLon[][] {
+export function strokesOf(line: readonly LatLon[], corners = false): LatLon[][] {
   if (line.length < 2) {
     return [];
   }
@@ -140,6 +144,9 @@ export function strokesOf(line: readonly LatLon[]): LatLon[][] {
   const plane = distinct(line.map((point) => toPlane(origin, point)));
   if (plane.length < 2) {
     return [];
+  }
+  if (corners) {
+    return pieces(plane).map((piece) => piece.map((xy) => fromPlane(origin, xy)));
   }
   const smooth = smoothed(resampled(plane));
   const tolerance = Math.min(

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { StyleSheet } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
+import { forgetNotes, saveNotes } from "../ski/dayNotesStore";
 import { DrawingsContext, useDrawingsDoor } from "../social/drawingsDoor";
 import { color } from "../theme/tokens";
 import { saveUnitsChoice } from "../units/units";
@@ -64,6 +65,37 @@ test("a day with its parts: metres down, descents, top speed, time; its photos",
   ).toMatchObject({ backgroundColor: color.sport.snow });
   await fireEvent.press(row);
   expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(onOpen).toHaveBeenCalledWith(paganella);
+});
+
+test("its photos are thumbnails; one that cannot be read asks for the photo itself", async () => {
+  // TASK-557 part D: a 44 pt square needs no photo at 1080 px.
+  function WithThumbs({ children }: { children: ReactNode }) {
+    const door = useDrawingsDoor();
+    return (
+      <DrawingsContext.Provider
+        value={{
+          ...door,
+          photoSource: (photo: DrawingPhoto) => ({ uri: photo.url }),
+          thumbSource: (photo: DrawingPhoto) => ({ uri: `${photo.url}?size=thumb` }),
+        }}
+      >
+        {children}
+      </DrawingsContext.Provider>
+    );
+  }
+  await render(
+    <WithThumbs>
+      <SkiDayRow day={paganella} />
+    </WithThumbs>,
+  );
+  const [first] = paganella.post?.photos ?? [];
+  const id = `ski-day-${paganella.key}-photo-${first.n}`;
+  expect(screen.getByTestId(id).props.source).toEqual({
+    uri: `${first.url}?size=thumb`,
+  });
+  await fireEvent(screen.getByTestId(id), "error");
+  expect(screen.getByTestId(id).props.source).toEqual({ uri: first.url });
 });
 
 test("a day without a post: «Not published», no photos, it does not open", async () => {
@@ -83,4 +115,25 @@ test("a day before its parts: the distance and the time; only for me is not publ
   expect(screen.getByTestId("ski-day-q1w2e3r4t5y6-notes")).toHaveTextContent(
     "Powder · Not published",
   );
+});
+
+// TASK-549 part E: the stars and «Après-ski», kept on this phone.
+
+test("a day rated: its stars, «Après-ski» in its notes, both read aloud", async () => {
+  forgetNotes();
+  saveNotes(kronplatz.key, { rating: 4, apres: true });
+  await render(<SkiDayRow day={kronplatz} />);
+  expect(screen.getByTestId("ski-day-b8v2n6c4z1x5-stars")).toHaveTextContent("★★★★☆");
+  expect(screen.getByTestId("ski-day-b8v2n6c4z1x5-notes")).toHaveTextContent(
+    "Après-ski · Not published",
+  );
+  const label = screen.getByTestId("ski-day-b8v2n6c4z1x5").props.accessibilityLabel;
+  expect(label).toContain("4 stars of 5");
+  expect(label).toContain("Après-ski");
+});
+
+test("a day not rated: no stars", async () => {
+  forgetNotes();
+  await render(<SkiDayRow day={kronplatz} />);
+  expect(screen.queryByTestId("ski-day-b8v2n6c4z1x5-stars")).toBeNull();
 });

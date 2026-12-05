@@ -12,6 +12,7 @@ import {
 } from "react-native-safe-area-context";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
+import { useDrawingsDoor } from "../social/drawingsDoor";
 import { fetchGymCalendar, phoneTimeZone } from "../api/gymCalendar";
 import { exerciseName } from "../gym/catalog";
 import { historyKey } from "../gym/exerciseHistory";
@@ -106,8 +107,11 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
   const [calendar, setCalendar] = useState<GymCalendar | null>(null);
+  const drawings = useDrawingsDoor();
   const [plansOpen, setPlansOpen] = useState(false);
   const [newPlan, setNewPlan] = useState(false);
+  // The plan touched: «My plans» opens on its page (TASK-542).
+  const [onePlan, setOnePlan] = useState<string | undefined>(undefined);
   const [monthOpen, setMonthOpen] = useState(false);
   const [finding, setFinding] = useState(false);
   const [opened, setOpened] = useState<Entry | null>(null);
@@ -128,6 +132,12 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
       live = false;
     };
   }, [apiUrl, token, total, fetchFn]);
+
+  function openPost(workout: GymCalendarWorkout) {
+    if (workout.drawing_id !== null) {
+      drawings.open({ id: workout.drawing_id });
+    }
+  }
 
   const signedIn = token !== null && owner !== null;
   const shown = token === null ? null : calendar;
@@ -170,7 +180,10 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
                   {at > 0 && <Hairline style={styles.inset} />}
                   <Tap
                     style={styles.row}
-                    onPress={() => setPlansOpen(true)}
+                    onPress={() => {
+                      setOnePlan(plan.key);
+                      setPlansOpen(true);
+                    }}
                     accessibilityRole="button"
                     testID={`training-plan-${plan.key}`}
                   >
@@ -228,9 +241,26 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
               {done.map((workout) => (
                 <View key={workout.id}>
                   <Hairline style={styles.inset} />
-                  <View style={styles.row} testID={`training-done-${workout.id}`}>
-                    <Text style={styles.name}>{workoutLine(workout)}</Text>
-                  </View>
+                  {/* With a post, it opens (as the gym calendar does); without
+                      one, words only (TASK-542). */}
+                  {workout.drawing_id !== null ? (
+                    <Tap
+                      style={styles.row}
+                      onPress={() => openPost(workout)}
+                      accessibilityRole="button"
+                      testID={`training-done-${workout.id}`}
+                    >
+                      <Text style={styles.name}>{workoutLine(workout)}</Text>
+                    </Tap>
+                  ) : (
+                    <View
+                      style={styles.row}
+                      accessibilityRole="text"
+                      testID={`training-done-${workout.id}`}
+                    >
+                      <Text style={styles.name}>{workoutLine(workout)}</Text>
+                    </View>
+                  )}
                 </View>
               ))}
             </View>
@@ -298,9 +328,11 @@ export function TrainingWorkoutsPage({ onLogIn, fetchFn }: Props) {
       <GymPlansSheet
         visible={plansOpen}
         startNew={newPlan}
+        startPlan={onePlan}
         onClose={() => {
           setPlansOpen(false);
           setNewPlan(false);
+          setOnePlan(undefined);
         }}
         fetchFn={fetchFn}
       />

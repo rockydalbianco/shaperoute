@@ -107,10 +107,11 @@ def ski_resort_lines_routes(cache_dir: FilePath | None) -> APIRouter:
     ) -> SkiResortLinesBody:
         with accounts.database.connect() as conn:
             resort = resort_of(conn, resort_id)
-        if resort is None:
-            raise HTTPException(404, NO_RESORT)
+            if resort is None:
+                raise HTTPException(404, NO_RESORT)
+            days = my_days_at(conn, user.id, resort.id, None, None, parts=False)
         lines = resort_lines(cache_dir, resort)
-        done = used_names(my_days_at(accounts, user.id, resort.id, None, None))
+        done = used_names(days)
         return lines_body(resort.id, lines, done)
 
     return router

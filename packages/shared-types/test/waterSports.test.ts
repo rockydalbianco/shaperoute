@@ -45,8 +45,9 @@ test("the four water sports are recorded without a shape, never planned", () => 
   }
 });
 
-test("they come after a day of mountaineering, before the gym, in their order", () => {
-  assert.deepEqual(RECORDED_SPORTS.slice(-4), [
+test("they come after a day of mountaineering, before the field sports, in their order", () => {
+  // The six field sports (TASK-552) come after them, then the gym.
+  assert.deepEqual(RECORDED_SPORTS.slice(5, 9), [
     SAILING,
     WINDSURFING,
     KITESURFING,
@@ -55,7 +56,7 @@ test("they come after a day of mountaineering, before the gym, in their order", 
   const first = RUN_ACTIVITIES.indexOf("sailing");
   assert.equal(first, RUN_ACTIVITIES.indexOf("alpinism") + 1);
   assert.deepEqual(RUN_ACTIVITIES.slice(first, first + 4), [...WATER]);
-  assert.equal(RUN_ACTIVITIES.indexOf("gym"), first + 4);
+  assert.equal(RUN_ACTIVITIES.indexOf("football"), first + 4);
   assert.deepEqual(runActivities.run_activities, [...RUN_ACTIVITIES]);
   assert.deepEqual(runActivities.record_activities, [...RECORD_ACTIVITIES]);
 });

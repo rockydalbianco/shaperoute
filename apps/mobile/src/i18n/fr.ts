@@ -805,6 +805,7 @@ export const FR: Table = {
   // src/route/RouteTiles.tsx, ImagePreview.tsx (TASK-210, «Draw»: what a screen reader hears)
   "Route {label}, {distance}, {likeness} like the shape":
     "Parcours {label}, {distance}, ressemble à la forme à {likeness}",
+  "Similarity {percent}%": "Similarité {percent}%",
   "The outline traced from the picture": "Le contour tracé d'après la photo",
 
   // src/route/RoutePanel.tsx (TASK-435: the first route is shown, the others are coming)
@@ -1279,6 +1280,9 @@ export const FR: Table = {
   "{count} rest": "{count} récup",
   "{count} rests": "{count} récups",
   "avg {time} · {total} resting": "moy. {time} · {total} de récup",
+  // TASK-511: the summary at the end of a workout
+  "No sets logged": "Aucune série notée",
+  "{load} lifted": "{load} soulevés",
   // src/gym/ (TASK-385 part B), approved on 2026-11-04
   "Start workout": "Commencer la séance",
   "No route in the gym: MuW times your workout.":
@@ -2234,7 +2238,7 @@ export const FR: Table = {
   "This is not medical advice. If your back hurts, see a doctor.":
     "Ceci n'est pas un avis médical. Si vous avez mal au dos, consultez un médecin.",
   "{count} sessions · {minutes} min": "{count} séances · {minutes} min",
-  "1 session · {minutes} min": "1 séance · {minutes} min",
+  "{count} session · {minutes} min": "{count} séance · {minutes} min",
   "After your activity today": "Après votre activité du jour",
   // end of TASK-520 part D
   // src/stretch, the exercise's page (TASK-520 part E)
@@ -2253,6 +2257,21 @@ export const FR: Table = {
   "Try it · {minutes} min": "Essayez · {minutes} min",
   "Play@@timer": "Reprendre",
   // end of TASK-520 part E
+  // src/stretch, «My routines» and the editor (TASK-466 part EB1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "My routines": "Mes routines",
+  "New routine": "Nouvelle routine",
+  "Edit routine": "Modifier la routine",
+  "My routine": "Ma routine",
+  "Add exercises": "Ajouter des exercices",
+  "each side": "par côté",
+  "Save routine": "Enregistrer la routine",
+  "Delete routine": "Supprimer la routine",
+  "Up to 20 exercises.": "Jusqu'à 20 exercices.",
+  "You already have 20 routines: delete one to add this.":
+    "Vous avez déjà 20 routines : supprimez-en une pour ajouter celle-ci.",
+  "Some exercises are from a newer MuW: update the app.":
+    "Certains exercices viennent d'une version plus récente de MuW : mettez l'app à jour.",
+  // end of TASK-466 part E
   Morning: "Matin",
   "After run": "Après la course",
   "After gym": "Après la salle",
@@ -3833,6 +3852,8 @@ export const FR: Table = {
   // src/air/ (TASK-479 part E2: airspaces in flight; notices 5 and 7 approved by the user on 2026-11-21, the other texts on 2026-11-23)
   "Nearest airspace": "Espace aérien le plus proche",
   inside: "dedans",
+  "below · {height}": "en dessous · {height}",
+  "above · {height}": "au-dessus · {height}",
   "{name} ({class}) · {dist} · floor {floor}":
     "{name} ({class}) · {dist} · plancher {floor}",
   "FL limits from GPS altitude (≈).": "Limites en FL d'après l'altitude GPS (≈).",
@@ -4425,6 +4446,11 @@ export const FR: Table = {
   "Outings mode": "Mode sorties",
   "Turns MuW into your outings app": "Fait de MuW ton appli de sorties",
   "Top@@outing": "Alt. max",
+  // TASK-526 part C: «Today» of the paragliding mode; approved by the user on 2026-12-04.
+  "Last flight": "Dernier vol",
+  // TASK-526 part C: the paragliding mode in the sport panel; approved by the user on 2026-12-05.
+  "Paragliding mode": "Mode parapente",
+  "Turns MuW into your paragliding app": "Fait de MuW ton appli de parapente",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Ouvre la page du groupe",
@@ -4450,6 +4476,22 @@ export const FR: Table = {
     "Les vagues sont comptées à partir de ta trace GPS : c'est une estimation. Garde ton téléphone sur toi, dans une pochette étanche.",
   "MuW records your session and shows the forecast wind: it does not tell you whether to go out. Go with your own gear, skills and judgement, and check the conditions before you set off.":
     "MuW enregistre ta sortie et affiche le vent prévu : il ne te dit pas s'il faut sortir. Pars avec ton matériel, ton expérience et ton jugement, et vérifie les conditions avant de partir.",
+
+  // src/water/WaterToday.tsx (TASK-533 part C, approved by the user on 2026-12-04)
+  "Most waves": "Le plus de vagues",
+  // src/water/WaterToday.tsx, WaterCharts.tsx, WaterLastOuting.tsx, WaterTodayEditor.tsx (TASK-533 part C3, proposed to the user on 2026-12-05)
+  Customize: "Personnaliser",
+  "Hours in the water": "Heures dans l'eau",
+  "Waves caught": "Vagues prises",
+  "Hours in the water by month": "Heures dans l'eau par mois",
+  "Waves per outing": "Vagues par sortie",
+  "Top speed per outing": "Vitesse max par sortie",
+  "Last {count}": "{count} dernières",
+  "Choose another number": "Choisir un autre chiffre",
+  "Long press to choose another number": "Appui long pour choisir un autre chiffre",
+  "Long press a tile of «Last outing» to choose its number.":
+    "Appuie longuement sur une case de «Dernière sortie» pour choisir son chiffre.",
+  "Restore defaults": "Rétablir",
 
   // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
   "Your outing": "Ta sortie",
@@ -4512,4 +4554,191 @@ export const FR: Table = {
     "Pas de photos : une journée ne les garde qu'avec une publication que d'autres peuvent voir.",
   "Photo {n} of {count}": "Photo {n} sur {count}",
   "Your days could not load.": "Tes journées n'ont pas pu se charger.",
+
+  // src/ski/ and src/skimode/ (TASK-549 part E: the rating and the
+  // après-ski of a day, on the phone only; texts approved 2026-12-04;
+  // the drinks taken away by the user on 2026-12-04, for privacy)
+  "Rate the day": "Note la journée",
+  "{count} star of 5": "{count} étoile sur 5",
+  "{count} stars of 5": "{count} étoiles sur 5",
+  "No rating": "Sans note",
+  "Après-ski": "Après-ski",
+  "Après-ski: yes": "Après-ski : oui",
+  "Après-ski: no": "Après-ski : non",
+  "Rating and après-ski": "Note et après-ski",
+  "Only on this phone: nobody else sees it.":
+    "Seulement sur ce téléphone : personne d'autre ne le voit.",
+  "Average rating": "Note moyenne",
+  "Best day": "Meilleure journée",
+  // src/yoga/classes/ (TASK-548 part B)
+  Classes: "En direct",
+  "Live classes": "Cours en direct",
+  "Live classes are for adults (18+).":
+    "Les cours en direct sont réservés aux adultes (18+).",
+  "No classes yet": "Pas encore de cours",
+  "Free class": "Cours gratuit",
+  Booked: "Réservé",
+  "Class full": "Cours complet",
+  "{left} of {seats} seats left": "Places libres : {left} sur {seats}",
+  "With {name}": "Avec {name}",
+  "This class was cancelled": "Ce cours a été annulé",
+  Book: "Réserver",
+  "The link opens 15 minutes before the start":
+    "Le lien s'ouvre 15 minutes avant le début",
+  "Cancel booking": "Annuler la réservation",
+  "The teacher runs this class on their own video call. MuW does not record it.":
+    "Le cours a lieu sur l'appel vidéo de la personne qui l'anime. MuW ne l'enregistre pas.",
+  "Your class": "Ton cours",
+  // src/yoga/courses.ts, courseText.ts, CoursesPage.tsx, CoursePage.tsx (TASK-531 part C:
+  // the user's «Sì, approvo» of 2026-12-04 to out/yoga-corsi/TESTI-C.md)
+  "Yoga for beginners": "Yoga pour débutants",
+  "Sun salutation": "Salutation au soleil",
+  "Front splits": "Grand écart facial",
+  "Open hips": "Hanches ouvertes",
+  "Healthy back": "Dos en forme",
+  "Desk posture": "Posture au bureau",
+  "Mobility for runners": "Mobilité pour coureurs",
+  "Better sleep": "Mieux dormir",
+  "The basic poses, one small step a day. No experience needed.":
+    "Les postures de base, un petit pas par jour. Aucune expérience requise.",
+  "The classic sequence, learned one piece at a time.":
+    "La séquence classique, apprise morceau par morceau.",
+  "Five minutes a day for the back of the legs and the hips.":
+    "Cinq minutes par jour pour l'arrière des jambes et les hanches.",
+  "The back of the legs first, then the front of the hips. Go only as far as feels good.":
+    "D'abord l'arrière des jambes, puis l'avant des hanches. Va seulement jusqu'où tu te sens bien.",
+  "Three weeks of hip openers, from seated poses to Pigeon.":
+    "Trois semaines pour ouvrir les hanches, des postures assises au Pigeon.",
+  "Gentle moves and a little strength for the whole back.":
+    "Des mouvements doux et un peu de force pour tout le dos.",
+  "Five minutes for neck, shoulders and chest after hours at a desk.":
+    "Cinq minutes pour la nuque, les épaules et la poitrine après des heures au bureau.",
+  "Hips, legs and calves, on days with a run and days without.":
+    "Hanches, jambes et mollets, les jours de course comme les autres.",
+  "Slow poses, mostly lying down, for the evening before bed.":
+    "Des postures lentes, surtout allongées, pour le soir avant de dormir.",
+  "Breath and ground": "Souffle et ancrage",
+  "Standing strong": "Debout et stable",
+  "Opening up": "S'ouvrir",
+  "All together": "Tout ensemble",
+  "Back of the legs": "Arrière des jambes",
+  "Hips and spine": "Hanches et colonne",
+  "Folding deeper": "Plier plus loin",
+  Hamstrings: "Ischio-jambiers",
+  "Front of the hips": "Avant des hanches",
+  "Toward the floor": "Vers le sol",
+  "Gentle opening": "Ouverture douce",
+  "Going deeper": "Aller plus loin",
+  "Longer holds": "Tenir plus longtemps",
+  "Moving the spine": "Bouger la colonne",
+  "A stronger back": "Un dos plus fort",
+  "Twist and release": "Torsion et relâchement",
+  "Neck and shoulders": "Nuque et épaules",
+  "Chest and upper back": "Poitrine et haut du dos",
+  "Hips and calves": "Hanches et mollets",
+  "Legs and back": "Jambes et dos",
+  "Slowing down": "Ralentir",
+  "Long breaths": "Longues respirations",
+  Course: "Cours",
+  "Day {day} of {days}": "Jour {day} sur {days}",
+  "All courses": "Tous les cours",
+  "{days} days": "{days} jours",
+  "{minutes} min a day": "{minutes} min par jour",
+  "{done} of {days} days": "{done} jours sur {days}",
+  "A missed day resets nothing": "Un jour manqué ne remet rien à zéro",
+  "Opens after the day before": "S'ouvre après la veille",
+  "Start day {day}": "Commencer le jour {day}",
+  "Day {day}": "Jour {day}",
+  "Course done": "Cours terminé",
+  "Start again": "Recommencer",
+  "Your course": "Ton cours",
+  // end of TASK-531 part C
+  // TASK-531 part D: the stages of «Sun salutation».
+  "Piece by piece": "Morceau par morceau",
+  "Slow salutation": "Salutation lente",
+  "The whole salutation": "La salutation complète",
+  // end of TASK-531 part D
+  // src/ski/ (TASK-549 part F1: «Near …» in the resorts' search; texts
+  // approved 2026-12-04)
+  "Near {place}": "Près de {place}",
+  "No ski resort near {place}.": "Aucune station de ski près de {place}.",
+  // src/ski/ (TASK-549 part F2: one's own days at a resort, its next
+  // 7 days).
+  "Your days here": "Tes journées ici",
+  "No days here yet: choose this resort at the end of a day.":
+    "Pas encore de journée ici : choisis cette station à la fin d'une journée.",
+  "Pistes skied": "Pistes skiées",
+  "Lifts taken": "Remontées prises",
+  "{done} of {total}": "{done} sur {total}",
+  "Still to ski": "Encore à skier",
+  "Next 7 days": "7 prochains jours",
+
+  // src/sports/football.ts … padel.ts, src/settings/sport.ts, sportFamilies.ts (TASK-552 part B1, approved by the user on 2026-12-04: «Sì, approvo»)
+  "On the field": "Sur le terrain",
+  "Five-a-side": "Foot à 5",
+  Basketball: "Basket",
+  Tennis: "Tennis",
+  Padel: "Padel",
+  "Record your match": "Enregistrer le match",
+  "Record your round": "Enregistrer le parcours",
+  // end of TASK-552 part B1
+  // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
+  // season's leaderboard; texts approved 2026-12-04).
+  "Pistes and lifts": "Pistes et remontées",
+  "Skied@@pistes": "Déjà skiées",
+  "Not yet": "Pas encore",
+  "Map of the resort's pistes and lifts": "Carte des pistes et remontées de la station",
+  "Season leaderboard": "Classement de la saison",
+  "You and whom you follow, on published days.":
+    "Toi et les personnes que tu suis, sur les journées publiées.",
+  // TASK-549 part G: the shared rating and après-ski, the evenings.
+  "Share rating and après-ski": "Partager la note et l'après-ski",
+  "Shared: it counts on the evenings leaderboard once the day is published.":
+    "Partagé : compte dans le classement des soirées une fois la journée publiée.",
+  "Could not share. Try again.": "Le partage n'a pas marché. Réessaie.",
+  "Evenings leaderboard": "Classement des soirées",
+  "{count} evening": "{count} soirée",
+  "{count} evenings": "{count} soirées",
+  "No shared evenings yet.": "Pas encore de soirée partagée.",
+  "The leaderboard could not load.": "Le classement n'a pas pu se charger.",
+
+  // src/match/ (TASK-552 part B3: the match recorded; approved by the user on 2026-12-04: «Sì, approvo»)
+  "11-a-side": "À 11",
+  "7-a-side": "À 7",
+  "Position@@match": "Poste",
+  Goalkeeper: "Gardien",
+  Defender: "Défenseur",
+  Midfielder: "Milieu",
+  Forward: "Attaquant",
+  Winger: "Ailier",
+  Pivot: "Pivot",
+  Universal: "Universel",
+  "Your team": "Ton équipe",
+  Opponent: "Adversaire",
+  Goal: "But",
+  Assist: "Passe décisive",
+  "Yellow card": "Jaune",
+  "Red card": "Rouge",
+  "1st half": "1re mi-temps",
+  "Half-time": "Mi-temps",
+  "2nd half": "2e mi-temps",
+  "Final score": "Score final",
+  Us: "Nous",
+  Them: "Eux",
+  Won: "Gagné",
+  Lost: "Perdu",
+  Tied: "Nul",
+  "Where you played": "Où tu as joué",
+  // end of TASK-552 part B3
+
+  // TASK-347 part E1: the magnet of «Draw on the map»
+  Magnet: "Aimant",
+  "Faithful@@magnet": "Fidèle",
+  "Normal@@magnet": "Normal",
+  "Roads@@magnet": "Routes",
+  // end of TASK-347 part E1
+  // TASK-347 part E2: a corner of a tapped line moved with «Move»
+  "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":
+    "Fais glisser la figure ou la carte. Garde le doigt immobile sur une ligne ou un coin, puis fais glisser. Deux doigts changent la taille et la font tourner.",
+  // end of TASK-347 part E2
 };

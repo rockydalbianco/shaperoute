@@ -88,9 +88,17 @@ describe("nearAirspaces", () => {
 
   it("is under the floor by so much, or over the ceiling", () => {
     const under = nearAirspaces([SQUARE], CENTRE, 800, null)[0];
-    expect(under).toMatchObject({ within: true, verticalM: 200, inside: false });
+    expect(under).toMatchObject({
+      within: true,
+      verticalM: 200,
+      side: "below",
+      inside: false,
+    });
     const over = nearAirspaces([SQUARE], CENTRE, 3200, null)[0];
     expect(over.verticalM).toBeCloseTo(3200 - 9500 * METRES_PER_FOOT, 3);
+    expect(over.side).toBe("above");
+    expect(nearAirspaces([SQUARE], CENTRE, 1500, null)[0].side).toBeNull();
+    expect(nearAirspaces([SQUARE], CENTRE, null, null)[0].side).toBeNull();
   });
 
   it("does not know the height of a limit above the ground without the ground", () => {

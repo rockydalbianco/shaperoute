@@ -59,7 +59,7 @@ class MediaFolder:
     def path(self, name: str) -> Path:
         return self.root / name
 
-    def write(self, name: str, data: bytes) -> None:
+    def write(self, name: str, data: bytes | bytearray) -> None:
         """The file whole, or not at all: written aside, then renamed."""
         self.root.mkdir(parents=True, exist_ok=True)
         aside = self.root / f".{name}.{uuid.uuid4().hex}.part"
@@ -144,7 +144,7 @@ def boxes(data: bytes | bytearray, start: int, end: int) -> Iterator[Box]:
         at += size
 
 
-def _child(data: bytes, parent: Box, kind: bytes) -> Box | None:
+def _child(data: bytes | bytearray, parent: Box, kind: bytes) -> Box | None:
     return next(
         (b for b in boxes(data, parent.body, parent.end) if b.kind == kind), None
     )
@@ -159,7 +159,7 @@ class VideoFacts:
     """video/mp4, or video/quicktime for a .mov."""
 
 
-def video_facts(data: bytes) -> VideoFacts:
+def video_facts(data: bytes | bytearray) -> VideoFacts:
     """How long the video is and its size as shown; MediaError when it is
     not an MP4 or QuickTime file with a length."""
     top = list(boxes(data, 0, len(data)))
@@ -191,7 +191,7 @@ def video_facts(data: bytes) -> VideoFacts:
     )
 
 
-def _shown_size(data: bytes, moov: Box) -> tuple[int | None, int | None]:
+def _shown_size(data: bytes | bytearray, moov: Box) -> tuple[int | None, int | None]:
     """The size of the first track with pictures, turned as its matrix says
     (a phone held upright writes a wide picture turned a quarter)."""
     for trak in boxes(data, moov.body, moov.end):
@@ -218,14 +218,20 @@ def without_metadata(data: bytes) -> bytes:
     file; the pictures and the sound, and every offset to them, are as they
     were."""
     out = bytearray(data)
+    blank_metadata(out)
+    return bytes(out)
+
+
+def blank_metadata(video: bytearray) -> None:
+    """What without_metadata does, in `video` itself: no copy of a file of
+    up to 40 MB (TASK-555 part C2), on a server without swap."""
 
     def blank(start: int, end: int) -> None:
-        for box in boxes(out, start, end):
+        for box in boxes(video, start, end):
             if box.kind in BLANKED:
-                out[box.start + 4 : box.start + 8] = b"free"
-                out[box.body : box.end] = bytes(box.end - box.body)
+                video[box.start + 4 : box.start + 8] = b"free"
+                video[box.body : box.end] = bytes(box.end - box.body)
             elif box.kind in CONTAINERS:
                 blank(box.body, box.end)
 
-    blank(0, len(out))
-    return bytes(out)
+    blank(0, len(video))

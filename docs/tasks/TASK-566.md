@@ -110,7 +110,7 @@ di un'app vecchia senza copia si legge come prima.
 | Parte | Cosa | File nuovi | File da cambiare | Quando |
 |---|---|---|---|---|
 | A | Il salvataggio sicuro per un valore | `storage/keptValue.ts`, `storage/keptValue.test.ts` | — | subito dopo il via |
-| B | Corpo: pesate, profilo, zone | — | `body/weighIns.ts`, `body/bodyProfile.ts`, `body/heartZones.ts`, `body/weighIns.test.ts`, `body/bodyProfile.test.ts`, `body/heartZones.test.ts` | dopo A |
+| B | Corpo: pesate, profilo, zone | — | `body/weighIns.ts`, `body/bodyProfile.ts`, `body/heartZones.ts`, `body/weighIns.test.ts`, `body/bodyProfile.test.ts`, `body/heartZones.test.ts`, `account/phoneOwners.ts` (le copie dimenticate), `body/weighInsOwner.test.ts` | dopo A |
 | C | Sci: note e giornata (+ per account se l'utente dice sì) | — | `ski/dayNotesStore.ts`, `ski/skiDayStore.ts`, `ski/dayNotesStore.test.ts`, `ski/skiDayStore.test.ts` | dopo A; libero da TASK-549 (nessuna PR aperta su questi file) |
 | D | Alimentazione: diario, cibi propri, piano, impostazioni, ricette, elenco delle foto, lettura in corso | — | `nutrition/nutritionStore.ts`, `nutrition/nutritionStore.test.ts`, `nutrition/photo/mealPhotoStore.ts`, `nutrition/photo/mealPhotoStore.test.ts`, `nutrition/photo/photoReadings.ts`, `nutrition/photo/photoReadings.test.ts` | dopo A, **quando il Coordinatore libera `nutrition/`** (TASK-563, TASK-564) |
 | E | Yoga: progressi (+ voci sconosciute tenute, + per account se sì) | — | `yoga/courseProgress.ts`, `yoga/courseProgress.test.ts` | dopo A; `YogaPractice.tsx` non si tocca |
@@ -122,6 +122,15 @@ dell'account esiste vuoto, il comune resta ma non viene più letto. Succede
 una volta per telefono, ma tocca il corpo e le pesate. Rimedio: spostare
 solo se il file dell'account manca **o non si legge**, e scrivere via
 `keptValue`. `currentOwner.ts` lo usano molti: per questo è una PR sua.
+
+**Regola della copia da dimenticare** (Coordinatore, 2026-12-05): ogni
+store che passa alla copia accanto e che `forgetPhoneDataOf`
+(`account/phoneOwners.ts`) cancella quando un account viene tolto aggiunge,
+nella stessa PR, la riga che dimentica anche la sua copia
+(`${NAME}${COPY_SUFFIX}`), accanto a quelle del corpo; prima del «pronta»
+si unisce `main` (altri task aggiungono righe a quel file). Oggi vale per
+il corpo (B); per C ed E vale solo se diventano per account; D non è per
+account. `currentOwner.ts` resta fermo.
 
 Per account (C ed E, solo col sì dell'utente): `ownedFile` al posto di
 `new File(Paths.document, …)`, la cache azzerata in `onOwnerChange` come in
@@ -161,3 +170,9 @@ cambia ciò che l'utente vede, tranne C/E per account (la sua scelta).
 - 2026-12-05: **A** — `storage/keptValue.ts` (`keptValue(fileOf, copyOf)`,
   `keptDocument(name)`; `COPY_SUFFIX` preso da `keptList.ts`, che non
   cambia) + `keptValue.test.ts` (10 casi), PR #2032.
+- 2026-12-05: **B** — via del Coordinatore con un file in più:
+  `account/phoneOwners.ts`, perché un account tolto lascerebbe sul telefono
+  le copie dei suoi dati del corpo (privacy). Pesate, corpo e zone scrivono
+  con `keptValue` su `ownedFile`; test della scrittura interrotta, della
+  copia che non si scrive, del file di oggi senza copia e delle copie
+  dimenticate. PR #2037.

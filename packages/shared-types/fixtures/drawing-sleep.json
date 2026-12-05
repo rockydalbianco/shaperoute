@@ -44,6 +44,7 @@
   "flight_numbers": null,
   "plan": null,
   "routine": null,
+  "recipe": null,
   "sleep": {
     "night": "2026-09-21",
     "score": 82,

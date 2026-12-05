@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t, tLater } from "../i18n";
-import { appLanguage } from "../i18n/language";
 import type { Track } from "../navigation/trackRecorder";
 import {
   color,
@@ -12,6 +11,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { timeOfDay } from "../units/timeOfDay";
 import type { Units } from "../units/units";
 import { AIRSPACE_LOADED, loadedDay } from "./AirspaceOptions";
 import { type AirWindow, airspaceLog, type LogEntry } from "./airspaceLog";
@@ -38,10 +38,7 @@ export const DEEPEST_LINE = tLater(
 export const PHONE_ONLY = tLater("Only on your phone: not in the Feed.");
 
 function clock(ms: number): string {
-  return new Date(ms).toLocaleTimeString(appLanguage(), {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return timeOfDay(ms);
 }
 
 /** One time inside, as its two lines. */

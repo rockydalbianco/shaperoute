@@ -7,6 +7,7 @@ import type {
 import { t, tLater } from "../i18n";
 import { savePlace } from "../pool/poolChoice";
 import { saveSport } from "../settings/sport";
+import { clockText } from "../units/duration";
 import { chooseDrawDistance } from "../units/useDrawDistance";
 import { planDistance } from "./planUnits";
 
@@ -66,15 +67,13 @@ function distanceText(metres: number): string {
   return planDistance(metres);
 }
 
-function clock(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-}
-
 /** How much: «45 km», «8 × 100 m», «5 × 3:00», «45 min», «600 m» of climb. */
 export function outingAmount(outing: GymPlanOuting): string {
   if (outing.kind === "intervals") {
     const each =
-      outing.rep_m !== undefined ? `${outing.rep_m} m` : clock(outing.rep_s ?? 0);
+      outing.rep_m !== undefined
+        ? `${outing.rep_m} m`
+        : clockText(outing.rep_s ?? 0, { hours: false });
     return `${outing.reps ?? 1} × ${each}`;
   }
   if (outing.kind === "climb" && outing.climb_m !== undefined) {

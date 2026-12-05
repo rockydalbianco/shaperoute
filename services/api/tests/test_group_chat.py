@@ -36,6 +36,7 @@ from shaperoute_api.group_chat import (
     NOT_YOUR_MESSAGE,
     ONLY_PHOTOS,
     PUSH_EVERY,
+    GroupChat,
     GroupChatsBody,
     GroupMessageBody,
     GroupMessageNewsBody,
@@ -60,6 +61,7 @@ from shaperoute_api.report_email import (
 
 # The migration of the chat, whatever its number when merged.
 (CHAT_SQL,) = [p for p in migrations() if p.name.endswith("_group_chat.sql")]
+(KEYS_SQL,) = [p for p in migrations() if p.name.endswith("_client_keys.sql")]
 GROUP_NAME = "Dolomites Saturday Hikers"
 
 
@@ -507,3 +509,115 @@ def test_the_group_or_the_account_deleted_takes_the_messages(
 def test_five_minutes_between_two_pushes() -> None:
     # The user's choice E3 of 2026-12-02.
     assert PUSH_EVERY == timedelta(minutes=5)
+
+
+# --- The phone's key (TASK-569 part D, ADR-0445) ---
+
+
+def keyed(
+    client: TestClient,
+    who: Headers,
+    group: str,
+    text: str,
+    key: str,
+    media_id: str | None = None,
+) -> Any:
+    body: dict[str, Any] = {"text": text, "client_key": key}
+    if media_id is not None:
+        body["attachment"] = {"media_id": media_id}
+    answer = client.post(f"/groups/{group}/messages", json=body, headers=who)
+    client.app.state.accounts.now.later()  # type: ignore[attr-defined]
+    return answer
+
+
+def test_the_keys_migration_rewrites_nothing() -> None:
+    sql = KEYS_SQL.read_text(encoding="utf-8")
+    assert "DEFAULT" not in sql.replace("no default", "")
+    assert "CONCURRENTLY" not in sql
+
+
+def test_the_same_key_again_is_the_same_message_with_no_push(
+    client: TestClient, expo: FakeExpo
+) -> None:
+    group, ada, bob, cleo = hikers(client)
+    expo.sent.clear()
+    first = keyed(client, ada, group, "Saturday at 7?", "k-0001-aaaa")
+    assert first.status_code == 201, first.text
+    told = group_pushes(expo)
+    assert [to for to, _ in told] == [phone("bob"), phone("cleo")]
+    # Both read: a new message would tell them at once, a try again not.
+    ok(client.put(f"/groups/{group}/messages/read", headers=bob))
+    ok(client.put(f"/groups/{group}/messages/read", headers=cleo))
+    again = keyed(client, ada, group, "Saturday at 7?", "k-0001-aaaa")
+    assert again.status_code == 201, again.text
+    assert again.json() == first.json()
+    assert texts(client, bob, group) == ["Saturday at 7?"]
+    assert group_pushes(expo) == told
+    # Another key, or none, is another message, as before.
+    assert keyed(client, ada, group, "Saturday at 7?", "k-0002-bbbb").status_code == 201
+    assert said(client, ada, group, "Saturday at 7?").status_code == 201
+    assert texts(client, bob, group) == ["Saturday at 7?"] * 3
+    # The same key from Bob is Bob's own message.
+    assert keyed(client, bob, group, "Yes", "k-0001-aaaa").status_code == 201
+    assert texts(client, cleo, group) == ["Yes"] + ["Saturday at 7?"] * 3
+
+
+def test_the_key_is_one_group_s(client: TestClient) -> None:
+    group, ada, _, _ = hikers(client)
+    other = made(client, ada)
+    here = keyed(client, ada, group, "Hi", "k-same-1111")
+    there = keyed(client, ada, other, "Hi", "k-same-1111")
+    assert here.status_code == there.status_code == 201
+    assert here.json()["id"] != there.json()["id"]
+
+
+def test_a_photo_sent_again_with_its_key_is_its_message_not_a_404(
+    client: TestClient,
+) -> None:
+    group, ada, bob, _ = hikers(client)
+    kept = photo(client, ada)
+    first = keyed(client, ada, group, "", "photo-key-1", kept)
+    assert first.status_code == 201, first.text
+    again = keyed(client, ada, group, "", "photo-key-1", kept)
+    assert again.status_code == 201, again.text
+    assert again.json()["id"] == first.json()["id"]
+    assert again.json()["attachment"]["media_id"] == kept
+    assert len(chat(client, bob, group).json()["messages"]) == 1
+
+
+def test_a_key_still_needs_a_member(client: TestClient) -> None:
+    group, _, _, _ = hikers(client)
+    dan = signed_up(client, "dan")
+    assert error(keyed(client, dan, group, "Hi", "k-dan-0001"), 403, "http_error") == (
+        ONLY_MEMBERS
+    )
+
+
+def test_a_key_not_of_letters_and_digits_is_refused(client: TestClient) -> None:
+    group, ada, _, _ = hikers(client)
+    for key in ("short", "with space 1", "x" * 65):
+        assert keyed(client, ada, group, "Hi", key).status_code == 422
+
+
+def test_the_same_key_twice_at_once_makes_one_message(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    group, ada, bob, _ = hikers(client)
+    first = keyed(client, ada, group, "Saturday at 7?", "k-race-0001")
+    assert first.status_code == 201, first.text
+    # The other send wrote between the look and the write: the first look
+    # finds nothing, the write meets the key, the look after finds it.
+    real = GroupChat._sent_with
+    looks: list[str] = []
+
+    def late(self: GroupChat, *args: Any) -> Any:
+        looks.append("look")
+        return None if len(looks) == 1 else real(self, *args)
+
+    monkeypatch.setattr(GroupChat, "_sent_with", late)
+    again = keyed(client, ada, group, "Saturday at 7?", "k-race-0001")
+    assert again.status_code == 201, again.text
+    assert again.json()["id"] == first.json()["id"]
+    assert looks == ["look", "look"]
+    monkeypatch.undo()
+    assert texts(client, bob, group) == ["Saturday at 7?"]

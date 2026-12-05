@@ -38,6 +38,7 @@
   "flight_numbers": null,
   "plan": null,
   "routine": null,
+  "recipe": null,
   "sleep": null,
   "linkable": true,
   "track_photo": true

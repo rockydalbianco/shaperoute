@@ -2,6 +2,7 @@ import chatMessage from "@shaperoute/shared-types/fixtures/group-chat-message.js
 import chatPage from "@shaperoute/shared-types/fixtures/group-chat-messages.json";
 import chatNews from "@shaperoute/shared-types/fixtures/group-chat-news.json";
 import chats from "@shaperoute/shared-types/fixtures/group-chats.json";
+import { CLIENT_KEY_PATTERN } from "@shaperoute/shared-types";
 
 import {
   deleteGroupMessage,
@@ -14,6 +15,7 @@ import {
   isGroupMessage,
   isGroupMessageNews,
   isGroupMessagesPage,
+  newClientKey,
   readGroupChat,
   sendGroupMessage,
 } from "./groupChatApi";
@@ -81,19 +83,35 @@ test("each call asks its address, with the token", async () => {
 
 test("a message goes with its words kept, and its photo when there is one", async () => {
   const sent = answering(chatMessage, 201);
-  await sendGroupMessage(URL, "tok", GROUP, "  Hi all ", null, {
+  await sendGroupMessage(URL, "tok", GROUP, "  Hi all ", null, null, {
     fetchFn: sent,
     key: null,
   });
-  await sendGroupMessage(URL, "tok", GROUP, "", "media-1", {
+  await sendGroupMessage(URL, "tok", GROUP, "", "media-1", null, {
+    fetchFn: sent,
+    key: null,
+  });
+  await sendGroupMessage(URL, "tok", GROUP, "Hey", "media-2", "k3y0f0ne5end", {
     fetchFn: sent,
     key: null,
   });
   expect(sent.mock.calls.map((c) => JSON.parse(String(c[1]?.body)))).toEqual([
     { text: "Hi all" },
     { text: "", attachment: { media_id: "media-1" } },
+    { text: "Hey", attachment: { media_id: "media-2" }, client_key: "k3y0f0ne5end" },
   ]);
   expect(sent.mock.calls[0][1]?.method).toBe("POST");
+});
+
+test("a send's key fits the API's pattern, a new one each time", () => {
+  const keys = new Set(Array.from({ length: 50 }, () => newClientKey()));
+  expect(keys.size).toBe(50);
+  for (const key of keys) {
+    expect(key).toMatch(CLIENT_KEY_PATTERN);
+  }
+  // The smallest and the largest a random number can be.
+  expect(newClientKey(() => 0)).toBe("0000000000000000");
+  expect(newClientKey(() => 0.9999999)).toBe("zzzzzzzzzzzzzzzz");
 });
 
 test("the words of what did not go", () => {

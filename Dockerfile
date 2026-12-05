@@ -12,7 +12,9 @@
 # shape words (Ollama) is not in the image: without it the API answers
 # ai_unavailable to /shape-readings, and everything else works.
 
-FROM python:3.12-slim
+# The patch of Python the server runs (read on 2026-12-05, TASK-577): a
+# rebuild does not move it. CI tests the same minor (ci.yml).
+FROM python:3.12.16-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -21,7 +23,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Dependencies first: this layer is rebuilt only when a pyproject.toml changes.
+# Dependencies first: this layer is rebuilt only when a pyproject.toml or the
+# exact versions change.
+COPY constraints.txt ./
 COPY services/route-engine/pyproject.toml services/route-engine/
 COPY services/ai/pyproject.toml services/ai/
 COPY services/api/pyproject.toml services/api/
@@ -36,7 +40,9 @@ for name in ("route-engine", "ai", "api"):
             if dependency not in ours:
                 print(dependency)
 EOF
-RUN pip install -r /tmp/requirements.txt
+# At the exact versions of constraints.txt (TASK-577), the ones CI tests:
+# an image built weeks after CI installs the same packages.
+RUN pip install -c constraints.txt -r /tmp/requirements.txt
 
 # The packages run from their sources, as in the repository: the data files
 # the engine reads at import (letters, outlines) come along whatever

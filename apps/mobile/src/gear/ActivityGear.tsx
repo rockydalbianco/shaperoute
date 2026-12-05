@@ -37,8 +37,6 @@ type Props = {
   textStyle?: StyleProp<TextStyle>;
   /** The API and, in the tests, its fake fetch. */
   api?: Partial<GearApi>;
-  /** GEAR_ON; the tests turn it on. */
-  on?: boolean;
 };
 
 type Shown =
@@ -60,9 +58,8 @@ export function ActivityGear({
   style,
   textStyle,
   api = {},
-  on,
 }: Props) {
-  const mine = useMyGear(api, on);
+  const mine = useMyGear(api);
   const { apiUrl, account } = useFollowsDoor();
   const baseUrl = api.baseUrl === undefined ? apiUrl : api.baseUrl;
   const { fetchFn, key } = api;

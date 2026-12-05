@@ -1,6 +1,5 @@
-import { File, Paths } from "expo-file-system";
-
 import type { AccountOutcome } from "../../api/accounts";
+import { keptDocument } from "../../storage/keptValue";
 import { isLocalDay, type LocalDay } from "../localDay";
 import { type Meal, MEALS } from "../plan";
 import {
@@ -149,33 +148,17 @@ export function photoReadingFrom(data: unknown): PhotoReading | null {
   };
 }
 
+/** Written through a copy beside it (TASK-566): a write cut short leaves
+ * the reading of before. */
+const readingFile = keptDocument(PHOTO_READING_FILE);
+
 /** The reading the phone waits for or has not yet checked; null with none. */
 export function loadPhotoReading(): PhotoReading | null {
-  try {
-    const file = new File(Paths.document, PHOTO_READING_FILE);
-    return file.exists
-      ? photoReadingFrom(JSON.parse(file.textSync()) as unknown)
-      : null;
-  } catch {
-    return null;
-  }
+  return photoReadingFrom(readingFile.load());
 }
 
 /** Keeps `reading`, or forgets it for null (the list went to the diary, or
  * the user let it go). Whether the phone kept it. */
 export function savePhotoReading(reading: PhotoReading | null): boolean {
-  try {
-    const file = new File(Paths.document, PHOTO_READING_FILE);
-    if (reading === null) {
-      if (file.exists) {
-        file.delete();
-      }
-    } else {
-      file.create({ overwrite: true });
-      file.write(JSON.stringify(reading));
-    }
-    return true;
-  } catch {
-    return false;
-  }
+  return readingFile.save(reading);
 }

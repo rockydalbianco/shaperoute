@@ -917,3 +917,52 @@ def test_the_app_knows_the_same_limits() -> None:
         ("YOGA_CLASS_LINK_BEFORE_MIN", LINK_BEFORE // MINUTE),
     ):
         assert f"export const {name} = {value};" in source, name
+
+
+# --- The phone's key (TASK-569 part D, ADR-0445) ---
+
+
+def test_the_same_key_again_is_the_same_class(
+    client: TestClient, database: Database, wall: WallClock
+) -> None:
+    ada = teacher(client, database, wall, "ada")
+    first = made(client, ada, client_key="class-key-0001")
+    again = create(client, ada, client_key="class-key-0001")
+    assert again.status_code == 201, again.text
+    assert again.json() == first
+    assert titles(mine(client, ada)["teaching"]) == ["Morning flow"]
+    # Another key, or none, is another class, as before.
+    made(client, ada, client_key="class-key-0002")
+    made(client, ada)
+    assert len(mine(client, ada)["teaching"]) == 3
+
+
+def test_the_key_is_one_teacher_s(
+    client: TestClient, database: Database, wall: WallClock
+) -> None:
+    ada = teacher(client, database, wall, "ada")
+    bob = teacher(client, database, wall, "bob")
+    hers = made(client, ada, client_key="class-key-same")
+    his = made(client, bob, client_key="class-key-same")
+    assert hers["id"] != his["id"]
+
+
+def test_a_try_again_is_answered_also_once_too_close_to_start(
+    client: TestClient, database: Database, wall: WallClock
+) -> None:
+    # The class was made; the answer was lost; the try again comes when the
+    # start is nearer than a new class may be: it is the class, not a 422.
+    ada = teacher(client, database, wall, "ada")
+    first = made(client, ada, starts_in=HOUR, client_key="class-key-late")
+    wall.t = NOW + HOUR - MINUTE
+    again = create(client, ada, starts_in=HOUR, client_key="class-key-late")
+    assert again.status_code == 201, again.text
+    assert again.json()["id"] == first["id"]
+
+
+def test_a_class_key_not_of_letters_and_digits_is_refused(
+    client: TestClient, database: Database, wall: WallClock
+) -> None:
+    ada = teacher(client, database, wall, "ada")
+    for key in ("short", "with space 1", "x" * 65):
+        assert create(client, ada, client_key=key).status_code == 422

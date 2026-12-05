@@ -172,6 +172,10 @@ export const DE: Table = {
   "Up to {count} places.": "Bis zu {count} Orte.",
   "Places you add stay on the phone, so shapes there are drawn faster, even without signal.":
     "Hinzugefügte Orte bleiben auf dem Telefon: Dort werden Formen schneller gezeichnet, auch ohne Empfang.",
+  // TASK-565 part F2: offline maps need an account for a new map
+  "Sign in to get this map": "Melde dich an, um diese Karte zu bekommen",
+  "To ask for a new map, sign in. Maps already ready download anyway.":
+    "Um eine neue Karte anzufordern, melde dich an. Fertige Karten werden trotzdem geladen.",
 
   // src/engine/ZoneNotice.tsx
   "Downloading the maps of your area ({size}) so routes work without signal.":
@@ -1461,20 +1465,20 @@ export const DE: Table = {
   "Intermediate@@runner": "Fortgeschritten",
   "Expert@@runner": "Erfahren",
   Yes: "Ja",
-  "Your runs say {pace}/km over 10 km: update the paces?":
-    "Deine Läufe sagen {pace}/km auf 10 km: Tempos aktualisieren?",
-  "From your {pace}/km over 10 km and your long run of {long}.":
-    "Aus deinem {pace}/km auf 10 km und deinem langen Lauf von {long}.",
+  "Your runs say {pace} over {race}: update the paces?":
+    "Deine Läufe sagen {pace} auf {race}: Tempos aktualisieren?",
+  "From your {pace} over {race} and your long run of {long}.":
+    "Aus deinem {pace} auf {race} und deinem langen Lauf von {long}.",
   "How do you run today?": "Wie läufst du heute?",
   "Make my paces": "Meine Tempos erstellen",
   "Two answers and the plan's paces are yours.":
     "Zwei Antworten, und die Tempos des Plans sind deine.",
   "Your paces": "Deine Tempos",
-  "at {pace}/km": "mit {pace}/km",
-  "10 km in {time}": "10 km in {time}",
+  "at {pace}": "mit {pace}",
+  "{race} in {time}": "{race} in {time}",
   "At the end of each cycle": "Am Ende jedes Zyklus",
-  "Easy: your pace over 10 km + 1:05. Long: + 1:15. Intervals of 400 m: − 0:25. The long run starts from yours and grows 1 km a week; the easy run is about half of it.":
-    "Locker: dein 10-km-Tempo + 1:05. Lang: + 1:15. Intervalle über 400 m: − 0:25. Der lange Lauf beginnt bei deinem und wächst 1 km pro Woche; der lockere ist etwa halb so lang.",
+  "Easy: your pace over {race} + {easy}. Long: + {long}. Intervals of 400 m: − {intervals}. The long run starts from yours and grows {step} a week; the easy run is about half of it.":
+    "Locker: dein Tempo auf {race} + {easy}. Lang: + {long}. Intervalle über 400 m: − {intervals}. Der lange Lauf beginnt bei deinem und wächst {step} pro Woche; der lockere ist etwa halb so lang.",
   "How I work them out": "So berechne ich sie",
   "I don't know: I'll pick my level": "Weiß ich nicht: ich wähle mein Niveau",
   "I look at your runs: if you got faster, I propose new paces.":
@@ -1482,8 +1486,9 @@ export const DE: Table = {
   "The longest run you do without strain":
     "Der längste Lauf, den du ohne Mühe schaffst",
   "Your long run, today": "Dein langer Lauf, heute",
-  "Your pace over 10 km": "Dein Tempo auf 10 km",
+  "Your pace over {race}": "Dein Tempo auf {race}",
   "minutes per km": "Minuten pro km",
+  "minutes per mile": "Minuten pro Meile",
   "{n} minutes": "{n} Minuten",
   Beginner: "Einsteiger",
   // src/gym/SportsDoor.tsx, bodyweight.ts, GymPlanWizard.tsx (TASK-461 A2, approved 2026-11-11)
@@ -1635,6 +1640,7 @@ export const DE: Table = {
   "Weeks: {first} · {second} · {third} … {last}":
     "Wochen: {first} · {second} · {third} … {last}",
   "Toward 5, 10, 21 or 42 km": "Richtung 5, 10, 21 oder 42 km",
+  "Toward 3.1 · 6.2 · 13.1 · 26.2 mi": "Richtung 3,1 · 6,2 · 13,1 · 26,2 mi",
   "Walking and hiking": "Gehen und Wandern",
   "Toward 10, 15, 20, 30 km": "Richtung 10, 15, 20, 30 km",
   Cycling: "Radfahren",
@@ -1684,6 +1690,7 @@ export const DE: Table = {
   "easy, you can talk": "locker, du kannst reden",
   "fast + recovery": "schnell + Erholung",
   "more km, slowly": "mehr km, langsam",
+  "more miles, slowly": "mehr Meilen, langsam",
   Workout: "Training",
   "Only sets logged live count.": "Es zählen nur live eingetragene Sätze.",
   // src/screens/ChooseScreen.tsx (TASK-375)
@@ -1857,11 +1864,13 @@ export const DE: Table = {
   "Harassment or bullying": "Belästigung oder Mobbing",
   "Nudity or sexual content": "Nacktheit oder sexuelle Inhalte",
   "Something else": "Etwas anderes",
+  "Remove my tag": "Meine Markierung entfernen",
+  "Your tag was removed.": "Deine Markierung wurde entfernt.",
   "Thanks for telling us. We will look at it.":
     "Danke für den Hinweis. Wir sehen es uns an.",
   "Block {user}?": "{user} blockieren?",
-  "You will not see each other's drawings, comments, messages or profile, any follow between you ends and your conversation is deleted. They are not told.":
-    "Ihr seht gegenseitig keine Zeichnungen, Kommentare, Nachrichten oder Profile mehr, jedes Folgen zwischen euch endet und eure Unterhaltung wird gelöscht. Die Person erfährt es nicht.",
+  "You will not see each other's drawings, comments, messages or profile, any follow between you ends, the tags between you are removed and your conversation is deleted. They are not told.":
+    "Ihr seht gegenseitig keine Zeichnungen, Kommentare, Nachrichten oder Profile mehr, jedes Folgen zwischen euch endet, die Markierungen zwischen euch werden entfernt und eure Unterhaltung wird gelöscht. Die Person erfährt es nicht.",
   Block: "Blockieren",
   "Sending…": "Wird gesendet…",
   "This is not available any more.": "Das ist nicht mehr verfügbar.",
@@ -4282,6 +4291,116 @@ export const DE: Table = {
   "Back to MuW's recipe": "Zurück zu MuWs Rezept",
   "Cook step by step": "Schritt für Schritt kochen",
   "Step {step} of {steps}": "Schritt {step} von {steps}",
+  // src/nutrition/userRecipes (TASK-564 part B: writing your own recipe; approved by the user on 2026-12-05)
+  "Write your recipe": "Schreib dein Rezept",
+  "Your recipe": "Dein Rezept",
+  "Saved on this phone as you write.":
+    "Wird beim Schreiben auf diesem Telefon gespeichert.",
+  "The dish": "Das Gericht",
+  "E.g. Grandma's lasagne": "Z. B. Omas Lasagne",
+  Category: "Kategorie",
+  "Preparation, in minutes (optional)": "Vorbereitung, in Minuten (optional)",
+  "Cooking, in minutes (optional)": "Garzeit, in Minuten (optional)",
+  "From 1 to 4 photos. The first is the cover.":
+    "1 bis 4 Fotos. Das erste ist das Titelbild.",
+  "You need at least one photo to publish the recipe.":
+    "Zum Veröffentlichen des Rezepts brauchst du mindestens ein Foto.",
+  Cover: "Titelbild",
+  "Use as cover": "Als Titelbild verwenden",
+  "Search each ingredient in the list and type its grams, for all the servings.":
+    "Suche jede Zutat in der Liste und gib die Gramm an, für alle Portionen.",
+  "Can't find it? Type it by hand": "Nicht gefunden? Schreib sie von Hand",
+  "Ingredient typed by hand": "Von Hand geschriebene Zutat",
+  "E.g. a pinch of salt": "Z. B. eine Prise Salz",
+  "Calories count only the ingredients from the list.":
+    "Die Kalorien zählen nur die Zutaten aus der Liste.",
+  "One action per step, in the order you do them.":
+    "Eine Handlung pro Schritt, in der Reihenfolge, in der du sie machst.",
+  "Step {step}": "Schritt {step}",
+  "Write what to do": "Schreib, was zu tun ist",
+  "Add a step": "Schritt hinzufügen",
+  "Before you save:": "Vor dem Speichern:",
+  "Write the name.": "Schreib den Namen.",
+  "Choose the category.": "Wähle die Kategorie.",
+  "Add at least one ingredient.": "Füge mindestens eine Zutat hinzu.",
+  "Write at least one step.": "Schreib mindestens einen Schritt.",
+  "This recipe could not be kept on the phone. Try again.":
+    "Dieses Rezept konnte nicht auf dem Telefon behalten werden. Versuch es noch einmal.",
+  "My recipes": "Meine Rezepte",
+  "No recipes of yours yet. Write the first one.":
+    "Noch kein eigenes Rezept. Schreib das erste.",
+  Draft: "Entwurf",
+  "Untitled recipe": "Rezept ohne Namen",
+  "Delete recipe": "Rezept löschen",
+  "Delete this recipe? It is removed from this phone, with its photos.":
+    "Dieses Rezept löschen? Es wird von diesem Telefon entfernt, mit seinen Fotos.",
+  // src/nutrition/userRecipes (TASK-564 part C1: publishing, «Community recipes», the page of a recipe; approved by the user on 2026-12-05)
+  "Community recipes": "Rezepte der Community",
+  "There's room for your recipe here.": "Hier ist Platz für dein Rezept.",
+  "Share the dish you make best: a photo, the ingredients and the steps. We guide you one step at a time.":
+    "Teile das Gericht, das dir am besten gelingt: ein Foto, die Zutaten und die Schritte. Wir führen dich Schritt für Schritt.",
+  "1 · Take a photo of the dish": "1 · Fotografiere das Gericht",
+  "2 · Choose the ingredients": "2 · Wähle die Zutaten",
+  "3 · Write how to make it": "3 · Schreib, wie es geht",
+  "No recipes yet. Be the first to publish one.":
+    "Noch keine Rezepte. Veröffentliche das erste.",
+  "Recipe by {name}": "Rezept von {name}",
+  "Written by a user, not checked by MuW.":
+    "Von einem Nutzer geschrieben, nicht von MuW geprüft.",
+  "Your recipe is on MuW.": "Dein Rezept ist auf MuW.",
+  "Before you publish": "Bevor du veröffentlichst",
+  "Everyone who uses MuW will see your recipe, with your name.":
+    "Alle, die MuW nutzen, sehen dein Rezept, mit deinem Namen.",
+  "Publish only recipes and photos that are yours.":
+    "Veröffentliche nur eigene Rezepte und Fotos.",
+  "Nothing copied from websites or books.":
+    "Nichts, was von Webseiten oder aus Büchern kopiert ist.",
+  "Nothing offensive.": "Nichts Beleidigendes.",
+  "No health or diet promises.": "Keine Gesundheits- oder Diätversprechen.",
+  "MuW can hide a recipe that is reported.":
+    "MuW kann ein gemeldetes Rezept ausblenden.",
+  "I agree": "Einverstanden",
+  "Log in to publish your recipe.": "Melde dich an, um dein Rezept zu veröffentlichen.",
+  "Publish this recipe? Everyone who uses MuW will see it, with your name.":
+    "Dieses Rezept veröffentlichen? Alle, die MuW nutzen, sehen es, mit deinem Namen.",
+  "Foods you added yourself are published as written lines: for others they are not counted in the calories.":
+    "Selbst hinzugefügte Lebensmittel werden als geschriebene Zeilen veröffentlicht: Bei den anderen zählen sie nicht zu den Kalorien.",
+  "Publishing…": "Wird veröffentlicht…",
+  "This recipe can't be published: its name, a hand-typed ingredient or a step has words that can't be used. Change them and try again.":
+    "Dieses Rezept kann nicht veröffentlicht werden: Im Namen, in einer von Hand geschriebenen Zutat oder in einem Schritt stehen Wörter, die nicht verwendet werden können. Ändere sie und versuche es noch einmal.",
+  "The recipe could not be published. Try again.":
+    "Das Rezept konnte nicht veröffentlicht werden. Versuche es noch einmal.",
+  "The recipe is on MuW, but a photo could not be sent. Try again.":
+    "Das Rezept ist auf MuW, aber ein Foto konnte nicht gesendet werden. Versuche es noch einmal.",
+  "On MuW": "Auf MuW",
+  "Changed after publishing.": "Nach dem Veröffentlichen geändert.",
+  "Update on MuW": "Auf MuW aktualisieren",
+  "Remove from MuW": "Von MuW entfernen",
+  "Remove this recipe from MuW? It stays on your phone. Copies that others saved stay on their phones.":
+    "Dieses Rezept von MuW entfernen? Es bleibt auf deinem Telefon. Kopien, die andere gespeichert haben, bleiben auf ihren Telefonen.",
+  "Removed from MuW.": "Von MuW entfernt.",
+  "Delete this recipe? It is removed from this phone, with its photos, and from MuW.":
+    "Dieses Rezept löschen? Es wird von diesem Telefon entfernt, mit seinen Fotos, und von MuW.",
+  "Log in to see the community's recipes.":
+    "Melde dich an, um die Rezepte der Community zu sehen.",
+  "The recipes could not be loaded.": "Die Rezepte konnten nicht geladen werden.",
+  "All@@recipes": "Alle",
+  "No recipes in this category yet.": "Noch keine Rezepte in dieser Kategorie.",
+  "Saved@@recipe": "Gespeichert",
+  "A saved copy stays on your phone, with the author's name, even if the recipe is removed from MuW.":
+    "Die gespeicherte Kopie bleibt auf deinem Telefon, mit dem Namen des Autors, auch wenn das Rezept von MuW entfernt wird.",
+  "Saved recipes": "Gespeicherte Rezepte",
+  "Remove from saved": "Aus den gespeicherten entfernen",
+  "This recipe is no longer on MuW. This is the copy saved on your phone.":
+    "Dieses Rezept ist nicht mehr auf MuW. Das ist die Kopie, die auf deinem Telefon gespeichert ist.",
+  // src/feed, src/social (TASK-564 part C2: the recipe in the Feed, in the «+» and on the profile; approved by the user on 2026-12-05)
+  Recipe: "Rezept",
+  "Share a recipe of yours, with photo and steps":
+    "Teile ein eigenes Rezept, mit Foto und Schritten",
+  "Choose a recipe": "Rezept auswählen",
+  // end of TASK-564 part C2
+  // src/nutrition/userRecipes (TASK-564 part D: a published recipe sent to a friend; approved by the user on 2026-12-05)
+  "Send it to a friend": "An einen Freund senden",
   // src/nutrition/photo (TASK-489 part M: food from a photo; approved by the user on 2026-12-02, the wait on 2026-12-03)
   "Add from a photo": "Aus einem Foto hinzufügen",
   "Choose a photo of your meal. It goes to MuW's server, where a model suggests the foods and grams in it; the server deletes it right after. The photo stays on your phone, next to the meal.":
@@ -4497,6 +4616,11 @@ export const DE: Table = {
   // TASK-526 part C: the paragliding mode in the sport panel; approved by the user on 2026-12-05.
   "Paragliding mode": "Gleitschirm-Modus",
   "Turns MuW into your paragliding app": "Macht MuW zu deiner Gleitschirm-App",
+  // TASK-526 part B: the page «Routines» of the Stretching mode; approved by the user on 2026-11-29 (Annex A) and 2026-12-05.
+  Routines: "Routinen",
+  // TASK-526 part B: the Stretching mode in the sport panel; approved by the user on 2026-12-05.
+  "Stretching mode": "Dehn-Modus",
+  "Turns MuW into your stretching app": "Macht MuW zu deiner Dehn-App",
 
   // src/groups/GroupChat.tsx, GroupMessageSheet.tsx, groupChatApi.ts (TASK-495 E)
   "Opens the group's page": "Öffnet die Seite der Gruppe",
@@ -4507,13 +4631,13 @@ export const DE: Table = {
   "This chat is only for the group's members.":
     "Dieser Chat ist nur für die Mitglieder der Gruppe.",
 
-  // src/sports/sailing.ts, windsurfing.ts, kitesurfing.ts, surfing.ts (TASK-533 part B, proposed to the user on 2026-12-03)
+  // src/sports/sailing.ts, windsurfing.ts, kitesurfing.ts, surfing.ts (TASK-533 part B, approved by the user with #1877, #1883 and #1919)
   Sailing: "Segeln",
   Windsurf: "Windsurfen",
   Kitesurf: "Kitesurfen",
   Surf: "Surfen",
 
-  // src/water/WaterLive.tsx, WaterEnd.tsx, outNotice.ts (TASK-533 part B, proposed to the user on 2026-12-03)
+  // src/water/WaterLive.tsx, WaterEnd.tsx, outNotice.ts (TASK-533 part B, approved by the user with #1877, #1883 and #1919)
   Waves: "Wellen",
   "Longest wave": "Längste Welle",
   "Time in the water": "Zeit im Wasser",
@@ -4539,7 +4663,26 @@ export const DE: Table = {
     "Drücke lange auf eine Kachel von «Letzte Tour», um ihre Zahl zu wählen.",
   "Restore defaults": "Zurücksetzen",
 
-  // src/screens/FreeRunScreen.tsx (TASK-533 part B, proposed to the user on 2026-12-03, in every language)
+  // src/spots/SpotsMap.tsx, SpotSheet.tsx, spotText.ts and the «Spots» tab (TASK-533 part E, approved by the user on 2026-12-05)
+  "Zoom in to see the spots.": "Zoome hinein, um die Spots zu sehen.",
+  "Zoom in to see all the spots.": "Zoome hinein, um alle Spots zu sehen.",
+  "The spots could not be loaded.": "Die Spots konnten nicht geladen werden.",
+  "Unnamed spot": "Spot ohne Namen",
+  "Missing a spot? Add it on OpenStreetMap.":
+    "Fehlt ein Spot? Füge ihn auf OpenStreetMap hinzu.",
+  "No spots here on OpenStreetMap yet.": "Hier hat OpenStreetMap noch keine Spots.",
+  Marina: "Yachthafen",
+  "Sailing club": "Segelverein",
+  "Spots map": "Spot-Karte",
+  Spots: "Spots",
+  "Search spots": "Spots suchen",
+  "Your outings here: {count}": "Deine Touren hier: {count}",
+
+  // src/water/SurfaceWindCard.tsx (TASK-533 part D2, Allegato A approved 2026-12-02)
+  "Gusts {speed}": "Böen {speed}",
+  "Wind not available": "Wind nicht verfügbar",
+
+  // src/screens/FreeRunScreen.tsx (TASK-533 part B, approved by the user with #1883, in every language)
   "Your outing": "Deine Tour",
   "White: your track.": "Weiß: deine Spur.",
 
@@ -4732,6 +4875,11 @@ export const DE: Table = {
   "Matches played": "Gespielte Spiele",
   Wins: "Siege",
   "Goals scored": "Erzielte Tore",
+  // TASK-552 part B5c: the two taps on the pitch's corners (English in Annex A); approved by the user on 2026-12-05
+  "Tap two opposite corners of the pitch":
+    "Tippe auf zwei gegenüberliegende Ecken des Spielfelds",
+  // TASK-552 part B5e: the «Match» page of an activity (English in Annex A); approved by the user on 2026-12-05
+  Match: "Spiel",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).
@@ -4807,6 +4955,16 @@ export const DE: Table = {
   "Tap two points to measure the distance as the crow flies. Tap again to start over.":
     "Tippe auf zwei Punkte, um die Luftlinie zu messen. Tippe erneut, um neu anzufangen.",
   // end of TASK-347 part E4
+
+  // TASK-347 part E5: «History» of «Draw on the map», «go back to» a step
+  "History@@draw": "Verlauf",
+  "Beginning@@history": "Anfang",
+  "Turn@@history": "Drehen",
+  "Start point@@history": "Start",
+  "Picture@@history": "Bild",
+  "Tap a step to go back to it. Redo takes you forward again.":
+    "Tippe auf einen Schritt, um dorthin zurückzugehen. Mit Wiederholen geht es wieder vorwärts.",
+  // end of TASK-347 part E5
 
   // TASK-347 part E2: a corner of a tapped line moved with «Move»
   "Drag the figure or the map. Hold a line or a corner still, then drag it. Two fingers resize and turn it.":

@@ -17,6 +17,7 @@ import { EnterOnPost } from "../contest/EnterOnPost";
 import { WinnerBadge } from "../contest/WinnerBadge";
 import { ExploreStart } from "../explore/ExploreStart";
 import { PlanPost } from "../feed/PlanPostTile";
+import { RecipePost, recipeOfPost } from "../feed/RecipePost";
 import { RoutinePost } from "../feed/RoutinePostDetail";
 import { SleepPostCard } from "../feed/SleepPostCard";
 import { isSleepPost } from "../feed/sleepPost";
@@ -30,7 +31,6 @@ import { drawingOfDrawing } from "../messages/messageDrawing";
 import { postOfDrawing } from "../messages/messagePost";
 import { useMessagesDoor } from "../messages/messagesDoor";
 import { SendDrawingButton } from "../messages/SendDrawingButton";
-import { durationLabel } from "../screens/FinishScreen";
 import { SkiDayLine } from "../ski/SkiDayLine";
 import {
   color,
@@ -43,6 +43,7 @@ import {
 } from "../theme/tokens";
 import { Hairline } from "../ui/Hairline";
 import { Tap } from "../ui/Tap";
+import { minutesText } from "../units/duration";
 import { runDistanceLabel } from "../units/format";
 import { useUnits } from "../units/useUnits";
 import { DrawingComments } from "./DrawingComments";
@@ -109,7 +110,10 @@ export const PHOTO_HEIGHT = 160;
  * «Imported» under its facts (TASK-312). A gym plan posted (TASK-485 part
  * C), opened from a profile, a notification, a link or a chat, shows its
  * tile as in the Feed, opened whole by a tap, with «Use this plan» on
- * somebody else's; it was never run, so nothing of a run. The title is the card's, medium
+ * somebody else's; it was never run, so nothing of a run. A stretching
+ * routine posted the same (TASK-466 parts EB and EC), with «Save to my
+ * routines». A member's recipe posted (TASK-564 part C2) shows the card of
+ * the Feed, opened whole by a tap. The title is the card's, medium
  * and not bold, the reactions and the buttons come after a hairline and
  * answer the finger through `Tap` (TASK-339, ADR-0293).
  */
@@ -153,21 +157,23 @@ export function DrawingCard({
   const plan =
     source === PLAN_SOURCE && isGymPlanPosted(drawing.plan) ? drawing.plan : null;
   // A stretching routine posted (TASK-466 part EB) the same, with its own
-  // tile; the profile's grid leaves it out until part EC.
+  // tile; opened from its cell of a profile's grid too (part EC).
   const routine =
     source === ROUTINE_SOURCE && isStretchRoutinePosted(drawing.routine)
       ? drawing.routine
       : null;
+  // A member's recipe posted (TASK-564 part C2): the card of the Feed, the
+  // cover with its numbers, in place of the strip of photos; never run, and
+  // not sent to a friend from here.
+  const recipe = recipeOfPost(drawing);
   // A post that is a copy of something, not a run: its line is in its tile.
-  const posted = plan !== null || routine !== null;
+  const posted = plan !== null || routine !== null || recipe !== null;
   const runless = photosOnly || night || posted;
   // The tile's width is the card's, known once it is laid out.
   const [planWidth, setPlanWidth] = useState(0);
   const facts = [
     ...(drawing.activity === undefined ? [] : [activityName(drawing.activity)]),
-    gym
-      ? durationLabel(drawing.duration_s * 1000)
-      : runDistanceLabel(drawing.distance_m, units),
+    gym ? minutesText(drawing.duration_s) : runDistanceLabel(drawing.distance_m, units),
   ].join(" · ");
   return (
     <View style={styles.card}>
@@ -183,7 +189,7 @@ export function DrawingCard({
             !posted && <ImportedMark />}
         </View>
       </View>
-      {photos.length > 0 && (
+      {photos.length > 0 && recipe === null && (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -228,6 +234,20 @@ export function DrawingCard({
               description={drawing.description ?? null}
               mine={copySendable(drawing, me)}
               drawingId={drawing.id}
+              width={planWidth}
+            />
+          )}
+        </View>
+      )}
+      {recipe !== null && (
+        <View
+          onLayout={(event) => setPlanWidth(event.nativeEvent.layout.width)}
+          testID="drawing-recipe"
+        >
+          {planWidth > 0 && (
+            <RecipePost
+              recipe={recipe}
+              cover={photos[0] === undefined ? null : photoSource(photos[0])}
               width={planWidth}
             />
           )}

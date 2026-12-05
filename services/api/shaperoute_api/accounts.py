@@ -57,6 +57,9 @@ SESSION_DAYS = 90
 # account only read it (TASK-288). A session lasts as much longer, so it
 # never ends sooner than SESSION_DAYS after its real last use.
 USE_WRITTEN_EVERY = timedelta(hours=1)
+# Expired sessions are deleted at most this often per process, on the next
+# new session (TASK-573 part B, open_session).
+SWEEP_EVERY = timedelta(days=1)
 TOKEN_BYTES = 32
 MIN_PASSWORD_LENGTH = 8
 # Argon2 reads it all: a cap keeps a megabyte "password" from costing time.
@@ -64,7 +67,10 @@ MAX_PASSWORD_LENGTH = 128
 MAX_EMAIL_LENGTH = 254
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 USERNAME_PATTERN = r"^[A-Za-z0-9_.]{3,20}$"
+# Wrong passwords for one email from one client, and from all of them
+# (TASK-567 part C2), in FAILED_WINDOW_S.
 MAX_FAILED_SIGN_INS = 5
+MAX_FAILED_PER_EMAIL = 50
 FAILED_WINDOW_S = 15 * 60
 
 Role = Literal["user", "admin"]
@@ -219,9 +225,50 @@ def now_utc() -> datetime:
     return datetime.now(UTC)
 
 
-def open_session(conn: psycopg.Connection[DictRow], user_id: int, now: datetime) -> str:
+def session_ended_before(now: datetime) -> datetime:
+    """A session last used at or before this instant has expired: the
+    bound of `Accounts.current_user` and of the sweep."""
+    return now - timedelta(days=SESSION_DAYS) - USE_WRITTEN_EVERY
+
+
+@dataclass
+class SessionSweep:
+    """When expired sessions were last deleted, one per Accounts.
+
+    An expired session's row used to go only when its token came back
+    (current_user); a phone reinstalled or lost never sends it again, and
+    its row, with its device times, stayed forever. A new session, where the
+    table grows, deletes every expired one at most once every SWEEP_EVERY
+    (TASK-573 part B). They open nothing already, so a token swept answers
+    not_signed_in instead of session_expired: the app treats the two alike
+    (the session ended, sign in again)."""
+
+    swept_at: datetime | None = None
+    lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+    def due(self, now: datetime) -> bool:
+        """True once every SWEEP_EVERY, and marks it done."""
+        with self.lock:
+            if self.swept_at is not None and now - self.swept_at < SWEEP_EVERY:
+                return False
+            self.swept_at = now
+            return True
+
+
+def open_session(
+    conn: psycopg.Connection[DictRow],
+    user_id: int,
+    now: datetime,
+    sweep: SessionSweep | None = None,
+) -> str:
     """A new session of `user_id` in the transaction of `conn`: its token.
-    Also for the sign-ins with Apple and Google (sign_in_providers.py)."""
+    Also for the sign-ins with Apple and Google (sign_in_providers.py).
+    With a `sweep` that is due, also deletes everyone's expired sessions."""
+    if sweep is not None and sweep.due(now):
+        conn.execute(
+            "DELETE FROM sessions WHERE last_used_at <= %s",
+            (session_ended_before(now),),
+        )
     token = secrets.token_urlsafe(TOKEN_BYTES)
     conn.execute(
         "INSERT INTO sessions (token_hash, user_id, created_at, last_used_at)"
@@ -232,45 +279,73 @@ def open_session(conn: psycopg.Connection[DictRow], user_id: int, now: datetime)
 
 
 class FailedSignIns:
-    """Wrong passwords per email address in the last `window_s` seconds."""
+    """Wrong passwords in the last `window_s` seconds, counted twice: per
+    email and IP address of the client (`limit`), and per email whatever the
+    client (`email_limit`). TASK-567 part C2: counted per email only, anyone
+    who knew an address kept its owner out; the IP alone would let many
+    machines guess on, hence the higher ceiling per email. `client` None is
+    a check from a session already open (contact.py): counted on its own,
+    and holding up every client of the email too, as before (guessing
+    there is guessing here), since a stranger has no session to do it."""
 
     def __init__(
         self,
         limit: int = MAX_FAILED_SIGN_INS,
         window_s: float = FAILED_WINDOW_S,
         clock: Callable[[], float] = time.monotonic,
+        email_limit: int = MAX_FAILED_PER_EMAIL,
     ) -> None:
         self._limit = limit
+        self._email_limit = email_limit
         self._window_s = window_s
         self._clock = clock
-        self._fails: dict[str, deque[float]] = {}
+        self._by_client: dict[tuple[str, str | None], deque[float]] = {}
+        self._by_email: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
 
-    def wait_s(self, email: str) -> float:
-        """0 if the email may try, or the seconds before it may."""
+    def wait_s(self, email: str, client: str | None = None) -> float:
+        """0 if the email may try from `client`, or the seconds before it
+        may."""
         now = self._clock()
         with self._lock:
-            # Forget addresses with no recent failure, so the dict does not grow.
-            for other in [
-                e for e, f in self._fails.items() if f[-1] <= now - self._window_s
-            ]:
-                del self._fails[other]
-            fails = self._fails.get(email)
-            if fails is None:
-                return 0.0
-            while fails and fails[0] <= now - self._window_s:
-                fails.popleft()
-            if len(fails) < self._limit:
-                return 0.0
-            return fails[0] + self._window_s - now
+            return max(
+                self._wait(self._by_client, (email, client), self._limit, now),
+                self._wait(self._by_client, (email, None), self._limit, now),
+                self._wait(self._by_email, email, self._email_limit, now),
+            )
 
-    def failed(self, email: str) -> None:
-        with self._lock:
-            self._fails.setdefault(email, deque()).append(self._clock())
+    def _wait(
+        self, fails_of: dict[Any, deque[float]], key: Any, limit: int, now: float
+    ) -> float:
+        # Forget keys with no recent failure, so the dict does not grow.
+        for other in [k for k, f in fails_of.items() if f[-1] <= now - self._window_s]:
+            del fails_of[other]
+        fails = fails_of.get(key)
+        if fails is None:
+            return 0.0
+        while fails and fails[0] <= now - self._window_s:
+            fails.popleft()
+        if len(fails) < limit:
+            return 0.0
+        return fails[-limit] + self._window_s - now
 
-    def succeeded(self, email: str) -> None:
+    def failed(self, email: str, client: str | None = None) -> None:
+        now = self._clock()
         with self._lock:
-            self._fails.pop(email, None)
+            self._by_client.setdefault((email, client), deque()).append(now)
+            self._by_email.setdefault(email, deque()).append(now)
+
+    def succeeded(self, email: str, client: str | None = None) -> None:
+        """The right password from `client`: its count and the email's
+        start again. Without a client (a reset of the password): every
+        count of the email."""
+        with self._lock:
+            self._by_email.pop(email, None)
+            if client is not None:
+                self._by_client.pop((email, client), None)
+                return
+            for key in [k for k in self._by_client if k[0] == email]:
+                del self._by_client[key]
 
 
 @dataclass
@@ -282,6 +357,7 @@ class Accounts:
     # Argon2id with the library's defaults (RFC 9106's second choice).
     hasher: PasswordHasher = field(default_factory=PasswordHasher)
     failed: FailedSignIns = field(default_factory=FailedSignIns)
+    sweep: SessionSweep = field(default_factory=SessionSweep)
 
     def __post_init__(self) -> None:
         # Checked against when the email is unknown: the answer takes as long
@@ -354,8 +430,12 @@ class Accounts:
         ADR-0282). «Forgot password» still gives it one."""
         return self.hasher.hash(secrets.token_bytes(TOKEN_BYTES))
 
-    def sign_in(self, body: SignInRequestBody) -> SessionBody:
-        wait = self.failed.wait_s(body.email)
+    def sign_in(
+        self, body: SignInRequestBody, client: str | None = None
+    ) -> SessionBody:
+        """A session for the right password; the wrong ones counted per
+        email and `client`, the IP address of the request (FailedSignIns)."""
+        wait = self.failed.wait_s(body.email, client)
         if wait > 0:
             raise AccountError(
                 429, "too_many_requests", TOO_MANY_TRIES, math.ceil(wait)
@@ -367,10 +447,10 @@ class Accounts:
                 (body.email,),
             ).fetchone()
             if not self._matches(row, body.password):
-                self.failed.failed(body.email)
+                self.failed.failed(body.email, client)
                 raise AccountError(401, "wrong_credentials", WRONG_CREDENTIALS)
             assert row is not None
-            self.failed.succeeded(body.email)
+            self.failed.succeeded(body.email, client)
             if self.hasher.check_needs_rehash(row["password_hash"]):
                 conn.execute(
                     "UPDATE users SET password_hash = %s WHERE id = %s",
@@ -398,7 +478,7 @@ class Accounts:
                 {
                     "token": token_hash(token),
                     "now": now,
-                    "ended": now - timedelta(days=SESSION_DAYS) - USE_WRITTEN_EVERY,
+                    "ended": session_ended_before(now),
                     "written": now - USE_WRITTEN_EVERY,
                 },
             ).fetchone()
@@ -436,7 +516,7 @@ class Accounts:
         self, conn: psycopg.Connection[DictRow], user_id: int, now: datetime
     ) -> str:
         # A method of its own: test_connection_pool.py breaks it on purpose.
-        return open_session(conn, user_id, now)
+        return open_session(conn, user_id, now, self.sweep)
 
 
 bearer = HTTPBearer(auto_error=False, description="The token of POST /session.")
@@ -491,10 +571,13 @@ def account_routes() -> APIRouter:
 
     @router.post("/session")
     def sign_in(
+        request: Request,
         body: SignInRequestBody,
         accounts: Annotated[Accounts, Depends(accounts_of)],
     ) -> SessionBody:
-        return accounts.sign_in(body)
+        # The client's own address behind Caddy (FORWARDED_ALLOW_IPS).
+        client = request.client.host if request.client else None
+        return accounts.sign_in(body, client)
 
     # Only this phone's session: the others stay signed in.
     @router.delete("/session", status_code=204)

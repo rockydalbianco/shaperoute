@@ -17,6 +17,8 @@ final class TrackRecorder: NSObject {
     private let location = CLLocationManager()
     private var routeBuilder: HKWorkoutRouteBuilder?
     private(set) var log = TrackLog()
+    /// The top speed and the waves so far, on the water (TASK-533 part F).
+    private(set) var water = WaterLive()
     private var recording = false
 
     override init() {
@@ -30,8 +32,11 @@ final class TrackRecorder: NSObject {
     /// for now, during the countdown. In the air (TASK-305 part R4) the
     /// positions are a flight's: Apple's `.airborne` does not hold them to
     /// roads and paths.
-    func prepare(store: HKHealthStore, ride: Bool, air: Bool = false) {
+    /// On the water (TASK-533 part F) as a ride: Apple's `.otherNavigation`
+    /// does not hold the positions to roads.
+    func prepare(store: HKHealthStore, ride: Bool, air: Bool = false, waves: Bool = false) {
         log = TrackLog()
+        water = WaterLive(waves: waves)
         routeBuilder = HKHealthStore.isHealthDataAvailable()
             ? HKWorkoutRouteBuilder(healthStore: store, device: nil) : nil
         location.activityType = air ? .airborne : ride ? .otherNavigation : .fitness
@@ -50,6 +55,7 @@ final class TrackRecorder: NSObject {
 
     func resume(at ms: Int64) {
         log.resume(at: ms)
+        water.resume()
     }
 
     /// No more positions: the workout ended, or never started.
@@ -74,6 +80,7 @@ final class TrackRecorder: NSObject {
         routeBuilder?.discard()
         routeBuilder = nil
         log = TrackLog()
+        water = WaterLive()
     }
 
     private func received(_ locations: [CLLocation]) {
@@ -87,12 +94,16 @@ final class TrackRecorder: NSObject {
             routeBuilder?.insertRouteData(good) { _, _ in }
         }
         for fix in locations where fix.horizontalAccuracy >= 0 {
+            let kept = log.fixes.count
             log.add(
                 TrackFixPoint(
                     point: LatLon(fix.coordinate.latitude, fix.coordinate.longitude),
                     timeMs: Int64((fix.timestamp.timeIntervalSince1970 * 1000).rounded(.down)),
                     accuracyM: fix.horizontalAccuracy,
                     altitudeM: fix.verticalAccuracy >= 0 ? fix.altitude : nil))
+            if log.fixes.count > kept, let last = log.fixes.last {
+                water.add(last, pauses: log.pauses)
+            }
             onFix?(fix)
         }
     }

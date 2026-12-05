@@ -2,6 +2,8 @@ import type { LatLon } from "@shaperoute/shared-types";
 import * as Location from "expo-location";
 import { useEffect, useRef, useState } from "react";
 
+import { metresBetween } from "../map/coordinates";
+
 /**
  * The start of «Draw» by the name of its street (TASK-361): «Via Roma,
  * Levico Terme» in place of «Starting from your position.». The phone's own
@@ -40,14 +42,6 @@ function clean(value: string | null | undefined): string | null {
 
 /** A GPS that moves less than this keeps the name it has: no new question. */
 export const RENAME_AFTER_M = 75;
-
-/** Metres between two points close to each other. */
-export function metresBetween([lat1, lon1]: LatLon, [lat2, lon2]: LatLon): number {
-  const toRad = Math.PI / 180;
-  const x = (lon2 - lon1) * toRad * Math.cos(((lat1 + lat2) / 2) * toRad);
-  const y = (lat2 - lat1) * toRad;
-  return Math.hypot(x, y) * 6_371_000;
-}
 
 type Geocode = (point: LatLon) => Promise<Address[]>;
 

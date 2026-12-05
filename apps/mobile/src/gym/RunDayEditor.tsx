@@ -24,7 +24,7 @@ import { steppedPlanDistance } from "./planUnits";
 import { runInWeek } from "./program";
 import { proposedRun } from "./proposal";
 import { roundRunDistance, RUN_KINDS, runAmount, runDistanceValue } from "./runDay";
-import { clock, paceOf } from "./runPace";
+import { paceOf, paceText } from "./runPace";
 
 /** The steps of the boxes: half a km (half a mile with miles, TASK-560 A),
  * five minutes, one rep. */
@@ -171,7 +171,9 @@ export function RunDayEditor({
               testID={`run-kind-${one.kind}`}
             >
               <Text style={styles.kindTitle}>{t(one.title)}</Text>
-              <Text style={styles.kindLine}>{t(one.line)}</Text>
+              <Text style={styles.kindLine}>
+                {t(units === "mi" && one.lineMi !== undefined ? one.lineMi : one.line)}
+              </Text>
             </Pressable>
           );
         })}
@@ -210,7 +212,7 @@ export function RunDayEditor({
         </View>
         {runner !== undefined && (
           <Text style={styles.paceLine} testID="run-pace">
-            {t("at {pace}/km", { pace: clock(paceOf(run, runner)) })}
+            {t("at {pace}", { pace: paceText(paceOf(run, runner), units) })}
           </Text>
         )}
         {run.kind === "intervals" ? (

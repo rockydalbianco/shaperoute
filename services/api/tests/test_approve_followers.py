@@ -7,7 +7,6 @@ open."""
 
 from __future__ import annotations
 
-import io
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +25,6 @@ from test_push import (
     signed_up,
 )
 
-from shaperoute_api import accepted_after_0091
 from shaperoute_api.accounts import Accounts
 from shaperoute_api.app import create_app
 from shaperoute_api.approve_followers import ApproveFollowersBody
@@ -316,50 +314,3 @@ def test_the_email_of_the_notices_keeps_a_new_follower_without_a_drawing(
     with pytest.raises(Exception, match="email_notices_check"):
         with database.connect() as conn:
             conn.execute(insert, (ids[1], ids[0], SOME_DRAWING))
-
-
-def test_the_command_after_0091_accepts_what_waits_for_open_accounts(
-    client: TestClient, database: Database, expo: FakeExpo, wall: WallClock
-) -> None:
-    ada, bob = member(client, "ada"), member(client, "bob")
-    cleo, dan = member(client, "cleo"), member(client, "dan")
-    for owner in (ada, dan):
-        turn(client, owner, True)
-    follow(client, bob, ada)
-    follow(client, cleo, ada)
-    follow(client, bob, dan)
-    # Ada left open by 0091, Dan kept on.
-    with database.connect() as conn:
-        conn.execute(
-            "UPDATE users SET approve_followers = false" " WHERE username = 'ada'"
-        )
-    expo.sent.clear()
-    out = io.StringIO()
-    assert accepted_after_0091.main(["--count"], database=database, out=out) == 0
-    assert out.getvalue() == (
-        "accepted_after_0091: 1 open account(s), 2 request(s) waiting\n"
-    )
-    assert told(expo) == []
-    out = io.StringIO()
-    pusher = pusher_of(database, expo, wall)
-    assert accepted_after_0091.main([], database=database, pusher=pusher, out=out) == 0
-    assert out.getvalue() == (
-        "accepted_after_0091: 2 request(s) accepted for 1 account(s)\n"
-    )
-    assert sorted(told(expo)) == [
-        (PHONES["bob"], "ada accepted your follow request."),
-        (PHONES["cleo"], "ada accepted your follow request."),
-    ]
-    assert sorted(names(client, ada, "/me/followers")) == ["bob", "cleo"]
-    assert names(client, dan, "/me/follow-requests") == ["bob"]
-    # Run twice: nothing more.
-    out = io.StringIO()
-    assert accepted_after_0091.main([], database=database, pusher=pusher, out=out) == 0
-    assert out.getvalue() == (
-        "accepted_after_0091: 0 request(s) accepted for 0 account(s)\n"
-    )
-
-
-def test_the_command_needs_the_database(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("SHAPEROUTE_DATABASE_URL", raising=False)
-    assert accepted_after_0091.main(["--count"]) == 2

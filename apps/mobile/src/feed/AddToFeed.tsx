@@ -19,6 +19,7 @@ import { PhotoPostForm } from "../imports/PhotoPostForm";
 import { filePickerAvailable, type PickFile } from "../imports/pickActivityFile";
 import type { PickPhoto } from "../social/PublicParts";
 import { t } from "../i18n";
+import { USER_RECIPES_ON } from "../nutrition/userRecipes/userRecipesOn";
 import {
   color,
   fontSize,
@@ -39,6 +40,7 @@ import {
 } from "./addToFeedEntries";
 import { PastActivityPost } from "./PastActivityPost";
 import { PlanPostFlow } from "./PlanPostFlow";
+import { RecipePostFlow } from "./RecipePostFlow";
 import { RoutinePostFlow } from "./RoutinePostFlow";
 import { SleepPostPage } from "./SleepPostPage";
 
@@ -82,7 +84,10 @@ type Props = {
  * the phone has a reader of it, so in no build until part C. «Already
  * recorded» (TASK-481 part F) lists the activities of «My activities» not
  * in the Feed yet, and opens the form of «Edit post» of the one chosen:
- * «‹» goes back to that list first.
+ * «‹» goes back to that list first. «Recipe» (TASK-564 part C2, ADR-0442)
+ * is «Choose a recipe» among the ones written on the phone, or the guide
+ * to write one, then its publishing: there only while the users' recipes
+ * are on (`USER_RECIPES_ON`); once one is on MuW the Feed reads again.
  */
 export function AddToFeed({
   onRecord,
@@ -108,6 +113,7 @@ export function AddToFeed({
     record: onRecord !== undefined,
     filePicker: available,
     sleep: sleepPostsOn() && reader !== null,
+    recipe: USER_RECIPES_ON,
   });
   const entry = entries.find(({ id }) => id === chosen) ?? null;
   const close = () => {
@@ -238,6 +244,18 @@ export function AddToFeed({
                   onDone={close}
                   fetchFn={fetchFn}
                   width={width - 2 * (space.lg + space.md)}
+                />
+              </View>
+            )}
+            {USER_RECIPES_ON && entry?.id === "recipe" && (
+              <View style={styles.card}>
+                <RecipePostFlow
+                  onDone={(published) => {
+                    close();
+                    if (published) {
+                      onActivityPosted?.();
+                    }
+                  }}
                 />
               </View>
             )}

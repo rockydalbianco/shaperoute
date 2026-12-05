@@ -8,6 +8,7 @@ import one from "../fixtures/yoga-class.json" with { type: "json" };
 import list from "../fixtures/yoga-classes.json" with { type: "json" };
 import teacherMe from "../fixtures/yoga-teacher-me.json" with { type: "json" };
 import {
+  CLIENT_KEY_PATTERN,
   YOGA_CLASS_ABOUT_MAX,
   YOGA_CLASS_LANGUAGES,
   YOGA_CLASS_LEVELS,
@@ -142,6 +143,7 @@ test("a teacher's request keeps the limits, with its offset", () => {
   assert.ok(asked.minutes <= YOGA_CLASS_MINUTES_MAX);
   assert.ok(asked.seats >= 1 && asked.seats <= YOGA_CLASS_SEATS_MAX);
   assert.match(asked.link, /^https:\/\/\S+$/);
+  assert.match(asked.client_key ?? "", CLIENT_KEY_PATTERN);
   assert.ok(!("price" in asked));
 });
 

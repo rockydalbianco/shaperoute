@@ -5,12 +5,16 @@
 # side, creates the new ones and deletes the merged ones; a branch with
 # commits on both sides is left alone and named in red.
 #
-# It needs the secret MIRROR_TOKEN: a classic token (scope `repo`) of an
-# account that writes in rockydalbianco/shaperoute. Without it nothing is
-# mirrored, and the run says so. The pushes made here with the token of the
-# workflow start no other workflow: a branch mirrored into MUW runs its CI
-# in the other repository, and its pull request here. This file reaches the
-# other repository too, where it does nothing: it runs only under LPPL1316.
+# It needs the secret MIRROR_TOKEN: a classic token (scopes `repo` and
+# `workflow`) of an account that writes in rockydalbianco/shaperoute and in
+# LPPL1316/MUW. Without it nothing is mirrored, and the run says so. The
+# pushes made here with the token of the workflow start no other workflow: a
+# branch mirrored into MUW runs its CI in the other repository, and its pull
+# request here. That token can never write a commit that touches
+# .github/workflows/ (GitHub refuses it to an App): such a push, refused,
+# is tried once more here with MIRROR_TOKEN, the fallback (TASK-577). This
+# file reaches the other repository too, where it does nothing: it runs only
+# under LPPL1316.
 name: Mirror
 
 on:
@@ -32,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Mirror
         env:
@@ -45,4 +49,5 @@ jobs:
           fi
           python3 tools/mirror_repos.py \
             "https://x-access-token:${HERE_TOKEN}@github.com/${GITHUB_REPOSITORY}" \
-            "https://x-access-token:${MIRROR_TOKEN}@github.com/rockydalbianco/shaperoute"
+            "https://x-access-token:${MIRROR_TOKEN}@github.com/rockydalbianco/shaperoute" \
+            "https://x-access-token:${MIRROR_TOKEN}@github.com/${GITHUB_REPOSITORY}"

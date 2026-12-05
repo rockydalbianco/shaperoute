@@ -24,6 +24,9 @@ from test_personal_bests import (
 
 from shaperoute_api.db import Database, migrations
 from shaperoute_api.matches import (
+    HEAT_COLUMNS,
+    HEAT_ROWS,
+    HEAT_ZONE_MAX_S,
     MATCH_SPORTS,
     MAX_HALF_S,
     PITCH_ANGLE_SLACK_DEG,
@@ -37,6 +40,7 @@ FIXTURES = REPO / "packages" / "shared-types" / "fixtures"
 CONTRACT = REPO / "packages" / "shared-types" / "src" / "match.ts"
 MIGRATION = "0102_matches.sql"
 PITCH_MIGRATION = "0105_match_pitch.sql"
+HEAT_MIGRATION = "0108_match_heat.sql"
 Headers = dict[str, str]
 
 
@@ -47,6 +51,12 @@ def match(**changes: Any) -> dict[str, Any]:
 
 def pitch(**changes: Any) -> dict[str, Any]:
     body = json.loads((FIXTURES / "match-pitch.json").read_text(encoding="utf-8"))
+    return {**body, **changes}
+
+
+def heat(**changes: Any) -> dict[str, Any]:
+    """The example heat map, with its pitch (fixtures/match-heat.json)."""
+    body = json.loads((FIXTURES / "match-heat.json").read_text(encoding="utf-8"))
     return {**body, **changes}
 
 
@@ -120,6 +130,41 @@ _SKEW = [[46.0670355, 11.1209329], [46.0673431, 11.1221509]]
 def test_what_a_pitch_cannot_be(changes: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         MatchRequestBody.model_validate(match(pitch=pitch(**changes)))
+
+
+def test_the_contract_says_the_same_heat_zones() -> None:
+    contract = CONTRACT.read_text(encoding="utf-8")
+    assert f"MATCH_HEAT_COLUMNS = {HEAT_COLUMNS};" in contract
+    assert f"MATCH_HEAT_ROWS = {HEAT_ROWS};" in contract
+    assert f"MATCH_HEAT_ZONE_MAX_S = {HEAT_ZONE_MAX_S};" in contract
+
+
+def test_the_example_heat_map_is_a_heat_map() -> None:
+    body = MatchRequestBody.model_validate(match(**heat()))
+    assert body.heat is not None and len(body.heat) == HEAT_COLUMNS * HEAT_ROWS
+    assert body.pitch is not None
+    assert MatchRequestBody.model_validate(match(**heat(heat=None))).heat is None
+
+
+_ZONES = HEAT_COLUMNS * HEAT_ROWS
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        # Without its pitch.
+        {"pitch": None},
+        {"heat": [0] * (_ZONES - 1)},
+        {"heat": [0] * (_ZONES + 1)},
+        {"heat": [-1] + [0] * (_ZONES - 1)},
+        {"heat": [HEAT_ZONE_MAX_S + 1] + [0] * (_ZONES - 1)},
+        {"heat": [1.5] + [0] * (_ZONES - 1)},
+        {"heat": ["10"] + [0] * (_ZONES - 1)},
+    ],
+)
+def test_what_a_heat_map_cannot_be(changes: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        MatchRequestBody.model_validate(match(**heat(**changes)))
 
 
 def test_names_are_kept_without_the_spaces_around() -> None:
@@ -196,6 +241,24 @@ def test_its_pitch_is_saved_and_given_back(
     assert again.status_code == 200 and again.json()["pitch"] is None
     tapped = put(client, me, pitch=pitch(source="taps"))
     assert tapped.json()["pitch"]["source"] == "taps"
+
+
+def test_its_heat_map_is_saved_and_given_back(
+    client: TestClient, database: Database  # noqa: F811
+) -> None:
+    me = signed_up(client, 1)
+    football(client, me)
+    answer = put(client, me, **heat())
+    assert answer.status_code == 201, answer.text
+    assert answer.json()["heat"] == heat()["heat"]
+    got = client.get(f"/me/matches/{KEYS[0]}", headers=me).json()
+    assert got["heat"] == heat()["heat"] and got["pitch"] == heat()["pitch"]
+    # Sent again without it, the match has none: what was sent replaces.
+    again = put(client, me, pitch=pitch())
+    assert again.status_code == 200 and again.json()["heat"] is None
+    # A heat map without its pitch is refused, and what was there stays.
+    assert put(client, me, heat=heat()["heat"]).status_code == 422
+    assert client.get(f"/me/matches/{KEYS[0]}", headers=me).json()["pitch"] == pitch()
 
 
 def test_a_pitch_of_no_pitch_is_refused(
@@ -382,3 +445,36 @@ def test_the_pitch_migration_leaves_the_matches_of_before_without_one(
     assert column is not None
     assert column["is_nullable"] == "YES" and column["column_default"] is None
     assert check is not None and "jsonb_typeof(pitch)" in check["def"]
+
+
+def test_the_heat_migration_leaves_the_matches_of_before_without_one(
+    database_url: str, tmp_path: Path
+) -> None:
+    ours = [path for path in migrations() if path.name == HEAT_MIGRATION]
+    assert len(ours) == 1
+    for path in migrations():
+        if path.name < HEAT_MIGRATION:
+            shutil.copy(path, tmp_path / path.name)
+    migrated = Database(database_url)
+    migrated.migrate(tmp_path)
+    with migrated.connect() as conn:
+        before = conn.execute(
+            "SELECT count(*) AS n FROM information_schema.columns"
+            " WHERE table_name = 'run_matches' AND column_name = 'heat'"
+        ).fetchone()
+    assert before is not None and before["n"] == 0
+    shutil.copy(ours[0], tmp_path / HEAT_MIGRATION)
+    assert migrated.migrate(tmp_path) == [HEAT_MIGRATION.removesuffix(".sql")]
+    assert migrated.migrate(tmp_path) == []
+    with migrated.connect() as conn:
+        column = conn.execute(
+            "SELECT is_nullable, column_default FROM information_schema.columns"
+            " WHERE table_name = 'run_matches' AND column_name = 'heat'"
+        ).fetchone()
+        check = conn.execute(
+            "SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint"
+            " WHERE conname = 'run_matches_heat_check'"
+        ).fetchone()
+    assert column is not None
+    assert column["is_nullable"] == "YES" and column["column_default"] is None
+    assert check is not None and "pitch IS NOT NULL" in check["def"]

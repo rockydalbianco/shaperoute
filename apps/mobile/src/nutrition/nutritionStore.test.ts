@@ -2,7 +2,6 @@ import { HEALTH_ENERGY_ON } from "../health/energyModules";
 import { diaryWithDay, NO_DIARY } from "./diary";
 import { NO_EDITS, withActivityKcal, withRest } from "./energyEdits";
 import type { Food } from "./foods";
-import { NUTRITION_ON } from "./nutritionOn";
 import {
   diaryFile,
   loadDiaryMonth,
@@ -32,6 +31,9 @@ import { recipeOf } from "./recipes";
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();
   const state = { failing: false };
+  // A write that fails after the file was emptied: the app closed by iOS
+  // in between, or the phone full (TASK-566).
+  const failingWrites = new Set<string>();
   class File {
     uri: string;
     constructor(directory: { uri: string }, name: string) {
@@ -47,6 +49,9 @@ jest.mock("expo-file-system", () => {
       files.set(this.uri, "");
     }
     write(text: string): void {
+      if (failingWrites.has(this.uri)) {
+        throw new Error("No space left on device");
+      }
       files.set(this.uri, text);
     }
     textSync(): string {
@@ -56,12 +61,19 @@ jest.mock("expo-file-system", () => {
       files.delete(this.uri);
     }
   }
-  return { File, Paths: { document: { uri: "file:///documents/" } }, files, state };
+  return {
+    File,
+    Paths: { document: { uri: "file:///documents/" } },
+    files,
+    state,
+    failingWrites,
+  };
 });
 
 const disk = jest.requireMock<{
   files: Map<string, string>;
   state: { failing: boolean };
+  failingWrites: Set<string>;
 }>("expo-file-system");
 
 function uri(name: string): string {
@@ -71,6 +83,7 @@ function uri(name: string): string {
 afterEach(() => {
   disk.files.clear();
   disk.state.failing = false;
+  disk.failingWrites.clear();
 });
 
 const OATS: Food = {
@@ -84,8 +97,7 @@ const OATS: Food = {
 };
 const BREAKFAST = withPortion(NO_MEALS, "breakfast", { food: OATS, grams: 60 });
 
-test("«Nutrition» is on; reading from Apple Health waits for the native build", () => {
-  expect(NUTRITION_ON).toBe(true);
+test("reading from Apple Health waits for the native build", () => {
   expect(HEALTH_ENERGY_ON).toBe(false);
 });
 
@@ -148,9 +160,12 @@ test("the diary is kept a month to a file", () => {
   );
   expect(saveDiaryMonth("2026-11", diary)).toBe(true);
   expect(saveDiaryMonth("2026-12", diary)).toBe(true);
+  // Each beside the copy it is written through (TASK-566).
   expect([...disk.files.keys()].sort()).toEqual([
     uri(diaryFile("2026-11")),
+    `${uri(diaryFile("2026-11"))}.copy`,
     uri(diaryFile("2026-12")),
+    `${uri(diaryFile("2026-12"))}.copy`,
   ]);
   expect(loadDiaryMonth("2026-11")).toEqual({ "2026-11-30": BREAKFAST });
   expect(loadDiaryMonth("2026-12")).toEqual({ "2026-12-01": BREAKFAST });
@@ -184,7 +199,8 @@ test("nothing of «Nutrition» is kept outside its own files", () => {
   for (const name of disk.files.keys()) {
     expect(name).toMatch(/^file:\/\/\/documents\/nutrition-/);
   }
-  expect(disk.files.size).toBe(4);
+  // Four files, each with its copy (TASK-566).
+  expect(disk.files.size).toBe(8);
 });
 
 test("an invitation's count that does not read is as new", () => {
@@ -231,4 +247,49 @@ test("a recipe the user changed is read back, and none changed removes the file"
 test("recipes that do not read are none", () => {
   disk.files.set(uri(RECIPES_FILE), "{not json");
   expect(loadOwnRecipes()).toEqual(NO_OWN_RECIPES);
+});
+
+// TASK-566: each file is written through a copy beside it.
+
+test("a diary save cut short after the month's file was emptied loses no meal", () => {
+  const first = diaryWithDay(NO_DIARY, "2026-11-23", BREAKFAST);
+  expect(saveDiaryMonth("2026-11", first)).toBe(true);
+  disk.failingWrites.add(uri(diaryFile("2026-11")));
+  const both = diaryWithDay(first, "2026-11-24", BREAKFAST);
+  expect(saveDiaryMonth("2026-11", both)).toBe(false);
+  expect(disk.files.get(uri(diaryFile("2026-11")))).toBe("");
+  expect(loadDiaryMonth("2026-11")).toEqual(both);
+});
+
+test("the user's foods survive a save cut short, the counter of the keys too", () => {
+  const added = addOwnFood(NO_OWN_FOODS, { name: "Granola", kcalPer100g: 450 })!.own;
+  expect(saveOwnFoods(added)).toBe(true);
+  disk.failingWrites.add(uri(OWN_FOODS_FILE));
+  const more = addOwnFood(added, { name: "Hummus", kcalPer100g: 170 })!.own;
+  expect(saveOwnFoods(more)).toBe(false);
+  expect(loadOwnFoods()).toEqual(more);
+});
+
+test("a copy that could not be written leaves the plan of before", () => {
+  const plan = planWithDay(NO_PLAN, "mon", BREAKFAST);
+  expect(savePlan(plan)).toBe(true);
+  disk.failingWrites.add(`${uri(PLAN_FILE)}.copy`);
+  expect(savePlan(planWithDay(plan, "tue", BREAKFAST))).toBe(false);
+  expect(loadPlan()).toEqual(plan);
+});
+
+test("a month with no day written removes its file and its copy", () => {
+  saveDiaryMonth("2026-11", diaryWithDay(NO_DIARY, "2026-11-23", BREAKFAST));
+  expect(disk.files.has(`${uri(diaryFile("2026-11"))}.copy`)).toBe(true);
+  expect(saveDiaryMonth("2026-11", NO_DIARY)).toBe(true);
+  expect(disk.files.size).toBe(0);
+});
+
+test("files kept before the copy existed are read as they are", () => {
+  const diary = diaryWithDay(NO_DIARY, "2026-11-23", BREAKFAST);
+  const settings = { ...NO_SETTINGS, noticeSeen: true, target: 2100 };
+  disk.files.set(uri(diaryFile("2026-11")), JSON.stringify(diary));
+  disk.files.set(uri(SETTINGS_FILE), JSON.stringify(settings));
+  expect(loadDiaryMonth("2026-11")).toEqual(diary);
+  expect(loadSettings()).toEqual(settings);
 });

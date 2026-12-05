@@ -221,6 +221,16 @@ SAME_ROUTES_AS: dict[str, str] = {
     # (which already hung on the load). The paddling keeps its fingerprint.
     "17ef3bbcf27e": "03eab452d46d",  # every route but a swim
     "e7605969c56c": "95e194a82958",  # the swims
+    # TASK-568: a side of no length in an outline's stroke is its first
+    # point, not a division by zero; every outline read before is the same.
+    "f7896790c1f0": "17ef3bbcf27e",  # every route but a swim
+    "2b14b7299b12": "e7605969c56c",  # the swims
+    "edbd9a9cb0d8": "34ef85dd255b",  # the app's paddling examples
+    # TASK-570: a start beyond 85 degrees of latitude is refused
+    # (models.MAX_START_LAT); every route of the proof drawn the same.
+    "8a02091b6e7f": "f7896790c1f0",  # every route but a swim
+    "b32cc8810778": "2b14b7299b12",  # the swims
+    "ddc63458bf6a": "edbd9a9cb0d8",  # the app's paddling examples
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

@@ -9,6 +9,7 @@ import { keptList } from "../storage/keptList";
 import { type AccountOutcome, ask } from "./accounts";
 import { worthAgain } from "./drawings";
 import { isStretchRoutinePosted } from "./stretchRoutines";
+import { isRecord } from "./guards";
 
 /**
  * A stretching routine as a post (TASK-466 part EB, ADR-0378, docs/API.md
@@ -27,10 +28,6 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 
 function postPath(key: string): string {
   return `/me/routine-posts/${encodeURIComponent(key)}`;
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
 }
 
 export function isRoutinePostVisibility(

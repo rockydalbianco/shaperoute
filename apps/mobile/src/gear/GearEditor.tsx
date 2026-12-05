@@ -11,7 +11,7 @@ import {
   type GearRequest,
   type RunActivity,
 } from "@shaperoute/shared-types";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
   Alert,
   Image,
@@ -40,6 +40,7 @@ import {
   saveGearPhoto,
   deleteGear,
 } from "../api/gear";
+import { isoDate } from "../gym/program";
 import { t } from "../i18n";
 import { pickDrawingPhoto } from "../social/pickDrawingPhoto";
 import { runActivityOf, SPORTS } from "../settings/sport";
@@ -90,17 +91,38 @@ export const GEAR_SPORTS: readonly RunActivity[] = [
  * photo, the sports it starts with, a limit for what goes far, «Hide from
  * profile» and «Retire». «Save» sends it whole, then the photo.
  */
-export function GearEditor({ visible, onClose, ...rest }: Props) {
+export function GearEditor({ visible, onClose, onSaved, ...rest }: Props) {
+  // An item created by a «Save» whose photo then failed (TASK-571 part A):
+  // leaving the editor shows it in the list, as a save does.
+  const created = useRef(false);
+  const saved = () => {
+    created.current = false;
+    onSaved();
+  };
+  const leave = () => {
+    if (created.current) {
+      saved();
+    } else {
+      onClose();
+    }
+  };
   return (
     <Modal
       visible={visible}
       animationType="slide"
       statusBarTranslucent
-      onRequestClose={onClose}
+      onRequestClose={leave}
     >
       {visible && (
         <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-          <Editor onClose={onClose} {...rest} />
+          <Editor
+            onClose={leave}
+            onSaved={saved}
+            onCreated={() => {
+              created.current = true;
+            }}
+            {...rest}
+          />
         </SafeAreaProvider>
       )}
     </Modal>
@@ -152,7 +174,9 @@ export function boughtOn(
     return undefined;
   }
   const first = `${y}-${String(m).padStart(2, "0")}-01`;
-  if (first > today.toISOString().slice(0, 10)) {
+  // The phone's own day: in Italy the first hour of a month is still the
+  // last day of the month before in UTC (TASK-571 part A).
+  if (first > isoDate(today)) {
     return undefined;
   }
   if (kept !== undefined && kept.slice(0, 7) === first.slice(0, 7)) {
@@ -165,11 +189,12 @@ function Editor({
   item,
   onClose,
   onSaved,
+  onCreated,
   token,
   api,
   onSessionEnded,
   pick = pickDrawingPhoto,
-}: Omit<Props, "visible">) {
+}: Omit<Props, "visible"> & { onCreated: () => void }) {
   const insets = useSafeAreaInsets();
   const units = useUnits();
   const { baseUrl, fetchFn, key } = api;
@@ -192,6 +217,9 @@ function Editor({
   const [photo, setPhoto] = useState<PhotoChange>({ kind: "kept" });
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The id of the new item once a «Save» made it: a «Save» after its photo
+  // failed changes that item instead of adding a second one.
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const goesFar = lookOf(kind).measure === "distance";
 
   const shownPhoto =
@@ -273,16 +301,21 @@ function Editor({
     setBusy(true);
     setProblem(null);
     const options = { fetchFn, key };
+    const keptId = item?.id ?? createdId;
     const kept =
-      item === null
+      keptId === null
         ? await addGear(baseUrl, token, asked, options)
-        : await saveGear(baseUrl, token, item.id, asked, options);
+        : await saveGear(baseUrl, token, keptId, asked, options);
     if (kept.kind !== "ok") {
       setBusy(false);
       failed(kept);
       return;
     }
     const id = kept.value.id;
+    if (keptId === null) {
+      setCreatedId(id);
+      onCreated();
+    }
     const photoDone =
       photo.kind === "new"
         ? await saveGearPhoto(baseUrl, token, id, photo.base64, options)

@@ -2,6 +2,7 @@ import {
   type Drawing,
   isPhotoPost,
   PLAN_SOURCE,
+  RECIPE_SOURCE,
   ROUTINE_SOURCE,
 } from "@shaperoute/shared-types";
 import { memo, useEffect, useRef, useState } from "react";
@@ -12,8 +13,10 @@ import { dayLabel } from "../activities/activityText";
 import { RUN_DRAWING_PAD, RunDrawing } from "../activities/RunDrawing";
 import { isTrackless } from "../activities/snow";
 import { isGymPlanPosted } from "../api/planPosts";
+import { isStretchRoutinePosted } from "../api/stretchRoutines";
 import { CardMapsCredit } from "../explore/RouteCard";
 import { useFeedMap } from "../feed/FeedMaps";
+import { postedRecipeOf } from "../feed/RecipePost";
 import { isSleepPost } from "../feed/sleepPost";
 import { SleepTile } from "../feed/SleepTile";
 import { GymTile } from "../gym/GymTile";
@@ -32,6 +35,8 @@ import { Tap } from "../ui/Tap";
 import { useDrawingsDoor } from "./drawingsDoor";
 import { useFollowsDoor } from "./followsDoor";
 import { PlanGridTile } from "./PlanGridTile";
+import { RecipeGridTile } from "./RecipeGridTile";
+import { RoutineGridTile } from "./RoutineGridTile";
 import { useSeen } from "./scrollSight";
 import { ThumbPhoto } from "./ThumbPhoto";
 
@@ -187,11 +192,11 @@ export function DrawingsGrid({ publicId, own, titled = true }: Props) {
       ) : shown.kind === "ready" ? (
         <>
           <View style={styles.grid}>
-            {/* A stretching routine posted (TASK-466 part EB) has no cell
-                yet: it comes with part EC, never as an empty line. The
-                shared type of a post's `source` names only a run's. */}
+            {/* A stretching routine posted has its cell (TASK-466 part
+                EC); one that does not read is left out, never shown as an
+                empty line. */}
             {shown.drawings
-              .filter(({ source }: { source?: string }) => source !== ROUTINE_SOURCE)
+              .filter((drawing) => !unreadRoutine(drawing) && !unreadRecipe(drawing))
               .map((drawing) => (
                 <DrawingCell
                   key={drawing.id}
@@ -221,6 +226,21 @@ export function DrawingsGrid({ publicId, own, titled = true }: Props) {
       ) : null}
     </View>
   );
+}
+
+/** A stretching routine posted whose routine this version cannot read: it
+ * has no line to draw either, so it has no cell. The shared type of a
+ * post's `source` names only a run's. */
+function unreadRoutine(drawing: Drawing): boolean {
+  const source: string | undefined = drawing.source;
+  return source === ROUTINE_SOURCE && !isStretchRoutinePosted(drawing.routine);
+}
+
+/** A member's recipe posted (TASK-564 part C2) whose recipe this version
+ * cannot read, or does not show yet: no cell, the same. */
+function unreadRecipe(drawing: Drawing): boolean {
+  const source: string | undefined = drawing.source;
+  return source === RECIPE_SOURCE && postedRecipeOf(drawing) === null;
 }
 
 /** A drawing is one line: the run, drawn in the route's yellow as in «Feed». */
@@ -265,6 +285,12 @@ const DrawingCell = memo(function DrawingCell({
   const source: string | undefined = drawing.source;
   const plan =
     source === PLAN_SOURCE && isGymPlanPosted(drawing.plan) ? drawing.plan : null;
+  const routine =
+    source === ROUTINE_SOURCE && isStretchRoutinePosted(drawing.routine)
+      ? drawing.routine
+      : null;
+  // A member's recipe posted (TASK-564 part C2): read by its name.
+  const recipe = postedRecipeOf(drawing);
   return (
     <Tap
       ref={place}
@@ -274,7 +300,7 @@ const DrawingCell = memo(function DrawingCell({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={t("{title}, open on the map", {
-        title: drawingName(drawing),
+        title: recipe?.name ?? drawingName(drawing),
       })}
       testID="drawing-cell"
     >
@@ -287,6 +313,14 @@ const DrawingCell = memo(function DrawingCell({
       ) : /* A gym plan posted: its name and week (TASK-485 part C). */
       plan !== null ? (
         <PlanGridTile plan={plan} size={size} />
+      ) : /* A stretching routine posted: its name and first exercises
+         (TASK-466 part EC). */
+      routine !== null ? (
+        <RoutineGridTile routine={routine} size={size} />
+      ) : /* A member's recipe posted: its cover and its name (TASK-564
+         part C2). */
+      recipe !== null ? (
+        <RecipeGridTile recipe={recipe} cover={drawing.photos?.[0]} size={size} />
       ) : /* A workout at the gym has no line: its tile (TASK-385 B0). */
       isTrackless(drawing.activity) ? (
         <GymTile width={size} height={size} />

@@ -1,4 +1,3 @@
-import { NUTRITION_ON } from "../nutrition/nutritionOn";
 import { APP_PAGES, SKI_PAGES } from "../skimode/skiMode";
 import {
   barPagesOf,
@@ -6,6 +5,7 @@ import {
   isFlightMode,
   isMatchesMode,
   isOutingsMode,
+  isStretchMode,
   MATCHES_PAGES,
   isTrainingMode,
   isYogaMode,
@@ -14,9 +14,10 @@ import {
   pageAfterModeChange,
   pagesOfMode,
   shellPagesOf,
+  STRETCH_PAGES,
   TRAINING_PAGES,
-  trainingPagesOf,
   WATER_PAGES,
+  waterPagesOf,
   YOGA_PAGES,
 } from "./trainingMode";
 
@@ -28,22 +29,25 @@ describe("the training mode (TASK-490)", () => {
     expect(isTrainingMode("ski")).toBe(false);
   });
 
-  it("tells the three modes apart", () => {
+  it("tells the modes apart", () => {
     expect(modeOf("gym")).toBe("training");
     expect(modeOf("ski")).toBe("ski");
     expect(modeOf("run")).toBe("app");
-    expect(modeOf("stretch")).toBe("app");
+    // Stretching has its own mode since TASK-526 part B3, not the gym's.
+    expect(modeOf("stretch")).toBe("stretch");
   });
 
-  it("gives Feed, Today, Workouts and Profile with «Gym»", () => {
-    // «Feed» first and «Profile» last, as in every mode (part E).
-    expect(trainingPagesOf(false)).toEqual([
+  it("gives Feed, Today, Workouts, Food and Profile with «Gym»", () => {
+    // «Feed» first and «Profile» last, as in every mode (part E); «Food»
+    // after «Workouts» (part D).
+    expect(TRAINING_PAGES).toEqual([
       "feed",
       "choose",
       "trainingWorkouts",
+      "trainingFood",
       "profile",
     ]);
-    expect(barPagesOf("gym")).toEqual(trainingPagesOf(NUTRITION_ON));
+    expect(barPagesOf("gym")).toBe(TRAINING_PAGES);
     expect(TRAINING_PAGES).not.toContain("messages");
     expect(TRAINING_PAGES).not.toContain("explore");
   });
@@ -51,7 +55,6 @@ describe("the training mode (TASK-490)", () => {
   it("leaves the ski mode and the app as they were", () => {
     expect(barPagesOf("ski")).toBe(SKI_PAGES);
     expect(barPagesOf("run")).toBe(APP_PAGES);
-    expect(barPagesOf("stretch")).toBe(APP_PAGES);
   });
 
   it("opens «Today» when a mode comes on", () => {
@@ -60,18 +63,6 @@ describe("the training mode (TASK-490)", () => {
     expect(pageAfterModeChange("choose", "app", "training")).toBeNull();
     expect(pageAfterModeChange("skiDays", "ski", "training")).toBe("choose");
     expect(pageAfterModeChange("trainingWorkouts", "training", "ski")).toBe("choose");
-  });
-
-  it("puts «Food» after «Workouts» only while «Nutrition» is on (part D)", () => {
-    expect(trainingPagesOf(true)).toEqual([
-      "feed",
-      "choose",
-      "trainingWorkouts",
-      "trainingFood",
-      "profile",
-    ]);
-    expect(trainingPagesOf(false)).not.toContain("trainingFood");
-    expect(TRAINING_PAGES).toEqual(trainingPagesOf(NUTRITION_ON));
   });
 
   it("sends the pages the app has no more to «Draw» when it goes off", () => {
@@ -122,23 +113,19 @@ test("the pages of each mode's bar, whatever the sport", () => {
   expect(pagesOfMode("app")).toBe(APP_PAGES);
 });
 
-test("with «Nutrition» on, the bar of «Gym» has «Food» drawn by the mode", () => {
-  jest.isolateModules(() => {
-    jest.doMock("../nutrition/nutritionOn", () => ({ NUTRITION_ON: true }));
-    const mode = jest.requireActual<typeof import("./trainingMode")>("./trainingMode");
-    const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
-    expect(mode.barPagesOf("gym")).toContain("trainingFood");
-    expect(
-      mode.shellPagesOf("gym", app, {
-        ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
-        training: {
-          choose: "Today gym",
-          trainingWorkouts: "Workouts",
-          trainingFood: "Food",
-        },
-      }),
-    ).toEqual(["Feed", "Today gym", "Workouts", "Food", "Profile"]);
-  });
+test("the bar of «Gym» has «Food» drawn by the mode", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  expect(barPagesOf("gym")).toContain("trainingFood");
+  expect(
+    shellPagesOf("gym", app, {
+      ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+      training: {
+        choose: "Today gym",
+        trainingWorkouts: "Workouts",
+        trainingFood: "Food",
+      },
+    }),
+  ).toEqual(["Feed", "Today gym", "Workouts", "Food", "Profile"]);
 });
 
 describe("the «Outings» mode (TASK-526 part A)", () => {
@@ -169,9 +156,9 @@ describe("the «Outings» mode (TASK-526 part A)", () => {
     expect(modeOf("xc_ski", true)).toBe("outings");
     expect(modeOf("skimo", true)).toBe("outings");
     expect(modeOf("alpinism", true)).toBe("outings");
-    expect(modeOf("stretch", true)).toBe("app");
+    expect(modeOf("stretch", true, true, true, false)).toBe("app");
     // Paragliding has its own mode (TASK-526 part C3); off, it stays in the app.
-    expect(modeOf("paragliding", true, true, false)).toBe("app");
+    expect(modeOf("paragliding", true, false)).toBe("app");
     expect(modeOf("ski", true)).toBe("ski");
     expect(modeOf("gym", true)).toBe("training");
   });
@@ -251,6 +238,56 @@ describe("the four on the water (TASK-533 part C)", () => {
   });
 });
 
+describe("«Spots» on the water (TASK-533 part E)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    outings: { choose: "Today out", outings: "Outings", waterSpots: "Spots" },
+  };
+
+  it("is the third tab with SPOTS_ON, none without", () => {
+    expect(waterPagesOf(true)).toEqual([
+      "feed",
+      "choose",
+      "waterSpots",
+      "explore",
+      "profile",
+    ]);
+    expect(waterPagesOf(false)).toEqual(["feed", "choose", "explore", "profile"]);
+    // Off until part E3: the page App.tsx gives is not in the bar.
+    expect(WATER_PAGES).toEqual(waterPagesOf(false));
+    expect(shellPagesOf("kitesurf", app, own, true)).toEqual([
+      "Feed",
+      "Today out",
+      "Explore",
+      "Profile",
+    ]);
+  });
+
+  it("switched on, the bar shows the page App.tsx gives", () => {
+    jest.isolateModules(() => {
+      jest.doMock("../spots/spotsOn", () => ({ SPOTS_ON: true }));
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const on = require("./trainingMode") as typeof import("./trainingMode");
+      expect(on.barPagesOf("sail")).toEqual(waterPagesOf(true));
+      expect(on.shellPagesOf("sail", app, own, true)).toEqual([
+        "Feed",
+        "Today out",
+        "Spots",
+        "Explore",
+        "Profile",
+      ]);
+    });
+  });
+
+  it("leaving the water, «Spots» goes to «Draw» as «Takeoffs» does", () => {
+    expect(pageAfterModeChange("waterSpots", "water", "app")).toBe("choose");
+    expect(pageAfterModeChange("waterSpots", "water", "outings")).toBe("choose");
+    expect(pageAfterModeChange("explore", "water", "app")).toBeNull();
+  });
+});
+
 describe("the Yoga mode (TASK-531 part B3)", () => {
   const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
   const own = {
@@ -260,12 +297,6 @@ describe("the Yoga mode (TASK-531 part B3)", () => {
     yoga: { choose: "Today yoga", yogaPractice: "Practice" },
   };
 
-  it("off, yoga stays in the app as always", () => {
-    expect(isYogaMode("yoga", false)).toBe(false);
-    expect(modeOf("yoga", false, false)).toBe("app");
-    expect(shellPagesOf("yoga", app, own, false, false)).toBe(app);
-  });
-
   it("is on since part B4", () => {
     expect(isYogaMode("yoga")).toBe(true);
     expect(modeOf("yoga")).toBe("yoga");
@@ -273,13 +304,13 @@ describe("the Yoga mode (TASK-531 part B3)", () => {
   });
 
   it("on, takes yoga only", () => {
-    expect(isYogaMode("yoga", true)).toBe(true);
-    expect(modeOf("yoga", true, true)).toBe("yoga");
-    expect(modeOf("yoga", false, true)).toBe("yoga");
-    expect(modeOf("stretch", true, true)).toBe("app");
-    expect(modeOf("gym", true, true)).toBe("training");
-    expect(modeOf("ski", true, true)).toBe("ski");
-    expect(modeOf("skimo", true, true)).toBe("outings");
+    expect(isYogaMode("yoga")).toBe(true);
+    expect(modeOf("yoga", true)).toBe("yoga");
+    expect(modeOf("yoga", false)).toBe("yoga");
+    expect(modeOf("stretch", true, true, true, false)).toBe("app");
+    expect(modeOf("gym", true)).toBe("training");
+    expect(modeOf("ski", true)).toBe("ski");
+    expect(modeOf("skimo", true)).toBe("outings");
   });
 
   it("keeps Explore: Feed, Today, Practice, Explore, Profile", () => {
@@ -295,7 +326,7 @@ describe("the Yoga mode (TASK-531 part B3)", () => {
   });
 
   it("builds its bar from its two pages and the app's Feed, Explore and Profile", () => {
-    expect(shellPagesOf("yoga", app, own, true, true)).toEqual([
+    expect(shellPagesOf("yoga", app, own, true)).toEqual([
       "Feed",
       "Today yoga",
       "Practice",
@@ -304,7 +335,7 @@ describe("the Yoga mode (TASK-531 part B3)", () => {
     ]);
     // Without its pages given, the app's bar as always.
     const { yoga: _, ...withoutYoga } = own;
-    expect(shellPagesOf("yoga", app, withoutYoga, true, true)).toBe(app);
+    expect(shellPagesOf("yoga", app, withoutYoga, true)).toBe(app);
   });
 
   it("opens «Today» coming on, sends «Practice» to «Draw» going off", () => {
@@ -339,17 +370,17 @@ describe("the paragliding mode (TASK-526 part C)", () => {
 
   it("off: paragliding stays in the app as always", () => {
     expect(isFlightMode("paragliding", false)).toBe(false);
-    expect(modeOf("paragliding", true, true, false)).toBe("app");
-    expect(shellPagesOf("paragliding", app, own, true, true, false)).toBe(app);
+    expect(modeOf("paragliding", true, false)).toBe("app");
+    expect(shellPagesOf("paragliding", app, own, true, false)).toBe(app);
   });
 
   it("on, takes paragliding only", () => {
     expect(isFlightMode("paragliding", true)).toBe(true);
-    expect(modeOf("paragliding", true, true, true)).toBe("flight");
-    expect(modeOf("skimo", true, true, true)).toBe("outings");
-    expect(modeOf("stretch", true, true, true)).toBe("app");
-    expect(modeOf("run", true, true, true)).toBe("app");
-    expect(modeOf("yoga", true, true, true)).toBe("yoga");
+    expect(modeOf("paragliding", true, true)).toBe("flight");
+    expect(modeOf("skimo", true, true)).toBe("outings");
+    expect(modeOf("stretch", true, true, true, false)).toBe("app");
+    expect(modeOf("run", true, true)).toBe("app");
+    expect(modeOf("yoga", true, true)).toBe("yoga");
   });
 
   it("keeps Explore: Feed, Today, Takeoffs, Explore, Profile", () => {
@@ -359,7 +390,7 @@ describe("the paragliding mode (TASK-526 part C)", () => {
   });
 
   it("builds its bar from its two pages and the app's Feed, Explore and Profile", () => {
-    expect(shellPagesOf("paragliding", app, own, true, true, true)).toEqual([
+    expect(shellPagesOf("paragliding", app, own, true, true)).toEqual([
       "Feed",
       "Today flight",
       "Takeoffs",
@@ -368,7 +399,7 @@ describe("the paragliding mode (TASK-526 part C)", () => {
     ]);
     // Without its pages given, the app's bar as always.
     const { flight: _, ...withoutFlight } = own;
-    expect(shellPagesOf("paragliding", app, withoutFlight, true, true, true)).toBe(app);
+    expect(shellPagesOf("paragliding", app, withoutFlight, true, true)).toBe(app);
   });
 
   it("opens «Today» coming on, sends «Takeoffs» to «Draw» going off", () => {
@@ -397,12 +428,12 @@ describe("the football and five-a-side mode (TASK-552 part B4b)", () => {
 
   it("on, takes football and five-a-side only", () => {
     expect(isMatchesMode("football", true)).toBe(true);
-    expect(modeOf("football", true, true, true, true)).toBe("matches");
-    expect(modeOf("futsal", true, true, true, true)).toBe("matches");
-    expect(modeOf("basketball", true, true, true, true)).toBe("app");
-    expect(modeOf("tennis", true, true, true, true)).toBe("app");
-    expect(modeOf("paragliding", true, true, true, true)).toBe("flight");
-    expect(modeOf("run", true, true, true, true)).toBe("app");
+    expect(modeOf("football", true, true, true)).toBe("matches");
+    expect(modeOf("futsal", true, true, true)).toBe("matches");
+    expect(modeOf("basketball", true, true, true)).toBe("app");
+    expect(modeOf("tennis", true, true, true)).toBe("app");
+    expect(modeOf("paragliding", true, true, true)).toBe("flight");
+    expect(modeOf("run", true, true, true)).toBe("app");
   });
 
   it("keeps Explore: Feed, Today, Matches, Explore, Profile", () => {
@@ -411,7 +442,7 @@ describe("the football and five-a-side mode (TASK-552 part B4b)", () => {
   });
 
   it("builds its bar from its two pages and the app's Feed, Explore and Profile", () => {
-    expect(shellPagesOf("futsal", app, own, true, true, true, true)).toEqual([
+    expect(shellPagesOf("futsal", app, own, true, true, true)).toEqual([
       "Feed",
       "Today match",
       "Matches",
@@ -419,9 +450,7 @@ describe("the football and five-a-side mode (TASK-552 part B4b)", () => {
       "Profile",
     ]);
     const { matches: _, ...withoutMatches } = own;
-    expect(shellPagesOf("futsal", app, withoutMatches, true, true, true, true)).toBe(
-      app,
-    );
+    expect(shellPagesOf("futsal", app, withoutMatches, true, true, true)).toBe(app);
   });
 
   it("opens «Today» coming on, sends «Matches» to «Draw» going off", () => {
@@ -429,5 +458,77 @@ describe("the football and five-a-side mode (TASK-552 part B4b)", () => {
     expect(pageAfterModeChange("matches", "matches", "app")).toBe("choose");
     expect(pageAfterModeChange("explore", "matches", "app")).toBeNull();
     expect(pageAfterModeChange("matches", "matches", "yoga")).toBe("choose");
+  });
+});
+
+describe("the Stretching mode (TASK-526 part B)", () => {
+  const app = ["Feed", "Draw", "Messages", "Explore", "Profile"];
+  const own = {
+    ski: { choose: "Today ski", skiDays: "Days", skiResorts: "Resorts" },
+    training: { choose: "Today gym", trainingWorkouts: "Workouts" },
+    yoga: { choose: "Today yoga", yogaPractice: "Practice" },
+    stretch: { choose: "Today stretch", stretchRoutines: "Routines" },
+  };
+
+  it("on since part B3: stretching has its own bar", () => {
+    expect(isStretchMode("stretch")).toBe(true);
+    expect(modeOf("stretch")).toBe("stretch");
+    expect(barPagesOf("stretch")).toBe(STRETCH_PAGES);
+    expect(shellPagesOf("stretch", app, own)).toEqual([
+      "Feed",
+      "Today stretch",
+      "Routines",
+      "Explore",
+      "Profile",
+    ]);
+  });
+
+  it("off: stretching stays in the app as always", () => {
+    expect(isStretchMode("stretch", false)).toBe(false);
+    expect(modeOf("stretch", true, true, true, false)).toBe("app");
+    expect(shellPagesOf("stretch", app, own, true, true, true, false)).toBe(app);
+  });
+
+  it("on, takes stretching only", () => {
+    expect(isStretchMode("stretch", true)).toBe(true);
+    expect(modeOf("stretch", true, true, true, true)).toBe("stretch");
+    expect(modeOf("yoga", true, true, true, true)).toBe("yoga");
+    expect(modeOf("gym", true, true, true, true)).toBe("training");
+    expect(modeOf("paragliding", true, true, true, true)).toBe("flight");
+    expect(modeOf("run", true, true, true, true)).toBe("app");
+  });
+
+  it("keeps Explore: Feed, Today, Routines, Explore, Profile", () => {
+    expect(STRETCH_PAGES).toEqual([
+      "feed",
+      "choose",
+      "stretchRoutines",
+      "explore",
+      "profile",
+    ]);
+    expect(pagesOfMode("stretch")).toBe(STRETCH_PAGES);
+    expect(STRETCH_PAGES).not.toContain("messages");
+  });
+
+  it("builds its bar from its two pages and the app's Feed, Explore and Profile", () => {
+    expect(shellPagesOf("stretch", app, own, true, true, true, true)).toEqual([
+      "Feed",
+      "Today stretch",
+      "Routines",
+      "Explore",
+      "Profile",
+    ]);
+    // Without its pages given, the app's bar as always.
+    const { stretch: _, ...withoutStretch } = own;
+    expect(shellPagesOf("stretch", app, withoutStretch, true, true, true, true)).toBe(
+      app,
+    );
+  });
+
+  it("opens «Today» coming on, sends «Routines» to «Draw» going off", () => {
+    expect(pageAfterModeChange("explore", "app", "stretch")).toBe("choose");
+    expect(pageAfterModeChange("stretchRoutines", "stretch", "app")).toBe("choose");
+    expect(pageAfterModeChange("explore", "stretch", "app")).toBeNull();
+    expect(pageAfterModeChange("stretchRoutines", "stretch", "yoga")).toBe("choose");
   });
 });

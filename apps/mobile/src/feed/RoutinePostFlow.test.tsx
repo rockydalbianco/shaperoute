@@ -6,14 +6,27 @@
  */
 import routines from "@shaperoute/shared-types/fixtures/stretch-routines.json";
 import session from "@shaperoute/shared-types/fixtures/session.json";
+import answer from "@shaperoute/shared-types/fixtures/my-routine-post.json";
 import type { Session, StretchRoutine } from "@shaperoute/shared-types";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
+import type { ReactNode } from "react";
 
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { loadRoutinePosts } from "../api/routinePosts";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import { forgetRoutines, mergeRoutines } from "../stretch/routineStore";
-import { postedRoutine, RoutinePostFlow } from "./RoutinePostFlow";
+import {
+  postedRoutine,
+  RoutinePostFlow,
+  useRoutinePostOutbox,
+} from "./RoutinePostFlow";
 
 jest.mock(
   "react-native-safe-area-context",
@@ -172,4 +185,58 @@ test("the copy a post carries leaves out what is the phone's own", () => {
     items: LONG_RUN.items,
   });
   expect(Object.keys(postedRoutine(LONG_RUN)).sort()).toEqual(["items", "name"]);
+});
+
+test("a routine posted while one goes up goes right after it (TASK-569)", async () => {
+  const calls: string[] = [];
+  let release: () => void = () => {};
+  let reached: () => void = () => {};
+  const firstOnItsWay = new Promise<void>((resolve) => {
+    reached = resolve;
+  });
+  let holdOne = true;
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    calls.push(`${init?.method ?? "GET"} ${url}`);
+    if (holdOne) {
+      holdOne = false;
+      reached();
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    }
+    return Response.json(answer);
+  }) as unknown as typeof fetch;
+  const door = {
+    apiUrl: "http://api",
+    account: {
+      state: { status: "signedIn", session: session as Session },
+      sessionEnded: jest.fn(),
+    },
+    openProfile: jest.fn(),
+  } as unknown as FollowsDoor;
+  const { result } = await renderHook(() => useRoutinePostOutbox(fetchFn), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <FollowsContext.Provider value={door}>{children}</FollowsContext.Provider>
+    ),
+  });
+  await act(async () => {
+    result.current.post(postedRoutine(DESK), "First", "everyone");
+  });
+  await firstOnItsWay;
+  await act(async () => {
+    result.current.post(postedRoutine(LONG_RUN), "Second", "everyone");
+  });
+  release();
+  await waitFor(() => expect(calls).toHaveLength(2));
+  expect(
+    calls.every((call) => call.startsWith("PUT http://api/me/routine-posts/")),
+  ).toBe(true);
+  expect(new Set(calls).size).toBe(2);
+  // Both went up: each remembered by the id the API gave it.
+  await waitFor(() =>
+    expect(loadRoutinePosts().map((one) => typeof one.id)).toEqual([
+      "string",
+      "string",
+    ]),
+  );
 });

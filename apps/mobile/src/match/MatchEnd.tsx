@@ -29,15 +29,21 @@ import {
   minuteOf,
   type Result,
   resultOf,
+  withHeat,
+  withPitch,
 } from "./matchState";
+import { MATCHES_ON } from "./matchesOn";
+import { PitchCorners } from "./PitchCorners";
+import { PitchHeat } from "./PitchHeat";
+import { usePitch } from "./usePitch";
 
 /**
  * The end of a football or five-a-side match (TASK-552 part B3, ADR-0436,
  * part 0 choices 4 and 5), in place of a run's numbers: the final score,
  * the four counts with + / − (for the phone kept in a bag, or a tap by
  * mistake), the taps with their minute, then the distance, the time and the
- * calories. At «Save» the run takes the match with it
- * (activities/activitiesDoor.ts).
+ * calories, and where it was played on its pitch (part B5b). At «Save» the
+ * run takes the match with it (activities/activitiesDoor.ts).
  */
 
 export const RESULT_LABELS: Record<Result, string> = {
@@ -53,9 +59,21 @@ type Props = {
   onResume?: () => void;
   onDone?: () => void;
   now?: () => number;
+  /** For the tests: the API asked with this. */
+  fetchFn?: typeof fetch;
+  /** For the tests: the mode on, whatever matchesOn.ts says. */
+  pitchesOn?: boolean;
 };
 
-export function MatchEnd({ run, activity, onResume, onDone, now = Date.now }: Props) {
+export function MatchEnd({
+  run,
+  activity,
+  onResume,
+  onDone,
+  now = Date.now,
+  fetchFn,
+  pitchesOn,
+}: Props) {
   const { track } = run;
   const numbers = useRunNumbers(track, false, undefined, undefined, activity);
   const [match, update] = useMatchUnderWay(activity, track, now);
@@ -66,6 +84,21 @@ export function MatchEnd({ run, activity, onResume, onDone, now = Date.now }: Pr
       before.endedMs === null ? endMatch(before, lastMs ?? now()) : before,
     );
   }, [update, lastMs, now]);
+  // Where it was played (part B5b): the pitch of OpenStreetMap, then the
+  // heat map on it.
+  const on = pitchesOn ?? MATCHES_ON;
+  const { unavailable } = usePitch(match, update, track.fixes, fetchFn, on);
+  // The heat map kept with the match for its activity page (part B5e): as
+  // drawn here, worked out again when the pitch or the halves change.
+  useEffect(() => {
+    update((before) => withHeat(before, track.fixes));
+  }, [update, match.pitch, match.halves, track.fixes]);
+  // No pitch from OpenStreetMap, or no answer: two taps (part B5c).
+  const tapCorners =
+    on &&
+    !match.pitch &&
+    track.fixes.length > 1 &&
+    (match.pitch === null || unavailable);
   const calories = numbers.energy !== null && (
     <Tile label={t("Calories")} value={numbers.energy} unit="kcal" energy />
   );
@@ -102,6 +135,17 @@ export function MatchEnd({ run, activity, onResume, onDone, now = Date.now }: Pr
         <Tile label={t("Time")} value={numbers.time} />
       </View>
       {calories && <View style={styles.tiles}>{calories}</View>}
+      {match.pitch ? (
+        <PitchHeat pitch={match.pitch} fixes={track.fixes} halves={match.halves} />
+      ) : (
+        tapCorners && (
+          <PitchCorners
+            fixes={track.fixes}
+            halves={match.halves}
+            onPitch={(pitch) => update((before) => withPitch(before, pitch))}
+          />
+        )
+      )}
       <View style={styles.buttons}>
         <SharePostButton makeRun={() => postOfTrack(track, run.activity)} />
         {onResume && (

@@ -104,6 +104,8 @@ log = logging.getLogger(__name__)
 PUSH_EVERY = timedelta(minutes=5)
 
 ONLY_PHOTOS = "A group's chat takes photos only."
+# The phone's key of a message (TASK-569, ADR-0445; 0107_client_keys.sql).
+CLIENT_KEY_PATTERN = r"^[A-Za-z0-9_-]{8,64}$"
 
 # What an app says in X-MuW-Reads when it shows the pictures of a group's
 # chat from their addresses, `photo_url` (TASK-543, ADR-0429): then
@@ -210,6 +212,16 @@ class GroupMessageRequestBody(BaseModel):
         ),
     )
     attachment: GroupMessageAttachmentRequestBody | None = None
+    client_key: str | None = Field(
+        default=None,
+        pattern=CLIENT_KEY_PATTERN,
+        description=(
+            "The phone's key of this message (TASK-569, ADR-0445): sent again"
+            " with a try after a timeout, it gives back the message made the"
+            " first time, with no second push. 8 to 64 letters, digits, - or _;"
+            " left out, every send is a new message, as before."
+        ),
+    )
 
 
 class GroupChatPersonBody(PersonBody):
@@ -499,10 +511,13 @@ class GroupChat:
         group_id: UUID,
         text: str,
         attachment: GroupMessageAttachmentRequestBody | None = None,
+        client_key: str | None = None,
     ) -> GroupMessageBody:
         """`text` from `user_id` to the chat of the group, with a photo it
         uploaded. 404 for a photo not uploaded by it, or sent already; 422
-        for a text refused, or a video; 404 and 403 as the page."""
+        for a text refused, or a video; 404 and 403 as the page. With a
+        `client_key` sent already by `user_id` to this group, the message
+        made then, unchanged and with no push (TASK-569)."""
         photo = attachment is not None
         kept = checked_text(text, attached=photo)
         if kept:
@@ -513,6 +528,10 @@ class GroupChat:
         try:
             with self.database.connect() as conn:
                 member = self._member(conn, user_id, group_id)
+                if client_key is not None:
+                    before = self._sent_with(conn, user_id, group_id, client_key)
+                    if before is not None:
+                        return before
                 if attachment is not None:
                     upload = conn.execute(
                         "SELECT kind FROM message_media WHERE id = %s"
@@ -526,9 +545,16 @@ class GroupChat:
                         raise AccountError(422, "invalid_request", ONLY_PHOTOS)
                 inserted = conn.execute(
                     "INSERT INTO group_messages (group_id, sender_id, text,"
-                    " attachment, created_at) VALUES (%s, %s, %s, %s, %s)"
-                    " RETURNING id",
-                    (group_id, user_id, kept, "photo" if photo else None, now),
+                    " attachment, created_at, client_key)"
+                    " VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+                    (
+                        group_id,
+                        user_id,
+                        kept,
+                        "photo" if photo else None,
+                        now,
+                        client_key,
+                    ),
                 ).fetchone()
                 assert inserted is not None
                 message_id: UUID = inserted["id"]
@@ -553,6 +579,15 @@ class GroupChat:
         except pg_errors.ForeignKeyViolation:
             # The account, or the group, was deleted while it was writing.
             raise AccountError(401, "not_signed_in", NOT_SIGNED_IN) from None
+        except pg_errors.UniqueViolation:
+            # The same key sent twice at once: the other one made it.
+            if client_key is None:
+                raise
+            with self.database.connect() as conn:
+                again = self._sent_with(conn, user_id, group_id, client_key)
+            if again is None:
+                raise
+            return again
         self._tell(
             _Told(
                 user_id,
@@ -565,6 +600,23 @@ class GroupChat:
             )
         )
         return _message(kept_row, user_id)
+
+    def _sent_with(
+        self,
+        conn: Connection[DictRow],
+        user_id: int,
+        group_id: UUID,
+        client_key: str,
+    ) -> GroupMessageBody | None:
+        """The message `user_id` sent to the group with `client_key`, as it
+        sees it; None when there is none (TASK-569)."""
+        row = conn.execute(
+            f"SELECT {message_columns(self.photo_urls)}"
+            f" FROM group_messages m {WITH_MEDIA} WHERE m.group_id = %s"
+            " AND m.sender_id = %s AND m.client_key = %s",
+            (group_id, user_id, client_key),
+        ).fetchone()
+        return None if row is None else _message(row, user_id)
 
     @staticmethod
     def _recipients(
@@ -777,7 +829,7 @@ def group_chat_routes() -> APIRouter:
             raise AccountError(
                 429, "too_many_requests", TOO_MANY_MESSAGES, math.ceil(wait)
             )
-        return chat.send(user.id, group_id, body.text, body.attachment)
+        return chat.send(user.id, group_id, body.text, body.attachment, body.client_key)
 
     @router.put(
         "/groups/{group_id}/messages/read", status_code=204, responses=NOT_FOUND

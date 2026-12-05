@@ -20,6 +20,7 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import { timeOfDay } from "../units/timeOfDay";
 import { type LiveApiOptions, planLive } from "./liveShareApi";
 
 /** A step of the time, in minutes. */
@@ -111,10 +112,7 @@ function Plan({ api, onClose, onPlanned, now = () => new Date() }: Props) {
     day: "numeric",
     month: "short",
   });
-  const time = at.toLocaleTimeString(appLanguage(), {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const time = timeOfDay(at.getTime());
   return (
     <View
       style={[

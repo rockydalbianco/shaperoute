@@ -3,13 +3,22 @@
  * with the name of who wrote, one's own written and sent, read marked, a
  * message deleted by an admin, nothing for who is outside.
  */
+import { CLIENT_KEY_PATTERN } from "@shaperoute/shared-types";
 import chatMessage from "@shaperoute/shared-types/fixtures/group-chat-messages.json";
 import sent from "@shaperoute/shared-types/fixtures/group-chat-message.json";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import mediaExample from "@shaperoute/shared-types/fixtures/message-media.json";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
+import type { Upload } from "../api/messageMedia";
 import type { Rhythm } from "../messages/conversationReading";
+import type { pickMessageFile } from "../messages/pickMessageMedia";
 import { GroupChat } from "./GroupChat";
 import { fakeApi, SignedIn } from "./testing";
+
+jest.mock("react-native/Libraries/Modal/Modal", () => ({
+  __esModule: true,
+  default: jest.requireActual("../messages/dismissingModal").default,
+}));
 
 const ID = chatMessage.group.id;
 const PAGE = `GET /groups/${ID}/messages`;
@@ -26,7 +35,17 @@ const SLOW: Rhythm = {
 
 async function shown(
   fetchFn: typeof fetch,
-  { onBack = jest.fn(), onOpenGroup = jest.fn() } = {},
+  {
+    onBack = jest.fn(),
+    onOpenGroup = jest.fn(),
+    pick,
+    upload,
+  }: {
+    onBack?: () => void;
+    onOpenGroup?: () => void;
+    pick?: typeof pickMessageFile;
+    upload?: Upload;
+  } = {},
 ) {
   await render(
     <SignedIn>
@@ -37,6 +56,8 @@ async function shown(
         fetchFn={fetchFn}
         apiKey={null}
         rhythm={SLOW}
+        pick={pick}
+        upload={upload}
       />
     </SignedIn>,
   );
@@ -149,4 +170,99 @@ test("the group's sign is its sport, the plain one from an API of before (TASK-5
   expect(
     screen.getAllByTestId("sport-icon-hiking", { includeHiddenElements: true }).length,
   ).toBeGreaterThan(0);
+});
+
+/** The chat whose first `lost` messages go but their answers never come
+ * back (TASK-569 part E): the bodies of every POST, as sent. */
+function losingApi(lost: number) {
+  const posted: { text: string; client_key?: string; attachment?: unknown }[] = [];
+  let left = lost;
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET";
+    const path = url.replace("http://api", "");
+    if (method === "GET" && path === `/groups/${ID}/messages`) {
+      return Response.json({ ...chatMessage, messages: [bobs] });
+    }
+    if (method === "POST" && path === `/groups/${ID}/messages`) {
+      posted.push(JSON.parse(String(init?.body)));
+      if (left > 0) {
+        left -= 1;
+        throw new TypeError("Network request failed");
+      }
+      return Response.json(sent, { status: 201 });
+    }
+    return method === "GET"
+      ? Response.json({}, { status: 404 })
+      : new Response(null, { status: 204 });
+  });
+  return { fetchFn: fetchFn as unknown as typeof fetch, posted };
+}
+
+test("a message tried again after a lost answer keeps its key: one message", async () => {
+  const { fetchFn, posted } = losingApi(1);
+  await shown(fetchFn);
+  await screen.findByText(bobs.text);
+  await fireEvent.changeText(screen.getByLabelText("Message"), sent.text);
+  await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+  expect(
+    await screen.findByText("No connection. Try again when you are online."),
+  ).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+  expect(await screen.findByText(sent.text)).toBeOnTheScreen();
+  expect(posted).toHaveLength(2);
+  expect(posted[0].client_key).toMatch(CLIENT_KEY_PATTERN);
+  expect(posted[1].client_key).toBe(posted[0].client_key);
+});
+
+test("words changed after a lost answer are a new message, with a new key", async () => {
+  const { fetchFn, posted } = losingApi(1);
+  await shown(fetchFn);
+  await screen.findByText(bobs.text);
+  await fireEvent.changeText(screen.getByLabelText("Message"), "On my way");
+  await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+  await screen.findByText("No connection. Try again when you are online.");
+  await fireEvent.changeText(screen.getByLabelText("Message"), sent.text);
+  await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+  expect(await screen.findByText(sent.text)).toBeOnTheScreen();
+  expect(posted.map((p) => p.text)).toEqual(["On my way", sent.text]);
+  expect(posted[1].client_key).toMatch(CLIENT_KEY_PATTERN);
+  expect(posted[1].client_key).not.toBe(posted[0].client_key);
+});
+
+test("a photo tried again after a lost answer goes with the same photo and key", async () => {
+  const { fetchFn, posted } = losingApi(1);
+  const upload = jest.fn(async () => ({
+    status: 201,
+    body: JSON.stringify(mediaExample),
+    headers: {},
+  }));
+  const pick: typeof pickMessageFile = async () => ({
+    kind: "picked",
+    file: {
+      kind: "photo",
+      uri: "file:///cache/ImageManipulator/a.jpg",
+      mimeType: "image/jpeg",
+      width: 1080,
+      height: 810,
+      durationMs: null,
+    },
+  });
+  await shown(fetchFn, { pick, upload });
+  await screen.findByText(bobs.text);
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Add a photo, a video or a drawing" }),
+  );
+  await fireEvent.press(screen.getByRole("button", { name: "Photo" }));
+  await screen.findByPlaceholderText("Add a message…");
+  await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+  await fireEvent.press(await screen.findByText("Couldn't send. Tap to try again."));
+  await waitFor(() =>
+    expect(screen.queryByPlaceholderText("Add a message…")).toBeNull(),
+  );
+  // The photo went up once; its message twice, the same both times.
+  expect(upload).toHaveBeenCalledTimes(1);
+  expect(posted).toHaveLength(2);
+  expect(posted[0].attachment).toEqual({ media_id: mediaExample.id });
+  expect(posted[1]).toEqual(posted[0]);
+  expect(posted[0].client_key).toMatch(CLIENT_KEY_PATTERN);
 });

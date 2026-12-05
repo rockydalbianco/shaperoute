@@ -11,12 +11,17 @@ import { forgetGymOf } from "../gym/gymOutbox";
 import { forgetHistoriesOf } from "../gym/gymHistoryCache";
 import { forgetPlansOf } from "../gym/plans";
 import { forgetWorkoutOf } from "../gym/workoutStore";
+import { INDOOR_MATCH_FILE } from "../match/indoorMatchStore";
+import { INDOOR_OUTBOX_FILE } from "../match/indoorOutbox";
 import { forgetMatchesOf } from "../match/matchOut";
 import { forgetNamesOf } from "../match/matchNames";
 import { forgetMatchOf } from "../match/matchStore";
 import { forgetRunsOf } from "../navigation/trackStore";
+import { forgetRecipesOf } from "../nutrition/userRecipes/forgetRecipesOf";
 import { forgetPoolOf } from "../pool/poolOutbox";
 import { forgetPoolSwimOf } from "../pool/poolStore";
+import { DAY_NOTES_FILE } from "../ski/dayNotesStore";
+import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
 import { forgetAllPhotosOf } from "../social/drawingPhotos";
 import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
@@ -26,6 +31,7 @@ import { forgetStravaOf } from "../strava/stravaOutbox";
 import { forgetRoutinesOf } from "../stretch/routineStore";
 import { forgetStretchOf } from "../stretchSport/stretchOutbox";
 import { forgetWatchRunsOf } from "../watch/watchRuns";
+import { PROGRESS_FILE } from "../yoga/courseProgress";
 import { forgetOwnedFile } from "./currentOwner";
 
 /**
@@ -70,7 +76,7 @@ export function serverOf(baseUrl: string): string {
  * runs, nights, workouts, swims and stretching sessions not sent, what was
  * to follow them (Strava, drawings, photos, order, outfits, «Public»), its
  * gym plans and the gym history kept, its body, its heart and its
- * weigh-ins, and what it
+ * weigh-ins, the recipes it wrote and the ones it saved, and what it
  * left under way (a run, a workout, a swim, the watch's). With them the
  * pictures of the maps under the drawings it saw and the first page of its
  * «Feed» kept on the phone (TASK-502): they show where the people it
@@ -94,10 +100,27 @@ export function forgetPhoneDataOf(owner: number): void {
   // Its matches not sent, and the teams it wrote (TASK-552 part B3).
   forgetMatchesOf(owner);
   forgetNamesOf(owner);
+  // The recipes it wrote and their photos, the copies it saved, and which
+  // of its recipes are on MuW (TASK-564 part C1c): each account has its
+  // own, switch on or off.
+  forgetRecipesOf(owner);
   // Its body and its heart (part D), and its weigh-ins (TASK-489 K1): each
   // account has its own.
   // Each with the copy it is written through (TASK-566).
-  for (const name of [BODY_FILE, HEART_FILE, WEIGH_INS_FILE]) {
+  for (const name of [
+    BODY_FILE,
+    HEART_FILE,
+    WEIGH_INS_FILE,
+    // Its ski days and ski notes, and its yoga courses (TASK-566, «Sì,
+    // per account»).
+    SKI_DAY_FILE,
+    DAY_NOTES_FILE,
+    PROGRESS_FILE,
+    // Its match indoors under way and those waiting for the API (TASK-552
+    // part B6b).
+    INDOOR_MATCH_FILE,
+    INDOOR_OUTBOX_FILE,
+  ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);
   }

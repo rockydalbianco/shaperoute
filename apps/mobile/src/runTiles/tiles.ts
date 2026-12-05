@@ -4,6 +4,7 @@ import {
   type RunTileTheme,
   runTileThemes,
 } from "../theme/tokens";
+import { isRecord } from "../api/guards";
 
 /**
  * The tiles of the run's «Data» page (TASK-528, ADR-0424): which numbers,
@@ -50,6 +51,9 @@ export type TileSport = {
   swim: boolean;
   /** Calories are counted: not at the gym. */
   energy: boolean;
+  /** One of the four water sports (TASK-533 part B2b): no climb, which
+   * the sea does not have. Absent: not on the water. */
+  water?: boolean;
 };
 
 export const DEFAULT_THEME: RunTileTheme = "aurora";
@@ -68,7 +72,9 @@ export function kindsFor(sport: TileSport): TileKind[] {
     ? ["pace500", "lastSplit"]
     : sport.swim
       ? ["pace100", "lastSplit"]
-      : ["lastSplit", "climb"];
+      : sport.water === true
+        ? ["lastSplit"]
+        : ["lastSplit", "climb"];
   return [
     "distance",
     "route",
@@ -195,10 +201,6 @@ export function setTheme(layout: TileLayout, theme: RunTileTheme): TileLayout {
 export function missingKinds(layout: TileLayout, sport: TileSport): TileKind[] {
   const shown = new Set(layout.tiles.map((tile) => tile.kind));
   return kindsFor(sport).filter((kind) => !shown.has(kind));
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 /**

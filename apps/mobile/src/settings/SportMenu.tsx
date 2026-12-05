@@ -11,7 +11,6 @@ import {
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
-import { NUTRITION_ON } from "../nutrition/nutritionOn";
 import { NutritionFamily } from "../nutrition/NutritionTile";
 import { isSkiMode } from "../skimode/skiMode";
 import { SportIcon } from "../sportSigns/SportIcon";
@@ -26,6 +25,7 @@ import {
 import {
   isFlightMode,
   isOutingsMode,
+  isStretchMode,
   isTrainingMode,
 } from "../trainingmode/trainingMode";
 import { CloseButton } from "../ui/CloseButton";
@@ -180,8 +180,8 @@ export function SportMenu({ open, sports, chosen, onChoose, onClose, top }: Prop
             </View>
           ))}
           {/* «Nutrition» is not a sport: it opens its page (TASK-489,
-              ADR-0397). Off until the native build that reads Health. */}
-          {NUTRITION_ON && <NutritionFamily size={tile} />}
+              ADR-0397). */}
+          <NutritionFamily size={tile} />
         </ScrollView>
       </View>
     </Modal>
@@ -246,7 +246,9 @@ function SportTile({ option, size, chosen, onChoose }: TileProps) {
 
 /** The mode `sport` puts the app in, by its name in the test ids; null for
  * the app as always. */
-function modeName(sport: Sport): "ski" | "training" | "flight" | "outings" | null {
+function modeName(
+  sport: Sport,
+): "ski" | "training" | "flight" | "stretch" | "outings" | null {
   if (isSkiMode(sport)) {
     return "ski";
   }
@@ -255,6 +257,9 @@ function modeName(sport: Sport): "ski" | "training" | "flight" | "outings" | nul
   }
   if (isFlightMode(sport)) {
     return "flight";
+  }
+  if (isStretchMode(sport)) {
+    return "stretch";
   }
   return isOutingsMode(sport) ? "outings" : null;
 }
@@ -268,6 +273,8 @@ function modeTitle(sport: Sport): string {
       return t("Training mode");
     case "flight":
       return t("Paragliding mode");
+    case "stretch":
+      return t("Stretching mode");
     default:
       return t("Outings mode");
   }
@@ -282,6 +289,8 @@ function modeHint(sport: Sport): string | undefined {
       return t("Turns MuW into your training app");
     case "flight":
       return t("Turns MuW into your paragliding app");
+    case "stretch":
+      return t("Turns MuW into your stretching app");
     case "outings":
       return t("Turns MuW into your outings app");
     default:

@@ -7,6 +7,7 @@ import { t } from "../i18n";
 import { durationText } from "../route/runTime";
 import { Tile } from "../screens/RunPanel";
 import { SportIcon } from "../sportSigns/SportIcon";
+import { lastYearOf } from "../sportmode/outingText";
 import { useHeaderScroll, useUnderHeader } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
 import { color, fontSize, space } from "../theme/tokens";
@@ -16,7 +17,7 @@ import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
 import { RESULT_LABELS } from "./MatchEnd";
 import { BAR_HEIGHT, MIN_BAR, pageStyles as styles } from "./matchPageStyles";
-import { matchLine, matchSeasonOf, matchWeekOf, rowResultOf } from "./matchStats";
+import { matchLine, matchWeekOf, rowResultOf } from "./matchStats";
 import { useMatches } from "./useMatches";
 
 type Props = {
@@ -41,7 +42,9 @@ export function MatchesToday({ sport, onRecord, today = new Date(), fetchFn }: P
   const underHeader = useUnderHeader();
   const barRoom = useTabBarRoom();
   const units = useUnits();
-  const { from, to } = matchSeasonOf(today);
+  // The last year, not the season (part B7): the last match and the week
+  // stay across the 1st of August, as in «Outings» and on the water.
+  const { from, to } = lastYearOf(today);
   const data = useMatches(sport, from, to, fetchFn);
   const matches = data?.list?.matches ?? null;
   return (

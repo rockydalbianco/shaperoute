@@ -15,6 +15,7 @@ import {
   keepPlan,
   mergePlans,
   plansOf,
+  syncPlans,
   todayPlan,
   workoutPlan,
 } from "./plans";
@@ -148,4 +149,95 @@ test("a workout follows its plan: first exercise, values aimed at, sets counted"
   const free = finishWorkout(newWorkout("w2", T0), T0 + 60_000);
   expect(sessionRequest(free)).not.toHaveProperty("plan");
   expect(planProgress(free)).toBeNull();
+});
+
+/** A fake API (TASK-569): its list, and the PUTs held until the test lets
+ * each one go; what it was asked, in order. */
+function fakeApi(start: GymPlan[]) {
+  let remote = start;
+  const calls: string[] = [];
+  let hold = false;
+  const waiting: ((release: () => void) => void)[] = [];
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET";
+    const key = url.split("/").pop() ?? "";
+    calls.push(`${method} ${key}`);
+    if (method === "GET") {
+      return Response.json({ plans: remote });
+    }
+    if (method === "DELETE") {
+      remote = remote.filter((one) => one.key !== key);
+      return new Response(null, { status: 204 });
+    }
+    const body = { key, ...JSON.parse(String(init?.body)) } as GymPlan;
+    if (hold) {
+      await new Promise<void>((release) => waiting.shift()?.(release));
+    }
+    remote = [...remote.filter((one) => one.key !== key), body];
+    return Response.json(body, { status: 201 });
+  });
+  return {
+    fetchFn: fetchFn as unknown as typeof fetch,
+    calls,
+    remote: () => remote,
+    /** The next PUT waits; resolves with what lets it go once it is asked. */
+    holdNext: () => {
+      hold = true;
+      return new Promise<() => void>((reached) => {
+        waiting.push((release) => {
+          hold = false;
+          reached(release);
+        });
+      });
+    },
+  };
+}
+
+test("a change made while the one before is on its way is sent after it", async () => {
+  const api = fakeApi([]);
+  const v1 = keepPlan(OWNER, null, { name: "Pull", days: [2], items: [] }, T0);
+  const reached = api.holdNext();
+  const round = syncPlans("http://api", "t", OWNER, api.fetchFn);
+  const release = await reached;
+  // While v1 is on its way: v2, and the sync the editor asks for.
+  keepPlan(OWNER, v1.key, { name: "Pull v2", days: [2], items: [] }, T0 + 1000);
+  void syncPlans("http://api", "t", OWNER, api.fetchFn);
+  release();
+  await round;
+  expect(api.calls).toEqual([
+    "GET gym-plans",
+    `PUT ${v1.key}`,
+    "GET gym-plans",
+    `PUT ${v1.key}`,
+  ]);
+  expect(plansOf(OWNER).map((plan) => [plan.name, plan.state])).toEqual([
+    ["Pull v2", "sent"],
+  ]);
+  expect(api.remote().map((plan) => plan.name)).toEqual(["Pull v2"]);
+});
+
+test("a plan dropped here does not come back from an older change of the API", async () => {
+  mergePlans(OWNER, [PUSH]);
+  dropPlan(OWNER, PUSH.key, Date.UTC(2026, 10, 8, 11));
+  // Changed on another phone after this one had it, before the drop.
+  const api = fakeApi([
+    { ...PUSH, name: "Push, other phone", updated_at: "2026-11-08T10:00:00Z" },
+  ]);
+  await syncPlans("http://api", "t", OWNER, api.fetchFn);
+  expect(api.calls).toEqual(["GET gym-plans", `DELETE ${PUSH.key}`]);
+  expect(plansOf(OWNER)).toEqual([]);
+  expect(api.remote()).toEqual([]);
+});
+
+test("a change of the API made after the drop here still wins", async () => {
+  mergePlans(OWNER, [PUSH]);
+  dropPlan(OWNER, PUSH.key, Date.UTC(2026, 10, 8, 11));
+  const api = fakeApi([
+    { ...PUSH, name: "Push, other phone", updated_at: "2026-11-08T12:00:00Z" },
+  ]);
+  await syncPlans("http://api", "t", OWNER, api.fetchFn);
+  expect(api.calls).toEqual(["GET gym-plans"]);
+  expect(plansOf(OWNER).map((plan) => [plan.name, plan.state])).toEqual([
+    ["Push, other phone", "sent"],
+  ]);
 });

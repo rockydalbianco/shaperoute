@@ -1,4 +1,4 @@
-import { weightLabel } from "../body/bodyUnits";
+import { weightIn, weightLabel, weightUnit } from "../body/bodyUnits";
 import { decimal } from "../i18n";
 import { METRES_PER_MILE } from "../units/format";
 import { appUnits, type Units } from "../units/units";
@@ -14,6 +14,18 @@ import { appUnits, type Units } from "../units/units";
 /** «65 kg», «143,3 lb»: a plan's load. */
 export function planWeight(kg: number, units: Units = appUnits()): string {
   return weightLabel(kg, units);
+}
+
+/** «65», «143,3»: a plan's load without its unit, as the boxes of the
+ * plan's table write it under a «kg» or «lb» heading. */
+export function planWeightNumber(kg: number, units: Units = appUnits()): string {
+  const value = weightIn(kg, units);
+  return Number.isInteger(value) ? String(value) : decimal(value, 1);
+}
+
+/** «kg» or «lb»: the unit of a plan's loads. */
+export function planWeightUnit(units: Units = appUnits()): "kg" | "lb" {
+  return weightUnit(units);
 }
 
 /** «+2,5 kg», «+5,5 lb»: what a week adds. */

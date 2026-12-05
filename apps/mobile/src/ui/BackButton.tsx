@@ -2,7 +2,9 @@ import { Image, StyleSheet } from "react-native";
 
 import { t } from "../i18n";
 import { color, MIN_TAP_SIZE } from "../theme/tokens";
+import { RoundIconButton } from "./CloseButton";
 import { Tap } from "./Tap";
+import { useGlassMode } from "./useGlassMode";
 
 /** Lucide's chevron (ISC), white and tinted here (TASK-540). */
 const BACK_SIGN = require("../../assets/ui/icons/chevron-left.png");
@@ -20,8 +22,24 @@ type Props = {
  * choice of 2026-12-04): a line «‹», no word, 44 points to touch, at the
  * top left. A screen reader says «Back». What comes up from below closes
  * with `CloseButton` instead.
+ *
+ * On the glass (TASK-561, ADR-0441, direction B) it is a circle of glass
+ * around the chevron, as the ✕ and the header's buttons: real glass where
+ * the phone draws it. With «Reduce Transparency» or «Increase Contrast» the
+ * bare chevron, as before.
  */
 export function BackButton({ onPress, testID }: Props) {
+  const mode = useGlassMode();
+  if (mode === "glass") {
+    return (
+      <RoundIconButton
+        sign={BACK_SIGN}
+        label={t("Back")}
+        onPress={onPress}
+        testID={testID}
+      />
+    );
+  }
   return (
     <Tap
       style={styles.back}

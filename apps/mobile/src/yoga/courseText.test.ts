@@ -53,5 +53,9 @@ describe("the words of the courses", () => {
     expect(courseFacts(beginners)).toBe("14 days · 10 min a day · Gentle");
     expect(dayTitle(beginners, 4)).toBe("Day 4 · Standing strong");
     expect(dayTitle(beginners, 1)).toBe("Day 1 · Breath and ground");
+    const sun = courseByKey("course_sun")!;
+    expect(dayTitle(sun, 1)).toBe("Day 1 · Piece by piece");
+    expect(dayTitle(sun, 3)).toBe("Day 3 · Slow salutation");
+    expect(dayTitle(sun, 7)).toBe("Day 7 · The whole salutation");
   });
 });

@@ -128,6 +128,9 @@ export type CanvasOnPage = {
   links: boolean[];
   /** The lines a finger may bend with «Move», by their index. */
   bendable: number[];
+  /** Of those, the lines tapped point by point: held, only the corner
+   * moves, and they do not bend (TASK-347 part E2). None when left out. */
+  cornered?: number[];
   /** The points of a straight line being tapped, the first to close it. */
   marks: LngLat[];
   /** The middle of the figure's frame, told back moved or sized. */
@@ -478,6 +481,7 @@ export function setCanvas(canvas: {
   lines: LatLon[][];
   links: boolean[];
   bendable: number[];
+  cornered?: number[];
   marks: LatLon[];
   centre: LatLon | null;
   shrink: number;

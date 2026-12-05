@@ -123,7 +123,7 @@ export function OutingToday({
       true,
     );
   } else if (climb) {
-    // «Cerca almeno 600 m di salita»: the hike drawn with its km, or free.
+    // «Cerca almeno 600 m di salita»: the hike drawn with its distance, or free.
     body = (
       <>
         <Text style={styles.strong}>
@@ -133,13 +133,13 @@ export function OutingToday({
           {draw === null
             ? t("Record freely and see how much climb is left.")
             : t(
-                "Draw draws the hike with its km ({km}); the climb depends on where you start. Or record freely and see how much climb is left.",
-                { km: kmText(draw) },
+                "Draw draws the hike with its distance ({distance}); the climb depends on where you start. Or record freely and see how much climb is left.",
+                { distance: kmText(draw) },
               )}
         </Text>
         {draw !== null &&
           button(
-            t("Draw the hike · {km}", { km: kmText(draw) }),
+            t("Draw the hike · {distance}", { distance: kmText(draw) }),
             drawIt,
             "plan-today-draw",
             true,

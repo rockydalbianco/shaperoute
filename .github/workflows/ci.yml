@@ -233,20 +233,72 @@ jobs:
         run: python3 tools/ci_changes.py
 
       - uses: actions/setup-node@v4
+        id: node
         if: steps.changes.outputs.code == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Install
+      # TASK-559 C4: the installed node_modules of a lockfile, Node version
+      # and postinstall patch, exactly: no restore-keys, so a cache made for
+      # another lockfile is never used, and `npm ci` runs whenever the key
+      # misses. Saved only by main (a PR can read main's caches, not the
+      # other way round), so pull requests do not fill the 10 GB.
+      - name: Restore node_modules
+        id: node-modules
         if: steps.changes.outputs.code == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            node_modules
+            apps/mobile/node_modules
+            packages/shared-types/node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'apps/mobile/scripts/patch-watch-connectivity.js') }}
+
+      - name: Install
+        if: steps.changes.outputs.code == 'true' && steps.node-modules.outputs.cache-hit != 'true'
         run: npm ci
 
+      - name: Save node_modules
+        if: steps.changes.outputs.code == 'true' && steps.node-modules.outputs.cache-hit != 'true' && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            node_modules
+            apps/mobile/node_modules
+            packages/shared-types/node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
+
+      # The lint and transform caches of the last main run. None of them
+      # stores a verdict a changed file could reuse: ESLint and Prettier,
+      # with --cache-strategy content, check again every file whose content,
+      # config or tool version differs; Jest caches only Babel's output,
+      # keyed by the source, the config and the transformer, never a test's
+      # result. The lockfile in the key starts them cold after any upgrade.
+      - name: Where Jest keeps its cache
+        id: jest-cache
+        if: steps.changes.outputs.code == 'true'
+        working-directory: apps/mobile
+        run: echo "dir=$(npx jest --showConfig | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).configs[0].cacheDirectory))')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore lint and test caches
+        if: steps.changes.outputs.code == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            apps/mobile/.expo/cache
+            ${{ steps.jest-cache.outputs.dir }}
+          key: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      # expo lint keeps its ESLint cache in apps/mobile/.expo/cache/eslint/;
+      # the Prettier one goes beside it. Both folders are ignored by git.
       - name: Lint
         if: steps.changes.outputs.code == 'true'
         run: |
-          npm run lint
-          npm run format:check
+          npm run lint --workspaces --if-present -- -- --cache-strategy content
+          npm run format:check -- --cache --cache-strategy content \
+            --cache-location apps/mobile/.expo/cache/prettier/.prettier-cache
 
       - name: Typecheck
         if: steps.changes.outputs.code == 'true'
@@ -255,6 +307,15 @@ jobs:
       - name: Test
         if: steps.changes.outputs.code == 'true'
         run: npm test
+
+      - name: Save lint and test caches
+        if: steps.changes.outputs.code == 'true' && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            apps/mobile/.expo/cache
+            ${{ steps.jest-cache.outputs.dir }}
+          key: mobile-checks-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
 
   # L'immagine Docker dell'API (TASK-081, ADR-0076): si costruisce e si
   # prova che risponde a /health, con e senza chiave; non si pubblica.

@@ -16,7 +16,13 @@ import { StyleSheet } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
 import * as seasonDays from "../api/skiSeasonDays";
-import { forgetNotes, loadNotes, saveNotes, shareNotes } from "../ski/dayNotesStore";
+import {
+  forgetNotes,
+  loadNotes,
+  saveNotes,
+  sendShares,
+  shareNotes,
+} from "../ski/dayNotesStore";
 import {
   DrawingsContext,
   type DrawingsDoor,
@@ -290,4 +296,37 @@ test("the shared notes waiting go once the days come, then the evenings' board",
     screen.getByRole("header", { name: "Evenings leaderboard" }),
   ).toBeOnTheScreen();
   expect(screen.getByText("No shared evenings yet.")).toBeOnTheScreen();
+});
+
+test("a day shared on its own page while «Days» stays: the board asks again", async () => {
+  // The day's page sends the share itself (SkiDayNotes): the board under
+  // the days hears of it when it lands, not at the next start.
+  const share = jest.fn(async () => "sent" as const);
+  const skiEveningsBoardOf = jest.fn(async (from: string, to: string) => ({
+    from,
+    to,
+    rows: [],
+  }));
+  await shown({
+    skiDaysOf: async () => answer(DAYS),
+    shareSkiNotesOf: share,
+    unshareSkiNotesOf: async () => "sent",
+    skiEveningsBoardOf,
+  });
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    saveNotes(kronplatz.key, { rating: 5, apres: true });
+    shareNotes(kronplatz.key, true);
+  });
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    await sendShares({ share, unshare: async () => "sent" });
+  });
+  expect(loadNotes(kronplatz.key).sharing).toBe("sent");
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(2);
+  await act(async () => {
+    shareNotes(kronplatz.key, false);
+    await sendShares({ share, unshare: async () => "sent" });
+  });
+  expect(skiEveningsBoardOf).toHaveBeenCalledTimes(3);
 });

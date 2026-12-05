@@ -194,7 +194,10 @@ test("«Find an exercise» opens the catalog", async () => {
 test("«How it works» is at the end, with «How plans work» (part E)", async () => {
   await shown(true, api([PUSH]));
   expect(screen.getByRole("header", { name: "How it works" })).toBeOnTheScreen();
-  expect(screen.getByText("Pick an exercise from the grid")).toBeOnTheScreen();
+  // The page has no grid: its first step is its own (TASK-539 part A).
+  expect(screen.getByText("Find an exercise or start from a plan")).toBeOnTheScreen();
+  expect(screen.queryByText("Pick an exercise from the grid")).toBeNull();
+  expect(screen.getByText("Log each set: the rest starts by itself")).toBeOnTheScreen();
   expect(screen.getByTestId("training-how-plans")).toBeOnTheScreen();
 });
 

@@ -1,0 +1,300 @@
+"""The copy of one's own data, «Download my data» (TASK-574 part A,
+ADR-0447), in a real PostgreSQL: asked once a day, written by the worker,
+downloaded only by its owner, gone after 7 days or with the account; never
+a secret of the account, never the email, phone, token or track of
+another person; every table that points at `users` classified."""
+
+from __future__ import annotations
+
+import io
+import json
+import zipfile
+from datetime import timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from test_drawings import (
+    OTHER_EMAIL,
+    WallClock,
+    api,
+    database,  # noqa: F401  (the fixtures of the drawings' tests)
+    drawn,
+    other,
+    run,
+    saved,
+    signed_up,
+    wall,  # noqa: F401
+)
+from test_push import put_token
+
+from shaperoute_api.data_copy import (
+    USER_COLUMNS,
+    Archive,
+    DataCopies,
+    DataCopyRound,
+    install_data_copy,
+    read_catalog,
+    unclassified,
+)
+from shaperoute_api.db import Database
+from shaperoute_api.media_files import MediaFolder
+from shaperoute_api.message_media import MessageMedia, install_message_media
+
+Headers = dict[str, str]
+OWNER_EMAIL = "runner@example.com"
+OTHER_PHONE_DIGITS = "3331234567"
+OTHER_TOKEN = "ExponentPushToken[other-phone-0000]"
+OTHER_MESSAGE = "See you at the bridge"
+
+
+class Told:
+    def __init__(self) -> None:
+        self.copies: list[tuple[int, str]] = []
+
+    def __call__(self, user_id: int, copy_id: str) -> None:
+        self.copies.append((user_id, copy_id))
+
+
+@pytest.fixture
+def copies(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    tmp_path: Path,
+) -> DataCopies:
+    return DataCopies(
+        database, tmp_path, wall, most_bytes=50_000_000, most_all_bytes=500_000_000
+    )
+
+
+@pytest.fixture
+def told() -> Told:
+    return Told()
+
+
+@pytest.fixture
+def client(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    copies: DataCopies,
+    told: Told,
+) -> TestClient:
+    app = api(database, wall)
+    install_data_copy(app.app, copies)  # type: ignore[arg-type]
+    copies.ready = told
+    return app
+
+
+def sent(client: TestClient, who: Headers, to: Headers, text: str) -> None:
+    wanted = client.get("/me", headers=to).json()["public_id"]
+    answer = client.post(
+        f"/conversations/{wanted}/messages", json={"text": text}, headers=who
+    )
+    assert answer.status_code == 201, answer.text
+
+
+def made(copies: DataCopies) -> None:
+    DataCopyRound(copies).once()
+
+
+def zipped(client: TestClient, headers: Headers) -> zipfile.ZipFile:
+    answer = client.get("/me/data-copy/file", headers=headers)
+    assert answer.status_code == 200, answer.text
+    assert answer.headers["content-type"] == "application/zip"
+    assert "no-store" in answer.headers["cache-control"]
+    return zipfile.ZipFile(io.BytesIO(answer.content))
+
+
+def table(archive: zipfile.ZipFile, name: str) -> list[dict[str, Any]]:
+    return list(json.loads(archive.read(f"data/{name}.json")))
+
+
+def everything(archive: zipfile.ZipFile) -> bytes:
+    return b"\n".join(archive.read(name) for name in archive.namelist())
+
+
+# --- What goes in ---
+
+
+def test_every_column_on_users_is_classified(database: Database) -> None:  # noqa: F811
+    """A table that gains a column on `users` must say whose rows it holds
+    (USER_COLUMNS) or why it is left out (SKIPPED_TABLES)."""
+    with database.connect() as conn:
+        catalog = read_catalog(conn)
+    assert unclassified(catalog) == []
+    on_users = {(k.table, k.column) for k in catalog.keys if k.parent == "users"}
+    assert set(USER_COLUMNS) <= on_users, "a column named that is not there"
+
+
+# --- Asking, waiting, downloading ---
+
+
+def test_a_copy_is_asked_made_told_and_downloaded(
+    client: TestClient, copies: DataCopies, told: Told
+) -> None:
+    me = signed_up(client)
+    assert client.get("/me/data-copy", headers=me).json() == {
+        "state": "none",
+        "bytes": None,
+        "expires_at": None,
+    }
+    saved(client, me)
+    drawn(client, me)
+    asked = client.post("/me/data-copy", headers=me)
+    assert asked.status_code == 202, asked.text
+    assert asked.json()["state"] == "preparing"
+    assert client.get("/me/data-copy", headers=me).json()["state"] == "preparing"
+    assert client.get("/me/data-copy/file", headers=me).status_code == 404
+    made(copies)
+    assert len(told.copies) == 1
+    state = client.get("/me/data-copy", headers=me).json()
+    assert state["state"] == "ready"
+    assert state["bytes"] > 0
+    archive = zipped(client, me)
+    users = table(archive, "users")
+    assert [row["email"] for row in users] == [OWNER_EMAIL]
+    assert "password_hash" not in users[0]
+    assert len(table(archive, "runs")) == 1
+    assert len(table(archive, "drawings")) == 1
+    (gpx,) = [name for name in archive.namelist() if name.startswith("runs/")]
+    assert b"<trkpt" in archive.read(gpx)
+    manifest = json.loads(archive.read("manifest.json"))
+    assert manifest["runs"] == 1
+    assert manifest["left_out"] == []
+
+
+def test_one_copy_a_day(client: TestClient, wall: WallClock) -> None:  # noqa: F811
+    me = signed_up(client)
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    again = client.post("/me/data-copy", headers=me)
+    assert again.status_code == 429
+    assert again.json()["error"]["code"] == "too_many_requests"
+    wall.t += timedelta(days=1, seconds=1)
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+
+
+def test_only_the_owner_downloads_it(client: TestClient, copies: DataCopies) -> None:
+    me = signed_up(client)
+    someone = other(client)
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    assert client.get("/me/data-copy/file", headers=someone).status_code == 404
+    assert client.get("/me/data-copy", headers=someone).json()["state"] == "none"
+    assert client.get("/me/data-copy/file").status_code == 401
+
+
+def test_no_other_route_reaches_the_copies(
+    client: TestClient,
+    copies: DataCopies,
+    told: Told,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    tmp_path: Path,
+) -> None:
+    """The messages' photos and videos share --media-dir: a name made by
+    the client, the copy's own id or a path to copies/, answers 404 even
+    to the copy's owner."""
+    install_message_media(
+        client.app,  # type: ignore[arg-type]
+        MessageMedia(database, MediaFolder(tmp_path / "messages"), 10**9, wall),
+    )
+    me = signed_up(client)
+    client.post("/me/data-copy", headers=me)
+    made(copies)
+    ((_, copy_id),) = told.copies
+    assert copies.path(copy_id).is_file()
+    for name in (
+        copy_id,
+        f"{copy_id}.zip",
+        f"..%2Fcopies%2F{copy_id}.zip",
+        f"%2E%2E%2Fcopies%2F{copy_id}.zip",
+    ):
+        for path in (f"/message-media/{name}", f"/message-media/{name}/poster"):
+            assert client.get(path, headers=me).status_code == 404, path
+    assert (
+        client.get(f"/message-media/../copies/{copy_id}.zip", headers=me).status_code
+        == 404
+    )
+
+
+def test_gone_after_seven_days(
+    client: TestClient, copies: DataCopies, wall: WallClock  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    client.post("/me/data-copy", headers=me)
+    made(copies)
+    assert client.get("/me/data-copy", headers=me).json()["state"] == "ready"
+    wall.t += timedelta(days=7)
+    assert client.get("/me/data-copy", headers=me).json()["state"] == "none"
+    assert client.get("/me/data-copy/file", headers=me).status_code == 404
+    copies.sweep()
+    with copies.database.connect() as conn:
+        assert conn.execute("SELECT count(*) FROM data_copies").fetchone()["count"] == 0
+    assert [name for name, _ in copies.folder.names()] == []
+
+
+def test_gone_with_the_account(client: TestClient, copies: DataCopies) -> None:
+    me = signed_up(client)
+    client.post("/me/data-copy", headers=me)
+    made(copies)
+    assert len(list(copies.folder.names())) == 1
+    assert client.delete("/me", headers=me).status_code == 204
+    assert list(copies.folder.names()) == []
+
+
+# --- What never goes in ---
+
+
+def test_others_only_by_their_text_date_and_username(
+    client: TestClient, copies: DataCopies
+) -> None:
+    """The other's message is there with their username; their email,
+    phone, phone's token and run are not, nor any key of the account."""
+    me = signed_up(client)
+    someone = other(client)
+    assert client.put(
+        "/me/phone", json={"phone": "+39 333 123 4567"}, headers=someone
+    ).is_success
+    assert put_token(client, someone, OTHER_TOKEN).is_success
+    # The other's run, far from the owner's (Trento): a degree north.
+    far = run()
+    for fix in far["track"]:
+        fix["point"] = [fix["point"][0] + 1.0, fix["point"][1]]
+    assert (
+        client.put(
+            "/me/activities/0123456789abcdef", json=far, headers=someone
+        ).status_code
+        == 201
+    )
+    saved(client, me)
+    sent(client, me, someone, "Running tomorrow?")
+    sent(client, someone, me, OTHER_MESSAGE)
+    client.post("/me/data-copy", headers=me)
+    made(copies)
+    archive = zipped(client, me)
+    data = everything(archive)
+    messages = table(archive, "messages")
+    assert {m["text"] for m in messages} == {"Running tomorrow?", OTHER_MESSAGE}
+    assert {m["sender_id"] for m in messages} == {"Runner_42", "other_runner"}
+    assert OTHER_EMAIL.encode() not in data
+    assert OTHER_PHONE_DIGITS.encode() not in data
+    assert b"333 123 4567" not in data
+    assert OTHER_TOKEN.encode() not in data
+    assert len(table(archive, "runs")) == 1
+    assert "push_tokens" not in {n.split("/")[-1][:-5] for n in archive.namelist()}
+    assert "sessions" not in {n.split("/")[-1][:-5] for n in archive.namelist()}
+    assert me["Authorization"].split()[1].encode() not in data
+    assert b"$argon2" not in data and b"password_hash" not in data
+
+
+def test_photos_past_the_cap_are_left_out(tmp_path: Path) -> None:
+    archive = Archive(tmp_path / "copy.zip", most_bytes=10_000)
+    assert archive.add_file("photos/small.jpg", b"x" * 1_000)
+    assert not archive.add_file("photos/large.jpg", b"x" * 20_000)
+    archive.finish()
+    with zipfile.ZipFile(tmp_path / "copy.zip") as written:
+        assert "photos/small.jpg" in written.namelist()
+        assert "photos/large.jpg" not in written.namelist()
+        manifest = json.loads(written.read("manifest.json"))
+    assert manifest["left_out"] == ["photos/large.jpg"]

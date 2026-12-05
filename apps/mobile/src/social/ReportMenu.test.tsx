@@ -5,7 +5,7 @@ import { Text } from "react-native";
 import { apiError } from "../account/testing";
 import { IslandLayer } from "../ui/IslandLayer";
 import { forgetBlocked, useBlockedNow } from "./blockedNow";
-import { BLOCK_EXPLAINED, ReportMenu } from "./ReportMenu";
+import { BLOCK_EXPLAINED, ReportMenu, taggedIn } from "./ReportMenu";
 
 jest.mock(
   "react-native-safe-area-context",
@@ -45,7 +45,7 @@ function Probe() {
   return <Text>{useBlockedNow(ada.public_id) ? "hidden" : "shown"}</Text>;
 }
 
-async function show(fetchFn: jest.Mock) {
+async function show(fetchFn: jest.Mock, myTagIn?: string) {
   const onBlocked = jest.fn();
   const onSessionEnded = jest.fn();
   await render(
@@ -57,6 +57,7 @@ async function show(fetchFn: jest.Mock) {
         target={{ kind: "drawing", id: DRAWING }}
         person={ada}
         onBlocked={onBlocked}
+        myTagIn={myTagIn}
         onSessionEnded={onSessionEnded}
         fetchFn={fetchFn}
         apiKey={null}
@@ -173,4 +174,50 @@ test("an expired session ends the session", async () => {
     await screen.findByText("Your session has ended. Log in again."),
   ).toBeOnTheScreen();
   expect(onSessionEnded).toHaveBeenCalledWith(TOKEN);
+});
+
+// «Remove my tag» (TASK-567 F): only on a post the account is tagged in.
+
+const UNTAG = `DELETE /drawings/${DRAWING}/tags/me`;
+
+test("not tagged, there is no «Remove my tag»", async () => {
+  await show(api({}).fetchFn);
+  await open();
+  expect(screen.getByRole("button", { name: "Report" })).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Remove my tag" })).toBeNull();
+});
+
+test("«Remove my tag» takes the tag away, says so and is not offered again", async () => {
+  const { fetchFn, asked } = api({ [UNTAG]: done });
+  await show(fetchFn, DRAWING);
+  await open();
+  await fireEvent.press(screen.getByRole("button", { name: "Remove my tag" }));
+  expect(await screen.findByText("Your tag was removed.")).toBeOnTheScreen();
+  expect(asked).toEqual([{ call: UNTAG, body: undefined }]);
+  expect(screen.getByTestId("island")).toHaveTextContent("Your tag was removed.");
+  await act(async () => {
+    await open();
+  });
+  expect(screen.getByRole("button", { name: "Report" })).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Remove my tag" })).toBeNull();
+});
+
+test("a tag already gone says the post is not available", async () => {
+  const { fetchFn } = api({
+    [UNTAG]: () =>
+      Response.json(apiError("http_error", "No drawing with this id."), {
+        status: 404,
+      }),
+  });
+  await show(fetchFn, DRAWING);
+  await open();
+  await fireEvent.press(screen.getByRole("button", { name: "Remove my tag" }));
+  expect(await screen.findByText("This is not available any more.")).toBeOnTheScreen();
+});
+
+test("taggedIn finds the account among the tags", () => {
+  const drawing = { id: DRAWING, tags: [{ public_id: ada.public_id }] };
+  expect(taggedIn(drawing, ada.public_id)).toBe(DRAWING);
+  expect(taggedIn(drawing, "someone-else")).toBeUndefined();
+  expect(taggedIn({ id: DRAWING }, ada.public_id)).toBeUndefined();
 });

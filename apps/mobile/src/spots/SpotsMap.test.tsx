@@ -8,7 +8,7 @@ import { FollowsContext } from "../social/followsDoor";
 import { space } from "../theme/tokens";
 import { BOX_WAIT_MS, noticeText, SpotsPage, tooWide } from "./SpotsMap";
 import { SpotsTabIcon } from "./SpotsTabIcon";
-import { SpotsTabPage } from "./SpotsTabPage";
+import { SpotsTabPage, spotWind } from "./SpotsTabPage";
 
 jest.mock("expo-location", () => ({
   getForegroundPermissionsAsync: jest.fn(async () => ({ granted: false })),
@@ -213,4 +213,12 @@ test("as a tab: the bar's room at the bottom; the tab's icon on and off", async 
   expect(bottom.marginBottom).toBeGreaterThanOrEqual(space.xl);
   await render(<SpotsTabIcon selected />);
   expect(screen.getByTestId("spots-tab-icon-on")).toBeTruthy();
+});
+
+test("a spot's card on the tab has the wind of its place", async () => {
+  await render(<>{spotWind(39.2, 9.17)}</>);
+  expect(screen.getByTestId("surface-wind-card")).toBeTruthy();
+  expect(screen.getByTestId("surface-wind-none")).toHaveTextContent(
+    "Wind not available",
+  );
 });

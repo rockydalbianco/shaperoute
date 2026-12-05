@@ -1,6 +1,7 @@
 import Foundation
 import HealthKit
 import WatchCore
+import WatchKit
 
 /// The workout on the wrist (TASK-370 part A2, ADR-0314). WatchCore's
 /// `Workout` says the phase and the moving time, so a command that came
@@ -120,6 +121,11 @@ final class WorkoutManager: NSObject, ObservableObject {
                 ? WatchPaces.swimStandingSPerKm : WatchPaces.standingSPerKm)
     }
 
+    /// The top speed and the waves so far, on the water (TASK-533 part F).
+    var water: WaterLive {
+        recorder.water
+    }
+
     /// The last whole kilometre (mile, 500 m on the water, 100 m swimming),
     /// as the app's "Last km".
     var lastSplit: WatchSplit? {
@@ -173,8 +179,8 @@ final class WorkoutManager: NSObject, ObservableObject {
         live.begin()
         if sport.gps {
             recorder.prepare(
-                store: store, ride: route?.ride ?? false,
-                air: sport.activity == "paragliding")
+                store: store, ride: (route?.ride ?? false) || sport.speed != nil,
+                air: sport.activity == "paragliding", waves: sport.waves)
         }
         self.sport = sport
         workout = next
@@ -320,6 +326,11 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
         paces.add(movingMs: 0, metres: 0)
         recorder.start()
+        // Under sail, on a board, surfing (TASK-533 part F): the water lock,
+        // so the sea does not tap the screen; the Digital Crown lifts it.
+        if sport?.speed != nil {
+            WKInterfaceDevice.current().enableWaterLock()
+        }
         let date = Date()
         session?.startActivity(with: date)
         builder?.beginCollection(withStart: date) { _, _ in }

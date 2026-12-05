@@ -1855,6 +1855,8 @@ export const ES: Table = {
   "Harassment or bullying": "Acoso o bullying",
   "Nudity or sexual content": "Desnudos o contenido sexual",
   "Something else": "Otro motivo",
+  "Remove my tag": "Quitar mi etiqueta",
+  "Your tag was removed.": "Se quitó tu etiqueta.",
   "Thanks for telling us. We will look at it.":
     "Gracias por avisarnos. Lo revisaremos.",
   "Block {user}?": "¿Bloquear a {user}?",

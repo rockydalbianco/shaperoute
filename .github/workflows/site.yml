@@ -33,13 +33,20 @@ concurrency:
   group: site-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
+# Il token del workflow legge soltanto (TASK-577): nessun passo scrive nel
+# repository.
+permissions:
+  contents: read
+
 jobs:
   site:
     runs-on: ubuntu-latest
+    # Di solito 1–2 minuti: almeno il doppio (TASK-248, TASK-577).
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 

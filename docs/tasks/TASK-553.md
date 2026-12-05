@@ -112,9 +112,9 @@ locale (`data/cache/` della copia principale: Milano, Barcellona, Bologna,
 Levico), script e risultati in `out/TASK-553/`.
 
 **Stato M-a (2026-12-05)**: PR #1986, ramo `feat/TASK-553-a-same-routes`.
-Prova `75ba82de462a`: 9 hash su 9 uguali a `a50f813f6892` (main); righe
-`SAME_ROUTES_AS` engine `75ba82de462a`, nuoto `4a4dfab0a785`, pagaia
-`3fcf7ebe6972`. Zone vere: 32 piani su 32 identici, 41,4 → 32,8 s
+Prova `21d14546fe6c`: 9 hash su 9 uguali a `a50f813f6892` (main); righe
+`SAME_ROUTES_AS` engine `21d14546fe6c`, nuoto `ae9c68f0fa65`, pagaia
+`8a4ff90956e1`. Zone vere: 32 piani su 32 identici, 41,4 → 32,8 s
 (`out/TASK-553/confronto-main-ma.txt`). Misure in `out/TASK-553/misure_ma.txt`:
 nodi vicini 23 → 2,6 ms, `twice_drawn` 1,86 → 0,12 ms, import di
 `nearby_starts` 0,53 → 0,20 s. `test_first_placement[levico heart 1000]`

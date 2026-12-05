@@ -11408,7 +11408,7 @@ ADR-0362 aveva già fatto lo stesso tipo di lavoro sulle tabelle per grafo.
   più partenze vicine, quindi la scelta finale può cambiare (mai in peggio
   per punteggio). Restano `Process` + `Pipe`, niente `Pool` (TASK-248).
 
-**Conseguenze**: M-a (prova `75ba82de462a`, 9 hash su 9 uguali a
+**Conseguenze**: M-a (prova `21d14546fe6c`, 9 hash su 9 uguali a
 `a50f813f6892`): 32 piani su 32 identici su Milano, Barcellona, Bologna e
 Levico, tempo totale da 41,4 a 32,8 s; nodi vicini da 23 a 2,6 ms
 (60k nodi × 64 punti), `twice_drawn` da 1,86 a 0,12 ms a contorno,

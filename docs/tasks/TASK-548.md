@@ -5,7 +5,7 @@ documenti, nessun codice); parte A (server) unita il 2026-12-03 (#1910),
 sul server dal passo 38 con zero insegnanti; parte B (contratto e app di
 chi prenota, spenta) unita il 2026-12-04 (#1927); parte C (il lato
 dell'insegnante, spento) unita il 2026-12-05 (#1969); parte D: la privacy
-unita il 2026-12-05 (#1992), l'accensione unita lo stesso giorno (#2008); nessun
+unita il 2026-12-05 (#1992), l'accensione unita lo stesso giorno (#2008, 4aa8fa9d); nessun
 insegnante acceso sul server
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: documenti `docs/TASK-548-part-0`, `docs/TASK-548-part-a`,
@@ -411,7 +411,7 @@ file approvata dal Coordinatore (fork 4) lo stesso giorno, in due PR da
   dicembre (#1960), non si è spostata. Pagine del sito rigenerate; la
   copia sul sito la fa il Coordinatore una volta sola, col sì
   dell'utente.
-- **D2 — l'accensione** (#2008, unita il 2026-12-05): `YOGA_CLASSES_ON = true`, quindi
+- **D2 — l'accensione** (#2008, unita il 2026-12-05 a 4aa8fa9d): `YOGA_CLASSES_ON = true`, quindi
   «Classes» in «Practice» (Practices · Courses · Classes · Poses) e «Your
   class» in «Today». Senza account «Classes» dice «Log in to book a live
   class.» al posto di «No classes yet», che non era vero

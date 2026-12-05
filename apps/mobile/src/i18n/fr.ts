@@ -1854,6 +1854,8 @@ export const FR: Table = {
   "Harassment or bullying": "Harcèlement ou intimidation",
   "Nudity or sexual content": "Nudité ou contenu sexuel",
   "Something else": "Autre chose",
+  "Remove my tag": "Retirer mon identification",
+  "Your tag was removed.": "Ton identification a été retirée.",
   "Thanks for telling us. We will look at it.":
     "Merci de nous l'avoir signalé. Nous allons vérifier.",
   "Block {user}?": "Bloquer {user} ?",

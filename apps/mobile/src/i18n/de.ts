@@ -1864,6 +1864,8 @@ export const DE: Table = {
   "Harassment or bullying": "Belästigung oder Mobbing",
   "Nudity or sexual content": "Nacktheit oder sexuelle Inhalte",
   "Something else": "Etwas anderes",
+  "Remove my tag": "Meine Markierung entfernen",
+  "Your tag was removed.": "Deine Markierung wurde entfernt.",
   "Thanks for telling us. We will look at it.":
     "Danke für den Hinweis. Wir sehen es uns an.",
   "Block {user}?": "{user} blockieren?",

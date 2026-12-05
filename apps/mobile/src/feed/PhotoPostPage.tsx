@@ -21,7 +21,7 @@ import { ImportedMark } from "../imports/ImportedMark";
 import { Avatar } from "../profile/Avatar";
 import { OverAppSlot, useModalPage, useOverAppShown } from "../screens/overAppContext";
 import { useFollowsDoor } from "../social/followsDoor";
-import { ReportMenu } from "../social/ReportMenu";
+import { ReportMenu, taggedIn } from "../social/ReportMenu";
 import { color, font, fontWeight, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
 import { closeTopLayer } from "../ui/backLayers";
@@ -107,6 +107,7 @@ function Page({ post, onClose }: Props) {
             token={signedIn.token}
             target={{ kind: "drawing", id: drawing.id }}
             person={drawing.author}
+            myTagIn={taggedIn(drawing, signedIn.user.public_id)}
             onSessionEnded={account.sessionEnded}
           />
         )}

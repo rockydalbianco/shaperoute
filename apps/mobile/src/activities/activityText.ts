@@ -113,6 +113,33 @@ export function runFacts(run: {
     .join(" · ");
 }
 
+/** Whether `run` is a match indoors (TASK-552 part B6b): football or
+ * five-a-side saved without a track and without a route. */
+export function isIndoorMatchRun(run: {
+  activity?: string;
+  route_preview?: unknown;
+  track_preview?: readonly unknown[];
+}): boolean {
+  return (
+    (run.activity === "football" || run.activity === "futsal") &&
+    (run.route_preview === null || run.route_preview === undefined) &&
+    (run.track_preview === undefined || run.track_preview.length === 0)
+  );
+}
+
+/** "4.21 km (estimate) · 1:05:00": a match indoors, its metres estimated
+ * from the steps (part 0 choice 3); with none, its time alone (the user's
+ * choice «Sì, solo il tempo»). No pace: a match has none. */
+export function indoorMatchFacts(run: {
+  distance_m: number;
+  duration_s: number;
+}): string {
+  const time = clockLabel(run.duration_s * 1000);
+  return run.distance_m > 0
+    ? `${t("{distance} (estimate)", { distance: runDistanceLabel(run.distance_m) })} · ${time}`
+    : time;
+}
+
 /** The pace of `metres` in `ms` as the sport writes it (src/sports): per
  * 500 m on the water, per 100 m swimming, per km otherwise. A flight has
  * its speed instead, "14.8 km/h", as the page of its post (ADR-0340): a

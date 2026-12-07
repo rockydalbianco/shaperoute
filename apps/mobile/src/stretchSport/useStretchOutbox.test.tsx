@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import { ActivitiesContext, type ActivitiesDoor } from "../activities/activitiesDoor";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import type { StretchDone } from "../stretch/StretchScreen";
-import { stretchToSend } from "./stretchOutbox";
+import { keepStretchWaiting, stretchRequest, stretchToSend } from "./stretchOutbox";
 import { useStretchOutbox } from "./useStretchOutbox";
 
 jest.mock("expo-file-system", () => {
@@ -93,6 +93,22 @@ function heldApi(answer: unknown) {
   return { calls, fetchFn, firstOnItsWay, release: () => release() };
 }
 
+/** The API, faked for a whole round: each path answers as told (taken,
+ * a 500, or no network); every call recorded. */
+function scriptedApi(answers: Record<string, "ok" | 500 | "offline">, taken: unknown) {
+  const calls: string[] = [];
+  const fetchFn = jest.fn(async (url: string, init?: RequestInit) => {
+    const path = url.slice(API.length);
+    calls.push(`${init?.method ?? "GET"} ${path}`);
+    const answer = answers[path] ?? "ok";
+    if (answer === "offline") {
+      throw new TypeError("Network request failed");
+    }
+    return answer === 500 ? new Response("{}", { status: 500 }) : Response.json(taken);
+  }) as unknown as typeof fetch;
+  return { calls, fetchFn };
+}
+
 beforeEach(() => {
   files.clear();
   refresh.mockClear();
@@ -138,4 +154,66 @@ test("a session saved while one goes up goes right after it", async () => {
   expect(new Set(api.calls).size).toBe(2);
   await waitFor(() => expect(stretchToSend(OWNER)).toEqual([]));
   expect(refresh).toHaveBeenCalled();
+});
+
+const TAKEN = {
+  id: "k",
+  started_at: new Date(T0).toISOString(),
+  duration_s: 300,
+  routine: "neck",
+  minutes: 5,
+  exercises: 4,
+};
+
+/** Sessions already waiting on the phone, in this order. */
+function waitingSessions(keys: string[]): void {
+  keys.forEach((key, at) => {
+    const request = stretchRequest(done(T0 + at * 3_600_000));
+    if (request === null) {
+      throw new Error("not a session");
+    }
+    keepStretchWaiting({ owner: OWNER, key, request });
+  });
+}
+
+// The rule of the runs (TASK-572, TASK-252): one session the API fails on
+// does not keep those after it waiting.
+
+test("a session the API answers with a 500 does not hold those after it", async () => {
+  waitingSessions(["a", "b"]);
+  const api = scriptedApi({ "/me/stretch-sessions/a": 500 }, TAKEN);
+  await renderHook(() => useStretchOutbox(api.fetchFn), { wrapper });
+  await waitFor(() =>
+    expect(stretchToSend(OWNER).map((each) => each.key)).toEqual(["a"]),
+  );
+  expect(api.calls).toEqual([
+    "PUT /me/stretch-sessions/a",
+    "PUT /me/stretch-sessions/b",
+  ]);
+  expect(refresh).toHaveBeenCalled();
+});
+
+test("two 500s in a row stop the round", async () => {
+  waitingSessions(["a", "b", "c"]);
+  const api = scriptedApi(
+    { "/me/stretch-sessions/a": 500, "/me/stretch-sessions/b": 500 },
+    TAKEN,
+  );
+  await renderHook(() => useStretchOutbox(api.fetchFn), { wrapper });
+  await waitFor(() => expect(api.calls).toHaveLength(2));
+  expect(api.calls).toEqual([
+    "PUT /me/stretch-sessions/a",
+    "PUT /me/stretch-sessions/b",
+  ]);
+  expect(stretchToSend(OWNER).map((each) => each.key)).toEqual(["a", "b", "c"]);
+});
+
+test("with no network the round stops at the first session", async () => {
+  waitingSessions(["a", "b"]);
+  const api = scriptedApi({ "/me/stretch-sessions/a": "offline" }, TAKEN);
+  await renderHook(() => useStretchOutbox(api.fetchFn), { wrapper });
+  await waitFor(() => expect(api.calls).toHaveLength(1));
+  expect(api.calls).toEqual(["PUT /me/stretch-sessions/a"]);
+  expect(stretchToSend(OWNER).map((each) => each.key)).toEqual(["a", "b"]);
+  expect(refresh).not.toHaveBeenCalled();
 });

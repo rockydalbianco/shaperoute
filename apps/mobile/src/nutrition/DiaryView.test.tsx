@@ -467,7 +467,9 @@ test("«Energy you use» lists the rest and each activity with its calories", as
   await fireEvent.press(screen.getByTestId("diary-used"));
   expect(screen.getByLabelText(`At rest, ${REST_SO_FAR} kcal`)).toBeOnTheScreen();
   expect(screen.getByRole("header", { name: "Activities" })).toBeOnTheScreen();
-  expect(screen.getByLabelText(`Run · 4.01 km, 07:10, ${RUN} kcal`)).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(`Run · 4.01 km, 7:10 AM, ${RUN} kcal`),
+  ).toBeOnTheScreen();
   expect(screen.getByTestId("energy-used")).toHaveTextContent(
     `${REST_SO_FAR + RUN} kcal`,
   );
@@ -518,7 +520,7 @@ test("the calories of an activity are written by the user, and say «edited»", 
   expect(
     screen.getByRole("header", { name: "Calories of this activity" }),
   ).toBeOnTheScreen();
-  expect(screen.getByText("Run · 4.01 km · 07:10")).toBeOnTheScreen();
+  expect(screen.getByText("Run · 4.01 km · 7:10 AM")).toBeOnTheScreen();
   expect(
     screen.getByText(
       "Your number stays on this phone. Your post and Apple Health keep theirs.",
@@ -532,7 +534,7 @@ test("the calories of an activity are written by the user, and say «edited»", 
   await fireEvent.press(screen.getByTestId("energy-edit-save"));
   expect(loadSettings().edits.activities).toEqual({ run: 350 });
   expect(
-    screen.getByLabelText("Run · 4.01 km, 07:10, 350 kcal, edited"),
+    screen.getByLabelText("Run · 4.01 km, 7:10 AM, 350 kcal, edited"),
   ).toBeOnTheScreen();
   expect(
     screen.getByLabelText(`Used (est.), ${REST_SO_FAR + 350} kcal`),
@@ -541,7 +543,9 @@ test("the calories of an activity are written by the user, and say «edited»", 
   await fireEvent.press(screen.getByTestId("energy-activity-run"));
   await fireEvent.press(screen.getByTestId("energy-edit-estimate-back"));
   expect(loadSettings().edits.activities).toEqual({});
-  expect(screen.getByLabelText(`Run · 4.01 km, 07:10, ${RUN} kcal`)).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(`Run · 4.01 km, 7:10 AM, ${RUN} kcal`),
+  ).toBeOnTheScreen();
 });
 
 test("a number the field does not take cannot be saved, and «Cancel» keeps what was", async () => {

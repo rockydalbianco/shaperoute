@@ -1,6 +1,6 @@
 import { CLIENT_KEY_PATTERN, type YogaClass } from "@shaperoute/shared-types";
 import one from "@shaperoute/shared-types/fixtures/yoga-class.json";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, within } from "@testing-library/react-native";
 
 import { answers, apiError } from "../../account/testing";
 import { withOffset } from "../../groupRuns/dayTime";
@@ -202,6 +202,12 @@ describe("a class changed", () => {
         />
       </Doors>,
     );
+    // The hour as the app's language writes it (TASK-576, choice 2).
+    expect(
+      within(screen.getByTestId("yoga-class-form-time")).getByText(
+        /^\d{1,2}:\d\d [AP]M$/,
+      ),
+    ).toBeTruthy();
     await type("yoga-class-form-link", "https://meet.example.com/new");
     await press("yoga-class-form-time-more");
     await press("yoga-class-form-send");

@@ -1,6 +1,6 @@
 # TASK-591 — Permessi iOS: testi tradotti e con lo scopo di oggi
 
-**Stato**: In corso (parte 0 scritta; testi approvati dall'utente il 2026-12-08; nessun codice prima del via del Coordinatore)
+**Stato**: In corso — codice in `main` (#2191, f7db3e1b, 2026-12-08); resta la prossima build nativa coi due controlli sull'`.ipa`
 **Fase**: 5 · **Branch**: `docs/TASK-591-part-0` (parte 0); parte A `fix/TASK-591-a-permission-texts`
 **Esce con**: la prossima build nativa (Info.plist), che decide il Coordinatore
 
@@ -160,7 +160,7 @@ Parte 0: `docs/tasks/TASK-591.md`.
 
 - [x] Testi approvati dall'utente (1, 2, 3, 5; il 4 riusa un testo già approvato) — «Sì, approvati», 2026-12-08.
 - [ ] Le 10 chiavi hanno un testo in tutte e 5 le lingue (`InfoPlist.strings`); nessun «Allow $(PRODUCT_NAME)» visibile.
-- [ ] `permissionLocales.test.ts` senza lista d'attesa, con le chiavi predefinite dei plugin; CI verde.
+- [x] `permissionLocales.test.ts` senza lista d'attesa, con le chiavi predefinite dei plugin; CI verde.
 - [x] Impronte iOS e Android invariate (misura del Coordinatore).
 - [ ] PR in `main`; Info.plist e `InfoPlist.strings` dell'`.ipa` controllati dopo la build.
 
@@ -190,4 +190,10 @@ a CI verde ed esce con la prossima build nativa (gli OTA non portano gli
 
 ## Esito
 
-*(a fine task)*
+- 2026-12-08: #2191 in `main` (f7db3e1b), unita dal Coordinatore a CI
+  verde; impronte iOS e Android invariate. Testi in `locales/*.json`,
+  `app.json` intatto.
+- Resta (lista del taglio del Coordinatore): la prossima build nativa, poi
+  i due controlli sopra («Cosa guardare nell'`.ipa`»: 10 chiavi × 5
+  `InfoPlist.strings`, avviso della fotocamera in italiano). Fatti quelli,
+  il task passa a `Done` con la riga in `archive/COMPLETATI.md`.

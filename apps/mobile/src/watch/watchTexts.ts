@@ -94,13 +94,14 @@ export const WATCH_INFO_PLIST_KEYS = [
   "NSLocationWhenInUseUsageDescription",
 ] as const;
 
-/** The watch's location sentence, approved by the user on 2026-11-08. */
+/** The watch's location sentence, approved by the user on 2026-11-08; French
+ * with «tu» since the user's choice of 2026-12-07 (TASK-590 B2). */
 const WATCH_LOCATION: Readonly<Record<Language, string>> = {
   en: "MuW uses your location during a workout to guide you along your route and to record it.",
   it: "MuW usa la tua posizione durante un allenamento per guidarti lungo il percorso e per registrarlo.",
   de: "MuW nutzt deinen Standort während eines Trainings, um dich entlang deiner Route zu führen und sie aufzuzeichnen.",
   es: "MuW usa tu ubicación durante un entrenamiento para guiarte por la ruta y para registrarla.",
-  fr: "MuW utilise votre position pendant une séance pour vous guider le long du parcours et pour l'enregistrer.",
+  fr: "MuW utilise ta position pendant une séance pour te guider le long du parcours et pour l'enregistrer.",
 };
 
 /** The watch reads the heart rate only: the sentence the user approved for

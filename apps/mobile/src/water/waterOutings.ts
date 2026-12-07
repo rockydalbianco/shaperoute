@@ -1,5 +1,6 @@
 import type { SportOuting } from "@shaperoute/shared-types";
 
+import { decimal } from "../i18n";
 import { durationText } from "../route/runTime";
 import { runDistanceLabel } from "../units/format";
 import { speedIn, speedUnit } from "../units/runFormat";
@@ -78,7 +79,7 @@ export function waterBestsOf(
 export function waterSpeedLabel(sport: WaterSport, mps: number, units: Units): string {
   return inKnots(sport)
     ? knotsLabel(mps)
-    : `${speedIn(mps, 1000, units).toFixed(1)} ${speedUnit(units)}`;
+    : `${decimal(speedIn(mps, 1000, units))} ${speedUnit(units)}`;
 }
 
 /** «7.30 NM» for a boat, «18.6 km» (or miles) for a board. */

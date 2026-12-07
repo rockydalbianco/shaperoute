@@ -5,7 +5,7 @@ import type {
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { t, tPlural } from "../i18n";
+import { decimal, t, tPlural } from "../i18n";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { color, font, fontWeight, MIN_TAP_SIZE, radius, space } from "../theme/tokens";
 import { tintOver } from "../ui/tint";
@@ -16,7 +16,7 @@ export function eveningsLine(row: SkiEveningsRow): string {
   const evenings = tPlural(row.evenings, "{count} evening", "{count} evenings");
   return row.average_rating === null
     ? evenings
-    : `${evenings} · ★ ${row.average_rating.toFixed(1)}`;
+    : `${evenings} · ★ ${decimal(row.average_rating)}`;
 }
 
 /** «4 evenings, Average rating 4.5»: what VoiceOver reads of a row. */
@@ -24,7 +24,7 @@ function eveningsSaid(row: SkiEveningsRow): string {
   const evenings = tPlural(row.evenings, "{count} evening", "{count} evenings");
   return row.average_rating === null
     ? evenings
-    : `${evenings}, ${t("Average rating")} ${row.average_rating.toFixed(1)}`;
+    : `${evenings}, ${t("Average rating")} ${decimal(row.average_rating)}`;
 }
 
 type Props = {

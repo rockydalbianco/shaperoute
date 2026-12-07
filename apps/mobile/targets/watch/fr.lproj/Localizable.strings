@@ -1,7 +1,7 @@
 /* The watch's texts (TASK-370), written by apps/mobile/scripts/watch-texts.sh
    from src/watch/watchTexts.ts: do not change them here. */
 
-"Get ready" = "Préparez-vous";
+"Get ready" = "Prépare-toi";
 "Pause" = "Pause";
 "Resume" = "Reprendre";
 "Paused" = "En pause";
@@ -20,11 +20,11 @@
 "Done" = "Terminé";
 "Run without a route" = "Courir sans parcours";
 "Routes" = "Parcours";
-"Send a route from MuW on your iPhone" = "Envoyez un parcours depuis MuW sur l'iPhone";
+"Send a route from MuW on your iPhone" = "Envoie un parcours depuis MuW sur l'iPhone";
 "Favorites" = "Favoris";
 "Off route" = "Hors parcours";
 "Arrived" = "Arrivée";
-"Reach the route to start" = "Rejoignez le parcours pour démarrer";
+"Reach the route to start" = "Rejoins le parcours pour démarrer";
 "To the {letter}" = "Vers le {letter}";
 "Next part" = "Partie suivante";
 "Elev. gain" = "Dénivelé";

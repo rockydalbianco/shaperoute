@@ -8,7 +8,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import type { PostRow } from "../feed/postSections";
-import { t } from "../i18n";
+import { decimal, t } from "../i18n";
 import { analysisOf, CHART_VARIO_MS } from "./flightAnalysis";
 import type { FlightFix } from "./flightArchive";
 import {
@@ -147,7 +147,7 @@ export function flightRows(numbers: PostFlightNumbers, units: FlightUnits): Post
   if (numbers.xc !== null) {
     rows.push({
       label: t("XC score"),
-      value: t("{points} pt", { points: numbers.xc.points.toFixed(2) }),
+      value: t("{points} pt", { points: decimal(numbers.xc.points, 2) }),
     });
   }
   const alt = altitudeText(numbers.max_alt_m, units.altitude);

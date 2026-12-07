@@ -1,8 +1,9 @@
 /**
  * The Sanskrit name of a pose, by the key of its exercise (TASK-531 part A,
- * ADR-0426): the 37 yoga poses of `exercisesYoga.ts` and the 18 stretching
- * exercises that are yoga poses too. Written without diacritics, in the
- * most used form, as the user approved them on 2026-12-02.
+ * ADR-0426): the 37 yoga poses of `exercisesYoga.ts`, the ones of
+ * `exercisesYogaMore.ts` (TASK-584) and the 20 stretching exercises that
+ * are yoga poses too. Written without diacritics, in the most used form,
+ * as the user approved them on 2026-12-02 and 2026-12-07.
  *
  * A Sanskrit name is the same in every language: it never goes through `t`
  * or `tLater`, and it is shown small, under the translated name, only
@@ -47,6 +48,24 @@ const SANSKRIT: Readonly<Record<string, string>> = {
   reclinedButterfly: "Supta Baddha Konasana",
   fish: "Matsyasana",
   crow: "Bakasana",
+  // The yoga poses TASK-584 adds, in the order of `YOGA_MORE_EXERCISES`.
+  halfFold: "Ardha Uttanasana",
+  star: "Utthita Tadasana",
+  humbleWarrior: "Baddha Virabhadrasana",
+  revolvedChair: "Parivrtta Utkatasana",
+  revolvedTriangle: "Parivrtta Trikonasana",
+  revolvedHighLunge: "Parivrtta Alanasana",
+  revolvedSideAngle: "Parivrtta Parsvakonasana",
+  standingSplit: "Urdhva Prasarita Eka Padasana",
+  handToBigToe: "Utthita Hasta Padangusthasana",
+  revolvedHalfMoon: "Parivrtta Ardha Chandrasana",
+  gate: "Parighasana",
+  tiger: "Vyaghrasana",
+  thunderbolt: "Vajrasana",
+  halfCamel: "Ardha Ustrasana",
+  revolvedLowLunge: "Parivrtta Anjaneyasana",
+  rabbit: "Sasangasana",
+  threeLeggedDog: "Eka Pada Adho Mukha Svanasana",
   // The stretching exercises that are yoga poses, by their stretching keys.
   downDog: "Adho Mukha Svanasana",
   child: "Balasana",
@@ -65,6 +84,9 @@ const SANSKRIT: Readonly<Record<string, string>> = {
   halfSplit: "Ardha Hanumanasana",
   frog: "Mandukasana",
   legsUpWall: "Viparita Karani",
+  // Two more, which TASK-584's list had as poses of their own (2026-12-07).
+  overheadReach: "Urdhva Hastasana",
+  glute: "Eka Pada Utkatasana",
   // «Resting breath» is the pose yoga calls the corpse.
   restBreath: "Savasana",
 };

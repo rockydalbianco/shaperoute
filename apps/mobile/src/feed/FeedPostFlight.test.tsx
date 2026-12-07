@@ -95,7 +95,7 @@ test("in feet and feet a minute when the app counts in miles", async () => {
 test("in Italian, with the texts already approved", async () => {
   saveLanguageChoice("it");
   await card();
-  expect(screen.getByLabelText("Punteggio XC: 38.42 pt")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Punteggio XC: 38,42 pt")).toBeOnTheScreen();
   expect(screen.getByTestId("feed-flight-xc-note")).toHaveTextContent(
     "Triangolo FAI · Calcolato sul telefono · non è un punteggio ufficiale",
   );

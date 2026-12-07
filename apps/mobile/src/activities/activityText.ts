@@ -1,5 +1,5 @@
 import { favoriteTitle } from "../favorites/favoriteRoute";
-import { t, tLater } from "../i18n";
+import { decimal, t, tLater } from "../i18n";
 import { clockLabel } from "../navigation/freeRun";
 import { paddlePaceLabel } from "../navigation/paddle";
 import { swimPaceLabel } from "../navigation/swim";
@@ -157,7 +157,7 @@ export function sportPaceLabel(
   if (activity === "paragliding" || isWaterSport(activity)) {
     return metres < MIN_PACE_M || ms <= 0
       ? null
-      : `${speedIn(metres, ms).toFixed(1)} ${speedUnit()}`;
+      : `${decimal(speedIn(metres, ms))} ${speedUnit()}`;
   }
   switch (findProfile(activity)?.pace) {
     case "paddle":

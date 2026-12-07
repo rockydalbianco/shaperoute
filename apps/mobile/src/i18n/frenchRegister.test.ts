@@ -24,14 +24,6 @@ const ALLOWED = [
 ];
 const NOT_VERBS = new Set(["chez", "assez", "nez"]);
 
-// Texts the Apple Watch reads too: they change with its strings, at the
-// native cut (TASK-590 B2).
-const WATCH_UNTIL_B2 = new Set([
-  "Get ready",
-  "Send a route from MuW on your iPhone",
-  "Reach the route to start",
-]);
-
 const POLITE = /\b(?:vous|votre|vos)\b|\b[a-zà-ÿ]+ez\b/giu;
 
 function polite(text: string): string[] {
@@ -45,11 +37,9 @@ function polite(text: string): string[] {
 }
 
 test("the app's French table says «tu»", () => {
-  const found = Object.entries(TABLES.fr)
-    .filter(([english]) => !WATCH_UNTIL_B2.has(english))
-    .flatMap(([english, french]) =>
-      polite(french).length > 0 ? [`${english} → ${french}`] : [],
-    );
+  const found = Object.entries(TABLES.fr).flatMap(([english, french]) =>
+    polite(french).length > 0 ? [`${english} → ${french}`] : [],
+  );
   expect(found).toEqual([]);
 });
 
@@ -66,11 +56,25 @@ test.each([join("voice", "fr.ts"), join("about", "content", "fr.ts")])(
   },
 );
 
-test("the check finds a «vous» of politeness, and the watch's texts wait for B2", () => {
+test("the watch's own French sentences say «tu»", () => {
+  // The Apple Watch's location sentence and the Wear OS app's texts (TASK-590 B2).
+  const watch = readFileSync(join(__dirname, "..", "watch", "watchTexts.ts"), "utf8")
+    .split("\n")
+    .filter((line) => line.trim().startsWith("fr:"));
+  const wear = readFileSync(
+    join(__dirname, "..", "..", "targets", "wear", "texts", "fr.strings"),
+    "utf8",
+  )
+    .split("\n")
+    .filter((line) => line.startsWith('"'))
+    .map((line) => line.split('" = "')[1] ?? "");
+  expect(watch.length).toBeGreaterThan(0);
+  expect(wear).toHaveLength(4);
+  expect([...watch, ...wear].filter((line) => polite(line).length > 0)).toEqual([]);
+});
+
+test("the check finds a «vous» of politeness and lets a plural one be", () => {
   expect(polite("Tournez à gauche")).toEqual(["Tournez"]);
   expect(polite("Recherche de votre position…")).toEqual(["votre"]);
   expect(polite("Supprimer ce message pour vous deux ?")).toEqual([]);
-  for (const english of WATCH_UNTIL_B2) {
-    expect(polite(TABLES.fr[english as keyof typeof TABLES.fr])).not.toEqual([]);
-  }
 });

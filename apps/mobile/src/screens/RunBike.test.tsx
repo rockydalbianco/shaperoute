@@ -179,12 +179,12 @@ test("in Italian, the names the user chose", async () => {
   jest.mocked(appLanguage).mockReturnValue("it");
   try {
     await render(<LiveRide fixes={slowingDown()} />);
-    expect(screen.getByLabelText("Vel. ora: 20.0 km/h")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Vel. ora: 20,0 km/h")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("tab", { name: "Dati" }));
-    expect(screen.getByLabelText("Vel. media: 21.6 km/h")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Ultimo km: 20.0 km/h")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Vel. media: 21,6 km/h")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Ultimo km: 20,0 km/h")).toBeOnTheScreen();
     expect(screen.getByText("Velocità")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Chilometro 2: 20.0 km/h, -4.0")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Chilometro 2: 20,0 km/h, -4,0")).toBeOnTheScreen();
   } finally {
     jest.mocked(appLanguage).mockReturnValue("en");
   }

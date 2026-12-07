@@ -2210,6 +2210,57 @@ export const ES: Table = {
   "Squat, hands on the floor, knees on your upper arms. Tip forward until your feet lift.":
     "En cuclillas, manos en el suelo, rodillas sobre la parte alta de los brazos. Inclínate hacia delante hasta que los pies se despeguen.",
   // end of TASK-531 part A
+  // TASK-584 part A1
+  "Half forward fold": "Media flexión hacia delante",
+  "Humble warrior": "Guerrero humilde",
+  "Revolved chair": "Silla en torsión",
+  "Revolved triangle": "Triángulo en torsión",
+  "Revolved high lunge": "Zancada alta en torsión",
+  "Revolved side angle": "Ángulo lateral en torsión",
+  "Standing split": "Split de pie",
+  "Hand to big toe": "Mano al dedo gordo",
+  "Revolved half moon": "Media luna en torsión",
+  Gate: "Puerta",
+  Tiger: "Tigre",
+  Thunderbolt: "Diamante",
+  "Half camel": "Medio camello",
+  "Revolved low lunge": "Zancada baja en torsión",
+  "Three-legged dog": "Perro de tres patas",
+  "From a forward fold, lift your chest halfway, back flat, hands on your shins.":
+    "Desde la flexión hacia delante, sube el pecho a medias, espalda plana, manos en las espinillas.",
+  "Step your feet wide and reach your arms out to the sides, like a star.":
+    "Separa mucho los pies y estira los brazos a los lados, como una estrella.",
+  "From Warrior I, clasp your hands behind you and bow your chest inside the front knee.":
+    "Desde el Guerrero I, entrelaza las manos detrás y baja el pecho por dentro de la rodilla delantera.",
+  "Sit low in Chair, palms together, and twist to hook one elbow outside the opposite knee.":
+    "Baja en la Silla, manos juntas, y gira hasta enganchar un codo por fuera de la rodilla contraria.",
+  "Feet apart, hips facing forward. Bring the opposite hand to the front foot and reach the other arm up.":
+    "Pies separados, cadera al frente. Lleva la mano contraria al pie delantero y estira el otro brazo hacia arriba.",
+  "In a high lunge, palms together, twist toward the front leg, elbow outside the knee.":
+    "En zancada alta, manos juntas, gira hacia la pierna delantera, codo por fuera de la rodilla.",
+  "In a deep lunge, twist and bring the opposite hand down outside the front foot. Other arm up.":
+    "En zancada profunda, gira y apoya la mano contraria por fuera del pie delantero. El otro brazo arriba.",
+  "Fold forward on one leg, hands on the floor or shins, and lift the other leg high behind you.":
+    "Inclínate adelante sobre una pierna, manos en el suelo o en las espinillas, y sube alto la otra pierna atrás.",
+  "Stand on one leg, hold the other big toe and straighten that leg in front. A strap helps.":
+    "De pie sobre una pierna, toma el dedo gordo del otro pie y estira la pierna delante. Una correa ayuda.",
+  "Balance on one leg, the other lifted behind. Twist, opposite hand to the floor, other arm up.":
+    "En equilibrio sobre una pierna, la otra elevada atrás. Gira, mano contraria al suelo, el otro brazo arriba.",
+  "Kneel, stretch one leg out to the side and lean over it, the other arm reaching overhead.":
+    "De rodillas, estira una pierna al lado e inclínate sobre ella, el otro brazo estirado por encima de la cabeza.",
+  "On hands and knees, reach one arm forward and the opposite leg back, long and level.":
+    "A cuatro patas, estira un brazo adelante y la pierna contraria atrás, largos y en línea.",
+  "Kneel and sit back on your heels, back tall, hands on your thighs. A cushion helps the knees.":
+    "De rodillas, siéntate sobre los talones, espalda recta, manos en los muslos. Un cojín ayuda a las rodillas.",
+  "Kneel, reach one hand back to the heel and the other arm up. Lift the chest.":
+    "De rodillas, lleva una mano atrás al talón y el otro brazo arriba. Eleva el pecho.",
+  "Back knee down, twist toward the front leg, hand on the knee or the floor, other arm up.":
+    "Rodilla trasera en el suelo, gira hacia la pierna delantera, mano en la rodilla o el suelo, el otro brazo arriba.",
+  "From Child's pose, hold your heels and roll forward onto the top of your head, hips up.":
+    "Desde la postura del niño, sujeta los talones y rueda adelante sobre la coronilla, cadera arriba.",
+  "From Downward dog, lift one leg high behind you, hips level.":
+    "Desde el Perro boca abajo, sube una pierna alta atrás, cadera nivelada.",
+  // end of TASK-584 part A1
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buen comienzo del día",
   "Wind down before sleep": "Relájate antes de dormir",

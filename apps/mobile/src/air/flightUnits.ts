@@ -1,3 +1,4 @@
+import { decimal } from "../i18n";
 import { METRES_PER_FOOT, METRES_PER_KM, METRES_PER_MILE } from "../units/format";
 import { timeOfDay } from "../units/timeOfDay";
 import type { Units } from "../units/units";
@@ -98,7 +99,7 @@ export function varioText(mps: number | null, unit: VarioUnit): string {
   }
   const value = unit === "kt" ? (mps * 3600) / METRES_PER_NAUTICAL_MILE : mps;
   const tenths = Math.round(value * 10);
-  const text = (Math.abs(tenths) / 10).toFixed(1);
+  const text = decimal(Math.abs(tenths) / 10);
   return tenths > 0 ? `+${text}` : tenths < 0 ? `-${text}` : text;
 }
 
@@ -125,13 +126,9 @@ export function distanceText(metres: number | null, units: Units): string {
   }
   if (units === "mi") {
     const miles = metres / METRES_PER_MILE;
-    return miles < 0.1
-      ? String(Math.round(metres / METRES_PER_FOOT))
-      : miles.toFixed(1);
+    return miles < 0.1 ? String(Math.round(metres / METRES_PER_FOOT)) : decimal(miles);
   }
-  return metres < 1000
-    ? String(Math.round(metres))
-    : (metres / METRES_PER_KM).toFixed(1);
+  return metres < 1000 ? String(Math.round(metres)) : decimal(metres / METRES_PER_KM);
 }
 
 export function distanceUnit(metres: number | null, units: Units): string {
@@ -155,7 +152,7 @@ export function glideText(ratio: number | null): string {
   if (!finite(ratio)) {
     return NO_VALUE;
   }
-  return ratio >= 20 ? String(Math.round(ratio)) : ratio.toFixed(1);
+  return ratio >= 20 ? String(Math.round(ratio)) : decimal(ratio);
 }
 
 /** "1:05:09" or "5:09". */

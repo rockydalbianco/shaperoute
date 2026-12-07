@@ -131,7 +131,7 @@ test("it opens on today, an hour ended before now, Save off without exercises", 
   expect(screen.getByTestId("imported-mark")).toBeOnTheScreen();
   expect(
     screen.getByText(
-      "Workouts written by hand don't count for Play, contests, levels or the leaderboard.",
+      "Workouts written by hand don't count for Play, levels or the leaderboard.",
     ),
   ).toBeOnTheScreen();
   // From the Feed's «+», the post starts on «Everyone».

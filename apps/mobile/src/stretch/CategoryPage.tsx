@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import { startCategorySession } from "../stretchSport/StretchSessionHost";
 import {
   color,
@@ -226,10 +226,7 @@ export function CategoryPage({ categoryKey, onClose }: Props) {
 
           <View style={styles.summary} testID="stretch-summary">
             <Text style={styles.summaryText}>
-              {t("{minutes} min · {count} exercises", {
-                minutes: routine.choice.minutes,
-                count: routine.exercises.length,
-              })}
+              {`${t("{minutes} min", { minutes: routine.choice.minutes })} · ${tPlural(routine.exercises.length, "{count} exercise", "{count} exercises")}`}
             </Text>
             <Text style={styles.kind}>
               {warmUp ? t("Moving warm-up") : t("Held stretches")}

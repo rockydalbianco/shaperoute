@@ -149,6 +149,23 @@ nascondere solo il battito, perché la distanza non si nasconde.
   durante ogni attività, per mostrarli sull'orologio, con le tue attività e
   nei tuoi post: puoi nascondere il battito prima di pubblicare.»
 
+**Approvato dall'utente il 2026-12-08** («Sì, approvato») in en e it.
+Le altre tre lingue, tradotte nello stesso stile della frase del telefono
+(`locales/*.json`), francese col «tu»:
+
+- de: «MuW liest aus Apple Health deine Herzfrequenz, Distanz und Kalorien
+  während jeder Aktivität, um sie auf deiner Uhr, mit deinen Aktivitäten und
+  in deinen Beiträgen zu zeigen: Du kannst deine Herzfrequenz vor dem
+  Veröffentlichen ausblenden.»
+- es: «MuW lee de Apple Salud tu frecuencia cardíaca, la distancia y las
+  calorías durante cada actividad, para mostrarlas en tu reloj, con tus
+  actividades y en tus publicaciones: puedes ocultar tu frecuencia cardíaca
+  antes de publicar.»
+- fr: «MuW lit dans Apple Santé ta fréquence cardiaque, la distance et les
+  calories pendant chaque activité, pour les afficher sur ta montre, avec
+  tes activités et dans tes publications : tu peux masquer ta fréquence
+  cardiaque avant de publier.»
+
 File: `watchTexts.ts` (`WATCH_HEALTH_READ`), `targets/watch/Info.plist`, le
 5 `InfoPlist.strings` rigenerate. Si fa insieme a B se il sì arriva prima.
 
@@ -235,7 +252,7 @@ D: apps/mobile/targets/watch/Info.plist
 
 ## Domande
 
-- **All'utente** (solo D): il testo di Salute qui sopra.
+- Nessuna aperta: il testo di D è approvato (2026-12-08).
 
 ## Fuori scope
 

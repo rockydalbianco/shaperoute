@@ -308,3 +308,24 @@ Non file di questo task; quello che servirebbe al sito:
   su un canale, a vista uguale); icone e card fatte a Mac scarico
   (carico ≈ 5). Su questo branch: F.14 con `robots.txt`, `sitemap.xml`,
   `favicon.ico`; `SITO.md` «Motori di ricerca, chat e telefoni».
+- 2026-12-08: B **in `main`** (#2197, 0138f03d; `site/live/texts.js`
+  approvato dal Coordinatore). **C** = PR #2200 (`fix/TASK-588-c-site-seo`,
+  027d3354, 29 file di `site/`), armata dal Coordinatore, unisce a CI
+  verde. Ordine da qui: 589 C, B, D → poi **588 D** per ultima.
+
+### Per chi fa D (passaggio)
+
+- Parte da `main` dopo i testi di TASK-589, col via del Coordinatore.
+- File: `site/tests/guards.test.mjs` (nuovo) e `.github/workflows/site.yml`
+  (`paths`: `packages/shared-types/src/sports/**`,
+  `apps/mobile/src/sports/**`).
+- I3: nessuna pagina né testo di `site/` (fuori da `tests/`; in `tools/`
+  solo `*_text.mjs`) dice «contest», «concorso», «Wettbewerb», «concours»,
+  «concurso». Al 2026-12-08 «contest» non c'è più nella privacy (#2184).
+- I2: le distanze promesse da `site/content.js` lette da
+  `apps/mobile/src/sports/running.ts` (`MAX_APP_DISTANCE_KM = 21`,
+  `drawKm`) e da `packages/shared-types/src/sports/*.ts` come testo; i
+  numeri da legare sono quelli che TASK-589 avrà scritto in `content.js`.
+- Test in locale solo `node --test` dei file toccati; niente npm.
+- Poi la chiusura: riga in `docs/archive/COMPLETATI.md`, task a `Done`,
+  voce di `STATUS.md` (sul branch docs, al Coordinatore).

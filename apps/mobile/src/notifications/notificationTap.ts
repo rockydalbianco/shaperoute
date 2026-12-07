@@ -6,6 +6,7 @@ import {
   type MessagePushKind,
   type Person,
   PLANNED_LIVE_PUSH_KIND,
+  type YogaClassPushData,
 } from "@shaperoute/shared-types";
 
 /**
@@ -20,7 +21,10 @@ import {
  * for a message or a message request (TASK-319). The page of a monthly
  * challenge for its three notifications (TASK-343 part B): not the game's
  * challenge above. «Nutrition» for the list of a food photo (TASK-489
- * part M): its data name no reading. Anything else: nothing.
+ * part M): its data name no reading. «Settings» for a copy of one's data
+ * ready (TASK-574 part C2): the copy is downloaded there. The yoga classes
+ * for a class cancelled (TASK-574 part C2): the class may be gone with its
+ * teacher's account, the list is always there. Anything else: nothing.
  */
 export type TapTarget =
   | { kind: "drawing"; id: string }
@@ -42,10 +46,24 @@ export type TapTarget =
   | { kind: "gear"; id: string }
   /** The list of a food photo is ready (TASK-489 part M): «Nutrition»,
    * where the diary of the day shows it. */
-  | { kind: "nutrition" };
+  | { kind: "nutrition" }
+  /** A copy of one's data is ready (TASK-574 part C2, ADR-0447):
+   * «Settings», where «Download my data» downloads it. */
+  | { kind: "settings" }
+  /** A booked yoga class was cancelled (TASK-574 part C2): the yoga
+   * classes, read again: the API lists no cancelled class, so it is no
+   * longer there, and the others to book are. */
+  | { kind: "yoga_classes" };
 
 /** The kind of the push of a food photo's list (docs/API.md). */
 export const FOOD_LIST_READY_KIND = "food_list_ready";
+
+/** The kind of the push of a copy of one's data ready (docs/API.md). */
+export const DATA_COPY_READY_KIND = "data_copy_ready";
+
+/** The kind of the push of a booked yoga class cancelled (docs/API.md). */
+export const YOGA_CLASS_CANCELLED_KIND: YogaClassPushData["kind"] =
+  "yoga_class_cancelled";
 
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -133,6 +151,12 @@ export function tapTarget(data: unknown): TapTarget | null {
   }
   if (kind === FOOD_LIST_READY_KIND) {
     return { kind: "nutrition" };
+  }
+  if (kind === DATA_COPY_READY_KIND) {
+    return { kind: "settings" };
+  }
+  if (kind === YOGA_CLASS_CANCELLED_KIND) {
+    return { kind: "yoga_classes" };
   }
   if (kind === PLANNED_LIVE_PUSH_KIND) {
     const share = field(data, "share_id");

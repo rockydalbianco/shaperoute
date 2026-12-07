@@ -590,7 +590,7 @@ jobs:
           test "$(stat -c %a ../data/backups/shaperoute-*.dump)" = 600
           docker compose exec -T offsite bash /backup.sh push | grep -q 'stay on this server'
           docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
-            -e SHAPEROUTE_DOMAIN=api.example.com caddy:2 \
+            -e SHAPEROUTE_DOMAIN=api.example.com caddy:2.6 \
             caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
       - name: Compose log

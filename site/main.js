@@ -4,9 +4,10 @@
  * and `data/drawings.js`; how it is written comes from `render.js`.
  */
 import { downloadUrl } from "./config.js";
-import { pages, postFilters, sports } from "./content.js";
+import { allSports, pages, postFilters, sports } from "./content.js";
 import { box, posts, tryIt } from "./data/drawings.js";
 import {
+  allSportsHtml,
   chipsHtml,
   downloadHtml,
   factsHtml,
@@ -104,6 +105,7 @@ document.addEventListener("click", (event) => {
 
 showSport();
 fill("[data-pages]", pagesHtml(pages));
+fill("[data-all-sports]", allSportsHtml(allSports));
 showTryControls();
 showPosts();
 for (const slot of document.querySelectorAll("[data-download]")) {

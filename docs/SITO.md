@@ -238,7 +238,11 @@ lascia leggere `/post` solo a `https://getmuw.app` (CORS).
   nessuno. È in inglese per tutti, perché quelle app leggono la pagina
   senza eseguirla. Niente `og:url` né `canonical`: un'app che li seguisse
   aprirebbe la pagina senza l'id. L'immagine si rifà con Chrome dal file
-  `site/tools/link-card.html` (il comando è in testa al file).
+  `site/tools/link-card.html` (il comando è in testa al file); poi, per
+  stare sotto 80 KB, si porta a 64 colori con `shrink_card.py` (solo
+  libreria standard; sta fuori da git, in `out/TASK-588/` della copia
+  principale): `python3 shrink_card.py <png di Chrome> site/p/link-card.png 64`.
+  Un test controlla il peso.
 - **La barra di Safari su iPhone** (TASK-482 parte B2, una prova del
   2026-11-21 voluta dall'utente: «Sì, proviamola»): `p/index.html` ha il
   meta `apple-itunes-app` con il numero dell'app nell'App Store (lo stesso
@@ -288,6 +292,33 @@ usato per la parte D sta, fuori da git, in `out/TASK-455/post-stand-in.mjs`.
 **Online** la pagina c'è solo dopo che il sito è stato copiato con dentro
 `site/p` (`DEPLOY.md` F.14), e funziona solo dopo il passo sul server della
 parte C: prima, ogni link dice «no longer available».
+
+## Motori di ricerca, chat e telefoni (TASK-588)
+
+- **`robots.txt`** lascia leggere tutto e indica `sitemap.xml`; non esclude
+  `live/` e `p/`: hanno già `noindex`, e un `Disallow` impedirebbe ai
+  motori di leggerlo e ad alcune app di chat di fare la scheda del link.
+- **`sitemap.xml`**: la home e le 15 pagine in cinque lingue (privacy,
+  assistenza, eliminazione account). Una pagina nuova si aggiunge lì (un
+  test confronta la sitemap con le pagine).
+- **Le lingue**: le pagine in cinque lingue dicono le altre con
+  `<link rel="alternate" hreflang>` (inglese anche come `x-default`), e
+  hanno una `meta description` fatta della loro prima frase (per la privacy
+  la riga su cosa dice il testo): nessuna parola nuova.
+- **La privacy** ha un indice in cima («Contents», «Indice», «Inhalt»,
+  «Sommaire», «Índice», approvati dall'utente il 2026-12-08) e un `id` per
+  sezione, ricavato dal titolo (`#your-rights`), così una parte si può
+  linkare.
+- **Il link che salta al contenuto** è in ogni pagina, nella lingua della
+  pagina: le parole stanno in `live/texts.js` (`skip`), un posto solo per
+  tutto il sito.
+- **La home in una chat** mostra `p/link-card.png` (`og:image`, con
+  `og:image:alt` approvato dall'utente), `canonical` è `https://getmuw.app/`.
+- **Le icone**: `assets/apple-touch-icon.png` (180×180, il segno senza
+  angoli tondi: li fa iOS) e `favicon.ico` (32×32, un PNG dentro un ICO),
+  disegnati con Chrome headless da `docs/brand/muw-mark.svg`; i file per
+  rifarli sono in `out/TASK-588/` della copia principale (`touch.html`,
+  `favicon.html`, poi l'ICO con poche righe di Python, lì accanto).
 
 ## Online
 

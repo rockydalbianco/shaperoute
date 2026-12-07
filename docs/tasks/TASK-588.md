@@ -299,3 +299,12 @@ Non file di questo task; quello che servirebbe al sito:
   così come scritti in «Domande», 1 (`og:image:alt`, «{n} drawings» /
   «1 drawing», skip link nelle 5 lingue, «Contents» nelle 5 lingue,
   `meta description` = prima frase già scritta).
+- 2026-12-08: A **in `main`** (#2189, cfc96cb5). **B** = PR #2197
+  (`fix/TASK-588-b-site-defects`, 19af7e96, da `main` 9410786e con #2192),
+  100/100 test del sito; D3 tenuto semplice: `main.js` riscrive lo stesso
+  link, un test tiene HTML e `config.js` uguali. **C** pronta in locale su
+  `fix/TASK-588-c-site-seo` (6c034c62, sopra B), 108/108: push dopo il
+  merge di B. `link-card.png` 210 → 78 KB (64 colori, errore massimo 24
+  su un canale, a vista uguale); icone e card fatte a Mac scarico
+  (carico ≈ 5). Su questo branch: F.14 con `robots.txt`, `sitemap.xml`,
+  `favicon.ico`; `SITO.md` «Motori di ricerca, chat e telefoni».

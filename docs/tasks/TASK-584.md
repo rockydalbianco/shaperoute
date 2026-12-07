@@ -192,6 +192,28 @@ dell'agente, da confermare dall'utente**: un «sì» ai testi così come sono.
 «Bridge» e «Fish»: la figura le disegna diverse, il supporto lo dice il
 testo.
 
+## Parte A2 — codice e foto (previsione, mattina 2026-12-08)
+
+PR #2205, ramo `feat/TASK-584-a2-poses` da main 4426343d (A1 dentro), con
+la stessa lista file di A1. Ci sono 13 esercizi: 10 visti di lato e 3 di
+fronte (Half side plank, Forearm side plank, Wild thing). «Forearm side
+plank» non ha un nome sanscrito suo, quindi non compare nella pagina
+«Posizioni», che passa da 74 a 86. I nomi sanscriti sono quelli della
+parte 0. Il Side crow è disegnato come una variante del Crow, visto di
+lato.
+
+Foto dal simulatore (iPhone Air, Expo Go): `out/yoga-corsi/v2/shots/a2-*.png`
+nel checkout principale, in inglese e in italiano. Ci sono la griglia
+delle 13 pose, la pagina «86 posizioni» e la pagina di Wild thing col
+nome sanscrito. Sono state mandate all'utente.
+
+Per la regola della notte vale come **previsione dell'agente, da
+confermare dall'utente**: un «sì» alle figure così come sono. Da guardare:
+
+- Baby cobra e Crocodile si somigliano molto, perché il petto si alza
+  poco: se l'utente vuole, si alza il busto del Baby cobra;
+- Wild thing visto di fronte è la figura più strana del gruppo.
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-584.md`, `docs/STATUS.md`, `docs/DECISIONS.md`

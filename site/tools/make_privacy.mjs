@@ -17,6 +17,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { escapeHtml } from "../render.js";
+import { alternatesHtml, firstSentence, skipHtml } from "./make_support.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const APP = join(SITE, "..", "apps", "mobile", "src");
@@ -29,6 +30,15 @@ export const LANGUAGES = [
   { code: "fr", name: "Français", module: "fr.ts", key: "FR" },
   { code: "es", name: "Español", module: "es.ts", key: "ES" },
 ];
+
+/** The title of the list of sections at the top (approved by the user, 2026-12-08). */
+export const CONTENTS = {
+  en: "Contents",
+  it: "Indice",
+  de: "Inhalt",
+  fr: "Sommaire",
+  es: "Índice",
+};
 
 const DRAFT = "Draft — not final yet.";
 const UPDATED = "Last updated: {date}";
@@ -51,6 +61,35 @@ export function markedText(text) {
         : escapeHtml(part),
     )
     .join("");
+}
+
+/**
+ * The ids of the sections, from their headings: plain letters and dashes,
+ * so «Your rights» can be linked as `#your-rights`; one id per section.
+ */
+export function sectionIds(headings) {
+  const seen = new Map();
+  return headings.map((heading) => {
+    const base =
+      heading
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "section";
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return count === 1 ? base : `${base}-${count}`;
+  });
+}
+
+/**
+ * What the page says it is, for search engines: the policy's own line on
+ * what it covers (the first section's second paragraph), else its first.
+ */
+function descriptionOf(document) {
+  const blocks = document.sections[0]?.blocks.filter((block) => typeof block === "string") ?? [];
+  return firstSentence(blocks[1] ?? blocks[0] ?? document.title);
 }
 
 function blockHtml(block) {
@@ -79,10 +118,17 @@ export function privacyPage(language, document, labels) {
     : document.updated !== null
       ? `<p class="legal__updated">${escapeHtml(labels.updated.replace("{date}", document.updated))}</p>`
       : "";
+  const ids = sectionIds(document.sections.map((section) => section.heading));
+  const contents =
+    `<nav class="legal__contents" aria-labelledby="contents"><h2 id="contents">${escapeHtml(CONTENTS[language.code])}</h2><ol>` +
+    document.sections
+      .map((section, index) => `<li><a href="#${ids[index]}">${escapeHtml(section.heading)}</a></li>`)
+      .join("") +
+    `</ol></nav>`;
   const sections = document.sections
     .map(
-      (section) =>
-        `<section><h2>${escapeHtml(section.heading)}</h2>${section.blocks.map(blockHtml).join("")}</section>`,
+      (section, index) =>
+        `<section id="${ids[index]}"><h2>${escapeHtml(section.heading)}</h2>${section.blocks.map(blockHtml).join("")}</section>`,
     )
     .join("\n        ");
   return `<!doctype html>
@@ -92,11 +138,15 @@ export function privacyPage(language, document, labels) {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(document.title)} — MuW</title>
+    <meta name="description" content="${escapeHtml(descriptionOf(document))}" />
     <meta name="theme-color" content="#0A0A0B" />
     <link rel="icon" href="${up}assets/muw-mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="${up}styles.css" />
+    ${alternatesHtml("privacy")}
   </head>
   <body>
+    ${skipHtml(language.code)}
+
     <header class="top">
       <a class="top__logo" href="${up}" aria-label="MuW, home">
         <img class="top__mark" src="${up}assets/muw-mark.svg" alt="" width="34" height="34" />
@@ -109,6 +159,7 @@ export function privacyPage(language, document, labels) {
       <article class="legal">
         <h1>${escapeHtml(document.title)}</h1>
         ${notice}
+        ${contents}
         ${sections}
       </article>
     </main>

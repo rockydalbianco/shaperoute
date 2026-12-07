@@ -1,6 +1,6 @@
 # TASK-585 — Orologio: gli allenamenti non si mescolano e non si perdono (lato JS, OTA)
 
-**Stato**: In corso — parte A in PR #2185; parte B dopo che A è in main
+**Stato**: In corso — parte A in main (#2185, 1651c8f9, OTA 40); parte B in PR #2190
 **Fase**: scan 2026-12-05 sera, gruppo W1a · **Branch**: A `fix/TASK-585-watch-runs-ota`, B `fix/TASK-585-b-watch-leftovers` · **ADR**: ADR-0455
 
 ## Obiettivo
@@ -134,11 +134,18 @@ apps/mobile/src/watch/watchRun.test.ts
 apps/mobile/src/watch/watchRuns.ts
 apps/mobile/src/watch/watchRuns.test.tsx
 apps/mobile/src/watch/__fixtures__/trackOfSameNumbers.json   (nuovo)
-# solo con la parte B:
+# parte B (PR #2190):
 apps/mobile/src/watch/watchLeftovers.ts                       (nuovo)
 apps/mobile/src/watch/watchLeftovers.test.ts                  (nuovo)
 apps/mobile/src/watch/useWatchRuns.ts
+apps/mobile/src/watch/watchRuns.ts                            (dedup, elenco cartella)
+apps/mobile/src/watch/watchRuns.test.tsx
+apps/mobile/src/watch/watchRunsOwner.test.ts                  (sì del Coordinatore 2026-12-08)
 ```
+
+`watchRunsOwner.test.ts`: solo il finto `read`, che dà a ogni file uno
+`startedAtMs` suo. I file finti erano copie dello stesso allenamento e,
+con la dedup, ne sarebbe rimasta una sola. Nessun codice di produzione.
 
 Nessun file nativo, nessuna dipendenza nuova. Nessuna PR aperta tocca
 `src/watch/` (controllato il 2026-12-07; #1798 Live Activity no).

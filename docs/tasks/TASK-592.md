@@ -100,8 +100,8 @@ dell'agente presa come risposta prevista**, per finire la parte 0; nessuna
 è una scelta dell'utente finché non la conferma lui, e niente si costruisce
 su una voce non confermata.
 
-5. **Cosa vuol dire «invitare»** — chiesto il 2026-12-08; *previsione
-   dell'agente, da confermare dall'utente*: A, invitare una persona a
+5. **Cosa vuol dire «invitare»** — **scelta dell'utente**: «A, uscire
+   insieme» (2026-12-08; non è più una previsione): invitare una persona a
    uscire insieme. Dalla scheda sulla mappa «Invite» manda in chat una
    proposta di uscita (sport, giorno, ora, ritrovo) con le uscite che MuW
    ha già (TASK-309, TASK-495 C). Solo verso chi si può già scrivere in
@@ -361,8 +361,9 @@ codice.
 - 2026-12-08: numeri dal Coordinatore; scelte 1–4 prese dall'utente;
   scelta 5 chiesta. Poi, sulle parole dell'utente inoltrate da un'altra
   sessione, voci 5–12 scritte come previsioni dell'agente, con parti, file
-  previsti, criteri e testi in bozza. **Da fare con l'utente**: conferma
-  (o correzione) delle voci 5–10, dei testi e della frase della privacy.
+  previsti, criteri e testi in bozza. La 5 confermata dall'utente lo stesso
+  giorno («A, uscire insieme»). **Da fare con l'utente**: conferma
+  (o correzione) delle voci 6–10, dei testi e della frase della privacy.
   Poi ADR-0456, voce in `STATUS.md`, riga in `INDEX.md`, e branch + commit
   al Coordinatore. Niente è pubblicato.
 

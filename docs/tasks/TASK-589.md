@@ -1,7 +1,7 @@
 # TASK-589 — Sito: testi che non corrispondono più all'app
 
-**Stato**: In corso · parte 0 (2026-12-08): testi proposti, in attesa del sì
-dell'utente; nessun codice prima del sì e del via del Coordinatore
+**Stato**: In corso · parte 0 chiusa il 2026-12-08: testi inglesi approvati
+dall'utente («Sì, approvati»); nessun codice prima del via del Coordinatore
 **Fase**: 5 · **Gruppo**: S2 della scansione serale del 2026-12-05
 (`out/scan-2026-12-05-sera/PROPOSTE.md`, lettura in `lettura/site.md`,
 sezioni B, C e G2)
@@ -254,3 +254,8 @@ dall'utente quando capita.
 
 - 2026-12-08 — parte 0: fatti presi dal codice, testi scritti, domande
   pronte. Nessun codice.
+- 2026-12-08 — l'utente approva i testi inglesi di B, C e D così come
+  sono qui sopra («Sì, approvati»), frase in cima compresa. Le traduzioni
+  di C e D si fanno sulle parole dell'app e si mostrano nella PR. Il
+  numero di giorni dei log (D) resta da leggere sul server. Si aspetta il
+  via del Coordinatore e i turni su `site/` con TASK-588.

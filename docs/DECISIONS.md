@@ -676,8 +676,55 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda più battito e stato ogni 5 s (niente iPhone svegliato per niente), solo lo stato nell'application context ai cambi di fase; via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 
 ## Voci nuove
+
+## ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue
+
+**Data**: 2026-12-08 · **Stato**: Attiva · **Task**: TASK-587 parte A ·
+numero dal Coordinatore (fork 5). Deciso dall'agente su delega
+dell'utente.
+
+**Contesto.** Lo scan del 2026-12-05 sera (gruppo W2, B1): l'orologio
+manda ogni 5 s il battito e lo stato con `sendMessage` quando l'iPhone è
+raggiungibile (`WorkoutManager.swift:446-454`), anche in un allenamento
+partito dal polso. Sul telefono li ascolta solo `useWatch.ts`, montato
+solo durante una corsa del telefono: negli altri casi ogni messaggio
+sveglia l'app iOS in background per niente, su due batterie. In più a ogni
+allenamento l'orologio chiama `startMirroringToCompanionDevice` (`:385`),
+ma l'iPhone non ha un `workoutSessionMirroringStartHandler`: il battito al
+telefono passa già dai messaggi (TASK-370 A3).
+
+**Decisione.**
+
+1. L'orologio tiene un flag «il telefono segue»: acceso da un `start`, da
+   un comando o dai `settings` del telefono (che `followWatch` manda appena
+   monta, anche su un allenamento già partito dal polso); spento a ogni
+   `start` dal polso e alla fine dell'allenamento visto (`reset`).
+2. Telefono che segue: come prima (stato e battito ogni 5 s, stato subito
+   a ogni cambio di fase).
+3. Telefono che non segue: nessun `sendMessage`; lo stato solo con
+   `updateApplicationContext` ai cambi di fase, che il telefono legge alla
+   prossima apertura; nessun battito.
+4. Via la chiamata `startMirroringToCompanionDevice`. Il mirroring vero
+   (battito senza WatchConnectivity) vorrebbe un modulo nativo sull'iPhone:
+   se serve, sarà un task suo.
+5. La regola sta in un file nuovo e puro di WatchCore,
+   `PhoneUpdates.swift`, coi test in `swift test` (CI `watch.yml`):
+   `targets/watch/App/` non lo compila nessun job.
+
+**Alternative scartate.** Unire battito e stato in un messaggio solo:
+cambia il contratto di `WatchMessage` col telefono (prima un OTA, poi la
+nativa), per un guadagno piccolo quando il telefono segue. Implementare il
+mirroring sull'iPhone: un modulo nativo nuovo per una cosa che già
+funziona.
+
+**Conseguenze.** Nessun cambio visibile: la corsa del telefono riceve
+battito e fasi come prima. Esce con la prossima build nativa
+(`targets/watch/**` non conta nelle impronte), dopo una prova di
+compilazione del target dell'orologio nel turno del Coordinatore e la
+prova al polso sulla build.
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 

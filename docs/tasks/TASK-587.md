@@ -1,7 +1,7 @@
 # TASK-587 — Apple Watch: batteria, VoiceOver e pulizia (nativo)
 
-**Stato**: Parte 0 — lista dei file al Coordinatore; nessun codice prima del suo via
-**Fase**: scan 2026-12-05 sera, gruppo W2 · **Branch**: parte 0 `docs/TASK-587-part-0` (senza PR); A `fix/TASK-587-a-watch-phone-wakes`, B `fix/TASK-587-b-watch-maps-voiceover`, C `chore/TASK-587-c-watch-switch-cleanup`, D `fix/TASK-587-d-watch-health-text` · **ADR**: da assegnare (fork 5)
+**Stato**: In corso — parte 0 presa dal Coordinatore (2026-12-08); A1 (solo WatchCore) avviata
+**Fase**: scan 2026-12-05 sera, gruppo W2 · **Branch**: parte 0 `docs/TASK-587-part-0` (senza PR); A A1 `fix/TASK-587-a1-phone-updates`, A2 `fix/TASK-587-a2-watch-phone-wakes`, B `fix/TASK-587-b-watch-maps-voiceover`, C `chore/TASK-587-c-watch-switch-cleanup`, D `fix/TASK-587-d-watch-health-text` · **ADR**: ADR-0458 (parte A)
 
 ## Obiettivo
 
@@ -135,14 +135,19 @@ sono cambiati da allora.
 
 ### Parte D — il testo di Salute dell'orologio (✎ testo dell'utente)
 
-Testo proposto (inglese e italiano; le altre 3 lingue dopo il sì):
+Testo proposto (inglese e italiano; le altre 3 lingue dopo il sì), con
+la forma della frase del telefono (`app.json:26`, «MuW reads from Apple
+Health your heart rate during each activity, …») e lo stile di TASK-591
+(soggetto «MuW», scopo concreto, niente promesse in più). «La distanza»
+copre anche la carrozzina di 586 C senza un testo nuovo; si promette di
+nascondere solo il battito, perché la distanza non si nasconde.
 
-- en: «MuW reads your heart rate, distance and calories from Apple Health
-  during each activity, to show them on your watch, with the activity and in
-  your post. You can hide your heart rate before you publish.»
+- en: «MuW reads from Apple Health your heart rate, distance and calories
+  during each activity, to show them on your watch, with your activities
+  and in your posts: you can hide your heart rate before you publish.»
 - it: «MuW legge da Apple Salute il tuo battito, la distanza e le calorie
-  durante ogni attività, per mostrarli sull'orologio, con l'attività e nel
-  tuo post. Puoi nascondere il battito prima di pubblicare.»
+  durante ogni attività, per mostrarli sull'orologio, con le tue attività e
+  nei tuoi post: puoi nascondere il battito prima di pubblicare.»
 
 File: `watchTexts.ts` (`WATCH_HEALTH_READ`), `targets/watch/Info.plist`, le
 5 `InfoPlist.strings` rigenerate. Si fa insieme a B se il sì arriva prima.
@@ -206,13 +211,30 @@ D: apps/mobile/targets/watch/Info.plist
   `watchTexts.ts` legge `NSHealthUpdateUsageDescription` da lì: se 591 la
   cambia, si rigenerano le `InfoPlist.strings` dell'orologio.
 
+## Regole del Coordinatore (fork 5, 2026-12-08)
+
+- **A1** = `PhoneUpdates.swift` + test, solo WatchCore, da `main`, senza
+  toccare `WorkoutManager.swift`: entra a CI verde. **A2** =
+  `WorkoutManager.swift`: parte da `main` **dopo** 586 A.
+- Una PR che tocca `targets/watch/App/*.swift` nasce **in bozza** e
+  diventa «pronta» solo dopo una prova di compilazione del target
+  dell'orologio sul Mac, nel turno che dà il Coordinatore (586 A + 587 A2
+  insieme se possibile). Poi entra in `main` ed esce con la prossima build
+  nativa, con la prova al polso.
+- **C**: bozza «DO NOT MERGE until the native cut».
+- **B**: `watchTexts.ts` è JS e uscirebbe con un OTA prima delle `.strings`
+  nuove. Con il binario vecchio non cambia nulla (l'orologio legge solo le
+  `.strings` del suo bundle; `watchTexts.ts` lo leggono solo il test e
+  `watch-texts.sh`): va scritto nella PR, altrimenti B resta in bozza col
+  resto. B e D dopo 590 B1/B2.
+- **D**: il testo lo chiede questo task all'utente, allineato alle parole
+  di TASK-591 (testi dei permessi del telefono, approvati il 2026-12-08) e
+  alla riga in più di 586 C (distanza della carrozzina).
+- Mac: `swift test` di WatchCore solo con carico a 5 minuti < 15; niente
+  xcodebuild senza turno.
+
 ## Domande
 
-- **Al Coordinatore**: con `targets/watch/**` fuori dalle impronte, A, B e D
-  possono entrare in `main` appena verdi (escono con la prossima build
-  nativa, gli OTA non si fermano) o restano bozze «DO NOT MERGE until the
-  native cut» come #1798? Proposta: A, B, D unite quando verdi; C bozza
-  fino al taglio.
 - **All'utente** (solo D): il testo di Salute qui sopra.
 
 ## Fuori scope

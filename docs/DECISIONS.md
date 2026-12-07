@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0455 — Gli allenamenti dell'orologio sul telefono (TASK-585): la linea solo da `startedAtMs` in poi; un file che non si salva resta; i file rimasti in `FilesReceived` si rileggono all'apertura; stessa attività e stesso inizio non entrano due volte · 2026-12-07 · Attiva
 
 ## Voci nuove
 
@@ -11361,3 +11362,37 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0455 — Gli allenamenti dell'orologio sul telefono: niente linee di altri allenamenti, niente file persi, niente doppioni
+
+**Stato**: Attiva · 2026-12-07 · TASK-585 (scan 2026-12-05 sera, W1a).
+Deciso dall'agente su delega dell'utente; numero e risposte dal
+Coordinatore (fork 5). Solo JS, esce con un OTA.
+
+**Contesto**: l'Apple Watch azzera il registratore solo per gli sport con
+GPS (`WorkoutManager.swift:180`, la correzione nativa è TASK-586): una
+palestra, uno stretching o uno yoga dopo una corsa arrivano al telefono con
+la linea della corsa e le pause degli allenamenti al chiuso di prima.
+`receiveWatchFile` cancellava il file anche quando il salvataggio falliva.
+Su iOS la coda dei file di `react-native-watch-connectivity` 2.0.0 è solo
+in memoria: un file arrivato ad app in background e mai ascoltato resta in
+`Documents/FilesReceived/` e nessuno lo rilegge. Una sessione chiusa dal
+sistema manda due tracce dello stesso allenamento (A5).
+
+**Decisione**:
+1. `trackOf` tiene solo le fix con `timeMs >= startedAtMs` e le pause che
+   finiscono dopo `startedAtMs`. Solo il limite basso, senza margine:
+   l'orologio fissa l'inizio prima del conto alla rovescia e registra dopo;
+   un limite alto su `endedAtMs` rischierebbe l'ultima fix di una corsa
+   buona. Le tracce di oggi danno gli stessi numeri (test con la fixture).
+2. Un allenamento che non si salva lascia il file dov'è e non è dato per
+   fatto (parte A, PR #2185). Su Wear la coda su disco lo ridà alla
+   prossima apertura.
+3. I file dell'orologio rimasti in `FilesReceived` si rileggono
+   all'apertura (parte B, seconda PR, dopo A).
+4. Un allenamento con stessa attività e stesso inizio di uno già in attesa
+   non entra due volte: il più nuovo prende il posto dell'altro (parte B).
+
+**Conseguenze**: l'impronta non cambia (niente sotto `targets`, plugin,
+`app.config.ts`, `package*.json`). Il file di una palestra dopo una corsa
+arriva senza linea anche prima del taglio nativo di TASK-586.

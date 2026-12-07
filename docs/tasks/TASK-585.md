@@ -1,7 +1,7 @@
 # TASK-585 — Orologio: gli allenamenti non si mescolano e non si perdono (lato JS, OTA)
 
-**Stato**: Todo (parte 0 fatta, codice in attesa del via del Coordinatore)
-**Fase**: scan 2026-12-05 sera, gruppo W1a · **Branch**: `fix/TASK-585-watch-runs-ota`
+**Stato**: In corso — parte A in PR #2185; parte B dopo che A è in main
+**Fase**: scan 2026-12-05 sera, gruppo W1a · **Branch**: A `fix/TASK-585-watch-runs-ota`, B `fix/TASK-585-b-watch-leftovers` · **ADR**: ADR-0455
 
 ## Obiettivo
 
@@ -77,7 +77,7 @@ Le righe dello scan (lette su dab1ea56) sono ancora giuste.
    Commento che dice cosa succede dopo per piattaforma (Android: torna alla
    prossima apertura; iOS: vedi parte B).
 
-**Parte B — proposta, solo con il sì del Coordinatore (domanda 1)**
+**Parte B — sì del Coordinatore (2026-12-07): seconda PR, dopo che A è in main**
 
 3. Su iOS riprendere i file rimasti in `FilesReceived/`: a ogni `listen`
    (apertura dell'app), dopo la coda, elencare `Documents/FilesReceived/*.json`
@@ -151,7 +151,30 @@ Nessun file nativo, nessuna dipendenza nuova. Nessuna PR aperta tocca
 - Un limite alto su `endedAtMs` in `trackOf`.
 - Cambiare la scheda o i testi dell'avviso.
 
-## Domande per il Coordinatore
+## Parte B: come si prova senza un orologio vero
+
+- `watchLeftovers.test.ts`: una cartella finta (porta `list` nei `doors`)
+  con i file rimasti come li scrive l'orologio
+  (`workout-<startedAtMs>.json`, contenuto da `tracks.json`): ognuno
+  diventa un allenamento in attesa; un file non leggibile o non traccia è
+  tolto; una cartella che non c'è non lancia; aprire due volte non crea
+  doppioni.
+- `watchRuns.test.tsx`: lo stesso allenamento arrivato due volte (coda e
+  cartella, o la traccia doppia di A5) resta uno, il più nuovo.
+- Nessun testo nuovo per l'utente: l'avviso e la scheda sono quelli di
+  oggi.
+
+**Da provare sul telefono dell'utente** (dopo l'OTA): una corsa con
+l'orologio, poi una palestra → la palestra arriva senza linea; un
+allenamento finito con l'app del telefono chiusa → all'apertura c'è la
+scheda; il secondo allenamento dopo una sessione chiusa dal sistema (se
+capita) compare una volta sola.
+
+## Domande per il Coordinatore (risposte 2026-12-07)
+
+Risposte: 1 sì, in una seconda PR dopo A; 2 sì, dentro la PR di B;
+3 ADR-0455, voce breve su questo ramo.
+
 
 1. **Parte B (ripresa dei file rimasti su iOS)**: rientra in 585? Senza,
    il punto 2 su iOS lascia il file su disco ma l'allenamento non torna.

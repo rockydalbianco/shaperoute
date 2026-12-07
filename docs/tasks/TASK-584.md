@@ -181,6 +181,17 @@ Aggiunto alla lista dei file (Coordinatore, 2026-12-08):
 `apps/mobile/src/stretch/categories.test.ts`, solo il conteggio
 (ok del Coordinatore).
 
+## Parte A2 — testi (previsione, notte 2026-12-08)
+
+I nomi e il «come si fa» dei 13 esercizi di plank, addome e piegamenti
+indietro, in inglese e nelle quattro lingue (francese al «tu»):
+`out/yoga-corsi/v2/TESTI-A2.md` nel checkout principale. Mandati
+all'utente; per la notte vale la sua regola, quindi **previsione
+dell'agente, da confermare dall'utente**: un «sì» ai testi così come sono.
+«Supported bridge» e «Supported fish» sono le versioni di riposo di
+«Bridge» e «Fish»: la figura le disegna diverse, il supporto lo dice il
+testo.
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-584.md`, `docs/STATUS.md`, `docs/DECISIONS.md`

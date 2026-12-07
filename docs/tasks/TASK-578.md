@@ -1,6 +1,6 @@
 # TASK-578 — I concorsi fuori dall'app
 
-**Stato**: In corso · app nella PR #2180 (la unisce il Coordinatore); restano OTA (Coordinatore, col sì dell'utente), server e testi (sotto, «Che cosa resta»)
+**Stato**: Done · app in `main` il 2026-12-07 (#2180, `63d3b8cb`) · restano l'OTA e la chiusura del vecchio concorso sul server (Coordinatore, col sì dell'utente), la prova sul telefono e i testi della privacy (sotto, «Che cosa resta»)
 **Fase**: 5 · **Branch**: `feat/TASK-578-contests-off` (codice), `docs/TASK-578-part-0` (documenti)
 **Dipende da**: TASK-299 (il primo concorso), TASK-343 (le sfide del mese)
 **ADR**: ADR-0453 (rovescia, per l'app, ADR-0260 e ADR-0296)
@@ -249,4 +249,18 @@ il codice dei concorsi (`contest/`, i punti d'ingresso elencati sopra, le
 
 ## Esito
 
-*(alla chiusura)*
+Chiuso il 2026-12-07. In `main` (#2180, `63d3b8cb`) l'app non mostra più
+concorsi né sfide del mese in nessun punto e non li chiede all'API:
+`CONTESTS_ON = false`, 31 file tutti in `apps/mobile/src`, nessun file del
+server, CI verde. Il codice dei concorsi resta, spento (ADR-0453).
+
+Emerso: sul server c'è ancora il concorso del 16–29 novembre, mai chiuso,
+senza iscritti e senza nessuno in classifica; le app senza l'OTA ne
+mostrano ancora la scheda. Il lavoro si è fermato dal 5 al 7 dicembre per
+il disco T9 scollegato; nulla è andato perso.
+
+Rimandato, tutto in «Che cosa resta»: l'OTA di produzione e la chiusura di
+quel concorso (Coordinatore, ognuno col sì dell'utente; l'OTA dopo il passo
+46 del server); la prova sul telefono dopo l'OTA; la frase della campanella
+nell'informativa sulla privacy (proposta, non pubblicata); la cancellazione
+vera del codice e degli endpoint, in task a parte.

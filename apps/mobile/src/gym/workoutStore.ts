@@ -1,4 +1,5 @@
 import { currentOwner } from "../account/currentOwner";
+import { isFiniteNumber } from "../api/guards";
 import { isGymSet } from "../api/gym";
 import { keptList } from "../storage/keptList";
 import type { Workout } from "./workout";
@@ -11,10 +12,6 @@ import type { Workout } from "./workout";
  */
 
 export const WORKOUT_FILE = "gym-workout.json";
-
-function isNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
 
 function isEntry(value: unknown): boolean {
   if (typeof value !== "object" || value === null) {
@@ -35,31 +32,33 @@ export function isWorkout(value: unknown): value is Workout {
   const rest = item.rest as Record<string, unknown> | null | undefined;
   return (
     typeof item.key === "string" &&
-    isNumber(item.startedMs) &&
+    isFiniteNumber(item.startedMs) &&
     Array.isArray(item.pauses) &&
     item.pauses.every(
       (pause: unknown) =>
         typeof pause === "object" &&
         pause !== null &&
-        isNumber((pause as Record<string, unknown>).fromMs) &&
+        isFiniteNumber((pause as Record<string, unknown>).fromMs) &&
         ((pause as Record<string, unknown>).toMs === null ||
-          isNumber((pause as Record<string, unknown>).toMs)),
+          isFiniteNumber((pause as Record<string, unknown>).toMs)),
     ) &&
     (item.current === null || isEntry(item.current)) &&
     Array.isArray(item.sets) &&
     item.sets.every(
       (set: unknown) =>
-        isGymSet(set) && isNumber((set as unknown as Record<string, unknown>).n),
+        isGymSet(set) && isFiniteNumber((set as unknown as Record<string, unknown>).n),
     ) &&
     (rest === null ||
-      (typeof rest === "object" && isNumber(rest?.fromMs) && isNumber(rest?.endsMs))) &&
-    isNumber(item.rests) &&
-    isNumber(item.restS) &&
+      (typeof rest === "object" &&
+        isFiniteNumber(rest?.fromMs) &&
+        isFiniteNumber(rest?.endsMs))) &&
+    isFiniteNumber(item.rests) &&
+    isFiniteNumber(item.restS) &&
     typeof item.restChoices === "object" &&
     item.restChoices !== null &&
-    isNumber(item.lastActiveMs) &&
-    (item.endedMs === null || isNumber(item.endedMs)) &&
-    isNumber(item.nextN)
+    isFiniteNumber(item.lastActiveMs) &&
+    (item.endedMs === null || isFiniteNumber(item.endedMs)) &&
+    isFiniteNumber(item.nextN)
   );
 }
 

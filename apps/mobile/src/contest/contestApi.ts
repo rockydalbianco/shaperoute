@@ -17,6 +17,7 @@ import { type AccountOutcome, ask } from "../api/accounts";
 import { isFeedPost } from "../api/feed";
 import { t } from "../i18n";
 import type { Language } from "../i18n/languages";
+import { isRecord } from "../api/guards";
 
 /**
  * The contest on the API (TASK-299 part B, ADR-0260; docs/API.md,
@@ -26,10 +27,6 @@ import type { Language } from "../i18n/languages";
  */
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 /** An ISO 8601 moment the phone can read. */
 function isMoment(value: unknown): value is string {

@@ -5,6 +5,7 @@ import { MAPLIBRE_SCRIPT_SLOT, MAPLIBRE_STYLE_SLOT } from "../map/mapPage";
 import { mapStyleFor } from "../map/mapStyle";
 import type { Palette } from "../theme/tokens";
 import { toScript } from "../ui/toScript";
+import { isFiniteNumber } from "../api/guards";
 
 /**
  * The map of spots of the four sports on the water (TASK-533 part E,
@@ -227,9 +228,6 @@ export type SpotsMapMessage =
     }
   | { type: "spot"; id: number };
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-
 export function parseSpotsMapMessage(data: string): SpotsMapMessage | null {
   try {
     const message: unknown = JSON.parse(data);
@@ -242,11 +240,11 @@ export function parseSpotsMapMessage(data: string): SpotsMapMessage | null {
     }
     if (
       one.type === "box" &&
-      isNumber(one.south) &&
-      isNumber(one.west) &&
-      isNumber(one.north) &&
-      isNumber(one.east) &&
-      isNumber(one.zoom)
+      isFiniteNumber(one.south) &&
+      isFiniteNumber(one.west) &&
+      isFiniteNumber(one.north) &&
+      isFiniteNumber(one.east) &&
+      isFiniteNumber(one.zoom)
     ) {
       return {
         type: "box",
@@ -257,7 +255,7 @@ export function parseSpotsMapMessage(data: string): SpotsMapMessage | null {
         zoom: one.zoom,
       };
     }
-    if (one.type === "spot" && isNumber(one.id) && Number.isInteger(one.id)) {
+    if (one.type === "spot" && isFiniteNumber(one.id) && Number.isInteger(one.id)) {
       return { type: "spot", id: one.id };
     }
     return null;

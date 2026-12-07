@@ -11,6 +11,10 @@ import { appUnits, type Units } from "./units";
 export const METRES_PER_KM = 1000;
 export const METRES_PER_MILE = 1609.344;
 export const METRES_PER_FOOT = 0.3048;
+/** Kilometres in a mile, for speeds in mph. */
+export const KM_PER_MILE = 1.609344;
+/** Feet in a metre, as a climb has always been written in feet. */
+export const FEET_PER_METRE = 3.28084;
 
 /** Below this the pace is noise, as in `navigation/freeRun`. */
 export const MIN_PACE_M = 100;

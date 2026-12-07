@@ -1,6 +1,7 @@
 import type { TogetherPage, TogetherPerson } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber, isRecord } from "./guards";
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 
@@ -33,16 +34,8 @@ export function hasCompany(page: TogetherPage): boolean {
   return page.people.length >= 2;
 }
 
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null && !Array.isArray(body);
-}
-
-function isNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
-
 function isPoint(value: unknown): boolean {
-  return Array.isArray(value) && value.length === 2 && value.every(isNumber);
+  return Array.isArray(value) && value.length === 2 && value.every(isFiniteNumber);
 }
 
 function isPerson(body: unknown): body is TogetherPerson {
@@ -61,14 +54,14 @@ function isPerson(body: unknown): body is TogetherPerson {
     points.length >= 1 &&
     points.length === seconds.length &&
     points.every(isPoint) &&
-    seconds.every(isNumber) &&
+    seconds.every(isFiniteNumber) &&
     // The clock never goes back: the video reads it in order.
     seconds.every((s, i) => i === 0 || s >= (seconds[i - 1] as number)) &&
     pauses.every(
       (pause) =>
         isRecord(pause) &&
-        isNumber(pause.from_s) &&
-        isNumber(pause.to_s) &&
+        isFiniteNumber(pause.from_s) &&
+        isFiniteNumber(pause.to_s) &&
         pause.to_s >= pause.from_s,
     )
   );

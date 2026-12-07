@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { accountProblem, sessionEnded } from "../account/messages";
 import { fetchNotifications, readNotifications } from "../api/notificationList";
 import { type PersonPicture, personPhotoSource } from "../api/people";
+import { withoutContestLines } from "../contest/contestLines";
 import { t } from "../i18n";
 import { listWhen } from "../messages/messageTime";
 import { tapTarget } from "../notifications/notificationTap";
@@ -82,7 +83,7 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
           return;
         }
         const { notifications, before } = outcome.value;
-        setList({ kind: "ready", lines: notifications, before });
+        setList({ kind: "ready", lines: withoutContestLines(notifications), before });
         const newest = notifications[0];
         if (outcome.value.unread > 0 && newest !== undefined) {
           read();
@@ -114,7 +115,10 @@ function BellList({ opens, fetchFn, apiKey }: Props) {
           was?.kind === "ready"
             ? {
                 kind: "ready",
-                lines: [...was.lines, ...outcome.value.notifications],
+                lines: [
+                  ...was.lines,
+                  ...withoutContestLines(outcome.value.notifications),
+                ],
                 before: outcome.value.before,
               }
             : was,

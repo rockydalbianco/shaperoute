@@ -511,6 +511,21 @@ export const IT: Table = {
   "Keep my account": "Tieni il mio account",
   "Delete account": "Elimina account",
 
+  // src/settings/DataCopySetting.tsx (TASK-574 part C)
+  "Download my data": "Scarica i miei dati",
+  "A copy of everything you have on MuW: activities, photos, messages. We prepare it and let you know when it's ready.":
+    "Una copia di tutto ciò che hai su MuW: attività, foto, messaggi. La prepariamo noi e ti avvisiamo quando è pronta.",
+  "Prepare the copy": "Prepara la copia",
+  "We're preparing your copy. We'll send you a notification when it's ready.":
+    "Stiamo preparando la tua copia. Ti mandiamo una notifica quando è pronta.",
+  "Your copy is ready · {size} · available until {date}":
+    "La tua copia è pronta · {size} · disponibile fino al {date}",
+  Download: "Scarica",
+  "You can ask for one copy a day. Try again tomorrow.":
+    "Puoi chiedere una copia al giorno. Riprova domani.",
+  "We couldn't download the copy. Try again.":
+    "Non siamo riusciti a scaricare la copia. Riprova.",
+
   // src/profile/UserProfilePage.tsx
   "Log in to see the profiles of the others.":
     "Accedi per vedere i profili degli altri.",
@@ -2237,7 +2252,6 @@ export const IT: Table = {
   "Splits@@stretch": "Spaccata",
   "Standing only": "Solo in piedi",
   "Standing + floor": "In piedi + a terra",
-  "{minutes} min · {count} exercises": "{minutes} min · {count} esercizi",
   "Held stretches": "Allungamenti tenuti",
   "Moving warm-up": "Riscaldamento in movimento",
   "{seconds} s": "{seconds} s",
@@ -2899,8 +2913,8 @@ export const IT: Table = {
   "Export the activity as a file from the other app or its website, save it in Files, then pick it here.":
     "Esporta l'attività come file dall'altra app o dal suo sito, salvala in File, poi sceglila qui.",
   Imported: "Importata",
-  "Imported activities don't count for Play or contests.":
-    "Le attività importate non contano per il gioco né per i concorsi.",
+  "Imported activities don't count for Play.":
+    "Le attività importate non contano per il gioco.",
   "This file is not GPX, TCX, FIT or IGC.": "Questo file non è GPX, TCX, FIT o IGC.",
   "This file has no times: it is a route, not an activity.":
     "Questo file non ha orari: è un percorso, non un'attività.",
@@ -3194,6 +3208,9 @@ export const IT: Table = {
   // drawing of the catalog in «Explore», the nearest first)
   "{count} drawings in {cities} cities · the nearest first":
     "{count} disegni in {cities} città · prima i più vicini",
+  "{count} drawings in {cities} city · the nearest first":
+    "{count} disegni in {cities} città · prima i più vicini",
+  "{count} drawing in {cities} city": "{count} disegno in {cities} città",
   "{count} drawings · the nearest first": "{count} disegni · prima i più vicini",
   "within {distance} · {count}": "entro {distance} · {count}",
   "FARTHER AWAY": "PIÙ LONTANO",
@@ -3695,8 +3712,8 @@ export const IT: Table = {
   "From a plan": "Da una scheda",
   "A workout you already did, written by hand":
     "Un allenamento già fatto, scritto a mano",
-  "Workouts written by hand don't count for Play, contests, levels or the leaderboard.":
-    "Gli allenamenti scritti a mano non contano per il gioco, i concorsi, i livelli e la classifica.",
+  "Workouts written by hand don't count for Play, levels or the leaderboard.":
+    "Gli allenamenti scritti a mano non contano per il gioco, i livelli e la classifica.",
   // src/gear/GearPicker.tsx, ActivityGear.tsx (TASK-486 part C), approved by the user on 2026-11-23
   "Up to {count} items on an activity.": "Fino a {count} attrezzi su un'attività.",
   "This activity is still on its way. Try again in a moment.":
@@ -3799,9 +3816,9 @@ export const IT: Table = {
   "Go to your workouts": "Vai agli allenamenti",
   "Tips are general, not medical advice. If something hurts, stop and ask a professional.":
     "Sono consigli generali, non pareri medici. Se senti dolore, fermati e chiedi a un professionista.",
-  "{exercise}: {kg} kg": "{exercise}: {kg} kg",
-  "You did all your reps at {old} kg twice in a row. Add weight and start again from {min} reps.":
-    "Hai fatto tutte le ripetizioni con {old} kg due volte di fila. Aumenta il peso e riparti da {min} ripetizioni.",
+  "{exercise}: {load}": "{exercise}: {load}",
+  "You did all your reps at {old} twice in a row. Add weight and start again from {min} reps.":
+    "Hai fatto tutte le ripetizioni con {old} due volte di fila. Aumenta il peso e riparti da {min} ripetizioni.",
   "{exercise}: one more rep": "{exercise}: una ripetizione in più",
   "You did all your reps twice in a row. Add one rep to each set.":
     "Hai fatto tutte le ripetizioni due volte di fila. Aggiungi una ripetizione a ogni serie.",
@@ -3822,7 +3839,7 @@ export const IT: Table = {
   "{muscle} is still recovering": "{muscle} si sta ancora riprendendo",
   "You trained it hard {hours} hours ago. Today pick another muscle, or keep it light.":
     "L'hai allenato forte {hours} ore fa. Oggi scegli un altro muscolo, o vai leggero.",
-  "Keep {km} km this week": "Tieni {km} km questa settimana",
+  "Keep {distance} this week": "Tieni {distance} questa settimana",
   "Last week you ran {pct}% more than your usual. Hold the distance before adding more.":
     "La settimana scorsa hai corso il {pct}% più del solito. Tieni la distanza prima di aumentare.",
   "Next run: slow and long": "Prossima corsa: lenta e lunga",
@@ -3863,7 +3880,7 @@ export const IT: Table = {
   OK: "OK",
   "Nothing to change for now: keep going.":
     "Per ora niente da cambiare: continua così.",
-  "Next time: {exercise} {kg} kg": "La prossima volta: {exercise} {kg} kg",
+  "Next time: {exercise} {load}": "La prossima volta: {exercise} {load}",
   // src/air/ (TASK-479 part E2: airspaces in flight; notices 5 and 7 approved by the user on 2026-11-21, the other texts on 2026-11-23)
   "Nearest airspace": "Spazio aereo più vicino",
   inside: "dentro",
@@ -4841,6 +4858,11 @@ export const IT: Table = {
   "Tap two opposite corners of the pitch": "Tocca due angoli opposti del campo",
   // TASK-552 part B5e: the «Match» page of an activity (English in Annex A)
   Match: "Partita",
+  // TASK-552 part B6b: a match indoors (English in Annex A)
+  Indoors: "Al chiuso",
+  "Indoors the GPS cannot reach you: distance is estimated from your steps and there is no pitch map.":
+    "Al chiuso il GPS non arriva: i km sono stimati dai passi e non c'è la mappa del campo.",
+  "{distance} (estimate)": "{distance} (stima)",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

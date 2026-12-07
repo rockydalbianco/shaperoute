@@ -167,7 +167,7 @@ export function MatchEnd({
   );
 }
 
-function Score({
+export function Score({
   label,
   value,
   less,
@@ -197,7 +197,7 @@ function Score({
   );
 }
 
-function Counter({
+export function Counter({
   match,
   kind,
   update,
@@ -233,7 +233,7 @@ function Counter({
 }
 
 /** The taps with their minute, in their order: «⚽ Goal 24'». */
-function Taps({ match }: { match: MatchUnderWay }) {
+export function Taps({ match }: { match: MatchUnderWay }) {
   const timed = match.events.flatMap((event) => {
     const minute = minuteOf(match, event);
     return minute === null ? [] : [{ event, minute }];

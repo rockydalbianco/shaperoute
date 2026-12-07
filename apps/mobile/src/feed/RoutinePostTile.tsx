@@ -2,7 +2,7 @@ import type { StretchRoutinePosted } from "@shaperoute/shared-types";
 import { StyleSheet, Text, View } from "react-native";
 
 import { gymStyles } from "../gym/gymStyles";
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import { PoseFigure } from "../stretch/CategoryTile";
 import { routineExercises, routineMinutes } from "../stretch/routineItems";
 import { color, font, radius, space } from "../theme/tokens";
@@ -16,10 +16,7 @@ const FIGURE = 44;
  * knows: those it can do. */
 export function routineLine(routine: StretchRoutinePosted): string {
   const { exercises } = routineExercises(routine.items);
-  return t("{minutes} min · {count} exercises", {
-    minutes: exercises.length === 0 ? 0 : routineMinutes(exercises),
-    count: exercises.length,
-  });
+  return `${t("{minutes} min", { minutes: exercises.length === 0 ? 0 : routineMinutes(exercises) })} · ${tPlural(exercises.length, "{count} exercise", "{count} exercises")}`;
 }
 
 type Props = {

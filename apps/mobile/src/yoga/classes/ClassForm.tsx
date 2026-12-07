@@ -31,6 +31,7 @@ import {
   space,
 } from "../../theme/tokens";
 import { Tap } from "../../ui/Tap";
+import { timeOfDay } from "../../units/timeOfDay";
 import { levelName } from "../practiceText";
 import { changeYogaClass, classProblem, createYogaClass } from "./classesApi";
 
@@ -153,10 +154,7 @@ export function ClassForm({
     day: "numeric",
     month: "long",
   });
-  const time = at.toLocaleTimeString(appLanguage(), {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const time = timeOfDay(at.getTime());
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <View style={styles.page} testID="yoga-class-form">

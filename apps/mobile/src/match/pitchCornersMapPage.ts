@@ -1,5 +1,6 @@
 import type { LatLon, MatchPitch } from "@shaperoute/shared-types";
 
+import { isFiniteNumber } from "../api/guards";
 import type { Language } from "../i18n/languages";
 import { MAPLIBRE_SCRIPT_SLOT, MAPLIBRE_STYLE_SLOT } from "../map/mapPage";
 import { mapStyleFor } from "../map/mapStyle";
@@ -205,9 +206,6 @@ export type PitchCornersMapMessage =
   | { type: "error" }
   | { type: "tap"; lat: number; lon: number };
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-
 export function parsePitchCornersMapMessage(
   data: string,
 ): PitchCornersMapMessage | null {
@@ -222,8 +220,8 @@ export function parsePitchCornersMapMessage(
     }
     if (
       one.type === "tap" &&
-      isNumber(one.lat) &&
-      isNumber(one.lon) &&
+      isFiniteNumber(one.lat) &&
+      isFiniteNumber(one.lon) &&
       Math.abs(one.lat) <= 90 &&
       Math.abs(one.lon) <= 180
     ) {

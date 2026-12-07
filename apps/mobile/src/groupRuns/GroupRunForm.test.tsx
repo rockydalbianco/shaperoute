@@ -178,7 +178,8 @@ test("a screen reader hears «Start time» and moves it a step up or down (TASK-
   expect(time.props.accessibilityRole).toBe("adjustable");
   expect(time.props.accessibilityLabel).toBe("Start time");
   const first = time.props.accessibilityValue.text;
-  expect(first).toMatch(/\d/);
+  // The hour as the app's language writes it (TASK-576, choice 2).
+  expect(first).toMatch(/^\d{1,2}:\d\d [AP]M$/);
   // «−» and «+» are not read one by one: the swipe takes their place.
   expect(
     screen.getByTestId("group-run-time-more", { includeHiddenElements: true }).props

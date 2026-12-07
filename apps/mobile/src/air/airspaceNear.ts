@@ -1,7 +1,8 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
+import { METRES_PER_FOOT } from "../units/format";
 import { lengthOf, planeAt } from "./airGeometry";
-import { type Airspace, type Limit, METRES_PER_FOOT } from "./openair";
+import type { Airspace, Limit } from "./openair";
 
 /**
  * Where the pilot is from the airspaces of their file (TASK-479 part E2,

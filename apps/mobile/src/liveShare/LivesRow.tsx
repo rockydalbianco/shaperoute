@@ -4,6 +4,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { clockLabel } from "../feed/postSections";
 import { t } from "../i18n";
+import { appLanguage } from "../i18n/language";
+import type { Language } from "../i18n/languages";
 import { activityName } from "../social/PublicParts";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
@@ -21,6 +23,7 @@ import { LINE_ICONS } from "../sportSigns/lineIcons";
 import { SportIcon } from "../sportSigns/SportIcon";
 import { ICON_SQUARE } from "../ui/IconSquare";
 import { distanceLabel } from "../units/format";
+import { timeOfDay } from "../units/timeOfDay";
 import { startPlannedLive } from "./liveShareStore";
 import { LiveViewScreen } from "./LiveViewScreen";
 import { PlanLiveSheet } from "./PlanLiveSheet";
@@ -34,7 +37,7 @@ export function isGoing(live: LiveItem): boolean {
 /** The card's line (texts approved by the user on 2026-11-12): «LIVE ·
  * Run · 3.2 km», «Finished · 42.2 km · 3:28:10», «Live · Sat 09:00 ·
  * Milano Marathon». */
-export function liveLine(live: LiveItem, locale?: string): string {
+export function liveLine(live: LiveItem, language: Language = appLanguage()): string {
   if (live.state === "finished") {
     return t("Finished · {distance} · {time}", {
       distance: distanceLabel(live.distance_m ?? 0),
@@ -49,11 +52,8 @@ export function liveLine(live: LiveItem, locale?: string): string {
   }
   const at = live.starts_at === null ? null : new Date(live.starts_at);
   return t("Live · {day} {time} · {title}", {
-    day: at === null ? "" : at.toLocaleDateString(locale, { weekday: "short" }),
-    time:
-      at === null
-        ? ""
-        : at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
+    day: at === null ? "" : at.toLocaleDateString(language, { weekday: "short" }),
+    time: at === null ? "" : timeOfDay(at.getTime(), language),
     title: live.title ?? "",
   });
 }

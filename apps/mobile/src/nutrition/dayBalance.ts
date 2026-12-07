@@ -1,5 +1,4 @@
 import { type EnergyEdits } from "./energyEdits";
-import { type LocalDay, localDayOf } from "./localDay";
 
 /**
  * The balance of a day (TASK-489, ADR-0397): eaten − (rest + activity),
@@ -60,17 +59,6 @@ export function countedActivities(activities: readonly DayActivity[]): DayActivi
     }
   }
   return counted;
-}
-
-/** The activities that started on `day`, by the phone's calendar: an
- * outing across midnight belongs to the day it began. */
-export function activitiesOn(
-  activities: readonly DayActivity[],
-  day: LocalDay,
-): DayActivity[] {
-  return activities.filter(
-    (activity) => localDayOf(new Date(activity.startMs)) === day,
-  );
 }
 
 export type Used = {

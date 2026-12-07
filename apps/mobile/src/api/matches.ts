@@ -8,6 +8,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { type AccountOutcome, ask } from "./accounts";
+import { isFiniteNumber } from "./guards";
 
 /**
  * A football or five-a-side match on the API (TASK-552 part B2/B3,
@@ -73,8 +74,6 @@ export function fetchMatch(
   return ask(baseUrl, matchPath(key), { method: "GET", token }, isMatch, options);
 }
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 const isTextOrNull = (value: unknown) => value === null || typeof value === "string";
 const isCountOrNull = (value: unknown) => value === null || isCount(value);
 
@@ -86,8 +85,8 @@ export function isMatchRow(value: unknown): value is MatchRow {
   return (
     typeof row.id === "string" &&
     typeof row.started_at === "string" &&
-    isNumber(row.distance_m) &&
-    isNumber(row.duration_s) &&
+    isFiniteNumber(row.distance_m) &&
+    isFiniteNumber(row.duration_s) &&
     isTextOrNull(row.team) &&
     isTextOrNull(row.opponent) &&
     isCountOrNull(row.score_us) &&

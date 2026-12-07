@@ -9,6 +9,7 @@ import {
 
 import { type AccountOutcome, ask } from "./accounts";
 import type { Box } from "./flyingSites";
+import { isFiniteNumber } from "./guards";
 
 /**
  * The spots of the four sports on the water (TASK-533 part E, ADR-0428
@@ -25,13 +26,11 @@ type Options = { fetchFn?: typeof fetch; key?: string | null };
 /** A box goes with this many decimals: about ten metres, enough for a map. */
 const BOX_DECIMALS = 4;
 
-const isNumber = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 const isTextOrNull = (value: unknown) => value === null || typeof value === "string";
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isCount = (value: unknown): value is number =>
-  isNumber(value) && Number.isInteger(value) && value >= 0;
+  isFiniteNumber(value) && Number.isInteger(value) && value >= 0;
 
 export function isWaterSportSpot(body: unknown): body is WaterSportSpot {
   if (!isObject(body)) {
@@ -44,8 +43,8 @@ export function isWaterSportSpot(body: unknown): body is WaterSportSpot {
     Array.isArray(sports) &&
     sports.length > 0 &&
     sports.every((s) => (WATER_SPOT_SPORTS as readonly unknown[]).includes(s)) &&
-    isNumber(lat) &&
-    isNumber(lon) &&
+    isFiniteNumber(lat) &&
+    isFiniteNumber(lon) &&
     isTextOrNull(body.name) &&
     isTextOrNull(body.place) &&
     typeof body.osm_url === "string" &&

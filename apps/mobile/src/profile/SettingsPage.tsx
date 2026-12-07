@@ -11,6 +11,7 @@ import { GearSetting } from "../gear/GearSetting";
 import { t } from "../i18n";
 import { ApproveFollowersSetting } from "../settings/ApproveFollowersSetting";
 import { BodySetting } from "../settings/BodySetting";
+import { DataCopySetting } from "../settings/DataCopySetting";
 import { EmailSetting } from "../settings/EmailSetting";
 import { FeedbackSetting } from "../settings/FeedbackSetting";
 import { LanguageSetting } from "../settings/LanguageSetting";
@@ -150,6 +151,9 @@ export function SettingsPage({
             {/* Whom the account blocked, to unblock (TASK-121); here and not on
                 the profile since TASK-457. */}
             <BlockedPeople />
+            {/* A copy of everything the account holds, asked here and
+                downloaded once ready (TASK-574 part C). */}
+            <DataCopySetting account={account} />
           </GroupCard>
         </Section>
       </Cascade>

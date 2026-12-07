@@ -3,6 +3,9 @@
 **Stato**: In corso — parte 0 presa dal Coordinatore (fork 5) il
 2026-12-08; via al codice di A come PR **in bozza** fino al taglio nativo
 (cambia l'impronta), che il Coordinatore fissa col sì dell'utente.
+**A scritta** il 2026-12-08: PR in bozza #2194 (`fix/TASK-586-a-watch-record`
+72b2da38), `swift test` verde in locale (95 test, 7 nuovi); resta in bozza
+fino al taglio, poi le prove al polso della parte A. B dopo A.
 **Fase**: scan 2026-12-05 sera, gruppo W1b · **Branch**: parte 0
 `docs/TASK-586-part-0`; codice A `fix/TASK-586-a-watch-record`, B
 `fix/TASK-586-b-watch-outbox`, C `fix/TASK-586-c-watch-distance`, D

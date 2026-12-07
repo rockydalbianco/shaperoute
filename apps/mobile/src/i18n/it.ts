@@ -2913,8 +2913,8 @@ export const IT: Table = {
   "Export the activity as a file from the other app or its website, save it in Files, then pick it here.":
     "Esporta l'attività come file dall'altra app o dal suo sito, salvala in File, poi sceglila qui.",
   Imported: "Importata",
-  "Imported activities don't count for Play or contests.":
-    "Le attività importate non contano per il gioco né per i concorsi.",
+  "Imported activities don't count for Play.":
+    "Le attività importate non contano per il gioco.",
   "This file is not GPX, TCX, FIT or IGC.": "Questo file non è GPX, TCX, FIT o IGC.",
   "This file has no times: it is a route, not an activity.":
     "Questo file non ha orari: è un percorso, non un'attività.",
@@ -3709,8 +3709,8 @@ export const IT: Table = {
   "From a plan": "Da una scheda",
   "A workout you already did, written by hand":
     "Un allenamento già fatto, scritto a mano",
-  "Workouts written by hand don't count for Play, contests, levels or the leaderboard.":
-    "Gli allenamenti scritti a mano non contano per il gioco, i concorsi, i livelli e la classifica.",
+  "Workouts written by hand don't count for Play, levels or the leaderboard.":
+    "Gli allenamenti scritti a mano non contano per il gioco, i livelli e la classifica.",
   // src/gear/GearPicker.tsx, ActivityGear.tsx (TASK-486 part C), approved by the user on 2026-11-23
   "Up to {count} items on an activity.": "Fino a {count} attrezzi su un'attività.",
   "This activity is still on its way. Try again in a moment.":

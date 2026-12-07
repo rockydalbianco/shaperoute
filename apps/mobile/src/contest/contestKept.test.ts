@@ -15,6 +15,10 @@ import {
   winnerDrawingId,
 } from "./contestKept";
 
+// Contests on, as before TASK-578 turned them off (contestsOn.ts): these
+// tests say what a contest shows. Off is in contest/contestsOff.test.tsx.
+jest.mock("./contestsOn", () => ({ CONTESTS_ON: true }));
+
 // The phone's documents folder, in memory: the contest kept.
 jest.mock("expo-file-system", () => {
   const files = new Map<string, string>();

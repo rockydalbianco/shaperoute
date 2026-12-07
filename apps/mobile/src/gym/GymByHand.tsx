@@ -214,7 +214,7 @@ export function GymByHand({
         <ImportedMark />
         <Text style={gymStyles.muted}>
           {t(
-            "Workouts written by hand don't count for Play, contests, levels or the leaderboard.",
+            "Workouts written by hand don't count for Play, levels or the leaderboard.",
           )}
         </Text>
       </View>

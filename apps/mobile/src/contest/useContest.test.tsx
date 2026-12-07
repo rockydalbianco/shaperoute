@@ -9,6 +9,10 @@ import { FollowsContext } from "../social/followsDoor";
 import { forgetContest } from "./contestKept";
 import { useContest } from "./useContest";
 
+// Contests on, as before TASK-578 turned them off (contestsOn.ts): these
+// tests say what a contest shows. Off is in contest/contestsOff.test.tsx.
+jest.mock("./contestsOn", () => ({ CONTESTS_ON: true }));
+
 const API = "http://api";
 const SESSION = session as Session;
 const OPEN = open as Contest;

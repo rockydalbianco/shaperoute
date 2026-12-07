@@ -2,6 +2,10 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { type PhotoButton, ProfileHeader } from "./ProfileHeader";
 
+// Contests on, as before TASK-578 turned them off (contestsOn.ts): these
+// tests say what a contest shows. Off is in contest/contestsOff.test.tsx.
+jest.mock("../contest/contestsOn", () => ({ CONTESTS_ON: true }));
+
 async function show(photoButton?: PhotoButton) {
   await render(
     <ProfileHeader

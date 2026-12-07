@@ -117,8 +117,19 @@ function isFields(value: unknown): value is Fields {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+export type LinkOptions = {
+  /** An «end» the watch did not hear goes again in the queue (TASK-586 B2,
+   * ADR-0457): only to a watch that leaves out an old workout's commands,
+   * the Apple Watch from its build with TASK-586; Wear OS does not yet. */
+  queueEnd?: boolean;
+};
+
 /** The link on `native`, whose events come from `emitter`. */
-export function linkOn(native: WatchNative, emitter: WatchEmitter): WatchLink {
+export function linkOn(
+  native: WatchNative,
+  emitter: WatchEmitter,
+  { queueEnd = false }: LinkOptions = {},
+): WatchLink {
   const read = (onMessage: (message: WatchMessage) => void, value: unknown) => {
     const result = decodeWatchMessage(value);
     if (result.ok) {
@@ -132,28 +143,36 @@ export function linkOn(native: WatchNative, emitter: WatchEmitter): WatchLink {
       return false;
     }
   };
+  const transfer = (message: WatchMessage) => {
+    // Only to a paired watch that has the app (TASK-517): a transfer that
+    // fails makes react-native-watch-connectivity 2.0.0 build its error
+    // event with a nil user info, an exception that closes the app; with
+    // no app on the watch every transfer fails, at each activity start.
+    const encoded = encodeWatchMessage(message);
+    void ready().then((ok) => {
+      if (!ok) {
+        return;
+      }
+      try {
+        native.transferUserInfo(encoded);
+      } catch {
+        // No session (no watch paired): nothing to keep.
+      }
+    });
+  };
   return {
     send(message) {
-      // Not there, or not answering: the watch hears the next one.
-      native.sendMessage(encodeWatchMessage(message)).catch(() => {});
-    },
-    transfer(message) {
-      // Only to a paired watch that has the app (TASK-517): a transfer that
-      // fails makes react-native-watch-connectivity 2.0.0 build its error
-      // event with a nil user info, an exception that closes the app; with
-      // no app on the watch every transfer fails, at each activity start.
-      const encoded = encodeWatchMessage(message);
-      void ready().then((ok) => {
-        if (!ok) {
-          return;
-        }
-        try {
-          native.transferUserInfo(encoded);
-        } catch {
-          // No session (no watch paired): nothing to keep.
+      // Not there, or not answering: the watch hears the next one. But an
+      // «end» lost would leave the watch recording for hours: it goes in
+      // the queue, and the watch takes it when it can, for that workout
+      // only (its `at`).
+      native.sendMessage(encodeWatchMessage(message)).catch(() => {
+        if (queueEnd && message.type === "command" && message.command === "end") {
+          transfer(message);
         }
       });
     },
+    transfer,
     listen(onMessage) {
       let open = true;
       const subscriptions = [
@@ -296,7 +315,8 @@ export function watchLink(): WatchLink | null {
     if (found === null) {
       link = null;
     } else {
-      link = linkOn(found.native, found.emitter);
+      // Only the Apple Watch leaves out an old workout's «end» (TASK-586).
+      link = linkOn(found.native, found.emitter, { queueEnd: Platform.OS === "ios" });
       files = filesOn(found.native, found.emitter);
     }
   }

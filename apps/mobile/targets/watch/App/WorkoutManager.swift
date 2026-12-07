@@ -298,7 +298,13 @@ final class WorkoutManager: NSObject, ObservableObject {
             if let sport = sports.first(where: { $0.activity == activity }) {
                 start(sport)
             }
-        case let .command(command, .phone, _):
+        case let .command(command, .phone, at):
+            // An old workout's command, delivered late, is left out
+            // (TASK-586 B2): the phone queues an «end» it could not send.
+            guard CommandAge.accepts(at: at, startedAtMs: record?.startedAtMs) else {
+                Self.logger.notice("An old command of the phone left out")
+                break
+            }
             switch command {
             case .start:
                 break
@@ -365,8 +371,8 @@ final class WorkoutManager: NSObject, ObservableObject {
             deliver(ending, endedAt: date)
             return
         }
-        builder.endCollection(withEnd: date) { _, _ in
-            builder.finishWorkout { saved, error in
+        builder.endCollection(withEnd: date) { [weak self] _, _ in
+            builder.finishWorkout { [weak self] saved, error in
                 let totals = Self.totals(of: builder)
                 let failure = error?.localizedDescription
                 Task { @MainActor [weak self] in

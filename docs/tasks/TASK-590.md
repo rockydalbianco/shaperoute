@@ -1,6 +1,6 @@
 # TASK-590 — Traduzioni: correzioni, «tu» in francese, decimali della lingua
 
-**Stato**: Done (2026-12-08) — A, B1 in `main`; C e B2 «pronte», armate dal Coordinatore
+**Stato**: Done (2026-12-08) — tutte le PR in `main` (A, B1, B2, C); escono con l'OTA 40
 **Fase**: 5 · **Branch**: `docs/TASK-590-part-0` (parte 0); parti A–C ognuna col suo branch `fix/TASK-590-…`
 
 ## Obiettivo
@@ -257,13 +257,15 @@ righe al loro posto, nessuna coda, e unisce `main` prima di ogni push.
   guida `voice/fr.ts` al «tu»; `frenchRegister.test.ts` controlla
   `fr.ts`, `voice/fr.ts`, `about/content/fr.ts` (eccezioni plurali scritte
   nel test).
-- **C** #2199, armata dal Coordinatore a 711597e3 (unisce a CI verde):
+- **C** #2199, in `main` 184178a1:
   ADR-0454, `toFixed` → `decimal()`/`decimalIn()` in 18 file d'interfaccia,
-  `noToFixed.test.ts` con lista ammessa. **PREVISIONE: in corsa e nelle
+  `noToFixed.test.ts` con lista ammessa. Dopo l'unione con `main` tre test italiani
+  (`RunPaddle`, `RunBike`, `FeedPostFlight`) aspettavano ancora il punto:
+  allineati alla virgola, parole approvate identiche. **PREVISIONE: in corsa e nelle
   schede i decimali con la virgola in it/de/es/fr (es. «4,01 km»,
   «12,4 mph») — previsione dell'agente, da confermare dall'utente** (scelta
   3 già data; regola di notte del Coordinatore).
-- **B2** #2201, 881e3a12: 3 voci di `fr.ts` lette dall'orologio,
+- **B2** #2201, in `main` 3e995670: 3 voci di `fr.ts` lette dall'orologio,
   `WATCH_LOCATION` fr, `targets/watch/fr.lproj/*.strings` rigenerate,
   `targets/wear/texts/fr.strings`; il controllo registro legge anche
   `watchTexts.ts` e i 4 testi Wear. Aperta in bozza «al taglio», poi il
@@ -275,7 +277,7 @@ righe al loro posto, nessuna coda, e unisce `main` prima di ogni push.
 
 **Resta**
 
-- OTA con A, B1, C (sì dell'utente al Coordinatore) e prova sul telefono in
+- OTA 40 con A, B1, C e le 3 voci di B2 (sì dell'utente al Coordinatore) e prova sul telefono in
   francese e in italiano (decimali in corsa).
 - Orologio e Wear in francese col «tu» dalla prossima build nativa; `WatchFormat.swift` (decimali dell'orologio) a 586/587.
 - `RunDashboard.tsx` `:765`/`:783` → `decimal()` dopo #1798 (togliere la

@@ -1,6 +1,6 @@
 # TASK-571 — Difetti nelle pagine nuove dell'allenamento e dell'attrezzatura
 
-**Stato**: In corso · parte 0 (sola lettura) · 2026-12-05
+**Stato**: Done · 2026-12-07 · A #2134, B #2141, C #2176, D1 #2178, D2 #2182
 **Fase**: 5 · **Filone**: Allenamento · **Branch**: `docs/TASK-571-part-0`
 (parte 0, senza PR), poi un branch per parte
 **Origine**: scansione 2026-12-05 pomeriggio, gruppo 1
@@ -252,24 +252,24 @@ parallelo; C e D1 toccano le stesse tabelle i18n.
 
 ## Criteri di accettazione
 
-- [ ] Nuova attrezzatura con foto che non si carica: un secondo «Save»
+- [x] Nuova attrezzatura con foto che non si carica: un secondo «Save»
       lascia un solo oggetto; chiudendo l'editor l'oggetto è nella lista
       (test).
-- [ ] `boughtOn` accetta il mese corrente alle 00:30 del 1° in
+- [x] `boughtOn` accetta il mese corrente alle 00:30 del 1° in
       Europe/Rome e rifiuta il mese dopo l'ultima sera del mese in
       America/Los_Angeles (test con il fuso fissato).
-- [ ] Un cambio di `total` fa rileggere la settimana di Yoga e Stretching
+- [x] Un cambio di `total` fa rileggere la settimana di Yoga e Stretching
       (test).
-- [ ] Tornando in primo piano in un altro giorno «Oggi» usa il giorno
+- [x] Tornando in primo piano in un altro giorno «Oggi» usa il giorno
       nuovo; nello stesso giorno resta fermo (test).
-- [ ] Cambiando sport, `useSportOutings` torna `outings: null` prima della
+- [x] Cambiando sport, `useSportOutings` torna `outings: null` prima della
       risposta nuova (test).
-- [ ] Con unità «mi» i consigli P1, P2, C1 e «Next time» dicono lb e mi;
+- [x] Con unità «mi» i consigli P1, P2, C1 e «Next time» dicono lb e mi;
       con «km» il testo di oggi resta identico (test).
-- [ ] «1 exercise» al singolare nei cinque punti, nelle 5 lingue
+- [x] «1 exercise» al singolare nei cinque punti, nelle 5 lingue
       (francese: 0 e 1 al singolare) (test).
-- [ ] `i18n/tables.test.ts` verde (nessuna chiave mancante né avanzata).
-- [ ] CI verde per ogni PR; solo i file della lista della sua parte.
+- [x] `i18n/tables.test.ts` verde (nessuna chiave mancante né avanzata).
+- [x] CI verde per ogni PR; solo i file della lista della sua parte.
 
 ## Fuori scope
 
@@ -287,7 +287,39 @@ parallelo; C e D1 toccano le stesse tabelle i18n.
 - 2026-12-05 — parte 0: i sei punti verificati su `origin/main`
   `32c2f852`; nessun file occupato; lista dei file al Coordinatore.
   Nessun codice prima del suo via.
+- 2026-12-05 — via del Coordinatore (fork 4) ad A e B; A #2134 in main
+  `3f87c699`, B #2141 in main `e59ae0a0`.
+- 2026-12-05 15:51Z — domanda 1: «Sì, lb e mi». C #2176 in main
+  `4b6aba7a` (2026-12-07).
+- 2026-12-05 16:03Z — domanda 2: «Sì, questi testi» per Esplora. Il disco
+  T9 si stacca in serata: D1 e D2 restano solo in locale, intatte al
+  ritorno (2026-12-07).
+- 2026-12-07 — D1 #2178 in main `1669ad72` (lista D1 più
+  `feed/RoutinePost.test.tsx` e `stretch/MyRoutines.test.tsx`, che
+  verificavano «1 exercises», col sì del Coordinatore); D2 #2182 in main
+  `534e4bd3`.
 
 ## Esito
 
-*(a fine task)*
+Fatto: i sei difetti corretti in cinque PR, tutte in `main` il 2026-12-07.
+
+- A (#2134): l'attrezzatura nuova tiene l'`id` creato, un secondo «Save»
+  dopo l'errore della foto la aggiorna invece di farne un'altra, e
+  chiudere l'editor la mostra nella lista; il mese d'acquisto usa il
+  giorno del telefono (`gym/program` `isoDate`).
+- B (#2141): Yoga e Stretching rileggono la settimana a ogni attività
+  salvata (`total`), «Oggi» passa al giorno nuovo quando l'app torna in
+  primo piano in un altro giorno (`stretch/useOpenedDay.ts`, nuovo), e
+  le uscite non mostrano più quelle dello sport di prima.
+- C (#2176): consigli del Coach e «La prossima volta» nelle unità delle
+  Impostazioni, lb e mi con «Miles» (`planWeight`, `planDistance`); con
+  i km il testo resta identico. Quattro chiavi senza unità al loro posto.
+- D1 (#2178): «1 exercise» al singolare nei cinque punti con `tPlural`;
+  la chiave «{minutes} min · {count} exercises» tolta dalle tabelle.
+- D2 (#2182): in cima a Esplora «1 disegno in 1 città» (senza «prima i
+  più vicini»), «12 disegni in 1 città · prima i più vicini», «1 disegno»
+  senza città; due chiavi nuove.
+
+Nessuna ADR. Restano (del Coordinatore): OTA 39 e la prova sul telefono.
+Fuori dal task: lo stesso lampo dello sport di prima in
+`match/useMatches.ts` (per la 552).

@@ -704,7 +704,8 @@ coda di invio (prima la corsa, poi la partita), «Al chiuso» ricordato per
 sport. In `account/phoneOwners.ts` i due file dell'account (approvato dal
 Coordinatore).
 
-**Esito della B6b-2** (2026-12-05): PR #2142 «pronta» 6ae05123, 39 file:
+**Esito della B6b-2** (2026-12-05): PR #2142, unita a 934b4764 (2026-12-05
+23:32Z), 39 file:
 - l'interruttore «Al chiuso» nella scheda prima del fischio, con la nota;
 - con «Fatto» la partita all'aperto lascia il posto a quella al chiuso,
   dallo stesso fischio; la corsa libera sotto si chiude

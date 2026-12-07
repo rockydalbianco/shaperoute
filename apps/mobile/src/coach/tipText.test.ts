@@ -162,3 +162,18 @@ describe("in the units of «Settings» (TASK-571 part C)", () => {
     );
   });
 });
+
+test("one set is one set, and French says none as one too (TASK-590 A)", () => {
+  const one = tipText(tip("P4", { muscle: "chest", values: { n: 1, sets: 1 } }), "en");
+  expect(one.title).toBe("Add 1 set for chest");
+  expect(one.body).toBe(
+    "Chest got 1 set this week. Around 10 a week builds muscle better.",
+  );
+  saveLanguageChoice("fr");
+  const none = tipText(
+    tip("P4", { muscle: "chest", values: { n: 10, sets: 0 } }),
+    "fr",
+  );
+  expect(none.body).toMatch(/^.+ : 0 série cette semaine\./);
+  saveLanguageChoice("phone");
+});

@@ -2,6 +2,7 @@ import type { Person } from "@shaperoute/shared-types";
 
 import { openGroupChat } from "../groups/groupDoor";
 import { openNutrition } from "../nutrition/nutritionDoor";
+import { openYogaClasses } from "../yoga/classes/yogaClassesDoor";
 import type { TapTarget } from "./notificationTap";
 
 /** What a notification can open: the doors «Profile» hands out. */
@@ -32,6 +33,8 @@ export type Opens = {
   /** Shows the page of the group `id` (TASK-495 part B): a request to
    * join, a request accepted, an invite. */
   openGroup?: (id: string) => void;
+  /** Shows «Settings» (TASK-574 part C2): a copy of one's data is ready. */
+  openSettings?: () => void;
 };
 
 /**
@@ -62,6 +65,12 @@ export function openTarget(target: TapTarget, opens: Opens): void {
     // The list of a food photo (TASK-489 part M): the page is `App`'s to
     // show, asked through its door as the chat above.
     openNutrition();
+  } else if (target.kind === "settings") {
+    opens.openSettings?.();
+  } else if (target.kind === "yoga_classes") {
+    // A booked class cancelled (TASK-574 part C2): the classes over the
+    // app, asked through their door as «Nutrition» above.
+    openYogaClasses();
   } else if (target.kind === "live") {
     opens.openLive?.(target.shareId, target.plannedLiveId);
   } else {

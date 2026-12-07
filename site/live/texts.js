@@ -4,7 +4,9 @@
  * from docs/tasks/TASK-424.md «Testi». The language comes from the browser,
  * English when it is none of these. `{n}` and `{time}` are filled by `fill`.
  *
- * `privacy` is the title of the site's privacy page in that language.
+ * `privacy` is the title of the site's privacy page in that language;
+ * `skip` the link that jumps to the content (TASK-588, approved by the user
+ * on 2026-12-08), also used by the site's pages in five languages.
  * `altitude`, `vario` and `maxAltitude` are the numbers of a flight
  * (TASK-305 R3, docs/tasks/TASK-305.md «Testi di R3»).
  */
@@ -35,6 +37,7 @@ export const TEXTS = {
     maxAltitude: "Max altitude",
     footer: "Shared from MuW. The link stops working one hour after the activity ends.",
     privacy: "Privacy policy",
+    skip: "Skip to the content",
   },
   it: {
     title: "Attività dal vivo",
@@ -60,6 +63,7 @@ export const TEXTS = {
     footer:
       "Condiviso da MuW. Il link smette di funzionare un'ora dopo la fine dell'attività.",
     privacy: "Informativa sulla privacy",
+    skip: "Vai al contenuto",
   },
   de: {
     title: "Live-Aktivität",
@@ -85,6 +89,7 @@ export const TEXTS = {
     footer:
       "Geteilt über MuW. Der Link funktioniert eine Stunde nach dem Ende der Aktivität nicht mehr.",
     privacy: "Datenschutzerklärung",
+    skip: "Zum Inhalt springen",
   },
   fr: {
     title: "Activité en direct",
@@ -110,6 +115,7 @@ export const TEXTS = {
     footer:
       "Partagé depuis MuW. Le lien cesse de fonctionner une heure après la fin de l'activité.",
     privacy: "Politique de confidentialité",
+    skip: "Aller au contenu",
   },
   es: {
     title: "Actividad en directo",
@@ -135,6 +141,7 @@ export const TEXTS = {
     footer:
       "Compartido desde MuW. El enlace deja de funcionar una hora después de que termine la actividad.",
     privacy: "Política de privacidad",
+    skip: "Ir al contenido",
   },
 };
 

@@ -21,6 +21,7 @@ import {
   kmText,
   pagesHtml,
   postCardHtml,
+  postsCountText,
   sportOf,
   stepsHtml,
   tryReadout,
@@ -160,6 +161,9 @@ test("a drawing's card shows its line, title, place and length", () => {
   assert.ok(html.includes('<p class="post__facts">Lago &lt;di&gt; Garda · 2 km</p>'));
   assert.doesNotMatch(html, /<di>/);
   assert.match(drawingHtml(post, 1000, "A <b>"), /viewBox="0 0 1000 1000" role="img" aria-label="A &lt;b&gt;"/);
+  // The card's title and facts already say it: the drawing is not read twice.
+  assert.ok(html.includes('<svg class="drawing" viewBox="0 0 1000 1000" aria-hidden="true">'));
+  assert.doesNotMatch(html, /role="img"|aria-label/);
 });
 
 test("lengths read as km", () => {
@@ -189,8 +193,9 @@ test("the page points only at files that exist, and loads nothing from elsewhere
       continue;
     }
     if (/^https?:/.test(target)) {
-      // The only address outside the site is a link: the map data's credit.
-      assert.equal(target, "https://www.openstreetmap.org/copyright");
+      // The only addresses outside the site are links: the map data's credit
+      // and, without JavaScript too, the App Store (`config.js`).
+      assert.ok(["https://www.openstreetmap.org/copyright", downloadUrl].includes(target), target);
       continue;
     }
     assert.ok(existsSync(join(SITE, target)), `${target} is missing`);
@@ -212,9 +217,13 @@ test("the page has a place for everything main.js fills", () => {
   assert.equal(html.match(/ data-download>/g).length, 2, "the download slot: top and bottom");
 });
 
-test("the shop is parked: the page does not load it", () => {
+test("the shop left the site (TASK-588): no files, no links, no styles", () => {
+  for (const gone of ["merch.js", "merch.css", "products.js", "prints"]) {
+    assert.ok(!existsSync(join(SITE, gone)), `${gone} is back`);
+  }
   const html = readFileSync(join(SITE, "index.html"), "utf8");
-  assert.doesNotMatch(html, /merch|products\.js/i);
+  assert.doesNotMatch(html, /merch|products\.js|prints\//i);
+  assert.doesNotMatch(readFileSync(join(SITE, "styles.css"), "utf8"), /--tee-/);
 });
 
 test("the site carries the app's name, MuW, and never the old one", () => {
@@ -222,7 +231,7 @@ test("the site carries the app's name, MuW, and never the old one", () => {
   assert.match(html, /<title>MuW — /);
   assert.match(html, /<img class="top__word" src="assets\/muw-logo.svg" alt="MuW"/);
   assert.match(html, /<link rel="icon" href="assets\/muw-mark.svg"/);
-  for (const file of ["index.html", "content.js", "config.js", "products.js", "styles.css"]) {
+  for (const file of ["index.html", "content.js", "config.js", "styles.css"]) {
     assert.doesNotMatch(readFileSync(join(SITE, file), "utf8"), /sgrava/i, file);
   }
 });
@@ -230,4 +239,46 @@ test("the site carries the app's name, MuW, and never the old one", () => {
 test("the guide makes no promise the app dropped: no score", () => {
   const texts = JSON.stringify({ sports, pages });
   assert.doesNotMatch(texts, /score/i);
+});
+
+test("without JavaScript both download buttons are already the App Store link (TASK-588 D3)", () => {
+  const html = readFileSync(join(SITE, "index.html"), "utf8");
+  const slots = [...html.matchAll(/<span data-download>(.*?)<\/span>/g)].map((match) => match[1]);
+  assert.equal(slots.length, 2);
+  for (const slot of slots) {
+    assert.equal(slot, downloadHtml(downloadUrl), "index.html and config.js give the same address");
+  }
+});
+
+test("a screen reader hears how many drawings a filter shows, not every card again (TASK-588 E1)", () => {
+  const html = readFileSync(join(SITE, "index.html"), "utf8");
+  assert.match(html, /<ul class="facts" data-facts><\/ul>/);
+  assert.match(html, /<ul class="posts" data-posts><\/ul>/);
+  assert.match(html, /<p class="sr-only" data-posts-count aria-live="polite"><\/p>/);
+  assert.equal(postsCountText(1), "1 drawing");
+  assert.equal(postsCountText(6), "6 drawings");
+  assert.match(readFileSync(join(SITE, "styles.css"), "utf8"), /\n\.sr-only \{/);
+});
+
+test("small labels stay readable, numbered steps keep their numbers (TASK-588 E3, C3)", () => {
+  const css = readFileSync(join(SITE, "styles.css"), "utf8");
+  for (const block of ["post__sport", "post__facts"]) {
+    const rule = css.match(new RegExp(`\\n\\.${block} \\{([^}]*)\\}`))[1];
+    const size = Number(rule.match(/font-size: ([\d.]+)rem/)[1]);
+    assert.ok(size >= 0.75, `${block}: ${size}rem`);
+  }
+  const ol = [...css.matchAll(/\n\.legal ol \{([^}]*)\}/g)].map((match) => match[1]);
+  assert.ok(ol.some((rule) => /list-style: decimal/.test(rule)), ".legal ol has numbers");
+});
+
+test("the page asks early for every module main.js imports (TASK-588 H4)", () => {
+  const html = readFileSync(join(SITE, "index.html"), "utf8");
+  const preloaded = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)" \/>/g)].map((m) => m[1]);
+  const imported = [...readFileSync(join(SITE, "main.js"), "utf8").matchAll(/from "\.\/([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  assert.deepEqual([...preloaded].sort(), [...imported].sort());
+  for (const file of preloaded) {
+    assert.ok(existsSync(join(SITE, file)), file);
+  }
 });

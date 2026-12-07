@@ -1405,11 +1405,12 @@ export const DE: Table = {
   "By hand": "Von Hand",
   Lighter: "Leichter",
   "Base@@week": "Basis",
+  "RUN@@mark": "LAUF",
   "+1 rep": "+1 Wdh.",
   "+{n} reps": "+{n} Wdh.",
   "Every week": "Jede Woche",
-  "{goal} · 1 day": "{goal} · 1 Tag",
-  "{goal} · {n} days": "{goal} · {n} Tage",
+  "{goal} · {count} day": "{goal} · {count} Tag",
+  "{goal} · {count} days": "{goal} · {count} Tage",
   "Looks good": "Passt so",
   "Save plan": "Plan speichern",
   Continue: "Weiter",
@@ -2344,7 +2345,8 @@ export const DE: Table = {
   "Switch sides": "Seite wechseln",
   End: "Beenden",
   "Next: {exercise}": "Als Nächstes: {exercise}",
-  "{seconds} seconds left": "Noch {seconds} Sekunden",
+  "{count} second left": "Noch {count} Sekunde",
+  "{count} seconds left": "Noch {count} Sekunden",
   "Stop if it hurts.": "Hör auf, wenn es wehtut.",
   // «Draw»: src/route/samplePictures.ts (TASK-280)
   "Running shoe": "Laufschuh",
@@ -3009,6 +3011,7 @@ export const DE: Table = {
   Today: "Heute",
   Yesterday: "Gestern",
   "{day} {month}": "{day}. {month}",
+  "{day} {month} {year}": "{day}. {month} {year}",
   "{name}, {count} new messages: {text}": "{name}, {count} neue Nachrichten: {text}",
 
   // The tabs of «Feed» (TASK-362).
@@ -3862,9 +3865,12 @@ export const DE: Table = {
   "{exercise} has stalled": "{exercise} stagniert",
   "Your estimated max hasn't moved in 3 workouts. Try {min2}–{max2} reps for the next weeks.":
     "Dein geschätztes Maximum hat sich in 3 Trainings nicht bewegt. Versuch in den nächsten Wochen {min2}–{max2} Wiederholungen.",
-  "Add {n} sets for {muscle}": "{n} Sätze mehr für {muscle}",
-  "{muscle} got {sets} sets this week. Around 10 a week builds muscle better.":
-    "{muscle}: {sets} Sätze diese Woche. Mit etwa 10 pro Woche wächst der Muskel besser.",
+  "Add {count} set for {muscle}": "{count} Satz mehr für {muscle}",
+  "Add {count} sets for {muscle}": "{count} Sätze mehr für {muscle}",
+  "{muscle} got {count} set this week. Around 10 a week builds muscle better.":
+    "{muscle}: {count} Satz diese Woche. Mit etwa 10 pro Woche wächst der Muskel besser.",
+  "{muscle} got {count} sets this week. Around 10 a week builds muscle better.":
+    "{muscle}: {count} Sätze diese Woche. Mit etwa 10 pro Woche wächst der Muskel besser.",
   "A lot for {muscle}": "Viel für {muscle}",
   "{muscle} got {sets} sets this week. Above 20 adds tiredness more than muscle.":
     "{muscle}: {sets} Sätze diese Woche. Über 20 bringen mehr Müdigkeit als Muskel.",

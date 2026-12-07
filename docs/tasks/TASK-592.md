@@ -90,15 +90,16 @@ Niente parte da solo: vale la regola di TASK-468 («decide sempre l'utente»).
    quella dei 16 anni: il server tiene quando è stata data e rifiuta
    «Everyone» senza. Sostituisce «i minori mai agli sconosciuti» della
    scelta 1.
-### Previsioni dell'agente, da confermare dall'utente
+### Scelte 5–10 (nate come previsioni, poi confermate dall'utente)
 
 Il 2026-12-08 un'altra sessione («Previsione sito») ha inoltrato parole
 dell'utente scritte lì: «Vai avanti tutta la notte … di solito io accetto,
-vai avanti con una previsione». Non sono state scritte in questa sessione:
-qui valgono come informazione. Le voci sotto sono quindi **la proposta
-dell'agente presa come risposta prevista**, per finire la parte 0; nessuna
-è una scelta dell'utente finché non la conferma lui, e niente si costruisce
-su una voce non confermata.
+vai avanti con una previsione». Le voci 5–10 sono state scritte così, come
+proposta dell'agente presa per risposta prevista. Lo stesso giorno
+l'utente le ha confermate in questa sessione: la 5 con «A, uscire
+insieme», le 6–10 insieme con «Sì, tutte» alla domanda «Confermi le
+previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
+(11) e la frase della privacy (12).
 
 5. **Cosa vuol dire «invitare»** — **scelta dell'utente**: «A, uscire
    insieme» (2026-12-08; non è più una previsione): invitare una persona a
@@ -107,26 +108,26 @@ su una voce non confermata.
    ha già (TASK-309, TASK-495 C). Solo verso chi si può già scrivere in
    chat, con le regole di oggi (richieste, blocchi). L'invito in MuW di
    chi non ha l'app (B) resta fuori.
-6. **Chi può tifare** — *previsione, da confermare*: chiunque vede la
+6. **Chi può tifare** — «Sì, tutte» (2026-12-08): chiunque vede la
    persona sulla mappa o nella schermata dal vivo. Un tifo per persona
    ogni 5 minuti sulla stessa attività; un bloccato non tifa e non è
    tifato.
-7. **Come arriva il tifo** — *previsione, da confermare*: una riga sullo
+7. **Come arriva il tifo** — «Sì, tutte» (2026-12-08): una riga sullo
    schermo dell'attività e una vibrazione breve; a telefono bloccato una
    notifica; sull'Apple Watch un colpetto e la riga (parte F, nativa).
    Niente voce. Al più un avviso ogni 30 secondi: gli altri si sommano
    («Anna and 3 others cheer you on»). «Mute cheers» li spegne per
    quell'attività; in «Settings» un interruttore li spegne sempre.
-8. **Il «grazie»** — *previsione, da confermare*: a fine attività una
+8. **Il «grazie»** — «Sì, tutte» (2026-12-08): a fine attività una
    riga «5 people cheered you on» con «Say thanks»: un tocco ringrazia
    tutti, ognuno riceve una notifica. Mai da solo.
-9. **«Il tuo amico è partito»** — *previsione, da confermare*: una
+9. **«Il tuo amico è partito»** — «Sì, tutte» (2026-12-08): una
    campanella sul profilo di chi si segue («Notify me when they go
    live»), **spenta di partenza**, persona per persona. Parte solo se
    quella persona è visibile ai follower (mappa su «Followers» o
    «Everyone», o una live per i follower). Al più una al giorno per
    persona.
-10. **Lo sconosciuto sulla mappa** — *previsione, da confermare*: il
+10. **Lo sconosciuto sulla mappa** — «Sì, tutte» (2026-12-08): il
     punto sta al centro di una cella di 500 m e si aggiorna ogni minuto;
     non compare nei primi 500 m dalla partenza e sparisce alla fine senza
     mostrare l'arrivo. La scheda mostra nome utente, foto, sport, distanza
@@ -362,8 +363,8 @@ codice.
   scelta 5 chiesta. Poi, sulle parole dell'utente inoltrate da un'altra
   sessione, voci 5–12 scritte come previsioni dell'agente, con parti, file
   previsti, criteri e testi in bozza. La 5 confermata dall'utente lo stesso
-  giorno («A, uscire insieme»). **Da fare con l'utente**: conferma
-  (o correzione) delle voci 6–10, dei testi e della frase della privacy.
+  giorno («A, uscire insieme»), le 6–10 con «Sì, tutte». **Da fare con
+  l'utente**: approvazione dei testi e della frase della privacy.
   Poi ADR-0456, voce in `STATUS.md`, riga in `INDEX.md`, e branch + commit
   al Coordinatore. Niente è pubblicato.
 

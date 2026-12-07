@@ -134,7 +134,8 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     e tempo; niente percorso fatto, passo, battito. Pulsanti: «Cheer» e
     «Profile». Per chi segue: posizione esatta, schermata dal vivo di
     TASK-468, «Message», «Invite».
-11. **I testi** — in bozza sotto («Testi»), da approvare.
+11. **I testi** — «Sì, approvo» (2026-12-08): la tabella sotto
+    («Testi»), inglese e italiano, così com'è.
 12. **La frase della privacy e le etichette degli store** — in bozza
     sotto («Privacy»), da approvare; le etichette le cambia l'utente.
 
@@ -265,7 +266,7 @@ ogni passo sul server e ogni OTA col sì dell'utente, dal Coordinatore.
 - [ ] Un tifo oltre il limite è rifiutato; un bloccato non tifa.
 - [ ] Nessuna coordinata nei log.
 
-### Testi (bozza dell'agente, **non approvati**)
+### Testi — **approvati dall'utente il 2026-12-08** («Sì, approvo»)
 
 In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
 
@@ -311,6 +312,34 @@ In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
   quando l'hai confermato, non verifica l'età. Chi ti vede può mandarti un
   tifo; MuW tiene chi ha tifato fino al «grazie», poi lo cancella coi
   punti (durata da fissare nell'ADR).
+- **Testo proposto** (chiesto all'utente il 2026-12-08, in attesa), un
+  paragrafo nuovo «Live map» nella sezione «Sharing live»:
+
+  > **Live map.** It is off until you turn it on in «Who can see me on the
+  > Live map». With «Followers», the people who follow you see on a map
+  > where you are while you record an activity, with your sport, distance
+  > and time. With «Everyone», other people also see you, but only as an
+  > approximate dot (within about 500 m) that never shows your start or
+  > finish, with your username, photo, sport, distance and time. To choose
+  > «Everyone» you confirm that you are 18 or older: MuW keeps the day you
+  > confirmed and does not check your age. You can turn it off at any
+  > time; the positions are deleted when the activity ends. People who see
+  > you can send you a cheer. MuW keeps who cheered you for 7 days, so you
+  > can thank them, then deletes it. A follower who turned on the bell on
+  > your profile gets a notification when you start.
+
+  > **Mappa Live.** È spenta finché non la accendi in «Chi può vedermi
+  > sulla mappa Live». Con «Chi mi segue», chi ti segue vede su una mappa
+  > dove sei mentre registri un'attività, con sport, distanza e tempo. Con
+  > «Tutti» ti vedono anche gli altri, ma solo come un punto approssimato
+  > (entro circa 500 m) che non mostra mai la partenza né l'arrivo, con
+  > nome utente, foto, sport, distanza e tempo. Per scegliere «Tutti»
+  > confermi di avere almeno 18 anni: MuW tiene il giorno della conferma e
+  > non verifica la tua età. Puoi spegnerla quando vuoi; le posizioni si
+  > cancellano a fine attività. Chi ti vede può mandarti un tifo. MuW tiene
+  > chi ha tifato per te per 7 giorni, così puoi ringraziare, poi lo
+  > cancella. Chi ti segue e ha acceso la campanella sul tuo profilo riceve
+  > una notifica quando parti.
 - **App Privacy / Data safety**: «Precise Location» è già dichiarata; da
   rivedere col Coordinatore se la posizione mostrata ad altri utenti senza
   un invio a persone scelte cambia la riga «condivisa» di Google
@@ -363,8 +392,9 @@ codice.
   scelta 5 chiesta. Poi, sulle parole dell'utente inoltrate da un'altra
   sessione, voci 5–12 scritte come previsioni dell'agente, con parti, file
   previsti, criteri e testi in bozza. La 5 confermata dall'utente lo stesso
-  giorno («A, uscire insieme»), le 6–10 con «Sì, tutte». **Da fare con
-  l'utente**: approvazione dei testi e della frase della privacy.
+  giorno («A, uscire insieme»), le 6–10 con «Sì, tutte». Testi approvati («Sì,
+  approvo»). **Da fare con l'utente**: approvazione del testo della
+  privacy.
   Poi ADR-0456, voce in `STATUS.md`, riga in `INDEX.md`, e branch + commit
   al Coordinatore. Niente è pubblicato.
 

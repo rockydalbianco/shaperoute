@@ -232,7 +232,7 @@ test("exercises of a newer app: said, not shown, kept when saved", async () => {
   ).toBeOnTheScreen();
 
   await press(`my-routine-edit-${kept.key}`);
-  expect(screen.getByTestId("routine-total")).toHaveTextContent(/· 1 exercises$/);
+  expect(screen.getByTestId("routine-total")).toHaveTextContent(/· 1 exercise$/);
   await press("routine-seconds-0-60");
   await press("routine-save");
   expect(routinesOf(OWNER).find((one) => one.key === kept.key)?.items).toEqual([

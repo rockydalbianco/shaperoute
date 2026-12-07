@@ -314,7 +314,7 @@ test("an exercise from a newer app is left out, with the line to update", async 
     ],
   };
   expect(routineItemText(newer.items[1])).toBeNull();
-  expect(routineLine(newer)).toBe("1 min · 1 exercises");
+  expect(routineLine(newer)).toBe("1 min · 1 exercise");
   await show(routinePost(ADAM, newer));
   await fireEvent.press(screen.getByTestId("routine-tile-open"));
   expect(screen.getAllByTestId("routine-detail-item")).toHaveLength(1);

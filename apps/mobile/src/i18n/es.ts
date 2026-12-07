@@ -2262,7 +2262,6 @@ export const ES: Table = {
   "Splits@@stretch": "Espagat",
   "Standing only": "Solo de pie",
   "Standing + floor": "De pie + suelo",
-  "{minutes} min · {count} exercises": "{minutes} min · {count} ejercicios",
   "Held stretches": "Estiramientos mantenidos",
   "Moving warm-up": "Calentamiento en movimiento",
   "{seconds} s": "{seconds} s",

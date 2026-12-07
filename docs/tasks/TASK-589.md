@@ -283,3 +283,17 @@ dall'utente quando capita.
   della pagina («Delete your MuW account», non «Delete your account»), la
   data è quella della PR (8 dicembre 2026). Le parole dei tasti sono quelle
   dell'app in ogni lingua.
+- 2026-12-08 — «#2207 in main» (ad7460bd): **parte B** in PR #2209
+  (`1dfd7a85`), testi inglesi come approvati, nessuna traduzione (la home è
+  solo inglese). Scelta di forma dell'agente: il blocco «29 sports, one
+  app» è un titolo con tre schede come quelle delle pagine (nome del gruppo
+  e sport), non tre righe. File toccati: quelli della riga B tranne
+  `make_drawings.py` e `data/drawings.js`.
+- **«Try it» 21 km (B4) non fatto**: `site/tools/make_drawings.py` non gira
+  più sui dati di oggi (`catalog/seed/milano.json` non ha la lumaca da 5
+  km, `apps/mobile/src/feed/sampleFeed.json` non ha `firenze-horse-10000-0`).
+  Rimetterlo in piedi ridisegna i disegni del sito (le rotte di «Try it» e
+  di «Best drawings»): è un cambio visibile, da decidere fuori da questa
+  parte. Proposta pronta: per il tasto 21 km la rotta della stessa forma più
+  vicina a 21 km entro 21,5 km (cuore 20,7, farfalla 21,2), in un task o
+  una parte a sé dopo aver scelto forme e disegni che esistono ancora.

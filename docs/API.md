@@ -3748,6 +3748,22 @@ esempio in `fixtures/match.json`; il codice in `matches.py`.
   che non sono 96, con un valore negativo, oltre 10 800 s o non intero.
   Rimandata senza `heat`, la partita non ha più la mappa.
 
+#### La partita del post (TASK-552 parte G1)
+
+Il post di una partita nel Feed mostra il risultato, le squadre, i gol col
+minuto e, all'aperto, il campo con la mappa di calore (scelta 11). La regola
+è quella di `/drawings/{id}/pool-swim`: chi vede il disegno, da un'app che
+legge la sua corsa (una partita al chiuso solo con `indoor` in
+`X-MuW-Reads`). Mai il ruolo, i cartellini, gli assist o il battito. Il
+minuto è quello dell'app (`minuteOf`): i gol con il tempo in ordine, poi
+`null` per quelli aggiunti alla fine. Contratto `MatchPost`
+(`packages/shared-types/src/matchPost.ts`), esempio in
+`fixtures/match-post.json`; il codice in `match_posts.py`.
+
+| Endpoint | Cosa | Risposta |
+| --- | --- | --- |
+| `GET /drawings/{id}/match` | la partita di un post, per chi lo vede | `200` `MatchPost`; `404` per un disegno che non vede, una corsa senza partita o un'app che non la legge |
+
 ### Stretching (TASK-475, ADR-0386)
 
 Una sessione di stretching: una corsa dell'attività `stretching` **senza

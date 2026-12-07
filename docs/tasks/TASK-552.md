@@ -732,6 +732,25 @@ Uscita con l'OTA 39 (main 534e4bd3); provata dall'utente sul telefono:
 passando da calcio a calcetto le liste non mostrano più per un attimo
 le partite dello sport di prima.
 
+### Il post della partita (G1, deciso dall'agente su delega dell'utente)
+
+Prima parte di G (scelta 11), partita dal post della partita al chiuso che
+nel Feed era una casella vuota. PR #2198 (df0b8d3d):
+- `GET /drawings/{id}/match` (`match_posts.py`), con la regola della
+  piscina: risultato, squadre, formato, minuti dei propri gol e,
+  all'aperto, il campo con la mappa di calore. Mai ruolo, cartellini,
+  assist o battito. Le coordinate del campo non dicono più della traccia,
+  che nel post è già intera (ADR-0330).
+- Nel Feed la scheda prende il posto della linea; nella pagina del post sta
+  sotto la mappa. Una partita al chiuso senza ancora la sua scheda mostra la
+  casella dello sport; in «Già registrate» del «+» la riga è come in «Le mie
+  attività».
+- Nessun testo nuovo: solo chiavi che c'erano già.
+- Dopo il merge: il passo server (sì dell'utente), poi l'OTA. Prima del
+  passo server l'app fa come oggi.
+Restano di G: la Storia di Instagram (G2) e i badge (G3), con i loro testi
+che passano dall'utente.
+
 **Richieste nuove dell'utente** (2026-12-05, 15:51Z e dopo), fuori da
 questo task: dati di tutta la partita (marcatori, angoli, posizioni),
 squadre registrate con le loro rose, campionati e giocatori di tutto il

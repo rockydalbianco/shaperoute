@@ -21,9 +21,6 @@ import { cityName } from "../explore/recommendedRoutes";
 import { PostGear } from "../gear/PostGear";
 import { SleepCard } from "../health/SleepCard";
 import { t } from "../i18n";
-import { MatchPostTile } from "../match/MatchPostTile";
-import { isMatchSport } from "../match/matchSport";
-import { useMatchPost } from "../match/useMatchPost";
 import { isPoolLine } from "../pool/PoolTile";
 import { Avatar } from "../profile/Avatar";
 import { useFollowsDoor } from "../social/followsDoor";
@@ -44,7 +41,7 @@ import { PostSettings } from "./PostSettings";
 import { PostSheet } from "./PostSheet";
 import { PostSplits } from "./PostSplits";
 import { PostWeather } from "./PostWeather";
-import { drawingHeight, RouteMap } from "./RouteMap";
+import { RouteMap } from "./RouteMap";
 import { useDoubleTap } from "./useDoubleTap";
 import { usePostStats } from "./usePostStats";
 
@@ -134,11 +131,6 @@ function Page({ post, onClose, onMap }: Props) {
     .filter((part): part is string => part !== null)
     .join(" · ");
   const stats = usePostStats(drawing.id);
-  // A match's score, teams and goals, under its map; one indoors has none
-  // (TASK-552 part G1).
-  const match = useMatchPost(drawing.id, {
-    on: isMatchSport(drawing.activity ?? ""),
-  });
   const sections = postSections(post, units, undefined, stats);
   const map = (
     <RouteMap
@@ -203,16 +195,6 @@ function Page({ post, onClose, onMap }: Props) {
               {map}
             </Tap>
           ))}
-        {match !== null && (
-          <MatchPostTile
-            width={width}
-            height={drawingHeight(width)}
-            match={match}
-            durationS={drawing.duration_s}
-            metres={post.route_m}
-            units={units}
-          />
-        )}
         <View style={styles.words}>
           <Text style={styles.title} accessibilityRole="header">
             {title}

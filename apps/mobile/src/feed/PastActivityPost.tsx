@@ -2,20 +2,13 @@ import { useEffect } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
-import {
-  indoorMatchFacts,
-  isIndoorMatchRun,
-  runFacts,
-  startedLabel,
-  whereAndWhat,
-} from "../activities/activityText";
+import { runFacts, startedLabel, whereAndWhat } from "../activities/activityText";
 import { RunDrawing } from "../activities/RunDrawing";
 import { isTrackless } from "../activities/snow";
 import { type Activity, isImported } from "../api/activities";
 import { GymTile } from "../gym/GymTile";
 import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
-import { IndoorTile } from "../match/IndoorTile";
 import { clockLabel } from "../navigation/freeRun";
 import { isPoolSwimRun, PoolTile } from "../pool/PoolTile";
 import { useDrawingsDoor } from "../social/drawingsDoor";
@@ -154,21 +147,15 @@ function PastActivityList({ onChoose }: { onChoose: (activity: Activity) => void
  * (a workout at the gym: its time), as a row of «My activities». */
 function wordsOf(activity: Activity): { when: string; where: string; facts: string } {
   const pool = isPoolSwimRun(activity);
-  // A match indoors as «My activities» says it (TASK-552 part G1).
-  const indoor = isIndoorMatchRun(activity);
   return {
     when: startedLabel(activity.started_at),
     where:
       pool && activity.place === null
         ? t("Pool swim")
-        : indoor && activity.place === null
-          ? t("Indoors")
-          : whereAndWhat(activity, activity.route_preview !== null),
+        : whereAndWhat(activity, activity.route_preview !== null),
     facts: isTrackless(activity.activity)
       ? clockLabel(activity.duration_s * 1000)
-      : indoor
-        ? indoorMatchFacts(activity)
-        : runFacts(activity),
+      : runFacts(activity),
   };
 }
 
@@ -193,8 +180,6 @@ function PastActivityRow({
         <GymTile width={DRAWING} height={DRAWING} />
       ) : isPoolSwimRun(activity) ? (
         <PoolTile width={DRAWING} height={DRAWING} />
-      ) : isIndoorMatchRun(activity) ? (
-        <IndoorTile activity={activity.activity} width={DRAWING} height={DRAWING} />
       ) : (
         <RunDrawing
           route={activity.route_preview}

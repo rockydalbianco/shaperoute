@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { activityKey } from "../activities/activityKey";
 import { distanceCount, EndHero, endColourOf } from "../activities/EndHero";
 import { snowDay, snowParts } from "../activities/snowDay";
-import { t } from "../i18n";
+import { decimal, t } from "../i18n";
 import type { FreeRun } from "../navigation/freeRun";
 import { postOfTrack } from "../share/postRun";
 import { SharePostButton } from "../share/SharePost";
@@ -46,7 +46,7 @@ export function speedOf(mps: number | null, units: Units): string {
     return NO_NUMBER;
   }
   const kmh = mps * 3.6;
-  return (units === "mi" ? kmh / KM_PER_MILE : kmh).toFixed(1);
+  return decimal(units === "mi" ? kmh / KM_PER_MILE : kmh);
 }
 
 function countOf(count: number | null): string {

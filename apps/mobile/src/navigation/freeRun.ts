@@ -1,5 +1,6 @@
 import type { LatLon } from "@shaperoute/shared-types";
 
+import { decimal } from "../i18n";
 import { BASE_LANGUAGE, type Language } from "../i18n/languages";
 import { clockText } from "../units/duration";
 import { METRES_PER_MILE, metresPer } from "../units/format";
@@ -52,13 +53,13 @@ export function canResume(run: FreeRun, nowMs: number): boolean {
 
 /** "0.00 km", "12.34 km": the distance of a run, as runners read it. */
 export function kmLabel(metres: number): string {
-  return `${(Math.max(0, metres) / 1000).toFixed(2)} km`;
+  return `${decimal(Math.max(0, metres) / 1000, 2)} km`;
 }
 
 /** "0.00", "12.34": the kilometres alone, for where the unit is written
  * beside them. */
 export function kmNumber(metres: number): string {
-  return (Math.max(0, metres) / 1000).toFixed(2);
+  return decimal(Math.max(0, metres) / 1000, 2);
 }
 
 /** "0:07", "12:34", "1:02:03": a running clock. */

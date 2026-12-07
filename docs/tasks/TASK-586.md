@@ -25,7 +25,19 @@ B2 (anche lei con `App/*.swift`) in bozza fino alla prossima prova di
 compilazione, insieme alla A2 della 587. **Pulizia per B2**: l'avviso
 `WorkoutManager.swift:372` («'weak' ownership of capture 'self' differs
 from implicitly-captured strong reference in outer scope»): `[weak self]`
-anche sulle closure di `endCollection`/`finishWorkout` in `save`. C ferma (regola della
+anche sulle closure di `endCollection`/`finishWorkout` in `save`.
+**In main**: #2194 c62facd5, #2196 05a2ff81 (2026-12-08).
+**B2 scritta** il 2026-12-08: PR in bozza #2203 (`fix/TASK-586-b2-command-age`
+2b632a17, da `main` c62facd5): `CommandAge` (WatchCore, nuovo) usato in
+`WorkoutManager.receive`; pulizia dell'avviso `:372`; sul telefono il
+ripiego sta in `linkOn` (`{ queueEnd }`, solo iOS da `watchLink()`), solo
+per «end»: una pausa o una ripresa arrivate tardi potrebbero annullare la
+successiva. `WatchLink` e `useWatch.ts` non cambiano. `swift test` 121
+verdi (4 nuovi), jest `watchLink` + `useWatch` 36/36, eslint pulito.
+Bozza: la parte Swift fino al prossimo giro di compilazione (insieme alla
+587 A2 #2202: merge locale senza conflitti, albero 16dd6a86 con 587 A2
+931f93e7); tutta la PR fino al taglio, perché la parte JS non regge col
+binario vecchio. C ferma (regola della
 notte: nessuna riga nuova nei permessi decisa senza l'utente).
 **Fase**: scan 2026-12-05 sera, gruppo W1b · **Branch**: parte 0
 `docs/TASK-586-part-0`; codice A `fix/TASK-586-a-watch-record`, B
@@ -319,12 +331,10 @@ apps/mobile/targets/watch/Core/Tests/WatchCoreTests/WorkoutRecordTests.swift (nu
 apps/mobile/targets/watch/App/PhoneLink.swift
 apps/mobile/targets/watch/Core/Sources/WatchCore/TrackOutbox.swift          (nuovo)
 apps/mobile/targets/watch/Core/Tests/WatchCoreTests/TrackOutboxTests.swift   (nuovo)
-# Parte B2 (dopo #2194 in main)
+# Parte B2 (#2203; useWatch.ts e il suo test alla fine non cambiano)
 apps/mobile/targets/watch/App/WorkoutManager.swift
 apps/mobile/targets/watch/Core/Sources/WatchCore/CommandAge.swift           (nuovo)
 apps/mobile/targets/watch/Core/Tests/WatchCoreTests/CommandAgeTests.swift    (nuovo)
-apps/mobile/src/watch/useWatch.ts
-apps/mobile/src/watch/useWatch.test.tsx
 apps/mobile/src/watch/watchLink.ts
 apps/mobile/src/watch/watchLink.test.ts
 # Parte C

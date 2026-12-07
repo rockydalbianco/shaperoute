@@ -32,16 +32,48 @@ import {
   THUNDERBOLT_BREATH,
   TIGER,
   TIGER_BREATH,
+  BABY_COBRA,
+  BABY_COBRA_BREATH,
+  CROCODILE,
+  CROCODILE_BREATH,
+  EIGHT_POINTS,
+  EIGHT_POINTS_BREATH,
+  FOREARM_PLANK,
+  FOREARM_PLANK_BREATH,
+  HALF_BOAT,
+  HALF_BOAT_BREATH,
+  SIDE_CROW,
+  SIDE_CROW_BREATH,
+  SUPPORTED_BRIDGE,
+  SUPPORTED_BRIDGE_BREATH,
+  SUPPORTED_FISH,
+  SUPPORTED_FISH_BREATH,
+  UPWARD_PLANK,
+  UPWARD_PLANK_BREATH,
+  WHEEL,
+  WHEEL_BREATH,
 } from "./posesYogaMore";
-import { GATE, GATE_BREATH, STAR, STAR_BREATH } from "./posesYogaMoreFront";
+import {
+  FOREARM_SIDE_PLANK,
+  FOREARM_SIDE_PLANK_BREATH,
+  GATE,
+  GATE_BREATH,
+  HALF_SIDE_PLANK,
+  HALF_SIDE_PLANK_BREATH,
+  STAR,
+  STAR_BREATH,
+  WILD_THING,
+  WILD_THING_BREATH,
+} from "./posesYogaMoreFront";
 
 /**
  * The yoga poses TASK-584 adds (yoga v2, note to ADR-0426), as exercises of
  * the stretching engine, after the 37 of `exercisesYoga.ts`. Names and
  * lines are the ones the user approved on 2026-12-07
  * (`out/yoga-corsi/v2/TESTI-A1.md`), word for word, in the order of that
- * list: standing, then kneeling and on all fours. The Sanskrit names are in
- * `sanskrit.ts`.
+ * list: standing, then kneeling and on all fours (part A1); then planks,
+ * the belly and the backbends (part A2, texts in `TESTI-A2.md`). The
+ * Sanskrit names are in `sanskrit.ts`.
  *
  * «Raised arms» and «Standing figure four» of the approved list are not
  * here: they are the stretching «Overhead reach» and «Glute stretch»,
@@ -273,5 +305,179 @@ export const YOGA_MORE_EXERCISES: readonly Exercise[] = [
     breath: THREE_LEGGED_DOG_BREATH,
     position: "floor",
     level: "gentle",
+  },
+  // Planks, the arms and the belly (part A2).
+  {
+    key: "halfSidePlank",
+    name: tLater("Half side plank"),
+    howTo: tLater(
+      "On one hand and the knee below it, the other leg long to the side. Lift your hips, top arm up.",
+    ),
+    sides: true,
+    seconds: 20,
+    pose: STAND,
+    front: HALF_SIDE_PLANK,
+    frontBreath: HALF_SIDE_PLANK_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "eightPoints",
+    name: tLater("Eight points"),
+    howTo: tLater(
+      "From plank, lower knees, chest and chin to the floor. Hips stay up, elbows close to your ribs.",
+    ),
+    sides: false,
+    seconds: 20,
+    pose: EIGHT_POINTS,
+    breath: EIGHT_POINTS_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "forearmPlank",
+    name: tLater("Forearm plank"),
+    howTo: tLater(
+      "On your forearms and toes, body in one line from head to heels. Elbows under your shoulders.",
+    ),
+    sides: false,
+    seconds: 20,
+    pose: FOREARM_PLANK,
+    breath: FOREARM_PLANK_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "forearmSidePlank",
+    name: tLater("Forearm side plank"),
+    howTo: tLater(
+      "On one forearm, elbow under the shoulder, feet stacked. Lift your hips into one long line.",
+    ),
+    sides: true,
+    seconds: 20,
+    pose: STAND,
+    front: FOREARM_SIDE_PLANK,
+    frontBreath: FOREARM_SIDE_PLANK_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "upwardPlank",
+    name: tLater("Upward plank"),
+    howTo: tLater(
+      "Sit with legs long, hands behind you. Press up and lift your hips until your body is one straight line.",
+    ),
+    sides: false,
+    seconds: 20,
+    pose: UPWARD_PLANK,
+    breath: UPWARD_PLANK_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "halfBoat",
+    name: tLater("Half boat"),
+    howTo: tLater(
+      "Sit, lean back a little and lift your feet, knees bent, shins level. Arms reach forward.",
+    ),
+    sides: false,
+    seconds: 20,
+    pose: HALF_BOAT,
+    breath: HALF_BOAT_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "sideCrow",
+    name: tLater("Side crow"),
+    howTo: tLater(
+      "Squat and twist, hands on the floor beside you, knees on one upper arm. Tip forward, feet up.",
+    ),
+    sides: true,
+    seconds: 20,
+    pose: SIDE_CROW,
+    breath: SIDE_CROW_BREATH,
+    position: "floor",
+    level: "intense",
+  },
+  {
+    key: "wildThing",
+    name: tLater("Wild thing"),
+    howTo: tLater(
+      "From a side plank, step the top foot behind you and lift your hips high, top arm over your head.",
+    ),
+    sides: true,
+    seconds: 20,
+    pose: STAND,
+    front: WILD_THING,
+    frontBreath: WILD_THING_BREATH,
+    position: "floor",
+    level: "intense",
+  },
+  // Backbends (part A2).
+  {
+    key: "babyCobra",
+    name: tLater("Baby cobra"),
+    howTo: tLater(
+      "Lie on your belly, hands by your chest. Lift your chest a little with your back, hands light.",
+    ),
+    sides: false,
+    seconds: 30,
+    pose: BABY_COBRA,
+    breath: BABY_COBRA_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "crocodile",
+    name: tLater("Crocodile"),
+    howTo: tLater(
+      "Lie on your belly, forehead on your stacked hands, legs relaxed. Breathe into your belly.",
+    ),
+    sides: false,
+    seconds: 60,
+    pose: CROCODILE,
+    breath: CROCODILE_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "supportedBridge",
+    name: tLater("Supported bridge"),
+    howTo: tLater(
+      "On your back, knees bent. Lift your hips and rest them on a block or cushion, arms by your sides.",
+    ),
+    sides: false,
+    seconds: 60,
+    pose: SUPPORTED_BRIDGE,
+    breath: SUPPORTED_BRIDGE_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "supportedFish",
+    name: tLater("Supported fish"),
+    howTo: tLater(
+      "Lie back over a rolled blanket under your shoulder blades, head down. Arms open, palms up.",
+    ),
+    sides: false,
+    seconds: 60,
+    pose: SUPPORTED_FISH,
+    breath: SUPPORTED_FISH_BREATH,
+    position: "floor",
+    level: "gentle",
+  },
+  {
+    key: "wheel",
+    name: tLater("Wheel"),
+    howTo: tLater(
+      "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.",
+    ),
+    sides: false,
+    seconds: 20,
+    pose: WHEEL,
+    breath: WHEEL_BREATH,
+    position: "floor",
+    level: "intense",
   },
 ];

@@ -2251,6 +2251,47 @@ export const IT: Table = {
   "From Downward dog, lift one leg high behind you, hips level.":
     "Dal Cane a testa in giù, solleva una gamba in alto dietro di te, anche alla stessa altezza.",
   // end of TASK-584 part A1
+  // TASK-584 part A2
+  "Half side plank": "Mezzo plank laterale",
+  "Eight points": "Otto punti",
+  "Forearm plank": "Plank sugli avambracci",
+  "Forearm side plank": "Plank laterale sull'avambraccio",
+  "Upward plank": "Plank rovesciato",
+  "Half boat": "Mezza barca",
+  "Side crow": "Corvo laterale",
+  "Wild thing": "Cosa selvaggia",
+  "Baby cobra": "Piccolo cobra",
+  Crocodile: "Coccodrillo",
+  "Supported bridge": "Ponte sostenuto",
+  "Supported fish": "Pesce sostenuto",
+  Wheel: "Ruota",
+  "On one hand and the knee below it, the other leg long to the side. Lift your hips, top arm up.":
+    "Su una mano e sul ginocchio sotto di essa, l'altra gamba lunga di lato. Solleva il bacino, braccio di sopra in alto.",
+  "From plank, lower knees, chest and chin to the floor. Hips stay up, elbows close to your ribs.":
+    "Dal plank, porta a terra ginocchia, petto e mento. Il bacino resta su, gomiti vicini alle costole.",
+  "On your forearms and toes, body in one line from head to heels. Elbows under your shoulders.":
+    "Su avambracci e punte dei piedi, il corpo in linea dalla testa ai talloni. Gomiti sotto le spalle.",
+  "On one forearm, elbow under the shoulder, feet stacked. Lift your hips into one long line.":
+    "Su un avambraccio, gomito sotto la spalla, piedi uno sull'altro. Solleva il bacino in una linea lunga.",
+  "Sit with legs long, hands behind you. Press up and lift your hips until your body is one straight line.":
+    "Da seduto, gambe distese, mani dietro di te. Spingi e solleva il bacino finché il corpo è una linea dritta.",
+  "Sit, lean back a little and lift your feet, knees bent, shins level. Arms reach forward.":
+    "Da seduto, inclinati un po' indietro e solleva i piedi, ginocchia piegate, stinchi paralleli al pavimento. Braccia in avanti.",
+  "Squat and twist, hands on the floor beside you, knees on one upper arm. Tip forward, feet up.":
+    "Accovacciati e ruota, mani a terra di lato, ginocchia su un braccio. Inclinati in avanti, piedi su.",
+  "From a side plank, step the top foot behind you and lift your hips high, top arm over your head.":
+    "Dal plank laterale, porta il piede di sopra dietro di te e solleva il bacino, il braccio di sopra oltre la testa.",
+  "Lie on your belly, hands by your chest. Lift your chest a little with your back, hands light.":
+    "A pancia in giù, mani accanto al petto. Solleva un poco il petto con la schiena, mani leggere.",
+  "Lie on your belly, forehead on your stacked hands, legs relaxed. Breathe into your belly.":
+    "A pancia in giù, fronte sulle mani una sull'altra, gambe rilassate. Respira nella pancia.",
+  "On your back, knees bent. Lift your hips and rest them on a block or cushion, arms by your sides.":
+    "Sulla schiena, ginocchia piegate. Solleva il bacino e appoggialo su un mattoncino o un cuscino, braccia lungo i fianchi.",
+  "Lie back over a rolled blanket under your shoulder blades, head down. Arms open, palms up.":
+    "Sdraiati sulla schiena con una coperta arrotolata sotto le scapole, testa giù. Braccia aperte, palmi in su.",
+  "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
+    "Sulla schiena, mani accanto alle orecchie, piedi a terra. Spingi in un arco, braccia e gambe distese.",
+  // end of TASK-584 part A2
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buon inizio di giornata",
   "Wind down before sleep": "Rallenta prima di dormire",

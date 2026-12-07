@@ -380,3 +380,241 @@ export const THREE_LEGGED_DOG_BREATH: Breath = {
   shinNear: -5,
   footNear: -5,
 };
+
+// TASK-584 part A2: planks, the belly and the backbends.
+
+/** Knees, chest and chin on the floor, the hips up; the hands by the chest,
+ * the elbows bent back along the ribs. */
+export const EIGHT_POINTS: Pose = {
+  torso: 50.7,
+  head: 85,
+  upperArmFar: -118,
+  forearmFar: 51.7,
+  upperArmNear: -120,
+  forearmNear: 49.3,
+  thighFar: -30,
+  shinFar: -90,
+  footFar: -90,
+  thighNear: -30,
+  shinNear: -90,
+  footNear: -90,
+};
+
+/** The chin slides a little forward. */
+export const EIGHT_POINTS_BREATH: Breath = {
+  head: -4,
+};
+
+/** On the forearms and the toes: the body one line from the heels to the
+ * head, the elbows under the shoulders. */
+export const FOREARM_PLANK: Pose = {
+  torso: 98.3,
+  head: 96,
+  upperArmFar: 0,
+  forearmFar: 90,
+  upperArmNear: 0,
+  forearmNear: 90,
+  thighFar: -81.7,
+  shinFar: -81.7,
+  footFar: 45,
+  thighNear: -81.7,
+  shinNear: -81.7,
+  footNear: 45,
+};
+
+/** The eyes go a little forward. */
+export const FOREARM_PLANK_BREATH: Breath = {
+  head: 5,
+};
+
+/** On straight arms behind and the heels: the body one line facing up, the
+ * head back. */
+export const UPWARD_PLANK: Pose = {
+  torso: -113.7,
+  head: -125,
+  upperArmFar: 0,
+  forearmFar: 0,
+  upperArmNear: 0,
+  forearmNear: 0,
+  thighFar: 66.3,
+  shinFar: 66.3,
+  footFar: 120,
+  thighNear: 66.3,
+  shinNear: 66.3,
+  footNear: 120,
+};
+
+/** The head drops a little further back. */
+export const UPWARD_PLANK_BREATH: Breath = {
+  head: -6,
+};
+
+/** Sitting, leaning back, the knees bent and the shins level; the arms
+ * reaching forward. */
+export const HALF_BOAT: Pose = {
+  torso: -145,
+  head: -160,
+  upperArmFar: 88,
+  forearmFar: 88,
+  upperArmNear: 90,
+  forearmNear: 90,
+  thighFar: 132,
+  shinFar: 88,
+  footFar: 150,
+  thighNear: 130,
+  shinNear: 86,
+  footNear: 148,
+};
+
+/** Leaning a little further back, the knees a little higher. */
+export const HALF_BOAT_BREATH: Breath = {
+  torso: -2,
+  head: -2,
+  thighFar: 3,
+  thighNear: 3,
+};
+
+/** Balancing on the hands, the elbows bent, both knees together on one
+ * upper arm, the feet up behind. */
+export const SIDE_CROW: Pose = {
+  torso: 74,
+  head: 100,
+  upperArmFar: -45,
+  forearmFar: 20,
+  upperArmNear: -45,
+  forearmNear: 20,
+  thighFar: 40,
+  shinFar: -105,
+  footFar: -125,
+  thighNear: 40,
+  shinNear: -105,
+  footNear: -125,
+};
+
+/** The feet lift a little higher. */
+export const SIDE_CROW_BREATH: Breath = {
+  shinFar: -3,
+  footFar: -4,
+  shinNear: -3,
+  footNear: -4,
+};
+
+/** Lying on the belly, the chest lifted a little, the hands by the chest
+ * barely pressing. */
+export const BABY_COBRA: Pose = {
+  torso: 112,
+  head: 128,
+  upperArmFar: -48,
+  forearmFar: 88,
+  upperArmNear: -50,
+  forearmNear: 86.4,
+  thighFar: -90,
+  shinFar: -90,
+  footFar: -90,
+  thighNear: -90,
+  shinNear: -90,
+  footNear: -90,
+};
+
+/** The chest a little higher. */
+export const BABY_COBRA_BREATH: Breath = {
+  torso: 4,
+  head: 4,
+};
+
+/** Lying on the belly, the forehead on the stacked hands, the legs long and
+ * loose. */
+export const CROCODILE: Pose = {
+  torso: 108,
+  head: 96,
+  upperArmFar: 70,
+  forearmFar: -110,
+  upperArmNear: 72,
+  forearmNear: -108,
+  thighFar: -92,
+  shinFar: -92,
+  footFar: -170,
+  thighNear: -90,
+  shinNear: -90,
+  footNear: -170,
+};
+
+/** The back rises a little with the breath. */
+export const CROCODILE_BREATH: Breath = {
+  torso: 2,
+  head: 2,
+};
+
+/** On the back, the hips resting a little up on a block, the knees bent,
+ * the feet and the arms on the floor. */
+export const SUPPORTED_BRIDGE: Pose = {
+  torso: -70.5,
+  head: -90,
+  upperArmFar: 88,
+  forearmFar: 90,
+  upperArmNear: 90,
+  forearmNear: 90,
+  thighFar: 110,
+  shinFar: 37.6,
+  footFar: 90,
+  thighNear: 112,
+  shinNear: 34.3,
+  footNear: 90,
+};
+
+/** The chin tucks a little, the arms press. */
+export const SUPPORTED_BRIDGE_BREATH: Breath = {
+  head: 3,
+  upperArmFar: 3,
+  upperArmNear: 3,
+};
+
+/** On the back over a rolled blanket: the chest lifted, the head down on the
+ * floor, the arms resting by the sides. */
+export const SUPPORTED_FISH: Pose = {
+  torso: -105,
+  head: -53.3,
+  upperArmFar: 98,
+  forearmFar: 102,
+  upperArmNear: 100,
+  forearmNear: 104,
+  thighFar: 90,
+  shinFar: 90,
+  footFar: 160,
+  thighNear: 90,
+  shinNear: 90,
+  footNear: 160,
+};
+
+/** The arms open a little more. */
+export const SUPPORTED_FISH_BREATH: Breath = {
+  upperArmFar: 4,
+  forearmFar: 4,
+  upperArmNear: 4,
+  forearmNear: 4,
+};
+
+/** An arch on the hands and the feet, the hips the highest point, the arms
+ * and the legs straight, the head hanging. */
+export const WHEEL: Pose = {
+  torso: -60,
+  head: -20,
+  upperArmFar: -25.4,
+  forearmFar: -25.4,
+  upperArmNear: -25.4,
+  forearmNear: -25.4,
+  thighFar: 25,
+  shinFar: 22.5,
+  footFar: 90,
+  thighNear: 25,
+  shinNear: 22.5,
+  footNear: 90,
+};
+
+/** The chest pushes a little further over the hands. */
+export const WHEEL_BREATH: Breath = {
+  torso: 3,
+  head: 3,
+  thighFar: -3,
+  thighNear: -3,
+};

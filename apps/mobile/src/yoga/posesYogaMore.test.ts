@@ -75,7 +75,10 @@ describe("the yoga poses of TASK-584 seen from the side", () => {
   it("stay whole on a narrow phone, sliding when they reach far", () => {
     for (const exercise of sides) {
       const slid = drift(exercise.pose);
-      for (const pose of [exercise.pose, deepen(exercise.pose, exercise.breath ?? {})]) {
+      for (const pose of [
+        exercise.pose,
+        deepen(exercise.pose, exercise.breath ?? {}),
+      ]) {
         const { back, front } = span(pose);
         expect({ key: exercise.key, ok: front - slid < 0.48 }).toEqual({
           key: exercise.key,

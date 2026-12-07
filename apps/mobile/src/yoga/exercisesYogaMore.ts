@@ -68,7 +68,9 @@ export const YOGA_MORE_EXERCISES: readonly Exercise[] = [
   {
     key: "star",
     name: tLater("Star"),
-    howTo: tLater("Step your feet wide and reach your arms out to the sides, like a star."),
+    howTo: tLater(
+      "Step your feet wide and reach your arms out to the sides, like a star.",
+    ),
     sides: false,
     seconds: 30,
     pose: STAND,
@@ -225,7 +227,9 @@ export const YOGA_MORE_EXERCISES: readonly Exercise[] = [
   {
     key: "halfCamel",
     name: tLater("Half camel"),
-    howTo: tLater("Kneel, reach one hand back to the heel and the other arm up. Lift the chest."),
+    howTo: tLater(
+      "Kneel, reach one hand back to the heel and the other arm up. Lift the chest.",
+    ),
     sides: true,
     seconds: 20,
     pose: HALF_CAMEL,

@@ -102,7 +102,11 @@ const keysWhere = (test: (exercise: (typeof YOGA_MORE_EXERCISES)[number]) => boo
 describe("the yoga poses TASK-584 adds", () => {
   it("are the approved ones, with their names and lines word for word", () => {
     expect(
-      YOGA_MORE_EXERCISES.map((exercise) => [exercise.key, exercise.name, exercise.howTo]),
+      YOGA_MORE_EXERCISES.map((exercise) => [
+        exercise.key,
+        exercise.name,
+        exercise.howTo,
+      ]),
     ).toEqual(APPROVED);
   });
 
@@ -127,7 +131,9 @@ describe("the yoga poses TASK-584 adds", () => {
   });
 
   it("come last among the app's exercises, after the poses of TASK-531", () => {
-    expect(ALL_EXERCISES.slice(-YOGA_MORE_EXERCISES.length)).toEqual(YOGA_MORE_EXERCISES);
+    expect(ALL_EXERCISES.slice(-YOGA_MORE_EXERCISES.length)).toEqual(
+      YOGA_MORE_EXERCISES,
+    );
     for (const exercise of YOGA_MORE_EXERCISES) {
       expect(exerciseByKey(exercise.key)).toBe(exercise);
     }

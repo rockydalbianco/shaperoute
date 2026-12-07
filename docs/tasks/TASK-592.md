@@ -79,9 +79,14 @@ Niente parte da solo: vale la regola di TASK-468 («decide sempre l'utente»).
 2. **Dove sta la mappa nell'app** — «A, nel Feed» (2026-12-08): accanto
    alla fila «Live» del Feed un pulsante «Map» apre la mappa a tutto
    schermo. Nessuna sesta scheda, non in Explore.
-3. **Cosa si può mandare come tifo** — chiesto il 2026-12-08, in attesa:
-   A solo tifi pronti (quattro pulsanti, proposta dell'agente), B anche
-   una frase libera breve.
+3. **Cosa si può mandare come tifo** — «A, solo tifi pronti»
+   (2026-12-08): pulsanti fissi (nella domanda, per esempio, «Bravo!»,
+   «Forza!», 👏 e 🔥), mandati con un tocco; nessun testo libero. Chi vuole
+   scrivere usa la chat. I testi esatti e le traduzioni si approvano a
+   parte.
+4. **I 16–17 anni e «Tutti»** — chiesto il 2026-12-08, in attesa: A per
+   scegliere «Everyone» serve la conferma «ho almeno 18 anni» (proposta
+   dell'agente), B nessuna conferma in più.
 
 ### Domande ancora da fare
 
@@ -208,7 +213,8 @@ codice.
 
 ## Avanzamento
 
-- 2026-12-08: numeri dal Coordinatore; scelte 1 e 2 prese; scelta 3 chiesta.
+- 2026-12-08: numeri dal Coordinatore; scelte 1, 2 e 3 prese; scelta 4
+  chiesta.
 
 ## Esito
 

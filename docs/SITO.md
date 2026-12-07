@@ -39,8 +39,12 @@ Dall'alto in basso:
 | `site/render.js` | costruisce i pezzi della pagina (funzioni pure, provate dai test) |
 | `site/main.js` | collega i tasti alla pagina |
 | `site/assets/` | il segno e la scritta di MuW, ricavati da `docs/brand/muw-*.svg` (la scritta nel colore del testo, per lo sfondo scuro) |
-| `site/tools/` | gli script che ricavano i disegni dai percorsi veri |
+| `site/tools/` | gli script che ricavano i disegni dai percorsi veri (`make_prints.py`: il cuore in cima e i file del marchio; `make_drawings.py`: i disegni) e quelli che scrivono le pagine in cinque lingue (`make_privacy.mjs`, `make_support.mjs`, `make_account_deletion.mjs`, coi testi in `support_text.mjs` e `account_deletion_text.mjs`) |
+| `site/privacy/` | la privacy, in cinque lingue: scritta da `make_privacy.mjs`, non a mano (sotto) |
+| `site/support/` | l'assistenza, in cinque lingue: scritta da `make_support.mjs` (sotto) |
+| `site/account-deletion/` | come si cancella l'account, in cinque lingue, per Google Play: scritta da `make_account_deletion.mjs` |
 | `site/live/` | la pagina di un link dal vivo (TASK-424, sotto) |
+| `site/p/` | la pagina del link di un post (TASK-455 parte D, sotto) |
 | `site/.well-known/` | i due file che l'iPhone e Android leggono per sapere che il link di un post può aprire l'app (TASK-482 parte C, sotto) |
 | `site/tests/` | i test (`node --test`) |
 
@@ -81,7 +85,7 @@ python3 site/tools/make_prints.py
 python3 site/tools/make_drawings.py
 ```
 
-Il primo rifà anche il cuore scritto dentro `index.html` (quello che si
+Il primo rifà il cuore scritto dentro `index.html` (quello che si
 vede prima che parta JavaScript) e i file del marchio in `site/assets/`:
 dopo un cambio di logo in `docs/brand/` basta rilanciarlo. Quali forme, quali città e quali dieci
 disegni: gli elenchi in cima a `make_drawings.py`.
@@ -289,8 +293,8 @@ parte C: prima, ogni link dice «no longer available».
 
 Il sito è su **https://getmuw.app** dal 2026-10-08, servito dal Caddy del
 server Hetzner (`www.getmuw.app` rimanda lì). Sul server stanno solo i file
-pubblici, copiati da `main` in `/srv/getmuw-site`: non i test, gli script,
-`package.json` e il merch spento. **Non si aggiorna da solo**: dopo un
+pubblici, copiati da `main` in `/srv/getmuw-site`: non i test, gli script e
+`package.json`. **Non si aggiorna da solo**: dopo un
 merge che cambia `site/` si ripete la copia di `DEPLOY.md` F.14 (il
 server è del Coordinatore, con l'ok dell'utente). Un file pubblico nuovo
 va aggiunto anche all'elenco di F.14.
@@ -315,23 +319,17 @@ cd site && npm test
 Solo Node, niente da installare. In CI li fa girare
 `.github/workflows/site.yml`, quando cambia qualcosa in `site/`.
 
-## Il merch, messo da parte
+## Il merch, tolto
 
-La prima versione della pagina aveva una sezione «Merch» con le magliette,
-vendute da un servizio di stampa su ordinazione. Il 2026-10-05 l'utente ha
-detto di fare **per ora solo la guida**: la sezione è fuori dalla pagina,
-ma i suoi file restano e i loro test girano ancora: `site/products.js` (le
-magliette), `site/merch.js` (le schede), `site/merch.css` (lo stile),
-`site/prints/` (le stampe). Per rimetterla: una sezione con
-`<ul data-products>` e `<p data-shop-note>` in `index.html`, il foglio
-`merch.css` e lo script `merch.js` nell'intestazione; una maglietta è in
-vendita quando ha `buyUrl` (`https`) e `priceEur` in `products.js`, e
-`fulfilledBy` dice il nome del servizio.
+La prima versione della pagina aveva una sezione «Merch» con le magliette;
+il 2026-10-05 era stata messa da parte, coi file ancora nel sito. Il
+2026-12-07 l'utente ha detto di toglierla («Sì, toglilo», TASK-588): i file
+del negozio, le stampe e i loro test non ci sono più. Un test controlla che
+non tornino.
 
 ## Non ancora deciso (dell'utente)
 
 Testi, dieci disegni e scelta dello sport sono confermati (2026-10-05 e
 2026-10-08). Il sito andrà su `getmuw.app`, dal Caddy del server Hetzner
-(scelta dell'utente, 2026-10-08; la configurazione è di TASK-265). Restano
-dell'utente: quando rimettere il merch, con quale servizio, quali magliette e
-quali prezzi. Il link per scaricare l'app arriva con l'App Store (TASK-152).
+(scelta dell'utente, 2026-10-08; la configurazione è di TASK-265). Il link
+per scaricare l'app arriva con l'App Store (TASK-152).

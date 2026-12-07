@@ -13,7 +13,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 December 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day the contacts (TASK-262 C), the figure drawn by hand (TASK-320), the activities added from a file (TASK-312 B), Apple Health and Health Connect (TASK-321 B) and the drawing inside a published photo (TASK-348) entered; redated for the whole drawing (TASK-390), for the items tagged on photos (TASK-394 B), for the gym (TASK-385 F) for the gym plans (TASK-411 D) for sharing live (TASK-424) and for the heart rate of a swim in a pool (TASK-409 B). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the replies and the reactions to a comment (TASK-454 C). Redated for the group runs among the reports (TASK-309 B). Redated for the posts of photos only (TASK-312 C2). «From a file» for the «+» of the Feed, which also records now (TASK-481 A). A gym plan shared in the Feed (TASK-485 B). Gear (TASK-486). The heart rate of a workout at the gym (TASK-385 G3). The estimate of a daily target in «Nutrition» and the reason given for using it (TASK-489 J). The paragliding landings nearby and the wind aloft for a flight (TASK-479 D6, H). The weather of a post, from MET Norway (TASK-410 E). The group runs and the groups nearby (TASK-309 B2, TASK-495 D). Following at once with «Approve followers» off (TASK-459 C). The meeting point and the «Destination» of a group's outing (TASK-495 C2). The photo with the drawing that others may share, and «Photos of my activities» (TASK-525). A paragliding flight's numbers in its post (TASK-479 F4a). The chat of a group, its messages and photos (TASK-495 E). A picture made with «Share» as a photo of the run's post, with «Post to Feed» (TASK-546 B). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). Live yoga classes held by teachers (TASK-548 D). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The wind on the water and the map of spots (TASK-533 D0, E0). The distance of a match indoors from Apple Health (TASK-552 B6b). */
-const PRIVACY_UPDATED = "5 December 2026";
+const PRIVACY_UPDATED = "7 December 2026";
 
 const help: AboutDocument = {
   title: "How MuW works",
@@ -315,7 +315,7 @@ const privacy: AboutDocument = {
             "The day you signed up and when you confirmed that you are at least 16.",
             "The session of each phone you logged in from: the phone keeps a token in its secure storage, the server keeps only a hash of it. A session ends 90 days after its last use, or when you log out.",
             "Your three notification choices in «Settings»: «Email notifications» and «Push notifications», off until you turn them on, and «Email when I'm away», on until you turn it off. With push on, your phone's push token, whether it is an iPhone or Android and the app's language, to send you notifications through Expo's push service, which hands them to Apple or Google. A notification says who did what, with the beginning of a comment. The token goes when you turn push off, log out or delete your account.",
-            "The bell's list: who did what, on which post, challenge, contest or group run, and whether you have read it, as the push notifications tell you, even with push off. Only you see it. Each line is kept 90 days; what is no longer true, such as a reaction taken back or a post you no longer see, does not show.",
+            "The bell's list: who did what, on which post, challenge or group run, and whether you have read it, as the push notifications tell you, even with push off. Only you see it. Each line is kept 90 days; what is no longer true, such as a reaction taken back or a post you no longer see, does not show.",
             "The app's language when you signed up, to write our emails in it.",
           ],
         },
@@ -578,7 +578,7 @@ const privacy: AboutDocument = {
           bullets: [
             "see and correct your data: username, bio and picture in «Profile», email and phone number in «Settings»;",
             "delete a run from «My activities», a favorite, a comment, or the whole account from «Settings», «Delete account»;",
-            "ask us for a copy of your data, or to stop or limit a use of it;",
+            "download a copy of your data from «Settings», «Download my data», or ask us to stop or limit a use of it;",
             "take back a consent you gave;",
             "turn off any email in «Settings» or with the link in it;",
             "complain to the data protection authority of your country (in Italy, the Garante per la protezione dei dati personali).",

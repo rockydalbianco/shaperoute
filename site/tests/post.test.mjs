@@ -4,7 +4,7 @@
  * nothing a link should not. `cd site && npm test`.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -161,10 +161,14 @@ test("the words are the approved ones, in the five languages", () => {
 
 test("the sports are called as the app calls them", () => {
   const sports = join(REPO, "apps", "mobile", "src", "sports");
+  // A name may carry the app's context («Football@@sport»): the page shows
+  // it without.
+  const context = "(?:@@[a-z]+)?";
+  const escaped = (name) => name.replace(/[&]/g, "\\&");
   for (const [activity, name] of Object.entries(SPORTS.en)) {
     const profile = read(sports, `${activity}.ts`);
     assert.ok(
-      profile.includes(`name: tLater("${name}")`) || profile.includes(`name: "${name}"`),
+      new RegExp(`name: (?:tLater\\()?"${escaped(name)}${context}"`).test(profile),
       `${activity}: «${name}»`,
     );
   }
@@ -177,11 +181,22 @@ test("the sports are called as the app calls them", () => {
         continue;
       }
       assert.ok(
-        new RegExp(`"?${english.replace(/[&]/g, "\\&")}"?:\\s*"${name}"`).test(table),
+        new RegExp(`"?${escaped(english)}${context}"?:\\s*"${name}"`).test(table),
         `${language}.${activity}: «${name}»`,
       );
     }
   }
+});
+
+test("every sport of the app has its name on the page (TASK-589 A)", () => {
+  const sports = join(REPO, "apps", "mobile", "src", "sports");
+  const named = readdirSync(sports)
+    .filter((file) => /^[a-z_]+\.ts$/.test(file))
+    .map((file) => read(sports, file))
+    .filter((profile) => profile.includes("name: tLater("))
+    .map((profile) => profile.match(/activity: "([a-z_]+)"/)[1]);
+  assert.ok(named.length >= 29, `${named.length} sports found`);
+  assert.deepEqual([...named].sort(), Object.keys(SPORTS.en).sort());
 });
 
 test("the page is not for search engines, and loads only the site's own files", () => {

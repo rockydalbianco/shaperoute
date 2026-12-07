@@ -16,8 +16,6 @@
   --signal: #4dd2ff;
   --water: #101f29;
   --water-line: #1d3c4e;
-  --tee-white: #f5f5f4;
-  --tee-edge: color-mix(in srgb, var(--text) 14%, transparent);
 
   --glow: color-mix(in srgb, var(--accent) 55%, transparent);
   --grid: color-mix(in srgb, var(--text) 5%, transparent);

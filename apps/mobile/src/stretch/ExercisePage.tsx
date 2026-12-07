@@ -14,7 +14,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import {
   color,
   font,
@@ -159,7 +159,11 @@ export function ExercisePage({ exercise, tint, onClose }: Props) {
             <Text
               style={styles.clock}
               accessibilityRole="timer"
-              accessibilityLabel={t("{seconds} seconds left", { seconds: left })}
+              accessibilityLabel={tPlural(
+                left,
+                "{count} second left",
+                "{count} seconds left",
+              )}
               testID="stretch-exercise-clock"
             >
               {clockLabel(left)}

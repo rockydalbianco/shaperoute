@@ -95,8 +95,8 @@ test("a route of «Explore» says how long it is and how far in miles, or feet",
 
 test("in kilometres every page reads as before the units, in Italian too", () => {
   saveLanguageChoice("it");
-  // A run's distance has a point in every language, as on the run's screen.
-  expect(runFacts(STAR)).toBe("4.01 km · 19:00 · 4:45 /km");
+  // A run's distance with the language's comma, as everywhere (ADR-0454).
+  expect(runFacts(STAR)).toBe("4,01 km · 19:00 · 4:45 /km");
   // The favorites already wrote the comma.
   expect(favoriteHeading(KEPT_STAR)).toBe("Stella · 5,1 km");
   // «Explore» is in Italian, with the comma, in miles too (TASK-210, part H).

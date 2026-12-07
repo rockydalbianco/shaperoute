@@ -1,5 +1,6 @@
 import type { StyleGender, StyleTag, StyleTheme } from "@shaperoute/shared-types";
 
+import { decimalIn } from "../i18n/translate";
 import { appLanguage } from "../i18n/language";
 import type { Language } from "../i18n/languages";
 
@@ -232,8 +233,8 @@ export const STORE_NAMES: Readonly<Record<StyleTag["retailer"], string>> = {
 
 /** «84.99» as a price: «€84.99» in English, «84,99 €» in the others. */
 export function stylePrice(eur: number, language: Language = appLanguage()): string {
-  const amount = eur.toFixed(2);
-  return language === "en" ? `€${amount}` : `${amount.replace(".", ",")} €`;
+  const amount = decimalIn(language, eur, 2);
+  return language === "en" ? `€${amount}` : `${amount} €`;
 }
 
 /** «2026-11-18» as a day and a month: «18 Nov», «18 nov», «18. Nov.». */

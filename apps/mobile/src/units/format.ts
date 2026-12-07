@@ -55,9 +55,10 @@ export function awayNumber(metres: number, units: Units = appUnits()): string {
 }
 
 /** "4.01 km", "2.49 mi": the distance of a run, as runners read it on the
- * run's screen: two decimals and a point in every language. */
+ * run's screen: two decimals, written as the app's language writes them
+ * (ADR-0454). */
 export function runDistanceLabel(metres: number, units: Units = appUnits()): string {
-  return `${inUnits(Math.max(0, metres), units).toFixed(2)} ${units}`;
+  return `${decimal(inUnits(Math.max(0, metres), units), 2)} ${units}`;
 }
 
 /** "4:44 /km", "7:37 /mi": the average pace; null before MIN_PACE_M. */

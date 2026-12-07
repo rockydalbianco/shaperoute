@@ -274,6 +274,9 @@ quelli dell'orologio con la F, e passano dall'utente.
 - B, C, D e H si accendono insieme (scelta 1): gli sport restano «Soon»
   finché non sono pronte tutte.
 - **E** — le squadre dentro i Gruppi: rosa, ruoli, partite, marcatori.
+  **E → TASK-579 B, 12-07**: nella parte 0 di TASK-579 (ADR-0459, ramo
+  `docs/TASK-579-part-0` 920c3eea) l'utente ha scelto «squadra = Gruppo di
+  tipo Team»; le squadre nei Gruppi si fanno lì, non più in questo task.
   Tocca `group_chat.py` e i Gruppi: dopo #1923 (TASK-540).
 - **F** — l'orologio: gol, punti e colpi dal polso. Dopo la build nativa
   (TASK-527, TASK-545).

@@ -198,18 +198,16 @@ versioni dell'app con un OTA precedente, che chiamano ancora
    `352727ce…`, scaduto il 2026-11-29, mai chiuso, senza tema, 0 iscritti
    (sopra, «C'è un concorso aperto oggi?»).
 2. *Scelta dell'utente, passo del Coordinatore*: chiuderlo o lasciarlo
-   così. **Chiuderlo** (`python -m shaperoute_api.contests close`, dopo
-   aver letto `standings`; `close --dry-run` dice chi vincerebbe senza
-   scrivere nulla): la scheda sparisce dalle app non aggiornate 7
-   giorni dopo la chiusura; senza tema il concorso conta i post pubblicati
-   per tutti nel periodo, non gli iscritti, quindi `standings` dice se c'è
-   un vincitore: se c'è, `close` gli manda la push `contest_won`, gli dà
-   «Winner» (che l'app aggiornata non mostra) e mette il suo post in cima
-   al Feed delle app non aggiornate per 7 giorni. **Lasciarlo aperto**:
-   nessuna push, ma le app senza l'OTA continuano a mostrare la scheda di
-   un concorso finito finché non si aggiornano. Una chiusura senza
-   vincitore e senza push non esiste ancora: sarebbe un comando nuovo, da
-   scrivere e provare.
+   così. Letto sul server il 2026-12-07: `python -m
+   shaperoute_api.contests standings` risponde «nobody took part yet»,
+   quindi **oggi `close` non ha un vincitore**: nessuna push
+   `contest_won`, nessun «Winner», nessun post in cima al Feed; e senza
+   tema non parte nemmeno `contest_results`. **Chiuderlo**: la scheda del
+   concorso finito sparisce dalle app non aggiornate 7 giorni dopo.
+   **Lasciarlo aperto**: nessuna push, ma quelle app continuano a
+   mostrarla finché non si aggiornano. Prima di chiudere, rileggere
+   `standings` (o `close --dry-run`): senza tema il vincitore viene dai
+   post pubblicati per tutti nel periodo, non dagli iscritti.
 3. *Da ora*: non lanciare più `python -m shaperoute_api.contests open`.
    È il solo modo in cui un concorso nasce; senza, il server non manda
    nessuna push dei concorsi.

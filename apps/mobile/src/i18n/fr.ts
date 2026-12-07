@@ -1228,7 +1228,7 @@ export const FR: Table = {
   "about {minutes} min": "environ {minutes} min",
   "about {hours} h {minutes} min": "environ {hours} h {minutes} min",
   "Starting in {number}": "Départ dans {number}",
-  "Get ready": "Préparez-vous",
+  "Get ready": "Prépare-toi",
   "Hold to end the run": "Maintiens pour terminer la course",
   "Hold to stop": "Maintiens pour arrêter",
   "The screen goes dark but stays on, so directions go on. Do not lock the phone: if you press the side button, directions stop. To come back, hold the screen for 2 seconds.":
@@ -2971,10 +2971,10 @@ export const FR: Table = {
   "Open MuW to save it.": "Ouvre MuW pour l'enregistrer.",
   "From your Apple Watch": "De ton Apple Watch",
   Open: "Ouvrir",
-  "Send a route from MuW on your iPhone": "Envoyez un parcours depuis MuW sur l'iPhone",
+  "Send a route from MuW on your iPhone": "Envoie un parcours depuis MuW sur l'iPhone",
   "Off route": "Hors parcours",
   Arrived: "Arrivée",
-  "Reach the route to start": "Rejoignez le parcours pour démarrer",
+  "Reach the route to start": "Rejoins le parcours pour démarrer",
   "To the {letter}": "Vers le {letter}",
   "Next part": "Partie suivante",
   // The drawings of the private messages (TASK-333 part C).

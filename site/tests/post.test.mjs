@@ -322,3 +322,15 @@ test("the server's copy (DEPLOY.md F.14) takes the page and what it loads", () =
     assert.ok(copied.includes(path), `DEPLOY.md F.14 copies ${path}`);
   }
 });
+
+test("the page is its own block, and always has a heading (TASK-588 D1, D2)", () => {
+  const html = read(PAGE, "index.html");
+  // `.post` is a card of the home page: the whole page must not become one.
+  assert.match(html, /<main id="main" class="live postpage">/);
+  assert.match(html, /<a class="skip" href="#main" data-skip>Skip to the content<\/a>/);
+  const script = read(PAGE, "post.js");
+  assert.match(script, /title\.textContent = named \?\? who;/);
+  assert.doesNotMatch(script, /title\.hidden = named/);
+  assert.match(script, /\[data-skip\]"\)\.textContent = LIVE_TEXTS\[lang\]\.skip/);
+  assert.doesNotMatch(read(PAGE, "post.css"), /post__by--title/);
+});

@@ -70,7 +70,7 @@ la privacy ha una riga su chi visita il sito.
 |---|---|---|---|
 | A | Pagina del post: i nomi dei 14 sport mancanti, nelle 5 lingue | `site/p/texts.js`, `site/tests/post.test.mjs` | no: nomi copiati dall'app |
 | B | Pagina principale: tutti gli sport, pagine dell'app, disegno a mano, orologio, mph, «Try it» 21 km | `site/index.html`, `site/content.js`, `site/render.js`, `site/main.js`, `site/styles.css`, `site/tools/make_drawings.py`, `site/data/drawings.js`, `site/tests/guide.test.mjs` | sì, solo inglese (la pagina è solo in inglese) |
-| C | Supporto ed eliminazione dell'account, 5 lingue | `site/tools/support_text.mjs`, `site/support/**/index.html`, `site/tools/account_deletion_text.mjs`, `site/account-deletion/**/index.html`, `site/tests/support.test.mjs`, `site/tests/account-deletion.test.mjs` | sì, inglese + 4 traduzioni |
+| C | Supporto ed eliminazione dell'account, 5 lingue | `site/tools/support_text.mjs`, `site/support/**/index.html`, `site/tools/account_deletion_text.mjs`, `site/account-deletion/**/index.html`, `site/tools/make_support.mjs`, `site/tools/make_account_deletion.mjs` (aggiunti il 2026-12-08: il link e la riga della data passano dai generatori), `site/tests/support.test.mjs`, `site/tests/account-deletion.test.mjs` | sì, inglese + 4 traduzioni |
 | D | Privacy: chi visita il sito | `apps/mobile/src/about/content/{en,it,de,fr,es}.ts`, `site/privacy/**/index.html` | sì, testo legale, 5 lingue |
 | — | Documento | `docs/SITO.md` (nella PR dei documenti) | — |
 
@@ -272,3 +272,14 @@ dall'utente quando capita.
   dell'agente, da confermare dall'utente** (regola della notte del
   Coordinatore, 2026-12-08). Nessun passo dei 30 giorni sul server.
 - Turni: C, B, D dopo «588 C in main» (lo scrive il Coordinatore).
+- 2026-12-08 — «588 C in main» (a2d8b721): **parte C** in PR #2207
+  (`8a315b8b`). Testi inglesi come approvati. **Previsione dell'agente, da
+  confermare dall'utente**: tutte le traduzioni it/de/fr/es di C, cioè in
+  `support_text.mjs` le due risposte «Do I need an account?» e «How do I
+  delete my account?» (con «Senza l'app:» e simili prima del link), e in
+  `account_deletion_text.mjs` per ogni lingua `updated`, `intro`, i passi 1
+  e 2, le 10 righe di «What is deleted» (5 nuove o cambiate) e le 2 righe
+  nuove di «What stays». Il link del supporto usa come testo il titolo
+  della pagina («Delete your MuW account», non «Delete your account»), la
+  data è quella della PR (8 dicembre 2026). Le parole dei tasti sono quelle
+  dell'app in ogni lingua.

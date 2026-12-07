@@ -295,3 +295,7 @@ Non file di questo task; quello che servirebbe al sito:
 - 2026-12-07: **A** = PR #2189 (`chore/TASK-588-a-merch-out`, 525b1efe),
   93/93 test del sito in locale; `INDEX.md` senza «il merch» su questo
   branch.
+- 2026-12-08, domanda 1: l'utente «Sì, tutti» → approvati i testi di B e C
+  così come scritti in «Domande», 1 (`og:image:alt`, «{n} drawings» /
+  «1 drawing», skip link nelle 5 lingue, «Contents» nelle 5 lingue,
+  `meta description` = prima frase già scritta).

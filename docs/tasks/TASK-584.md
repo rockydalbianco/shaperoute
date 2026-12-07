@@ -179,7 +179,7 @@ legato al suo sì.
 
 Aggiunto alla lista dei file (Coordinatore, 2026-12-08):
 `apps/mobile/src/stretch/categories.test.ts`, solo il conteggio
-(in attesa dell'ok).
+(ok del Coordinatore).
 
 ## File toccati
 
@@ -197,7 +197,9 @@ Lista delle parti, **da approvare dal Coordinatore** prima del codice:
   `sanskrit.test.ts`; `apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`,
   `es.ts`; `apps/mobile/src/yoga/exercisesYoga.test.ts` e
   `YogaPractice.test.tsx`, solo i conteggi (aggiunti dal Coordinatore il
-  2026-12-07).
+  2026-12-07); `apps/mobile/src/stretch/categories.test.ts`, solo il
+  conteggio che lascia fuori anche `YOGA_MORE_EXERCISES` (aggiunto il
+  2026-12-08).
 - **B**: `apps/mobile/src/yoga/courses.ts`, `courses.test.ts`,
   `courseText.ts`, `courseText.test.ts`; i18n.
 

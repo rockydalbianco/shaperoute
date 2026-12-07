@@ -1,7 +1,7 @@
 # TASK-577 — Motore, CI e server: riproducibilità
 
-**Stato**: In corso — A, B, F in `main`; C in PR; D, G, E pronte in
-locale, una alla volta (ADR-0451)
+**Stato**: Done (2026-12-07) — tutte e sette le parti in `main`
+(ADR-0451); restano passi fuori dal codice (sotto, «Esito»)
 **Fase**: scansione del 2026-12-05 pomeriggio, gruppo 7 (G7) ·
 **Branch**: una per parte (sotto)
 
@@ -354,7 +354,34 @@ giro e ha un test di guardia che fallisce, nominandoli, se lo sono tutti.
   - **E**: Ollama per digest (`sha256:7e8c7ba3…`, l'immagine presente sul
     server dal 2026-11-27, senza etichetta di versione), Caddy a 2.6 come
     quello vivo (2.6.2).
+- 2026-12-05 → 2026-12-07: le altre parti in `main`, una alla volta.
+  - **C** #2126 in `main` (`839ad891`).
+  - **D** #2156 in `main` (`5be96bfa`), con `.dockerignore`.
+  - **G** #2168 in `main` (`dce89f7c`).
+  - **E** #2175 in `main` (`dab1ea56`).
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-07: lo specchio riprova col `MIRROR_TOKEN` quando MUW
+rifiuta, la prova «stessi percorsi» gira in CI contro `main`, CI e server
+sulle stesse versioni (Python 3.12, `constraints.txt`, immagine
+`python:3.12.16-slim`), azioni su Node 24, Ollama e Caddy fissati, backup
+controllato ogni domenica. PR #2112 (A), #2115 (B), #2126 (C), #2156 (D),
+#2168 (G), #2175 (E), #2118 (F).
+
+**Resta** (niente codice):
+
+1. **Step sul server** (Coordinatore, col sì dell'utente): nel passo 46 D
+   (immagine ricostruita da `constraints.txt`, `pip freeze` confrontato con
+   `out/TASK-577/versioni-server.txt`, Python 3.12.16) e F
+   (`docker compose up -d backup`); E nel passo dopo (controlli di
+   `data-owner`). Note per lo step nella cartella delle note delle
+   sessioni (`TASK-577-F-note-per-lo-step.md`,
+   `TASK-577-E-note-per-lo-step.md`).
+2. **Utente**: il segreto `MIRROR_TOKEN` in LPPL1316/MUW (scope `repo` e
+   `workflow`, account che scrive nei due repository) e una spinta
+   fast-forward, una volta, del `main` di MUW
+   (`git push https://github.com/LPPL1316/MUW origin/main:refs/heads/main`,
+   senza `--force`). Fino ad allora il Mirror di MUW resta rosso.
+3. **Utente**: istantanee dello Storage Box dalla console di Hetzner, una
+   al giorno tenute 7 giorni.

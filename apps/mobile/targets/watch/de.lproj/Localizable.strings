@@ -34,6 +34,12 @@
 "Top speed" = "Höchsttempo";
 "Waves" = "Wellen";
 "Longest wave" = "Längste Welle";
+"Heart rate" = "Herzfrequenz";
+"Zone 1 Recovery" = "Zone 1 Erholung";
+"Zone 2 Endurance" = "Zone 2 Grundlage";
+"Zone 3 Tempo" = "Zone 3 Tempo";
+"Zone 4 Threshold" = "Zone 4 Schwelle";
+"Zone 5 Max" = "Zone 5 Maximum";
 "Run" = "Lauf";
 "Bike" = "Rad";
 "Paddle" = "Paddeln";
@@ -63,3 +69,10 @@
 "Gym" = "Fitnessstudio";
 "Stretching" = "Dehnen";
 "Yoga" = "Yoga";
+"Head out" = "Loslaufen";
+"Turn left" = "Links abbiegen";
+"Turn right" = "Rechts abbiegen";
+"Turn sharp left" = "Scharf links abbiegen";
+"Turn sharp right" = "Scharf rechts abbiegen";
+"Continue straight" = "Geradeaus weiter";
+"Make a U-turn" = "Wenden";

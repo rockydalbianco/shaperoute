@@ -11,6 +11,14 @@ Solo WatchCore + XCTest: entra a CI verde.
 72b2da38), `swift test` verde in locale (95 test, 7 nuovi); in bozza fino
 al turno di compilazione, poi `main`; le prove al polso dopo la build. B
 dopo A. TASK-587 (ADR-0458) tocca `WorkoutManager.swift` dopo A in `main`.
+**B divisa in due** (2026-12-08, col Coordinatore): **B1** (outbox, A4 + F4)
+non dipende da A → PR in bozza #2196 (`fix/TASK-586-b1-watch-outbox`
+fdb62cdd, da `main`), `swift test` verde (97 test, 9 nuovi); stesso turno
+di compilazione. **B2** (età dei comandi + ripiego «end» JS, A7) tocca
+`WorkoutManager.swift` e usa il record di A: aspetta «#2194 in main».
+Comando del turno di compilazione (non lanciato): nella cartella delle note
+di sessione, `TASK-586-compile-watch.sh <sha>`. C ferma (regola della
+notte: nessuna riga nuova nei permessi decisa senza l'utente).
 **Fase**: scan 2026-12-05 sera, gruppo W1b · **Branch**: parte 0
 `docs/TASK-586-part-0`; codice A `fix/TASK-586-a-watch-record`, B
 `fix/TASK-586-b-watch-outbox`, C `fix/TASK-586-c-watch-distance`, D
@@ -147,13 +155,17 @@ Righe dello scan (lette su dab1ea56) ancora giuste; nessun cambio sotto
    file dell'outbox (nome, data) e dei nomi in
    `outstandingFileTransfers`, dice quali rimandare e quali buttare (più
    vecchi di 14 giorni o oltre 50 file, i più vecchi prima).
-7. **PhoneLink**: il file va in `Application Support/outbox/` (non più
-   Caches), scritto **anche** senza sessione attivata; invio a sessione
-   attivata, e da `activationDidComplete`; `session(_:didFinish:error:)`:
-   cancella se ok, rimanda (una volta per apertura, poi alla prossima
-   attivazione) se errore; all'avvio rimanda ciò che `TrackOutbox` dice.
-   I vecchi `workout-*.json` in Caches: rimandati una volta all'avvio e poi
-   cancellati (gli utenti della 1.2.x ne hanno).
+7. **PhoneLink** (B1, scritta così): il file va in
+   `Application Support/outbox/pending/` (non più Caches), scritto **anche**
+   senza sessione attivata; a sessione attivata (subito e a ogni
+   `activationDidComplete`) passa in `outbox/sent/` e a `transferFile`;
+   `session(_:didFinish:error:)`: cancella se ok, se errore torna in
+   `pending/` e riparte alla prossima apertura o al prossimo allenamento.
+   **Un file in `sent/` non si rimanda mai**, e i vecchi `workout-*.json`
+   in Caches si cancellano senza rimandarli: un trasferimento arrivato ma
+   senza risposta riporterebbe sul telefono un allenamento già salvato (il
+   dedup di ADR-0455 guarda solo quelli in attesa). Cambia il piano della
+   parte 0, che li rimandava.
    Insieme, F4 della lettura (lasciato da TASK-587): togliere il valore di
    default inutile `= [:]` da `didReceiveUserInfo` (`PhoneLink.swift:93`).
 8. **WatchCore, `WatchMessage` o file nuovo `CommandAge.swift`**: un
@@ -267,12 +279,13 @@ apps/mobile/targets/watch/App/WorkoutManager.swift
 apps/mobile/targets/watch/App/TrackRecorder.swift
 apps/mobile/targets/watch/Core/Sources/WatchCore/WorkoutRecord.swift        (nuovo)
 apps/mobile/targets/watch/Core/Tests/WatchCoreTests/WorkoutRecordTests.swift (nuovo)
-# Parte B
+# Parte B1 (#2196)
 apps/mobile/targets/watch/App/PhoneLink.swift
-apps/mobile/targets/watch/App/WorkoutManager.swift
 apps/mobile/targets/watch/Core/Sources/WatchCore/TrackOutbox.swift          (nuovo)
-apps/mobile/targets/watch/Core/Sources/WatchCore/CommandAge.swift           (nuovo)
 apps/mobile/targets/watch/Core/Tests/WatchCoreTests/TrackOutboxTests.swift   (nuovo)
+# Parte B2 (dopo #2194 in main)
+apps/mobile/targets/watch/App/WorkoutManager.swift
+apps/mobile/targets/watch/Core/Sources/WatchCore/CommandAge.swift           (nuovo)
 apps/mobile/targets/watch/Core/Tests/WatchCoreTests/CommandAgeTests.swift    (nuovo)
 apps/mobile/src/watch/useWatch.ts
 apps/mobile/src/watch/useWatch.test.tsx

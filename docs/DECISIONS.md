@@ -11395,9 +11395,13 @@ tutto.
    parte senza l'allenamento di Salute.
 3. **Uscita delle tracce** in `Application Support/outbox/`, scritta anche
    senza sessione attivata, mandata ad attivazione avvenuta, cancellata a
-   trasferimento riuscito, rimandata se fallito o se all'avvio non è fra i
-   trasferimenti in corso; si butta oltre 14 giorni o 50 file, i più
-   vecchi prima. Nome e metadati del file non cambiano (ADR-0455 li usa).
+   trasferimento riuscito, rimessa in attesa se fallito (riparte alla
+   prossima apertura o al prossimo allenamento). Un file già consegnato a
+   WatchConnectivity non si rimanda mai, e i vecchi file in Caches si
+   cancellano senza rimandarli: un trasferimento arrivato ma senza risposta
+   riporterebbe un allenamento già salvato. Si butta oltre 14 giorni o 50
+   file in attesa, i più vecchi prima. Nome e metadati del file non
+   cambiano (ADR-0455 li usa).
 4. **Età dei comandi**: un comando del telefono con `at` prima di
    `startedAtMs − 5000` ms (il `CLOCK_SLACK_MS` del telefono) è ignorato.
    Solo dopo, e solo su iOS, il telefono rimanda in coda un «end» che non

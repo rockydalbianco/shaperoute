@@ -283,3 +283,12 @@ Non file di questo task; quello che servirebbe al sito:
 
 - 2026-12-07: parte 0 scritta su `docs/TASK-588-part-0` (senza PR),
   mandata al Coordinatore (fork 5). Nessun codice prima del suo via.
+- 2026-12-07, risposte del Coordinatore (fork 5): **A via** (lista
+  approvata, `DEPLOY.md` solo sul branch documenti). Ordine su `site/`:
+  588 A → 588 B → 588 C → 589 (testi) → 588 D, una PR alla volta, ognuna da
+  `main` dopo il merge della precedente. #2184 è già in `main` (0b77e94a):
+  C non la aspetta più. Domanda 1 (testi ✎) la faccio io all'utente, una
+  sola, prima di «pronta» di B. Domanda 2: sì, script stdlib in
+  `out/TASK-588/` e Chrome headless solo a Mac scarico (carico < 15).
+  Domanda 4: niente ADR. F4 e D4 li porta il Coordinatore all'utente.
+  Server (header, encode, copia F.14 una volta dopo C): passi suoi.

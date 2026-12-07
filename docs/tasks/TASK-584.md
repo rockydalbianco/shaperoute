@@ -142,6 +142,14 @@ Coordinatore prima della «pronta».
   descrizioni, titoli delle tappe), i18n. Dopo A3, perché i corsi usano
   gli esercizi nuovi.
 
+## Parte A1 — testi approvati (2026-12-07)
+
+I nomi e il «come si fa» dei 19 esercizi in piedi e in ginocchio, in
+inglese e nelle quattro lingue, approvati dall'utente il 2026-12-07
+(«Sì, approvo»): `out/yoga-corsi/v2/TESTI-A1.md` nel checkout principale.
+Nomi tradotti non letterali dove la lingua ha già il suo: «Thunderbolt» è
+Fersensitz (de) e Diamant/Diamante (fr/es), «Rabbit» è Lièvre (fr).
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-584.md`, `docs/STATUS.md`, `docs/DECISIONS.md`

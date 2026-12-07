@@ -186,7 +186,9 @@ test("a day Health has the active energy of counts that alone", async () => {
     ).toBeOnTheScreen(),
   );
   // The run is listed, not added again.
-  expect(screen.getByLabelText(`Run · 4.01 km, 07:10, ${RUN} kcal`)).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(`Run · 4.01 km, 7:10 AM, ${RUN} kcal`),
+  ).toBeOnTheScreen();
   expect(
     screen.getByText(
       "Your activities are already inside Apple Health's active energy: they are not added again.",
@@ -232,7 +234,7 @@ test("a day Health has nothing for counts the activities, other apps' too", asyn
   await showSheet();
   await waitFor(() =>
     expect(
-      screen.getByLabelText("Bike · 21.40 km, 17:30, from Apple Health, 530 kcal"),
+      screen.getByLabelText("Bike · 21.40 km, 5:30 PM, from Apple Health, 530 kcal"),
     ).toBeOnTheScreen(),
   );
   expect(
@@ -273,7 +275,7 @@ test("the calories of a workout of another app can be written by hand too", asyn
   await withYes();
   await showSheet();
   await fireEvent.press(await screen.findByTestId("energy-other-ride"));
-  expect(screen.getByText("Bike · 21.40 km · 17:30")).toBeOnTheScreen();
+  expect(screen.getByText("Bike · 21.40 km · 5:30 PM")).toBeOnTheScreen();
   expect(screen.getByTestId("energy-edit-estimate")).toHaveTextContent(
     "MuW's estimate: 530 kcal",
   );
@@ -281,7 +283,7 @@ test("the calories of a workout of another app can be written by hand too", asyn
   await fireEvent.press(screen.getByTestId("energy-edit-save"));
   expect(
     screen.getByLabelText(
-      "Bike · 21.40 km, 17:30, from Apple Health, 600 kcal, edited",
+      "Bike · 21.40 km, 5:30 PM, from Apple Health, 600 kcal, edited",
     ),
   ).toBeOnTheScreen();
   expect(screen.getByTestId("energy-used")).toHaveTextContent(

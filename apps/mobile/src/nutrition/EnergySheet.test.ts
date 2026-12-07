@@ -53,9 +53,9 @@ describe("activityName", () => {
 });
 
 describe("startTime", () => {
-  it("is the start on the phone's clock", () => {
+  it("is the start on the phone's clock, as the app's language writes it", () => {
     const started = new Date(2026, 10, 23, 7, 5).toISOString();
-    expect(startTime({ ...STAR, started_at: started })).toBe("07:05");
+    expect(startTime({ ...STAR, started_at: started })).toBe("7:05 AM");
   });
 
   it("is empty for a start that is no date", () => {

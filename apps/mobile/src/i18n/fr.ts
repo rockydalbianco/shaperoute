@@ -514,6 +514,21 @@ export const FR: Table = {
   "Keep my account": "Garder mon compte",
   "Delete account": "Supprimer le compte",
 
+  // src/settings/DataCopySetting.tsx (TASK-574 part C)
+  "Download my data": "Télécharger mes données",
+  "A copy of everything you have on MuW: activities, photos, messages. We prepare it and let you know when it's ready.":
+    "Une copie de tout ce que tu as sur MuW : activités, photos, messages. Nous la préparons et te prévenons quand elle est prête.",
+  "Prepare the copy": "Préparer la copie",
+  "We're preparing your copy. We'll send you a notification when it's ready.":
+    "Nous préparons ta copie. Nous t'enverrons une notification quand elle sera prête.",
+  "Your copy is ready · {size} · available until {date}":
+    "Ta copie est prête · {size} · disponible jusqu'au {date}",
+  Download: "Télécharger",
+  "You can ask for one copy a day. Try again tomorrow.":
+    "Tu peux demander une copie par jour. Réessaie demain.",
+  "We couldn't download the copy. Try again.":
+    "Nous n'avons pas pu télécharger la copie. Réessaie.",
+
   // src/profile/UserProfilePage.tsx
   "Log in to see the profiles of the others.":
     "Connecte-toi pour voir les profils des autres.",
@@ -3819,9 +3834,9 @@ export const FR: Table = {
   "Go to your workouts": "Voir tes séances",
   "Tips are general, not medical advice. If something hurts, stop and ask a professional.":
     "Ces conseils sont généraux, pas un avis médical. Si tu as mal, arrête-toi et demande à un professionnel.",
-  "{exercise}: {kg} kg": "{exercise} : {kg} kg",
-  "You did all your reps at {old} kg twice in a row. Add weight and start again from {min} reps.":
-    "Tu as fait toutes tes répétitions à {old} kg deux fois de suite. Ajoute du poids et repars de {min} répétitions.",
+  "{exercise}: {load}": "{exercise} : {load}",
+  "You did all your reps at {old} twice in a row. Add weight and start again from {min} reps.":
+    "Tu as fait toutes tes répétitions à {old} deux fois de suite. Ajoute du poids et repars de {min} répétitions.",
   "{exercise}: one more rep": "{exercise} : une répétition de plus",
   "You did all your reps twice in a row. Add one rep to each set.":
     "Tu as fait toutes tes répétitions deux fois de suite. Ajoute une répétition à chaque série.",
@@ -3842,7 +3857,7 @@ export const FR: Table = {
   "{muscle} is still recovering": "{muscle} récupère encore",
   "You trained it hard {hours} hours ago. Today pick another muscle, or keep it light.":
     "Tu l'as travaillé dur il y a {hours} heures. Aujourd'hui choisis un autre muscle, ou reste léger.",
-  "Keep {km} km this week": "Garde {km} km cette semaine",
+  "Keep {distance} this week": "Garde {distance} cette semaine",
   "Last week you ran {pct}% more than your usual. Hold the distance before adding more.":
     "La semaine dernière tu as couru {pct} % de plus que d'habitude. Garde cette distance avant d'augmenter.",
   "Next run: slow and long": "Prochaine sortie : lente et longue",
@@ -3883,7 +3898,7 @@ export const FR: Table = {
   OK: "OK",
   "Nothing to change for now: keep going.":
     "Rien à changer pour l'instant : continue comme ça.",
-  "Next time: {exercise} {kg} kg": "La prochaine fois : {exercise} {kg} kg",
+  "Next time: {exercise} {load}": "La prochaine fois : {exercise} {load}",
   // src/air/ (TASK-479 part E2: airspaces in flight; notices 5 and 7 approved by the user on 2026-11-21, the other texts on 2026-11-23)
   "Nearest airspace": "Espace aérien le plus proche",
   inside: "dedans",
@@ -4865,6 +4880,11 @@ export const FR: Table = {
   "Tap two opposite corners of the pitch": "Touche deux coins opposés du terrain",
   // TASK-552 part B5e: the «Match» page of an activity (English in Annex A); approved by the user on 2026-12-05
   Match: "Match",
+  // TASK-552 part B6b: a match indoors (English in Annex A)
+  Indoors: "En salle",
+  "Indoors the GPS cannot reach you: distance is estimated from your steps and there is no pitch map.":
+    "En salle le GPS ne te capte pas : la distance est estimée à partir de tes pas et il n'y a pas de carte du terrain.",
+  "{distance} (estimate)": "{distance} (estimée)",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

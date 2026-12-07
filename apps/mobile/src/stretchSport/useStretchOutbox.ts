@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
+import { sendWaitingRound } from "../api/sendWaitingRound";
 import { saveStretchSession } from "../api/stretchSessions";
 import { gymKey } from "../gym/gymKey";
 import { useFollowsDoor } from "../social/followsDoor";
@@ -55,30 +56,18 @@ export function useStretchOutbox(
       let sent = false;
       const options = { fetchFn: latest.current.fetchFn };
       try {
-        for (const waiting of stretchToSend(who)) {
-          const outcome = await saveStretchSession(
-            url,
-            key,
-            waiting.key,
-            waiting.request,
-            options,
-          );
-          if (outcome.kind === "ok") {
-            stopStretchWaiting(who, waiting.key);
-            sent = true;
-          } else if (
-            outcome.kind === "api_error" &&
-            (outcome.code === "invalid_request" || outcome.code === "http_error")
-          ) {
-            refuseStretchWaiting(who, waiting.key, {
-              code: outcome.code,
-              message: outcome.message,
-            });
-          } else {
-            // No network, or the API is away: they wait for the next time.
-            break;
-          }
-        }
+        await sendWaitingRound(
+          stretchToSend(who),
+          (waiting) =>
+            saveStretchSession(url, key, waiting.key, waiting.request, options),
+          {
+            sent: (waiting) => {
+              stopStretchWaiting(who, waiting.key);
+              sent = true;
+            },
+            refused: (waiting, why) => refuseStretchWaiting(who, waiting.key, why),
+          },
+        );
       } finally {
         if (sent) {
           latest.current.refresh();

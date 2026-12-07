@@ -329,3 +329,11 @@ Non file di questo task; quello che servirebbe al sito:
 - Test in locale solo `node --test` dei file toccati; niente npm.
 - Poi la chiusura: riga in `docs/archive/COMPLETATI.md`, task a `Done`,
   voce di `STATUS.md` (sul branch docs, al Coordinatore).
+- 2026-12-08: C **in `main`** (#2200, a2d8b721). A, B, C tutte in `main`;
+  il sito online è ancora la copia 934b4764 (la copia F.14 è un passo del
+  Coordinatore col sì dell'utente). `site/` passa a TASK-589 (C, B, D).
+  **Dove sono**: resta solo D, che parte al messaggio del Coordinatore
+  «589 done on site/»; file già approvati: `site/tests/guards.test.mjs`
+  (nuovo) e `.github/workflows/site.yml` (solo `paths`). Si riparte da
+  «Per chi fa D (passaggio)» qui sopra. Script delle immagini (fuori da
+  git): `out/TASK-588/` della copia principale.

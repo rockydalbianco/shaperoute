@@ -125,13 +125,45 @@ sono cambiati da allora.
 
 ### Parte C — via l'interruttore `MUW_WATCH` (pulizia)
 
-- `app.config.ts`: via `withWatchTarget` e il suo commento.
-- Cancellati `plugins/watchConfig.js` e `plugins/watchConfig.test.ts`;
-  via la riga da `fingerprint.config.js` (`WATCH_BUILD_PATHS`).
-- Commenti corretti: i due `expo-target.config.js`, `withWatchCore.js`,
-  `useWatch.ts` (anche «every 5 s» dopo la parte A), `watchLink.ts`.
-- Impronta: da misurare al taglio con una copia pulita (metodo
-  `ios-fingerprint-clean-copy`); va fatta **solo** al taglio nativo.
+**Si apre solo al taglio nativo, sulla parola del Coordinatore, dal `main`
+di quel momento** (una bozza «DO NOT MERGE» aperta prima invecchia). Piano
+esatto, riletto su `main` 184178a1 (2026-12-08); al taglio rifare il grep
+`git grep -n "MUW_WATCH\|watchConfig" -- ':!docs'` e confrontare:
+
+1. `apps/mobile/app.config.ts`: via il paragrafo del commento di testa su
+   `MUW_WATCH=1` (righe 27-31), via `withWatch` (righe 38-39: si usa
+   `withFirebase` dove c'era `withWatch`, righe 41-42) e la funzione
+   `withWatchTarget` col suo commento (righe 45-51). La config che esce
+   senza la variabile non cambia.
+2. Cancellati `apps/mobile/plugins/watchConfig.js` e
+   `apps/mobile/plugins/watchConfig.test.ts`.
+3. `apps/mobile/fingerprint.config.js`: via `"plugins/watchConfig.js"` da
+   `WATCH_BUILD_PATHS` (riga 68). `__tests__/iosOnlyFingerprint.test.ts`
+   (righe 122-132) chiede solo `targets/watch/**`, `targets/live-activity/**`
+   e `plugins/withWatchCore.js`: resta verde senza toccarlo.
+4. Commenti superati, nessun codice:
+   - `apps/mobile/plugins/withWatchCore.js:8-11`: cita
+     `src/watch/watchConfig.ts`, che non esiste, e `MUW_WATCH=1`; diventa
+     «Listed in app.json's plugins (since the 1.1, part A-flip)».
+   - `apps/mobile/targets/watch/expo-target.config.js:1-6`: via «with
+     MUW_WATCH=1 in app.config.ts for the local tests».
+   - `apps/mobile/targets/live-activity/expo-target.config.js:1-4`: «the
+     watch's target joins at its own build» → app.json fa `match`
+     `{live-activity,watch}` dalla 1.1.
+   - `apps/mobile/src/watch/useWatch.ts:32-34`: il mirroring non c'è più
+     (ADR-0458); il battito arriva coi messaggi ogni 5 s **solo mentre il
+     telefono segue**. `:198-200`: via «every build until the watch's, the
+     1.1».
+   - `apps/mobile/src/watch/watchLink.ts:21-24`: via «which is every build
+     until the watch's own, the 1.1 (A-flip)»; restano Expo Go e i test.
+5. Controlli: `jest` di `__tests__/iosOnlyFingerprint.test.ts`,
+   `src/watch/useWatch.test.tsx`, `src/watch/watchLink.test.ts`; `tsc`;
+   Prettier ed ESLint sui file toccati. L'impronta iOS si misura su una
+   copia pulita (`npm ci`, `APP_VARIANT=production`) dal Coordinatore: il
+   commento di `app.config.ts` dice che conta ogni file che la config
+   carica, e `fingerprint.config.js` cambia.
+6. Una PR sola, branch `chore/TASK-587-c-watch-switch-cleanup`, nessun
+   file Swift.
 
 ### Parte D — il testo di Salute dell'orologio (✎ testo dell'utente)
 

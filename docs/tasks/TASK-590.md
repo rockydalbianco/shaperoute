@@ -1,0 +1,200 @@
+# TASK-590 — Traduzioni: correzioni, «tu» in francese, decimali della lingua
+
+**Stato**: In corso (parte 0 scritta, nessun codice prima del via del Coordinatore)
+**Fase**: 5 · **Branch**: `docs/TASK-590-part-0` (parte 0); parti A–C ognuna col suo branch `fix/TASK-590-…`
+
+## Obiettivo
+
+Le traduzioni dell'app non hanno più gli errori trovati dalla lettura
+serale del 2026-12-05 (gruppo T1): plurali, «RUN» scritto a mano, etichette
+VoiceOver dei calendari composte a mano, il francese che mescola «vous» e
+«tu», i numeri col punto in it/de/es/fr. Cinque controlli nuovi nei test
+impediscono che tornino.
+
+## Origine e scelte dell'utente
+
+- Lettura: `out/scan-2026-12-05-sera/lettura/traduzioni.md` (non in git),
+  proposte in `out/scan-2026-12-05-sera/PROPOSTE.md`, gruppo T1. L'utente:
+  «Sì, tutti e 7» (2026-12-07); numero dal Coordinatore (fork 5).
+- **Scelta 2, 2026-12-07** — «Sì, «tu» ovunque»: il francese dà del «tu» in
+  tutti i testi, anche voce guida, orologio e Wear già approvati.
+- **Scelta 3, 2026-12-07** — «Sì, della lingua»: separatore decimale della
+  lingua ovunque (virgola in it/de/es/fr, punto in en). Regola in un ADR
+  (numero chiesto al Coordinatore: **ADR-XXXX**, da scrivere qui quando
+  arriva).
+
+## Ricontrollo su `origin/main` 534e4bd3 (2026-12-07)
+
+La lettura aveva letto dab1ea56. Tutti i punti ci sono ancora, con queste
+differenze:
+
+- `src/explore/ExploreHero.tsx:172-179` dice già «1 city»: **niente da fare**.
+- `src/gym/GymDrawGuide.tsx` «RUN» è alla riga 293 (non 292).
+- In più: `src/gym/GymPlanWizard.tsx:619` («{goal} · 1 day» / «… {n} days»)
+  sbaglia lo 0 in francese come gli altri ternari.
+- `src/gym/GymCalendar.tsx:62` è `monthSummary` («Workout · {time}» per 1).
+- Il francese col «vous» è più largo delle 89 voci della lettura: ci sono
+  anche ~150 righe di `fr.ts` con un imperativo in «-ez» senza «vous»
+  («Revenez sur la ligne jaune», «Maintenez pour arrêter»). La voce guida
+  `src/voice/fr.ts` ne ha ~20 (righe 27–110).
+- Decimali: tutti i 30 `toFixed` elencati dalla lettura sono ancora lì
+  (righe uguali); in tutto `src/` ha 54 `toFixed` in 42 file fuori dai test.
+
+## Parti (poche PR, piccole: la CI è lenta)
+
+### A — Correzioni senza testi nuovi + 3 controlli (S)
+
+1. `fr.ts:3549` e `fr.ts:4164`: «Retrouvez-vous dans un lieu public, jamais
+   chez toi.» → «… jamais chez l'un de vous.» (plurale ai partecipanti,
+   non è il «vous» di cortesia; resta tra le eccezioni del controllo in B).
+2. Plurali con `tPlural`:
+   - `stretch/ExercisePage.tsx:162` «{seconds} seconds left» →
+     `tPlural(left, "{count} second left", "{count} seconds left")`;
+   - `coach/tipText.ts:110-113` (P4): «Add {n} sets…» e «{muscle} got {sets}
+     sets…» → `tPlural`;
+   - i ternari `=== 1` che sbagliano lo 0 in francese:
+     `trainingmode/TrainingWorkoutsPage.tsx:58`, `gym/GymPlanWizard.tsx:619`
+     e `:1627`, `gym/GymDrawGuide.tsx:85` e `:109`, `gym/GymCalendar.tsx:62`,
+     `social/SkiNamesList.tsx:61`, `social/outfit/outfitWords.ts:257`
+     (quest'ultimo ha tabelle sue per lingua: lì la regola di `tPlural`
+     si applica a mano).
+3. «RUN» (`gym/RunnerStep.tsx:297`, `gym/GymDrawGuide.tsx:293`, segno
+   visivo, `importantForAccessibility="no"`) → `t("RUN@@mark")`:
+   CORSA / LAUF / CARRERA / COURSE.
+4. VoiceOver dei calendari: `groupRuns/DayCalendar.tsx:107`,
+   `activities/ActivityCalendar.tsx:345`, `gym/GymCalendar.tsx:257` e `:259`
+   compongono `${day} ${monthLabel(month)}` → un modello `t()` con giorno,
+   mese e anno (in tedesco «{day}. {month} {year}»).
+5. `favorites/FavoritesList.tsx:23` importa `MONTHS` da
+   `activities/activityText.ts` invece di averne una copia.
+6. Controlli nuovi (test, nessuna dipendenza nuova):
+   - **permessi**: ogni `*UsageDescription` / `*Permission` di `app.json` ha
+     la sua voce in ogni `locales/*.json`. Oggi mancano 3 chiavi (fotocamera,
+     foto, contatti): restano in una lista «da fare» nel test, che svuota
+     TASK-591;
+   - **plurali dentro `t()`**: `t("{n|count|…} parola-s…")` fuori da
+     `tPlural` fallisce, con la lista delle eccezioni a valore fisso (≥ 2);
+   - **`t(variabile)`**: le chiamate non letterali passano solo da valori
+     marcati con `tLater` o da tabelle per lingua note (lista nel test).
+
+Chiavi nuove × 4 lingue: «{count} second left/seconds left», i due P4 al
+plurale, «RUN@@mark», il modello della data del calendario, «{goal} · {n}
+day(s)» con `{count}`. Sono traduzioni di testi che esistono già.
+
+### B — Il francese dà del «tu» ovunque (M)
+
+1. `src/i18n/fr.ts`: tutte le voci col «vous» di cortesia, gli imperativi in
+   «-ez» e «votre/vos» → «tu» («Préparez-vous» → «Prépare-toi», «Votre
+   course» → «Ta course», «Maintenez» → «Maintiens»). Restano i «vous»
+   plurali veri («vous deux», «rendez-vous», A1).
+2. `src/voice/fr.ts`: le ~20 frasi della voce guida.
+3. Orologio: `src/watch/watchTexts.ts:103` (WATCH_LOCATION fr) e le voci di
+   `fr.ts` che l'orologio usa; poi `scripts/watch-texts.sh` rigenera
+   `targets/watch/fr.lproj/Localizable.strings` e `InfoPlist.strings`.
+4. Wear: `targets/wear/texts/fr.strings:5-8`, i 4 testi.
+5. **Controllo registro**: un test che segnala `vous|votre|vos` e gli
+   imperativi in «-ez» in `fr.ts`, `voice/fr.ts`, `watchTexts.ts`,
+   `wear/texts/fr.strings`, `about/content/fr.ts`, con le eccezioni plurali
+   scritte nel test.
+
+Orologio e Wear cambiano davvero solo con la prossima build nativa; i testi
+dell'app e della voce con l'OTA.
+
+### C — Decimali nella lingua (M) · ADR-XXXX
+
+1. ADR: «i numeri con decimali si scrivono col separatore della lingua
+   dell'app (virgola in it/de/es/fr, punto in en), anche in corsa e sul
+   cruscotto; mai `toFixed` per un testo visibile». Toglie la regola scritta
+   solo nei commenti («two decimals and a point in every language»).
+2. I punti di visualizzazione passano a `decimal()` / `decimalIn()`
+   (`i18n/translate.ts`):
+   corsa `units/format.ts:60`, `units/runFormat.ts:23` e `:70`,
+   `navigation/freeRun.ts:55` e `:61`, `screens/RunDashboard.tsx:765` e
+   `:783`; bici `navigation/ride.ts:60` e `:68`, `feed/postSections.ts:101`
+   e `:275`, `activities/activityText.ts:160`; acqua
+   `water/waterUnits.ts:30` e `:47`, `water/waterOutings.ts:81`,
+   `water/waterNumbers.ts:61`; volo `air/flightUnits.ts:101`, `:130`,
+   `:134`, `:158`, `air/FlightLive.tsx:47`, `air/FlightAnalysisPage.tsx:92`
+   e `:103`, `air/postFlightNumbers.ts:150`; neve
+   `screens/SnowFinishCard.tsx:49`, `skimode/SkiSeason.tsx:37`,
+   `skimode/SkiEveningsBoard.tsx:19` e `:27`; piscina `pool/PoolDraw.tsx:37`.
+   Dove un valore torna a un calcolo (non a schermo) resta `toFixed`.
+3. **Controllo `toFixed`**: come `appLocaleOnly.test.ts`, segnala `toFixed(`
+   nei file d'interfaccia fuori da una lista ammessa (calcoli, chiavi, file
+   GPX).
+4. Orologio `targets/watch/Core/Sources/WatchCore/WatchFormat.swift:94-108`
+   (`String(format: "%.1f")`): **non in C**, va con la parte nativa
+   (domanda 3).
+
+## Test
+
+Solo i test toccati + `tsc` in locale (Mac sotto carico), l'intera suite
+in CI:
+
+- A: `tables.test.ts`, i test dei file toccati (`ExercisePage`, `tipText`,
+  `GymDrawGuide`, `GymCalendar`, `GymPlanWizard`, `SkiNamesList`,
+  `outfitWords`, `DayCalendar`, `ActivityCalendar`, `FavoritesList`), i 3
+  test nuovi.
+- B: `tables.test.ts`, `watchTexts.test.ts`, i test della voce
+  (`voice/*.test.ts`), `withWearApp.test.ts`, il test del registro.
+- C: i test di `units/`, `navigation/freeRun`, `ride`, `postSections`,
+  `water/`, `air/`, `skimode/`, `pool/`, `RunDashboard`, il test `toFixed`;
+  le attese «4.01 km» diventano «4,01 km» nelle lingue con la virgola.
+
+## File toccati
+
+Parte 0: `docs/tasks/TASK-590.md`.
+
+```
+A: apps/mobile/src/i18n/{it,de,es,fr}.ts
+   apps/mobile/src/stretch/ExercisePage.tsx, coach/tipText.ts,
+   trainingmode/TrainingWorkoutsPage.tsx, gym/GymPlanWizard.tsx,
+   gym/GymDrawGuide.tsx, gym/GymCalendar.tsx, gym/RunnerStep.tsx,
+   social/SkiNamesList.tsx, social/outfit/outfitWords.ts,
+   groupRuns/DayCalendar.tsx, activities/ActivityCalendar.tsx,
+   favorites/FavoritesList.tsx, e i loro test
+   apps/mobile/src/i18n/{permissionLocales,pluralsInT,tVariable}.test.ts (nuovi)
+B: apps/mobile/src/i18n/fr.ts, src/voice/fr.ts, src/watch/watchTexts.ts,
+   targets/watch/fr.lproj/{Localizable,InfoPlist}.strings,
+   targets/wear/texts/fr.strings, src/i18n/frenchRegister.test.ts (nuovo)
+C: docs/DECISIONS.md (ADR), i 22 file elencati in C2 e i loro test,
+   apps/mobile/src/i18n/noToFixed.test.ts (nuovo)
+```
+
+`i18n/*.ts` li tocca anche TASK-584 (yoga, voci nuove): T1 corregge le
+righe al loro posto, nessuna coda, e unisce `main` prima di ogni push.
+
+## Fuori scope
+
+- Pulizia delle chiavi dei contest: fatta da #2180 (TASK-578).
+- «1 exercise» di `GymPlans.tsx`: TASK-571 D1, in `main`.
+- Testi dei permessi iOS (fotocamera, foto, contatti) e la loro build:
+  TASK-591. Qui solo il controllo, con le 3 chiavi in lista «da fare».
+- **Dopo, col giro al simulatore** (turno del Coordinatore): tipografia
+  francese (spazio non separabile prima di «: ; ? !», 367 voci), virgolette
+  tedesche „…“, «%» attaccato o staccato, «Handy»/«Telefon», i 418 testi
+  che si allungano (~8 in posti stretti, «Durchschn. Herzfrequenz»
+  sull'orologio). Un task a parte quando c'è il turno.
+- `it.ts:4490` «corsa delle {time}» (modello meteo): testo nuovo in
+  italiano, serve il sì dell'utente; fuori da T1.
+
+## Domande (al Coordinatore)
+
+1. **ADR** per la regola dei decimali (parte C): numero?
+2. **`screens/RunDashboard.tsx`** è nella bozza #1798 (TASK-528 B, da unire
+   al taglio nativo): C tocca le righe 765 e 783. Proposta: C le cambia in
+   `main` e #1798 unisce `main` quando riparte.
+3. **Orologio e Wear**: B rigenera `targets/watch/fr.lproj/*.strings` e
+   cambia `targets/wear/texts/fr.strings`; il decimale di
+   `WatchFormat.swift` è nativo. Toccano file di TASK-586/587 (orologio
+   nativo)? Proposta: B li cambia (sono solo testi, partono con la
+   prossima build); `WatchFormat.swift` va a 586/587 o al taglio nativo.
+4. **Chiavi nuove di A** (tradotte da testi inglesi che esistono già, es.
+   «RUN@@mark» = CORSA/LAUF/CARRERA/COURSE): bastano così o servono il sì
+   dell'utente? Proposta: bastano (la lettura le dava senza sì).
+5. **Ordine**: A → B → C, una PR alla volta. Proposta: A subito al via; B e
+   C dopo, uno alla volta (toccano tutti e due `fr.ts`/i test della corsa).
+
+## Esito
+
+*(a fine task)*

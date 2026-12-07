@@ -142,6 +142,18 @@ Coordinatore prima della «pronta».
   descrizioni, titoli delle tappe), i18n. Dopo A3, perché i corsi usano
   gli esercizi nuovi.
 
+## Due doppioni tolti (scelta dell'utente, 2026-12-07)
+
+«Raised arms» è «Overhead reach» dello stretching, «Standing figure four»
+è «Glute stretch»: stessa posizione, stesso disegno. L'utente ha scelto
+«Toglili»: non diventano esercizi, e i due dello stretching prendono il
+nome sanscrito (Urdhva Hastasana, Eka Pada Utkatasana). Gli esercizi nuovi
+sono 50, non 52; A1 ne porta 17. Gli esercizi con un nome sanscrito,
+quindi le posizioni della pagina «Poses», passano da 55 a 74.
+
+In francese «Rabbit» si legge «Lapin», non «Lièvre»: la parola inglese è
+già quella del coniglio disegnato, con una sola traduzione per lingua.
+
 ## Parte A1 — testi approvati (2026-12-07)
 
 I nomi e il «come si fa» dei 19 esercizi in piedi e in ginocchio, in

@@ -732,7 +732,15 @@ Uscita con l'OTA 39 (main 534e4bd3); provata dall'utente sul telefono:
 passando da calcio a calcetto le liste non mostrano più per un attimo
 le partite dello sport di prima.
 
-### Il post della partita (G1, deciso dall'agente su delega dell'utente)
+### Il post della partita (G1)
+
+Cosa mostra la scheda viene dalla scelta 11 dell'utente: risultato grande,
+squadre, propri gol col minuto, km e mappa del campo. Il resto è deciso
+dall'agente su delega dell'utente: come dividere il lavoro, la parola del
+risultato, che cosa resta fuori (ruolo, cartellini, assist, battito). Il
+Coordinatore l'ha messo nella lista del mattino dell'utente come
+«previsione, da confermare». Prima del passo server 48 e dell'OTA 40 non
+si vede nulla; se l'utente cambia qualcosa, si fa una PR dopo.
 
 Prima parte di G (scelta 11), partita dal post della partita al chiuso che
 nel Feed era una casella vuota. In due PR, come le ha divise il
@@ -756,6 +764,32 @@ o senza rete il post resta com'è (testato):
   passo server l'app fa come oggi.
 Restano di G: la Storia di Instagram (G2) e i badge (G3), con i loro testi
 che passano dall'utente.
+
+### G2 e G3 — i testi in bozza (previsione, da confermare)
+
+Solo documento: niente codice prima del sì dell'utente sui testi.
+
+**G2, la Storia di Instagram.** È la stessa immagine della scheda del post
+(scelta 11), condivisa dal bottone che c'è già. Previsione: nessun testo
+nuovo, perché risultato, squadre, «Vinta/Persa/Pareggio», gol e km usano
+chiavi che ci sono già.
+
+**G3, i badge di calcio e calcetto** (gli altri sport con le loro parti).
+Previsione dei nomi, corti come quelli che ci sono già («Primo disegno»,
+«10 disegni»):
+
+| Inglese (chiave) | Italiano | Tedesco | Spagnolo | Francese |
+| --- | --- | --- | --- | --- |
+| First match | Prima partita | Erstes Spiel | Primer partido | Premier match |
+| 10 matches | 10 partite | 10 Spiele | 10 partidos | 10 matchs |
+| 50 matches | 50 partite | 50 Spiele | 50 partidos | 50 matchs |
+| First goal | Primo gol | Erstes Tor | Primer gol | Premier but |
+| Hat-trick | Tripletta | Hattrick | Hat-trick | Coup du chapeau |
+| 10 km in a match | 10 km in una partita | 10 km in einem Spiel | 10 km en un partido | 10 km en un match |
+
+«Non ancora preso: {badge}» c'è già. Nessuna frase dà del «tu» o del «Lei»,
+quindi il francese non ha da scegliere. Il numero è nel nome, come «10
+disegni»: niente plurali con tPlural.
 
 **Richieste nuove dell'utente** (2026-12-05, 15:51Z e dopo), fuori da
 questo task: dati di tutta la partita (marcatori, angoli, posizioni),

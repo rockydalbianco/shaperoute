@@ -15,9 +15,20 @@
       content="Pick a shape and a distance: MuW finds real streets that draw it and guides you along the line."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://getmuw.app/" />
+    <meta property="og:image" content="https://getmuw.app/p/link-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The heart of the MuW logo drawn as a route on streets." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://getmuw.app/" />
     <link rel="icon" href="assets/muw-mark.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="assets/muw-mark.svg" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="modulepreload" href="config.js" />
+    <link rel="modulepreload" href="content.js" />
+    <link rel="modulepreload" href="data/drawings.js" />
+    <link rel="modulepreload" href="render.js" />
     <script type="module" src="main.js"></script>
   </head>
   <body>
@@ -46,7 +57,7 @@
           </p>
           <div class="hero__actions">
             <a class="button button--primary" href="#how">How it works</a>
-            <span data-download></span>
+            <span data-download><a class="button button--primary" href="https://apps.apple.com/app/id6820961883" rel="noopener noreferrer">Download the app</a></span>
           </div>
         </div>
 
@@ -76,7 +87,7 @@
         <p class="eyebrow">01 — How it works</p>
         <h2 id="how-title">Four steps, whatever you move on.</h2>
         <div class="chips chips--sport" role="group" aria-label="Sport" data-sports></div>
-        <ul class="facts" data-facts aria-live="polite"></ul>
+        <ul class="facts" data-facts></ul>
         <ol class="steps" data-steps></ol>
         <noscript><p class="band__lead">This page needs JavaScript to show the steps.</p></noscript>
         <ul class="pages" data-pages></ul>
@@ -90,14 +101,15 @@
           as it is.
         </p>
         <div class="chips" role="group" aria-label="Sport of the drawings" data-post-filters></div>
-        <ul class="posts" data-posts aria-live="polite"></ul>
+        <p class="sr-only" data-posts-count aria-live="polite"></p>
+        <ul class="posts" data-posts></ul>
       </section>
 
       <section class="band band--get" id="get" aria-labelledby="get-title">
         <p class="eyebrow">03 — Get the app</p>
         <h2 id="get-title">On iPhone, now.</h2>
         <p class="band__lead">MuW is free on the App Store, for iPhone.</p>
-        <span data-download></span>
+        <span data-download><a class="button button--primary" href="https://apps.apple.com/app/id6820961883" rel="noopener noreferrer">Download the app</a></span>
       </section>
     </main>
 

@@ -9,14 +9,6 @@
   font-size: 1.15rem;
 }
 
-/* Without a title, who drew it is what the page is called. */
-.post__by--title {
-  margin: 8px 0 6px;
-  font-size: clamp(1.7rem, 5vw, 2.4rem);
-  font-weight: 700;
-  line-height: 1.15;
-}
-
 /* The drawing is gone: the words alone, as the live page's ended link. */
 .post__by--gone {
   margin-top: 8px;

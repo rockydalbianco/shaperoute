@@ -72,6 +72,14 @@ export const PRACTICES: readonly Practice[] = [
       "dancer",
       "bow",
       "camel",
+      // TASK-584 part A1.
+      "halfFold",
+      "humbleWarrior",
+      "gate",
+      "revolvedTriangle",
+      "rabbit",
+      "standingSplit",
+      "handToBigToe",
     ],
     face: "pyramid",
   },
@@ -99,6 +107,12 @@ export const PRACTICES: readonly Practice[] = [
       "lowPlank",
       "sidePlank",
       "crow",
+      // TASK-584 part A1.
+      "revolvedChair",
+      "tiger",
+      "revolvedHighLunge",
+      "threeLeggedDog",
+      "revolvedSideAngle",
     ],
     face: "warrior2",
   },
@@ -122,6 +136,11 @@ export const PRACTICES: readonly Practice[] = [
       "dancer",
       "sidePlank",
       "crow",
+      // TASK-584 part A1.
+      "tiger",
+      "handToBigToe",
+      "standingSplit",
+      "revolvedHalfMoon",
     ],
     face: "tree",
   },
@@ -142,6 +161,9 @@ export const PRACTICES: readonly Practice[] = [
       "hero",
       "butterfly",
       "restBreath",
+      // TASK-584 part A1.
+      "thunderbolt",
+      "rabbit",
     ],
     face: "child",
   },
@@ -166,6 +188,11 @@ export const PRACTICES: readonly Practice[] = [
       "catCow",
       "camel",
       "bow",
+      // TASK-584 part A1.
+      "star",
+      "halfFold",
+      "humbleWarrior",
+      "revolvedHighLunge",
     ],
     face: "warrior1",
   },
@@ -188,6 +215,12 @@ export const PRACTICES: readonly Practice[] = [
       "happyBaby",
       "fish",
       "reverseTable",
+      // TASK-584 part A1.
+      "tiger",
+      "halfFold",
+      "gate",
+      "halfCamel",
+      "revolvedLowLunge",
     ],
     face: "bridge",
   },
@@ -274,6 +307,10 @@ export const PRACTICES: readonly Practice[] = [
       "reclinedButterfly",
       "seatedTwist",
       "restBreath",
+      // TASK-584 part A1.
+      "halfFold",
+      "gate",
+      "thunderbolt",
     ],
     face: "child",
   },
@@ -300,6 +337,12 @@ export const PRACTICES: readonly Practice[] = [
       "boat",
       "lowLunge",
       "cobra",
+      // TASK-584 part A1.
+      "humbleWarrior",
+      "revolvedChair",
+      "revolvedTriangle",
+      "tiger",
+      "threeLeggedDog",
     ],
     face: "warrior2",
   },
@@ -332,6 +375,11 @@ export const PRACTICES: readonly Practice[] = [
       "lizard",
       "halfSplit",
       "cobra",
+      // TASK-584 part A1.
+      "revolvedSideAngle",
+      "standingSplit",
+      "handToBigToe",
+      "revolvedHalfMoon",
     ],
     face: "crow",
   },
@@ -423,7 +471,8 @@ export function goalsOf(exercise: string): string[] {
 
 /**
  * The poses of the «Poses» list: every exercise with a Sanskrit name, the
- * 37 of yoga first and then the stretches that are yoga poses too
+ * yoga poses first (TASK-531's, then TASK-584's) and then the stretches
+ * that are yoga poses too
  * (`sanskrit.ts`), each as the app knows it.
  */
 export function yogaPoses(): Exercise[] {

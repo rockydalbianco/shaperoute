@@ -1,6 +1,7 @@
 import { ALL_EXERCISES, exerciseByKey, isMove } from "../stretch/allExercises";
 import { STAND } from "../stretch/poses";
 import { YOGA_EXERCISES } from "./exercisesYoga";
+import { YOGA_MORE_EXERCISES } from "./exercisesYogaMore";
 
 /**
  * The poses, their names and their lines as the user approved them on
@@ -208,8 +209,10 @@ describe("the yoga poses TASK-531 adds", () => {
   });
 
   it("take no key, no name and no line of a stretching exercise, nor of each other", () => {
+    // The poses TASK-584 adds check the same in `exercisesYogaMore.test.ts`.
     const stretching = ALL_EXERCISES.filter(
-      (exercise) => !YOGA_EXERCISES.includes(exercise),
+      (exercise) =>
+        !YOGA_EXERCISES.includes(exercise) && !YOGA_MORE_EXERCISES.includes(exercise),
     );
     expect(stretching).toHaveLength(65);
     const keys = new Set(stretching.map((exercise) => exercise.key));

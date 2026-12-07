@@ -59,6 +59,16 @@ test("every page points at files that exist and loads nothing from elsewhere", (
     );
     assert.ok(targets.length > 5);
     for (const target of targets) {
+      if (target.startsWith("#")) {
+        // The skip link and the contents: a part of the same page.
+        assert.ok(html.includes(`id="${target.slice(1)}"`), `${path}: ${target} has no part`);
+        continue;
+      }
+      if (target.startsWith("https://getmuw.app/")) {
+        // The same page in another language, for search engines (TASK-588).
+        assert.ok(existsSync(join(SITE, target.slice("https://getmuw.app/".length), "index.html")), `${path}: ${target}`);
+        continue;
+      }
       assert.doesNotMatch(target, /^[a-z]+:/i, `${path}: ${target}`);
       assert.ok(existsSync(join(folder, target)), `${path}: ${target} is missing`);
     }

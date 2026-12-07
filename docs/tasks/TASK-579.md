@@ -1,15 +1,18 @@
 # TASK-579 — Calcio e calcetto: le squadre e i dati di tutta la partita
 
-**Stato**: In corso · parte 0 (solo docs e domande all'utente) aperta il
-2026-12-07
+**Stato**: In corso · parte 0 (solo docs e domande all'utente) fatta il
+2026-12-07: le otto scelte hanno la risposta dell'utente; il codice non è
+partito
 **Fase**: 5 · **Filone**: «Campo» (TASK-552), richiesta diretta
 dell'utente fuori dalla regola dei tre filoni del 2026-11-26: le parti 0
 sono permesse, il codice di ogni parte aspetta il sì dell'utente e un posto
 in coda (Coordinatore, 2026-12-05)
 **Branch**: parte 0 `docs/TASK-579-part-0` (senza PR, la raccoglie il
 Coordinatore); poi una PR per parte
-**ADR**: da chiedere al Coordinatore a fine parte 0, se c'è una decisione da
-scrivere · numero del task dal Coordinatore (fork 4) il 2026-12-05
+**ADR**: numero chiesto al Coordinatore (fork 5) il 2026-12-07, a scelte
+fatte; la voce si scrive in `DECISIONS.md` da «La decisione da scrivere
+nell'ADR», qui sotto · numero del task dal Coordinatore (fork 4) il
+2026-12-05
 **Dipende da**: TASK-552 (gli sport di campo, ADR-0436: la partita che c'è
 già), TASK-495 (i Gruppi, ADR-0402)
 **Task gemelli** (stesso stampo, numeri del 2026-12-05): TASK-580
@@ -116,20 +119,24 @@ scrivono qui con le parole dell'utente e la data.
    rosa quando la squadra è su MuW; altrimenti, e per l'avversario, solo
    il numero di maglia (niente nomi di persone senza account). Lo vede
    chi vede la partita.
-   *Risposta*: —
+   **Risposta**: «Sì, così» (2026-12-07, verso le 17:00Z): la proposta com'è. Scartate «Meno dati»
+   (solo marcatori e angoli) e «Più dati» (anche tiri, falli, fuorigioco,
+   parate).
 2. **La posizione dei giocatori.** Proposta: la formazione disegnata sul
    campo prima del fischio (modulo e chi gioca dove, spostabile durante la
    partita), più le mappe di calore dei compagni che hanno registrato la
    stessa partita con MuW e scelgono di condividerle con la squadra. Non
    si tracciano gli altri: il telefono segue solo chi lo porta.
-   *Risposta*: —
+   **Risposta**: «Sì, così» (2026-12-07, verso le 17:00Z): la proposta com'è. Scartate «Solo la
+   formazione» e «Solo le mappe di calore».
 3. **Le squadre su MuW e le rose.** Proposta: la squadra è un Gruppo di
    tipo «Team» (ADR-0402; è la parte E di TASK-552, che passa qui): un
    admin la crea, sceglie sport, categoria e campo; la rosa sono i membri
    con l'account che accettano l'invito, con ruolo e numero di maglia;
    ruoli di staff (allenatore, dirigente, segnapunti). Resta la regola di
    552: niente schede di persone senza account, l'ospite col soprannome.
-   *Risposta*: —
+   **Risposta**: «Sì, così» (2026-12-07, verso le 17:00Z): la proposta com'è. Scartata «Rosa anche
+   senza account» (l'admin che carica nome e numero di chi non ha MuW).
 4. **Minori e chi vede cosa.** Proposta: per entrare in una rosa si
    scrive l'anno di nascita; sotto i 14 anni non si entra (le squadre
    giovanili aspettano un consenso dei genitori, in una parte loro più
@@ -137,7 +144,9 @@ scrivono qui con le parole dell'utente e la data.
    non esce mai dalla squadra. La rosa, i numeri e i dati di ognuno li
    vedono solo i membri; fuori si vedono nome della squadra, sport,
    categoria, campo e risultati.
-   *Risposta*: —
+   **Risposta**: «Sì, così» (2026-12-07, verso le 17:00Z): la proposta com'è, con la rilettura di un
+   legale prima di accenderla. Scartate «Solo maggiorenni» e «Rosa pubblica
+   per gli adulti».
 5. **Campionati, squadre e giocatori già caricati.** Proposta: nessun
    giocatore caricato da noi. Da Wikidata (gratis) i campionati e i club
    professionistici e semiprofessionistici del mondo, coi loro stadi, come
@@ -146,7 +155,9 @@ scrivono qui con le parole dell'utente e la data.
    squadra si crea da sola scegliendo la sua. Rose e risultati ufficiali
    della Serie A e B da un fornitore a pagamento: no per ora, si rivede
    coi costi veri.
-   *Risposta*: —
+   **Risposta**: «Sì, così» (2026-12-07, verso le 17:00Z): la proposta com'è. Scartate «Anche i dati
+   a pagamento» (rose, calendari e risultati dei professionisti da un
+   fornitore) e «Niente di caricato».
 6. **La pagina della squadra: storia, bilanci, presidente, dove si
    trova.** Proposta: sede e campo sulla mappa (OpenStreetMap o un punto
    scelto dal club); la storia scritta dalla squadra, o per i club da
@@ -156,23 +167,85 @@ scrivono qui con le parole dell'utente e la data.
    che il club pubblica, mai numeri ricopiati da noi. Chi gestisce la
    pagina di un club vero lo dimostra (squadra «verificata», in una parte
    sua).
-   *Risposta*: —
+   **Risposta**: «Bilanci coi numeri» (2026-12-07, verso le 17:00Z): tutto il resto della proposta
+   (sede e campo sulla mappa, storia, presidente e dirigenti col loro
+   consenso, squadra «verificata» in una parte sua), ma per i club
+   professionistici sulla pagina vanno **anche i numeri principali** del
+   bilancio (ricavi, utile), non solo il link. Prima del codice va
+   verificato cosa si può ricopiare e da dove (parte D0). Scartate la
+   proposta (solo link) e «Senza bilanci».
 7. **Trasmettere le partite.** Proposta: il video non ora. Prima la
    «diretta testuale»: risultato ed eventi del tabellino che si aggiornano
    mentre il segnapunti li segna, con una push a chi segue la squadra. Il
    video in un task suo, dopo aver chiarito diritti, costi e minori.
-   *Risposta*: —
+   **Risposta**: «Studiare subito il video» (2026-12-07, verso le 17:00Z): la diretta testuale come
+   proposta (parte E), **e in più** un task di soli documenti aperto già
+   ora su costi, diritti e minori del video. Numero e sessione di quel
+   task: dal Coordinatore. Scartate la proposta (video più avanti, senza
+   studio ora) e «Nessuna diretta per ora».
 8. **Le parti e l'ordine.** Proposta: A il tabellino e la formazione
    (scelte 1–2) sulla partita di 552; B la squadra come Gruppo, rosa e
    minori (3–4); C campionati e club da Wikidata, la categoria e la
    rivendicazione (5); D la pagina della squadra (6); E la diretta
    testuale (7). Il codice parte solo col sì dell'utente e un posto in
    coda, dopo i tre filoni.
-   *Risposta*: —
+   **Risposta**: «Sì, così» (2026-12-07, verso le 17:00Z): l'ordine A → B → C → D → E; il codice di
+   ogni parte solo col sì dell'utente e un posto in coda, dopo i tre
+   filoni. Scartate «Prima le squadre» (B prima di A) e «Parti subito»
+   (la A in coda adesso).
 
-## Le parti (dopo le risposte)
+## Le parti (scelta 8, 2026-12-07)
 
-*(si scrivono quando le scelte 1–8 hanno risposta)*
+Nessuna è partita. Ognuna aspetta il sì dell'utente e un posto in coda,
+dopo i tre filoni; prima del codice la lista dei file al Coordinatore.
+
+- **A** — il tabellino di tutta la partita e la formazione (scelte 1–2),
+  sulla partita di TASK-552: marcatori di entrambe le squadre col minuto,
+  assist, angoli, cartellini, cambi; l'avversario e chi non è in rosa col
+  solo numero di maglia; la formazione disegnata sul campo. Le mappe di
+  calore dei compagni messe insieme arrivano con la B (serve la squadra).
+- **B** — la squadra come Gruppo di tipo «Team» (scelte 3–4): rosa con
+  ruolo e numero, staff, segnapunti, anno di nascita, niente sotto i 14
+  anni, 14–17 solo dentro la squadra, la rosa visibile ai soli membri. È
+  la parte E di TASK-552, che passa qui (da dire al Coordinatore perché
+  la riga di 552 lo scriva). **Aspetta**: la rilettura di un legale sui
+  minori, i testi della privacy in `main` prima dell'OTA.
+- **C** — campionati e club da Wikidata, la lista delle categorie per
+  paese, la squadra che sceglie la sua, la «rivendicazione» della scheda
+  (scelta 5). Nessun giocatore caricato da noi, nessun dato a pagamento.
+- **D0** — soli documenti: cosa si può ricopiare di un bilancio e da dove
+  (Registro Imprese, sito del club, rapporti pubblici), con che dicitura
+  e ogni quanto si aggiorna (scelta 6). **D** — la pagina della squadra:
+  sede e campo sulla mappa, storia, presidente e dirigenti col consenso,
+  i numeri del bilancio dei professionisti secondo D0, la squadra
+  «verificata».
+- **E** — la diretta testuale: risultato ed eventi che si aggiornano
+  mentre il segnapunti li segna, push a chi segue la squadra (scelta 7).
+- **Il video**: fuori da questo task, in un task di soli documenti che
+  l'utente ha chiesto di aprire subito (scelta 7); numero dal
+  Coordinatore.
+
+## La decisione da scrivere nell'ADR
+
+Tutte **scelte dell'utente** del 2026-12-07 (scelte 1–8):
+
+- Il tabellino è di tutta la partita, lo compila chi registra o il
+  segnapunti; chi non ha l'account compare col solo numero di maglia.
+- La posizione dei giocatori è la formazione disegnata più le mappe di
+  calore che i compagni scelgono di condividere: nessuno è tracciato da
+  un telefono non suo.
+- La squadra è un Gruppo di tipo «Team» (ADR-0402); in rosa solo chi ha
+  l'account e accetta l'invito (regola di ADR-0436).
+- Minori: sotto i 14 anni fuori dalle rose finché non c'è un consenso dei
+  genitori; 14–17 mai visibili fuori dalla squadra; la rosa la vedono
+  solo i membri. Rilettura legale prima di accendere.
+- Niente giocatori caricati da noi e niente dati a pagamento: club e
+  campionati professionistici da Wikidata (CC0), le dilettanti si
+  iscrivono da sole scegliendo la categoria.
+- La pagina del club: sede e campo, storia (propria o da Wikipedia con
+  fonte), presidente col consenso, bilanci dei professionisti coi numeri
+  principali, dopo la verifica D0.
+- Diretta testuale in questo task; il video studiato a parte, da subito.
 
 ## Lo stampo per i task gemelli (580–583)
 
@@ -195,13 +268,13 @@ le stesse otto domande adattate. Cosa cambia per sport:
 
 ## Criteri di accettazione
 
-- [ ] Parte 0: le scelte 1–8 hanno una risposta dell'utente, scritta qui
+- [x] Parte 0: le scelte 1–8 hanno una risposta dell'utente, scritta qui
       con le sue parole e la data.
-- [ ] Le parti del codice sono elencate in ordine, con quello che ognuna
+- [x] Le parti del codice sono elencate in ordine, con quello che ognuna
       aspetta.
 - [ ] Se una scelta va in un ADR: numero chiesto al Coordinatore, voce in
       `DECISIONS.md` in una parte di soli documenti a parte.
-- [ ] Branch spinto e Coordinatore avvisato.
+- [x] Branch spinto e Coordinatore avvisato.
 
 ## File toccati
 
@@ -224,4 +297,9 @@ Le parti A–E: la lista si manda al Coordinatore prima del codice.
 
 ## Esito
 
-*(a fine parte 0)*
+**Parte 0** (2026-12-07): otto domande, otto risposte dell'utente. Sei
+proposte accolte com'erano; due cambiate dall'utente: i bilanci dei
+professionisti coi numeri (non solo il link) e lo studio del video
+aperto subito in un task suo. Restano: il numero dell'ADR e la sua voce
+in `DECISIONS.md`, il numero del task del video, la parte E di TASK-552
+che passa qui: tutti chiesti al Coordinatore. Nessun codice.

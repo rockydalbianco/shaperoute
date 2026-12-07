@@ -12,7 +12,7 @@ import {
   View,
 } from "react-native";
 
-import { t } from "../i18n";
+import { t, tPlural } from "../i18n";
 import { useRunAwake } from "../navigation/useRunAwake";
 import {
   color,
@@ -375,7 +375,7 @@ function StretchRun({
       step.left < exercise.seconds
     ) {
       AccessibilityInfo.announceForAccessibility(
-        t("{seconds} seconds left", { seconds: step.left }),
+        tPlural(step.left, "{count} second left", "{count} seconds left"),
       );
     }
   }, [step.phase, step.left, exercise.seconds]);
@@ -492,7 +492,11 @@ function StretchRun({
           <Text
             style={[styles.clock, !holding && styles.clockReady]}
             accessibilityRole="timer"
-            accessibilityLabel={t("{seconds} seconds left", { seconds: step.left })}
+            accessibilityLabel={tPlural(
+              step.left,
+              "{count} second left",
+              "{count} seconds left",
+            )}
           >
             {clockLabel(step.left)}
           </Text>

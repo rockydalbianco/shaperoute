@@ -1394,11 +1394,12 @@ export const FR: Table = {
   "By hand": "À la main",
   Lighter: "Plus légère",
   "Base@@week": "Base",
+  "RUN@@mark": "COURSE",
   "+1 rep": "+1 rép.",
   "+{n} reps": "+{n} rép.",
   "Every week": "Chaque semaine",
-  "{goal} · 1 day": "{goal} · 1 jour",
-  "{goal} · {n} days": "{goal} · {n} jours",
+  "{goal} · {count} day": "{goal} · {count} jour",
+  "{goal} · {count} days": "{goal} · {count} jours",
   "Looks good": "C'est parfait",
   "Save plan": "Enregistrer le programme",
   Continue: "Continuer",
@@ -2333,7 +2334,8 @@ export const FR: Table = {
   "Switch sides": "Changez de côté",
   End: "Terminer",
   "Next: {exercise}": "Ensuite : {exercise}",
-  "{seconds} seconds left": "{seconds} secondes restantes",
+  "{count} second left": "{count} seconde restante",
+  "{count} seconds left": "{count} secondes restantes",
   "Stop if it hurts.": "Arrêtez si ça fait mal.",
   // «Draw»: src/route/samplePictures.ts (TASK-280)
   "Running shoe": "Basket",
@@ -2993,6 +2995,7 @@ export const FR: Table = {
   Today: "Aujourd’hui",
   Yesterday: "Hier",
   "{day} {month}": "{day} {month}",
+  "{day} {month} {year}": "{day} {month} {year}",
   "{name}, {count} new messages: {text}": "{name}, {count} nouveaux messages : {text}",
 
   // The tabs of «Feed» (TASK-362).
@@ -3546,7 +3549,7 @@ export const FR: Table = {
   "e.g. MUSE entrance": "ex. entrée du MUSE",
   "Pace, what to bring…": "Allure, quoi apporter…",
   "Meet in a public place, never at your home. MuW doesn't organise or check group runs. Everyone on MuW is 16 or older.":
-    "Retrouvez-vous dans un lieu public, jamais chez toi. MuW n'organise ni ne contrôle les courses en groupe. Sur MuW, tout le monde a au moins 16 ans.",
+    "Retrouvez-vous dans un lieu public, jamais chez l'un de vous. MuW n'organise ni ne contrôle les courses en groupe. Sur MuW, tout le monde a au moins 16 ans.",
   Publish: "Publier",
   "Group runs": "Courses en groupe",
   "1 going": "1 participant",
@@ -3848,9 +3851,12 @@ export const FR: Table = {
   "{exercise} has stalled": "{exercise} stagne",
   "Your estimated max hasn't moved in 3 workouts. Try {min2}–{max2} reps for the next weeks.":
     "Ton max estimé n'a pas bougé en 3 séances. Essaie {min2}–{max2} répétitions les prochaines semaines.",
-  "Add {n} sets for {muscle}": "Ajoute {n} séries pour {muscle}",
-  "{muscle} got {sets} sets this week. Around 10 a week builds muscle better.":
-    "{muscle} : {sets} séries cette semaine. Avec environ 10 par semaine, le muscle progresse mieux.",
+  "Add {count} set for {muscle}": "Ajoute {count} série pour {muscle}",
+  "Add {count} sets for {muscle}": "Ajoute {count} séries pour {muscle}",
+  "{muscle} got {count} set this week. Around 10 a week builds muscle better.":
+    "{muscle} : {count} série cette semaine. Avec environ 10 par semaine, le muscle progresse mieux.",
+  "{muscle} got {count} sets this week. Around 10 a week builds muscle better.":
+    "{muscle} : {count} séries cette semaine. Avec environ 10 par semaine, le muscle progresse mieux.",
   "A lot for {muscle}": "Beaucoup pour {muscle}",
   "{muscle} got {sets} sets this week. Above 20 adds tiredness more than muscle.":
     "{muscle} : {sets} séries cette semaine. Au-delà de 20, on gagne plus de fatigue que de muscle.",
@@ -4161,7 +4167,7 @@ export const FR: Table = {
     "Sors avec d'autres : crée un groupe ou rejoins-en un.",
   Invites: "Invitations",
   "Meet in a public place, never at your home. MuW doesn't organise or check groups or their outings. Everyone on MuW is 16 or older.":
-    "Retrouvez-vous dans un lieu public, jamais chez toi. MuW n'organise ni ne contrôle les groupes et leurs sorties. Sur MuW, tout le monde a au moins 16 ans.",
+    "Retrouvez-vous dans un lieu public, jamais chez l'un de vous. MuW n'organise ni ne contrôle les groupes et leurs sorties. Sur MuW, tout le monde a au moins 16 ans.",
   "Mountaineering is dangerous. MuW doesn't organise, guide or check groups, outings, routes or difficulty, and isn't a mountain guide. Everyone is responsible for their own experience, gear and safety.":
     "L'alpinisme est dangereux. MuW n'organise, n'encadre ni ne contrôle les groupes, les sorties, les itinéraires ou la difficulté, et n'est pas un guide de montagne. Chacun est responsable de sa propre expérience, de son équipement et de sa sécurité.",
   "Public@@group": "Public",

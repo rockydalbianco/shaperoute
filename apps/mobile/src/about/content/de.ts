@@ -12,7 +12,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5. Dezember 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). */
-const PRIVACY_UPDATED = "5. Dezember 2026";
+const PRIVACY_UPDATED = "7. Dezember 2026";
 
 const help: AboutDocument = {
   title: "So funktioniert MuW",
@@ -314,7 +314,7 @@ const privacy: AboutDocument = {
             "Der Tag deiner Registrierung und wann du bestätigt hast, dass du mindestens 16 bist.",
             "Die Sitzung jedes Handys, mit dem du dich angemeldet hast: Das Handy bewahrt ein Token in seinem sicheren Speicher auf, der Server nur einen Hash davon. Eine Sitzung endet 90 Tage nach ihrer letzten Nutzung oder wenn du dich abmeldest.",
             "Deine drei Einstellungen zu Benachrichtigungen in «Einstellungen»: «E-Mail-Benachrichtigungen» und «Push-Benachrichtigungen», aus, bis du sie einschaltest, und «E-Mail, wenn ich weg bin», an, bis du ihn ausschaltest. Mit Push an: der Push-Token deines Telefons, ob es ein iPhone oder ein Android ist, und die Sprache der App, um dir Benachrichtigungen über den Push-Dienst von Expo zu senden, der sie an Apple oder Google weitergibt. Eine Benachrichtigung sagt, wer was getan hat, mit dem Anfang eines Kommentars. Der Token wird gelöscht, wenn du Push ausschaltest, dich abmeldest oder dein Konto löschst.",
-            "Die Liste der Glocke: wer was getan hat, bei welchem Beitrag, welcher Challenge, welchem Wettbewerb oder Gruppenlauf, und ob du es schon gelesen hast, so wie es dir die Push-Benachrichtigungen sagen, auch mit Push aus. Nur du siehst sie. Jede Zeile bleibt 90 Tage; was nicht mehr stimmt, etwa eine zurückgenommene Reaktion oder ein Beitrag, den du nicht mehr siehst, erscheint nicht.",
+            "Die Liste der Glocke: wer was getan hat, bei welchem Beitrag, welcher Challenge oder welchem Gruppenlauf, und ob du es schon gelesen hast, so wie es dir die Push-Benachrichtigungen sagen, auch mit Push aus. Nur du siehst sie. Jede Zeile bleibt 90 Tage; was nicht mehr stimmt, etwa eine zurückgenommene Reaktion oder ein Beitrag, den du nicht mehr siehst, erscheint nicht.",
             "Die Sprache der App bei deiner Anmeldung, um dir unsere E-Mails in dieser Sprache zu schreiben.",
           ],
         },
@@ -577,7 +577,7 @@ const privacy: AboutDocument = {
           bullets: [
             "deine Daten sehen und berichtigen: Benutzername, Bio und Bild in «Profil», E-Mail und Telefonnummer in «Einstellungen»;",
             "einen Lauf in «Meine Aktivitäten», einen Favoriten, einen Kommentar oder das ganze Konto in «Einstellungen», «Konto löschen», löschen;",
-            "von uns eine Kopie deiner Daten verlangen oder verlangen, dass wir eine Nutzung beenden oder einschränken;",
+            "eine Kopie deiner Daten in «Einstellungen», «Meine Daten herunterladen», herunterladen oder von uns verlangen, dass wir eine Nutzung beenden oder einschränken;",
             "eine Einwilligung widerrufen, die du gegeben hast;",
             "jede E-Mail in «Einstellungen» oder mit ihrem Link ausschalten;",
             "dich bei der Datenschutzbehörde deines Landes beschweren (in Italien beim Garante per la protezione dei dati personali).",

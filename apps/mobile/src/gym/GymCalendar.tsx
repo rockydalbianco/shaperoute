@@ -25,6 +25,7 @@ import {
 } from "../theme/tokens";
 import { timeOfDay } from "../units/timeOfDay";
 import { gymStyles } from "./gymStyles";
+import { calendarDayLabel } from "../activities/calendarDay";
 import { monthLabel } from "./Leaderboard";
 
 /** The week from Monday, as a calendar of Europe reads it. */
@@ -254,9 +255,9 @@ function CalendarPage({
                   accessibilityRole="button"
                   accessibilityLabel={
                     trained
-                      ? `${day} ${monthLabel(month)}, ${t("Workout")}`
+                      ? `${calendarDayLabel(day, month)}, ${t("Workout")}`
                       : planned
-                        ? `${day} ${monthLabel(month)}, ${t("Planned")}`
+                        ? `${calendarDayLabel(day, month)}, ${t("Planned")}`
                         : undefined
                   }
                   accessibilityState={{ selected: day === chosen }}

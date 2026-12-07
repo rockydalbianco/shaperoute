@@ -14,6 +14,9 @@ import { useFollowsDoor } from "../social/followsDoor";
  */
 export type MatchesData = { list: MatchList | null };
 
+/** The list read, with the sport and account it was asked for. */
+type Read = { asked: string; list: MatchList | null };
+
 export function useMatches(
   sport: MatchSport,
   from: string,
@@ -24,7 +27,13 @@ export function useMatches(
   const { total } = useActivitiesDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
-  const [list, setList] = useState<MatchList | null>(null);
+  // What a sport or an account asked shows only under it: switching between
+  // football and five-a-side (or account) shows nothing until its own
+  // matches come, not the last sport's, as «Today»'s outings
+  // (sportmode/useSportOutings, TASK-571 part B). A match saved keeps the
+  // list shown while it is read again.
+  const asked = `${sport} ${token ?? ""}`;
+  const [read, setRead] = useState<Read | null>(null);
 
   useEffect(() => {
     if (apiUrl === null || token === null) {
@@ -33,13 +42,15 @@ export function useMatches(
     let live = true;
     void fetchMatchList(apiUrl, token, sport, from, to, { fetchFn }).then((outcome) => {
       if (live) {
-        setList(outcome.kind === "ok" ? outcome.value : null);
+        setRead({ asked, list: outcome.kind === "ok" ? outcome.value : null });
       }
     });
     return () => {
       live = false;
     };
-  }, [apiUrl, token, sport, from, to, total, fetchFn]);
+  }, [apiUrl, token, sport, from, to, total, fetchFn, asked]);
 
-  return token === null || apiUrl === null ? null : { list };
+  return token === null || apiUrl === null
+    ? null
+    : { list: read !== null && read.asked === asked ? read.list : null };
 }

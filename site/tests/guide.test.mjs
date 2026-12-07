@@ -212,9 +212,13 @@ test("the page has a place for everything main.js fills", () => {
   assert.equal(html.match(/ data-download>/g).length, 2, "the download slot: top and bottom");
 });
 
-test("the shop is parked: the page does not load it", () => {
+test("the shop left the site (TASK-588): no files, no links, no styles", () => {
+  for (const gone of ["merch.js", "merch.css", "products.js", "prints"]) {
+    assert.ok(!existsSync(join(SITE, gone)), `${gone} is back`);
+  }
   const html = readFileSync(join(SITE, "index.html"), "utf8");
-  assert.doesNotMatch(html, /merch|products\.js/i);
+  assert.doesNotMatch(html, /merch|products\.js|prints\//i);
+  assert.doesNotMatch(readFileSync(join(SITE, "styles.css"), "utf8"), /--tee-/);
 });
 
 test("the site carries the app's name, MuW, and never the old one", () => {
@@ -222,7 +226,7 @@ test("the site carries the app's name, MuW, and never the old one", () => {
   assert.match(html, /<title>MuW — /);
   assert.match(html, /<img class="top__word" src="assets\/muw-logo.svg" alt="MuW"/);
   assert.match(html, /<link rel="icon" href="assets\/muw-mark.svg"/);
-  for (const file of ["index.html", "content.js", "config.js", "products.js", "styles.css"]) {
+  for (const file of ["index.html", "content.js", "config.js", "styles.css"]) {
     assert.doesNotMatch(readFileSync(join(SITE, file), "utf8"), /sgrava/i, file);
   }
 });

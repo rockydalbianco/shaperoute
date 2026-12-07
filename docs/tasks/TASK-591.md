@@ -1,6 +1,6 @@
 # TASK-591 — Permessi iOS: testi tradotti e con lo scopo di oggi
 
-**Stato**: In corso (parte 0 scritta; testi in attesa del sì dell'utente, nessun codice prima del via del Coordinatore)
+**Stato**: In corso (parte 0 scritta; testi approvati dall'utente il 2026-12-08; nessun codice prima del via del Coordinatore)
 **Fase**: 5 · **Branch**: `docs/TASK-591-part-0` (parte 0); parte A `fix/TASK-591-a-permission-texts`
 **Esce con**: la prossima build nativa (Info.plist), che decide il Coordinatore
 
@@ -66,7 +66,7 @@ Note:
   **TASK-590 B2**. Qui non si tocca.
 - Wear OS e Android: nessun testo di permesso da tradurre qui.
 
-## Testi proposti (aspettano il sì dell'utente)
+## Testi approvati (l'utente: «Sì, approvati», 2026-12-08)
 
 Stile dei testi già approvati: soggetto «MuW», scopo concreto, niente
 promesse in più. Francese col «tu».
@@ -150,7 +150,7 @@ Parte 0: `docs/tasks/TASK-591.md`.
 
 ## Criteri di accettazione
 
-- [ ] Testi approvati dall'utente (1, 2, 3, 5; il 4 riusa un testo già approvato).
+- [x] Testi approvati dall'utente (1, 2, 3, 5; il 4 riusa un testo già approvato) — «Sì, approvati», 2026-12-08.
 - [ ] Le 10 chiavi dell'Info.plist hanno un testo in tutte e 5 le lingue; nessun «Allow $(PRODUCT_NAME)».
 - [ ] `permissionLocales.test.ts` senza lista d'attesa, col controllo dei testi predefiniti; CI verde.
 - [ ] PR unita al taglio nativo; Info.plist della build controllato.

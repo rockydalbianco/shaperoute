@@ -226,6 +226,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-03. Server #1888 (poi un passo sul server), app #1889 (poi OTA):
   aspettano il sì dell'utente ai due testi e le foto della riga. File:
   `strava.py`, `app.py` (`gpx_file_name`), `StravaActivityRow.tsx`, `api/gpx.ts`, i18n · `tasks/TASK-547.md`
+- **TASK-578 — I concorsi fuori dall'app** · ADR-0453; scelta dell'utente del
+  2026-12-05. L'app non mostra più concorsi né sfide del mese
+  (`CONTESTS_ON = false`), PR #2180; poi l'OTA col sì dell'utente. Server
+  non toccato: i passi e i testi della privacy da proporre sono nel task
+  file. File: quelli della #2180 · `tasks/TASK-578.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

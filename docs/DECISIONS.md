@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0453 — I concorsi fuori dall'app (TASK-578): concorsi e sfide del mese spenti con `CONTESTS_ON = false`, il codice resta; il server non cambia e non si aprono più concorsi · 2026-12-05 · Attiva
 
 ## Voci nuove
 
@@ -11361,3 +11362,47 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0453 — I concorsi fuori dall'app: spenti con un interruttore, il server resta com'è
+
+**Stato**: Attiva · 2026-12-05 · TASK-578. Togliere i concorsi è una scelta
+dell'utente («nessuno i contest li togliamo ora anzi toglili», sessione
+«Aggiornamento Apple Store»); il come è deciso dall'agente su delega
+dell'utente. Numero dal Coordinatore (fork 4). Rovescia, per quello che
+l'app mostra, ADR-0260 (il primo concorso) e ADR-0296 (le sfide del mese).
+
+**Contesto**: la 1.2.2 è andata alla revisione di Apple con «Contests:
+None» nel questionario dell'età. Invece di dichiarare i concorsi, l'utente
+li toglie dall'app. Nell'app i concorsi sono una cartella (`contest/`, 26
+file) più gli ingressi in `FeedScreen`, `ProfileLayer`, `DrawingCard`,
+`PublicParts`, `drawingsDoor`, `ChallengesTab`, il profilo e le notifiche;
+tutte le schermate leggono il concorso da `contestKept.ts`. Le versioni
+pubblicate chiamano `GET /contests/current` a ogni apertura del Feed.
+
+**Decisione**:
+
+1. Un interruttore solo, `contest/contestsOn.ts`: `CONTESTS_ON = false`.
+   Spento, `contestKept.ts` non legge il concorso tenuto sul telefono e non
+   chiede nulla all'API; `openContestPage` non apre la pagina; «Winner» non
+   si disegna; la campanella lascia fuori le righe `contest_*`.
+2. **Il codice dei concorsi resta**, coi suoi test, che riaccendono
+   l'interruttore. Rimettere i concorsi è una riga.
+3. **Il server non cambia**: endpoint, tabelle, push e comandi restano,
+   perché le app non aggiornate li usano. La regola nuova è di chi gestisce
+   il server: non si lancia più `contests open`.
+4. I due avvisi che nominavano i concorsi («Imported activities…»,
+   «Workouts written by hand…») perdono la parola, nelle cinque lingue.
+
+**Alternative scartate**: cancellare il codice dei concorsi (tocca sei
+file che altri task hanno in mano, sposta `SwitchRow` usato da sette file
+che coi concorsi non c'entrano, e non si rimette con una riga: resta un
+task a parte, quando i file sono liberi); spegnere dal server facendo
+rispondere 404 a `/contests/current` (toglie la scheda anche alle app non
+aggiornate, ma è un passo sul server, lascia «Winner» e la riga di
+«Challenges», e va deciso dall'utente); chiudere solo gli ingressi nelle
+schermate (sei file condivisi invece di uno, e l'app continuerebbe a
+chiedere il concorso all'API).
+
+**Conseguenze**: solo JavaScript, impronta nativa invariata: arriva con un
+OTA. Chi non ha l'OTA vede i concorsi come prima finché il server ne ha
+uno. Che cosa resta su server e testi: `tasks/TASK-578.md`.

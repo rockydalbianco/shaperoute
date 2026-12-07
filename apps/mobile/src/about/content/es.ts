@@ -12,7 +12,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 de diciembre de 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). */
-const PRIVACY_UPDATED = "5 de diciembre de 2026";
+const PRIVACY_UPDATED = "7 de diciembre de 2026";
 
 const help: AboutDocument = {
   title: "Cómo funciona MuW",
@@ -314,7 +314,7 @@ const privacy: AboutDocument = {
             "El día en que te registraste y cuándo confirmaste que tienes al menos 16 años.",
             "La sesión de cada teléfono desde el que entraste: el teléfono guarda un token en su almacenamiento seguro, el servidor solo un hash de él. Una sesión termina 90 días después de su último uso, o cuando cierras sesión.",
             "Tus tres elecciones de notificaciones en «Ajustes»: «Notificaciones por correo» y «Notificaciones push», apagadas hasta que las enciendas, y «Correo cuando no estoy», encendida hasta que la apagues. Con push encendido, el token push de tu teléfono, si es un iPhone o un Android y el idioma de la app, para enviarte notificaciones a través del servicio push de Expo, que las pasa a Apple o a Google. Una notificación dice quién hizo qué, con el principio de un comentario. El token se borra cuando apagas push, cierras sesión o borras tu cuenta.",
-            "La lista de la campana: quién hizo qué, en qué publicación, reto, concurso o carrera en grupo, y si ya la has leído, como te lo dicen las notificaciones push, también con las push apagadas. Solo la ves tú. Cada línea se guarda 90 días; lo que ya no es cierto, como una reacción quitada o una publicación que ya no ves, no aparece.",
+            "La lista de la campana: quién hizo qué, en qué publicación, reto o carrera en grupo, y si ya la has leído, como te lo dicen las notificaciones push, también con las push apagadas. Solo la ves tú. Cada línea se guarda 90 días; lo que ya no es cierto, como una reacción quitada o una publicación que ya no ves, no aparece.",
             "El idioma de la app cuando te registraste, para escribirte nuestros correos en él.",
           ],
         },
@@ -577,7 +577,7 @@ const privacy: AboutDocument = {
           bullets: [
             "ver y corregir tus datos: nombre de usuario, biografía y foto en «Perfil», correo y número de teléfono en «Ajustes»;",
             "eliminar una carrera de «Mis actividades», un favorito, un comentario o la cuenta entera desde «Ajustes», «Eliminar cuenta»;",
-            "pedirnos una copia de tus datos, o que dejemos de usarlos o limitemos un uso;",
+            "descargar una copia de tus datos desde «Ajustes», «Descargar mis datos», o pedirnos que dejemos de usarlos o limitemos un uso;",
             "retirar un consentimiento que hayas dado;",
             "apagar cualquier correo en «Ajustes» o con su enlace;",
             "presentar una reclamación ante la autoridad de protección de datos de tu país (en Italia, el Garante per la protezione dei dati personali).",

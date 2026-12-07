@@ -29,7 +29,7 @@ test("by bike the letter done says to ride to the next", () => {
     "Letra terminada. Pedalea hasta la U: el dibujo está en pausa.",
   );
   expect(wordsOf("fr").rideTo("U")).toBe(
-    "Lettre terminée. Roulez jusqu'au U : le dessin est en pause.",
+    "Lettre terminée. Roule jusqu'au U : le dessin est en pause.",
   );
   // On foot, as before.
   expect(wordsOf("en").penUp("U")).toBe(

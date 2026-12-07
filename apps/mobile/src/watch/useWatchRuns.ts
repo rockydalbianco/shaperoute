@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { receiveLeftovers } from "./watchLeftovers";
 import { type WatchFiles, watchFiles } from "./watchLink";
 import { type WatchRun, watchRunOf } from "./watchRun";
 import {
@@ -34,6 +35,7 @@ export function useWatchRuns(
     const stop = files?.listen((file) => {
       void receiveWatchFile(file, files, doors);
     });
+    void (files && receiveLeftovers(files, doors));
     return () => {
       setWatchRunOpener(null);
       stop?.();

@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0454 — I numeri con decimali nella lingua dell'app (TASK-590 C): virgola in it/de/es/fr, punto in en, anche in corsa, sul cruscotto, in acqua, in volo, sulla neve e sull'orologio; mai `toFixed` per un testo visibile, con un test che lo controlla · 2026-12-07 · Attiva
 
 ## Voci nuove
 
@@ -11361,3 +11362,49 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0454 — I numeri con decimali nella lingua dell'app
+
+**Data**: 2026-12-07 · **Stato**: Attiva (scelta dell'utente del
+2026-12-07, «Sì, della lingua») · **Task**: TASK-590 parte C · numero dal
+Coordinatore (fork 5)
+
+**Contesto.** La lettura delle traduzioni del 2026-12-05 sera: `decimal()`
+(`i18n/translate.ts`) scrive «5,2» in it/de/es/fr, e così fanno post,
+Explore, pesi, piani e Coach; `translate()` fa lo stesso coi numeri passati
+come numeri. Circa 30 punti, però, scrivono sempre il punto con
+`toFixed`, per una regola scritta solo nei commenti («two decimals and a
+point in every language»): la corsa, la bici, l'acqua, il volo, la neve, la
+piscina e l'orologio. Lo stesso giro si legge «4.01 km» in corsa e
+«4,0 km» nel post. Nessun ADR fissava la regola.
+
+**Decisione.**
+
+1. Ogni numero con decimali che l'utente vede si scrive col separatore
+   della lingua dell'app: **virgola in it, de, es, fr; punto in en**. Vale
+   anche per i numeri «da cruscotto» della corsa, per la velocità, i nodi,
+   le miglia nautiche, il vario e i punti del volo, la neve, la piscina e
+   l'orologio.
+2. Il numero si scrive con `decimal()` / `decimalIn()`, o si passa come
+   numero a `t()`. Le cifre dopo la virgola restano quelle di oggi (due in
+   corsa, una per la velocità).
+3. `toFixed` resta solo dove il testo non si legge come numero: chiavi,
+   URL e query, GPX, coordinate e confronti. Un test, simile ad
+   `appLocaleOnly.test.ts`, fallisce su un `toFixed(` fuori da una lista
+   ammessa scritta nel test.
+4. Le coordinate mostrate (`air/MapPointSheet.tsx`) restano col punto:
+   sono un formato, non un numero da leggere.
+5. L'orologio (`WatchFormat.swift`) segue la stessa regola, nella lingua
+   in cui mostra i suoi testi; esce con la build nativa, non con l'OTA.
+6. I campi in cui si scrive un numero accettano già punto e virgola
+   (`units/distanceInput.ts`): non cambiano.
+
+**Scartato.** Tenere il punto nei numeri da cruscotto (proposta (b) della
+lettura): due modi di scrivere lo stesso giro nella stessa app.
+
+**Conseguenze.** I test della corsa, della bici, dell'acqua, del volo, della
+neve e della piscina che aspettano «4.01» nelle lingue con la virgola
+cambiano. Nessun file del motore, del server o del contratto: è solo come
+l'app scrive. `units/duration.ts` e `units/timeOfDay.ts` (TASK-576),
+`gym/planUnits.ts` (piani, Coach), `nutrition/weightText.ts` e
+`coach/rules.ts` usano già `decimal()` o passano numeri: restano come sono.

@@ -19,9 +19,9 @@ impediscono che tornino.
 - **Scelta 2, 2026-12-07** — «Sì, «tu» ovunque»: il francese dà del «tu» in
   tutti i testi, anche voce guida, orologio e Wear già approvati.
 - **Scelta 3, 2026-12-07** — «Sì, della lingua»: separatore decimale della
-  lingua ovunque (virgola in it/de/es/fr, punto in en). Regola in un ADR
-  (numero chiesto al Coordinatore: **ADR-XXXX**, da scrivere qui quando
-  arriva).
+  lingua ovunque (virgola in it/de/es/fr, punto in en). Regola in
+  **ADR-0454** (numero dal Coordinatore, 2026-12-07; voce scritta in
+  `DECISIONS.md` sul branch della parte 0).
 
 ## Ricontrollo su `origin/main` 534e4bd3 (2026-12-07)
 
@@ -100,9 +100,9 @@ day(s)» con `{count}`. Sono traduzioni di testi che esistono già.
 Orologio e Wear cambiano davvero solo con la prossima build nativa; i testi
 dell'app e della voce con l'OTA.
 
-### C — Decimali nella lingua (M) · ADR-XXXX
+### C — Decimali nella lingua (M) · ADR-0454
 
-1. ADR: «i numeri con decimali si scrivono col separatore della lingua
+1. ADR-0454 (già scritto nella parte 0): «i numeri con decimali col separatore della lingua
    dell'app (virgola in it/de/es/fr, punto in en), anche in corsa e sul
    cruscotto; mai `toFixed` per un testo visibile». Toglie la regola scritta
    solo nei commenti («two decimals and a point in every language»).
@@ -117,14 +117,33 @@ dell'app e della voce con l'OTA.
    `:134`, `:158`, `air/FlightLive.tsx:47`, `air/FlightAnalysisPage.tsx:92`
    e `:103`, `air/postFlightNumbers.ts:150`; neve
    `screens/SnowFinishCard.tsx:49`, `skimode/SkiSeason.tsx:37`,
-   `skimode/SkiEveningsBoard.tsx:19` e `:27`; piscina `pool/PoolDraw.tsx:37`.
+   `skimode/SkiEveningsBoard.tsx:19` e `:27`; piscina `pool/PoolDraw.tsx:37`;
+   Style `feed/styleWords.ts:235` (`stylePrice` fa già la virgola a mano:
+   passa a `decimalIn`, stesso risultato).
    Dove un valore torna a un calcolo (non a schermo) resta `toFixed`.
+   **Fuori da `i18n/`, letti il 2026-12-07 e da non toccare** (usano già
+   `decimal()` o passano numeri a `t()`, che mette la virgola):
+   `units/duration.ts`, `units/timeOfDay.ts` (TASK-576), `units/distanceInput.ts`
+   (accetta già punto e virgola), `gym/planUnits.ts` (`planWeight`,
+   `planDistance`, TASK-571 C / Coach), `gym/runDay.ts`, `game/goalText.ts`,
+   `profile/ProfileStats.tsx`, `nutrition/weightText.ts`, `coach/rules.ts`
+   (C3, il rapporto non si mostra). Orologio JS (`watch/watchRoute.ts`,
+   `guideTrace.ts`, `guideScenarios.ts`): coordinate, non testi.
+   **Lista ammessa del controllo** (`toFixed` che resta): chiavi e cache
+   (`route/previewFrame.ts`, `explore/RouteCard.tsx`,
+   `explore/exampleRoutes.ts`, `body/weightGoal.ts:119`,
+   `mapdraw/matching.ts`, `air/siteLandings.ts`, `game/pieceSegments.ts`),
+   URL e query (`places/photon.ts`, `explore/nearbyCities.ts`, `api/*.ts`),
+   GPX (`air/flightGpx.ts`, `social/drawingRoute.ts`), coordinate
+   (`air/MapPointSheet.tsx`, `watch/*.ts`), errori di sviluppo
+   (`route/exploreCatalogEditCases.ts`), `i18n/translate.ts` stesso.
 3. **Controllo `toFixed`**: come `appLocaleOnly.test.ts`, segnala `toFixed(`
    nei file d'interfaccia fuori da una lista ammessa (calcoli, chiavi, file
    GPX).
 4. Orologio `targets/watch/Core/Sources/WatchCore/WatchFormat.swift:94-108`
    (`String(format: "%.1f")`): **non in C**, va con la parte nativa
-   (domanda 3).
+   (domanda 3). I testi dell'orologio (`watchTexts.ts`,
+   `fr.lproj/*.strings`) non hanno numeri con decimali: li tocca solo B.
 
 ## Test
 
@@ -143,7 +162,8 @@ in CI:
 
 ## File toccati
 
-Parte 0: `docs/tasks/TASK-590.md`.
+Parte 0: `docs/tasks/TASK-590.md`, `docs/DECISIONS.md` (ADR-0454 e la
+sua riga d'indice).
 
 ```
 A: apps/mobile/src/i18n/{it,de,es,fr}.ts
@@ -157,8 +177,15 @@ A: apps/mobile/src/i18n/{it,de,es,fr}.ts
 B: apps/mobile/src/i18n/fr.ts, src/voice/fr.ts, src/watch/watchTexts.ts,
    targets/watch/fr.lproj/{Localizable,InfoPlist}.strings,
    targets/wear/texts/fr.strings, src/i18n/frenchRegister.test.ts (nuovo)
-C: docs/DECISIONS.md (ADR), i 22 file elencati in C2 e i loro test,
-   apps/mobile/src/i18n/noToFixed.test.ts (nuovo)
+C: apps/mobile/src/units/format.ts, units/runFormat.ts,
+   navigation/freeRun.ts, navigation/ride.ts, screens/RunDashboard.tsx,
+   feed/postSections.ts, feed/styleWords.ts, activities/activityText.ts,
+   water/waterUnits.ts, water/waterOutings.ts, water/waterNumbers.ts,
+   air/flightUnits.ts, air/FlightLive.tsx, air/FlightAnalysisPage.tsx,
+   air/postFlightNumbers.ts, screens/SnowFinishCard.tsx,
+   skimode/SkiSeason.tsx, skimode/SkiEveningsBoard.tsx, pool/PoolDraw.tsx
+   (19 file) e i loro test; apps/mobile/src/i18n/noToFixed.test.ts (nuovo).
+   ADR-0454 è già nella parte 0 (docs/DECISIONS.md).
 ```
 
 `i18n/*.ts` li tocca anche TASK-584 (yoga, voci nuove): T1 corregge le
@@ -180,7 +207,7 @@ righe al loro posto, nessuna coda, e unisce `main` prima di ogni push.
 
 ## Domande (al Coordinatore)
 
-1. **ADR** per la regola dei decimali (parte C): numero?
+1. ~~ADR per i decimali~~: ADR-0454 (Coordinatore, 2026-12-07), scritto.
 2. **`screens/RunDashboard.tsx`** è nella bozza #1798 (TASK-528 B, da unire
    al taglio nativo): C tocca le righe 765 e 783. Proposta: C le cambia in
    `main` e #1798 unisce `main` quando riparte.

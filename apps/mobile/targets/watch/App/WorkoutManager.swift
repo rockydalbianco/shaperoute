@@ -2,6 +2,7 @@ import Foundation
 import HealthKit
 import WatchCore
 import WatchKit
+import os
 
 /// The workout on the wrist (TASK-370 part A2, ADR-0314). WatchCore's
 /// `Workout` says the phase and the moving time, so a command that came
@@ -49,17 +50,25 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// The heart rates of the workout, for its average in the track.
     private var heartSum = 0.0
     private var heartCount = 0
-    /// The route followed and when the workout started, for the track.
-    private var followed: WatchRoute?
-    private var startedAtMs: Int64 = 0
-    /// Whether the end of the route was reached, read when the workout ends.
-    private var arrived = false
+    /// What the track of the workout going on needs (TASK-586, ADR-0457):
+    /// a new one at each start, taken out at the end.
+    private var record: WorkoutRecord?
+    /// The workouts ended and still saving in Apple Health, by their
+    /// session: the track goes to the phone from here, not from the
+    /// workout on the screen, which «Done» or a new start change.
+    private var endings: [ObjectIdentifier: Ending] = [:]
     private var stateSentAt: Int64 = 0
 
     /// The seconds of the countdown, as the phone's.
     static let countdownSeconds = 3
     /// How often the phone hears the heart rate and the distance.
     static let sendEveryMs: Int64 = 5000
+    /// How long a workout ended waits for Apple Health to save it before
+    /// its track goes to the phone without it (TASK-586 A5): the save
+    /// usually takes a second or two.
+    static let saveWaitS: UInt64 = 30
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "MuW.watch", category: "workout")
     /// Where the phone's units are kept.
     static let unitsKey = "units"
     /// Where the phone's heart rate zones are kept.
@@ -171,17 +180,14 @@ final class WorkoutManager: NSObject, ObservableObject {
         if let route {
             guide.begin(route)
         }
-        followed = route
-        arrived = false
-        startedAtMs = Self.now()
+        // A record of its own for every sport (TASK-586 A1).
+        record = WorkoutRecord(activity: sport.activity, startedAtMs: Self.now(), route: route)
         heartSum = 0
         heartCount = 0
         live.begin()
-        if sport.gps {
-            recorder.prepare(
-                store: store, ride: (route?.ride ?? false) || sport.speed != nil,
-                air: sport.activity == "paragliding", waves: sport.waves)
-        }
+        recorder.prepare(
+            store: store, gps: sport.gps, ride: (route?.ride ?? false) || sport.speed != nil,
+            air: sport.activity == "paragliding", waves: sport.waves)
         self.sport = sport
         workout = next
         distanceM = 0
@@ -257,22 +263,21 @@ final class WorkoutManager: NSObject, ObservableObject {
             session?.end()
             session = nil
             builder = nil
+            record = nil
             sport = nil
             workout = nil
             return
         }
-        guard apply(.end) else {
+        guard apply(.end), let ending = close(at: Date()) else {
             return
         }
-        arrived = guide.arrived
-        guide.stop()
-        recorder.stop()
         // The builder saves the workout when the session says it ended, and
         // the track goes to the phone then; without Apple Health, now.
-        if let session {
+        if let session = ending.session {
+            endings[ObjectIdentifier(session)] = ending
             session.end()
         } else {
-            sendTrack(endedAt: Date(), workout: nil)
+            deliver(ending, endedAt: ending.endedAt)
         }
     }
 
@@ -315,6 +320,80 @@ final class WorkoutManager: NSObject, ObservableObject {
         default:
             break
         }
+    }
+
+    // MARK: The end (TASK-586, ADR-0457)
+
+    /// The workout just ended: its record, with the log and the line the
+    /// recorder hands over, leaves the screen's workout with its session
+    /// and builder. A wait starts: without Apple Health's answer within
+    /// `saveWaitS`, the track goes without it.
+    private func close(at date: Date) -> Ending? {
+        guard var record, let workout else {
+            return nil
+        }
+        record.arrived = guide.arrived
+        guide.stop()
+        let handed = recorder.handOff()
+        record.log = handed.log
+        record.distanceM = distanceM
+        record.kcal = kcal
+        record.heartAvgBpm = heartAvgBpm
+        self.record = nil
+        let ending = Ending(
+            record: record, workout: workout, endedAt: date, session: session,
+            builder: builder, routeBuilder: handed.routeBuilder)
+        session = nil
+        builder = nil
+        if ending.session != nil {
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: Self.saveWaitS * 1_000_000_000)
+                guard let self, !ending.trackTaken else {
+                    return
+                }
+                Self.logger.error("Apple Health did not save the workout in time")
+                self.deliver(ending, endedAt: ending.endedAt)
+            }
+        }
+        return ending
+    }
+
+    /// The session of `ending` ended: Apple Health saves the workout, then
+    /// its line, then the track goes.
+    private func save(_ ending: Ending, endedAt date: Date) {
+        guard let builder = ending.builder else {
+            deliver(ending, endedAt: date)
+            return
+        }
+        builder.endCollection(withEnd: date) { _, _ in
+            builder.finishWorkout { saved, error in
+                let totals = Self.totals(of: builder)
+                let failure = error?.localizedDescription
+                Task { @MainActor [weak self] in
+                    if let failure {
+                        Self.logger.error("Workout not saved: \(failure)")
+                    }
+                    ending.finishRoute(with: saved)
+                    ending.record.distanceM = max(ending.record.distanceM, totals.metres ?? 0)
+                    ending.record.kcal = max(ending.record.kcal, totals.kcal ?? 0)
+                    self?.deliver(ending, endedAt: date)
+                }
+            }
+        }
+    }
+
+    /// The finished workout to the phone, as a file (part B3c), once: the
+    /// phone shows it until it is saved or let go of. A workout without the
+    /// GPS has no line, but its time, calories and heart all the same.
+    private func deliver(_ ending: Ending, endedAt date: Date) {
+        let endedAtMs = Self.ms(date)
+        guard
+            let track = ending.record.takeTrack(
+                endedAtMs: endedAtMs, movingMs: ending.workout.movingMs(at: endedAtMs))
+        else {
+            return
+        }
+        phone.sendTrack(track)
     }
 
     // MARK: The phases
@@ -390,43 +469,14 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
     }
 
-    private func saveWorkout(endedAt date: Date) {
-        guard let builder else {
+    private func collected(
+        from collecting: HKLiveWorkoutBuilder, metres: Double?, bpm: Double?, energy: Double?
+    ) {
+        // An ended workout's builder still collecting (TASK-586 A2): its
+        // totals are read when it is saved, not shown on the next workout.
+        guard collecting === builder else {
             return
         }
-        builder.endCollection(withEnd: date) { _, _ in
-            builder.finishWorkout { workout, _ in
-                Task { @MainActor [weak self] in
-                    self?.sendTrack(endedAt: date, workout: workout)
-                }
-            }
-        }
-        session = nil
-        self.builder = nil
-    }
-
-    /// The finished workout to the phone, as a file (part B3c): the phone
-    /// shows it until it is saved or let go of. A workout without the GPS
-    /// has no line, but its time, calories and heart all the same. The line
-    /// goes into the workout Apple Health saved, too.
-    private func sendTrack(endedAt date: Date, workout saved: HKWorkout?) {
-        recorder.stop()
-        recorder.finishRoute(with: saved)
-        guard let sport, let workout else {
-            return
-        }
-        let endedAtMs = Self.ms(date)
-        let track = recorder.log.track(
-            activity: sport.activity, startedAtMs: startedAtMs,
-            endedAtMs: max(endedAtMs, startedAtMs),
-            status: arrived ? .arrived : .stopped, route: followed, distanceM: distanceM,
-            movingMs: workout.movingMs(at: endedAtMs), kcal: kcal > 0 ? kcal : nil,
-            heartAvgBpm: heartAvgBpm)
-        phone.sendTrack(track)
-        followed = nil
-    }
-
-    private func collected(metres: Double?, bpm: Double?, energy: Double?) {
         if let metres {
             distanceM = metres
             if let workout {
@@ -455,21 +505,75 @@ final class WorkoutManager: NSObject, ObservableObject {
     }
 
     /// The system paused or resumed the session (the two buttons pressed
-    /// together): the same as from the screen.
-    private func sessionChanged(to state: HKWorkoutSessionState, at date: Date) {
+    /// together): the same as from the screen. A session of a workout
+    /// already ended saves it; the session of the workout going on ended by
+    /// the system (another workout app, an error) ends it as «Finish» does,
+    /// and saves it (TASK-586 A5). Any other session is an old one: nothing.
+    private func sessionChanged(
+        _ changed: HKWorkoutSession, to state: HKWorkoutSessionState, at date: Date
+    ) {
+        if state == .ended, let ending = endings.removeValue(forKey: ObjectIdentifier(changed)) {
+            save(ending, endedAt: date)
+            return
+        }
+        guard changed === session else {
+            return
+        }
         switch state {
         case .paused where phase == .running:
             _ = apply(.pause)
         case .running where phase == .paused:
             _ = apply(.resume)
         case .ended:
-            saveWorkout(endedAt: date)
+            Self.logger.notice("The system ended the workout's session")
+            endFromSystem(at: date, sessionEnded: true)
         default:
             break
         }
     }
 
+    /// The session failed: the workout ends as with «Finish», and the track
+    /// goes once Apple Health answers, or after `saveWaitS`.
+    private func sessionFailed(_ failed: HKWorkoutSession, failure: String) {
+        Self.logger.error("Workout session failed: \(failure)")
+        guard failed === session else {
+            return
+        }
+        endFromSystem(at: Date(), sessionEnded: false)
+    }
+
+    private func endFromSystem(at date: Date, sessionEnded: Bool) {
+        guard phase == .running || phase == .paused, apply(.end),
+            let ending = close(at: date)
+        else {
+            return
+        }
+        if sessionEnded {
+            save(ending, endedAt: date)
+        } else if let session = ending.session {
+            endings[ObjectIdentifier(session)] = ending
+            session.end()
+        } else {
+            deliver(ending, endedAt: date)
+        }
+    }
+
     // MARK: Units and clock
+
+    /// The distance and the energy `builder` collected so far.
+    nonisolated static func totals(
+        of builder: HKLiveWorkoutBuilder
+    ) -> (metres: Double?, kcal: Double?) {
+        var metres: Double?
+        for type in distanceTypes {
+            if let sum = builder.statistics(for: type)?.sumQuantity()?.doubleValue(for: .meter()) {
+                metres = max(metres ?? 0, sum)
+            }
+        }
+        let kcal = builder.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?
+            .doubleValue(for: .kilocalorie())
+        return (metres, kcal)
+    }
 
     /// The distances the watch may collect: one per kind of sport.
     nonisolated static var distanceTypes: Set<HKQuantityType> {
@@ -500,11 +604,16 @@ extension WorkoutManager: HKWorkoutSessionDelegate {
         from fromState: HKWorkoutSessionState, date: Date
     ) {
         Task { @MainActor in
-            self.sessionChanged(to: toState, at: date)
+            self.sessionChanged(workoutSession, to: toState, at: date)
         }
     }
 
-    nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {}
+    nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
+        let failure = error.localizedDescription
+        Task { @MainActor in
+            self.sessionFailed(workoutSession, failure: failure)
+        }
+    }
 }
 
 extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
@@ -533,7 +642,52 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
             }
         }
         Task { @MainActor in
-            self.collected(metres: metres, bpm: bpm, energy: energy)
+            self.collected(from: workoutBuilder, metres: metres, bpm: bpm, energy: energy)
+        }
+    }
+}
+
+/// A workout ended and on its way to the phone (TASK-586, ADR-0457): its
+/// record, its workout as it ended, the session and builders of Apple
+/// Health. Each wait (the save, `saveWaitS`) holds it; the record gives the
+/// track once.
+@MainActor
+private final class Ending {
+    var record: WorkoutRecord
+    let workout: Workout
+    /// «Finish», or when the system ended the session.
+    let endedAt: Date
+    let session: HKWorkoutSession?
+    let builder: HKLiveWorkoutBuilder?
+    private var routeBuilder: HKWorkoutRouteBuilder?
+
+    init(
+        record: WorkoutRecord, workout: Workout, endedAt: Date, session: HKWorkoutSession?,
+        builder: HKLiveWorkoutBuilder?, routeBuilder: HKWorkoutRouteBuilder?
+    ) {
+        self.record = record
+        self.workout = workout
+        self.endedAt = endedAt
+        self.session = session
+        self.builder = builder
+        self.routeBuilder = routeBuilder
+    }
+
+    var trackTaken: Bool {
+        record.trackTaken
+    }
+
+    /// The line added to the workout Apple Health saved, once; none when
+    /// it saved none.
+    func finishRoute(with saved: HKWorkout?) {
+        guard let routeBuilder else {
+            return
+        }
+        self.routeBuilder = nil
+        if let saved {
+            routeBuilder.finishRoute(with: saved, metadata: nil) { _, _ in }
+        } else {
+            routeBuilder.discard()
         }
     }
 }

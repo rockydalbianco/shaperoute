@@ -1,6 +1,6 @@
 # TASK-585 — Orologio: gli allenamenti non si mescolano e non si perdono (lato JS, OTA)
 
-**Stato**: In corso — parte A in main (#2185, 1651c8f9, OTA 40); parte B in PR #2190
+**Stato**: Done — A #2185 (1651c8f9), B #2190 (9359f552), 2026-12-07; restano OTA 40 e prova sul telefono
 **Fase**: scan 2026-12-05 sera, gruppo W1a · **Branch**: A `fix/TASK-585-watch-runs-ota`, B `fix/TASK-585-b-watch-leftovers` · **ADR**: ADR-0455
 
 ## Obiettivo
@@ -195,4 +195,12 @@ Risposte: 1 sì, in una seconda PR dopo A; 2 sì, dentro la PR di B;
 
 ## Esito
 
-*(a fine task)*
+Fatto il 2026-12-07 (ADR-0455). A #2185: `trackOf` tiene solo ciò che
+viene da `startedAtMs` in poi (stessi numeri per le tracce di oggi), un
+allenamento che non si salva lascia il file. B #2190: su iPhone i file
+`workout-<n>.json` rimasti in `FilesReceived/` si rileggono a ogni
+apertura; stessa attività e stesso inizio entrano una volta sola, con una
+sola notifica. Restano l'OTA 40 (Coordinatore) e la prova sul telefono
+dell'utente: una palestra dopo una corsa arriva senza linea; un allenamento
+finito con l'app chiusa compare alla riapertura. La correzione nativa di
+A1/A2/A5 è TASK-586.

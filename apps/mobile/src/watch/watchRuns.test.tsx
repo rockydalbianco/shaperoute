@@ -98,6 +98,18 @@ test("a file that is not a workout, or does not read, is only let go of", async 
   expect(pendingWatchRuns(fake)).toEqual([]);
 });
 
+test("a workout that cannot be kept keeps its file, not given back (TASK-585)", async () => {
+  const { fake, removed, told } = doors({ "file:///a": JSON.stringify(ALONG) });
+  // The disk full, or the file of the list not written.
+  fake.store.save = () => false;
+  const files = done();
+  expect(await receiveWatchFile(file("1", "file:///a"), files, fake)).toBe(false);
+  expect(removed).toEqual([]);
+  expect(files.done).not.toHaveBeenCalled();
+  expect(told).not.toHaveBeenCalled();
+  expect(pendingWatchRuns(fake)).toEqual([]);
+});
+
 test("the newest first, and only the last ones wait", async () => {
   const urls = Object.fromEntries(
     Array.from({ length: WATCH_RUNS_KEPT + 2 }, (_, i) => [

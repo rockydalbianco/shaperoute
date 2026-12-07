@@ -128,7 +128,9 @@ export function pendingWatchRuns(
 /**
  * A file of the watch: a workout is kept and told about, then the file is
  * removed and given back as done. Another file, or one that does not read,
- * is only given back. True when a workout was kept.
+ * is only removed and given back. A workout that could not be kept stays,
+ * its file in place and not given back (TASK-585): Wear's queue gives it
+ * again at the next opening. True when a workout was kept.
  */
 export async function receiveWatchFile(
   file: WatchFile,
@@ -136,6 +138,7 @@ export async function receiveWatchFile(
   doors: WatchRunDoors = PHONE_WATCH_RUN_DOORS,
 ): Promise<boolean> {
   let kept = false;
+  let failed = false;
   if (file.metadata.type === "track") {
     const text = doors.read(file.url);
     let json: unknown = null;
@@ -163,7 +166,11 @@ export async function receiveWatchFile(
         return n <= WATCH_RUNS_KEPT;
       });
       kept = doors.store.save(next);
+      failed = !kept;
     }
+  }
+  if (failed) {
+    return false;
   }
   doors.remove(file.url);
   files.done(file.id);

@@ -112,53 +112,62 @@ l'avviso non compare mai)
 - es: MuW no lee tus datos de movimiento y actividad física: registra tus actividades con tu ubicación.
 - fr: MuW ne lit pas tes données de mouvement et de forme : MuW enregistre tes activités avec ta position.
 
-## Parte A — codice (dopo il sì ai testi e il via del Coordinatore)
+## Parte A — codice (via del Coordinatore 2026-12-08) — PR #2191
 
-1. `app.json`: i due testi en nuovi di expo-image-picker; a expo-location
-   le opzioni `locationAlwaysAndWhenInUsePermission`,
-   `locationAlwaysPermission` (= testo «When In Use») e
-   `motionUsagePermission`.
-2. `locales/{en,it,de,es,fr}.json`: le chiavi `NSCameraUsageDescription`,
+**Scelta B, decisa dal Coordinatore su delega dell'utente (2026-12-08)**:
+`app.json` **non si tocca** (diff zero anche su `app.config.ts`,
+`fingerprint.config.js`, `package*.json`). La prima versione (1a0e4a60)
+cambiava le opzioni dei plugin in `app.json`: la sorgente `expoConfig` è
+comune alle due impronte, quindi si spostava anche l'impronta **Android**.
+Ora i testi approvati, inglese compreso, stanno solo in
+`locales/{en,it,de,es,fr}.json`, che @expo/fingerprint non conta: attese
+invariate le due impronte (iOS 8abaeb92…, Android 3e94d1b9…), le misura il
+Coordinatore sulla copia pulita.
+
+1. `locales/{en,it,de,es,fr}.json`: `NSCameraUsageDescription`,
    `NSPhotoLibraryUsageDescription`, `NSContactsUsageDescription`,
    `NSLocationAlwaysAndWhenInUseUsageDescription`,
    `NSLocationAlwaysUsageDescription`, `NSMotionUsageDescription`.
-3. Test `src/i18n/permissionLocales.test.ts` (**lo crea TASK-590 A, PR
-   #2186**: A parte solo dopo che #2186 è in `main`): `NOT_YET` si svuota;
-   `PLUGIN_KEYS` prende le 3 opzioni nuove di expo-location (senza, il
-   test fallisce di proposito); un controllo nuovo: ogni chiave che un
-   plugin scrive col suo testo predefinito inglese (oggi le 4 di
-   expo-location, `photosPermission`/`cameraPermission`/
-   `microphonePermission` di expo-image-picker, `contactsPermission`) ha
-   un testo in `app.json` o `false`, così un plugin nuovo o un'opzione
-   tolta non riporta «Allow $(PRODUCT_NAME)…».
-4. Nessuna dipendenza nuova. Verifica locale: solo quel test + `tsc`
-   (Mac carico); il resto in CI.
+2. `src/i18n/permissionLocales.test.ts` (di TASK-590 A, esteso): niente
+   lista d'attesa; conta anche le chiavi che un plugin scrive col suo testo
+   predefinito inglese (le 4 di expo-location, foto/fotocamera di
+   expo-image-picker, microfono, contatti; `false` la toglie) e vuole ognuna
+   in ogni `locales/*.json`.
+3. Nessuna dipendenza nuova. In locale: quel test e i due d'impronta
+   (16/16); il resto in CI.
 
-**Quando si unisce**: `app.json` cambia l'impronta (fingerprint) iOS di
-produzione. Unita in `main` prima del taglio, gli OTA pubblicati da `main`
-andrebbero a un runtime che nessun telefono ha. Quindi la PR resta
-**bozza fino al taglio nativo** e la unisce il Coordinatore insieme agli
-altri cambi nativi (come 586/587, #1798). Dopo la build: guardare
-l'Info.plist della `.ipa` (le 10 chiavi, i 5 `InfoPlist.strings`) e un
-avviso della fotocamera in italiano sul telefono.
+**Limite noto**: il testo **base** dell'Info.plist resta quello di
+`app.json` (fotocamera/foto vecchi) o il predefinito del plugin
+(«Allow $(PRODUCT_NAME)…» per Sempre/Movimento). Non si vede mai, perché
+ogni lingua, inglese compreso e il ripiego sull'inglese, ha il suo
+`InfoPlist.strings`. Da verificare nell'`.ipa` alla prossima build:
+10 chiavi × 5 lingue.
+
+**Quando si unisce**: se le due impronte risultano uguali, la PR non
+aspetta il taglio: esce da bozza, «#2191 pronta <sha>», entra in `main` ed
+esce con la prossima build nativa (gli `InfoPlist.strings` sono nativi, gli
+OTA non li portano). Se un'impronta si muove, resta bozza fino al taglio.
+Incroci su `locales/*.json`: 590 B2 e forse 586 C; chi entra secondo fa
+merge di `main`.
 
 ## File toccati
 
-A: `apps/mobile/app.json`, `apps/mobile/locales/{en,it,de,es,fr}.json`,
-`apps/mobile/src/i18n/permissionLocales.test.ts` (dopo #2186).
+A: `apps/mobile/locales/{en,it,de,es,fr}.json`,
+`apps/mobile/src/i18n/permissionLocales.test.ts`.
 Parte 0: `docs/tasks/TASK-591.md`.
 
 ## Criteri di accettazione
 
 - [x] Testi approvati dall'utente (1, 2, 3, 5; il 4 riusa un testo già approvato) — «Sì, approvati», 2026-12-08.
-- [ ] Le 10 chiavi dell'Info.plist hanno un testo in tutte e 5 le lingue; nessun «Allow $(PRODUCT_NAME)».
-- [ ] `permissionLocales.test.ts` senza lista d'attesa, col controllo dei testi predefiniti; CI verde.
-- [ ] PR unita al taglio nativo; Info.plist della build controllato.
+- [ ] Le 10 chiavi hanno un testo in tutte e 5 le lingue (`InfoPlist.strings`); nessun «Allow $(PRODUCT_NAME)» visibile.
+- [ ] `permissionLocales.test.ts` senza lista d'attesa, con le chiavi predefinite dei plugin; CI verde.
+- [ ] Impronte iOS e Android invariate (misura del Coordinatore).
+- [ ] PR in `main`; Info.plist e `InfoPlist.strings` dell'`.ipa` controllati dopo la build.
 
-## Domande al Coordinatore
+## Risposte del Coordinatore (2026-12-08)
 
-1. Via alla parte A dopo il sì dell'utente e #2186 in `main`, come bozza fino al taglio?
-2. La scelta «tengo le chiavi Sempre/Movimento con testi veri» basta qui o vuole un ADR?
+1. Via ad A dopo il sì dell'utente; prima in bozza, poi scelta B (sopra).
+2. Niente ADR: basta la nota «deciso dall'agente su delega dell'utente» qui.
 
 ## Esito
 

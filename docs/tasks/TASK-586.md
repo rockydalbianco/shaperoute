@@ -1,11 +1,16 @@
 # TASK-586 — Orologio: gli allenamenti non si perdono e non si mescolano (nativo)
 
 **Stato**: In corso — parte 0 presa dal Coordinatore (fork 5) il
-2026-12-08; via al codice di A come PR **in bozza** fino al taglio nativo
-(cambia l'impronta), che il Coordinatore fissa col sì dell'utente.
+2026-12-08. Regola (Coordinatore, correzione del 2026-12-08):
+`targets/watch/**` è fuori dalle impronte; una PR che tocca
+`targets/watch/App/*.swift` resta **in bozza** finché non passa una prova
+di compilazione del target dell'orologio sul Mac in un turno del
+Coordinatore, poi entra in `main` ed esce con la prossima build nativa.
+Solo WatchCore + XCTest: entra a CI verde.
 **A scritta** il 2026-12-08: PR in bozza #2194 (`fix/TASK-586-a-watch-record`
-72b2da38), `swift test` verde in locale (95 test, 7 nuovi); resta in bozza
-fino al taglio, poi le prove al polso della parte A. B dopo A.
+72b2da38), `swift test` verde in locale (95 test, 7 nuovi); in bozza fino
+al turno di compilazione, poi `main`; le prove al polso dopo la build. B
+dopo A. TASK-587 (ADR-0458) tocca `WorkoutManager.swift` dopo A in `main`.
 **Fase**: scan 2026-12-05 sera, gruppo W1b · **Branch**: parte 0
 `docs/TASK-586-part-0`; codice A `fix/TASK-586-a-watch-record`, B
 `fix/TASK-586-b-watch-outbox`, C `fix/TASK-586-c-watch-distance`, D
@@ -292,8 +297,9 @@ di TASK-585 (`watchRun.ts`, `watchRuns.ts`, `useWatchRuns.ts`,
 `watchLeftovers.ts`). **Conflitto con TASK-587** (W2: B1 messaggi ogni 5 s,
 B3 media del battito, D VoiceOver): tocca anch'esso
 `WorkoutManager.swift` e `PhoneLink.swift` → domanda 2.
-L'impronta iOS cambia (file sotto `targets/`): ogni PR esce solo col
-taglio nativo.
+`targets/watch/**` non sposta l'impronta: le PR con `App/*.swift` in
+bozza fino al turno di compilazione del Coordinatore; la parte JS di B
+(`useWatch.ts`, `watchLink.ts`) va con la build in cui esce B.
 
 ## Fuori scope
 

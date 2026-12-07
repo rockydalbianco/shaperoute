@@ -11417,7 +11417,11 @@ deduplicare solo sul telefono (gli orologi nuovi non devono mandare
 doppioni).
 
 **Conseguenze.** Ogni decisione sta in un tipo puro di WatchCore con
-XCTest (`watch.yml`); l'app fa da colla. L'impronta iOS cambia: le PR
-restano in bozza fino al taglio. Le mitigazioni di ADR-0455 restano per
+XCTest (`watch.yml`); l'app fa da colla. `targets/watch/**` è fuori
+dalle impronte (`WATCH_BUILD_PATHS` in `fingerprint.config.js`): una PR
+che tocca `targets/watch/App/*.swift` resta in bozza finché non passa una
+prova di compilazione del target dell'orologio sul Mac, in un turno del
+Coordinatore (la CI compila solo WatchCore); poi entra in `main` ed esce
+con la prossima build nativa. Le parti solo WatchCore entrano a CI verde. Le mitigazioni di ADR-0455 restano per
 gli orologi con la build vecchia. Wear ignora ancora l'ora dei comandi
 (fuori da TASK-586, la passa il Coordinatore).

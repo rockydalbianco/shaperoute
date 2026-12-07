@@ -1,0 +1,222 @@
+# TASK-587 — Apple Watch: batteria, VoiceOver e pulizia (nativo)
+
+**Stato**: Parte 0 — lista dei file al Coordinatore; nessun codice prima del suo via
+**Fase**: scan 2026-12-05 sera, gruppo W2 · **Branch**: parte 0 `docs/TASK-587-part-0` (senza PR); A `fix/TASK-587-a-watch-phone-wakes`, B `fix/TASK-587-b-watch-maps-voiceover`, C `chore/TASK-587-c-watch-switch-cleanup`, D `fix/TASK-587-d-watch-health-text` · **ADR**: da assegnare (fork 5)
+
+## Obiettivo
+
+L'app dell'Apple Watch consuma meno batteria (sua e dell'iPhone), si usa con
+VoiceOver, e perde il codice morto rimasto dall'interruttore `MUW_WATCH`. Il
+foglio dei permessi di Salute sull'orologio dice tutto ciò che legge.
+Tutto esce **solo con una build nativa** (taglio deciso dal Coordinatore col
+sì dell'utente). Nessuna dipendenza nuova.
+
+## Contesto da leggere
+
+- Scan: `out/scan-2026-12-05-sera/PROPOSTE.md` gruppo W2;
+  `out/scan-2026-12-05-sera/lettura/watch-nativo.md` §B, §D, §E, §F (non in git).
+- `docs/tasks/TASK-370.md` (l'app dell'orologio, ADR-0314), parti A2, B3b, B5.
+- Codice: `apps/mobile/targets/watch/App/{WorkoutManager,MuWWatchApp,LiveMapView,RouteMapView,GuideView,RoutesView}.swift`,
+  `targets/watch/Core/Sources/WatchCore/Guide/GuideDisplay.swift`,
+  `src/watch/{useWatch,watchTexts}.ts`, `app.config.ts`, `fingerprint.config.js`.
+
+## Riletto su `origin/main` 9b7f2531 (2026-12-08)
+
+Le righe dello scan (lette su dab1ea56) sono ancora giuste; i file Swift non
+sono cambiati da allora.
+
+- **B1** `WorkoutManager.swift:446-454`: ogni 5 s `heartRate` **e** `state`
+  con `sendMessage` se l'iPhone è raggiungibile; `:385`
+  `startMirroringToCompanionDevice` a ogni allenamento. Sul telefono **solo**
+  `useWatch.ts` ascolta i messaggi (`:155`), ed è montato solo durante una
+  corsa del telefono (`followWatch`); `useWatchRuns.ts` ascolta i file, non i
+  messaggi. Nessun `workoutSessionMirroringStartHandler` sull'iPhone. Quindi
+  in un allenamento partito dal polso ogni messaggio sveglia l'app iOS per
+  niente.
+  - Il telefono, quando segue l'orologio, usa dallo `state` solo la fase (non
+    la distanza) e dal `heartRate` il battito (`useWatch.ts:155-185`).
+  - Segnali che il telefono segue: un `start`/`command` dal telefono, e i
+    `settings` che `followWatch` manda appena monta (`useWatch.ts:93-99`,
+    unico chiamante di `watchSettings`), anche se l'orologio era già partito
+    dal polso.
+- **B2** `LiveMapView.swift:73-89`: camera animata a ogni fix, polilinea
+  ricostruita (fino a 1500 punti), senza `isLuminanceReduced`;
+  `RouteMapView.swift:16-20` sposta l'annotazione a ogni fix;
+  `MuWWatchApp.swift:236` `DetailsView` con `TimelineView(.periodic(by: 5))`
+  anche a schermo abbassato (`MetricsView`, `:159-162`, già passa a 60 s).
+- **B3** `WorkoutManager.swift:440-445` somma `mostRecentQuantity` a ogni
+  callback (media per callback, non per tempo); `:524-526`.
+  `statistics(for: heartRate).averageQuantity()` è la media che Salute mostra
+  (Wear la usa già).
+- **VoiceOver** `MuWWatchApp.swift:390-410` `MetricRow` (due elementi);
+  `:415-451` `HeartRow` (cuore senza nome, «bpm» e «Z3» a pezzi);
+  `:88-89` e `RoutesView.swift:69-70` emoji letta prima del nome;
+  `GuideView.swift:36,56` freccia nascosta, nessuna direzione detta.
+- **Pulizia** `app.config.ts:27-50` (`withWatchTarget`), `plugins/watchConfig.js`
+  e `.test.ts`, la riga `plugins/watchConfig.js` di
+  `fingerprint.config.js:68`; commenti superati in
+  `targets/watch/expo-target.config.js:1-6`,
+  `targets/live-activity/expo-target.config.js:1-4`,
+  `plugins/withWatchCore.js:8-9` (cita `src/watch/watchConfig.ts`, che non
+  esiste), `useWatch.ts:32-34,198-200`, `watchLink.ts:21-24`.
+- **Info.plist** `targets/watch/Info.plist:7-8`: `NSHealthShareUsageDescription`
+  parla solo del battito, ma l'orologio legge anche distanze ed energia
+  (`authorize()`, `:151-158`). Il testo viene da `watchTexts.ts:108-114`
+  (`WATCH_HEALTH_READ`), che `scripts/watch-texts.sh` copia nelle 5
+  `InfoPlist.strings`.
+- **Emerso rileggendo — CI e impronte**:
+  - Solo `WatchCore` (`targets/watch/Core`) ha test in CI (`watch.yml`,
+    `swift test` su macOS); `targets/watch/App/*.swift` non viene compilato
+    da nessun job. Per questo ogni decisione si mette in un file **nuovo** di
+    `WatchCore` con i suoi test, e l'App la chiama soltanto.
+  - `targets/watch/**` e `targets/live-activity/**` **non contano** in
+    nessuna impronta (`fingerprint.config.js:62-71`,
+    `__tests__/iosOnlyFingerprint.test.ts:122-132`). Le parti A, B e D quindi
+    non spostano il runtime; la sola C tocca file che contano
+    (`app.config.ts`, `fingerprint.config.js`, `plugins/`). → domanda al
+    Coordinatore qui sotto.
+
+## Come si fa (proposta)
+
+### Parte A — l'iPhone non viene svegliato per niente (B1, B3)
+
+1. Nuovo `WatchCore/PhoneUpdates.swift` (puro, testato): decide cosa mandare
+   al telefono. `following` acceso da un `start`/`command`/`settings` del
+   telefono, spento a `reset` e a ogni `start` dal polso.
+   - Telefono che segue: come oggi (stato e battito ogni 5 s, stato subito
+     ai cambi di fase).
+   - Telefono che non segue: **niente** `sendMessage`; lo stato solo con
+     `updateApplicationContext` ai cambi di fase (il telefono lo legge alla
+     prossima apertura), nessun battito.
+2. `WorkoutManager.swift`: usa `PhoneUpdates` in `changed()` e `collected`;
+   toglie `session.startMirroringToCompanionDevice` (`:385`) e il commento
+   di testa che promette il mirroring (`:11-12`).
+3. B3: nel delegate `averageQuantity()` del battito accanto a
+   `mostRecentQuantity()`; `heartAvgBpm` da lì; via `heartSum`/`heartCount`.
+- Unire battito e stato in un messaggio solo cambierebbe il contratto di
+  `WatchMessage` col telefono (OTA prima, poi nativa): **non** qui.
+- Il mirroring vero (battito al telefono senza WatchConnectivity) vuole un
+  modulo nativo sull'iPhone: non è in questo task. Togliere la chiamata è
+  la scelta tecnica, da registrare in ADR (deciso dall'agente su delega
+  dell'utente).
+
+### Parte B — mappe e VoiceOver (B2, accessibilità)
+
+1. Nuovo `WatchCore/MapPace.swift` (puro, testato): la camera si sposta al
+   più ogni 3 s; con lo schermo abbassato niente spostamenti.
+2. `LiveMapView.swift`, `RouteMapView.swift`: `isLuminanceReduced` →
+   mappa ferma; camera e punto con `MapPace`. `MuWWatchApp.swift`
+   `DetailsView` a 60 s con lo schermo abbassato, come `MetricsView`.
+3. VoiceOver, `MuWWatchApp.swift`: `MetricRow` combinato; `HeartRow` con
+   un'etichetta sola; emoji `accessibilityHidden` in `SportListView` e in
+   `RouteRow` (`RoutesView.swift`).
+4. `GuideView.swift`: `accessibilityValue` con la direzione. Nuovo
+   `WatchCore/GuideSpeech.swift` (puro, testato): dal `turn` del motore
+   (`GuideScreen.turn`) o, fuori percorso, dall'angolo → la chiave del testo.
+- **Nessun testo nuovo da approvare**: si riusano frasi già approvate e già
+  tradotte. Battito: «Heart rate» + numero + «bpm» + «Zone 3 Tempo» (le
+  voci `Zone N …` delle zone, `it.ts:930-934`). Guida: i 7 verbi delle
+  svolte della voce guida (`src/voice/<lingua>.ts`, «Turn left», «Continue
+  straight», «Make a U-turn»…). `watchTexts.ts` li aggiunge a
+  `WATCH_TEXTS` (le voci delle zone dalle tabelle; i verbi dalle tabelle
+  della voce, un elenco nuovo nel file) e `watch-texts.sh` rigenera le 5
+  `Localizable.strings`. Se il Coordinatore o l'utente preferiscono frasi
+  scritte apposta, diventano testi dell'utente.
+
+### Parte C — via l'interruttore `MUW_WATCH` (pulizia)
+
+- `app.config.ts`: via `withWatchTarget` e il suo commento.
+- Cancellati `plugins/watchConfig.js` e `plugins/watchConfig.test.ts`;
+  via la riga da `fingerprint.config.js` (`WATCH_BUILD_PATHS`).
+- Commenti corretti: i due `expo-target.config.js`, `withWatchCore.js`,
+  `useWatch.ts` (anche «every 5 s» dopo la parte A), `watchLink.ts`.
+- Impronta: da misurare al taglio con una copia pulita (metodo
+  `ios-fingerprint-clean-copy`); va fatta **solo** al taglio nativo.
+
+### Parte D — il testo di Salute dell'orologio (✎ testo dell'utente)
+
+Testo proposto (inglese e italiano; le altre 3 lingue dopo il sì):
+
+- en: «MuW reads your heart rate, distance and calories from Apple Health
+  during each activity, to show them on your watch, with the activity and in
+  your post. You can hide your heart rate before you publish.»
+- it: «MuW legge da Apple Salute il tuo battito, la distanza e le calorie
+  durante ogni attività, per mostrarli sull'orologio, con l'attività e nel
+  tuo post. Puoi nascondere il battito prima di pubblicare.»
+
+File: `watchTexts.ts` (`WATCH_HEALTH_READ`), `targets/watch/Info.plist`, le
+5 `InfoPlist.strings` rigenerate. Si fa insieme a B se il sì arriva prima.
+
+## Test (deterministici)
+
+- `swift test` di WatchCore (CI `watch.yml`): `PhoneUpdatesTests`,
+  `MapPaceTests`, `GuideSpeechTests` (file nuovi).
+- `jest` solo dei file toccati: `watchTexts.test.ts` (B, D),
+  `__tests__/iosOnlyFingerprint.test.ts` (C), `useWatch.test.tsx` (C, solo
+  commenti), `tsc`.
+- Nessuna build locale (Mac carico). Prova al polso dopo la build:
+  allenamento dal polso con l'iPhone vicino (nessun risveglio dell'app),
+  corsa dal telefono (battito sul telefono come prima), VoiceOver su
+  metriche, battito, lista sport, guida; schermo abbassato con la mappa.
+
+## File toccati
+
+Parte 0: `docs/tasks/TASK-587.md`.
+
+```
+A: apps/mobile/targets/watch/App/WorkoutManager.swift
+   apps/mobile/targets/watch/Core/Sources/WatchCore/PhoneUpdates.swift     (nuovo)
+   apps/mobile/targets/watch/Core/Tests/WatchCoreTests/PhoneUpdatesTests.swift (nuovo)
+B: apps/mobile/targets/watch/App/{MuWWatchApp,LiveMapView,RouteMapView,GuideView,RoutesView}.swift
+   apps/mobile/targets/watch/Core/Sources/WatchCore/{MapPace,GuideSpeech}.swift (nuovi)
+   apps/mobile/targets/watch/Core/Tests/WatchCoreTests/{MapPace,GuideSpeech}Tests.swift (nuovi)
+   apps/mobile/src/watch/watchTexts.ts, watchTexts.test.ts
+   apps/mobile/targets/watch/{en,it,de,es,fr}.lproj/Localizable.strings
+C: apps/mobile/app.config.ts, apps/mobile/fingerprint.config.js
+   apps/mobile/plugins/watchConfig.js, watchConfig.test.ts             (cancellati)
+   apps/mobile/plugins/withWatchCore.js
+   apps/mobile/targets/watch/expo-target.config.js
+   apps/mobile/targets/live-activity/expo-target.config.js             (solo commento)
+   apps/mobile/src/watch/useWatch.ts, watchLink.ts                     (solo commenti)
+D: apps/mobile/targets/watch/Info.plist
+   apps/mobile/src/watch/watchTexts.ts, watchTexts.test.ts
+   apps/mobile/targets/watch/{en,it,de,es,fr}.lproj/InfoPlist.strings
+```
+
+## Sovrapposizioni (per il Coordinatore)
+
+- **TASK-586** (W1b, stesso target): `WorkoutManager.swift` è di entrambi
+  (586: A1, A2, A5, forse A6/A7; 587 A: B1, B3, mirroring). Proposta:
+  **586 prima**, 587 A parte dal `main` con 586 dentro (o si allinea con
+  un merge di `main`). La media del battito: se 586 la mette nella
+  «fotografia» di fine allenamento (A2), 587 A cambia solo da dove viene.
+  `PhoneLink.swift` (586 A4) qui **non** si tocca; neanche
+  `TrackRecorder.swift`, `AppDelegate.swift`. F4 (`PhoneLink.swift:93`,
+  cosmetico) lo lascio a 586.
+- **TASK-590 B2** (bozza, «tu» francese dell'orologio): `watchTexts.ts`,
+  `fr.lproj/{Localizable,InfoPlist}.strings`. Proposta: 590 B2 prima,
+  587 B/D dopo con le `.strings` rigenerate; oppure l'ordine inverso, con
+  chi arriva secondo che rigenera. I verbi della voce guida in francese
+  vengono da `src/voice/fr.ts`, che 590 B1 passa al «tu»: meglio 590 B1
+  prima di 587 B.
+- **#1798** (TASK-528 B, Live Activity): nessun file in comune; le note C1–C4
+  dello scan restano per #1798. `targets/live-activity/expo-target.config.js`
+  (solo il commento, parte C) non è nella lista di #1798.
+- **TASK-591** (permessi iOS): `app.json`/`locales/*.json`; qui no. Ma
+  `watchTexts.ts` legge `NSHealthUpdateUsageDescription` da lì: se 591 la
+  cambia, si rigenerano le `InfoPlist.strings` dell'orologio.
+
+## Domande
+
+- **Al Coordinatore**: con `targets/watch/**` fuori dalle impronte, A, B e D
+  possono entrare in `main` appena verdi (escono con la prossima build
+  nativa, gli OTA non si fermano) o restano bozze «DO NOT MERGE until the
+  native cut» come #1798? Proposta: A, B, D unite quando verdi; C bozza
+  fino al taglio.
+- **All'utente** (solo D): il testo di Salute qui sopra.
+
+## Fuori scope
+
+- Perdita di dati dell'orologio (A1–A7): TASK-586 / TASK-585.
+- Live Activity (C1–C4 dello scan): #1798.
+- Testi dei permessi dell'iPhone: TASK-591.

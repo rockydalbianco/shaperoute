@@ -1,6 +1,6 @@
 # TASK-587 — Apple Watch: batteria, VoiceOver e pulizia (nativo)
 
-**Stato**: In corso — parte 0 presa dal Coordinatore (2026-12-08); A1 (solo WatchCore) avviata
+**Stato**: In corso — parte 0 presa dal Coordinatore (2026-12-08); A1 (solo WatchCore) in PR #2195
 **Fase**: scan 2026-12-05 sera, gruppo W2 · **Branch**: parte 0 `docs/TASK-587-part-0` (senza PR); A A1 `fix/TASK-587-a1-phone-updates`, A2 `fix/TASK-587-a2-watch-phone-wakes`, B `fix/TASK-587-b-watch-maps-voiceover`, C `chore/TASK-587-c-watch-switch-cleanup`, D `fix/TASK-587-d-watch-health-text` · **ADR**: ADR-0458 (parte A)
 
 ## Obiettivo
@@ -85,9 +85,9 @@ sono cambiati da allora.
    telefono, spento a `reset` e a ogni `start` dal polso.
    - Telefono che segue: come oggi (stato e battito ogni 5 s, stato subito
      ai cambi di fase).
-   - Telefono che non segue: **niente** `sendMessage`; lo stato solo con
-     `updateApplicationContext` ai cambi di fase (il telefono lo legge alla
-     prossima apertura), nessun battito.
+   - Telefono che non segue: **niente** (né messaggi né application
+     context, così `PhoneLink.swift` non si tocca); la schermata della
+     corsa che si apre manda i `settings` e lo stato arriva entro 5 s.
 2. `WorkoutManager.swift`: usa `PhoneUpdates` in `changed()` e `collected`;
    toglie `session.startMirroringToCompanionDevice` (`:385`) e il commento
    di testa che promette il mirroring (`:11-12`).

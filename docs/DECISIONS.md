@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda più battito e stato ogni 5 s (niente iPhone svegliato per niente), solo lo stato nell'application context ai cambi di fase; via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
+- ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 
 ## Voci nuove
 
@@ -704,15 +704,17 @@ telefono passa già dai messaggi (TASK-370 A3).
    `start` dal polso e alla fine dell'allenamento visto (`reset`).
 2. Telefono che segue: come prima (stato e battito ogni 5 s, stato subito
    a ogni cambio di fase).
-3. Telefono che non segue: nessun `sendMessage`; lo stato solo con
-   `updateApplicationContext` ai cambi di fase, che il telefono legge alla
-   prossima apertura; nessun battito.
+3. Telefono che non segue: **niente**, né messaggi né application
+   context. Nessuno sul telefono legge lo stato fuori dalla schermata della
+   corsa; quando questa si apre su un allenamento già in corso manda i
+   `settings`, l'orologio la segue e lo stato arriva alla misura dopo (≤ 5
+   s). Così `PhoneLink.swift` (di TASK-586) resta com'è.
 4. Via la chiamata `startMirroringToCompanionDevice`. Il mirroring vero
    (battito senza WatchConnectivity) vorrebbe un modulo nativo sull'iPhone:
    se serve, sarà un task suo.
 5. La regola sta in un file nuovo e puro di WatchCore,
    `PhoneUpdates.swift`, coi test in `swift test` (CI `watch.yml`):
-   `targets/watch/App/` non lo compila nessun job.
+   `targets/watch/App/` non lo compila nessun job. PR #2195 (A1).
 
 **Alternative scartate.** Unire battito e stato in un messaggio solo:
 cambia il contratto di `WatchMessage` col telefono (prima un OTA, poi la

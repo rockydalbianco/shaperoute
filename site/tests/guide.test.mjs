@@ -192,6 +192,11 @@ test("the page points only at files that exist, and loads nothing from elsewhere
     if (target.startsWith("#")) {
       continue;
     }
+    if (target === "https://getmuw.app/" || target.startsWith("https://getmuw.app/p/")) {
+      // Where the page is online and the picture of its link (TASK-588 F1).
+      assert.ok(existsSync(join(SITE, target.slice("https://getmuw.app/".length) || "index.html")), target);
+      continue;
+    }
     if (/^https?:/.test(target)) {
       // The only addresses outside the site are links: the map data's credit
       // and, without JavaScript too, the App Store (`config.js`).

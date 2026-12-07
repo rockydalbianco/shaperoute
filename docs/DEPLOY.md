@@ -1510,8 +1510,7 @@ passata ad `api.getmuw.app`, prima si ripubblica con l'indirizzo
 nome MuW è in `main` e con il sì dell'utente sulla pubblicazione. Il sito
 è statico, senza build (`SITO.md`): Caddy serve una copia dei soli file
 che la pagina carica, in `/srv/getmuw-site`. Restano fuori `tests/`,
-`tools/`, `package.json` e il merch spento (`merch.*`, `products.js`,
-`prints/`). La copia non viene da `/root/shaperoute`: Caddy gira come
+`tools/` e `package.json` (il merch è uscito dal sito, TASK-588). La copia non viene da `/root/shaperoute`: Caddy gira come
 utente `caddy` e non entra in `/root`.
 
 1. **I file**, sul server. `git fetch` aggiorna solo `origin/main`, non i

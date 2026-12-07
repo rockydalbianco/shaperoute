@@ -80,8 +80,10 @@ ancora, alle stesse righe:
    `p/`, `tools/make_privacy.mjs`, `make_support.mjs`,
    `make_account_deletion.mjs`, e «Profile» tolto da «Cos'è» solo se
    TASK-589 non l'ha già cambiato (lo dice il Coordinatore).
-6. `docs/DEPLOY.md:1513–1514`: «Restano fuori `tests/`, `tools/`,
-   `package.json`» (senza il merch).
+6. `docs/DEPLOY.md:1513–1514`: «Restano fuori `tests/`, `tools/` e
+   `package.json`» (senza il merch) — **non nella PR di codice**: sul branch
+   `docs/TASK-588-part-0`, entra col lotto documenti (Coordinatore,
+   2026-12-07).
 
 ### B — Difetti e accessibilità della home e della pagina del post (S) · `fix/TASK-588-b-site-defects`
 

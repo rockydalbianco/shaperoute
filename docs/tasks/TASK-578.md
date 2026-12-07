@@ -86,9 +86,14 @@ se il server ha un concorso aperto, o chiuso da meno di 7 giorni; in
 righe nella campanella. Per questo gli endpoint restano e la sola cosa che
 toglie i concorsi anche a loro è **non aprirne più**.
 
-**C'è un concorso aperto oggi?** Da leggere sul server (sola lettura,
-chiesto al Coordinatore il 2026-12-07; la query è al passo 1 di «Che cosa
-resta»). Il primo, «Animals», finiva il 2026-11-29 22:00Z.
+**C'è un concorso aperto oggi?** Sì, ma vuoto. Letto dal Coordinatore sul
+server il 2026-12-07 (sola lettura): la tabella ha un solo concorso, id
+`352727ce-8d13-4d9b-a166-cff714aa85bd`, dal 2026-11-16 08:00Z al
+2026-11-29 22:00Z, **`closed_at` vuoto**, senza tema, **0 iscritti**
+(`contest_entries`). È scaduto da una settimana e nessuno l'ha chiuso: per
+`GET /contests/current` è ancora «aperto», quindi le app senza l'OTA
+mostrano ancora la sua scheda in cima al Feed. Senza tema l'orologio non
+manda `contest_last_days`.
 
 ## Cosa è stato fatto (app)
 
@@ -189,15 +194,22 @@ la campanella.
 versioni dell'app con un OTA precedente, che chiamano ancora
 `/contests/current` a ogni apertura del Feed:
 
-1. *Subito, sola lettura*: c'è un concorso aperto?
-   `SELECT id, starts_at, ends_at, closed_at, theme IS NOT NULL AS themed
-   FROM contests ORDER BY starts_at DESC LIMIT 3;`
-   Se `closed_at` è vuoto, le app non aggiornate lo mostrano ancora e
-   l'orologio può mandare la push «ultimi giorni».
-2. *Se ce n'è uno aperto*: decidere come chiuderlo. `close` proclama il
-   vincitore e manda le push `contest_results` e `contest_won`: una
-   chiusura senza push non esiste ancora (sarebbe un comando nuovo o un
-   `UPDATE` a mano, da scrivere e provare).
+1. *Fatto il 2026-12-07 (Coordinatore, sola lettura)*: un concorso solo,
+   `352727ce…`, scaduto il 2026-11-29, mai chiuso, senza tema, 0 iscritti
+   (sopra, «C'è un concorso aperto oggi?»).
+2. *Scelta dell'utente, passo del Coordinatore*: chiuderlo o lasciarlo
+   così. **Chiuderlo** (`python -m shaperoute_api.contests close`, dopo
+   aver letto `standings`; `close --dry-run` dice chi vincerebbe senza
+   scrivere nulla): la scheda sparisce dalle app non aggiornate 7
+   giorni dopo la chiusura; senza tema il concorso conta i post pubblicati
+   per tutti nel periodo, non gli iscritti, quindi `standings` dice se c'è
+   un vincitore: se c'è, `close` gli manda la push `contest_won`, gli dà
+   «Winner» (che l'app aggiornata non mostra) e mette il suo post in cima
+   al Feed delle app non aggiornate per 7 giorni. **Lasciarlo aperto**:
+   nessuna push, ma le app senza l'OTA continuano a mostrare la scheda di
+   un concorso finito finché non si aggiornano. Una chiusura senza
+   vincitore e senza push non esiste ancora: sarebbe un comando nuovo, da
+   scrivere e provare.
 3. *Da ora*: non lanciare più `python -m shaperoute_api.contests open`.
    È il solo modo in cui un concorso nasce; senza, il server non manda
    nessuna push dei concorsi.

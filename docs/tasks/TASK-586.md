@@ -16,8 +16,16 @@ non dipende da A → PR in bozza #2196 (`fix/TASK-586-b1-watch-outbox`
 fdb62cdd, da `main`), `swift test` verde (97 test, 9 nuovi); stesso turno
 di compilazione. **B2** (età dei comandi + ripiego «end» JS, A7) tocca
 `WorkoutManager.swift` e usa il record di A: aspetta «#2194 in main».
-Comando del turno di compilazione (non lanciato): nella cartella delle note
-di sessione, `TASK-586-compile-watch.sh <sha>`. C ferma (regola della
+**Prova di compilazione fatta** il 2026-12-08 (turno del Coordinatore):
+albero c07dd86e = merge locale di #2194 72b2da38 + #2196 fdb62cdd,
+`xcodebuild -target watch -sdk watchsimulator` → BUILD SUCCEEDED, i 5 file
+compilati. Script in `out/TASK-586/compile-watch.sh` (copia del
+Coordinatore). #2194 e #2196 fuori da bozza, armate dal Coordinatore.
+B2 (anche lei con `App/*.swift`) in bozza fino alla prossima prova di
+compilazione, insieme alla A2 della 587. **Pulizia per B2**: l'avviso
+`WorkoutManager.swift:372` («'weak' ownership of capture 'self' differs
+from implicitly-captured strong reference in outer scope»): `[weak self]`
+anche sulle closure di `endCollection`/`finishWorkout` in `save`. C ferma (regola della
 notte: nessuna riga nuova nei permessi decisa senza l'utente).
 **Fase**: scan 2026-12-05 sera, gruppo W1b · **Branch**: parte 0
 `docs/TASK-586-part-0`; codice A `fix/TASK-586-a-watch-record`, B
@@ -239,6 +247,34 @@ stesso comando su iOS, niente su Android; `send` riuscito → nessun
 `transfer`. `watchLink.test.ts`: `send` rende `true/false`.
 
 ## Cosa va provato al polso (dopo la build, con l'utente o al simulatore)
+
+**Per la prossima build nativa (A #2194 + B1 #2196)**, in quest'ordine,
+con l'iPhone vicino e l'app MuW del telefono chiusa salvo dove detto:
+
+1. **Palestra dopo una corsa** (A1): corsa all'aperto di 2–3 minuti,
+   «Finish», «Done»; poi una palestra (o yoga/stretching) di 1 minuto con
+   una pausa, «Finish», «Done». Sul telefono: la palestra arriva **senza
+   linea** e con la sua sola pausa; la corsa con la sua linea.
+2. **«Done» subito** (A2): corsa di 1 minuto, «Finish» e «Done» appena si
+   può. Sul telefono arriva la corsa.
+3. **Nuova corsa subito dopo** (A2): corsa di 1 minuto, «Finish», «Done»,
+   nuova corsa **entro 5 secondi**, 2 minuti camminando. La seconda ha la
+   linea per tutti i 2 minuti (il GPS non si spegne); in Salute ognuna
+   delle due ha la sua linea, non scambiate.
+4. **Sessione chiusa dal sistema** (A5): corsa MuW in corso, poi
+   Allenamento di Apple → avvia un allenamento. MuW va al riepilogo; sul
+   telefono arriva **una** corsa (non due); premere «Done» in MuW.
+5. **Telefono lontano** (B1): iPhone in modalità aereo (o spento),
+   allenamento di 1 minuto sull'orologio, «Finish», «Done»; riaccendere
+   l'iPhone, aprire MuW sull'orologio e poi sul telefono → l'allenamento
+   arriva una volta sola.
+6. **Niente vecchi file** (B1): dopo i punti sopra, nessun
+   `workout-*.json` nella cache dell'app dell'orologio (Xcode → Devices →
+   contenitore dell'app, se l'utente vuole guardare; facoltativo).
+
+Esito atteso in una riga per punto («ok» / «no» + cosa si vede) da
+scrivere in «Esito». Le prove di B2, C, D sotto valgono per le build
+successive.
 
 - **A**: corsa all'aperto, «Finish», «Done» subito → la corsa arriva al
   telefono; poi subito una palestra → arriva senza linea; corsa, «Finish»,

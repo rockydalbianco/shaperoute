@@ -81,7 +81,20 @@ Chiavi nuove × 4 lingue: «{count} second left/seconds left», i due P4 al
 plurale, «RUN@@mark», il modello della data del calendario, «{goal} · {n}
 day(s)» con `{count}`. Sono traduzioni di testi che esistono già.
 
-### B — Il francese dà del «tu» ovunque (M)
+### B — Il francese dà del «tu» ovunque (M), in due PR
+
+Divisa dal Coordinatore il 2026-12-07: ciò che sta in `apps/mobile/targets/`
+entra nell'impronta nativa, e in `main` fermerebbe gli OTA alla 1.2.2.
+
+- **B1 (solo JS, con un OTA)**: punti 1, 2 e 5 qui sotto, **senza** le voci
+  di `fr.ts` che l'orologio legge (`watchTexts.ts` le copia nelle
+  `.strings`: cambiarle senza rigenerare fa fallire `watchTexts.test.ts`).
+- **B2 (bozza, «DO NOT MERGE until the native cut», come #1798, con
+  586/587)**: punti 3 e 4, cioè `watchTexts.ts`, le voci di `fr.ts`
+  dell'orologio e le `.strings` rigenerate di orologio e Wear.
+- `watchTexts.ts` non lo legge né `app.config.ts` né un plugin (grep del
+  2026-12-07); va in B2 perché senza le `.strings` il suo test fallisce.
+
 
 1. `src/i18n/fr.ts`: tutte le voci col «vous» di cortesia, gli imperativi in
    «-ez» e «votre/vos» → «tu» («Préparez-vous» → «Prépare-toi», «Votre
@@ -174,9 +187,11 @@ A: apps/mobile/src/i18n/{it,de,es,fr}.ts
    groupRuns/DayCalendar.tsx, activities/ActivityCalendar.tsx,
    favorites/FavoritesList.tsx, e i loro test
    apps/mobile/src/i18n/{permissionLocales,pluralsInT,tVariable}.test.ts (nuovi)
-B: apps/mobile/src/i18n/fr.ts, src/voice/fr.ts, src/watch/watchTexts.ts,
-   targets/watch/fr.lproj/{Localizable,InfoPlist}.strings,
-   targets/wear/texts/fr.strings, src/i18n/frenchRegister.test.ts (nuovo)
+B1: apps/mobile/src/i18n/fr.ts, src/voice/fr.ts,
+    src/i18n/frenchRegister.test.ts (nuovo)
+B2 (bozza): apps/mobile/src/watch/watchTexts.ts, src/i18n/fr.ts (voci
+    dell'orologio), targets/watch/fr.lproj/{Localizable,InfoPlist}.strings,
+    targets/wear/texts/fr.strings
 C: apps/mobile/src/units/format.ts, units/runFormat.ts,
    navigation/freeRun.ts, navigation/ride.ts, screens/RunDashboard.tsx,
    feed/postSections.ts, feed/styleWords.ts, activities/activityText.ts,
@@ -205,22 +220,21 @@ righe al loro posto, nessuna coda, e unisce `main` prima di ogni push.
 - `it.ts:4490` «corsa delle {time}» (modello meteo): testo nuovo in
   italiano, serve il sì dell'utente; fuori da T1.
 
-## Domande (al Coordinatore)
+## Domande (al Coordinatore) e risposte del 2026-12-07
 
-1. ~~ADR per i decimali~~: ADR-0454 (Coordinatore, 2026-12-07), scritto.
-2. **`screens/RunDashboard.tsx`** è nella bozza #1798 (TASK-528 B, da unire
-   al taglio nativo): C tocca le righe 765 e 783. Proposta: C le cambia in
-   `main` e #1798 unisce `main` quando riparte.
-3. **Orologio e Wear**: B rigenera `targets/watch/fr.lproj/*.strings` e
-   cambia `targets/wear/texts/fr.strings`; il decimale di
-   `WatchFormat.swift` è nativo. Toccano file di TASK-586/587 (orologio
-   nativo)? Proposta: B li cambia (sono solo testi, partono con la
-   prossima build); `WatchFormat.swift` va a 586/587 o al taglio nativo.
-4. **Chiavi nuove di A** (tradotte da testi inglesi che esistono già, es.
-   «RUN@@mark» = CORSA/LAUF/CARRERA/COURSE): bastano così o servono il sì
-   dell'utente? Proposta: bastano (la lettura le dava senza sì).
-5. **Ordine**: A → B → C, una PR alla volta. Proposta: A subito al via; B e
-   C dopo, uno alla volta (toccano tutti e due `fr.ts`/i test della corsa).
+1. ADR per i decimali → **ADR-0454**, scritto.
+2. `screens/RunDashboard.tsx` (bozza #1798) → **C lo cambia in `main`**,
+   #1798 unirà `main` al taglio nativo.
+3. Orologio e Wear → **B divisa in B1 (JS, OTA) e B2 (bozza al taglio
+   nativo)**; `WatchFormat.swift` (decimali) va a 586/587. Prima di
+   «pronta» di ogni PR: `git diff --name-only origin/main...HEAD` non tocca
+   `apps/mobile/targets`, `plugins`, `app.config.ts`, `package*.json`.
+4. Chiavi nuove e plurali di A, «tu» di B1 → **una domanda all'utente** per
+   PR, con l'elenco prima/dopo nelle 5 lingue e una proposta (per B1 un
+   campione più la regola), poi «pronta».
+5. Ordine → **A → B1 → C**, una PR alla volta; **via per A** il 2026-12-07.
+   Per C, lista dei file al Coordinatore prima del codice (584 lavora in
+   `yoga/`, 574 in `notifications/` e `ProfileLayer`).
 
 ## Esito
 

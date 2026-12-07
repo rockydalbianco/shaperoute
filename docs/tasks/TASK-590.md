@@ -1,6 +1,6 @@
 # TASK-590 — Traduzioni: correzioni, «tu» in francese, decimali della lingua
 
-**Stato**: Done (2026-12-08) — A, B1 in `main`, C armata; B2 in bozza fino al taglio nativo
+**Stato**: Done (2026-12-08) — A, B1 in `main`; C e B2 «pronte», armate dal Coordinatore
 **Fase**: 5 · **Branch**: `docs/TASK-590-part-0` (parte 0); parti A–C ognuna col suo branch `fix/TASK-590-…`
 
 ## Obiettivo
@@ -263,17 +263,21 @@ righe al loro posto, nessuna coda, e unisce `main` prima di ogni push.
   schede i decimali con la virgola in it/de/es/fr (es. «4,01 km»,
   «12,4 mph») — previsione dell'agente, da confermare dall'utente** (scelta
   3 già data; regola di notte del Coordinatore).
-- **B2** #2201, **bozza, «DO NOT MERGE until the native cut»**, 881e3a12:
-  3 voci di `fr.ts` lette dall'orologio, `WATCH_LOCATION` fr,
-  `targets/watch/fr.lproj/*.strings` rigenerate, `targets/wear/texts/fr.strings`;
-  il controllo registro legge anche `watchTexts.ts` e i 4 testi Wear.
-  Si unisce col taglio nativo (con #1798, 586, 587): prima unire `main`.
+- **B2** #2201, 881e3a12: 3 voci di `fr.ts` lette dall'orologio,
+  `WATCH_LOCATION` fr, `targets/watch/fr.lproj/*.strings` rigenerate,
+  `targets/wear/texts/fr.strings`; il controllo registro legge anche
+  `watchTexts.ts` e i 4 testi Wear. Aperta in bozza «al taglio», poi il
+  Coordinatore ha misurato le impronte sulla copia pulita (iOS 8abaeb92,
+  Android 3e94d1b9: uguali, `targets/watch` e `targets/wear/texts` ne sono
+  fuori): solo stringhe, niente da compilare → entra in `main` subito.
+  Orologio e Wear le mostrano dalla prossima build nativa, le 3 voci di
+  `fr.ts` sul telefono dal prossimo OTA.
 
 **Resta**
 
 - OTA con A, B1, C (sì dell'utente al Coordinatore) e prova sul telefono in
   francese e in italiano (decimali in corsa).
-- B2 al taglio nativo; `WatchFormat.swift` (decimali dell'orologio) a 586/587.
+- Orologio e Wear in francese col «tu» dalla prossima build nativa; `WatchFormat.swift` (decimali dell'orologio) a 586/587.
 - `RunDashboard.tsx` `:765`/`:783` → `decimal()` dopo #1798 (togliere la
   riga «after #1798» da `noToFixed.test.ts`).
 - Plurali da rileggere con un madrelingua, non toccati perché il conto è

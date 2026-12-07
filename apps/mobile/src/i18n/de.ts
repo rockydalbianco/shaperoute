@@ -2219,6 +2219,57 @@ export const DE: Table = {
   "Squat, hands on the floor, knees on your upper arms. Tip forward until your feet lift.":
     "In die Hocke gehen, Hände am Boden, Knie an den Oberarmen. Nach vorn kippen, bis die Füße abheben.",
   // end of TASK-531 part A
+  // TASK-584 part A1
+  "Half forward fold": "Halbe Vorbeuge",
+  "Humble warrior": "Demütiger Krieger",
+  "Revolved chair": "Gedrehter Stuhl",
+  "Revolved triangle": "Gedrehtes Dreieck",
+  "Revolved high lunge": "Gedrehter hoher Ausfallschritt",
+  "Revolved side angle": "Gedrehter Seitwinkel",
+  "Standing split": "Stehender Spagat",
+  "Hand to big toe": "Hand zum großen Zeh",
+  "Revolved half moon": "Gedrehter Halbmond",
+  Gate: "Tor",
+  Tiger: "Tiger",
+  Thunderbolt: "Fersensitz",
+  "Half camel": "Halbes Kamel",
+  "Revolved low lunge": "Gedrehter tiefer Ausfallschritt",
+  "Three-legged dog": "Dreibeiniger Hund",
+  "From a forward fold, lift your chest halfway, back flat, hands on your shins.":
+    "Aus der Vorbeuge die Brust halb anheben, Rücken gerade, Hände an den Schienbeinen.",
+  "Step your feet wide and reach your arms out to the sides, like a star.":
+    "Stell die Füße weit auseinander und streck die Arme zur Seite, wie ein Stern.",
+  "From Warrior I, clasp your hands behind you and bow your chest inside the front knee.":
+    "Aus Krieger I die Hände hinter dem Rücken verschränken und die Brust innen am vorderen Knie senken.",
+  "Sit low in Chair, palms together, and twist to hook one elbow outside the opposite knee.":
+    "Geh tief in den Stuhl, Hände zusammen, und dreh dich, bis ein Ellbogen außen am anderen Knie liegt.",
+  "Feet apart, hips facing forward. Bring the opposite hand to the front foot and reach the other arm up.":
+    "Füße auseinander, Hüfte nach vorn. Die Gegenhand zum vorderen Fuß, den anderen Arm nach oben strecken.",
+  "In a high lunge, palms together, twist toward the front leg, elbow outside the knee.":
+    "Im hohen Ausfallschritt, Hände zusammen, zum vorderen Bein drehen, Ellbogen außen am Knie.",
+  "In a deep lunge, twist and bring the opposite hand down outside the front foot. Other arm up.":
+    "Im tiefen Ausfallschritt drehen, die Gegenhand außen neben den vorderen Fuß. Den anderen Arm nach oben.",
+  "Fold forward on one leg, hands on the floor or shins, and lift the other leg high behind you.":
+    "Auf einem Bein nach vorn beugen, Hände am Boden oder an den Schienbeinen, das andere Bein hoch nach hinten heben.",
+  "Stand on one leg, hold the other big toe and straighten that leg in front. A strap helps.":
+    "Steh auf einem Bein, greif den großen Zeh des anderen und streck das Bein nach vorn. Ein Gurt hilft.",
+  "Balance on one leg, the other lifted behind. Twist, opposite hand to the floor, other arm up.":
+    "Auf einem Bein balancieren, das andere hinten gehoben. Drehen, Gegenhand zum Boden, den anderen Arm nach oben.",
+  "Kneel, stretch one leg out to the side and lean over it, the other arm reaching overhead.":
+    "Knie dich hin, streck ein Bein zur Seite und neig dich darüber, den anderen Arm über den Kopf gestreckt.",
+  "On hands and knees, reach one arm forward and the opposite leg back, long and level.":
+    "Im Vierfüßlerstand einen Arm nach vorn und das gegenüberliegende Bein nach hinten strecken, lang und waagrecht.",
+  "Kneel and sit back on your heels, back tall, hands on your thighs. A cushion helps the knees.":
+    "Knie dich hin und setz dich auf die Fersen, Rücken aufrecht, Hände auf den Oberschenkeln. Ein Kissen schont die Knie.",
+  "Kneel, reach one hand back to the heel and the other arm up. Lift the chest.":
+    "Knie dich hin, eine Hand nach hinten zur Ferse, den anderen Arm nach oben. Die Brust heben.",
+  "Back knee down, twist toward the front leg, hand on the knee or the floor, other arm up.":
+    "Hinteres Knie am Boden, zum vorderen Bein drehen, Hand aufs Knie oder auf den Boden, den anderen Arm nach oben.",
+  "From Child's pose, hold your heels and roll forward onto the top of your head, hips up.":
+    "Aus der Kindhaltung die Fersen fassen und nach vorn auf den Scheitel rollen, Hüfte hoch.",
+  "From Downward dog, lift one leg high behind you, hips level.":
+    "Aus dem herabschauenden Hund ein Bein hoch nach hinten heben, Hüfte gerade.",
+  // end of TASK-584 part A1
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Ein guter Start in den Tag",
   "Wind down before sleep": "Vor dem Schlafen zur Ruhe kommen",

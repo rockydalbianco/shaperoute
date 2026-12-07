@@ -1,6 +1,7 @@
 import { TABLES } from "../i18n/translate";
 import { ALL_EXERCISES, exerciseByKey } from "../stretch/allExercises";
 import { YOGA_EXERCISES } from "./exercisesYoga";
+import { YOGA_MORE_EXERCISES } from "./exercisesYogaMore";
 import { SANSKRIT_KEYS, sanskritName } from "./sanskrit";
 
 /** The stretching exercises that are yoga poses, by the name the app shows. */
@@ -66,10 +67,40 @@ const OF_YOGA: readonly string[] = [
   "Bakasana",
 ];
 
+/**
+ * The Sanskrit names of the poses TASK-584 adds, as the user approved them
+ * on 2026-12-07, in the order of `YOGA_MORE_EXERCISES`.
+ */
+const OF_YOGA_MORE: readonly string[] = [
+  "Ardha Uttanasana",
+  "Utthita Tadasana",
+  "Baddha Virabhadrasana",
+  "Parivrtta Utkatasana",
+  "Parivrtta Trikonasana",
+  "Parivrtta Alanasana",
+  "Parivrtta Parsvakonasana",
+  "Urdhva Prasarita Eka Padasana",
+  "Utthita Hasta Padangusthasana",
+  "Parivrtta Ardha Chandrasana",
+  "Parighasana",
+  "Vyaghrasana",
+  "Vajrasana",
+  "Ardha Ustrasana",
+  "Parivrtta Anjaneyasana",
+  "Sasangasana",
+  "Eka Pada Adho Mukha Svanasana",
+];
+
+/** Every exercise with a Sanskrit name: the yoga poses and the 18 stretches. */
+const NAMED = 37 + OF_YOGA_MORE.length + 18;
+
 describe("the Sanskrit names of the poses", () => {
   it("names every yoga pose, as approved", () => {
     expect(YOGA_EXERCISES.map((exercise) => sanskritName(exercise.key))).toEqual(
       OF_YOGA,
+    );
+    expect(YOGA_MORE_EXERCISES.map((exercise) => sanskritName(exercise.key))).toEqual(
+      OF_YOGA_MORE,
     );
   });
 
@@ -82,18 +113,19 @@ describe("the Sanskrit names of the poses", () => {
     }
   });
 
-  it("names those fifty-five and no other: an exercise without a Sanskrit name has none", () => {
-    expect(SANSKRIT_KEYS).toHaveLength(55);
+  it("names those and no other: an exercise without a Sanskrit name has none", () => {
+    expect(SANSKRIT_KEYS).toHaveLength(NAMED);
     expect([...SANSKRIT_KEYS].sort()).toEqual(
       [
         ...YOGA_EXERCISES.map((exercise) => exercise.key),
+        ...YOGA_MORE_EXERCISES.map((exercise) => exercise.key),
         ...OF_TODAY.map(([key]) => key),
       ].sort(),
     );
     const named = new Set(SANSKRIT_KEYS);
     const plain = ALL_EXERCISES.filter((exercise) => !named.has(exercise.key));
     // Since part B3 the 37 yoga poses are among the app's exercises.
-    expect(plain).toHaveLength(ALL_EXERCISES.length - 55);
+    expect(plain).toHaveLength(ALL_EXERCISES.length - NAMED);
     for (const exercise of plain) {
       expect(sanskritName(exercise.key)).toBeUndefined();
     }

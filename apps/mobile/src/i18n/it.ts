@@ -2199,6 +2199,57 @@ export const IT: Table = {
   "Squat, hands on the floor, knees on your upper arms. Tip forward until your feet lift.":
     "Accovacciati, mani a terra, ginocchia sulla parte alta delle braccia. Inclinati in avanti finché i piedi si staccano.",
   // end of TASK-531 part A
+  // TASK-584 part A1
+  "Half forward fold": "Mezzo piegamento in avanti",
+  "Humble warrior": "Guerriero umile",
+  "Revolved chair": "Sedia in torsione",
+  "Revolved triangle": "Triangolo in torsione",
+  "Revolved high lunge": "Affondo alto in torsione",
+  "Revolved side angle": "Angolo laterale in torsione",
+  "Standing split": "Spaccata in piedi",
+  "Hand to big toe": "Mano all'alluce",
+  "Revolved half moon": "Mezza luna in torsione",
+  Gate: "Cancello",
+  Tiger: "Tigre",
+  Thunderbolt: "Fulmine",
+  "Half camel": "Mezzo cammello",
+  "Revolved low lunge": "Affondo basso in torsione",
+  "Three-legged dog": "Cane a tre zampe",
+  "From a forward fold, lift your chest halfway, back flat, hands on your shins.":
+    "Dal piegamento in avanti, solleva il petto a metà, schiena piatta, mani sugli stinchi.",
+  "Step your feet wide and reach your arms out to the sides, like a star.":
+    "Apri i piedi larghi e allunga le braccia ai lati, come una stella.",
+  "From Warrior I, clasp your hands behind you and bow your chest inside the front knee.":
+    "Dal Guerriero I, intreccia le mani dietro la schiena e porta il petto dentro il ginocchio davanti.",
+  "Sit low in Chair, palms together, and twist to hook one elbow outside the opposite knee.":
+    "Scendi nella Sedia, mani giunte, e ruota fino ad agganciare un gomito fuori dal ginocchio opposto.",
+  "Feet apart, hips facing forward. Bring the opposite hand to the front foot and reach the other arm up.":
+    "Piedi divaricati, anche rivolte in avanti. Porta la mano opposta al piede davanti e allunga l'altro braccio in alto.",
+  "In a high lunge, palms together, twist toward the front leg, elbow outside the knee.":
+    "Nell'affondo alto, mani giunte, ruota verso la gamba davanti, gomito fuori dal ginocchio.",
+  "In a deep lunge, twist and bring the opposite hand down outside the front foot. Other arm up.":
+    "In un affondo profondo, ruota e porta la mano opposta a terra fuori dal piede davanti. L'altro braccio in alto.",
+  "Fold forward on one leg, hands on the floor or shins, and lift the other leg high behind you.":
+    "Piegati in avanti su una gamba, mani a terra o sugli stinchi, e solleva l'altra gamba in alto dietro di te.",
+  "Stand on one leg, hold the other big toe and straighten that leg in front. A strap helps.":
+    "In piedi su una gamba, prendi l'alluce dell'altra e distendi la gamba davanti. Una cinghia aiuta.",
+  "Balance on one leg, the other lifted behind. Twist, opposite hand to the floor, other arm up.":
+    "In equilibrio su una gamba, l'altra sollevata dietro. Ruota, mano opposta a terra, l'altro braccio in alto.",
+  "Kneel, stretch one leg out to the side and lean over it, the other arm reaching overhead.":
+    "In ginocchio, distendi una gamba di lato e piegati sopra di essa, l'altro braccio allungato sopra la testa.",
+  "On hands and knees, reach one arm forward and the opposite leg back, long and level.":
+    "A quattro zampe, allunga un braccio in avanti e la gamba opposta indietro, lunghi e in linea.",
+  "Kneel and sit back on your heels, back tall, hands on your thighs. A cushion helps the knees.":
+    "In ginocchio, siediti sui talloni, schiena dritta, mani sulle cosce. Un cuscino aiuta le ginocchia.",
+  "Kneel, reach one hand back to the heel and the other arm up. Lift the chest.":
+    "In ginocchio, porta una mano al tallone dietro e l'altro braccio in alto. Solleva il petto.",
+  "Back knee down, twist toward the front leg, hand on the knee or the floor, other arm up.":
+    "Ginocchio dietro a terra, ruota verso la gamba davanti, mano sul ginocchio o a terra, l'altro braccio in alto.",
+  "From Child's pose, hold your heels and roll forward onto the top of your head, hips up.":
+    "Dalla posizione del bambino, prendi i talloni e rotola in avanti sulla sommità della testa, anche in alto.",
+  "From Downward dog, lift one leg high behind you, hips level.":
+    "Dal Cane a testa in giù, solleva una gamba in alto dietro di te, anche alla stessa altezza.",
+  // end of TASK-584 part A1
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buon inizio di giornata",
   "Wind down before sleep": "Rallenta prima di dormire",

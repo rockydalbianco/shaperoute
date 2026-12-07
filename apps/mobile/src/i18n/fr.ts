@@ -2208,6 +2208,57 @@ export const FR: Table = {
   "Squat, hands on the floor, knees on your upper arms. Tip forward until your feet lift.":
     "Accroupissez-vous, mains au sol, genoux sur le haut des bras. Basculez vers l'avant jusqu'à ce que les pieds décollent.",
   // end of TASK-531 part A
+  // TASK-584 part A1
+  "Half forward fold": "Demi-flexion avant",
+  "Humble warrior": "Guerrier humble",
+  "Revolved chair": "Chaise en torsion",
+  "Revolved triangle": "Triangle en torsion",
+  "Revolved high lunge": "Fente haute en torsion",
+  "Revolved side angle": "Angle latéral en torsion",
+  "Standing split": "Grand écart debout",
+  "Hand to big toe": "Main au gros orteil",
+  "Revolved half moon": "Demi-lune en torsion",
+  Gate: "Porte",
+  Tiger: "Tigre",
+  Thunderbolt: "Diamant",
+  "Half camel": "Demi-chameau",
+  "Revolved low lunge": "Fente basse en torsion",
+  "Three-legged dog": "Chien à trois pattes",
+  "From a forward fold, lift your chest halfway, back flat, hands on your shins.":
+    "Depuis la flexion avant, relève la poitrine à mi-hauteur, dos plat, mains sur les tibias.",
+  "Step your feet wide and reach your arms out to the sides, like a star.":
+    "Écarte largement les pieds et tends les bras sur les côtés, comme une étoile.",
+  "From Warrior I, clasp your hands behind you and bow your chest inside the front knee.":
+    "Depuis le Guerrier I, croise les mains dans le dos et descends la poitrine à l'intérieur du genou avant.",
+  "Sit low in Chair, palms together, and twist to hook one elbow outside the opposite knee.":
+    "Descends en Chaise, mains jointes, et tourne pour placer un coude à l'extérieur du genou opposé.",
+  "Feet apart, hips facing forward. Bring the opposite hand to the front foot and reach the other arm up.":
+    "Pieds écartés, hanches face à l'avant. Pose la main opposée près du pied avant et tends l'autre bras vers le haut.",
+  "In a high lunge, palms together, twist toward the front leg, elbow outside the knee.":
+    "En fente haute, mains jointes, tourne vers la jambe avant, coude à l'extérieur du genou.",
+  "In a deep lunge, twist and bring the opposite hand down outside the front foot. Other arm up.":
+    "En fente profonde, tourne et pose la main opposée à l'extérieur du pied avant. L'autre bras vers le haut.",
+  "Fold forward on one leg, hands on the floor or shins, and lift the other leg high behind you.":
+    "Penche-toi en avant sur une jambe, mains au sol ou sur les tibias, et lève haut l'autre jambe derrière toi.",
+  "Stand on one leg, hold the other big toe and straighten that leg in front. A strap helps.":
+    "Debout sur une jambe, attrape le gros orteil de l'autre et tends la jambe devant. Une sangle aide.",
+  "Balance on one leg, the other lifted behind. Twist, opposite hand to the floor, other arm up.":
+    "En équilibre sur une jambe, l'autre levée derrière. Tourne, main opposée au sol, l'autre bras en haut.",
+  "Kneel, stretch one leg out to the side and lean over it, the other arm reaching overhead.":
+    "À genoux, tends une jambe sur le côté et penche-toi dessus, l'autre bras tendu au-dessus de la tête.",
+  "On hands and knees, reach one arm forward and the opposite leg back, long and level.":
+    "À quatre pattes, tends un bras devant et la jambe opposée derrière, longs et à l'horizontale.",
+  "Kneel and sit back on your heels, back tall, hands on your thighs. A cushion helps the knees.":
+    "À genoux, assieds-toi sur les talons, dos droit, mains sur les cuisses. Un coussin soulage les genoux.",
+  "Kneel, reach one hand back to the heel and the other arm up. Lift the chest.":
+    "À genoux, porte une main vers le talon derrière et l'autre bras en haut. Ouvre la poitrine.",
+  "Back knee down, twist toward the front leg, hand on the knee or the floor, other arm up.":
+    "Genou arrière au sol, tourne vers la jambe avant, main sur le genou ou au sol, l'autre bras en haut.",
+  "From Child's pose, hold your heels and roll forward onto the top of your head, hips up.":
+    "Depuis la posture de l'enfant, tiens tes talons et roule vers l'avant sur le sommet du crâne, hanches en haut.",
+  "From Downward dog, lift one leg high behind you, hips level.":
+    "Depuis le Chien tête en bas, lève une jambe haut derrière toi, hanches à niveau.",
+  // end of TASK-584 part A1
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un bon début de journée",
   "Wind down before sleep": "Détendez-vous avant de dormir",

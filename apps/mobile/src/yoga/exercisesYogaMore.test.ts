@@ -1,0 +1,222 @@
+import { ALL_EXERCISES, exerciseByKey, isMove } from "../stretch/allExercises";
+import { STAND } from "../stretch/poses";
+import { YOGA_EXERCISES } from "./exercisesYoga";
+import { YOGA_MORE_EXERCISES } from "./exercisesYogaMore";
+
+/**
+ * The poses, their names and their lines as the user approved them on
+ * 2026-12-07 (TASK-584 part A1, `out/yoga-corsi/v2/TESTI-A1.md`), in the
+ * order of that list. A word changed here is a word the user has not read.
+ */
+const APPROVED: readonly (readonly [key: string, name: string, howTo: string])[] = [
+  [
+    "halfFold",
+    "Half forward fold",
+    "From a forward fold, lift your chest halfway, back flat, hands on your shins.",
+  ],
+  [
+    "star",
+    "Star",
+    "Step your feet wide and reach your arms out to the sides, like a star.",
+  ],
+  [
+    "humbleWarrior",
+    "Humble warrior",
+    "From Warrior I, clasp your hands behind you and bow your chest inside the front knee.",
+  ],
+  [
+    "revolvedChair",
+    "Revolved chair",
+    "Sit low in Chair, palms together, and twist to hook one elbow outside the opposite knee.",
+  ],
+  [
+    "revolvedTriangle",
+    "Revolved triangle",
+    "Feet apart, hips facing forward. Bring the opposite hand to the front foot and reach the other arm up.",
+  ],
+  [
+    "revolvedHighLunge",
+    "Revolved high lunge",
+    "In a high lunge, palms together, twist toward the front leg, elbow outside the knee.",
+  ],
+  [
+    "revolvedSideAngle",
+    "Revolved side angle",
+    "In a deep lunge, twist and bring the opposite hand down outside the front foot. Other arm up.",
+  ],
+  [
+    "standingSplit",
+    "Standing split",
+    "Fold forward on one leg, hands on the floor or shins, and lift the other leg high behind you.",
+  ],
+  [
+    "handToBigToe",
+    "Hand to big toe",
+    "Stand on one leg, hold the other big toe and straighten that leg in front. A strap helps.",
+  ],
+  [
+    "revolvedHalfMoon",
+    "Revolved half moon",
+    "Balance on one leg, the other lifted behind. Twist, opposite hand to the floor, other arm up.",
+  ],
+  [
+    "gate",
+    "Gate",
+    "Kneel, stretch one leg out to the side and lean over it, the other arm reaching overhead.",
+  ],
+  [
+    "tiger",
+    "Tiger",
+    "On hands and knees, reach one arm forward and the opposite leg back, long and level.",
+  ],
+  [
+    "thunderbolt",
+    "Thunderbolt",
+    "Kneel and sit back on your heels, back tall, hands on your thighs. A cushion helps the knees.",
+  ],
+  [
+    "halfCamel",
+    "Half camel",
+    "Kneel, reach one hand back to the heel and the other arm up. Lift the chest.",
+  ],
+  [
+    "revolvedLowLunge",
+    "Revolved low lunge",
+    "Back knee down, twist toward the front leg, hand on the knee or the floor, other arm up.",
+  ],
+  [
+    "rabbit",
+    "Rabbit",
+    "From Child's pose, hold your heels and roll forward onto the top of your head, hips up.",
+  ],
+  [
+    "threeLeggedDog",
+    "Three-legged dog",
+    "From Downward dog, lift one leg high behind you, hips level.",
+  ],
+];
+
+const keysWhere = (test: (exercise: (typeof YOGA_MORE_EXERCISES)[number]) => boolean) =>
+  YOGA_MORE_EXERCISES.filter(test).map((exercise) => exercise.key);
+
+describe("the yoga poses TASK-584 adds", () => {
+  it("are the approved ones, with their names and lines word for word", () => {
+    expect(
+      YOGA_MORE_EXERCISES.map((exercise) => [exercise.key, exercise.name, exercise.howTo]),
+    ).toEqual(APPROVED);
+  });
+
+  it("take no key, no name and no line of another exercise, nor of each other", () => {
+    const before = ALL_EXERCISES.filter(
+      (exercise) => !YOGA_MORE_EXERCISES.includes(exercise),
+    );
+    expect(before).toHaveLength(65 + YOGA_EXERCISES.length);
+    const keys = new Set(before.map((exercise) => exercise.key));
+    const names = new Set(before.map((exercise) => exercise.name));
+    const lines = new Set(before.map((exercise) => exercise.howTo));
+    for (const exercise of YOGA_MORE_EXERCISES) {
+      expect(keys.has(exercise.key)).toBe(false);
+      expect(names.has(exercise.name)).toBe(false);
+      expect(lines.has(exercise.howTo)).toBe(false);
+    }
+    for (const pick of ["key", "name", "howTo"] as const) {
+      expect(new Set(YOGA_MORE_EXERCISES.map((exercise) => exercise[pick])).size).toBe(
+        YOGA_MORE_EXERCISES.length,
+      );
+    }
+  });
+
+  it("come last among the app's exercises, after the poses of TASK-531", () => {
+    expect(ALL_EXERCISES.slice(-YOGA_MORE_EXERCISES.length)).toEqual(YOGA_MORE_EXERCISES);
+    for (const exercise of YOGA_MORE_EXERCISES) {
+      expect(exerciseByKey(exercise.key)).toBe(exercise);
+    }
+  });
+
+  it("have keys of letters and digits only, as a routine's name allows", () => {
+    for (const exercise of YOGA_MORE_EXERCISES) {
+      expect(exercise.key).toMatch(/^[a-z][A-Za-z0-9]*$/);
+    }
+  });
+
+  it("are all held, with a pose and a breath; none is a movement", () => {
+    for (const exercise of YOGA_MORE_EXERCISES) {
+      expect(isMove(exercise)).toBe(false);
+      expect(exercise.kind).toBeUndefined();
+      expect(exercise.tempoMs).toBeUndefined();
+      if (exercise.front === undefined) {
+        expect(exercise.pose).not.toBe(STAND);
+        expect(exercise.breath).toBeDefined();
+        expect(exercise.frontBreath).toBeUndefined();
+      } else {
+        expect(exercise.pose).toBe(STAND);
+        expect(exercise.breath).toBeUndefined();
+        expect(exercise.frontBreath).toBeDefined();
+      }
+    }
+  });
+
+  it("are held one side at a time, but for the half fold, the star, the thunderbolt and the rabbit", () => {
+    expect(keysWhere((exercise) => !exercise.sides)).toEqual([
+      "halfFold",
+      "star",
+      "thunderbolt",
+      "rabbit",
+    ]);
+  });
+
+  it("keep the four the list calls intense for whoever asks «Intense»", () => {
+    for (const exercise of YOGA_MORE_EXERCISES) {
+      expect(["gentle", "intense"]).toContain(exercise.level);
+    }
+    expect(keysWhere((exercise) => exercise.level === "intense")).toEqual([
+      "revolvedSideAngle",
+      "standingSplit",
+      "handToBigToe",
+      "revolvedHalfMoon",
+    ]);
+  });
+
+  it("are standing for the list's «standing», on the floor for the others", () => {
+    expect(keysWhere((exercise) => exercise.position === "standing")).toEqual([
+      "halfFold",
+      "star",
+      "humbleWarrior",
+      "revolvedChair",
+      "revolvedTriangle",
+      "revolvedHighLunge",
+      "revolvedSideAngle",
+      "standingSplit",
+      "handToBigToe",
+      "revolvedHalfMoon",
+    ]);
+    expect(keysWhere((exercise) => exercise.position === "floor")).toEqual([
+      "gate",
+      "tiger",
+      "thunderbolt",
+      "halfCamel",
+      "revolvedLowLunge",
+      "rabbit",
+      "threeLeggedDog",
+    ]);
+  });
+
+  it("are held 20 seconds where they take strength or balance, a minute to sit, 30 otherwise", () => {
+    for (const exercise of YOGA_MORE_EXERCISES) {
+      expect([20, 30, 60]).toContain(exercise.seconds);
+      if (exercise.level === "intense") {
+        expect(exercise.seconds).toBe(20);
+      }
+    }
+    expect(keysWhere((exercise) => exercise.seconds === 60)).toEqual(["thunderbolt"]);
+  });
+
+  it("say how in one or two short sentences", () => {
+    for (const exercise of YOGA_MORE_EXERCISES) {
+      expect(exercise.name.length).toBeGreaterThan(2);
+      expect(exercise.howTo.length).toBeGreaterThan(20);
+      expect(exercise.howTo.length).toBeLessThan(110);
+      expect(exercise.howTo.endsWith(".")).toBe(true);
+    }
+  });
+});

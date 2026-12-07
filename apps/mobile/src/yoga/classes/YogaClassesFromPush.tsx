@@ -20,8 +20,9 @@ type Props = {
  * The yoga classes a touched notification asked for (TASK-574 part C2,
  * ADR-0447): «… cancelled the class …» opens the list of «Classes» in a
  * window of its own over the app, in any mode, as «Nutrition» opens from
- * its push. The list is read again, so a class cancelled shows as such and
- * one gone with its teacher's account is no longer there. Closed, what was
+ * its push. The list is read again: the API lists no cancelled class, so
+ * the one of the push is no longer there, and the others to book are.
+ * Closed, what was
  * under it is there again.
  */
 export function YogaClassesFromPushHost({ fetchFn }: Props) {

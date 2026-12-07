@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
  * The yoga classes asked for from outside their page (TASK-574 part C2,
  * ADR-0447): the push or the bell line «… cancelled the class …» touched.
  * The class may be gone with its teacher's account, so the door asks for
- * the list, never for one class: a class cancelled shows there as such.
+ * the list, never for one class: a cancelled class is no longer listed.
  *
  * `ProfileLayer` shows the list over the app (`YogaClassesFromPushHost`)
  * and takes it down when it is closed.

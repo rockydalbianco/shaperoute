@@ -51,7 +51,8 @@ export type TapTarget =
    * «Settings», where «Download my data» downloads it. */
   | { kind: "settings" }
   /** A booked yoga class was cancelled (TASK-574 part C2): the yoga
-   * classes, where it shows as cancelled or is no longer listed. */
+   * classes, read again: the API lists no cancelled class, so it is no
+   * longer there, and the others to book are. */
   | { kind: "yoga_classes" };
 
 /** The kind of the push of a food photo's list (docs/API.md). */

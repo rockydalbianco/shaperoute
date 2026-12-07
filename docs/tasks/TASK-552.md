@@ -735,12 +735,18 @@ le partite dello sport di prima.
 ### Il post della partita (G1, deciso dall'agente su delega dell'utente)
 
 Prima parte di G (scelta 11), partita dal post della partita al chiuso che
-nel Feed era una casella vuota. PR #2198 (df0b8d3d):
+nel Feed era una casella vuota. In due PR, come le ha divise il
+Coordinatore: G1a = server e contratto, PR #2198 (dcc40041), che entra
+per prima e va sul server con il suo passo; G1b = app, PR a parte dopo
+G1a, che può entrare prima del passo server perché con un 404, un errore
+o senza rete il post resta com'è (testato):
 - `GET /drawings/{id}/match` (`match_posts.py`), con la regola della
   piscina: risultato, squadre, formato, minuti dei propri gol e,
   all'aperto, il campo con la mappa di calore. Mai ruolo, cartellini,
   assist o battito. Le coordinate del campo non dicono più della traccia,
-  che nel post è già intera (ADR-0330).
+  che nel post è già intera (ADR-0330). Per un minorenne vale ciò che
+  già vale per il suo post: la scheda segue la visibilità del disegno
+  (`drawing_seen_sql`), non ne aggiunge una sua.
 - Nel Feed la scheda prende il posto della linea; nella pagina del post sta
   sotto la mappa. Una partita al chiuso senza ancora la sua scheda mostra la
   casella dello sport; in «Già registrate» del «+» la riga è come in «Le mie

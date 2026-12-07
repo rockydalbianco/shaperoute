@@ -1,5 +1,6 @@
 import * as Notifications from "expo-notifications";
-import { File } from "expo-file-system";
+import { Directory, File, Paths } from "expo-file-system";
+import { Platform } from "react-native";
 
 import { currentOwner, onOwnerChange } from "../account/currentOwner";
 import { t } from "../i18n";
@@ -42,6 +43,13 @@ function isKept(value: unknown): value is Kept {
   );
 }
 
+/** Where the Apple Watch package copies each file it receives, in the
+ * app's documents (react-native-watch-connectivity, `didReceiveFile`). */
+export const WATCH_FILES_FOLDER = "FilesReceived";
+
+/** A file found in that folder. */
+export type WatchFileFound = { name: string; url: string };
+
 /** What the app keeps and how it tells: the tests put their own. */
 export type WatchRunDoors = {
   store: KeptList<Kept>;
@@ -50,6 +58,8 @@ export type WatchRunDoors = {
   remove: (url: string) => void;
   notify: () => Promise<void>;
   now: () => number;
+  /** The files left in WATCH_FILES_FOLDER (TASK-585); none when absent. */
+  leftovers?: () => WatchFileFound[];
 };
 
 export const PHONE_WATCH_RUN_DOORS: WatchRunDoors = {
@@ -83,6 +93,27 @@ export const PHONE_WATCH_RUN_DOORS: WatchRunDoors = {
     }
   },
   now: Date.now,
+  leftovers() {
+    // Wear's own queue is on disk and gives its files again (WearFiles.kt);
+    // the Apple Watch package's queue lives only while the app runs.
+    if (Platform.OS !== "ios") {
+      return [];
+    }
+    try {
+      const folder = new Directory(Paths.document, WATCH_FILES_FOLDER);
+      if (!folder.exists) {
+        return [];
+      }
+      return folder
+        .list()
+        .flatMap((entry) =>
+          entry instanceof File ? [{ name: entry.name, url: entry.uri }] : [],
+        );
+    } catch {
+      // Not listed: the next opening tries again.
+      return [];
+    }
+  },
 };
 
 const listeners = new Set<() => void>();
@@ -130,7 +161,10 @@ export function pendingWatchRuns(
  * removed and given back as done. Another file, or one that does not read,
  * is only removed and given back. A workout that could not be kept stays,
  * its file in place and not given back (TASK-585): Wear's queue gives it
- * again at the next opening. True when a workout was kept.
+ * again at the next opening, and on the iPhone so does the folder
+ * (watchLeftovers.ts). The same workout come again, of the same sport and
+ * started at the same moment (ADR-0455), takes the place of the one waiting
+ * and is not told about twice. True when a workout was kept.
  */
 export async function receiveWatchFile(
   file: WatchFile,
@@ -139,6 +173,7 @@ export async function receiveWatchFile(
 ): Promise<boolean> {
   let kept = false;
   let failed = false;
+  let again = false;
   if (file.metadata.type === "track") {
     const text = doors.read(file.url);
     let json: unknown = null;
@@ -147,15 +182,29 @@ export async function receiveWatchFile(
     } catch {
       json = null;
     }
-    if (decodeWatchTrack(json).ok) {
+    const read = decodeWatchTrack(json);
+    if (read.ok) {
       const owner = currentOwner();
-      const list = doors.store.load().filter((run) => run.id !== file.id);
       const came: Kept = {
         id: file.id,
         receivedAtMs: doors.now(),
         file: json,
         ...(owner !== null ? { owner } : {}),
       };
+      const sameWorkout = (run: Kept): boolean => {
+        if (run.owner !== came.owner) {
+          return false;
+        }
+        const other = decodeWatchTrack(run.file);
+        return (
+          other.ok &&
+          other.track.activity === read.track.activity &&
+          other.track.startedAtMs === read.track.startedAtMs
+        );
+      };
+      const waiting = doors.store.load();
+      again = waiting.some(sameWorkout);
+      const list = waiting.filter((run) => run.id !== file.id && !sameWorkout(run));
       // At most WATCH_RUNS_KEPT of each account: another's are never pushed
       // out by this one's (TASK-507).
       const sorted = [came, ...list].sort((a, b) => b.receivedAtMs - a.receivedAtMs);
@@ -176,7 +225,9 @@ export async function receiveWatchFile(
   files.done(file.id);
   if (kept) {
     changed();
-    await doors.notify();
+    if (!again) {
+      await doors.notify();
+    }
   }
   return kept;
 }

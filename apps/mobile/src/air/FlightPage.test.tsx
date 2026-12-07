@@ -245,10 +245,10 @@ test("the words, in each language", () => {
       "Schwaches GPS · ±{m} m: warte im Freien",
     ],
     [
-      "Vos vols",
+      "Tes vols",
       "Prêt à décoller",
       "Partager en direct au départ",
-      "GPS faible · ±{m} m : attendez à découvert",
+      "GPS faible · ±{m} m : attends à découvert",
     ],
     [
       "Tus vuelos",

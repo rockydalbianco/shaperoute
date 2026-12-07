@@ -162,6 +162,25 @@ inglese e nelle quattro lingue, approvati dall'utente il 2026-12-07
 Nomi tradotti non letterali dove la lingua ha già il suo: «Thunderbolt» è
 Fersensitz (de) e Diamant/Diamante (fr/es), «Rabbit» è Lièvre (fr).
 
+## Parte A1 — foto e previsione (notte 2026-12-07/08)
+
+Foto dal simulatore (iPhone Air, turno del Coordinatore): le 17 posizioni
+in inglese e in italiano, la pagina «Posizioni» con 74 voci, la pagina di
+una posizione (`out/yoga-corsi/v2/shots/a1-*.png` nel checkout
+principale). Le figure sono tutte al loro posto.
+
+**Previsione dell'agente, da confermare dall'utente**: per la notte
+l'utente ha chiesto di non fermarsi sulle sue risposte («vai avanti con una
+previsione»). La previsione è un «sì» alle foto e ai nomi della A1 così
+come sono, «Lapin» in francese compreso. #2187 va «pronta» con questa
+previsione; il Coordinatore la mette tra le cose da confermare la
+mattina. Se l'utente cambia qualcosa, basta una PR piccola. L'OTA resta
+legato al suo sì.
+
+Aggiunto alla lista dei file (Coordinatore, 2026-12-08):
+`apps/mobile/src/stretch/categories.test.ts`, solo il conteggio
+(in attesa dell'ok).
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-584.md`, `docs/STATUS.md`, `docs/DECISIONS.md`

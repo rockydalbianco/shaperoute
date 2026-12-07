@@ -1,8 +1,8 @@
 # TASK-575 — Rete di sicurezza tra app e server, e test dove mancano
 
-**Stato**: In corso · parte 0 chiusa; A, B1, B2, C1, D1, C2a, C2c, C3a in
-`main`; C2b, C2d, C3b, C4-groups, C4-social-yoga, D2 armate; restano
-C4-match (dopo #2142) e C4-gym-pool (dopo #2129) · 2026-12-05
+**Stato**: Done · 2026-12-07 · tutte le parti in `main` (ultime C4-match
+#2179 f731f9bc e C4-gym-pool #2181 e087b806); restano OTA 39 e prova sul
+telefono (Coordinatore)
 **Fase**: 5 · **Filone**: piccola corsia · **Branch**: `docs/TASK-575-part-0`
 (parte 0, senza PR), poi un branch e una PR per parte
 **Origine**: scansione 2026-12-05 pomeriggio, gruppo 5
@@ -417,25 +417,25 @@ Nessuna: è tutto tecnico, senza effetti visibili.
 
 ## Criteri di accettazione
 
-- [ ] A: un test del motore che apre una connessione TCP senza
+- [x] A: un test del motore che apre una connessione TCP senza
       `@pytest.mark.network` fallisce con un messaggio chiaro; i test
       esistenti restano verdi in CI; un `import shaperoute_api` messo in
       `route_engine/` fa fallire `test_module_boundary.py`.
-- [ ] B1: le 21 risposte della tabella passano il guard dell'app in
+- [x] B1: le 21 risposte della tabella passano il guard dell'app in
       `fixtureContract.test.ts` (o la correzione decisa è nel diff); il meta-test fallisce
       se si aggiunge un esempio che nessun test legge e che non è nella
       lista «controllato dall'API».
-- [ ] B2: `api/runStats.ts` non ridichiara più i tre tipi del volo; `tsc`
+- [x] B2: `api/runStats.ts` non ridichiara più i tre tipi del volo; `tsc`
       verde.
-- [ ] C1: `guards.test.ts` copre array, `null`, `NaN`, `Infinity`,
+- [x] C1: `guards.test.ts` copre array, `null`, `NaN`, `Infinity`,
       negativi, nullable.
-- [ ] C2–C4: `grep -rn "function isRecord\|const isRecord\|function isNumber\|const isNumber" apps/mobile/src`
+- [x] C2–C4: `grep -rn "function isRecord\|const isRecord\|function isNumber\|const isNumber" apps/mobile/src`
       non trova più nulla fuori da `api/guards.ts` (C4 nel turno di chi
       tiene le cartelle); test toccati verdi.
-- [ ] D1: i quattro test nuovi verdi, nessun file esistente cambiato.
-- [ ] D2: il wizard importa le sei funzioni da `planWizardWeeks.ts`;
+- [x] D1: i quattro test nuovi verdi, nessun file esistente cambiato.
+- [x] D2: il wizard importa le sei funzioni da `planWizardWeeks.ts`;
       test verdi; nessun cambio visibile.
-- [ ] Per ogni PR il diff tocca solo i file della sua parte.
+- [x] Per ogni PR il diff tocca solo i file della sua parte.
 
 ## Registro
 
@@ -468,3 +468,23 @@ Nessuna: è tutto tecnico, senza effetti visibili.
   `pool/poolStore.ts`) dopo #2129 della 572. Fuori dal task, da proporre se
   serve: gli `isObject` privati di `api/surfaceWinds.ts`,
   `api/waterSportSpots.ts`, `api/winds.ts` (stessa regola di `isRecord`).
+- 2026-12-05 — in `main` anche C2b #2145 0affb830, C2d #2152 48cf419b, C3b
+  #2149 1e413f39, C4-groups #2153 088898e3, C4-social-yoga #2154 8c83765d,
+  D2 #2157 1e93bcc8.
+- 2026-12-07 — C4-match #2179 in `main` f731f9bc (sessione della 552);
+  C4-gym-pool #2181 in `main` e087b806: `isNumber` locale di
+  `gym/workoutStore.ts` e `pool/poolStore.ts` → `isFiniteNumber`; i
+  controlli d'oggetto locali restano (accettano gli array, `isRecord` no).
+  Il grep di C2–C4 su e087b806 trova solo guard composti
+  (`isNumberOrNull`, `isNumbers`, …) e l'`isRecord` di `api/gymHistory.ts`,
+  che è il guard di `GymHistoryRecord`, non una copia.
+
+## Esito
+
+Done il 2026-12-07: tutte le parti (A, B1, B2, C1, C2a–d, C3a–b, C4 ×4, D1,
+D2) sono in `main`. «Oggetto» e «numero» si decidono in `api/guards.ts`
+(ADR-0452), ogni risposta d'esempio letta dall'app passa per il suo guard
+in un test, i test del motore non vanno in rete. Nessun cambio visibile.
+Restano OTA 39 e prova sul telefono (Coordinatore); fuori dal task gli
+`isObject` privati di `api/surfaceWinds.ts`, `api/waterSportSpots.ts`,
+`api/winds.ts`.

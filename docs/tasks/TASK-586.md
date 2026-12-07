@@ -1,13 +1,13 @@
 # TASK-586 — Orologio: gli allenamenti non si perdono e non si mescolano (nativo)
 
-**Stato**: Todo — parte 0 scritta il 2026-12-08; nessun codice prima del sì
-del Coordinatore (fork 5); il codice entra solo per il taglio nativo che il
-Coordinatore programma.
+**Stato**: In corso — parte 0 presa dal Coordinatore (fork 5) il
+2026-12-08; via al codice di A come PR **in bozza** fino al taglio nativo
+(cambia l'impronta), che il Coordinatore fissa col sì dell'utente.
 **Fase**: scan 2026-12-05 sera, gruppo W1b · **Branch**: parte 0
 `docs/TASK-586-part-0`; codice A `fix/TASK-586-a-watch-record`, B
 `fix/TASK-586-b-watch-outbox`, C `fix/TASK-586-c-watch-distance`, D
-`fix/TASK-586-d-watch-recovery` · **ADR**: da chiedere al Coordinatore
-(domanda 1)
+`fix/TASK-586-d-watch-recovery` · **ADR**: ADR-0457 (precisazione di
+ADR-0314)
 
 ## Obiettivo
 
@@ -160,7 +160,13 @@ Righe dello scan (lette su dab1ea56) ancora giuste; nessun cambio sotto
 ### Parte C — A6: la distanza di carrozzina e degli sport senza distanza Salute
 
 10. `.distanceWheelchair` in lettura, scrittura e `distanceTypes` →
-    **una riga in più nel foglio dei permessi di Salute** (domanda 3).
+    **una riga in più nel foglio dei permessi di Salute**: scelta
+    dell'utente, la chiede questo task (una domanda, con la proposta)
+    quando arriva a C; senza sì, C fa solo il ripiego GPS. Col sì tocca
+    anche **TASK-591** (testi dei permessi: `NSHealthShareUsageDescription`
+    e `NSHealthUpdateUsageDescription` dell'orologio devono nominare le
+    distanze) e la **scheda App Privacy** dello Store (dati di Salute
+    raccolti): avvisare il Coordinatore prima della PR.
 11. **WatchCore, file nuovo `TrackDistance.swift`** (puro): metri del
     `TrackLog` senza le pause (stessa formula di
     `RouteProgress.metresBetween`). **Ripiego**: per uno sport con GPS, se
@@ -288,15 +294,39 @@ taglio nativo.
 
 - B1–B3, D, F1 della lettura (TASK-587), C1–C4 (#1798), permessi iOS del
   telefono (TASK-591).
-- Lo stesso controllo dell'età dei comandi su Wear (`WorkoutController.kt`)
-  e l'outbox su Wear: Wear manda già la traccia in modo sincrono; il
-  ripiego «end» del telefono resta solo iOS (domanda 4).
+- **Per TASK-527 (Wear), la passa il Coordinatore**: Wear ignora `at` nei
+  comandi del telefono (`WorkoutController.kt:165-199`); serve lo stesso
+  controllo d'età (`at` prima di `startedAtMs − 5000` → ignorato) prima
+  che il telefono possa rimandare in coda «end» anche su Android. Qui il
+  ripiego resta solo iOS. L'outbox su Wear non serve: Wear manda la
+  traccia in modo sincrono a END.
 - Il mirroring della sessione verso il telefono
   (`startMirroringToCompanionDevice`): è B1, TASK-587.
 - Togliere le mitigazioni JS di TASK-585.
 - Testi nuovi o schermate nuove sull'orologio.
 
-## Domande per il Coordinatore
+## La parte JS di B regge col binario vecchio?
+
+**No: resta in bozza con B, nello stesso taglio.** Il ripiego del
+telefono rimanda «end» con `transferUserInfo`, che può arrivare in
+ritardo; un orologio con la build di oggi ignora `at`
+(`WorkoutManager.swift:288-318`) e un «end» arrivato tardi chiuderebbe
+l'allenamento **successivo**. Il telefono non sa quale build ha
+l'orologio (nessun campo di versione nei messaggi), e un OTA sul runtime
+di oggi girerebbe con l'app dell'orologio di oggi. Il solo cambio di
+`watchLink.ts` (`send` che dice se è riuscito) è innocuo ma senza effetto
+da solo: va con B.
+
+## Domande per il Coordinatore (risposte 2026-12-08)
+
+Risposte: 1 ADR-0457, voce intera sul ramo docs; 2 sì, 586 A prima, 587
+dopo su `WorkoutManager.swift` e `PhoneLink.swift` (lo dice il
+Coordinatore alla 587); 3 scelta dell'utente, la chiede questo task
+arrivato a C, senza sì solo ripiego GPS, avvisare 591 e App Privacy;
+4 `TASK-527.md` non si tocca: riga in «Fuori scope», la passa il
+Coordinatore; 5 ordine ok, taglio non in calendario. Via al codice di A in
+bozza; in locale solo `swift test` di WatchCore con carico a 5 minuti
+< 15; niente xcodebuild né simulatore.
 
 1. **ADR**: le scelte (record per allenamento, una traccia sola, ripiego a
    30 s, outbox in Application Support con 14 giorni/50 file, età dei

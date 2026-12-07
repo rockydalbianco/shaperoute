@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0314, precisazione ADR-0457 (TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario per il recupero dopo un crash · 2026-12-08 · Attiva
 
 ## Voci nuove
 
@@ -11361,3 +11362,62 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0457 — L'orologio non perde e non mescola gli allenamenti (precisazione di ADR-0314)
+
+**Data**: 2026-12-08 · **Stato**: Attiva · **Task**: TASK-586 (scan
+2026-12-05 sera, W1b) · numero e risposte dal Coordinatore (fork 5).
+Deciso dall'agente su delega dell'utente. Codice nativo: esce solo con un
+taglio nativo; la parte JS che attenua col solo OTA è ADR-0455 (TASK-585).
+
+**Contesto.** Sull'Apple Watch il registratore si azzerava solo per gli
+sport con GPS (una palestra dopo una corsa portava la linea della corsa);
+la traccia partiva nella callback di HealthKit leggendo lo stato del
+manager, che «Done» o un nuovo avvio avevano già cambiato (traccia mai
+mandata, GPS del nuovo allenamento spento, linea nuova attaccata
+all'allenamento vecchio in Salute); una sessione chiusa dal sistema
+mandava due tracce; senza sessione attivata la traccia spariva, i file
+stavano in Caches e nessun invio fallito si ripeteva; l'orologio ignorava
+l'ora dei comandi; la carrozzina non aveva distanza; un crash perdeva
+tutto.
+
+**Decisione.**
+
+1. **Un record per allenamento** (`WorkoutRecord` in WatchCore, puro): a
+   ogni avvio, per ogni sport, un record nuovo con traccia vuota. A
+   «Finish» il record esce dal manager insieme al `Workout` e al
+   costruttore della linea di Salute; il salvataggio e l'invio lavorano su
+   quella copia. `takeTrack` dà la traccia **una volta sola**.
+2. **Fine dal sistema**: una sessione che finisce mentre l'allenamento è in
+   corso o in pausa lo porta prima al riepilogo, come «Finish»; un errore
+   della sessione si registra e fa lo stesso. **Ripiego a 30 s**: se
+   HealthKit non chiude l'allenamento entro 30 s da «Finish», la traccia
+   parte senza l'allenamento di Salute.
+3. **Uscita delle tracce** in `Application Support/outbox/`, scritta anche
+   senza sessione attivata, mandata ad attivazione avvenuta, cancellata a
+   trasferimento riuscito, rimandata se fallito o se all'avvio non è fra i
+   trasferimenti in corso; si butta oltre 14 giorni o 50 file, i più
+   vecchi prima. Nome e metadati del file non cambiano (ADR-0455 li usa).
+4. **Età dei comandi**: un comando del telefono con `at` prima di
+   `startedAtMs − 5000` ms (il `CLOCK_SLACK_MS` del telefono) è ignorato.
+   Solo dopo, e solo su iOS, il telefono rimanda in coda un «end» che non
+   è passato.
+5. **Distanza**: per uno sport con GPS, se HealthKit non dà distanza dopo
+   60 s di movimento, polso e traccia usano la distanza del GPS senza le
+   pause. `distanceWheelchair` solo col sì dell'utente (riga nuova nel
+   foglio dei permessi di Salute).
+6. **Recupero dopo un crash**: `handleActiveWorkoutRecovery` e un diario
+   in Application Support (stato al cambio di fase, fix a blocchi ogni
+   30 s / 100 fix).
+
+**Scartato**: mandare la traccia subito a «Finish» senza aspettare Salute,
+come Wear (la linea in Salute si attacca con `finishRoute` solo
+all'`HKWorkout` che HealthKit restituisce);
+deduplicare solo sul telefono (gli orologi nuovi non devono mandare
+doppioni).
+
+**Conseguenze.** Ogni decisione sta in un tipo puro di WatchCore con
+XCTest (`watch.yml`); l'app fa da colla. L'impronta iOS cambia: le PR
+restano in bozza fino al taglio. Le mitigazioni di ADR-0455 restano per
+gli orologi con la build vecchia. Wear ignora ancora l'ora dei comandi
+(fuori da TASK-586, la passa il Coordinatore).

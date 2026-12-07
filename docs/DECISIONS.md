@@ -11429,3 +11429,14 @@ chiave in più da tenere: basta la sessione).
 `notification_list.py`, `__main__.py`), col passo del Coordinatore. Parte
 B: l'avviso delle lezioni di yoga annullate (`yoga_class_cancelled`). Parte
 C: il pulsante nell'app e la riga della privacy; parte D: il sito.
+
+**Aggiunta del 2026-12-07 (parte C2, deciso dall'agente su delega
+dell'utente).** Il tocco sulle due notifiche passa da `ProfileLayer.tsx`,
+dove l'app costruisce già le aperture di push e campanella, non da
+`App.tsx`: `data_copy_ready` apre le Impostazioni sopra l'app come le apre
+il pulsante del profilo; `yoga_class_cancelled` apre l'elenco delle lezioni
+in una finestra propria (porta `yogaClassesDoor.ts`, come quella di
+«Nutrizione»), in qualunque modalità, e mai la singola lezione: con
+l'account dell'insegnante cancellato la lezione non c'è più, e l'API non
+elenca le lezioni annullate. Scartato: portare l'app sulla scheda «Pratica»
+della modalità Yoga, che c'è solo con lo sport Yoga scelto.

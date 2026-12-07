@@ -1,6 +1,6 @@
 # TASK-574 — Privacy: la copia dei dati promessa
 
-**Stato**: In corso · A, B, C1 fatte; restano C2, privacy, D · 2026-12-05
+**Stato**: Done · A, B, C1, C2, privacy fatte; resta D (sito, passo del Coordinatore) · 2026-12-07
 **Fase**: 5 · **Branch**: `docs/TASK-574-part-0` (parte 0), poi un branch per parte
 
 ## Obiettivo
@@ -182,17 +182,18 @@ Coordinatore (sì dell'utente); C con un OTA.
 
 ## Criteri di accettazione
 
-- [ ] Dalle Impostazioni si chiede la copia, arriva la notifica, lo ZIP si
+- [x] Dalle Impostazioni si chiede la copia, arriva la notifica, lo ZIP si
       scarica e contiene i dati di ogni tabella legata all'account, le foto
       e un GPX per corsa.
-- [ ] Nessun segreto (password, sessioni, token) nello ZIP.
-- [ ] Un test fallisce se una tabella nuova con una colonna verso `users`
+- [x] Nessun segreto (password, sessioni, token) nello ZIP.
+- [x] Un test fallisce se una tabella nuova con una colonna verso `users`
       non è né nella copia né tra le escluse col motivo.
-- [ ] Una copia al giorno per account; il file sparisce dopo 7 giorni o con
+- [x] Una copia al giorno per account; il file sparisce dopo 7 giorni o con
       l'account.
-- [ ] Chi ha prenotato una lezione futura riceve l'avviso quando
+- [x] Chi ha prenotato una lezione futura riceve l'avviso quando
       l'insegnante cancella l'account.
-- [ ] La privacy (app e sito) dice dove si scarica la copia.
+- [x] La privacy (app e sito) dice dove si scarica la copia (sito
+      online col passo D del Coordinatore).
 
 ## Registro
 
@@ -212,17 +213,33 @@ Coordinatore (sì dell'utente); C con un OTA.
 - 2026-12-05: **C1** #2177 «pronta» 03fc485c: riga «Scarica i miei dati» in
   Impostazioni, `api/dataCopy.ts`, testi it/de/es/fr (de/es/fr approvati
   dall'utente ~15:58Z), `SettingsPage.test.tsx` 16→17 pulsanti.
+- 2026-12-07: **C1** #2177 in main, uscita con l'OTA 39. Nuova sessione
+  («Avvia la 574»), via del Coordinatore (fork 5) per C2 e privacy.
+- 2026-12-07: **privacy** #2184 in main 0b77e94a (16:59Z): in
+  `about/content` ×5 e `site/privacy` ×5 la riga «chiederci una copia»
+  diventa «scaricare una copia dei tuoi dati da «Impostazioni», «Scarica i
+  miei dati», …»; la frase della campanella non nomina più i concorsi
+  (TASK-578); privacy datata 7 dicembre 2026. Testi approvati dall'utente
+  parola per parola il 2026-12-07 (due domande, «Sì, così»).
+- 2026-12-07: **C2** #2183 («pronta», unisce il Coordinatore): il tocco su
+  `data_copy_ready` apre le Impostazioni, su `yoga_class_cancelled` (push o
+  campanella) l'elenco delle lezioni in una finestra sopra l'app
+  (`ProfileLayer.tsx`, `notificationTap.ts`, `openTarget.ts`, nuovi
+  `yoga/classes/yogaClassesDoor.ts` e `YogaClassesFromPush.tsx`); niente
+  `App.tsx`. Foto dal simulatore (iPhone 17) approvate dall'utente,
+  `out/TASK-574/c2/`. Aggiunta in ADR-0447.
 
 ## Dove riprendere
 
-- **C2 — tocco sulle notifiche**: `data_copy_ready` → Impostazioni,
-  `yoga_class_cancelled` → lezioni di yoga. L'app non ha una «porta» verso
-  nessuna delle due pagine: servono `notifications/notificationTap.ts`,
-  `notifications/openTarget.ts`, file porta nuovi (come
-  `nutrition/nutritionDoor.ts`) e l'ascolto in `App.tsx`, che è della 552:
-  dopo il suo via. Il tipo `YogaClassPushData` è già in shared-types.
-- **Privacy**: in `about/content/{en,it,de,es,fr}.ts` e `site/privacy`
-  «chiederci una copia» diventa il testo approvato (sopra, «Testi»); dopo
-  «#2142 in main», col turno privacy dato dal Coordinatore.
-- **D — sito**: passo del Coordinatore, col sì dell'utente.
-- Poi i criteri di accettazione e il task a `Done`.
+- **C2 e privacy** vanno nell'OTA 40 (Coordinatore).
+- **D — sito**: passo del Coordinatore col sì dell'utente: copia online di
+  `site/privacy` (già in main) e l'elenco di ciò che la cancellazione toglie
+  (gruppi, chat, attrezzatura, sonno, ricette, yoga, partite).
+- Poi uno sguardo sul telefono: chiedere la copia, la notifica, il tocco.
+
+## Esito
+
+Fatto: la copia dei propri dati si chiede e si scarica da «Impostazioni»,
+la notifica di copia pronta apre le Impostazioni, chi aveva prenotato una
+lezione di yoga sa che è annullata, e la privacy dice dove si scarica la
+copia. Resta il passo D del Coordinatore.

@@ -259,3 +259,16 @@ dall'utente quando capita.
   di C e D si fanno sulle parole dell'app e si mostrano nella PR. Il
   numero di giorni dei log (D) resta da leggere sul server. Si aspetta il
   via del Coordinatore e i turni su `site/` con TASK-588.
+- 2026-12-08 — **parte A fatta**: PR #2192 in `main` (`9410786e`), i 14
+  nomi mancanti nelle 5 lingue e un test che lega i nomi agli sport
+  dell'app. Il Coordinatore: «Profile» è ancora una tab, resta com'è.
+- 2026-12-08 — D, fatto letto dal Coordinatore sul server: il Caddy del sito
+  non tiene un log delle visite; un indirizzo compare solo nelle righe
+  d'errore del registro di sistema, che non ha un limite in giorni. Il
+  testo di D diventa il fatto com'è, al posto di «[N] days»: «getmuw.app
+  keeps no log of visits: our server sees the IP address of whoever opens
+  a page only to send it. Only technical error lines may hold an address,
+  kept in the server's system log until it is cleared.» — **previsione
+  dell'agente, da confermare dall'utente** (regola della notte del
+  Coordinatore, 2026-12-08). Nessun passo dei 30 giorni sul server.
+- Turni: C, B, D dopo «588 C in main» (lo scrive il Coordinatore).

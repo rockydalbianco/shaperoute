@@ -6,8 +6,15 @@ import { join } from "path";
 /**
  * Every iOS permission text the app asks with is also in each
  * `locales/*.json` (TASK-590 A, TASK-591 A): without it iOS shows the
- * English text to every language. The texts come from `ios.infoPlist` and
- * from the plugins' `*Permission` options in `app.json`.
+ * English text to every language. The keys come from `ios.infoPlist` and
+ * from the plugins in `app.json`, including those a plugin writes with its
+ * own English text when app.json gives none.
+ *
+ * The texts the phone shows are those of `locales/*.json`, English
+ * included: every language, and iOS's fallback to English, has its own
+ * `InfoPlist.strings`, so the base Info.plist text from app.json is never
+ * shown. TASK-591 changed the texts there only, so that neither the iPhone
+ * nor the Android fingerprint (which both read app.json) moves.
  */
 
 const APP = join(__dirname, "..", "..");
@@ -24,10 +31,10 @@ const PLUGIN_KEYS: Readonly<Record<string, string>> = {
   contactsPermission: "NSContactsUsageDescription",
 };
 
-// The options for which each plugin writes its own English text
-// («Allow $(PRODUCT_NAME) to …») when app.json gives none: each needs a
-// text, or `false` to leave the key out (TASK-591). expo-location writes
-// all four even though the app asks only «While Using».
+// The options for which each plugin writes its key with its own English
+// text («Allow $(PRODUCT_NAME) to …») when app.json gives none; `false`
+// leaves the key out. expo-location writes all four even though the app
+// asks only «While Using» (TASK-591).
 const PLUGIN_DEFAULTS: Readonly<Record<string, readonly string[]>> = {
   "expo-location": [
     "locationWhenInUsePermission",
@@ -69,6 +76,11 @@ function permissionKeys(): string[] {
   const keys = Object.keys(infoPlist).filter((key) => key.endsWith("UsageDescription"));
   for (const plugin of plugins) {
     const [name, options] = pluginEntry(plugin);
+    for (const option of PLUGIN_DEFAULTS[name] ?? []) {
+      if (options?.[option] !== false) {
+        keys.push(PLUGIN_KEYS[option]);
+      }
+    }
     for (const [option, text] of Object.entries(options ?? {})) {
       if (!option.endsWith("Permission") || typeof text !== "string") {
         continue;
@@ -88,8 +100,21 @@ const keys = permissionKeys();
 test("the permission texts are found", () => {
   expect(keys).toContain("NSLocationWhenInUseUsageDescription");
   expect(keys).toContain("NSCameraUsageDescription");
-  expect(keys).toContain("NSMotionUsageDescription");
   expect(Object.keys(locales).sort()).toEqual(["de", "en", "es", "fr", "it"]);
+});
+
+test("the keys the plugins write with their own text are counted", () => {
+  const names = plugins.map((plugin) => pluginEntry(plugin)[0]);
+  expect(Object.keys(PLUGIN_DEFAULTS).filter((name) => !names.includes(name))).toEqual(
+    [],
+  );
+  expect(keys).toEqual(
+    expect.arrayContaining([
+      "NSLocationAlwaysAndWhenInUseUsageDescription",
+      "NSLocationAlwaysUsageDescription",
+      "NSMotionUsageDescription",
+    ]),
+  );
 });
 
 test.each(Object.keys(locales))(
@@ -102,19 +127,3 @@ test.each(Object.keys(locales))(
     expect(missing).toEqual([]);
   },
 );
-
-test("no plugin falls back to its own English permission text", () => {
-  const unset: string[] = [];
-  for (const [plugin, needed] of Object.entries(PLUGIN_DEFAULTS)) {
-    const entry = plugins.map(pluginEntry).find(([name]) => name === plugin);
-    expect(entry).toBeDefined();
-    const options = entry?.[1] ?? {};
-    for (const option of needed) {
-      const value = options[option];
-      if (value !== false && (typeof value !== "string" || value === "")) {
-        unset.push(`${plugin}.${option}`);
-      }
-    }
-  }
-  expect(unset).toEqual([]);
-});

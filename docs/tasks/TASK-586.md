@@ -149,6 +149,8 @@ Righe dello scan (lette su dab1ea56) ancora giuste; nessun cambio sotto
    attivazione) se errore; all'avvio rimanda ciò che `TrackOutbox` dice.
    I vecchi `workout-*.json` in Caches: rimandati una volta all'avvio e poi
    cancellati (gli utenti della 1.2.x ne hanno).
+   Insieme, F4 della lettura (lasciato da TASK-587): togliere il valore di
+   default inutile `= [:]` da `didReceiveUserInfo` (`PhoneLink.swift:93`).
 8. **WatchCore, `WatchMessage` o file nuovo `CommandAge.swift`**: un
    comando con `at` prima di `startedAtMs − 5000` (lo stesso
    `CLOCK_SLACK_MS` del telefono) è ignorato. **WorkoutManager.receive**

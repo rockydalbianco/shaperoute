@@ -9,10 +9,8 @@ sono permesse, il codice di ogni parte aspetta il sì dell'utente e un posto
 in coda (Coordinatore, 2026-12-05)
 **Branch**: parte 0 `docs/TASK-579-part-0` (senza PR, la raccoglie il
 Coordinatore); poi una PR per parte
-**ADR**: numero chiesto al Coordinatore (fork 5) il 2026-12-07, a scelte
-fatte; la voce si scrive in `DECISIONS.md` da «La decisione da scrivere
-nell'ADR», qui sotto · numero del task dal Coordinatore (fork 4) il
-2026-12-05
+**ADR**: ADR-0459, dal Coordinatore (fork 5) il 2026-12-07 a scelte fatte
+· numero del task dal Coordinatore (fork 4) il 2026-12-05
 **Dipende da**: TASK-552 (gli sport di campo, ADR-0436: la partita che c'è
 già), TASK-495 (i Gruppi, ADR-0402)
 **Task gemelli** (stesso stampo, numeri del 2026-12-05): TASK-580
@@ -221,11 +219,12 @@ dopo i tre filoni; prima del codice la lista dei file al Coordinatore.
   «verificata».
 - **E** — la diretta testuale: risultato ed eventi che si aggiornano
   mentre il segnapunti li segna, push a chi segue la squadra (scelta 7).
-- **Il video**: fuori da questo task, in un task di soli documenti che
-  l'utente ha chiesto di aprire subito (scelta 7); numero dal
-  Coordinatore.
+- **Il video**: fuori da questo task, in **TASK-593** (soli documenti:
+  costi, diritti delle competizioni, minori), che l'utente ha chiesto di
+  aprire subito (scelta 7); numero dal Coordinatore il 2026-12-07, la
+  sessione parte sulla parola dell'utente.
 
-## La decisione da scrivere nell'ADR
+## La decisione (ADR-0459)
 
 Tutte **scelte dell'utente** del 2026-12-07 (scelte 1–8):
 
@@ -272,8 +271,8 @@ le stesse otto domande adattate. Cosa cambia per sport:
       con le sue parole e la data.
 - [x] Le parti del codice sono elencate in ordine, con quello che ognuna
       aspetta.
-- [ ] Se una scelta va in un ADR: numero chiesto al Coordinatore, voce in
-      `DECISIONS.md` in una parte di soli documenti a parte.
+- [x] ADR-0459: voce intera in «Voci nuove» di `DECISIONS.md` e riga
+      d'indice, su questo branch (via libera del Coordinatore, 2026-12-07).
 - [x] Branch spinto e Coordinatore avvisato.
 
 ## File toccati
@@ -282,6 +281,7 @@ Parte 0:
 
 ```
 docs/tasks/TASK-579.md
+docs/DECISIONS.md
 ```
 
 Le parti A–E: la lista si manda al Coordinatore prima del codice.
@@ -300,6 +300,7 @@ Le parti A–E: la lista si manda al Coordinatore prima del codice.
 **Parte 0** (2026-12-07): otto domande, otto risposte dell'utente. Sei
 proposte accolte com'erano; due cambiate dall'utente: i bilanci dei
 professionisti coi numeri (non solo il link) e lo studio del video
-aperto subito in un task suo. Restano: il numero dell'ADR e la sua voce
-in `DECISIONS.md`, il numero del task del video, la parte E di TASK-552
-che passa qui: tutti chiesti al Coordinatore. Nessun codice.
+aperto subito in un task suo (TASK-593). La decisione è ADR-0459. La
+parte E di TASK-552 passa qui come parte B: lo scrive la sessione di 552
+nel suo file. Nessun codice: ogni parte aspetta il sì dell'utente e il
+posto in coda dal Coordinatore.

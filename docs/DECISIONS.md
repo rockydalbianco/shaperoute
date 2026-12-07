@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
 
 ## Voci nuove
 
@@ -1224,6 +1225,81 @@ di schermate nuove.
 passo sul server col sì dell'utente; quattro sport in più da mantenere in
 icone, traduzioni, Salute, orologio e scheda dello store. È un filone nuovo
 rispetto ai tre del 2026-11-26, aperto dalla richiesta diretta dell'utente.
+
+## ADR-0459 — Calcio e calcetto: le squadre e i dati di tutta la partita
+
+**Stato**: Attiva · 2026-12-07 · TASK-579 (parte 0, soli documenti).
+Numero dal Coordinatore (fork 5). Gli otto punti sono **scelte
+dell'utente** del 2026-12-07, una domanda alla volta
+(`tasks/TASK-579.md`, «Parte 0»); nessun codice è partito: ogni parte
+aspetta il sì dell'utente e un posto in coda, dopo i tre filoni del
+2026-11-26.
+
+**Contesto**: una partita di calcio o calcetto salva già i numeri di chi
+la registra (ADR-0436). Il 2026-12-05 l'utente ha chiesto i dati di tutta
+la partita («marcatori, angoli, posizione dei giocatori»), le squadre che
+si registrano e caricano le rose, «tutte le categorie del mondo» coi
+giocatori fino alla Seconda Categoria, la pagina della squadra con
+storia, bilanci, presidente e sede, e più avanti le partite trasmesse.
+Tre fatti pesano: i dilettanti, i dirigenti e i presidenti delle
+dilettanti sono persone private, e molti giocatori sono minorenni; i dati
+dei professionisti si comprano, e un archivio pubblico e completo delle
+dilettanti non esiste; il video in diretta porta costi di banda,
+moderazione e i diritti delle competizioni.
+
+**Decisione**:
+- **Il tabellino è di tutta la partita**: marcatori di entrambe le
+  squadre col minuto, assist, angoli, cartellini e cambi. Lo compila chi
+  registra la partita o il segnapunti della squadra. I nomi vengono dalla
+  rosa; l'avversario e chi non ha l'account compaiono col solo numero di
+  maglia.
+- **La posizione dei giocatori** è la formazione disegnata sul campo
+  (modulo e chi gioca dove) più le mappe di calore dei compagni che hanno
+  registrato la stessa partita e scelgono di condividerle con la squadra.
+  Nessuno è tracciato da un telefono non suo.
+- **La squadra è un Gruppo di tipo «Team»** (ADR-0402): un admin la crea
+  con sport, categoria e campo; in rosa entra solo chi ha l'account e
+  accetta l'invito, con ruolo e numero; staff con allenatore, dirigente e
+  segnapunti. Resta la regola di ADR-0436: niente schede di persone senza
+  account, l'ospite col soprannome. La parte E di TASK-552 passa qui.
+- **Minori**: per entrare in una rosa si scrive l'anno di nascita; sotto
+  i 14 anni non si entra, finché non c'è un consenso dei genitori (in una
+  parte sua); dai 14 ai 17 anni il nome non esce mai dalla squadra. Rosa,
+  numeri e dati di ognuno li vedono solo i membri; da fuori si vedono nome
+  della squadra, sport, categoria, campo e risultati. Prima di accendere,
+  la rilettura di un legale.
+- **Niente giocatori caricati da noi e niente dati a pagamento**:
+  campionati e club professionistici e semiprofessionistici da Wikidata
+  (CC0), coi loro stadi, come schede che il club può rivendicare; per le
+  altre la lista delle categorie di ogni paese, e la squadra si crea da
+  sola scegliendo la sua.
+- **La pagina del club**: sede e campo sulla mappa; la storia scritta
+  dalla squadra o un estratto di Wikipedia con fonte e link; presidente e
+  dirigenti solo se hanno l'account e accettano di comparire (per i
+  professionisti il nome pubblico); per i club professionistici i numeri
+  principali del bilancio (ricavi, utile), dopo una parte di soli
+  documenti (D0) che dice cosa si può ricopiare e da dove. La squadra
+  «verificata» in una parte sua.
+- **Dirette**: in questo task la diretta testuale (risultato ed eventi
+  che si aggiornano mentre il segnapunti li segna, push a chi segue la
+  squadra). Il video si studia a parte, da subito, in TASK-593 (soli
+  documenti: costi, diritti delle competizioni, minori).
+- **Ordine**: A tabellino e formazione, B squadre e rose, C campionati e
+  club, D0 e D pagina del club, E diretta testuale.
+
+**Motivo**: le squadre dilettantistiche sono la fonte vera dei propri
+dati, e iscrivendosi danno anche il consenso che serve; i Gruppi hanno già
+membri, ruoli, inviti e chat. Scartate dall'utente: la rosa caricata
+dall'admin anche per chi non ha l'account, i dati dei professionisti da
+un fornitore a pagamento, i bilanci come solo link, il video rimandato
+senza studio.
+
+**Conseguenze**: i testi della privacy cambiano prima dell'OTA della
+parte B (l'appartenenza a una squadra, l'anno di nascita per la rosa, le
+mappe di calore condivise). Le parti B e C vogliono migrazioni (numeri
+dal Coordinatore con la lista dei file). I task gemelli 580–583
+(pallavolo, basket, golf, tennis) usano `tasks/TASK-579.md` come stampo e
+rifanno le stesse domande per il loro sport.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

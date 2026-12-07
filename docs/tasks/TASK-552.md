@@ -727,6 +727,10 @@ Coordinatore: `App.tsx`, `MatchEnd.tsx` (tre export), `accounts.test.ts`,
 `shared-types/test/indoorMatch.test.ts`. Dopo il merge: il controllo App
 Privacy del Coordinatore, poi l'OTA e la copia della privacy sul sito, ognuno
 con il sì dell'utente. Il post di una partita al chiuso è una parte dopo.
+Uscita con l'OTA 39 (main 534e4bd3); provata dall'utente sul telefono:
+«Provata, funziona» (2026-12-08). Correzione piccola dopo, B9 (#2188):
+passando da calcio a calcetto le liste non mostrano più per un attimo
+le partite dello sport di prima.
 
 **Richieste nuove dell'utente** (2026-12-05, 15:51Z e dopo), fuori da
 questo task: dati di tutta la partita (marcatori, angoli, posizioni),

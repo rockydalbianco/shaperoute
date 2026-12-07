@@ -5,9 +5,9 @@ import { join } from "path";
 
 /**
  * Every iOS permission text the app asks with is also in each
- * `locales/*.json` (TASK-590 A): without it iOS shows the English text to
- * every language. The texts come from `ios.infoPlist` and from the plugins'
- * `*Permission` options in `app.json`.
+ * `locales/*.json` (TASK-590 A, TASK-591 A): without it iOS shows the
+ * English text to every language. The texts come from `ios.infoPlist` and
+ * from the plugins' `*Permission` options in `app.json`.
  */
 
 const APP = join(__dirname, "..", "..");
@@ -15,19 +15,30 @@ const APP = join(__dirname, "..", "..");
 // The Info.plist key each plugin option writes.
 const PLUGIN_KEYS: Readonly<Record<string, string>> = {
   locationWhenInUsePermission: "NSLocationWhenInUseUsageDescription",
+  locationAlwaysAndWhenInUsePermission: "NSLocationAlwaysAndWhenInUseUsageDescription",
+  locationAlwaysPermission: "NSLocationAlwaysUsageDescription",
+  motionUsagePermission: "NSMotionUsageDescription",
   microphonePermission: "NSMicrophoneUsageDescription",
   photosPermission: "NSPhotoLibraryUsageDescription",
   cameraPermission: "NSCameraUsageDescription",
   contactsPermission: "NSContactsUsageDescription",
 };
 
-// Still only in English: their texts wait for the user's yes and a native
-// build (TASK-591), which empties this list.
-const NOT_YET = new Set([
-  "NSCameraUsageDescription",
-  "NSPhotoLibraryUsageDescription",
-  "NSContactsUsageDescription",
-]);
+// The options for which each plugin writes its own English text
+// («Allow $(PRODUCT_NAME) to …») when app.json gives none: each needs a
+// text, or `false` to leave the key out (TASK-591). expo-location writes
+// all four even though the app asks only «While Using».
+const PLUGIN_DEFAULTS: Readonly<Record<string, readonly string[]>> = {
+  "expo-location": [
+    "locationWhenInUsePermission",
+    "locationAlwaysAndWhenInUsePermission",
+    "locationAlwaysPermission",
+    "motionUsagePermission",
+  ],
+  "expo-audio": ["microphonePermission"],
+  "expo-image-picker": ["photosPermission", "cameraPermission", "microphonePermission"],
+  "expo-contacts": ["contactsPermission"],
+};
 
 type Json = { [key: string]: unknown };
 
@@ -39,21 +50,32 @@ const expo = read("app.json").expo as Json;
 const ios = expo.ios as Json;
 const infoPlist = (ios.infoPlist ?? {}) as Json;
 const locales = (expo.locales ?? {}) as Record<string, string>;
+const plugins = expo.plugins as unknown[];
+
+/** The plugin's name, and its options when app.json gives some. */
+function pluginEntry(plugin: unknown): [string, Json | undefined] {
+  if (typeof plugin === "string") {
+    return [plugin, undefined];
+  }
+  const [name, options] = plugin as [string, unknown];
+  return [
+    name,
+    typeof options === "object" && options !== null ? (options as Json) : undefined,
+  ];
+}
 
 /** The permission keys the app's Info.plist gets, with an English text. */
 function permissionKeys(): string[] {
   const keys = Object.keys(infoPlist).filter((key) => key.endsWith("UsageDescription"));
-  for (const plugin of expo.plugins as unknown[]) {
-    if (!Array.isArray(plugin) || typeof plugin[1] !== "object" || plugin[1] === null) {
-      continue;
-    }
-    for (const [option, text] of Object.entries(plugin[1] as Json)) {
+  for (const plugin of plugins) {
+    const [name, options] = pluginEntry(plugin);
+    for (const [option, text] of Object.entries(options ?? {})) {
       if (!option.endsWith("Permission") || typeof text !== "string") {
         continue;
       }
       const key = PLUGIN_KEYS[option];
       if (key === undefined) {
-        throw new Error(`${String(plugin[0])}: add «${option}» to PLUGIN_KEYS`);
+        throw new Error(`${name}: add «${option}» to PLUGIN_KEYS`);
       }
       keys.push(key);
     }
@@ -66,6 +88,7 @@ const keys = permissionKeys();
 test("the permission texts are found", () => {
   expect(keys).toContain("NSLocationWhenInUseUsageDescription");
   expect(keys).toContain("NSCameraUsageDescription");
+  expect(keys).toContain("NSMotionUsageDescription");
   expect(Object.keys(locales).sort()).toEqual(["de", "en", "es", "fr", "it"]);
 });
 
@@ -74,18 +97,24 @@ test.each(Object.keys(locales))(
   (language) => {
     const texts = (read(locales[language]).ios ?? {}) as Json;
     const missing = keys.filter(
-      (key) =>
-        !NOT_YET.has(key) && (typeof texts[key] !== "string" || texts[key] === ""),
+      (key) => typeof texts[key] !== "string" || texts[key] === "",
     );
     expect(missing).toEqual([]);
   },
 );
 
-test("a text in the waiting list is not in any language yet", () => {
-  // When TASK-591 adds one, it leaves the list.
-  for (const language of Object.keys(locales)) {
-    const texts = (read(locales[language]).ios ?? {}) as Json;
-    expect([...NOT_YET].filter((key) => key in texts)).toEqual([]);
+test("no plugin falls back to its own English permission text", () => {
+  const unset: string[] = [];
+  for (const [plugin, needed] of Object.entries(PLUGIN_DEFAULTS)) {
+    const entry = plugins.map(pluginEntry).find(([name]) => name === plugin);
+    expect(entry).toBeDefined();
+    const options = entry?.[1] ?? {};
+    for (const option of needed) {
+      const value = options[option];
+      if (value !== false && (typeof value !== "string" || value === "")) {
+        unset.push(`${plugin}.${option}`);
+      }
+    }
   }
-  expect([...NOT_YET].filter((key) => !keys.includes(key))).toEqual([]);
+  expect(unset).toEqual([]);
 });

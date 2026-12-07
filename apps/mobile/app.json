@@ -78,6 +78,9 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "MuW uses your location to draw routes near you and to record your activities. During an activity it keeps recording with the phone locked, and iOS shows the blue bar.",
+          "locationAlwaysAndWhenInUsePermission": "MuW uses your location to draw routes near you and to record your activities. During an activity it keeps recording with the phone locked, and iOS shows the blue bar.",
+          "locationAlwaysPermission": "MuW uses your location to draw routes near you and to record your activities. During an activity it keeps recording with the phone locked, and iOS shows the blue bar.",
+          "motionUsagePermission": "MuW does not read your motion and fitness data: it records your activities with your location.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true,
           "androidForegroundServiceIcon": "./assets/android-icon-monochrome.png"
@@ -94,8 +97,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "MuW uses the picture you choose to trace the outline your route will draw.",
-          "cameraPermission": "MuW uses the photo you take to trace the outline your route will draw.",
+          "photosPermission": "MuW uses only the photos and videos you choose: a picture to turn into a route, your profile photo, photos for posts, meals, recipes, gear and groups, and photos or videos to send in messages.",
+          "cameraPermission": "MuW uses the camera only when you choose to take a photo: to turn a picture into a route, for your profile photo, or for a photo of your activity to post or share.",
           "microphonePermission": false
         }
       ],

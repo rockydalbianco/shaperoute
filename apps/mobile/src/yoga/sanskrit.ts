@@ -1,7 +1,7 @@
 /**
  * The Sanskrit name of a pose, by the key of its exercise (TASK-531 part A,
  * ADR-0426): the 37 yoga poses of `exercisesYoga.ts`, the ones of
- * `exercisesYogaMore.ts` (TASK-584) and the 18 stretching exercises that
+ * `exercisesYogaMore.ts` (TASK-584) and the 20 stretching exercises that
  * are yoga poses too. Written without diacritics, in the most used form,
  * as the user approved them on 2026-12-02 and 2026-12-07.
  *
@@ -84,6 +84,9 @@ const SANSKRIT: Readonly<Record<string, string>> = {
   halfSplit: "Ardha Hanumanasana",
   frog: "Mandukasana",
   legsUpWall: "Viparita Karani",
+  // Two more, which TASK-584's list had as poses of their own (2026-12-07).
+  overheadReach: "Urdhva Hastasana",
+  glute: "Eka Pada Utkatasana",
   // «Resting breath» is the pose yoga calls the corpse.
   restBreath: "Savasana",
 };

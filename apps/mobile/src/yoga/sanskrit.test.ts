@@ -23,6 +23,9 @@ const OF_TODAY: readonly (readonly [key: string, name: string, sanskrit: string]
   ["halfSplit", "Half split", "Ardha Hanumanasana"],
   ["frog", "Frog", "Mandukasana"],
   ["legsUpWall", "Legs up the wall", "Viparita Karani"],
+  // TASK-584: «Raised arms» and «Standing figure four» are these two.
+  ["overheadReach", "Overhead reach", "Urdhva Hastasana"],
+  ["glute", "Glute stretch", "Eka Pada Utkatasana"],
   ["restBreath", "Resting breath", "Savasana"],
 ];
 
@@ -91,8 +94,8 @@ const OF_YOGA_MORE: readonly string[] = [
   "Eka Pada Adho Mukha Svanasana",
 ];
 
-/** Every exercise with a Sanskrit name: the yoga poses and the 18 stretches. */
-const NAMED = 37 + OF_YOGA_MORE.length + 18;
+/** Every exercise with a Sanskrit name: the yoga poses and the 20 stretches. */
+const NAMED = 37 + OF_YOGA_MORE.length + 20;
 
 describe("the Sanskrit names of the poses", () => {
   it("names every yoga pose, as approved", () => {
@@ -104,8 +107,8 @@ describe("the Sanskrit names of the poses", () => {
     );
   });
 
-  it("names the eighteen stretching exercises that are yoga poses, by their keys", () => {
-    expect(OF_TODAY).toHaveLength(18);
+  it("names the twenty stretching exercises that are yoga poses, by their keys", () => {
+    expect(OF_TODAY).toHaveLength(20);
     for (const [key, name, sanskrit] of OF_TODAY) {
       // The key is the exercise the list means: it has that name today.
       expect(exerciseByKey(key)?.name).toBe(name);

@@ -127,10 +127,10 @@ describe("«Practice»", () => {
     openURL.mockRestore();
   });
 
-  it("lists the 72 poses and opens one's page", async () => {
+  it("lists the 74 poses and opens one's page", async () => {
     await render(<YogaPractice first="poses" />);
-    expect(screen.getByText("72 poses")).toBeOnTheScreen();
-    expect(screen.getAllByTestId(/^yoga-pose-/)).toHaveLength(72);
+    expect(screen.getByText("74 poses")).toBeOnTheScreen();
+    expect(screen.getAllByTestId(/^yoga-pose-/)).toHaveLength(74);
     expect(screen.getByRole("button", { name: "Warrior II" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Downward dog" })).toBeOnTheScreen();
     await press("yoga-pose-crow");

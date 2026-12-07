@@ -152,10 +152,10 @@ describe("the yoga practices", () => {
 });
 
 describe("the list of poses", () => {
-  it("is the yoga poses, TASK-531's then TASK-584's, and the 18 stretches that are yoga poses", () => {
+  it("is the yoga poses, TASK-531's then TASK-584's, and the 20 stretches that are yoga poses", () => {
     const poses = yogaPoses();
     const yoga = 37 + YOGA_MORE_EXERCISES.length;
-    expect(poses).toHaveLength(yoga + 18);
+    expect(poses).toHaveLength(yoga + 20);
     expect(poses.slice(0, 37)).toEqual(YOGA_EXERCISES);
     expect(poses.slice(37, yoga)).toEqual(YOGA_MORE_EXERCISES);
     expect(poses[yoga].key).toBe("downDog");

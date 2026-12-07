@@ -103,10 +103,15 @@ export function tryReadout(tryIt, shapeId, km) {
 /** The start dot of a small drawing, in the units of its square. */
 const START_RADIUS = 30;
 
-/** A route as a drawing: the line and the dot where it starts. */
+/**
+ * A route as a drawing: the line and the dot where it starts. With a label
+ * a screen reader says it; without one (`null`) it is hidden from it, for a
+ * drawing whose words are already next to it.
+ */
 export function drawingHtml(drawing, box, label) {
+  const named = label === null ? 'aria-hidden="true"' : `role="img" aria-label="${escapeHtml(label)}"`;
   return (
-    `<svg class="drawing" viewBox="0 0 ${box} ${box}" role="img" aria-label="${escapeHtml(label)}">` +
+    `<svg class="drawing" viewBox="0 0 ${box} ${box}" ${named}>` +
     `<path class="drawing__line" d="${escapeHtml(drawing.d)}"/>` +
     `<circle class="drawing__start" cx="${drawing.start[0]}" cy="${drawing.start[1]}" r="${START_RADIUS}"/>` +
     `</svg>`
@@ -122,13 +127,18 @@ export function postCardHtml(post, box) {
   return (
     `<li class="post post--${sport.toLowerCase()}">` +
     `<div class="post__screen">` +
-    drawingHtml(post, box, `${post.title}: ${facts}`) +
+    drawingHtml(post, box, null) +
     `<span class="post__sport">${sport}</span>` +
     `</div>` +
     `<h3 class="post__title">${escapeHtml(post.title)}</h3>` +
     `<p class="post__facts">${escapeHtml(facts)}</p>` +
     `</li>`
   );
+}
+
+/** What a screen reader hears after a filter: how many drawings are shown. */
+export function postsCountText(count) {
+  return count === 1 ? "1 drawing" : `${count} drawings`;
 }
 
 /** The drawings a filter lets through: «all», or one sport. */

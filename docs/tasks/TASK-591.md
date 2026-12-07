@@ -161,8 +161,27 @@ Parte 0: `docs/tasks/TASK-591.md`.
 - [x] Testi approvati dall'utente (1, 2, 3, 5; il 4 riusa un testo già approvato) — «Sì, approvati», 2026-12-08.
 - [ ] Le 10 chiavi hanno un testo in tutte e 5 le lingue (`InfoPlist.strings`); nessun «Allow $(PRODUCT_NAME)» visibile.
 - [ ] `permissionLocales.test.ts` senza lista d'attesa, con le chiavi predefinite dei plugin; CI verde.
-- [ ] Impronte iOS e Android invariate (misura del Coordinatore).
+- [x] Impronte iOS e Android invariate (misura del Coordinatore).
 - [ ] PR in `main`; Info.plist e `InfoPlist.strings` dell'`.ipa` controllati dopo la build.
+
+## Misura delle impronte (Coordinatore, 2026-12-08)
+
+Copia pulita a `9bdedd2e`: iOS `8abaeb9226a59757fdd01d3d72c67fb8b96fc617`,
+Android `3e94d1b9bcea64205facd5c65f7210b80a4a00e4`, **uguali a quelle
+della 1.2.2**. La PR non sposta il runtime: esce da bozza, entra in `main`
+a CI verde ed esce con la prossima build nativa (gli OTA non portano gli
+`InfoPlist.strings`).
+
+**Cosa guardare nell'`.ipa` della prossima build** (`Payload/MuW.app`):
+- `{en,it,de,es,fr}.lproj/InfoPlist.strings`: ognuno con le 10 chiavi
+  (`NSLocationWhenInUse…`, `NSLocationAlwaysAndWhenInUse…`,
+  `NSLocationAlways…`, `NSMotion…`, `NSMicrophone…`, `NSHealthUpdate…`,
+  `NSHealthShare…`, `NSCamera…`, `NSPhotoLibrary…`, `NSContacts…`), coi
+  testi di `locales/*.json`;
+- `Info.plist`: le stesse 10 chiavi presenti (il testo base può essere
+  quello vecchio o il predefinito: limite noto);
+- sul telefono in italiano: l'avviso della fotocamera (per esempio «Foto
+  del profilo» → scatta) mostra il testo italiano nuovo.
 
 ## Risposte del Coordinatore (2026-12-08)
 

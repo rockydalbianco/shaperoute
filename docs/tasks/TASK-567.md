@@ -436,6 +436,32 @@ Il 2026-12-05 nessuna PR aperta tocca questi file tranne #2041 (TASK-564 A:
 - Le altre scelte della scansione (G1-4 mappe offline, archivio dei
   percorsi): non sono di questo gruppo.
 
+## Passaggio di consegne (2026-12-07)
+
+La sessione di TASK-567 è archiviata: resta solo B2, che non può entrare
+prima del 12-08. Chi la riprende (il Coordinatore o una sessione nuova):
+
+1. **B2** — PR #2092, bozza, branch `fix/TASK-567-b2-push-tokens-on-reset`,
+   CI verde a 898d9f61, `MERGEABLE` il 12-07. Non prima del 2026-12-08 e
+   col sì dell'utente (B1 deve essere sui telefoni da qualche giorno, se no
+   il telefono del proprietario perde le notifiche dopo un reset). Prima di
+   armarla: merge di `main` nel branch, CI verde, togliere «do not merge
+   before the Coordinatore's go» dal titolo, `gh pr ready 2092`. Poi uno
+   step del server (ogni step è un sì dell'utente).
+2. **`docs/API.md`**, dopo il merge di B2, in «Push notifications»: un reset
+   della password riuscito e il collegamento Apple/Google a un account non
+   confermato cancellano anche i token push dell'account, nella stessa
+   transazione delle sessioni (TASK-567 B2).
+3. **Chiusura**: «Esito» qui sotto, `Stato: Done`, la riga in
+   `docs/archive/COMPLETATI.md` (`TASK-567 — Scansione difetti 12-05,
+   gruppo 2: server, privacy e account · data · #2058 #2061 #2065 #2076
+   #2078 #2091 #2092 #2108 #2125 #2130 · esito`), la voce fuori da
+   «In lavorazione» in `STATUS.md`. Nessun ADR: le scelte sono in questo
+   file come «deciso dall'agente su delega dell'utente».
+4. **Restano dopo la chiusura**: OTA 39 (D, F2) e prova sul telefono di
+   «Remove my tag» e dell'uscita dall'account (il token non deve più
+   comparire nei log degli accessi del server).
+
 ## Esito
 
 *(a fine task)*

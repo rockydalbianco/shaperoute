@@ -151,6 +151,19 @@ svg {
   top: 12px;
 }
 
+/* Said by a screen reader, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Small technical labels: section numbers, readouts, tags. */
 .eyebrow,
 .console__bar,
@@ -630,7 +643,7 @@ main > section,
   border-radius: 999px;
   background: color-mix(in srgb, var(--background) 72%, transparent);
   color: var(--text);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .post--paddle .post__sport {
@@ -647,7 +660,7 @@ main > section,
   margin-top: 6px;
   padding-inline: 6px;
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 /* Get the app */
@@ -777,7 +790,8 @@ main > section,
 }
 
 .legal p,
-.legal ul {
+.legal ul,
+.legal ol {
   margin-top: 12px;
   color: var(--text-muted);
 }
@@ -785,6 +799,12 @@ main > section,
 .legal ul {
   padding-left: 1.2em;
   list-style: disc;
+}
+
+/* Steps to follow keep their numbers. */
+.legal ol {
+  padding-left: 1.4em;
+  list-style: decimal;
 }
 
 .legal li + li {

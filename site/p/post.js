@@ -50,6 +50,7 @@ function putTexts() {
   get.textContent = text.get;
   get.setAttribute("href", downloadUrl);
   again.textContent = text.retry;
+  document.querySelector("[data-skip]").textContent = LIVE_TEXTS[lang].skip;
   const privacy = document.querySelector("[data-privacy]");
   privacy.textContent = LIVE_TEXTS[lang].privacy;
   if (lang !== "en") {
@@ -77,6 +78,7 @@ function showNothing(words, retry = false) {
   title.hidden = true;
   title.textContent = "";
   facts.textContent = "";
+  by.hidden = false;
   by.textContent = words;
   by.className = words === "" ? "post__by" : "post__by post__by--gone";
   document.title = "MuW";
@@ -150,10 +152,12 @@ function showPost(post) {
   again.remove();
   const who = fill(text.by, { user: post.username });
   const named = titleOf(post);
-  title.hidden = named === null;
-  title.textContent = named ?? "";
+  // Without a title, who drew it is the page's heading, never a hidden one.
+  title.hidden = false;
+  title.textContent = named ?? who;
+  by.hidden = named === null;
   by.textContent = who;
-  by.className = named === null ? "post__by post__by--title" : "post__by";
+  by.className = "post__by";
   facts.textContent = factsOf(post, SPORTS[lang], units, lang);
   document.title = `${named ?? who} — MuW`;
   showMap(post);

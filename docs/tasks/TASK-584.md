@@ -164,7 +164,9 @@ Lista delle parti, **da approvare dal Coordinatore** prima del codice:
   (una riga, solo in A1) e il suo test; `apps/mobile/src/yoga/practices.ts`
   e `practices.test.ts`; `apps/mobile/src/yoga/sanskrit.ts` e
   `sanskrit.test.ts`; `apps/mobile/src/i18n/it.ts`, `de.ts`, `fr.ts`,
-  `es.ts`.
+  `es.ts`; `apps/mobile/src/yoga/exercisesYoga.test.ts` e
+  `YogaPractice.test.tsx`, solo i conteggi (aggiunti dal Coordinatore il
+  2026-12-07).
 - **B**: `apps/mobile/src/yoga/courses.ts`, `courses.test.ts`,
   `courseText.ts`, `courseText.test.ts`; i18n.
 

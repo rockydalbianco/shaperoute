@@ -1,6 +1,6 @@
 # TASK-587 — Apple Watch: batteria, VoiceOver e pulizia (nativo)
 
-**Stato**: In corso — parte 0 presa dal Coordinatore (2026-12-08); A1 (solo WatchCore) in PR #2195
+**Stato**: In corso — A1 in `main` (#2195, 085cdaf5); A2 #2202, B #2206, D #2204 in bozza (2026-12-08); C dopo
 **Fase**: scan 2026-12-05 sera, gruppo W2 · **Branch**: parte 0 `docs/TASK-587-part-0` (senza PR); A A1 `fix/TASK-587-a1-phone-updates`, A2 `fix/TASK-587-a2-watch-phone-wakes`, B `fix/TASK-587-b-watch-maps-voiceover`, C `chore/TASK-587-c-watch-switch-cleanup`, D `fix/TASK-587-d-watch-health-text` · **ADR**: ADR-0458 (parte A)
 
 ## Obiettivo
@@ -111,7 +111,7 @@ sono cambiati da allora.
    un'etichetta sola; emoji `accessibilityHidden` in `SportListView` e in
    `RouteRow` (`RoutesView.swift`).
 4. `GuideView.swift`: `accessibilityValue` con la direzione. Nuovo
-   `WatchCore/GuideSpeech.swift` (puro, testato): dal `turn` del motore
+   `WatchCore/WatchSpeech.swift` (puro, testato; anche i nomi delle zone): dal `turn` del motore
    (`GuideScreen.turn`) o, fuori percorso, dall'angolo → la chiave del testo.
 - **Nessun testo nuovo da approvare**: si riusano frasi già approvate e già
   tradotte. Battito: «Heart rate» + numero + «bpm» + «Zone 3 Tempo» (le
@@ -172,7 +172,7 @@ File: `watchTexts.ts` (`WATCH_HEALTH_READ`), `targets/watch/Info.plist`, le
 ## Test (deterministici)
 
 - `swift test` di WatchCore (CI `watch.yml`): `PhoneUpdatesTests`,
-  `MapPaceTests`, `GuideSpeechTests` (file nuovi).
+  `MapPaceTests`, `WatchSpeechTests` (file nuovi).
 - `jest` solo dei file toccati: `watchTexts.test.ts` (B, D),
   `__tests__/iosOnlyFingerprint.test.ts` (C), `useWatch.test.tsx` (C, solo
   commenti), `tsc`.
@@ -190,8 +190,8 @@ A: apps/mobile/targets/watch/App/WorkoutManager.swift
    apps/mobile/targets/watch/Core/Sources/WatchCore/PhoneUpdates.swift     (nuovo)
    apps/mobile/targets/watch/Core/Tests/WatchCoreTests/PhoneUpdatesTests.swift (nuovo)
 B: apps/mobile/targets/watch/App/{MuWWatchApp,LiveMapView,RouteMapView,GuideView,RoutesView}.swift
-   apps/mobile/targets/watch/Core/Sources/WatchCore/{MapPace,GuideSpeech}.swift (nuovi)
-   apps/mobile/targets/watch/Core/Tests/WatchCoreTests/{MapPace,GuideSpeech}Tests.swift (nuovi)
+   apps/mobile/targets/watch/Core/Sources/WatchCore/{MapPace,WatchSpeech}.swift (nuovi)
+   apps/mobile/targets/watch/Core/Tests/WatchCoreTests/{MapPace,WatchSpeech}Tests.swift (nuovi)
    apps/mobile/src/watch/watchTexts.ts, watchTexts.test.ts
    apps/mobile/targets/watch/{en,it,de,es,fr}.lproj/Localizable.strings
 C: apps/mobile/app.config.ts, apps/mobile/fingerprint.config.js
@@ -267,3 +267,17 @@ D: apps/mobile/targets/watch/Info.plist
 - Perdita di dati dell'orologio (A1–A7): TASK-586 / TASK-585.
 - Live Activity (C1–C4 dello scan): #1798.
 - Testi dei permessi dell'iPhone: TASK-591.
+
+## Avanzamento
+
+- 2026-12-08 A1 #2195 in `main` 085cdaf5 (`PhoneUpdates`). Il primo rosso
+  della CI era un runner macOS mai assegnato: `gh run rerun --failed`.
+- 2026-12-08 A2 #2202 (931f93e7, bozza, CI verde) da `main` con 586 A e
+  B1: un solo giro di compilazione con 586 B2 #2203 (merge-tree pulito).
+- 2026-12-08 D #2204 (5e2a0504, bozza): de/es/fr da confermare con
+  l'utente, poi la arma il Coordinatore. Nessun file Swift.
+- 2026-12-08 B #2206 (bfe4ffa5, bozza): mappe con `MapPace`, VoiceOver con
+  `WatchSpeech`, testi riusati (voce guida, zone, «Heart rate»). B, D e A2
+  si uniscono fra loro senza conflitti (`git merge-tree`).
+- Resta C (pulizia `MUW_WATCH`), bozza fino al taglio nativo; poi la prova
+  al polso sulla build.

@@ -65,6 +65,7 @@ export function deletionPage(language, text) {
     <main id="main">
       <article class="legal">
         <h1>${escapeHtml(text.title)}</h1>
+        <p class="legal__updated">${escapeHtml(text.updated)}</p>
         <p>${escapeHtml(text.intro)}</p>
         <h2>${escapeHtml(text.inAppHeading)}</h2>
         ${list(text.inAppSteps, "ol")}

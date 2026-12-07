@@ -292,3 +292,6 @@ Non file di questo task; quello che servirebbe al sito:
   `out/TASK-588/` e Chrome headless solo a Mac scarico (carico < 15).
   Domanda 4: niente ADR. F4 e D4 li porta il Coordinatore all'utente.
   Server (header, encode, copia F.14 una volta dopo C): passi suoi.
+- 2026-12-07: **A** = PR #2189 (`chore/TASK-588-a-merch-out`, 525b1efe),
+  93/93 test del sito in locale; `INDEX.md` senza «il merch» su questo
+  branch.

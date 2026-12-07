@@ -39,7 +39,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Struttura cartelle, confini tra moduli | `ARCHITECTURE.md` |
 | Test, fixture, criteri di accettazione | `TESTING.md` |
 | Branch, PR, review, rilasci | `TEAM_WORKFLOW.md` |
-| Il sito, il merch | `SITO.md` |
+| Il sito | `SITO.md`, `tasks/TASK-588.md` |
 | Pubblicità, AdMob, pagamenti | `PUBBLICITA.md`, ADR-0198 |
 | Feed: schede, filtri «Tutti»/«Seguiti», percorsi di MuW | `API.md` «Feed», ADR-0306, ADR-0308, ADR-0310 |
 | Post: video, compositore, calorie e battito | `API.md` «Drawings», `tasks/TASK-336.md`, `tasks/TASK-348.md`, `tasks/TASK-345.md` |

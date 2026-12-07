@@ -1,6 +1,6 @@
 # TASK-590 — Traduzioni: correzioni, «tu» in francese, decimali della lingua
 
-**Stato**: In corso (parte 0 scritta, nessun codice prima del via del Coordinatore)
+**Stato**: Done (2026-12-08) — A, B1 in `main`, C armata; B2 in bozza fino al taglio nativo
 **Fase**: 5 · **Branch**: `docs/TASK-590-part-0` (parte 0); parti A–C ognuna col suo branch `fix/TASK-590-…`
 
 ## Obiettivo
@@ -223,8 +223,10 @@ righe al loro posto, nessuna coda, e unisce `main` prima di ogni push.
 ## Domande (al Coordinatore) e risposte del 2026-12-07
 
 1. ADR per i decimali → **ADR-0454**, scritto.
-2. `screens/RunDashboard.tsx` (bozza #1798) → **C lo cambia in `main`**,
-   #1798 unirà `main` al taglio nativo.
+2. `screens/RunDashboard.tsx` (bozza #1798) → prima «C lo cambia in
+   `main`», poi **cambiata**: C **non** lo tocca; nel controllo `toFixed`
+   è in lista ammessa con «after #1798». I suoi due decimali (`:765`, `:783`)
+   passano a `decimal()` quando #1798 è in `main`.
 3. Orologio e Wear → **B divisa in B1 (JS, OTA) e B2 (bozza al taglio
    nativo)**; `WatchFormat.swift` (decimali) va a 586/587. Prima di
    «pronta» di ogni PR: `git diff --name-only origin/main...HEAD` non tocca
@@ -238,4 +240,44 @@ righe al loro posto, nessuna coda, e unisce `main` prima di ogni push.
 
 ## Esito
 
-*(a fine task)*
+**2026-12-08** — quattro PR.
+
+- **A** #2186, in `main` 9b7f2531: «Retrouvez-vous» al posto del misto
+  vous/toi; plurali con `tPlural` (secondi rimasti in Stretch ×3, serie del
+  Coach P4 ×2, nome del piano in `GymPlanWizard`); `t("RUN@@mark")`
+  (CORSA/LAUF/CARRERA/COURSE) in `RunnerStep` e `GymDrawGuide`; etichetta
+  VoiceOver dei calendari da `activities/calendarDay.ts` (chiave
+  «{day} {month} {year}», tedesco «{day}. {month} {year}»); mesi di
+  `FavoritesList` da `activityText.MONTHS`. Controlli nuovi:
+  `permissionLocales.test.ts` (camera/foto/contatti «da fare» per
+  TASK-591), `textGuards.test.ts` (plurali e `t(row.…)` → `tLater`),
+  `calendarDay.test.ts`. Lasciati dopo controllo: «{n} times» (fois
+  invariabile), conti sempre > 1.
+- **B1** #2193, in `main` d2094ac5: 172 voci di `i18n/fr.ts` e la voce
+  guida `voice/fr.ts` al «tu»; `frenchRegister.test.ts` controlla
+  `fr.ts`, `voice/fr.ts`, `about/content/fr.ts` (eccezioni plurali scritte
+  nel test).
+- **C** #2199, armata dal Coordinatore a 711597e3 (unisce a CI verde):
+  ADR-0454, `toFixed` → `decimal()`/`decimalIn()` in 18 file d'interfaccia,
+  `noToFixed.test.ts` con lista ammessa. **PREVISIONE: in corsa e nelle
+  schede i decimali con la virgola in it/de/es/fr (es. «4,01 km»,
+  «12,4 mph») — previsione dell'agente, da confermare dall'utente** (scelta
+  3 già data; regola di notte del Coordinatore).
+- **B2** #2201, **bozza, «DO NOT MERGE until the native cut»**, 881e3a12:
+  3 voci di `fr.ts` lette dall'orologio, `WATCH_LOCATION` fr,
+  `targets/watch/fr.lproj/*.strings` rigenerate, `targets/wear/texts/fr.strings`;
+  il controllo registro legge anche `watchTexts.ts` e i 4 testi Wear.
+  Si unisce col taglio nativo (con #1798, 586, 587): prima unire `main`.
+
+**Resta**
+
+- OTA con A, B1, C (sì dell'utente al Coordinatore) e prova sul telefono in
+  francese e in italiano (decimali in corsa).
+- B2 al taglio nativo; `WatchFormat.swift` (decimali dell'orologio) a 586/587.
+- `RunDashboard.tsx` `:765`/`:783` → `decimal()` dopo #1798 (togliere la
+  riga «after #1798» da `noToFixed.test.ts`).
+- Plurali da rileggere con un madrelingua, non toccati perché il conto è
+  sempre > 1 o il testo ha due numeri: «{flights} flights by {pilots}
+  pilots», «{left} of {seats} seats left», «{n} minutes».
+- Tipografia e lunghezze col giro al simulatore; `it.ts:4490` (vedi
+  «Fuori scope»).

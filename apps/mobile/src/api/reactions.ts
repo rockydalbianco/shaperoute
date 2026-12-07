@@ -10,6 +10,7 @@ import {
 import { t } from "../i18n";
 import { type AccountOutcome, ask } from "./accounts";
 import { commentOf, commentTextProblem, isComment } from "./comments";
+import { isRecord } from "./guards";
 
 /**
  * Reactions (TASK-119, ADR-0193): the calls of docs/API.md, «Reactions»,
@@ -91,10 +92,6 @@ export function deleteReaction(
 /** The notice under the reactions when one did not go, and came back as it was. */
 export function reactionNotSaved(): string {
   return t("Your reaction wasn't saved. Check the connection.");
-}
-
-function isRecord(body: unknown): body is Record<string, unknown> {
-  return typeof body === "object" && body !== null;
 }
 
 function isKind(value: unknown): value is ReactionKind {

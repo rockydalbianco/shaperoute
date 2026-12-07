@@ -8,6 +8,10 @@ import type { AccountState } from "../account/useAccount";
 import { ProfileHome } from "../profile/ProfileHome";
 import { UserProfilePage } from "../profile/UserProfilePage";
 
+// Contests on, as before TASK-578 turned them off (contestsOn.ts): these
+// tests say what a contest shows. Off is in contest/contestsOff.test.tsx.
+jest.mock("./contestsOn", () => ({ CONTESTS_ON: true }));
+
 /**
  * The «Winner» badge on the profiles (TASK-299 part B): under the name of
  * who won a contest, `contest_wins` 1 or more, on one's own «Profile» and

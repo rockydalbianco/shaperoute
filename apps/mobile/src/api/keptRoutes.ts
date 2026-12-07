@@ -3,6 +3,7 @@ import { KEPT_ROUTES_MAX } from "@shaperoute/shared-types/src/keptRoutes";
 
 import { apiKey as configuredKey, keyHeaders } from "./apiUrl";
 import { isApiError, isRouteResult, type RouteOutcome, withKnownTurns } from "./routes";
+import { isRecord } from "./guards";
 
 /**
  * POST /kept-routes (TASK-316, ADR-0276): the routes the API already keeps
@@ -23,10 +24,6 @@ type Options = {
   /** Sent in every call; by default EXPO_PUBLIC_API_KEY (TASK-081). */
   apiKey?: string | null;
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /** The routes `requests` have on the API, at most KEPT_ROUTES_MAX of them. */
 export async function requestKeptRoutes(

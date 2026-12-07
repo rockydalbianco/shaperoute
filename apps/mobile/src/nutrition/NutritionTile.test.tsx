@@ -26,7 +26,6 @@ jest.mock("../settings/sport", () => {
   };
 });
 // «Nutrition» as it will be with the native build: on.
-jest.mock("./nutritionOn", () => ({ NUTRITION_ON: true }));
 
 afterEach(async () => {
   await act(async () => forgetNutrition());

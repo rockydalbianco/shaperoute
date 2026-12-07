@@ -1680,11 +1680,6 @@ export function moveOf(exercise: Pick<GymExercise, "key"> | string): Move | null
   return name === "adduction" ? ADDUCTION : MOVES[name];
 }
 
-/** The joints of `move`, in the order they are drawn. */
-export function jointsOf(move: Move): Joint[] {
-  return Object.keys(move.poses[0]) as Joint[];
-}
-
 /**
  * The head and the arms turn round the joint they hang from, the shortest
  * way, instead of going straight to where they end: a straight line would

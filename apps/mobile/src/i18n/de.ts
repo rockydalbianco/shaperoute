@@ -515,6 +515,21 @@ export const DE: Table = {
   "Keep my account": "Mein Konto behalten",
   "Delete account": "Konto löschen",
 
+  // src/settings/DataCopySetting.tsx (TASK-574 part C)
+  "Download my data": "Meine Daten herunterladen",
+  "A copy of everything you have on MuW: activities, photos, messages. We prepare it and let you know when it's ready.":
+    "Eine Kopie von allem, was du auf MuW hast: Aktivitäten, Fotos, Nachrichten. Wir bereiten sie vor und sagen dir Bescheid, wenn sie fertig ist.",
+  "Prepare the copy": "Kopie vorbereiten",
+  "We're preparing your copy. We'll send you a notification when it's ready.":
+    "Wir bereiten deine Kopie vor. Wir schicken dir eine Mitteilung, wenn sie fertig ist.",
+  "Your copy is ready · {size} · available until {date}":
+    "Deine Kopie ist fertig · {size} · verfügbar bis {date}",
+  Download: "Herunterladen",
+  "You can ask for one copy a day. Try again tomorrow.":
+    "Du kannst eine Kopie pro Tag anfordern. Versuche es morgen wieder.",
+  "We couldn't download the copy. Try again.":
+    "Wir konnten die Kopie nicht herunterladen. Versuche es noch einmal.",
+
   // src/profile/UserProfilePage.tsx
   "Log in to see the profiles of the others.":
     "Melde dich an, um die Profile der anderen zu sehen.",
@@ -1864,6 +1879,8 @@ export const DE: Table = {
   "Harassment or bullying": "Belästigung oder Mobbing",
   "Nudity or sexual content": "Nacktheit oder sexuelle Inhalte",
   "Something else": "Etwas anderes",
+  "Remove my tag": "Meine Markierung entfernen",
+  "Your tag was removed.": "Deine Markierung wurde entfernt.",
   "Thanks for telling us. We will look at it.":
     "Danke für den Hinweis. Wir sehen es uns an.",
   "Block {user}?": "{user} blockieren?",
@@ -2255,7 +2272,6 @@ export const DE: Table = {
   "Splits@@stretch": "Spagat",
   "Standing only": "Nur im Stehen",
   "Standing + floor": "Stehen + Boden",
-  "{minutes} min · {count} exercises": "{minutes} Min. · {count} Übungen",
   "Held stretches": "Gehaltene Dehnungen",
   "Moving warm-up": "Aufwärmen in Bewegung",
   "{seconds} s": "{seconds} s",
@@ -2927,8 +2943,8 @@ export const DE: Table = {
   "Export the activity as a file from the other app or its website, save it in Files, then pick it here.":
     "Exportiere die Aktivität als Datei aus der anderen App oder von ihrer Website, speichere sie in Dateien und wähle sie dann hier aus.",
   Imported: "Importiert",
-  "Imported activities don't count for Play or contests.":
-    "Importierte Aktivitäten zählen nicht für das Spiel und die Wettbewerbe.",
+  "Imported activities don't count for Play.":
+    "Importierte Aktivitäten zählen nicht für das Spiel.",
   "This file is not GPX, TCX, FIT or IGC.":
     "Diese Datei ist weder GPX noch TCX noch FIT noch IGC.",
   "This file has no times: it is a route, not an activity.":
@@ -3228,6 +3244,9 @@ export const DE: Table = {
   // drawing of the catalog in «Explore», the nearest first)
   "{count} drawings in {cities} cities · the nearest first":
     "{count} Zeichnungen in {cities} Städten · die nächsten zuerst",
+  "{count} drawings in {cities} city · the nearest first":
+    "{count} Zeichnungen in {cities} Stadt · die nächsten zuerst",
+  "{count} drawing in {cities} city": "{count} Zeichnung in {cities} Stadt",
   "{count} drawings · the nearest first": "{count} Zeichnungen · die nächsten zuerst",
   "within {distance} · {count}": "innerhalb von {distance} · {count}",
   "FARTHER AWAY": "WEITER WEG",
@@ -3729,8 +3748,8 @@ export const DE: Table = {
   "From a plan": "Aus einem Plan",
   "A workout you already did, written by hand":
     "Ein Training, das du schon gemacht hast, von Hand eingetragen",
-  "Workouts written by hand don't count for Play, contests, levels or the leaderboard.":
-    "Von Hand eingetragene Trainings zählen nicht für das Spiel, die Wettbewerbe, die Stufen und die Rangliste.",
+  "Workouts written by hand don't count for Play, levels or the leaderboard.":
+    "Von Hand eingetragene Trainings zählen nicht für das Spiel, die Stufen und die Rangliste.",
   // src/gear/GearPicker.tsx, ActivityGear.tsx (TASK-486 part C), approved by the user on 2026-11-23
   "Up to {count} items on an activity.":
     "Bis zu {count} Ausrüstungsteile pro Aktivität.",
@@ -3832,9 +3851,9 @@ export const DE: Table = {
   "Go to your workouts": "Zu deinen Trainings",
   "Tips are general, not medical advice. If something hurts, stop and ask a professional.":
     "Die Tipps sind allgemein und keine ärztliche Beratung. Wenn etwas wehtut, hör auf und frag eine Fachperson.",
-  "{exercise}: {kg} kg": "{exercise}: {kg} kg",
-  "You did all your reps at {old} kg twice in a row. Add weight and start again from {min} reps.":
-    "Du hast zweimal in Folge alle Wiederholungen mit {old} kg geschafft. Mehr Gewicht, und wieder ab {min} Wiederholungen.",
+  "{exercise}: {load}": "{exercise}: {load}",
+  "You did all your reps at {old} twice in a row. Add weight and start again from {min} reps.":
+    "Du hast zweimal in Folge alle Wiederholungen mit {old} geschafft. Mehr Gewicht, und wieder ab {min} Wiederholungen.",
   "{exercise}: one more rep": "{exercise}: eine Wiederholung mehr",
   "You did all your reps twice in a row. Add one rep to each set.":
     "Du hast zweimal in Folge alle Wiederholungen geschafft. Eine Wiederholung mehr pro Satz.",
@@ -3855,7 +3874,7 @@ export const DE: Table = {
   "{muscle} is still recovering": "{muscle} erholt sich noch",
   "You trained it hard {hours} hours ago. Today pick another muscle, or keep it light.":
     "Du hast ihn vor {hours} Stunden hart trainiert. Nimm heute einen anderen Muskel oder trainier leicht.",
-  "Keep {km} km this week": "Diese Woche bei {km} km bleiben",
+  "Keep {distance} this week": "Diese Woche bei {distance} bleiben",
   "Last week you ran {pct}% more than your usual. Hold the distance before adding more.":
     "Letzte Woche bist du {pct} % mehr gelaufen als sonst. Halte die Distanz, bevor du steigerst.",
   "Next run: slow and long": "Nächster Lauf: langsam und lang",
@@ -3895,7 +3914,7 @@ export const DE: Table = {
   "WHO guidelines 2020": "WHO-Leitlinien 2020",
   OK: "OK",
   "Nothing to change for now: keep going.": "Im Moment nichts zu ändern: weiter so.",
-  "Next time: {exercise} {kg} kg": "Nächstes Mal: {exercise} {kg} kg",
+  "Next time: {exercise} {load}": "Nächstes Mal: {exercise} {load}",
   // src/air/ (TASK-479 part E2: airspaces in flight; notices 5 and 7 approved by the user on 2026-11-21, the other texts on 2026-11-23)
   "Nearest airspace": "Nächster Luftraum",
   inside: "innen",
@@ -4878,6 +4897,11 @@ export const DE: Table = {
     "Tippe auf zwei gegenüberliegende Ecken des Spielfelds",
   // TASK-552 part B5e: the «Match» page of an activity (English in Annex A); approved by the user on 2026-12-05
   Match: "Spiel",
+  // TASK-552 part B6b: a match indoors (English in Annex A)
+  Indoors: "In der Halle",
+  "Indoors the GPS cannot reach you: distance is estimated from your steps and there is no pitch map.":
+    "In der Halle erreicht dich das GPS nicht: Die Distanz wird aus deinen Schritten geschätzt, und es gibt keine Spielfeldkarte.",
+  "{distance} (estimate)": "{distance} (geschätzt)",
   // end of TASK-552 part B1
   // src/ski/ (TASK-549 part F3: the resort's pistes and lifts, the
   // season's leaderboard; texts approved 2026-12-04).

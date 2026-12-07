@@ -18,6 +18,7 @@ import {
   space,
 } from "../theme/tokens";
 import { distanceLabel, paceLabel } from "../units/format";
+import { timeOfDay } from "../units/timeOfDay";
 import { isOver, useLiveView, type LiveViewState } from "./useLiveView";
 
 /** No update for this long: the page says since when (TASK-424). */
@@ -58,11 +59,7 @@ export function viewLine(view: LiveViewState, nowMs: number): string | null {
   }
   const ago = Math.max(0, nowMs - at);
   if (ago >= QUIET_MS) {
-    const time = new Date(at).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    return t("No update since {time}", { time });
+    return t("No update since {time}", { time: timeOfDay(at) });
   }
   return t("Updated {seconds} s ago", { seconds: Math.round(ago / 1000) });
 }

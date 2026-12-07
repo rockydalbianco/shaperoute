@@ -2,8 +2,8 @@ import type { GymSet, GymSetKind } from "@shaperoute/shared-types";
 
 import { readNumber, weightIn, weightKgOf } from "../body/bodyUnits";
 import { clockLabel } from "../navigation/freeRun";
+import { KM_PER_MILE } from "../units/format";
 import type { Units } from "../units/units";
-import { gymExercise } from "./catalog";
 
 /**
  * The fields of a set, by its kind (docs/sports/gym.md «I tipi di serie»,
@@ -121,12 +121,6 @@ export function sameEntry(a: Entry, b: Entry): boolean {
   return entryKey(a) === entryKey(b) && a.kind === b.kind;
 }
 
-/** The entry of an exercise of the catalog; null for a key it has not. */
-export function catalogEntry(key: string): Entry | null {
-  const found = gymExercise(key);
-  return found === undefined ? null : { exercise: found.key, kind: found.kind };
-}
-
 /** A set of `entry` with `values`, logged `atS` seconds into the workout;
  * null when a needed field is missing or out of bounds. Fields that are
  * not of its kind are left out; a weight of 0 on the body is no weight. */
@@ -181,8 +175,6 @@ export function valuesOf(set: GymSet): SetValues {
 
 // --- Typing them ---
 
-const KM_PER_MI = 1.609344;
-
 /** A time typed: «1:30», «1:02:00», or a bare number, which is seconds for
  * a timed set and minutes for a block of cardio (nobody rows 20 seconds).
  * Null when it is no time. */
@@ -224,9 +216,9 @@ export function readField(
     case "load_kg":
       return weightKgOf(value, units);
     case "distance_m":
-      return Math.round(value * 1000 * (units === "mi" ? KM_PER_MI : 1));
+      return Math.round(value * 1000 * (units === "mi" ? KM_PER_MILE : 1));
     case "speed_kmh":
-      return units === "mi" ? value * KM_PER_MI : value;
+      return units === "mi" ? value * KM_PER_MILE : value;
     case "incline_pct":
       return negative ? -value : value;
     default:
@@ -247,9 +239,9 @@ export function fieldText(field: SetField, value: number, units: Units): string 
     case "load_kg":
       return String(weightIn(value, units));
     case "distance_m":
-      return tidy(value / 1000 / (units === "mi" ? KM_PER_MI : 1), 2);
+      return tidy(value / 1000 / (units === "mi" ? KM_PER_MILE : 1), 2);
     case "speed_kmh":
-      return tidy(units === "mi" ? value / KM_PER_MI : value, 1);
+      return tidy(units === "mi" ? value / KM_PER_MILE : value, 1);
     default:
       return tidy(value, 1);
   }

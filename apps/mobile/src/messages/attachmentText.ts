@@ -6,6 +6,7 @@ import type {
 
 import { favoriteTitle } from "../favorites/favoriteRoute";
 import { t } from "../i18n";
+import { clockText } from "../units/duration";
 import { distanceLabel } from "../units/format";
 import { liveCardLine } from "./LiveMessageCard";
 import { POST_GONE, postByline, postTitle } from "./messagePost";
@@ -53,8 +54,7 @@ export function messageLine(message: Message): string {
 
 /** «0:24»: a video's length. */
 export function duration(ms: number): string {
-  const seconds = Math.round(ms / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  return clockText(ms / 1000, { hours: false });
 }
 
 /** What VoiceOver says of an attachment. */

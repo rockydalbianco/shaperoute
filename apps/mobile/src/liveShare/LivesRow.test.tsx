@@ -61,9 +61,11 @@ test("the lines: LIVE with its distance; planned with its day, time and title", 
   expect(isGoing(going)).toBe(true);
   expect(liveLine(going)).toBe(`LIVE · Bike · ${distanceLabel(3200)}`);
   expect(isGoing(planned)).toBe(false);
-  expect(liveLine(planned, "en-GB")).toMatch(
-    /^Live · Sun \d\d:\d\d · Milano Marathon$/,
+  expect(liveLine(planned, "en")).toMatch(
+    /^Live · Sun \d{1,2}:\d\d [AP]M · Milano Marathon$/,
   );
+  // In Italian the day and the hour are Italian ones (TASK-576, choice 2).
+  expect(liveLine(planned, "it")).toMatch(/^Live · dom \d\d:\d\d · Milano Marathon$/);
   const finished = { ...going, state: "finished" as const, duration_s: 600 };
   expect(liveLine(finished)).toBe(`Finished · ${distanceLabel(3200)} · 10:00`);
 });

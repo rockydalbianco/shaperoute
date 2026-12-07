@@ -5,6 +5,7 @@ import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { sendWaitingSleep } from "../activities/sleepOut";
 import { saveGymSession, showGymExercises } from "../api/gym";
 import { oneRoundAtATime } from "../api/oneRoundAtATime";
+import { sendWaitingRound } from "../api/sendWaitingRound";
 import { keepForDrawing, sendWaitingDrawings } from "../social/drawingOutbox";
 import { keepOrder } from "../social/drawingOrder";
 import { keepPhotos } from "../social/drawingPhotos";
@@ -63,18 +64,19 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
       let posts = false;
       const options = { fetchFn: latest.current.fetchFn };
       try {
-        for (const waiting of gymToSend(who)) {
-          const outcome = await saveGymSession(
-            url,
-            key,
-            waiting.key,
-            waiting.request,
-            options,
-          );
-          if (outcome.kind === "ok") {
-            // Hidden before anybody sees the post: with no network it waits,
-            // and the workout is sent again, the same.
-            if (waiting.show === false) {
+        await sendWaitingRound(
+          gymToSend(who),
+          async (waiting) => {
+            const outcome = await saveGymSession(
+              url,
+              key,
+              waiting.key,
+              waiting.request,
+              options,
+            );
+            // Hidden before anybody sees the post: if that does not go, the
+            // workout waits and is sent again, the same.
+            if (outcome.kind === "ok" && waiting.show === false) {
               const hidden = await showGymExercises(
                 url,
                 key,
@@ -83,28 +85,23 @@ export function useGymOutbox(fetchFn?: typeof fetch): {
                 options,
               );
               if (hidden.kind === "unreachable" || hidden.kind === "bad_answer") {
-                break;
+                return hidden;
               }
             }
-            if (waiting.drawing !== undefined) {
-              keepForDrawing({ owner: who, key: waiting.key, ...waiting.drawing });
-              posts = true;
-            }
-            stopGymWaiting(who, waiting.key);
-            sent = true;
-          } else if (
-            outcome.kind === "api_error" &&
-            (outcome.code === "invalid_request" || outcome.code === "http_error")
-          ) {
-            refuseGymWaiting(who, waiting.key, {
-              code: outcome.code,
-              message: outcome.message,
-            });
-          } else {
-            // No network, or the API is away: they wait for the next time.
-            break;
-          }
-        }
+            return outcome;
+          },
+          {
+            sent: (waiting) => {
+              if (waiting.drawing !== undefined) {
+                keepForDrawing({ owner: who, key: waiting.key, ...waiting.drawing });
+                posts = true;
+              }
+              stopGymWaiting(who, waiting.key);
+              sent = true;
+            },
+            refused: (waiting, why) => refuseGymWaiting(who, waiting.key, why),
+          },
+        );
         if (posts) {
           await sendWaitingDrawings(url, key, who, options);
         }

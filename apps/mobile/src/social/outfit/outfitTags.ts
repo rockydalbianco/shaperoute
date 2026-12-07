@@ -9,6 +9,7 @@ import {
   type OutfitTagReason,
   type OutfitTagRequest,
 } from "@shaperoute/shared-types";
+import { isRecord } from "../../api/guards";
 
 /**
  * The items a member tags on the photos of its own posts (TASK-394 part B,
@@ -39,10 +40,6 @@ export { OUTFIT_TAGS_IN_POST, OUTFIT_TAGS_ON_PHOTO };
 
 /** The longest link the API takes. */
 export const OUTFIT_URL_MAX_LENGTH = 1000;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function isFraction(value: unknown): value is number {
   return (

@@ -1,3 +1,5 @@
+import { saveLanguageChoice } from "../i18n/language";
+import { saveUnitsChoice } from "../units/units";
 import type { RuleId, Tip } from "./rules";
 import { tipText } from "./tipText";
 
@@ -103,4 +105,60 @@ test("strength days: one and more", () => {
   expect(tipText(tip("T5", { values: { n: 0 } }), "en").body).toBe(
     "0 strength days this week. Two a week keep muscles and bones strong.",
   );
+});
+
+describe("in the units of «Settings» (TASK-571 part C)", () => {
+  afterEach(() => {
+    saveUnitsChoice("phone");
+    saveLanguageChoice("phone");
+  });
+
+  const adding = tip("P1", {
+    exercise: "bench_press",
+    values: { kg: 62.5, old: 60, min: 8 },
+  });
+
+  test("with kilometres the loads and the week's running read as before", () => {
+    saveUnitsChoice("km");
+    expect(tipText(adding, "en").title).toBe("Bench press: 62.5 kg");
+    expect(
+      tipText(
+        tip("P2", { exercise: "bench_press", values: { kg: 57.5, min: 8 } }),
+        "en",
+      ).title,
+    ).toBe("Bench press: 57.5 kg");
+    expect(tipText(tip("C1", { values: { km: 20, pct: 40 } }), "en").title).toBe(
+      "Keep 20 km this week",
+    );
+  });
+
+  test("with miles a load to add says pounds, the old one too", () => {
+    saveUnitsChoice("mi");
+    const text = tipText(adding, "en");
+    expect(text.title).toBe("Bench press: 137.8 lb");
+    expect(text.body).toBe(
+      "You did all your reps at 132.3 lb twice in a row. Add weight and start again from 8 reps.",
+    );
+    expect(
+      tipText(
+        tip("P2", { exercise: "bench_press", values: { kg: 57.5, min: 8 } }),
+        "en",
+      ).title,
+    ).toBe("Bench press: 126.8 lb");
+  });
+
+  test("with miles the week's running says miles", () => {
+    saveUnitsChoice("mi");
+    expect(tipText(tip("C1", { values: { km: 20, pct: 40 } }), "en").title).toBe(
+      "Keep 12.4 mi this week",
+    );
+  });
+
+  test("in Italian the pounds take a comma", () => {
+    saveUnitsChoice("mi");
+    saveLanguageChoice("it");
+    expect(tipText(adding, "it").body).toBe(
+      "Hai fatto tutte le ripetizioni con 132,3 lb due volte di fila. Aumenta il peso e riparti da 8 ripetizioni.",
+    );
+  });
 });

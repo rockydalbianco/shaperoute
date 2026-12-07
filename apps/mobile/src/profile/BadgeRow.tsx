@@ -1,6 +1,7 @@
 import { PROFILE_BADGES, type ProfileBadge } from "@shaperoute/shared-types";
 import { StyleSheet, Text, View } from "react-native";
 
+import { CONTESTS_ON } from "../contest/contestsOn";
 import { WinnerBadge } from "../contest/WinnerBadge";
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
@@ -51,12 +52,14 @@ export function BadgeRow({ winner, badges }: Props) {
   const earned = new Set(badges ?? []);
   // From an older API nothing is known of the others: «Winner» alone.
   const shown = PROFILE_BADGES.filter((badge) => earned.has(badge));
-  if (!winner && shown.length === 0) {
+  // No «Winner» while contests are off (contestsOn.ts): the others alone.
+  const won = winner && CONTESTS_ON;
+  if (!won && shown.length === 0) {
     return null;
   }
   return (
     <View style={styles.row} testID="badge-row">
-      {winner && <WinnerBadge />}
+      {won && <WinnerBadge />}
       {shown.map((badge) => (
         <Badge key={badge} badge={badge} text={badgeText(badge, units)} />
       ))}

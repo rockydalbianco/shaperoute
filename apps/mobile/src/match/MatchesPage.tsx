@@ -13,6 +13,7 @@ import { Tap } from "../ui/Tap";
 import { runDistanceLabel } from "../units/format";
 import type { Units } from "../units/units";
 import { useUnits } from "../units/useUnits";
+import { matchDistanceText } from "./indoorRows";
 import { RESULT_LABELS } from "./MatchEnd";
 import { pageStyles as styles } from "./matchPageStyles";
 import { matchLine, matchSeasonOf, rowResultOf } from "./matchStats";
@@ -30,7 +31,9 @@ type Props = {
  * «Matches», the page of football and five-a-side (TASK-552 part B4b,
  * ADR-0436), as «Outings» (sportmode/OutingsPage): the season's totals
  * (from August to July, the user's choice of 2026-12-04), «Your best» and
- * the matches, the latest first; a touch on one opens its activity.
+ * the matches, the latest first; a touch on one opens its activity. A
+ * match indoors (part B6b) has no track to open on the map: its row says
+ * its metres «(estimate)», or its time, and opens nothing.
  */
 export function MatchesPage({ sport, today = new Date(), fetchFn }: Props) {
   const headerScroll = useHeaderScroll();
@@ -112,6 +115,8 @@ export function Bests({ list, units, onOpen }: OpenProps & { list: MatchList }) 
     const match = list.matches.find((one) => one.id === id);
     return match === undefined ? null : dayLabel(match.started_at);
   };
+  const indoorOf = (id: string) =>
+    list.matches.find((one) => one.id === id)?.indoor === true;
   return (
     <View style={styles.card} testID="matches-bests">
       <Text style={styles.cardTitle} accessibilityRole="header">
@@ -122,7 +127,7 @@ export function Bests({ list, units, onOpen }: OpenProps & { list: MatchList }) 
           label={t("Goals scored")}
           detail={dayOf(goals.id)}
           value={String(goals.value)}
-          onPress={() => onOpen(goals.id)}
+          onPress={indoorOf(goals.id) ? undefined : () => onOpen(goals.id)}
           testID="matches-best-goals"
         />
       )}
@@ -131,8 +136,14 @@ export function Bests({ list, units, onOpen }: OpenProps & { list: MatchList }) 
         <Row
           label={t("Distance")}
           detail={dayOf(distance.id)}
-          value={runDistanceLabel(distance.value, units)}
-          onPress={() => onOpen(distance.id)}
+          value={
+            indoorOf(distance.id)
+              ? t("{distance} (estimate)", {
+                  distance: runDistanceLabel(distance.value, units),
+                })
+              : runDistanceLabel(distance.value, units)
+          }
+          onPress={indoorOf(distance.id) ? undefined : () => onOpen(distance.id)}
           testID="matches-best-distance"
         />
       )}
@@ -162,8 +173,8 @@ export function AllMatches({
             <Row
               label={line ?? day}
               detail={detail === "" ? null : detail}
-              value={runDistanceLabel(match.distance_m, units)}
-              onPress={() => onOpen(match.id)}
+              value={matchDistanceText(match, units)}
+              onPress={match.indoor === true ? undefined : () => onOpen(match.id)}
               testID={`matches-row-${match.id}`}
             />
           </View>
@@ -177,7 +188,8 @@ type RowProps = {
   label: string;
   detail: string | null;
   value: string;
-  onPress: () => void;
+  /** None for a match indoors: nothing to open on the map (part B6b). */
+  onPress?: () => void;
   testID: string;
 };
 
@@ -186,7 +198,8 @@ function Row({ label, detail, value, onPress, testID }: RowProps) {
     <Tap
       style={styles.row}
       onPress={onPress}
-      accessibilityRole="button"
+      disabled={onPress === undefined}
+      accessibilityRole={onPress === undefined ? undefined : "button"}
       accessibilityLabel={[label, detail, value].filter(Boolean).join(", ")}
       testID={testID}
     >
@@ -201,9 +214,11 @@ function Row({ label, detail, value, onPress, testID }: RowProps) {
         )}
       </View>
       <Text style={styles.rowValue}>{value}</Text>
-      <Text style={styles.muted} importantForAccessibility="no">
-        ›
-      </Text>
+      {onPress !== undefined && (
+        <Text style={styles.muted} importantForAccessibility="no">
+          ›
+        </Text>
+      )}
     </Tap>
   );
 }

@@ -38,11 +38,23 @@ type Props = {
 };
 
 export function SurfaceWindCard({ place, nowMs }: Props) {
+  const { position } = useCurrentPosition();
+  const where = place ?? (position.status === "ok" ? position.point : null);
+  return <WindHours where={where} nowMs={nowMs} />;
+}
+
+/**
+ * The same card for a spot of the map of spots (TASK-533 part E): only the
+ * spot's place, the phone's is never read nor asked.
+ */
+export function SpotWindCard({ place, nowMs }: { place: LatLon; nowMs?: number }) {
+  return <WindHours where={place} nowMs={nowMs} />;
+}
+
+function WindHours({ where, nowMs }: { where: LatLon | null; nowMs?: number }) {
   // The hours from when the page opened: Date.now() is no render's.
   const [openedMs] = useState(() => Date.now());
   const at = nowMs ?? openedMs;
-  const { position } = useCurrentPosition();
-  const where = place ?? (position.status === "ok" ? position.point : null);
   const kept = useSurfaceWinds(where);
   useEffect(() => {
     if (where !== null) {

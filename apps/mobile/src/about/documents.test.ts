@@ -485,7 +485,7 @@ test("«Privacy» says what is kept of the gear and who sees it, in all five lan
     for (const sentence of gear[language]) {
       expect(privacy).toMatch(sentence);
     }
-    // The gear is off in the app (GEAR_ON): the help does not tell it yet.
+    // The help does not tell of the gear yet.
     expect(all(content.help)).not.toMatch(gear[language][0]);
   }
 });

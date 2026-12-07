@@ -1,4 +1,5 @@
 import { File, Paths } from "expo-file-system";
+import { isRecord } from "../api/guards";
 
 /**
  * The file of the shapes on the water drawn ahead of «Explore» (TASK-246):
@@ -17,10 +18,6 @@ export type AheadFile = {
    * said so, in ms since 1970. */
   leftOut: Record<string, Record<string, number>>;
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /** What the phone has ahead; nothing when the file does not read. */
 export function readAheadFile(): AheadFile {

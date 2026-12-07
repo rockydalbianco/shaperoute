@@ -7,6 +7,7 @@ import {
 } from "@shaperoute/shared-types";
 
 import { currentOwner } from "../account/currentOwner";
+import { isFiniteNumber } from "../api/guards";
 import { keptList } from "../storage/keptList";
 import type { MatchUnderWay } from "./matchState";
 
@@ -19,10 +20,6 @@ import type { MatchUnderWay } from "./matchState";
  */
 
 export const MATCH_FILE = "match.json";
-
-function isNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
 
 /** A pitch kept with the match (part B5b): absent or null in one kept
  * before, or without a pitch. */
@@ -37,7 +34,7 @@ function isPitchOrNone(value: unknown): boolean {
     value.corners.length === 4 &&
     value.corners.every(
       (corner: unknown) =>
-        Array.isArray(corner) && corner.length === 2 && corner.every(isNumber),
+        Array.isArray(corner) && corner.length === 2 && corner.every(isFiniteNumber),
     ) &&
     (PITCH_SOURCES as readonly unknown[]).includes(value.source)
   );
@@ -51,7 +48,7 @@ function isHeatOrNone(value: unknown): boolean {
     value === null ||
     (Array.isArray(value) &&
       value.length === MATCH_HEAT_COLUMNS * MATCH_HEAT_ROWS &&
-      value.every(isNumber))
+      value.every(isFiniteNumber))
   );
 }
 
@@ -70,7 +67,7 @@ export function isMatchUnderWay(value: unknown): value is MatchUnderWay {
   const { setup, halves, events } = value;
   return (
     (MATCH_SPORTS as readonly unknown[]).includes(value.sport) &&
-    isNumber(value.startedMs) &&
+    isFiniteNumber(value.startedMs) &&
     typeof value.set === "boolean" &&
     isNameOrNull(setup.format) &&
     isNameOrNull(setup.team) &&
@@ -80,24 +77,24 @@ export function isMatchUnderWay(value: unknown): value is MatchUnderWay {
     halves.every(
       (half: unknown) =>
         isObject(half) &&
-        isNumber(half.fromMs) &&
-        (half.toMs === null || isNumber(half.toMs)),
+        isFiniteNumber(half.fromMs) &&
+        (half.toMs === null || isFiniteNumber(half.toMs)),
     ) &&
     Array.isArray(events) &&
     events.every(
       (event: unknown) =>
         isObject(event) &&
         (MATCH_EVENT_KINDS as readonly unknown[]).includes(event.kind) &&
-        (event.atMs === null || isNumber(event.atMs)),
+        (event.atMs === null || isFiniteNumber(event.atMs)),
     ) &&
-    isNumber(value.scoreUs) &&
-    isNumber(value.scoreThem) &&
-    (value.endedMs === null || isNumber(value.endedMs)) &&
+    isFiniteNumber(value.scoreUs) &&
+    isFiniteNumber(value.scoreThem) &&
+    (value.endedMs === null || isFiniteNumber(value.endedMs)) &&
     isPitchOrNone(value.pitch) &&
     isHeatOrNone(value.heat) &&
     // Part B7: absent in a match kept before.
     (value.raisedUs === undefined ||
-      (isNumber(value.raisedUs) && value.raisedUs >= 0)) &&
+      (isFiniteNumber(value.raisedUs) && value.raisedUs >= 0)) &&
     (value.closedAtEnd === undefined || typeof value.closedAtEnd === "boolean")
   );
 }

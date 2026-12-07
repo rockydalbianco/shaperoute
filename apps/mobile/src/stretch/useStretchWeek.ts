@@ -1,6 +1,7 @@
 import type { CalendarActivity } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
 
+import { useActivitiesDoor } from "../activities/activitiesDoor";
 import { monthOf, weekOf } from "../activities/calendarText";
 import { fetchActivityCalendar } from "../api/activityCalendar";
 import { phoneTimeZone } from "../api/gymCalendar";
@@ -99,6 +100,9 @@ export function useStretchWeek(
   activity: string = STRETCHING,
 ): StretchWeek | null {
   const { apiUrl, account } = useFollowsDoor();
+  // Asked again when the account's activities change: a session just ended
+  // shows once the API has it (TASK-571 part B), as useSportOutings does.
+  const { total } = useActivitiesDoor();
   const token =
     account.state.status === "signedIn" ? account.state.session.token : null;
   const [week, setWeek] = useState<StretchWeek | null>(null);
@@ -129,7 +133,7 @@ export function useStretchWeek(
     return () => {
       live = false;
     };
-  }, [apiUrl, token, today, fetchFn, activity]);
+  }, [apiUrl, token, today, fetchFn, activity, total]);
   // A week read for an account is not shown once it has signed out.
   return apiUrl === null || token === null ? null : week;
 }

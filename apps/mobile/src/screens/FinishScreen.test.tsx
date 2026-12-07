@@ -65,7 +65,9 @@ test("the banner says which line is which", async () => {
 });
 
 test("durations read in minutes, then hours and minutes", () => {
-  expect(durationLabel(0)).toBe("0 min");
+  // Never «0 min» (TASK-576, the user's choice 1 of 2026-12-05).
+  expect(durationLabel(0)).toBe("1 min");
+  expect(durationLabel(25_000)).toBe("1 min");
   expect(durationLabel(32 * 60_000 + 20_000)).toBe("32 min");
   expect(durationLabel(65 * 60_000)).toBe("1 h 05 min");
 });

@@ -215,6 +215,14 @@ D: apps/mobile/targets/watch/Info.plist
   `PhoneLink.swift` (586 A4) qui **non** si tocca; neanche
   `TrackRecorder.swift`, `AppDelegate.swift`. F4 (`PhoneLink.swift:93`,
   cosmetico) lo lascio a 586.
+- **586 A = bozza #2194** (`fix/TASK-586-a-watch-record`), da 586 il
+  2026-12-08. Per A2, su `WorkoutManager.swift` dopo #2194:
+  `collected(from: HKLiveWorkoutBuilder, metres:bpm:energy:)` scarta i dati
+  di un builder che non è più `self.builder` (controllo da tenere);
+  `close(at:)` copia `heartAvgBpm` nel record: basta che `heartAvgBpm` venga
+  da `averageQuantity()`; per la media finale esatta, leggerla anche in
+  `save(_:endedAt:)` accanto a `Self.totals(of:)`. `prepareSession` e
+  `changed()` non li tocca 586. F4 lo fa 586 B.
 - **TASK-590 B2** (bozza, «tu» francese dell'orologio): `watchTexts.ts`,
   `fr.lproj/{Localizable,InfoPlist}.strings`. Proposta: 590 B2 prima,
   587 B/D dopo con le `.strings` rigenerate; oppure l'ordine inverso, con

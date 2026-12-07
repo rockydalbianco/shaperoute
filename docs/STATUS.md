@@ -89,6 +89,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   telefono. Parte C avviata il 2026-12-04 (parte 0: lista dei file al
   Coordinatore, testi approvati dall'utente); D aspetta. File: lista di C
   nel task file · `tasks/TASK-531.md`
+- **TASK-584 — Yoga v2: 52 esercizi nuovi e 8 corsi nuovi** · nota ad
+  ADR-0426; lista approvata dall'utente il 2026-12-07; parte 0 (solo
+  documenti) in corso, poi A1–A3 (gli esercizi) e B (i corsi), testi
+  all'utente prima del codice. File: — · `tasks/TASK-584.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
   #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto

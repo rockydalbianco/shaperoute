@@ -84,9 +84,15 @@ Niente parte da solo: vale la regola di TASK-468 («decide sempre l'utente»).
    «Forza!», 👏 e 🔥), mandati con un tocco; nessun testo libero. Chi vuole
    scrivere usa la chat. I testi esatti e le traduzioni si approvano a
    parte.
-4. **I 16–17 anni e «Tutti»** — chiesto il 2026-12-08, in attesa: A per
-   scegliere «Everyone» serve la conferma «ho almeno 18 anni» (proposta
-   dell'agente), B nessuna conferma in più.
+4. **I 16–17 anni e «Tutti»** — «A, conferma 18 anni» (2026-12-08): per
+   scegliere «Everyone» bisogna confermare una volta «ho almeno 18 anni»;
+   chi non conferma può usare «Followers». È un'autodichiarazione, come
+   quella dei 16 anni: il server tiene quando è stata data e rifiuta
+   «Everyone» senza. Sostituisce «i minori mai agli sconosciuti» della
+   scelta 1.
+5. **Cosa vuol dire «invitare»** — chiesto il 2026-12-08, in attesa: A
+   invitare una persona a uscire insieme, dalla sua scheda (proposta
+   dell'agente), B invitare in MuW chi non ce l'ha.
 
 ### Domande ancora da fare
 
@@ -98,7 +104,6 @@ Niente parte da solo: vale la regola di TASK-468 («decide sempre l'utente»).
 - Cosa vuol dire «invitare».
 - Quanto è approssimato il punto per gli sconosciuti e cosa mostra la
   scheda di uno sconosciuto (nome e foto, o solo sport e numeri).
-- I 16–17 anni e «Tutti» (vedi «Rischi»).
 - I testi (inglese e italiano, poi de/fr/es), la frase della privacy e la
   scheda App Privacy: ognuno col sì dell'utente.
 
@@ -180,8 +185,9 @@ Niente parte da solo: vale la regola di TASK-468 («decide sempre l'utente»).
   segnalazione dalla scheda.
 - **I minori**: MuW chiede solo la conferma dei 16 anni e non conosce
   l'età. «I minori mai agli sconosciuti» non si può quindi garantire: chi
-  ha 16 o 17 anni non si distingue dagli altri. Va deciso con l'utente
-  (per esempio una conferma «ho almeno 18 anni» per scegliere «Everyone»).
+  ha 16 o 17 anni non si distingue dagli altri. Deciso con la scelta 4:
+  una conferma «ho almeno 18 anni» per scegliere «Everyone». Non verifica
+  nulla: va detto così anche nella privacy.
 - **Mappa vuota**: con poche persone attive nello stesso momento la mappa
   sembra deserta; gli amici vanno in primo piano e la mappa deve reggere
   anche con zero punti.
@@ -213,8 +219,7 @@ codice.
 
 ## Avanzamento
 
-- 2026-12-08: numeri dal Coordinatore; scelte 1, 2 e 3 prese; scelta 4
-  chiesta.
+- 2026-12-08: numeri dal Coordinatore; scelte 1–4 prese; scelta 5 chiesta.
 
 ## Esito
 

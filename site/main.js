@@ -12,6 +12,7 @@ import {
   factsHtml,
   pagesHtml,
   postCardHtml,
+  postsCountText,
   sportOf,
   stepsHtml,
   tryReadout,
@@ -72,12 +73,9 @@ function showTryRoute() {
 
 function showPosts() {
   fill("[data-post-filters]", chipsHtml("filter", postFilters, state.filter));
-  fill(
-    "[data-posts]",
-    visiblePosts(posts, state.filter)
-      .map((post) => postCardHtml(post, box))
-      .join(""),
-  );
+  const shown = visiblePosts(posts, state.filter);
+  fill("[data-posts]", shown.map((post) => postCardHtml(post, box)).join(""));
+  return shown.length;
 }
 
 document.addEventListener("click", (event) => {
@@ -98,7 +96,8 @@ document.addEventListener("click", (event) => {
     find(shape ? `[data-shape="${shape}"]` : `[data-km="${km}"]`)?.focus();
   } else if (filter) {
     state.filter = filter;
-    showPosts();
+    // Only the count is said aloud, not the ten cards again.
+    find("[data-posts-count]").textContent = postsCountText(showPosts());
     find(`[data-filter="${filter}"]`)?.focus();
   }
 });

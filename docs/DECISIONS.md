@@ -709,6 +709,7 @@ lasciando le righe d'indice.
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
+- ADR-0468 — La forma di gruppo (TASK-602): un gruppo disegna insieme una forma grande da un percorso già fatto, tagliata in pezzi uguali lungo la strada, uno a testa; «pezzo fatto» dal server con `score_track` (copertura ≥ 80 %), legato alla corsa in modo esplicito; cooperativa, nessuna classifica; mai la traccia di un altro; motore invariato, nessuna AI · 2026-12-08 · Accettata
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 
 
@@ -13371,3 +13372,64 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0468 — La forma di gruppo: un percorso vero tagliato in pezzi, uno a testa, senza gara
+
+**Data**: 2026-12-08 · **Stato**: Accettata (parte 0 di TASK-602 chiusa
+il 2026-12-08; le scelte di prodotto sono dell'utente, le tecniche decise
+dall'agente su delega dell'utente) · **Task**: TASK-602
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 10) propone che
+un gruppo disegni insieme una forma grande, ognuno correndo un pezzo;
+l'utente ha detto sì il 2026-12-08. Il Gioca ha già squadre e sfide a pezzi
+(ADR-0255), ma la forma è astratta e i pezzi si riempiono di metri corsi
+ovunque. I gruppi (ADR-0402) hanno membri, ruoli e uscite che tengono un
+percorso come un Preferito. I concorsi sono stati tolti (ADR-0453).
+
+**Decisione**:
+
+1. **La forma è un percorso già fatto dal motore** (Draw o un Preferito),
+   tenuto come le uscite di gruppo (linea, distanza, somiglianza). Nessuna
+   AI; il motore non cambia.
+2. **I pezzi sono un taglio puro** della linea in N tratti di lunghezza
+   uguale, misurati in metri sul piano proiettato; lo stesso taglio sul
+   server (`group_shape_rules.py`) e sul telefono (`shapePieces.ts`), con
+   fixture comuni. Il taglio non si salva.
+3. **«Pezzo fatto» lo decide il server** con `route_engine.track_score`
+   sulla traccia salvata: `covered ≥ 0,8` del tratto, corsa di chi tiene il
+   pezzo, registrata da MuW, dello sport della forma, nella finestra (+ 3 h
+   di grazia).
+4. **Il legame corsa → pezzo è esplicito** (`POST
+   /group-shapes/{id}/pieces/{n}/run`), non un aggancio nel salvataggio:
+   `activities.py` non cambia, nessuna corsa riempie un pezzo per caso.
+5. **Tabelle nuove** `group_shapes` e `group_shape_pieces` (la
+   migrazione `0116`, riservata dal Coordinatore); nessuna colonna nuova in `groups`,
+   `group_runs`, `runs`.
+6. **Cooperativa**: nessuna classifica, nessun tempo a confronto, nessun
+   «perso»; una forma scaduta resta colorata a metà.
+7. **Privacy**: la forma la vedono solo i membri; di un pezzo, nome e foto
+   di chi lo tiene o l'ha fatto; un pezzo fatto si colora col tratto
+   pianificato, **mai con la traccia vera**, né orari o passo. Una frase
+   nuova dell'informativa prima dell'OTA.
+8. **Dietro un interruttore** (`GROUP_SHAPES_ON`, 404 da spento) fino
+   alla privacy online e al sì dell'utente.
+
+**Le scelte dell'utente** (2026-12-08, TASK-602 «Risposte»): ogni membro
+avvia una forma (admin e co-admin annullano, una attiva per gruppo); ognuno
+sceglie un pezzo libero, uno alla volta, N da 2 ai membri (al più 20); da 1
+a 30 giorni, 7 di default, scaduta resta a metà senza «fallito»; i membri
+vedono pezzi, nomi e foto, mai la traccia vera; la carta «Done together» e
+il post nel Feed di chi ha corso un pezzo, senza nomi fuori dal gruppo; i
+17 testi in cinque lingue approvati; la frase dell'informativa approvata
+in inglese e italiano (TASK-602 §«Privacy»).
+
+**Alternative scartate**: allargare le squadre del Gioca (le squadre non
+sono i gruppi, e i loro pezzi non hanno strada); riempire i pezzi coi metri
+ovunque (non disegna niente sulla mappa); un aggancio automatico nel
+salvataggio della corsa (`activities.py` è un file caldo, e una corsa
+qualsiasi vicino al tratto riempirebbe il pezzo senza volerlo); mostrare le
+tracce vere (dice dove e quando ognuno corre).
+
+**Conseguenze**: un passo del server con la migrazione, un OTA, nessun
+taglio nativo, motore invariato. Il «pezzo fatto» dipende da una soglia da
+tarare su corse vere nella parte A.

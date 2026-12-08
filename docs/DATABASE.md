@@ -1742,6 +1742,76 @@ Coordinatore). **Una sessione di yoga**:
   con un vincolo su `runs`, è misurata in `tasks/TASK-533.md`). Test in
   `test_yoga_api.py`.
 
+Migrazione `0101_field_sports.sql` (TASK-552 parte A, ADR-0436; numero del
+Coordinatore). **Gli sport di campo**:
+
+- `runs_activity_check` prende anche `'football'`, `'futsal'`,
+  `'basketball'`, `'golf'`, `'tennis'` e `'padel'`: una partita di calcio,
+  calcetto, basket, tennis o padel e un giro di golf si salvano come corsa,
+  registrata senza percorso e con la sua traccia, come gli sport d'acqua
+  (`0095`). `runs_track_check` resta com'è: in questa parte la traccia c'è
+  sempre.
+- `group_runs_activity_check` prende gli stessi sei nomi: un'uscita di
+  gruppo senza percorso è di qualunque sport registrato all'aperto
+  (`0090`, `group_runs.OUTING_SPORTS`).
+- La migrazione rilegge i due vincoli che trova e li riscrive coi nomi in
+  più, in fondo, come la `0095`. `favorites` e `run_bests` no: nessun
+  percorso da rifare, nessun record personale sul server.
+- La partita al chiuso senza traccia (km stimati dai passi) e i dati della
+  partita (risultato, gol o punti, ruolo, squadra) vengono con la parte B,
+  con una tabella e una migrazione loro, che allargherà anche
+  `runs_track_check`.
+- Il server li ha prima del contratto (`shared-types`): nessuna app li
+  legge finché la parte B non porta contratto e profili insieme.
+- Nessuna riga cambia e nessuna tabella è riscritta: PostgreSQL rilegge
+  `activity` di ogni riga di `runs` e di `group_runs` per convalidare i
+  vincoli nuovi, con le due tabelle bloccate per quel tempo. Su righe
+  finte (PostGIS 16 locale): 0,5 s con 1 000 corse, 1,3 s con 100 000,
+  2,1 s con 1 000 000 (misura in `tasks/TASK-552.md`). Test in
+  `test_field_sports_api.py`.
+
+Migrazione `0102_matches.sql` (TASK-552 parte B2, ADR-0436; numero del
+Coordinatore). **La partita di calcio o calcetto**, oltre alla sua corsa:
+
+- tabella nuova `run_matches`, una riga per corsa (`run_id` chiave e
+  `REFERENCES runs ON DELETE CASCADE`: cancellare la corsa o l'account
+  cancella la partita), come `pool_swims` (`0053`);
+- `format` `'eleven'` o `'seven'` (solo il calcio), `team` e `opponent`
+  testo da 1 a 60 caratteri, `position` (portiere, difensore,
+  centrocampista, attaccante del calcio; laterale, pivot, universale del
+  calcetto), `score_us` e `score_them` da 0 a 99;
+- `halves` (jsonb): i tempi `{from_s, to_s}` in secondi dall'inizio della
+  corsa; `events` (jsonb): i tocchi `{kind, half, second}`, `kind` fra
+  `goal`, `assist`, `yellow`, `red`, `half` e `second` nulli per un tocco
+  aggiunto nel riepilogo; `updated_at`;
+- quello che un vincolo non sa dire (il ruolo dello sport giusto, l'evento
+  dentro il suo tempo, i tempi dentro la traccia) lo controlla l'API
+  (`matches.py`). `runs_track_check` resta com'è: la partita senza traccia
+  è la parte B6;
+- tabella nuova e vuota: la chiave esterna non rilegge nessuna riga,
+  `runs` resta bloccata in scrittura solo per il `CREATE TABLE`. Su righe
+  finte (PostGIS locale): 0,2 s con 0, 10 000, 100 000 e 1 000 000 di
+  corse (misura nella #1950). Test in `test_matches.py`.
+
+Migrazione `0105_match_pitch.sql` (TASK-552 parte B5a, ADR-0436; numero del
+Coordinatore). **Il campo della partita**: colonna `pitch` (jsonb) in
+`run_matches`, `{corners: [[lat, lon] ×4], source: "osm" | "taps"}`, il
+rettangolo su cui l'app disegna la mappa di calore della traccia. Il
+vincolo dice solo che è un oggetto; angoli e lati li controlla l'API
+(`matches.py`). Senza default e col vincolo `NOT VALID`, come la `0103`:
+la tabella non è riscritta né letta, le partite di prima restano senza
+campo (`NULL`). Su righe finte (PostGIS locale): 0,028 s con 1 000 000 di
+partite (misura nella #2025). Test in `test_matches.py`.
+
+Migrazione `0108_match_heat.sql` (TASK-552 parte B5d, ADR-0436; numero del
+Coordinatore). **La mappa di calore della partita**: colonna `heat`
+(`integer[]`) in `run_matches`, i secondi in ognuna delle 12 × 8 zone del
+campo, calcolati dall'app a fine partita (la pagina dell'attività riceve
+la traccia senza orari). Il vincolo vuole 96 valori e mai senza `pitch`;
+gli estremi di ogni zona li controlla l'API. Senza default e col vincolo
+`NOT VALID`, come la `0105`: le partite di prima restano senza mappa
+(`NULL`). Test in `test_matches.py`.
+
 Migrazione `0097_takeoff_point.sql` (TASK-544 parte A, ADR-0430; numero del
 Coordinatore). **Il punto di decollo dei voli**:
 

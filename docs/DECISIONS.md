@@ -678,7 +678,7 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
-- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard; tennis e padel a set e game; la modalità con «Matches» e «Rounds»; «disegna sul campo» più avanti · 2026-12-04 · Attiva
 - ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch: onde e velocità massima contate al polso con le stesse regole del telefono (file di tracce condiviso JS↔Swift), 3 s nel surf e 10 s per il vento, blocco dell'acqua, sport presi dalla corsa dell'orologio e non da «Settings», `WATER_ON_WATCH` acceso solo dalla build 19 del telefono (1.2.2) · 2026-12-05 · Proposta
 - ADR-0449 — La coda d'invio di ogni sport (TASK-572): un solo modulo per il file in attesa (`storage/waitingList.ts`) e uno per il giro (`api/sendWaitingRound.ts`) con la regola della TASK-252; un elemento rifiutato non blocca gli altri e non conta nel massimo di 20 · 2026-12-05 · Attiva
 - ADR-0448 — La vela disegna forme sull'acqua (TASK-533 G): il motore della canoa con la fascia della vela, al mare fra 300 m e 1 NM dalla riva, sul lago tutto il lago oltre 150 m; distanze 2–10 NM al lago e 2–5 al mare, passo 1, con un errore proprio oltre 5 NM al mare; tratto dalla riva fino a 1,5 km; niente esempi in «Explore», fuori dal gioco; l'acqua sul server da file preparati · 2026-12-05 · Proposta
@@ -1793,10 +1793,10 @@ scritta e all'AI (l'utente ha scelto di lasciarle).
 
 ## ADR-0436 — Gli sport di campo: calcio, calcetto, basket, golf, tennis e padel, registrati con la partita
 
-**Stato**: Proposta · 2026-12-04 · TASK-552. Numero dal Coordinatore
-(fork 3). Le scelte di prodotto sono dell'utente, in corso
-nella parte 0 (`tasks/TASK-552.md`); il resto sarà deciso dall'agente su
-delega dell'utente.
+**Stato**: Attiva · 2026-12-04 · TASK-552. Numero dal Coordinatore
+(fork 3). Le scelte di prodotto sono dell'utente, fatte nella parte 0
+(`tasks/TASK-552.md`, 2026-12-04); il resto deciso dall'agente su delega
+dell'utente.
 
 **Contesto**: l'utente il 2026-12-04 ha chiesto calcio, calcetto, basket e
 golf, registrando «km percorsi, gol, buche, movimenti nel campo» con
@@ -1804,7 +1804,7 @@ squadra e ruolo. Gli sport senza forma hanno una ricetta (ADR-0320,
 ADR-0375) e una modalità loro (ADR-0421); gli sport d'acqua (ADR-0428)
 sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
 
-**Decisione (proposta)**:
+**Decisione**:
 - **Quattro sport insieme** (scelta dell'utente, 2026-12-04): escono e si
   accendono insieme. Quattro attività nuove, registrate senza forma:
   `football`, `futsal`, `basketball`, `golf`; il Route Engine non cambia.
@@ -1814,7 +1814,8 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   `padel` «Padel» 🎾, sempre doppio, in «In campo»; risultato a set e game,
   a fine partita o game per game; a un tocco ace, doppio fallo, vincente,
   errore; km e mappa all'aperto, km «(stima)» al coperto; parte H, accesa
-  con B, C e D.
+  con B, C e D. Nel padel il ruolo è il lato, destra o sinistra; nel
+  tennis nessun ruolo.
 - **Nomi ed emoji** (scelta dell'utente): «Football» / «Calcio» ⚽ (a 11 e
   a 7, il formato all'avvio), «Five-a-side» / «Calcetto» ⚽, «Basketball» /
   «Basket» 🏀, «Golf» ⛳, nella famiglia nuova «On the field» / «In campo»,
@@ -1841,15 +1842,35 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   mappa. La distanza si legge da Salute e da Health Connect per la finestra
   della partita, con le librerie che l'app ha già (deciso dall'agente su
   delega dell'utente, da verificare nella parte B).
-- Il golf salva la scorecard buca per buca; buche e green da OpenStreetMap
-  dove ci sono.
+- **I testi** (approvati dall'utente): Allegato A di `tasks/TASK-552.md`;
+  le parole inglesi che l'app usa già con altri significati («Back»,
+  «Left», «Right», «Goals», «Draw») hanno chiavi nuove.
+- **Il post e i badge** (scelta dell'utente), nella parte G: il post col
+  risultato grande, i propri gol o punti, km e mappa (la scorecard per il
+  golf), anche come Storia di Instagram; i badge col sistema che c'è
+  (`tasks/TASK-552.md`, scelta 11); le sfide del mese fuori.
+- **«Disegna sul campo»** (scelta dell'utente): una piccola forma corsa
+  sul prato del campo, piazzata libera come le ciaspole (ADR-0342); più
+  avanti, nella parte I, dopo l'uscita dei sei sport e dopo le misure del
+  motore. Fino ad allora il Route Engine non li vede.
+- **La modalità** (scelta dell'utente): la barra di ADR-0421, Home · Oggi
+  · pagina dello sport · Explore · Profilo; «Oggi» con «Record your
+  match» (o «round»), l'ultima partita e la settimana; «Matches» per i
+  cinque sport a partita (stagione, record, elenco, poi la squadra),
+  «Rounds» per il golf.
+- **Il golf** (scelta dell'utente): scorecard buca per buca su 9 o 18
+  (colpi, putt, fairway, green in regolamento, totale sul par); buche e
+  par da OpenStreetMap dove ci sono, altrimenti a mano e ricordati; la
+  distanza dal green dal GPS dove OSM ha il green; il colpo a un tocco,
+  nessun rilevamento automatico.
 - Le squadre vere sono Gruppi (ADR-0402), in una parte loro.
-- Ordine proposto: A registro e migrazione (server prima), B calcio e
-  calcetto, C golf, D basket (B, C, D accese insieme), E squadre,
-  F orologio, G post e badge.
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A
+  registro e migrazione (server prima), B calcio e calcetto, C golf,
+  D basket, H tennis e padel (B, C, D, H accese insieme), E squadre,
+  F orologio, G post e badge, I «disegna sul campo».
 
 **Motivo**: la ricetta degli sport senza forma li porta dentro senza
-toccare il motore; la squadra nei Gruppi riusa rosa, uscite e chat invece
+toccare il motore (solo la parte I lo toccherà, dopo le sue misure); la squadra nei Gruppi riusa rosa, uscite e chat invece
 di schermate nuove.
 
 **Conseguenze**: una migrazione che allarga `runs_activity_check` e un

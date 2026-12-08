@@ -3850,6 +3850,95 @@ con la vasca e le vasche. Token richiesto; tipi in
   /drawings/{id}/pool-swim` dà medio e massimo agli altri solo se
   `heart_shown`. Senza battito le risposte non hanno i campi, come prima.
 
+### Match (TASK-552 parte B2, ADR-0436)
+
+Una partita di calcio o calcetto, oltre alla sua corsa: la corsa si salva
+prima, come ogni corsa con la sua traccia (`PUT /me/activities/{key}`,
+attività `football` o `futsal`); la partita si tiene accanto. Token
+richiesto; tipi in `shared-types/src/match.ts` (`MatchRequest`, `Match`),
+esempio in `fixtures/match.json`; il codice in `matches.py`.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `PUT /me/matches/{key}` | salva la partita della corsa: formato, squadre, ruolo, risultato, tempi, tocchi | `201` `Match` la prima volta, poi `200` col nuovo al posto di quello di prima; `404` |
+| `GET /me/matches/{key}` | la partita del suo proprietario | `200` `Match`, o `404` |
+
+- **`404`** per una corsa che non c'è, non è del proprietario o non è di
+  calcio o calcetto; anche per una corsa senza partita.
+- **Rimandata la sostituisce**: il riepilogo di fine partita, o una
+  correzione dopo.
+- **`422`**:
+  - il formato (`eleven`, `seven`) fuori dal calcio;
+  - un ruolo dell'altro sport (calcio `goalkeeper`, `defender`,
+    `midfielder`, `forward`; calcetto `goalkeeper`, `winger`, `pivot`,
+    `universal`);
+  - squadre vuote o oltre 60 caratteri (gli spazi intorno si tolgono);
+  - risultato fuori da 0–99;
+  - più di due tempi, un tempo all'indietro o oltre un'ora, il secondo
+    prima della fine del primo, un tempo che finisce più di 120 s dopo
+    l'ultimo punto della traccia;
+  - un tocco fuori dal suo tempo, o con solo uno fra `half` e `second`;
+  - gol più assist oltre i gol della squadra;
+  - più di 2 gialli o di 1 rosso.
+- **Tempi e tocchi**: `halves` in secondi dall'inizio della corsa
+  (l'intervallo non è in nessuno dei due); un tocco `{kind, half, second}`
+  ha i secondi dal fischio del suo tempo, oppure `half` e `second` nulli se
+  aggiunto nel riepilogo con + / −. Il minuto («gol al 23'») lo fa l'app.
+- Gli altri non la vedono ancora (il post della partita è nelle parti
+  dopo); basket, tennis e padel allargano la tabella nelle parti D e H.
+  Test in `test_matches.py`.
+
+#### Il campo della partita (TASK-552 parte B5a)
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /pitches?lat=&lon=` | i campi da calcio di OpenStreetMap entro 400 m dal punto, dal più vicino | `200` `Pitches`; `503` `map_data_unavailable` se Overpass non risponde |
+
+- Token richiesto. Un campo è `leisure=pitch` con `sport=soccer` o
+  `futsal`, reso come il rettangolo più piccolo che contiene il suo
+  contorno: quattro angoli `(lat, lon)` col lato lungo per primo,
+  `length_m`, `width_m`, `distance_m` (0 dentro il campo). Lati fuori da
+  15–130 m: lasciato fuori (un impianto intero disegnato come un campo).
+  Tipi `Pitch`, `Pitches` in `match.ts`, esempio `fixtures/pitches.json`;
+  il codice in `pitches.py`, la rotta nel router delle partite.
+- **Overpass una volta per cella, mai una per persona**: celle di 0,01° ×
+  0,01° (circa 1,1 × 0,8 km in Italia), chieste col margine di 400 m; la
+  query contiene la cella e nient'altro. Una richiesta alla volta,
+  `[timeout:10]`, 15 s di attesa al più. La risposta resta in
+  `data/cache/pitches/{i}_{j}.json` per 30 giorni, anche vuota; con
+  Overpass che sbaglia non si tiene niente e l'app passa ai due tocchi
+  (parte B5c).
+- La partita tiene il suo campo: `pitch` `{corners: [[lat, lon] ×4],
+  source: "osm" | "taps"}` in `PUT` e `GET /me/matches/{key}` (esempio
+  `fixtures/match-pitch.json`). **`422`** per angoli che non sono quattro,
+  un lato fuori da 15–130 m o un angolo lontano più di 10° da quello
+  retto. Rimandata senza `pitch`, la partita non ha più il campo.
+  Test in `test_pitches.py` e `test_matches.py`.
+- Con il campo, la mappa di calore (parte B5d): `heat`, 96 interi
+  (`MATCH_HEAT_COLUMNS` 12 × `MATCH_HEAT_ROWS` 8), i secondi in ogni zona,
+  riga per riga dall'alto come l'app disegna il campo, ogni riga lungo il
+  lato lungo (esempio `fixtures/match-heat.json`). La calcola l'app a fine
+  partita dai punti e dai loro orari; la pagina dell'attività, che riceve
+  la traccia senza orari, la ridisegna. **`422`** senza `pitch`, con zone
+  che non sono 96, con un valore negativo, oltre 10 800 s o non intero.
+  Rimandata senza `heat`, la partita non ha più la mappa.
+
+#### La partita del post (TASK-552 parte G1)
+
+Il post di una partita nel Feed mostra il risultato, le squadre, i gol col
+minuto e, all'aperto, il campo con la mappa di calore (scelta 11). La regola
+è quella di `/drawings/{id}/pool-swim`: chi vede il disegno, da un'app che
+legge la sua corsa (una partita al chiuso solo con `indoor` in
+`X-MuW-Reads`). Mai il ruolo, i cartellini, gli assist o il battito. Il
+minuto è quello dell'app (`minuteOf`): i gol con il tempo in ordine, poi
+`null` per quelli aggiunti alla fine. Contratto `MatchPost`
+(`packages/shared-types/src/matchPost.ts`), esempio in
+`fixtures/match-post.json`; il codice in `match_posts.py`.
+
+| Endpoint | Cosa | Risposta |
+| --- | --- | --- |
+| `GET /drawings/{id}/match` | la partita di un post, per chi lo vede | `200` `MatchPost`; `404` per un disegno che non vede, una corsa senza partita o un'app che non la legge |
+
 ### Stretching (TASK-475, ADR-0386)
 
 Una sessione di stretching: una corsa dell'attività `stretching` **senza

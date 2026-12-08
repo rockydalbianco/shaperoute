@@ -1,7 +1,9 @@
 # TASK-589 — Sito: testi che non corrispondono più all'app
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-08: testi inglesi approvati
-dall'utente («Sì, approvati»); nessun codice prima del via del Coordinatore
+**Stato**: In corso · A #2192, C #2207, B #2209 in `main`; D in PR #2210
+(2026-12-08). Restano: il sì dell'utente alle previsioni (traduzioni, testo
+di D, data), la copia online (Coordinatore, col sì dell'utente), l'OTA per
+la privacy nell'app, e il «Try it» 21 km (B4) da decidere a parte
 **Fase**: 5 · **Gruppo**: S2 della scansione serale del 2026-12-05
 (`out/scan-2026-12-05-sera/PROPOSTE.md`, lettura in `lettura/site.md`,
 sezioni B, C e G2)
@@ -71,7 +73,7 @@ la privacy ha una riga su chi visita il sito.
 | A | Pagina del post: i nomi dei 14 sport mancanti, nelle 5 lingue | `site/p/texts.js`, `site/tests/post.test.mjs` | no: nomi copiati dall'app |
 | B | Pagina principale: tutti gli sport, pagine dell'app, disegno a mano, orologio, mph, «Try it» 21 km | `site/index.html`, `site/content.js`, `site/render.js`, `site/main.js`, `site/styles.css`, `site/tools/make_drawings.py`, `site/data/drawings.js`, `site/tests/guide.test.mjs` | sì, solo inglese (la pagina è solo in inglese) |
 | C | Supporto ed eliminazione dell'account, 5 lingue | `site/tools/support_text.mjs`, `site/support/**/index.html`, `site/tools/account_deletion_text.mjs`, `site/account-deletion/**/index.html`, `site/tools/make_support.mjs`, `site/tools/make_account_deletion.mjs` (aggiunti il 2026-12-08: il link e la riga della data passano dai generatori), `site/tests/support.test.mjs`, `site/tests/account-deletion.test.mjs` | sì, inglese + 4 traduzioni |
-| D | Privacy: chi visita il sito | `apps/mobile/src/about/content/{en,it,de,fr,es}.ts`, `site/privacy/**/index.html` | sì, testo legale, 5 lingue |
+| D | Privacy: chi visita il sito | `apps/mobile/src/about/content/{en,it,de,fr,es}.ts`, `site/privacy/**/index.html`, e (aggiunti il 2026-12-08, la data è scritta nei test) `apps/mobile/src/about/documents.test.ts`, `apps/mobile/src/about/AboutPage.test.tsx`, `site/tests/privacy.test.mjs` | sì, testo legale, 5 lingue |
 | — | Documento | `docs/SITO.md` (nella PR dei documenti) | — |
 
 Ordine proposto: **A** subito dopo il via (nessun testo nuovo) → **C** →
@@ -297,3 +299,11 @@ dall'utente quando capita.
   parte. Proposta pronta: per il tasto 21 km la rotta della stessa forma più
   vicina a 21 km entro 21,5 km (cuore 20,7, farfalla 21,2), in un task o
   una parte a sé dopo aver scelto forme e disegni che esistono ancora.
+- 2026-12-08 — «#2209 in main» (b5b1d59f): **parte D** in PR #2210
+  (`948ab1c6`). Sezione nuova «This website» dopo «Sharing live», nelle 5
+  lingue, e data della privacy 8 dicembre 2026. **Previsione dell'agente, da
+  confermare dall'utente**: la frase del fatto letto sul server (al posto di
+  «[N] days»), le traduzioni it/de/fr/es della sezione («Questo sito»,
+  «Diese Website», «Ce site», «Este sitio web») e la data nuova. Un test
+  nuovo in `documents.test.ts` chiede la sezione in tutte le lingue.
+  Cambiando i testi dell'app, la privacy nell'app cambia con il prossimo OTA.

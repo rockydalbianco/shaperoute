@@ -11415,8 +11415,8 @@ L'utente ha confermato che la pubblicità arriva con la società (scelta del
 6. **Annunci spenti senza SDK.** Un interruttore, falso; finché è falso la
    pagina non carica nessuno script pubblicitario e non fa nessuna richiesta
    a una rete pubblicitaria. Accenderlo è un task a parte, dopo la società.
-7. **Un indirizzo suo.** L'app web sta su un sottodominio (previsione
-   `app.getmuw.app`), la vetrina resta dov'è. DNS, Caddy e pubblicazione
+7. **Un indirizzo suo.** L'app web sta su `app.getmuw.app` (confermato
+   dall'utente l'8 dicembre 2026), la vetrina resta su `getmuw.app`. DNS, Caddy e pubblicazione
    sono passi del Coordinatore col sì dell'utente.
 
 8. **A tutto schermo.** Scelta dell'utente («No, a tutto schermo», 8

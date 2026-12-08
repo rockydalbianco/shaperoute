@@ -35,6 +35,8 @@ vetrina senza accesso.
   disposizioni a tutto schermo da approvare?»: la disposizione descritta in
   «h» (schede in una barra a sinistra; forme lista, mappa, scheda) è
   confermata a parole, senza disegno.
+- **«Sì, app.getmuw.app»** alla domanda «L'app web sta su app.getmuw.app,
+  con la vetrina che resta su getmuw.app?».
 
 ## Previsioni dell'agente, da confermare dall'utente
 
@@ -43,7 +45,7 @@ come previsione e non si costruisce niente che le renda difficili da
 cambiare.
 
 1. *(confermata l'8 dicembre: vedi «Le parole dell'utente» e «h»)*
-2. **Indirizzo**: `app.getmuw.app`; la vetrina resta su `getmuw.app`.
+2. *(confermata l'8 dicembre: l'indirizzo è `app.getmuw.app`)*
 3. **Accesso nella prima fetta**: solo email e password. «Continue with
    Apple» e «Continue with Google» sul web chiedono configurazioni nuove
    negli account dell'utente (Services ID di Apple, client web di Google):

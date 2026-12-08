@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
+- ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, a tutto schermo con le schede in una barra a sinistra, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
 
 ## Voci nuove
 
@@ -11419,6 +11419,15 @@ L'utente ha confermato che la pubblicità arriva con la società (scelta del
    `app.getmuw.app`), la vetrina resta dov'è. DNS, Caddy e pubblicazione
    sono passi del Coordinatore col sì dell'utente.
 
+8. **A tutto schermo.** Scelta dell'utente («No, a tutto schermo», 8
+   dicembre 2026). Una cornice nuova: sopra una soglia di larghezza le
+   schede stanno in una barra a sinistra e la pagina usa la finestra; sotto
+   la soglia l'app è quella del telefono, così una finestra stretta e il
+   browser di un telefono non hanno un terzo aspetto. Tre forme di pagina
+   (lista, mappa, scheda), dette in `tasks/TASK-594.md` «h»; soglie e
+   larghezze in `theme/tokens.ts`. Il disegno delle tre forme va approvato
+   dall'utente prima del codice.
+
 **Motivo**: l'utente la vuole identica, e identica nel tempo si ottiene
 solo con un codice. I sostituti tengono fuori dai file a turno quasi tutto
 il lavoro: 2 moduli invece di 89 file. Il motore del server evita di far
@@ -11429,5 +11438,7 @@ La chiave `X-API-Key` diventa leggibile nel JavaScript pubblico: serve una
 chiave per il web con limiti suoi, da decidere col Coordinatore. I dati
 «solo sul telefono» (TASK-566) nel browser stanno solo in quel browser. Un
 job `web` in più in CI. Le previsioni ancora da confermare dall'utente
-(aspetto a colonna, accesso con sola email nella prima fetta, elenco del
-nascosto) sono in `tasks/TASK-594.md`.
+(com'è fatto il tutto schermo, accesso con sola email nella prima fetta,
+elenco del nascosto) sono in `tasks/TASK-594.md`. Il tutto schermo allunga
+le fette B–D: ognuna porta anche la disposizione larga delle sue schermate
+e tocca i loro file, non solo i sostituti.

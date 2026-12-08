@@ -27,6 +27,10 @@ vetrina senza accesso.
 - **«Sì, in questi pubblicità inseriamo quando facciamo una società»**:
   vale la scelta del 9 ottobre 2026 (`docs/PUBBLICITA.md`, TASK-153 fermo).
   Nessun annuncio sul web finché non c'è la società.
+- **«No, a tutto schermo»** alla domanda «Sul computer parto con le stesse
+  schermate in una colonna centrata, larga come un telefono?»: sul computer
+  l'app usa tutta la finestra. Le funzioni, i colori e i componenti sono
+  quelli dell'app; cambia la disposizione. Vedi «h».
 
 ## Previsioni dell'agente, da confermare dall'utente
 
@@ -34,9 +38,9 @@ Chieste o da chiedere una alla volta; finché non c'è la risposta valgono
 come previsione e non si costruisce niente che le renda difficili da
 cambiare.
 
-1. **Aspetto sul computer** (chiesta l'8 dicembre, senza risposta): le
-   stesse schermate in una colonna centrata larga come un telefono; il
-   ridisegno a tutto schermo è un task a parte, dopo.
+1. **Com'è fatto il tutto schermo** (da chiedere): le schede in una barra
+   a sinistra al posto della barra in basso; la pagina al centro; mappe a
+   tutta larghezza con il pannello a lato. Dettaglio in «h».
 2. **Indirizzo**: `app.getmuw.app`; la vetrina resta su `getmuw.app`.
 3. **Accesso nella prima fetta**: solo email e password. «Continue with
    Apple» e «Continue with Google» sul web chiedono configurazioni nuove
@@ -196,6 +200,37 @@ browser resta vuoto come nella build di produzione di oggi. Accenderlo è un
 task a parte, dopo la società: account AdSense, testi di privacy e Termini
 (oggi «MuW non mostra pubblicità»), scheda dei cookie.
 
+### h. A tutto schermo
+
+Scelta dell'utente dell'8 dicembre 2026. Il come è **previsione
+dell'agente, da confermare dall'utente** con un disegno prima del codice.
+
+- **Una cornice sola**, nuova: sopra una certa larghezza della finestra
+  (previsione 900 px) le schede di `TabBar` stanno in una barra a sinistra,
+  con le stesse icone e le stesse parole; sotto, la finestra stretta e il
+  browser del telefono vedono l'app com'è oggi. Il nastro delle pagine da
+  scorrere col dito (`tabStrip.ts`, ADR-0323) sul computer non c'è: si
+  cambia pagina dalla barra.
+- **Tre forme di pagina**, e ogni schermata ne prende una:
+  1. *lista* (Feed, messaggi, attività, gruppi): una colonna di lettura
+     larga al massimo quanto serve per leggere, con un pannello a destra
+     quando c'è qualcosa da affiancare (il post aperto, la chat aperta);
+  2. *mappa* («Draw», Esplora, il dettaglio di un percorso): la mappa a
+     tutta finestra, i comandi in un pannello a lato invece che nel foglio
+     dal basso;
+  3. *scheda* (profilo, impostazioni, piani, ricette): contenuto centrato a
+     larghezza di lettura, griglie a più colonne dove oggi c'è una colonna.
+- I fogli dal basso diventano finestre al centro; le schermate che oggi
+  coprono tutto il telefono diventano pagine o pannelli.
+- Mouse e tastiera: stato al passaggio del mouse sui pulsanti di vetro
+  (ADR-0441), Invio e Esc dove c'è un modulo o una finestra, il tasto
+  «indietro» del browser.
+- **Costo, detto chiaro**: non è più «la stessa schermata ricompilata».
+  Ogni fetta porta anche la disposizione larga delle sue schermate, quindi
+  B, C e D sono più lunghe che con la colonna centrata, e toccano i file
+  delle schermate (file a turno), non solo i sostituti.
+- Nessun colore scritto a mano: larghezze e soglie in `src/theme/tokens.ts`.
+
 ## Le fette
 
 Ogni fetta è una PR con la sua lista di file, mandata prima al Coordinatore.
@@ -203,17 +238,20 @@ Ogni fetta è una PR con la sua lista di file, mandata prima al Coordinatore.
 - **0 — documenti** (questa): task file, ADR-0460.
 - **A — fondamenta**: compilazione web; sostituto di `expo-file-system`;
   sostituto di `react-native-webview`; sessione; i moduli solo-telefono che
-  rispondono «niente»; job `web` in CI. Fatta quando la schermata d'accesso
-  si apre su `localhost` e si entra con un account di prova contro l'API
-  locale. Bozza finché vale il vincolo «a».
-- **B — accesso, profilo, Feed.**
-- **C — Esplora, «Draw» col motore del server, GPX.**
-- **D — allenamento, alimentazione, gruppi, messaggi, attrezzatura.**
+  rispondono «niente»; la cornice a tutto schermo con la barra a sinistra
+  («h»); job `web` in CI. Fatta quando la schermata d'accesso si apre su
+  `localhost`, a tutto schermo, e si entra con un account di prova contro
+  l'API locale. Bozza finché vale il vincolo «a». Prima del codice della
+  cornice: un disegno delle tre forme di pagina, approvato dall'utente.
+- **B — accesso, profilo, Feed**, con la loro disposizione larga.
+- **C — Esplora, «Draw» col motore del server, GPX**, forma «mappa».
+- **D — allenamento, alimentazione, gruppi, messaggi, attrezzatura**, con
+  la loro disposizione larga.
 - **E — pubblicazione**: sottodominio, Caddy, CORS in produzione, cookie,
   privacy («This website» e l'app web), pagina di accesso linkata dalla
   vetrina. Passi del Coordinatore, ognuno col sì dell'utente a lui.
-- **Dopo, task a parte**: aspetto a tutto schermo, Apple e Google sul web,
-  motore nella pagina, annunci.
+- **Dopo, task a parte**: Apple e Google sul web, motore nella pagina,
+  annunci.
 
 ## Testi nuovi
 
@@ -238,6 +276,8 @@ Parte A (da confermare quando parte):
 
 - [ ] `expo export --platform web` compila in CI, job `web` verde.
 - [ ] La schermata d'accesso si apre su `localhost`; si entra e si esce.
+- [ ] Sopra la soglia la barra delle schede è a sinistra e la pagina usa
+      la finestra; sotto, l'app è quella del telefono.
 - [ ] I test dei due sostituti sono deterministici e verdi.
 - [ ] Le impronte iOS e Android sono le stesse di prima, oppure la PR resta
       bozza fino al taglio nativo.
@@ -260,14 +300,17 @@ apps/mobile/package.json            (condiviso, vincolo «a»)
 package-lock.json                   (condiviso, vincolo «a»)
 apps/mobile/app.config.ts           (condiviso)
 apps/mobile/metro.config.js         (condiviso)
-apps/mobile/src/web/**              (nuovi: i sostituti e i loro test)
+apps/mobile/src/web/**              (nuovi: i sostituti, la cornice larga e i loro test)
+apps/mobile/src/tabs/TabShell.tsx   (condiviso: la cornice, solo se un file nuovo non basta)
+apps/mobile/src/theme/tokens.ts     (condiviso: soglie e larghezze)
 apps/mobile/index.web.ts            (nuovo)
 .github/workflows/ci.yml            (condiviso: job web)
 ```
 
 ## Fuori scope
 
-- Ridisegnare le schermate per lo schermo grande.
+- Funzioni che l'app del telefono non ha: il computer mostra le stesse,
+  disposte in largo.
 - Annunci veri, AdSense, banner dei cookie.
 - Il motore dei percorsi nella pagina del browser.
 - Registrare attività dal computer.
@@ -279,5 +322,6 @@ apps/mobile/index.web.ts            (nuovo)
 ## Esito
 
 *(parte 0)* Misura fatta, scelte dell'utente registrate, ADR-0460 scritto.
-Aspetta: la risposta dell'utente sull'aspetto (previsione 1) e l'ordine del
-Coordinatore per la parte A.
+L'utente ha scelto il tutto schermo («h»). Aspetta: il disegno delle tre
+forme di pagina da far approvare all'utente e l'ordine del Coordinatore per
+la parte A.

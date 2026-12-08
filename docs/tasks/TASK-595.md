@@ -1,7 +1,7 @@
 # TASK-595 — Le forme di stagione in «Explore»
 
-**Stato**: Todo (parte 0 scritta il 2026-12-08; niente codice prima del via
-del Coordinatore) · **Fase**: 5 · **Branch**: `docs/TASK-595-part-0`, poi
+**Stato**: In corso (parte 0 scritta il 2026-12-08; via del Coordinatore e
+scelte C1–C3 dell'utente lo stesso giorno) · **Fase**: 5 · **Branch**: `docs/TASK-595-part-0`, poi
 `feat/TASK-595-a1-season-calendar`, `feat/TASK-595-a2-season-row`,
 `feat/TASK-595-a3-seasons-on`
 · **ADR**: ADR-0461 (bozza, Proposta) · numero dal Coordinatore (fork 6)
@@ -155,6 +155,14 @@ scelta della città e sopra «Recommended»:
 Niente in Home, Draw, Feed, notifiche. Niente numeri di partecipanti.
 
 ### Scelte dell'utente (una alla volta, con la proposta)
+
+**Risposte dell'utente (2026-12-08)**: C1 «Sì, così» (15:12Z), C2 «Forma
+della settimana» (15:13Z), C3 «Sì, questi» (15:13Z). Testi di C3 in
+inglese e italiano come sotto, più «This week's shape, ready near you.» ·
+«La forma di questa settimana, già pronta vicino a te.» per la forma della
+settimana; tedesco, spagnolo e francese tradotti dall'agente
+(«previsione»). Via del Coordinatore (fork 6) alla parte A lo stesso
+giorno.
 
 - **C1 — Il calendario** della tabella sopra. Proposta: **così com'è**.
 - **C2 — Tra una festa e l'altra.** Proposta: **«Shape of the week» ·

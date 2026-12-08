@@ -227,6 +227,9 @@ Le risposte si scrivono qui sotto, con la data.
    pezzo libero sulla mappa («Take this piece»), uno alla volta come nel
    Gioca; finito o lasciato, ne prende un altro. N lo sceglie chi crea, da
    2 al numero dei membri, al più 20.
+3. **Il tempo** (2026-12-08): «Sì, 1–30, 7 default». Chi crea sceglie da
+   1 a 30 giorni, 7 di default; 3 ore di grazia per le corse in coda;
+   scaduta, la forma resta colorata a metà, senza «fallito».
 
 ## File toccati
 

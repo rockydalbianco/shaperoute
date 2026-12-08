@@ -21,6 +21,7 @@ still applies on top.
 from __future__ import annotations
 
 import hashlib
+import logging
 import math
 import secrets
 import threading
@@ -52,6 +53,8 @@ from pydantic import (
 from shaperoute_api.db import Database
 from shaperoute_api.schemas import ErrorBody, ErrorCode, ErrorDetail
 from shaperoute_api.web_session import cookie_of, is_web, signed_in
+
+log = logging.getLogger(__name__)
 
 SESSION_DAYS = 90
 # A session's last use is written at most this often: most requests of an
@@ -555,9 +558,14 @@ def session_answer(
         return session
     # A browser has one cookie, so one session: the one it came with ends
     # now that the new one is made. A copy of the old cookie opens nothing.
+    # At best: the new session is made, and is answered whatever happens
+    # to the old row, which ends on its own if it cannot be deleted now.
     before = cookie_of(request.scope)
     if before is not None and before != session.token:
-        accounts.sign_out(before)
+        try:
+            accounts.sign_out(before)
+        except Exception:
+            log.warning("the session a browser had was not ended", exc_info=True)
     user = session.user.model_dump(mode="json")
     return signed_in(session.token, user, status, SESSION_DAYS)
 

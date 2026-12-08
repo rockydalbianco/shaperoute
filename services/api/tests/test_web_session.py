@@ -5,10 +5,12 @@ nothing at all without SHAPEROUTE_WEB_API_KEY."""
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
 from typing import Any, cast
 
+import psycopg
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -595,6 +597,54 @@ def test_signing_in_again_ends_the_session_the_browser_had() -> None:
     assert len(fake.sessions) == 1 and new not in fake.sessions
 
 
+def test_signing_in_is_answered_even_if_the_old_session_cannot_be_ended(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # The new session is made: an error here would leave the page with no
+    # cookie, and a sign up tried again would find the email taken.
+    client, fake, token = signed_in_web()
+
+    def broken(_: str) -> None:
+        raise psycopg.OperationalError("the database is busy")
+
+    fake.sign_out = broken  # type: ignore[method-assign]
+    for path, body, status in (("/session", SIGN_IN, 200), ("/accounts", SIGN_UP, 201)):
+        with caplog.at_level(logging.WARNING, logger="shaperoute_api.accounts"):
+            again = client.post(path, json=body, headers={**WEB, **cookie(token)})
+        assert again.status_code == status
+        assert set_cookies(again) == [session_cookie(fake.sessions[-1])]
+    assert "was not ended" in caplog.text
+    # Neither token in the log.
+    assert not any(kept in caplog.text for kept in fake.sessions)
+
+
+def test_signing_out_forgets_the_cookie_when_the_api_fails_without_an_answer() -> None:
+    fake = FakeAccounts()
+
+    def broken(_: str) -> UserBody:
+        raise RuntimeError("no handler knows this")
+
+    fake.user_of = broken  # type: ignore[method-assign]
+    app = small_app(on(), fake)
+    client = TestClient(app, raise_server_exceptions=False)
+    sent = {**WEB, **cookie("t" * 43)}
+    out = client.delete("/session", headers=sent)
+    assert (out.status_code, code(out)) == (500, "engine_error")
+    assert set_cookies(out) == [no_cookie()]
+    assert out.headers["access-control-allow-origin"] == WEB_ORIGIN
+    assert out.headers["cache-control"] == "no-store"
+    # The error still reaches who logs it.
+    with pytest.raises(RuntimeError):
+        TestClient(app).delete("/session", headers=sent)
+    # Only signing out: elsewhere the browser stays signed in.
+    assert set_cookies(client.get("/me", headers=sent)) == []
+    # And a phone's failure is answered as before, with no cookie at all.
+    phone = client.delete(
+        "/session", headers={**PHONE, "Authorization": f"Bearer {'t' * 43}"}
+    )
+    assert phone.status_code == 500 and set_cookies(phone) == []
+
+
 def test_a_wrong_password_ends_no_session() -> None:
     client, fake, token = signed_in_web()
     wrong = client.post("/session", json=BAD_SIGN_IN, headers={**WEB, **cookie(token)})
@@ -660,14 +710,10 @@ SESSION_ROUTES = {
 }
 
 
-def test_the_answers_with_a_session_token_are_the_three_the_web_knows() -> None:
-    # A page must never get a token in a body. POST /accounts and POST
-    # /session answer the web with a cookie (session_answer); POST
-    # /session/{provider} is refused to the web (PROVIDER_SIGN_IN). A new
-    # endpoint whose answer has a `token`, at any depth, fails here until
-    # it does one of the two, or is shown not to be a session's: then it
-    # joins SESSION_ROUTES.
-    contract = create_app(UNUSED).openapi()
+def token_answers(app: FastAPI) -> set[tuple[str, str]]:
+    """The endpoints of `app` whose answer, as its contract declares it,
+    has a property named `token`, at any depth."""
+    contract = app.openapi()
     bodies: dict[str, Any] = contract["components"]["schemas"]
 
     def named(part: Any) -> set[str]:
@@ -687,13 +733,25 @@ def test_the_answers_with_a_session_token_are_the_three_the_web_knows() -> None:
         name for name, body in bodies.items() if "token" in body.get("properties", {})
     }
     assert "SessionBody" in with_token
-    found = {
+    return {
         (method.upper(), path)
         for path, operations in contract["paths"].items()
         for method, operation in operations.items()
         if named(operation.get("responses", {})) & with_token
     }
-    assert found == SESSION_ROUTES
+
+
+def test_the_answers_with_a_session_token_are_the_three_the_web_knows() -> None:
+    # A page must never get a token in a body. POST /accounts and POST
+    # /session answer the web with a cookie (session_answer); POST
+    # /session/{provider} is refused to the web (PROVIDER_SIGN_IN). A new
+    # endpoint whose answer has a `token` fails here until it does one of
+    # the two, or is shown not to be a session's: then it joins
+    # SESSION_ROUTES. What this cannot see: a token under another name
+    # (`session_token`), and an answer the contract does not declare (a
+    # bare JSONResponse or dict). The same on the app `main` builds, with
+    # the endpoints it adds: test_start_says_when_the_web_app_is_on.
+    assert token_answers(create_app(UNUSED)) == SESSION_ROUTES
 
 
 @pytest.fixture
@@ -751,7 +809,8 @@ def test_start_refuses_a_web_key_that_cannot_be_used(
 def test_start_says_when_the_web_app_is_on(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(entry.uvicorn, "run", lambda *a, **k: None)
+    started: list[FastAPI] = []
+    monkeypatch.setattr(entry.uvicorn, "run", lambda app, **k: started.append(app))
     monkeypatch.setenv(KEY_VARIABLE, KEY)
     entry.main([])
     assert "Web app" not in capsys.readouterr().out
@@ -760,6 +819,13 @@ def test_start_says_when_the_web_app_is_on(
     out = capsys.readouterr().out
     assert f"Web app on: {WEB_ORIGIN}" in out
     assert WEB_KEY not in out and KEY not in out
+    # The API as it really starts, with the endpoints `main` adds after
+    # create_app: still no answer with a token but the three.
+    off, on_ = started
+    assert WebSession not in [m.cls for m in off.user_middleware]
+    assert WebSession in [m.cls for m in on_.user_middleware]
+    assert len(on_.openapi()["paths"]) > len(create_app(UNUSED).openapi()["paths"])
+    assert token_answers(on_) == token_answers(off) == SESSION_ROUTES
 
 
 # --- What the public key cannot do ---

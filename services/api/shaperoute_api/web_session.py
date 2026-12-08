@@ -88,6 +88,9 @@ PREFLIGHT_MAX_AGE_S = 600
 # hold. Until they have a cookie answer of their own, the web gets none.
 PROVIDER_SIGN_IN = re.compile(r"/session/[^/]+/?")
 NO_PROVIDERS = "In the browser, sign in with email and password."
+SIGN_OUT_FAILED = (
+    "The session could not be ended on the server: this browser has forgotten it."
+)
 
 
 class WebSessionConfigError(AccessConfigError):
@@ -257,7 +260,28 @@ class WebSession:
                 return [session_cookie(token)]
             return []
 
-        await self.app(marked, receive, self.answering(send, cookies))
+        answering = self.answering(send, cookies)
+        if not (scope["method"] == "DELETE" and scope["path"] == "/session"):
+            await self.app(marked, receive, answering)
+            return
+        # «Sign out» forgets the cookie even when the API fails with no
+        # answer of its own, which would be written outside this
+        # middleware, without the cookie and unreadable by the page. The
+        # error then goes on to who logs it.
+        started = False
+
+        async def noting(message: Message) -> None:
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await answering(message)
+
+        try:
+            await self.app(marked, receive, noting)
+        except Exception:
+            if not started:
+                failed = refuse(500, "engine_error", SIGN_OUT_FAILED)
+                await failed(scope, receive, answering)
+            raise
 
     def preflight(self) -> Response:
         return Response(

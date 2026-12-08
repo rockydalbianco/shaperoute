@@ -110,6 +110,7 @@ from shaperoute_api.sport_outings import install_sport_outings
 from shaperoute_api.themed import StopFinder, ThemedJobs
 from shaperoute_api.warm_zones import ZonesConfigError, warm_graphs, zones_mb_from_env
 from shaperoute_api.water_spots import read_spots
+from shaperoute_api.web_session import WEB_KEY_VARIABLE, WebAccess
 
 DEFAULT_PORT = 8000
 # How long uvicorn keeps a connection with no request open (TASK-555 part
@@ -236,6 +237,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     try:
         access = Access.from_env()
+        # MuW in a browser (TASK-594 part S): a web key that cannot be
+        # used stops the API here, in words, as the phones' key does.
+        web = WebAccess.from_env()
         away_setup = AwaySetup.from_env()
         notice_setup = NoticeSetup.from_env()
         report_setup = ReportSetup.from_env()
@@ -451,6 +455,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(f"No API key ({KEY_VARIABLE} not set): only for the home network")
     else:
         print(f"API key required in the {KEY_HEADER} header ({KEY_VARIABLE})")
+    if web.on:
+        print(f"Web app on: {web.origin}, with its own key ({WEB_KEY_VARIABLE})")
     if access.posts_per_minute:
         print(f"At most {access.posts_per_minute} POSTs a minute from each client")
     if places.key is None:

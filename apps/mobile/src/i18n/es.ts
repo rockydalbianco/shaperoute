@@ -5241,4 +5241,25 @@ export const ES: Table = {
   "{count} workouts with a route in Apple Health. Add them to MuW?":
     "{count} entrenamientos con ruta en Apple Salud. ¿Los añades a MuW?",
   // end of TASK-598 part B
+  // TASK-596 part C: «Public gallery» (texts approved by the user 2026-12-08; the last one new, for the user's look)
+  "Public gallery": "Galería pública",
+  "Show my drawings on getmuw.app/gallery": "Mostrar mis dibujos en getmuw.app/gallery",
+  "Show your drawings in the gallery?": "¿Mostrar tus dibujos en la galería?",
+  "Your posts for Everyone that draw a shape, a word or a picture, old and new, can appear on getmuw.app/gallery, a public page that search engines can list. Only the line is shown, without a map and without its start and end, with your username, the sport and the distance.":
+    "Tus publicaciones para Todos que dibujan una forma, una palabra o una imagen, antiguas y nuevas, pueden aparecer en getmuw.app/gallery, una página pública que los buscadores pueden mostrar. Solo se ve la línea, sin mapa y sin su inicio ni su final, con tu nombre de usuario, el deporte y la distancia.",
+  "I'm 18 or older, turn on": "Tengo 18 años o más, activar",
+  "Remove from gallery": "Quitar de la galería",
+  "Show in gallery": "Mostrar en la galería",
+  "Waiting to be checked for the gallery": "Pendiente de revisión para la galería",
+  "This post is not in the gallery.": "Esta publicación no está en la galería.",
+  // end of TASK-596 part C
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Otro reloj (GPX)",
+  "Wear OS watch": "Reloj Wear OS",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Abre el archivo en la app de tu reloj: la ruta llega al reloj en la próxima sincronización.",
+  "Preparing the file…": "Preparando el archivo…",
+  "The file didn't come. Try again.": "El archivo no ha llegado. Inténtalo de nuevo.",
+  // end of TASK-599 part A3
 };

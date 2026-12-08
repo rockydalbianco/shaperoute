@@ -5253,4 +5253,26 @@ export const FR: Table = {
   "{count} workouts with a route in Apple Health. Add them to MuW?":
     "{count} entraînements avec un parcours dans Apple Santé. Les ajouter à MuW ?",
   // end of TASK-598 part B
+  // TASK-596 part C: «Public gallery» (texts approved by the user 2026-12-08; the last one new, for the user's look)
+  "Public gallery": "Galerie publique",
+  "Show my drawings on getmuw.app/gallery":
+    "Montrer mes dessins sur getmuw.app/gallery",
+  "Show your drawings in the gallery?": "Montrer tes dessins dans la galerie ?",
+  "Your posts for Everyone that draw a shape, a word or a picture, old and new, can appear on getmuw.app/gallery, a public page that search engines can list. Only the line is shown, without a map and without its start and end, with your username, the sport and the distance.":
+    "Tes publications pour Tout le monde qui dessinent une forme, un mot ou une image, anciennes et nouvelles, peuvent apparaître sur getmuw.app/gallery, une page publique que les moteurs de recherche peuvent répertorier. Seule la ligne est montrée, sans carte et sans son début ni sa fin, avec ton nom d'utilisateur, le sport et la distance.",
+  "I'm 18 or older, turn on": "J'ai 18 ans ou plus, activer",
+  "Remove from gallery": "Retirer de la galerie",
+  "Show in gallery": "Montrer dans la galerie",
+  "Waiting to be checked for the gallery": "En attente de vérification pour la galerie",
+  "This post is not in the gallery.": "Cette publication n'est pas dans la galerie.",
+  // end of TASK-596 part C
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Autre montre (GPX)",
+  "Wear OS watch": "Montre Wear OS",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Ouvre le fichier dans l'app de ta montre : l'itinéraire arrive sur ta montre à la prochaine synchronisation.",
+  "Preparing the file…": "Préparation du fichier…",
+  "The file didn't come. Try again.": "Le fichier n'est pas arrivé. Réessaie.",
+  // end of TASK-599 part A3
 };

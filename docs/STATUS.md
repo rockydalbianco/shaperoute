@@ -84,6 +84,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-597 — Il controllo di sicurezza per chi esce da solo** · ADR-0463;
+  parte 0 (solo documenti) chiusa il 2026-12-08: scelte, testi e paragrafo
+  della privacy approvati dall'utente. Prossimo: la lista dei file della
+  parte A (server) e il numero di migrazione dal Coordinatore; niente codice
+  prima del suo sì. File: — · `tasks/TASK-597.md`
 - **TASK-592 — La mappa Live e il tifo dal vivo** · ADR-0456; parte 0
   (solo documenti) chiusa il 2026-12-08: scelte, testi e paragrafo della
   privacy approvati dall'utente. Prossimo: la lista dei file della parte A

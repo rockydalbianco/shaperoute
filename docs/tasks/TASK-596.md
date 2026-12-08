@@ -337,6 +337,9 @@ quest'ordine; le risposte si scrivono qui con data e parole:
    «Keep it out» per email, fuori finché nessuno risponde; «Report» per
    email su ogni scheda; un disegno nascosto esce).
 4. La riga della privacy, in inglese e in italiano (punto 7).
+   **Approvata** dall'utente il 2026-12-08: «Sì, approvata» — il testo
+   inglese del punto 7 parola per parola; de/fr/es scritte dall'agente e
+   rilette dall'utente nella parte C.
 5. I motori di ricerca (punto 8) e i testi visibili.
 
 ## Criteri di accettazione (della parte 0)

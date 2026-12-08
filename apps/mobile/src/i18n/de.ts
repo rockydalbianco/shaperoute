@@ -2371,6 +2371,54 @@ export const DE: Table = {
   "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
     "Auf dem Rücken liegen, Augen zu. Die Aufmerksamkeit langsam von den Zehen bis zum Kopf wandern lassen.",
   // end of TASK-584 part A3
+  // TASK-584 part B
+  "Core strength": "Starke Körpermitte",
+  "Better balance": "Mehr Gleichgewicht",
+  "Open heart": "Offenes Herz",
+  Breathe: "Atme",
+  Twists: "Drehungen",
+  "Arms and upside down": "Arme und Umkehrhaltungen",
+  "Yoga for cyclists": "Yoga für Radfahrer",
+  "30-day journey": "30-Tage-Reise",
+  "From planks on your knees to Boat and Side plank, two weeks for a stronger middle.":
+    "Vom Brett auf den Knien bis zu Boot und seitlichem Brett, zwei Wochen für eine starke Mitte.",
+  "From Tree to Standing split, Hand to big toe and Half moon, ten days on one leg.":
+    "Vom Baum bis zum stehenden Spagat, Hand zum großen Zeh und Halbmond: zehn Tage auf einem Bein.",
+  "From Baby cobra to Camel and Wheel, one step at a time.":
+    "Von der kleinen Kobra bis zu Kamel und Rad, Schritt für Schritt.",
+  "Five minutes sitting tall, a new way of breathing each day.":
+    "Fünf Minuten aufrecht sitzen, jeden Tag eine neue Art zu atmen.",
+  "Standing, seated and lying twists for a spine that turns with ease.":
+    "Drehungen im Stehen, Sitzen und Liegen für eine Wirbelsäule, die sich leicht dreht.",
+  "Arms first, then Crow and the first upside-down poses. Not with neck pain, high blood pressure or pregnancy.":
+    "Erst die Arme, dann die Krähe und die ersten Umkehrhaltungen. Nicht bei Nackenschmerzen, Bluthochdruck oder Schwangerschaft.",
+  "Hips, thighs, back and neck after the bike, a week of gentle poses.":
+    "Hüften, Oberschenkel, Rücken und Nacken nach dem Rad: eine Woche sanfter Haltungen.",
+  "A month through the whole catalogue: every week a new theme, from 10 to 20 minutes.":
+    "Ein Monat durch den ganzen Katalog: jede Woche ein neues Thema, 10 bis 20 Minuten.",
+  "Knees down": "Auf den Knien",
+  "Full planks": "Ganze Bretter",
+  "Boat and side plank": "Boot und seitliches Brett",
+  "Steady feet": "Fester Stand",
+  "On one leg": "Auf einem Bein",
+  "Into Half moon": "Hin zum Halbmond",
+  "Small backbends": "Kleine Rückbeugen",
+  "Kneeling backbends": "Rückbeugen im Knien",
+  "Toward the wheel": "Hin zum Rad",
+  "A breath a day": "Ein Atem am Tag",
+  "Standing twists": "Drehungen im Stehen",
+  "Seated and lying": "Im Sitzen und Liegen",
+  "Strong arms": "Starke Arme",
+  "Crow and side crow": "Krähe und seitliche Krähe",
+  "Upside down": "Kopfüber",
+  "Hips and thighs": "Hüften und Oberschenkel",
+  "Back and neck": "Rücken und Nacken",
+  Grounding: "Erdung",
+  "Building strength": "Kraft aufbauen",
+  "Hips and heart": "Hüften und Herz",
+  "Balance and twists": "Gleichgewicht und Drehungen",
+  "The whole month": "Der ganze Monat",
+  // end of TASK-584 part B
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Ein guter Start in den Tag",
   "Wind down before sleep": "Vor dem Schlafen zur Ruhe kommen",

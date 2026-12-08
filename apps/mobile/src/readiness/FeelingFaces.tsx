@@ -48,7 +48,7 @@ export function FeelingFaces({ feeling, onFeeling }: Props) {
               ]}
               onPress={() => onFeeling(chosen ? null : one.feeling)}
               accessibilityRole="radio"
-              accessibilityState={{ selected: chosen }}
+              accessibilityState={{ checked: chosen }}
               accessibilityLabel={feelingText(one.feeling)}
               testID={`readiness-feeling-${one.feeling}`}
             >

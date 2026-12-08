@@ -98,7 +98,7 @@ describe("FeelingFaces", () => {
     expect(onFeeling).toHaveBeenLastCalledWith(2);
     await rerender(<FeelingFaces feeling={2} onFeeling={onFeeling} />);
     expect(screen.getByTestId("readiness-feeling-2").props.accessibilityState).toEqual({
-      selected: true,
+      checked: true,
     });
     await fireEvent.press(screen.getByTestId("readiness-feeling-2"));
     expect(onFeeling).toHaveBeenLastCalledWith(null);

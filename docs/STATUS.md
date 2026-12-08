@@ -114,10 +114,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 - **TASK-540 — Coerenza dell'interfaccia** (gruppo G della scansione del
   2026-12-03) · parte 0: scelte 1–5 fatte dall'utente il 2026-12-04; manca
   il via di fork 3 sulla lista dei file. File: — · `tasks/TASK-540.md`
-- **TASK-542 — Tre scelte piccole: editor del post, Workouts, spazio
-  aereo** (O27 a/b/c) · parte 0 fatta il 2026-12-04: (a) chiusa senza
-  codice, (b) e (c) solo app. File: lista nel task file ·
-  `tasks/TASK-542.md`
 - **TASK-536 — L'avvio dell'app, seguito della TASK-500** (O10) · parte 0
   (misura e domande), nessun codice; la misura aspetta il turno al
   simulatore. File: — · `tasks/TASK-536.md`

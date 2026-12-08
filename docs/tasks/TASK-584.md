@@ -228,11 +228,12 @@ I testi sono in `out/yoga-corsi/v2/TESTI-A3.md` nel checkout principale e
 sono stati mandati all'utente.
 
 **Scelta dell'utente («Sì, toglilo»):** «Sage twist» è la stessa posa di
-«Seated twist» dello stretching (`seatedTwist`). Si toglie, e `seatedTwist`
-prende il nome sanscrito «Marichyasana III» in `sanskrit.ts`, come
-`overheadReach` e `glute` nella A1. Restano 19 esercizi nuovi, 49 in
-tutto. La pagina «Posizioni» passa da 86 a 105: 18 nuove col nome
-(«Seated cat-cow» non ce l'ha) più Seated twist.
+«Seated twist» dello stretching (`seatedTwist`), quindi si toglie.
+`seatedTwist` ha già il suo nome sanscrito («Ardha Matsyendrasana»,
+TASK-531) e lo tiene: la proposta di dargli «Marichyasana III» partiva da
+un errore dell'agente, corretto e detto all'utente. Restano 19 esercizi
+nuovi, 49 in tutto. La pagina «Posizioni» passa da 86 a 104: 18 nuove col
+nome, perché «Seated cat-cow» non ce l'ha.
 
 Le figure, decise dall'agente su delega dell'utente:
 

@@ -72,13 +72,17 @@ log = logging.getLogger(__name__)
 # (TASK-495 part E), and the list of a food photo (TASK-489 part M, the
 # user's choice of 2026-12-03): the server keeps that list half an hour,
 # and a line of the bell would outlive it. So for the copy of one's data
-# (TASK-574 part A), kept 7 days against the bell's KEPT_DAYS.
+# (TASK-574 part A), kept 7 days against the bell's KEPT_DAYS; and for a
+# live cheer and its thanks (TASK-592 part B): who cheered is kept 7 days.
 BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
     "message",
     "message_request",
     "group_message",
     "food_list_ready",
     "data_copy_ready",
+    "live_cheer",
+    "live_cheer_many",
+    "live_cheer_thanks",
 }
 KEPT_DAYS = 90
 # The rows older than KEPT_DAYS go at most this often, not with every row

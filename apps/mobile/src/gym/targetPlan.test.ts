@@ -278,3 +278,37 @@ test("the weeks to a date count the start's week and the date's", () => {
   expect(weeksUntil(new Date(2026, 10, 18), "2026-11-16")).toBe(1);
   expect(weeksUntil(MONDAY, "2026-11-15")).toBe(0);
 });
+
+// TASK-600 (ADR-0466): «A shape every run» keeps the table's name, only
+// toward a run of 5 km, 10 km or the half; the days stay the same.
+test("with shapes toward 10 km the plan keeps its table, its days the same", () => {
+  const plain = programOf(targetPlan(answers({})));
+  const shaped = programOf(targetPlan(answers({ shapes: "v1" })));
+  expect(shaped).toEqual({ ...plain, shapes: "v1" });
+  const half = programOf(
+    targetPlan(answers({ aim: { sport: "run", distance_m: 21_097 }, shapes: "v1" })),
+  );
+  expect(half.shapes).toBe("v1");
+});
+
+test("toward another target the plan goes on without shapes", () => {
+  for (const aim of [
+    { sport: "run" as const, distance_m: 15_000 },
+    { sport: "run" as const, distance_m: 42_195 },
+  ]) {
+    const plan = targetPlan(answers({ aim, shapes: "v1" }));
+    if (plan.kind === "plan") {
+      expect(plan.program.shapes).toBeUndefined();
+    }
+  }
+  const bike = programOf(
+    targetPlan(
+      answers({
+        aim: { sport: "bike", distance_m: 10_000 },
+        level: 8000,
+        shapes: "v1",
+      }),
+    ),
+  );
+  expect(bike.shapes).toBeUndefined();
+});

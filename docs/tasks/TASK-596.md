@@ -332,6 +332,10 @@ quest'ordine; le risposte si scrivono qui con data e parole:
    titolo, paese, foto, tempi, nessun link a `/p/`; pagine generale, per
    forma, `words/`, `drawings/`; niente pagine per città).
 3. Il sì per email a parole, foto e disegni a mano (punto 5).
+   **Approvata** dall'utente il 2026-12-08: «Sì, così» (forme del catalogo
+   dirette; parole, foto e disegni a mano dopo «Show in the gallery» /
+   «Keep it out» per email, fuori finché nessuno risponde; «Report» per
+   email su ogni scheda; un disegno nascosto esce).
 4. La riga della privacy, in inglese e in italiano (punto 7).
 5. I motori di ricerca (punto 8) e i testi visibili.
 

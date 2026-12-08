@@ -12,35 +12,53 @@ limit on everything:
 - each client gets WEB_REQUESTS_PER_MINUTE requests a minute, GETs too;
 - what costs without asking for an account has a smaller budget for each
   client: the searches that spend the place search's quota (SEARCHES), and
-  the work the engine and the model do (WORK). The limit of access.py on
-  POSTs still applies on top;
-- a search also has a day's budget: SEARCHES_PER_CLIENT_PER_DAY for each
-  client, WEB_SEARCHES_PER_DAY for all the web's clients together. Past
-  either a search answers 503 as it does on an API without the key of the
-  place search: the app then asks Photon itself (ADR-0029). So the quota
-  the phones share is not spent by a script with many addresses, and one
-  address alone cannot spend the web's day for everybody else.
+  the work the engine and the model do (WORK), which all the web's clients
+  together may ask WEB_WORK_PER_MINUTE times a minute. The limit of
+  access.py on POSTs still applies on top;
+- what spends the place search's quota (SPENDS_THE_SEARCH: the searches,
+  and a themed route, which looks for its places) also has a day's budget:
+  SEARCHES_PER_CLIENT_PER_DAY for each client, WEB_SEARCHES_PER_DAY for
+  all the web's clients together. Past either the answer is the 503 of an
+  API without the key of the place search: for a place the app then asks
+  Photon itself (ADR-0029). So the quota the phones share is not spent by
+  a script with many addresses, and one address alone cannot spend the
+  web's day for everybody else.
 
 A phone's request is never marked, so none of this is ever asked of it.
 
-The limits are in memory, as `RateLimiter` of access.py: the API is one
-process (uvicorn without workers), so they hold for the whole server and
-start again when it does. A client is the address uvicorn gives: behind
-Caddy that is the person's own (FORWARDED_ALLOW_IPS in deploy/compose.yaml),
-which can be trusted only because port 8000 is not published: nothing but
-Caddy reaches the API, so nobody else writes X-Forwarded-For.
+The counts are in memory (`Budget`): the API is one process (uvicorn
+without workers), so they hold for the whole server and start again when
+it does. Each is a number and a time for a client, in a table that never
+grows past MAX_CLIENTS and is cleared of what ended every PRUNE_EVERY
+calls: a script with many addresses fills the table, and is then refused,
+but cannot make a request slow, a phone's least of all.
+
+A client is the address uvicorn gives, an IPv6 one by its /64: a single
+machine has as many addresses as it likes inside its own. Behind Caddy the
+address is the person's own because of three things, checked on the server
+by the Coordinatore on 2026-12-09: Caddy (2.6) has no `trusted_proxies`,
+so it writes the peer's address alone in X-Forwarded-For, whatever the
+client sent; uvicorn believes that header (FORWARDED_ALLOW_IPS in
+deploy/compose.yaml); and port 8000 is published on 127.0.0.1 only, so
+nothing but Caddy reaches the API. Change one of the three, and a client
+chooses its own address with a header: every count for each client here,
+and those of access.py and of the wrong passwords, would count nothing.
 """
 
 from __future__ import annotations
 
+import ipaddress
 import math
+import threading
 import time
 from collections.abc import Callable
+from functools import lru_cache
 
 from fastapi.responses import JSONResponse
 
-from shaperoute_api.access import TOO_MANY, RateLimiter, refuse
+from shaperoute_api.access import TOO_MANY, refuse
 
+MINUTE_S = 60.0
 DAY_S = 24 * 60 * 60.0
 # Everything a page asks, for each client. The app asks far less: a screen
 # is a handful of requests, a route waited for is one a second.
@@ -49,8 +67,13 @@ WEB_REQUESTS_PER_MINUTE = 300
 SEARCHES_PER_MINUTE = 40
 # A route takes 5-50 s: nobody asks for more by hand.
 WORK_PER_MINUTE = 10
+# All the web's clients together: what one phone's address may ask today
+# (DEFAULT_POSTS_PER_MINUTE of access.py). The two route workers are the
+# phones' too, and the web as a whole must not weigh on them more than one
+# address can already.
+WEB_WORK_PER_MINUTE = 30
 # A day's searches for one client: some thirty places looked for, letter
-# by letter. Past it the person still searches, through Photon.
+# by letter. Past it the person still searches places, through Photon.
 SEARCHES_PER_CLIENT_PER_DAY = 200
 # All the web's clients together. Starting numbers, to set against the
 # real use before the web key is on the server.
@@ -58,6 +81,12 @@ WEB_SEARCHES_PER_DAY = 1500
 # The question a browser asks before a request, cached PREFLIGHT_MAX_AGE_S:
 # it costs nothing, and has a wide limit of its own.
 PREFLIGHTS_PER_MINUTE = 600
+# The clients a table keeps at once (two numbers each), and how often what
+# ended is cleared from it.
+MAX_CLIENTS = 20_000
+PRUNE_EVERY = 1_000
+# Who a count for all the web's clients together belongs to.
+THE_WEB = "web"
 
 # What only a phone does: one entry for each part of PHONE_ONLY
 # (hiddenOnWeb.ts), with the paths of the API that serve it alone. Empty
@@ -97,11 +126,23 @@ WORK = frozenset(
         "/route-directions",
     }
 )
+# A themed route asks the place search for its places, once for each new
+# theme, start and radius (themed.py): work, and a search of the day too.
+SEARCHING_WORK = frozenset({"/themed-route-jobs"})
+SPENDS_THE_SEARCH = frozenset(
+    {("GET", path) for path in SEARCHES} | {("POST", path) for path in SEARCHING_WORK}
+)
 
 NOT_FOUND = "Not Found"
-# What each search says on an API without the key (app.py).
-SEARCH_OFF = {"/places": "Place search is off on this API."}
-CITY_SEARCH_OFF = "City search is off on this API."
+# What each says on an API without the key of the place search (app.py,
+# nearby_cities.py): the day's budgets answer the same.
+SEARCH_OFF = {
+    "/places": "Place search is off on this API.",
+    "/cities": "City search is off on this API.",
+    "/city-suggestions": "City search is off on this API.",
+    "/nearby-cities": "Nearby towns are off on this API.",
+    "/themed-route-jobs": "Themed routes are off on this API.",
+}
 
 
 def plain(path: str) -> str:
@@ -122,6 +163,93 @@ def not_for_web(path: str) -> bool:
     return under(path, API_PAGES) or under(path, phone_only)
 
 
+@lru_cache(maxsize=4096)
+def client_key(address: str) -> str:
+    """Who `address` is counted as: itself, or for an IPv6 address its /64,
+    which is what one machine or one home is given."""
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    if isinstance(ip, ipaddress.IPv4Address):
+        return str(ip)
+    if ip.ipv4_mapped is not None:
+        return str(ip.ipv4_mapped)
+    return f"{ipaddress.IPv6Address((int(ip) >> 64) << 64)}/64"
+
+
+class Budget:
+    """At most `limit` hits for each client in the `window_s` seconds that
+    start with its first one. A number and a time for each client, for at
+    most `max_clients` of them: when the table is full a new client waits,
+    as one past its limit does. What ended is cleared every `prune_every`
+    calls, never at each one: no call costs more for the clients there are.
+    """
+
+    def __init__(
+        self,
+        limit: int,
+        window_s: float = MINUTE_S,
+        clock: Callable[[], float] = time.monotonic,
+        max_clients: int = MAX_CLIENTS,
+        prune_every: int = PRUNE_EVERY,
+    ) -> None:
+        self._limit = limit
+        self._window_s = window_s
+        self._clock = clock
+        self._max_clients = max_clients
+        self._prune_every = prune_every
+        # client -> [when its window began, hits in it]
+        self._windows: dict[str, list[float]] = {}
+        self._calls = 0
+        self._cleared_at = clock()
+        self._lock = threading.Lock()
+
+    def __len__(self) -> int:
+        return len(self._windows)
+
+    def full(self, client: str) -> bool:
+        """Whether `client` has no hit left now; nothing is counted or kept."""
+        with self._lock:
+            window = self._windows.get(client)
+            return (
+                window is not None
+                and window[0] + self._window_s > self._clock()
+                and window[1] >= self._limit
+            )
+
+    def wait_s(self, client: str) -> float:
+        """0 and the hit is counted, or the seconds before the next one fits."""
+        now = self._clock()
+        with self._lock:
+            self._calls += 1
+            if self._calls >= self._prune_every:
+                self._clear(now)
+            window = self._windows.get(client)
+            if window is None or window[0] + self._window_s <= now:
+                if window is None and len(self._windows) >= self._max_clients:
+                    # Full: cleared at most once a second, however many
+                    # ask; if it is full of clients still counted, there is
+                    # no room for one more.
+                    if now - self._cleared_at >= 1.0:
+                        self._clear(now)
+                    if len(self._windows) >= self._max_clients:
+                        return self._window_s
+                self._windows[client] = [now, 1]
+                return 0.0
+            if window[1] >= self._limit:
+                return window[0] + self._window_s - now
+            window[1] += 1
+            return 0.0
+
+    def _clear(self, now: float) -> None:
+        self._calls = 0
+        self._cleared_at = now
+        self._windows = {
+            c: w for c, w in self._windows.items() if w[0] + self._window_s > now
+        }
+
+
 class WebLimits:
     """The limits of the web's requests; `refused` counts the one asked."""
 
@@ -132,16 +260,22 @@ class WebLimits:
         requests: int = WEB_REQUESTS_PER_MINUTE,
         searches: int = SEARCHES_PER_MINUTE,
         work: int = WORK_PER_MINUTE,
+        web_work: int = WEB_WORK_PER_MINUTE,
         searches_a_client_a_day: int = SEARCHES_PER_CLIENT_PER_DAY,
         searches_a_day: int = WEB_SEARCHES_PER_DAY,
         preflights: int = PREFLIGHTS_PER_MINUTE,
+        max_clients: int = MAX_CLIENTS,
     ) -> None:
-        self.all = RateLimiter(requests, clock=clock)
-        self.searches = RateLimiter(searches, clock=clock)
-        self.work = RateLimiter(work, clock=clock)
-        self.client_searches_a_day = RateLimiter(searches_a_client_a_day, DAY_S, clock)
-        self.searches_a_day = RateLimiter(searches_a_day, DAY_S, clock)
-        self.preflights = RateLimiter(preflights, clock=clock)
+        def budget(limit: int, window_s: float = MINUTE_S) -> Budget:
+            return Budget(limit, window_s, clock, max_clients)
+
+        self.all = budget(requests)
+        self.searches = budget(searches)
+        self.work = budget(work)
+        self.web_work = budget(web_work)
+        self.client_searches_a_day = budget(searches_a_client_a_day, DAY_S)
+        self.searches_a_day = budget(searches_a_day, DAY_S)
+        self.preflights = budget(preflights)
 
     def refused(self, method: str, path: str, client: str) -> JSONResponse | None:
         """The answer that stops a request the web key let in; None when it
@@ -150,29 +284,37 @@ class WebLimits:
         if not_for_web(asked):
             # As a path the API does not have.
             return refuse(404, "http_error", NOT_FOUND)
-        wait = self.all.wait_s(client)
+        who = client_key(client)
+        wait = self.all.wait_s(who)
         if wait > 0:
             return too_many(wait)
-        if method == "GET" and asked in SEARCHES:
-            wait = self.searches.wait_s(client)
+        searching = method == "GET" and asked in SEARCHES
+        working = method == "POST" and asked in WORK
+        # The client's own minute first: what one client is refused is
+        # never counted against all the web's.
+        if searching or working:
+            wait = (self.searches if searching else self.work).wait_s(who)
             if wait > 0:
                 return too_many(wait)
-            # The day's budgets, in any 24 hours: the client's own first,
-            # so that what one client is refused is never counted against
-            # the web's. Either answers as a search that is off.
-            off = refuse(503, "http_error", SEARCH_OFF.get(asked, CITY_SEARCH_OFF))
-            if self.client_searches_a_day.wait_s(client) > 0:
+        if (method, asked) in SPENDS_THE_SEARCH:
+            off = refuse(503, "http_error", SEARCH_OFF[asked])
+            # The web's day is asked first, without counting: once it is
+            # over, an address never seen before gets its answer and no
+            # line in the clients' table, which is kept a day.
+            if self.searches_a_day.full(THE_WEB):
                 return off
-            if self.searches_a_day.wait_s("web") > 0:
+            if self.client_searches_a_day.wait_s(who) > 0:
                 return off
-        if method == "POST" and asked in WORK:
-            wait = self.work.wait_s(client)
+            if self.searches_a_day.wait_s(THE_WEB) > 0:
+                return off
+        if working:
+            wait = self.web_work.wait_s(THE_WEB)
             if wait > 0:
                 return too_many(wait)
         return None
 
     def preflight_refused(self, client: str) -> JSONResponse | None:
-        wait = self.preflights.wait_s(client)
+        wait = self.preflights.wait_s(client_key(client))
         return too_many(wait) if wait > 0 else None
 
 

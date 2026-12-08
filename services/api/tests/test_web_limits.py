@@ -4,6 +4,7 @@ phones as before."""
 
 from __future__ import annotations
 
+import inspect
 import re
 from pathlib import Path
 from typing import Any
@@ -14,23 +15,30 @@ from fastapi.testclient import TestClient
 from route_engine.network import FileSource
 
 from shaperoute_api import __main__ as entry
+from shaperoute_api import app as app_module
+from shaperoute_api import nearby_cities
 from shaperoute_api.access import KEY_HEADER, KEY_VARIABLE, TOO_MANY, Access, protect
 from shaperoute_api.app import create_app
 from shaperoute_api.web_limits import (
     API_PAGES,
-    CITY_SEARCH_OFF,
     DAY_S,
+    MAX_CLIENTS,
     NOT_FOR_WEB,
     PREFLIGHTS_PER_MINUTE,
     SEARCH_OFF,
     SEARCHES,
     SEARCHES_PER_CLIENT_PER_DAY,
     SEARCHES_PER_MINUTE,
+    SEARCHING_WORK,
+    SPENDS_THE_SEARCH,
     WEB_REQUESTS_PER_MINUTE,
     WEB_SEARCHES_PER_DAY,
+    WEB_WORK_PER_MINUTE,
     WORK,
     WORK_PER_MINUTE,
+    Budget,
     WebLimits,
+    client_key,
     not_for_web,
     plain,
 )
@@ -155,8 +163,15 @@ def test_the_searches_with_a_limit_are_those_that_say_they_can_be_off(
 ) -> None:
     # The day's limit answers as an API without the search's key does.
     assert SEARCH_OFF["/places"] == "Place search is off on this API."
-    assert CITY_SEARCH_OFF == "City search is off on this API."
-    assert set(SEARCH_OFF) <= SEARCHES
+    assert set(SEARCH_OFF) == SEARCHES | SEARCHING_WORK
+    assert SEARCHING_WORK <= WORK
+    assert SPENDS_THE_SEARCH == {("GET", p) for p in SEARCHES} | {
+        ("POST", "/themed-route-jobs")
+    }
+    # The words are the API's own, where it has no key of the place search.
+    said = inspect.getsource(app_module) + inspect.getsource(nearby_cities)
+    for words in SEARCH_OFF.values():
+        assert f'"{words}"' in said, words
 
 
 def test_the_starting_numbers() -> None:
@@ -166,10 +181,12 @@ def test_the_starting_numbers() -> None:
         WEB_REQUESTS_PER_MINUTE,
         SEARCHES_PER_MINUTE,
         WORK_PER_MINUTE,
+        WEB_WORK_PER_MINUTE,
         SEARCHES_PER_CLIENT_PER_DAY,
         WEB_SEARCHES_PER_DAY,
         PREFLIGHTS_PER_MINUTE,
-    ) == (300, 40, 10, 200, 1500, 600)
+        MAX_CLIENTS,
+    ) == (300, 40, 10, 30, 200, 1500, 600, 20_000)
 
 
 @pytest.mark.parametrize(
@@ -297,7 +314,7 @@ def test_the_web_together_has_its_searches_a_day() -> None:
     for path in ("/cities", "/city-suggestions", "/nearby-cities"):
         off = limits.refused("GET", path, "one more")
         assert off is not None and off.status_code == 503
-        assert CITY_SEARCH_OFF.encode() in off.body
+        assert SEARCH_OFF[path].encode() in off.body
     # Only the searches: the rest of the web goes on.
     assert limits.refused("GET", "/thing", "one more") is None
     assert limits.refused("POST", "/route-jobs", "one more") is None
@@ -333,7 +350,7 @@ def test_each_client_has_its_searches_a_day() -> None:
         assert "retry-after" not in off.headers
         clock.now += 61
     cities = limits.refused("GET", "/city-suggestions", "greedy")
-    assert cities is not None and CITY_SEARCH_OFF.encode() in cities.body
+    assert cities is not None and b"City search is off" in cities.body
     # The forty-one refused were not counted against the web: two are left.
     assert limits.refused("GET", "/places", "b") is None
     assert limits.refused("GET", "/places", "c") is None
@@ -343,7 +360,7 @@ def test_each_client_has_its_searches_a_day() -> None:
     assert limits.refused("POST", "/route-jobs", "greedy") is None
 
 
-def test_a_clients_day_is_any_24_hours() -> None:
+def test_a_clients_day_starts_with_its_first_search() -> None:
     clock = Clock()
     limits = WebLimits(clock, searches_a_client_a_day=1)
     assert limits.refused("GET", "/places", "a") is None
@@ -351,6 +368,175 @@ def test_a_clients_day_is_any_24_hours() -> None:
     assert limits.refused("GET", "/places", "a") is not None
     clock.now += 1
     assert limits.refused("GET", "/places", "a") is None
+
+
+# --- What the review of #2246 asked for ---
+
+
+def test_a_table_keeps_a_number_and_a_time_for_each_client() -> None:
+    clock = Clock()
+    budget = Budget(2, 60.0, clock)
+    assert budget.wait_s("a") == 0 and budget.wait_s("a") == 0
+    assert budget.wait_s("a") == 60
+    clock.now += 45
+    assert budget.wait_s("a") == 15
+    assert budget.full("a") and not budget.full("b")
+    # Asking whether it is full keeps nothing of who asked.
+    assert len(budget) == 1
+    clock.now += 15
+    assert not budget.full("a")
+    assert budget.wait_s("a") == 0
+
+
+def test_a_table_never_grows_past_its_size() -> None:
+    clock = Clock()
+    budget = Budget(5, 60.0, clock, max_clients=3)
+    for client in ("a", "b", "c"):
+        assert budget.wait_s(client) == 0
+    # Full of clients still counted: a new one waits, those there go on.
+    for n in range(1000):
+        assert budget.wait_s(f"new {n}") == 60
+    assert len(budget) == 3
+    assert budget.wait_s("a") == 0
+    # Once their minute is over there is room again.
+    clock.now += 60
+    assert budget.wait_s("d") == 0
+    assert len(budget) == 1
+
+
+def test_a_table_is_cleared_every_so_many_calls_not_at_each() -> None:
+    clock = Clock()
+    budget = Budget(5, 60.0, clock, max_clients=1000, prune_every=100)
+    for n in range(50):
+        budget.wait_s(f"client {n}")
+    clock.now += 61
+    # What ended is still there: a call does not walk the table.
+    for _ in range(40):
+        budget.wait_s("z")
+    assert len(budget) == 51
+    for _ in range(10):
+        budget.wait_s("z")
+    assert len(budget) == 1
+
+
+def test_a_full_table_is_cleared_at_most_once_a_second() -> None:
+    clock = Clock()
+    budget = Budget(5, 60.0, clock, max_clients=2, prune_every=10**9)
+    budget.wait_s("a")
+    clock.now += 30
+    budget.wait_s("b")
+    clock.now += 30.5
+    # "a" has ended: the clearing makes room for "c".
+    assert budget.wait_s("c") == 0
+    assert len(budget) == 2
+    # Full again of clients still counted, cleared half a second ago: no
+    # second walk, no room.
+    clock.now += 0.5
+    assert budget.wait_s("d") == 60
+
+
+def test_once_the_webs_day_is_over_a_new_address_leaves_no_line() -> None:
+    # W1: a script with many addresses must not grow a table kept a day.
+    limits = WebLimits(Clock(), searches_a_day=2)
+    assert limits.refused("GET", "/places", "a") is None
+    assert limits.refused("GET", "/places", "b") is None
+    assert len(limits.client_searches_a_day) == 2
+    for n in range(500):
+        off = limits.refused("GET", "/places", f"10.0.{n // 250}.{n % 250}")
+        assert off is not None and off.status_code == 503
+    assert len(limits.client_searches_a_day) == 2
+
+
+def test_the_clients_tables_have_a_size() -> None:
+    limits = WebLimits(Clock(), max_clients=3)
+    for n in range(3):
+        assert limits.refused("GET", "/places", f"10.0.0.{n}") is None
+    # A fourth address finds every table full: refused, and no line kept.
+    stopped = limits.refused("GET", "/places", "10.0.0.9")
+    assert stopped is not None and stopped.status_code == 429
+    assert len(limits.client_searches_a_day) == len(limits.all) == 3
+    # Those there go on.
+    assert limits.refused("GET", "/places", "10.0.0.1") is None
+
+
+def test_a_themed_route_is_work_and_a_search_of_the_day() -> None:
+    # W2: it asks the place search for its places, so it spends the quota.
+    limits = WebLimits(Clock(), searches_a_client_a_day=3, searches_a_day=50)
+    assert limits.refused("POST", "/themed-route-jobs", "a") is None
+    assert limits.refused("GET", "/places", "a") is None
+    assert limits.refused("POST", "/themed-route-jobs", "a") is None
+    off = limits.refused("POST", "/themed-route-jobs", "a")
+    assert off is not None and off.status_code == 503
+    assert b"Themed routes are off on this API." in off.body
+    # The same day as the searches', and only what searches: a route goes on.
+    assert limits.refused("GET", "/places", "a") is not None
+    assert limits.refused("POST", "/route-jobs", "a") is None
+    # And the web's day counts it too.
+    few = WebLimits(Clock(), searches_a_day=1)
+    assert few.refused("POST", "/themed-route-jobs", "a") is None
+    assert few.refused("GET", "/places", "b") is not None
+    assert few.refused("POST", "/themed-route-jobs", "c") is not None
+    # Polling the job is neither.
+    assert few.refused("GET", "/themed-route-jobs/abc", "c") is None
+
+
+@pytest.mark.parametrize(
+    ("address", "counted_as"),
+    [
+        ("203.0.113.7", "203.0.113.7"),
+        ("2001:db8:1:2:aaaa:bbbb:cccc:dddd", "2001:db8:1:2::/64"),
+        ("2001:db8:1:2::1", "2001:db8:1:2::/64"),
+        ("2001:DB8:1:2:0:0:0:9", "2001:db8:1:2::/64"),
+        ("2001:db8:1:3::1", "2001:db8:1:3::/64"),
+        ("::ffff:203.0.113.7", "203.0.113.7"),
+        ("fe80::1%eth0", "fe80::/64"),
+        ("::1", "::/64"),
+        ("unknown", "unknown"),
+        ("", ""),
+    ],
+)
+def test_an_ipv6_client_is_its_64(address: str, counted_as: str) -> None:
+    assert client_key(address) == counted_as
+
+
+def test_one_machine_with_a_whole_ipv6_net_is_one_client() -> None:
+    # W3: every address of a /64 shares each budget for a client.
+    limits = WebLimits(Clock(), requests=3, searches=2, work=2, preflights=2)
+    assert limits.refused("GET", "/places", "2001:db8::1") is None
+    assert limits.refused("GET", "/places", "2001:db8::2") is None
+    assert limits.refused("GET", "/places", "2001:db8:0:0:ffff::3") is not None
+    assert limits.refused("GET", "/thing", "2001:db8::4") is not None
+    # Another /64 is another client; an IPv4 address another still.
+    assert limits.refused("GET", "/places", "2001:db8:0:1::1") is None
+    assert limits.refused("GET", "/places", "203.0.113.7") is None
+    assert limits.preflight_refused("2001:db8:9::1") is None
+    assert limits.preflight_refused("2001:db8:9::2") is None
+    assert limits.preflight_refused("2001:db8:9::3") is not None
+
+
+def test_all_the_web_together_has_its_work_a_minute() -> None:
+    # W3: the route workers are the phones' too.
+    clock = Clock()
+    limits = WebLimits(clock, work=2, web_work=3)
+    for client in ("a", "b", "c"):
+        assert limits.refused("POST", "/route-jobs", client) is None
+    stopped = limits.refused("POST", "/shape-readings", "d")
+    assert stopped is not None and stopped.status_code == 429
+    assert stopped.headers["retry-after"] == "60"
+    # The rest of the web goes on: reading, searching, waiting for a route.
+    assert limits.refused("GET", "/route-jobs/abc", "d") is None
+    assert limits.refused("GET", "/places", "d") is None
+    clock.now += 60
+    assert limits.refused("POST", "/route-jobs", "d") is None
+
+
+def test_what_a_client_is_refused_is_not_counted_against_the_webs_work() -> None:
+    limits = WebLimits(Clock(), work=1, web_work=3)
+    for _ in range(50):
+        limits.refused("POST", "/route-jobs", "greedy")
+    assert limits.refused("POST", "/route-jobs", "b") is None
+    assert limits.refused("POST", "/route-jobs", "c") is None
+    assert limits.refused("POST", "/route-jobs", "d") is not None
 
 
 def test_a_refused_path_spends_nothing() -> None:
@@ -448,7 +634,7 @@ def test_the_day_of_the_web_is_over_and_the_phones_search_on() -> None:
     assert off.json()["error"]["message"] == "Place search is off on this API."
     assert off.headers["access-control-allow-origin"] == WEB_ORIGIN
     cities = client.get("/cities", headers=WEB)
-    assert cities.json()["error"]["message"] == CITY_SEARCH_OFF
+    assert cities.json()["error"]["message"] == SEARCH_OFF["/cities"]
     for _ in range(10):
         assert client.get("/places", headers=PHONE).json() == {"places": "found"}
 
@@ -540,9 +726,11 @@ def test_the_phones_get_the_answers_and_headers_of_before(
         requests=1,
         searches=1,
         work=1,
+        web_work=1,
         searches_a_client_a_day=1,
         searches_a_day=1,
         preflights=1,
+        max_clients=1,
     )
     before, now = api(None, web=False), api(tight)
     # The web has spent all it has.

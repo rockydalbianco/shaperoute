@@ -1,13 +1,15 @@
 # TASK-593 — Il video in diretta delle partite e delle attività (studio)
 
-**Stato**: In corso — parte 0 (soli documenti, nessun codice, nessuna PR);
-le scelte di prodotto sono domande per l'utente, una alla volta
+**Stato**: In corso — parte 0 chiusa il 2026-12-08 (scelte 1–3
+dell'utente, ADR-0469; 4–6 rinviate al futuro task della strada 2);
+prossima la parte A, che aspetta la 579 E, il sì dell'utente e un posto in
+coda
 **Fase**: 5 · **Filone**: «Campo» (TASK-552, ADR-0436), richiesta diretta
 dell'utente fuori dalla regola dei tre filoni del 2026-11-26: la parte 0 è
 permessa, il codice aspetta il sì dell'utente e un posto in coda
 **Branch**: parte 0 `docs/TASK-593-part-0` (senza PR, la raccoglie il
 Coordinatore nel lotto di documenti del giorno)
-**ADR**: ADR-0469, dal Coordinatore (fork 6, 2026-12-08); si scrive alla
+**ADR**: ADR-0469, dal Coordinatore (fork 6, 2026-12-08), scritto alla
 chiusura delle scelte · numero del task dal Coordinatore (fork 6, 2026-12-08)
 **Nasce da**: TASK-579, scelta 7 (2026-12-07): l'utente ha risposto
 «Studiare subito il video» (ADR-0459, «Dirette»)
@@ -304,24 +306,28 @@ senza un «sì» di partenza.
    la push «in diretta» a chi segue la squadra. Il video dentro MuW
    (strada 2) non si promette: se ne riparla solo dopo la società, in un
    task suo. Alternativa: nessun video per ora, solo la diretta testuale.
-   **Risposta**: —
+   **Risposta**: «Sì, il link» (2026-12-08, scritta dall'utente in questa
+   sessione): il pulsante «Watch live» col link a una diretta esterna e la
+   push «in diretta» a chi segue la squadra; il video dentro MuW non si
+   promette. Scartata «Nessun video per ora».
 4. *(solo con la strada 2)* **Chi filma e chi guarda.** Proposta: filma
    solo lo staff della squadra con età confermata 18+; guardano solo i
    membri della squadra, poi i follower; mai sulla mappa Live per tutti.
-   **Risposta**: —
+   **Risposta**: rinviata al futuro task della strada 2 (dopo la società).
 5. *(solo con la strada 2)* **I minori.** Domanda aperta, senza un
    «sì» di partenza: minori in video sì o no, e a quali condizioni.
    Proposta dell'agente: nessun minore in video; solo categorie adulte,
    le giovanili fuori finché un legale non dice come raccogliere i
    consensi anche degli avversari.
-   **Risposta**: —
+   **Risposta**: rinviata al futuro task della strada 2, domanda aperta.
 6. *(solo con la strada 2)* **La registrazione.** Proposta: nessuna
    registrazione: finita la diretta, il video sparisce.
-   **Risposta**: —
+   **Risposta**: rinviata al futuro task della strada 2.
 
-## Le parti (dopo le scelte)
+## Le parti
 
-Da scrivere quando le scelte sono chiuse. Con la proposta dell'agente:
+Dalle scelte 1–3 (ADR-0469). Il codice di ogni parte aspetta il sì
+dell'utente e un posto in coda dal Coordinatore, con la lista dei file:
 
 - **A — Il link «Watch live»** sulla partita (sopra la 579 E): il campo
   del link (solo domini ammessi: YouTube, Twitch, Facebook), chi lo vede
@@ -351,8 +357,9 @@ Da scrivere quando le scelte sono chiuse. Con la proposta dell'agente:
       conservazione, minori, moderazione, regole degli store: scritti qui
       con le fonti e le date.
 - [x] Tre strade coi costi e la raccomandazione dell'agente.
-- [ ] Le scelte 1–3 (e 4–6 se servono) con le parole dell'utente.
-- [ ] ADR (se il Coordinatore lo chiede) e la lista delle parti.
+- [x] Le scelte 1–3 con le parole dell'utente; 4–6 rinviate al futuro
+      task della strada 2.
+- [x] ADR-0469 in `DECISIONS.md` e la lista delle parti.
 
 ## Fonti (lette il 2026-12-08)
 

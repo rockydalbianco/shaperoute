@@ -676,8 +676,61 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 
 ## Voci nuove
+
+## ADR-0469 — Il video delle partite: un link a una diretta esterna, nessun video ospitato da MuW
+
+**Data**: 2026-12-08 · **Stato**: Attiva (scelte 1–3: sì dell'utente il
+2026-12-08, in `tasks/TASK-593.md`; la tecnica e le stime: decise
+dall'agente su delega dell'utente) · **Task**: TASK-593 (parte 0, soli
+documenti) · numero dal Coordinatore (fork 6) · nasce da ADR-0459
+(«Dirette»)
+
+**Contesto.** Il 2026-12-07 l'utente ha chiesto di studiare subito il
+video delle partite (TASK-579, scelta 7). Oggi MuW non ospita nessun video
+degli utenti. Una diretta ospitata costa in base a chi guarda (≈ $0,06 per
+ora‑spettatore con Cloudflare Stream, ≈ $1.000–2.000 al mese in uno
+scenario di 430 partite), non si può filtrare prima, riprende gli
+avversari e il pubblico (anche minori che non hanno accettato nulla), e le
+gare LND hanno diritti di diffusione che si comprano. Apple e Google
+chiedono segnalazione, blocco e intervento rapido; la fascia d'età può
+salire. MuW non ha ancora una società.
+
+**Decisione.**
+
+1. **Tutti gli sport di squadra e di circolo** (calcio, calcetto,
+   pallavolo, basket, golf, tennis): un solo studio e un solo modo per
+   tutti; nessun task video per sport (scelta 1). Le regole di ogni
+   federazione si leggono prima del codice di quello sport.
+2. **Solo le partite**: le attività singole restano con la live di
+   ADR-0352 e la mappa di ADR-0456, senza video (scelta 2).
+3. **Un link, non un video**: nella pagina della partita un pulsante
+   «Watch live» col link che chi trasmette incolla, solo da domini ammessi
+   (YouTube, Twitch, Facebook); lo vede chi vede la diretta testuale della
+   579 E, con la stessa push «in diretta» a chi segue la squadra;
+   «Segnala» sul link e l'admin della squadra lo toglie (scelta 3).
+4. **MuW non riceve, non distribuisce e non conserva video**: minori,
+   moderazione del video e diritti delle competizioni restano della
+   piattaforma esterna e di chi trasmette.
+5. **Nessuna promessa di video in app prima della società**: niente
+   servizi video a pagamento; la diretta dentro MuW (servizio gestito o
+   server nostro) è un task nuovo, se mai, dopo la società; lì si
+   riaprono le scelte 4–6 (chi filma e chi guarda, minori senza un «sì» di
+   partenza, registrazione).
+
+**Conseguenze.** Chi guarda esce da MuW per vedere la partita. La parte A
+(il link) va dopo la 579 E e prima delle gemelle 580–583; la riga della
+privacy per il link (un indirizzo esterno salvato sulla partita) va
+riletta prima dell'OTA. Nessun cambio previsto alla fascia d'età degli
+store per il solo link.
+
+**Alternative scartate.** Nessun video per ora (scartata dall'utente);
+diretta dentro MuW con Cloudflare Stream o Mux (costo che cresce con chi
+guarda, moderazione in tempo reale e minori a carico di una persona
+fisica); server video nostro su Hetzner (economico nel mese, ma non regge
+il picco del sabato ed è un secondo server da gestire).
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 

@@ -462,5 +462,34 @@ codice e va al Coordinatore prima del codice.
   0115 (riservata il 2026-12-08): se A è pronta prima che la 0114 di
   TASK-596 sia in `main`, decidere col Coordinatore lo scambio prima del
   push. `push.py` e `app.py` a turno. Server prima dell'app.
+- 2026-12-08/09: parte A divisa in A1 (tabelle, API, giro, push; nessuna
+  email) e A2 (email), approvato dal Coordinatore. A1 = PR #2231. Testi
+  push de/es/fr approvati dall'utente («Sì, approvo»). La lettura di
+  sicurezza indipendente del Coordinatore ha trovato F1–F9, corretti in
+  #2231 prima del merge: il link dei contatti si chiude a «Sto bene», a
+  «Sono arrivato» e a fine live (scadenza rimessa, accesso tolto); un
+  controllo avvisato non si riarma; nessun avviso a live finita nel
+  frattempo; contatti solo fra chi si segue o con cui si scrive (come
+  nel testo approvato), senza chi ha un blocco di mezzo; un avviso
+  fermato a metà si rimanda. F8 (il 422 per un indirizzo che ha detto
+  basta rivela la scelta altrui) va in A2: accettare in silenzio e non
+  spedire.
+
+### Domande per l'utente prima della parte C (l'app), non prima
+
+Dalla lettura di sicurezza di #2231. Una alla volta, ciascuna con la sua
+proposta:
+
+1. **Un contatto MuW accetta prima di essere avvisato?** Oggi una persona
+   che segui può diventare tuo contatto senza saperlo: se A segue B
+   (profilo pubblico), lo aggiunge e arma un rientro fra un minuto, B
+   riceve «Controlla A» senza aver mai detto sì. Proposta: **il contatto
+   accetta una volta** (una richiesta in app, come quella per seguire);
+   finché non accetta, non viene avvisato e l'app lo mostra «in attesa».
+2. **Push spente**: chi ha spento le notifiche (`notify_push`) non riceve
+   «Tutto ok?», ma i contatti vengono avvisati lo stesso 5 minuti dopo.
+   Proposta: **armare il controllo chiede di accendere le notifiche**, e
+   se restano spente l'app lo dice chiaro («Non potremo chiederti se va
+   tutto bene: avviseremo i tuoi contatti direttamente»).
 
 ## Esito

@@ -111,6 +111,10 @@ const NOT_READ_BY_THE_APP = new Set([
   // The Live map has no app screen yet (TASK-592 part D reads them).
   "live-map",
   "live-map-pref",
+  // The safety check-in has no app screen yet (TASK-597 part C reads them).
+  "safety-checkin",
+  "safety-contacts",
+  "safety-live-view",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

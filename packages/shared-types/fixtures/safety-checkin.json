@@ -1,0 +1,24 @@
+{
+  "state": "armed",
+  "back_by": "2026-12-08T17:30:00Z",
+  "reason": null,
+  "asked_at": null,
+  "alerted_at": null,
+  "contacts": [
+    {
+      "id": "1",
+      "person": {
+        "public_id": "7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a",
+        "username": "marco_runs",
+        "photo": null,
+        "photo_url": null
+      },
+      "email": null
+    },
+    {
+      "id": "2",
+      "person": null,
+      "email": "anna.rossi@example.com"
+    }
+  ]
+}

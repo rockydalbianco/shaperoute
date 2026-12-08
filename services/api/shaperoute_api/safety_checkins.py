@@ -1,0 +1,1125 @@
+"""The safety check-in (TASK-597 part A1, ADR-0463, docs/API.md, «Safety
+check-in»): who goes out alone with a live share chooses a back-by time and
+up to three contacts; if the activity is not ended in time, or the phone
+does not move for STILL_AFTER, the server asks «Are you OK?», and without an
+answer in ANSWER_WITHIN it warns the contacts.
+
+The contacts an account keeps: GET, POST, DELETE /me/safety-contacts. A
+person on MuW (by public_id, one the account follows, is followed by or has
+a conversation with; never across a block), or an email address typed by
+hand. An address that asked never to receive these emails (email_stops) is
+refused.
+
+PUT /me/live-shares/{id}/checkin arms a check-in on a share of the account
+that has a map, POST …/checkin/ok is «I'm OK» (or «+30 min»), DELETE
+…/checkin is «I've arrived». The end of the share ends it too.
+
+SafetyRound, every ROUND_EVERY_S in a thread of its own, moves each
+check-in on, one state at a time with `UPDATE … WHERE state = …`, so two
+rounds at once, or a round after a restart, never ask or warn twice:
+
+- armed → asking: the back-by time passed (`late`), or no point further
+  than STILL_RADIUS_M from the last one for STILL_AFTER since the start or
+  the last «I'm OK» (`still`; a phone that sends nothing is still too).
+  The owner gets the push «safety_check».
+- asking → alerted, ANSWER_WITHIN later: a new token of 128 bits, kept
+  only as its SHA-256, for the contacts' own link
+  (`https://getmuw.app/live/#c.<token>`); the share stays open
+  ALERT_LINK_LIFE after the warning. The people on MuW may now open the
+  share in the app (live_share_recipients), get it in the chat when the
+  conversation is open, and the push «safety_alert»; the email addresses
+  get a letter from the mailer, when the server has one (part A2).
+- alerted → ok: «I'm OK» after a warning; the contacts are told
+  («safety_ok»).
+
+GET /live/checkin?t=<token>&after=<seq> is the page the contacts open,
+without the API key (access.OPEN_PATHS): the share as GET /live shows it,
+and why they were warned. It shows nothing GET /live does not: no contact,
+no address, no position but the share's. An unknown token and an expired
+one answer the same. The log never writes a position (ADR-0092) nor an
+address.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import math
+import secrets
+import threading
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Annotated, Any, Literal, Protocol
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
+from psycopg.rows import DictRow
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+from shaperoute_api.access import RateLimiter, refuse
+from shaperoute_api.accounts import (
+    ACCOUNT_ERRORS,
+    EMAIL_PATTERN,
+    MAX_EMAIL_LENGTH,
+    USER_COLUMNS,
+    AccountError,
+    Accounts,
+    UserBody,
+    accounts_of,
+    current_user,
+)
+from shaperoute_api.db import Database
+from shaperoute_api.follows import (
+    PersonBody,
+    _person,
+    apart_sql,
+    follows_sql,
+    person_columns,
+)
+from shaperoute_api.live_shares import (
+    LIVE_PAGE,
+    SHARE_COLUMNS,
+    SHARE_ENDED,
+    TOKEN_BYTES,
+    TOKEN_PATTERN,
+    TOO_MANY_VIEWS,
+    UNKNOWN_SHARE,
+    VIEW_HEADERS,
+    LiveShares,
+    LiveShareSendBody,
+    LiveViewBody,
+    _ended,
+    _view,
+    token_hash,
+)
+from shaperoute_api.push import Language, Pusher, PushEvent
+from shaperoute_api.schemas import ErrorBody
+
+log = logging.getLogger(__name__)
+
+# The user's choices of 2026-12-08 (tasks/TASK-597.md, choices 1 and 2).
+STILL_AFTER = timedelta(minutes=20)
+ANSWER_WITHIN = timedelta(minutes=5)
+MAX_CONTACTS = 3
+# Within this of the last point, the phone has not moved: a GPS at rest
+# wanders by some metres.
+STILL_RADIUS_M = 50.0
+# «I'm OK» to a late back-by time gives this much more.
+SNOOZE = timedelta(minutes=30)
+MAX_EXTEND_MIN = 120
+ALERT_LINK_LIFE = timedelta(hours=24)
+MAX_SAVED_CONTACTS = 10
+ROUND_EVERY_S = 60.0
+# The points read to find when the phone last moved: half an hour at one
+# every 5 s, more than STILL_AFTER.
+STILL_POINTS = 400
+# The activities whose live share has no map: nothing to send a contact.
+NO_MAP_ACTIVITIES = frozenset({"gym", "stretching", "yoga"})
+# The contacts' link: the page's address, then this, then the token.
+ALERT_PREFIX = "c."
+
+UNKNOWN_CONTACT = "No safety contact with this id."
+UNKNOWN_PERSON = "Choose someone you follow, who follows you or you write with."
+EMAIL_STOPPED = "This address asked not to receive these emails."
+TOO_MANY_CONTACTS = f"At most {MAX_SAVED_CONTACTS} safety contacts."
+NO_CHECKIN = "This live share has no safety check-in."
+NO_MAP = "A safety check-in needs a live share with a map."
+BAD_BACK_BY = "The back-by time is after now and before the live share ends."
+ALREADY_ALERTED = "Your contacts were already warned: answer «I'm OK» first."
+ONE_OF_THE_TWO = "Give either a person's public_id or an email address."
+
+CheckinState = Literal["armed", "asking", "alerted", "ok", "ended"]
+Reason = Literal["late", "still"]
+
+
+def email_hash(email: str) -> bytes:
+    """As email_stops keeps an address: the SHA-256 of it in lower case."""
+    return hashlib.sha256(email.strip().lower().encode()).digest()
+
+
+# --- The bodies ---
+
+
+class SafetyContactRequestBody(BaseModel):
+    """POST /me/safety-contacts: fixtures/safety-contact-request.json. One
+    of the two."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    public_id: UUID | None = None
+    email: str | None = Field(
+        default=None, max_length=MAX_EMAIL_LENGTH, pattern=EMAIL_PATTERN
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def plain_email(cls, value: Any) -> Any:
+        if isinstance(value, dict) and isinstance(value.get("email"), str):
+            return {**value, "email": value["email"].strip().lower()}
+        return value
+
+    @model_validator(mode="after")
+    def one_of_the_two(self) -> SafetyContactRequestBody:
+        if (self.public_id is None) == (self.email is None):
+            raise ValueError(ONE_OF_THE_TWO)
+        return self
+
+
+class SafetyContactBody(BaseModel):
+    """A contact the account keeps: `person` for someone on MuW, `email`
+    otherwise. Only its owner ever reads it."""
+
+    id: str
+    person: PersonBody | None = None
+    email: str | None = None
+
+
+class SafetyContactsBody(BaseModel):
+    """GET /me/safety-contacts: fixtures/safety-contacts.json."""
+
+    contacts: list[SafetyContactBody]
+
+
+class SafetyCheckinRequestBody(BaseModel):
+    """PUT /me/live-shares/{id}/checkin: fixtures/safety-checkin-request.json."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    back_by: AwareDatetime
+    utc_offset_min: int = Field(ge=-840, le=840)
+    """The phone's, now: the times in the texts are in its hours."""
+    language: Language
+    """The app's, for the letters to the contacts by email."""
+    contacts: list[UUID] = Field(min_length=1, max_length=MAX_CONTACTS)
+    """Ids of the account's safety contacts."""
+
+
+class SafetyOkRequestBody(BaseModel):
+    """POST /me/live-shares/{id}/checkin/ok: «I'm OK», with «+30 min» as
+    `extend_min` while nothing was asked yet."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    extend_min: int = Field(default=0, ge=0, le=MAX_EXTEND_MIN)
+
+
+class SafetyCheckinBody(BaseModel):
+    """A check-in as its owner sees it: fixtures/safety-checkin.json. Its
+    `contacts` are the copies made when it was armed: their `id` is their
+    place, "1" to "3", not a saved contact's."""
+
+    state: CheckinState
+    back_by: datetime
+    reason: Reason | None
+    """Why «Are you OK?» was asked, while asking or alerted."""
+    asked_at: datetime | None
+    alerted_at: datetime | None
+    contacts: list[SafetyContactBody]
+
+
+class SafetyAlertBody(BaseModel):
+    """Why the contacts were warned, as the page tells it."""
+
+    username: str
+    reason: Reason
+    back_by: datetime
+    still_since: datetime | None
+    """For `still`: since when the phone has not moved."""
+    alerted_at: datetime
+    ok_at: datetime | None
+    """When the owner said «I'm OK»: the page says so."""
+
+
+class SafetyLiveViewBody(BaseModel):
+    """GET /live/checkin: fixtures/safety-live-view.json. For a token
+    unknown or expired, `live` has only `status` and `alert` is null."""
+
+    live: LiveViewBody
+    alert: SafetyAlertBody | None
+
+
+# --- What goes to the contacts by email (part A2) ---
+
+
+@dataclass(frozen=True)
+class SafetyLetter:
+    """A letter to the contacts by email: `alert` when they are warned,
+    `ok` when the owner said «I'm OK». Times are already in the owner's
+    hours ("18:30"); `url` is the contacts' link, for `alert`."""
+
+    kind: Literal["alert", "ok"]
+    share_id: UUID
+    owner_id: int
+    username: str
+    activity: str
+    language: str
+    reason: Reason
+    time: str
+    url: str | None
+    emails: tuple[str, ...]
+
+
+class SafetyMailer(Protocol):
+    """What sends the emails (safety_email.py, part A2). Each call returns
+    at once and never raises; the address is never logged."""
+
+    def added(self, owner_id: int, email: str) -> None:
+        """The one email to an address just saved as a contact."""
+
+    def warn(self, letter: SafetyLetter) -> None:
+        """The letter to the contacts by email."""
+
+
+# --- On a plane, in metres ---
+
+
+def distance_m(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Between two (lat, lon), over the sphere."""
+    lat_a, lon_a, lat_b, lon_b = map(math.radians, (*a, *b))
+    h = (
+        math.sin((lat_b - lat_a) / 2) ** 2
+        + math.cos(lat_a) * math.cos(lat_b) * math.sin((lon_b - lon_a) / 2) ** 2
+    )
+    return 2 * 6_371_000.0 * math.asin(min(1.0, math.sqrt(h)))
+
+
+def still_since(points: list[DictRow], start: datetime) -> datetime:
+    """Since when the phone has been within STILL_RADIUS_M of its last
+    point: the time of the first point of that last stretch. `points` are
+    the latest, newest first, with `lat`, `lon`, `at`. No point at all: the
+    start. All of them near: the oldest read, as far back as is known."""
+    if not points:
+        return start
+    last = (points[0]["lat"], points[0]["lon"])
+    since: datetime = points[0]["at"]
+    for point in points:
+        if distance_m(last, (point["lat"], point["lon"])) > STILL_RADIUS_M:
+            return since
+        since = point["at"]
+    return since
+
+
+def clock_text(at: datetime, offset_min: int) -> str:
+    """«18:30»: `at` in the hours of a phone `offset_min` from UTC."""
+    local = at + timedelta(minutes=offset_min)
+    return f"{local.hour:02d}:{local.minute:02d}"
+
+
+# --- In the SQL ---
+
+CHECKIN_FIELDS = (
+    "share_id",
+    "back_by",
+    "utc_offset_min",
+    "language",
+    "state",
+    "reason",
+    "quiet_from",
+    "still_since",
+    "asked_at",
+    "alerted_at",
+    "ok_at",
+)
+CHECKIN_COLUMNS = ", ".join(f"c.{name}" for name in CHECKIN_FIELDS)
+CHECKIN_RETURNING = ", ".join(CHECKIN_FIELDS)
+
+# The other people an account may keep as a contact: not kept apart, and
+# followed by it, following it, or in a conversation with it.
+RELATED_SQL = (
+    "NOT "
+    + apart_sql("%(me)s", "u.id")
+    + " AND ("
+    + follows_sql("%(me)s", "u.id")
+    + " OR "
+    + follows_sql("u.id", "%(me)s")
+    + " OR EXISTS (SELECT 1 FROM conversations conv"
+    " WHERE conv.low_id = least(%(me)s::bigint, u.id)"
+    " AND conv.high_id = greatest(%(me)s::bigint, u.id)))"
+)
+
+CONTACT_SQL = (
+    "SELECT sc.id, sc.email, sc.contact_user_id, sc.created_at,"
+    f" {person_columns(True)}"
+    " FROM safety_contacts sc"
+    " LEFT JOIN users u ON u.id = sc.contact_user_id"
+    " LEFT JOIN profile_photos p ON p.user_id = u.id"
+)
+
+
+def _contact(row: DictRow) -> SafetyContactBody:
+    if row["contact_user_id"] is None:
+        return SafetyContactBody(id=str(row["id"]), email=row["email"])
+    return SafetyContactBody(id=str(row["id"]), person=_person(row))
+
+
+@dataclass
+class SafetyCheckins:
+    """The safety check-ins, in the database of the accounts."""
+
+    database: Database
+    now: Callable[[], datetime]
+    pusher: Callable[[], Pusher | None] = lambda: None
+    mailer: Callable[[], SafetyMailer | None] = lambda: None
+
+    # --- The contacts ---
+
+    def contacts(self, owner_id: int) -> SafetyContactsBody:
+        with self.database.connect() as conn:
+            rows = conn.execute(
+                CONTACT_SQL + " WHERE sc.owner_id = %s ORDER BY sc.created_at, sc.id",
+                (owner_id,),
+            ).fetchall()
+        return SafetyContactsBody(contacts=[_contact(row) for row in rows])
+
+    def add(
+        self, owner_id: int, body: SafetyContactRequestBody
+    ) -> tuple[SafetyContactBody, bool]:
+        """The contact, and whether it is new: saved twice, saved once. 404
+        for a person who is not one of the account's people, 422 for an
+        address that stopped these emails or past MAX_SAVED_CONTACTS."""
+        now = self.now()
+        with self.database.connect() as conn:
+            # One account's contacts change one request at a time.
+            conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (owner_id,))
+            person_id: int | None = None
+            if body.public_id is not None:
+                person = conn.execute(
+                    f"SELECT u.id FROM users u WHERE u.public_id = %(public)s"
+                    f" AND u.id <> %(me)s AND {RELATED_SQL}",
+                    {"public": body.public_id, "me": owner_id},
+                ).fetchone()
+                if person is None:
+                    raise HTTPException(404, UNKNOWN_PERSON)
+                person_id = person["id"]
+                found = conn.execute(
+                    "SELECT id FROM safety_contacts"
+                    " WHERE owner_id = %s AND contact_user_id = %s",
+                    (owner_id, person_id),
+                ).fetchone()
+            else:
+                assert body.email is not None
+                stopped = conn.execute(
+                    "SELECT 1 FROM email_stops WHERE email_hash = %s",
+                    (email_hash(body.email),),
+                ).fetchone()
+                if stopped is not None:
+                    raise AccountError(422, "invalid_request", EMAIL_STOPPED)
+                found = conn.execute(
+                    "SELECT id FROM safety_contacts"
+                    " WHERE owner_id = %s AND lower(email) = %s",
+                    (owner_id, body.email),
+                ).fetchone()
+            if found is None:
+                kept = conn.execute(
+                    "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s",
+                    (owner_id,),
+                ).fetchone()
+                assert kept is not None
+                if kept["n"] >= MAX_SAVED_CONTACTS:
+                    raise AccountError(422, "invalid_request", TOO_MANY_CONTACTS)
+                found = conn.execute(
+                    "INSERT INTO safety_contacts"
+                    " (owner_id, contact_user_id, email, created_at)"
+                    " VALUES (%s, %s, %s, %s) RETURNING id",
+                    (
+                        owner_id,
+                        person_id,
+                        body.email,
+                        now,
+                    ),
+                ).fetchone()
+                new = True
+            else:
+                new = False
+            assert found is not None
+            row = conn.execute(
+                CONTACT_SQL + " WHERE sc.id = %s", (found["id"],)
+            ).fetchone()
+            assert row is not None
+        mailer = self.mailer()
+        if new and body.email is not None and mailer is not None:
+            mailer.added(owner_id, body.email)
+        return _contact(row), new
+
+    def remove(self, owner_id: int, contact_id: str) -> None:
+        """Removed twice, removed once; a check-in under way keeps its copy."""
+        wanted = _uuid(contact_id, UNKNOWN_CONTACT)
+        with self.database.connect() as conn:
+            gone = conn.execute(
+                "DELETE FROM safety_contacts WHERE id = %s AND owner_id = %s",
+                (wanted, owner_id),
+            ).rowcount
+        if gone == 0:
+            raise HTTPException(404, UNKNOWN_CONTACT)
+
+    # --- The check-in, from the app ---
+
+    def arm(
+        self, owner_id: int, share_id: str, body: SafetyCheckinRequestBody
+    ) -> SafetyCheckinBody:
+        """Armed, or armed again with a new time and contacts; 409 once the
+        contacts were warned, 410 for a share that ended, 422 for a share
+        with no map or a time out of the share's life."""
+        now = self.now()
+        with self.database.connect() as conn:
+            share = _owned(conn, owner_id, share_id)
+            if _ended(share, now):
+                raise HTTPException(410, SHARE_ENDED)
+            if (
+                share["pool_length_m"] is not None
+                or share["activity"] in NO_MAP_ACTIVITIES
+            ):
+                raise AccountError(422, "invalid_request", NO_MAP)
+            if not now < body.back_by <= share["expires_at"]:
+                raise AccountError(422, "invalid_request", BAD_BACK_BY)
+            wanted = list(dict.fromkeys(body.contacts))
+            chosen = conn.execute(
+                "SELECT sc.id, sc.contact_user_id, sc.email FROM safety_contacts sc"
+                " LEFT JOIN users u ON u.id = sc.contact_user_id"
+                " WHERE sc.owner_id = %(me)s AND sc.id = ANY(%(ids)s)"
+                " AND (sc.contact_user_id IS NULL OR NOT "
+                + apart_sql("%(me)s", "u.id")
+                + ")",
+                {"me": owner_id, "ids": wanted},
+            ).fetchall()
+            if len(chosen) != len(wanted):
+                raise HTTPException(404, UNKNOWN_CONTACT)
+            before = conn.execute(
+                "SELECT state FROM safety_checkins WHERE share_id = %s FOR UPDATE",
+                (share["id"],),
+            ).fetchone()
+            if before is not None and before["state"] in ("alerted", "ok"):
+                raise HTTPException(409, ALREADY_ALERTED)
+            conn.execute(
+                "INSERT INTO safety_checkins (share_id, back_by, utc_offset_min,"
+                " language, state, reason, quiet_from, still_since, asked_at,"
+                " armed_at, updated_at)"
+                " VALUES (%s, %s, %s, %s, 'armed', NULL, %s, NULL, NULL, %s, %s)"
+                " ON CONFLICT (share_id) DO UPDATE SET back_by = EXCLUDED.back_by,"
+                " utc_offset_min = EXCLUDED.utc_offset_min,"
+                " language = EXCLUDED.language, state = 'armed', reason = NULL,"
+                " quiet_from = EXCLUDED.quiet_from, still_since = NULL,"
+                " asked_at = NULL, updated_at = EXCLUDED.updated_at",
+                (
+                    share["id"],
+                    body.back_by,
+                    body.utc_offset_min,
+                    body.language,
+                    now,
+                    now,
+                    now,
+                ),
+            )
+            conn.execute(
+                "DELETE FROM safety_checkin_contacts WHERE share_id = %s",
+                (share["id"],),
+            )
+            by_id = {row["id"]: row for row in chosen}
+            with conn.cursor() as cur:
+                cur.executemany(
+                    "INSERT INTO safety_checkin_contacts"
+                    " (share_id, n, contact_user_id, email) VALUES (%s, %s, %s, %s)",
+                    [
+                        (
+                            share["id"],
+                            n,
+                            by_id[contact]["contact_user_id"],
+                            by_id[contact]["email"],
+                        )
+                        for n, contact in enumerate(wanted, start=1)
+                    ],
+                )
+            return _checkin(conn, share["id"])
+
+    def checkin(self, owner_id: int, share_id: str) -> SafetyCheckinBody:
+        with self.database.connect() as conn:
+            share = _owned(conn, owner_id, share_id)
+            return _checkin(conn, share["id"])
+
+    def ok(
+        self, owner_id: int, share_id: str, body: SafetyOkRequestBody
+    ) -> SafetyCheckinBody:
+        """«I'm OK». Asked and late: SNOOZE more; asked and still: the
+        stillness counted from now; armed: `extend_min` more; after a
+        warning: the contacts are told."""
+        now = self.now()
+        told: DictRow | None = None
+        with self.database.connect() as conn:
+            share = _owned(conn, owner_id, share_id)
+            row = _checkin_row(conn, share["id"], lock=True)
+            state: CheckinState = row["state"]
+            if state == "asking":
+                back_by = row["back_by"]
+                if row["reason"] == "late":
+                    back_by = min(max(back_by, now) + SNOOZE, share["expires_at"])
+                conn.execute(
+                    "UPDATE safety_checkins SET state = 'armed', reason = NULL,"
+                    " asked_at = NULL, still_since = NULL, quiet_from = %s,"
+                    " back_by = %s, updated_at = %s WHERE share_id = %s",
+                    (now, back_by, now, share["id"]),
+                )
+            elif state == "armed":
+                back_by = min(
+                    row["back_by"] + timedelta(minutes=body.extend_min),
+                    share["expires_at"],
+                )
+                conn.execute(
+                    "UPDATE safety_checkins SET back_by = %s, quiet_from = %s,"
+                    " updated_at = %s WHERE share_id = %s",
+                    (back_by, now, now, share["id"]),
+                )
+            elif state == "alerted":
+                told = conn.execute(
+                    "UPDATE safety_checkins SET state = 'ok', ok_at = %s,"
+                    " updated_at = %s WHERE share_id = %s AND state = 'alerted'"
+                    f" RETURNING {CHECKIN_RETURNING}",
+                    (now, now, share["id"]),
+                ).fetchone()
+            body_now = _checkin(conn, share["id"])
+        if told is not None:
+            self._tell_ok(told, now)
+        return body_now
+
+    def arrived(self, owner_id: int, share_id: str) -> None:
+        """«I've arrived»: the check-in ends. After a warning, the contacts
+        are told first, as with «I'm OK». Arrived twice, arrived once."""
+        now = self.now()
+        told: DictRow | None = None
+        with self.database.connect() as conn:
+            share = _owned(conn, owner_id, share_id)
+            row = _checkin_row(conn, share["id"], lock=True)
+            if row["state"] == "alerted":
+                told = conn.execute(
+                    "UPDATE safety_checkins SET ok_at = %s WHERE share_id = %s"
+                    f" RETURNING {CHECKIN_RETURNING}",
+                    (now, share["id"]),
+                ).fetchone()
+            conn.execute(
+                "UPDATE safety_checkins SET state = 'ended', updated_at = %s"
+                " WHERE share_id = %s AND state <> 'ended'",
+                (now, share["id"]),
+            )
+        if told is not None:
+            self._tell_ok(told, now)
+
+    # --- The contacts' page ---
+
+    def view(self, token: str, after: int) -> SafetyLiveViewBody:
+        """The share as GET /live shows it, and why the contacts were
+        warned; ALERT_LINK_LIFE after the warning, nothing."""
+        now = self.now()
+        nothing = SafetyLiveViewBody(live=LiveViewBody(status="expired"), alert=None)
+        if not TOKEN_PATTERN.match(token):
+            return nothing
+        with self.database.connect() as conn:
+            row = conn.execute(
+                f"SELECT {CHECKIN_COLUMNS}, u.username"
+                " FROM safety_checkins c"
+                " JOIN live_shares s ON s.id = c.share_id"
+                " JOIN users u ON u.id = s.user_id"
+                " WHERE c.alert_token_hash = %s",
+                (token_hash(token),),
+            ).fetchone()
+            if row is None or now >= row["alerted_at"] + ALERT_LINK_LIFE:
+                return nothing
+            share = conn.execute(
+                f"SELECT {SHARE_COLUMNS} FROM live_shares WHERE id = %s",
+                (row["share_id"],),
+            ).fetchone()
+            assert share is not None
+            live = _view(conn, share, now, after, heart=True)
+        return SafetyLiveViewBody(
+            live=live,
+            alert=SafetyAlertBody(
+                username=row["username"],
+                reason=row["reason"],
+                back_by=row["back_by"],
+                still_since=row["still_since"],
+                alerted_at=row["alerted_at"],
+                ok_at=row["ok_at"],
+            ),
+        )
+
+    # --- The round ---
+
+    def round(self) -> int:
+        """Every check-in watched, one step on where its time has come: how
+        many moved. Each step is its own transaction."""
+        now = self.now()
+        with self.database.connect() as conn:
+            rows = conn.execute(
+                f"SELECT {CHECKIN_COLUMNS}, s.user_id, s.activity, s.created_at,"
+                " s.expires_at, s.finished_at, s.stopped_at, s.paused"
+                " FROM safety_checkins c JOIN live_shares s ON s.id = c.share_id"
+                " WHERE c.state IN ('armed', 'asking')"
+                " ORDER BY c.back_by, c.share_id",
+            ).fetchall()
+            conn.execute(
+                "DELETE FROM safety_notices WHERE sent_at <= %s",
+                (now - timedelta(days=1),),
+            )
+        moved = 0
+        for row in rows:
+            try:
+                if self._step(row, now):
+                    moved += 1
+            except Exception:
+                log.exception("safety check-ins: a step failed")
+        return moved
+
+    def _step(self, row: DictRow, now: datetime) -> bool:
+        if _ended(row, now):
+            return self._move(row, "ended", now)
+        if row["state"] == "armed":
+            return self._ask(row, now)
+        if now - row["asked_at"] >= ANSWER_WITHIN:
+            return self._alert(row, now)
+        return False
+
+    def _move(self, row: DictRow, state: CheckinState, now: datetime) -> bool:
+        with self.database.connect() as conn:
+            changed = conn.execute(
+                "UPDATE safety_checkins SET state = %s, updated_at = %s"
+                " WHERE share_id = %s AND state = %s",
+                (state, now, row["share_id"], row["state"]),
+            ).rowcount
+        return changed > 0
+
+    def _ask(self, row: DictRow, now: datetime) -> bool:
+        reason: Reason | None = None
+        since: datetime | None = None
+        if now >= row["back_by"]:
+            reason = "late"
+        else:
+            with self.database.connect() as conn:
+                points = conn.execute(
+                    "SELECT lat, lon, at FROM live_share_points WHERE share_id = %s"
+                    " ORDER BY id DESC LIMIT %s",
+                    (row["share_id"], STILL_POINTS),
+                ).fetchall()
+            since = max(still_since(points, row["created_at"]), row["quiet_from"])
+            if now - since >= STILL_AFTER:
+                reason = "still"
+        if reason is None:
+            return False
+        with self.database.connect() as conn:
+            changed = conn.execute(
+                "UPDATE safety_checkins SET state = 'asking', reason = %s,"
+                " still_since = %s, asked_at = %s, updated_at = %s"
+                " WHERE share_id = %s AND state = 'armed'",
+                (
+                    reason,
+                    since if reason == "still" else None,
+                    now,
+                    now,
+                    row["share_id"],
+                ),
+            ).rowcount
+        if changed == 0:
+            return False
+        self._push(
+            PushEvent(
+                "safety_check",
+                row["user_id"],
+                row["user_id"],
+                live_share_id=row["share_id"],
+                key=f"{row['share_id']}|{now.isoformat()}",
+                reason=reason,
+                time=clock_text(row["back_by"], row["utc_offset_min"]),
+            )
+        )
+        return True
+
+    def _alert(self, row: DictRow, now: datetime) -> bool:
+        token = secrets.token_urlsafe(TOKEN_BYTES)
+        with self.database.connect() as conn:
+            changed = conn.execute(
+                "UPDATE safety_checkins SET state = 'alerted', alerted_at = %s,"
+                " alert_token_hash = %s, updated_at = %s"
+                " WHERE share_id = %s AND state = 'asking'",
+                (now, token_hash(token), now, row["share_id"]),
+            ).rowcount
+            if changed == 0:
+                return False
+            # The link and its points stay while the contacts may need them.
+            conn.execute(
+                "UPDATE live_shares SET expires_at = greatest(expires_at, %s)"
+                " WHERE id = %s AND stopped_at IS NULL",
+                (now + ALERT_LINK_LIFE, row["share_id"]),
+            )
+            people = _people_to_tell(conn, row)
+            for person in people:
+                conn.execute(
+                    "INSERT INTO live_share_recipients (share_id, user_id, sent_at)"
+                    " VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
+                    (row["share_id"], person["id"], now),
+                )
+            emails = _emails_to_tell(conn, row["share_id"])
+            owner = conn.execute(
+                f"SELECT {USER_COLUMNS} FROM users WHERE id = %s", (row["user_id"],)
+            ).fetchone()
+        assert owner is not None
+        user = UserBody.model_validate(owner)
+        time = _reason_time(row)
+        if people:
+            # In the chat too, where the conversation is open: skipped
+            # where not, as «Send in MuW» skips.
+            try:
+                LiveShares(self.database, self.now).send(
+                    user,
+                    str(row["share_id"]),
+                    LiveShareSendBody(to=[p["public_id"] for p in people]),
+                )
+            except Exception:
+                log.exception("safety check-ins: the chat was not written")
+        for person in people:
+            self._push(
+                PushEvent(
+                    "safety_alert",
+                    row["user_id"],
+                    person["id"],
+                    live_share_id=row["share_id"],
+                    key=str(row["share_id"]),
+                    reason=row["reason"],
+                    time=time,
+                )
+            )
+        self._mail(
+            SafetyLetter(
+                kind="alert",
+                share_id=row["share_id"],
+                owner_id=row["user_id"],
+                username=user.username,
+                activity=row["activity"],
+                language=row["language"],
+                reason=row["reason"],
+                time=time,
+                url=f"{LIVE_PAGE}{ALERT_PREFIX}{token}",
+                emails=emails,
+            )
+        )
+        return True
+
+    def _tell_ok(self, row: DictRow, now: datetime) -> None:
+        """The contacts of a check-in that warned them: the owner is OK."""
+        with self.database.connect() as conn:
+            share = conn.execute(
+                "SELECT user_id, activity FROM live_shares WHERE id = %s",
+                (row["share_id"],),
+            ).fetchone()
+            if share is None:
+                return
+            full = {**row, "user_id": share["user_id"]}
+            people = _people_to_tell(conn, full)
+            emails = _emails_to_tell(conn, row["share_id"])
+            owner = conn.execute(
+                "SELECT username FROM users WHERE id = %s", (share["user_id"],)
+            ).fetchone()
+        time = clock_text(now, row["utc_offset_min"])
+        for person in people:
+            self._push(
+                PushEvent(
+                    "safety_ok",
+                    share["user_id"],
+                    person["id"],
+                    live_share_id=row["share_id"],
+                    key=str(row["share_id"]),
+                    time=time,
+                )
+            )
+        if owner is not None:
+            self._mail(
+                SafetyLetter(
+                    kind="ok",
+                    share_id=row["share_id"],
+                    owner_id=share["user_id"],
+                    username=owner["username"],
+                    activity=share["activity"],
+                    language=row["language"],
+                    reason=row["reason"] or "late",
+                    time=time,
+                    url=None,
+                    emails=emails,
+                )
+            )
+
+    def _push(self, event: PushEvent) -> None:
+        pusher = self.pusher()
+        if pusher is not None:
+            pusher.notify(event)
+
+    def _mail(self, letter: SafetyLetter) -> None:
+        mailer = self.mailer()
+        if mailer is None or not letter.emails:
+            return
+        try:
+            mailer.warn(letter)
+        except Exception:
+            log.exception("safety check-ins: the letter was not sent")
+
+
+def _reason_time(row: DictRow) -> str:
+    """The time the warning names: the back-by time, or since when the
+    phone has not moved."""
+    at = row["still_since"] if row["reason"] == "still" else row["back_by"]
+    return clock_text(at or row["back_by"], row["utc_offset_min"])
+
+
+def _people_to_tell(conn: Any, row: Any) -> list[DictRow]:
+    """The check-in's contacts on MuW, not kept apart from its owner now."""
+    people: list[DictRow] = conn.execute(
+        "SELECT u.id, u.public_id FROM safety_checkin_contacts cc"
+        " JOIN users u ON u.id = cc.contact_user_id"
+        " WHERE cc.share_id = %(share)s"
+        f" AND NOT {apart_sql('%(owner)s', 'u.id')}"
+        " ORDER BY cc.n",
+        {"share": row["share_id"], "owner": row["user_id"]},
+    ).fetchall()
+    return people
+
+
+def _emails_to_tell(conn: Any, share_id: UUID) -> tuple[str, ...]:
+    """The check-in's contacts by email, but those that stopped them."""
+    rows = conn.execute(
+        "SELECT cc.email FROM safety_checkin_contacts cc"
+        " WHERE cc.share_id = %s AND cc.email IS NOT NULL"
+        " AND NOT EXISTS (SELECT 1 FROM email_stops e"
+        " WHERE e.email_hash = sha256(convert_to(lower(cc.email), 'UTF8')))"
+        " ORDER BY cc.n",
+        (share_id,),
+    ).fetchall()
+    return tuple(r["email"] for r in rows)
+
+
+def _uuid(value: str, missing: str) -> UUID:
+    try:
+        return UUID(value)
+    except ValueError:
+        raise HTTPException(404, missing) from None
+
+
+def _owned(conn: Any, owner_id: int, share_id: str) -> DictRow:
+    wanted = _uuid(share_id, UNKNOWN_SHARE)
+    row: DictRow | None = conn.execute(
+        f"SELECT {SHARE_COLUMNS} FROM live_shares"
+        " WHERE id = %s AND user_id = %s FOR UPDATE",
+        (wanted, owner_id),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, UNKNOWN_SHARE)
+    return row
+
+
+def _checkin_row(conn: Any, share_id: UUID, lock: bool = False) -> DictRow:
+    row: DictRow | None = conn.execute(
+        f"SELECT {CHECKIN_COLUMNS} FROM safety_checkins c WHERE c.share_id = %s"
+        + (" FOR UPDATE" if lock else ""),
+        (share_id,),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, NO_CHECKIN)
+    return row
+
+
+def _checkin(conn: Any, share_id: UUID) -> SafetyCheckinBody:
+    row = _checkin_row(conn, share_id)
+    contacts = conn.execute(
+        "SELECT cc.n AS id, cc.email, cc.contact_user_id, NULL AS created_at,"
+        f" {person_columns(True)}"
+        " FROM safety_checkin_contacts cc"
+        " LEFT JOIN users u ON u.id = cc.contact_user_id"
+        " LEFT JOIN profile_photos p ON p.user_id = u.id"
+        " WHERE cc.share_id = %s ORDER BY cc.n",
+        (share_id,),
+    ).fetchall()
+    return SafetyCheckinBody(
+        state=row["state"],
+        back_by=row["back_by"],
+        reason=row["reason"],
+        asked_at=row["asked_at"],
+        alerted_at=row["alerted_at"],
+        contacts=[_contact(c) for c in contacts],
+    )
+
+
+class SafetyRound:
+    """`round` every ROUND_EVERY_S, in a thread of its own, while the app
+    serves: started and stopped around its lifespan, so it never runs on a
+    database already closed."""
+
+    def __init__(
+        self, checkins: SafetyCheckins, every_s: float = ROUND_EVERY_S
+    ) -> None:
+        self.checkins = checkins
+        self.every_s = every_s
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        if self._thread is not None:
+            return
+        self._stop.clear()
+        self._thread = threading.Thread(
+            target=self._run, name="safety-checkins", daemon=True
+        )
+        self._thread.start()
+
+    def stop(self) -> None:
+        """No more rounds; one under way ends before this returns."""
+        self._stop.set()
+        thread, self._thread = self._thread, None
+        if thread is not None:
+            thread.join()
+
+    def _run(self) -> None:
+        while not self._stop.wait(self.every_s):
+            try:
+                moved = self.checkins.round()
+                if moved:
+                    log.info("safety check-ins: %d moved on", moved)
+            except Exception:
+                log.exception("safety check-ins: the round failed")
+
+
+# --- The endpoints ---
+
+
+def _checkins_for(app: Any, accounts: Accounts) -> SafetyCheckins:
+    """On the accounts' database and clock; the pusher and the mailer read
+    from the app when needed, as install_push and part A2 set them."""
+    return SafetyCheckins(
+        accounts.database,
+        accounts.now,
+        pusher=lambda: getattr(app.state, "pusher", None),
+        mailer=lambda: getattr(app.state, "safety_mailer", None),
+    )
+
+
+def safety_checkins_of(
+    request: Request, accounts: Annotated[Accounts, Depends(accounts_of)]
+) -> SafetyCheckins:
+    return _checkins_for(request.app, accounts)
+
+
+Checkins = Annotated[SafetyCheckins, Depends(safety_checkins_of)]
+Me = Annotated[UserBody, Depends(current_user)]
+NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ErrorBody}}
+SHARE_ERRORS: dict[int | str, dict[str, Any]] = {
+    404: {"model": ErrorBody},
+    409: {"model": ErrorBody},
+    410: {"model": ErrorBody},
+}
+
+
+def safety_checkin_routes() -> APIRouter:
+    router = APIRouter(tags=["live"], responses=ACCOUNT_ERRORS)
+
+    @router.get("/me/safety-contacts")
+    def safety_contacts(checkins: Checkins, user: Me) -> SafetyContactsBody:
+        return checkins.contacts(user.id)
+
+    @router.post(
+        "/me/safety-contacts",
+        status_code=201,
+        response_model=SafetyContactBody,
+        responses=NOT_FOUND,
+    )
+    def add_safety_contact(
+        body: SafetyContactRequestBody, checkins: Checkins, user: Me, response: Response
+    ) -> Any:
+        contact, new = checkins.add(user.id, body)
+        if not new:
+            response.status_code = 200
+        return contact
+
+    @router.delete(
+        "/me/safety-contacts/{contact_id}", status_code=204, responses=NOT_FOUND
+    )
+    def remove_safety_contact(
+        contact_id: str, checkins: Checkins, user: Me
+    ) -> Response:
+        checkins.remove(user.id, contact_id)
+        return Response(status_code=204)
+
+    @router.put("/me/live-shares/{share_id}/checkin", responses=SHARE_ERRORS)
+    def arm_checkin(
+        share_id: str, body: SafetyCheckinRequestBody, checkins: Checkins, user: Me
+    ) -> SafetyCheckinBody:
+        return checkins.arm(user.id, share_id, body)
+
+    @router.get("/me/live-shares/{share_id}/checkin", responses=NOT_FOUND)
+    def get_checkin(share_id: str, checkins: Checkins, user: Me) -> SafetyCheckinBody:
+        return checkins.checkin(user.id, share_id)
+
+    @router.post("/me/live-shares/{share_id}/checkin/ok", responses=NOT_FOUND)
+    def checkin_ok(
+        share_id: str, body: SafetyOkRequestBody, checkins: Checkins, user: Me
+    ) -> SafetyCheckinBody:
+        return checkins.ok(user.id, share_id, body)
+
+    @router.delete(
+        "/me/live-shares/{share_id}/checkin", status_code=204, responses=NOT_FOUND
+    )
+    def checkin_arrived(share_id: str, checkins: Checkins, user: Me) -> Response:
+        checkins.arrived(user.id, share_id)
+        return Response(status_code=204)
+
+    @router.get(
+        "/live/checkin",
+        response_model=SafetyLiveViewBody,
+        responses={429: {"model": ErrorBody}},
+    )
+    def view_checkin(
+        request: Request,
+        response: Response,
+        checkins: Checkins,
+        t: Annotated[str, Query(max_length=64)],
+        after: Annotated[int, Query(ge=0)] = 0,
+    ) -> Any:
+        # The same limiter as GET /live, one count per token.
+        limiter: RateLimiter = request.app.state.live_view_limiter
+        wait = limiter.wait_s("checkin:" + token_hash(t).hex())
+        if wait > 0:
+            return refuse(
+                429,
+                "too_many_requests",
+                TOO_MANY_VIEWS,
+                **VIEW_HEADERS,
+                **{"Retry-After": str(math.ceil(wait))},
+            )
+        response.headers.update(VIEW_HEADERS)
+        return checkins.view(t, after)
+
+    return router
+
+
+def install_safety_checkins(app: FastAPI) -> None:
+    """After install_live_shares (its limiter) and install_push. Without a
+    database the endpoints answer 503, as the others of the accounts, and
+    there is no round. With one, the round runs only while the app serves.
+    No mailer until part A2 sets app.state.safety_mailer."""
+    if not hasattr(app.state, "safety_mailer"):
+        app.state.safety_mailer = None
+    accounts: Accounts | None = app.state.accounts
+    if accounts is not None:
+        safety_round = SafetyRound(_checkins_for(app, accounts))
+        app.state.safety_round = safety_round
+        _around_lifespan(app, safety_round)
+    app.include_router(safety_checkin_routes())
+
+
+def _around_lifespan(app: FastAPI, safety_round: SafetyRound) -> None:
+    inner = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def lifespan(app_: FastAPI) -> AsyncIterator[Any]:
+        async with inner(app_) as state:
+            safety_round.start()
+            try:
+                yield state
+            finally:
+                safety_round.stop()
+
+    app.router.lifespan_context = lifespan

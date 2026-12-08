@@ -132,6 +132,9 @@ Kind = Literal[
     "food_list_ready",
     "data_copy_ready",
     "yoga_class_cancelled",
+    "safety_check",
+    "safety_alert",
+    "safety_ok",
 ]
 # The events of what one did oneself, or of nobody's doing: told to
 # oneself too (the shape game, TASK-296; the contest won, TASK-299; the
@@ -153,6 +156,9 @@ OWN_KINDS: frozenset[str] = frozenset(
         "gear_limit",
         "food_list_ready",
         "data_copy_ready",
+        # «Are you OK?» of the safety check-in (TASK-597): the server asks
+        # the one who is out.
+        "safety_check",
     }
 )
 
@@ -289,6 +295,11 @@ class PushEvent:
     # A yoga class its teacher cancelled (TASK-574 part B): the app opens
     # it; its title is `text`, `key` its id.
     yoga_class_id: UUID | None = None
+    # The safety check-in (TASK-597, ADR-0463): the app opens the share
+    # (`live_share_id`); `reason` is "late" or "still", `time` the time the
+    # text names, already in the hours of the one who is out ("18:30").
+    reason: str | None = None
+    time: str | None = None
 
     def same(self) -> tuple[str, int, int, str, str]:
         return (
@@ -711,6 +722,109 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "La copia de tus datos está lista. Descárgala en un plazo de 7 días.",
         "fr": "La copie de tes données est prête. Télécharge-la sous 7 jours.",
     },
+    # The safety check-in (TASK-597, ADR-0463): en and it approved by the
+    # user 2026-12-08 («Sì, approvo»), the others their translation. The
+    # sport stays in the email; {time} is in the hours of who is out.
+    "safety_check": {
+        "en": (
+            "Are you OK? It's past {time}, your back-by time. If you don't"
+            " answer within 5 minutes, we'll warn your contacts."
+        ),
+        "de": (
+            "Alles okay? Es ist nach {time}, deiner Rückkehrzeit. Wenn du nicht"
+            " innerhalb von 5 Minuten antwortest, warnen wir deine Kontakte."
+        ),
+        "it": (
+            "Tutto ok? Sono passate le {time}, l'ora di rientro. Se non"
+            " rispondi entro 5 minuti avvisiamo i tuoi contatti."
+        ),
+        "es": (
+            "¿Todo bien? Son más de las {time}, tu hora de vuelta. Si no"
+            " respondes en 5 minutos, avisaremos a tus contactos."
+        ),
+        "fr": (
+            "Tout va bien ? Il est plus de {time}, ton heure de retour. Si tu"
+            " ne réponds pas dans les 5 minutes, nous prévenons tes contacts."
+        ),
+    },
+    "safety_check_still": {
+        "en": (
+            "Are you OK? You haven't moved for 20 minutes. If you don't answer"
+            " within 5 minutes, we'll warn your contacts."
+        ),
+        "de": (
+            "Alles okay? Du hast dich seit 20 Minuten nicht bewegt. Wenn du"
+            " nicht innerhalb von 5 Minuten antwortest, warnen wir deine"
+            " Kontakte."
+        ),
+        "it": (
+            "Tutto ok? Non ti muovi da 20 minuti. Se non rispondi entro 5"
+            " minuti avvisiamo i tuoi contatti."
+        ),
+        "es": (
+            "¿Todo bien? No te mueves desde hace 20 minutos. Si no respondes"
+            " en 5 minutos, avisaremos a tus contactos."
+        ),
+        "fr": (
+            "Tout va bien ? Tu ne bouges plus depuis 20 minutes. Si tu ne"
+            " réponds pas dans les 5 minutes, nous prévenons tes contacts."
+        ),
+    },
+    "safety_alert": {
+        "en": (
+            "Check on {name}: {name} planned to be back by {time} and hasn't"
+            " ended their activity yet."
+        ),
+        "de": (
+            "Schau nach {name}: {name} wollte bis {time} zurück sein und hat"
+            " die Aktivität noch nicht beendet."
+        ),
+        "it": (
+            "Controlla come sta {name}: {name} doveva rientrare entro le"
+            " {time} e non ha ancora chiuso l'attività."
+        ),
+        "es": (
+            "Comprueba cómo está {name}: {name} tenía que volver antes de las"
+            " {time} y aún no ha terminado la actividad."
+        ),
+        "fr": (
+            "Prends des nouvelles de {name} : {name} devait être de retour à"
+            " {time} et n'a pas encore terminé son activité."
+        ),
+    },
+    "safety_alert_still": {
+        "en": (
+            "Check on {name}: {name}'s phone hasn't moved, or sent a signal,"
+            " since {time}, and {name} didn't answer «Are you OK?»."
+        ),
+        "de": (
+            "Schau nach {name}: Das Handy von {name} bewegt sich seit {time}"
+            " nicht oder sendet kein Signal, und {name} hat auf «Alles okay?»"
+            " nicht geantwortet."
+        ),
+        "it": (
+            "Controlla come sta {name}: il telefono di {name} è fermo, o non"
+            " manda segnale, dalle {time}, e {name} non ha risposto a «Tutto"
+            " ok?»."
+        ),
+        "es": (
+            "Comprueba cómo está {name}: el teléfono de {name} no se mueve, o"
+            " no envía señal, desde las {time}, y {name} no ha respondido a"
+            " «¿Todo bien?»."
+        ),
+        "fr": (
+            "Prends des nouvelles de {name} : le téléphone de {name} ne bouge"
+            " plus, ou n'envoie plus de signal, depuis {time}, et {name} n'a"
+            " pas répondu à « Tout va bien ? »."
+        ),
+    },
+    "safety_ok": {
+        "en": "{name} is OK: they answered «I'm OK» at {time}.",
+        "de": "{name} geht es gut: Antwort «Mir geht's gut» um {time}.",
+        "it": "{name} sta bene: ha risposto «Sto bene» alle {time}.",
+        "es": "{name} está bien: respondió «Estoy bien» a las {time}.",
+        "fr": "{name} va bien : réponse « Je vais bien » à {time}.",
+    },
 }
 
 
@@ -729,6 +843,8 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = "edition_up_gold"
     if event.kind in ("message", "group_message") and event.attachment is not None:
         which = f"{event.kind}_{event.attachment}" + ("_text" if event.text else "")
+    if event.kind in ("safety_check", "safety_alert") and event.reason == "still":
+        which = f"{event.kind}_still"
     texts = TEXTS[which]
     template = texts.get(language or "en", texts["en"])
     names = event.names or {}
@@ -742,6 +858,7 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         theme=named,
         group=named,
         n="" if event.number is None else event.number,
+        time=event.time or "",
     )
 
 
@@ -765,6 +882,9 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
     if event.kind == "data_copy_ready":
         # Settings opens it; the copy's id says nothing to the phone.
         return {"kind": event.kind}
+    if event.kind in ("safety_check", "safety_alert", "safety_ok"):
+        # The share: its owner's recording, or a contact's live view.
+        return {"kind": event.kind, "share_id": str(event.live_share_id or "")}
     if event.kind == "food_list_ready":
         # The list waits in the diary of the app: no person, and no id of
         # a reading the server forgets in half an hour.

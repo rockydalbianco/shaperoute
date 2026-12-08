@@ -142,6 +142,7 @@ from shaperoute_api.route_store import RouteStore
 from shaperoute_api.routine_posts import install_routine_posts
 from shaperoute_api.run_gpx import with_type
 from shaperoute_api.run_stats import install_run_stats
+from shaperoute_api.safety_checkins import install_safety_checkins
 from shaperoute_api.schemas import (
     ErrorBody,
     ErrorCode,
@@ -455,6 +456,9 @@ def create_app(
     install_live_shares(app)
     # The Live map (TASK-592): who is active now, for who turned it on.
     install_live_map(app)
+    # The safety check-in on a live share (TASK-597): its round warns the
+    # contacts; their page needs only the token of the warning.
+    install_safety_checkins(app)
     # Up to three photos of a drawing, besides its map (TASK-208); they need
     # a token.
     install_drawing_photos(app)

@@ -4337,6 +4337,56 @@ vogliono l'account.
   centro della sua cella, non la posizione vera.
 - Il log non scrive posizioni. Test in `test_live_map.py`.
 
+#### Il controllo di sicurezza (TASK-597 parte A1, ADR-0463)
+
+Chi esce da solo con una live sceglie un'ora di rientro e fino a 3
+contatti; se l'attività non è chiusa in tempo, o il telefono non si muove
+per 20 minuti, il server chiede «Tutto ok?» e, senza risposta in 5
+minuti, avvisa i contatti. Il server c'è; l'app lo usa dietro
+l'interruttore `SAFETY_CHECKIN_ON`, spento finché l'utente non dice di
+accenderlo. Le email ai contatti senza l'app arrivano con la parte A2,
+anch'esse spente finché il server non le accende. Modulo
+`safety_checkins.py`, tipi in `safetyCheckin.ts`, esempi in
+`fixtures/safety-*.json`. Tutti gli endpoint vogliono l'account, tranne
+la pagina dei contatti.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/safety-contacts` | i contatti salvati | `200` `SafetyContacts` |
+| `POST /me/safety-contacts` | `public_id` di una persona **o** `email` | `201` `SafetyContact` nuovo, `200` se c'era già; `404` per chi non si segue, non ci segue e con cui non si scrive, o con un blocco di mezzo; `422` oltre 10, o per un indirizzo che ha chiesto di non ricevere queste email |
+| `DELETE /me/safety-contacts/{id}` | toglie un contatto; un controllo in corso tiene la sua copia | `204`; `404` |
+| `PUT /me/live-shares/{id}/checkin` | `back_by`, `utc_offset_min`, `language`, `contacts` (1–3 id) | `200` `SafetyCheckin` armato (o riarmato); `404` live non sua o contatto ignoto; `409` dopo un avviso; `410` live finita; `422` per una live senza mappa (piscina, palestra, stretching, yoga) o un'ora non dopo adesso e non entro la fine della live |
+| `GET /me/live-shares/{id}/checkin` | il controllo | `200` `SafetyCheckin`; `404` |
+| `POST /me/live-shares/{id}/checkin/ok` | «Sto bene»; `extend_min` è «+30 min» | `200` `SafetyCheckin` |
+| `DELETE /me/live-shares/{id}/checkin` | «Sono arrivato» | `204` |
+| `GET /live/checkin?t=&after=` | la pagina dei contatti, **senza chiave** (`access.OPEN_PATHS`) | `200` `SafetyLiveView` (`live` come `GET /live`, `alert`); token ignoto o scaduto: `live.status: expired`, `alert: null`; `429` oltre 120 richieste al minuto per token |
+
+- **Il giro**, ogni 60 s in un thread suo, un passo alla volta con
+  `UPDATE … WHERE state = …` (mai due domande né due avvisi):
+  `armed` → `asking` quando passa `back_by` (`late`) o quando nessun punto
+  è oltre 50 m dall'ultimo da 20 minuti, contati dall'inizio o dall'ultimo
+  «Sto bene» (`still`; un telefono che tace è fermo anche lui); push
+  `safety_check` al proprietario. `asking` → `alerted` 5 minuti dopo: un
+  token nuovo di 128 bit, tenuto solo come SHA-256, per il link dei
+  contatti `https://getmuw.app/live/#c.<token>`; la live resta aperta 24
+  ore dopo l'avviso; i contatti di MuW la possono aprire nell'app
+  (`live_share_recipients`), la ricevono in chat dove la conversazione è
+  aperta e hanno la push `safety_alert`; agli indirizzi email scrive la
+  parte A2. Una live finita, fermata o scaduta chiude il controllo.
+- **«Sto bene»**: dopo la domanda, `late` dà 30 minuti da adesso e `still`
+  riparte a contare da adesso; prima, `extend_min` sposta l'ora; dopo
+  l'avviso, `ok` e ai contatti la push `safety_ok`. «Sono arrivato» dopo
+  un avviso dice prima ai contatti che va tutto bene.
+- **Le push** (`safety_check`, `safety_alert`, `safety_ok`) aprono la live
+  (`data.share_id`); non stanno nel campanello. Le ore dei testi sono
+  quelle del telefono di chi è uscito (`utc_offset_min`).
+- **La pagina dei contatti** mostra quello che mostra `GET /live` e il
+  perché (`username` di chi è uscito, `reason`, `back_by`, `still_since`,
+  `alerted_at`, `ok_at`): mai un contatto, un indirizzo o una posizione
+  in più. Stesse intestazioni di `GET /live` (solo `getmuw.app` la legge).
+- Il log non scrive posizioni né indirizzi. Test in
+  `test_safety_checkins.py`.
+
 #### Le live programmate e la fila «Live» del Feed (TASK-468 parte A2a, ADR-0381)
 
 Una live fatta in anticipo, una gara per esempio: sport, titolo, giorno e

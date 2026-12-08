@@ -120,6 +120,26 @@ def test_the_page_of_a_live_share_needs_no_key_and_its_links_do() -> None:
     assert client.get("/live/other").status_code == 401
 
 
+def test_the_page_of_a_safety_warning_needs_no_key_and_the_check_in_does() -> None:
+    # The contacts of a safety check-in have no key: the token of their
+    # warning is its key (safety_checkins.py, TASK-597). Arming still needs it.
+    app = FastAPI()
+
+    @app.get("/live/checkin")
+    def warning() -> dict[str, None]:
+        return {"alert": None}
+
+    @app.put("/me/live-shares/{share_id}/checkin")
+    def arm(share_id: str) -> dict[str, str]:
+        return {"state": share_id}
+
+    protect(app, Access(key=KEY), clock=Clock())
+    client = TestClient(app)
+    assert client.get("/live/checkin", params={"t": "x"}).json() == {"alert": None}
+    assert client.put("/me/live-shares/x/checkin").status_code == 401
+    assert client.get("/live/checkin/other").status_code == 401
+
+
 def test_posts_over_the_limit_wait_and_gets_do_not_count() -> None:
     clock = Clock()
     client = guarded(Access(posts_per_minute=2), clock)

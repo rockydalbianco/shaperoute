@@ -5117,6 +5117,22 @@ export const IT: Table = {
   Tied: "Pareggio",
   "Where you played": "Dove hai giocato",
   // end of TASK-552 part B3
+  // TASK-552 part G3: the badges of a match and how each is earned (names approved by the user on 2026-12-08)
+  "First match": "Prima partita",
+  "10 matches": "10 partite",
+  "50 matches": "50 partite",
+  "First goal": "Primo gol",
+  "Hat-trick": "Tripletta",
+  "{distance} in a match": "{distance} in una partita",
+  "Record a match with MuW and publish it.":
+    "Registra una partita con MuW e pubblicala.",
+  "Publish 10 matches recorded with MuW.": "Pubblica 10 partite registrate con MuW.",
+  "Publish 50 matches recorded with MuW.": "Pubblica 50 partite registrate con MuW.",
+  "Publish a match with a goal of yours.": "Pubblica una partita con un tuo gol.",
+  "Publish a match with 3 goals of yours.": "Pubblica una partita con 3 tuoi gol.",
+  "Publish a match of {distance} or more, recorded outdoors.":
+    "Pubblica una partita di {distance} o più, registrata all'aperto.",
+  // end of TASK-552 part G3
 
   // TASK-347 part E1: the magnet of «Draw on the map»
   Magnet: "Magnete",

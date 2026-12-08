@@ -58,6 +58,7 @@ from shaperoute_api.access import (
     from_web,
     refuse,
 )
+from shaperoute_api.web_limits import WebLimits
 
 WEB_KEY_VARIABLE = "SHAPEROUTE_WEB_API_KEY"
 # The one origin of the web app (ADR-0460): a constant, so that no setting
@@ -198,22 +199,35 @@ def no_cookies(_: int) -> list[str]:
     return []
 
 
-def install_web_session(app: FastAPI, rules: WebAccess | None = None) -> None:
+def client_of(scope: Scope) -> str:
+    """Who a limit counts: the address uvicorn gives (web_limits.py says
+    why it is the person's own behind Caddy)."""
+    client = scope.get("client")
+    return str(client[0]) if client else "unknown"
+
+
+def install_web_session(
+    app: FastAPI, rules: WebAccess | None = None, limits: WebLimits | None = None
+) -> None:
     """The web app's way in, around everything added before it (so call it
     after `protect`); `rules` defaults to the environment's. Without the
-    web key nothing is added."""
+    web key nothing is added. `limits`: those of web_limits.py, new ones
+    without."""
     web = rules if rules is not None else WebAccess.from_env()
     if web.on:
-        app.add_middleware(WebSession, rules=web)
+        app.add_middleware(WebSession, rules=web, limits=limits)
 
 
 class WebSession:
     """A plain ASGI middleware, as `CheckAccess` (TASK-555 part D2). It
     touches only the requests whose Origin is the web app's."""
 
-    def __init__(self, app: ASGIApp, rules: WebAccess) -> None:
+    def __init__(
+        self, app: ASGIApp, rules: WebAccess, limits: WebLimits | None = None
+    ) -> None:
         self.app = app
         self.rules = rules
+        self.limits = limits if limits is not None else WebLimits()
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -226,15 +240,13 @@ class WebSession:
             await self.app(scope, receive, send)
             return
         if scope["method"] == "OPTIONS" and "access-control-request-method" in headers:
-            await self.preflight()(scope, receive, send)
+            # Not counted with the requests: it has a wide limit of its own.
+            asked_too_often = self.limits.preflight_refused(client_of(scope))
+            await (asked_too_often or self.preflight())(scope, receive, send)
             return
         if not self.rules.allows(headers.get(KEY_HEADER)):
             # From the web app's origin, the web key and no other.
             refused = refuse(401, "unauthorized", WRONG_KEY)
-            await refused(scope, receive, self.answering(send, no_cookies))
-            return
-        if scope["method"] == "POST" and PROVIDER_SIGN_IN.fullmatch(scope["path"]):
-            refused = refuse(503, "provider_unavailable", NO_PROVIDERS)
             await refused(scope, receive, self.answering(send, no_cookies))
             return
         token = cookie_token(headers.getlist("cookie"))
@@ -259,6 +271,17 @@ class WebSession:
             if method == "GET" and path == "/me" and status == 200 and token:
                 return [session_cookie(token)]
             return []
+
+        # What the public key may reach, and how often (web_limits.py). A
+        # «Sign out» stopped here forgets the cookie all the same.
+        limited = self.limits.refused(scope["method"], scope["path"], client_of(scope))
+        if limited is not None:
+            await limited(scope, receive, self.answering(send, cookies))
+            return
+        if scope["method"] == "POST" and PROVIDER_SIGN_IN.fullmatch(scope["path"]):
+            refused = refuse(503, "provider_unavailable", NO_PROVIDERS)
+            await refused(scope, receive, self.answering(send, no_cookies))
+            return
 
         answering = self.answering(send, cookies)
         if not (scope["method"] == "DELETE" and scope["path"] == "/session"):

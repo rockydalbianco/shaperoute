@@ -59,6 +59,7 @@ from shaperoute_api.comments import install_comments
 from shaperoute_api.contact import install_contact
 from shaperoute_api.contact_people import install_contact_people
 from shaperoute_api.contests import install_contests
+from shaperoute_api.course_file import install_course_file
 from shaperoute_api.drawing_photos import install_drawing_photos
 from shaperoute_api.drawing_search import install_drawing_search
 from shaperoute_api.drawings import install_drawings
@@ -948,5 +949,8 @@ def create_app(
     install_winds(app)
     # The spots of the four sports on the water (TASK-533 part E, ADR-0428).
     install_water_sport_spots(app)
+    # A route as the file a sports watch follows: a FIT course or a GPX
+    # (TASK-599 part A2, ADR-0465); it keeps nothing.
+    install_course_file(app, now)
 
     return app

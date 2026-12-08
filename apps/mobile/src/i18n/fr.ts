@@ -5228,6 +5228,17 @@ export const FR: Table = {
   "This week's shape, ready near you.": "La forme de cette semaine, prête près de toi.",
   "until {date}": "jusqu'au {date}",
   // end of TASK-595 part A1
+  // src/imports/AddPastActivity.tsx, HealthWorkoutList.tsx and
+  // feed/addToFeedEntries.ts (TASK-598 part A: «From Apple Health»)
+  "From Apple Health": "Depuis Apple Santé",
+  "Workouts with a route from your watch and other apps":
+    "Entraînements avec un parcours, de ta montre et d'autres apps",
+  "No route in Apple Health": "Pas de parcours dans Apple Santé",
+  "No workouts from other apps in Apple Health.":
+    "Aucun entraînement d'autres apps dans Apple Santé.",
+  "Missing a workout? In the Health app, allow MuW to read workouts and workout routes.":
+    "Il manque un entraînement ? Dans l'app Santé, autorise MuW à lire les entraînements et leurs parcours.",
+  // end of TASK-598 part A
   // TASK-600 part B: plans with shapes (texts approved by the user 2026-12-08)
   "A shape every run": "Une forme à chaque course",
   "Circles and hearts first, then animals and words. The distances stay the plan's.":
@@ -5235,4 +5246,13 @@ export const FR: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "La forme change le parcours, pas le plan : chaque course fait la distance du plan, à 10 % près. Si quelque chose te fait mal, arrête-toi et repose-toi. Ce plan ne remplace ni un médecin ni un coach.",
   // end of TASK-600 part B
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Autre montre (GPX)",
+  "Wear OS watch": "Montre Wear OS",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Ouvre le fichier dans l'app de ta montre : l'itinéraire arrive sur ta montre à la prochaine synchronisation.",
+  "Preparing the file…": "Préparation du fichier…",
+  "The file didn't come. Try again.": "Le fichier n'est pas arrivé. Réessaie.",
+  // end of TASK-599 part A3
 };

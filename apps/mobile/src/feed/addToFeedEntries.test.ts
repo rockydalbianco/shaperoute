@@ -83,10 +83,11 @@ test("«Sleep» comes after «From a file» when it is ready", () => {
 
 // TASK-509: no row of words alone. Every entry the sheet can list has its
 // own sign: a new entry without one fails here (and does not compile).
-test("every entry has its own icon, «Sleep» and «Recipe» too", () => {
+test("every entry has its own icon, «From Apple Health», «Sleep» and «Recipe» too", () => {
   const entries = addToFeedEntries({
     record: true,
     filePicker: true,
+    health: true,
     sleep: true,
     recipe: true,
   });
@@ -95,6 +96,7 @@ test("every entry has its own icon, «Sleep» and «Recipe» too", () => {
     "done",
     "photos",
     "file",
+    "health",
     "sleep",
     "gym",
     "plan",
@@ -109,4 +111,23 @@ test("every entry has its own icon, «Sleep» and «Recipe» too", () => {
   expect(Object.keys(ADD_TO_FEED_ICONS).sort()).toEqual(
     entries.map((entry) => entry.id).sort(),
   );
+});
+
+test("with a reader of Apple Health «From Apple Health» comes after «From a file» (TASK-598 A)", () => {
+  const entries = addToFeedEntries({ record: true, filePicker: true, health: true });
+  expect(entries.map((entry) => entry.id)).toEqual([
+    "record",
+    "done",
+    "photos",
+    "file",
+    "health",
+    "gym",
+    "plan",
+    "routine",
+  ]);
+  expect(entries[4].title).toBe("From Apple Health");
+  expect(entries[4].detail).toBe(
+    "Workouts with a route from your watch and other apps",
+  );
+  expect(ADD_TO_FEED_ICONS.health).toBeTruthy();
 });

@@ -5247,6 +5247,17 @@ export const DE: Table = {
   "This week's shape, ready near you.": "Die Form dieser Woche, fertig in deiner Nähe.",
   "until {date}": "bis {date}",
   // end of TASK-595 part A1
+  // src/imports/AddPastActivity.tsx, HealthWorkoutList.tsx and
+  // feed/addToFeedEntries.ts (TASK-598 part A: «From Apple Health»)
+  "From Apple Health": "Aus Apple Health",
+  "Workouts with a route from your watch and other apps":
+    "Trainings mit Route von deiner Uhr und anderen Apps",
+  "No route in Apple Health": "Keine Route in Apple Health",
+  "No workouts from other apps in Apple Health.":
+    "Keine Trainings anderer Apps in Apple Health.",
+  "Missing a workout? In the Health app, allow MuW to read workouts and workout routes.":
+    "Fehlt ein Training? Erlaube MuW in der Health-App, Trainings und ihre Routen zu lesen.",
+  // end of TASK-598 part A
   // TASK-600 part B: plans with shapes (texts approved by the user 2026-12-08)
   "A shape every run": "Eine Form für jeden Lauf",
   "Circles and hearts first, then animals and words. The distances stay the plan's.":
@@ -5254,4 +5265,14 @@ export const DE: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "Die Form ändert die Strecke, nicht den Plan: Jeder Lauf hat die Distanz des Plans, auf 10 % genau. Wenn etwas wehtut, hör auf und ruh dich aus. Dieser Plan ersetzt keinen Arzt und keinen Trainer.",
   // end of TASK-600 part B
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Andere Uhr (GPX)",
+  "Wear OS watch": "Wear-OS-Uhr",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Öffne die Datei in der App deiner Uhr: Die Route kommt bei der nächsten Synchronisierung auf die Uhr.",
+  "Preparing the file…": "Datei wird vorbereitet …",
+  "The file didn't come. Try again.":
+    "Die Datei ist nicht angekommen. Versuch es noch mal.",
+  // end of TASK-599 part A3
 };

@@ -5216,6 +5216,17 @@ export const ES: Table = {
   "This week's shape, ready near you.": "La forma de esta semana, lista cerca de ti.",
   "until {date}": "hasta el {date}",
   // end of TASK-595 part A1
+  // src/imports/AddPastActivity.tsx, HealthWorkoutList.tsx and
+  // feed/addToFeedEntries.ts (TASK-598 part A: «From Apple Health»)
+  "From Apple Health": "De Apple Salud",
+  "Workouts with a route from your watch and other apps":
+    "Entrenamientos con ruta de tu reloj y de otras apps",
+  "No route in Apple Health": "Sin ruta en Apple Salud",
+  "No workouts from other apps in Apple Health.":
+    "No hay entrenamientos de otras apps en Apple Salud.",
+  "Missing a workout? In the Health app, allow MuW to read workouts and workout routes.":
+    "¿Falta un entrenamiento? En la app Salud, permite que MuW lea los entrenamientos y sus rutas.",
+  // end of TASK-598 part A
   // TASK-600 part B: plans with shapes (texts approved by the user 2026-12-08)
   "A shape every run": "Una forma en cada carrera",
   "Circles and hearts first, then animals and words. The distances stay the plan's.":
@@ -5223,4 +5234,13 @@ export const ES: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "La forma cambia el recorrido, no el plan: cada carrera tiene la distancia del plan, con un margen del 10 %. Si algo te duele, para y descansa. Este plan no sustituye a un médico ni a un entrenador.",
   // end of TASK-600 part B
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Otro reloj (GPX)",
+  "Wear OS watch": "Reloj Wear OS",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Abre el archivo en la app de tu reloj: la ruta llega al reloj en la próxima sincronización.",
+  "Preparing the file…": "Preparando el archivo…",
+  "The file didn't come. Try again.": "El archivo no ha llegado. Inténtalo de nuevo.",
+  // end of TASK-599 part A3
 };

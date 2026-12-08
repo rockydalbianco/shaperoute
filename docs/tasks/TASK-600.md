@@ -156,6 +156,13 @@ per ogni altra forma.
    pesce, tartaruga, lumaca, smile nella leggera; (3) parole corte: RUN,
    GO, MUW, smile nella leggera; (4) cose: sole, fiore, foglia, luna; poi si
    ricomincia. Il giorno della gara: **trofeo**. Gli intervalli senza forma.
+   **Risposta dell'utente (2026-12-08): «Sì, questa»** → la tabella così:
+   blocchi da 4 settimane ripetuti nei piani lunghi; le corse facili la
+   forma della settimana, il lungo la più difficile; una parola solo se la
+   distanza basta, altrimenti la forma base della settimana. In
+   `shapes: "v1"`: blocco 1 `circle`, `heart`, `star` / `moon`; blocco 2
+   `fish`, `turtle`, `snail` / `smiley`; blocco 3 parole `RUN`, `GO`, `MUW`
+   / `smiley`; blocco 4 `sun`, `flower`, `leaf` / `moon`; gara `trophy`.
 3. **Quando la forma non entra**: proposta — prima «Try the circle» (un
    tocco, il cerchio entra quasi sempre), poi «Record freely» con quanto
    manca alla distanza del giorno; il giorno conta fatto con qualsiasi corsa.

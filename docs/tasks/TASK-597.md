@@ -501,6 +501,9 @@ proposta:
    Proposta: **«sta bene» sempre recapitato** (anche dopo la fine
    dell'attività), **solo a chi ha ricevuto l'avviso**, e **avviso e «sta
    bene» anche nel campanello** dei contatti.
+   Dalla terza lettura (D5): oggi «sta bene» parte una volta sola, senza
+   riprovare se la push non parte; la stessa proposta lo fa riprovare come
+   l'avviso.
 
 ### Note della seconda lettura di sicurezza (#2231, 2026-12-09)
 
@@ -527,5 +530,33 @@ dell'utente dopo le domande qui sopra). Restano:
   live fermata (corretto anche `API.md`).
 - Nota 10: la 0115 è stata cambiata sul branch prima del merge: un
   database locale o di CI che aveva la 0115 vecchia va rifatto.
+
+### Parte A1b — condizioni prima dell'accensione (terza lettura, 2026-12-09)
+
+Rilettura del delta 89144ac3 → 697c8c14 in
+`out/coordinatore/review-2231-fix.md`: interruttore spento, punto 1 e
+punto 2 verificati; #2231 si unisce spenta. Una PR dopo, **A1b**, prima
+di accendere `SWITCHED_ON`:
+
+- **D1** (prima dell'accensione): lo stato si rilegge una volta sola prima
+  delle push; con Expo lento (`deliver` aspetta fino a 20 s per contatto)
+  «Controlla X» può arrivare al 2° e 3° contatto, e alle email, dopo «X sta
+  bene». Rimedio: rileggere lo stato prima di ogni `deliver` e prima della
+  lettera.
+- **D2** (prima di A2): ogni tentativo riscrive `alert_token_hash` anche
+  con `alert_mailed_at` già scritto: il link già spedito per email
+  risponde «expired» e nessuno ha quello nuovo. Rimedio: cambiare l'hash
+  solo finché `alert_mailed_at` è vuoto, o token derivato da segreto +
+  share + `alerted_at` (vedi punto 3 sopra).
+- **D3**: al decimo tentativo fallito, una riga d'errore nel log.
+- **D4** (note): il giro aspetta Expo (un thread solo); gli errori di Expo
+  diversi da «Unreachable» contano come partiti; `_still_warned` non
+  guarda se la live è finita (la chiude il giro dopo).
+- **D5**: «sta bene» una volta sola, senza ritento: nella domanda 3 qui
+  sopra.
+
+**Accensione di `SWITCHED_ON`**: dopo A1b, dopo le risposte dell'utente
+alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
+Coordinatore.
 
 ## Esito

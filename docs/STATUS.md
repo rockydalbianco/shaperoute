@@ -4,22 +4,23 @@
 > ultimo da aggiornare. Deve restare corto: lo storico è in `docs/archive/`
 > (si cerca con grep, non si legge intero).
 
-**Ultimo aggiornamento**: 2026-11-24 (censimento dei task aperti: chiusi, in attesa e voci riscritte) · **Fase corrente**: 5 — Sport e piattaforme
+**Ultimo aggiornamento**: 2026-12-08 (lotto dei documenti dal 2026-12-05: voci dei task chiusi fuori, righe in `archive/COMPLETATI.md`) · **Fase corrente**: 5 — Sport e piattaforme
 
 ---
 
 ## In una riga
 
-MuW è sull'App Store (la 1.1.0 con l'app per Apple Watch e la Live
-Activity, dal 2026-11-11; OTA di produzione fino al 25, server al passo 22)
-e in preparazione su Google Play (TASK-294).
+MuW è sull'App Store (la 1.2.2 con l'app per Apple Watch, dal 2026-12-06;
+OTA di produzione fino al 39, server al passo 47) e in preparazione su
+Google Play (TASK-294).
 L'API gira sul server Hetzner (`api.getmuw.app`) con PostgreSQL; il sito è
 `getmuw.app`. L'app disegna forme, parole, foto e disegni a mano come
 percorsi veri a piedi, in bici, in canoa e a nuoto; registra anche gli sport
-senza forma (sci, palestra). Ha un lato social: Feed, profili, messaggi,
-concorsi e sfide del mese, badge, MuW Style. In corso: nuovi sport (Roller,
-ciaspole, carrozzina e passeggino, scialpinismo, palestra), l'app per Apple
-Watch, il catalogo di «Explore», il video della corsa. Gli OTA di produzione e il server si toccano solo col sì
+senza forma (sci, palestra, yoga, parapendio, sport d'acqua e di campo). Ha
+un lato social: Feed, profili, messaggi, gruppi, badge, MuW Style; i
+concorsi sono usciti dall'app (TASK-578). In corso: gli sport di campo e
+d'acqua, l'Apple Watch, la mappa Live col tifo, MuW nel browser
+(`AGENTI.md`, «Task 578–597»). Gli OTA di produzione e il server si toccano solo col sì
 dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 ## Prossimo passo

@@ -935,6 +935,12 @@ nella nota `task-533-e-server-spots.md`; i conteggi vanno scritti qui);
 dell'utente dopo estratto, foto dal simulatore al turno del Coordinatore e
 la copia del sito con la frase degli spot (privacy #2089 in `main`).
 
+**Passo dell'estratto fatto** (Coordinatore, 2026-12-05 14:06–14:12Z):
+2793 righe in `water_sport_spots` (480 spot, 54 circoli, 2259 porti
+turistici; per sport: sailing 2587, surfing 132, kitesurfing 62,
+windsurfing 49); controllo delle rotte = SQL su Genova (14), Antibes (5),
+Garda nord (9); mappa spenta. Resta E3.
+
 Le domande com'erano state poste:
 
 1. **Cos'è uno spot e da dove viene**, coi numeri qui sopra. Proposta: gli

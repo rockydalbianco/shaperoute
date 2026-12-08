@@ -676,8 +676,69 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0456 — La mappa Live e il tifo dal vivo (TASK-592): chi fa sport adesso su una mappa aperta dal Feed, solo per chi lo accende («Nobody» di partenza, «Everyone» con la conferma dei 18 anni); agli sconosciuti un punto in una cella di 500 m calcolato dal server; il tifo a pulsanti fissi, coi limiti e l'elenco tenuto 7 giorni; la campanella «è partito» per persona · 2026-12-08 · Attiva
 
 ## Voci nuove
+
+## ADR-0456 — La mappa Live e il tifo dal vivo: l'approssimazione la fa il server, il tifo è a pulsanti
+
+**Data**: 2026-12-08 · **Stato**: Attiva (scelte di prodotto, testi e
+paragrafo della privacy: sì dell'utente il 2026-12-08, in
+`tasks/TASK-592.md`; la tecnica: decisa dall'agente su delega dell'utente)
+· **Task**: TASK-592 · numero dal Coordinatore (fork 5) · estende ADR-0352
+e ADR-0381
+
+**Contesto.** L'utente il 2026-12-07 chiede una mappa con chi sta facendo
+sport adesso, i complimenti mandati durante l'attività e un grazie, gli
+inviti. Oggi una live si vede una alla volta, solo da chi ha il link, da
+chi la riceve in chat o da chi segue (ADR-0381, scelta 7: mai uno
+sconosciuto nella fila «Live»), e chi la vede vede la posizione esatta.
+MuW non conosce l'età: tiene solo quando si è detto di avere 16 anni.
+
+**Decisione.**
+
+1. **Una preferenza che resta, spenta di partenza**: «chi mi vede sulla
+   mappa», `nobody` / `followers` / `everyone`. `everyone` è rifiutato dal
+   server senza la conferma «ho almeno 18 anni» (si tiene quando è stata
+   data; è un'autodichiarazione, come quella dei 16 anni).
+2. **Nessun secondo invio di posizioni**: la mappa legge i punti che
+   l'attività manda già per la live (ADR-0352) e li cancella con le stesse
+   regole a fine attività.
+3. **L'approssimazione la fa il server**: a chi non segue arriva solo il
+   centro di una cella di 500 m, aggiornato al più ogni minuto, nulla nei
+   primi 500 m dalla partenza e nulla alla fine; mai il percorso, il
+   passo o il battito. Il telefono non riceve dati che poi nasconde.
+4. **La mappa chiede un riquadro**: le live dentro la vista, con un tetto
+   di punti e i gruppi a zoom basso; a intervalli, come la schermata dal
+   vivo, senza una connessione sempre aperta.
+5. **Il tifo è un codice, non un testo**: quattro pulsanti fissi; un tifo
+   per persona ogni 5 minuti sulla stessa attività; a chi fa l'attività al
+   più un avviso ogni 30 secondi, gli altri sommati. L'elenco di chi ha
+   tifato si tiene 7 giorni per il «grazie», poi lo cancella il giro di
+   pulizia.
+6. **«È partito»**: una campanella per persona seguita, spenta di
+   partenza, al più una push al giorno per persona, e solo se quella
+   persona è visibile a chi la segue.
+7. **Blocchi e nascosti** valgono nei due versi su mappa, tifo e
+   campanella: `404`, mai `403` (come ADR-0381).
+8. **Moduli e tabelle nuovi** (`live_map.py`, `live_cheers.py`,
+   `live_bells.py`, `src/liveMap/`, `src/cheers/`) invece di allargare
+   quelli della live: meno file contesi fra task.
+9. **Un interruttore dell'app, `LIVE_MAP_ON`, spento**: il codice entra in
+   `main` senza comparire; si accende col sì dell'utente dopo privacy
+   online ed etichette degli store aggiornate. Server prima dell'app.
+
+**Conseguenze.** La mappa può sembrare vuota con poche persone attive:
+gli amici stanno in primo piano e lo stato vuoto ha il suo testo. La
+conferma dei 18 anni non verifica nulla e la privacy lo dice. La riga
+«posizione condivisa» delle etichette degli store va riletta prima
+dell'accensione (`DEPLOY.md` G.7).
+
+**Alternative scartate.** Tutti visibili senza sceglierlo (rischio per le
+persone); la mappa in «Explore» o in una sesta scheda (scelta 2
+dell'utente: nel Feed); il tifo a testo libero (scelta 3: molestie a chi
+sta correndo, moderazione in più); nascondere la posizione esatta sul
+telefono invece che sul server (il dato viaggerebbe comunque).
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 

@@ -1,10 +1,9 @@
 # TASK-592 — La mappa Live e il tifo dal vivo
 
-**Stato**: In corso — parte 0 (solo documenti; scelte di prodotto in corso,
-una alla volta)
+**Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
+testi e paragrafo della privacy approvati dall'utente); prossima la parte A
 **Fase**: 5 · **Branch**: `docs/TASK-592-part-0` (parte 0, senza PR: entra
-col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 (riservato, si
-scrive a scelte finite) · numeri dal Coordinatore (fork 5, 2026-12-08)
+col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 · numeri dal Coordinatore (fork 5, 2026-12-08)
 **Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
 (ADR-0381, la live in chat e nel Feed).
 
@@ -136,10 +135,12 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     TASK-468, «Message», «Invite».
 11. **I testi** — «Sì, approvo» (2026-12-08): la tabella sotto
     («Testi»), inglese e italiano, così com'è.
-12. **La frase della privacy e le etichette degli store** — in bozza
-    sotto («Privacy»), da approvare; le etichette le cambia l'utente.
+12. **Il paragrafo della privacy** — «Sì, approvo» (2026-12-08): il testo
+    sotto («Privacy»), inglese e italiano, coi 7 giorni per l'elenco di
+    chi ha tifato. Le etichette degli store restano da rivedere e le
+    cambia l'utente, col suo sì, prima dell'accensione.
 
-## Proposta (da completare a scelte finite)
+## Proposta
 
 ### Come funziona (per l'utente)
 
@@ -299,7 +300,7 @@ In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
   merge; l'orologio è di TASK-585/586/587; TASK-495 E (chat di gruppo) e
   TASK-567 toccano le push.
 
-### Privacy (bozza, ogni testo col sì dell'utente)
+### Privacy
 
 - È la prima volta che MuW mostra la posizione dal vivo di una persona **a
   chi non ha scelto lei, uno per uno**: va detto chiaro dove si accende, con
@@ -312,8 +313,8 @@ In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
   quando l'hai confermato, non verifica l'età. Chi ti vede può mandarti un
   tifo; MuW tiene chi ha tifato fino al «grazie», poi lo cancella coi
   punti (durata da fissare nell'ADR).
-- **Testo proposto** (chiesto all'utente il 2026-12-08, in attesa), un
-  paragrafo nuovo «Live map» nella sezione «Sharing live»:
+- **Testo approvato dall'utente il 2026-12-08** («Sì, approvo», coi 7
+  giorni per l'elenco di chi ha tifato), un paragrafo nuovo «Live map» nella sezione «Sharing live»:
 
   > **Live map.** It is off until you turn it on in «Who can see me on the
   > Live map». With «Followers», the people who follow you see on a map
@@ -371,12 +372,13 @@ Parte 0:
 
 ```
 docs/tasks/TASK-592.md   (nuovo)
+docs/DECISIONS.md        (ADR-0456: voce e riga dell'indice)
+docs/STATUS.md           (la voce del task)
+docs/INDEX.md            (una riga)
 ```
 
-A fine parte 0, nello stesso branch: la voce in `docs/STATUS.md`, la riga
-in `docs/INDEX.md`, ADR-0456 in `docs/DECISIONS.md`. Le liste delle parti
-A–G si scrivono qui a scelte finite e vanno al Coordinatore prima del
-codice.
+Le liste delle parti A–G sono sopra («Le parti»): ognuna si rilegge sul
+codice e va al Coordinatore prima del codice.
 
 ## Fuori scope
 
@@ -392,11 +394,14 @@ codice.
   scelta 5 chiesta. Poi, sulle parole dell'utente inoltrate da un'altra
   sessione, voci 5–12 scritte come previsioni dell'agente, con parti, file
   previsti, criteri e testi in bozza. La 5 confermata dall'utente lo stesso
-  giorno («A, uscire insieme»), le 6–10 con «Sì, tutte». Testi approvati («Sì,
-  approvo»). **Da fare con l'utente**: approvazione del testo della
-  privacy.
-  Poi ADR-0456, voce in `STATUS.md`, riga in `INDEX.md`, e branch + commit
-  al Coordinatore. Niente è pubblicato.
+  giorno («A, uscire insieme»), le 6–10 con «Sì, tutte». Testi e paragrafo della
+  privacy approvati («Sì, approvo»): la parte 0 non ha più domande aperte.
+  ADR-0456, voce in `STATUS.md` e riga in `INDEX.md` scritti; branch e
+  commit mandati al Coordinatore per il lotto di documenti.
+- **Da dove riparte la parte A**: rileggere sul codice la lista dei file
+  di A (`live_shares.py`: come si leggono le live visibili e dove stanno
+  i punti; `follows.py`, i blocchi), chiedere al Coordinatore il numero
+  della migrazione con la lista, poi il codice. Server prima dell'app.
 
 ## Esito
 

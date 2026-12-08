@@ -147,7 +147,10 @@ l'impronta né `targets/`.
    foglio coi marchi.
 3. **I testi** in en/it/de/fr/es (tabella proposta quando si arriva lì).
 
-Risposte: (vuoto)
+Risposte:
+
+1. 2026-12-08, **«Sì, così»**: Garmin, COROS e Suunto subito col file
+   (gruppo A), l'invio diretto a Garmin dopo 598; l'Apple Watch com'è.
 
 ## 7. Ordine e via
 

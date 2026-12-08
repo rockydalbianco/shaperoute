@@ -5164,4 +5164,15 @@ export const FR: Table = {
   "This week's shape, ready near you.": "La forme de cette semaine, prête près de toi.",
   "until {date}": "jusqu'au {date}",
   // end of TASK-595 part A1
+  // src/imports/AddPastActivity.tsx, HealthWorkoutList.tsx and
+  // feed/addToFeedEntries.ts (TASK-598 part A: «From Apple Health»)
+  "From Apple Health": "Depuis Apple Santé",
+  "Workouts with a route from your watch and other apps":
+    "Entraînements avec un parcours, de ta montre et d'autres apps",
+  "No route in Apple Health": "Pas de parcours dans Apple Santé",
+  "No workouts from other apps in Apple Health.":
+    "Aucun entraînement d'autres apps dans Apple Santé.",
+  "Missing a workout? In the Health app, allow MuW to read workouts and workout routes.":
+    "Il manque un entraînement ? Dans l'app Santé, autorise MuW à lire les entraînements et leurs parcours.",
+  // end of TASK-598 part A
 };

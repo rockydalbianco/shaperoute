@@ -17,12 +17,19 @@ import {
 } from "../stretch/posesFront";
 import { YOGA_MORE_EXERCISES } from "./exercisesYogaMore";
 import {
+  BODY_SCAN,
   FOREARM_SIDE_PLANK,
   FOREARM_SIDE_PLANK_BREATH,
   GATE,
   GATE_BREATH,
   HALF_SIDE_PLANK,
   HALF_SIDE_PLANK_BREATH,
+  RECLINED_EAGLE_TWIST,
+  REVOLVED_HEAD_TO_KNEE,
+  REVOLVED_HEAD_TO_KNEE_BREATH,
+  SEATED_SIDE_BEND,
+  SEATED_SIDE_BEND_BREATH,
+  SEATED_WIDE_ANGLE,
   STAR,
   STAR_BREATH,
   WILD_THING,
@@ -34,15 +41,22 @@ const LEG = FRONT_LENGTH.thighLeft + FRONT_LENGTH.shinLeft;
 const ON = 0.02;
 
 const fronts = YOGA_MORE_EXERCISES.filter((exercise) => exercise.front !== undefined);
+/** The poses of part A3 seen from above, lying or folded on the floor. */
+const SEEN_FROM_ABOVE = ["seatedWideAngle", "reclinedEagleTwist", "bodyScan"];
 
 describe("the yoga poses of TASK-584 seen from the front, on either side", () => {
-  it("are the star, the gate and the side planks, each with every segment and a breath of a few degrees", () => {
+  it("are the star, the gate, the side planks and the seated and lying ones, each with every segment and a breath of a few degrees", () => {
     expect(fronts.map((exercise) => exercise.key)).toEqual([
       "star",
       "gate",
       "halfSidePlank",
       "forearmSidePlank",
       "wildThing",
+      "seatedSideBend",
+      "seatedWideAngle",
+      "revolvedHeadToKnee",
+      "reclinedEagleTwist",
+      "bodyScan",
     ]);
     for (const exercise of fronts) {
       const turns = Object.values(exercise.frontBreath ?? {});
@@ -82,8 +96,8 @@ describe("the yoga poses of TASK-584 seen from the front, on either side", () =>
     }
   });
 
-  it("stand or kneel on the lowest point, never deeper than a leg, the hip still on a breath", () => {
-    for (const exercise of fronts) {
+  it("stand, kneel or sit on the lowest point, never deeper than a leg, the hip still on a breath", () => {
+    for (const exercise of fronts.filter(({ key }) => !SEEN_FROM_ABOVE.includes(key))) {
       const front = exercise.front as FrontPose;
       const deep = deepenFront(front, exercise.frontBreath ?? {});
       for (const pose of [front, deep]) {
@@ -209,5 +223,56 @@ describe("the side planks of part A2", () => {
       // The top arm reaches past the head, the way the body leans.
       expect(forearmRight.to.x).toBeLessThan(head.to.x);
     }
+  });
+});
+
+describe("the seated and lying poses of part A3", () => {
+  it("lean over to one side for the seated side bend, a hand on the floor, the other arm over", () => {
+    for (const pose of [
+      SEATED_SIDE_BEND,
+      deepenFront(SEATED_SIDE_BEND, SEATED_SIDE_BEND_BREATH),
+    ]) {
+      const { forearmLeft, forearmRight, head, upperArmRight } = frontBones(pose);
+      const ground = frontGrounding(pose);
+      expect(ground - forearmLeft.to.y).toBeLessThan(0.05);
+      expect(head.to.x).toBeLessThan(-0.1);
+      expect(forearmRight.to.y).toBeLessThan(upperArmRight.from.y);
+      expect(forearmRight.to.x).toBeLessThan(upperArmRight.from.x);
+    }
+  });
+
+  it("sit with one leg long on the floor for the revolved head to knee, leaning over it, the top arm over", () => {
+    for (const pose of [
+      REVOLVED_HEAD_TO_KNEE,
+      deepenFront(REVOLVED_HEAD_TO_KNEE, REVOLVED_HEAD_TO_KNEE_BREATH),
+    ]) {
+      const { forearmLeft, forearmRight, head, shinLeft } = frontBones(pose);
+      const ground = frontGrounding(pose);
+      expect(ground - shinLeft.to.y).toBeLessThan(ON);
+      expect(ground - forearmLeft.to.y).toBeLessThan(0.05);
+      expect(shinLeft.to.x).toBeLessThan(-0.4);
+      expect(head.to.x).toBeLessThan(-0.2);
+      expect(forearmRight.to.x).toBeLessThan(head.to.x);
+    }
+  });
+
+  it("are seen from above when lying or folded on the floor: the wide fold, the eagle twist and the body scan", () => {
+    for (const pose of [SEATED_WIDE_ANGLE, RECLINED_EAGLE_TWIST, BODY_SCAN]) {
+      expect(pose.above).toBe(true);
+    }
+    // The wide fold: the legs wide in a V, the body and the arms forward between them.
+    const fold = frontBones(SEATED_WIDE_ANGLE);
+    expect(fold.shinLeft.to.x).toBeLessThan(-0.25);
+    expect(fold.shinRight.to.x).toBeGreaterThan(0.25);
+    expect(Math.abs(fold.head.to.x)).toBeLessThan(0.05);
+    expect(fold.head.to.y).toBeGreaterThan(0.3);
+    // The eagle twist: both knees fallen to the same side, the arms wide.
+    const twist = frontBones(RECLINED_EAGLE_TWIST);
+    expect(twist.thighLeft.to.x).toBeLessThan(0);
+    expect(twist.thighRight.to.x).toBeLessThan(0);
+    expect(twist.forearmLeft.to.x).toBeLessThan(-0.3);
+    expect(twist.forearmRight.to.x).toBeGreaterThan(0.3);
+    // The body scan: long and still, the same on both sides.
+    expect(mirrorFront(BODY_SCAN)).toEqual(BODY_SCAN);
   });
 });

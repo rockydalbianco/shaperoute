@@ -2302,6 +2302,65 @@ export const ES: Table = {
   "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
     "Boca arriba, manos junto a las orejas, pies apoyados. Empuja hacia un arco, brazos y piernas estirados.",
   // end of TASK-584 part A2
+  // TASK-584 part A3
+  "Seated side bend": "Flexión lateral sentado",
+  "Seated cat-cow": "Gato-vaca sentado",
+  Lion: "León",
+  "Seated wide-angle fold": "Flexión sentado con piernas abiertas",
+  "Revolved head to knee": "Cabeza a la rodilla en torsión",
+  "Fire log": "Tronco de fuego",
+  "Half lotus": "Medio loto",
+  "Garland twist": "Torsión en sentadilla",
+  "Reclined hero": "Héroe tumbado",
+  "Supported shoulderstand": "Vela",
+  Plow: "Arado",
+  "Headstand prep": "Preparación para la parada de cabeza",
+  "Ocean breath": "Respiración oceánica",
+  "Alternate nostril breath": "Respiración alterna",
+  "Bee breath": "Respiración de la abeja",
+  "Box breath": "Respiración cuadrada",
+  "Cooling breath": "Respiración refrescante",
+  "Reclined eagle twist": "Torsión del águila tumbado",
+  "Body scan": "Escaneo corporal",
+  "Sit cross-legged, one hand on the floor beside you. Reach the other arm up and over.":
+    "Sentado con las piernas cruzadas, una mano en el suelo a tu lado. Lleva el otro brazo arriba y por encima.",
+  "Sit cross-legged, hands on your knees. Breathing in, lift your chest; breathing out, round your back.":
+    "Sentado con las piernas cruzadas, manos en las rodillas. Al inspirar sube el pecho; al espirar redondea la espalda.",
+  "Sit on your heels, hands on your knees. Breathe out hard through an open mouth, tongue out.":
+    "Sentado sobre los talones, manos en las rodillas. Espira fuerte por la boca abierta, con la lengua fuera.",
+  "Sit with your legs wide apart, toes up. Walk your hands forward and fold, back long.":
+    "Sentado con las piernas muy abiertas, puntas arriba. Avanza las manos y inclínate, espalda larga.",
+  "Sit with one leg out to the side, the other foot in. Lean over the long leg, top arm overhead.":
+    "Sentado con una pierna estirada al lado y el otro pie dentro. Inclínate sobre ella, el brazo sobre la cabeza.",
+  "Sit with your shins stacked, one ankle on the other knee. Sit tall or fold forward a little.":
+    "Sentado con las espinillas una sobre otra, un tobillo sobre la otra rodilla. Espalda alta o inclínate un poco.",
+  "Sit cross-legged and lift one foot onto the opposite thigh. Sit tall, hands on your knees.":
+    "Sentado con las piernas cruzadas, sube un pie al muslo contrario. Espalda alta, manos en las rodillas.",
+  "In a deep squat, palms together, twist and hook one elbow outside the opposite knee.":
+    "En sentadilla profunda, palmas juntas, gira y apoya un codo por fuera de la rodilla contraria.",
+  "Sit between your heels, then lean back onto your hands, elbows or the floor. Knees stay down.":
+    "Sentado entre los talones, baja hacia atrás sobre las manos, los codos o el suelo. Las rodillas abajo.",
+  "Legs up, hands on your back, weight on your shoulders. Not with neck pain, high blood pressure or pregnancy.":
+    "Piernas arriba, manos en la espalda, el peso en los hombros. No con dolor de cuello, tensión alta o embarazo.",
+  "From shoulderstand, lower your feet behind your head. Not with neck pain, high blood pressure or pregnancy.":
+    "Desde la vela, baja los pies detrás de la cabeza. No con dolor de cuello, tensión alta o embarazo.",
+  "Head in your laced hands, hips high, walk your feet in. Not with neck pain, high blood pressure or pregnancy.":
+    "Cabeza entre las manos entrelazadas, cadera alta, acerca los pies. No con dolor de cuello, tensión alta o embarazo.",
+  "Sit tall. Breathe in and out through your nose, throat a little narrow, with a soft ocean sound.":
+    "Sentado recto. Inspira y espira por la nariz, la garganta algo cerrada, con un suave sonido de mar.",
+  "Sit tall. Close one nostril, breathe in, switch and breathe out. Then in on that side and switch.":
+    "Sentado recto. Tapa una fosa nasal e inspira, cambia y espira. Luego inspira por ese lado y cambia.",
+  "Sit tall, eyes closed. Breathe in through your nose, then hum softly as you breathe out.":
+    "Sentado recto, ojos cerrados. Inspira por la nariz y espira con un zumbido suave.",
+  "Sit tall. Breathe in for four, hold for four, breathe out for four, hold for four.":
+    "Sentado recto. Inspira contando cuatro, retén cuatro, espira contando cuatro, retén cuatro.",
+  "Sit tall. Breathe in through a rolled tongue or through your teeth, and out through your nose.":
+    "Sentado recto. Inspira por la lengua enrollada o entre los dientes, y espira por la nariz.",
+  "On your back, cross one thigh over the other and drop both knees to the side. Arms open.":
+    "Boca arriba, cruza un muslo sobre el otro y deja caer las rodillas a un lado. Brazos abiertos.",
+  "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
+    "Tumbado boca arriba, ojos cerrados. Lleva la atención despacio de los dedos de los pies a la cabeza.",
+  // end of TASK-584 part A3
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buen comienzo del día",
   "Wind down before sleep": "Relájate antes de dormir",

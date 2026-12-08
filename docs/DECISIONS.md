@@ -686,6 +686,7 @@ lasciando le righe d'indice.
 - ADR-0446 — I dati che stanno solo sul telefono (TASK-566): scrittura con la copia accanto (`keptValue`, `ownedKept`), yoga e sci di ogni account, `ownedFile` che non perde il file comune se lo spostamento si interrompe · 2026-12-05 · Attiva
 - ADR-0442 — Le ricette degli utenti (TASK-564): un post senza corsa con la ricetta in `drawings.recipe` e le foto del post, sempre per tutti, senza numeri di calorie, solo alle app che dicono `recipes`; l'elenco `GET /recipes` per lingua e data; le regole accettate tenute sull'account · 2026-12-05 · Attiva (server, parte A)
 - ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
+- ADR-0428, precisazione E (TASK-533) — La mappa degli spot: una tabella `water_sport_spots` (migrazione `0109`; `water_spots` era già dei punti di «Paddle») estratta da OpenStreetMap (`sport=*` dei quattro, più circoli velici e porti turistici sotto la sola vela), `GET /water-sport-spots` per riquadro e sport come i decolli, «Your outings here» contato sul server dalle sole uscite di chi chiede; nell'app «Spots» terzo tab del modo `water`, spento finché `SPOTS_ON`, la scheda col vento di D · 2026-12-05 · Proposta
 - ADR-0438 — Il motore più veloce senza cambiare percorsi (TASK-553): si toglie solo lavoro ripetuto o su coppie che non possono vincere, con la stessa aritmetica per elemento; ogni parte porta la prova «stessi percorsi» e un confronto su zone vere; le partenze vicine con `forkserver` solo dopo il sì dell'utente · 2026-12-05 · Attiva
 - ADR-0440 — Le foto delle persone come indirizzi (TASK-556): `photo_url` in ogni persona di campanella, posta, liste, gruppi, uscite, live e yoga, e la foto grande del profilo a `/users/{id}/photo?side=256`; il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads` (ADR-0429 esteso); l'app passa agli indirizzi con ripiego · 2026-12-05 · Attiva
 - ADR-0439 — MapLibre dentro l'app (TASK-557 F): la libreria della mappa viaggia con l'app dentro il JS e va in linea nelle pagine, non arriva più da unpkg; sostituisce la parte «unpkg» dell'ADR-0029; solo JS, esce con un OTA · 2026-12-05 · Proposta
@@ -693,6 +694,63 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0428, precisazione E (TASK-533) — La mappa degli spot: da OpenStreetMap, con porti e circoli per la vela
+
+**Stato**: Proposta · 2026-12-05 · TASK-533 parte E. **Scelte dell'utente**
+(2026-12-05, domande della parte 0 E): cos'è uno spot, cosa cerca «Search
+spots», la riga sotto il nome, i 9 testi nuovi. Il resto **deciso
+dall'agente su delega dell'utente**; numero della migrazione dal
+Coordinatore (fork 4).
+
+**Contesto**: ADR-0428 vuole una mappa degli spot da OpenStreetMap, come i
+decolli (ADR-0400, ADR-0430), contando prima la copertura. Contata il
+2026-12-05 su taginfo: in Italia 7 oggetti `sport=windsurfing`, 24
+`kitesurfing`, 51 `surfing`, 105 `sailing`, 1136 `leisure=marina`; nel
+mondo 192 windsurf e 428 kite.
+
+**Decisione**:
+- **Cos'è uno spot** (scelta dell'utente, «OSM + porti»): gli oggetti OSM
+  con `sport=windsurfing`, `kitesurfing`, `surfing`, `sailing` (anche più
+  valori con «;»), più `club=sailing` e `leisure=marina` mostrati sotto la
+  sola «Sailing». In fondo alla mappa «Missing a spot? Add it on
+  OpenStreetMap.»; una zona senza spot lo dice («No spots here on
+  OpenStreetMap yet.»). Gli spot dalle uscite di MuW restano fuori.
+- **«Search spots»** (scelta dell'utente, «I luoghi»): cerca un luogo come
+  la ricerca di «Disegna» sull'acqua e sposta la mappa lì; nessuna ricerca
+  nuova sul server.
+- **Sotto il nome** (scelta dell'utente): gli sport dello spot e il luogo
+  solo quando OSM lo dice (`addr:city`, poi `is_in`), senza un servizio di
+  luoghi nuovo.
+- **Sul server** (deciso dall'agente): tabella `water_sport_spots` (`0109`; il nome `water_spots` è già dei punti di «Paddle», TASK-246), una
+  riga per oggetto OSM (nodo o area, l'area nel suo centro), `sports`
+  sottoinsieme dei quattro, `kind` fra `spot`, `club`, `marina`, indice su
+  `point::geometry` dall'inizio; estrattore da estratti Geofabrik con
+  osmium (`water_sport_spots_extract.py`, come `flying_sites_extract.py`);
+  `GET /water-sport-spots` per riquadro (al più 5° di lato, al più 1000, filtro
+  per sport) e `GET /water-sport-spots/{id}`. «Your outings here» è contato dalle
+  sole uscite dei quattro sport di chi chiede, dal primo punto della
+  traccia entro 1500 m dallo spot; `null` senza accesso. Nessuna colonna
+  nuova su `runs`, `schemas.py` ed `engine.zip` intatti.
+- **Il filtro di osmium** (deciso dall'agente): `nwr/leisure=marina
+  nwr/sport=*sailing nwr/sport=*surfing nwr/club=sailing`, cioè `sport`
+  che *contiene* uno dei quattro (`*` iniziale di `osmium tags-filter`),
+  non i valori esatti: così entrano anche i valori multipli
+  (`sport=sailing;windsurfing`), e l'estrattore tiene poi solo i quattro
+  sport veri. Il primo giro usa gli otto estratti dei decolli già sul server
+  (Italia, Costa Azzurra, Rodano-Alpi, Svizzera, Austria, Baviera,
+  Slovenia, Liechtenstein); altri paesi solo col sì dell'utente.
+- **Nell'app** (deciso dall'agente): «Spots» terzo tab del modo `water`
+  finché `SPOTS_ON` lo accende; file nuovi in `spots/` copiati dal modello
+  dei decolli invece di generalizzarlo; il vento della scheda è quello
+  della parte D (`SurfaceWindCard`). Solo numeri e frecce, nessun giudizio.
+
+**Conseguenze**: molte zone avranno la mappa vuota o quasi, soprattutto
+per windsurf e kite: la mappa lo dice e manda a OpenStreetMap. Un passo sul
+server (deploy, `0109`, un giro dell'estrattore) col sì dell'utente; una
+frase privacy nella stessa PR della parte D.
+
+---
 
 ## ADR-0448 — La vela disegna forme sull'acqua
 

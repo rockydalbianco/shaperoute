@@ -89,8 +89,8 @@ per ogni altra forma.
 ## La proposta tecnica (da confermare con l'ADR-0466)
 
 1. **Un interruttore nella guida**, non un piano nuovo: al passo del
-   traguardo, se lo sport è la corsa e il traguardo è **5 km o 10 km**,
-   compare «A shape every run». Le settimane, i giorni e i ritmi restano
+   traguardo, se lo sport è la corsa e il traguardo è **5 km, 10 km o la mezza**,
+   compare «A shape every run» (anche 21,1 km, risposta 1). Le settimane, i giorni e i ritmi restano
    quelli di TASK-461: la forma non tocca il carico.
 2. **Il programma ricorda solo la tabella**: un campo nuovo
    `shapes: "v1"` in `GymProgram` (assente = senza forme). Le forme di ogni
@@ -127,7 +127,7 @@ per ogni altra forma.
 - **0 — Documenti** (questa): task file, bozza ADR-0466, riga in
   `INDEX.md`; le domande all'utente una per volta.
 - **A — API**: `shapes` in `GymProgramBody` (`Literal["v1"] | None`),
-  ammesso solo con un `target` di corsa da 5 o 10 km; test in
+  ammesso solo con un `target` di corsa da 5 km, 10 km o 21,1 km; test in
   `test_gym_plans.py`; `shared-types` e fixture; `API.md`. Poi un passo del
   server (dal Coordinatore, col sì dell'utente).
 - **B — La tabella e la guida**: `gym/shapePlan.ts` (la tabella, la forma
@@ -144,11 +144,13 @@ per ogni altra forma.
 
 ## Le domande all'utente (una per volta, con proposta)
 
-1. **Quali piani**: proposta — solo **5 km e 10 km**, dall'interruttore
+1. **Quali piani**: proposta — solo 5 km e 10 km, dall'interruttore
    nella guida di oggi; il livello viene da «Dove sei oggi?» /
-   «Comincio da zero» come oggi. Mezza e maratona senza forme (il lungo
-   supera gli 8 km del motore sul telefono e le forme lunghe escono
-   peggio).
+   «Comincio da zero» come oggi.
+   **Risposta dell'utente (2026-12-08): «Anche la mezza»** → 5 km, 10 km
+   e **mezza maratona (21,1 km)**; la maratona resta senza forme. I lunghi
+   oltre gli 8 km vanno al motore del server (`POST /route-jobs`), come
+   oggi; «Draw» di corsa arriva a 50 km (`RUNNING.distanceM`).
 2. **Quali forme**: proposta — blocchi di 4 settimane: (1) cerchio,
    cuore, stella, luna nella settimana leggera; (2) animali semplici:
    pesce, tartaruga, lumaca, smile nella leggera; (3) parole corte: RUN,
@@ -219,7 +221,7 @@ docs/sports/gym.md                                (batch documenti)
 
 ## Fuori scope
 
-- Mezza maratona, maratona, bici, nuoto e gli altri sport (dopo, se piace).
+- La maratona, la bici, nuoto e gli altri sport (dopo, se piace).
 - Piani adattivi nuovi: resta «La scheda si adatta» di TASK-488.
 - Forme nuove nel catalogo o difficoltà calcolate dal motore.
 - Qualsiasi AI nel piano; qualsiasi modifica al motore.

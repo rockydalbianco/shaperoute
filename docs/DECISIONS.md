@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0466 — I piani a forme (TASK-600): un interruttore «A shape every run» nel piano verso 5 o 10 km di TASK-461, le distanze e la scala restano quelle; `shapes: "v1"` nel programma, le forme di ogni giorno da una tabella fissa e versionata del telefono, nessuna AI e nessuna modifica al motore; mai un percorso più lungo del giorno di oltre il 10 % · 2026-12-08 · Proposta
+- ADR-0466 — I piani a forme (TASK-600): un interruttore «A shape every run» nel piano verso 5 km, 10 km o la mezza di TASK-461, le distanze e la scala restano quelle; `shapes: "v1"` nel programma, le forme di ogni giorno da una tabella fissa e versionata del telefono, nessuna AI e nessuna modifica al motore; mai un percorso più lungo del giorno di oltre il 10 % · 2026-12-08 · Proposta
 
 ## Voci nuove
 
@@ -11379,7 +11379,8 @@ ogni 4ª più leggera, da 2 km o dal cammina-corri per chi parte da zero.
 **Decisione (proposta)**:
 
 1. Non un piano nuovo: un **interruttore** «A shape every run» nella guida
-   di oggi, solo per la corsa con traguardo 5 km o 10 km. Settimane, giorni,
+   di oggi, solo per la corsa con traguardo 5 km, 10 km o la mezza
+   (21,1 km; la mezza è dell'utente, 2026-12-08). Settimane, giorni,
    ritmi e «La scheda si adatta» restano quelli di TASK-461 e TASK-488.
 2. Il programma salva solo **`shapes: "v1"`** (`GymProgramBody`, JSON in
    `gym_plans.program`, nessuna migrazione). Il telefono ricava la forma di

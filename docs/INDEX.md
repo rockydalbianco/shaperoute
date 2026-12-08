@@ -53,7 +53,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Profilo: record personali, badge, il mio corpo, VO₂ max | `API.md` «Profile», ADR-0312, ADR-0318, `tasks/TASK-341.md`, `tasks/TASK-397.md` |
 | Posizione del telefono e privacy | `tasks/TASK-363.md`, ADR-0306 |
 | Il gioco delle forme, squadre e sfide | `GIOCO.md` |
-| Concorsi e sfide del mese | `CONCORSI.md`, `tasks/TASK-343.md` |
+| Concorsi e sfide del mese (spenti nell'app dal 2026-12-05) | `CONCORSI.md`, `tasks/TASK-343.md`, `tasks/TASK-578.md` |
 | Corse di gruppo | `EVENTI.md`, `tasks/TASK-309.md` |
 | Attività da altre app (GPX, TCX, FIT), post di sole foto | `IMPORTAZIONI.md`, `tasks/TASK-312.md` |
 | Il «+» del Feed: le voci, l'ordine, chi vede che cosa | `tasks/TASK-481.md`, ADR-0390, ADR-0387, `IMPORTAZIONI.md` §2 |

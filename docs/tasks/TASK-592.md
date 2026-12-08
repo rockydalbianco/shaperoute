@@ -156,8 +156,21 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     sceglie «Followers» o «Everyone» compare ai suoi follower anche nella
     fila «Live» del Feed. **Restano da approvare** i testi nati con le
     bozze: le tre righe di spiegazione, «Approximate position», il titolo
-    «Live map», «Follow live», «Message», «Profile» (chiesti all'utente
-    subito dopo).
+    «Live map», «Follow live», «Message», «Profile».
+    **Stile, richiesta dell'utente subito dopo** (2026-12-08): «rendili
+    un pelo più moderni e futuristici stile Apple magari con più colori».
+    Bozza 2 mostrata, **in attesa del suo sì**: stessi quattro schermi e
+    stessa disposizione, ma schede e tasti sulla mappa in vetro (il vetro
+    di TASK-561), un colore per sport su anelli, zone e etichette (i
+    colori vengono dalla tavolozza che l'app ha già: azzurro `sports`,
+    verde `food`/`more`, viola `carbs`), anello che pulsa su chi è
+    selezionato, distanza e tempo in due riquadri coi numeri grandi, il
+    tifo in rosa e i quattro tifi pronti ognuno col suo colore, icone a
+    colori nell'impostazione, in alto la capsula «8 live now» (testo
+    nuovo, da approvare). Il giallo resta del percorso. **Per la parte
+    D**: un colore usato con un ruolo nuovo (sport sulla mappa, tifo)
+    chiede un token suo in `tokens.ts` coi test di contrasto, non un
+    colore scritto a mano.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -177,6 +190,7 @@ risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
 | 2026-12-07 17:22:13 | i testi en/it: «Sì, approvo» |
 | 2026-12-07 17:24:20 | il paragrafo della privacy «Live map»: «Sì, approvo» |
 | 2026-12-08 15:36 circa | scelta 13, le bozze degli schermi: «Sì, vanno bene» |
+| 2026-12-08 15:40 circa | lo stile: «rendili un pelo più moderni e futuristici stile apple magari con più colori» |
 
 ## Proposta
 

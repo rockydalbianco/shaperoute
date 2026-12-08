@@ -109,11 +109,22 @@ casi**:
 Finché la PR delle dipendenze non è in `main`, la parte A resta una bozza e
 le fette B–D non partono. È il vincolo che fissa il calendario.
 
-Da provare nella parte A se le due dipendenze possono stare **fuori** da
-`apps/mobile/package.json` (un pacchetto `apps/web` dello stesso workspace
-che compila i sorgenti di `apps/mobile/src`): se l'impronta legge solo il
-`package.json` dell'app e non il lock della radice, la web app non
-aspetterebbe il taglio nativo. È una prova, non una promessa.
+Un pacchetto `apps/web` a parte non evita il vincolo: la radice ha
+`workspaces: ["apps/*", "packages/*"]`, quindi anche un pacchetto nuovo
+cambia `package-lock.json`. Regola del Coordinatore (8 dicembre): niente
+tocca `apps/mobile/package.json` o il lock fuori dal taglio nativo.
+
+Per non restare fermi fino al taglio, la parte A si divide:
+
+- **A1 — solo file nuovi, nessuna dipendenza**: la logica dei sostituti
+  scritta come moduli puri, con i test di oggi (`jest-expo`). Nessun file
+  dell'app li importa, quindi il pacchetto iOS/Android non li contiene e
+  l'impronta non si muove. Può entrare in `main` subito.
+- **A2 — dipendenze, configurazione, cornice**: `react-native-web`,
+  `react-dom`, `app.config.ts`, `metro.config.js`, job `web`, la cornice a
+  tutto schermo collegata. Bozza fino al taglio nativo (o alla prova delle
+  impronte). La prova di compilazione si fa in una copia a parte, nel
+  turno che il Coordinatore dà sul Mac.
 
 ### b. Dove gira il motore dei percorsi
 
@@ -244,7 +255,8 @@ in pixel e i dettagli di mouse e tastiera restano scelte tecniche.
 Ogni fetta è una PR con la sua lista di file, mandata prima al Coordinatore.
 
 - **0 — documenti** (questa): task file, ADR-0460.
-- **A — fondamenta**: compilazione web; sostituto di `expo-file-system`;
+- **A — fondamenta**, in due PR (A1 file nuovi senza dipendenze, A2
+  dipendenze e configurazione: vedi «a»): compilazione web; sostituto di `expo-file-system`;
   sostituto di `react-native-webview`; sessione; i moduli solo-telefono che
   rispondono «niente»; la cornice a tutto schermo con la barra a sinistra
   («h»); job `web` in CI. Fatta quando la schermata d'accesso si apre su
@@ -300,17 +312,35 @@ docs/DECISIONS.md   (ADR-0460: riga d'indice e voce nuova)
 docs/STATUS.md      (la voce di questo task)
 ```
 
-Parte A, previsione (la lista vera va al Coordinatore prima di partire):
+Parte A1 (tutti nuovi; lista mandata al Coordinatore l'8 dicembre):
 
 ```
-apps/mobile/package.json            (condiviso, vincolo «a»)
-package-lock.json                   (condiviso, vincolo «a»)
+apps/mobile/src/web/memoryFiles.ts        + memoryFiles.test.ts
+    i «file» del telefono in memoria: leggere, scrivere, togliere, elencare
+    in modo sincrono; quello che il sostituto di expo-file-system userà
+apps/mobile/src/web/fileStore.ts          + fileStore.test.ts
+    da memoria a un deposito che dura (IndexedDB dietro un'interfaccia,
+    finta nei test): caricare all'avvio, scrivere in coda, mai a metà
+apps/mobile/src/web/frameBridge.ts        + frameBridge.test.ts
+    i messaggi tra l'app e la pagina dentro un <iframe>: lo stesso
+    contratto di injectJavaScript / ReactNativeWebView.postMessage
+apps/mobile/src/web/wideFrame.ts          + wideFrame.test.ts
+    la soglia e le tre forme di pagina: data una larghezza, cosa si mostra
+apps/mobile/src/web/hiddenOnWeb.ts        + hiddenOnWeb.test.ts
+    l'elenco «e» in un posto solo: quali funzioni il browser non ha
+```
+
+Parte A2, previsione (lista vera al Coordinatore prima di partire):
+
+```
+apps/mobile/package.json            (condiviso, solo al taglio nativo)
+package-lock.json                   (condiviso, solo al taglio nativo)
 apps/mobile/app.config.ts           (condiviso)
 apps/mobile/metro.config.js         (condiviso)
-apps/mobile/src/web/**              (nuovi: i sostituti, la cornice larga e i loro test)
+apps/mobile/index.web.ts            (nuovo)
+apps/mobile/src/web/*.web.ts(x)     (nuovi: i sostituti collegati ai moduli)
 apps/mobile/src/tabs/TabShell.tsx   (condiviso: la cornice, solo se un file nuovo non basta)
 apps/mobile/src/theme/tokens.ts     (condiviso: soglie e larghezze)
-apps/mobile/index.web.ts            (nuovo)
 .github/workflows/ci.yml            (condiviso: job web)
 ```
 

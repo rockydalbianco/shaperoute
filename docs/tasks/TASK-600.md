@@ -167,6 +167,10 @@ per ogni altra forma.
    tocco, il cerchio entra quasi sempre), poi «Record freely» con quanto
    manca alla distanza del giorno; il giorno conta fatto con qualsiasi corsa.
    Mai una distanza più lunga del giorno di oltre il 10 %.
+   **Risposta dell'utente (2026-12-08): «Sì, così»** → «Try the circle»
+   alla stessa distanza, poi «Record freely» con quanto manca; il giorno
+   conta fatto con qualsiasi corsa; nei piani a forme «Try N km» solo se N
+   non supera la distanza del giorno di oltre il 10 % (più corta sì).
 4. **I testi** in en/it/de/fr/es: dopo le risposte 1–3.
 5. **La nota sulla sicurezza**: proposta — una riga fissa sotto
    l'interruttore e alla prima apertura: «The shape changes the route, not

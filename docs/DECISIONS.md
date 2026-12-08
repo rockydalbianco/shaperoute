@@ -679,6 +679,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0448 — La vela disegna forme sull'acqua (TASK-533 G): il motore della canoa con la fascia della vela, al mare fra 300 m e 1 NM dalla riva, sul lago tutto il lago oltre 150 m; distanze 2–10 NM al lago e 2–5 al mare, passo 1, con un errore proprio oltre 5 NM al mare; tratto dalla riva fino a 1,5 km; niente esempi in «Explore», fuori dal gioco; l'acqua sul server da file preparati · 2026-12-05 · Proposta
 - ADR-0445 — La chiave del telefono nelle creazioni che si ritentano (TASK-569): un `client_key` facoltativo per i messaggi di gruppo e le lezioni di yoga, unico per autore (e gruppo); una sola coda «un giro alla volta» nell'app · 2026-12-05 · Attiva
 - ADR-0365 — I test dell'API su una copia di un database migrato una volta per giro (TASK-559 C1b, assorbe TASK-439): `migrated_database_url` copia un modello migrato a inizio giro, `database_url` resta vuoto, mai tutti e due in un test · 2026-12-05 · Attiva
 - ADR-0437 — CI per area (TASK-559 C2): una PR solo dell'app fa girare solo il job mobile; `CROSS_READS` elenca i file dell'app letti dagli altri job, `tools/test_ci_cross_reads.py` la tiene onesta · 2026-12-05 · Attiva
@@ -692,6 +693,71 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0448 — La vela disegna forme sull'acqua
+
+**Stato**: Proposta · 2026-12-05 · TASK-533 parte G. Scelte di prodotto
+dell'utente del 2026-12-05 (fascia, distanze, testi, Explore e gioco); il
+resto deciso dall'agente su delega dell'utente; numero dal Coordinatore
+(fork 4). Rimanda ad ADR-0428, che lo annunciava («la vela disegna forme
+in una parte a sé, dopo»).
+
+**Contesto**: la vela esce registrata senza forma con windsurf, kite e surf
+(ADR-0428, scelta 7 «Vela subito registrata, "Disegna" dopo»). La canoa
+disegna già sull'acqua dal TASK-191: l'acqua è un'area costruita da
+OpenStreetMap (`water.py`) e la forma posata dove ci sta è il percorso
+(`water_fit.py`, ADR-0154), entro 1 km dalla riva (ADR-0161); il nuoto vi
+mette una fascia sua (`swim_water.py`, ADR-0283). Le misure della parte 0
+(`out/TASK-533/g-bench/`): con una fascia da vela lo stesso motore disegna
+cerchio, cuore e stella fino a 10 NM sul Garda sud, fino a 5 NM sul Garda
+nord, fino a 3 NM al mare con 1 NM di fascia, in 0,3–2,7 s; Overpass non
+regge i riquadri della vela (32–45 km).
+
+**Decisione**:
+- **La fascia** (scelta dell'utente «1 NM al mare, lago intero»): al mare
+  fra 300 m e 1 NM (1852 m) dalla riva, sul lago tutto il lago oltre 150 m
+  dalla riva; moli, frangiflutti, scogliere, porti e marine tenuti lontani
+  come dalla canoa. In `sail_water.py`, sopra `water.build_area`: l'acqua,
+  la terra, gli ostacoli e i punti di riva sono quelli della canoa.
+- **Le distanze** (scelta dell'utente «Al mare 2–5, lago 2–10»): 2–10 NM,
+  passo 1; il contratto resta in metri (3704–18520), le miglia nautiche
+  sono dell'app. «Disegna» non sa se si è al mare o al lago: lo sa il
+  motore, che al mare oltre 5 NM rifiuta prima di posare la forma con
+  `SeaDistanceError` (un `WaterFitError` col suo `best_distance_m` a
+  9260 m), e l'app dice «At sea, sailing routes go up to 5 NM.». Al mare
+  vuol dire che la fascia a portata della partenza è del mare.
+- **Il tratto dalla riva alla forma** fino a 1,5 km (la canoa 300 m):
+  con la forma ad almeno 300 m da una spiaggia, 300 m di tratto non bastano
+  (misurato: al mare nessuna forma esce). `water_fit.fit_shape` prende
+  `approach_max_m`, col 300 m della canoa come valore di partenza: canoa e
+  nuoto disegnano gli stessi percorsi (prova `test_same_routes`).
+- **La partenza** resta quella della canoa: il punto di riva raggiungibile
+  a piedi più vicino; porti e marine restano ostacoli.
+- **Il vento non decide** (ADR-0428): il motore non lo usa; controvento la
+  barca segue la linea a bordi, e lo dice l'avviso «Before you sail»
+  (testi approvati dall'utente, nella parte G del task).
+- **Explore e il gioco** (scelta dell'utente «Niente esempi, fuori dal
+  gioco»): nessun esempio pronto e nessuna notte di `draw_examples`; la
+  vela fuori dal gioco delle forme e dalle sfide, come la canoa.
+- **Le parti**: G1 il motore (la vela in `ENGINE_ONLY`, `sailing.py`,
+  `sail_water.py`, `--activity sailing`), G2 contratto, API, migrazione e
+  i file dell'acqua sul server, G3 l'app.
+
+**Motivo**: la canoa ha già tutto quello che serve a disegnare in acqua
+aperta; una fascia sua tiene il codice della canoa com'è, come ha fatto il
+nuoto. Il tetto al mare è quello che 1 NM di fascia regge davvero. Il
+tratto più lungo è il minimo che rende possibile una fascia lontana dalla
+riva.
+
+**Conseguenze**: l'impronta del motore cambia senza cambiare i percorsi:
+righe in `SAME_ROUTES_AS` con la prova. La vela passa da sport registrato a
+sport disegnato in G2: `RUN_ACTIVITIES` cambia ordine e le app vecchie
+conoscono la vela solo come registrata, quindi G2 dice cosa riceve
+un'app all'OTA 37 e alla 1.2.0 prima del passo sul server. Sul server
+l'acqua della vela viene da file preparati dall'estratto Italia (Garda
+intero e i tratti di costa scelti): dove non c'è, «Map data unavailable».
+Il telefono non disegna sull'acqua: `engine.zip` cambia solo in G2.
+
 
 ## ADR-0437 — CI per area: ogni job gira solo per i file che legge, le letture incrociate dell'app in una lista tenuta onesta da un test
 
@@ -2116,7 +2182,8 @@ aggiungere ICON-EU. Le app vecchie non ricevono i post dei quattro sport
 (ADR-0328). L'orologio li ha solo con una build nativa nuova. È un filone
 nuovo rispetto ai tre del 2026-11-26: l'ordine lo decide il Coordinatore
 con l'utente. Quattro sport in più da mantenere in icone, traduzioni,
-Salute, orologio e scheda dello store.
+Salute, orologio e scheda dello store. La vela che disegna: ADR-0448
+(parte G, 2026-12-05).
 
 ## ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi: il salto chiesto allo scorrimento di «Draw»
 

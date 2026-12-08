@@ -178,7 +178,7 @@ class Box:
 # view when the owner chose the followers or everyone, a stranger's when it
 # chose everyone. `near` is who gets the point itself; `last` the latest
 # point, `slow` the latest at the start of the minute, `first` the first.
-DOTS_SQL = (
+_SEEN_SQL = (
     "SELECT s.id AS share_id, s.activity, s.paused, s.stats,"
     f" {person_columns(True)},"
     " s.user_id = %(viewer)s AS mine,"
@@ -206,13 +206,18 @@ DOTS_SQL = (
     + " AND (m.audience = 'everyone' OR "
     + follows_sql("%(viewer)s", "s.user_id")
     + ")))"
-    " AND last.lat BETWEEN %(south)s AND %(north)s"
+)
+# Those in the box the map shows, whoever is nearest to the viewer first.
+DOTS_SQL = (
+    _SEEN_SQL + " AND last.lat BETWEEN %(south)s AND %(north)s"
     " AND (%(all_lon)s"
     " OR (NOT %(across)s AND last.lon BETWEEN %(west)s AND %(east)s)"
     " OR (%(across)s AND (last.lon >= %(west)s OR last.lon <= %(east)s)))"
     " ORDER BY near DESC, s.created_at DESC, s.id"
     " LIMIT %(limit)s"
 )
+# Those of one account, %(owner)s, the newest first.
+OWNER_SQL = _SEEN_SQL + " AND s.user_id = %(owner)s ORDER BY s.created_at DESC, s.id"
 
 
 def _dot(row: DictRow) -> LiveMapDotBody | None:
@@ -241,6 +246,28 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
         distance_m=stats.get("distance_m"),
         duration_s=stats.get("duration_s"),
     )
+
+
+def shown_share(conn: Any, viewer_id: int, owner_id: int, now: datetime) -> UUID | None:
+    """The share of `owner_id` that the viewer sees on the map now, by the
+    rules of GET /live-map; None when it sees none: a stranger, too, while
+    the share is too near where it began. For who acts on what the map
+    shows (live_cheers.py): one rule, read here."""
+    rows = conn.execute(
+        OWNER_SQL,
+        {
+            "viewer": viewer_id,
+            "owner": owner_id,
+            "now": now,
+            "fresh": now - STALE_AFTER,
+            "minute": now.replace(second=0, microsecond=0),
+        },
+    ).fetchall()
+    for row in rows:
+        if _dot(row) is not None:
+            found: UUID = row["share_id"]
+            return found
+    return None
 
 
 @dataclass

@@ -94,6 +94,72 @@ const APPROVED: readonly (readonly [key: string, name: string, howTo: string])[]
     "Three-legged dog",
     "From Downward dog, lift one leg high behind you, hips level.",
   ],
+  // Part A2.
+  [
+    "halfSidePlank",
+    "Half side plank",
+    "On one hand and the knee below it, the other leg long to the side. Lift your hips, top arm up.",
+  ],
+  [
+    "eightPoints",
+    "Eight points",
+    "From plank, lower knees, chest and chin to the floor. Hips stay up, elbows close to your ribs.",
+  ],
+  [
+    "forearmPlank",
+    "Forearm plank",
+    "On your forearms and toes, body in one line from head to heels. Elbows under your shoulders.",
+  ],
+  [
+    "forearmSidePlank",
+    "Forearm side plank",
+    "On one forearm, elbow under the shoulder, feet stacked. Lift your hips into one long line.",
+  ],
+  [
+    "upwardPlank",
+    "Upward plank",
+    "Sit with legs long, hands behind you. Press up and lift your hips until your body is one straight line.",
+  ],
+  [
+    "halfBoat",
+    "Half boat",
+    "Sit, lean back a little and lift your feet, knees bent, shins level. Arms reach forward.",
+  ],
+  [
+    "sideCrow",
+    "Side crow",
+    "Squat and twist, hands on the floor beside you, knees on one upper arm. Tip forward, feet up.",
+  ],
+  [
+    "wildThing",
+    "Wild thing",
+    "From a side plank, step the top foot behind you and lift your hips high, top arm over your head.",
+  ],
+  [
+    "babyCobra",
+    "Baby cobra",
+    "Lie on your belly, hands by your chest. Lift your chest a little with your back, hands light.",
+  ],
+  [
+    "crocodile",
+    "Crocodile",
+    "Lie on your belly, forehead on your stacked hands, legs relaxed. Breathe into your belly.",
+  ],
+  [
+    "supportedBridge",
+    "Supported bridge",
+    "On your back, knees bent. Lift your hips and rest them on a block or cushion, arms by your sides.",
+  ],
+  [
+    "supportedFish",
+    "Supported fish",
+    "Lie back over a rolled blanket under your shoulder blades, head down. Arms open, palms up.",
+  ],
+  [
+    "wheel",
+    "Wheel",
+    "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.",
+  ],
 ];
 
 const keysWhere = (test: (exercise: (typeof YOGA_MORE_EXERCISES)[number]) => boolean) =>
@@ -162,16 +228,25 @@ describe("the yoga poses TASK-584 adds", () => {
     }
   });
 
-  it("are held one side at a time, but for the half fold, the star, the thunderbolt and the rabbit", () => {
+  it("are held one side at a time, but for the ones both sides share", () => {
     expect(keysWhere((exercise) => !exercise.sides)).toEqual([
       "halfFold",
       "star",
       "thunderbolt",
       "rabbit",
+      "eightPoints",
+      "forearmPlank",
+      "upwardPlank",
+      "halfBoat",
+      "babyCobra",
+      "crocodile",
+      "supportedBridge",
+      "supportedFish",
+      "wheel",
     ]);
   });
 
-  it("keep the four the list calls intense for whoever asks «Intense»", () => {
+  it("keep the ones the list calls intense for whoever asks «Intense»", () => {
     for (const exercise of YOGA_MORE_EXERCISES) {
       expect(["gentle", "intense"]).toContain(exercise.level);
     }
@@ -180,6 +255,9 @@ describe("the yoga poses TASK-584 adds", () => {
       "standingSplit",
       "handToBigToe",
       "revolvedHalfMoon",
+      "sideCrow",
+      "wildThing",
+      "wheel",
     ]);
   });
 
@@ -204,17 +282,35 @@ describe("the yoga poses TASK-584 adds", () => {
       "revolvedLowLunge",
       "rabbit",
       "threeLeggedDog",
+      "halfSidePlank",
+      "eightPoints",
+      "forearmPlank",
+      "forearmSidePlank",
+      "upwardPlank",
+      "halfBoat",
+      "sideCrow",
+      "wildThing",
+      "babyCobra",
+      "crocodile",
+      "supportedBridge",
+      "supportedFish",
+      "wheel",
     ]);
   });
 
-  it("are held 20 seconds where they take strength or balance, a minute to sit, 30 otherwise", () => {
+  it("are held 20 seconds where they take strength or balance, a minute to sit or rest, 30 otherwise", () => {
     for (const exercise of YOGA_MORE_EXERCISES) {
       expect([20, 30, 60]).toContain(exercise.seconds);
       if (exercise.level === "intense") {
         expect(exercise.seconds).toBe(20);
       }
     }
-    expect(keysWhere((exercise) => exercise.seconds === 60)).toEqual(["thunderbolt"]);
+    expect(keysWhere((exercise) => exercise.seconds === 60)).toEqual([
+      "thunderbolt",
+      "crocodile",
+      "supportedBridge",
+      "supportedFish",
+    ]);
   });
 
   it("say how in one or two short sentences", () => {

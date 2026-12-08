@@ -2260,6 +2260,47 @@ export const FR: Table = {
   "From Downward dog, lift one leg high behind you, hips level.":
     "Depuis le Chien tête en bas, lève une jambe haut derrière toi, hanches à niveau.",
   // end of TASK-584 part A1
+  // TASK-584 part A2
+  "Half side plank": "Demi-planche latérale",
+  "Eight points": "Huit points",
+  "Forearm plank": "Planche sur les avant-bras",
+  "Forearm side plank": "Planche latérale sur l'avant-bras",
+  "Upward plank": "Planche inversée",
+  "Half boat": "Demi-bateau",
+  "Side crow": "Corbeau latéral",
+  "Wild thing": "Wild thing",
+  "Baby cobra": "Petit cobra",
+  Crocodile: "Crocodile",
+  "Supported bridge": "Pont soutenu",
+  "Supported fish": "Poisson soutenu",
+  Wheel: "Roue",
+  "On one hand and the knee below it, the other leg long to the side. Lift your hips, top arm up.":
+    "Sur une main et le genou en dessous, l'autre jambe longue sur le côté. Lève le bassin, bras du dessus en haut.",
+  "From plank, lower knees, chest and chin to the floor. Hips stay up, elbows close to your ribs.":
+    "Depuis la planche, descends genoux, poitrine et menton au sol. Le bassin reste haut, coudes près des côtes.",
+  "On your forearms and toes, body in one line from head to heels. Elbows under your shoulders.":
+    "Sur les avant-bras et la pointe des pieds, le corps aligné de la tête aux talons. Coudes sous les épaules.",
+  "On one forearm, elbow under the shoulder, feet stacked. Lift your hips into one long line.":
+    "Sur un avant-bras, coude sous l'épaule, pieds l'un sur l'autre. Lève le bassin pour former une longue ligne.",
+  "Sit with legs long, hands behind you. Press up and lift your hips until your body is one straight line.":
+    "Assieds-toi jambes tendues, mains derrière toi. Pousse et lève le bassin jusqu'à ce que le corps soit une ligne droite.",
+  "Sit, lean back a little and lift your feet, knees bent, shins level. Arms reach forward.":
+    "Assieds-toi, penche-toi un peu en arrière et lève les pieds, genoux pliés, tibias à l'horizontale. Bras devant.",
+  "Squat and twist, hands on the floor beside you, knees on one upper arm. Tip forward, feet up.":
+    "Accroupis-toi et tourne, mains au sol sur le côté, genoux sur un bras. Bascule en avant, pieds en l'air.",
+  "From a side plank, step the top foot behind you and lift your hips high, top arm over your head.":
+    "Depuis la planche latérale, pose le pied du dessus derrière toi et lève haut le bassin, bras du dessus au-dessus de la tête.",
+  "Lie on your belly, hands by your chest. Lift your chest a little with your back, hands light.":
+    "À plat ventre, mains près de la poitrine. Soulève un peu la poitrine avec le dos, mains légères.",
+  "Lie on your belly, forehead on your stacked hands, legs relaxed. Breathe into your belly.":
+    "À plat ventre, front sur les mains posées l'une sur l'autre, jambes relâchées. Respire dans le ventre.",
+  "On your back, knees bent. Lift your hips and rest them on a block or cushion, arms by your sides.":
+    "Sur le dos, genoux pliés. Lève le bassin et pose-le sur une brique ou un coussin, bras le long du corps.",
+  "Lie back over a rolled blanket under your shoulder blades, head down. Arms open, palms up.":
+    "Allonge-toi sur le dos, une couverture roulée sous les omoplates, tête au sol. Bras ouverts, paumes vers le haut.",
+  "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
+    "Sur le dos, mains près des oreilles, pieds à plat. Pousse en arche, bras et jambes tendus.",
+  // end of TASK-584 part A2
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un bon début de journée",
   "Wind down before sleep": "Détends-toi avant de dormir",

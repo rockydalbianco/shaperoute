@@ -66,8 +66,11 @@ struct RouteRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
+            // The title says the route: VoiceOver leaves the emoji out
+            // (TASK-587).
             Text(sport?.emoji ?? "•")
                 .font(.title3)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: kept.route.title)
                     .font(.headline)

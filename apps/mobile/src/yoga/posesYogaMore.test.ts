@@ -10,17 +10,28 @@ import {
   span,
 } from "../stretch/poses";
 import { YOGA_MORE_EXERCISES } from "./exercisesYogaMore";
+import { COBRA } from "./posesYoga";
 import {
+  BABY_COBRA,
+  CROCODILE,
+  EIGHT_POINTS,
+  FOREARM_PLANK,
+  HALF_BOAT,
   HALF_CAMEL,
   HAND_TO_BIG_TOE,
   RABBIT,
   REVOLVED_HALF_MOON,
   REVOLVED_SIDE_ANGLE,
   REVOLVED_TRIANGLE,
+  SIDE_CROW,
   STANDING_SPLIT,
+  SUPPORTED_BRIDGE,
+  SUPPORTED_FISH,
   THREE_LEGGED_DOG,
   THUNDERBOLT,
   TIGER,
+  UPWARD_PLANK,
+  WHEEL,
 } from "./posesYogaMore";
 
 const LEG = LENGTH.thighFar + LENGTH.shinFar;
@@ -37,12 +48,12 @@ function above(pose: Pose, y: number): number {
   return grounding(pose) - y;
 }
 
-/** The poses TASK-584 draws from the side: STAR and GATE are seen from the front. */
+/** The poses TASK-584 draws from the side; the others are seen from the front. */
 const sides = YOGA_MORE_EXERCISES.filter((exercise) => exercise.front === undefined);
 
 describe("the yoga poses of TASK-584 seen from the side", () => {
-  it("are fifteen, each with every segment and a breath of a few degrees", () => {
-    expect(sides).toHaveLength(15);
+  it("are twenty-five, each with every segment and a breath of a few degrees", () => {
+    expect(sides).toHaveLength(25);
     for (const exercise of sides) {
       for (const segment of SEGMENTS) {
         expect(typeof exercise.pose[segment]).toBe("number");
@@ -152,5 +163,83 @@ describe("the yoga poses of TASK-584, one by one", () => {
     expect(above(THREE_LEGGED_DOG, forearmNear.to.y)).toBeLessThan(ON);
     expect(above(THREE_LEGGED_DOG, footFar.from.y)).toBeLessThan(ON);
     expect(shinNear.to.y).toBeLessThan(-0.1);
+  });
+
+  it("hold the body in one line on the forearms, the toes down, for the forearm plank", () => {
+    const { footNear, forearmFar, forearmNear } = bones(FOREARM_PLANK);
+    expect(above(FOREARM_PLANK, forearmFar.to.y)).toBeLessThan(ON);
+    expect(above(FOREARM_PLANK, forearmNear.to.y)).toBeLessThan(ON);
+    expect(above(FOREARM_PLANK, footNear.to.y)).toBeLessThan(ON);
+    expect(FOREARM_PLANK.shinNear).toBe(FOREARM_PLANK.thighNear);
+    expect(FOREARM_PLANK.upperArmNear).toBe(0);
+  });
+
+  it("lower knees, chest and chin for the eight points, the hips up", () => {
+    const { head, thighNear, torso } = bones(EIGHT_POINTS);
+    expect(above(EIGHT_POINTS, thighNear.to.y)).toBeLessThan(ON);
+    expect(above(EIGHT_POINTS, torso.to.y)).toBeLessThan(HAND + 0.05);
+    expect(above(EIGHT_POINTS, head.to.y)).toBeLessThan(HAND + 0.05);
+    expect(above(EIGHT_POINTS, 0)).toBeGreaterThan(0.1);
+  });
+
+  it("lift the hips into one line on the hands and heels for the upward plank", () => {
+    const { forearmNear, shinNear } = bones(UPWARD_PLANK);
+    expect(above(UPWARD_PLANK, forearmNear.to.y)).toBeLessThan(HAND);
+    expect(above(UPWARD_PLANK, shinNear.to.y)).toBeLessThan(ON);
+    expect(UPWARD_PLANK.shinNear).toBe(UPWARD_PLANK.thighNear);
+    expect(UPWARD_PLANK.forearmNear).toBe(UPWARD_PLANK.upperArmNear);
+    expect(above(UPWARD_PLANK, 0)).toBeGreaterThan(0.15);
+  });
+
+  it("sit with the feet off the floor and the shins level for the half boat", () => {
+    const { footNear, shinNear } = bones(HALF_BOAT);
+    expect(above(HALF_BOAT, 0)).toBeLessThan(ON);
+    expect(above(HALF_BOAT, footNear.to.y)).toBeGreaterThan(0.1);
+    expect(Math.abs(shinNear.to.y - shinNear.from.y)).toBeLessThan(0.03);
+  });
+
+  it("balance on the hands with the feet off the floor for the side crow", () => {
+    const { footNear, forearmNear, shinNear } = bones(SIDE_CROW);
+    expect(above(SIDE_CROW, forearmNear.to.y)).toBeLessThan(ON);
+    expect(above(SIDE_CROW, shinNear.to.y)).toBeGreaterThan(0.05);
+    expect(above(SIDE_CROW, footNear.to.y)).toBeGreaterThan(0.05);
+  });
+
+  it("lie on the belly, the legs flat, for the baby cobra and the crocodile; only the cobra lifts the chest", () => {
+    for (const pose of [BABY_COBRA, CROCODILE]) {
+      const { shinNear, thighNear } = bones(pose);
+      expect(above(pose, thighNear.to.y)).toBeLessThan(ON);
+      expect(above(pose, shinNear.to.y)).toBeLessThan(ON);
+    }
+    // Clearly higher than the crocodile, still lower than the full cobra.
+    expect(above(BABY_COBRA, bones(BABY_COBRA).head.to.y)).toBeGreaterThan(
+      above(CROCODILE, bones(CROCODILE).head.to.y) + 0.12,
+    );
+    expect(BABY_COBRA.torso).toBeLessThan(COBRA.torso);
+    expect(above(BABY_COBRA, bones(BABY_COBRA).forearmNear.to.y)).toBeLessThan(HAND);
+  });
+
+  it("rest the shoulders down and the hips up on a block for the supported bridge, the feet flat", () => {
+    const { shinNear, torso } = bones(SUPPORTED_BRIDGE);
+    expect(above(SUPPORTED_BRIDGE, shinNear.to.y)).toBeLessThan(ON);
+    expect(above(SUPPORTED_BRIDGE, torso.to.y)).toBeLessThan(HAND);
+    expect(above(SUPPORTED_BRIDGE, 0)).toBeGreaterThan(0.08);
+  });
+
+  it("lie back over a roll for the supported fish, the legs long, the head lower than the chest", () => {
+    const { head, shinNear, torso } = bones(SUPPORTED_FISH);
+    expect(above(SUPPORTED_FISH, shinNear.to.y)).toBeLessThan(ON);
+    expect(above(SUPPORTED_FISH, 0)).toBeLessThan(ON);
+    expect(above(SUPPORTED_FISH, head.to.y)).toBeLessThan(
+      above(SUPPORTED_FISH, torso.to.y),
+    );
+  });
+
+  it("arch up on hands and feet for the wheel, the hips highest", () => {
+    const { forearmNear, shinNear } = bones(WHEEL);
+    expect(above(WHEEL, forearmNear.to.y)).toBeLessThan(HAND);
+    expect(above(WHEEL, shinNear.to.y)).toBeLessThan(ON);
+    expect(above(WHEEL, 0)).toBeGreaterThan(0.3);
+    expect(WHEEL.forearmNear).toBe(WHEEL.upperArmNear);
   });
 });

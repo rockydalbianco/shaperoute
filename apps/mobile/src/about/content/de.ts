@@ -12,7 +12,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5. Dezember 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). */
-const PRIVACY_UPDATED = "7. Dezember 2026";
+const PRIVACY_UPDATED = "8. Dezember 2026";
 
 const help: AboutDocument = {
   title: "So funktioniert MuW",
@@ -475,6 +475,12 @@ const privacy: AboutDocument = {
       heading: "Live teilen",
       blocks: [
         "Während einer Aktivität kannst du auf «Live teilen» tippen, um einen Link zu erstellen. Solange du teilst, erhält unser Server alle 15 Sekunden deine genaue Position mit der Uhrzeit, die Werte der Aktivität (Distanz, Zeit, Pace oder Tempo, Höhenmeter, Kalorien) und deinen Puls, wenn eine Uhr ihn sendet. Wer den Link hat, sieht sie auf einer Seite von getmuw.app, ohne Konto: Du entscheidest, wem du ihn schickst, und wer ihn hat, kann ihn weitergeben. Der Link ist zufällig und nicht zu erraten; unser Server speichert nur einen Hash davon. Er funktioniert eine Stunde nach dem Ende der Aktivität nicht mehr, spätestens 24 Stunden nach ihrem Beginn, oder sobald du das Teilen beendest; dann werden die Positionen und der Puls gelöscht. Dein Puls ist ein Gesundheitsdatum: Er wird nur geteilt, nachdem du es auf dem Bildschirm vor dem Link gelesen hast. Die Karte auf dieser Seite kommt von OpenFreeMap, das die Internetadresse (IP) der Person sieht, die sie öffnet, aber weder den Link noch deine Position. Zum Teilen brauchst du ein Konto; wenn du das Konto löschst, werden auch seine Freigaben gelöscht.",
+      ],
+    },
+    {
+      heading: "Diese Website",
+      blocks: [
+        "getmuw.app setzt keine Cookies und hat weder Statistiken noch Werbung. Wie jede Website sieht unser Server die Internetadresse (IP) der Person, die eine Seite öffnet, um sie ihr zu senden, und führt kein Protokoll der Besuche: Nur technische Fehlerzeilen können eine Adresse enthalten; sie bleiben im Systemprotokoll des Servers, bis es geleert wird. Die Seiten einer Live-Freigabe und eines Beitrags laden ihre Karte von OpenFreeMap, das diese Adresse ebenfalls sieht, aber nicht, wer du bist.",
       ],
     },
     {

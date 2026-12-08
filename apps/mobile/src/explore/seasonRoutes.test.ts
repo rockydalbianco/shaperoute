@@ -38,7 +38,17 @@ test("asks every figure with the key; one failing leaves the others", async () =
   const fetchFn = jest.fn((url: RequestInfo | URL) =>
     String(url).includes("shape=NOEL")
       ? Promise.reject(new Error("offline"))
-      : Promise.resolve(Response.json({ routes: [{ ...routes[0], id: String(url) }] })),
+      : Promise.resolve(
+          Response.json({
+            routes: [
+              {
+                ...routes[0],
+                shape: new URL(String(url)).searchParams.get("shape"),
+                id: String(url),
+              },
+            ],
+          }),
+        ),
   );
   const found = await fetchSeason(
     "http://api",
@@ -65,4 +75,17 @@ test("a bad answer is no routes, never a throw", async () => {
   await expect(
     fetchSeason("http://api", TRENTO, ["heart"], { fetchFn }),
   ).resolves.toEqual([]);
+});
+
+test("keeps only the routes of the figure asked for", async () => {
+  // An API, or a test's stand-in, that answers with other shapes: none.
+  const fetchFn = jest.fn(() => Promise.resolve(Response.json(list)));
+  expect(
+    await fetchSeason("http://api", TRENTO, ["christmas_tree"], { fetchFn }),
+  ).toEqual([]);
+  const hearts = await fetchSeason("http://api", TRENTO, ["heart"], { fetchFn });
+  expect(hearts.length).toBeGreaterThan(0);
+  expect(hearts.every((r) => r.shape === "heart")).toBe(true);
+  const words = await fetchSeason("http://api", TRENTO, ["CIAO"], { fetchFn });
+  expect(words.every((r) => r.word === "CIAO")).toBe(true);
 });

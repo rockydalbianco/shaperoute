@@ -20,7 +20,13 @@ const card = (route: RecommendedRoute) => (
 function byFigure() {
   return jest.fn((url: RequestInfo | URL) => {
     const figure = new URL(String(url)).searchParams.get("shape");
-    return Promise.resolve(Response.json({ routes: [{ ...routes[0], id: figure }] }));
+    const own =
+      figure !== null && /^[A-Z]+$/.test(figure)
+        ? { shape: null, word: figure, style: "round" }
+        : { shape: figure, word: null, style: null };
+    return Promise.resolve(
+      Response.json({ routes: [{ ...routes[0], ...own, id: figure }] }),
+    );
   });
 }
 

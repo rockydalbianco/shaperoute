@@ -270,8 +270,8 @@ file; qui la riga per sapere chi c'è e cosa viene dopo.
 | 585 | Orologio: allenamenti non mescolati né persi (JS) | 0455 | Done (#2185, #2190); restano OTA 40 e prova |
 | 586 | Orologio: allenamenti non persi (nativo) | 0457 | A (#2194) e B1 (#2196) in `main`; il resto al taglio nativo |
 | 587 | Apple Watch: batteria, VoiceOver, pulizia | 0458 | A1 #2195, A2 #2202, D #2204, B #2206 in `main`; C al taglio nativo |
-| 588 | Sito: difetti, accessibilità, SEO, merch fuori | — | A #2189, B #2197, C #2200 in `main`; resta D |
-| 589 | Sito: testi allineati all'app | — | A #2192, C #2207, B #2209 in `main`; D in PR |
+| 588 | Sito: difetti, accessibilità, SEO, merch fuori | — | A #2189, B #2197, C #2200 in `main`; D pronta in locale, aspettava 589 |
+| 589 | Sito: testi allineati all'app | — | Done (2026-12-08): A #2192, C #2207, B #2209, D #2210 in `main` |
 | 590 | Traduzioni: correzioni, «tu» in francese, decimali | 0454 | Done (2026-12-08); escono con l'OTA 40 |
 | 591 | Permessi iOS: testi tradotti | — | Codice in `main` (#2191); resta la build nativa |
 | 592 | La mappa Live e il tifo | 0456 | Parte 0 chiusa il 2026-12-08; A (server, migrazione 0113) dopo il via |

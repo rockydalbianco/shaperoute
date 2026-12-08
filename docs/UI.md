@@ -187,7 +187,10 @@ https://claude.ai/artifact/XRMFiZ9BWbWnKkdJ9Udtjf. Sei regole, tutte in
    Le pagine vuote con un pulsante (TASK-509): il Feed «All» senza post
    ha «Record now», senza account «Log in» (apre «Profile»); il Coach
    senza allenamenti non mostra la scheda del corpo né «Based on your
-   last 4 weeks» e ha «Go to your workouts» (torna a «Today»); «Explore»
+   last 4 weeks» e ha «Go to your workouts» (torna a «Today»); la sua
+   riga su «Today» dice allora «Tips come after your next workout»
+   (TASK-535 E), e in «Workouts» sotto il titolo «This month» la riga dice
+   solo «0 times» / «1 time» / «N times»; «Explore»
    senza partenza ha «My position», che chiede la posizione come «Draw»,
    e nasconde il sottotitolo finché la partenza non c'è.
    Nel foglio «Add to Feed» ogni voce ha a sinistra un'icona a linea
@@ -4883,6 +4886,11 @@ mostra le lettere unite da linee dritte sulla base.
   schermo: il nome dell'esercizio a ogni cambio, «Switch sides», e i
   secondi che restano ogni dieci; la figura non è un elemento. Nessuna
   dipendenza nuova; disegni, nomi e testi sono nostri, non di bEND.
+  Uscendo dall'app (una telefonata, un'altra app, il telefono bloccato)
+  la schermata va in pausa e il tempo fuori è una pausa della sessione;
+  tornando aspetta «Resume» (TASK-535 C). Tick e campanella, anche quella
+  del recupero in palestra, si sentono col tasto silenzioso, mescolati
+  alla musica senza abbassarla; durante una corsa tacciono.
 - **La home dello stretching** (TASK-520 parti D1, D2 e G, ADR-0415; schizzo
   approvato dall'utente il 2026-11-27): in «Draw», con lo sport
   «Stretching», al posto delle tre routine di prima
@@ -4936,8 +4944,9 @@ mostra le lettere unite da linee dritte sulla base.
   altre, col nome della categoria.
 - **La pagina di un esercizio** (TASK-520 parte E;
   `src/stretch/ExercisePage.tsx`): si apre toccando un esercizio nella
-  lista di una categoria, a tutto schermo, con ✕ in alto a destra. Il
-  nome; la figura che ripete l'esercizio dentro un **anello di 48
+  lista di una categoria, a tutto schermo, con ✕ in alto a destra, ferma:
+  la figura già nella posa e il tempo pieno, finché non si tocca ▶
+  (TASK-535 B). Il nome; la figura che ripete l'esercizio dentro un **anello di 48
   puntini** del colore del gruppo, che si spengono coi secondi (l'ultimo
   acceso è più grande); il tempo in grande con il tasto pausa («Pause» /
   «Play» al lettore di schermo); sotto, il lato («Right side», «Left
@@ -4954,11 +4963,13 @@ mostra le lettere unite da linee dritte sulla base.
   schermo non trova i puntini.
 - **Il video di una routine** (TASK-520 parte F, ADR-0415 aggiunta F;
   `src/stretch/routineVideo.ts`, `src/stretch/RoutineVideoButton.tsx`):
-  nella pagina di una categoria la pastiglia **«Export video»** fa un
+  nella pagina di una categoria la pastiglia **«Export video»**, piccola
+  in fondo accanto a «Start», che resta il pulsante principale (TASK-535
+  B; prima era in alto accanto alla ✕), fa un
   video verticale (1080 × 1920, 16–28 secondi, senza musica) della routine
   com'è scelta in quel momento e apre il foglio di condivisione del
   telefono. Mentre lo fa la pastiglia dice «Making the video… 42%» e non
-  si può premere di nuovo; se non riesce, sotto compare la riga del video
+  si può premere di nuovo; se non riesce, sopra la riga in fondo compare la riga del video
   della corsa («The video could not be made. Try again.», «This phone
   cannot make the video.», «This phone cannot open the share sheet.»).
   Il video: in apertura la figura in piedi vista di fronte, «Stretching ·

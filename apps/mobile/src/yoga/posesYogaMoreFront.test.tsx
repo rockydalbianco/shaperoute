@@ -16,7 +16,18 @@ import {
   mirrorFrontBreath,
 } from "../stretch/posesFront";
 import { YOGA_MORE_EXERCISES } from "./exercisesYogaMore";
-import { GATE, GATE_BREATH, STAR, STAR_BREATH } from "./posesYogaMoreFront";
+import {
+  FOREARM_SIDE_PLANK,
+  FOREARM_SIDE_PLANK_BREATH,
+  GATE,
+  GATE_BREATH,
+  HALF_SIDE_PLANK,
+  HALF_SIDE_PLANK_BREATH,
+  STAR,
+  STAR_BREATH,
+  WILD_THING,
+  WILD_THING_BREATH,
+} from "./posesYogaMoreFront";
 
 const LEG = FRONT_LENGTH.thighLeft + FRONT_LENGTH.shinLeft;
 /** How close counts as touching, in shares of the height. */
@@ -25,8 +36,14 @@ const ON = 0.02;
 const fronts = YOGA_MORE_EXERCISES.filter((exercise) => exercise.front !== undefined);
 
 describe("the yoga poses of TASK-584 seen from the front, on either side", () => {
-  it("are the star and the gate, each with every segment and a breath of a few degrees", () => {
-    expect(fronts.map((exercise) => exercise.key)).toEqual(["star", "gate"]);
+  it("are the star, the gate and the side planks, each with every segment and a breath of a few degrees", () => {
+    expect(fronts.map((exercise) => exercise.key)).toEqual([
+      "star",
+      "gate",
+      "halfSidePlank",
+      "forearmSidePlank",
+      "wildThing",
+    ]);
     for (const exercise of fronts) {
       const turns = Object.values(exercise.frontBreath ?? {});
       expect(turns.length).toBeGreaterThan(0);
@@ -146,6 +163,51 @@ describe("the star and the gate", () => {
       expect(head.to.x).toBeLessThan(-0.1);
       expect(forearmRight.to.y).toBeLessThan(upperArmRight.from.y);
       expect(forearmRight.to.x).toBeLessThan(upperArmRight.from.x);
+    }
+  });
+});
+
+describe("the side planks of part A2", () => {
+  it("lift the hips on one hand and the knee below it for the half side plank, the top arm up", () => {
+    for (const pose of [
+      HALF_SIDE_PLANK,
+      deepenFront(HALF_SIDE_PLANK, HALF_SIDE_PLANK_BREATH),
+    ]) {
+      const { forearmLeft, forearmRight, head, shinRight, thighLeft } =
+        frontBones(pose);
+      const ground = frontGrounding(pose);
+      expect(ground - forearmLeft.to.y).toBeLessThan(ON);
+      expect(ground - thighLeft.to.y).toBeLessThan(ON);
+      expect(ground - shinRight.to.y).toBeLessThan(ON);
+      expect(forearmRight.to.y).toBeLessThan(head.to.y);
+    }
+  });
+
+  it("rest on one forearm for the forearm side plank, the feet stacked, the top arm up", () => {
+    for (const pose of [
+      FOREARM_SIDE_PLANK,
+      deepenFront(FOREARM_SIDE_PLANK, FOREARM_SIDE_PLANK_BREATH),
+    ]) {
+      const { forearmRight, head, shinLeft, shinRight, upperArmLeft } =
+        frontBones(pose);
+      const ground = frontGrounding(pose);
+      expect(ground - upperArmLeft.to.y).toBeLessThan(ON);
+      expect(ground - shinLeft.to.y).toBeLessThan(ON);
+      expect(ground - shinRight.to.y).toBeLessThan(ON);
+      expect(forearmRight.to.y).toBeLessThan(head.to.y);
+    }
+    expect(FOREARM_SIDE_PLANK.thighLeft).toBe(FOREARM_SIDE_PLANK.thighRight);
+  });
+
+  it("step the top foot behind for the wild thing, the hips high, the top arm over the head", () => {
+    for (const pose of [WILD_THING, deepenFront(WILD_THING, WILD_THING_BREATH)]) {
+      const { forearmLeft, forearmRight, head, shinLeft, shinRight } = frontBones(pose);
+      const ground = frontGrounding(pose);
+      expect(ground - forearmLeft.to.y).toBeLessThan(ON);
+      expect(ground - shinLeft.to.y).toBeLessThan(ON);
+      expect(ground - shinRight.to.y).toBeLessThan(ON);
+      // The top arm reaches past the head, the way the body leans.
+      expect(forearmRight.to.x).toBeLessThan(head.to.x);
     }
   });
 });

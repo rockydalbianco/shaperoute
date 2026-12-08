@@ -2271,6 +2271,47 @@ export const DE: Table = {
   "From Downward dog, lift one leg high behind you, hips level.":
     "Aus dem herabschauenden Hund ein Bein hoch nach hinten heben, Hüfte gerade.",
   // end of TASK-584 part A1
+  // TASK-584 part A2
+  "Half side plank": "Halbes seitliches Brett",
+  "Eight points": "Acht Punkte",
+  "Forearm plank": "Unterarmbrett",
+  "Forearm side plank": "Seitliches Unterarmbrett",
+  "Upward plank": "Umgekehrtes Brett",
+  "Half boat": "Halbes Boot",
+  "Side crow": "Seitliche Krähe",
+  "Wild thing": "Wild Thing",
+  "Baby cobra": "Kleine Kobra",
+  Crocodile: "Krokodil",
+  "Supported bridge": "Gestützte Brücke",
+  "Supported fish": "Gestützter Fisch",
+  Wheel: "Rad",
+  "On one hand and the knee below it, the other leg long to the side. Lift your hips, top arm up.":
+    "Auf einer Hand und dem Knie darunter, das andere Bein lang zur Seite. Hüfte heben, den oberen Arm nach oben.",
+  "From plank, lower knees, chest and chin to the floor. Hips stay up, elbows close to your ribs.":
+    "Aus dem Brett Knie, Brust und Kinn zum Boden senken. Die Hüfte bleibt oben, Ellbogen nah an den Rippen.",
+  "On your forearms and toes, body in one line from head to heels. Elbows under your shoulders.":
+    "Auf Unterarmen und Zehen, der Körper eine Linie vom Kopf bis zu den Fersen. Ellbogen unter den Schultern.",
+  "On one forearm, elbow under the shoulder, feet stacked. Lift your hips into one long line.":
+    "Auf einem Unterarm, Ellbogen unter der Schulter, Füße übereinander. Hüfte zu einer langen Linie heben.",
+  "Sit with legs long, hands behind you. Press up and lift your hips until your body is one straight line.":
+    "Setz dich mit langen Beinen hin, Hände hinter dir. Drück dich hoch und heb die Hüfte, bis der Körper eine gerade Linie ist.",
+  "Sit, lean back a little and lift your feet, knees bent, shins level. Arms reach forward.":
+    "Im Sitzen leicht zurücklehnen und die Füße heben, Knie gebeugt, Schienbeine waagrecht. Arme nach vorn.",
+  "Squat and twist, hands on the floor beside you, knees on one upper arm. Tip forward, feet up.":
+    "In die Hocke gehen und drehen, Hände seitlich am Boden, Knie auf einem Oberarm. Nach vorn kippen, Füße hoch.",
+  "From a side plank, step the top foot behind you and lift your hips high, top arm over your head.":
+    "Aus dem seitlichen Brett den oberen Fuß hinter dich setzen, die Hüfte hoch heben, den oberen Arm über den Kopf.",
+  "Lie on your belly, hands by your chest. Lift your chest a little with your back, hands light.":
+    "Auf dem Bauch, Hände neben der Brust. Die Brust mit dem Rücken ein wenig heben, die Hände leicht.",
+  "Lie on your belly, forehead on your stacked hands, legs relaxed. Breathe into your belly.":
+    "Auf dem Bauch, die Stirn auf den übereinandergelegten Händen, Beine locker. In den Bauch atmen.",
+  "On your back, knees bent. Lift your hips and rest them on a block or cushion, arms by your sides.":
+    "Auf dem Rücken, Knie gebeugt. Hüfte heben und auf einem Block oder Kissen ablegen, Arme neben dem Körper.",
+  "Lie back over a rolled blanket under your shoulder blades, head down. Arms open, palms up.":
+    "Leg dich mit einer gerollten Decke unter den Schulterblättern zurück, Kopf am Boden. Arme offen, Handflächen nach oben.",
+  "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
+    "Auf dem Rücken, Hände neben den Ohren, Füße flach. In einen Bogen hochdrücken, Arme und Beine gestreckt.",
+  // end of TASK-584 part A2
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Ein guter Start in den Tag",
   "Wind down before sleep": "Vor dem Schlafen zur Ruhe kommen",

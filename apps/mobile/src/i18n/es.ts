@@ -2261,6 +2261,47 @@ export const ES: Table = {
   "From Downward dog, lift one leg high behind you, hips level.":
     "Desde el Perro boca abajo, sube una pierna alta atrás, cadera nivelada.",
   // end of TASK-584 part A1
+  // TASK-584 part A2
+  "Half side plank": "Media plancha lateral",
+  "Eight points": "Ocho puntos",
+  "Forearm plank": "Plancha sobre antebrazos",
+  "Forearm side plank": "Plancha lateral sobre antebrazo",
+  "Upward plank": "Plancha invertida",
+  "Half boat": "Medio barco",
+  "Side crow": "Cuervo lateral",
+  "Wild thing": "Cosa salvaje",
+  "Baby cobra": "Cobra baja",
+  Crocodile: "Cocodrilo",
+  "Supported bridge": "Puente con apoyo",
+  "Supported fish": "Pez con apoyo",
+  Wheel: "Rueda",
+  "On one hand and the knee below it, the other leg long to the side. Lift your hips, top arm up.":
+    "Sobre una mano y la rodilla de debajo, la otra pierna larga al lado. Sube la cadera, el brazo de arriba hacia arriba.",
+  "From plank, lower knees, chest and chin to the floor. Hips stay up, elbows close to your ribs.":
+    "Desde la plancha, baja al suelo rodillas, pecho y barbilla. La cadera se queda arriba, codos junto a las costillas.",
+  "On your forearms and toes, body in one line from head to heels. Elbows under your shoulders.":
+    "Sobre antebrazos y puntas de los pies, el cuerpo en línea de la cabeza a los talones. Codos bajo los hombros.",
+  "On one forearm, elbow under the shoulder, feet stacked. Lift your hips into one long line.":
+    "Sobre un antebrazo, codo bajo el hombro, pies uno sobre otro. Sube la cadera en una línea larga.",
+  "Sit with legs long, hands behind you. Press up and lift your hips until your body is one straight line.":
+    "Siéntate con las piernas estiradas, manos detrás. Empuja y sube la cadera hasta que el cuerpo forme una línea recta.",
+  "Sit, lean back a little and lift your feet, knees bent, shins level. Arms reach forward.":
+    "Siéntate, inclínate un poco atrás y sube los pies, rodillas dobladas, espinillas horizontales. Brazos al frente.",
+  "Squat and twist, hands on the floor beside you, knees on one upper arm. Tip forward, feet up.":
+    "Ponte en cuclillas y gira, manos en el suelo a un lado, rodillas sobre un brazo. Inclínate adelante, pies arriba.",
+  "From a side plank, step the top foot behind you and lift your hips high, top arm over your head.":
+    "Desde la plancha lateral, lleva el pie de arriba atrás y sube la cadera, el brazo de arriba por encima de la cabeza.",
+  "Lie on your belly, hands by your chest. Lift your chest a little with your back, hands light.":
+    "Boca abajo, manos junto al pecho. Sube un poco el pecho con la espalda, manos ligeras.",
+  "Lie on your belly, forehead on your stacked hands, legs relaxed. Breathe into your belly.":
+    "Boca abajo, la frente sobre las manos una encima de otra, piernas relajadas. Respira hacia el vientre.",
+  "On your back, knees bent. Lift your hips and rest them on a block or cushion, arms by your sides.":
+    "Boca arriba, rodillas dobladas. Sube la cadera y apóyala en un bloque o un cojín, brazos a los lados.",
+  "Lie back over a rolled blanket under your shoulder blades, head down. Arms open, palms up.":
+    "Túmbate boca arriba con una manta enrollada bajo los omóplatos, cabeza abajo. Brazos abiertos, palmas arriba.",
+  "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
+    "Boca arriba, manos junto a las orejas, pies apoyados. Empuja hacia un arco, brazos y piernas estirados.",
+  // end of TASK-584 part A2
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buen comienzo del día",
   "Wind down before sleep": "Relájate antes de dormir",

@@ -1,8 +1,10 @@
 # TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf, tennis, padel
 
-**Stato**: In corso · parte 0 chiusa il 2026-12-04 (tutte le scelte
-dell'utente fatte); la parte A aspetta il via e il numero di migrazione
-del Coordinatore, in una sessione nuova
+**Stato**: In corso · al 2026-12-09 sono in main A, B (B1–B9) e G (G1, G2,
+G3); G2 e la parte app di G3 sono uscite con l'OTA 41. Per G restano il
+passo server 49 (i badge, sì dell'utente) e la prova sul telefono. Le
+prossime parti (C golf, D basket, H tennis e padel; poi F e I) partono in
+una sessione nuova, quando lo dice il Coordinatore. E è passata a TASK-579
 **Fase**: 5 · **Filone**: nuovo («Campo»), aperto dalla richiesta diretta
 dell'utente sopra la regola dei tre filoni del 2026-11-26, come TASK-549
 (Coordinatore, 2026-12-04)

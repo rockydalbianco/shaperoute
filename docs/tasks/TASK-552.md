@@ -782,6 +782,15 @@ con la riga «come si prende»:
 | Tripletta | Publish a match with 3 goals of yours. | Pubblica una partita con 3 tuoi gol. |
 | 10 km in una partita | Publish a match of {distance} or more, recorded outdoors. | Pubblica una partita di {distance} o più, registrata all'aperto. |
 
+**Esito G1 e G3 (2026-12-08).**
+- G1: G1a #2198 (9e66face) e G1b #2208 (18cc550c) sono in main. Il passo
+  server 48 è fatto (e5dda647) e la scheda è uscita con l'OTA 40
+  (84e9176c).
+- G3: #2212 in main 2a5b4599, una PR sola (server, contratto e app),
+  perché allungare `PROFILE_BADGES` rompe il controllo dei tipi dell'app.
+  Mancano il passo server, che prepara il Coordinatore con il sì
+  dell'utente, e l'OTA 41.
+
 Al chiuso i km sono stimati dai passi: per «10 km in una partita» contano
 solo le partite all'aperto. Le altre contano anche al chiuso. Tedesco,
 spagnolo e francese (al «tu») li scrive l'agente con il codice.

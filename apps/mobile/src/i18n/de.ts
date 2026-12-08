@@ -5104,4 +5104,20 @@ export const DE: Table = {
   "Are you a yoga teacher? Write to us to hold your classes in MuW.":
     "Du unterrichtest Yoga? Schreib uns, um deine Stunden in MuW zu geben.",
   "Delete class": "Stunde löschen",
+
+  // src/explore/seasons.ts (TASK-595 part A1: the shapes of the season; the agent's translation of the user's texts of 2026-12-08 (previsione))
+  CHRISTMAS: "WEIHNACHTEN",
+  "NEW YEAR": "NEUJAHR",
+  "VALENTINE'S DAY": "VALENTINSTAG",
+  EASTER: "OSTERN",
+  "WORLD HEART DAY": "WELTHERZTAG",
+  HALLOWEEN: "HALLOWEEN",
+  SPRING: "FRÜHLING",
+  "SUMMER SOLSTICE": "SOMMERSONNENWENDE",
+  "SHAPE OF THE WEEK": "FORM DER WOCHE",
+  "A shape for the season, ready near you.":
+    "Eine Form zur Jahreszeit, fertig in deiner Nähe.",
+  "This week's shape, ready near you.": "Die Form dieser Woche, fertig in deiner Nähe.",
+  "until {date}": "bis {date}",
+  // end of TASK-595 part A1
 };

@@ -13,7 +13,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 December 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day the contacts (TASK-262 C), the figure drawn by hand (TASK-320), the activities added from a file (TASK-312 B), Apple Health and Health Connect (TASK-321 B) and the drawing inside a published photo (TASK-348) entered; redated for the whole drawing (TASK-390), for the items tagged on photos (TASK-394 B), for the gym (TASK-385 F) for the gym plans (TASK-411 D) for sharing live (TASK-424) and for the heart rate of a swim in a pool (TASK-409 B). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the replies and the reactions to a comment (TASK-454 C). Redated for the group runs among the reports (TASK-309 B). Redated for the posts of photos only (TASK-312 C2). «From a file» for the «+» of the Feed, which also records now (TASK-481 A). A gym plan shared in the Feed (TASK-485 B). Gear (TASK-486). The heart rate of a workout at the gym (TASK-385 G3). The estimate of a daily target in «Nutrition» and the reason given for using it (TASK-489 J). The paragliding landings nearby and the wind aloft for a flight (TASK-479 D6, H). The weather of a post, from MET Norway (TASK-410 E). The group runs and the groups nearby (TASK-309 B2, TASK-495 D). Following at once with «Approve followers» off (TASK-459 C). The meeting point and the «Destination» of a group's outing (TASK-495 C2). The photo with the drawing that others may share, and «Photos of my activities» (TASK-525). A paragliding flight's numbers in its post (TASK-479 F4a). The chat of a group, its messages and photos (TASK-495 E). A picture made with «Share» as a photo of the run's post, with «Post to Feed» (TASK-546 B). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). Live yoga classes held by teachers (TASK-548 D). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The wind on the water and the map of spots (TASK-533 D0, E0). The distance of a match indoors from Apple Health (TASK-552 B6b). */
-const PRIVACY_UPDATED = "7 December 2026";
+const PRIVACY_UPDATED = "8 December 2026";
 
 const help: AboutDocument = {
   title: "How MuW works",
@@ -476,6 +476,12 @@ const privacy: AboutDocument = {
       heading: "Sharing live",
       blocks: [
         "During an activity you can tap «Share live» to create a link. While you share, our server receives every 15 seconds your exact position with its time, the activity's numbers (distance, time, pace or speed, elevation gain, calories) and your heart rate when a watch sends it. Anyone who has the link can see them on a page of getmuw.app, without an account: you choose whom you send it to, and whoever has it can pass it on. The link is random and cannot be guessed; our server keeps only a hash of it. It stops working one hour after the activity ends, at most 24 hours after it started, or as soon as you stop sharing; then the positions and the heart rate are deleted. Your heart rate is health data: it is shared only after you have read it on the screen that comes before the link. The map on that page comes from OpenFreeMap, which sees the internet (IP) address of whoever opens it, but not the link or your position. Sharing needs an account; deleting the account deletes its shares.",
+      ],
+    },
+    {
+      heading: "This website",
+      blocks: [
+        "getmuw.app sets no cookies and has no statistics and no ads. Like any website, our server sees the internet (IP) address of whoever opens a page, to send it, and keeps no log of visits: only technical error lines may hold an address, kept in the server's system log until it is cleared. The pages of a live share and of a post load their map from OpenFreeMap, which sees that address too, but not who you are.",
       ],
     },
     {

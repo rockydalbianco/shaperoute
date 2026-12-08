@@ -78,9 +78,9 @@ test("with the app in German the draft is German, and still a draft (TASK-210 F)
 });
 
 test.each([
-  ["es", "Política de privacidad", "Última actualización: 7 de diciembre de 2026"],
-  ["fr", "Politique de confidentialité", "Dernière mise à jour : 7 décembre 2026"],
-  ["de", "Datenschutzerklärung", "Zuletzt aktualisiert: 7. Dezember 2026"],
+  ["es", "Política de privacidad", "Última actualización: 8 de diciembre de 2026"],
+  ["fr", "Politique de confidentialité", "Dernière mise à jour : 8 décembre 2026"],
+  ["de", "Datenschutzerklärung", "Zuletzt aktualisiert: 8. Dezember 2026"],
 ] as const)(
   "with the app in «%s» «Privacy» is final in it",
   async (language, name, day) => {

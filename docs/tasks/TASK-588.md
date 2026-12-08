@@ -337,3 +337,11 @@ Non file di questo task; quello che servirebbe al sito:
   (nuovo) e `.github/workflows/site.yml` (solo `paths`). Si riparte da
   «Per chi fa D (passaggio)» qui sopra. Script delle immagini (fuori da
   git): `out/TASK-588/` della copia principale.
+- 2026-12-08: 589 C (#2207) e B (#2209) in `main`; 589 D (privacy,
+  `feat/TASK-589-d-privacy-site`) ancora aperta. **D pronta in locale**
+  su `test/TASK-588-d-site-guards` (446e5335, da `main` b5b1d59f), worktree
+  `.claude/worktrees/task-588-d-site-guards`, **senza push**: 4/4 test di
+  `guards.test.mjs` (distanze run/bike/paddle dall'app, nessun «contest»
+  nelle 5 lingue; uno sport nuovo in `content.js` senza fonte fa fallire
+  il test). Al «589 done on site/»: merge di `main`, `node --test` di nuovo
+  (la privacy di 589 D è dentro il controllo), push, PR, «pronta».

@@ -79,9 +79,10 @@ MAX_CENTRES = 50_000
 # 4 decimals: 11 m of latitude, the app's `cityKey`.
 CELL_DECIMALS = 4
 # Files of the engine that draw no route: the way back to a route
-# (TASK-314, ADR-0274). Changing them keeps the routes kept; a test fails
-# when a module of the engine imports one.
-NOT_ROUTES = frozenset({"way_back.py"})
+# (TASK-314, ADR-0274), the FIT course for a watch (TASK-599, ADR-0465).
+# Changing them keeps the routes kept; a test fails when a module of the
+# engine imports one.
+NOT_ROUTES = frozenset({"way_back.py", "export_fit.py"})
 # Files of the engine that draw only swims (TASK-323, ADR-0283): the swims
 # kept have a fingerprint of their own, with them, and changing them keeps
 # every other route kept. A test fails when a module that draws other routes

@@ -1,0 +1,458 @@
+"""The Live map (TASK-592 part A, ADR-0456, docs/API.md, «Live map»): who is
+active now, as dots on a map, only for who turned it on.
+
+GET and PUT /me/live-map are the account's choice of who may see it there:
+`nobody` (the start), `followers` or `everyone`. `everyone` needs the
+account to have said «I am 18 or older» (`adult`), once: only when it said so
+is kept, the age is never checked.
+
+PUT /me/live-shares/{id}/map puts a live share of the account on the map,
+DELETE takes it off. The map keeps no position of its own: it reads the
+points the share already has (live_shares.py), which go as they go today.
+
+GET /live-map?south=&west=&north=&east= is what a signed-in viewer sees in
+that box. The owner and its followers get the last point as the phone sent
+it. Anyone else, when the owner chose `everyone`, gets only the centre of a
+cell CELL_M wide, as it was at the start of the minute, and nothing while
+the owner is within HIDDEN_START_M of where the share began: the place a
+share starts from, and often ends at, is never shown. Never across a block
+or a hidden account. The exact position of a stranger never leaves the
+server, and the log never writes a position (ADR-0092).
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, Response
+from psycopg.rows import DictRow
+from pydantic import BaseModel, ConfigDict
+
+from shaperoute_api.access import RateLimiter, refuse
+from shaperoute_api.accounts import (
+    ACCOUNT_ERRORS,
+    AccountError,
+    Accounts,
+    UserBody,
+    accounts_of,
+    current_user,
+)
+from shaperoute_api.db import Database
+from shaperoute_api.follows import (
+    PersonBody,
+    _person,
+    apart_sql,
+    follows_sql,
+    person_columns,
+)
+from shaperoute_api.live_shares import MAY_SEE_SQL, SHARE_ENDED, UNKNOWN_SHARE
+from shaperoute_api.schemas import ErrorBody
+
+# The user's choices of 2026-12-08 (tasks/TASK-592.md, choices 1, 4 and 10).
+CELL_M = 500.0
+HIDDEN_START_M = 500.0
+STRANGER_EVERY = timedelta(minutes=1)
+# A phone sends every 15 s while moving and every 60 s while paused: a share
+# silent for this long is a phone that went away, not somebody out.
+STALE_AFTER = timedelta(minutes=10)
+MAX_DOTS = 200
+# The app asks every 30 s, and again when the map moves.
+MAP_VIEWS_PER_MINUTE = 30
+# Metres in a degree of latitude, and of longitude at the equator.
+M_PER_DEG = 111_320.0
+# Around the box asked for, in degrees: a stranger's cell may have its
+# centre inside the box while the point itself is just outside.
+BOX_MARGIN_DEG = 0.02
+
+ADULT_NEEDED = "To be seen by everyone, confirm that you are 18 or older."
+MAP_IS_OFF = "The Live map is off for this account: turn it on first."
+BAD_BOX = "The box needs south below north, within the world."
+TOO_MANY_MAP_VIEWS = "Too many requests for the Live map in a minute: wait a moment."
+
+MapAudience = Literal["nobody", "followers", "everyone"]
+DotState = Literal["live", "paused"]
+
+
+class LiveMapPrefRequestBody(BaseModel):
+    """PUT /me/live-map: packages/shared-types/fixtures/live-map-pref-request.json."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    audience: MapAudience
+    adult: bool = False
+    """«I am 18 or older», said now. Kept from the first time on."""
+
+
+class LiveMapPrefBody(BaseModel):
+    """Who may see the account on the Live map."""
+
+    audience: MapAudience
+    adult_confirmed: bool
+
+
+class LiveMapDotBody(BaseModel):
+    """Somebody active now. `exact` is the last point the phone sent, for
+    the owner and its followers; otherwise `lat` and `lon` are the centre of
+    a cell, and `share_id` is null."""
+
+    person: PersonBody
+    activity: str
+    state: DotState
+    lat: float
+    lon: float
+    exact: bool
+    mine: bool
+    share_id: str | None
+    """GET /live-shares/{id} shows it, for who may open it."""
+    distance_m: int | None = None
+    duration_s: int | None = None
+
+
+class LiveMapBody(BaseModel):
+    """GET /live-map: packages/shared-types/fixtures/live-map.json."""
+
+    dots: list[LiveMapDotBody]
+    more: bool
+    """More people in the box than one answer holds: zoom in."""
+
+
+# --- On a plane, in metres ---
+
+
+def cell_centre(lat: float, lon: float) -> tuple[float, float]:
+    """The centre of the cell of CELL_M a side that holds the point, as
+    (lat, lon). The cells are laid on a plane in metres: rows along the
+    parallels, each cut into cells along its own middle parallel, so a cell
+    is CELL_M wide at every latitude. Every point of a cell gives the same
+    centre, at most CELL_M / √2 away."""
+    row = math.floor(lat * M_PER_DEG / CELL_M)
+    centre_lat = (row + 0.5) * CELL_M / M_PER_DEG
+    # Metres in a degree of longitude on this row; never zero at the poles.
+    m_per_deg_lon = M_PER_DEG * max(math.cos(math.radians(centre_lat)), 0.01)
+    column = math.floor(lon * m_per_deg_lon / CELL_M)
+    centre_lon = (column + 0.5) * CELL_M / m_per_deg_lon
+    # To the sixth decimal, a tenth of a metre: enough for a dot.
+    return (
+        round(min(90.0, max(-90.0, centre_lat)), 6),
+        round(min(180.0, max(-180.0, centre_lon)), 6),
+    )
+
+
+def distance_m(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Between two (lat, lon), over the sphere."""
+    lat_a, lon_a, lat_b, lon_b = map(math.radians, (*a, *b))
+    h = (
+        math.sin((lat_b - lat_a) / 2) ** 2
+        + math.cos(lat_a) * math.cos(lat_b) * math.sin((lon_b - lon_a) / 2) ** 2
+    )
+    return 2 * 6_371_000.0 * math.asin(min(1.0, math.sqrt(h)))
+
+
+@dataclass(frozen=True)
+class Box:
+    """What the map shows, in degrees. `west` above `east` is a box across
+    the 180th meridian."""
+
+    south: float
+    west: float
+    north: float
+    east: float
+
+    def holds(self, lat: float, lon: float) -> bool:
+        if not self.south <= lat <= self.north:
+            return False
+        if self.west <= self.east:
+            return self.west <= lon <= self.east
+        return lon >= self.west or lon <= self.east
+
+
+# --- In the SQL ---
+
+# The shares on the map that show something now, as the viewer %(viewer)s
+# may see them: its own; or, not kept apart from the owner, a follower's
+# view when the owner chose the followers or everyone, a stranger's when it
+# chose everyone. `near` is who gets the point itself; `last` the latest
+# point, `slow` the latest at the start of the minute, `first` the first.
+DOTS_SQL = (
+    "SELECT s.id AS share_id, s.activity, s.paused, s.stats,"
+    f" {person_columns(True)},"
+    " s.user_id = %(viewer)s AS mine,"
+    f" (s.user_id = %(viewer)s OR {follows_sql('%(viewer)s', 's.user_id')}) AS near,"
+    f" {MAY_SEE_SQL} AS opens,"
+    " last.lat AS lat, last.lon AS lon, slow.lat AS slow_lat, slow.lon AS slow_lon,"
+    " first.lat AS first_lat, first.lon AS first_lon"
+    " FROM live_map_shares ms"
+    " JOIN live_shares s ON s.id = ms.share_id"
+    " JOIN live_map_prefs m ON m.user_id = s.user_id"
+    " JOIN users u ON u.id = s.user_id"
+    " LEFT JOIN profile_photos p ON p.user_id = u.id"
+    " JOIN LATERAL (SELECT lat, lon FROM live_share_points"
+    " WHERE share_id = s.id ORDER BY id DESC LIMIT 1) last ON TRUE"
+    " JOIN LATERAL (SELECT lat, lon FROM live_share_points"
+    " WHERE share_id = s.id ORDER BY id LIMIT 1) first ON TRUE"
+    " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
+    " WHERE share_id = s.id AND at <= %(minute)s ORDER BY id DESC LIMIT 1) slow"
+    " ON TRUE"
+    " WHERE s.stopped_at IS NULL AND s.finished_at IS NULL"
+    " AND s.expires_at > %(now)s AND s.updated_at > %(fresh)s"
+    " AND m.audience <> 'nobody'"
+    " AND (s.user_id = %(viewer)s OR (NOT "
+    + apart_sql("%(viewer)s", "s.user_id")
+    + " AND (m.audience = 'everyone' OR "
+    + follows_sql("%(viewer)s", "s.user_id")
+    + ")))"
+    " AND last.lat BETWEEN %(south)s AND %(north)s"
+    " AND (%(all_lon)s"
+    " OR (NOT %(across)s AND last.lon BETWEEN %(west)s AND %(east)s)"
+    " OR (%(across)s AND (last.lon >= %(west)s OR last.lon <= %(east)s)))"
+    " ORDER BY near DESC, s.created_at DESC, s.id"
+    " LIMIT %(limit)s"
+)
+
+
+def _dot(row: DictRow) -> LiveMapDotBody | None:
+    """What the viewer gets of a share on the map; None for a stranger's
+    share that shows nothing yet, or is too near where it began."""
+    stats: dict[str, Any] = row["stats"] or {}
+    near: bool = row["near"]
+    if near:
+        lat, lon = row["lat"], row["lon"]
+    else:
+        if row["slow_lat"] is None:
+            return None
+        slow = (row["slow_lat"], row["slow_lon"])
+        if distance_m((row["first_lat"], row["first_lon"]), slow) < HIDDEN_START_M:
+            return None
+        lat, lon = cell_centre(*slow)
+    return LiveMapDotBody(
+        person=_person(row),
+        activity=row["activity"],
+        state="paused" if row["paused"] else "live",
+        lat=lat,
+        lon=lon,
+        exact=near,
+        mine=row["mine"],
+        share_id=str(row["share_id"]) if near and row["opens"] else None,
+        distance_m=stats.get("distance_m"),
+        duration_s=stats.get("duration_s"),
+    )
+
+
+@dataclass
+class LiveMap:
+    """The Live map, in the database of the accounts."""
+
+    database: Database
+    now: Callable[[], datetime]
+
+    def pref(self, user_id: int) -> LiveMapPrefBody:
+        with self.database.connect() as conn:
+            return _pref(_pref_row(conn, user_id))
+
+    def choose(self, user_id: int, body: LiveMapPrefRequestBody) -> LiveMapPrefBody:
+        """The account's choice. `everyone` without «I am 18 or older», said
+        now or before, is refused. `nobody` takes its shares off the map."""
+        now = self.now()
+        with self.database.connect() as conn:
+            # One account's choice changes one request at a time.
+            conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (user_id,))
+            before = _pref_row(conn, user_id)
+            confirmed_at = None if before is None else before["adult_confirmed_at"]
+            if confirmed_at is None and body.adult:
+                confirmed_at = now
+            if body.audience == "everyone" and confirmed_at is None:
+                raise AccountError(422, "invalid_request", ADULT_NEEDED)
+            row = conn.execute(
+                "INSERT INTO live_map_prefs"
+                " (user_id, audience, adult_confirmed_at, updated_at)"
+                " VALUES (%s, %s, %s, %s)"
+                " ON CONFLICT (user_id) DO UPDATE SET audience = EXCLUDED.audience,"
+                " adult_confirmed_at = EXCLUDED.adult_confirmed_at,"
+                " updated_at = EXCLUDED.updated_at"
+                " RETURNING audience, adult_confirmed_at",
+                (user_id, body.audience, confirmed_at, now),
+            ).fetchone()
+            if body.audience == "nobody":
+                conn.execute(
+                    "DELETE FROM live_map_shares ms USING live_shares s"
+                    " WHERE s.id = ms.share_id AND s.user_id = %s",
+                    (user_id,),
+                )
+        return _pref(row)
+
+    def put(self, user_id: int, share_id: str) -> None:
+        """The share on the map. Put twice, put once. 404 for a share that is
+        not the account's, 410 once it has ended, 422 with the map off."""
+        now = self.now()
+        with self.database.connect() as conn:
+            share = _owned(conn, user_id, share_id)
+            if (
+                share["stopped_at"] is not None
+                or share["finished_at"] is not None
+                or now >= share["expires_at"]
+            ):
+                raise HTTPException(410, SHARE_ENDED)
+            if _pref(_pref_row(conn, user_id)).audience == "nobody":
+                raise AccountError(422, "invalid_request", MAP_IS_OFF)
+            conn.execute(
+                "INSERT INTO live_map_shares (share_id, added_at) VALUES (%s, %s)"
+                " ON CONFLICT (share_id) DO NOTHING",
+                (share["id"], now),
+            )
+
+    def take_off(self, user_id: int, share_id: str) -> None:
+        """Off the map; the share itself goes on. Taken off twice, once."""
+        with self.database.connect() as conn:
+            share = _owned(conn, user_id, share_id)
+            conn.execute(
+                "DELETE FROM live_map_shares WHERE share_id = %s", (share["id"],)
+            )
+
+    def dots(self, viewer_id: int, box: Box) -> LiveMapBody:
+        """Who is on the map in the box, as the viewer may see each: asked
+        again at every request, so a follow taken back, a block or a choice
+        changed during the activity shows at once."""
+        now = self.now()
+        whole_world = box.east - box.west >= 360
+        with self.database.connect() as conn:
+            rows = conn.execute(
+                DOTS_SQL,
+                {
+                    "viewer": viewer_id,
+                    "now": now,
+                    "fresh": now - STALE_AFTER,
+                    "minute": now.replace(second=0, microsecond=0),
+                    "south": box.south - BOX_MARGIN_DEG,
+                    "north": box.north + BOX_MARGIN_DEG,
+                    "west": box.west - BOX_MARGIN_DEG,
+                    "east": box.east + BOX_MARGIN_DEG,
+                    "all_lon": whole_world,
+                    "across": box.west > box.east,
+                    # Beyond one answer, to say there are more; and the
+                    # few a stranger's hidden start takes away.
+                    "limit": MAX_DOTS * 2,
+                },
+            ).fetchall()
+        dots: list[LiveMapDotBody] = []
+        for row in rows:
+            dot = _dot(row)
+            if dot is not None and box.holds(dot.lat, dot.lon):
+                dots.append(dot)
+        return LiveMapBody(dots=dots[:MAX_DOTS], more=len(dots) > MAX_DOTS)
+
+
+def _pref_row(conn: Any, user_id: int) -> DictRow | None:
+    row: DictRow | None = conn.execute(
+        "SELECT audience, adult_confirmed_at FROM live_map_prefs WHERE user_id = %s",
+        (user_id,),
+    ).fetchone()
+    return row
+
+
+def _pref(row: DictRow | None) -> LiveMapPrefBody:
+    """No row is the start: nobody, nothing confirmed."""
+    if row is None:
+        return LiveMapPrefBody(audience="nobody", adult_confirmed=False)
+    return LiveMapPrefBody(
+        audience=row["audience"],
+        adult_confirmed=row["adult_confirmed_at"] is not None,
+    )
+
+
+def _owned(conn: Any, user_id: int, share_id: str) -> DictRow:
+    try:
+        wanted = UUID(share_id)
+    except ValueError:
+        raise HTTPException(404, UNKNOWN_SHARE) from None
+    row: DictRow | None = conn.execute(
+        "SELECT id, stopped_at, finished_at, expires_at FROM live_shares"
+        " WHERE id = %s AND user_id = %s FOR UPDATE",
+        (wanted, user_id),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, UNKNOWN_SHARE)
+    return row
+
+
+# --- The endpoints ---
+
+
+def live_map_of(accounts: Annotated[Accounts, Depends(accounts_of)]) -> LiveMap:
+    """In the database of the accounts, on the same clock."""
+    return LiveMap(accounts.database, accounts.now)
+
+
+Map = Annotated[LiveMap, Depends(live_map_of)]
+Me = Annotated[UserBody, Depends(current_user)]
+Latitude = Annotated[float, Query(ge=-90, le=90, allow_inf_nan=False)]
+Longitude = Annotated[float, Query(ge=-180, le=180, allow_inf_nan=False)]
+NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ErrorBody}}
+SHARE_ERRORS: dict[int | str, dict[str, Any]] = {
+    404: {"model": ErrorBody},
+    410: {"model": ErrorBody},
+}
+
+
+def live_map_routes() -> APIRouter:
+    router = APIRouter(tags=["live"], responses=ACCOUNT_ERRORS)
+
+    @router.get("/me/live-map")
+    def live_map_pref(live_map: Map, user: Me) -> LiveMapPrefBody:
+        return live_map.pref(user.id)
+
+    @router.put("/me/live-map")
+    def choose_live_map(
+        body: LiveMapPrefRequestBody, live_map: Map, user: Me
+    ) -> LiveMapPrefBody:
+        return live_map.choose(user.id, body)
+
+    @router.put(
+        "/me/live-shares/{share_id}/map", status_code=204, responses=SHARE_ERRORS
+    )
+    def put_on_live_map(share_id: str, live_map: Map, user: Me) -> Response:
+        live_map.put(user.id, share_id)
+        return Response(status_code=204)
+
+    @router.delete(
+        "/me/live-shares/{share_id}/map", status_code=204, responses=NOT_FOUND
+    )
+    def take_off_live_map(share_id: str, live_map: Map, user: Me) -> Response:
+        live_map.take_off(user.id, share_id)
+        return Response(status_code=204)
+
+    @router.get("/live-map", response_model=LiveMapBody)
+    def live_map_dots(
+        request: Request,
+        live_map: Map,
+        user: Me,
+        south: Latitude,
+        west: Longitude,
+        north: Latitude,
+        east: Longitude,
+    ) -> Any:
+        if south >= north:
+            raise AccountError(422, "invalid_request", BAD_BOX)
+        limiter: RateLimiter = request.app.state.live_map_limiter
+        wait = limiter.wait_s(f"map:{user.id}")
+        if wait > 0:
+            return refuse(
+                429,
+                "too_many_requests",
+                TOO_MANY_MAP_VIEWS,
+                **{"Retry-After": str(math.ceil(wait))},
+            )
+        return live_map.dots(user.id, Box(south, west, north, east))
+
+    return router
+
+
+def install_live_map(app: FastAPI) -> None:
+    """After install_live_shares: the map reads its shares. Without a
+    database the endpoints answer 503, as the others of the accounts."""
+    app.state.live_map_limiter = RateLimiter(MAP_VIEWS_PER_MINUTE)
+    app.include_router(live_map_routes())

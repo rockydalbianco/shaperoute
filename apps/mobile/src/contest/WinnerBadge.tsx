@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
 import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { CONTESTS_ON } from "./contestsOn";
 
 type Props = {
   /** The band across a drawing's card, not the badge under a name. */
@@ -15,6 +16,9 @@ type Props = {
  * waits for an answer. The cup is an emoji, the only colour not a token.
  */
 export function WinnerBadge({ band = false }: Props) {
+  if (!CONTESTS_ON) {
+    return null;
+  }
   return (
     <View
       style={[styles.badge, band && styles.band]}

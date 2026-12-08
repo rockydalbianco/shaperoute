@@ -39,8 +39,12 @@ Dall'alto in basso:
 | `site/render.js` | costruisce i pezzi della pagina (funzioni pure, provate dai test) |
 | `site/main.js` | collega i tasti alla pagina |
 | `site/assets/` | il segno e la scritta di MuW, ricavati da `docs/brand/muw-*.svg` (la scritta nel colore del testo, per lo sfondo scuro) |
-| `site/tools/` | gli script che ricavano i disegni dai percorsi veri |
+| `site/tools/` | gli script che ricavano i disegni dai percorsi veri (`make_prints.py`: il cuore in cima e i file del marchio; `make_drawings.py`: i disegni) e quelli che scrivono le pagine in cinque lingue (`make_privacy.mjs`, `make_support.mjs`, `make_account_deletion.mjs`, coi testi in `support_text.mjs` e `account_deletion_text.mjs`) |
+| `site/privacy/` | la privacy, in cinque lingue: scritta da `make_privacy.mjs`, non a mano (sotto) |
+| `site/support/` | l'assistenza, in cinque lingue: scritta da `make_support.mjs` (sotto) |
+| `site/account-deletion/` | come si cancella l'account, in cinque lingue, per Google Play: scritta da `make_account_deletion.mjs` |
 | `site/live/` | la pagina di un link dal vivo (TASK-424, sotto) |
+| `site/p/` | la pagina del link di un post (TASK-455 parte D, sotto) |
 | `site/.well-known/` | i due file che l'iPhone e Android leggono per sapere che il link di un post può aprire l'app (TASK-482 parte C, sotto) |
 | `site/tests/` | i test (`node --test`) |
 
@@ -81,7 +85,7 @@ python3 site/tools/make_prints.py
 python3 site/tools/make_drawings.py
 ```
 
-Il primo rifà anche il cuore scritto dentro `index.html` (quello che si
+Il primo rifà il cuore scritto dentro `index.html` (quello che si
 vede prima che parta JavaScript) e i file del marchio in `site/assets/`:
 dopo un cambio di logo in `docs/brand/` basta rilanciarlo. Quali forme, quali città e quali dieci
 disegni: gli elenchi in cima a `make_drawings.py`.
@@ -234,7 +238,11 @@ lascia leggere `/post` solo a `https://getmuw.app` (CORS).
   nessuno. È in inglese per tutti, perché quelle app leggono la pagina
   senza eseguirla. Niente `og:url` né `canonical`: un'app che li seguisse
   aprirebbe la pagina senza l'id. L'immagine si rifà con Chrome dal file
-  `site/tools/link-card.html` (il comando è in testa al file).
+  `site/tools/link-card.html` (il comando è in testa al file); poi, per
+  stare sotto 80 KB, si porta a 64 colori con `shrink_card.py` (solo
+  libreria standard; sta fuori da git, in `out/TASK-588/` della copia
+  principale): `python3 shrink_card.py <png di Chrome> site/p/link-card.png 64`.
+  Un test controlla il peso.
 - **La barra di Safari su iPhone** (TASK-482 parte B2, una prova del
   2026-11-21 voluta dall'utente: «Sì, proviamola»): `p/index.html` ha il
   meta `apple-itunes-app` con il numero dell'app nell'App Store (lo stesso
@@ -285,12 +293,59 @@ usato per la parte D sta, fuori da git, in `out/TASK-455/post-stand-in.mjs`.
 `site/p` (`DEPLOY.md` F.14), e funziona solo dopo il passo sul server della
 parte C: prima, ogni link dice «no longer available».
 
+## Motori di ricerca, chat e telefoni (TASK-588)
+
+- **`robots.txt`** lascia leggere tutto e indica `sitemap.xml`; non esclude
+  `live/` e `p/`: hanno già `noindex`, e un `Disallow` impedirebbe ai
+  motori di leggerlo e ad alcune app di chat di fare la scheda del link.
+- **`sitemap.xml`**: la home e le 15 pagine in cinque lingue (privacy,
+  assistenza, eliminazione account). Una pagina nuova si aggiunge lì (un
+  test confronta la sitemap con le pagine).
+- **Le lingue**: le pagine in cinque lingue dicono le altre con
+  `<link rel="alternate" hreflang>` (inglese anche come `x-default`), e
+  hanno una `meta description` fatta della loro prima frase (per la privacy
+  la riga su cosa dice il testo): nessuna parola nuova.
+- **La privacy** ha un indice in cima («Contents», «Indice», «Inhalt»,
+  «Sommaire», «Índice», approvati dall'utente il 2026-12-08) e un `id` per
+  sezione, ricavato dal titolo (`#your-rights`), così una parte si può
+  linkare.
+- **Il link che salta al contenuto** è in ogni pagina, nella lingua della
+  pagina: le parole stanno in `live/texts.js` (`skip`), un posto solo per
+  tutto il sito.
+- **La home in una chat** mostra `p/link-card.png` (`og:image`, con
+  `og:image:alt` approvato dall'utente), `canonical` è `https://getmuw.app/`.
+- **Le icone**: `assets/apple-touch-icon.png` (180×180, il segno senza
+  angoli tondi: li fa iOS) e `favicon.ico` (32×32, un PNG dentro un ICO),
+  disegnati con Chrome headless da `docs/brand/muw-mark.svg`; i file per
+  rifarli sono in `out/TASK-588/` della copia principale (`touch.html`,
+  `favicon.html`, poi l'ICO con poche righe di Python, lì accanto).
+
+## La galleria (TASK-596, ADR-0462)
+
+`getmuw.app/gallery/` **non è nel sito**: le sue pagine le scrive l'API
+(`shaperoute_api.gallery_build`, `docs/API.md` «Gallery») ogni 5 minuti e
+Caddy le serve da `/srv/getmuw-gallery` (`DEPLOY.md` F.16). Nel sito ci
+sono solo:
+
+- **il link «Gallery»** nella barra della home, nascosto: `gallery.js`
+  chiede `HEAD /gallery/` allo stesso sito (niente cookie, niente
+  referrer, niente redirect) e lo mostra, con il suo indirizzo, solo a un
+  `200`. Sotto 12 disegni la galleria non ha pagine e risponde `404`; un
+  errore di rete lo lascia nascosto. Sul telefono la barra tiene solo
+  l'ultimo link («Get the app»), quindi «Gallery» lì non si vede. Le
+  pagine tradotte non hanno la barra della home: niente da aggiungere;
+- **la seconda riga `Sitemap:`** di `robots.txt`, per
+  `gallery/sitemap.xml` (che c'è solo dal passo E);
+- **un test** (`tests/gallery.test.mjs`): il link, la richiesta, la riga
+  di `robots.txt`, `gallery.js` nella copia di F.14, e che gli sport e il
+  link dell'App Store delle pagine della galleria siano quelli del sito.
+
 ## Online
 
 Il sito è su **https://getmuw.app** dal 2026-10-08, servito dal Caddy del
 server Hetzner (`www.getmuw.app` rimanda lì). Sul server stanno solo i file
-pubblici, copiati da `main` in `/srv/getmuw-site`: non i test, gli script,
-`package.json` e il merch spento. **Non si aggiorna da solo**: dopo un
+pubblici, copiati da `main` in `/srv/getmuw-site`: non i test, gli script e
+`package.json`. **Non si aggiorna da solo**: dopo un
 merge che cambia `site/` si ripete la copia di `DEPLOY.md` F.14 (il
 server è del Coordinatore, con l'ok dell'utente). Un file pubblico nuovo
 va aggiunto anche all'elenco di F.14.
@@ -315,23 +370,17 @@ cd site && npm test
 Solo Node, niente da installare. In CI li fa girare
 `.github/workflows/site.yml`, quando cambia qualcosa in `site/`.
 
-## Il merch, messo da parte
+## Il merch, tolto
 
-La prima versione della pagina aveva una sezione «Merch» con le magliette,
-vendute da un servizio di stampa su ordinazione. Il 2026-10-05 l'utente ha
-detto di fare **per ora solo la guida**: la sezione è fuori dalla pagina,
-ma i suoi file restano e i loro test girano ancora: `site/products.js` (le
-magliette), `site/merch.js` (le schede), `site/merch.css` (lo stile),
-`site/prints/` (le stampe). Per rimetterla: una sezione con
-`<ul data-products>` e `<p data-shop-note>` in `index.html`, il foglio
-`merch.css` e lo script `merch.js` nell'intestazione; una maglietta è in
-vendita quando ha `buyUrl` (`https`) e `priceEur` in `products.js`, e
-`fulfilledBy` dice il nome del servizio.
+La prima versione della pagina aveva una sezione «Merch» con le magliette;
+il 2026-10-05 era stata messa da parte, coi file ancora nel sito. Il
+2026-12-07 l'utente ha detto di toglierla («Sì, toglilo», TASK-588): i file
+del negozio, le stampe e i loro test non ci sono più. Un test controlla che
+non tornino.
 
 ## Non ancora deciso (dell'utente)
 
 Testi, dieci disegni e scelta dello sport sono confermati (2026-10-05 e
 2026-10-08). Il sito andrà su `getmuw.app`, dal Caddy del server Hetzner
-(scelta dell'utente, 2026-10-08; la configurazione è di TASK-265). Restano
-dell'utente: quando rimettere il merch, con quale servizio, quali magliette e
-quali prezzi. Il link per scaricare l'app arriva con l'App Store (TASK-152).
+(scelta dell'utente, 2026-10-08; la configurazione è di TASK-265). Il link
+per scaricare l'app arriva con l'App Store (TASK-152).

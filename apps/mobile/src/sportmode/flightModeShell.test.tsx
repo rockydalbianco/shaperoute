@@ -8,16 +8,8 @@ import { loadSport, saveSport } from "../settings/sport";
 // The paragliding mode in the app itself (TASK-526 part C, ADR-0421): with
 // «Paragliding» the tab bar is «Feed · Today · Takeoffs · Explore ·
 // Profile», «Messages» in the header; another sport brings the app back.
-// Only while FLIGHT_MODE_ON: off, paragliding stays in the app as always.
 // The setup is `./outingsModeShell.test.tsx`'s.
 
-// The switch as each test sets it: read when the app asks.
-let mockFlightOn = true;
-jest.mock("./flightModeOn", () => ({
-  get FLIGHT_MODE_ON() {
-    return mockFlightOn;
-  },
-}));
 jest.mock("react-native-webview");
 jest.mock(
   "react-native-safe-area-context",
@@ -73,10 +65,6 @@ function tabs(): string[] {
 
 const FLIGHT = ["Feed", "Today", "Takeoffs", "Explore", "Profile"];
 
-beforeEach(() => {
-  mockFlightOn = true;
-});
-
 test("with «Paragliding» the app opens on «Today», with the mode's tabs", async () => {
   jest.mocked(loadSport).mockReturnValue("paragliding");
   await render(<App />);
@@ -108,14 +96,5 @@ test("leaving the mode on «Takeoffs» brings the app back, on «Draw»", async 
   await act(async () => saveSport("run"));
   expect(tabs()).toEqual(always);
   expect(screen.queryByTestId("takeoffs-tab")).toBeNull();
-  expect(screen.queryByTestId("ski-messages")).toBeNull();
-});
-
-test("off, paragliding stays in the app as always", async () => {
-  mockFlightOn = false;
-  jest.mocked(loadSport).mockReturnValue("paragliding");
-  await render(<App />);
-  expect(tabs()).not.toContain("Takeoffs");
-  expect(screen.queryByTestId("flight-today")).toBeNull();
   expect(screen.queryByTestId("ski-messages")).toBeNull();
 });

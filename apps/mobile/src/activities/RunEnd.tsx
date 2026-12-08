@@ -381,7 +381,7 @@ export function RunEnd({
             <View style={styles.imported}>
               <ImportedMark />
               <Text style={styles.note}>
-                {t("Imported activities don't count for Play or contests.")}
+                {t("Imported activities don't count for Play.")}
               </Text>
             </View>
           )}

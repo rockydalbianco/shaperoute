@@ -1510,8 +1510,7 @@ passata ad `api.getmuw.app`, prima si ripubblica con l'indirizzo
 nome MuW è in `main` e con il sì dell'utente sulla pubblicazione. Il sito
 è statico, senza build (`SITO.md`): Caddy serve una copia dei soli file
 che la pagina carica, in `/srv/getmuw-site`. Restano fuori `tests/`,
-`tools/`, `package.json` e il merch spento (`merch.*`, `products.js`,
-`prints/`). La copia non viene da `/root/shaperoute`: Caddy gira come
+`tools/` e `package.json` (il merch è uscito dal sito, TASK-588). La copia non viene da `/root/shaperoute`: Caddy gira come
 utente `caddy` e non entra in `/root`.
 
 1. **I file**, sul server. `git fetch` aggiorna solo `origin/main`, non i
@@ -1523,7 +1522,7 @@ utente `caddy` e non entra in `/root`.
    cd /root/shaperoute
    git fetch origin main
    rm -rf /srv/getmuw-site.new && mkdir -p /srv/getmuw-site.new
-   git archive origin/main site/index.html site/styles.css site/main.js site/render.js site/content.js site/config.js site/data site/assets site/privacy site/support site/account-deletion site/live site/p site/.well-known | tar -x -C /srv/getmuw-site.new --strip-components=1
+   git archive origin/main site/index.html site/styles.css site/main.js site/gallery.js site/render.js site/content.js site/config.js site/data site/assets site/privacy site/support site/account-deletion site/live site/p site/.well-known site/robots.txt site/sitemap.xml site/favicon.ico | tar -x -C /srv/getmuw-site.new --strip-components=1
    chmod -R a+rX /srv/getmuw-site.new
    rm -rf /srv/getmuw-site.old
    if [ -d /srv/getmuw-site ]; then mv /srv/getmuw-site /srv/getmuw-site.old; fi
@@ -1718,6 +1717,85 @@ fuori dalle 53 tornerebbe a scaricare alla prima richiesta.
 
 Rollback: `mv data/cache/before-task421/* data/cache/`, ai file `.old` il
 nome di prima, e `docker compose restart api` (tiene le zone in memoria).
+
+### F.16 La galleria di GPS art (TASK-596 parte E, ADR-0462)
+
+Un passo solo, del Coordinatore **col sì dell'utente**, dopo la migrazione
+0114 e la parte B sul server, e dopo l'OTA con la parte C (prima nessuno
+può accendere «Public gallery»). Le pagine le scrive
+`python -m shaperoute_api.gallery_build` (`docs/API.md`, «Gallery»);
+`deploy/gallery.sh` lo lancia in un container dell'immagine dell'API con
+`data/gallery` come sola cartella, e copia la build nuova in
+`/srv/getmuw-gallery` (Caddy non entra in `/root`). Nessun cambio a
+`deploy/compose.yaml`.
+
+**Cosa diventa visibile, nello stesso momento.** Appena `/gallery/`
+risponde `200` (la prima build con almeno 12 disegni), la home mostra da
+sola il link «Gallery» nella barra in alto (`site/gallery.js`: una `HEAD`
+a `/gallery/` a ogni visita; prima, o se la richiesta non riesce, il link
+resta nascosto). Il sì a questo passo è anche il sì al link nella home. E
+le email di revisione di parole, foto e disegni a mano partono dal primo
+giro del timer.
+
+1. **Prima, a vuoto**, per vedere quanti disegni e quante pagine:
+
+   ```bash
+   bash /root/shaperoute/deploy/gallery.sh --dry-run
+   ```
+
+   Non scrive niente, non segna e non manda email.
+2. **La cartella**: `mkdir -p /srv/getmuw-gallery` (di `root`, leggibile
+   da `caddy`).
+3. **Il Caddyfile** (`/etc/caddy/Caddyfile`), con una copia prima
+   (`Caddyfile.before-task596`). Nel blocco `getmuw.app`, **prima** del
+   `file_server` di `/srv/getmuw-site`:
+
+   ```
+   @gallery path /gallery /gallery/*
+   handle @gallery {
+   	root * /srv/getmuw-gallery/current
+   	header Cache-Control "public, max-age=300"
+   	header X-Robots-Tag "noarchive"
+   	file_server
+   }
+   ```
+
+   poi `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`
+   e `systemctl reload caddy`. Da guardare qui: che i log di Caddy non
+   tengano l'indirizzo con `?t=` dei link di revisione (che sono
+   dell'API, non di `getmuw.app`).
+4. **Il timer**, due file in `/etc/systemd/system/`:
+
+   ```
+   # muw-gallery.service
+   [Unit]
+   Description=MuW public gallery build (TASK-596)
+   [Service]
+   Type=oneshot
+   ExecStart=/usr/bin/bash /root/shaperoute/deploy/gallery.sh
+
+   # muw-gallery.timer
+   [Unit]
+   Description=MuW public gallery every 5 minutes
+   [Timer]
+   OnCalendar=*:0/5
+   Persistent=false
+   [Install]
+   WantedBy=timers.target
+   ```
+
+   `systemctl daemon-reload`, poi `systemctl enable --now
+   muw-gallery.timer`. Un giro dura al più 240 s (`timeout` dentro
+   `gallery.sh`).
+5. **La prova, dal Mac**: `curl -sI https://getmuw.app/gallery/` (`200`
+   con almeno 12 disegni, altrimenti `404`) e
+   `curl -s https://getmuw.app/gallery/sitemap.xml`; la home mostra
+   «Gallery».
+
+**Tornare indietro**: `systemctl disable --now muw-gallery.timer`, il
+Caddyfile di prima (`Caddyfile.before-task596`) e `systemctl reload
+caddy`: `/gallery/` torna `404` e il link della home sparisce da solo.
+`/srv/getmuw-gallery` si può lasciare o togliere a mano.
 
 ## Scartate (2026-09-26)
 

@@ -33,13 +33,14 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Schermate, mappa, «Draw», «Edit the drawing», disegno a mano, girare la figura, i pezzi | `UI.md`, `PRODUCT.md` |
 | Il tema, il look premium, `src/ui/`, i movimenti (`motion.ts`) | `UI.md` «Il tema» e «Il look premium», ADR-0293, ADR-0329, `tasks/TASK-339.md`, `tasks/TASK-388.md` |
 | Barra di schede, header, swipe fra le schede | `UI.md`, ADR-0311, ADR-0323 |
+| Cosa sentono VoiceOver e TalkBack: radio `checked`, numeri `adjustable`, parole intere, azioni per spostare | `UI.md` «Cosa sentono VoiceOver e TalkBack», `tasks/TASK-541.md` |
 | Modello dati, migrazioni, PostGIS | `DATABASE.md` |
 | Server, deploy, OTA, pubblicazione | `DEPLOY.md`, `AGENTI.md` |
 | Scelta di libreria, provider, formato | `DECISIONS.md` (indice, poi grep) |
 | Struttura cartelle, confini tra moduli | `ARCHITECTURE.md` |
 | Test, fixture, criteri di accettazione | `TESTING.md` |
 | Branch, PR, review, rilasci | `TEAM_WORKFLOW.md` |
-| Il sito, il merch | `SITO.md` |
+| Il sito | `SITO.md`, `tasks/TASK-588.md` |
 | Pubblicità, AdMob, pagamenti | `PUBBLICITA.md`, ADR-0198 |
 | Feed: schede, filtri «Tutti»/«Seguiti», percorsi di MuW | `API.md` «Feed», ADR-0306, ADR-0308, ADR-0310 |
 | Post: video, compositore, calorie e battito | `API.md` «Drawings», `tasks/TASK-336.md`, `tasks/TASK-348.md`, `tasks/TASK-345.md` |
@@ -52,7 +53,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Profilo: record personali, badge, il mio corpo, VO₂ max | `API.md` «Profile», ADR-0312, ADR-0318, `tasks/TASK-341.md`, `tasks/TASK-397.md` |
 | Posizione del telefono e privacy | `tasks/TASK-363.md`, ADR-0306 |
 | Il gioco delle forme, squadre e sfide | `GIOCO.md` |
-| Concorsi e sfide del mese | `CONCORSI.md`, `tasks/TASK-343.md` |
+| Concorsi e sfide del mese (spenti nell'app dal 2026-12-05) | `CONCORSI.md`, `tasks/TASK-343.md`, `tasks/TASK-578.md` |
 | Corse di gruppo | `EVENTI.md`, `tasks/TASK-309.md` |
 | Attività da altre app (GPX, TCX, FIT), post di sole foto | `IMPORTAZIONI.md`, `tasks/TASK-312.md` |
 | Il «+» del Feed: le voci, l'ordine, chi vede che cosa | `tasks/TASK-481.md`, ADR-0390, ADR-0387, `IMPORTAZIONI.md` §2 |
@@ -73,6 +74,8 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | L'animazione all'avvio: intera la prima volta e dopo una versione nuova, corta e saltabile le altre | `tasks/TASK-505.md`, ADR-0405, ADR-0147 |
 | Le schede, lo swipe, il tasto indietro, il gesto dal bordo, i fogli, le pagine sopra l'app | `tasks/TASK-470.md`, ADR-0384, `UI.md` «Le pagine e la barra di schede» |
 | La live in chat e nel Feed, anche programmata (una gara) | `tasks/TASK-468.md`, ADR-0381, ADR-0352, `API.md` «Live shares» e «Messages» |
+| Il controllo di sicurezza per chi esce da solo: ora di rientro, «Tutto ok?», l'avviso ai contatti (push, chat, email) | `tasks/TASK-597.md`, ADR-0463, ADR-0352, ADR-0381 |
+| La mappa Live di chi fa sport adesso, il tifo dal vivo, «è partito», l'invito a uscire insieme | `tasks/TASK-592.md`, ADR-0456, ADR-0381, ADR-0352 |
 | «MuW Style» | `STYLE.md`, `tasks/TASK-384.md` |
 | Percorsi in bici di MuW in «Explore» | `UI.md` «Pedalalo tu», ADR-0309 |
 | Il catalogo di «Explore»: forme nuove, i mille disegni, la pagina | `../catalog/README.md`, ADR-0347, `tasks/TASK-418.md`, `tasks/TASK-419.md`, `tasks/TASK-420.md` |
@@ -82,6 +85,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Le forme candidate e quelle approvate: `candidate_outlines/`, `tools/draw_new_shapes.py` (`APPROVED`), `ZONE_SHAPES` | `tasks/TASK-418.md`, ADR-0346 e la precisazione B, ADR-0036 |
 | Le forme nuove d'inverno, delle feste e di sport, i 35 contorni candidati: `tools/draw_theme_shapes.py`, la prova sulle strade, la registrazione di tutte insieme | `tasks/TASK-516.md`, ADR-0411, ADR-0346 e la precisazione B, `tasks/TASK-418.md` |
 | Il catalogo guardato a occhio: la regola delle strade in più, il voto da 0 a 3, i 499 tolti, i 3120 nuovi, la classifica | `tasks/TASK-521.md`, ADR-0416, `../catalog/README.md` («La revisione e i 3000 disegni nuovi»), ADR-0347 |
+| Le forme di stagione in «Explore»: il calendario delle feste, la riga, «Draw it near me», niente premi | `tasks/TASK-595.md`, ADR-0461, `../catalog/README.md` |
 | Aggiungere uno sport, il banco `tools/sport_bench/` | `sports/README.md`, `sports/COME-AGGIUNGERE.md`, `sports/CONDIVISO.md`, ADR-0320 |
 | Uno sport in particolare (corsa, bici, canoa, hike, gravel, roller, gym, skimo, wheelchair, snowshoes) | `sports/<sport>.md` e il suo task file se aperto |
 | L'alpinismo registrato senza percorso; uno sport sul server prima del contratto (`SERVER_FIRST`) | `tasks/TASK-463.md`, ADR-0373, ADR-0319, `sports/COME-AGGIUNGERE.md` |
@@ -124,6 +128,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Pubblicare nel Feed da «My activities» e dall'editor di condivisione: «Post to Feed» in lista e sulla scheda, il Poster e la Foto con la traccia come foto del post | `tasks/TASK-546.md`, ADR-0431, ADR-0425, ADR-0170, ADR-0390, `UI.md` «My activities» e «Il post da condividere» |
 | La corsa che non ridisegna tutta l'app: lo stato della corsa fuori da `App.tsx` in un deposito, i conti di salita e parziali per somma | `tasks/TASK-504.md`, ADR-0264 e la sua aggiunta (`tasks/TASK-496.md`), ADR-0350 |
 | Yoga come sport a sé, i corsi a giorni, le 37 posizioni nuove e i nomi sanscriti, sopra il motore dello stretching | `tasks/TASK-531.md`, ADR-0426, ADR-0415, ADR-0421, ADR-0386 |
+| Yoga v2: 52 esercizi nuovi (capovolte e respiro compresi) e 8 corsi nuovi | `tasks/TASK-584.md`, ADR-0426, `tasks/TASK-531.md` |
 | Gli sport d'acqua (vela, windsurf, kitesurf, surf): registrati in nodi, «Today» e «Spots», il vento a 10 m, la mappa degli spot, le onde del surf dalla traccia, la vela che disegna dopo | `tasks/TASK-533.md`, ADR-0428, ADR-0421, ADR-0388, ADR-0320, `sports/COME-AGGIUNGERE.md` |
 | Il volo che non consuma la batteria: la mappa 3D che disegna solo quando si vede, i calcoli della traccia che non crescono col volo, il GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo | `tasks/TASK-534.md`, `tasks/TASK-496.md`, ADR-0388 |
 | Lezioni di yoga online tenute da insegnanti: dal vivo sul link dell'insegnante, prima le lezioni di prova gratuite, poi pagate in-app; gli insegnanti accesi a mano | `tasks/TASK-548.md`, ADR-0432, ADR-0426, `API.md` «Yoga classes», `DATABASE.md` (migrazione 0098) |

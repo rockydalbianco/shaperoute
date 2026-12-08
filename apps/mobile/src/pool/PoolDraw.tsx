@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { t, tLater } from "../i18n";
+import { decimal, t, tLater } from "../i18n";
 import { Segmented } from "../screens/Segmented";
 import { StepTitle } from "../screens/StepTitle";
 import { SportLine } from "../sportSigns/SportIcon";
@@ -32,9 +32,11 @@ const PLACES: { value: SwimPlace; label: string }[] = [
   { value: "pool", label: tLater("Pool") },
 ];
 
-/** A pool's metres as written: 25, 33.33. */
+/** A pool's metres as written: 25, 33.33 (33,33 with a comma, ADR-0454). */
 export function metresLabel(metres: number): string {
-  return `${Number(metres.toFixed(2))} m`;
+  const rounded = Math.round(metres * 100) / 100;
+  const decimals = String(rounded).split(".")[1]?.length ?? 0;
+  return `${decimals === 0 ? String(rounded) : decimal(rounded, decimals)} m`;
 }
 
 /**

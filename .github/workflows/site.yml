@@ -3,7 +3,8 @@ name: Site
 # Il sito web (TASK-237, docs/SITO.md): HTML, CSS e JS statici in site/,
 # senza dipendenze. I test vogliono solo Node, quindi niente `npm ci`.
 # Gira quando cambia il sito, il testo «Privacy» dell'app che le pagine
-# della privacy copiano, o l'elenco dei file copiati sul server.
+# della privacy copiano, le distanze degli sport che la home promette, o
+# l'elenco dei file copiati sul server.
 
 on:
   pull_request:
@@ -15,6 +16,9 @@ on:
       # listed in DEPLOY.md: the tests check both stay in step.
       - "apps/mobile/src/about/content/**"
       - "docs/DEPLOY.md"
+      # The home page promises the app's distances (guards.test.mjs).
+      - "packages/shared-types/src/sports/**"
+      - "apps/mobile/src/sports/**"
   push:
     branches: [main]
     paths:
@@ -24,6 +28,9 @@ on:
       # listed in DEPLOY.md: the tests check both stay in step.
       - "apps/mobile/src/about/content/**"
       - "docs/DEPLOY.md"
+      # The home page promises the app's distances (guards.test.mjs).
+      - "packages/shared-types/src/sports/**"
+      - "apps/mobile/src/sports/**"
 
 # Come in ci.yml (TASK-393, ADR-0331): un push nuovo su una PR cancella il
 # run ancora in corso; su main ogni run ha un gruppo suo. I filtri `paths`

@@ -48,6 +48,8 @@ import { PlayRow } from "./src/game/PlayRow";
 import { onOpenPlay } from "./src/game/unlocks";
 import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
+import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
+import { useIndoorHandover } from "./src/match/useIndoorHandover";
 import { PoolSwimHost } from "./src/pool/PoolSwimHost";
 import { startGymWorkout } from "./src/gym/useWorkout";
 import {
@@ -973,6 +975,16 @@ function MuW() {
   const freeFirst = useLiveRun((run) => trackOf(run.free).fixes[0]?.point);
   const freeStart = freeFirst ?? (position.status === "ok" ? position.point : null);
   const freeFinishing = screen === "runFinish" && freeFinished !== null;
+  // «Indoors» on the sheet of a match (TASK-552 part B6b): the recording
+  // just started is let go, with nothing kept, and the match goes on
+  // without the GPS over the app (IndoorMatchHost).
+  useIndoorHandover(() => {
+    if (screen === "run") {
+      endFreeRun();
+      clearRun();
+      setScreen("choose");
+    }
+  });
   // The «Save» of the form under the end card, for the folded card's strip
   // (TASK-478 part b).
   const endSave = useRef<(() => void) | null>(null);
@@ -2367,6 +2379,7 @@ function MuW() {
                       apiUrl={API_URL}
                       near={start?.point ?? null}
                       activity={sportActivity}
+                      drawAgainDoor={drawAgainDoor}
                       onOpen={(route) => {
                         closeExplore();
                         openExplored(route);
@@ -2708,6 +2721,8 @@ function MuW() {
       {/* A stretching session of the sport «Stretching» (TASK-475 part B). */}
       <StretchSessionHost />
       <PoolSwimHost />
+      {/* A match indoors, without the GPS (TASK-552 part B6b). */}
+      <IndoorMatchHost />
       {/* «Nutrition» opened by its push where the bar has no «Food» tab
           (TASK-489 part M3c). */}
       <NutritionWindow open={nutritionWindow} onClose={nutritionShown} />

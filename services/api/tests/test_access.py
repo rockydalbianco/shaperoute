@@ -29,6 +29,7 @@ from shaperoute_api.access import (
     refuse,
 )
 from shaperoute_api.app import create_app
+from shaperoute_api.gallery_review import install_gallery_review
 
 REPO = Path(__file__).resolve().parents[3]
 UNUSED = FileSource(REPO / "unused.graphml")
@@ -118,6 +119,29 @@ def test_the_page_of_a_live_share_needs_no_key_and_its_links_do() -> None:
     assert client.get("/live", params={"t": "x"}).json() == {"status": "expired"}
     assert client.post("/me/live-shares").status_code == 401
     assert client.get("/live/other").status_code == 401
+
+
+def test_the_gallery_review_link_needs_no_key_and_nothing_else_opens() -> None:
+    # The link of the email is opened from a mail reader, with no key: its
+    # signed token is its key (gallery_review.py, TASK-596). The key check
+    # lets it through, to the page that says the token does nothing here.
+    app = FastAPI()
+    install_gallery_review(app, None)
+
+    @app.get("/drawings")
+    def drawings() -> dict[str, str]:
+        return {"drawings": "listed"}
+
+    protect(app, Access(key=KEY), clock=Clock())
+    client = TestClient(app)
+    for answer in (
+        client.get("/gallery-review", params={"t": "x"}),
+        client.post("/gallery-review", params={"t": "x"}),
+    ):
+        assert answer.status_code == 404
+        assert "This link does nothing" in answer.text
+    assert client.get("/drawings").status_code == 401
+    assert client.get("/gallery-review/other").status_code == 401
 
 
 def test_posts_over_the_limit_wait_and_gets_do_not_count() -> None:

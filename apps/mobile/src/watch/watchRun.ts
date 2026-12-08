@@ -29,14 +29,25 @@ type Event =
   | { atMs: number; order: 1; fix: WatchTrack["fixes"][number] }
   | { atMs: number; order: 2; pause: "start" };
 
-/** The track's line as the phone's recorder makes it, the pauses in. */
+/**
+ * The track's line as the phone's recorder makes it, the pauses in. Only
+ * what came from the workout's start on (TASK-585, ADR-0455): the Apple
+ * Watch keeps the line and the pauses of an earlier workout in the file of a
+ * workout without the GPS (gym, stretching, yoga) recorded after it, all of
+ * them from before this one started.
+ */
 export function trackOf(watch: WatchTrack): Track {
+  const from = watch.startedAtMs;
   const events: Event[] = [
-    ...watch.pauses.flatMap((pause): Event[] => [
-      { atMs: pause.fromMs, order: 2, pause: "start" },
-      { atMs: pause.toMs, order: 0, pause: "end" },
-    ]),
-    ...watch.fixes.map((fix): Event => ({ atMs: fix.timeMs, order: 1, fix })),
+    ...watch.pauses
+      .filter((pause) => pause.toMs > from)
+      .flatMap((pause): Event[] => [
+        { atMs: pause.fromMs, order: 2, pause: "start" },
+        { atMs: pause.toMs, order: 0, pause: "end" },
+      ]),
+    ...watch.fixes
+      .filter((fix) => fix.timeMs >= from)
+      .map((fix): Event => ({ atMs: fix.timeMs, order: 1, fix })),
   ];
   // In time; at the same moment a pause ends, then the fix, then one begins.
   events.sort((a, b) => a.atMs - b.atMs || a.order - b.order);

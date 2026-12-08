@@ -2,6 +2,7 @@ import { exerciseByKey } from "../stretch/allExercises";
 import { CATEGORIES } from "../stretch/categories";
 import { offers, slack } from "../stretch/compose";
 import { YOGA_EXERCISES } from "./exercisesYoga";
+import { YOGA_MORE_EXERCISES } from "./exercisesYogaMore";
 import {
   asCategory,
   choiceOf,
@@ -116,8 +117,8 @@ describe("the yoga practices", () => {
     expect(composePractice(practiceByKey("yoga_midday")!).choice.minutes).toBe(5);
   });
 
-  it("give every one of the 37 poses a goal it is good for", () => {
-    for (const exercise of YOGA_EXERCISES) {
+  it("give every yoga pose, TASK-531's and TASK-584's, a goal it is good for", () => {
+    for (const exercise of [...YOGA_EXERCISES, ...YOGA_MORE_EXERCISES]) {
       expect([exercise.key, goalsOf(exercise.key).length > 0]).toEqual([
         exercise.key,
         true,
@@ -151,11 +152,17 @@ describe("the yoga practices", () => {
 });
 
 describe("the list of poses", () => {
-  it("is the 37 of yoga and the 18 stretches that are yoga poses", () => {
+  it("is the yoga poses, TASK-531's then TASK-584's, and the 20 stretches that are yoga poses", () => {
     const poses = yogaPoses();
-    expect(poses).toHaveLength(55);
+    // «Forearm side plank» and «Seated cat-cow» have no Sanskrit name, so they are no poses of the list.
+    const named = YOGA_MORE_EXERCISES.filter(
+      (exercise) => !["forearmSidePlank", "seatedCatCow"].includes(exercise.key),
+    );
+    const yoga = 37 + named.length;
+    expect(poses).toHaveLength(yoga + 20);
     expect(poses.slice(0, 37)).toEqual(YOGA_EXERCISES);
-    expect(poses[37].key).toBe("downDog");
+    expect(poses.slice(37, yoga)).toEqual(named);
+    expect(poses[yoga].key).toBe("downDog");
   });
 });
 

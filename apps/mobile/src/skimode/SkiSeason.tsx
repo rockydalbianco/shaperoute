@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { EndSquare } from "../activities/EndHero";
 import { seasonOf } from "../api/skiSeason";
-import { t } from "../i18n";
+import { decimal, t } from "../i18n";
 import { appLanguage } from "../i18n/language";
 import { durationText } from "../route/runTime";
 import { Tile } from "../screens/RunPanel";
@@ -34,7 +34,7 @@ type Props = {
 
 /** «4.2» */
 function averageText(average: number): string {
-  return average.toFixed(1);
+  return decimal(average);
 }
 
 /**

@@ -1,4 +1,5 @@
 import { currentOwner } from "../account/currentOwner";
+import { isFiniteNumber } from "../api/guards";
 import { keptList } from "../storage/keptList";
 import type { PoolSwim } from "./poolSwim";
 
@@ -11,10 +12,6 @@ import type { PoolSwim } from "./poolSwim";
 
 export const POOL_SWIM_FILE = "pool-swim.json";
 
-function isNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
-
 export function isPoolSwim(value: unknown): value is PoolSwim {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -22,18 +19,18 @@ export function isPoolSwim(value: unknown): value is PoolSwim {
   const item = value as Record<string, unknown>;
   return (
     typeof item.key === "string" &&
-    isNumber(item.poolLengthM) &&
-    isNumber(item.startedMs) &&
+    isFiniteNumber(item.poolLengthM) &&
+    isFiniteNumber(item.startedMs) &&
     Array.isArray(item.pauses) &&
     item.pauses.every(
       (pause: unknown) =>
         typeof pause === "object" &&
         pause !== null &&
-        isNumber((pause as Record<string, unknown>).fromMs) &&
+        isFiniteNumber((pause as Record<string, unknown>).fromMs) &&
         ((pause as Record<string, unknown>).toMs === null ||
-          isNumber((pause as Record<string, unknown>).toMs)),
+          isFiniteNumber((pause as Record<string, unknown>).toMs)),
     ) &&
-    (item.endedMs === null || isNumber(item.endedMs))
+    (item.endedMs === null || isFiniteNumber(item.endedMs))
   );
 }
 

@@ -1,6 +1,6 @@
 import type { MatchFormat, MatchPosition, MatchSport } from "@shaperoute/shared-types";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 
 import { t, tLater } from "../i18n";
 import {
@@ -11,6 +11,7 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { saveIndoor, useIndoorChoice } from "./indoorChoice";
 import { namesOf, type NameSide } from "./matchNames";
 import { type MatchSetup, positionsOf } from "./matchState";
 
@@ -19,7 +20,16 @@ import { type MatchSetup, positionsOf } from "./matchState";
  * recording just started: the format of a football match, the two teams
  * (the names used before come back as choices) and the position. Each may
  * stay empty: «Done» with nothing chosen goes on to the match.
+ *
+ * «Indoors» (part B6b, the user's choice «SI INTERRUTTORE»), remembered for
+ * the next match of the sport: on, the match goes on without the GPS, its
+ * distance estimated from the steps Health counted.
  */
+
+export const INDOORS = tLater("Indoors");
+export const INDOORS_NOTE = tLater(
+  "Indoors the GPS cannot reach you: distance is estimated from your steps and there is no pitch map.",
+);
 
 export const FORMAT_LABELS: Record<MatchFormat, string> = {
   eleven: tLater("11-a-side"),
@@ -42,10 +52,12 @@ export const POSITION_LABELS: Record<MatchPosition, string> = {
 
 type Props = {
   sport: MatchSport;
-  onDone: (setup: MatchSetup) => void;
+  /** `indoors`: «Indoors» was on at «Done». */
+  onDone: (setup: MatchSetup, indoors: boolean) => void;
 };
 
 export function MatchStart({ sport, onDone }: Props) {
+  const indoors = useIndoorChoice(sport);
   const [format, setFormat] = useState<MatchFormat | null>(null);
   const [team, setTeam] = useState("");
   const [opponent, setOpponent] = useState("");
@@ -82,10 +94,20 @@ export function MatchStart({ sport, onDone }: Props) {
           />
         ))}
       </View>
+      <View style={styles.indoors}>
+        <Text style={styles.title}>{t(INDOORS)}</Text>
+        <Switch
+          value={indoors}
+          onValueChange={(on) => saveIndoor(sport, on)}
+          accessibilityLabel={t(INDOORS)}
+          testID="match-indoors"
+        />
+      </View>
+      {indoors && <Text style={styles.note}>{t(INDOORS_NOTE)}</Text>}
       <Pressable
         style={styles.done}
         accessibilityRole="button"
-        onPress={() => onDone({ format, team, opponent, position })}
+        onPress={() => onDone({ format, team, opponent, position }, indoors)}
       >
         <Text style={styles.doneText}>{t("Done")}</Text>
       </Pressable>
@@ -187,6 +209,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: space.xs,
+  },
+  indoors: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: MIN_TAP_SIZE,
+  },
+  note: {
+    color: color.textMuted,
+    fontSize: fontSize.small,
   },
   chip: {
     minHeight: MIN_TAP_SIZE,

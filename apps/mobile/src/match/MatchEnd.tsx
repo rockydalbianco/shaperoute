@@ -33,6 +33,7 @@ import {
   withPitch,
 } from "./matchState";
 import { MATCHES_ON } from "./matchesOn";
+import { matchPostOfLive } from "./matchShare";
 import { PitchCorners } from "./PitchCorners";
 import { PitchHeat } from "./PitchHeat";
 import { usePitch } from "./usePitch";
@@ -147,7 +148,13 @@ export function MatchEnd({
         )
       )}
       <View style={styles.buttons}>
-        <SharePostButton makeRun={() => postOfTrack(track, run.activity)} />
+        {/* The Story is the card of the match's post (part G2). */}
+        <SharePostButton
+          makeRun={() => ({
+            ...postOfTrack(track, run.activity),
+            match: matchPostOfLive(match, false),
+          })}
+        />
         {onResume && (
           <Pressable
             style={styles.button}
@@ -167,7 +174,7 @@ export function MatchEnd({
   );
 }
 
-function Score({
+export function Score({
   label,
   value,
   less,
@@ -197,7 +204,7 @@ function Score({
   );
 }
 
-function Counter({
+export function Counter({
   match,
   kind,
   update,
@@ -233,7 +240,7 @@ function Counter({
 }
 
 /** The taps with their minute, in their order: «⚽ Goal 24'». */
-function Taps({ match }: { match: MatchUnderWay }) {
+export function Taps({ match }: { match: MatchUnderWay }) {
   const timed = match.events.flatMap((event) => {
     const minute = minuteOf(match, event);
     return minute === null ? [] : [{ event, minute }];

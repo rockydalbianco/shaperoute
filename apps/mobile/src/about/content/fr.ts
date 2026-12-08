@@ -11,8 +11,8 @@ import type { AboutContent, AboutDocument } from "../documents";
 
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 décembre 2026";
-/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). */
-const PRIVACY_UPDATED = "5 décembre 2026";
+/** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). */
+const PRIVACY_UPDATED = "8 décembre 2026";
 
 const help: AboutDocument = {
   title: "Comment fonctionne MuW",
@@ -314,7 +314,7 @@ const privacy: AboutDocument = {
             "Le jour de ton inscription et le moment où tu as confirmé avoir au moins 16 ans.",
             "La session de chaque téléphone depuis lequel tu t'es connecté : le téléphone garde un jeton dans son stockage sécurisé, le serveur n'en garde qu'un hash. Une session prend fin 90 jours après sa dernière utilisation, ou quand tu te déconnectes.",
             "Tes trois choix de notifications dans «Réglages» : «Notifications par e-mail» et «Notifications push», éteints jusqu'à ce que tu les allumes, et «E-mail en cas d'absence», allumé jusqu'à ce que tu l'éteignes. Avec le push allumé, le jeton push de ton téléphone, s'il s'agit d'un iPhone ou d'un Android, et la langue de l'app, pour t'envoyer des notifications via le service push d'Expo, qui les transmet à Apple ou à Google. Une notification dit qui a fait quoi, avec le début d'un commentaire. Le jeton est supprimé quand tu éteins le push, te déconnectes ou supprimes ton compte.",
-            "La liste de la cloche : qui a fait quoi, sur quelle publication, quel défi, quel concours ou quelle course en groupe, et si tu l'as déjà lue, comme te le disent les notifications push, même avec le push éteint. Toi seul la vois. Chaque ligne est gardée 90 jours ; ce qui n'est plus vrai, comme une réaction retirée ou une publication que tu ne vois plus, n'apparaît pas.",
+            "La liste de la cloche : qui a fait quoi, sur quelle publication, quel défi ou quelle course en groupe, et si tu l'as déjà lue, comme te le disent les notifications push, même avec le push éteint. Toi seul la vois. Chaque ligne est gardée 90 jours ; ce qui n'est plus vrai, comme une réaction retirée ou une publication que tu ne vois plus, n'apparaît pas.",
             "La langue de l'app quand tu t'es inscrit, pour t'écrire nos e-mails dans cette langue.",
           ],
         },
@@ -478,6 +478,12 @@ const privacy: AboutDocument = {
       ],
     },
     {
+      heading: "Ce site",
+      blocks: [
+        "getmuw.app ne dépose aucun cookie et n'a ni statistiques ni publicité. Comme tout site, notre serveur voit l'adresse internet (IP) de qui ouvre une page, pour la lui envoyer, et ne garde aucun journal des visites : seules les lignes techniques d'erreur peuvent contenir une adresse, gardées dans le journal système du serveur jusqu'à ce qu'il soit vidé. Les pages d'un partage en direct et d'une publication chargent leur carte depuis OpenFreeMap, qui voit aussi cette adresse, mais pas qui tu es.",
+      ],
+    },
+    {
       heading: "Publicité",
       blocks: [
         "MuW affiche ses propres posts Style avec des liens vers des boutiques, marqués « Publicité · Liens affiliés ». MuW n'utilise aucun réseau publicitaire, et l'app ne demande jamais à te suivre à travers d'autres apps. Quand tu ouvres un produit ou touches « Acheter », notre serveur ajoute seulement un au compte de ce jour pour ce produit : il ne sait pas qui tu es ni de quel téléphone il s'agit. « Acheter » ouvre le site de la boutique dans ton navigateur via le lien de notre réseau d'affiliation, Awin : à partir de là, Awin et la boutique enregistrent le clic et l'éventuel achat, avec leurs cookies et selon leurs propres politiques de confidentialité, pour que MuW reçoive sa commission. D'eux, MuW ne reçoit que des totaux de clics, de ventes et de commissions, jamais qui tu es.",
@@ -511,7 +517,7 @@ const privacy: AboutDocument = {
     {
       heading: "Apple Santé et Health Connect",
       blocks: [
-        "Dès que tu actives «Enregistrer dans Apple Santé» (iPhone) ou «Enregistrer dans Health Connect» (Android), chaque activité que tu enregistres y est aussi écrite, sur ton téléphone : le sport, quand elle a commencé et fini, la distance, le parcours et, pour une course, les calories actives estimées. Si, à la fin d'une nage en piscine ou d'une séance en salle de sport, tu touches «Ajouter la fréquence cardiaque depuis Santé», MuW lit la fréquence cardiaque que ta montre a enregistrée pendant cette activité, et rien d'autre ; après ce premier toucher, MuW la lit à la fin de chaque nage et de chaque séance. La moyenne et le maximum restent avec l'activité sur notre serveur et s'affichent dans sa publication, sauf si tu désactives «Afficher la fréquence cardiaque» ; le temps dans chaque zone reste sur ton téléphone. Aucune de tes données de santé n'atteint une publicité. Tu peux l'arrêter dans l'app Santé ou dans Health Connect. Ce qui y est déjà reste jusqu'à ce que tu l'y supprimes, même quand tu supprimes la course ou ton compte.",
+        "Dès que tu actives «Enregistrer dans Apple Santé» (iPhone) ou «Enregistrer dans Health Connect» (Android), chaque activité que tu enregistres y est aussi écrite, sur ton téléphone : le sport, quand elle a commencé et fini, la distance, le parcours et, pour une course, les calories actives estimées. Si, à la fin d'une nage en piscine ou d'une séance en salle de sport, tu touches «Ajouter la fréquence cardiaque depuis Santé», MuW lit la fréquence cardiaque que ta montre a enregistrée pendant cette activité, et rien d'autre ; après ce premier toucher, MuW la lit à la fin de chaque nage et de chaque séance. La moyenne et le maximum restent avec l'activité sur notre serveur et s'affichent dans sa publication, sauf si tu désactives «Afficher la fréquence cardiaque» ; le temps dans chaque zone reste sur ton téléphone. Pendant un match en salle (football ou futsal avec «En salle» activé), à la fin MuW lit dans Apple Santé la distance de marche et de course que ton téléphone ou ta montre ont enregistrée pendant ce temps, seulement le total. Elle reste avec le match sur notre serveur comme distance estimée et se voit dans sa publication. Sans l'autorisation, le match n'a que son temps. Aucune de tes données de santé n'atteint une publicité. Tu peux l'arrêter dans l'app Santé ou dans Health Connect. Ce qui y est déjà reste jusqu'à ce que tu l'y supprimes, même quand tu supprimes la course ou ton compte.",
         "Dès que tu touches «Afficher mon sommeil depuis Apple Santé», MuW lit ton sommeil dans Apple Santé (le temps de sommeil et les phases de sommeil) sur ton téléphone et y calcule un score de sommeil. Rien de tout cela n'atteint notre serveur tant que tu ne le publies pas : avec «Partager» sur ton profil, avec «Publier» comme publication à part, ou avec «Sommeil de la nuit dernière» dans la publication d'une activité. Le score, les heures de sommeil, les phases et le jour sont alors conservés sur notre serveur et visibles par toute personne qui peut voir ton profil ou cette publication, jusqu'à ce que tu arrêtes le partage, retires la publication ou supprimes ton compte. Jamais l'heure à laquelle tu t'es couché ou réveillé.",
       ],
     },
@@ -563,7 +569,7 @@ const privacy: AboutDocument = {
           bullets: [
             "Pour te fournir le service que tu demandes (contrat) : ton compte, ton profil, les parcours que tu demandes, et les courses, favoris, commentaires, réactions et abonnements que tu enregistres, les e-mails des notifications que tu as allumées, et le jeu des formes.",
             "Notre intérêt légitime à faire fonctionner MuW, à la garder sûre et à l'améliorer : les courts journaux du serveur, les comptages qui limitent les téléchargements de cartes et les événements de recherche, qui ne disent rien de qui tu es ; la comparaison des numéros de tes contacts, dont aucun n'est gardé ; l'e-mail en cas d'absence, que tu peux refuser à l'inscription, dans «Réglages» ou dans chaque e-mail ; les e-mails des signalements, pour garder MuW sûre ; l'archive des parcours dessinés, qui ne dit rien de qui tu es ; les messages de «Envoie-nous ton avis», pour les lire et te répondre.",
-            "Ton consentement : le numéro de téléphone que tu choisis d'ajouter, la connexion à Strava, l'enregistrement de tes activités dans Apple Santé ou Health Connect et la lecture de ta fréquence cardiaque depuis Apple Santé. Tu peux retirer un consentement à tout moment ; ce qui a été fait avant reste licite.",
+            "Ton consentement : le numéro de téléphone que tu choisis d'ajouter, la connexion à Strava, l'enregistrement de tes activités dans Apple Santé ou Health Connect et la lecture de ta fréquence cardiaque et de ta distance depuis Apple Santé. Tu peux retirer un consentement à tout moment ; ce qui a été fait avant reste licite.",
             "Une obligation légale, quand une loi nous demande de conserver ou de remettre des données.",
           ],
         },
@@ -577,7 +583,7 @@ const privacy: AboutDocument = {
           bullets: [
             "voir et corriger tes données : nom d'utilisateur, bio et photo dans «Profil», e-mail et numéro de téléphone dans «Réglages» ;",
             "supprimer une course de «Mes activités», un favori, un commentaire, ou le compte entier depuis «Réglages», «Supprimer le compte» ;",
-            "nous demander une copie de tes données, ou d'arrêter ou de limiter une utilisation ;",
+            "télécharger une copie de tes données depuis «Réglages», «Télécharger mes données», ou nous demander d'arrêter ou de limiter une utilisation ;",
             "retirer un consentement que tu as donné ;",
             "éteindre n'importe quel e-mail dans «Réglages» ou avec son lien ;",
             "porter plainte auprès de l'autorité de protection des données de ton pays (en Italie, le Garante per la protezione dei dati personali).",

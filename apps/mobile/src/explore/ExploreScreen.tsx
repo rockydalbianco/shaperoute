@@ -42,12 +42,15 @@ import { NearbyTowns } from "./NearbyTowns";
 import { byPlace, OWN_RADIUS_M } from "./ownRoutes";
 import { cityShort } from "./presets";
 import { RecommendedRow } from "./RecommendedRow";
+import { SeasonRow } from "./SeasonRow";
+import { SEASONS_ON } from "./seasons";
 import { CardMapsCredit, cardWidth, RouteCard } from "./RouteCard";
 import type { ThemedRequest } from "./themedRoutes";
 import { stillDrawing, useWaited, WhileDrawing } from "./WhileDrawing";
 import { useHeaderScroll } from "../tabs/headerScroll";
 import { useTabBarRoom } from "../tabs/tabBarRoom";
 import { useScrollToTopOnReselect } from "../tabs/tabReselect";
+import type { DrawAgainDoor } from "../feed/drawAgainDoor";
 import { postRoute } from "../feed/feedRoute";
 import type { SamplePost } from "../feed/sampleFeed";
 import { ExploreHero } from "./ExploreHero";
@@ -88,6 +91,9 @@ type Props = {
   /** «My position» of the page with no start (TASK-509): the phone's
    * position is asked, as «Draw» asks it; without it, no button. */
   onMyPosition?: () => void;
+  /** «Draw it near me» of the shapes of the season (TASK-595): the app's
+   * door to «Draw»; without it (a test of this screen), no season row. */
+  drawAgainDoor?: DrawAgainDoor;
 };
 
 const NO_ROUTES: RecommendedRoute[] = [];
@@ -135,6 +141,7 @@ export function ExploreScreen({
   onOpenExample,
   activity = "running",
   onMyPosition,
+  drawAgainDoor,
 }: Props) {
   // A city searched for takes the place of the start (TASK-129).
   const near = city?.point ?? start;
@@ -394,6 +401,21 @@ export function ExploreScreen({
                 />
               </Cascade>
             )}
+            {/* The shapes of the season (TASK-595, ADR-0461): under the city,
+            for the runs, with the app's door to «Draw» (none in a test of
+            this screen alone, as in «Feed»); behind SEASONS_ON. */}
+            {SEASONS_ON &&
+              drawAgainDoor !== undefined &&
+              activityParam(activity) === "" && (
+                <SeasonRow
+                  apiUrl={apiUrl}
+                  near={near}
+                  width={contentWidth}
+                  card={routeCard}
+                  activity={activity}
+                  drawAgainDoor={drawAgainDoor}
+                />
+              )}
             {/* Under «Near me», the towns around the start (TASK-236); the page
             has the maps' credit when it has routes. */}
             {onCity && city === null && (

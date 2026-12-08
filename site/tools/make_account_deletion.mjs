@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 import { escapeHtml } from "../render.js";
 import { CONTACT, DELETION } from "./account_deletion_text.mjs";
-import { LANGUAGES, folderOf } from "./make_support.mjs";
+import { LANGUAGES, alternatesHtml, firstSentence, folderOf, skipHtml } from "./make_support.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -45,11 +45,15 @@ export function deletionPage(language, text) {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${escapeHtml(text.title)} — MuW</title>
+    <meta name="description" content="${escapeHtml(firstSentence(text.intro))}" />
     <meta name="theme-color" content="#0A0A0B" />
     <link rel="icon" href="${up}assets/muw-mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="${up}styles.css" />
+    ${alternatesHtml(PAGE)}
   </head>
   <body>
+    ${skipHtml(language.code)}
+
     <header class="top">
       <a class="top__logo" href="${up}" aria-label="MuW, home">
         <img class="top__mark" src="${up}assets/muw-mark.svg" alt="" width="34" height="34" />
@@ -61,6 +65,7 @@ export function deletionPage(language, text) {
     <main id="main">
       <article class="legal">
         <h1>${escapeHtml(text.title)}</h1>
+        <p class="legal__updated">${escapeHtml(text.updated)}</p>
         <p>${escapeHtml(text.intro)}</p>
         <h2>${escapeHtml(text.inAppHeading)}</h2>
         ${list(text.inAppSteps, "ol")}

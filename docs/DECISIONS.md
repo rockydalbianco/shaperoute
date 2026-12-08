@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0466 — I piani a forme (TASK-600): un interruttore «A shape every run» nel piano verso 5 o 10 km di TASK-461, le distanze e la scala restano quelle; `shapes: "v1"` nel programma, le forme di ogni giorno da una tabella fissa e versionata del telefono, nessuna AI e nessuna modifica al motore; mai un percorso più lungo del giorno di oltre il 10 % · 2026-12-08 · Proposta
 
 ## Voci nuove
 
@@ -11361,3 +11362,52 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0466 — I piani a forme: la forma cambia il percorso, non il piano
+
+**Data**: 2026-12-08 · **Stato**: Proposta (parte 0 di TASK-600; le scelte
+di prodotto sono dell'utente, le tecniche decise dall'agente su delega
+dell'utente) · **Task**: TASK-600
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 8) propone un
+piano 5K/10K in cui ogni uscita è una forma; l'utente ha detto sì il
+2026-12-08. Il rischio indicato è la responsabilità sui carichi (Runna è
+criticata per progressioni troppo aggressive). MuW ha già il piano verso una
+distanza (TASK-461, ADR-0371) con una scala prudente: +10 % a settimana,
+ogni 4ª più leggera, da 2 km o dal cammina-corri per chi parte da zero.
+
+**Decisione (proposta)**:
+
+1. Non un piano nuovo: un **interruttore** «A shape every run» nella guida
+   di oggi, solo per la corsa con traguardo 5 km o 10 km. Settimane, giorni,
+   ritmi e «La scheda si adatta» restano quelli di TASK-461 e TASK-488.
+2. Il programma salva solo **`shapes: "v1"`** (`GymProgramBody`, JSON in
+   `gym_plans.program`, nessuna migrazione). Il telefono ricava la forma di
+   ogni giorno da una **tabella fissa e versionata** (`gym/shapePlan.ts`):
+   una tabella cambiata è `"v2"`, i piani già fatti non cambiano. Un'app
+   più vecchia mostra il piano senza forme; se lo salva di nuovo può
+   perdere il campo (da verificare nella parte A: al peggio il piano torna
+   senza forme, le distanze non cambiano).
+3. La forma del giorno dipende dalla settimana e dal tipo: i giorni facili
+   la forma della settimana, il lungo la più difficile, **gli intervalli
+   nessuna forma**; una parola solo se la distanza del giorno basta per le
+   sue lettere, altrimenti la forma semplice della settimana.
+4. **Nessuna AI** in nessun punto: la forma viene dalla tabella, il percorso
+   dal motore (ADR-0001). **Il motore non cambia.**
+5. **Mai più lungo del piano**: il motore tiene già la distanza entro il
+   10 %; «Try N km» non si offre quando N supera la distanza del giorno di
+   oltre il 10 %. Il giorno conta fatto con qualsiasi corsa, come oggi.
+6. Dal giorno a «Draw» con un modulo nuovo (`route/drawShapeDoor.ts`),
+   come `chooseDrawDistance`, ascoltato da `App.tsx`.
+
+**Da decidere con l'utente** (TASK-600, «Le domande»): quali piani e
+livelli, la tabella delle forme, il ripiego quando la forma non entra, i
+testi in 5 lingue, la nota sulla sicurezza.
+
+**Alternative scartate**: un piano a parte con le sue distanze (due scale da
+tenere prudenti invece di una); le forme scelte da un'AI (contro ADR-0001 e
+non ripetibili); salvare la forma di ogni giorno nel programma (il programma
+salva solo la prima settimana, le altre le calcola il telefono).
+
+**Conseguenze**: un passo del server (l'API con `shapes`), poi solo OTA;
+nessun dato personale nuovo; `App.tsx` e le tabelle `i18n` a turno.

@@ -1510,8 +1510,7 @@ passata ad `api.getmuw.app`, prima si ripubblica con l'indirizzo
 nome MuW è in `main` e con il sì dell'utente sulla pubblicazione. Il sito
 è statico, senza build (`SITO.md`): Caddy serve una copia dei soli file
 che la pagina carica, in `/srv/getmuw-site`. Restano fuori `tests/`,
-`tools/`, `package.json` e il merch spento (`merch.*`, `products.js`,
-`prints/`). La copia non viene da `/root/shaperoute`: Caddy gira come
+`tools/` e `package.json` (il merch è uscito dal sito, TASK-588). La copia non viene da `/root/shaperoute`: Caddy gira come
 utente `caddy` e non entra in `/root`.
 
 1. **I file**, sul server. `git fetch` aggiorna solo `origin/main`, non i
@@ -1523,7 +1522,7 @@ utente `caddy` e non entra in `/root`.
    cd /root/shaperoute
    git fetch origin main
    rm -rf /srv/getmuw-site.new && mkdir -p /srv/getmuw-site.new
-   git archive origin/main site/index.html site/styles.css site/main.js site/render.js site/content.js site/config.js site/data site/assets site/privacy site/support site/account-deletion site/live site/p site/.well-known | tar -x -C /srv/getmuw-site.new --strip-components=1
+   git archive origin/main site/index.html site/styles.css site/main.js site/render.js site/content.js site/config.js site/data site/assets site/privacy site/support site/account-deletion site/live site/p site/.well-known site/robots.txt site/sitemap.xml site/favicon.ico | tar -x -C /srv/getmuw-site.new --strip-components=1
    chmod -R a+rX /srv/getmuw-site.new
    rm -rf /srv/getmuw-site.old
    if [ -d /srv/getmuw-site ]; then mv /srv/getmuw-site /srv/getmuw-site.old; fi

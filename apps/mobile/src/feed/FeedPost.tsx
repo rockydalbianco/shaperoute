@@ -31,6 +31,10 @@ import { useGymExercises } from "../gym/useGymExercises";
 import { isPoolLine, PoolTile } from "../pool/PoolTile";
 import { usePoolFigures } from "../pool/usePoolFigures";
 import { SleepLine } from "../health/SleepLine";
+import { IndoorTile } from "../match/IndoorTile";
+import { MatchPostTile } from "../match/MatchPostTile";
+import { isMatchSport } from "../match/matchSport";
+import { useMatchPost } from "../match/useMatchPost";
 import { t } from "../i18n";
 import { shapeName } from "../i18n/shapeNames";
 import { useLanguage } from "../i18n/useLanguage";
@@ -217,6 +221,13 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const figures = usePoolFigures(isShown(post) ? post.drawing.id : post.id, {
     on: isShown(post) && pool,
   });
+  // A match of football or five-a-side: its score, teams and goals on its
+  // tile, in place of the line (TASK-552 part G1); one indoors has no line.
+  const matchSport = isMatchSport(post.activity ?? "");
+  const indoorMatch = matchSport && post.line.length < 2;
+  const match = useMatchPost(isShown(post) ? post.drawing.id : post.id, {
+    on: isShown(post) && matchSport,
+  });
   // Where the finger came down. «Feed» is the first page: a swipe towards
   // it moves nothing, so nothing takes the touch away, and it would end as
   // a tap on the card it crossed.
@@ -289,7 +300,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const pages =
     photos.length === 0
       ? []
-      : (gym || pool) && (order === null || order === undefined)
+      : (gym || pool || indoorMatch) && (order === null || order === undefined)
         ? [
             ...ordered.filter((item) => item.kind !== "drawing"),
             { kind: "drawing" as const },
@@ -379,6 +390,17 @@ export function FeedPost({ post, width, onOpen }: Props) {
       metres={post.route_m}
       figures={figures}
     />
+  ) : matchSport && match !== null ? (
+    <MatchPostTile
+      width={width}
+      height={drawingHeight(width)}
+      match={match}
+      durationS={isShown(post) ? post.drawing.duration_s : post.minutes * 60}
+      metres={post.route_m}
+      units={units}
+    />
+  ) : indoorMatch ? (
+    <IndoorTile activity={post.activity} width={width} height={drawingHeight(width)} />
   ) : gym ? (
     <GymTile
       width={width}
@@ -429,7 +451,7 @@ export function FeedPost({ post, width, onOpen }: Props) {
   const wordsOnPhoto = (
     <>
       {/* No figure in the corner of a workout at the gym: it has none. */}
-      {!gym && !pool && (
+      {!gym && !pool && !indoorMatch && (
         <View
           style={styles.thumb}
           pointerEvents="none"
@@ -737,9 +759,11 @@ export function FeedPost({ post, width, onOpen }: Props) {
     );
   }
   // «Edit & run» where there is a line to run: not on the snow, at the gym
-  // nor in a pool.
+  // nor in a pool, nor of a match indoors (TASK-552 part G1).
   const onEditRun =
-    gym || pool || isOnSnow(post.drawing.activity) ? undefined : editRun(post.line);
+    gym || pool || indoorMatch || isOnSnow(post.drawing.activity)
+      ? undefined
+      : editRun(post.line);
   return (
     <View style={styles.card}>
       {who}

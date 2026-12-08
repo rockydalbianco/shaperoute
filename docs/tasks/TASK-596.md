@@ -1,0 +1,368 @@
+# TASK-596 — La galleria pubblica di GPS art su getmuw.app
+
+**Stato**: In corso (parte 0: solo documenti) · **ADR**: ADR-0462 (bozza)
+**Fase**: 5 · **Branch della parte 0**: `docs/TASK-596-part-0` (senza PR)
+**Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, i 5
+rapidi» dell'utente all'analisi di mercato (§4(a) punto 2).
+
+## Obiettivo
+
+Una galleria pubblica su `getmuw.app/gallery/`, senza account e senza app,
+con i disegni veri che gli iscritti hanno scelto di mostrare: una pagina per
+forma. Serve a far crescere MuW con le condivisioni (Reddit, giornali,
+chat), senza dire a nessuno dove abita chi ha corso.
+
+## Contesto da leggere
+
+- `out/analisi-mercato-2026-12-07/ANALISI.md` §4(a) punto 2 (nella copia
+  principale, fuori da git).
+- `docs/SITO.md` «La pagina di un post», «Online».
+- `docs/API.md` «Post links», «Moderation» (`POST /reports`), «Report
+  emails».
+- ADR-0330 (in `docs/archive/DECISIONS-fino-al-2026-11.md`): nell'app gli
+  altri vedono la traccia intera, partenza e arrivo compresi; ADR-0382 (il
+  link di un post).
+- `apps/mobile/src/about/content/en.ts`, le righe «A run often starts and
+  ends at your door…» e «A post for «Everyone» can also be opened with a
+  link…».
+
+## Cosa c'è oggi (letto dal codice il 2026-12-08)
+
+- **Il link di un post** (`site/p/`, `services/api/shaperoute_api/post_links.py`):
+  `GET /post?id=` senza account, solo per un disegno `everyone` non
+  nascosto di un autore che lascia acceso «Links to my posts»
+  (`drawings.LINKABLE_SQL`). Mostra **la linea intera sulla mappa**, lo
+  `username`, titolo, forma, sport e metri. È `noindex` e `no-store`: si
+  apre solo con il link, non si trova cercando.
+- **Partenza e arrivo**: dal 2026-11-05 (ADR-0330, scelta dell'utente) gli
+  iscritti vedono la traccia intera. La galleria è diversa: è **pubblica,
+  cercabile e ordinata**, quindi non può mostrare la stessa cosa.
+- **Età**: per iscriversi si conferma di avere almeno 16 anni
+  (`users`, il giorno della conferma). **Nessuna data di nascita**: l'app
+  non sa chi ha 16 o 17 anni (`yoga_classes.py` lo dice già per «Adults
+  only»).
+- **Il paese** di un disegno: `drawn_routes.place`, la città da cui parte
+  («Trento»), che gli iscritti vedono già.
+- **Segnalazioni**: `POST /reports` (`kind: "drawing"`) dall'app; ogni
+  segnalazione nuova arriva per email a chi gestisce MuW con il link firmato
+  «Hide it from everyone else» (`report_email.py`). Un disegno nascosto
+  (`hidden_at`) sparisce ovunque.
+- **Il sito sul server**: Caddy serve `/srv/getmuw-site`, una copia dei
+  file di `site/` da `main` che a ogni aggiornamento **sostituisce tutta la
+  cartella** (`DEPLOY.md` F.14). Niente di generato sul server può vivere lì
+  dentro.
+- **Nessuna libreria di immagini** nell'API (niente Pillow): un'anteprima
+  PNG per ogni disegno sarebbe una dipendenza nuova.
+
+## Le risposte della parte 0
+
+### 1. Quali post entrano
+
+**Proposta (dell'utente decidere)**: **a scelta di chi pubblica (opt-in)**,
+mai per difetto.
+
+- Un interruttore nuovo in «Settings», **spento per tutti**, account di
+  prima compresi: «Public gallery». Acceso, valgono **tutti** i suoi post
+  «Everyone» che disegnano qualcosa, vecchi e nuovi: la scelta è esplicita
+  e il foglio che la chiede lo dice.
+- Entrano solo i disegni **a forma**: una forma del catalogo, una parola,
+  una foto o un disegno a mano tracciati dal motore. Non una corsa libera
+  senza forma, non un post di sole foto, non un allenamento senza linea.
+- Restano fuori sempre: «Followers», «Only me», un post nascosto, un
+  autore nascosto, un post cancellato, un account cancellato.
+- **Perché non opt-out**: i post di prima sono stati pubblicati con la
+  promessa «Search engines are asked not to list these pages»; metterli in
+  una pagina cercabile senza chiedere cambierebbe quella promessa a
+  cose fatte. E con l'opt-out non c'è modo di tenere fuori i minorenni
+  (punto 4).
+- **Conseguenza**: la galleria parte vuota. Il link dalla home del sito
+  arriva (parte D) solo quando ci sono almeno **12 disegni**; prima le
+  pagine non si scrivono.
+
+### 2. Partenza e arrivo: cosa si taglia, e dove
+
+Deciso dall'agente su delega, dentro la proposta 3 qui sotto:
+
+- **Sul server**, nel programma che scrive le pagine (parte B): la
+  traccia non lascia mai il server intera.
+- **300 m tagliati all'inizio e 300 m alla fine, lungo la traccia**
+  (in metri, su piano proiettato). Un disegno che dopo il taglio è più
+  corto di 1 km non entra.
+- **Nessuna mappa e nessuna coordinata**: la linea tagliata viene girata
+  come la forma (`rotation_deg`), sfoltita (al più 300 punti) e
+  **riportata in un quadrato 100×100** come percorso SVG. Nella pagina non
+  c'è una latitudine, una longitudine, una scala in metri né una tile:
+  solo il segno della forma. È come «Best drawings» della home, che già
+  disegna i percorsi senza mappa.
+- Con queste due cose insieme il taglio è una cintura in più: senza mappa
+  e senza coordinate, dalla pagina non si risale alla via.
+
+### 3. Cosa mostra una scheda
+
+**Proposta (dell'utente decidere)**: la linea (punto 2), **cosa disegna**
+(«Heart», la parola, «Drawing»), lo **sport** e la **distanza**, e
+«by {username}». **Non** il titolo del post, la descrizione, le foto, i
+commenti, le reazioni, il paese, il giorno, i tempi, le persone taggate.
+
+- Niente titolo: è testo libero, e su una pagina pubblica e cercabile
+  chiederebbe una moderazione di ogni post. Così l'unico testo libero è
+  la parola disegnata (punto 5).
+- Niente paese: con lo `username` e una pagina cercabile direbbe dove si
+  allena una persona.
+- **Nessun collegamento a `/p/`**: la pagina del link mostra la linea
+  intera sulla mappa, e dalla galleria si arriverebbe proprio alla casa.
+  «Open in MuW» porta all'App Store (`config.js`).
+
+### 4. I minorenni
+
+L'app sa solo «almeno 16». **Proposta (dell'utente decidere)**: accendere
+«Public gallery» chiede di confermare **«I'm 18 or older»**, e il server
+tiene quando (`users.gallery_since`): è la stessa conferma con cui oggi ci
+si iscrive a 16 anni, alzata a 18. Senza conferma l'interruttore non si
+accende (`422`). Non c'è un controllo vero dell'età (servirebbe un
+documento): lo diciamo nella privacy come dichiarazione di chi accende.
+
+### 5. Moderazione e segnalazioni
+
+**Proposta (dell'utente decidere)**:
+
+- **Forme del catalogo**: entrano da sole (non c'è testo libero).
+- **Parole, foto e disegni a mano**: entrano **solo dopo un sì di chi
+  gestisce MuW**. Quando un post così diventa candidato, parte un'email
+  come quella delle segnalazioni, con due link firmati: «Show in the
+  gallery» e «Keep it out». Finché nessuno risponde, resta fuori.
+- **Su ogni scheda** «Report»: un link email a `muw2610@gmail.com` con
+  l'id del disegno già scritto (la pagina è statica, senza account: niente
+  endpoint aperto da proteggere dallo spam).
+- Le segnalazioni dall'app e il link «Hide it from everyone else» valgono
+  come oggi: un disegno nascosto esce anche dalla galleria.
+
+### 6. Togliersi dalla galleria
+
+- **Un post**: nel «…» del proprio post, «Remove from gallery» (e
+  «Show in gallery» per rimetterlo). Tenuto in `drawings.gallery_out`.
+- **Tutto**: spegnere «Public gallery». Anche cancellare il post o
+  l'account, o passarlo a «Followers» o «Only me».
+- **In quanto tempo**: le pagine si riscrivono ogni 5 minuti quando
+  qualcosa è cambiato; la privacy promette **«within 10 minutes»**.
+
+### 7. Il testo della privacy (le righe sono dell'utente)
+
+Una riga nuova nel capitolo dei post, dopo «A post for «Everyone» can also
+be opened with a link…», in inglese (poi le altre quattro lingue, scritte
+dall'agente e rilette dall'utente come al solito):
+
+> If you turn on «Public gallery» in Settings and confirm that you are 18
+> or older, your posts for «Everyone» that draw a shape, a word or a
+> picture can appear in the MuW gallery at getmuw.app/gallery, a public web
+> page that search engines can list. The gallery shows only the drawn line,
+> without a map, without its first and last 300 metres and without any
+> coordinates, with your username, what it draws, the sport and the
+> distance: never your title, photos, description, comments, place, date or
+> times. Words, photos and hand drawings appear only after the person who
+> runs MuW has looked at them. We do this with your consent: remove a post
+> with «Remove from gallery» in its «…» menu, or turn the setting off, and
+> it leaves the gallery within 10 minutes. A post for «Followers» or «Only
+> me», a hidden or a deleted post never appears there. Search engines are
+> asked not to keep copies, but may still show an old result for a while.
+
+In italiano, cosa dice: la galleria è solo per chi la accende e dichiara
+18 anni; mostra la linea senza mappa, senza i primi e gli ultimi 300 m e
+senza coordinate, con nome utente, forma, sport e km, mai il resto; parole,
+foto e disegni a mano passano prima da te; si esce in 10 minuti; i motori
+di ricerca possono mostrare per un po' un risultato vecchio (non possiamo
+impedirlo, lo diciamo). Nient'altro nella privacy cambia: la riga sui link
+dei post resta vera (le pagine `/p/` restano fuori dai motori).
+
+### 8. Motori di ricerca
+
+**Proposta (dell'utente decidere)**: **la galleria si fa trovare**
+(`index, follow, noarchive`), con le sue pagine nella sitemap. È il motivo
+per cui la si fa. Solo pagine per forma e la pagina generale: **nessuna
+pagina per persona o per post**, così cercando un nome non si trova
+un elenco di attività. `noarchive` perché una copia in cache non segua la
+rimozione.
+
+### 9. Pagine: per forma, non per città (per ora)
+
+**Proposta (dell'utente decidere)**: `/gallery/` (gli ultimi 60 disegni e
+le forme con quanti disegni) e `/gallery/<forma>/` (gli ultimi 60, poi
+`/2/`… fino a 10 pagine); parole in `/gallery/words/`, foto e disegni a
+mano in `/gallery/drawings/`. **Le pagine per città no**, per ora:
+dicono dove ci si allena, e all'inizio avrebbero due disegni l'una. Se poi
+servono, solo per una città con almeno 5 disegni di almeno 3 persone (da
+chiedere di nuovo).
+
+### 10. Carico del server e cache (deciso dall'agente)
+
+- **Pagine statiche**, scritte da un programma dell'API
+  (`python -m shaperoute_api.gallery_build --out DIR`), mai dall'API a
+  ogni visita: chi guarda la galleria non tocca né l'API né il database.
+- Un **timer di systemd ogni 5 minuti**: una sola query sui disegni
+  candidati; se l'impronta delle righe non è cambiata non scrive niente.
+  Se è cambiata scrive tutto in una cartella nuova e la scambia con un
+  rename (`/srv/getmuw-gallery/current`), così nessuno vede mezza galleria.
+- **Fuori da `/srv/getmuw-site`**, che la copia del sito sostituisce
+  intera: Caddy serve `/gallery/*` da `/srv/getmuw-gallery/current` con
+  `Cache-Control: public, max-age=300` e `X-Robots-Tag: noarchive` (passo
+  sul server, col sì dell'utente).
+- Pagine senza JavaScript, con `../styles.css` del sito; nessun file da
+  fuori, nessun cookie. Peso: 60 schede da ~2 KB l'una.
+- **Anteprima nelle chat**: la scheda uguale per tutte le pagine
+  («GPS art drawn with MuW» e l'immagine del sito). Un'immagine per
+  disegno chiederebbe Pillow, una dipendenza nuova: non ora.
+
+### 11. Test (deterministici)
+
+- **La condizione** (`GALLERY_SQL`), un test per ogni esclusione:
+  «Followers», «Only me», nascosto, autore nascosto, interruttore spento,
+  `gallery_out`, parola in attesa, parola rifiutata, corsa senza forma,
+  post di sole foto, account cancellato; e una forma del catalogo che entra.
+- **Il taglio**: 300 m dalla distanza lungo la linea (non in linea
+  d'aria), un anello che torna alla partenza, una linea che dopo il taglio
+  è sotto 1 km ed esce, nessun punto della linea tagliata entro 300 m
+  lungo la traccia dagli estremi.
+- **Nessuna coordinata nella pagina**: il test cerca nell'HTML scritto
+  ogni latitudine e longitudine della traccia di prova (anche arrotondate)
+  e non ne deve trovare.
+- **Le pagine**: un file di riferimento per una galleria di prova
+  (stessi dati → stessi byte), `username` e parole con `<`, `&`, `"`
+  escapati, i meta `robots`, la sitemap, la soglia di 12 disegni.
+- **API**: `PUT /me/gallery` senza «18 or older» → `422`; `PUT
+  /drawings/{id}/gallery` di un altro → `404`; i link firmati
+  dell'email (mostra, tieni fuori, firma sbagliata).
+- **App**: l'interruttore con il foglio, la voce nel «…», il testo della
+  privacy uguale sul sito (`make_privacy.mjs`, il test che c'è già).
+
+### 12. Punti del Coordinatore per la parte A (2026-12-08)
+
+- **Cancellare l'account**: `users.gallery_since` se ne va con la riga
+  dell'account; `drawings.gallery_out` e `drawings.gallery_review` con le
+  righe dei disegni (già cancellate da `DELETE /me`). Un test in A lo
+  prova: dopo `DELETE /me` nessuna riga del candidato resta, e il
+  programma della galleria non lo trova più.
+- **La copia dei dati** (`data_copy.py`, TASK-574): le colonne nuove sono
+  colonne semplici di `users` e `drawings`, righe proprie dell'account,
+  quindi entrano nella copia da sole (il registro legge il catalogo, non
+  una lista). Nessuna è un segreto. Un test in A lo controlla in
+  `tests/test_data_copy.py`.
+- **Uscire entro un giro**: la galleria non tiene niente di suo; ogni giro
+  (5 minuti) rilegge `GALLERY_SQL` da capo. Un post cancellato, passato a
+  «Followers» o «Only me», nascosto, tolto con «Remove from gallery», o un
+  interruttore spento cambiano l'impronta delle righe: il giro dopo
+  riscrive tutto senza di lui. Il test di B: una galleria scritta, una
+  riga che esce per ognuno di questi motivi, la galleria riscritta senza
+  quella scheda.
+- **Il passo sul server** (dell'utente, uno solo, nella parte E). Il
+  Caddyfile vero è `/etc/caddy/Caddyfile` sul server, fuori dalla copia del
+  repository; cambia così, e solo così:
+  1. `mkdir -p /srv/getmuw-gallery` (di `root`, leggibile da `caddy`);
+  2. nel blocco del sito `getmuw.app`, **prima** del `file_server` di
+     `/srv/getmuw-site`, un blocco nuovo:
+     ```
+     @gallery path /gallery /gallery/*
+     handle @gallery {
+         root * /srv/getmuw-gallery/current
+         header Cache-Control "public, max-age=300"
+         header X-Robots-Tag "noarchive"
+         file_server
+     }
+     ```
+     con una copia `Caddyfile.before-task596`, `caddy validate`,
+     `systemctl reload caddy`;
+  3. due file nuovi di systemd, `muw-gallery.service` (lancia
+     `deploy/gallery.sh`) e `muw-gallery.timer` (`OnCalendar=*:0/5`);
+     `systemctl enable --now muw-gallery.timer` solo dopo l'OTA con la
+     parte C.
+  `deploy/gallery.sh`: `docker compose exec -T api python -m
+  shaperoute_api.gallery_build --out /data/gallery` (la cartella `data`
+  che l'API ha già), poi copia `data/gallery/next/` in
+  `/srv/getmuw-gallery/<ora>/` e sposta il link `current` con un rename;
+  tiene le ultime due. Caddy non entra in `/root`, per questo la copia.
+  Nessun cambio a `deploy/compose.yaml`. Tornare indietro: il Caddyfile
+  di prima, `systemctl disable --now muw-gallery.timer`.
+
+## Le parti (PR) — ordine e file
+
+Nessun codice e **nessun file di `site/`** prima della parola del
+Coordinatore «589 D e 588 D in main» e del suo via. La migrazione si chiede
+prima: il numero lo dà il Coordinatore quando le scelte sono chiuse e A
+parte (la `0113` è di TASK-592 A; forse `0114`). Fino ad allora `NNNN`.
+
+| Parte | Cosa | File |
+|---|---|---|
+| **A** | Migrazione e API: l'interruttore, il post fuori, la condizione, il campo per l'app. Nessuna pagina pubblica. | `services/api/migrations/NNNN_gallery.sql` (nuovo: `users.gallery_since`, `drawings.gallery_out`, `drawings.gallery_review` `waiting`/`shown`/`kept_out`), `services/api/shaperoute_api/gallery.py` (nuovo), `drawings.py` (`GALLERY_SQL`, il campo `gallery` nei disegni del proprietario), `app.py` (una riga), `packages/shared-types/src/gallery.ts` (nuovo) + export, fixture, `tests/test_gallery.py` (nuovo), `tests/test_data_copy.py` (le colonne nuove nella copia dei dati), `tests/test_accounts.py` o il test di `DELETE /me` (niente resta), `docs/API.md`, `docs/DATABASE.md` |
+| **B** | Il programma che scrive le pagine e l'email di revisione. | `services/api/shaperoute_api/gallery_build.py`, `gallery_page.py` (nuovi), `report_email.py` (le due azioni), `tests/test_gallery_build.py` + file di riferimento (nuovi), `deploy/gallery.sh` (nuovo: lancia il programma nel container e copia le pagine fuori da `/root`) |
+| **C** | App: «Public gallery» in Settings col foglio «I'm 18 or older», «Remove from gallery» nel «…» del post, il testo della privacy in 5 lingue e le pagine del sito rigenerate. | `apps/mobile/src/settings/GallerySetting.tsx` (nuovo), `profile/SettingsPage.tsx` (una riga), `api/gallery.ts` (nuovo), il menu del post del proprietario (file da confermare all'inizio della parte), `i18n`, `about/content/*.ts`, `site/privacy/**` (rigenerate) |
+| **D** | Sito: il link «Gallery» dalla home (solo con ≥ 12 disegni), la seconda `Sitemap:` in `robots.txt`; i documenti. | `site/index.html`, `site/robots.txt`, test del sito, `docs/SITO.md`, `docs/DEPLOY.md` (il passo Caddy + timer) |
+| **E** | Accendere: sul server migrazione, cartella, timer, Caddy (un passo del Coordinatore col sì dell'utente); OTA con la parte C. | `out/coordinatore/passoNN.sh` (fuori da git) |
+
+A e B vanno in parallelo (file diversi). C dopo A (l'API deve esserci),
+e la privacy sul sito prima che il timer scriva la prima pagina. D dopo
+589 D e 588 D. Il timer parte solo dopo l'OTA con la parte C: prima
+nessuno può accendere l'interruttore.
+
+## Testi visibili (proposti, da approvare con la parte C)
+
+- Settings: «Public gallery», sotto «Show my drawings on getmuw.app/gallery».
+- Foglio: «Show your drawings in the gallery?» — «Your posts for Everyone
+  that draw a shape, a word or a picture, old and new, can appear on
+  getmuw.app/gallery, a public page that search engines can list. Only the
+  line is shown, without a map and without its start and end, with your
+  username, the sport and the distance.» — «I'm 18 or older, turn on» ·
+  «Cancel».
+- «…» del post: «Remove from gallery» / «Show in gallery»; in attesa,
+  sotto il post solo per l'autore: «Waiting to be checked for the gallery».
+- Pagine: «GPS art drawn with MuW» · «Real runs, rides and paddles that
+  draw a shape on the map.» · «by {username}» · «Run · 5.2 km» · «Report»
+  · «Get MuW».
+
+## Domande all'utente (prodotto)
+
+Una alla volta, con la proposta pronta (Coordinatore, 2026-12-08), in
+quest'ordine; le risposte si scrivono qui con data e parole:
+
+1. Opt-in e «I'm 18 or older» (punti 1 e 4). **Approvata** dall'utente
+   il 2026-12-08: «Sì, così» (interruttore spento per tutti, conferma
+   «I'm 18 or older», vecchi e nuovi post «Everyone» a forma, «Remove from
+   gallery» per post, link dalla home con 12 disegni).
+2. Cosa mostra una scheda (punto 3) e le pagine per forma (punto 9).
+   **Approvata** dall'utente il 2026-12-08: «Sì, così» (linea senza mappa
+   né coordinate, 300 m tagliati, forma, sport, km, «by {username}»; niente
+   titolo, paese, foto, tempi, nessun link a `/p/`; pagine generale, per
+   forma, `words/`, `drawings/`; niente pagine per città).
+3. Il sì per email a parole, foto e disegni a mano (punto 5).
+   **Approvata** dall'utente il 2026-12-08: «Sì, così» (forme del catalogo
+   dirette; parole, foto e disegni a mano dopo «Show in the gallery» /
+   «Keep it out» per email, fuori finché nessuno risponde; «Report» per
+   email su ogni scheda; un disegno nascosto esce).
+4. La riga della privacy, in inglese e in italiano (punto 7).
+   **Approvata** dall'utente il 2026-12-08: «Sì, approvata» — il testo
+   inglese del punto 7 parola per parola; de/fr/es scritte dall'agente e
+   rilette dall'utente nella parte C.
+5. I motori di ricerca (punto 8) e i testi visibili.
+   **Approvata** dall'utente il 2026-12-08: «Sì, così» (`index, follow,
+   noarchive`, sitemap con pagina generale e per forma; i testi di «Testi
+   visibili» parola per parola).
+
+## Criteri di accettazione (della parte 0)
+
+- [x] Chi entra, i vecchi post, il taglio, l'uscita, i minori, la
+      moderazione, la privacy, i motori di ricerca, il carico, i test e le
+      parti hanno una risposta in questo file.
+- [x] Le scelte di prodotto approvate dall'utente (2026-12-08, tutte e
+      cinque, «Domande all'utente»).
+- [ ] Il via del Coordinatore e il numero della migrazione (`NNNN`).
+
+## File toccati (parte 0)
+
+```
+docs/tasks/TASK-596.md
+docs/DECISIONS.md
+```
+
+## Esito
+
+Parte 0 scritta il 2026-12-08; scelte dell'utente chiuse lo stesso giorno.
+In attesa del via del Coordinatore («589 D e 588 D in main») e del numero
+della migrazione.

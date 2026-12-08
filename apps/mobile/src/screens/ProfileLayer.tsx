@@ -64,6 +64,7 @@ import { OverAppPages, OverAppProvider, useOverAppState } from "./overAppContext
 import { PeopleScreen } from "./PeopleScreen";
 import { type ProfilePage, ProfileScreen } from "./ProfileScreen";
 import { LiveViewHost, openLiveView } from "../liveShare/liveViewDoor";
+import { YogaClassesFromPushHost } from "../yoga/classes/YogaClassesFromPush";
 
 /** «Find friends» (TASK-215): on screen, or behind a drawing opened from it. */
 type PeopleAt = "shown" | "behind" | null;
@@ -429,6 +430,13 @@ export function ProfileLayer({ apiUrl, children }: Props) {
     openLive: openLiveView,
     // An item of one's gear past its limit (TASK-486 part G): the item.
     openGear: openGearItem,
+    // A copy of one's data is ready (TASK-574 part C2): «Settings» over the
+    // app, where «Download my data» downloads it; «←» back to the app.
+    openSettings: () => {
+      home.current = "layer";
+      setHint(null);
+      setPage("settings");
+    },
   };
   usePushNotifications(apiUrl, account, opens);
   // The link of a post opened in the app (TASK-482 part A): its drawing, as
@@ -538,6 +546,9 @@ export function ProfileLayer({ apiUrl, children }: Props) {
                 <GroupFormHost />
                 <GroupRunPageHost />
                 <GearFromBellHost />
+                {/* The yoga classes a cancelled class's push asked for
+      (TASK-574 part C2). */}
+                <YogaClassesFromPushHost />
               </FollowsContext.Provider>
               {/* Over everything: opened from a profile, «Profile» or a
       notification, and closed back to it (TASK-319). */}

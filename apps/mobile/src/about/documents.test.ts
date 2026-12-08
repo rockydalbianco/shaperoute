@@ -140,8 +140,11 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // And for the live yoga classes held by teachers (TASK-548 part D).
     // And for the recipes users publish (TASK-564 part B0).
     // And for the wind on the water and the map of spots (TASK-533 parts D0, E0).
+    // Redated for the copy of one's data in «Settings» and the bell without
+    // contests (TASK-574, TASK-578).
+    // And for the visitors of the website (TASK-589 D).
     expect(content.privacy.updated).toMatch(
-      /^5 December 2026$|^5 dicembre 2026$|^5\. Dezember 2026$|^5 décembre 2026$|^5 de diciembre de 2026$/,
+      /^8 December 2026$|^8 dicembre 2026$|^8\. Dezember 2026$|^8 décembre 2026$|^8 de diciembre de 2026$/,
     );
   });
 
@@ -703,5 +706,25 @@ test("«Privacy» and «Terms» say what a published recipe sends, who sees it a
     expect(
       lines({ ...content.terms, sections: [content.terms.sections[5]] }).join("\n"),
     ).toMatch(rules[language]);
+  }
+});
+
+test("«Privacy» says what the website sees of who opens it, in all five languages (TASK-589 D)", () => {
+  const headings: Record<Language, string> = {
+    en: "This website",
+    it: "Questo sito",
+    de: "Diese Website",
+    fr: "Ce site",
+    es: "Este sitio web",
+  };
+  for (const [language, content] of CONTENTS) {
+    const section = content.privacy.sections.find(
+      (one) => one.heading === headings[language],
+    );
+    expect(section).toBeDefined();
+    const text = section?.blocks.join(" ") ?? "";
+    expect(text).toMatch(/^getmuw\.app /);
+    expect(text).toContain("(IP)");
+    expect(text).toContain("OpenFreeMap");
   }
 });

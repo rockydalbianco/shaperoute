@@ -12,7 +12,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 décembre 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). */
-const PRIVACY_UPDATED = "5 décembre 2026";
+const PRIVACY_UPDATED = "8 décembre 2026";
 
 const help: AboutDocument = {
   title: "Comment fonctionne MuW",
@@ -314,7 +314,7 @@ const privacy: AboutDocument = {
             "Le jour de ton inscription et le moment où tu as confirmé avoir au moins 16 ans.",
             "La session de chaque téléphone depuis lequel tu t'es connecté : le téléphone garde un jeton dans son stockage sécurisé, le serveur n'en garde qu'un hash. Une session prend fin 90 jours après sa dernière utilisation, ou quand tu te déconnectes.",
             "Tes trois choix de notifications dans «Réglages» : «Notifications par e-mail» et «Notifications push», éteints jusqu'à ce que tu les allumes, et «E-mail en cas d'absence», allumé jusqu'à ce que tu l'éteignes. Avec le push allumé, le jeton push de ton téléphone, s'il s'agit d'un iPhone ou d'un Android, et la langue de l'app, pour t'envoyer des notifications via le service push d'Expo, qui les transmet à Apple ou à Google. Une notification dit qui a fait quoi, avec le début d'un commentaire. Le jeton est supprimé quand tu éteins le push, te déconnectes ou supprimes ton compte.",
-            "La liste de la cloche : qui a fait quoi, sur quelle publication, quel défi, quel concours ou quelle course en groupe, et si tu l'as déjà lue, comme te le disent les notifications push, même avec le push éteint. Toi seul la vois. Chaque ligne est gardée 90 jours ; ce qui n'est plus vrai, comme une réaction retirée ou une publication que tu ne vois plus, n'apparaît pas.",
+            "La liste de la cloche : qui a fait quoi, sur quelle publication, quel défi ou quelle course en groupe, et si tu l'as déjà lue, comme te le disent les notifications push, même avec le push éteint. Toi seul la vois. Chaque ligne est gardée 90 jours ; ce qui n'est plus vrai, comme une réaction retirée ou une publication que tu ne vois plus, n'apparaît pas.",
             "La langue de l'app quand tu t'es inscrit, pour t'écrire nos e-mails dans cette langue.",
           ],
         },
@@ -478,6 +478,12 @@ const privacy: AboutDocument = {
       ],
     },
     {
+      heading: "Ce site",
+      blocks: [
+        "getmuw.app ne dépose aucun cookie et n'a ni statistiques ni publicité. Comme tout site, notre serveur voit l'adresse internet (IP) de qui ouvre une page, pour la lui envoyer, et ne garde aucun journal des visites : seules les lignes techniques d'erreur peuvent contenir une adresse, gardées dans le journal système du serveur jusqu'à ce qu'il soit vidé. Les pages d'un partage en direct et d'une publication chargent leur carte depuis OpenFreeMap, qui voit aussi cette adresse, mais pas qui tu es.",
+      ],
+    },
+    {
       heading: "Publicité",
       blocks: [
         "MuW affiche ses propres posts Style avec des liens vers des boutiques, marqués « Publicité · Liens affiliés ». MuW n'utilise aucun réseau publicitaire, et l'app ne demande jamais à te suivre à travers d'autres apps. Quand tu ouvres un produit ou touches « Acheter », notre serveur ajoute seulement un au compte de ce jour pour ce produit : il ne sait pas qui tu es ni de quel téléphone il s'agit. « Acheter » ouvre le site de la boutique dans ton navigateur via le lien de notre réseau d'affiliation, Awin : à partir de là, Awin et la boutique enregistrent le clic et l'éventuel achat, avec leurs cookies et selon leurs propres politiques de confidentialité, pour que MuW reçoive sa commission. D'eux, MuW ne reçoit que des totaux de clics, de ventes et de commissions, jamais qui tu es.",
@@ -577,7 +583,7 @@ const privacy: AboutDocument = {
           bullets: [
             "voir et corriger tes données : nom d'utilisateur, bio et photo dans «Profil», e-mail et numéro de téléphone dans «Réglages» ;",
             "supprimer une course de «Mes activités», un favori, un commentaire, ou le compte entier depuis «Réglages», «Supprimer le compte» ;",
-            "nous demander une copie de tes données, ou d'arrêter ou de limiter une utilisation ;",
+            "télécharger une copie de tes données depuis «Réglages», «Télécharger mes données», ou nous demander d'arrêter ou de limiter une utilisation ;",
             "retirer un consentement que tu as donné ;",
             "éteindre n'importe quel e-mail dans «Réglages» ou avec son lien ;",
             "porter plainte auprès de l'autorité de protection des données de ton pays (en Italie, le Garante per la protezione dei dati personali).",

@@ -16,8 +16,6 @@
   --signal: #4dd2ff;
   --water: #101f29;
   --water-line: #1d3c4e;
-  --tee-white: #f5f5f4;
-  --tee-edge: color-mix(in srgb, var(--text) 14%, transparent);
 
   --glow: color-mix(in srgb, var(--accent) 55%, transparent);
   --grid: color-mix(in srgb, var(--text) 5%, transparent);
@@ -151,6 +149,19 @@ svg {
 
 .skip:focus {
   top: 12px;
+}
+
+/* Said by a screen reader, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Small technical labels: section numbers, readouts, tags. */
@@ -558,7 +569,7 @@ main > section,
 
 .pages {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
   margin-top: 14px;
 }
@@ -568,12 +579,30 @@ main > section,
   border-style: dashed;
 }
 
-.page h3 {
+.page h3,
+.page h4 {
   font-family: var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-size: 0.84rem;
   color: var(--text);
+}
+
+/* Every sport of the app (TASK-589) */
+
+.sports {
+  margin-top: 40px;
+}
+
+.sports__title {
+  font-size: 1.25rem;
+}
+
+.sports__groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
 }
 
 /* Best drawings */
@@ -632,7 +661,7 @@ main > section,
   border-radius: 999px;
   background: color-mix(in srgb, var(--background) 72%, transparent);
   color: var(--text);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .post--paddle .post__sport {
@@ -649,7 +678,7 @@ main > section,
   margin-top: 6px;
   padding-inline: 6px;
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 /* Get the app */
@@ -704,7 +733,8 @@ main > section,
     display: none;
   }
 
-  .pages {
+  .pages,
+  .sports__groups {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -779,7 +809,8 @@ main > section,
 }
 
 .legal p,
-.legal ul {
+.legal ul,
+.legal ol {
   margin-top: 12px;
   color: var(--text-muted);
 }
@@ -787,6 +818,12 @@ main > section,
 .legal ul {
   padding-left: 1.2em;
   list-style: disc;
+}
+
+/* Steps to follow keep their numbers. */
+.legal ol {
+  padding-left: 1.4em;
+  list-style: decimal;
 }
 
 .legal li + li {

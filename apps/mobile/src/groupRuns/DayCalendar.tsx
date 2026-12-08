@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { monthOf, WEEKDAYS } from "../activities/calendarText";
 import { shiftMonth } from "../api/gymLeaderboard";
 import { monthGrid } from "../gym/GymCalendar";
+import { calendarDayLabel } from "../activities/calendarDay";
 import { monthLabel } from "../gym/Leaderboard";
 import { t } from "../i18n";
 import {
@@ -104,7 +105,7 @@ export function DayCalendar({ at, now, onPick, testID = "day-calendar" }: Props)
                 onPress={() => onPick(date)}
                 disabled={!open}
                 accessibilityRole="button"
-                accessibilityLabel={`${day} ${monthLabel(month)}`}
+                accessibilityLabel={calendarDayLabel(day, month)}
                 accessibilityState={{ selected: chosen, disabled: !open }}
                 testID={`${testID}-day-${day}`}
               >

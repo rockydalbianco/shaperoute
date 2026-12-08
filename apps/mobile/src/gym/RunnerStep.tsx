@@ -293,8 +293,14 @@ export function RunnerPaces({
           const run = runFor(session.run!, runner);
           return (
             <View key={session.day} style={[styles.row, index > 0 && styles.rowRule]}>
-              <Text style={styles.mark} importantForAccessibility="no">
-                RUN
+              <Text
+                style={styles.mark}
+                importantForAccessibility="no"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}
+              >
+                {t("RUN@@mark")}
               </Text>
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle}>{t(RUN_NAMES[run.kind])}</Text>

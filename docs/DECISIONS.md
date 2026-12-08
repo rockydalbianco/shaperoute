@@ -622,7 +622,7 @@ lasciando le righe d'indice.
 - ADR-0177, aggiunta F (TASK-214) — Dopo un percorso che lascia la pagina del motore oltre 700 MB, senza richieste in attesa, la pagina si chiude e la richiesta dopo ne apre una nuova: la memoria di Pyodide non scende mai · 2026-11-26 · Attiva
 - ADR-0264, aggiunta D (TASK-496) — In una giornata di sci o un volo registrati, alla mappa vanno solo i punti nuovi dell'ultimo tratto finché la divisione in tratti resta la stessa · 2026-11-26 · Attiva
 - ADR-0414 — Le coordinate delle linee intere che l'API risponde all'app a 6 decimali, ognuna dentro la sua cella da 5: il nome della linea (`line_key`, il `favoriteKey` dell'app) non cambia; l'SQL resta a 15 cifre · 2026-11-27 · Attiva
-- ADR-0378, aggiunta C ed E (TASK-466) — Lo stretching dopo la palestra entra nell'allenamento; le routine proprie si compongono in «Draw», si salvano nell'account e si pubblicano nel Feed come le schede palestra · 2026-11-26 · Attiva per C, Proposta per E
+- ADR-0378, aggiunta C ed E (TASK-466) — Lo stretching dopo la palestra entra nell'allenamento; le routine proprie si compongono in «Draw», si salvano nell'account e si pubblicano nel Feed come le schede palestra · 2026-11-26 · Attiva
 - ADR-0177, aggiunta G (TASK-214) — Una zona che il server non ha intorno al telefono la prepara da solo, come un luogo tenuto (TASK-334): il telefono la trova all'apertura dopo; il log non scrive mai il nome della zona · 2026-11-26 · Attiva
 - ADR-0279, aggiunta (TASK-498) — La chat aperta chiede solo i messaggi nuovi (`latest` nella pagina, `?after=` sulla stessa rotta), più piano nel silenzio (5 s, 15 s, 30 s: scelta dell'utente); la pagina intera una volta al minuto; una risposta uguale non ridisegna · 2026-11-26 · Attiva
 - ADR-0413 — «Surprise me»: forma e distanza scelte dall'app fra i percorsi del catalogo vicini alla partenza (10 km), chiesti al primo tocco; fuori dal catalogo le forme di riserva; le sorprese venute sotto il 90% ricordate sul telefono · 2026-11-26 · Attiva
@@ -675,9 +675,414 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
-- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard; tennis e padel a set e game; la modalità con «Matches» e «Rounds»; «disegna sul campo» più avanti · 2026-12-04 · Attiva
+- ADR-0300, aggiunta E (TASK-347) — Magnete a tre posizioni, angolo spostato da solo, «Ricalca una foto» solo sul telefono: un modo «posiziona» a parte, la guida dentro il canvas, larga come la distanza / π · 2026-12-05 · Attiva
+- ADR-0365 — I test dell'API su una copia di un database migrato una volta per giro (TASK-559 C1b, assorbe TASK-439): `migrated_database_url` copia un modello migrato a inizio giro, `database_url` resta vuoto, mai tutti e due in un test · 2026-12-05 · Attiva
+- ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD (`weather/nwp/v1/m/icon-d2/p/…`, GRIB2 senza bz2), dato solo sulle celle icosaedriche del modello: il lavoro `winds` legge CLAT e CLON una volta per run e dà a ogni punto del reticolo delle Alpi a 0,02° la cella più vicina (solo numpy, nessuna dipendenza nuova); `WindGrid`, i file tenuti e `GET /winds` restano uguali · 2026-12-05 · Attiva
+- ADR-0421, aggiunta B (TASK-526) — La modalità Stretching accesa: barra Feed · Oggi · Routine · Explore · Profilo, la home dello stretching divisa in due pagine con la prop `part`, «Il tuo corso» in «Oggi», l'icona elenco riusata, l'interruttore `STRETCH_MODE_ON` in una riga a sé · 2026-12-05 · Attiva
+- ADR-0421, aggiunta C (TASK-526) — La modalità parapendio accesa: barra Feed · Oggi · Decolli · Explore · Profilo, «Ultimo volo» dal calendario dei voli che l'API dà già (senza quota massima), la mappa dei decolli riusata come pagina, l'interruttore `FLIGHT_MODE_ON` in una riga a sé · 2026-12-05 · Attiva
+- ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
+- ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche per gli sport d'acqua dal lavoro `winds`: ICON-D2 (`U_10M`, `V_10M`, `VMAX_10M`) sul reticolo delle Alpi e ECMWF (`10u`, `10v`, `10fg`) dagli stessi file del vento in quota, tenuti in file `-surface.npz` a parte; `GET /winds/surface` rotta a sé (le app che leggono `GET /winds` non vedono niente di nuovo); nessuna raffica all'ora 0; il vento in quota non si perde se fallisce quello a 10 m; aggiunta D1c: ICON-EU fra ICON-D2 ed ECMWF · 2026-12-05 · Attiva
+- ADR-0428, precisazione E (TASK-533) — La mappa degli spot: una tabella `water_sport_spots` (migrazione `0109`; `water_spots` era già dei punti di «Paddle») estratta da OpenStreetMap (`sport=*` dei quattro, più circoli velici e porti turistici sotto la sola vela), `GET /water-sport-spots` per riquadro e sport come i decolli, «Your outings here» contato sul server dalle sole uscite di chi chiede; nell'app «Spots» terzo tab del modo `water`, spento finché `SPOTS_ON`, la scheda col vento di D · 2026-12-05 · Proposta
+- ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch: onde e velocità massima contate al polso con le stesse regole del telefono (file di tracce condiviso JS↔Swift), 3 s nel surf e 10 s per il vento, blocco dell'acqua, sport presi dalla corsa dell'orologio e non da «Settings», `WATER_ON_WATCH` acceso solo dalla build 19 del telefono (1.2.2) · 2026-12-05 · Proposta
+- ADR-0437 — CI per area (TASK-559 C2): una PR solo dell'app fa girare solo il job mobile; `CROSS_READS` elenca i file dell'app letti dagli altri job, `tools/test_ci_cross_reads.py` la tiene onesta · 2026-12-05 · Attiva
+- ADR-0438 — Il motore più veloce senza cambiare percorsi (TASK-553): si toglie solo lavoro ripetuto o su coppie che non possono vincere, con la stessa aritmetica per elemento; ogni parte porta la prova «stessi percorsi» e un confronto su zone vere; le partenze vicine con `forkserver` solo dopo il sì dell'utente · 2026-12-05 · Attiva
+- ADR-0439 — MapLibre dentro l'app (TASK-557 F): la libreria della mappa viaggia con l'app dentro il JS e va in linea nelle pagine, non arriva più da unpkg; sostituisce la parte «unpkg» dell'ADR-0029; solo JS, esce con un OTA · 2026-12-05 · Proposta
+- ADR-0440 — Le foto delle persone come indirizzi (TASK-556): `photo_url` in ogni persona di campanella, posta, liste, gruppi, uscite, live e yoga, e la foto grande del profilo a `/users/{id}/photo?side=256`; il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads` (ADR-0429 esteso); l'app passa agli indirizzi con ripiego · 2026-12-05 · Attiva
+- ADR-0441 — Tutti i tasti in stile Liquid Glass (TASK-561): la «Capsula» di ADR-0383 sui tasti, una famiglia sola di pillole di vetro, cerchi di vetro per i tasti tondi, il giallo resta giallo col filo di luce; scelta dell'utente: B (velatura su tutti i tasti più il vetro vero sui tasti che galleggiano), OTA · 2026-12-05 · Attiva
+- ADR-0442 — Le ricette degli utenti (TASK-564): un post senza corsa con la ricetta in `drawings.recipe` e le foto del post, sempre per tutti, senza numeri di calorie, solo alle app che dicono `recipes`; l'elenco `GET /recipes` per lingua e data; le regole accettate tenute sull'account · 2026-12-05 · Attiva (server, parte A)
+- ADR-0445 — La chiave del telefono nelle creazioni che si ritentano (TASK-569): un `client_key` facoltativo per i messaggi di gruppo e le lezioni di yoga, unico per autore (e gruppo); una sola coda «un giro alla volta» nell'app · 2026-12-05 · Attiva
+- ADR-0446 — I dati che stanno solo sul telefono (TASK-566): scrittura con la copia accanto (`keptValue`, `ownedKept`), yoga e sci di ogni account, `ownedFile` che non perde il file comune se lo spostamento si interrompe · 2026-12-05 · Attiva
+- ADR-0447 — La copia dei propri dati (TASK-574): «Scarica i miei dati» nelle Impostazioni, uno ZIP preparato in coda sul server, una volta al giorno, tenuto 7 giorni; le tabelle lette dal catalogo del database con le colonne verso `users` classificate («own» / «other») e un test che ferma una tabella nuova non classificata; degli altri solo testo, data e nome utente dei messaggi delle proprie conversazioni e chat; mai password, sessioni, token, chiavi; il file su disco, mai servito che al proprietario · 2026-12-05 · Attiva
+- ADR-0448 — La vela disegna forme sull'acqua (TASK-533 G): il motore della canoa con la fascia della vela, al mare fra 300 m e 1 NM dalla riva, sul lago tutto il lago oltre 150 m; distanze 2–10 NM al lago e 2–5 al mare, passo 1, con un errore proprio oltre 5 NM al mare; tratto dalla riva fino a 1,5 km; niente esempi in «Explore», fuori dal gioco; l'acqua sul server da file preparati · 2026-12-05 · Proposta
+- ADR-0449 — La coda d'invio di ogni sport (TASK-572): un solo modulo per il file in attesa (`storage/waitingList.ts`) e uno per il giro (`api/sendWaitingRound.ts`) con la regola della TASK-252; un elemento rifiutato non blocca gli altri e non conta nel massimo di 20 · 2026-12-05 · Attiva
+- ADR-0451 — Motore, CI e server riproducibili (TASK-577): il Mirror spinge in MUW col token del workflow e riprova con `MIRROR_TOKEN` solo ciò che MUW rifiuta; la prova «stessi percorsi» confrontata in CI fra main e la PR sulla stessa macchina; la CI sul Python del server (3.12); le versioni dei pacchetti Python bloccate su quelle del server in `constraints.txt`; immagini del deploy con versione o digest; il ripristino della copia ogni domenica · 2026-12-05 · Attiva
+- ADR-0452 — Un array non è un oggetto (TASK-575): i guard comuni dell'app (`isRecord`, `isFiniteNumber`, `isNullable`, `isArrayOf`) in `apps/mobile/src/api/guards.ts`; le 33 copie private di `isRecord` e le 19 di `isNumber` lo importano a fette · 2026-12-05 · Attiva
+- ADR-0453 — I concorsi fuori dall'app (TASK-578): concorsi e sfide del mese spenti con `CONTESTS_ON = false`, il codice resta; il server non cambia e non si aprono più concorsi · 2026-12-05 · Attiva
+- ADR-0454 — I numeri con decimali nella lingua dell'app (TASK-590 C): virgola in it/de/es/fr, punto in en, anche in corsa, sul cruscotto, in acqua, in volo, sulla neve e sull'orologio; mai `toFixed` per un testo visibile, con un test che lo controlla · 2026-12-07 · Attiva
+- ADR-0455 — Gli allenamenti dell'orologio sul telefono (TASK-585): la linea solo da `startedAtMs` in poi; un file che non si salva resta; i file rimasti in `FilesReceived` si rileggono all'apertura; stessa attività e stesso inizio non entrano due volte · 2026-12-07 · Attiva
+- ADR-0456 — La mappa Live e il tifo dal vivo (TASK-592): chi fa sport adesso su una mappa aperta dal Feed, solo per chi lo accende («Nobody» di partenza, «Everyone» con la conferma dei 18 anni); agli sconosciuti un punto in una cella di 500 m calcolato dal server; il tifo a pulsanti fissi, coi limiti e l'elenco tenuto 7 giorni; la campanella «è partito» per persona · 2026-12-08 · Attiva
+- ADR-0457 (precisazione di ADR-0314, TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario per il recupero dopo un crash · 2026-12-08 · Attiva
+- ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
+- ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
+- ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
+- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
+- ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
+- ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
+- ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
+
 
 ## Voci nuove
+
+## ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche dal lavoro `winds`
+
+**Stato**: Attiva · 2026-12-05 · TASK-533 parte D1b (#2083), deciso
+dall'agente su delega dell'utente; lista dei file approvata dal
+Coordinatore (fork 4) il 2026-12-05.
+
+**Contesto**: scelta 4 dell'utente (ADR-0428): una scheda «Wind» ora per
+ora in nodi con raffiche e freccia, dal lavoro `winds` del nostro server,
+senza servizi terzi. Il vento del parapendio (850–500 hPa) sull'acqua non
+serve. Misure del 2026-12-05 nel task file («Parte D»).
+
+**Decisione**:
+
+1. **Le fonti**: ICON-D2 `U_10M`, `V_10M` e `VMAX_10M` (file a parte nel
+   nuovo albero DWD, ~116 MB a corsa), sulle celle e poi sul reticolo delle
+   Alpi a 0,02° come il vento in quota (ADR-0388, precisazione); ECMWF
+   `10u`, `10v`, `10fg` dagli stessi file a passi del vento in quota, per
+   intervallo di byte (+2,1 MB a passo).
+2. **La raffica**: la più forte dell'ora prima (ICON-D2) o delle 3 ore
+   prima (ECMWF); all'ora 0 della corsa nessuna, per tutte e due (ICON-D2
+   lì dà un valore quasi istantaneo, che non è una raffica).
+3. **File a parte**: `SurfaceGrid`, `{fonte}-{zona}-surface.npz` accanto ai
+   file del vento in quota; ogni lettore legge solo i suoi.
+4. **La scelta del modello**: ICON-D2 dove ha un valore nel punto più
+   vicino, poi ECMWF; freschezza come il vento in quota (12 h / 36 h).
+5. **Una rotta a sé**, `GET /winds/surface`: `{source, run, attribution,
+   lat, lon, hours: [{time, speed_ms, from_deg, gust_ms}]}`, da adesso in
+   poi, il posto a 2 decimali. `GET /winds` resta com'era: l'app già sui
+   telefoni non cambia.
+6. **Il lavoro**: per ICON-D2 il vento in quota e quello a 10 m si tengono
+   o si perdono ognuno per conto suo; il lavoro fallisce solo se non tiene
+   niente. Cron e argomenti uguali.
+
+**Scartate**: aggiungere i campi a `GET /winds` (le app 1.2.0 controllano
+la forma della risposta); il ritaglio di ICON-D2 su tutto il suo dominio
+(~140 MB di memoria nell'API per il Mare del Nord e il Baltico, che ECMWF
+copre); `100u`/`100v` (il vento a 100 m non è quello sull'acqua).
+
+**Conseguenze**: fuori dal riquadro delle Alpi (Sardegna, Sud Italia,
+Francia del Sud, Spagna, Grecia, Mare del Nord) il vento a 10 m è ECMWF a
+~25 km, grezzo per le brezze di costa: ICON-EU (DWD, ~5 km) è una domanda
+all'utente, fatta il 2026-12-05. La memoria dell'API cresce di ~25–30 MB.
+
+**Aggiunta D1c (2026-12-05, sì dell'utente «Sì, aggiungi ICON-EU»)**:
+ICON-EU (`U_10M`, `V_10M`, `VMAX_10M`, 0–48 h) sulle sue celle e poi su
+un reticolo dell'Europa (35–72 N, 12 W–35 E) a 0,0625°, scatole da 0,2°;
+solo il vento a 10 m, non quello in quota. Ordine: ICON-D2, ICON-EU,
+ECMWF; ICON-EU fresco per 18 h. Il lavoro prende le corse delle 00, 06,
+12 e 18 (~3,5 h dopo), `winds.job icon-eu` con una riga di cron sua.
+~155 MB e 1–2 min a giro, file ~20 MB, memoria dell'API ~+65 MB. Oltre
+70,5 N (fuori dal dominio di ICON-EU) resta ECMWF.
+
+## ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD, sulle celle del modello
+
+**Stato**: Attiva · 2026-12-05 · TASK-533 parte D1a (#2062), deciso
+dall'agente su delega dell'utente; via del Coordinatore (fork 4) lo stesso
+giorno, come riparazione.
+
+**Contesto**: il lavoro `winds` (TASK-479 H) scaricava ICON-D2 da
+`opendata.dwd.de/weather/nwp/icon-d2/grib/`, un file bz2 per variabile,
+livello e ora sul reticolo lat-lon regolare. Dal 2026-12-03 quel percorso
+dà 404: sotto `weather/nwp/` resta solo `v1/`, e lì ICON-D2 c'è solo sulle
+celle icosaedriche del modello (`gridType = unstructured_grid`, 542 040
+celle, ~1,7 km), GRIB2 con compressione CCSDS, i centri delle celle nei
+campi `CLAT` e `CLON` di ogni run. Sul server il lavoro falliva dalla corsa
+delle 12:15 del 2026-12-03 e `GET /winds` dava ECMWF a 0,25° anche sulle
+Alpi.
+
+**Decisione**:
+
+1. **Gli indirizzi nuovi**: `…/v1/m/icon-d2/p/{U,V}/lvt1/100/lv1/{Pa}/r/
+   {YYYY-MM-DDTHH:MM}/s/PT{HHH}H00M.grib2` per i livelli di pressione
+   (tipo 100, il livello in pascal) e `…/p/{CLAT,CLON}/r/{run}/s/
+   PT000H00M.grib2` per le celle. I «:» vanno bene scritti così.
+2. **Dalle celle al reticolo di prima**: ogni punto del reticolo delle Alpi
+   a 0,02° (43,5–48,5 N, 4,5–17,5 E, come i file regolari di prima) prende
+   il valore della cella più vicina. Solo numpy: le celle in scatole da
+   0,1°, la più vicina cercata nelle nove scatole intorno; più lontano di
+   una scatola (est-ovest, alla latitudine più larga) un punto è fuori dal
+   modello e resta vuoto. Distanze in metri su piano locale.
+3. **Celle dello stesso run**: CLAT e CLON si leggono una volta per run; un
+   campo con un altro `uuidOfHGrid` è rifiutato e il run di ICON-D2 non si
+   tiene (resta quello di prima, o ECMWF).
+4. **Niente cambia fuori dal lavoro**: `WindGrid`, i file `.npz`,
+   `GET /winds`, il cron e l'app restano uguali.
+
+**Scartate**: scipy (`cKDTree`), una dipendenza nuova per una ricerca che
+numpy fa in pochi secondi; l'interpolazione fra tre celle, inutile a
+0,02° con celle a ~1,7 km; un servizio terzo che rigriglia (ADR-0388: solo
+DWD ed ECMWF dal nostro server).
+
+**Conseguenze**: DWD lascia vuote a tutti i livelli le celle della cornice
+del dominio (16 968, una fascia di ~10 km): dentro il riquadro delle Alpi la
+striscia 43,5–43,6 N e il bordo est, il 2 % dei punti. Lì
+`WindStore.best()` salta ICON-D2 (nessun vento a 500 hPa nel punto) e dà
+ECMWF. Ogni run scarica ~270 MB invece di ~380 MB. Lo step sul server (deploy e un giro a mano) è del Coordinatore
+col sì dell'utente.
+
+## ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch
+
+**Stato**: Proposta · 2026-12-05 · TASK-533 parte F (F1 #2094, F1b #2100,
+F2 #2111 in `main` 37d5e573, F3 #2136 in `main` ed21aad6). I numeri al polso sono una scelta dell'utente («Velocità, onde
+live»). Il resto è **deciso dall'agente su delega dell'utente**; la lista
+dei file l'ha data il Coordinatore. Diventa «Attiva» quando
+`WATER_ON_WATCH` si accende con la build nativa.
+
+**Contesto**: vela, windsurf, kitesurf e surf si registrano sul telefono
+(precisazione B). L'orologio non li offriva (`NOT_ON_WATCH`). Il criterio F
+chiede un'uscita di surf dall'Apple Watch, senza telefono, che arrivi con
+le onde contate.
+
+**Decisione**:
+
+1. **Le stesse regole del telefono, portate in Swift.** `TopSpeedScan` e
+   `SurfScan` (WatchCore) leggono passo per passo i fix che il TrackLog
+   tiene, con le soglie di `topSpeed.ts` e `surfWaves.ts`. Una pausa, un
+   buco oltre 5 s o un salto oltre 36 m/s spezzano la finestra e l'onda.
+   La velocità massima si tiene 10 s; nel surf 3 s, come `waterNumbers`.
+2. **Un file di tracce condiviso** (`targets/watch/Core/Fixtures/water.json`,
+   9 casi). Lo scrive `waterParity.test.ts` dalle tracce finte di
+   `fakeTrack.ts`, e i test JS e Swift controllano le stesse onde e le
+   stesse velocità. Cambiare una soglia da una parte sola rompe un test.
+3. **Il conto al polso è una stima del momento.** Quando la traccia arriva,
+   il telefono ricalcola onde e velocità con il suo registratore, che
+   scarta qualche fix in più (un'onda di 120 m può diventare 114 m). Fa
+   fede il numero del telefono.
+4. **La corsa dell'orologio porta il suo sport.** La scheda di fine, il
+   titolo e «Save» lo leggono da `run.activity`, non da «Settings». La fine
+   di una corsa dell'orologio:
+   - non cancella né salva il file della corsa del telefono;
+   - non scrive in Salute, perché lo fa già l'orologio
+     (`clearsPhoneRun`, `RunEnd watchRun`).
+5. **Blocco dell'acqua** (`enableWaterLock`) alla fine del conto alla
+   rovescia, per i quattro. Posizioni come una corsa in bici
+   (`.otherNavigation`), non legate alle strade.
+6. **Chiavi nuove in coda**: `speed`, `nauticalMiles` e `waves` in fondo a
+   ogni voce di `sports.json`, versione sempre 1. Il decoder Swift accetta
+   un file senza le chiavi.
+7. **`WATER_ON_WATCH` spento fino al taglio nativo.** I quattro escono da
+   `NOT_ON_WATCH`, ma il telefono non sveglia l'orologio per loro finché
+   l'interruttore è spento: l'orologio di oggi non li conosce e si
+   aprirebbe sulla lista degli sport. Così l'OTA 38 non cambia niente
+   sull'orologio di oggi. La 1.2.2 parte spenta.
+8. **Accensione per build del telefono (F3, #2136).** L'utente ha detto
+   «accendi gli sport d'acqua sull'orologio». Lo stesso runtime serve la
+   1.2.1 e la 1.2.2, quindi `WATER_ON_WATCH` vale vero solo quando il
+   numero di build dell'app installata (CFBundleVersion, da
+   `expo-constants`) è almeno `MIN_PHONE_BUILD_FOR_WATER` = 19, cioè la
+   1.2.2. L'app dell'orologio viaggia dentro quella del telefono. Con un
+   numero mancante o non numerico, e su Android, resta spento. Arriva
+   con l'OTA 39. La strada è del Coordinatore.
+
+**Conseguenze**: nessuna dipendenza nuova; `targets/watch/**` resta fuori
+dalle impronte, quindi niente runtime nuovo per gli OTA. Le soglie delle
+onde restano da tarare con una traccia vera (`PROVE-SUL-CAMPO.md`). Wear OS
+viene dopo la build di TASK-527.
+
+**Alternative scartate**:
+- Contare le onde solo sul telefono, all'arrivo: niente onde in diretta,
+  mentre l'utente le ha scelte.
+- Una seconda tabella di soglie scritta a mano in Swift: si sarebbe
+  allontanata in silenzio da quella JS.
+- La F2 come bozza «DO NOT MERGE»: il Coordinatore ha scelto l'unione in
+  `main`, come TASK-305 R4.
+
+## ADR-0428, precisazione E (TASK-533) — La mappa degli spot: da OpenStreetMap, con porti e circoli per la vela
+
+**Stato**: Proposta · 2026-12-05 · TASK-533 parte E. **Scelte dell'utente**
+(2026-12-05, domande della parte 0 E): cos'è uno spot, cosa cerca «Search
+spots», la riga sotto il nome, i 9 testi nuovi. Il resto **deciso
+dall'agente su delega dell'utente**; numero della migrazione dal
+Coordinatore (fork 4).
+
+**Contesto**: ADR-0428 vuole una mappa degli spot da OpenStreetMap, come i
+decolli (ADR-0400, ADR-0430), contando prima la copertura. Contata il
+2026-12-05 su taginfo: in Italia 7 oggetti `sport=windsurfing`, 24
+`kitesurfing`, 51 `surfing`, 105 `sailing`, 1136 `leisure=marina`; nel
+mondo 192 windsurf e 428 kite.
+
+**Decisione**:
+- **Cos'è uno spot** (scelta dell'utente, «OSM + porti»): gli oggetti OSM
+  con `sport=windsurfing`, `kitesurfing`, `surfing`, `sailing` (anche più
+  valori con «;»), più `club=sailing` e `leisure=marina` mostrati sotto la
+  sola «Sailing». In fondo alla mappa «Missing a spot? Add it on
+  OpenStreetMap.»; una zona senza spot lo dice («No spots here on
+  OpenStreetMap yet.»). Gli spot dalle uscite di MuW restano fuori.
+- **«Search spots»** (scelta dell'utente, «I luoghi»): cerca un luogo come
+  la ricerca di «Disegna» sull'acqua e sposta la mappa lì; nessuna ricerca
+  nuova sul server.
+- **Sotto il nome** (scelta dell'utente): gli sport dello spot e il luogo
+  solo quando OSM lo dice (`addr:city`, poi `is_in`), senza un servizio di
+  luoghi nuovo.
+- **Sul server** (deciso dall'agente): tabella `water_sport_spots` (`0109`; il nome `water_spots` è già dei punti di «Paddle», TASK-246), una
+  riga per oggetto OSM (nodo o area, l'area nel suo centro), `sports`
+  sottoinsieme dei quattro, `kind` fra `spot`, `club`, `marina`, indice su
+  `point::geometry` dall'inizio; estrattore da estratti Geofabrik con
+  osmium (`water_sport_spots_extract.py`, come `flying_sites_extract.py`);
+  `GET /water-sport-spots` per riquadro (al più 5° di lato, al più 1000, filtro
+  per sport) e `GET /water-sport-spots/{id}`. «Your outings here» è contato dalle
+  sole uscite dei quattro sport di chi chiede, dal primo punto della
+  traccia entro 1500 m dallo spot; `null` senza accesso. Nessuna colonna
+  nuova su `runs`, `schemas.py` ed `engine.zip` intatti.
+- **Il filtro di osmium** (deciso dall'agente): `nwr/leisure=marina
+  nwr/sport=*sailing nwr/sport=*surfing nwr/club=sailing`, cioè `sport`
+  che *contiene* uno dei quattro (`*` iniziale di `osmium tags-filter`),
+  non i valori esatti: così entrano anche i valori multipli
+  (`sport=sailing;windsurfing`), e l'estrattore tiene poi solo i quattro
+  sport veri. Il primo giro usa gli otto estratti dei decolli già sul server
+  (Italia, Costa Azzurra, Rodano-Alpi, Svizzera, Austria, Baviera,
+  Slovenia, Liechtenstein); altri paesi solo col sì dell'utente.
+- **Nell'app** (deciso dall'agente): «Spots» terzo tab del modo `water`
+  finché `SPOTS_ON` lo accende; file nuovi in `spots/` copiati dal modello
+  dei decolli invece di generalizzarlo; il vento della scheda è quello
+  della parte D (`SurfaceWindCard`). Solo numeri e frecce, nessun giudizio.
+
+**Conseguenze**: molte zone avranno la mappa vuota o quasi, soprattutto
+per windsurf e kite: la mappa lo dice e manda a OpenStreetMap. Un passo sul
+server (deploy, `0109`, un giro dell'estrattore) col sì dell'utente; una
+frase privacy nella stessa PR della parte D.
+
+---
+
+## ADR-0365 — I test dell'API su una copia di un database migrato una volta per giro
+
+**Data**: 2026-12-05 · **Stato**: Attiva · **Task**: TASK-559 C1b (assorbe
+la TASK-439, mai avviata) · numero riservato alla 439, confermato dal
+Coordinatore (fork 4) · PR #2005. Deciso dall'agente su delega
+dell'utente.
+
+**Contesto.** Ogni test dell'API che usa il database ne creava uno vuoto
+e ci applicava tutte le migrazioni (102): quasi tutto il tempo delle 4
+parti `api-tests`. La C1a (fsync spento, dati su tmpfs) aveva già tolto
+il 23 %.
+
+**Decisione.**
+- In `services/api/tests/conftest.py` un fixture di sessione
+  `migrated_template` crea un database e lo migra una volta per giro; il
+  fixture `migrated_database_url` dà a ogni test
+  `CREATE DATABASE … TEMPLATE … STRATEGY FILE_COPY`, cancellato dopo il
+  test come prima.
+- Una copia non riceve le impostazioni proprie del database
+  (`ALTER DATABASE … SET`, come `jit = off` della migrazione 0104): il
+  fixture le riapplica a ogni copia, e un test le confronta.
+- `database_url` resta un database vuoto per i test che costruiscono uno
+  stato vecchio e lo migrano. Un test che riceve tutti e due ferma la
+  raccolta con un errore: sarebbero due database diversi.
+- Passano alla copia solo i fixture che facevano `Database(url).migrate()`
+  e nient'altro: un test dimenticato resta lento, non sbagliato. Quattro
+  file restano sul vuoto finché le PR aperte su di loro non sono unite
+  (`test_accounts`, `test_connection_pool`, `test_profiles`,
+  `test_yoga_classes`): un piccolo seguito.
+- Senza `pytest-xdist`: scelta dell'utente «sì, solo se serve»; dopo C1a,
+  C1b e C5b non serve.
+
+**Conseguenze.** Le 4 parti sono passate da 961/792/1017/800 s (solo C1a)
+a 950/596/669/886 s (−13 % in tutto, con più test). Un test nuovo che
+migra e basta dovrebbe usare `migrated_database_url`; se usa
+`database_url` funziona uguale, solo più lento.
+
+## ADR-0421, aggiunta B (TASK-526) — La modalità Stretching accesa
+
+**Stato**: Attiva · 2026-12-05 · TASK-526 parte B. Scelte di prodotto
+dell'utente (2026-11-29 e 2026-12-05); il resto deciso dall'agente su
+delega dell'utente.
+
+**Contesto**: la parte B dà la modalità di ADR-0421 allo stretching, dopo
+che TASK-466 E (le routine fatte da sé) e TASK-531 C (i quattro corsi che
+sono anche stretching) sono entrati nella home di ADR-0415. Tre PR: le
+pagine spente (#2060), la shell ancora spenta (#2087), l'accensione
+(#2096).
+
+**Decisione**:
+- **Le pagine** (scelta dell'utente): «Oggi» = la settimana, «Il tuo
+  corso» se uno dei quattro corsi di stretching è iniziato e non finito
+  (2026-12-05), la routine del momento con «Start», «My routines»,
+  l'ultima sessione; «Routine» = le scorciatoie, i cinque gruppi, i
+  quattro corsi in fondo, «Stop if it hurts.».
+- **Testi** (scelta dell'utente, 2026-12-05): «Routines», «Stretching
+  mode», «Turns MuW into your stretching app» in cinque lingue; «Right
+  now» dell'Allegato A tolto, perché la scheda della routine ha già
+  «Today».
+- **La home non si copia** (deciso dall'agente): `StretchHome` prende
+  `part` (`all` per la «Draw» di sempre, `today`, `routines`) e due spazi
+  per «Oggi» (`over`, `under(week)`); dentro il file si divide in
+  `TodayPart` e `GroupsPart`, e solo `TodayPart` chiede la settimana.
+- **Il modo** (deciso dall'agente): `"stretch"` in
+  `trainingmode/trainingMode.ts`, controllato dopo lo yoga; un parametro
+  `stretchModeOn` in fondo a `modeOf` e `shellPagesOf`, così le chiamate
+  esistenti non cambiano. `isTrainingMode` resta solo la palestra.
+- **Icone dei tab** (deciso dall'agente): «Oggi» il segno dello
+  stretching, «Routine» l'elenco `tabs/list.png` che c'era già.
+- **Un interruttore**: `STRETCH_MODE_ON` in `sportmode/stretchModeOn.ts`,
+  acceso con una PR di una riga, così si spegne senza toccare altro.
+
+**Conseguenze**: nessuna dipendenza, nessuna migrazione, nessuna build
+nativa: arriva con l'OTA 38. Fuori dalla modalità (interruttore spento)
+la «Draw» dello stretching resta la home intera.
+
+## ADR-0421, aggiunta C (TASK-526) — La modalità parapendio accesa
+
+**Stato**: Attiva · 2026-12-05 · TASK-526 parte C. Deciso dall'agente su
+delega dell'utente; testi approvati dall'utente il 2026-11-29 (Allegato
+A), il 2026-12-04 e il 2026-12-05, foto il 2026-12-05.
+
+**Contesto**: la parte C dà la modalità di ADR-0421 al parapendio, con la
+scelta dell'utente del 2026-11-29 «Decolli = mappa». È arrivata in tre
+PR: le pagine spente (#1948), la shell ancora spenta (#1990),
+l'accensione (#2009).
+
+**Decisione**:
+- **Barra**: Feed · Oggi · Decolli · Explore · Profilo (`FLIGHT_PAGES`).
+  Il modo `"flight"` si controlla dopo lo yoga e prima di «Uscite».
+- **«Oggi»**: «Registra il volo», poi la pagina dei voli che c'era già
+  (`FlightPage`) con «Ultimo volo» sopra e senza il bottone dei decolli,
+  che ora hanno la loro scheda.
+- **«Ultimo volo»** viene dal calendario dei voli
+  (`GET /me/activity-calendar?sport=paragliding`), senza server nuovo.
+  Senza voli nel mese si chiede, una volta, il mese più recente che ne ha
+  fra i dodici di `trend`. La quota massima dello schizzo non c'è: il
+  calendario non la dà.
+- **«Decolli»**: la mappa a tutta pagina di TASK-479, riusata esportando
+  `TakeoffsPage` con lo spazio di barra e testata, senza il bottone di
+  chiusura.
+- **Un interruttore**: `FLIGHT_MODE_ON` in `sportmode/flightModeOn.ts`.
+  Pagine e shell sono entrate spente, l'accensione è una PR di una riga.
+- **File**: la logica dell'ultimo volo sta in `LastFlight.tsx`, perché sul
+  disco del Mac, che non distingue maiuscole, `lastFlight.ts` e
+  `LastFlight.tsx` erano lo stesso file. I testi della parte C stanno nei
+  file i18n subito dopo quelli della parte A, non in coda, dove facevano
+  andare in conflitto le PR degli altri.
+
+**Conseguenze**: nessuna dipendenza, nessuna migrazione, nessuna build
+nativa: arriva con un OTA. Il parapendio lascia «Disegna» per la sua barra;
+si torna a MuW di sempre scegliendo un altro sport.
+
+## ADR-0300, aggiunta E (TASK-347) — Magnete, angolo, «Ricalca una foto»
+
+**Stato**: Attiva · 2026-12-05 · TASK-347 parti E1 (#1973), E2 (#1997),
+E3 (#2011). Le scelte di prodotto sono dell'utente (2026-12-04, in
+`docs/tasks/TASK-347.md`, parte E); le scelte tecniche qui sotto sono
+decise dall'agente su delega dell'utente. Testi e foto approvati
+dall'utente prima di ogni PR.
+
+**Decisione**:
+- **Magnete** (E1): `fit` 0,3 / 0,6 / 1,0 per «Fedele / Normale /
+  Strade», nei tratti agganciati dal vivo e in «Disegna percorso». Viaggia
+  dentro `anchoring`, così `App.tsx` non cambia.
+- **Angolo** (E2): `bent()` sposta solo l'angolo tenuto di una linea a
+  tocchi, che resta a tocchi; la pagina lo mostra dal vivo con `cornered`
+  accanto a `bendable`.
+- **«Ricalca una foto»** (E3):
+  - un modo «posiziona» a parte («Sposta la foto» / «Fatto»): finché è
+    acceso, un dito sulla foto la trascina e due la ridimensionano (×5 o
+    ÷5 al massimo per gesto); fuori dalla foto le dita fanno quello di
+    sempre. Non si mescola con «Sposta» della figura, così le dita non
+    spostano mai le due cose insieme;
+  - la guida vive in `useMapCanvas` e va alla pagina dentro il canvas
+    (`canvas.guide` → `setGuide`): una sorgente `image` di MapLibre con un
+    livello `raster` sotto `canvas`; i movimenti tornano come
+    `{type:"guide", by, factor}` a fine gesto;
+  - la foto rimpicciolita a 1024 px sul lato lungo (JPEG 0,7, data URI),
+    larga all'inizio quanto la distanza / π (un cerchio di quella
+    distanza), fra 100 m e 30 km;
+  - non lascia mai il telefono: non entra nella richiesta, e «Disegna il
+    percorso» la toglie prima di chiedere.
+
+**Conseguenze**: nessun cambio di motore, server o impronta nativa;
+`expo-image-picker` ed `expo-image-manipulator` erano già nell'app.
+Restano E4 (righello) ed E5 (cronologia «torna a»).
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 
@@ -1118,6 +1523,46 @@ bloccata mentre si contano le prenotazioni, `409` a chi arriva secondo.
 nascondono lezione e persona. Nessun controllo dell'età (nessuna data di
 nascita). Dettagli in `tasks/TASK-548.md`, «Parte A».
 
+**Aggiunta, parte B (2026-12-04, deciso dall'agente su delega
+dell'utente)**: il contratto in `shared-types` e l'app di chi prenota,
+dietro la costante `YOGA_CLASSES_ON = false` (nessuna variabile
+d'ambiente). «Classes» entra nel selettore di «Practice» fra «Courses» e
+«Poses» solo con la costante accesa; «Your class» in «Today» è la più
+vicina fra le prenotate, anche annullata (lo si legge lì, senza push).
+Dopo «Book» e «Cancel booking» l'app rilegge la lezione (i `204` non hanno
+corpo); l'ultimo posto andato a un altro si riconosce dalle parole del
+`409` («The class is full.») e diventa «Class full». L'app apre solo un
+link `https://` con il telefono, nessun browser dentro MuW. Le fixture le
+ricontrolla `test_yoga_classes.py`, non `test_contract.py`. Dettagli in
+`tasks/TASK-548.md`, «Parte B».
+
+**Aggiunta, parte C (2026-12-05, deciso dall'agente su delega
+dell'utente; la scelta del link dal Coordinatore)**: il lato
+dell'insegnante, ancora dietro `YOGA_CLASSES_ON`, senza cambi al server.
+«New class» compare solo a chi `/me/yoga-teacher` dice insegnante. Nella
+modifica il campo del link resta vuoto e vuoto tiene il link salvato
+(il server non lo ridà prima di 15 minuti), con la riga «Leave it empty
+to keep the saved link.» approvata dall'utente; un orario non spostato
+torna uguale nel `PUT`. Giorno e ora con il calendario e i passi di 15
+minuti delle uscite di gruppo (stessa finestra), nessuna dipendenza.
+«Delete class» chiede conferma e annulla la lezione per chi ha
+prenotato. Dettagli in `tasks/TASK-548.md`, «Parte C».
+
+**Aggiunta, parte D (2026-12-05, deciso dall'agente su delega
+dell'utente; i testi e l'accensione approvati dall'utente)**: l'accensione
+della prova in due PR, la privacy prima (la sezione «Live yoga classes»
+in cinque lingue) e poi `YOGA_CLASSES_ON = true`. Senza account «Classes»
+non chiede niente al server e dice «Log in to book a live class.».
+Nessun insegnante acceso: ognuno è un passo sul server col sì
+dell'utente. Dettagli in `tasks/TASK-548.md`, «Parte D».
+
+**Aggiunta, parte D3 (2026-12-05, chiesta dall'utente; il posto e il
+testo scelti dall'utente, il riquadro deciso dall'agente su delega)**: in
+«Classes» la riga per gli insegnanti va in cima, in un riquadro col bordo
+`accent` e il bottone «Write to MuW» pieno, e non più in fondo; il testo
+nuovo non dice «a pagamento». Pratiche e Corsi tengono la riga in fondo.
+Dettagli in `tasks/TASK-548.md`, «Parte D3».
+
 ## ADR-0434 — Volpe, medaglia e campana non si propongono più, ma restano nel motore
 
 **Stato**: Attiva · 2026-12-03 · TASK-551. La scelta di togliere le tre
@@ -1161,10 +1606,10 @@ scritta e all'AI (l'utente ha scelto di lasciarle).
 
 ## ADR-0436 — Gli sport di campo: calcio, calcetto, basket, golf, tennis e padel, registrati con la partita
 
-**Stato**: Proposta · 2026-12-04 · TASK-552. Numero dal Coordinatore
-(fork 3). Le scelte di prodotto sono dell'utente, in corso
-nella parte 0 (`tasks/TASK-552.md`); il resto sarà deciso dall'agente su
-delega dell'utente.
+**Stato**: Attiva · 2026-12-04 · TASK-552. Numero dal Coordinatore
+(fork 3). Le scelte di prodotto sono dell'utente, fatte nella parte 0
+(`tasks/TASK-552.md`, 2026-12-04); il resto deciso dall'agente su delega
+dell'utente.
 
 **Contesto**: l'utente il 2026-12-04 ha chiesto calcio, calcetto, basket e
 golf, registrando «km percorsi, gol, buche, movimenti nel campo» con
@@ -1172,7 +1617,7 @@ squadra e ruolo. Gli sport senza forma hanno una ricetta (ADR-0320,
 ADR-0375) e una modalità loro (ADR-0421); gli sport d'acqua (ADR-0428)
 sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
 
-**Decisione (proposta)**:
+**Decisione**:
 - **Quattro sport insieme** (scelta dell'utente, 2026-12-04): escono e si
   accendono insieme. Quattro attività nuove, registrate senza forma:
   `football`, `futsal`, `basketball`, `golf`; il Route Engine non cambia.
@@ -1182,7 +1627,8 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   `padel` «Padel» 🎾, sempre doppio, in «In campo»; risultato a set e game,
   a fine partita o game per game; a un tocco ace, doppio fallo, vincente,
   errore; km e mappa all'aperto, km «(stima)» al coperto; parte H, accesa
-  con B, C e D.
+  con B, C e D. Nel padel il ruolo è il lato, destra o sinistra; nel
+  tennis nessun ruolo.
 - **Nomi ed emoji** (scelta dell'utente): «Football» / «Calcio» ⚽ (a 11 e
   a 7, il formato all'avvio), «Five-a-side» / «Calcetto» ⚽, «Basketball» /
   «Basket» 🏀, «Golf» ⛳, nella famiglia nuova «On the field» / «In campo»,
@@ -1209,21 +1655,1503 @@ sono l'ultimo gruppo aggiunto così. Al chiuso il telefono non ha GPS.
   mappa. La distanza si legge da Salute e da Health Connect per la finestra
   della partita, con le librerie che l'app ha già (deciso dall'agente su
   delega dell'utente, da verificare nella parte B).
-- Il golf salva la scorecard buca per buca; buche e green da OpenStreetMap
-  dove ci sono.
+- **I testi** (approvati dall'utente): Allegato A di `tasks/TASK-552.md`;
+  le parole inglesi che l'app usa già con altri significati («Back»,
+  «Left», «Right», «Goals», «Draw») hanno chiavi nuove.
+- **Il post e i badge** (scelta dell'utente), nella parte G: il post col
+  risultato grande, i propri gol o punti, km e mappa (la scorecard per il
+  golf), anche come Storia di Instagram; i badge col sistema che c'è
+  (`tasks/TASK-552.md`, scelta 11); le sfide del mese fuori.
+- **«Disegna sul campo»** (scelta dell'utente): una piccola forma corsa
+  sul prato del campo, piazzata libera come le ciaspole (ADR-0342); più
+  avanti, nella parte I, dopo l'uscita dei sei sport e dopo le misure del
+  motore. Fino ad allora il Route Engine non li vede.
+- **La modalità** (scelta dell'utente): la barra di ADR-0421, Home · Oggi
+  · pagina dello sport · Explore · Profilo; «Oggi» con «Record your
+  match» (o «round»), l'ultima partita e la settimana; «Matches» per i
+  cinque sport a partita (stagione, record, elenco, poi la squadra),
+  «Rounds» per il golf.
+- **Il golf** (scelta dell'utente): scorecard buca per buca su 9 o 18
+  (colpi, putt, fairway, green in regolamento, totale sul par); buche e
+  par da OpenStreetMap dove ci sono, altrimenti a mano e ricordati; la
+  distanza dal green dal GPS dove OSM ha il green; il colpo a un tocco,
+  nessun rilevamento automatico.
 - Le squadre vere sono Gruppi (ADR-0402), in una parte loro.
-- Ordine proposto: A registro e migrazione (server prima), B calcio e
-  calcetto, C golf, D basket (B, C, D accese insieme), E squadre,
-  F orologio, G post e badge.
+- **Ordine** (deciso dall'agente, da confermare col Coordinatore): A
+  registro e migrazione (server prima), B calcio e calcetto, C golf,
+  D basket, H tennis e padel (B, C, D, H accese insieme), E squadre,
+  F orologio, G post e badge, I «disegna sul campo».
 
 **Motivo**: la ricetta degli sport senza forma li porta dentro senza
-toccare il motore; la squadra nei Gruppi riusa rosa, uscite e chat invece
+toccare il motore (solo la parte I lo toccherà, dopo le sue misure); la squadra nei Gruppi riusa rosa, uscite e chat invece
 di schermate nuove.
 
 **Conseguenze**: una migrazione che allarga `runs_activity_check` e un
 passo sul server col sì dell'utente; quattro sport in più da mantenere in
 icone, traduzioni, Salute, orologio e scheda dello store. È un filone nuovo
 rispetto ai tre del 2026-11-26, aperto dalla richiesta diretta dell'utente.
+
+## ADR-0437 — CI per area: ogni job gira solo per i file che legge, le letture incrociate dell'app in una lista tenuta onesta da un test
+
+**Data**: 2026-12-05 · **Stato**: Attiva · **Task**: TASK-559 C2 · numero
+dal Coordinatore (fork 4) · PR #1983 (64515df1). Deciso dall'agente su
+delega dell'utente; lista e regola approvate da fork 4.
+
+**Contesto.** Dopo l'ADR-0331 una PR saltava i test solo se toccava
+soltanto documenti: una PR che cambiava un file dell'app faceva girare
+anche engine, le 4 parti dell'API, ai e docker, circa 100 minuti di
+macchina. Il 2026-12-04 la coda di GitHub (3–4 job alla volta) era il
+collo di bottiglia: 15–20 PR in fila. 35 delle ultime 60 PR unite
+toccavano solo l'app.
+
+**Decisione.**
+- `tools/ci_changes.py` scrive, oltre a `code`, un output per job:
+  `engine`, `api`, `ai`, `mobile`, `docker`. Solo sulle pull request: un
+  push su `main`, un merge commit che manca o un errore di git fanno
+  girare tutto.
+- Regola: documenti → nessun job; un file sotto `apps/mobile/` che non
+  sta in `CROSS_READS` → solo `mobile`; qualunque altro file → tutti i job.
+- `CROSS_READS` elenca i file dell'app letti dagli altri job (16 voci: i
+  generatori di `tools/` che confrontano il file che scrivono, i
+  cataloghi d'acqua dell'API, i JSON di `paddle/` dell'immagine Docker).
+- `tools/test_ci_cross_reads.py` la tiene onesta: legge con l'albero
+  sintattico ogni `.py` di `services/` e `tools/` (commenti e docstring
+  non contano), segue le catene `ROOT / "apps" / "mobile" / …` attraverso
+  le costanti del modulo, legge `Dockerfile` e `.dockerignore`, e fallisce
+  se una lettura non è coperta, se una voce non esiste più o non è più
+  letta, e se una stringa nomina la cartella dell'app in un modo che non
+  sa seguire (`os.path.join`, catena tagliata).
+- Nessun job si salta a livello di job: come per i documenti, ogni job
+  parte con lo stesso nome e salta i passi dopo «Changes», quindi i check
+  obbligatori restano soddisfatti; `api` resta l'aggregato `always()`.
+
+**Conseguenze.** Una PR solo dell'app fa girare solo il job mobile (circa
+10 minuti di macchina invece di circa 100): verificato su 6 PR del
+2026-12-05, nessuna rimasta BLOCKED. Chi aggiunge in `services/` o
+`tools/` una lettura di un file dell'app deve aggiungere la voce a
+`CROSS_READS`, altrimenti il test fallisce. Il test non vede un percorso
+costruito da una costante importata da un altro modulo: su `main` gira
+comunque tutto.
+
+## ADR-0438 — Il motore più veloce senza cambiare percorsi
+
+**Stato**: Attiva · 2026-12-05 ·
+TASK-553 (gruppo 1 della scansione «migliorie 12-04», approvata
+dall'utente il 2026-12-04). Numero dal Coordinatore (fork 4). Deciso
+dall'agente su delega dell'utente; la PR del motore la unisce l'utente.
+PR #1986 (M-a), #2013 (M-b), #2026 (M-c).
+
+**Contesto**: la lettura del codice del 2026-12-04
+(`out/prova-app-2026-12-04/lettura/route-engine.md`) ha trovato nel
+motore lavoro ripetuto a ogni traccia e a ogni avvio di processo. Ogni
+modifica a `route_engine/` sposta l'impronta e, senza riga in
+`SAME_ROUTES_AS` (ADR-0320), fa ridisegnare i percorsi in archivio.
+ADR-0362 aveva già fatto lo stesso tipo di lavoro sulle tabelle per grafo.
+
+**Decisione**:
+- **Regola «bit per bit»**: si accetta solo una modifica che lasci
+  identica l'aritmetica di ogni elemento (stesse operazioni IEEE, stesso
+  ordine) e cambi soltanto quante volte o su quali coppie si calcola. Un
+  minimo su un sottoinsieme che contiene di sicuro il vincitore è lo stesso
+  float; un pareggio va al primo in ordine di grafo come prima. Niente
+  formule «più veloci ma nelle ultime cifre» (come `shapely.distance` per
+  il corridoio).
+- **Il prodotto matrice-vettore resta lato per lato** dove decide un segno
+  (`twice_drawn`, `ab @ ab[i]`): un prodotto di tutta la matrice può
+  arrotondare un angolo retto dall'altra parte.
+- **Tre parti, tre PR**: M-a (nodi vicini in una finestra ordinata, peso di
+  Dijkstra senza `frozenset`, `import osmnx` solo per GraphML o download,
+  `twice_drawn` vettoriale con la tolleranza calcolata una volta, outline
+  letti al primo uso, le due ricerche dei baffi che si passano ciò che
+  hanno misurato, la classifica delle parole con cache); M-b (il corridoio
+  potato per celle); M-c (`forkserver` per le partenze vicine).
+- **Prova per ogni parte**: `test_same_routes.py` sul Mac con il motore del
+  worktree per primo su `sys.path` (la venv dell'API ha `route_engine`
+  installato dalla copia principale), hash uguali, righe «nuova →
+  precedente» per corse, nuoto e pagaia; più un confronto punto per punto
+  su zone vere della cache (`out/TASK-553/confronto_zone.py`), perché le
+  fixture della prova sono piccole. Se un hash cambia, la parte si ferma.
+- **`engine.zip` ricostruito per ultimo** in ogni PR: il telefono impacchetta
+  `route_engine` intero.
+- **M-c dopo il sì dell'utente**: i percorsi calcolati non cambiano, ma con
+  i worker che nascono col motore già importato possono arrivare in tempo
+  più partenze vicine, quindi la scelta finale può cambiare (mai in peggio
+  per punteggio). Restano `Process` + `Pipe`, niente `Pool` (TASK-248).
+
+**Conseguenze**: M-a (prova `21d14546fe6c`, 9 hash su 9 uguali a
+`a50f813f6892`): 32 piani su 32 identici su Milano, Barcellona, Bologna e
+Levico, tempo totale da 41,4 a 32,8 s; nodi vicini da 23 a 2,6 ms
+(60k nodi × 64 punti), `twice_drawn` da 1,86 a 0,12 ms a contorno,
+`import route_engine.nearby_starts` da 0,53 a 0,20 s. Nessun testo né
+schermata cambia. Fuori: `_road_points` per grafo e il dict dei costi
+pigro (da proporre dopo M-a), il ritaglio bici e le copie dei dict nel
+ritaglio (solo dopo un profilo vero), una Dijkstra scritta in proprio.
+
+M-b (prova `03eab452d46d`, 9 su 9 uguali a M-a): celle quadrate di circa
+100 m (scelte su zone vere), per ogni cella i soli lati entro la distanza
+dal centro del lato più vicino più una diagonale e un metro; 32 piani su
+32 identici; il corridoio da 2,5 a 3,3 volte più veloce su Milano e
+Bologna. M-c (prova `17ef3bbcf27e`, 9 su 9 uguali a M-b; risposta
+dell'utente «Sì, va bene»): `forkserver` con il motore precaricato **solo
+su Linux** (il server); su macOS una fork dopo le librerie di NumPy non è
+sicura, su Windows e sul telefono resta `spawn`. La riga `SAME_ROUTES_AS`
+resta anche per M-c, d'accordo col Coordinatore: ogni percorso da una
+partenza è lo stesso, cambia solo quante partenze vicine arrivano entro la
+scadenza, cosa che dipendeva già dal carico. Il confronto su zone vere
+per M-c non serve (`plan_route` non importa `nearby_starts`): al suo posto
+i test delle partenze vicine con `forkserver` forzato. Da guardare dopo il
+passo 43: `job_times`, quota di partenze vicine senza risposta e `chosen`.
+
+## ADR-0439 — MapLibre dentro l'app, non più da unpkg
+
+**Data**: 2026-12-05 · **Stato**: Proposta (attiva col merge della parte F)
+· **Task**: TASK-557 parte F · numero dal Coordinatore (fork 4) · deciso
+dall'agente su delega dell'utente, scelte confermate dal Coordinatore;
+il testo della privacy l'ha scelto l'utente il 2026-12-05 · Sostituisce la
+parte «unpkg» dell'ADR-0029
+
+**Contesto.** Le pagine della mappa (WebView con `source={{ html }}`, ADR-0029),
+la mappa sotto il video compresa, caricano MapLibre GL JS 5.24.0 da unpkg, con
+SRI, a ogni avvio a freddo: 1,06 MB di JS (275 KB compressi) e 70 KB di CSS.
+Senza unpkg raggiungibile la mappa non parte, e unpkg vede ogni avvio.
+
+**Decisione.**
+
+1. La libreria viaggia con l'app, dentro il codice JS:
+   `apps/mobile/vendor/mapLibreSource.ts` tiene lo script e lo stile come due stringhe, con la licenza BSD-3 in
+   testa. Lo scrive `scripts/copy-maplibre.mjs` dai file della versione di
+   `mapPage.ts`, e li rifiuta se il loro sha384 non è l'SRI di prima; lo
+   ricontrolla `mapLibreSource.test.ts`. **Niente `maplibre-gl` in
+   `package.json`, niente asset, nessuna modifica di Metro.** `vendor/` =
+   codice di terzi generato, fuori dai test che leggono il codice dell'app
+   (sotto `src/` una libreria minificata li fa rossi: `fontSize:48`).
+2. I costruttori delle pagine scrivono due segni (`MAPLIBRE_STYLE_SLOT`,
+   `MAPLIBRE_SCRIPT_SLOT`) dove prima c'erano i tag di unpkg. `withMapLibre`
+   ci mette la libreria in linea quando la pagina va alla sua WebView, una
+   volta per pagina, nel `useMemo` che già la costruiva. Così le pagine nei
+   test restano piccole, e i loro script si provano senza la libreria.
+   L'origine delle pagine non cambia: tile e API non vedono un'origine nuova.
+3. Con `inlineRequires` (ADR-0404) il modulo da un megabyte si carica alla
+   prima mappa, non all'apertura dell'app.
+4. Prima della PR si misura al simulatore il costo della pagina da 1,1 MB
+   (bridge e lettura nella WebView) contro unpkg. Se pesa, si passa alla
+   pagina scritta su file accanto alla libreria e caricata con
+   `allowingReadAccessToURL`, come il motore (`PhoneEngineView`).
+5. Esce con un **OTA**: cambia solo il JS. L'impronta non c'entra, perché
+   non si tocca nemmeno `metro.config.js`.
+
+**Scartato**:
+- aggiungere `maplibre-gl` alle dipendenze: una dipendenza nuova per due file;
+- i file come asset `.js.txt`/`.css.txt` letti con expo-asset (la prima
+  idea): servono `txt` nelle `assetExts` di Metro, che jest-expo non conosce,
+  una lettura asincrona prima di ogni mappa, e i test di ogni componente con
+  una mappa da cambiare;
+- `injectedJavaScriptBeforeContentLoaded`: su Android non è affidabile;
+- la pagina su file subito: cambia l'origine e il modo in cui otto WebView
+  ricevono la pagina, da provare prima.
+
+**Conseguenze**:
+- il bundle JS dell'OTA cresce di circa 1,1 MB (circa 285 KB compressi);
+- la mappa si apre anche senza unpkg (le tile restano in rete);
+- aggiornare MapLibre vuol dire cambiare versione e SRI in `mapPage.ts` e
+  rilanciare lo script;
+- three.js di `share/videoPage.ts` resta su unpkg fino a una parte sua. Per
+  questo la riga della privacy su unpkg non sparisce: diventa «unpkg serve
+  la libreria degli animali 3D del video, quando ne crei uno.» nelle 5
+  lingue. Esce in un commit a parte, al turno della privacy dato dal
+  Coordinatore, nello stesso OTA della F.
+
+## ADR-0440 — Le foto delle persone come indirizzi in tutte le liste e nel profilo
+
+**Stato**: Attiva · 2026-12-05 · server #1988 (A), #2007 (B), #2012 (C), sul
+server col passo 41; app #2018 (D1a), #2020 (D1b) nell'OTA 36, #2027 (D2)
+nella successiva.
+Proposta lo stesso giorno: TASK-556 (gruppo 4, punto S8 delle
+«Migliorie 12-04», `out/prova-app-2026-12-04/PROPOSTE.md`; l'utente le ha
+approvate il 2026-12-04). Niente che l'utente veda: tutto **deciso
+dall'agente su delega dell'utente**. Numero dal Coordinatore (fork 4).
+Estende ADR-0429 punto 1 (la chat del gruppo) a tutte le persone.
+
+**Contesto**: `follows.PERSON_COLUMNS` e `_person` mettono la foto piccola
+(128 px) in base64 in ogni persona di 17 endpoint in 11 file: campanella,
+posta, ricerca, follower, bloccati, contatti, squadre, uscite, membri e
+richieste dei gruppi, live, yoga; il profilo manda la foto da 256 px
+intera. Ogni riga legge dal database il JPEG salvato (~19 KB). Una pagina
+della campanella con 30 persone diverse pesa ~253 KB contro ~8 KB con gli
+indirizzi (`out/TASK-556/PARTE-0.md`), e il telefono riscarica le stesse
+facce a ogni apertura. L'indirizzo versionato esiste già (`avatars.py`,
+TASK-355 B, TASK-497).
+
+**Decisione**:
+
+1. **Lo stesso valore `photo_urls`** in `X-MuW-Reads` di ADR-0429, ora
+   letto per tutte le persone: `READS_PHOTO_URLS` e `photo_urls_of(header)`
+   in `avatars.py`; nei tipi condivisi `READS_PHOTO_URLS`, con
+   `READS_GROUP_CHAT_PHOTO_URLS` lasciato come alias.
+2. **`photo_url` sempre presente in `PersonBody`** (e nei corpi che lo
+   estendono): `avatar_url(public_id, updated_at)`, `null` senza foto. Le
+   query leggono `p.updated_at`; il JPEG solo per chi non dice
+   `photo_urls` (`person_columns(photo_urls)` in `follows.py`, con
+   `NULL::bytea` al posto di `p.jpeg`, come `message_columns` della chat).
+3. **`photo` invariato per chi non dice `photo_urls`**: stesso base64 di
+   prima, fissato da un test su una risposta registrata da `main`; `null`
+   per chi lo dice.
+4. **Profilo**: `PublicProfileBody.photo_url` =
+   `/users/{id}/photo?v=<µs>&side=256`; la rotta di `avatars.py` con
+   `side=256` dà il JPEG salvato così com'è, con gli stessi controlli
+   (blocco, `404`) e lo stesso `Cache-Control`; senza `side`, o con un altro
+   valore, la foto piccola come oggi.
+5. **L'app**: legge `photo_url` con il base64 come ripiego (la lettera
+   sotto, la foto sopra, come `CommentAvatar`), anche nella chat del gruppo;
+   dice `photo_urls` in `READS` solo quando nessuna schermata legge più
+   soltanto `photo`.
+6. **Compatibilità**: solo campi aggiunti; nei tipi condivisi facoltativi
+   (un'app nuova parla con un'API di prima). Nessuna migrazione, nessuna
+   dipendenza, nessuna modifica al motore; l'impronta iOS non cambia. Il
+   base64 resta senza scadenza per le app che non dicono `photo_urls`.
+
+**Alternative scartate**:
+- Un valore nuovo per ogni famiglia di endpoint: l'app manda `X-MuW-Reads`
+  in ogni chiamata, e un valore solo, acceso quando tutte le schermate
+  leggono l'indirizzo, è più semplice da tenere giusto.
+- `photo` con l'indirizzo dentro: le app installate lo leggono come base64.
+- Una rotta nuova per la foto grande: `side=256` sulla rotta che c'è tiene un
+  solo posto per i controlli di blocco e visibilità.
+- Togliere il base64 alle app vecchie dopo un tempo: chi non aggiorna
+  vedrebbe le iniziali; è una scelta dell'utente, da chiedere a parte.
+
+**Conseguenze**: finché l'app non dice `photo_urls` le risposte crescono di
+un indirizzo corto per persona; dopo l'OTA la campanella, le liste e il
+profilo pesano qualche KB invece di centinaia, e il database non legge più i
+JPEG per quelle righe. Le foto **dei gruppi** nelle liste dei gruppi restano
+in base64 (stesso modello, un task a sé se serve).
+
+**Come è stato fatto** (precisazioni, 2026-12-05, deciso dall'agente su
+delega dell'utente):
+- `reads_photo_urls(request)`, `person_columns(photo_urls)` e `avatar_url`
+  stanno in `follows.py` (non in `avatars.py`, per non fare un ciclo di
+  import; `avatars.py` riesporta `avatar_url`), con `big_avatar_url` per il
+  profilo in `avatars.py`.
+- «La risposta di prima» è fissata confrontando chiave per chiave, e
+  nell'ordine, con la persona come `main` la faceva (stessa attesa provata
+  su `main` prima della modifica), non con un base64 registrato: la
+  versione di Pillow non è fissata.
+- Nell'app `photo_urls` **non è in `READS`**: quella lista deve restare uguale
+  ai tipi dell'API (`reads.json`), e `photo_urls` non è un tipo di post. Lo
+  aggiungono `readsHeaders()` e `readsHeadersWith()` dopo i tipi (`SAYS` in
+  `api/reads.ts`).
+- Il ripiego dell'app: senza `photo_url` (un server di prima) il base64 come
+  prima; un indirizzo che non carica lascia ciò che sta sotto, cioè, dopo
+  D2, l'iniziale (il server non manda più il base64 a quest'app), come per
+  gli autori dei commenti da TASK-497.
+
+## ADR-0441 — Tutti i tasti dell'app in stile Liquid Glass
+
+**Data**: 2026-12-05 · **Stato**: Attiva (l'utente il 2026-12-05,
+sulle foto prima/dopo di A e su quelle del vetro vero di TASK-469:
+«Direzione b») · **Task**: TASK-561 · numero dal Coordinatore (fork 4)
+
+**Contesto.** L'utente il 2026-12-05: «Rendi i tasti più belli tipo
+Liquid Glass», poi «Tutti i tasti dell'app». TASK-469 (ADR-0383,
+«Capsula») ha portato il vetro su barra, segmenti, chip, header, fogli e
+card, ma non sui tasti: oggi sono piatti in quattro famiglie scritte a
+mano (pillola grigia con contorno ~123 blocchi, senza contorno 25,
+rettangolo grigio 29, solo contorno 23) più il primario giallo (28) e i
+componenti condivisi (`CloseButton`, `HoldButton`, `RunNoRouteButton`,
+`DrawButton`, `gym/gymStyles.ts`). Inventario in `docs/tasks/TASK-561.md`.
+
+**Decisione proposta.**
+
+1. **A — Capsula sui tasti** (proposta): una famiglia sola; pillole,
+   rettangoli e tasti a contorno diventano pillole di vetro (faccia
+   velata dei segmenti, filo di luce in alto e ombra corta di
+   `glassRaise`); i tasti tondi cerchi di vetro come l'header; il
+   primario giallo resta giallo e prende solo filo di luce e ombra.
+2. **B — A più il vetro vero** sui tasti che galleggiano sopra mappa e
+   foto (`NativeGlass`, già nella build 1.2.0), solo su iOS 26.
+3. In tutte e due: con «Riduci trasparenza» o «Aumenta contrasto» i tasti
+   restano piatti come oggi; contrasto ≥ 4,5:1; la zona da toccare non
+   cambia.
+
+**Scelta dell'utente: B.** Tutti i tasti prendono le facce di A; i tasti
+tondi che galleggiano sopra mappa e foto (`RoundIconButton`,
+`CloseButton`, `BackButton`) sono di vetro vero con `NativeGlass` dove il
+telefono lo disegna (1.2.0 su iOS 26), altrove la velatura di A. Sul
+vetro vero il segno del tasto sta nel colore pieno del testo, come vuole
+`NativeGlass`, e ogni tasto si misura sopra una foto chiara e una scura
+prima della sua PR (vincolo 2): se non arriva a 4,5:1 resta la velatura.
+
+**Deciso dall'agente su delega dell'utente.** Le facce stanno in un file
+nuovo (`ui/buttonGlass.ts`) che riusa `glassRaise`, `segmentTrackFace` e
+i token `glass` di ADR-0383; nessun colore nuovo scritto a mano, nessuna
+dipendenza. Prima fetta i pezzi condivisi, poi il comando giallo (dopo
+la 540 E2, che tiene `RoutePanel.tsx`), poi le schermate a gruppi.
+
+**Conseguenze.** Solo app, in OTA in tutte e due le direzioni (con B il
+vetro vero si vede solo con la 1.2.0 su iOS 26). Una quindicina di test
+che controllano la faccia di un tasto cambiano nelle loro fette. I tasti
+sono di TASK-561: TASK-541 (accessibilità) chiede qui prima di cambiarne
+uno.
+
+## ADR-0442 — Le ricette degli utenti: un post senza corsa con la ricetta, sempre per tutti, solo alle app che dicono `recipes`
+
+**Data**: 2026-12-05 · **Stato**: Attiva per il server (parte A); l'app
+nelle parti B–E · **Task**: TASK-564 · numero dal Coordinatore (fork 4) ·
+PR #2041 (A) · decisa dall'agente su delega dell'utente, sulle sette
+scelte dell'utente del 2026-12-05 (task file, «Le scelte dell'utente»)
+
+**Contesto.** L'utente vuole che chi usa MuW scriva la sua ricetta (foto,
+ingredienti, passi), la pubblichi nel Feed e in una sezione «Ricette degli
+utenti», e la mandi agli amici. Le ricette di MuW stanno solo nel telefono
+(ADR-0397 precisazione 7) e il server non ne sa niente. Un post del Feed è
+una riga di `drawings`; quelli senza corsa (foto, notte, scheda, routine)
+si distinguono dalla colonna piena e arrivano solo alle app che lo dicono
+in `X-MuW-Reads`.
+
+**Decisione.**
+
+1. **Una ricetta pubblicata è un post senza corsa**: `drawings.recipe
+   jsonb` (migrazione `0106`), col suo vincolo. Like, commenti,
+   segnalazioni, blocchi, «nascosta», profilo e cancellazione con l'account
+   sono quelli di ogni disegno.
+2. **Sempre per tutti** (scelta 1): la richiesta non ha `visibility`, e il
+   vincolo del database vuole `everyone`.
+3. **Le foto sono le foto del post** (`drawing_photos`, `store_photo`), da
+   1 a 4. Come un post di sole foto, la ricetta è pubblicata alla prima
+   foto e torna in attesa se le perde tutte. Non c'è un ordine a parte: la
+   copertina è la foto col posto più basso.
+4. **Dentro `recipe`**: nome, gruppo (i cinque di TASK-563), porzioni,
+   tempi facoltativi, lingua, passi e ingredienti di due specie, `{key,
+   grams}` della tabella dell'app o `{text}` scritto a mano. **Nessun
+   numero di calorie**: gli schemi rifiutano ogni campo non elencato. Il
+   server non conosce la tabella dei cibi (una chiave nuova passa) ma
+   rifiuta `own-…`, che nessun altro telefono ha.
+5. **La parola `recipes` in `X-MuW-Reads`**, e il ramo `photos` di
+   `drawings_sql` esclude `d.recipe`: un'app di prima non riceve mai una
+   ricetta, nemmeno come post di sole foto.
+6. **L'autore può correggere la ricetta pubblicata** (proposta del task
+   file, punto 9): il `PUT` rimandato sostituisce la ricetta; id, data e
+   foto restano. La routine pubblicata invece resta com'era: lì il post è
+   la copia di una cosa che vive nel server, qui la ricetta vive sul
+   telefono e il post è la sua sola copia fuori. Se l'app offrirà
+   «Modifica» lo decide la parte C1 con l'utente.
+7. **Le regole accettate sono una data sull'account**
+   (`users.recipe_rules_at`), lette e scritte da `GET` e `PUT
+   /me/recipe-rules`; il `PUT` non ha corpo e rimandato tiene la prima
+   data. Senza, il `PUT` della ricetta è `403`. Niente versione delle
+   regole: se un giorno cambiano, si confronta la data.
+8. **`GET /recipes`**: le regole di chi vede sono quelle del Feed
+   (`shown_sql`: pubblicata, non nascosta, nessun blocco nei due versi;
+   l'autore vede la sua anche se nascosta, come ogni post nascosto,
+   ADR-0251). Ordine: prima la lingua chiesta, poi le altre, dalla più
+   recente. **A pagine per chiave** (`limit` 1–50, `cursor` = «nella
+   lingua chiesta o no», microsecondi della pubblicazione, id), non per
+   numero di pagina: una ricetta nuova non sposta le pagine già lette. Ogni
+   voce porta la ricetta intera, così la scheda conta le calorie sul
+   telefono senza una seconda chiamata.
+9. **Il filtro delle parole** su nome, righe a mano e passi, prima di
+   salvare: `422 comment_rejected`.
+10. Limiti: nome 60, porzioni 24, minuti 1440, 40 ingredienti, 5000 g, riga
+    a mano 80, 30 passi da 500 caratteri, 4 foto.
+
+**Alternative scartate.** Una tabella `user_recipes` a parte: like,
+commenti, segnalazioni, blocchi e chat da rifare. `title` del disegno =
+nome della ricetta: due posti da tenere uguali; il nome sta in `recipe`.
+Le regole solo sul telefono: perse a ogni reinstallazione, e il server non
+potrebbe rifiutare. Le calorie calcolate dal server: non ha la tabella dei
+cibi, e i numeri cambierebbero da telefono a telefono.
+
+**Conseguenze.**
+
+- Il server esce prima dell'app (un passo, col sì dell'utente). L'app dice
+  `recipes` solo a interruttore acceso, come `sleep`: è la parte E
+  (accensione, ok del Coordinatore del 2026-12-05) che aggiunge `recipes` a
+  `this_app` di `fixtures/reads.json`; allora `TODAY_APP` di
+  `tests/test_photo_posts.py` deve togliere anche `recipes`, e
+  `test_the_app_of_today_reads_everything` torna a `EVERYTHING`.
+- **In chat** una ricetta non si manda finché la parte D non la aggiunge a
+  `messages.SENDABLE_SQL`; `_post_cards` filtra già con `drawings_sql`,
+  quindi un'app senza `recipes` non la riceverà nemmeno lì.
+- L'email di una segnalazione (`report_email.py`) non mostra il testo
+  della ricetta: chi modera la apre nell'app. Da vedere prima
+  dell'accensione (parte E).
+- Il filtro è italiano e inglese, e rifiuta anche parole come «bad» o
+  «trash» dentro un passo: la parte B lo deve dire bene all'utente.
+- Il conto dei disegni di un profilo comprende le ricette anche per un'app
+  di prima, come già per schede e routine.
+
+## ADR-0445 — La chiave del telefono nelle creazioni che si ritentano, e un giro alla volta senza salti
+
+**Data**: 2026-12-05 · **Stato**: Attiva · **Task**: TASK-569 (gruppo 5
+della scansione dei difetti del 2026-12-05) · numero dal Coordinatore
+(fork 4) · deciso dall'agente su delega dell'utente · PR #2059 (A), #2067
+(B), #2077 (C), #2079 (D)
+
+**Contesto.** L'app perdeva o raddoppiava cose quando l'utente cambia,
+cancella o ripreme mentre un invio è in viaggio: la risposta della v1 di
+una routine o di una scheda cancellava la v2; un post con foto cancellato
+durante il caricamento restava sul server; sette code uscivano subito se
+un giro era già in corso, senza ripartire; `POST /groups/{id}/messages` e
+`POST /yoga-classes` non avevano chiave, quindi un secondo tocco dopo un
+tempo scaduto faceva un doppione (e un secondo push).
+
+**Decisione.**
+
+1. **Un giro alla volta, nessuno saltato** (`api/oneRoundAtATime.ts`):
+   chi chiama durante un giro lo fa ripartire, con gli ultimi argomenti,
+   appena finisce. È il flag `again` di `ski/dayNotesStore.ts` e
+   `activities/activitiesDoor.ts`, scritto una volta e usato da routine,
+   schede, post con foto, post di routine e schede, palestra, piscina,
+   stretching.
+2. **«Inviato» solo per la versione inviata**: lo store segna `sent` una
+   voce solo se la sua `updated_at` è quella partita; una cancellazione
+   prende l'ora della cancellazione, così una copia del server più vecchia
+   non la fa tornare (vince l'ultima scrittura, come per le modifiche).
+3. **La chiave del telefono** per le creazioni con `POST`: un campo
+   facoltativo `client_key` (8–64 `[A-Za-z0-9_-]`), una colonna con indice
+   unico parziale (migrazione `0107`). La stessa chiave dallo stesso autore
+   restituisce la riga fatta allora, senza effetti in più (push, foto).
+   Per la chat la chiave vale per autore **e gruppo**: in un altro gruppo
+   è un messaggio nuovo, così non serve un `409`. Senza chiave tutto come
+   prima.
+
+**Scartato.** Riconoscere il doppione dal testo e dall'ora (bloccherebbe
+due «ok» veri di fila); passare a `PUT` con la chiave nel percorso, come i
+post con foto (contratto nuovo per due endpoint già in uso); un
+`Idempotency-Key` nell'intestazione (le altre chiavi del telefono di MuW
+stanno nel corpo o nel percorso).
+
+**Conseguenze.** L'app (parte E) manda la chiave solo dopo il passo sul
+server con la `0107`: i corpi sono `extra="forbid"` e un'API precedente
+risponderebbe `422`. I messaggi diretti (`messages.py`) hanno lo stesso
+difetto e restano fuori: se servono, la stessa colonna in una migrazione
+sua.
+
+## ADR-0446 — I dati che stanno solo sul telefono: scrittura con la copia accanto e file di ogni account
+
+**Stato**: Attiva · 2026-12-05 · TASK-566. Deciso dall'agente su delega
+dell'utente; le scelte di prodotto sono dell'utente: «Sì, tutti e 6»
+(scansione dei difetti del 2026-12-05), «Sì, per account» per yoga e sci,
+«Sì, fallo» per lo spostamento sicuro del file comune. Numero dal
+Coordinatore (fork 4). Estende TASK-252 (`storage/keptList.ts`) e
+ADR-0406 (i dati di ogni account).
+
+**Contesto**: molti store dell'app tengono dati che esistono solo sul
+telefono: corpo, zone del cuore, pesate, alimentazione, foto dei pasti,
+sci, progressi dei corsi di yoga. Li scrivevano con `create` + `write` di
+`expo-file-system`, che non è atomico: `create` svuota il file prima della
+scrittura. Un'app chiusa a metà lasciava il file vuoto, e il salvataggio
+successivo cancellava tutta la storia. `keptList` risolveva già il
+problema, ma solo per le liste e per un nome fisso. Inoltre `ownedFile`
+spostava il file comune (scritto prima di TASK-507, o senza nessuno
+connesso) al primo account che lo leggeva con le stesse tre chiamate: uno
+spostamento interrotto dopo `create` perdeva i dati e non si riprovava più.
+
+**Decisione**:
+
+1. **`storage/keptValue.ts`** (`keptValue(fileOf, copyOf)`,
+   `keptDocument(name)`): un valore qualsiasi si scrive prima in
+   `<file>.copy`, poi nel file. In lettura vale il file; se manca, è vuoto
+   o non si legge, vale la copia. Salvare `null` cancella prima la copia,
+   poi il file. Un file scritto da una versione vecchia, senza copia, si
+   legge come prima: nessuna migrazione.
+2. **`storage/ownedKept.ts`** (`ownedKept(name)`): lo stesso, per i file
+   di un account (`ownedFile`). A ogni lettura chiede prima la copia e poi
+   il file, così il file comune e la sua copia passano allo **stesso**
+   account. Una copia rimasta indietro arriverebbe al prossimo account
+   con i dati del primo.
+3. **Per account** (scelta dell'utente): corpo, zone e pesate (già da
+   ADR-0406), giornate e note dello sci, progressi dei corsi di yoga.
+   `forgetPhoneDataOf` (`account/phoneOwners.ts`) cancella i file **e le
+   loro copie**.
+4. **`ownedFile` sposta senza perdere** il file comune. Dove il telefono
+   ha `moveSync` lo sposta intero. Altrimenti scrive il file dell'account,
+   lo rilegge intero e solo allora cancella il comune. Alla lettura dopo,
+   se il comune c'è ancora:
+   - file dell'account mancante: il comune si sposta;
+   - file dell'account intero con lo stesso testo: il comune si cancella;
+   - file dell'account intero con un altro testo: il comune aspetta, come
+     prima;
+   - file dell'account vuoto o rotto, comune intero: il comune prende il
+     suo posto, salvo che la copia dell'account tenga un altro testo
+     intero (è l'ultimo salvataggio dell'account e `keptValue` la legge).
+
+   `ownerFile`, `setCurrentOwner` e `forgetOwnedFile` non cambiano.
+5. **`courseProgress`** limita i giorni fatti alla lunghezza del corso e
+   conserva i progressi dei corsi che l'app non conosce più, così un
+   salvataggio non li cancella.
+
+**Alternative scartate**:
+- un database sul telefono (SQLite o simili): dipendenza nuova e
+  migrazione di tutti gli store per un problema che una copia risolve;
+- scrivere in un file a parte e poi spostarlo sopra (come `trackStore`)
+  in ogni store: dipende da `moveSync`, che non tutti i file system dei
+  test hanno, e lascia comunque da gestire lo spostamento interrotto;
+- lasciare yoga e sci del telefono: l'utente ha scelto «per account».
+
+**Conseguenze**: ogni store a rischio occupa il doppio dello spazio, che
+per questi dati è piccolo. Un file comune spostato a metà e poi letto da
+un **altro** account va a quell'account: sono i dati del telefono di prima,
+come succedeva già. Un nuovo store che tiene dati solo sul telefono deve
+usare `keptValue`, `keptList` o `ownedKept`, non `create` + `write`.
+
+## ADR-0447 — La copia dei propri dati: «Scarica i miei dati», uno ZIP preparato in coda sul server
+
+**Data**: 2026-12-05 · **Stato**: Attiva (scelte dell'utente del
+2026-12-05: «Pulsante nell'app», «Sì, così» ai messaggi degli altri e ai
+testi; il resto deciso dall'agente su delega dell'utente) · **Task**:
+TASK-574 · numero dal Coordinatore (fork 4)
+
+**Contesto.** La privacy promette «chiederci una copia dei tuoi dati» (GDPR
+art. 15 e 20), ma non c'era né una rotta né uno script; TASK-184 aveva
+scelto «scrivici». I dati di un account stanno in una sessantina di tabelle,
+più le foto (`bytea`) e i file dei messaggi su disco: una risposta scritta a
+mano ne avrebbe dimenticata qualcuna.
+
+**Decisione.**
+
+1. **Dall'app, in coda**: `POST /me/data-copy` (202, una al giorno per
+   account, poi 429), `GET /me/data-copy` (`none` · `preparing` · `ready`
+   con byte e scadenza), `GET /me/data-copy/file` (lo ZIP, solo al
+   proprietario: a chiunque altro 404). Una riga per richiesta in
+   `data_copies` (migrazione `0111`): la coda sopravvive al riavvio. Un solo
+   thread, una copia per volta; pronta, la notifica `data_copy_ready` (mai
+   nella campanella: il file vive 7 giorni, la campanella 90).
+2. **Cosa entra, letto dal catalogo** (`pg_constraint`), così una tabella
+   nuova entra senza codice:
+   - le tabelle con una colonna verso `users`: le righe dove una colonna
+     «own» è l'account. Ogni colonna verso `users` è classificata in
+     `data_copy.USER_COLUMNS`: «own» (le righe dell'account) o «other»
+     (l'altra persona di una riga: chi ho bloccato, chi ha agito su una mia
+     notifica; mai un motivo per copiare la riga);
+   - le tabelle senza colonne verso `users`: le righe sotto una riga già
+     copiata (foto dei disegni, serie della palestra, punti delle proprie
+     condivisioni live), a ogni profondità;
+   - i messaggi delle proprie conversazioni e delle chat dei propri gruppi,
+     anche degli altri (scelta dell'utente), e quei gruppi;
+   - un GPX per corsa; le foto come JPEG; foto e video mandati nei
+     messaggi, dal disco; un `manifest.json` con i conteggi.
+   Ogni colonna verso un'altra persona mostra il suo **nome utente**, mai il
+   suo id.
+3. **Mai nella copia**: password, sessioni, token delle notifiche, chiavi
+   di Strava e di Apple, il `subject` degli accessi con Apple o Google
+   (`SECRET_COLUMNS`, `SKIPPED_TABLES`).
+4. **Un test che tiene la promessa**: fallisce se una colonna verso
+   `users` non è né classificata né in una tabella saltata; un altro se
+   nella copia entra l'email, il telefono, il token o la corsa di un altro
+   utente.
+5. **Su disco, a flusso**: `data/media/copies/<id>.zip`, scritto a parte e
+   rinominato quando è intero, letto a blocchi di 500 righe (l'API sta
+   intorno a 1 GB). Caddy fa solo `reverse_proxy`: la cartella non è
+   servita. Non è nei backup. Tetti: `SHAPEROUTE_DATA_COPY_MAX_GB` (2) per
+   copia, oltre il quale foto e video rimasti restano fuori, nominati nel
+   manifest, mentre dati e GPX entrano sempre; `SHAPEROUTE_DATA_COPIES_MAX_GB`
+   (10) per tutte, oltre il quale la coda aspetta. Pulizia: dopo 7 giorni
+   (giro orario) e subito alla cancellazione dell'account.
+6. **Nessun testo nuovo nello ZIP**: niente «leggimi» (sarebbe un testo da
+   approvare); il manifest è solo dati.
+
+**Scartato**: lo script per l'operatore (la prima proposta della scansione:
+l'utente ha scelto il pulsante); un elenco scritto a mano delle tabelle
+(dimentica le nuove); il job in memoria come i percorsi (perso al riavvio);
+lo ZIP in memoria (troppa RAM); un link firmato da aprire nel browser (una
+chiave in più da tenere: basta la sessione).
+
+**Conseguenze.** Parte A: server (`data_copy.py`, `0111`, `push.py`,
+`notification_list.py`, `__main__.py`), col passo del Coordinatore. Parte
+B: l'avviso delle lezioni di yoga annullate (`yoga_class_cancelled`). Parte
+C: il pulsante nell'app e la riga della privacy; parte D: il sito.
+
+**Aggiunta del 2026-12-07 (parte C2, deciso dall'agente su delega
+dell'utente).** Il tocco sulle due notifiche passa da `ProfileLayer.tsx`,
+dove l'app costruisce già le aperture di push e campanella, non da
+`App.tsx`: `data_copy_ready` apre le Impostazioni sopra l'app come le apre
+il pulsante del profilo; `yoga_class_cancelled` apre l'elenco delle lezioni
+in una finestra propria (porta `yogaClassesDoor.ts`, come quella di
+«Nutrizione»), in qualunque modalità, e mai la singola lezione: con
+l'account dell'insegnante cancellato la lezione non c'è più, e l'API non
+elenca le lezioni annullate. Scartato: portare l'app sulla scheda «Pratica»
+della modalità Yoga, che c'è solo con lo sport Yoga scelto.
+
+## ADR-0448 — La vela disegna forme sull'acqua
+
+**Stato**: Proposta · 2026-12-05 · TASK-533 parte G. Scelte di prodotto
+dell'utente del 2026-12-05 (fascia, distanze, testi, Explore e gioco); il
+resto deciso dall'agente su delega dell'utente; numero dal Coordinatore
+(fork 4). Rimanda ad ADR-0428, che lo annunciava («la vela disegna forme
+in una parte a sé, dopo»).
+
+**Contesto**: la vela esce registrata senza forma con windsurf, kite e surf
+(ADR-0428, scelta 7 «Vela subito registrata, "Disegna" dopo»). La canoa
+disegna già sull'acqua dal TASK-191: l'acqua è un'area costruita da
+OpenStreetMap (`water.py`) e la forma posata dove ci sta è il percorso
+(`water_fit.py`, ADR-0154), entro 1 km dalla riva (ADR-0161); il nuoto vi
+mette una fascia sua (`swim_water.py`, ADR-0283). Le misure della parte 0
+(`out/TASK-533/g-bench/`): con una fascia da vela lo stesso motore disegna
+cerchio, cuore e stella fino a 10 NM sul Garda sud, fino a 5 NM sul Garda
+nord, fino a 3 NM al mare con 1 NM di fascia, in 0,3–2,7 s; Overpass non
+regge i riquadri della vela (32–45 km).
+
+**Decisione**:
+- **La fascia** (scelta dell'utente «1 NM al mare, lago intero»): al mare
+  fra 300 m e 1 NM (1852 m) dalla riva, sul lago tutto il lago oltre 150 m
+  dalla riva; moli, frangiflutti, scogliere, porti e marine tenuti lontani
+  come dalla canoa. In `sail_water.py`, sopra `water.build_area`: l'acqua,
+  la terra, gli ostacoli e i punti di riva sono quelli della canoa.
+- **Le distanze** (scelta dell'utente «Al mare 2–5, lago 2–10»): 2–10 NM,
+  passo 1; il contratto resta in metri (3704–18520), le miglia nautiche
+  sono dell'app. «Disegna» non sa se si è al mare o al lago: lo sa il
+  motore, che al mare oltre 5 NM rifiuta prima di posare la forma con
+  `SeaDistanceError` (un `WaterFitError` col suo `best_distance_m` a
+  9260 m), e l'app dice «At sea, sailing routes go up to 5 NM.». Al mare
+  vuol dire che la fascia a portata della partenza è del mare.
+- **Il tratto dalla riva alla forma** fino a 1,5 km (la canoa 300 m):
+  con la forma ad almeno 300 m da una spiaggia, 300 m di tratto non bastano
+  (misurato: al mare nessuna forma esce). `water_fit.fit_shape` prende
+  `approach_max_m`, col 300 m della canoa come valore di partenza: canoa e
+  nuoto disegnano gli stessi percorsi (prova `test_same_routes`).
+- **La partenza** resta quella della canoa: il punto di riva raggiungibile
+  a piedi più vicino; porti e marine restano ostacoli.
+- **Il vento non decide** (ADR-0428): il motore non lo usa; controvento la
+  barca segue la linea a bordi, e lo dice l'avviso «Before you sail»
+  (testi approvati dall'utente, nella parte G del task).
+- **Explore e il gioco** (scelta dell'utente «Niente esempi, fuori dal
+  gioco»): nessun esempio pronto e nessuna notte di `draw_examples`; la
+  vela fuori dal gioco delle forme e dalle sfide, come la canoa.
+- **Le parti**: G1 il motore (la vela in `ENGINE_ONLY`, `sailing.py`,
+  `sail_water.py`, `--activity sailing`), G2 contratto, API, migrazione e
+  i file dell'acqua sul server, G3 l'app.
+
+**Motivo**: la canoa ha già tutto quello che serve a disegnare in acqua
+aperta; una fascia sua tiene il codice della canoa com'è, come ha fatto il
+nuoto. Il tetto al mare è quello che 1 NM di fascia regge davvero. Il
+tratto più lungo è il minimo che rende possibile una fascia lontana dalla
+riva.
+
+**Conseguenze**: l'impronta del motore cambia senza cambiare i percorsi:
+righe in `SAME_ROUTES_AS` con la prova. La vela passa da sport registrato a
+sport disegnato in G2: `RUN_ACTIVITIES` cambia ordine e le app vecchie
+conoscono la vela solo come registrata, quindi G2 dice cosa riceve
+un'app all'OTA 37 e alla 1.2.0 prima del passo sul server. Sul server
+l'acqua della vela viene da file preparati dall'estratto Italia (Garda
+intero e i tratti di costa scelti): dove non c'è, «Map data unavailable».
+Il telefono non disegna sull'acqua: `engine.zip` cambia solo in G2.
+
+## ADR-0449 — La coda d'invio di ogni sport: un modulo comune e la regola della TASK-252
+
+**Stato**: Attiva · 2026-12-05 · TASK-572 (parte 0 scritta, parti A e B
+da fare). Deciso dall'agente su delega dell'utente, numero dal Coordinatore:
+è una scelta tecnica, non cambia niente di ciò che l'utente vede.
+
+**Contesto**: palestra, vasca e stretching (con lo yoga) hanno tre code
+d'invio quasi copiate (`gym/gymOutbox.ts`, `pool/poolOutbox.ts`,
+`stretchSport/stretchOutbox.ts` e i loro `use…Outbox`). Nel giro ogni
+risposta che non sia `ok`, `invalid_request` o `http_error` fa `break`: un
+solo elemento con un 500 resta primo e ferma per sempre quelli dopo. Gli
+elementi rifiutati non escono mai e contano nel massimo di 20: dopo 20
+rifiuti non si salva più niente. Le corse l'hanno risolto nella TASK-252
+(`activities/activitiesDoor.ts`).
+
+**Decisione**:
+1. **Un solo modulo per il file in attesa**, `storage/waitingList.ts`
+   (`waitingList<T>(file, isT, max)`, su `keptList` di ADR-0446): tenere una
+   volta per chiave e account, togliere, segnare rifiutato, da mandare,
+   dimenticare un account. Il massimo per account conta **solo gli elementi
+   non rifiutati**. I tre moduli di oggi diventano involucri con gli stessi
+   nomi esportati.
+2. **Un solo giro d'invio**, `api/sendWaitingRound.ts`, con la regola della
+   TASK-252: l'elemento che il server non prende adesso resta e il giro
+   passa al successivo; si ferma senza rete o con `too_many_requests`, a
+   sessione scaduta, o dopo 2 errori del server (`bad_answer` ≥ 500) di fila,
+   con il conteggio che riparte a ogni invio riuscito. `invalid_request` e
+   `http_error` segnano l'elemento rifiutato, come oggi.
+3. **Ogni sport nuovo con una coda d'invio usa questi due moduli**, invece
+   di ricopiare una coda.
+
+**Scartato**: correggere le tre code una per una (il prossimo sport
+ricopierebbe il difetto); far passare anche le corse dal modulo nuovo
+(`activitiesDoor.ts` fa di più: Strava, sblocchi, sessione chiusa; un
+altro task, se serve); cancellare i rifiutati dopo un tempo (si perderebbe
+un allenamento che esiste solo sul telefono).
+
+**Conseguenze**: due PR di app (A il file, B il giro), solo OTA, nessuna
+migrazione. La sessione scaduta resta com'è oggi (il giro si ferma, senza
+`endSession`). `ski/useSkiDayOutbox.ts` e `strava/stravaOutbox.ts` restano
+fuori, con forma diversa.
+
+## ADR-0451 — Motore, CI e server riproducibili: Mirror, prova «stessi percorsi» in CI, Python e versioni del server
+
+**Stato**: Attiva · 2026-12-05 · TASK-577 (scansione del 2026-12-05
+pomeriggio, gruppo 7). Deciso dall'agente su delega dell'utente; scelte
+dell'utente: il Mirror resta, col token creato da lui («Token, lo creo io»,
+12:14Z); le istantanee dello Storage Box sì, una al giorno tenute 7 giorni
+(le attiva lui). Numero dal Coordinatore (fork 4).
+
+**Contesto**: il Mirror (ADR-0285) falliva a ogni giro dal 2026-11-20: in
+MUW spinge col token del workflow, che GitHub non lascia mai scrivere un
+commit che tocca `.github/workflows/`. Le 22 prove «stessi percorsi»
+(ADR-0320) sono tutte `darwin-arm64`: in CI (linux-x86_64)
+`test_the_engine_of_now_draws_what_its_proof_says` salta sempre. La CI
+provava Python 3.11, il server gira 3.12 (3.12.16, x86_64, Ubuntu 24.04:
+**non** ARM come diceva un commento). Il Dockerfile risolveva intervalli a
+ogni build, e black e ruff non avevano un tetto.
+
+**Il fatto che lo giustifica** (TASK-577 C, #2126): con Python 3.12 la CI
+installa le stesse versioni del server (numpy 2.5.5, networkx 3.7, osmnx
+2.2.0, pyproj 3.8.0, contro numpy 2.4.6, networkx 3.6.1, osmnx 2.1.2,
+pyproj 3.7.2 della CI su 3.11). Così il cuore di prova di
+`test_task553_same_answers` (Trento, 6000 m) **esce diverso**: con le
+versioni del server il primo giro è già pulito, senza seconda passata, mentre
+con quelle della CI su 3.11 (e sul Mac) la seconda passata c'era. Fino al
+2026-12-05 il server disegnava quindi con pacchetti che nessun test aveva
+mai provato. Su 3.12 `test_same_routes` (disegnati due volte uguali) e il
+job `same-routes` sono verdi, e gli altri 3942 test del motore pure.
+
+**Decisione**:
+
+1. **Mirror** (A, #2112): `mirror_repos.py` accetta un terzo argomento, il
+   lato A con un altro token. Una spinta o una cancellazione che MUW
+   rifiuta si riprova una volta con `MIRROR_TOKEN` (scope `repo` e
+   `workflow`, di un account che scrive nei due repository); le altre
+   restano col token del workflow, che in MUW non fa partire altri
+   workflow. Nessuna riga con un URL viene stampata. Il `mirror.yml` che
+   gira è quello di MUW: serve una spinta fast-forward del `main` di MUW,
+   una volta, col sì dell'utente.
+2. **Prova «stessi percorsi» in CI** (B, #2115): job `same-routes` sulle
+   sole PR che toccano ciò che può cambiare i percorsi (`routes` di
+   `tools/ci_changes.py`). Disegna i percorsi fissi col codice di `main` e
+   con quello della PR sulla stessa macchina e li confronta per tipo con le
+   righe di `SAME_ROUTES_AS` (`tests/same_routes_vs_main.py`): una riga che
+   i percorsi smentiscono fa il job rosso; un cambio senza riga elenca i
+   percorsi diversi e passa. Non è un controllo obbligatorio. ~51 s.
+   Niente prove Linux nel repository: le prove del Mac restano la regola.
+3. **CI sul Python del server** (C, #2126): 3.12 in tutti i job Python;
+   `black>=26.10,<27`, `ruff>=0.17,<0.18`; package-data `"*.json"` del
+   motore (copre `letters_block.json`). Un test che dipende da come esce un
+   percorso su una piattaforma prova più casi e salta quelli senza ciò che
+   misura, con un test di guardia che fallisce se nessun caso ce l'ha.
+4. **Versioni bloccate** (D): `constraints.txt` nella radice, `==` per ogni
+   pacchetto del `pip freeze` del server più gli strumenti di test, usato
+   dal Dockerfile e da ogni `pip install` della CI; `FROM
+   python:3.12.16-slim`. Niente hash (le ruote cambiano fra piattaforme),
+   niente strumenti nuovi. Spostare una versione è una PR sua; se tocca
+   numpy, shapely, networkx, osmnx, pyproj o pillow passa dal job
+   `same-routes` e, per una riga di `SAME_ROUTES_AS`, dalla prova del Mac.
+5. **Deploy** (E, G): Ollama per digest (l'immagine presente sul server dal
+   2026-11-27), Caddy del compose e della CI a 2.6 come quello vivo;
+   `data-owner` cambia proprietario solo ai file che non sono già
+   dell'API; azioni dei workflow alle major su Node 24; `permissions:
+   contents: read`.
+6. **Backup** (F, #2118): ogni domenica, dopo la copia, il ripristino della
+   copia appena fatta in un database di prova (`backup.sh day`).
+   `rsync --delete` verso lo Storage Box resta (regola dei 14 giorni,
+   ADR-0114); contro una cancellazione sul server valgono le istantanee
+   dello Storage Box.
+
+**Alternative scartate**: spingere in MUW sempre col token personale (ogni
+spinta farebbe partire i workflow di MUW); spegnere il Mirror (l'utente lo
+tiene); prove «stessi percorsi» Linux nel repository (fatte a mano su una
+macchina che l'autore non ha); pip-tools o uv per il lock (dipendenza
+nuova); hash nel lock (diversi fra x86_64 e aarch64); Dependabot (aprirebbe
+PR che nessuno ha assegnato).
+
+**Conseguenze**: la CI prova quello che gira in produzione; il primo motore
+che cambia una riga di `SAME_ROUTES_AS` è controllato da una macchina; una
+ricostruzione dell'immagine non sposta più i pacchetti. Il Caddyfile vero
+resta al passo 565 E del Coordinatore; il motore sotto 3.14 (Pyodide) a
+TASK-214.
+
+## ADR-0452 — Un array non è un oggetto: i guard comuni dell'app in `api/guards.ts`
+
+**Data**: 2026-12-05 · **Stato**: Attiva (deciso dall'agente su delega
+dell'utente) · **Task**: TASK-575 · numero dal Coordinatore (fork 4)
+
+**Contesto.** L'app controlla ogni risposta del server con guard scritti a
+mano. `isRecord` ne era la base, ma esisteva in 33 copie private: 19
+accettavano gli array (`typeof v === "object" && v !== null`), 14 li
+rifiutavano. `isNumber` aveva 19 copie, una che accettava `NaN` e una che
+voleva `>= 0`. Un array dove ci si aspetta un oggetto passava in metà
+dell'app fino al primo campo mancante.
+
+**Decisione.**
+
+1. Un modulo solo, `apps/mobile/src/api/guards.ts`: `isRecord` (oggetto non
+   `null`, **mai un array**), `isFiniteNumber`, `isNonNegativeNumber`,
+   `isString`, `isNullable(guard)`, `isArrayOf(guard)`, con il suo test.
+2. Le copie private lo importano a fette, cartella per cartella, quando i
+   file sono liberi; prima di far rifiutare gli array a una copia che li
+   accettava si controlla che il chiamante non passi un array di proposito.
+3. `packages/shared-types` tiene la sua copia: non importa dall'app.
+
+**Conseguenze.** «Cos'è un oggetto» si corregge in un punto. Le fette che
+cambiano i guard esistenti (guard più stretti) non entrano in un taglio
+per lo store: partono dopo il «taglio fatto» del Coordinatore.
+
+## ADR-0453 — I concorsi fuori dall'app: spenti con un interruttore, il server resta com'è
+
+**Stato**: Attiva · 2026-12-05 · TASK-578. Togliere i concorsi è una scelta
+dell'utente («nessuno i contest li togliamo ora anzi toglili», sessione
+«Aggiornamento Apple Store»); il come è deciso dall'agente su delega
+dell'utente. Numero dal Coordinatore (fork 4). Rovescia, per quello che
+l'app mostra, ADR-0260 (il primo concorso) e ADR-0296 (le sfide del mese).
+
+**Contesto**: la 1.2.2 è andata alla revisione di Apple con «Contests:
+None» nel questionario dell'età. Invece di dichiarare i concorsi, l'utente
+li toglie dall'app. Nell'app i concorsi sono una cartella (`contest/`, 26
+file) più gli ingressi in `FeedScreen`, `ProfileLayer`, `DrawingCard`,
+`PublicParts`, `drawingsDoor`, `ChallengesTab`, il profilo e le notifiche;
+tutte le schermate leggono il concorso da `contestKept.ts`. Le versioni
+pubblicate chiamano `GET /contests/current` a ogni apertura del Feed.
+
+**Decisione**:
+
+1. Un interruttore solo, `contest/contestsOn.ts`: `CONTESTS_ON = false`.
+   Spento, `contestKept.ts` non legge il concorso tenuto sul telefono e non
+   chiede nulla all'API; `openContestPage` non apre la pagina; «Winner» non
+   si disegna; la campanella lascia fuori le righe `contest_*`.
+2. **Il codice dei concorsi resta**, coi suoi test, che riaccendono
+   l'interruttore. Rimettere i concorsi è una riga.
+3. **Il server non cambia**: endpoint, tabelle, push e comandi restano,
+   perché le app non aggiornate li usano. La regola nuova è di chi gestisce
+   il server: non si lancia più `contests open`.
+4. I due avvisi che nominavano i concorsi («Imported activities…»,
+   «Workouts written by hand…») perdono la parola, nelle cinque lingue.
+
+**Alternative scartate**: cancellare il codice dei concorsi (tocca sei
+file che altri task hanno in mano, sposta `SwitchRow` usato da sette file
+che coi concorsi non c'entrano, e non si rimette con una riga: resta un
+task a parte, quando i file sono liberi); spegnere dal server facendo
+rispondere 404 a `/contests/current` (toglie la scheda anche alle app non
+aggiornate, ma è un passo sul server, lascia «Winner» e la riga di
+«Challenges», e va deciso dall'utente); chiudere solo gli ingressi nelle
+schermate (sei file condivisi invece di uno, e l'app continuerebbe a
+chiedere il concorso all'API).
+
+**Conseguenze**: solo JavaScript, impronta nativa invariata: arriva con un
+OTA. Chi non ha l'OTA vede i concorsi come prima finché il server ne ha
+uno. Che cosa resta su server e testi: `tasks/TASK-578.md`.
+
+## ADR-0454 — I numeri con decimali nella lingua dell'app
+
+**Data**: 2026-12-07 · **Stato**: Attiva (scelta dell'utente del
+2026-12-07, «Sì, della lingua») · **Task**: TASK-590 parte C · numero dal
+Coordinatore (fork 5)
+
+**Contesto.** La lettura delle traduzioni del 2026-12-05 sera: `decimal()`
+(`i18n/translate.ts`) scrive «5,2» in it/de/es/fr, e così fanno post,
+Explore, pesi, piani e Coach; `translate()` fa lo stesso coi numeri passati
+come numeri. Circa 30 punti, però, scrivono sempre il punto con
+`toFixed`, per una regola scritta solo nei commenti («two decimals and a
+point in every language»): la corsa, la bici, l'acqua, il volo, la neve, la
+piscina e l'orologio. Lo stesso giro si legge «4.01 km» in corsa e
+«4,0 km» nel post. Nessun ADR fissava la regola.
+
+**Decisione.**
+
+1. Ogni numero con decimali che l'utente vede si scrive col separatore
+   della lingua dell'app: **virgola in it, de, es, fr; punto in en**. Vale
+   anche per i numeri «da cruscotto» della corsa, per la velocità, i nodi,
+   le miglia nautiche, il vario e i punti del volo, la neve, la piscina e
+   l'orologio.
+2. Il numero si scrive con `decimal()` / `decimalIn()`, o si passa come
+   numero a `t()`. Le cifre dopo la virgola restano quelle di oggi (due in
+   corsa, una per la velocità).
+3. `toFixed` resta solo dove il testo non si legge come numero: chiavi,
+   URL e query, GPX, coordinate e confronti. Un test, simile ad
+   `appLocaleOnly.test.ts`, fallisce su un `toFixed(` fuori da una lista
+   ammessa scritta nel test.
+4. Le coordinate mostrate (`air/MapPointSheet.tsx`) restano col punto:
+   sono un formato, non un numero da leggere.
+5. L'orologio (`WatchFormat.swift`) segue la stessa regola, nella lingua
+   in cui mostra i suoi testi; esce con la build nativa, non con l'OTA.
+6. I campi in cui si scrive un numero accettano già punto e virgola
+   (`units/distanceInput.ts`): non cambiano.
+
+**Scartato.** Tenere il punto nei numeri da cruscotto (proposta (b) della
+lettura): due modi di scrivere lo stesso giro nella stessa app.
+
+**Conseguenze.** I test della corsa, della bici, dell'acqua, del volo, della
+neve e della piscina che aspettano «4.01» nelle lingue con la virgola
+cambiano. Nessun file del motore, del server o del contratto: è solo come
+l'app scrive. `units/duration.ts` e `units/timeOfDay.ts` (TASK-576),
+`gym/planUnits.ts` (piani, Coach), `nutrition/weightText.ts` e
+`coach/rules.ts` usano già `decimal()` o passano numeri: restano come sono.
+
+## ADR-0455 — Gli allenamenti dell'orologio sul telefono: niente linee di altri allenamenti, niente file persi, niente doppioni
+
+**Stato**: Attiva · 2026-12-07 · TASK-585 (scan 2026-12-05 sera, W1a).
+Deciso dall'agente su delega dell'utente; numero e risposte dal
+Coordinatore (fork 5). Solo JS, esce con un OTA.
+
+**Contesto**: l'Apple Watch azzera il registratore solo per gli sport con
+GPS (`WorkoutManager.swift:180`, la correzione nativa è TASK-586): una
+palestra, uno stretching o uno yoga dopo una corsa arrivano al telefono con
+la linea della corsa e le pause degli allenamenti al chiuso di prima.
+`receiveWatchFile` cancellava il file anche quando il salvataggio falliva.
+Su iOS la coda dei file di `react-native-watch-connectivity` 2.0.0 è solo
+in memoria: un file arrivato ad app in background e mai ascoltato resta in
+`Documents/FilesReceived/` e nessuno lo rilegge. Una sessione chiusa dal
+sistema manda due tracce dello stesso allenamento (A5).
+
+**Decisione**:
+1. `trackOf` tiene solo le fix con `timeMs >= startedAtMs` e le pause che
+   finiscono dopo `startedAtMs`. Solo il limite basso, senza margine:
+   l'orologio fissa l'inizio prima del conto alla rovescia e registra dopo;
+   un limite alto su `endedAtMs` rischierebbe l'ultima fix di una corsa
+   buona. Le tracce di oggi danno gli stessi numeri (test con la fixture).
+2. Un allenamento che non si salva lascia il file dov'è e non è dato per
+   fatto (parte A, PR #2185). Su Wear la coda su disco lo ridà alla
+   prossima apertura.
+3. I file dell'orologio rimasti in `FilesReceived` si rileggono
+   all'apertura (parte B, seconda PR, dopo A).
+4. Un allenamento con stessa attività e stesso inizio di uno già in attesa
+   non entra due volte: il più nuovo prende il posto dell'altro (parte B).
+
+**Conseguenze**: l'impronta non cambia (niente sotto `targets`, plugin,
+`app.config.ts`, `package*.json`). Il file di una palestra dopo una corsa
+arriva senza linea anche prima del taglio nativo di TASK-586.
+
+## ADR-0456 — La mappa Live e il tifo dal vivo: l'approssimazione la fa il server, il tifo è a pulsanti
+
+**Data**: 2026-12-08 · **Stato**: Attiva (scelte di prodotto, testi e
+paragrafo della privacy: sì dell'utente il 2026-12-08, in
+`tasks/TASK-592.md`; la tecnica: decisa dall'agente su delega dell'utente)
+· **Task**: TASK-592 · numero dal Coordinatore (fork 5) · estende ADR-0352
+e ADR-0381
+
+**Contesto.** L'utente il 2026-12-07 chiede una mappa con chi sta facendo
+sport adesso, i complimenti mandati durante l'attività e un grazie, gli
+inviti. Oggi una live si vede una alla volta, solo da chi ha il link, da
+chi la riceve in chat o da chi segue (ADR-0381, scelta 7: mai uno
+sconosciuto nella fila «Live»), e chi la vede vede la posizione esatta.
+MuW non conosce l'età: tiene solo quando si è detto di avere 16 anni.
+
+**Decisione.**
+
+1. **Una preferenza che resta, spenta di partenza**: «chi mi vede sulla
+   mappa», `nobody` / `followers` / `everyone`. `everyone` è rifiutato dal
+   server senza la conferma «ho almeno 18 anni» (si tiene quando è stata
+   data; è un'autodichiarazione, come quella dei 16 anni).
+2. **Nessun secondo invio di posizioni**: la mappa legge i punti che
+   l'attività manda già per la live (ADR-0352) e li cancella con le stesse
+   regole a fine attività.
+3. **L'approssimazione la fa il server**: a chi non segue arriva solo il
+   centro di una cella di 500 m, aggiornato al più ogni minuto, nulla nei
+   primi 500 m dalla partenza e nulla alla fine; mai il percorso, il
+   passo o il battito. Il telefono non riceve dati che poi nasconde.
+4. **La mappa chiede un riquadro**: le live dentro la vista, con un tetto
+   di punti e i gruppi a zoom basso; a intervalli, come la schermata dal
+   vivo, senza una connessione sempre aperta.
+5. **Il tifo è un codice, non un testo**: quattro pulsanti fissi; un tifo
+   per persona ogni 5 minuti sulla stessa attività; a chi fa l'attività al
+   più un avviso ogni 30 secondi, gli altri sommati. L'elenco di chi ha
+   tifato si tiene 7 giorni per il «grazie», poi lo cancella il giro di
+   pulizia.
+6. **«È partito»**: una campanella per persona seguita, spenta di
+   partenza, al più una push al giorno per persona, e solo se quella
+   persona è visibile a chi la segue.
+7. **Blocchi e nascosti** valgono nei due versi su mappa, tifo e
+   campanella: `404`, mai `403` (come ADR-0381).
+8. **Moduli e tabelle nuovi** (`live_map.py`, `live_cheers.py`,
+   `live_bells.py`, `src/liveMap/`, `src/cheers/`) invece di allargare
+   quelli della live: meno file contesi fra task.
+9. **Un interruttore dell'app, `LIVE_MAP_ON`, spento**: il codice entra in
+   `main` senza comparire; si accende col sì dell'utente dopo privacy
+   online ed etichette degli store aggiornate. Server prima dell'app.
+
+**Conseguenze.** La mappa può sembrare vuota con poche persone attive:
+gli amici stanno in primo piano e lo stato vuoto ha il suo testo. La
+conferma dei 18 anni non verifica nulla e la privacy lo dice. La riga
+«posizione condivisa» delle etichette degli store va riletta prima
+dell'accensione (`DEPLOY.md` G.7).
+
+**Alternative scartate.** Tutti visibili senza sceglierlo (rischio per le
+persone); la mappa in «Explore» o in una sesta scheda (scelta 2
+dell'utente: nel Feed); il tifo a testo libero (scelta 3: molestie a chi
+sta correndo, moderazione in più); nascondere la posizione esatta sul
+telefono invece che sul server (il dato viaggerebbe comunque).
+
+## ADR-0457 — L'orologio non perde e non mescola gli allenamenti (precisazione di ADR-0314)
+
+**Data**: 2026-12-08 · **Stato**: Attiva · **Task**: TASK-586 (scan
+2026-12-05 sera, W1b) · numero e risposte dal Coordinatore (fork 5).
+Deciso dall'agente su delega dell'utente. Codice nativo: esce solo con un
+taglio nativo; la parte JS che attenua col solo OTA è ADR-0455 (TASK-585).
+
+**Contesto.** Sull'Apple Watch il registratore si azzerava solo per gli
+sport con GPS (una palestra dopo una corsa portava la linea della corsa);
+la traccia partiva nella callback di HealthKit leggendo lo stato del
+manager, che «Done» o un nuovo avvio avevano già cambiato (traccia mai
+mandata, GPS del nuovo allenamento spento, linea nuova attaccata
+all'allenamento vecchio in Salute); una sessione chiusa dal sistema
+mandava due tracce; senza sessione attivata la traccia spariva, i file
+stavano in Caches e nessun invio fallito si ripeteva; l'orologio ignorava
+l'ora dei comandi; la carrozzina non aveva distanza; un crash perdeva
+tutto.
+
+**Decisione.**
+
+1. **Un record per allenamento** (`WorkoutRecord` in WatchCore, puro): a
+   ogni avvio, per ogni sport, un record nuovo con traccia vuota. A
+   «Finish» il record esce dal manager insieme al `Workout` e al
+   costruttore della linea di Salute; il salvataggio e l'invio lavorano su
+   quella copia. `takeTrack` dà la traccia **una volta sola**.
+2. **Fine dal sistema**: una sessione che finisce mentre l'allenamento è in
+   corso o in pausa lo porta prima al riepilogo, come «Finish»; un errore
+   della sessione si registra e fa lo stesso. **Ripiego a 30 s**: se
+   HealthKit non chiude l'allenamento entro 30 s da «Finish», la traccia
+   parte senza l'allenamento di Salute.
+3. **Uscita delle tracce** in `Application Support/outbox/`, scritta anche
+   senza sessione attivata, mandata ad attivazione avvenuta, cancellata a
+   trasferimento riuscito, rimessa in attesa se fallito (riparte alla
+   prossima apertura o al prossimo allenamento). Un file già consegnato a
+   WatchConnectivity non si rimanda mai, e i vecchi file in Caches si
+   cancellano senza rimandarli: un trasferimento arrivato ma senza risposta
+   riporterebbe un allenamento già salvato. Si butta oltre 14 giorni o 50
+   file in attesa, i più vecchi prima. Nome e metadati del file non
+   cambiano (ADR-0455 li usa).
+4. **Età dei comandi**: un comando del telefono con `at` prima di
+   `startedAtMs − 5000` ms (il `CLOCK_SLACK_MS` del telefono) è ignorato.
+   Solo dopo, e solo su iOS, il telefono rimanda in coda un «end» che non
+   è passato.
+5. **Distanza**: per uno sport con GPS, se HealthKit non dà distanza dopo
+   60 s di movimento, polso e traccia usano la distanza del GPS senza le
+   pause. `distanceWheelchair` solo col sì dell'utente (riga nuova nel
+   foglio dei permessi di Salute).
+6. **Recupero dopo un crash**: `handleActiveWorkoutRecovery` e un diario
+   in Application Support (stato al cambio di fase, fix a blocchi ogni
+   30 s / 100 fix).
+
+**Scartato**: mandare la traccia subito a «Finish» senza aspettare Salute,
+come Wear (la linea in Salute si attacca con `finishRoute` solo
+all'`HKWorkout` che HealthKit restituisce);
+deduplicare solo sul telefono (gli orologi nuovi non devono mandare
+doppioni).
+
+**Conseguenze.** Ogni decisione sta in un tipo puro di WatchCore con
+XCTest (`watch.yml`); l'app fa da colla. `targets/watch/**` è fuori
+dalle impronte (`WATCH_BUILD_PATHS` in `fingerprint.config.js`): una PR
+che tocca `targets/watch/App/*.swift` resta in bozza finché non passa una
+prova di compilazione del target dell'orologio sul Mac, in un turno del
+Coordinatore (la CI compila solo WatchCore); poi entra in `main` ed esce
+con la prossima build nativa. Le parti solo WatchCore entrano a CI verde. Le mitigazioni di ADR-0455 restano per
+gli orologi con la build vecchia. Wear ignora ancora l'ora dei comandi
+(fuori da TASK-586, la passa il Coordinatore).
+
+## ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue
+
+**Data**: 2026-12-08 · **Stato**: Attiva · **Task**: TASK-587 parte A ·
+numero dal Coordinatore (fork 5). Deciso dall'agente su delega
+dell'utente.
+
+**Contesto.** Lo scan del 2026-12-05 sera (gruppo W2, B1): l'orologio
+manda ogni 5 s il battito e lo stato con `sendMessage` quando l'iPhone è
+raggiungibile (`WorkoutManager.swift:446-454`), anche in un allenamento
+partito dal polso. Sul telefono li ascolta solo `useWatch.ts`, montato
+solo durante una corsa del telefono: negli altri casi ogni messaggio
+sveglia l'app iOS in background per niente, su due batterie. In più a ogni
+allenamento l'orologio chiama `startMirroringToCompanionDevice` (`:385`),
+ma l'iPhone non ha un `workoutSessionMirroringStartHandler`: il battito al
+telefono passa già dai messaggi (TASK-370 A3).
+
+**Decisione.**
+
+1. L'orologio tiene un flag «il telefono segue»: acceso da un `start`, da
+   un comando o dai `settings` del telefono (che `followWatch` manda appena
+   monta, anche su un allenamento già partito dal polso); spento a ogni
+   `start` dal polso e alla fine dell'allenamento visto (`reset`).
+2. Telefono che segue: come prima (stato e battito ogni 5 s, stato subito
+   a ogni cambio di fase).
+3. Telefono che non segue: **niente**, né messaggi né application
+   context. Nessuno sul telefono legge lo stato fuori dalla schermata della
+   corsa; quando questa si apre su un allenamento già in corso manda i
+   `settings`, l'orologio la segue e lo stato arriva alla misura dopo (≤ 5
+   s). Così `PhoneLink.swift` (di TASK-586) resta com'è.
+4. Via la chiamata `startMirroringToCompanionDevice`. Il mirroring vero
+   (battito senza WatchConnectivity) vorrebbe un modulo nativo sull'iPhone:
+   se serve, sarà un task suo.
+5. La regola sta in un file nuovo e puro di WatchCore,
+   `PhoneUpdates.swift`, coi test in `swift test` (CI `watch.yml`):
+   `targets/watch/App/` non lo compila nessun job. PR #2195 (A1).
+
+**Alternative scartate.** Unire battito e stato in un messaggio solo:
+cambia il contratto di `WatchMessage` col telefono (prima un OTA, poi la
+nativa), per un guadagno piccolo quando il telefono segue. Implementare il
+mirroring sull'iPhone: un modulo nativo nuovo per una cosa che già
+funziona.
+
+**Conseguenze.** Nessun cambio visibile: la corsa del telefono riceve
+battito e fasi come prima. Esce con la prossima build nativa
+(`targets/watch/**` non conta nelle impronte), dopo una prova di
+compilazione del target dell'orologio nel turno del Coordinatore e la
+prova al polso sulla build.
+
+## ADR-0459 — Calcio e calcetto: le squadre e i dati di tutta la partita
+
+**Stato**: Attiva · 2026-12-07 · TASK-579 (parte 0, soli documenti).
+Numero dal Coordinatore (fork 5). Gli otto punti sono **scelte
+dell'utente** del 2026-12-07, una domanda alla volta
+(`tasks/TASK-579.md`, «Parte 0»); nessun codice è partito: ogni parte
+aspetta il sì dell'utente e un posto in coda, dopo i tre filoni del
+2026-11-26.
+
+**Contesto**: una partita di calcio o calcetto salva già i numeri di chi
+la registra (ADR-0436). Il 2026-12-05 l'utente ha chiesto i dati di tutta
+la partita («marcatori, angoli, posizione dei giocatori»), le squadre che
+si registrano e caricano le rose, «tutte le categorie del mondo» coi
+giocatori fino alla Seconda Categoria, la pagina della squadra con
+storia, bilanci, presidente e sede, e più avanti le partite trasmesse.
+Tre fatti pesano: i dilettanti, i dirigenti e i presidenti delle
+dilettanti sono persone private, e molti giocatori sono minorenni; i dati
+dei professionisti si comprano, e un archivio pubblico e completo delle
+dilettanti non esiste; il video in diretta porta costi di banda,
+moderazione e i diritti delle competizioni.
+
+**Decisione**:
+- **Il tabellino è di tutta la partita**: marcatori di entrambe le
+  squadre col minuto, assist, angoli, cartellini e cambi. Lo compila chi
+  registra la partita o il segnapunti della squadra. I nomi vengono dalla
+  rosa; l'avversario e chi non ha l'account compaiono col solo numero di
+  maglia.
+- **La posizione dei giocatori** è la formazione disegnata sul campo
+  (modulo e chi gioca dove) più le mappe di calore dei compagni che hanno
+  registrato la stessa partita e scelgono di condividerle con la squadra.
+  Nessuno è tracciato da un telefono non suo.
+- **La squadra è un Gruppo di tipo «Team»** (ADR-0402): un admin la crea
+  con sport, categoria e campo; in rosa entra solo chi ha l'account e
+  accetta l'invito, con ruolo e numero; staff con allenatore, dirigente e
+  segnapunti. Resta la regola di ADR-0436: niente schede di persone senza
+  account, l'ospite col soprannome. La parte E di TASK-552 passa qui.
+- **Minori**: per entrare in una rosa si scrive l'anno di nascita; sotto
+  i 14 anni non si entra, finché non c'è un consenso dei genitori (in una
+  parte sua); dai 14 ai 17 anni il nome non esce mai dalla squadra. Rosa,
+  numeri e dati di ognuno li vedono solo i membri; da fuori si vedono nome
+  della squadra, sport, categoria, campo e risultati. Prima di accendere,
+  la rilettura di un legale.
+- **Niente giocatori caricati da noi e niente dati a pagamento**:
+  campionati e club professionistici e semiprofessionistici da Wikidata
+  (CC0), coi loro stadi, come schede che il club può rivendicare; per le
+  altre la lista delle categorie di ogni paese, e la squadra si crea da
+  sola scegliendo la sua.
+- **La pagina del club**: sede e campo sulla mappa; la storia scritta
+  dalla squadra o un estratto di Wikipedia con fonte e link; presidente e
+  dirigenti solo se hanno l'account e accettano di comparire (per i
+  professionisti il nome pubblico); per i club professionistici i numeri
+  principali del bilancio (ricavi, utile), dopo una parte di soli
+  documenti (D0) che dice cosa si può ricopiare e da dove. La squadra
+  «verificata» in una parte sua.
+- **Dirette**: in questo task la diretta testuale (risultato ed eventi
+  che si aggiornano mentre il segnapunti li segna, push a chi segue la
+  squadra). Il video si studia a parte, da subito, in TASK-593 (soli
+  documenti: costi, diritti delle competizioni, minori).
+- **Ordine**: A tabellino e formazione, B squadre e rose, C campionati e
+  club, D0 e D pagina del club, E diretta testuale.
+
+**Motivo**: le squadre dilettantistiche sono la fonte vera dei propri
+dati, e iscrivendosi danno anche il consenso che serve; i Gruppi hanno già
+membri, ruoli, inviti e chat. Scartate dall'utente: la rosa caricata
+dall'admin anche per chi non ha l'account, i dati dei professionisti da
+un fornitore a pagamento, i bilanci come solo link, il video rimandato
+senza studio.
+
+**Conseguenze**: i testi della privacy cambiano prima dell'OTA della
+parte B (l'appartenenza a una squadra, l'anno di nascita per la rosa, le
+mappe di calore condivise). Le parti B e C vogliono migrazioni (numeri
+dal Coordinatore con la lista dei file). I task gemelli 580–583
+(pallavolo, basket, golf, tennis) usano `tasks/TASK-579.md` come stampo e
+rifanno le stesse domande per il loro sport.
+
+## ADR-0460 — MuW nel browser: la stessa app compilata per il web, non un secondo sito
+
+**Stato**: Proposta · 2026-12-08 · TASK-594. La scelta di avere l'app nel
+browser, «uguale identica», è dell'utente (8 dicembre 2026); l'impostazione
+è approvata con «Sì, parti così», che approva anche le due dipendenze
+nuove. Il come è deciso dall'agente su delega dell'utente. Numero dal
+Coordinatore (fork 5). Passa ad «Attiva» quando la parte A dimostra che la
+compilazione regge.
+
+**Contesto**: l'app gira solo su iOS e Android; `site/` è una vetrina
+statica senza accesso. Su `main` del 7 dicembre: 1.622 file sorgente non di
+test, 716 su `react-native`; 74 importano `expo-file-system` (API
+sincrona), 15 `react-native-webview`, la sessione sta nel portachiavi
+(`expo-secure-store`, ADR-0115), l'API ha CORS solo per due risposte del
+sito. In `package.json` non ci sono `react-native-web` né `react-dom`.
+L'utente ha confermato che la pubblicità arriva con la società (scelta del
+9 ottobre 2026).
+
+**Decisione**:
+
+1. **Un codice solo.** L'app web è `apps/mobile` compilata anche per il
+   browser con `react-native-web` e il bundler web di Expo. Non si riscrive
+   niente in `site/`: due codici non restano uguali. Dipendenze nuove:
+   `react-native-web`, `react-dom`.
+2. **Sostituti, non modifiche a tappeto.** Dove un modulo nativo non esiste
+   nel browser, un file `.web.ts(x)` scelto dal bundler lo sostituisce; i
+   file che lo usano non cambiano. Due sostituti grandi:
+   `expo-file-system` (i «file» in memoria, letti in modo sincrono e scritti
+   in IndexedDB) e `react-native-webview` (un `<iframe srcdoc>` con
+   `postMessage` al posto di `injectJavaScript` e
+   `ReactNativeWebView.postMessage`). I moduli solo-telefono (Salute,
+   orologio, Live Activity, push, GPS in background, rubrica, vibrazione)
+   hanno un sostituto che risponde «niente», come già fa l'app quando il
+   modulo manca.
+3. **Il motore resta il motore.** Nel browser i percorsi vengono solo dal
+   motore del server (`requestRoute`); «il telefono» di `onPhone.ts`
+   risponde sempre «niente». Il motore nella pagina (ADR-0177) nel browser
+   è fuori da questo task. Nessuna geometria nasce fuori dal motore
+   (ADR-0001).
+4. **Il token.** `localStorage` solo per la prova su `localhost`; prima
+   della pubblicazione un cookie `httpOnly` messo dal server, con CORS con
+   credenziali per la sola origine dell'app web. È una modifica all'API e
+   un passo del Coordinatore: **da confermare con lui**, per questo la voce
+   è «Proposta».
+5. **L'impronta nativa non si muove per il web.** La PR che aggiunge le
+   dipendenze entra in `main` solo a un taglio nativo, oppure dopo la prova
+   su una copia pulita che le impronte iOS e Android sono le stesse. Si
+   prova prima se le dipendenze possono stare in un pacchetto `apps/web`
+   dello stesso workspace, fuori da `apps/mobile/package.json`.
+6. **Annunci spenti senza SDK.** Un interruttore, falso; finché è falso la
+   pagina non carica nessuno script pubblicitario e non fa nessuna richiesta
+   a una rete pubblicitaria. Accenderlo è un task a parte, dopo la società.
+7. **Un indirizzo suo.** L'app web sta su un sottodominio (previsione
+   `app.getmuw.app`), la vetrina resta dov'è. DNS, Caddy e pubblicazione
+   sono passi del Coordinatore col sì dell'utente.
+
+**Motivo**: l'utente la vuole identica, e identica nel tempo si ottiene
+solo con un codice. I sostituti tengono fuori dai file a turno quasi tutto
+il lavoro: 2 moduli invece di 89 file. Il motore del server evita di far
+scaricare decine di megabyte a chi apre una pagina.
+
+**Conseguenze**: più richieste di percorso al server (limiti di TASK-565).
+La chiave `X-API-Key` diventa leggibile nel JavaScript pubblico: serve una
+chiave per il web con limiti suoi, da decidere col Coordinatore. I dati
+«solo sul telefono» (TASK-566) nel browser stanno solo in quel browser. Un
+job `web` in più in CI. Le previsioni ancora da confermare dall'utente
+(aspetto a colonna, accesso con sola email nella prima fetta, elenco del
+nascosto) sono in `tasks/TASK-594.md`.
+
+## ADR-0461 — Le forme di stagione in «Explore»: il calendario sta nell'app, le forme sono quelle del seme
+
+**Data**: 2026-12-08 · **Stato**: Proposta (calendario, «forma della
+settimana» e testi: scelte dell'utente, C1–C3 in `tasks/TASK-595.md`; la
+tecnica: decisa dall'agente su delega dell'utente) · **Task**: TASK-595 ·
+numero dal Coordinatore (fork 6) · usa ADR-0347, ADR-0416, ADR-0434
+
+**Contesto**: l'analisi di mercato del 2026-12-07/08 (§4(a) punto 1,
+«Sì, i 5 rapidi» dell'utente il 2026-12-08) propone una forma a tema per
+le feste, pronta in Explore per città. I concorsi sono stati tolti
+(TASK-578): niente vincitori né premi. Il seme ha già le forme delle feste
+in molte città (cuore in 60, bastoncino di zucchero in 36, uovo di Pasqua in
+34, fantasma in 9…) e `GET /recommended-routes` filtra già per `shape`
+(anche una parola) fino a 50 km.
+
+**Decisione**:
+1. **Solo app.** Il calendario è una tabella in
+   `apps/mobile/src/explore/seasons.ts`; nessun cambio a
+   `services/route-engine/`, `services/api/`, `catalog/`, nessuna
+   migrazione, nessun passo del server. Cambiare il calendario = una PR
+   piccola più un OTA, col sì dell'utente.
+2. **Il giorno è quello del telefono** (data locale). Giorni `MM-DD`
+   inclusi, anche a cavallo d'anno; Pasqua dal calcolo gregoriano
+   occidentale. Una stagione alla volta: se due si sovrappongono vince la
+   prima della tabella.
+3. **Per città** con un campo facoltativo `near` (città del catalogo e
+   raggio): una festa locale si vede solo vicino a lì. Il primo calendario
+   non ne ha.
+4. **La riga**: per ogni forma o parola della stagione (al massimo 4) i
+   percorsi del seme entro 50 km dal punto di Explore, in `RouteCard`, e in
+   fondo «Draw it near me», che passa da «Ask for a route» come «Make it
+   near me»: l'AI interpreta le parole, il motore fa il percorso.
+5. **Si ritira da sola** il giorno dopo la fine: nessuno stato sul server.
+6. **Dietro `SEASONS_ON`**, spento finché l'utente non l'ha vista sul
+   telefono.
+7. **Nessun dato nuovo, nessuna notifica**; un test vieta nei testi le
+   parole di gara (vincere, premi, classifiche).
+
+**Scartato**: il calendario servito dal server (cambiarlo senza OTA, ma
+un endpoint e un passo del server per una tabella che cambia poche volte
+l'anno); una sola richiesta senza `shape` filtrata nell'app (i 60 percorsi
+più vari di una città possono lasciare fuori la forma di stagione); un giro
+del catalogo per le forme di stagione in più città (task a parte, se
+l'utente lo vuole).
+
+**Conseguenze**: tre PR piccole (calendario, riga spenta, accensione);
+l'impronta nativa non cambia. Le feste mobili diverse da Pasqua e le feste
+locali si aggiungono alla tabella col sì dell'utente.
+
+## ADR-0462 — La galleria pubblica di GPS art su getmuw.app
+
+**Data**: 2026-12-08 · **Stato**: Accettata (le cinque scelte di prodotto
+approvate dall'utente il 2026-12-08, una alla volta, `tasks/TASK-596.md`) ·
+**Task**: TASK-596 · numero dal
+Coordinatore (fork 6)
+
+**Contesto.** L'analisi di mercato del 2026-12-07 (§4(a) punto 2) dice che
+la GPS art cresce con le immagini condivise; l'utente ha approvato le
+vittorie rapide il 2026-12-08 («Sì, i 5 rapidi»). Oggi un post «Everyone»
+ha un link (`/p/`, ADR-0382) che mostra la linea intera sulla mappa, fuori
+dai motori di ricerca; nell'app partenza e arrivo si vedono (ADR-0330).
+L'account sa solo che chi si iscrive ha almeno 16 anni.
+
+**Decisione.**
+
+1. **Opt-in**: l'interruttore «Public gallery», spento per tutti; acceso
+   con la conferma «I'm 18 or older» (`users.gallery_since`), vale per
+   tutti i post «Everyone» a forma dell'account, vecchi e nuovi. Un post si
+   toglie da solo (`drawings.gallery_out`).
+2. **Cosa si vede**: la linea tagliata di 300 m all'inizio e alla fine,
+   girata come la forma e riportata in un quadrato SVG 100×100, senza mappa,
+   senza coordinate; cosa disegna, sport, distanza, `username`. Mai titolo,
+   paese, giorno, tempi, foto. Nessun collegamento a `/p/`.
+3. **Moderazione**: forme del catalogo dirette; parole, foto e disegni a
+   mano dopo un sì per email con link firmati (come `report_email.py`);
+   «Report» su ogni scheda; un disegno nascosto esce.
+4. **Pagine statiche** scritte da `gallery_build` ogni 5 minuti (timer di
+   systemd, solo se le righe sono cambiate, scambio con un rename) in
+   `/srv/getmuw-gallery`, servite da Caddy su `/gallery/*`; nessuna visita
+   tocca API o database. Uscita entro 10 minuti.
+5. **Motori di ricerca**: `index, follow, noarchive`, pagine per forma e
+   generale nella sitemap; nessuna pagina per persona, post o città.
+6. **Privacy**: una riga nuova (testo in `tasks/TASK-596.md` §7), sul sito
+   prima che esca la prima pagina.
+
+**Scartato**: opt-out (cambierebbe a cose fatte la promessa dei post di
+prima, e non tiene fuori i minori); la galleria come pagina JavaScript che
+chiede l'API (i motori di ricerca e le anteprime non la leggono, e ogni
+visita peserebbe sul server); le pagine generate dentro `/srv/getmuw-site`
+(la copia del sito le cancellerebbe); la mappa con le tile sotto la linea
+(direbbe la via); un'immagine PNG per disegno (Pillow, dipendenza nuova);
+le pagine per città (per ora).
+
+**Conseguenze**: una migrazione (numero dal Coordinatore all'inizio di A); un
+passo sul server (cartella, timer, Caddy) col sì dell'utente; la galleria
+parte vuota e il link dalla home arriva con 12 disegni.
+
+## ADR-0463 — Il controllo di sicurezza: lo fa il server, prima chiede «Tutto ok?», i contatti hanno un link loro
+
+**Data**: 2026-12-08 · **Stato**: Attiva (scelte di prodotto, testi e
+paragrafo della privacy: sì dell'utente il 2026-12-08, in
+`tasks/TASK-597.md`; la tecnica: decisa dall'agente su delega dell'utente)
+· **Task**: TASK-597 · numero dal Coordinatore (fork 6) · estende ADR-0352
+e ADR-0381
+
+**Contesto.** Il link dal vivo (ADR-0352) si apre già senza app, ma il
+server non sa a chi è stato mandato (il foglio di condivisione è del
+telefono) e nessuno controlla se chi è uscito torna. L'utente il 2026-12-08
+sceglie: avviso a fino a 3 contatti, push e chat per chi è su MuW, email
+per gli altri, niente SMS; due motivi, l'ora di rientro passata e 20
+minuti da fermo o col telefono muto, sempre dopo un «Tutto ok?» senza
+risposta per 5 minuti.
+
+**Decisione.**
+
+1. **Il controllo lo fa il server**, non il telefono: un giro ogni 60 s
+   in un thread suo (come `LiveShareSweep`) legge, per ogni controllo
+   attivo, l'ultimo invio e gli ultimi punti della live. «Fermo» = nessun
+   punto a più di 50 m negli ultimi 20 minuti; «muto» = nessun invio da 20
+   minuti. Il telefono programma anche una notifica locale all'ora di
+   rientro, solo di scorta.
+2. **Stati con passaggi atomici**: `armed` → `asking` → `alerted` → `ok`,
+   o `ended` da ogni stato; ogni passaggio è un `UPDATE … WHERE state =
+   …`, quindi un solo «Tutto ok?» e un solo avviso anche con due giri
+   insieme o dopo un riavvio (si riparte dai tempi salvati).
+3. **Un token per i contatti**: il server non conosce il token del link
+   originale (ne tiene solo l'SHA-256), quindi all'avviso ne crea uno
+   nuovo, ne salva l'SHA-256 nel controllo e lo mette in email e push.
+   Lo legge un endpoint nuovo, `GET /live/checkin` (la live più motivo,
+   ultimo segnale e stato), aperto come `/live`; finché il controllo è
+   `alerted` il link e i punti non scadono, al più 24 h dopo l'avviso.
+4. **Contatti MuW con la strada di «Send in MuW»** (ADR-0381): la live in
+   chat più una push; blocchi nei due versi = nessun invio, `404` alla
+   scelta.
+5. **Email con Resend come `away_email.py`**: chiave di idempotenza per
+   controllo e contatto, `List-Unsubscribe`, lingua dell'app di chi è
+   uscito, mai l'indirizzo nei log. All'aggiunta di un indirizzo, una
+   email «ti ha aggiunto»; «non mandarmi più» mette l'SHA-256
+   dell'indirizzo in `email_stops`, che vale per tutti gli account.
+6. **Tabelle e moduli nuovi**, nessuna colonna su `live_shares` né su
+   `users`: `safety_contacts`, `safety_checkins` (FK su `live_shares` con
+   `ON DELETE CASCADE`: il controllo sparisce col link),
+   `safety_checkin_contacts`, `email_stops`; `safety_checkins.py`,
+   `safety_email.py`, `src/safetyCheckin/`. `live_shares.py` non si
+   tocca: il giro allunga `expires_at` in SQL e la chat passa da
+   `LiveShares.send`.
+7. **Limiti**: 3 contatti per controllo, 10 salvati, 5 email «ti ha
+   aggiunto» al giorno per account; ora di rientro al più entro la vita
+   del link (24 h).
+8. **Solo le attività col link con la mappa**: piscina e palestra no.
+9. **Un interruttore dell'app, `SAFETY_CHECKIN_ON`, spento**: si accende
+   col sì dell'utente dopo privacy online ed etichette «Contacts» degli
+   store. Server prima dell'app.
+10. **Le email ai contatti esterni hanno il loro interruttore sul
+    server**: il nome «safety» in `SHAPEROUTE_EMAIL_ROUNDS` (TASK-515,
+    ADR-0410); senza, nessuna email parte. Si aggiunge col sì dell'utente.
+
+**Conseguenze.** Senza rete il server vede «muto» e, dopo il «Tutto ok?»
+non arrivato, avvisa: meglio un avviso in più che uno in meno, e l'email
+dice «prova a chiamare». MuW tiene per la prima volta dati di non utenti
+(l'indirizzo email): la persona lo sa dalla prima email e può dire di no.
+`push.py`, `app.py`, `data_copy.py`, `App.tsx`, `RunDashboard.tsx` e
+`i18n` sono condivisi con TASK-592: a turno dal Coordinatore.
+
+**Alternative scartate.** SMS (scelta 1 dell'utente: fornitore nuovo e
+costo per messaggio); il controllo sul telefono (col telefono scarico non
+avviserebbe nessuno); la rubrica del telefono (permesso nativo nuovo e
+dati di altri non necessari); riusare il token del link originale (il
+server non lo tiene in chiaro, ed è giusto così); colonne nuove su
+`live_shares` (file e tabella condivisi con TASK-592).
+
+## ADR-0469 — Il video delle partite: un link a una diretta esterna, nessun video ospitato da MuW
+
+**Data**: 2026-12-08 · **Stato**: Attiva (scelte 1–3: sì dell'utente il
+2026-12-08, in `tasks/TASK-593.md`; la tecnica e le stime: decise
+dall'agente su delega dell'utente) · **Task**: TASK-593 (parte 0, soli
+documenti) · numero dal Coordinatore (fork 6) · nasce da ADR-0459
+(«Dirette»)
+
+**Contesto.** Il 2026-12-07 l'utente ha chiesto di studiare subito il
+video delle partite (TASK-579, scelta 7). Oggi MuW non ospita nessun video
+degli utenti. Una diretta ospitata costa in base a chi guarda (≈ $0,06 per
+ora‑spettatore con Cloudflare Stream, ≈ $1.000–2.000 al mese in uno
+scenario di 430 partite), non si può filtrare prima, riprende gli
+avversari e il pubblico (anche minori che non hanno accettato nulla), e le
+gare LND hanno diritti di diffusione che si comprano. Apple e Google
+chiedono segnalazione, blocco e intervento rapido; la fascia d'età può
+salire. MuW non ha ancora una società.
+
+**Decisione.**
+
+1. **Tutti gli sport di squadra e di circolo** (calcio, calcetto,
+   pallavolo, basket, golf, tennis): un solo studio e un solo modo per
+   tutti; nessun task video per sport (scelta 1). Le regole di ogni
+   federazione si leggono prima del codice di quello sport.
+2. **Solo le partite**: le attività singole restano con la live di
+   ADR-0352 e la mappa di ADR-0456, senza video (scelta 2).
+3. **Un link, non un video**: nella pagina della partita un pulsante
+   «Watch live» col link che chi trasmette incolla, solo da domini ammessi
+   (YouTube, Twitch, Facebook); lo vede chi vede la diretta testuale della
+   579 E, con la stessa push «in diretta» a chi segue la squadra;
+   «Segnala» sul link e l'admin della squadra lo toglie (scelta 3).
+4. **MuW non riceve, non distribuisce e non conserva video**: minori,
+   moderazione del video e diritti delle competizioni restano della
+   piattaforma esterna e di chi trasmette.
+5. **Nessuna promessa di video in app prima della società**: niente
+   servizi video a pagamento; la diretta dentro MuW (servizio gestito o
+   server nostro) è un task nuovo, se mai, dopo la società; lì si
+   riaprono le scelte 4–6 (chi filma e chi guarda, minori senza un «sì» di
+   partenza, registrazione).
+
+**Conseguenze.** Chi guarda esce da MuW per vedere la partita. La parte A
+(il link) va dopo la 579 E e prima delle gemelle 580–583; la riga della
+privacy per il link (un indirizzo esterno salvato sulla partita) va
+riletta prima dell'OTA. Nessun cambio previsto alla fascia d'età degli
+store per il solo link.
+
+**Alternative scartate.** Nessun video per ora (scartata dall'utente);
+diretta dentro MuW con Cloudflare Stream o Mux (costo che cresce con chi
+guarda, moderazione in tempo reale e minori a carico di una persona
+fisica); server video nostro su Hetzner (economico nel mese, ma non regge
+il picco del sabato ed è un secondo server da gestire).
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
@@ -1298,6 +3226,67 @@ chiuse e le forme a pezzi restano senza segno. Le parole del catalogo con
 R, B, D hanno i punti salvati nei semi: restano di TASK-521. Una prossima
 `pen` nuova deve prendere un segno nuovo («+L4») e lasciare «+L3» alle
 parole che hanno solo lettere di ADR-0418 e di questa voce.
+## ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: numeri salvati, un modo per l'app
+
+**Stato**: Attiva · 2026-12-04, C3 il 2026-12-05 · TASK-533 parte C (C1 =
+#1944 server `291d2fcf`, C2 = #1952 app `271c1146`, C3 = #1989 `43061ff5`),
+deciso dall'agente su delega dell'utente; lista dei file e turno di
+`App.tsx` dal Coordinatore (fork 4).
+
+**Contesto**: la scelta 5 dell'utente (ADR-0428) dà ai quattro sport
+«Today» con registrare, ultima uscita, mese e record. Leggendo il codice: la
+velocità massima e le onde la parte B le calcolava solo sul telefono a fine
+uscita, senza salvarle; il server teneva `top_speed_mps` solo per il volo.
+La barra fino alla parte E l'ha scelta l'utente il 2026-12-04: «4 tab,
+Spots dopo».
+
+**Decisione**:
+- **I numeri sul server, come il volo** (C1): `PUT /me/activities/{key}/stats`
+  tiene `top_speed_mps` anche per i quattro, e per il solo surf `waves`
+  (0–1000) e `longest_wave_m` (0–5000 m); `GET /me/sport-outings` accetta
+  i quattro e li restituisce. Tutto in `run_stats.stats` (jsonb): nessuna
+  migrazione. Ricalcolarli sul server dalla traccia è stato scartato: due
+  conti delle onde da tenere uguali. Le uscite salvate prima di C1 restano
+  senza (i riquadri e i record mancano, non si inventano).
+- **Il contratto in due tempi**: in C1 i tre campi entrano in `SportOuting`
+  come opzionali e `OUTING_ACTIVITIES` resta com'era; i quattro sport ci
+  entrano con C2, perché `Record<OutingActivity, Sport>` dell'app li
+  chiederebbe subito.
+- **Un modo `water` per l'app** (C2): i quattro sono nel modo «Uscite»
+  (`isOutingsMode`, il pannello dice «Outings mode»), ma `modeOf` dà
+  `water`, con la barra `WATER_PAGES` (Feed · Today · Explore · Profile).
+  Con lo stesso modo, chi passava dal tab «Outings» dell'alpinismo alla vela
+  restava su una pagina che la barra non ha: un modo a sé fa scattare il
+  ritorno a «Today» di `App.tsx`. Le pagine sono quelle del blocco
+  «outings» di `App.tsx` (una riga: `outingsActivity` anche per `water`);
+  `OutingsToday` passa a `water/WaterToday.tsx` per i quattro. «Spots»
+  (parte E) diventerà la terza pagina di `WATER_PAGES`.
+- **Cosa mostra «Today»**: le uscite dell'ultimo anno (come gli altri
+  «Today»); il mese = numero, distanza · tempo (nel surf il solo tempo);
+  i record dell'ultimo anno, ognuno apre la sua uscita: velocità massima e
+  uscita più lunga, nel surf prima più onde e onda più lunga. La stagione
+  dei quattro, se un giorno servisse, è l'anno solare.
+- **Testi**: uno solo nuovo, «Most waves» (Allegato A); tedesco, francese
+  e spagnolo approvati dall'utente il 2026-12-04.
+
+- **C3, la «Today» più ricca** (schizzo, foto e testi approvati
+  dall'utente il 2026-12-05): la stagione è l'anno solare; i grafici sono
+  disegnati con View come quelli del volo (nessun SVG, nessuna dipendenza);
+  la linea per uscita prende le ultime 8 uscite che conoscono la misura
+  (onde nel surf, velocità massima negli altri tre), a parità vince la più
+  recente, le velocità partono un po' sotto la più lenta per non stendere
+  la linea. Ogni numero ha lo stesso colore ovunque (riquadro, record,
+  grafico), con nome e segno, mai il giallo del percorso. Le carte e i
+  riquadri sono salvati sul telefono per sport in `water-today.json`
+  (`keptList`, con copia); una lista rovinata si ripara (carte ignote o
+  doppie via, mancanti in fondo, riquadri rifatti dai predefiniti). La
+  traccia piccola si chiede una volta per uscita, al più 160 punti.
+
+**Conseguenze**: un passo sul server (solo deploy) prima dell'OTA con C2;
+un'app con C2 su un server vecchio vede «Today» col solo pulsante e rimanda
+i numeri senza le onde. Nessuna dipendenza, nessun codice nativo. La 526 C
+(parapendio) e la parte E partono da questo modo.
+
 ## ADR-0428, precisazione B (TASK-533) — I quattro sport d'acqua nell'app: profili, nodi, velocità massima, onde
 
 **Stato**: Proposta · 2026-12-03 · TASK-533 parte B (B1 = #1877, B2 sul
@@ -1648,7 +3637,8 @@ aggiungere ICON-EU. Le app vecchie non ricevono i post dei quattro sport
 (ADR-0328). L'orologio li ha solo con una build nativa nuova. È un filone
 nuovo rispetto ai tre del 2026-11-26: l'ordine lo decide il Coordinatore
 con l'utente. Quattro sport in più da mantenere in icone, traduzioni,
-Salute, orologio e scheda dello store.
+Salute, orologio e scheda dello store. La vela che disegna: ADR-0448
+(parte G, 2026-12-05).
 
 ## ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi: il salto chiesto allo scorrimento di «Draw»
 
@@ -2217,8 +4207,9 @@ delega dell'utente, approvato dal Coordinatore il 2026-12-04)**:
   leggerlo da lì chiederebbe un endpoint nuovo. Conseguenza accettata:
   cambiando telefono o reinstallando l'app un corso riparte dal giorno 1;
   le routine salvate sul server permettono di ricostruirlo più avanti.
-- **Un giorno è fatto** quando la sua sessione è tenuta, con la regola del
-  logo «Saved to My activities»; lo dice `StretchSessionHost`. Si apre solo
+- **Un giorno è fatto** quando la sua sessione tiene almeno una posizione
+  fino alla fine, anche senza account (il logo «Saved to My activities»
+  invece chiede di essere entrati); lo dice `StretchSessionHost`. Si apre solo
   il giorno dopo l'ultimo fatto, nessuna data conta (un giorno saltato non
   azzera niente), un corso finito riparte con «Start again» e il conto
   delle volte finite sale; un giorno già fatto si può rifare senza toccare
@@ -3782,7 +5773,7 @@ telefono.
 
 ## ADR-0378, aggiunta C ed E (TASK-466) — Lo stretching in palestra e le routine pubblicate
 
-**Stato**: Attiva per C (C1 #1670, C2 #1697, 2026-11-27), Proposta per E · 2026-11-26 · TASK-466 parti C ed E, parte 0.
+**Stato**: Attiva (C: C1 #1670, C2 #1697, 2026-11-27; E: EA #1930 e EB1 #1946, 2026-12-04, EB2 #1982, EC #2019, 2026-12-05) · 2026-11-26 · TASK-466 parti C ed E, parte 0.
 **Scelte dell'utente** del 2026-11-26 (task file, «Parte 0 di C» e «Parte
 0 di E»); il modo **deciso dall'agente su delega**, file e forma dal
 Coordinatore.
@@ -3801,7 +5792,14 @@ Coordinatore.
    stanno sul telefono e nell'account, si pubblicano dal «My routines» e
    dal «+» del Feed come fotografia; chi vede il post la fa («Do this
    routine», salvata come sessione di TASK-475) o la copia («Save to my
-   routines»).
+   routines»). **Precisazione del 2026-12-04** (scelta dell'utente, «65,
+   per zona»): l'editor offre i 65 esercizi di stretching di TASK-520, per
+   zona del corpo come le categorie; le pose dello yoga no. Il post nel
+   Feed arriva solo a un'app che dice `routines` (EB2); fino a EC la
+   griglia del profilo lo lascia fuori. Con EC (#2019) ha la sua cella
+   (nome e figure dei primi esercizi) e si apre per id come ogni disegno;
+   una routine che non si legge resta fuori, mai una linea vuota (deciso
+   dall'agente su delega dell'utente).
 3. **Privacy**: una frase per le sessioni di stretching (anche quelle di
    TASK-475, mai nominate finora) e una per le routine e i loro post,
    entrambe col sì dell'utente.

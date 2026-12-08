@@ -1,6 +1,8 @@
 import { readFileSync } from "fs";
 import path from "path";
 
+import { emptyTrack } from "../navigation/trackRecorder";
+import SAME_NUMBERS from "./__fixtures__/trackOfSameNumbers.json";
 import { trackOf, watchRunOf } from "./watchRun";
 import { decodeWatchTrack, type WatchTrack } from "./watchTrack";
 
@@ -101,4 +103,78 @@ test("fixes a phone would leave out are left out", () => {
   const track = north(3);
   track.fixes[1] = { ...track.fixes[1], accuracyM: 90 };
   expect(trackOf(track).fixes).toHaveLength(2);
+});
+
+// Only what came from the workout's start on (TASK-585, ADR-0455).
+
+/** The fixes of `track` moved by `ms`, its start and pauses as they are. */
+function shifted(track: WatchTrack, ms: number): WatchTrack["fixes"] {
+  return track.fixes.map((fix) => ({ ...fix, timeMs: fix.timeMs + ms }));
+}
+
+test("the same numbers as before for every workout inside its own time", () => {
+  const poor = north(3);
+  poor.fixes[1] = { ...poor.fixes[1], accuracyM: 90 };
+  const tracks: Record<string, WatchTrack> = {
+    ...Object.fromEntries(
+      TRACKS.valid.map((_, i) => [`tracks.json valid ${i}`, fixture(i)]),
+    ),
+    "north 6": north(6),
+    "north 6 paused": north(6, [{ fromMs: 14_000, toMs: 18_000 }]),
+    "north 3 poor fix": poor,
+    "north 40 two pauses": north(40, [
+      { fromMs: 30_000, toMs: 45_000 },
+      { fromMs: 120_000, toMs: 121_000 },
+    ]),
+  };
+  // Computed by trackOf before TASK-585, every fix and pause inside.
+  expect(Object.keys(tracks).sort()).toEqual(Object.keys(SAME_NUMBERS).sort());
+  for (const [name, track] of Object.entries(tracks)) {
+    expect(trackOf(track)).toEqual(SAME_NUMBERS[name as keyof typeof SAME_NUMBERS]);
+  }
+});
+
+test("a gym after a run carries none of the run's line or pauses", () => {
+  const run = north(6, [{ fromMs: 14_000, toMs: 18_000 }]);
+  const gym: WatchTrack = {
+    ...run,
+    activity: "gym",
+    startedAtMs: 600_000,
+    endedAtMs: 900_000,
+    // An earlier gym's pause too: the watch keeps those as well.
+    pauses: [...run.pauses, { fromMs: 400_000, toMs: 450_000 }],
+  };
+  expect(trackOf(gym)).toEqual(emptyTrack());
+  const made = watchRunOf(gym);
+  expect(made.kind).toBe("free");
+  expect(made.run.track).toEqual(emptyTrack());
+  expect(made.run.activity).toBe("gym");
+});
+
+test("of an earlier workout and this one, only this one's line is made", () => {
+  const before = north(6, [{ fromMs: 14_000, toMs: 18_000 }]);
+  const now = north(6, [{ fromMs: 114_000, toMs: 118_000 }]);
+  const both: WatchTrack = {
+    ...now,
+    startedAtMs: 100_000,
+    endedAtMs: 136_000,
+    fixes: [...before.fixes, ...shifted(now, 100_000)],
+    pauses: [...before.pauses, ...now.pauses],
+  };
+  const made = trackOf(both);
+  expect(made.fixes).toHaveLength(6);
+  expect(made.fixes[0].timeMs).toBe(101_000);
+  expect(made.pauses).toEqual([{ fromMs: 114_000, toMs: 118_000 }]);
+  expect(made.distanceM).toBeCloseTo(80, 0);
+});
+
+test("a fix at the start stays; a pause ended at the start goes", () => {
+  const track: WatchTrack = {
+    ...north(2),
+    startedAtMs: 1000,
+    pauses: [{ fromMs: 500, toMs: 1000 }],
+  };
+  const made = trackOf(track);
+  expect(made.fixes.map((fix) => fix.timeMs)).toEqual([1000, 7000]);
+  expect(made.pauses).toBeUndefined();
 });

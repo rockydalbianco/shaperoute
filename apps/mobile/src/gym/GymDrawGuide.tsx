@@ -289,8 +289,14 @@ export function GymDrawGuide({
           ) : today.run !== undefined ? (
             <>
               <View style={styles.runHead}>
-                <Text style={styles.runMark} importantForAccessibility="no">
-                  RUN
+                <Text
+                  style={styles.runMark}
+                  importantForAccessibility="no"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.6}
+                >
+                  {t("RUN@@mark")}
                 </Text>
                 <View style={styles.runText}>
                   <Text style={styles.title} accessibilityRole="header">

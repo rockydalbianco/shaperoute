@@ -1,3 +1,4 @@
+import { decimal } from "../i18n";
 import type { Pause, Track, TrackFix } from "../navigation/trackRecorder";
 import { speedIn, speedUnit } from "../units/runFormat";
 import type { Units } from "../units/units";
@@ -58,7 +59,7 @@ function numbersOf(
         ? NONE
         : knots
           ? knotsNumber(top)
-          : speedIn(top, 1000, units).toFixed(1),
+          : decimal(speedIn(top, 1000, units)),
     speedUnit: knots ? KNOTS_UNIT : speedUnit(units),
     nauticalMiles: inNauticalMiles(sport) ? nauticalMilesNumber(track.distanceM) : null,
     waves: session === null ? null : String(session.waves.length),

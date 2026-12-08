@@ -1391,11 +1391,12 @@ export const IT: Table = {
   "By hand": "A mano",
   Lighter: "Più leggera",
   "Base@@week": "Base",
+  "RUN@@mark": "CORSA",
   "+1 rep": "+1 ripetizione",
   "+{n} reps": "+{n} ripetizioni",
   "Every week": "Ogni settimana",
-  "{goal} · 1 day": "{goal} · 1 giorno",
-  "{goal} · {n} days": "{goal} · {n} giorni",
+  "{goal} · {count} day": "{goal} · {count} giorno",
+  "{goal} · {count} days": "{goal} · {count} giorni",
   "Looks good": "Va bene così",
   "Save plan": "Salva il piano",
   Continue: "Avanti",
@@ -2199,6 +2200,205 @@ export const IT: Table = {
   "Squat, hands on the floor, knees on your upper arms. Tip forward until your feet lift.":
     "Accovacciati, mani a terra, ginocchia sulla parte alta delle braccia. Inclinati in avanti finché i piedi si staccano.",
   // end of TASK-531 part A
+  // TASK-584 part A1
+  "Half forward fold": "Mezzo piegamento in avanti",
+  "Humble warrior": "Guerriero umile",
+  "Revolved chair": "Sedia in torsione",
+  "Revolved triangle": "Triangolo in torsione",
+  "Revolved high lunge": "Affondo alto in torsione",
+  "Revolved side angle": "Angolo laterale in torsione",
+  "Standing split": "Spaccata in piedi",
+  "Hand to big toe": "Mano all'alluce",
+  "Revolved half moon": "Mezza luna in torsione",
+  Gate: "Cancello",
+  Tiger: "Tigre",
+  Thunderbolt: "Fulmine",
+  "Half camel": "Mezzo cammello",
+  "Revolved low lunge": "Affondo basso in torsione",
+  "Three-legged dog": "Cane a tre zampe",
+  "From a forward fold, lift your chest halfway, back flat, hands on your shins.":
+    "Dal piegamento in avanti, solleva il petto a metà, schiena piatta, mani sugli stinchi.",
+  "Step your feet wide and reach your arms out to the sides, like a star.":
+    "Apri i piedi larghi e allunga le braccia ai lati, come una stella.",
+  "From Warrior I, clasp your hands behind you and bow your chest inside the front knee.":
+    "Dal Guerriero I, intreccia le mani dietro la schiena e porta il petto dentro il ginocchio davanti.",
+  "Sit low in Chair, palms together, and twist to hook one elbow outside the opposite knee.":
+    "Scendi nella Sedia, mani giunte, e ruota fino ad agganciare un gomito fuori dal ginocchio opposto.",
+  "Feet apart, hips facing forward. Bring the opposite hand to the front foot and reach the other arm up.":
+    "Piedi divaricati, anche rivolte in avanti. Porta la mano opposta al piede davanti e allunga l'altro braccio in alto.",
+  "In a high lunge, palms together, twist toward the front leg, elbow outside the knee.":
+    "Nell'affondo alto, mani giunte, ruota verso la gamba davanti, gomito fuori dal ginocchio.",
+  "In a deep lunge, twist and bring the opposite hand down outside the front foot. Other arm up.":
+    "In un affondo profondo, ruota e porta la mano opposta a terra fuori dal piede davanti. L'altro braccio in alto.",
+  "Fold forward on one leg, hands on the floor or shins, and lift the other leg high behind you.":
+    "Piegati in avanti su una gamba, mani a terra o sugli stinchi, e solleva l'altra gamba in alto dietro di te.",
+  "Stand on one leg, hold the other big toe and straighten that leg in front. A strap helps.":
+    "In piedi su una gamba, prendi l'alluce dell'altra e distendi la gamba davanti. Una cinghia aiuta.",
+  "Balance on one leg, the other lifted behind. Twist, opposite hand to the floor, other arm up.":
+    "In equilibrio su una gamba, l'altra sollevata dietro. Ruota, mano opposta a terra, l'altro braccio in alto.",
+  "Kneel, stretch one leg out to the side and lean over it, the other arm reaching overhead.":
+    "In ginocchio, distendi una gamba di lato e piegati sopra di essa, l'altro braccio allungato sopra la testa.",
+  "On hands and knees, reach one arm forward and the opposite leg back, long and level.":
+    "A quattro zampe, allunga un braccio in avanti e la gamba opposta indietro, lunghi e in linea.",
+  "Kneel and sit back on your heels, back tall, hands on your thighs. A cushion helps the knees.":
+    "In ginocchio, siediti sui talloni, schiena dritta, mani sulle cosce. Un cuscino aiuta le ginocchia.",
+  "Kneel, reach one hand back to the heel and the other arm up. Lift the chest.":
+    "In ginocchio, porta una mano al tallone dietro e l'altro braccio in alto. Solleva il petto.",
+  "Back knee down, twist toward the front leg, hand on the knee or the floor, other arm up.":
+    "Ginocchio dietro a terra, ruota verso la gamba davanti, mano sul ginocchio o a terra, l'altro braccio in alto.",
+  "From Child's pose, hold your heels and roll forward onto the top of your head, hips up.":
+    "Dalla posizione del bambino, prendi i talloni e rotola in avanti sulla sommità della testa, anche in alto.",
+  "From Downward dog, lift one leg high behind you, hips level.":
+    "Dal Cane a testa in giù, solleva una gamba in alto dietro di te, anche alla stessa altezza.",
+  // end of TASK-584 part A1
+  // TASK-584 part A2
+  "Half side plank": "Mezzo plank laterale",
+  "Eight points": "Otto punti",
+  "Forearm plank": "Plank sugli avambracci",
+  "Forearm side plank": "Plank laterale sull'avambraccio",
+  "Upward plank": "Plank rovesciato",
+  "Half boat": "Mezza barca",
+  "Side crow": "Corvo laterale",
+  "Wild thing": "Cosa selvaggia",
+  "Baby cobra": "Piccolo cobra",
+  Crocodile: "Coccodrillo",
+  "Supported bridge": "Ponte sostenuto",
+  "Supported fish": "Pesce sostenuto",
+  Wheel: "Ruota",
+  "On one hand and the knee below it, the other leg long to the side. Lift your hips, top arm up.":
+    "Su una mano e sul ginocchio sotto di essa, l'altra gamba lunga di lato. Solleva il bacino, braccio di sopra in alto.",
+  "From plank, lower knees, chest and chin to the floor. Hips stay up, elbows close to your ribs.":
+    "Dal plank, porta a terra ginocchia, petto e mento. Il bacino resta su, gomiti vicini alle costole.",
+  "On your forearms and toes, body in one line from head to heels. Elbows under your shoulders.":
+    "Su avambracci e punte dei piedi, il corpo in linea dalla testa ai talloni. Gomiti sotto le spalle.",
+  "On one forearm, elbow under the shoulder, feet stacked. Lift your hips into one long line.":
+    "Su un avambraccio, gomito sotto la spalla, piedi uno sull'altro. Solleva il bacino in una linea lunga.",
+  "Sit with legs long, hands behind you. Press up and lift your hips until your body is one straight line.":
+    "Da seduto, gambe distese, mani dietro di te. Spingi e solleva il bacino finché il corpo è una linea dritta.",
+  "Sit, lean back a little and lift your feet, knees bent, shins level. Arms reach forward.":
+    "Da seduto, inclinati un po' indietro e solleva i piedi, ginocchia piegate, stinchi paralleli al pavimento. Braccia in avanti.",
+  "Squat and twist, hands on the floor beside you, knees on one upper arm. Tip forward, feet up.":
+    "Accovacciati e ruota, mani a terra di lato, ginocchia su un braccio. Inclinati in avanti, piedi su.",
+  "From a side plank, step the top foot behind you and lift your hips high, top arm over your head.":
+    "Dal plank laterale, porta il piede di sopra dietro di te e solleva il bacino, il braccio di sopra oltre la testa.",
+  "Lie on your belly, hands by your chest. Lift your chest a little with your back, hands light.":
+    "A pancia in giù, mani accanto al petto. Solleva un poco il petto con la schiena, mani leggere.",
+  "Lie on your belly, forehead on your stacked hands, legs relaxed. Breathe into your belly.":
+    "A pancia in giù, fronte sulle mani una sull'altra, gambe rilassate. Respira nella pancia.",
+  "On your back, knees bent. Lift your hips and rest them on a block or cushion, arms by your sides.":
+    "Sulla schiena, ginocchia piegate. Solleva il bacino e appoggialo su un mattoncino o un cuscino, braccia lungo i fianchi.",
+  "Lie back over a rolled blanket under your shoulder blades, head down. Arms open, palms up.":
+    "Sdraiati sulla schiena con una coperta arrotolata sotto le scapole, testa giù. Braccia aperte, palmi in su.",
+  "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
+    "Sulla schiena, mani accanto alle orecchie, piedi a terra. Spingi in un arco, braccia e gambe distese.",
+  // end of TASK-584 part A2
+  // TASK-584 part A3
+  "Seated side bend": "Piegamento laterale da seduto",
+  "Seated cat-cow": "Gatto e mucca da seduto",
+  Lion: "Leone",
+  "Seated wide-angle fold": "Piegamento a gambe larghe da seduto",
+  "Revolved head to knee": "Testa al ginocchio ruotata",
+  "Fire log": "Tronco di fuoco",
+  "Half lotus": "Mezzo loto",
+  "Garland twist": "Torsione nello squat",
+  "Reclined hero": "Eroe sdraiato",
+  "Supported shoulderstand": "Candela",
+  Plow: "Aratro",
+  "Headstand prep": "Preparazione alla verticale",
+  "Ocean breath": "Respiro oceanico",
+  "Alternate nostril breath": "Respiro a narici alternate",
+  "Bee breath": "Respiro dell'ape",
+  "Box breath": "Respiro quadrato",
+  "Cooling breath": "Respiro rinfrescante",
+  "Reclined eagle twist": "Torsione dell'aquila da sdraiato",
+  "Body scan": "Scansione del corpo",
+  "Sit cross-legged, one hand on the floor beside you. Reach the other arm up and over.":
+    "Seduto a gambe incrociate, una mano a terra accanto a te. Porta l'altro braccio in alto e oltre.",
+  "Sit cross-legged, hands on your knees. Breathing in, lift your chest; breathing out, round your back.":
+    "Seduto a gambe incrociate, mani sulle ginocchia. Inspirando alza il petto, espirando arrotonda la schiena.",
+  "Sit on your heels, hands on your knees. Breathe out hard through an open mouth, tongue out.":
+    "Seduto sui talloni, mani sulle ginocchia. Espira forte dalla bocca aperta, la lingua fuori.",
+  "Sit with your legs wide apart, toes up. Walk your hands forward and fold, back long.":
+    "Seduto con le gambe molto aperte, punte in su. Porta avanti le mani e piegati, schiena lunga.",
+  "Sit with one leg out to the side, the other foot in. Lean over the long leg, top arm overhead.":
+    "Seduto con una gamba tesa di lato, l'altro piede verso di te. Piegati sulla gamba tesa, braccio sopra la testa.",
+  "Sit with your shins stacked, one ankle on the other knee. Sit tall or fold forward a little.":
+    "Seduto con le tibie una sopra l'altra, una caviglia sull'altro ginocchio. Schiena alta o piegati un po' avanti.",
+  "Sit cross-legged and lift one foot onto the opposite thigh. Sit tall, hands on your knees.":
+    "Seduto a gambe incrociate, porta un piede sulla coscia opposta. Schiena alta, mani sulle ginocchia.",
+  "In a deep squat, palms together, twist and hook one elbow outside the opposite knee.":
+    "In squat profondo, mani unite, ruota e aggancia un gomito fuori dal ginocchio opposto.",
+  "Sit between your heels, then lean back onto your hands, elbows or the floor. Knees stay down.":
+    "Seduto tra i talloni, scendi indietro sulle mani, sui gomiti o fino a terra. Le ginocchia restano giù.",
+  "Legs up, hands on your back, weight on your shoulders. Not with neck pain, high blood pressure or pregnancy.":
+    "Gambe in alto, mani sulla schiena, il peso sulle spalle. Non con dolore al collo, pressione alta o in gravidanza.",
+  "From shoulderstand, lower your feet behind your head. Not with neck pain, high blood pressure or pregnancy.":
+    "Dalla candela, porta i piedi a terra dietro la testa. Non con dolore al collo, pressione alta o in gravidanza.",
+  "Head in your laced hands, hips high, walk your feet in. Not with neck pain, high blood pressure or pregnancy.":
+    "Testa tra le mani intrecciate, bacino alto, avvicina i piedi. Non con dolore al collo, pressione alta o in gravidanza.",
+  "Sit tall. Breathe in and out through your nose, throat a little narrow, with a soft ocean sound.":
+    "Seduto dritto. Inspira ed espira dal naso, la gola un po' stretta, con un leggero suono di mare.",
+  "Sit tall. Close one nostril, breathe in, switch and breathe out. Then in on that side and switch.":
+    "Seduto dritto. Chiudi una narice e inspira, cambia ed espira. Poi inspira da quel lato e cambia.",
+  "Sit tall, eyes closed. Breathe in through your nose, then hum softly as you breathe out.":
+    "Seduto dritto, occhi chiusi. Inspira dal naso, poi espira con un ronzio leggero.",
+  "Sit tall. Breathe in for four, hold for four, breathe out for four, hold for four.":
+    "Seduto dritto. Inspira contando fino a quattro, trattieni per quattro, espira per quattro, trattieni per quattro.",
+  "Sit tall. Breathe in through a rolled tongue or through your teeth, and out through your nose.":
+    "Seduto dritto. Inspira dalla lingua arrotolata o tra i denti, ed espira dal naso.",
+  "On your back, cross one thigh over the other and drop both knees to the side. Arms open.":
+    "Sulla schiena, accavalla una coscia sull'altra e lascia cadere le ginocchia di lato. Braccia aperte.",
+  "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
+    "Sdraiato sulla schiena, occhi chiusi. Porta l'attenzione piano dalle dita dei piedi fino alla testa.",
+  // end of TASK-584 part A3
+  // TASK-584 part B
+  "Core strength": "Addome forte",
+  "Better balance": "Più equilibrio",
+  "Open heart": "Cuore aperto",
+  Breathe: "Respira",
+  Twists: "Torsioni",
+  "Arms and upside down": "Braccia e capovolte",
+  "Yoga for cyclists": "Yoga per chi pedala",
+  "30-day journey": "Percorso di 30 giorni",
+  "From planks on your knees to Boat and Side plank, two weeks for a stronger middle.":
+    "Dai plank sulle ginocchia a Barca e Plank laterale, due settimane per un addome più forte.",
+  "From Tree to Standing split, Hand to big toe and Half moon, ten days on one leg.":
+    "Dall'Albero alla Spaccata in piedi, Mano all'alluce e Mezza luna: dieci giorni su una gamba.",
+  "From Baby cobra to Camel and Wheel, one step at a time.":
+    "Dal Piccolo cobra al Cammello e alla Ruota, un passo alla volta.",
+  "Five minutes sitting tall, a new way of breathing each day.":
+    "Cinque minuti seduto dritto, ogni giorno un modo nuovo di respirare.",
+  "Standing, seated and lying twists for a spine that turns with ease.":
+    "Torsioni in piedi, sedute e sdraiate, per una schiena che ruota con facilità.",
+  "Arms first, then Crow and the first upside-down poses. Not with neck pain, high blood pressure or pregnancy.":
+    "Prima le braccia, poi il Corvo e le prime capovolte. Non con dolore al collo, pressione alta o in gravidanza.",
+  "Hips, thighs, back and neck after the bike, a week of gentle poses.":
+    "Anche, cosce, schiena e collo dopo la bici: una settimana di posizioni dolci.",
+  "A month through the whole catalogue: every week a new theme, from 10 to 20 minutes.":
+    "Un mese in tutto il catalogo: ogni settimana un tema nuovo, da 10 a 20 minuti.",
+  "Knees down": "Sulle ginocchia",
+  "Full planks": "Plank completi",
+  "Boat and side plank": "Barca e plank laterale",
+  "Steady feet": "Piedi stabili",
+  "On one leg": "Su una gamba",
+  "Into Half moon": "Verso la Mezza luna",
+  "Small backbends": "Piccoli piegamenti indietro",
+  "Kneeling backbends": "Piegamenti in ginocchio",
+  "Toward the wheel": "Verso la ruota",
+  "A breath a day": "Un respiro al giorno",
+  "Standing twists": "Torsioni in piedi",
+  "Seated and lying": "Seduti e sdraiati",
+  "Strong arms": "Braccia forti",
+  "Crow and side crow": "Corvo e corvo laterale",
+  "Upside down": "A testa in giù",
+  "Hips and thighs": "Anche e cosce",
+  "Back and neck": "Schiena e collo",
+  Grounding: "Radici",
+  "Building strength": "Costruire forza",
+  "Hips and heart": "Anche e cuore",
+  "Balance and twists": "Equilibrio e torsioni",
+  "The whole month": "Tutto il mese",
+  // end of TASK-584 part B
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buon inizio di giornata",
   "Wind down before sleep": "Rallenta prima di dormire",
@@ -2324,7 +2524,8 @@ export const IT: Table = {
   "Switch sides": "Cambia lato",
   End: "Fine",
   "Next: {exercise}": "Dopo: {exercise}",
-  "{seconds} seconds left": "Mancano {seconds} secondi",
+  "{count} second left": "Manca {count} secondo",
+  "{count} seconds left": "Mancano {count} secondi",
   "Stop if it hurts.": "Fermati se fa male.",
   // «Draw»: src/route/samplePictures.ts (TASK-280)
   "Running shoe": "Scarpa da corsa",
@@ -2974,6 +3175,7 @@ export const IT: Table = {
   Today: "Oggi",
   Yesterday: "Ieri",
   "{day} {month}": "{day} {month}",
+  "{day} {month} {year}": "{day} {month} {year}",
   "{name}, {count} new messages: {text}": "{name}, {count} nuovi messaggi: {text}",
 
   // The tabs of «Feed» (TASK-362).
@@ -3827,9 +4029,12 @@ export const IT: Table = {
   "{exercise} has stalled": "{exercise} è fermo",
   "Your estimated max hasn't moved in 3 workouts. Try {min2}–{max2} reps for the next weeks.":
     "Il massimale stimato non si muove da 3 allenamenti. Prova {min2}–{max2} ripetizioni per le prossime settimane.",
-  "Add {n} sets for {muscle}": "Aggiungi {n} serie per {muscle}",
-  "{muscle} got {sets} sets this week. Around 10 a week builds muscle better.":
-    "{muscle}: {sets} serie questa settimana. Con circa 10 a settimana il muscolo cresce meglio.",
+  "Add {count} set for {muscle}": "Aggiungi {count} serie per {muscle}",
+  "Add {count} sets for {muscle}": "Aggiungi {count} serie per {muscle}",
+  "{muscle} got {count} set this week. Around 10 a week builds muscle better.":
+    "{muscle}: {count} serie questa settimana. Con circa 10 a settimana il muscolo cresce meglio.",
+  "{muscle} got {count} sets this week. Around 10 a week builds muscle better.":
+    "{muscle}: {count} serie questa settimana. Con circa 10 a settimana il muscolo cresce meglio.",
   "A lot for {muscle}": "Tanto per {muscle}",
   "{muscle} got {sets} sets this week. Above 20 adds tiredness more than muscle.":
     "{muscle}: {sets} serie questa settimana. Oltre 20 aggiungono più stanchezza che muscolo.",
@@ -4967,4 +5172,21 @@ export const IT: Table = {
   "Are you a yoga teacher? Write to us to hold your classes in MuW.":
     "Insegni yoga? Scrivici per tenere le tue lezioni su MuW.",
   "Delete class": "Elimina lezione",
+
+  // src/explore/seasons.ts (TASK-595 part A1: the shapes of the season; approved by the user on 2026-12-08, choice C3)
+  CHRISTMAS: "NATALE",
+  "NEW YEAR": "ANNO NUOVO",
+  "VALENTINE'S DAY": "SAN VALENTINO",
+  EASTER: "PASQUA",
+  "WORLD HEART DAY": "GIORNATA MONDIALE DEL CUORE",
+  HALLOWEEN: "HALLOWEEN",
+  SPRING: "PRIMAVERA",
+  "SUMMER SOLSTICE": "SOLSTIZIO D'ESTATE",
+  "SHAPE OF THE WEEK": "FORMA DELLA SETTIMANA",
+  "A shape for the season, ready near you.":
+    "Una forma di stagione, già pronta vicino a te.",
+  "This week's shape, ready near you.":
+    "La forma di questa settimana, già pronta vicino a te.",
+  "until {date}": "fino al {date}",
+  // end of TASK-595 part A1
 };

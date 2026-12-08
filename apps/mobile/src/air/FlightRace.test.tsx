@@ -240,7 +240,7 @@ test("the words, in each language", () => {
     ],
     [
       "En vol",
-      "MuW change tout seul ; touchez pour corriger.",
+      "MuW change tout seul ; touche pour corriger.",
       "À pied {foot} · En vol {air}",
     ],
     [

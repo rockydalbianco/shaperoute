@@ -121,7 +121,10 @@ describe("an exercise's page", () => {
     expect(clock()).toBe("0:12");
     expect(lit()).toHaveLength(24);
     expect(screen.getByLabelText("12 seconds left")).toBeOnTheScreen();
-    await wait(12);
+    await wait(11);
+    // One second, not «1 seconds» (TASK-590 A).
+    expect(screen.getByLabelText("1 second left")).toBeOnTheScreen();
+    await wait(1);
     expect(clock()).toBe("0:00");
     expect(lit()).toHaveLength(0);
     // And again from the top.

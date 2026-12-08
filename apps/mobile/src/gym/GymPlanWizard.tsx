@@ -18,7 +18,7 @@ import {
   View,
 } from "react-native";
 
-import { t, tLater } from "../i18n";
+import { t, tLater, tPlural } from "../i18n";
 import { appLanguage } from "../i18n/language";
 import { SportIcon } from "../sportSigns/SportIcon";
 import {
@@ -616,10 +616,9 @@ export function GymPlanWizard({
         if (name.trim() === "") {
           const count = program === null ? 0 : programDays(program).length;
           setName(
-            (count === 1
-              ? t("{goal} · 1 day", { goal: t(goalValues.title) })
-              : t("{goal} · {n} days", { goal: t(goalValues.title), n: String(count) })
-            ).slice(0, MAX_NAME),
+            tPlural(count, "{goal} · {count} day", "{goal} · {count} days", {
+              goal: t(goalValues.title),
+            }).slice(0, MAX_NAME),
           );
         }
         goOn();

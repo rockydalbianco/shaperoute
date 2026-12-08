@@ -19,7 +19,7 @@ export const SUPPORT = {
     faq: [
       {
         q: "Do I need an account?",
-        a: "No. You can draw routes, explore and run without one. With an account you can save your runs, keep favorite routes and publish your drawings.",
+        a: "No. You can draw routes, explore and run without one. With an account you can save your activities, publish your drawings, write to other people and join groups.",
       },
       {
         q: "Why doesn't the route look exactly like my shape?",
@@ -27,7 +27,8 @@ export const SUPPORT = {
       },
       {
         q: "How do I delete my account?",
-        a: "In «Settings», tap «Delete account». Everything that is yours is deleted at once.",
+        a: "In «Profile», tap the gear to open «Settings», then «Delete account» at the bottom. Everything that is yours is deleted at once. Without the app:",
+        link: "account-deletion",
       },
     ],
     privacy: "Privacy policy",
@@ -42,7 +43,7 @@ export const SUPPORT = {
     faq: [
       {
         q: "Serve un account?",
-        a: "No. Puoi disegnare percorsi, esplorare e correre senza. Con un account puoi salvare le tue corse, tenere i percorsi preferiti e pubblicare i tuoi disegni.",
+        a: "No. Puoi disegnare percorsi, esplorare e correre senza. Con un account puoi salvare le tue attività, pubblicare i tuoi disegni, scrivere ad altre persone ed entrare nei gruppi.",
       },
       {
         q: "Perché il percorso non è identico alla mia forma?",
@@ -50,7 +51,8 @@ export const SUPPORT = {
       },
       {
         q: "Come elimino il mio account?",
-        a: "In «Impostazioni», tocca «Elimina account». Tutto quello che è tuo si cancella subito.",
+        a: "In «Profilo», tocca l'ingranaggio per aprire «Impostazioni», poi «Elimina account» in fondo. Tutto quello che è tuo si cancella subito. Senza l'app:",
+        link: "account-deletion",
       },
     ],
     privacy: "Informativa sulla privacy",
@@ -65,7 +67,7 @@ export const SUPPORT = {
     faq: [
       {
         q: "Brauche ich ein Konto?",
-        a: "Nein. Du kannst ohne Konto Routen zeichnen, entdecken und laufen. Mit einem Konto kannst du deine Läufe speichern, Lieblingsrouten behalten und deine Zeichnungen veröffentlichen.",
+        a: "Nein. Du kannst ohne Konto Routen zeichnen, entdecken und laufen. Mit einem Konto kannst du deine Aktivitäten speichern, deine Zeichnungen veröffentlichen, anderen schreiben und Gruppen beitreten.",
       },
       {
         q: "Warum sieht die Route nicht genau wie meine Form aus?",
@@ -73,7 +75,8 @@ export const SUPPORT = {
       },
       {
         q: "Wie lösche ich mein Konto?",
-        a: "Tippe in «Einstellungen» auf «Konto löschen». Alles, was dir gehört, wird sofort gelöscht.",
+        a: "Tippe in «Profil» auf das Zahnrad, um «Einstellungen» zu öffnen, dann ganz unten auf «Konto löschen». Alles, was dir gehört, wird sofort gelöscht. Ohne die App:",
+        link: "account-deletion",
       },
     ],
     privacy: "Datenschutzerklärung",
@@ -88,7 +91,7 @@ export const SUPPORT = {
     faq: [
       {
         q: "Faut-il un compte ?",
-        a: "Non. Tu peux dessiner des parcours, explorer et courir sans compte. Avec un compte, tu peux enregistrer tes courses, garder tes parcours favoris et publier tes dessins.",
+        a: "Non. Tu peux dessiner des parcours, explorer et courir sans compte. Avec un compte, tu peux enregistrer tes activités, publier tes dessins, écrire à d'autres personnes et rejoindre des groupes.",
       },
       {
         q: "Pourquoi le parcours ne ressemble-t-il pas exactement à ma forme ?",
@@ -96,7 +99,8 @@ export const SUPPORT = {
       },
       {
         q: "Comment supprimer mon compte ?",
-        a: "Dans «Réglages», touche «Supprimer le compte». Tout ce qui est à toi est supprimé aussitôt.",
+        a: "Dans «Profil», touche la roue dentée pour ouvrir «Réglages», puis «Supprimer le compte» tout en bas. Tout ce qui est à toi est supprimé aussitôt. Sans l'app :",
+        link: "account-deletion",
       },
     ],
     privacy: "Politique de confidentialité",
@@ -111,7 +115,7 @@ export const SUPPORT = {
     faq: [
       {
         q: "¿Necesito una cuenta?",
-        a: "No. Puedes dibujar rutas, explorar y correr sin una. Con una cuenta puedes guardar tus carreras, conservar tus rutas favoritas y publicar tus dibujos.",
+        a: "No. Puedes dibujar rutas, explorar y correr sin una. Con una cuenta puedes guardar tus actividades, publicar tus dibujos, escribir a otras personas y unirte a grupos.",
       },
       {
         q: "¿Por qué la ruta no se parece exactamente a mi forma?",
@@ -119,7 +123,8 @@ export const SUPPORT = {
       },
       {
         q: "¿Cómo elimino mi cuenta?",
-        a: "En «Ajustes», toca «Eliminar cuenta». Todo lo que es tuyo se borra en el acto.",
+        a: "En «Perfil», toca el engranaje para abrir «Ajustes» y luego «Eliminar cuenta», abajo del todo. Todo lo que es tuyo se borra en el acto. Sin la app:",
+        link: "account-deletion",
       },
     ],
     privacy: "Política de privacidad",

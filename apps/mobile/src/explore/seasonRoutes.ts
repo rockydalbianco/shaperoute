@@ -74,7 +74,11 @@ async function oneFigure(
     });
     const body: unknown = await response.json();
     return response.ok && isRecommendedList(body)
-      ? measuredFrom(near, body.routes)
+      ? measuredFrom(
+          near,
+          // Only what was asked for: a list of another shape is none.
+          body.routes.filter((r) => r.shape === figure || r.word === figure),
+        )
       : [];
   } catch {
     return [];

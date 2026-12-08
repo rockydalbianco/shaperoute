@@ -678,6 +678,7 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+- ADR-0452 — Un array non è un oggetto (TASK-575): i guard comuni dell'app (`isRecord`, `isFiniteNumber`, `isNullable`, `isArrayOf`) in `apps/mobile/src/api/guards.ts`; le 33 copie private di `isRecord` e le 19 di `isNumber` lo importano a fette · 2026-12-05 · Attiva
 - ADR-0453 — I concorsi fuori dall'app (TASK-578): concorsi e sfide del mese spenti con `CONTESTS_ON = false`, il codice resta; il server non cambia e non si aprono più concorsi · 2026-12-05 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard; tennis e padel a set e game; la modalità con «Matches» e «Rounds»; «disegna sul campo» più avanti · 2026-12-04 · Attiva
 - ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch: onde e velocità massima contate al polso con le stesse regole del telefono (file di tracce condiviso JS↔Swift), 3 s nel surf e 10 s per il vento, blocco dell'acqua, sport presi dalla corsa dell'orologio e non da «Settings», `WATER_ON_WATCH` acceso solo dalla build 19 del telefono (1.2.2) · 2026-12-05 · Proposta
@@ -12153,6 +12154,32 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0452 — Un array non è un oggetto: i guard comuni dell'app in `api/guards.ts`
+
+**Data**: 2026-12-05 · **Stato**: Attiva (deciso dall'agente su delega
+dell'utente) · **Task**: TASK-575 · numero dal Coordinatore (fork 4)
+
+**Contesto.** L'app controlla ogni risposta del server con guard scritti a
+mano. `isRecord` ne era la base, ma esisteva in 33 copie private: 19
+accettavano gli array (`typeof v === "object" && v !== null`), 14 li
+rifiutavano. `isNumber` aveva 19 copie, una che accettava `NaN` e una che
+voleva `>= 0`. Un array dove ci si aspetta un oggetto passava in metà
+dell'app fino al primo campo mancante.
+
+**Decisione.**
+
+1. Un modulo solo, `apps/mobile/src/api/guards.ts`: `isRecord` (oggetto non
+   `null`, **mai un array**), `isFiniteNumber`, `isNonNegativeNumber`,
+   `isString`, `isNullable(guard)`, `isArrayOf(guard)`, con il suo test.
+2. Le copie private lo importano a fette, cartella per cartella, quando i
+   file sono liberi; prima di far rifiutare gli array a una copia che li
+   accettava si controlla che il chiamante non passi un array di proposito.
+3. `packages/shared-types` tiene la sua copia: non importa dall'app.
+
+**Conseguenze.** «Cos'è un oggetto» si corregge in un punto. Le fette che
+cambiano i guard esistenti (guard più stretti) non entrano in un taglio
+per lo store: partono dopo il «taglio fatto» del Coordinatore.
 
 ## ADR-0453 — I concorsi fuori dall'app: spenti con un interruttore, il server resta com'è
 

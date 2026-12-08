@@ -280,7 +280,7 @@ file; qui la riga per sapere chi c'è e cosa viene dopo.
 | 595 | Le forme di stagione in «Explore» | 0461 | Parte 0 scritta, via del Coordinatore il 2026-12-08; poi A1 (calendario), A2 (riga) |
 | 596 | La galleria pubblica di GPS art sul sito | 0462 | Parte 0 (solo documenti) in corso; migrazione 0114 |
 | 597 | Il controllo di sicurezza per chi esce da solo | 0463 | Parte 0 chiusa il 2026-12-08; A (server, migrazione 0115) dopo il via |
-| 603 | «Pronto oggi?»: allenati, vai piano o riposa | 0470 | Parte 0 (domande all'utente); nessun codice prima del via |
+| 603 | «Pronto oggi?»: allenati, vai piano o riposa | 0470 | Parte 0 chiusa il 2026-12-09 (9 scelte); A (funzione pura, file nuovi) dopo il via |
 
 ## Il server e l'app
 

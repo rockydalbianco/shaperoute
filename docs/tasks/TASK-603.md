@@ -1,8 +1,8 @@
 # TASK-603 — «Pronto oggi?»: allenati, vai piano o riposa, e la seduta del giorno
 
-**Stato**: In corso — parte 0 (solo documenti: proposta, domande di
-prodotto all'utente una alla volta); nessun codice prima delle risposte e
-del via del Coordinatore sulla lista dei file
+**Stato**: In corso — parte 0 chiusa il 2026-12-09 (solo documenti: 9
+scelte e testi approvati dall'utente); prossima la parte A dopo il via del
+Coordinatore sulla lista dei file
 **Fase**: 5 · **Branch**: `docs/TASK-603-part-0` (parte 0, senza PR: entra
 col lotto di documenti del Coordinatore) · **ADR**: ADR-0470 · numeri dal
 Coordinatore (fork 6, 2026-12-09)
@@ -97,7 +97,7 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
 | 6 | Serve un account? | No: calcoli e dati solo sul telefono | **Sì, senza account** (2026-12-09); il server non vede niente; la palestra dal Coach solo con l'account |
 | 7 | Notifica la mattina? | Non adesso | **Sì, subito** (2026-12-09: l'utente sceglie di averla già nella prima versione); ora e testo nella domanda 9 |
 | 8 | La frase fissa sotto il numero | «A suggestion from your data. Listen to your body.» | **Approvo** (2026-12-09); le altre tre lingue le traduce l'agente |
-| 9 | Ora e testo della notifica | Notifica locale del telefono (niente server), alle 7:30 cambiabili, spegnibile; testo senza numero: «Good morning. See if you're ready to train today.» — il numero ha bisogno della notte appena finita, che il telefono legge solo quando l'app si apre | — |
+| 9 | Ora e testo della notifica | Notifica locale del telefono (niente server), alle 7:30 cambiabili, spegnibile; testo senza numero: «Good morning. See if you're ready to train today.» — il numero ha bisogno della notte appena finita, che il telefono legge solo quando l'app si apre | **Approvo** (2026-12-09) |
 
 ## Paletti (dal Coordinatore, 2026-12-09)
 
@@ -127,10 +127,18 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
 
 Parte 0: `docs/tasks/TASK-603.md` (nuovo), `docs/DECISIONS.md` (voce
 ADR-0470 e la sua riga), `docs/INDEX.md` (una riga), `docs/AGENTI.md` (una
-riga). Le parti A–E: lista al Coordinatore prima del codice.
+riga).
+
+Parte A (proposta al Coordinatore, solo file nuovi, niente nativo, niente
+testi visibili): `apps/mobile/src/readiness/readinessScore.ts` (la
+funzione pura: segnali in, numero, parola e due motivi fuori; soglie con
+il loro studio), `apps/mobile/src/readiness/readinessScore.test.ts` (un
+test per regola, più i casi senza orologio, senza diario, meno di 7
+giorni). Gli adattatori che leggono allenamenti, sonno e calorie dal
+telefono vanno nella B, insieme alla scheda.
 
 ## Criteri di accettazione
 
-- [ ] Le 9 domande hanno una risposta dell'utente, scritta qui.
-- [ ] ADR-0470 passa da «Proposta» ad «Accettata» con le scelte.
+- [x] Le 9 domande hanno una risposta dell'utente, scritta qui (2026-12-09).
+- [x] ADR-0470 passa da «Proposta» ad «Accettata» con le scelte.
 - [ ] Lista dei file di A al Coordinatore e suo via.

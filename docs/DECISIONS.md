@@ -710,7 +710,7 @@ lasciando le righe d'indice.
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
-- ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico · 2026-12-09 · Proposta
+- ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico; notifica locale alle 7:30 senza numero; funziona senza account · 2026-12-09 · Accettata
 
 
 ## Voci nuove
@@ -3156,9 +3156,9 @@ il picco del sabato ed è un secondo server da gestire).
 
 ## ADR-0470 — «Pronto oggi?»: un numero di prontezza fatto di regole fisse sul telefono, e la seduta del giorno per sport
 
-**Data**: 2026-12-09 · **Stato**: Proposta (le scelte di prodotto sono
-domande all'utente in `tasks/TASK-603.md`; la tecnica: decisa dall'agente
-su delega dell'utente) · **Task**: TASK-603 · numero dal Coordinatore
+**Data**: 2026-12-09 · **Stato**: Accettata (le 9 scelte di prodotto e i
+testi: sì dell'utente il 2026-12-09, in `tasks/TASK-603.md`; la tecnica:
+decisa dall'agente su delega dell'utente) · **Task**: TASK-603 · numero dal Coordinatore
 (fork 6) · usa ADR-0399 (Coach), ADR-0379 (sonno), ADR-0397
 (alimentazione), ADR-0369 (andature)
 
@@ -3170,7 +3170,17 @@ tutti gli sport, il punteggio del sonno (TASK-467), il diario delle
 calorie (TASK-489), le andature (TASK-452) e i consigli del Coach
 (TASK-491). Mancano il battito a riposo, l'HRV e la FTP.
 
-**Decisione (proposta).**
+**Le scelte dell'utente (2026-12-09).** Scheda in cima a «Today» della
+modalità Allenamento più una pagina sua; parola, numero 0–100 e due
+motivi; battito a riposo e HRV da Apple Salute se c'è l'orologio; «How do
+you feel?» facoltativa; FTP scritta o dal test dei 20 minuti (95% della
+media), senza misuratore battito o sensazione; funziona senza account,
+dati solo sul telefono; notifica del mattino subito, locale, alle 7:30
+cambiabili, spegnibile, senza numero («Good morning. See if you're ready to
+train today.»); frase fissa «A suggestion from your data. Listen to your
+body.».
+
+**Decisione.**
 
 1. **Regole deterministiche sul telefono, niente AI e niente rete**: una
    funzione pura prende allenamenti, sonno, calorie (e, se l'utente lo
@@ -3193,6 +3203,11 @@ calorie (TASK-489), le andature (TASK-452) e i consigli del Coach
 6. **Battito a riposo e HRV** da Apple Salute solo col permesso e con la
    frase della privacy approvata; se cambia l'elenco dei tipi letti è una
    parte nativa, in bozza fino al taglio nativo.
+
+7. **La notifica è locale** (nessun server, funziona senza account) e non
+   porta il numero: la notte appena finita il telefono la legge da Apple
+   Salute solo quando l'app si apre, quindi un numero nella notifica
+   sarebbe calcolato su dati vecchi.
 
 **Conseguenze.** Nessuna migrazione prevista: tutto resta sul telefono.
 Le soglie esatte e i punti li fissa la parte A, con una precisazione qui.

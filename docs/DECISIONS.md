@@ -678,6 +678,7 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+- ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
 - ADR-0456 — La mappa Live e il tifo dal vivo (TASK-592): chi fa sport adesso su una mappa aperta dal Feed, solo per chi lo accende («Nobody» di partenza, «Everyone» con la conferma dei 18 anni); agli sconosciuti un punto in una cella di 500 m calcolato dal server; il tifo a pulsanti fissi, coi limiti e l'elenco tenuto 7 giorni; la campanella «è partito» per persona · 2026-12-08 · Attiva
 - ADR-0447 — La copia dei propri dati (TASK-574): «Scarica i miei dati» nelle Impostazioni, uno ZIP preparato in coda sul server, una volta al giorno, tenuto 7 giorni; le tabelle lette dal catalogo del database con le colonne verso `users` classificate («own» / «other») e un test che ferma una tabella nuova non classificata; degli altri solo testo, data e nome utente dei messaggi delle proprie conversazioni e chat; mai password, sessioni, token, chiavi; il file su disco, mai servito che al proprietario · 2026-12-05 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
@@ -12357,6 +12358,75 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0460 — MuW nel browser: la stessa app compilata per il web, non un secondo sito
+
+**Stato**: Proposta · 2026-12-08 · TASK-594. La scelta di avere l'app nel
+browser, «uguale identica», è dell'utente (8 dicembre 2026); l'impostazione
+è approvata con «Sì, parti così», che approva anche le due dipendenze
+nuove. Il come è deciso dall'agente su delega dell'utente. Numero dal
+Coordinatore (fork 5). Passa ad «Attiva» quando la parte A dimostra che la
+compilazione regge.
+
+**Contesto**: l'app gira solo su iOS e Android; `site/` è una vetrina
+statica senza accesso. Su `main` del 7 dicembre: 1.622 file sorgente non di
+test, 716 su `react-native`; 74 importano `expo-file-system` (API
+sincrona), 15 `react-native-webview`, la sessione sta nel portachiavi
+(`expo-secure-store`, ADR-0115), l'API ha CORS solo per due risposte del
+sito. In `package.json` non ci sono `react-native-web` né `react-dom`.
+L'utente ha confermato che la pubblicità arriva con la società (scelta del
+9 ottobre 2026).
+
+**Decisione**:
+
+1. **Un codice solo.** L'app web è `apps/mobile` compilata anche per il
+   browser con `react-native-web` e il bundler web di Expo. Non si riscrive
+   niente in `site/`: due codici non restano uguali. Dipendenze nuove:
+   `react-native-web`, `react-dom`.
+2. **Sostituti, non modifiche a tappeto.** Dove un modulo nativo non esiste
+   nel browser, un file `.web.ts(x)` scelto dal bundler lo sostituisce; i
+   file che lo usano non cambiano. Due sostituti grandi:
+   `expo-file-system` (i «file» in memoria, letti in modo sincrono e scritti
+   in IndexedDB) e `react-native-webview` (un `<iframe srcdoc>` con
+   `postMessage` al posto di `injectJavaScript` e
+   `ReactNativeWebView.postMessage`). I moduli solo-telefono (Salute,
+   orologio, Live Activity, push, GPS in background, rubrica, vibrazione)
+   hanno un sostituto che risponde «niente», come già fa l'app quando il
+   modulo manca.
+3. **Il motore resta il motore.** Nel browser i percorsi vengono solo dal
+   motore del server (`requestRoute`); «il telefono» di `onPhone.ts`
+   risponde sempre «niente». Il motore nella pagina (ADR-0177) nel browser
+   è fuori da questo task. Nessuna geometria nasce fuori dal motore
+   (ADR-0001).
+4. **Il token.** `localStorage` solo per la prova su `localhost`; prima
+   della pubblicazione un cookie `httpOnly` messo dal server, con CORS con
+   credenziali per la sola origine dell'app web. È una modifica all'API e
+   un passo del Coordinatore: **da confermare con lui**, per questo la voce
+   è «Proposta».
+5. **L'impronta nativa non si muove per il web.** La PR che aggiunge le
+   dipendenze entra in `main` solo a un taglio nativo, oppure dopo la prova
+   su una copia pulita che le impronte iOS e Android sono le stesse. Si
+   prova prima se le dipendenze possono stare in un pacchetto `apps/web`
+   dello stesso workspace, fuori da `apps/mobile/package.json`.
+6. **Annunci spenti senza SDK.** Un interruttore, falso; finché è falso la
+   pagina non carica nessuno script pubblicitario e non fa nessuna richiesta
+   a una rete pubblicitaria. Accenderlo è un task a parte, dopo la società.
+7. **Un indirizzo suo.** L'app web sta su un sottodominio (previsione
+   `app.getmuw.app`), la vetrina resta dov'è. DNS, Caddy e pubblicazione
+   sono passi del Coordinatore col sì dell'utente.
+
+**Motivo**: l'utente la vuole identica, e identica nel tempo si ottiene
+solo con un codice. I sostituti tengono fuori dai file a turno quasi tutto
+il lavoro: 2 moduli invece di 89 file. Il motore del server evita di far
+scaricare decine di megabyte a chi apre una pagina.
+
+**Conseguenze**: più richieste di percorso al server (limiti di TASK-565).
+La chiave `X-API-Key` diventa leggibile nel JavaScript pubblico: serve una
+chiave per il web con limiti suoi, da decidere col Coordinatore. I dati
+«solo sul telefono» (TASK-566) nel browser stanno solo in quel browser. Un
+job `web` in più in CI. Le previsioni ancora da confermare dall'utente
+(aspetto a colonna, accesso con sola email nella prima fetta, elenco del
+nascosto) sono in `tasks/TASK-594.md`.
 
 ## ADR-0447 — La copia dei propri dati: «Scarica i miei dati», uno ZIP preparato in coda sul server
 

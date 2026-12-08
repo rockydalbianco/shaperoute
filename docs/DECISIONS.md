@@ -675,6 +675,7 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+- ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard; tennis e padel a set e game; la modalità con «Matches» e «Rounds»; «disegna sul campo» più avanti · 2026-12-04 · Attiva
 - ADR-0300, aggiunta E (TASK-347) — Magnete a tre posizioni, angolo spostato da solo, «Ricalca una foto» solo sul telefono: un modo «posiziona» a parte, la guida dentro il canvas, larga come la distanza / π · 2026-12-05 · Attiva
 - ADR-0365 — I test dell'API su una copia di un database migrato una volta per giro (TASK-559 C1b, assorbe TASK-439): `migrated_database_url` copia un modello migrato a inizio giro, `database_url` resta vuoto, mai tutti e due in un test · 2026-12-05 · Attiva
@@ -709,6 +710,58 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0469 — Il video delle partite: un link a una diretta esterna, nessun video ospitato da MuW
+
+**Data**: 2026-12-08 · **Stato**: Attiva (scelte 1–3: sì dell'utente il
+2026-12-08, in `tasks/TASK-593.md`; la tecnica e le stime: decise
+dall'agente su delega dell'utente) · **Task**: TASK-593 (parte 0, soli
+documenti) · numero dal Coordinatore (fork 6) · nasce da ADR-0459
+(«Dirette»)
+
+**Contesto.** Il 2026-12-07 l'utente ha chiesto di studiare subito il
+video delle partite (TASK-579, scelta 7). Oggi MuW non ospita nessun video
+degli utenti. Una diretta ospitata costa in base a chi guarda (≈ $0,06 per
+ora‑spettatore con Cloudflare Stream, ≈ $1.000–2.000 al mese in uno
+scenario di 430 partite), non si può filtrare prima, riprende gli
+avversari e il pubblico (anche minori che non hanno accettato nulla), e le
+gare LND hanno diritti di diffusione che si comprano. Apple e Google
+chiedono segnalazione, blocco e intervento rapido; la fascia d'età può
+salire. MuW non ha ancora una società.
+
+**Decisione.**
+
+1. **Tutti gli sport di squadra e di circolo** (calcio, calcetto,
+   pallavolo, basket, golf, tennis): un solo studio e un solo modo per
+   tutti; nessun task video per sport (scelta 1). Le regole di ogni
+   federazione si leggono prima del codice di quello sport.
+2. **Solo le partite**: le attività singole restano con la live di
+   ADR-0352 e la mappa di ADR-0456, senza video (scelta 2).
+3. **Un link, non un video**: nella pagina della partita un pulsante
+   «Watch live» col link che chi trasmette incolla, solo da domini ammessi
+   (YouTube, Twitch, Facebook); lo vede chi vede la diretta testuale della
+   579 E, con la stessa push «in diretta» a chi segue la squadra;
+   «Segnala» sul link e l'admin della squadra lo toglie (scelta 3).
+4. **MuW non riceve, non distribuisce e non conserva video**: minori,
+   moderazione del video e diritti delle competizioni restano della
+   piattaforma esterna e di chi trasmette.
+5. **Nessuna promessa di video in app prima della società**: niente
+   servizi video a pagamento; la diretta dentro MuW (servizio gestito o
+   server nostro) è un task nuovo, se mai, dopo la società; lì si
+   riaprono le scelte 4–6 (chi filma e chi guarda, minori senza un «sì» di
+   partenza, registrazione).
+
+**Conseguenze.** Chi guarda esce da MuW per vedere la partita. La parte A
+(il link) va dopo la 579 E e prima delle gemelle 580–583; la riga della
+privacy per il link (un indirizzo esterno salvato sulla partita) va
+riletta prima dell'OTA. Nessun cambio previsto alla fascia d'età degli
+store per il solo link.
+
+**Alternative scartate.** Nessun video per ora (scartata dall'utente);
+diretta dentro MuW con Cloudflare Stream o Mux (costo che cresce con chi
+guarda, moderazione in tempo reale e minori a carico di una persona
+fisica); server video nostro su Hetzner (economico nel mese, ma non regge
+il picco del sabato ed è un secondo server da gestire).
 
 ## ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche dal lavoro `winds`
 

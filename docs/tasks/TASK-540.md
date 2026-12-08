@@ -1,7 +1,7 @@
 # TASK-540 — Coerenza dell'interfaccia (gruppo G della scansione del 2026-12-03)
 
-**Stato**: In corso · parte 0: doppioni tolti e scelte 1–5 fatte
-dall'utente il 2026-12-04; manca il via di fork 3 sulla lista dei file
+**Stato**: Done · 2026-12-05 · tutte le parti in `main` (A, S, B1–B5, C, D,
+E1–E4); restano l'OTA e le prove sul telefono (O21 con la Dynamic Island)
 **Fase**: 5 · **Filone**: piccola corsia, «con TASK-523»
 **Branch**: parte 0 `docs/TASK-540-part-0` (senza PR, la raccoglie fork 3);
 poi una PR per parte
@@ -228,3 +228,72 @@ Nessun codice prima che fork 3 approvi la lista dei file.
 - 2026-12-04 — fork 3: `ski/`, `skimode/` (e `social/drawingsDoor.ts`)
   passano a TASK-549 F (F1 → F2 → F3): i file di `ski/` e `skimode/` di
   B2, B3 e D (`skimode/MessagesButton.tsx`) solo dopo che F3 è in `main`.
+- 2026-12-04 — A (#1921) e S (#1923) in `main`; S aspetta il passo sul
+  server (fork 3). **B1+B3** = #1932: `BackButton` su Gear, Body, Heart
+  zones, Morning stretch; `CloseButton` su 11 fogli e sul wizard dei piani
+  (✕ poi ‹); `yoga/PracticePage.tsx` anche con `StretchModal` + `SafeTop`
+  (O21). Lasciati apposta: la ✕ che toglie (mappe offline), che pulisce
+  (filtro di ricerca), che annulla (risposta nei commenti), e i «Back» in
+  fondo ai moduli (`ExercisePicker`, `AddFoodSheet`, `FoodPhotoResult`).
+  Prossime: B2 (il glifo «‹»), poi C e D, ognuna con la sua lista a fork 3
+  dopo aver unito `main`.
+- 2026-12-04 — pronte in locale, impilate sopra #1932, una PR per parte
+  dopo il merge della precedente:
+  - **B2** (`feat/TASK-540-b2-back-glyph`, 9c455aee): `BackButton` al
+    posto del «‹» in 9 pagine (coach, post, foto, sonno, Aggiungi al Feed,
+    guida e storico esercizi, tabella del piano, peso); tolte da
+    `ui/ChipGlass.test.tsx` le due pagine senza più chip (OK di fork 3).
+  - **C** (`feat/TASK-540-c-titles`, 0c88337b): `font.title` per i titoli
+    di 6 pagine di palestra e stretching; nuovo
+    `theme/noHandFontSize.test.ts`: nessuna misura del testo nuova scritta
+    a mano, l'elenco di quelle rimaste (volo, numeri della palestra) può
+    solo scendere.
+  - **D** (`feat/TASK-540-d-section-headers`, 86dc60c2): `SectionHeader`
+    per i nomi dei gruppi in stretching, palestra e «Questa settimana»
+    della modalità allenamento; l'icona a linea «utensils» al posto di 🥗
+    nella casella dell'Alimentazione. Lasciati: i contatori («2 di 6»,
+    «Passo n di m»), i titoli di famiglia di `SportMenu`. Lista e test
+    inviati a fork 3.
+  - Poi: B4 (frecce «←», lista a fork 3 dopo D), E1–E3.
+- 2026-12-04 — in `main`: B2 #1934, C #1935, D #1938. **B4** = #1941
+  (90ee66bf): `BackButton` al posto della «←» di 18 pagine (lista
+  approvata file per file da fork 3), `CanvasTop` sopra la mappa con
+  `RoundIconButton`. Tolti: `screens/MapScreen` (è di 536 A → **B5**,
+  piccola, dopo 536 A, su avviso del coordinatore) e «← Map» di
+  `air/FlightScreen` (aspetto proprio di TASK-479).
+  Restano: E1 (testi nuovi: sì dell'utente in 5 lingue, i18n liberi da
+  549), E2 (tastiera col tono, 30 file + `theme/keyboardTone.ts`) ed E3
+  (icona del gruppo per sport, dopo #1941) con le liste inviate a fork 4
+  per il via; B5; la prova di O21 su un telefono con Dynamic Island.
+- 2026-12-04 — E2 = #1945 (8e44776f), E3 = #1951 (c25d94a3), B4 #1941 in
+  `main`. **Testi di E1 approvati dall'utente** (2026-12-04, «Sì, così»):
+  - «Similarity {percent}%»: it «Somiglianza {percent}%», fr «Similarité
+    {percent}%», de «Ähnlichkeit {percent}%», es «Similitud {percent}%»;
+  - «{count} session · {minutes} min» (la forma `one` di `tPlural`, il
+    francese la usa anche per 0): it «{count} sessione · {minutes} min»,
+    fr «{count} séance · {minutes} min», de «{count} Einheit · {minutes}
+    Min.», es «{count} sesión · {minutes} min».
+  Le altre voci di E1 non hanno testi nuovi: la legenda della settimana del
+  Diario usa «Eaten» e «Used (est.)» che ci sono già, i segnaposto
+  dell'attrezzatura sono nomi di marca. E1 aspetta il turno sugli i18n da
+  fork 4 (dopo 549 F3/G); la doppia attribuzione va confermata con una foto
+  dal simulatore (turno da chiedere).
+- 2026-12-04 — fork 4: lista di E1 approvata. Si parte da `main` dopo il
+  merge di #1945 (GearEditor, NutritionWelcome), col turno sugli i18n
+  quando entrano #1940 (549 F3) e #1942 (531 C2); StretchScreen è anche
+  di 531 D, chi arriva secondo unisce `main`. La doppia attribuzione non si
+  vede dal codice: con E1 un turno al simulatore per la foto, poi
+  `map/mapPage.ts` o `route/RoutePanel.tsx` a fork 4.
+- 2026-12-05 — **Chiuso.** In `main`: E2 #1945, E3 #1951, E1 #1965
+  (c6645bb0; «Similarity {percent}%» nelle tessere, il plurale della
+  settimana dello stretching, la legenda del Diario, i segnaposto
+  dell'attrezzatura, la spunta di «Perché sei qui?», lo stretching che
+  scorre, i bordi delle emoji), B5 #1968 (7bd11d68; la freccia tonda della
+  mappa) ed E4 #1977 (6256d4f5). La doppia attribuzione si è trovata nel
+  codice, senza foto: mentre «Disegna» calcola, `route/WhileRouting.tsx`
+  metteva «Maps: …» sotto le schede del Feed, proprio sotto la barra della
+  mappa grande che nomina gli stessi autori; la riga è tolta (in «Vicino a
+  te» resta, lì sopra non c'è una mappa). Restano, dopo l'OTA: la prova di
+  O21 su un telefono con Dynamic Island (stretching sotto la barra di
+  stato), il colpo d'occhio sulle frecce «‹» e sulle ✕ tonde, la tastiera
+  chiara nel tono chiaro.

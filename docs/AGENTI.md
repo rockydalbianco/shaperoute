@@ -253,6 +253,36 @@ Fermi per scelta dell'utente
   Provvisorie: `0071` per TASK-414 A (#1183), `0072` per TASK-463. Il
   numero vero è il primo libero al merge.
 
+## Task 578–597 (stato all'8 dicembre 2026)
+
+Numeri dati da fork 5 e fork 6. Lo stato vero di ognuno è nel suo task
+file; qui la riga per sapere chi c'è e cosa viene dopo. Le parti 0 di
+582, 583, 593, 595, 596 e 597 sono sui loro rami `docs/TASK-NNN-part-0`,
+non ancora in `main`.
+
+| Task | Cosa | ADR | Stato |
+|---|---|---|---|
+| 578 | I concorsi fuori dall'app | 0453 | Done (#2180, 2026-12-07); restano OTA, chiusura del concorso di novembre sul server (sì dell'utente), prova sul telefono |
+| 579 | Calcio e calcetto: squadre e dati di tutta la partita | 0459 | Parte 0 (domande all'utente); nessun codice |
+| 580 | Pallavolo e beach volley | — | Parte 0 scritta il 2026-12-08; scelte da confermare |
+| 581 | Basket: squadre e dati della partita | — | Parte 0 scritta il 2026-12-08; aspetta 552 D |
+| 582 | Golf: circoli, gare, dati del giro | — | Parte 0 sul ramo `docs/TASK-582-part-0` |
+| 583 | Tennis e padel: circoli, squadre, dati della partita | — | Parte 0 sul ramo `docs/TASK-583-part-0` |
+| 584 | Yoga v2: esercizi e corsi nuovi | nota ad 0426 | A1 (#2187) e A2 (#2205) in `main`; poi A3 e B |
+| 585 | Orologio: allenamenti non mescolati né persi (JS) | 0455 | Done (#2185, #2190); restano OTA 40 e prova |
+| 586 | Orologio: allenamenti non persi (nativo) | 0457 | A (#2194) e B1 (#2196) in `main`; il resto al taglio nativo |
+| 587 | Apple Watch: batteria, VoiceOver, pulizia | 0458 | A1 #2195, A2 #2202, D #2204, B #2206 in `main`; C al taglio nativo |
+| 588 | Sito: difetti, accessibilità, SEO, merch fuori | — | A #2189, B #2197, C #2200 in `main`; resta D |
+| 589 | Sito: testi allineati all'app | — | A #2192, C #2207, B #2209 in `main`; D in PR |
+| 590 | Traduzioni: correzioni, «tu» in francese, decimali | 0454 | Done (2026-12-08); escono con l'OTA 40 |
+| 591 | Permessi iOS: testi tradotti | — | Codice in `main` (#2191); resta la build nativa |
+| 592 | La mappa Live e il tifo | 0456 | Parte 0 chiusa il 2026-12-08; A (server, migrazione 0113) dopo il via |
+| 593 | Video in diretta (studio, solo documenti) | 0469 | Parte 0 sul ramo `docs/TASK-593-part-0` |
+| 594 | MuW nel browser | 0460 | Parte 0 scritta; nessun codice prima del via |
+| 595 | Le forme di stagione in «Explore» | 0461 | Parte 0 sul ramo `docs/TASK-595-part-0` |
+| 596 | La galleria pubblica di GPS art sul sito | 0462 | Parte 0 sul ramo `docs/TASK-596-part-0`; migrazione 0114 |
+| 597 | Il controllo di sicurezza per chi esce da solo | 0463 | Parte 0 sul ramo `docs/TASK-597-part-0`; migrazione 0115 |
+
 ## Il server e l'app
 
 - **Adesso (12 novembre)**: server a **`02214e9b`** dal passo 9

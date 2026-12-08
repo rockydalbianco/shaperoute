@@ -1,0 +1,408 @@
+# TASK-592 — La mappa Live e il tifo dal vivo
+
+**Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
+testi e paragrafo della privacy approvati dall'utente); prossima la parte A
+**Fase**: 5 · **Branch**: `docs/TASK-592-part-0` (parte 0, senza PR: entra
+col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 · numeri dal Coordinatore (fork 5, 2026-12-08)
+**Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
+(ADR-0381, la live in chat e nel Feed).
+
+## Obiettivo
+
+Chiesto dall'utente il 2026-12-07: «una sezione tipo un nuovo social
+network … una mappa dove vedi la gente dove sta facendo lo sport e cosa sta
+facendo, apri la mappa vedi quando uno sta correndo … vedi tutta la mappa
+con tutte le persone che corrono, camminano e poi … invitare e mandare
+messaggi, dare complimenti [in] diretta e mentre uno corre una notifica …
+e gli dice grazie, bravo, hai corso».
+
+Alla fine deve essere vero che:
+
+1. **Mappa «Live»**: una mappa mostra chi sta facendo sport adesso, con lo
+   sport; il tocco su un punto apre una scheda (nome, sport, km, tempo) con
+   «segui la live», «messaggio» e «tifo».
+2. **Tifo dal vivo**: chi guarda manda un complimento con un tocco; chi fa
+   l'attività lo riceve mentre la fa (telefono e Apple Watch) e a fine
+   attività può ringraziare.
+3. **«Il tuo amico è partito»**: una notifica quando qualcuno che si segue
+   comincia un'attività dal vivo.
+4. **Invito**: da chiarire con l'utente (uscire insieme, o farsi seguire).
+
+Niente parte da solo: vale la regola di TASK-468 («decide sempre l'utente»).
+
+## Contesto da leggere
+
+- `docs/tasks/TASK-424.md` (il link dal vivo, i punti ogni 15 s, la
+  cancellazione a fine, «Privacy») e ADR-0352.
+- `docs/tasks/TASK-468.md` (chi vede una live: `audience`, la fila «Live»
+  del Feed, la schermata dal vivo nativa, le push) e ADR-0381.
+- `docs/API.md` «Live shares» e «Messages»; `docs/UI.md` «Le pagine e la
+  barra di schede» (cinque schede: Feed, Draw, Messages, Explore, profilo).
+- `docs/DATABASE.md`, `users`: c'è solo «quando ha detto di avere 16 anni»,
+  nessuna data di nascita.
+
+## Parte 0 — Cosa c'è già e cosa manca
+
+### Cosa c'è già
+
+- **La live** (TASK-424): durante la registrazione l'app manda posizione e
+  numeri ogni 15 s; i punti si cancellano a fine attività.
+- **Chi la vede** (TASK-468): chi ha il link, le persone scelte in chat
+  («Send in MuW»), i follower o tutti («Live in the Feed»). La fila «Live»
+  del Feed mostra solo le live proprie e di chi si segue, mai quelle di uno
+  sconosciuto (scelta 7 di TASK-468): **resta così**.
+- **La schermata dal vivo nativa**: mappa, posizione, percorso fatto, dati.
+- **Messaggi** a due e di gruppo, follow, blocchi e segnalazioni, push.
+
+### Cosa manca
+
+- Una vista **di tutte le live insieme** su una mappa: oggi si apre una
+  live alla volta, da una scheda.
+- Una live **visibile sulla mappa senza passare da «Share live»** a ogni
+  attività: serve una preferenza che resta («Chi può vedermi sulla mappa»).
+- Una posizione **approssimata** per gli sconosciuti: oggi chi vede una
+  live vede la posizione esatta.
+- Il **tifo**: non esiste nulla che arrivi a chi sta facendo l'attività,
+  tranne un messaggio in chat.
+- La push «è partito»: oggi c'è solo «Remind me» sulle live programmate e
+  la push di «Send in MuW».
+
+## Scelte di prodotto dell'utente (una domanda alla volta)
+
+1. **Chi può comparire sulla mappa dal vivo** — «A, sceglie ognuno»
+   (2026-12-08): ogni persona decide fra «Nessuno», «Chi mi segue» e
+   «Tutti», **spento di partenza**. Chi segue vede la posizione esatta;
+   gli sconosciuti vedono un punto approssimato, senza partenza e arrivo.
+   Nella proposta c'era anche «i minori non compaiono mai agli
+   sconosciuti»: **così com'è non si può garantire**, vedi «Rischi».
+2. **Dove sta la mappa nell'app** — «A, nel Feed» (2026-12-08): accanto
+   alla fila «Live» del Feed un pulsante «Map» apre la mappa a tutto
+   schermo. Nessuna sesta scheda, non in Explore.
+3. **Cosa si può mandare come tifo** — «A, solo tifi pronti»
+   (2026-12-08): pulsanti fissi (nella domanda, per esempio, «Bravo!»,
+   «Forza!», 👏 e 🔥), mandati con un tocco; nessun testo libero. Chi vuole
+   scrivere usa la chat. I testi esatti e le traduzioni si approvano a
+   parte.
+4. **I 16–17 anni e «Tutti»** — «A, conferma 18 anni» (2026-12-08): per
+   scegliere «Everyone» bisogna confermare una volta «ho almeno 18 anni»;
+   chi non conferma può usare «Followers». È un'autodichiarazione, come
+   quella dei 16 anni: il server tiene quando è stata data e rifiuta
+   «Everyone» senza. Sostituisce «i minori mai agli sconosciuti» della
+   scelta 1.
+### Scelte 5–10 (nate come previsioni, poi confermate dall'utente)
+
+Il 2026-12-08 un'altra sessione («Previsione sito») ha inoltrato parole
+dell'utente scritte lì: «Vai avanti tutta la notte … di solito io accetto,
+vai avanti con una previsione». Le voci 5–10 sono state scritte così, come
+proposta dell'agente presa per risposta prevista. Lo stesso giorno
+l'utente le ha confermate in questa sessione: la 5 con «A, uscire
+insieme», le 6–10 insieme con «Sì, tutte» alla domanda «Confermi le
+previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
+(11) e la frase della privacy (12).
+
+5. **Cosa vuol dire «invitare»** — **scelta dell'utente**: «A, uscire
+   insieme» (2026-12-08; non è più una previsione): invitare una persona a
+   uscire insieme. Dalla scheda sulla mappa «Invite» manda in chat una
+   proposta di uscita (sport, giorno, ora, ritrovo) con le uscite che MuW
+   ha già (TASK-309, TASK-495 C). Solo verso chi si può già scrivere in
+   chat, con le regole di oggi (richieste, blocchi). L'invito in MuW di
+   chi non ha l'app (B) resta fuori.
+6. **Chi può tifare** — «Sì, tutte» (2026-12-08): chiunque vede la
+   persona sulla mappa o nella schermata dal vivo. Un tifo per persona
+   ogni 5 minuti sulla stessa attività; un bloccato non tifa e non è
+   tifato.
+7. **Come arriva il tifo** — «Sì, tutte» (2026-12-08): una riga sullo
+   schermo dell'attività e una vibrazione breve; a telefono bloccato una
+   notifica; sull'Apple Watch un colpetto e la riga (parte F, nativa).
+   Niente voce. Al più un avviso ogni 30 secondi: gli altri si sommano
+   («Anna and 3 others cheer you on»). «Mute cheers» li spegne per
+   quell'attività; in «Settings» un interruttore li spegne sempre.
+8. **Il «grazie»** — «Sì, tutte» (2026-12-08): a fine attività una
+   riga «5 people cheered you on» con «Say thanks»: un tocco ringrazia
+   tutti, ognuno riceve una notifica. Mai da solo.
+9. **«Il tuo amico è partito»** — «Sì, tutte» (2026-12-08): una
+   campanella sul profilo di chi si segue («Notify me when they go
+   live»), **spenta di partenza**, persona per persona. Parte solo se
+   quella persona è visibile ai follower (mappa su «Followers» o
+   «Everyone», o una live per i follower). Al più una al giorno per
+   persona.
+10. **Lo sconosciuto sulla mappa** — «Sì, tutte» (2026-12-08): il
+    punto sta al centro di una cella di 500 m e si aggiorna ogni minuto;
+    non compare nei primi 500 m dalla partenza e sparisce alla fine senza
+    mostrare l'arrivo. La scheda mostra nome utente, foto, sport, distanza
+    e tempo; niente percorso fatto, passo, battito. Pulsanti: «Cheer» e
+    «Profile». Per chi segue: posizione esatta, schermata dal vivo di
+    TASK-468, «Message», «Invite».
+11. **I testi** — «Sì, approvo» (2026-12-08): la tabella sotto
+    («Testi»), inglese e italiano, così com'è.
+12. **Il paragrafo della privacy** — «Sì, approvo» (2026-12-08): il testo
+    sotto («Privacy»), inglese e italiano, coi 7 giorni per l'elenco di
+    chi ha tifato. Le etichette degli store restano da rivedere e le
+    cambia l'utente, col suo sì, prima dell'accensione.
+
+## Proposta
+
+### Come funziona (per l'utente)
+
+- In «Settings» (e la prima volta che si apre la mappa) «Who can see me on
+  the Live map»: Nobody · Followers · Everyone. Parte da «Nobody».
+- Con «Followers» o «Everyone», ogni attività registrata col GPS compare
+  sulla mappa finché dura; a fine attività il punto sparisce e i punti si
+  cancellano come oggi. Un'attività si può sempre tenere fuori dalla mappa.
+- Nel Feed, accanto alla fila «Live», «Map»: la mappa a tutto schermo coi
+  punti di chi si segue (posizione esatta) e, più tenui, quelli di chi ha
+  scelto «Everyone» (posizione approssimata).
+- Il tocco su un punto apre la scheda; da lì la schermata dal vivo di
+  TASK-468 (per chi ne ha il diritto), il messaggio, il tifo.
+
+### La tecnica (proposta, da decidere in ADR-0456)
+
+- **L'approssimazione la fa il server**: a chi non segue non arriva mai la
+  coordinata esatta, né il percorso fatto. Il telefono non riceve dati che
+  poi nasconde.
+- La mappa chiede le live **dentro il riquadro visibile**, con un tetto di
+  punti e raggruppamento a zoom basso; aggiornamento a intervalli, come la
+  schermata dal vivo (nessuna connessione sempre aperta in più).
+- Blocchi e «nascosti» valgono nei due versi, come in TASK-468: `404`, mai
+  `403`.
+- Un interruttore dell'app **spento di partenza** (`LIVE_MAP_ON`): il
+  codice entra in `main` senza comparire, si accende col sì dell'utente
+  dopo privacy online ed etichette aggiornate.
+- Server prima dell'app, come per TASK-468.
+
+### Le parti (una PR ciascuna; liste previste, da mandare al Coordinatore prima del codice)
+
+I file nuovi sono preferiti a quelli esistenti (un file nuovo non ha
+padroni). I nomi vengono da `main` al 2026-12-08 (`9b7f2531`), letti per
+nome e non riga per riga: ogni lista si rilegge sul codice prima di
+mandarla.
+
+- **A — Server, la preferenza e la mappa**. La preferenza «chi mi vede»
+  (`nobody` / `followers` / `everyone`, `nobody` di partenza), la
+  conferma dei 18 anni, l'elenco delle live nel riquadro con posizione
+  esatta o approssimata secondo chi chiede.
+
+  ```
+  services/api/shaperoute_api/live_map.py            (nuovo)
+  services/api/migrations/NNNN_live_map.sql          (nuovo; numero dal Coordinatore)
+  services/api/tests/test_live_map.py                (nuovo)
+  packages/shared-types/src/liveMap.ts               (nuovo, con test e fixture)
+  services/api/shaperoute_api/live_shares.py         (leggere le live visibili; il meno possibile)
+  services/api/shaperoute_api/app.py                 (a turno, dal Coordinatore)
+  docs/API.md, docs/DATABASE.md
+  ```
+
+- **B — Server, il tifo e il «grazie»**. Mandare un tifo a una live,
+  limiti, blocchi, push a chi fa l'attività; il «grazie» a fine.
+
+  ```
+  services/api/shaperoute_api/live_cheers.py         (nuovo)
+  services/api/migrations/NNNN_live_cheers.sql       (nuovo)
+  services/api/tests/test_live_cheers.py             (nuovo)
+  packages/shared-types/src/liveCheer.ts             (nuovo, con test e fixture)
+  services/api/shaperoute_api/push.py                (due push nuove; TASK-495 E e TASK-567 toccano le push)
+  services/api/shaperoute_api/notification_list.py   (se il tifo entra nell'elenco delle notifiche)
+  services/api/shaperoute_api/app.py                 (a turno)
+  docs/API.md, docs/DATABASE.md
+  ```
+
+- **C — Server, «è partito»**. La campanella per persona e la push ai
+  follower che l'hanno accesa.
+
+  ```
+  services/api/shaperoute_api/live_bells.py          (nuovo)
+  services/api/migrations/NNNN_live_bells.sql        (nuovo)
+  services/api/tests/test_live_bells.py              (nuovo)
+  services/api/shaperoute_api/push.py, app.py        (a turno)
+  ```
+
+- **D — App, la mappa**. Il pulsante «Map» accanto alla fila «Live», la
+  mappa, la scheda, la preferenza e la conferma dei 18 anni.
+
+  ```
+  apps/mobile/src/liveMap/**                         (nuovo: schermata, pagina MapLibre, scheda, api, test)
+  apps/mobile/src/settings/LiveMapSetting.tsx        (nuovo)
+  apps/mobile/src/liveShare/LivesRow.tsx             (il pulsante «Map»)
+  apps/mobile/src/screens/FeedScreen.tsx             (aprire la mappa)
+  apps/mobile/App.tsx                                (a turno, dal Coordinatore)
+  apps/mobile/src/i18n/{it,de,fr,es}.ts              (in fondo alle tabelle)
+  docs/UI.md
+  ```
+
+- **E — App, il tifo**. I pulsanti nella scheda e nella schermata dal
+  vivo, l'arrivo durante l'attività, «Mute cheers», il «grazie» a fine, la
+  campanella sul profilo.
+
+  ```
+  apps/mobile/src/cheers/**                          (nuovo)
+  apps/mobile/src/liveShare/LiveViewScreen.tsx       (i pulsanti del tifo)
+  apps/mobile/src/screens/RunDashboard.tsx           (la riga del tifo durante l'attività; da rileggere)
+  apps/mobile/src/notifications/notificationTap.ts, openTarget.ts   (di TASK-574 C2, #2183, fino al merge)
+  apps/mobile/src/settings/NotificationsSetting.tsx  (l'interruttore del tifo)
+  apps/mobile/src/i18n/{it,de,fr,es}.ts
+  docs/UI.md
+  ```
+
+- **F — Orologio** (nativo, cambia l'impronta iOS): il colpetto e la riga
+  del tifo sull'Apple Watch. `apps/mobile/targets/watch/**`,
+  `apps/mobile/src/watch/**`: oggi di TASK-585/586/587. Bozza fino al
+  prossimo taglio nativo.
+- **G — Privacy e accensione**. `apps/mobile/src/about/content/{en,it,de,es,fr}.ts`,
+  `site/privacy/**` (rigenerato), i loro test; a turno dal Coordinatore.
+  Poi le etichette degli store (l'utente) e l'interruttore `LIVE_MAP_ON`.
+
+**Ordine**: A → D (la mappa senza tifo si può già provare), poi B → E, C
+con E, F al taglio nativo, G prima dell'accensione. Server prima dell'app;
+ogni passo sul server e ogni OTA col sì dell'utente, dal Coordinatore.
+
+### Criteri di accettazione (da coprire coi test, parti A e B)
+
+- [ ] Con `nobody` la persona non compare a nessuno, nemmeno a chi la segue.
+- [ ] A chi non segue non arriva mai la coordinata esatta né il percorso:
+      solo il centro della cella, e nulla nei primi 500 m.
+- [ ] `everyone` è rifiutato senza la conferma dei 18 anni.
+- [ ] Bloccati e nascosti non si vedono nei due versi: `404`, mai `403`.
+- [ ] Un follow tolto a metà attività toglie la posizione esatta.
+- [ ] A fine attività il punto sparisce e i punti si cancellano come oggi.
+- [ ] Un tifo oltre il limite è rifiutato; un bloccato non tifa.
+- [ ] Nessuna coordinata nei log.
+
+### Testi — **approvati dall'utente il 2026-12-08** («Sì, approvo»)
+
+In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
+
+| en | it |
+|---|---|
+| Map | Mappa |
+| Who can see me on the Live map | Chi può vedermi sulla mappa Live |
+| Nobody · Followers · Everyone | Nessuno · Chi mi segue · Tutti |
+| Followers see where you are while you are active. | Chi ti segue vede dove sei mentre fai sport. |
+| Everyone else sees an approximate dot, never your start or finish. | Gli altri vedono un punto approssimato, mai la partenza né l'arrivo. |
+| I am 18 or older | Ho almeno 18 anni |
+| Nobody is out right now | Nessuno è fuori in questo momento |
+| Cheer | Tifa |
+| Bravo! · Go! · 👏 · 🔥 | Bravo! · Forza! · 👏 · 🔥 |
+| {name} cheers you on: {cheer} | {name} fa il tifo per te: {cheer} |
+| {name} and {count} others cheer you on | {name} e altri {count} fanno il tifo per te |
+| Mute cheers | Silenzia il tifo |
+| {count} people cheered you on | {count} persone hanno fatto il tifo per te |
+| Say thanks | Ringrazia |
+| {name} says thanks for the cheer | {name} ti ringrazia per il tifo |
+| Notify me when they go live | Avvisami quando parte |
+| {name} started {sport} | {name} ha iniziato: {sport} |
+| Invite | Invita |
+
+### Cosa tocca di condiviso (dal Coordinatore, 2026-12-08)
+
+- `App.tsx`, le tabelle `i18n`, `notifications/`, i file della privacy
+  (app e sito), il target dell'orologio.
+- `notifications/` e `ProfileLayer` sono di TASK-574 C2 (#2183) fino al
+  merge; l'orologio è di TASK-585/586/587; TASK-495 E (chat di gruppo) e
+  TASK-567 toccano le push.
+
+### Privacy
+
+- È la prima volta che MuW mostra la posizione dal vivo di una persona **a
+  chi non ha scelto lei, uno per uno**: va detto chiaro dove si accende, con
+  cosa vede un follower e cosa vede uno sconosciuto.
+- Riga per la privacy dell'app e del sito (sezione «Sharing live»): con
+  «Followers» chi ti segue vede sulla mappa dove sei mentre fai sport; con
+  «Everyone» anche gli altri vedono un punto approssimato, senza partenza
+  né arrivo; si spegne quando vuoi e i punti si cancellano a fine attività.
+  «Everyone» chiede di confermare di avere almeno 18 anni: MuW tiene
+  quando l'hai confermato, non verifica l'età. Chi ti vede può mandarti un
+  tifo; MuW tiene chi ha tifato fino al «grazie», poi lo cancella coi
+  punti (durata da fissare nell'ADR).
+- **Testo approvato dall'utente il 2026-12-08** («Sì, approvo», coi 7
+  giorni per l'elenco di chi ha tifato), un paragrafo nuovo «Live map» nella sezione «Sharing live»:
+
+  > **Live map.** It is off until you turn it on in «Who can see me on the
+  > Live map». With «Followers», the people who follow you see on a map
+  > where you are while you record an activity, with your sport, distance
+  > and time. With «Everyone», other people also see you, but only as an
+  > approximate dot (within about 500 m) that never shows your start or
+  > finish, with your username, photo, sport, distance and time. To choose
+  > «Everyone» you confirm that you are 18 or older: MuW keeps the day you
+  > confirmed and does not check your age. You can turn it off at any
+  > time; the positions are deleted when the activity ends. People who see
+  > you can send you a cheer. MuW keeps who cheered you for 7 days, so you
+  > can thank them, then deletes it. A follower who turned on the bell on
+  > your profile gets a notification when you start.
+
+  > **Mappa Live.** È spenta finché non la accendi in «Chi può vedermi
+  > sulla mappa Live». Con «Chi mi segue», chi ti segue vede su una mappa
+  > dove sei mentre registri un'attività, con sport, distanza e tempo. Con
+  > «Tutti» ti vedono anche gli altri, ma solo come un punto approssimato
+  > (entro circa 500 m) che non mostra mai la partenza né l'arrivo, con
+  > nome utente, foto, sport, distanza e tempo. Per scegliere «Tutti»
+  > confermi di avere almeno 18 anni: MuW tiene il giorno della conferma e
+  > non verifica la tua età. Puoi spegnerla quando vuoi; le posizioni si
+  > cancellano a fine attività. Chi ti vede può mandarti un tifo. MuW tiene
+  > chi ha tifato per te per 7 giorni, così puoi ringraziare, poi lo
+  > cancella. Chi ti segue e ha acceso la campanella sul tuo profilo riceve
+  > una notifica quando parti.
+- **App Privacy / Data safety**: «Precise Location» è già dichiarata; da
+  rivedere col Coordinatore se la posizione mostrata ad altri utenti senza
+  un invio a persone scelte cambia la riga «condivisa» di Google
+  (`DEPLOY.md` G.7). Le etichette le aggiorna l'utente, col suo sì, prima
+  dell'accensione.
+
+## Rischi
+
+- **Sicurezza delle persone**: una posizione dal vivo vista da sconosciuti
+  si presta a molestie. Per questo: spento di partenza, approssimazione
+  fatta dal server, niente partenza e arrivo, blocchi nei due versi,
+  segnalazione dalla scheda.
+- **I minori**: MuW chiede solo la conferma dei 16 anni e non conosce
+  l'età. «I minori mai agli sconosciuti» non si può quindi garantire: chi
+  ha 16 o 17 anni non si distingue dagli altri. Deciso con la scelta 4:
+  una conferma «ho almeno 18 anni» per scegliere «Everyone». Non verifica
+  nulla: va detto così anche nella privacy.
+- **Mappa vuota**: con poche persone attive nello stesso momento la mappa
+  sembra deserta; gli amici vanno in primo piano e la mappa deve reggere
+  anche con zero punti.
+- **Tifo molesto**: tanti tifi, o tifi da sconosciuti, a chi sta correndo.
+  Limiti per persona e per minuto, spegnimento con un tocco.
+- **Carico**: la mappa non deve chiedere tutte le live del mondo; riquadro,
+  tetto e intervallo.
+
+## File toccati
+
+Parte 0:
+
+```
+docs/tasks/TASK-592.md   (nuovo)
+docs/DECISIONS.md        (ADR-0456: voce e riga dell'indice)
+docs/STATUS.md           (la voce del task)
+docs/INDEX.md            (una riga)
+```
+
+Le liste delle parti A–G sono sopra («Le parti»): ognuna si rilegge sul
+codice e va al Coordinatore prima del codice.
+
+## Fuori scope
+
+- La fila «Live» del Feed e le sue regole (TASK-468, scelta 7).
+- Il link web di TASK-424.
+- Le uscite e la chat di gruppo (TASK-495, TASK-309).
+- Classifiche, sfide, segmenti.
+- Qualunque codice, migrazione o prova in questa parte.
+
+## Avanzamento
+
+- 2026-12-08: numeri dal Coordinatore; scelte 1–4 prese dall'utente;
+  scelta 5 chiesta. Poi, sulle parole dell'utente inoltrate da un'altra
+  sessione, voci 5–12 scritte come previsioni dell'agente, con parti, file
+  previsti, criteri e testi in bozza. La 5 confermata dall'utente lo stesso
+  giorno («A, uscire insieme»), le 6–10 con «Sì, tutte». Testi e paragrafo della
+  privacy approvati («Sì, approvo»): la parte 0 non ha più domande aperte.
+  ADR-0456, voce in `STATUS.md` e riga in `INDEX.md` scritti; branch e
+  commit mandati al Coordinatore per il lotto di documenti.
+- **Da dove riparte la parte A**: rileggere sul codice la lista dei file
+  di A (`live_shares.py`: come si leggono le live visibili e dove stanno
+  i punti; `follows.py`, i blocchi), chiedere al Coordinatore il numero
+  della migrazione con la lista, poi il codice. Server prima dell'app.
+
+## Esito
+
+*(a fine task)*

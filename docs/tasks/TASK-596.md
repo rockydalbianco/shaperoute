@@ -159,8 +159,10 @@ dall'agente e rilette dall'utente come al solito):
 > without a map, without its first and last 300 metres and without any
 > coordinates, with your username, what it draws, the sport and the
 > distance: never your title, photos, description, comments, place, date or
-> times. Words, photos and hand drawings appear only after the person who
-> runs MuW has looked at them. We do this with your consent: remove a post
+> times. The line keeps its real shape, so someone who knows the area may
+> recognise the streets, and someone who watches the gallery may see when a
+> drawing first appears. Words, photos and hand drawings appear only after
+> the person who runs MuW has looked at them. We do this with your consent: remove a post
 > with «Remove from gallery» in its «…» menu, or turn the setting off, and
 > it leaves the gallery within 10 minutes. A post for «Followers» or «Only
 > me», a hidden or a deleted post never appears there. Search engines are
@@ -317,7 +319,12 @@ Restano, **da dire all'utente prima del passo E** (non codice ora):
   log l'indirizzo con `?t=` dei link di revisione.
 
 Una sola domanda all'utente, prima del passo E: aggiungere al testo di §7
-una frase che dica i primi due punti.
+una frase che dica i primi due punti. **Risposta dell'utente, 2026-12-09
+18:08Z: «Sì, aggiungila»** — la frase «The line keeps its real shape, so
+someone who knows the area may recognise the streets, and someone who
+watches the gallery may see when a drawing first appears.» è nel testo di
+§7 (in inglese; le altre quattro lingue con la parte C, rilette
+dall'utente).
 
 **Pezzo della parte dopo** (non in B, deciso dal Coordinatore il
 2026-12-09): un disegno `waiting` senza risposta per 7 giorni ha i link

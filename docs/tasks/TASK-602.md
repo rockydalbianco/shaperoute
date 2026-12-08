@@ -175,7 +175,8 @@ Coordinatore; per ogni PR «#NNNN pronta <sha>» al Coordinatore, che mergia.
 
 ## Privacy: chi vede la traccia di chi
 
-Proposta (da confermare con la domanda 4):
+Deciso dall'utente con la domanda 4 (2026-12-08); la frase
+dell'informativa resta da approvare nella parte «Privacy»:
 
 - La **forma** (la linea del percorso e dove sta) la vedono **solo i
   membri del gruppo**, come le uscite «Members only».
@@ -230,6 +231,10 @@ Le risposte si scrivono qui sotto, con la data.
 3. **Il tempo** (2026-12-08): «Sì, 1–30, 7 default». Chi crea sceglie da
    1 a 30 giorni, 7 di default; 3 ore di grazia per le corse in coda;
    scaduta, la forma resta colorata a metà, senza «fallito».
+4. **Cosa vedono i membri** (2026-12-08): «Sì, così». La forma sulla
+   mappa coi pezzi, nome e foto di chi tiene o ha fatto ognuno; un pezzo
+   fatto si colora col tratto pianificato; mai la traccia vera, orari o
+   passo degli altri. La proposta del §«Privacy» vale come decisa.
 
 ## File toccati
 

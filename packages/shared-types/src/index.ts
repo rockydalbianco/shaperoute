@@ -3575,6 +3575,7 @@ export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";
 export * from "./liveShare.ts";
 export * from "./liveMap.ts";
+export * from "./liveCheer.ts";
 export * from "./groupShapes.ts";
 export * from "./gallery.ts";
 

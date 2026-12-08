@@ -5265,4 +5265,27 @@ export const DE: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "Die Form ändert die Strecke, nicht den Plan: Jeder Lauf hat die Distanz des Plans, auf 10 % genau. Wenn etwas wehtut, hör auf und ruh dich aus. Dieser Plan ersetzt keinen Arzt und keinen Trainer.",
   // end of TASK-600 part B
+  // TASK-596 part C: «Public gallery» (texts approved by the user 2026-12-08; the last one new, for the user's look)
+  "Public gallery": "Öffentliche Galerie",
+  "Show my drawings on getmuw.app/gallery":
+    "Meine Zeichnungen auf getmuw.app/gallery zeigen",
+  "Show your drawings in the gallery?": "Deine Zeichnungen in der Galerie zeigen?",
+  "Your posts for Everyone that draw a shape, a word or a picture, old and new, can appear on getmuw.app/gallery, a public page that search engines can list. Only the line is shown, without a map and without its start and end, with your username, the sport and the distance.":
+    "Deine Beiträge für Alle, die eine Form, ein Wort oder ein Bild zeichnen, alte und neue, können auf getmuw.app/gallery erscheinen, einer öffentlichen Seite, die Suchmaschinen aufführen können. Gezeigt wird nur die Linie, ohne Karte und ohne Anfang und Ende, mit deinem Benutzernamen, der Sportart und der Distanz.",
+  "I'm 18 or older, turn on": "Ich bin 18 oder älter, einschalten",
+  "Remove from gallery": "Aus der Galerie nehmen",
+  "Show in gallery": "In der Galerie zeigen",
+  "Waiting to be checked for the gallery": "Wartet auf die Prüfung für die Galerie",
+  "This post is not in the gallery.": "Dieser Beitrag ist nicht in der Galerie.",
+  // end of TASK-596 part C
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Andere Uhr (GPX)",
+  "Wear OS watch": "Wear-OS-Uhr",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Öffne die Datei in der App deiner Uhr: Die Route kommt bei der nächsten Synchronisierung auf die Uhr.",
+  "Preparing the file…": "Datei wird vorbereitet …",
+  "The file didn't come. Try again.":
+    "Die Datei ist nicht angekommen. Versuch es noch mal.",
+  // end of TASK-599 part A3
 };

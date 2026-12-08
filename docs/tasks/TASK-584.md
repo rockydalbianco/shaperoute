@@ -332,8 +332,9 @@ Resta, fuori da questo task:
 
 - **OTA**: A1 e A2 sono nell'OTA 40; A3 e B vanno nell'OTA 41, che il
   Coordinatore chiede all'utente.
-- **Conferme dell'utente** su nomi e figure di A1/A2 (erano previsioni
-  della notte): le chiede il Coordinatore insieme all'OTA.
+- ~~Conferme dell'utente su nomi e figure di A1/A2~~: **l'utente conferma
+  i nomi di A1 e A2** («confermo i nomi di A1 e A2», 2026-12-08), e dà il
+  sì all'OTA 41 («sì, pubblica l'OTA 41»), girato al Coordinatore.
 - Figure deboli già mostrate e accettate: la scansione del corpo e la
   piegatura a gambe larghe viste dall'alto, i 5 respiri sulla stessa
   figura seduta.

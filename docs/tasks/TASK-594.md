@@ -256,7 +256,8 @@ in pixel e i dettagli di mouse e tastiera restano scelte tecniche.
 Una parte a sé, con la sua PR e la sua lista file, come chiesto dal
 Coordinatore l'8 dicembre: cambia come l'API riconosce chi entra. Qui c'è
 il disegno e le minacce; **nessun codice** finché il Coordinatore non
-approva la lista file e l'utente non risponde alle due scelte in fondo.
+approva la lista file. Le due scelte dell'utente, in fondo, sono state
+fatte il 9 dicembre.
 
 **Oggi** (`accounts.py`, `access.py`, letti su `main` 1a05f7cd):
 `POST /session` risponde con un token casuale di 32 byte; l'app lo tiene
@@ -278,7 +279,7 @@ solo i cookie. Le minacce, e cosa le ferma:
 | La pagina dentro un riquadro (mappa, motore) | codice di una pagina che prova a usare la sessione | riquadro con `sandbox="allow-scripts"` senza `allow-same-origin` (`frameBridge`, A1): origine opaca, nessun cookie, nessun deposito |
 | L'app messa dentro la pagina di un altro (clickjacking) | clic fatti fare a chi è entrato | `frame-ancestors 'none'` sulle pagine dell'app (Caddy) |
 | La chiave `X-API-Key` è nel JavaScript pubblico | chiunque la copia | per il web non è un segreto: una chiave sua (`SHAPEROUTE_WEB_API_KEY`, solo il nome in `.env.example`), accettata solo con l'origine dell'app e con limiti suoi (TASK-565) |
-| Un computer condiviso | chi viene dopo trova l'account aperto e i dati nel browser | «Sign out» in vista; le due scelte dell'utente qui sotto |
+| Un computer condiviso | chi viene dopo trova l'account aperto e i dati nel browser | «Sign out» in vista chiude la sessione; i dati tenuti nel browser **restano** (scelta dell'utente, sotto), separati per account come sul telefono: rischio residuo accettato, scritto sotto |
 | Token in un indirizzo o in un log | copiato con un link | mai nell'indirizzo (`webAddresses`, A1b: nessun id, nessun parametro) |
 
 **Disegno proposto** (previsione dell'agente, da approvare dal
@@ -315,12 +316,34 @@ docs/API.md, docs/DEPLOY.md                    (condivisi: la parte nuova)
 `schemas.py` non si tocca: è dentro `engine.zip`. Il lato app (la sessione
 `.web`, le chiamate con le credenziali) viaggia con A2.
 
-**Due scelte dell'utente**, da chiedere una alla volta:
+**Le due scelte dell'utente** (9 dicembre 2026, chieste una alla volta):
 
-1. Quanto resta aperta la sessione in un browser: 90 giorni dall'ultimo
-   uso come sul telefono, oppure meno. Previsione dell'agente: 30 giorni.
+1. Quanto resta aperta la sessione in un browser. Domanda: «30 giorni
+   dall'ultimo uso, oppure 90 come sul telefono?». Risposta: **«90 come il
+   telefono»**. La durata è quella di oggi (`SESSION_DAYS = 90`, dall'ultimo
+   uso): nessuna durata diversa per il web, nessuna colonna nuova.
 2. «Sign out» nel browser cancella anche i dati che l'app ha tenuto in
-   quel browser. Previsione dell'agente: sì.
+   quel browser? Proposta dell'agente: sì. Risposta: **«No, restano»**.
+   «Sign out» chiude la sessione (il cookie e la riga sul server) e basta,
+   come sul telefono, dove `signOut` in `useAccount.ts` dimentica la
+   sessione e il token delle notifiche e lascia le code dell'account
+   (`forgetOutboxOf` e simili partono solo con «Delete account»).
+
+Cosa ne segue, per la parte S e per A2:
+
+- quello che l'app tiene nel browser resta legato all'account che l'ha
+  scritto (le code hanno già l'id dell'utente nel nome, come sul
+  telefono): chi entra dopo con un altro account non lo vede nell'app e
+  non lo manda a nome suo. Una prova lo dimostra quando il deposito viene
+  collegato (A2);
+- «Delete account» cancella anche nel browser quello che aspettava per
+  quell'account, come sul telefono;
+- **rischio residuo, accettato con la scelta**: su un computer condiviso
+  chi usa lo stesso profilo del browser può leggere i dati rimasti con gli
+  strumenti del browser, anche senza entrare. La riga «i dati restano solo
+  in questo browser» («Testi nuovi») lo dice a chi usa l'app. Un comando a
+  parte per svuotare il browser sarebbe una scelta di prodotto nuova: non
+  è nel task.
 
 ## Le fette
 
@@ -440,13 +463,22 @@ indirizzi delle pagine in inglese.
 `apps/mobile/src/web/`, 57 test: `memoryFiles`, `fileStore`, `frameBridge`,
 `wideFrame`, `hiddenOnWeb`. Nessun file dell'app li importa.
 
-*(A1b, #2218)* `webAddresses`: un indirizzo per schermata, in inglese
-(scelta dell'utente, «Sì, in inglese»), mai un id o un dato personale
-nell'indirizzo. Armata dal Coordinatore.
+*(A1b, #2218 in `main` 49c02c7d)* `webAddresses`: un indirizzo per
+schermata, in inglese (scelta dell'utente, «Sì, in inglese»), mai un id o
+un dato personale nell'indirizzo.
 
-*(A1c, A1d)* `expoFiles` (File, Directory, Paths con la forma di
-`expo-file-system` sopra `memoryFiles`) e `indexedDepot` (il deposito su
-IndexedDB): scritte e provate in locale, aspettano il via del Coordinatore.
+*(A1c, 9 dicembre 2026, #2222 in `main` d4e71051)* `expoFiles`: File,
+Directory, Paths con la forma di `expo-file-system` sopra `memoryFiles`.
+
+*(A1d, 9 dicembre 2026, #2223 in `main` d1e08bae)* `indexedDepot`: il
+deposito su IndexedDB. Con questa, in `apps/mobile/src/web/` ci sono otto
+moduli puri; nessun file dell'app li importa ancora.
+
+*(parte S, 9 dicembre 2026)* Le due scelte dell'utente sono fatte («i»):
+sessione di 90 giorni come sul telefono; «Sign out» non cancella i dati
+tenuti nel browser.
 
 Aspetta: A2 al taglio nativo; la parte S dopo l'approvazione della lista
-file e le due scelte dell'utente; i testi nuovi da far approvare.
+file da parte del Coordinatore (PR in bozza fino alla sua lettura delle
+minacce e a una revisione di sicurezza a parte); i testi nuovi da far
+approvare.

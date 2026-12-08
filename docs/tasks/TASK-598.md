@@ -1,0 +1,275 @@
+# TASK-598 — Le attività dell'orologio in MuW senza registrarle due volte (Garmin, Coros, Suunto)
+
+**Stato**: Parte 0 — in attesa delle scelte dell'utente · 2026-12-08
+**ADR**: ADR-0464 (riservata dal Coordinatore; la voce si scrive a scelte chiuse)
+**Branch**: `docs/TASK-598-part-0` (solo documenti, nessuna PR: la raccoglie
+il lotto documenti del giorno)
+
+## Obiettivo
+
+Chi corre o pedala con un orologio Garmin, Coros o Suunto vede le sue
+attività arrivare in MuW senza registrarle una seconda volta col telefono.
+
+## Da dove viene
+
+`out/analisi-mercato-2026-12-07/ANALISI.md` §4b, proposta 6 («Import
+automatico da Garmin, Coros e Suunto, API partner o Salute come ponte»).
+L'utente ha detto «Sì, tutti e 5» a quelle proposte. Numero e ADR dal
+Coordinatore («Coordinatore (fork 6)», 2026-12-08).
+
+## Parte 0 — lo studio (2026-12-08)
+
+Solo documenti, nessun codice, nessun account aperto, nessun termine
+accettato.
+
+### 1. Cosa c'è già
+
+| Cosa | Dove | Stato |
+| --- | --- | --- |
+| **File GPX, TCX, FIT, IGC** da «Add past activity» e dal «+» del Feed | TASK-312 A–B, ADR-0272, `apps/mobile/src/imports/` (lettori scritti da noi, anche il FIT) | in produzione; segnati «Imported», fuori dal gioco (`runs.source = 'file'`) |
+| **Scrivere** l'attività in Apple Salute | TASK-321, ADR-0281 | iPhone in produzione; Android (Health Connect) al prossimo taglio nativo (321 C) |
+| **Leggere** da Salute battito, sonno, energia, allenamenti di altre app | 467 C, 489 (`health/energyReader.ts` legge già `HKWorkoutTypeIdentifier`) | iPhone in produzione |
+| **Leggere la traccia** degli allenamenti di altre app («From Apple Health») | TASK-312 D, studio e scelte dell'utente del 2026-11-23 | **scelto, mai scritto**; 312 è «Fermo — in attesa» |
+| Collegamenti diretti ai provider | TASK-312 E, scelte del 2026-11-23 | **rimandati**: Strava no (resta il file), Polar dopo D, Garmin/Suunto/Coros/Komoot «quando c'è l'azienda» |
+| «Send to Strava» con la firma di MuW | ADR-0156, TASK-547 | MuW scrive su Strava; non legge |
+
+Una novità che cambia il conto: **il testo del permesso di lettura di Salute
+è già nell'app dalla 1.2.0** (`NSHealthShareUsageDescription` in
+`apps/mobile/app.json`: «… your workouts from other apps with their
+routes …»), e la libreria HealthKit è già collegata. Quindi su iPhone
+«From Apple Health» (312 D) **non aspetta più una build nativa**: entra con
+un OTA. La chiave della lettura della traccia
+(`HKWorkoutRouteTypeIdentifier`) si chiede a runtime, senza toccare
+`app.json`. Da ricontrollare prima del codice: `getWorkoutRoutes()` nella
+16.2.0 di `@kingstinct/react-native-healthkit`.
+
+### 2. Le strade, marca per marca
+
+Fonti in fondo, lette il 2026-12-08. **[U]** = fonte ufficiale del
+provider; **[T]** = terzi (blog, forum), da confermare.
+
+| | Garmin | Suunto | Coros |
+| --- | --- | --- | --- |
+| **API ufficiale** | Garmin Connect Developer Program. **Riaperto il 21-10-2026** dopo la pausa di quasi tutto l'anno **[T]**; la pagina Garmin mostra tre livelli: Personal, Business «Starter», Enterprise **[U]** | Suunto API Zone / Partner Program **[U]** | Partner API **[U, riassunto di terzi: le pagine di supporto Coros rispondono 403 ai fetch]** |
+| **Chi può entrare** | Starter: aziende, con modulo («Request now») **[U]**; «per le aziende, non per progetti personali» **[T]**. Personal: solo i propri dati, non per app con utenti **[U]** | «aziende e organizzazioni» che fanno app per il pubblico; «non per uso personale» **[U]** | «piattaforma avviata con una base di utenti dimostrata» e **azienda registrata** **[U]** |
+| **Costo** | Starter e Personal gratis; Enterprise oltre 1 000 utenti: 1 000 $ d'ingresso, poi per utente attivo al mese, fatture dal 1-4-2027 **[T, da DC Rainmaker]**; l'accordo permette costi futuri **[T]** | «non facciamo pagare l'API» **[U]** | non pubblicato |
+| **Tempi** | risposta in 2 giorni lavorativi, integrazione 1–4 settimane **[T]** | revisione settimanale, al massimo 2 settimane **[U]** | non pubblicati; domanda a `api@coros.com` |
+| **Dati** | Activity API in JSON e FIT; Starter **solo push** (webhook), **niente storico**; storico e pull solo Enterprise **[U]** | FIT con traccia GPS, battito e giri; webhook per ogni allenamento nuovo; OAuth2 per utente **[U]** | FIT e GPX, piani d'allenamento, percorsi; documentazione privata dopo la domanda **[U/T]** |
+| **Mostrarla ad altri iscritti** (il Feed) | attribuzione «Garmin [modello]» su schermate, dati esportati e derivati, social **[U]**; passare i dati a terzi vuole il sì scritto di Garmin (clausola 5.2(o)) **[T]**: il Feed **va chiesto a Garmin nella domanda** | nessuna regola trovata; l'accordo arriva con la domanda | nessuna regola trovata; «Terms of Use» privati |
+| **Senza azienda** | nessuna strada per un'app con utenti | nessuna | il server MCP di Coros: OAuth2 senza domanda, ma **solo per l'utente che autorizza** e pensato per gli assistenti AI, con limite di ~50 FIT al giorno **[U/T]**: non adatto a un'app |
+| **Apple Salute** | scrive l'allenamento **senza traccia** (Garmin stesso, citato da the5krunner, 2025; forum Garmin) | l'app Suunto si collega a Salute **[U, scheda App Store]**; la traccia **non verificata** | l'app Coros scrive in Salute **[U, scheda App Store]**; la traccia **non verificata** |
+| **Health Connect** | scrive i riepiloghi; **mappe e tracce no** (pagina di supporto Google) | non trovato | non trovato |
+| **File dall'app del telefono** | dal sito «Export Original» (zip, MuW non lo apre) | esporta dal telefono (da verificare) | esporta FIT, GPX, TCX, KML dal telefono (recensione App Store) |
+
+**Cosa ne esce.**
+
+- **Le API ufficiali vogliono tutte un'azienda.** È la stessa conclusione
+  del 23-11 (TASK-312 E); la sola novità è che Garmin ha riaperto, quindi
+  quando l'azienda c'è si può fare domanda subito.
+- **Il vero «automatico»** (l'attività arriva da sola, anche a telefono
+  chiuso) c'è solo con le API: webhook sul server, OAuth per utente, token
+  salvati. Garmin Starter non dà lo storico: solo le attività dopo il
+  collegamento.
+- **Senza azienda, oggi**: Salute come ponte (funziona per Apple Watch, e
+  probabilmente Coros e Suunto se scrivono la traccia), e il file condiviso
+  dall'app dell'orologio verso MuW. **Garmin senza azienda arriva solo
+  senza mappa**: in Salute non scrive la traccia.
+- **Va verificato sul telefono** quali app scrivono «Workout Routes» in
+  Salute (Salute › Profilo › App e servizi): lo dice 312 D, ancora da fare.
+
+### 3. Cosa fa l'utente da sé
+
+Nessuna sessione apre account, accetta termini o compila moduli a nome
+dell'utente.
+
+- **Garmin, Suunto, Coros**: la domanda ai programmi la fa **Luca**, a nome
+  dell'azienda, quando c'è. Prima il Coordinatore prepara il testo della
+  domanda (cosa fa MuW, quanti utenti, la domanda esplicita sul Feed a
+  Garmin) e i link; Luca invia.
+- **La prova sul telefono**: in Salute, quali fonti hanno «Workout Routes»
+  (serve un orologio Coros o Suunto, o un amico che lo usa).
+- **Privacy e store**: i testi e le etichette sono scelte di Luca (§4).
+
+### 4. Dati personali e privacy
+
+- Parti A–C: **niente esce dal telefono** finché l'utente non salva.
+  Valgono la riga della privacy di 312 D già approvata il 2026-11-23 («If
+  you add a past activity «From Apple Health» …») e la regola Apple 5.1.3:
+  i dati di Salute mai per la pubblicità, pubblicati solo col gesto
+  esplicito di chi li pubblica.
+- Etichette dell'App Store: «Health & Fitness» è già dichiarato; nessuna
+  voce nuova per A–C.
+- Parte E (API): MuW **terrebbe sul server token OAuth** di account
+  esterni e riceverebbe attività che l'utente non ha ancora scelto di
+  pubblicare. Vuole: una riga della privacy per provider, il «Disconnect»
+  che cancella token e attività non salvate, il server in Germania come
+  oggi, e su Google Play la sezione «Data safety» aggiornata. Tutto col sì
+  di Luca, al momento della parte E.
+
+### 5. Le parti
+
+Proposta dell'agente, da confermare con le scelte (§6). Il numero di
+migrazione non serve per A–D (vedi la scelta tecnica 1).
+
+**Parte A — «From Apple Health» su iPhone (è il codice di TASK-312 D)**,
+OTA, solo app. Le scelte dell'utente del 23-11 valgono come sono: elenco
+degli allenamenti con traccia, quelli senza in grigio con «No route in
+Apple Health», gli allenamenti scritti da MuW saltati, la chiave della
+corsa dall'UUID dell'allenamento. File:
+
+```
+apps/mobile/src/health/workoutRoutes.ts          (nuovo)
+apps/mobile/src/health/workoutRoutes.test.ts     (nuovo)
+apps/mobile/src/imports/HealthWorkoutList.tsx    (nuovo)
+apps/mobile/src/imports/HealthWorkoutList.test.tsx (nuovo)
+apps/mobile/src/imports/AddPastActivity.tsx      (la voce «From Apple Health»)
+apps/mobile/src/imports/AddPastActivity.test.tsx
+apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (l'inglese sta nei componenti)
+```
+
+**Parte B — «New from your watch»: la proposta automatica** (scelta 2),
+OTA, solo app. All'apertura di MuW (in primo piano) si cercano in Salute
+gli allenamenti con traccia dopo l'ultimo controllo, non ancora in MuW; una
+scheda in cima al Feed li propone, un tocco li apre nel modulo di «Add past
+activity». Niente lettura in background (vorrebbe l'entitlement
+`healthkit.background-delivery` e una build nativa). File:
+
+```
+apps/mobile/src/health/newWorkouts.ts            (nuovo)
+apps/mobile/src/health/newWorkouts.test.ts       (nuovo)
+apps/mobile/src/imports/NewWorkoutsCard.tsx      (nuovo)
+apps/mobile/src/imports/NewWorkoutsCard.test.tsx (nuovo)
+apps/mobile/src/screens/FeedScreen.tsx           (solo l'aggancio della scheda)
+apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (l'inglese sta nei componenti)
+```
+
+**Parte C — MuW nel foglio «Condividi»** per i file `.fit`, `.gpx`,
+`.tcx` (dall'app Coros, Suunto, da «File»): al prossimo taglio nativo.
+iPhone: `CFBundleDocumentTypes` e il tipo FIT in
+`UTImportedTypeDeclarations`; Android: un `intentFilter` per i file. Il
+file aperto entra nel flusso di «From a file» che c'è già. File:
+
+```
+apps/mobile/app.json                             (documenti e intent filter)
+apps/mobile/src/imports/openedFile.ts            (nuovo)
+apps/mobile/src/imports/openedFile.test.ts       (nuovo)
+apps/mobile/src/links/useIncomingFile.ts         (nuovo, accanto a useIncomingPostLink)
+apps/mobile/src/screens/ProfileLayer.tsx         (solo l'aggancio, come per i link ai post)
+```
+
+**Parte D — Health Connect su Android**: A e B anche su Android, con
+`READ_EXERCISE` e `READ_EXERCISE_ROUTES` (e la cronologia, scelta di 312 D),
+al taglio nativo Android insieme a 321 C. Stessi file di A e B più
+`health/healthConnectRoutes.ts` (nuovo) e `app.json` (permessi).
+
+**Parte E — Le API ufficiali, dopo l'azienda**: prima Garmin (il più
+diffuso; Starter gratis), poi Suunto (gratis, revisione ≤ 2 settimane),
+poi Coros (se la «base di utenti dimostrata» basta). Server: OAuth per
+provider, token cifrati, webhook, una migrazione (tabella dei collegamenti
+e valori nuovi di `runs.source`, numero dal Coordinatore quando parte),
+attribuzione «Garmin [modello]» nel post. Ognuna col suo part 0 di
+dettaglio dopo aver letto l'accordo vero ricevuto con la domanda.
+
+### 6. Le scelte dell'utente (una per volta, con la proposta)
+
+1. **La strada.** Le API di Garmin, Suunto e Coros vogliono l'azienda
+   (come deciso il 23-11). *Proposta: restano dopo l'azienda (parte E);
+   adesso A e B con Salute (OTA), poi C e D col taglio nativo.*
+2. **«Automatico» vuol dire**: MuW **propone** gli allenamenti nuovi con una
+   scheda nel Feed e l'utente li aggiunge con un tocco, oppure li pubblica
+   da solo. *Proposta: propone, non pubblica mai da solo* (Apple 5.1.3:
+   pubblicare dati di Salute vuole il gesto di chi li pubblica).
+3. **Contano per il gioco?** Oggi un'attività importata è «Imported» e non
+   conta per Play, livelli, badge (ADR-0272). Con l'orologio sarà la strada
+   di tutti i giorni. *Proposta: restano fuori, come oggi* (Salute accetta
+   dati da qualunque app: non è una prova).
+4. **I testi della parte B** (titolo e riga della scheda), in inglese, poi
+   le traduzioni. *Proposta*: «New from your watch» · «2 workouts with a
+   route in Apple Health. Add them to MuW?» · pulsanti «Add» e «Not now».
+
+### 7. Incroci con altri task
+
+- **TASK-312 D** (Fermo — in attesa): la parte A **è** il suo codice. Il
+  Coordinatore decide se la fa 598 (proposta: sì, 312 D si chiude rinviando
+  qui) o se riapre 312.
+- **TASK-489 C2 / 467 C**: leggono già da Salute (`health/energyReader.ts`,
+  `sleep*`): A usa le stesse interfacce, non tocca i loro file.
+- **TASK-321 C** (Health Connect, nativa Android): D va con lei.
+- **TASK-599** (la forma mandata all'orologio): anche lei vuole il Garmin
+  Developer Program (Courses API). **Una sola domanda a Garmin** per tutte e
+  due, alla parte E.
+- **TASK-594** (MuW nel browser): Salute non c'è nel browser; le parti A–D
+  restano solo app.
+- Al 2026-12-08 nessun branch remoto né worktree tocca `imports/` o
+  `health/` (`git branch -r`, `git worktree list`), a parte il worktree
+  `task-312-c-photo-posts-8cfde6` (staccato, fermo) e una seconda sessione
+  «TASK-598 parte 0» aperta per sbaglio, senza commit, segnalata.
+
+### 8. Scelte tecniche (decise dall'agente su delega dell'utente)
+
+1. **A–D senza migrazione**: l'allenamento da Salute si salva con
+   `runs.source = 'file'`, come un file: per il server è identico (stessa
+   traccia, stesse regole, «Imported»). Un valore nuovo serve solo con E,
+   dove l'attribuzione al provider è obbligatoria.
+2. **Un solo lettore di traccia**: anche con E, il server può passare al
+   telefono il FIT e il telefono lo legge con `imports/fit.ts` di oggi,
+   invece di un secondo lettore in Python. Da confermare nel part 0 di E.
+3. **Nessun aggregatore a pagamento** (Terra, Rook, Sahha): costano e
+   aggiungono un terzo che vede i dati, come già scartato in 312 E.
+
+## Criteri di accettazione (parte 0)
+
+- [x] Cosa esiste già, con i rimandi a 312, 321, 467, 489, 547.
+- [x] Una tabella per marca con fonti e date.
+- [x] Cosa fa l'utente da sé, privacy, parti con i file, incroci.
+- [ ] Le scelte 1–4 dell'utente scritte qui.
+- [ ] ADR-0464 in `docs/DECISIONS.md` («Voci nuove» e indice).
+- [ ] Il via del Coordinatore alle liste dei file prima del codice.
+
+## File toccati (parte 0)
+
+```
+docs/tasks/TASK-598.md      (nuovo)
+docs/DECISIONS.md           (ADR-0464, a scelte chiuse)
+```
+
+## Fuori scope
+
+- Strava come fonte (deciso il 23-11: resta il file).
+- Gli allenamenti senza traccia (Garmin via Salute) come attività senza
+  mappa: oggi restano in grigio (scelta 2 di 312 D); un'idea per dopo.
+- Mandare la forma all'orologio: TASK-599.
+- Polar e Wahoo: restano come deciso in 312 E.
+
+## Fonti (lette il 2026-12-08)
+
+- Garmin, «Garmin Connect Developer Program — Overview» (livelli Personal,
+  Starter, Enterprise; push/pull; storico), developer.garmin.com/gc-developer-program/overview/ **[U]**
+- Garmin, «API Brand Guidelines», developer.garmin.com/brand-guidelines/overview/ **[U]**
+- Paincave, «Garmin's API Shake-Up» (26-10-2026: riapertura del 21-10,
+  costi da DC Rainmaker, clausola 5.2(o)), paincave.io/blog/garmin-api-changes-training-data-2026 **[T]**
+- Open Wearables / Momentum, «Garmin Connect Developer Program reopened»
+  (ottobre–novembre 2026), openwearables.io/blog/garmin-connect-developer-program-reopened **[T]**
+- Terra, «Garmin's Connect Developer Program is paused» (7-9-2026),
+  tryterra.co/blog/garmin-connect-developer-program-pause **[T]**
+- Rook, «Can You Still Get Garmin Connect API Access in 2026?» (29-9-2026),
+  tryrook.io/blog/garmin-connect-api-access/ **[T]**
+- the5krunner, «Garmin to add Health Connect support to Apple» (20-6-2025:
+  la traccia non va in Apple Salute), the5krunner.com/2025/06/20/… **[T]**
+- Forum Garmin, thread 352961 («does not sync workout routes … to Apple
+  Health») **[T]**
+- Google, «Garmin e Health Connect» (mappe e tracce non condivise),
+  support.google.com/googlehealth/answer/14236613 **[U Google]**
+- Suunto, API Zone e FAQ (chi può entrare, gratis, ≤ 2 settimane, FIT,
+  webhook, OAuth2), apizone.suunto.com e apizone.suunto.com/faq **[U]**
+- Coros, «Submit an API Application» (support.coros.com, articolo
+  17085887816340; requisiti, `api@coros.com`, MCP self-service): letto dai
+  risultati di ricerca, la pagina risponde 403 ai fetch **[U, indiretto]**
+- the5krunner, «New COROS MCP» (13-5-2026), the5krunner.com/2026/05/13/coros-mcp-ai-data/ **[T]**
+- App Store, schede di Coros (id1277625343) e Suunto (id1230327951):
+  sincronizzazione con Salute **[U]**
+- TASK-312 «Studio D» e «Studio E» (2026-11-23), con le loro fonti.
+
+## Esito
+
+*(a fine parte 0)*

@@ -193,6 +193,7 @@ risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
 | 2026-12-08 15:36 circa | scelta 13, le bozze degli schermi: «Sì, vanno bene» |
 | 2026-12-08 15:40 circa | lo stile: «rendili un pelo più moderni e futuristici stile apple magari con più colori» |
 | 2026-12-08 15:50 circa | la bozza 2 (vetro, un colore per sport): «Sì, questa» |
+| 2026-12-08 16:00 circa | i cinque testi nuovi degli schermi: «Sì, approvo» |
 
 ## Proposta
 
@@ -357,7 +358,7 @@ In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
 | Map | Mappa |
 | Who can see me on the Live map | Chi può vedermi sulla mappa Live |
 | Nobody · Followers · Everyone | Nessuno · Chi mi segue · Tutti |
-| Followers see where you are while you are active. | Chi ti segue vede dove sei mentre fai sport. |
+| ~~Followers see where you are while you are active.~~ (sostituita il 2026-12-08, vedi «Testi degli schermi») | ~~Chi ti segue vede dove sei mentre fai sport.~~ |
 | Everyone else sees an approximate dot, never your start or finish. | Gli altri vedono un punto approssimato, mai la partenza né l'arrivo. |
 | I am 18 or older | Ho almeno 18 anni |
 | Nobody is out right now | Nessuno è fuori in questo momento |
@@ -373,14 +374,16 @@ In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
 | {name} started {sport} | {name} ha iniziato: {sport} |
 | Invite | Invita |
 
-### Testi degli schermi — **proposti, in attesa del sì dell'utente**
+### Testi degli schermi — **approvati dall'utente il 2026-12-08** («Sì, approvo»)
 
 Nati con le bozze degli schermi (scelta 13). Riletti sull'app
 (`apps/mobile/src/i18n/it.ts`, main `9c4481ba`): cinque esistono già e si
 riusano così come sono, senza chiedere — «Watch live» / «Guarda dal
 vivo» (al posto di «Follow live» delle bozze), «Message» / «Messaggio»,
 «Profile» / «Profilo», «Distance» / «Distanza», «Time» / «Tempo». La riga
-di «Everyone» resta quella approvata sopra. Nuovi, da approvare:
+di «Everyone» resta quella approvata sopra. Nuovi, approvati così come
+sono (la riga di «Followers» qui sotto **sostituisce** quella della
+tabella sopra); de/fr/es nella parte D:
 
 | en | it | Dove |
 |---|---|---|

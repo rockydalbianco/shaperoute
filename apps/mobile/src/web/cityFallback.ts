@@ -25,7 +25,7 @@
 import { isRecord } from "../api/guards";
 import {
   MAX_PLACES,
-  NEAR_DECIMALS,
+  nearParams,
   parsePhotonResponse,
   PHOTON_URL,
   type Place,
@@ -93,10 +93,10 @@ export function photonQuestion(path: string, search: string): string | null {
     ) {
       return null;
     }
-    // Rounded again here: a third party never hears more than the square.
+    // Rounded again here, as every position sent to Photon is (photon.ts):
+    // a third party never hears more than the square.
     return (
-      `${photonReverseUrl()}?lat=${lat.toFixed(NEAR_DECIMALS)}` +
-      `&lon=${lon.toFixed(NEAR_DECIMALS)}&radius=${NEARBY_KM}` +
+      `${photonReverseUrl()}?${nearParams([lat, lon])}&radius=${NEARBY_KM}` +
       `&layer=${CITY_LAYER}&limit=${NEARBY_LIMIT}`
     );
   }

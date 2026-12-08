@@ -345,6 +345,56 @@ Cosa ne segue, per la parte S e per A2:
   parte per svuotare il browser sarebbe una scelta di prodotto nuova: non
   è nel task.
 
+**Come è stata scritta** (PR #2241, 9 dicembre 2026; scelte tecniche
+dell'agente su delega, lette dal Coordinatore e da una revisione di
+sicurezza indipendente, rapporto in `out/coordinatore/review-2241.md`):
+
+- `web_session.py` è un middleware ASGI **fuori** da `CheckAccess`. Tocca
+  solo le richieste con `Origin` uguale a `https://app.getmuw.app`
+  (costante, nessuna variabile la allarga). Con la chiave del web e
+  quell'origine: scarta ogni `Authorization` arrivato, mette il token del
+  cookie come `Authorization: Bearer` nella richiesta e la segna. Così
+  nessun altro modulo dell'API cambia.
+- Dall'origine dell'app passa **solo** la chiave del web; la chiave del web
+  senza quell'origine non apre niente.
+- `POST /session` e `POST /accounts` dal web rispondono `{"user": …}` e il
+  token sta solo nel cookie. `POST /session/{provider}` dal web risponde
+  503: la sua risposta ha il token nel corpo. Una prova legge il contratto
+  servito: le risposte con un `token` sono queste tre e nessun'altra.
+- Il cookie viene riscritto a ogni `GET /me` riuscito (90 giorni
+  dall'ultimo uso) e cancellato a ogni risposta di `DELETE /session`,
+  qualunque sia, e a un `DELETE /me` riuscito. Entrare di nuovo chiude la
+  riga della sessione che il browser aveva.
+- Ogni risposta al web senza un `Cache-Control` suo porta `no-store`.
+- Il nome del cookie è confrontato togliendo solo spazio e tab: un nome
+  con 0xA0, 0x85 o 0x1F davanti a `__Host-`, che un host fratello potrebbe
+  scrivere per tutto il dominio, non è il nostro.
+- All'avvio la chiave del web è controllata accanto a quella dei telefoni
+  (`__main__.py`): troppo corta, o uguale a quella dei telefoni, e l'API
+  non parte.
+
+**Condizione dell'accensione — parte S2** (punto 1 della revisione; non
+blocca il merge di S, blocca la variabile sul server): la chiave del web è
+nel JavaScript pubblico, quindi chiunque mandi un `Origin` finto da un
+programma passa `CheckAccess` su **ogni** percorso, e solo i POST hanno un
+limite. `GET /places` spende la quota di Geoapify; `POST /route-jobs` vale
+30 al minuto per indirizzo, 5–50 s di calcolo l'uno. Prima dell'accensione
+serve una delle due: una lista dei percorsi ammessi alle richieste del web
+(quelli che l'app web chiama davvero, da A2 in poi), oppure un limite per
+indirizzo anche sui GET che costano. La lista file di S2 va al Coordinatore
+prima di partire.
+
+**Da passare ad A2** (il lato app): le chiamate con le credenziali
+(`credentials: "include"`), mai un `Authorization`; la risposta di accesso
+senza `token`; se «Sign out» non riceve risposta (rete, errore 500 senza
+intestazioni) il cookie può restare, e l'app deve dire che l'uscita non è
+riuscita invece di mostrarsi uscita.
+
+**Dei passi server del Coordinatore** (fuori dal codice): HSTS su `api.` e
+`app.`; registri di Caddy senza cookie; CSP stretta anche sulle pagine HTML
+che l'API serve (`/live`, `/post`, `/password/reset`); `app.` servita dallo
+stesso server di `api.` (Safari); `frame-ancestors 'none'`.
+
 ## Le fette
 
 Ogni fetta è una PR con la sua lista di file, mandata prima al Coordinatore.
@@ -362,6 +412,9 @@ Ogni fetta è una PR con la sua lista di file, mandata prima al Coordinatore.
 - **D — allenamento, alimentazione, gruppi, messaggi, attrezzatura**, con
   la loro disposizione larga.
 - **S — la sessione nel browser** («i»): server, parte a sé, prima di E.
+- **S2 — cosa apre la chiave del web**: condizione dell'accensione, non
+  del merge di S (vedi «i», in fondo). Prima che la variabile
+  `SHAPEROUTE_WEB_API_KEY` venga proposta per il server.
 - **E — pubblicazione**: sottodominio, Caddy, CORS in produzione, cookie,
   privacy («This website» e l'app web), pagina di accesso linkata dalla
   vetrina. Passi del Coordinatore, ognuno col sì dell'utente a lui.
@@ -476,7 +529,10 @@ moduli puri; nessun file dell'app li importa ancora.
 
 *(parte S, 9 dicembre 2026)* Le due scelte dell'utente sono fatte («i»):
 sessione di 90 giorni come sul telefono; «Sign out» non cancella i dati
-tenuti nel browser.
+tenuti nel browser. Codice scritto: PR #2241, in bozza fino alla revisione
+di sicurezza (fatta: niente di bloccante, i punti corretti nella stessa
+PR). Spenta senza `SHAPEROUTE_WEB_API_KEY`; l'accensione aspetta la parte
+S2. `docs/API.md` e `docs/DEPLOY.md`: ancora da scrivere, dopo il merge.
 
 Aspetta: A2 al taglio nativo; la parte S dopo l'approvazione della lista
 file da parte del Coordinatore (PR in bozza fino alla sua lettura delle

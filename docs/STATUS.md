@@ -25,6 +25,8 @@ dell'utente, una pubblicazione alla volta, dal Coordinatore (`AGENTI.md`).
 
 ## Prossimo passo
 
+**TASK-600 D** (piani a forme): l'utente prova la bozza #2251 coi passi in
+`tasks/TASK-600.md` e dice sì al Coordinatore.
 **La prova generale sul telefono** fatta dall'utente il 2026-11-26
 sull'OTA 25: 18 controlli «ok», nessun «no»; chiusi 355, 417, 424, 431.
 Poi, lo stesso giorno, anche 466, 214 e 496 «ok». Restano da provare,
@@ -84,6 +86,11 @@ condiviso da una giornata pubblicata che entra in classifica.
 Al massimo 5 righe per task: stato, «File toccati» occupati adesso (branch o
 PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
 
+- **TASK-600 — I piani a forme** · ADR-0466; 0, A, B, C in `main`, A sul
+  server (passo 49). D (interruttore acceso + nota alla prima apertura) in
+  bozza #2251: aspetta la prova dell'utente e il suo sì al Coordinatore,
+  poi l'OTA. File: `gym/shapePlansOn.ts`, `gym/shapeNoteSeen.ts`,
+  `gym/GymDrawGuide.tsx` · `tasks/TASK-600.md`
 - **TASK-597 — Il controllo di sicurezza per chi esce da solo** · ADR-0463;
   parte 0 (solo documenti) chiusa il 2026-12-08: scelte, testi e paragrafo
   della privacy approvati dall'utente. Prossimo: la lista dei file della

@@ -93,7 +93,9 @@ Alla fine deve essere vero che:
    entro l'ora di rientro scelta alla partenza, (b) fermo, o telefono muto,
    per 20 minuti. Prima il telefono chiede «Tutto ok?»; senza risposta in
    5 minuti partono gli avvisi. «Sono arrivato» chiude tutto.
-3. **I testi** — da chiedere (bozza sotto, «Testi»).
+3. **I testi** — **approvati dall'utente** (2026-12-08, «Sì, approvo»):
+   la tabella sotto, «Testi», così com'è; de, fr, es mostrati nella PR
+   dell'app.
 4. **La privacy** — da chiedere (bozza sotto, «Privacy»).
 
 ## Proposta
@@ -258,7 +260,7 @@ Nessuna modifica a file di TASK-592 in questa parte 0.
   bene» o 24 h risponde `410`.
 - Nessun indirizzo email nei log.
 
-### Testi — bozza, da approvare dall'utente
+### Testi — **approvati dall'utente il 2026-12-08** («Sì, approvo»)
 
 Nell'app (en / it; de, fr, es nella PR dell'app, mostrati all'utente):
 

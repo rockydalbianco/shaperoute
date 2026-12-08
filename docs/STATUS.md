@@ -226,6 +226,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-03. Server #1888 (poi un passo sul server), app #1889 (poi OTA):
   aspettano il sì dell'utente ai due testi e le foto della riga. File:
   `strava.py`, `app.py` (`gpx_file_name`), `StravaActivityRow.tsx`, `api/gpx.ts`, i18n · `tasks/TASK-547.md`
+- **TASK-594 — MuW nel browser: la stessa app su web e desktop** · ADR-0460;
+  chiesto dall'utente il 2026-12-08. Parte 0 (solo documenti) scritta;
+  nessun codice. La parte A aspetta l'ordine del Coordinatore e il vincolo
+  dell'impronta nativa (dipendenze nuove). Annunci spenti fino alla società.
+  File: — · `tasks/TASK-594.md`
 
 In attesa (Fermo — in attesa nel task file, nessun file occupato; si
 riprendono col sì dell'utente). Aspettano la società o servizi esterni:

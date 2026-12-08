@@ -769,9 +769,22 @@ che passano dall'utente.
 
 L'utente ha detto sì ai testi qui sotto («continua si ai testi»,
 2026-12-08 ~15:00Z): la Storia senza testi nuovi e i sei nomi dei badge.
-Restano da scrivere le righe «come si prende» di ogni badge, che la sezione
-«Badge» del proprio profilo mostra (`BadgesSection.tsx`), e dove si vedono
-i badge ancora da prendere.
+Poi «Sì, così» (2026-12-08): i badge del calcio compaiono nella sezione
+«Badge» del proprio profilo solo dopo la prima partita registrata, ognuno
+con la riga «come si prende»:
+
+| Badge | Come si prende (inglese) | Italiano |
+| --- | --- | --- |
+| Prima partita | Record a match with MuW and publish it. | Registra una partita con MuW e pubblicala. |
+| 10 partite | Publish 10 matches recorded with MuW. | Pubblica 10 partite registrate con MuW. |
+| 50 partite | Publish 50 matches recorded with MuW. | Pubblica 50 partite registrate con MuW. |
+| Primo gol | Publish a match with a goal of yours. | Pubblica una partita con un tuo gol. |
+| Tripletta | Publish a match with 3 goals of yours. | Pubblica una partita con 3 tuoi gol. |
+| 10 km in una partita | Publish a match of {distance} or more, recorded outdoors. | Pubblica una partita di {distance} o più, registrata all'aperto. |
+
+Al chiuso i km sono stimati dai passi: per «10 km in una partita» contano
+solo le partite all'aperto. Le altre contano anche al chiuso. Tedesco,
+spagnolo e francese (al «tu») li scrive l'agente con il codice.
 
 **G2, la Storia di Instagram.** È la stessa immagine della scheda del post
 (scelta 11), condivisa dal bottone che c'è già. Previsione: nessun testo

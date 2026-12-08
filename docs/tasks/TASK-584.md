@@ -263,6 +263,23 @@ piedi, il Wide-angle fold visto dall'alto, i 5 respiri con la stessa figura.
 **L'utente approva figure, nomi e testi della A3 così come sono («Sì,
 approvo», 2026-12-08).** Non è una previsione.
 
+## Parte B — testi e tappe approvati (2026-12-08)
+
+Gli 8 corsi, con nomi, descrizioni, titoli delle tappe nelle cinque lingue
+e le posizioni di ogni tappa, sono in `out/yoga-corsi/v2/TESTI-B.md` nel
+checkout principale. **L'utente li approva così come sono («Sì, approvo»,
+2026-12-08).**
+
+«Balance» c'è già nell'app come «Bilancio», quindi il corso si chiama
+«Better balance». Le chiavi sono `course_core`, `course_balance`,
+`course_heart`, `course_breathe`, `course_twists`, `course_upside`,
+`course_cyclists` e `course_journey`. Nessuno di questi corsi compare in
+Stretching.
+
+File (lista mandata al Coordinatore): `yoga/courses.ts`,
+`yoga/courseText.ts`, i18n ×4, `yoga/courses.test.ts`,
+`yoga/courseText.test.ts`, `yoga/CoursesPage.test.tsx`.
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-584.md`, `docs/STATUS.md`, `docs/DECISIONS.md`

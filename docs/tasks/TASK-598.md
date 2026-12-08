@@ -1,7 +1,7 @@
 # TASK-598 — Le attività dell'orologio in MuW senza registrarle due volte (Garmin, Coros, Suunto)
 
-**Stato**: Parte 0 — in attesa delle scelte dell'utente · 2026-12-08
-**ADR**: ADR-0464 (riservata dal Coordinatore; la voce si scrive a scelte chiuse)
+**Stato**: Parte 0 chiusa · 2026-12-08 (quattro scelte dell'utente); A e B aspettano il via del Coordinatore
+**ADR**: ADR-0464 (Accettata)
 **Branch**: `docs/TASK-598-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
 
@@ -187,6 +187,19 @@ dettaglio dopo aver letto l'accordo vero ricevuto con la domanda.
    le traduzioni. *Proposta*: «New from your watch» · «2 workouts with a
    route in Apple Health. Add them to MuW?» · pulsanti «Add» e «Not now».
 
+**Le risposte dell'utente (2026-12-08)**, una per volta:
+
+1. «Sì, così»: le API di Garmin, Suunto e Coros dopo la società (parte
+   E); adesso A e B con Apple Salute via OTA, poi C e D col taglio nativo.
+2. «Sì, propone»: la scheda nel Feed propone gli allenamenti nuovi con
+   traccia; l'utente li aggiunge con un tocco. MuW non pubblica mai da
+   sola.
+3. «Sì, fuori»: le attività arrivate dall'orologio sono «Imported» e non
+   contano per Play, livelli e badge, come gli import di oggi (ADR-0272).
+4. «Approvo»: i testi della scheda come proposti, al singolare «1 workout
+   with a route in Apple Health. Add it to MuW?»; «Not now» la nasconde
+   finché non arriva un allenamento nuovo. Traduzioni col codice.
+
 ### 7. Incroci con altri task
 
 - **TASK-312 D** (Fermo — in attesa): la parte A **è** il suo codice. Il
@@ -222,8 +235,8 @@ dettaglio dopo aver letto l'accordo vero ricevuto con la domanda.
 - [x] Cosa esiste già, con i rimandi a 312, 321, 467, 489, 547.
 - [x] Una tabella per marca con fonti e date.
 - [x] Cosa fa l'utente da sé, privacy, parti con i file, incroci.
-- [ ] Le scelte 1–4 dell'utente scritte qui.
-- [ ] ADR-0464 in `docs/DECISIONS.md` («Voci nuove» e indice).
+- [x] Le scelte 1–4 dell'utente scritte qui.
+- [x] ADR-0464 in `docs/DECISIONS.md` («Voci nuove» e indice).
 - [ ] Il via del Coordinatore alle liste dei file prima del codice.
 
 ## File toccati (parte 0)
@@ -272,4 +285,9 @@ docs/DECISIONS.md           (ADR-0464, a scelte chiuse)
 
 ## Esito
 
-*(a fine parte 0)*
+Parte 0 chiusa il 2026-12-08: API di Garmin, Suunto e Coros dopo la
+società; adesso A («From Apple Health») e B (la scheda che propone) via
+OTA, poi C e D col taglio nativo; fuori dal gioco; testi approvati.
+ADR-0464. Prossimo passo: la lista dei file di A al Coordinatore, poi il
+codice in una sessione sua; e su un iPhone con Coros o Suunto, la prova di
+quali app scrivono «Workout Routes» in Salute.

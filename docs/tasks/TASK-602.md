@@ -1,6 +1,6 @@
 # TASK-602 — La forma di gruppo: un gruppo disegna insieme una forma grande, un pezzo a testa
 
-**Stato**: In corso (parte 0 chiusa il 2026-12-08; A in PR #2230) · **ADR**: ADR-0468
+**Stato**: In corso (parte 0 chiusa il 2026-12-08; A in main 69edb6bc, #2230; B in PR #2244) · **ADR**: ADR-0468
 **Fase**: 5 · **Branch della parte 0**: `docs/TASK-602-part-0` (senza PR) ·
 **Documenti della A**: `docs/TASK-602-a` (senza PR, contiene anche la parte 0)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
@@ -380,3 +380,11 @@ Python e 4 TS. Quattro precisazioni tecniche in ADR-0468 precisazione A
 famiglie, penna alzata rifiutata). Documenti (`API.md`, `DATABASE.md`,
 ADR) su `docs/TASK-602-a`, senza PR. Restano B, C, privacy e accensione,
 ognuna col via di fork 6; il passo del server e l'OTA col sì dell'utente.
+
+Parte B in PR #2244 (`feat/TASK-602-b-group-shapes-app`, da main
+be28a524): la cartella `apps/mobile/src/groupShapes/` (API, sezione,
+modulo, pagina, scelta dell'attività, pezzo sulla mappa) dietro
+`GROUP_SHAPES_ON` spento, più `GroupPage.tsx`, `groupDoor.ts`, l'export di
+`FavoritePicker`, i testi approvati in quattro tabelle e due righe nei
+controlli dei testi (ADR-0468 precisazione B). Restano C, privacy e
+accensione.

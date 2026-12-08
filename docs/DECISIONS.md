@@ -711,6 +711,7 @@ lasciando le righe d'indice.
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 - ADR-0468 — La forma di gruppo (TASK-602): un gruppo disegna insieme una forma grande da un percorso già fatto, tagliata in pezzi uguali lungo la strada, uno a testa; «pezzo fatto» dal server con `score_track` (copertura ≥ 80 %), legato alla corsa in modo esplicito; cooperativa, nessuna classifica; mai la traccia di un altro; motore invariato, nessuna AI · 2026-12-08 · Accettata
 - ADR-0468, precisazione A (TASK-602) — Le forme di gruppo sul server: nessun interruttore (come TASK-592 A, l'interruttore è dell'app nella parte B), corsa partita nei giorni della forma, sport per famiglie (a piedi, in bici), percorsi a penna alzata rifiutati, legame con la `key` della corsa, taglio TS in `shared-types` · 2026-12-08 · Accettata
+- ADR-0468, precisazione B (TASK-602) — Le forme di gruppo nell'app: pezzo collegato a mano con «Use an activity I did» (activitiesDoor.ts invariato), forma da un Preferito, «Start» porta il tratto sulla mappa e torna alla forma, due eccezioni nei controlli dei testi · 2026-12-09 · Accettata
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 
 
@@ -13486,3 +13487,42 @@ dell'ADR-0468 si sono fatti più precisi, e uno è cambiato.
 invisibili finché l'app non le usa; la parte B accende l'app dietro il suo
 interruttore. `data_copy.USER_COLUMNS` elenca le tre colonne verso
 `users`.
+
+## ADR-0468, precisazione B (TASK-602) — Le forme di gruppo nell'app: collegamento a mano, forma da un Preferito
+
+**Stato**: Accettata · 2026-12-09 · TASK-602 parte B (PR #2244). Lista dei
+file approvata dal Coordinatore (fork 6); le scelte qui sotto sono **decise
+dall'agente su delega dell'utente**, dentro i testi che l'utente ha
+approvato il 2026-12-08.
+
+**Contesto**: la parte B mette le forme di gruppo nell'app (cartella nuova
+`apps/mobile/src/groupShapes/`), dietro `GROUP_SHAPES_ON` spento. Due punti
+dell'ADR-0468 si potevano fare in più modi.
+
+**Decisione**:
+
+1. **Il pezzo si collega a mano**, con «Use an activity I did» (testo
+   approvato 5): chi tiene il pezzo sceglie un'attività già salvata,
+   registrata con MuW, dello sport della forma e partita nei suoi giorni;
+   l'API decide se basta. Nessun collegamento automatico dopo il
+   salvataggio: `activities/activitiesDoor.ts`, il file che salva le corse,
+   non cambia (è caldo e condiviso da molti task), e nessuna corsa riempie
+   un pezzo senza che lo si voglia (come il punto 4 dell'ADR).
+2. **La forma nasce da un Preferito** («Pick a route from your favorites»,
+   testo 4, con il selettore delle uscite di gruppo): un percorso fatto con
+   Disegna si salva prima col cuore. `FavoriteHeart.tsx` non cambia.
+3. **«Start» porta sulla mappa solo il tratto del pezzo**, come un
+   Preferito (`favorites.show`, come la pagina di un'uscita); la «←» della
+   sua carta riapre la pagina del gruppo con la forma sopra
+   (`groupDoor.openGroupShape`). `App.tsx` e `ProfileLayer.tsx` non
+   cambiano.
+4. **Due eccezioni nei controlli dei testi**, approvate da fork 6, senza
+   cambiare i testi approvati: «Time is up: {done} of {total} pieces
+   drawn.» in `PLURAL_WITH_T` (i pezzi sono sempre almeno 2) e «Dessinez
+   ensemble» in `ALLOWED` del francese (un «vous» plurale rivolto al
+   gruppo, non di cortesia).
+
+**Conseguenze**: le push che aprono la forma restano alla parte C
+(`notificationTap.ts`, `openTarget.ts`); l'accensione di
+`GROUP_SHAPES_ON` viene dopo il passo del server con la `0116` e la frase
+dell'informativa online, col sì dell'utente.

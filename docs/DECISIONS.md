@@ -11409,9 +11409,11 @@ L'utente ha confermato che la pubblicità arriva con la società (scelta del
    è «Proposta».
 5. **L'impronta nativa non si muove per il web.** La PR che aggiunge le
    dipendenze entra in `main` solo a un taglio nativo, oppure dopo la prova
-   su una copia pulita che le impronte iOS e Android sono le stesse. Si
-   prova prima se le dipendenze possono stare in un pacchetto `apps/web`
-   dello stesso workspace, fuori da `apps/mobile/package.json`.
+   su una copia pulita che le impronte iOS e Android sono le stesse. Un pacchetto
+   `apps/web` a parte non lo evita: è nello stesso workspace e cambia lo
+   stesso `package-lock.json`. Perciò la parte A si divide: A1, moduli
+   puri in file nuovi che nessun file dell'app importa, entra subito; A2,
+   dipendenze e configurazione, resta bozza fino al taglio.
 6. **Annunci spenti senza SDK.** Un interruttore, falso; finché è falso la
    pagina non carica nessuno script pubblicitario e non fa nessuna richiesta
    a una rete pubblicitaria. Accenderlo è un task a parte, dopo la società.

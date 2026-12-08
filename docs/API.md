@@ -5718,6 +5718,70 @@ codice e le condizioni (`GALLERY_SQL`, `GALLERY_STATE_SQL`) in
   post (parte C).
 - Tolto resta tolto anche se l'interruttore si spegne e si riaccende.
 
+**Le pagine (parte B).** Non le scrive l'API a ogni visita: le scrive
+`python -m shaperoute_api.gallery_build --out DIR` (`gallery_build.py`),
+pagine statiche che Caddy serve da `/srv/getmuw-gallery/current`
+(`deploy/gallery.sh`, ogni 5 minuti dal timer della parte E, col sì
+dell'utente; fino ad allora solo a mano con `--dry-run`, che legge e conta
+e non scrive, non segna e non manda niente).
+
+- **Una lettura** (`BUILD_SQL`, dentro `GALLERY_SQL`), dal più recente;
+  ogni disegno diventa una scheda (`gallery_page.py`, funzioni pure): la
+  linea **senza i primi e gli ultimi 300 m** misurati lungo la linea,
+  ridotta a 2000 punti, girata dritta come la mostra l'app, sfoltita (al
+  più 300 punti) e messa
+  in un quadrato 100 × 100 con un decimale: **nessuna coordinata**. Una
+  linea che, tagliata, resta sotto 1 km non entra. Poi cosa disegna (la
+  forma, la parola, o «Drawing»), lo sport, i km, «by {username}». Mai
+  titolo, città, giorno, orari, foto, né l'id del disegno: «Report» è un
+  `mailto:` con un riferimento (`ref_of`, 12 cifre esadecimali) che non
+  riporta all'id; chi gestisce MuW lo ritrova con `gallery_build --find REF`.
+- **Pagine**: `gallery/index.html` (gli ultimi 60 e l'elenco delle
+  sezioni), una per forma, `words/`, `drawings/`, ognuna a pagine di 60
+  fino a 10; `gallery/sitemap.xml`. `robots` `index, follow, noarchive`,
+  `referrer` `no-referrer`, niente JavaScript, lo stile `/styles.css` del
+  sito. **Sotto 12 disegni nessuna pagina**: la build è vuota.
+- **Scrittura**: ogni build in `DIR/build-<ora>/` (prima con un nome
+  nascosto), poi `DIR/current` spostato sopra con un rename; se le pagine
+  sono identiche a quelle di prima (`DIR/fingerprint`) non scrive niente;
+  tiene le due più recenti.
+- **Parole, foto e disegni a mano**: prima delle pagine la build segna
+  `waiting` quelli non ancora chiesti (al più 20 per giro) e manda **una**
+  email a `SHAPEROUTE_REPORTS_TO`: la linea come la mostrerebbe la
+  galleria, cosa disegna, sport e km (niente nome, niente titolo), e due
+  link, «Show in the gallery» e «Keep it out». Il segno `waiting` si scrive
+  **dopo** l'invio riuscito: un'email che non parte, o una build fermata a
+  metà, e la build dopo richiede. Senza le quattro variabili delle
+  segnalazioni non manda e non segna niente. Della parola l'email e le
+  pagine mostrano solo lettere e cifre (`clean_word`, al più 40).
+- **Forma del catalogo** vuol dire un nome di `route_engine.shapes`
+  (`CATALOG_SQL`): `runs.shape` è quello che manda l'app, testo libero per
+  chi scrive la richiesta a mano. Qualunque altro valore, anche `""`, passa
+  dalla revisione come una parola; l'etichetta di una forma viene dal
+  catalogo, mai dalla riga.
+
+| Endpoint | Account | Cosa | Risposta |
+|---|---|---|---|
+| `GET /gallery-review?t=…` | no, né la chiave dell'app | la pagina del link: la linea e un bottone | `200` HTML, `404` HTML |
+| `POST /gallery-review?t=…` | no, né la chiave dell'app | il bottone: scrive `shown` o `kept_out` | `200` HTML, `404` HTML |
+
+- Il link è firmato con `SHAPEROUTE_EMAIL_SECRET` sotto un **prefisso
+  suo** (`gallery-review:`): non si legge mai come il link di una
+  segnalazione, né il contrario. Dice una decisione, un disegno e la
+  scadenza, **7 giorni**.
+- **GET non cambia niente** (un lettore di posta o un antivirus che apre il
+  link non decide). **POST due volte scrive la stessa cosa**: non c'è un
+  uso da spendere. La pagina dopo ha il bottone dell'altra decisione.
+- Un token non nostro, scaduto, di un disegno cancellato o non più in
+  attesa, o senza le variabili delle email: **la stessa pagina `404`**, che
+  non dice niente del disegno. `Cache-Control: no-store`, `noindex`. La
+  pagina dopo il bottone offre l'altra decisione **con la stessa scadenza**
+  del link aperto: un link avuto una volta non diventa eterno.
+- È in `OPEN_PATHS` (`access.py`) come `/report-link`: il token è la sua
+  chiave. Come `/report-link`, **non passa dal limite delle richieste**
+  (per gli `OPEN_PATHS` il controllo esce prima): ogni richiesta costa una
+  firma da controllare e, se buona, una lettura per id.
+
 ### Shape game (TASK-296, ADR-0255)
 
 Il gioco delle forme, parte A: che cosa vale una corsa salvata e le forme

@@ -96,7 +96,7 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
 | 5 | La FTP per i watt? | La scrive l'utente o test dei 20 minuti guidato; senza misuratore, battito o sensazione | **Sì, così** (2026-12-09: «La scrivo o test 20 min»); FTP = 95% della media dei 20 minuti |
 | 6 | Serve un account? | No: calcoli e dati solo sul telefono | **Sì, senza account** (2026-12-09); il server non vede niente; la palestra dal Coach solo con l'account |
 | 7 | Notifica la mattina? | Non adesso | **Sì, subito** (2026-12-09: l'utente sceglie di averla già nella prima versione); ora e testo nella domanda 9 |
-| 8 | La frase fissa sotto il numero | «A suggestion from your data. Listen to your body.» | — |
+| 8 | La frase fissa sotto il numero | «A suggestion from your data. Listen to your body.» | **Approvo** (2026-12-09); le altre tre lingue le traduce l'agente |
 | 9 | Ora e testo della notifica | Notifica locale del telefono (niente server), alle 7:30 cambiabili, spegnibile; testo senza numero: «Good morning. See if you're ready to train today.» — il numero ha bisogno della notte appena finita, che il telefono legge solo quando l'app si apre | — |
 
 ## Paletti (dal Coordinatore, 2026-12-09)

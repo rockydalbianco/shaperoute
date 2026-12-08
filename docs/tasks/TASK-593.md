@@ -7,8 +7,8 @@ dell'utente fuori dalla regola dei tre filoni del 2026-11-26: la parte 0 è
 permessa, il codice aspetta il sì dell'utente e un posto in coda
 **Branch**: parte 0 `docs/TASK-593-part-0` (senza PR, la raccoglie il
 Coordinatore nel lotto di documenti del giorno)
-**ADR**: da chiedere al Coordinatore alla chiusura delle scelte (prossimo
-libero ADR-0464) · numero del task dal Coordinatore (fork 6, 2026-12-08)
+**ADR**: ADR-0469, dal Coordinatore (fork 6, 2026-12-08); si scrive alla
+chiusura delle scelte · numero del task dal Coordinatore (fork 6, 2026-12-08)
 **Nasce da**: TASK-579, scelta 7 (2026-12-07): l'utente ha risposto
 «Studiare subito il video» (ADR-0459, «Dirette»)
 
@@ -225,7 +225,7 @@ chi segue la squadra (la stessa della 579 E).
   stesse regole di chi vede la diretta testuale.
 - **Limite**: chi guarda esce da MuW; niente video dentro l'app.
 
-### Strada 2 — Diretta dentro MuW con un servizio gestito (più avanti)
+### Strada 2 — Diretta dentro MuW con un servizio gestito (non prima della società)
 
 Il telefono trasmette a Cloudflare Stream (o Mux); chi guarda vede il
 video dentro l'app e nella pagina web della live. Solo staff della
@@ -266,8 +266,9 @@ Come la strada 2, ma il video passa da un server nostro su Hetzner
 ### Raccomandazione dell'agente
 
 **Strada 1 adesso**, come piccola parte sopra la diretta testuale della
-579 E; **strada 2 rimandata** a dopo la società, solo categorie adulte e
-pubblico della squadra, con la rilettura di un legale; **strada 3 no**,
+579 E; **strada 2 nessuna promessa**: se ne riparla solo dopo la
+società (niente servizi a pagamento prima), in un task suo, con la
+rilettura di un legale; **strada 3 no**,
 finché i numeri non la giustificano. Il motivo: la strada 1 dà alle
 squadre la diretta che chiedono a costo zero, senza mettere su MuW (e su
 una persona fisica) minori, moderazione in tempo reale e diritti delle
@@ -277,7 +278,9 @@ leghe.
 
 Una domanda per volta, ognuna con la proposta già pronta. Le risposte si
 scrivono qui con le parole dell'utente e la data. Le domande 4–6 servono
-solo se la risposta alla 3 non è «solo il link».
+solo per un futuro task della strada 2, dopo la società: si possono
+lasciare aperte. Tutto ciò che riguarda minori in video è una domanda
+senza un «sì» di partenza.
 
 1. **Gli sport.** La 580 (pallavolo) e la 581 (basket) chiedono se il
    video di 593 vale anche per loro. Proposta: **sì, 593 vale per tutti
@@ -293,17 +296,19 @@ solo se la risposta alla 3 non è «solo il link».
    **Risposta**: —
 3. **Come si trasmette.** Proposta: **strada 1, il link a una diretta
    esterna** (YouTube, Twitch, Facebook) nella pagina della partita, con
-   la push «in diretta» a chi segue la squadra; il video dentro MuW
-   (strada 2) solo dopo la società, in un task suo. Alternative: strada 2
-   subito; nessun video per ora.
+   la push «in diretta» a chi segue la squadra. Il video dentro MuW
+   (strada 2) non si promette: se ne riparla solo dopo la società, in un
+   task suo. Alternativa: nessun video per ora, solo la diretta testuale.
    **Risposta**: —
 4. *(solo con la strada 2)* **Chi filma e chi guarda.** Proposta: filma
    solo lo staff della squadra con età confermata 18+; guardano solo i
    membri della squadra, poi i follower; mai sulla mappa Live per tutti.
    **Risposta**: —
-5. *(solo con la strada 2)* **I minori.** Proposta: video solo nelle
-   categorie adulte; le giovanili fuori finché un legale non dice come
-   raccogliere i consensi anche degli avversari.
+5. *(solo con la strada 2)* **I minori.** Domanda aperta, senza un
+   «sì» di partenza: minori in video sì o no, e a quali condizioni.
+   Proposta dell'agente: nessun minore in video; solo categorie adulte,
+   le giovanili fuori finché un legale non dice come raccogliere i
+   consensi anche degli avversari.
    **Risposta**: —
 6. *(solo con la strada 2)* **La registrazione.** Proposta: nessuna
    registrazione: finita la diretta, il video sparisce.

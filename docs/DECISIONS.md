@@ -11410,7 +11410,8 @@ sceglie un pezzo libero, uno alla volta, N da 2 ai membri (al più 20); da 1
 a 30 giorni, 7 di default, scaduta resta a metà senza «fallito»; i membri
 vedono pezzi, nomi e foto, mai la traccia vera; la carta «Done together» e
 il post nel Feed di chi ha corso un pezzo, senza nomi fuori dal gruppo; i
-17 testi in cinque lingue approvati. Resta la frase dell'informativa.
+17 testi in cinque lingue approvati; la frase dell'informativa approvata
+in inglese e italiano (TASK-602 §«Privacy»).
 
 **Alternative scartate**: allargare le squadre del Gioca (le squadre non
 sono i gruppi, e i loro pezzi non hanno strada); riempire i pezzi coi metri

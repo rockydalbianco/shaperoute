@@ -188,12 +188,25 @@ dell'informativa resta da approvare nella parte «Privacy»:
 - I dati nuovi (la forma, chi tiene e chi ha fatto un pezzo, il legame
   con la corsa) si cancellano con l'account (nome tolto, pezzo che resta
   fatto senza nome) e col gruppo.
-- La frase dell'informativa, in inglese, da approvare (proposta):
+- **La frase dell'informativa**, approvata dall'utente il 2026-12-08
+  («si»), in inglese e in italiano; tedesco, francese e spagnolo nella
+  parte «Privacy», online **prima** dell'OTA che accende la forma:
 
-  > If you take part in a group shape, the group's members see which piece
-  > you hold or finished, with your name and photo. They never see your
-  > track, your times or where you were. We delete this when you delete
-  > your account.
+  > If you take part in a group shape, the group's members see its route
+  > and which piece you hold or finished, with your name and photo. They
+  > never see your recorded track, your times or your pace. If a member
+  > shares the finished shape in the Feed, people outside the group see the
+  > shape and how many members drew it, not your name. We delete your
+  > pieces when you delete your account, and the whole shape when the group
+  > is deleted.
+
+  > Se partecipi a una forma di gruppo, i membri del gruppo vedono il suo
+  > percorso e quale pezzo tieni o hai fatto, con il tuo nome e la tua
+  > foto. Non vedono mai la traccia registrata, i tuoi tempi o il tuo
+  > passo. Se un membro pubblica nel Feed la forma finita, chi è fuori dal
+  > gruppo vede la forma e quanti membri l'hanno disegnata, non il tuo
+  > nome. Cancelliamo i tuoi pezzi quando cancelli l'account, e tutta la
+  > forma quando il gruppo viene cancellato.
 
 ## Le domande per l'utente (una alla volta, ognuna con la proposta)
 
@@ -273,9 +286,10 @@ virgolette del francese con gli spazi fini come nel resto dell'app.
 6. **I testi** (2026-12-08): «Sì, approvati». I 17 testi della tabella
    sopra, nelle cinque lingue, così come sono.
 
-**Parte 0 chiusa** il 2026-12-08: tutte e sei le scelte fatte. Resta da
-approvare la frase dell'informativa (§«Privacy») nella parte «Privacy»,
-prima dell'OTA. La parte A aspetta il via di fork 6 sulla sua lista.
+**Parte 0 chiusa** il 2026-12-08: tutte e sei le scelte fatte, e anche la
+frase dell'informativa (§«Privacy») approvata in inglese e italiano; le
+altre tre lingue nella parte «Privacy», prima dell'OTA. La parte A aspetta
+il via di fork 6 sulla sua lista.
 
 ## File toccati
 

@@ -1,0 +1,1082 @@
+"""The safety check-in (TASK-597 part A1, ADR-0463), in a real PostgreSQL:
+the contacts an account keeps, the check-in armed on a live share, the
+round that asks «Are you OK?» and then warns, and the contacts' page."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from test_drawings import (
+    WallClock,
+    api,
+    code,
+    database,  # noqa: F401  (the fixtures of the drawings' tests)
+    public_id,
+    signed_up,
+    wall,  # noqa: F401
+)
+from test_push import FakeExpo, push_on, put_token
+
+from shaperoute_api import safety_checkins
+from shaperoute_api.db import Database
+from shaperoute_api.expo_push import Expo
+from shaperoute_api.push import Pusher
+from shaperoute_api.safety_checkins import (
+    ALERT_LINK_LIFE,
+    ANSWER_WITHIN,
+    MAX_SAVED_CONTACTS,
+    RESEND_AFTER,
+    STILL_AFTER,
+    SafetyCheckinBody,
+    SafetyCheckinRequestBody,
+    SafetyCheckins,
+    SafetyContactRequestBody,
+    SafetyContactsBody,
+    SafetyLetter,
+    SafetyLiveViewBody,
+    clock_text,
+    email_hash,
+    still_since,
+)
+
+FIXTURES = (
+    Path(__file__).resolve().parents[3] / "packages" / "shared-types" / "fixtures"
+)
+Headers = dict[str, str]
+Point = tuple[float, float]
+START = datetime(2026, 12, 8, 15, 0, tzinfo=UTC)
+MINUTE = timedelta(minutes=1)
+BACK_BY = START + timedelta(hours=2)
+HOME: Point = (46.0670, 11.1210)
+# 0.002° of latitude is about 220 m.
+STEP = 0.002
+ANNA = "anna.rossi@example.com"
+
+
+def fixture(name: str) -> Any:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+class Mailer:
+    """The mailer of part A2, faked: what it was asked to send."""
+
+    def __init__(self) -> None:
+        self.saved: list[tuple[int, str]] = []
+        self.letters: list[SafetyLetter] = []
+
+    def added(self, owner_id: int, email: str) -> None:
+        self.saved.append((owner_id, email))
+
+    def warn(self, letter: SafetyLetter) -> None:
+        self.letters.append(letter)
+
+
+@pytest.fixture(autouse=True)
+def at_the_start(wall: WallClock) -> None:  # noqa: F811
+    wall.t = START
+
+
+@pytest.fixture
+def expo() -> FakeExpo:
+    return FakeExpo()
+
+
+@pytest.fixture
+def mailer() -> Mailer:
+    return Mailer()
+
+
+@pytest.fixture
+def app(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> TestClient:
+    # A walk sends a point a minute, on a test's clock: past the API's
+    # limit of POSTs a minute on the real one.
+    monkeypatch.setenv("SHAPEROUTE_RATE_LIMIT", "0")
+    monkeypatch.setattr(safety_checkins, "SWITCHED_ON", True)
+    client = api(database, wall)
+    state = client.app.state  # type: ignore[attr-defined]
+    state.pusher = Pusher(
+        database, Expo(send=expo), run=lambda task: task(), later=lambda *_: None
+    )
+    state.safety_mailer = mailer
+    return client
+
+
+def turn(app: TestClient, database: Database, wall: WallClock) -> int:  # noqa: F811
+    """One round, as the thread runs it."""
+    state = app.app.state  # type: ignore[attr-defined]
+    return SafetyCheckins(
+        database,
+        wall,
+        pusher=lambda: state.pusher,
+        mailer=lambda: state.safety_mailer,
+    ).round()
+
+
+def person(app: TestClient, name: str) -> Headers:
+    return signed_up(app, email=f"{name}@example.com", username=name)
+
+
+def phone(app: TestClient, who: Headers, name: str, language: str = "en") -> None:
+    push_on(app, who)
+    put_token(app, who, f"ExponentPushToken[{name}]", language=language)
+
+
+def told(expo: FakeExpo, name: str) -> list[dict[str, Any]]:
+    return [m for m in expo.sent if m["to"] == f"ExponentPushToken[{name}]"]
+
+
+def follow(app: TestClient, follower: Headers, followed: Headers) -> None:
+    asked = app.post(f"/users/{public_id(app, followed)}/follow", headers=follower)
+    assert asked.is_success, asked.text
+    accept = f"/me/follow-requests/{public_id(app, follower)}/accept"
+    app.post(accept, headers=followed)
+
+
+def added(app: TestClient, who: Headers, **body: Any) -> Any:
+    return app.post("/me/safety-contacts", json=body, headers=who)
+
+
+def share(app: TestClient, who: Headers, **changes: Any) -> str:
+    body = {**fixture("live-share-request.json"), **changes}
+    answer = app.post("/me/live-shares", json=body, headers=who)
+    assert answer.status_code == 201, answer.text
+    return str(answer.json()["id"])
+
+
+def at(
+    app: TestClient,
+    who: Headers,
+    live: str,
+    wall: WallClock,  # noqa: F811
+    where: Point,
+    state: str = "live",
+) -> None:
+    body = {
+        "points": [{"lat": where[0], "lon": where[1], "at": wall.t.isoformat()}],
+        "stats": {"distance_m": 2200, "duration_s": 600},
+        "state": state,
+    }
+    answer = app.post(f"/me/live-shares/{live}/updates", json=body, headers=who)
+    assert answer.status_code == 200, answer.text
+
+
+def armed(app: TestClient, who: Headers, live: str, contacts: list[str]) -> Any:
+    body = {
+        "back_by": BACK_BY.isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": contacts,
+    }
+    return app.put(f"/me/live-shares/{live}/checkin", json=body, headers=who)
+
+
+def checkin(app: TestClient, who: Headers, live: str) -> dict[str, Any]:
+    answer = app.get(f"/me/live-shares/{live}/checkin", headers=who)
+    assert answer.status_code == 200, answer.text
+    body: dict[str, Any] = answer.json()
+    return body
+
+
+def out(app: TestClient, wall: WallClock) -> tuple[Headers, Headers, str]:  # noqa: F811
+    """ada goes out with bob (followed and following, with a phone) and anna
+    (by email) as contacts, and a check-in back by BACK_BY."""
+    ada, bob = person(app, "ada"), person(app, "bob")
+    follow(app, ada, bob)
+    follow(app, bob, ada)
+    phone(app, ada, "ada", "it")
+    phone(app, bob, "bob", "it")
+    by_person = added(app, ada, public_id=public_id(app, bob)).json()["id"]
+    by_email = added(app, ada, email=ANNA).json()["id"]
+    live = share(app, ada)
+    at(app, ada, live, wall, HOME)
+    answer = armed(app, ada, live, [by_person, by_email])
+    assert answer.status_code == 200, answer.text
+    return ada, bob, live
+
+
+def walking(
+    app: TestClient,
+    who: Headers,
+    live: str,
+    wall: WallClock,  # noqa: F811
+    until: datetime,
+) -> None:
+    """A point a minute, each STEP further north, up to `until`."""
+    n = 0
+    while wall.t < until:
+        wall.t += MINUTE
+        n += 1
+        at(app, who, live, wall, (HOME[0] + n * STEP, HOME[1]))
+
+
+def alert_token(letters: list[SafetyLetter]) -> str:
+    [letter] = [x for x in letters if x.kind == "alert"]
+    assert letter.url is not None
+    return letter.url.rsplit("#c.", 1)[1]
+
+
+# --- The examples of the contract ---
+
+
+def test_the_examples_are_of_the_contract() -> None:
+    SafetyContactRequestBody.model_validate(fixture("safety-contact-request.json"))
+    SafetyContactsBody.model_validate(fixture("safety-contacts.json"))
+    SafetyCheckinRequestBody.model_validate(fixture("safety-checkin-request.json"))
+    SafetyCheckinBody.model_validate(fixture("safety-checkin.json"))
+    SafetyLiveViewBody.model_validate(fixture("safety-live-view.json"))
+
+
+def test_a_contact_is_a_person_or_an_address_not_both() -> None:
+    with pytest.raises(ValueError):
+        SafetyContactRequestBody.model_validate({})
+    with pytest.raises(ValueError):
+        SafetyContactRequestBody.model_validate(
+            {"email": ANNA, "public_id": "7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a"}
+        )
+    body = SafetyContactRequestBody.model_validate({"email": "  Anna@Example.COM "})
+    assert body.email == "anna@example.com"
+
+
+# --- Since when the phone stands still ---
+
+
+def point(lat: float, minute: int) -> dict[str, Any]:
+    return {"lat": lat, "lon": HOME[1], "at": START + minute * MINUTE}
+
+
+def test_the_stillness_starts_at_the_first_point_of_the_last_stretch() -> None:
+    newest_first = [
+        point(HOME[0] + 0.0001, 30),
+        point(HOME[0], 25),
+        point(HOME[0] + 0.01, 10),
+    ]
+    # 0.0001° is 11 m: still; 0.01° is 1.1 km: it moved.
+    assert still_since(newest_first, START) == START + 25 * MINUTE
+    assert still_since([], START) == START
+    assert still_since(newest_first[:2], START) == START + 25 * MINUTE
+
+
+def test_the_times_are_in_the_phone_s_hours() -> None:
+    assert clock_text(datetime(2026, 12, 8, 17, 30, tzinfo=UTC), 60) == "18:30"
+    assert clock_text(datetime(2026, 12, 8, 23, 50, tzinfo=UTC), 120) == "01:50"
+    assert clock_text(datetime(2026, 12, 8, 3, 5, tzinfo=UTC), -300) == "22:05"
+
+
+# --- The contacts ---
+
+
+def test_an_address_is_saved_once_listed_and_removed(
+    app: TestClient, mailer: Mailer
+) -> None:
+    ada = person(app, "ada")
+    first = added(app, ada, email=ANNA)
+    assert first.status_code == 201, first.text
+    again = added(app, ada, email=ANNA.upper())
+    assert again.status_code == 200
+    assert again.json() == first.json()
+    # The one email to the address goes once (part A2 sends it).
+    assert [email for _, email in mailer.saved] == [ANNA]
+    listed = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    assert listed == [first.json()]
+    gone = app.delete(f"/me/safety-contacts/{first.json()['id']}", headers=ada)
+    assert gone.status_code == 204
+    assert (
+        app.delete(f"/me/safety-contacts/{first.json()['id']}", headers=ada).status_code
+        == 404
+    )
+    assert app.get("/me/safety-contacts", headers=ada).json() == {"contacts": []}
+
+
+def test_only_one_s_own_people_are_contacts(app: TestClient) -> None:
+    ada, bob, cleo = person(app, "ada"), person(app, "bob"), person(app, "cleo")
+    stranger = added(app, ada, public_id=public_id(app, cleo))
+    assert stranger.status_code == 404
+    myself = added(app, ada, public_id=public_id(app, ada))
+    assert myself.status_code == 404
+    # A follower only is not one of ada's people: one ada follows is.
+    follow(app, bob, ada)
+    assert added(app, ada, public_id=public_id(app, bob)).status_code == 404
+    follow(app, ada, bob)
+    found = added(app, ada, public_id=public_id(app, bob))
+    assert found.status_code == 201, found.text
+    assert found.json()["person"]["username"] == "bob"
+    assert found.json()["email"] is None
+    # Across a block, nobody, even one followed before.
+    follow(app, ada, cleo)
+    answer = app.put(f"/users/{public_id(app, ada)}/block", headers=cleo)
+    assert answer.status_code == 204
+    assert added(app, ada, public_id=public_id(app, cleo)).status_code == 404
+
+
+def test_an_address_that_stopped_these_emails_is_refused(
+    app: TestClient,
+    database: Database,  # noqa: F811
+) -> None:
+    ada = person(app, "ada")
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO email_stops (email_hash, stopped_at) VALUES (%s, %s)",
+            (email_hash(ANNA), START),
+        )
+    answer = added(app, ada, email=ANNA)
+    assert answer.status_code == 422
+    assert code(answer) == "invalid_request"
+
+
+def test_at_most_ten_contacts(app: TestClient) -> None:
+    ada = person(app, "ada")
+    for n in range(MAX_SAVED_CONTACTS):
+        assert added(app, ada, email=f"friend{n}@example.com").status_code == 201
+    answer = added(app, ada, email="one.more@example.com")
+    assert answer.status_code == 422
+
+
+# --- Arming ---
+
+
+def test_a_check_in_needs_a_share_with_a_map_and_a_time_in_its_life(
+    app: TestClient,
+) -> None:
+    ada = person(app, "ada")
+    contact = added(app, ada, email=ANNA).json()["id"]
+    pool = share(app, ada, activity="swimming", pool_length_m=25)
+    assert armed(app, ada, pool, [contact]).status_code == 422
+    gym = share(app, ada, activity="gym")
+    assert armed(app, ada, gym, [contact]).status_code == 422
+    live = share(app, ada)
+    late = {
+        "back_by": (START - MINUTE).isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [contact],
+    }
+    answer = app.put(f"/me/live-shares/{live}/checkin", json=late, headers=ada)
+    assert answer.status_code == 422
+    too_far = {**late, "back_by": (START + timedelta(hours=25)).isoformat()}
+    answer = app.put(f"/me/live-shares/{live}/checkin", json=too_far, headers=ada)
+    assert answer.status_code == 422
+    unknown = armed(app, ada, live, ["5a1e2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b"])
+    assert unknown.status_code == 404
+    answer = armed(app, ada, live, [contact])
+    assert answer.status_code == 200, answer.text
+    body = answer.json()
+    assert body["state"] == "armed"
+    assert body["contacts"] == [{"id": "1", "person": None, "email": ANNA}]
+
+
+def test_only_the_owner_arms_and_reads_its_check_in(app: TestClient) -> None:
+    ada, bob = person(app, "ada"), person(app, "bob")
+    live = share(app, ada)
+    contact = added(app, bob, email=ANNA).json()["id"]
+    assert armed(app, bob, live, [contact]).status_code == 404
+    assert app.get(f"/me/live-shares/{live}/checkin", headers=bob).status_code == 404
+    assert app.get(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 404
+
+
+# --- The round ---
+
+
+def test_moving_before_the_back_by_time_nobody_is_told(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, START + timedelta(minutes=90))
+    assert turn(app, database, wall) == 0
+    assert checkin(app, ada, live)["state"] == "armed"
+    assert expo.sent == []
+    assert mailer.letters == []
+
+
+def test_late_it_asks_then_warns_each_contact_once(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, bob, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    assert turn(app, database, wall) == 1
+    state = checkin(app, ada, live)
+    assert state["state"] == "asking"
+    assert state["reason"] == "late"
+    [asked] = told(expo, "ada")
+    assert asked["body"] == (
+        "Tutto ok? Sono passate le 18:00, l'ora di rientro."
+        " Se non rispondi entro 5 minuti avvisiamo i tuoi contatti."
+    )
+    assert asked["data"] == {"kind": "safety_check", "share_id": live}
+    assert told(expo, "bob") == []
+    # Before ANSWER_WITHIN, nothing more.
+    wall.t += ANSWER_WITHIN - MINUTE
+    assert turn(app, database, wall) == 0
+    wall.t += MINUTE
+    assert turn(app, database, wall) == 1
+    assert checkin(app, ada, live)["state"] == "alerted"
+    [warned] = told(expo, "bob")
+    assert warned["body"] == (
+        "Controlla come sta ada: ada doveva rientrare entro le 18:00"
+        " e non ha ancora chiuso l'attività."
+    )
+    assert warned["data"] == {"kind": "safety_alert", "share_id": live}
+    [letter] = mailer.letters
+    assert letter.kind == "alert"
+    assert letter.emails == (ANNA,)
+    assert letter.language == "it"
+    assert letter.reason == "late"
+    assert letter.time == "18:00"
+    assert letter.url is not None
+    assert letter.url.startswith("https://getmuw.app/live/#c.")
+    # bob may now open the share in the app.
+    seen = app.get(f"/live-shares/{live}", headers=bob)
+    assert seen.status_code == 200, seen.text
+    # Later rounds warn nobody again.
+    wall.t += 10 * MINUTE
+    assert turn(app, database, wall) == 0
+    assert len(told(expo, "bob")) == 1
+    assert len(mailer.letters) == 1
+
+
+def test_still_for_twenty_minutes_it_asks(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, START + 10 * MINUTE)
+    stopped_at = wall.t
+    # The phone stays where it is, and keeps speaking.
+    here = (HOME[0] + 10 * STEP, HOME[1])
+    while wall.t < stopped_at + STILL_AFTER - MINUTE:
+        wall.t += MINUTE
+        at(app, ada, live, wall, here)
+    assert turn(app, database, wall) == 0
+    wall.t += MINUTE
+    at(app, ada, live, wall, here)
+    assert turn(app, database, wall) == 1
+    state = checkin(app, ada, live)
+    assert state["state"] == "asking"
+    assert state["reason"] == "still"
+    [asked] = told(expo, "ada")
+    assert asked["body"].startswith("Tutto ok? Non ti muovi da 20 minuti.")
+
+
+def test_a_silent_phone_is_still_too(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, bob, live = out(app, wall)
+    walking(app, ada, live, wall, START + 10 * MINUTE)
+    silent_from = wall.t
+    wall.t = silent_from + STILL_AFTER
+    assert turn(app, database, wall) == 1
+    wall.t += ANSWER_WITHIN
+    assert turn(app, database, wall) == 1
+    [warned] = told(expo, "bob")
+    assert warned["body"] == (
+        "Controlla come sta ada: il telefono di ada è fermo, o non manda"
+        " segnale, dalle 16:10, e ada non ha risposto a «Tutto ok?»."
+    )
+    [letter] = mailer.letters
+    assert letter.reason == "still"
+    assert letter.time == clock_text(silent_from, 60)
+
+
+def test_i_m_ok_before_the_warning_warns_nobody(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    assert turn(app, database, wall) == 1
+    answer = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    assert answer.status_code == 200, answer.text
+    body = answer.json()
+    assert body["state"] == "armed"
+    assert body["reason"] is None
+    # Late: thirty minutes more from now.
+    assert datetime.fromisoformat(body["back_by"]) == wall.t + timedelta(minutes=30)
+    walking(app, ada, live, wall, wall.t + ANSWER_WITHIN + MINUTE)
+    assert turn(app, database, wall) == 0
+    assert told(expo, "bob") == []
+    assert mailer.letters == []
+
+
+def test_plus_thirty_minutes_moves_the_back_by_time(
+    app: TestClient, wall: WallClock  # noqa: F811
+) -> None:
+    ada, _, live = out(app, wall)
+    answer = app.post(
+        f"/me/live-shares/{live}/checkin/ok", json={"extend_min": 30}, headers=ada
+    )
+    assert answer.status_code == 200
+    assert datetime.fromisoformat(answer.json()["back_by"]) == BACK_BY + timedelta(
+        minutes=30
+    )
+
+
+def test_i_m_ok_after_the_warning_tells_the_contacts(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    wall.t += 10 * MINUTE
+    answer = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    assert answer.json()["state"] == "ok"
+    ok = told(expo, "bob")[-1]
+    assert ok["body"] == "ada sta bene: ha risposto «Sto bene» alle 18:15."
+    assert ok["data"] == {"kind": "safety_ok", "share_id": live}
+    assert [letter.kind for letter in mailer.letters] == ["alert", "ok"]
+    # The page says so.
+    token = alert_token(mailer.letters)
+    page = app.get("/live/checkin", params={"t": token}).json()
+    assert page["alert"]["ok_at"] is not None
+    # Twice, told once.
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    assert len([m for m in told(expo, "bob") if m["data"]["kind"] == "safety_ok"]) == 1
+
+
+def test_arrived_or_the_end_of_the_share_ends_it(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, _, live = out(app, wall)
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 204
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 204
+    assert checkin(app, ada, live)["state"] == "ended"
+    wall.t = BACK_BY + STILL_AFTER
+    assert turn(app, database, wall) == 0
+    assert expo.sent == []
+    # Another share, finished before its time.
+    _, _, other = out_again(app, ada, wall)
+    at(app, ada, other, wall, HOME, state="finished")
+    assert turn(app, database, wall) == 1
+    assert checkin(app, ada, other)["state"] == "ended"
+    assert expo.sent == []
+
+
+def out_again(
+    app: TestClient,
+    ada: Headers,
+    wall: WallClock,  # noqa: F811
+) -> tuple[Headers, None, str]:
+    [contact, *_] = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    live = share(app, ada)
+    at(app, ada, live, wall, HOME)
+    body = {
+        "back_by": (wall.t + timedelta(hours=1)).isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [contact["id"]],
+    }
+    answer = app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    assert answer.status_code == 200, answer.text
+    return ada, None, live
+
+
+def test_a_contact_blocked_since_or_an_address_stopped_is_not_warned(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, bob, live = out(app, wall)
+    assert (
+        app.put(f"/users/{public_id(app, ada)}/block", headers=bob).status_code == 204
+    )
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO email_stops (email_hash, stopped_at) VALUES (%s, %s)",
+            (email_hash(ANNA), START),
+        )
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    assert turn(app, database, wall) == 1
+    assert told(expo, "bob") == []
+    assert mailer.letters == []
+
+
+def test_without_a_mailer_the_people_are_still_warned(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    app.app.state.safety_mailer = None  # type: ignore[attr-defined]
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    assert turn(app, database, wall) == 1
+    assert len(told(expo, "bob")) == 1
+
+
+def test_part_a1_sends_no_email(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # The app as it is built has no mailer: only part A2 sets one, behind
+    # "safety" in SHAPEROUTE_EMAIL_ROUNDS. Until then no letter leaves.
+    built = api(database, wall)
+    assert built.app.state.safety_mailer is None  # type: ignore[attr-defined]
+
+
+def test_a_check_in_warned_cannot_be_armed_again(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    [contact, *_] = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    body = {
+        "back_by": (wall.t + timedelta(hours=1)).isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [contact["id"]],
+    }
+    answer = app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    assert answer.status_code == 409
+
+
+# --- The contacts' page ---
+
+
+def test_the_contacts_page_shows_the_share_and_why_and_no_more(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    mailer: Mailer,
+) -> None:
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    token = alert_token(mailer.letters)
+    answer = app.get("/live/checkin", params={"t": token})
+    assert answer.status_code == 200, answer.text
+    assert answer.headers["access-control-allow-origin"] == "https://getmuw.app"
+    assert answer.headers["cache-control"] == "no-store"
+    body = answer.json()
+    assert body["live"]["status"] == "live"
+    assert body["live"]["points"]
+    assert body["alert"]["username"] == "ada"
+    assert body["alert"]["reason"] == "late"
+    # No contact, no address.
+    assert "@" not in answer.text
+    assert "bob" not in answer.text
+    # As GET /live shows it, the token of the warning opens nothing else.
+    assert app.get("/live", params={"t": token}).json()["status"] == "expired"
+    unknown = app.get("/live/checkin", params={"t": "A" * 22}).json()
+    assert unknown["live"]["status"] == "expired"
+    assert unknown["alert"] is None
+    assert app.get("/live/checkin", params={"t": "bad"}).json()["alert"] is None
+    # The share stays open while the contacts may need it.
+    with database.connect() as conn:
+        row = conn.execute(
+            "SELECT expires_at FROM live_shares WHERE id = %s", (live,)
+        ).fetchone()
+    assert row is not None
+    assert row["expires_at"] >= wall.t + ALERT_LINK_LIFE
+    # Then nothing.
+    wall.t += ALERT_LINK_LIFE
+    assert app.get("/live/checkin", params={"t": token}).json()["alert"] is None
+
+
+def test_the_contacts_page_needs_no_key(app: TestClient) -> None:
+    from shaperoute_api.access import OPEN_PATHS
+
+    assert "/live/checkin" in OPEN_PATHS
+
+
+# --- What the safety read of #2231 found (F1–F9) ---
+
+
+def warned(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> tuple[Headers, Headers, str]:
+    """out(), late, asked, and the contacts warned."""
+    ada, bob, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    assert turn(app, database, wall) == 1
+    return ada, bob, live
+
+
+def share_row(database: Database, live: str) -> dict[str, Any]:  # noqa: F811
+    with database.connect() as conn:
+        row = conn.execute(
+            "SELECT expires_at, (SELECT count(*) FROM live_share_recipients r"
+            " WHERE r.share_id = s.id) AS recipients"
+            " FROM live_shares s WHERE id = %s",
+            (live,),
+        ).fetchone()
+    assert row is not None
+    return dict(row)
+
+
+def test_i_m_ok_closes_the_contacts_link(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    mailer: Mailer,
+) -> None:
+    ada, bob, live = out(app, wall)
+    before = share_row(database, live)["expires_at"]
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    warned_row = share_row(database, live)
+    assert warned_row["expires_at"] > before
+    assert warned_row["recipients"] == 1
+    token = alert_token(mailer.letters)
+    assert app.get("/live/checkin", params={"t": token}).json()["live"]["points"]
+    app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    # The page: why and when, no position.
+    page = app.get("/live/checkin", params={"t": token}).json()
+    assert page["alert"]["ok_at"] is not None
+    assert page["live"]["points"] == []
+    assert page["live"]["status"] == "stopped"
+    # The share ends when it would have, and bob no longer has it.
+    after = share_row(database, live)
+    assert after["expires_at"] == before
+    assert after["recipients"] == 0
+
+
+def test_i_ve_arrived_after_a_warning_closes_the_link_too(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    mailer: Mailer,
+) -> None:
+    ada, _, live = out(app, wall)
+    before = share_row(database, live)["expires_at"]
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 204
+    token = alert_token(mailer.letters)
+    page = app.get("/live/checkin", params={"t": token}).json()
+    assert page["live"]["points"] == []
+    after = share_row(database, live)
+    assert after["expires_at"] == before
+    assert after["recipients"] == 0
+
+
+def test_a_share_ended_after_a_warning_shows_no_more_position(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    mailer: Mailer,
+) -> None:
+    ada, _, live = warned(app, database, wall)
+    token = alert_token(mailer.letters)
+    before = share_row(database, live)
+    # Finished, no «I'm OK»: the round closes the link.
+    wall.t += MINUTE
+    at(app, ada, live, wall, HOME, state="finished")
+    page = app.get("/live/checkin", params={"t": token}).json()
+    assert page["live"] == {**page["live"], "status": "finished", "points": []}
+    assert page["alert"]["ok_at"] is None
+    assert turn(app, database, wall) == 1
+    assert checkin(app, ada, live)["state"] == "ended"
+    after = share_row(database, live)
+    assert after["expires_at"] < before["expires_at"]
+    assert after["recipients"] == 0
+    # Stopped: only a status.
+    assert app.delete(f"/me/live-shares/{live}", headers=ada).status_code == 204
+    page = app.get("/live/checkin", params={"t": token}).json()
+    assert page["alert"] is None
+    assert page["live"]["points"] == []
+
+
+def test_a_warned_check_in_cannot_be_armed_again_after_i_ve_arrived(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, _, live = warned(app, database, wall)
+    assert app.delete(f"/me/live-shares/{live}/checkin", headers=ada).status_code == 204
+    [contact, *_] = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    body = {
+        "back_by": (wall.t + timedelta(hours=1)).isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [contact["id"]],
+    }
+    answer = app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada)
+    assert answer.status_code == 409
+
+
+def stale_row(database: Database, live: str) -> Any:  # noqa: F811
+    """The row as the round reads it, before what happens next."""
+    with database.connect() as conn:
+        return conn.execute(
+            "SELECT c.share_id, c.back_by, c.utc_offset_min, c.language, c.state,"
+            " c.reason, c.quiet_from, c.still_since, c.asked_at, c.alerted_at,"
+            " c.ok_at, c.alert_sent_at, c.updated_at, s.user_id, s.activity,"
+            " s.created_at, s.expires_at, s.finished_at, s.stopped_at, s.paused"
+            " FROM safety_checkins c JOIN live_shares s ON s.id = c.share_id"
+            " WHERE c.share_id = %s",
+            (live,),
+        ).fetchone()
+
+
+def checkins_of(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> SafetyCheckins:
+    state = app.app.state  # type: ignore[attr-defined]
+    return SafetyCheckins(
+        database,
+        wall,
+        pusher=lambda: state.pusher,
+        mailer=lambda: state.safety_mailer,
+    )
+
+
+def test_no_warning_for_a_share_stopped_since_the_round_read_it(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    row = stale_row(database, live)
+    assert row["state"] == "asking"
+    assert app.delete(f"/me/live-shares/{live}", headers=ada).status_code == 204
+    checkins_of(app, database, wall)._alert(row, wall.t)
+    assert told(expo, "bob") == []
+    assert mailer.letters == []
+    with database.connect() as conn:
+        state = conn.execute(
+            "SELECT state, alerted_at FROM safety_checkins WHERE share_id = %s",
+            (live,),
+        ).fetchone()
+    assert state is not None
+    assert state["alerted_at"] is None
+
+
+def test_no_are_you_ok_with_the_old_time_after_plus_thirty(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, _, live = out(app, wall)
+    walking(app, ada, live, wall, BACK_BY - MINUTE)
+    row = stale_row(database, live)
+    answer = app.post(
+        f"/me/live-shares/{live}/checkin/ok", json={"extend_min": 30}, headers=ada
+    )
+    assert answer.status_code == 200, answer.text
+    wall.t = BACK_BY
+    assert checkins_of(app, database, wall)._ask(row, wall.t) is False
+    assert told(expo, "ada") == []
+    assert checkin(app, ada, live)["state"] == "armed"
+
+
+def test_the_contacts_list_shows_nobody_kept_apart(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, bob, live = out(app, wall)
+    assert (
+        app.put(f"/users/{public_id(app, ada)}/block", headers=bob).status_code == 204
+    )
+    contacts = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    assert [c["email"] for c in contacts] == [ANNA]
+    assert "bob" not in str(checkin(app, ada, live))
+    assert [c["email"] for c in checkin(app, ada, live)["contacts"]] == [ANNA]
+
+
+class Flaky:
+    """Expo that does not answer the first warning, as on a network error."""
+
+    def __init__(self, expo: FakeExpo) -> None:
+        self.expo = expo
+        self.failed = False
+
+    def __call__(self, call: Any) -> Any:
+        if b"safety_alert" in (call.body or b"") and not self.failed:
+            self.failed = True
+            raise OSError("no network")
+        return self.expo(call)
+
+
+def test_a_warning_that_did_not_leave_is_sent_again(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    state = app.app.state  # type: ignore[attr-defined]
+    ada, _, live = out(app, wall)
+    state.pusher = Pusher(
+        database,
+        Expo(send=Flaky(expo)),
+        run=lambda task: task(),
+        later=lambda *_: None,
+    )
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert checkin(app, ada, live)["state"] == "alerted"
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == []
+    # Not yet: the first try may still be under way.
+    wall.t += MINUTE
+    assert turn(app, database, wall) == 0
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 1
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == ["safety_alert"]
+    # The letter left the first time: not again.
+    assert [letter.kind for letter in mailer.letters] == ["alert"]
+    # Sent: not again.
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 0
+    assert len(told(expo, "bob")) == 1
+
+
+def test_a_chat_that_failed_is_written_again_and_a_push_sent_once(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+    real = safety_checkins.LiveShares.send
+
+    def send(self: Any, *args: Any, **kwargs: Any) -> Any:
+        calls.append("chat")
+        if len(calls) == 1:
+            raise RuntimeError("the chat failed")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(safety_checkins.LiveShares, "send", send)
+    ada, _, live = warned(app, database, wall)
+    assert len(told(expo, "bob")) == 1
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 1
+    assert calls == ["chat", "chat"]
+    # bob's push had left: not again.
+    assert len(told(expo, "bob")) == 1
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 0
+
+
+def test_i_m_ok_while_the_chat_is_written_takes_the_share_back(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada, bob, live = out(app, wall)
+    real = safety_checkins.LiveShares.send
+
+    def send(self: Any, *args: Any, **kwargs: Any) -> Any:
+        # «I'm OK» lands just as the warning's chat is written.
+        answer = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+        assert answer.json()["state"] == "ok"
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(safety_checkins.LiveShares, "send", send)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    # bob does not keep the share, and the last word is «ada is OK».
+    assert share_row(database, live)["recipients"] == 0
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == ["safety_ok"]
+
+
+def test_switched_off_nothing_is_there(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Off until the user says yes (tasks/TASK-597.md, questions for part C).
+    assert safety_checkins.SWITCHED_ON is False
+    client = api(database, wall)
+    ada = person(client, "ada")
+    assert client.get("/me/safety-contacts", headers=ada).status_code == 404
+    body = {"back_by": BACK_BY.isoformat(), "utc_offset_min": 60}
+    answer = client.put("/me/live-shares/x/checkin", json=body, headers=ada)
+    assert answer.status_code in (404, 405)
+    page = client.get("/live/checkin", params={"t": "A" * 22})
+    assert page.status_code == 200
+    assert page.json() == {
+        "live": {**page.json()["live"], "status": "expired", "points": []},
+        "alert": None,
+    }
+    assert page.headers["cache-control"] == "no-store"
+    assert not hasattr(client.app.state, "safety_round")  # type: ignore[attr-defined]
+
+
+def test_arming_is_limited_per_account(
+    app: TestClient,
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada, _, live = out(app, wall)
+    [contact, *_] = app.get("/me/safety-contacts", headers=ada).json()["contacts"]
+    body = {
+        "back_by": BACK_BY.isoformat(),
+        "utc_offset_min": 60,
+        "language": "it",
+        "contacts": [contact["id"]],
+    }
+    codes = [
+        app.put(f"/me/live-shares/{live}/checkin", json=body, headers=ada).status_code
+        for _ in range(12)
+    ]
+    assert 429 in codes

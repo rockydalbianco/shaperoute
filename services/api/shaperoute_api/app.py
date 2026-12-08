@@ -183,6 +183,7 @@ from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
 from shaperoute_api.water_sport_spots import install_water_sport_spots
 from shaperoute_api.way_back_api import install_way_back
+from shaperoute_api.web_session import install_web_session
 from shaperoute_api.winds.api import install_winds
 from shaperoute_api.yoga_classes import install_yoga_classes
 
@@ -376,6 +377,9 @@ def create_app(
         GZipMiddleware, minimum_size=GZIP_MIN_BYTES, compresslevel=GZIP_LEVEL
     )
     protect(app)
+    # MuW in a browser (TASK-594 part S): added after protect, so around
+    # it. Nothing without SHAPEROUTE_WEB_API_KEY.
+    install_web_session(app)
     # Sign up, sign in, /me (TASK-114, ADR-0115); without a database, 503.
     install_accounts(app, accounts)
     # The routes an account keeps (TASK-171); they need its token.

@@ -66,6 +66,12 @@ OPEN_PATHS = frozenset(
 )
 LIMITED_METHODS = frozenset({"POST"})
 
+# MuW in a browser (TASK-594 part S, web_session.py): a request that came
+# with the web key from the web app's own origin was checked there, before
+# `CheckAccess`, and carries this mark in its scope. Nothing a client sends
+# can put it there. The limit on POSTs applies to it as to any other.
+WEB_MARK = "muw.web"
+
 WRONG_KEY = f"Missing or wrong API key: send it in the {KEY_HEADER} header."
 TOO_MANY = "Too many requests in a minute: wait a moment and try again."
 
@@ -111,6 +117,11 @@ class Access:
         return sent is not None and hmac.compare_digest(
             sent.encode(), self.key.encode()
         )
+
+
+def from_web(scope: Scope) -> bool:
+    """Whether web_session.py let the request in (TASK-594 part S)."""
+    return scope.get(WEB_MARK) is True
 
 
 class RateLimiter:
@@ -191,7 +202,9 @@ class CheckAccess:
         """The answer that stops `request`; None when it goes on."""
         if request.url.path in OPEN_PATHS:
             return None
-        if not self.rules.allows(request.headers.get(KEY_HEADER)):
+        if not from_web(request.scope) and not self.rules.allows(
+            request.headers.get(KEY_HEADER)
+        ):
             return refuse(401, "unauthorized", WRONG_KEY)
         if request.method in LIMITED_METHODS:
             client = request.client.host if request.client else "unknown"

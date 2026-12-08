@@ -499,15 +499,15 @@ export const SIDE_CROW_BREATH: Breath = {
   footNear: -4,
 };
 
-/** Lying on the belly, the chest lifted a little, the hands by the chest
- * barely pressing. */
+/** Lying on the belly, the chest lifted by the back, lower than in the
+ * cobra, the hands by the chest barely pressing. */
 export const BABY_COBRA: Pose = {
-  torso: 112,
-  head: 128,
-  upperArmFar: -48,
-  forearmFar: 88,
-  upperArmNear: -50,
-  forearmNear: 86.4,
+  torso: 124,
+  head: 140,
+  upperArmFar: -43,
+  forearmFar: 70.2,
+  upperArmNear: -45,
+  forearmNear: 68.6,
   thighFar: -90,
   shinFar: -90,
   footFar: -90,

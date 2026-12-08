@@ -10,6 +10,7 @@ import {
   span,
 } from "../stretch/poses";
 import { YOGA_MORE_EXERCISES } from "./exercisesYogaMore";
+import { COBRA } from "./posesYoga";
 import {
   BABY_COBRA,
   CROCODILE,
@@ -210,9 +211,11 @@ describe("the yoga poses of TASK-584, one by one", () => {
       expect(above(pose, thighNear.to.y)).toBeLessThan(ON);
       expect(above(pose, shinNear.to.y)).toBeLessThan(ON);
     }
+    // Clearly higher than the crocodile, still lower than the full cobra.
     expect(above(BABY_COBRA, bones(BABY_COBRA).head.to.y)).toBeGreaterThan(
-      above(CROCODILE, bones(CROCODILE).head.to.y) + 0.03,
+      above(CROCODILE, bones(CROCODILE).head.to.y) + 0.12,
     );
+    expect(BABY_COBRA.torso).toBeLessThan(COBRA.torso);
     expect(above(BABY_COBRA, bones(BABY_COBRA).forearmNear.to.y)).toBeLessThan(HAND);
   });
 

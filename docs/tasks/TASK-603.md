@@ -95,8 +95,9 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
 | 4 | «How do you feel?» la mattina? | Sì, un tocco, facoltativa | **Sì, facoltativa** (2026-12-09); senza risposta non toglie punti |
 | 5 | La FTP per i watt? | La scrive l'utente o test dei 20 minuti guidato; senza misuratore, battito o sensazione | **Sì, così** (2026-12-09: «La scrivo o test 20 min»); FTP = 95% della media dei 20 minuti |
 | 6 | Serve un account? | No: calcoli e dati solo sul telefono | **Sì, senza account** (2026-12-09); il server non vede niente; la palestra dal Coach solo con l'account |
-| 7 | Notifica la mattina? | Non adesso | — |
+| 7 | Notifica la mattina? | Non adesso | **Sì, subito** (2026-12-09: l'utente sceglie di averla già nella prima versione); ora e testo nella domanda 9 |
 | 8 | La frase fissa sotto il numero | «A suggestion from your data. Listen to your body.» | — |
+| 9 | Ora e testo della notifica | Notifica locale del telefono (niente server), alle 7:30 cambiabili, spegnibile; testo senza numero: «Good morning. See if you're ready to train today.» — il numero ha bisogno della notte appena finita, che il telefono legge solo quando l'app si apre | — |
 
 ## Paletti (dal Coordinatore, 2026-12-09)
 
@@ -119,7 +120,8 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
   Coach, yoga e stretching.
 - **D** — battito a riposo e HRV da Apple Salute (se sì alla 3): nativa se
   cambiano i tipi letti, con la frase della privacy.
-- **E** — «How do you feel?» (se sì alla 4).
+- **E** — «How do you feel?» (sì alla 4).
+- **F** — la notifica del mattino (sì alla 7): locale, ora e testo dalla domanda 9.
 
 ## File toccati
 
@@ -129,6 +131,6 @@ riga). Le parti A–E: lista al Coordinatore prima del codice.
 
 ## Criteri di accettazione
 
-- [ ] Le 8 domande hanno una risposta dell'utente, scritta qui.
+- [ ] Le 9 domande hanno una risposta dell'utente, scritta qui.
 - [ ] ADR-0470 passa da «Proposta» ad «Accettata» con le scelte.
 - [ ] Lista dei file di A al Coordinatore e suo via.

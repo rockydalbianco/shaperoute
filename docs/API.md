@@ -3633,7 +3633,14 @@ con le sue serie. Token richiesto; tipi in `shared-types/src/gym.ts`
   `hike`, `climb_m` (100–5000), `on` facoltativo (`YYYY-MM-DD`); con un
   obiettivo `weeks` arriva a 24. Un'app di prima non mostra «Today» in un
   giorno fuori (non ha né corsa né esercizi), ne mostra il nome nella lista
-  e, salvando di nuovo la scheda, tiene `outing` e `target`.
+  e, salvando di nuovo la scheda, tiene `outing` e `target`. Il programma
+  può avere `shapes` (TASK-600, ADR-0466), una forma per ogni corsa: il
+  nome della tabella da cui il telefono ricava la forma di ogni giorno
+  (oggi solo `"v1"`; un altro valore è `422`). Resta solo con un `target`
+  di corsa da 5000, 10 000 o 21 097 m; con un altro obiettivo, o senza, il
+  campo cade e la scheda si tiene. Un'app di prima non lo manda: salvando
+  di nuovo la scheda la lascia senza forme, con le stesse distanze. Una
+  scheda pubblicata nel Feed tiene `shapes`.
 - **Fuori per costruzione**: niente record personali, gioco delle forme,
   GPX, Strava (`POST /me/activities/{key}/strava` è `422`, non ha una
   traccia da caricare). `PUT /me/activities/{key}` con `activity: "gym"`

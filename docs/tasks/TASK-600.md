@@ -210,6 +210,11 @@ per ogni altra forma.
 ADR-0466 accettata. Prossimo passo: la parte A dopo il via del Coordinatore
 sul suo elenco di file.
 
+**Parte A** (2026-12-08, via del Coordinatore): PR #2226
+(`feat/TASK-600-a-shapes-api`, 75d14d99), `shapes` in `GymProgramBody`;
+`API.md` aggiornato qui. Dopo il merge: il passo del server (Coordinatore,
+col sì dell'utente), poi la parte B.
+
 ## File toccati
 
 Parte 0 (solo documenti):

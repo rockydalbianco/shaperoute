@@ -299,6 +299,9 @@ apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (i testi; turno con TASK-590)
   2026-12-09: «Va bene».
 - `AppFavorites` («Kept 1 Oct 2026») è rosso anche su `main` pulito, senza
   la riga: non è di questo task.
-- Fuori da questo task, se l'utente lo vuole: un giro del catalogo per le
-  forme di stagione in più città (soprattutto `ghost`, `christmas_tree`,
-  `rabbit_head`) e le feste locali nel calendario.
+- **Seguito = TASK-604** «Seasonal shapes in more catalogue cities»: il giro
+  del catalogo per le forme di stagione in più città (soprattutto `ghost`,
+  `christmas_tree`, `rabbit_head`), scelto dall'utente il 2026-12-09
+  (18:12Z); numero dal Coordinatore (fork 6), parte dopo Natale sulla
+  parola dell'utente. Le feste locali nel calendario restano possibili,
+  non chieste.

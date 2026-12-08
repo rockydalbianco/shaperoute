@@ -133,3 +133,10 @@ export function shapeOfRun(
 export function dayShapeText(one: DayShape): string {
   return one.kind === "word" ? one.word : shapeName(one.shape);
 }
+
+/** «Heart», «RUN»: the shape as a line begins with it (TASK-600 part C,
+ * «Draw: Heart · 5 km»). */
+export function dayShapeTitle(one: DayShape): string {
+  const text = dayShapeText(one);
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+}

@@ -676,8 +676,79 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 
 ## Voci nuove
+
+## ADR-0463 — Il controllo di sicurezza: lo fa il server, prima chiede «Tutto ok?», i contatti hanno un link loro
+
+**Data**: 2026-12-08 · **Stato**: Attiva (scelte di prodotto, testi e
+paragrafo della privacy: sì dell'utente il 2026-12-08, in
+`tasks/TASK-597.md`; la tecnica: decisa dall'agente su delega dell'utente)
+· **Task**: TASK-597 · numero dal Coordinatore (fork 6) · estende ADR-0352
+e ADR-0381
+
+**Contesto.** Il link dal vivo (ADR-0352) si apre già senza app, ma il
+server non sa a chi è stato mandato (il foglio di condivisione è del
+telefono) e nessuno controlla se chi è uscito torna. L'utente il 2026-12-08
+sceglie: avviso a fino a 3 contatti, push e chat per chi è su MuW, email
+per gli altri, niente SMS; due motivi, l'ora di rientro passata e 20
+minuti da fermo o col telefono muto, sempre dopo un «Tutto ok?» senza
+risposta per 5 minuti.
+
+**Decisione.**
+
+1. **Il controllo lo fa il server**, non il telefono: un giro ogni 60 s
+   in un thread suo (come `LiveShareSweep`) legge, per ogni controllo
+   attivo, l'ultimo invio e gli ultimi punti della live. «Fermo» = nessun
+   punto a più di 50 m negli ultimi 20 minuti; «muto» = nessun invio da 20
+   minuti. Il telefono programma anche una notifica locale all'ora di
+   rientro, solo di scorta.
+2. **Stati con passaggi atomici**: `armed` → `asking` → `alerted` → `ok`,
+   o `ended` da ogni stato; ogni passaggio è un `UPDATE … WHERE state =
+   …`, quindi un solo «Tutto ok?» e un solo avviso anche con due giri
+   insieme o dopo un riavvio (si riparte dai tempi salvati).
+3. **Un token per i contatti**: il server non conosce il token del link
+   originale (ne tiene solo l'SHA-256), quindi all'avviso ne crea uno
+   nuovo, ne salva l'SHA-256 nel controllo e lo mette in email e push.
+   `GET /live` lo accetta per quella live sola; finché il controllo è
+   `alerted` il link e i punti non scadono, al più 24 h dopo l'avviso;
+   dopo «Sto bene» risponde `410`.
+4. **Contatti MuW con la strada di «Send in MuW»** (ADR-0381): la live in
+   chat più una push; blocchi nei due versi = nessun invio, `404` alla
+   scelta.
+5. **Email con Resend come `away_email.py`**: chiave di idempotenza per
+   controllo e contatto, `List-Unsubscribe`, lingua dell'app di chi è
+   uscito, mai l'indirizzo nei log. All'aggiunta di un indirizzo, una
+   email «ti ha aggiunto»; «non mandarmi più» mette l'SHA-256
+   dell'indirizzo in `email_stops`, che vale per tutti gli account.
+6. **Tabelle e moduli nuovi**, nessuna colonna su `live_shares` né su
+   `users`: `safety_contacts`, `safety_checkins` (FK su `live_shares` con
+   `ON DELETE CASCADE`: il controllo sparisce col link),
+   `safety_checkin_contacts`, `email_stops`; `safety_checkins.py`,
+   `safety_email.py`, `src/safetyCheckin/`. In `live_shares.py` solo il
+   token dei contatti e la scadenza tenuta aperta dopo l'avviso.
+7. **Limiti**: 3 contatti per controllo, 10 salvati, 5 email «ti ha
+   aggiunto» al giorno per account; ora di rientro al più entro la vita
+   del link (24 h).
+8. **Solo le attività col link con la mappa**: piscina e palestra no.
+9. **Un interruttore dell'app, `SAFETY_CHECKIN_ON`, spento**: si accende
+   col sì dell'utente dopo privacy online ed etichette «Contacts» degli
+   store. Server prima dell'app.
+
+**Conseguenze.** Senza rete il server vede «muto» e, dopo il «Tutto ok?»
+non arrivato, avvisa: meglio un avviso in più che uno in meno, e l'email
+dice «prova a chiamare». MuW tiene per la prima volta dati di non utenti
+(l'indirizzo email): la persona lo sa dalla prima email e può dire di no.
+`push.py`, `app.py`, `data_copy.py`, `App.tsx`, `RunDashboard.tsx` e
+`i18n` sono condivisi con TASK-592: a turno dal Coordinatore.
+
+**Alternative scartate.** SMS (scelta 1 dell'utente: fornitore nuovo e
+costo per messaggio); il controllo sul telefono (col telefono scarico non
+avviserebbe nessuno); la rubrica del telefono (permesso nativo nuovo e
+dati di altri non necessari); riusare il token del link originale (il
+server non lo tiene in chiaro, ed è giusto così); colonne nuove su
+`live_shares` (file e tabella condivisi con TASK-592).
 
 ## ADR-0431 — Pubblicare nel Feed da «My activities» e dall'editor di condivisione
 

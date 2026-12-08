@@ -1,7 +1,7 @@
 # TASK-597 — Il controllo di sicurezza per chi esce da solo
 
-**Stato**: In corso — parte 0 (solo documenti): scelte di prodotto
-dell'utente, una alla volta
+**Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
+testi e paragrafo della privacy approvati dall'utente); prossima la parte A
 **Fase**: 5 · **Branch**: `docs/TASK-597-part-0` (parte 0, senza PR: entra
 col lotto di documenti del Coordinatore) · **ADR**: ADR-0463 · numeri dal
 Coordinatore (fork 6, 2026-12-08)
@@ -96,7 +96,9 @@ Alla fine deve essere vero che:
 3. **I testi** — **approvati dall'utente** (2026-12-08, «Sì, approvo»):
    la tabella sotto, «Testi», così com'è; de, fr, es mostrati nella PR
    dell'app.
-4. **La privacy** — da chiedere (bozza sotto, «Privacy»).
+4. **La privacy** — **approvata dall'utente** (2026-12-08, «Sì, approvo»):
+   il paragrafo sotto, «Privacy», così com'è, con le etichette «Contacts»
+   di Apple e Google (le aggiorna l'utente prima dell'accensione).
 
 ## Proposta
 
@@ -298,7 +300,7 @@ Il 112 nel testo italiano; in inglese «your local emergency number»
 (l'app è anche fuori dall'Europa). I testi evitano il genere di chi è
 uscito («non ti muovi», «il telefono è fermo»).
 
-### Privacy — bozza, da approvare dall'utente
+### Privacy — **paragrafo approvato dall'utente il 2026-12-08** («Sì, approvo»)
 
 - È la prima volta che MuW tiene **dati di persone che non sono utenti**
   (l'email dei contatti): va detto cosa si tiene, per quanto, e che la
@@ -387,5 +389,14 @@ codice e va al Coordinatore prima del codice.
   dal vivo, il ritmo degli invii, email e push del server, TASK-592.
   Scelte 1 e 2 prese dall'utente. Numero della migrazione chiesto al
   Coordinatore (0113 è di TASK-592 A).
+- 2026-12-08: testi approvati («Sì, approvo»), paragrafo della privacy
+  approvato («Sì, approvo»): la parte 0 non ha più domande aperte.
+  ADR-0463, voce in `STATUS.md` e riga in `INDEX.md` scritti; branch e
+  commit mandati al Coordinatore per il lotto di documenti.
+- **Da dove riparte la parte A**: rileggere sul codice la lista dei file
+  di A (`live_shares.py`: `_view` e la scadenza; `push.py`: i tipi di
+  push; `away_email.py` come modello; `data_copy.py`), mandarla al
+  Coordinatore col numero della migrazione, aspettare il suo sì. Server
+  prima dell'app.
 
 ## Esito

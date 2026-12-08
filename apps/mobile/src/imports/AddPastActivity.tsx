@@ -6,6 +6,7 @@ import { startedLabel } from "../activities/activityText";
 import { RunDrawing } from "../activities/RunDrawing";
 import { RunEnd } from "../activities/RunEnd";
 import { keepFlight } from "../air/flightArchive";
+import { type HealthRoutes, healthRoutes } from "../health/workoutRoutes";
 import { t } from "../i18n";
 import type { PickPhoto } from "../social/PublicParts";
 import {
@@ -17,9 +18,13 @@ import {
   space,
 } from "../theme/tokens";
 import { Tap } from "../ui/Tap";
+import type { FileTrack } from "./fileTrack";
+import { HealthWorkoutList } from "./HealthWorkoutList";
 import {
   type ImportedRun,
   importedRun,
+  importedTrack,
+  type ImportOutcome,
   type ImportProblem,
   importProblemText,
 } from "./importFile";
@@ -37,6 +42,7 @@ type Stage =
   | { kind: "closed" }
   | { kind: "choosing"; problem: string | null }
   | { kind: "reading" }
+  | { kind: "health" }
   | { kind: "form"; imported: ImportedRun }
   | { kind: "photos" };
 
@@ -57,6 +63,12 @@ type Props = {
    * «Files» opens at once, and the choice is there again after a cancel or
    * a problem; «Photos only» is the list's own entry. */
   fileAtOnce?: boolean;
+  /** The reader of Apple Health's workouts and routes (TASK-598 part A):
+   * null hides «From Apple Health». The tests give a fake. */
+  routes?: HealthRoutes | null;
+  /** With `opened`, «From Apple Health» alone (its entry in the Feed's «+»):
+   * the list opens at once. */
+  healthAtOnce?: boolean;
 };
 
 /**
@@ -70,7 +82,9 @@ type Props = {
  * (PhotoPostForm). In an app built without the picker «From a file» is not
  * there, «Photos only» is. Opened from the Feed's «+» (TASK-476), it has no
  * button and starts at the choices; from its list (TASK-481) it is «From a
- * file» alone, with «Files» opened at once.
+ * file» alone, with «Files» opened at once. «From Apple Health» (TASK-598
+ * part A, ex TASK-312 D; ADR-0464) lists the workouts other apps saved in
+ * Apple Health; one with a route goes to the same form as a file.
  */
 export function AddPastActivity({
   available = filePickerAvailable(),
@@ -81,10 +95,17 @@ export function AddPastActivity({
   opened = false,
   onDone,
   fileAtOnce = false,
+  routes = healthRoutes(),
+  healthAtOnce = false,
 }: Props) {
   const { recordImported, alreadyKept } = useActivitiesDoor();
+  const fromHealthAtOnce = opened && healthAtOnce && routes !== null;
   const [stage, setStage] = useState<Stage>(
-    opened ? { kind: "choosing", problem: null } : { kind: "closed" },
+    fromHealthAtOnce
+      ? { kind: "health" }
+      : opened
+        ? { kind: "choosing", problem: null }
+        : { kind: "closed" },
   );
   // Kept or discarded: closed in «My activities», back to the opener else.
   const finish = () => {
@@ -102,24 +123,15 @@ export function AddPastActivity({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function fromFile() {
-    setStage({ kind: "reading" });
-    const problem = (kind: ImportProblem | "unreadable") =>
-      setStage({
-        kind: "choosing",
-        problem:
-          kind === "unreadable" ? t("Something went wrong.") : importProblemText(kind),
-      });
-    const picked = await pickFile();
-    if (picked.kind === "canceled") {
-      setStage({ kind: "choosing", problem: null });
-      return;
-    }
-    if (picked.kind !== "picked") {
-      problem(picked.kind);
-      return;
-    }
-    const outcome = importedRun(picked.bytes);
+  const problem = (kind: ImportProblem | "unreadable") =>
+    setStage({
+      kind: "choosing",
+      problem:
+        kind === "unreadable" ? t("Something went wrong.") : importProblemText(kind),
+    });
+
+  /** The run read, to the form; or why not, and a run kept already. */
+  async function toForm(outcome: ImportOutcome) {
     if (outcome.kind === "problem") {
       problem(outcome.problem);
       return;
@@ -133,6 +145,25 @@ export function AddPastActivity({
     setStage({ kind: "form", imported: outcome.imported });
   }
 
+  async function fromHealth(track: FileTrack) {
+    setStage({ kind: "reading" });
+    await toForm(importedTrack(track));
+  }
+
+  async function fromFile() {
+    setStage({ kind: "reading" });
+    const picked = await pickFile();
+    if (picked.kind === "canceled") {
+      setStage({ kind: "choosing", problem: null });
+      return;
+    }
+    if (picked.kind !== "picked") {
+      problem(picked.kind);
+      return;
+    }
+    await toForm(importedRun(picked.bytes));
+  }
+
   if (stage.kind === "photos") {
     return (
       <View style={styles.card}>
@@ -143,6 +174,23 @@ export function AddPastActivity({
           fetchFn={fetchFn}
           apiKey={apiKey}
         />
+      </View>
+    );
+  }
+
+  if (stage.kind === "health" && routes !== null) {
+    return (
+      <View style={styles.add}>
+        <HealthWorkoutList routes={routes} onPick={(track) => void fromHealth(track)} />
+        {!fromHealthAtOnce && (
+          <Tap
+            style={styles.choice}
+            onPress={() => setStage({ kind: "choosing", problem: null })}
+            accessibilityRole="button"
+          >
+            <Text style={styles.choiceTitle}>{t("Back to the list")}</Text>
+          </Tap>
+        )}
       </View>
     );
   }
@@ -229,6 +277,20 @@ export function AddPastActivity({
                 )}
               </Text>
             </>
+          )}
+          {routes !== null && !fileAtOnce && (
+            <Tap
+              style={[styles.choice, reading && styles.dim]}
+              onPress={() => setStage({ kind: "health" })}
+              disabled={reading}
+              accessibilityRole="button"
+              testID="add-from-health"
+            >
+              <Text style={styles.choiceTitle}>{t("From Apple Health")}</Text>
+              <Text style={styles.choiceDetail}>
+                {t("Workouts with a route from your watch and other apps")}
+              </Text>
+            </Tap>
           )}
           {!fileAtOnce && (
             <Tap

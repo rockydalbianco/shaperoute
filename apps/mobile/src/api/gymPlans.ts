@@ -140,7 +140,7 @@ export function isGymProgram(body: unknown): body is GymProgram {
   if (typeof body !== "object" || body === null) {
     return false;
   }
-  const { starts_on, weeks, mode, step_kg, sessions, custom, runner, adapt } =
+  const { starts_on, weeks, mode, step_kg, sessions, custom, runner, adapt, shapes } =
     body as Record<string, unknown>;
   return (
     typeof starts_on === "string" &&
@@ -153,6 +153,9 @@ export function isGymProgram(body: unknown): body is GymProgram {
     isSessions(sessions) &&
     (runner === undefined || isGymPlanRunner(runner)) &&
     (adapt === undefined || isGymPlanAdapt(adapt)) &&
+    // TASK-600: a table's name; one of a newer app keeps the plan, without
+    // shapes here (gym/shapePlan.ts).
+    (shapes === undefined || typeof shapes === "string") &&
     Array.isArray(custom) &&
     custom.every(
       (week) =>

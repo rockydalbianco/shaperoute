@@ -10,6 +10,7 @@ import { ActivityGear } from "../gear/ActivityGear";
 import { t } from "../i18n";
 import { ImportedMark } from "../imports/ImportedMark";
 import { MatchPage } from "../match/MatchPage";
+import { matchPostOfSaved } from "../match/matchShare";
 import { useActivityMatch } from "../match/useActivityMatch";
 import { drawingOfRun } from "../messages/messageDrawing";
 import { SendDrawingButton } from "../messages/SendDrawingButton";
@@ -190,7 +191,15 @@ export function ActivityCard({ activity, onDelete }: Props) {
       <View style={styles.buttons}>
         <View style={styles.half}>
           {/* The poster has the post's title, as the card (TASK-450). */}
-          <SharePostButton makeRun={() => postOfActivity(activity, shown)} />
+          <SharePostButton
+            makeRun={() => ({
+              ...postOfActivity(activity, shown),
+              // A match shares the card of its post (TASK-552 part G2).
+              ...(match === null
+                ? {}
+                : { match: matchPostOfSaved(match, activity.track.length < 2) }),
+            })}
+          />
         </View>
         {editable && (
           // In a half of its own, as «Share»: the two are as wide.

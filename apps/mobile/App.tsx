@@ -48,6 +48,7 @@ import { PlayRow } from "./src/game/PlayRow";
 import { onOpenPlay } from "./src/game/unlocks";
 import { useRecordAsked } from "./src/groupRuns/recordDoor";
 import { GymWorkoutHost } from "./src/gym/GymWorkoutHost";
+import type { DayShape } from "./src/gym/shapePlan";
 import { IndoorMatchHost } from "./src/match/IndoorMatchHost";
 import { useIndoorHandover } from "./src/match/useIndoorHandover";
 import { PoolSwimHost } from "./src/pool/PoolSwimHost";
@@ -149,6 +150,7 @@ import { DrawHero } from "./src/route/DrawHero";
 import { DrawButton, RouteChoice, RouteOutcome } from "./src/route/RoutePanel";
 import { averagePace } from "./src/route/runTime";
 import { WaitingShape } from "./src/route/ShapeGhost";
+import { usePlanDay, useDrawShapeAsker } from "./src/route/drawShapeDoor";
 import { shapeName, toShape } from "./src/route/shapeWords";
 import { announcePick } from "./src/route/SurprisePill";
 import type { SurprisePick } from "./src/route/surprisePick";
@@ -662,6 +664,20 @@ function MuW() {
   const distance = useDrawDistance(sportActivity);
   const distanceM = distance.metres;
   const [wordText, setWordText] = useState("");
+  // A run of a plan with shapes opens «Draw» with its shape or word
+  // (TASK-600, ADR-0466); its day, for a shape that does not fit.
+  useDrawShapeAsker(
+    useCallback((chosen: DayShape) => {
+      if (chosen.kind === "word") {
+        setKind("word");
+        setWordText(chosen.word);
+      } else {
+        setKind("shape");
+        setShapeText(shapeName(chosen.shape));
+      }
+    }, []),
+  );
+  const planDay = usePlanDay();
   const wordCheck = checkWord(wordText, distanceM, sportActivity);
   const [letterStyle, setLetterStyle] = useState<LetterStyle>("round");
   // The pen lifted between the letters (TASK-198), on until switched off:
@@ -2029,6 +2045,8 @@ function MuW() {
         ) : (
           <RouteOutcome
             view={shown}
+            planDay={planDay}
+            onRecordFreely={() => setScreen("run")}
             onCancel={() => {
               cancel();
               setScreen(fromCanvas ? "canvas" : "choose");
@@ -2379,6 +2397,7 @@ function MuW() {
                       apiUrl={API_URL}
                       near={start?.point ?? null}
                       activity={sportActivity}
+                      drawAgainDoor={drawAgainDoor}
                       onOpen={(route) => {
                         closeExplore();
                         openExplored(route);

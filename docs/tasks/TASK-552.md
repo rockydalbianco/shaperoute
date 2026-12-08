@@ -1,7 +1,8 @@
 # TASK-552 — Gli sport di campo: calcio, calcetto, basket, golf, tennis, padel
 
-**Stato**: In corso · parte 0 (solo docs e domande all'utente) aperta il
-2026-12-04
+**Stato**: In corso · parte 0 chiusa il 2026-12-04 (tutte le scelte
+dell'utente fatte); la parte A aspetta il via e il numero di migrazione
+del Coordinatore, in una sessione nuova
 **Fase**: 5 · **Filone**: nuovo («Campo»), aperto dalla richiesta diretta
 dell'utente sopra la regola dei tre filoni del 2026-11-26, come TASK-549
 (Coordinatore, 2026-12-04)
@@ -57,8 +58,10 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    fine partita o game per game; a un tocco ace, doppio fallo, vincente,
    errore; km e mappa del campo all'aperto, km «(stima)» dai passi al
    coperto (scelta 3); una parte loro (H) che si accende insieme alle altre.
-   Il ruolo (lato destro o sinistro nel padel) non era nella proposta: da
-   chiedere.
+   **Il ruolo** («Sì, così», 2026-12-04): nel padel il lato, «destra» o
+   «sinistra», scelto prima della partita e ricordato per la volta dopo,
+   come il ruolo della scelta 6; nel tennis nessun ruolo (basta singolo o
+   doppio). Scartato «nessun ruolo neanche nel padel».
 2. **Nomi, emoji, famiglia** («Sì, così», 2026-12-04): `football`
    «Football» / «Calcio» ⚽ (a 11 e a 7, il formato si sceglie all'avvio
    della partita), `futsal` «Five-a-side» / «Calcetto» ⚽, `basketball`
@@ -114,20 +117,148 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
    come mappa di calore (più colore dove si è stati di più); senza campo in
    OSM, due tocchi sugli angoli opposti. Solo all'aperto, con il GPS;
    mostra zone, non singoli passi. Scartata «solo la traccia sulla mappa».
-   Il lato del padel (destro o sinistro) si chiede dopo questa.
-8. **Il golf.** Proposta: scorecard (colpi, putt, fairway, green in
-   regolamento) su 9 o 18 buche; buche e par da OpenStreetMap (`golf=hole`)
-   dove ci sono; in gioco la distanza dal green (davanti, centro, dietro).
-9. **La modalità di ogni sport.** Proposta: la barra di ADR-0421 con
-   «Matches» al posto di «Uscite» per i tre sport di squadra, «Rounds» per
-   il golf.
-10. **«Disegna sul campo».** Proposta: una piccola forma da correre sul
-    prato del campo, piazzata libera come le ciaspole (TASK-413); più avanti,
-    in una parte sua.
-11. **Il post della partita** e i badge (prima partita, primo gol, 10 km in
-    una partita, birdie). Proposta: nella parte G.
-12. **I testi** dell'interfaccia: lista in un allegato quando le scelte
-    sopra sono fatte.
+8. **Il golf** («Sì, così», 2026-12-04):
+   - scorecard buca per buca su 9 o 18 buche: colpi, putt, fairway preso,
+     green in regolamento; a fine giro totale, sopra o sotto il par,
+     birdie, par e bogey;
+   - buche e par da OpenStreetMap (`golf=hole`) dove il campo è disegnato;
+     altrimenti il par si inserisce a mano la prima volta e si ricorda;
+   - in gioco la distanza dal green dal GPS (davanti, centro, dietro), solo
+     dove OSM ha il green;
+   - anche km a piedi, tempo del giro, battito con l'orologio;
+   - il colpo si segna con un tocco (telefono, poi polso); niente
+     rilevamento automatico dei colpi.
+   Scartata «solo scorecard».
+9. **La modalità di ogni sport** («Sì, così», 2026-12-04; scartata «senza
+   modalità propria»): la barra di ADR-0421, Home ·
+   Oggi · pagina dello sport · Explore · Profilo. «Oggi» = «Record your
+   match» (golf «Record your round»), l'ultima partita, la settimana.
+   Pagina dello sport: «Matches» per calcio, calcetto, basket, tennis e
+   padel (totali della stagione: partite, vittorie, gol o punti, km; i
+   record; l'elenco; nella parte E anche la squadra), «Rounds» per il golf
+   (giri, miglior giro, media sul par, l'elenco).
+10. **«Disegna sul campo»** («Sì, più avanti», 2026-12-04): una piccola
+    forma (cuore, stella, numero di maglia) da correre sul prato del campo,
+    piazzata libera come le ciaspole (TASK-413), nel Feed come ogni
+    disegno; in una parte sua (I), dopo che i sei sport sono usciti, con le
+    misure del motore prima. Scartato «no, non serve».
+11. **Il post della partita e i badge** («Sì, così», 2026-12-04), nella
+    parte G:
+    - il post nel Feed: per i cinque sport a partita il risultato grande,
+      le squadre, i propri gol o punti col minuto, km e mappa del campo;
+      per il golf la scorecard a griglia col totale sul par, birdie e bogey
+      colorati; la stessa immagine per la Storia di Instagram;
+    - i badge col sistema che c'è: per tutti prima partita, 10, 50 partite;
+      calcio e calcetto primo gol, tripletta, 10 km in una partita; basket
+      20 punti in una partita, prima tripla; tennis e padel primo set vinto,
+      10 ace; golf primo par, primo birdie, giro sotto i 100 e sotto i 90;
+    - le sfide del mese dopo, fuori da questo task.
+    Scartato «senza badge».
+12. **I testi** dell'interfaccia («Sì, approvo», 2026-12-04): Allegato A.
+    Resta da scegliere in B solo la chiave inglese di «Pareggio».
+
+## Allegato A — testi nuovi in inglese (approvati il 2026-12-04, scelta 12)
+
+Già nell'app e riusati: «Record your outing» e «Last outing» danno il
+modello di quelli sotto; «Distance», «Time», «Calories», «Heart rate»,
+«Top speed», «This week», «This month», «Your best», «Got it», «Undo».
+
+**Attenzione** (le traduzioni sono per testo inglese, ADR-0172): «Back»
+(«Indietro»), «Left» («Restano»), «Right» e «Goals» («Obiettivi») esistono
+già con altri significati; qui si usano «Back of the green», «Left side»,
+«Right side», «Goals scored».
+
+| Inglese | Italiano | Dove |
+|---|---|---|
+| On the field | In campo | famiglia nel pannello degli sport |
+| Football | Calcio | nome dello sport |
+| Five-a-side | Calcetto | nome dello sport |
+| Basketball | Basket | nome dello sport |
+| Golf | Golf | nome dello sport |
+| Tennis | Tennis | nome dello sport |
+| Padel | Padel | nome dello sport |
+| Matches | Partite | tab e titolo |
+| Rounds | Giri | tab e titolo del golf |
+| Record your match | Registra la partita | «Oggi» |
+| Record your round | Registra il giro | «Oggi» del golf |
+| Last match | Ultima partita | «Oggi» |
+| Last round | Ultimo giro | «Oggi» del golf |
+| 11-a-side | A 11 | formato del calcio |
+| 7-a-side | A 7 | formato del calcio |
+| Singles | Singolo | formato del tennis |
+| Doubles | Doppio | formato di tennis e padel |
+| Your team | La tua squadra | prima della partita |
+| Opponent | Avversario | prima della partita |
+| Position | Ruolo | prima della partita («Role» non c'è, ma «Position» è il termine del calcio e del basket) |
+| Goalkeeper | Portiere | ruolo, calcio e calcetto |
+| Defender | Difensore | ruolo, calcio |
+| Midfielder | Centrocampista | ruolo, calcio |
+| Forward | Attaccante | ruolo, calcio |
+| Winger | Laterale | ruolo, calcetto |
+| Pivot | Pivot | ruolo, calcetto |
+| Universal | Universale | ruolo, calcetto |
+| Point guard | Playmaker | ruolo, basket |
+| Shooting guard | Guardia | ruolo, basket |
+| Small forward | Ala | ruolo, basket |
+| Power forward | Ala grande | ruolo, basket |
+| Center | Centro | ruolo, basket |
+| Left side | Sinistra | lato, padel |
+| Right side | Destra | lato, padel |
+| 1st half | 1° tempo | durante la partita |
+| 2nd half | 2° tempo | durante la partita |
+| Half-time | Intervallo | durante la partita |
+| Q{number} | {number}° quarto | basket |
+| Goal | Gol | tasto |
+| Assist | Assist | tasto |
+| Yellow card | Giallo | tasto |
+| Red card | Rosso | tasto |
+| 2 points | 2 punti | tasto, basket |
+| 3 points | 3 punti | tasto, basket |
+| Free throw | Tiro libero | tasto, basket |
+| Rebound | Rimbalzo | tasto, basket |
+| Foul | Fallo | tasto, basket |
+| Ace | Ace | tasto, tennis e padel |
+| Double fault | Doppio fallo | tasto, tennis e padel |
+| Winner | Vincente | tasto, tennis e padel |
+| Error | Errore | tasto, tennis e padel |
+| Set {number} | Set {number} | tennis e padel |
+| Final score | Risultato finale | fine partita |
+| Us | Noi | risultato |
+| Them | Loro | risultato |
+| Won | Vinta | risultato |
+| Lost | Persa | risultato |
+| Draw | Pareggio | risultato (diverso da «Draw» = «Disegna»: chiave da scegliere in B, p. es. «Tied») |
+| Goals scored | Gol segnati | numeri e stagione |
+| Points scored | Punti segnati | numeri e stagione |
+| Sprints (estimate) | Sprint (stima) | numeri |
+| {distance} (estimate) | {distance} (stima) | km dai passi |
+| Where you played | Dove hai giocato | mappa del campo |
+| Tap two opposite corners of the pitch | Tocca due angoli opposti del campo | campo non in OSM |
+| Indoors | Al chiuso | titolo dell'avviso |
+| Indoors the GPS cannot reach you: distance is estimated from your steps and there is no pitch map. | Al chiuso il GPS non arriva: i km sono stimati dai passi e non c'è la mappa del campo. | testo dell'avviso, una volta sola |
+| Matches played | Partite giocate | stagione |
+| Wins | Vittorie | stagione |
+| Hole {number} | Buca {number} | golf |
+| Par {number} | Par {number} | golf |
+| Strokes | Colpi | golf |
+| Putts | Putt | golf |
+| Fairway hit | Fairway preso | golf |
+| Green in regulation | Green in regolamento | golf |
+| 9 holes | 9 buche | golf |
+| 18 holes | 18 buche | golf |
+| Set the par | Imposta il par | golf, campo non in OSM |
+| To the green | Al green | distanza in gioco |
+| Front | Davanti | distanza in gioco |
+| Middle | Centro | distanza in gioco |
+| Back of the green | Dietro | distanza in gioco |
+| Best round | Miglior giro | «Rounds» |
+| Average to par | Media sul par | «Rounds» |
+| Birdie | Birdie | golf, uguale in ogni lingua |
+| Bogey | Bogey | golf, uguale in ogni lingua |
+
+Tedesco, francese e spagnolo con ogni parte di codice, col sì
+dell'utente. I nomi dei badge e i testi del post nascono con la parte G,
+quelli dell'orologio con la F, e passano dall'utente.
 
 ## Le parti (proposta, ordine dal Coordinatore con l'utente)
 
@@ -144,17 +275,618 @@ scrivono qui con le parole dell'utente, poi in ADR-0436.
   finché non sono pronte tutte.
 - **E** — le squadre dentro i Gruppi: rosa, ruoli, partite, marcatori.
   Tocca `group_chat.py` e i Gruppi: dopo #1923 (TASK-540).
+  **E → TASK-579 B, 12-07**: nella parte 0 di TASK-579 (ADR-0459, ramo
+  `docs/TASK-579-part-0` 920c3eea) l'utente ha scelto «squadra = Gruppo di
+  tipo Team»; le squadre nei Gruppi si fanno lì, non più in questo task.
 - **F** — l'orologio: gol, punti e colpi dal polso. Dopo la build nativa
   (TASK-527, TASK-545).
 - **G** — il post e la Storia della partita, i badge.
+- **I** — «disegna sul campo» (scelta 10): dopo l'uscita dei sei sport;
+  prima le misure al banco, poi il motore.
 
 Prima del codice di ogni parte: la lista dei file al Coordinatore.
 
+## Parte A — dove siamo (2026-12-04)
+
+Via del Coordinatore il 2026-12-04, migrazione `0101` (la prossima libera
+diventa `0102`). Ramo `feat/TASK-552-a-field-sports-server`.
+
+**Solo server, prima del contratto** (come TASK-533 A e TASK-531 B1; deciso
+dall'agente su delega dell'utente, approvato dal Coordinatore): un'attività
+nel contratto senza profilo dell'app fa cadere l'app, quindi contratto
+(`shared-types`) e profili «Soon» vanno insieme nella B1.
+
+- Sei file in `services/api/shaperoute_api/sports/`: `football`, `futsal`,
+  `basketball`, `golf`, `tennis`, `padel`, registrati senza forma con la
+  traccia (`record_only`), dopo `surfing` e prima di `gym`; nessun record
+  personale, nessuna zona. Strava: `Soccer` (calcio e calcetto: Strava non
+  ha il calcetto), `Basketball`, `Golf`, `Tennis`, `Padel`; nel GPX
+  `<type>` è il nome dell'attività.
+- La migrazione `0101_field_sports.sql` allarga `runs_activity_check` e
+  `group_runs_activity_check` come la `0095`.
+- `SERVER_FIRST` torna in `test_sport_registry_api.py` coi sei nomi
+  (`FIELD`): i test che tengono l'API al contratto li leggono con
+  `in_the_contract`. La B1 lo svuota.
+- `test_groups.py` usava «golf» come sport sconosciuto: ora «curling».
+- `apps/mobile/assets/engine/engine.zip` ricostruito per ultimo, dopo
+  l'ultimo merge di main (i moduli `sports/` vanno sul telefono).
+
+**Al chiuso e la partita** (deciso dall'agente, approvato dal
+Coordinatore): la partita senza traccia (km stimati dai passi, scelta 3) e
+i dati della partita (risultato, eventi col minuto, ruolo, squadra) vanno
+nella parte B, con una tabella e una migrazione loro che allargano anche
+`runs_track_check`. In A le sei attività si salvano solo con la traccia.
+
+**La migrazione misurata** su righe finte in un PostGIS 16 locale
+(immagine amd64 emulata su Mac arm64, quindi tempi pessimisti), come la
+API la esegue (una transazione, le due tabelle bloccate fino alla fine):
+
+| corse | uscite di gruppo | heap di `runs` | migrazione |
+|---:|---:|---:|---:|
+| 1 000 | 10 | 0,2 MB | 0,54 s |
+| 10 000 | 100 | 2,3 MB | 0,47 s |
+| 100 000 | 1 000 | 22,8 MB | 1,34 s |
+| 1 000 000 | 10 000 | 227,6 MB | 2,08 s |
+
+Circa 0,4–0,5 s sono il costo fisso di `migrate`. Script e JSON fuori dal
+repository: `out/TASK-552/parte-A/` della copia principale.
+
+**Esito**: #1933 in main (20e4bd02); la `0101` sul server col passo 39
+(776352d0, 2026-12-04).
+
+## Parte B1 — contratto e profili «Soon» (2026-12-04)
+
+#1936 in main (2026-12-04). I sei sport nel contratto
+(`packages/shared-types`, fixture `run-activities.json` e `reads.json`),
+`SERVER_FIRST` tolto dai test dell'API; nell'app i sei profili (Salute:
+`.soccer` 41 per calcio e calcetto, `.basketball` 6, `.golf` 21, `.tennis`
+48 anche per il padel; Health Connect SOCCER 64, BASKETBALL 5, GOLF 32,
+TENNIS 76 anche per il padel; MET del Compendium 7,0 · 7,0 · 6,5 · 4,8 ·
+7,3 · 6,0), le righe «Soon» nella famiglia nuova «On the field» dopo «On
+the water», «Record your match» / «Record your round» in «Disegna», sei
+segni a linea (sorgenti in `out/TASK-552/icons/`), fuori dall'orologio fino
+alla F. Il nome del calcio è la chiave che c'era, «Football@@sport»
+(«Football» è già «Pallone» nelle forme); i testi dell'orologio in inglese
+ora tolgono il contesto. Tedesco, spagnolo e francese approvati
+dall'utente il 2026-12-04 («Sì, approvo»).
+
+## Parte B — come la divido (deciso dall'agente su delega dell'utente)
+
+Calcio e calcetto sono tanti pezzi; ognuno ha la sua PR, la sua lista di
+file al Coordinatore e i suoi criteri qui prima del codice. Il modello è la
+nuotata in piscina (TASK-400): la corsa resta una corsa, quello che la
+partita ha in più sta in una tabella sua legata alla corsa.
+
+- **B2 — server e contratto della partita** (migrazione `0102`). Tabella
+  `run_matches`, una riga per corsa di calcio o calcetto: formato (a 11 o
+  a 7, solo calcio), squadra, avversario, ruolo, risultato noi–loro, i due
+  tempi (inizio e fine, la pausa non conta), gli eventi a un tocco (gol,
+  assist, giallo, rosso) col minuto e il tempo. `PUT /me/matches/{key}`
+  li salva per una corsa già salvata con la sua traccia (201 la prima
+  volta, 200 dopo; 404 se la corsa non c'è o non è di calcio o
+  calcetto); `GET /me/matches/{key}` li rende al proprietario; cancellare
+  la corsa li cancella. Il ruolo si controlla dalla lista dello sport
+  (calcio portiere, difensore, centrocampista, attaccante; calcetto
+  portiere, laterale, pivot, universale). Basket, tennis e padel
+  allargano la tabella nelle loro parti (D, H). Nessuna partita senza
+  traccia qui.
+- **B3 — l'app: la partita registrata**. Prima del fischio formato,
+  squadra e avversario (l'app ricorda i nomi), ruolo; durante, i due tempi
+  e i tasti grandi gol, assist, giallo, rosso col minuto; a fine partita
+  il riepilogo con i contatori + / − e il risultato, poi la corsa salvata
+  come sempre e la partita con `PUT /me/matches/{key}`.
+- **B4 — la modalità**: «Oggi» con «Record your match», l'ultima partita
+  e la settimana; «Matches» coi totali della stagione e l'elenco.
+- **B5 — la mappa del campo**: il campo da OSM (`leisure=pitch`) o due
+  tocchi sugli angoli, la traccia come mappa di calore.
+- **B6 — al chiuso**: la partita senza traccia (allarga `runs_track_check`
+  e i punti che leggono la traccia: GPX, Strava, il post), i km stimati da
+  Salute / Health Connect (prima: se il permesso c'è già o vuole una build
+  nativa); senza permesso solo il tempo.
+
+### Criteri della B2
+
+**Esito**: #1950 (migrazione `0102`, 0,2 s anche con un milione di corse).
+
+- [x] `0102` crea `run_matches` (chiave la corsa, `ON DELETE CASCADE`),
+      con i vincoli su risultato, minuti, tipi di evento e formato.
+- [x] `PUT` e `GET /me/matches/{key}`: salvata due volte, una sola riga;
+      un'altra persona, una corsa che non c'è o di un altro sport → 404;
+      ruolo fuori lista, evento fuori dai tempi, risultato negativo → 422.
+- [x] Il contratto ha il corpo della partita (`shared-types`, fixture e
+      test), letto uguale dai test dell'API.
+- [x] Test deterministici dell'API con il database; `docs/API.md` e
+      `docs/DATABASE.md` sul ramo dei documenti.
+
+### Criteri della B3 (deciso dall'agente su delega dell'utente)
+
+Il modello è l'uscita in acqua (TASK-533 B2): la registrazione resta quella
+di ogni sport senza percorso (`FreeRunScreen`), con una scheda sopra durante
+e la sua fine al posto dei numeri della corsa; quello che va al server
+segue la corsa come l'attrezzatura (`gear/gearOut.ts`).
+
+- [x] Prima del fischio, sopra la registrazione appena partita: formato (a
+      11 o a 7, solo calcio), la tua squadra e l'avversario (i nomi usati
+      ritornano come scelte), il ruolo dello sport; tutto si può saltare.
+      Niente in `ChooseScreen`.
+- [x] Durante: «1st half» / «Half-time» / «2nd half» e i quattro tasti
+      grandi (gol, assist, giallo, rosso), ognuno col minuto («Goal 23'»),
+      l'ultimo tocco si toglie; lo stato resta sul telefono se l'app si
+      chiude a metà.
+- [x] A fine partita, al posto dei numeri della corsa: risultato noi–loro,
+      i contatori + / − dei quattro, km, tempo e calorie; i limiti sono
+      quelli dell'API (gol più assist non oltre i gol della squadra, al più
+      2 gialli e 1 rosso).
+- [x] «Save»: la corsa come sempre; la partita aspetta in un file finché
+      l'API ha la corsa, poi `PUT /me/matches/{key}`; «Discard» la toglie,
+      un rifiuto dell'API la lascia cadere, 30 giorni al più.
+- [x] Test deterministici dei file puri (tempi, minuto, contatori, corpo
+      della richiesta, nomi ricordati, coda) e delle schede.
+- [x] Testi inglesi della tabella dell'allegato A con le traduzioni
+      italiane; tedesco, spagnolo e francese col sì dell'utente.
+- [x] Gli sport restano «Soon»: nessun cambiamento visibile in una build
+      dello store.
+
+**Esito della B3** (2026-12-05): PR #1958, unita in main 2a625bd5 il
+2026-12-05. La partita in corso sta in `match/matchStore.ts`, quella da
+mandare in `match/matchOut.ts`; il cambio account le dimentica. Testi
+tedeschi, spagnoli e francesi approvati dall'utente il 2026-12-04. Va in un
+OTA solo dopo il passo 40 del server (0102, fatto il 2026-12-05 04:06Z).
+
+### Criteri della B4 (deciso dall'agente su delega dell'utente)
+
+La modalità di calcio e calcetto (scelta 9, ADR-0421) come quella delle
+uscite (TASK-526) e dello yoga (TASK-531 B3): Home · Oggi · Matches ·
+Explore · Profilo. Il server oggi dà una partita per chiave, non l'elenco:
+la B4 si divide in due PR.
+
+**B4a — server e contratto** (nessuna migrazione):
+
+- [x] `GET /me/matches?sport=&from=&to=`: le partite del proprietario in
+      quei giorni, la più recente prima (data, km, tempo, squadre,
+      risultato, i propri gol e assist), con i totali (partite, vittorie,
+      pareggi, sconfitte, gol, assist, km) e i record (più gol in una
+      partita, più km); la stagione la sceglie l'app.
+- [x] Contratto: i tipi in `match.ts`, `fixtures/match-list.json`, test;
+      test dell'API col database (vuoto, un altro proprietario, un altro
+      sport, fuori dai giorni).
+
+**Esito della B4a** (2026-12-05): PR #1961, unita 446292be; sul server
+col passo 41 (serve il sì dell'utente).
+
+**B4b — l'app**, spenta (`MATCHES_ON` falso) fino all'accensione di B, C,
+D e H insieme:
+
+- [x] «Oggi»: «Record your match», l'ultima partita (risultato, squadre,
+      gol, km), la settimana.
+- [x] «Matches»: i totali della stagione (partite giocate, vittorie, gol
+      segnati, km), i record, l'elenco; una partita apre la sua attività.
+      **La stagione di calcio e calcetto va da agosto a luglio**
+      («2026/27», come i campionati): risposta dell'utente del 2026-12-04,
+      scartato l'anno solare. L'app chiede al server dal 1° agosto al 31
+      luglio.
+- [x] La modalità nel guscio dell'app (`trainingMode.ts`, `App.tsx`) come
+      quella delle uscite; icone delle tab: il segno dello sport e il
+      calendario che c'è.
+- [x] Testi dell'allegato A; tedesco, spagnolo e francese col sì
+      dell'utente. Test deterministici di stagione, totali, pagine e guscio.
+
+**Esito della B4b** (2026-12-05): PR #2002, unita cbd41ec8; nell'OTA 35
+(spenta). Usa solo testi dell'allegato A già approvati: l'elenco delle
+partite non ha un titolo suo e una stagione vuota mostra i totali a zero.
+Tedesco, spagnolo e francese delle 5 chiavi approvati dall'utente il
+2026-12-05 («Approvo»). Calcio e calcetto non sono ancora sceglibili in
+«Settings» (`canChoose`): la modalità si vede solo all'accensione.
+
+### Criteri della B5 (deciso dall'agente su delega dell'utente)
+
+La scelta 7: a fine partita la traccia sul campo disegnato, come mappa di
+calore. Il campo viene da OpenStreetMap attraverso il server (il telefono
+non parla con Overpass); senza campo in OSM, due tocchi sugli angoli. Tre
+PR, ognuna con la sua lista al Coordinatore.
+
+**B5a — server e contratto** (migrazione `0105`):
+
+- [ ] `GET /pitches?lat=&lon=`: i campi da calcio (`leisure=pitch` con
+      `sport=soccer` o `futsal`) entro 400 m, ognuno come rettangolo
+      (i quattro angoli, il lato lungo, il lato corto), dal più vicino.
+      Una richiesta a Overpass per cella, tenuta su disco 30 giorni; con
+      Overpass che non risponde, 503 e l'app passa ai due tocchi. Solo con
+      l'account.
+- [ ] La partita salva il suo campo: `pitch` (quattro angoli e da dove
+      viene, `osm` o `taps`) in `PUT` e `GET /me/matches/{key}`; il
+      server controlla quattro angoli e lati fra 15 e 130 m. `0105` aggiunge
+      la colonna a `run_matches`.
+- [ ] Contratto (`match.ts`, fixture, test) e test dell'API col database;
+      Overpass finto nei test.
+
+**B5b — l'app, il campo da OSM**:
+
+- [x] A fine partita, con la traccia GPS, la scheda «Where you played»: il
+      campo con le sue linee (metà campo, cerchio, aree), il lato lungo in
+      orizzontale, e sopra la griglia di calore (12 × 8 zone, più colore
+      dove si è stati più tempo). Contano solo i punti dei due tempi,
+      pesati col tempo; zone, non passi.
+- [x] Il campo scelto è quello di OSM che contiene più tempo della
+      partita; sotto metà del tempo dentro, nessun campo (la B5c).
+- [x] Il campo va al server con la partita (`pitch`, `osm`).
+- [x] Test deterministici della geometria (rettangolo, verso, griglia) e
+      della scheda. Testo «Where you played» dell'allegato A; tedesco,
+      spagnolo e francese col sì dell'utente.
+
+**B5c — l'app, due tocchi** quando OSM non ha il campo:
+
+- [x] La mappa con la traccia; due tocchi su due angoli opposti; il verso
+      del campo lo dà la direzione in cui la traccia si allunga di più
+      (due angoli opposti da soli non bastano a dire un rettangolo).
+- [x] Il campo toccato va al server (`pitch`, `taps`) e la scheda è quella
+      della B5b. Testo «Tap two opposite corners of the pitch»; tedesco,
+      spagnolo e francese col sì dell'utente.
+
+**Esito della B5a** (2026-12-05): PR #2025 «pronta» 495c4734. Due
+fixture nuove al posto della modifica di `match.json` (i test B3 dell'app
+confrontano la richiesta con quel file): `match-pitch.json`,
+`pitches.json`. Il 503 usa il codice `map_data_unavailable` che c'era:
+`schemas.py` non è toccato. Cache del server in
+`/app/data/cache/pitches/`, pochi kB per cella. Sul server con un passo
+dopo il 41 (`0105` e riavvio).
+
+**Esito della B5b** (2026-12-05): PR #2033, merge 41e2fa4f. Righe
+del campo e griglia 12 × 8 con sole View (nessuna mappa); il campo è
+sempre disegnato col verso giusto, mai specchiato. Il punto chiesto a
+`/pitches` è la mediana dei punti GPS. Senza account o con la modalità spenta
+(`MATCHES_ON`) `/pitches` non viene mai chiesto. Foto dal simulatore
+con dati di esempio, approvate dall'utente.
+
+**Esito della B5c** (2026-12-05): PR #2053 «pronta» 5b475c7e. File di
+geometria `match/cornerTaps.ts` invece di `pitchCorners.ts`: su macOS si
+scontrava con `PitchCorners.tsx` (nomi senza maiuscole). Mappa MapLibre
+in una WebView come quella dei decolli, che non ruota; traccia di al
+massimo 1500 punti. La scheda appare anche quando `/pitches` non
+risponde. Dopo il secondo tocco la mappa di calore prende subito il
+posto della mappa. Tedesco, spagnolo e francese approvati
+dall'utente; foto dal simulatore approvate insieme a quella della B5b.
+
+**Bozza della riga privacy** (per la PR privacy dell'accensione di B; la
+decide l'utente, la porta il Coordinatore): «Quando registri una partita
+di calcio o calcetto all'aperto, a fine partita il nostro server chiede a
+OpenStreetMap (Overpass) i campi da calcio nella zona di circa un
+chilometro dove hai giocato, per disegnare la tua mappa di calore. A
+OpenStreetMap arriva solo il riquadro della zona, mai chi sei o il punto
+esatto; la risposta resta sul nostro server 30 giorni ed è la stessa per
+chiunque giochi lì. Se OpenStreetMap non ha il tuo campo, puoi
+toccarne due angoli sulla mappa: il campo che ne esce (i suoi quattro
+angoli), come quello trovato su OpenStreetMap, resta salvato con la
+partita nel tuo account e se ne va quando cancelli la partita.»
+
+### La partita nella pagina dell'attività (B5d, B5e)
+
+Scelta dell'utente (2026-12-05, «Sì, tasto Partita»): sulla scheda di
+un'attività di calcio o calcetto un tasto «Match», come «Flight analysis»
+per il parapendio, apre una pagina con il risultato, i quattro contatori
+coi minuti e «Where you played» con la mappa di calore. La scheda resta
+corta.
+
+Deciso dall'agente su delega dell'utente: la pagina dell'attività riceve
+la traccia accorciata e senza orari (`GET /me/activities/{key}` dà
+`short_line`; gli orari restano solo nella linea di `runs`), mentre la
+mappa di calore pesa ogni punto col tempo e conta solo i due tempi.
+Invece di allargare la risposta dell'attività per ogni corsa, la griglia
+(12 × 8 zone, secondi in ogni zona) si calcola a fine partita, quando il
+campo viene fissato, e si salva con la partita. La pagina la ridisegna
+uguale a quella vista a fine partita, su qualsiasi telefono.
+
+**B5d — server e contratto** (una migrazione, numero dal Coordinatore):
+
+- [x] `run_matches.heat`: 96 interi (secondi per zona, nell'ordine di
+      `heatOf`: righe dall'alto come disegnato, colonne lungo il lato
+      lungo); può essere null; mai senza `pitch`.
+- [x] `PUT /me/matches/{key}` la accetta; 422 se manca il campo, se le
+      zone non sono 96 o se un valore è negativo o oltre i due tempi.
+      `GET` la rende.
+- [x] Contratto: `heat` e le costanti delle zone in `match.ts`, una
+      fixture nuova, letta uguale dai test dell'API. `docs/API.md` e
+      `docs/DATABASE.md` sul ramo dei documenti.
+
+**B5e — l'app**:
+
+- [x] Quando il campo viene fissato (da OSM o coi due tocchi) la partita
+      in corso tiene anche la griglia, e «Save» la manda insieme al campo.
+- [x] Sulla scheda di un'attività di calcio o calcetto, con account, il
+      tasto «Match» chiede la partita (`GET /me/matches/{key}`) e apre la
+      pagina: risultato e esito, gol, assist, gialli e rossi coi minuti,
+      «Where you played» col campo e la griglia salvata. Senza griglia
+      niente mappa; senza partita (404) nessun tasto.
+- [x] Test deterministici della pagina, del tasto e della griglia
+      salvata. Testo «Match» dell'allegato A; tedesco, spagnolo e
+      francese col sì dell'utente.
+
+**Esito della B5d** (2026-12-05): PR #2064, merge 300949e8. Migrazione
+`0108_match_heat.sql` (`heat integer[]`, vincolo NOT VALID come la `0105`);
+ogni zona va da 0 a 10 800 s, con numeri interi stretti. Sul server con lo
+step 43 del Coordinatore, col sì dell'utente.
+
+**Esito della B5e** (2026-12-05): PR #2085 «pronta» ab998174. La griglia
+sta nella partita in corso (`withHeat`) e si ricalcola se cambiano il
+campo o i tempi; «Save» la manda col campo senza toccare
+`activitiesDoor.ts`. Il disegno è condiviso tra la fine della partita e la
+pagina (`PitchHeatCells`). Il tasto chiede `GET /me/matches/{key}` solo per
+calcio e calcetto, con account e modalità accesa. Foto dal simulatore con
+dati di esempio e traduzioni de/es/fr approvate dall'utente insieme
+(«Sì, approvo tutto»).
+La #2085 è in main (32dad611). La 0108 è sul server con lo step 43
+(2026-12-05).
+
+### La partita al chiuso (B6a, B6b)
+
+**Il permesso** (controllato il 2026-12-05):
+- **iPhone**: la distanza a piedi e di corsa
+  (`HKQuantityTypeIdentifierDistanceWalkingRunning`) si chiede a Salute
+  mentre l'app gira, senza build nativa. Il testo
+  `NSHealthShareUsageDescription` però non nomina distanza né passi: il
+  testo nuovo arriva solo con la prossima build nativa.
+- **Android**: Health Connect non ha né il plugin né i permessi di lettura
+  nella build nativa (`app.json`). Lì non si legge niente fino al taglio
+  nativo.
+- **Privacy**: la pagina dice che da Salute si legge il battito «e
+  nient'altro». Serve una frase nuova nelle 5 lingue, approvata
+  dall'utente; il turno sui file della privacy lo dà il Coordinatore
+  all'inizio della B6b. L'etichetta App Privacy la legge il Coordinatore
+  prima dell'accensione.
+
+**Divisione** (deciso dall'agente su delega dell'utente, file approvati
+dal Coordinatore):
+- **B6a**, server e contratto, PR #2093:
+  - la 0110 allarga `runs_track_check` a calcio, calcetto, basket, tennis
+    e padel; il golf resta con la traccia;
+  - `PUT` e `GET /me/indoor-matches/{key}`;
+  - la partita senza campo né mappa di calore;
+  - il tipo nuovo `indoor` di X-MuW-Reads: un'app che non lo dice non
+    riceve mai una corsa di campo senza traccia, neanche nella stagione.
+- **B6b**, l'app: parte dopo le scelte dell'utente.
+
+**Le scelte dell'utente per la B6b**, una per volta:
+- (a) 2026-12-05 «SI INTERRUTTORE»: un interruttore «Al chiuso» nella
+  scheda prima del fischio, ricordato per la volta dopo;
+- (b) 2026-12-05 «Sì, solo il tempo»: senza la distanza da Salute (su
+  Android, o con il permesso negato) la partita mostra solo il tempo,
+  senza km; scartato «Mostra un avviso»;
+- (c) 2026-12-05 «Accesa da subito»: la lettura della distanza da Salute
+  è accesa con la B6b, senza aspettare la build nativa col testo nuovo di
+  `NSHealthShareUsageDescription`. Scartata la proposta del Coordinatore di
+  tenerla spenta fino ad allora.
+
+**La frase della privacy** (it ed en approvate dall'utente il 2026-12-05,
+«Sì, approvo»): va in «Apple Salute e Health Connect», dopo la frase sul
+battito (`apps/mobile/src/about/content/*.ts`, poi
+`node site/tools/make_privacy.mjs`):
+- it: «Durante una partita al chiuso (calcio o calcetto con «Al chiuso»
+  acceso), alla fine MuW legge da Apple Salute la distanza a piedi e di
+  corsa che il telefono o l'orologio hanno registrato in quel tempo, solo
+  il totale. Resta con la partita sul nostro server come distanza stimata
+  e si vede nel suo post. Senza il permesso, la partita ha solo il tempo.»
+  Consenso: «la lettura del battito e della distanza da Apple Salute».
+- en: «During a match indoors (football or five-a-side with «Indoors» on),
+  at the end MuW reads from Apple Health the walking and running distance
+  your phone or watch recorded in that time, only its total. It stays with
+  the match on our server as its estimated distance and shows in its post.
+  Without the permission, the match has only its time.» Consent: «reading
+  your heart rate and distance from Apple Health».
+- de, es, fr approvate dall'utente il 2026-12-05 («Sì, approvo»), con il
+  nome dell'interruttore «Al chiuso»: de «In der Halle», es «Bajo techo»,
+  fr «En salle». Testi:
+  - de: «Während eines Spiels in der Halle (Fußball oder Futsal mit «In der
+    Halle» eingeschaltet) liest MuW am Ende aus Apple Health die Geh- und
+    Laufdistanz, die dein Telefon oder deine Uhr in dieser Zeit
+    aufgezeichnet hat, nur die Summe. Sie bleibt mit dem Spiel auf unserem
+    Server als geschätzte Distanz und ist in seinem Beitrag zu sehen. Ohne
+    die Erlaubnis hat das Spiel nur seine Zeit.» Einwilligung: «das Lesen
+    deiner Herzfrequenz und Distanz aus Apple Health».
+  - es: «Durante un partido bajo techo (fútbol o fútbol sala con «Bajo
+    techo» activado), al final MuW lee de Apple Salud la distancia andando
+    y corriendo que tu teléfono o tu reloj registraron en ese tiempo, solo
+    el total. Se guarda con el partido en nuestro servidor como distancia
+    estimada y se ve en su publicación. Sin el permiso, el partido solo
+    tiene su tiempo.» Consentimiento: «la lectura de tu frecuencia cardiaca
+    y tu distancia desde Apple Salud».
+  - fr: «Pendant un match en salle (football ou futsal avec «En salle»
+    activé), à la fin MuW lit dans Apple Santé la distance de marche et de
+    course que ton téléphone ou ta montre ont enregistrée pendant ce temps,
+    seulement le total. Elle reste avec le match sur notre serveur comme
+    distance estimée et se voit dans sa publication. Sans l'autorisation,
+    le match n'a que son temps.» Consentement : «la lecture de ta fréquence
+    cardiaque et de ta distance depuis Apple Santé».
+
+**Esito della B6a** (2026-12-05): PR #2093, unita a 5f9efe82; la 0110 è
+sul server con lo step 45.
+
+**Esito della B6b-1** (2026-12-05): PR #2120, unita a 6017ee84. I dati
+della partita al chiuso nell'app, ancora senza schermate: lettore della
+distanza da Salute, partita in corso in un file dell'account (ADR-0446),
+coda di invio (prima la corsa, poi la partita), «Al chiuso» ricordato per
+sport. In `account/phoneOwners.ts` i due file dell'account (approvato dal
+Coordinatore).
+
+**Esito della B6b-2** (2026-12-05): PR #2142, unita a 934b4764 (2026-12-05
+23:32Z), 39 file:
+- l'interruttore «Al chiuso» nella scheda prima del fischio, con la nota;
+- con «Fatto» la partita all'aperto lascia il posto a quella al chiuso,
+  dallo stesso fischio; la corsa libera sotto si chiude
+  (`useIndoorHandover`);
+- la partita senza mappa né GPS, con lo stesso tabellone; alla fine i km
+  «(stima)» e il battito da Salute, oppure solo il tempo;
+- le righe in «Le mie attività», «Partite» e «Oggi»;
+- `indoor` in X-MuW-Reads dell'app;
+- la frase della privacy nelle 5 lingue e le pagine del sito rigenerate.
+Le foto dal simulatore (dati di esempio, `out/TASK-552-b6b2/`) sono
+piaciute all'utente: «Sì, così», 2026-12-05 15:52Z. Dalle foto: la
+casella del battito massimo dice «Max» (chiave che c'era già), perché
+«Frequenza cardiaca massima» veniva tagliata. File in più approvati dal
+Coordinatore: `App.tsx`, `MatchEnd.tsx` (tre export), `accounts.test.ts`,
+`test_reads.py`, `test_indoor_matches.py`, `fixtures/reads.json`,
+`shared-types/test/indoorMatch.test.ts`. Dopo il merge: il controllo App
+Privacy del Coordinatore, poi l'OTA e la copia della privacy sul sito, ognuno
+con il sì dell'utente. Il post di una partita al chiuso è una parte dopo.
+Uscita con l'OTA 39 (main 534e4bd3); provata dall'utente sul telefono:
+«Provata, funziona» (2026-12-08). Correzione piccola dopo, B9 (#2188):
+passando da calcio a calcetto le liste non mostrano più per un attimo
+le partite dello sport di prima.
+
+### Il post della partita (G1)
+
+Cosa mostra la scheda viene dalla scelta 11 dell'utente: risultato grande,
+squadre, propri gol col minuto, km e mappa del campo. Il resto è deciso
+dall'agente su delega dell'utente: come dividere il lavoro, la parola del
+risultato, che cosa resta fuori (ruolo, cartellini, assist, battito). Il
+Coordinatore l'ha messo nella lista del mattino dell'utente come
+«previsione, da confermare». Prima del passo server 48 e dell'OTA 40 non
+si vede nulla; se l'utente cambia qualcosa, si fa una PR dopo.
+
+Prima parte di G (scelta 11), partita dal post della partita al chiuso che
+nel Feed era una casella vuota. In due PR, come le ha divise il
+Coordinatore: G1a = server e contratto, PR #2198 (dcc40041), che entra
+per prima e va sul server con il suo passo; G1b = app, PR a parte dopo
+G1a, che può entrare prima del passo server perché con un 404, un errore
+o senza rete il post resta com'è (testato):
+- `GET /drawings/{id}/match` (`match_posts.py`), con la regola della
+  piscina: risultato, squadre, formato, minuti dei propri gol e,
+  all'aperto, il campo con la mappa di calore. Mai ruolo, cartellini,
+  assist o battito. Le coordinate del campo non dicono più della traccia,
+  che nel post è già intera (ADR-0330). Per un minorenne vale ciò che
+  già vale per il suo post: la scheda segue la visibilità del disegno
+  (`drawing_seen_sql`), non ne aggiunge una sua.
+- Nel Feed la scheda prende il posto della linea; nella pagina del post sta
+  sotto la mappa. Una partita al chiuso senza ancora la sua scheda mostra la
+  casella dello sport; in «Già registrate» del «+» la riga è come in «Le mie
+  attività».
+- Nessun testo nuovo: solo chiavi che c'erano già.
+- Dopo il merge: il passo server (sì dell'utente), poi l'OTA. Prima del
+  passo server l'app fa come oggi.
+Restano di G: la Storia di Instagram (G2) e i badge (G3), con i loro testi
+che passano dall'utente.
+
+### G2 e G3 — i testi
+
+L'utente ha detto sì ai testi qui sotto («continua si ai testi»,
+2026-12-08 ~15:00Z): la Storia senza testi nuovi e i sei nomi dei badge.
+Poi «Sì, così» (2026-12-08): i badge del calcio compaiono nella sezione
+«Badge» del proprio profilo solo dopo la prima partita registrata, ognuno
+con la riga «come si prende»:
+
+| Badge | Come si prende (inglese) | Italiano |
+| --- | --- | --- |
+| Prima partita | Record a match with MuW and publish it. | Registra una partita con MuW e pubblicala. |
+| 10 partite | Publish 10 matches recorded with MuW. | Pubblica 10 partite registrate con MuW. |
+| 50 partite | Publish 50 matches recorded with MuW. | Pubblica 50 partite registrate con MuW. |
+| Primo gol | Publish a match with a goal of yours. | Pubblica una partita con un tuo gol. |
+| Tripletta | Publish a match with 3 goals of yours. | Pubblica una partita con 3 tuoi gol. |
+| 10 km in una partita | Publish a match of {distance} or more, recorded outdoors. | Pubblica una partita di {distance} o più, registrata all'aperto. |
+
+Al chiuso i km sono stimati dai passi: per «10 km in una partita» contano
+solo le partite all'aperto. Le altre contano anche al chiuso. Tedesco,
+spagnolo e francese (al «tu») li scrive l'agente con il codice.
+
+**G2, la Storia di Instagram.** È la stessa immagine della scheda del post
+(scelta 11), condivisa dal bottone che c'è già. Previsione: nessun testo
+nuovo, perché risultato, squadre, «Vinta/Persa/Pareggio», gol e km usano
+chiavi che ci sono già.
+
+**G3, i badge di calcio e calcetto** (gli altri sport con le loro parti).
+Previsione dei nomi, corti come quelli che ci sono già («Primo disegno»,
+«10 disegni»):
+
+| Inglese (chiave) | Italiano | Tedesco | Spagnolo | Francese |
+| --- | --- | --- | --- | --- |
+| First match | Prima partita | Erstes Spiel | Primer partido | Premier match |
+| 10 matches | 10 partite | 10 Spiele | 10 partidos | 10 matchs |
+| 50 matches | 50 partite | 50 Spiele | 50 partidos | 50 matchs |
+| First goal | Primo gol | Erstes Tor | Primer gol | Premier but |
+| Hat-trick | Tripletta | Hattrick | Hat-trick | Coup du chapeau |
+| 10 km in a match | 10 km in una partita | 10 km in einem Spiel | 10 km en un partido | 10 km en un match |
+
+«Non ancora preso: {badge}» c'è già. Nessuna frase dà del «tu» o del «Lei»,
+quindi il francese non ha da scegliere. Il numero è nel nome, come «10
+disegni»: niente plurali con tPlural.
+
+**Richieste nuove dell'utente** (2026-12-05, 15:51Z e dopo), fuori da
+questo task: dati di tutta la partita (marcatori, angoli, posizioni),
+squadre registrate con le loro rose, campionati e giocatori di tutto il
+mondo fino alla Seconda Categoria, poi la trasmissione delle partite; «stessa
+cosa per la pallavolo basket golf tennis». Chiesti al Coordinatore i
+numeri di cinque task nuovi, ognuno con una parte 0 solo documento.
+
+**Per il prossimo taglio nativo**:
+- il testo `NSHealthShareUsageDescription` con la distanza;
+- su Android, il plugin di Health Connect e il permesso di lettura della
+  distanza (`READ_DISTANCE`).
+
+### Difetti trovati dalla scansione del 2026-12-05 (B7, B8)
+
+La scansione del pomeriggio (`out/scan-2026-12-05/PROPOSTE.md`, «Da
+passare ai task aperti»; sì dell'utente a tutta la scansione alle 12:12Z)
+ha letto 9216f809. Tutti e quattro i difetti sono confermati su main
+8f1765ff.
+
+- **(a) «Annulla» e «−» lasciano il punteggio alzato.** `tap` e il «+»
+  del riepilogo alzano «Noi» fino a gol + assist (`raiseScore`). `undoLast`
+  e il «−» tolgono il tocco ma non abbassano il punteggio: un gol toccato
+  per sbaglio salva «1–0 · Vinta». Correzione: la partita ricorda quanti
+  punti ha alzato da sola e li toglie quando toglie il tocco. Un punteggio
+  scritto a mano non si tocca.
+- **(b) «Continua» dopo «Stop» chiude il tempo in corso.** `endMatch`
+  chiude il tempo aperto all'ultimo punto della traccia. Tornando con
+  «Continua», `useMatchUnderWay` toglie solo `endedMs`, e la partita va in
+  «Intervallo» (o finisce, se era il 2° tempo). Il fischio dopo apre un
+  tempo nuovo e i minuti di mezzo si perdono. Correzione: `endMatch`
+  ricorda il tempo che ha chiuso e «Continua» lo riapre. Scelta
+  dell'utente del 2026-12-05 («Sì, contano»): i minuti fermi contano nel
+  tempo, come l'orologio dell'arbitro. Scartato «No, non contano».
+- **(c) «Oggi» chiede solo la stagione in corso** (`matchSeasonOf`): dal
+  1° agosto l'ultima partita sparisce e la settimana a cavallo si taglia.
+  Correzione: `lastYearOf`, come «Oggi» delle uscite e dell'acqua.
+- **(d) `GET /pitches` senza limite.**
+  - Il lucchetto `_asking` è globale e senza scadenza: ogni richiesta di
+    una cella nuova aspetta in fila le altre, ognuna fino a 15 s, e tiene
+    un thread dell'API.
+  - Usa lo stesso Overpass del motore, senza un limite per account e
+    senza ricordare i fallimenti: un Overpass giù viene richiesto a ogni
+    richiesta.
+  - Correzione:
+    - il lucchetto con un'attesa massima, poi 503;
+    - un fallimento ricordato per cella per qualche minuto, poi 503 senza
+      chiedere;
+    - un limite per account (`RateLimiter` di `access.py`), poi 429.
+
+**Esito della B7** (2026-12-05): PR #2106, unita a 803abfff, va
+nell'OTA 38. La partita ricorda i punti alzati da sola (`raisedUs`) e il
+tempo chiuso dalla fine (`closedAtEnd`, riaperto da `resumeMatch`). «Oggi»
+chiede `lastYearOf`. Una partita salvata prima si carica come prima.
+
+**Esito della B8** (2026-12-05): PR #2114, unita a d97ffdca, va sul
+server con lo step 46. `GET /pitches`:
+- aspetta chi sta chiedendo a Overpass al massimo 5 s (`LOCK_WAIT_S`),
+  poi 503;
+- lascia stare per 5 minuti una cella a cui Overpass non ha risposto
+  (`MISS_KEEP_S`, anche una risposta senza elementi): 503 senza chiedere;
+- accetta al massimo 10 richieste al minuto per account
+  (`LOOKS_PER_MINUTE`, `RateLimiter` di `access.py`), poi 429
+  `too_many_requests` con `Retry-After`.
+
+Niente contratto nuovo (`too_many_requests` c'è già) e niente app: per
+`usePitch.ts` ogni risposta che non è ok vuol dire «tocca due angoli».
+Deciso dall'agente su delega dell'utente: 5 s, 5 minuti e 10 al minuto.
+
+**Dove vanno** (deciso dall'agente su delega dell'utente):
+- **B7, app**: (a), (b) e (c), prima della B6b, perché (a) e (b) rovinano
+  dati salvati.
+- **B8, server**: (d), dopo la #2093 in main, perché tocca anche
+  `matches.py`.
+
 ## Criteri di accettazione
 
-- [ ] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.
-- [ ] ADR-0436 passa da «Proposta» ad «Attiva» con le scelte.
-- [ ] Ogni parte A–G ha la sua PR, coi criteri scritti qui prima del codice.
+- [x] Parte 0: le scelte 1–12 e 1 bis hanno una risposta dell'utente, scritta qui.
+- [x] ADR-0436 passa da «Proposta» ad «Attiva» con le scelte.
+- [ ] Ogni parte A–I ha la sua PR, coi criteri scritti qui prima del codice.
 
 ## File toccati
 
@@ -169,7 +901,7 @@ Le parti A–G: la lista si manda al Coordinatore prima del codice.
 
 ## Fuori scope
 
-- Disegnare forme per questi sport (salvo l'idea 10, in una parte sua).
+- Disegnare forme per questi sport (salvo la scelta 10, nella parte I).
 - Pallavolo e beach volley: con lo stesso stampo, in un task loro.
 - Statistiche di squadra fra squadre diverse, campionati, calendari di lega.
 - Dati di persone che non hanno l'account.

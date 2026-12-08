@@ -2292,6 +2292,113 @@ export const IT: Table = {
   "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
     "Sulla schiena, mani accanto alle orecchie, piedi a terra. Spingi in un arco, braccia e gambe distese.",
   // end of TASK-584 part A2
+  // TASK-584 part A3
+  "Seated side bend": "Piegamento laterale da seduto",
+  "Seated cat-cow": "Gatto e mucca da seduto",
+  Lion: "Leone",
+  "Seated wide-angle fold": "Piegamento a gambe larghe da seduto",
+  "Revolved head to knee": "Testa al ginocchio ruotata",
+  "Fire log": "Tronco di fuoco",
+  "Half lotus": "Mezzo loto",
+  "Garland twist": "Torsione nello squat",
+  "Reclined hero": "Eroe sdraiato",
+  "Supported shoulderstand": "Candela",
+  Plow: "Aratro",
+  "Headstand prep": "Preparazione alla verticale",
+  "Ocean breath": "Respiro oceanico",
+  "Alternate nostril breath": "Respiro a narici alternate",
+  "Bee breath": "Respiro dell'ape",
+  "Box breath": "Respiro quadrato",
+  "Cooling breath": "Respiro rinfrescante",
+  "Reclined eagle twist": "Torsione dell'aquila da sdraiato",
+  "Body scan": "Scansione del corpo",
+  "Sit cross-legged, one hand on the floor beside you. Reach the other arm up and over.":
+    "Seduto a gambe incrociate, una mano a terra accanto a te. Porta l'altro braccio in alto e oltre.",
+  "Sit cross-legged, hands on your knees. Breathing in, lift your chest; breathing out, round your back.":
+    "Seduto a gambe incrociate, mani sulle ginocchia. Inspirando alza il petto, espirando arrotonda la schiena.",
+  "Sit on your heels, hands on your knees. Breathe out hard through an open mouth, tongue out.":
+    "Seduto sui talloni, mani sulle ginocchia. Espira forte dalla bocca aperta, la lingua fuori.",
+  "Sit with your legs wide apart, toes up. Walk your hands forward and fold, back long.":
+    "Seduto con le gambe molto aperte, punte in su. Porta avanti le mani e piegati, schiena lunga.",
+  "Sit with one leg out to the side, the other foot in. Lean over the long leg, top arm overhead.":
+    "Seduto con una gamba tesa di lato, l'altro piede verso di te. Piegati sulla gamba tesa, braccio sopra la testa.",
+  "Sit with your shins stacked, one ankle on the other knee. Sit tall or fold forward a little.":
+    "Seduto con le tibie una sopra l'altra, una caviglia sull'altro ginocchio. Schiena alta o piegati un po' avanti.",
+  "Sit cross-legged and lift one foot onto the opposite thigh. Sit tall, hands on your knees.":
+    "Seduto a gambe incrociate, porta un piede sulla coscia opposta. Schiena alta, mani sulle ginocchia.",
+  "In a deep squat, palms together, twist and hook one elbow outside the opposite knee.":
+    "In squat profondo, mani unite, ruota e aggancia un gomito fuori dal ginocchio opposto.",
+  "Sit between your heels, then lean back onto your hands, elbows or the floor. Knees stay down.":
+    "Seduto tra i talloni, scendi indietro sulle mani, sui gomiti o fino a terra. Le ginocchia restano giù.",
+  "Legs up, hands on your back, weight on your shoulders. Not with neck pain, high blood pressure or pregnancy.":
+    "Gambe in alto, mani sulla schiena, il peso sulle spalle. Non con dolore al collo, pressione alta o in gravidanza.",
+  "From shoulderstand, lower your feet behind your head. Not with neck pain, high blood pressure or pregnancy.":
+    "Dalla candela, porta i piedi a terra dietro la testa. Non con dolore al collo, pressione alta o in gravidanza.",
+  "Head in your laced hands, hips high, walk your feet in. Not with neck pain, high blood pressure or pregnancy.":
+    "Testa tra le mani intrecciate, bacino alto, avvicina i piedi. Non con dolore al collo, pressione alta o in gravidanza.",
+  "Sit tall. Breathe in and out through your nose, throat a little narrow, with a soft ocean sound.":
+    "Seduto dritto. Inspira ed espira dal naso, la gola un po' stretta, con un leggero suono di mare.",
+  "Sit tall. Close one nostril, breathe in, switch and breathe out. Then in on that side and switch.":
+    "Seduto dritto. Chiudi una narice e inspira, cambia ed espira. Poi inspira da quel lato e cambia.",
+  "Sit tall, eyes closed. Breathe in through your nose, then hum softly as you breathe out.":
+    "Seduto dritto, occhi chiusi. Inspira dal naso, poi espira con un ronzio leggero.",
+  "Sit tall. Breathe in for four, hold for four, breathe out for four, hold for four.":
+    "Seduto dritto. Inspira contando fino a quattro, trattieni per quattro, espira per quattro, trattieni per quattro.",
+  "Sit tall. Breathe in through a rolled tongue or through your teeth, and out through your nose.":
+    "Seduto dritto. Inspira dalla lingua arrotolata o tra i denti, ed espira dal naso.",
+  "On your back, cross one thigh over the other and drop both knees to the side. Arms open.":
+    "Sulla schiena, accavalla una coscia sull'altra e lascia cadere le ginocchia di lato. Braccia aperte.",
+  "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
+    "Sdraiato sulla schiena, occhi chiusi. Porta l'attenzione piano dalle dita dei piedi fino alla testa.",
+  // end of TASK-584 part A3
+  // TASK-584 part B
+  "Core strength": "Addome forte",
+  "Better balance": "Più equilibrio",
+  "Open heart": "Cuore aperto",
+  Breathe: "Respira",
+  Twists: "Torsioni",
+  "Arms and upside down": "Braccia e capovolte",
+  "Yoga for cyclists": "Yoga per chi pedala",
+  "30-day journey": "Percorso di 30 giorni",
+  "From planks on your knees to Boat and Side plank, two weeks for a stronger middle.":
+    "Dai plank sulle ginocchia a Barca e Plank laterale, due settimane per un addome più forte.",
+  "From Tree to Standing split, Hand to big toe and Half moon, ten days on one leg.":
+    "Dall'Albero alla Spaccata in piedi, Mano all'alluce e Mezza luna: dieci giorni su una gamba.",
+  "From Baby cobra to Camel and Wheel, one step at a time.":
+    "Dal Piccolo cobra al Cammello e alla Ruota, un passo alla volta.",
+  "Five minutes sitting tall, a new way of breathing each day.":
+    "Cinque minuti seduto dritto, ogni giorno un modo nuovo di respirare.",
+  "Standing, seated and lying twists for a spine that turns with ease.":
+    "Torsioni in piedi, sedute e sdraiate, per una schiena che ruota con facilità.",
+  "Arms first, then Crow and the first upside-down poses. Not with neck pain, high blood pressure or pregnancy.":
+    "Prima le braccia, poi il Corvo e le prime capovolte. Non con dolore al collo, pressione alta o in gravidanza.",
+  "Hips, thighs, back and neck after the bike, a week of gentle poses.":
+    "Anche, cosce, schiena e collo dopo la bici: una settimana di posizioni dolci.",
+  "A month through the whole catalogue: every week a new theme, from 10 to 20 minutes.":
+    "Un mese in tutto il catalogo: ogni settimana un tema nuovo, da 10 a 20 minuti.",
+  "Knees down": "Sulle ginocchia",
+  "Full planks": "Plank completi",
+  "Boat and side plank": "Barca e plank laterale",
+  "Steady feet": "Piedi stabili",
+  "On one leg": "Su una gamba",
+  "Into Half moon": "Verso la Mezza luna",
+  "Small backbends": "Piccoli piegamenti indietro",
+  "Kneeling backbends": "Piegamenti in ginocchio",
+  "Toward the wheel": "Verso la ruota",
+  "A breath a day": "Un respiro al giorno",
+  "Standing twists": "Torsioni in piedi",
+  "Seated and lying": "Seduti e sdraiati",
+  "Strong arms": "Braccia forti",
+  "Crow and side crow": "Corvo e corvo laterale",
+  "Upside down": "A testa in giù",
+  "Hips and thighs": "Anche e cosce",
+  "Back and neck": "Schiena e collo",
+  Grounding: "Radici",
+  "Building strength": "Costruire forza",
+  "Hips and heart": "Anche e cuore",
+  "Balance and twists": "Equilibrio e torsioni",
+  "The whole month": "Tutto il mese",
+  // end of TASK-584 part B
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buon inizio di giornata",
   "Wind down before sleep": "Rallenta prima di dormire",
@@ -5010,6 +5117,22 @@ export const IT: Table = {
   Tied: "Pareggio",
   "Where you played": "Dove hai giocato",
   // end of TASK-552 part B3
+  // TASK-552 part G3: the badges of a match and how each is earned (names approved by the user on 2026-12-08)
+  "First match": "Prima partita",
+  "10 matches": "10 partite",
+  "50 matches": "50 partite",
+  "First goal": "Primo gol",
+  "Hat-trick": "Tripletta",
+  "{distance} in a match": "{distance} in una partita",
+  "Record a match with MuW and publish it.":
+    "Registra una partita con MuW e pubblicala.",
+  "Publish 10 matches recorded with MuW.": "Pubblica 10 partite registrate con MuW.",
+  "Publish 50 matches recorded with MuW.": "Pubblica 50 partite registrate con MuW.",
+  "Publish a match with a goal of yours.": "Pubblica una partita con un tuo gol.",
+  "Publish a match with 3 goals of yours.": "Pubblica una partita con 3 tuoi gol.",
+  "Publish a match of {distance} or more, recorded outdoors.":
+    "Pubblica una partita di {distance} o più, registrata all'aperto.",
+  // end of TASK-552 part G3
 
   // TASK-347 part E1: the magnet of «Draw on the map»
   Magnet: "Magnete",
@@ -5065,4 +5188,70 @@ export const IT: Table = {
   "Are you a yoga teacher? Write to us to hold your classes in MuW.":
     "Insegni yoga? Scrivici per tenere le tue lezioni su MuW.",
   "Delete class": "Elimina lezione",
+
+  // src/explore/seasons.ts (TASK-595 part A1: the shapes of the season; approved by the user on 2026-12-08, choice C3)
+  CHRISTMAS: "NATALE",
+  "NEW YEAR": "ANNO NUOVO",
+  "VALENTINE'S DAY": "SAN VALENTINO",
+  EASTER: "PASQUA",
+  "WORLD HEART DAY": "GIORNATA MONDIALE DEL CUORE",
+  HALLOWEEN: "HALLOWEEN",
+  SPRING: "PRIMAVERA",
+  "SUMMER SOLSTICE": "SOLSTIZIO D'ESTATE",
+  "SHAPE OF THE WEEK": "FORMA DELLA SETTIMANA",
+  "A shape for the season, ready near you.":
+    "Una forma di stagione, già pronta vicino a te.",
+  "This week's shape, ready near you.":
+    "La forma di questa settimana, già pronta vicino a te.",
+  "until {date}": "fino al {date}",
+  // end of TASK-595 part A1
+  // src/imports/AddPastActivity.tsx, HealthWorkoutList.tsx and
+  // feed/addToFeedEntries.ts (TASK-598 part A: «From Apple Health»)
+  "From Apple Health": "Da Apple Salute",
+  "Workouts with a route from your watch and other apps":
+    "Allenamenti con il percorso dal tuo orologio e da altre app",
+  "No route in Apple Health": "Nessun percorso in Apple Salute",
+  "No workouts from other apps in Apple Health.":
+    "Nessun allenamento di altre app in Apple Salute.",
+  "Missing a workout? In the Health app, allow MuW to read workouts and workout routes.":
+    "Manca un allenamento? Nell'app Salute consenti a MuW di leggere gli allenamenti e i loro percorsi.",
+  // end of TASK-598 part A
+  // TASK-600 part B: plans with shapes (texts approved by the user 2026-12-08)
+  "A shape every run": "Una forma per ogni corsa",
+  "Circles and hearts first, then animals and words. The distances stay the plan's.":
+    "Prima cerchi e cuori, poi animali e parole. Le distanze restano quelle del piano.",
+  "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
+    "La forma cambia il percorso, non il piano: ogni corsa è la distanza del piano, entro il 10%. Se qualcosa fa male, fermati e riposa. Questo piano non sostituisce un medico o un allenatore.",
+  // end of TASK-600 part B
+  // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
+  "Draw: {shape} · {distance}": "Disegna: {shape} · {distance}",
+  "Draw the word {word} · {distance}": "Disegna la parola {word} · {distance}",
+  "Intervals: no shape today, just the pace.":
+    "Intervalli: oggi niente forma, solo il ritmo.",
+  "This shape does not fit the roads here. The circle almost always does.":
+    "Questa forma non entra nelle strade qui. Il cerchio entra quasi sempre.",
+  "Try the circle": "Prova il cerchio",
+  // end of TASK-600 part C
+  // TASK-596 part C: «Public gallery» (texts approved by the user 2026-12-08; the last one new, for the user's look)
+  "Public gallery": "Galleria pubblica",
+  "Show my drawings on getmuw.app/gallery":
+    "Mostra i miei disegni su getmuw.app/gallery",
+  "Show your drawings in the gallery?": "Mostrare i tuoi disegni nella galleria?",
+  "Your posts for Everyone that draw a shape, a word or a picture, old and new, can appear on getmuw.app/gallery, a public page that search engines can list. Only the line is shown, without a map and without its start and end, with your username, the sport and the distance.":
+    "I tuoi post per Tutti che disegnano una forma, una parola o un'immagine, vecchi e nuovi, possono comparire su getmuw.app/gallery, una pagina pubblica che i motori di ricerca possono elencare. Si vede solo la linea, senza mappa e senza inizio e fine, con il tuo nome utente, lo sport e la distanza.",
+  "I'm 18 or older, turn on": "Ho almeno 18 anni, attiva",
+  "Remove from gallery": "Togli dalla galleria",
+  "Show in gallery": "Mostra nella galleria",
+  "Waiting to be checked for the gallery": "In attesa di controllo per la galleria",
+  "This post is not in the gallery.": "Questo post non è nella galleria.",
+  // end of TASK-596 part C
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Altro orologio (GPX)",
+  "Wear OS watch": "Orologio Wear OS",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Apri il file nell'app del tuo orologio: il percorso arriva all'orologio alla prossima sincronizzazione.",
+  "Preparing the file…": "Preparo il file…",
+  "The file didn't come. Try again.": "Il file non è arrivato. Riprova.",
+  // end of TASK-599 part A3
 };

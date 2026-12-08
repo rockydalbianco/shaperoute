@@ -154,9 +154,9 @@ describe("the yoga practices", () => {
 describe("the list of poses", () => {
   it("is the yoga poses, TASK-531's then TASK-584's, and the 20 stretches that are yoga poses", () => {
     const poses = yogaPoses();
-    // «Forearm side plank» has no Sanskrit name, so it is no pose of the list.
+    // «Forearm side plank» and «Seated cat-cow» have no Sanskrit name, so they are no poses of the list.
     const named = YOGA_MORE_EXERCISES.filter(
-      (exercise) => exercise.key !== "forearmSidePlank",
+      (exercise) => !["forearmSidePlank", "seatedCatCow"].includes(exercise.key),
     );
     const yoga = 37 + named.length;
     expect(poses).toHaveLength(yoga + 20);

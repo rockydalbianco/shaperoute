@@ -7,6 +7,7 @@ import {
   type ImportOutcome,
   type ImportedRun,
   importedRun,
+  importedTrack,
   importProblemText,
   MAX_FILE_BYTES,
   MAX_PAUSES,
@@ -268,5 +269,47 @@ describe("an IGC file (TASK-479 part F1)", () => {
       kind: "problem",
       problem: "igc_no_points",
     });
+  });
+});
+
+describe("points read elsewhere made into a run (TASK-598 part A)", () => {
+  const START = Date.UTC(2026, 11, 6, 7, 0);
+
+  test("a route of Apple Health goes by the rules of a file", () => {
+    const outcome = importedTrack({
+      points: [
+        { point: [46.01, 11.3], timeMs: START },
+        { point: null, timeMs: START + 5_000 },
+        { point: [46.011, 11.3], timeMs: START + 10_000 },
+        // Out of order: left out.
+        { point: [46.012, 11.3], timeMs: START + 8_000 },
+        { point: [46.013, 11.3], timeMs: START + 200_000 },
+      ],
+      sport: "running",
+    });
+    expect(outcome.kind).toBe("ok");
+    const { imported } = outcome as Extract<ImportOutcome, { kind: "ok" }>;
+    expect(imported.request.source).toBe("file");
+    expect(imported.request.track.map((p) => p.time_ms - START)).toEqual([
+      0, 10_000, 200_000,
+    ]);
+    expect(imported.request.pauses).toEqual([
+      { from_ms: START + 10_000, to_ms: START + 200_000, auto: true },
+    ]);
+    expect(imported.sport).toBe("running");
+    expect(imported.id).toBe(activityKey({ point: [46.01, 11.3], timeMs: START }));
+  });
+
+  test("a route before 2020 is refused as a file is", () => {
+    const old = Date.UTC(2019, 5, 1);
+    expect(
+      importedTrack({
+        points: [
+          { point: [46.01, 11.3], timeMs: old },
+          { point: [46.011, 11.3], timeMs: old + 10_000 },
+        ],
+        sport: null,
+      }),
+    ).toEqual({ kind: "problem", problem: "too_old" });
   });
 });

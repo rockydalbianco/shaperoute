@@ -23,6 +23,9 @@ import { useMessagesDoor } from "../messages/messagesDoor";
 import { isTrackless } from "../activities/snow";
 import { GymSharePicture } from "../gym/GymSharePicture";
 import { PoolSharePicture } from "../pool/PoolSharePicture";
+import { MatchSharePicture } from "../match/MatchSharePicture";
+import { isMatchSport } from "../match/matchSport";
+import { useMatchPost } from "../match/useMatchPost";
 import { isPoolLine } from "../pool/PoolTile";
 import { t } from "../i18n";
 import type { ImageSource } from "../route/pickImage";
@@ -169,7 +172,18 @@ function SharePage({ run, onClose, owner, first }: Props) {
   const results = useMemo(() => resultsOf(run), [run]);
   // A swim in a pool goes as a workout: its tile alone (TASK-400 part C).
   const pool = isPoolLine(run.activity, run.track);
-  const gym = isTrackless(run.activity) || pool;
+  // A match shares its post's card alone (TASK-552 part G2): the one made
+  // with it, or from the Feed the one its post has; without either, the
+  // poster as before.
+  const asked = useMatchPost(run.drawingId ?? "", {
+    on:
+      run.match === undefined &&
+      run.drawingId !== undefined &&
+      run.activity !== undefined &&
+      isMatchSport(run.activity),
+  });
+  const match = run.match ?? asked;
+  const gym = isTrackless(run.activity) || pool || match !== null;
   const { keepPost } = useActivitiesDoor();
   const kept = run.post ?? null;
   // Every result the run has, on: the runner turns off what they keep. A
@@ -455,7 +469,16 @@ function SharePage({ run, onClose, owner, first }: Props) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.center}>
-          {pool ? (
+          {match !== null ? (
+            <MatchSharePicture
+              ref={post}
+              match={match}
+              durationS={Math.round(run.durationMs / 1000)}
+              metres={Math.round(run.distanceM)}
+              width={postWidth}
+              height={postWidth * POST_RATIO}
+            />
+          ) : pool ? (
             <PoolSharePicture
               ref={post}
               poolKey={run.key}

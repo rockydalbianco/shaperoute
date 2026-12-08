@@ -37,6 +37,7 @@ from shaperoute_api.gym_plans import (
     GymPlanSessionBody,
     GymPlanTargetBody,
     GymProgramBody,
+    GymProgramPostedBody,
     days_mask,
     mask_days,
 )
@@ -52,6 +53,7 @@ MUSCLE = EXAMPLE["plans"][2]
 LIFT_AND_RUN = EXAMPLE["plans"][3]
 BIKE = EXAMPLE["plans"][4]
 MOUNTAIN = EXAMPLE["plans"][5]
+SHAPES = EXAMPLE["plans"][6]
 
 
 def request(plan: dict[str, Any], **changes: Any) -> dict[str, Any]:
@@ -88,6 +90,7 @@ def test_the_example_is_the_contract() -> None:
         LIFT_AND_RUN["key"],
         BIKE["key"],
         MOUNTAIN["key"],
+        SHAPES["key"],
     ]
 
 
@@ -659,3 +662,76 @@ def test_a_day_out_is_done_by_its_sport(
     # Monday the 21st (the gym), Friday the 25th (the pool) and Sunday the
     # 27th (the long ride) without.
     assert [one["day"] for one in answer["skipped"]] == [21, 25, 27]
+
+
+# --- A shape every run (TASK-600, ADR-0466) ---
+
+
+def shaped(**target: Any) -> dict[str, Any]:
+    """The example plan with shapes, toward another target."""
+    return {**SHAPES["program"], "target": {"sport": "run", **target}}
+
+
+@pytest.mark.parametrize("metres", [5_000, 10_000, 21_097])
+def test_a_plan_toward_5_10_or_21_km_keeps_its_shapes(metres: int) -> None:
+    body = GymProgramBody.model_validate(shaped(distance_m=metres))
+    assert body.shapes == "v1"
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        # The marathon, another distance, another sport, no target at all.
+        {"sport": "run", "distance_m": 42_195},
+        {"sport": "run", "distance_m": 15_000},
+        {"sport": "bike", "distance_m": 10_000},
+        None,
+    ],
+)
+def test_a_plan_toward_another_target_goes_on_without_shapes(
+    target: dict[str, Any] | None,
+) -> None:
+    program = {**SHAPES["program"], "target": target}
+    body = GymProgramBody.model_validate(program)
+    assert body.shapes is None
+    assert body.sessions == GymProgramBody.model_validate(SHAPES["program"]).sessions
+
+
+def test_a_table_of_shapes_is_one_the_api_knows() -> None:
+    with pytest.raises(ValueError):
+        GymProgramBody.model_validate({**SHAPES["program"], "shapes": "v2"})
+
+
+def test_a_plan_without_shapes_says_nothing_of_them() -> None:
+    body = GymProgramBody.model_validate(BIKE["program"])
+    assert body.shapes is None
+    assert "shapes" not in body.model_dump(mode="json", exclude_none=True)
+
+
+def test_a_posted_plan_keeps_its_shapes() -> None:
+    posted = {
+        key: value
+        for key, value in SHAPES["program"].items()
+        if key not in ("starts_on", "runner")
+    }
+    body = GymProgramPostedBody.model_validate(posted)
+    assert body.shapes == "v1"
+
+
+def test_a_plan_with_shapes_is_kept_as_sent(
+    client: TestClient,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    made = put(client, me, SHAPES["key"], request(SHAPES))
+    assert made.status_code == 201, made.text
+    assert comparable(made.json()) == comparable(SHAPES)
+    assert listed(client, me) == [comparable(SHAPES)]
+    # An app older than the shapes sends the program without them: the
+    # plan goes on with its distances, without shapes.
+    older = {key: value for key, value in SHAPES["program"].items() if key != "shapes"}
+    later = request(SHAPES, program=older, updated_at="2026-12-09T10:00:00Z")
+    again = put(client, me, SHAPES["key"], later)
+    assert again.status_code == 200, again.text
+    (kept_plan,) = listed(client, me)
+    assert "shapes" not in kept_plan["program"]
+    assert kept_plan["program"]["sessions"] == SHAPES["program"]["sessions"]

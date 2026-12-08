@@ -1,7 +1,8 @@
 # TASK-594 — MuW nel browser: la stessa app su web e desktop
 
-**Stato**: In corso — parte 0 (solo documenti) scritta l'8 dicembre 2026;
-nessun codice finché il Coordinatore non dà l'ordine delle fette
+**Stato**: In corso — parte 0 fatta; A1 in `main` l'8 dicembre 2026
+(#2216); A1b (#2218) armata; A1c e A1d scritte, in attesa del via; la
+sessione nel browser («i») è scritta come parte a sé, senza codice
 **Fase**: prodotto · **Branch**: `docs/TASK-594-part-0` (parte 0), poi un
 branch per fetta · **ADR**: ADR-0460
 
@@ -27,6 +28,20 @@ vetrina senza accesso.
 - **«Sì, in questi pubblicità inseriamo quando facciamo una società»**:
   vale la scelta del 9 ottobre 2026 (`docs/PUBBLICITA.md`, TASK-153 fermo).
   Nessun annuncio sul web finché non c'è la società.
+- **«No, a tutto schermo»** alla domanda «Sul computer parto con le stesse
+  schermate in una colonna centrata, larga come un telefono?»: sul computer
+  l'app usa tutta la finestra. Le funzioni, i colori e i componenti sono
+  quelli dell'app; cambia la disposizione. Vedi «h».
+- **«Non serve, vai»** alla domanda «Ti preparo un disegno delle tre
+  disposizioni a tutto schermo da approvare?»: la disposizione descritta in
+  «h» (schede in una barra a sinistra; forme lista, mappa, scheda) è
+  confermata a parole, senza disegno.
+- **«Sì, app.getmuw.app»** alla domanda «L'app web sta su app.getmuw.app,
+  con la vetrina che resta su getmuw.app?».
+- **«Sì, confermo»** alla domanda «Confermi l'elenco di ciò che sul
+  computer non c'è, così com'è?»: l'elenco di «e», con l'accesso a sola
+  email e password nella prima versione e i dati solo-telefono che sul
+  computer non compaiono.
 
 ## Previsioni dell'agente, da confermare dall'utente
 
@@ -34,15 +49,12 @@ Chieste o da chiedere una alla volta; finché non c'è la risposta valgono
 come previsione e non si costruisce niente che le renda difficili da
 cambiare.
 
-1. **Aspetto sul computer** (chiesta l'8 dicembre, senza risposta): le
-   stesse schermate in una colonna centrata larga come un telefono; il
-   ridisegno a tutto schermo è un task a parte, dopo.
-2. **Indirizzo**: `app.getmuw.app`; la vetrina resta su `getmuw.app`.
-3. **Accesso nella prima fetta**: solo email e password. «Continue with
-   Apple» e «Continue with Google» sul web chiedono configurazioni nuove
-   negli account dell'utente (Services ID di Apple, client web di Google):
-   passi suoi, in una fetta dopo.
-4. **Cosa non c'è sul computer**: l'elenco «Nascosto nel browser» qui sotto.
+1. *(confermata l'8 dicembre: vedi «Le parole dell'utente» e «h»)*
+2. *(confermata l'8 dicembre: l'indirizzo è `app.getmuw.app`)*
+3. *(confermata l'8 dicembre: nella prima versione si entra solo con
+   email e password; Apple e Google sul web dopo, passi dell'utente nei
+   suoi account)*
+4. *(confermata l'8 dicembre: l'elenco «Nascosto nel browser», «e»)*
 5. **Lingue**: le cinque dell'app, con le stesse parole; nessun testo nuovo
    tranne quelli elencati in «Testi nuovi».
 
@@ -98,11 +110,22 @@ casi**:
 Finché la PR delle dipendenze non è in `main`, la parte A resta una bozza e
 le fette B–D non partono. È il vincolo che fissa il calendario.
 
-Da provare nella parte A se le due dipendenze possono stare **fuori** da
-`apps/mobile/package.json` (un pacchetto `apps/web` dello stesso workspace
-che compila i sorgenti di `apps/mobile/src`): se l'impronta legge solo il
-`package.json` dell'app e non il lock della radice, la web app non
-aspetterebbe il taglio nativo. È una prova, non una promessa.
+Un pacchetto `apps/web` a parte non evita il vincolo: la radice ha
+`workspaces: ["apps/*", "packages/*"]`, quindi anche un pacchetto nuovo
+cambia `package-lock.json`. Regola del Coordinatore (8 dicembre): niente
+tocca `apps/mobile/package.json` o il lock fuori dal taglio nativo.
+
+Per non restare fermi fino al taglio, la parte A si divide:
+
+- **A1 — solo file nuovi, nessuna dipendenza**: la logica dei sostituti
+  scritta come moduli puri, con i test di oggi (`jest-expo`). Nessun file
+  dell'app li importa, quindi il pacchetto iOS/Android non li contiene e
+  l'impronta non si muove. Può entrare in `main` subito.
+- **A2 — dipendenze, configurazione, cornice**: `react-native-web`,
+  `react-dom`, `app.config.ts`, `metro.config.js`, job `web`, la cornice a
+  tutto schermo collegata. Bozza fino al taglio nativo (o alla prova delle
+  impronte). La prova di compilazione si fa in una copia a parte, nel
+  turno che il Coordinatore dà sul Mac.
 
 ### b. Dove gira il motore dei percorsi
 
@@ -155,7 +178,7 @@ Sono file a turno: la lista va al Coordinatore prima di ogni fetta.
 
 ### e. Nascosto nel browser
 
-Previsione dell'agente, da confermare dall'utente.
+Confermato dall'utente l'8 dicembre 2026 («Sì, confermo»).
 
 - Registrare un'attività dal vivo: corsa, bici, volo, sci, nuoto, partite,
   con GPS, voce, schermo acceso, Live Activity.
@@ -196,24 +219,131 @@ browser resta vuoto come nella build di produzione di oggi. Accenderlo è un
 task a parte, dopo la società: account AdSense, testi di privacy e Termini
 (oggi «MuW non mostra pubblicità»), scheda dei cookie.
 
+### h. A tutto schermo
+
+Scelta dell'utente dell'8 dicembre 2026; il come qui sotto è confermato
+dall'utente lo stesso giorno («Non serve, vai»), senza disegno. La soglia
+in pixel e i dettagli di mouse e tastiera restano scelte tecniche.
+
+- **Una cornice sola**, nuova: sopra una certa larghezza della finestra
+  (previsione 900 px) le schede di `TabBar` stanno in una barra a sinistra,
+  con le stesse icone e le stesse parole; sotto, la finestra stretta e il
+  browser del telefono vedono l'app com'è oggi. Il nastro delle pagine da
+  scorrere col dito (`tabStrip.ts`, ADR-0323) sul computer non c'è: si
+  cambia pagina dalla barra.
+- **Tre forme di pagina**, e ogni schermata ne prende una:
+  1. *lista* (Feed, messaggi, attività, gruppi): una colonna di lettura
+     larga al massimo quanto serve per leggere, con un pannello a destra
+     quando c'è qualcosa da affiancare (il post aperto, la chat aperta);
+  2. *mappa* («Draw», Esplora, il dettaglio di un percorso): la mappa a
+     tutta finestra, i comandi in un pannello a lato invece che nel foglio
+     dal basso;
+  3. *scheda* (profilo, impostazioni, piani, ricette): contenuto centrato a
+     larghezza di lettura, griglie a più colonne dove oggi c'è una colonna.
+- I fogli dal basso diventano finestre al centro; le schermate che oggi
+  coprono tutto il telefono diventano pagine o pannelli.
+- Mouse e tastiera: stato al passaggio del mouse sui pulsanti di vetro
+  (ADR-0441), Invio e Esc dove c'è un modulo o una finestra, il tasto
+  «indietro» del browser.
+- **Costo, detto chiaro**: non è più «la stessa schermata ricompilata».
+  Ogni fetta porta anche la disposizione larga delle sue schermate, quindi
+  B, C e D sono più lunghe che con la colonna centrata, e toccano i file
+  delle schermate (file a turno), non solo i sostituti.
+- Nessun colore scritto a mano: larghezze e soglie in `src/theme/tokens.ts`.
+
+### i. La sessione nel browser (parte S)
+
+Una parte a sé, con la sua PR e la sua lista file, come chiesto dal
+Coordinatore l'8 dicembre: cambia come l'API riconosce chi entra. Qui c'è
+il disegno e le minacce; **nessun codice** finché il Coordinatore non
+approva la lista file e l'utente non risponde alle due scelte in fondo.
+
+**Oggi** (`accounts.py`, `access.py`, letti su `main` 1a05f7cd):
+`POST /session` risponde con un token casuale di 32 byte; l'app lo tiene
+nel portachiavi e lo manda come `Authorization: Bearer`; il database ne
+tiene solo lo SHA-256; la sessione finisce 90 giorni dopo l'ultimo uso.
+Ogni richiesta porta `X-API-Key`; i POST hanno un limite al minuto per
+client. Nessun CORS, tranne due risposte per il sito.
+
+**Cosa cambia nel browser**: una pagina web non ha un portachiavi, gira
+accanto a script di altri (estensioni, riquadri) e il browser manda da
+solo i cookie. Le minacce, e cosa le ferma:
+
+| Minaccia | Cosa succede | Cosa la ferma |
+|---|---|---|
+| Uno script ostile nella pagina legge il token | entra nell'account per 90 giorni | il token non è mai leggibile da JavaScript: cookie `HttpOnly`; `Content-Security-Policy` stretta sulle pagine dell'app |
+| Un altro sito fa partire richieste con il cookie (CSRF) | azioni a nome di chi è entrato | `SameSite=Strict`; l'API accetta richieste che cambiano qualcosa solo con `Origin: https://app.getmuw.app`; `X-API-Key` è un header non standard, quindi ogni richiesta passa dal preflight |
+| Un sottodominio fratello (la vetrina, uno futuro) è «same-site» | `SameSite` da solo non lo ferma | il controllo dell'`Origin` esatto; cookie col prefisso `__Host-`, cioè legato al solo host dell'API, senza `Domain` |
+| CORS troppo largo | un altro sito legge le risposte | `Access-Control-Allow-Origin` uguale all'origine dell'app, mai `*`, mai l'origine ricopiata; `Allow-Credentials: true`; `Vary: Origin` |
+| La pagina dentro un riquadro (mappa, motore) | codice di una pagina che prova a usare la sessione | riquadro con `sandbox="allow-scripts"` senza `allow-same-origin` (`frameBridge`, A1): origine opaca, nessun cookie, nessun deposito |
+| L'app messa dentro la pagina di un altro (clickjacking) | clic fatti fare a chi è entrato | `frame-ancestors 'none'` sulle pagine dell'app (Caddy) |
+| La chiave `X-API-Key` è nel JavaScript pubblico | chiunque la copia | per il web non è un segreto: una chiave sua (`SHAPEROUTE_WEB_API_KEY`, solo il nome in `.env.example`), accettata solo con l'origine dell'app e con limiti suoi (TASK-565) |
+| Un computer condiviso | chi viene dopo trova l'account aperto e i dati nel browser | «Sign out» in vista; le due scelte dell'utente qui sotto |
+| Token in un indirizzo o in un log | copiato con un link | mai nell'indirizzo (`webAddresses`, A1b: nessun id, nessun parametro) |
+
+**Disegno proposto** (previsione dell'agente, da approvare dal
+Coordinatore):
+
+1. `POST /session` e `POST /accounts`, quando la richiesta viene dal web
+   (la chiave del web e l'origine dell'app), mettono il token in un cookie
+   `__Host-muw-session`; `Secure; HttpOnly; SameSite=Strict; Path=/`, e
+   **non** lo scrivono nel corpo della risposta. Per iOS e Android non
+   cambia niente: token nel corpo, `Bearer` come oggi.
+2. `current_user` legge il token dall'header `Authorization` oppure, se
+   manca, dal cookie. Il database e la durata non cambiano: è lo stesso
+   token, tenuto altrove.
+3. `DELETE /session` dal web cancella anche il cookie.
+4. Il CORS e il controllo dell'`Origin` stanno in un modulo nuovo; il
+   preflight (`OPTIONS`) risponde senza chiave, perché un browser non la
+   manda lì.
+5. In sviluppo, su `localhost`, l'app web tiene il token in `localStorage`
+   e manda `Bearer`: è il solo caso, deciso da una variabile di build, mai
+   in produzione (ADR-0460 punto 4).
+
+**File**, previsione (lista vera al Coordinatore prima di partire):
+
+```
+services/api/shaperoute_api/web_session.py     (nuovo: cookie, origine, CORS)
+services/api/tests/test_web_session.py         (nuovo)
+services/api/shaperoute_api/accounts.py        (condiviso: token dal cookie, cookie alla risposta)
+services/api/shaperoute_api/access.py          (condiviso: chiave del web, preflight)
+services/api/shaperoute_api/app.py             (condiviso: il modulo collegato)
+.env.example                                   (condiviso: il nome della variabile)
+docs/API.md, docs/DEPLOY.md                    (condivisi: la parte nuova)
+```
+
+`schemas.py` non si tocca: è dentro `engine.zip`. Il lato app (la sessione
+`.web`, le chiamate con le credenziali) viaggia con A2.
+
+**Due scelte dell'utente**, da chiedere una alla volta:
+
+1. Quanto resta aperta la sessione in un browser: 90 giorni dall'ultimo
+   uso come sul telefono, oppure meno. Previsione dell'agente: 30 giorni.
+2. «Sign out» nel browser cancella anche i dati che l'app ha tenuto in
+   quel browser. Previsione dell'agente: sì.
+
 ## Le fette
 
 Ogni fetta è una PR con la sua lista di file, mandata prima al Coordinatore.
 
 - **0 — documenti** (questa): task file, ADR-0460.
-- **A — fondamenta**: compilazione web; sostituto di `expo-file-system`;
+- **A — fondamenta**, in due PR (A1 file nuovi senza dipendenze, A2
+  dipendenze e configurazione: vedi «a»): compilazione web; sostituto di `expo-file-system`;
   sostituto di `react-native-webview`; sessione; i moduli solo-telefono che
-  rispondono «niente»; job `web` in CI. Fatta quando la schermata d'accesso
-  si apre su `localhost` e si entra con un account di prova contro l'API
-  locale. Bozza finché vale il vincolo «a».
-- **B — accesso, profilo, Feed.**
-- **C — Esplora, «Draw» col motore del server, GPX.**
-- **D — allenamento, alimentazione, gruppi, messaggi, attrezzatura.**
+  rispondono «niente»; la cornice a tutto schermo con la barra a sinistra
+  («h»); job `web` in CI. Fatta quando la schermata d'accesso si apre su
+  `localhost`, a tutto schermo, e si entra con un account di prova contro
+  l'API locale. Bozza finché vale il vincolo «a».
+- **B — accesso, profilo, Feed**, con la loro disposizione larga.
+- **C — Esplora, «Draw» col motore del server, GPX**, forma «mappa».
+- **D — allenamento, alimentazione, gruppi, messaggi, attrezzatura**, con
+  la loro disposizione larga.
+- **S — la sessione nel browser** («i»): server, parte a sé, prima di E.
 - **E — pubblicazione**: sottodominio, Caddy, CORS in produzione, cookie,
   privacy («This website» e l'app web), pagina di accesso linkata dalla
   vetrina. Passi del Coordinatore, ognuno col sì dell'utente a lui.
-- **Dopo, task a parte**: aspetto a tutto schermo, Apple e Google sul web,
-  motore nella pagina, annunci.
+- **Dopo, task a parte**: Apple e Google sul web, motore nella pagina,
+  annunci.
 
 ## Testi nuovi
 
@@ -238,6 +368,8 @@ Parte A (da confermare quando parte):
 
 - [ ] `expo export --platform web` compila in CI, job `web` verde.
 - [ ] La schermata d'accesso si apre su `localhost`; si entra e si esce.
+- [ ] Sopra la soglia la barra delle schede è a sinistra e la pagina usa
+      la finestra; sotto, l'app è quella del telefono.
 - [ ] I test dei due sostituti sono deterministici e verdi.
 - [ ] Le impronte iOS e Android sono le stesse di prima, oppure la PR resta
       bozza fino al taglio nativo.
@@ -253,21 +385,42 @@ docs/DECISIONS.md   (ADR-0460: riga d'indice e voce nuova)
 docs/STATUS.md      (la voce di questo task)
 ```
 
-Parte A, previsione (la lista vera va al Coordinatore prima di partire):
+Parte A1 (tutti nuovi; lista mandata al Coordinatore l'8 dicembre):
 
 ```
-apps/mobile/package.json            (condiviso, vincolo «a»)
-package-lock.json                   (condiviso, vincolo «a»)
+apps/mobile/src/web/memoryFiles.ts        + memoryFiles.test.ts
+    i «file» del telefono in memoria: leggere, scrivere, togliere, elencare
+    in modo sincrono; quello che il sostituto di expo-file-system userà
+apps/mobile/src/web/fileStore.ts          + fileStore.test.ts
+    da memoria a un deposito che dura (IndexedDB dietro un'interfaccia,
+    finta nei test): caricare all'avvio, scrivere in coda, mai a metà
+apps/mobile/src/web/frameBridge.ts        + frameBridge.test.ts
+    i messaggi tra l'app e la pagina dentro un <iframe>: lo stesso
+    contratto di injectJavaScript / ReactNativeWebView.postMessage
+apps/mobile/src/web/wideFrame.ts          + wideFrame.test.ts
+    la soglia e le tre forme di pagina: data una larghezza, cosa si mostra
+apps/mobile/src/web/hiddenOnWeb.ts        + hiddenOnWeb.test.ts
+    l'elenco «e» in un posto solo: quali funzioni il browser non ha
+```
+
+Parte A2, previsione (lista vera al Coordinatore prima di partire):
+
+```
+apps/mobile/package.json            (condiviso, solo al taglio nativo)
+package-lock.json                   (condiviso, solo al taglio nativo)
 apps/mobile/app.config.ts           (condiviso)
 apps/mobile/metro.config.js         (condiviso)
-apps/mobile/src/web/**              (nuovi: i sostituti e i loro test)
 apps/mobile/index.web.ts            (nuovo)
+apps/mobile/src/web/*.web.ts(x)     (nuovi: i sostituti collegati ai moduli)
+apps/mobile/src/tabs/TabShell.tsx   (condiviso: la cornice, solo se un file nuovo non basta)
+apps/mobile/src/theme/tokens.ts     (condiviso: soglie e larghezze)
 .github/workflows/ci.yml            (condiviso: job web)
 ```
 
 ## Fuori scope
 
-- Ridisegnare le schermate per lo schermo grande.
+- Funzioni che l'app del telefono non ha: il computer mostra le stesse,
+  disposte in largo.
 - Annunci veri, AdSense, banner dei cookie.
 - Il motore dei percorsi nella pagina del browser.
 - Registrare attività dal computer.
@@ -279,5 +432,21 @@ apps/mobile/index.web.ts            (nuovo)
 ## Esito
 
 *(parte 0)* Misura fatta, scelte dell'utente registrate, ADR-0460 scritto.
-Aspetta: la risposta dell'utente sull'aspetto (previsione 1) e l'ordine del
-Coordinatore per la parte A.
+L'utente ha scelto il tutto schermo e ne ha confermato la disposizione
+(«h»), l'indirizzo `app.getmuw.app`, l'elenco del nascosto («e») e gli
+indirizzi delle pagine in inglese.
+
+*(A1, 8 dicembre 2026, #2216 in `main` 1a05f7cd)* Cinque moduli puri in
+`apps/mobile/src/web/`, 57 test: `memoryFiles`, `fileStore`, `frameBridge`,
+`wideFrame`, `hiddenOnWeb`. Nessun file dell'app li importa.
+
+*(A1b, #2218)* `webAddresses`: un indirizzo per schermata, in inglese
+(scelta dell'utente, «Sì, in inglese»), mai un id o un dato personale
+nell'indirizzo. Armata dal Coordinatore.
+
+*(A1c, A1d)* `expoFiles` (File, Directory, Paths con la forma di
+`expo-file-system` sopra `memoryFiles`) e `indexedDepot` (il deposito su
+IndexedDB): scritte e provate in locale, aspettano il via del Coordinatore.
+
+Aspetta: A2 al taglio nativo; la parte S dopo l'approvazione della lista
+file e le due scelte dell'utente; i testi nuovi da far approvare.

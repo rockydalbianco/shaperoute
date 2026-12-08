@@ -678,6 +678,7 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+- ADR-0451 — Motore, CI e server riproducibili (TASK-577): il Mirror spinge in MUW col token del workflow e riprova con `MIRROR_TOKEN` solo ciò che MUW rifiuta; la prova «stessi percorsi» confrontata in CI fra main e la PR sulla stessa macchina; la CI sul Python del server (3.12); le versioni dei pacchetti Python bloccate su quelle del server in `constraints.txt`; immagini del deploy con versione o digest; il ripristino della copia ogni domenica · 2026-12-05 · Attiva
 - ADR-0452 — Un array non è un oggetto (TASK-575): i guard comuni dell'app (`isRecord`, `isFiniteNumber`, `isNullable`, `isArrayOf`) in `apps/mobile/src/api/guards.ts`; le 33 copie private di `isRecord` e le 19 di `isNumber` lo importano a fette · 2026-12-05 · Attiva
 - ADR-0453 — I concorsi fuori dall'app (TASK-578): concorsi e sfide del mese spenti con `CONTESTS_ON = false`, il codice resta; il server non cambia e non si aprono più concorsi · 2026-12-05 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard; tennis e padel a set e game; la modalità con «Matches» e «Rounds»; «disegna sul campo» più avanti · 2026-12-04 · Attiva
@@ -12166,6 +12167,88 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0451 — Motore, CI e server riproducibili: Mirror, prova «stessi percorsi» in CI, Python e versioni del server
+
+**Stato**: Attiva · 2026-12-05 · TASK-577 (scansione del 2026-12-05
+pomeriggio, gruppo 7). Deciso dall'agente su delega dell'utente; scelte
+dell'utente: il Mirror resta, col token creato da lui («Token, lo creo io»,
+12:14Z); le istantanee dello Storage Box sì, una al giorno tenute 7 giorni
+(le attiva lui). Numero dal Coordinatore (fork 4).
+
+**Contesto**: il Mirror (ADR-0285) falliva a ogni giro dal 2026-11-20: in
+MUW spinge col token del workflow, che GitHub non lascia mai scrivere un
+commit che tocca `.github/workflows/`. Le 22 prove «stessi percorsi»
+(ADR-0320) sono tutte `darwin-arm64`: in CI (linux-x86_64)
+`test_the_engine_of_now_draws_what_its_proof_says` salta sempre. La CI
+provava Python 3.11, il server gira 3.12 (3.12.16, x86_64, Ubuntu 24.04:
+**non** ARM come diceva un commento). Il Dockerfile risolveva intervalli a
+ogni build, e black e ruff non avevano un tetto.
+
+**Il fatto che lo giustifica** (TASK-577 C, #2126): con Python 3.12 la CI
+installa le stesse versioni del server (numpy 2.5.5, networkx 3.7, osmnx
+2.2.0, pyproj 3.8.0, contro numpy 2.4.6, networkx 3.6.1, osmnx 2.1.2,
+pyproj 3.7.2 della CI su 3.11). Così il cuore di prova di
+`test_task553_same_answers` (Trento, 6000 m) **esce diverso**: con le
+versioni del server il primo giro è già pulito, senza seconda passata, mentre
+con quelle della CI su 3.11 (e sul Mac) la seconda passata c'era. Fino al
+2026-12-05 il server disegnava quindi con pacchetti che nessun test aveva
+mai provato. Su 3.12 `test_same_routes` (disegnati due volte uguali) e il
+job `same-routes` sono verdi, e gli altri 3942 test del motore pure.
+
+**Decisione**:
+
+1. **Mirror** (A, #2112): `mirror_repos.py` accetta un terzo argomento, il
+   lato A con un altro token. Una spinta o una cancellazione che MUW
+   rifiuta si riprova una volta con `MIRROR_TOKEN` (scope `repo` e
+   `workflow`, di un account che scrive nei due repository); le altre
+   restano col token del workflow, che in MUW non fa partire altri
+   workflow. Nessuna riga con un URL viene stampata. Il `mirror.yml` che
+   gira è quello di MUW: serve una spinta fast-forward del `main` di MUW,
+   una volta, col sì dell'utente.
+2. **Prova «stessi percorsi» in CI** (B, #2115): job `same-routes` sulle
+   sole PR che toccano ciò che può cambiare i percorsi (`routes` di
+   `tools/ci_changes.py`). Disegna i percorsi fissi col codice di `main` e
+   con quello della PR sulla stessa macchina e li confronta per tipo con le
+   righe di `SAME_ROUTES_AS` (`tests/same_routes_vs_main.py`): una riga che
+   i percorsi smentiscono fa il job rosso; un cambio senza riga elenca i
+   percorsi diversi e passa. Non è un controllo obbligatorio. ~51 s.
+   Niente prove Linux nel repository: le prove del Mac restano la regola.
+3. **CI sul Python del server** (C, #2126): 3.12 in tutti i job Python;
+   `black>=26.10,<27`, `ruff>=0.17,<0.18`; package-data `"*.json"` del
+   motore (copre `letters_block.json`). Un test che dipende da come esce un
+   percorso su una piattaforma prova più casi e salta quelli senza ciò che
+   misura, con un test di guardia che fallisce se nessun caso ce l'ha.
+4. **Versioni bloccate** (D): `constraints.txt` nella radice, `==` per ogni
+   pacchetto del `pip freeze` del server più gli strumenti di test, usato
+   dal Dockerfile e da ogni `pip install` della CI; `FROM
+   python:3.12.16-slim`. Niente hash (le ruote cambiano fra piattaforme),
+   niente strumenti nuovi. Spostare una versione è una PR sua; se tocca
+   numpy, shapely, networkx, osmnx, pyproj o pillow passa dal job
+   `same-routes` e, per una riga di `SAME_ROUTES_AS`, dalla prova del Mac.
+5. **Deploy** (E, G): Ollama per digest (l'immagine presente sul server dal
+   2026-11-27), Caddy del compose e della CI a 2.6 come quello vivo;
+   `data-owner` cambia proprietario solo ai file che non sono già
+   dell'API; azioni dei workflow alle major su Node 24; `permissions:
+   contents: read`.
+6. **Backup** (F, #2118): ogni domenica, dopo la copia, il ripristino della
+   copia appena fatta in un database di prova (`backup.sh day`).
+   `rsync --delete` verso lo Storage Box resta (regola dei 14 giorni,
+   ADR-0114); contro una cancellazione sul server valgono le istantanee
+   dello Storage Box.
+
+**Alternative scartate**: spingere in MUW sempre col token personale (ogni
+spinta farebbe partire i workflow di MUW); spegnere il Mirror (l'utente lo
+tiene); prove «stessi percorsi» Linux nel repository (fatte a mano su una
+macchina che l'autore non ha); pip-tools o uv per il lock (dipendenza
+nuova); hash nel lock (diversi fra x86_64 e aarch64); Dependabot (aprirebbe
+PR che nessuno ha assegnato).
+
+**Conseguenze**: la CI prova quello che gira in produzione; il primo motore
+che cambia una riga di `SAME_ROUTES_AS` è controllato da una macchina; una
+ricostruzione dell'immagine non sposta più i pacchetti. Il Caddyfile vero
+resta al passo 565 E del Coordinatore; il motore sotto 3.14 (Pyodide) a
+TASK-214.
 
 ## ADR-0452 — Un array non è un oggetto: i guard comuni dell'app in `api/guards.ts`
 

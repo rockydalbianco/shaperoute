@@ -3544,6 +3544,7 @@ export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";
 export * from "./liveShare.ts";
+export * from "./liveMap.ts";
 
 /**
  * The items a member tags on the photos of its own posts (TASK-394,

@@ -2301,6 +2301,65 @@ export const FR: Table = {
   "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
     "Sur le dos, mains près des oreilles, pieds à plat. Pousse en arche, bras et jambes tendus.",
   // end of TASK-584 part A2
+  // TASK-584 part A3
+  "Seated side bend": "Flexion latérale assise",
+  "Seated cat-cow": "Chat-vache assis",
+  Lion: "Lion",
+  "Seated wide-angle fold": "Flexion jambes écartées assise",
+  "Revolved head to knee": "Tête au genou en torsion",
+  "Fire log": "Bûche de feu",
+  "Half lotus": "Demi-lotus",
+  "Garland twist": "Torsion en squat",
+  "Reclined hero": "Héros allongé",
+  "Supported shoulderstand": "Chandelle",
+  Plow: "Charrue",
+  "Headstand prep": "Préparation au poirier",
+  "Ocean breath": "Respiration océane",
+  "Alternate nostril breath": "Respiration alternée",
+  "Bee breath": "Respiration de l'abeille",
+  "Box breath": "Respiration carrée",
+  "Cooling breath": "Respiration rafraîchissante",
+  "Reclined eagle twist": "Torsion de l'aigle allongée",
+  "Body scan": "Scan corporel",
+  "Sit cross-legged, one hand on the floor beside you. Reach the other arm up and over.":
+    "Assis en tailleur, une main au sol à côté de toi. Tends l'autre bras vers le haut et par-dessus.",
+  "Sit cross-legged, hands on your knees. Breathing in, lift your chest; breathing out, round your back.":
+    "Assis en tailleur, mains sur les genoux. En inspirant, lève la poitrine ; en expirant, arrondis le dos.",
+  "Sit on your heels, hands on your knees. Breathe out hard through an open mouth, tongue out.":
+    "Assis sur les talons, mains sur les genoux. Expire fort par la bouche ouverte, la langue sortie.",
+  "Sit with your legs wide apart, toes up. Walk your hands forward and fold, back long.":
+    "Assis jambes bien écartées, orteils vers le haut. Avance les mains et penche-toi, dos long.",
+  "Sit with one leg out to the side, the other foot in. Lean over the long leg, top arm overhead.":
+    "Assis, une jambe tendue sur le côté, l'autre pied rentré. Penche-toi sur la jambe tendue, bras au-dessus de la tête.",
+  "Sit with your shins stacked, one ankle on the other knee. Sit tall or fold forward a little.":
+    "Assis, tibias superposés, une cheville sur l'autre genou. Reste droit ou penche-toi un peu en avant.",
+  "Sit cross-legged and lift one foot onto the opposite thigh. Sit tall, hands on your knees.":
+    "Assis en tailleur, pose un pied sur la cuisse opposée. Tiens-toi droit, mains sur les genoux.",
+  "In a deep squat, palms together, twist and hook one elbow outside the opposite knee.":
+    "En squat profond, paumes jointes, tourne et place un coude à l'extérieur du genou opposé.",
+  "Sit between your heels, then lean back onto your hands, elbows or the floor. Knees stay down.":
+    "Assis entre les talons, descends en arrière sur les mains, les coudes ou le sol. Les genoux restent au sol.",
+  "Legs up, hands on your back, weight on your shoulders. Not with neck pain, high blood pressure or pregnancy.":
+    "Jambes en l'air, mains dans le dos, le poids sur les épaules. Pas en cas de douleur au cou, d'hypertension ou de grossesse.",
+  "From shoulderstand, lower your feet behind your head. Not with neck pain, high blood pressure or pregnancy.":
+    "Depuis la chandelle, descends les pieds derrière la tête. Pas en cas de douleur au cou, d'hypertension ou de grossesse.",
+  "Head in your laced hands, hips high, walk your feet in. Not with neck pain, high blood pressure or pregnancy.":
+    "Tête dans les mains croisées, bassin haut, rapproche les pieds. Pas en cas de douleur au cou, d'hypertension ou de grossesse.",
+  "Sit tall. Breathe in and out through your nose, throat a little narrow, with a soft ocean sound.":
+    "Assis bien droit. Inspire et expire par le nez, la gorge un peu serrée, avec un léger bruit de mer.",
+  "Sit tall. Close one nostril, breathe in, switch and breathe out. Then in on that side and switch.":
+    "Assis bien droit. Bouche une narine et inspire, change et expire. Puis inspire de ce côté et change.",
+  "Sit tall, eyes closed. Breathe in through your nose, then hum softly as you breathe out.":
+    "Assis bien droit, yeux fermés. Inspire par le nez, puis expire en bourdonnant doucement.",
+  "Sit tall. Breathe in for four, hold for four, breathe out for four, hold for four.":
+    "Assis bien droit. Inspire sur quatre temps, retiens sur quatre, expire sur quatre, retiens sur quatre.",
+  "Sit tall. Breathe in through a rolled tongue or through your teeth, and out through your nose.":
+    "Assis bien droit. Inspire par la langue roulée ou entre les dents, et expire par le nez.",
+  "On your back, cross one thigh over the other and drop both knees to the side. Arms open.":
+    "Sur le dos, croise une cuisse sur l'autre et laisse tomber les genoux sur le côté. Bras ouverts.",
+  "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
+    "Allongé sur le dos, yeux fermés. Fais passer ton attention lentement des orteils jusqu'à la tête.",
+  // end of TASK-584 part A3
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un bon début de journée",
   "Wind down before sleep": "Détends-toi avant de dormir",
@@ -5106,4 +5165,19 @@ export const FR: Table = {
   "Are you a yoga teacher? Write to us to hold your classes in MuW.":
     "Tu enseignes le yoga ? Écris-nous pour donner tes cours dans MuW.",
   "Delete class": "Supprimer le cours",
+
+  // src/explore/seasons.ts (TASK-595 part A1: the shapes of the season; the agent's translation of the user's texts of 2026-12-08 (previsione))
+  CHRISTMAS: "NOËL",
+  "NEW YEAR": "NOUVEL AN",
+  "VALENTINE'S DAY": "SAINT-VALENTIN",
+  EASTER: "PÂQUES",
+  "WORLD HEART DAY": "JOURNÉE MONDIALE DU CŒUR",
+  HALLOWEEN: "HALLOWEEN",
+  SPRING: "PRINTEMPS",
+  "SUMMER SOLSTICE": "SOLSTICE D'ÉTÉ",
+  "SHAPE OF THE WEEK": "FORME DE LA SEMAINE",
+  "A shape for the season, ready near you.": "Une forme de saison, prête près de toi.",
+  "This week's shape, ready near you.": "La forme de cette semaine, prête près de toi.",
+  "until {date}": "jusqu'au {date}",
+  // end of TASK-595 part A1
 };

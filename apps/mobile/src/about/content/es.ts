@@ -12,7 +12,7 @@ import type { AboutContent, AboutDocument } from "../documents";
 /** «Terms» redated for the recipes users publish: your own, nothing copied, not checked by MuW (TASK-564 B0). */
 const UPDATED = "5 de diciembre de 2026";
 /** «Privacy» is final since the user approved it (TASK-237 D; without ads, TASK-267 B); dated the day Apple Health and Health Connect entered (TASK-321 B); redated for the whole drawing (TASK-390). Redated for the MuW app on Apple Watch (TASK-370). Redated for the prizes of the game shown on the profile (TASK-423 E2b). Redated for the posts of photos only (TASK-312 C2). Redated for following at once with «Approve followers» off (TASK-459 C). The photo of a meal read on our server for «Add from a photo» (TASK-489 M4). A stretching routine posted in the Feed (TASK-466 E). A recipe you publish: what goes to our server, who sees it, the day of the accepted rules (TASK-564 B0). The distance of a match indoors from Apple Health (TASK-552 B6b). */
-const PRIVACY_UPDATED = "7 de diciembre de 2026";
+const PRIVACY_UPDATED = "8 de diciembre de 2026";
 
 const help: AboutDocument = {
   title: "Cómo funciona MuW",
@@ -475,6 +475,12 @@ const privacy: AboutDocument = {
       heading: "Compartir en directo",
       blocks: [
         "Durante una actividad puedes tocar «Compartir en directo» para crear un enlace. Mientras compartes, nuestro servidor recibe cada 15 segundos tu posición exacta con la hora, los datos de la actividad (distancia, tiempo, ritmo o velocidad, desnivel, calorías) y tu pulso cuando un reloj lo envía. Cualquiera que tenga el enlace los ve en una página de getmuw.app, sin cuenta: tú eliges a quién se lo mandas, y quien lo tenga puede reenviarlo. El enlace es aleatorio y no se puede adivinar; nuestro servidor guarda solo un hash. Deja de funcionar una hora después de que termine la actividad, como mucho 24 horas después de empezar, o en cuanto dejas de compartir; entonces se borran las posiciones y el pulso. El pulso es un dato de salud: solo se comparte después de que lo hayas leído en la pantalla que aparece antes del enlace. El mapa de esa página viene de OpenFreeMap, que ve la dirección de internet (IP) de quien la abre, pero no el enlace ni tu posición. Para compartir hace falta una cuenta; al borrar la cuenta se borran sus enlaces compartidos.",
+      ],
+    },
+    {
+      heading: "Este sitio web",
+      blocks: [
+        "getmuw.app no usa cookies y no tiene estadísticas ni publicidad. Como cualquier sitio web, nuestro servidor ve la dirección de internet (IP) de quien abre una página, para enviársela, y no guarda un registro de las visitas: solo las líneas técnicas de error pueden contener una dirección, guardadas en el registro del sistema del servidor hasta que se borra. Las páginas de un enlace en directo y de una publicación cargan su mapa desde OpenFreeMap, que también ve esa dirección, pero no quién eres.",
       ],
     },
     {

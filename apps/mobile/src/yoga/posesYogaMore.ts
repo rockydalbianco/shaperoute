@@ -618,3 +618,226 @@ export const WHEEL_BREATH: Breath = {
   thighFar: -3,
   thighNear: -3,
 };
+
+// TASK-584 part A3: seated, upside down, breath and closing.
+
+/** Sitting cross-legged, the hands on the knees, the chest lifted and the
+ * head up: the cow; on the breath out the back rounds into the cat. */
+export const SEATED_CAT_COW: Pose = {
+  torso: 184,
+  head: 196,
+  upperArmFar: 20,
+  forearmFar: 86,
+  upperArmNear: 37,
+  forearmNear: 48,
+  thighFar: 115,
+  shinFar: -62,
+  footFar: 90,
+  thighNear: 98,
+  shinNear: -82,
+  footNear: 90,
+};
+
+/** The back rounds, the head drops. */
+export const SEATED_CAT_COW_BREATH: Breath = {
+  torso: -10,
+  head: -12,
+};
+
+/** Sitting on the heels, leaning forward, the arms straight to the knees,
+ * the head up with the mouth wide. */
+export const LION: Pose = {
+  torso: 160,
+  head: 200,
+  upperArmFar: 16.7,
+  forearmFar: 16.7,
+  upperArmNear: 18.7,
+  forearmNear: 18.7,
+  thighFar: 80,
+  shinFar: -90,
+  footFar: -90,
+  thighNear: 80,
+  shinNear: -90,
+  footNear: -90,
+};
+
+/** The head lifts a little more, the chest with it. */
+export const LION_BREATH: Breath = {
+  torso: -3,
+  head: 6,
+};
+
+/** Sitting with the shins stacked, the back long and leaning a little
+ * forward, the hands resting on the shins. */
+export const FIRE_LOG: Pose = {
+  torso: 160,
+  head: 166,
+  upperArmFar: 63.5,
+  forearmFar: -7.4,
+  upperArmNear: 71.9,
+  forearmNear: -13.1,
+  thighFar: 100,
+  shinFar: -86,
+  footFar: 90,
+  thighNear: 106,
+  shinNear: -80,
+  footNear: 90,
+};
+
+/** A little further forward. */
+export const FIRE_LOG_BREATH: Breath = {
+  torso: -5,
+  head: -5,
+};
+
+/** Sitting tall, the near foot up on the far thigh, the hands on the knees. */
+export const HALF_LOTUS: Pose = {
+  torso: 180,
+  head: 180,
+  upperArmFar: 18.4,
+  forearmFar: 84.9,
+  upperArmNear: 35.1,
+  forearmNear: 46.1,
+  thighFar: 115,
+  shinFar: -62,
+  footFar: 90,
+  thighNear: 95,
+  shinNear: -95,
+  footNear: 90,
+};
+
+/** A little taller, the chest lifting. */
+export const HALF_LOTUS_BREATH: Breath = {
+  torso: 2,
+  head: 3,
+};
+
+/** In a deep squat, the palms together at the chest, one elbow hooked
+ * outside the knee. */
+export const GARLAND_TWIST: Pose = {
+  torso: 152,
+  head: 168,
+  upperArmFar: 142.9,
+  forearmFar: 17.9,
+  upperArmNear: 25,
+  forearmNear: 150,
+  thighFar: 106,
+  shinFar: -29.9,
+  footFar: 90,
+  thighNear: 112,
+  shinNear: -14,
+  footNear: 90,
+};
+
+/** The chest lifts a little. */
+export const GARLAND_TWIST_BREATH: Breath = {
+  torso: 4,
+  head: 4,
+};
+
+/** Sitting between the heels, the shins under the thighs, the back leaning
+ * down onto the forearms. */
+export const RECLINED_HERO: Pose = {
+  torso: -112,
+  head: -100,
+  upperArmFar: -28.8,
+  forearmFar: -90,
+  upperArmNear: -30.8,
+  forearmNear: -90,
+  thighFar: 84,
+  shinFar: -90,
+  footFar: -90,
+  thighNear: 84,
+  shinNear: -90,
+  footNear: -90,
+};
+
+/** The chest opens a little, the head with it. */
+export const RECLINED_HERO_BREATH: Breath = {
+  torso: -4,
+  head: -4,
+};
+
+/** On the shoulders and the upper arms, the body straight up, the hands on
+ * the back, the head on the floor. */
+export const SUPPORTED_SHOULDERSTAND: Pose = {
+  torso: 0,
+  head: 90,
+  upperArmFar: -90,
+  forearmFar: 135,
+  upperArmNear: -90,
+  forearmNear: 132,
+  thighFar: 180,
+  shinFar: 180,
+  footFar: 180,
+  thighNear: 180,
+  shinNear: 180,
+  footNear: 180,
+};
+
+/** The legs sway a little toward the head. */
+export const SUPPORTED_SHOULDERSTAND_BREATH: Breath = {
+  thighFar: -3,
+  shinFar: -3,
+  thighNear: -3,
+  shinNear: -3,
+};
+
+/** From the shoulderstand the legs go over the head to the floor, the arms
+ * long on the floor behind. */
+export const PLOW: Pose = {
+  torso: -15,
+  head: 90,
+  upperArmFar: -90,
+  forearmFar: -90,
+  upperArmNear: -90,
+  forearmNear: -90,
+  thighFar: 51.9,
+  shinFar: 51.9,
+  footFar: 120,
+  thighNear: 51.9,
+  shinNear: 51.9,
+  footNear: 120,
+};
+
+/** The feet slide a little further. */
+export const PLOW_BREATH: Breath = {
+  thighFar: 3,
+  shinFar: 3,
+  thighNear: 3,
+  shinNear: 3,
+};
+
+/** The crown down between the forearms, the hands laced at the head, the
+ * hips high over the head, the feet walked in. */
+export const HEADSTAND_PREP: Pose = {
+  torso: 0,
+  head: 0,
+  upperArmFar: -28,
+  forearmFar: 90,
+  upperArmNear: -30,
+  forearmNear: 90,
+  thighFar: -22,
+  shinFar: -22,
+  footFar: 90,
+  thighNear: -22,
+  shinNear: -22,
+  footNear: 90,
+};
+
+/** The feet walk a little closer. */
+export const HEADSTAND_PREP_BREATH: Breath = {
+  thighFar: 3,
+  shinFar: 3,
+  thighNear: 3,
+  shinNear: 3,
+};
+
+/**
+ * The five breaths sit in «Easy seat» (TASK-531): the chest rises a little
+ * more than in the pose itself.
+ */
+export const SEATED_BREATH: Breath = {
+  torso: 3,
+  head: 4,
+};

@@ -2292,6 +2292,65 @@ export const IT: Table = {
   "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
     "Sulla schiena, mani accanto alle orecchie, piedi a terra. Spingi in un arco, braccia e gambe distese.",
   // end of TASK-584 part A2
+  // TASK-584 part A3
+  "Seated side bend": "Piegamento laterale da seduto",
+  "Seated cat-cow": "Gatto e mucca da seduto",
+  Lion: "Leone",
+  "Seated wide-angle fold": "Piegamento a gambe larghe da seduto",
+  "Revolved head to knee": "Testa al ginocchio ruotata",
+  "Fire log": "Tronco di fuoco",
+  "Half lotus": "Mezzo loto",
+  "Garland twist": "Torsione nello squat",
+  "Reclined hero": "Eroe sdraiato",
+  "Supported shoulderstand": "Candela",
+  Plow: "Aratro",
+  "Headstand prep": "Preparazione alla verticale",
+  "Ocean breath": "Respiro oceanico",
+  "Alternate nostril breath": "Respiro a narici alternate",
+  "Bee breath": "Respiro dell'ape",
+  "Box breath": "Respiro quadrato",
+  "Cooling breath": "Respiro rinfrescante",
+  "Reclined eagle twist": "Torsione dell'aquila da sdraiato",
+  "Body scan": "Scansione del corpo",
+  "Sit cross-legged, one hand on the floor beside you. Reach the other arm up and over.":
+    "Seduto a gambe incrociate, una mano a terra accanto a te. Porta l'altro braccio in alto e oltre.",
+  "Sit cross-legged, hands on your knees. Breathing in, lift your chest; breathing out, round your back.":
+    "Seduto a gambe incrociate, mani sulle ginocchia. Inspirando alza il petto, espirando arrotonda la schiena.",
+  "Sit on your heels, hands on your knees. Breathe out hard through an open mouth, tongue out.":
+    "Seduto sui talloni, mani sulle ginocchia. Espira forte dalla bocca aperta, la lingua fuori.",
+  "Sit with your legs wide apart, toes up. Walk your hands forward and fold, back long.":
+    "Seduto con le gambe molto aperte, punte in su. Porta avanti le mani e piegati, schiena lunga.",
+  "Sit with one leg out to the side, the other foot in. Lean over the long leg, top arm overhead.":
+    "Seduto con una gamba tesa di lato, l'altro piede verso di te. Piegati sulla gamba tesa, braccio sopra la testa.",
+  "Sit with your shins stacked, one ankle on the other knee. Sit tall or fold forward a little.":
+    "Seduto con le tibie una sopra l'altra, una caviglia sull'altro ginocchio. Schiena alta o piegati un po' avanti.",
+  "Sit cross-legged and lift one foot onto the opposite thigh. Sit tall, hands on your knees.":
+    "Seduto a gambe incrociate, porta un piede sulla coscia opposta. Schiena alta, mani sulle ginocchia.",
+  "In a deep squat, palms together, twist and hook one elbow outside the opposite knee.":
+    "In squat profondo, mani unite, ruota e aggancia un gomito fuori dal ginocchio opposto.",
+  "Sit between your heels, then lean back onto your hands, elbows or the floor. Knees stay down.":
+    "Seduto tra i talloni, scendi indietro sulle mani, sui gomiti o fino a terra. Le ginocchia restano giù.",
+  "Legs up, hands on your back, weight on your shoulders. Not with neck pain, high blood pressure or pregnancy.":
+    "Gambe in alto, mani sulla schiena, il peso sulle spalle. Non con dolore al collo, pressione alta o in gravidanza.",
+  "From shoulderstand, lower your feet behind your head. Not with neck pain, high blood pressure or pregnancy.":
+    "Dalla candela, porta i piedi a terra dietro la testa. Non con dolore al collo, pressione alta o in gravidanza.",
+  "Head in your laced hands, hips high, walk your feet in. Not with neck pain, high blood pressure or pregnancy.":
+    "Testa tra le mani intrecciate, bacino alto, avvicina i piedi. Non con dolore al collo, pressione alta o in gravidanza.",
+  "Sit tall. Breathe in and out through your nose, throat a little narrow, with a soft ocean sound.":
+    "Seduto dritto. Inspira ed espira dal naso, la gola un po' stretta, con un leggero suono di mare.",
+  "Sit tall. Close one nostril, breathe in, switch and breathe out. Then in on that side and switch.":
+    "Seduto dritto. Chiudi una narice e inspira, cambia ed espira. Poi inspira da quel lato e cambia.",
+  "Sit tall, eyes closed. Breathe in through your nose, then hum softly as you breathe out.":
+    "Seduto dritto, occhi chiusi. Inspira dal naso, poi espira con un ronzio leggero.",
+  "Sit tall. Breathe in for four, hold for four, breathe out for four, hold for four.":
+    "Seduto dritto. Inspira contando fino a quattro, trattieni per quattro, espira per quattro, trattieni per quattro.",
+  "Sit tall. Breathe in through a rolled tongue or through your teeth, and out through your nose.":
+    "Seduto dritto. Inspira dalla lingua arrotolata o tra i denti, ed espira dal naso.",
+  "On your back, cross one thigh over the other and drop both knees to the side. Arms open.":
+    "Sulla schiena, accavalla una coscia sull'altra e lascia cadere le ginocchia di lato. Braccia aperte.",
+  "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
+    "Sdraiato sulla schiena, occhi chiusi. Porta l'attenzione piano dalle dita dei piedi fino alla testa.",
+  // end of TASK-584 part A3
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buon inizio di giornata",
   "Wind down before sleep": "Rallenta prima di dormire",
@@ -5081,4 +5140,21 @@ export const IT: Table = {
   "Are you a yoga teacher? Write to us to hold your classes in MuW.":
     "Insegni yoga? Scrivici per tenere le tue lezioni su MuW.",
   "Delete class": "Elimina lezione",
+
+  // src/explore/seasons.ts (TASK-595 part A1: the shapes of the season; approved by the user on 2026-12-08, choice C3)
+  CHRISTMAS: "NATALE",
+  "NEW YEAR": "ANNO NUOVO",
+  "VALENTINE'S DAY": "SAN VALENTINO",
+  EASTER: "PASQUA",
+  "WORLD HEART DAY": "GIORNATA MONDIALE DEL CUORE",
+  HALLOWEEN: "HALLOWEEN",
+  SPRING: "PRIMAVERA",
+  "SUMMER SOLSTICE": "SOLSTIZIO D'ESTATE",
+  "SHAPE OF THE WEEK": "FORMA DELLA SETTIMANA",
+  "A shape for the season, ready near you.":
+    "Una forma di stagione, già pronta vicino a te.",
+  "This week's shape, ready near you.":
+    "La forma di questa settimana, già pronta vicino a te.",
+  "until {date}": "fino al {date}",
+  // end of TASK-595 part A1
 };

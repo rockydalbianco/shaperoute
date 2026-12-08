@@ -51,7 +51,7 @@ from shaperoute_api.accounts import (
     now_utc,
 )
 from shaperoute_api.avatars import big_avatar_url
-from shaperoute_api.badges import Badge, badges_sql
+from shaperoute_api.badges import Badge, badges_sql, plays_matches_sql
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import published_count_sql
 from shaperoute_api.follows import (
@@ -139,6 +139,12 @@ class PublicProfileBody(BaseModel):
     # who asks sees; «Winner» is contest_wins.
     badges: list[Badge] = Field(
         description="The badges it earned, in a fixed order; [] without one."
+    )
+    # Its owner recorded a match (TASK-552 part G3): its own «Badges» shows
+    # the badges of a match. Only to its owner.
+    plays_matches: bool | None = Field(
+        default=None,
+        description="To its owner, whether it recorded a match; null to others.",
     )
     # The personal bests (TASK-368, ADR-0312): of every run, private ones
     # too, the user's choice; the run opens only for who may see it.
@@ -240,6 +246,7 @@ class Profiles:
                 f" {climb_total_sql('u.id')} AS climb_m,"
                 f" {reactions_received_sql('u.id', '%s')} AS reactions,"
                 f" {badges_sql('u.id', '%s')} AS badges,"
+                f" {plays_matches_sql('u.id', '%s')} AS plays_matches,"
                 f" {personal_bests_sql('u.id', '%s')} AS personal_bests,"
                 f" {vo2max_sql('u.id', '%s')} AS vo2max,"
                 f" {gym_levels_sql('u.id')} AS gym_levels"
@@ -247,7 +254,7 @@ class Profiles:
                 " WHERE u.public_id = %s"
                 # Across a block the profile is not there (TASK-121).
                 f" AND NOT {apart_sql('%s', 'u.id')}",
-                (viewer_id,) * 7 + (since_of(now), wanted, viewer_id),
+                (viewer_id,) * 8 + (since_of(now), wanted, viewer_id),
             ).fetchone()
             prizes = None if row is None else shown_prizes(conn, int(row["id"]))
         if row is None:
@@ -273,6 +280,7 @@ class Profiles:
             climb_m=row["climb_m"],
             reactions=row["reactions"],
             badges=row["badges"],
+            plays_matches=row["plays_matches"],
             personal_bests=row["personal_bests"],
             vo2max=shown(vo2max, now.date()) if vo2max["show"] else None,
             gym_levels=row["gym_levels"],

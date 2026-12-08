@@ -1088,6 +1088,56 @@ Coordinatore, dopo la `0074` di TASK-455 A):
   nessuna chiave verso tabelle lasciate fuori. Test in
   `test_planned_lives.py`.
 
+Migrazione `0113_live_map.sql` (TASK-592 parte A, ADR-0456, `API.md` «La
+mappa Live»; il numero è del Coordinatore):
+
+- **`live_map_prefs`**: chi può vedere l'account sulla mappa Live. Una
+  riga per persona (`user_id`, chiave, `CASCADE` su `users`): `audience`
+  (`nobody`/`followers`/`everyone`, default `nobody`; nessuna riga vale
+  `nobody`), `adult_confirmed_at` (quando ha detto «ho almeno 18 anni»;
+  l'età non si verifica), `updated_at`. Un `CHECK` rifiuta `everyone`
+  senza la conferma. Nessuna posizione. È nella copia dei dati
+  dell'account (`data_copy.USER_COLUMNS`).
+- **`live_map_shares`**: le live che stanno sulla mappa (`share_id`,
+  chiave, `CASCADE` su `live_shares`; `added_at`). Nessuna posizione: la
+  mappa legge `live_share_points`. Va via con la live, quindi con
+  l'account.
+- **Cancellare l'account**: le due tabelle vanno via per `CASCADE`
+  (`live_map_prefs` da `users`, `live_map_shares` da `live_shares`); test
+  in `test_live_map.py`.
+- **Le copie notturne**: i dati di `live_map_shares` restano fuori
+  (`deploy/backup.sh`, `--exclude-table-data`), come quelli di
+  `live_shares` a cui puntano: una copia che li tenesse senza la live non
+  si ripristinerebbe. `live_map_prefs` resta nelle copie.
+
+Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
+«Gallery»; il numero è del Coordinatore):
+
+- **`users.gallery_since`** (`timestamptz`, vuota): quando l'account ha
+  acceso «Public gallery» confermando «I'm 18 or older»; vuota, spento.
+  Spento per tutti all'inizio, anche gli account di prima (scelta
+  dell'utente del 2026-12-08). Riacceso resta la data della prima volta;
+  spento torna vuota.
+- **`drawings.gallery_out`** (`boolean NOT NULL DEFAULT false`): il
+  proprietario ha tolto quel disegno («Remove from gallery»), qualunque
+  cosa dica l'interruttore.
+- **`drawings.gallery_review`** (`text`, vuota, `CHECK` fra `waiting`,
+  `shown`, `kept_out`): una parola, una foto o un disegno a mano entra solo
+  dopo il sì di chi gestisce MuW (parte B lo chiede per email); una forma
+  del catalogo non ne ha bisogno.
+- **Chi entra** è una condizione sola, `gallery.GALLERY_SQL`, chiesta a
+  ogni giro della galleria; il proprietario lo chiede con `GET
+  /drawings/{id}/gallery` (`GALLERY_STATE_SQL`). Nessuna riga in più:
+  niente da tenere allineato.
+- Tre `ADD COLUMN` con un default costante o vuoto: solo il catalogo,
+  nessuna riga riscritta, nessun indice (la galleria legge ogni 5 minuti,
+  la parte B misura se ne serve uno).
+- **Cancellare l'account**: le colonne vanno via con le righe di `users` e
+  di `drawings`; **la copia dei dati** le porta da sola (colonne proprie
+  dell'account, non chiavi verso `users`: nessuna riga in
+  `data_copy.USER_COLUMNS`). Test in `test_gallery.py` e
+  `test_data_copy.py`.
+
 Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore):
 

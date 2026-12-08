@@ -131,7 +131,7 @@ describe("the calendar of TASK-595 (the user's choice C1)", () => {
     expect(seasonOn(day(2027, 6, 21), null, [local])).toBeNull();
   });
 
-  it("is off until the user's look on the phone (part A3)", () => {
+  it("is off until the app's tests fix the day (after part A3)", () => {
     expect(SEASONS_ON).toBe(false);
   });
 });

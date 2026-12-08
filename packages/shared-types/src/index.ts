@@ -1111,6 +1111,12 @@ export interface PublicProfile {
    */
   badges?: ProfileBadge[];
   /**
+   * To its owner, whether it recorded a match of football or five-a-side,
+   * published or not (TASK-552 part G3): its own «Badges» then shows the
+   * badges of a match. Null to anyone else; missing from an older API.
+   */
+  plays_matches?: boolean | null;
+  /**
    * The personal bests (TASK-368, ADR-0312): on foot, then by bike, by
    * distance; only the distances it has a best of. Missing from an API
    * older than TASK-368.
@@ -1234,13 +1240,37 @@ export interface PersonalBest {
 
 /**
  * The badges of a profile (TASK-341): a first drawing, ten drawings, a
- * drawing of 30 km or more, of runs recorded by the app.
+ * drawing of 30 km or more, of runs recorded by the app. Then those of a
+ * match of football or five-a-side (TASK-552 part G3): the first match, ten
+ * and fifty matches, the first goal, a hat-trick (3 goals in one match) and
+ * 10 km in a match outdoors. An app ignores a badge it does not know.
  */
 export const PROFILE_BADGES = [
   "first_drawing",
   "ten_drawings",
   "long_drawing",
+  "first_match",
+  "ten_matches",
+  "fifty_matches",
+  "first_goal",
+  "hat_trick",
+  "ten_km_match",
 ] as const;
+
+/** The badges of a match (TASK-552 part G3): its own «Badges» shows them
+ * only to who recorded a match (`plays_matches`) or earned one. */
+export const MATCH_BADGES = [
+  "first_match",
+  "ten_matches",
+  "fifty_matches",
+  "first_goal",
+  "hat_trick",
+  "ten_km_match",
+] as const satisfies readonly ProfileBadge[];
+export type MatchBadge = (typeof MATCH_BADGES)[number];
+
+/** «10 km in a match», as the API counts it (badges.py): outdoors only. */
+export const LONG_MATCH_M = 10_000;
 export type ProfileBadge = (typeof PROFILE_BADGES)[number];
 
 /**
@@ -3544,6 +3574,8 @@ export * from "./stretchSession.ts";
 export * from "./activityCalendar.ts";
 export * from "./flightBests.ts";
 export * from "./liveShare.ts";
+export * from "./liveMap.ts";
+export * from "./gallery.ts";
 
 /**
  * The items a member tags on the photos of its own posts (TASK-394,

@@ -4290,6 +4290,53 @@ esempio in `fixtures/live-share-send-request.json`.
   `heart_visible`; un'app di prima non li legge. Il log non scrive
   posizioni (test in `test_live_shares.py`).
 
+#### La mappa Live (TASK-592 parte A, ADR-0456)
+
+Chi sta facendo sport adesso, come punti su una mappa, **solo per chi l'ha
+acceso**. Il server c'è; l'app lo usa dietro l'interruttore `LIVE_MAP_ON`,
+spento finché l'utente non dice di accenderlo. Modulo `live_map.py`, tipi
+in `liveMap.ts`, esempi in `fixtures/live-map.json`,
+`live-map-pref.json`, `live-map-pref-request.json`. Tutti gli endpoint
+vogliono l'account.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/live-map` | chi può vedermi sulla mappa | `200` `LiveMapPref` (`audience`, `adult_confirmed`); senza una scelta: `nobody`, `false` |
+| `PUT /me/live-map` | `audience` (`nobody`/`followers`/`everyone`) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso) | `200` `LiveMapPref`; `422` per `everyone` senza conferma, data adesso o prima |
+| `PUT /me/live-shares/{id}/map` | mette sulla mappa una propria live in corso | `204`; `404` se non è sua; `410` se è finita, fermata o scaduta; `422` con la mappa su `nobody` |
+| `DELETE /me/live-shares/{id}/map` | la toglie dalla mappa; la live continua | `204`; `404` se non è sua |
+| `GET /live-map?south=&west=&north=&east=` | chi c'è nel riquadro, come lo può vedere chi chiede | `200` `LiveMapView` (`dots`, `more`); `422` se `south` non è sotto `north` o i gradi sono fuori dal mondo; `429` oltre 30 richieste al minuto per persona |
+
+- **La mappa non tiene posizioni sue**: legge i punti che la live manda già
+  (`live_share_points`), che vanno via come oggi. L'app apre la live della
+  mappa senza link e con `audience_feed: followers`, così chi segue apre la
+  schermata dal vivo con la regola di sempre (`GET /live-shares/{id}`).
+- **Chi vede cosa**, deciso a ogni richiesta: il proprietario e **chi lo
+  segue** (follow accettato) hanno l'ultimo punto com'è (`exact: true`) e
+  `share_id`. **Gli altri**, solo se il proprietario ha scelto `everyone`,
+  hanno il **centro di una cella di 500 m** (`exact: false`, `share_id:
+  null`), com'era all'inizio del minuto, e **niente** finché il
+  proprietario è a meno di 500 m da dove la live è cominciata: il posto da
+  cui si parte, e dove spesso si torna, non si mostra. La posizione esatta
+  di uno sconosciuto non lascia il server. Mai attraverso un blocco (dei
+  due versi) o un account nascosto. Con `nobody` non compare a nessuno,
+  nemmeno a se stesso.
+- **`everyone` e i 18 anni**: è un'autodichiarazione, come quella dei 16
+  anni all'iscrizione. Il server tiene quando è stata data
+  (`adult_confirmed_at`) e non verifica l'età; data una volta, resta.
+- **Un punto** (`LiveMapDot`): `person` (come nelle liste, con
+  `photo_url`; `photo` è sempre `null`), `activity`, `state` (`live` o
+  `paused`), `lat`, `lon`, `exact`, `mine`, `share_id`, `distance_m`,
+  `duration_s`. Mai il percorso, il passo o il battito.
+- **Chi esce dalla mappa**: una live finita, fermata o scaduta; una che
+  tace da 10 minuti (il telefono se n'è andato); tutte quelle di chi passa
+  a `nobody` (riaccendendo, non tornano da sole).
+- **Il riquadro**: `west` maggiore di `east` è un riquadro a cavallo del
+  180° meridiano. Al più 200 punti per risposta, prima chi si segue; oltre,
+  `more: true`. Il punto di uno sconosciuto è nel riquadro quando lo è il
+  centro della sua cella, non la posizione vera.
+- Il log non scrive posizioni. Test in `test_live_map.py`.
+
 #### Le live programmate e la fila «Live» del Feed (TASK-468 parte A2a, ADR-0381)
 
 Una live fatta in anticipo, una gara per esempio: sport, titolo, giorno e
@@ -5629,6 +5676,47 @@ migrazione `0092_track_photos.sql` (`DATABASE.md`).
 - **Compatibilità**: un campo in più, `false` di default. Un'app di prima
   lo ignora; un'API di prima non lo ha (l'app non offre la foto sui
   disegni degli altri).
+
+### Gallery (TASK-596 parte A, ADR-0462)
+
+La galleria pubblica di GPS art su `getmuw.app/gallery/`, solo coi
+disegni di chi l'ha chiesto. La parte A tiene **soltanto i consensi**:
+nessuna pagina, nessun endpoint aperto senza account; le pagine le scrive
+la parte B. Tipi in `shared-types` (`gallery.ts`), esempi in
+`fixtures/gallery-switch.json` e `fixtures/drawing-gallery.json`; il
+codice e le condizioni (`GALLERY_SQL`, `GALLERY_STATE_SQL`) in
+`gallery.py`, la migrazione `0114_gallery.sql` (`DATABASE.md`).
+
+| Endpoint | Account | Cosa | Risposta |
+|---|---|---|---|
+| `GET /me/gallery` | sì | «Public gallery» | `200` `{ "gallery": false }` |
+| `PUT /me/gallery` | sì | lo accende o lo spegne, corpo `{ "gallery": true, "adult": true }` | `200` `{ "gallery": true }`, `422` |
+| `GET /drawings/{id}/gallery` | sì, il proprietario | come sta il disegno nella galleria | `200` `{ "gallery": "in" }`, `404` |
+| `PUT /drawings/{id}/gallery` | sì, il proprietario | «Remove from gallery» / «Show in gallery», corpo `{ "in_gallery": false }` | `200` `{ "gallery": "out" }`, `404`, `422` |
+
+- **Spento all'inizio** per tutti, anche gli account di prima. Acceso
+  **solo con `adult: true`** («I'm 18 or older», che l'app chiede ogni
+  volta): senza, `422 invalid_request` «To show your drawings in the
+  gallery, confirm that you are 18 or older.». Riacceso tiene la data della
+  prima volta; spegnerlo non chiede niente.
+- **Chi entra** (`GALLERY_SQL`): un disegno `everyone`, non nascosto, con
+  una linea, che ha seguito un percorso disegnato (`runs.route`: una forma,
+  una parola, una foto o un disegno a mano; mai una corsa senza percorso né
+  un post di sole foto), di un autore non nascosto con l'interruttore
+  acceso, non tolto dal proprietario; e una **forma del catalogo**
+  (`runs.shape`), oppure una parola, una foto o un disegno a mano che chi
+  gestisce MuW ha lasciato entrare (`gallery_review = 'shown'`).
+- **`gallery`**, la risposta dei due endpoint del disegno: `in`, `out`
+  (tolto dal proprietario), `waiting` (da guardare), `kept_out` (guardato e
+  lasciato fuori); `null` per un disegno che non è candidato (interruttore
+  spento, non «Everyone», senza percorso, nascosto). **Solo al
+  proprietario**: il disegno di un altro, un id che non c'è o che non è un
+  UUID rispondono `404` «No drawing with this id.», uguali.
+- **I disegni non cambiano**: `GET /drawings/{id}`, il feed e gli elenchi
+  non dicono niente della galleria, a nessuno. Un'app di prima non vede
+  niente di nuovo; l'app chiede lo stato quando apre il «…» del proprio
+  post (parte C).
+- Tolto resta tolto anche se l'interruttore si spegne e si riaccende.
 
 ### Shape game (TASK-296, ADR-0255)
 

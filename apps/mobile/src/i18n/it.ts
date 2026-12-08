@@ -2351,6 +2351,54 @@ export const IT: Table = {
   "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
     "Sdraiato sulla schiena, occhi chiusi. Porta l'attenzione piano dalle dita dei piedi fino alla testa.",
   // end of TASK-584 part A3
+  // TASK-584 part B
+  "Core strength": "Addome forte",
+  "Better balance": "Più equilibrio",
+  "Open heart": "Cuore aperto",
+  Breathe: "Respira",
+  Twists: "Torsioni",
+  "Arms and upside down": "Braccia e capovolte",
+  "Yoga for cyclists": "Yoga per chi pedala",
+  "30-day journey": "Percorso di 30 giorni",
+  "From planks on your knees to Boat and Side plank, two weeks for a stronger middle.":
+    "Dai plank sulle ginocchia a Barca e Plank laterale, due settimane per un addome più forte.",
+  "From Tree to Standing split, Hand to big toe and Half moon, ten days on one leg.":
+    "Dall'Albero alla Spaccata in piedi, Mano all'alluce e Mezza luna: dieci giorni su una gamba.",
+  "From Baby cobra to Camel and Wheel, one step at a time.":
+    "Dal Piccolo cobra al Cammello e alla Ruota, un passo alla volta.",
+  "Five minutes sitting tall, a new way of breathing each day.":
+    "Cinque minuti seduto dritto, ogni giorno un modo nuovo di respirare.",
+  "Standing, seated and lying twists for a spine that turns with ease.":
+    "Torsioni in piedi, sedute e sdraiate, per una schiena che ruota con facilità.",
+  "Arms first, then Crow and the first upside-down poses. Not with neck pain, high blood pressure or pregnancy.":
+    "Prima le braccia, poi il Corvo e le prime capovolte. Non con dolore al collo, pressione alta o in gravidanza.",
+  "Hips, thighs, back and neck after the bike, a week of gentle poses.":
+    "Anche, cosce, schiena e collo dopo la bici: una settimana di posizioni dolci.",
+  "A month through the whole catalogue: every week a new theme, from 10 to 20 minutes.":
+    "Un mese in tutto il catalogo: ogni settimana un tema nuovo, da 10 a 20 minuti.",
+  "Knees down": "Sulle ginocchia",
+  "Full planks": "Plank completi",
+  "Boat and side plank": "Barca e plank laterale",
+  "Steady feet": "Piedi stabili",
+  "On one leg": "Su una gamba",
+  "Into Half moon": "Verso la Mezza luna",
+  "Small backbends": "Piccoli piegamenti indietro",
+  "Kneeling backbends": "Piegamenti in ginocchio",
+  "Toward the wheel": "Verso la ruota",
+  "A breath a day": "Un respiro al giorno",
+  "Standing twists": "Torsioni in piedi",
+  "Seated and lying": "Seduti e sdraiati",
+  "Strong arms": "Braccia forti",
+  "Crow and side crow": "Corvo e corvo laterale",
+  "Upside down": "A testa in giù",
+  "Hips and thighs": "Anche e cosce",
+  "Back and neck": "Schiena e collo",
+  Grounding: "Radici",
+  "Building strength": "Costruire forza",
+  "Hips and heart": "Anche e cuore",
+  "Balance and twists": "Equilibrio e torsioni",
+  "The whole month": "Tutto il mese",
+  // end of TASK-584 part B
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buon inizio di giornata",
   "Wind down before sleep": "Rallenta prima di dormire",
@@ -5069,6 +5117,22 @@ export const IT: Table = {
   Tied: "Pareggio",
   "Where you played": "Dove hai giocato",
   // end of TASK-552 part B3
+  // TASK-552 part G3: the badges of a match and how each is earned (names approved by the user on 2026-12-08)
+  "First match": "Prima partita",
+  "10 matches": "10 partite",
+  "50 matches": "50 partite",
+  "First goal": "Primo gol",
+  "Hat-trick": "Tripletta",
+  "{distance} in a match": "{distance} in una partita",
+  "Record a match with MuW and publish it.":
+    "Registra una partita con MuW e pubblicala.",
+  "Publish 10 matches recorded with MuW.": "Pubblica 10 partite registrate con MuW.",
+  "Publish 50 matches recorded with MuW.": "Pubblica 50 partite registrate con MuW.",
+  "Publish a match with a goal of yours.": "Pubblica una partita con un tuo gol.",
+  "Publish a match with 3 goals of yours.": "Pubblica una partita con 3 tuoi gol.",
+  "Publish a match of {distance} or more, recorded outdoors.":
+    "Pubblica una partita di {distance} o più, registrata all'aperto.",
+  // end of TASK-552 part G3
 
   // TASK-347 part E1: the magnet of «Draw on the map»
   Magnet: "Magnete",
@@ -5152,4 +5216,11 @@ export const IT: Table = {
   "Missing a workout? In the Health app, allow MuW to read workouts and workout routes.":
     "Manca un allenamento? Nell'app Salute consenti a MuW di leggere gli allenamenti e i loro percorsi.",
   // end of TASK-598 part A
+  // TASK-600 part B: plans with shapes (texts approved by the user 2026-12-08)
+  "A shape every run": "Una forma per ogni corsa",
+  "Circles and hearts first, then animals and words. The distances stay the plan's.":
+    "Prima cerchi e cuori, poi animali e parole. Le distanze restano quelle del piano.",
+  "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
+    "La forma cambia il percorso, non il piano: ogni corsa è la distanza del piano, entro il 10%. Se qualcosa fa male, fermati e riposa. Questo piano non sostituisce un medico o un allenatore.",
+  // end of TASK-600 part B
 };

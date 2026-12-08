@@ -5236,4 +5236,13 @@ export const IT: Table = {
   "Waiting to be checked for the gallery": "In attesa di controllo per la galleria",
   "This post is not in the gallery.": "Questo post non è nella galleria.",
   // end of TASK-596 part C
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Altro orologio (GPX)",
+  "Wear OS watch": "Orologio Wear OS",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Apri il file nell'app del tuo orologio: il percorso arriva all'orologio alla prossima sincronizzazione.",
+  "Preparing the file…": "Preparo il file…",
+  "The file didn't come. Try again.": "Il file non è arrivato. Riprova.",
+  // end of TASK-599 part A3
 };

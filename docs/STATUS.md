@@ -92,10 +92,10 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
-  ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
-  #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto
-  e app, «Soon» finché spenti), poi B2 e B3. File: lista nel task file ·
-  `tasks/TASK-533.md`
+  ADR-0428; 0, A, B1–B3 e C in `main`: C1 #1944 (sul server dal passo
+  40), C2 #1952, C3 #1989 (`43061ff5`, stagione, grafici, Personalizza).
+  Resta di C l'OTA 35 e la prova sul telefono. Poi B2b dopo #1798, D, E.
+  File: lista nel task file · `tasks/TASK-533.md`
 - **TASK-548 — Lezioni di yoga online tenute da insegnanti** · ADR-0432;
   parte 0 chiusa il 2026-12-03: dal vivo sul link dell'insegnante, pagate
   in-app (80 % all'insegnante), niente vendita prima della società; prima

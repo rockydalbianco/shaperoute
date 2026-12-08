@@ -4218,6 +4218,20 @@ dell'app in `apps/mobile/src/api/runStats.ts`.
     compresi.
   - **Prima il server, poi l'app**: un server senza R5a rifiuta i due campi
     (422, `extra="forbid"`).
+- **I numeri di un'uscita in acqua** (TASK-533 parte C1, ADR-0428
+  «precisazione C»; esempio in `fixtures/water-stats-request.json`, test in
+  `test_water_outings.py`).
+  - Vela, windsurf, kitesurf e surf mandano `top_speed_mps` come un volo:
+    la velocità massima tenuta 10 secondi (3 nel surf), contata dalla
+    traccia a fine uscita (`water/topSpeed.ts`). Il server la tiene in
+    `stats` per i quattro sport.
+  - Il surf manda in più `waves` (0…1000, le onde contate dalla traccia,
+    una stima) e `longest_wave_m` (0…5000 m, l'onda più lunga, al decimo).
+    Tenuti **solo per `surfing`**; per gli altri sport ignorati, non
+    rifiutati. Non escono in `GET /drawings/{id}`: li dà
+    `GET /me/sport-outings`.
+  - **Prima il server, poi l'app**: un server senza C1 rifiuta `waves`
+    (422); l'app rimanda i numeri senza (`sendRunStats`).
 - **A piedi e in volo, hike & fly** (TASK-305 parte R6a, ADR-0375
   «precisazione R6»; tipi in `packages/shared-types/src/flightParts.ts`,
   esempi in `fixtures/flight-parts-request.json` e
@@ -4580,18 +4594,23 @@ default, mai le bevande). Migrazione `0103_ski_day_notes.sql`.
 
 ### Le uscite degli sport senza «Disegna» (TASK-526 parte A, ADR-0421)
 
-La pagina «Uscite» della modalità di Sci di fondo, Scialpinismo e Alpinismo:
-solo le proprie attività, solo numeri che l'API tiene già. Nessuna tabella
-nuova, nessuna migrazione.
+La pagina «Uscite» della modalità di Sci di fondo, Scialpinismo e Alpinismo,
+e «Today» dei quattro sport d'acqua (TASK-533 parte C1, ADR-0428): solo le
+proprie attività, solo numeri che l'API tiene già. Nessuna tabella nuova,
+nessuna migrazione.
 
 - **`GET /me/sport-outings?activity=…&from=YYYY-MM-DD&to=YYYY-MM-DD`**, con
   il token: le proprie attività di `activity` (`xc_skiing`, `ski_touring`,
-  `alpinism`) iniziate fra i due giorni (UTC, compresi), la più recente per
+  `alpinism`, `sailing`, `windsurfing`, `kitesurfing`, `surfing`) iniziate
+  fra i due giorni (UTC, compresi), la più recente per
   prima (`sport-outings.json`). Di ognuna: `id` (la chiave, come `id` del
   calendario), `started_at`, `distance_m`, `duration_s` (pause escluse),
   `climb_m` (il dislivello contato dall'API, TASK-324; null senza quote),
   `top_m` (il punto più alto del profilo mandato dal telefono in
-  `run_stats`; null senza), `title`, `place`. `422` per un altro sport, se
+  `run_stats`; null senza), `top_speed_mps`, `waves`, `longest_wave_m`
+  (i numeri di un'uscita in acqua mandati a fine uscita, sopra; null per gli
+  altri sport e per le uscite salvate prima di C1; esempio
+  `water-outings.json`), `title`, `place`. `422` per un altro sport, se
   `to` viene prima di `from`, o per più di 400 giorni.
 - **Il codice:** `sport_outings.py`; tipi in
   `packages/shared-types/src/sportOutings.ts`. Le somme della stagione e i

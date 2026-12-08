@@ -4,8 +4,13 @@
 fatte); parte A (solo server) in `main` il 2026-12-02 (#1858,
 `a78b3f91`), la `0095` sul server dal passo 34 (2026-12-03); parte B in
 corso dal 2026-12-03: B1 in `main` (#1877, `e4320d08`, sport spenti), B2
-in `main` (#1883, `4b655022`), l'accensione B3 = PR #1919 col sì
-dell'utente del 2026-12-04, poi B2b dopo #1798 — vedi «Parte B — dove siamo»
+in `main` (#1883, `4b655022`), l'accensione B3 in `main` (#1919,
+`c20b6ece`), B2b in `main` (#2047, `376cd96a`, 2026-12-05, senza aspettare #1798) e
+B2c (#2055, `2d968eb3`); parte B chiusa, resta OTA 37 e prova sul telefono — vedi «Parte B —
+dove siamo»; parte C
+(«Today») in `main` il 2026-12-05: C1 server #1944 (`291d2fcf`, sul
+server dal passo 40), C2 app #1952 (`271c1146`), C3 «Today» più ricca #1989
+(`43061ff5`) — vedi «Parte C — dove siamo»
 **Fase**: 5 · **Filone**: nuovo («Acqua»), fuori dai filoni del 2026-11-26:
 l'ordine rispetto agli altri lo decide il Coordinatore con l'utente
 **Branch**: parte 0 `docs/TASK-533-part-0`; poi una PR per parte
@@ -369,6 +374,50 @@ la tabella dei parziali in km/h, e offre «Elev. gain» in acqua (`TileSport`
 nasce in `RunDashboard.tsx`); la pagina «Data» copre il pannello, quindi
 lì «Top speed» e le miglia nautiche non si vedono. Una PR piccola.
 
+**B2b — fatta il 2026-12-05, senza aspettare #1798** (via e turno su
+`RunDashboard.tsx` del Coordinatore, fork 4: #1798 è una bozza ferma e
+unirà comunque `main`). PR #2047 (`feat/TASK-533-b2b-water-units`); foto
+dal simulatore approvate dall'utente il 2026-12-05 in
+`out/TASK-533/shots-b2b/` (vela card, «Dati», parziali; windsurf; surf).
+
+- Cosa cambia: in vela la card (`RunStrip`), la riga di «Compass», il numero
+  grande in pausa e il tile grande di «Data» sono in miglia nautiche («2.16
+  NM»); in vela, windsurf e kite i parziali di «Data» sono in nodi (in vela
+  una riga ogni miglio nautico, intestazione «NM», e prima del primo miglio
+  nessuna frase: quella giusta sarebbe un testo nuovo); il surf resta in
+  km/h. Nessuna delle quattro mostra «Elev. gain»: né la griglia in pausa
+  (`RunGrid`) né i tile (`kindsFor` senza «climb»; un layout salvato col
+  dislivello lo perde). Corsa, bici e gli altri sport identici: lo fissa
+  `water/waterCardUnits.test.tsx`. Nessun testo nuovo: le etichette di
+  VoiceOver dei parziali in nodi riusano «Kilometre {km}: {pace}» e «Mile
+  {mile}: {pace}» col valore «9.7 kn»; in vela «1 NM: 9.7 kn».
+- Come: `RunNumbers` prende `nautical` e `water` (opzionali, come `knots`),
+  `distanceUnitOf()` in `screens/RunPanel.tsx`; `TileSport.water` in
+  `runTiles/tiles.ts`. File: `screens/RunPanel.tsx`, `CompassLine.tsx`,
+  `RunDashboard.tsx`, `runTiles/tiles.ts`, `tileValues.ts`, `RunTiles.tsx`
+  (il «NM» sotto il numero grande, aggiunto chiedendo al Coordinatore),
+  i commenti di `i18n/{it,de,fr,es}.ts`, il test nuovo.
+- **Per chi riprende #1798** (TASK-528 B): in `RunDashboard.tsx` B2b tocca
+  gli import (`distanceUnitOf`, le unità di `water/waterUnits`),
+  `Kilometres` (etichetta e unità «NM»), una riga in `DataPage` dentro
+  `has` (`water: numbers.water === true`), le due props `knots` e
+  `nautical` passate a `<Splits>`, e sotto `MIN_SPLIT_SHARE` tutto il blocco
+  dei parziali (`KnotsRow`, `rowKnots`, `splitSpeed`, `splitChange`,
+  `splitName`, `Splits`). L'unico conflitto è `has`: #1798 lo sposta in
+  `RunCard` col tipo `TileSport`; lì va aggiunta la riga `water:
+  numbers.water === true`, altrimenti in acqua il dislivello torna tra i
+  tile (e nella Live Activity).
+- #2047 in `main` il 2026-12-05 (`376cd96a`). «Last km» in vela resta un chilometro in
+  nodi, come deciso in B2.
+
+**B2c — in `main` il 2026-12-05** (#2055, `2d968eb3`, nell'OTA 37): con B2b in
+vela le miglia nautiche comparivano due volte durante l'uscita, nel
+pannello sopra la card («Distance 7.30 NM») e nella card. L'utente il
+2026-12-05: «togli il doppio 7.30 NM dal pannello in vela». In vela il
+pannello (`water/WaterLive.tsx`) tiene solo «Top speed», come windsurf e
+kite; la scheda a fine uscita tiene le sue miglia nautiche. File:
+`water/WaterLive.tsx`, `water/WaterCards.test.tsx`. Nessun testo nuovo.
+
 **B3 — l'accensione, PR #1919** (`feat/TASK-533-b3-water-sports-on`,
 `main` unito, head `30826529`, «pronta» al Coordinatore il 2026-12-04): i
 quattro `true` in `settings/sport.ts` e i sette test che contano gli sport
@@ -385,7 +434,8 @@ la fa il Coordinatore col «Sì, unisci 1919» dell'utente.
 linea con #1877; le traduzioni dei dieci testi di B1 e B2 e i due testi
 nuovi del titolo a fine uscita («Your outing», «White: your track.») con
 #1883; l'accensione con #1919. Nelle tabelle delle lingue i commenti dicono
-ancora «proposed to the user on 2026-12-03»: diventano «approved» con B2b.
+ancora «proposed to the user on 2026-12-03»: diventano «approved» con B2b
+(fatto).
 
 **Dopo B3**: B2b; la pubblicazione e la prova sul telefono (Coordinatore e
 utente); le parti C–G nelle loro sessioni.
@@ -393,6 +443,87 @@ utente); le parti C–G nelle loro sessioni.
 Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione B». Le
 soglie delle onde sono una stima da scrivania: la prova è in
 `PROVE-SUL-CAMPO.md`, «Sull'acqua».
+
+## Parte C — dove siamo (2026-12-04)
+
+Sessione «task-533-c-water-today». Lista dei file al Coordinatore (fork 4)
+il 2026-12-04, via su C1 e C2 lo stesso giorno, turno di `App.tsx` per una
+riga. Le scelte tecniche sono in `DECISIONS.md`, «ADR-0428, precisazione C».
+
+**Trovato leggendo il codice**: la velocità massima e le onde la parte B le
+calcolava solo a fine uscita sul telefono, senza salvarle (il server teneva
+`top_speed_mps` solo per il volo). Per «Today» serviva quindi una parte
+server prima dell'app.
+
+**C1 — server e contratto, PR #1944** (`feat/TASK-533-c1-water-outings-api`,
+`28dcb261`, armata dal Coordinatore): `run_stats.py` tiene `top_speed_mps`
+per i quattro e `waves` / `longest_wave_m` per il surf; `sport_outings.py`
+accetta i quattro e li restituisce; `SportOuting` coi tre campi opzionali;
+fixture `water-stats-request.json`; `test_water_outings.py` (nuovo) e
+`test_run_stats.py` (i due campi fra quelli con un esempio loro). Nessuna
+migrazione, `engine.zip` intatto. **Resta**: il passo sul server (solo
+deploy) dal Coordinatore col sì dell'utente, prima dell'OTA con C2.
+
+**C2 — l'app, PR #1952** (`feat/TASK-533-c2-water-today`):
+
+- **La barra** (scelta dell'utente del 2026-12-04, «4 tab, Spots dopo»):
+  Feed · Today · Explore · Profile, «Messages» in alto. Un modo `water` in
+  `trainingMode.ts` (`WATER_PAGES`) con le pagine del blocco «outings» di
+  `App.tsx`; in `App.tsx` una riga (`outingsActivity` anche per `water`).
+  Un modo a sé perché chi passava dal tab «Outings» dell'alpinismo alla
+  vela restava fuori dalla barra.
+- **«Today»** (`water/WaterToday.tsx`, `water/waterOutings.ts`): «Record
+  your outing», «Last outing» (velocità massima · distanza · tempo; nel surf
+  onde · onda più lunga, poi velocità massima · tempo), «This month»
+  (numero, distanza · tempo; nel surf il tempo), «Your best» (velocità
+  massima, uscita più lunga; nel surf prima più onde e onda più lunga),
+  ognuno apre la sua uscita. Le uscite dell'ultimo anno, come gli altri
+  «Today».
+- **A fine uscita** (`activities/runStatsOut.ts`): il telefono manda i
+  numeri nuovi, con le stesse funzioni della scheda di fine uscita; un
+  server senza C1 li rifiuta (422) e l'app li rimanda senza.
+- `sportmode/sportMode.ts` (i quattro in `OUTING_SPORTS`, anno solare),
+  `sportmode/OutingsToday.tsx` (passa a `WaterToday`), shared-types
+  (`OUTING_ACTIVITIES`, fixture `water-outings.json`), i18n.
+- **Testo nuovo**: «Most waves» / «Più onde» (Allegato A); tedesco «Meiste
+  Wellen», francese «Le plus de vagues», spagnolo «Más olas» approvati
+  dall'utente il 2026-12-04.
+- Non toccati rispetto alla lista: `OutingsPage.tsx`, `outingText.ts`,
+  `outingStats.ts` (nessuna misura nuova), `api/sportOutings.ts` (il
+  controllo del corpo lascia passare i campi in più).
+
+**C3 — «Today» più ricca, PR #1989** (`feat/TASK-533-c3-water-today-more`,
+2026-12-05). Alle foto di C2 l'utente ha risposto «Da cambiare»: più numeri,
+più colore, grafici, personalizzabile come la sezione volo. Schizzo
+approvato il 2026-12-05, foto dal simulatore e 11 testi approvati lo
+stesso giorno.
+
+- **Stagione** (anno solare): ore in acqua e distanza; nel surf le onde
+  prese.
+- **Ultima uscita**: giorno e luogo, la traccia piccola (chiesta una volta
+  per uscita), quattro riquadri colorati, un colore e un segno per numero.
+  Tenendo premuto un riquadro si sceglie un altro numero.
+- **Ore in acqua per mese**: dodici barre, il mese corrente pieno.
+- **Onde per uscita** (surf) / **Vel. max per uscita** (gli altri tre):
+  una linea sulle ultime 8 uscite, il punto più alto col suo valore.
+- **I tuoi record** coi segni colorati.
+- **Personalizza**: mostra, nasconde e riordina le carte; salvato sul
+  telefono per sport (`water-today.json`).
+- File: solo `water/*` (nuovi `waterSeason.ts`, `waterTodayLayout.ts`,
+  `WaterCharts.tsx`, `WaterLastOuting.tsx`, `WaterTodayEditor.tsx`; cambiati
+  `WaterToday.tsx`, `waterOutings.ts`) e 11 chiavi in it/de/fr/es nel blocco
+  dell'acqua. «This month» di C2 è sostituito dalla stagione e dalle barre.
+- Testi nuovi (it): Personalizza · Ore in acqua · Onde prese · Ore in acqua
+  per mese · Onde per uscita · Vel. max per uscita · Ultime {count} ·
+  Scegli un altro numero · Tieni premuto per scegliere un altro numero ·
+  Tieni premuto un riquadro di «Ultima uscita» per sceglierne il numero. ·
+  Ripristina.
+
+**Resta dopo C**: l'OTA 35 (il Coordinatore, col sì dell'utente) e la prova
+sul telefono; le uscite salvate prima di C1 restano senza velocità massima e
+onde. Visti di passaggio, fuori da C: un'uscita d'acqua aperta dice «Corsa»;
+da un record il «Back» passa prima dal Profilo. Poi D (vento a 10 m), E
+(«Spots», terza pagina di `WATER_PAGES`), B2b dopo #1798.
 
 ## File toccati
 
@@ -439,9 +570,18 @@ apps/mobile/src/watch/watchSports.ts           (NOT_ON_WATCH fino alla parte F) 
 apps/mobile/src/i18n/it.ts, de.ts, fr.ts, es.ts
 ```
 
-**C**: `apps/mobile/src/sportmode/sportMode.ts`,
-`sportmode/WaterToday.tsx` (nuovo), `trainingmode/trainingMode.ts`,
-`App.tsx` (al suo turno), i18n.
+**C** (vera, vedi «Parte C — dove siamo»): C1 `run_stats.py`,
+`sport_outings.py`, `tests/test_water_outings.py` (nuovo),
+`tests/test_run_stats.py`, `shared-types/src/sportOutings.ts`, fixture
+`sport-outings.json` e `water-stats-request.json` (nuova); C2
+`sportmode/sportMode.ts`, `sportmode/OutingsToday.tsx`,
+`trainingmode/trainingMode.ts`, `App.tsx` (una riga, al suo turno),
+`water/WaterToday.tsx` e `water/waterOutings.ts` (nuovi),
+`activities/runStatsOut.ts`, `api/runStats.ts`, fixture
+`water-outings.json` (nuova), i18n e i test; C3 `water/waterSeason.ts`,
+`water/waterTodayLayout.ts`, `water/WaterCharts.tsx`,
+`water/WaterLastOuting.tsx`, `water/WaterTodayEditor.tsx` (nuovi),
+`water/WaterToday.tsx`, `water/waterOutings.ts`, i18n e i test.
 
 **D**: `services/api/shaperoute_api/winds/grid.py`, `sources.py`,
 `job.py`, `api.py` e i loro test; `apps/mobile/src/water/surfaceWind.ts`,
@@ -471,8 +611,11 @@ contratto, API, `apps/mobile/src/sports/sailing.ts` con `drawKm`).
       nautiche per la vela) e della scelta 3 (surf); l'avviso esce una
       volta; test deterministici su tracce finte per velocità massima e
       onde.
-- [ ] C: scelto uno dei quattro sport la barra è Home · Today · Spots ·
-      Explore · Profile.
+- [x] C: scelto uno dei quattro sport la barra è Home · Today · Spots ·
+      Explore · Profile. — «Today» in C2 (#1952) e C3 (#1989: stagione,
+      grafici, Personalizza); fino alla parte E la barra è Home · Today ·
+      Explore · Profile (scelta dell'utente del 2026-12-04), «Spots» arriva
+      con E.
 - [ ] D: la scheda «Wind» mostra vento e raffiche a 10 m in nodi, con
       fonte e corsa; senza corsa «Wind not available».
 - [ ] E: la mappa mostra gli spot con «© OpenStreetMap contributors» e la

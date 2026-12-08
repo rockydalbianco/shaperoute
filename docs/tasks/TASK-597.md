@@ -458,11 +458,9 @@ codice e va al Coordinatore prima del codice.
   `/live/checkin`); interruttore delle email sul server (`safety`); le
   etichette degli store «da fare a mano» dall'utente.
 - **Da dove riparte la parte A**: aspettare il via del Coordinatore sulla
-  lista e «#2211 in main», poi partire da `main`. Prima, se serve,
-  rileggere la lista dei file
-  di A (`live_shares.py`: `_view` e la scadenza; `push.py`: i tipi di
-  push; `away_email.py` come modello; `data_copy.py`), mandarla al
-  Coordinatore (migrazione 0115, riservata dal Coordinatore il 2026-12-08; se A è pronta prima che la 0114 sia in `main`, decidere con lui lo scambio prima del push), aspettare il suo sì. Server
-  prima dell'app.
+  lista qui sopra e «#2211 in main», poi un branch da `main`. Migrazione
+  0115 (riservata il 2026-12-08): se A è pronta prima che la 0114 di
+  TASK-596 sia in `main`, decidere col Coordinatore lo scambio prima del
+  push. `push.py` e `app.py` a turno. Server prima dell'app.
 
 ## Esito

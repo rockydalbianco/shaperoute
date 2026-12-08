@@ -663,6 +663,8 @@ lasciando le righe d'indice.
 - ADR-0415, aggiunta G (TASK-520) — Le scorciatoie ai gruppi sulla home dello stretching: una fila di pastiglie sotto «Today» (posto scelto dall'utente); il tocco porta al gruppo chiedendo lo scorrimento a quello di «Draw» attraverso `TourScrollContext`, senza toccare `ChooseScreen`; nessun testo nuovo · 2026-12-02 · Attiva
 - ADR-0428 — Gli sport d'acqua (TASK-533): vela, windsurf, kitesurf e surf insieme, registrati senza forma, velocità in nodi e miglia nautiche solo per la vela; il surf conta le onde dalla traccia GPS come stima; la barra Home · Today · Spots · Explore · Profile; il vento a 10 m e le raffiche dal lavoro `winds` del nostro server, la mappa degli spot da OpenStreetMap; la vela disegna forme in una parte a sé, dopo · 2026-12-02 · Proposta
 - ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa per fondo, scialpinismo e alpinismo: icone dei tab, «Oggi» sull'ultimo anno, la stagione in «Uscite», l'interruttore `OUTINGS_ON` in una riga a sé
+- ADR-0421, aggiunta C (TASK-526) — La modalità parapendio accesa: barra Feed · Oggi · Decolli · Explore · Profilo, «Ultimo volo» dal calendario dei voli che l'API dà già (senza quota massima), la mappa dei decolli riusata come pagina, l'interruttore `FLIGHT_MODE_ON` in una riga a sé · 2026-12-05 · Attiva
+- ADR-0421, aggiunta B (TASK-526) — La modalità Stretching accesa: barra Feed · Oggi · Routine · Explore · Profilo, la home dello stretching divisa in due pagine con la prop `part`, «Il tuo corso» in «Oggi», l'icona elenco riusata, l'interruttore `STRETCH_MODE_ON` in una riga a sé · 2026-12-05 · Attiva
 - ADR-0367 — Il calcolo anticipato in Crea (TASK-446): dopo un cambio dell'utente in Crea e 1,5 s senza modifiche il percorso si chiede prima di «Draw», senza mostrare niente; al tocco pronto subito, o l'attesa continua; un cambio annulla quello in corso; gli ultimi 3 restano finché si è in Crea; uno alla volta, 5 per visita, il server non si tocca · 2026-12-02 · Attiva
 - ADR-0427 — Tutte le lettere disegnano ogni tratto a penna alzata (TASK-532): `pen` anche per R, B, D tonde e A, B, D, O, Q, R squadrate, col tratto di `back` fatto andata e ritorno; le parole a penna alzata con una di loro tenute sotto «+L3», quelle con sole A o Q tonde restano sotto «+L2» · 2026-12-02 · Attiva
 - ADR-0428, precisazione A (TASK-533) — I quattro sport d'acqua sul server prima del contratto: `sailing`, `windsurfing`, `kitesurfing`, `surfing` registrati senza forma dopo `alpinism`; Strava `Sail`, `Windsurf`, `Kitesurf`, `Surfing`; la migrazione `0095` allarga `runs_activity_check` e `group_runs_activity_check`; gruppi, uscite di gruppo e attrezzatura li prendono da soli dal Literal `RunActivity` · 2026-12-02 · Attiva
@@ -687,6 +689,45 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0421, aggiunta B (TASK-526) — La modalità Stretching accesa
+
+**Stato**: Attiva · 2026-12-05 · TASK-526 parte B. Scelte di prodotto
+dell'utente (2026-11-29 e 2026-12-05); il resto deciso dall'agente su
+delega dell'utente.
+
+**Contesto**: la parte B dà la modalità di ADR-0421 allo stretching, dopo
+che TASK-466 E (le routine fatte da sé) e TASK-531 C (i quattro corsi che
+sono anche stretching) sono entrati nella home di ADR-0415. Tre PR: le
+pagine spente (#2060), la shell ancora spenta (#2087), l'accensione
+(#2096).
+
+**Decisione**:
+- **Le pagine** (scelta dell'utente): «Oggi» = la settimana, «Il tuo
+  corso» se uno dei quattro corsi di stretching è iniziato e non finito
+  (2026-12-05), la routine del momento con «Start», «My routines»,
+  l'ultima sessione; «Routine» = le scorciatoie, i cinque gruppi, i
+  quattro corsi in fondo, «Stop if it hurts.».
+- **Testi** (scelta dell'utente, 2026-12-05): «Routines», «Stretching
+  mode», «Turns MuW into your stretching app» in cinque lingue; «Right
+  now» dell'Allegato A tolto, perché la scheda della routine ha già
+  «Today».
+- **La home non si copia** (deciso dall'agente): `StretchHome` prende
+  `part` (`all` per la «Draw» di sempre, `today`, `routines`) e due spazi
+  per «Oggi» (`over`, `under(week)`); dentro il file si divide in
+  `TodayPart` e `GroupsPart`, e solo `TodayPart` chiede la settimana.
+- **Il modo** (deciso dall'agente): `"stretch"` in
+  `trainingmode/trainingMode.ts`, controllato dopo lo yoga; un parametro
+  `stretchModeOn` in fondo a `modeOf` e `shellPagesOf`, così le chiamate
+  esistenti non cambiano. `isTrainingMode` resta solo la palestra.
+- **Icone dei tab** (deciso dall'agente): «Oggi» il segno dello
+  stretching, «Routine» l'elenco `tabs/list.png` che c'era già.
+- **Un interruttore**: `STRETCH_MODE_ON` in `sportmode/stretchModeOn.ts`,
+  acceso con una PR di una riga, così si spegne senza toccare altro.
+
+**Conseguenze**: nessuna dipendenza, nessuna migrazione, nessuna build
+nativa: arriva con l'OTA 38. Fuori dalla modalità (interruttore spento)
+la «Draw» dello stretching resta la home intera.
 
 ## ADR-0441 — Tutti i tasti dell'app in stile Liquid Glass
 
@@ -11714,6 +11755,43 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0421, aggiunta C (TASK-526) — La modalità parapendio accesa
+
+**Stato**: Attiva · 2026-12-05 · TASK-526 parte C. Deciso dall'agente su
+delega dell'utente; testi approvati dall'utente il 2026-11-29 (Allegato
+A), il 2026-12-04 e il 2026-12-05, foto il 2026-12-05.
+
+**Contesto**: la parte C dà la modalità di ADR-0421 al parapendio, con la
+scelta dell'utente del 2026-11-29 «Decolli = mappa». È arrivata in tre
+PR: le pagine spente (#1948), la shell ancora spenta (#1990),
+l'accensione (#2009).
+
+**Decisione**:
+- **Barra**: Feed · Oggi · Decolli · Explore · Profilo (`FLIGHT_PAGES`).
+  Il modo `"flight"` si controlla dopo lo yoga e prima di «Uscite».
+- **«Oggi»**: «Registra il volo», poi la pagina dei voli che c'era già
+  (`FlightPage`) con «Ultimo volo» sopra e senza il bottone dei decolli,
+  che ora hanno la loro scheda.
+- **«Ultimo volo»** viene dal calendario dei voli
+  (`GET /me/activity-calendar?sport=paragliding`), senza server nuovo.
+  Senza voli nel mese si chiede, una volta, il mese più recente che ne ha
+  fra i dodici di `trend`. La quota massima dello schizzo non c'è: il
+  calendario non la dà.
+- **«Decolli»**: la mappa a tutta pagina di TASK-479, riusata esportando
+  `TakeoffsPage` con lo spazio di barra e testata, senza il bottone di
+  chiusura.
+- **Un interruttore**: `FLIGHT_MODE_ON` in `sportmode/flightModeOn.ts`.
+  Pagine e shell sono entrate spente, l'accensione è una PR di una riga.
+- **File**: la logica dell'ultimo volo sta in `LastFlight.tsx`, perché sul
+  disco del Mac, che non distingue maiuscole, `lastFlight.ts` e
+  `LastFlight.tsx` erano lo stesso file. I testi della parte C stanno nei
+  file i18n subito dopo quelli della parte A, non in coda, dove facevano
+  andare in conflitto le PR degli altri.
+
+**Conseguenze**: nessuna dipendenza, nessuna migrazione, nessuna build
+nativa: arriva con un OTA. Il parapendio lascia «Disegna» per la sua barra;
+si torna a MuW di sempre scegliendo un altro sport.
 
 ## ADR-0442 — Le ricette degli utenti: un post senza corsa con la ricetta, sempre per tutti, solo alle app che dicono `recipes`
 

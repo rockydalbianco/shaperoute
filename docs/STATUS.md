@@ -105,9 +105,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   corso, una scelta alla volta (1–6 e 1 bis fatte); poi le parti A–H, la
   lista dei file al Coordinatore prima di ognuna. File: — ·
   `tasks/TASK-552.md`
-- **TASK-536 — L'avvio dell'app, seguito della TASK-500** (O10) · parte 0
-  (misura e domande), nessun codice; la misura aspetta il turno al
-  simulatore. File: — · `tasks/TASK-536.md`
 - **TASK-494 — Le scadenze della vela** (ADR-0401) · parte 0 il
   2026-11-23: revisione, riserva e imbrago sull'attrezzatura di 486, con
   l'avviso; scelte dell'utente fatte. File: — · `tasks/TASK-494.md`

@@ -5205,6 +5205,17 @@ export const IT: Table = {
     "La forma di questa settimana, già pronta vicino a te.",
   "until {date}": "fino al {date}",
   // end of TASK-595 part A1
+  // src/imports/AddPastActivity.tsx, HealthWorkoutList.tsx and
+  // feed/addToFeedEntries.ts (TASK-598 part A: «From Apple Health»)
+  "From Apple Health": "Da Apple Salute",
+  "Workouts with a route from your watch and other apps":
+    "Allenamenti con il percorso dal tuo orologio e da altre app",
+  "No route in Apple Health": "Nessun percorso in Apple Salute",
+  "No workouts from other apps in Apple Health.":
+    "Nessun allenamento di altre app in Apple Salute.",
+  "Missing a workout? In the Health app, allow MuW to read workouts and workout routes.":
+    "Manca un allenamento? Nell'app Salute consenti a MuW di leggere gli allenamenti e i loro percorsi.",
+  // end of TASK-598 part A
   // TASK-600 part B: plans with shapes (texts approved by the user 2026-12-08)
   "A shape every run": "Una forma per ogni corsa",
   "Circles and hearts first, then animals and words. The distances stay the plan's.":
@@ -5221,4 +5232,26 @@ export const IT: Table = {
     "Questa forma non entra nelle strade qui. Il cerchio entra quasi sempre.",
   "Try the circle": "Prova il cerchio",
   // end of TASK-600 part C
+  // TASK-596 part C: «Public gallery» (texts approved by the user 2026-12-08; the last one new, for the user's look)
+  "Public gallery": "Galleria pubblica",
+  "Show my drawings on getmuw.app/gallery":
+    "Mostra i miei disegni su getmuw.app/gallery",
+  "Show your drawings in the gallery?": "Mostrare i tuoi disegni nella galleria?",
+  "Your posts for Everyone that draw a shape, a word or a picture, old and new, can appear on getmuw.app/gallery, a public page that search engines can list. Only the line is shown, without a map and without its start and end, with your username, the sport and the distance.":
+    "I tuoi post per Tutti che disegnano una forma, una parola o un'immagine, vecchi e nuovi, possono comparire su getmuw.app/gallery, una pagina pubblica che i motori di ricerca possono elencare. Si vede solo la linea, senza mappa e senza inizio e fine, con il tuo nome utente, lo sport e la distanza.",
+  "I'm 18 or older, turn on": "Ho almeno 18 anni, attiva",
+  "Remove from gallery": "Togli dalla galleria",
+  "Show in gallery": "Mostra nella galleria",
+  "Waiting to be checked for the gallery": "In attesa di controllo per la galleria",
+  "This post is not in the gallery.": "Questo post non è nella galleria.",
+  // end of TASK-596 part C
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Altro orologio (GPX)",
+  "Wear OS watch": "Orologio Wear OS",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Apri il file nell'app del tuo orologio: il percorso arriva all'orologio alla prossima sincronizzazione.",
+  "Preparing the file…": "Preparo il file…",
+  "The file didn't come. Try again.": "Il file non è arrivato. Riprova.",
+  // end of TASK-599 part A3
 };

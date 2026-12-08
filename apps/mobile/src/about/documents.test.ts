@@ -143,8 +143,9 @@ describe("«Privacy» is final, approved by the user (TASK-237 D)", () => {
     // Redated for the copy of one's data in «Settings» and the bell without
     // contests (TASK-574, TASK-578).
     // And for the visitors of the website (TASK-589 D).
+    // Redated for the workouts read with «From Apple Health» (TASK-598 A).
     expect(content.privacy.updated).toMatch(
-      /^8 December 2026$|^8 dicembre 2026$|^8\. Dezember 2026$|^8 décembre 2026$|^8 de diciembre de 2026$/,
+      /^9 December 2026$|^9 dicembre 2026$|^9\. Dezember 2026$|^9 décembre 2026$|^9 de diciembre de 2026$/,
     );
   });
 

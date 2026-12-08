@@ -23,6 +23,7 @@ drawings do not change: no app of before and no list is told anything new.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -31,6 +32,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict
+from route_engine.shapes import SUPPORTED_SHAPES
 
 from shaperoute_api.accounts import (
     ACCOUNT_ERRORS,
@@ -56,13 +58,21 @@ GALLERY_CANDIDATE_SQL = (
     " AND EXISTS (SELECT 1 FROM users owner WHERE owner.id = d.user_id"
     " AND owner.gallery_since IS NOT NULL AND owner.hidden_at IS NULL))"
 )
+# A shape of the catalogue (route_engine.shapes). `runs.shape` is what the
+# app sent, free text to whoever writes the request by hand: only a name of
+# the catalogue enters without being looked at; anything else ("" too) is
+# looked at like a word. The names are checked here, then written in the
+# SQL as they are.
+if not all(re.fullmatch(r"[a-z0-9_]+", name) for name in SUPPORTED_SHAPES):
+    raise ValueError("a shape of the catalogue is not [a-z0-9_]+")
+CATALOG_SQL = "r.shape IN (" + ", ".join(f"'{n}'" for n in SUPPORTED_SHAPES) + ")"
 # What the gallery shows: a candidate its owner did not take out, and a shape
 # of the catalogue, or a word, a photo or a hand drawing the person who runs
 # MuW let in (the user's choice of 2026-12-08). Asked again at every build,
 # so a drawing leaves at the next one.
 GALLERY_SQL = (
     f"({GALLERY_CANDIDATE_SQL} AND NOT d.gallery_out"
-    " AND (r.shape IS NOT NULL OR d.gallery_review = 'shown'))"
+    f" AND ({CATALOG_SQL} OR d.gallery_review = 'shown'))"
 )
 # How a drawing stands, as its owner is told: in; out, taken out by the
 # owner; waiting, to be looked at; kept_out, looked at and left out; null
@@ -71,7 +81,7 @@ GalleryState = Literal["in", "out", "waiting", "kept_out"]
 GALLERY_STATE_SQL = (
     f"CASE WHEN NOT {GALLERY_CANDIDATE_SQL} THEN NULL"
     " WHEN d.gallery_out THEN 'out'"
-    " WHEN r.shape IS NOT NULL OR d.gallery_review = 'shown' THEN 'in'"
+    f" WHEN {CATALOG_SQL} OR d.gallery_review = 'shown' THEN 'in'"
     " WHEN d.gallery_review = 'kept_out' THEN 'kept_out'"
     " ELSE 'waiting' END"
 )

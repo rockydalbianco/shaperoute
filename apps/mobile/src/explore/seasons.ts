@@ -20,10 +20,9 @@ import { metresBetween } from "../map/coordinates";
  * after its last.
  */
 
-/** The row is shown. Off again for a moment (TASK-595): switched on in A3
- * (the user's yes of 2026-12-08), it showed in the app's whole-screen
- * tests, which run on the real clock; on again once they fix the day. */
-export const SEASONS_ON = false;
+/** The row is shown: on since TASK-595 part A3 (the user's yes of
+ * 2026-12-08, «Accendi ora»); the app's tests fix its day (`seasonClock`). */
+export const SEASONS_ON = true;
 
 /** A day of the calendar, month 1–12. */
 export type Day = { year: number; month: number; day: number };

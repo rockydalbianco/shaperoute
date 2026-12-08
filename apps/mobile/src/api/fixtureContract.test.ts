@@ -111,9 +111,15 @@ const NOT_READ_BY_THE_APP = new Set([
   // The Live map has no app screen yet (TASK-592 part D reads them).
   "live-map",
   "live-map-pref",
-  // «Public gallery» has no app screen yet (TASK-596 part C reads them).
-  "gallery-switch",
-  "drawing-gallery",
+  // Nor have the live cheers (TASK-592 part E reads them).
+  "live-cheer-pref",
+  "live-cheer-sent",
+  "live-cheers",
+  // The group shapes have no app screen yet (TASK-602 part B reads them).
+  "group-shape",
+  "group-shapes",
+  "group-shape-piece-run",
+  "group-shape-pieces",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

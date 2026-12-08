@@ -61,6 +61,7 @@ from shaperoute_api.feedback import (
     FeedbackSetup,
     install_feedback_email,
 )
+from shaperoute_api.gallery_review import GalleryReviews, install_gallery_review
 from shaperoute_api.images import plan_request
 from shaperoute_api.insights import Insights
 from shaperoute_api.insights.events import DEFAULT_DIR as INSIGHTS_DIR
@@ -109,6 +110,7 @@ from shaperoute_api.sport_outings import install_sport_outings
 from shaperoute_api.themed import StopFinder, ThemedJobs
 from shaperoute_api.warm_zones import ZonesConfigError, warm_graphs, zones_mb_from_env
 from shaperoute_api.water_spots import read_spots
+from shaperoute_api.web_session import WEB_KEY_VARIABLE, WebAccess
 
 DEFAULT_PORT = 8000
 # How long uvicorn keeps a connection with no request open (TASK-555 part
@@ -235,6 +237,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
     try:
         access = Access.from_env()
+        # MuW in a browser (TASK-594 part S): a web key that cannot be
+        # used stops the API here, in words, as the phones' key does.
+        web = WebAccess.from_env()
         away_setup = AwaySetup.from_env()
         notice_setup = NoticeSetup.from_env()
         report_setup = ReportSetup.from_env()
@@ -388,6 +393,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         else ReportEmails(database, report_setup)
     )
     install_report_email(app, report_emails)
+    # A word, a photo or a hand drawing let into the public gallery from the
+    # links of its email (TASK-596 part B): the reports' own setup.
+    install_gallery_review(
+        app,
+        (
+            None
+            if database is None or report_setup is None
+            else GalleryReviews(database, report_setup)
+        ),
+    )
     # The photos and videos of the messages (TASK-333), files under
     # --media-dir with their rows in the database, and the hourly round
     # that takes away those no longer kept: off without the database.
@@ -440,6 +455,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(f"No API key ({KEY_VARIABLE} not set): only for the home network")
     else:
         print(f"API key required in the {KEY_HEADER} header ({KEY_VARIABLE})")
+    if web.on:
+        print(f"Web app on: {web.origin}, with its own key ({WEB_KEY_VARIABLE})")
     if access.posts_per_minute:
         print(f"At most {access.posts_per_minute} POSTs a minute from each client")
     if places.key is None:

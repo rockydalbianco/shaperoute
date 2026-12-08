@@ -1,0 +1,21 @@
+{
+  "city": "trento",
+  "shape": "heart",
+  "word": null,
+  "style": null,
+  "title": "A heart for the river",
+  "distance_m": 1800,
+  "route_m": 1830,
+  "similarity": 0.94,
+  "points": [
+    [46.067, 11.1215],
+    [46.0702, 11.1231],
+    [46.0716, 11.1262],
+    [46.0689, 11.1276],
+    [46.0664, 11.1247],
+    [46.067, 11.1215]
+  ],
+  "activity": "running",
+  "pieces": 3,
+  "days": 7
+}

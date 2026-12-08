@@ -59,6 +59,7 @@ from shaperoute_api.comments import install_comments
 from shaperoute_api.contact import install_contact
 from shaperoute_api.contact_people import install_contact_people
 from shaperoute_api.contests import install_contests
+from shaperoute_api.course_file import install_course_file
 from shaperoute_api.drawing_photos import install_drawing_photos
 from shaperoute_api.drawing_search import install_drawing_search
 from shaperoute_api.drawings import install_drawings
@@ -76,6 +77,7 @@ from shaperoute_api.gear import install_gear
 from shaperoute_api.graphs import MapDataUnavailableError
 from shaperoute_api.group_chat import install_group_chat
 from shaperoute_api.group_runs import install_group_runs
+from shaperoute_api.group_shapes import install_group_shapes
 from shaperoute_api.groups import install_groups
 from shaperoute_api.gym_calendar import install_gym_calendar
 from shaperoute_api.gym_history import install_gym_history
@@ -100,6 +102,7 @@ from shaperoute_api.line_directions import (
     RouteDirectionsRequestBody,
     directions_of,
 )
+from shaperoute_api.live_cheers import install_live_cheers
 from shaperoute_api.live_map import install_live_map
 from shaperoute_api.live_shares import install_live_shares
 from shaperoute_api.match_posts import install_match_posts
@@ -182,6 +185,7 @@ from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
 from shaperoute_api.water_sport_spots import install_water_sport_spots
 from shaperoute_api.way_back_api import install_way_back
+from shaperoute_api.web_session import install_web_session
 from shaperoute_api.winds.api import install_winds
 from shaperoute_api.yoga_classes import install_yoga_classes
 
@@ -375,6 +379,9 @@ def create_app(
         GZipMiddleware, minimum_size=GZIP_MIN_BYTES, compresslevel=GZIP_LEVEL
     )
     protect(app)
+    # MuW in a browser (TASK-594 part S): added after protect, so around
+    # it. Nothing without SHAPEROUTE_WEB_API_KEY.
+    install_web_session(app)
     # Sign up, sign in, /me (TASK-114, ADR-0115); without a database, 503.
     install_accounts(app, accounts)
     # The routes an account keeps (TASK-171); they need its token.
@@ -458,6 +465,8 @@ def create_app(
     install_live_shares(app)
     # The Live map (TASK-592): who is active now, for who turned it on.
     install_live_map(app)
+    # Live cheers (TASK-592 part B): one tap of who sees somebody active.
+    install_live_cheers(app)
     # Up to three photos of a drawing, besides its map (TASK-208); they need
     # a token.
     install_drawing_photos(app)
@@ -518,6 +527,8 @@ def create_app(
     # (TASK-495); they need a token.
     install_groups(app)
     install_group_chat(app)
+    # The group shapes (TASK-602): a shape drawn together, a piece each.
+    install_group_shapes(app)
     install_yoga_classes(app)
     # «Add from a photo» in the food diary (TASK-489 M, ADR-0397 notes 10
     # and 11): off, 503, until the environment names a model.
@@ -941,5 +952,8 @@ def create_app(
     install_winds(app)
     # The spots of the four sports on the water (TASK-533 part E, ADR-0428).
     install_water_sport_spots(app)
+    # A route as the file a sports watch follows: a FIT course or a GPX
+    # (TASK-599 part A2, ADR-0465); it keeps nothing.
+    install_course_file(app, now)
 
     return app

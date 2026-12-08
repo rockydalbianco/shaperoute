@@ -195,3 +195,11 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
 - 2026-12-09 — A0, esito Garmin: Garmin Connect importa il `.fit` come
   percorso e l'orologio annuncia le svolte. In A3 «Garmin» manda il corso
   FIT. COROS e Suunto non ancora provati.
+- 2026-12-09 — A2 col via di fork 6: PR #2239
+  (`feat/TASK-599-a2-course-endpoint`, 55fbf899). `POST /course` in
+  `course_file.py` + una riga in `app.py` + 22 test; dietro `X-API-Key`,
+  corpo fino a 4 MB, nomi ripuliti, niente su disco, nel DB o nei log oltre
+  al numero di punti, file scritto nel thread pool. `engine.zip` non
+  cambia: `on_phone` non importa il modulo. Nome del corso sull'orologio
+  «forma N km» (es. «heart 5 km») e passo del compagno virtuale per sport
+  (deciso dall'agente su delega dell'utente). Sul server col passo 50 o 51.

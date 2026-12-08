@@ -3016,6 +3016,18 @@ delega dell'utente, approvato dal Coordinatore il 2026-12-04)**:
   i18n); C2 le porte in «Practice», «Today» e nella home dello Stretching.
   La riga «In these courses» nella pagina della posizione resta fuori.
 
+**Aggiunta del 2026-12-07 (TASK-584, yoga v2; lista scelta dall'utente,
+il resto deciso dall'agente su delega dell'utente)**:
+- **52 esercizi nuovi e 8 corsi nuovi**, approvati dall'utente il
+  2026-12-07 (liste in `tasks/TASK-584.md`): capovolte comprese, ma solo
+  nel corso avanzato e nella pratica intensa, con l'avviso nel loro «come
+  si fa»; cinque esercizi di respiro con la figura seduta. Savasana resta
+  fuori.
+- **Nessuna regola nuova**: stesso motore, stessi corsi a tappe, stessa
+  figura senza foto. Le posizioni nuove stanno in file nuovi
+  (`yoga/posesYogaMore*.ts`, `yoga/exercisesYogaMore.ts`) in coda a
+  `ALL_EXERCISES`; dolce e medio sono `gentle`, intenso è `intense`.
+
 ## ADR-0368 — I baffi a occhio: prima il percorso pulito, fino all'85 %
 
 **Stato**: Attiva · 2026-12-02 · TASK-447 (#1810, #1839). Scelte di

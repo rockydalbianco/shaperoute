@@ -115,6 +115,10 @@ const NOT_READ_BY_THE_APP = new Set([
   "live-cheer-pref",
   "live-cheer-sent",
   "live-cheers",
+  // The safety check-in has no app screen yet (TASK-597 part C reads them).
+  "safety-checkin",
+  "safety-contacts",
+  "safety-live-view",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

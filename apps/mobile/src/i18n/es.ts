@@ -5234,6 +5234,14 @@ export const ES: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "La forma cambia el recorrido, no el plan: cada carrera tiene la distancia del plan, con un margen del 10 %. Si algo te duele, para y descansa. Este plan no sustituye a un médico ni a un entrenador.",
   // end of TASK-600 part B
+  // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
+  "Draw: {shape} · {distance}": "Dibujar: {shape} · {distance}",
+  "Draw the word {word} · {distance}": "Dibuja la palabra {word} · {distance}",
+  "Intervals: no shape today, just the pace.": "Series: hoy sin forma, solo el ritmo.",
+  "This shape does not fit the roads here. The circle almost always does.":
+    "Esta forma no cabe en las calles de aquí. El círculo cabe casi siempre.",
+  "Try the circle": "Prueba el círculo",
+  // end of TASK-600 part C
   // TASK-596 part C: «Public gallery» (texts approved by the user 2026-12-08; the last one new, for the user's look)
   "Public gallery": "Galería pública",
   "Show my drawings on getmuw.app/gallery": "Mostrar mis dibujos en getmuw.app/gallery",

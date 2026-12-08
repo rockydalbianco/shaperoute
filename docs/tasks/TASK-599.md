@@ -130,7 +130,7 @@ scollegamento); non ne fa uno suo.
 |---|---|---|
 | A1 | `services/route-engine/route_engine/export_fit.py` (nuovo), `services/route-engine/tests/test_export_fit.py` (nuovo) | libero |
 | A2 | `services/api/shaperoute_api/course_file.py` (nuovo), `services/api/tests/test_course_file.py` (nuovo), `services/api/shaperoute_api/app.py` (una riga), `engine.zip` | `app.py` tocca a molti: si riguarda prima con `gh pr list`; 547 (`gpx_file_name`) è già in `main` |
-| A3 | `apps/mobile/src/watch/SendCourseSheet.tsx` (nuovo), `src/api/courseFile.ts` (nuovo), `src/watch/shareCourse.ts` (nuovo) e i loro test, `src/watch/SendToWatchButton.tsx`, `src/i18n/{it,de,fr,es}.ts` | `SendToWatchButton.tsx`: nessuna PR aperta. **Non si toccano** `watchLink.ts` (586 B2 #2203, bozza fino al taglio), `useWatch.ts`, `watchTexts.ts` (587), `targets/watch/**` (586, 587), `FavoriteHeart.tsx` se il bottone resta dov'è |
+| A3 | `apps/mobile/src/watch/SendCourseSheet.tsx` (nuovo), `src/api/courseFile.ts` (nuovo), `src/watch/shareCourse.ts` (nuovo) e i loro test, `src/watch/SendToWatchButton.tsx`, `src/i18n/{it,de,fr,es}.ts` | `SendToWatchButton.tsx`: nessuna PR aperta. **Non si toccano** `watchLink.ts` (586 B2 #2203, bozza fino al taglio), `useWatch.ts`, `watchTexts.ts` (587), `targets/watch/**` (586, 587), `FavoriteHeart.tsx` (il bottone resta dov'è, risposta 2) |
 | B | `services/api/shaperoute_api/course_push.py` (nuovo) e i test; i file di 598 solo letti | dipende da 598 |
 | C | nessuno | — |
 
@@ -151,6 +151,22 @@ Risposte:
 
 1. 2026-12-08, **«Sì, così»**: Garmin, COROS e Suunto subito col file
    (gruppo A), l'invio diretto a Garmin dopo 598; l'Apple Watch com'è.
+2. 2026-12-08, **«Sì, lì»**: il bottone ⌚︎ resta sotto il cuore sulla
+   mappa del percorso, visibile a tutti; un tocco apre il foglio coi
+   marchi. Non nelle schede di Explore. `FavoriteHeart.tsx` non cambia.
+
+### Testi proposti (domanda 3)
+
+«Send to watch» c'è già in tutte le lingue; «Apple Watch», «Garmin»,
+«COROS», «Suunto» restano uguali. Il francese col «tu» (TASK-590 B1).
+
+| en | it | de | fr | es |
+|---|---|---|---|---|
+| Other watch (GPX) | Altro orologio (GPX) | Andere Uhr (GPX) | Autre montre (GPX) | Otro reloj (GPX) |
+| Wear OS watch | Orologio Wear OS | Wear-OS-Uhr | Montre Wear OS | Reloj Wear OS |
+| Open the file in your watch's app: the route reaches your watch at the next sync. | Apri il file nell'app del tuo orologio: il percorso arriva all'orologio alla prossima sincronizzazione. | Öffne die Datei in der App deiner Uhr: Die Route kommt bei der nächsten Synchronisierung auf die Uhr. | Ouvre le fichier dans l'app de ta montre : l'itinéraire arrive sur ta montre à la prochaine synchronisation. | Abre el archivo en la app de tu reloj: la ruta llega al reloj en la próxima sincronización. |
+| Preparing the file… | Preparo il file… | Datei wird vorbereitet … | Préparation du fichier… | Preparando el archivo… |
+| The file didn't come. Try again. | Il file non è arrivato. Riprova. | Die Datei ist nicht angekommen. Versuch es noch mal. | Le fichier n'est pas arrivé. Réessaie. | El archivo no ha llegado. Inténtalo de nuevo. |
 
 ## 7. Ordine e via
 

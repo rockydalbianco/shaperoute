@@ -710,6 +710,7 @@ lasciando le righe d'indice.
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
+- ADR-0470 — «Pronto oggi?» (TASK-603): un numero di prontezza 0–100 da regole fisse sul telefono (allenamenti, sonno, calorie; battito a riposo, HRV e «How do you feel?» se l'utente li vuole), la parola Train / Go easy / Rest coi due motivi, la seduta del giorno in watt, andature, palestra dal Coach, yoga e stretching; un consiglio, non un parere medico · 2026-12-09 · Proposta
 
 
 ## Voci nuove
@@ -3152,6 +3153,49 @@ diretta dentro MuW con Cloudflare Stream o Mux (costo che cresce con chi
 guarda, moderazione in tempo reale e minori a carico di una persona
 fisica); server video nostro su Hetzner (economico nel mese, ma non regge
 il picco del sabato ed è un secondo server da gestire).
+
+## ADR-0470 — «Pronto oggi?»: un numero di prontezza fatto di regole fisse sul telefono, e la seduta del giorno per sport
+
+**Data**: 2026-12-09 · **Stato**: Proposta (le scelte di prodotto sono
+domande all'utente in `tasks/TASK-603.md`; la tecnica: decisa dall'agente
+su delega dell'utente) · **Task**: TASK-603 · numero dal Coordinatore
+(fork 6) · usa ADR-0399 (Coach), ADR-0379 (sonno), ADR-0397
+(alimentazione), ADR-0369 (andature)
+
+**Contesto.** L'utente il 2026-12-09 chiede una sezione che dica se
+allenarsi, andare piano o riposare, leggendo allenamenti, sonno e
+alimentazione, e che proponga la seduta del giorno (watt in bici, andature
+di corsa, yoga e stretching). MuW ha già sul telefono gli allenamenti di
+tutti gli sport, il punteggio del sonno (TASK-467), il diario delle
+calorie (TASK-489), le andature (TASK-452) e i consigli del Coach
+(TASK-491). Mancano il battito a riposo, l'HRV e la FTP.
+
+**Decisione (proposta).**
+
+1. **Regole deterministiche sul telefono, niente AI e niente rete**: una
+   funzione pura prende allenamenti, sonno, calorie (e, se l'utente lo
+   vuole, battito a riposo, HRV e «How do you feel?») e rende un numero
+   0–100, la parola (Train 70–100, Go easy 45–69, Rest sotto 45) e i due
+   motivi che pesano di più. Un test per regola; ogni soglia col suo
+   studio nel codice, come in `coach/rules.ts`.
+2. **Si parte da 100 e i segnali tolgono punti**; un segnale che manca
+   non toglie niente, così chi non ha l'orologio o non usa il diario non è
+   penalizzato. Con meno di 7 giorni di dati solo sedute facili.
+3. **Le regole soft non bastano da sole**: il rapporto acuto/cronico
+   (Gabbett 2016, criticato da Impellizzeri 2020) pesa poco; nessuna
+   regola da sola porta a «Rest» tranne il sonno molto corto insieme a un
+   altro segnale.
+4. **La seduta del giorno riusa quello che c'è**: zone di Coggan sulla FTP
+   per la bici, i passi di TASK-452 per la corsa, la scheda e il Coach per
+   la palestra, i corsi yoga e le routine di stretching già in MuW.
+5. **Consiglio, non parere medico**: una frase fissa approvata
+   dall'utente, nessuna parola medica, il numero mai pubblicato nel Feed.
+6. **Battito a riposo e HRV** da Apple Salute solo col permesso e con la
+   frase della privacy approvata; se cambia l'elenco dei tipi letti è una
+   parte nativa, in bozza fino al taglio nativo.
+
+**Conseguenze.** Nessuna migrazione prevista: tutto resta sul telefono.
+Le soglie esatte e i punti li fissa la parte A, con una precisazione qui.
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 

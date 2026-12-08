@@ -1,0 +1,134 @@
+# TASK-603 — «Pronto oggi?»: allenati, vai piano o riposa, e la seduta del giorno
+
+**Stato**: In corso — parte 0 (solo documenti: proposta, domande di
+prodotto all'utente una alla volta); nessun codice prima delle risposte e
+del via del Coordinatore sulla lista dei file
+**Fase**: 5 · **Branch**: `docs/TASK-603-part-0` (parte 0, senza PR: entra
+col lotto di documenti del Coordinatore) · **ADR**: ADR-0470 · numeri dal
+Coordinatore (fork 6, 2026-12-09)
+**Usa**: TASK-467 (punteggio del sonno, ADR-0379), TASK-489
+(alimentazione, ADR-0397), TASK-452 (andature di corsa, ADR-0369),
+TASK-491 (il Coach, ADR-0399), TASK-490 (modalità Allenamento, ADR-0398),
+TASK-531 / TASK-584 (yoga), TASK-466 (stretching, ADR-0378)
+**Si incrocia con**: TASK-600 (piani a forme 5K/10K, ADR-0466, sessione
+`local_0fbd7308`)
+
+## Obiettivo
+
+L'utente il 2026-12-09: una sezione che dica all'utente se può allenarsi o
+se può o deve riposare, analizzando tutti i suoi allenamenti, quanto dorme
+e cosa mangia; che suggerisca gli allenamenti in base a come ha dormito e a
+quando si è allenato, coi watt in bici e le andature di corsa, e che
+integri yoga e stretching.
+
+Proposta con la schermata d'esempio (tre stati), le regole coi loro studi
+e le domande: https://claude.ai/artifact/MsxqCFgUjUoJzoU2FuReHg (sorgente
+`out/prontezza/prontezza-proposta.html` nel checkout principale).
+
+Alla fine deve essere vero che:
+
+1. Ogni mattina l'utente vede **una parola** (Train / Go easy / Rest), un
+   **numero 0–100** e **i due motivi** che pesano di più.
+2. Sotto, **la seduta del giorno** per i suoi sport: bici in watt sulla
+   FTP, corsa nelle sue andature, palestra dalla scheda e dal Coach, yoga
+   o stretching nei giorni «Go easy» e «Rest».
+3. Gli stessi dati danno sempre lo stesso giudizio: regole fisse sul
+   telefono, un test per regola, **niente AI**, niente rete.
+4. È un **consiglio, non un parere medico**: una frase fissa approvata
+   dall'utente, nessuna parola medica, il numero mai nel Feed.
+
+## Contesto da leggere
+
+- `docs/tasks/TASK-491.md` (le regole del Coach e i loro studi:
+  `apps/mobile/src/coach/rules.ts`); questa sezione **usa** il Coach per
+  la palestra, non lo sostituisce.
+- `docs/tasks/TASK-467.md` (il punteggio del sonno sul telefono:
+  `src/health/sleepNight.ts`, `sleepScore.ts`).
+- `docs/tasks/TASK-489.md` (il diario delle calorie, sul telefono).
+- `docs/tasks/TASK-452.md` (l'andatura sui 10 km e i passi delle sedute).
+- `docs/tasks/TASK-490.md` (la pagina «Today» della modalità Allenamento).
+
+## Come funziona (proposta, da confermare con le domande)
+
+**Il numero.** Si parte da 100 e ogni segnale toglie punti; 70–100 =
+Train, 45–69 = Go easy, sotto 45 = Rest. Con meno di 7 giorni di dati la
+scheda dice che sta imparando e propone solo sedute facili.
+
+| Segnale | Quando toglie punti | Quanto | Da dove viene |
+|---|---|---|---|
+| Sonno della notte | punteggio sotto 60 o meno di 6 ore | fino a −25 | Fullagar et al., Sports Med 2015; Milewski et al., J Pediatr Orthop 2014 |
+| Sonno della settimana | media dei 7 giorni sotto 65 | fino a −10 | Mah et al., Sleep 2011 |
+| Carico acuto contro cronico | 7 giorni oltre 1,5 volte la media delle 4 settimane | fino a −20 | Gabbett, BJSM 2016 (criticato da Impellizzeri 2020: pesa poco da solo) |
+| Giorni duri di fila | due o più consecutivi | −10 per giorno | Foster, MSSE 1998; ACSM 2009 (48–72 h) |
+| Intensità della settimana | meno del 75% del tempo a ritmo facile | non toglie: la seduta diventa facile | Seiler, IJSPP 2010 (80/20) |
+| Energia | calorie mangiate molto sotto quelle spese per 3 giorni (solo chi usa il diario) | fino a −15 | Mountjoy et al., BJSM 2018 (consenso IOC) |
+| Battito a riposo | oltre 5 bpm sopra la media dei 14 giorni | fino a −15 | Buchheit, Front Physiol 2014 |
+| HRV | sotto la media dei 7 giorni di oltre una deviazione | fino a −20 | Kiviniemi et al., EJAP 2007; Plews et al., Sports Med 2013 |
+| Come ti senti | faccia triste o molto stanca | fino a −15 | Saw et al., BJSM 2016 |
+| Pausa lunga | oltre 14 giorni senza allenamenti | nessuna: Go easy alla prima seduta | Mujika & Padilla, Sports Med 2000 |
+
+Le soglie e i punti esatti li fissa la parte A, scritti nell'ADR; i
+segnali che mancano (niente orologio, niente diario) non tolgono punti.
+
+**La seduta del giorno.**
+
+- **Bici in watt**: zone di Coggan sulla FTP (Z1 sotto 55%, Z2 56–75%, Z3
+  76–90%, sweet spot 88–94%, Z4 95–105%, Z5 106–120%). Train: sweet spot o
+  soglia; Go easy: Z2; Rest: niente, o Z1. Senza misuratore di potenza la
+  stessa seduta in battito o in sensazione.
+- **Corsa in andature**: dai passi di TASK-452 (facile +1:05/km, lungo
+  +1:15/km, 400 m −0:25/km). Train: ripetute o tempo run; Go easy: corsa
+  facile; l'80/20 può rendere facile anche un giorno «Train».
+- **Palestra**: la scheda e il consiglio del Coach; Go easy = una serie in
+  meno per esercizio e il peso dell'ultima volta; salta i muscoli lavorati
+  duro nelle ultime 48 ore.
+- **Yoga e stretching**: nei giorni Go easy e Rest, un corso o una routine
+  già in MuW, scelti sui muscoli più usati negli ultimi 3 giorni.
+
+## Le domande per l'utente (una alla volta, con la proposta)
+
+| # | Domanda | Proposta | Risposta |
+|---|---|---|---|
+| 1 | Dove sta? | Scheda in cima a «Today» nella modalità Allenamento + una pagina sua | chiesta il 2026-12-09 |
+| 2 | Cosa vede? | Parola + numero 0–100 + 2 motivi | — |
+| 3 | Battito a riposo e HRV da Apple Salute? | Sì, se c'è un orologio; senza, il resto | — |
+| 4 | «How do you feel?» la mattina? | Sì, un tocco, facoltativa | — |
+| 5 | La FTP per i watt? | La scrive l'utente o test dei 20 minuti guidato; senza misuratore, battito o sensazione | — |
+| 6 | Serve un account? | No: calcoli e dati solo sul telefono | — |
+| 7 | Notifica la mattina? | Non adesso | — |
+| 8 | La frase fissa sotto il numero | «A suggestion from your data. Listen to your body.» | — |
+
+## Paletti (dal Coordinatore, 2026-12-09)
+
+- **Consiglio, non parere medico**: la frase della domanda 8 la approva
+  l'utente (come per TASK-600); mai «diagnosi», «malattia»,
+  «sovrallenamento».
+- **Battito a riposo e HRV sono dati di salute**: frase della privacy
+  approvata dall'utente; se cambia l'elenco dei tipi letti da HealthKit è
+  una parte **nativa** (bozza fino al taglio nativo).
+- **Regole deterministiche sul telefono**, niente AI.
+- File di `src/gym` o del Coach: solo dopo averlo chiesto al Coordinatore.
+
+## Parti (proposta)
+
+- **A** — il numero: funzioni pure in file nuovi (`src/readiness/`), coi
+  test, a partire da allenamenti, sonno e calorie già sul telefono.
+- **B** — la scheda su «Today» e la pagina (dopo la risposta 1 e 2),
+  testi in quattro lingue, schermate all'utente prima di «pronta».
+- **C** — la seduta del giorno: bici (FTP, zone), corsa, palestra dal
+  Coach, yoga e stretching.
+- **D** — battito a riposo e HRV da Apple Salute (se sì alla 3): nativa se
+  cambiano i tipi letti, con la frase della privacy.
+- **E** — «How do you feel?» (se sì alla 4).
+
+## File toccati
+
+Parte 0: `docs/tasks/TASK-603.md` (nuovo), `docs/DECISIONS.md` (voce
+ADR-0470 e la sua riga), `docs/INDEX.md` (una riga), `docs/AGENTI.md` (una
+riga). Le parti A–E: lista al Coordinatore prima del codice.
+
+## Criteri di accettazione
+
+- [ ] Le 8 domande hanno una risposta dell'utente, scritta qui.
+- [ ] ADR-0470 passa da «Proposta» ad «Accettata» con le scelte.
+- [ ] Lista dei file di A al Coordinatore e suo via.

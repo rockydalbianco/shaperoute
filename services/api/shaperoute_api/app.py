@@ -76,6 +76,7 @@ from shaperoute_api.gear import install_gear
 from shaperoute_api.graphs import MapDataUnavailableError
 from shaperoute_api.group_chat import install_group_chat
 from shaperoute_api.group_runs import install_group_runs
+from shaperoute_api.group_shapes import install_group_shapes
 from shaperoute_api.groups import install_groups
 from shaperoute_api.gym_calendar import install_gym_calendar
 from shaperoute_api.gym_history import install_gym_history
@@ -518,6 +519,8 @@ def create_app(
     # (TASK-495); they need a token.
     install_groups(app)
     install_group_chat(app)
+    # The group shapes (TASK-602): a shape drawn together, a piece each.
+    install_group_shapes(app)
     install_yoga_classes(app)
     # «Add from a photo» in the food diary (TASK-489 M, ADR-0397 notes 10
     # and 11): off, 503, until the environment names a model.

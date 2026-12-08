@@ -33,6 +33,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | Schermate, mappa, «Draw», «Edit the drawing», disegno a mano, girare la figura, i pezzi | `UI.md`, `PRODUCT.md` |
 | Il tema, il look premium, `src/ui/`, i movimenti (`motion.ts`) | `UI.md` «Il tema» e «Il look premium», ADR-0293, ADR-0329, `tasks/TASK-339.md`, `tasks/TASK-388.md` |
 | Barra di schede, header, swipe fra le schede | `UI.md`, ADR-0311, ADR-0323 |
+| Cosa sentono VoiceOver e TalkBack: radio `checked`, numeri `adjustable`, parole intere, azioni per spostare | `UI.md` «Cosa sentono VoiceOver e TalkBack», `tasks/TASK-541.md` |
 | Modello dati, migrazioni, PostGIS | `DATABASE.md` |
 | Server, deploy, OTA, pubblicazione | `DEPLOY.md`, `AGENTI.md` |
 | Scelta di libreria, provider, formato | `DECISIONS.md` (indice, poi grep) |

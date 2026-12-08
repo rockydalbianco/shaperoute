@@ -17,6 +17,7 @@ import {
 import { dayLabel } from "../activities/activityText";
 import { isOnSnow, isTrackless } from "../activities/snow";
 import type { DrawingChoice } from "../api/drawings";
+import { GALLERY_ON } from "../api/gallery";
 import { cityName } from "../explore/recommendedRoutes";
 import { PostGear } from "../gear/PostGear";
 import { SleepCard } from "../health/SleepCard";
@@ -37,6 +38,7 @@ import { Tap } from "../ui/Tap";
 import { useUnits } from "../units/useUnits";
 import { useEditRunDoor } from "./editRunDoor";
 import type { ShownPost } from "./feedPosts";
+import { OwnPostMenu } from "./OwnPostMenu";
 import { PostElevation } from "./PostElevation";
 import type { PostReactionsHandle } from "./PostReactions";
 import { type PostSection, postSections } from "./postSections";
@@ -154,6 +156,15 @@ function Page({ post, onClose, onMap }: Props) {
     <View style={[styles.page, { paddingTop: insets.top }]}>
       <View style={styles.top}>
         <BackButton onPress={onClose} testID="post-back" />
+        {mine && GALLERY_ON && apiUrl !== null && state.status === "signedIn" && (
+          // The gallery's «…» of one's own post (TASK-596 part C).
+          <OwnPostMenu
+            apiUrl={apiUrl}
+            token={state.session.token}
+            drawingId={drawing.id}
+            onSessionEnded={account.sessionEnded}
+          />
+        )}
         {!mine && apiUrl !== null && state.status === "signedIn" && (
           <ReportMenu
             apiUrl={apiUrl}

@@ -1601,9 +1601,15 @@ Tipi e esempi in `shared-types` (`SignUpRequest`, `SignInRequest`,
   sua: uscire da uno non fa uscire gli altri.
 - Password sbagliata ed email sconosciuta danno lo stesso
   `401 wrong_credentials`, nello stesso tempo. Dopo 5 password sbagliate in
-  15 minuti per la stessa email, `429 too_many_requests` con `Retry-After`,
-  anche con quella giusta. Il limite dei POST di `SHAPEROUTE_RATE_LIMIT`
-  vale in più.
+  15 minuti per la stessa email **dallo stesso indirizzo IP**,
+  `429 too_many_requests` con `Retry-After`, anche con quella giusta, solo
+  per quell'IP: da un altro la password giusta entra. Per l'email intera il
+  tetto è **50** sbagliate in 15 minuti, da qualsiasi IP (TASK-567 C2). Una
+  password giusta azzera il conto di quel client e dell'email; il reset
+  della password azzera ogni conto dell'email. Gli sbagli da una sessione
+  già aperta («Change email») hanno un conto loro, che ferma il login da
+  ogni IP. I conti stanno in memoria: valgono perché l'API è un solo
+  processo HTTP. Il limite dei POST di `SHAPEROUTE_RATE_LIMIT` vale in più.
 
 ### Sign in with Apple and Google (TASK-322, ADR-0282)
 
@@ -2273,8 +2279,13 @@ servizio push di Expo. Tutti e due gli endpoint vogliono il token: senza,
 | Endpoint | Cosa | Risposta |
 |---|---|---|
 | `PUT /me/push-token` | il token Expo di questo telefono: `token`, `platform` (`ios`, `android`), `language` (`en`, `de`, `it`, `es`, `fr`, facoltativa) | `204` |
-| `DELETE /me/push-token/{token}` | questo telefono non riceve più | `204` |
+| `POST /me/push-token/forget` | questo telefono non riceve più: `{token}`, stesso controllo di forma del `PUT` (TASK-567 C1) | `204` |
+| `DELETE /me/push-token/{token}` | lo stesso, col token nel percorso: resta per le build di prima | `204` |
 
+- **Togliere il token**: l'app di TASK-567 D usa il `POST`, così il token
+  non finisce nei log degli accessi; da un'API senza la rotta (`404`/`405`)
+  riprova il `DELETE`. Il `POST` toglie solo il token dell'account che
+  chiede; tipo `PushTokenForgetRequest` in `shared-types`.
 - **Il token** è `ExponentPushToken[…]` (o `ExpoPushToken[…]`), al più 200
   caratteri; un altro testo, una piattaforma o una lingua fuori elenco o
   un campo in più: `422 invalid_request`. **Un token è di un account alla
@@ -2644,7 +2655,10 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
     (un undicesimo è `422`); `[]` li toglie. Un id che non è un iscritto,
     «Only Sgrava members can be tagged: one of these is not.»; sé stessi,
     «You cannot tag yourself.»; due volte lo stesso, «Each person is
-    tagged once.».
+    tagged once.». Un iscritto tenuto lontano dall'autore da un blocco, in
+    uno dei due versi, **si toglie in silenzio** e gli altri restano
+    nell'ordine (TASK-567 A): niente `422`, così un post in coda nell'app
+    si salva lo stesso e non si scopre chi ha bloccato chi.
 
   Tutti gli errori sono `422 invalid_request`, e non cambiano niente.
   Campi in più (`score`, `track`, `photos`…): `422 invalid_request`.
@@ -2746,7 +2760,9 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
   corsa senza percorso si pubblica anche lei, con `score` e `fidelity`
   `null` (scelta dell'utente). Da TASK-208 anche `visibility`,
   `description`, `activity`, `tags` (`public_id` e `username` di ognuno,
-  mai l'email; cancellato l'account taggato, il suo nome sparisce) e
+  mai l'email; cancellato l'account taggato, il suo nome sparisce; un
+  taggato tenuto lontano da un blocco dall'autore o da chi legge non
+  compare, TASK-567 A) e
   `photos` (gli indirizzi, mai i byte). Nell'elenco c'è `track_preview`,
   al più 64 punti della traccia tagliata; intero (`GET /drawings/{id}`) ha
   `track`, tutta la traccia tagliata, `author` (`public_id` e `username`,
@@ -2760,6 +2776,12 @@ nuovi. Il codice in `drawings.py` e `drawing_photos.py`.
   per chi segue; il proprietario vede i suoi `everyone` e `followers`, mai
   gli `only_me` (ADR-0159, punto 8). `total` e `PublicProfile.drawings`
   contano gli stessi.
+- **Togliersi da un post**: `DELETE /drawings/{id}/tags/me` (TASK-567 F1)
+  toglie il tag di chi chiede e ricompatta l'ordine degli altri. `204`
+  anche se il tag non c'era; `404 http_error` se chi chiede non vede il
+  post, come per un id che non c'è. L'autore non è avvisato; la notifica
+  `tag` già arrivata esce dalla lista; se l'autore lo tagga di nuovo, il
+  taggato è avvisato di nuovo. Nell'app è «Remove my tag» nel foglio «…».
 - **Cancellare** la corsa (`DELETE /me/activities/{key}`) o l'account
   (`DELETE /me`) cancella il disegno, le sue foto e i suoi tag: non
   compare più in nessun elenco né dal suo id. Per toglierlo agli altri
@@ -5118,7 +5140,7 @@ Tipi in `shared-types` (`ReportRequest`, `ReportKind`, `REPORT_KINDS`,
 
 | Endpoint | Cosa | Risposta |
 |---|---|---|
-| `PUT /users/{public_id}/block` | blocca l'iscritto, e chiude ogni follow fra i due | `204` |
+| `PUT /users/{public_id}/block` | blocca l'iscritto, chiude ogni follow e toglie i tag fra i due | `204` |
 | `DELETE /users/{public_id}/block` | lo sblocca | `204` |
 | `GET /me/blocked?limit=20&cursor=…` | gli iscritti bloccati, l'ultimo per primo | `200` `PeoplePage` |
 | `POST /reports` | segnala un disegno, un commento, un iscritto, una corsa di gruppo, un messaggio o un capo segnato | `204` |
@@ -5137,6 +5159,11 @@ Tipi in `shared-types` (`ReportRequest`, `ReportKind`, `REPORT_KINDS`,
   due sensi, richieste in attesa comprese; chiedere di seguire attraverso
   un blocco è `404` «No profile with this id.». Sbloccare non rimette
   niente.
+- **I tag** (TASK-567 A): bloccare cancella, nella stessa transazione, i
+  tag fra i due nei due versi (i post dell'uno che taggano l'altro); quelli
+  con terzi restano e sbloccare non li rimette. Chi ha bloccato non vede
+  l'altro fra i taggati dei post di un terzo. Il foglio «Block» dell'app lo
+  dice.
 - **Fatto due volte non cambia niente**: un secondo blocco tiene la riga
   com'è; sbloccare chi non è bloccato è `204`. Sbloccare toglie solo il
   proprio blocco: se anche l'altro ha bloccato, restano lontani.
@@ -5688,7 +5715,7 @@ iscritto solo nome, foto, pezzi e metri: mai tracce, orari o luoghi.
 | Endpoint | Cosa | Risposta |
 |---|---|---|
 | `POST /game/teams` | una squadra: `{name}`, da 1 a 40 caratteri su una riga, dal filtro delle parole di TASK-213 | `201` `Team`; `422 invalid_request` (vuoto, lungo, caratteri di controllo, già in 10 squadre), `422 comment_rejected` (negativo) |
-| `POST /game/teams/join` | entrare: `{code}`, 6 caratteri in qualunque maiuscola | `200` `Team` (anche se già dentro); `404` codice sconosciuto; `403 http_error` «You can't join this team.» con un blocco in mezzo, 20 iscritti o 10 squadre |
+| `POST /game/teams/join` | entrare: `{code}`, 6 caratteri in qualunque maiuscola | `200` `Team` (anche se già dentro); `404` codice sconosciuto; `403 http_error` «You can't join this team.» con un blocco in mezzo, 20 iscritti o 10 squadre; dopo 10 codici sbagliati in un'ora per account, `429 too_many_requests` con `Retry-After`, anche per un codice giusto (TASK-567 C3) |
 | `GET /game/teams` | le mie squadre, nell'ordine in cui sono entrato, ognuna con la sfida più recente | `200` `{teams: [Team]}` |
 | `DELETE /game/teams/{id}/members/{public_id}` | esco (il mio `public_id`), o chi ha creato la squadra toglie un iscritto | `204`; `404` squadra o iscritto che non c'è; `422` se non sono il proprietario |
 | `POST /game/teams/{id}/challenges` | una sfida: `{shape_id, pieces (2–20; 2–12 prima di TASK-423 C), piece, days (1–30; 1–14 prima), default 7}`; `piece` è `{kind: "distance", total_m}` (1 000–50 000) o `{kind: "pace", distance_m (1000 o 5000), pace_s (150–900)}` | `201` `Challenge`; `409` se ce n'è una in corso; `422` fuori dai limiti o forma non in catalogo |

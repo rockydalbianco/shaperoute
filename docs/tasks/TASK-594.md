@@ -396,7 +396,13 @@ richieste del web.
 - Per client (indirizzo; un IPv6 conta per il suo /64): 300 richieste al
   minuto in tutto, 40 ricerche, 10 lavori del motore e del modello, 200
   ricerche al giorno, 600 preflight al minuto.
-- Per tutto il web insieme: 30 lavori al minuto, 1500 ricerche al giorno.
+- Per tutto il web insieme: 30 lavori al minuto, 750 ricerche al giorno
+  (numero di partenza basso: un giorno parte dalla prima ricerca, due
+  giorni possono toccarsi, e la chiave di Geoapify è anche dei telefoni).
+  I 30 lavori contano solo le richieste che l'API ha accettato (stato sotto
+  400): quelle rifiutate (422 e simili) pesano solo sul minuto del client
+  che le manda. Il tetto del lavoro è chiesto prima di quello del giorno
+  delle ricerche: un percorso a tema fermato lì non spende ricerche.
 - Ricerche = `GET /places`, `/cities`, `/city-suggestions`,
   `/nearby-cities` e `POST /themed-route-jobs` (stessa chiave Geoapify).
   Oltre un tetto del giorno la risposta è il 503 «spento» dell'endpoint.
@@ -416,7 +422,23 @@ Cosa resta visibile o da sapere, **prima di fissare i numeri**:
   spende una chiave a pagamento);
 - il conteggio per client vale finché Caddy non ha `trusted_proxies` e la
   porta 8000 resta solo su 127.0.0.1 (controllato dal Coordinatore il 9
-  dicembre).
+  dicembre). **Da ricontrollare a ogni cambio di Caddy** (punto W4): con
+  un `trusted_proxies` sbagliato ognuno sceglie il proprio indirizzo e i
+  limiti per client non valgono più.
+
+**Da dire all'utente quando il Coordinatore propone l'accensione** (punti
+X1 e W5 dell'ultima revisione): la chiave del web è pubblica, quindi chi
+la prende può far fallire **nel browser, per tutti**, il disegno dei
+percorsi (riempiendo i 30 lavori al minuto con richieste valide da più
+indirizzi) e la ricerca delle città (spendendo le 750 ricerche del
+giorno). I telefoni, il server e la quota a pagamento restano protetti: è
+un disservizio del solo sito, che finisce col minuto o col giorno.
+
+**Limiti noti, accettati** (punto X4): con la tabella al minuto piena
+(20.000 client diversi in un minuto) il web non risponde finché dura
+l'ondata, e mai più di un minuto dopo; tra il «chiedo» e il «conto» dei
+lavori di tutto il web, le richieste in volo insieme possono superare i 30
+del loro numero (ogni client resta tenuto dai suoi 10 al minuto).
 
 **Da fare in A2, deciso dal Coordinatore il 9 dicembre** (punto W5 della
 revisione di #2246): quando la ricerca delle città o «Near me» di Explore
@@ -575,7 +597,8 @@ di sicurezza (fatta: niente di bloccante, i punti corretti nella stessa
 PR). In `main` da 8bde0373. Spenta senza `SHAPEROUTE_WEB_API_KEY`.
 
 *(parte S2, 9 dicembre 2026)* I limiti per la chiave pubblica del web: PR
-#2246, riletta dal revisore di sicurezza (W1–W4 corretti nella stessa PR).
+#2246, riletta dal revisore di sicurezza (W1–W4 e poi X1–X3 corretti nella
+stessa PR, ultima versione 1aa93f62).
 `docs/API.md` e `docs/DEPLOY.md`: ancora da scrivere, dopo il merge di S2.
 
 Aspetta: A2 al taglio nativo; la parte S dopo l'approvazione della lista

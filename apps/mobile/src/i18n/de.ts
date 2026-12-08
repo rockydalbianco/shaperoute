@@ -2312,6 +2312,65 @@ export const DE: Table = {
   "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
     "Auf dem Rücken, Hände neben den Ohren, Füße flach. In einen Bogen hochdrücken, Arme und Beine gestreckt.",
   // end of TASK-584 part A2
+  // TASK-584 part A3
+  "Seated side bend": "Seitbeuge im Sitzen",
+  "Seated cat-cow": "Katze–Kuh im Sitzen",
+  Lion: "Löwe",
+  "Seated wide-angle fold": "Grätsche im Sitzen",
+  "Revolved head to knee": "Gedrehtes Kopf zum Knie",
+  "Fire log": "Feuerholz",
+  "Half lotus": "Halber Lotus",
+  "Garland twist": "Drehung in der Hocke",
+  "Reclined hero": "Liegender Held",
+  "Supported shoulderstand": "Schulterstand",
+  Plow: "Pflug",
+  "Headstand prep": "Kopfstand-Vorbereitung",
+  "Ocean breath": "Meeresatmung",
+  "Alternate nostril breath": "Wechselatmung",
+  "Bee breath": "Bienenatmung",
+  "Box breath": "Quadratatmung",
+  "Cooling breath": "Kühlende Atmung",
+  "Reclined eagle twist": "Liegende Adlerdrehung",
+  "Body scan": "Körperreise",
+  "Sit cross-legged, one hand on the floor beside you. Reach the other arm up and over.":
+    "Im Schneidersitz eine Hand neben dir auf den Boden. Den anderen Arm hoch und hinüber strecken.",
+  "Sit cross-legged, hands on your knees. Breathing in, lift your chest; breathing out, round your back.":
+    "Im Schneidersitz, Hände auf den Knien. Einatmend die Brust heben, ausatmend den Rücken runden.",
+  "Sit on your heels, hands on your knees. Breathe out hard through an open mouth, tongue out.":
+    "Auf den Fersen sitzen, Hände auf den Knien. Kräftig durch den offenen Mund ausatmen, die Zunge heraus.",
+  "Sit with your legs wide apart, toes up. Walk your hands forward and fold, back long.":
+    "Mit weit gegrätschten Beinen sitzen, Zehen nach oben. Hände nach vorn wandern lassen, Rücken lang.",
+  "Sit with one leg out to the side, the other foot in. Lean over the long leg, top arm overhead.":
+    "Ein Bein lang zur Seite, der andere Fuß nach innen. Über das lange Bein neigen, den oberen Arm über den Kopf.",
+  "Sit with your shins stacked, one ankle on the other knee. Sit tall or fold forward a little.":
+    "Mit übereinander gelegten Schienbeinen sitzen, ein Knöchel auf dem anderen Knie. Aufrecht oder leicht nach vorn.",
+  "Sit cross-legged and lift one foot onto the opposite thigh. Sit tall, hands on your knees.":
+    "Im Schneidersitz einen Fuß auf den anderen Oberschenkel legen. Aufrecht sitzen, Hände auf den Knien.",
+  "In a deep squat, palms together, twist and hook one elbow outside the opposite knee.":
+    "In der tiefen Hocke, Handflächen zusammen, drehen und einen Ellbogen außen ans andere Knie.",
+  "Sit between your heels, then lean back onto your hands, elbows or the floor. Knees stay down.":
+    "Zwischen den Fersen sitzen, dann zurück auf Hände, Ellbogen oder den Boden. Die Knie bleiben unten.",
+  "Legs up, hands on your back, weight on your shoulders. Not with neck pain, high blood pressure or pregnancy.":
+    "Beine hoch, Hände am Rücken, das Gewicht auf den Schultern. Nicht bei Nackenschmerzen, Bluthochdruck oder Schwangerschaft.",
+  "From shoulderstand, lower your feet behind your head. Not with neck pain, high blood pressure or pregnancy.":
+    "Aus dem Schulterstand die Füße hinter dem Kopf absenken. Nicht bei Nackenschmerzen, Bluthochdruck oder Schwangerschaft.",
+  "Head in your laced hands, hips high, walk your feet in. Not with neck pain, high blood pressure or pregnancy.":
+    "Kopf in den verschränkten Händen, Hüfte hoch, Füße heranlaufen. Nicht bei Nackenschmerzen, Bluthochdruck oder Schwangerschaft.",
+  "Sit tall. Breathe in and out through your nose, throat a little narrow, with a soft ocean sound.":
+    "Aufrecht sitzen. Durch die Nase ein- und ausatmen, den Hals etwas eng, mit leisem Meeresrauschen.",
+  "Sit tall. Close one nostril, breathe in, switch and breathe out. Then in on that side and switch.":
+    "Aufrecht sitzen. Ein Nasenloch schließen, einatmen, wechseln, ausatmen. Dann dort einatmen und wechseln.",
+  "Sit tall, eyes closed. Breathe in through your nose, then hum softly as you breathe out.":
+    "Aufrecht sitzen, Augen zu. Durch die Nase einatmen, dann beim Ausatmen leise summen.",
+  "Sit tall. Breathe in for four, hold for four, breathe out for four, hold for four.":
+    "Aufrecht sitzen. Bis vier einatmen, vier halten, bis vier ausatmen, vier halten.",
+  "Sit tall. Breathe in through a rolled tongue or through your teeth, and out through your nose.":
+    "Aufrecht sitzen. Durch die gerollte Zunge oder die Zähne einatmen, durch die Nase ausatmen.",
+  "On your back, cross one thigh over the other and drop both knees to the side. Arms open.":
+    "Auf dem Rücken einen Oberschenkel über den anderen legen, beide Knie zur Seite sinken lassen. Arme offen.",
+  "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
+    "Auf dem Rücken liegen, Augen zu. Die Aufmerksamkeit langsam von den Zehen bis zum Kopf wandern lassen.",
+  // end of TASK-584 part A3
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Ein guter Start in den Tag",
   "Wind down before sleep": "Vor dem Schlafen zur Ruhe kommen",

@@ -117,3 +117,119 @@ export const WILD_THING_BREATH: FrontBreath = {
   upperArmRight: -4,
   forearmRight: -4,
 };
+
+// TASK-584 part A3.
+
+/** Sitting cross-legged, the left hand on the floor, the body leaning
+ * left, the right arm up and over the head. */
+export const SEATED_SIDE_BEND: FrontPose = {
+  torso: 155,
+  head: 150,
+  upperArmLeft: 6,
+  forearmLeft: 6,
+  upperArmRight: 160,
+  forearmRight: 128,
+  thighLeft: 68,
+  shinLeft: -80,
+  thighRight: -68,
+  shinRight: 80,
+};
+
+/** A little further over, the arm with it. */
+export const SEATED_SIDE_BEND_BREATH: FrontBreath = {
+  torso: -5,
+  head: -6,
+  upperArmRight: -6,
+  forearmRight: -6,
+};
+
+/** Sitting with the left leg long to the side, the right foot in; leaning
+ * over the left leg, the left hand along it, the right arm over the head. */
+export const REVOLVED_HEAD_TO_KNEE: FrontPose = {
+  torso: 125,
+  head: 118,
+  upperArmLeft: 62,
+  forearmLeft: 80,
+  upperArmRight: 148,
+  forearmRight: 112,
+  thighLeft: 90,
+  shinLeft: 90,
+  thighRight: -88,
+  shinRight: 92,
+};
+
+/** The top arm reaches a little further, the head with it. */
+export const REVOLVED_HEAD_TO_KNEE_BREATH: FrontBreath = {
+  head: -5,
+  upperArmRight: -6,
+  forearmRight: -6,
+};
+
+/** Seen from above: sitting with the legs wide, the body folded forward
+ * between them, the arms reaching ahead. */
+export const SEATED_WIDE_ANGLE: FrontPose = {
+  torso: 0,
+  head: 0,
+  upperArmLeft: 12,
+  forearmLeft: 8,
+  upperArmRight: -12,
+  forearmRight: -8,
+  thighLeft: 38,
+  shinLeft: 38,
+  thighRight: -38,
+  shinRight: -38,
+  above: true,
+};
+
+/** The hands reach a little further. */
+export const SEATED_WIDE_ANGLE_BREATH: FrontBreath = {
+  upperArmLeft: 4,
+  forearmLeft: 4,
+  upperArmRight: -4,
+  forearmRight: -4,
+};
+
+/** Lying on the back, seen from above: the arms wide, the thighs crossed
+ * and both knees dropped to one side. */
+export const RECLINED_EAGLE_TWIST: FrontPose = {
+  torso: 180,
+  head: -174,
+  upperArmLeft: 92,
+  forearmLeft: 95,
+  upperArmRight: -92,
+  forearmRight: -95,
+  thighLeft: 72,
+  shinLeft: -10,
+  thighRight: 92,
+  shinRight: -38,
+  above: true,
+};
+
+/** The knees sink a little, the head turns away. */
+export const RECLINED_EAGLE_TWIST_BREATH: FrontBreath = {
+  head: 4,
+  thighLeft: 5,
+  thighRight: 5,
+};
+
+/** Lying on the back, seen from above: the arms a little away from the
+ * body, palms up, the legs long and loose. */
+export const BODY_SCAN: FrontPose = {
+  torso: 180,
+  head: 180,
+  upperArmLeft: 24,
+  forearmLeft: 26,
+  upperArmRight: -24,
+  forearmRight: -26,
+  thighLeft: 7,
+  shinLeft: 7,
+  thighRight: -7,
+  shinRight: -7,
+  above: true,
+};
+
+/** The arms rest a little closer. */
+export const BODY_SCAN_BREATH: FrontBreath = {
+  upperArmLeft: -3,
+  upperArmRight: 3,
+};

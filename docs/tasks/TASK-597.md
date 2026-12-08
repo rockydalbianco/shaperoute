@@ -180,7 +180,7 @@ padroni). I nomi vengono da `main` `e5dda647` (2026-12-08).
   ```
   services/api/shaperoute_api/safety_checkins.py     (nuovo: tabelle, regole, endpoint, giro, install_safety_checkins)
   services/api/shaperoute_api/safety_email.py        (nuovo: le email ai contatti, testi en/it/de/fr/es)
-  services/api/migrations/NNNN_safety_checkins.sql   (nuovo; numero chiesto al Coordinatore: 0113 è di TASK-592 A)
+  services/api/migrations/0115_safety_checkins.sql   (nuovo; 0115 dal Coordinatore, dopo 0113 = 592 A e 0114 = 596 A)
   services/api/tests/test_safety_checkins.py         (nuovo)
   services/api/tests/test_safety_email.py            (nuovo)
   packages/shared-types/src/safetyCheckin.ts         (nuovo, con test e fixture)
@@ -396,7 +396,7 @@ codice e va al Coordinatore prima del codice.
 - **Da dove riparte la parte A**: rileggere sul codice la lista dei file
   di A (`live_shares.py`: `_view` e la scadenza; `push.py`: i tipi di
   push; `away_email.py` come modello; `data_copy.py`), mandarla al
-  Coordinatore col numero della migrazione, aspettare il suo sì. Server
+  Coordinatore (migrazione 0115, riservata dal Coordinatore il 2026-12-08; se A è pronta prima che la 0114 sia in `main`, decidere con lui lo scambio prima del push), aspettare il suo sì. Server
   prima dell'app.
 
 ## Esito

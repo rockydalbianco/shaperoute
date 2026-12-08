@@ -678,6 +678,7 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+- ADR-0314, precisazione ADR-0457 (TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario per il recupero dopo un crash · 2026-12-08 · Attiva
 - ADR-0455 — Gli allenamenti dell'orologio sul telefono (TASK-585): la linea solo da `startedAtMs` in poi; un file che non si salva resta; i file rimasti in `FilesReceived` si rileggono all'apertura; stessa attività e stesso inizio non entrano due volte · 2026-12-07 · Attiva
 - ADR-0454 — I numeri con decimali nella lingua dell'app (TASK-590 C): virgola in it/de/es/fr, punto in en, anche in corsa, sul cruscotto, in acqua, in volo, sulla neve e sull'orologio; mai `toFixed` per un testo visibile, con un test che lo controlla · 2026-12-07 · Attiva
 - ADR-0451 — Motore, CI e server riproducibili (TASK-577): il Mirror spinge in MUW col token del workflow e riprova con `MIRROR_TOKEN` solo ciò che MUW rifiuta; la prova «stessi percorsi» confrontata in CI fra main e la PR sulla stessa macchina; la CI sul Python del server (3.12); le versioni dei pacchetti Python bloccate su quelle del server in `constraints.txt`; immagini del deploy con versione o digest; il ripristino della copia ogni domenica · 2026-12-05 · Attiva
@@ -12169,6 +12170,73 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0457 — L'orologio non perde e non mescola gli allenamenti (precisazione di ADR-0314)
+
+**Data**: 2026-12-08 · **Stato**: Attiva · **Task**: TASK-586 (scan
+2026-12-05 sera, W1b) · numero e risposte dal Coordinatore (fork 5).
+Deciso dall'agente su delega dell'utente. Codice nativo: esce solo con un
+taglio nativo; la parte JS che attenua col solo OTA è ADR-0455 (TASK-585).
+
+**Contesto.** Sull'Apple Watch il registratore si azzerava solo per gli
+sport con GPS (una palestra dopo una corsa portava la linea della corsa);
+la traccia partiva nella callback di HealthKit leggendo lo stato del
+manager, che «Done» o un nuovo avvio avevano già cambiato (traccia mai
+mandata, GPS del nuovo allenamento spento, linea nuova attaccata
+all'allenamento vecchio in Salute); una sessione chiusa dal sistema
+mandava due tracce; senza sessione attivata la traccia spariva, i file
+stavano in Caches e nessun invio fallito si ripeteva; l'orologio ignorava
+l'ora dei comandi; la carrozzina non aveva distanza; un crash perdeva
+tutto.
+
+**Decisione.**
+
+1. **Un record per allenamento** (`WorkoutRecord` in WatchCore, puro): a
+   ogni avvio, per ogni sport, un record nuovo con traccia vuota. A
+   «Finish» il record esce dal manager insieme al `Workout` e al
+   costruttore della linea di Salute; il salvataggio e l'invio lavorano su
+   quella copia. `takeTrack` dà la traccia **una volta sola**.
+2. **Fine dal sistema**: una sessione che finisce mentre l'allenamento è in
+   corso o in pausa lo porta prima al riepilogo, come «Finish»; un errore
+   della sessione si registra e fa lo stesso. **Ripiego a 30 s**: se
+   HealthKit non chiude l'allenamento entro 30 s da «Finish», la traccia
+   parte senza l'allenamento di Salute.
+3. **Uscita delle tracce** in `Application Support/outbox/`, scritta anche
+   senza sessione attivata, mandata ad attivazione avvenuta, cancellata a
+   trasferimento riuscito, rimessa in attesa se fallito (riparte alla
+   prossima apertura o al prossimo allenamento). Un file già consegnato a
+   WatchConnectivity non si rimanda mai, e i vecchi file in Caches si
+   cancellano senza rimandarli: un trasferimento arrivato ma senza risposta
+   riporterebbe un allenamento già salvato. Si butta oltre 14 giorni o 50
+   file in attesa, i più vecchi prima. Nome e metadati del file non
+   cambiano (ADR-0455 li usa).
+4. **Età dei comandi**: un comando del telefono con `at` prima di
+   `startedAtMs − 5000` ms (il `CLOCK_SLACK_MS` del telefono) è ignorato.
+   Solo dopo, e solo su iOS, il telefono rimanda in coda un «end» che non
+   è passato.
+5. **Distanza**: per uno sport con GPS, se HealthKit non dà distanza dopo
+   60 s di movimento, polso e traccia usano la distanza del GPS senza le
+   pause. `distanceWheelchair` solo col sì dell'utente (riga nuova nel
+   foglio dei permessi di Salute).
+6. **Recupero dopo un crash**: `handleActiveWorkoutRecovery` e un diario
+   in Application Support (stato al cambio di fase, fix a blocchi ogni
+   30 s / 100 fix).
+
+**Scartato**: mandare la traccia subito a «Finish» senza aspettare Salute,
+come Wear (la linea in Salute si attacca con `finishRoute` solo
+all'`HKWorkout` che HealthKit restituisce);
+deduplicare solo sul telefono (gli orologi nuovi non devono mandare
+doppioni).
+
+**Conseguenze.** Ogni decisione sta in un tipo puro di WatchCore con
+XCTest (`watch.yml`); l'app fa da colla. `targets/watch/**` è fuori
+dalle impronte (`WATCH_BUILD_PATHS` in `fingerprint.config.js`): una PR
+che tocca `targets/watch/App/*.swift` resta in bozza finché non passa una
+prova di compilazione del target dell'orologio sul Mac, in un turno del
+Coordinatore (la CI compila solo WatchCore); poi entra in `main` ed esce
+con la prossima build nativa. Le parti solo WatchCore entrano a CI verde. Le mitigazioni di ADR-0455 restano per
+gli orologi con la build vecchia. Wear ignora ancora l'ora dei comandi
+(fuori da TASK-586, la passa il Coordinatore).
 
 ## ADR-0455 — Gli allenamenti dell'orologio sul telefono: niente linee di altri allenamenti, niente file persi, niente doppioni
 

@@ -5265,6 +5265,16 @@ export const DE: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "Die Form ändert die Strecke, nicht den Plan: Jeder Lauf hat die Distanz des Plans, auf 10 % genau. Wenn etwas wehtut, hör auf und ruh dich aus. Dieser Plan ersetzt keinen Arzt und keinen Trainer.",
   // end of TASK-600 part B
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Andere Uhr (GPX)",
+  "Wear OS watch": "Wear-OS-Uhr",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Öffne die Datei in der App deiner Uhr: Die Route kommt bei der nächsten Synchronisierung auf die Uhr.",
+  "Preparing the file…": "Datei wird vorbereitet …",
+  "The file didn't come. Try again.":
+    "Die Datei ist nicht angekommen. Versuch es noch mal.",
+  // end of TASK-599 part A3
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Gruppenform",
   "New group shape": "Neue Gruppenform",

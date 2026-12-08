@@ -196,11 +196,11 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   **2026-11-27**: **C in `main`** (#1334, `7e2813ce`) nel taglio nativo:
   sonno acceso con la build nuova; App Privacy e build dal Coordinatore. Poi D.
 
-- **TASK-466 — Lo stretching nuovo** (ADR-0378) · A, B, D in produzione
-  o col primo OTA; C (stretching dentro la palestra) in `main`: C1 #1670
-  sul server (passo 26), C2 #1697. Restano: prova sul telefono, riga nel
-  riepilogo dopo 511 B, frase di privacy, E. File: — ·
-  `tasks/TASK-466.md`
+- **TASK-466 — Lo stretching nuovo** (ADR-0378) · A–D in `main`; E (routine
+  proprie e pubblicate): EA sul server (passo 39), EB1, EB2 (#1982) e
+  privacy (#1999) in `main`, nell'OTA 35; EC (post routine dal profilo) in
+  `main` (#2019, `2b4b8af7`). Restano: OTA di EC, riga nel riepilogo dopo
+  511 B, prove sul telefono. File: — · `tasks/TASK-466.md`
 
 - **TASK-482 — Il link di un post apre l'app** (ADR-0391) · B2 e A in
   produzione (OTA 21), provate dall'utente; C: i due file `.well-known`

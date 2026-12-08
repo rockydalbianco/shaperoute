@@ -1127,6 +1127,22 @@ Migrazione `0099_resort_search_icons.sql` (TASK-549 parte C, ADR-0433,
   prima cambia, nessun backfill. Test in `test_ski_resorts_api.py`,
   `test_resort_import.py` e `test_resort_icons.py`.
 
+Migrazione `0100_stretch_routines.sql` (TASK-466 parte EA, «ADR-0378,
+aggiunta C ed E», `API.md` «Stretching routines» e «Routine posts»; numero
+del Coordinatore). **Le routine di stretching dell'utente e i loro post**:
+
+- **`stretch_routines`**: chiave `(user_id, key)`, `user_id` su `users`
+  `ON DELETE CASCADE`; `key` (`^[a-z0-9]{8,40}$`), `name` (1–40), `items`
+  (`jsonb`, un array di `{ exercise, seconds }` controllato da
+  `stretch_routines.py`, come il limite di 20 per account), `position`
+  (0–100), `updated_at`, `created_at`.
+- **`drawings.stretch_routine`** (`jsonb`, facoltativa): la copia della
+  routine di un post. `drawings_stretch_routine_post_check` la vuole solo
+  su un disegno senza corsa, senza notte e senza scheda, già pubblicato.
+  La colonna non ha default e il vincolo è `NOT VALID`, quindi la
+  migrazione non riscrive né legge la tabella: 0,621 s su 500 000 disegni
+  (misura in `out/TASK-466/ea/`). Nessun backfill.
+
 Migrazione `0103_ski_day_notes.sql` (TASK-549 parte G, ADR-0433,
 `API.md` «Voto e après-ski condivisi»; il numero è del Coordinatore, la
 `0102` è della TASK-552 B):

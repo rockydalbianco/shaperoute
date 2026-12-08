@@ -138,6 +138,30 @@ describe("landingAt", () => {
   });
 });
 
+// Until the user chooses what may be shared by a link, an address says
+// which page, never whose: no person's id, no chat, nothing personal, in
+// the path or after it.
+describe("what an address never carries", () => {
+  it("is made of fixed words only: no id, no number, no parameter", () => {
+    for (const screen of SCREENS) {
+      expect(ADDRESSES[screen]).toMatch(/^(\/[a-z]+)+$/);
+      expect(ADDRESSES[screen]).not.toMatch(/[0-9:?#=&@%]/);
+    }
+  });
+
+  it("opens no page for a path with someone's id in it", () => {
+    for (const path of ["/profile/4812", "/messages/4812", "/profile/luca"]) {
+      expect(landingAt(path)).toEqual({ screen: HOME, path: "/feed", known: false });
+    }
+  });
+
+  it("writes back a path without what came after it", () => {
+    const landing = landingAt("/messages?with=4812&name=Luca#last");
+    expect(landing).toEqual({ screen: "messages", path: "/messages", known: true });
+    expect(pathToPush("feed", "profile")).toBe("/profile");
+  });
+});
+
 describe("NEEDS_BEFORE", () => {
   it("sends each screen to one that needs nothing itself", () => {
     for (const screen of Object.values(NEEDS_BEFORE)) {

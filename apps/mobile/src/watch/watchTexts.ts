@@ -104,14 +104,17 @@ const WATCH_LOCATION: Readonly<Record<Language, string>> = {
   fr: "MuW utilise ta position pendant une séance pour te guider le long du parcours et pour l'enregistrer.",
 };
 
-/** The watch reads the heart rate only: the sentence the user approved for
- * it (TASK-345 C), which was the iPhone's until the iPhone read the sleep. */
+/** What the watch reads from Apple Health: the heart rate, the distance and
+ * the energy (`authorize()` in WorkoutManager.swift). The sentence the user
+ * approved on 2026-12-08 in English and Italian (TASK-587 D), in the form of
+ * the iPhone's; German, Spanish and French translated by the agent in the
+ * same style, French with «tu». */
 const WATCH_HEALTH_READ: Readonly<Record<Language, string>> = {
-  en: "MuW reads your heart rate from Apple Health during each activity, to show it with the activity and in your post. You can hide it before you publish.",
-  it: "MuW legge il tuo battito da Apple Salute durante ogni attività, per mostrarlo con l'attività e nel tuo post. Puoi nasconderlo prima di pubblicare.",
-  de: "MuW liest deine Herzfrequenz aus Apple Health während jeder Aktivität, um sie mit der Aktivität und in deinem Beitrag zu zeigen. Du kannst sie vor dem Veröffentlichen ausblenden.",
-  es: "MuW lee tu frecuencia cardíaca de Apple Salud durante cada actividad, para mostrarla con la actividad y en tu publicación. Puedes ocultarla antes de publicar.",
-  fr: "MuW lit ta fréquence cardiaque dans Apple Santé pendant chaque activité, pour l'afficher avec l'activité et dans ta publication. Tu peux la masquer avant de publier.",
+  en: "MuW reads from Apple Health your heart rate, distance and calories during each activity, to show them on your watch, with your activities and in your posts: you can hide your heart rate before you publish.",
+  it: "MuW legge da Apple Salute il tuo battito, la distanza e le calorie durante ogni attività, per mostrarli sull'orologio, con le tue attività e nei tuoi post: puoi nascondere il battito prima di pubblicare.",
+  de: "MuW liest aus Apple Health deine Herzfrequenz, Distanz und Kalorien während jeder Aktivität, um sie auf deiner Uhr, mit deinen Aktivitäten und in deinen Beiträgen zu zeigen: Du kannst deine Herzfrequenz vor dem Veröffentlichen ausblenden.",
+  es: "MuW lee de Apple Salud tu frecuencia cardíaca, la distancia y las calorías durante cada actividad, para mostrarlas en tu reloj, con tus actividades y en tus publicaciones: puedes ocultar tu frecuencia cardíaca antes de publicar.",
+  fr: "MuW lit dans Apple Santé ta fréquence cardiaque, la distance et les calories pendant chaque activité, pour les afficher sur ta montre, avec tes activités et dans tes publications : tu peux masquer ta fréquence cardiaque avant de publier.",
 };
 
 type HealthKey = Exclude<

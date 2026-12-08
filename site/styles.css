@@ -569,7 +569,7 @@ main > section,
 
 .pages {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
   margin-top: 14px;
 }
@@ -579,12 +579,30 @@ main > section,
   border-style: dashed;
 }
 
-.page h3 {
+.page h3,
+.page h4 {
   font-family: var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-size: 0.84rem;
   color: var(--text);
+}
+
+/* Every sport of the app (TASK-589) */
+
+.sports {
+  margin-top: 40px;
+}
+
+.sports__title {
+  font-size: 1.25rem;
+}
+
+.sports__groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
 }
 
 /* Best drawings */
@@ -715,7 +733,8 @@ main > section,
     display: none;
   }
 
-  .pages {
+  .pages,
+  .sports__groups {
     grid-template-columns: minmax(0, 1fr);
   }
 

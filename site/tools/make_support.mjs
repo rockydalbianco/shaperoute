@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 
 import { TEXTS as LIVE_TEXTS } from "../live/texts.js";
 import { escapeHtml } from "../render.js";
+import { DELETION } from "./account_deletion_text.mjs";
 import { CONTACT, SUPPORT } from "./support_text.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -78,8 +79,17 @@ export function supportPage(language, text) {
       ? `<span class="lang lang--current" aria-current="page">${other.name}</span>`
       : `<a class="lang" href="${up}${folderOf("support", other.code)}/" hreflang="${other.code}" lang="${other.code}">${other.name}</a>`,
   ).join("");
+  // An answer may end on a page of the site, named by its title in the
+  // same language (TASK-589: «How do I delete my account?»).
+  const pageLink = (page) =>
+    page === undefined
+      ? ""
+      : ` <a href="${up}${folderOf(page, language.code)}/">${escapeHtml(DELETION[language.code].title)}</a>`;
   const faq = text.faq
-    .map((item) => `<section><h3>${escapeHtml(item.q)}</h3><p>${prose(item.a)}</p></section>`)
+    .map(
+      (item) =>
+        `<section><h3>${escapeHtml(item.q)}</h3><p>${prose(item.a)}${pageLink(item.link)}</p></section>`,
+    )
     .join("\n        ");
   const privacy = `${up}${folderOf("privacy", language.code)}/`;
   return `<!doctype html>

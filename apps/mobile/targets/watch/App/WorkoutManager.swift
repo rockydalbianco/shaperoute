@@ -9,8 +9,8 @@ import os
 /// twice, from the wrist and from the phone, counts once; HealthKit records
 /// with an `HKWorkoutSession` and its `HKLiveWorkoutBuilder`, which saves
 /// the workout in Apple Health at the end: one activity, one workout
-/// (TASK-321). The session is mirrored to the phone, for the live heart
-/// rate there.
+/// (TASK-321). The phone hears the state and the heart rate only while it
+/// follows the workout (TASK-587, ADR-0458): `PhoneUpdates` says when.
 @MainActor
 final class WorkoutManager: NSObject, ObservableObject {
     @Published private(set) var workout: Workout?
@@ -45,11 +45,11 @@ final class WorkoutManager: NSObject, ObservableObject {
     private var countdownTask: Task<Void, Never>?
     /// Woken by the phone (part B4): the wait for its start message.
     private var wakeTask: Task<Void, Never>?
-    /// When the phone was last told the heart rate and the distance.
-    private var heartSentAt: Int64 = 0
-    /// The heart rates of the workout, for its average in the track.
-    private var heartSum = 0.0
-    private var heartCount = 0
+    /// What the phone is told, and when (TASK-587, ADR-0458).
+    private var updates = PhoneUpdates()
+    /// The average heart rate of the workout, as Apple Health keeps it
+    /// (`averageQuantity`, TASK-587): the one the Health app shows.
+    private var heartAverage: Double?
     /// What the track of the workout going on needs (TASK-586, ADR-0457):
     /// a new one at each start, taken out at the end.
     private var record: WorkoutRecord?
@@ -57,12 +57,9 @@ final class WorkoutManager: NSObject, ObservableObject {
     /// session: the track goes to the phone from here, not from the
     /// workout on the screen, which «Done» or a new start change.
     private var endings: [ObjectIdentifier: Ending] = [:]
-    private var stateSentAt: Int64 = 0
 
     /// The seconds of the countdown, as the phone's.
     static let countdownSeconds = 3
-    /// How often the phone hears the heart rate and the distance.
-    static let sendEveryMs: Int64 = 5000
     /// How long a workout ended waits for Apple Health to save it before
     /// its track goes to the phone without it (TASK-586 A5): the save
     /// usually takes a second or two.
@@ -107,7 +104,7 @@ final class WorkoutManager: NSObject, ObservableObject {
 
     /// The average heart rate of the workout so far.
     var heartAvgBpm: Int? {
-        heartCount > 0 ? Int((heartSum / Double(heartCount)).rounded()) : nil
+        heartAverage.map { Int($0.rounded()) }
     }
 
     /// The zone of the heart rate now, 1 to 5, when the phone sent zones.
@@ -182,8 +179,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
         // A record of its own for every sport (TASK-586 A1).
         record = WorkoutRecord(activity: sport.activity, startedAtMs: Self.now(), route: route)
-        heartSum = 0
-        heartCount = 0
+        heartAverage = nil
         live.begin()
         recorder.prepare(
             store: store, gps: sport.gps, ride: (route?.ride ?? false) || sport.speed != nil,
@@ -231,6 +227,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         guard phase == .ready, wakeTask == nil else {
             return
         }
+        updates.phoneWoke()
         let appleWorkout = Int(configuration.activityType.rawValue)
         let outdoor = configuration.locationType != .indoor
         wakeTask = Task { [weak self] in
@@ -266,6 +263,7 @@ final class WorkoutManager: NSObject, ObservableObject {
             record = nil
             sport = nil
             workout = nil
+            updates.workoutOver()
             return
         }
         guard apply(.end), let ending = close(at: Date()) else {
@@ -288,9 +286,12 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
         workout = nil
         sport = nil
+        updates.workoutOver()
     }
 
     private func receive(_ message: WatchMessage) {
+        // Before the start below, which tells a phone that follows.
+        updates.heard(message, during: workout != nil)
         switch message {
         case let .start(activity, .phone, _):
             // A sport this watch does not offer (a newer phone's) is left
@@ -376,6 +377,9 @@ final class WorkoutManager: NSObject, ObservableObject {
                     ending.finishRoute(with: saved)
                     ending.record.distanceM = max(ending.record.distanceM, totals.metres ?? 0)
                     ending.record.kcal = max(ending.record.kcal, totals.kcal ?? 0)
+                    if let heart = totals.heartBpm, heart > 0 {
+                        ending.record.heartAvgBpm = Int(heart.rounded())
+                    }
                     self?.deliver(ending, endedAt: date)
                 }
             }
@@ -435,11 +439,10 @@ final class WorkoutManager: NSObject, ObservableObject {
     }
 
     private func changed() {
-        guard let workout else {
+        let at = Self.now()
+        guard let workout, updates.phaseChanged(at: at) else {
             return
         }
-        let at = Self.now()
-        stateSentAt = at
         phone.send(workout.stateMessage(from: .watch, at: at, distanceM: distanceM))
     }
 
@@ -461,7 +464,6 @@ final class WorkoutManager: NSObject, ObservableObject {
             self.session = session
             self.builder = builder
             session.prepare()
-            session.startMirroringToCompanionDevice { _, _ in }
         } catch {
             // No Apple Health (or not allowed): the clock still runs.
             session = nil
@@ -470,7 +472,8 @@ final class WorkoutManager: NSObject, ObservableObject {
     }
 
     private func collected(
-        from collecting: HKLiveWorkoutBuilder, metres: Double?, bpm: Double?, energy: Double?
+        from collecting: HKLiveWorkoutBuilder, metres: Double?, bpm: Double?,
+        heartAverage average: Double?, energy: Double?
     ) {
         // An ended workout's builder still collecting (TASK-586 A2): its
         // totals are read when it is saved, not shown on the next workout.
@@ -486,20 +489,20 @@ final class WorkoutManager: NSObject, ObservableObject {
         if let energy {
             kcal = energy
         }
-        let at = Self.now()
         if let bpm {
             heartRate = Int(bpm.rounded())
-            if bpm > 0 {
-                heartSum += bpm
-                heartCount += 1
-            }
-            if let rate = heartRate, rate > 0, rate <= 300, at - heartSentAt >= Self.sendEveryMs {
-                heartSentAt = at
-                phone.send(.heartRate(bpm: rate, at: at))
-            }
         }
-        if let workout, at - stateSentAt >= Self.sendEveryMs {
-            stateSentAt = at
+        if let average, average > 0 {
+            heartAverage = average
+        }
+        // Nothing to a phone that does not follow (TASK-587, ADR-0458).
+        let at = Self.now()
+        let due = updates.collected(
+            at: at, bpm: bpm.map { Int($0.rounded()) }, during: workout != nil)
+        if let rate = due.heartBpm {
+            phone.send(.heartRate(bpm: rate, at: at))
+        }
+        if due.state, let workout {
             phone.send(workout.stateMessage(from: .watch, at: at, distanceM: distanceM))
         }
     }
@@ -560,10 +563,11 @@ final class WorkoutManager: NSObject, ObservableObject {
 
     // MARK: Units and clock
 
-    /// The distance and the energy `builder` collected so far.
+    /// The distance, the energy and the average heart rate `builder`
+    /// collected so far.
     nonisolated static func totals(
         of builder: HKLiveWorkoutBuilder
-    ) -> (metres: Double?, kcal: Double?) {
+    ) -> (metres: Double?, kcal: Double?, heartBpm: Double?) {
         var metres: Double?
         for type in distanceTypes {
             if let sum = builder.statistics(for: type)?.sumQuantity()?.doubleValue(for: .meter()) {
@@ -572,7 +576,14 @@ final class WorkoutManager: NSObject, ObservableObject {
         }
         let kcal = builder.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?
             .doubleValue(for: .kilocalorie())
-        return (metres, kcal)
+        let heartBpm = builder.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?
+            .doubleValue(for: Self.bpm)
+        return (metres, kcal, heartBpm)
+    }
+
+    /// Beats a minute.
+    nonisolated static var bpm: HKUnit {
+        HKUnit.count().unitDivided(by: .minute())
     }
 
     /// The distances the watch may collect: one per kind of sport.
@@ -624,6 +635,7 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
     ) {
         var metres: Double?
         var bpm: Double?
+        var heartAverage: Double?
         var energy: Double?
         let distances = Self.distanceTypes
         for case let type as HKQuantityType in collectedTypes {
@@ -631,8 +643,8 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
                 continue
             }
             if type == HKQuantityType(.heartRate) {
-                bpm = statistics.mostRecentQuantity()?.doubleValue(
-                    for: HKUnit.count().unitDivided(by: .minute()))
+                bpm = statistics.mostRecentQuantity()?.doubleValue(for: Self.bpm)
+                heartAverage = statistics.averageQuantity()?.doubleValue(for: Self.bpm)
             } else if type == HKQuantityType(.activeEnergyBurned) {
                 energy = statistics.sumQuantity()?.doubleValue(for: .kilocalorie())
             } else if distances.contains(type),
@@ -642,7 +654,9 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
             }
         }
         Task { @MainActor in
-            self.collected(from: workoutBuilder, metres: metres, bpm: bpm, energy: energy)
+            self.collected(
+                from: workoutBuilder, metres: metres, bpm: bpm, heartAverage: heartAverage,
+                energy: energy)
         }
     }
 }

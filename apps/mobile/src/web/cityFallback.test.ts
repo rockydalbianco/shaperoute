@@ -1,9 +1,11 @@
 import { PHOTON_URL } from "../places/photon";
 
 import {
+  ASKING_PHOTON,
   asApiPlaces,
   CITY_SEARCHES,
   cityFallback,
+  MAX_QUERY_LENGTH,
   photonQuestion,
   photonReverseUrl,
 } from "./cityFallback";
@@ -68,6 +70,14 @@ describe("the question to Photon", () => {
     expect(
       photonQuestion("/cities", "q=%20S%C3%A3o%20Paulo%20&session=abc&key=k"),
     ).toBe(`${PHOTON_URL}?q=S%C3%A3o%20Paulo&limit=5&layer=city`);
+  });
+
+  it("cuts the text to the length the API itself takes", () => {
+    const long = "a".repeat(MAX_QUERY_LENGTH + 50);
+    expect(photonQuestion("/cities", `q=${long}`)).toBe(
+      `${PHOTON_URL}?q=${"a".repeat(MAX_QUERY_LENGTH)}&limit=5&layer=city`,
+    );
+    expect(MAX_QUERY_LENGTH).toBe(200);
   });
 
   it("asks nothing for an empty text, a point that does not read, another path", () => {
@@ -152,15 +162,25 @@ describe("cityFallback", () => {
       places: [{ label: "Parma, Italy", point: [44.8, 10.33] }],
     });
     expect(fetchFn.mock.calls).toEqual([
-      [`${PHOTON_URL}?q=Par&limit=5&layer=city`, undefined],
+      [
+        `${PHOTON_URL}?q=Par&limit=5&layer=city`,
+        { referrerPolicy: "no-referrer", credentials: "omit" },
+      ],
     ]);
+  });
+
+  it("does not tell Photon which page asked", async () => {
+    expect(ASKING_PHOTON).toEqual({
+      referrerPolicy: "no-referrer",
+      credentials: "omit",
+    });
   });
 
   it("stops with the search that asked", async () => {
     const fetchFn = photon([]);
     const { signal } = new AbortController();
     await cityFallback("/city-suggestions", "q=Par", fetchFn, signal);
-    expect(fetchFn.mock.calls[0]?.[1]).toEqual({ signal });
+    expect(fetchFn.mock.calls[0]?.[1]).toEqual({ ...ASKING_PHOTON, signal });
   });
 
   it("answers no towns where Photon knows none", async () => {

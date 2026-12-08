@@ -6,8 +6,15 @@ import { join, relative } from "path";
 import { authHeaders, isSession } from "../api/accounts";
 import { PHOTON_URL } from "../places/photon";
 
+import { ASKING_PHOTON } from "./cityFallback";
 import type { Kept } from "./keptSecrets";
-import { OWED_KEY, owedSignOut, RETRY_AFTER_MS } from "./owedSignOut";
+import {
+  type Clock,
+  OWED_KEY,
+  owedSignOut,
+  RETRY_AFTER_MS,
+  TRY_LIMIT_MS,
+} from "./owedSignOut";
 import { apiRequest, WEB_TOKEN, webFetch } from "./webFetch";
 
 const API = "https://api.example.test";
@@ -54,21 +61,46 @@ function browser(
   return { fetchFn, calls };
 }
 
+/** A clock the test moves: what was to run later runs when its time comes. */
+function clock(): Clock & { pass(ms: number): void; waiting(): number } {
+  let at = 1_000_000;
+  let timers: { due: number; run: () => void }[] = [];
+  return {
+    now: () => at,
+    later(ms, run) {
+      const timer = { due: at + ms, run };
+      timers.push(timer);
+      return () => void (timers = timers.filter((one) => one !== timer));
+    },
+    pass(ms) {
+      at += ms;
+      const due = timers.filter((timer) => timer.due <= at);
+      timers = timers.filter((timer) => timer.due > at);
+      due.forEach((timer) => timer.run());
+    },
+    waiting: () => timers.length,
+  };
+}
+
 function web(
   answer?: (url: string, init: RequestInit | undefined) => Response | Error,
   kept: Kept | null = memory(),
 ) {
-  let at = 5_000_000;
+  const time = clock();
   const played = browser(answer);
-  const signOut = owedSignOut(kept, () => at);
+  const signOut = owedSignOut(kept, time);
   const made = webFetch({
     apiUrl: API,
     fetchFn: played.fetchFn,
     headers: KEY,
     signOut,
   });
-  return { ...made, ...played, signOut, kept, pass: (ms: number) => void (at += ms) };
+  return { ...made, ...played, signOut, kept, pass: time.pass };
 }
+
+/** The API's refusals, as errors.py writes them. */
+const refused = (status: number, code: string): Response =>
+  Response.json({ error: { code, message: "…" } }, { status });
 
 const DOWN = new TypeError("Network request failed");
 
@@ -268,6 +300,15 @@ describe("signing in from the browser", () => {
     }
   });
 
+  it("does the same for a way in through a provider, should the API open one", async () => {
+    const { fetch } = web(() => Response.json({ token: "a-real-token", user: USER }));
+    const response = await fetch(`${API}/session/apple`, {
+      method: "POST",
+      body: "{}",
+    });
+    await expect(response.json()).resolves.toEqual({ user: USER, token: WEB_TOKEN });
+  });
+
   it("adds the placeholder to nothing else: GET /me is the user alone", async () => {
     const me = Response.json(USER);
     const { fetch } = web(() => me);
@@ -275,8 +316,10 @@ describe("signing in from the browser", () => {
     const other = Response.json({ user: USER });
     const posted = web(() => other);
     await expect(
-      posted.fetch(`${API}/session/apple`, { method: "POST", body: "{}" }),
+      posted.fetch(`${API}/sessions`, { method: "POST", body: "{}" }),
     ).resolves.toBe(other);
+    const read = web(() => other);
+    await expect(read.fetch(`${API}/session/apple`)).resolves.toBe(other);
   });
 });
 
@@ -329,11 +372,50 @@ describe("signing out from the browser", () => {
   });
 
   it("is paid by any answer of the API: it takes the cookie away with it", async () => {
-    for (const status of [204, 401, 429]) {
-      const made = web(() => new Response(null, { status }));
+    for (const answer of [
+      () => new Response(null, { status: 204 }),
+      () => refused(401, "not_signed_in"),
+      () => refused(401, "session_expired"),
+      () => refused(429, "too_many_requests"),
+      () => refused(404, "http_error"),
+    ]) {
+      const made = web(answer);
       await made.fetch(`${API}/session`, signOutCall);
       await made.settle();
       expect(made.signOut.owed()).toBe(false);
+    }
+  });
+
+  it("is not paid by the refusal of a key the API does not know: the cookie stays", async () => {
+    // B1: a page still open after the web's key was changed on the server.
+    const made = web(() => refused(401, "unauthorized"));
+    const response = await made.fetch(`${API}/session`, signOutCall);
+    // The app reads the API's answer itself, whole.
+    expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: "unauthorized" },
+    });
+    await made.settle();
+    expect(made.signOut.owed()).toBe(true);
+    expect(made.kept?.getItem(OWED_KEY)).toBe("1");
+
+    // Sent again from here, it is refused the same way: still owed, and
+    // nothing else leaves with the cookie.
+    made.pass(RETRY_AFTER_MS);
+    await made.fetch(`${API}/feed`, { headers: KEY });
+    expect(made.signOut.owed()).toBe(true);
+    expect(made.calls.at(-1)?.init?.credentials).toBe("omit");
+  });
+
+  it("is not paid by a 401 that does not read", async () => {
+    for (const answer of [
+      () => new Response("<html>", { status: 401 }),
+      () => new Response(null, { status: 401 }),
+    ]) {
+      const made = web(answer);
+      await made.fetch(`${API}/session`, signOutCall);
+      await made.settle();
+      expect(made.signOut.owed()).toBe(true);
     }
   });
 
@@ -406,6 +488,7 @@ describe("while a sign-out is owed", () => {
       method: "DELETE",
       headers: KEY,
       credentials: "include",
+      signal: expect.any(AbortSignal),
     });
   });
 
@@ -425,7 +508,7 @@ describe("while a sign-out is owed", () => {
 
   it("signing in is refused here, as a network that fails, and never sent", async () => {
     const made = owing();
-    for (const path of ["/session", "/accounts"]) {
+    for (const path of ["/session", "/accounts", "/session/apple"]) {
       await expect(
         made.fetch(`${API}${path}`, { method: "POST", headers: KEY, body: "{}" }),
       ).rejects.toBeInstanceOf(TypeError);
@@ -467,7 +550,7 @@ describe("while a sign-out is owed", () => {
         ? new Promise<Response>((resolve) => (answerSignOut = resolve))
         : Promise.resolve(Response.json({}));
     }) as typeof fetch;
-    const signOut = owedSignOut(memory(), () => 0);
+    const signOut = owedSignOut(memory(), clock());
     const made = webFetch({ apiUrl: API, fetchFn, headers: KEY, signOut });
 
     const out = made.fetch(`${API}/session`, { method: "DELETE", headers: KEY });
@@ -482,6 +565,39 @@ describe("while a sign-out is owed", () => {
       [`${API}/session`, "include"],
       [`${API}/feed`, "include"],
     ]);
+  });
+
+  it("a sign-out that neither answers nor fails holds the page TRY_LIMIT_MS, no more", async () => {
+    // B2: a network that swallows the request.
+    const calls: Call[] = [];
+    const fetchFn = ((input: string, init?: RequestInit) => {
+      calls.push({ url: input, init });
+      return init?.method === "DELETE"
+        ? new Promise<Response>(() => {})
+        : Promise.resolve(Response.json({}));
+    }) as typeof fetch;
+    const time = clock();
+    const signOut = owedSignOut(memory(), time);
+    const made = webFetch({ apiUrl: API, fetchFn, headers: KEY, signOut });
+    signOut.owe();
+
+    const feed = made.fetch(`${API}/feed`, { headers: KEY });
+    let answered = false;
+    void feed.then(() => (answered = true));
+    time.pass(TRY_LIMIT_MS - 1);
+    await Promise.resolve();
+    expect(answered).toBe(false);
+    expect(calls.map((call) => call.init?.method)).toEqual(["DELETE"]);
+
+    time.pass(1);
+    await feed;
+    expect(calls.map((call) => [call.url, call.init?.credentials])).toEqual([
+      [`${API}/session`, "include"],
+      [`${API}/feed`, "omit"],
+    ]);
+    // The try is called off, and the sign-out is still owed.
+    expect(calls[0]?.init?.signal?.aborted).toBe(true);
+    expect(signOut.owed()).toBe(true);
   });
 
   it("settle sends it at opening, and says when nothing is owed", async () => {
@@ -545,7 +661,7 @@ describe("a city search the API answers «off»", () => {
     // Photon hears the question and nothing else: no key, no cookie.
     expect(calls[1]).toEqual({
       url: `${PHOTON_URL}?q=Par&limit=5&layer=city`,
-      init: undefined,
+      init: ASKING_PHOTON,
     });
   });
 
@@ -605,7 +721,7 @@ describe("without an API to talk to", () => {
       apiUrl: null,
       fetchFn: played.fetchFn,
       headers: {},
-      signOut: owedSignOut(memory(), () => 0),
+      signOut: owedSignOut(memory(), clock()),
     });
     await made.fetch("/session", { method: "DELETE" });
     expect(played.calls).toEqual([{ url: "/session", init: { method: "DELETE" } }]);

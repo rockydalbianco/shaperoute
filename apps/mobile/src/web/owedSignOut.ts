@@ -25,6 +25,27 @@ export const OWED_KEY = "muw.sign-out-owed";
  * at once sends one sign-out, not ten. */
 export const RETRY_AFTER_MS = 5_000;
 
+/** How long one try may take. A network that neither answers nor fails
+ * would otherwise hold every request of the page behind it: past this the
+ * try counts as failed, and the page goes on without the cookie. */
+export const TRY_LIMIT_MS = 10_000;
+
+/** The page's clock: the time, and something to run later. A test passes
+ * its own, and moves it. */
+export type Clock = {
+  now(): number;
+  /** Runs `run` in `ms`; what it returns calls it off. */
+  later(ms: number, run: () => void): () => void;
+};
+
+export const BROWSER_CLOCK: Clock = {
+  now: () => Date.now(),
+  later: (ms, run) => {
+    const timer = setTimeout(run, ms);
+    return () => clearTimeout(timer);
+  },
+};
+
 export type OwedSignOut = {
   /** True while the API has not answered a sign-out. */
   owed(): boolean;
@@ -36,20 +57,25 @@ export type OwedSignOut = {
    * Sends what is owed with `send` (true when the API answered it), unless
    * a try failed less than RETRY_AFTER_MS ago. One try at a time: who asks
    * meanwhile waits for the same one. True when nothing is owed any more.
+   * A try that takes more than TRY_LIMIT_MS is given up: `signal` aborts.
    */
-  settle(send: () => Promise<boolean>): Promise<boolean>;
-  /** The same wait for a sign-out the app itself is sending. */
-  during(sending: Promise<boolean>): Promise<boolean>;
+  settle(send: (signal: AbortSignal) => Promise<boolean>): Promise<boolean>;
+  /**
+   * The same wait for a sign-out the app itself is sending, with the same
+   * limit: past it who waits goes on, and `giveUp` is called. An answer
+   * that comes later still pays.
+   */
+  during(sending: Promise<boolean>, giveUp?: () => void): Promise<boolean>;
 };
 
 /**
  * `kept` is the browser's `localStorage` (`browserKept()`): the mark must
  * outlive the page. Without one, or with one that refuses, it lasts as long
- * as the page does. `now` is a clock in milliseconds.
+ * as the page does.
  */
 export function owedSignOut(
   kept: Kept | null,
-  now: () => number = Date.now,
+  { now, later }: Clock = BROWSER_CLOCK,
 ): OwedSignOut {
   // Owed by this page alone: only when the browser would not keep the
   // mark. Otherwise the kept mark is the one truth, for every page of the
@@ -92,10 +118,20 @@ export function owedSignOut(
     }
   }
 
-  function during(sending: Promise<boolean>): Promise<boolean> {
-    const one: Promise<boolean> = sending
-      .catch(() => false)
-      .then((answered) => {
+  function during(sending: Promise<boolean>, giveUp?: () => void): Promise<boolean> {
+    let over = false;
+    let callOff = (): void => {};
+    const one = new Promise<boolean>((resolve) => {
+      const end = (answered: boolean): void => {
+        if (over) {
+          // Given up, and answered after all: the cookie is gone.
+          if (answered) {
+            paid();
+          }
+          return;
+        }
+        over = true;
+        callOff();
         if (trying === one) {
           trying = null;
         }
@@ -104,13 +140,21 @@ export function owedSignOut(
         } else {
           failedAt = now();
         }
-        return !owed();
+        resolve(!owed());
+      };
+      callOff = later(TRY_LIMIT_MS, () => {
+        if (!over) {
+          end(false);
+          giveUp?.();
+        }
       });
+      sending.then(end, () => end(false));
+    });
     trying = one;
     return one;
   }
 
-  function settle(send: () => Promise<boolean>): Promise<boolean> {
+  function settle(send: (signal: AbortSignal) => Promise<boolean>): Promise<boolean> {
     if (trying !== null) {
       return trying;
     }
@@ -120,13 +164,14 @@ export function owedSignOut(
     if (failedAt !== null && now() - failedAt < RETRY_AFTER_MS) {
       return Promise.resolve(false);
     }
+    const stop = new AbortController();
     let sending: Promise<boolean>;
     try {
-      sending = send();
+      sending = send(stop.signal);
     } catch {
       sending = Promise.resolve(false);
     }
-    return during(sending);
+    return during(sending, () => stop.abort());
   }
 
   return { owed, owe, paid, settle, during };

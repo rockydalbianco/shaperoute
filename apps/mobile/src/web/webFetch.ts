@@ -160,15 +160,41 @@ export function webFetch({
 }): WebFetch {
   const base = (apiUrl ?? "").trim().replace(/\/+$/, "");
 
-  /** Any answer of the API to a sign-out takes the cookie away with it
-   * (web_session.py); a proxy that answers in its place does not. */
-  const answered = (response: Response): boolean => response.status < 500;
+  /**
+   * True when an answer to a sign-out took the cookie away with it. Any
+   * answer of the API does (web_session.py), but two: a proxy answering in
+   * its place (500 and over), and a 401 `unauthorized`, the answer to a
+   * key the API does not know (a page still open after the web's key was
+   * changed): the request never got to the session, and the cookie stays.
+   * Read from a copy, at once: the app reads the answer itself after.
+   */
+  function answered(response: Response): Promise<boolean> {
+    if (response.status >= 500) {
+      return Promise.resolve(false);
+    }
+    if (response.status !== 401) {
+      return Promise.resolve(true);
+    }
+    let copy: Response;
+    try {
+      copy = response.clone();
+    } catch {
+      return Promise.resolve(false);
+    }
+    return copy.json().then(
+      (body: unknown) =>
+        !(isRecord(body) && isRecord(body.error) && body.error.code === "unauthorized"),
+      // A 401 that does not read is nobody's answer: still owed.
+      () => false,
+    );
+  }
 
-  function sendSignOut(): Promise<boolean> {
+  function sendSignOut(signal: AbortSignal): Promise<boolean> {
     return fetchFn(`${base}/session`, {
       method: "DELETE",
       headers: { ...headers },
       credentials: "include",
+      signal,
     }).then(answered);
   }
 
@@ -215,8 +241,11 @@ export function webFetch({
       return sent;
     }
 
+    // Every way in: with a password, a new account, and through a
+    // provider (/session/apple), which the API refuses to the web today.
     const signingIn =
-      method === "POST" && (path === "/session" || path === "/accounts");
+      method === "POST" &&
+      (path === "/session" || path === "/accounts" || path.startsWith("/session/"));
 
     async function answer(sent: Promise<Response>): Promise<Response> {
       const response = await sent;

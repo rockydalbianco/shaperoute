@@ -1,5 +1,11 @@
 import type { Kept } from "./keptSecrets";
-import { OWED_KEY, owedSignOut, RETRY_AFTER_MS } from "./owedSignOut";
+import {
+  type Clock,
+  OWED_KEY,
+  owedSignOut,
+  RETRY_AFTER_MS,
+  TRY_LIMIT_MS,
+} from "./owedSignOut";
 
 function memory(): Kept & { all: Map<string, string> } {
   const all = new Map<string, string>();
@@ -11,22 +17,37 @@ function memory(): Kept & { all: Map<string, string> } {
   };
 }
 
-/** A clock the test moves. */
-function clock(): { now: () => number; pass(ms: number): void } {
+/** A clock the test moves: what was to run later runs when its time comes. */
+function clock(): Clock & { pass(ms: number): void; waiting(): number } {
   let at = 1_000_000;
-  return { now: () => at, pass: (ms) => void (at += ms) };
+  let timers: { due: number; run: () => void }[] = [];
+  return {
+    now: () => at,
+    later(ms, run) {
+      const timer = { due: at + ms, run };
+      timers.push(timer);
+      return () => void (timers = timers.filter((one) => one !== timer));
+    },
+    pass(ms) {
+      at += ms;
+      const due = timers.filter((timer) => timer.due <= at);
+      timers = timers.filter((timer) => timer.due > at);
+      due.forEach((timer) => timer.run());
+    },
+    waiting: () => timers.length,
+  };
 }
 
 /** A sign-out the test answers when it wants. */
 function pending(): {
-  send: jest.Mock<Promise<boolean>, []>;
+  send: jest.Mock<Promise<boolean>, [AbortSignal]>;
   answer(answered: boolean): void;
   fail(): void;
 } {
   const waiting: { resolve(value: boolean): void; reject(error: Error): void }[] = [];
   return {
     send: jest.fn(
-      () =>
+      (_signal: AbortSignal) =>
         new Promise<boolean>((resolve, reject) => waiting.push({ resolve, reject })),
     ),
     answer: (answered) => waiting.shift()?.resolve(answered),
@@ -37,7 +58,7 @@ function pending(): {
 describe("a sign-out the API has not heard", () => {
   it("is owed from before it leaves until the API answers it", async () => {
     const kept = memory();
-    const signOut = owedSignOut(kept, clock().now);
+    const signOut = owedSignOut(kept, clock());
     expect(signOut.owed()).toBe(false);
 
     signOut.owe();
@@ -50,7 +71,7 @@ describe("a sign-out the API has not heard", () => {
   });
 
   it("stays owed when the request fails or nobody of the API answered", async () => {
-    const signOut = owedSignOut(memory(), clock().now);
+    const signOut = owedSignOut(memory(), clock());
     signOut.owe();
     await expect(
       signOut.during(Promise.reject(new TypeError("Network request failed"))),
@@ -62,13 +83,13 @@ describe("a sign-out the API has not heard", () => {
 
   it("outlives the page: the next opening of the browser still owes it", () => {
     const kept = memory();
-    owedSignOut(kept, clock().now).owe();
-    expect(owedSignOut(kept, clock().now).owed()).toBe(true);
+    owedSignOut(kept, clock()).owe();
+    expect(owedSignOut(kept, clock()).owed()).toBe(true);
   });
 
   it("keeps in its mark nothing of the account", () => {
     const kept = memory();
-    owedSignOut(kept, clock().now).owe();
+    owedSignOut(kept, clock()).owe();
     expect([...kept.all.entries()]).toEqual([[OWED_KEY, "1"]]);
   });
 });
@@ -76,14 +97,14 @@ describe("a sign-out the API has not heard", () => {
 describe("settle", () => {
   it("sends nothing when nothing is owed", async () => {
     const { send } = pending();
-    const signOut = owedSignOut(memory(), clock().now);
+    const signOut = owedSignOut(memory(), clock());
     await expect(signOut.settle(send)).resolves.toBe(true);
     expect(send).not.toHaveBeenCalled();
   });
 
   it("sends what is owed, and it is owed no more once answered", async () => {
     const sign = pending();
-    const signOut = owedSignOut(memory(), clock().now);
+    const signOut = owedSignOut(memory(), clock());
     signOut.owe();
     const settled = signOut.settle(sign.send);
     expect(signOut.owed()).toBe(true);
@@ -95,7 +116,7 @@ describe("settle", () => {
 
   it("is one try at a time: who asks meanwhile waits for the same one", async () => {
     const sign = pending();
-    const signOut = owedSignOut(memory(), clock().now);
+    const signOut = owedSignOut(memory(), clock());
     signOut.owe();
     const all = [
       signOut.settle(sign.send),
@@ -109,7 +130,7 @@ describe("settle", () => {
 
   it("waits for the sign-out the app itself is sending", async () => {
     const sign = pending();
-    const signOut = owedSignOut(memory(), clock().now);
+    const signOut = owedSignOut(memory(), clock());
     signOut.owe();
     let answer: (answered: boolean) => void = () => {};
     void signOut.during(new Promise<boolean>((resolve) => (answer = resolve)));
@@ -123,7 +144,7 @@ describe("settle", () => {
   it("after a try that failed waits RETRY_AFTER_MS before the next", async () => {
     const time = clock();
     const sign = pending();
-    const signOut = owedSignOut(memory(), time.now);
+    const signOut = owedSignOut(memory(), time);
     signOut.owe();
 
     const first = signOut.settle(sign.send);
@@ -152,7 +173,7 @@ describe("settle", () => {
   });
 
   it("takes a send that throws as a try that failed", async () => {
-    const signOut = owedSignOut(memory(), clock().now);
+    const signOut = owedSignOut(memory(), clock());
     signOut.owe();
     const settled = signOut.settle(() => {
       throw new Error("no fetch");
@@ -162,19 +183,94 @@ describe("settle", () => {
   });
 });
 
+describe("a try that neither answers nor fails", () => {
+  it("is given up after TRY_LIMIT_MS: who waited goes on, and it counts as failed", async () => {
+    const time = clock();
+    const sign = pending();
+    const signOut = owedSignOut(memory(), time);
+    signOut.owe();
+    const first = signOut.settle(sign.send);
+    const second = signOut.settle(sign.send);
+    let done = false;
+    void first.then(() => (done = true));
+
+    time.pass(TRY_LIMIT_MS - 1);
+    await Promise.resolve();
+    expect(done).toBe(false);
+    expect(sign.send.mock.calls[0]?.[0].aborted).toBe(false);
+
+    time.pass(1);
+    await expect(Promise.all([first, second])).resolves.toEqual([false, false]);
+    expect(signOut.owed()).toBe(true);
+    // The request is called off, not left hanging in the browser.
+    expect(sign.send.mock.calls[0]?.[0].aborted).toBe(true);
+
+    // As any try that failed: the next one after RETRY_AFTER_MS.
+    await expect(signOut.settle(sign.send)).resolves.toBe(false);
+    expect(sign.send).toHaveBeenCalledTimes(1);
+    time.pass(RETRY_AFTER_MS);
+    void signOut.settle(sign.send);
+    expect(sign.send).toHaveBeenCalledTimes(2);
+  });
+
+  it("the app's own sign-out has the same limit", async () => {
+    const time = clock();
+    const signOut = owedSignOut(memory(), time);
+    signOut.owe();
+    const giveUp = jest.fn();
+    const hanging = signOut.during(new Promise<boolean>(() => {}), giveUp);
+    const waiting = signOut.settle(pending().send);
+    time.pass(TRY_LIMIT_MS);
+    await expect(Promise.all([hanging, waiting])).resolves.toEqual([false, false]);
+    expect(giveUp).toHaveBeenCalledTimes(1);
+    expect(signOut.owed()).toBe(true);
+  });
+
+  it("still pays when the answer comes after all", async () => {
+    const time = clock();
+    const signOut = owedSignOut(memory(), time);
+    signOut.owe();
+    let answer: (answered: boolean) => void = () => {};
+    const slow = signOut.during(new Promise<boolean>((resolve) => (answer = resolve)));
+    time.pass(TRY_LIMIT_MS);
+    await expect(slow).resolves.toBe(false);
+    expect(signOut.owed()).toBe(true);
+    answer(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(signOut.owed()).toBe(false);
+  });
+
+  it("leaves no timer behind a try that ended in time", async () => {
+    const time = clock();
+    const sign = pending();
+    const signOut = owedSignOut(memory(), time);
+    signOut.owe();
+    const settled = signOut.settle(sign.send);
+    expect(time.waiting()).toBe(1);
+    sign.answer(true);
+    await settled;
+    expect(time.waiting()).toBe(0);
+    expect(sign.send.mock.calls[0]?.[0].aborted).toBe(false);
+    // And the limit of a try long over stops nothing later.
+    time.pass(TRY_LIMIT_MS * 2);
+    expect(signOut.owed()).toBe(false);
+  });
+});
+
 describe("the pages of one browser", () => {
   it("owe together what one of them marked", async () => {
     const kept = memory();
-    const one = owedSignOut(kept, clock().now);
-    const other = owedSignOut(kept, clock().now);
+    const one = owedSignOut(kept, clock());
+    const other = owedSignOut(kept, clock());
     one.owe();
     expect(other.owed()).toBe(true);
   });
 
   it("owe nothing once one of them got it through: never sent over a new session", async () => {
     const kept = memory();
-    const one = owedSignOut(kept, clock().now);
-    const other = owedSignOut(kept, clock().now);
+    const one = owedSignOut(kept, clock());
+    const other = owedSignOut(kept, clock());
     const sign = pending();
     one.owe();
     const first = other.settle(sign.send);
@@ -189,7 +285,7 @@ describe("the pages of one browser", () => {
 describe("a browser that keeps nothing for the page", () => {
   it("owes it as long as the page lives", async () => {
     for (const kept of [null, refusing()]) {
-      const signOut = owedSignOut(kept, clock().now);
+      const signOut = owedSignOut(kept, clock());
       signOut.owe();
       expect(signOut.owed()).toBe(true);
       await signOut.during(Promise.resolve(true));
@@ -198,7 +294,7 @@ describe("a browser that keeps nothing for the page", () => {
   });
 
   it("reads a store that throws as nothing owed", () => {
-    expect(owedSignOut(refusing(), clock().now).owed()).toBe(false);
+    expect(owedSignOut(refusing(), clock()).owed()).toBe(false);
   });
 });
 

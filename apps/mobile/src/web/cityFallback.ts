@@ -45,6 +45,18 @@ export const CITY_LAYER = "city";
 export const NEARBY_KM = 20;
 export const NEARBY_LIMIT = 6;
 
+/** The longest text the API takes for a search (places.py,
+ * MAX_QUERY_LENGTH): past the day's cap the API answers before it checks,
+ * so the length is kept here. */
+export const MAX_QUERY_LENGTH = 200;
+
+/** How Photon is asked: the browser does not tell it the page's address
+ * (the `Referer`), and sends it no cookie of its own. */
+export const ASKING_PHOTON = {
+  referrerPolicy: "no-referrer",
+  credentials: "omit",
+} as const;
+
 /** Photon's «what is around this point», beside its search. */
 export function photonReverseUrl(searchUrl: string = PHOTON_URL): string {
   return searchUrl.replace(/api\/?$/, "reverse");
@@ -61,7 +73,7 @@ const SETTLEMENTS = new Set(["city", "town", "village", "hamlet", "municipality"
 export function photonQuestion(path: string, search: string): string | null {
   const asked = new URLSearchParams(search);
   if (path === "/cities" || path === "/city-suggestions") {
-    const text = asked.get("q")?.trim() ?? "";
+    const text = (asked.get("q")?.trim() ?? "").slice(0, MAX_QUERY_LENGTH).trim();
     if (text === "") {
       return null;
     }
@@ -131,7 +143,8 @@ export function asApiPlaces(path: string, body: unknown): { places: Place[] } {
  * The answer for a city search the API answered «off», from Photon; null
  * when this is not such a search or Photon does not answer either, and the
  * API's own answer then stands. Never throws. `fetchFn` is the browser's
- * own `fetch`: the request carries no key, no cookie and no header.
+ * own `fetch`: the request carries no key, no cookie and no header of
+ * the app's, and does not say which page asked (ASKING_PHOTON).
  */
 export async function cityFallback(
   path: string,
@@ -144,7 +157,10 @@ export async function cityFallback(
     return null;
   }
   try {
-    const response = await fetchFn(question, signal ? { signal } : undefined);
+    const response = await fetchFn(question, {
+      ...ASKING_PHOTON,
+      ...(signal ? { signal } : {}),
+    });
     if (!response.ok) {
       return null;
     }

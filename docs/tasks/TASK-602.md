@@ -191,24 +191,30 @@ dell'informativa resta da approvare nella parte «Privacy»:
   con la corsa) si cancellano con l'account (nome tolto, pezzo che resta
   fatto senza nome) e col gruppo.
 - **La frase dell'informativa**, approvata dall'utente il 2026-12-08
-  («si»), in inglese e in italiano; tedesco, francese e spagnolo nella
+  («si»), in inglese e in italiano, con l'ultima parte corretta lo stesso
+  giorno («Sì, A», ~18:09Z): la prima versione diceva «cancelliamo i tuoi
+  pezzi», ma un pezzo fatto resta disegnato per il gruppo senza nome
+  (parte A, `DELETE /me`); tedesco, francese e spagnolo nella
   parte «Privacy», online **prima** dell'OTA che accende la forma:
 
   > If you take part in a group shape, the group's members see its route
   > and which piece you hold or finished, with your name and photo. They
   > never see your recorded track, your times or your pace. If a member
   > shares the finished shape in the Feed, people outside the group see the
-  > shape and how many members drew it, not your name. We delete your
-  > pieces when you delete your account, and the whole shape when the group
-  > is deleted.
+  > shape and how many members drew it, not your name. When you delete
+  > your account, we remove your name and photo from your pieces: a piece
+  > you drew stays drawn for the group, without your name. We delete the
+  > whole shape when the group is deleted.
 
   > Se partecipi a una forma di gruppo, i membri del gruppo vedono il suo
   > percorso e quale pezzo tieni o hai fatto, con il tuo nome e la tua
   > foto. Non vedono mai la traccia registrata, i tuoi tempi o il tuo
   > passo. Se un membro pubblica nel Feed la forma finita, chi è fuori dal
   > gruppo vede la forma e quanti membri l'hanno disegnata, non il tuo
-  > nome. Cancelliamo i tuoi pezzi quando cancelli l'account, e tutta la
-  > forma quando il gruppo viene cancellato.
+  > nome. Quando cancelli l'account togliamo il tuo nome e la tua foto dai
+  > tuoi pezzi: un pezzo che hai disegnato resta disegnato per il gruppo,
+  > senza il tuo nome. Cancelliamo tutta la forma quando il gruppo viene
+  > cancellato.
 
 ## Le domande per l'utente (una alla volta, ognuna con la proposta)
 

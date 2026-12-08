@@ -13474,6 +13474,13 @@ dell'ADR-0468 si sono fatti più precisi, e uno è cambiato.
    `groupShapes.ts`, non `shapePieces.ts` nell'app), così lo leggono app e
    sito, provato con `fixtures/group-shape-pieces.json` sia in Python sia
    in TS.
+7. **Cancellare l'account** (`DELETE /me`): la forma avviata resta al
+   gruppo, il pezzo tenuto torna libero, il pezzo fatto resta disegnato e
+   contato senza nome né foto. L'ultima parte della frase dell'informativa
+   è corretta di conseguenza, **scelta dell'utente** del 2026-12-08 («Sì,
+   A»): «When you delete your account, we remove your name and photo from
+   your pieces: a piece you drew stays drawn for the group, without your
+   name. We delete the whole shape when the group is deleted.»
 
 **Conseguenze**: il passo del server con la `0116` porta rotte vive ma
 invisibili finché l'app non le usa; la parte B accende l'app dietro il suo

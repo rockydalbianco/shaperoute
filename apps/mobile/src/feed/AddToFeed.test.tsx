@@ -14,6 +14,7 @@ import { startedLabel } from "../activities/activityText";
 import type { ActivitiesPage } from "../api/activities";
 import type { PickFile, Picked } from "../imports/pickActivityFile";
 import { color } from "../theme/tokens";
+import type { HealthRoutes } from "../health/workoutRoutes";
 import { AddToFeed } from "./AddToFeed";
 import { ADD_TO_FEED_ICONS } from "./addToFeedEntries";
 
@@ -50,13 +51,19 @@ async function show(
   available = true,
   onRecord?: () => void,
   picked: Awaited<ReturnType<PickFile>> = file("strava-run.gpx"),
+  routes: HealthRoutes | null = null,
 ) {
   const pickFile: PickFile = jest.fn(async () => picked);
   function WithDoor() {
     const nothing = useActivitiesDoor();
     return (
       <ActivitiesContext.Provider value={{ ...nothing, signedIn: true, ...door }}>
-        <AddToFeed available={available} pickFile={pickFile} onRecord={onRecord} />
+        <AddToFeed
+          available={available}
+          pickFile={pickFile}
+          onRecord={onRecord}
+          routes={routes}
+        />
       </ActivitiesContext.Provider>
     );
   }
@@ -347,4 +354,50 @@ test("the Feed reads again when the sheet closes after an activity was opened, n
   await fireEvent.press(screen.getByRole("button", { name: "Done" }));
   expect(onActivityPosted).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(screen.queryByTestId("past-activity-form")).toBeNull());
+});
+
+// «From Apple Health» (TASK-598 part A): its entry opens the list of the
+// workouts of other apps at once, and one with a route goes to the form.
+
+const HEALTH_START = Date.UTC(2026, 11, 6, 7, 0);
+
+const ROUTES: HealthRoutes = {
+  ask: async () => undefined,
+  workouts: async () => [
+    {
+      id: "suunto",
+      startMs: HEALTH_START,
+      endMs: HEALTH_START + 60_000,
+      metres: 250,
+      sourceName: "Suunto",
+      sport: "running",
+      hasRoute: true,
+    },
+  ],
+  track: async () => ({
+    points: Array.from({ length: 4 }, (_, i) => ({
+      point: [46.01 + i * 0.0005, 11.3] as [number, number],
+      timeMs: HEALTH_START + i * 10_000,
+    })),
+    sport: "running",
+  }),
+};
+
+test("without a reader of Apple Health there is no «From Apple Health»", async () => {
+  await show(spies());
+  await openSheet();
+  expect(screen.queryByText("From Apple Health")).toBeNull();
+});
+
+test("«From Apple Health» opens its list at once; a workout becomes the form, «Save» closes", async () => {
+  const door = spies();
+  const pickFile = await show(door, true, undefined, file("strava-run.gpx"), ROUTES);
+  await openSheet();
+  await fireEvent.press(screen.getByText("From Apple Health"));
+  await fireEvent.press(await screen.findByTestId("health-workout-suunto"));
+  expect(await screen.findByTestId("imported-form")).toBeTruthy();
+  expect(pickFile).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole("button", { name: "Save to My activities" }));
+  expect(door.recordImported).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId("imported-form")).toBeNull();
 });

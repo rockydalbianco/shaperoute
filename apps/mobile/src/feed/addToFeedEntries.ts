@@ -5,7 +5,8 @@ import { t } from "../i18n";
 /**
  * The entries of the Feed's «+» (TASK-481, ADR-0390), in the user's order:
  * «Record now», «Already recorded» (TASK-481 part F), «Photos only», «From
- * a file», then «Sleep» (TASK-467 E),
+ * a file», «From Apple Health» (TASK-598 part A, there only with a reader
+ * of its workouts), then «Sleep» (TASK-467 E),
  * «Gym workout» (TASK-484), «Workout plan» (TASK-485), «Stretching
  * routine» (TASK-466 part EB) and «Recipe» (TASK-564 part C2). Only the ready
  * ones are listed, with no «Soon»: each of the last three adds its own line
@@ -23,6 +24,7 @@ export type AddToFeedEntryId =
   | "done"
   | "photos"
   | "file"
+  | "health"
   | "sleep"
   | "gym"
   | "plan"
@@ -40,6 +42,7 @@ export const ADD_TO_FEED_ICONS = {
   done: require("../../assets/ui/icons/history.png"),
   photos: require("../../assets/ui/icons/images.png"),
   file: require("../../assets/ui/icons/file-up.png"),
+  health: require("../../assets/ui/icons/heart-pulse.png"),
   sleep: require("../../assets/ui/icons/moon.png"),
   gym: require("../../assets/ui/icons/dumbbell.png"),
   plan: require("../../assets/ui/icons/clipboard-list.png"),
@@ -58,6 +61,9 @@ type Ready = {
   record: boolean;
   /** The app was built with the file picker (`filePickerAvailable()`). */
   filePicker: boolean;
+  /** The phone can read Apple Health's workouts and routes (TASK-598 part
+   * A, `healthRoutes()`): false when left out. */
+  health?: boolean;
   /** The sleep is on and the phone can read it (TASK-467 part E): false
    * when left out, as in every build until part C. */
   sleep?: boolean;
@@ -70,6 +76,7 @@ type Ready = {
 export function addToFeedEntries({
   record,
   filePicker,
+  health = false,
   sleep = false,
   recipe = false,
 }: Ready): AddToFeedEntry[] {
@@ -100,6 +107,14 @@ export function addToFeedEntries({
         id: "file",
         title: t("From a file"),
         detail: t("GPX, TCX, FIT or IGC from Strava, Garmin, Komoot…"),
+      },
+    ],
+    [
+      health,
+      {
+        id: "health",
+        title: t("From Apple Health"),
+        detail: t("Workouts with a route from your watch and other apps"),
       },
     ],
     [

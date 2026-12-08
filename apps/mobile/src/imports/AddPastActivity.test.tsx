@@ -8,6 +8,7 @@ import {
   type ActivitiesDoor,
   useActivitiesDoor,
 } from "../activities/activitiesDoor";
+import type { HealthRoutes } from "../health/workoutRoutes";
 import { AddPastActivity } from "./AddPastActivity";
 import type { PickFile, Picked } from "./pickActivityFile";
 
@@ -52,6 +53,7 @@ async function show(
   door: Partial<ActivitiesDoor>,
   picked: Picked | (() => Promise<Picked>),
   available = true,
+  routes: HealthRoutes | null = null,
 ) {
   const pickFile: PickFile =
     typeof picked === "function" ? picked : jest.fn(async () => picked);
@@ -59,7 +61,7 @@ async function show(
     const nothing = useActivitiesDoor();
     return (
       <ActivitiesContext.Provider value={{ ...nothing, signedIn: true, ...door }}>
-        <AddPastActivity available={available} pickFile={pickFile} />
+        <AddPastActivity available={available} pickFile={pickFile} routes={routes} />
       </ActivitiesContext.Provider>
     );
   }
@@ -250,4 +252,77 @@ test("no file chosen: back to the choices, without a word", async () => {
   await fromFile();
   await waitFor(() => expect(screen.getByText("From a file")).toBeTruthy());
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+// «From Apple Health» (TASK-598 part A, ex TASK-312 D): the workouts of
+// other apps with their routes, to the same form as a file.
+
+const HEALTH_START = Date.UTC(2026, 11, 6, 7, 0);
+
+function healthRoutes(): HealthRoutes {
+  return {
+    ask: jest.fn(async () => undefined),
+    workouts: jest.fn(async () => [
+      {
+        id: "coros",
+        startMs: HEALTH_START,
+        endMs: HEALTH_START + 60_000,
+        metres: 250,
+        sourceName: "COROS",
+        sport: "cycling" as const,
+        hasRoute: true,
+      },
+    ]),
+    track: jest.fn(async () => ({
+      points: Array.from({ length: 6 }, (_, i) => ({
+        point: [46.01 + i * 0.0005, 11.3] as [number, number],
+        timeMs: HEALTH_START + i * 10_000,
+      })),
+      sport: "cycling" as const,
+    })),
+  };
+}
+
+test("without a reader of Apple Health there is no «From Apple Health»", async () => {
+  await show(spies(), file("strava-run.gpx"));
+  await fireEvent.press(screen.getByRole("button", { name: "Add past activity" }));
+  expect(screen.queryByText("From Apple Health")).toBeNull();
+});
+
+test("a workout of Apple Health becomes the form, «Imported», and «Save» keeps it", async () => {
+  const door = spies();
+  await show(door, file("strava-run.gpx"), true, healthRoutes());
+  await fireEvent.press(screen.getByRole("button", { name: "Add past activity" }));
+  expect(
+    screen.getByText("Workouts with a route from your watch and other apps"),
+  ).toBeTruthy();
+  await fireEvent.press(screen.getByText("From Apple Health"));
+  await fireEvent.press(await screen.findByTestId("health-workout-coros"));
+  expect(await screen.findByTestId("imported-form")).toBeTruthy();
+  expect(screen.getByText("Imported")).toBeTruthy();
+  expect(screen.getByRole("radio", { name: "Bike", checked: true })).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Save to My activities" }));
+  const [run] = door.recordImported.mock.calls[0] as unknown as [
+    { id: string; request: { source: string; track: unknown[] } },
+  ];
+  expect(run.request.source).toBe("file");
+  expect(run.request.track).toHaveLength(6);
+  expect(door.alreadyKept).toHaveBeenCalledWith(run.id);
+});
+
+test("a workout of Apple Health kept already says so, and «Back to the list» goes back", async () => {
+  const door = { ...spies(), alreadyKept: jest.fn(async () => true) };
+  await show(door, file("strava-run.gpx"), true, healthRoutes());
+  await fireEvent.press(screen.getByRole("button", { name: "Add past activity" }));
+  await fireEvent.press(screen.getByText("From Apple Health"));
+  await fireEvent.press(await screen.findByTestId("health-workout-coros"));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Already in My activities.",
+  );
+  expect(screen.queryByTestId("imported-form")).toBeNull();
+  await fireEvent.press(screen.getByText("From Apple Health"));
+  expect(await screen.findByTestId("health-workouts")).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Back to the list" }));
+  expect(screen.queryByTestId("health-workouts")).toBeNull();
+  expect(screen.getByText("From a file")).toBeTruthy();
 });

@@ -670,12 +670,26 @@ tenuti nel browser. Codice scritto: PR #2241, in bozza fino alla revisione
 di sicurezza (fatta: niente di bloccante, i punti corretti nella stessa
 PR). In `main` da 8bde0373. Spenta senza `SHAPEROUTE_WEB_API_KEY`.
 
-*(parte S2, 9 dicembre 2026)* I limiti per la chiave pubblica del web: PR
-#2246, riletta dal revisore di sicurezza (W1–W4 e poi X1–X3 corretti nella
-stessa PR, ultima versione 1aa93f62).
-`docs/API.md` e `docs/DEPLOY.md`: ancora da scrivere, dopo il merge di S2.
+*(parte S2, 9 dicembre 2026, #2246 in `main` 96e4a32d)* I limiti per la
+chiave pubblica del web (`web_limits.py`), riletti due volte dal revisore
+di sicurezza (W1–W4, poi X1–X3, corretti nella stessa PR). File: i due
+nuovi, `web_session.py`, e una riga in `tools/ci_changes.py`
+(`CROSS_READS`: una prova dell'API legge `hiddenOnWeb.ts` dell'app; il
+file l'ha dato il Coordinatore per quella sola voce). S e S2 vanno sul
+server col passo 50, **inerti**: nessuna variabile del web nel `.env`.
+`docs/API.md` («L'app nel browser») e `docs/DEPLOY.md` («La chiave
+dell'app nel browser») scritti.
 
-Aspetta: A2 al taglio nativo; la parte S dopo l'approvazione della lista
-file da parte del Coordinatore (PR in bozza fino alla sua lettura delle
-minacce e a una revisione di sicurezza a parte); i testi nuovi da far
-approvare.
+*(A2a, 9 dicembre 2026, #2252 in `main` b0ecb2c8)* Il lato dell'app della
+sessione nel browser, quattro moduli che nessun file dell'app importa:
+`webFetch`, `owedSignOut`, `cityFallback` (punto W5), `keptSecrets`; 83
+test. Riletta dal revisore di sicurezza: B1, B2, B6 e parte di B7 corretti
+nella stessa PR; il resto è tra le condizioni dell'accensione («File
+toccati», in fondo alla lista di A2). In `apps/mobile/src/web/` i moduli
+sono dodici.
+
+Aspetta: **A2b** (dipendenze, Metro, `index.web.ts`, cornice, job `web`)
+in bozza fino al taglio nativo, la cui data la decide l'utente; i file
+condivisi a turno, da chiedere al Coordinatore quando parte. Poi le fette
+B–E. L'accensione sul server è della parte E: passi del Coordinatore, col
+sì dell'utente; i testi nuovi da far approvare.

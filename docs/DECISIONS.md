@@ -688,6 +688,8 @@ lasciando le righe d'indice.
 - ADR-0446 — I dati che stanno solo sul telefono (TASK-566): scrittura con la copia accanto (`keptValue`, `ownedKept`), yoga e sci di ogni account, `ownedFile` che non perde il file comune se lo spostamento si interrompe · 2026-12-05 · Attiva
 - ADR-0442 — Le ricette degli utenti (TASK-564): un post senza corsa con la ricetta in `drawings.recipe` e le foto del post, sempre per tutti, senza numeri di calorie, solo alle app che dicono `recipes`; l'elenco `GET /recipes` per lingua e data; le regole accettate tenute sull'account · 2026-12-05 · Attiva (server, parte A)
 - ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
+- ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD (`weather/nwp/v1/m/icon-d2/p/…`, GRIB2 senza bz2), dato solo sulle celle icosaedriche del modello: il lavoro `winds` legge CLAT e CLON una volta per run e dà a ogni punto del reticolo delle Alpi a 0,02° la cella più vicina (solo numpy, nessuna dipendenza nuova); `WindGrid`, i file tenuti e `GET /winds` restano uguali · 2026-12-05 · Attiva
+- ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche per gli sport d'acqua dal lavoro `winds`: ICON-D2 (`U_10M`, `V_10M`, `VMAX_10M`) sul reticolo delle Alpi e ECMWF (`10u`, `10v`, `10fg`) dagli stessi file del vento in quota, tenuti in file `-surface.npz` a parte; `GET /winds/surface` rotta a sé (le app che leggono `GET /winds` non vedono niente di nuovo); nessuna raffica all'ora 0; il vento in quota non si perde se fallisce quello a 10 m; aggiunta D1c: ICON-EU fra ICON-D2 ed ECMWF · 2026-12-05 · Attiva
 - ADR-0428, precisazione E (TASK-533) — La mappa degli spot: una tabella `water_sport_spots` (migrazione `0109`; `water_spots` era già dei punti di «Paddle») estratta da OpenStreetMap (`sport=*` dei quattro, più circoli velici e porti turistici sotto la sola vela), `GET /water-sport-spots` per riquadro e sport come i decolli, «Your outings here» contato sul server dalle sole uscite di chi chiede; nell'app «Spots» terzo tab del modo `water`, spento finché `SPOTS_ON`, la scheda col vento di D · 2026-12-05 · Proposta
 - ADR-0438 — Il motore più veloce senza cambiare percorsi (TASK-553): si toglie solo lavoro ripetuto o su coppie che non possono vincere, con la stessa aritmetica per elemento; ogni parte porta la prova «stessi percorsi» e un confronto su zone vere; le partenze vicine con `forkserver` solo dopo il sì dell'utente · 2026-12-05 · Attiva
 - ADR-0440 — Le foto delle persone come indirizzi (TASK-556): `photo_url` in ogni persona di campanella, posta, liste, gruppi, uscite, live e yoga, e la foto grande del profilo a `/users/{id}/photo?side=256`; il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads` (ADR-0429 esteso); l'app passa agli indirizzi con ripiego · 2026-12-05 · Attiva
@@ -696,6 +698,104 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche dal lavoro `winds`
+
+**Stato**: Attiva · 2026-12-05 · TASK-533 parte D1b (#2083), deciso
+dall'agente su delega dell'utente; lista dei file approvata dal
+Coordinatore (fork 4) il 2026-12-05.
+
+**Contesto**: scelta 4 dell'utente (ADR-0428): una scheda «Wind» ora per
+ora in nodi con raffiche e freccia, dal lavoro `winds` del nostro server,
+senza servizi terzi. Il vento del parapendio (850–500 hPa) sull'acqua non
+serve. Misure del 2026-12-05 nel task file («Parte D»).
+
+**Decisione**:
+
+1. **Le fonti**: ICON-D2 `U_10M`, `V_10M` e `VMAX_10M` (file a parte nel
+   nuovo albero DWD, ~116 MB a corsa), sulle celle e poi sul reticolo delle
+   Alpi a 0,02° come il vento in quota (ADR-0388, precisazione); ECMWF
+   `10u`, `10v`, `10fg` dagli stessi file a passi del vento in quota, per
+   intervallo di byte (+2,1 MB a passo).
+2. **La raffica**: la più forte dell'ora prima (ICON-D2) o delle 3 ore
+   prima (ECMWF); all'ora 0 della corsa nessuna, per tutte e due (ICON-D2
+   lì dà un valore quasi istantaneo, che non è una raffica).
+3. **File a parte**: `SurfaceGrid`, `{fonte}-{zona}-surface.npz` accanto ai
+   file del vento in quota; ogni lettore legge solo i suoi.
+4. **La scelta del modello**: ICON-D2 dove ha un valore nel punto più
+   vicino, poi ECMWF; freschezza come il vento in quota (12 h / 36 h).
+5. **Una rotta a sé**, `GET /winds/surface`: `{source, run, attribution,
+   lat, lon, hours: [{time, speed_ms, from_deg, gust_ms}]}`, da adesso in
+   poi, il posto a 2 decimali. `GET /winds` resta com'era: l'app già sui
+   telefoni non cambia.
+6. **Il lavoro**: per ICON-D2 il vento in quota e quello a 10 m si tengono
+   o si perdono ognuno per conto suo; il lavoro fallisce solo se non tiene
+   niente. Cron e argomenti uguali.
+
+**Scartate**: aggiungere i campi a `GET /winds` (le app 1.2.0 controllano
+la forma della risposta); il ritaglio di ICON-D2 su tutto il suo dominio
+(~140 MB di memoria nell'API per il Mare del Nord e il Baltico, che ECMWF
+copre); `100u`/`100v` (il vento a 100 m non è quello sull'acqua).
+
+**Conseguenze**: fuori dal riquadro delle Alpi (Sardegna, Sud Italia,
+Francia del Sud, Spagna, Grecia, Mare del Nord) il vento a 10 m è ECMWF a
+~25 km, grezzo per le brezze di costa: ICON-EU (DWD, ~5 km) è una domanda
+all'utente, fatta il 2026-12-05. La memoria dell'API cresce di ~25–30 MB.
+
+**Aggiunta D1c (2026-12-05, sì dell'utente «Sì, aggiungi ICON-EU»)**:
+ICON-EU (`U_10M`, `V_10M`, `VMAX_10M`, 0–48 h) sulle sue celle e poi su
+un reticolo dell'Europa (35–72 N, 12 W–35 E) a 0,0625°, scatole da 0,2°;
+solo il vento a 10 m, non quello in quota. Ordine: ICON-D2, ICON-EU,
+ECMWF; ICON-EU fresco per 18 h. Il lavoro prende le corse delle 00, 06,
+12 e 18 (~3,5 h dopo), `winds.job icon-eu` con una riga di cron sua.
+~155 MB e 1–2 min a giro, file ~20 MB, memoria dell'API ~+65 MB. Oltre
+70,5 N (fuori dal dominio di ICON-EU) resta ECMWF.
+
+## ADR-0388, precisazione (TASK-533 D1a) — ICON-D2 dal nuovo albero di DWD, sulle celle del modello
+
+**Stato**: Attiva · 2026-12-05 · TASK-533 parte D1a (#2062), deciso
+dall'agente su delega dell'utente; via del Coordinatore (fork 4) lo stesso
+giorno, come riparazione.
+
+**Contesto**: il lavoro `winds` (TASK-479 H) scaricava ICON-D2 da
+`opendata.dwd.de/weather/nwp/icon-d2/grib/`, un file bz2 per variabile,
+livello e ora sul reticolo lat-lon regolare. Dal 2026-12-03 quel percorso
+dà 404: sotto `weather/nwp/` resta solo `v1/`, e lì ICON-D2 c'è solo sulle
+celle icosaedriche del modello (`gridType = unstructured_grid`, 542 040
+celle, ~1,7 km), GRIB2 con compressione CCSDS, i centri delle celle nei
+campi `CLAT` e `CLON` di ogni run. Sul server il lavoro falliva dalla corsa
+delle 12:15 del 2026-12-03 e `GET /winds` dava ECMWF a 0,25° anche sulle
+Alpi.
+
+**Decisione**:
+
+1. **Gli indirizzi nuovi**: `…/v1/m/icon-d2/p/{U,V}/lvt1/100/lv1/{Pa}/r/
+   {YYYY-MM-DDTHH:MM}/s/PT{HHH}H00M.grib2` per i livelli di pressione
+   (tipo 100, il livello in pascal) e `…/p/{CLAT,CLON}/r/{run}/s/
+   PT000H00M.grib2` per le celle. I «:» vanno bene scritti così.
+2. **Dalle celle al reticolo di prima**: ogni punto del reticolo delle Alpi
+   a 0,02° (43,5–48,5 N, 4,5–17,5 E, come i file regolari di prima) prende
+   il valore della cella più vicina. Solo numpy: le celle in scatole da
+   0,1°, la più vicina cercata nelle nove scatole intorno; più lontano di
+   una scatola (est-ovest, alla latitudine più larga) un punto è fuori dal
+   modello e resta vuoto. Distanze in metri su piano locale.
+3. **Celle dello stesso run**: CLAT e CLON si leggono una volta per run; un
+   campo con un altro `uuidOfHGrid` è rifiutato e il run di ICON-D2 non si
+   tiene (resta quello di prima, o ECMWF).
+4. **Niente cambia fuori dal lavoro**: `WindGrid`, i file `.npz`,
+   `GET /winds`, il cron e l'app restano uguali.
+
+**Scartate**: scipy (`cKDTree`), una dipendenza nuova per una ricerca che
+numpy fa in pochi secondi; l'interpolazione fra tre celle, inutile a
+0,02° con celle a ~1,7 km; un servizio terzo che rigriglia (ADR-0388: solo
+DWD ed ECMWF dal nostro server).
+
+**Conseguenze**: DWD lascia vuote a tutti i livelli le celle della cornice
+del dominio (16 968, una fascia di ~10 km): dentro il riquadro delle Alpi la
+striscia 43,5–43,6 N e il bordo est, il 2 % dei punti. Lì
+`WindStore.best()` salta ICON-D2 (nessun vento a 500 hPa nel punto) e dà
+ECMWF. Ogni run scarica ~270 MB invece di ~380 MB. Lo step sul server (deploy e un giro a mano) è del Coordinatore
+col sì dell'utente.
 
 ## ADR-0428, precisazione F (TASK-533) — I quattro sport d'acqua sull'Apple Watch
 

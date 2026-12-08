@@ -87,9 +87,9 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
-  ADR-0428; 0, A, B1–B3 e C in `main`: C1 #1944 (sul server dal passo
-  40), C2 #1952, C3 #1989 (`43061ff5`, stagione, grafici, Personalizza).
-  Resta di C l'OTA 35 e la prova sul telefono. Poi B2b dopo #1798, D, E.
+  ADR-0428; 0, A, B1–B3, B2b, C in `main` (OTA 35 fino a C). D tutta in
+  `main` (D1a/D1b sul server, step 43/44; D1c ICON-EU #2101 allo step 45;
+  D2 scheda «Wind» #2109 nell'OTA 38, provata sul telefono); poi E.
   File: lista nel task file · `tasks/TASK-533.md`
 - **TASK-548 — Lezioni di yoga online tenute da insegnanti** · ADR-0432;
   parte 0 chiusa il 2026-12-03: dal vivo sul link dell'insegnante, pagate

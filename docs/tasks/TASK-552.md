@@ -790,6 +790,12 @@ con la riga «come si prende»:
   perché allungare `PROFILE_BADGES` rompe il controllo dei tipi dell'app.
   Mancano il passo server, che prepara il Coordinatore con il sì
   dell'utente, e l'OTA 41.
+- G2: #2232 in main 042eca81 (2026-12-09). Condividendo una partita di
+  calcio o calcetto, l'immagine è la scheda del post da sola, come il nuoto
+  in piscina, da tutti e tre i «Condividi» che c'erano già: fine partita,
+  «Le mie attività», il proprio post nel Feed. Senza la partita (server
+  vecchio, nessuna risposta) resta la locandina. Nessun testo nuovo, solo
+  app: esce con il prossimo OTA.
 
 Al chiuso i km sono stimati dai passi: per «10 km in una partita» contano
 solo le partite all'aperto. Le altre contano anche al chiuso. Tedesco,

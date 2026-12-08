@@ -93,7 +93,7 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
 | 2 | Cosa vede? | Parola + numero 0–100 + 2 motivi | **Sì, così** (2026-12-09: «Parola+numero+2 motivi») |
 | 3 | Battito a riposo e HRV da Apple Salute? | Sì, se c'è un orologio; senza, il resto | **Sì, se c'è l'orologio** (2026-12-09); serve la frase della privacy approvata, parte D probabilmente nativa |
 | 4 | «How do you feel?» la mattina? | Sì, un tocco, facoltativa | **Sì, facoltativa** (2026-12-09); senza risposta non toglie punti |
-| 5 | La FTP per i watt? | La scrive l'utente o test dei 20 minuti guidato; senza misuratore, battito o sensazione | — |
+| 5 | La FTP per i watt? | La scrive l'utente o test dei 20 minuti guidato; senza misuratore, battito o sensazione | **Sì, così** (2026-12-09: «La scrivo o test 20 min»); FTP = 95% della media dei 20 minuti |
 | 6 | Serve un account? | No: calcoli e dati solo sul telefono | — |
 | 7 | Notifica la mattina? | Non adesso | — |
 | 8 | La frase fissa sotto il numero | «A suggestion from your data. Listen to your body.» | — |

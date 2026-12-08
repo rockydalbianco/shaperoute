@@ -327,6 +327,10 @@ quest'ordine; le risposte si scrivono qui con data e parole:
    «I'm 18 or older», vecchi e nuovi post «Everyone» a forma, «Remove from
    gallery» per post, link dalla home con 12 disegni).
 2. Cosa mostra una scheda (punto 3) e le pagine per forma (punto 9).
+   **Approvata** dall'utente il 2026-12-08: «Sì, così» (linea senza mappa
+   né coordinate, 300 m tagliati, forma, sport, km, «by {username}»; niente
+   titolo, paese, foto, tempi, nessun link a `/p/`; pagine generale, per
+   forma, `words/`, `drawings/`; niente pagine per città).
 3. Il sì per email a parole, foto e disegni a mano (punto 5).
 4. La riga della privacy, in inglese e in italiano (punto 7).
 5. I motori di ricerca (punto 8) e i testi visibili.

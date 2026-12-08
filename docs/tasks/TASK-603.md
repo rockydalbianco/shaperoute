@@ -89,7 +89,7 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
 
 | # | Domanda | Proposta | Risposta |
 |---|---|---|---|
-| 1 | Dove sta? | Scheda in cima a «Today» nella modalità Allenamento + una pagina sua | chiesta il 2026-12-09 |
+| 1 | Dove sta? | Scheda in cima a «Today» nella modalità Allenamento + una pagina sua | **Sì, così** (2026-12-09: «Today + pagina sua») |
 | 2 | Cosa vede? | Parola + numero 0–100 + 2 motivi | — |
 | 3 | Battito a riposo e HRV da Apple Salute? | Sì, se c'è un orologio; senza, il resto | — |
 | 4 | «How do you feel?» la mattina? | Sì, un tocco, facoltativa | — |

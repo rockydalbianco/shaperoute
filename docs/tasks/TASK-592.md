@@ -190,10 +190,10 @@ risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
 | 2026-12-07 17:13:52 | scelte 6–10: «Sì, tutte» |
 | 2026-12-07 17:22:13 | i testi en/it: «Sì, approvo» |
 | 2026-12-07 17:24:20 | il paragrafo della privacy «Live map»: «Sì, approvo» |
-| 2026-12-08 15:36 circa | scelta 13, le bozze degli schermi: «Sì, vanno bene» |
-| 2026-12-08 15:40 circa | lo stile: «rendili un pelo più moderni e futuristici stile apple magari con più colori» |
-| 2026-12-08 15:50 circa | la bozza 2 (vetro, un colore per sport): «Sì, questa» |
-| 2026-12-08 16:00 circa | i cinque testi nuovi degli schermi: «Sì, approvo» |
+| 2026-12-08 15:37:09 | scelta 13, le bozze degli schermi: «Sì, vanno bene» |
+| 2026-12-08 15:37:41 | lo stile: «rendili un pelo più moderni e futuristici stile apple magari con più colori» |
+| 2026-12-08 15:40:48 | la bozza 2 (vetro, un colore per sport): «Sì, questa» |
+| 2026-12-08 15:41:53 | i cinque testi nuovi degli schermi: «Sì, approvo» |
 
 ## Proposta
 

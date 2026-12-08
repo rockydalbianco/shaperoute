@@ -2116,7 +2116,13 @@ l'app, come «Find friends»:
   (foto, commenti, reazioni, «Start», «Draw it near me», «Edit the
   drawing»). Se chi legge non può vederlo, o non c'è più, al posto della
   scheda c'è «This post is no longer available.», che non si tocca: vale
-  anche per chi l'ha mandato. Nella lista «🗺️ Post»; VoiceOver legge
+  anche per chi l'ha mandato. **Un piano della palestra o una routine di
+  stretching** si mandano allo stesso modo (TASK-562, scelta dell'utente
+  del 2026-12-05): la scheda dice in alto «WORKOUT PLAN» o «STRETCHING
+  ROUTINE» (su due righe se serve), poi il titolo, o il nome del piano, e
+  «by {user}», senza linea né km; un tocco apre il post. Un'app che non
+  dice `plans` / `routines` in `X-MuW-Reads` vede «This post is no longer
+  available.». I post di sole foto e della notte di sonno non si mandano. Nella lista «🗺️ Post»; VoiceOver legge
   titolo, autore e km. Il «+» della conversazione non ha i post. L'app
   dice `post` in `X-MuW-Reads` solo nelle chiamate dei messaggi
   (`api/messages.ts`).

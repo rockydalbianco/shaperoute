@@ -223,6 +223,10 @@ Le risposte si scrivono qui sotto, con la data.
 1. **Chi avvia** (2026-12-08): «Sì, ogni membro». Ogni membro crea una
    forma di gruppo; admin e co-admin possono annullarla; una sola forma
    attiva per gruppo alla volta.
+2. **I pezzi** (2026-12-08): «Sì, ognuno sceglie». Ogni membro tocca un
+   pezzo libero sulla mappa («Take this piece»), uno alla volta come nel
+   Gioca; finito o lasciato, ne prende un altro. N lo sceglie chi crea, da
+   2 al numero dei membri, al più 20.
 
 ## File toccati
 

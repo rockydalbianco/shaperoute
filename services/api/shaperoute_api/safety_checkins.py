@@ -862,16 +862,25 @@ class SafetyCheckins:
         (the chat, each person's push, the letter), the whole at the end
         (`alert_sent_at`): a round stopped half way, or a part that failed,
         sends the rest again RESEND_AFTER later, at most MAX_ALERT_TRIES
-        times. «I'm OK» or «I've arrived» meanwhile stops it."""
+        times. «I'm OK», «I've arrived» or the end of the share meanwhile
+        stops it: the state is read again before each push and the letter.
+
+        The token of the contacts' link travels only in the letter. Until
+        the letter left, each try makes a new one: nobody has the old one,
+        the chat and the pushes carry none. Once it left, the token stays,
+        so the link in the letter keeps working."""
         token = secrets.token_urlsafe(TOKEN_BYTES)
         with self.database.connect() as conn:
             row = conn.execute(
-                "UPDATE safety_checkins c SET alert_token_hash = %s,"
+                "UPDATE safety_checkins c SET alert_token_hash = CASE"
+                " WHEN c.alert_mailed_at IS NULL THEN %s"
+                " ELSE c.alert_token_hash END,"
                 " alert_tries = c.alert_tries + 1, updated_at = %s"
                 " FROM live_shares s WHERE s.id = c.share_id AND c.share_id = %s"
                 " AND c.state = 'alerted' AND c.alert_sent_at IS NULL"
                 " AND c.alert_tries < %s"
                 f" RETURNING {CHECKIN_COLUMNS}, c.alert_chat_at, c.alert_mailed_at,"
+                " c.alert_tries,"
                 " s.user_id, s.activity",
                 (token_hash(token), now, share_id, MAX_ALERT_TRIES),
             ).fetchone()
@@ -905,11 +914,15 @@ class SafetyCheckins:
                         " WHERE share_id = %s",
                         (now, share_id),
                     )
-        if not self._still_warned(share_id):
+        if not self._still_warned(share_id, now):
             return True
         for person in people:
             if person["told_at"] is not None:
                 continue
+            # Expo may take seconds for each person: «I'm OK» may come
+            # between two.
+            if not self._still_warned(share_id, now):
+                return True
             told = self._deliver(
                 PushEvent(
                     "safety_alert",
@@ -931,6 +944,8 @@ class SafetyCheckins:
                     (now, share_id, person["id"]),
                 )
         if row["alert_mailed_at"] is None:
+            if not self._still_warned(share_id, now):
+                return True
             mailed = self._mail(
                 SafetyLetter(
                     kind="alert",
@@ -955,7 +970,13 @@ class SafetyCheckins:
             else:
                 sent = False
         if not sent:
-            log.warning("safety check-ins: a warning is sent again later")
+            if row["alert_tries"] >= MAX_ALERT_TRIES:
+                log.error(
+                    "safety check-ins: a warning did not leave after %d tries",
+                    MAX_ALERT_TRIES,
+                )
+            else:
+                log.warning("safety check-ins: a warning is sent again later")
             return True
         with self.database.connect() as conn:
             conn.execute(
@@ -964,21 +985,25 @@ class SafetyCheckins:
             )
         return True
 
-    def _still_warned(self, share_id: UUID) -> bool:
-        """After the chat: whether the check-in is still `alerted`. If «I'm
-        OK» or «I've arrived» came meanwhile, the chat may have given the
-        share back to the people the warning added: taken back again, and
-        no push nor letter follows."""
+    def _still_warned(self, share_id: UUID, now: datetime) -> bool:
+        """Whether the check-in is still `alerted` and its share has not
+        ended. If «I'm OK» or «I've arrived» came meanwhile, the chat may
+        have given the share back to the people the warning added: taken
+        back again, and no push nor letter follows. A share ended is closed
+        by the next round (_end_warned)."""
         with self.database.connect() as conn:
-            conn.execute(
-                "SELECT 1 FROM live_shares WHERE id = %s FOR UPDATE", (share_id,)
-            )
+            share = conn.execute(
+                f"SELECT {SHARE_COLUMNS} FROM live_shares WHERE id = %s FOR UPDATE",
+                (share_id,),
+            ).fetchone()
             row = conn.execute(
                 "SELECT state FROM safety_checkins WHERE share_id = %s FOR UPDATE",
                 (share_id,),
             ).fetchone()
-            if row is not None and row["state"] == "alerted":
-                return True
+            if share is None or row is None:
+                return False
+            if row["state"] == "alerted":
+                return not _ended(share, now)
             _take_back(conn, share_id)
         return False
 

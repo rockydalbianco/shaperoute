@@ -706,7 +706,7 @@ lasciando le righe d'indice.
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
 - ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
-- ADR-0465 — La forma sull'orologio come percorso da seguire (TASK-599): l'Apple Watch e Wear OS col «Send to watch» di oggi; Garmin, COROS e Suunto prima con un file (corso FIT scritto dal motore senza dipendenze, o GPX) dal foglio di condivisione, poi con l'invio diretto sugli account di 598; nessuna migrazione nel gruppo A · 2026-12-08 · Proposta
+- ADR-0465 — La forma sull'orologio come percorso da seguire (TASK-599): l'Apple Watch e Wear OS col «Send to watch» di oggi; Garmin, COROS e Suunto prima con un file (corso FIT scritto dal motore senza dipendenze, o GPX) dal foglio di condivisione, poi con l'invio diretto sugli account di 598; nessuna migrazione nel gruppo A · 2026-12-08 · Accettata
 
 
 ## Voci nuove
@@ -13148,8 +13148,8 @@ confrontare prima e dopo la parte A.
 
 ## ADR-0465 — La forma sull'orologio come percorso da seguire: prima il file, poi l'invio diretto
 
-**Data**: 2026-12-08 · **Stato**: Proposta (le domande di prodotto in
-`tasks/TASK-599.md` §6 aspettano l'utente) · **Task**: TASK-599 · numero
+**Data**: 2026-12-08 · **Stato**: Accettata (le tre scelte di prodotto
+approvate dall'utente il 2026-12-08, una alla volta, `tasks/TASK-599.md` §6) · **Task**: TASK-599 · numero
 dal Coordinatore (fork 6) · tecnica decisa dall'agente su delega
 dell'utente
 
@@ -13179,8 +13179,9 @@ oggi (ADR-0033) è una traccia sola, senza svolte.
    della richiesta fuori da `schemas.py`. Non tiene niente: **nessuna
    migrazione** nel gruppo A. Nel gruppo B una tabella solo se un marchio
    vuole l'id del corso per sostituirlo (numero dal Coordinatore allora).
-5. **Il bottone resta uno**, ⌚︎ «Send to watch», che apre un foglio coi
-   marchi (posizione e testi: domande all'utente).
+5. **Il bottone resta uno**, ⌚︎ «Send to watch» sotto il cuore, ora per
+   tutti, che apre un foglio coi marchi (Garmin, COROS, Suunto, «Other
+   watch (GPX)», più Apple Watch o Wear OS se abbinati); testi approvati.
 6. **Al taglio nativo nessun codice nuovo**: restano le prove al polso.
 
 **Scartato**: aspettare gli account per fare tutto in una volta (Garmin

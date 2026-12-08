@@ -1,8 +1,8 @@
 # TASK-599 — La forma sull'orologio, come percorso da seguire
 
-**Stato**: In corso — parte 0 (solo documenti) scritta l'8 dicembre 2026.
-Niente codice prima delle tre risposte dell'utente (§6) e del via del
-Coordinatore (fork 6).
+**Stato**: In corso — parte 0 (solo documenti) chiusa l'8 dicembre 2026:
+le tre risposte dell'utente in §6, testi approvati. Niente codice prima del
+via del Coordinatore (fork 6) alla parte A.
 **Fase**: prodotto (analisi di mercato del 2026-12-07, §4(b) punto 7) ·
 **Branch**: `docs/TASK-599-part-0` (parte 0, senza PR), poi un branch per
 parte · **ADR**: ADR-0465 · numeri dal Coordinatore (fork 6) il 2026-12-08
@@ -155,7 +155,10 @@ Risposte:
    mappa del percorso, visibile a tutti; un tocco apre il foglio coi
    marchi. Non nelle schede di Explore. `FavoriteHeart.tsx` non cambia.
 
-### Testi proposti (domanda 3)
+3. 2026-12-08, **«Sì, approvati»**: i testi della tabella qui sotto, in
+   tutte e cinque le lingue.
+
+### Testi approvati (domanda 3)
 
 «Send to watch» c'è già in tutte le lingue; «Apple Watch», «Garmin»,
 «COROS», «Suunto» restano uguali. Il francese col «tu» (TASK-590 B1).
@@ -177,3 +180,5 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
 
 - 2026-12-08 — parte 0 scritta (sessione `task-599-shape-to-watch`):
   mappa di ciò che c'è, piano A/B/C, file, ADR-0465 in bozza.
+- 2026-12-08 — tre risposte dell'utente (§6), testi approvati; ADR-0465
+  accettata. Parte 0 chiusa; la parte A aspetta il via di fork 6.

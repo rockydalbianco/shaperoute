@@ -278,7 +278,18 @@ Stretching.
 
 File (lista mandata al Coordinatore): `yoga/courses.ts`,
 `yoga/courseText.ts`, i18n ×4, `yoga/courses.test.ts`,
-`yoga/courseText.test.ts`, `yoga/CoursesPage.test.tsx`.
+`yoga/courseText.test.ts`, `yoga/CoursesPage.test.tsx`; più
+`yoga/YogaPractice.test.tsx` (solo il conteggio dei corsi, 9 → 17), tutti
+e 10 approvati dal Coordinatore.
+
+## Parte B — codice e foto (2026-12-08)
+
+PR #2224 da main 9f29c88b (dopo la A3): 8 corsi, 22 tappe, 110 giorni;
+i testi nel codice sono parola per parola quelli approvati. Test toccati
+in locale verdi (yoga, i18n, stretch: 94 suite, 755 test). Foto dal
+simulatore in `out/yoga-corsi/v2/shots/b-it-*.png` (pagina dei corsi con
+17, gli 8 nuovi, «Percorso di 30 giorni», «Braccia e capovolte»), mandate
+all'utente. Va nell'OTA 41 insieme alla A3.
 
 ## File toccati
 
@@ -300,7 +311,8 @@ Lista delle parti, **da approvare dal Coordinatore** prima del codice:
   conteggio che lascia fuori anche `YOGA_MORE_EXERCISES` (aggiunto il
   2026-12-08).
 - **B**: `apps/mobile/src/yoga/courses.ts`, `courses.test.ts`,
-  `courseText.ts`, `courseText.test.ts`; i18n.
+  `courseText.ts`, `courseText.test.ts`, `CoursesPage.test.tsx`,
+  `YogaPractice.test.tsx` (conteggio); i18n.
 
 ## Fuori scope
 

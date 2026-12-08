@@ -677,6 +677,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0439 — MapLibre dentro l'app (TASK-557 F): la libreria della mappa viaggia con l'app dentro il JS e va in linea nelle pagine, non arriva più da unpkg; sostituisce la parte «unpkg» dell'ADR-0029; solo JS, esce con un OTA · 2026-12-05 · Proposta
 - ADR-0441 — Tutti i tasti in stile Liquid Glass (TASK-561): la «Capsula» di ADR-0383 sui tasti, una famiglia sola di pillole di vetro, cerchi di vetro per i tasti tondi, il giallo resta giallo col filo di luce; scelta dell'utente: B (velatura su tutti i tasti più il vetro vero sui tasti che galleggiano), OTA · 2026-12-05 · Attiva
 
 
@@ -11448,3 +11449,62 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0439 — MapLibre dentro l'app, non più da unpkg
+
+**Data**: 2026-12-05 · **Stato**: Proposta (attiva col merge della parte F)
+· **Task**: TASK-557 parte F · numero dal Coordinatore (fork 4) · deciso
+dall'agente su delega dell'utente, scelte confermate dal Coordinatore;
+il testo della privacy l'ha scelto l'utente il 2026-12-05 · Sostituisce la
+parte «unpkg» dell'ADR-0029
+
+**Contesto.** Le pagine della mappa (WebView con `source={{ html }}`, ADR-0029),
+la mappa sotto il video compresa, caricano MapLibre GL JS 5.24.0 da unpkg, con
+SRI, a ogni avvio a freddo: 1,06 MB di JS (275 KB compressi) e 70 KB di CSS.
+Senza unpkg raggiungibile la mappa non parte, e unpkg vede ogni avvio.
+
+**Decisione.**
+
+1. La libreria viaggia con l'app, dentro il codice JS:
+   `apps/mobile/vendor/mapLibreSource.ts` tiene lo script e lo stile come due stringhe, con la licenza BSD-3 in
+   testa. Lo scrive `scripts/copy-maplibre.mjs` dai file della versione di
+   `mapPage.ts`, e li rifiuta se il loro sha384 non è l'SRI di prima; lo
+   ricontrolla `mapLibreSource.test.ts`. **Niente `maplibre-gl` in
+   `package.json`, niente asset, nessuna modifica di Metro.** `vendor/` =
+   codice di terzi generato, fuori dai test che leggono il codice dell'app
+   (sotto `src/` una libreria minificata li fa rossi: `fontSize:48`).
+2. I costruttori delle pagine scrivono due segni (`MAPLIBRE_STYLE_SLOT`,
+   `MAPLIBRE_SCRIPT_SLOT`) dove prima c'erano i tag di unpkg. `withMapLibre`
+   ci mette la libreria in linea quando la pagina va alla sua WebView, una
+   volta per pagina, nel `useMemo` che già la costruiva. Così le pagine nei
+   test restano piccole, e i loro script si provano senza la libreria.
+   L'origine delle pagine non cambia: tile e API non vedono un'origine nuova.
+3. Con `inlineRequires` (ADR-0404) il modulo da un megabyte si carica alla
+   prima mappa, non all'apertura dell'app.
+4. Prima della PR si misura al simulatore il costo della pagina da 1,1 MB
+   (bridge e lettura nella WebView) contro unpkg. Se pesa, si passa alla
+   pagina scritta su file accanto alla libreria e caricata con
+   `allowingReadAccessToURL`, come il motore (`PhoneEngineView`).
+5. Esce con un **OTA**: cambia solo il JS. L'impronta non c'entra, perché
+   non si tocca nemmeno `metro.config.js`.
+
+**Scartato**:
+- aggiungere `maplibre-gl` alle dipendenze: una dipendenza nuova per due file;
+- i file come asset `.js.txt`/`.css.txt` letti con expo-asset (la prima
+  idea): servono `txt` nelle `assetExts` di Metro, che jest-expo non conosce,
+  una lettura asincrona prima di ogni mappa, e i test di ogni componente con
+  una mappa da cambiare;
+- `injectedJavaScriptBeforeContentLoaded`: su Android non è affidabile;
+- la pagina su file subito: cambia l'origine e il modo in cui otto WebView
+  ricevono la pagina, da provare prima.
+
+**Conseguenze**:
+- il bundle JS dell'OTA cresce di circa 1,1 MB (circa 285 KB compressi);
+- la mappa si apre anche senza unpkg (le tile restano in rete);
+- aggiornare MapLibre vuol dire cambiare versione e SRI in `mapPage.ts` e
+  rilanciare lo script;
+- three.js di `share/videoPage.ts` resta su unpkg fino a una parte sua. Per
+  questo la riga della privacy su unpkg non sparisce: diventa «unpkg serve
+  la libreria degli animali 3D del video, quando ne crei uno.» nelle 5
+  lingue. Esce in un commit a parte, al turno della privacy dato dal
+  Coordinatore, nello stesso OTA della F.

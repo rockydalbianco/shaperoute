@@ -99,7 +99,7 @@ describe("«Practice»", () => {
     await press("yoga-part-courses");
     expect(radio("yoga-part-courses").checked).toBe(true);
     expect(screen.getByTestId("yoga-courses")).toBeOnTheScreen();
-    expect(screen.getAllByTestId(/^yoga-course-course_[a-z]+$/)).toHaveLength(9);
+    expect(screen.getAllByTestId(/^yoga-course-course_[a-z]+$/)).toHaveLength(17);
     expect(screen.queryByTestId("yoga-group-goals")).toBeNull();
     await press("yoga-course-course_toes");
     expect(screen.getByRole("header", { name: "Touch your toes" })).toBeOnTheScreen();

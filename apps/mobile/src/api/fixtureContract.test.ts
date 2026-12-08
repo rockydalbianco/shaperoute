@@ -115,6 +115,9 @@ const NOT_READ_BY_THE_APP = new Set([
   "live-cheer-pref",
   "live-cheer-sent",
   "live-cheers",
+  // «Public gallery» has no app screen yet (TASK-596 part C reads them).
+  "gallery-switch",
+  "drawing-gallery",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

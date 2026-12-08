@@ -5729,6 +5729,47 @@ migrazione `0092_track_photos.sql` (`DATABASE.md`).
   lo ignora; un'API di prima non lo ha (l'app non offre la foto sui
   disegni degli altri).
 
+### Gallery (TASK-596 parte A, ADR-0462)
+
+La galleria pubblica di GPS art su `getmuw.app/gallery/`, solo coi
+disegni di chi l'ha chiesto. La parte A tiene **soltanto i consensi**:
+nessuna pagina, nessun endpoint aperto senza account; le pagine le scrive
+la parte B. Tipi in `shared-types` (`gallery.ts`), esempi in
+`fixtures/gallery-switch.json` e `fixtures/drawing-gallery.json`; il
+codice e le condizioni (`GALLERY_SQL`, `GALLERY_STATE_SQL`) in
+`gallery.py`, la migrazione `0114_gallery.sql` (`DATABASE.md`).
+
+| Endpoint | Account | Cosa | Risposta |
+|---|---|---|---|
+| `GET /me/gallery` | sì | «Public gallery» | `200` `{ "gallery": false }` |
+| `PUT /me/gallery` | sì | lo accende o lo spegne, corpo `{ "gallery": true, "adult": true }` | `200` `{ "gallery": true }`, `422` |
+| `GET /drawings/{id}/gallery` | sì, il proprietario | come sta il disegno nella galleria | `200` `{ "gallery": "in" }`, `404` |
+| `PUT /drawings/{id}/gallery` | sì, il proprietario | «Remove from gallery» / «Show in gallery», corpo `{ "in_gallery": false }` | `200` `{ "gallery": "out" }`, `404`, `422` |
+
+- **Spento all'inizio** per tutti, anche gli account di prima. Acceso
+  **solo con `adult: true`** («I'm 18 or older», che l'app chiede ogni
+  volta): senza, `422 invalid_request` «To show your drawings in the
+  gallery, confirm that you are 18 or older.». Riacceso tiene la data della
+  prima volta; spegnerlo non chiede niente.
+- **Chi entra** (`GALLERY_SQL`): un disegno `everyone`, non nascosto, con
+  una linea, che ha seguito un percorso disegnato (`runs.route`: una forma,
+  una parola, una foto o un disegno a mano; mai una corsa senza percorso né
+  un post di sole foto), di un autore non nascosto con l'interruttore
+  acceso, non tolto dal proprietario; e una **forma del catalogo**
+  (`runs.shape`), oppure una parola, una foto o un disegno a mano che chi
+  gestisce MuW ha lasciato entrare (`gallery_review = 'shown'`).
+- **`gallery`**, la risposta dei due endpoint del disegno: `in`, `out`
+  (tolto dal proprietario), `waiting` (da guardare), `kept_out` (guardato e
+  lasciato fuori); `null` per un disegno che non è candidato (interruttore
+  spento, non «Everyone», senza percorso, nascosto). **Solo al
+  proprietario**: il disegno di un altro, un id che non c'è o che non è un
+  UUID rispondono `404` «No drawing with this id.», uguali.
+- **I disegni non cambiano**: `GET /drawings/{id}`, il feed e gli elenchi
+  non dicono niente della galleria, a nessuno. Un'app di prima non vede
+  niente di nuovo; l'app chiede lo stato quando apre il «…» del proprio
+  post (parte C).
+- Tolto resta tolto anche se l'interruttore si spegne e si riaccende.
+
 ### Shape game (TASK-296, ADR-0255)
 
 Il gioco delle forme, parte A: che cosa vale una corsa salvata e le forme

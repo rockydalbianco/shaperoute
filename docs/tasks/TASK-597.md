@@ -1,0 +1,389 @@
+# TASK-597 — Il controllo di sicurezza per chi esce da solo
+
+**Stato**: In corso — parte 0 (solo documenti): scelte di prodotto
+dell'utente, una alla volta
+**Fase**: 5 · **Branch**: `docs/TASK-597-part-0` (parte 0, senza PR: entra
+col lotto di documenti del Coordinatore) · **ADR**: ADR-0463 · numeri dal
+Coordinatore (fork 6, 2026-12-08)
+**Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
+(ADR-0381, la live in chat).
+
+## Obiettivo
+
+Dall'analisi di mercato del 2026-12-07
+(`out/analisi-mercato-2026-12-07/ANALISI.md`, §4a, voce 5, «Sicurezza per
+chi esce da solo»); l'utente il 2026-12-08: «Sì, i 5 rapidi», poi «Sì,
+avvia la 597 e la 600».
+
+Il link dal vivo per chi non ha l'app c'è già (TASK-424). Manca il
+**controllo**: se non torno entro un'ora scelta, o resto fermo troppo a
+lungo, i contatti che ho scelto vengono avvisati, con l'ultima posizione
+del link dal vivo.
+
+Alla fine deve essere vero che:
+
+1. Alla partenza di un'attività con la mappa, chi accende il link dal vivo
+   può accendere anche il **controllo di sicurezza**: un'ora di rientro e
+   fino a 3 contatti.
+2. Se l'ora passa senza che l'attività sia chiusa, o il telefono resta
+   fermo (o muto) per 20 minuti, il telefono chiede **«Tutto ok?»**; senza
+   risposta in 5 minuti i contatti ricevono l'avviso col link all'ultima
+   posizione.
+3. **«Sono arrivato»** o la fine dell'attività chiudono il controllo; «Sto
+   bene» dopo un avviso manda ai contatti il «sta bene».
+4. Il controllo lo fa il **server**: funziona anche col telefono scarico.
+
+## Contesto da leggere
+
+- `docs/tasks/TASK-424.md` (il link dal vivo: punti ogni 15 s, 24 h al
+  massimo, il foglio del consenso a ogni link) e ADR-0352.
+- `docs/tasks/TASK-468.md` (la live mandata in chat, «Send in MuW») e
+  ADR-0381.
+- `docs/tasks/TASK-592.md` (la mappa Live e il tifo, ADR-0456): stesso
+  terreno, file in comune (sotto, «Incroci con TASK-592»).
+- `docs/API.md` «Live shares»; `docs/DEPLOY.md` «Email di ritorno»
+  (Resend).
+
+## Parte 0 — Cosa c'è già e cosa manca
+
+### Cosa c'è già (letto sul codice di `main` `e5dda647`, 2026-12-08)
+
+- **Il link dal vivo** (`services/api/shaperoute_api/live_shares.py`,
+  migrazioni 0063, 0073, 0075, 0077; `apps/mobile/src/liveShare/**`;
+  `site/live/**`): `getmuw.app/live/#<token>`, il token solo dopo il `#`,
+  sul server solo il suo SHA-256. Vale fino alla fine + 1 h, al massimo
+  24 h; a fine o a «Stop» i punti si cancellano. Si apre **senza app e
+  senza account**: chi lo riceve su WhatsApp o per SMS dal foglio di
+  condivisione vede già la mappa. **Il server però non sa a chi è stato
+  mandato** (il foglio di condivisione è del telefono), quindi oggi non può
+  avvisare nessuno.
+- **Il ritmo** (`liveSharer.ts`): un invio ogni 15 s in movimento (un punto
+  ogni 5 s), ogni 60 s in pausa. Il server vede quindi sia se la persona si
+  muove sia se il telefono tace.
+- **Il giro di pulizia** `LiveShareSweep` ogni 5 minuti: chiude i link
+  scaduti.
+- **Le email** partono già dal server con Resend (`resend_email.py`,
+  `away_email.py`, con `List-Unsubscribe` e la pagina per smettere);
+  **le push** con Expo (`push.py`, `expo_push.py`). **Gli SMS no**: non
+  c'è nessun fornitore.
+- **La live in chat** («Send in MuW», TASK-468): la scheda dal vivo arriva
+  a persone di MuW scelte una per una (`live_share_recipients`).
+
+### Cosa manca
+
+- Un elenco di **contatti di sicurezza** salvato sul server.
+- Un **controllo armato** legato a una live: ora di rientro, contatti,
+  stato (attivo, «Tutto ok?» chiesto, avvisati, «sta bene», chiuso).
+- Un **giro del server ogni minuto** che decide quando chiedere e quando
+  avvisare.
+- Un **link per i contatti** che resta aperto dopo l'avviso (il token del
+  link originale il server non lo conosce).
+- I testi: il foglio nell'app, la push «Tutto ok?», l'email e la push ai
+  contatti, il «sta bene», l'email «ti ha aggiunto».
+
+## Scelte di prodotto dell'utente (una domanda alla volta)
+
+1. **Chi riceve l'avviso** — **scelta dell'utente** (2026-12-08, «A: email
+   + amici MuW»): fino a 3 contatti scelti da chi esce. Chi è su MuW riceve
+   una push e la live in chat; chi non ha l'app un'email col link dal vivo
+   e l'ultima posizione. **Niente SMS** (nessun fornitore nuovo, nessun
+   costo per messaggio).
+2. **Quando parte l'avviso** — **scelta dell'utente** (2026-12-08, «A: ora
+   + fermo, con "Tutto ok?"»): due motivi, (a) l'attività non è chiusa
+   entro l'ora di rientro scelta alla partenza, (b) fermo, o telefono muto,
+   per 20 minuti. Prima il telefono chiede «Tutto ok?»; senza risposta in
+   5 minuti partono gli avvisi. «Sono arrivato» chiude tutto.
+3. **I testi** — da chiedere (bozza sotto, «Testi»).
+4. **La privacy** — da chiedere (bozza sotto, «Privacy»).
+
+## Proposta
+
+### Come funziona (per l'utente)
+
+- **Dove si accende**: nel foglio del consenso del link dal vivo (quello
+  che torna a ogni link, TASK-424 scelta 11), una sezione «Safety
+  check-in» spenta di partenza: l'interruttore, «Back by» (di partenza:
+  la durata stimata del percorso + 30 minuti se c'è un percorso, se no fra
+  2 ore; al più 24 h, la vita del link) e i contatti.
+- **I contatti**: fino a 3 per controllo, scelti da un elenco salvato
+  («Safety contacts» nelle impostazioni, e dal foglio): persone di MuW
+  (fra chi segui o con cui hai una chat) o un indirizzo email scritto a
+  mano. **Niente rubrica del telefono**: servirebbe un permesso nativo
+  nuovo (impronta iOS) e porterebbe dati di altri che non servono.
+- **Quando si aggiunge un'email**, quella persona riceve **una** email
+  «… ti ha aggiunto come contatto di sicurezza», con il link per non
+  ricevere più queste email (vale per tutti gli account MuW).
+- **Durante l'attività**: una riga «Check-in on · back by 18:30» sotto i
+  numeri; un tocco apre «Sono arrivato», «+30 min» e i contatti.
+- **«Tutto ok?»**: una push dal server (e, di scorta, una notifica locale
+  programmata dal telefono all'ora di rientro) con due pulsanti, «I'm OK»
+  (rimanda di 30 minuti, o azzera i 20 minuti da fermo) e «I've arrived»
+  (chiude il controllo e il link).
+- **L'avviso**: ai contatti MuW una push e la live in chat; alle email un
+  messaggio col motivo, l'ora dell'ultimo segnale, il link alla posizione
+  e «prova a chiamare; in pericolo chiama il numero di emergenza». Un solo
+  avviso per controllo.
+- **Dopo l'avviso**: il link per i contatti resta aperto finché chi è
+  uscito non dice «Sto bene» (o 24 ore dopo l'avviso); «Sto bene» manda ai
+  contatti «… sta bene». La fine dell'attività dopo un avviso chiede
+  «Dillo ai tuoi contatti?» con «I'm OK» già pronto.
+- **Dove vale**: solo le attività col link dal vivo **con la mappa**
+  (corsa, bici, camminata, sci, acqua, volo…). Piscina e palestra no: non
+  c'è posizione da mandare.
+- **Non è un servizio di emergenza**: il foglio lo dice, e anche l'email.
+  Senza rete il telefono non manda nulla: il server lo vede come «telefono
+  muto» e, dopo 20 minuti, chiede e poi avvisa (meglio un avviso in più
+  che uno in meno; il «Tutto ok?» filtra le pause).
+
+### La tecnica (proposta, da decidere in ADR-0463)
+
+- **Tabelle nuove**, nessuna colonna su `live_shares` né su `users`:
+  `safety_contacts` (i contatti salvati: una persona di MuW o un'email),
+  `safety_checkins` (uno per live: ora di rientro, stato, orari, il token
+  dei contatti come SHA-256), `safety_checkin_contacts` (i contatti di quel
+  controllo), `email_stops` (l'SHA-256 delle email che non vogliono più
+  queste email).
+- **Il giro del server** in un modulo nuovo (`safety_checkins.py`), ogni
+  60 s, nel suo thread come `LiveShareSweep`: legge l'ultimo invio e
+  l'ultimo punto di ogni controllo attivo; «fermo» = nessun punto a più di
+  50 m dagli ultimi 20 minuti, «muto» = nessun invio da 20 minuti. Ogni
+  passaggio di stato è un `UPDATE … WHERE state = …`: un solo avviso anche
+  con due giri insieme.
+- **Il link dei contatti**: all'avviso il server crea un token nuovo (il
+  suo SHA-256 in `safety_checkins`) e lo mette nell'email e nella push;
+  `GET /live` lo accetta come quello originale. Finché il controllo è
+  «avvisati», il link e i punti non scadono (al più 24 h dopo l'avviso):
+  è l'unico ritocco a `live_shares.py`, insieme all'invio in chat ai
+  contatti MuW con la strada di «Send in MuW».
+- **Le email** con Resend, come `away_email.py`: chiave di idempotenza per
+  controllo e contatto, `List-Unsubscribe`, testi nella lingua dell'app di
+  chi è uscito; mai l'indirizzo nei log.
+- **Limiti**: 3 contatti per controllo, 10 contatti salvati, al più 5
+  email «ti ha aggiunto» al giorno per account, nessuna email a un
+  indirizzo in `email_stops`.
+- **Un interruttore dell'app, `SAFETY_CHECKIN_ON`, spento**: il codice
+  entra in `main` senza comparire; si accende col sì dell'utente dopo
+  privacy online ed etichette degli store aggiornate. Server prima
+  dell'app.
+
+### Le parti (una PR ciascuna; liste previste, da rileggere sul codice e mandare al Coordinatore prima del codice)
+
+I file nuovi sono preferiti a quelli esistenti (un file nuovo non ha
+padroni). I nomi vengono da `main` `e5dda647` (2026-12-08).
+
+- **A — Server: contatti, controllo, giro, email e push.**
+
+  ```
+  services/api/shaperoute_api/safety_checkins.py     (nuovo: tabelle, regole, endpoint, giro, install_safety_checkins)
+  services/api/shaperoute_api/safety_email.py        (nuovo: le email ai contatti, testi en/it/de/fr/es)
+  services/api/migrations/NNNN_safety_checkins.sql   (nuovo; numero chiesto al Coordinatore: 0113 è di TASK-592 A)
+  services/api/tests/test_safety_checkins.py         (nuovo)
+  services/api/tests/test_safety_email.py            (nuovo)
+  packages/shared-types/src/safetyCheckin.ts         (nuovo, con test e fixture)
+  packages/shared-types/src/index.ts                 (una riga di export)
+  services/api/shaperoute_api/live_shares.py         (il token dei contatti in GET /live; il link che non scade dopo l'avviso)
+  services/api/tests/test_live_shares.py             (i due casi sopra)
+  services/api/shaperoute_api/push.py                (tre push: «Tutto ok?», l'avviso, «sta bene»; a turno: TASK-592 B/C, 495 E, 567)
+  services/api/shaperoute_api/app.py                 (due righe: import e install; a turno)
+  services/api/shaperoute_api/data_copy.py           (i contatti nella copia dei dati; registro di TASK-574)
+  docs/API.md, docs/DATABASE.md
+  ```
+
+  Endpoint (con l'account, tranne l'ultimo): `GET`, `POST`, `DELETE
+  /me/safety-contacts`; `PUT /me/live-shares/{id}/checkin` (accende:
+  ora e contatti), `POST …/checkin/ok` («Sto bene» / «+30 min»), `DELETE
+  …/checkin` («Sono arrivato»; anche la fine della live lo chiude);
+  `POST /safety-stop` (senza account: il link «non mandarmi più» dell'email).
+
+- **B — Sito: la pagina dal vivo aperta dall'avviso e la pagina «stop».**
+
+  ```
+  site/live/view.js, live.js, texts.js               (la riga «… non ha ancora chiuso l'attività · ultimo segnale alle …»)
+  site/safety-stop/**                                (nuovo: «Non ricevere più queste email»)
+  ```
+
+- **C — App: il foglio, i contatti, la riga, «Tutto ok?».**
+
+  ```
+  apps/mobile/src/safetyCheckin/**                   (nuovo: sezione del foglio, elenco contatti, riga, api, azioni della notifica, test)
+  apps/mobile/src/settings/SafetyContactsSetting.tsx (nuovo)
+  apps/mobile/src/liveShare/LiveShareButton.tsx      (la sezione nel foglio del consenso)
+  apps/mobile/src/screens/RunDashboard.tsx           (la riga sotto i numeri; da rileggere, anche TASK-592 E)
+  apps/mobile/src/notifications/notificationTap.ts   (le due azioni di «Tutto ok?»)
+  apps/mobile/App.tsx                                (a turno, dal Coordinatore)
+  apps/mobile/src/i18n/{it,de,fr,es}.ts              (in fondo alle tabelle)
+  docs/UI.md
+  ```
+
+  Le categorie di notifica coi pulsanti sono API JS di
+  `expo-notifications`: niente cambio nativo atteso (da verificare con
+  l'impronta prima della PR).
+
+- **D — Privacy e accensione.** `apps/mobile/src/about/content/{en,it,de,es,fr}.ts`,
+  `site/privacy/**` (rigenerato), i loro test; a turno dal Coordinatore.
+  Poi le etichette degli store (l'utente) e l'interruttore
+  `SAFETY_CHECKIN_ON`.
+
+**Ordine**: A → B → C, D prima dell'accensione. Server (passo del
+Coordinatore, sì dell'utente) prima dell'OTA dell'app.
+
+### Incroci con TASK-592 (mappa Live e tifo, ADR-0456)
+
+TASK-592 lascia a questo task `live_shares.py` e `site/live/**` (la sua
+parte A li dichiara «occupati, non toccati»). In comune, da fare a turno:
+
+- `services/api/shaperoute_api/push.py` e `app.py` (592 B e C);
+- `services/api/shaperoute_api/data_copy.py` (592 A);
+- `apps/mobile/App.tsx`, le tabelle `i18n`, `notifications/` (592 D/E);
+- `apps/mobile/src/screens/RunDashboard.tsx` (592 E, la riga del tifo):
+  le due righe stanno una sotto l'altra, chi arriva secondo unisce `main`;
+- i file della privacy (592 G).
+
+Nessuna modifica a file di TASK-592 in questa parte 0.
+
+### Criteri di accettazione (da coprire coi test, parte A)
+
+- Senza ora di rientro passata e con punti che si muovono: nessuna push,
+  nessuna email.
+- Ora di rientro passata: una push «Tutto ok?» al proprietario; dopo 5
+  minuti senza risposta, un avviso per contatto, uno solo anche con due
+  giri insieme.
+- 20 minuti senza punti oltre 50 m, o senza invii: stesso percorso.
+- «Sto bene» prima dell'avviso: nessun avviso; dopo: un «sta bene» per
+  contatto.
+- Fine della live o «Sono arrivato»: controllo chiuso, nessun avviso dopo.
+- Un indirizzo in `email_stops` non riceve nulla; un contatto MuW che ha
+  bloccato o è stato bloccato non riceve nulla (`404` alla scelta).
+- Il token dei contatti apre `GET /live` e solo quella live; dopo «Sto
+  bene» o 24 h risponde `410`.
+- Nessun indirizzo email nei log.
+
+### Testi — bozza, da approvare dall'utente
+
+Nell'app (en / it; de, fr, es nella PR dell'app, mostrati all'utente):
+
+| Dove | en | it |
+|---|---|---|
+| Sezione del foglio | Safety check-in | Controllo di sicurezza |
+| Sotto l'interruttore | If you're not back in time, or you don't move for 20 minutes, we'll warn your contacts. | Se non torni in tempo, o non ti muovi per 20 minuti, avvisiamo i tuoi contatti. |
+| Ora | Back by | Rientro entro le |
+| Contatti | Safety contacts | Contatti di sicurezza |
+| Aggiungere | Add a contact | Aggiungi un contatto |
+| Da MuW / email | From MuW · Email address | Da MuW · Indirizzo email |
+| Limite | Up to 3 contacts | Fino a 3 contatti |
+| Avvertenza | MuW is not an emergency service. If you're in danger, call your local emergency number. | MuW non è un servizio di emergenza. Se sei in pericolo, chiama il 112. |
+| Riga durante l'attività | Check-in on · back by {time} | Controllo attivo · rientro entro le {time} |
+| Push «ora» | Are you OK? It's past {time}, your back-by time. If you don't answer within 5 minutes, we'll warn your contacts. | Tutto ok? Sono passate le {time}, l'ora di rientro. Se non rispondi entro 5 minuti avvisiamo i tuoi contatti. |
+| Push «fermo» | Are you OK? You haven't moved for 20 minutes. If you don't answer within 5 minutes, we'll warn your contacts. | Tutto ok? Non ti muovi da 20 minuti. Se non rispondi entro 5 minuti avvisiamo i tuoi contatti. |
+| Pulsanti | I'm OK · I've arrived · +30 min | Sto bene · Sono arrivato · +30 min |
+| Dopo l'avviso | Your contacts have been warned. Tap «I'm OK» to tell them you're fine. | I tuoi contatti sono stati avvisati. Tocca «Sto bene» per dire loro che va tutto bene. |
+
+Ai contatti (email e push; lingua dell'app di chi è uscito):
+
+| Cosa | en | it |
+|---|---|---|
+| Oggetto | Check on {name} | Controlla come sta {name} |
+| Motivo «ora» | {name} planned to be back by {time} and hasn't ended their activity ({sport}) yet. | {name} doveva rientrare entro le {time} e non ha ancora chiuso l'attività ({sport}). |
+| Motivo «fermo» | {name}'s phone hasn't moved, or sent a signal, since {lastTime}, and {name} didn't answer «Are you OK?». | Il telefono di {name} è fermo, o non manda segnale, dalle {lastTime}, e {name} non ha risposto a «Tutto ok?». |
+| Link | See the last position (at {lastTime}) | Guarda l'ultima posizione (alle {lastTime}) |
+| Cosa fare | Try calling {name}. If you think they're in danger, call the emergency number. | Prova a chiamare {name}. Se pensi che sia in pericolo, chiama il 112. |
+| «Sta bene» | {name} is OK: they answered «I'm OK» at {time}. | {name} sta bene: ha risposto «Sto bene» alle {time}. |
+| «Ti ha aggiunto» (oggetto) | {name} added you as a safety contact on MuW | {name} ti ha aggiunto come contatto di sicurezza su MuW |
+| «Ti ha aggiunto» (testo) | If {name} isn't back from an activity in time, MuW will email you a link to their last position. You don't need the app. | Se {name} non torna in tempo da un'attività, MuW ti manda un'email col link alla sua ultima posizione. Non serve l'app. |
+| Smettere | Don't send me these emails | Non mandarmi più queste email |
+
+Il 112 nel testo italiano; in inglese «your local emergency number»
+(l'app è anche fuori dall'Europa). I testi evitano il genere («fermo» è
+l'unica eccezione, come nel resto dell'app).
+
+### Privacy — bozza, da approvare dall'utente
+
+- È la prima volta che MuW tiene **dati di persone che non sono utenti**
+  (l'email dei contatti): va detto cosa si tiene, per quanto, e che la
+  persona è avvisata e può dire di no.
+- Paragrafo nuovo «Safety check-in» nella sezione «Sharing live» della
+  privacy dell'app e del sito:
+
+  > **Safety check-in.** It is off until you turn it on for an activity.
+  > You choose a back-by time and up to 3 contacts: people on MuW, or email
+  > addresses you type. MuW keeps your saved contacts until you remove them
+  > or delete your account. When you add an email address, MuW sends that
+  > person one email to tell them, with a link to never receive these
+  > emails again; MuW then keeps only a coded form of that address, to
+  > respect the choice. If you aren't back in time, or your phone doesn't
+  > move or send a signal for 20 minutes, MuW asks «Are you OK?»; if you
+  > don't answer within 5 minutes, it sends your contacts the reason and a
+  > link to your live position. That link works until you say you are OK,
+  > or for 24 hours. The record of the check-in is deleted with the live
+  > link. MuW is not an emergency service: without network or battery the
+  > warning can be late or not arrive.
+
+  > **Controllo di sicurezza.** È spento finché non lo accendi per
+  > un'attività. Scegli un'ora di rientro e fino a 3 contatti: persone su
+  > MuW, o indirizzi email che scrivi tu. MuW tiene i contatti salvati
+  > finché non li togli o non cancelli l'account. Quando aggiungi un
+  > indirizzo email, MuW manda a quella persona un'email per dirglielo, con
+  > un link per non ricevere mai più queste email; da quel momento MuW
+  > tiene solo una forma cifrata di quell'indirizzo, per rispettare la
+  > scelta. Se non torni in tempo, o il telefono non si muove o non manda
+  > segnale per 20 minuti, MuW chiede «Tutto ok?»; se non rispondi entro 5
+  > minuti, manda ai tuoi contatti il motivo e un link alla tua posizione
+  > dal vivo. Quel link vale finché non dici che stai bene, o per 24 ore.
+  > I dati del controllo si cancellano insieme al link dal vivo. MuW non è
+  > un servizio di emergenza: senza rete o batteria l'avviso può arrivare
+  > tardi o non arrivare.
+
+- **App Privacy (Apple)**: nuova voce **«Contacts»** (collegata
+  all'utente, «App Functionality», nessun tracciamento). «Precise
+  Location» c'è già.
+- **Data safety (Google)**: nuova voce **«Contacts»**, raccolta, non
+  condivisa (Resend è un fornitore di servizio), obbligatoria solo per chi
+  accende il controllo. Da rileggere col Coordinatore (`DEPLOY.md` G.7).
+- Le etichette le aggiorna l'utente, col suo sì, prima dell'accensione.
+
+## Rischi
+
+- **Falsi allarmi** (pause lunghe, zone senza rete in montagna): il
+  «Tutto ok?» e il «+30 min» li filtrano; l'email dice «prova a chiamare»,
+  non «è in pericolo».
+- **Falsa sicurezza**: senza rete o batteria l'avviso può non partire o
+  partire tardi; il foglio, l'email e la privacy lo dicono.
+- **Abuso delle email** (MuW usato per scrivere a sconosciuti): 3 contatti
+  per controllo, 10 salvati, 5 email «ti ha aggiunto» al giorno,
+  `email_stops` per sempre.
+- **Dati di non utenti**: solo l'indirizzo, niente rubrica; avviso alla
+  persona aggiunta; via con l'account.
+- **Il giro del server fermo** (deploy, riavvio): al riavvio il giro
+  riprende dai tempi salvati, non da zero.
+
+## File toccati
+
+Parte 0:
+
+```
+docs/tasks/TASK-597.md   (nuovo)
+docs/DECISIONS.md        (ADR-0463: voce e riga dell'indice)
+docs/STATUS.md           (la voce del task)
+docs/INDEX.md            (una riga)
+```
+
+Le liste delle parti A–D sono sopra («Le parti»): ognuna si rilegge sul
+codice e va al Coordinatore prima del codice.
+
+## Fuori scope
+
+- SMS (scelta 1 dell'utente) e la rubrica del telefono.
+- Piscina e palestra (nessuna posizione da mandare).
+- L'Apple Watch («Tutto ok?» sul polso): un seguito, al taglio nativo.
+- Il rilevamento di una caduta dai sensori.
+- La mappa Live e il tifo (TASK-592).
+- Qualunque codice, migrazione o prova in questa parte.
+
+## Avanzamento
+
+- 2026-12-08: numeri dal Coordinatore (fork 6, via Pompo); letti il link
+  dal vivo, il ritmo degli invii, email e push del server, TASK-592.
+  Scelte 1 e 2 prese dall'utente. Numero della migrazione chiesto al
+  Coordinatore (0113 è di TASK-592 A).
+
+## Esito

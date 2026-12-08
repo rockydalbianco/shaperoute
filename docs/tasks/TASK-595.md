@@ -107,7 +107,7 @@ dalla strada di sempre (parole → AI che interpreta → motore che decide).
   locali**: le sceglie l'utente quando vuole (es. Trento a fine giugno).
 - **Si mostra**: una funzione pura `seasonOn(day, place)` dice la stagione
   del giorno (o nessuna). La riga chiede all'API, per ogni forma o parola
-  della stagione (al massimo 4 richieste), i percorsi entro 50 km dal punto
+  della stagione (al massimo 6 richieste: Natale ne ha 6, approvato dall'utente), i percorsi entro 50 km dal punto
   di Explore; li mostra la migliore di ogni forma per prima, la più vicina a
   parità.
 - **Si ritira da sola**: il giorno dopo `to` la funzione non la dà più, la
@@ -148,9 +148,11 @@ scelta della città e sopra «Recommended»:
   stagione, già pronta vicino a te.»;
 - le carte dei percorsi (le `RouteCard` di sempre, con la distanza dalla
   partenza), al massimo 8;
-- in fondo sempre una carta «Draw it near me» · «Disegnala vicino a me»,
-  che apre «Ask for a route» con le parole della forma da 5 km dalla
-  partenza (come «Make it near me»). Senza partenza, solo le carte.
+- in fondo una carta «Draw it near me» · «Disegnala vicino a me», che
+  sceglie in «Draw» la prima forma della stagione a 5 km, come il pulsante
+  con lo stesso nome sulle carte di Explore (TASK-313, `useDrawAgainOf`;
+  in A2 al posto di «Ask for a route», col sì del Coordinatore). Senza
+  punto di partenza, niente riga.
 
 Niente in Home, Draw, Feed, notifiche. Niente numeri di partecipanti.
 
@@ -180,7 +182,7 @@ giorno.
   nessuna sovrapposizione senza la regola dell'ordine, anno per anno dal
   2026 al 2035; ogni forma è una `Shape` del contratto e non è in
   `fox_head`/`medal`/`bell`; ogni parola è nel seme di almeno una città;
-  al massimo 4 forme+parole per stagione; la «forma della settimana» per
+  al massimo 6 forme+parole per stagione; la «forma della settimana» per
   settimana ISO; `near` con una stagione finta di prova.
 - Un test di guardia sui testi: nessuna parola di gara (`win`, `winner`,
   `prize`, `contest`, `ranking`, `leaderboard` e le loro traduzioni).
@@ -265,4 +267,12 @@ apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (i testi; turno con TASK-590)
 
 ## Esito
 
-*(si compila a fine task)*
+- **A1** #2213 in `main` (4bae0439, 2026-12-08): `seasons.ts`, test, testi
+  nelle 4 lingue (de/es/fr «previsione»).
+- **A2** #2220 (52c93c35, «pronta» al Coordinatore il 2026-12-08): la riga
+  in Explore dietro `SEASONS_ON = false`; «Draw it near me» passa la porta
+  di «Draw» a `ExploreScreen` come prop (una riga in `App.tsx`, non il
+  Provider: meno righe mosse).
+- **Resta**: A3 = `SEASONS_ON = true` dopo che l'utente ha visto la riga sul
+  telefono (il suo sì al Coordinatore), poi un OTA; Natale dura fino al
+  26/12. Poi lo stato `Done` e la riga in `archive/COMPLETATI.md`.

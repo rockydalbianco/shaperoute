@@ -708,10 +708,11 @@ in molte città (cuore in 60, bastoncino di zucchero in 36, uovo di Pasqua in
 3. **Per città** con un campo facoltativo `near` (città del catalogo e
    raggio): una festa locale si vede solo vicino a lì. Il primo calendario
    non ne ha.
-4. **La riga**: per ogni forma o parola della stagione (al massimo 4) i
-   percorsi del seme entro 50 km dal punto di Explore, in `RouteCard`, e in
-   fondo «Draw it near me», che passa da «Ask for a route» come «Make it
-   near me»: l'AI interpreta le parole, il motore fa il percorso.
+4. **La riga**: per ogni forma o parola della stagione (al massimo 6: Natale
+   ne ha 6) i percorsi del seme entro 50 km dal punto di Explore, in
+   `RouteCard`, e in fondo «Draw it near me», che sceglie in «Draw» la prima
+   forma della stagione a 5 km, come il pulsante con lo stesso nome delle
+   carte di Explore (TASK-313): il motore fa il percorso dalla partenza.
 5. **Si ritira da sola** il giorno dopo la fine: nessuno stato sul server.
 6. **Dietro `SEASONS_ON`**, spento finché l'utente non l'ha vista sul
    telefono.

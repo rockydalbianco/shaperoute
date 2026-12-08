@@ -108,6 +108,13 @@ from shaperoute_api.schemas import ErrorBody
 
 log = logging.getLogger(__name__)
 
+# The switch on the server: off, the routes are not there (404), the round
+# does not run, and the contacts' page answers as for an unknown link. On
+# only with the user's yes, after the questions of tasks/TASK-597.md for
+# part C (does a contact accept once?): until then nobody may warn a person
+# who never agreed. The tests turn it on.
+SWITCHED_ON = False
+
 # The user's choices of 2026-12-08 (tasks/TASK-597.md, choices 1 and 2).
 STILL_AFTER = timedelta(minutes=20)
 ANSWER_WITHIN = timedelta(minutes=5)
@@ -123,8 +130,10 @@ MAX_SAVED_CONTACTS = 10
 ROUND_EVERY_S = 60.0
 # The check-ins one round reads at most: the rest wait for the next.
 ROUND_LIMIT = 500
-# A warning not marked sent this long after it began is sent again.
+# A warning not marked sent this long after it began is sent again, at
+# most this many times in all.
 RESEND_AFTER = timedelta(minutes=2)
+MAX_ALERT_TRIES = 10
 # Arming, per account: the app arms once per activity.
 MAX_ARMS_PER_MINUTE = 10
 # The points read to find when the phone last moved: half an hour at one
@@ -683,7 +692,8 @@ class SafetyCheckins:
         now = self.now()
         with self.database.connect() as conn:
             rows = conn.execute(
-                f"SELECT {CHECKIN_COLUMNS}, c.alert_sent_at, c.updated_at,"
+                f"SELECT {CHECKIN_COLUMNS}, c.alert_sent_at, c.alert_tries,"
+                " c.updated_at,"
                 " s.user_id, s.activity, s.created_at,"
                 " s.expires_at, s.finished_at, s.stopped_at, s.paused"
                 " FROM safety_checkins c JOIN live_shares s ON s.id = c.share_id"
@@ -708,8 +718,10 @@ class SafetyCheckins:
         if row["state"] == "alerted":
             if _ended(row, now):
                 return self._end_warned(row, now)
-            if row["alert_sent_at"] is None and now - row["updated_at"] >= (
-                RESEND_AFTER
+            if (
+                row["alert_sent_at"] is None
+                and row["alert_tries"] < MAX_ALERT_TRIES
+                and now - row["updated_at"] >= RESEND_AFTER
             ):
                 return self._send_alert(row["share_id"], now)
             return False
@@ -846,17 +858,22 @@ class SafetyCheckins:
 
     def _send_alert(self, share_id: UUID, now: datetime) -> bool:
         """The warning of an alerted check-in, to its contacts: a new link,
-        the chat, the pushes, the letter; marked sent at the end, so a round
-        stopped half way sends it again (the chat only once)."""
+        the chat, the pushes, the letter. Each part is marked once it left
+        (the chat, each person's push, the letter), the whole at the end
+        (`alert_sent_at`): a round stopped half way, or a part that failed,
+        sends the rest again RESEND_AFTER later, at most MAX_ALERT_TRIES
+        times. «I'm OK» or «I've arrived» meanwhile stops it."""
         token = secrets.token_urlsafe(TOKEN_BYTES)
         with self.database.connect() as conn:
             row = conn.execute(
-                "UPDATE safety_checkins c SET alert_token_hash = %s, updated_at = %s"
+                "UPDATE safety_checkins c SET alert_token_hash = %s,"
+                " alert_tries = c.alert_tries + 1, updated_at = %s"
                 " FROM live_shares s WHERE s.id = c.share_id AND c.share_id = %s"
                 " AND c.state = 'alerted' AND c.alert_sent_at IS NULL"
-                f" RETURNING {CHECKIN_COLUMNS}, c.alert_chat_at,"
+                " AND c.alert_tries < %s"
+                f" RETURNING {CHECKIN_COLUMNS}, c.alert_chat_at, c.alert_mailed_at,"
                 " s.user_id, s.activity",
-                (token_hash(token), now, share_id),
+                (token_hash(token), now, share_id, MAX_ALERT_TRIES),
             ).fetchone()
             if row is None:
                 return False
@@ -868,6 +885,7 @@ class SafetyCheckins:
         assert owner is not None
         user = UserBody.model_validate(owner)
         time = _reason_time(row)
+        sent = True
         if people and row["alert_chat_at"] is None:
             # In the chat too, where the conversation is open: skipped
             # where not, as «Send in MuW» skips.
@@ -879,13 +897,20 @@ class SafetyCheckins:
                 )
             except Exception:
                 log.exception("safety check-ins: the chat was not written")
-            with self.database.connect() as conn:
-                conn.execute(
-                    "UPDATE safety_checkins SET alert_chat_at = %s WHERE share_id = %s",
-                    (now, share_id),
-                )
+                sent = False
+            else:
+                with self.database.connect() as conn:
+                    conn.execute(
+                        "UPDATE safety_checkins SET alert_chat_at = %s"
+                        " WHERE share_id = %s",
+                        (now, share_id),
+                    )
+        if not self._still_warned(share_id):
+            return True
         for person in people:
-            self._push(
+            if person["told_at"] is not None:
+                continue
+            told = self._deliver(
                 PushEvent(
                     "safety_alert",
                     row["user_id"],
@@ -896,26 +921,66 @@ class SafetyCheckins:
                     time=time,
                 )
             )
-        self._mail(
-            SafetyLetter(
-                kind="alert",
-                share_id=share_id,
-                owner_id=row["user_id"],
-                username=user.username,
-                activity=row["activity"],
-                language=row["language"],
-                reason=row["reason"],
-                time=time,
-                url=f"{LIVE_PAGE}{ALERT_PREFIX}{token}",
-                emails=emails,
+            if not told:
+                sent = False
+                continue
+            with self.database.connect() as conn:
+                conn.execute(
+                    "UPDATE safety_checkin_contacts SET told_at = %s"
+                    " WHERE share_id = %s AND contact_user_id = %s",
+                    (now, share_id, person["id"]),
+                )
+        if row["alert_mailed_at"] is None:
+            mailed = self._mail(
+                SafetyLetter(
+                    kind="alert",
+                    share_id=share_id,
+                    owner_id=row["user_id"],
+                    username=user.username,
+                    activity=row["activity"],
+                    language=row["language"],
+                    reason=row["reason"],
+                    time=time,
+                    url=f"{LIVE_PAGE}{ALERT_PREFIX}{token}",
+                    emails=emails,
+                )
             )
-        )
+            if mailed:
+                with self.database.connect() as conn:
+                    conn.execute(
+                        "UPDATE safety_checkins SET alert_mailed_at = %s"
+                        " WHERE share_id = %s",
+                        (now, share_id),
+                    )
+            else:
+                sent = False
+        if not sent:
+            log.warning("safety check-ins: a warning is sent again later")
+            return True
         with self.database.connect() as conn:
             conn.execute(
                 "UPDATE safety_checkins SET alert_sent_at = %s WHERE share_id = %s",
                 (now, share_id),
             )
         return True
+
+    def _still_warned(self, share_id: UUID) -> bool:
+        """After the chat: whether the check-in is still `alerted`. If «I'm
+        OK» or «I've arrived» came meanwhile, the chat may have given the
+        share back to the people the warning added: taken back again, and
+        no push nor letter follows."""
+        with self.database.connect() as conn:
+            conn.execute(
+                "SELECT 1 FROM live_shares WHERE id = %s FOR UPDATE", (share_id,)
+            )
+            row = conn.execute(
+                "SELECT state FROM safety_checkins WHERE share_id = %s FOR UPDATE",
+                (share_id,),
+            ).fetchone()
+            if row is not None and row["state"] == "alerted":
+                return True
+            _take_back(conn, share_id)
+        return False
 
     def _tell_ok(self, row: DictRow, now: datetime) -> None:
         """The contacts of a check-in that warned them: the owner is OK."""
@@ -965,14 +1030,24 @@ class SafetyCheckins:
         if pusher is not None:
             pusher.notify(event)
 
-    def _mail(self, letter: SafetyLetter) -> None:
+    def _deliver(self, event: PushEvent) -> bool:
+        """A warning's push, sent now: whether it left. No pusher, nothing
+        to send."""
+        pusher = self.pusher()
+        return pusher is None or pusher.deliver(event)
+
+    def _mail(self, letter: SafetyLetter) -> bool:
+        """Whether the letter left; no mailer (part A1) or no address,
+        nothing to send."""
         mailer = self.mailer()
         if mailer is None or not letter.emails:
-            return
+            return True
         try:
             mailer.warn(letter)
         except Exception:
             log.exception("safety check-ins: the letter was not sent")
+            return False
+        return True
 
 
 def _reason_time(row: DictRow) -> str:
@@ -985,7 +1060,7 @@ def _reason_time(row: DictRow) -> str:
 def _people_to_tell(conn: Any, row: Any) -> list[DictRow]:
     """The check-in's contacts on MuW, not kept apart from its owner now."""
     people: list[DictRow] = conn.execute(
-        "SELECT u.id, u.public_id FROM safety_checkin_contacts cc"
+        "SELECT u.id, u.public_id, cc.told_at FROM safety_checkin_contacts cc"
         " JOIN users u ON u.id = cc.contact_user_id"
         " WHERE cc.share_id = %(share)s"
         f" AND NOT {apart_sql('%(owner)s', 'u.id')}"
@@ -1026,6 +1101,11 @@ def _close(conn: Any, share_id: UUID, now: datetime) -> None:
             "UPDATE live_shares SET expires_at = least(expires_at, %s) WHERE id = %s",
             (row["share_expires_at"], share_id),
         )
+    _take_back(conn, share_id)
+
+
+def _take_back(conn: Any, share_id: UUID) -> None:
+    """The share, taken back from the people only the warning gave it to."""
     conn.execute(
         "DELETE FROM live_share_recipients r USING safety_checkin_contacts cc"
         " WHERE cc.share_id = %s AND cc.recipient_added"
@@ -1245,13 +1325,30 @@ def safety_checkin_routes() -> APIRouter:
     return router
 
 
+def switched_off_routes() -> APIRouter:
+    """With SWITCHED_ON off: only the contacts' page, as for an unknown
+    link."""
+    router = APIRouter(tags=["live"])
+
+    @router.get("/live/checkin", response_model=SafetyLiveViewBody)
+    def view_checkin_off(response: Response) -> SafetyLiveViewBody:
+        response.headers.update(VIEW_HEADERS)
+        return SafetyLiveViewBody(live=LiveViewBody(status="expired"), alert=None)
+
+    return router
+
+
 def install_safety_checkins(app: FastAPI) -> None:
     """After install_live_shares (its limiter) and install_push. Without a
     database the endpoints answer 503, as the others of the accounts, and
     there is no round. With one, the round runs only while the app serves.
-    No mailer until part A2 sets app.state.safety_mailer."""
+    No mailer until part A2 sets app.state.safety_mailer. With SWITCHED_ON
+    off, only switched_off_routes."""
     if not hasattr(app.state, "safety_mailer"):
         app.state.safety_mailer = None
+    if not SWITCHED_ON:
+        app.include_router(switched_off_routes())
+        return
     accounts: Accounts | None = app.state.accounts
     if accounts is not None:
         safety_round = SafetyRound(_checkins_for(app, accounts))

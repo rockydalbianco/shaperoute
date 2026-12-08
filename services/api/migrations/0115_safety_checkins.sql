@@ -38,8 +38,9 @@ CREATE INDEX safety_contacts_contact
 -- made at the warning; the token itself is never kept. `share_expires_at`:
 -- the share's end before the warning moved it; «I'm OK», «I've arrived» or
 -- the end of the share put it back and `closed_at` says so. The warning is
--- sent until `alert_sent_at` is written (`alert_chat_at`: the chat part),
--- so a round stopped half way sends it again.
+-- sent until `alert_sent_at` is written (`alert_chat_at`: the chat part,
+-- `alert_mailed_at`: the letter), so a round stopped half way, or a part
+-- that failed, sends it again; `alert_tries` caps that.
 CREATE TABLE safety_checkins (
     share_id uuid PRIMARY KEY REFERENCES live_shares (id) ON DELETE CASCADE,
     back_by timestamptz NOT NULL,
@@ -57,6 +58,8 @@ CREATE TABLE safety_checkins (
     share_expires_at timestamptz,
     alert_chat_at timestamptz,
     alert_sent_at timestamptz,
+    alert_mailed_at timestamptz,
+    alert_tries smallint NOT NULL DEFAULT 0,
     closed_at timestamptz,
     armed_at timestamptz NOT NULL,
     updated_at timestamptz NOT NULL
@@ -70,13 +73,14 @@ CREATE INDEX safety_checkins_watched ON safety_checkins (state)
 -- The contacts of one check-in, copied when it is armed: a contact removed
 -- later is still warned for the activity under way. `recipient_added`: the
 -- warning gave this person the share (live_share_recipients); closing the
--- link takes it back.
+-- link takes it back. `told_at`: the warning's push left for this person.
 CREATE TABLE safety_checkin_contacts (
     share_id uuid NOT NULL REFERENCES safety_checkins (share_id) ON DELETE CASCADE,
     n smallint NOT NULL CHECK (n BETWEEN 1 AND 3),
     contact_user_id bigint REFERENCES users (id) ON DELETE CASCADE,
     email text CHECK (email IS NULL OR length(email) BETWEEN 3 AND 254),
     recipient_added boolean NOT NULL DEFAULT false,
+    told_at timestamptz,
     PRIMARY KEY (share_id, n),
     CHECK ((contact_user_id IS NULL) <> (email IS NULL))
 );

@@ -22,6 +22,7 @@ from test_drawings import (
 )
 from test_push import FakeExpo, push_on, put_token
 
+from shaperoute_api import safety_checkins
 from shaperoute_api.db import Database
 from shaperoute_api.expo_push import Expo
 from shaperoute_api.push import Pusher
@@ -101,6 +102,7 @@ def app(
     # A walk sends a point a minute, on a test's clock: past the API's
     # limit of POSTs a minute on the real one.
     monkeypatch.setenv("SHAPEROUTE_RATE_LIMIT", "0")
+    monkeypatch.setattr(safety_checkins, "SWITCHED_ON", True)
     client = api(database, wall)
     state = client.app.state  # type: ignore[attr-defined]
     state.pusher = Pusher(
@@ -936,21 +938,21 @@ def test_the_contacts_list_shows_nobody_kept_apart(
     assert [c["email"] for c in checkin(app, ada, live)["contacts"]] == [ANNA]
 
 
-class Failing:
-    """A pusher that stops the first warning half way, as a crash would."""
+class Flaky:
+    """Expo that does not answer the first warning, as on a network error."""
 
-    def __init__(self, pusher: Pusher) -> None:
-        self.pusher = pusher
+    def __init__(self, expo: FakeExpo) -> None:
+        self.expo = expo
         self.failed = False
 
-    def notify(self, event: Any) -> None:
-        if event.kind == "safety_alert" and not self.failed:
+    def __call__(self, call: Any) -> Any:
+        if b"safety_alert" in (call.body or b"") and not self.failed:
             self.failed = True
-            raise RuntimeError("stopped half way")
-        self.pusher.notify(event)
+            raise OSError("no network")
+        return self.expo(call)
 
 
-def test_a_warning_stopped_half_way_is_sent_again(
+def test_a_warning_that_did_not_leave_is_sent_again(
     app: TestClient,
     database: Database,  # noqa: F811
     wall: WallClock,  # noqa: F811
@@ -959,25 +961,106 @@ def test_a_warning_stopped_half_way_is_sent_again(
 ) -> None:
     state = app.app.state  # type: ignore[attr-defined]
     ada, _, live = out(app, wall)
-    real = state.pusher
-    state.pusher = Failing(real)
+    state.pusher = Pusher(
+        database,
+        Expo(send=Flaky(expo)),
+        run=lambda task: task(),
+        later=lambda *_: None,
+    )
     walking(app, ada, live, wall, BACK_BY)
     turn(app, database, wall)
     wall.t += ANSWER_WITHIN
     turn(app, database, wall)
     assert checkin(app, ada, live)["state"] == "alerted"
-    assert told(expo, "bob") == []
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == []
     # Not yet: the first try may still be under way.
     wall.t += MINUTE
     assert turn(app, database, wall) == 0
     wall.t += RESEND_AFTER
     assert turn(app, database, wall) == 1
-    assert len(told(expo, "bob")) == 1
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == ["safety_alert"]
+    # The letter left the first time: not again.
     assert [letter.kind for letter in mailer.letters] == ["alert"]
     # Sent: not again.
     wall.t += RESEND_AFTER
     assert turn(app, database, wall) == 0
     assert len(told(expo, "bob")) == 1
+
+
+def test_a_chat_that_failed_is_written_again_and_a_push_sent_once(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+    real = safety_checkins.LiveShares.send
+
+    def send(self: Any, *args: Any, **kwargs: Any) -> Any:
+        calls.append("chat")
+        if len(calls) == 1:
+            raise RuntimeError("the chat failed")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(safety_checkins.LiveShares, "send", send)
+    ada, _, live = warned(app, database, wall)
+    assert len(told(expo, "bob")) == 1
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 1
+    assert calls == ["chat", "chat"]
+    # bob's push had left: not again.
+    assert len(told(expo, "bob")) == 1
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 0
+
+
+def test_i_m_ok_while_the_chat_is_written_takes_the_share_back(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada, bob, live = out(app, wall)
+    real = safety_checkins.LiveShares.send
+
+    def send(self: Any, *args: Any, **kwargs: Any) -> Any:
+        # «I'm OK» lands just as the warning's chat is written.
+        answer = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+        assert answer.json()["state"] == "ok"
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(safety_checkins.LiveShares, "send", send)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    # bob does not keep the share, and the last word is «ada is OK».
+    assert share_row(database, live)["recipients"] == 0
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == ["safety_ok"]
+
+
+def test_switched_off_nothing_is_there(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    # Off until the user says yes (tasks/TASK-597.md, questions for part C).
+    assert safety_checkins.SWITCHED_ON is False
+    client = api(database, wall)
+    ada = person(client, "ada")
+    assert client.get("/me/safety-contacts", headers=ada).status_code == 404
+    body = {"back_by": BACK_BY.isoformat(), "utc_offset_min": 60}
+    answer = client.put("/me/live-shares/x/checkin", json=body, headers=ada)
+    assert answer.status_code in (404, 405)
+    page = client.get("/live/checkin", params={"t": "A" * 22})
+    assert page.status_code == 200
+    assert page.json() == {
+        "live": {**page.json()["live"], "status": "expired", "points": []},
+        "alert": None,
+    }
+    assert page.headers["cache-control"] == "no-store"
+    assert not hasattr(client.app.state, "safety_round")  # type: ignore[attr-defined]
 
 
 def test_arming_is_limited_per_account(

@@ -1129,9 +1129,10 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   bene»), `still_since`, `asked_at`, `alerted_at`, `ok_at`,
   `alert_token_hash` (l'SHA-256 del link dei contatti, unico; il token
   non si tiene), `share_expires_at` (la fine della live prima che
-  l'avviso la spostasse; chiudere il link la rimette), `alert_chat_at` e
-  `alert_sent_at` (l'avviso in chat, l'avviso tutto: finché manca, il giro
-  lo rimanda), `closed_at` (il link dei contatti chiuso), `armed_at`,
+  l'avviso la spostasse; chiudere il link la rimette), `alert_chat_at`,
+  `alert_mailed_at` e `alert_sent_at` (la chat, la lettera, l'avviso
+  tutto: finché manca, il giro lo rimanda), `alert_tries` (al più 10
+  invii), `closed_at` (il link dei contatti chiuso), `armed_at`,
   `updated_at`. Nessuna posizione: il giro legge `live_share_points`.
   Indice parziale `safety_checkins_watched` sugli stati che il giro
   guarda (`armed`, `asking`, `alerted`). Nella copia dei dati
@@ -1140,7 +1141,8 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   quando si arma (`share_id`, `n` da 1 a 3; `contact_user_id` o
   `email`): un contatto tolto dopo è avvisato lo stesso per l'attività in
   corso. `recipient_added`: l'avviso gli ha dato la live
-  (`live_share_recipients`), e chiudere il link gliela toglie. Va via col
+  (`live_share_recipients`), e chiudere il link gliela toglie; `told_at`:
+  la push dell'avviso è partita per lui. Va via col
   controllo.
 - **`email_stops`**: gli indirizzi che non vogliono più queste email,
   come SHA-256 dell'indirizzo in minuscolo (`email_hash`, chiave;

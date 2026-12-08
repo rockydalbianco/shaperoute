@@ -4342,9 +4342,12 @@ vogliono l'account.
 Chi esce da solo con una live sceglie un'ora di rientro e fino a 3
 contatti; se l'attività non è chiusa in tempo, o il telefono non si muove
 per 20 minuti, il server chiede «Tutto ok?» e, senza risposta in 5
-minuti, avvisa i contatti. Il server c'è; l'app lo usa dietro
-l'interruttore `SAFETY_CHECKIN_ON`, spento finché l'utente non dice di
-accenderlo. Le email ai contatti senza l'app arrivano con la parte A2,
+minuti, avvisa i contatti. Il server c'è, **spento**
+(`safety_checkins.SWITCHED_ON = False`): senza le route (`404`), senza
+giro, e la pagina dei contatti risponde come a un link ignoto. Si accende
+con il sì dell'utente, dopo le domande della parte C in `TASK-597.md` (il
+contatto accetta una volta?). L'app lo userà dietro l'interruttore
+`SAFETY_CHECKIN_ON`, spento anch'esso. Le email ai contatti senza l'app arrivano con la parte A2,
 anch'esse spente finché il server non le accende. Modulo
 `safety_checkins.py`, tipi in `safetyCheckin.ts`, esempi in
 `fixtures/safety-*.json`. Tutti gli endpoint vogliono l'account, tranne
@@ -4359,7 +4362,7 @@ la pagina dei contatti.
 | `GET /me/live-shares/{id}/checkin` | il controllo | `200` `SafetyCheckin`; `404` |
 | `POST /me/live-shares/{id}/checkin/ok` | «Sto bene»; `extend_min` è «+30 min» | `200` `SafetyCheckin` |
 | `DELETE /me/live-shares/{id}/checkin` | «Sono arrivato» | `204` |
-| `GET /live/checkin?t=&after=` | la pagina dei contatti, **senza chiave** (`access.OPEN_PATHS`) | `200` `SafetyLiveView` (`live` come `GET /live`, `alert`); dopo «Sto bene» `live.status: stopped` senza punti e `alert` con `ok_at`; a live finita `live.status: finished` senza punti; token ignoto o scaduto, live fermata o scaduta: `live.status: expired`/`stopped`, `alert: null`; `429` oltre 120 richieste al minuto per token |
+| `GET /live/checkin?t=&after=` | la pagina dei contatti, **senza chiave** (`access.OPEN_PATHS`) | `200` `SafetyLiveView` (`live` come `GET /live`, `alert`); dopo «Sto bene» `live.status: stopped` senza punti e `alert` con `ok_at`; a live finita `live.status: finished` senza punti; token ignoto o scaduto, live fermata o scaduta: `live.status: expired`, `alert: null`; `429` oltre 120 richieste al minuto per token |
 
 - **Il giro**, ogni 60 s in un thread suo, un passo alla volta con
   `UPDATE … WHERE state = …` (mai due domande né due avvisi):
@@ -4372,9 +4375,16 @@ la pagina dei contatti.
   ore dopo l'avviso; i contatti di MuW la possono aprire nell'app
   (`live_share_recipients`), la ricevono in chat dove la conversazione è
   aperta e hanno la push `safety_alert`; agli indirizzi email scrive la
-  parte A2. Un avviso è «inviato» solo alla fine (`alert_sent_at`): un
-  giro fermato a metà lo rimanda 2 minuti dopo, con un token nuovo (la
-  chat una volta sola). Prima dell'avviso la live si rilegge bloccata: a
+  parte A2. Ogni pezzo dell'avviso si segna quando è partito davvero: la
+  chat (`alert_chat_at`, solo se scritta), la push di ciascuno
+  (`told_at`, solo se Expo ha risposto: `Pusher.deliver`), la lettera
+  (`alert_mailed_at`); l'avviso intero alla fine (`alert_sent_at`). Un
+  giro fermato a metà, o un pezzo non partito, si rimanda 2 minuti dopo
+  con un token nuovo, solo per quello che manca, al più 10 volte
+  (`alert_tries`). Dopo la chat il check-in si rilegge con la live
+  bloccata: se nel frattempo è arrivato «Sto bene» o «Sono arrivato», la
+  live si toglie di nuovo a chi l'aveva avuta per l'avviso e non partono
+  né push né lettera. Prima dell'avviso la live si rilegge bloccata: a
   live finita nel frattempo, nessun avviso. Una live finita, fermata o
   scaduta chiude il controllo. Un controllo avvisato non si riarma mai
   sulla stessa live (`409`).

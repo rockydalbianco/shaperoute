@@ -282,6 +282,43 @@ chiedere di nuovo).
   Nessun cambio a `deploy/compose.yaml`. Tornare indietro: il Caddyfile
   di prima, `systemctl disable --now muw-gallery.timer`.
 
+### 13. Lettura di sicurezza della parte B (2026-12-09)
+
+Una lettura indipendente della #2235, chiesta dal Coordinatore (fork 6).
+Corretti nella stessa PR: «forma del catalogo» = un nome di
+`route_engine.shapes` (`CATALOG_SQL`), perché `runs.shape` è testo libero
+per chi scrive la richiesta a mano, e ogni altro valore passa dalla
+revisione; il limite delle richieste non vale per `/gallery-review` (come
+`/report-link`); la pagina «Done» tiene la scadenza del link; `waiting`
+scritto solo dopo l'email partita; la parola mostrata solo con lettere e
+cifre; la linea ridotta a 2000 punti prima di sfoltirla e un tempo massimo
+in `gallery.sh`; si cancellano solo le cartelle `build-<ora>`; `--dry-run`
+di `gallery.sh` non scrive niente.
+
+Restano, **da dire all'utente prima del passo E** (non codice ora):
+
+- **La linea ha la sua forma vera**, a 3–5 m, col nord in alto quando la
+  forma non è ruotata, e i km danno la scala; su un anello il vuoto dei
+  600 m tagliati dice dove sono partenza e arrivo. Chi riconosce il paese
+  può ritrovare le vie. Il testo della privacy (§7) dice «without a map …
+  without any coordinates … never your … place»: vero alla lettera, ma una
+  forma può dire il posto a chi lo conosce.
+- **Quando**: le forme del catalogo entrano alla build dopo, le più nuove
+  per prime; chi guarda la galleria ogni 5 minuti capisce quando uno ha
+  pubblicato. Il testo dice «never your … date or times».
+- **`ref_of`** è uno SHA-256 senza sale dell'id: chi conosce l'id di un
+  disegno (un membro lo vede) ricalcola il riferimento e trova la sua
+  scheda. Se serve, un sale segreto (la chiave delle email) in una parte
+  dopo.
+- **Nessuna soglia di somiglianza**: una corsa con `shape = "heart"` del
+  catalogo entra anche se la traccia non somiglia a un cuore. La
+  segnalazione resta il rimedio.
+- **Da leggere al passo E** (fuori dal repository): se Caddy scrive nei suoi
+  log l'indirizzo con `?t=` dei link di revisione.
+
+Una sola domanda all'utente, prima del passo E: aggiungere al testo di §7
+una frase che dica i primi due punti.
+
 ## Le parti (PR) — ordine e file
 
 Nessun codice e **nessun file di `site/`** prima della parola del

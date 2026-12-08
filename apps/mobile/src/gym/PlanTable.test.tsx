@@ -16,6 +16,14 @@ import { GymPlansSheet } from "./GymPlans";
 import { forgetPlans, mergePlans } from "./plans";
 import { saveUnitsChoice } from "../units/units";
 
+// TASK-600: the switch of the plans with shapes, turned by the test below.
+let mockShapesOn = false;
+jest.mock("./shapePlansOn", () => ({
+  get SHAPE_PLANS_ON() {
+    return mockShapesOn;
+  },
+}));
+
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -48,7 +56,7 @@ jest.mock("expo-file-system", () => {
 
 const { files } = jest.requireMock<{ files: Map<string, string> }>("expo-file-system");
 const OWNER = 7;
-const [PUSH, , MUSCLE, LIFT_AND_RUN] = plans.plans as GymPlan[];
+const [PUSH, , MUSCLE, LIFT_AND_RUN, , , SHAPES] = plans.plans as GymPlan[];
 
 function api(remote: GymPlan[]) {
   return jest.fn(async (url: string) =>
@@ -170,6 +178,24 @@ test("run days are a row each, the lighter week says so", async () => {
   const table = screen.getByTestId("plan-table");
   expect(within(table).getByText("Easy run")).toBeOnTheScreen();
   expect(screen.getByTestId("plan-table-cell-0-1")).toHaveTextContent("5 km");
+});
+
+test("a plan with shapes: off, none in the table; on, a run's shape under its km (TASK-600)", async () => {
+  await shownPlans([SHAPES]);
+  await fireEvent.press(screen.getByTestId("gym-plan-table-open"));
+  expect(screen.getByTestId("plan-table-tab-0")).toHaveTextContent("Run · Tue");
+  expect(screen.getByTestId("plan-table-cell-0-1")).toHaveTextContent("4 km");
+  expect(screen.queryByText("Circle")).toBeNull();
+  await fireEvent.press(screen.getByTestId("plan-table-back"));
+
+  mockShapesOn = true;
+  try {
+    await fireEvent.press(screen.getByTestId("gym-plan-table-open"));
+    expect(screen.getByTestId("plan-table-cell-0-1")).toHaveTextContent(/4 km.*Circle/);
+    expect(screen.getByTestId("plan-table-cell-0-2")).toHaveTextContent(/Heart/);
+  } finally {
+    mockShapesOn = false;
+  }
 });
 
 test("the card says the next workout and how many of this week are done (TASK-506 C)", async () => {

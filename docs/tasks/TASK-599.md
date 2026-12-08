@@ -190,3 +190,8 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
   l'utente. File per A0 in `out/TASK-599/` del checkout principale
   (`muw-prova-levico.fit` e `.gpx`, la corsa di 1 km di Levico dei fixture
   dell'orologio, 10 svolte).
+- 2026-12-09 — #2225 unita dall'agente col sì esplicito dell'utente
+  (merge `2273b520`, CI verde con `same-routes`).
+- 2026-12-09 — A0, esito Garmin: Garmin Connect importa il `.fit` come
+  percorso e l'orologio annuncia le svolte. In A3 «Garmin» manda il corso
+  FIT. COROS e Suunto non ancora provati.

@@ -6,6 +6,7 @@ import it from "../../locales/it.json";
 import { tLater } from "../i18n";
 import { LANGUAGES, type Language } from "../i18n/languages";
 import { CONTEXT_MARK, TABLES } from "../i18n/translate";
+import { PHRASEBOOKS } from "../voice/words";
 import { WATCH_SPORTS } from "./watchSports";
 
 /**
@@ -62,6 +63,14 @@ export const WATCH_TEXTS: readonly string[] = [
   "Top speed",
   "Waves",
   "Longest wave",
+  // VoiceOver on the heart rate (TASK-587 B): its name, and the names of
+  // the heart rate zones in the app's settings (WatchSpeech.zones)
+  "Heart rate",
+  "Zone 1 Recovery",
+  "Zone 2 Endurance",
+  "Zone 3 Tempo",
+  "Zone 4 Threshold",
+  "Zone 5 Max",
 ];
 
 /**
@@ -72,6 +81,16 @@ export const WATCH_TEXTS: readonly string[] = [
 export const WATCH_SPORT_NAMES: readonly string[] = WATCH_SPORTS.map(
   (sport) => sport.name,
 );
+
+/**
+ * The turns as the voice guide says them (src/voice/, `turns`), for
+ * VoiceOver on the guide's arrow (TASK-587 B, WatchSpeech.turns): texts the
+ * user already approved, translated in the voice's own words. Keyed by the
+ * English voice's.
+ */
+export const WATCH_TURNS = Object.keys(PHRASEBOOKS.en.turns) as readonly Turn[];
+
+type Turn = keyof (typeof PHRASEBOOKS)["en"]["turns"];
 
 /** Where the file of `language` is, from apps/mobile. */
 export function watchTextsFile(language: Language): string {
@@ -162,7 +181,11 @@ export function watchStrings(language: Language): string {
     (text) =>
       `${quoted(text)} = ${quoted(table?.[text] ?? text.split(CONTEXT_MARK)[0])};`,
   );
-  return stringsFile(lines);
+  const turns = WATCH_TURNS.map(
+    (turn) =>
+      `${quoted(PHRASEBOOKS.en.turns[turn])} = ${quoted(PHRASEBOOKS[language].turns[turn])};`,
+  );
+  return stringsFile([...lines, ...turns]);
 }
 
 /** The InfoPlist.strings of `language`: the Apple Health sentences. */

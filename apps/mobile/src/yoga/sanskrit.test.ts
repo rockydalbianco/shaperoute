@@ -92,7 +92,26 @@ const OF_YOGA_MORE: readonly string[] = [
   "Parivrtta Anjaneyasana",
   "Sasangasana",
   "Eka Pada Adho Mukha Svanasana",
+  // Part A2, forecast: the agent's names, for the user to confirm.
+  "Ardha Vasisthasana",
+  "Ashtanga Namaskara",
+  "Makara Adho Mukha Svanasana",
+  "Purvottanasana",
+  "Ardha Navasana",
+  "Parsva Bakasana",
+  "Camatkarasana",
+  "Ardha Bhujangasana",
+  "Makarasana",
+  "Salamba Setu Bandhasana",
+  "Salamba Matsyasana",
+  "Urdhva Dhanurasana",
 ];
+
+/** «Forearm side plank» has no Sanskrit name of its own, so it is no pose of the list. */
+const UNNAMED = ["forearmSidePlank"];
+const NAMED_MORE = YOGA_MORE_EXERCISES.filter(
+  (exercise) => !UNNAMED.includes(exercise.key),
+);
 
 /** Every exercise with a Sanskrit name: the yoga poses and the 20 stretches. */
 const NAMED = 37 + OF_YOGA_MORE.length + 20;
@@ -102,9 +121,12 @@ describe("the Sanskrit names of the poses", () => {
     expect(YOGA_EXERCISES.map((exercise) => sanskritName(exercise.key))).toEqual(
       OF_YOGA,
     );
-    expect(YOGA_MORE_EXERCISES.map((exercise) => sanskritName(exercise.key))).toEqual(
+    expect(NAMED_MORE.map((exercise) => sanskritName(exercise.key))).toEqual(
       OF_YOGA_MORE,
     );
+    for (const key of UNNAMED) {
+      expect(sanskritName(key)).toBeUndefined();
+    }
   });
 
   it("names the twenty stretching exercises that are yoga poses, by their keys", () => {
@@ -121,7 +143,7 @@ describe("the Sanskrit names of the poses", () => {
     expect([...SANSKRIT_KEYS].sort()).toEqual(
       [
         ...YOGA_EXERCISES.map((exercise) => exercise.key),
-        ...YOGA_MORE_EXERCISES.map((exercise) => exercise.key),
+        ...NAMED_MORE.map((exercise) => exercise.key),
         ...OF_TODAY.map(([key]) => key),
       ].sort(),
     );

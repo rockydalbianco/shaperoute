@@ -51,3 +51,69 @@ export const GATE_BREATH: FrontBreath = {
   upperArmRight: -4,
   forearmRight: -4,
 };
+
+// TASK-584 part A2.
+
+/** On the left hand and the left knee, the shin hidden behind the thigh;
+ * the right leg long to the side, the body one sloping line, the right
+ * arm straight up. */
+export const HALF_SIDE_PLANK: FrontPose = {
+  torso: 143.5,
+  head: 143.5,
+  upperArmLeft: 0,
+  forearmLeft: 0,
+  upperArmRight: 180,
+  forearmRight: 180,
+  thighLeft: -55,
+  shinLeft: 125,
+  thighRight: -73,
+  shinRight: -73,
+};
+
+/** The eyes go up to the top hand. */
+export const HALF_SIDE_PLANK_BREATH: FrontBreath = {
+  head: 8,
+};
+
+/** On the left forearm, the elbow under the shoulder, the forearm hidden
+ * behind the upper arm; the body one sloping line on the sides of the
+ * feet, the right arm straight up. */
+export const FOREARM_SIDE_PLANK: FrontPose = {
+  torso: 108.2,
+  head: 108.2,
+  upperArmLeft: 0,
+  forearmLeft: 180,
+  upperArmRight: 180,
+  forearmRight: 180,
+  thighLeft: -71.8,
+  shinLeft: -71.8,
+  thighRight: -71.8,
+  shinRight: -71.8,
+};
+
+/** The eyes go up to the top hand. */
+export const FOREARM_SIDE_PLANK_BREATH: FrontBreath = {
+  head: 8,
+};
+
+/** On the left hand and the left foot, the right foot stepped behind with
+ * the knee bent, the hips high; the right arm reaching over the head. */
+export const WILD_THING: FrontPose = {
+  torso: 100,
+  head: 92,
+  upperArmLeft: 0,
+  forearmLeft: 0,
+  upperArmRight: 95,
+  forearmRight: 78,
+  thighLeft: -44.2,
+  shinLeft: -44.2,
+  thighRight: -55,
+  shinRight: 29.9,
+};
+
+/** The top arm reaches a little further, the head turns with it. */
+export const WILD_THING_BREATH: FrontBreath = {
+  head: 5,
+  upperArmRight: -4,
+  forearmRight: -4,
+};

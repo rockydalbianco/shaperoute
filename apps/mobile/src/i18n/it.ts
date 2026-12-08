@@ -5223,4 +5223,20 @@ export const IT: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "La forma cambia il percorso, non il piano: ogni corsa è la distanza del piano, entro il 10%. Se qualcosa fa male, fermati e riposa. Questo piano non sostituisce un medico o un allenatore.",
   // end of TASK-600 part B
+  // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
+  "Group shape": "Forma di gruppo",
+  "New group shape": "Nuova forma di gruppo",
+  "Draw one big shape together: each member runs one piece.":
+    "Disegnate insieme una forma grande: ognuno corre un pezzo.",
+  "Use an activity I did": "Usa un'attività già fatta",
+  "This activity doesn't follow the piece enough: cover at least 80% of it.":
+    "Questa attività non segue abbastanza il pezzo: percorrine almeno l'80 %.",
+  "Piece done!": "Pezzo fatto!",
+  "Done together": "Fatta insieme",
+  "Time is up: {done} of {total} pieces drawn.":
+    "Tempo finito: {done} pezzi su {total} disegnati.",
+  "Cancel group shape": "Annulla la forma di gruppo",
+  "The group has a shape going already: wait for it to end.":
+    "Il gruppo ha già una forma in corso: aspetta che finisca.",
+  // end of TASK-602 part B
 };

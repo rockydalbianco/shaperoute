@@ -44,42 +44,64 @@ final class LiveRun: ObservableObject {
 
 /// The map of a run without a route (part B5, the user's «non esce la
 /// mappa»): the line run so far in the app's yellow, and the arrow, the
-/// map following it, north up.
+/// map following it, north up. It follows at most every three seconds, and
+/// stands still with the screen dimmed (TASK-587, `MapPace`): it draws what
+/// it last followed, not each fix.
 struct LiveMapView: View {
     @EnvironmentObject private var live: LiveRun
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     @State private var camera: MapCameraPosition = .automatic
+    @State private var pace = MapPace()
+    /// The line, the position and the direction as the map last followed.
+    @State private var shown: [LatLon] = []
+    @State private var shownHere: LatLon?
+    @State private var shownCourseDeg: Double?
 
     /// How much of the street around the arrow the map shows.
     static let spanDeg = 0.005
 
     var body: some View {
         Map(position: $camera, interactionModes: []) {
-            if live.line.points.count > 1 {
-                MapPolyline(coordinates: live.line.points.map(\.coordinate))
+            if shown.count > 1 {
+                MapPolyline(coordinates: shown.map(\.coordinate))
                     .stroke(.yellow, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             }
-            if let here = live.here {
-                Annotation("", coordinate: here.coordinate) {
-                    HereMarker(courseDeg: live.courseDeg)
+            if let shownHere {
+                Annotation("", coordinate: shownHere.coordinate) {
+                    HereMarker(courseDeg: shownCourseDeg)
                 }
             }
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
         .overlay {
-            if live.here == nil {
+            if shownHere == nil {
                 ProgressView()
             }
         }
-        .onAppear(perform: follow)
+        .onAppear {
+            pace.reset()
+            follow()
+        }
         .onChange(of: live.here) {
             follow()
+        }
+        .onChange(of: isLuminanceReduced) {
+            if !isLuminanceReduced {
+                pace.reset()
+                follow()
+            }
         }
     }
 
     private func follow() {
-        guard let here = live.here else {
+        guard let here = live.here,
+            pace.follows(at: WorkoutManager.now(), dimmed: isLuminanceReduced)
+        else {
             return
         }
+        shown = live.line.points
+        shownHere = here
+        shownCourseDeg = live.courseDeg
         withAnimation(.easeInOut(duration: 0.5)) {
             camera = .region(
                 MKCoordinateRegion(

@@ -154,10 +154,14 @@ describe("the yoga practices", () => {
 describe("the list of poses", () => {
   it("is the yoga poses, TASK-531's then TASK-584's, and the 20 stretches that are yoga poses", () => {
     const poses = yogaPoses();
-    const yoga = 37 + YOGA_MORE_EXERCISES.length;
+    // «Forearm side plank» has no Sanskrit name, so it is no pose of the list.
+    const named = YOGA_MORE_EXERCISES.filter(
+      (exercise) => exercise.key !== "forearmSidePlank",
+    );
+    const yoga = 37 + named.length;
     expect(poses).toHaveLength(yoga + 20);
     expect(poses.slice(0, 37)).toEqual(YOGA_EXERCISES);
-    expect(poses.slice(37, yoga)).toEqual(YOGA_MORE_EXERCISES);
+    expect(poses.slice(37, yoga)).toEqual(named);
     expect(poses[yoga].key).toBe("downDog");
   });
 });

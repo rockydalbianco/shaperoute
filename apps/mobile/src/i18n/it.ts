@@ -5212,4 +5212,13 @@ export const IT: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "La forma cambia il percorso, non il piano: ogni corsa è la distanza del piano, entro il 10%. Se qualcosa fa male, fermati e riposa. Questo piano non sostituisce un medico o un allenatore.",
   // end of TASK-600 part B
+  // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
+  "Draw: {shape} · {distance}": "Disegna: {shape} · {distance}",
+  "Draw the word {word} · {distance}": "Disegna la parola {word} · {distance}",
+  "Intervals: no shape today, just the pace.":
+    "Intervalli: oggi niente forma, solo il ritmo.",
+  "This shape does not fit the roads here. The circle almost always does.":
+    "Questa forma non entra nelle strade qui. Il cerchio entra quasi sempre.",
+  "Try the circle": "Prova il cerchio",
+  // end of TASK-600 part C
 };

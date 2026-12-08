@@ -71,6 +71,8 @@ import { NoteRow } from "./NoteRow";
 import { penUpHint } from "./penUpHint";
 import { offersPenUp } from "./penUpShapes";
 import type { ImageSource } from "./pickImage";
+import type { PlanDay } from "./drawShapeDoor";
+import { planDayProblem, type PlanDayProblemText } from "./planDayProblem";
 import { type ChoiceKind, problemText } from "./problems";
 import { OtherShapeField } from "./OtherShapeField";
 import { RouteTiles } from "./RouteTiles";
@@ -577,6 +579,11 @@ function AnchoredScore({ percent }: { percent: number }) {
 type OutcomeProps = {
   /** The state of the request for the current start, shape and distance. */
   view: RouteState;
+  /** The run of a plan «Draw» was opened for (TASK-600): when its shape
+   * does not fit, the circle and «Record freely». */
+  planDay?: PlanDay | null;
+  /** «Record freely»: the run without a route. */
+  onRecordFreely?: () => void;
   onCancel: () => void;
   /** The GPX export of the route on screen. */
   exporting: ExportState;
@@ -640,6 +647,8 @@ export function RouteOutcome({
   onLiftPen,
   onSwimLaps,
   save,
+  planDay = null,
+  onRecordFreely,
 }: OutcomeProps) {
   // The distances are written in the app's units, at once (TASK-182).
   const units = useUnits();
@@ -841,6 +850,9 @@ export function RouteOutcome({
         <>
           <Problem
             problem={view.problem}
+            request={view.request}
+            planDay={planDay}
+            onRecordFreely={onRecordFreely}
             kind={kindOf(view.request)}
             activity={view.request.activity}
             asked={view.request.distance_m}
@@ -1148,8 +1160,17 @@ function Problem({
   onTryDistance,
   onPickShape,
   onRetry,
+  request,
+  planDay = null,
+  onRecordFreely,
 }: {
   problem: RouteProblem;
+  /** The request that failed, and the plan's run «Draw» was opened for
+   * (TASK-600): the circle first, «Record freely», no distance far over
+   * the day's. */
+  request?: AnyRouteRequest;
+  planDay?: PlanDay | null;
+  onRecordFreely?: () => void;
   kind?: ChoiceKind;
   /** The request's: a distance offered is within its limits (TASK-190). */
   activity?: Activity;
@@ -1162,13 +1183,12 @@ function Problem({
   /** The same request again (TASK-256), where the problem allows it. */
   onRetry?: () => void;
 }) {
-  const { text, detail, tryDistanceM, pickShape, retry } = problemText(
-    problem,
-    kind,
-    activity,
-    asked ?? null,
-    units,
-  );
+  const words = problemText(problem, kind, activity, asked ?? null, units);
+  const shown: PlanDayProblemText =
+    request === undefined
+      ? words
+      : planDayProblem(words, problem, request, planDay ?? null);
+  const { text, detail, tryDistanceM, pickShape, retry, circle, recordFreely } = shown;
   return (
     <View style={styles.problemBox}>
       <Text style={styles.problem}>{text}</Text>
@@ -1188,6 +1208,26 @@ function Problem({
           accessibilityRole="button"
         >
           <Text style={styles.secondaryText}>{tryText(tryDistanceM, units)}</Text>
+        </Pressable>
+      )}
+      {circle && onPickShape && (
+        <Pressable
+          style={[styles.secondary, styles.choice]}
+          onPress={() => onPickShape("circle")}
+          accessibilityRole="button"
+          testID="plan-day-circle"
+        >
+          <Text style={styles.secondaryText}>{t("Try the circle")}</Text>
+        </Pressable>
+      )}
+      {recordFreely && onRecordFreely && (
+        <Pressable
+          style={[styles.secondary, styles.choice]}
+          onPress={onRecordFreely}
+          accessibilityRole="button"
+          testID="plan-day-record-freely"
+        >
+          <Text style={styles.secondaryText}>{t("Record freely")}</Text>
         </Pressable>
       )}
       {pickShape && onPickShape && (

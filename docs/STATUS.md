@@ -111,9 +111,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   corso, una scelta alla volta (1–6 e 1 bis fatte); poi le parti A–H, la
   lista dei file al Coordinatore prima di ognuna. File: — ·
   `tasks/TASK-552.md`
-- **TASK-540 — Coerenza dell'interfaccia** (gruppo G della scansione del
-  2026-12-03) · parte 0: scelte 1–5 fatte dall'utente il 2026-12-04; manca
-  il via di fork 3 sulla lista dei file. File: — · `tasks/TASK-540.md`
 - **TASK-536 — L'avvio dell'app, seguito della TASK-500** (O10) · parte 0
   (misura e domande), nessun codice; la misura aspetta il turno al
   simulatore. File: — · `tasks/TASK-536.md`

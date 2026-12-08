@@ -140,6 +140,24 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     chi ha tifato. Le etichette degli store restano da rivedere e le
     cambia l'utente, col suo sì, prima dell'accensione.
 
+### Gli orari dei turni dell'utente (UTC)
+
+Dalla trascrizione di questa sessione (`ae695357-4feb-4720-9ad0-71b1c817f6a1`).
+Le date scritte in questo file sono quelle locali del Mac (UTC+7): le
+risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
+
+| UTC | Turno dell'utente |
+|---|---|
+| 2026-12-07 16:54:00 | la richiesta («una sezione tipo un nuovo social network …») |
+| 2026-12-07 17:03:34 | scelta 1: «A, sceglie ognuno» |
+| 2026-12-07 17:04:53 | scelta 2: «A, nel Feed» |
+| 2026-12-07 17:08:27 | scelta 3: «A, solo tifi pronti» |
+| 2026-12-07 17:09:54 | scelta 4: «A, conferma 18 anni» |
+| 2026-12-07 17:13:10 | scelta 5: «A, uscire insieme» |
+| 2026-12-07 17:13:52 | scelte 6–10: «Sì, tutte» |
+| 2026-12-07 17:22:13 | i testi en/it: «Sì, approvo» |
+| 2026-12-07 17:24:20 | il paragrafo della privacy «Live map»: «Sì, approvo» |
+
 ## Proposta
 
 ### Come funziona (per l'utente)
@@ -177,20 +195,47 @@ padroni). I nomi vengono da `main` al 2026-12-08 (`9b7f2531`), letti per
 nome e non riga per riga: ogni lista si rilegge sul codice prima di
 mandarla.
 
-- **A — Server, la preferenza e la mappa**. La preferenza «chi mi vede»
-  (`nobody` / `followers` / `everyone`, `nobody` di partenza), la
-  conferma dei 18 anni, l'elenco delle live nel riquadro con posizione
-  esatta o approssimata secondo chi chiede.
+- **A — Server, la preferenza e la mappa** (lista riletta sul codice di
+  `main` `14ed39da` il 2026-12-08, mandata al Coordinatore).
+
+  **Come.** Due tabelle nuove, nessuna colonna su `users` né su
+  `live_shares`: `live_map_prefs` (una riga per persona: `audience`
+  `nobody` / `followers` / `everyone`, `adult_confirmed_at`) e
+  `live_map_shares` (la live che sta sulla mappa; FK su `live_shares` con
+  `ON DELETE CASCADE`, così sparisce con la live). La live della mappa è
+  una `live_share` normale, senza link, che l'app apre all'avvio
+  dell'attività (parte D) con `audience_feed = 'followers'`: chi segue
+  apre la schermata dal vivo con la regola di oggi (`MAY_SEE_SQL`) e
+  **`live_shares.py` non si tocca**. Agli sconosciuti risponde solo
+  `GET /live-map`, col centro della cella.
+
+  **Endpoint** (tutti con l'account): `GET` e `PUT /me/live-map` (la
+  preferenza; `everyone` senza conferma è rifiutato), `PUT` e `DELETE
+  /me/live-shares/{id}/map`, `GET /live-map?south=&west=&north=&east=`
+  (tetto di punti, limite di richieste per persona).
 
   ```
-  services/api/shaperoute_api/live_map.py            (nuovo)
+  services/api/shaperoute_api/live_map.py            (nuovo: tabelle, regole, endpoint, install_live_map)
   services/api/migrations/NNNN_live_map.sql          (nuovo; numero dal Coordinatore)
   services/api/tests/test_live_map.py                (nuovo)
-  packages/shared-types/src/liveMap.ts               (nuovo, con test e fixture)
-  services/api/shaperoute_api/live_shares.py         (leggere le live visibili; il meno possibile)
-  services/api/shaperoute_api/app.py                 (a turno, dal Coordinatore)
+  packages/shared-types/src/liveMap.ts               (nuovo)
+  packages/shared-types/test/liveMap.test.ts         (nuovo)
+  packages/shared-types/fixtures/live-map-*.json     (nuovi)
+  packages/shared-types/src/index.ts                 (una riga di export)
+  services/api/shaperoute_api/app.py                 (due righe: import e install_live_map; a turno)
+  services/api/shaperoute_api/data_copy.py           (le due tabelle nel registro della copia dei dati; TASK-574)
+  deploy/backup.sh                                   (--exclude-table-data=live_map_shares; file del Coordinatore)
   docs/API.md, docs/DATABASE.md
   ```
+
+  **Occupati, non toccati da A**: `services/api/shaperoute_api/live_shares.py`
+  e `site/live/**` (TASK-597, il controllo di sicurezza sul link dal
+  vivo). A legge `live_shares` e `live_share_points` solo in SQL e importa
+  `apart_sql` e `follows_sql` (`follows.py`).
+
+  **Conseguenza da mostrare all'utente**: con la preferenza accesa, chi
+  segue vede l'attività anche nella fila «Live» del Feed (stessa regola
+  dei follower).
 
 - **B — Server, il tifo e il «grazie»**. Mandare un tifo a una live,
   limiti, blocchi, push a chi fa l'attività; il «grazie» a fine.
@@ -398,6 +443,10 @@ codice e va al Coordinatore prima del codice.
   privacy approvati («Sì, approvo»): la parte 0 non ha più domande aperte.
   ADR-0456, voce in `STATUS.md` e riga in `INDEX.md` scritti; branch e
   commit mandati al Coordinatore per il lotto di documenti.
+- 2026-12-08: orari UTC dei turni dell'utente e lista della parte A
+  riletta sul codice, mandata al Coordinatore (fork 6) con la richiesta
+  del numero di migrazione. Incrocio nuovo: TASK-597 su `live_shares.py`
+  e `site/live/**`.
 - **Da dove riparte la parte A**: rileggere sul codice la lista dei file
   di A (`live_shares.py`: come si leggono le live visibili e dove stanno
   i punti; `follows.py`, i blocchi), chiedere al Coordinatore il numero

@@ -299,7 +299,11 @@ docs/tasks/TASK-602.md   (nuovo)
 docs/DECISIONS.md        (ADR-0468: la riga nell'Indice e la voce in fondo)
 ```
 
-Parte A (lista provvisoria, da mandare al Coordinatore prima del codice):
+Parte A (lista **approvata da fork 6** il 2026-12-08; si parte da `main`
+dopo «#2211 in main», che tocca anche `app.py` e `shared-types/src/index.ts`;
+`push.py` è un registro condiviso con 597 A e 592 B, senza turno esclusivo:
+prima del «pronta» si unisce `main`, si tengono tutte le parti e si rilancia
+`test_push`; le migrazioni 0114–0117 sono indipendenti, entra chi è pronto):
 ```
 services/api/migrations/0116_group_shapes.sql          (nuovo; numero da fork 6)
 services/api/shaperoute_api/group_shapes.py            (nuovo: rotte, chi vede, orologio)
@@ -311,6 +315,7 @@ services/api/tests/test_group_shapes.py, test_group_shape_rules.py   (nuovi)
 packages/shared-types/src/groupShapes.ts               (nuovo), src/index.ts (export)
 packages/shared-types/fixtures/group-shape*.json       (nuove)
 packages/shared-types/test/groupShapes.test.ts         (nuovo)
+apps/mobile/src/api/fixtureContract.test.ts            (SOLO le voci NOT_READ_BY_THE_APP dei fixture nuovi)
 docs/API.md, docs/DATABASE.md                          (PR di soli documenti)
 ```
 

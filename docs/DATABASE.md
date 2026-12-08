@@ -1088,6 +1088,28 @@ Coordinatore, dopo la `0074` di TASK-455 A):
   nessuna chiave verso tabelle lasciate fuori. Test in
   `test_planned_lives.py`.
 
+Migrazione `0113_live_map.sql` (TASK-592 parte A, ADR-0456, `API.md` «La
+mappa Live»; il numero è del Coordinatore):
+
+- **`live_map_prefs`**: chi può vedere l'account sulla mappa Live. Una
+  riga per persona (`user_id`, chiave, `CASCADE` su `users`): `audience`
+  (`nobody`/`followers`/`everyone`, default `nobody`; nessuna riga vale
+  `nobody`), `adult_confirmed_at` (quando ha detto «ho almeno 18 anni»;
+  l'età non si verifica), `updated_at`. Un `CHECK` rifiuta `everyone`
+  senza la conferma. Nessuna posizione. È nella copia dei dati
+  dell'account (`data_copy.USER_COLUMNS`).
+- **`live_map_shares`**: le live che stanno sulla mappa (`share_id`,
+  chiave, `CASCADE` su `live_shares`; `added_at`). Nessuna posizione: la
+  mappa legge `live_share_points`. Va via con la live, quindi con
+  l'account.
+- **Cancellare l'account**: le due tabelle vanno via per `CASCADE`
+  (`live_map_prefs` da `users`, `live_map_shares` da `live_shares`); test
+  in `test_live_map.py`.
+- **Le copie notturne**: i dati di `live_map_shares` restano fuori
+  (`deploy/backup.sh`, `--exclude-table-data`), come quelli di
+  `live_shares` a cui puntano: una copia che li tenesse senza la live non
+  si ripristinerebbe. `live_map_prefs` resta nelle copie.
+
 Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore):
 

@@ -4290,6 +4290,53 @@ esempio in `fixtures/live-share-send-request.json`.
   `heart_visible`; un'app di prima non li legge. Il log non scrive
   posizioni (test in `test_live_shares.py`).
 
+#### La mappa Live (TASK-592 parte A, ADR-0456)
+
+Chi sta facendo sport adesso, come punti su una mappa, **solo per chi l'ha
+acceso**. Il server c'è; l'app lo usa dietro l'interruttore `LIVE_MAP_ON`,
+spento finché l'utente non dice di accenderlo. Modulo `live_map.py`, tipi
+in `liveMap.ts`, esempi in `fixtures/live-map.json`,
+`live-map-pref.json`, `live-map-pref-request.json`. Tutti gli endpoint
+vogliono l'account.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/live-map` | chi può vedermi sulla mappa | `200` `LiveMapPref` (`audience`, `adult_confirmed`); senza una scelta: `nobody`, `false` |
+| `PUT /me/live-map` | `audience` (`nobody`/`followers`/`everyone`) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso) | `200` `LiveMapPref`; `422` per `everyone` senza conferma, data adesso o prima |
+| `PUT /me/live-shares/{id}/map` | mette sulla mappa una propria live in corso | `204`; `404` se non è sua; `410` se è finita, fermata o scaduta; `422` con la mappa su `nobody` |
+| `DELETE /me/live-shares/{id}/map` | la toglie dalla mappa; la live continua | `204`; `404` se non è sua |
+| `GET /live-map?south=&west=&north=&east=` | chi c'è nel riquadro, come lo può vedere chi chiede | `200` `LiveMapView` (`dots`, `more`); `422` se `south` non è sotto `north` o i gradi sono fuori dal mondo; `429` oltre 30 richieste al minuto per persona |
+
+- **La mappa non tiene posizioni sue**: legge i punti che la live manda già
+  (`live_share_points`), che vanno via come oggi. L'app apre la live della
+  mappa senza link e con `audience_feed: followers`, così chi segue apre la
+  schermata dal vivo con la regola di sempre (`GET /live-shares/{id}`).
+- **Chi vede cosa**, deciso a ogni richiesta: il proprietario e **chi lo
+  segue** (follow accettato) hanno l'ultimo punto com'è (`exact: true`) e
+  `share_id`. **Gli altri**, solo se il proprietario ha scelto `everyone`,
+  hanno il **centro di una cella di 500 m** (`exact: false`, `share_id:
+  null`), com'era all'inizio del minuto, e **niente** finché il
+  proprietario è a meno di 500 m da dove la live è cominciata: il posto da
+  cui si parte, e dove spesso si torna, non si mostra. La posizione esatta
+  di uno sconosciuto non lascia il server. Mai attraverso un blocco (dei
+  due versi) o un account nascosto. Con `nobody` non compare a nessuno,
+  nemmeno a se stesso.
+- **`everyone` e i 18 anni**: è un'autodichiarazione, come quella dei 16
+  anni all'iscrizione. Il server tiene quando è stata data
+  (`adult_confirmed_at`) e non verifica l'età; data una volta, resta.
+- **Un punto** (`LiveMapDot`): `person` (come nelle liste, con
+  `photo_url`; `photo` è sempre `null`), `activity`, `state` (`live` o
+  `paused`), `lat`, `lon`, `exact`, `mine`, `share_id`, `distance_m`,
+  `duration_s`. Mai il percorso, il passo o il battito.
+- **Chi esce dalla mappa**: una live finita, fermata o scaduta; una che
+  tace da 10 minuti (il telefono se n'è andato); tutte quelle di chi passa
+  a `nobody` (riaccendendo, non tornano da sole).
+- **Il riquadro**: `west` maggiore di `east` è un riquadro a cavallo del
+  180° meridiano. Al più 200 punti per risposta, prima chi si segue; oltre,
+  `more: true`. Il punto di uno sconosciuto è nel riquadro quando lo è il
+  centro della sua cella, non la posizione vera.
+- Il log non scrive posizioni. Test in `test_live_map.py`.
+
 #### Le live programmate e la fila «Live» del Feed (TASK-468 parte A2a, ADR-0381)
 
 Una live fatta in anticipo, una gara per esempio: sport, titolo, giorno e

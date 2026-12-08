@@ -99,6 +99,7 @@ from shaperoute_api.line_directions import (
     RouteDirectionsRequestBody,
     directions_of,
 )
+from shaperoute_api.live_map import install_live_map
 from shaperoute_api.live_shares import install_live_shares
 from shaperoute_api.match_posts import install_match_posts
 from shaperoute_api.matches import install_matches
@@ -452,6 +453,8 @@ def create_app(
     # «Share live activity» (TASK-424): the links need a token, their page
     # only the token of the link.
     install_live_shares(app)
+    # The Live map (TASK-592): who is active now, for who turned it on.
+    install_live_map(app)
     # Up to three photos of a drawing, besides its map (TASK-208); they need
     # a token.
     install_drawing_photos(app)

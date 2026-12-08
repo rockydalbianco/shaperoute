@@ -3576,6 +3576,8 @@ export * from "./flightBests.ts";
 export * from "./liveShare.ts";
 export * from "./liveMap.ts";
 export * from "./safetyCheckin.ts";
+export * from "./groupShapes.ts";
+export * from "./gallery.ts";
 
 /**
  * The items a member tags on the photos of its own posts (TASK-394,

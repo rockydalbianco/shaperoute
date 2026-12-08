@@ -9,13 +9,16 @@ import { WEEK_DAYS } from "./planLimits";
 import { cycleWeekOf, sessionsOfWeek } from "./program";
 import { dayLetter, isGymDay } from "./proposal";
 import { runAmount } from "./runDay";
+import { dayShapeText, shapeOfRun } from "./shapePlan";
+import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import { setsLabel } from "./SessionEditor";
 import { appUnits, type Units } from "../units/units";
 import { planSportWord, sportOfSession } from "./SportsDoor";
 
 /** What a box of the table says: «4 × 10» and the load, when it has one, in
- * the units of «Settings» (kg or lb, TASK-539 part A). */
-export type TableCell = { amount: string; weight: string | null };
+ * the units of «Settings» (kg or lb, TASK-539 part A); a run of a plan with
+ * shapes (TASK-600) also its shape, «Heart» or «RUN». */
+export type TableCell = { amount: string; weight: string | null; shape?: string };
 
 /** An exercise (or a day's run, or its outing) through the weeks: null in a
  * week without it. */
@@ -60,6 +63,7 @@ function cellOfItem(item: GymPlanItem, units: Units): TableCell {
  * key (the second time it is in the same workout, its own row), in the
  * order they first come; a run day or a day out is one row. */
 function rowsOf(
+  program: GymProgram,
   byWeek: (GymPlanSession | undefined)[],
   language: Language,
   units: Units,
@@ -78,9 +82,11 @@ function rowsOf(
       return;
     }
     if (session.run !== undefined) {
+      const shape = SHAPE_PLANS_ON ? shapeOfRun(program, week + 1, session.run) : null;
       find("run", session.name).cells[week] = {
         amount: runAmount(session.run, units),
         weight: null,
+        ...(shape === null ? {} : { shape: dayShapeText(shape) }),
       };
       return;
     }
@@ -141,7 +147,7 @@ export function planTable(
     return {
       day,
       label: tabLabel(program.sessions, first),
-      rows: rowsOf(byWeek, language, units),
+      rows: rowsOf(program, byWeek, language, units),
     };
   });
   return {

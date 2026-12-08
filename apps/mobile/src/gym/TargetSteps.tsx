@@ -1,7 +1,7 @@
 import { SectionHeader } from "../ui/SectionHeader";
 import type { GymProgram } from "@shaperoute/shared-types";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
 import { dayLabel } from "../activities/activityText";
 import { fetchActivities } from "../api/activities";
@@ -18,6 +18,8 @@ import {
 } from "../theme/tokens";
 import { type Best, lastMonthOutings, longestOf, mostClimbOf } from "./outingHistory";
 import { planDistance, steppedPlanDistance } from "./planUnits";
+import { isShapedTarget } from "./shapePlan";
+import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import type { PlanSport } from "./SportsDoor";
 import { FROM_ZERO_CLIMB_M, FROM_ZERO_M, type TargetPlan } from "./targetPlan";
 import {
@@ -247,6 +249,8 @@ export function TargetGoalPage({
   onPaddle,
   pool,
   onPool,
+  shapes = false,
+  onShapes,
 }: {
   door: PlanSport;
   aim: Aim;
@@ -255,6 +259,9 @@ export function TargetGoalPage({
   onPaddle: (paddle: boolean) => void;
   pool: boolean;
   onPool: (pool: boolean) => void;
+  /** «A shape every run» (TASK-600): on; and how to turn it. */
+  shapes?: boolean;
+  onShapes?: (on: boolean) => void;
 }) {
   const mountain = door === "mountain";
   const sport = targetSportOf(door, paddle);
@@ -342,6 +349,11 @@ export function TargetGoalPage({
           testID="target-keep-fit"
         />
       )}
+      {SHAPE_PLANS_ON &&
+        onShapes !== undefined &&
+        sport === "run" &&
+        aim.kind === "distance" &&
+        isShapedTarget(aim.metres) && <ShapesSwitch on={shapes} onChange={onShapes} />}
       {sport === "swim" && (
         <>
           <SectionHeader title={t("Where do you swim?").toUpperCase()} />
@@ -362,6 +374,45 @@ export function TargetGoalPage({
         </>
       )}
     </>
+  );
+}
+
+/**
+ * «A shape every run» (TASK-600, ADR-0466; the texts and the safety note
+ * the user approved on 2026-12-08): toward 5 km, 10 km or the half, every
+ * run of the plan draws a shape; the distances stay the plan's.
+ */
+function ShapesSwitch({
+  on,
+  onChange,
+}: {
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <View style={styles.shapes} testID="target-shapes">
+      <View style={styles.shapesRow}>
+        <View style={styles.shapesText}>
+          <Text style={styles.optionTitle}>{t("A shape every run")}</Text>
+          <Text style={styles.optionLine}>
+            {t(
+              "Circles and hearts first, then animals and words. The distances stay the plan's.",
+            )}
+          </Text>
+        </View>
+        <Switch
+          value={on}
+          onValueChange={onChange}
+          accessibilityLabel={t("A shape every run")}
+          testID="target-shapes-switch"
+        />
+      </View>
+      <Text style={styles.small} testID="target-shapes-safety">
+        {t(
+          "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.",
+        )}
+      </Text>
+    </View>
   );
 }
 
@@ -737,6 +788,18 @@ const styles = StyleSheet.create({
   small: {
     color: color.textMuted,
     fontSize: fontSize.small,
+  },
+  shapes: {
+    gap: space.sm,
+  },
+  shapesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+  },
+  shapesText: {
+    flex: 1,
+    gap: space.xs,
   },
   warning: {
     gap: space.sm,

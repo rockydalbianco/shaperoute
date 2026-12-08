@@ -164,6 +164,31 @@ def test_a_copy_is_asked_made_told_and_downloaded(
     assert manifest["left_out"] == []
 
 
+def test_the_gallery_consents_are_in_the_copy(
+    client: TestClient, copies: DataCopies
+) -> None:
+    """«Public gallery» (TASK-596 part A): when it was turned on, and a
+    drawing taken out, are the account's own columns: copied with no line
+    in USER_COLUMNS."""
+    me = signed_up(client)
+    saved(client, me)
+    drawing_id = drawn(client, me)["id"]
+    on = client.put("/me/gallery", json={"gallery": True, "adult": True}, headers=me)
+    assert on.status_code == 200, on.text
+    out = client.put(
+        f"/drawings/{drawing_id}/gallery", json={"in_gallery": False}, headers=me
+    )
+    assert out.json() == {"gallery": "out"}
+    assert client.post("/me/data-copy", headers=me).status_code == 202
+    made(copies)
+    archive = zipped(client, me)
+    (user,) = table(archive, "users")
+    assert user["gallery_since"] is not None
+    (drawing,) = table(archive, "drawings")
+    assert drawing["gallery_out"] is True
+    assert drawing["gallery_review"] is None
+
+
 def test_one_copy_a_day(client: TestClient, wall: WallClock) -> None:  # noqa: F811
     me = signed_up(client)
     assert client.post("/me/data-copy", headers=me).status_code == 202

@@ -5228,4 +5228,11 @@ export const FR: Table = {
   "This week's shape, ready near you.": "La forme de cette semaine, prête près de toi.",
   "until {date}": "jusqu'au {date}",
   // end of TASK-595 part A1
+  // TASK-600 part B: plans with shapes (texts approved by the user 2026-12-08)
+  "A shape every run": "Une forme à chaque course",
+  "Circles and hearts first, then animals and words. The distances stay the plan's.":
+    "D'abord des cercles et des cœurs, puis des animaux et des mots. Les distances restent celles du plan.",
+  "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
+    "La forme change le parcours, pas le plan : chaque course fait la distance du plan, à 10 % près. Si quelque chose te fait mal, arrête-toi et repose-toi. Ce plan ne remplace ni un médecin ni un coach.",
+  // end of TASK-600 part B
 };

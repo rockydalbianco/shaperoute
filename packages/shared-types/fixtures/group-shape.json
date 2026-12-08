@@ -1,0 +1,84 @@
+{
+  "id": "5b2e8f1a-3c4d-4e6f-8a9b-0c1d2e3f4a5b",
+  "group_id": "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "title": "A heart for the river",
+  "activity": "running",
+  "city": "trento",
+  "shape": "heart",
+  "word": null,
+  "style": null,
+  "distance_m": 1800,
+  "route_m": 1830,
+  "similarity": 0.94,
+  "points": [
+    [46.067, 11.1215],
+    [46.0702, 11.1231],
+    [46.0716, 11.1262],
+    [46.0689, 11.1276],
+    [46.0664, 11.1247],
+    [46.067, 11.1215]
+  ],
+  "on_foot": [],
+  "rotation_deg": null,
+  "starts_at": "2026-12-09T08:00:00Z",
+  "ends_at": "2026-12-16T08:00:00Z",
+  "status": "going",
+  "done_at": null,
+  "pieces": [
+    {
+      "n": 1,
+      "points": [
+        [46.067, 11.1215],
+        [46.0702, 11.1231],
+        [46.070958, 11.124779]
+      ],
+      "length_m": 531,
+      "state": "done",
+      "person": {
+        "public_id": "8a7b6c5d-4e3f-4a1b-9c8d-7e6f5a4b3c21",
+        "username": "bob",
+        "photo": null,
+        "photo_url": null
+      },
+      "mine": false
+    },
+    {
+      "n": 2,
+      "points": [
+        [46.070958, 11.124779],
+        [46.0716, 11.1262],
+        [46.0689, 11.1276],
+        [46.06833, 11.126939]
+      ],
+      "length_m": 531,
+      "state": "held",
+      "person": {
+        "public_id": "3f1c2a9e-7b4d-4e8a-9c1f-2d5e6a7b8c90",
+        "username": "ada",
+        "photo": null,
+        "photo_url": null
+      },
+      "mine": true
+    },
+    {
+      "n": 3,
+      "points": [
+        [46.06833, 11.126939],
+        [46.0664, 11.1247],
+        [46.067, 11.1215]
+      ],
+      "length_m": 531,
+      "state": "free",
+      "person": null,
+      "mine": false
+    }
+  ],
+  "pieces_done": 1,
+  "started_by": {
+    "public_id": "3f1c2a9e-7b4d-4e8a-9c1f-2d5e6a7b8c90",
+    "username": "ada",
+    "photo": null,
+    "photo_url": null
+  },
+  "can_cancel": true
+}

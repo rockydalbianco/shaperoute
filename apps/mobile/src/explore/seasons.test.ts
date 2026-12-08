@@ -1,6 +1,7 @@
 import { SHAPES } from "@shaperoute/shared-types";
 
 import { TABLES } from "../i18n/translate";
+import { seasonToday } from "./seasonClock";
 import {
   type Day,
   dayNumber,
@@ -202,4 +203,10 @@ describe("the texts (the user's choice C3)", () => {
       }
     }
   });
+});
+
+test("every test sees the same day, out of every season (jest.setup.ts)", () => {
+  expect(seasonToday()).toEqual(day(2027, 5, 12));
+  expect(seasonOn(seasonToday(), TRENTO)).toBeNull();
+  expect(weekShapeOn(seasonToday()).shapes).toEqual(["fish"]);
 });

@@ -21,7 +21,7 @@ import { metresBetween } from "../map/coordinates";
  */
 
 /** The row is shown: on since TASK-595 part A3 (the user's yes of
- * 2026-12-08, «Accendi ora», before the look on the phone). */
+ * 2026-12-08, «Accendi ora»); the app's tests fix its day (`seasonClock`). */
 export const SEASONS_ON = true;
 
 /** A day of the calendar, month 1–12. */

@@ -225,6 +225,13 @@ class GymPlanOutingBody(BaseModel):
 
 TargetSport = Literal["run", "walk", "hike", "bike", "gravel", "mtb", "swim", "paddle"]
 
+ShapeSet = Literal["v1"]
+"""The table of shapes a plan's runs draw (TASK-600, ADR-0466): the phone
+works out each run's shape from it; a table changed later is a new name, so
+a plan already made keeps its shapes."""
+SHAPE_TARGETS_M = frozenset({5_000, 10_000, 21_097})
+"""The runs a plan with shapes leads to: 5 km, 10 km, the half marathon."""
+
 
 class GymPlanTargetBody(BaseModel):
     """What a plan leads to (TASK-461 B and C, ADR-0371): its last day is a
@@ -371,6 +378,9 @@ class GymProgramBody(BaseModel):
     adapt: GymPlanAdaptBody | None = None
     """How its days adapted to the answers (TASK-488); absent from a plan
     nobody answered for, and from an app older than it."""
+    shapes: ShapeSet | None = None
+    """A shape every run (TASK-600, ADR-0466): the table its runs' shapes
+    come from; absent from a plan without, and from an app older than it."""
 
     @model_validator(mode="after")
     def weeks_of_the_cycle(self) -> GymProgramBody:
@@ -394,7 +404,20 @@ class GymProgramBody(BaseModel):
             # it is) loses its answers, rather than the plan being refused.
             planned = self.days()
             self.adapt.days = [one for one in self.adapt.days if one.day in planned]
+        if self.shapes is not None and not self.leads_to_a_shaped_run():
+            # A plan whose target changed (by an app that copies `shapes` as
+            # it is) goes on without its shapes, rather than being refused.
+            self.shapes = None
         return self
+
+    def leads_to_a_shaped_run(self) -> bool:
+        """Whether its target is a run of 5 km, 10 km or the half."""
+        target = self.target
+        return (
+            target is not None
+            and target.sport == "run"
+            and target.distance_m in SHAPE_TARGETS_M
+        )
 
     def days(self) -> list[int]:
         """Every day of the week one of its weeks has a workout on."""

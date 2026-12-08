@@ -12,7 +12,8 @@ import { Tap } from "../ui/Tap";
 import { CARD_SHARE } from "./RecommendedRow";
 import type { RecommendedRoute } from "./recommendedRoutes";
 import { fetchSeason } from "./seasonRoutes";
-import { type Day, localDay, shownOn, untilLabel } from "./seasons";
+import { seasonToday } from "./seasonClock";
+import { type Day, shownOn, untilLabel } from "./seasons";
 
 /** How far «Draw it near me» draws the season's shape. */
 export const SEASON_DRAW_M = 5000;
@@ -57,7 +58,7 @@ export function SeasonRow({
   fetchFn,
   apiKeyValue,
 }: Props) {
-  const day = useMemo(() => today ?? localDay(new Date()), [today]);
+  const day = useMemo(() => today ?? seasonToday(), [today]);
   const lat = near?.[0];
   const lon = near?.[1];
   const shown = useMemo(

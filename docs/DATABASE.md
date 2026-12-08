@@ -1155,6 +1155,34 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   quelli di `live_shares` a cui puntano. `safety_contacts`,
   `email_stops` e `safety_notices` restano nelle copie.
 
+Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
+«Gallery»; il numero è del Coordinatore):
+
+- **`users.gallery_since`** (`timestamptz`, vuota): quando l'account ha
+  acceso «Public gallery» confermando «I'm 18 or older»; vuota, spento.
+  Spento per tutti all'inizio, anche gli account di prima (scelta
+  dell'utente del 2026-12-08). Riacceso resta la data della prima volta;
+  spento torna vuota.
+- **`drawings.gallery_out`** (`boolean NOT NULL DEFAULT false`): il
+  proprietario ha tolto quel disegno («Remove from gallery»), qualunque
+  cosa dica l'interruttore.
+- **`drawings.gallery_review`** (`text`, vuota, `CHECK` fra `waiting`,
+  `shown`, `kept_out`): una parola, una foto o un disegno a mano entra solo
+  dopo il sì di chi gestisce MuW (parte B lo chiede per email); una forma
+  del catalogo non ne ha bisogno.
+- **Chi entra** è una condizione sola, `gallery.GALLERY_SQL`, chiesta a
+  ogni giro della galleria; il proprietario lo chiede con `GET
+  /drawings/{id}/gallery` (`GALLERY_STATE_SQL`). Nessuna riga in più:
+  niente da tenere allineato.
+- Tre `ADD COLUMN` con un default costante o vuoto: solo il catalogo,
+  nessuna riga riscritta, nessun indice (la galleria legge ogni 5 minuti,
+  la parte B misura se ne serve uno).
+- **Cancellare l'account**: le colonne vanno via con le righe di `users` e
+  di `drawings`; **la copia dei dati** le porta da sola (colonne proprie
+  dell'account, non chiavi verso `users`: nessuna riga in
+  `data_copy.USER_COLUMNS`). Test in `test_gallery.py` e
+  `test_data_copy.py`.
+
 Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore):
 

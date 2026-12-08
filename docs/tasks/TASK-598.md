@@ -1,6 +1,6 @@
 # TASK-598 — Le attività dell'orologio in MuW senza registrarle due volte (Garmin, Coros, Suunto)
 
-**Stato**: Parte 0 chiusa · 2026-12-08 (quattro scelte dell'utente); A e B aspettano il via del Coordinatore
+**Stato**: Parte 0 chiusa · 2026-12-08 (quattro scelte dell'utente); A in main spenta (#2227), privacy #2238; B dopo A
 **ADR**: ADR-0464 (Accettata)
 **Branch**: `docs/TASK-598-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -286,6 +286,43 @@ docs/DECISIONS.md           (ADR-0464, a scelte chiuse)
 - App Store, schede di Coros (id1277625343) e Suunto (id1230327951):
   sincronizzazione con Salute **[U]**
 - TASK-312 «Studio D» e «Studio E» (2026-11-23), con le loro fonti.
+
+## Parte A — «From Apple Health» (2026-12-09)
+
+- **Codice**: PR #2227 (`feat/TASK-598-a-from-apple-health`, 271ad5a4)
+  in main, dietro `HEALTH_ROUTES_ON = false`.
+- **Testi dell'interfaccia in inglese**: approvati dall'utente il
+  2026-12-09 alle 18:09:49Z («Approvo»):
+  «Workouts with a route from your watch and other apps» ·
+  «No workouts from other apps in Apple Health.» ·
+  «Missing a workout? In the Health app, allow MuW to read workouts and
+  workout routes.»
+- **Le loro traduzioni** (12 righe, `src/i18n/{it,de,es,fr}.ts`):
+  approvate dall'utente il 2026-12-09 alle 18:20:43Z («Approvo»).
+  - it: «Allenamenti con il percorso dal tuo orologio e da altre app» ·
+    «Nessun allenamento di altre app in Apple Salute.» · «Manca un
+    allenamento? Nell'app Salute consenti a MuW di leggere gli allenamenti
+    e i loro percorsi.»
+  - de: «Trainings mit Route von deiner Uhr und anderen Apps» · «Keine
+    Trainings anderer Apps in Apple Health.» · «Fehlt ein Training? Erlaube
+    MuW in der Health-App, Trainings und ihre Routen zu lesen.»
+  - es: «Entrenamientos con ruta de tu reloj y de otras apps» · «No hay
+    entrenamientos de otras apps en Apple Salud.» · «¿Falta un
+    entrenamiento? En la app Salud, permite que MuW lea los entrenamientos
+    y sus rutas.»
+  - fr: «Entraînements avec un parcours, de ta montre et d'autres apps» ·
+    «Aucun entraînement d'autres apps dans Apple Santé.» · «Il manque un
+    entraînement ? Dans l'app Santé, autorise MuW à lire les entraînements
+    et leurs parcours.»
+- **Privacy**: la frase nelle 5 lingue, la riga del consenso e la data
+  (giorno dell'ingresso in main, app e sito insieme) approvate
+  dall'utente il 2026-12-09 alle 18:11:51Z; solo iPhone (Android con la
+  parte D, frase sua). PR #2238 (`feat/TASK-598-a-privacy`, cd565fd2),
+  13 file; il testo esatto è nel corpo della PR.
+- **Resta**: #2238 in main; copia del sito; accensione
+  (`HEALTH_ROUTES_ON = true`) con un OTA — passi del Coordinatore, ognuno
+  col sì dell'utente. Poi la parte B (la scheda che propone), da main,
+  ricontrollando `screens/FeedScreen.tsx` contro 592 D.
 
 ## Esito
 

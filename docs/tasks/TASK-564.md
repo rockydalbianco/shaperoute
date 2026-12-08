@@ -1,9 +1,11 @@
 # TASK-564 — Le ricette degli utenti: scriverle, pubblicarle nel Feed, mandarle agli amici
 
-**Stato**: Parte 0 chiusa il 2026-12-05 (sette scelte dell'utente, nessun
-codice) · lista dei file approvata dal Coordinatore (fork 4) lo stesso
-giorno, con le note sotto; il codice parte in una sessione nuova, sulla
-parola dell'utente
+**Stato**: Parte 0 chiusa il 2026-12-05 (sette scelte dell'utente) · lista
+dei file approvata dal Coordinatore (fork 4) lo stesso giorno · codice
+partito il 2026-12-05 sulla parola dell'utente · **parte A (server): fatta,
+PR #2041 in `main` il 2026-12-05 (`9e3f6f87`)**; resta da portarla sul
+server con un passo (migrazione `0106`; Coordinatore, col sì dell'utente)
+· parte B in un'altra sessione
 **Fase**: 5 · **Filone**: Allenamento/Alimentazione
 **Branch**: parte 0 `docs/TASK-564-part-0` (senza PR: la raccoglie il
 Coordinatore nel lotto docs); poi una PR per parte, da `origin/main`
@@ -308,6 +310,43 @@ Coordinatore (fork 4) il 2026-12-05**, con queste note:
   `community-recipes.json`
 - Va sul server con un passo, col sì dell'utente (Coordinatore). Documenti
   (ramo docs): `API.md` «Recipe posts», `DATABASE.md`, la voce ADR.
+
+**Parte A, com'è andata (2026-12-05, PR #2041, ADR-0442).** Fatto
+quello che la lista dice, più i file che una parola nuova in
+`X-MuW-Reads` e un campo nuovo del post chiedono sempre (come la 466 EA):
+`fixtures/reads.json` (solo `kinds`), `"recipe": null` in otto esempi di
+disegni e Feed, due righe in `tests/test_drawings.py` e una in
+`tests/test_feed.py`, e il test nuovo `shared-types/test/recipePosts.test.ts`.
+**File fuori lista, ok del Coordinatore (fork 4) il 2026-12-05**:
+`packages/shared-types/fixtures/reads.json`,
+`fixtures/{drawing-details-imported,drawing-details-photos,drawing-flight,drawing-ski,drawing-sleep,feed-imported,feed-photos,feed-sleep}.json`,
+`services/api/tests/test_drawings.py`, `services/api/tests/test_feed.py`,
+`packages/shared-types/test/recipePosts.test.ts`; in
+`shared-types/src/index.ts`, oltre all'export, `recipe?` e `RECIPE_SOURCE`.
+Deciso leggendo il codice (ADR-0442): l'autore può rimandare la ricetta
+cambiata; le regole sono `GET`/`PUT /me/recipe-rules` con una data; l'elenco
+è `GET /recipes?language=&group=&limit=&cursor=`. **Per le parti dopo**:
+E (accensione, non C1: l'app dice `recipes` solo a interruttore acceso)
+aggiunge `recipes` a `this_app` di `reads.json` (e toglie `recipes` da
+`TODAY_APP` in `test_photo_posts.py`); D aggiunge la ricetta a
+`messages.SENDABLE_SQL`; prima di E l'email delle segnalazioni
+(`report_email.py`) deve mostrare il testo della ricetta segnalata: oggi
+mostra solo titolo e descrizione, che una ricetta non ha (chiesto dal
+Coordinatore il 2026-12-05, una PR piccola a parte).
+**Esito**: in `main` il 2026-12-05 con la PR #2041 (`9e3f6f87`), dopo aver
+unito `main` una volta (la #2005 aveva toccato `tests/test_drawings.py`;
+`test_recipe_posts.py` usa solo il database già migrato, regola del
+conftest della TASK-559). `tests/test_reads.py` è nel diff perché segue
+`reads.json` (ok del Coordinatore). Resta: il passo sul server (`0106`).
+
+**Parte A2, l'email delle segnalazioni (2026-12-05, ok del Coordinatore
+ai due file).** `services/api/shaperoute_api/report_email.py` e
+`services/api/tests/test_report_email.py`: di una ricetta segnalata
+l'email porta nome, gruppo, porzioni, lingua, ingredienti e passi
+(`recipe_lines`) al posto di «Title: (none)» e «Description: (none)».
+Nessuna migrazione, nessun testo che l'utente vede (l'email va a chi
+modera, in inglese). Le foto non sono nell'email, come per ogni altro
+post. Va sul server con un passo dopo il 43 (Coordinatore).
 
 ### B — App: scrivere la ricetta (solo telefono, spenta)
 

@@ -1303,6 +1303,14 @@ pubblicata, un disegno senza corsa che porta la scheda (TASK-485, «Plan
 posts», sotto): senza, ogni elenco la lascia fuori e `GET /drawings/{id}` è
 `404`. Anche questo è un tipo a sé, per la stessa ragione.
 
+Un'app dice **`recipes`** quando sa mostrare la ricetta di un utente
+pubblicata, un disegno senza corsa che porta la ricetta e le sue foto
+(TASK-564 parte A, ADR-0442, «Recipe posts», sotto): senza, ogni elenco la
+lascia fuori e `GET /drawings/{id}` è `404`. È un tipo a sé e non `photos`:
+ha delle foto, e l'app delle sole foto la mostrerebbe come un post di sole
+foto, senza la ricetta. L'app lo dirà a interruttore acceso (parte E); il
+server esce prima.
+
 Nello stesso header un'app dice **`post`** quando sa mostrare un post
 allegato a un messaggio (TASK-455, ADR-0382, «Un post in un messaggio»,
 sotto). Non è un tipo di corsa: lo legge `messages.py`, non `reads.py`.
@@ -2882,6 +2890,88 @@ tipi in `shared-types` (`PlanPostRequest`, `MyPlanPost`, `GymPlanPosted`,
   come ogni disegno. Fuori da concorso, gioco, badge, totali, ricerca,
   link pubblico e chat; non è in «My activities». Le rotte
   `/me/photo-posts` non la vedono.
+
+### Recipe posts (TASK-564 parte A, ADR-0442)
+
+La **ricetta di un utente pubblicata** è un disegno senza corsa che porta
+la ricetta (`drawings.recipe`, migrazione `0106`) e le sue foto
+(`drawing_photos`). È **sempre per tutti**: non c'è una `visibility` da
+mandare. Vogliono il token. Codice in `recipe_posts.py` (gli schemi sono lì,
+non in `schemas.py`); tipi in `shared-types` (`RecipePostRequest`,
+`MyRecipePost`, `RecipePosted`, `RecipePostedIngredient`,
+`CommunityRecipes`, `CommunityRecipe`, `RecipeRules`, `RECIPE_SOURCE`,
+`RECIPES_READ`, `RECIPE_POST_GROUPS`, `RECIPE_PHOTO_PLACES`,
+`RECIPE_POST_LIMITS`, `recipePosts.ts`); esempi in
+`fixtures/recipe-post-request.json`, `my-recipe-post.json` e
+`community-recipes.json`.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/recipe-rules` | quando l'account ha accettato le regole | `200` `{ "accepted_at": … \| null }` |
+| `PUT /me/recipe-rules` | «Accetto», senza corpo | `200` `RecipeRules`; rimandato, resta la prima data |
+| `GET /me/recipe-posts/{key}` | la mia ricetta pubblicata | `200` `MyRecipePost`, `404` |
+| `PUT /me/recipe-posts/{key}` | farla o cambiarla | `200` `MyRecipePost`; `403`, `409`, `422` |
+| `DELETE /me/recipe-posts/{key}` | toglierla | `204` sempre |
+| `PUT /me/recipe-posts/{key}/photos/{n}` | la foto al posto `n`, 1–4 | `200` `MyRecipePost`; `404`, `422`, `429` |
+| `DELETE /me/recipe-posts/{key}/photos/{n}` | togliere quella foto | `204`; `404` senza il post |
+| `GET /recipes` | «Community recipes», a pagine | `200` `CommunityRecipes` |
+
+- **`recipe`** (`RecipePosted`): `name` (una riga, 1–60), `group` (uno di
+  `breakfast`, `first`, `second`, `desserts`, `snacks`: i gruppi di
+  TASK-563), `servings` (1–24), `prep_min` e `cook_min` (facoltativi,
+  0–1440; non detti tornano `null`), `language` (due lettere minuscole, la
+  lingua dell'app quando è stata scritta), `ingredients` (1–40, in ordine)
+  e `steps` (1–30, ognuno 1–500 caratteri, anche su più righe).
+- **Gli ingredienti sono di due specie**: `{ "key", "grams" }`, un cibo
+  della tabella dell'app coi grammi interi (1–5000) per tutte le porzioni;
+  oppure `{ "text" }`, una riga scritta a mano (1–80). Il server non conosce
+  la tabella: una chiave nuova passa. Una chiave `own-…` (un cibo aggiunto
+  dall'utente sul suo telefono) è `422`: l'app la manda come riga a mano.
+- **Nessun numero di calorie**, né mandato né risposto: ogni campo non
+  elencato è `422` (`kcal`, `calories`, `protein_g`…), sulla ricetta e su
+  ogni ingrediente. Le calorie le conta ogni telefono dalla sua tabella,
+  solo sugli ingredienti dell'elenco (ADR-0397).
+- **Il filtro delle parole** (`comment_filter.py`) legge il nome, le righe
+  a mano e i passi: `422 comment_rejected`, e non si salva niente.
+- **Le regole**: finché l'account non le ha accettate (`PUT
+  /me/recipe-rules`, data in `users.recipe_rules_at`) il `PUT` della
+  ricetta è `403 http_error` e non nasce nessuna riga. L'app mostra il
+  foglio una volta: vale anche dopo una reinstallazione.
+- **`PUT /me/recipe-posts/{key}`** fa il post la prima volta, **in attesa
+  della prima foto** (`published_at` `null`: lo trova solo l'autore, come un
+  post di sole foto); rimandato, **il post mostra la ricetta mandata per
+  ultima** (l'autore la può correggere; id, data di pubblicazione e foto
+  restano). `key` scelta dal telefono (`[a-z0-9]{8,40}`); `409` se la
+  chiave è di un altro post dell'account.
+- **Le foto**: da 1 a 4, il corpo è quello della foto di un disegno
+  (`DrawingPhotoRequest`), rifatte dal server senza EXIF e lette da chi
+  vede il post a `GET /drawings/{id}/photos/{n}`. La prima caricata
+  pubblica la ricetta; la copertina è quella col posto più basso. Tolta
+  l'ultima, la ricetta torna in attesa. `n` fuori da 1–4 è `422`; al più
+  20 foto al minuto per account (`429`).
+- **Si legge come ogni disegno**, con `source: "recipe"`, la ricetta nel
+  campo `recipe` (`null` per ogni altro post) e le foto in `photos`: in
+  `GET /feed`, `GET /users/{id}/drawings` e `GET /drawings/{id}`, **solo** a
+  un'app che dice `recipes` in `X-MuW-Reads`. Niente attività, linea,
+  titolo né descrizione; `distance_m` e `duration_s` `0`, `started_at` la
+  pubblicazione, `linkable` falso.
+- **`GET /recipes?language=&group=&limit=&cursor=`**: le ricette
+  pubblicate come le vede chi chiede (mai una nascosta, mai di una persona
+  bloccata, nei due versi: la regola del Feed, `drawings.shown_sql`).
+  **Prima quelle scritte in `language`, poi le altre; dentro ogni gruppo le
+  più recenti in cima.** `group` filtra una delle cinque categorie. `limit`
+  1–50 (20), `next` è il `cursor` della pagina dopo, da mandare con gli
+  stessi `language` e `group`; `null` all'ultima. Ogni voce porta `id` del
+  post, `published_at`, `author` (`public_id`, `username`), la ricetta
+  intera e le foto: la scheda conta le calorie sul telefono. Non serve
+  nessuna parola nell'header: la chiede solo un'app nuova.
+- Reazioni, commenti, segnalazioni (`kind: "drawing"`), blocchi e nascosti
+  come ogni disegno. Fuori da concorso, gioco, badge, totali, ricerca e
+  link pubblico; non è in «My activities». **In chat non si manda ancora**
+  (`messages.SENDABLE_SQL` non la comprende: è la parte D). Le rotte
+  `/me/photo-posts`, `/me/plan-posts` e `/me/routine-posts` non la vedono.
+- Cancellare la ricetta o l'account toglie la riga e le foto (`ON DELETE
+  CASCADE`).
 
 ### Stretching routines (TASK-466 parte EA, ADR-0378)
 
@@ -4928,6 +5018,13 @@ else». Il codice in `report_email.py`, l'invio in `send_email.py`. Spenta
 senza le quattro variabili di `DEPLOY.md`, «Email delle segnalazioni»:
 allora la segnalazione si salva come prima e non parte niente. Un errore
 di Resend non cambia mai la risposta di `POST /reports`.
+
+Di una **ricetta pubblicata** (TASK-564, «Recipe posts»), che non ha né
+titolo né descrizione, l'email porta quello che l'autore ha scritto
+(`recipe_lines`): `Recipe:` il nome, gruppo, porzioni e lingua, una riga
+`Ingredient N:` per ingrediente (il testo scritto a mano, oppure grammi e
+chiave per un alimento dell'elenco) e una riga `Step N:` per passo. Le
+foto non sono nell'email: restano sul post.
 
 | Endpoint | Cosa | Risposta |
 |---|---|---|

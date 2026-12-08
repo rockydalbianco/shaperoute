@@ -1514,6 +1514,31 @@ una copia della scheda**:
   comprende le schede pubblicate: sono righe di `drawings`. Nessuna riga di
   prima cambia, nessun backfill. Test in `test_plan_posts.py`.
 
+Migrazione `0106_recipe_posts.sql` (TASK-564 parte A, ADR-0442, `API.md`
+«Recipe posts»; numero del Coordinatore, dopo la 0105 di TASK-552).
+**La ricetta di un utente pubblicata è un disegno senza corsa che porta la
+ricetta**, come la scheda (`0084`) e la routine (`0100`):
+
+- `drawings.recipe` (`jsonb`): nome, gruppo, porzioni, tempi, lingua,
+  ingredienti (`{key, grams}` o `{text}`) e passi, controllati da
+  `recipe_posts.RecipeBody`. **Nessun numero di calorie.** Non è una copia
+  di qualcosa che sta altrove nel server: la ricetta vive sul telefono, e
+  il post tiene quella mandata per ultima.
+- Vincolo `drawings_recipe_post_check` (`NOT VALID`, come la `0100`): solo
+  un disegno senza corsa, notte, scheda e routine ne ha una, è un oggetto, e
+  `visibility` è `everyone`. `published_at` può essere vuoto: aspetta la
+  prima foto, come un post di sole foto (`0080`).
+- Indice parziale `drawings_recipes_idx` su `(published_at DESC, id DESC)`
+  per le sole righe con `recipe`: l'elenco `GET /recipes`.
+- `users.recipe_rules_at` (`timestamptz`, vuota: mai): quando l'account ha
+  accettato le regole delle ricette. Senza default: la tabella non si
+  riscrive.
+- Le foto sono righe di `drawing_photos` (al più 4 per una ricetta, lo
+  controlla l'API). Un disegno senza corsa è di sole foto solo senza
+  `recipe` (`photo_posts.PHOTO_POST_SQL`). Una richiesta di copia dei dati
+  comprende le ricette pubblicate: sono righe di `drawings`. Nessuna riga di
+  prima cambia, nessun backfill. Test in `test_recipe_posts.py`.
+
 Migrazione `0085_outfit_gear_link.sql` (TASK-486 parte F, ADR-0393,
 `API.md` «Outfit tags»; numero del Coordinatore). Un capo taggato su una
 foto può essere un attrezzo del suo proprietario (la scelta 3

@@ -677,6 +677,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0442 — Le ricette degli utenti (TASK-564): un post senza corsa con la ricetta in `drawings.recipe` e le foto del post, sempre per tutti, senza numeri di calorie, solo alle app che dicono `recipes`; l'elenco `GET /recipes` per lingua e data; le regole accettate tenute sull'account · 2026-12-05 · Attiva (server, parte A)
 - ADR-0428, precisazione C (TASK-533) — «Today» dei quattro sport d'acqua: velocità massima e onde salvate in `run_stats.stats` a fine uscita e date da `GET /me/sport-outings` (nessuna migrazione); un modo `water` per l'app con la barra Feed · Today · Explore · Profile finché non c'è «Spots», «Today» dentro il guscio delle «Uscite»; i record sull'ultimo anno; C3: stagione, grafici con View, carte e riquadri personalizzabili salvati per sport · 2026-12-04 · Attiva
 - ADR-0438 — Il motore più veloce senza cambiare percorsi (TASK-553): si toglie solo lavoro ripetuto o su coppie che non possono vincere, con la stessa aritmetica per elemento; ogni parte porta la prova «stessi percorsi» e un confronto su zone vere; le partenze vicine con `forkserver` solo dopo il sì dell'utente · 2026-12-05 · Attiva
 - ADR-0440 — Le foto delle persone come indirizzi (TASK-556): `photo_url` in ogni persona di campanella, posta, liste, gruppi, uscite, live e yoga, e la foto grande del profilo a `/users/{id}/photo?side=256`; il base64 tolto solo a chi dice `photo_urls` in `X-MuW-Reads` (ADR-0429 esteso); l'app passa agli indirizzi con ripiego · 2026-12-05 · Attiva
@@ -11644,6 +11645,93 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0442 — Le ricette degli utenti: un post senza corsa con la ricetta, sempre per tutti, solo alle app che dicono `recipes`
+
+**Data**: 2026-12-05 · **Stato**: Attiva per il server (parte A); l'app
+nelle parti B–E · **Task**: TASK-564 · numero dal Coordinatore (fork 4) ·
+PR #2041 (A) · decisa dall'agente su delega dell'utente, sulle sette
+scelte dell'utente del 2026-12-05 (task file, «Le scelte dell'utente»)
+
+**Contesto.** L'utente vuole che chi usa MuW scriva la sua ricetta (foto,
+ingredienti, passi), la pubblichi nel Feed e in una sezione «Ricette degli
+utenti», e la mandi agli amici. Le ricette di MuW stanno solo nel telefono
+(ADR-0397 precisazione 7) e il server non ne sa niente. Un post del Feed è
+una riga di `drawings`; quelli senza corsa (foto, notte, scheda, routine)
+si distinguono dalla colonna piena e arrivano solo alle app che lo dicono
+in `X-MuW-Reads`.
+
+**Decisione.**
+
+1. **Una ricetta pubblicata è un post senza corsa**: `drawings.recipe
+   jsonb` (migrazione `0106`), col suo vincolo. Like, commenti,
+   segnalazioni, blocchi, «nascosta», profilo e cancellazione con l'account
+   sono quelli di ogni disegno.
+2. **Sempre per tutti** (scelta 1): la richiesta non ha `visibility`, e il
+   vincolo del database vuole `everyone`.
+3. **Le foto sono le foto del post** (`drawing_photos`, `store_photo`), da
+   1 a 4. Come un post di sole foto, la ricetta è pubblicata alla prima
+   foto e torna in attesa se le perde tutte. Non c'è un ordine a parte: la
+   copertina è la foto col posto più basso.
+4. **Dentro `recipe`**: nome, gruppo (i cinque di TASK-563), porzioni,
+   tempi facoltativi, lingua, passi e ingredienti di due specie, `{key,
+   grams}` della tabella dell'app o `{text}` scritto a mano. **Nessun
+   numero di calorie**: gli schemi rifiutano ogni campo non elencato. Il
+   server non conosce la tabella dei cibi (una chiave nuova passa) ma
+   rifiuta `own-…`, che nessun altro telefono ha.
+5. **La parola `recipes` in `X-MuW-Reads`**, e il ramo `photos` di
+   `drawings_sql` esclude `d.recipe`: un'app di prima non riceve mai una
+   ricetta, nemmeno come post di sole foto.
+6. **L'autore può correggere la ricetta pubblicata** (proposta del task
+   file, punto 9): il `PUT` rimandato sostituisce la ricetta; id, data e
+   foto restano. La routine pubblicata invece resta com'era: lì il post è
+   la copia di una cosa che vive nel server, qui la ricetta vive sul
+   telefono e il post è la sua sola copia fuori. Se l'app offrirà
+   «Modifica» lo decide la parte C1 con l'utente.
+7. **Le regole accettate sono una data sull'account**
+   (`users.recipe_rules_at`), lette e scritte da `GET` e `PUT
+   /me/recipe-rules`; il `PUT` non ha corpo e rimandato tiene la prima
+   data. Senza, il `PUT` della ricetta è `403`. Niente versione delle
+   regole: se un giorno cambiano, si confronta la data.
+8. **`GET /recipes`**: le regole di chi vede sono quelle del Feed
+   (`shown_sql`: pubblicata, non nascosta, nessun blocco nei due versi;
+   l'autore vede la sua anche se nascosta, come ogni post nascosto,
+   ADR-0251). Ordine: prima la lingua chiesta, poi le altre, dalla più
+   recente. **A pagine per chiave** (`limit` 1–50, `cursor` = «nella
+   lingua chiesta o no», microsecondi della pubblicazione, id), non per
+   numero di pagina: una ricetta nuova non sposta le pagine già lette. Ogni
+   voce porta la ricetta intera, così la scheda conta le calorie sul
+   telefono senza una seconda chiamata.
+9. **Il filtro delle parole** su nome, righe a mano e passi, prima di
+   salvare: `422 comment_rejected`.
+10. Limiti: nome 60, porzioni 24, minuti 1440, 40 ingredienti, 5000 g, riga
+    a mano 80, 30 passi da 500 caratteri, 4 foto.
+
+**Alternative scartate.** Una tabella `user_recipes` a parte: like,
+commenti, segnalazioni, blocchi e chat da rifare. `title` del disegno =
+nome della ricetta: due posti da tenere uguali; il nome sta in `recipe`.
+Le regole solo sul telefono: perse a ogni reinstallazione, e il server non
+potrebbe rifiutare. Le calorie calcolate dal server: non ha la tabella dei
+cibi, e i numeri cambierebbero da telefono a telefono.
+
+**Conseguenze.**
+
+- Il server esce prima dell'app (un passo, col sì dell'utente). L'app dice
+  `recipes` solo a interruttore acceso, come `sleep`: è la parte E
+  (accensione, ok del Coordinatore del 2026-12-05) che aggiunge `recipes` a
+  `this_app` di `fixtures/reads.json`; allora `TODAY_APP` di
+  `tests/test_photo_posts.py` deve togliere anche `recipes`, e
+  `test_the_app_of_today_reads_everything` torna a `EVERYTHING`.
+- **In chat** una ricetta non si manda finché la parte D non la aggiunge a
+  `messages.SENDABLE_SQL`; `_post_cards` filtra già con `drawings_sql`,
+  quindi un'app senza `recipes` non la riceverà nemmeno lì.
+- L'email di una segnalazione (`report_email.py`) non mostra il testo
+  della ricetta: chi modera la apre nell'app. Da vedere prima
+  dell'accensione (parte E).
+- Il filtro è italiano e inglese, e rifiuta anche parole come «bad» o
+  «trash» dentro un passo: la parte B lo deve dire bene all'utente.
+- Il conto dei disegni di un profilo comprende le ricette anche per un'app
+  di prima, come già per schede e routine.
 
 ## ADR-0438 — Il motore più veloce senza cambiare percorsi
 

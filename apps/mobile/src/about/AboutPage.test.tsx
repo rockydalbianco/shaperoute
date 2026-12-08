@@ -40,7 +40,7 @@ test("«Terms» says it is a draft before anything else, with its day", async ()
 test("«Privacy» is final: its day, no draft notice, nothing left to fill (TASK-237 D)", async () => {
   await render(<AboutPage id="privacy" />);
   expect(screen.queryByText("Draft — not final yet.")).toBeNull();
-  expect(screen.getByText("Last updated: 7 December 2026")).toBeOnTheScreen();
+  expect(screen.getByText("Last updated: 8 December 2026")).toBeOnTheScreen();
   expect(screen.getByRole("header", { name: EN.privacy.title })).toBeOnTheScreen();
   expect(
     screen.getByText(/controller of your personal data is Luca Pallaoro/),
@@ -58,7 +58,7 @@ test("with the app in Italian the text and its day are in Italian", async () => 
     screen.getByRole("header", { name: IT.privacy.sections[0].heading }),
   ).toBeOnTheScreen();
   expect(screen.queryByText("Bozza — non ancora definitiva.")).toBeNull();
-  expect(screen.getByText("Ultimo aggiornamento: 7 dicembre 2026")).toBeOnTheScreen();
+  expect(screen.getByText("Ultimo aggiornamento: 8 dicembre 2026")).toBeOnTheScreen();
   expect(screen.queryByText("Privacy policy")).toBeNull();
 });
 

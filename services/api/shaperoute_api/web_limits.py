@@ -13,7 +13,8 @@ limit on everything:
 - what costs without asking for an account has a smaller budget for each
   client: the searches that spend the place search's quota (SEARCHES), and
   the work the engine and the model do (WORK), which all the web's clients
-  together may ask WEB_WORK_PER_MINUTE times a minute. The limit of
+  together may ask WEB_WORK_PER_MINUTE times a minute: that one counts
+  only the requests the API took, not those it refused. The limit of
   access.py on POSTs still applies on top;
 - what spends the place search's quota (SPENDS_THE_SEARCH: the searches,
   and a themed route, which looks for its places) also has a day's budget:
@@ -75,9 +76,10 @@ WEB_WORK_PER_MINUTE = 30
 # A day's searches for one client: some thirty places looked for, letter
 # by letter. Past it the person still searches places, through Photon.
 SEARCHES_PER_CLIENT_PER_DAY = 200
-# All the web's clients together. Starting numbers, to set against the
-# real use before the web key is on the server.
-WEB_SEARCHES_PER_DAY = 1500
+# All the web's clients together. A day starts with its first search, so
+# two days can touch (twice this in a few minutes), and the key is the
+# phones' too: a low starting number, to raise on the real use.
+WEB_SEARCHES_PER_DAY = 750
 # The question a browser asks before a request, cached PREFLIGHT_MAX_AGE_S:
 # it costs nothing, and has a wide limit of its own.
 PREFLIGHTS_PER_MINUTE = 600
@@ -218,6 +220,14 @@ class Budget:
                 and window[1] >= self._limit
             )
 
+    def left_s(self, client: str) -> float:
+        """The seconds before `client`'s window ends; 0 without one."""
+        with self._lock:
+            window = self._windows.get(client)
+            if window is None:
+                return 0.0
+            return max(0.0, window[0] + self._window_s - self._clock())
+
     def wait_s(self, client: str) -> float:
         """0 and the hit is counted, or the seconds before the next one fits."""
         now = self._clock()
@@ -296,6 +306,13 @@ class WebLimits:
             wait = (self.searches if searching else self.work).wait_s(who)
             if wait > 0:
                 return too_many(wait)
+        # All the web's work: asked here without counting, and before the
+        # day of the searches, so that a themed route stopped here has
+        # spent no search. It is counted by `answered`, once the API has
+        # taken the request: three addresses sending bodies the API
+        # refuses (422) must not stop everybody else from drawing.
+        if working and self.web_work.full(THE_WEB):
+            return too_many(self.web_work.left_s(THE_WEB))
         if (method, asked) in SPENDS_THE_SEARCH:
             off = refuse(503, "http_error", SEARCH_OFF[asked])
             # The web's day is asked first, without counting: once it is
@@ -307,11 +324,13 @@ class WebLimits:
                 return off
             if self.searches_a_day.wait_s(THE_WEB) > 0:
                 return off
-        if working:
-            wait = self.web_work.wait_s(THE_WEB)
-            if wait > 0:
-                return too_many(wait)
         return None
+
+    def answered(self, method: str, path: str, status: int) -> None:
+        """What the API answered a request `refused` let in: work it took
+        (not an error) is counted against all the web's."""
+        if status < 400 and method == "POST" and plain(path) in WORK:
+            self.web_work.wait_s(THE_WEB)
 
     def preflight_refused(self, client: str) -> JSONResponse | None:
         wait = self.preflights.wait_s(client_key(client))

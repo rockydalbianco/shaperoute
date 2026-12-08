@@ -85,6 +85,10 @@ def api(limits: WebLimits | None, web: bool = True) -> TestClient:
     def route_jobs() -> dict[str, str]:
         return {"job": "made"}
 
+    @app.post("/shape-readings")
+    def shape_readings(body: dict[str, str]) -> dict[str, str]:
+        return {"shape": "read"}
+
     @app.get("/route-jobs/{job_id}")
     def route_job(job_id: str) -> dict[str, str]:
         return {"job": job_id}
@@ -186,7 +190,7 @@ def test_the_starting_numbers() -> None:
         WEB_SEARCHES_PER_DAY,
         PREFLIGHTS_PER_MINUTE,
         MAX_CLIENTS,
-    ) == (300, 40, 10, 30, 200, 1500, 600, 20_000)
+    ) == (300, 40, 10, 30, 200, 750, 600, 20_000)
 
 
 @pytest.mark.parametrize(
@@ -514,29 +518,79 @@ def test_one_machine_with_a_whole_ipv6_net_is_one_client() -> None:
     assert limits.preflight_refused("2001:db8:9::3") is not None
 
 
+def took(limits: WebLimits, path: str, client: str, status: int = 202) -> bool:
+    """One POST of work as web_session.py passes it: let in, then answered."""
+    if limits.refused("POST", path, client) is not None:
+        return False
+    limits.answered("POST", path, status)
+    return True
+
+
 def test_all_the_web_together_has_its_work_a_minute() -> None:
     # W3: the route workers are the phones' too.
     clock = Clock()
     limits = WebLimits(clock, work=2, web_work=3)
     for client in ("a", "b", "c"):
-        assert limits.refused("POST", "/route-jobs", client) is None
+        assert took(limits, "/route-jobs", client)
+    clock.now += 20
     stopped = limits.refused("POST", "/shape-readings", "d")
     assert stopped is not None and stopped.status_code == 429
-    assert stopped.headers["retry-after"] == "60"
+    assert stopped.headers["retry-after"] == "40"
     # The rest of the web goes on: reading, searching, waiting for a route.
     assert limits.refused("GET", "/route-jobs/abc", "d") is None
     assert limits.refused("GET", "/places", "d") is None
-    clock.now += 60
-    assert limits.refused("POST", "/route-jobs", "d") is None
+    clock.now += 40
+    assert took(limits, "/route-jobs", "d")
 
 
 def test_what_a_client_is_refused_is_not_counted_against_the_webs_work() -> None:
     limits = WebLimits(Clock(), work=1, web_work=3)
     for _ in range(50):
-        limits.refused("POST", "/route-jobs", "greedy")
-    assert limits.refused("POST", "/route-jobs", "b") is None
-    assert limits.refused("POST", "/route-jobs", "c") is None
-    assert limits.refused("POST", "/route-jobs", "d") is not None
+        took(limits, "/route-jobs", "greedy")
+    assert took(limits, "/route-jobs", "b")
+    assert took(limits, "/route-jobs", "c")
+    assert not took(limits, "/route-jobs", "d")
+
+
+def test_work_the_api_refused_is_not_counted_against_the_webs() -> None:
+    # X1: three addresses sending bodies the API refuses must not stop
+    # everybody else from drawing. Their own minute is spent all the same.
+    limits = WebLimits(Clock(), work=10, web_work=2)
+    for client in ("a", "b", "c"):
+        for status in (422, 400, 401, 404, 413, 429, 500, 503):
+            assert took(limits, "/route-jobs", client, status)
+        assert took(limits, "/route-jobs", client, 422)
+        assert took(limits, "/route-jobs", client, 422)
+        assert not took(limits, "/route-jobs", client)
+    assert took(limits, "/route-jobs", "d", 202)
+    assert took(limits, "/shape-readings", "e", 200)
+    assert not took(limits, "/route-jobs", "f")
+
+
+def test_only_work_is_counted_as_work() -> None:
+    limits = WebLimits(Clock(), web_work=1)
+    limits.answered("GET", "/route-jobs/abc", 200)
+    limits.answered("GET", "/route-jobs", 200)
+    limits.answered("DELETE", "/route-jobs/abc", 204)
+    limits.answered("POST", "/session", 200)
+    limits.answered("GET", "/places", 200)
+    assert limits.refused("POST", "/route-jobs", "a") is None
+    # However the path was spelled.
+    limits.answered("POST", "/Route-Jobs/", 202)
+    assert limits.refused("POST", "/route-jobs", "a") is not None
+
+
+def test_a_themed_route_stopped_by_the_webs_work_spends_no_search() -> None:
+    # X2: the web's work is asked before the day of the searches.
+    limits = WebLimits(Clock(), web_work=1, searches_a_client_a_day=1, searches_a_day=1)
+    assert took(limits, "/route-jobs", "a")
+    for _ in range(5):
+        stopped = limits.refused("POST", "/themed-route-jobs", "b")
+        assert stopped is not None and stopped.status_code == 429
+    assert len(limits.client_searches_a_day) == 0
+    assert not limits.searches_a_day.full("web")
+    # "b" still has its search of the day, and the web its own.
+    assert limits.refused("GET", "/places", "b") is None
 
 
 def test_a_refused_path_spends_nothing() -> None:
@@ -649,6 +703,29 @@ def test_a_clients_day_of_searches_is_over_through_the_api() -> None:
     assert off.headers["access-control-allow-origin"] == WEB_ORIGIN
     # A phone at the same address searches on.
     assert client.get("/places", headers=PHONE).json() == {"places": "found"}
+
+
+def test_bodies_the_api_refuses_do_not_stop_the_web_from_drawing() -> None:
+    # X1, through the API: the count is of what the API took.
+    client = api(WebLimits(Clock(), work=5, web_work=2))
+    for _ in range(4):
+        assert client.post("/shape-readings", headers=WEB).status_code == 422
+    assert client.post("/shape-readings", json={"text": "x"}, headers=WEB).json() == {
+        "shape": "read"
+    }
+    # The client's own minute counted all five; another client draws on.
+    assert client.post("/shape-readings", json={}, headers=WEB).status_code == 429
+    other = api(WebLimits(Clock(), work=5, web_work=2))
+    for _ in range(3):
+        other.post("/shape-readings", headers=WEB)
+    assert other.post("/route-jobs", headers=WEB).status_code == 200
+    assert other.post("/route-jobs", headers=WEB).status_code == 200
+    stopped = other.post("/route-jobs", headers=WEB)
+    assert (stopped.status_code, code(stopped)) == (429, "too_many_requests")
+    assert stopped.headers["access-control-allow-origin"] == WEB_ORIGIN
+    # A phone is not counted, and not stopped.
+    for _ in range(5):
+        assert other.post("/route-jobs", headers=PHONE).status_code == 200
 
 
 def test_asking_first_is_not_counted_with_the_requests() -> None:

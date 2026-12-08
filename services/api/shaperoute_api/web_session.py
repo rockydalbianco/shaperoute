@@ -283,7 +283,15 @@ class WebSession:
             await refused(scope, receive, self.answering(send, no_cookies))
             return
 
-        answering = self.answering(send, cookies)
+        answered = self.answering(send, cookies)
+
+        async def answering(message: Message) -> None:
+            # What the API made of the request, for the counts that are of
+            # what it took (web_limits.py).
+            if message["type"] == "http.response.start":
+                self.limits.answered(scope["method"], scope["path"], message["status"])
+            await answered(message)
+
         if not (scope["method"] == "DELETE" and scope["path"] == "/session"):
             await self.app(marked, receive, answering)
             return

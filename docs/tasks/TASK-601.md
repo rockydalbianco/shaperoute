@@ -1,0 +1,283 @@
+# TASK-601 — Percorsi più belli: marciapiedi, parchi, luce, strade tranquille
+
+**Stato**: In corso (parte 0: studio e piano di misura, nessun codice) ·
+**ADR**: ADR-0467 (bozza) · **Fase**: 5 ·
+**Branch della parte 0**: `docs/TASK-601-part-0` (senza PR)
+**Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
+5» dell'utente ai suggerimenti dell'analisi di mercato; parte dopo 597,
+600, 602, 598, 599 («continua con altre migliorie»).
+
+## Obiettivo
+
+Oggi la qualità di un percorso di MuW è **solo geometrica**: somiglianza
+alla forma, distanza, baffi. Il motore non sa se una strada ha il
+marciapiede, se è illuminata, se passa in un parco o se è una statale
+trafficata. L'analisi di mercato (`out/analisi-mercato-2026-12-07/ANALISI.md`,
+§4b punto 9) dice che la critica principale ai percorsi AI di Strava è
+proprio la qualità **[V]**. Questa task vuole percorsi che, **a parità di
+forma**, preferiscano le strade belle e sicure per lo sport.
+
+**La parte 0 è solo uno studio e un piano di misura.** Nessuna riga del
+motore cambia prima delle risposte dell'utente e del via del Coordinatore.
+
+## Regole fisse (dal Coordinatore, fork 6)
+
+1. **Parte 0 = studio + piano di misura**, nient'altro.
+2. Ogni modifica del motore porta la **prova «stesse rotte»**
+   (`services/api/tests/test_same_routes.py`, `SAME_ROUTES_AS` in
+   `route_store.py`, ADR-0320). Se i percorsi cambiano davvero, i percorsi
+   tenuti sul server vanno ridisegnati (e `draw_examples` rilanciato,
+   `AGENTI.md` regola 11): serve il **sì dell'utente**.
+3. Le PR del motore le **unisce l'utente in persona**.
+4. L'«aggregato anonimo delle corse di MuW» è un **testo della privacy
+   dell'utente e una scelta di prodotto**: è una fase facoltativa e
+   successiva, chiesta prima, mai data per scontata.
+5. **Niente codice basato su previsioni**: ogni peso si sceglie su misure
+   fatte, non su stime.
+6. **L'AI interpreta, il motore decide il percorso.** L'AI al massimo
+   traduce «strade illuminate» in una preferenza; i pesi e la scelta delle
+   strade stanno nel motore. `services/route-engine/` non importa nulla da
+   `api` o `ai` e resta eseguibile offline, da riga di comando.
+
+## Cosa fa il motore oggi (letto dal codice il 2026-12-09, `main` be28a524)
+
+**Il costo di una strada è la sua lunghezza**, con tre soli moltiplicatori,
+tutti geometrici o di rete:
+
+| Dove | Cosa | Valore |
+|---|---|---|
+| `network._corridor_costs` | strade lontane dal contorno oltre la fascia | `1 + CORRIDOR_WEIGHT · eccesso / fascia`, peso 2, fascia 2 % del perimetro |
+| `network._route_through_zones` | strade già percorse | × `EDGE_REUSE_PENALTY` = 2 (× `retrace` < 1 sui tratti voluti) |
+| `network.step_cost`, `_work_out_steps` | bici portata a mano (archi `walk`) | × `WALK_COST` = 6 |
+
+Poi la ricerca (`optimizer.py`) sceglie posizione, scala e rotazione col
+costo `3 · (1 − somiglianza) + |dist − bersaglio| / bersaglio` (+ inclinazione,
+baffi). **Nessun peso dipende dal tipo di strada.** I profili degli sport
+(`activities/*.py`) scelgono solo **la rete** (quali strade esistono),
+non quanto costano:
+
+| Sport | Rete | Cosa esclude già |
+|---|---|---|
+| corsa, camminata | `foot` | autostrade, `access=private`, `foot=no`, cancelli chiusi (ADR-0349); **le strade con `sidewalk=separate`** (si corre sul marciapiede disegnato a parte, ADR-0054) |
+| bici | `bike` | `trunk`, autostrade, scale, `bicycle=no`; sensi unici veri; a piedi × 6 |
+| escursione, MTB, pattini, carrozzina | `hike`, `mtb`, `roller`, `wheel` | per scala, fondo (`surface`, `smoothness`), cordoli |
+
+**Quali tag arrivano sugli archi.** OSMnx tiene di suo `highway`,
+`maxspeed`, `lanes`, `width`, `name`, `oneway`, `access`, `service`,
+`junction`, `bridge`, `tunnel`, `landuse`, `ref`. In più: `foot` (rete
+`foot`); `bicycle`, `cycleway*`, `surface`, `tracktype` (`bike`, `mtb`);
+`surface`, `smoothness` (`roller`); `sidewalk*` (`wheel`). **`lit` non
+arriva su nessuna rete; `sidewalk` solo su `wheel`; `surface` non sulla
+rete della corsa.** Ma le risposte grezze di Overpass in `data/cache/http/`
+e l'estratto del server hanno **tutti i tag delle vie**: tenerli è un
+cambio di *come si costruisce* il grafo, non di *cosa si chiede*, quindi
+nessun download nuovo (`MAPS.md`, «Overpass: come si scarica»).
+
+**Parchi**: non ci sono. La query della rete chiede solo vie con
+`highway`; l'estratto del server è filtrato `w/highway`
+(`zone_extract.py`). I poligoni `leisure=park|garden`, `landuse=grass|
+forest|recreation_ground` richiedono **una query o un filtro in più**: nuovi
+dati sul server (passo del server, sì dell'utente).
+
+**Traffico**: nessun dato di traffico vero. Si può solo stimare dalla
+classe (`primary`/`secondary`/`tertiary`), da `maxspeed` e da `lanes`.
+
+**Popolarità**: nessuna. La Heatmap di Strava non è usabile (licenza);
+l'unica fonte nostra sarebbero le corse di MuW (fase D, facoltativa).
+
+## Quanti tag ci sono davvero (cache del Mac, 2026-12-09)
+
+Vie con `highway` entro **2 km dal centro**, quota della **lunghezza** che
+porta il tag. Script e risultati: `out/TASK-601/` (copiati dal
+scratchpad); le città sono indicative, perché alcune risposte grezze sono
+la seconda query della bici (solo `footway`/`path`).
+
+| Zona | km di vie | `lit` (di cui `yes`) | `sidewalk*` (di cui `no`) | `surface` | `maxspeed` | `footway`+`pedestrian`+`cycleway` |
+|---|---:|---:|---:|---:|---:|---:|
+| Trento | 374 | 45 % (41 %) | 4 % (3 %) | 82 % | 7 % | 46 % |
+| Levico Terme | 146 | 17 % (8 %) | 7 % (5 %) | 74 % | 7 % | ≈ 6 % |
+| Caldonazzo | 146 | 31 % (19 %) | 14 % (9 %) | 69 % | 11 % | ≈ 6 % |
+| Milano | 625 | 47 % (46 %) | 8 % (7 % `both`) | 76 % | 11 % | 76 % |
+| Barcellona | 520 | 25 % | 2 % | 50 % | 18 % | 62 % |
+| Parigi | 627 | 84 % (79 %) | 1 % | 79 % | 6 % | 89 % |
+
+Cosa ne segue:
+
+- **Il tag `sidewalk` è quasi assente in Trentino** (4–14 % della
+  lunghezza, e per lo più `no`). «Preferire il marciapiede» in pratica
+  vuol dire: **preferire `footway`, `pedestrian`, `cycleway`,
+  `living_street`, i marciapiedi disegnati a parte (già scelti, ADR-0054) e
+  le strade con `sidewalk=yes|both|left|right`; evitare le strade
+  principali senza marciapiede.**
+- **`lit` copre poco fuori città** (17–31 % nei paesi): «illuminata» è un
+  premio dove si sa, mai una penalità dove non si sa. Una via senza tag
+  costa come oggi.
+- **Le strade trafficate si riconoscono dalla classe**: `primary`,
+  `secondary`, `tertiary` (e `_link`), `maxspeed` > 50 dove c'è.
+- **I parchi chiedono dati nuovi**: si misurano a parte (fase C).
+
+## Dove agganciarsi nel motore (proposta tecnica, da misurare)
+
+Un **fattore di qualità per arco** `q(e)`, calcolato **una volta per grafo**
+come i passi di oggi (`_work_out_steps`, tenuto da `_kept`, ADR-0162), che
+moltiplica la lunghezza accanto a `WALK_COST`:
+
+```
+costo(e) = lunghezza · walk · q(e) · corridoio(e)
+q(e) = clamp(1 + Σ_k w_k · malus_k(e) − Σ_k w_k · bonus_k(e), Q_MIN, Q_MAX)
+```
+
+- `malus`: strada trafficata senza marciapiede; `bonus`: car-free o
+  marciapiede, `lit=yes` (solo se la preferenza «luce» è chiesta),
+  dentro/accanto a un parco (fase C).
+- **Limiti stretti** (`Q_MIN` ≈ 0,8, `Q_MAX` ≈ 1,5 da misurare): il
+  corridoio resta il termine che conta, così la forma non si perde.
+- **Senza tag o senza preferenza, `q = 1`**: lo stesso numero di oggi.
+- **In un modulo nuovo** `route_engine/quality.py` (puro: tag in, numero
+  fuori), così `network.py` cambia di poche righe.
+- Il fattore entra anche in `step_cost` (vie più brevi fuori dalla forma,
+  avvicinamenti, penna alzata), con la stessa funzione.
+
+**La prova «stesse rotte» si tiene così**: nella prima PR del motore la
+preferenza è un **campo nuovo della richiesta, spento di default**
+(`RouteRequest.prefer = ()`); con `prefer` vuoto `q = 1` ovunque e
+`test_same_routes.py` dà gli stessi hash → una riga in `SAME_ROUTES_AS`,
+nessun ridisegno. **Accenderla di default** (se l'utente lo vuole) è un
+cambio di comportamento: niente riga, ridisegno sul server, sì dell'utente.
+
+## Piano di misura
+
+### Il banco fisso
+
+Un file nuovo, `services/route-engine/tests/measure_quality.py` (non è
+codice del motore: non sposta l'impronta), sullo stile di
+`measure_snapping.py`: legge le zone da `data/cache/`, ricostruisce i grafi
+coi tag in più **dalle risposte grezze** (nessun download), disegna, scrive
+una riga per caso in JSON (`out/TASK-601/<peso>.json`).
+
+| Gruppo | Partenze | Forme | Distanze | Casi |
+|---|---|---|---|---:|
+| Corsa, Trentino | Trento P.zza Duomo (46.0671, 11.1214), Levico (46.0122, 11.2986), Caldonazzo (45.9978, 11.2626) | cuore, cerchio, stella, gatto, parola «MUW» | 5, 10, 15 km | 45 |
+| Bici, Trentino | Trento, Levico | cuore, cerchio, stella | 15, 25 km | 12 |
+| Corsa, città | Milano, Barcellona, Parigi, New York (zone con risposta grezza) | cuore, cerchio, stella | 5, 10 km | 24 |
+| | | | **Totale** | **81** |
+
+### I numeri della qualità (per percorso, quota della lunghezza)
+
+1. **Q-auto**: su strade trafficate senza marciapiede (`primary`,
+   `secondary`, `tertiary`, `_link`, o `maxspeed` > 50; senza
+   `sidewalk=yes|both|left|right`). **Più basso è meglio.**
+2. **Q-piedi**: su vie senza auto o col marciapiede (`footway`,
+   `pedestrian`, `path`, `cycleway`, `living_street`, `track`,
+   marciapiedi a parte, `sidewalk` sì). Più alto è meglio.
+3. **Q-luce**: `lit=yes`; accanto, la quota con `lit` ignoto.
+4. **Q-verde** (dalla fase C): dentro o entro 30 m da un parco o dal verde.
+5. **Q-ignoto**: quota senza nessuno dei tag usati, per sapere quanto il
+   risultato dipende dai dati di OSM.
+
+### I numeri della forma (non devono peggiorare)
+
+Somiglianza (`fit`), copertura, precisione, rapporto di distanza, baffi
+(`whiskers.py`), percorso «buono» (somiglianza ≥ `SIMILARITY_THRESHOLD` =
+0,90, distanza entro i limiti).
+
+**Un insieme di pesi passa solo se**, sui 81 casi:
+
+- nessun percorso passa da «buono» a «non buono»;
+- la somiglianza mediana scende al massimo di **0,01**, e nessun percorso
+  di più di **0,03**;
+- il rapporto di distanza resta nei limiti di oggi, i baffi non salgono
+  oltre il 3 % dove `W_WHISKERS` vale;
+- **Q-auto scende** in mediana (obiettivo: almeno un terzo in meno dove la
+  baseline è > 5 %) e Q-piedi sale.
+
+### Baseline e candidati
+
+- **W0**: i pesi di oggi (`q = 1`), la baseline; i suoi hash devono
+  coincidere con quelli del motore senza patch (controllo del banco).
+- **W1 leggero**, **W2 medio**, **W3 forte**: tre insiemi di `w_k` con gli
+  stessi `Q_MIN`/`Q_MAX` crescenti; uno per preferenza (auto, piedi,
+  luce) e uno con tutte.
+- Per ogni insieme la tabella dei 5 + 6 numeri, mediana e peggiore, e 6
+  percorsi da guardare a occhio prima/dopo (`samples/README.md`), da
+  mostrare all'utente.
+
+### Il costo in tempo
+
+- `q(e)` si calcola una volta per grafo: si misura a parte (ms per zona,
+  sulle zone più grandi: Milano, Trento).
+- Per ogni caso: tempo totale della ricerca, W0 contro il candidato.
+  **Soglia: mediana ≤ +5 %, p95 ≤ +10 %.**
+- Memoria: i tag in più sugli archi gonfiano GraphML e pickle; si misura
+  la dimensione di 3 zone (Trento, Milano, Levico) prima e dopo. Le zone
+  del telefono (`phone_zones.py`, TASK-214) portano solo un numero per
+  arco, non i tag.
+
+### Come si fa girare senza bloccare il Mac
+
+Un gruppo per volta, `nice -n 19` e un limite duro
+(`perl -e 'alarm shift; exec @ARGV' 900 …`), mai in parallelo, mai mentre
+gira il simulatore o un'altra misura; `pgrep -fl measure_quality` dopo.
+Stima: 81 casi × 5–30 s ≈ 15–30 min per insieme di pesi, quindi 4 insiemi
+in 4 corse separate. I dati in `out/TASK-601/` della copia principale.
+
+## Le parti (proposta)
+
+| Parte | Cosa | Tocca | Serve |
+|---|---|---|---|
+| **0** | questo studio | solo documenti | — |
+| **A0** | il banco `measure_quality.py` e la baseline W0 sui 81 casi | file nuovi in `tests/` | via del Coordinatore |
+| **A1** | `quality.py`, i tag in più sugli archi (`lit`, `sidewalk*`, `surface`, `maxspeed` sulla rete `foot`; `lit`, `sidewalk*` sulla `bike`), `prefer` spento di default | motore + prova stesse rotte | via del Coordinatore; **PR unita dall'utente** |
+| **A2** | misura W1–W3, scelta dei pesi coi percorsi a occhio | solo misure e documenti | **scelta dell'utente** |
+| **B** | `prefer` nel contratto e nell'API; l'AI che traduce «strade illuminate» in `prefer`; nell'app un interruttore o un default | API, tipi condivisi, app | testi dell'utente; zone del server rifatte coi tag (passo del server, sì) |
+| **C** | i parchi: filtro dell'estratto e query in più, Q-verde | `zone_extract.py`, rete | passo del server, sì dell'utente |
+| **D** *(facoltativa, dopo)* | popolarità dalle corse di MuW, aggregate e anonime | server, privacy | **testo della privacy e scelta dell'utente, chiesti prima** |
+
+Fase D, se l'utente la vuole: solo percorsi **corsi** (non generati),
+soglia minima di persone diverse per tratto (k ≥ 5), mai tratti vicini a
+partenza e arrivo, mai dati per persona fuori dal server; un numero per
+arco che entra in `q(e)` come gli altri bonus. Nessuna riga prima del sì.
+
+## File del motore occupati oggi (controllato il 2026-12-09)
+
+- **PR #2117** (TASK-533 G1, vela): `route_engine/__main__.py`,
+  `activities/__init__.py`, `activities/sailing.py`, `sail_water.py`,
+  `sailing.py`, `water_fit.py` e i loro test. Nessuno di questi serve qui.
+- `STATUS.md`, «In lavorazione»: nessun task elenca file di
+  `services/route-engine/` occupati. TASK-347 D/E (disegno ancorato) e
+  TASK-599/602 (parti successive) possono tornare sul motore: la lista dei
+  file di A1 va chiesta al Coordinatore prima di partire.
+- File che A1 toccherebbe: `network.py` (`_work_out_steps`, `step_cost`,
+  `snap_to_network`), `networks/foot.py`, `networks/bike.py`
+  (`way_tags`), `models.py` (`RouteRequest.prefer`), nuovo
+  `quality.py`; in A0 solo file nuovi.
+
+## Domande di prodotto per l'utente (una alla volta)
+
+1. **Quali qualità contano di più?** Proposta: prima **strade tranquille**
+   (via dalle statali senza marciapiede) e **vie pedonali/marciapiedi**;
+   la **luce** come preferenza in più; i **parchi** dopo, perché servono
+   dati nuovi sul server.
+2. **Usare più avanti le corse di MuW (aggregate e anonime)?** Proposta:
+   **non ora**; se ne riparla dopo A2, con un paragrafo della privacy
+   scritto dall'utente.
+3. *(dopo le prime due)* **Acceso per tutti o un interruttore?** Proposta:
+   un interruttore «Prefer quiet streets» acceso di default per corsa e
+   camminata, dopo la prova sui percorsi a occhio.
+
+Risposte: _(da raccogliere)_
+
+## Criteri di accettazione della parte 0
+
+- [x] Mappa dei pesi e dei tag di oggi, per sport.
+- [x] Conteggio dei tag dalla cache, offline.
+- [x] Piano di misura: banco, numeri di qualità, soglie della forma, tempo.
+- [x] File del motore occupati.
+- [x] Bozza di ADR-0467 in `DECISIONS.md`.
+- [ ] Risposte dell'utente alle domande 1–2 (poi 3).
+- [ ] Via del Coordinatore per la parte A0.
+
+## Registro
+
+- **2026-12-09**: parte 0 scritta sul branch `docs/TASK-601-part-0`
+  (nessun codice). Conteggio dei tag su 6 zone dalla cache del Mac.

@@ -709,6 +709,7 @@ lasciando le righe d'indice.
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
+- ADR-0467 — Percorsi più belli (TASK-601): un fattore di qualità per arco dai tag di OSM (strade trafficate senza marciapiede, vie pedonali, luce, poi parchi), stretto fra limiti perché la forma resti; spento di default finché le misure e l'utente non dicono altro; la popolarità dalle corse di MuW solo dopo, col testo della privacy dell'utente · 2026-12-09 · Proposta
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 
 
@@ -13371,3 +13372,58 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0467 — Percorsi più belli: la qualità della strada pesa, la forma resta prima
+
+**Data**: 2026-12-09 · **Stato**: Proposta (bozza della parte 0; le scelte
+di prodotto aspettano l'utente, le tecniche decise dall'agente su delega
+dell'utente) · **Task**: TASK-601
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 9) indica la
+qualità come critica principale ai percorsi AI di Strava; l'utente ha detto
+sì il 2026-12-08. Oggi il costo di una strada nel motore è la sua
+lunghezza, con soli moltiplicatori geometrici (corridoio, strade già
+percorse, bici a mano): nessun peso dipende dal tipo di strada. `lit` non
+arriva su nessuna rete, `sidewalk` solo sulla `wheel`, i parchi non sono
+scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
+4–14 % della lunghezza in Trentino (per lo più `no`), `lit` il 17–45 %.
+
+**Decisione (proposta)**:
+
+1. Un **fattore di qualità per arco** `q(e)` in un modulo puro nuovo
+   (`route_engine/quality.py`: tag in, numero fuori), calcolato una volta
+   per grafo e moltiplicato alla lunghezza accanto a `WALK_COST`, in
+   `_work_out_steps` e in `step_cost`. Stretto fra `Q_MIN` e `Q_MAX`
+   (circa 0,8–1,5, da misurare): il corridoio resta il termine che decide.
+2. **Un tag che manca non penalizza**: senza tag `q = 1`. I bonus valgono
+   solo dove OSM sa (`lit=yes`, vie pedonali, marciapiede segnato); il
+   malus solo per le strade trafficate (`primary`/`secondary`/`tertiary`
+   o `maxspeed` > 50) senza marciapiede.
+3. **Spento di default** nella prima PR del motore (`RouteRequest.prefer`
+   vuoto, `q = 1`): la prova «stesse rotte» (ADR-0320) vale e
+   `SAME_ROUTES_AS` prende la riga, senza ridisegni. Accenderlo è un
+   cambio di comportamento: ridisegno sul server e sì dell'utente.
+4. **I pesi si scelgono su misure**: un banco fisso di 81 casi (Trento,
+   Levico, Caldonazzo, quattro città; corsa e bici), W0 di oggi contro
+   tre candidati; passa solo un insieme che non fa diventare «non buono»
+   nessun percorso, toglie al più 0,01 di somiglianza mediana (0,03 al
+   peggio), costa al più +5 % di tempo mediano e abbassa la quota su strade
+   trafficate. Piano intero in `tasks/TASK-601.md`.
+5. **L'AI interpreta, il motore decide**: l'AI può solo tradurre una
+   richiesta («strade illuminate») in `prefer`; pesi e strade restano nel
+   motore, che non importa nulla da `api` o `ai` e gira offline.
+6. **Parchi** solo con dati nuovi (filtro dell'estratto e query in più):
+   un passo del server col sì dell'utente.
+7. **Popolarità dalle corse di MuW**: fase facoltativa e successiva, solo
+   con il testo della privacy dell'utente e la sua scelta; mai la Heatmap
+   di terzi.
+
+**Alternative scartate**: un motore di routing esterno coi suoi profili
+(GraphHopper, Valhalla): cambia tutto il motore e la prova stesse rotte non
+reggerebbe; penalizzare i tag mancanti: in Trentino colpirebbe quasi ogni
+strada; pesi «a occhio» senza banco: contro la regola di misurare prima.
+
+**Conseguenze**: le zone in cache vanno rifatte coi tag in più per avere
+effetto (dalle risposte grezze sul Mac, dall'estratto sul server: un passo
+del server); finché non lo sono, `q = 1` e nulla cambia. Le PR del motore
+le unisce l'utente.

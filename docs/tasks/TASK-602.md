@@ -1,7 +1,8 @@
 # TASK-602 — La forma di gruppo: un gruppo disegna insieme una forma grande, un pezzo a testa
 
-**Stato**: In corso (parte 0 chiusa il 2026-12-08; A aspetta il via di fork 6) · **ADR**: ADR-0468
-**Fase**: 5 · **Branch della parte 0**: `docs/TASK-602-part-0` (senza PR)
+**Stato**: In corso (parte 0 chiusa il 2026-12-08; A in PR #2230) · **ADR**: ADR-0468
+**Fase**: 5 · **Branch della parte 0**: `docs/TASK-602-part-0` (senza PR) ·
+**Documenti della A**: `docs/TASK-602-a` (senza PR, contiene anche la parte 0)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
 5» dell'utente ai suggerimenti medi dell'analisi di mercato (§4b punto 10).
 **Migrazione della parte A**: **`0116`**, riservata da fork 6 il
@@ -149,7 +150,8 @@ Coordinatore; per ogni PR «#NNNN pronta <sha>» al Coordinatore, che mergia.
 - **A — API e migrazione**: `0116_group_shapes.sql`, `group_shapes.py`,
   `group_shape_rules.py` (puro), le push, i tipi in `shared-types`, i test;
   `API.md` «Group shapes», `DATABASE.md` in una PR di soli documenti.
-  Dietro `GROUP_SHAPES_ON`.
+  Senza interruttore sul server (ADR-0468 precisazione A): rotte vive,
+  usate dall'app solo dalla parte B.
 - **B — App: creare e tenere un pezzo**: «New group shape» nella pagina del
   gruppo (da Draw o da un Preferito), la pagina della forma con la mappa e
   i pezzi, «Take this piece», «Leave», «Start» con il tratto come
@@ -159,8 +161,8 @@ Coordinatore; per ogni PR «#NNNN pronta <sha>» al Coordinatore, che mergia.
 - **Privacy**: la frase dell'informativa nelle cinque lingue
   (`about/content/*`, `site/privacy`), approvata dall'utente, online
   **prima** dell'OTA che accende la forma di gruppo.
-- **Accensione**: `GROUP_SHAPES_ON` sul server e nell'app, col sì
-  dell'utente (passo del server e OTA dal Coordinatore).
+- **Accensione**: l'interruttore dell'app, col sì dell'utente (passo del
+  server con la `0116` e OTA dal Coordinatore).
 
 ## Server, motore, migrazione
 
@@ -316,6 +318,7 @@ packages/shared-types/src/groupShapes.ts               (nuovo), src/index.ts (ex
 packages/shared-types/fixtures/group-shape*.json       (nuove)
 packages/shared-types/test/groupShapes.test.ts         (nuovo)
 apps/mobile/src/api/fixtureContract.test.ts            (SOLO le voci NOT_READ_BY_THE_APP dei fixture nuovi)
+services/api/shaperoute_api/data_copy.py               (tre righe in USER_COLUMNS: lo chiede test_data_copy; chiesto a fork 6)
 docs/API.md, docs/DATABASE.md                          (PR di soli documenti)
 ```
 
@@ -362,3 +365,12 @@ dall'AI, una forma generata apposta più grande di quanto il motore fa oggi.
 
 Parte 0 chiusa il 2026-12-08 su `docs/TASK-602-part-0`: sei scelte
 dell'utente, ADR-0468 accettata. Il codice parte dalla A, col via di fork 6.
+
+Parte A in PR #2230 (`feat/TASK-602-a-group-shapes`), dal `main` dopo
+#2211: migrazione `0116`, rotte, orologio «1 day left», quattro push, il
+taglio in Python e in `shared-types` con le stesse fixture; 9 + 17 test
+Python e 4 TS. Quattro precisazioni tecniche in ADR-0468 precisazione A
+(niente interruttore sul server, corsa nei giorni della forma, sport per
+famiglie, penna alzata rifiutata). Documenti (`API.md`, `DATABASE.md`,
+ADR) su `docs/TASK-602-a`, senza PR. Restano B, C, privacy e accensione,
+ognuna col via di fork 6; il passo del server e l'OTA col sì dell'utente.

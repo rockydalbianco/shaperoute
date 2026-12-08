@@ -6283,6 +6283,98 @@ gruppo cancellato partono dopo la risposta, in un solo compito per
 richiesta: «Send» e «Publish» non aspettano i destinatari. Le righe della
 campanella arrivano con loro. Le righe più vecchie di 90 giorni si tolgono
 al più ogni 10 minuti; nessuna lettura le mostra intanto.
+
+#### Group shapes — le forme di gruppo (TASK-602 parte A, ADR-0468)
+
+Un gruppo disegna insieme una forma grande: il percorso è uno solo, già
+fatto dal motore (Disegna o un Preferito), tagliato in pezzi uguali; ogni
+membro ne prende uno e lo corre o pedala. È una cosa fatta insieme, non una
+gara: niente classifiche, e una forma che finisce i giorni resta com'è
+arrivata, mai «fallita». Nessuna AI e nessun calcolo di percorso: il server
+taglia e confronta, non disegna. Codice in `group_shapes.py` (rotte, push,
+orologio) e `group_shape_rules.py` (taglio e controllo, puri); tipi e taglio
+uguale nell'app in `shared-types` `groupShapes.ts`; esempi in
+`fixtures/group-shape*.json`. Non c'è un interruttore sul server: le rotte
+rispondono dal passo che le porta, e l'app le usa solo con la parte B.
+
+**Le rotte** (sessione obbligatoria, `401` senza; chi non è membro del
+gruppo riceve `404`, come se la forma non ci fosse):
+
+- **`POST /groups/{group_id}/shapes`** → `201` con la forma. Il corpo è
+  quello di un Preferito (`FavoriteRequestBody`: `activity`, `city`,
+  `shape`/`word`/`style`, `distance_m`, `route_m`, `similarity`, `points`,
+  `on_foot`, `rotation_deg`) più `title` (1–60 caratteri su una riga,
+  passato dal filtro dei commenti), `pieces` (2–20) e `days` (1–30, 7 se
+  manca). Errori: `422` con un percorso che ha tratti a penna alzata
+  (`on_foot` non vuoto: non si può ancora tagliare), con più pezzi che
+  membri del gruppo o con un titolo sbagliato; `409` se il gruppo ha già
+  una forma in corso (una per volta, controllato con la riga del gruppo
+  bloccata). Qualsiasi membro la può iniziare.
+- **`GET /groups/{group_id}/shapes`** → `{shapes}`: le ultime 20 forme del
+  gruppo, la più recente prima, come schede (`id`, `title`, `activity`,
+  `shape`, `word`, `distance_m`, `pieces`, `pieces_done`, `starts_at`,
+  `ends_at`, `status`).
+- **`GET /group-shapes/{shape_id}`** → la forma intera: i campi del
+  percorso, `points`, `starts_at`, `ends_at`, `status`, `done_at`,
+  `pieces_done`, `started_by` (persona o `null`), `can_cancel` e `pieces`.
+  Ogni pezzo ha `n` (1…N), `points` (il suo tratto della linea),
+  `length_m`, `state` (`free`/`held`/`done`), `person` (chi lo tiene o
+  l'ha fatto, con nome e foto; `null` se libero, se l'account non c'è più
+  o è nascosto per un blocco) e `mine`.
+- **`DELETE /group-shapes/{shape_id}`** → `204`: annulla. Solo chi l'ha
+  iniziata, l'admin o i co-admin (`403` per gli altri); `409` se non è più
+  in corso.
+- **`PUT /group-shapes/{shape_id}/pieces/{n}`** → prende il pezzo `n`,
+  risponde con la forma. Un pezzo per persona alla volta (`409` se ne tiene
+  già uno: prima lo lascia); `409` se il pezzo è già preso o fatto, o se la
+  forma non è più in corso. Dalla fine dei giorni non si prende più niente.
+- **`DELETE /group-shapes/{shape_id}/pieces/{n}`** → lascia il pezzo,
+  risponde con la forma; `409` se non è suo o è già fatto.
+- **`POST /group-shapes/{shape_id}/pieces/{n}/run`** con `{key}` (la
+  chiave dell'attività già salvata, `^[a-z0-9]{8,40}$`) → `{done,
+  covered, shape}`. Il server confronta la traccia salvata con il tratto
+  del pezzo (`route_engine.track_score.score_track`, la stessa misura di
+  «quanto hai seguito il percorso»): il pezzo è fatto con `covered ≥ 0,8`.
+  Altrimenti non si scrive niente e l'app mostra quanto mancava. Errori:
+  `404` se l'attività non è dell'account; `422` se non è registrata con MuW
+  (`source` diverso da `muw`), se è di un altro sport (a piedi: corsa,
+  camminata, escursione; in bici: bici, gravel, mountain bike) o se è
+  partita fuori dai giorni della forma; `409` se la stessa attività ha già
+  fatto un altro pezzo, se il pezzo non è di chi chiama o se la forma è
+  finita. Il salvataggio delle attività (`PUT /me/activities/{key}`) non sa
+  niente delle forme: il legame lo fa l'app, dopo.
+
+**Lo stato** (`status`): `going` fino a 3 ore dopo `ends_at` (il tempo per
+salvare e collegare una corsa finita all'ultimo momento), poi `over`;
+`done` quando l'ultimo pezzo è fatto; `cancelled` se annullata.
+
+**I pezzi** non si salvano: sono il taglio della linea in N tratti di
+uguale lunghezza, misurata in metri sul piano tangente al primo punto. Il
+taglio è uguale sul server e nel telefono (`groupShapePiecesOf`), provato
+con `group-shape-pieces.json`. Un membro che esce dal gruppo non tiene più
+niente: il suo pezzo torna libero (letto così, nessuna riga cambia); un
+pezzo già fatto resta fatto.
+
+**Cosa non esce mai**: la traccia di chi corre, i tempi, il passo, il
+punto di partenza. Gli altri membri vedono solo il tratto pianificato del
+pezzo e chi lo tiene o l'ha fatto.
+
+**I push** (`push.py`, dopo la risposta), con il nome del gruppo come
+titolo e il titolo della forma nel testo, nelle 5 lingue:
+
+- `group_shape_new`: ai membri, tranne chi l'ha iniziata e chi ha
+  silenziato il gruppo;
+- `group_shape_piece_done`: agli altri che tengono o hanno fatto un pezzo;
+- `group_shape_done`: a ogni membro che non ha silenziato il gruppo e a
+  chiunque abbia partecipato;
+- `group_shape_ending`: agli stessi, un giorno prima della fine, una volta
+  sola (`ending_told_at`), da `ShapeClock`, un orologio del processo
+  dell'API che guarda ogni 15 minuti. Con un solo pezzo mancante il testo è
+  al singolare (`group_shape_ending_one`).
+
+I `data` del push sono `{kind, group_shape_id, group_id}`; la campanella
+tiene `group_shape_id`.
+
 ### Yoga classes (TASK-548 parte A, ADR-0432)
 
 Le lezioni di yoga dal vivo tenute da insegnanti approvati, per ora solo

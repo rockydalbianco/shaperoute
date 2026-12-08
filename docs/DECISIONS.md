@@ -710,6 +710,7 @@ lasciando le righe d'indice.
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
 - ADR-0468 — La forma di gruppo (TASK-602): un gruppo disegna insieme una forma grande da un percorso già fatto, tagliata in pezzi uguali lungo la strada, uno a testa; «pezzo fatto» dal server con `score_track` (copertura ≥ 80 %), legato alla corsa in modo esplicito; cooperativa, nessuna classifica; mai la traccia di un altro; motore invariato, nessuna AI · 2026-12-08 · Accettata
+- ADR-0468, precisazione A (TASK-602) — Le forme di gruppo sul server: nessun interruttore (come TASK-592 A, l'interruttore è dell'app nella parte B), corsa partita nei giorni della forma, sport per famiglie (a piedi, in bici), percorsi a penna alzata rifiutati, legame con la `key` della corsa, taglio TS in `shared-types` · 2026-12-08 · Accettata
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 
 
@@ -13433,3 +13434,48 @@ tracce vere (dice dove e quando ognuno corre).
 **Conseguenze**: un passo del server con la migrazione, un OTA, nessun
 taglio nativo, motore invariato. Il «pezzo fatto» dipende da una soglia da
 tarare su corse vere nella parte A.
+
+## ADR-0468, precisazione A (TASK-602) — Le forme di gruppo sul server: niente interruttore, regole della corsa
+
+**Stato**: Accettata · 2026-12-08 · TASK-602 parte A (PR #2230). Lista dei
+file data dal Coordinatore (fork 6); le scelte qui sotto sono **decise
+dall'agente su delega dell'utente** e non cambiano nessuna delle sue
+risposte.
+
+**Contesto**: scrivendo la parte A (migrazione `0116`, `group_shapes.py`,
+`group_shape_rules.py`, `shared-types` `groupShapes.ts`) quattro punti
+dell'ADR-0468 si sono fatti più precisi, e uno è cambiato.
+
+**Decisione**:
+
+1. **Nessun interruttore sul server** (cambia il punto 8): come la mappa
+   Live di TASK-592 A, le rotte rispondono dal passo del server che le
+   porta. Le vede solo un membro del gruppo, e nessuna app le usa prima
+   della parte B; l'interruttore che conta è quello dell'app (parte B),
+   acceso solo dopo la privacy online e il sì dell'utente. Un `404` da
+   spento sul server non proteggerebbe niente di più e costerebbe un passo
+   in più per accenderlo.
+2. **La corsa deve partire nei giorni della forma** (`starts_at ≤ inizio
+   della corsa ≤ ends_at`), non dopo il momento in cui si è preso il
+   pezzo: chi corre prima e prende il pezzo dopo lo può collegare. Le 3
+   ore di grazia dopo `ends_at` servono solo a salvare e collegare; dalla
+   fine non si prende più un pezzo.
+3. **Lo sport è per famiglie**: a piedi (corsa, camminata, escursione) e
+   in bici (bici, gravel, mountain bike); ogni altro sport deve essere
+   uguale a quello della forma.
+4. **Un percorso a penna alzata** (`on_foot` non vuoto) **si rifiuta**
+   (`422`): tagliarlo in pezzi uguali lungo tratti che non sono strada
+   chiede regole che oggi non servono. Si riapre se le forme di gruppo
+   piacciono.
+5. **La corsa si collega con la sua `key`** (quella del salvataggio,
+   `PUT /me/activities/{key}`), non con l'id del database: l'app la
+   conosce già.
+6. **Il taglio TS sta in `shared-types`** (`groupShapePiecesOf` in
+   `groupShapes.ts`, non `shapePieces.ts` nell'app), così lo leggono app e
+   sito, provato con `fixtures/group-shape-pieces.json` sia in Python sia
+   in TS.
+
+**Conseguenze**: il passo del server con la `0116` porta rotte vive ma
+invisibili finché l'app non le usa; la parte B accende l'app dietro il suo
+interruttore. `data_copy.USER_COLUMNS` elenca le tre colonne verso
+`users`.

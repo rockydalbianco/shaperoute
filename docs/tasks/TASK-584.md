@@ -244,6 +244,25 @@ Le figure, decise dall'agente su delega dell'utente:
   twist, Body scan). Body scan, visto dall'alto, così non si confonde con
   «Resting breath», che è visto di lato.
 
+## Parte A3 — codice, foto e sì dell'utente (2026-12-08)
+
+PR #2215, ramo `feat/TASK-584-a3-poses` da main e5dda647, con la stessa
+lista file. Sono 19 esercizi: 9 visti di lato, 5 respiri sulla figura di
+«Easy seat», 2 di fronte e 3 dall'alto. La pagina «Posizioni» passa da 86
+a 104.
+
+Scelte dell'agente: le chiavi A3 stanno solo nelle pratiche per obiettivo
+e per livello, non in mattina, mezzogiorno e sera, così «Oggi» resta
+uguale. Candela e Aratro sono anche in Forza e Flessibilità, perché ogni
+esercizio vuole un obiettivo (`goodFor`); l'avviso resta nel loro testo.
+
+Le foto sono in `out/yoga-corsi/v2/shots/a3-it-*.png` e sono state mostrate
+all'utente, insieme ai punti deboli: Body scan visto dall'alto sembra in
+piedi, il Wide-angle fold visto dall'alto, i 5 respiri con la stessa figura.
+
+**L'utente approva figure, nomi e testi della A3 così come sono («Sì,
+approvo», 2026-12-08).** Non è una previsione.
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-584.md`, `docs/STATUS.md`, `docs/DECISIONS.md`

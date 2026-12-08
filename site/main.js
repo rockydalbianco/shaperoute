@@ -6,6 +6,7 @@
 import { downloadUrl } from "./config.js";
 import { allSports, pages, postFilters, sports } from "./content.js";
 import { box, posts, tryIt } from "./data/drawings.js";
+import { showGalleryLink } from "./gallery.js";
 import {
   allSportsHtml,
   chipsHtml,
@@ -111,3 +112,4 @@ showPosts();
 for (const slot of document.querySelectorAll("[data-download]")) {
   slot.innerHTML = downloadHtml(downloadUrl);
 }
+showGalleryLink(find("[data-gallery-link]"));

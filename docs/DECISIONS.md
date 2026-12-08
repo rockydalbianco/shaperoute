@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Proposta
+- ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 
 ## Voci nuove
 
@@ -11365,8 +11365,9 @@ confrontare prima e dopo la parte A.
 
 ## ADR-0462 — La galleria pubblica di GPS art su getmuw.app
 
-**Data**: 2026-12-08 · **Stato**: Proposta (bozza della parte 0; le scelte
-di prodotto aspettano l'utente) · **Task**: TASK-596 · numero dal
+**Data**: 2026-12-08 · **Stato**: Accettata (le cinque scelte di prodotto
+approvate dall'utente il 2026-12-08, una alla volta, `tasks/TASK-596.md`) ·
+**Task**: TASK-596 · numero dal
 Coordinatore (fork 6)
 
 **Contesto.** L'analisi di mercato del 2026-12-07 (§4(a) punto 2) dice che
@@ -11376,7 +11377,7 @@ ha un link (`/p/`, ADR-0382) che mostra la linea intera sulla mappa, fuori
 dai motori di ricerca; nell'app partenza e arrivo si vedono (ADR-0330).
 L'account sa solo che chi si iscrive ha almeno 16 anni.
 
-**Decisione (proposta).**
+**Decisione.**
 
 1. **Opt-in**: l'interruttore «Public gallery», spento per tutti; acceso
    con la conferma «I'm 18 or older» (`users.gallery_since`), vale per

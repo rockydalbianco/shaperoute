@@ -341,13 +341,17 @@ quest'ordine; le risposte si scrivono qui con data e parole:
    inglese del punto 7 parola per parola; de/fr/es scritte dall'agente e
    rilette dall'utente nella parte C.
 5. I motori di ricerca (punto 8) e i testi visibili.
+   **Approvata** dall'utente il 2026-12-08: «Sì, così» (`index, follow,
+   noarchive`, sitemap con pagina generale e per forma; i testi di «Testi
+   visibili» parola per parola).
 
 ## Criteri di accettazione (della parte 0)
 
 - [x] Chi entra, i vecchi post, il taglio, l'uscita, i minori, la
       moderazione, la privacy, i motori di ricerca, il carico, i test e le
       parti hanno una risposta in questo file.
-- [ ] Le scelte di prodotto approvate dall'utente (data e parole qui).
+- [x] Le scelte di prodotto approvate dall'utente (2026-12-08, tutte e
+      cinque, «Domande all'utente»).
 - [ ] Il via del Coordinatore e il numero della migrazione (`NNNN`).
 
 ## File toccati (parte 0)
@@ -359,5 +363,6 @@ docs/DECISIONS.md
 
 ## Esito
 
-(parte 0 scritta il 2026-12-08; in attesa delle risposte dell'utente e del
-via del Coordinatore.)
+Parte 0 scritta il 2026-12-08; scelte dell'utente chiuse lo stesso giorno.
+In attesa del via del Coordinatore («589 D e 588 D in main») e del numero
+della migrazione.

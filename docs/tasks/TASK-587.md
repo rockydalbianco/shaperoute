@@ -1,6 +1,6 @@
 # TASK-587 — Apple Watch: batteria, VoiceOver e pulizia (nativo)
 
-**Stato**: In corso — A1 in `main` (#2195, 085cdaf5); A2 #2202, B #2206, D #2204 in bozza (2026-12-08); C dopo
+**Stato**: In corso — A1, A2, B, D in `main` (#2195, #2202, #2206, #2204; ultimo 14ed39da, 2026-12-08); resta solo C, al taglio nativo
 **Fase**: scan 2026-12-05 sera, gruppo W2 · **Branch**: parte 0 `docs/TASK-587-part-0` (senza PR); A A1 `fix/TASK-587-a1-phone-updates`, A2 `fix/TASK-587-a2-watch-phone-wakes`, B `fix/TASK-587-b-watch-maps-voiceover`, C `chore/TASK-587-c-watch-switch-cleanup`, D `fix/TASK-587-d-watch-health-text` · **ADR**: ADR-0458 (parte A)
 
 ## Obiettivo
@@ -311,5 +311,46 @@ D: apps/mobile/targets/watch/Info.plist
 - 2026-12-08 B #2206 (bfe4ffa5, bozza): mappe con `MapPace`, VoiceOver con
   `WatchSpeech`, testi riusati (voce guida, zone, «Heart rate»). B, D e A2
   si uniscono fra loro senza conflitti (`git merge-tree`).
-- Resta C (pulizia `MUW_WATCH`), bozza fino al taglio nativo; poi la prova
-  al polso sulla build.
+- 2026-12-08 A2 #2202 in `main` 194da2ea; D #2204 in `main` 0769946c
+  (de/es/fr PREVISIONE, sulla lista del mattino dell'utente).
+- 2026-12-08 B #2206 in `main` 14ed39da, dopo il giro di compilazione del
+  target watch di 586 sull'albero be5707f0 (`main` + #2203 + #2206):
+  «BUILD SUCCEEDED», 0 errori, 0 avvisi Swift.
+
+## Stato di chiusura (2026-12-08)
+
+Tutto `targets/watch/**` è fuori dalle due impronte (`WATCH_BUILD_PATHS`):
+nessun OTA, nessun runtime nuovo. A1, A2, B e D arrivano al polso solo con
+la **prossima build nativa**.
+
+**Resta C** (via `MUW_WATCH`, `plugins/watchConfig.js` e il suo test):
+cambia l'impronta, quindi si apre solo al taglio nativo, su parola del
+Coordinatore, dal `main` di quel momento, col piano della «Parte C» qui
+sopra (branch `chore/TASK-587-c-watch-switch-cleanup`). Dopo C il task
+va a `Done`, con la riga in `COMPLETATI.md`.
+
+### Cosa provare al polso sulla build nativa
+
+- **A1 + A2, iPhone non svegliato**: allenamento avviato **dall'orologio**
+  con l'app del telefono chiusa: il telefono non si accende né riceve
+  aggiornamenti ogni 5 s (batteria dell'orologio nella norma). Aprendo
+  l'app sul telefono durante l'allenamento (schermata della corsa) il
+  telefono comincia a seguirlo: battito e stato arrivano. Allenamento
+  avviato **dal telefono**: il telefono lo segue dall'inizio, come prima.
+  Dopo «Fine» o «Annulla» l'orologio smette di mandare.
+- **A2, battito medio**: a fine allenamento il battito medio sull'orologio,
+  nell'attività salvata e nel post coincide con quello di Apple Salute
+  (media di HealthKit, non più la nostra somma dei campioni).
+- **B, mappe**: con il polso abbassato (always-on, schermo attenuato) la
+  mappa dal vivo e quella del percorso si ridisegnano al massimo ogni 3 s
+  e i dettagli ogni 60 s; a polso alzato tornano subito aggiornati.
+- **B, VoiceOver** (Impostazioni dell'orologio → Accessibilità →
+  VoiceOver): ogni riga di metriche si legge come un elemento unico; il
+  battito si legge «Heart rate, N bpm, Zone N …»; nella lista degli sport e
+  dei percorsi l'emoji non si legge prima del nome; nella guida la freccia
+  dice la direzione («Turn left», «Make a U-turn»…). Da provare anche in
+  italiano (lingua dell'orologio): frasi della voce guida e nomi delle zone.
+- **D, testo di Salute**: alla prima richiesta di accesso a Salute
+  dall'orologio (app appena installata) compare il nuovo testo, in
+  **en, it, de, es, fr** secondo la lingua dell'orologio (sezione «Parte D»
+  qui sopra; de/es/fr sono PREVISIONE, da confermare con l'utente).

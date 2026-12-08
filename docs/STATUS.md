@@ -37,6 +37,8 @@ l'OTA in sospeso, 343, 408 D2, 410 E, 442, 455 E, 459, 475, 476, 478, 488,
 fatta, resta la prova dell'utente sul telefono, coi passi nel task file.
 **TASK-534 Done** (2026-12-03, A–C in `main`): resta l'OTA, poi la prova
 dell'utente in volo coi passi in `tasks/TASK-534.md`, «Esito».
+**TASK-531 Done** (2026-12-05, 0–D in `main`): resta l'OTA, poi la prova
+dell'utente coi passi in `tasks/TASK-531.md`, «Esito».
 **Usciti con l'OTA 29** (2026-12-02, da `225cd916`, sulla 1.2.0; visto su
 EAS): 503 B–D, 520 G, 523 D ed E, 525 B e C, 528 A, 510 C, 479 F3c e F4a,
 504 A. Resta la prova dell'utente sul telefono. Non nel 29: 526 A3 (#1828).
@@ -87,11 +89,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
-- **TASK-531 — Yoga, corsi e nuove posizioni** · ADR-0426; parti 0, A e B
-  in `main` (B1 #1881, B2 #1885, B in #1914, OTA 33), resta la prova sul
-  telefono. Parte C avviata il 2026-12-04 (parte 0: lista dei file al
-  Coordinatore, testi approvati dall'utente); D aspetta. File: lista di C
-  nel task file · `tasks/TASK-531.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; parte 0 chiusa il 2026-12-02; A (i quattro sport sul server,
   #1858) in `main` il 2026-12-02. B (l'app) in corso: B1 #1877 (contratto

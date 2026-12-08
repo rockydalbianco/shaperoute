@@ -116,9 +116,6 @@ const NOT_READ_BY_THE_APP = new Set([
   "group-shapes",
   "group-shape-piece-run",
   "group-shape-pieces",
-  // «Public gallery» has no app screen yet (TASK-596 part C reads them).
-  "gallery-switch",
-  "drawing-gallery",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

@@ -407,7 +407,7 @@ Cosa resta visibile o da sapere, **prima di fissare i numeri**:
 
 - oltre un tetto delle ricerche solo la ricerca dei luoghi ripiega su
   Photon; nel browser la ricerca delle città e «Near me» di Explore restano
-  vuote. O un ripiego in A2, o lo si dice all'utente all'accensione;
+  vuote. Si chiude in A2 (vedi sotto);
 - a un indirizzo condiviso (scuola, ufficio, rete mobile) i numeri valgono
   per tutti insieme: cinque persone che disegnano nello stesso momento
   riempiono le 300 al minuto;
@@ -417,6 +417,13 @@ Cosa resta visibile o da sapere, **prima di fissare i numeri**:
 - il conteggio per client vale finché Caddy non ha `trusted_proxies` e la
   porta 8000 resta solo su 127.0.0.1 (controllato dal Coordinatore il 9
   dicembre).
+
+**Da fare in A2, deciso dal Coordinatore il 9 dicembre** (punto W5 della
+revisione di #2246): quando la ricerca delle città o «Near me» di Explore
+ricevono un 503 nel browser, non devono restare vuote. O ripiegano su
+un'altra fonte come fa `placeFinder.ts` con Photon per i luoghi, oppure
+mostrano un messaggio chiaro al posto della lista vuota: in quel caso è un
+testo nuovo, da far approvare all'utente («Testi nuovi»).
 
 **Da passare ad A2** (il lato app): le chiamate con le credenziali
 (`credentials: "include"`), mai un `Authorization`; la risposta di accesso

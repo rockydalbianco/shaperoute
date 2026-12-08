@@ -1,7 +1,8 @@
 # TASK-592 — La mappa Live e il tifo dal vivo
 
 **Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
-testi e paragrafo della privacy approvati dall'utente); prossima la parte A
+testi e paragrafo della privacy approvati dall'utente); parte A in main
+(#2211), parte B pronta (#2228); prossima la parte C
 **Fase**: 5 · **Branch**: `docs/TASK-592-part-0` (parte 0, senza PR: entra
 col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 · numeri dal Coordinatore (fork 5, 2026-12-08)
 **Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
@@ -194,6 +195,8 @@ risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
 | 2026-12-08 15:37:41 | lo stile: «rendili un pelo più moderni e futuristici stile apple magari con più colori» |
 | 2026-12-08 15:40:48 | la bozza 2 (vetro, un colore per sport): «Sì, questa» |
 | 2026-12-08 15:41:53 | i cinque testi nuovi degli schermi: «Sì, approvo» |
+| 2026-12-08 15:44:10 | il via alla parte B: «Vai avanti con la parte del tifo» |
+| 2026-12-08 18:09:57 | i testi delle notifiche del tifo (en/it/de/fr/es): «Sì, approvo» |
 
 ## Proposta
 
@@ -489,6 +492,23 @@ codice e va al Coordinatore prima del codice.
 - Classifiche, sfide, segmenti.
 - Qualunque codice, migrazione o prova in questa parte.
 
+### Testi delle notifiche del tifo — **approvati dall'utente il 2026-12-08** («Sì, approvo», 18:09:57 UTC)
+
+Parte B (`push.py`, PR #2228). Mostrati in una domanda sola, nelle cinque
+lingue, con la forma per «un solo altro» (nuova: evita «1 others» /
+«altri 1»). Solo push: il tifo e il grazie non entrano nella campanella
+né nelle email.
+
+| Cosa | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| Un tifo (`live_cheer`) | {name} cheers you on: {cheer} | {name} fa il tifo per te: {cheer} | {name} feuert dich an: {cheer} | {name} t'encourage : {cheer} | {name} te anima: {cheer} |
+| Più tifi (`live_cheer_many`) | {name} and {n} others cheer you on | {name} e altri {n} fanno il tifo per te | {name} und {n} weitere feuern dich an | {name} et {n} autres t'encouragent | {name} y {n} más te animan |
+| Un solo altro (`live_cheer_many_one`) | {name} and 1 other cheer you on | {name} e un'altra persona fanno il tifo per te | {name} und 1 weitere Person feuern dich an | {name} et 1 autre personne t'encouragent | {name} y 1 persona más te animan |
+| Il grazie (`live_cheer_thanks`) | {name} says thanks for the cheer | {name} ti ringrazia per il tifo | {name} bedankt sich fürs Anfeuern | {name} te remercie pour tes encouragements | {name} te da las gracias por los ánimos |
+
+Le parole del tifo dentro `{cheer}`: «Bravo!» (es «¡Bravo!», fr
+«Bravo !»); «Go!» / «Forza!» / «Los!» / «Allez !» / «¡Vamos!»; 👏; 🔥.
+
 ## Avanzamento
 
 - 2026-12-08: numeri dal Coordinatore; scelte 1–4 prese dall'utente;
@@ -510,10 +530,29 @@ codice e va al Coordinatore prima del codice.
   `NOT_READ_BY_THE_APP`, 15° file approvato dal Coordinatore — **escono
   nella parte D**, quando un test dell'app legge i due fixture. Bozze
   degli schermi mostrate all'utente e approvate (scelta 13).
-- **Da dove riparte la parte A**: rileggere sul codice la lista dei file
-  di A (`live_shares.py`: come si leggono le live visibili e dove stanno
-  i punti; `follows.py`, i blocchi), chiedere al Coordinatore il numero
-  della migrazione con la lista, poi il codice. Server prima dell'app.
+- 2026-12-08: parte A in main (#2211, merge `2949b395`, 15:57 UTC).
+- 2026-12-08: parte B scritta, PR #2228 (`f9c4b6b1`, 19 file della lista
+  approvata dal Coordinatore): migrazione `0117_live_cheers.sql`,
+  `live_cheers.py`, 21 test, tipi condivisi `liveCheer.ts`, tre tipi di
+  push. Il tifo va a una **persona** (`POST /users/{public_id}/live-cheers`),
+  non a una live: uno sconosciuto non riceve mai l'id della live. Scelte
+  tecniche dell'agente, dette all'utente: «Mute cheers» = niente push e
+  niente righe, ma il tifo si conta lo stesso; tifo e grazie solo push (la
+  campanella tiene 90 giorni, il tifo 7); pulizia dei 7 giorni fatta dalle
+  richieste al modulo, al più ogni 10 minuti, senza thread; avvisi al
+  telefono al più uno ogni 30 secondi per attività, tenuti in memoria. In
+  `fixtureContract.test.ts` tre voci `live-cheer*` in `NOT_READ_BY_THE_APP`:
+  **escono nella parte E**. Testi delle push approvati dall'utente (tabella
+  sopra); CI verde; «#2228 pronta» mandato al Coordinatore, che unisce.
+- **Passi sul server** (del Coordinatore, col sì dell'utente): migrazioni
+  0113 e 0117, tutto dietro `LIVE_MAP_ON` spento.
+- **Da dove riparte**: parte C (server, la campanella «{name} started
+  {sport}»): rileggere sul codice la lista prevista, mandarla al
+  Coordinatore, poi il codice. Poi D (schermi della mappa nell'app, con
+  l'aspetto della bozza 2 e i testi degli schermi; de/fr/es mostrati
+  all'utente prima di «pronta»; escono le voci `live-map*`), E (il tifo
+  nell'app), F (Watch, al taglio nativo), G (pagine della privacy,
+  etichette dello store, accensione col sì dell'utente).
 
 ## Esito
 

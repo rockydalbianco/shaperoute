@@ -1,6 +1,6 @@
 # TASK-600 — I piani a forme: un piano 5K/10K dove ogni corsa è una forma
 
-**Stato**: In corso (parte 0 chiusa il 2026-12-08; prossima A) · **ADR**: ADR-0466 (accettata)
+**Stato**: In corso (parte 0, A e B in `main`; C pronta #2247; prossima D) · **ADR**: ADR-0466 (accettata)
 **Fase**: 5 · **Branch della parte 0**: `docs/TASK-600-part-0` (senza PR)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
 5» dell'utente ai suggerimenti medi dell'analisi di mercato (§4b punto 8);
@@ -230,6 +230,35 @@ vuole 3 km a lettera (RUN 9 km, GO 6 km), altrimenti la forma base del
 blocco (cerchio, pesce, cuore, sole); una tabella sconosciuta (di un'app
 più nuova) lascia il piano senza forme. Prossima: C.
 
+**Passo del server per A** (Coordinatore, passo 49, 12-08 18:25Z): server a
+042eca81, accetta i piani con le forme.
+
+**Parte C** (2026-12-09): PR #2247 (`feat/TASK-600-c-draw-door`, 3a65c181)
+«pronta», turno su `App.tsx` restituito al Coordinatore. Sempre dietro
+`SHAPE_PLANS_ON = false`:
+- nella scheda di oggi, «Draw: Circle · 4 km» o «Draw the word RUN · 9 km»
+  al posto di «Go to the run · 4 km». Gli intervalli dicono «Intervals: no
+  shape today, just the pace.»;
+- il tasto apre «Draw» con la forma o la parola già scritta
+  (`route/drawShapeDoor.ts`, come `chooseDrawDistance`) e tiene il giorno
+  della corsa fino a mezzanotte;
+- una forma che non entra nelle strade (`route/planDayProblem.ts`) offre
+  prima «Try the circle», poi «Record freely». Mai una distanza oltre il
+  10% di quella del giorno, nemmeno quella suggerita dal motore;
+- il prossimo allenamento dice «Easy run · Heart».
+
+Regole tecniche decise qui: il nome della forma comincia con la maiuscola
+nella riga («Circle»). Il ripiego vale solo se la richiesta è ancora la
+corsa del piano (corsa, al massimo il 10% sopra il giorno): un'altra
+distanza scelta a mano torna alle parole di sempre. Il blocco i18n
+«TASK-600 part C» porta i 5 testi approvati il 12-08 (era previsto in D,
+ma serviva qui per i test delle tabelle). `problems.ts` non è stato
+toccato. Test nuovi, nessun test esistente cambiato.
+
+**Parte D** (dopo #2247 in `main`): accendere `SHAPE_PLANS_ON`, più
+`docs/sports/gym.md`. Serve il via del Coordinatore, la prova
+dell'utente sul telefono e il suo sì dato al Coordinatore.
+
 ## File toccati
 
 Parte 0 (solo documenti):
@@ -263,23 +292,30 @@ apps/mobile/src/gym/PlanTable.tsx
 apps/mobile/src/gym/*.test.ts(x) dei file sopra
 ```
 
-Parte C (previsti):
+Parte C (fatti, #2247):
 
 ```
-apps/mobile/src/route/drawShapeDoor.ts        (nuovo)
-apps/mobile/src/route/drawShapeDoor.test.ts   (nuovo)
-apps/mobile/App.tsx                           (poche righe, a turno)
+apps/mobile/src/route/drawShapeDoor.ts          (nuovo)
+apps/mobile/src/route/drawShapeDoor.test.ts     (nuovo)
+apps/mobile/src/route/planDayProblem.ts         (nuovo)
+apps/mobile/src/route/planDayProblem.test.ts    (nuovo)
+apps/mobile/src/route/RoutePlanDay.test.tsx     (nuovo)
+apps/mobile/src/gym/ShapeRunToday.test.tsx      (nuovo)
+apps/mobile/App.tsx                             (poche righe, a turno)
 apps/mobile/src/gym/runDay.ts
 apps/mobile/src/gym/GymDrawGuide.tsx
 apps/mobile/src/gym/NextWorkout.tsx
-apps/mobile/src/route/problems.ts
-apps/mobile/src/route/RoutePanel.tsx          (solo il ripiego, se serve)
+apps/mobile/src/gym/plans.ts
+apps/mobile/src/gym/shapePlan.ts
+apps/mobile/src/route/RoutePanel.tsx
+apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts (blocco «TASK-600 part C»)
 ```
 
 Parte D (previsti):
 
 ```
-apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (turno i18n)
+apps/mobile/src/gym/shapePlansOn.ts               (l'interruttore)
+apps/mobile/src/gym/*.test.ts(x) che lo mockano   (se serve)
 docs/sports/gym.md                                (batch documenti)
 ```
 

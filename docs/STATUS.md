@@ -103,10 +103,6 @@ PR aperti; «—» se nessuno), task file. I dettagli stanno nel task file.
   2026-12-02 (A1–A3, B1–B3 in `main`, provati nell'emulatore, nessun
   effetto sugli utenti). Resta la build Wear dopo il taglio nativo, col sì
   dell'utente, e la prova su un orologio vero. File: — · `tasks/TASK-527.md`
-- **TASK-584 — Yoga v2: 52 esercizi nuovi e 8 corsi nuovi** · nota ad
-  ADR-0426; lista approvata dall'utente il 2026-12-07; parte 0 (solo
-  documenti) in corso, poi A1–A3 (gli esercizi) e B (i corsi), testi
-  all'utente prima del codice. File: — · `tasks/TASK-584.md`
 - **TASK-533 — Gli sport d'acqua: vela, windsurf, kitesurf, surf** ·
   ADR-0428; 0, A, B1–B3, B2b, C in `main` (OTA 35 fino a C). D tutta in
   `main` (D1a/D1b sul server, step 43/44; D1c ICON-EU #2101 allo step 45;

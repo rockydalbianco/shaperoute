@@ -1,6 +1,6 @@
 # TASK-584 — Yoga v2: 52 esercizi nuovi e 8 corsi nuovi
 
-**Stato**: In corso · parte 0 (solo documenti) dal 2026-12-07
+**Stato**: Done · 2026-12-08 (A1 #2187, A2 #2205, A3 #2215, B #2224)
 **Fase**: 5 · **Filone**: Allenamento
 **Branch**: parte 0 `docs/TASK-584-part-0` (senza PR, nel lotto dei
 documenti del Coordinatore); poi una PR per parte
@@ -322,4 +322,18 @@ Lista delle parti, **da approvare dal Coordinatore** prima del codice:
 
 ## Esito
 
-—
+Fatto il 2026-12-08. **50 posizioni nuove** (A1 #2187, A2 #2205, A3 #2215;
+raisedArms, standingFigureFour e Sage twist tolti come doppioni), quasi
+tutte col nome in sanscrito: la pagina «Posizioni» passa a 104. **8 corsi
+nuovi** (B #2224, main 1d2653d9): 17 corsi in tutto, 22 tappe nuove, 110
+giorni, testi in 5 lingue approvati dall'utente.
+
+Resta, fuori da questo task:
+
+- **OTA**: A1 e A2 sono nell'OTA 40; A3 e B vanno nell'OTA 41, che il
+  Coordinatore chiede all'utente.
+- **Conferme dell'utente** su nomi e figure di A1/A2 (erano previsioni
+  della notte): le chiede il Coordinatore insieme all'OTA.
+- Figure deboli già mostrate e accettate: la scansione del corpo e la
+  piegatura a gambe larghe viste dall'alto, i 5 respiri sulla stessa
+  figura seduta.

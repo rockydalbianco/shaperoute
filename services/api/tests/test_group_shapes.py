@@ -498,17 +498,47 @@ def test_who_leaves_the_group_frees_its_piece(client: TestClient) -> None:
     assert detail(client, bob, shape_id).status_code == 404
 
 
-def test_a_deleted_account_leaves_its_piece_done_without_a_name(
-    client: TestClient, wall: WallClock
+def test_a_deleted_account_leaves_the_shape_to_the_group_without_its_name(
+    client: TestClient, wall: WallClock, database: Database
 ) -> None:
+    """DELETE /me of who started a shape, did a piece and holds another: the
+    group keeps the shape, going, and no row or answer keeps a trace of the
+    account."""
     ada, bob, cyd, group_id = three(client)
-    shape = started(client, ada, group_id)
+    shape = started(client, bob, group_id, pieces=3)
     shape_id = shape["id"]
     taken(client, bob, shape_id, 1)
     key = ran(client, wall, bob, piece_line(shape, 1), "bobrun0002")
     assert drew(client, bob, shape_id, 1, key).json()["done"] is True
+    taken(client, bob, shape_id, 2)
+    taken(client, cyd, shape_id, 3)
     assert client.delete("/me", headers=bob).status_code == 204
-    assert states(detail(client, cyd, shape_id).json())[0] == ("done", None)
+
+    seen = detail(client, cyd, shape_id).json()
+    assert seen["status"] == "going"
+    assert seen["started_by"] is None
+    assert seen["pieces_done"] == 1
+    # The done piece stays done, without a name; the held one is free.
+    assert states(seen) == [("done", None), ("free", None), ("held", "cyd")]
+    assert seen["can_cancel"] is False
+    assert detail(client, ada, shape_id).json()["can_cancel"] is True
+    listed = client.get(f"/groups/{group_id}/shapes", headers=cyd).json()
+    assert [card["id"] for card in listed["shapes"]] == [shape_id]
+    # The freed piece can be taken again.
+    assert states(taken(client, ada, shape_id, 2))[1] == ("held", "ada")
+    with database.connect() as conn:
+        row = conn.execute(
+            "SELECT created_by FROM group_shapes WHERE id = %s", (shape_id,)
+        ).fetchone()
+        assert row is not None and row["created_by"] is None
+        pieces = conn.execute(
+            "SELECT n, holder_id, done_by, done_run_id, done_at IS NOT NULL AS done"
+            " FROM group_shape_pieces WHERE shape_id = %s ORDER BY n",
+            (shape_id,),
+        ).fetchall()
+    first = pieces[0]
+    assert first["done"] and first["done_by"] is None
+    assert first["holder_id"] is None and first["done_run_id"] is None
 
 
 def test_after_its_days_a_shape_is_over_as_far_as_it_got(

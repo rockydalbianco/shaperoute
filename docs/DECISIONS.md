@@ -678,6 +678,7 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+- ADR-0447 — La copia dei propri dati (TASK-574): «Scarica i miei dati» nelle Impostazioni, uno ZIP preparato in coda sul server, una volta al giorno, tenuto 7 giorni; le tabelle lette dal catalogo del database con le colonne verso `users` classificate («own» / «other») e un test che ferma una tabella nuova non classificata; degli altri solo testo, data e nome utente dei messaggi delle proprie conversazioni e chat; mai password, sessioni, token, chiavi; il file su disco, mai servito che al proprietario · 2026-12-05 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0314, precisazione ADR-0457 (TASK-586) — L'orologio non perde e non mescola gli allenamenti: un record per allenamento con la sua traccia, data una volta sola; la traccia fotografata a «Finish», ripiego a 30 s senza Salute; tracce in un'uscita in Application Support (14 giorni, 50 file) rimandate finché arrivano; comandi del telefono più vecchi dell'inizio − 5 s ignorati; distanza dal GPS dopo 60 s senza Salute; un diario per il recupero dopo un crash · 2026-12-08 · Attiva
@@ -12295,6 +12296,84 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0447 — La copia dei propri dati: «Scarica i miei dati», uno ZIP preparato in coda sul server
+
+**Data**: 2026-12-05 · **Stato**: Attiva (scelte dell'utente del
+2026-12-05: «Pulsante nell'app», «Sì, così» ai messaggi degli altri e ai
+testi; il resto deciso dall'agente su delega dell'utente) · **Task**:
+TASK-574 · numero dal Coordinatore (fork 4)
+
+**Contesto.** La privacy promette «chiederci una copia dei tuoi dati» (GDPR
+art. 15 e 20), ma non c'era né una rotta né uno script; TASK-184 aveva
+scelto «scrivici». I dati di un account stanno in una sessantina di tabelle,
+più le foto (`bytea`) e i file dei messaggi su disco: una risposta scritta a
+mano ne avrebbe dimenticata qualcuna.
+
+**Decisione.**
+
+1. **Dall'app, in coda**: `POST /me/data-copy` (202, una al giorno per
+   account, poi 429), `GET /me/data-copy` (`none` · `preparing` · `ready`
+   con byte e scadenza), `GET /me/data-copy/file` (lo ZIP, solo al
+   proprietario: a chiunque altro 404). Una riga per richiesta in
+   `data_copies` (migrazione `0111`): la coda sopravvive al riavvio. Un solo
+   thread, una copia per volta; pronta, la notifica `data_copy_ready` (mai
+   nella campanella: il file vive 7 giorni, la campanella 90).
+2. **Cosa entra, letto dal catalogo** (`pg_constraint`), così una tabella
+   nuova entra senza codice:
+   - le tabelle con una colonna verso `users`: le righe dove una colonna
+     «own» è l'account. Ogni colonna verso `users` è classificata in
+     `data_copy.USER_COLUMNS`: «own» (le righe dell'account) o «other»
+     (l'altra persona di una riga: chi ho bloccato, chi ha agito su una mia
+     notifica; mai un motivo per copiare la riga);
+   - le tabelle senza colonne verso `users`: le righe sotto una riga già
+     copiata (foto dei disegni, serie della palestra, punti delle proprie
+     condivisioni live), a ogni profondità;
+   - i messaggi delle proprie conversazioni e delle chat dei propri gruppi,
+     anche degli altri (scelta dell'utente), e quei gruppi;
+   - un GPX per corsa; le foto come JPEG; foto e video mandati nei
+     messaggi, dal disco; un `manifest.json` con i conteggi.
+   Ogni colonna verso un'altra persona mostra il suo **nome utente**, mai il
+   suo id.
+3. **Mai nella copia**: password, sessioni, token delle notifiche, chiavi
+   di Strava e di Apple, il `subject` degli accessi con Apple o Google
+   (`SECRET_COLUMNS`, `SKIPPED_TABLES`).
+4. **Un test che tiene la promessa**: fallisce se una colonna verso
+   `users` non è né classificata né in una tabella saltata; un altro se
+   nella copia entra l'email, il telefono, il token o la corsa di un altro
+   utente.
+5. **Su disco, a flusso**: `data/media/copies/<id>.zip`, scritto a parte e
+   rinominato quando è intero, letto a blocchi di 500 righe (l'API sta
+   intorno a 1 GB). Caddy fa solo `reverse_proxy`: la cartella non è
+   servita. Non è nei backup. Tetti: `SHAPEROUTE_DATA_COPY_MAX_GB` (2) per
+   copia, oltre il quale foto e video rimasti restano fuori, nominati nel
+   manifest, mentre dati e GPX entrano sempre; `SHAPEROUTE_DATA_COPIES_MAX_GB`
+   (10) per tutte, oltre il quale la coda aspetta. Pulizia: dopo 7 giorni
+   (giro orario) e subito alla cancellazione dell'account.
+6. **Nessun testo nuovo nello ZIP**: niente «leggimi» (sarebbe un testo da
+   approvare); il manifest è solo dati.
+
+**Scartato**: lo script per l'operatore (la prima proposta della scansione:
+l'utente ha scelto il pulsante); un elenco scritto a mano delle tabelle
+(dimentica le nuove); il job in memoria come i percorsi (perso al riavvio);
+lo ZIP in memoria (troppa RAM); un link firmato da aprire nel browser (una
+chiave in più da tenere: basta la sessione).
+
+**Conseguenze.** Parte A: server (`data_copy.py`, `0111`, `push.py`,
+`notification_list.py`, `__main__.py`), col passo del Coordinatore. Parte
+B: l'avviso delle lezioni di yoga annullate (`yoga_class_cancelled`). Parte
+C: il pulsante nell'app e la riga della privacy; parte D: il sito.
+
+**Aggiunta del 2026-12-07 (parte C2, deciso dall'agente su delega
+dell'utente).** Il tocco sulle due notifiche passa da `ProfileLayer.tsx`,
+dove l'app costruisce già le aperture di push e campanella, non da
+`App.tsx`: `data_copy_ready` apre le Impostazioni sopra l'app come le apre
+il pulsante del profilo; `yoga_class_cancelled` apre l'elenco delle lezioni
+in una finestra propria (porta `yogaClassesDoor.ts`, come quella di
+«Nutrizione»), in qualunque modalità, e mai la singola lezione: con
+l'account dell'insegnante cancellato la lezione non c'è più, e l'API non
+elenca le lezioni annullate. Scartato: portare l'app sulla scheda «Pratica»
+della modalità Yoga, che c'è solo con lo sport Yoga scelto.
 
 ## ADR-0457 — L'orologio non perde e non mescola gli allenamenti (precisazione di ADR-0314)
 

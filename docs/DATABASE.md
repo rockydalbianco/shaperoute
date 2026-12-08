@@ -1943,3 +1943,20 @@ ADR-0111).
   finché il link vale; poi si cancella, e non entra nelle copie di
   sicurezza.
 - Età minima 16 anni.
+Migrazione `0111_data_copies.sql` (TASK-574 parte A, ADR-0447; numero del
+Coordinatore, dopo la `0110`). **Le copie dei propri dati**, «Scarica i miei
+dati» (`API.md` «Account»):
+
+- `data_copies`: `id` (uuid, anche il nome del file
+  `data/media/copies/<id>.zip`), `user_id` (`users` `ON DELETE CASCADE`),
+  `asked_at`, `ready_at`, `bytes`, `expires_at` (`ready_at` + 7 giorni). Le
+  tre colonne della copia pronta sono tutte `NULL` o tutte presenti
+  (`CHECK`): una riga senza `ready_at` aspetta in coda.
+- Indici: `(user_id, asked_at DESC)` (lo stato e «una al giorno»), e
+  parziale su `asked_at` delle righe in coda (il lavoratore).
+- Lo ZIP **non** è nel database né nelle sue copie notturne: è un file del
+  volume `data/media`, mai servito da Caddy, tolto dal giro orario dopo 7
+  giorni e subito alla cancellazione dell'account.
+- Una tabella nuova e vuota: nessuna riga esistente toccata. Test in
+  `test_data_copy.py`, che fallisce anche se una tabella nuova con una
+  colonna verso `users` non è classificata in `data_copy.USER_COLUMNS`.

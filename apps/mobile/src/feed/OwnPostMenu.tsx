@@ -1,0 +1,314 @@
+import type { GalleryState } from "@shaperoute/shared-types";
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { sessionEnded } from "../account/messages";
+import type { AccountOutcome } from "../api/accounts";
+import {
+  fetchDrawingGallery,
+  fetchGallery,
+  GALLERY_ON,
+  saveDrawingGallery,
+} from "../api/gallery";
+import { t, tLater } from "../i18n";
+import { moderationProblem } from "../social/ReportMenu";
+import {
+  color,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
+import { buttonGlass } from "../ui/buttonGlass";
+import { useGlassSheet } from "../ui/SheetGlass";
+import { SheetModal } from "../ui/SheetModal";
+import { Tap } from "../ui/Tap";
+import { useGlassMode } from "../ui/useGlassMode";
+
+/** The texts of the post's «…», approved by the user on 2026-12-08
+ * (TASK-596, «Testi visibili»); the place, the «…» of one's own posts, on
+ * 2026-12-09. */
+export const REMOVE_FROM_GALLERY = tLater("Remove from gallery");
+export const SHOW_IN_GALLERY = tLater("Show in gallery");
+export const WAITING_FOR_GALLERY = tLater("Waiting to be checked for the gallery");
+/** New, for the user's look before the part is ready: a post the gallery
+ * cannot show (not for «Everyone», no drawn route, hidden), or one looked
+ * at and left out. */
+export const NOT_IN_GALLERY = tLater("This post is not in the gallery.");
+
+// --- «Public gallery», as the API last said it for a session ---
+
+// Read once per session while the app is open, or as «Settings» has just
+// turned it: the «…» of one's own posts is there only while it is on.
+let own: { token: string; on: boolean } | null = null;
+let asking: string | null = null;
+const listeners = new Set<() => void>();
+
+/** «Public gallery» as the API has just said it is for this session. */
+export function ownGalleryIs(token: string, on: boolean): void {
+  if (own !== null && own.token === token && own.on === on) {
+    return;
+  }
+  own = { token, on };
+  listeners.forEach((listener) => listener());
+}
+
+/** Forgets it: a session that ended, and the tests. */
+export function forgetOwnGallery(): void {
+  own = null;
+  asking = null;
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+type Api = { fetchFn?: typeof fetch; key?: string | null };
+
+/**
+ * Whether «Public gallery» is on for the session `token`: asked of the API
+ * once, the first time a post of one's own needs it. False until known,
+ * and for an API without the gallery (404) or that cannot be reached.
+ */
+export function useOwnGallery(
+  apiUrl: string,
+  token: string,
+  enabled: boolean,
+  api: Api,
+): boolean {
+  const known = useSyncExternalStore(subscribe, () => own);
+  const { fetchFn, key } = api;
+  const needed = enabled && (known === null || known.token !== token);
+  useEffect(() => {
+    if (!needed || asking === token) {
+      return;
+    }
+    asking = token;
+    void fetchGallery(apiUrl, token, { fetchFn, key }).then((outcome) => {
+      if (asking !== token) {
+        return;
+      }
+      asking = null;
+      // An API of before, or none: no «…», and nothing asked again.
+      ownGalleryIs(token, outcome.kind === "ok" && outcome.value.gallery);
+    });
+  }, [apiUrl, fetchFn, key, needed, token]);
+  return enabled && known !== null && known.token === token && known.on;
+}
+
+// --- The «…» ---
+
+type Step =
+  | { kind: "closed" }
+  | { kind: "reading" }
+  | { kind: "state"; gallery: GalleryState | null }
+  | { kind: "sending" }
+  | { kind: "said"; words: string };
+
+type Props = {
+  apiUrl: string;
+  token: string;
+  /** The id of the post's drawing. */
+  drawingId: string;
+  onSessionEnded: (token: string) => void;
+  /** GALLERY_ON; the tests turn it on. */
+  enabled?: boolean;
+  /** The fake fetch of the tests. */
+  fetchFn?: typeof fetch;
+  apiKey?: string | null;
+};
+
+/**
+ * The «…» of one's own post (TASK-596 part C, ADR-0462; the user's choice
+ * of 2026-12-09): only while «Public gallery» is on. Opened, it asks how the
+ * post stands and offers «Remove from gallery» or «Show in gallery»; a post
+ * waiting to be looked at says so. One tap, no question: the island is not
+ * needed, the sheet says what changed.
+ */
+export function OwnPostMenu({
+  apiUrl,
+  token,
+  drawingId,
+  onSessionEnded,
+  enabled = GALLERY_ON,
+  fetchFn,
+  apiKey,
+}: Props) {
+  const api = { fetchFn, key: apiKey };
+  const on = useOwnGallery(apiUrl, token, enabled, api);
+  const [step, setStep] = useState<Step>({ kind: "closed" });
+  if (!on) {
+    return null;
+  }
+  const close = () => setStep({ kind: "closed" });
+
+  function shown(outcome: AccountOutcome<{ gallery: GalleryState | null }>) {
+    if (outcome.kind === "ok") {
+      setStep({ kind: "state", gallery: outcome.value.gallery });
+      return;
+    }
+    setStep({ kind: "said", words: moderationProblem(outcome) });
+    if (sessionEnded(outcome)) {
+      onSessionEnded(token);
+    }
+  }
+
+  function open() {
+    setStep({ kind: "reading" });
+    void fetchDrawingGallery(apiUrl, token, drawingId, api).then(shown);
+  }
+
+  function keep(inGallery: boolean) {
+    setStep({ kind: "sending" });
+    void saveDrawingGallery(apiUrl, token, drawingId, inGallery, api).then(shown);
+  }
+
+  return (
+    <>
+      <Tap
+        style={styles.more}
+        onPress={open}
+        accessibilityRole="button"
+        accessibilityLabel={t("More")}
+        hitSlop={space.sm}
+        testID="own-post-menu"
+      >
+        <Text style={styles.moreText}>…</Text>
+      </Tap>
+      <SheetModal visible={step.kind !== "closed"} onRequestClose={close}>
+        <Pressable
+          style={styles.backdrop}
+          onPress={close}
+          accessible={false}
+          importantForAccessibility="no"
+          testID="own-post-backdrop"
+        />
+        <Sheet>
+          {step.kind === "reading" && (
+            <Text style={styles.words} accessibilityLiveRegion="polite">
+              {t("Loading…")}
+            </Text>
+          )}
+          {step.kind === "state" && <Choices gallery={step.gallery} keep={keep} />}
+          {step.kind === "sending" && (
+            <Text style={styles.words} accessibilityLiveRegion="polite">
+              {t("Sending…")}
+            </Text>
+          )}
+          {step.kind === "said" && (
+            <Text style={styles.words} accessibilityLiveRegion="polite">
+              {step.words}
+            </Text>
+          )}
+          <Choice
+            label={step.kind === "said" ? t("Close") : t("Cancel")}
+            onPress={close}
+          />
+        </Sheet>
+      </SheetModal>
+    </>
+  );
+}
+
+function Choices({
+  gallery,
+  keep,
+}: {
+  gallery: GalleryState | null;
+  keep: (inGallery: boolean) => void;
+}) {
+  if (gallery === "out") {
+    return <Choice label={t(SHOW_IN_GALLERY)} onPress={() => keep(true)} />;
+  }
+  if (gallery === "in") {
+    return <Choice label={t(REMOVE_FROM_GALLERY)} onPress={() => keep(false)} />;
+  }
+  if (gallery === "waiting") {
+    return (
+      <>
+        <Text style={styles.words} accessibilityLiveRegion="polite">
+          {t(WAITING_FOR_GALLERY)}
+        </Text>
+        <Choice label={t(REMOVE_FROM_GALLERY)} onPress={() => keep(false)} />
+      </>
+    );
+  }
+  return (
+    <Text style={styles.words} accessibilityLiveRegion="polite">
+      {t(NOT_IN_GALLERY)}
+    </Text>
+  );
+}
+
+/** As the sheet of «…» (social/ReportMenu.tsx). */
+function Sheet({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const [glassSheet, glassBack] = useGlassSheet();
+  return (
+    <View
+      style={[styles.sheet, glassSheet, { paddingBottom: insets.bottom + space.sm }]}
+    >
+      {glassBack}
+      {children}
+    </View>
+  );
+}
+
+function Choice({ label, onPress }: { label: string; onPress: () => void }) {
+  const plain = buttonGlass(useGlassMode(), "plain");
+  return (
+    <Tap style={[styles.choice, plain]} onPress={onPress} accessibilityRole="button">
+      <Text style={styles.choiceText}>{label}</Text>
+    </Tap>
+  );
+}
+
+// As social/ReportMenu.tsx.
+const styles = StyleSheet.create({
+  more: {
+    minWidth: MIN_TAP_SIZE,
+    minHeight: MIN_TAP_SIZE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  moreText: {
+    color: color.textMuted,
+    fontSize: fontSize.title,
+    fontWeight: fontWeight.bold,
+  },
+  backdrop: {
+    flex: 1,
+  },
+  sheet: {
+    gap: space.sm,
+    padding: space.lg,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+    borderTopWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
+  words: {
+    color: color.textMuted,
+    fontSize: fontSize.body,
+  },
+  choice: {
+    minHeight: MIN_TAP_SIZE,
+    justifyContent: "center",
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    backgroundColor: color.surfaceRaised,
+  },
+  choiceText: {
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.semibold,
+    textAlign: "center",
+  },
+});

@@ -307,3 +307,8 @@ dall'utente quando capita.
   «Diese Website», «Ce site», «Este sitio web») e la data nuova. Un test
   nuovo in `documents.test.ts` chiede la sezione in tutte le lingue.
   Cambiando i testi dell'app, la privacy nell'app cambia con il prossimo OTA.
+- 2026-12-08 ~15:05Z — l'utente approva le tre previsioni di D («Sì,
+  approvo»): la frase sul registro delle visite, le traduzioni it/de/fr/es di
+  «This website» e la data 8 dicembre 2026. Il Coordinatore (fork 6) arma
+  #2210 (`948ab1c6`). Le previsioni di C (traduzioni, testo del link,
+  data) e la forma a schede di B restano nella lista del mattino.

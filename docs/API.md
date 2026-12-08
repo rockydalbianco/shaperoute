@@ -1309,10 +1309,20 @@ sotto). Non è un tipo di corsa: lo legge `messages.py`, non `reads.py`.
 Senza, il messaggio arriva con «[Post]» davanti al testo e `attachment`
 `null`.
 
-Un'app dice **`photo_urls`** quando mostra le foto della chat di un gruppo
-dal loro indirizzo (TASK-543, ADR-0429, «Le foto della chat del gruppo»,
-sotto). Anche questo lo legge `group_chat.py`, non `reads.py`. Senza, le
-foto arrivano in base64 come prima.
+Un'app dice **`photo_urls`** quando mostra le foto delle persone dal loro
+indirizzo (TASK-543, ADR-0429, per la chat di un gruppo; TASK-556,
+ADR-0440, per tutte le altre). Anche questo non lo legge `reads.py`: lo
+leggono `follows.reads_photo_urls` e la chat. Ogni persona (`PersonBody` e
+i corpi che lo estendono) porta sempre **`photo_url`**,
+`/users/{public_id}/photo?v=<µs>`, o `null` senza foto: campanella
+(`actor`), posta (la persona di una conversazione, l'autore di un post
+allegato), ricerca, follower, seguiti, richieste, bloccati, contatti,
+squadra del gioco, membri e richieste di un gruppo, organizzatore, facce e
+partecipanti delle uscite, proprietario di una live, insegnante e
+prenotati dello yoga. Il profilo (`GET /users/{public_id}`) porta la foto
+grande, `…/photo?v=<µs>&side=256`. Con `photo_urls` `photo` è `null` e il
+server non legge il JPEG; senza, `photo` arriva in base64 come prima.
+L'app lo dice dalla TASK-556 parte D2, dopo il valore dei tipi.
 
 ### Una parola invece di una forma (TASK-056)
 
@@ -3262,7 +3272,10 @@ esempio in `fixtures/feed.json`; il codice in `feed.py`.
   max-age=86400`. Vuole il token (`401`); a chi è separato da un blocco o per
   un account nascosto, a un iscritto senza foto e a un id che non c'è,
   `404 http_error` «This member has no picture here.». Il parametro `v` è
-  solo la versione per la cache.
+  solo la versione per la cache. Con **`side=256`** (TASK-556, ADR-0440) dà
+  la foto salvata così com'è, 256 px, con gli stessi controlli, lo stesso
+  `404` e lo stesso `Cache-Control`: è l'indirizzo di `photo_url` del
+  profilo. Senza `side`, o con un altro valore, la foto da 128 px.
 - **I vicini**: con `lat` e `lon`, dove sta il telefono (l'app li manda con
   due decimali, circa 1 km: TASK-356), il terzo gruppo
   tiene solo i disegni la cui traccia tagliata passa entro **50 km**

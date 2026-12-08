@@ -500,6 +500,20 @@ docs/UI.md
 ```
 
 
+### Parte E5b — spostare una figura è un passo di «Annulla» (2026-12-05)
+
+Scelta dell'utente, 2026-12-05, via il Coordinatore: **«Sì, annullabile»**.
+In «Disegna sulla mappa» spostare e ingrandire con le dita **una figura
+sola** diventa un passo: uno per gesto, dato quando il dito si alza (mai uno
+per movimento). «Annulla» lo riprende e la Cronologia lo mostra come
+«Sposta» (testo già presente dalla E5, niente i18n). Un gesto che lascia la
+figura dov'era e grande uguale non è un passo. Pezzi scelti e più pezzi
+erano già passi.
+
+#2090, in `main` ade68918 (`useMapCanvas.ts`, `MoveStep.test.ts` nuovo,
+`useMapCanvas.test.ts` approvato dal Coordinatore). `history.ts` non
+toccato. Resta: OTA 38 (Coordinatore), prova sul telefono dell'utente.
+
 **Esito della parte D** (2026-12-04): PR #1928, `e6764ed0`, CI verde,
 «pronta» al Coordinatore (fork 4); solo app, come previsto.
 

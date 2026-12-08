@@ -203,3 +203,7 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
   cambia: `on_phone` non importa il modulo. Nome del corso sull'orologio
   «forma N km» (es. «heart 5 km») e passo del compagno virtuale per sport
   (deciso dall'agente su delega dell'utente). Sul server col passo 50 o 51.
+- 2026-12-09 — A0 chiusa: l'utente sceglie di andare avanti senza provare
+  COROS e Suunto («Sì, avanti senza COROS e Suunto»). In A3 «Garmin»,
+  «COROS» e «Suunto» mandano tutti il corso FIT; se un marchio non lo
+  importa lo si corregge dopo una segnalazione.

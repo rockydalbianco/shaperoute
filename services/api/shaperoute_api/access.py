@@ -47,7 +47,9 @@ WINDOW_S = 60.0
 # the token of its email. So does the page of a live share (live_shares.py,
 # TASK-424), which shows nothing without the token of its link, and the page
 # of a post opened by its link (post_links.py, TASK-455): only a drawing
-# every member sees already, of an owner who leaves the links on.
+# every member sees already, of an owner who leaves the links on. And the
+# review of a drawing for the public gallery (gallery_review.py, TASK-596):
+# nothing without the token of its email.
 OPEN_PATHS = frozenset(
     {
         "/health",
@@ -59,6 +61,7 @@ OPEN_PATHS = frozenset(
         "/password/reset",
         "/live",
         "/post",
+        "/gallery-review",
     }
 )
 LIMITED_METHODS = frozenset({"POST"})

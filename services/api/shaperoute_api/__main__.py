@@ -61,6 +61,7 @@ from shaperoute_api.feedback import (
     FeedbackSetup,
     install_feedback_email,
 )
+from shaperoute_api.gallery_review import GalleryReviews, install_gallery_review
 from shaperoute_api.images import plan_request
 from shaperoute_api.insights import Insights
 from shaperoute_api.insights.events import DEFAULT_DIR as INSIGHTS_DIR
@@ -388,6 +389,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         else ReportEmails(database, report_setup)
     )
     install_report_email(app, report_emails)
+    # A word, a photo or a hand drawing let into the public gallery from the
+    # links of its email (TASK-596 part B): the reports' own setup.
+    install_gallery_review(
+        app,
+        (
+            None
+            if database is None or report_setup is None
+            else GalleryReviews(database, report_setup)
+        ),
+    )
     # The photos and videos of the messages (TASK-333), files under
     # --media-dir with their rows in the database, and the hourly round
     # that takes away those no longer kept: off without the database.

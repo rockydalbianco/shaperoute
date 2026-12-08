@@ -31,6 +31,10 @@ vetrina senza accesso.
   schermate in una colonna centrata, larga come un telefono?»: sul computer
   l'app usa tutta la finestra. Le funzioni, i colori e i componenti sono
   quelli dell'app; cambia la disposizione. Vedi «h».
+- **«Non serve, vai»** alla domanda «Ti preparo un disegno delle tre
+  disposizioni a tutto schermo da approvare?»: la disposizione descritta in
+  «h» (schede in una barra a sinistra; forme lista, mappa, scheda) è
+  confermata a parole, senza disegno.
 
 ## Previsioni dell'agente, da confermare dall'utente
 
@@ -38,9 +42,7 @@ Chieste o da chiedere una alla volta; finché non c'è la risposta valgono
 come previsione e non si costruisce niente che le renda difficili da
 cambiare.
 
-1. **Com'è fatto il tutto schermo** (da chiedere): le schede in una barra
-   a sinistra al posto della barra in basso; la pagina al centro; mappe a
-   tutta larghezza con il pannello a lato. Dettaglio in «h».
+1. *(confermata l'8 dicembre: vedi «Le parole dell'utente» e «h»)*
 2. **Indirizzo**: `app.getmuw.app`; la vetrina resta su `getmuw.app`.
 3. **Accesso nella prima fetta**: solo email e password. «Continue with
    Apple» e «Continue with Google» sul web chiedono configurazioni nuove
@@ -202,8 +204,9 @@ task a parte, dopo la società: account AdSense, testi di privacy e Termini
 
 ### h. A tutto schermo
 
-Scelta dell'utente dell'8 dicembre 2026. Il come è **previsione
-dell'agente, da confermare dall'utente** con un disegno prima del codice.
+Scelta dell'utente dell'8 dicembre 2026; il come qui sotto è confermato
+dall'utente lo stesso giorno («Non serve, vai»), senza disegno. La soglia
+in pixel e i dettagli di mouse e tastiera restano scelte tecniche.
 
 - **Una cornice sola**, nuova: sopra una certa larghezza della finestra
   (previsione 900 px) le schede di `TabBar` stanno in una barra a sinistra,
@@ -241,8 +244,7 @@ Ogni fetta è una PR con la sua lista di file, mandata prima al Coordinatore.
   rispondono «niente»; la cornice a tutto schermo con la barra a sinistra
   («h»); job `web` in CI. Fatta quando la schermata d'accesso si apre su
   `localhost`, a tutto schermo, e si entra con un account di prova contro
-  l'API locale. Bozza finché vale il vincolo «a». Prima del codice della
-  cornice: un disegno delle tre forme di pagina, approvato dall'utente.
+  l'API locale. Bozza finché vale il vincolo «a».
 - **B — accesso, profilo, Feed**, con la loro disposizione larga.
 - **C — Esplora, «Draw» col motore del server, GPX**, forma «mappa».
 - **D — allenamento, alimentazione, gruppi, messaggi, attrezzatura**, con
@@ -322,6 +324,6 @@ apps/mobile/index.web.ts            (nuovo)
 ## Esito
 
 *(parte 0)* Misura fatta, scelte dell'utente registrate, ADR-0460 scritto.
-L'utente ha scelto il tutto schermo («h»). Aspetta: il disegno delle tre
-forme di pagina da far approvare all'utente e l'ordine del Coordinatore per
-la parte A.
+L'utente ha scelto il tutto schermo e ne ha confermato la disposizione
+(«h»). Aspetta: le conferme dell'utente su indirizzo ed elenco del
+nascosto, poi l'ordine del Coordinatore per la parte A.

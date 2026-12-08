@@ -11425,8 +11425,8 @@ L'utente ha confermato che la pubblicità arriva con la società (scelta del
    la soglia l'app è quella del telefono, così una finestra stretta e il
    browser di un telefono non hanno un terzo aspetto. Tre forme di pagina
    (lista, mappa, scheda), dette in `tasks/TASK-594.md` «h»; soglie e
-   larghezze in `theme/tokens.ts`. Il disegno delle tre forme va approvato
-   dall'utente prima del codice.
+   larghezze in `theme/tokens.ts`. Disposizione confermata dall'utente a
+   parole («Non serve, vai»), senza disegno.
 
 **Motivo**: l'utente la vuole identica, e identica nel tempo si ottiene
 solo con un codice. I sostituti tengono fuori dai file a turno quasi tutto

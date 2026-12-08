@@ -1,7 +1,7 @@
 # TASK-595 — Le forme di stagione in «Explore»
 
-**Stato**: In corso (parte 0 scritta il 2026-12-08; via del Coordinatore e
-scelte C1–C3 dell'utente lo stesso giorno) · **Fase**: 5 · **Branch**: `docs/TASK-595-part-0`, poi
+**Stato**: Done (2026-12-09: OTA 41 con la riga accesa, sguardo
+dell'utente sul telefono «Va bene») · **Fase**: 5 · **Branch**: `docs/TASK-595-part-0`, poi
 `feat/TASK-595-a1-season-calendar`, `feat/TASK-595-a2-season-row`,
 `feat/TASK-595-a3-seasons-on`
 · **ADR**: ADR-0461 (bozza, Proposta) · numero dal Coordinatore (fork 6)
@@ -279,6 +279,26 @@ apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (i testi; turno con TASK-590)
   dell'utente alle 15:44Z, «Accendi ora»: accesa prima dello sguardo sul
   telefono (Natale dura fino al 26/12); se non piace si rispegne con un
   altro OTA.
-- **Resta**: l'OTA 41 (Coordinatore, sì dell'utente), lo sguardo
-  dell'utente su Explore sul telefono; poi lo stato `Done` e la riga in
-  `archive/COMPLETATI.md`.
+- **Incidente** (2026-12-08): con #2220 e #2221 entrambe in `main`, il job
+  mobile di `main` è diventato rosso in 8 file di test dell'app intera
+  («Found multiple elements with text: Star · 5.1 km»): quei test
+  disegnano Explore col calendario vero, e il loro finto server risponde a
+  ogni `/recommended-routes`, `shape=` compreso, con lo stesso fixture. La
+  #2221 da sola era verde perché la sua base non aveva la #2220; la prova
+  in locale di A2+A3 insieme aveva guardato solo `src/explore`.
+  **#2234** (d4a7984e) ha rispento la riga per riaprire `main`; **#2236**
+  (2f1bd2c4) l'ha riaccesa con `explore/seasonClock.ts` (`seasonToday()`),
+  `jest.setup.ts` che fissa solo quel giorno (2027-05-12, nessuna stagione,
+  forma della settimana `fish`) via `jest.setupFiles` in `package.json`
+  (solo la chiave `jest`, impronte uguali), il filtro dei percorsi sulla
+  forma chiesta in `seasonRoutes.ts` e `AppPages.test.tsx` che non conta
+  le richieste `&shape=`. Lezione: prima di accendere una cosa montata
+  nell'app, provare in locale anche tutti gli `__tests__/App*`.
+- **OTA 41** (2026-12-08 ~18:05Z, da `main` 2f1bd2c4, sì dell'utente al
+  Coordinatore) con la riga accesa; l'utente l'ha guardata sul telefono il
+  2026-12-09: «Va bene».
+- `AppFavorites` («Kept 1 Oct 2026») è rosso anche su `main` pulito, senza
+  la riga: non è di questo task.
+- Fuori da questo task, se l'utente lo vuole: un giro del catalogo per le
+  forme di stagione in più città (soprattutto `ghost`, `christmas_tree`,
+  `rabbit_head`) e le feste locali nel calendario.

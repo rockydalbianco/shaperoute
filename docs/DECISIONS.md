@@ -676,13 +676,13 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
+- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Attiva
 
 ## Voci nuove
 
 ## ADR-0461 — Le forme di stagione in «Explore»: il calendario sta nell'app, le forme sono quelle del seme
 
-**Data**: 2026-12-08 · **Stato**: Proposta (calendario, «forma della
+**Data**: 2026-12-08 · **Stato**: Attiva (calendario, «forma della
 settimana» e testi: scelte dell'utente, C1–C3 in `tasks/TASK-595.md`; la
 tecnica: decisa dall'agente su delega dell'utente) · **Task**: TASK-595 ·
 numero dal Coordinatore (fork 6) · usa ADR-0347, ADR-0416, ADR-0434
@@ -717,6 +717,12 @@ in molte città (cuore in 60, bastoncino di zucchero in 36, uovo di Pasqua in
 6. **Dietro `SEASONS_ON`**: acceso in A3 col sì dell'utente del
    2026-12-08 («Accendi ora», prima dello sguardo sul telefono); si
    rispegne con una riga e un OTA.
+8. **Il giorno nei test**: `seasonToday()` sta in
+   `explore/seasonClock.ts` e `jest.setup.ts` lo fissa per ogni file di
+   test (2027-05-12: nessuna stagione, forma della settimana `fish`, in
+   nessun fixture); i test delle stagioni passano il loro giorno. La riga
+   tiene solo i percorsi della forma chiesta. Nato dall'incidente di
+   `main` rosso del 2026-12-08 (#2234, #2236, in `tasks/TASK-595.md`).
 7. **Nessun dato nuovo, nessuna notifica**; un test vieta nei testi le
    parole di gara (vincere, premi, classifiche).
 

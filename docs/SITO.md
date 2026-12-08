@@ -320,6 +320,26 @@ parte C: prima, ogni link dice «no longer available».
   rifarli sono in `out/TASK-588/` della copia principale (`touch.html`,
   `favicon.html`, poi l'ICO con poche righe di Python, lì accanto).
 
+## La galleria (TASK-596, ADR-0462)
+
+`getmuw.app/gallery/` **non è nel sito**: le sue pagine le scrive l'API
+(`shaperoute_api.gallery_build`, `docs/API.md` «Gallery») ogni 5 minuti e
+Caddy le serve da `/srv/getmuw-gallery` (`DEPLOY.md` F.16). Nel sito ci
+sono solo:
+
+- **il link «Gallery»** nella barra della home, nascosto: `gallery.js`
+  chiede `HEAD /gallery/` allo stesso sito (niente cookie, niente
+  referrer, niente redirect) e lo mostra, con il suo indirizzo, solo a un
+  `200`. Sotto 12 disegni la galleria non ha pagine e risponde `404`; un
+  errore di rete lo lascia nascosto. Sul telefono la barra tiene solo
+  l'ultimo link («Get the app»), quindi «Gallery» lì non si vede. Le
+  pagine tradotte non hanno la barra della home: niente da aggiungere;
+- **la seconda riga `Sitemap:`** di `robots.txt`, per
+  `gallery/sitemap.xml` (che c'è solo dal passo E);
+- **un test** (`tests/gallery.test.mjs`): il link, la richiesta, la riga
+  di `robots.txt`, `gallery.js` nella copia di F.14, e che gli sport e il
+  link dell'App Store delle pagine della galleria siano quelli del sito.
+
 ## Online
 
 Il sito è su **https://getmuw.app** dal 2026-10-08, servito dal Caddy del

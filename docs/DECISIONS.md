@@ -675,6 +675,7 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard; tennis e padel a set e game; la modalità con «Matches» e «Rounds»; «disegna sul campo» più avanti · 2026-12-04 · Attiva
 - ADR-0300, aggiunta E (TASK-347) — Magnete a tre posizioni, angolo spostato da solo, «Ricalca una foto» solo sul telefono: un modo «posiziona» a parte, la guida dentro il canvas, larga come la distanza / π · 2026-12-05 · Attiva
@@ -710,6 +711,55 @@ lasciando le righe d'indice.
 
 
 ## Voci nuove
+
+## ADR-0461 — Le forme di stagione in «Explore»: il calendario sta nell'app, le forme sono quelle del seme
+
+**Data**: 2026-12-08 · **Stato**: Proposta (calendario, «forma della
+settimana» e testi: scelte dell'utente, C1–C3 in `tasks/TASK-595.md`; la
+tecnica: decisa dall'agente su delega dell'utente) · **Task**: TASK-595 ·
+numero dal Coordinatore (fork 6) · usa ADR-0347, ADR-0416, ADR-0434
+
+**Contesto**: l'analisi di mercato del 2026-12-07/08 (§4(a) punto 1,
+«Sì, i 5 rapidi» dell'utente il 2026-12-08) propone una forma a tema per
+le feste, pronta in Explore per città. I concorsi sono stati tolti
+(TASK-578): niente vincitori né premi. Il seme ha già le forme delle feste
+in molte città (cuore in 60, bastoncino di zucchero in 36, uovo di Pasqua in
+34, fantasma in 9…) e `GET /recommended-routes` filtra già per `shape`
+(anche una parola) fino a 50 km.
+
+**Decisione**:
+1. **Solo app.** Il calendario è una tabella in
+   `apps/mobile/src/explore/seasons.ts`; nessun cambio a
+   `services/route-engine/`, `services/api/`, `catalog/`, nessuna
+   migrazione, nessun passo del server. Cambiare il calendario = una PR
+   piccola più un OTA, col sì dell'utente.
+2. **Il giorno è quello del telefono** (data locale). Giorni `MM-DD`
+   inclusi, anche a cavallo d'anno; Pasqua dal calcolo gregoriano
+   occidentale. Una stagione alla volta: se due si sovrappongono vince la
+   prima della tabella.
+3. **Per città** con un campo facoltativo `near` (città del catalogo e
+   raggio): una festa locale si vede solo vicino a lì. Il primo calendario
+   non ne ha.
+4. **La riga**: per ogni forma o parola della stagione (al massimo 4) i
+   percorsi del seme entro 50 km dal punto di Explore, in `RouteCard`, e in
+   fondo «Draw it near me», che passa da «Ask for a route» come «Make it
+   near me»: l'AI interpreta le parole, il motore fa il percorso.
+5. **Si ritira da sola** il giorno dopo la fine: nessuno stato sul server.
+6. **Dietro `SEASONS_ON`**, spento finché l'utente non l'ha vista sul
+   telefono.
+7. **Nessun dato nuovo, nessuna notifica**; un test vieta nei testi le
+   parole di gara (vincere, premi, classifiche).
+
+**Scartato**: il calendario servito dal server (cambiarlo senza OTA, ma
+un endpoint e un passo del server per una tabella che cambia poche volte
+l'anno); una sola richiesta senza `shape` filtrata nell'app (i 60 percorsi
+più vari di una città possono lasciare fuori la forma di stagione); un giro
+del catalogo per le forme di stagione in più città (task a parte, se
+l'utente lo vuole).
+
+**Conseguenze**: tre PR piccole (calendario, riga spenta, accensione);
+l'impronta nativa non cambia. Le feste mobili diverse da Pasqua e le feste
+locali si aggiungono alla tabella col sì dell'utente.
 
 ## ADR-0469 — Il video delle partite: un link a una diretta esterna, nessun video ospitato da MuW
 

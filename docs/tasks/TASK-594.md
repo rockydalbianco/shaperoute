@@ -542,19 +542,71 @@ apps/mobile/src/web/hiddenOnWeb.ts        + hiddenOnWeb.test.ts
     l'elenco «e» in un posto solo: quali funzioni il browser non ha
 ```
 
-Parte A2, previsione (lista vera al Coordinatore prima di partire):
+Parte A2, lista approvata dal Coordinatore il 9 dicembre 2026, in due PR.
+
+A2a (PR #2252; solo file nuovi che nessun file dell'app importa, entra
+subito come A1):
 
 ```
-apps/mobile/package.json            (condiviso, solo al taglio nativo)
-package-lock.json                   (condiviso, solo al taglio nativo)
-apps/mobile/app.config.ts           (condiviso)
-apps/mobile/metro.config.js         (condiviso)
-apps/mobile/index.web.ts            (nuovo)
-apps/mobile/src/web/*.web.ts(x)     (nuovi: i sostituti collegati ai moduli)
-apps/mobile/src/tabs/TabShell.tsx   (condiviso: la cornice, solo se un file nuovo non basta)
-apps/mobile/src/theme/tokens.ts     (condiviso: soglie e larghezze)
-.github/workflows/ci.yml            (condiviso: job web)
+apps/mobile/src/web/webFetch.ts      + webFetch.test.ts
+    il fetch del browser per l'app web: verso l'API parte col cookie
+    (credentials: "include") e mai con Authorization; la risposta di
+    accesso/iscrizione del web ({user}) riceve un token segnaposto fisso,
+    così accounts.ts, useAccount e chi prende `token` restano com'erano;
+    verso chiunque altro la richiesta passa com'è
+apps/mobile/src/web/owedSignOut.ts   + owedSignOut.test.ts
+    l'uscita «dovuta» finché l'API non ha risposto a DELETE /session: il
+    segno resta nel browser, la richiesta viene ripetuta (al più ogni 5 s),
+    e intanto nessun'altra richiesta parte col cookie. Nessun testo nuovo
+apps/mobile/src/web/cityFallback.ts  + cityFallback.test.ts
+    punto W5: a un 503 di /cities, /city-suggestions, /nearby-cities il
+    browser chiede Photon e risponde nella forma dell'API ({places})
+apps/mobile/src/web/keptSecrets.ts   + keptSecrets.test.ts
+    le tre chiamate di expo-secure-store sopra localStorage (lì c'è
+    l'utente e il segnaposto, mai un token)
 ```
+
+A2b (bozza fino al taglio nativo o alla prova delle impronte; i file
+condivisi sono a turno, da chiedere al Coordinatore quando parte):
+
+```
+apps/mobile/package.json            (condiviso: react-native-web, react-dom, script web)
+package-lock.json                   (condiviso; `npx expo install` lo fa il Coordinatore nella copia pulita)
+apps/mobile/metro.config.js         (condiviso: resolveRequest che solo per platform "web"
+                                     manda i pacchetti solo-telefono ai sostituti; per le altre
+                                     piattaforme restituisce context.resolveRequest invariato,
+                                     con una prova e il confronto del bundle iOS prima/dopo)
+apps/mobile/app.config.ts           (condiviso: solo la sezione web; se muove l'impronta
+                                     viaggia col taglio o passa alla parte E)
+.github/workflows/ci.yml            (condiviso: job web)
+apps/mobile/index.web.ts            (nuovo: monta webFetch, chiama settle() all'apertura e
+                                     al ritorno della rete, carica il deposito, poi Root)
+apps/mobile/src/web/shims/*.ts(x)   (nuovi: un sostituto per pacchetto; elenco chiuso alla
+                                     prova di compilazione)
+apps/mobile/src/web/WebFrame.tsx    (nuovo: la cornice a tutto schermo)
+apps/mobile/src/tabs/TabBar.web.tsx (nuovo: Metro lo sceglie da solo nel browser)
+```
+
+Tolti dalla previsione: `src/tabs/TabShell.tsx`, `src/theme/tokens.ts`.
+Non toccati: `App.tsx`, `accounts.ts`, `useAccount.ts`, `cities.ts`, i18n,
+`services/api`. Un terzo pacchetto (`@expo/metro-runtime`, se expo 57 lo
+chiede a parte) è una domanda all'utente. La data del taglio nativo la
+decide l'utente (è nella lista di domande del Coordinatore); il turno sul
+Mac per la prova di compilazione si chiede quando A2b è pronta.
+
+Da ricordare dopo A2a:
+
+- le domande a Photon (`layer=city`, `/reverse` con `radius` e `limit`)
+  vengono dal documento della sua API e non sono state provate dal vivo:
+  una prova alla compilazione di A2b. Se una è sbagliata resta il 503;
+- con il ripiego le ricerche di città vanno dal browser a Photon: la riga
+  della privacy è da rileggere nella parte E (condizione dell'accensione,
+  segnata dal Coordinatore);
+- l'app passa il token anche alle immagini (`<Image source={{ uri,
+  headers }}>`), che non passano da `fetch`: le immagini private nel
+  browser sono da risolvere nella fetta che porta ogni schermata (B);
+- richieste già partite quando si preme «Sign out» non vengono richiamate;
+  un browser che non riapre più il sito tiene il cookie fino ai 90 giorni.
 
 ## Fuori scope
 

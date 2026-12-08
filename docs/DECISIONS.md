@@ -675,6 +675,7 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
+- ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard; tennis e padel a set e game; la modalità con «Matches» e «Rounds»; «disegna sul campo» più avanti · 2026-12-04 · Attiva
@@ -13247,3 +13248,51 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0462 — La galleria pubblica di GPS art su getmuw.app
+
+**Data**: 2026-12-08 · **Stato**: Accettata (le cinque scelte di prodotto
+approvate dall'utente il 2026-12-08, una alla volta, `tasks/TASK-596.md`) ·
+**Task**: TASK-596 · numero dal
+Coordinatore (fork 6)
+
+**Contesto.** L'analisi di mercato del 2026-12-07 (§4(a) punto 2) dice che
+la GPS art cresce con le immagini condivise; l'utente ha approvato le
+vittorie rapide il 2026-12-08 («Sì, i 5 rapidi»). Oggi un post «Everyone»
+ha un link (`/p/`, ADR-0382) che mostra la linea intera sulla mappa, fuori
+dai motori di ricerca; nell'app partenza e arrivo si vedono (ADR-0330).
+L'account sa solo che chi si iscrive ha almeno 16 anni.
+
+**Decisione.**
+
+1. **Opt-in**: l'interruttore «Public gallery», spento per tutti; acceso
+   con la conferma «I'm 18 or older» (`users.gallery_since`), vale per
+   tutti i post «Everyone» a forma dell'account, vecchi e nuovi. Un post si
+   toglie da solo (`drawings.gallery_out`).
+2. **Cosa si vede**: la linea tagliata di 300 m all'inizio e alla fine,
+   girata come la forma e riportata in un quadrato SVG 100×100, senza mappa,
+   senza coordinate; cosa disegna, sport, distanza, `username`. Mai titolo,
+   paese, giorno, tempi, foto. Nessun collegamento a `/p/`.
+3. **Moderazione**: forme del catalogo dirette; parole, foto e disegni a
+   mano dopo un sì per email con link firmati (come `report_email.py`);
+   «Report» su ogni scheda; un disegno nascosto esce.
+4. **Pagine statiche** scritte da `gallery_build` ogni 5 minuti (timer di
+   systemd, solo se le righe sono cambiate, scambio con un rename) in
+   `/srv/getmuw-gallery`, servite da Caddy su `/gallery/*`; nessuna visita
+   tocca API o database. Uscita entro 10 minuti.
+5. **Motori di ricerca**: `index, follow, noarchive`, pagine per forma e
+   generale nella sitemap; nessuna pagina per persona, post o città.
+6. **Privacy**: una riga nuova (testo in `tasks/TASK-596.md` §7), sul sito
+   prima che esca la prima pagina.
+
+**Scartato**: opt-out (cambierebbe a cose fatte la promessa dei post di
+prima, e non tiene fuori i minori); la galleria come pagina JavaScript che
+chiede l'API (i motori di ricerca e le anteprime non la leggono, e ogni
+visita peserebbe sul server); le pagine generate dentro `/srv/getmuw-site`
+(la copia del sito le cancellerebbe); la mappa con le tile sotto la linea
+(direbbe la via); un'immagine PNG per disegno (Pillow, dipendenza nuova);
+le pagine per città (per ora).
+
+**Conseguenze**: una migrazione (numero dal Coordinatore all'inizio di A); un
+passo sul server (cartella, timer, Caddy) col sì dell'utente; la galleria
+parte vuota e il link dalla home arriva con 12 disegni.

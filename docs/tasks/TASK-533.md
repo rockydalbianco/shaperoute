@@ -846,6 +846,84 @@ Le domande com'erano state poste:
 `trainingMode.ts` (prima o dopo 526 B2) e i18n; una PR privacy sola con D0;
 «ADR-0428, precisazione E» per le scelte tecniche (proposta).
 
+## Parte F — l'orologio (2026-12-05)
+
+Sessione «TASK-533 F watch». Via del Coordinatore (fork 4): F1 e F2, una PR
+ciascuna; F2 unita in `main` come TASK-305 R4, non come bozza.
+`targets/watch/**` è fuori da tutte e due le impronte (`WATCH_BUILD_PATHS`).
+Scelta dell'utente sui numeri al polso: «Velocità, onde live».
+
+- **F1 — #2094, in `main` 39bb5915.** Chiavi `speed` (`knots` / `units`),
+  `nauticalMiles` e `waves` in `watchSports.ts` e `sports.json`, coi
+  quattro ancora spenti. Testi dell'orologio «Speed now», «Avg speed», «Top
+  speed», «Waves», «Longest wave», già nell'app e tradotti. Un'uscita
+  dell'orologio aperta sul telefono prende il suo sport, non quello di
+  «Settings», per la scheda, il titolo e «Save» (`FreeFinishCard`,
+  `FreeFinishBanner`, `RunEnd`); prova in `watch/watchSurfRun.test.tsx`.
+- **F1b — #2100, in `main` 1fa9a002.** La fine di un'uscita dell'orologio:
+  - si salva la corsa dell'orologio, non il file del telefono;
+  - Salute la scrive l'orologio, il telefono non la riscrive;
+  - «Discard» non cancella una corsa del telefono rimasta da salvare
+    (`watch/watchRunEnd.ts`, `activities/RunEndWatch.test.tsx`).
+- **F2 — #2111, in `main` 37d5e573** (Swift; entra nella build iOS 1.2.2,
+  non nell'OTA 38, che esce da 51d0e7db):
+  - WatchCore: `TopSpeed.swift` (`TopSpeedScan`, `WaterLive`),
+    `SurfWaves.swift` (`SurfScan`) e `Fixtures/water.json`. Sono 9 tracce
+    finte; `src/water/waterParity.test.ts` le scrive
+    (`WRITE_WATER_FIXTURE=1`) e le controlla dal lato JS, `WaterTests.swift`
+    dal lato Swift. `WatchSports.swift` legge le chiavi nuove e accetta un
+    file senza. `WatchFormat.swift` scrive nodi, km/h, mph e NM.
+  - App dell'orologio:
+    - nel surf, Waves e Speed now in diretta;
+    - per vela, windsurf e kite, distanza (NM per la vela), Speed now e Top
+      speed in nodi;
+    - media, massima, onde e onda più lunga nei dettagli e nel riepilogo;
+    - il blocco dell'acqua alla fine del conto alla rovescia;
+    - la velocità massima tenuta 10 s, 3 s nel surf, come `waterNumbers`.
+  - Telefono: i quattro escono da `NOT_ON_WATCH`. `WATER_ON_WATCH = false`
+    (`src/watch/waterOnWatch.ts`): finché è spento, il telefono non sveglia
+    l'orologio per loro. Anche con il JS della #2111 sull'orologio di oggi
+    non cambia nulla (`waterOnWatch.test.ts`).
+  - Wear OS legge lo stesso `sports.json`, quindi alla sua prima build offre
+    anche i quattro, mappati in `Exercises.kt`: vela → `SAILING`; windsurf,
+    kite e surf → `SURFING`, come Health Connect e l'iPhone.
+    `ExercisesTest.kt` controlla solo gli sport offerti (via di fork 4).
+    Prima era rosso anche su `main`, per yoga e gli sport di campo; si è
+    visto solo perché la F2 tocca `Core/Fixtures/**`. Onde e nodi su Wear
+    OS restano per la F4, dopo la build di TASK-527.
+  - Prove: `swift test` verde; build del solo target dell'orologio verde
+    (schema `watch`, simulatore watchOS, `CODE_SIGNING_ALLOWED=NO`, al
+    turno Mac di fork 4).
+
+### Per la build 1.2.2 e dopo
+
+- La build iOS 1.2.2 porta la #2111 con `WATER_ON_WATCH = false`
+  (Coordinatore, 2026-12-05). Il runtime resta 8abaeb92, quindi lo stesso
+  JS arriva sia alla 1.2.1 (orologio vecchio) sia alla 1.2.2 (orologio
+  nuovo).
+- **F3 — #2136, in `main` ed21aad6.** L'utente ha detto «accendi gli sport
+  d'acqua sull'orologio» (2026-12-05, 14:02Z, sessione della parte C).
+  `WATER_ON_WATCH` non è più fisso: si legge una volta dal numero di build
+  dell'app installata (`Constants.platform.ios.buildNumber`, il
+  CFBundleVersion del binario, mai quello del manifest OTA).
+  - Acceso da `MIN_PHONE_BUILD_FOR_WATER` = 19, la build EAS della 1.2.2
+    (ee8553f7, commit ab213d42, impronta 8abaeb92). La 1.2.1 è la build 18.
+  - Spento con un numero mancante (Expo Go), vuoto o non numerico, e su
+    Android.
+  - L'app dell'orologio viaggia dentro quella del telefono, quindi lo
+    stesso JS lascia spenta la 1.2.1 (orologio vecchio) e accende la 1.2.2.
+  - Resta un caso: un orologio con gli aggiornamenti automatici spenti si
+    apre sulla lista degli sport, e il telefono registra normalmente.
+  - Arriva sui telefoni con l'OTA 39, che il Coordinatore chiede
+    all'utente dopo che la 1.2.2 è approvata e diffusa.
+  - Strada scelta dal Coordinatore; niente `expo-application`, niente F2b.
+- [ ] Criterio F sull'orologio vero: un'uscita di surf dall'Apple Watch
+      senza telefono arriva sul telefono con le onde contate. Il percorso è
+      provato dai test (`watchSurfRun.test.tsx`: Waves 2, Longest wave
+      114 m). La prova vera è dell'utente, sull'orologio, dopo l'OTA 39.
+- Wear OS (eventuale F4): onde e nodi in WearCore, dopo la build di
+  TASK-527.
+
 ## File toccati
 
 Parte 0 (questa PR): `docs/tasks/TASK-533.md`, `docs/STATUS.md` (la voce

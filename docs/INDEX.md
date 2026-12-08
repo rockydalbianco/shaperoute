@@ -74,6 +74,7 @@ Le righe qui sotto che dicono «ADR-…» vogliono dire questo.
 | L'animazione all'avvio: intera la prima volta e dopo una versione nuova, corta e saltabile le altre | `tasks/TASK-505.md`, ADR-0405, ADR-0147 |
 | Le schede, lo swipe, il tasto indietro, il gesto dal bordo, i fogli, le pagine sopra l'app | `tasks/TASK-470.md`, ADR-0384, `UI.md` «Le pagine e la barra di schede» |
 | La live in chat e nel Feed, anche programmata (una gara) | `tasks/TASK-468.md`, ADR-0381, ADR-0352, `API.md` «Live shares» e «Messages» |
+| La mappa Live di chi fa sport adesso, il tifo dal vivo, «è partito», l'invito a uscire insieme | `tasks/TASK-592.md`, ADR-0456, ADR-0381, ADR-0352 |
 | «MuW Style» | `STYLE.md`, `tasks/TASK-384.md` |
 | Percorsi in bici di MuW in «Explore» | `UI.md` «Pedalalo tu», ADR-0309 |
 | Il catalogo di «Explore»: forme nuove, i mille disegni, la pagina | `../catalog/README.md`, ADR-0347, `tasks/TASK-418.md`, `tasks/TASK-419.md`, `tasks/TASK-420.md` |

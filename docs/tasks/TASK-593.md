@@ -295,7 +295,10 @@ senza un «sì» di partenza.
    Proposta: **no, solo le partite**. Per le attività bastano la live di
    424 e la mappa di 592 (posizione e numeri); il video in diretta
    dall'attività costa batteria e dati a chi fa sport e riprende passanti.
-   **Risposta**: —
+   **Risposta**: «No, solo partite» (2026-12-08, riferita dalla sessione
+   che ha aperto questo task): il video riguarda solo le partite; per le
+   attività singole restano la live di 424 e la mappa di 592. Scartata
+   «Anche le attività».
 3. **Come si trasmette.** Proposta: **strada 1, il link a una diretta
    esterna** (YouTube, Twitch, Facebook) nella pagina della partita, con
    la push «in diretta» a chi segue la squadra. Il video dentro MuW

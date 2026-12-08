@@ -169,6 +169,8 @@ SKIPPED_TABLES: Mapping[str, str] = {
 SECRET_COLUMNS: Mapping[str, frozenset[str]] = {
     "users": frozenset({"password_hash"}),
     "live_shares": frozenset({"token_hash"}),
+    # The contacts' link of a safety check-in (TASK-597), as the share's.
+    "safety_checkins": frozenset({"alert_token_hash"}),
     "strava_accounts": frozenset({"access_token", "refresh_token"}),
     "user_identities": frozenset({"subject", "apple_refresh_token"}),
 }

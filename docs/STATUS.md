@@ -66,6 +66,8 @@ schede di sci e allenamento (`tasks/TASK-469.md`, «Cosa resta»).
 nuovo (4782 percorsi, sul server dal passo 32).
 **TASK-544** (chiuso): dopo l'OTA 32, sul telefono, la mappa dei decolli
 trascinata a scatti carica i siti appena si ferma.
+**TASK-560** (chiuso): dopo l'OTA 37, sul telefono con le miglia, i piani
+di corsa in mi e min/mi (passi in `tasks/TASK-560.md`, «Esito»).
 **TASK-549** (chiuso): dopo l'OTA 35, sul telefono, in modalità sci:
 «Giornate» con la mappa, le stazioni e la classifica delle serate; un voto
 condiviso da una giornata pubblicata che entra in classifica.

@@ -714,8 +714,9 @@ in molte città (cuore in 60, bastoncino di zucchero in 36, uovo di Pasqua in
    forma della stagione a 5 km, come il pulsante con lo stesso nome delle
    carte di Explore (TASK-313): il motore fa il percorso dalla partenza.
 5. **Si ritira da sola** il giorno dopo la fine: nessuno stato sul server.
-6. **Dietro `SEASONS_ON`**, spento finché l'utente non l'ha vista sul
-   telefono.
+6. **Dietro `SEASONS_ON`**: acceso in A3 col sì dell'utente del
+   2026-12-08 («Accendi ora», prima dello sguardo sul telefono); si
+   rispegne con una riga e un OTA.
 7. **Nessun dato nuovo, nessuna notifica**; un test vieta nei testi le
    parole di gara (vincere, premi, classifiche).
 

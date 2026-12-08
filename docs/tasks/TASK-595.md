@@ -269,10 +269,16 @@ apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (i testi; turno con TASK-590)
 
 - **A1** #2213 in `main` (4bae0439, 2026-12-08): `seasons.ts`, test, testi
   nelle 4 lingue (de/es/fr «previsione»).
-- **A2** #2220 (52c93c35, «pronta» al Coordinatore il 2026-12-08): la riga
-  in Explore dietro `SEASONS_ON = false`; «Draw it near me» passa la porta
-  di «Draw» a `ExploreScreen` come prop (una riga in `App.tsx`, non il
-  Provider: meno righe mosse).
-- **Resta**: A3 = `SEASONS_ON = true` dopo che l'utente ha visto la riga sul
-  telefono (il suo sì al Coordinatore), poi un OTA; Natale dura fino al
-  26/12. Poi lo stato `Done` e la riga in `archive/COMPLETATI.md`.
+- **A2** #2220 in `main` (2991552c, 2026-12-08): la riga in Explore;
+  «Draw it near me» passa la porta di «Draw» a `ExploreScreen` come prop
+  (una riga in `App.tsx`, non il Provider: meno righe mosse); la riga c'è
+  solo con quella porta (in un test di una schermata no, come nel Feed).
+  Settimo file, accettato dal Coordinatore: `tabs/TabSwipeOwners.test.ts`
+  (la riga fra gli scorrimenti orizzontali).
+- **A3** #2221 in `main` (0806f2ca, 2026-12-08): `SEASONS_ON = true`. Sì
+  dell'utente alle 15:44Z, «Accendi ora»: accesa prima dello sguardo sul
+  telefono (Natale dura fino al 26/12); se non piace si rispegne con un
+  altro OTA.
+- **Resta**: l'OTA 41 (Coordinatore, sì dell'utente), lo sguardo
+  dell'utente su Explore sul telefono; poi lo stato `Done` e la riga in
+  `archive/COMPLETATI.md`.

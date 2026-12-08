@@ -1,0 +1,39 @@
+{
+  "dots": [
+    {
+      "person": {
+        "public_id": "8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13",
+        "username": "Ada_runs",
+        "photo": null,
+        "photo_url": "/users/8c1f7a52-3d4e-4b9a-9f61-2a7c0e5d9b13/photo?v=1796713200"
+      },
+      "activity": "running",
+      "state": "live",
+      "lat": 46.06752,
+      "lon": 11.12171,
+      "exact": true,
+      "mine": false,
+      "share_id": "0b6f6d0e-6c1b-4f0e-9a51-7f3f0c9f2a11",
+      "distance_m": 3200,
+      "duration_s": 1080
+    },
+    {
+      "person": {
+        "public_id": "4e0d2b7a-91c3-4f58-8a6d-5b1e7c2f9d40",
+        "username": "grace_h",
+        "photo": null,
+        "photo_url": null
+      },
+      "activity": "cycling",
+      "state": "paused",
+      "lat": 46.085609,
+      "lon": 11.122316,
+      "exact": false,
+      "mine": false,
+      "share_id": null,
+      "distance_m": 14850,
+      "duration_s": 2460
+    }
+  ],
+  "more": false
+}

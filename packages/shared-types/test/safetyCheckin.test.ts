@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import checkin from "../fixtures/safety-checkin.json" with { type: "json" };
+import armRequest from "../fixtures/safety-checkin-request.json" with { type: "json" };
+import contactRequest from "../fixtures/safety-contact-request.json" with { type: "json" };
+import contacts from "../fixtures/safety-contacts.json" with { type: "json" };
+import view from "../fixtures/safety-live-view.json" with { type: "json" };
+import pushData from "../fixtures/safety-push-data.json" with { type: "json" };
+import {
+  LIVE_PAUSED_UPDATE_EVERY_S,
+  LIVE_UPDATE_EVERY_S,
+  SAFETY_ALERT_PREFIX,
+  SAFETY_ANSWER_WITHIN_S,
+  SAFETY_CHECKIN_STATES,
+  SAFETY_CONTACTS_MAX,
+  SAFETY_SAVED_CONTACTS_MAX,
+  SAFETY_STILL_AFTER_S,
+  type SafetyCheckin,
+  type SafetyCheckinRequest,
+  type SafetyContactRequest,
+  type SafetyContacts,
+  type SafetyLiveView,
+  type SafetyPushData,
+} from "../src/index.ts";
+
+// The same fixtures are checked by the API's test_safety_checkins.py
+// (TASK-597, ADR-0463).
+
+test("a contact is a person on MuW or an email address, never both", () => {
+  const body = contacts as SafetyContacts;
+  assert.ok(body.contacts.length <= SAFETY_SAVED_CONTACTS_MAX);
+  for (const contact of body.contacts) {
+    assert.ok((contact.person === null) !== (contact.email === null));
+  }
+  const request = contactRequest as SafetyContactRequest;
+  assert.ok("email" in request && !("public_id" in request));
+});
+
+test("the example check-in is armed with the contacts it was given", () => {
+  const request = armRequest as SafetyCheckinRequest;
+  assert.ok(request.contacts.length >= 1);
+  assert.ok(request.contacts.length <= SAFETY_CONTACTS_MAX);
+  assert.ok(Math.abs(request.utc_offset_min) <= 14 * 60);
+  const body = checkin as SafetyCheckin;
+  assert.ok((SAFETY_CHECKIN_STATES as readonly string[]).includes(body.state));
+  assert.equal(body.state, "armed");
+  assert.equal(body.back_by, request.back_by);
+  assert.equal(body.contacts.length, request.contacts.length);
+  assert.deepEqual(
+    body.contacts.map((contact) => contact.id),
+    ["1", "2"],
+  );
+});
+
+test("the contacts' page has the live and why they were warned", () => {
+  const body = view as SafetyLiveView;
+  assert.equal(body.live.status, "live");
+  assert.ok(body.alert !== null);
+  assert.ok(["late", "still"].includes(body.alert.reason));
+  // Never a contact or an address on the page.
+  assert.ok(!JSON.stringify(body).includes("@"));
+});
+
+test("a push opens the share", () => {
+  const data = pushData as SafetyPushData;
+  assert.ok(["safety_check", "safety_alert", "safety_ok"].includes(data.kind));
+  assert.match(data.share_id, /^[0-9a-f-]{36}$/);
+});
+
+test("the waits hold together", () => {
+  // A phone speaks many times within the stillness counted, even paused.
+  assert.ok(SAFETY_STILL_AFTER_S > 10 * LIVE_PAUSED_UPDATE_EVERY_S);
+  assert.ok(SAFETY_STILL_AFTER_S > 10 * LIVE_UPDATE_EVERY_S);
+  assert.ok(SAFETY_ANSWER_WITHIN_S < SAFETY_STILL_AFTER_S);
+  // The token of a live link never has a dot: the prefix tells them apart.
+  assert.ok(SAFETY_ALERT_PREFIX.endsWith("."));
+});

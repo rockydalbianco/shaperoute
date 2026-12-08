@@ -105,10 +105,29 @@ const OF_YOGA_MORE: readonly string[] = [
   "Salamba Setu Bandhasana",
   "Salamba Matsyasana",
   "Urdhva Dhanurasana",
+  // Part A3.
+  "Parsva Sukhasana",
+  "Simhasana",
+  "Upavistha Konasana",
+  "Parivrtta Janu Sirsasana",
+  "Agnistambhasana",
+  "Ardha Padmasana",
+  "Parivrtta Malasana",
+  "Supta Virasana",
+  "Salamba Sarvangasana",
+  "Halasana",
+  "Salamba Sirsasana",
+  "Ujjayi",
+  "Nadi Shodhana",
+  "Bhramari",
+  "Sama Vritti",
+  "Sitali",
+  "Supta Garudasana",
+  "Yoga Nidra",
 ];
 
-/** «Forearm side plank» has no Sanskrit name of its own, so it is no pose of the list. */
-const UNNAMED = ["forearmSidePlank"];
+/** «Forearm side plank» and «Seated cat-cow» have no Sanskrit name of their own, so they are no poses of the list. */
+const UNNAMED = ["forearmSidePlank", "seatedCatCow"];
 const NAMED_MORE = YOGA_MORE_EXERCISES.filter(
   (exercise) => !UNNAMED.includes(exercise.key),
 );

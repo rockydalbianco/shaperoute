@@ -4290,6 +4290,179 @@ esempio in `fixtures/live-share-send-request.json`.
   `heart_visible`; un'app di prima non li legge. Il log non scrive
   posizioni (test in `test_live_shares.py`).
 
+#### La mappa Live (TASK-592 parte A, ADR-0456)
+
+Chi sta facendo sport adesso, come punti su una mappa, **solo per chi l'ha
+acceso**. Il server c'è; l'app lo usa dietro l'interruttore `LIVE_MAP_ON`,
+spento finché l'utente non dice di accenderlo. Modulo `live_map.py`, tipi
+in `liveMap.ts`, esempi in `fixtures/live-map.json`,
+`live-map-pref.json`, `live-map-pref-request.json`. Tutti gli endpoint
+vogliono l'account.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/live-map` | chi può vedermi sulla mappa | `200` `LiveMapPref` (`audience`, `adult_confirmed`); senza una scelta: `nobody`, `false` |
+| `PUT /me/live-map` | `audience` (`nobody`/`followers`/`everyone`) e, facoltativo, `adult` («ho almeno 18 anni», detto adesso) | `200` `LiveMapPref`; `422` per `everyone` senza conferma, data adesso o prima |
+| `PUT /me/live-shares/{id}/map` | mette sulla mappa una propria live in corso | `204`; `404` se non è sua; `410` se è finita, fermata o scaduta; `422` con la mappa su `nobody` |
+| `DELETE /me/live-shares/{id}/map` | la toglie dalla mappa; la live continua | `204`; `404` se non è sua |
+| `GET /live-map?south=&west=&north=&east=` | chi c'è nel riquadro, come lo può vedere chi chiede | `200` `LiveMapView` (`dots`, `more`); `422` se `south` non è sotto `north` o i gradi sono fuori dal mondo; `429` oltre 30 richieste al minuto per persona |
+
+- **La mappa non tiene posizioni sue**: legge i punti che la live manda già
+  (`live_share_points`), che vanno via come oggi. L'app apre la live della
+  mappa senza link e con `audience_feed: followers`, così chi segue apre la
+  schermata dal vivo con la regola di sempre (`GET /live-shares/{id}`).
+- **Chi vede cosa**, deciso a ogni richiesta: il proprietario e **chi lo
+  segue** (follow accettato) hanno l'ultimo punto com'è (`exact: true`) e
+  `share_id`. **Gli altri**, solo se il proprietario ha scelto `everyone`,
+  hanno il **centro di una cella di 500 m** (`exact: false`, `share_id:
+  null`), com'era all'inizio del minuto, e **niente** finché il
+  proprietario è a meno di 500 m da dove la live è cominciata: il posto da
+  cui si parte, e dove spesso si torna, non si mostra. La posizione esatta
+  di uno sconosciuto non lascia il server. Mai attraverso un blocco (dei
+  due versi) o un account nascosto. Con `nobody` non compare a nessuno,
+  nemmeno a se stesso.
+- **`everyone` e i 18 anni**: è un'autodichiarazione, come quella dei 16
+  anni all'iscrizione. Il server tiene quando è stata data
+  (`adult_confirmed_at`) e non verifica l'età; data una volta, resta.
+- **Un punto** (`LiveMapDot`): `person` (come nelle liste, con
+  `photo_url`; `photo` è sempre `null`), `activity`, `state` (`live` o
+  `paused`), `lat`, `lon`, `exact`, `mine`, `share_id`, `distance_m`,
+  `duration_s`. Mai il percorso, il passo o il battito.
+- **Chi esce dalla mappa**: una live finita, fermata o scaduta; una che
+  tace da 10 minuti (il telefono se n'è andato); tutte quelle di chi passa
+  a `nobody` (riaccendendo, non tornano da sole).
+- **Il riquadro**: `west` maggiore di `east` è un riquadro a cavallo del
+  180° meridiano. Al più 200 punti per risposta, prima chi si segue; oltre,
+  `more: true`. Il punto di uno sconosciuto è nel riquadro quando lo è il
+  centro della sua cella, non la posizione vera.
+- Il log non scrive posizioni. Test in `test_live_map.py`.
+
+#### Il controllo di sicurezza (TASK-597 parte A1, ADR-0463)
+
+Chi esce da solo con una live sceglie un'ora di rientro e fino a 3
+contatti; se l'attività non è chiusa in tempo, o il telefono non si muove
+per 20 minuti, il server chiede «Tutto ok?» e, senza risposta in 5
+minuti, avvisa i contatti. Il server c'è, **spento**
+(`safety_checkins.SWITCHED_ON = False`): senza le route (`404`), senza
+giro, e la pagina dei contatti risponde come a un link ignoto. Si accende
+con il sì dell'utente, dopo le domande della parte C in `TASK-597.md` (il
+contatto accetta una volta?). L'app lo userà dietro l'interruttore
+`SAFETY_CHECKIN_ON`, spento anch'esso. Le email ai contatti senza l'app arrivano con la parte A2,
+anch'esse spente finché il server non le accende. Modulo
+`safety_checkins.py`, tipi in `safetyCheckin.ts`, esempi in
+`fixtures/safety-*.json`. Tutti gli endpoint vogliono l'account, tranne
+la pagina dei contatti.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /me/safety-contacts` | i contatti salvati, senza chi ha un blocco di mezzo o è nascosto | `200` `SafetyContacts` |
+| `POST /me/safety-contacts` | `public_id` di una persona **o** `email` | `201` `SafetyContact` nuovo, `200` se c'era già; `404` per chi non si segue e con cui non si scrive, o con un blocco di mezzo; `422` oltre 10, o per un indirizzo che ha chiesto di non ricevere queste email |
+| `DELETE /me/safety-contacts/{id}` | toglie un contatto; un controllo in corso tiene la sua copia | `204`; `404` |
+| `PUT /me/live-shares/{id}/checkin` | `back_by`, `utc_offset_min`, `language`, `contacts` (1–3 id) | `200` `SafetyCheckin` armato (o riarmato); `404` live non sua o contatto ignoto; `429` oltre 10 al minuto per account; `409` dopo un avviso; `410` live finita; `422` per una live senza mappa (piscina, palestra, stretching, yoga) o un'ora non dopo adesso e non entro la fine della live |
+| `GET /me/live-shares/{id}/checkin` | il controllo | `200` `SafetyCheckin`; `404` |
+| `POST /me/live-shares/{id}/checkin/ok` | «Sto bene»; `extend_min` è «+30 min» | `200` `SafetyCheckin` |
+| `DELETE /me/live-shares/{id}/checkin` | «Sono arrivato» | `204` |
+| `GET /live/checkin?t=&after=` | la pagina dei contatti, **senza chiave** (`access.OPEN_PATHS`) | `200` `SafetyLiveView` (`live` come `GET /live`, `alert`); dopo «Sto bene» `live.status: stopped` senza punti e `alert` con `ok_at`; a live finita `live.status: finished` senza punti; token ignoto o scaduto, live fermata o scaduta: `live.status: expired`, `alert: null`; `429` oltre 120 richieste al minuto per token |
+
+- **Il giro**, ogni 60 s in un thread suo, un passo alla volta con
+  `UPDATE … WHERE state = …` (mai due domande né due avvisi):
+  `armed` → `asking` quando passa `back_by` (`late`) o quando nessun punto
+  è oltre 50 m dall'ultimo da 20 minuti, contati dall'inizio o dall'ultimo
+  «Sto bene» (`still`; un telefono che tace è fermo anche lui); push
+  `safety_check` al proprietario. `asking` → `alerted` 5 minuti dopo: un
+  token nuovo di 128 bit, tenuto solo come SHA-256, per il link dei
+  contatti `https://getmuw.app/live/#c.<token>`; la live resta aperta 24
+  ore dopo l'avviso; i contatti di MuW la possono aprire nell'app
+  (`live_share_recipients`), la ricevono in chat dove la conversazione è
+  aperta e hanno la push `safety_alert`; agli indirizzi email scrive la
+  parte A2. Ogni pezzo dell'avviso si segna quando è partito davvero: la
+  chat (`alert_chat_at`, solo se scritta), la push di ciascuno
+  (`told_at`, solo se Expo ha risposto: `Pusher.deliver`), la lettera
+  (`alert_mailed_at`); l'avviso intero alla fine (`alert_sent_at`). Un
+  giro fermato a metà, o un pezzo non partito, si rimanda 2 minuti dopo
+  con un token nuovo, solo per quello che manca, al più 10 volte
+  (`alert_tries`; al decimo fallito, una riga d'errore nel log). Dopo la
+  chat, e di nuovo prima della push di ciascuno e prima della lettera, il
+  check-in si rilegge con la live bloccata: se nel frattempo è arrivato
+  «Sto bene» o «Sono arrivato», la live si toglie di nuovo a chi l'aveva
+  avuta per l'avviso e non parte più niente; a live finita non parte più
+  niente e il giro dopo chiude il link. Il token del link viaggia solo
+  nella lettera: finché la lettera non è partita ogni tentativo ne fa uno
+  nuovo (nessuno ha il vecchio), dopo resta lo stesso e il link della
+  lettera continua a valere. Prima dell'avviso la live si rilegge bloccata: a
+  live finita nel frattempo, nessun avviso. Una live finita, fermata o
+  scaduta chiude il controllo. Un controllo avvisato non si riarma mai
+  sulla stessa live (`409`).
+- **Il link dei contatti si chiude** con «Sto bene», con «Sono arrivato»
+  dopo un avviso o alla fine della live: la live torna a scadere quando
+  sarebbe scaduta senza l'avviso (`share_expires_at`), e chi l'aveva avuta
+  solo per l'avviso (`recipient_added`) la perde.
+- **«Sto bene»**: dopo la domanda, `late` dà 30 minuti da adesso e `still`
+  riparte a contare da adesso; prima, `extend_min` sposta l'ora; dopo
+  l'avviso, `ok` e ai contatti la push `safety_ok`. «Sono arrivato» dopo
+  un avviso dice prima ai contatti che va tutto bene.
+- **Le push** (`safety_check`, `safety_alert`, `safety_ok`) aprono la live
+  (`data.share_id`); non stanno nel campanello. Le ore dei testi sono
+  quelle del telefono di chi è uscito (`utc_offset_min`).
+- **La pagina dei contatti** mostra quello che mostra `GET /live` e il
+  perché (`username` di chi è uscito, `reason`, `back_by`, `still_since`,
+  `alerted_at`, `ok_at`): mai un contatto, un indirizzo o una posizione
+  in più; dopo «Sto bene» o a live finita, nessuna posizione. Stesse intestazioni di `GET /live` (solo `getmuw.app` la legge).
+- Il log non scrive posizioni né indirizzi. Test in
+  `test_safety_checkins.py`.
+
+#### Il tifo dal vivo (TASK-592 parte B, ADR-0456)
+
+Un tocco di chi vede una persona che sta facendo sport, e il «grazie» a
+fine attività. Come la mappa: il server c'è, l'app lo usa dietro
+`LIVE_MAP_ON`. Modulo `live_cheers.py`, tipi in `liveCheer.ts`, esempi in
+`fixtures/live-cheer-request.json`, `live-cheer-sent.json`,
+`live-cheers.json`, `live-cheer-pref.json`. Tutti gli endpoint vogliono
+l'account.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /users/{public_id}/live-cheers` | `cheer`: uno dei quattro tifi pronti (`bravo`, `go`, `clap`, `fire`), mai un testo | `201` `LiveCheerSent` (`cheer`, `again_at`); `404` se chi chiede non vede quella persona in attività; `422` a se stessi o con un tifo che non c'è; `429` con `Retry-After` entro 5 minuti sulla stessa attività, e oltre 20 tifi al minuto |
+| `GET /me/live-shares/{id}/cheers?after=` | chi fa l'attività legge i tifi arrivati dopo quello con id `after` | `200` `LiveCheers` (`cheers`, `people`, `muted`, `thanked`); `404` se la live non è sua |
+| `PUT` / `DELETE /me/live-shares/{id}/cheers/mute` | «Mute cheers» per quell'attività, acceso o spento | `204`; `404` se la live non è sua o non c'è più |
+| `POST /me/live-shares/{id}/cheers/thanks` | «Say thanks»: una notifica a ognuno di chi ha tifato e non è ancora stato ringraziato | `204`, anche senza nessuno da ringraziare; `404` se la live non è sua |
+| `GET` / `PUT /me/live-cheers` | l'interruttore di «Settings»: `muted`, il tifo muto per ogni attività | `200` `LiveCheerPref`; senza una scelta `false` |
+
+- **Si tifa una persona, non una live**: a chi non segue la mappa non dà
+  l'id della live, e resta così. Il server trova l'attività che chi chiede
+  **vede adesso**, con le regole che ci sono già: quella della schermata
+  dal vivo (`MAY_SEE_SQL`: chi segue, chi l'ha ricevuta, tutti per una live
+  di tutti) oppure quella della mappa (`live_map.shown_share`: anche uno
+  sconosciuto, se la persona ha scelto `everyone`, ma **non** mentre la
+  mappa la nasconde vicino alla partenza: un `201` direbbe che è uscita).
+  Nessuno fuori, un blocco in uno dei due versi, un account nascosto e un
+  id che non c'è sono lo stesso `404`.
+- **Quanto spesso**: un tifo per persona ogni 5 minuti sulla stessa
+  attività. Al telefono di chi fa sport arriva **al più un avviso ogni 30
+  secondi** per attività: il primo tifo subito («{name} cheers you on:
+  {cheer}»), quelli dei 30 secondi dopo sommati in uno solo alla fine
+  («{name} and {n} others cheer you on», col nome dell'ultimo). L'attesa è
+  in memoria: un riavvio perde l'avviso sommato, non i tifi.
+- **Solo notifiche push**: i tre tipi `live_cheer`, `live_cheer_many`,
+  `live_cheer_thanks` non entrano nella campanella né nell'email del
+  giorno, che terrebbero chi ha tifato più a lungo del tifo. I dati della
+  notifica di un tifo: `kind` e `share_id`, l'attività a cui è arrivato;
+  quelli del «grazie»: il profilo di chi ringrazia. Mai una posizione.
+  Valgono le regole di ogni push (`notify_push`, i blocchi).
+- **Muto**, per un'attività o per tutte: niente notifica e niente righe in
+  `cheers` per chi fa sport; i tifi **si contano lo stesso** (`people`),
+  così a fine attività si può dire quanti hanno tifato e ringraziarli. Chi
+  tifa non lo viene a sapere.
+- **Il «grazie»** segna i tifi come ringraziati (`thanked`): due volte è
+  una volta. Vale anche quando la riga della live non c'è più (va via un
+  giorno dopo la fine), finché i tifi ci sono.
+- **Sette giorni**: chi ha tifato si tiene 7 giorni, come dice la pagina
+  della privacy, poi si cancella. Ogni lettura lascia già fuori i più
+  vecchi; la cancellazione la fa la prima richiesta che arriva al modulo,
+  al più ogni 10 minuti. Chi ha tifato ed è poi tenuto a parte (blocco,
+  account nascosto) non si legge e non si conta più.
+- Test in `test_live_cheers.py`.
+
 #### Le live programmate e la fila «Live» del Feed (TASK-468 parte A2a, ADR-0381)
 
 Una live fatta in anticipo, una gara per esempio: sport, titolo, giorno e
@@ -5629,6 +5802,111 @@ migrazione `0092_track_photos.sql` (`DATABASE.md`).
 - **Compatibilità**: un campo in più, `false` di default. Un'app di prima
   lo ignora; un'API di prima non lo ha (l'app non offre la foto sui
   disegni degli altri).
+
+### Gallery (TASK-596 parte A, ADR-0462)
+
+La galleria pubblica di GPS art su `getmuw.app/gallery/`, solo coi
+disegni di chi l'ha chiesto. La parte A tiene **soltanto i consensi**:
+nessuna pagina, nessun endpoint aperto senza account; le pagine le scrive
+la parte B. Tipi in `shared-types` (`gallery.ts`), esempi in
+`fixtures/gallery-switch.json` e `fixtures/drawing-gallery.json`; il
+codice e le condizioni (`GALLERY_SQL`, `GALLERY_STATE_SQL`) in
+`gallery.py`, la migrazione `0114_gallery.sql` (`DATABASE.md`).
+
+| Endpoint | Account | Cosa | Risposta |
+|---|---|---|---|
+| `GET /me/gallery` | sì | «Public gallery» | `200` `{ "gallery": false }` |
+| `PUT /me/gallery` | sì | lo accende o lo spegne, corpo `{ "gallery": true, "adult": true }` | `200` `{ "gallery": true }`, `422` |
+| `GET /drawings/{id}/gallery` | sì, il proprietario | come sta il disegno nella galleria | `200` `{ "gallery": "in" }`, `404` |
+| `PUT /drawings/{id}/gallery` | sì, il proprietario | «Remove from gallery» / «Show in gallery», corpo `{ "in_gallery": false }` | `200` `{ "gallery": "out" }`, `404`, `422` |
+
+- **Spento all'inizio** per tutti, anche gli account di prima. Acceso
+  **solo con `adult: true`** («I'm 18 or older», che l'app chiede ogni
+  volta): senza, `422 invalid_request` «To show your drawings in the
+  gallery, confirm that you are 18 or older.». Riacceso tiene la data della
+  prima volta; spegnerlo non chiede niente.
+- **Chi entra** (`GALLERY_SQL`): un disegno `everyone`, non nascosto, con
+  una linea, che ha seguito un percorso disegnato (`runs.route`: una forma,
+  una parola, una foto o un disegno a mano; mai una corsa senza percorso né
+  un post di sole foto), di un autore non nascosto con l'interruttore
+  acceso, non tolto dal proprietario; e una **forma del catalogo**
+  (`runs.shape`), oppure una parola, una foto o un disegno a mano che chi
+  gestisce MuW ha lasciato entrare (`gallery_review = 'shown'`).
+- **`gallery`**, la risposta dei due endpoint del disegno: `in`, `out`
+  (tolto dal proprietario), `waiting` (da guardare), `kept_out` (guardato e
+  lasciato fuori); `null` per un disegno che non è candidato (interruttore
+  spento, non «Everyone», senza percorso, nascosto). **Solo al
+  proprietario**: il disegno di un altro, un id che non c'è o che non è un
+  UUID rispondono `404` «No drawing with this id.», uguali.
+- **I disegni non cambiano**: `GET /drawings/{id}`, il feed e gli elenchi
+  non dicono niente della galleria, a nessuno. Un'app di prima non vede
+  niente di nuovo; l'app chiede lo stato quando apre il «…» del proprio
+  post (parte C).
+- Tolto resta tolto anche se l'interruttore si spegne e si riaccende.
+
+**Le pagine (parte B).** Non le scrive l'API a ogni visita: le scrive
+`python -m shaperoute_api.gallery_build --out DIR` (`gallery_build.py`),
+pagine statiche che Caddy serve da `/srv/getmuw-gallery/current`
+(`deploy/gallery.sh`, ogni 5 minuti dal timer della parte E, col sì
+dell'utente; fino ad allora solo a mano con `--dry-run`, che legge e conta
+e non scrive, non segna e non manda niente).
+
+- **Una lettura** (`BUILD_SQL`, dentro `GALLERY_SQL`), dal più recente;
+  ogni disegno diventa una scheda (`gallery_page.py`, funzioni pure): la
+  linea **senza i primi e gli ultimi 300 m** misurati lungo la linea,
+  ridotta a 2000 punti, girata dritta come la mostra l'app, sfoltita (al
+  più 300 punti) e messa
+  in un quadrato 100 × 100 con un decimale: **nessuna coordinata**. Una
+  linea che, tagliata, resta sotto 1 km non entra. Poi cosa disegna (la
+  forma, la parola, o «Drawing»), lo sport, i km, «by {username}». Mai
+  titolo, città, giorno, orari, foto, né l'id del disegno: «Report» è un
+  `mailto:` con un riferimento (`ref_of`, 12 cifre esadecimali) che non
+  riporta all'id; chi gestisce MuW lo ritrova con `gallery_build --find REF`.
+- **Pagine**: `gallery/index.html` (gli ultimi 60 e l'elenco delle
+  sezioni), una per forma, `words/`, `drawings/`, ognuna a pagine di 60
+  fino a 10; `gallery/sitemap.xml`. `robots` `index, follow, noarchive`,
+  `referrer` `no-referrer`, niente JavaScript, lo stile `/styles.css` del
+  sito. **Sotto 12 disegni nessuna pagina**: la build è vuota.
+- **Scrittura**: ogni build in `DIR/build-<ora>/` (prima con un nome
+  nascosto), poi `DIR/current` spostato sopra con un rename; se le pagine
+  sono identiche a quelle di prima (`DIR/fingerprint`) non scrive niente;
+  tiene le due più recenti.
+- **Parole, foto e disegni a mano**: prima delle pagine la build segna
+  `waiting` quelli non ancora chiesti (al più 20 per giro) e manda **una**
+  email a `SHAPEROUTE_REPORTS_TO`: la linea come la mostrerebbe la
+  galleria, cosa disegna, sport e km (niente nome, niente titolo), e due
+  link, «Show in the gallery» e «Keep it out». Il segno `waiting` si scrive
+  **dopo** l'invio riuscito: un'email che non parte, o una build fermata a
+  metà, e la build dopo richiede. Senza le quattro variabili delle
+  segnalazioni non manda e non segna niente. Della parola l'email e le
+  pagine mostrano solo lettere e cifre (`clean_word`, al più 40).
+- **Forma del catalogo** vuol dire un nome di `route_engine.shapes`
+  (`CATALOG_SQL`): `runs.shape` è quello che manda l'app, testo libero per
+  chi scrive la richiesta a mano. Qualunque altro valore, anche `""`, passa
+  dalla revisione come una parola; l'etichetta di una forma viene dal
+  catalogo, mai dalla riga.
+
+| Endpoint | Account | Cosa | Risposta |
+|---|---|---|---|
+| `GET /gallery-review?t=…` | no, né la chiave dell'app | la pagina del link: la linea e un bottone | `200` HTML, `404` HTML |
+| `POST /gallery-review?t=…` | no, né la chiave dell'app | il bottone: scrive `shown` o `kept_out` | `200` HTML, `404` HTML |
+
+- Il link è firmato con `SHAPEROUTE_EMAIL_SECRET` sotto un **prefisso
+  suo** (`gallery-review:`): non si legge mai come il link di una
+  segnalazione, né il contrario. Dice una decisione, un disegno e la
+  scadenza, **7 giorni**.
+- **GET non cambia niente** (un lettore di posta o un antivirus che apre il
+  link non decide). **POST due volte scrive la stessa cosa**: non c'è un
+  uso da spendere. La pagina dopo ha il bottone dell'altra decisione.
+- Un token non nostro, scaduto, di un disegno cancellato o non più in
+  attesa, o senza le variabili delle email: **la stessa pagina `404`**, che
+  non dice niente del disegno. `Cache-Control: no-store`, `noindex`. La
+  pagina dopo il bottone offre l'altra decisione **con la stessa scadenza**
+  del link aperto: un link avuto una volta non diventa eterno.
+- È in `OPEN_PATHS` (`access.py`) come `/report-link`: il token è la sua
+  chiave. Come `/report-link`, **non passa dal limite delle richieste**
+  (per gli `OPEN_PATHS` il controllo esce prima): ogni richiesta costa una
+  firma da controllare e, se buona, una lettura per id.
 
 ### Shape game (TASK-296, ADR-0255)
 

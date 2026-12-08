@@ -1,6 +1,7 @@
 import { SHAPES } from "@shaperoute/shared-types";
 
 import { TABLES } from "../i18n/translate";
+import { seasonToday } from "./seasonClock";
 import {
   type Day,
   dayNumber,
@@ -131,8 +132,8 @@ describe("the calendar of TASK-595 (the user's choice C1)", () => {
     expect(seasonOn(day(2027, 6, 21), null, [local])).toBeNull();
   });
 
-  it("is off until the user's look on the phone (part A3)", () => {
-    expect(SEASONS_ON).toBe(false);
+  it("is on since part A3 (the user's yes of 2026-12-08)", () => {
+    expect(SEASONS_ON).toBe(true);
   });
 });
 
@@ -202,4 +203,10 @@ describe("the texts (the user's choice C3)", () => {
       }
     }
   });
+});
+
+test("every test sees the same day, out of every season (jest.setup.ts)", () => {
+  expect(seasonToday()).toEqual(day(2027, 5, 12));
+  expect(seasonOn(seasonToday(), TRENTO)).toBeNull();
+  expect(weekShapeOn(seasonToday()).shapes).toEqual(["fish"]);
 });

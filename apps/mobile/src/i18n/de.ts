@@ -2312,6 +2312,113 @@ export const DE: Table = {
   "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
     "Auf dem Rücken, Hände neben den Ohren, Füße flach. In einen Bogen hochdrücken, Arme und Beine gestreckt.",
   // end of TASK-584 part A2
+  // TASK-584 part A3
+  "Seated side bend": "Seitbeuge im Sitzen",
+  "Seated cat-cow": "Katze–Kuh im Sitzen",
+  Lion: "Löwe",
+  "Seated wide-angle fold": "Grätsche im Sitzen",
+  "Revolved head to knee": "Gedrehtes Kopf zum Knie",
+  "Fire log": "Feuerholz",
+  "Half lotus": "Halber Lotus",
+  "Garland twist": "Drehung in der Hocke",
+  "Reclined hero": "Liegender Held",
+  "Supported shoulderstand": "Schulterstand",
+  Plow: "Pflug",
+  "Headstand prep": "Kopfstand-Vorbereitung",
+  "Ocean breath": "Meeresatmung",
+  "Alternate nostril breath": "Wechselatmung",
+  "Bee breath": "Bienenatmung",
+  "Box breath": "Quadratatmung",
+  "Cooling breath": "Kühlende Atmung",
+  "Reclined eagle twist": "Liegende Adlerdrehung",
+  "Body scan": "Körperreise",
+  "Sit cross-legged, one hand on the floor beside you. Reach the other arm up and over.":
+    "Im Schneidersitz eine Hand neben dir auf den Boden. Den anderen Arm hoch und hinüber strecken.",
+  "Sit cross-legged, hands on your knees. Breathing in, lift your chest; breathing out, round your back.":
+    "Im Schneidersitz, Hände auf den Knien. Einatmend die Brust heben, ausatmend den Rücken runden.",
+  "Sit on your heels, hands on your knees. Breathe out hard through an open mouth, tongue out.":
+    "Auf den Fersen sitzen, Hände auf den Knien. Kräftig durch den offenen Mund ausatmen, die Zunge heraus.",
+  "Sit with your legs wide apart, toes up. Walk your hands forward and fold, back long.":
+    "Mit weit gegrätschten Beinen sitzen, Zehen nach oben. Hände nach vorn wandern lassen, Rücken lang.",
+  "Sit with one leg out to the side, the other foot in. Lean over the long leg, top arm overhead.":
+    "Ein Bein lang zur Seite, der andere Fuß nach innen. Über das lange Bein neigen, den oberen Arm über den Kopf.",
+  "Sit with your shins stacked, one ankle on the other knee. Sit tall or fold forward a little.":
+    "Mit übereinander gelegten Schienbeinen sitzen, ein Knöchel auf dem anderen Knie. Aufrecht oder leicht nach vorn.",
+  "Sit cross-legged and lift one foot onto the opposite thigh. Sit tall, hands on your knees.":
+    "Im Schneidersitz einen Fuß auf den anderen Oberschenkel legen. Aufrecht sitzen, Hände auf den Knien.",
+  "In a deep squat, palms together, twist and hook one elbow outside the opposite knee.":
+    "In der tiefen Hocke, Handflächen zusammen, drehen und einen Ellbogen außen ans andere Knie.",
+  "Sit between your heels, then lean back onto your hands, elbows or the floor. Knees stay down.":
+    "Zwischen den Fersen sitzen, dann zurück auf Hände, Ellbogen oder den Boden. Die Knie bleiben unten.",
+  "Legs up, hands on your back, weight on your shoulders. Not with neck pain, high blood pressure or pregnancy.":
+    "Beine hoch, Hände am Rücken, das Gewicht auf den Schultern. Nicht bei Nackenschmerzen, Bluthochdruck oder Schwangerschaft.",
+  "From shoulderstand, lower your feet behind your head. Not with neck pain, high blood pressure or pregnancy.":
+    "Aus dem Schulterstand die Füße hinter dem Kopf absenken. Nicht bei Nackenschmerzen, Bluthochdruck oder Schwangerschaft.",
+  "Head in your laced hands, hips high, walk your feet in. Not with neck pain, high blood pressure or pregnancy.":
+    "Kopf in den verschränkten Händen, Hüfte hoch, Füße heranlaufen. Nicht bei Nackenschmerzen, Bluthochdruck oder Schwangerschaft.",
+  "Sit tall. Breathe in and out through your nose, throat a little narrow, with a soft ocean sound.":
+    "Aufrecht sitzen. Durch die Nase ein- und ausatmen, den Hals etwas eng, mit leisem Meeresrauschen.",
+  "Sit tall. Close one nostril, breathe in, switch and breathe out. Then in on that side and switch.":
+    "Aufrecht sitzen. Ein Nasenloch schließen, einatmen, wechseln, ausatmen. Dann dort einatmen und wechseln.",
+  "Sit tall, eyes closed. Breathe in through your nose, then hum softly as you breathe out.":
+    "Aufrecht sitzen, Augen zu. Durch die Nase einatmen, dann beim Ausatmen leise summen.",
+  "Sit tall. Breathe in for four, hold for four, breathe out for four, hold for four.":
+    "Aufrecht sitzen. Bis vier einatmen, vier halten, bis vier ausatmen, vier halten.",
+  "Sit tall. Breathe in through a rolled tongue or through your teeth, and out through your nose.":
+    "Aufrecht sitzen. Durch die gerollte Zunge oder die Zähne einatmen, durch die Nase ausatmen.",
+  "On your back, cross one thigh over the other and drop both knees to the side. Arms open.":
+    "Auf dem Rücken einen Oberschenkel über den anderen legen, beide Knie zur Seite sinken lassen. Arme offen.",
+  "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
+    "Auf dem Rücken liegen, Augen zu. Die Aufmerksamkeit langsam von den Zehen bis zum Kopf wandern lassen.",
+  // end of TASK-584 part A3
+  // TASK-584 part B
+  "Core strength": "Starke Körpermitte",
+  "Better balance": "Mehr Gleichgewicht",
+  "Open heart": "Offenes Herz",
+  Breathe: "Atme",
+  Twists: "Drehungen",
+  "Arms and upside down": "Arme und Umkehrhaltungen",
+  "Yoga for cyclists": "Yoga für Radfahrer",
+  "30-day journey": "30-Tage-Reise",
+  "From planks on your knees to Boat and Side plank, two weeks for a stronger middle.":
+    "Vom Brett auf den Knien bis zu Boot und seitlichem Brett, zwei Wochen für eine starke Mitte.",
+  "From Tree to Standing split, Hand to big toe and Half moon, ten days on one leg.":
+    "Vom Baum bis zum stehenden Spagat, Hand zum großen Zeh und Halbmond: zehn Tage auf einem Bein.",
+  "From Baby cobra to Camel and Wheel, one step at a time.":
+    "Von der kleinen Kobra bis zu Kamel und Rad, Schritt für Schritt.",
+  "Five minutes sitting tall, a new way of breathing each day.":
+    "Fünf Minuten aufrecht sitzen, jeden Tag eine neue Art zu atmen.",
+  "Standing, seated and lying twists for a spine that turns with ease.":
+    "Drehungen im Stehen, Sitzen und Liegen für eine Wirbelsäule, die sich leicht dreht.",
+  "Arms first, then Crow and the first upside-down poses. Not with neck pain, high blood pressure or pregnancy.":
+    "Erst die Arme, dann die Krähe und die ersten Umkehrhaltungen. Nicht bei Nackenschmerzen, Bluthochdruck oder Schwangerschaft.",
+  "Hips, thighs, back and neck after the bike, a week of gentle poses.":
+    "Hüften, Oberschenkel, Rücken und Nacken nach dem Rad: eine Woche sanfter Haltungen.",
+  "A month through the whole catalogue: every week a new theme, from 10 to 20 minutes.":
+    "Ein Monat durch den ganzen Katalog: jede Woche ein neues Thema, 10 bis 20 Minuten.",
+  "Knees down": "Auf den Knien",
+  "Full planks": "Ganze Bretter",
+  "Boat and side plank": "Boot und seitliches Brett",
+  "Steady feet": "Fester Stand",
+  "On one leg": "Auf einem Bein",
+  "Into Half moon": "Hin zum Halbmond",
+  "Small backbends": "Kleine Rückbeugen",
+  "Kneeling backbends": "Rückbeugen im Knien",
+  "Toward the wheel": "Hin zum Rad",
+  "A breath a day": "Ein Atem am Tag",
+  "Standing twists": "Drehungen im Stehen",
+  "Seated and lying": "Im Sitzen und Liegen",
+  "Strong arms": "Starke Arme",
+  "Crow and side crow": "Krähe und seitliche Krähe",
+  "Upside down": "Kopfüber",
+  "Hips and thighs": "Hüften und Oberschenkel",
+  "Back and neck": "Rücken und Nacken",
+  Grounding: "Erdung",
+  "Building strength": "Kraft aufbauen",
+  "Hips and heart": "Hüften und Herz",
+  "Balance and twists": "Gleichgewicht und Drehungen",
+  "The whole month": "Der ganze Monat",
+  // end of TASK-584 part B
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Ein guter Start in den Tag",
   "Wind down before sleep": "Vor dem Schlafen zur Ruhe kommen",
@@ -5049,6 +5156,26 @@ export const DE: Table = {
   Tied: "Unentschieden",
   "Where you played": "Wo du gespielt hast",
   // end of TASK-552 part B3
+  // TASK-552 part G3: the badges of a match and how each is earned (names approved by the user on 2026-12-08)
+  "First match": "Erstes Spiel",
+  "10 matches": "10 Spiele",
+  "50 matches": "50 Spiele",
+  "First goal": "Erstes Tor",
+  "Hat-trick": "Hattrick",
+  "{distance} in a match": "{distance} in einem Spiel",
+  "Record a match with MuW and publish it.":
+    "Zeichne ein Spiel mit MuW auf und veröffentliche es.",
+  "Publish 10 matches recorded with MuW.":
+    "Veröffentliche 10 Spiele, die du mit MuW aufgezeichnet hast.",
+  "Publish 50 matches recorded with MuW.":
+    "Veröffentliche 50 Spiele, die du mit MuW aufgezeichnet hast.",
+  "Publish a match with a goal of yours.":
+    "Veröffentliche ein Spiel mit einem Tor von dir.",
+  "Publish a match with 3 goals of yours.":
+    "Veröffentliche ein Spiel mit 3 Toren von dir.",
+  "Publish a match of {distance} or more, recorded outdoors.":
+    "Veröffentliche ein Spiel von mindestens {distance}, draußen aufgezeichnet.",
+  // end of TASK-552 part G3
 
   // TASK-347 part E1: the magnet of «Draw on the map»
   Magnet: "Magnet",
@@ -5120,4 +5247,54 @@ export const DE: Table = {
   "This week's shape, ready near you.": "Die Form dieser Woche, fertig in deiner Nähe.",
   "until {date}": "bis {date}",
   // end of TASK-595 part A1
+  // src/imports/AddPastActivity.tsx, HealthWorkoutList.tsx and
+  // feed/addToFeedEntries.ts (TASK-598 part A: «From Apple Health»)
+  "From Apple Health": "Aus Apple Health",
+  "Workouts with a route from your watch and other apps":
+    "Trainings mit Route von deiner Uhr und anderen Apps",
+  "No route in Apple Health": "Keine Route in Apple Health",
+  "No workouts from other apps in Apple Health.":
+    "Keine Trainings anderer Apps in Apple Health.",
+  "Missing a workout? In the Health app, allow MuW to read workouts and workout routes.":
+    "Fehlt ein Training? Erlaube MuW in der Health-App, Trainings und ihre Routen zu lesen.",
+  // end of TASK-598 part A
+  // TASK-600 part B: plans with shapes (texts approved by the user 2026-12-08)
+  "A shape every run": "Eine Form für jeden Lauf",
+  "Circles and hearts first, then animals and words. The distances stay the plan's.":
+    "Zuerst Kreise und Herzen, dann Tiere und Wörter. Die Distanzen bleiben die des Plans.",
+  "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
+    "Die Form ändert die Strecke, nicht den Plan: Jeder Lauf hat die Distanz des Plans, auf 10 % genau. Wenn etwas wehtut, hör auf und ruh dich aus. Dieser Plan ersetzt keinen Arzt und keinen Trainer.",
+  // end of TASK-600 part B
+  // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
+  "Draw: {shape} · {distance}": "Zeichnen: {shape} · {distance}",
+  "Draw the word {word} · {distance}": "Zeichne das Wort {word} · {distance}",
+  "Intervals: no shape today, just the pace.":
+    "Intervalle: heute keine Form, nur das Tempo.",
+  "This shape does not fit the roads here. The circle almost always does.":
+    "Diese Form passt hier nicht auf die Straßen. Der Kreis passt fast immer.",
+  "Try the circle": "Kreis probieren",
+  // end of TASK-600 part C
+  // TASK-596 part C: «Public gallery» (texts approved by the user 2026-12-08; the last one new, for the user's look)
+  "Public gallery": "Öffentliche Galerie",
+  "Show my drawings on getmuw.app/gallery":
+    "Meine Zeichnungen auf getmuw.app/gallery zeigen",
+  "Show your drawings in the gallery?": "Deine Zeichnungen in der Galerie zeigen?",
+  "Your posts for Everyone that draw a shape, a word or a picture, old and new, can appear on getmuw.app/gallery, a public page that search engines can list. Only the line is shown, without a map and without its start and end, with your username, the sport and the distance.":
+    "Deine Beiträge für Alle, die eine Form, ein Wort oder ein Bild zeichnen, alte und neue, können auf getmuw.app/gallery erscheinen, einer öffentlichen Seite, die Suchmaschinen aufführen können. Gezeigt wird nur die Linie, ohne Karte und ohne Anfang und Ende, mit deinem Benutzernamen, der Sportart und der Distanz.",
+  "I'm 18 or older, turn on": "Ich bin 18 oder älter, einschalten",
+  "Remove from gallery": "Aus der Galerie nehmen",
+  "Show in gallery": "In der Galerie zeigen",
+  "Waiting to be checked for the gallery": "Wartet auf die Prüfung für die Galerie",
+  "This post is not in the gallery.": "Dieser Beitrag ist nicht in der Galerie.",
+  // end of TASK-596 part C
+  // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
+  // every watch; texts approved by the user 2026-12-08)
+  "Other watch (GPX)": "Andere Uhr (GPX)",
+  "Wear OS watch": "Wear-OS-Uhr",
+  "Open the file in your watch's app: the route reaches your watch at the next sync.":
+    "Öffne die Datei in der App deiner Uhr: Die Route kommt bei der nächsten Synchronisierung auf die Uhr.",
+  "Preparing the file…": "Datei wird vorbereitet …",
+  "The file didn't come. Try again.":
+    "Die Datei ist nicht angekommen. Versuch es noch mal.",
+  // end of TASK-599 part A3
 };

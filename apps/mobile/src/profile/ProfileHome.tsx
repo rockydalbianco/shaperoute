@@ -260,7 +260,10 @@ export function ProfileHome({
       {/* The rest in one step: a block with nothing to show leaves no gap. */}
       <Cascade index={3} style={styles.rest}>
         {/* The badges of the drawings, with how each is earned (TASK-457). */}
-        <BadgesSection badges={own?.badges ?? null} />
+        <BadgesSection
+          badges={own?.badges ?? null}
+          playsMatches={own?.plays_matches ?? null}
+        />
         {/* Its group runs, coming and past (TASK-309 part B): none, nothing. */}
         {apiUrl !== null &&
           account.state.status === "signedIn" &&

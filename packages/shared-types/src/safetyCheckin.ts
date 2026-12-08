@@ -1,0 +1,110 @@
+/**
+ * The safety check-in (TASK-597, ADR-0463, docs/API.md «Safety check-in»):
+ * a back-by time and up to three contacts on a live share; if the activity
+ * is not ended in time, or the phone does not move for 20 minutes, the
+ * server asks «Are you OK?» and then warns the contacts. Mirrors
+ * services/api/shaperoute_api/safety_checkins.py.
+ */
+
+import type { LiveView, Person } from "./index.ts";
+
+/** The user's choices of 2026-12-08 (tasks/TASK-597.md, choices 1 and 2). */
+export const SAFETY_STILL_AFTER_S = 20 * 60;
+export const SAFETY_ANSWER_WITHIN_S = 5 * 60;
+export const SAFETY_CONTACTS_MAX = 3;
+/** «I'm OK» to a late back-by time gives this much more, in minutes. */
+export const SAFETY_SNOOZE_MIN = 30;
+export const SAFETY_EXTEND_MIN_MAX = 120;
+export const SAFETY_SAVED_CONTACTS_MAX = 10;
+/** The contacts' link works this long after the warning. */
+export const SAFETY_ALERT_LINK_LIFE_S = 24 * 60 * 60;
+/** Between the page's address and the token of the contacts' link. */
+export const SAFETY_ALERT_PREFIX = "c.";
+
+export const SAFETY_CHECKIN_STATES = [
+  "armed",
+  "asking",
+  "alerted",
+  "ok",
+  "ended",
+] as const;
+export type SafetyCheckinState = (typeof SAFETY_CHECKIN_STATES)[number];
+
+/** Why «Are you OK?» was asked: the back-by time passed, or no move. */
+export type SafetyReason = "late" | "still";
+
+/** POST /me/safety-contacts: fixtures/safety-contact-request.json. One of
+ * the two. 201 for a new contact, 200 for one already saved. */
+export type SafetyContactRequest = { public_id: string } | { email: string };
+
+/** A contact the account keeps: `person` on MuW, or an `email`. */
+export interface SafetyContact {
+  id: string;
+  person: Person | null;
+  email: string | null;
+}
+
+/** GET /me/safety-contacts: fixtures/safety-contacts.json. */
+export interface SafetyContacts {
+  contacts: SafetyContact[];
+}
+
+/** PUT /me/live-shares/{id}/checkin: fixtures/safety-checkin-request.json. */
+export interface SafetyCheckinRequest {
+  /** After now, and not after the live share's `expires_at`. */
+  back_by: string;
+  /** The phone's offset from UTC now, in minutes: the texts' times. */
+  utc_offset_min: number;
+  /** The app's language, for the emails to the contacts. */
+  language: "en" | "de" | "it" | "es" | "fr";
+  /** Ids of saved contacts, 1 to SAFETY_CONTACTS_MAX. */
+  contacts: string[];
+}
+
+/** POST /me/live-shares/{id}/checkin/ok: «I'm OK»; `extend_min` is
+ * «+30 min» while nothing was asked yet. */
+export interface SafetyOkRequest {
+  extend_min?: number;
+}
+
+/** A check-in as its owner sees it: fixtures/safety-checkin.json. Its
+ * contacts are copies made when armed: their `id` is their place, "1" to
+ * "3". */
+export interface SafetyCheckin {
+  state: SafetyCheckinState;
+  back_by: string;
+  reason: SafetyReason | null;
+  asked_at: string | null;
+  alerted_at: string | null;
+  contacts: SafetyContact[];
+}
+
+/** Why the contacts were warned, as their page tells it. */
+export interface SafetyAlert {
+  username: string;
+  reason: SafetyReason;
+  back_by: string;
+  /** For "still": since when the phone has not moved. */
+  still_since: string | null;
+  alerted_at: string;
+  /** When the owner said «I'm OK». */
+  ok_at: string | null;
+}
+
+/** GET /live/checkin?t=&after=: fixtures/safety-live-view.json. A token
+ * unknown or expired: `live` has only `status`, `alert` is null. */
+export interface SafetyLiveView {
+  live: LiveView;
+  alert: SafetyAlert | null;
+}
+
+/** The push notifications of the check-in: «Are you OK?» to who is out,
+ * the warning and «… is OK» to the contacts on MuW. */
+export type SafetyPushKind = "safety_check" | "safety_alert" | "safety_ok";
+
+/** Their `data`: fixtures/safety-push-data.json. The app opens the share:
+ * the recording for "safety_check", the live view for the others. */
+export interface SafetyPushData {
+  kind: SafetyPushKind;
+  share_id: string;
+}

@@ -108,6 +108,22 @@ const NOT_READ_BY_THE_APP = new Set([
   "strava-send-post",
   // No app screen asks for the sign-in providers yet.
   "sign-in-providers",
+  // The Live map has no app screen yet (TASK-592 part D reads them).
+  "live-map",
+  "live-map-pref",
+  // Nor have the live cheers (TASK-592 part E reads them).
+  "live-cheer-pref",
+  "live-cheer-sent",
+  "live-cheers",
+  // The safety check-in has no app screen yet (TASK-597 part C reads them).
+  "safety-checkin",
+  "safety-contacts",
+  "safety-live-view",
+  // The group shapes have no app screen yet (TASK-602 part B reads them).
+  "group-shape",
+  "group-shapes",
+  "group-shape-piece-run",
+  "group-shape-pieces",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

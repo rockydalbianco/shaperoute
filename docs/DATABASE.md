@@ -1088,6 +1088,133 @@ Coordinatore, dopo la `0074` di TASK-455 A):
   nessuna chiave verso tabelle lasciate fuori. Test in
   `test_planned_lives.py`.
 
+Migrazione `0113_live_map.sql` (TASK-592 parte A, ADR-0456, `API.md` «La
+mappa Live»; il numero è del Coordinatore):
+
+- **`live_map_prefs`**: chi può vedere l'account sulla mappa Live. Una
+  riga per persona (`user_id`, chiave, `CASCADE` su `users`): `audience`
+  (`nobody`/`followers`/`everyone`, default `nobody`; nessuna riga vale
+  `nobody`), `adult_confirmed_at` (quando ha detto «ho almeno 18 anni»;
+  l'età non si verifica), `updated_at`. Un `CHECK` rifiuta `everyone`
+  senza la conferma. Nessuna posizione. È nella copia dei dati
+  dell'account (`data_copy.USER_COLUMNS`).
+- **`live_map_shares`**: le live che stanno sulla mappa (`share_id`,
+  chiave, `CASCADE` su `live_shares`; `added_at`). Nessuna posizione: la
+  mappa legge `live_share_points`. Va via con la live, quindi con
+  l'account.
+- **Cancellare l'account**: le due tabelle vanno via per `CASCADE`
+  (`live_map_prefs` da `users`, `live_map_shares` da `live_shares`); test
+  in `test_live_map.py`.
+- **Le copie notturne**: i dati di `live_map_shares` restano fuori
+  (`deploy/backup.sh`, `--exclude-table-data`), come quelli di
+  `live_shares` a cui puntano: una copia che li tenesse senza la live non
+  si ripristinerebbe. `live_map_prefs` resta nelle copie.
+
+Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
+`API.md` «Il controllo di sicurezza»; il numero è del Coordinatore):
+
+- **`safety_contacts`**: i contatti di sicurezza che un account tiene
+  (`id` uuid; `owner_id`, `CASCADE` su `users`): o una persona di MuW
+  (`contact_user_id`, `CASCADE` su `users`) o un indirizzo email scritto a
+  mano (`email`), mai i due insieme né se stesso (`CHECK`). Uno per
+  persona e uno per indirizzo (in minuscolo) per account; al più 10 (il
+  limite lo tiene il server). Nella copia dei dati di chi li tiene
+  (`data_copy.USER_COLUMNS`). Indici: `safety_contacts_owner`, i due
+  unici, `safety_contacts_contact` (la chiave verso `users`, ADR-0450).
+- **`safety_checkins`**: un controllo per live al più (`share_id`,
+  chiave, `CASCADE` su `live_shares`): `back_by`, `utc_offset_min` (le
+  ore dei testi), `language` (le email), `state`
+  (`armed`/`asking`/`alerted`/`ok`/`ended`), `reason` (`late`/`still`),
+  `quiet_from` (da quando si conta la quiete: l'inizio, poi ogni «Sto
+  bene»), `still_since`, `asked_at`, `alerted_at`, `ok_at`,
+  `alert_token_hash` (l'SHA-256 del link dei contatti, unico; il token
+  non si tiene), `share_expires_at` (la fine della live prima che
+  l'avviso la spostasse; chiudere il link la rimette), `alert_chat_at`,
+  `alert_mailed_at` e `alert_sent_at` (la chat, la lettera, l'avviso
+  tutto: finché manca, il giro lo rimanda), `alert_tries` (al più 10
+  invii), `closed_at` (il link dei contatti chiuso), `armed_at`,
+  `updated_at`. Nessuna posizione: il giro legge `live_share_points`.
+  Indice parziale `safety_checkins_watched` sugli stati che il giro
+  guarda (`armed`, `asking`, `alerted`). Nella copia dei dati
+  `alert_token_hash` non va mai (`data_copy.SECRET_COLUMNS`).
+- **`safety_checkin_contacts`**: i contatti di un controllo, copiati
+  quando si arma (`share_id`, `n` da 1 a 3; `contact_user_id` o
+  `email`): un contatto tolto dopo è avvisato lo stesso per l'attività in
+  corso. `recipient_added`: l'avviso gli ha dato la live
+  (`live_share_recipients`), e chiudere il link gliela toglie; `told_at`:
+  la push dell'avviso è partita per lui. Va via col
+  controllo.
+- **`email_stops`**: gli indirizzi che non vogliono più queste email,
+  come SHA-256 dell'indirizzo in minuscolo (`email_hash`, chiave;
+  `stopped_at`). L'indirizzo non si tiene. Lo scrive la parte A2.
+- **`safety_notices`**: le email «ti ha aggiunto» che un account ha
+  causato (`owner_id`, `CASCADE`; `sent_at`), per il limite al giorno; il
+  giro cancella quelle più vecchie di un giorno. Le scrive la parte A2.
+- **Cancellare l'account**: tutto va via per `CASCADE` (i contatti da
+  `users` in tutti e due i versi, i controlli dalla live).
+- **Le copie notturne**: i dati di `safety_checkins` e
+  `safety_checkin_contacts` restano fuori (`deploy/backup.sh`), come
+  quelli di `live_shares` a cui puntano. `safety_contacts`,
+  `email_stops` e `safety_notices` restano nelle copie.
+
+Migrazione `0117_live_cheers.sql` (TASK-592 parte B, ADR-0456, `API.md`
+«Il tifo dal vivo»; il numero è del Coordinatore):
+
+- **`live_cheers`**: un tifo. `id` (chiave), `share_id` (la live a cui è
+  arrivato, **senza chiave esterna**: la riga della live va via un giorno
+  dopo la fine, il tifo resta 7 giorni per il «grazie»), `to_user_id` e
+  `from_user_id` (`CASCADE` su `users`; un `CHECK` li vuole diversi),
+  `cheer` (`bravo`/`go`/`clap`/`fire`), `created_at`, `alerted_at`
+  (quando il telefono di chi fa sport ne è stato avvisato, da solo o
+  sommato ad altri; `NULL` se era muto o aspetta), `thanked_at`. Mai un
+  testo, mai una posizione. Indici su `(share_id, created_at)`,
+  `to_user_id`, `from_user_id`, `created_at`.
+- **`live_cheer_mutes`**: «Mute cheers» di un'attività (`share_id`, chiave,
+  `CASCADE` su `live_shares`; `muted_at`).
+- **`live_cheer_prefs`**: l'interruttore di «Settings» (`user_id`, chiave,
+  `CASCADE` su `users`; `muted`, `updated_at`). Nessuna riga vale «non
+  muto».
+- **Sette giorni**: `live_cheers` più vecchi di 7 giorni si cancellano
+  (`live_cheers.py`, al più ogni 10 minuti, alla prima richiesta che
+  arriva al modulo); nessuna lettura li usa più già prima.
+- **Cancellare l'account**: i tifi mandati e ricevuti e la scelta vanno via
+  per `CASCADE` da `users`, il muto da `live_shares`; test in
+  `test_live_cheers.py`.
+- **La copia dei dati** (`data_copy.USER_COLUMNS`): i tifi mandati e
+  ricevuti negli ultimi 7 giorni e `live_cheer_prefs` sono dell'account.
+- **Le copie notturne**: i dati di `live_cheers` e di `live_cheer_mutes`
+  restano fuori (`deploy/backup.sh`): le copie si tengono più dei 7 giorni
+  promessi, e il muto punta a una live che nelle copie non c'è.
+  `live_cheer_prefs` resta nelle copie.
+
+Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
+«Gallery»; il numero è del Coordinatore):
+
+- **`users.gallery_since`** (`timestamptz`, vuota): quando l'account ha
+  acceso «Public gallery» confermando «I'm 18 or older»; vuota, spento.
+  Spento per tutti all'inizio, anche gli account di prima (scelta
+  dell'utente del 2026-12-08). Riacceso resta la data della prima volta;
+  spento torna vuota.
+- **`drawings.gallery_out`** (`boolean NOT NULL DEFAULT false`): il
+  proprietario ha tolto quel disegno («Remove from gallery»), qualunque
+  cosa dica l'interruttore.
+- **`drawings.gallery_review`** (`text`, vuota, `CHECK` fra `waiting`,
+  `shown`, `kept_out`): una parola, una foto o un disegno a mano entra solo
+  dopo il sì di chi gestisce MuW (parte B lo chiede per email); una forma
+  del catalogo non ne ha bisogno.
+- **Chi entra** è una condizione sola, `gallery.GALLERY_SQL`, chiesta a
+  ogni giro della galleria; il proprietario lo chiede con `GET
+  /drawings/{id}/gallery` (`GALLERY_STATE_SQL`). Nessuna riga in più:
+  niente da tenere allineato.
+- Tre `ADD COLUMN` con un default costante o vuoto: solo il catalogo,
+  nessuna riga riscritta, nessun indice (la galleria legge ogni 5 minuti,
+  la parte B misura se ne serve uno).
+- **Cancellare l'account**: le colonne vanno via con le righe di `users` e
+  di `drawings`; **la copia dei dati** le porta da sola (colonne proprie
+  dell'account, non chiavi verso `users`: nessuna riga in
+  `data_copy.USER_COLUMNS`). Test in `test_gallery.py` e
+  `test_data_copy.py`.
+
 Migrazione `0054_ski_resorts.sql` (TASK-406 parte A, ADR-0338, `API.md`
 «Ski resorts»; il numero è del Coordinatore):
 

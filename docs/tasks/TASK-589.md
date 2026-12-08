@@ -1,9 +1,9 @@
 # TASK-589 — Sito: testi che non corrispondono più all'app
 
-**Stato**: In corso · A #2192, C #2207, B #2209 in `main`; D in PR #2210
-(2026-12-08). Restano: il sì dell'utente alle previsioni (traduzioni, testo
-di D, data), la copia online (Coordinatore, col sì dell'utente), l'OTA per
-la privacy nell'app, e il «Try it» 21 km (B4) da decidere a parte
+**Stato**: Done (2026-12-08) · A #2192, C #2207, B #2209, D #2210 in `main`
+(`84e9176c`). Previsioni confermate dall'utente il 2026-12-08. Restano,
+fuori dal codice: la seconda copia del sito online (Coordinatore, col sì dell'utente);
+l'OTA per la privacy nell'app; il «Try it» 21 km (B4), scelta dell'utente
 **Fase**: 5 · **Gruppo**: S2 della scansione serale del 2026-12-05
 (`out/scan-2026-12-05-sera/PROPOSTE.md`, lettura in `lettura/site.md`,
 sezioni B, C e G2)
@@ -307,3 +307,19 @@ dall'utente quando capita.
   «Diese Website», «Ce site», «Este sitio web») e la data nuova. Un test
   nuovo in `documents.test.ts` chiede la sezione in tutte le lingue.
   Cambiando i testi dell'app, la privacy nell'app cambia con il prossimo OTA.
+- 2026-12-08 ~15:05Z — l'utente approva le tre previsioni di D («Sì,
+  approvo»): la frase sul registro delle visite, le traduzioni it/de/fr/es di
+  «This website» e la data 8 dicembre 2026. Il Coordinatore (fork 6) arma
+  #2210 (`948ab1c6`). Le previsioni di C (traduzioni, testo del link,
+  data) e la forma a schede di B restano nella lista del mattino.
+- 2026-12-08 — «#2210 in main» (`84e9176c`). **Esito**: il sito presenta MuW
+  come app di tutti gli sport (home, 29 sport dal codice dell'app, pagine
+  dell'app di oggi), la pagina del post nomina tutti gli sport, supporto ed
+  eliminazione dell'account dicono quello che l'app fa oggi, la privacy ha
+  «This website». Online c'è ancora la copia di `a2d8b721`: B, C e D vanno
+  online con la seconda copia. Seguito da decidere: B4.
+- 2026-12-08 15:38Z — l'utente conferma le previsioni di C (traduzioni
+  it/de/fr/es, testo del link «Delete your MuW account», data) e la forma a
+  schede del blocco dei 29 sport in B («Sì, confermo traduzioni e schede»).
+  Resta la seconda copia del sito (Coordinatore, col sì dell'utente), l'OTA
+  della privacy e B4.

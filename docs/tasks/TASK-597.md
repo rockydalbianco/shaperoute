@@ -491,5 +491,41 @@ proposta:
    Proposta: **armare il controllo chiede di accendere le notifiche**, e
    se restano spente l'app lo dice chiaro («Non potremo chiederti se va
    tutto bene: avviseremo i tuoi contatti direttamente»).
+3. **«Sta bene» che può non arrivare** (dalla seconda lettura di
+   sicurezza, nota 7): (a) se l'attività finisce dopo un avviso e il giro
+   chiude il controllo, un «Sto bene» detto dopo non arriva più ai
+   contatti; (b) un «Sto bene» detto proprio mentre l'avviso parte manda
+   «sta bene» a contatti che l'avviso non l'hanno ricevuto; (c) dopo «Sto
+   bene» il contatto MuW non vede più la live e i tre avvisi non stanno
+   nel campanello: senza la push, nell'app nulla gli dice «sta bene».
+   Proposta: **«sta bene» sempre recapitato** (anche dopo la fine
+   dell'attività), **solo a chi ha ricevuto l'avviso**, e **avviso e «sta
+   bene» anche nel campanello** dei contatti.
+
+### Note della seconda lettura di sicurezza (#2231, 2026-12-09)
+
+Rapporto: `out/coordinatore/review-2231-fix.md`. Corretti in #2231: F1–F7;
+punto 1 («Sto bene» mentre parte la chat: la live si ritoglie, niente push
+né lettera dopo); punto 2 (ogni pezzo dell'avviso segnato solo quando è
+partito davvero, `Pusher.deliver`, al più 10 invii); punto 5 (interruttore
+sul server `safety_checkins.SWITCHED_ON`, spento: si accende col sì
+dell'utente dopo le domande qui sopra). Restano:
+
+- **Prima della parte A2 (email)**, punto 3: il reinvio cambia il token e
+  uccide il link già spedito per email, e i reinvii non hanno tetto fra un
+  riavvio e l'altro sulle push. Rimedio: token derivato da un segreto del
+  server + share + `alerted_at` (lo stesso link a ogni reinvio); il tetto
+  c'è già (`alert_tries`, 10). F8: un indirizzo che ha detto basta si
+  accetta in silenzio e non si scrive (il 422 rivela la scelta altrui).
+- Nota 4: il giro legge al più 500 controlli ordinati per `back_by`, e
+  quelli avvisati restano fino a fine live: oltre 500 attivi insieme, gli
+  ultimi non vengono guardati. Rimedio quando servirà: gli avvisati in una
+  lettura a parte.
+- Nota 6: la fine della live chiude il link al giro dopo (fino a ~60 s);
+  la pagina intanto non mostra già posizioni.
+- Nota 9: la pagina risponde sempre `expired` per link ignoto, scaduto o
+  live fermata (corretto anche `API.md`).
+- Nota 10: la 0115 è stata cambiata sul branch prima del merge: un
+  database locale o di CI che aveva la 0115 vecchia va rifatto.
 
 ## Esito

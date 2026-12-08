@@ -220,7 +220,9 @@ Le risposte si scrivono qui sotto, con la data.
 
 ### Risposte
 
-(nessuna ancora)
+1. **Chi avvia** (2026-12-08): «Sì, ogni membro». Ogni membro crea una
+   forma di gruppo; admin e co-admin possono annullarla; una sola forma
+   attiva per gruppo alla volta.
 
 ## File toccati
 

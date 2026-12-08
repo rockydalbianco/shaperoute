@@ -4406,6 +4406,58 @@ la pagina dei contatti.
 - Il log non scrive posizioni né indirizzi. Test in
   `test_safety_checkins.py`.
 
+#### Il tifo dal vivo (TASK-592 parte B, ADR-0456)
+
+Un tocco di chi vede una persona che sta facendo sport, e il «grazie» a
+fine attività. Come la mappa: il server c'è, l'app lo usa dietro
+`LIVE_MAP_ON`. Modulo `live_cheers.py`, tipi in `liveCheer.ts`, esempi in
+`fixtures/live-cheer-request.json`, `live-cheer-sent.json`,
+`live-cheers.json`, `live-cheer-pref.json`. Tutti gli endpoint vogliono
+l'account.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `POST /users/{public_id}/live-cheers` | `cheer`: uno dei quattro tifi pronti (`bravo`, `go`, `clap`, `fire`), mai un testo | `201` `LiveCheerSent` (`cheer`, `again_at`); `404` se chi chiede non vede quella persona in attività; `422` a se stessi o con un tifo che non c'è; `429` con `Retry-After` entro 5 minuti sulla stessa attività, e oltre 20 tifi al minuto |
+| `GET /me/live-shares/{id}/cheers?after=` | chi fa l'attività legge i tifi arrivati dopo quello con id `after` | `200` `LiveCheers` (`cheers`, `people`, `muted`, `thanked`); `404` se la live non è sua |
+| `PUT` / `DELETE /me/live-shares/{id}/cheers/mute` | «Mute cheers» per quell'attività, acceso o spento | `204`; `404` se la live non è sua o non c'è più |
+| `POST /me/live-shares/{id}/cheers/thanks` | «Say thanks»: una notifica a ognuno di chi ha tifato e non è ancora stato ringraziato | `204`, anche senza nessuno da ringraziare; `404` se la live non è sua |
+| `GET` / `PUT /me/live-cheers` | l'interruttore di «Settings»: `muted`, il tifo muto per ogni attività | `200` `LiveCheerPref`; senza una scelta `false` |
+
+- **Si tifa una persona, non una live**: a chi non segue la mappa non dà
+  l'id della live, e resta così. Il server trova l'attività che chi chiede
+  **vede adesso**, con le regole che ci sono già: quella della schermata
+  dal vivo (`MAY_SEE_SQL`: chi segue, chi l'ha ricevuta, tutti per una live
+  di tutti) oppure quella della mappa (`live_map.shown_share`: anche uno
+  sconosciuto, se la persona ha scelto `everyone`, ma **non** mentre la
+  mappa la nasconde vicino alla partenza: un `201` direbbe che è uscita).
+  Nessuno fuori, un blocco in uno dei due versi, un account nascosto e un
+  id che non c'è sono lo stesso `404`.
+- **Quanto spesso**: un tifo per persona ogni 5 minuti sulla stessa
+  attività. Al telefono di chi fa sport arriva **al più un avviso ogni 30
+  secondi** per attività: il primo tifo subito («{name} cheers you on:
+  {cheer}»), quelli dei 30 secondi dopo sommati in uno solo alla fine
+  («{name} and {n} others cheer you on», col nome dell'ultimo). L'attesa è
+  in memoria: un riavvio perde l'avviso sommato, non i tifi.
+- **Solo notifiche push**: i tre tipi `live_cheer`, `live_cheer_many`,
+  `live_cheer_thanks` non entrano nella campanella né nell'email del
+  giorno, che terrebbero chi ha tifato più a lungo del tifo. I dati della
+  notifica di un tifo: `kind` e `share_id`, l'attività a cui è arrivato;
+  quelli del «grazie»: il profilo di chi ringrazia. Mai una posizione.
+  Valgono le regole di ogni push (`notify_push`, i blocchi).
+- **Muto**, per un'attività o per tutte: niente notifica e niente righe in
+  `cheers` per chi fa sport; i tifi **si contano lo stesso** (`people`),
+  così a fine attività si può dire quanti hanno tifato e ringraziarli. Chi
+  tifa non lo viene a sapere.
+- **Il «grazie»** segna i tifi come ringraziati (`thanked`): due volte è
+  una volta. Vale anche quando la riga della live non c'è più (va via un
+  giorno dopo la fine), finché i tifi ci sono.
+- **Sette giorni**: chi ha tifato si tiene 7 giorni, come dice la pagina
+  della privacy, poi si cancella. Ogni lettura lascia già fuori i più
+  vecchi; la cancellazione la fa la prima richiesta che arriva al modulo,
+  al più ogni 10 minuti. Chi ha tifato ed è poi tenuto a parte (blocco,
+  account nascosto) non si legge e non si conta più.
+- Test in `test_live_cheers.py`.
+
 #### Le live programmate e la fila «Live» del Feed (TASK-468 parte A2a, ADR-0381)
 
 Una live fatta in anticipo, una gara per esempio: sport, titolo, giorno e

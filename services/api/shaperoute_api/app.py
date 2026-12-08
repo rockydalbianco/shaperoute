@@ -102,6 +102,7 @@ from shaperoute_api.line_directions import (
     RouteDirectionsRequestBody,
     directions_of,
 )
+from shaperoute_api.live_cheers import install_live_cheers
 from shaperoute_api.live_map import install_live_map
 from shaperoute_api.live_shares import install_live_shares
 from shaperoute_api.match_posts import install_match_posts
@@ -461,6 +462,8 @@ def create_app(
     install_live_shares(app)
     # The Live map (TASK-592): who is active now, for who turned it on.
     install_live_map(app)
+    # Live cheers (TASK-592 part B): one tap of who sees somebody active.
+    install_live_cheers(app)
     # The safety check-in on a live share (TASK-597): its round warns the
     # contacts; their page needs only the token of the warning.
     install_safety_checkins(app)

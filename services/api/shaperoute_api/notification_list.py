@@ -72,15 +72,19 @@ log = logging.getLogger(__name__)
 # (TASK-495 part E), and the list of a food photo (TASK-489 part M, the
 # user's choice of 2026-12-03): the server keeps that list half an hour,
 # and a line of the bell would outlive it. So for the copy of one's data
-# (TASK-574 part A), kept 7 days against the bell's KEPT_DAYS. And the
-# safety check-in's (TASK-597, ADR-0463): of an activity under way, read on
-# the phone and in the chat, not a line to find days later.
+# (TASK-574 part A), kept 7 days against the bell's KEPT_DAYS; and for a
+# live cheer and its thanks (TASK-592 part B): who cheered is kept 7 days.
+# And the safety check-in's (TASK-597, ADR-0463): of an activity under
+# way, read on the phone and in the chat, not a line to find days later.
 BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
     "message",
     "message_request",
     "group_message",
     "food_list_ready",
     "data_copy_ready",
+    "live_cheer",
+    "live_cheer_many",
+    "live_cheer_thanks",
     "safety_check",
     "safety_alert",
     "safety_ok",

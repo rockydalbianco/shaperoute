@@ -58,6 +58,11 @@ comment_reactions.py): a reply, told to who it answers as every event
 above; and a reaction to a comment, which goes to the listeners only
 (BELL_ONLY): it is read in the bell and no phone rings (the user's choice,
 2026-11-11).
+
+Three more are the live cheers' (TASK-592 part B, ADR-0456;
+live_cheers.py): a cheer, several cheers summed in one, and the thanks at
+the end. A push only, as a message: who cheered is kept 7 days, and the
+bell and the email would keep it longer.
 """
 
 from __future__ import annotations
@@ -136,6 +141,9 @@ Kind = Literal[
     "safety_check",
     "safety_alert",
     "safety_ok",
+    "live_cheer",
+    "live_cheer_many",
+    "live_cheer_thanks",
     "group_shape_new",
     "group_shape_piece_done",
     "group_shape_done",
@@ -288,6 +296,8 @@ class PushEvent:
     # A planned live that started (TASK-468 part A2b): the app opens its
     # live view; its title is `text`.
     planned_live_id: UUID | None = None
+    # Also the share of a live cheer (TASK-592 part B): `reaction` is the
+    # cheer, `number` the others summed with it, `key` its id.
     live_share_id: UUID | None = None
     # What a private message carries (TASK-333): "photo", "video",
     # "drawing", "post" (TASK-455) or "live" (TASK-468); its text, if any,
@@ -836,6 +846,38 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} está bien: respondió «Estoy bien» a las {time}.",
         "fr": "{name} va bien : réponse « Je vais bien » à {time}.",
     },
+    # A live cheer (TASK-592 part B, ADR-0456; live_cheers.py): one, with
+    # its word; several summed in one alert, {n} the others beside {name};
+    # and the thanks at the end, to each who cheered. English and Italian
+    # approved by the user 2026-12-08.
+    "live_cheer": {
+        "en": "{name} cheers you on: {cheer}",
+        "de": "{name} feuert dich an: {cheer}",
+        "it": "{name} fa il tifo per te: {cheer}",
+        "es": "{name} te anima: {cheer}",
+        "fr": "{name} t'encourage : {cheer}",
+    },
+    "live_cheer_many": {
+        "en": "{name} and {n} others cheer you on",
+        "de": "{name} und {n} weitere feuern dich an",
+        "it": "{name} e altri {n} fanno il tifo per te",
+        "es": "{name} y {n} más te animan",
+        "fr": "{name} et {n} autres t'encouragent",
+    },
+    "live_cheer_many_one": {
+        "en": "{name} and 1 other cheer you on",
+        "de": "{name} und 1 weitere Person feuern dich an",
+        "it": "{name} e un'altra persona fanno il tifo per te",
+        "es": "{name} y 1 persona más te animan",
+        "fr": "{name} et 1 autre personne t'encouragent",
+    },
+    "live_cheer_thanks": {
+        "en": "{name} says thanks for the cheer",
+        "de": "{name} bedankt sich fürs Anfeuern",
+        "it": "{name} ti ringrazia per il tifo",
+        "es": "{name} te da las gracias por los ánimos",
+        "fr": "{name} te remercie pour tes encouragements",
+    },
     # The group shapes (TASK-602, ADR-0468): approved by the user in the
     # five languages on 2026-12-08 (tasks/TASK-602.md, texts 14–17). {title}
     # is the shape's, {group} the group's name, {name} who drew a piece,
@@ -878,11 +920,39 @@ TEXTS: dict[str, dict[str, str]] = {
     },
 }
 
+# The four ready cheers as a notification says them (TASK-592, the user's
+# choice 3): two words, by language, and two signs.
+CHEER_WORDS: dict[str, dict[str, str]] = {
+    "bravo": {
+        "en": "Bravo!",
+        "de": "Bravo!",
+        "it": "Bravo!",
+        "es": "¡Bravo!",
+        "fr": "Bravo !",
+    },
+    "go": {
+        "en": "Go!",
+        "de": "Los!",
+        "it": "Forza!",
+        "es": "¡Vamos!",
+        "fr": "Allez !",
+    },
+    "clap": {language: "👏" for language in ("en", "de", "it", "es", "fr")},
+    "fire": {language: "🔥" for language in ("en", "de", "it", "es", "fr")},
+}
+
 
 def quoted(text: str | None) -> str:
     """A comment as a notification shows it: on one line, its beginning."""
     line = " ".join((text or "").split())
     return line if len(line) <= MAX_QUOTED else line[: MAX_QUOTED - 1] + "…"
+
+
+def cheer_word(cheer: str | None, language: str | None) -> str:
+    """A ready cheer in `language`, else in English; nothing for an unknown
+    one."""
+    words = CHEER_WORDS.get(cheer or "", {})
+    return words.get(language or "en", words.get("en", ""))
 
 
 def text_of(event: PushEvent, name: str, language: str | None) -> str:
@@ -898,10 +968,13 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = f"{event.kind}_{event.attachment}" + ("_text" if event.text else "")
     if event.kind in ("safety_check", "safety_alert") and event.reason == "still":
         which = f"{event.kind}_still"
+    if event.kind == "live_cheer_many" and event.number == 1:
+        which = "live_cheer_many_one"
     texts = TEXTS[which]
     template = texts.get(language or "en", texts["en"])
     names = event.names or {}
     named = names.get(language or "en") or names.get("en", "")
+    cheering = event.kind == "live_cheer"
     return template.format(
         name=name,
         emoji=REACTION_EMOJI.get(event.reaction or "", ""),
@@ -912,6 +985,7 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         group=named,
         n="" if event.number is None else event.number,
         time=event.time or "",
+        cheer=cheer_word(event.reaction, language) if cheering else "",
     )
 
 
@@ -948,6 +1022,10 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
         # The list waits in the diary of the app: no person, and no id of
         # a reading the server forgets in half an hour.
         return {"kind": event.kind}
+    if event.kind in ("live_cheer", "live_cheer_many"):
+        # The activity it was sent to: the app shows it there. Never who
+        # else cheered, never a position.
+        return {"kind": event.kind, "share_id": str(event.live_share_id or "")}
     if event.planned_live_id is not None:
         return {
             "kind": event.kind,

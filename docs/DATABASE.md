@@ -1157,6 +1157,36 @@ Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
   quelli di `live_shares` a cui puntano. `safety_contacts`,
   `email_stops` e `safety_notices` restano nelle copie.
 
+Migrazione `0117_live_cheers.sql` (TASK-592 parte B, ADR-0456, `API.md`
+«Il tifo dal vivo»; il numero è del Coordinatore):
+
+- **`live_cheers`**: un tifo. `id` (chiave), `share_id` (la live a cui è
+  arrivato, **senza chiave esterna**: la riga della live va via un giorno
+  dopo la fine, il tifo resta 7 giorni per il «grazie»), `to_user_id` e
+  `from_user_id` (`CASCADE` su `users`; un `CHECK` li vuole diversi),
+  `cheer` (`bravo`/`go`/`clap`/`fire`), `created_at`, `alerted_at`
+  (quando il telefono di chi fa sport ne è stato avvisato, da solo o
+  sommato ad altri; `NULL` se era muto o aspetta), `thanked_at`. Mai un
+  testo, mai una posizione. Indici su `(share_id, created_at)`,
+  `to_user_id`, `from_user_id`, `created_at`.
+- **`live_cheer_mutes`**: «Mute cheers» di un'attività (`share_id`, chiave,
+  `CASCADE` su `live_shares`; `muted_at`).
+- **`live_cheer_prefs`**: l'interruttore di «Settings» (`user_id`, chiave,
+  `CASCADE` su `users`; `muted`, `updated_at`). Nessuna riga vale «non
+  muto».
+- **Sette giorni**: `live_cheers` più vecchi di 7 giorni si cancellano
+  (`live_cheers.py`, al più ogni 10 minuti, alla prima richiesta che
+  arriva al modulo); nessuna lettura li usa più già prima.
+- **Cancellare l'account**: i tifi mandati e ricevuti e la scelta vanno via
+  per `CASCADE` da `users`, il muto da `live_shares`; test in
+  `test_live_cheers.py`.
+- **La copia dei dati** (`data_copy.USER_COLUMNS`): i tifi mandati e
+  ricevuti negli ultimi 7 giorni e `live_cheer_prefs` sono dell'account.
+- **Le copie notturne**: i dati di `live_cheers` e di `live_cheer_mutes`
+  restano fuori (`deploy/backup.sh`): le copie si tengono più dei 7 giorni
+  promessi, e il muto punta a una live che nelle copie non c'è.
+  `live_cheer_prefs` resta nelle copie.
+
 Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
 «Gallery»; il numero è del Coordinatore):
 

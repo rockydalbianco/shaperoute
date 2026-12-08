@@ -5277,4 +5277,33 @@ export const FR: Table = {
   "Preparing the file…": "Préparation du fichier…",
   "The file didn't come. Try again.": "Le fichier n'est pas arrivé. Réessaie.",
   // end of TASK-599 part A3
+  // TASK-603 part B: «Ready today?» card and page (texts to approve with the screens)
+  "Ready to train": "Prêt à t'entraîner",
+  "Go easy today": "Doucement aujourd'hui",
+  "Rest day": "Jour de repos",
+  "Short night": "Nuit courte",
+  "Little sleep this week": "Peu de sommeil cette semaine",
+  "Much more training than usual": "Beaucoup plus d'entraînement que d'habitude",
+  "Hard days in a row": "Jours durs d'affilée",
+  "You ate much less than you used": "Tu as mangé bien moins que tu n'as dépensé",
+  "Resting heart rate is up": "Fréquence cardiaque au repos élevée",
+  "Heart rate variability is down": "Variabilité cardiaque basse",
+  "You feel tired": "Tu te sens fatigué",
+  "MuW is still learning your week: easy sessions only.":
+    "MuW apprend encore ta semaine : séances faciles seulement.",
+  "Back after a break: start easy.": "De retour après une pause : commence doucement.",
+  "Lots of hard work this week: keep today easy.":
+    "Beaucoup d'efforts durs cette semaine : reste facile aujourd'hui.",
+  "Very tired": "Très fatigué",
+  Tired: "Fatigué",
+  "So-so": "Moyen",
+  Good: "Bien",
+  Great: "Super",
+  "Nothing is holding you back.": "Rien ne te freine.",
+  "A suggestion from your data. Listen to your body.":
+    "Une suggestion à partir de tes données. Écoute ton corps.",
+  "How do you feel?": "Comment te sens-tu ?",
+  "Ready today?": "Prêt aujourd'hui ?",
+  "What counts today": "Ce qui compte aujourd'hui",
+  // end of TASK-603 part B
 };

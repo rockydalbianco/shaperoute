@@ -235,6 +235,40 @@ Le risposte si scrivono qui sotto, con la data.
    mappa coi pezzi, nome e foto di chi tiene o ha fatto ognuno; un pezzo
    fatto si colora col tratto pianificato; mai la traccia vera, orari o
    passo degli altri. La proposta del §«Privacy» vale come decisa.
+5. **La forma finita** (2026-12-08): «Sì, così». La carta «Done together»
+   nella pagina del gruppo e una push a tutti i membri; chi ha corso un
+   pezzo la pubblica nel Feed con un tocco, visibile ai membri (in un
+   gruppo Public anche «Everyone»), con la forma colorata per persona e
+   «Drawn by {count} members of {group}», senza nomi fuori dal gruppo.
+
+### Proposta dei testi (domanda 6)
+
+Si riusano, già tradotti, quelli del Gioca che calzano: «Take this piece»,
+«Leave», «Piece {n}», «Free», «Yours», «Taken by {name}», «Done by
+{name}», «{done} of {total} pieces done», «Pieces», «Days». I nuovi:
+
+| # | en | it | de | fr | es |
+|---|---|---|---|---|---|
+| 1 | Group shape | Forma di gruppo | Gruppenform | Forme de groupe | Forma de grupo |
+| 2 | New group shape | Nuova forma di gruppo | Neue Gruppenform | Nouvelle forme de groupe | Nueva forma de grupo |
+| 3 | Draw one big shape together: each member runs one piece. | Disegnate insieme una forma grande: ognuno corre un pezzo. | Zeichnet zusammen eine große Form: Alle laufen ein Stück. | Dessinez ensemble une grande forme : chacun court un morceau. | Dibujad juntos una forma grande: cada uno corre un trozo. |
+| 4 | Pick a route from your favorites | Scegli un percorso dai Preferiti | Wähle eine Route aus deinen Favoriten | Choisis un parcours dans tes favoris | Elige una ruta de tus favoritos |
+| 5 | Use an activity I did | Usa un'attività già fatta | Eine erledigte Aktivität verwenden | Utiliser une activité déjà faite | Usar una actividad ya hecha |
+| 6 | This activity doesn't follow the piece enough: cover at least 80% of it. | Questa attività non segue abbastanza il pezzo: percorrine almeno l'80 %. | Diese Aktivität folgt dem Stück zu wenig: Lege mindestens 80 % davon zurück. | Cette activité ne suit pas assez le morceau : parcours-en au moins 80 %. | Esta actividad no sigue lo bastante el trozo: recorre al menos el 80 %. |
+| 7 | Piece done! | Pezzo fatto! | Stück geschafft! | Morceau terminé ! | ¡Trozo hecho! |
+| 8 | Done together | Fatta insieme | Gemeinsam geschafft | Réalisée ensemble | Hecha juntos |
+| 9 | Drawn by {count} members of {group} | Disegnata da {count} membri di {group} | Gezeichnet von {count} Mitgliedern von {group} | Dessinée par {count} membres de {group} | Dibujada por {count} miembros de {group} |
+| 10 | Share to Feed | Pubblica nel Feed | Im Feed teilen | Publier dans le Feed | Publicar en el Feed |
+| 11 | Time is up: {done} of {total} pieces drawn. | Tempo finito: {done} pezzi su {total} disegnati. | Zeit um: {done} von {total} Stücken gezeichnet. | Temps écoulé : {done} morceaux sur {total} dessinés. | Se acabó el tiempo: {done} de {total} trozos dibujados. |
+| 12 | Cancel group shape | Annulla la forma di gruppo | Gruppenform absagen | Annuler la forme de groupe | Cancelar la forma de grupo |
+| 13 | The group has a shape going already: wait for it to end. | Il gruppo ha già una forma in corso: aspetta che finisca. | Die Gruppe hat schon eine Form am Laufen: Warte, bis sie endet. | Le groupe a déjà une forme en cours : attends qu'elle se termine. | El grupo ya tiene una forma en marcha: espera a que termine. |
+| 14 | New group shape in {group}: take a piece | Nuova forma di gruppo in {group}: prendi un pezzo | Neue Gruppenform in {group}: Nimm dir ein Stück | Nouvelle forme de groupe dans {group} : prends un morceau | Nueva forma de grupo en {group}: toma un trozo |
+| 15 | {name} drew piece {n} of «{shape}» | {name} ha disegnato il pezzo {n} di «{shape}» | {name} hat Stück {n} von «{shape}» gezeichnet | {name} a dessiné le morceau {n} de « {shape} » | {name} dibujó el trozo {n} de «{shape}» |
+| 16 | «{shape}» is done: {group} drew it together! | «{shape}» è finita: {group} l'ha disegnata insieme! | «{shape}» ist fertig: {group} hat sie zusammen gezeichnet! | « {shape} » est terminée : {group} l'a dessinée ensemble ! | «{shape}» está hecha: ¡{group} la dibujó en grupo! |
+| 17 | 1 day left for «{shape}»: {count} pieces still to draw | Manca 1 giorno per «{shape}»: {count} pezzi ancora da disegnare | Noch 1 Tag für «{shape}»: {count} Stücke noch zu zeichnen | Plus qu'1 jour pour « {shape} » : {count} morceaux encore à dessiner | Queda 1 día para «{shape}»: {count} trozos aún por dibujar |
+
+I plurali (`{count}` = 1) seguono la regola di `i18n` già in uso; le
+virgolette del francese con gli spazi fini come nel resto dell'app.
 
 ## File toccati
 

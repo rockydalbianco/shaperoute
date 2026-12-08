@@ -132,6 +132,10 @@ Kind = Literal[
     "food_list_ready",
     "data_copy_ready",
     "yoga_class_cancelled",
+    "group_shape_new",
+    "group_shape_piece_done",
+    "group_shape_done",
+    "group_shape_ending",
 ]
 # The events of what one did oneself, or of nobody's doing: told to
 # oneself too (the shape game, TASK-296; the contest won, TASK-299; the
@@ -153,6 +157,8 @@ OWN_KINDS: frozenset[str] = frozenset(
         "gear_limit",
         "food_list_ready",
         "data_copy_ready",
+        "group_shape_done",
+        "group_shape_ending",
     }
 )
 
@@ -289,6 +295,10 @@ class PushEvent:
     # A yoga class its teacher cancelled (TASK-574 part B): the app opens
     # it; its title is `text`, `key` its id.
     yoga_class_id: UUID | None = None
+    # A group shape (TASK-602, group_shapes.py): the app opens it; its
+    # title is `text`, the group's name is in `names`, `key` its id (and the
+    # piece's number).
+    group_shape_id: UUID | None = None
 
     def same(self) -> tuple[str, int, int, str, str]:
         return (
@@ -711,6 +721,46 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "La copia de tus datos está lista. Descárgala en un plazo de 7 días.",
         "fr": "La copie de tes données est prête. Télécharge-la sous 7 jours.",
     },
+    # The group shapes (TASK-602, ADR-0468): approved by the user in the
+    # five languages on 2026-12-08 (tasks/TASK-602.md, texts 14–17). {title}
+    # is the shape's, {group} the group's name, {name} who drew a piece,
+    # {n} the piece, or the pieces still to draw.
+    "group_shape_new": {
+        "en": "New group shape in {group}: take a piece",
+        "de": "Neue Gruppenform in {group}: Nimm dir ein Stück",
+        "it": "Nuova forma di gruppo in {group}: prendi un pezzo",
+        "es": "Nueva forma de grupo en {group}: toma un trozo",
+        "fr": "Nouvelle forme de groupe dans {group} : prends un morceau",
+    },
+    "group_shape_piece_done": {
+        "en": "{name} drew piece {n} of «{title}»",
+        "de": "{name} hat Stück {n} von «{title}» gezeichnet",
+        "it": "{name} ha disegnato il pezzo {n} di «{title}»",
+        "es": "{name} dibujó el trozo {n} de «{title}»",
+        "fr": "{name} a dessiné le morceau {n} de « {title} »",
+    },
+    "group_shape_done": {
+        "en": "«{title}» is done: {group} drew it together!",
+        "de": "«{title}» ist fertig: {group} hat sie zusammen gezeichnet!",
+        "it": "«{title}» è finita: {group} l'ha disegnata insieme!",
+        "es": "«{title}» está hecha: ¡{group} la dibujó en grupo!",
+        "fr": "« {title} » est terminée : {group} l'a dessinée ensemble !",
+    },
+    "group_shape_ending": {
+        "en": "1 day left for «{title}»: {n} pieces still to draw",
+        "de": "Noch 1 Tag für «{title}»: {n} Stücke noch zu zeichnen",
+        "it": "Manca 1 giorno per «{title}»: {n} pezzi ancora da disegnare",
+        "es": "Queda 1 día para «{title}»: {n} trozos aún por dibujar",
+        "fr": "Plus qu'1 jour pour « {title} » : {n} morceaux encore à dessiner",
+    },
+    # The same with one piece left: the singular of the approved text.
+    "group_shape_ending_one": {
+        "en": "1 day left for «{title}»: 1 piece still to draw",
+        "de": "Noch 1 Tag für «{title}»: 1 Stück noch zu zeichnen",
+        "it": "Manca 1 giorno per «{title}»: 1 pezzo ancora da disegnare",
+        "es": "Queda 1 día para «{title}»: 1 trozo aún por dibujar",
+        "fr": "Plus qu'1 jour pour « {title} » : 1 morceau encore à dessiner",
+    },
 }
 
 
@@ -727,6 +777,8 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = "super_like"
     if event.kind == "edition_up" and event.number == GOLD_RUNS:
         which = "edition_up_gold"
+    if event.kind == "group_shape_ending" and event.number == 1:
+        which = "group_shape_ending_one"
     if event.kind in ("message", "group_message") and event.attachment is not None:
         which = f"{event.kind}_{event.attachment}" + ("_text" if event.text else "")
     texts = TEXTS[which]
@@ -755,6 +807,12 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
         return {"kind": event.kind, "gear_id": str(event.gear_id)}
     if event.group_run_id is not None:
         return {"kind": event.kind, "group_run_id": str(event.group_run_id)}
+    if event.group_shape_id is not None:
+        return {
+            "kind": event.kind,
+            "group_shape_id": str(event.group_shape_id),
+            "group_id": str(event.group_id or ""),
+        }
     if event.group_id is not None:
         return {"kind": event.kind, "group_id": str(event.group_id)}
     if event.yoga_class_id is not None:

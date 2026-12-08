@@ -2361,6 +2361,54 @@ export const ES: Table = {
   "Lie on your back, eyes closed. Move your attention slowly from your toes up to your head.":
     "Tumbado boca arriba, ojos cerrados. Lleva la atención despacio de los dedos de los pies a la cabeza.",
   // end of TASK-584 part A3
+  // TASK-584 part B
+  "Core strength": "Core fuerte",
+  "Better balance": "Más equilibrio",
+  "Open heart": "Corazón abierto",
+  Breathe: "Respira",
+  Twists: "Torsiones",
+  "Arms and upside down": "Brazos e invertidas",
+  "Yoga for cyclists": "Yoga para ciclistas",
+  "30-day journey": "Recorrido de 30 días",
+  "From planks on your knees to Boat and Side plank, two weeks for a stronger middle.":
+    "De la plancha de rodillas al Barco y la Plancha lateral, dos semanas para un core más fuerte.",
+  "From Tree to Standing split, Hand to big toe and Half moon, ten days on one leg.":
+    "Del Árbol al Split de pie, la Mano al dedo gordo y la Media luna: diez días sobre una pierna.",
+  "From Baby cobra to Camel and Wheel, one step at a time.":
+    "De la Cobra pequeña al Camello y la Rueda, paso a paso.",
+  "Five minutes sitting tall, a new way of breathing each day.":
+    "Cinco minutos sentado recto, cada día una forma nueva de respirar.",
+  "Standing, seated and lying twists for a spine that turns with ease.":
+    "Torsiones de pie, sentado y tumbado para una espalda que gira con facilidad.",
+  "Arms first, then Crow and the first upside-down poses. Not with neck pain, high blood pressure or pregnancy.":
+    "Primero los brazos, luego el Cuervo y las primeras invertidas. No con dolor de cuello, tensión alta o embarazo.",
+  "Hips, thighs, back and neck after the bike, a week of gentle poses.":
+    "Caderas, muslos, espalda y cuello después de la bici: una semana de posturas suaves.",
+  "A month through the whole catalogue: every week a new theme, from 10 to 20 minutes.":
+    "Un mes por todo el catálogo: cada semana un tema nuevo, de 10 a 20 minutos.",
+  "Knees down": "De rodillas",
+  "Full planks": "Planchas completas",
+  "Boat and side plank": "Barco y plancha lateral",
+  "Steady feet": "Pies firmes",
+  "On one leg": "Sobre una pierna",
+  "Into Half moon": "Hacia la Media luna",
+  "Small backbends": "Pequeñas extensiones",
+  "Kneeling backbends": "Extensiones de rodillas",
+  "Toward the wheel": "Hacia la rueda",
+  "A breath a day": "Una respiración al día",
+  "Standing twists": "Torsiones de pie",
+  "Seated and lying": "Sentado y tumbado",
+  "Strong arms": "Brazos fuertes",
+  "Crow and side crow": "Cuervo y cuervo lateral",
+  "Upside down": "Cabeza abajo",
+  "Hips and thighs": "Caderas y muslos",
+  "Back and neck": "Espalda y cuello",
+  Grounding: "Enraizamiento",
+  "Building strength": "Ganar fuerza",
+  "Hips and heart": "Caderas y corazón",
+  "Balance and twists": "Equilibrio y torsiones",
+  "The whole month": "Todo el mes",
+  // end of TASK-584 part B
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Un buen comienzo del día",
   "Wind down before sleep": "Relájate antes de dormir",
@@ -5082,6 +5130,21 @@ export const ES: Table = {
   Tied: "Empate",
   "Where you played": "Dónde jugaste",
   // end of TASK-552 part B3
+  // TASK-552 part G3: the badges of a match and how each is earned (names approved by the user on 2026-12-08)
+  "First match": "Primer partido",
+  "10 matches": "10 partidos",
+  "50 matches": "50 partidos",
+  "First goal": "Primer gol",
+  "Hat-trick": "Hat-trick",
+  "{distance} in a match": "{distance} en un partido",
+  "Record a match with MuW and publish it.": "Graba un partido con MuW y publícalo.",
+  "Publish 10 matches recorded with MuW.": "Publica 10 partidos grabados con MuW.",
+  "Publish 50 matches recorded with MuW.": "Publica 50 partidos grabados con MuW.",
+  "Publish a match with a goal of yours.": "Publica un partido con un gol tuyo.",
+  "Publish a match with 3 goals of yours.": "Publica un partido con 3 goles tuyos.",
+  "Publish a match of {distance} or more, recorded outdoors.":
+    "Publica un partido de {distance} o más, grabado al aire libre.",
+  // end of TASK-552 part G3
 
   // TASK-347 part E1: the magnet of «Draw on the map»
   Magnet: "Imán",

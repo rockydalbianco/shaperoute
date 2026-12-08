@@ -1,4 +1,8 @@
-import { PROFILE_BADGES, type ProfileBadge } from "@shaperoute/shared-types";
+import {
+  LONG_MATCH_M,
+  PROFILE_BADGES,
+  type ProfileBadge,
+} from "@shaperoute/shared-types";
 import { StyleSheet, Text, View } from "react-native";
 
 import { CONTESTS_ON } from "../contest/contestsOn";
@@ -17,6 +21,13 @@ export const BADGE_ICONS: Record<ProfileBadge, string> = {
   first_drawing: "✏️",
   ten_drawings: "🖼️",
   long_drawing: "🛣️",
+  // The badges of a match (TASK-552 part G3).
+  first_match: "⚽",
+  ten_matches: "👟",
+  fifty_matches: "🏟️",
+  first_goal: "🥅",
+  hat_trick: "🎩",
+  ten_km_match: "🏃",
 };
 
 /** What a badge says, in the app's language and units. */
@@ -29,6 +40,20 @@ export function badgeText(badge: ProfileBadge, units: Units): string {
     case "long_drawing":
       return t("{distance} drawing", {
         distance: wholeDistanceLabel(LONG_DRAWING_M, units),
+      });
+    case "first_match":
+      return t("First match");
+    case "ten_matches":
+      return t("10 matches");
+    case "fifty_matches":
+      return t("50 matches");
+    case "first_goal":
+      return t("First goal");
+    case "hat_trick":
+      return t("Hat-trick");
+    case "ten_km_match":
+      return t("{distance} in a match", {
+        distance: wholeDistanceLabel(LONG_MATCH_M, units),
       });
   }
 }

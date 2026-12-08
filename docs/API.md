@@ -5728,7 +5728,8 @@ e non scrive, non segna e non manda niente).
 - **Una lettura** (`BUILD_SQL`, dentro `GALLERY_SQL`), dal più recente;
   ogni disegno diventa una scheda (`gallery_page.py`, funzioni pure): la
   linea **senza i primi e gli ultimi 300 m** misurati lungo la linea,
-  girata dritta come la mostra l'app, sfoltita (al più 300 punti) e messa
+  ridotta a 2000 punti, girata dritta come la mostra l'app, sfoltita (al
+  più 300 punti) e messa
   in un quadrato 100 × 100 con un decimale: **nessuna coordinata**. Una
   linea che, tagliata, resta sotto 1 km non entra. Poi cosa disegna (la
   forma, la parola, o «Drawing»), lo sport, i km, «by {username}». Mai
@@ -5748,9 +5749,16 @@ e non scrive, non segna e non manda niente).
   `waiting` quelli non ancora chiesti (al più 20 per giro) e manda **una**
   email a `SHAPEROUTE_REPORTS_TO`: la linea come la mostrerebbe la
   galleria, cosa disegna, sport e km (niente nome, niente titolo), e due
-  link, «Show in the gallery» e «Keep it out». Se l'email non parte il
-  segno si toglie e la build dopo richiede. Senza le quattro variabili
-  delle segnalazioni non segna niente.
+  link, «Show in the gallery» e «Keep it out». Il segno `waiting` si scrive
+  **dopo** l'invio riuscito: un'email che non parte, o una build fermata a
+  metà, e la build dopo richiede. Senza le quattro variabili delle
+  segnalazioni non manda e non segna niente. Della parola l'email e le
+  pagine mostrano solo lettere e cifre (`clean_word`, al più 40).
+- **Forma del catalogo** vuol dire un nome di `route_engine.shapes`
+  (`CATALOG_SQL`): `runs.shape` è quello che manda l'app, testo libero per
+  chi scrive la richiesta a mano. Qualunque altro valore, anche `""`, passa
+  dalla revisione come una parola; l'etichetta di una forma viene dal
+  catalogo, mai dalla riga.
 
 | Endpoint | Account | Cosa | Risposta |
 |---|---|---|---|
@@ -5766,9 +5774,13 @@ e non scrive, non segna e non manda niente).
   uso da spendere. La pagina dopo ha il bottone dell'altra decisione.
 - Un token non nostro, scaduto, di un disegno cancellato o non più in
   attesa, o senza le variabili delle email: **la stessa pagina `404`**, che
-  non dice niente del disegno. `Cache-Control: no-store`, `noindex`.
+  non dice niente del disegno. `Cache-Control: no-store`, `noindex`. La
+  pagina dopo il bottone offre l'altra decisione **con la stessa scadenza**
+  del link aperto: un link avuto una volta non diventa eterno.
 - È in `OPEN_PATHS` (`access.py`) come `/report-link`: il token è la sua
-  chiave. Il limite delle richieste vale per i POST.
+  chiave. Come `/report-link`, **non passa dal limite delle richieste**
+  (per gli `OPEN_PATHS` il controllo esce prima): ogni richiesta costa una
+  firma da controllare e, se buona, una lettura per id.
 
 ### Shape game (TASK-296, ADR-0255)
 

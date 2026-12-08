@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import sys
 from collections.abc import Callable, Mapping, Sequence
@@ -44,7 +45,7 @@ from psycopg.rows import DictRow
 from shaperoute_api.activities import turn_kept
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import WITH_RUN_SQL, _line
-from shaperoute_api.gallery import GALLERY_CANDIDATE_SQL, GALLERY_SQL
+from shaperoute_api.gallery import CATALOG_SQL, GALLERY_CANDIDATE_SQL, GALLERY_SQL
 from shaperoute_api.gallery_page import Card, Drawing, card_of, pages, ref_of
 from shaperoute_api.gallery_review import GalleryReviews
 from shaperoute_api.report_email import ReportSetup
@@ -60,8 +61,8 @@ BUILD_SQL = (
 )
 # The words, photos and hand drawings no one asked about yet.
 TO_ASK_WHERE = (
-    "d.gallery_review IS NULL AND NOT d.gallery_out AND r.shape IS NULL"
-    f" AND {GALLERY_CANDIDATE_SQL}"
+    "d.gallery_review IS NULL AND NOT d.gallery_out"
+    f" AND NOT coalesce({CATALOG_SQL}, false) AND {GALLERY_CANDIDATE_SQL}"
 )
 MAX_ASKED = 20
 TO_ASK_SQL = (
@@ -71,6 +72,8 @@ TO_ASK_SQL = (
 COUNT_SQL = f"SELECT count(*) AS n FROM {WITH_RUN_SQL} WHERE {GALLERY_SQL}"
 KEPT_BUILDS = 2
 CURRENT = "current"
+# Only folders this program named are ever removed.
+BUILD_NAME = re.compile(r"build-\d{8}T\d{12}Z")
 FINGERPRINT = "fingerprint"
 
 
@@ -135,7 +138,7 @@ def write(out: Path, files: Mapping[str, str], now: datetime) -> bool:
     link.symlink_to(name)
     os.replace(link, current)
     kept.write_text(mark)
-    builds = sorted(p for p in out.iterdir() if p.name.startswith("build-"))
+    builds = sorted(p for p in out.iterdir() if BUILD_NAME.fullmatch(p.name))
     for old in builds[:-KEPT_BUILDS]:
         shutil.rmtree(old)
     return True
@@ -144,27 +147,15 @@ def write(out: Path, files: Mapping[str, str], now: datetime) -> bool:
 def ask(
     conn: Connection[DictRow], reviews: GalleryReviews | None, dry_run: bool
 ) -> list[UUID]:
-    """The drawings to ask about. Each is marked `waiting` and its email
-    sent; when the email does not go, the mark is taken back and the next
-    build asks again. A dry run, or no email setup, marks nothing."""
+    """The drawings to ask about. Each is marked `waiting` only once its
+    email went (GalleryReviews.ask): one not sent, or a build that stops
+    half way, is asked again by the next build. A dry run, or no email
+    setup, sends and marks nothing. Returns the ids asked about (a dry run:
+    those it would ask about)."""
     ids = [row["id"] for row in conn.execute(TO_ASK_SQL, (MAX_ASKED,))]
-    if dry_run or reviews is None or not ids:
-        return ids
-    conn.execute(
-        "UPDATE drawings SET gallery_review = 'waiting'"
-        " WHERE id = ANY(%s) AND gallery_review IS NULL",
-        (ids,),
-    )
-    conn.commit()
-    unsent = [drawing_id for drawing_id in ids if not reviews.ask(drawing_id)]
-    if unsent:
-        conn.execute(
-            "UPDATE drawings SET gallery_review = NULL"
-            " WHERE id = ANY(%s) AND gallery_review = 'waiting'",
-            (unsent,),
-        )
-        conn.commit()
-    return ids
+    if dry_run or reviews is None:
+        return ids if dry_run else []
+    return [drawing_id for drawing_id in ids if reviews.ask(drawing_id)]
 
 
 def build(

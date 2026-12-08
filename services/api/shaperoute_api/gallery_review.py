@@ -42,11 +42,13 @@ from psycopg.rows import DictRow
 from shaperoute_api.activities import turn_kept
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import WITH_RUN_SQL, _line
+from shaperoute_api.gallery import CATALOG_SQL
 from shaperoute_api.gallery_page import (
     PICTURE,
     SPORTS,
     Drawing,
     card_of,
+    clean_word,
 )
 from shaperoute_api.report_email import ReportSetup
 from shaperoute_api.send_email import send_email
@@ -72,12 +74,21 @@ NOTHING = (
     "This link does nothing: it is not one of ours, it expired, or the drawing is gone."
 )
 
-# The drawing a link is about, only while it is asked about or decided.
-SHOWN_SQL = (
+# The drawing an email is about: one the build found to ask about.
+DRAWING_SQL = (
     "SELECT d.id, r.word, r.shape, r.activity, coalesce(r.distance_m, 0)"
     " AS distance_m, r.route_rotation_deg,"
     " ST_AsGeoJSON(ST_Force2D(d.track), 15) AS track"
-    f" FROM {WITH_RUN_SQL} WHERE d.id = %s AND d.gallery_review IS NOT NULL"
+    f" FROM {WITH_RUN_SQL} WHERE d.id = %s"
+)
+# The drawing a link is about, only while it is asked about or decided.
+SHOWN_SQL = f"{DRAWING_SQL} AND d.gallery_review IS NOT NULL"
+# Marked `waiting` once its email went: a build that stops half way, or an
+# email that does not go, leaves it unmarked, and the next build asks again.
+MARK_SQL = (
+    "UPDATE drawings d SET gallery_review = 'waiting' FROM runs r"
+    " WHERE d.id = %s AND r.id = d.run_id AND d.gallery_review IS NULL"
+    f" AND NOT coalesce({CATALOG_SQL}, false)"
 )
 
 
@@ -144,11 +155,10 @@ class ReviewEmail:
 
 
 def _what(row: DictRow) -> str:
-    return (
-        f"the word «{row['word'].upper()}»"
-        if row["word"]
-        else "a photo or a hand drawing"
-    )
+    """Only letters and digits of the word (clean_word): no line break, no
+    link of its own in the email."""
+    word = clean_word(row["word"])
+    return f"the word «{word}»" if word else "a photo or a hand drawing"
 
 
 def _line_svg(row: DictRow) -> str:
@@ -219,10 +229,11 @@ class GalleryReviews:
         return conn.execute(SHOWN_SQL, (target,)).fetchone()
 
     def ask(self, drawing_id: UUID) -> bool:
-        """The email about one drawing; False when not sent. Never raises."""
+        """The email about one drawing, then the drawing marked `waiting`;
+        False when not sent. Never raises."""
         try:
             with self.database.connect() as conn:
-                row = self.shown(conn, drawing_id)
+                row = conn.execute(DRAWING_SQL, (drawing_id,)).fetchone()
             if row is None:
                 return False
             now = self.now()
@@ -231,9 +242,13 @@ class GalleryReviews:
             email = email_of(
                 row, self.links.url(show), self.links.url(keep), show.expires
             )
-            return send_email(
+            sent = send_email(
                 self.setup.mailer, self.setup.to, email.subject, email.text, email.html
             )
+            if sent:
+                with self.database.connect() as conn:
+                    conn.execute(MARK_SQL, (drawing_id,))
+            return sent
         except Exception:
             log.exception("gallery review email: not sent")
             return False
@@ -335,8 +350,10 @@ def gallery_review_routes() -> APIRouter:
         reviews, link = found
         if not reviews.decide(link):
             return _nothing()
+        # The other decision, until the same day: a link once had does not
+        # become one that works for ever.
         other: Decision = "keep_out" if link.decision == "show" else "show"
-        again = reviews.links.new(other, link.target, reviews.now())
+        again = ReviewLink(other, link.target, link.expires)
         return HTMLResponse(
             done_page(link, reviews.links.url(again)), 200, PAGE_HEADERS
         )

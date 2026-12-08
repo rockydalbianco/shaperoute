@@ -25,6 +25,8 @@ from html import escape
 from urllib.parse import quote
 from uuid import UUID
 
+from route_engine.shapes import SUPPORTED_SHAPES
+
 LatLon = tuple[float, float]
 Point = tuple[float, float]
 
@@ -34,6 +36,12 @@ TRIM_M = 300.0
 MIN_LENGTH_M = 1000.0
 # At most this many points in a card's line.
 MAX_POINTS = 300
+# A line is sampled down to this many points before it is thinned, so a
+# track made on purpose cannot keep the build busy (thinning is quadratic
+# at worst).
+MAX_INPUT_POINTS = 2000
+# The longest word a card shows.
+MAX_WORD = 40
 # The square of a card, and the room left around the line.
 BOX = 100.0
 PAD = 6.0
@@ -97,6 +105,13 @@ SPORTS: dict[str, str] = {
 
 EARTH_M = 6_371_008.8
 _SLUG = re.compile(r"[^a-z0-9]+")
+
+# The shapes that have a section of their own: only the catalogue's
+# (gallery.CATALOG_SQL). A run's `shape` is free text: anything else is shown
+# as a word or a picture, and only once looked at.
+CATALOG: frozenset[str] = frozenset(SUPPORTED_SHAPES)
+if {WORDS, DRAWINGS} & {_SLUG.sub("-", n).strip("-") for n in CATALOG}:
+    raise ValueError("a shape of the catalogue is named like a section")
 
 
 @dataclass(frozen=True)
@@ -164,6 +179,23 @@ def _at(points: Sequence[Point], along: Sequence[float], at: float) -> Point:
             (x0, y0), (x1, y1) = points[i - 1], points[i]
             return (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)
     return points[-1]
+
+
+def sampled(points: Sequence[Point], most: int = MAX_INPUT_POINTS) -> list[Point]:
+    """At most `most` points, evenly spaced along the list, both ends kept."""
+    if len(points) <= most:
+        return list(points)
+    step = (len(points) - 1) / (most - 1)
+    return [points[round(i * step)] for i in range(most)]
+
+
+def clean_word(word: str | None) -> str:
+    """A word as a page or an email shows it: letters and digits of any
+    alphabet, single spaces, upper case, at most MAX_WORD characters. No
+    line break, no punctuation: nothing that reads as a link or a line of
+    its own."""
+    kept = "".join(c if c.isalnum() else " " for c in (word or "").upper())
+    return " ".join(kept.split())[:MAX_WORD].strip()
 
 
 def trimmed(points: Sequence[Point], trim_m: float = TRIM_M) -> list[Point] | None:
@@ -250,11 +282,12 @@ def card_of(drawing: Drawing) -> Card | None:
     cut = trimmed(in_metres(drawing.track))
     if cut is None:
         return None
-    line = thinned(upright(cut, drawing.rotation_deg))
-    if drawing.shape:
+    line = thinned(upright(sampled(cut), drawing.rotation_deg))
+    word = clean_word(drawing.word)
+    if drawing.shape in CATALOG:
         section, label = slug(drawing.shape), shape_label(drawing.shape)
-    elif drawing.word:
-        section, label = WORDS, drawing.word.upper()
+    elif word:
+        section, label = WORDS, word
     else:
         section, label = DRAWINGS, PICTURE
     return Card(

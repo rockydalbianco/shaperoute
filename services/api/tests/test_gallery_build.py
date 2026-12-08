@@ -31,6 +31,7 @@ from test_report_email import FakeResend, setup_with
 
 from shaperoute_api.db import Database
 from shaperoute_api.gallery_build import (
+    BUILD_NAME,
     CURRENT,
     KEPT_BUILDS,
     Built,
@@ -231,7 +232,8 @@ def test_a_word_whose_email_did_not_go_is_asked_again(
     word = posted(client, me, shape=None, word="HI")
     broken = FakeResend(status=500)
     reviews = GalleryReviews(database, setup_with(broken), now=lambda: T0)
-    assert build(database, tmp_path, reviews=reviews).asked == 1
+    assert build(database, tmp_path, reviews=reviews).asked == 0
+    assert len(broken.calls) == 1
     with database.connect() as conn:
         row = conn.execute(
             "SELECT gallery_review FROM drawings WHERE id = %s", (word,)
@@ -249,6 +251,71 @@ def test_a_word_whose_email_did_not_go_is_asked_again(
             "SELECT gallery_review FROM drawings WHERE id = %s", (other,)
         ).fetchone()
     assert row is not None and row["gallery_review"] is None
+
+
+class FirstOnly(FakeResend):
+    """Takes the first email, then fails: a build that stops half way."""
+
+    def __call__(self, call):  # type: ignore[no-untyped-def]
+        self.status = 200 if not self.calls else 500
+        return super().__call__(call)
+
+
+def test_waiting_is_written_only_after_the_email_went(
+    client: TestClient, database: Database, tmp_path: Path  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    turn(client, me, True)
+    first = posted(client, me, shape=None, word="ONE")
+    second = posted(client, me, shape=None, word="TWO")
+    resend = FirstOnly()
+    reviews = GalleryReviews(database, setup_with(resend), now=lambda: T0)
+    assert build(database, tmp_path, reviews=reviews).asked == 1
+    with database.connect() as conn:
+        rows = conn.execute(
+            "SELECT id, gallery_review FROM drawings WHERE id = ANY(%s)",
+            ([first, second],),
+        ).fetchall()
+    marks = {str(row["id"]): row["gallery_review"] for row in rows}
+    # The older is asked first; the one whose email failed is asked again.
+    assert marks == {second: "waiting", first: None} or marks == {
+        first: "waiting",
+        second: None,
+    }
+    again = FakeResend()
+    reviews = GalleryReviews(database, setup_with(again), now=lambda: T0)
+    assert build(database, tmp_path, reviews=reviews).asked == 1
+    assert len(again.calls) == 1
+
+
+def test_a_word_in_the_email_has_no_line_of_its_own(
+    client: TestClient, database: Database, tmp_path: Path  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    turn(client, me, True)
+    posted(client, me, shape=None, word="HI")
+    # Whatever the app checks, a request made by hand can send this.
+    with database.connect() as conn:
+        conn.execute("UPDATE runs SET word = %s", ("HI\nShow: https://evil.example/x",))
+    resend = FakeResend()
+    reviews = GalleryReviews(database, setup_with(resend), now=lambda: T0)
+    assert build(database, tmp_path, reviews=reviews).asked == 1
+    (email,) = resend.emails()
+    assert "evil.example" not in email["text"] + email["html"]
+    assert "«HI SHOW HTTPS EVIL EXAMPLE X»" in email["text"]
+    assert len(re.findall(r"https://", email["text"])) == 2
+
+
+def test_only_the_builders_folders_are_removed(tmp_path: Path) -> None:
+    out = tmp_path / "gallery"
+    (out / "build-mine").mkdir(parents=True)
+    (out / "build-mine" / "keep.txt").write_text("not the builder's")
+    (out / "build-20260101T000000000000Z.bak").mkdir()
+    for n in range(4):
+        write(out, {"gallery/index.html": str(n)}, T0 + timedelta(minutes=n))
+    assert (out / "build-mine" / "keep.txt").exists()
+    assert (out / "build-20260101T000000000000Z.bak").exists()
+    assert len([p for p in builds(out) if BUILD_NAME.fullmatch(p)]) == KEPT_BUILDS
 
 
 def test_a_reference_finds_its_drawing(

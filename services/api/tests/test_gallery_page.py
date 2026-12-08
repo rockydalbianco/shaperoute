@@ -16,8 +16,10 @@ import pytest
 from shaperoute_api.gallery_page import (
     APP_STORE_URL,
     DRAWINGS,
+    MAX_INPUT_POINTS,
     MAX_PAGES,
     MAX_POINTS,
+    MAX_WORD,
     MIN_DRAWINGS,
     MIN_LENGTH_M,
     PER_PAGE,
@@ -28,9 +30,11 @@ from shaperoute_api.gallery_page import (
     Card,
     Drawing,
     card_of,
+    clean_word,
     in_metres,
     pages,
     ref_of,
+    sampled,
     svg_path,
     thinned,
     trimmed,
@@ -162,9 +166,46 @@ def test_a_card_says_only_what_the_user_chose() -> None:
     photo = card_of(drawing(shape=None, activity="kayak_unknown"))
     assert photo is not None
     assert (photo.section, photo.label, photo.sport) == (DRAWINGS, PICTURE, None)
-    heart = card_of(drawing(shape="Big heart_2"))
-    assert heart is not None
-    assert (heart.section, heart.label) == ("big-heart-2", "Big heart 2")
+    tree = card_of(drawing(shape="christmas_tree"))
+    assert tree is not None
+    assert (tree.section, tree.label) == ("christmas-tree", "Christmas tree")
+
+
+def test_a_shape_outside_the_catalogue_never_names_a_card() -> None:
+    # A run's `shape` is free text: let in after a look, it is a word or a
+    # picture, never a section or a label of its own.
+    sent = card_of(drawing(shape="Call 0461 123456 Mario", word=None))
+    assert sent is not None
+    assert (sent.section, sent.label) == (DRAWINGS, PICTURE)
+    for shape in ("", "words", "drawings", "cœur"):
+        card = card_of(drawing(shape=shape, word="hi"))
+        assert card is not None
+        assert (card.section, card.label) == (WORDS, "HI")
+    files = pages(cards(MIN_DRAWINGS, shape="Call 0461 123456 Mario"))
+    everything = "".join(files) + "".join(files.values())
+    assert "0461" not in everything and "Mario" not in everything
+    assert "call" not in "".join(files)
+
+
+def test_a_word_is_letters_and_digits_only() -> None:
+    assert clean_word("ciao") == "CIAO"
+    assert (
+        clean_word("Ciao\nClick https://x.example/y") == "CIAO CLICK HTTPS X EXAMPLE Y"
+    )
+    assert clean_word("  a\r\n\tb  ") == "A B"
+    assert clean_word("çà ñ 2026") == "ÇÀ Ñ 2026"
+    assert clean_word("\n\n") == "" and clean_word(None) == ""
+    assert len(clean_word("x" * 500)) == MAX_WORD
+    card = card_of(drawing(shape=None, word="\n<>"))
+    assert card is not None and (card.section, card.label) == (DRAWINGS, PICTURE)
+
+
+def test_a_long_line_is_sampled_before_it_is_thinned() -> None:
+    line = [(float(i), (i % 2) * 5.0) for i in range(50_000)]
+    kept = sampled(line)
+    assert len(kept) == MAX_INPUT_POINTS
+    assert kept[0] == line[0] and kept[-1] == line[-1]
+    assert sampled(line[:10]) == line[:10]
 
 
 def test_the_reference_does_not_show_the_id() -> None:
@@ -246,7 +287,8 @@ def test_what_people_wrote_is_escaped() -> None:
     files = pages(bad)
     page = files[f"{ROOT}/words/index.html"]
     assert "<script>" not in page and "<B>" not in page
-    assert "&lt;B&gt;&amp;" in page
+    # A word keeps only its letters; a username is escaped.
+    assert '<p class="what">B</p>' in page
     assert "x&quot;&lt;script&gt;" in page
 
 

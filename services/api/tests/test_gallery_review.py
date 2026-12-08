@@ -137,8 +137,12 @@ def test_opening_a_link_changes_nothing_and_its_button_decides(
     # Twice writes the same.
     assert client.post(show).status_code == 200
     assert review_of(database, word) == "shown"
-    # The page after it can change one's mind.
+    # The page after it can change one's mind, until the same day only.
     keep = token_of(done.text)
+    first = reviews.links.read(show.split("t=")[1])
+    other = reviews.links.read(keep)
+    assert first is not None and other is not None
+    assert other.decision == "keep_out" and other.expires == first.expires
     assert client.post(f"{REVIEW_PATH}?t={keep}").status_code == 200
     assert review_of(database, word) == "kept_out"
 
@@ -172,6 +176,23 @@ def test_wrong_expired_and_forgotten_links_all_get_the_same_page(
     for answer in answers:
         assert (answer.status_code, answer.text) == (first.status_code, first.text)
         assert "HI" not in answer.text and "<svg" not in answer.text
+
+
+def test_the_other_decision_expires_with_the_link_it_came_from(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    reviews: GalleryReviews,
+) -> None:
+    word = asked_word(client, database)
+    show = url_of(reviews, "show", word)
+    # Used on its last day, the page after it still ends with it.
+    wall.t += timedelta(days=LINK_DAYS) - timedelta(minutes=1)
+    done = client.post(show)
+    keep = f"{REVIEW_PATH}?t={token_of(done.text)}"
+    wall.t += timedelta(minutes=2)
+    assert client.post(keep).status_code == 404
+    assert review_of(database, word) == "shown"
 
 
 def test_an_expired_link_writes_nothing(

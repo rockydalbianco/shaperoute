@@ -22,23 +22,28 @@ REPO=${REPO:-/root/shaperoute}
 BUILDS="$REPO/data/gallery"
 SITE=${GALLERY_SITE:-/srv/getmuw-gallery}
 KEEP=2
+# A build that takes longer is stopped: the next timer tries again.
+LIMIT=240s
+# Only folders the builder named (gallery_build.BUILD_NAME).
+BUILD_NAME='^build-[0-9]{8}T[0-9]{12}Z$'
 
 cd "$REPO/deploy"
-mkdir -p "$BUILDS"
-# The image's user (data-owner in compose.yaml owns data/ the same way).
-chown 10001:10001 "$BUILDS"
 
+# Looking without writing: nothing made here, nothing in data/ or /srv.
 if [[ "${1:-}" == "--dry-run" ]]; then
-    exec docker compose run --rm --no-deps -T api \
+    exec timeout "$LIMIT" docker compose run --rm --no-deps -T api \
         python -m shaperoute_api.gallery_build --dry-run
 fi
 
-docker compose run --rm --no-deps -T -v "$BUILDS:/gallery" api \
+mkdir -p "$BUILDS"
+# The image's user (data-owner in compose.yaml owns data/ the same way).
+chown 10001:10001 "$BUILDS"
+timeout "$LIMIT" docker compose run --rm --no-deps -T -v "$BUILDS:/gallery" api \
     python -m shaperoute_api.gallery_build --out /gallery
 
 [[ -L "$BUILDS/current" ]] || exit 0
 name=$(readlink "$BUILDS/current")
-[[ "$name" =~ ^build-[0-9TZ]+$ ]] || { echo "unexpected build: $name" >&2; exit 1; }
+[[ "$name" =~ $BUILD_NAME ]] || { echo "unexpected build: $name" >&2; exit 1; }
 mkdir -p "$SITE"
 if [[ -L "$SITE/current" && "$(readlink "$SITE/current")" == "$name" ]]; then
     exit 0
@@ -50,5 +55,7 @@ chmod -R a+rX "$SITE/.$name"
 mv -T "$SITE/.$name" "$SITE/$name"
 ln -sfn "$name" "$SITE/.current"
 mv -T "$SITE/.current" "$SITE/current"
-# shellcheck disable=SC2012  (names are build-<UTC time>, no spaces)
-ls -1d "$SITE"/build-* | sort | head -n -"$KEEP" | xargs -r rm -rf
+# The two newest copies stay; nothing but the builder's names is removed.
+find "$SITE" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' \
+    | grep -E "$BUILD_NAME" | sort | head -n -"$KEEP" \
+    | while IFS= read -r old; do rm -rf "${SITE:?}/${old:?}"; done

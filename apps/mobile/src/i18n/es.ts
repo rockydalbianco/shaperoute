@@ -5241,6 +5241,14 @@ export const ES: Table = {
   "{count} workouts with a route in Apple Health. Add them to MuW?":
     "{count} entrenamientos con ruta en Apple Salud. ¿Los añades a MuW?",
   // end of TASK-598 part B
+  // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
+  "Draw: {shape} · {distance}": "Dibujar: {shape} · {distance}",
+  "Draw the word {word} · {distance}": "Dibuja la palabra {word} · {distance}",
+  "Intervals: no shape today, just the pace.": "Series: hoy sin forma, solo el ritmo.",
+  "This shape does not fit the roads here. The circle almost always does.":
+    "Esta forma no cabe en las calles de aquí. El círculo cabe casi siempre.",
+  "Try the circle": "Prueba el círculo",
+  // end of TASK-600 part C
   // TASK-596 part C: «Public gallery» (texts approved by the user 2026-12-08; the last one new, for the user's look)
   "Public gallery": "Galería pública",
   "Show my drawings on getmuw.app/gallery": "Mostrar mis dibujos en getmuw.app/gallery",

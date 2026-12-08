@@ -74,6 +74,8 @@ log = logging.getLogger(__name__)
 # and a line of the bell would outlive it. So for the copy of one's data
 # (TASK-574 part A), kept 7 days against the bell's KEPT_DAYS; and for a
 # live cheer and its thanks (TASK-592 part B): who cheered is kept 7 days.
+# And the safety check-in's (TASK-597, ADR-0463): of an activity under
+# way, read on the phone and in the chat, not a line to find days later.
 BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
     "message",
     "message_request",
@@ -83,6 +85,9 @@ BELL_KINDS: frozenset[str] = frozenset(get_args(Kind)) - {
     "live_cheer",
     "live_cheer_many",
     "live_cheer_thanks",
+    "safety_check",
+    "safety_alert",
+    "safety_ok",
 }
 KEPT_DAYS = 90
 # The rows older than KEPT_DAYS go at most this often, not with every row

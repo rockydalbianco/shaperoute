@@ -62,7 +62,8 @@ copy() {
     # share, and a copy holding them without it would not restore. The same
     # for the shares on the Live map (TASK-592, ADR-0456), and for a share's
     # «Mute cheers». The live cheers themselves are kept 7 days (the privacy
-    # page): out of the copies, which are kept longer.
+    # page): out of the copies, which are kept longer. And the safety
+    # check-ins on the shares with their contacts (TASK-597, ADR-0463).
     pg_dump --format=custom --no-owner \
         --exclude-table-data=live_shares \
         --exclude-table-data=live_share_points \
@@ -70,6 +71,8 @@ copy() {
         --exclude-table-data=live_map_shares \
         --exclude-table-data=live_cheer_mutes \
         --exclude-table-data=live_cheers \
+        --exclude-table-data=safety_checkins \
+        --exclude-table-data=safety_checkin_contacts \
         --file="$part" || return 1
     mv "$part" "$dir/$name" || return 1
     find "$dir" -maxdepth 1 -name 'shaperoute-*.dump' \

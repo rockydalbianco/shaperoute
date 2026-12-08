@@ -1110,6 +1110,53 @@ mappa Live»; il numero è del Coordinatore):
   `live_shares` a cui puntano: una copia che li tenesse senza la live non
   si ripristinerebbe. `live_map_prefs` resta nelle copie.
 
+Migrazione `0115_safety_checkins.sql` (TASK-597 parte A1, ADR-0463,
+`API.md` «Il controllo di sicurezza»; il numero è del Coordinatore):
+
+- **`safety_contacts`**: i contatti di sicurezza che un account tiene
+  (`id` uuid; `owner_id`, `CASCADE` su `users`): o una persona di MuW
+  (`contact_user_id`, `CASCADE` su `users`) o un indirizzo email scritto a
+  mano (`email`), mai i due insieme né se stesso (`CHECK`). Uno per
+  persona e uno per indirizzo (in minuscolo) per account; al più 10 (il
+  limite lo tiene il server). Nella copia dei dati di chi li tiene
+  (`data_copy.USER_COLUMNS`). Indici: `safety_contacts_owner`, i due
+  unici, `safety_contacts_contact` (la chiave verso `users`, ADR-0450).
+- **`safety_checkins`**: un controllo per live al più (`share_id`,
+  chiave, `CASCADE` su `live_shares`): `back_by`, `utc_offset_min` (le
+  ore dei testi), `language` (le email), `state`
+  (`armed`/`asking`/`alerted`/`ok`/`ended`), `reason` (`late`/`still`),
+  `quiet_from` (da quando si conta la quiete: l'inizio, poi ogni «Sto
+  bene»), `still_since`, `asked_at`, `alerted_at`, `ok_at`,
+  `alert_token_hash` (l'SHA-256 del link dei contatti, unico; il token
+  non si tiene), `share_expires_at` (la fine della live prima che
+  l'avviso la spostasse; chiudere il link la rimette), `alert_chat_at`,
+  `alert_mailed_at` e `alert_sent_at` (la chat, la lettera, l'avviso
+  tutto: finché manca, il giro lo rimanda), `alert_tries` (al più 10
+  invii), `closed_at` (il link dei contatti chiuso), `armed_at`,
+  `updated_at`. Nessuna posizione: il giro legge `live_share_points`.
+  Indice parziale `safety_checkins_watched` sugli stati che il giro
+  guarda (`armed`, `asking`, `alerted`). Nella copia dei dati
+  `alert_token_hash` non va mai (`data_copy.SECRET_COLUMNS`).
+- **`safety_checkin_contacts`**: i contatti di un controllo, copiati
+  quando si arma (`share_id`, `n` da 1 a 3; `contact_user_id` o
+  `email`): un contatto tolto dopo è avvisato lo stesso per l'attività in
+  corso. `recipient_added`: l'avviso gli ha dato la live
+  (`live_share_recipients`), e chiudere il link gliela toglie; `told_at`:
+  la push dell'avviso è partita per lui. Va via col
+  controllo.
+- **`email_stops`**: gli indirizzi che non vogliono più queste email,
+  come SHA-256 dell'indirizzo in minuscolo (`email_hash`, chiave;
+  `stopped_at`). L'indirizzo non si tiene. Lo scrive la parte A2.
+- **`safety_notices`**: le email «ti ha aggiunto» che un account ha
+  causato (`owner_id`, `CASCADE`; `sent_at`), per il limite al giorno; il
+  giro cancella quelle più vecchie di un giorno. Le scrive la parte A2.
+- **Cancellare l'account**: tutto va via per `CASCADE` (i contatti da
+  `users` in tutti e due i versi, i controlli dalla live).
+- **Le copie notturne**: i dati di `safety_checkins` e
+  `safety_checkin_contacts` restano fuori (`deploy/backup.sh`), come
+  quelli di `live_shares` a cui puntano. `safety_contacts`,
+  `email_stops` e `safety_notices` restano nelle copie.
+
 Migrazione `0117_live_cheers.sql` (TASK-592 parte B, ADR-0456, `API.md`
 «Il tifo dal vivo»; il numero è del Coordinatore):
 

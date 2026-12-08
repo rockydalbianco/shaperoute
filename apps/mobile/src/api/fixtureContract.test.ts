@@ -108,8 +108,6 @@ const NOT_READ_BY_THE_APP = new Set([
   "strava-send-post",
   // No app screen asks for the sign-in providers yet.
   "sign-in-providers",
-  // Read by the app in TASK-552 G1b, which takes it off this list.
-  "match-post",
 ]);
 
 const isRequestOrPush = (name: string): boolean => /request|push-data/.test(name);

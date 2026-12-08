@@ -85,8 +85,11 @@ struct SportListView: View {
                         workouts.start(sport)
                     } label: {
                         HStack(spacing: 10) {
+                            // The name says the sport: VoiceOver leaves the
+                            // emoji out (TASK-587).
                             Text(sport.emoji)
                                 .font(.title2)
+                                .accessibilityHidden(true)
                             Text(tr(sport.name))
                                 .font(.headline)
                         }
@@ -231,9 +234,11 @@ struct MetricsView: View {
 struct DetailsView: View {
     @EnvironmentObject private var workouts: WorkoutManager
     @EnvironmentObject private var live: LiveRun
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 5)) { context in
+        // With the screen dimmed, once a minute, as MetricsView (TASK-587).
+        TimelineView(.periodic(from: .now, by: isLuminanceReduced ? 60 : 5)) { context in
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
                     if let sport = workouts.sport, sport.gps, let speed = sport.speed {
@@ -406,6 +411,8 @@ struct MetricRow: View {
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(tint)
         }
+        // One element for VoiceOver: the name, then the number (TASK-587).
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -448,6 +455,16 @@ struct HeartRow: View {
                 .accessibilityHidden(true)
             }
         }
+        // One sentence for VoiceOver (TASK-587): «Heart rate, 142 bpm, Zone 3
+        // Tempo», the app's own words; not the heart, «bpm» and «Z3» apart.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: spoken))
+    }
+
+    private var spoken: String {
+        [tr("Heart rate"), bpm.map { "\($0) bpm" }, zone.flatMap(WatchSpeech.zone).map(tr)]
+            .compactMap { $0 }
+            .joined(separator: ", ")
     }
 }
 

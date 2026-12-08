@@ -1140,6 +1140,24 @@ Migrazione `0117_live_cheers.sql` (TASK-592 parte B, ADR-0456, `API.md`
   promessi, e il muto punta a una live che nelle copie non c'è.
   `live_cheer_prefs` resta nelle copie.
 
+Migrazione `0118_live_bells.sql` (TASK-592 parte C, ADR-0456, `API.md`
+«La campanella «è partito»»; il numero è del Coordinatore):
+
+- **`live_bells`**: una campanella. `user_id` (chi l'ha accesa) e
+  `of_user_id` (su chi), chiave i due insieme, `CASCADE` su `users`, un
+  `CHECK` li vuole diversi; `created_at`; `told_at`, l'ultima volta che
+  `user_id` è stato avvisato che `of_user_id` è partito (`NULL` mai): non
+  di nuovo per un giorno. Mai una posizione, mai un luogo. Indice su
+  `of_user_id`.
+- **Nessuna riga vale «spenta»**. Una riga rimasta dopo la fine del follow
+  non conta e `live_bells.py` la cancella (al più ogni 10 minuti).
+- **Cancellare l'account**: le campanelle accese da lui e quelle accese su
+  di lui vanno via per `CASCADE` da `users`.
+- **La copia dei dati** (`data_copy.USER_COLUMNS`): le campanelle che
+  l'account ha acceso sono sue (`user_id`); quelle che altri hanno acceso
+  su di lui no (`of_user_id` è «l'altro»).
+- **Le copie notturne**: `live_bells` resta nelle copie, è una preferenza.
+
 Migrazione `0114_gallery.sql` (TASK-596 parte A, ADR-0462, `API.md`
 «Gallery»; il numero è del Coordinatore):
 

@@ -4389,6 +4389,51 @@ l'account.
   account nascosto) non si legge e non si conta più.
 - Test in `test_live_cheers.py`.
 
+#### La campanella «è partito» (TASK-592 parte C, ADR-0456)
+
+Chi segue una persona può chiedere di essere avvisato quando parte dal
+vivo. Spenta di partenza, persona per persona. Come la mappa: il server
+c'è, l'app la usa dietro `LIVE_MAP_ON`. Modulo `live_bells.py`, tipi in
+`liveBell.ts`, esempio in `fixtures/live-bell.json`. Tutti gli endpoint
+vogliono l'account.
+
+| Endpoint | Cosa | Risposta |
+|---|---|---|
+| `GET /users/{public_id}/live-bell` | la campanella di chi chiede su quella persona | `200` `LiveBell` (`on`); `404` per un id che non c'è o una persona tenuta a parte |
+| `PUT /users/{public_id}/live-bell` | la accende; due volte è una volta | `204`; `422` se non la si segue (richiesta non ancora accettata compresa) o è se stessi; `404` come sopra |
+| `DELETE /users/{public_id}/live-bell` | la spegne | `204`, anche se era spenta; `404` come sopra |
+
+- **Chi è seguito non sa** chi ha acceso la campanella: nessun endpoint lo
+  dice.
+- **Chi fa partire l'avviso**: non la partenza della live
+  (`live_shares.py` non si tocca), ma un giro ogni 30 secondi
+  (`LiveBellRound`, avviato e fermato attorno al ciclo di vita dell'app).
+  Cerca le live cominciate negli ultimi 10 minuti, ancora in corso e che
+  chi segue può aprire (`audience_feed` `followers` o `everyone`), e avvisa
+  le campanelle di chi le ha cominciate. L'avviso arriva quindi entro
+  mezzo minuto dalla partenza. Una campanella accesa quando la persona è
+  fuori da più di 10 minuti non dice nulla di quell'uscita.
+- **Chi può essere avvisato si richiede in quel momento**, non
+  all'accensione: il follow ancora accettato, nessun blocco in uno dei due
+  versi, nessun account nascosto. Una campanella rimasta dopo la fine del
+  follow non manda nulla, risponde `on: false` e il giro la cancella (al
+  più ogni 10 minuti).
+- **Al più una al giorno per persona** (`told_at`): la riga si prende in
+  una sola istruzione (`UPDATE … RETURNING` su righe prese con `FOR UPDATE
+  SKIP LOCKED`), così due processi non avvisano due volte. Al più 500
+  avvisi per giro; un giro senza niente da dire non scrive nel log.
+- **Chi ha chiesto «Remind me»** di una live programmata è avvisato da
+  quella (`planned_live_started`), non una seconda volta da qui.
+- **Solo notifica push**: `live_started` non entra nella campanella
+  dell'app né nell'email del giorno, dove «è partito» si leggerebbe quando
+  non è più vero. Testo «{name} started {sport}», con lo sport come lo
+  chiama l'app nelle cinque lingue (`sport_words.py`, copiato dalle tabelle
+  dell'app); per uno sport senza nome «{name} started an activity». I
+  dati: `kind` e `share_id`. **Mai una posizione né un luogo.** L'app apre
+  la live con `GET /live-shares/{id}`, che richiede di nuovo se chi legge
+  può vederla. Valgono le regole di ogni push (`notify_push`, i blocchi).
+- Test in `test_live_bells.py`.
+
 #### Le live programmate e la fila «Live» del Feed (TASK-468 parte A2a, ADR-0381)
 
 Una live fatta in anticipo, una gara per esempio: sport, titolo, giorno e

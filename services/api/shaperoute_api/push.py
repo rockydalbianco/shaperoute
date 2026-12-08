@@ -63,6 +63,10 @@ Three more are the live cheers' (TASK-592 part B, ADR-0456;
 live_cheers.py): a cheer, several cheers summed in one, and the thanks at
 the end. A push only, as a message: who cheered is kept 7 days, and the
 bell and the email would keep it longer.
+
+One more is the «started» bell's (TASK-592 part C; live_bells.py): somebody
+one follows went live, to who turned the bell on for that person. A push
+only: read later, «started» is no longer true.
 """
 
 from __future__ import annotations
@@ -140,6 +144,7 @@ Kind = Literal[
     "live_cheer",
     "live_cheer_many",
     "live_cheer_thanks",
+    "live_started",
     "group_shape_new",
     "group_shape_piece_done",
     "group_shape_done",
@@ -289,7 +294,9 @@ class PushEvent:
     # A planned live that started (TASK-468 part A2b): the app opens its
     # live view; its title is `text`.
     planned_live_id: UUID | None = None
-    # Also the share of a live cheer (TASK-592 part B): `reaction` is the
+    # The share of a live that started (TASK-592 part C): the sport's name,
+    # by language, is in `names`; none for a sport without words. Also the
+    # share of a live cheer (TASK-592 part B): `reaction` is the
     # cheer, `number` the others summed with it, `key` its id.
     live_share_id: UUID | None = None
     # What a private message carries (TASK-333): "photo", "video",
@@ -763,6 +770,24 @@ TEXTS: dict[str, dict[str, str]] = {
         "es": "{name} te da las gracias por los ánimos",
         "fr": "{name} te remercie pour tes encouragements",
     },
+    # The «started» bell (TASK-592 part C, ADR-0456; live_bells.py): {sport}
+    # is the sport as the app names it (sport_words.py); without it, for a
+    # sport that has no words there, the plain line. English and Italian
+    # of the first approved by the user 2026-12-08.
+    "live_started": {
+        "en": "{name} started {sport}",
+        "de": "{name} ist gestartet: {sport}",
+        "it": "{name} ha iniziato: {sport}",
+        "es": "{name} ha empezado: {sport}",
+        "fr": "{name} a commencé : {sport}",
+    },
+    "live_started_plain": {
+        "en": "{name} started an activity",
+        "de": "{name} hat eine Aktivität gestartet",
+        "it": "{name} ha iniziato un'attività",
+        "es": "{name} ha empezado una actividad",
+        "fr": "{name} a commencé une activité",
+    },
     # The group shapes (TASK-602, ADR-0468): approved by the user in the
     # five languages on 2026-12-08 (tasks/TASK-602.md, texts 14–17). {title}
     # is the shape's, {group} the group's name, {name} who drew a piece,
@@ -853,6 +878,8 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         which = f"{event.kind}_{event.attachment}" + ("_text" if event.text else "")
     if event.kind == "live_cheer_many" and event.number == 1:
         which = "live_cheer_many_one"
+    if event.kind == "live_started" and not event.names:
+        which = "live_started_plain"
     texts = TEXTS[which]
     template = texts.get(language or "en", texts["en"])
     names = event.names or {}
@@ -866,6 +893,7 @@ def text_of(event: PushEvent, name: str, language: str | None) -> str:
         shape=named,
         theme=named,
         group=named,
+        sport=named,
         n="" if event.number is None else event.number,
         cheer=cheer_word(event.reaction, language) if cheering else "",
     )
@@ -901,9 +929,9 @@ def data_of(event: PushEvent, actor_public_id: UUID, actor_name: str) -> dict[st
         # The list waits in the diary of the app: no person, and no id of
         # a reading the server forgets in half an hour.
         return {"kind": event.kind}
-    if event.kind in ("live_cheer", "live_cheer_many"):
-        # The activity it was sent to: the app shows it there. Never who
-        # else cheered, never a position.
+    if event.kind in ("live_cheer", "live_cheer_many", "live_started"):
+        # The activity it was sent to, or the live that started: the app
+        # shows it there. Never who else cheered, never a position.
         return {"kind": event.kind, "share_id": str(event.live_share_id or "")}
     if event.planned_live_id is not None:
         return {

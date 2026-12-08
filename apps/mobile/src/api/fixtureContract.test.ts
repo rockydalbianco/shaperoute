@@ -115,6 +115,8 @@ const NOT_READ_BY_THE_APP = new Set([
   "live-cheer-pref",
   "live-cheer-sent",
   "live-cheers",
+  // Nor has the «started» bell (TASK-592 part E reads it).
+  "live-bell",
   // The group shapes have no app screen yet (TASK-602 part B reads them).
   "group-shape",
   "group-shapes",

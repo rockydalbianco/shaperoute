@@ -102,6 +102,7 @@ from shaperoute_api.line_directions import (
     RouteDirectionsRequestBody,
     directions_of,
 )
+from shaperoute_api.live_bells import install_live_bells
 from shaperoute_api.live_cheers import install_live_cheers
 from shaperoute_api.live_map import install_live_map
 from shaperoute_api.live_shares import install_live_shares
@@ -463,6 +464,9 @@ def create_app(
     install_live_map(app)
     # Live cheers (TASK-592 part B): one tap of who sees somebody active.
     install_live_cheers(app)
+    # The «started» bell (TASK-592 part C): told when somebody one follows
+    # goes live.
+    install_live_bells(app)
     # Up to three photos of a drawing, besides its map (TASK-208); they need
     # a token.
     install_drawing_photos(app)

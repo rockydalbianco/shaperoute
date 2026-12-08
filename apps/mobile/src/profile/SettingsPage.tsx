@@ -14,6 +14,7 @@ import { BodySetting } from "../settings/BodySetting";
 import { DataCopySetting } from "../settings/DataCopySetting";
 import { EmailSetting } from "../settings/EmailSetting";
 import { FeedbackSetting } from "../settings/FeedbackSetting";
+import { GallerySetting } from "../settings/GallerySetting";
 import { LanguageSetting } from "../settings/LanguageSetting";
 import { NotificationsSetting } from "../settings/NotificationsSetting";
 import { PhoneSetting } from "../settings/PhoneSetting";
@@ -182,6 +183,8 @@ export function SettingsPage({
             <Vo2MaxSetting account={account} />
             {/* Whether the links to one's posts work, kept by the API (TASK-455). */}
             <PostLinksSetting account={account} />
+            {/* «Public gallery», kept by the API, shown with GALLERY_ON (TASK-596). */}
+            <GallerySetting account={account} />
             {/* Whether others may share a photo with one's track, kept by the API (TASK-525). */}
             <TrackPhotosRow account={account} />
             {/* Whether a follow waits for a yes, kept by the API (TASK-459). */}

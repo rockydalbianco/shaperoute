@@ -147,6 +147,7 @@ from shaperoute_api.route_store import RouteStore
 from shaperoute_api.routine_posts import install_routine_posts
 from shaperoute_api.run_gpx import with_type
 from shaperoute_api.run_stats import install_run_stats
+from shaperoute_api.safety_checkins import install_safety_checkins
 from shaperoute_api.schemas import (
     ErrorBody,
     ErrorCode,
@@ -186,6 +187,7 @@ from shaperoute_api.user_photos import install_user_photos
 from shaperoute_api.vo2max import install_vo2max
 from shaperoute_api.water_sport_spots import install_water_sport_spots
 from shaperoute_api.way_back_api import install_way_back
+from shaperoute_api.web_session import install_web_session
 from shaperoute_api.winds.api import install_winds
 from shaperoute_api.yoga_classes import install_yoga_classes
 
@@ -379,6 +381,9 @@ def create_app(
         GZipMiddleware, minimum_size=GZIP_MIN_BYTES, compresslevel=GZIP_LEVEL
     )
     protect(app)
+    # MuW in a browser (TASK-594 part S): added after protect, so around
+    # it. Nothing without SHAPEROUTE_WEB_API_KEY.
+    install_web_session(app)
     # Sign up, sign in, /me (TASK-114, ADR-0115); without a database, 503.
     install_accounts(app, accounts)
     # The routes an account keeps (TASK-171); they need its token.
@@ -467,6 +472,9 @@ def create_app(
     # The «started» bell (TASK-592 part C): told when somebody one follows
     # goes live.
     install_live_bells(app)
+    # The safety check-in on a live share (TASK-597): its round warns the
+    # contacts; their page needs only the token of the warning.
+    install_safety_checkins(app)
     # Up to three photos of a drawing, besides its map (TASK-208); they need
     # a token.
     install_drawing_photos(app)

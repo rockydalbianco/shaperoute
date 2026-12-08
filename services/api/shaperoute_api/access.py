@@ -47,9 +47,12 @@ WINDOW_S = 60.0
 # the token of its email. So does the page of a live share (live_shares.py,
 # TASK-424), which shows nothing without the token of its link, and the page
 # of a post opened by its link (post_links.py, TASK-455): only a drawing
-# every member sees already, of an owner who leaves the links on. And the
-# review of a drawing for the public gallery (gallery_review.py, TASK-596):
-# nothing without the token of its email.
+# every member sees already, of an owner who leaves the links on. So does
+# the page the contacts of a safety check-in open (safety_checkins.py,
+# TASK-597): nothing without the token of their warning, and nothing the
+# live share's own page does not show. And the review of a drawing for the
+# public gallery (gallery_review.py, TASK-596): nothing without the token
+# of its email.
 OPEN_PATHS = frozenset(
     {
         "/health",
@@ -60,11 +63,18 @@ OPEN_PATHS = frozenset(
         "/email/confirm",
         "/password/reset",
         "/live",
+        "/live/checkin",
         "/post",
         "/gallery-review",
     }
 )
 LIMITED_METHODS = frozenset({"POST"})
+
+# MuW in a browser (TASK-594 part S, web_session.py): a request that came
+# with the web key from the web app's own origin was checked there, before
+# `CheckAccess`, and carries this mark in its scope. Nothing a client sends
+# can put it there. The limit on POSTs applies to it as to any other.
+WEB_MARK = "muw.web"
 
 WRONG_KEY = f"Missing or wrong API key: send it in the {KEY_HEADER} header."
 TOO_MANY = "Too many requests in a minute: wait a moment and try again."
@@ -111,6 +121,11 @@ class Access:
         return sent is not None and hmac.compare_digest(
             sent.encode(), self.key.encode()
         )
+
+
+def from_web(scope: Scope) -> bool:
+    """Whether web_session.py let the request in (TASK-594 part S)."""
+    return scope.get(WEB_MARK) is True
 
 
 class RateLimiter:
@@ -191,7 +206,9 @@ class CheckAccess:
         """The answer that stops `request`; None when it goes on."""
         if request.url.path in OPEN_PATHS:
             return None
-        if not self.rules.allows(request.headers.get(KEY_HEADER)):
+        if not from_web(request.scope) and not self.rules.allows(
+            request.headers.get(KEY_HEADER)
+        ):
             return refuse(401, "unauthorized", WRONG_KEY)
         if request.method in LIMITED_METHODS:
             client = request.client.host if request.client else "unknown"

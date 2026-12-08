@@ -5223,6 +5223,28 @@ export const IT: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "La forma cambia il percorso, non il piano: ogni corsa è la distanza del piano, entro il 10%. Se qualcosa fa male, fermati e riposa. Questo piano non sostituisce un medico o un allenatore.",
   // end of TASK-600 part B
+  // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
+  "Draw: {shape} · {distance}": "Disegna: {shape} · {distance}",
+  "Draw the word {word} · {distance}": "Disegna la parola {word} · {distance}",
+  "Intervals: no shape today, just the pace.":
+    "Intervalli: oggi niente forma, solo il ritmo.",
+  "This shape does not fit the roads here. The circle almost always does.":
+    "Questa forma non entra nelle strade qui. Il cerchio entra quasi sempre.",
+  "Try the circle": "Prova il cerchio",
+  // end of TASK-600 part C
+  // TASK-596 part C: «Public gallery» (texts approved by the user 2026-12-08; the last one new, for the user's look)
+  "Public gallery": "Galleria pubblica",
+  "Show my drawings on getmuw.app/gallery":
+    "Mostra i miei disegni su getmuw.app/gallery",
+  "Show your drawings in the gallery?": "Mostrare i tuoi disegni nella galleria?",
+  "Your posts for Everyone that draw a shape, a word or a picture, old and new, can appear on getmuw.app/gallery, a public page that search engines can list. Only the line is shown, without a map and without its start and end, with your username, the sport and the distance.":
+    "I tuoi post per Tutti che disegnano una forma, una parola o un'immagine, vecchi e nuovi, possono comparire su getmuw.app/gallery, una pagina pubblica che i motori di ricerca possono elencare. Si vede solo la linea, senza mappa e senza inizio e fine, con il tuo nome utente, lo sport e la distanza.",
+  "I'm 18 or older, turn on": "Ho almeno 18 anni, attiva",
+  "Remove from gallery": "Togli dalla galleria",
+  "Show in gallery": "Mostra nella galleria",
+  "Waiting to be checked for the gallery": "In attesa di controllo per la galleria",
+  "This post is not in the gallery.": "Questo post non è nella galleria.",
+  // end of TASK-596 part C
   // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
   // every watch; texts approved by the user 2026-12-08)
   "Other watch (GPX)": "Altro orologio (GPX)",

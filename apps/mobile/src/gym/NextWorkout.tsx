@@ -18,6 +18,13 @@ import { sessionOn } from "./program";
 import { dayLetter } from "./proposal";
 import { runTitle } from "./runDay";
 import { setsLabel } from "./SessionEditor";
+import {
+  type DayShape,
+  dayShapeTitle,
+  leadsToShapedRun,
+  shapeOfRun,
+} from "./shapePlan";
+import { SHAPE_PLANS_ON } from "./shapePlansOn";
 import { planSportWord, sportOfSession } from "./SportsDoor";
 
 /** The exercises the card lists; «+ 2 more» for the others. */
@@ -62,6 +69,32 @@ export function comingTitle(program: GymProgram, coming: Coming, now: Date): str
         ? planSportWord(sportOfSession(session))
         : dayLetter(program.sessions, session.day);
   return `${when} · ${what}`;
+}
+
+/** What the coming run of a plan with shapes draws (TASK-600): null for
+ * any other workout, intervals, and with the switch off. */
+export function comingShape(
+  program: GymProgram,
+  coming: Coming,
+  now: Date,
+): DayShape | null {
+  const run = coming.session.run;
+  if (
+    !SHAPE_PLANS_ON ||
+    run === undefined ||
+    program.shapes === undefined ||
+    !leadsToShapedRun(program)
+  ) {
+    return null;
+  }
+  const date = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + coming.ahead,
+    12,
+  );
+  const found = sessionOn(program, date);
+  return found === null ? null : shapeOfRun(program, found.week, run);
 }
 
 /** «4 × 10 · 65 kg», «4 × 10 · 143,3 lb», «3 × 0:45». */
@@ -116,9 +149,12 @@ export function NextWorkout({
   const worked = workedBy(session.items);
   const shown = session.items.slice(0, SHOWN_ITEMS);
   const more = session.items.length - shown.length;
+  const shape = comingShape(program, coming, now);
   const line =
     session.run !== undefined
-      ? runTitle(session.run)
+      ? shape === null
+        ? runTitle(session.run)
+        : `${runTitle(session.run)} · ${dayShapeTitle(shape)}`
       : session.outing !== undefined
         ? outingTitle(session.outing)
         : null;

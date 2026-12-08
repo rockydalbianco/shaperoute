@@ -261,10 +261,10 @@ righe al loro posto, nessuna coda, e unisce `main` prima di ogni push.
   ADR-0454, `toFixed` → `decimal()`/`decimalIn()` in 18 file d'interfaccia,
   `noToFixed.test.ts` con lista ammessa. Dopo l'unione con `main` tre test italiani
   (`RunPaddle`, `RunBike`, `FeedPostFlight`) aspettavano ancora il punto:
-  allineati alla virgola, parole approvate identiche. **PREVISIONE: in corsa e nelle
-  schede i decimali con la virgola in it/de/es/fr (es. «4,01 km»,
-  «12,4 mph») — previsione dell'agente, da confermare dall'utente** (scelta
-  3 già data; regola di notte del Coordinatore).
+  allineati alla virgola, parole approvate identiche. In corsa e nelle schede i decimali
+  hanno la virgola in it/de/es/fr (es. «4,01 km», «12,4 mph»): era una
+  previsione dell'agente, **confermata dall'utente il 2026-12-08** («sì, la
+  virgola in corsa va bene»).
 - **B2** #2201, in `main` 3e995670: 3 voci di `fr.ts` lette dall'orologio,
   `WATCH_LOCATION` fr, `targets/watch/fr.lproj/*.strings` rigenerate,
   `targets/wear/texts/fr.strings`; il controllo registro legge anche

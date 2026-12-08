@@ -215,6 +215,21 @@ sul suo elenco di file.
 `API.md` aggiornato qui. Dopo il merge: il passo del server (Coordinatore,
 col sì dell'utente), poi la parte B.
 
+**Esito A** (2026-12-08): #2226 in `main` 13a68c81. Resta il passo del
+server (Coordinatore, col sì dell'utente): finché non c'è, l'interruttore
+resta spento.
+
+**Parte B** (2026-12-08/09): #2233 in `main` d1c97406. `gym/shapePlan.ts`
+(la tabella `v1`), `gym/shapePlansOn.ts` (`SHAPE_PLANS_ON = false`),
+l'interruttore con la riga e la nota in `TargetSteps.tsx`, la forma sotto i
+km in «My plans»; i 3 testi nelle 4 tabelle (blocco «TASK-600 part B»).
+Spento, l'app è uguale a prima (provato dai test). Regole tecniche decise
+qui: le corse facili la forma della settimana, il lungo la più difficile
+del blocco (stella, lumaca, la parola della settimana, foglia); una parola
+vuole 3 km a lettera (RUN 9 km, GO 6 km), altrimenti la forma base del
+blocco (cerchio, pesce, cuore, sole); una tabella sconosciuta (di un'app
+più nuova) lascia il piano senza forme. Prossima: C.
+
 ## File toccati
 
 Parte 0 (solo documenti):

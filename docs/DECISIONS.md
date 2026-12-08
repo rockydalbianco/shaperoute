@@ -11392,8 +11392,8 @@ percorso come un Preferito. I concorsi sono stati tolti (ADR-0453).
 4. **Il legame corsa → pezzo è esplicito** (`POST
    /group-shapes/{id}/pieces/{n}/run`), non un aggancio nel salvataggio:
    `activities.py` non cambia, nessuna corsa riempie un pezzo per caso.
-5. **Tabelle nuove** `group_shapes` e `group_shape_pieces` (una
-   migrazione, numero dal Coordinatore); nessuna colonna nuova in `groups`,
+5. **Tabelle nuove** `group_shapes` e `group_shape_pieces` (la
+   migrazione `0116`, riservata dal Coordinatore); nessuna colonna nuova in `groups`,
    `group_runs`, `runs`.
 6. **Cooperativa**: nessuna classifica, nessun tempo a confronto, nessun
    «perso»; una forma scaduta resta colorata a metà.

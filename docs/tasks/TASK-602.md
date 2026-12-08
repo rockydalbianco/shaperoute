@@ -4,9 +4,10 @@
 **Fase**: 5 · **Branch della parte 0**: `docs/TASK-602-part-0` (senza PR)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
 5» dell'utente ai suggerimenti medi dell'analisi di mercato (§4b punto 10).
-**Migrazione della parte A**: da chiedere a fork 6 (la `0113` è della mappa
-Live, `0114` di 596 A, `0115` di 597 A; il registro dice «prossima libera
-0116»): scritta qui come `01NN` finché non arriva.
+**Migrazione della parte A**: **`0116`**, riservata da fork 6 il
+2026-12-08 (`0113` = 592, `0114` = 596 A, `0115` = 597 A). Le migrazioni si
+uniscono in ordine di numero: se A è pronta prima delle altre, si scrive a
+fork 6 prima del push per scambiare.
 
 ## Obiettivo
 
@@ -145,7 +146,7 @@ Coordinatore; per ogni PR «#NNNN pronta <sha>» al Coordinatore, che mergia.
 **Nessun codice prima delle risposte dell'utente e del via di fork 6.**
 
 - **0 — Documenti** (questo branch, senza PR): questo file, ADR-0468.
-- **A — API e migrazione**: `01NN_group_shapes.sql`, `group_shapes.py`,
+- **A — API e migrazione**: `0116_group_shapes.sql`, `group_shapes.py`,
   `group_shape_rules.py` (puro), le push, i tipi in `shared-types`, i test;
   `API.md` «Group shapes», `DATABASE.md` in una PR di soli documenti.
   Dietro `GROUP_SHAPES_ON`.
@@ -169,7 +170,7 @@ Coordinatore; per ogni PR «#NNNN pronta <sha>» al Coordinatore, che mergia.
   di `route_engine.geo` già importate; nessun `SAME_ROUTES_AS`, nessun
   `engine.zip` nuovo (se `schemas.py` non cambia; i corpi nuovi stanno in
   `group_shapes.py`).
-- **Migrazione**: una, numero da fork 6 (`01NN`), dopo le 0113–0115.
+- **Migrazione**: una, la `0116` (fork 6, 2026-12-08), dopo le 0113–0115.
 - **Nativo**: nessuno. Solo JS: esce con un OTA.
 
 ## Privacy: chi vede la traccia di chi
@@ -231,7 +232,7 @@ docs/DECISIONS.md        (ADR-0468: la riga nell'Indice e la voce in fondo)
 
 Parte A (lista provvisoria, da mandare al Coordinatore prima del codice):
 ```
-services/api/migrations/01NN_group_shapes.sql          (nuovo; numero da fork 6)
+services/api/migrations/0116_group_shapes.sql          (nuovo; numero da fork 6)
 services/api/shaperoute_api/group_shapes.py            (nuovo: rotte, chi vede, orologio)
 services/api/shaperoute_api/group_shape_rules.py       (nuovo, puro: il taglio, «pezzo fatto»)
 services/api/shaperoute_api/app.py                     (install_group_shapes, una riga)
@@ -253,6 +254,15 @@ apps/mobile/src/i18n/{de,es,fr,it}.ts                  (i testi, a turno)
 ```
 `App.tsx` e `activities.py` non cambiano: la pagina passa da una «porta»
 come `groupDoor.ts`, la corsa si lega dopo il salvataggio.
+
+**File esistenti dei Gruppi (TASK-495) toccati**, da avere a turno da fork
+6, che li dà mentre la chat di gruppo (495 E, `local_26357f88`) è aperta:
+parte A **nessuno** (`groups.py`, `group_runs.py`, `group_chat.py` non
+cambiano; `group_shapes.py` legge le tabelle dei membri in sola lettura);
+parte B **`apps/mobile/src/groups/GroupPage.tsx` e il suo test** (la carta
+e «New group shape»). Fuori dai gruppi ma condivisi: `push.py`,
+`notification_list.py`, `app.py`, `shared-types/src/index.ts`,
+`notificationTap.ts`, `i18n/*.ts`.
 
 Parte C e privacy: la lista quando ci si arriva.
 

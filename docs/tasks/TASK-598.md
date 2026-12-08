@@ -124,6 +124,10 @@ apps/mobile/src/imports/HealthWorkoutList.tsx    (nuovo)
 apps/mobile/src/imports/HealthWorkoutList.test.tsx (nuovo)
 apps/mobile/src/imports/AddPastActivity.tsx      (la voce «From Apple Health»)
 apps/mobile/src/imports/AddPastActivity.test.tsx
+apps/mobile/src/feed/addToFeedEntries.ts         (la voce nel «+» del Feed)
+apps/mobile/src/feed/addToFeedEntries.test.ts
+apps/mobile/src/feed/AddToFeed.tsx               (apre l'elenco della voce)
+apps/mobile/src/feed/AddToFeed.test.tsx
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts   (l'inglese sta nei componenti)
 ```
 
@@ -202,9 +206,9 @@ dettaglio dopo aver letto l'accordo vero ricevuto con la domanda.
 
 ### 7. Incroci con altri task
 
-- **TASK-312 D** (Fermo — in attesa): la parte A **è** il suo codice. Il
-  Coordinatore decide se la fa 598 (proposta: sì, 312 D si chiude rinviando
-  qui) o se riapre 312.
+- **598 A = ex 312 D**: la parte A è il codice di TASK-312 D («From Apple
+  Health»). Deciso dal Coordinatore (fork 6) il 2026-12-08: lo fa 598; il
+  rimando in `tasks/TASK-312.md` lo scrive lui nel lotto documenti.
 - **TASK-489 C2 / 467 C**: leggono già da Salute (`health/energyReader.ts`,
   `sleep*`): A usa le stesse interfacce, non tocca i loro file.
 - **TASK-321 C** (Health Connect, nativa Android): D va con lei.

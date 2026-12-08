@@ -16,21 +16,23 @@ function of(name: string): string {
 }
 
 /**
- * The voice in French (TASK-209): written by the agent, listened to and
- * confirmed by the user on 2026-10-03, the bike on foot (TASK-206) too; the
+ * The voice in French (TASK-209): with «tu», as the app's screens, since
+ * the user's choice of 2026-12-07 (TASK-590 B1). Written by the agent,
+ * listened to and confirmed by the user on 2026-10-03, the bike on foot
+ * (TASK-206) too; the
  * bike's own phrases (TASK-216) are still to be confirmed (`docs/UI.md`,
  * «La voce della corsa»). A letter is
  * masculine: «le A», «jusqu'au A».
  */
 export const FR: Phrasebook = {
   turns: {
-    depart: "Partez",
-    left: "Tournez à gauche",
-    right: "Tournez à droite",
-    "sharp-left": "Tournez fortement à gauche",
-    "sharp-right": "Tournez fortement à droite",
-    straight: "Continuez tout droit",
-    "u-turn": "Faites demi-tour",
+    depart: "Pars",
+    left: "Tourne à gauche",
+    right: "Tourne à droite",
+    "sharp-left": "Tourne fortement à gauche",
+    "sharp-right": "Tourne fortement à droite",
+    straight: "Continue tout droit",
+    "u-turn": "Fais demi-tour",
   },
   kinds: {
     footway: place("le chemin piéton"),
@@ -48,27 +50,27 @@ export const FR: Phrasebook = {
   beside: (name) => `à côté ${of(name)}`,
   inMetres: (metres, words) => `Dans ${metres} mètres, ${words}`,
   then: "puis",
-  offRoute: "Vous avez quitté le parcours. Revenez-y.",
+  offRoute: "Tu as quitté le parcours. Reviens-y.",
   backOnRoute: "De retour sur le parcours.",
-  arrived: "Vous êtes à l'arrivée.",
+  arrived: "Tu es à l'arrivée.",
   paused: "En pause.",
   resumed: "Reprise.",
-  stretch: "Pensez à vous étirer.",
+  stretch: "Pense à t'étirer.",
   penUp: (letter) =>
-    `Lettre terminée. Marchez jusqu'${letter === null ? "à la lettre suivante" : `au ${letter}`} : le dessin est en pause.`,
+    `Lettre terminée. Marche jusqu'${letter === null ? "à la lettre suivante" : `au ${letter}`} : le dessin est en pause.`,
   penDown: (letter) =>
-    `Stylo baissé : dessinez ${letter === null ? "la lettre suivante" : `le ${letter}`}.`,
+    `Stylo baissé : dessine ${letter === null ? "la lettre suivante" : `le ${letter}`}.`,
   // On a bike (TASK-216).
   rideTo: (letter) =>
-    `Lettre terminée. Roulez jusqu'${letter === null ? "à la lettre suivante" : `au ${letter}`} : le dessin est en pause.`,
+    `Lettre terminée. Roule jusqu'${letter === null ? "à la lettre suivante" : `au ${letter}`} : le dessin est en pause.`,
   // Between the pieces of a shape (TASK-223).
   partUp:
-    "Partie terminée. Marchez jusqu'à la partie suivante : le dessin est en pause.",
-  partDown: "Stylo baissé : dessinez la partie suivante.",
+    "Partie terminée. Marche jusqu'à la partie suivante : le dessin est en pause.",
+  partDown: "Stylo baissé : dessine la partie suivante.",
   rideToPart:
-    "Partie terminée. Roulez jusqu'à la partie suivante : le dessin est en pause.",
+    "Partie terminée. Roule jusqu'à la partie suivante : le dessin est en pause.",
   paddleToPart:
-    "Partie terminée. Pagayez jusqu'à la partie suivante : le dessin est en pause.",
+    "Partie terminée. Pagaie jusqu'à la partie suivante : le dessin est en pause.",
   hours: (count) => units(count, "une heure", "heures"),
   minutes: (count) => units(count, "une minute", "minutes"),
   seconds: (count) => units(count, "une seconde", "secondes"),
@@ -89,8 +91,8 @@ export const FR: Phrasebook = {
   rideKilometres: (km, time, speed) =>
     `${capital(units(km, "un kilomètre", "kilomètres"))}. Temps : ${time}. Vitesse moyenne : ${speed} kilomètres par heure.`,
   // The bike on foot (TASK-206).
-  walkTheBike: (metres) => `descendez et poussez le vélo sur ${metres} mètres`,
-  backOnTheBike: "Remontez sur le vélo.",
+  walkTheBike: (metres) => `descends et pousse le vélo sur ${metres} mètres`,
+  backOnTheBike: "Remonte sur le vélo.",
   // With miles (TASK-182): written by the agent, to be confirmed. «Mile»,
   // as the app's «Miles» in «Settings».
   inFeet: (feet, words) => `Dans ${feet} pieds, ${words}`,
@@ -107,7 +109,7 @@ export const FR: Phrasebook = {
     `Les ${miles} derniers miles ont été à la même vitesse que les ${miles} précédents.`,
   rideMiles: (miles, time, speed) =>
     `${capital(units(miles, "un mile", "miles"))}. Temps : ${time}. Vitesse moyenne : ${speed} miles par heure.`,
-  walkTheBikeFeet: (feet) => `descendez et poussez le vélo sur ${feet} pieds`,
+  walkTheBikeFeet: (feet) => `descends et pousse le vélo sur ${feet} pieds`,
   // On the water, the pace of 500 metres (TASK-251).
   paddleKilometre: (km, time, pace) =>
     `${capital(units(km, "un kilomètre", "kilomètres"))}. Temps : ${time}. Allure moyenne : ${pace} aux 500 mètres.`,

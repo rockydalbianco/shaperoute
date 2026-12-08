@@ -6,6 +6,7 @@ import it from "../../locales/it.json";
 import { tLater } from "../i18n";
 import { LANGUAGES, type Language } from "../i18n/languages";
 import { CONTEXT_MARK, TABLES } from "../i18n/translate";
+import { PHRASEBOOKS } from "../voice/words";
 import { WATCH_SPORTS } from "./watchSports";
 
 /**
@@ -62,6 +63,14 @@ export const WATCH_TEXTS: readonly string[] = [
   "Top speed",
   "Waves",
   "Longest wave",
+  // VoiceOver on the heart rate (TASK-587 B): its name, and the names of
+  // the heart rate zones in the app's settings (WatchSpeech.zones)
+  "Heart rate",
+  "Zone 1 Recovery",
+  "Zone 2 Endurance",
+  "Zone 3 Tempo",
+  "Zone 4 Threshold",
+  "Zone 5 Max",
 ];
 
 /**
@@ -72,6 +81,16 @@ export const WATCH_TEXTS: readonly string[] = [
 export const WATCH_SPORT_NAMES: readonly string[] = WATCH_SPORTS.map(
   (sport) => sport.name,
 );
+
+/**
+ * The turns as the voice guide says them (src/voice/, `turns`), for
+ * VoiceOver on the guide's arrow (TASK-587 B, WatchSpeech.turns): texts the
+ * user already approved, translated in the voice's own words. Keyed by the
+ * English voice's.
+ */
+export const WATCH_TURNS = Object.keys(PHRASEBOOKS.en.turns) as readonly Turn[];
+
+type Turn = keyof (typeof PHRASEBOOKS)["en"]["turns"];
 
 /** Where the file of `language` is, from apps/mobile. */
 export function watchTextsFile(language: Language): string {
@@ -94,23 +113,27 @@ export const WATCH_INFO_PLIST_KEYS = [
   "NSLocationWhenInUseUsageDescription",
 ] as const;
 
-/** The watch's location sentence, approved by the user on 2026-11-08. */
+/** The watch's location sentence, approved by the user on 2026-11-08; French
+ * with «tu» since the user's choice of 2026-12-07 (TASK-590 B2). */
 const WATCH_LOCATION: Readonly<Record<Language, string>> = {
   en: "MuW uses your location during a workout to guide you along your route and to record it.",
   it: "MuW usa la tua posizione durante un allenamento per guidarti lungo il percorso e per registrarlo.",
   de: "MuW nutzt deinen Standort während eines Trainings, um dich entlang deiner Route zu führen und sie aufzuzeichnen.",
   es: "MuW usa tu ubicación durante un entrenamiento para guiarte por la ruta y para registrarla.",
-  fr: "MuW utilise votre position pendant une séance pour vous guider le long du parcours et pour l'enregistrer.",
+  fr: "MuW utilise ta position pendant une séance pour te guider le long du parcours et pour l'enregistrer.",
 };
 
-/** The watch reads the heart rate only: the sentence the user approved for
- * it (TASK-345 C), which was the iPhone's until the iPhone read the sleep. */
+/** What the watch reads from Apple Health: the heart rate, the distance and
+ * the energy (`authorize()` in WorkoutManager.swift). The sentence the user
+ * approved on 2026-12-08 in English and Italian (TASK-587 D), in the form of
+ * the iPhone's; German, Spanish and French translated by the agent in the
+ * same style, French with «tu». */
 const WATCH_HEALTH_READ: Readonly<Record<Language, string>> = {
-  en: "MuW reads your heart rate from Apple Health during each activity, to show it with the activity and in your post. You can hide it before you publish.",
-  it: "MuW legge il tuo battito da Apple Salute durante ogni attività, per mostrarlo con l'attività e nel tuo post. Puoi nasconderlo prima di pubblicare.",
-  de: "MuW liest deine Herzfrequenz aus Apple Health während jeder Aktivität, um sie mit der Aktivität und in deinem Beitrag zu zeigen. Du kannst sie vor dem Veröffentlichen ausblenden.",
-  es: "MuW lee tu frecuencia cardíaca de Apple Salud durante cada actividad, para mostrarla con la actividad y en tu publicación. Puedes ocultarla antes de publicar.",
-  fr: "MuW lit ta fréquence cardiaque dans Apple Santé pendant chaque activité, pour l'afficher avec l'activité et dans ta publication. Tu peux la masquer avant de publier.",
+  en: "MuW reads from Apple Health your heart rate, distance and calories during each activity, to show them on your watch, with your activities and in your posts: you can hide your heart rate before you publish.",
+  it: "MuW legge da Apple Salute il tuo battito, la distanza e le calorie durante ogni attività, per mostrarli sull'orologio, con le tue attività e nei tuoi post: puoi nascondere il battito prima di pubblicare.",
+  de: "MuW liest aus Apple Health deine Herzfrequenz, Distanz und Kalorien während jeder Aktivität, um sie auf deiner Uhr, mit deinen Aktivitäten und in deinen Beiträgen zu zeigen: Du kannst deine Herzfrequenz vor dem Veröffentlichen ausblenden.",
+  es: "MuW lee de Apple Salud tu frecuencia cardíaca, la distancia y las calorías durante cada actividad, para mostrarlas en tu reloj, con tus actividades y en tus publicaciones: puedes ocultar tu frecuencia cardíaca antes de publicar.",
+  fr: "MuW lit dans Apple Santé ta fréquence cardiaque, la distance et les calories pendant chaque activité, pour les afficher sur ta montre, avec tes activités et dans tes publications : tu peux masquer ta fréquence cardiaque avant de publier.",
 };
 
 type HealthKey = Exclude<
@@ -158,7 +181,11 @@ export function watchStrings(language: Language): string {
     (text) =>
       `${quoted(text)} = ${quoted(table?.[text] ?? text.split(CONTEXT_MARK)[0])};`,
   );
-  return stringsFile(lines);
+  const turns = WATCH_TURNS.map(
+    (turn) =>
+      `${quoted(PHRASEBOOKS.en.turns[turn])} = ${quoted(PHRASEBOOKS[language].turns[turn])};`,
+  );
+  return stringsFile([...lines, ...turns]);
 }
 
 /** The InfoPlist.strings of `language`: the Apple Health sentences. */

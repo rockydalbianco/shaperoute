@@ -1,3 +1,4 @@
+import { decimal } from "../i18n";
 import { MIN_PACE_M } from "../units/format";
 
 /**
@@ -25,9 +26,9 @@ export function nauticalMiles(metres: number): number {
 }
 
 /** "6.8": a speed in knots without its unit, written beside it; one decimal
- * and a point in every language, as a ride's km/h. */
+ * in the app's language, as a ride's km/h (ADR-0454). */
 export function knotsNumber(mps: number): string {
-  return knots(Math.max(0, mps)).toFixed(1);
+  return decimal(knots(Math.max(0, mps)));
 }
 
 /** "6.8 kn". */
@@ -44,7 +45,7 @@ export function averageKnotsLabel(metres: number, ms: number): string | null {
 /** "7.30": a distance in nautical miles without its unit; two decimals, as
  * a run's kilometres. */
 export function nauticalMilesNumber(metres: number): string {
-  return nauticalMiles(Math.max(0, metres)).toFixed(2);
+  return decimal(nauticalMiles(Math.max(0, metres)), 2);
 }
 
 /** "7.30 NM". */

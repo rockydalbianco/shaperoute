@@ -2,11 +2,13 @@ import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
 
 import { TABLES } from "../i18n/translate";
+import { PHRASEBOOKS } from "../voice/words";
 import {
   WATCH_INFO_PLIST_KEYS,
   WATCH_LANGUAGES,
   WATCH_SPORT_NAMES,
   WATCH_TEXTS,
+  WATCH_TURNS,
   watchInfoPlistFile,
   watchInfoPlistStrings,
   watchInfoPlistText,
@@ -65,6 +67,35 @@ describe("the watch's texts", () => {
     }
   });
 
+  it("say the guide's turns as the voice does, in every language", () => {
+    expect(watchStrings("en")).toContain('"Turn left" = "Turn left";');
+    expect(watchStrings("it")).toContain('"Turn left" = "Svolta a sinistra";');
+    expect(watchStrings("fr")).toContain('"Make a U-turn" = "Fais demi-tour";');
+  });
+
+  // WatchCore's WatchSpeech (TASK-587 B) names the turns and the zones in
+  // English: each must be a key of the watch's .strings.
+  const speech = readFileSync(
+    path.join(ROOT, "targets/watch/Core/Sources/WatchCore/WatchSpeech.swift"),
+    "utf8",
+  );
+
+  it("have every turn WatchSpeech says, with the voice's English words", () => {
+    const turns = Object.fromEntries(
+      [...speech.matchAll(/^\s*"([a-z-]+)": "([^"]+)",$/gm)].map((m) => [m[1], m[2]]),
+    );
+    expect(turns).toEqual(PHRASEBOOKS.en.turns);
+    expect([...WATCH_TURNS].sort()).toEqual(Object.keys(turns).sort());
+  });
+
+  it("have every zone WatchSpeech says", () => {
+    const zones = [...speech.matchAll(/"(Zone \d [^"]+)"/g)].map((m) => m[1]);
+    expect(zones).toHaveLength(5);
+    for (const zone of zones) {
+      expect(WATCH_TEXTS).toContain(zone);
+    }
+  });
+
   it("give each sport its name in the app's words", () => {
     expect(WATCH_SPORT_NAMES).toContain("Run");
     expect(watchStrings("it")).toContain('"Run" = "Corsa";');
@@ -86,7 +117,7 @@ describe("the watch's texts", () => {
       watchStrings("en")
         .split("\n")
         .filter((line) => line.startsWith('"')),
-    ).toHaveLength(WATCH_TEXTS.length + WATCH_SPORT_NAMES.length);
+    ).toHaveLength(WATCH_TEXTS.length + WATCH_SPORT_NAMES.length + WATCH_TURNS.length);
     for (const line of watchStrings("de")
       .split("\n")
       .filter((l) => l.startsWith('"'))) {

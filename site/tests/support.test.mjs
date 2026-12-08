@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { LANGUAGES, folderOf, supportPages } from "../tools/make_support.mjs";
+import { DELETION } from "../tools/account_deletion_text.mjs";
 import { CONTACT, SUPPORT } from "../tools/support_text.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -71,6 +72,16 @@ test("every page points at files that exist; the only address elsewhere is the m
         assert.equal(target, `mailto:${CONTACT}`);
         continue;
       }
+      if (target.startsWith("#")) {
+        // The skip link and the contents: a part of the same page.
+        assert.ok(html.includes(`id="${target.slice(1)}"`), `${path}: ${target} has no part`);
+        continue;
+      }
+      if (target.startsWith("https://getmuw.app/")) {
+        // The same page in another language, for search engines (TASK-588).
+        assert.ok(existsSync(join(SITE, target.slice("https://getmuw.app/".length), "index.html")), `${path}: ${target}`);
+        continue;
+      }
       assert.doesNotMatch(target, /^[a-z]+:/i, `${path}: ${target}`);
       assert.ok(existsSync(join(folder, target)), `${path}: ${target} is missing`);
     }
@@ -83,11 +94,28 @@ test("the answers name the app's buttons as the app shows them", () => {
   assert.ok(SUPPORT.de.faq[1].a.includes("«12 km versuchen»"));
   assert.ok(SUPPORT.fr.faq[1].a.includes("«Essayer 12 km»"));
   assert.ok(SUPPORT.es.faq[1].a.includes("«Probar 12 km»"));
-  assert.ok(SUPPORT.en.faq[2].a.includes("«Settings», tap «Delete account»"));
-  assert.ok(SUPPORT.it.faq[2].a.includes("«Impostazioni», tocca «Elimina account»"));
-  assert.ok(SUPPORT.de.faq[2].a.includes("«Einstellungen» auf «Konto löschen»"));
-  assert.ok(SUPPORT.fr.faq[2].a.includes("«Réglages», touche «Supprimer le compte»"));
-  assert.ok(SUPPORT.es.faq[2].a.includes("«Ajustes», toca «Eliminar cuenta»"));
+  const buttons = {
+    en: ["«Profile»", "«Settings»", "«Delete account»"],
+    it: ["«Profilo»", "«Impostazioni»", "«Elimina account»"],
+    de: ["«Profil»", "«Einstellungen»", "«Konto löschen»"],
+    fr: ["«Profil»", "«Réglages»", "«Supprimer le compte»"],
+    es: ["«Perfil»", "«Ajustes»", "«Eliminar cuenta»"],
+  };
+  for (const [code, names] of Object.entries(buttons)) {
+    for (const name of names) {
+      assert.ok(SUPPORT[code].faq[2].a.includes(name), `${code}: ${name}`);
+    }
+  }
+});
+
+test("the answer on deleting the account links to its page, in the same language (TASK-589)", () => {
+  for (const language of LANGUAGES) {
+    assert.equal(SUPPORT[language.code].faq[2].link, "account-deletion", language.code);
+    const html = pages[`${folderOf("support", language.code)}/index.html`];
+    const up = language.code === "en" ? "../" : "../../";
+    const href = `${up}${folderOf("account-deletion", language.code)}/`;
+    assert.ok(html.includes(`<a href="${href}">${DELETION[language.code].title}</a>`), language.code);
+  }
 });
 
 test("the home page links to support, and the server's copy takes it", () => {

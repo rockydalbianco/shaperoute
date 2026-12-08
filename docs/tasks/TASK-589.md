@@ -1,9 +1,8 @@
 # TASK-589 — Sito: testi che non corrispondono più all'app
 
 **Stato**: Done (2026-12-08) · A #2192, C #2207, B #2209, D #2210 in `main`
-(`84e9176c`). Restano, fuori dal codice: la conferma dell'utente delle
-previsioni di C (traduzioni, testo del link, data) e della forma a schede
-di B; la seconda copia del sito online (Coordinatore, col sì dell'utente);
+(`84e9176c`). Previsioni confermate dall'utente il 2026-12-08. Restano,
+fuori dal codice: la seconda copia del sito online (Coordinatore, col sì dell'utente);
 l'OTA per la privacy nell'app; il «Try it» 21 km (B4), scelta dell'utente
 **Fase**: 5 · **Gruppo**: S2 della scansione serale del 2026-12-05
 (`out/scan-2026-12-05-sera/PROPOSTE.md`, lettura in `lettura/site.md`,
@@ -319,3 +318,8 @@ dall'utente quando capita.
   eliminazione dell'account dicono quello che l'app fa oggi, la privacy ha
   «This website». Online c'è ancora la copia di `a2d8b721`: B, C e D vanno
   online con la seconda copia. Seguito da decidere: B4.
+- 2026-12-08 15:38Z — l'utente conferma le previsioni di C (traduzioni
+  it/de/fr/es, testo del link «Delete your MuW account», data) e la forma a
+  schede del blocco dei 29 sport in B («Sì, confermo traduzioni e schede»).
+  Resta la seconda copia del sito (Coordinatore, col sì dell'utente), l'OTA
+  della privacy e B4.

@@ -43,6 +43,11 @@ const TRACKS = JSON.parse(
 const ALONG = TRACKS.valid[0].json;
 const FREE = TRACKS.valid[1].json;
 
+/** `json` started `ms` later: another workout (ADR-0455). */
+function later(json: Record<string, unknown>, ms: number): Record<string, unknown> {
+  return { ...json, startedAtMs: Number(json.startedAtMs) + ms };
+}
+
 /** Doors with a store in memory and files by url. */
 function doors(files: Record<string, string> = {}) {
   let kept: unknown[] = [];
@@ -98,11 +103,23 @@ test("a file that is not a workout, or does not read, is only let go of", async 
   expect(pendingWatchRuns(fake)).toEqual([]);
 });
 
+test("a workout that cannot be kept keeps its file, not given back (TASK-585)", async () => {
+  const { fake, removed, told } = doors({ "file:///a": JSON.stringify(ALONG) });
+  // The disk full, or the file of the list not written.
+  fake.store.save = () => false;
+  const files = done();
+  expect(await receiveWatchFile(file("1", "file:///a"), files, fake)).toBe(false);
+  expect(removed).toEqual([]);
+  expect(files.done).not.toHaveBeenCalled();
+  expect(told).not.toHaveBeenCalled();
+  expect(pendingWatchRuns(fake)).toEqual([]);
+});
+
 test("the newest first, and only the last ones wait", async () => {
   const urls = Object.fromEntries(
     Array.from({ length: WATCH_RUNS_KEPT + 2 }, (_, i) => [
       `file:///${i}`,
-      JSON.stringify(FREE),
+      JSON.stringify(later(FREE, i)),
     ]),
   );
   const { fake } = doors(urls);
@@ -119,7 +136,7 @@ test("the newest first, and only the last ones wait", async () => {
 test("the card shows each workout, opens it to the end of a run, or discards it", async () => {
   const { fake } = doors({
     "file:///a": JSON.stringify(ALONG),
-    "file:///f": JSON.stringify(FREE),
+    "file:///f": JSON.stringify(later(FREE, 1000)),
   });
   await receiveWatchFile(file("a", "file:///a"), done(), fake);
   await receiveWatchFile(file("f", "file:///f"), done(), fake);
@@ -158,4 +175,34 @@ test("a file heard while the app is open is kept and shown", async () => {
   await act(async () => hear(file("n", "file:///n")));
   expect(told).toHaveBeenCalledTimes(1);
   expect(screen.getByText("From your Apple Watch")).toBeTruthy();
+});
+
+test("the same workout come twice waits once, the newest, told once (ADR-0455)", async () => {
+  const { fake, removed, told } = doors({
+    "file:///1": JSON.stringify(FREE),
+    // Sent again by the watch: the session ended by the system (A5).
+    "file:///2": JSON.stringify({ ...FREE, distanceM: 1234 }),
+  });
+  const files = done();
+  expect(await receiveWatchFile(file("1", "file:///1"), files, fake)).toBe(true);
+  expect(await receiveWatchFile(file("2", "file:///2"), files, fake)).toBe(true);
+  const runs = pendingWatchRuns(fake);
+  expect(runs.map((run) => run.id)).toEqual(["2"]);
+  expect(runs[0].track.distanceM).toBe(1234);
+  expect(told).toHaveBeenCalledTimes(1);
+  expect(removed).toEqual(["file:///1", "file:///2"]);
+  expect(files.done).toHaveBeenCalledTimes(2);
+});
+
+test("another sport started at the same moment, or another start, both wait", async () => {
+  const { fake, told } = doors({
+    "file:///r": JSON.stringify(FREE),
+    "file:///c": JSON.stringify({ ...FREE, activity: "cycling" }),
+    "file:///l": JSON.stringify(later(FREE, 1)),
+  });
+  await receiveWatchFile(file("r", "file:///r"), done(), fake);
+  await receiveWatchFile(file("c", "file:///c"), done(), fake);
+  await receiveWatchFile(file("l", "file:///l"), done(), fake);
+  expect(pendingWatchRuns(fake).map((run) => run.id)).toEqual(["l", "c", "r"]);
+  expect(told).toHaveBeenCalledTimes(3);
 });

@@ -107,10 +107,17 @@ function words(tip: Tip, language: Language): Words {
       };
     case "P4":
       return {
-        title: t("Add {n} sets for {muscle}", { n: v.n ?? "", muscle }),
-        body: t(
-          "{muscle} got {sets} sets this week. Around 10 a week builds muscle better.",
-          { muscle: Muscle, sets: v.sets ?? "" },
+        title: tPlural(
+          Number(v.n ?? 0),
+          "Add {count} set for {muscle}",
+          "Add {count} sets for {muscle}",
+          { muscle },
+        ),
+        body: tPlural(
+          Number(v.sets ?? 0),
+          "{muscle} got {count} set this week. Around 10 a week builds muscle better.",
+          "{muscle} got {count} sets this week. Around 10 a week builds muscle better.",
+          { muscle: Muscle },
         ),
         why,
       };

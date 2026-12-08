@@ -3,6 +3,12 @@
     "NSLocationWhenInUseUsageDescription": "MuW nutzt deinen Standort, um Routen in deiner Nähe zu zeichnen und deine Aktivitäten aufzuzeichnen. Während einer Aktivität zeichnet MuW auch bei gesperrtem Telefon weiter auf, und iOS zeigt die blaue Leiste.",
     "NSMicrophoneUsageDescription": "MuW nimmt nie Ton auf: Während deiner Aktivität sagt MuW nur die Anweisungen an.",
     "NSHealthUpdateUsageDescription": "MuW speichert deine beendeten Aktivitäten in Apple Health, mit Zeit, Distanz, Route und, bei Läufen, den geschätzten Kalorien, damit sie auch in der Fitness-App erscheinen.",
-    "NSHealthShareUsageDescription": "MuW liest aus Apple Health deine Herzfrequenz während jeder Aktivität, deinen Schlaf und deine Trainings aus anderen Apps mit ihren Routen, um sie mit deinen Aktivitäten und in deinen Beiträgen zu zeigen: Du kannst sie vor dem Veröffentlichen ausblenden."
+    "NSHealthShareUsageDescription": "MuW liest aus Apple Health deine Herzfrequenz während jeder Aktivität, deinen Schlaf und deine Trainings aus anderen Apps mit ihren Routen, um sie mit deinen Aktivitäten und in deinen Beiträgen zu zeigen: Du kannst sie vor dem Veröffentlichen ausblenden.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MuW nutzt deinen Standort, um Routen in deiner Nähe zu zeichnen und deine Aktivitäten aufzuzeichnen. Während einer Aktivität zeichnet MuW auch bei gesperrtem Telefon weiter auf, und iOS zeigt die blaue Leiste.",
+    "NSLocationAlwaysUsageDescription": "MuW nutzt deinen Standort, um Routen in deiner Nähe zu zeichnen und deine Aktivitäten aufzuzeichnen. Während einer Aktivität zeichnet MuW auch bei gesperrtem Telefon weiter auf, und iOS zeigt die blaue Leiste.",
+    "NSMotionUsageDescription": "MuW liest deine Bewegungs- und Fitnessdaten nicht: MuW zeichnet deine Aktivitäten mit deinem Standort auf.",
+    "NSCameraUsageDescription": "MuW nutzt die Kamera nur, wenn du ein Foto aufnehmen möchtest: um ein Bild in eine Route zu verwandeln, für dein Profilbild oder für ein Foto deiner Aktivität zum Posten oder Teilen.",
+    "NSPhotoLibraryUsageDescription": "MuW nutzt nur die Fotos und Videos, die du auswählst: ein Bild, das zur Route wird, dein Profilbild, Fotos für Beiträge, Mahlzeiten, Rezepte, Ausrüstung und Gruppen sowie Fotos oder Videos für Nachrichten.",
+    "NSContactsUsageDescription": "MuW liest nur die Telefonnummern deiner Kontakte, wenn du auf «Freunde in deinen Kontakten finden» tippst, um Freunde zu finden, die bei MuW sind. Die Nummern verlassen das Handy verschlüsselt, und der Server behält keine."
   }
 }

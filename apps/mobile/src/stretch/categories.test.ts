@@ -1,4 +1,5 @@
 import { YOGA_EXERCISES } from "../yoga/exercisesYoga";
+import { YOGA_MORE_EXERCISES } from "../yoga/exercisesYogaMore";
 import { ALL_EXERCISES, exerciseByKey, isMove } from "./allExercises";
 import { CATEGORIES } from "./categories";
 
@@ -93,13 +94,13 @@ describe("the stretching categories", () => {
       }
     }
     // The 37 yoga poses after them are the yoga practices' (TASK-531 part
-    // B3, `yoga/practices.test.ts`): no stretching category has one.
-    const stretching = ALL_EXERCISES.filter(
-      (exercise) => !YOGA_EXERCISES.includes(exercise),
-    );
+    // B3, `yoga/practices.test.ts`), and so are the ones of TASK-584: no
+    // stretching category has one.
+    const yoga = [...YOGA_EXERCISES, ...YOGA_MORE_EXERCISES];
+    const stretching = ALL_EXERCISES.filter((exercise) => !yoga.includes(exercise));
     expect(stretching).toHaveLength(65);
     expect(stretching.filter((exercise) => !used.has(exercise.key))).toEqual([]);
-    expect(YOGA_EXERCISES.filter((exercise) => used.has(exercise.key))).toEqual([]);
+    expect(yoga.filter((exercise) => used.has(exercise.key))).toEqual([]);
   });
 
   it("have as many exercises as the approved list counted", () => {

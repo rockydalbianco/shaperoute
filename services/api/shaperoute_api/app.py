@@ -100,6 +100,7 @@ from shaperoute_api.line_directions import (
     directions_of,
 )
 from shaperoute_api.live_shares import install_live_shares
+from shaperoute_api.match_posts import install_match_posts
 from shaperoute_api.matches import install_matches
 from shaperoute_api.messages import install_messages
 from shaperoute_api.moderation import install_moderation
@@ -440,6 +441,7 @@ def create_app(
     # part B2); they need a token.
     install_matches(app)
     install_indoor_matches(app)  # their runs indoors, without a track (B6a)
+    install_match_posts(app)  # the match of a post, in the Feed (G1)
     # The nights of sleep a person publishes, on the profile and in the
     # post of an activity (TASK-467 B1); they need a token.
     install_sleep(app)

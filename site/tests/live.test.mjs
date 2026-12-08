@@ -384,3 +384,15 @@ test("the page loads only its own files, and the server's copy takes them", () =
   const line = deploy.match(/git archive origin\/main ((?:site\/\S+ ?)+)\|/);
   assert.ok(line && line[1].split(/\s+/).includes("site/live"), "DEPLOY.md F.14 copies site/live");
 });
+
+test("a link jumps to the content, in the reader's language (TASK-588 E4)", () => {
+  assert.match(read(LIVE, "index.html"), /<a class="skip" href="#main" data-text="skip">Skip to the content<\/a>/);
+  // Approved by the user on 2026-12-08 (docs/tasks/TASK-588.md, «Domande» 1).
+  assert.deepEqual(Object.fromEntries(LANGUAGES.map((language) => [language, TEXTS[language].skip])), {
+    en: "Skip to the content",
+    it: "Vai al contenuto",
+    de: "Zum Inhalt springen",
+    fr: "Aller au contenu",
+    es: "Ir al contenido",
+  });
+});

@@ -54,6 +54,9 @@ struct GuideView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
+        // The arrow, which VoiceOver does not read, as the voice guide says
+        // it: «Turn left», «Continue straight» (TASK-587).
+        .accessibilityValue(Text(verbatim: WatchSpeech.direction(of: screen).map(tr) ?? ""))
     }
 
     private func title(_ screen: GuideScreen) -> String? {

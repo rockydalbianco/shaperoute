@@ -1405,11 +1405,12 @@ export const DE: Table = {
   "By hand": "Von Hand",
   Lighter: "Leichter",
   "Base@@week": "Basis",
+  "RUN@@mark": "LAUF",
   "+1 rep": "+1 Wdh.",
   "+{n} reps": "+{n} Wdh.",
   "Every week": "Jede Woche",
-  "{goal} · 1 day": "{goal} · 1 Tag",
-  "{goal} · {n} days": "{goal} · {n} Tage",
+  "{goal} · {count} day": "{goal} · {count} Tag",
+  "{goal} · {count} days": "{goal} · {count} Tage",
   "Looks good": "Passt so",
   "Save plan": "Plan speichern",
   Continue: "Weiter",
@@ -2219,6 +2220,98 @@ export const DE: Table = {
   "Squat, hands on the floor, knees on your upper arms. Tip forward until your feet lift.":
     "In die Hocke gehen, Hände am Boden, Knie an den Oberarmen. Nach vorn kippen, bis die Füße abheben.",
   // end of TASK-531 part A
+  // TASK-584 part A1
+  "Half forward fold": "Halbe Vorbeuge",
+  "Humble warrior": "Demütiger Krieger",
+  "Revolved chair": "Gedrehter Stuhl",
+  "Revolved triangle": "Gedrehtes Dreieck",
+  "Revolved high lunge": "Gedrehter hoher Ausfallschritt",
+  "Revolved side angle": "Gedrehter Seitwinkel",
+  "Standing split": "Stehender Spagat",
+  "Hand to big toe": "Hand zum großen Zeh",
+  "Revolved half moon": "Gedrehter Halbmond",
+  Gate: "Tor",
+  Tiger: "Tiger",
+  Thunderbolt: "Fersensitz",
+  "Half camel": "Halbes Kamel",
+  "Revolved low lunge": "Gedrehter tiefer Ausfallschritt",
+  "Three-legged dog": "Dreibeiniger Hund",
+  "From a forward fold, lift your chest halfway, back flat, hands on your shins.":
+    "Aus der Vorbeuge die Brust halb anheben, Rücken gerade, Hände an den Schienbeinen.",
+  "Step your feet wide and reach your arms out to the sides, like a star.":
+    "Stell die Füße weit auseinander und streck die Arme zur Seite, wie ein Stern.",
+  "From Warrior I, clasp your hands behind you and bow your chest inside the front knee.":
+    "Aus Krieger I die Hände hinter dem Rücken verschränken und die Brust innen am vorderen Knie senken.",
+  "Sit low in Chair, palms together, and twist to hook one elbow outside the opposite knee.":
+    "Geh tief in den Stuhl, Hände zusammen, und dreh dich, bis ein Ellbogen außen am anderen Knie liegt.",
+  "Feet apart, hips facing forward. Bring the opposite hand to the front foot and reach the other arm up.":
+    "Füße auseinander, Hüfte nach vorn. Die Gegenhand zum vorderen Fuß, den anderen Arm nach oben strecken.",
+  "In a high lunge, palms together, twist toward the front leg, elbow outside the knee.":
+    "Im hohen Ausfallschritt, Hände zusammen, zum vorderen Bein drehen, Ellbogen außen am Knie.",
+  "In a deep lunge, twist and bring the opposite hand down outside the front foot. Other arm up.":
+    "Im tiefen Ausfallschritt drehen, die Gegenhand außen neben den vorderen Fuß. Den anderen Arm nach oben.",
+  "Fold forward on one leg, hands on the floor or shins, and lift the other leg high behind you.":
+    "Auf einem Bein nach vorn beugen, Hände am Boden oder an den Schienbeinen, das andere Bein hoch nach hinten heben.",
+  "Stand on one leg, hold the other big toe and straighten that leg in front. A strap helps.":
+    "Steh auf einem Bein, greif den großen Zeh des anderen und streck das Bein nach vorn. Ein Gurt hilft.",
+  "Balance on one leg, the other lifted behind. Twist, opposite hand to the floor, other arm up.":
+    "Auf einem Bein balancieren, das andere hinten gehoben. Drehen, Gegenhand zum Boden, den anderen Arm nach oben.",
+  "Kneel, stretch one leg out to the side and lean over it, the other arm reaching overhead.":
+    "Knie dich hin, streck ein Bein zur Seite und neig dich darüber, den anderen Arm über den Kopf gestreckt.",
+  "On hands and knees, reach one arm forward and the opposite leg back, long and level.":
+    "Im Vierfüßlerstand einen Arm nach vorn und das gegenüberliegende Bein nach hinten strecken, lang und waagrecht.",
+  "Kneel and sit back on your heels, back tall, hands on your thighs. A cushion helps the knees.":
+    "Knie dich hin und setz dich auf die Fersen, Rücken aufrecht, Hände auf den Oberschenkeln. Ein Kissen schont die Knie.",
+  "Kneel, reach one hand back to the heel and the other arm up. Lift the chest.":
+    "Knie dich hin, eine Hand nach hinten zur Ferse, den anderen Arm nach oben. Die Brust heben.",
+  "Back knee down, twist toward the front leg, hand on the knee or the floor, other arm up.":
+    "Hinteres Knie am Boden, zum vorderen Bein drehen, Hand aufs Knie oder auf den Boden, den anderen Arm nach oben.",
+  "From Child's pose, hold your heels and roll forward onto the top of your head, hips up.":
+    "Aus der Kindhaltung die Fersen fassen und nach vorn auf den Scheitel rollen, Hüfte hoch.",
+  "From Downward dog, lift one leg high behind you, hips level.":
+    "Aus dem herabschauenden Hund ein Bein hoch nach hinten heben, Hüfte gerade.",
+  // end of TASK-584 part A1
+  // TASK-584 part A2
+  "Half side plank": "Halbes seitliches Brett",
+  "Eight points": "Acht Punkte",
+  "Forearm plank": "Unterarmbrett",
+  "Forearm side plank": "Seitliches Unterarmbrett",
+  "Upward plank": "Umgekehrtes Brett",
+  "Half boat": "Halbes Boot",
+  "Side crow": "Seitliche Krähe",
+  "Wild thing": "Wild Thing",
+  "Baby cobra": "Kleine Kobra",
+  Crocodile: "Krokodil",
+  "Supported bridge": "Gestützte Brücke",
+  "Supported fish": "Gestützter Fisch",
+  Wheel: "Rad",
+  "On one hand and the knee below it, the other leg long to the side. Lift your hips, top arm up.":
+    "Auf einer Hand und dem Knie darunter, das andere Bein lang zur Seite. Hüfte heben, den oberen Arm nach oben.",
+  "From plank, lower knees, chest and chin to the floor. Hips stay up, elbows close to your ribs.":
+    "Aus dem Brett Knie, Brust und Kinn zum Boden senken. Die Hüfte bleibt oben, Ellbogen nah an den Rippen.",
+  "On your forearms and toes, body in one line from head to heels. Elbows under your shoulders.":
+    "Auf Unterarmen und Zehen, der Körper eine Linie vom Kopf bis zu den Fersen. Ellbogen unter den Schultern.",
+  "On one forearm, elbow under the shoulder, feet stacked. Lift your hips into one long line.":
+    "Auf einem Unterarm, Ellbogen unter der Schulter, Füße übereinander. Hüfte zu einer langen Linie heben.",
+  "Sit with legs long, hands behind you. Press up and lift your hips until your body is one straight line.":
+    "Setz dich mit langen Beinen hin, Hände hinter dir. Drück dich hoch und heb die Hüfte, bis der Körper eine gerade Linie ist.",
+  "Sit, lean back a little and lift your feet, knees bent, shins level. Arms reach forward.":
+    "Im Sitzen leicht zurücklehnen und die Füße heben, Knie gebeugt, Schienbeine waagrecht. Arme nach vorn.",
+  "Squat and twist, hands on the floor beside you, knees on one upper arm. Tip forward, feet up.":
+    "In die Hocke gehen und drehen, Hände seitlich am Boden, Knie auf einem Oberarm. Nach vorn kippen, Füße hoch.",
+  "From a side plank, step the top foot behind you and lift your hips high, top arm over your head.":
+    "Aus dem seitlichen Brett den oberen Fuß hinter dich setzen, die Hüfte hoch heben, den oberen Arm über den Kopf.",
+  "Lie on your belly, hands by your chest. Lift your chest a little with your back, hands light.":
+    "Auf dem Bauch, Hände neben der Brust. Die Brust mit dem Rücken ein wenig heben, die Hände leicht.",
+  "Lie on your belly, forehead on your stacked hands, legs relaxed. Breathe into your belly.":
+    "Auf dem Bauch, die Stirn auf den übereinandergelegten Händen, Beine locker. In den Bauch atmen.",
+  "On your back, knees bent. Lift your hips and rest them on a block or cushion, arms by your sides.":
+    "Auf dem Rücken, Knie gebeugt. Hüfte heben und auf einem Block oder Kissen ablegen, Arme neben dem Körper.",
+  "Lie back over a rolled blanket under your shoulder blades, head down. Arms open, palms up.":
+    "Leg dich mit einer gerollten Decke unter den Schulterblättern zurück, Kopf am Boden. Arme offen, Handflächen nach oben.",
+  "On your back, hands by your ears, feet flat. Press up into an arch, arms and legs straight.":
+    "Auf dem Rücken, Hände neben den Ohren, Füße flach. In einen Bogen hochdrücken, Arme und Beine gestreckt.",
+  // end of TASK-584 part A2
   // src/stretch, the home and the category page (TASK-520 part D)
   "A good start to the day": "Ein guter Start in den Tag",
   "Wind down before sleep": "Vor dem Schlafen zur Ruhe kommen",
@@ -2344,7 +2437,8 @@ export const DE: Table = {
   "Switch sides": "Seite wechseln",
   End: "Beenden",
   "Next: {exercise}": "Als Nächstes: {exercise}",
-  "{seconds} seconds left": "Noch {seconds} Sekunden",
+  "{count} second left": "Noch {count} Sekunde",
+  "{count} seconds left": "Noch {count} Sekunden",
   "Stop if it hurts.": "Hör auf, wenn es wehtut.",
   // «Draw»: src/route/samplePictures.ts (TASK-280)
   "Running shoe": "Laufschuh",
@@ -3009,6 +3103,7 @@ export const DE: Table = {
   Today: "Heute",
   Yesterday: "Gestern",
   "{day} {month}": "{day}. {month}",
+  "{day} {month} {year}": "{day}. {month} {year}",
   "{name}, {count} new messages: {text}": "{name}, {count} neue Nachrichten: {text}",
 
   // The tabs of «Feed» (TASK-362).
@@ -3862,9 +3957,12 @@ export const DE: Table = {
   "{exercise} has stalled": "{exercise} stagniert",
   "Your estimated max hasn't moved in 3 workouts. Try {min2}–{max2} reps for the next weeks.":
     "Dein geschätztes Maximum hat sich in 3 Trainings nicht bewegt. Versuch in den nächsten Wochen {min2}–{max2} Wiederholungen.",
-  "Add {n} sets for {muscle}": "{n} Sätze mehr für {muscle}",
-  "{muscle} got {sets} sets this week. Around 10 a week builds muscle better.":
-    "{muscle}: {sets} Sätze diese Woche. Mit etwa 10 pro Woche wächst der Muskel besser.",
+  "Add {count} set for {muscle}": "{count} Satz mehr für {muscle}",
+  "Add {count} sets for {muscle}": "{count} Sätze mehr für {muscle}",
+  "{muscle} got {count} set this week. Around 10 a week builds muscle better.":
+    "{muscle}: {count} Satz diese Woche. Mit etwa 10 pro Woche wächst der Muskel besser.",
+  "{muscle} got {count} sets this week. Around 10 a week builds muscle better.":
+    "{muscle}: {count} Sätze diese Woche. Mit etwa 10 pro Woche wächst der Muskel besser.",
   "A lot for {muscle}": "Viel für {muscle}",
   "{muscle} got {sets} sets this week. Above 20 adds tiredness more than muscle.":
     "{muscle}: {sets} Sätze diese Woche. Über 20 bringen mehr Müdigkeit als Muskel.",
@@ -5006,4 +5104,20 @@ export const DE: Table = {
   "Are you a yoga teacher? Write to us to hold your classes in MuW.":
     "Du unterrichtest Yoga? Schreib uns, um deine Stunden in MuW zu geben.",
   "Delete class": "Stunde löschen",
+
+  // src/explore/seasons.ts (TASK-595 part A1: the shapes of the season; the agent's translation of the user's texts of 2026-12-08 (previsione))
+  CHRISTMAS: "WEIHNACHTEN",
+  "NEW YEAR": "NEUJAHR",
+  "VALENTINE'S DAY": "VALENTINSTAG",
+  EASTER: "OSTERN",
+  "WORLD HEART DAY": "WELTHERZTAG",
+  HALLOWEEN: "HALLOWEEN",
+  SPRING: "FRÜHLING",
+  "SUMMER SOLSTICE": "SOMMERSONNENWENDE",
+  "SHAPE OF THE WEEK": "FORM DER WOCHE",
+  "A shape for the season, ready near you.":
+    "Eine Form zur Jahreszeit, fertig in deiner Nähe.",
+  "This week's shape, ready near you.": "Die Form dieser Woche, fertig in deiner Nähe.",
+  "until {date}": "bis {date}",
+  // end of TASK-595 part A1
 };

@@ -1,6 +1,6 @@
 # TASK-600 — I piani a forme: un piano 5K/10K dove ogni corsa è una forma
 
-**Stato**: In corso (parte 0, A e B in `main`; C pronta #2247; prossima D) · **ADR**: ADR-0466 (accettata)
+**Stato**: In corso (0, A, B, C in `main`; D in bozza #2251, aspetta la prova e il sì dell'utente) · **ADR**: ADR-0466 (accettata)
 **Fase**: 5 · **Branch della parte 0**: `docs/TASK-600-part-0` (senza PR)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
 5» dell'utente ai suggerimenti medi dell'analisi di mercato (§4b punto 8);
@@ -255,9 +255,33 @@ distanza scelta a mano torna alle parole di sempre. Il blocco i18n
 ma serviva qui per i test delle tabelle). `problems.ts` non è stato
 toccato. Test nuovi, nessun test esistente cambiato.
 
-**Parte D** (dopo #2247 in `main`): accendere `SHAPE_PLANS_ON`, più
-`docs/sports/gym.md`. Serve il via del Coordinatore, la prova
-dell'utente sul telefono e il suo sì dato al Coordinatore.
+**Esito C**: #2247 in `main` 0a30f409.
+
+**Parte D** (2026-12-09): PR **in bozza** #2251 (`feat/TASK-600-d-switch-on`,
+c7585f19), con il via del Coordinatore:
+- `SHAPE_PLANS_ON = true`;
+- la nota di sicurezza alla prima apertura: una volta sopra la scheda di
+  oggi di un piano a forme, finché non si tocca «OK» (`gym/shapeNoteSeen.ts`,
+  `GymDrawGuide.tsx`). Sta nella stessa PR dell'accensione, come chiesto dal
+  Coordinatore.
+
+Il «visto» è del telefono, non dell'account, come l'avviso dell'acqua: il
+cambio di account e «Delete account» non lo cancellano. Nessun testo nuovo.
+`docs/sports/gym.md` è aggiornato su questo branch.
+
+**Passaggio di consegne** (la sessione del task si chiude qui; si riparte da
+questo file):
+1. L'utente prova la #2251 sul telefono (build di prova o simulatore, nel
+   turno del Coordinatore). Cosa provare:
+   - una guida «Toward 10 km» con «A shape every run»;
+   - la nota una volta sola;
+   - «Draw: Circle · 4 km» apre «Draw» con il cerchio;
+   - una forma che non entra offre «Try the circle» e «Record freely».
+2. L'utente dice sì al Coordinatore → la #2251 esce dalla bozza, si unisce
+   main e si manda «#2251 pronta <sha>».
+3. Al merge, il Coordinatore pubblica l'OTA (col sì dell'utente). Poi la
+   chiusura: STATUS → COMPLETATI, questo file a `Done`, la riga d'esito
+   sotto.
 
 ## File toccati
 
@@ -311,12 +335,15 @@ apps/mobile/src/route/RoutePanel.tsx
 apps/mobile/src/i18n/it.ts, de.ts, es.ts, fr.ts (blocco «TASK-600 part C»)
 ```
 
-Parte D (previsti):
+Parte D (fatti, #2251 in bozza):
 
 ```
-apps/mobile/src/gym/shapePlansOn.ts               (l'interruttore)
-apps/mobile/src/gym/*.test.ts(x) che lo mockano   (se serve)
-docs/sports/gym.md                                (batch documenti)
+apps/mobile/src/gym/shapePlansOn.ts           (l'interruttore)
+apps/mobile/src/gym/shapeNoteSeen.ts          (nuovo)
+apps/mobile/src/gym/shapeNoteSeen.test.ts     (nuovo)
+apps/mobile/src/gym/GymDrawGuide.tsx
+apps/mobile/src/gym/ShapeRunToday.test.tsx
+docs/sports/gym.md                            (branch documenti)
 ```
 
 ## Fuori scope

@@ -676,6 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0468 — La forma di gruppo (TASK-602): un gruppo disegna insieme una forma grande da un percorso già fatto, tagliata in pezzi uguali lungo la strada, uno a testa; «pezzo fatto» dal server con `score_track` (copertura ≥ 80 %), legato alla corsa in modo esplicito; cooperativa, nessuna classifica; mai la traccia di un altro; motore invariato, nessuna AI · 2026-12-08 · Proposta
 
 ## Voci nuove
 
@@ -11361,3 +11362,59 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0468 — La forma di gruppo: un percorso vero tagliato in pezzi, uno a testa, senza gara
+
+**Data**: 2026-12-08 · **Stato**: Proposta (parte 0 di TASK-602; le scelte
+di prodotto sono dell'utente, le tecniche decise dall'agente su delega
+dell'utente) · **Task**: TASK-602
+
+**Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 10) propone che
+un gruppo disegni insieme una forma grande, ognuno correndo un pezzo;
+l'utente ha detto sì il 2026-12-08. Il Gioca ha già squadre e sfide a pezzi
+(ADR-0255), ma la forma è astratta e i pezzi si riempiono di metri corsi
+ovunque. I gruppi (ADR-0402) hanno membri, ruoli e uscite che tengono un
+percorso come un Preferito. I concorsi sono stati tolti (ADR-0453).
+
+**Decisione (proposta)**:
+
+1. **La forma è un percorso già fatto dal motore** (Draw o un Preferito),
+   tenuto come le uscite di gruppo (linea, distanza, somiglianza). Nessuna
+   AI; il motore non cambia.
+2. **I pezzi sono un taglio puro** della linea in N tratti di lunghezza
+   uguale, misurati in metri sul piano proiettato; lo stesso taglio sul
+   server (`group_shape_rules.py`) e sul telefono (`shapePieces.ts`), con
+   fixture comuni. Il taglio non si salva.
+3. **«Pezzo fatto» lo decide il server** con `route_engine.track_score`
+   sulla traccia salvata: `covered ≥ 0,8` del tratto, corsa di chi tiene il
+   pezzo, registrata da MuW, dello sport della forma, nella finestra (+ 3 h
+   di grazia).
+4. **Il legame corsa → pezzo è esplicito** (`POST
+   /group-shapes/{id}/pieces/{n}/run`), non un aggancio nel salvataggio:
+   `activities.py` non cambia, nessuna corsa riempie un pezzo per caso.
+5. **Tabelle nuove** `group_shapes` e `group_shape_pieces` (una
+   migrazione, numero dal Coordinatore); nessuna colonna nuova in `groups`,
+   `group_runs`, `runs`.
+6. **Cooperativa**: nessuna classifica, nessun tempo a confronto, nessun
+   «perso»; una forma scaduta resta colorata a metà.
+7. **Privacy**: la forma la vedono solo i membri; di un pezzo, nome e foto
+   di chi lo tiene o l'ha fatto; un pezzo fatto si colora col tratto
+   pianificato, **mai con la traccia vera**, né orari o passo. Una frase
+   nuova dell'informativa prima dell'OTA.
+8. **Dietro un interruttore** (`GROUP_SHAPES_ON`, 404 da spento) fino
+   alla privacy online e al sì dell'utente.
+
+**Da decidere con l'utente** (TASK-602, «Le domande»): chi avvia, come si
+assegnano i pezzi, la finestra di tempo, cosa vedono i membri, il post
+della forma finita, i testi in 5 lingue.
+
+**Alternative scartate**: allargare le squadre del Gioca (le squadre non
+sono i gruppi, e i loro pezzi non hanno strada); riempire i pezzi coi metri
+ovunque (non disegna niente sulla mappa); un aggancio automatico nel
+salvataggio della corsa (`activities.py` è un file caldo, e una corsa
+qualsiasi vicino al tratto riempirebbe il pezzo senza volerlo); mostrare le
+tracce vere (dice dove e quando ognuno corre).
+
+**Conseguenze**: un passo del server con la migrazione, un OTA, nessun
+taglio nativo, motore invariato. Il «pezzo fatto» dipende da una soglia da
+tarare su corse vere nella parte A.

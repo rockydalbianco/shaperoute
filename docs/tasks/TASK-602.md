@@ -1,0 +1,279 @@
+# TASK-602 — La forma di gruppo: un gruppo disegna insieme una forma grande, un pezzo a testa
+
+**Stato**: In corso (parte 0: solo documenti) · **ADR**: ADR-0468 (bozza)
+**Fase**: 5 · **Branch della parte 0**: `docs/TASK-602-part-0` (senza PR)
+**Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
+5» dell'utente ai suggerimenti medi dell'analisi di mercato (§4b punto 10).
+**Migrazione della parte A**: da chiedere a fork 6 (la `0113` è della mappa
+Live, `0114` di 596 A, `0115` di 597 A; il registro dice «prossima libera
+0116»): scritta qui come `01NN` finché non arriva.
+
+## Obiettivo
+
+Un **gruppo** (TASK-495) disegna insieme **una forma grande** sulla mappa:
+il percorso vero della forma è tagliato in **pezzi**, ogni membro ne corre
+(o pedala) uno, e la forma **si colora sulla mappa** a mano a mano che i
+pezzi sono fatti. Quando l'ultimo pezzo è fatto, la forma è del gruppo.
+
+È **cooperativa, non un concorso**: niente classifica, niente vincitori,
+niente tempi messi a confronto. I concorsi sono stati tolti con TASK-578
+(ADR-0453) e non tornano da qui.
+
+**Il principio resta**: l'AI interpreta la richiesta, il Route Engine
+decide il percorso. Qui non c'è AI: la forma è un percorso già fatto dal
+motore (Draw, un Preferito), i pezzi sono un taglio geometrico puro del
+percorso, il controllo «pezzo fatto» è il punteggio della traccia che il
+motore ha già (`track_score.py`).
+
+## Contesto da leggere
+
+- `out/analisi-mercato-2026-12-07/ANALISI.md` §4b punto 10 (nella copia
+  principale, fuori da git).
+- `docs/GIOCO.md` §6 (squadre, sfide e pezzi del Gioca) e ADR-0255.
+- `docs/GRUPPI.md` §2–§6, §11 (gruppi, ruoli, uscite, privacy) e ADR-0402
+  con le precisazioni A, C, E (in `DECISIONS.md`, con grep).
+- `docs/EVENTI.md` §3, §12 (le corse di gruppo con percorso: come tengono
+  la linea).
+- `docs/ROUTE_ENGINE.md` §5 (il punteggio della traccia, ADR-0090).
+
+## Chi tiene i file oggi (controllato il 2026-12-08)
+
+- **TASK-495 (Gruppi) è Done** dal 2026-12-02: 0, A–D, E1, E2 e le privacy
+  in `main` (`archive/COMPLETATI.md`, riga 136). Nessuna PR aperta di
+  TASK-495. La chat di gruppo (E) è in `main`; restano solo OTA e prove sul
+  telefono. Il brief diceva «495 E ancora aperta»: nel repository non lo è
+  più, ma i file dei gruppi restano **condivisi** e si prendono a turno.
+- **PR aperte** il 2026-12-08 che toccano file vicini:
+  - `apps/mobile/src/i18n/{de,es,fr,it}.ts`: #2215 (584), #2213 (595),
+    #2212 (552);
+  - `packages/shared-types/src/index.ts`: #2212 (552), #2211 (592 A).
+  - Nessuna PR aperta tocca `apps/mobile/src/groups/**`,
+    `apps/mobile/src/groupRuns/**`, `apps/mobile/src/game/**`,
+    `services/api/shaperoute_api/push.py`, `groups.py`, `group_runs.py`,
+    `game_*.py` o `activities.py`.
+- **Vicini**: TASK-597 (check-in di sicurezza, migrazione 0115) e TASK-592
+  (mappa Live, 0113) possono toccare `push.py`, `App.tsx` e `i18n` a turno;
+  TASK-596 (galleria, 0114) tocca il Feed.
+- **File occupati che questa task non modifica oggi**: tutti quelli sopra.
+  La parte 0 tocca solo questo file e `DECISIONS.md` (righe nuove).
+
+## Cosa c'è oggi (letto dal codice il 2026-12-08)
+
+- **Il Gioca ha già squadre e pezzi** (TASK-296 C, ADR-0255, `GIOCO.md`
+  §6): una **squadra** (codice di 6 caratteri, fino a 20 iscritti,
+  `game_teams.py`) crea una **sfida** su una forma del catalogo tagliata in
+  **N pezzi uguali** (2–20, `game_rules.pieces_of`); un iscritto tocca un
+  pezzo libero («Take this piece»), lo tiene uno alla volta, lo riempie coi
+  **metri** delle sue corse ovunque le faccia (`game_challenges.fill`,
+  chiamato da `game.after_run_saved` dentro il salvataggio in
+  `activities.py`); scadenza 1–30 giorni (7 di default), 3 ore di grazia;
+  «Complete! Your team drew it together.»; push `piece_done`,
+  `challenge_done`, `challenge_ending`. I compagni vedono nome, foto, pezzi
+  e metri, **mai tracce, orari o luoghi**. Nell'app: `game/TeamView.tsx`,
+  `NewChallenge.tsx`, `ChallengeView.tsx`, `pieceSegments.ts` (il taglio
+  uguale a quello del server).
+- **La differenza** con la forma di gruppo: nel Gioca la forma è un
+  **disegno astratto** e i pezzi si riempiono di metri corsi dove capita;
+  qui la forma è un **percorso vero** in un posto vero, e ogni pezzo si
+  corre **lungo il suo tratto di strada**. Si riusano l'idea, le regole dei
+  pezzi (uno alla volta, «Leave», scadenza, grazia), i testi già tradotti
+  dove calzano e il taglio a lunghezze uguali; non le tabelle (le squadre
+  non sono i gruppi).
+- **Le uscite di gruppo** (TASK-495 C, ADR-0402 C, `GRUPPI.md` §6) sono le
+  corse di gruppo di TASK-309 con `group_id`: tengono il percorso come un
+  Preferito (`group_runs.line`, `distance_m`, `route_m`, `similarity`,
+  `walks`, `shape`/`word`), le crea ogni membro, admin e co-admin
+  annullano; visibilità `group` o `everyone`. La forma di gruppo nasce
+  allo stesso modo: **da un percorso già fatto** (Draw o un Preferito).
+- **Il motore giudica già una traccia contro un percorso**:
+  `route_engine.track_score.score_track(track, route, similarity, walks)`
+  dà `covered` (la parte del percorso corsa, entro 40 m) e `on_route`;
+  l'API lo usa senza grafo stradale (`track_scores.py`). Il motore **non
+  cambia**.
+- **Limiti di distanza del motore**: corsa 1–50 km, bici 10–30 km (le
+  altre attività nei loro file). Una forma di gruppo per 6 persone a 5 km
+  ciascuna (30 km) entra.
+
+## Il disegno (scelte tecniche dell'agente, su delega dell'utente)
+
+1. **Un modulo nuovo, tabelle nuove.** `group_shapes.py` (API) con due
+   tabelle: `group_shapes` (il gruppo, chi l'ha creata, lo sport, la linea
+   e i campi del Preferito come `group_runs`, N pezzi, `starts_at`,
+   `ends_at`, `cancelled_at`, `done_at`) e `group_shape_pieces` (forma,
+   numero, chi lo tiene e da quando, chi l'ha fatto, con quale corsa,
+   `covered`, quando). Nessuna colonna nuova in `groups`, `group_runs` o
+   `runs`.
+2. **I pezzi sono un taglio puro del percorso vero**, a lunghezze uguali
+   lungo la linea, misurate **in metri sul piano proiettato** (non in
+   gradi), come `pieces_of` ma sulla linea geografica: modulo puro nuovo
+   `group_shape_rules.py`, con test deterministici; lo stesso taglio in
+   `apps/mobile/src/groupShapes/shapePieces.ts`, controllato sulle stesse
+   fixture. Il taglio non si salva: si ricava da linea e N.
+3. **Ogni pezzo ha un inizio e una fine sulla strada**; si corre in un
+   senso solo (quello della forma). Arrivare all'inizio è libero.
+4. **«Pezzo fatto» lo decide il server**, dalla traccia salvata in `runs`
+   giudicata con `score_track` contro il tratto del pezzo: fatto se
+   `covered ≥ 0,8` (costante `PIECE_COVERED`, da tarare nella parte A su
+   corse vere). La corsa deve essere di chi tiene il pezzo, registrata da
+   MuW (`source = 'muw'`), dello sport della forma, iniziata dopo `held_at`
+   e prima della scadenza (+ 3 h di grazia, come il Gioca).
+5. **Il collegamento corsa → pezzo è esplicito**, non un aggancio nel
+   salvataggio: «Start» dal pezzo apre la registrazione con il tratto come
+   percorso; salvata la corsa, l'app chiama
+   `POST /group-shapes/{id}/pieces/{n}/run {run_id}`; dal pezzo si può anche
+   scegliere «Use a run I did» fra le proprie corse dopo `held_at`. Così
+   `activities.py` (file caldo) **non cambia** e una corsa non riempie mai
+   un pezzo per sbaglio.
+6. **Una forma attiva per gruppo alla volta**; da 2 a 20 pezzi, mai più
+   dei membri del gruppo al momento della creazione (scelta da confermare
+   con la domanda 2).
+7. **Le push** in `push.py`: `group_shape_new` (ai membri, con «Mute» del
+   gruppo), `group_shape_piece_done` (ai membri che hanno un pezzo o hanno
+   corso), `group_shape_done` (a tutti i membri), `group_shape_ending` un
+   giorno prima, da un orologio come `ChallengeClock`.
+8. **Un interruttore** `GROUP_SHAPES_ON` (server, 404 finché spento) e uno
+   nell'app: niente si vede prima della frase dell'informativa online.
+9. **Chi esce dal gruppo** lascia il pezzo tenuto (torna libero); i pezzi
+   già fatti restano fatti, col nome tolto se cancella l'account. Forma
+   cancellata col gruppo (`ON DELETE CASCADE`). Blocchi: valgono quelli del
+   gruppo (ADR-0402), nessuna regola nuova.
+
+## Le parti
+
+Una PR per parte; prima del codice di ogni parte, la lista dei file al
+Coordinatore; per ogni PR «#NNNN pronta <sha>» al Coordinatore, che mergia.
+**Nessun codice prima delle risposte dell'utente e del via di fork 6.**
+
+- **0 — Documenti** (questo branch, senza PR): questo file, ADR-0468.
+- **A — API e migrazione**: `01NN_group_shapes.sql`, `group_shapes.py`,
+  `group_shape_rules.py` (puro), le push, i tipi in `shared-types`, i test;
+  `API.md` «Group shapes», `DATABASE.md` in una PR di soli documenti.
+  Dietro `GROUP_SHAPES_ON`.
+- **B — App: creare e tenere un pezzo**: «New group shape» nella pagina del
+  gruppo (da Draw o da un Preferito), la pagina della forma con la mappa e
+  i pezzi, «Take this piece», «Leave», «Start» con il tratto come
+  percorso, il collegamento della corsa, `i18n`.
+- **C — La forma finita**: la carta nella pagina del gruppo, il post della
+  forma finita (domanda 5), le push che aprono la forma.
+- **Privacy**: la frase dell'informativa nelle cinque lingue
+  (`about/content/*`, `site/privacy`), approvata dall'utente, online
+  **prima** dell'OTA che accende la forma di gruppo.
+- **Accensione**: `GROUP_SHAPES_ON` sul server e nell'app, col sì
+  dell'utente (passo del server e OTA dal Coordinatore).
+
+## Server, motore, migrazione
+
+- **Server**: sì (parte A): un modulo, due tabelle, un orologio per
+  «1 day left», quattro push. Un passo del server col sì dell'utente.
+- **Motore**: **nessuna modifica**. L'API usa `score_track` e la geometria
+  di `route_engine.geo` già importate; nessun `SAME_ROUTES_AS`, nessun
+  `engine.zip` nuovo (se `schemas.py` non cambia; i corpi nuovi stanno in
+  `group_shapes.py`).
+- **Migrazione**: una, numero da fork 6 (`01NN`), dopo le 0113–0115.
+- **Nativo**: nessuno. Solo JS: esce con un OTA.
+
+## Privacy: chi vede la traccia di chi
+
+Proposta (da confermare con la domanda 4):
+
+- La **forma** (la linea del percorso e dove sta) la vedono **solo i
+  membri del gruppo**, come le uscite «Members only».
+- Di ogni pezzo i membri vedono: il numero, se è libero, preso o fatto,
+  **nome e foto** di chi lo tiene o l'ha fatto.
+- **Nessuno vede la traccia vera di un altro**, né orari, passo o tempo:
+  un pezzo fatto si colora con **il tratto pianificato**, non con la
+  traccia. La corsa resta con la visibilità che ha nel suo account.
+- I dati nuovi (la forma, chi tiene e chi ha fatto un pezzo, il legame
+  con la corsa) si cancellano con l'account (nome tolto, pezzo che resta
+  fatto senza nome) e col gruppo.
+- La frase dell'informativa, in inglese, da approvare (proposta):
+
+  > If you take part in a group shape, the group's members see which piece
+  > you hold or finished, with your name and photo. They never see your
+  > track, your times or where you were. We delete this when you delete
+  > your account.
+
+## Le domande per l'utente (una alla volta, ognuna con la proposta)
+
+1. **Chi avvia una forma di gruppo.** Proposta: **ogni membro**, come le
+   uscite; admin e co-admin possono annullarla; una sola forma attiva per
+   gruppo.
+2. **Come si assegnano i pezzi.** Proposta: **ognuno sceglie** un pezzo
+   libero sulla mappa («Take this piece»), uno alla volta, come nel Gioca;
+   N lo sceglie chi crea, da 2 al numero dei membri (al più 20).
+3. **La finestra di tempo.** Proposta: **da 1 a 30 giorni, 7 di default**,
+   con 3 ore di grazia per le corse in coda; scaduta, la forma resta
+   com'è, colorata a metà, senza «fallito».
+4. **Cosa vedono i membri.** Proposta: la forma sulla mappa, i pezzi coi
+   nomi e le foto, il tratto pianificato colorato quando è fatto; **mai la
+   traccia vera, orari o passo** degli altri.
+5. **Il post della forma finita.** Proposta: la carta «Done together» nella
+   pagina del gruppo e una push a tutti; **chi ha corso un pezzo** può
+   pubblicarla nel Feed con un tocco, visibile ai membri del gruppo (in un
+   gruppo Public anche «Everyone»), con la forma colorata per persona e
+   «Drawn by {count} members of {group}», senza nomi fuori dal gruppo.
+6. **I testi** in en/it/de/fr/es: la lista nella parte B, approvata in un
+   blocco (proposta pronta quando si arriva lì).
+
+Le risposte si scrivono qui sotto, con la data.
+
+### Risposte
+
+(nessuna ancora)
+
+## File toccati
+
+Parte 0 (questo branch, senza PR):
+```
+docs/tasks/TASK-602.md   (nuovo)
+docs/DECISIONS.md        (ADR-0468: la riga nell'Indice e la voce in fondo)
+```
+
+Parte A (lista provvisoria, da mandare al Coordinatore prima del codice):
+```
+services/api/migrations/01NN_group_shapes.sql          (nuovo; numero da fork 6)
+services/api/shaperoute_api/group_shapes.py            (nuovo: rotte, chi vede, orologio)
+services/api/shaperoute_api/group_shape_rules.py       (nuovo, puro: il taglio, «pezzo fatto»)
+services/api/shaperoute_api/app.py                     (install_group_shapes, una riga)
+services/api/shaperoute_api/push.py                    (quattro Kind, i testi)
+services/api/shaperoute_api/notification_list.py       (le nuove nella campanella, se servono)
+services/api/tests/test_group_shapes.py, test_group_shape_rules.py   (nuovi)
+packages/shared-types/src/groupShapes.ts               (nuovo), src/index.ts (export)
+packages/shared-types/fixtures/group-shape*.json       (nuove)
+packages/shared-types/test/groupShapes.test.ts         (nuovo)
+docs/API.md, docs/DATABASE.md                          (PR di soli documenti)
+```
+
+Parte B (provvisoria):
+```
+apps/mobile/src/groupShapes/                           (nuova: api, pagina, mappa, shapePieces.ts, test)
+apps/mobile/src/groups/GroupPage.tsx (+test)           (la carta e «New group shape»)
+apps/mobile/src/notifications/notificationTap.ts (+test)  (le push aprono la forma)
+apps/mobile/src/i18n/{de,es,fr,it}.ts                  (i testi, a turno)
+```
+`App.tsx` e `activities.py` non cambiano: la pagina passa da una «porta»
+come `groupDoor.ts`, la corsa si lega dopo il salvataggio.
+
+Parte C e privacy: la lista quando ci si arriva.
+
+## Criteri di accettazione (della task intera)
+
+- Un membro crea una forma da un percorso già fatto; i pezzi sono gli
+  stessi sul telefono e sul server (fixture comuni).
+- Una corsa che segue il tratto (≥ 80 %) lo fa «fatto»; una che non lo
+  segue, o di un altro, o fuori tempo, no — test deterministici su tracce
+  finte.
+- Nessuna risposta dell'API dà la traccia, gli orari o il passo di un
+  membro a un altro.
+- Il motore non cambia; nessuna AI in nessun punto.
+- Spento, l'API risponde 404 e l'app non mostra niente.
+
+## Fuori scope
+
+Classifiche, tempi a confronto, premi in denaro, forme fra gruppi diversi,
+forme per le squadre del Gioca (restano come sono), pezzi assegnati
+dall'AI, una forma generata apposta più grande di quanto il motore fa oggi.
+
+## Esito
+
+(parte 0 in corso)

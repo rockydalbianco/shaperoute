@@ -139,6 +139,25 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     sotto («Privacy»), inglese e italiano, coi 7 giorni per l'elenco di
     chi ha tifato. Le etichette degli store restano da rivedere e le
     cambia l'utente, col suo sì, prima dell'accensione.
+13. **Gli schermi della mappa (bozze)** — «Sì, vanno bene»
+    (2026-12-08): quattro bozze disegnate, base per la parte D.
+    (1) Feed: pulsante «Map» a destra del titolo «Live», sopra la fila.
+    (2) Mappa a tutto schermo: chi segui con la foto sulla posizione
+    esatta; toccando esce la scheda in basso con nome, sport, distanza e
+    tempo e i pulsanti «Cheer», «Follow live», «Invite», «Message»; in
+    alto il tasto indietro e un tasto che apre l'impostazione.
+    (3) Lo sconosciuto: puntino grigio dentro un cerchio (la cella di
+    500 m); scheda con nome utente, sport, distanza, tempo, la riga
+    «Approximate position», i quattro tifi pronti e «Profile».
+    (4) Impostazione «Who can see me on the Live map»: Nobody ·
+    Followers · Everyone a scelta singola, una riga di spiegazione sotto
+    ognuna, «I am 18 or older» sotto «Everyone», l'interruttore «Mute
+    cheers». **Conseguenza mostrata e accettata con gli schermi**: chi
+    sceglie «Followers» o «Everyone» compare ai suoi follower anche nella
+    fila «Live» del Feed. **Restano da approvare** i testi nati con le
+    bozze: le tre righe di spiegazione, «Approximate position», il titolo
+    «Live map», «Follow live», «Message», «Profile» (chiesti all'utente
+    subito dopo).
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -157,6 +176,7 @@ risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
 | 2026-12-07 17:13:52 | scelte 6–10: «Sì, tutte» |
 | 2026-12-07 17:22:13 | i testi en/it: «Sì, approvo» |
 | 2026-12-07 17:24:20 | il paragrafo della privacy «Live map»: «Sì, approvo» |
+| 2026-12-08 15:36 circa | scelta 13, le bozze degli schermi: «Sì, vanno bene» |
 
 ## Proposta
 
@@ -447,6 +467,13 @@ codice e va al Coordinatore prima del codice.
   riletta sul codice, mandata al Coordinatore (fork 6) con la richiesta
   del numero di migrazione. Incrocio nuovo: TASK-597 su `live_shares.py`
   e `site/live/**`.
+- 2026-12-08 (sera): parte A scritta, PR #2211 (migrazione 0113,
+  `live_map.py`, 28 test, tipi condivisi, dietro `LIVE_MAP_ON`); un test
+  dell'app rosso (`fixtureContract.test.ts`: i fixture `live-map` e
+  `live-map-pref` non li legge ancora nessuno) chiuso con due voci in
+  `NOT_READ_BY_THE_APP`, 15° file approvato dal Coordinatore — **escono
+  nella parte D**, quando un test dell'app legge i due fixture. Bozze
+  degli schermi mostrate all'utente e approvate (scelta 13).
 - **Da dove riparte la parte A**: rileggere sul codice la lista dei file
   di A (`live_shares.py`: come si leggono le live visibili e dove stanno
   i punti; `follows.py`, i blocchi), chiedere al Coordinatore il numero

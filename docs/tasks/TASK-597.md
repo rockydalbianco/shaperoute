@@ -293,8 +293,8 @@ Ai contatti (email e push; lingua dell'app di chi è uscito):
 | Smettere | Don't send me these emails | Non mandarmi più queste email |
 
 Il 112 nel testo italiano; in inglese «your local emergency number»
-(l'app è anche fuori dall'Europa). I testi evitano il genere («fermo» è
-l'unica eccezione, come nel resto dell'app).
+(l'app è anche fuori dall'Europa). I testi evitano il genere di chi è
+uscito («non ti muovi», «il telefono è fermo»).
 
 ### Privacy — bozza, da approvare dall'utente
 

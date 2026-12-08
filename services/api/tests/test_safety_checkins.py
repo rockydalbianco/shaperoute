@@ -29,6 +29,7 @@ from shaperoute_api.push import Pusher
 from shaperoute_api.safety_checkins import (
     ALERT_LINK_LIFE,
     ANSWER_WITHIN,
+    MAX_ALERT_TRIES,
     MAX_SAVED_CONTACTS,
     RESEND_AFTER,
     STILL_AFTER,
@@ -1039,6 +1040,134 @@ def test_i_m_ok_while_the_chat_is_written_takes_the_share_back(
     # bob does not keep the share, and the last word is «ada is OK».
     assert share_row(database, live)["recipients"] == 0
     assert [m["data"]["kind"] for m in told(expo, "bob")] == ["safety_ok"]
+
+
+def test_i_m_ok_between_two_contacts_stops_the_warning(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada, bob = person(app, "ada"), person(app, "bob")
+    cleo = person(app, "cleo")
+    for other in (bob, cleo):
+        follow(app, ada, other)
+        follow(app, other, ada)
+    phone(app, ada, "ada", "it")
+    phone(app, bob, "bob", "it")
+    phone(app, cleo, "cleo", "it")
+    contacts = [
+        added(app, ada, public_id=public_id(app, bob)).json()["id"],
+        added(app, ada, public_id=public_id(app, cleo)).json()["id"],
+        added(app, ada, email=ANNA).json()["id"],
+    ]
+    live = share(app, ada)
+    at(app, ada, live, wall, HOME)
+    assert armed(app, ada, live, contacts).status_code == 200
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    real = pusher.deliver
+
+    def deliver(event: Any) -> bool:
+        left: bool = real(event)
+        if event.kind == "safety_alert" and event.recipient_id is not None:
+            # Expo was slow for bob: «I'm OK» came before cleo's turn.
+            answer = app.post(
+                f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada
+            )
+            assert answer.status_code == 200, answer.text
+        return left
+
+    monkeypatch.setattr(pusher, "deliver", deliver)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == [
+        "safety_alert",
+        "safety_ok",
+    ]
+    assert "safety_alert" not in [m["data"]["kind"] for m in told(expo, "cleo")]
+    assert "alert" not in [letter.kind for letter in mailer.letters]
+    assert share_row(database, live)["recipients"] == 0
+
+
+def token_hash_of(database: Database, live: str) -> bytes:  # noqa: F811
+    with database.connect() as conn:
+        row = conn.execute(
+            "SELECT alert_token_hash FROM safety_checkins WHERE share_id = %s",
+            (live,),
+        ).fetchone()
+    assert row is not None
+    return bytes(row["alert_token_hash"])
+
+
+def test_once_the_letter_left_its_link_keeps_working(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+) -> None:
+    state = app.app.state  # type: ignore[attr-defined]
+    ada, _, live = out(app, wall)
+    state.pusher = Pusher(
+        database,
+        Expo(send=Flaky(expo)),
+        run=lambda task: task(),
+        later=lambda *_: None,
+    )
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    # bob's push did not leave, the letter did.
+    token = alert_token(mailer.letters)
+    before = token_hash_of(database, live)
+    wall.t += RESEND_AFTER
+    assert turn(app, database, wall) == 1
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == ["safety_alert"]
+    assert token_hash_of(database, live) == before
+    page = app.get("/live/checkin", params={"t": token}).json()
+    assert page["alert"] is not None
+    assert page["live"]["points"]
+
+
+def test_a_warning_that_never_leaves_is_logged_at_the_last_try(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    state = app.app.state  # type: ignore[attr-defined]
+    ada, _, live = out(app, wall)
+
+    def nobody(call: Any) -> Any:
+        if b"safety_alert" in (call.body or b""):
+            raise OSError("no network")
+        return expo(call)
+
+    state.pusher = Pusher(
+        database, Expo(send=nobody), run=lambda task: task(), later=lambda *_: None
+    )
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    with caplog.at_level("ERROR", logger="shaperoute_api.safety_checkins"):
+        turn(app, database, wall)
+        for _ in range(MAX_ALERT_TRIES - 1):
+            assert not [r for r in caplog.records if r.levelname == "ERROR"]
+            wall.t += RESEND_AFTER
+            assert turn(app, database, wall) == 1
+        errors = [r for r in caplog.records if r.levelname == "ERROR"]
+        assert [r.getMessage() for r in errors] == [
+            f"safety check-ins: a warning did not leave after {MAX_ALERT_TRIES} tries"
+        ]
+        # No more tries.
+        wall.t += RESEND_AFTER
+        assert turn(app, database, wall) == 0
 
 
 def test_switched_off_nothing_is_there(

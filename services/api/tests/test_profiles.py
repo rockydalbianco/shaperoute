@@ -366,6 +366,7 @@ def test_another_member_sees_the_profile_and_never_the_email(
         "reactions": 0,
         # No drawing, no badge yet (TASK-341).
         "badges": [],
+        "plays_matches": None,
         # No run, no personal best yet (TASK-368).
         "personal_bests": [],
         "vo2max": None,
@@ -378,8 +379,11 @@ def test_another_member_sees_the_profile_and_never_the_email(
     assert "runner@" not in answer.text.lower()
     for hidden in ("email", "id", "role", "created_at", "password_hash"):
         assert hidden not in seen
-    # The owner sees the same page the others do.
-    assert client.get(f"/users/{mine['public_id']}", headers=headers).json() == seen
+    # The owner sees the same page the others do, and whether it recorded a
+    # match, for its own «Badges» (TASK-552 part G3).
+    own = client.get(f"/users/{mine['public_id']}", headers=headers).json()
+    assert own["plays_matches"] is False
+    assert {**own, "plays_matches": None} == seen
 
 
 def test_the_picture_comes_with_the_profile(client: TestClient) -> None:

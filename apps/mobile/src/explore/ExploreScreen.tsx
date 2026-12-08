@@ -92,7 +92,7 @@ type Props = {
    * position is asked, as «Draw» asks it; without it, no button. */
   onMyPosition?: () => void;
   /** «Draw it near me» of the shapes of the season (TASK-595): the app's
-   * door to «Draw»; without it, no such card. */
+   * door to «Draw»; without it (a test of this screen), no season row. */
   drawAgainDoor?: DrawAgainDoor;
 };
 
@@ -402,17 +402,20 @@ export function ExploreScreen({
               </Cascade>
             )}
             {/* The shapes of the season (TASK-595, ADR-0461): under the city,
-            for the runs; off until the user's look on the phone. */}
-            {SEASONS_ON && activityParam(activity) === "" && (
-              <SeasonRow
-                apiUrl={apiUrl}
-                near={near}
-                width={contentWidth}
-                card={routeCard}
-                activity={activity}
-                drawAgainDoor={drawAgainDoor}
-              />
-            )}
+            for the runs, with the app's door to «Draw» (none in a test of
+            this screen alone, as in «Feed»); behind SEASONS_ON. */}
+            {SEASONS_ON &&
+              drawAgainDoor !== undefined &&
+              activityParam(activity) === "" && (
+                <SeasonRow
+                  apiUrl={apiUrl}
+                  near={near}
+                  width={contentWidth}
+                  card={routeCard}
+                  activity={activity}
+                  drawAgainDoor={drawAgainDoor}
+                />
+              )}
             {/* Under «Near me», the towns around the start (TASK-236); the page
             has the maps' credit when it has routes. */}
             {onCity && city === null && (

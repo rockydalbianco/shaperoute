@@ -214,6 +214,35 @@ confermare dall'utente**: un «sì» alle figure così come sono. Da guardare:
   poco: se l'utente vuole, si alza il busto del Baby cobra;
 - Wild thing visto di fronte è la figura più strana del gruppo.
 
+## Parte A2 — Baby cobra e merge (2026-12-08)
+
+L'utente ha visto le foto della A2 e ha chiesto di alzare il busto del
+Baby cobra («Sì, alzalo»): il torso passa da 112° a 124°, sempre sotto i
+136° del Cobra intero. Foto: `out/yoga-corsi/v2/shots/a2-it-2b-babycobra.png`.
+PR #2205 unita in main e5dda647. I nomi e i testi delle altre 12 pose
+restano una previsione da confermare.
+
+## Parte A3 — testi e una scelta (2026-12-08)
+
+I testi sono in `out/yoga-corsi/v2/TESTI-A3.md` nel checkout principale e
+sono stati mandati all'utente.
+
+**Scelta dell'utente («Sì, toglilo»):** «Sage twist» è la stessa posa di
+«Seated twist» dello stretching (`seatedTwist`). Si toglie, e `seatedTwist`
+prende il nome sanscrito «Marichyasana III» in `sanskrit.ts`, come
+`overheadReach` e `glute` nella A1. Restano 19 esercizi nuovi, 49 in
+tutto. La pagina «Posizioni» passa da 86 a 105: 18 nuove col nome
+(«Seated cat-cow» non ce l'ha) più Seated twist.
+
+Le figure, decise dall'agente su delega dell'utente:
+
+- 9 viste di lato;
+- i 5 respiri usano la figura di «Easy seat» con un respiro più ampio;
+- 2 viste di fronte (Seated side bend, Revolved head to knee);
+- 3 viste dall'alto con `above` (Seated wide-angle fold, Reclined eagle
+  twist, Body scan). Body scan, visto dall'alto, così non si confonde con
+  «Resting breath», che è visto di lato.
+
 ## File toccati
 
 Parte 0: `docs/tasks/TASK-584.md`, `docs/STATUS.md`, `docs/DECISIONS.md`

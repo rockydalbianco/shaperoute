@@ -37,6 +37,10 @@ vetrina senza accesso.
   confermata a parole, senza disegno.
 - **«Sì, app.getmuw.app»** alla domanda «L'app web sta su app.getmuw.app,
   con la vetrina che resta su getmuw.app?».
+- **«Sì, confermo»** alla domanda «Confermi l'elenco di ciò che sul
+  computer non c'è, così com'è?»: l'elenco di «e», con l'accesso a sola
+  email e password nella prima versione e i dati solo-telefono che sul
+  computer non compaiono.
 
 ## Previsioni dell'agente, da confermare dall'utente
 
@@ -46,11 +50,10 @@ cambiare.
 
 1. *(confermata l'8 dicembre: vedi «Le parole dell'utente» e «h»)*
 2. *(confermata l'8 dicembre: l'indirizzo è `app.getmuw.app`)*
-3. **Accesso nella prima fetta**: solo email e password. «Continue with
-   Apple» e «Continue with Google» sul web chiedono configurazioni nuove
-   negli account dell'utente (Services ID di Apple, client web di Google):
-   passi suoi, in una fetta dopo.
-4. **Cosa non c'è sul computer**: l'elenco «Nascosto nel browser» qui sotto.
+3. *(confermata l'8 dicembre: nella prima versione si entra solo con
+   email e password; Apple e Google sul web dopo, passi dell'utente nei
+   suoi account)*
+4. *(confermata l'8 dicembre: l'elenco «Nascosto nel browser», «e»)*
 5. **Lingue**: le cinque dell'app, con le stesse parole; nessun testo nuovo
    tranne quelli elencati in «Testi nuovi».
 
@@ -163,7 +166,7 @@ Sono file a turno: la lista va al Coordinatore prima di ogni fetta.
 
 ### e. Nascosto nel browser
 
-Previsione dell'agente, da confermare dall'utente.
+Confermato dall'utente l'8 dicembre 2026 («Sì, confermo»).
 
 - Registrare un'attività dal vivo: corsa, bici, volo, sci, nuoto, partite,
   con GPS, voce, schermo acceso, Live Activity.
@@ -327,5 +330,6 @@ apps/mobile/index.web.ts            (nuovo)
 
 *(parte 0)* Misura fatta, scelte dell'utente registrate, ADR-0460 scritto.
 L'utente ha scelto il tutto schermo e ne ha confermato la disposizione
-(«h»). Aspetta: le conferme dell'utente su indirizzo ed elenco del
-nascosto, poi l'ordine del Coordinatore per la parte A.
+(«h»), l'indirizzo `app.getmuw.app` e l'elenco del nascosto («e»).
+Aspetta: l'ordine del Coordinatore per la parte A e i testi nuovi da far
+approvare.

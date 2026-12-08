@@ -11437,8 +11437,8 @@ scaricare decine di megabyte a chi apre una pagina.
 La chiave `X-API-Key` diventa leggibile nel JavaScript pubblico: serve una
 chiave per il web con limiti suoi, da decidere col Coordinatore. I dati
 «solo sul telefono» (TASK-566) nel browser stanno solo in quel browser. Un
-job `web` in più in CI. Le previsioni ancora da confermare dall'utente
-(com'è fatto il tutto schermo, accesso con sola email nella prima fetta,
-elenco del nascosto) sono in `tasks/TASK-594.md`. Il tutto schermo allunga
+job `web` in più in CI. Tutto schermo, indirizzo, accesso con sola
+email nella prima versione ed elenco del nascosto sono confermati
+dall'utente l'8 dicembre 2026, con le sue parole in `tasks/TASK-594.md`. Il tutto schermo allunga
 le fette B–D: ognuna porta anche la disposizione larga delle sue schermate
 e tocca i loro file, non solo i sostituti.

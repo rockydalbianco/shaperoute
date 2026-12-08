@@ -79,9 +79,9 @@ function fakeLink() {
 
 /** The API: directions as JSON, the course as bytes, or a failure. */
 function api(course: { ok: boolean; status: number; data?: Uint8Array }) {
-  return jest.fn((url: string) =>
+  return jest.fn((input: RequestInfo | URL, _init?: RequestInit) =>
     Promise.resolve(
-      url.endsWith("/route-directions")
+      String(input).endsWith("/route-directions")
         ? ({
             ok: true,
             status: 200,
@@ -162,9 +162,11 @@ test("Garmin asks for the FIT course and shares it once the sheet has gone", asy
   await shown({ courseFileOn: true, fetchFn });
   await fireEvent.press(screen.getByLabelText("Send to watch"));
   await tap("course-garmin");
-  const call = fetchFn.mock.calls.find(([url]) => url === "http://api/course");
+  const call = fetchFn.mock.calls.find(
+    ([input]) => String(input) === "http://api/course",
+  );
   expect(call).toBeDefined();
-  const sent = JSON.parse(String((call as unknown as [string, RequestInit])[1].body));
+  const sent = JSON.parse(String(call?.[1]?.body));
   expect(sent).toMatchObject({
     format: "fit",
     name: "Star",
@@ -195,8 +197,10 @@ test("«Other watch (GPX)» asks for a GPX", async () => {
   await shown({ courseFileOn: true, fetchFn });
   await fireEvent.press(screen.getByLabelText("Send to watch"));
   await tap("course-gpx");
-  const call = fetchFn.mock.calls.find(([url]) => url === "http://api/course");
-  const sent = JSON.parse(String((call as unknown as [string, RequestInit])[1].body));
+  const call = fetchFn.mock.calls.find(
+    ([input]) => String(input) === "http://api/course",
+  );
+  const sent = JSON.parse(String(call?.[1]?.body));
   expect(sent.format).toBe("gpx");
   await gone();
   expect(share).toHaveBeenCalledWith(gpx, "muw.gpx", "gpx");
@@ -239,9 +243,9 @@ test("without the API's address nothing is asked", async () => {
 test("a file that comes after «Cancel» is not shared", async () => {
   let answer: (value: Response) => void = () => {};
   const fetchFn = jest.fn(
-    (url: string) =>
+    (input: RequestInfo | URL, _init?: RequestInit) =>
       new Promise<Response>((resolve) => {
-        if (url.endsWith("/route-directions")) {
+        if (String(input).endsWith("/route-directions")) {
           resolve({
             ok: true,
             json: () => Promise.resolve(directionsBody),

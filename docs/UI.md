@@ -5298,7 +5298,9 @@ titolo:
 ### «Video» (TASK-295, TASK-351, TASK-408; strumenti da TASK-529 B3)
 
 - **L'anteprima** è il video che si muove, con sotto il tempo («0:03 /
-  0:12»). «Share» fa un video di 12 s, 9:16, della corsa **sulla sua
+  0:12»). Mentre «Share» fa il video l'anteprima si ferma dov'è e riparte
+  quando il video è pronto o annullato (TASK-538, scelta dell'utente del
+  2026-12-04). «Share» fa un video di 12 s, 9:16, della corsa **sulla sua
   mappa** (ADR-0254, ADR-0303): la mappa dell'app nello stile scelto (con
   i nomi nella lingua dell'app) entra in dissolvenza col logo e il titolo;
   la linea si disegna da sola con la punta della penna mentre distanza e
@@ -5951,7 +5953,9 @@ qui esce dal telefono.
   `nutrition/NutritionWelcome.tsx`), quattro passi; prima della fine non
   si può scrivere niente, dopo non torna più da sola:
   1. cosa fa: «Your food diary: what you eat, what you use, and the
-     balance.», i due anelli con numeri finti e la scritta «Example», tre
+     balance.», i due anelli con numeri finti e la scritta «Example»
+     («Eaten 1850 kcal», «Used (est.) 2300 kcal», ognuna col puntino
+     dell'anello come nel Diario, TASK-538), tre
      righe («Write your plan», «Log what you eat», «See your balance») e
      «Next»;
   2. **l'avviso** «Before you start» — «MuW does not provide diets, meal
@@ -5965,7 +5969,7 @@ qui esce dal telefono.
      eat», «Lose weight», «Gain weight», «Follow my dietitian's plan») e
      «Skip»: la risposta resta sul telefono;
   4. il punto di partenza: «You use about {kcal} kcal a day (est.)», il
-     campo di «My daily target» sotto «Best: write your own number, or your
+     campo di «My daily target» (con «kcal» accanto, TASK-538) sotto «Best: write your own number, or your
      dietitian's.», e chiuso, in secondo piano, **«See MuW's estimate
      (demo)»**. Aperto: il numero, «A rough estimate from a public formula,
      only a demonstration. MuW is not made by health professionals: this is
@@ -6004,7 +6008,11 @@ qui esce dal telefono.
   contato fino a adesso**, e sotto i numeri c'è «Today the energy at rest
   is counted up to now.». «Balance» è mangiate meno consumate, col segno e
   sotto «Surplus» o «Deficit» («−660», «Deficit»); senza niente di
-  mangiato scritto è «—». Sotto, **«My daily target»**: un numero
+  mangiato scritto è «—». **Ogni numero di energia ha accanto una «kcal»
+  piccola e grigia** (TASK-538, scelta dell'utente del 2026-12-04), mai
+  dopo «—», e VoiceOver la dice («Eaten, 284 kcal»); anche l'obiettivo e
+  quello che resta («My daily target 2000 kcal (set by you)», «Left
+  1716 kcal»). «kcal» si scrive uguale in ogni lingua. Sotto, **«My daily target»**: un numero
   di kcal che scrive l'utente, e quante ne restano; MuW ne propone uno solo
   come stima «demo», a chi la chiede (la porta della prima volta, passo 4).
   Poi i quattro pasti, «Breakfast», «Lunch», «Dinner», «Snacks»,
@@ -6047,7 +6055,8 @@ qui esce dal telefono.
   kcal»; «250 kcal (edited)» se corrette a mano.
 - **«Calorie balance» nel proprio profilo** (`nutrition/OwnBalance.tsx`),
   sotto il sonno, con «Only you see this»: la settimana da lunedì a
-  domenica, una riga al giorno con «Eaten», «Used» e «Balance» col segno;
+  domenica, una riga al giorno con «Eaten», «Used» e «Balance» col segno,
+  e una sola «kcal» sopra le tre colonne (TASK-538);
   le frecce portano alle settimane prima («16 Nov – 22 Nov»), mai oltre
   «This week». Oggi è «Thu 26 · so far» e non entra in «Week total» finché
   il giorno non è finito («Today is not in the total until the day is

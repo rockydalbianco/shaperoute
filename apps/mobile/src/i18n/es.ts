@@ -4982,6 +4982,21 @@ export const ES: Table = {
   Tied: "Empate",
   "Where you played": "Dónde jugaste",
   // end of TASK-552 part B3
+  // TASK-552 part G3: the badges of a match and how each is earned (names approved by the user on 2026-12-08)
+  "First match": "Primer partido",
+  "10 matches": "10 partidos",
+  "50 matches": "50 partidos",
+  "First goal": "Primer gol",
+  "Hat-trick": "Hat-trick",
+  "{distance} in a match": "{distance} en un partido",
+  "Record a match with MuW and publish it.": "Graba un partido con MuW y publícalo.",
+  "Publish 10 matches recorded with MuW.": "Publica 10 partidos grabados con MuW.",
+  "Publish 50 matches recorded with MuW.": "Publica 50 partidos grabados con MuW.",
+  "Publish a match with a goal of yours.": "Publica un partido con un gol tuyo.",
+  "Publish a match with 3 goals of yours.": "Publica un partido con 3 goles tuyos.",
+  "Publish a match of {distance} or more, recorded outdoors.":
+    "Publica un partido de {distance} o más, grabado al aire libre.",
+  // end of TASK-552 part G3
 
   // TASK-347 part E1: the magnet of «Draw on the map»
   Magnet: "Imán",

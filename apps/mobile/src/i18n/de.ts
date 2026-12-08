@@ -5008,6 +5008,26 @@ export const DE: Table = {
   Tied: "Unentschieden",
   "Where you played": "Wo du gespielt hast",
   // end of TASK-552 part B3
+  // TASK-552 part G3: the badges of a match and how each is earned (names approved by the user on 2026-12-08)
+  "First match": "Erstes Spiel",
+  "10 matches": "10 Spiele",
+  "50 matches": "50 Spiele",
+  "First goal": "Erstes Tor",
+  "Hat-trick": "Hattrick",
+  "{distance} in a match": "{distance} in einem Spiel",
+  "Record a match with MuW and publish it.":
+    "Zeichne ein Spiel mit MuW auf und veröffentliche es.",
+  "Publish 10 matches recorded with MuW.":
+    "Veröffentliche 10 Spiele, die du mit MuW aufgezeichnet hast.",
+  "Publish 50 matches recorded with MuW.":
+    "Veröffentliche 50 Spiele, die du mit MuW aufgezeichnet hast.",
+  "Publish a match with a goal of yours.":
+    "Veröffentliche ein Spiel mit einem Tor von dir.",
+  "Publish a match with 3 goals of yours.":
+    "Veröffentliche ein Spiel mit 3 Toren von dir.",
+  "Publish a match of {distance} or more, recorded outdoors.":
+    "Veröffentliche ein Spiel von mindestens {distance}, draußen aufgezeichnet.",
+  // end of TASK-552 part G3
 
   // TASK-347 part E1: the magnet of «Draw on the map»
   Magnet: "Magnet",

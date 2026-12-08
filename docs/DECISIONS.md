@@ -1205,6 +1205,46 @@ bloccata mentre si contano le prenotazioni, `409` a chi arriva secondo.
 nascondono lezione e persona. Nessun controllo dell'età (nessuna data di
 nascita). Dettagli in `tasks/TASK-548.md`, «Parte A».
 
+**Aggiunta, parte B (2026-12-04, deciso dall'agente su delega
+dell'utente)**: il contratto in `shared-types` e l'app di chi prenota,
+dietro la costante `YOGA_CLASSES_ON = false` (nessuna variabile
+d'ambiente). «Classes» entra nel selettore di «Practice» fra «Courses» e
+«Poses» solo con la costante accesa; «Your class» in «Today» è la più
+vicina fra le prenotate, anche annullata (lo si legge lì, senza push).
+Dopo «Book» e «Cancel booking» l'app rilegge la lezione (i `204` non hanno
+corpo); l'ultimo posto andato a un altro si riconosce dalle parole del
+`409` («The class is full.») e diventa «Class full». L'app apre solo un
+link `https://` con il telefono, nessun browser dentro MuW. Le fixture le
+ricontrolla `test_yoga_classes.py`, non `test_contract.py`. Dettagli in
+`tasks/TASK-548.md`, «Parte B».
+
+**Aggiunta, parte C (2026-12-05, deciso dall'agente su delega
+dell'utente; la scelta del link dal Coordinatore)**: il lato
+dell'insegnante, ancora dietro `YOGA_CLASSES_ON`, senza cambi al server.
+«New class» compare solo a chi `/me/yoga-teacher` dice insegnante. Nella
+modifica il campo del link resta vuoto e vuoto tiene il link salvato
+(il server non lo ridà prima di 15 minuti), con la riga «Leave it empty
+to keep the saved link.» approvata dall'utente; un orario non spostato
+torna uguale nel `PUT`. Giorno e ora con il calendario e i passi di 15
+minuti delle uscite di gruppo (stessa finestra), nessuna dipendenza.
+«Delete class» chiede conferma e annulla la lezione per chi ha
+prenotato. Dettagli in `tasks/TASK-548.md`, «Parte C».
+
+**Aggiunta, parte D (2026-12-05, deciso dall'agente su delega
+dell'utente; i testi e l'accensione approvati dall'utente)**: l'accensione
+della prova in due PR, la privacy prima (la sezione «Live yoga classes»
+in cinque lingue) e poi `YOGA_CLASSES_ON = true`. Senza account «Classes»
+non chiede niente al server e dice «Log in to book a live class.».
+Nessun insegnante acceso: ognuno è un passo sul server col sì
+dell'utente. Dettagli in `tasks/TASK-548.md`, «Parte D».
+
+**Aggiunta, parte D3 (2026-12-05, chiesta dall'utente; il posto e il
+testo scelti dall'utente, il riquadro deciso dall'agente su delega)**: in
+«Classes» la riga per gli insegnanti va in cima, in un riquadro col bordo
+`accent` e il bottone «Write to MuW» pieno, e non più in fondo; il testo
+nuovo non dice «a pagamento». Pratiche e Corsi tengono la riga in fondo.
+Dettagli in `tasks/TASK-548.md`, «Parte D3».
+
 ## ADR-0434 — Volpe, medaglia e campana non si propongono più, ma restano nel motore
 
 **Stato**: Attiva · 2026-12-03 · TASK-551. La scelta di togliere le tre

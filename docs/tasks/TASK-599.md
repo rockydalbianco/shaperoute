@@ -207,3 +207,12 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
   COROS e Suunto («Sì, avanti senza COROS e Suunto»). In A3 «Garmin»,
   «COROS» e «Suunto» mandano tutti il corso FIT; se un marchio non lo
   importa lo si corregge dopo una segnalazione.
+- 2026-12-09 — A3 col via di fork 6: PR #2243
+  (`feat/TASK-599-a3-send-course-sheet`, 16cebd05), **spenta**
+  (`watch/courseFileOn.ts` = false: spenta, il bottone ⌚︎ è quello di prima).
+  Il foglio: l'orologio abbinato per primo, poi Garmin, COROS, Suunto (corso
+  FIT) e «Other watch (GPX)»; il foglio di condivisione dopo che il nostro è
+  sparito; file temporaneo cancellato dopo; 404/5xx/rete/file vuoto → «The
+  file didn't come. Try again.», niente condiviso. Testi della §6 in un
+  blocco «TASK-599 part A3». Accensione: PR di una riga dopo il passo del
+  server con #2239, col sì dell'utente dato a fork 6.

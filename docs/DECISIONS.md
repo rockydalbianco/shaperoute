@@ -679,6 +679,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
+- ADR-0445 — La chiave del telefono nelle creazioni che si ritentano (TASK-569): un `client_key` facoltativo per i messaggi di gruppo e le lezioni di yoga, unico per autore (e gruppo); una sola coda «un giro alla volta» nell'app · 2026-12-05 · Attiva
 - ADR-0365 — I test dell'API su una copia di un database migrato una volta per giro (TASK-559 C1b, assorbe TASK-439): `migrated_database_url` copia un modello migrato a inizio giro, `database_url` resta vuoto, mai tutti e due in un test · 2026-12-05 · Attiva
 - ADR-0437 — CI per area (TASK-559 C2): una PR solo dell'app fa girare solo il job mobile; `CROSS_READS` elenca i file dell'app letti dagli altri job, `tools/test_ci_cross_reads.py` la tiene onesta · 2026-12-05 · Attiva
 - ADR-0446 — I dati che stanno solo sul telefono (TASK-566): scrittura con la copia accanto (`keptValue`, `ownedKept`), yoga e sci di ogni account, `ownedFile` che non perde il file comune se lo spostamento si interrompe · 2026-12-05 · Attiva
@@ -11836,6 +11837,53 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
+
+## ADR-0445 — La chiave del telefono nelle creazioni che si ritentano, e un giro alla volta senza salti
+
+**Data**: 2026-12-05 · **Stato**: Attiva · **Task**: TASK-569 (gruppo 5
+della scansione dei difetti del 2026-12-05) · numero dal Coordinatore
+(fork 4) · deciso dall'agente su delega dell'utente · PR #2059 (A), #2067
+(B), #2077 (C), #2079 (D)
+
+**Contesto.** L'app perdeva o raddoppiava cose quando l'utente cambia,
+cancella o ripreme mentre un invio è in viaggio: la risposta della v1 di
+una routine o di una scheda cancellava la v2; un post con foto cancellato
+durante il caricamento restava sul server; sette code uscivano subito se
+un giro era già in corso, senza ripartire; `POST /groups/{id}/messages` e
+`POST /yoga-classes` non avevano chiave, quindi un secondo tocco dopo un
+tempo scaduto faceva un doppione (e un secondo push).
+
+**Decisione.**
+
+1. **Un giro alla volta, nessuno saltato** (`api/oneRoundAtATime.ts`):
+   chi chiama durante un giro lo fa ripartire, con gli ultimi argomenti,
+   appena finisce. È il flag `again` di `ski/dayNotesStore.ts` e
+   `activities/activitiesDoor.ts`, scritto una volta e usato da routine,
+   schede, post con foto, post di routine e schede, palestra, piscina,
+   stretching.
+2. **«Inviato» solo per la versione inviata**: lo store segna `sent` una
+   voce solo se la sua `updated_at` è quella partita; una cancellazione
+   prende l'ora della cancellazione, così una copia del server più vecchia
+   non la fa tornare (vince l'ultima scrittura, come per le modifiche).
+3. **La chiave del telefono** per le creazioni con `POST`: un campo
+   facoltativo `client_key` (8–64 `[A-Za-z0-9_-]`), una colonna con indice
+   unico parziale (migrazione `0107`). La stessa chiave dallo stesso autore
+   restituisce la riga fatta allora, senza effetti in più (push, foto).
+   Per la chat la chiave vale per autore **e gruppo**: in un altro gruppo
+   è un messaggio nuovo, così non serve un `409`. Senza chiave tutto come
+   prima.
+
+**Scartato.** Riconoscere il doppione dal testo e dall'ora (bloccherebbe
+due «ok» veri di fila); passare a `PUT` con la chiave nel percorso, come i
+post con foto (contratto nuovo per due endpoint già in uso); un
+`Idempotency-Key` nell'intestazione (le altre chiavi del telefono di MuW
+stanno nel corpo o nel percorso).
+
+**Conseguenze.** L'app (parte E) manda la chiave solo dopo il passo sul
+server con la `0107`: i corpi sono `extra="forbid"` e un'API precedente
+risponderebbe `422`. I messaggi diretti (`messages.py`) hanno lo stesso
+difetto e restano fuori: se servono, la stessa colonna in una migrazione
+sua.
 
 ## ADR-0421, aggiunta C (TASK-526) — La modalità parapendio accesa
 

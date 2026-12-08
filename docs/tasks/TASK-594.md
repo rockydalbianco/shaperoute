@@ -608,6 +608,28 @@ Da ricordare dopo A2a:
 - richieste già partite quando si preme «Sign out» non vengono richiamate;
   un browser che non riapre più il sito tiene il cookie fino ai 90 giorni.
 
+Dalla rilettura di sicurezza di #2252 (9 dicembre 2026; B1, B2, B6 e
+parte di B7 corretti nella stessa PR), **condizioni dell'accensione del
+web**, tenute dal Coordinatore:
+
+- B3 (in A2b): due schede, due account. La pagina sa chi è da quello che ha
+  letto all'avvio, il server dal cookie, che è di tutte le schede: si
+  ascolta l'evento `storage` su `shaperoute.session` e sul segno
+  dell'uscita dovuta, e la pagina si azzera quando cambiano;
+- B4: la risposta tardiva di un'uscita può togliere il cookie di una
+  sessione aperta dopo in un'altra scheda (sempre verso «uscito»);
+- B5: senza `localStorage` il segno dell'uscita dovuta dura quanto la
+  pagina; finché l'uscita è dovuta chi è alla tastiera può togliere il
+  segno a mano. Una riga «non sei ancora uscito: sei offline» sarebbe un
+  **testo nuovo**: domanda all'utente quando si arriva alla fetta B;
+- B7, il resto: ricordare «spento» per qualche minuto come fa
+  `placeFinder` (oggi ogni tasto chiede prima all'API, e conta nelle 300
+  al minuto); i nomi vengono da OpenStreetMap, che chiunque modifica:
+  restano testo semplice quando arrivano le schermate (fetta B); la prova
+  dal vivo delle domande a Photon;
+- B8: un prefisso per le chiavi dell'app in `localStorage`
+  (`shaperoute.session`, `shaperoute.push-token`, `muw.sign-out-owed`).
+
 ## Fuori scope
 
 - Funzioni che l'app del telefono non ha: il computer mostra le stesse,

@@ -765,9 +765,13 @@ o senza rete il post resta com'è (testato):
 Restano di G: la Storia di Instagram (G2) e i badge (G3), con i loro testi
 che passano dall'utente.
 
-### G2 e G3 — i testi in bozza (previsione, da confermare)
+### G2 e G3 — i testi
 
-Solo documento: niente codice prima del sì dell'utente sui testi.
+L'utente ha detto sì ai testi qui sotto («continua si ai testi»,
+2026-12-08 ~15:00Z): la Storia senza testi nuovi e i sei nomi dei badge.
+Restano da scrivere le righe «come si prende» di ogni badge, che la sezione
+«Badge» del proprio profilo mostra (`BadgesSection.tsx`), e dove si vedono
+i badge ancora da prendere.
 
 **G2, la Storia di Instagram.** È la stessa immagine della scheda del post
 (scelta 11), condivisa dal bottone che c'è già. Previsione: nessun testo

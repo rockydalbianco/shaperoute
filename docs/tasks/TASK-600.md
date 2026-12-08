@@ -172,6 +172,19 @@ per ogni altra forma.
    conta fatto con qualsiasi corsa; nei piani a forme «Try N km» solo se N
    non supera la distanza del giorno di oltre il 10 % (più corta sì).
 4. **I testi** in en/it/de/fr/es: dopo le risposte 1–3.
+   **Risposta dell'utente (2026-12-08): «Sì, approvati»** — i 6 testi
+   così (`{shape}` è il nome della forma già tradotto, francese col «tu»;
+   «Record freely · {amount}» si riusa com'è):
+
+   | # | en | it | de | fr | es |
+   |---|---|---|---|---|---|
+   | 1 | A shape every run | Una forma per ogni corsa | Eine Form für jeden Lauf | Une forme à chaque course | Una forma en cada carrera |
+   | 2 | Circles and hearts first, then animals and words. The distances stay the plan's. | Prima cerchi e cuori, poi animali e parole. Le distanze restano quelle del piano. | Zuerst Kreise und Herzen, dann Tiere und Wörter. Die Distanzen bleiben die des Plans. | D'abord des cercles et des cœurs, puis des animaux et des mots. Les distances restent celles du plan. | Primero círculos y corazones, luego animales y palabras. Las distancias siguen siendo las del plan. |
+   | 3 | Draw: {shape} · {distance} | Disegna: {shape} · {distance} | Zeichnen: {shape} · {distance} | Dessiner : {shape} · {distance} | Dibujar: {shape} · {distance} |
+   | 4 | Draw the word {word} · {distance} | Disegna la parola {word} · {distance} | Zeichne das Wort {word} · {distance} | Dessine le mot {word} · {distance} | Dibuja la palabra {word} · {distance} |
+   | 5 | Intervals: no shape today, just the pace. | Intervalli: oggi niente forma, solo il ritmo. | Intervalle: heute keine Form, nur das Tempo. | Fractionné : pas de forme aujourd'hui, juste le rythme. | Series: hoy sin forma, solo el ritmo. |
+   | 6a | This shape does not fit the roads here. The circle almost always does. | Questa forma non entra nelle strade qui. Il cerchio entra quasi sempre. | Diese Form passt hier nicht auf die Straßen. Der Kreis passt fast immer. | Cette forme ne rentre pas dans les rues ici. Le cercle rentre presque toujours. | Esta forma no cabe en las calles de aquí. El círculo cabe casi siempre. |
+   | 6b | Try the circle | Prova il cerchio | Kreis probieren | Essaie le cercle | Prueba el círculo |
 5. **La nota sulla sicurezza**: proposta — una riga fissa sotto
    l'interruttore e alla prima apertura: «The shape changes the route, not
    the plan: each run is the plan's distance, within 10%. If something

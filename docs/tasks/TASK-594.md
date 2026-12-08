@@ -384,6 +384,40 @@ serve una delle due: una lista dei percorsi ammessi alle richieste del web
 indirizzo anche sui GET che costano. La lista file di S2 va al Coordinatore
 prima di partire.
 
+**Parte S2, come è stata scritta** (PR #2246, 9 dicembre 2026; numeri di
+partenza concordati col Coordinatore, da rileggere sull'uso vero prima
+dell'accensione): `web_limits.py`, chiesto da `web_session.py` solo per le
+richieste del web.
+
+- Non risponde al web: `/docs`, `/redoc`, `/openapi.json` e i percorsi
+  solo-telefono (`/me/push-token…`, `/people/from-contacts`,
+  `/phone-zones/…`, `/me/live-shares…`), una voce per ogni parte di
+  `PHONE_ONLY` in `hiddenOnWeb.ts` (una prova legge quel file).
+- Per client (indirizzo; un IPv6 conta per il suo /64): 300 richieste al
+  minuto in tutto, 40 ricerche, 10 lavori del motore e del modello, 200
+  ricerche al giorno, 600 preflight al minuto.
+- Per tutto il web insieme: 30 lavori al minuto, 1500 ricerche al giorno.
+- Ricerche = `GET /places`, `/cities`, `/city-suggestions`,
+  `/nearby-cities` e `POST /themed-route-jobs` (stessa chiave Geoapify).
+  Oltre un tetto del giorno la risposta è il 503 «spento» dell'endpoint.
+- Tabelle a dimensione fissa (20.000 client), in memoria, un solo processo:
+  si azzerano a ogni riavvio dell'API.
+
+Cosa resta visibile o da sapere, **prima di fissare i numeri**:
+
+- oltre un tetto delle ricerche solo la ricerca dei luoghi ripiega su
+  Photon; nel browser la ricerca delle città e «Near me» di Explore restano
+  vuote. O un ripiego in A2, o lo si dice all'utente all'accensione;
+- a un indirizzo condiviso (scuola, ufficio, rete mobile) i numeri valgono
+  per tutti insieme: cinque persone che disegnano nello stesso momento
+  riempiono le 300 al minuto;
+- una ricerca sbagliata (422) o servita dalla cache conta lo stesso;
+- gli altri percorsi senza account hanno solo le 300 al minuto (nessuno
+  spende una chiave a pagamento);
+- il conteggio per client vale finché Caddy non ha `trusted_proxies` e la
+  porta 8000 resta solo su 127.0.0.1 (controllato dal Coordinatore il 9
+  dicembre).
+
 **Da passare ad A2** (il lato app): le chiamate con le credenziali
 (`credentials: "include"`), mai un `Authorization`; la risposta di accesso
 senza `token`; se «Sign out» non riceve risposta (rete, errore 500 senza
@@ -531,8 +565,11 @@ moduli puri; nessun file dell'app li importa ancora.
 sessione di 90 giorni come sul telefono; «Sign out» non cancella i dati
 tenuti nel browser. Codice scritto: PR #2241, in bozza fino alla revisione
 di sicurezza (fatta: niente di bloccante, i punti corretti nella stessa
-PR). Spenta senza `SHAPEROUTE_WEB_API_KEY`; l'accensione aspetta la parte
-S2. `docs/API.md` e `docs/DEPLOY.md`: ancora da scrivere, dopo il merge.
+PR). In `main` da 8bde0373. Spenta senza `SHAPEROUTE_WEB_API_KEY`.
+
+*(parte S2, 9 dicembre 2026)* I limiti per la chiave pubblica del web: PR
+#2246, riletta dal revisore di sicurezza (W1–W4 corretti nella stessa PR).
+`docs/API.md` e `docs/DEPLOY.md`: ancora da scrivere, dopo il merge di S2.
 
 Aspetta: A2 al taglio nativo; la parte S dopo l'approvazione della lista
 file da parte del Coordinatore (PR in bozza fino alla sua lettura delle

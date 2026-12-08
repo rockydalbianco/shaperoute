@@ -675,10 +675,6 @@ lasciando le righe d'indice.
 - ADR-0433 — Lo sci, la stagione sulla mappa e la scheda della stazione (TASK-549): «Giornate» con la mappa delle stazioni sciate e tutte le giornate, anche non pubblicate, con numeri e foto; la scheda con la tua storia, piste e impianti fatti sul totale, la mappa, il meteo a 7 giorni, la classifica fra chi segui; le icone delle stazioni dai loro siti, tenute dal server, col segno MuW dove mancano e un interruttore per toglierle; la ricerca senza accenti e per luogo; voto e après-ski sul telefono, al server solo se condivisi, la classifica sulle serate e mai sulle bevande · 2026-12-03 · Proposta
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
-- ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
-- ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
-- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
-- ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard; tennis e padel a set e game; la modalità con «Matches» e «Rounds»; «disegna sul campo» più avanti · 2026-12-04 · Attiva
 - ADR-0300, aggiunta E (TASK-347) — Magnete a tre posizioni, angolo spostato da solo, «Ricalca una foto» solo sul telefono: un modo «posiziona» a parte, la guida dentro il canvas, larga come la distanza / π · 2026-12-05 · Attiva
 - ADR-0365 — I test dell'API su una copia di un database migrato una volta per giro (TASK-559 C1b, assorbe TASK-439): `migrated_database_url` copia un modello migrato a inizio giro, `database_url` resta vuoto, mai tutti e due in un test · 2026-12-05 · Attiva
@@ -710,184 +706,13 @@ lasciando le righe d'indice.
 - ADR-0458 — L'Apple Watch parla al telefono solo quando il telefono lo segue (TASK-587): un allenamento partito dal polso non manda niente al telefono finché il telefono non lo segue (niente iPhone svegliato per niente); via `startMirroringToCompanionDevice`, che il telefono non riceve; la decisione in `WatchCore/PhoneUpdates.swift`, testata · 2026-12-08 · Attiva
 - ADR-0459 — Calcio e calcetto, le squadre e i dati di tutta la partita (TASK-579): il tabellino di entrambe le squadre, chi non ha l'account col solo numero di maglia; la formazione disegnata e le mappe di calore condivise dai compagni; la squadra è un Gruppo di tipo «Team» con in rosa solo chi ha l'account; sotto i 14 anni fuori dalle rose, 14–17 mai visibili fuori dalla squadra; club e campionati professionistici da Wikidata, nessun giocatore caricato, niente dati a pagamento; la pagina del club coi bilanci dei professionisti dopo una verifica; diretta testuale, il video studiato in TASK-593 · 2026-12-07 · Attiva
 - ADR-0460 — MuW nel browser (TASK-594): la stessa app compilata anche per il web con `react-native-web`, sostituti `.web` per i file del telefono e per la WebView, il motore solo dal server, i moduli solo-telefono nascosti, gli annunci spenti senza caricare SDK; la PR delle dipendenze entra solo a un taglio nativo o con le impronte provate uguali · 2026-12-08 · Proposta
+- ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
+- ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
+- ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
+- ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 
 
 ## Voci nuove
-
-## ADR-0463 — Il controllo di sicurezza: lo fa il server, prima chiede «Tutto ok?», i contatti hanno un link loro
-
-**Data**: 2026-12-08 · **Stato**: Attiva (scelte di prodotto, testi e
-paragrafo della privacy: sì dell'utente il 2026-12-08, in
-`tasks/TASK-597.md`; la tecnica: decisa dall'agente su delega dell'utente)
-· **Task**: TASK-597 · numero dal Coordinatore (fork 6) · estende ADR-0352
-e ADR-0381
-
-**Contesto.** Il link dal vivo (ADR-0352) si apre già senza app, ma il
-server non sa a chi è stato mandato (il foglio di condivisione è del
-telefono) e nessuno controlla se chi è uscito torna. L'utente il 2026-12-08
-sceglie: avviso a fino a 3 contatti, push e chat per chi è su MuW, email
-per gli altri, niente SMS; due motivi, l'ora di rientro passata e 20
-minuti da fermo o col telefono muto, sempre dopo un «Tutto ok?» senza
-risposta per 5 minuti.
-
-**Decisione.**
-
-1. **Il controllo lo fa il server**, non il telefono: un giro ogni 60 s
-   in un thread suo (come `LiveShareSweep`) legge, per ogni controllo
-   attivo, l'ultimo invio e gli ultimi punti della live. «Fermo» = nessun
-   punto a più di 50 m negli ultimi 20 minuti; «muto» = nessun invio da 20
-   minuti. Il telefono programma anche una notifica locale all'ora di
-   rientro, solo di scorta.
-2. **Stati con passaggi atomici**: `armed` → `asking` → `alerted` → `ok`,
-   o `ended` da ogni stato; ogni passaggio è un `UPDATE … WHERE state =
-   …`, quindi un solo «Tutto ok?» e un solo avviso anche con due giri
-   insieme o dopo un riavvio (si riparte dai tempi salvati).
-3. **Un token per i contatti**: il server non conosce il token del link
-   originale (ne tiene solo l'SHA-256), quindi all'avviso ne crea uno
-   nuovo, ne salva l'SHA-256 nel controllo e lo mette in email e push.
-   Lo legge un endpoint nuovo, `GET /live/checkin` (la live più motivo,
-   ultimo segnale e stato), aperto come `/live`; finché il controllo è
-   `alerted` il link e i punti non scadono, al più 24 h dopo l'avviso.
-4. **Contatti MuW con la strada di «Send in MuW»** (ADR-0381): la live in
-   chat più una push; blocchi nei due versi = nessun invio, `404` alla
-   scelta.
-5. **Email con Resend come `away_email.py`**: chiave di idempotenza per
-   controllo e contatto, `List-Unsubscribe`, lingua dell'app di chi è
-   uscito, mai l'indirizzo nei log. All'aggiunta di un indirizzo, una
-   email «ti ha aggiunto»; «non mandarmi più» mette l'SHA-256
-   dell'indirizzo in `email_stops`, che vale per tutti gli account.
-6. **Tabelle e moduli nuovi**, nessuna colonna su `live_shares` né su
-   `users`: `safety_contacts`, `safety_checkins` (FK su `live_shares` con
-   `ON DELETE CASCADE`: il controllo sparisce col link),
-   `safety_checkin_contacts`, `email_stops`; `safety_checkins.py`,
-   `safety_email.py`, `src/safetyCheckin/`. `live_shares.py` non si
-   tocca: il giro allunga `expires_at` in SQL e la chat passa da
-   `LiveShares.send`.
-7. **Limiti**: 3 contatti per controllo, 10 salvati, 5 email «ti ha
-   aggiunto» al giorno per account; ora di rientro al più entro la vita
-   del link (24 h).
-8. **Solo le attività col link con la mappa**: piscina e palestra no.
-9. **Un interruttore dell'app, `SAFETY_CHECKIN_ON`, spento**: si accende
-   col sì dell'utente dopo privacy online ed etichette «Contacts» degli
-   store. Server prima dell'app.
-10. **Le email ai contatti esterni hanno il loro interruttore sul
-    server**: il nome «safety» in `SHAPEROUTE_EMAIL_ROUNDS` (TASK-515,
-    ADR-0410); senza, nessuna email parte. Si aggiunge col sì dell'utente.
-
-**Conseguenze.** Senza rete il server vede «muto» e, dopo il «Tutto ok?»
-non arrivato, avvisa: meglio un avviso in più che uno in meno, e l'email
-dice «prova a chiamare». MuW tiene per la prima volta dati di non utenti
-(l'indirizzo email): la persona lo sa dalla prima email e può dire di no.
-`push.py`, `app.py`, `data_copy.py`, `App.tsx`, `RunDashboard.tsx` e
-`i18n` sono condivisi con TASK-592: a turno dal Coordinatore.
-
-**Alternative scartate.** SMS (scelta 1 dell'utente: fornitore nuovo e
-costo per messaggio); il controllo sul telefono (col telefono scarico non
-avviserebbe nessuno); la rubrica del telefono (permesso nativo nuovo e
-dati di altri non necessari); riusare il token del link originale (il
-server non lo tiene in chiaro, ed è giusto così); colonne nuove su
-`live_shares` (file e tabella condivisi con TASK-592).
-
-## ADR-0461 — Le forme di stagione in «Explore»: il calendario sta nell'app, le forme sono quelle del seme
-
-**Data**: 2026-12-08 · **Stato**: Proposta (calendario, «forma della
-settimana» e testi: scelte dell'utente, C1–C3 in `tasks/TASK-595.md`; la
-tecnica: decisa dall'agente su delega dell'utente) · **Task**: TASK-595 ·
-numero dal Coordinatore (fork 6) · usa ADR-0347, ADR-0416, ADR-0434
-
-**Contesto**: l'analisi di mercato del 2026-12-07/08 (§4(a) punto 1,
-«Sì, i 5 rapidi» dell'utente il 2026-12-08) propone una forma a tema per
-le feste, pronta in Explore per città. I concorsi sono stati tolti
-(TASK-578): niente vincitori né premi. Il seme ha già le forme delle feste
-in molte città (cuore in 60, bastoncino di zucchero in 36, uovo di Pasqua in
-34, fantasma in 9…) e `GET /recommended-routes` filtra già per `shape`
-(anche una parola) fino a 50 km.
-
-**Decisione**:
-1. **Solo app.** Il calendario è una tabella in
-   `apps/mobile/src/explore/seasons.ts`; nessun cambio a
-   `services/route-engine/`, `services/api/`, `catalog/`, nessuna
-   migrazione, nessun passo del server. Cambiare il calendario = una PR
-   piccola più un OTA, col sì dell'utente.
-2. **Il giorno è quello del telefono** (data locale). Giorni `MM-DD`
-   inclusi, anche a cavallo d'anno; Pasqua dal calcolo gregoriano
-   occidentale. Una stagione alla volta: se due si sovrappongono vince la
-   prima della tabella.
-3. **Per città** con un campo facoltativo `near` (città del catalogo e
-   raggio): una festa locale si vede solo vicino a lì. Il primo calendario
-   non ne ha.
-4. **La riga**: per ogni forma o parola della stagione (al massimo 4) i
-   percorsi del seme entro 50 km dal punto di Explore, in `RouteCard`, e in
-   fondo «Draw it near me», che passa da «Ask for a route» come «Make it
-   near me»: l'AI interpreta le parole, il motore fa il percorso.
-5. **Si ritira da sola** il giorno dopo la fine: nessuno stato sul server.
-6. **Dietro `SEASONS_ON`**, spento finché l'utente non l'ha vista sul
-   telefono.
-7. **Nessun dato nuovo, nessuna notifica**; un test vieta nei testi le
-   parole di gara (vincere, premi, classifiche).
-
-**Scartato**: il calendario servito dal server (cambiarlo senza OTA, ma
-un endpoint e un passo del server per una tabella che cambia poche volte
-l'anno); una sola richiesta senza `shape` filtrata nell'app (i 60 percorsi
-più vari di una città possono lasciare fuori la forma di stagione); un giro
-del catalogo per le forme di stagione in più città (task a parte, se
-l'utente lo vuole).
-
-**Conseguenze**: tre PR piccole (calendario, riga spenta, accensione);
-l'impronta nativa non cambia. Le feste mobili diverse da Pasqua e le feste
-locali si aggiungono alla tabella col sì dell'utente.
-
-## ADR-0469 — Il video delle partite: un link a una diretta esterna, nessun video ospitato da MuW
-
-**Data**: 2026-12-08 · **Stato**: Attiva (scelte 1–3: sì dell'utente il
-2026-12-08, in `tasks/TASK-593.md`; la tecnica e le stime: decise
-dall'agente su delega dell'utente) · **Task**: TASK-593 (parte 0, soli
-documenti) · numero dal Coordinatore (fork 6) · nasce da ADR-0459
-(«Dirette»)
-
-**Contesto.** Il 2026-12-07 l'utente ha chiesto di studiare subito il
-video delle partite (TASK-579, scelta 7). Oggi MuW non ospita nessun video
-degli utenti. Una diretta ospitata costa in base a chi guarda (≈ $0,06 per
-ora‑spettatore con Cloudflare Stream, ≈ $1.000–2.000 al mese in uno
-scenario di 430 partite), non si può filtrare prima, riprende gli
-avversari e il pubblico (anche minori che non hanno accettato nulla), e le
-gare LND hanno diritti di diffusione che si comprano. Apple e Google
-chiedono segnalazione, blocco e intervento rapido; la fascia d'età può
-salire. MuW non ha ancora una società.
-
-**Decisione.**
-
-1. **Tutti gli sport di squadra e di circolo** (calcio, calcetto,
-   pallavolo, basket, golf, tennis): un solo studio e un solo modo per
-   tutti; nessun task video per sport (scelta 1). Le regole di ogni
-   federazione si leggono prima del codice di quello sport.
-2. **Solo le partite**: le attività singole restano con la live di
-   ADR-0352 e la mappa di ADR-0456, senza video (scelta 2).
-3. **Un link, non un video**: nella pagina della partita un pulsante
-   «Watch live» col link che chi trasmette incolla, solo da domini ammessi
-   (YouTube, Twitch, Facebook); lo vede chi vede la diretta testuale della
-   579 E, con la stessa push «in diretta» a chi segue la squadra;
-   «Segnala» sul link e l'admin della squadra lo toglie (scelta 3).
-4. **MuW non riceve, non distribuisce e non conserva video**: minori,
-   moderazione del video e diritti delle competizioni restano della
-   piattaforma esterna e di chi trasmette.
-5. **Nessuna promessa di video in app prima della società**: niente
-   servizi video a pagamento; la diretta dentro MuW (servizio gestito o
-   server nostro) è un task nuovo, se mai, dopo la società; lì si
-   riaprono le scelte 4–6 (chi filma e chi guarda, minori senza un «sì» di
-   partenza, registrazione).
-
-**Conseguenze.** Chi guarda esce da MuW per vedere la partita. La parte A
-(il link) va dopo la 579 E e prima delle gemelle 580–583; la riga della
-privacy per il link (un indirizzo esterno salvato sulla partita) va
-riletta prima dell'OTA. Nessun cambio previsto alla fascia d'età degli
-store per il solo link.
-
-**Alternative scartate.** Nessun video per ora (scartata dall'utente);
-diretta dentro MuW con Cloudflare Stream o Mux (costo che cresce con chi
-guarda, moderazione in tempo reale e minori a carico di una persona
-fisica); server video nostro su Hetzner (economico nel mese, ma non regge
-il picco del sabato ed è un secondo server da gestire).
 
 ## ADR-0428, precisazione D (TASK-533) — Il vento a 10 m e le raffiche dal lavoro `winds`
 
@@ -3104,6 +2929,229 @@ chiave per il web con limiti suoi, da decidere col Coordinatore. I dati
 job `web` in più in CI. Le previsioni ancora da confermare dall'utente
 (aspetto a colonna, accesso con sola email nella prima fetta, elenco del
 nascosto) sono in `tasks/TASK-594.md`.
+
+## ADR-0461 — Le forme di stagione in «Explore»: il calendario sta nell'app, le forme sono quelle del seme
+
+**Data**: 2026-12-08 · **Stato**: Proposta (calendario, «forma della
+settimana» e testi: scelte dell'utente, C1–C3 in `tasks/TASK-595.md`; la
+tecnica: decisa dall'agente su delega dell'utente) · **Task**: TASK-595 ·
+numero dal Coordinatore (fork 6) · usa ADR-0347, ADR-0416, ADR-0434
+
+**Contesto**: l'analisi di mercato del 2026-12-07/08 (§4(a) punto 1,
+«Sì, i 5 rapidi» dell'utente il 2026-12-08) propone una forma a tema per
+le feste, pronta in Explore per città. I concorsi sono stati tolti
+(TASK-578): niente vincitori né premi. Il seme ha già le forme delle feste
+in molte città (cuore in 60, bastoncino di zucchero in 36, uovo di Pasqua in
+34, fantasma in 9…) e `GET /recommended-routes` filtra già per `shape`
+(anche una parola) fino a 50 km.
+
+**Decisione**:
+1. **Solo app.** Il calendario è una tabella in
+   `apps/mobile/src/explore/seasons.ts`; nessun cambio a
+   `services/route-engine/`, `services/api/`, `catalog/`, nessuna
+   migrazione, nessun passo del server. Cambiare il calendario = una PR
+   piccola più un OTA, col sì dell'utente.
+2. **Il giorno è quello del telefono** (data locale). Giorni `MM-DD`
+   inclusi, anche a cavallo d'anno; Pasqua dal calcolo gregoriano
+   occidentale. Una stagione alla volta: se due si sovrappongono vince la
+   prima della tabella.
+3. **Per città** con un campo facoltativo `near` (città del catalogo e
+   raggio): una festa locale si vede solo vicino a lì. Il primo calendario
+   non ne ha.
+4. **La riga**: per ogni forma o parola della stagione (al massimo 4) i
+   percorsi del seme entro 50 km dal punto di Explore, in `RouteCard`, e in
+   fondo «Draw it near me», che passa da «Ask for a route» come «Make it
+   near me»: l'AI interpreta le parole, il motore fa il percorso.
+5. **Si ritira da sola** il giorno dopo la fine: nessuno stato sul server.
+6. **Dietro `SEASONS_ON`**, spento finché l'utente non l'ha vista sul
+   telefono.
+7. **Nessun dato nuovo, nessuna notifica**; un test vieta nei testi le
+   parole di gara (vincere, premi, classifiche).
+
+**Scartato**: il calendario servito dal server (cambiarlo senza OTA, ma
+un endpoint e un passo del server per una tabella che cambia poche volte
+l'anno); una sola richiesta senza `shape` filtrata nell'app (i 60 percorsi
+più vari di una città possono lasciare fuori la forma di stagione); un giro
+del catalogo per le forme di stagione in più città (task a parte, se
+l'utente lo vuole).
+
+**Conseguenze**: tre PR piccole (calendario, riga spenta, accensione);
+l'impronta nativa non cambia. Le feste mobili diverse da Pasqua e le feste
+locali si aggiungono alla tabella col sì dell'utente.
+
+## ADR-0462 — La galleria pubblica di GPS art su getmuw.app
+
+**Data**: 2026-12-08 · **Stato**: Accettata (le cinque scelte di prodotto
+approvate dall'utente il 2026-12-08, una alla volta, `tasks/TASK-596.md`) ·
+**Task**: TASK-596 · numero dal
+Coordinatore (fork 6)
+
+**Contesto.** L'analisi di mercato del 2026-12-07 (§4(a) punto 2) dice che
+la GPS art cresce con le immagini condivise; l'utente ha approvato le
+vittorie rapide il 2026-12-08 («Sì, i 5 rapidi»). Oggi un post «Everyone»
+ha un link (`/p/`, ADR-0382) che mostra la linea intera sulla mappa, fuori
+dai motori di ricerca; nell'app partenza e arrivo si vedono (ADR-0330).
+L'account sa solo che chi si iscrive ha almeno 16 anni.
+
+**Decisione.**
+
+1. **Opt-in**: l'interruttore «Public gallery», spento per tutti; acceso
+   con la conferma «I'm 18 or older» (`users.gallery_since`), vale per
+   tutti i post «Everyone» a forma dell'account, vecchi e nuovi. Un post si
+   toglie da solo (`drawings.gallery_out`).
+2. **Cosa si vede**: la linea tagliata di 300 m all'inizio e alla fine,
+   girata come la forma e riportata in un quadrato SVG 100×100, senza mappa,
+   senza coordinate; cosa disegna, sport, distanza, `username`. Mai titolo,
+   paese, giorno, tempi, foto. Nessun collegamento a `/p/`.
+3. **Moderazione**: forme del catalogo dirette; parole, foto e disegni a
+   mano dopo un sì per email con link firmati (come `report_email.py`);
+   «Report» su ogni scheda; un disegno nascosto esce.
+4. **Pagine statiche** scritte da `gallery_build` ogni 5 minuti (timer di
+   systemd, solo se le righe sono cambiate, scambio con un rename) in
+   `/srv/getmuw-gallery`, servite da Caddy su `/gallery/*`; nessuna visita
+   tocca API o database. Uscita entro 10 minuti.
+5. **Motori di ricerca**: `index, follow, noarchive`, pagine per forma e
+   generale nella sitemap; nessuna pagina per persona, post o città.
+6. **Privacy**: una riga nuova (testo in `tasks/TASK-596.md` §7), sul sito
+   prima che esca la prima pagina.
+
+**Scartato**: opt-out (cambierebbe a cose fatte la promessa dei post di
+prima, e non tiene fuori i minori); la galleria come pagina JavaScript che
+chiede l'API (i motori di ricerca e le anteprime non la leggono, e ogni
+visita peserebbe sul server); le pagine generate dentro `/srv/getmuw-site`
+(la copia del sito le cancellerebbe); la mappa con le tile sotto la linea
+(direbbe la via); un'immagine PNG per disegno (Pillow, dipendenza nuova);
+le pagine per città (per ora).
+
+**Conseguenze**: una migrazione (numero dal Coordinatore all'inizio di A); un
+passo sul server (cartella, timer, Caddy) col sì dell'utente; la galleria
+parte vuota e il link dalla home arriva con 12 disegni.
+
+## ADR-0463 — Il controllo di sicurezza: lo fa il server, prima chiede «Tutto ok?», i contatti hanno un link loro
+
+**Data**: 2026-12-08 · **Stato**: Attiva (scelte di prodotto, testi e
+paragrafo della privacy: sì dell'utente il 2026-12-08, in
+`tasks/TASK-597.md`; la tecnica: decisa dall'agente su delega dell'utente)
+· **Task**: TASK-597 · numero dal Coordinatore (fork 6) · estende ADR-0352
+e ADR-0381
+
+**Contesto.** Il link dal vivo (ADR-0352) si apre già senza app, ma il
+server non sa a chi è stato mandato (il foglio di condivisione è del
+telefono) e nessuno controlla se chi è uscito torna. L'utente il 2026-12-08
+sceglie: avviso a fino a 3 contatti, push e chat per chi è su MuW, email
+per gli altri, niente SMS; due motivi, l'ora di rientro passata e 20
+minuti da fermo o col telefono muto, sempre dopo un «Tutto ok?» senza
+risposta per 5 minuti.
+
+**Decisione.**
+
+1. **Il controllo lo fa il server**, non il telefono: un giro ogni 60 s
+   in un thread suo (come `LiveShareSweep`) legge, per ogni controllo
+   attivo, l'ultimo invio e gli ultimi punti della live. «Fermo» = nessun
+   punto a più di 50 m negli ultimi 20 minuti; «muto» = nessun invio da 20
+   minuti. Il telefono programma anche una notifica locale all'ora di
+   rientro, solo di scorta.
+2. **Stati con passaggi atomici**: `armed` → `asking` → `alerted` → `ok`,
+   o `ended` da ogni stato; ogni passaggio è un `UPDATE … WHERE state =
+   …`, quindi un solo «Tutto ok?» e un solo avviso anche con due giri
+   insieme o dopo un riavvio (si riparte dai tempi salvati).
+3. **Un token per i contatti**: il server non conosce il token del link
+   originale (ne tiene solo l'SHA-256), quindi all'avviso ne crea uno
+   nuovo, ne salva l'SHA-256 nel controllo e lo mette in email e push.
+   Lo legge un endpoint nuovo, `GET /live/checkin` (la live più motivo,
+   ultimo segnale e stato), aperto come `/live`; finché il controllo è
+   `alerted` il link e i punti non scadono, al più 24 h dopo l'avviso.
+4. **Contatti MuW con la strada di «Send in MuW»** (ADR-0381): la live in
+   chat più una push; blocchi nei due versi = nessun invio, `404` alla
+   scelta.
+5. **Email con Resend come `away_email.py`**: chiave di idempotenza per
+   controllo e contatto, `List-Unsubscribe`, lingua dell'app di chi è
+   uscito, mai l'indirizzo nei log. All'aggiunta di un indirizzo, una
+   email «ti ha aggiunto»; «non mandarmi più» mette l'SHA-256
+   dell'indirizzo in `email_stops`, che vale per tutti gli account.
+6. **Tabelle e moduli nuovi**, nessuna colonna su `live_shares` né su
+   `users`: `safety_contacts`, `safety_checkins` (FK su `live_shares` con
+   `ON DELETE CASCADE`: il controllo sparisce col link),
+   `safety_checkin_contacts`, `email_stops`; `safety_checkins.py`,
+   `safety_email.py`, `src/safetyCheckin/`. `live_shares.py` non si
+   tocca: il giro allunga `expires_at` in SQL e la chat passa da
+   `LiveShares.send`.
+7. **Limiti**: 3 contatti per controllo, 10 salvati, 5 email «ti ha
+   aggiunto» al giorno per account; ora di rientro al più entro la vita
+   del link (24 h).
+8. **Solo le attività col link con la mappa**: piscina e palestra no.
+9. **Un interruttore dell'app, `SAFETY_CHECKIN_ON`, spento**: si accende
+   col sì dell'utente dopo privacy online ed etichette «Contacts» degli
+   store. Server prima dell'app.
+10. **Le email ai contatti esterni hanno il loro interruttore sul
+    server**: il nome «safety» in `SHAPEROUTE_EMAIL_ROUNDS` (TASK-515,
+    ADR-0410); senza, nessuna email parte. Si aggiunge col sì dell'utente.
+
+**Conseguenze.** Senza rete il server vede «muto» e, dopo il «Tutto ok?»
+non arrivato, avvisa: meglio un avviso in più che uno in meno, e l'email
+dice «prova a chiamare». MuW tiene per la prima volta dati di non utenti
+(l'indirizzo email): la persona lo sa dalla prima email e può dire di no.
+`push.py`, `app.py`, `data_copy.py`, `App.tsx`, `RunDashboard.tsx` e
+`i18n` sono condivisi con TASK-592: a turno dal Coordinatore.
+
+**Alternative scartate.** SMS (scelta 1 dell'utente: fornitore nuovo e
+costo per messaggio); il controllo sul telefono (col telefono scarico non
+avviserebbe nessuno); la rubrica del telefono (permesso nativo nuovo e
+dati di altri non necessari); riusare il token del link originale (il
+server non lo tiene in chiaro, ed è giusto così); colonne nuove su
+`live_shares` (file e tabella condivisi con TASK-592).
+
+## ADR-0469 — Il video delle partite: un link a una diretta esterna, nessun video ospitato da MuW
+
+**Data**: 2026-12-08 · **Stato**: Attiva (scelte 1–3: sì dell'utente il
+2026-12-08, in `tasks/TASK-593.md`; la tecnica e le stime: decise
+dall'agente su delega dell'utente) · **Task**: TASK-593 (parte 0, soli
+documenti) · numero dal Coordinatore (fork 6) · nasce da ADR-0459
+(«Dirette»)
+
+**Contesto.** Il 2026-12-07 l'utente ha chiesto di studiare subito il
+video delle partite (TASK-579, scelta 7). Oggi MuW non ospita nessun video
+degli utenti. Una diretta ospitata costa in base a chi guarda (≈ $0,06 per
+ora‑spettatore con Cloudflare Stream, ≈ $1.000–2.000 al mese in uno
+scenario di 430 partite), non si può filtrare prima, riprende gli
+avversari e il pubblico (anche minori che non hanno accettato nulla), e le
+gare LND hanno diritti di diffusione che si comprano. Apple e Google
+chiedono segnalazione, blocco e intervento rapido; la fascia d'età può
+salire. MuW non ha ancora una società.
+
+**Decisione.**
+
+1. **Tutti gli sport di squadra e di circolo** (calcio, calcetto,
+   pallavolo, basket, golf, tennis): un solo studio e un solo modo per
+   tutti; nessun task video per sport (scelta 1). Le regole di ogni
+   federazione si leggono prima del codice di quello sport.
+2. **Solo le partite**: le attività singole restano con la live di
+   ADR-0352 e la mappa di ADR-0456, senza video (scelta 2).
+3. **Un link, non un video**: nella pagina della partita un pulsante
+   «Watch live» col link che chi trasmette incolla, solo da domini ammessi
+   (YouTube, Twitch, Facebook); lo vede chi vede la diretta testuale della
+   579 E, con la stessa push «in diretta» a chi segue la squadra;
+   «Segnala» sul link e l'admin della squadra lo toglie (scelta 3).
+4. **MuW non riceve, non distribuisce e non conserva video**: minori,
+   moderazione del video e diritti delle competizioni restano della
+   piattaforma esterna e di chi trasmette.
+5. **Nessuna promessa di video in app prima della società**: niente
+   servizi video a pagamento; la diretta dentro MuW (servizio gestito o
+   server nostro) è un task nuovo, se mai, dopo la società; lì si
+   riaprono le scelte 4–6 (chi filma e chi guarda, minori senza un «sì» di
+   partenza, registrazione).
+
+**Conseguenze.** Chi guarda esce da MuW per vedere la partita. La parte A
+(il link) va dopo la 579 E e prima delle gemelle 580–583; la riga della
+privacy per il link (un indirizzo esterno salvato sulla partita) va
+riletta prima dell'OTA. Nessun cambio previsto alla fascia d'età degli
+store per il solo link.
+
+**Alternative scartate.** Nessun video per ora (scartata dall'utente);
+diretta dentro MuW con Cloudflare Stream o Mux (costo che cresce con chi
+guarda, moderazione in tempo reale e minori a carico di una persona
+fisica); server video nostro su Hetzner (economico nel mese, ma non regge
+il picco del sabato ed è un secondo server da gestire).
 
 ## ADR-0421, aggiunta A (TASK-526) — La modalità «Uscite» accesa
 
@@ -13323,51 +13371,3 @@ guadagno arriva senza toccare `App.tsx`, file a turno).
 **Conseguenze**: l'impronta non cambia, quindi niente taglio nativo. Il
 metodo di misura (patch mai committata, `out/TASK-500/`) si riusa per
 confrontare prima e dopo la parte A.
-
-## ADR-0462 — La galleria pubblica di GPS art su getmuw.app
-
-**Data**: 2026-12-08 · **Stato**: Accettata (le cinque scelte di prodotto
-approvate dall'utente il 2026-12-08, una alla volta, `tasks/TASK-596.md`) ·
-**Task**: TASK-596 · numero dal
-Coordinatore (fork 6)
-
-**Contesto.** L'analisi di mercato del 2026-12-07 (§4(a) punto 2) dice che
-la GPS art cresce con le immagini condivise; l'utente ha approvato le
-vittorie rapide il 2026-12-08 («Sì, i 5 rapidi»). Oggi un post «Everyone»
-ha un link (`/p/`, ADR-0382) che mostra la linea intera sulla mappa, fuori
-dai motori di ricerca; nell'app partenza e arrivo si vedono (ADR-0330).
-L'account sa solo che chi si iscrive ha almeno 16 anni.
-
-**Decisione.**
-
-1. **Opt-in**: l'interruttore «Public gallery», spento per tutti; acceso
-   con la conferma «I'm 18 or older» (`users.gallery_since`), vale per
-   tutti i post «Everyone» a forma dell'account, vecchi e nuovi. Un post si
-   toglie da solo (`drawings.gallery_out`).
-2. **Cosa si vede**: la linea tagliata di 300 m all'inizio e alla fine,
-   girata come la forma e riportata in un quadrato SVG 100×100, senza mappa,
-   senza coordinate; cosa disegna, sport, distanza, `username`. Mai titolo,
-   paese, giorno, tempi, foto. Nessun collegamento a `/p/`.
-3. **Moderazione**: forme del catalogo dirette; parole, foto e disegni a
-   mano dopo un sì per email con link firmati (come `report_email.py`);
-   «Report» su ogni scheda; un disegno nascosto esce.
-4. **Pagine statiche** scritte da `gallery_build` ogni 5 minuti (timer di
-   systemd, solo se le righe sono cambiate, scambio con un rename) in
-   `/srv/getmuw-gallery`, servite da Caddy su `/gallery/*`; nessuna visita
-   tocca API o database. Uscita entro 10 minuti.
-5. **Motori di ricerca**: `index, follow, noarchive`, pagine per forma e
-   generale nella sitemap; nessuna pagina per persona, post o città.
-6. **Privacy**: una riga nuova (testo in `tasks/TASK-596.md` §7), sul sito
-   prima che esca la prima pagina.
-
-**Scartato**: opt-out (cambierebbe a cose fatte la promessa dei post di
-prima, e non tiene fuori i minori); la galleria come pagina JavaScript che
-chiede l'API (i motori di ricerca e le anteprime non la leggono, e ogni
-visita peserebbe sul server); le pagine generate dentro `/srv/getmuw-site`
-(la copia del sito le cancellerebbe); la mappa con le tile sotto la linea
-(direbbe la via); un'immagine PNG per disegno (Pillow, dipendenza nuova);
-le pagine per città (per ora).
-
-**Conseguenze**: una migrazione (numero dal Coordinatore all'inizio di A); un
-passo sul server (cartella, timer, Caddy) col sì dell'utente; la galleria
-parte vuota e il link dalla home arriva con 12 disegni.

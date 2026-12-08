@@ -319,6 +319,13 @@ Restano, **da dire all'utente prima del passo E** (non codice ora):
 Una sola domanda all'utente, prima del passo E: aggiungere al testo di §7
 una frase che dica i primi due punti.
 
+**Pezzo della parte dopo** (non in B, deciso dal Coordinatore il
+2026-12-09): un disegno `waiting` senza risposta per 7 giorni ha i link
+scaduti e oggi non viene più chiesto (la build chiede solo i `NULL`).
+Serve una colonna con la data della richiesta (`drawings.gallery_asked_at`)
+e la build che richiede i `waiting` più vecchi di `LINK_DAYS`. Il numero
+della migrazione si chiede al Coordinatore in quel momento.
+
 ## Le parti (PR) — ordine e file
 
 Nessun codice e **nessun file di `site/`** prima della parola del

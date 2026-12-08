@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0466 — I piani a forme (TASK-600): un interruttore «A shape every run» nel piano verso 5 km, 10 km o la mezza di TASK-461, le distanze e la scala restano quelle; `shapes: "v1"` nel programma, le forme di ogni giorno da una tabella fissa e versionata del telefono, nessuna AI e nessuna modifica al motore; mai un percorso più lungo del giorno di oltre il 10 % · 2026-12-08 · Proposta
+- ADR-0466 — I piani a forme (TASK-600): un interruttore «A shape every run» nel piano verso 5 km, 10 km o la mezza di TASK-461, le distanze e la scala restano quelle; `shapes: "v1"` nel programma, le forme di ogni giorno da una tabella fissa e versionata del telefono, nessuna AI e nessuna modifica al motore; mai un percorso più lungo del giorno di oltre il 10 % · 2026-12-08 · Accettata
 
 ## Voci nuove
 
@@ -11365,8 +11365,8 @@ confrontare prima e dopo la parte A.
 
 ## ADR-0466 — I piani a forme: la forma cambia il percorso, non il piano
 
-**Data**: 2026-12-08 · **Stato**: Proposta (parte 0 di TASK-600; le scelte
-di prodotto sono dell'utente, le tecniche decise dall'agente su delega
+**Data**: 2026-12-08 · **Stato**: Accettata (le 5 scelte di prodotto
+dell'utente il 2026-12-08; le tecniche decise dall'agente su delega
 dell'utente) · **Task**: TASK-600
 
 **Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 8) propone un
@@ -11401,9 +11401,11 @@ ogni 4ª più leggera, da 2 km o dal cammina-corri per chi parte da zero.
 6. Dal giorno a «Draw» con un modulo nuovo (`route/drawShapeDoor.ts`),
    come `chooseDrawDistance`, ascoltato da `App.tsx`.
 
-**Da decidere con l'utente** (TASK-600, «Le domande»): quali piani e
-livelli, la tabella delle forme, il ripiego quando la forma non entra, i
-testi in 5 lingue, la nota sulla sicurezza.
+**Scelte dell'utente** (2026-12-08, TASK-600 «Le domande»): 5 km, 10 km
+e mezza (non la maratona); la tabella a blocchi di 4 settimane (forme
+base, animali, parole, cose; trofeo il giorno della gara); se la forma non
+entra, prima il cerchio poi «Registra libero»; i 6 testi e la nota sulla
+sicurezza nelle 5 lingue.
 
 **Alternative scartate**: un piano a parte con le sue distanze (due scale da
 tenere prudenti invece di una); le forme scelte da un'AI (contro ADR-0001 e

@@ -1,6 +1,6 @@
 # TASK-600 — I piani a forme: un piano 5K/10K dove ogni corsa è una forma
 
-**Stato**: In corso (parte 0: solo documenti) · **ADR**: ADR-0466 (bozza)
+**Stato**: In corso (parte 0 chiusa il 2026-12-08; prossima A) · **ADR**: ADR-0466 (accettata)
 **Fase**: 5 · **Branch della parte 0**: `docs/TASK-600-part-0` (senza PR)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
 5» dell'utente ai suggerimenti medi dell'analisi di mercato (§4b punto 8);
@@ -189,6 +189,26 @@ per ogni altra forma.
    l'interruttore e alla prima apertura: «The shape changes the route, not
    the plan: each run is the plan's distance, within 10%. If something
    hurts, stop and rest. This plan does not replace a doctor or a coach.»
+   **Risposta dell'utente (2026-12-08): «Sì, approvata»** — sotto
+   l'interruttore e alla prima apertura di un piano a forme:
+
+   - it: «La forma cambia il percorso, non il piano: ogni corsa è la
+     distanza del piano, entro il 10%. Se qualcosa fa male, fermati e
+     riposa. Questo piano non sostituisce un medico o un allenatore.»
+   - de: «Die Form ändert die Strecke, nicht den Plan: Jeder Lauf hat die
+     Distanz des Plans, auf 10 % genau. Wenn etwas wehtut, hör auf und ruh
+     dich aus. Dieser Plan ersetzt keinen Arzt und keinen Trainer.»
+   - fr: «La forme change le parcours, pas le plan : chaque course fait la
+     distance du plan, à 10 % près. Si quelque chose te fait mal,
+     arrête-toi et repose-toi. Ce plan ne remplace ni un médecin ni un
+     coach.»
+   - es: «La forma cambia el recorrido, no el plan: cada carrera tiene la
+     distancia del plan, con un margen del 10 %. Si algo te duele, para y
+     descansa. Este plan no sustituye a un médico ni a un entrenador.»
+
+**Parte 0 chiusa il 2026-12-08**: le 5 scelte dell'utente sono qui sopra,
+ADR-0466 accettata. Prossimo passo: la parte A dopo il via del Coordinatore
+sul suo elenco di file.
 
 ## File toccati
 

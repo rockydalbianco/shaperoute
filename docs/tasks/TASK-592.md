@@ -156,10 +156,11 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     sceglie «Followers» o «Everyone» compare ai suoi follower anche nella
     fila «Live» del Feed. **Restano da approvare** i testi nati con le
     bozze: le tre righe di spiegazione, «Approximate position», il titolo
-    «Live map», «Follow live», «Message», «Profile».
+    «Live map», «Follow live», «Message», «Profile» — vedi sotto
+    «Testi degli schermi».
     **Stile, richiesta dell'utente subito dopo** (2026-12-08): «rendili
     un pelo più moderni e futuristici stile Apple magari con più colori».
-    Bozza 2 mostrata, **in attesa del suo sì**: stessi quattro schermi e
+    Bozza 2 mostrata e **approvata: «Sì, questa»** (2026-12-08): stessi quattro schermi e
     stessa disposizione, ma schede e tasti sulla mappa in vetro (il vetro
     di TASK-561), un colore per sport su anelli, zone e etichette (i
     colori vengono dalla tavolozza che l'app ha già: azzurro `sports`,
@@ -191,6 +192,7 @@ risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
 | 2026-12-07 17:24:20 | il paragrafo della privacy «Live map»: «Sì, approvo» |
 | 2026-12-08 15:36 circa | scelta 13, le bozze degli schermi: «Sì, vanno bene» |
 | 2026-12-08 15:40 circa | lo stile: «rendili un pelo più moderni e futuristici stile apple magari con più colori» |
+| 2026-12-08 15:50 circa | la bozza 2 (vetro, un colore per sport): «Sì, questa» |
 
 ## Proposta
 
@@ -370,6 +372,23 @@ In inglese nell'app, qui con l'italiano; de/fr/es nelle parti D ed E.
 | Notify me when they go live | Avvisami quando parte |
 | {name} started {sport} | {name} ha iniziato: {sport} |
 | Invite | Invita |
+
+### Testi degli schermi — **proposti, in attesa del sì dell'utente**
+
+Nati con le bozze degli schermi (scelta 13). Riletti sull'app
+(`apps/mobile/src/i18n/it.ts`, main `9c4481ba`): cinque esistono già e si
+riusano così come sono, senza chiedere — «Watch live» / «Guarda dal
+vivo» (al posto di «Follow live» delle bozze), «Message» / «Messaggio»,
+«Profile» / «Profilo», «Distance» / «Distanza», «Time» / «Tempo». La riga
+di «Everyone» resta quella approvata sopra. Nuovi, da approvare:
+
+| en | it | Dove |
+|---|---|---|
+| Live map | Mappa Live | titolo dello schermo e dell'impostazione |
+| You are not on the map. | Non sei sulla mappa. | sotto «Nobody» |
+| Followers see where you are while you are active, on the map and in their Feed. | Chi ti segue vede dove sei mentre fai sport, sulla mappa e nel suo Feed. | sotto «Followers»: **cambia** la riga già approvata, aggiunge il Feed |
+| Approximate position | Posizione approssimata | scheda di uno sconosciuto |
+| {count} live now | {count} dal vivo ora | capsula in alto sulla mappa |
 
 ### Cosa tocca di condiviso (dal Coordinatore, 2026-12-08)
 

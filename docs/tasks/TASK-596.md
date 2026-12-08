@@ -322,7 +322,10 @@ nessuno può accendere l'interruttore.
 Una alla volta, con la proposta pronta (Coordinatore, 2026-12-08), in
 quest'ordine; le risposte si scrivono qui con data e parole:
 
-1. Opt-in e «I'm 18 or older» (punti 1 e 4).
+1. Opt-in e «I'm 18 or older» (punti 1 e 4). **Approvata** dall'utente
+   il 2026-12-08: «Sì, così» (interruttore spento per tutti, conferma
+   «I'm 18 or older», vecchi e nuovi post «Everyone» a forma, «Remove from
+   gallery» per post, link dalla home con 12 disegni).
 2. Cosa mostra una scheda (punto 3) e le pagine per forma (punto 9).
 3. Il sì per email a parole, foto e disegni a mano (punto 5).
 4. La riga della privacy, in inglese e in italiano (punto 7).

@@ -11406,6 +11406,6 @@ visita peserebbe sul server); le pagine generate dentro `/srv/getmuw-site`
 (direbbe la via); un'immagine PNG per disegno (Pillow, dipendenza nuova);
 le pagine per città (per ora).
 
-**Conseguenze**: migrazione `0113` (da confermare col Coordinatore); un
+**Conseguenze**: una migrazione (numero dal Coordinatore all'inizio di A); un
 passo sul server (cartella, timer, Caddy) col sì dell'utente; la galleria
 parte vuota e il link dalla home arriva con 12 disegni.

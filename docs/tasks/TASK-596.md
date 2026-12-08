@@ -234,16 +234,65 @@ chiedere di nuovo).
 - **App**: l'interruttore con il foglio, la voce nel «…», il testo della
   privacy uguale sul sito (`make_privacy.mjs`, il test che c'è già).
 
+### 12. Punti del Coordinatore per la parte A (2026-12-08)
+
+- **Cancellare l'account**: `users.gallery_since` se ne va con la riga
+  dell'account; `drawings.gallery_out` e `drawings.gallery_review` con le
+  righe dei disegni (già cancellate da `DELETE /me`). Un test in A lo
+  prova: dopo `DELETE /me` nessuna riga del candidato resta, e il
+  programma della galleria non lo trova più.
+- **La copia dei dati** (`data_copy.py`, TASK-574): le colonne nuove sono
+  colonne semplici di `users` e `drawings`, righe proprie dell'account,
+  quindi entrano nella copia da sole (il registro legge il catalogo, non
+  una lista). Nessuna è un segreto. Un test in A lo controlla in
+  `tests/test_data_copy.py`.
+- **Uscire entro un giro**: la galleria non tiene niente di suo; ogni giro
+  (5 minuti) rilegge `GALLERY_SQL` da capo. Un post cancellato, passato a
+  «Followers» o «Only me», nascosto, tolto con «Remove from gallery», o un
+  interruttore spento cambiano l'impronta delle righe: il giro dopo
+  riscrive tutto senza di lui. Il test di B: una galleria scritta, una
+  riga che esce per ognuno di questi motivi, la galleria riscritta senza
+  quella scheda.
+- **Il passo sul server** (dell'utente, uno solo, nella parte E). Il
+  Caddyfile vero è `/etc/caddy/Caddyfile` sul server, fuori dalla copia del
+  repository; cambia così, e solo così:
+  1. `mkdir -p /srv/getmuw-gallery` (di `root`, leggibile da `caddy`);
+  2. nel blocco del sito `getmuw.app`, **prima** del `file_server` di
+     `/srv/getmuw-site`, un blocco nuovo:
+     ```
+     @gallery path /gallery /gallery/*
+     handle @gallery {
+         root * /srv/getmuw-gallery/current
+         header Cache-Control "public, max-age=300"
+         header X-Robots-Tag "noarchive"
+         file_server
+     }
+     ```
+     con una copia `Caddyfile.before-task596`, `caddy validate`,
+     `systemctl reload caddy`;
+  3. due file nuovi di systemd, `muw-gallery.service` (lancia
+     `deploy/gallery.sh`) e `muw-gallery.timer` (`OnCalendar=*:0/5`);
+     `systemctl enable --now muw-gallery.timer` solo dopo l'OTA con la
+     parte C.
+  `deploy/gallery.sh`: `docker compose exec -T api python -m
+  shaperoute_api.gallery_build --out /data/gallery` (la cartella `data`
+  che l'API ha già), poi copia `data/gallery/next/` in
+  `/srv/getmuw-gallery/<ora>/` e sposta il link `current` con un rename;
+  tiene le ultime due. Caddy non entra in `/root`, per questo la copia.
+  Nessun cambio a `deploy/compose.yaml`. Tornare indietro: il Caddyfile
+  di prima, `systemctl disable --now muw-gallery.timer`.
+
 ## Le parti (PR) — ordine e file
 
 Nessun codice e **nessun file di `site/`** prima della parola del
 Coordinatore «589 D e 588 D in main» e del suo via. La migrazione si chiede
-prima (prossima libera: `0113`).
+prima: il numero lo dà il Coordinatore quando le scelte sono chiuse e A
+parte (la `0113` è di TASK-592 A; forse `0114`). Fino ad allora `NNNN`.
 
 | Parte | Cosa | File |
 |---|---|---|
-| **A** | Migrazione e API: l'interruttore, il post fuori, la condizione, il campo per l'app. Nessuna pagina pubblica. | `services/api/migrations/0113_gallery.sql` (nuovo: `users.gallery_since`, `drawings.gallery_out`, `drawings.gallery_review` `waiting`/`shown`/`kept_out`), `services/api/shaperoute_api/gallery.py` (nuovo), `drawings.py` (`GALLERY_SQL`, il campo `gallery` nei disegni del proprietario), `app.py` (una riga), `packages/shared-types/src/gallery.ts` (nuovo) + export, fixture, `tests/test_gallery.py` (nuovo), `docs/API.md`, `docs/DATABASE.md` |
-| **B** | Il programma che scrive le pagine e l'email di revisione. | `services/api/shaperoute_api/gallery_build.py`, `gallery_page.py` (nuovi), `report_email.py` (le due azioni), `tests/test_gallery_build.py` + file di riferimento (nuovi) |
+| **A** | Migrazione e API: l'interruttore, il post fuori, la condizione, il campo per l'app. Nessuna pagina pubblica. | `services/api/migrations/NNNN_gallery.sql` (nuovo: `users.gallery_since`, `drawings.gallery_out`, `drawings.gallery_review` `waiting`/`shown`/`kept_out`), `services/api/shaperoute_api/gallery.py` (nuovo), `drawings.py` (`GALLERY_SQL`, il campo `gallery` nei disegni del proprietario), `app.py` (una riga), `packages/shared-types/src/gallery.ts` (nuovo) + export, fixture, `tests/test_gallery.py` (nuovo), `tests/test_data_copy.py` (le colonne nuove nella copia dei dati), `tests/test_accounts.py` o il test di `DELETE /me` (niente resta), `docs/API.md`, `docs/DATABASE.md` |
+| **B** | Il programma che scrive le pagine e l'email di revisione. | `services/api/shaperoute_api/gallery_build.py`, `gallery_page.py` (nuovi), `report_email.py` (le due azioni), `tests/test_gallery_build.py` + file di riferimento (nuovi), `deploy/gallery.sh` (nuovo: lancia il programma nel container e copia le pagine fuori da `/root`) |
 | **C** | App: «Public gallery» in Settings col foglio «I'm 18 or older», «Remove from gallery» nel «…» del post, il testo della privacy in 5 lingue e le pagine del sito rigenerate. | `apps/mobile/src/settings/GallerySetting.tsx` (nuovo), `profile/SettingsPage.tsx` (una riga), `api/gallery.ts` (nuovo), il menu del post del proprietario (file da confermare all'inizio della parte), `i18n`, `about/content/*.ts`, `site/privacy/**` (rigenerate) |
 | **D** | Sito: il link «Gallery» dalla home (solo con ≥ 12 disegni), la seconda `Sitemap:` in `robots.txt`; i documenti. | `site/index.html`, `site/robots.txt`, test del sito, `docs/SITO.md`, `docs/DEPLOY.md` (il passo Caddy + timer) |
 | **E** | Accendere: sul server migrazione, cartella, timer, Caddy (un passo del Coordinatore col sì dell'utente); OTA con la parte C. | `out/coordinatore/passoNN.sh` (fuori da git) |
@@ -270,9 +319,14 @@ nessuno può accendere l'interruttore.
 
 ## Domande all'utente (prodotto)
 
-Le proposte dei punti 1, 3, 4, 5, 7, 8 e 9 (con i testi qui sopra): un
-messaggio solo, «Vanno bene tutte?», e una alla volta solo dove l'utente
-vuole cambiare.
+Una alla volta, con la proposta pronta (Coordinatore, 2026-12-08), in
+quest'ordine; le risposte si scrivono qui con data e parole:
+
+1. Opt-in e «I'm 18 or older» (punti 1 e 4).
+2. Cosa mostra una scheda (punto 3) e le pagine per forma (punto 9).
+3. Il sì per email a parole, foto e disegni a mano (punto 5).
+4. La riga della privacy, in inglese e in italiano (punto 7).
+5. I motori di ricerca (punto 8) e i testi visibili.
 
 ## Criteri di accettazione (della parte 0)
 
@@ -280,7 +334,7 @@ vuole cambiare.
       moderazione, la privacy, i motori di ricerca, il carico, i test e le
       parti hanno una risposta in questo file.
 - [ ] Le scelte di prodotto approvate dall'utente (data e parole qui).
-- [ ] Il via del Coordinatore e la migrazione `0113` confermata.
+- [ ] Il via del Coordinatore e il numero della migrazione (`NNNN`).
 
 ## File toccati (parte 0)
 

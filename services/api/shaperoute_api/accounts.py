@@ -51,7 +51,7 @@ from pydantic import (
 
 from shaperoute_api.db import Database
 from shaperoute_api.schemas import ErrorBody, ErrorCode, ErrorDetail
-from shaperoute_api.web_session import is_web, signed_in
+from shaperoute_api.web_session import cookie_of, is_web, signed_in
 
 SESSION_DAYS = 90
 # A session's last use is written at most this often: most requests of an
@@ -546,13 +546,18 @@ def current_user(
 
 
 def session_answer(
-    request: Request, session: SessionBody, status: int
+    request: Request, accounts: Accounts, session: SessionBody, status: int
 ) -> SessionBody | JSONResponse:
     """What a sign in answers. A phone gets the token in the body, as ever.
     The web app (web_session.py, TASK-594 part S) gets it in a cookie no
     script can read, and the account alone in the body."""
     if not is_web(request.scope):
         return session
+    # A browser has one cookie, so one session: the one it came with ends
+    # now that the new one is made. A copy of the old cookie opens nothing.
+    before = cookie_of(request.scope)
+    if before is not None and before != session.token:
+        accounts.sign_out(before)
     user = session.user.model_dump(mode="json")
     return signed_in(session.token, user, status, SESSION_DAYS)
 
@@ -580,7 +585,7 @@ def account_routes() -> APIRouter:
         )
         for welcome in welcoming:
             welcome(session.user, body.language)
-        return session_answer(request, session, 201)
+        return session_answer(request, accounts, session, 201)
 
     @router.post("/session", response_model=SessionBody)
     def sign_in(
@@ -590,7 +595,7 @@ def account_routes() -> APIRouter:
     ) -> SessionBody | JSONResponse:
         # The client's own address behind Caddy (FORWARDED_ALLOW_IPS).
         client = request.client.host if request.client else None
-        return session_answer(request, accounts.sign_in(body, client), 200)
+        return session_answer(request, accounts, accounts.sign_in(body, client), 200)
 
     # Only this phone's session: the others stay signed in.
     @router.delete("/session", status_code=204)

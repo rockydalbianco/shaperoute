@@ -73,6 +73,10 @@ COOKIE_DAYS = 90
 # secrets.token_urlsafe(32) is 43 of these characters. Anything else in
 # the cookie is not a token of ours and never becomes a header.
 TOKEN = re.compile(r"[A-Za-z0-9_-]{32,128}")
+BLANKS = " \t"
+# Where `WebSession` leaves the token of the cookie a web request came
+# with, beside the mark: None without one.
+WEB_TOKEN = "muw.web.token"
 # What the preflight says yes to. No Authorization: a page never sends a
 # Bearer token. The headers are those the app sends (apps/mobile/src/api).
 ALLOWED_METHODS = "GET, POST, PUT, PATCH, DELETE"
@@ -82,7 +86,7 @@ PREFLIGHT_MAX_AGE_S = 600
 # The only way in from a browser is email and password (hiddenOnWeb.ts):
 # the other ways answer with a token in the body, which a page must never
 # hold. Until they have a cookie answer of their own, the web gets none.
-PROVIDER_SIGN_IN = re.compile(r"/session/[^/]+")
+PROVIDER_SIGN_IN = re.compile(r"/session/[^/]+/?")
 NO_PROVIDERS = "In the browser, sign in with email and password."
 
 
@@ -136,6 +140,12 @@ def is_web(scope: Scope) -> bool:
     return from_web(scope)
 
 
+def cookie_of(scope: Scope) -> str | None:
+    """The token of the cookie a web request came with, if it had one."""
+    token = scope.get(WEB_TOKEN) if from_web(scope) else None
+    return token if isinstance(token, str) else None
+
+
 def session_cookie(token: str, days: int = COOKIE_DAYS) -> str:
     return (
         f"{COOKIE}={token}; Max-Age={days * 24 * 60 * 60}; Path=/; Secure; "
@@ -151,11 +161,15 @@ def no_cookie() -> str:
 def cookie_token(cookies: list[str]) -> str | None:
     """The token of the `Cookie` headers of a request, or None: no cookie
     of ours, more than one, or one that is not the shape of a token."""
+    # Only the space and the tab a browser puts between cookies are taken
+    # off. A plain `strip()` takes off 0xA0, 0x85, 0x1F too: a cookie named
+    # with one of them before `__Host-` is not ours, and a sibling host can
+    # write it for the whole domain.
     found = [
-        value.strip()
+        value.strip(BLANKS)
         for header in cookies
         for name, _, value in (pair.partition("=") for pair in header.split(";"))
-        if name.strip() == COOKIE
+        if name.strip(BLANKS) == COOKIE
     ]
     if len(found) != 1 or TOKEN.fullmatch(found[0]) is None:
         return None
@@ -224,14 +238,16 @@ class WebSession:
         kept = [(k, v) for k, v in scope["headers"] if k != b"authorization"]
         if token is not None:
             kept.append((b"authorization", f"Bearer {token}".encode("ascii")))
-        marked = {**scope, "headers": kept, WEB_MARK: True}
+        marked = {**scope, "headers": kept, WEB_MARK: True, WEB_TOKEN: token}
 
         def cookies(status: int) -> list[str]:
             method, path = scope["method"], scope["path"]
-            # Signing out forgets the cookie when the session is gone or
-            # was already (401): not when the API could not answer. So does
-            # deleting the account.
-            if method == "DELETE" and path == "/session" and status < 500:
+            # Signing out forgets the cookie whatever the API answers: on
+            # a shared computer the next person must not find it, and a
+            # page cannot delete it itself. A row the API could not delete
+            # opens nothing without it, and ends on its own. Deleting the
+            # account forgets it too.
+            if method == "DELETE" and path == "/session":
                 return [no_cookie()]
             if method == "DELETE" and path == "/me" and status < 300:
                 return [no_cookie()]
@@ -269,6 +285,12 @@ class WebSession:
                 headers["Access-Control-Allow-Credentials"] = "true"
                 headers["Access-Control-Expose-Headers"] = EXPOSED_HEADERS
                 headers.add_vary_header("Origin")
+                # An account's answers, and the cookie some carry, are for
+                # this browser now: no cache keeps them, on the way or on
+                # the disk, after «Sign out». An answer that says how it
+                # may be kept says so itself.
+                if "cache-control" not in headers:
+                    headers["Cache-Control"] = "no-store"
                 for line in cookies(message["status"]):
                     headers.append("Set-Cookie", line)
             await send(message)

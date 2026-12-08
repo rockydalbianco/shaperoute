@@ -676,7 +676,7 @@ lasciando le righe d'indice.
 - ADR-0434 — Volpe, medaglia e campana non si propongono più (TASK-551): `fox_head`, `medal`, `bell` fuori da tessere, figure, sorpresa e liste del catalogo; motore, contratto e file del catalogo restano, così disegni, preferiti e id non cambiano · 2026-12-03 · Attiva
 - ADR-0435 — Il volo che non consuma (TASK-534): GPS di «Pronto al volo» solo a schermo, la tasca che si spegne al decollo, la mappa del volo ferma quando non si vede, un orologio solo legato ai fix, i conti che crescono col volo · 2026-12-03 · Attiva
 - ADR-0436 — Gli sport di campo (TASK-552): calcio, calcetto, basket, golf, tennis e padel registrati senza forma, con risultato, gol o punti, ruolo, squadra e la mappa del campo dove c'è il GPS; il golf con la scorecard · 2026-12-04 · Proposta
-- ADR-0468 — La forma di gruppo (TASK-602): un gruppo disegna insieme una forma grande da un percorso già fatto, tagliata in pezzi uguali lungo la strada, uno a testa; «pezzo fatto» dal server con `score_track` (copertura ≥ 80 %), legato alla corsa in modo esplicito; cooperativa, nessuna classifica; mai la traccia di un altro; motore invariato, nessuna AI · 2026-12-08 · Proposta
+- ADR-0468 — La forma di gruppo (TASK-602): un gruppo disegna insieme una forma grande da un percorso già fatto, tagliata in pezzi uguali lungo la strada, uno a testa; «pezzo fatto» dal server con `score_track` (copertura ≥ 80 %), legato alla corsa in modo esplicito; cooperativa, nessuna classifica; mai la traccia di un altro; motore invariato, nessuna AI · 2026-12-08 · Accettata
 
 ## Voci nuove
 
@@ -11365,9 +11365,9 @@ confrontare prima e dopo la parte A.
 
 ## ADR-0468 — La forma di gruppo: un percorso vero tagliato in pezzi, uno a testa, senza gara
 
-**Data**: 2026-12-08 · **Stato**: Proposta (parte 0 di TASK-602; le scelte
-di prodotto sono dell'utente, le tecniche decise dall'agente su delega
-dell'utente) · **Task**: TASK-602
+**Data**: 2026-12-08 · **Stato**: Accettata (parte 0 di TASK-602 chiusa
+il 2026-12-08; le scelte di prodotto sono dell'utente, le tecniche decise
+dall'agente su delega dell'utente) · **Task**: TASK-602
 
 **Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 10) propone che
 un gruppo disegni insieme una forma grande, ognuno correndo un pezzo;
@@ -11376,7 +11376,7 @@ l'utente ha detto sì il 2026-12-08. Il Gioca ha già squadre e sfide a pezzi
 ovunque. I gruppi (ADR-0402) hanno membri, ruoli e uscite che tengono un
 percorso come un Preferito. I concorsi sono stati tolti (ADR-0453).
 
-**Decisione (proposta)**:
+**Decisione**:
 
 1. **La forma è un percorso già fatto dal motore** (Draw o un Preferito),
    tenuto come le uscite di gruppo (linea, distanza, somiglianza). Nessuna
@@ -11404,9 +11404,13 @@ percorso come un Preferito. I concorsi sono stati tolti (ADR-0453).
 8. **Dietro un interruttore** (`GROUP_SHAPES_ON`, 404 da spento) fino
    alla privacy online e al sì dell'utente.
 
-**Da decidere con l'utente** (TASK-602, «Le domande»): chi avvia, come si
-assegnano i pezzi, la finestra di tempo, cosa vedono i membri, il post
-della forma finita, i testi in 5 lingue.
+**Le scelte dell'utente** (2026-12-08, TASK-602 «Risposte»): ogni membro
+avvia una forma (admin e co-admin annullano, una attiva per gruppo); ognuno
+sceglie un pezzo libero, uno alla volta, N da 2 ai membri (al più 20); da 1
+a 30 giorni, 7 di default, scaduta resta a metà senza «fallito»; i membri
+vedono pezzi, nomi e foto, mai la traccia vera; la carta «Done together» e
+il post nel Feed di chi ha corso un pezzo, senza nomi fuori dal gruppo; i
+17 testi in cinque lingue approvati. Resta la frase dell'informativa.
 
 **Alternative scartate**: allargare le squadre del Gioca (le squadre non
 sono i gruppi, e i loro pezzi non hanno strada); riempire i pezzi coi metri

@@ -1,6 +1,6 @@
 # TASK-602 — La forma di gruppo: un gruppo disegna insieme una forma grande, un pezzo a testa
 
-**Stato**: In corso (parte 0: solo documenti) · **ADR**: ADR-0468 (bozza)
+**Stato**: In corso (parte 0 chiusa il 2026-12-08; A aspetta il via di fork 6) · **ADR**: ADR-0468
 **Fase**: 5 · **Branch della parte 0**: `docs/TASK-602-part-0` (senza PR)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
 5» dell'utente ai suggerimenti medi dell'analisi di mercato (§4b punto 10).
@@ -270,6 +270,13 @@ Si riusano, già tradotti, quelli del Gioca che calzano: «Take this piece»,
 I plurali (`{count}` = 1) seguono la regola di `i18n` già in uso; le
 virgolette del francese con gli spazi fini come nel resto dell'app.
 
+6. **I testi** (2026-12-08): «Sì, approvati». I 17 testi della tabella
+   sopra, nelle cinque lingue, così come sono.
+
+**Parte 0 chiusa** il 2026-12-08: tutte e sei le scelte fatte. Resta da
+approvare la frase dell'informativa (§«Privacy») nella parte «Privacy»,
+prima dell'OTA. La parte A aspetta il via di fork 6 sulla sua lista.
+
 ## File toccati
 
 Parte 0 (questo branch, senza PR):
@@ -334,4 +341,5 @@ dall'AI, una forma generata apposta più grande di quanto il motore fa oggi.
 
 ## Esito
 
-(parte 0 in corso)
+Parte 0 chiusa il 2026-12-08 su `docs/TASK-602-part-0`: sei scelte
+dell'utente, ADR-0468 accettata. Il codice parte dalla A, col via di fork 6.

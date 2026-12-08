@@ -70,6 +70,7 @@ from shaperoute_api.flying_history import install_flying_history
 from shaperoute_api.flying_sites import install_flying_sites
 from shaperoute_api.follows import install_follows
 from shaperoute_api.food_photos import RoutesInFlight, install_food_photos
+from shaperoute_api.gallery import install_gallery
 from shaperoute_api.game import install_game
 from shaperoute_api.gear import install_gear
 from shaperoute_api.graphs import MapDataUnavailableError
@@ -415,6 +416,8 @@ def create_app(
     # «Photos of my activities»: the owner's consent to the photo with the
     # line (TASK-525 part A).
     install_track_photos(app)
+    # «Public gallery»: the consents of the gallery of GPS art (TASK-596 part A).
+    install_gallery(app)
     # The workouts at the gym, saved without a track, and their sets
     # (TASK-385); they need a token.
     install_gym_sessions(app)

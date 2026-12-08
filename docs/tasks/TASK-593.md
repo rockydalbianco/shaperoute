@@ -288,7 +288,9 @@ senza un «sì» di partenza.
    basket, e anche golf e tennis di 582/583); nessun task video per
    sport. Cambiano solo le regole della federazione, da leggere prima del
    codice di ogni sport.
-   **Risposta**: —
+   **Risposta**: «Sì, tutti» (2026-12-08, riferita dalla sessione che ha
+   aperto questo task): 593 vale per calcio, calcetto, pallavolo, basket,
+   golf e tennis; nessun task video per sport. Scartata «Solo calcio».
 2. **Le attività singole.** Anche corsa, bici, sci, parapendio in video?
    Proposta: **no, solo le partite**. Per le attività bastano la live di
    424 e la mappa di 592 (posizione e numeri); il video in diretta

@@ -4,10 +4,18 @@ import type { GymPlan, GymProgram } from "@shaperoute/shared-types";
 import { planTable } from "./tableOfPlan";
 import { sessionsOfWeek } from "./program";
 
+// TASK-600: the switch of the plans with shapes, turned by the tests below.
+let mockShapesOn = false;
+jest.mock("./shapePlansOn", () => ({
+  get SHAPE_PLANS_ON() {
+    return mockShapesOn;
+  },
+}));
+
 // The whole plan on one page (TASK-506 A): a tab a workout, a row an
 // exercise, a column a week of the cycle in progress.
 
-const [, , MUSCLE, LIFT_AND_RUN] = plans.plans as GymPlan[];
+const [, , MUSCLE, LIFT_AND_RUN, , , SHAPES] = plans.plans as GymPlan[];
 const PROGRAM = MUSCLE.program as GymProgram;
 const LIFT = LIFT_AND_RUN.program as GymProgram;
 // Wednesday of the third week of both (they start on Monday 2 November).
@@ -98,4 +106,46 @@ test("in the second cycle, the weeks of that cycle", () => {
 test("in another language, the names of the catalog in it", () => {
   const table = planTable(PROGRAM, WEEK_3, "it");
   expect(table.tabs[0].rows[0].label).toBe("Panca piana");
+});
+
+// TASK-600 (ADR-0466): a run of a plan with shapes says its shape, only
+// with the switch on; off, the table is as it was.
+describe("a plan with shapes", () => {
+  const SHAPED = SHAPES.program as GymProgram;
+  afterEach(() => {
+    mockShapesOn = false;
+  });
+
+  test("off, its runs are as any plan's", () => {
+    const table = planTable(SHAPED, WEEK_3, "en");
+    const cells = table.tabs.flatMap((tab) => tab.rows.flatMap((row) => row.cells));
+    expect(cells.every((cell) => cell === null || cell.shape === undefined)).toBe(true);
+    const { shapes: _shapes, ...plain } = SHAPED;
+    expect(table).toEqual(planTable(plain, WEEK_3, "en"));
+  });
+
+  test("on, each run its shape, the intervals none, the race the trophy", () => {
+    mockShapesOn = true;
+    const table = planTable(SHAPED, WEEK_3, "en");
+    expect(table.tabs.map((tab) => tab.label)).toEqual([
+      "Run · Tue",
+      "Run · Thu",
+      "Run · Sun",
+    ]);
+    const [easy, intervals, long] = table.tabs.map((tab) => tab.rows[0].cells);
+    expect(easy.map((cell) => cell?.shape)).toEqual([
+      "Circle",
+      "Heart",
+      "Star",
+      "Moon",
+      "Fish",
+      "Turtle",
+      "Snail",
+      "Smiley",
+    ]);
+    expect(intervals.every((cell) => cell?.shape === undefined)).toBe(true);
+    expect(long[0]?.shape).toBe("Star");
+    expect(long[3]?.shape).toBe("Moon");
+    expect(long[7]?.shape).toBe("Trophy");
+  });
 });

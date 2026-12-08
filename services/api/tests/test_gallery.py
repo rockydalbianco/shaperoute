@@ -29,6 +29,7 @@ from shaperoute_api.db import Database
 from shaperoute_api.drawings import WITH_RUN_SQL, DrawingBody
 from shaperoute_api.gallery import (
     ADULT_NEEDED,
+    CATALOG_SQL,
     GALLERY_SQL,
     DrawingGalleryBody,
     GalleryBody,
@@ -52,11 +53,12 @@ _runs = iter(range(1, 1000))
 def posted(client: TestClient, who: Headers, **changes: Any) -> str:
     """A new run of `who` saved and published for everyone: its drawing's
     id. `visibility` and the run's own fields (shape, word, points) by
-    name; each run a day after the one before, under its own key."""
+    name; each run a day before the one before (a run after the test's
+    clock is refused), under its own key."""
     visibility = changes.pop("visibility", "everyone")
     n = next(_runs)
     key = f"gallery{n:08d}"
-    saved(client, who, key=key, days_later=n, **changes)
+    saved(client, who, key=key, days_later=-n, **changes)
     return str(drawn(client, who, key=key, visibility=visibility)["id"])
 
 
@@ -211,6 +213,34 @@ def test_a_word_or_a_picture_waits_to_be_looked_at(
         conn.execute("DELETE FROM runs")
     picture = posted(client, me, shape=None)
     assert shown(database) == [] and state(client, me, picture) == "waiting"
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        # Free text sent by hand as `shape`: never a section of its own.
+        "Call 0461 123456 Mario",
+        # Empty, with a word: passes IS NOT NULL, still a word.
+        "",
+        # Named like a section, or not ASCII.
+        "words",
+        "cœur",
+    ],
+)
+def test_only_a_shape_of_the_catalogue_enters_unlooked_at(
+    client: TestClient, database: Database, shape: str  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    turn(client, me, True)
+    drawing_id = posted(client, me, word="HI")
+    with database.connect() as conn:
+        conn.execute("UPDATE runs SET shape = %s", (shape,))
+    assert shown(database) == []
+    assert state(client, me, drawing_id) == "waiting"
+    reviewed(database, drawing_id, "shown")
+    assert shown(database) == [drawing_id]
+    assert CATALOG_SQL.startswith("r.shape IN ('")
+    assert "'star'" in CATALOG_SQL and "words" not in CATALOG_SQL
 
 
 def test_the_review_is_checked(

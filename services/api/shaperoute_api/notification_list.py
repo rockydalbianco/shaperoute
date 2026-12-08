@@ -135,6 +135,7 @@ def extra_of(event: PushEvent) -> dict[str, Any]:
         "gear_id",
         "group_id",
         "yoga_class_id",
+        "group_shape_id",
     ):
         value = getattr(event, name)
         if value is not None:
@@ -316,6 +317,7 @@ def notification_of(row: Mapping[str, Any], language: Language) -> NotificationB
         gear_id=_uuid(extra.get("gear_id")),
         group_id=_uuid(extra.get("group_id")),
         yoga_class_id=_uuid(extra.get("yoga_class_id")),
+        group_shape_id=_uuid(extra.get("group_shape_id")),
     )
     actor = _person(row)  # type: ignore[arg-type]
     return NotificationBody(

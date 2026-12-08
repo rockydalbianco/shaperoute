@@ -128,7 +128,7 @@ scollegamento); non ne fa uno suo.
 
 | Parte | File | Occupato? |
 |---|---|---|
-| A1 | `services/route-engine/route_engine/export_fit.py` (nuovo), `services/route-engine/tests/test_export_fit.py` (nuovo) | libero |
+| A1 | `services/route-engine/route_engine/export_fit.py` (nuovo), `services/route-engine/tests/test_export_fit.py` (nuovo), `services/api/shaperoute_api/route_store.py` (`export_fit.py` in `NOT_ROUTES`: l'impronta resta 8a02091b6e7f), `services/api/tests/test_course_fingerprint.py` (nuovo), `apps/mobile/assets/engine/engine.zip` (ricostruito per ultimo) | libero |
 | A2 | `services/api/shaperoute_api/course_file.py` (nuovo), `services/api/tests/test_course_file.py` (nuovo), `services/api/shaperoute_api/app.py` (una riga), `engine.zip` | `app.py` tocca a molti: si riguarda prima con `gh pr list`; 547 (`gpx_file_name`) è già in `main` |
 | A3 | `apps/mobile/src/watch/SendCourseSheet.tsx` (nuovo), `src/api/courseFile.ts` (nuovo), `src/watch/shareCourse.ts` (nuovo) e i loro test, `src/watch/SendToWatchButton.tsx`, `src/i18n/{it,de,fr,es}.ts` | `SendToWatchButton.tsx`: nessuna PR aperta. **Non si toccano** `watchLink.ts` (586 B2 #2203, bozza fino al taglio), `useWatch.ts`, `watchTexts.ts` (587), `targets/watch/**` (586, 587), `FavoriteHeart.tsx` (il bottone resta dov'è, risposta 2) |
 | B | `services/api/shaperoute_api/course_push.py` (nuovo) e i test; i file di 598 solo letti | dipende da 598 |
@@ -182,3 +182,11 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
   mappa di ciò che c'è, piano A/B/C, file, ADR-0465 in bozza.
 - 2026-12-08 — tre risposte dell'utente (§6), testi approvati; ADR-0465
   accettata. Parte 0 chiusa; la parte A aspetta il via di fork 6.
+- 2026-12-08 — A1 col via di fork 6: PR #2225 (`feat/TASK-599-a1-fit-course`).
+  Il corso FIT nel motore, scritto a mano (13 test con un lettore proprio).
+  `export_fit.py` entra in `NOT_ROUTES` invece di una riga in
+  `SAME_ROUTES_AS`: non disegna rotte e l'impronta non si muove
+  (deciso dall'agente su delega dell'utente). PR del motore: la unisce
+  l'utente. File per A0 in `out/TASK-599/` del checkout principale
+  (`muw-prova-levico.fit` e `.gpx`, la corsa di 1 km di Levico dei fixture
+  dell'orologio, 10 svolte).

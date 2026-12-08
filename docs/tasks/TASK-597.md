@@ -154,11 +154,16 @@ Alla fine deve essere vero che:
   passaggio di stato è un `UPDATE … WHERE state = …`: un solo avviso anche
   con due giri insieme.
 - **Il link dei contatti**: all'avviso il server crea un token nuovo (il
-  suo SHA-256 in `safety_checkins`) e lo mette nell'email e nella push;
-  `GET /live` lo accetta come quello originale. Finché il controllo è
-  «avvisati», il link e i punti non scadono (al più 24 h dopo l'avviso):
-  è l'unico ritocco a `live_shares.py`, insieme all'invio in chat ai
-  contatti MuW con la strada di «Send in MuW».
+  suo SHA-256 in `safety_checkins`) e lo mette nell'email e nella push
+  (`getmuw.app/live/#c.<token>`); lo legge un endpoint nuovo, `GET
+  /live/checkin`, che dà la live più il motivo e l'ultimo segnale. Finché
+  il controllo è «avvisati», il link e i punti non scadono (al più 24 h
+  dopo l'avviso). I contatti MuW ricevono la live in chat con
+  `LiveShares.send` così com'è: `live_shares.py` non si tocca.
+- **Un interruttore sul server per le email**: il nome «safety» in
+  `SHAPEROUTE_EMAIL_ROUNDS` (TASK-515); senza, nessuna email a contatti
+  esterni, anche con l'app accesa. Si aggiunge col sì dell'utente al
+  passo del server.
 - **Le email** con Resend, come `away_email.py`: chiave di idempotenza per
   controllo e contatto, `List-Unsubscribe`, testi nella lingua dell'app di
   chi è uscito; mai l'indirizzo nei log.
@@ -175,36 +180,80 @@ Alla fine deve essere vero che:
 I file nuovi sono preferiti a quelli esistenti (un file nuovo non ha
 padroni). I nomi vengono da `main` `e5dda647` (2026-12-08).
 
-- **A — Server: contatti, controllo, giro, email e push.**
+- **A — Server: contatti, controllo, giro, email e push.** Lista esatta,
+  riletta sul codice di `main` `e5dda647` e su #2211 (592 A) il
+  2026-12-08, per il via del Coordinatore. Si parte da `main` dopo «#2211
+  in main»; si unisce dopo la 0114 di TASK-596 A (se no, scambio dei
+  numeri col Coordinatore prima del push).
+
+  Nuovi:
 
   ```
-  services/api/shaperoute_api/safety_checkins.py     (nuovo: tabelle, regole, endpoint, giro, install_safety_checkins)
-  services/api/shaperoute_api/safety_email.py        (nuovo: le email ai contatti, testi en/it/de/fr/es)
-  services/api/migrations/0115_safety_checkins.sql   (nuovo; 0115 dal Coordinatore, dopo 0113 = 592 A e 0114 = 596 A)
-  services/api/tests/test_safety_checkins.py         (nuovo)
-  services/api/tests/test_safety_email.py            (nuovo)
-  packages/shared-types/src/safetyCheckin.ts         (nuovo, con test e fixture)
-  packages/shared-types/src/index.ts                 (una riga di export)
-  services/api/shaperoute_api/live_shares.py         (il token dei contatti in GET /live; il link che non scade dopo l'avviso)
-  services/api/tests/test_live_shares.py             (i due casi sopra)
-  services/api/shaperoute_api/push.py                (tre push: «Tutto ok?», l'avviso, «sta bene»; a turno: TASK-592 B/C, 495 E, 567)
-  services/api/shaperoute_api/app.py                 (due righe: import e install; a turno)
-  services/api/shaperoute_api/data_copy.py           (i contatti nella copia dei dati; registro di TASK-574)
-  docs/API.md, docs/DATABASE.md
+  services/api/migrations/0115_safety_checkins.sql      safety_contacts, safety_checkins (FK live_shares ON DELETE CASCADE), safety_checkin_contacts, email_stops
+  services/api/shaperoute_api/safety_checkins.py        regole, endpoint, giro ogni 60 s (thread come LiveShareSweep), install_safety_checkins
+  services/api/shaperoute_api/safety_email.py           le email ai contatti (avviso, «sta bene», «ti ha aggiunto»), testi en/it/de/fr/es, /safety-email/stop
+  services/api/tests/test_safety_checkins.py
+  services/api/tests/test_safety_email.py
+  packages/shared-types/src/safetyCheckin.ts
+  packages/shared-types/test/safetyCheckin.test.ts
+  packages/shared-types/fixtures/safety-contact-request.json
+  packages/shared-types/fixtures/safety-contacts.json
+  packages/shared-types/fixtures/safety-checkin-request.json
+  packages/shared-types/fixtures/safety-checkin.json
+  packages/shared-types/fixtures/safety-live-view.json
+  packages/shared-types/fixtures/safety-push-data.json
   ```
 
-  Endpoint (con l'account, tranne l'ultimo): `GET`, `POST`, `DELETE
-  /me/safety-contacts`; `PUT /me/live-shares/{id}/checkin` (accende:
-  ora e contatti), `POST …/checkin/ok` («Sto bene» / «+30 min»), `DELETE
-  …/checkin` («Sono arrivato»; anche la fine della live lo chiude);
-  `POST /safety-stop` (senza account: il link «non mandarmi più» dell'email).
-
-- **B — Sito: la pagina dal vivo aperta dall'avviso e la pagina «stop».**
+  Esistenti, con le righe previste:
 
   ```
-  site/live/view.js, live.js, texts.js               (la riga «… non ha ancora chiuso l'attività · ultimo segnale alle …»)
-  site/safety-stop/**                                (nuovo: «Non ricevere più queste email»)
+  services/api/shaperoute_api/push.py          Kind +3 («safety_check», «safety_alert», «safety_ok»); TEXTS +3 × 5 lingue; un campo
+                                               `time` in PushEvent e `{time}` in text_of; data_of apre la live (~45 righe; a turno, 592 B lo chiederà)
+  services/api/shaperoute_api/notification_list.py   «safety_check» fuori da BELL_KINDS (1 riga + commento)
+  services/api/shaperoute_api/app.py           import + install_safety_checkins dopo install_live_shares (3 righe; a turno, dopo #2211)
+  services/api/shaperoute_api/__main__.py      safety_round = only_named("safety", rounds, away_setup) e install_safety_email (~8 righe)
+  services/api/shaperoute_api/email_rounds.py  "safety" in Round + docstring (~4 righe): le email ai contatti esterni restano spente
+                                               sul server finché SHAPEROUTE_EMAIL_ROUNDS non le nomina, col sì dell'utente al passo
+  services/api/shaperoute_api/access.py        "/live/checkin" e "/safety-email/stop" in OPEN_PATHS + commento (~4 righe)
+  services/api/shaperoute_api/data_copy.py     ("safety_contacts","owner_id"): own, ("safety_contacts","contact_user_id"): other,
+                                               ("safety_checkin_contacts","contact_user_id"): other (3 righe; dopo #2211)
+  services/api/tests/test_push.py              i tre tipi nuovi, i testi in 5 lingue
+  services/api/tests/test_email_rounds.py      il nome «safety»
+  services/api/tests/test_access.py            i due percorsi aperti
+  packages/shared-types/src/index.ts           1 riga di export (dopo quella di liveMap.ts di #2211)
+  deploy/backup.sh                             --exclude-table-data=safety_checkins e =safety_checkin_contacts + commento (file del
+                                               Coordinatore; senza le live non si ripristinerebbero)
+  docs/API.md, docs/DATABASE.md, docs/DEPLOY.md («Email di ritorno»: il nome «safety»)
   ```
+
+  **Non toccati da A**: `live_shares.py` e `test_live_shares.py`. Il link
+  dei contatti ha un endpoint suo (`GET /live/checkin?t=&after=`, in
+  `safety_checkins.py`, con `_view`, il limitatore e `VIEW_HEADERS` di
+  `live_shares.py` importati); la scadenza tenuta aperta dopo l'avviso è un
+  `UPDATE live_shares SET expires_at` del giro; la live in chat ai
+  contatti MuW passa da `LiveShares.send(…)` così com'è.
+
+  Endpoint (con l'account, tranne gli ultimi due): `GET`, `POST`, `DELETE
+  /me/safety-contacts`; `PUT /me/live-shares/{id}/checkin` (accende: ora,
+  scarto UTC del telefono, contatti), `POST …/checkin/ok` («Sto bene» /
+  «+30 min»), `DELETE …/checkin` («Sono arrivato»; anche la fine o lo stop
+  della live lo chiudono); `GET /live/checkin?t=&after=` (la pagina dal vivo
+  aperta dall'avviso: la live più motivo, ultimo segnale e stato);
+  `GET`/`POST /safety-email/stop` (la pagina «non mandarmi più», servita
+  dall'API come quella di `away_email.py`).
+
+  Gli orari nei testi sono nell'ora del telefono di chi è uscito (lo scarto
+  UTC mandato all'accensione): i contatti di solito stanno nello stesso
+  fuso.
+
+- **B — Sito: la pagina dal vivo aperta dall'avviso.**
+
+  ```
+  site/live/view.js, live.js, texts.js               (il link `#c.<token>` chiede GET /live/checkin; la riga «… non ha ancora chiuso l'attività · ultimo segnale alle …», poi «sta bene»)
+  ```
+
+  La pagina «non mandarmi più» la serve l'API (parte A): nessuna cartella
+  nuova sul sito.
 
 - **C — App: il foglio, i contatti, la riga, «Tutto ok?».**
 
@@ -224,9 +273,15 @@ padroni). I nomi vengono da `main` `e5dda647` (2026-12-08).
   l'impronta prima della PR).
 
 - **D — Privacy e accensione.** `apps/mobile/src/about/content/{en,it,de,es,fr}.ts`,
-  `site/privacy/**` (rigenerato), i loro test; a turno dal Coordinatore.
-  Poi le etichette degli store (l'utente) e l'interruttore
-  `SAFETY_CHECKIN_ON`.
+  `site/privacy/**` (rigenerato), i loro test: il paragrafo approvato
+  entra con la sua PR, a turno dal Coordinatore. Poi l'interruttore
+  `SAFETY_CHECKIN_ON` e il nome «safety» in `SHAPEROUTE_EMAIL_ROUNDS` sul
+  server, ognuno col sì dell'utente.
+
+  **Da fare a mano (l'utente, non una PR)**: la voce «Contacts» in App
+  Store Connect (App Privacy: collegata all'utente, «App Functionality»,
+  nessun tracciamento) e in Play Console (Data safety: «Contacts»
+  raccolta, non condivisa), prima dell'accensione.
 
 **Ordine**: A → B → C, D prima dell'accensione. Server (passo del
 Coordinatore, sì dell'utente) prima dell'OTA dell'app.
@@ -234,10 +289,12 @@ Coordinatore, sì dell'utente) prima dell'OTA dell'app.
 ### Incroci con TASK-592 (mappa Live e tifo, ADR-0456)
 
 TASK-592 lascia a questo task `live_shares.py` e `site/live/**` (la sua
-parte A li dichiara «occupati, non toccati»). In comune, da fare a turno:
+parte A li dichiara «occupati, non toccati»); la parte A di questo task
+alla fine non tocca `live_shares.py`. In comune, da fare a turno:
 
 - `services/api/shaperoute_api/push.py` e `app.py` (592 B e C);
-- `services/api/shaperoute_api/data_copy.py` (592 A);
+- `services/api/shaperoute_api/data_copy.py`, `packages/shared-types/src/index.ts`,
+  `docs/API.md`, `docs/DATABASE.md`, `deploy/backup.sh` (592 A, #2211);
 - `apps/mobile/App.tsx`, le tabelle `i18n`, `notifications/` (592 D/E);
 - `apps/mobile/src/screens/RunDashboard.tsx` (592 E, la riga del tifo):
   le due righe stanno una sotto l'altra, chi arriva secondo unisce `main`;
@@ -258,8 +315,10 @@ Nessuna modifica a file di TASK-592 in questa parte 0.
 - Fine della live o «Sono arrivato»: controllo chiuso, nessun avviso dopo.
 - Un indirizzo in `email_stops` non riceve nulla; un contatto MuW che ha
   bloccato o è stato bloccato non riceve nulla (`404` alla scelta).
-- Il token dei contatti apre `GET /live` e solo quella live; dopo «Sto
-  bene» o 24 h risponde `410`.
+- Il token dei contatti apre `GET /live/checkin` e solo quella live;
+  24 h dopo l'avviso, o a live cancellata, risponde come un link scaduto.
+- Senza «safety» in `SHAPEROUTE_EMAIL_ROUNDS` nessuna email parte; le push
+  ai contatti MuW sì.
 - Nessun indirizzo email nei log.
 
 ### Testi — **approvati dall'utente il 2026-12-08** («Sì, approvo»)
@@ -393,7 +452,14 @@ codice e va al Coordinatore prima del codice.
   approvato («Sì, approvo»): la parte 0 non ha più domande aperte.
   ADR-0463, voce in `STATUS.md` e riga in `INDEX.md` scritti; branch e
   commit mandati al Coordinatore per il lotto di documenti.
-- **Da dove riparte la parte A**: rileggere sul codice la lista dei file
+- 2026-12-08: il Coordinatore riserva la migrazione 0115; lista esatta
+  della parte A riletta sul codice e su #2211, scritta sopra e mandata al
+  Coordinatore. `live_shares.py` resta fuori da A (endpoint nuovo
+  `/live/checkin`); interruttore delle email sul server (`safety`); le
+  etichette degli store «da fare a mano» dall'utente.
+- **Da dove riparte la parte A**: aspettare il via del Coordinatore sulla
+  lista e «#2211 in main», poi partire da `main`. Prima, se serve,
+  rileggere la lista dei file
   di A (`live_shares.py`: `_view` e la scadenza; `push.py`: i tipi di
   push; `away_email.py` come modello; `data_copy.py`), mandarla al
   Coordinatore (migrazione 0115, riservata dal Coordinatore il 2026-12-08; se A è pronta prima che la 0114 sia in `main`, decidere con lui lo scambio prima del push), aspettare il suo sì. Server

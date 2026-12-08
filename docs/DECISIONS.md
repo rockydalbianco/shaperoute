@@ -711,9 +711,9 @@ risposta per 5 minuti.
 3. **Un token per i contatti**: il server non conosce il token del link
    originale (ne tiene solo l'SHA-256), quindi all'avviso ne crea uno
    nuovo, ne salva l'SHA-256 nel controllo e lo mette in email e push.
-   `GET /live` lo accetta per quella live sola; finché il controllo è
-   `alerted` il link e i punti non scadono, al più 24 h dopo l'avviso;
-   dopo «Sto bene» risponde `410`.
+   Lo legge un endpoint nuovo, `GET /live/checkin` (la live più motivo,
+   ultimo segnale e stato), aperto come `/live`; finché il controllo è
+   `alerted` il link e i punti non scadono, al più 24 h dopo l'avviso.
 4. **Contatti MuW con la strada di «Send in MuW»** (ADR-0381): la live in
    chat più una push; blocchi nei due versi = nessun invio, `404` alla
    scelta.
@@ -726,8 +726,9 @@ risposta per 5 minuti.
    `users`: `safety_contacts`, `safety_checkins` (FK su `live_shares` con
    `ON DELETE CASCADE`: il controllo sparisce col link),
    `safety_checkin_contacts`, `email_stops`; `safety_checkins.py`,
-   `safety_email.py`, `src/safetyCheckin/`. In `live_shares.py` solo il
-   token dei contatti e la scadenza tenuta aperta dopo l'avviso.
+   `safety_email.py`, `src/safetyCheckin/`. `live_shares.py` non si
+   tocca: il giro allunga `expires_at` in SQL e la chat passa da
+   `LiveShares.send`.
 7. **Limiti**: 3 contatti per controllo, 10 salvati, 5 email «ti ha
    aggiunto» al giorno per account; ora di rientro al più entro la vita
    del link (24 h).
@@ -735,6 +736,9 @@ risposta per 5 minuti.
 9. **Un interruttore dell'app, `SAFETY_CHECKIN_ON`, spento**: si accende
    col sì dell'utente dopo privacy online ed etichette «Contacts» degli
    store. Server prima dell'app.
+10. **Le email ai contatti esterni hanno il loro interruttore sul
+    server**: il nome «safety» in `SHAPEROUTE_EMAIL_ROUNDS` (TASK-515,
+    ADR-0410); senza, nessuna email parte. Si aggiunge col sì dell'utente.
 
 **Conseguenze.** Senza rete il server vede «muto» e, dopo il «Tutto ok?»
 non arrivato, avvisa: meglio un avviso in più che uno in meno, e l'email

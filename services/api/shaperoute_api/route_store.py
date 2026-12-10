@@ -91,6 +91,13 @@ SWIM_ONLY = frozenset(
     {"shore_names.py", "swim_turns.py", "swim_water.py", "swimming.py"}
 )
 SWIMMING = "swimming"
+# Files of the engine that draw only under sail (TASK-533 G2a, ADR-0448): a
+# sailed route kept has a fingerprint of its own, with them, and changing
+# them keeps every other route kept, as the swims' (SWIM_ONLY). A test fails
+# when a module that draws other routes imports one. activities/sailing.py
+# stays in: the register of the activities reads it.
+SAIL_ONLY = frozenset({"sail_water.py", "sailing.py"})
+SAILING = "sailing"
 # Files of the engine that trace only what is never kept (TASK-347,
 # ADR-0300): a drawing anchored where the user drew it, and a stroke of one.
 # Changing them keeps the routes kept; a test fails when a module that
@@ -238,6 +245,12 @@ SAME_ROUTES_AS: dict[str, str] = {
     "331db626ec74": "8a02091b6e7f",  # every route but a swim
     "ab68d39d4c04": "b32cc8810778",  # the swims
     "4ed13748de0d": "ddc63458bf6a",  # the app's paddling examples
+    # TASK-533 G2a: the files that draw only under sail out of the other
+    # routes' fingerprints (SAIL_ONLY), with no file of the engine changed;
+    # every route of the proof drawn the same. The paddling examples never
+    # read them and keep their fingerprint.
+    "cbaf19b6b481": "331db626ec74",  # every route but a swim
+    "109c030ac5c1": "ab68d39d4c04",  # the swims
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those
@@ -287,25 +300,34 @@ def same_routes_as(fingerprint: str, aliases: dict[str, str] | None = None) -> s
     return fingerprint
 
 
-def engine_fingerprint(folder: Path | None = None, swims: bool = False) -> str:
+def engine_fingerprint(
+    folder: Path | None = None, swims: bool = False, sails: bool = False
+) -> str:
     """The engine's code and outlines, as a few letters: another engine,
     other routes. From the files' content, not their dates: a new image of
     the same code keeps what it drew. `folder`: the engine's own. Without
-    `swims` the files that draw only swims are left out (SWIM_ONLY): the
-    fingerprint of every route but a swim. The files of what is never kept
-    are always left out (ANCHORED_ONLY, DRAWN_WATER_ONLY), the snow's
-    (SNOW_ONLY), and the walk's,
+    `swims` the files that draw only swims are left out (SWIM_ONLY), without
+    `sails` those that draw only under sail (SAIL_ONLY): with neither, the
+    fingerprint of every route but a swim or a sail. The files of what is
+    never kept are always left out (ANCHORED_ONLY, DRAWN_WATER_ONLY), the
+    snow's (SNOW_ONLY), and the walk's,
     which draws as a run (WALK_ONLY). An engine that only moved its code
     keeps the earlier fingerprint (SAME_ROUTES_AS)."""
-    return same_routes_as(code_fingerprint(folder, swims))
+    return same_routes_as(code_fingerprint(folder, swims, sails))
 
 
-def code_fingerprint(folder: Path | None = None, swims: bool = False) -> str:
+def code_fingerprint(
+    folder: Path | None = None, swims: bool = False, sails: bool = False
+) -> str:
     """The fingerprint of the engine's files as they are, before
     SAME_ROUTES_AS (engine_fingerprint)."""
     folder = Path(route_engine.__file__).parent if folder is None else folder
     never_kept = NOT_ROUTES | ANCHORED_ONLY | DRAWN_WATER_ONLY | SNOW_ONLY | WALK_ONLY
-    left_out = never_kept if swims else never_kept | SWIM_ONLY
+    left_out = never_kept
+    if not swims:
+        left_out = left_out | SWIM_ONLY
+    if not sails:
+        left_out = left_out | SAIL_ONLY
     digest = hashlib.sha256()
     for path in sorted(folder.rglob("*")):
         if path.relative_to(folder).as_posix() in left_out:
@@ -401,6 +423,8 @@ class RouteStore:
         self._engine = engine_fingerprint() if engine is None else engine
         # The swims' (TASK-323): the engine with the files of the swims.
         self._swim_engine = engine_fingerprint(swims=True) if engine is None else engine
+        # A sail's (TASK-533 G2a): the engine with the files of the sails.
+        self._sail_engine = engine_fingerprint(sails=True) if engine is None else engine
         self._keep_s = keep_s
         self._max_routes = max_routes
         self._max_centres = max_centres
@@ -534,11 +558,13 @@ class RouteStore:
 
     def _engine_of(self, request: RouteRequest) -> str:
         """The fingerprint a route of `request` is kept by: a swim's has
-        the files of the swims (SWIM_ONLY), the others leave them out; a
-        word with the pen up and a letter with its `pen` is apart
-        (`kept_engine`)."""
+        the files of the swims (SWIM_ONLY), a sail's those of the sails
+        (SAIL_ONLY), the others leave them out; a word with the pen up and a
+        letter with its `pen` is apart (`kept_engine`)."""
         if request.activity == SWIMMING:
             return self._swim_engine
+        if request.activity == SAILING:
+            return self._sail_engine
         return kept_engine(request, self._engine)
 
     def _path(self, request: object) -> Path | None:

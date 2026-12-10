@@ -749,10 +749,14 @@ vale per uno sport di cui il server non ha il nome.
   copia dei dati). Manca l'ok del Coordinatore su
   `tests/test_live_cheers.py` (gli orari di una prova). Alla «pronta» va
   al revisore indipendente. Va sul server col passo 52.
+  **Aggiornamento, stesso giorno: «#2272 pronta 3117782c»** mandata al
+  Coordinatore (ok suo a `tests/test_live_cheers.py`, solo gli orari di
+  una prova). Dentro anche l'orologio: i 5 minuti contano sull'ora del
+  server, senza migrazione — di quanto l'ultimo punto era indietro quando
+  è arrivato il suo aggiornamento (`last.at - s.updated_at`), di tanto lo
+  sconosciuto vede più indietro (orologio del telefono indietro, punti in
+  coda senza rete, pausa senza punti).
   Restano aperti, per il revisore e per l'accensione:
-  - i punti hanno l'ora del telefono (`at`): un orologio indietro di 5
-    minuti o più annulla il ritardo; `live_share_points` non ha un'ora del
-    server, servirebbe una migrazione;
   - `distance_m`, `duration_s` e `state` di uno sconosciuto sono quelli di
     adesso;
   - **domanda di prodotto all'utente (fatta il 2026-12-10)**: chi arriva e
@@ -760,9 +764,15 @@ vale per uno sport di cui il server non ha il nome.
     Proposta: per gli sconosciuti il punto sparisce quando la persona è
     ferma da 5 minuti (meno di 150 m fra dove era 5 minuti fa e dove è
     adesso). Si decide dopo la sua risposta; vale anche per G1-2.
-- 2026-12-10: **G1 (b)** (app: `liveMapApi.ts` scarta il singolo punto con
-  uno sport sconosciuto; `useLiveMap.ts` onora `Retry-After`) parte da
-  main dopo #2264, lista già approvata dal Coordinatore.
+    **Condizione di `LIVE_MAP_ON` finché non risponde.** In pausa (niente
+    punti) il caso è già coperto dalla regola dell'orologio; resta chi è
+    fermo con la registrazione che va.
+- 2026-12-10: **G1 (b) = PR #2274**, «pronta 02feabc7» (app, da main
+  dopo #2264; quattro file, la lista approvata): `liveMapApi.ts` lascia
+  fuori il solo punto con uno sport sconosciuto (un punto sbagliato in
+  altro modo resta risposta non valida); `useLiveMap.ts` su `429` con
+  `Retry-After` non chiede più nulla fino alla fine dell'attesa (tagliata
+  a 5 minuti; più lunga di un giro, i punti spariscono subito).
 - 2026-12-10: D1 in main (#2257, merge `00c4ca09`, 05:16 UTC). La
   domanda sul volo è fatta: scelta 14, «Sì, anche sulla mappa» → in D2
   `useLiveMapAtStart` mette sulla mappa anche la live col link che il volo

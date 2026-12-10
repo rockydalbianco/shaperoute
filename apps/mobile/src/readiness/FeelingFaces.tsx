@@ -9,13 +9,15 @@ import {
   radius,
   space,
 } from "../theme/tokens";
+import { trackOf } from "./readinessColours";
 import type { Feeling } from "./readinessScore";
 import { feelingText } from "./readinessTexts";
 
 /**
  * «How do you feel?» (TASK-603 part B2; the user's choice of 2026-12-09:
  * optional): five faces, one tap; tapping the chosen one again takes it
- * back. The faces are drawn with characters, not colours alone.
+ * back. The faces are drawn with characters, not colours alone; the chosen
+ * one is ringed in the feeling's colour (2026-12-10).
  */
 
 const FACES: readonly { feeling: Feeling; face: string }[] = [
@@ -43,7 +45,10 @@ export function FeelingFaces({ feeling, onFeeling }: Props) {
               key={one.feeling}
               style={({ pressed }) => [
                 styles.face,
-                chosen && styles.chosen,
+                chosen && {
+                  borderColor: color.readiness.feeling,
+                  backgroundColor: trackOf(color.readiness.feeling),
+                },
                 pressed && styles.pressed,
               ]}
               onPress={() => onFeeling(chosen ? null : one.feeling)}
@@ -83,10 +88,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: color.border,
-  },
-  chosen: {
-    borderColor: color.borderStrong,
-    backgroundColor: color.surfaceRaised,
   },
   pressed: {
     opacity: 0.7,

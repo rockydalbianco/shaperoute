@@ -47,7 +47,9 @@ describe("ReadinessCardView", () => {
     );
     expect(screen.getByText("58")).toBeTruthy();
     expect(screen.getByText("Go easy today")).toBeTruthy();
-    expect(screen.getByText("Short night · Hard days in a row")).toBeTruthy();
+    expect(screen.getByText("Short night")).toBeTruthy();
+    expect(screen.getByText("Hard days in a row")).toBeTruthy();
+    expect(screen.getByTestId("readiness-chip-sleep")).toBeTruthy();
     expect(
       screen.getByText("A suggestion from your data. Listen to your body."),
     ).toBeTruthy();

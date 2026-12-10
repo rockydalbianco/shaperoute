@@ -1,18 +1,32 @@
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { t } from "../i18n";
+import { Ring } from "../nutrition/Ring";
+import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { BackButton } from "../ui/BackButton";
-import {
-  color,
-  font,
-  fontSize,
-  fontWeight,
-  MIN_TAP_SIZE,
-  radius,
-  space,
-} from "../theme/tokens";
+import { IconSquare } from "../ui/IconSquare";
 import { FeelingFaces } from "./FeelingFaces";
-import type { Feeling, Readiness } from "./readinessScore";
+import {
+  cardVeilOf,
+  inkOf,
+  signalColour,
+  signalSign,
+  trackOf,
+  wordColour,
+} from "./readinessColours";
+import {
+  ACWR_MAX,
+  ENERGY_MAX,
+  type Feeling,
+  FEELING_POINTS,
+  HARD_DAYS_MAX,
+  HRV_MAX,
+  type Readiness,
+  type ReasonKey,
+  RESTING_HR_MAX,
+  SLEEP_MAX,
+  SLEEP_WEEK_MAX,
+} from "./readinessScore";
 import { easyOnlyText, fixedSentence, reasonText, wordText } from "./readinessTexts";
 
 type Props = {
@@ -22,13 +36,37 @@ type Props = {
   onBack: () => void;
 };
 
+/** The most each signal can take, for the length of its bar. */
+const MOST: Readonly<Record<ReasonKey, number>> = {
+  sleep: SLEEP_MAX,
+  sleepWeek: SLEEP_WEEK_MAX,
+  load: ACWR_MAX,
+  hardDays: HARD_DAYS_MAX,
+  energy: ENERGY_MAX,
+  restingHr: RESTING_HR_MAX,
+  hrv: HRV_MAX,
+  feeling: FEELING_POINTS[1],
+};
+
+/** How much of its bar a signal's loss fills, 0 to 1. */
+export function lossShare(key: ReasonKey, points: number): number {
+  return Math.min(1, Math.max(0, points / MOST[key]));
+}
+
+/** The hero ring: its side and its line, in points. */
+const RING = 208;
+const RING_LINE = 18;
+
 /**
- * «Ready today?», the page the card opens (TASK-603 part B2, ADR-0470):
- * the score and the word, every signal that took points with how many,
- * «How do you feel?» and the fixed sentence. The session of the day comes
- * with part C, the morning notification's setting with part B3.
+ * «Ready today?», the page the card opens (TASK-603 part B2, ADR-0470; «più
+ * colori stile Apple», 2026-12-10): the score in a large ring of the word's
+ * colour, the word; every signal that took points in a row with its
+ * coloured square, its bar and how many; «How do you feel?» and the fixed
+ * sentence. The session of the day comes with part C, the morning
+ * notification's setting with part B3.
  */
 export function ReadinessPage({ readiness, feeling, onFeeling, onBack }: Props) {
+  const hue = wordColour(readiness.word);
   return (
     <ScrollView
       style={styles.page}
@@ -39,25 +77,67 @@ export function ReadinessPage({ readiness, feeling, onFeeling, onBack }: Props) 
       <Text style={styles.title} accessibilityRole="header">
         {t("Ready today?")}
       </Text>
-      <View style={styles.head}>
-        <Text style={styles.score}>{readiness.score}</Text>
-        <Text style={styles.word}>{wordText(readiness.word)}</Text>
+      <View style={[styles.hero, { backgroundColor: cardVeilOf(hue) }]}>
+        <View style={styles.ring}>
+          <Ring
+            size={RING}
+            stroke={RING_LINE}
+            share={readiness.score / 100}
+            colour={hue}
+            track={trackOf(hue)}
+          />
+          <View style={styles.ringMiddle}>
+            <Text style={styles.score}>{readiness.score}</Text>
+          </View>
+        </View>
+        <Text style={[styles.word, { color: inkOf(hue) }]}>
+          {wordText(readiness.word)}
+        </Text>
+        {readiness.easyOnly !== null && (
+          <Text style={styles.note}>{easyOnlyText(readiness.easyOnly)}</Text>
+        )}
       </View>
-      {readiness.easyOnly !== null && (
-        <Text style={styles.note}>{easyOnlyText(readiness.easyOnly)}</Text>
-      )}
       <Text style={styles.section}>{t("What counts today")}</Text>
       {readiness.losses.length === 0 ? (
-        <Text style={styles.note}>{t("Nothing is holding you back.")}</Text>
+        <View style={styles.group}>
+          <Text style={styles.calm}>{t("Nothing is holding you back.")}</Text>
+        </View>
       ) : (
-        readiness.losses.map((loss) => (
-          <View key={loss.key} style={styles.row} testID={`readiness-loss-${loss.key}`}>
-            <Text style={styles.reason}>{reasonText(loss.key)}</Text>
-            <Text style={styles.points}>−{loss.points}</Text>
-          </View>
-        ))
+        <View style={styles.group}>
+          {readiness.losses.map((loss, at) => {
+            const tint = signalColour(loss.key);
+            return (
+              <View
+                key={loss.key}
+                style={[styles.row, at > 0 && styles.rowAfter]}
+                testID={`readiness-loss-${loss.key}`}
+              >
+                <IconSquare colour={tint}>
+                  <Text style={styles.sign}>{signalSign(loss.key)}</Text>
+                </IconSquare>
+                <View style={styles.rowMiddle}>
+                  <Text style={styles.reason}>{reasonText(loss.key)}</Text>
+                  <View style={[styles.bar, { backgroundColor: trackOf(tint) }]}>
+                    <View
+                      style={[
+                        styles.barFill,
+                        {
+                          backgroundColor: tint,
+                          width: `${Math.round(lossShare(loss.key, loss.points) * 100)}%`,
+                        },
+                      ]}
+                    />
+                  </View>
+                </View>
+                <Text style={styles.points}>−{loss.points}</Text>
+              </View>
+            );
+          })}
+        </View>
       )}
-      <FeelingFaces feeling={feeling} onFeeling={onFeeling} />
+      <View style={styles.group}>
+        <FeelingFaces feeling={feeling} onFeeling={onFeeling} />
+      </View>
       <Text style={styles.fixed}>{fixedSentence()}</Text>
     </ScrollView>
   );
@@ -74,56 +154,99 @@ const styles = StyleSheet.create({
     paddingBottom: space.xxl,
   },
   title: {
-    ...font.title,
+    ...font.display,
     color: color.text,
   },
-  head: {
-    flexDirection: "row",
-    alignItems: "baseline",
+  hero: {
+    alignItems: "center",
     gap: space.md,
+    paddingVertical: space.xl,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.card,
+  },
+  ring: {
+    width: RING,
+    height: RING,
+  },
+  ringMiddle: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: "center",
+    justifyContent: "center",
   },
   score: {
     color: color.text,
     fontSize: fontSize.hero,
-    fontWeight: fontWeight.semibold,
+    fontWeight: fontWeight.bold,
     fontVariant: ["tabular-nums"],
   },
   word: {
-    flex: 1,
-    color: color.text,
-    fontSize: fontSize.heading,
-    fontWeight: fontWeight.semibold,
+    ...font.title,
+    textAlign: "center",
   },
   note: {
     color: color.text,
     fontSize: fontSize.body,
+    textAlign: "center",
   },
   section: {
+    ...font.label,
+    textTransform: "uppercase",
     color: color.textMuted,
-    fontSize: fontSize.small,
-    fontWeight: fontWeight.medium,
+    marginTop: space.sm,
   },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    minHeight: MIN_TAP_SIZE,
-    paddingHorizontal: space.md,
-    borderRadius: radius.lg,
+  group: {
+    padding: space.lg,
+    borderRadius: radius.group,
     backgroundColor: color.surface,
   },
-  reason: {
-    flex: 1,
+  calm: {
     color: color.text,
     fontSize: fontSize.body,
   },
-  points: {
-    color: color.textMuted,
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+  },
+  rowAfter: {
+    marginTop: space.lg,
+  },
+  sign: {
     fontSize: fontSize.body,
+  },
+  rowMiddle: {
+    flex: 1,
+    gap: space.sm,
+  },
+  reason: {
+    color: color.text,
+    fontSize: fontSize.body,
+    fontWeight: fontWeight.medium,
+  },
+  bar: {
+    height: 6,
+    borderRadius: radius.pill,
+    overflow: "hidden",
+  },
+  barFill: {
+    height: "100%",
+    borderRadius: radius.pill,
+  },
+  points: {
+    minWidth: 40,
+    textAlign: "right",
+    color: color.text,
+    fontSize: fontSize.heading,
+    fontWeight: fontWeight.semibold,
     fontVariant: ["tabular-nums"],
   },
   fixed: {
-    color: color.textFaint,
+    color: color.textMuted,
     fontSize: fontSize.detail,
+    textAlign: "center",
   },
 });

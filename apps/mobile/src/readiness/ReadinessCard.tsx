@@ -7,11 +7,26 @@ import {
 } from "react-native-safe-area-context";
 
 import { t } from "../i18n";
-import { color, fontSize, fontWeight, radius, space } from "../theme/tokens";
+import { Ring } from "../nutrition/Ring";
+import { color, font, fontSize, fontWeight, radius, space } from "../theme/tokens";
 import { FeelingFaces } from "./FeelingFaces";
+import {
+  cardVeilOf,
+  inkOf,
+  signalColour,
+  signalSign,
+  trackOf,
+  wordColour,
+} from "./readinessColours";
 import { ReadinessPage } from "./ReadinessPage";
 import type { Feeling, Readiness } from "./readinessScore";
-import { easyOnlyText, fixedSentence, reasonsLine, wordText } from "./readinessTexts";
+import {
+  easyOnlyText,
+  fixedSentence,
+  reasonsLine,
+  reasonText,
+  wordText,
+} from "./readinessTexts";
 import { useReadiness } from "./useReadiness";
 
 type ViewProps = {
@@ -21,10 +36,16 @@ type ViewProps = {
   onOpen: () => void;
 };
 
+/** The ring of the card: its side and its line, in points. */
+const RING = 84;
+const RING_LINE = 9;
+
 /**
  * The card on top of «Today» (TASK-603 part B2, ADR-0470; the user's
- * choices of 2026-12-09): the word, the score 0–100 and the two reasons,
- * the fixed sentence, «How do you feel?»; a tap opens the page.
+ * choices of 2026-12-09 and «più colori stile Apple», 2026-12-10): the
+ * score in a ring of the word's colour on a veil of it, the word, the two
+ * reasons as coloured chips, «How do you feel?» and the fixed sentence; a
+ * tap opens the page.
  */
 export function ReadinessCardView({
   readiness,
@@ -33,8 +54,15 @@ export function ReadinessCardView({
   onOpen,
 }: ViewProps) {
   const word = wordText(readiness.word);
+  const hue = wordColour(readiness.word);
   return (
-    <View style={styles.card} testID="readiness-card">
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: cardVeilOf(hue), borderColor: trackOf(hue) },
+      ]}
+      testID="readiness-card"
+    >
       <Pressable
         style={({ pressed }) => [styles.top, pressed && styles.pressed]}
         onPress={onOpen}
@@ -42,15 +70,43 @@ export function ReadinessCardView({
         accessibilityLabel={`${t("Ready today?")} ${word}, ${readiness.score}. ${reasonsLine(readiness.reasons)}`}
         testID="readiness-open"
       >
-        <Text style={styles.score}>{readiness.score}</Text>
+        <View style={styles.ring}>
+          <Ring
+            size={RING}
+            stroke={RING_LINE}
+            share={readiness.score / 100}
+            colour={hue}
+            track={trackOf(hue)}
+          />
+          <View style={styles.ringMiddle}>
+            <Text style={styles.score}>{readiness.score}</Text>
+          </View>
+        </View>
         <View style={styles.words}>
+          <Text style={[styles.label, { color: inkOf(hue) }]}>{t("Ready today?")}</Text>
           <Text style={styles.word}>{word}</Text>
-          <Text style={styles.reasons} numberOfLines={2}>
-            {reasonsLine(readiness.reasons)}
-          </Text>
+          {readiness.reasons.length === 0 && (
+            <Text style={styles.calm}>{reasonsLine(readiness.reasons)}</Text>
+          )}
         </View>
         <Text style={styles.chevron}>›</Text>
       </Pressable>
+      {readiness.reasons.length > 0 && (
+        <View style={styles.chips}>
+          {readiness.reasons.map((key) => (
+            <View
+              key={key}
+              style={[styles.chip, { backgroundColor: trackOf(signalColour(key)) }]}
+              testID={`readiness-chip-${key}`}
+            >
+              <Text style={styles.chipSign}>{signalSign(key)}</Text>
+              <Text style={styles.chipText} numberOfLines={1}>
+                {reasonText(key)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
       {readiness.easyOnly !== null && (
         <Text style={styles.note}>{easyOnlyText(readiness.easyOnly)}</Text>
       )}
@@ -99,38 +155,51 @@ export function ReadinessCard() {
 
 const styles = StyleSheet.create({
   card: {
-    gap: space.md,
+    gap: space.lg,
     padding: space.lg,
-    borderRadius: radius.xl,
+    borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
   },
   top: {
     flexDirection: "row",
     alignItems: "center",
-    gap: space.md,
+    gap: space.lg,
   },
   pressed: {
     opacity: 0.7,
   },
+  ring: {
+    width: RING,
+    height: RING,
+  },
+  ringMiddle: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   score: {
-    minWidth: 64,
     color: color.text,
-    fontSize: fontSize.display,
-    fontWeight: fontWeight.semibold,
+    fontSize: fontSize.title,
+    fontWeight: fontWeight.bold,
     fontVariant: ["tabular-nums"],
   },
   words: {
     flex: 1,
     gap: space.xs,
   },
-  word: {
-    color: color.text,
-    fontSize: fontSize.heading,
-    fontWeight: fontWeight.semibold,
+  label: {
+    ...font.label,
+    textTransform: "uppercase",
   },
-  reasons: {
+  word: {
+    ...font.title,
+    color: color.text,
+  },
+  calm: {
     color: color.textMuted,
     fontSize: fontSize.small,
   },
@@ -138,12 +207,35 @@ const styles = StyleSheet.create({
     color: color.textFaint,
     fontSize: fontSize.heading,
   },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: space.sm,
+  },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+    maxWidth: "100%",
+    paddingVertical: space.sm,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+  },
+  chipSign: {
+    fontSize: fontSize.small,
+  },
+  chipText: {
+    flexShrink: 1,
+    color: color.text,
+    fontSize: fontSize.small,
+    fontWeight: fontWeight.medium,
+  },
   note: {
     color: color.text,
     fontSize: fontSize.small,
   },
   fixed: {
-    color: color.textFaint,
+    color: color.textMuted,
     fontSize: fontSize.detail,
   },
   page: {

@@ -13399,8 +13399,8 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    solo dove OSM sa (`lit=yes`, vie pedonali, marciapiede segnato); il
    malus solo per le strade trafficate (`primary`/`secondary`/`tertiary`
    o `maxspeed` > 50) senza marciapiede.
-3. **Spento di default** nella prima PR del motore (`RouteRequest.prefer`
-   vuoto, `q = 1`): la prova «stesse rotte» (ADR-0320) vale e
+3. **Spento di default** nella prima PR del motore (`prefer` vuoto,
+   `q = 1`; in A1 un parametro di `plan_route`, punto 8): la prova «stesse rotte» (ADR-0320) vale e
    `SAME_ROUTES_AS` prende la riga, senza ridisegni. Accenderlo è un
    cambio di comportamento: ridisegno sul server e sì dell'utente. Scelta
    dell'utente (2026-12-10): dopo la misura e la prova a occhio, acceso di
@@ -13431,9 +13431,11 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    dall'agente su delega dell'utente, con l'ok del Coordinatore ai due
    file in più). `prefer` viaggia con la chiamata, non col grafo, che è
    condiviso tra le richieste: una `ContextVar` in `quality.py`, impostata
-   da `preferring(...)` dentro `plan_route` e dentro `ShapeJob.plan/here`
-   (`nearby_starts.py`; il campo `ShapeJob.prefer` va ai processi figli
-   col job). Ogni thread e ogni processo ha il suo contesto, e il valore
+   da `preferring(...)` dentro `plan_route` (parametro `prefer`) e dentro
+   `ShapeJob.plan/here` (`nearby_starts.py`; il campo `ShapeJob.prefer` va
+   ai processi figli col job). In A1 **non** è un campo di `RouteRequest`:
+   il corpo dell'API deve avere gli stessi campi (`test_contract`), e un
+   campo nuovo del contratto arriva con A2 insieme a `schemas.py`. Ogni thread e ogni processo ha il suo contesto, e il valore
    torna quello di prima all'uscita, anche con un errore: una richiesta
    non vede mai il `prefer` di un'altra. Il fattore pesa i costi del
    corridoio della forma (`_corridor_costs`), tenuti per (grafo, prefer);

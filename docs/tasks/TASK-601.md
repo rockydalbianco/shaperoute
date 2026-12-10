@@ -142,7 +142,7 @@ q(e) = clamp(1 + Σ_k w_k · malus_k(e) − Σ_k w_k · bonus_k(e), Q_MIN, Q_MAX
 
 **La prova «stesse rotte» si tiene così**: nella prima PR del motore la
 preferenza è un **campo nuovo della richiesta, spento di default**
-(`RouteRequest.prefer = ()`); con `prefer` vuoto `q = 1` ovunque e
+(`prefer = ()`, in A1 un parametro di `plan_route`); con `prefer` vuoto `q = 1` ovunque e
 `test_same_routes.py` dà gli stessi hash → una riga in `SAME_ROUTES_AS`,
 nessun ridisegno. **Accenderla di default** (se l'utente lo vuole) è un
 cambio di comportamento: niente riga, ridisegno sul server, sì dell'utente.
@@ -391,6 +391,46 @@ approvati di D0 restano qui, pronti, ma **non si pubblicano** finché D non
 esiste: direbbero una cosa che l'app non fa. Le regole tecniche di D
 (sopra, «Le parti») restano valide. Si va avanti con A1–A2 (tag di OSM).
 
+## A1 — Il fattore nel motore (2026-12-10, PR #2268)
+
+Spento di default: `prefer` è un parametro di `plan_route` e un campo di
+`ShapeJob`, vuoto; nessuno lo manda (né l'API né il telefono). Scelta
+tecnica: ADR-0467 punto 8.
+
+- Prova degli stessi percorsi (Mac): i 9 percorsi identici;
+  `SAME_ROUTES_AS` motore `878b6fa65bf8` → `331db626ec74`, nuoto
+  `7698d3c2abe3` → `ab68d39d4c04`, pagaia `a2cf67bdcbaa` → `4ed13748de0d`.
+- Banco con `prefer` vuoto (codice di A1 senza il cambio finale, che toglie
+  solo il campo dalla richiesta): 78 casi su 78 identici a W0; secondi
+  mediana 1,50 (W0 1,95), p95 4,10 (W0 5,40). Dati:
+  `out/TASK-601/A1.jsonl`, `out/TASK-601/A1-vs-W0.txt`.
+- I grafi fatti da A1 in poi tengono `lit` e `sidewalk*` e il segno
+  `quality_tags`; quelli già in cache no, e restano a lunghezza anche con
+  `prefer`.
+
+### Cosa deve controllare il passo del server che porta A1
+
+L'impronta sul server è `8a02091b6e7f`, in `main` `331db626ec74`, dopo
+A1 `878b6fa65bf8`: tutte collegate da `SAME_ROUTES_AS`, quindi **nessun
+ridisegno**.
+
+1. Dopo il deploy, `route_store.engine_fingerprint()` sul server dà
+   `8a02091b6e7f` (la catena di `SAME_ROUTES_AS`), non `878b6fa65bf8`: i
+   percorsi salvati restano validi.
+2. La prova degli stessi percorsi **sul server** (Linux): la prova scritta
+   qui è del Mac e vale solo sul Mac. Sul server
+   `python tests/test_same_routes.py` in una cartella di lavoro (mai nel
+   checkout del servizio), poi il confronto dei 9 hash col file di
+   `331db626ec74` (o di `8a02091b6e7f`) fatto **sullo stesso server**:
+   devono essere uguali. Se non c'è una prova Linux di quelle impronte, si
+   fanno le due prove sul server (codice di prima, codice di A1) e si
+   confrontano; diversi = fermarsi, niente ridisegno, avvisare.
+3. Una richiesta di prova (cuore 5 km a Levico, corsa) dà lo stesso
+   percorso di prima del deploy (stesso `line_key`, stessa lunghezza).
+4. Nessuna zona da rifare in questo passo: i tag nuovi servono solo ad A2.
+   Le zone vecchie non hanno il segno `quality_tags` e restano a lunghezza.
+5. Niente variabili d'ambiente nuove, niente migrazioni.
+
 ## Criteri di accettazione della parte 0
 
 - [x] Mappa dei pesi e dei tag di oggi, per sport.
@@ -403,6 +443,12 @@ esiste: direbbero una cosa che l'app non fa. Le regole tecniche di D
 
 ## Registro
 
+- **2026-12-10**: A1 nella PR #2268 (bozza → pronta). Ok del Coordinatore a
+  `optimizer.py`, `nearby_starts.py`, `networks/quality_tags.py` e alle sei
+  condizioni, ognuna con una prova; `prefer` tolto da `RouteRequest` (il
+  contratto dell'API resta com'è); prova degli stessi percorsi e
+  `engine.zip` sul turno dato dal Coordinatore. La unisce l'utente, dopo
+  l'OTA 43.
 - **2026-12-10**: conta di D0 sul server: 2 persone, 0 tratti con 5; D1–D2
   rinviate dall'utente («Sì, rimandiamo»). #2262 armata dal Coordinatore.
 - **2026-12-10**: A0 nella PR #2262 (W0 misurata, 78 casi); D0: paragrafo della

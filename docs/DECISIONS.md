@@ -2979,6 +2979,24 @@ l'utente lo vuole).
 l'impronta nativa non cambia. Le feste mobili diverse da Pasqua e le feste
 locali si aggiungono alla tabella col sì dell'utente.
 
+**Aggiunta (TASK-595 parte C, 2026-12-10 — deciso dall'agente su delega
+dell'utente; scansione del codice del 2026-12-10, gruppo G7)**:
+1. **Il giorno si guarda di nuovo** alla prossima mezzanotte locale (un solo
+   timer, +1 s) e ogni volta che l'app torna davanti (`AppState` «active»).
+   Prima il giorno si leggeva una volta sola, alla creazione dello schermo:
+   Explore aperto oltre la mezzanotte restava su «CHRISTMAS until Dec 26» e
+   la forma della settimana non cambiava il lunedì. Scartati: il solo
+   ritorno in primo piano (non copre lo schermo aperto a mezzanotte) e il
+   ritorno sulla scheda (serve il contesto della navigazione, file d'altri);
+   il solo timer non basta se il telefono dorme. Timer e ascolto finiscono
+   con la riga; con un giorno dato dalla pagina (le prove) nessuno dei due.
+2. **VoiceOver legge parole**: il nome in maiuscolo ha un'etichetta in
+   minuscolo con la prima maiuscola, presa dallo stesso testo tradotto
+   (`spokenText` in `seasons.ts`), più l'ultimo giorno («Christmas, until
+   Dec 26»). Nessun testo nuovo da tradurre; il testo visibile e
+   `SectionHeader` non cambiano. Le parole del catalogo (NOEL, JOY) nelle
+   carte le disegna `RouteCard`, fuori da questa parte.
+
 ## ADR-0462 — La galleria pubblica di GPS art su getmuw.app
 
 **Data**: 2026-12-08 · **Stato**: Accettata (le cinque scelte di prodotto

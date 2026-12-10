@@ -271,3 +271,9 @@ distracted-curie-55d5a0). [V] = verificato nel codice, [D] = da provare.
 Piano proposto: **F1** app (punti 1 e 6), subito, OTA; **F2** motore +
 API (punti 3, 4, 5), PR del motore, `export_fit.py` resta in `NOT_ROUTES`;
 2, 7, 8 da provare o decidere.
+- 2026-12-10 — F1 (punti 1 e 6) in PR #2267, armata da fork 6, col
+  prossimo OTA. F2 (punti 3, 4, 5) in PR #2284 (8579d35f), PR del motore che
+  unisce l'utente: `engine.zip` rifatto dopo #2268 (601 A1, unita su
+  «Unisci la #2268» dell'utente), impronta 878b6fa65bf8 uguale a main.
+  Punti 2 e 7 da provare (Android, forma lunga su un Garmin); 8 no per ora
+  (dipendenza nuova).

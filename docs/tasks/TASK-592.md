@@ -1,8 +1,8 @@
 # TASK-592 — La mappa Live e il tifo dal vivo
 
 **Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
-testi e paragrafo della privacy approvati dall'utente); parte A in main
-(#2211), parte B pronta (#2228); prossima la parte C
+testi e paragrafo della privacy approvati dall'utente); parti A e B in
+main (#2211, #2228), parte C pronta (#2245); prossima la parte D
 **Fase**: 5 · **Branch**: `docs/TASK-592-part-0` (parte 0, senza PR: entra
 col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 · numeri dal Coordinatore (fork 5, 2026-12-08)
 **Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
@@ -197,6 +197,7 @@ risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
 | 2026-12-08 15:41:53 | i cinque testi nuovi degli schermi: «Sì, approvo» |
 | 2026-12-08 15:44:10 | il via alla parte B: «Vai avanti con la parte del tifo» |
 | 2026-12-08 18:09:57 | i testi delle notifiche del tifo (en/it/de/fr/es): «Sì, approvo» |
+| 2026-12-10 04:43:20 | i testi della notifica «ha iniziato» (en/it/de/fr/es, riga di riserva, due punti nell'inglese): «Sì, approvo» |
 
 ## Proposta
 
@@ -509,6 +510,24 @@ né nelle email.
 Le parole del tifo dentro `{cheer}`: «Bravo!» (es «¡Bravo!», fr
 «Bravo !»); «Go!» / «Forza!» / «Los!» / «Allez !» / «¡Vamos!»; 👏; 🔥.
 
+### Testi della notifica «ha iniziato» — **approvati dall'utente il 2026-12-10** («Sì, approvo», 04:43:20 UTC)
+
+Parte C (`push.py`, PR #2245). Mostrati in una domanda sola. `{sport}` è lo
+sport come lo chiama l'app nelle cinque lingue (`sport_words.py`, copiato
+dalle tabelle dell'app: «Run» / «Corsa» / «Lauf» / «Course» / «Carrera»).
+L'inglese **cambia** rispetto alla tabella dei testi del 2026-12-08: prende
+i due punti come l'italiano, perché i nomi degli sport dell'app sono
+sostantivi («luca started Run» si legge male). La riga di riserva è nuova:
+vale per uno sport di cui il server non ha il nome.
+
+| | Con lo sport (`live_started`) | Senza il nome dello sport (`live_started_plain`) |
+|---|---|---|
+| en | {name} started: {sport} | {name} started an activity |
+| it | {name} ha iniziato: {sport} | {name} ha iniziato un'attività |
+| de | {name} ist gestartet: {sport} | {name} hat eine Aktivität gestartet |
+| fr | {name} a commencé : {sport} | {name} a commencé une activité |
+| es | {name} ha empezado: {sport} | {name} ha empezado una actividad |
+
 ## Avanzamento
 
 - 2026-12-08: numeri dal Coordinatore; scelte 1–4 prese dall'utente;
@@ -544,13 +563,30 @@ Le parole del tifo dentro `{cheer}`: «Bravo!» (es «¡Bravo!», fr
   `fixtureContract.test.ts` tre voci `live-cheer*` in `NOT_READ_BY_THE_APP`:
   **escono nella parte E**. Testi delle push approvati dall'utente (tabella
   sopra); CI verde; «#2228 pronta» mandato al Coordinatore, che unisce.
-- **Passi sul server** (del Coordinatore, col sì dell'utente): migrazioni
-  0113 e 0117, tutto dietro `LIVE_MAP_ON` spento.
-- **Da dove riparte**: parte C (server, la campanella «{name} started
-  {sport}»): rileggere sul codice la lista prevista, mandarla al
-  Coordinatore, poi il codice. Poi D (schermi della mappa nell'app, con
+- 2026-12-08: parte B in main (#2228, merge `285b4cee`, 19:00 UTC).
+- 2026-12-08 / 12-10: parte C scritta, PR #2245 (15 file della lista
+  approvata dal Coordinatore): migrazione `0118_live_bells.sql`,
+  `live_bells.py`, `sport_words.py`, 18 test, tipi condivisi `liveBell.ts`,
+  push `live_started`. `GET` / `PUT` / `DELETE /users/{public_id}/live-bell`,
+  solo su chi si segue. Scelte tecniche dell'agente, dette all'utente:
+  l'avviso parte da **un giro ogni 30 secondi** che legge le live cominciate
+  negli ultimi 10 minuti, così `live_shares.py` (TASK-597) non si tocca;
+  chi può essere avvisato si richiede all'invio (follow accettato, nessun
+  blocco); «una al giorno» con una riga presa in una sola istruzione, mai
+  due volte con due processi; solo push, fuori dalla campanella dell'app e
+  dall'email; chi ha chiesto «Remind me» di una live programmata non è
+  avvisato due volte; la campanella rimasta dopo la fine del follow si
+  cancella. In `fixtureContract.test.ts` la voce `live-bell` in
+  `NOT_READ_BY_THE_APP`: **esce nella parte E**. Testi approvati
+  dall'utente (tabella sopra); «#2245 pronta» mandato al Coordinatore, che
+  unisce.
+- **Passi sul server** (del Coordinatore, col sì dell'utente): 0113 fatta
+  col passo 49 (2026-12-08); 0117 e 0118 coi prossimi. Tutto dietro
+  `LIVE_MAP_ON` spento.
+- **Da dove riparte**: parte D (schermi della mappa nell'app, con
   l'aspetto della bozza 2 e i testi degli schermi; de/fr/es mostrati
-  all'utente prima di «pronta»; escono le voci `live-map*`), E (il tifo
+  all'utente prima di «pronta»; escono le voci `live-map*`): lista dei
+  file al Coordinatore prima del codice. Poi E (il tifo e la campanella
   nell'app), F (Watch, al taglio nativo), G (pagine della privacy,
   etichette dello store, accensione col sì dell'utente).
 

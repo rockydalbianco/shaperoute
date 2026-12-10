@@ -5274,6 +5274,8 @@ export const FR: Table = {
   "Show in gallery": "Montrer dans la galerie",
   "Waiting to be checked for the gallery": "En attente de vérification pour la galerie",
   "This post is not in the gallery.": "Cette publication n'est pas dans la galerie.",
+  "Shows in the gallery 24 hours after the activity.":
+    "Apparaît dans la galerie 24 heures après l'activité.",
   // end of TASK-596 part C
   // src/watch/SendCourseSheet.tsx (TASK-599 part A3: «Send to watch» for
   // every watch; texts approved by the user 2026-12-08)

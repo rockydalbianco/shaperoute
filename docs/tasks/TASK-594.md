@@ -674,9 +674,28 @@ dell'accensione del web**:
 | G5-10 | — | server | `FORWARDED_ALLOW_IPS "*"` in `deploy/compose.yaml` con la verifica di Caddy; HSTS, CSP, `frame-ancestors`, log di Caddy senza cookie | passi del Coordinatore (`DEPLOY.md`, «La chiave dell'app nel browser») |
 | G5-11 | prodotto | — | manca «Sign out everywhere»: una sessione del web dimenticata si chiude solo col reset della password, e il cambio email non chiude le altre sessioni. Il testo «questi dati restano in questo browser» va scritto e approvato prima dell'accensione («Testi nuovi») | domande all'utente, tenute dal Coordinatore |
 
-Prove che mancano, da scrivere con A2d: due schede su uno store; la
-connessione a IndexedDB chiusa dopo l'apertura; la chiusura della pagina
-con scritture in coda; l'import di `UploadType` dal sostituto.
+Prove che mancavano, scritte con A2d: due schede su uno store; la
+connessione a IndexedDB chiusa dopo l'apertura; le scritture in volo;
+l'import di `UploadType` dal sostituto.
+
+**A2d (PR #2269, 10 dicembre 2026)** chiude G5-1, G5-2, G5-6, G5-9 e la
+parte piccola di G5-3. Tra le schede passa un **segno** dell'indirizzo del
+file (`markOf`, 8 cifre esadecimali), non l'indirizzo: un indirizzo può
+portare il numero dell'account. **Limiti noti, accettati:**
+
+- due schede che scrivono lo **stesso file nello stesso istante**: ogni
+  scrittura è intera, lo store tiene l'ultima, e la scheda che ha scritto
+  per prima lo viene a sapere dal segno dell'altra; quello che la sua
+  scrittura aveva aggiunto è perso. Una lista tenuta in un solo file (una
+  coda di invio) può così perdere una voce aggiunta in due schede insieme;
+- una scrittura è «fatta» per l'app prima che il browser l'abbia tenuta;
+  quello che lo store rifiuta lo dice `unsaved()`;
+- una scheda più vecchia della versione del database, dopo aver lasciato
+  la connessione, riceve un rifiuto a ogni chiamata: va ricaricata.
+
+Per A2b: `openFileStore(depot, pages)` con un `BroadcastChannel`;
+`refresh()` su `pageshow` (persisted) e al ritorno visibile, accanto al
+controllo di `sessionWatch`.
 
 ## Fuori scope
 
@@ -735,6 +754,18 @@ test. Riletta dal revisore di sicurezza: B1, B2, B6 e parte di B7 corretti
 nella stessa PR; il resto è tra le condizioni dell'accensione («File
 toccati», in fondo alla lista di A2). In `apps/mobile/src/web/` i moduli
 sono dodici.
+
+*(A2c, 10 dicembre 2026, #2256 in `main` c5b26093)* Tre condizioni
+dell'accensione lasciate dal revisore di #2252, più il pezzo puro di
+Metro: `sessionWatch` (la pagina riparte quando non mostra più chi il
+browser tiene, anche tornando da «Indietro»), la ricerca delle città
+«spenta» ricordata 3 minuti, il prefisso `muw.kept.` alle chiavi in
+`localStorage`, `webResolver.js` (per iOS e Android restituisce il
+risolutore di Metro invariato). Riletta dal revisore di sicurezza: C1 e C2
+corretti nella stessa PR; C3 e C4 sono per A2b («File toccati»).
+
+*(A2d, 10 dicembre 2026)* PR #2269, i punti G5-1, G5-2, G5-6, G5-9 e la
+parte piccola di G5-3 della scansione del codice: in attesa di merge.
 
 Aspetta: **A2b** (dipendenze, Metro, `index.web.ts`, cornice, job `web`)
 in bozza fino al taglio nativo, la cui data la decide l'utente; i file

@@ -169,14 +169,17 @@ Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
    dalla bici; fuori dal gioco delle forme come bici e gravel (il gioco
    conta solo chi va a piedi, `game_rules.ON_FOOT`); a Strava come
    `EBikeRide`, in Salute come giro in bici.
-   *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
+   **Risposta** («Sì, così», 2026-12-10): tutto come proposto.
 3. **Cicloturismo**: nome «Bike touring» / «Cicloturismo», emoji 🧳 o 🚴;
    40–100 km a passi di 10 (tetto vero dal banco); solo strade e ciclabili;
    l'avviso sul traffico delle strade statali.
-4. **Orienteering**: si vede la linea o solo i controlli (la forma «appare»
-   quando li hai presi tutti)? Proposta: solo i controlli, con «Show the
-   line» per chi la vuole. Quanti controlli: 8 di base, da 5 a 15.
-   Rogaining dopo.
+4. **Orienteering**: nome «Orienteering» in tutte le lingue, 🧭; 2–15 km
+   sulla rete `hike`. Sulla mappa solo i controlli numerati, la linea
+   nascosta: la forma «appare» quando li hai presi tutti; «Show the line»
+   per chi la vuole. 8 controlli di base, da 5 a 15. Il controllo si
+   prende a 20 m, con una vibrazione e il tempo dal controllo prima.
+   Rogaining in una parte dopo, se lo vuoi.
+   *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
 5. **Ghiaccio**: solo registrazione, niente forma sul lago ghiacciato
    (MuW non sa quanto è spesso il ghiaccio, e un percorso disegnato inviterebbe
    a uscirci). Avviso alla prima uscita all'aperto (bozza in inglese:

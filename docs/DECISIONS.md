@@ -737,6 +737,9 @@ sull'acqua in TASK-533 G (ADR-0428, precisazione B).
   cicloturismo.
 - **E-bike** (`e_biking`): disegnato come bici con `DRAWN_AS`
   (`walking.py`), 10–30 km; nessuna rete nuova, nessun percorso cambia.
+  Scelta 2 dell'utente (2026-12-10, «Sì, così»): «E-bike» in tutte le
+  lingue, ⚡, record suoi, fuori dal gioco delle forme, Strava
+  `EBikeRide`, Salute come bici.
 - **Cicloturismo** (`bike_touring`): una rete nuova `touring` (strade e
   ciclabili, senza sentieri, marciapiedi, sterrati brutti né tratti a
   piedi), zone tagliate sul server dall'estratto OSM (`zone_extract.py`,

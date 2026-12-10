@@ -3,7 +3,7 @@
 **Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
 testi e paragrafo della privacy approvati dall'utente); parti A e B in
 main (#2211, #2228), parte C pronta (#2245); parte D in due PR: D1
-pronta (#2257), poi D2
+in main (#2257), poi D2
 **Fase**: 5 · **Branch**: `docs/TASK-592-part-0` (parte 0, senza PR: entra
 col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 · numeri dal Coordinatore (fork 5, 2026-12-08)
 **Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
@@ -174,6 +174,10 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     D**: un colore usato con un ruolo nuovo (sport sulla mappa, tifo)
     chiede un token suo in `tokens.ts` coi test di contrasto, non un
     colore scritto a mano.
+14. **Il volo con «Share live at start»** — «Sì, anche sulla mappa»
+    (2026-12-10): chi ha scelto «Followers» o «Everyone» e parte in volo
+    con «Share live at start» acceso ha già la sua live col link; quella
+    live va **anche sulla mappa**, e il link resta com'è. Parte D2.
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -199,6 +203,7 @@ risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
 | 2026-12-08 15:44:10 | il via alla parte B: «Vai avanti con la parte del tifo» |
 | 2026-12-08 18:09:57 | i testi delle notifiche del tifo (en/it/de/fr/es): «Sì, approvo» |
 | 2026-12-10 04:43:20 | i testi della notifica «ha iniziato» (en/it/de/fr/es, riga di riserva, due punti nell'inglese): «Sì, approvo» |
+| 2026-12-10 05:23:19 | scelta 14, il volo con «Share live at start»: «Sì, anche sulla mappa» |
 
 ## Proposta
 
@@ -644,10 +649,10 @@ vale per uno sport di cui il server non ha il nome.
     al giorno») basta segnare `told_at` anche alle campanelle saltate per
     il promemoria: una riga e una prova, da fare insieme a S2;
   - **N7** — una riga di log quando un giro arriva a `MAX_TOLD`.
-- **Domanda di prodotto da fare all'utente in D2** (dal Coordinatore): chi
-  ha scelto di essere sulla mappa e vola con «Share live at start» acceso
-  ha già la sua live col link, e oggi non finisce sulla mappa da solo: se
-  lo si aspetta lì. Con una proposta, prima della «pronta» di D2.
+- 2026-12-10: D1 in main (#2257, merge `00c4ca09`, 05:16 UTC). La
+  domanda sul volo è fatta: scelta 14, «Sì, anche sulla mappa» → in D2
+  `useLiveMapAtStart` mette sulla mappa anche la live col link che il volo
+  ha già aperto, senza fermarla se la mappa non la prende (è dell'utente).
 - **Da dove riparte**: **D2** (schermi e file condivisi): `LiveMapScreen`, `LiveMapCard`,
   `LiveMapButton`, `settings/LiveMapSetting` con le prove, `LivesRow.tsx`,
   `SettingsPage.tsx` (una riga, al posto che dice la coda delle voci delle

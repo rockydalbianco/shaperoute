@@ -44,6 +44,10 @@ export const NOT_IN_GALLERY = tLater("This post is not in the gallery.");
 // turned it: the «…» of one's own posts is there only while it is on.
 let own: { token: string; on: boolean } | null = null;
 let asking: string | null = null;
+// A read that did not come (no network, a server error): not «off», only
+// not known. Asked again by the next post that needs it, not before this.
+export const RETRY_AFTER_MS = 60_000;
+let failed: { token: string; at: number } | null = null;
 const listeners = new Set<() => void>();
 
 /** «Public gallery» as the API has just said it is for this session. */
@@ -59,6 +63,7 @@ export function ownGalleryIs(token: string, on: boolean): void {
 export function forgetOwnGallery(): void {
   own = null;
   asking = null;
+  failed = null;
   listeners.forEach((listener) => listener());
 }
 
@@ -71,10 +76,22 @@ function subscribe(listener: () => void): () => void {
 
 type Api = { fetchFn?: typeof fetch; key?: string | null };
 
+/** Whether an answer says how the switch stands: on or off, an API
+ * without the gallery (404: off), or a session that ended (off). A network
+ * failure or a server error says nothing. */
+function settles(outcome: AccountOutcome<unknown>): boolean {
+  return (
+    outcome.kind === "ok" ||
+    (outcome.kind === "api_error" &&
+      (outcome.code === "http_error" || sessionEnded(outcome)))
+  );
+}
+
 /**
  * Whether «Public gallery» is on for the session `token`: asked of the API
  * once, the first time a post of one's own needs it. False until known,
- * and for an API without the gallery (404) or that cannot be reached.
+ * and for an API without the gallery (404). A read that did not come is
+ * asked again by a post that needs it at least RETRY_AFTER_MS later.
  */
 export function useOwnGallery(
   apiUrl: string,
@@ -89,13 +106,25 @@ export function useOwnGallery(
     if (!needed || asking === token) {
       return;
     }
+    if (
+      failed !== null &&
+      failed.token === token &&
+      Date.now() - failed.at < RETRY_AFTER_MS
+    ) {
+      return;
+    }
     asking = token;
     void fetchGallery(apiUrl, token, { fetchFn, key }).then((outcome) => {
       if (asking !== token) {
         return;
       }
       asking = null;
-      // An API of before, or none: no «…», and nothing asked again.
+      if (!settles(outcome)) {
+        failed = { token, at: Date.now() };
+        return;
+      }
+      failed = null;
+      // An API of before: no «…», and nothing asked again.
       ownGalleryIs(token, outcome.kind === "ok" && outcome.value.gallery);
     });
   }, [apiUrl, fetchFn, key, needed, token]);

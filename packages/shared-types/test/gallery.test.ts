@@ -12,8 +12,8 @@ import {
 // The same fixtures are checked by the API's test_gallery.py (TASK-596,
 // ADR-0462).
 
-test("a drawing stands in the gallery in one of five ways", () => {
-  assert.deepEqual([...GALLERY_STATES], ["in", "soon", "out", "waiting", "kept_out"]);
+test("a drawing stands in the gallery in one of four ways", () => {
+  assert.deepEqual([...GALLERY_STATES], ["in", "out", "waiting", "kept_out"]);
 });
 
 test("the example answers are the API's", () => {

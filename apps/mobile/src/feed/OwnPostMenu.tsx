@@ -37,11 +37,6 @@ export const WAITING_FOR_GALLERY = tLater("Waiting to be checked for the gallery
  * cannot show (not for «Everyone», no drawn route, hidden), or one looked
  * at and left out. */
 export const NOT_IN_GALLERY = tLater("This post is not in the gallery.");
-/** A post let in whose activity ended less than 24 hours ago (part F, the
- * user's choice of 2026-12-10): it can be taken out before it shows. */
-export const SOON_IN_GALLERY = tLater(
-  "Shows in the gallery 24 hours after the activity.",
-);
 
 // --- «Public gallery», as the API last said it for a session ---
 
@@ -263,11 +258,11 @@ function Choices({
   if (gallery === "in") {
     return <Choice label={t(REMOVE_FROM_GALLERY)} onPress={() => keep(false)} />;
   }
-  if (gallery === "waiting" || gallery === "soon") {
+  if (gallery === "waiting") {
     return (
       <>
         <Text style={styles.words} accessibilityLiveRegion="polite">
-          {t(gallery === "soon" ? SOON_IN_GALLERY : WAITING_FOR_GALLERY)}
+          {t(WAITING_FOR_GALLERY)}
         </Text>
         <Choice label={t(REMOVE_FROM_GALLERY)} onPress={() => keep(false)} />
       </>

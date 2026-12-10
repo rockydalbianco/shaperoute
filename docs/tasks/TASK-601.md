@@ -303,8 +303,11 @@ Risposte:
 2. **2026-12-10, «Le voglio già»**: le corse di MuW entrano nel piano
    subito (parti D0–D2), non come fase rinviata. Il testo della privacy
    resta dell'utente e viene prima del codice.
-3. _(da chiedere)_
-4. _(da chiedere dopo la 3)_
+3. **2026-12-10, «Sì, così»**: contano tutte le corse salvate sul server;
+   un interruttore in Impostazioni per togliersi, acceso di default; k ≥ 5
+   persone, senza i primi e gli ultimi 200 m. Il paragrafo della privacy e
+   il testo dell'interruttore li approva l'utente prima del codice (D0).
+4. _(da chiedere)_
 
 ## Criteri di accettazione della parte 0
 
@@ -318,6 +321,6 @@ Risposte:
 
 ## Registro
 
-- **2026-12-10**: risposte 1 e 2 dell'utente; parte D (corse di MuW) nel piano.
+- **2026-12-10**: risposte 1, 2 e 3 dell'utente; parte D (corse di MuW) nel piano.
 - **2026-12-09**: parte 0 scritta sul branch `docs/TASK-601-part-0`
   (nessun codice). Conteggio dei tag su 6 zone dalla cache del Mac.

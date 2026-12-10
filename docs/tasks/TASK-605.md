@@ -193,9 +193,14 @@ Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
    | MuW cannot know how thick the ice is. | MuW non può sapere quanto è spesso il ghiaccio. |
    | Never skate alone on a lake, and keep away from streams, outlets and reeds. | Mai da solo su un lago, e lontano da immissari, emissari e canneti. |
 
+   **Risposta** («Sì, così», 2026-12-10): nome, emoji, solo registrazione e
+   i testi dell'avviso come proposti; tedesco, francese e spagnolo con la
+   domanda 7.
+6. **Corsa sul prato**: «Grass run» / «Corsa sul prato» 🌿, uno sport a
+   sé accanto alla corsa; 0,3–2 km; solo le forme del catalogo (niente
+   parole né disegni: su un prato non ci stanno); solo nei parchi e prati
+   pubblici; conta nel gioco come la corsa (è a piedi). Nessun avviso.
    *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
-6. **Corsa sul prato**: nome «Grass run» / «Corsa sul prato», 🌿;
-   0,3–2 km; solo nei parchi pubblici.
 7. **I testi** in inglese, italiano, tedesco, francese e spagnolo: una
    tabella per parte, approvata prima del codice di quella parte.
 

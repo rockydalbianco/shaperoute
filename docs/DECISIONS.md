@@ -750,7 +750,8 @@ sull'acqua in TASK-533 G (ADR-0428, precisazione B).
   modulo nuovo sceglie i punti di controllo sul percorso già disegnato
   (nodi del grafo, angoli della forma prima), senza cambiarlo; nel GPX come
   `<wpt>` numerati. Rogaining dopo.
-- **Pattinaggio su ghiaccio** (`ice_skating`): solo registrazione; nessuna
+- **Pattinaggio su ghiaccio** (`ice_skating`, scelta 5 dell'utente,
+  2026-12-10, «Sì, così»: ⛸️, avviso alla prima uscita): solo registrazione; nessuna
   forma sul ghiaccio naturale, perché nessuna mappa sa quanto è spesso.
 - **Corsa sul prato** (`grass_running`): forma libera su un'area, come le
   ciaspole, con un modulo `grass.py` (parchi e prati pubblici, niente

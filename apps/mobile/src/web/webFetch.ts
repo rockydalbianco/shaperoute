@@ -31,6 +31,13 @@ import { CITY_SEARCHES, cityFallback } from "./cityFallback";
 import type { OwedSignOut } from "./owedSignOut";
 
 /**
+ * How long a city search the API answered «off» is asked to Photon without
+ * asking the API first: as `API_PAUSE_MS` of `places/placeFinder.ts` for
+ * the places (a test keeps the two equal).
+ */
+export const CITY_OFF_PAUSE_MS = 3 * 60_000;
+
+/**
  * What the app holds as its «token» in the browser. Not a secret and not a
  * session: the API never sees it, and it would open nothing there.
  */
@@ -152,13 +159,21 @@ export function webFetch({
   fetchFn,
   headers,
   signOut,
+  now = Date.now,
 }: {
   apiUrl: string | null;
   fetchFn: typeof fetch;
   headers: Record<string, string>;
   signOut: OwedSignOut;
+  /** The time in milliseconds; a test passes its own. */
+  now?: () => number;
 }): WebFetch {
   const base = (apiUrl ?? "").trim().replace(/\/+$/, "");
+
+  // After the API said a city search is off it is not asked again for
+  // CITY_OFF_PAUSE_MS: each letter typed would be one more request refused
+  // (and counted), for an answer already known.
+  let citiesOffUntil = 0;
 
   /**
    * True when an answer to a sign-out took the cookie away with it. Any
@@ -247,37 +262,62 @@ export function webFetch({
       method === "POST" &&
       (path === "/session" || path === "/accounts" || path.startsWith("/session/"));
 
+    const citySearch =
+      method === "GET" && (CITY_SEARCHES as readonly string[]).includes(path);
+
+    // True once Photon was asked for this search and did not answer: the
+    // API's own answer then stands, and Photon is not asked twice.
+    let photonSilent = false;
+
     async function answer(sent: Promise<Response>): Promise<Response> {
       const response = await sent;
       if (signingIn) {
         return response.ok ? withWebToken(response) : response;
       }
-      if (
-        method === "GET" &&
-        response.status === 503 &&
-        (CITY_SEARCHES as readonly string[]).includes(path)
-      ) {
+      if (citySearch) {
+        if (response.status !== 503) {
+          citiesOffUntil = 0;
+          return response;
+        }
+        citiesOffUntil = now() + CITY_OFF_PAUSE_MS;
+        if (photonSilent) {
+          return response;
+        }
         const places = await cityFallback(path, search, fetchFn, init?.signal);
         return places === null ? response : json(places);
       }
       return response;
     }
 
-    if (!signOut.owed()) {
-      return answer(send("include"));
-    }
-    return settle().then((nothingOwed) => {
-      if (nothingOwed) {
+    function askApi(): Promise<Response> {
+      if (!signOut.owed()) {
         return answer(send("include"));
       }
-      if (signingIn) {
-        // Its answer would set a cookie the browser must take: it cannot
-        // leave without the cookie, nor with the one still to take away.
-        // As a network that fails: the app says the API was not reached.
-        throw new TypeError("The sign-out before this is still to be sent.");
-      }
-      return answer(send("omit"));
-    });
+      return settle().then((nothingOwed) => {
+        if (nothingOwed) {
+          return answer(send("include"));
+        }
+        if (signingIn) {
+          // Its answer would set a cookie the browser must take: it cannot
+          // leave without the cookie, nor with the one still to take away.
+          // As a network that fails: the app says the API was not reached.
+          throw new TypeError("The sign-out before this is still to be sent.");
+        }
+        return answer(send("omit"));
+      });
+    }
+
+    if (citySearch && now() < citiesOffUntil) {
+      // Straight to Photon; the API only if Photon does not answer.
+      return cityFallback(path, search, fetchFn, init?.signal).then((places) => {
+        if (places !== null) {
+          return json(places);
+        }
+        photonSilent = true;
+        return askApi();
+      });
+    }
+    return askApi();
   }
 
   function webFetchFn(input: Input, init?: Init): Promise<Response> {

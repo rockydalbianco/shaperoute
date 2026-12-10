@@ -5277,4 +5277,23 @@ export const IT: Table = {
   "The group has a shape going already: wait for it to end.":
     "Il gruppo ha già una forma in corso: aspetta che finisca.",
   // end of TASK-602 part B
+  // src/liveMap/ and src/settings/LiveMapSetting.tsx (TASK-592 part D: the
+  // Live map; texts approved by the user on 2026-12-08, «Testi» and «Testi
+  // degli schermi»; de, fr, es and «{count}+ live now» on 2026-12-10, «Sì,
+  // approvo»)
+  "Live map": "Mappa Live",
+  "Who can see me on the Live map": "Chi può vedermi sulla mappa Live",
+  Nobody: "Nessuno",
+  "Followers@@live map": "Chi mi segue",
+  "You are not on the map.": "Non sei sulla mappa.",
+  "Followers see where you are while you are active, on the map and in their Feed.":
+    "Chi ti segue vede dove sei mentre fai sport, sulla mappa e nel suo Feed.",
+  "Everyone else sees an approximate dot, never your start or finish.":
+    "Gli altri vedono un punto approssimato, mai la partenza né l'arrivo.",
+  "I am 18 or older": "Ho almeno 18 anni",
+  "Nobody is out right now": "Nessuno è fuori in questo momento",
+  "Approximate position": "Posizione approssimata",
+  "{count} live now": "{count} dal vivo ora",
+  "{count}+ live now": "{count}+ dal vivo ora",
+  // end of TASK-592 part D
 };

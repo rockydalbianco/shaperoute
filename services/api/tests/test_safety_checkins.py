@@ -5,6 +5,7 @@ round that asks «Are you OK?» and then warns, and the contacts' page."""
 from __future__ import annotations
 
 import json
+import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -1228,6 +1229,16 @@ def test_once_the_letter_left_its_link_keeps_working(
     assert page["live"]["points"]
 
 
+def ours(caplog: pytest.LogCaptureFixture, level: str) -> list[logging.LogRecord]:
+    """The records of the check-ins' own logger: another module's round may
+    log in the same test (a data copy's round after its pool closed)."""
+    return [
+        r
+        for r in caplog.records
+        if r.name == "shaperoute_api.safety_checkins" and r.levelname == level
+    ]
+
+
 def test_a_warning_that_never_leaves_is_logged_at_the_last_try(
     app: TestClient,
     database: Database,  # noqa: F811
@@ -1252,10 +1263,10 @@ def test_a_warning_that_never_leaves_is_logged_at_the_last_try(
     with caplog.at_level("ERROR", logger="shaperoute_api.safety_checkins"):
         turn(app, database, wall)
         for _ in range(MAX_ALERT_TRIES - 1):
-            assert not [r for r in caplog.records if r.levelname == "ERROR"]
+            assert not ours(caplog, "ERROR")
             wall.t += RESEND_AFTER
             assert turn(app, database, wall) == 1
-        errors = [r for r in caplog.records if r.levelname == "ERROR"]
+        errors = ours(caplog, "ERROR")
         assert [r.getMessage() for r in errors] == [
             f"safety check-ins: a warning did not leave after {MAX_ALERT_TRIES} tries"
             f" (share {live})"

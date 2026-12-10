@@ -295,6 +295,28 @@ export type Shade = {
     readonly label: string;
     readonly labelHalo: string;
   };
+  /**
+   * One colour per kind of sport on the Live map (TASK-592 part D, ADR-0456;
+   * the user's «Sì, questa», 2026-12-08): a dot, its zone and its sign in
+   * the card take the colour of what the person is doing. The kinds are
+   * those of `liveMap/sportColour.ts`. The same hues the app has already
+   * (`section.draw` on foot, `food` on wheels, `runDay` on the water,
+   * `sport.pool` on the field, `sport.snow`, `sport.air`, `carbs` for the
+   * rest), kept as tokens of their own so that each of those can change
+   * without moving the map. Never the only sign: the card names the
+   * sport. 3:1 at least on the map's background, `background`, `surface`
+   * and `surfaceRaised` in every tone (`liveMapContrast.test.ts`). The
+   * yellow stays the route's, the pink is kept for the cheers.
+   */
+  readonly liveMap: {
+    readonly foot: string;
+    readonly wheels: string;
+    readonly water: string;
+    readonly field: string;
+    readonly snow: string;
+    readonly air: string;
+    readonly other: string;
+  };
 };
 
 /** Every colour of the app, in the tone chosen. */
@@ -388,6 +410,15 @@ export const SHADES: Readonly<
         label: "#908980",
         labelHalo: "#100F0C",
       },
+      liveMap: {
+        foot: "#F5A066",
+        wheels: "#4FD08A",
+        water: "#4DD2FF",
+        field: "#3DD6C3",
+        snow: "#6CB4FF",
+        air: "#8F8CFF",
+        other: "#B892FF",
+      },
     },
     brightest: {
       background: "#2D2B27",
@@ -455,6 +486,15 @@ export const SHADES: Readonly<
         roadMajor: "#625E56",
         label: "#BAB4AB",
         labelHalo: "#2B2925",
+      },
+      liveMap: {
+        foot: "#FFBC8F",
+        wheels: "#7BE3AA",
+        water: "#6EDBFF",
+        field: "#6EE0D2",
+        snow: "#91C7FF",
+        air: "#BEBCFF",
+        other: "#CDB2FF",
       },
     },
   },
@@ -526,6 +566,15 @@ export const SHADES: Readonly<
         label: "#5A554E",
         labelHalo: "#DAD7CF",
       },
+      liveMap: {
+        foot: "#7A3A08",
+        wheels: "#095428",
+        water: "#006E94",
+        field: "#00564E",
+        snow: "#114B8F",
+        air: "#454099",
+        other: "#4B2696",
+      },
     },
     brightest: {
       background: "#FFFFFF",
@@ -593,6 +642,15 @@ export const SHADES: Readonly<
         roadMajor: "#BBB8AF",
         label: "#68625A",
         labelHalo: "#F5F4F0",
+      },
+      liveMap: {
+        foot: "#BA5B16",
+        wheels: "#0F6B35",
+        water: "#007BA3",
+        field: "#00877A",
+        snow: "#1A70D6",
+        air: "#6A62EC",
+        other: "#5A2FB0",
       },
     },
   },

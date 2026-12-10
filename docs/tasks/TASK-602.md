@@ -374,7 +374,7 @@ file a fork 6 prima del codice):
    minuto, con l'API già viva sul server dal passo 50. Rimedio: un
    `RateLimiter` per utente sulla creazione, come `group_chat`.
 2. **bassa — chi esce dal gruppo resta con nome e foto sui pezzi fatti**
-   (`_pieces_sql`). Scelta dell'utente, 2026-12-10 ~05:4xZ, «Sì, approvo»
+   (`_pieces_sql`). Scelta dell'utente, 2026-12-10T05:43:19Z (transcript 8c258d0f), «Sì, approvo»
    alla proposta della scansione (registrata in `scan-2026-12-10/PROPOSTE.md`):
    chi esce appare come «a former member», senza foto. Il testo inglese e le
    traduzioni vanno all'utente.

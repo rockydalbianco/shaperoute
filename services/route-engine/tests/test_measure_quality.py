@@ -1,0 +1,116 @@
+"""The road quality the bench of TASK-601 A0 measures (measure_quality.py):
+what a way is from its tags, and the shares of a route's length."""
+
+from __future__ import annotations
+
+import pytest
+from measure_quality import (
+    Kind,
+    bench,
+    classify,
+    edge_kind,
+    fits_target,
+    max_speed,
+    quantile,
+    shares,
+    way_ids,
+)
+
+
+@pytest.mark.parametrize(
+    ("raw", "kmh"),
+    [
+        ("50", 50.0),
+        ("30 mph", 48.28),
+        ("IT:urban", 50.0),
+        ("IT:rural", 90.0),
+        ("none", None),
+        (None, None),
+    ],
+)
+def test_max_speed(raw: str | None, kmh: float | None) -> None:
+    tags = {} if raw is None else {"maxspeed": raw}
+    got = max_speed(tags)
+    assert got == kmh if kmh is None else got == pytest.approx(kmh, abs=0.01)
+
+
+def test_a_busy_road_without_a_sidewalk_is_car() -> None:
+    assert classify({"highway": "secondary"}) == Kind(car=True, foot=False, lit=None)
+
+
+def test_a_sidewalk_takes_a_busy_road_off_car() -> None:
+    kind = classify({"highway": "primary", "sidewalk": "both", "lit": "yes"})
+    assert kind == Kind(car=False, foot=True, lit=True)
+
+
+def test_a_fast_residential_street_is_car() -> None:
+    assert classify({"highway": "residential", "maxspeed": "70"}).car
+
+
+def test_a_quiet_street_is_neither() -> None:
+    kind = classify({"highway": "residential", "lit": "no"})
+    assert kind == Kind(car=False, foot=False, lit=False)
+
+
+def test_ways_free_of_cars_are_foot() -> None:
+    for highway in ("footway", "pedestrian", "path", "cycleway", "track"):
+        assert classify({"highway": highway}).foot
+
+
+def test_an_edge_of_several_ways() -> None:
+    quiet_lit = Kind(car=False, foot=True, lit=True)
+    busy_dark = Kind(car=True, foot=False, lit=False)
+    assert edge_kind([quiet_lit, busy_dark]) == Kind(car=True, foot=False, lit=None)
+    assert edge_kind([quiet_lit, quiet_lit]) == quiet_lit
+    assert edge_kind([quiet_lit, None]) is None
+    assert edge_kind([]) is None
+
+
+def test_shares_weigh_by_length() -> None:
+    tags = {
+        1: {"highway": "secondary", "lit": "yes"},
+        2: {"highway": "footway"},
+    }
+    got = shares([([1], 300.0), ([2], 600.0), ([3], 100.0)], tags)
+    assert got == pytest.approx(
+        {"car": 0.3, "foot": 0.6, "lit": 0.3, "lit_unknown": 0.7, "unknown": 0.1}
+    )
+
+
+def test_no_length_no_shares() -> None:
+    assert set(shares([], {}).values()) == {0.0}
+
+
+@pytest.mark.parametrize(
+    ("osmid", "ids"),
+    [(42, [42]), ([1, 2], [1, 2]), ("[1, 2]", [1, 2]), ("7", [7])],
+)
+def test_way_ids(osmid: object, ids: list[int]) -> None:
+    assert way_ids(osmid) == ids
+
+
+def test_the_bench_is_the_plan() -> None:
+    cases = bench()
+    assert len(cases) == 78  # 81 less the word at 5 km in three towns
+    assert len({c.name for c in cases}) == len(cases)
+    assert {c.group for c in cases} == {
+        "trento",
+        "levico",
+        "caldonazzo",
+        "bike",
+        "cities",
+    }
+
+
+def test_quantile_is_the_nearest_rank() -> None:
+    values = [0.5, 0.1, 0.9, 0.3, 0.7]
+    assert quantile(values, 0.0) == 0.1
+    assert quantile(values, 0.5) == 0.5
+    assert quantile(values, 1.0) == 0.9
+    assert quantile([], 0.5) != quantile([], 0.5)  # nan
+
+
+def test_fits_target() -> None:
+    assert fits_target({"similarity": 0.92, "ratio": 1.08})
+    assert not fits_target({"similarity": 0.89, "ratio": 1.0})
+    assert not fits_target({"similarity": 0.99, "ratio": 0.85})

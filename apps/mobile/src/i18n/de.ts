@@ -5319,5 +5319,12 @@ export const DE: Table = {
   "Cancel group shape": "Gruppenform absagen",
   "The group has a shape going already: wait for it to end.":
     "Die Gruppe hat schon eine Form am Laufen: Warte, bis sie endet.",
+  // TASK-602 part A2: a former member, and a refused change of a piece
+  // (with «Someone holds this piece already.» and «This piece is done
+  // already.», the game's, above).
+  "Done by a former member": "Geschafft von einem ehemaligen Mitglied",
+  "This group shape is over.": "Diese Gruppenform ist vorbei.",
+  "This activity drew another piece of this shape already.":
+    "Diese Aktivität hat schon ein anderes Stück dieser Form gezeichnet.",
   // end of TASK-602 part B
 };

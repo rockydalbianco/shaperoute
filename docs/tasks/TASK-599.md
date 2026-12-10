@@ -225,3 +225,10 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
   dopo il passo del server con `/course` e col sì dell'utente dato a fork 6;
   poi OTA. Resta: B (invio diretto) dopo gli account di 598; C, prove al
   polso, al taglio nativo.
+- 2026-12-10 — passo 50 del server fatto da fork 6 (05:07Z, server a
+  b0ecb2c8: `POST /course` 401 senza chiave, 422 con chiave e corpo vuoto,
+  impronta 8a02091b6e7f prima e dopo), col sì dell'utente «Sì al passo 50 e
+  all'accensione» (04:49Z). #2254 unita al verde (05:08Z, `8be7730d`):
+  `COURSE_FILE_ON` acceso, arriva agli utenti con l'OTA 42. Gruppo A
+  chiuso; restano B (invio diretto dopo gli account di 598) e C (prove al
+  polso, al taglio nativo).

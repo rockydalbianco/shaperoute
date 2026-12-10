@@ -1706,9 +1706,10 @@ IPv6 conta per il suo `/64`.
   `4xx`) o la manda altrove (ogni `3xx`, per esempio un percorso scritto
   con la barra finale). Restano contati i `2xx`, i `5xx` e una richiesta
   che non riceve risposta. Un corpo che l'API non accetta tiene il posto
-  per il momento che serve a dirlo; uno mandato lentamente di proposito lo
-  tiene finché il server lo aspetta (limite noto: lo decide il tempo che
-  Caddy e uvicorn concedono a un corpo).
+  per il momento che serve a dirlo; uno che non arriva, o mandato
+  lentamente di proposito, lo tiene finché il server lo aspetta: è il
+  punto R1 di `tasks/TASK-594.md`, da chiudere nel codice prima
+  dell'accensione del web.
 - I tratti hanno tetti loro, più larghi, e non spendono quelli dei lavori
   (né il contrario): chi disegna una parola a mano manda dieci o quindici
   tratti, e non deve consumare i percorsi degli altri. La sonda

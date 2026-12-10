@@ -710,8 +710,27 @@ Dalla rilettura di #2280 (S1, S2): i tetti di tutto il web, lavori e
 tratti, si contano all'ingresso e si restituiscono quando l'API rifiuta
 (`4xx`, `3xx`); `5xx` e richieste senza risposta restano contati. Limite
 noto: un corpo mandato lentamente di proposito tiene il posto finché il
-server lo aspetta — **passo del server** da valutare col Coordinatore: un
-tempo massimo di lettura del corpo in Caddy per `api.getmuw.app`.
+server lo aspetta.
+
+**R1 — condizione dell'accensione del web, prossima PR** (dalla rilettura
+di #2280 a 5df7a8fc): un corpo che non arriva tiene un posto di tutto il
+web. `POST /route-jobs` con `Content-Length` e nessun corpo, tenuto
+aperto: contato all'ingresso, mai risposto, mai restituito; tre indirizzi
+con dieci richieste al minuto tengono i 30 lavori. Il rimedio è **nel
+codice**, non in Caddy (in Caddy 2.6 un tempo di lettura vale per tutto
+l'ascolto, anche per il video da 40 MB di un telefono lento): per i POST
+del web sui percorsi dei lavori e dei tratti il middleware legge lui il
+corpo **prima** di contare il colpo di tutto il web (scadenza di circa
+10 s, entro la dimensione che Caddy già concede), poi lo passa all'API; il
+minuto del client resta contato all'ingresso; un corpo in ritardo riceve
+`408` e non conta niente per il web. La lista dei file va al Coordinatore
+prima del codice.
+
+**R2 — nota:** un `422` che arriva *dopo* che il motore ha provato
+(`shape_not_drawable`) viene restituito come ogni altro `4xx`, in ritardo:
+il posto è stato tenuto per tutta la durata del lavoro. È il male minore;
+per distinguerlo da un corpo rifiutato servirebbe che chi rifiuta i corpi
+non validi segnasse la sua risposta.
 
 Per A2b: `openFileStore(depot, pages)` con un `BroadcastChannel`;
 `refresh()` su `pageshow` (persisted) e al ritorno visibile, accanto al

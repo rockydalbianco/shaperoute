@@ -736,6 +736,33 @@ vale per uno sport di cui il server non ha il nome.
   - **G1-8 — prove che mancano:** l'account nascosto (`hidden_at`) nel
     tifo, l'arrivo per gli sconosciuti (con G1-1), il grazie a chi è
     stato bloccato dopo il tifo.
+- 2026-12-10: **G1 (a) = PR #2272** (`fix/TASK-592-g1-stranger-delay`),
+  in bozza. `live_map.py`: `STRANGER_DELAY` di 5 minuti (scelta 15) — chi
+  non segue ha la cella di dove la persona era 5 minuti prima dell'inizio
+  del minuto; gli ultimi 5 minuti e l'arrivo non si mostrano mai, nemmeno
+  dopo; un'attività più corta non compare; alla fine il punto sparisce
+  subito. **Trovato scrivendo**: il riquadro di `GET /live-map` si
+  confrontava con l'ultimo punto anche per gli sconosciuti, quindi
+  spostando il riquadro si capiva dov'è la persona adesso; ora si
+  confronta col posto che chi guarda riceve. G1-5 era una riga
+  (`SECRET_COLUMNS`: `share_id` e `alerted_at` di un tifo fuori dalla
+  copia dei dati). Manca l'ok del Coordinatore su
+  `tests/test_live_cheers.py` (gli orari di una prova). Alla «pronta» va
+  al revisore indipendente. Va sul server col passo 52.
+  Restano aperti, per il revisore e per l'accensione:
+  - i punti hanno l'ora del telefono (`at`): un orologio indietro di 5
+    minuti o più annulla il ritardo; `live_share_points` non ha un'ora del
+    server, servirebbe una migrazione;
+  - `distance_m`, `duration_s` e `state` di uno sconosciuto sono quelli di
+    adesso;
+  - **domanda di prodotto all'utente (fatta il 2026-12-10)**: chi arriva e
+    lascia la live aperta più di 5 minuti mostra la cella dell'arrivo.
+    Proposta: per gli sconosciuti il punto sparisce quando la persona è
+    ferma da 5 minuti (meno di 150 m fra dove era 5 minuti fa e dove è
+    adesso). Si decide dopo la sua risposta; vale anche per G1-2.
+- 2026-12-10: **G1 (b)** (app: `liveMapApi.ts` scarta il singolo punto con
+  uno sport sconosciuto; `useLiveMap.ts` onora `Retry-After`) parte da
+  main dopo #2264, lista già approvata dal Coordinatore.
 - 2026-12-10: D1 in main (#2257, merge `00c4ca09`, 05:16 UTC). La
   domanda sul volo è fatta: scelta 14, «Sì, anche sulla mappa» → in D2
   `useLiveMapAtStart` mette sulla mappa anche la live col link che il volo

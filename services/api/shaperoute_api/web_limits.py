@@ -16,6 +16,10 @@ limit on everything:
   together may ask WEB_WORK_PER_MINUTE times a minute: that one counts
   only the requests the API took, not those it refused. The limit of
   access.py on POSTs still applies on top;
+- a stroke drawn by hand is traced on the roads at every lift of the
+  finger (STROKES): the engine too, but small and many, so it has budgets
+  of its own, wider, and never spends the work's: a person drawing a word
+  must not use up the routes of everybody else;
 - what spends the place search's quota (SPENDS_THE_SEARCH: the searches,
   and a themed route, which looks for its places) also has a day's budget:
   SEARCHES_PER_CLIENT_PER_DAY for each client, WEB_SEARCHES_PER_DAY for
@@ -68,6 +72,12 @@ WEB_REQUESTS_PER_MINUTE = 300
 SEARCHES_PER_MINUTE = 40
 # A route takes 5-50 s: nobody asks for more by hand.
 WORK_PER_MINUTE = 10
+# Strokes drawn by hand, one at each lift of the finger: a word is ten or
+# fifteen. As the searches, which follow the fingers too.
+STROKES_PER_MINUTE = 40
+# All the web's clients together: some ten people drawing at once. A stroke
+# is a few km traced once, with no search.
+WEB_STROKES_PER_MINUTE = 300
 # All the web's clients together: what one phone's address may ask today
 # (DEFAULT_POSTS_PER_MINUTE of access.py). The two route workers are the
 # phones' too, and the web as a whole must not weigh on them more than one
@@ -97,7 +107,9 @@ THE_WEB = "web"
 NOT_FOR_WEB: dict[str, tuple[str, ...]] = {
     # A recording shared live, from the phone that records it. The page of
     # a link (/live, /live-shares/{id}) is the site's, not the web app's.
-    "liveRecording": ("/me/live-shares",),
+    # And the way back to the route for who left it while running
+    # (way_back_api.py): the engine, asked with no account.
+    "liveRecording": ("/me/live-shares", "/way-back"),
     # The watch talks to its phone, never to the API.
     "watch": (),
     # What Health wrote is read on a computer too (a night's sleep in a
@@ -128,6 +140,10 @@ WORK = frozenset(
         "/route-directions",
     }
 )
+# A stroke drawn by hand, traced on the roads (stroke_matches_api.py): the
+# engine with no account, but not WORK: see STROKES_PER_MINUTE. Its probe,
+# GET /stroke-matches, costs nothing and is a request as any other.
+STROKES = frozenset({"/stroke-matches"})
 # A themed route asks the place search for its places, once for each new
 # theme, start and radius (themed.py): work, and a search of the day too.
 SEARCHING_WORK = frozenset({"/themed-route-jobs"})
@@ -271,6 +287,8 @@ class WebLimits:
         searches: int = SEARCHES_PER_MINUTE,
         work: int = WORK_PER_MINUTE,
         web_work: int = WEB_WORK_PER_MINUTE,
+        strokes: int = STROKES_PER_MINUTE,
+        web_strokes: int = WEB_STROKES_PER_MINUTE,
         searches_a_client_a_day: int = SEARCHES_PER_CLIENT_PER_DAY,
         searches_a_day: int = WEB_SEARCHES_PER_DAY,
         preflights: int = PREFLIGHTS_PER_MINUTE,
@@ -283,6 +301,8 @@ class WebLimits:
         self.searches = budget(searches)
         self.work = budget(work)
         self.web_work = budget(web_work)
+        self.strokes = budget(strokes)
+        self.web_strokes = budget(web_strokes)
         self.client_searches_a_day = budget(searches_a_client_a_day, DAY_S)
         self.searches_a_day = budget(searches_a_day, DAY_S)
         self.preflights = budget(preflights)
@@ -300,10 +320,18 @@ class WebLimits:
             return too_many(wait)
         searching = method == "GET" and asked in SEARCHES
         working = method == "POST" and asked in WORK
+        stroking = method == "POST" and asked in STROKES
         # The client's own minute first: what one client is refused is
         # never counted against all the web's.
-        if searching or working:
-            wait = (self.searches if searching else self.work).wait_s(who)
+        mine: Budget | None = None
+        if searching:
+            mine = self.searches
+        elif working:
+            mine = self.work
+        elif stroking:
+            mine = self.strokes
+        if mine is not None:
+            wait = mine.wait_s(who)
             if wait > 0:
                 return too_many(wait)
         # All the web's work: asked here without counting, and before the
@@ -313,6 +341,9 @@ class WebLimits:
         # refuses (422) must not stop everybody else from drawing.
         if working and self.web_work.full(THE_WEB):
             return too_many(self.web_work.left_s(THE_WEB))
+        # All the web's strokes, the same way, and apart from its work.
+        if stroking and self.web_strokes.full(THE_WEB):
+            return too_many(self.web_strokes.left_s(THE_WEB))
         if (method, asked) in SPENDS_THE_SEARCH:
             off = refuse(503, "http_error", SEARCH_OFF[asked])
             # The web's day is asked first, without counting: once it is
@@ -328,9 +359,15 @@ class WebLimits:
 
     def answered(self, method: str, path: str, status: int) -> None:
         """What the API answered a request `refused` let in: work it took
-        (not an error) is counted against all the web's."""
-        if status < 400 and method == "POST" and plain(path) in WORK:
+        (not an error) is counted against all the web's, and a stroke
+        against all the web's strokes."""
+        if status >= 400 or method != "POST":
+            return
+        asked = plain(path)
+        if asked in WORK:
             self.web_work.wait_s(THE_WEB)
+        elif asked in STROKES:
+            self.web_strokes.wait_s(THE_WEB)
 
     def preflight_refused(self, client: str) -> JSONResponse | None:
         wait = self.preflights.wait_s(client_key(client))

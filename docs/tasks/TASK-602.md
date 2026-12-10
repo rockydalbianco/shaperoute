@@ -349,6 +349,50 @@ e «New group shape»). Fuori dai gruppi ma condivisi: `push.py`,
 
 Parte C e privacy: la lista quando ci si arriva.
 
+Parte C1 (via di fork 6, 2026-12-10; #2259):
+```
+apps/mobile/src/notifications/notificationTap.ts, openTarget.ts
+apps/mobile/src/notifications/notificationTapGroupShape.test.ts   (nuovo)
+```
+
+Privacy (turno di fork 6, 2026-12-10; #2261):
+```
+apps/mobile/src/about/content/{en,it,de,fr,es}.ts   (blocco in «Groups», data 10 December 2026)
+site/privacy/ (rigenerato con make_privacy.mjs), documents.test.ts, AboutPage.test.tsx, site/tests/privacy.test.mjs
+```
+
+## Condizioni prima dell'accensione (scansione del codice 2026-12-10, G6)
+
+Dalla scansione del 2026-12-10 (gruppo G6, smistato da fork 6; note in
+`scan-2026-12-10/lettura/599-600-602-forme.md`, punti 13–19). Vanno
+chiuse **prima** di `GROUP_SHAPES_ON = true`, in una parte «A2» (lista dei
+file a fork 6 prima del codice):
+
+1. **media — spam di push** (`group_shapes.py` create): ogni creazione
+   manda `group_shape_new` a tutto il gruppo; l'annullamento è un DELETE,
+   fuori dal limite dei POST; crea → annulla → crea arriva a ~30 push al
+   minuto, con l'API già viva sul server dal passo 50. Rimedio: un
+   `RateLimiter` per utente sulla creazione, come `group_chat`.
+2. **bassa — chi esce dal gruppo resta con nome e foto sui pezzi fatti**
+   (`_pieces_sql`). Scelta dell'utente, 2026-12-10 ~05:4xZ, «Sì, approvo»
+   alla proposta della scansione (registrata in `scan-2026-12-10/PROPOSTE.md`):
+   chi esce appare come «a former member», senza foto. Il testo inglese e le
+   traduzioni vanno all'utente.
+3. **bassa — la linea della forma resta dopo la cancellazione dell'account
+   di chi l'ha creata** (`0116`, `created_by … ON DELETE SET NULL`, mentre
+   `group_runs` fa CASCADE). Scelta da fare con l'utente (ed eventualmente
+   da dire nell'informativa).
+4. **bassa — errori del pezzo tutti «Something went wrong.»**
+   (`GroupShapePage.tsx`, `failed()`), e la pagina non si ricarica:
+   ricaricare la forma e dire almeno «Someone holds this piece already.».
+5. **bassa — test mancanti** (`test_group_shapes.py`): membro bloccato
+   (pezzo senza nome e foto), ex membro che rientra.
+6. **bassa [D] — costo del giudizio su attività lunghe** (`drew` carica
+   tutta la traccia): ritagliare la traccia attorno al pezzo, se
+   `score_track` lo consente.
+
+Il tocco delle push (punto 17 della scansione) è chiuso da #2259.
+
 ## Criteri di accettazione (della task intera)
 
 - Un membro crea una forma da un percorso già fatto; i pezzi sono gli

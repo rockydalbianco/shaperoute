@@ -178,6 +178,15 @@ previsioni 6–10 di TASK-592 così come sono?». Restano da approvare i testi
     (2026-12-10): chi ha scelto «Followers» o «Everyone» e parte in volo
     con «Share live at start» acceso ha già la sua live col link; quella
     live va **anche sulla mappa**, e il link resta com'è. Parte D2.
+15. **Gli sconosciuti vedono dove eri 5 minuti fa** — «Sì, approvo»
+    (2026-12-10, dato nella sessione «Controllo del codice nuovo (8–10
+    dicembre)» alla sua proposta, riportato qui da quella sessione e
+    scritto nelle scelte del giorno; l'ora UTC precisa è nel suo
+    transcript, circa 05:4x): chi non ti segue vede la cella di dove eri
+    **5 minuti fa**, non di adesso; così gli ultimi 5 minuti di
+    un'attività, e con loro l'arrivo, non si vedono mai. Chi ti segue
+    resta al punto esatto di adesso. Da fare prima dell'accensione
+    (condizione G1-1 sotto).
 
 ### Gli orari dei turni dell'utente (UTC)
 
@@ -675,6 +684,58 @@ vale per uno sport di cui il server non ha il nome.
     al giorno») basta segnare `told_at` anche alle campanelle saltate per
     il promemoria: una riga e una prova, da fare insieme a S2;
   - **N7** — una riga di log quando un giro arriva a `MAX_TOLD`.
+- 2026-12-10: **condizioni prima di accendere `LIVE_MAP_ON`, dalla
+  scansione del codice del 12-10 (gruppo G1, smistato dal Coordinatore)**.
+  Note intere: `out/scan-2026-12-10/lettura/597-592-live.md` (worktree
+  `distracted-curie-55d5a0`; copia nelle note di Pompo). Non ripetono
+  `review-2245.md`. Prima del codice la lista dei file va al Coordinatore.
+  «Riletto» = l'ho controllato io sul codice di main; gli altri punti sono
+  come li riporta la scansione.
+  - **G1-1 (alta) — l'arrivo per gli sconosciuti.** Riletto:
+    `live_map.py`, `_dot` nasconde chi non è `near` solo finché la
+    posizione di un minuto fa (`slow`) è entro `HIDDEN_START_M` dalla
+    prima; poi la cella di 500 m lo segue fino alla fine, quindi su un
+    giro di sola andata fino alla cella di casa. Il testo approvato dice
+    «never your start or finish». Rimedio = scelta 15: per gli
+    sconosciuti la posizione di 5 minuti fa (la logica di `slow` con
+    un'altra soglia), e una prova che l'ultimo tratto non compaia mai.
+    Tocca `live_map.py` e le sue prove; `docs/API.md` e il paragrafo della
+    privacy se nominano il minuto.
+  - **G1-2 (bassa, da valutare) — la partenza su più attività.** Le celle
+    dove uno compare la prima volta, su tante attività, disegnano l'anello
+    dei 500 m attorno a casa; i 5 minuti non lo risolvono. Se serve una
+    regola nuova (un raggio più largo, una zona nascosta scelta
+    dall'utente) è una scelta di prodotto: una domanda all'utente, non una
+    decisione mia.
+  - **G1-3 (media) — uno sport che la build non conosce.** Riletto:
+    `liveMapApi.ts`, `isLiveMapView` usa `isArrayOf(isLiveMapDot)` e
+    `isLiveMapDot` chiede uno sport di `RUN_ACTIVITIES`: un punto con uno
+    sport nuovo fa cadere tutta la risposta, e le app vecchie vedono la
+    mappa vuota. Rimedio: scartare il singolo punto. Tocca
+    `liveMapApi.ts` e la sua prova.
+  - **G1-4 (bassa) — il costo di una lettura.** `live_map.py:181-218`:
+    ogni lettura legge tutte le condivisioni sulla mappa con tre `LATERAL`
+    prima del filtro per riquadro; le righe di `live_map_shares` restano
+    fino a un giorno. Da misurare prima dell'accensione.
+  - **G1-5 (bassa) — la copia dei dati.** `data_copy.py:136-137`: la copia
+    di chi ha fatto il tifo contiene `share_id` (che il modulo promette di
+    non far sapere) e `alerted_at` (dice se il proprietario ha
+    silenziato). File di TASK-574: prima chiedere al Coordinatore.
+  - **G1-6 (bassa) — i timer del tifo.** `live_cheers.py:141-175`: un
+    `threading.Timer` per ogni condivisione in attesa; `:308-312` contro
+    `:357-373`: un tifo che arriva mentre parte il riassunto può dare una
+    seconda push. Da fare insieme a S2.
+  - **G1-7 — sulla parte D2 (non entra in #2264, che è armata):**
+    (a) riletto: `useLiveMap.ts` non legge `Retry-After` sul 429 (oggi sta
+    sotto il limite da solo: una richiesta ogni 2,5 s al più; va onorato
+    lo stesso); (b) i punti di MapLibre non si raggiungono con VoiceOver e
+    TalkBack: serve un'alternativa a lista di chi è sulla mappa — è una
+    cosa che l'utente vede, quindi bozza e sì dell'utente prima; (c) la
+    pagina del sito per i link `#c.<token>` è una condizione d'accensione
+    (parte G).
+  - **G1-8 — prove che mancano:** l'account nascosto (`hidden_at`) nel
+    tifo, l'arrivo per gli sconosciuti (con G1-1), il grazie a chi è
+    stato bloccato dopo il tifo.
 - 2026-12-10: D1 in main (#2257, merge `00c4ca09`, 05:16 UTC). La
   domanda sul volo è fatta: scelta 14, «Sì, anche sulla mappa» → in D2
   `useLiveMapAtStart` mette sulla mappa anche la live col link che il volo

@@ -232,6 +232,12 @@ SAME_ROUTES_AS: dict[str, str] = {
     "8a02091b6e7f": "f7896790c1f0",  # every route but a swim
     "b32cc8810778": "2b14b7299b12",  # the swims
     "ddc63458bf6a": "edbd9a9cb0d8",  # the app's paddling examples
+    # TASK-533 G1: sailing drawn by the engine before the contract has it
+    # (ENGINE_ONLY), and fit_shape's leg from the shore a parameter whose
+    # default is the canoe's 300 m; every route of the proof drawn the same.
+    "331db626ec74": "8a02091b6e7f",  # every route but a swim
+    "ab68d39d4c04": "b32cc8810778",  # the swims
+    "4ed13748de0d": "ddc63458bf6a",  # the app's paddling examples
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

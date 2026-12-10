@@ -24,6 +24,9 @@ import { personPhotoSource } from "../api/people";
 import { FeedPost } from "../feed/FeedPost";
 import { shownPost } from "../feed/feedPosts";
 import { fetchGroupOutings } from "../groupRuns/groupRunsApi";
+import { GroupShapePage } from "../groupShapes/GroupShapePage";
+import { GroupShapesSection } from "../groupShapes/GroupShapesSection";
+import { GROUP_SHAPES_ON } from "../groupShapes/groupShapesOn";
 import { t, tPlural } from "../i18n";
 import { useDrawingsDoor } from "../social/drawingsDoor";
 import { useFollowsDoor } from "../social/followsDoor";
@@ -99,6 +102,9 @@ type Over = "members" | "requests" | "invite" | "edit" | "activity" | null;
 
 type Props = {
   groupId: string;
+  /** A group shape open over the page from the start (TASK-602 part B):
+   * back from the map after «Start». */
+  shapeId?: string;
   onBack: () => void;
   /** For the tests: the fake fetch. */
   fetchFn?: typeof fetch;
@@ -121,7 +127,7 @@ function isMember(group: GroupDetail): boolean {
  * others. Anybody but the admin may report it. The outings are those of
  * part C2: their cards, and «New outing» for the members.
  */
-export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
+export function GroupPage({ groupId, shapeId, onBack, fetchFn, apiKey }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { apiUrl, account, openProfile: showProfile } = useFollowsDoor();
@@ -136,10 +142,17 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [over, setOver] = useState<Over>(null);
+  // The group shape open over the page (TASK-602 part B), and a count that
+  // makes «Group shape» read the shapes again when one changed there.
+  const [shapeOpen, setShapeOpen] = useState<string | null>(
+    GROUP_SHAPES_ON ? (shapeId ?? null) : null,
+  );
+  const [shapesAsked, setShapesAsked] = useState(0);
   // «Report», chosen in the «⋯».
   const [reporting, setReporting] = useState(false);
-  useBackCloses(over === null, onBack);
-  const edge = useEdgeBack(onBack, over === null);
+  const bare = over === null && shapeOpen === null;
+  useBackCloses(bare, onBack);
+  const edge = useEdgeBack(onBack, bare);
   const options = { fetchFn, key: apiKey };
   const reload = () => setAsked((n) => n + 1);
 
@@ -547,6 +560,18 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
                 )}
               </Section>
             )}
+            {member && GROUP_SHAPES_ON && (
+              <Section title={t("Group shape")}>
+                <GroupShapesSection
+                  groupId={groupId}
+                  members={group.members}
+                  onOpen={setShapeOpen}
+                  asked={shapesAsked}
+                  fetchFn={fetchFn}
+                  apiKey={apiKey}
+                />
+              </Section>
+            )}
             {member && (
               <Section title={t("Members")}>
                 {inside === null && <ActivityIndicator color={color.textMuted} />}
@@ -660,6 +685,16 @@ export function GroupPage({ groupId, onBack, fetchFn, apiKey }: Props) {
           apiKey={apiKey}
         />
       )}
+      {group !== null && shapeOpen !== null && (
+        <GroupShapePage
+          groupId={groupId}
+          shapeId={shapeOpen}
+          onBack={() => setShapeOpen(null)}
+          onChanged={() => setShapesAsked((n) => n + 1)}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+        />
+      )}
       {group !== null && over === "edit" && (
         <GroupForm
           mode={{ kind: "change", group }}
@@ -738,10 +773,17 @@ export function GroupPageHost() {
   if (asked === null) {
     return null;
   }
-  const { id, chat } = asked;
+  const { id, chat, shape } = asked;
   return (
     <>
-      {chat !== "alone" && <GroupPage key={id} groupId={id} onBack={closeGroupPage} />}
+      {chat !== "alone" && (
+        <GroupPage
+          key={`${id} ${shape ?? ""}`}
+          groupId={id}
+          shapeId={shape}
+          onBack={closeGroupPage}
+        />
+      )}
       {chat !== undefined && (
         <GroupChat
           key={`chat ${id}`}

@@ -62,6 +62,7 @@ CROSS_READS = (
     "apps/mobile/src/nutrition/foodTable.ts",
     "apps/mobile/src/paddle/",
     "apps/mobile/src/route/samplePictures.json",
+    "apps/mobile/src/web/hiddenOnWeb.ts",
 )
 
 

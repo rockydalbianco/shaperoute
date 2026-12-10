@@ -21,6 +21,8 @@ const ALLOWED = [
   "Toi, ou tout membre qui voit la publication, pouvez",
   "Vous ne verrez plus les dessins, commentaires, messages ni le profil l'un de l'autre, tout abonnement entre vous prend fin, les identifications entre vous sont retirées et votre conversation est supprimée.",
   "Allez, en avant toute",
+  // TASK-602 part B: the group shape speaks to the whole group.
+  "Dessinez ensemble",
 ];
 const NOT_VERBS = new Set(["chez", "assez", "nez"]);
 

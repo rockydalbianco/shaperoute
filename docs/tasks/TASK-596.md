@@ -381,6 +381,38 @@ Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due moment
   in it/de/fr/es (lista in `out/TASK-596/testi-interfaccia-traduzioni.md`,
   fuori da git), compresa la conferma «I'm 18 or older, turn on».
 
+## Accensione e controllo del codice (2026-12-10)
+
+- **Passo 51 sul server** (Coordinatore, sì dell'utente): 2026-12-10
+  05:22–05:24Z. Caddy col blocco `@gallery`, `/srv/getmuw-gallery`,
+  `muw-gallery.timer` ogni 5 minuti; primo giro «0 drawings». Sotto i 12
+  disegni il costruttore scrive comunque una build vuota e `current`:
+  `/gallery/` resta 404.
+- **`GALLERY_ON = true`** in main con #2260 (8d029b95). L'OTA 43 è ferma
+  finché non sono sistemati i punti sotto.
+- **Scelta dell'utente, 2026-12-10 ~05:4xZ, «Sì, approvo»** (riferita
+  dalla sessione «Controllo del codice nuovo», smistata dal Coordinatore):
+  un disegno entra nella galleria **24 ore dopo l'attività**. Così chi
+  guarda la galleria non sa quando qualcuno ha appena finito di correre.
+  La promessa «leaves the gallery within 10 minutes» resta, mantenuta con
+  un rimedio tecnico (pagine prima delle email, `max-age` 60).
+- **Punti del controllo** (gruppo G3; note intere nella cartella note del
+  Coordinatore, `scan-2026-12-10/`), da sistemare prima dell'OTA 43:
+  1. le pagine prima delle email di revisione, con un tetto di tempo;
+  2. `--hide REF` per togliere una scheda dopo un «Report» (anche una
+     forma del catalogo);
+  3. `Cache-Control: max-age=60` sulla galleria (caso peggiore ~10 min);
+  4. la regola delle 24 ore;
+  5. un `LIMIT` alla lettura delle tracce (al più quelle che le pagine
+     mostrano);
+  6. `flock` in `gallery.sh` e `Idempotency-Key` sulle email;
+  7. un vecchio link «Show» non annulla più un «Keep it out»;
+  8. app: un errore di rete alla prima lettura non spegne il «…» e la
+     riga per tutta la sessione;
+  9. le pagine: etichette dei «Report» distinte, l'svg letto una volta, un
+     link alla home;
+  10. la build vecchia non resta su disco dopo un giro (una sola build).
+
 ## Domande all'utente (prodotto)
 
 Una alla volta, con la proposta pronta (Coordinatore, 2026-12-08), in

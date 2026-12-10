@@ -13,7 +13,11 @@ import type { LiveMapPref, Session } from "@shaperoute/shared-types";
 import { act, render } from "@testing-library/react-native";
 
 import type { AccountOutcome } from "../api/accounts";
-import type { LiveShareStatus, StartOutcome } from "../liveShare/liveShareStore";
+import {
+  liveInFeed,
+  type LiveShareStatus,
+  type StartOutcome,
+} from "../liveShare/liveShareStore";
 import type { RunPhase } from "../navigation/runControl";
 import { FollowsContext, type FollowsDoor } from "../social/followsDoor";
 import type { LiveMapApi } from "./liveMapApi";
@@ -48,6 +52,10 @@ jest.mock("../liveShare/liveShareStore", () => ({
     throw new Error("the real live share store was asked");
   }),
   stopLiveShare: jest.fn(() => {
+    throw new Error("the real live share store was asked");
+  }),
+  // Who sees a live in the Feed is never changed from here.
+  liveInFeed: jest.fn(() => {
     throw new Error("the real live share store was asked");
   }),
 }));
@@ -288,9 +296,22 @@ test("a live already on goes on the map as it is: its link stays, no new live", 
   flight.set({ kind: "sharing", id: "the-flight", url: LINK });
   expect(await goOnMapAtStart(API, "paragliding", going, flight.asDeps)).toBe("on_map");
   expect(flight.start).not.toHaveBeenCalled();
+  // The one request about that live is its row on the map: nothing asks to
+  // change its link or who sees it in the Feed.
   expect(flight.putOnMap.mock.calls).toEqual([[API, "the-flight"]]);
   expect(flight.stop).not.toHaveBeenCalled();
   expect(flight.status()).toEqual({ kind: "sharing", id: "the-flight", url: LINK });
+  expect(liveInFeed).not.toHaveBeenCalled();
+  // And the hook has no way to: what it may do to a live is this list.
+  expect(Object.keys(flight.asDeps).sort()).toEqual([
+    "on",
+    "putOnMap",
+    "readPref",
+    "settled",
+    "shared",
+    "start",
+    "stop",
+  ]);
 });
 
 test("the person's own live is never stopped when the map does not take it", async () => {

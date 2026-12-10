@@ -5302,7 +5302,8 @@ export const FR: Table = {
   // end of TASK-602 part B
   // src/liveMap/ and src/settings/LiveMapSetting.tsx (TASK-592 part D: the
   // Live map; texts approved by the user on 2026-12-08, «Testi» and «Testi
-  // degli schermi»)
+  // degli schermi»; de, fr, es and «{count}+ live now» on 2026-12-10, «Sì,
+  // approvo»)
   "Live map": "Carte en direct",
   "Who can see me on the Live map": "Qui peut me voir sur la carte en direct",
   Nobody: "Personne",

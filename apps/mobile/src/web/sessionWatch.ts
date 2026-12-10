@@ -1,6 +1,6 @@
 /**
  * The other pages of the same browser (TASK-594, ADR-0460; point B3 of the
- * review of the browser's session).
+ * review of the browser's session, C1 of the one after).
  *
  * A phone's token travels with the app that holds it. In a browser the
  * session is a cookie, one for every page of the site, while each page
@@ -8,19 +8,29 @@
  * page B that person signs out and another signs in: page A still shows
  * the first, and what it sends is now the second's.
  *
- * The browser tells every other page when one of them writes what it
- * keeps (the `storage` event). From that event this says whether the page
- * no longer shows who the browser holds, and must start again: it then
- * reads what is kept, as at any opening.
+ * So a page keeps what it **shows** (whose session the browser kept when
+ * the page read it, and whether a sign-out was owed), and starts again
+ * whenever the browser no longer keeps the same:
+ *
+ * - when another page writes (the browser's `storage` event);
+ * - when the page is shown again: brought back by «Back» from the
+ *   browser's cache, or its tab made visible. A page set aside hears no
+ *   event at all, and comes back as it was.
+ *
+ * Starting again is reading what is kept, as at any opening. **When in
+ * doubt it starts again**: that costs a reload, the other mistake shows
+ * one person's page to another.
+ *
+ * A browser without `localStorage` tells its pages nothing: there each
+ * page knows only itself.
  *
  * Nothing in the app reads this yet: part A2b mounts it in the browser's
- * own entry file, with `window.addEventListener("storage", …)` and a
- * reload of the page.
+ * own entry file (`storage`, `pageshow`, `visibilitychange`, a reload).
  */
 
 import { isRecord } from "../api/guards";
 
-import { KEPT_PREFIX } from "./keptSecrets";
+import { type Kept, KEPT_PREFIX } from "./keptSecrets";
 import { OWED_KEY } from "./owedSignOut";
 
 /** The key of the session in `account/sessionStore.ts`; a test keeps the
@@ -34,6 +44,13 @@ export type StorageChange = {
   oldValue: string | null;
   newValue: string | null;
 };
+
+/**
+ * What a page shows: whose session (the user's id, null for nobody) and
+ * whether a sign-out was owed. Null when what the browser keeps could not
+ * be read at all.
+ */
+export type Shown = { who: number | null; owed: boolean } | null;
 
 /** Whose session `kept` is: the user's id, or null for none, or for one
  * that does not read. */
@@ -50,69 +67,141 @@ export function whoIsKept(kept: string | null): number | null {
   }
 }
 
+/** What the browser keeps now, as a page would show it. Never throws. */
+export function whatIsKept(kept: Kept | null): Shown {
+  if (kept === null) {
+    return null;
+  }
+  try {
+    return {
+      who: whoIsKept(kept.getItem(KEPT_PREFIX + SESSION_KEY)),
+      owed: kept.getItem(OWED_KEY) !== null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
- * True when what another page wrote may mean this page shows the wrong
- * person. **When in doubt, yes**: starting again costs a reload, keeping
- * the session of before could show one person's page to another.
+ * True when what another page wrote means this page, which shows `shown`,
+ * may show the wrong person. Compared with what the page shows, never with
+ * the event's «before»: a page can have missed what came between.
  *
  * - Everything kept was emptied, or the event does not read: yes.
- * - The kept session changed: yes, unless before and after it is one and
- *   the same person's (a name changed, the session renewed). A session
- *   that does not read is nobody known: yes.
- * - The mark of a sign-out owed appeared, or went: yes.
+ * - The kept session was written: yes, unless it is the session of the
+ *   very person the page shows (a name changed, the session renewed). A
+ *   session that does not read, or a page that could not read what it
+ *   shows, is nobody known: yes.
+ * - The mark of a sign-out owed was written and is not as the page read
+ *   it: yes.
  * - Any other key is not about who is signed in: no.
  */
-export function mustStartAgain(change: StorageChange): boolean {
-  const { key, oldValue, newValue } = change;
+export function mustStartAgain(change: StorageChange, shown: Shown): boolean {
+  const { key, newValue } = change;
   const text = (value: unknown): boolean => value === null || typeof value === "string";
-  if (!text(key) || !text(oldValue) || !text(newValue) || key === null) {
+  if (!text(key) || !text(change.oldValue) || !text(newValue) || key === null) {
     return true;
   }
   if (key === KEPT_PREFIX + SESSION_KEY) {
-    const before = whoIsKept(oldValue);
-    return before === null || before !== whoIsKept(newValue);
+    const who = whoIsKept(newValue);
+    return shown === null || who === null || who !== shown.who;
   }
   if (key === OWED_KEY) {
-    return oldValue !== newValue;
+    return shown === null || (newValue !== null) !== shown.owed;
   }
   return false;
 }
 
 /**
- * Starts the page again when another page changed who the browser holds.
- * `listen` is the browser's `storage` event (it returns what stops the
- * listening); `startAgain` reloads the page. Once: a page that is starting
- * again listens no more. An event that cannot even be looked at starts it
- * again too. Returns what stops it. Nothing of a session is written
- * anywhere from here: no log, no address.
+ * True when a page that shows `shown` no longer shows what the browser
+ * keeps `now` (`whatIsKept`): for a page shown again, which heard nothing
+ * while it was set aside. Two readings that both failed are the same
+ * nothing: a page that could never read is not started again for ever.
+ */
+export function noLongerShown(shown: Shown, now: Shown): boolean {
+  if (shown === null || now === null) {
+    return shown !== now;
+  }
+  return shown.who !== now.who || shown.owed !== now.owed;
+}
+
+export type SessionWatch = {
+  /** Stops watching. */
+  stop(): void;
+  /**
+   * This page itself changed what is kept (it signed in, or out): what it
+   * shows is read again, so that its own change is not taken for
+   * another's when it is shown again. The browser sends a page no event
+   * for what it wrote itself.
+   */
+  ownChange(): void;
+};
+
+/**
+ * Starts the page again when it no longer shows who the browser holds.
+ * What it shows is read from `kept` (`browserKept()`) here, at opening.
+ *
+ * - `listen` is the browser's `storage` event;
+ * - `shownAgain` tells when the page is shown again: `pageshow` with
+ *   `persisted`, and `visibilitychange` to visible;
+ * - `startAgain` reloads the page.
+ *
+ * Each of the first two returns what stops it. Once: a page that is
+ * starting again watches no more. An event that cannot even be looked at
+ * starts it again too. Nothing of a session is written anywhere from
+ * here: no log, no address.
  */
 export function watchSession({
+  kept,
   listen,
+  shownAgain,
   startAgain,
 }: {
+  kept: Kept | null;
   listen(heard: (change: StorageChange) => void): () => void;
+  shownAgain(back: () => void): () => void;
   startAgain(): void;
-}): () => void {
+}): SessionWatch {
+  let shown = whatIsKept(kept);
   let done = false;
-  let stop = (): void => {};
-  stop = listen((change) => {
+  let stops: (() => void)[] = [];
+
+  function stop(): void {
+    done = true;
+    const all = stops;
+    stops = [];
+    all.forEach((one) => one());
+  }
+
+  function when(wrong: () => boolean): void {
     if (done) {
       return;
     }
     let again: boolean;
     try {
-      again = mustStartAgain(change);
+      again = wrong();
     } catch {
       again = true;
     }
     if (again) {
-      done = true;
       stop();
       startAgain();
     }
-  });
-  return () => {
-    done = true;
+  }
+
+  stops.push(listen((change) => when(() => mustStartAgain(change, shown))));
+  stops.push(shownAgain(() => when(() => noLongerShown(shown, whatIsKept(kept)))));
+  if (done) {
+    // Told to start again while still being set up.
     stop();
+  }
+
+  return {
+    stop,
+    ownChange() {
+      if (!done) {
+        shown = whatIsKept(kept);
+      }
+    },
   };
 }

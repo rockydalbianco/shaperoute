@@ -176,7 +176,9 @@ export function webFetch({
   let citiesOffUntil = 0;
   // And when Photon did not answer either it is left alone as long: the
   // searches then ask the API alone, one request each, as without Photon.
-  let photonSilentUntil = 0;
+  // For each of Photon's two doors apart, its search by text and its
+  // «around this point»: one that fails says nothing of the other.
+  const photonSilentUntil = { search: 0, reverse: 0 };
 
   /**
    * True when an answer to a sign-out took the cookie away with it. Any
@@ -271,10 +273,11 @@ export function webFetch({
     /** Photon's answer to this city search as the API's, or null: not
      * asked while it is left alone, and never twice for one search. */
     let photonAsked = false;
+    const door = path === "/nearby-cities" ? "reverse" : "search";
     async function fromPhoton(): Promise<Response | null> {
       if (
         photonAsked ||
-        now() < photonSilentUntil ||
+        now() < photonSilentUntil[door] ||
         photonQuestion(path, search) === null
       ) {
         return null;
@@ -287,7 +290,7 @@ export function webFetch({
       // A search the person typed over was called off: Photon said nothing
       // because nobody waited for it, not because it is silent.
       if (init?.signal?.aborted !== true) {
-        photonSilentUntil = now() + CITY_OFF_PAUSE_MS;
+        photonSilentUntil[door] = now() + CITY_OFF_PAUSE_MS;
       }
       return null;
     }

@@ -779,7 +779,7 @@ describe("a city search the API answers «off»", () => {
       const response = await fetch(`${API}/cities?q=${text}`, { headers: KEY });
       expect(response.status).toBe(503);
     }
-    await fetch(`${API}/nearby-cities?lat=44.80&lon=10.33`, { headers: KEY });
+    await fetch(`${API}/city-suggestions?q=Parma`, { headers: KEY });
     expect(calls.slice(2).map((call) => call.url.startsWith(API))).toEqual([
       true,
       true,
@@ -797,6 +797,43 @@ describe("a city search the API answers «off»", () => {
       true,
       false,
     ]);
+  });
+
+  it("Photon silent around a point is still asked for a text, and the other way", async () => {
+    // C2: its «around this point» was never tried live. Should it refuse,
+    // opening «Explore» must not leave the typed searches without cities.
+    const refusingReverse = web((url) => {
+      if (url.startsWith(API)) {
+        return OFF();
+      }
+      return url.includes("/reverse")
+        ? new Response(null, { status: 400 })
+        : Response.json({ features: [PARMA] });
+    });
+    const near = `${API}/nearby-cities?lat=44.80&lon=10.33`;
+    expect((await refusingReverse.fetch(near, { headers: KEY })).status).toBe(503);
+    const typed = await refusingReverse.fetch(`${API}/cities?q=Par`, { headers: KEY });
+    expect(typed.status).toBe(200);
+    const suggested = await refusingReverse.fetch(`${API}/city-suggestions?q=Par`, {
+      headers: KEY,
+    });
+    expect(suggested.status).toBe(200);
+    // «Near me» itself leaves its own door alone: the API only.
+    const before = refusingReverse.calls.length;
+    await refusingReverse.fetch(near, { headers: KEY });
+    expect(refusingReverse.calls.slice(before).map((call) => call.url)).toEqual([near]);
+
+    const refusingSearch = web((url) => {
+      if (url.startsWith(API)) {
+        return OFF();
+      }
+      return url.includes("/reverse")
+        ? Response.json({ features: [PARMA] })
+        : new Response(null, { status: 400 });
+    });
+    const text = await refusingSearch.fetch(`${API}/cities?q=Par`, { headers: KEY });
+    expect(text.status).toBe(503);
+    expect((await refusingSearch.fetch(near, { headers: KEY })).status).toBe(200);
   });
 
   it("a search typed over is not Photon being silent", async () => {

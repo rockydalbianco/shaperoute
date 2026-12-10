@@ -571,7 +571,8 @@ G1 in `main` dal 2026-12-10 (#2117, `6274fc5f`). Il piano di G2 è in
 `out/TASK-533/task-533-g2-piano.md` del checkout principale (G2a impronta
 del motore, G2b contratto e API, G2c l'acqua sul server).
 
-**Dove** («Come la canoa»): la vela disegna negli stessi posti di
+**Dove** («Come la canoa», risposta dell'utente delle 05:46Z in questa
+sessione di G2): la vela disegna negli stessi posti di
 «Explore» della canoa: le 67 località di mare già scelte dall'utente
 (TASK-245, `beach_catalog.py`) e i laghi del catalogo dei laghi
 (`lake_catalog.py`) abbastanza grandi per una barca (sopra ~10 km²), il

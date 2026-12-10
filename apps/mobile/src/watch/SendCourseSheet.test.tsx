@@ -78,14 +78,17 @@ function fakeLink() {
 }
 
 /** The API: directions as JSON, the course as bytes, or a failure. */
-function api(course: { ok: boolean; status: number; data?: Uint8Array }) {
+function api(
+  course: { ok: boolean; status: number; data?: Uint8Array },
+  directionsOk = true,
+) {
   return jest.fn((input: RequestInfo | URL, _init?: RequestInit) =>
     Promise.resolve(
       String(input).endsWith("/route-directions")
         ? ({
-            ok: true,
-            status: 200,
-            json: () => Promise.resolve(directionsBody),
+            ok: directionsOk,
+            status: directionsOk ? 200 : 422,
+            json: () => Promise.resolve(directionsOk ? directionsBody : {}),
           } as Response)
         : ({
             ok: course.ok,
@@ -289,4 +292,84 @@ test("on Android the paired watch is a Wear OS watch", async () => {
   await shown({ courseFileOn: true, link });
   await fireEvent.press(screen.getByLabelText("Send to watch"));
   expect(screen.getByTestId("course-paired")).toHaveTextContent("Wear OS watch");
+});
+
+// TASK-599 F1 (code scan of 2026-12-10, points 1 and 6).
+
+/** The body the app sent to POST /course. */
+function courseBody(fetchFn: ReturnType<typeof api>) {
+  const call = fetchFn.mock.calls.find(
+    ([input]) => String(input) === "http://api/course",
+  );
+  return JSON.parse(String(call?.[1]?.body));
+}
+
+test("directions that do not come still give a FIT course, without turns", async () => {
+  const fetchFn = api({ ok: true, status: 200 }, false);
+  await shown({ courseFileOn: true, fetchFn });
+  await fireEvent.press(screen.getByLabelText("Send to watch"));
+  await tap("course-garmin");
+  expect(courseBody(fetchFn).directions).toEqual([]);
+  await gone();
+  expect(share).toHaveBeenCalledWith(FIT, FILE_NAME, "fit");
+});
+
+test("a GPX does not ask for the directions at all", async () => {
+  const gpx = new TextEncoder().encode('<?xml version="1.0"?><gpx version="1.1"/>');
+  const fetchFn = api({ ok: true, status: 200, data: gpx }, false);
+  await shown({ courseFileOn: true, fetchFn });
+  await fireEvent.press(screen.getByLabelText("Send to watch"));
+  await tap("course-gpx");
+  const asked = fetchFn.mock.calls.map(([input]) => String(input));
+  expect(asked).toEqual(["http://api/course"]);
+  expect(courseBody(fetchFn).directions).toEqual([]);
+  await gone();
+  expect(share).toHaveBeenCalledWith(gpx, "muw.gpx", "gpx");
+});
+
+test("a file of an earlier opening neither closes the sheet nor is shared", async () => {
+  let answer: (value: Response) => void = () => {};
+  const fetchFn = jest.fn(
+    (input: RequestInfo | URL, _init?: RequestInit) =>
+      new Promise<Response>((resolve) => {
+        if (String(input).endsWith("/route-directions")) {
+          resolve({
+            ok: true,
+            json: () => Promise.resolve(directionsBody),
+          } as Response);
+        } else {
+          answer = resolve;
+        }
+      }),
+  );
+  await shown({ courseFileOn: true, fetchFn });
+  await fireEvent.press(screen.getByLabelText("Send to watch"));
+  await tap("course-garmin");
+  await tap("course-cancel");
+  await gone();
+  await fireEvent.press(screen.getByLabelText("Send to watch"));
+  await act(async () =>
+    answer({
+      ok: true,
+      status: 200,
+      arrayBuffer: () => Promise.resolve(FIT.buffer),
+      headers: { get: () => null },
+    } as unknown as Response),
+  );
+  expect(screen.getByTestId("course-coros")).toBeTruthy();
+  await gone();
+  expect(share).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["no share sheet", () => share.mockResolvedValueOnce("no_sharing")],
+  ["a share that fails", () => share.mockRejectedValueOnce(new Error("closed"))],
+])("%s is said under the watch", async (_, arrange) => {
+  arrange();
+  await shown({ courseFileOn: true, fetchFn: api({ ok: true, status: 200 }) });
+  await fireEvent.press(screen.getByLabelText("Send to watch"));
+  await tap("course-suunto");
+  await gone();
+  await act(async () => {});
+  expect(screen.getByText("The file didn't come. Try again.")).toBeTruthy();
 });

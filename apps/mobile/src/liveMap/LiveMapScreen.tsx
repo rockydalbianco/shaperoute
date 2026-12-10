@@ -1,0 +1,352 @@
+import type { LiveMapDot, Person } from "@shaperoute/shared-types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  initialWindowMetrics,
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import { WebView } from "react-native-webview";
+
+import type { Account } from "../account/useAccount";
+import { personPhotoSource } from "../api/people";
+import { knownPoint } from "../groups/groupText";
+import { t } from "../i18n";
+import { useLanguage } from "../i18n/useLanguage";
+import { LiveViewScreen } from "../liveShare/LiveViewScreen";
+import { withMapLibre } from "../map/mapPage";
+import { LiveMapSetting, LiveMapSign } from "../settings/LiveMapSetting";
+import {
+  color,
+  fontSize,
+  fontWeight,
+  MIN_TAP_SIZE,
+  radius,
+  space,
+} from "../theme/tokens";
+import { Glass } from "../ui/Glass";
+import { Tap } from "../ui/Tap";
+import type { LiveMapBox } from "./liveMapApi";
+import { LiveMapCard } from "./LiveMapCard";
+import {
+  buildLiveMapPage,
+  dotsCollection,
+  parseLiveMapMessage,
+  PLACE_ZOOM,
+} from "./liveMapPage";
+import { useLiveMap } from "./useLiveMap";
+
+/**
+ * The Live map (TASK-592 part D, ADR-0456; the user's choices 2, 6, 7 and
+ * the look chosen on 2026-12-08): over the app from «Map» in the Feed's
+ * «Live» row. Who is out now in the box the map shows (`useLiveMap`): who
+ * one follows a dot with the name, anybody else a zone, each in the colour
+ * of its kind of sport. A capsule at the top says how many, or that nobody
+ * is out; a tap on somebody opens their card (`LiveMapCard`), with a ring
+ * that pulses around them on the map. The button at the top right opens
+ * «Who can see me on the Live map» (`LiveMapSetting`), the same choice as
+ * in «Settings». It starts where the phone last was, when the app may
+ * already read the place; it never asks for it, and tells the server
+ * nothing but the box.
+ */
+type Props = {
+  apiUrl: string;
+  token: string;
+  /** For the row of the setting: the account, and what ends its session. */
+  account: Pick<Account, "state" | "sessionEnded">;
+  onClose: () => void;
+  /** «Profile»: the map closes first, the profile opens over the app. */
+  onProfile: (person: Person) => void;
+  /** «Message»; left out where there are no messages. */
+  onMessage?: (person: Person) => void;
+  fetchFn?: typeof fetch;
+  apiKey?: string | null;
+};
+
+export function LiveMapScreen(props: Props) {
+  return (
+    <Modal visible animationType="slide" onRequestClose={props.onClose}>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <LiveMapPage {...props} />
+      </SafeAreaProvider>
+    </Modal>
+  );
+}
+
+/** What the capsule at the top says; null while nothing is known. */
+export function capsuleText(
+  count: number,
+  answered: boolean,
+  stale: boolean,
+  more: boolean,
+): string | null {
+  if (count > 0) {
+    return more ? t("{count}+ live now", { count }) : t("{count} live now", { count });
+  }
+  if (stale) {
+    return t("No connection. Try again when you are online.");
+  }
+  return answered ? t("Nobody is out right now") : null;
+}
+
+/** The screen itself, inside the safe area of what holds it. */
+export function LiveMapPage({
+  apiUrl,
+  token,
+  account,
+  onClose,
+  onProfile,
+  onMessage,
+  fetchFn,
+  apiKey,
+}: Props) {
+  const insets = useSafeAreaInsets();
+  const language = useLanguage();
+  const page = useMemo(
+    () => withMapLibre(buildLiveMapPage(color, language, color.liveMap, null)),
+    [language],
+  );
+  const api = useMemo(
+    () => ({ baseUrl: apiUrl, token, fetchFn, key: apiKey }),
+    [apiKey, apiUrl, fetchFn, token],
+  );
+  const view = useRef<WebView>(null);
+  const [ready, setReady] = useState(false);
+  const [box, setBox] = useState<LiveMapBox | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [watching, setWatching] = useState<LiveMapDot | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  // Always on here: the way in is not drawn while the Live map is off.
+  const { dots, more, stale, answered } = useLiveMap(api, box, true);
+
+  const call = (script: string) =>
+    view.current?.injectJavaScript(`if (window.liveMap) { ${script} } true;`);
+
+  // Where the phone last was, once the map can move.
+  useEffect(() => {
+    if (!ready) {
+      return;
+    }
+    let alive = true;
+    void knownPoint().then((place) => {
+      if (alive && place !== null) {
+        call(`window.liveMap.center(${place[0]}, ${place[1]}, ${PLACE_ZOOM});`);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [ready]);
+
+  useEffect(() => {
+    if (ready) {
+      call(`window.liveMap.setDots(${JSON.stringify(dotsCollection(dots))});`);
+    }
+  }, [ready, dots]);
+
+  // Somebody whose live ended is on the map no more: neither is their card.
+  const dot =
+    chosen === null
+      ? null
+      : (dots.find((one) => one.person.public_id === chosen) ?? null);
+  const marked = dot === null ? null : dot.person.public_id;
+  useEffect(() => {
+    if (ready) {
+      call(`window.liveMap.select(${JSON.stringify(marked)});`);
+    }
+  }, [ready, marked]);
+
+  const capsule = capsuleText(dots.length, answered, stale, more);
+  const shareId = dot === null ? null : dot.share_id;
+  return (
+    <View style={styles.screen} testID="live-map">
+      <View style={styles.map} accessible accessibilityLabel={t("Live map")}>
+        <WebView
+          ref={view}
+          style={styles.map}
+          source={{ html: page }}
+          originWhitelist={["*"]}
+          onMessage={(event) => {
+            const message = parseLiveMapMessage(event.nativeEvent.data);
+            if (message === null) {
+              return;
+            }
+            if (message.type === "ready") {
+              setReady(true);
+            } else if (message.type === "box") {
+              const { south, west, north, east } = message;
+              setBox({ south, west, north, east });
+            } else if (message.type === "dot") {
+              setChoosing(false);
+              setChosen(message.id);
+            } else if (message.type === "away") {
+              setChosen(null);
+              setChoosing(false);
+            }
+          }}
+        />
+      </View>
+      <View
+        style={[styles.top, { paddingTop: insets.top + space.sm }]}
+        pointerEvents="box-none"
+      >
+        <Glass style={styles.round}>
+          <Tap
+            style={styles.roundTap}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel={t("Close")}
+            testID="live-map-close"
+          >
+            <Text style={styles.close}>✕</Text>
+          </Tap>
+        </Glass>
+        <View style={styles.middle} pointerEvents="none">
+          {capsule !== null && (
+            <Glass style={styles.capsule} testID="live-map-capsule">
+              {dots.length > 0 && <View style={styles.live} />}
+              <Text
+                style={styles.capsuleText}
+                numberOfLines={2}
+                accessibilityLiveRegion="polite"
+              >
+                {capsule}
+              </Text>
+            </Glass>
+          )}
+        </View>
+        <Glass style={styles.round}>
+          <Tap
+            style={styles.roundTap}
+            onPress={() => {
+              setChosen(null);
+              setChoosing(!choosing);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t("Who can see me on the Live map")}
+            accessibilityState={{ expanded: choosing }}
+            testID="live-map-audience"
+          >
+            <LiveMapSign />
+          </Tap>
+        </Glass>
+      </View>
+      {choosing && (
+        <View
+          style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]}
+          pointerEvents="box-none"
+          testID="live-map-choice"
+        >
+          <ScrollView style={styles.panel} bounces={false}>
+            <LiveMapSetting
+              account={account}
+              enabled
+              opened
+              api={{ baseUrl: apiUrl, fetchFn, key: apiKey }}
+            />
+          </ScrollView>
+        </View>
+      )}
+      {dot !== null && !choosing && (
+        <View
+          style={[styles.bottom, { paddingBottom: insets.bottom + space.md }]}
+          pointerEvents="box-none"
+        >
+          <LiveMapCard
+            dot={dot}
+            photo={personPhotoSource(apiUrl, token, dot.person, apiKey)}
+            onWatch={dot.exact && shareId !== null ? () => setWatching(dot) : undefined}
+            onMessage={
+              onMessage === undefined ? undefined : () => onMessage(dot.person)
+            }
+            onProfile={() => onProfile(dot.person)}
+          />
+        </View>
+      )}
+      {watching !== null && watching.share_id !== null && (
+        <LiveViewScreen
+          shareId={watching.share_id}
+          apiUrl={apiUrl}
+          token={token}
+          name={watching.person.username}
+          onClose={() => setWatching(null)}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+        />
+      )}
+    </View>
+  );
+}
+
+const LIVE_DOT = 8;
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: color.background,
+  },
+  map: {
+    flex: 1,
+    backgroundColor: color.map.background,
+  },
+  top: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: space.sm,
+    paddingHorizontal: space.md,
+  },
+  round: {
+    width: MIN_TAP_SIZE,
+    height: MIN_TAP_SIZE,
+  },
+  roundTap: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  close: {
+    color: color.text,
+    fontSize: fontSize.input,
+    fontWeight: fontWeight.semibold,
+  },
+  middle: {
+    flex: 1,
+    alignItems: "center",
+  },
+  capsule: {
+    minHeight: MIN_TAP_SIZE,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+  },
+  // The red of a live under way, as in the Feed's «Live» row.
+  live: {
+    width: LIVE_DOT,
+    height: LIVE_DOT,
+    borderRadius: radius.pill,
+    backgroundColor: color.error,
+  },
+  capsuleText: {
+    flexShrink: 1,
+    color: color.text,
+    fontSize: fontSize.small,
+    fontWeight: fontWeight.semibold,
+    textAlign: "center",
+  },
+  bottom: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: space.md,
+  },
+  panel: {
+    flexGrow: 0,
+  },
+});

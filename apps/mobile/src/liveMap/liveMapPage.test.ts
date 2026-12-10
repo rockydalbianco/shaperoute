@@ -18,6 +18,9 @@ import {
   DOT_RADIUS,
   parseLiveMapMessage,
   PLACE_ZOOM,
+  PULSE_MS,
+  PULSE_RADIUS,
+  PULSE_STILL_RADIUS,
   SELECTED_RADIUS,
   START_CENTER,
   START_ZOOM,
@@ -49,8 +52,12 @@ type Layer = {
 type Handler = (event?: unknown) => void;
 type Source = { data: unknown; promoteId?: string; setData: (d: unknown) => void };
 
-function runPage(center: [number, number] | null = null) {
+function runPage(center: [number, number] | null = null, still = false) {
   const posts: Record<string, unknown>[] = [];
+  const filters = new Map<string, unknown>();
+  const paints: [string, string, unknown][] = [];
+  const beats: { every: number; run: () => void }[] = [];
+  const stopped: unknown[] = [];
   const sources = new Map<string, Source>();
   const layers: Layer[] = [];
   const handlers = new Map<string, Handler>();
@@ -109,6 +116,12 @@ function runPage(center: [number, number] | null = null) {
     easeTo(options: Record<string, unknown>) {
       eases.push(options);
     }
+    setFilter(id: string, filter: unknown) {
+      filters.set(id, filter);
+    }
+    setPaintProperty(id: string, name: string, value: unknown) {
+      paints.push([id, name, value]);
+    }
   }
   class AttributionControl {
     constructor(options: Record<string, unknown>) {
@@ -118,6 +131,18 @@ function runPage(center: [number, number] | null = null) {
   const context: Record<string, unknown> = {
     maplibregl: { Map: Map_, AttributionControl },
     JSON,
+    matchMedia: (query: string) => ({
+      matches: still && query === "(prefers-reduced-motion: reduce)",
+    }),
+    setInterval: (run: () => void, every: number) => {
+      beats.push({ every, run });
+      return beats.length;
+    },
+    clearInterval: (id: unknown) => {
+      stopped.push(id);
+    },
+    // The second half of a beat, at once.
+    setTimeout: (run: () => void) => run(),
     ReactNativeWebView: {
       postMessage: (text: string) =>
         posts.push(JSON.parse(text) as Record<string, unknown>),
@@ -145,6 +170,10 @@ function runPage(center: [number, number] | null = null) {
     attributions,
     eases,
     queries,
+    filters,
+    paints,
+    beats,
+    stopped,
     page,
     tapOn: (features: unknown[]) => {
       under = features;
@@ -241,6 +270,7 @@ test("who one follows is a dot with the name, anybody else a zone with a ring", 
   // The zone is under the ring and the dots: it never hides somebody.
   expect(page.layers.map((one) => one.id)).toEqual([
     "live-zone",
+    "live-pulse",
     "live-ring",
     "live-dot",
     "live-names",
@@ -348,6 +378,66 @@ test("the dots go to the map by the person's id, the chosen one is marked", () =
   expect(page.states.get(GRACE.person.public_id)).toBe(false);
   page.page.center(46, 11, 13);
   expect(page.eases.at(-1)).toMatchObject({ center: [11, 46], zoom: 13 });
+});
+
+test("the one chosen has a ring that widens and fades, in the colour of their sport", () => {
+  const page = runPage();
+  page.handlers.get("load")!();
+  const pulse = layer(page, "live-pulse");
+  expect(pulse.filter).toEqual(["==", ["get", "id"], ""]);
+  expect(pulse.paint!["circle-stroke-color"]).toEqual(
+    layer(page, "live-dot").paint!["circle-color"],
+  );
+  expect(pulse.paint!["circle-opacity"]).toBe(0);
+  // Under the dots: the ring never covers who it is around.
+  const order = page.layers.map((one) => one.id);
+  expect(order.indexOf("live-pulse")).toBeLessThan(order.indexOf("live-dot"));
+  expect(order.indexOf("live-pulse")).toBeLessThan(order.indexOf("live-ring"));
+
+  page.page.select(ADA.person.public_id);
+  expect(page.filters.get("live-pulse")).toEqual([
+    "==",
+    ["get", "id"],
+    ADA.person.public_id,
+  ]);
+  expect(page.beats).toHaveLength(1);
+  expect(page.beats[0].every).toBe(PULSE_MS);
+  const radii = () =>
+    page.paints.filter(([, name]) => name === "circle-radius").map(([, , to]) => to);
+  // A beat: from the dot's edge, out.
+  expect(radii()).toEqual([SELECTED_RADIUS, PULSE_RADIUS]);
+  expect(page.paints.at(-1)).toEqual(["live-pulse", "circle-stroke-opacity", 0]);
+  page.beats[0].run();
+  expect(radii()).toEqual([
+    SELECTED_RADIUS,
+    PULSE_RADIUS,
+    SELECTED_RADIUS,
+    PULSE_RADIUS,
+  ]);
+
+  // Another one: the first ring's beat stops, one beat goes on.
+  page.page.select(GRACE.person.public_id);
+  expect(page.stopped).toEqual([1]);
+  expect(page.beats).toHaveLength(2);
+  // Nobody: no ring, no beat.
+  page.page.select(null);
+  expect(page.stopped).toEqual([1, 2]);
+  expect(page.filters.get("live-pulse")).toEqual(["==", ["get", "id"], ""]);
+  expect(page.beats).toHaveLength(2);
+});
+
+test("with «Reduce Motion» the ring is there and does not move", () => {
+  const page = runPage(null, true);
+  page.handlers.get("load")!();
+  expect(layer(page, "live-pulse").paint!["circle-radius"]).toBe(PULSE_STILL_RADIUS);
+  page.page.select(ADA.person.public_id);
+  expect(page.filters.get("live-pulse")).toEqual([
+    "==",
+    ["get", "id"],
+    ADA.person.public_id,
+  ]);
+  expect(page.beats).toHaveLength(0);
+  expect(page.paints).toHaveLength(0);
 });
 
 test("a tap tells who, or that it fell elsewhere", () => {

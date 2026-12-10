@@ -5327,4 +5327,23 @@ export const DE: Table = {
   "This activity drew another piece of this shape already.":
     "Diese Aktivität hat schon ein anderes Stück dieser Form gezeichnet.",
   // end of TASK-602 part B
+  // src/liveMap/ and src/settings/LiveMapSetting.tsx (TASK-592 part D: the
+  // Live map; texts approved by the user on 2026-12-08, «Testi» and «Testi
+  // degli schermi»; de, fr, es and «{count}+ live now» on 2026-12-10, «Sì,
+  // approvo»)
+  "Live map": "Live-Karte",
+  "Who can see me on the Live map": "Wer mich auf der Live-Karte sehen kann",
+  Nobody: "Niemand",
+  "Followers@@live map": "Follower",
+  "You are not on the map.": "Du bist nicht auf der Karte.",
+  "Followers see where you are while you are active, on the map and in their Feed.":
+    "Deine Follower sehen, wo du bist, solange du aktiv bist: auf der Karte und in ihrem Feed.",
+  "Everyone else sees an approximate dot, never your start or finish.":
+    "Alle anderen sehen einen ungefähren Punkt, nie deinen Start oder dein Ziel.",
+  "I am 18 or older": "Ich bin 18 oder älter",
+  "Nobody is out right now": "Gerade ist niemand unterwegs",
+  "Approximate position": "Ungefähre Position",
+  "{count} live now": "{count} jetzt live",
+  "{count}+ live now": "{count}+ jetzt live",
+  // end of TASK-592 part D
 };

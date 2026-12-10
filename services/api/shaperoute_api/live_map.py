@@ -18,7 +18,11 @@ cell CELL_M wide, as it was STRANGER_DELAY before the start of the minute
 with them where it ends, are never shown to a stranger, and an activity
 shorter than that never shows at all. And nothing while that place is
 within HIDDEN_START_M of where the share began: the place a share starts
-from, and often ends at, is never shown. The box of the map is matched
+from, and often ends at, is never shown. A point carries the time of the
+phone that took it; the delay is counted on the server's clock: by as much
+as the latest point was behind the server when its update came (a phone
+with a slow clock, points that waited for the network, a pause that sends
+no points), a stranger sees further back. The box of the map is matched
 against the place each viewer gets, so moving the box tells a stranger
 nothing about where somebody is now. Never across a block or a hidden
 account. The exact position of a stranger never leaves the server, and
@@ -186,7 +190,10 @@ class Box:
 # view when the owner chose the followers or everyone, a stranger's when it
 # chose everyone. `near` is who gets the point itself; `last` the latest
 # point, `slow` the latest one taken by %(slow)s (stranger_time), `first`
-# the first.
+# the first. A point's `at` is the phone's: `last.at - s.updated_at` is how
+# far behind the server's clock the latest point was when its update came,
+# and `slow` goes back by as much. Never forward: a phone ahead of the
+# server only shows later.
 _NEAR_SQL = f"(s.user_id = %(viewer)s OR {follows_sql('%(viewer)s', 's.user_id')})"
 _SEEN_SQL = (
     "SELECT s.id AS share_id, s.activity, s.paused, s.stats,"
@@ -201,12 +208,14 @@ _SEEN_SQL = (
     " JOIN live_map_prefs m ON m.user_id = s.user_id"
     " JOIN users u ON u.id = s.user_id"
     " LEFT JOIN profile_photos p ON p.user_id = u.id"
-    " JOIN LATERAL (SELECT lat, lon FROM live_share_points"
+    " JOIN LATERAL (SELECT lat, lon, at FROM live_share_points"
     " WHERE share_id = s.id ORDER BY id DESC LIMIT 1) last ON TRUE"
     " JOIN LATERAL (SELECT lat, lon FROM live_share_points"
     " WHERE share_id = s.id ORDER BY id LIMIT 1) first ON TRUE"
     " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
-    " WHERE share_id = s.id AND at <= %(slow)s ORDER BY id DESC LIMIT 1) slow"
+    " WHERE share_id = s.id"
+    " AND at <= %(slow)s + LEAST(last.at - s.updated_at, interval '0')"
+    " ORDER BY id DESC LIMIT 1) slow"
     " ON TRUE"
     " WHERE s.stopped_at IS NULL AND s.finished_at IS NULL"
     " AND s.expires_at > %(now)s AND s.updated_at > %(fresh)s"

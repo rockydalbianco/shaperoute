@@ -91,12 +91,17 @@ def at(
     headers: Headers,
     share: str,
     wall: WallClock,  # noqa: F811
-    where: Point,
+    where: Point | None,
     state: str = "live",
+    behind: timedelta = timedelta(0),
 ) -> Any:
-    """The phone sends the point it took now."""
+    """The phone sends the point it took now, by its own clock (`behind`
+    the server's); with no `where`, an update without a point."""
+    taken = (wall.t - behind).isoformat()
     body = {
-        "points": [{"lat": where[0], "lon": where[1], "at": wall.t.isoformat()}],
+        "points": (
+            [] if where is None else [{"lat": where[0], "lon": where[1], "at": taken}]
+        ),
         "stats": {"distance_m": 2200, "duration_s": 600, "heart_bpm": 140},
         "state": state,
     }
@@ -346,6 +351,69 @@ def test_in_its_first_five_minutes_a_stranger_sees_nothing(
     # 07:06:00: now it shows, where it was at 07:00:40.
     wall.t = START + timedelta(minutes=6)
     assert len(dots(client, eve)) == 1
+
+
+def test_a_phone_with_a_slow_clock_shows_no_sooner(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The delay is counted on the server's clock: a phone ten minutes
+    behind writes points that look old enough at once."""
+    slow = timedelta(minutes=10)
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    # The live began before, so that its points are not from before it.
+    share = made(client, ada)
+    wall.t = START + slow
+    began = wall.t
+    assert put(client, ada, share).status_code == 204
+    at(client, ada, share, wall, HOME, behind=slow)
+    wall.t = began + 30 * SECOND
+    at(client, ada, share, wall, FAR, behind=slow)
+    # Its first five minutes, by the server's clock: nothing.
+    for seconds in (60, 120, 240, 330):
+        wall.t = began + seconds * SECOND
+        at(client, ada, share, wall, FAR, behind=slow)
+        assert dots(client, eve) == []
+        assert len(dots(client, bob)) == 1
+    wall.t = began + timedelta(minutes=6)
+    at(client, ada, share, wall, FAR, behind=slow)
+    (dot,) = dots(client, eve)
+    assert (dot["lat"], dot["lon"]) == cell_centre(*FAR)
+    # Further on: five whole minutes later for a stranger, as with a clock
+    # that is right.
+    wall.t = began + timedelta(minutes=6, seconds=10)
+    at(client, ada, share, wall, FARTHER, behind=slow)
+    wall.t = began + timedelta(minutes=11, seconds=59)
+    (still,) = dots(client, eve)
+    assert (still["lat"], still["lon"]) == cell_centre(*FAR)
+    wall.t = began + timedelta(minutes=12)
+    (later,) = dots(client, eve)
+    assert (later["lat"], later["lon"]) == cell_centre(*FARTHER)
+
+
+def test_points_that_waited_for_the_network_show_no_sooner(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """An update without a point (a pause), or with points taken a while
+    ago: a stranger sees further back, never nearer to now."""
+    ada, eve = signed_up(client), third(client)
+    share = out(client, wall, ada, "everyone")
+    # 07:08: the last point, at FARTHER; then four minutes of updates
+    # without one.
+    wall.t = START + timedelta(minutes=8)
+    at(client, ada, share, wall, FARTHER)
+    for minutes in (9, 10, 11, 12):
+        wall.t = START + timedelta(minutes=minutes)
+        at(client, ada, share, wall, None, state="paused")
+    # 07:13:05, five minutes after FARTHER: it would show, but the server
+    # last heard a point four minutes before its latest update.
+    wall.t = START + timedelta(minutes=13, seconds=5)
+    (dot,) = dots(client, eve)
+    assert (dot["lat"], dot["lon"]) == cell_centre(*FAR)
+    assert dot["state"] == "paused"
 
 
 def test_an_activity_shorter_than_five_minutes_never_shows_to_a_stranger(

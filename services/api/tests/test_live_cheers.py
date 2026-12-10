@@ -245,15 +245,22 @@ def test_a_stranger_cheers_only_who_the_map_shows(
     assert put(client, ada, share).status_code == 204
     at(client, ada, share, wall, HOME)
     wall.t = START + 65 * SECOND
-    # Still near where it began: the map hides it, and a cheer would say
-    # that it is out.
-    assert cheer(client, eve, ada).status_code == 404
     at(client, ada, share, wall, FAR)
-    wall.t = START + 125 * SECOND
+    # In its first minutes the map shows a stranger nothing, and a cheer
+    # would say that it is out.
+    assert cheer(client, eve, ada).status_code == 404
+    # 07:06:00: what a stranger sees is of 07:01:00, still where it began.
+    wall.t = START + timedelta(minutes=6)
+    at(client, ada, share, wall, FAR)
+    assert cheer(client, eve, ada).status_code == 404
+    # 07:07:05: of 07:02:00, away from there.
+    wall.t = START + timedelta(minutes=7, seconds=5)
+    at(client, ada, share, wall, FAR)
     assert cheer(client, eve, ada).status_code == 201
     # For the followers only: no stranger.
     assert chosen(client, ada, "followers").status_code == 200
-    wall.t = START + 125 * SECOND + CHEER_EVERY
+    wall.t += CHEER_EVERY
+    at(client, ada, share, wall, FAR)
     assert cheer(client, eve, ada).status_code == 404
 
 

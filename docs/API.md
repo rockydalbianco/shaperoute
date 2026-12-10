@@ -4321,7 +4321,12 @@ vogliono l'account.
   un'attività più corta non compare affatto; quando la live finisce il
   punto sparisce subito. E **niente** finché quel posto è a meno di 500 m
   da dove la live è cominciata: il posto da cui si parte, e dove spesso si
-  torna, non si mostra. Il riquadro si confronta col posto che chi chiede
+  torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
+  punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro
+  rispetto al server quando è arrivato il suo aggiornamento (orologio del
+  telefono indietro, punti rimasti in attesa della rete, una pausa che non
+  manda punti), di tanto uno sconosciuto vede più indietro; mai più
+  avanti. Il riquadro si confronta col posto che chi chiede
   riceve (l'ultimo per chi segue, quello di 5 minuti prima per gli
   altri): spostare il riquadro non dice a uno sconosciuto dove la persona
   è adesso. `distance_m`, `duration_s` e `state` restano quelli di adesso.

@@ -505,6 +505,18 @@ proposta:
    riprovare se la push non parte; la stessa proposta lo fa riprovare come
    l'avviso.
 
+4. **Un tetto agli avvisi per indirizzo** (revisione di #2265, E3): oggi
+   un account può mandare fino a 20 «Controlla come sta…» al giorno allo
+   stesso indirizzo (una live alla volta), e chi riceve non ha mai detto
+   sì. Proposta: **l'«accetta una volta» della domanda 1 vale anche per
+   le email** (il primo «ti ha aggiunto» chiede «Va bene»; finché non
+   risponde, gli avvisi non partono), più un tetto di 3 avvisi al giorno
+   per indirizzo.
+5. **Un contatto che poi ferma le email** (revisione di #2265, E5): chi
+   esce continua a vederlo tra i contatti e crede che verrà avvisato.
+   Proposta: l'app lo mostra **«non riceve più le email»** nella lista e
+   nel foglio del controllo, e non lo conta fra i 3.
+
 ### Note della seconda lettura di sicurezza (#2231, 2026-12-09)
 
 Rapporto: `out/coordinatore/review-2231-fix.md`. Corretti in #2231: F1–F7;

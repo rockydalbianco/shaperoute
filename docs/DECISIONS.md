@@ -709,7 +709,7 @@ lasciando le righe d'indice.
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
-- ADR-0467 — Percorsi più belli (TASK-601): un fattore di qualità per arco dai tag di OSM (strade trafficate senza marciapiede, vie pedonali, luce, poi parchi), stretto fra limiti perché la forma resti; spento di default finché le misure e l'utente non dicono altro; la popolarità dalle corse di MuW solo dopo, col testo della privacy dell'utente · 2026-12-09 · Proposta
+- ADR-0467 — Percorsi più belli (TASK-601): un fattore di qualità per arco dai tag di OSM (strade trafficate senza marciapiede, vie pedonali, luce, poi parchi), stretto fra limiti perché la forma resti; spento di default finché le misure e l'utente non dicono altro; la popolarità dalle corse di MuW (persone diverse per tratto, almeno 5), col testo della privacy dell'utente prima del codice · 2026-12-09 · Proposta
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 
 
@@ -13414,9 +13414,13 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    motore, che non importa nulla da `api` o `ai` e gira offline.
 6. **Parchi** solo con dati nuovi (filtro dell'estratto e query in più):
    un passo del server col sì dell'utente.
-7. **Popolarità dalle corse di MuW**: fase facoltativa e successiva, solo
-   con il testo della privacy dell'utente e la sua scelta; mai la Heatmap
-   di terzi.
+7. **Popolarità dalle corse di MuW** (nel piano dal 2026-12-10, scelta
+   dell'utente): persone diverse per tratto dalle tracce di `runs`, solo
+   tratti con almeno 5 persone, senza i primi e gli ultimi 200 m, sul
+   server solo il conteggio e mai chi; al motore arriva come dato (arco →
+   numero). Prima del codice il paragrafo della privacy approvato
+   dall'utente e una conta in sola lettura di quanti tratti superano la
+   soglia. Mai la Heatmap di terzi.
 
 **Alternative scartate**: un motore di routing esterno coi suoi profili
 (GraphHopper, Valhalla): cambia tutto il motore e la prova stesse rotte non

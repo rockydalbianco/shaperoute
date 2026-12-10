@@ -31,7 +31,9 @@ motore cambia prima delle risposte dell'utente e del via del Coordinatore.
 3. Le PR del motore le **unisce l'utente in persona**.
 4. L'«aggregato anonimo delle corse di MuW» è un **testo della privacy
    dell'utente e una scelta di prodotto**: è una fase facoltativa e
-   successiva, chiesta prima, mai data per scontata.
+   successiva, chiesta prima, mai data per scontata. *(Chiesta il
+   2026-12-10: l'utente la vuole subito nel piano, parti D0–D2; il testo
+   della privacy resta suo e viene prima del codice.)*
 5. **Niente codice basato su previsioni**: ogni peso si sceglie su misure
    fatte, non su stime.
 6. **L'AI interpreta, il motore decide il percorso.** L'AI al massimo
@@ -231,12 +233,35 @@ in 4 corse separate. I dati in `out/TASK-601/` della copia principale.
 | **A2** | misura W1–W3, scelta dei pesi coi percorsi a occhio | solo misure e documenti | **scelta dell'utente** |
 | **B** | `prefer` nel contratto e nell'API; l'AI che traduce «strade illuminate» in `prefer`; nell'app un interruttore o un default | API, tipi condivisi, app | testi dell'utente; zone del server rifatte coi tag (passo del server, sì) |
 | **C** | i parchi: filtro dell'estratto e query in più, Q-verde | `zone_extract.py`, rete | passo del server, sì dell'utente |
-| **D** *(facoltativa, dopo)* | popolarità dalle corse di MuW, aggregate e anonime | server, privacy | **testo della privacy e scelta dell'utente, chiesti prima** |
+| **D0** | paragrafo della privacy (testo dell'utente), quali corse contano, conteggio in sola lettura sul server di quanti tratti arrivano alla soglia | documenti; una query del Coordinatore | **testo e scelte dell'utente** |
+| **D1** | il lavoro notturno del server che conta le persone per tratto | API, migrazione nuova | via del Coordinatore, passo del server col sì |
+| **D2** | la popolarità come bonus in `q(e)`, passata al motore come dato | motore (prova stesse rotte), API | PR unita dall'utente |
 
-Fase D, se l'utente la vuole: solo percorsi **corsi** (non generati),
-soglia minima di persone diverse per tratto (k ≥ 5), mai tratti vicini a
-partenza e arrivo, mai dati per persona fuori dal server; un numero per
-arco che entra in `q(e)` come gli altri bonus. Nessuna riga prima del sì.
+**La parte D è nel piano dal 2026-12-10** (risposta 2 dell'utente: «Le
+voglio già»). Cosa c'è già: il server tiene la traccia GPS di ogni corsa
+salvata (`runs.track`, migrazione 0003), visibile solo a chi l'ha fatta.
+Regole tecniche (decise dall'agente su delega dell'utente, da rivedere con
+la privacy):
+
+- si contano le **persone diverse** per tratto di strada, non i passaggi:
+  una persona che corre lo stesso giro 100 volte vale 1;
+- un tratto entra solo con **almeno 5 persone diverse** (k ≥ 5); sotto, non
+  esiste;
+- si tolgono **i primi e gli ultimi 200 m** di ogni corsa (casa, lavoro);
+- il server tiene solo il conteggio per tratto (`way_popularity`: tratto,
+  persone, aggiornato il), **mai chi**; nessun dato per persona esce dal
+  server, il telefono riceve solo un numero per arco;
+- la traccia si aggancia alle strade col map matching che il motore ha già
+  (`stroke_match.py`, TASK-347); il lavoro gira di notte, staccato;
+- **il motore resta puro**: la popolarità gli arriva come dato (arco →
+  numero), da un file in riga di comando, dall'API sul server. Non importa
+  nulla da `api`;
+- **effetto valanga**: chi corre un percorso di MuW lo rende «popolare».
+  Per questo il bonus è piccolo e stretto da `Q_MIN` come gli altri, e
+  nel banco si misura anche con la popolarità spenta;
+- prima del codice, **D0 misura se serve**: con pochi utenti per zona,
+  in Trentino pochi tratti arriveranno a 5 persone. Una query in sola
+  lettura (Coordinatore) conta quanti.
 
 ## File del motore occupati oggi (controllato il 2026-12-09)
 
@@ -261,9 +286,13 @@ arco che entra in `q(e)` come gli altri bonus. Nessuna riga prima del sì.
 2. **Usare più avanti le corse di MuW (aggregate e anonime)?** Proposta:
    **non ora**; se ne riparla dopo A2, con un paragrafo della privacy
    scritto dall'utente.
-3. *(dopo le prime due)* **Acceso per tutti o un interruttore?** Proposta:
-   un interruttore «Prefer quiet streets» acceso di default per corsa e
-   camminata, dopo la prova sui percorsi a occhio.
+3. **Quali corse contano per la popolarità?** Proposta: tutte le corse
+   salvate sul server, con un interruttore in Impostazioni per togliersi
+   (acceso di default), k ≥ 5 persone e senza i primi e gli ultimi 200 m;
+   il paragrafo della privacy lo approva l'utente prima del codice.
+4. **Acceso per tutti o un interruttore?** Proposta: un interruttore
+   «Prefer quiet streets» acceso di default per corsa e camminata, dopo la
+   prova sui percorsi a occhio.
 
 Risposte:
 
@@ -271,8 +300,11 @@ Risposte:
    (malus alle strade trafficate senza marciapiede) e vie pedonali o col
    marciapiede (bonus); la luce come preferenza in più; i parchi dopo, con
    la fase C.
-2. _(da chiedere)_
-3. _(da chiedere dopo la 2)_
+2. **2026-12-10, «Le voglio già»**: le corse di MuW entrano nel piano
+   subito (parti D0–D2), non come fase rinviata. Il testo della privacy
+   resta dell'utente e viene prima del codice.
+3. _(da chiedere)_
+4. _(da chiedere dopo la 3)_
 
 ## Criteri di accettazione della parte 0
 
@@ -286,5 +318,6 @@ Risposte:
 
 ## Registro
 
+- **2026-12-10**: risposte 1 e 2 dell'utente; parte D (corse di MuW) nel piano.
 - **2026-12-09**: parte 0 scritta sul branch `docs/TASK-601-part-0`
   (nessun codice). Conteggio dei tag su 6 zone dalla cache del Mac.

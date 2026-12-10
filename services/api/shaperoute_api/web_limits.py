@@ -18,6 +18,12 @@ limit on everything:
   when the API refuses the request (a 4xx, a redirect): a body the API
   does not take holds a place for the moment it takes to say so. The
   limit of access.py on POSTs still applies on top;
+- a request of work or a stroke is counted against all the web's only
+  once its body has arrived: web_session.py reads it first (review R1). A
+  body that never comes, kept open, would otherwise hold one of the web's
+  places for nothing; so the bodies being read have limits of their own
+  (BODIES_AT_ONCE, and for each client BODIES_AT_ONCE_A_CLIENT), a time
+  (BODY_WAIT_S) and a size (MAX_BODY_BYTES);
 - a stroke drawn by hand is traced on the roads at every lift of the
   finger (STROKES): the engine too, but small and many, so it has budgets
   of its own, wider, and never spends the work's: a person drawing a word
@@ -92,6 +98,23 @@ SEARCHES_PER_CLIENT_PER_DAY = 200
 # two days can touch (twice this in a few minutes), and the key is the
 # phones' too: a low starting number, to raise on the real use.
 WEB_SEARCHES_PER_DAY = 750
+# The body of a request of work or of a stroke, read before the request is
+# counted against all the web's (review R1). How long the whole of it may
+# take: a route's request is a few KB, a photo a few MB on a slow line.
+BODY_WAIT_S = 10.0
+# As Caddy gives the paths that are not media (deploy/Caddyfile,
+# `request_body @other max_size 16MB`): the largest body of work is a
+# photo of 10 MB in base64, 13.4 MB.
+MAX_BODY_BYTES = 16_000_000
+# The bodies of the web being read at the same moment, each at most
+# MAX_BODY_BYTES in memory for at most BODY_WAIT_S: twice the web's work a
+# minute. And for one client: a page sends one at a time, a few with the
+# examples of a town; slow connections from one address cannot fill the
+# web's.
+BODIES_AT_ONCE = 60
+BODIES_AT_ONCE_A_CLIENT = 4
+# What to tell who finds no room: a body is read in moments.
+READING_RETRY_S = 2
 # The question a browser asks before a request, cached PREFLIGHT_MAX_AGE_S:
 # it costs nothing, and has a wide limit of its own.
 PREFLIGHTS_PER_MINUTE = 600
@@ -154,6 +177,9 @@ SPENDS_THE_SEARCH = frozenset(
 )
 
 NOT_FOUND = "Not Found"
+TOO_MANY_BODIES = "Too many requests are being sent at once: try again in a moment."
+BODY_TOO_LATE = "The request's body did not arrive in time."
+BODY_TOO_LARGE = f"The request's body is too large: at most {MAX_BODY_BYTES} bytes."
 # What each says on an API without the key of the place search (app.py,
 # nearby_cities.py): the day's budgets answer the same.
 SEARCH_OFF = {
@@ -292,6 +318,53 @@ class Budget:
         }
 
 
+class Reading:
+    """The bodies of the web being read now: at most `at_once` in all, and
+    `a_client` for each client. Not a rate: who enters must leave, in a
+    `finally`, whatever became of the body."""
+
+    def __init__(
+        self, at_once: int = BODIES_AT_ONCE, a_client: int = BODIES_AT_ONCE_A_CLIENT
+    ) -> None:
+        self._at_once = at_once
+        self._a_client = a_client
+        self._now: dict[str, int] = {}
+        self._all = 0
+        self._lock = threading.Lock()
+
+    def __len__(self) -> int:
+        return self._all
+
+    def enter(self, client: str) -> JSONResponse | None:
+        """None and `client` is reading one more body; else the answer
+        that sends it away, and nothing is counted."""
+        with self._lock:
+            mine = self._now.get(client, 0)
+            if mine >= self._a_client:
+                return too_many(READING_RETRY_S)
+            if self._all >= self._at_once:
+                return refuse(
+                    503,
+                    "http_error",
+                    TOO_MANY_BODIES,
+                    **{"Retry-After": str(READING_RETRY_S)},
+                )
+            self._now[client] = mine + 1
+            self._all += 1
+            return None
+
+    def leave(self, client: str) -> None:
+        with self._lock:
+            mine = self._now.get(client, 0)
+            if mine <= 0:
+                return
+            if mine == 1:
+                del self._now[client]
+            else:
+                self._now[client] = mine - 1
+            self._all -= 1
+
+
 class WebLimits:
     """The limits of the web's requests; `refused` counts the one asked."""
 
@@ -309,6 +382,8 @@ class WebLimits:
         searches_a_day: int = WEB_SEARCHES_PER_DAY,
         preflights: int = PREFLIGHTS_PER_MINUTE,
         max_clients: int = MAX_CLIENTS,
+        bodies: int = BODIES_AT_ONCE,
+        bodies_a_client: int = BODIES_AT_ONCE_A_CLIENT,
     ) -> None:
         def budget(limit: int, window_s: float = MINUTE_S) -> Budget:
             return Budget(limit, window_s, clock, max_clients)
@@ -323,10 +398,24 @@ class WebLimits:
         self.client_searches_a_day = budget(searches_a_client_a_day, DAY_S)
         self.searches_a_day = budget(searches_a_day, DAY_S)
         self.preflights = budget(preflights)
+        self.reading = Reading(bodies, bodies_a_client)
 
     def refused(self, method: str, path: str, client: str) -> JSONResponse | None:
         """The answer that stops a request the web key let in; None when it
-        goes on."""
+        goes on. Both steps at once: for a request with no body to wait
+        for."""
+        stopped = self.at_the_door(method, path, client)
+        return stopped if stopped is not None else self.admitted(method, path, client)
+
+    def body_first(self, method: str, path: str) -> bool:
+        """True for the requests whose body is read between the two steps
+        (web_session.py): work, and strokes."""
+        asked = plain(path)
+        return method == "POST" and (asked in WORK or asked in STROKES)
+
+    def at_the_door(self, method: str, path: str, client: str) -> JSONResponse | None:
+        """The first step, before anything of the request is read: what
+        the web is refused, and the client's own counts."""
         asked = plain(path)
         if not_for_web(asked):
             # As a path the API does not have.
@@ -335,30 +424,36 @@ class WebLimits:
         wait = self.all.wait_s(who)
         if wait > 0:
             return too_many(wait)
-        searching = method == "GET" and asked in SEARCHES
-        working = method == "POST" and asked in WORK
-        stroking = method == "POST" and asked in STROKES
-        # The client's own minute first: what one client is refused is
-        # never counted against all the web's.
+        # The client's own minute: what one client is refused is never
+        # counted against all the web's.
         mine: Budget | None = None
-        if searching:
+        if method == "GET" and asked in SEARCHES:
             mine = self.searches
-        elif working:
+        elif method == "POST" and asked in WORK:
             mine = self.work
-        elif stroking:
+        elif method == "POST" and asked in STROKES:
             mine = self.strokes
         if mine is not None:
             wait = mine.wait_s(who)
             if wait > 0:
                 return too_many(wait)
+        return None
+
+    def admitted(self, method: str, path: str, client: str) -> JSONResponse | None:
+        """The second step, once the body is here: the counts of all the
+        web together."""
+        asked = plain(path)
+        who = client_key(client)
+        working = method == "POST" and asked in WORK
+        stroking = method == "POST" and asked in STROKES
         # All the web's work, and apart from it all the web's strokes:
-        # counted here, on the way in, so that the count holds for what is
-        # running and for what fails after the work. `answered` gives the
-        # hit back when the API refuses the request: three addresses
-        # sending bodies the API does not take (422) hold a place for a
-        # moment each, and do not stop everybody else from drawing. Before
-        # the day of the searches: a themed route stopped here has spent
-        # no search.
+        # counted here, before the API works, so that the count holds for
+        # what is running and for what fails after the work. `answered`
+        # gives the hit back when the API refuses the request: three
+        # addresses sending bodies the API does not take (422) hold a
+        # place for a moment each, and do not stop everybody else from
+        # drawing. Before the day of the searches: a themed route stopped
+        # here has spent no search.
         ours = self.web_work if working else self.web_strokes if stroking else None
         if ours is not None:
             wait = ours.wait_s(THE_WEB)
@@ -380,6 +475,14 @@ class WebLimits:
                     ours.give_back(THE_WEB, self.mark())
                 return off
         return None
+
+    def starts_reading(self, client: str) -> JSONResponse | None:
+        """None when `client` may send its body now (then `stops_reading`
+        must follow, whatever happens); else the answer."""
+        return self.reading.enter(client_key(client))
+
+    def stops_reading(self, client: str) -> None:
+        self.reading.leave(client_key(client))
 
     def mark(self) -> float:
         """Now, by the limits' clock: asked right after `refused` let a

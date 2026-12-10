@@ -4,6 +4,7 @@ phones as before."""
 
 from __future__ import annotations
 
+import asyncio
 import inspect
 import logging
 import re
@@ -20,6 +21,7 @@ from route_engine.network import FileSource
 from shaperoute_api import __main__ as entry
 from shaperoute_api import app as app_module
 from shaperoute_api import nearby_cities
+from shaperoute_api import web_session as web_session_module
 from shaperoute_api.access import (
     KEY_HEADER,
     KEY_VARIABLE,
@@ -32,7 +34,11 @@ from shaperoute_api.accounts import accounts_of
 from shaperoute_api.app import create_app
 from shaperoute_api.web_limits import (
     API_PAGES,
+    BODIES_AT_ONCE,
+    BODIES_AT_ONCE_A_CLIENT,
+    BODY_WAIT_S,
     DAY_S,
+    MAX_BODY_BYTES,
     MAX_CLIENTS,
     NOT_FOR_WEB,
     PREFLIGHTS_PER_MINUTE,
@@ -61,6 +67,7 @@ from shaperoute_api.web_session import (
     WEB_KEY_VARIABLE,
     WEB_ORIGIN,
     WebAccess,
+    WebSession,
     install_web_session,
     no_cookie,
 )
@@ -1431,3 +1438,517 @@ def test_a_budget_gives_back_one_hit_of_its_own_window() -> None:
     assert budget.wait_s("a") == 0
     assert budget.wait_s("a") == 0
     assert budget.wait_s("a") > 0
+
+
+# --- The body first, then the web's count (review R1) ---
+
+# For a body that must not come: the wait ends in milliseconds.
+NEVER_COMES_S = 0.02
+# For a body that does come: wide, so that a slow machine cannot fail it.
+COMES_S = 60.0
+
+
+class Sent:
+    """What the middleware answered: nothing at all when it sent nothing."""
+
+    def __init__(self) -> None:
+        self.messages: list[dict[str, Any]] = []
+
+    async def __call__(self, message: dict[str, Any]) -> None:
+        self.messages.append(message)
+
+    @property
+    def status(self) -> int | None:
+        return self.messages[0]["status"] if self.messages else None
+
+    @property
+    def headers(self) -> dict[str, str]:
+        return {
+            name.decode().lower(): value.decode()
+            for name, value in (self.messages[0]["headers"] if self.messages else [])
+        }
+
+
+def pieces(*parts: bytes) -> Any:
+    """A `receive` that gives a body in `parts`, then waits for ever, as a
+    server whose client stays there."""
+    left = list(parts)
+
+    async def receive() -> dict[str, Any]:
+        if not left:
+            await asyncio.Event().wait()
+        part = left.pop(0)
+        return {"type": "http.request", "body": part, "more_body": bool(left)}
+
+    return receive
+
+
+async def never() -> dict[str, Any]:
+    """A `receive` whose body never comes: the request is held open."""
+    await asyncio.Event().wait()
+    raise AssertionError("unreachable")
+
+
+class Behind:
+    """The API behind the middleware: it reads the body it is given and
+    answers `status`."""
+
+    def __init__(self, status: int = 202) -> None:
+        self.status = status
+        self.bodies: list[bytes] = []
+        self.receives: list[Any] = []
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        self.receives.append(receive)
+        body = b""
+        while True:
+            message = await receive()
+            if message["type"] != "http.request":
+                return
+            body += message.get("body", b"")
+            if not message.get("more_body", False):
+                break
+        self.bodies.append(body)
+        await JSONResponse({"job": "made"}, self.status)(scope, receive, send)
+
+
+def web_app(
+    limits: WebLimits, wait_s: float = COMES_S, status: int = 202
+) -> tuple[WebSession, Behind]:
+    behind = Behind(status)
+    return WebSession(behind, WebAccess(key=WEB_KEY), limits, wait_s), behind
+
+
+async def post(
+    app: WebSession,
+    path: str,
+    receive: Any,
+    *,
+    client: str = "203.0.113.1",
+    headers: dict[str, str] | None = None,
+) -> Sent:
+    sent = Sent()
+    asked = WEB if headers is None else headers
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": path,
+        "query_string": b"",
+        "headers": [(k.lower().encode(), v.encode()) for k, v in asked.items()],
+        "client": (client, 50000),
+    }
+    await app(scope, receive, sent)
+    return sent
+
+
+def test_the_numbers_of_the_bodies() -> None:
+    # Agreed with the Coordinatore on 2026-12-10/11 (review R1). The size
+    # is the one Caddy gives the paths that are not media.
+    assert (BODY_WAIT_S, MAX_BODY_BYTES, BODIES_AT_ONCE, BODIES_AT_ONCE_A_CLIENT) == (
+        10.0,
+        16_000_000,
+        60,
+        4,
+    )
+    caddy = (REPO / "deploy" / "Caddyfile").read_text(encoding="utf-8")
+    assert re.search(r"request_body @other \{\s*max_size 16MB", caddy)
+
+
+def test_a_body_that_never_comes_holds_no_place_of_the_webs() -> None:
+    # R1: «POST /route-jobs» with a Content-Length and no body, kept open.
+    # Three addresses, ten each: before, they held the web's 30.
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=10, web_work=2, bodies_a_client=10)
+        app, behind = web_app(limits, NEVER_COMES_S)
+        held = await asyncio.gather(
+            *[
+                post(
+                    app,
+                    "/route-jobs",
+                    never,
+                    client=f"203.0.113.{address}",
+                    headers={**WEB, "Content-Length": "200"},
+                )
+                for address in (1, 2, 3)
+                for _ in range(10)
+            ]
+        )
+        assert [sent.status for sent in held] == [408] * 30
+        assert held[0].headers["access-control-allow-origin"] == WEB_ORIGIN
+        assert behind.bodies == []
+        # Nothing was counted for the web, and no room is left taken.
+        assert len(limits.reading) == 0
+        app.body_wait_s = COMES_S
+        for address in (4, 5):
+            done = await post(
+                app, "/route-jobs", pieces(b"{}"), client=f"203.0.113.{address}"
+            )
+            assert done.status == 202
+        full = await post(app, "/route-jobs", pieces(b"{}"), client="203.0.113.6")
+        assert full.status == 429
+        # The client's own minute was spent by its ten: it is stopped at
+        # the door, before anything of an eleventh is waited for.
+        again = await post(app, "/route-jobs", never, client="203.0.113.1")
+        assert again.status == 429
+
+    asyncio.run(scene())
+
+
+def test_the_strokes_wait_for_their_body_too() -> None:
+    async def scene() -> None:
+        limits = WebLimits(Clock(), strokes=10, web_strokes=1)
+        app, _ = web_app(limits, NEVER_COMES_S)
+        held = await asyncio.gather(
+            *[post(app, "/stroke-matches", never) for _ in range(3)]
+        )
+        assert [sent.status for sent in held] == [408] * 3
+        app.body_wait_s = COMES_S
+        assert (await post(app, "/stroke-matches", pieces(b"{}"))).status == 202
+
+    asyncio.run(scene())
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        (b'{"shape": "heart"}',),
+        (b'{"sha', b'pe": "he', b'art"}'),
+        (b"",),
+        (b"", b"{", b"", b"}"),
+        tuple(bytes([n % 251]) * 1000 for n in range(64)),
+    ],
+)
+def test_the_api_gets_the_body_as_it_was_sent(parts: tuple[bytes, ...]) -> None:
+    async def scene() -> None:
+        app, behind = web_app(WebLimits(Clock()))
+        sent = await post(app, "/route-jobs", pieces(*parts))
+        assert sent.status == 202
+        assert behind.bodies == [b"".join(parts)]
+
+    asyncio.run(scene())
+
+
+def test_the_body_is_handed_over_once_and_then_the_server_speaks_again() -> None:
+    async def scene() -> None:
+        left = [
+            {"type": "http.request", "body": b"abc", "more_body": False},
+            {"type": "http.disconnect"},
+        ]
+
+        async def receive() -> dict[str, Any]:
+            return left.pop(0)
+
+        seen: list[dict[str, Any]] = []
+
+        async def behind(scope: Any, given: Any, send: Any) -> None:
+            seen.append(await given())
+            seen.append(await given())
+            await JSONResponse({}, 202)(scope, given, send)
+
+        app = WebSession(behind, WebAccess(key=WEB_KEY), WebLimits(Clock()), COMES_S)
+        await post(app, "/route-jobs", receive)
+        assert seen == [
+            {"type": "http.request", "body": b"abc", "more_body": False},
+            {"type": "http.disconnect"},
+        ]
+
+    asyncio.run(scene())
+
+
+def test_a_body_said_to_be_too_large_is_refused_unread() -> None:
+    async def scene() -> None:
+        async def unread() -> dict[str, Any]:
+            raise AssertionError("not a byte of it is read")
+
+        limits = WebLimits(Clock(), web_work=1)
+        app, behind = web_app(limits)
+        sent = await post(
+            app,
+            "/image-route-jobs",
+            unread,
+            headers={**WEB, "Content-Length": str(MAX_BODY_BYTES + 1)},
+        )
+        assert sent.status == 413
+        assert sent.headers["access-control-allow-origin"] == WEB_ORIGIN
+        assert behind.bodies == []
+        # As large as is allowed, it is read; and the web's place was free.
+        fits = await post(
+            app,
+            "/image-route-jobs",
+            pieces(b"x" * 10),
+            headers={**WEB, "Content-Length": str(MAX_BODY_BYTES)},
+        )
+        assert fits.status == 202
+
+    asyncio.run(scene())
+
+
+def test_a_body_in_chunks_is_read_up_to_the_most_and_no_further(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(web_session_module, "MAX_BODY_BYTES", 10)
+
+    async def scene() -> None:
+        limits = WebLimits(Clock(), web_work=1)
+        app, behind = web_app(limits)
+        given: list[int] = []
+
+        def counting(*parts: bytes) -> Any:
+            inner = pieces(*parts)
+
+            async def receive() -> dict[str, Any]:
+                given.append(1)
+                return await inner()
+
+            return receive
+
+        # No Content-Length: sent in chunks. Eleven bytes in three parts.
+        sent = await post(app, "/route-jobs", counting(b"12345", b"678901", b"more"))
+        assert sent.status == 413
+        assert len(given) == 2
+        assert behind.bodies == []
+        assert len(limits.reading) == 0
+        # Ten bytes are within it, and the web's one place was never taken.
+        assert (
+            await post(app, "/route-jobs", pieces(b"12345", b"67890"))
+        ).status == 202
+
+    asyncio.run(scene())
+
+
+def test_a_content_length_that_does_not_read_is_no_content_length() -> None:
+    async def scene() -> None:
+        app, behind = web_app(WebLimits(Clock()))
+        for written in ("abc", "-5", "1e9", "", " 12 "):
+            sent = await post(
+                app,
+                "/route-jobs",
+                pieces(b"{}"),
+                headers={**WEB, "Content-Length": written},
+            )
+            assert sent.status == 202, written
+        assert behind.bodies == [b"{}"] * 5
+
+    asyncio.run(scene())
+
+
+def test_who_goes_away_while_sending_gets_no_answer_and_counts_for_nothing() -> None:
+    async def scene() -> None:
+        left = [
+            {"type": "http.request", "body": b"{", "more_body": True},
+            {"type": "http.disconnect"},
+        ]
+
+        async def receive() -> dict[str, Any]:
+            return left.pop(0)
+
+        limits = WebLimits(Clock(), web_work=1)
+        app, behind = web_app(limits)
+        sent = await post(app, "/route-jobs", receive)
+        assert sent.messages == []
+        assert behind.bodies == []
+        assert len(limits.reading) == 0
+        assert (await post(app, "/route-jobs", pieces(b"{}"))).status == 202
+
+    asyncio.run(scene())
+
+
+def test_one_client_reads_a_few_bodies_at_once_and_no_more() -> None:
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=50)
+        app, _ = web_app(limits)
+        release = asyncio.Event()
+
+        async def slow() -> dict[str, Any]:
+            await release.wait()
+            return {"type": "http.request", "body": b"{}", "more_body": False}
+
+        holding = [
+            asyncio.create_task(post(app, "/route-jobs", slow))
+            for _ in range(BODIES_AT_ONCE_A_CLIENT)
+        ]
+        await asyncio.sleep(0)
+        assert len(limits.reading) == BODIES_AT_ONCE_A_CLIENT
+        # One more from the same address: sent away at once, unread.
+        extra = await post(app, "/route-jobs", never)
+        assert (extra.status, extra.headers["retry-after"]) == (429, "2")
+        # Another client is not held up by them.
+        other = await post(app, "/route-jobs", pieces(b"{}"), client="203.0.113.2")
+        assert other.status == 202
+        release.set()
+        assert [sent.status for sent in await asyncio.gather(*holding)] == [202] * len(
+            holding
+        )
+        assert len(limits.reading) == 0
+
+    asyncio.run(scene())
+
+
+def test_a_client_is_its_address_or_its_64_for_the_bodies_too() -> None:
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=50)
+        app, _ = web_app(limits)
+        release = asyncio.Event()
+
+        async def slow() -> dict[str, Any]:
+            await release.wait()
+            return {"type": "http.request", "body": b"{}", "more_body": False}
+
+        holding = [
+            asyncio.create_task(
+                post(app, "/route-jobs", slow, client=f"2001:db8:0:1::{n}")
+            )
+            for n in range(1, BODIES_AT_ONCE_A_CLIENT + 1)
+        ]
+        await asyncio.sleep(0)
+        same = await post(app, "/route-jobs", never, client="2001:db8:0:1:ffff::9")
+        assert same.status == 429
+        release.set()
+        await asyncio.gather(*holding)
+        assert len(limits.reading) == 0
+
+    asyncio.run(scene())
+
+
+def test_all_the_web_reads_so_many_bodies_at_once_and_no_more() -> None:
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=50, bodies=3, bodies_a_client=2)
+        app, behind = web_app(limits)
+        release = asyncio.Event()
+
+        async def slow() -> dict[str, Any]:
+            await release.wait()
+            return {"type": "http.request", "body": b"{}", "more_body": False}
+
+        holding = [
+            asyncio.create_task(
+                post(app, "/route-jobs", slow, client=f"203.0.113.{address}")
+            )
+            for address in (1, 1, 2)
+        ]
+        await asyncio.sleep(0)
+        assert len(limits.reading) == 3
+        full = await post(app, "/route-jobs", never, client="203.0.113.3")
+        assert (full.status, full.headers["retry-after"]) == (503, "2")
+        assert full.headers["access-control-allow-origin"] == WEB_ORIGIN
+        # Sent away unread, and counted for nothing: not a place of the
+        # web's work, not a room among the readers.
+        assert len(limits.reading) == 3
+        release.set()
+        await asyncio.gather(*holding)
+        assert len(limits.reading) == 0
+        assert len(behind.bodies) == 3
+        assert (
+            await post(app, "/route-jobs", pieces(b"{}"), client="203.0.113.3")
+        ).status == 202
+
+    asyncio.run(scene())
+
+
+def test_the_room_is_free_again_whatever_became_of_the_body() -> None:
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=50, bodies_a_client=1)
+        app, _ = web_app(limits, NEVER_COMES_S)
+
+        async def broken() -> dict[str, Any]:
+            raise RuntimeError("the connection broke")
+
+        with pytest.raises(RuntimeError):
+            await post(app, "/route-jobs", broken)
+        assert len(limits.reading) == 0
+        # Too late, then cancelled half-way, then gone: the one room of
+        # this client is free each time.
+        assert (await post(app, "/route-jobs", never)).status == 408
+        cancelled = asyncio.create_task(post(app, "/route-jobs", never))
+        await asyncio.sleep(0)
+        cancelled.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await cancelled
+        assert len(limits.reading) == 0
+        app.body_wait_s = COMES_S
+        assert (await post(app, "/route-jobs", pieces(b"{}"))).status == 202
+
+    asyncio.run(scene())
+
+
+def test_what_the_api_refuses_after_its_body_is_still_given_back() -> None:
+    # S2 with R1: the body arrives, the place is counted, the API says 422.
+    async def scene() -> None:
+        limits = WebLimits(Clock(), work=50, web_work=1)
+        app, _ = web_app(limits, status=422)
+        for _ in range(5):
+            assert (await post(app, "/route-jobs", pieces(b"{}"))).status == 422
+        taken, _ = web_app(limits, status=202)
+        assert (await post(taken, "/route-jobs", pieces(b"{}"))).status == 202
+        assert (await post(taken, "/route-jobs", pieces(b"{}"))).status == 429
+
+    asyncio.run(scene())
+
+
+def test_a_themed_route_stopped_by_the_webs_work_still_spends_no_search() -> None:
+    # X2 with R1: the web's work is counted before the day of the searches.
+    async def scene() -> None:
+        limits = WebLimits(Clock(), web_work=1, searches_a_client_a_day=1)
+        app, _ = web_app(limits)
+        assert (await post(app, "/route-jobs", pieces(b"{}"))).status == 202
+        stopped = await post(app, "/themed-route-jobs", pieces(b"{}"), client="b")
+        assert stopped.status == 429
+        assert len(limits.client_searches_a_day) == 0
+
+    asyncio.run(scene())
+
+
+def test_only_work_and_strokes_have_their_body_read_here() -> None:
+    # Everything else of the web, and every request of a phone, is handed
+    # the server's own `receive`, untouched.
+    async def scene() -> None:
+        tight = WebLimits(Clock(), bodies=0, bodies_a_client=0)
+        app, behind = web_app(tight, NEVER_COMES_S)
+        for path in ("/session", "/gpx", "/signals", "/route-jobs/abc", "/accounts"):
+            own = pieces(b"{}")
+            before = len(behind.receives)
+            sent = await post(app, path, own)
+            assert sent.status in (202, 503), path
+            if sent.status == 202:
+                assert behind.receives[before] is own, path
+        # A phone's work: no wait, no room asked, its body left to the API.
+        phone = pieces(b'{"a": 1}')
+        before = len(behind.receives)
+        sent = await post(app, "/route-jobs", phone, headers=PHONE)
+        assert sent.status == 202
+        assert behind.receives[before] is phone
+        assert behind.bodies[-1] == b'{"a": 1}'
+        # And a phone whose body never comes is the API's to wait for, as
+        # ever: nothing here answers in its place.
+        waiting = asyncio.create_task(post(app, "/route-jobs", never, headers=PHONE))
+        await asyncio.sleep(NEVER_COMES_S * 3)
+        assert not waiting.done()
+        waiting.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await waiting
+
+    asyncio.run(scene())
+
+
+def test_the_two_steps_together_are_the_refusal_of_before() -> None:
+    limits = WebLimits(Clock(), work=1, web_work=1)
+    assert limits.body_first("POST", "/route-jobs")
+    assert limits.body_first("POST", "/Stroke-Matches/")
+    for method, path in (
+        ("GET", "/route-jobs"),
+        ("POST", "/session"),
+        ("GET", "/places"),
+        ("POST", "/gpx"),
+        ("POST", "/way-back"),
+    ):
+        assert not limits.body_first(method, path), path
+    # The door spends the client's minute and nothing of the web's.
+    assert limits.at_the_door("POST", "/route-jobs", "a") is None
+    assert limits.at_the_door("POST", "/route-jobs", "a") is not None
+    assert not limits.web_work.full("web")
+    assert limits.admitted("POST", "/route-jobs", "a") is None
+    assert limits.web_work.full("web")
+    assert limits.admitted("POST", "/route-jobs", "b") is not None
+    # What the web is refused stays refused at the door, unread.
+    refused = limits.at_the_door("POST", "/way-back", "c")
+    assert refused is not None and refused.status_code == 404

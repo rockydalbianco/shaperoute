@@ -17,12 +17,12 @@ import { type AccountOutcome, ask } from "./accounts";
  */
 
 /**
- * On since the gallery is online (part E, with the user's yes): the switch
- * is in «Settings» and one's own posts have the «…» of the gallery. Off
- * (false) hides both and the app asks the API nothing of it, whatever the
- * API has: the way back, with an update of the app.
+ * Off until the gallery is online (part E, with the user's yes): the
+ * switch is not in «Settings», no post has the «…» of the gallery, and the
+ * app asks the API nothing of it, whatever the API has. Turned on by one
+ * line and an update of the app, together with the server's step.
  */
-export const GALLERY_ON = true;
+export const GALLERY_ON = false;
 
 type Options = { fetchFn?: typeof fetch; key?: string | null };
 

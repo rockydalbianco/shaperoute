@@ -5,6 +5,7 @@ import {
   isMuw,
   type KitRouteLocation,
   type KitRouteWorkout,
+  MOST_KEPT,
   MOST_PAGES,
   MOST_WORKOUTS,
   MUW_BUNDLE,
@@ -339,4 +340,45 @@ test("another listing (the Feed's card) does not empty what a list on the screen
   // The card looks from a later date, and finds nothing.
   expect(await reader.workouts(END.getTime(), END.getTime() - HOUR)).toEqual([]);
   expect(await reader.track("coros")).not.toBeNull();
+});
+
+// The review of #2270 (S3, S4): a route read once while the app is open,
+// across listings; one with no route yet read again.
+
+test("a later listing reuses the route read before: Apple Health reads it once", async () => {
+  const coros = workoutAt("coros", "com.coros.coros", 1);
+  const reader = appleHealthRoutes(pagedKit([coros]));
+  await reader.workouts(END.getTime());
+  await reader.workouts(END.getTime(), END.getTime() - 2 * HOUR);
+  expect(coros.getWorkoutRoutes).toHaveBeenCalledTimes(1);
+});
+
+test("a workout with no route yet is read again: the watch may write it later", async () => {
+  const coros = workoutAt("coros", "com.coros.coros", 1);
+  coros.getWorkoutRoutes.mockResolvedValueOnce([]);
+  const reader = appleHealthRoutes(pagedKit([coros]));
+  const [first] = await reader.workouts(END.getTime());
+  expect(first.hasRoute).toBe(false);
+  const [again] = await reader.workouts(END.getTime());
+  expect(again.hasRoute).toBe(true);
+  expect(coros.getWorkoutRoutes).toHaveBeenCalledTimes(2);
+});
+
+test(`at most MOST_KEPT (${MOST_KEPT}) tracks are kept: the first kept go first`, async () => {
+  const phone = Array.from({ length: MOST_WORKOUTS }, (_, i) =>
+    workoutAt(`old${i}`, "com.coros.coros", 100 + i),
+  );
+  const reader = appleHealthRoutes(pagedKit(phone));
+  await reader.workouts(END.getTime());
+  // Later workouts, listed from a date as the Feed's card lists them.
+  const extra = MOST_KEPT - MOST_WORKOUTS + 5;
+  for (let i = 0; i < extra; i += 1) {
+    phone.push(workoutAt(`new${i}`, "com.coros.coros", 1 + i / 10));
+  }
+  await reader.workouts(END.getTime(), END.getTime() - 50 * HOUR);
+  // old0 was kept first: it went, with four more.
+  expect(await reader.track("old0")).toBeNull();
+  expect(await reader.track("old4")).toBeNull();
+  expect(await reader.track("old5")).not.toBeNull();
+  expect(await reader.track("new0")).not.toBeNull();
 });

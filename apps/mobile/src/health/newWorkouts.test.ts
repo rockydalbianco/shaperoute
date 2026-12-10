@@ -157,7 +157,11 @@ describe("newWorkouts", () => {
       routes: reader([fresh, kept]),
       nowMs: NOW,
       notNowMs: null,
-      kept: { keys: new Set([keyOf(trackAt(kept.startMs))]), spans: [] },
+      kept: {
+        keys: new Set([keyOf(trackAt(kept.startMs))]),
+        spans: [],
+        listedFromMs: null,
+      },
     });
     expect(found.map((w) => w.id)).toEqual(["fresh"]);
   });
@@ -201,7 +205,7 @@ describe("newWorkouts", () => {
       kept: keptHere([], [muw]),
     });
     expect(found).toEqual([]);
-    // Told by its time alone: its route is not even read.
+    // Told by its time alone: its track is not even asked for.
     expect(routes.track).not.toHaveBeenCalled();
   });
 
@@ -324,5 +328,58 @@ describe("what the phone holds of the account", () => {
     expect(sameOuting(run, { startMs: 30 * 60_000, endMs: 90 * 60_000 })).toBe(false);
     expect(sameOuting(run, { startMs: 50 * 60_000, endMs: 60 * 60_000 })).toBe(false);
     expect(sameOuting(run, { startMs: 10 * 60_000, endMs: 10 * 60_000 })).toBe(false);
+  });
+});
+
+// The review of #2270: a list known to be partial (S1) and the runs seen
+// waiting earlier (N5).
+describe("what the phone cannot tell", () => {
+  test("with more runs than listed, a workout before the oldest listed is no proposal", async () => {
+    const listed = [
+      {
+        id: "gym",
+        started_at: new Date(NOW - 5 * HOUR).toISOString(),
+        duration_s: 600,
+      },
+    ];
+    const older = workout("older", NOW - 8 * HOUR);
+    const newer = workout("newer", NOW - 2 * HOUR);
+    const routes = reader([newer, older]);
+    const partial = await newWorkouts({
+      routes,
+      nowMs: NOW,
+      notNowMs: null,
+      kept: keptHere(listed, [], true),
+    });
+    expect(partial.map((w) => w.id)).toEqual(["newer"]);
+    expect(routes.track).not.toHaveBeenCalledWith("older");
+    const whole = await newWorkouts({
+      routes: reader([newer, older]),
+      nowMs: NOW,
+      notNowMs: null,
+      kept: keptHere(listed, [], false),
+    });
+    expect(whole.map((w) => w.id)).toEqual(["newer", "older"]);
+  });
+
+  test("with more runs and none listed, nothing is proposed", async () => {
+    expect(keptHere([], [], true).listedFromMs).toBe(Number.POSITIVE_INFINITY);
+    const found = await newWorkouts({
+      routes: reader([workout("coros", NOW - HOUR)]),
+      nowMs: NOW,
+      notNowMs: null,
+      kept: keptHere([], [], true),
+    });
+    expect(found).toEqual([]);
+  });
+
+  test("a run seen waiting earlier still counts, by its key and its time", () => {
+    const seen = new Map([
+      ["sent", { startMs: NOW - 2 * HOUR, endMs: NOW - HOUR }],
+      ["no-fix", null],
+    ]);
+    const kept = keptHere([], [], false, seen);
+    expect([...kept.keys]).toEqual(["sent", "no-fix"]);
+    expect(kept.spans).toEqual([{ startMs: NOW - 2 * HOUR, endMs: NOW - HOUR }]);
   });
 });

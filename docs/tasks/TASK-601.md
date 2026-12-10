@@ -1,7 +1,7 @@
 # TASK-601 — Percorsi più belli: marciapiedi, parchi, luce, strade tranquille
 
 **Stato**: In corso (parte 0 chiusa il 2026-12-10; A0 nella PR #2262; D0:
-testi approvati, aspetta la conta sul server) · **ADR**: ADR-0467 (accettata) · **Fase**: 5 ·
+testi approvati; D1–D2 rinviate dall'utente il 2026-12-10) · **ADR**: ADR-0467 (accettata) · **Fase**: 5 ·
 **Branch della parte 0**: `docs/TASK-601-part-0` (senza PR)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
 5» dell'utente ai suggerimenti dell'analisi di mercato; parte dopo 597,
@@ -377,6 +377,20 @@ una transazione di sola lettura, 6 numeri (persone con attività, celle di
 massimo di persone in una cella), mai tracce né id. La lancia il
 Coordinatore; niente codice di D prima dei numeri.
 
+**Il risultato** (Coordinatore, 2026-12-10 ~05:27Z, `out/TASK-601/D0-count-result.txt`):
+persone con attività 2 · celle con almeno una persona 1126 · con almeno 5
+persone 0 · in Trentino 1069 e 0 · al massimo 2 persone in una cella. Oggi
+sul server ci sono attività utili di 2 sole persone (12 account, 15 corse):
+con k ≥ 5 la popolarità non darebbe nessun dato al motore.
+
+**Scelta dell'utente (2026-12-10, «Sì, rimandiamo»)**: D1 e D2 (lavoro
+notturno, migrazione, bonus nel motore) **rinviate**. La stessa conta si
+rifà più avanti (proposta: quando ci sono almeno 100 persone con attività
+salvate) e D parte quando un po' di tratti superano le 5 persone. I testi
+approvati di D0 restano qui, pronti, ma **non si pubblicano** finché D non
+esiste: direbbero una cosa che l'app non fa. Le regole tecniche di D
+(sopra, «Le parti») restano valide. Si va avanti con A1–A2 (tag di OSM).
+
 ## Criteri di accettazione della parte 0
 
 - [x] Mappa dei pesi e dei tag di oggi, per sport.
@@ -389,6 +403,8 @@ Coordinatore; niente codice di D prima dei numeri.
 
 ## Registro
 
+- **2026-12-10**: conta di D0 sul server: 2 persone, 0 tratti con 5; D1–D2
+  rinviate dall'utente («Sì, rimandiamo»). #2262 armata dal Coordinatore.
 - **2026-12-10**: A0 nella PR #2262 (W0 misurata, 78 casi); D0: paragrafo della
   privacy, interruttore e base giuridica approvati; conta sul server al
   Coordinatore.

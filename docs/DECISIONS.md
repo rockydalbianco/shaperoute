@@ -13423,7 +13423,10 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    numero). Contano tutte le corse salvate, con un interruttore per
    togliersi acceso di default. Prima del codice il paragrafo della privacy approvato
    dall'utente e una conta in sola lettura di quanti tratti superano la
-   soglia. Mai la Heatmap di terzi.
+   soglia. Mai la Heatmap di terzi. La conta del 2026-12-10 ha dato 2
+   persone e nessun tratto con 5: il codice di D è rinviato (scelta
+   dell'utente, «Sì, rimandiamo»), la conta si rifà più avanti e i testi
+   approvati non si pubblicano prima di D.
 
 **Alternative scartate**: un motore di routing esterno coi suoi profili
 (GraphHopper, Valhalla): cambia tutto il motore e la prova stesse rotte non

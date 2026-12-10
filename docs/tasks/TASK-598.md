@@ -1,6 +1,6 @@
 # TASK-598 — Le attività dell'orologio in MuW senza registrarle due volte (Garmin, Coros, Suunto)
 
-**Stato**: Parte 0 chiusa · 2026-12-08; A in main spenta (#2227), privacy in main e sul sito (#2238); B = PR #2248, spenta
+**Stato**: A e B accese · OTA 42 (2026-12-10); C e D al taglio nativo, E dopo la società
 **ADR**: ADR-0464 (Accettata)
 **Branch**: `docs/TASK-598-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -320,9 +320,7 @@ docs/DECISIONS.md           (ADR-0464, a scelte chiuse)
   parte D, frase sua). PR #2238 (`feat/TASK-598-a-privacy`, cd565fd2),
   13 file; il testo esatto è nel corpo della PR. In main; sito copiato
   da main b4493bc4 il 2026-12-08 alle 19:41Z (data «9 December 2026»).
-- **Resta**: accensione (`HEALTH_ROUTES_ON = true`) con un OTA: la
-  chiede il Coordinatore all'utente, poi una PR di una riga. Vale per A e
-  per B insieme.
+- **Accesa**: vedi «L'accensione» qui sotto.
 
 ## Parte B — «New from your watch» (2026-12-10)
 
@@ -343,11 +341,47 @@ docs/DECISIONS.md           (ADR-0464, a scelte chiuse)
   c'erano già): approvate dall'utente il 2026-12-10 alle 04:43Z
   («Approvo»); il testo è nel corpo della PR.
 
+## L'accensione (2026-12-10)
+
+Com'è andata, perché le descrizioni delle PR non lo dicono più:
+
+1. **Sì all'accensione di A**: l'utente ha detto «Sì, accendi» al
+   Coordinatore il 2026-12-10 verso le 04:4xZ. La domanda era «Accendo
+   From Apple Health (598) con una PR di una riga e poi l'OTA 42?».
+2. **#2255** (`feat/TASK-598-a-switch-on`, fb3f5556, da main b0ecb2c8)
+   mette `HEALTH_ROUTES_ON = true` e aggiorna le prove del lettore da
+   acceso: Android, iPhone senza Nitro e iPad senza lettore; permesso
+   negato = nessun allenamento. La descrizione dice «without part B»:
+   valeva quando è stata scritta.
+3. **Sì alla scheda insieme**: il sì di A non nominava la scheda, e con un
+   solo interruttore unire B voleva dire accenderla. Il Coordinatore l'ha
+   chiesto all'utente, che ha risposto «Accendila insieme» il 2026-12-10
+   alle 05:01:11Z, in questa sessione. Le traduzioni della scheda erano
+   approvate dalle 04:43:24Z.
+4. **#2248** è entrata dopo #2255, con main unito (6f7c5d94), e le sue
+   prove sono girate con l'interruttore acceso. La descrizione dice
+   «behind `HEALTH_ROUTES_ON = false`»: non è più vero, la scheda è viva.
+5. **OTA 42**, da main 19f7443f: produzione il 2026-12-10 alle 05:40Z,
+   app di prova alle 05:41Z. Gruppi: iOS
+   9d9ca244-52a4-4ec4-bb3f-51ab2d7223cd, Android
+   f3ef1150-69ef-4266-85c4-ffcb83a5c20e, preview
+   c8904d93-72f0-4229-acb9-61e7a6cb8605. Su Android non cambia niente
+   finché non arriva la parte D.
+
+**Resta**:
+
+- **C** (MuW nel foglio «Condividi» per `.fit`/`.gpx`/`.tcx`) e **D**
+  (Health Connect su Android) al prossimo taglio nativo.
+- **E** (le API di Garmin, Suunto e Coros) dopo la società.
+- **Prova sul telefono**, non ancora fatta: con un iPhone e un orologio
+  Coros o Suunto, vedere quali app scrivono «Workout Routes» in Salute;
+  vedere la scheda dopo un allenamento nuovo e il suo «Not now».
+
 ## Esito
 
 Parte 0 chiusa il 2026-12-08: API di Garmin, Suunto e Coros dopo la
 società; adesso A («From Apple Health») e B (la scheda che propone) via
 OTA, poi C e D col taglio nativo; fuori dal gioco; testi approvati.
-ADR-0464. Prossimo passo: la lista dei file di A al Coordinatore, poi il
-codice in una sessione sua; e su un iPhone con Coros o Suunto, la prova di
-quali app scrivono «Workout Routes» in Salute.
+ADR-0464. Il 2026-12-10 A e B sono accese con l'OTA 42 (#2227, #2238,
+#2248, #2255). Prossimo passo: la prova sul telefono; C e D al taglio
+nativo; E dopo la società.

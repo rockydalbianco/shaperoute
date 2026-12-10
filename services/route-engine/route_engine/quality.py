@@ -12,9 +12,15 @@ the same as without this module. A tag OpenStreetMap does not give never
 costs more; a graph built before its edges kept QUALITY_TAGS (one without
 TAGGED) is left as it is, since there a busy road's sidewalk is unknown.
 
+It weighs the roads of the shape's corridor, where the route is chosen;
+the walks between pieces, back to the start or from a nearby start
+(network.step_cost) still cost their length.
+
 What is preferred travels with the call, not with the graph: graphs are
-shared between requests. `preferring` sets it for a block, and the network
-reads it where it weighs the roads (PREFER).
+shared between requests. `preferring` sets it for a block, in the block's
+own context (a ContextVar: a thread, or a worker process, has its own);
+plan_route and nearby_starts.ShapeJob set it from the request, and the
+network reads it where it weighs the roads (PREFER).
 """
 
 from __future__ import annotations

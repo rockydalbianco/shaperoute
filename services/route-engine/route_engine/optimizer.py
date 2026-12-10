@@ -63,6 +63,7 @@ from route_engine.projection import (
     project_shape,
     start_at_phase,
 )
+from route_engine.quality import preferring
 from route_engine.retracing import extra_doubled_share
 from route_engine.shapes import FREE_ROTATION, get_shape
 from route_engine.street_grid import StreetDirections
@@ -1383,6 +1384,34 @@ class Plan:
 
 
 def plan_route(
+    request: RouteRequest,
+    source: GraphLoader,
+    optimize: bool = True,
+    reuse_penalty: float = EDGE_REUSE_PENALTY,
+    style: Style | None = None,
+    top_joins: bool | None = None,
+    *,
+    first: Placement | None = None,
+    first_scale_m: float | None = None,
+) -> Plan:
+    """`_plan_route` with the roads weighed as the request prefers
+    (TASK-601, ADR-0467): set here for this call only, in this call's own
+    context, so a request planned at the same time in another thread never
+    sees it."""
+    with preferring(request.prefer):
+        return _plan_route(
+            request,
+            source,
+            optimize,
+            reuse_penalty,
+            style,
+            top_joins,
+            first=first,
+            first_scale_m=first_scale_m,
+        )
+
+
+def _plan_route(
     request: RouteRequest,
     source: GraphLoader,
     optimize: bool = True,

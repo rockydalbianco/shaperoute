@@ -110,9 +110,11 @@ export const WORKOUTS_PAGE = MOST_WORKOUTS * 2;
  * the phone's history and the list stops (TASK-598 part F). */
 export const MOST_PAGES = 5;
 
-/** How many listed workouts are kept to open: those of the list on the
- * screen and of the Feed's card together, with room to spare. */
-export const MOST_KEPT = MOST_WORKOUTS * 3;
+/** How many listed workouts are kept with their track, to open: those of
+ * the list on the screen, which the Feed's card mostly shares, with some
+ * room. Each is up to thousands of points, kept while the app is open (the
+ * review of #2270, S3). */
+export const MOST_KEPT = 40;
 
 /** HKWorkoutActivityType, Apple's own numbers, of the sports whose track
  * MuW draws; the others are none of MuW's. */
@@ -160,10 +162,14 @@ export function routePoints(
 /** Apple Health as a reader of the workouts of other apps and their
  * routes. */
 export function appleHealthRoutes(kit: RouteKitModule): HealthRoutes {
-  // The workouts listed, with their route read once (TASK-598 part F): the
-  // one picked opens without reading it again. A later listing adds to
-  // them and never empties them, so a list on the screen still opens what
-  // it shows while the Feed's card looks; the oldest go past MOST_KEPT.
+  // The workouts listed, with their track (TASK-598 part F). A route is
+  // read from Apple Health once while the app is open: the one picked
+  // opens without reading it again, and a later listing (the Feed's card,
+  // each time the app comes back) reuses it. One with no route yet is read
+  // again: a watch may write its route after the workout. A later listing
+  // adds to them and never empties them, so a list on the screen still
+  // opens what it shows while the card looks; the oldest go past
+  // MOST_KEPT.
   const listed = new Map<string, { track: FileTrack | null }>();
   const keep = (id: string, track: FileTrack | null) => {
     listed.delete(id);
@@ -229,7 +235,7 @@ export function appleHealthRoutes(kit: RouteKitModule): HealthRoutes {
             break;
           }
           // One at a time: a route is thousands of points.
-          const track = await trackOf(kitWorkout);
+          const track = listed.get(workout.id)?.track ?? (await trackOf(kitWorkout));
           keep(workout.id, track);
           shown.push({
             id: workout.id,

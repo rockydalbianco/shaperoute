@@ -16,6 +16,14 @@ import type { HealthRoutes, RouteWorkout } from "./workoutRoutes";
  * workouts, and no card.
  */
 
+/**
+ * The card's own switch (TASK-598 part F, the scan of 2026-12-10): off
+ * until it tells whether MuW has a workout from the phone alone. Until then
+ * it asked the API by each workout's key, for workouts never added.
+ * «From Apple Health» (part A) does not read it.
+ */
+export const NEW_WORKOUTS_CARD_ON: boolean = false;
+
 /** Where the «Not now» mark is kept, as the Feed's tab is. It stays on the
  * phone: the API is never told. */
 export const NEW_WORKOUTS_FILE = "new-workouts.json";

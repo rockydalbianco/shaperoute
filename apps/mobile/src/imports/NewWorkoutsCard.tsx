@@ -3,7 +3,13 @@ import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
-import { loadNotNow, newWorkouts, notNowMark, saveNotNow } from "../health/newWorkouts";
+import {
+  loadNotNow,
+  NEW_WORKOUTS_CARD_ON,
+  newWorkouts,
+  notNowMark,
+  saveNotNow,
+} from "../health/newWorkouts";
 import {
   type HealthRoutes,
   healthRoutes,
@@ -98,8 +104,9 @@ export function useNewWorkouts(
 type Props = {
   /** «Feed» is the page on the screen. */
   active: boolean;
-  /** The reader of Apple Health's workouts and routes; null (the switch
-   * off, Android, Expo Go): no card. The tests give a fake. */
+  /** The reader of Apple Health's workouts and routes; null (the card's
+   * switch off, HEALTH_ROUTES_ON off, Android, Expo Go): no card. The
+   * tests give a fake. */
   routes?: HealthRoutes | null;
   /** The clock: the tests give a fixed one. */
   now?: () => number;
@@ -119,7 +126,7 @@ type Props = {
  */
 export function NewWorkoutsCard({
   active,
-  routes = healthRoutes(),
+  routes = NEW_WORKOUTS_CARD_ON ? healthRoutes() : null,
   now = Date.now,
   onAdded,
   pick,

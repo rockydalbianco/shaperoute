@@ -7,7 +7,6 @@ from typing import Literal
 
 from route_engine.activities import ENGINE_ACTIVITIES, ENGINE_ONLY, running
 from route_engine.directions import Direction
-from route_engine.quality import PREFERENCES
 from route_engine.shapes import SUPPORTED_SHAPES, in_pieces
 from route_engine.words import (
     LETTER_DISTANCE_M,
@@ -151,9 +150,6 @@ class RouteRequest:
     # shape, as many laps as that make the distance. None: the fewest it
     # fits in.
     laps: int | None = None
-    # What the roads should be beside the shape (TASK-601, ADR-0467):
-    # "quiet", "lit". Empty: every road costs its length, as before.
-    prefer: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         check_start(self.start)
@@ -186,12 +182,6 @@ class RouteRequest:
                 raise InvalidRequestError(NEAR_ON_WATER_ONLY)
             check_start(self.near)
         check_laps(self.laps, self.activity)
-        unknown = set(self.prefer) - PREFERENCES
-        if unknown:
-            raise InvalidRequestError(
-                f"unknown preference {sorted(unknown)[0]!r}; "
-                f"choose among: {', '.join(sorted(PREFERENCES))}"
-            )
 
     @property
     def name(self) -> str:

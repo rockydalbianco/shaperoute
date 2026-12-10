@@ -5,7 +5,9 @@ in the middle leave nothing behind."""
 
 from __future__ import annotations
 
+import pickle
 import threading
+from dataclasses import replace
 from typing import Any
 
 import networkx as nx
@@ -40,15 +42,13 @@ def _probe(*prefer: str) -> _Probe:
     return _Probe(((0.0, 0.0),), "probe", 5000, prefer=prefer)
 
 
-def test_the_job_of_a_request_carries_what_it_prefers() -> None:
-    plain = RouteRequest(start=ORIGIN, distance_m=5000, shape="heart")
-    quiet = RouteRequest(
-        start=ORIGIN, distance_m=5000, shape="heart", prefer=("quiet",)
+def test_a_job_keeps_what_it_prefers_on_its_way_to_a_worker() -> None:
+    plain = ShapeJob.of_request(
+        RouteRequest(start=ORIGIN, distance_m=5000, shape="heart")
     )
-    word = RouteRequest(start=ORIGIN, distance_m=9000, word="muw", prefer=("lit",))
-    assert ShapeJob.of_request(plain).prefer == ()
-    assert ShapeJob.of_request(quiet).prefer == ("quiet",)
-    assert ShapeJob.of_request(word).prefer == ("lit",)
+    assert plain.prefer == ()  # nothing sends it yet (part A2)
+    quiet = replace(plain, prefer=("quiet",))
+    assert pickle.loads(pickle.dumps(quiet)).prefer == ("quiet",)
 
 
 def test_a_job_plans_with_its_own_and_leaves_nothing_behind() -> None:
@@ -84,17 +84,12 @@ def test_plan_route_sets_it_for_the_call_only(monkeypatch: pytest.MonkeyPatch) -
             raise RuntimeError("no roads")
 
     monkeypatch.setattr(optimizer, "_plan_route", plan)
-    quiet = RouteRequest(
-        start=ORIGIN, distance_m=5000, shape="heart", prefer=("quiet",)
-    )
-    optimizer.plan_route(quiet, None)  # type: ignore[arg-type]
-    plain = RouteRequest(start=ORIGIN, distance_m=5000, shape="heart")
-    optimizer.plan_route(plain, None)  # type: ignore[arg-type]
+    heart = RouteRequest(start=ORIGIN, distance_m=5000, shape="heart")
+    optimizer.plan_route(heart, None, prefer=("quiet",))  # type: ignore[arg-type]
+    optimizer.plan_route(heart, None)  # type: ignore[arg-type]
+    failing = RouteRequest(start=ORIGIN, distance_m=6000, shape="heart")
     with pytest.raises(RuntimeError):
-        optimizer.plan_route(
-            RouteRequest(start=ORIGIN, distance_m=6000, shape="heart", prefer=("lit",)),
-            None,  # type: ignore[arg-type]
-        )
+        optimizer.plan_route(failing, None, prefer=("lit",))  # type: ignore[arg-type]
     assert seen == ["quiet", "", "lit"]
     assert _said() == ""
 

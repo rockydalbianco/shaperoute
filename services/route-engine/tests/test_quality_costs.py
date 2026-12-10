@@ -8,7 +8,6 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from route_engine.models import InvalidRequestError, RouteRequest
 from route_engine.network import _corridor_costs
 from route_engine.quality import TAGGED, W_BUSY, W_FOOT, preferring
 
@@ -61,11 +60,3 @@ def test_an_old_graph_is_left_as_it_is() -> None:
     graph = _graph(tagged=False)
     with preferring(["quiet"]):
         assert set(_costs(graph).values()) == {111.2}
-
-
-def test_the_request_takes_known_preferences_only() -> None:
-    asked = RouteRequest(start=ORIGIN, distance_m=5000, shape="heart")
-    assert asked.prefer == ()
-    RouteRequest(start=ORIGIN, distance_m=5000, shape="heart", prefer=("quiet",))
-    with pytest.raises(InvalidRequestError, match="green"):
-        RouteRequest(start=ORIGIN, distance_m=5000, shape="heart", prefer=("green",))

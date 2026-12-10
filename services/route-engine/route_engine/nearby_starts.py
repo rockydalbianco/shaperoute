@@ -162,7 +162,7 @@ class ShapeJob:
     word_result: bool = False
     # The network the graphs must be of (network.check_network, ADR-0153).
     activity: str = "running"
-    # What the roads should be (RouteRequest.prefer, TASK-601): it travels
+    # What the roads should be (quality.PREFERENCES, TASK-601): it travels
     # with the job to the worker processes, and each plan sets it for
     # itself, so a worker plans with its own job's and nobody else's.
     prefer: tuple[str, ...] = ()
@@ -179,7 +179,6 @@ class ShapeJob:
                 word=word,
                 word_result=True,
                 activity=request.activity,
-                prefer=request.prefer,
             )
         assert request.shape is not None  # RouteRequest has one of the two
         if request.pen_up:  # a shape in pieces (TASK-223)
@@ -191,7 +190,6 @@ class ShapeJob:
                 max_tilt_deg=tilt_limit(request.shape),
                 word=pieces,
                 activity=request.activity,
-                prefer=request.prefer,
             )
         return cls(
             tuple(get_shape(request.shape)(SHAPE_POINTS)),
@@ -199,7 +197,6 @@ class ShapeJob:
             request.distance_m,
             max_tilt_deg=tilt_limit(request.shape),
             activity=request.activity,
-            prefer=request.prefer,
         )
 
     @property

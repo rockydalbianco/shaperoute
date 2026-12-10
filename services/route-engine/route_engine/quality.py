@@ -19,8 +19,9 @@ the walks between pieces, back to the start or from a nearby start
 What is preferred travels with the call, not with the graph: graphs are
 shared between requests. `preferring` sets it for a block, in the block's
 own context (a ContextVar: a thread, or a worker process, has its own);
-plan_route and nearby_starts.ShapeJob set it from the request, and the
-network reads it where it weighs the roads (PREFER).
+plan_route (its `prefer`) and nearby_starts.ShapeJob (its field) set it,
+and the network reads it where it weighs the roads (PREFER). Nothing asks
+for it yet: RouteRequest and the API get their field with part A2.
 """
 
 from __future__ import annotations

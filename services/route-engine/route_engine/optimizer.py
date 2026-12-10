@@ -16,7 +16,7 @@ distance on roads is close to the target.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
@@ -1393,12 +1393,13 @@ def plan_route(
     *,
     first: Placement | None = None,
     first_scale_m: float | None = None,
+    prefer: Collection[str] = (),
 ) -> Plan:
-    """`_plan_route` with the roads weighed as the request prefers
-    (TASK-601, ADR-0467): set here for this call only, in this call's own
-    context, so a request planned at the same time in another thread never
-    sees it."""
-    with preferring(request.prefer):
+    """`_plan_route` with the roads weighed as `prefer` asks (TASK-601,
+    ADR-0467; quality.PREFERENCES, none by default): set here for this call
+    only, in this call's own context, so a request planned at the same time
+    in another thread never sees it."""
+    with preferring(prefer):
         return _plan_route(
             request,
             source,

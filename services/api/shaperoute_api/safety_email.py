@@ -3,29 +3,33 @@ docs/API.md, «Il controllo di sicurezza»): to the contacts typed by hand,
 who may not have MuW.
 
 - «… added you as a safety contact»: once, when an address is saved as a
-  contact (SafetyCheckins.add). At most NOTICES_PER_DAY a day for one
-  account (the rows of safety_notices), and at most NOTICES_PER_ADDRESS a
-  day for one address whoever adds it (in memory: a restart forgets it;
-  the link «Don't send me these emails» of the first is the lasting stop).
-  Sent in a thread of its own: the request that saves the contact does not
-  wait for Resend.
-- «Check on …» and «… is OK»: the letters of the round (safety_checkins.py),
-  sent in the round's thread with a short timeout (SEND_TIMEOUT_S), each
-  address on its own. `warn` raises SafetyMailError when Resend did not
-  take one: the round sends the letter again later. The Idempotency-Key of
-  each letter is the same on every try for one address and one warning, so
-  Resend sends it once even when the round asks twice (a crash between the
-  send and the round's note).
+  contact. The slots of a day for one account are SafetyCheckins.add's
+  (NEW_ADDRESSES_PER_DAY, the rows of safety_notices); here at most
+  NOTICES_PER_ADDRESS a day for one address whoever adds it (in memory: a
+  restart forgets it; the link «Don't send me these emails» of the first
+  is the lasting stop). Sent in a thread of its own: the request that
+  saves the contact does not wait for Resend.
+- «Check on …»: the letter of the round (safety_checkins.py), sent in the
+  round's thread with a short timeout (SEND_TIMEOUT_S), each address on
+  its own. `warn` raises SafetyMailError when Resend did not take one: the
+  round sends the letter again later, the same letter (the warning's link
+  and times do not change), with the same Idempotency-Key for one address
+  and one warning, so Resend sends it once.
+- «… is OK»: in the thread of «added you», so «I'm OK» does not wait for
+  Resend; tried OK_TRIES times, OK_GAP_S apart.
 
 Each email carries «Don't send me these emails»: GET STOP_PATH?t=…&l=… is
 a page with a button that posts to the same address, which writes the
-address's SHA-256 in email_stops. The token is that hash and an HMAC of it
-with SHAPEROUTE_EMAIL_SECRET and STOP_PURPOSE (the alert links use the same
-secret with ALERT_PURPOSE: one never stands for the other). The page shows
-no address, loads nothing from outside and answers the same for a token
-already stopped, one of an address MuW never wrote to and one just
-stopped: only a token that is not ours is refused. The GET changes nothing
-(mail filters open links); `l` only picks the page's language. Neither the
+address's SHA-256 in email_stops. The token carries that hash hidden
+(SafetyStopLinks), with a tag of SHAPEROUTE_EMAIL_SECRET and STOP_PURPOSE;
+the alert links use the same secret with ALERT_PURPOSE: one never stands
+for the other. The page shows no address, loads nothing from outside (its
+Content-Security-Policy allows nothing but its inline styles and its own
+form), and answers the same for an address just stopped, already stopped
+or never written to: only a token that is not ours is refused, and more
+than PAGE_VIEWS_PER_MINUTE a minute from one address gets 429 (the open
+paths leave before access.py's limit). The GET changes nothing (mail
+filters open links); `l` only picks the page's language. Neither the
 address nor its hash is ever logged.
 
 Off unless the server names «safety» in SHAPEROUTE_EMAIL_ROUNDS, with what
@@ -35,15 +39,19 @@ SHAPEROUTE_DOMAIN): docs/DEPLOY.md, «Email di ritorno».
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import logging
+import math
+import re
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from html import escape
 from typing import Annotated, get_args
 
@@ -63,10 +71,17 @@ log = logging.getLogger(__name__)
 
 STOP_PATH = "/safety-email/stop"
 STOP_PURPOSE = b"safety-email-stop"
-TAG_HEX = 32
-HASH_HEX = 64
-MAX_TOKEN_LENGTH = HASH_HEX + 1 + TAG_HEX
-NOTICES_PER_DAY = 5
+NONCE_PURPOSE = b"safety-email-stop-nonce"
+PAD_PURPOSE = b"safety-email-stop-pad"
+NONCE_BYTES = 16
+TAG_BYTES = 16
+# base64url of nonce, hidden hash and tag, without padding.
+TOKEN_LENGTH = 86
+TOKEN_CHARS = re.compile(r"[A-Za-z0-9_-]+")
+MAX_TOKEN_LENGTH = 100
+# «… is OK» is tried this many times, OK_GAP_S apart.
+OK_TRIES = 3
+OK_GAP_S = 30.0
 NOTICES_PER_ADDRESS = 2
 DAY_S = 24 * 3600.0
 # The round waits for Resend: not as long as other calls may.
@@ -77,7 +92,14 @@ PAGE_HEADERS = {
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer",
     "X-Robots-Tag": "noindex",
+    "X-Content-Type-Options": "nosniff",
+    # Inline styles and the form to itself: nothing else, from nowhere.
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self';"
+        " frame-ancestors 'none'; base-uri 'none'"
+    ),
 }
+TOO_MANY = "Too many requests: try again in a minute."
 LANGUAGES: tuple[Language, ...] = get_args(Language)
 
 
@@ -457,34 +479,49 @@ def late_line(words: SafetyWords, language: Language, activity: str) -> str:
 
 @dataclass(frozen=True)
 class SafetyStopLinks:
-    """One link per address, made and checked with the same secret; the
-    purpose in the HMAC keeps it apart from every other link."""
+    """One link per address, made and checked with the same secret. The
+    token carries the address's SHA-256 (as email_stops keeps it) hidden:
+    xored with an HMAC of a nonce, itself an HMAC of the hash, so the same
+    address has the same link and whoever sees the link cannot check a
+    guessed address against it. A tag over nonce and hidden hash, with the
+    purpose in front, keeps it apart from every other link."""
 
     secret: bytes = field(repr=False)
     base_url: str
 
-    def _tag(self, hashed: bytes) -> str:
-        message = STOP_PURPOSE + b":" + hashed
-        return hmac.new(self.secret, message, hashlib.sha256).hexdigest()[:TAG_HEX]
+    def _mac(self, label: bytes, *parts: bytes) -> bytes:
+        message = label + b":" + b":".join(parts)
+        return hmac.new(self.secret, message, hashlib.sha256).digest()
 
     def token(self, email: str) -> str:
         hashed = email_hash(email)
-        return f"{hashed.hex()}.{self._tag(hashed)}"
+        nonce = self._mac(NONCE_PURPOSE, hashed)[:NONCE_BYTES]
+        pad = self._mac(PAD_PURPOSE, nonce)
+        hidden = bytes(a ^ b for a, b in zip(hashed, pad, strict=True))
+        tag = self._mac(STOP_PURPOSE, nonce, hidden)[:TAG_BYTES]
+        return base64.urlsafe_b64encode(nonce + hidden + tag).rstrip(b"=").decode()
 
     def url(self, email: str, language: Language) -> str:
         return f"{self.base_url}{STOP_PATH}?t={self.token(email)}&l={language}"
 
     def hash_of(self, token: str) -> bytes | None:
         """The address's hash of a token, or None when it is not ours."""
-        head, dot, tag = token.partition(".")
-        if not dot or len(head) != HASH_HEX or len(tag) != TAG_HEX:
+        if len(token) != TOKEN_LENGTH or not TOKEN_CHARS.fullmatch(token):
             return None
         try:
-            hashed = bytes.fromhex(head)
+            raw = base64.urlsafe_b64decode(token + "=" * (-len(token) % 4))
         except ValueError:
             return None
-        expected = self._tag(hashed).encode()
-        return hashed if hmac.compare_digest(tag.encode(), expected) else None
+        if len(raw) != NONCE_BYTES + 32 + TAG_BYTES:
+            return None
+        nonce = raw[:NONCE_BYTES]
+        hidden = raw[NONCE_BYTES : NONCE_BYTES + 32]
+        tag = raw[NONCE_BYTES + 32 :]
+        expected = self._mac(STOP_PURPOSE, nonce, hidden)[:TAG_BYTES]
+        if not hmac.compare_digest(tag, expected):
+            return None
+        pad = self._mac(PAD_PURPOSE, nonce)
+        return bytes(a ^ b for a, b in zip(hidden, pad, strict=True))
 
 
 def send_quickly(call: Call) -> Reply:
@@ -564,6 +601,7 @@ class SafetyEmails:
     now: Callable[[], datetime] = now_utc
     # Where «added you» is sent from: a thread; the tests run it at once.
     run: Callable[[Callable[[], None]], object] | None = None
+    sleep: Callable[[float], None] = time.sleep
     by_address: RateLimiter = field(
         default_factory=lambda: RateLimiter(NOTICES_PER_ADDRESS, DAY_S)
     )
@@ -641,29 +679,16 @@ class SafetyEmails:
         try:
             if self._stopped((email,)):
                 return
-            now = self.now()
             with self.database.connect() as conn:
-                conn.execute(
-                    "SELECT 1 FROM users WHERE id = %s FOR UPDATE", (owner_id,)
-                )
-                count = conn.execute(
-                    "SELECT count(*) AS n FROM safety_notices"
-                    " WHERE owner_id = %s AND sent_at > %s",
-                    (owner_id, now - timedelta(days=1)),
-                ).fetchone()
                 owner = conn.execute(
                     f"SELECT u.username, {language_sql('u')} AS language"
                     " FROM users u WHERE u.id = %s",
                     (owner_id,),
                 ).fetchone()
-                if owner is None or count is None or count["n"] >= NOTICES_PER_DAY:
-                    return
-                if self.by_address.wait_s(email_hash(email).hex()) > 0:
-                    return
-                conn.execute(
-                    "INSERT INTO safety_notices (owner_id, sent_at) VALUES (%s, %s)",
-                    (owner_id, now),
-                )
+            if owner is None:
+                return
+            if self.by_address.wait_s(email_hash(email).hex()) > 0:
+                return
             language = language_of(owner["language"])
             words = WORDS[language]
             name = owner["username"]
@@ -681,6 +706,26 @@ class SafetyEmails:
                 log.warning("safety email: an «added you» was not taken")
         except Exception:
             log.exception("safety email: an «added you» failed")
+
+    def ok(self, letter: SafetyLetter) -> None:
+        """«… is OK», in the mailer's thread: the «I'm OK» that caused it
+        does not wait for Resend. Tried OK_TRIES times, OK_GAP_S apart; the
+        Idempotency-Key keeps one address from getting it twice."""
+        assert self.run is not None
+        self.run(lambda: self._send_ok(letter))
+
+    def _send_ok(self, letter: SafetyLetter) -> None:
+        for attempt in range(OK_TRIES):
+            if attempt:
+                self.sleep(OK_GAP_S)
+            try:
+                self.warn(letter)
+                return
+            except Exception:
+                log.warning(
+                    "safety email: an «is OK» was not taken, try %d", attempt + 1
+                )
+        log.error("safety email: an «is OK» did not leave after %d tries", OK_TRIES)
 
     def warn(self, letter: SafetyLetter) -> None:
         """The letter to each address of `letter`, but those stopped. Raises
@@ -756,8 +801,10 @@ def safety_email_routes() -> APIRouter:
         emails: SafetyEmails = request.app.state.safety_emails
         language = language_of(lang)
         client = request.client.host if request.client else "unknown"
-        if views.wait_s(client) > 0:
-            busy = HTMLResponse(_page("en", [WRONG_LINK]), 429, PAGE_HEADERS)
+        wait = views.wait_s(client)
+        if wait > 0:
+            headers = {**PAGE_HEADERS, "Retry-After": str(math.ceil(wait))}
+            busy = HTMLResponse(_page("en", [TOO_MANY]), 429, headers)
             return emails, None, language, busy
         hashed = emails.links.hash_of(t)
         if hashed is None:

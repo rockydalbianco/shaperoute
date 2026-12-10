@@ -33,6 +33,7 @@ from shaperoute_api.safety_checkins import (
     MAX_ADDS_PER_HOUR,
     MAX_ALERT_TRIES,
     MAX_SAVED_CONTACTS,
+    NEW_ADDRESSES_PER_DAY,
     RESEND_AFTER,
     STILL_AFTER,
     SafetyCheckinBody,
@@ -76,6 +77,9 @@ class Mailer:
         self.saved.append((owner_id, email))
 
     def warn(self, letter: SafetyLetter) -> None:
+        self.letters.append(letter)
+
+    def ok(self, letter: SafetyLetter) -> None:
         self.letters.append(letter)
 
 
@@ -123,6 +127,7 @@ def turn(app: TestClient, database: Database, wall: WallClock) -> int:  # noqa: 
         wall,
         pusher=lambda: state.pusher,
         mailer=lambda: state.safety_mailer,
+        link_secret=lambda: getattr(state, "safety_link_secret", None),
     ).round()
 
 
@@ -341,19 +346,70 @@ def test_adding_contacts_is_limited_per_account(app: TestClient) -> None:
     # The 422 of a stopped address says so: not tried address after address.
     ada = person(app, "ada")
     codes = [
-        added(app, ada, email=f"someone{n}@example.com").status_code
-        for n in range(MAX_ADDS_PER_HOUR + 1)
+        added(app, ada, email=ANNA).status_code for _ in range(MAX_ADDS_PER_HOUR + 1)
     ]
     assert codes[-1] == 429
     assert 429 not in codes[:MAX_ADDS_PER_HOUR]
 
 
-def test_at_most_ten_contacts(app: TestClient) -> None:
-    ada = person(app, "ada")
+def ten_addresses(app: TestClient, ada: Headers, wall: WallClock) -> None:  # noqa: F811
+    """MAX_SAVED_CONTACTS addresses, over the days NEW_ADDRESSES_PER_DAY
+    allows."""
     for n in range(MAX_SAVED_CONTACTS):
-        assert added(app, ada, email=f"friend{n}@example.com").status_code == 201
+        if n and n % NEW_ADDRESSES_PER_DAY == 0:
+            wall.t += timedelta(days=1, minutes=1)
+        answer = added(app, ada, email=f"friend{n}@example.com")
+        assert answer.status_code == 201, answer.text
+
+
+def test_at_most_ten_contacts(app: TestClient, wall: WallClock) -> None:  # noqa: F811
+    ada = person(app, "ada")
+    ten_addresses(app, ada, wall)
     answer = added(app, ada, email="one.more@example.com")
     assert answer.status_code == 422
+
+
+def stop(database: Database, address: str) -> None:  # noqa: F811
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO email_stops (email_hash, stopped_at) VALUES (%s, %s)",
+            (email_hash(address), START),
+        )
+
+
+def test_without_room_a_stopped_address_says_only_there_is_no_room(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada = person(app, "ada")
+    ten_addresses(app, ada, wall)
+    stop(database, "stopped@example.com")
+    stopped = added(app, ada, email="stopped@example.com")
+    other = added(app, ada, email="other@example.com")
+    assert stopped.status_code == other.status_code == 422
+    assert stopped.json() == other.json()
+
+
+def test_each_new_address_costs_a_slot_of_the_day_stopped_or_not(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    ada = person(app, "ada")
+    stop(database, "stopped@example.com")
+    assert added(app, ada, email="stopped@example.com").status_code == 422
+    for n in range(NEW_ADDRESSES_PER_DAY - 1):
+        assert added(app, ada, email=f"friend{n}@example.com").status_code == 201
+    late = added(app, ada, email="late@example.com")
+    assert late.status_code == 429
+    assert code(late) == "too_many_requests"
+    # The stopped address again: still a slot, still no answer.
+    assert added(app, ada, email="stopped@example.com").status_code == 429
+    # One already saved costs nothing.
+    assert added(app, ada, email="friend0@example.com").status_code == 200
+    wall.t += timedelta(days=1, minutes=1)
+    assert added(app, ada, email="late@example.com").status_code == 201
 
 
 # --- Arming ---
@@ -889,6 +945,7 @@ def checkins_of(
         wall,
         pusher=lambda: state.pusher,
         mailer=lambda: state.safety_mailer,
+        link_secret=lambda: getattr(state, "safety_link_secret", None),
     )
 
 

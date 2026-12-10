@@ -129,6 +129,10 @@ SNOOZE = timedelta(minutes=30)
 MAX_EXTEND_MIN = 120
 ALERT_LINK_LIFE = timedelta(hours=24)
 MAX_SAVED_CONTACTS = 10
+# New addresses an account may add in a day (rows of safety_notices, one
+# per address tried, the stopped ones too): each «… added you» and each
+# question «did this address stop?» costs one.
+NEW_ADDRESSES_PER_DAY = 5
 ROUND_EVERY_S = 60.0
 # The check-ins one round reads at most: the rest wait for the next.
 ROUND_LIMIT = 500
@@ -154,6 +158,7 @@ UNKNOWN_CONTACT = "No safety contact with this id."
 UNKNOWN_PERSON = "Choose someone you follow or you write with."
 EMAIL_STOPPED = "This address asked not to receive these emails."
 TOO_MANY_CONTACTS = f"At most {MAX_SAVED_CONTACTS} safety contacts."
+TOO_MANY_NEW = f"At most {NEW_ADDRESSES_PER_DAY} new email addresses a day."
 NO_CHECKIN = "This live share has no safety check-in."
 NO_MAP = "A safety check-in needs a live share with a map."
 BAD_BACK_BY = "The back-by time is after now and before the live share ends."
@@ -307,6 +312,11 @@ class SafetyMailer(Protocol):
         """The letter to the contacts by email, sent before it returns;
         raises when one did not leave (the round sends it again)."""
 
+    def ok(self, letter: SafetyLetter) -> None:
+        """«… is OK» to the contacts by email: returns at once (it is
+        called from «I'm OK» and «I've arrived»), tries again on its own,
+        never raises."""
+
 
 # The purpose of the contacts' links in the HMAC: the links «Don't send me
 # these emails» use the same secret with another (safety_email.py), and one
@@ -433,12 +443,16 @@ class SafetyCheckins:
     ) -> tuple[SafetyContactBody, bool]:
         """The contact, and whether it is new: saved twice, saved once. 404
         for a person who is not one of the account's people, 422 for an
-        address that stopped these emails or past MAX_SAVED_CONTACTS."""
+        address that stopped these emails or past MAX_SAVED_CONTACTS, 429
+        past NEW_ADDRESSES_PER_DAY. For an address, the room is checked
+        first and a slot of the day is taken before the stop is: each try
+        costs one, so the stops cannot be read address after address."""
         now = self.now()
         with self.database.connect() as conn:
             # One account's contacts change one request at a time.
             conn.execute("SELECT 1 FROM users WHERE id = %s FOR UPDATE", (owner_id,))
             person_id: int | None = None
+            stopped = False
             if body.public_id is not None:
                 person = conn.execute(
                     f"SELECT u.id FROM users u WHERE u.public_id = %(public)s"
@@ -455,18 +469,14 @@ class SafetyCheckins:
                 ).fetchone()
             else:
                 assert body.email is not None
-                stopped = conn.execute(
-                    "SELECT 1 FROM email_stops WHERE email_hash = %s",
-                    (email_hash(body.email),),
-                ).fetchone()
-                if stopped is not None:
-                    raise AccountError(422, "invalid_request", EMAIL_STOPPED)
                 found = conn.execute(
                     "SELECT id FROM safety_contacts"
                     " WHERE owner_id = %s AND lower(email) = %s",
                     (owner_id, body.email),
                 ).fetchone()
-            if found is None:
+                if found is None and self._address_refused(conn, owner_id, body, now):
+                    stopped = True
+            if found is None and not stopped:
                 kept = conn.execute(
                     "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s",
                     (owner_id,),
@@ -488,15 +498,53 @@ class SafetyCheckins:
                 new = True
             else:
                 new = False
-            assert found is not None
-            row = conn.execute(
-                CONTACT_SQL + " WHERE sc.id = %s", (found["id"],)
-            ).fetchone()
-            assert row is not None
+            row = (
+                None
+                if found is None
+                else conn.execute(
+                    CONTACT_SQL + " WHERE sc.id = %s", (found["id"],)
+                ).fetchone()
+            )
+        # After the commit: the slot of the day stays taken.
+        if stopped:
+            raise AccountError(422, "invalid_request", EMAIL_STOPPED)
+        assert row is not None
         mailer = self.mailer()
         if new and body.email is not None and mailer is not None:
             mailer.added(owner_id, body.email)
         return _contact(row), new
+
+    def _address_refused(
+        self, conn: Any, owner_id: int, body: SafetyContactRequestBody, now: datetime
+    ) -> bool:
+        """For a new address: 422 without room, 429 past the day's slots;
+        else a slot taken (safety_notices), and whether the address stopped
+        these emails."""
+        assert body.email is not None
+        kept = conn.execute(
+            "SELECT count(*) AS n FROM safety_contacts WHERE owner_id = %s",
+            (owner_id,),
+        ).fetchone()
+        assert kept is not None
+        if kept["n"] >= MAX_SAVED_CONTACTS:
+            raise AccountError(422, "invalid_request", TOO_MANY_CONTACTS)
+        today = conn.execute(
+            "SELECT count(*) AS n FROM safety_notices"
+            " WHERE owner_id = %s AND sent_at > %s",
+            (owner_id, now - timedelta(days=1)),
+        ).fetchone()
+        assert today is not None
+        if today["n"] >= NEW_ADDRESSES_PER_DAY:
+            raise AccountError(429, "too_many_requests", TOO_MANY_NEW, 3600)
+        conn.execute(
+            "INSERT INTO safety_notices (owner_id, sent_at) VALUES (%s, %s)",
+            (owner_id, now),
+        )
+        stopped = conn.execute(
+            "SELECT 1 FROM email_stops WHERE email_hash = %s",
+            (email_hash(body.email),),
+        ).fetchone()
+        return stopped is not None
 
     def remove(self, owner_id: int, contact_id: str) -> None:
         """Removed twice, removed once; a check-in under way keeps its copy."""
@@ -927,8 +975,11 @@ class SafetyCheckins:
             )
             people = _people_to_tell(conn, row)
             last = conn.execute(
-                "SELECT max(at) AS at FROM live_share_points WHERE share_id = %s",
-                (share_id,),
+                # As at the warning: the letter is the same on every try,
+                # as Resend wants for one Idempotency-Key.
+                "SELECT max(at) AS at FROM live_share_points"
+                " WHERE share_id = %s AND at <= %s",
+                (share_id, row["alerted_at"]),
             ).fetchone()
             owner = conn.execute(
                 f"SELECT {USER_COLUMNS} FROM users WHERE id = %s", (row["user_id"],)
@@ -1088,8 +1139,9 @@ class SafetyCheckins:
                     time=time,
                 )
             )
-        if owner is not None:
-            self._mail(
+        mailer = self.mailer()
+        if owner is not None and emails and mailer is not None:
+            mailer.ok(
                 SafetyLetter(
                     kind="ok",
                     share_id=row["share_id"],

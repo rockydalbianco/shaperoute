@@ -4,6 +4,7 @@ No network, no real clock: Resend is a fake, the clock the tests' own."""
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 from datetime import UTC, datetime, timedelta
@@ -19,10 +20,12 @@ from test_safety_checkins import (
     ANNA,
     ANSWER_WITHIN,
     BACK_BY,
+    HOME,
     RESEND_AFTER,
     Flaky,
     added,
     app,  # noqa: F401
+    at,
     at_the_start,  # noqa: F401  (the clock at START, as there)
     expo,  # noqa: F401
     mailer,  # noqa: F401
@@ -45,7 +48,9 @@ from shaperoute_api.safety_checkins import (
 )
 from shaperoute_api.safety_email import (
     NOTICES_PER_ADDRESS,
-    NOTICES_PER_DAY,
+    OK_GAP_S,
+    OK_TRIES,
+    PAGE_VIEWS_PER_MINUTE,
     STOP_PATH,
     STOP_PURPOSE,
     WORDS,
@@ -69,9 +74,14 @@ class Outbox:
     def __init__(self) -> None:
         self.sent: list[dict[str, Any]] = []
         self.keys: list[str | None] = []
+        # Every email asked, taken or not, with its key.
+        self.asked: list[tuple[str | None, dict[str, Any]]] = []
         self.refuse = 0
 
     def __call__(self, call: Call) -> Reply:
+        self.asked.append(
+            (dict(call.headers).get("Idempotency-Key"), json.loads(call.body or b""))
+        )
         if self.refuse > 0:
             self.refuse -= 1
             return Reply(500, {}, b'{"name": "internal_server_error"}')
@@ -221,24 +231,17 @@ def owner(app: TestClient, database: Database, name: str = "ada") -> int:  # noq
     return int(row["id"])
 
 
-def test_added_once_a_day_up_to_the_limits(
+def test_added_says_who_and_that_no_app_is_needed(
     app: TestClient, database: Database, wall: WallClock  # noqa: F811
 ) -> None:
+    # The day's slots of an account are taken by SafetyCheckins.add
+    # (test_safety_checkins.py): here, the email itself.
     outbox = Outbox()
     emails = emails_of(database, wall, outbox)
-    ada = owner(app, database)
-    emails.added(ada, ANNA)
+    emails.added(owner(app, database), ANNA)
     [email] = outbox.to(ANNA)
     assert email["subject"] == "ada added you as a safety contact on MuW"
     assert "You don't need the app." in email["text"]
-    # At most NOTICES_PER_DAY a day for one account.
-    for n in range(NOTICES_PER_DAY + 2):
-        emails.added(ada, f"friend{n}@example.com")
-    assert len(outbox.sent) == NOTICES_PER_DAY
-    # A day later, again.
-    wall.t += timedelta(days=1, minutes=1)
-    emails.added(ada, "later@example.com")
-    assert len(outbox.to("later@example.com")) == 1
 
 
 def test_one_address_added_by_many_gets_few(
@@ -267,16 +270,22 @@ def test_an_address_stopped_gets_no_added_you(
 def test_a_stop_link_is_of_its_address_and_no_other() -> None:
     links = SafetyStopLinks(SECRET, BASE)
     token = links.token(ANNA)
+    assert token == links.token(ANNA.upper())
     assert links.hash_of(token) == email_hash(ANNA)
-    assert links.hash_of(token.upper()) is None
-    assert links.hash_of(token[:-1] + ("0" if token[-1] != "0" else "1")) is None
-    assert (
-        links.hash_of(links.token(BOB).split(".")[0] + "." + token.split(".")[1])
-        is None
-    )
+    assert links.hash_of(token.swapcase()) is None
+    assert links.hash_of(token[:-1] + ("A" if token[-1] != "A" else "B")) is None
+    bob = links.token(BOB)
+    assert links.hash_of(bob[:43] + token[43:]) is None
+    assert links.hash_of(token[:43] + bob[43:]) is None
     assert links.hash_of("") is None
+    assert links.hash_of("x" * 200) is None
     assert SafetyStopLinks(b"t" * 64, BASE).hash_of(token) is None
-    assert ANNA not in links.url(ANNA, "en")
+    # Whoever sees the link cannot check a guessed address against it.
+    url = links.url(ANNA, "en")
+    hashed = email_hash(ANNA)
+    assert ANNA not in url
+    assert hashed.hex() not in url
+    assert base64.urlsafe_b64encode(hashed).decode().rstrip("=")[:20] not in url
 
 
 def test_the_two_links_never_stand_for_each_other() -> None:
@@ -316,11 +325,14 @@ def test_the_page_asks_and_only_the_button_stops(
     assert asked.headers["cache-control"] == "no-store"
     assert asked.headers["referrer-policy"] == "no-referrer"
     assert asked.headers["x-robots-tag"] == "noindex"
-    assert '<meta name="robots" content="noindex">' in asked.text
-    assert (
-        "@" not in asked.text
-        and email_hash(ANNA).hex()[:8] not in asked.text.split("t=")[0]
+    assert asked.headers["x-content-type-options"] == "nosniff"
+    assert asked.headers["content-security-policy"] == (
+        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self';"
+        " frame-ancestors 'none'; base-uri 'none'"
     )
+    assert '<meta name="robots" content="noindex">' in asked.text
+    assert "@" not in asked.text
+    assert email_hash(ANNA).hex()[:16] not in asked.text
     assert "http" not in asked.text.replace(f"{STOP_PATH}?t=", "")
     # Opening it changed nothing.
     assert stops(database) == 0
@@ -369,18 +381,23 @@ def test_the_round_writes_to_the_contacts_with_one_link_on_every_try(
     state.pusher = Pusher(
         database, Expo(send=Flaky(expo)), run=lambda task: task(), later=lambda *_: None
     )
-    # Resend refuses the first letter too.
-    outbox.refuse = 1
     ada, _, live = out(app, wall)
     walking(app, ada, live, wall, BACK_BY)
     turn(app, database, wall)
     wall.t += ANSWER_WITHIN
+    # Resend refuses the first letter too.
+    outbox.refuse = 1
     turn(app, database, wall)
     first = token_hash_of(database, live)
+    # The phone moves on: the letter tried again is the same all the same.
     wall.t += RESEND_AFTER
+    at(app, ada, live, wall, HOME)
     assert turn(app, database, wall) == 1
     assert token_hash_of(database, live) == first
-    [letter_sent] = [m for m in outbox.to(ANNA) if "ada" in m["subject"]]
+    tries = [(key, m) for key, m in outbox.asked if "Controlla" in m["subject"]]
+    assert len(tries) == 2
+    assert tries[0] == tries[1]
+    [letter_sent] = [m for m in outbox.to(ANNA) if "Controlla" in m["subject"]]
     url = letter_sent["text"].split("(alle ")[1].split(": ", 1)[1].split("\n")[0]
     token = url.rsplit("#c.", 1)[1]
     page = app.get("/live/checkin", params={"t": token}).json()
@@ -402,3 +419,67 @@ def test_a_contact_added_by_address_gets_the_added_you(
     assert added(app, ada, email=ANNA).status_code == 201
     assert added(app, ada, email=ANNA).status_code == 200
     assert len(outbox.to(ANNA)) == 1
+
+
+def test_is_ok_leaves_after_the_request_and_is_tried_again(
+    app: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    outbox = Outbox()
+    queued: list[Any] = []
+    slept: list[float] = []
+    emails = emails_of(database, wall, outbox)
+    emails.run = queued.append
+    emails.sleep = slept.append
+    state = app.app.state  # type: ignore[attr-defined]
+    state.safety_mailer = emails
+    ada, _, live = out(app, wall)
+    queued.clear()
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    before = len(outbox.asked)
+    outbox.refuse = 1
+    answer = app.post(f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada)
+    assert answer.status_code == 200
+    # «I'm OK» answered without waiting for Resend.
+    assert len(outbox.asked) == before
+    [task] = queued
+    task()
+    oks = [m for _, m in outbox.asked[before:] if m["subject"] == "ada sta bene"]
+    assert len(oks) == 2
+    assert slept == [OK_GAP_S]
+    assert len([m for m in outbox.to(ANNA) if m["subject"] == "ada sta bene"]) == 1
+
+
+def test_is_ok_gives_up_after_its_tries(
+    database: Database, wall: WallClock, caplog: pytest.LogCaptureFixture  # noqa: F811
+) -> None:
+    outbox = Outbox()
+    outbox.refuse = OK_TRIES
+    emails = emails_of(database, wall, outbox)
+    emails.sleep = lambda _: None
+    with caplog.at_level(logging.WARNING):
+        emails.ok(letter(kind="ok", url=None))
+    assert outbox.sent == []
+    assert len(outbox.asked) == OK_TRIES
+    assert "did not leave after" in server_log(caplog)
+    assert "@" not in server_log(caplog)
+
+
+def test_the_page_answers_too_many_on_its_own(
+    database: Database, wall: WallClock  # noqa: F811
+) -> None:
+    client = page_app(database, wall, Outbox())
+    token = SafetyStopLinks(SECRET, BASE).token(ANNA)
+    answers = [
+        client.get(STOP_PATH, params={"t": token})
+        for _ in range(PAGE_VIEWS_PER_MINUTE + 1)
+    ]
+    assert {a.status_code for a in answers[:PAGE_VIEWS_PER_MINUTE]} == {200}
+    last = answers[-1]
+    assert last.status_code == 429
+    assert "Too many requests" in last.text
+    assert int(last.headers["retry-after"]) > 0

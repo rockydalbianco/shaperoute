@@ -1,6 +1,6 @@
 # TASK-598 — Le attività dell'orologio in MuW senza registrarle due volte (Garmin, Coros, Suunto)
 
-**Stato**: Parte 0 chiusa · 2026-12-08 (quattro scelte dell'utente); A in main spenta (#2227), privacy #2238; B dopo A
+**Stato**: Parte 0 chiusa · 2026-12-08; A in main spenta (#2227), privacy in main e sul sito (#2238); B = PR #2248, spenta
 **ADR**: ADR-0464 (Accettata)
 **Branch**: `docs/TASK-598-part-0` (solo documenti, nessuna PR: la raccoglie
 il lotto documenti del giorno)
@@ -318,11 +318,30 @@ docs/DECISIONS.md           (ADR-0464, a scelte chiuse)
   (giorno dell'ingresso in main, app e sito insieme) approvate
   dall'utente il 2026-12-09 alle 18:11:51Z; solo iPhone (Android con la
   parte D, frase sua). PR #2238 (`feat/TASK-598-a-privacy`, cd565fd2),
-  13 file; il testo esatto è nel corpo della PR.
-- **Resta**: #2238 in main; copia del sito; accensione
-  (`HEALTH_ROUTES_ON = true`) con un OTA — passi del Coordinatore, ognuno
-  col sì dell'utente. Poi la parte B (la scheda che propone), da main,
-  ricontrollando `screens/FeedScreen.tsx` contro 592 D.
+  13 file; il testo esatto è nel corpo della PR. In main; sito copiato
+  da main b4493bc4 il 2026-12-08 alle 19:41Z (data «9 December 2026»).
+- **Resta**: accensione (`HEALTH_ROUTES_ON = true`) con un OTA: la
+  chiede il Coordinatore all'utente, poi una PR di una riga. Vale per A e
+  per B insieme.
+
+## Parte B — «New from your watch» (2026-12-10)
+
+- **Codice**: PR #2248 (`feat/TASK-598-b-new-workouts-card`), dietro lo
+  stesso `HEALTH_ROUTES_ON`. File: `health/newWorkouts.ts` (+test),
+  `imports/NewWorkoutsCard.tsx` (+test), l'aggancio in
+  `screens/FeedScreen.tsx`, `i18n/{it,de,es,fr}.ts`.
+- **Come funziona**: cerca solo col Feed sullo schermo e quando l'app torna
+  in primo piano, mai in background; non chiede mai il permesso di Salute
+  (senza permesso, niente scheda). Nuovi = con percorso, dopo l'ultimo
+  «Not now» (la prima volta gli ultimi 7 giorni), non già in MuW; al
+  massimo 10 percorsi letti per volta.
+- **Il file di «Not now»** (`new-workouts.json` sul telefono): solo l'ora
+  d'inizio dell'ultimo allenamento rimandato; non va al server, non è
+  nella copia dei dati, «Delete account» non lo toglie (come la scheda del
+  Feed); è del telefono, non dell'account.
+- **Traduzioni della scheda** (it/de/es/fr, 3 testi; «Add» e «Not now»
+  c'erano già): approvate dall'utente il 2026-12-10 alle 04:43Z
+  («Approvo»); il testo è nel corpo della PR.
 
 ## Esito
 

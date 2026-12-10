@@ -216,3 +216,12 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
   file didn't come. Try again.», niente condiviso. Testi della §6 in un
   blocco «TASK-599 part A3». Accensione: PR di una riga dopo il passo del
   server con #2239, col sì dell'utente dato a fork 6.
+- 2026-12-08 — #2243 (18:45Z, `001e6b0a`) e #2239 (18:47Z, `dab0bcd7`)
+  unite da fork 6 al verde; entrambe dentro main b0ecb2c8, la base del
+  passo 50 del server.
+- 2026-12-10 — accensione pronta in bozza: PR #2254
+  (`feat/TASK-599-a4-course-file-on`, 0364f013): `COURSE_FILE_ON = true` e
+  i 7 render dei test vecchi del bottone fissati a spento. Si unisce solo
+  dopo il passo del server con `/course` e col sì dell'utente dato a fork 6;
+  poi OTA. Resta: B (invio diretto) dopo gli account di 598; C, prove al
+  polso, al taglio nativo.

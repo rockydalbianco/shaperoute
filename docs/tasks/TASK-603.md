@@ -128,6 +128,17 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
   each day. It all stays on your phone: MuW does not send it to its
   server.» Il file della privacy si tocca solo col turno del Coordinatore;
   battito a riposo e HRV (parte D) allungheranno la frase, con un nuovo sì.
+  Traduzioni en/de/es/fr della frase approvate (2026-12-10, «Approvo»):
+  PR #2263, entra dopo quella di 602.
+- **Testi di B2** (2026-12-10): i 24 testi italiani «Approvo» (il maschile
+  «stanco» resta), de/es/fr «Approvo». #2253 «pronta» a c5d21cb6.
+- **Notifica delle 7:30** (2026-12-10, «No, accesa»): parte **accesa**, si
+  spegne o si sposta dalla pagina «Pronto oggi?». Deciso dall'agente su
+  delega: il permesso di iOS si chiede una volta sola, la prima volta che
+  la scheda «Pronto oggi?» compare su «Today» (mai all'apertura dell'app);
+  se l'utente rifiuta non si programma niente e l'interruttore lo dice.
+  Notifica sempre locale (`expo-notifications`, come `stretch/morning.ts`),
+  mai push dal server.
 
 ## Parti (proposta)
 

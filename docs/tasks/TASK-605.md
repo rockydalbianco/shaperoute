@@ -179,12 +179,21 @@ Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
    per chi la vuole. 8 controlli di base, da 5 a 15. Il controllo si
    prende a 20 m, con una vibrazione e il tempo dal controllo prima.
    Rogaining in una parte dopo, se lo vuoi.
+   **Risposta** («Sì, così», 2026-12-10): tutto come proposto.
+5. **Ghiaccio**: «Ice skating» / «Pattinaggio su ghiaccio» ⛸️, solo
+   registrazione, niente forma sul lago ghiacciato (MuW non sa quanto è
+   spesso il ghiaccio, e un percorso disegnato inviterebbe a uscirci).
+   L'avviso esce una volta, al primo avvio dello sport, e si rilegge dalla
+   pagina dello sport:
+
+   | Inglese | Italiano |
+   |---|---|
+   | Before you skate on natural ice | Prima di pattinare su ghiaccio naturale |
+   | Go only where the ice is checked and skating is allowed. | Vai solo dove il ghiaccio è controllato e pattinare è permesso. |
+   | MuW cannot know how thick the ice is. | MuW non può sapere quanto è spesso il ghiaccio. |
+   | Never skate alone on a lake, and keep away from streams, outlets and reeds. | Mai da solo su un lago, e lontano da immissari, emissari e canneti. |
+
    *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
-5. **Ghiaccio**: solo registrazione, niente forma sul lago ghiacciato
-   (MuW non sa quanto è spesso il ghiaccio, e un percorso disegnato inviterebbe
-   a uscirci). Avviso alla prima uscita all'aperto (bozza in inglese:
-   «Natural ice: go only where the ice is checked and skating is allowed.
-   MuW cannot know how thick the ice is.»).
 6. **Corsa sul prato**: nome «Grass run» / «Corsa sul prato», 🌿;
    0,3–2 km; solo nei parchi pubblici.
 7. **I testi** in inglese, italiano, tedesco, francese e spagnolo: una

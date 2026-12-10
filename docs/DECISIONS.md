@@ -744,7 +744,9 @@ sull'acqua in TASK-533 G (ADR-0428, precisazione B).
   ciclabili, senza sentieri, marciapiedi, sterrati brutti né tratti a
   piedi), zone tagliate sul server dall'estratto OSM (`zone_extract.py`,
   ADR-0119), solo dal server; distanze 40–100 km, il tetto vero dal banco.
-- **Orienteering** (`orienteering`): il percorso dalla rete `hike`; un
+- **Orienteering** (`orienteering`, scelta 4 dell'utente, 2026-12-10,
+  «Sì, così»: 🧭, 2–15 km, linea nascosta con «Show the line», 8 controlli
+  da 5 a 15, presi a 20 m): il percorso dalla rete `hike`; un
   modulo nuovo sceglie i punti di controllo sul percorso già disegnato
   (nodi del grafo, angoli della forma prima), senza cambiarlo; nel GPX come
   `<wpt>` numerati. Rogaining dopo.

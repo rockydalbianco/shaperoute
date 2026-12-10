@@ -582,8 +582,9 @@ vale per uno sport di cui il server non ha il nome.
   dall'utente (tabella sopra); «#2245 pronta» mandato al Coordinatore, che
   unisce.
 - **Passi sul server** (del Coordinatore, col sì dell'utente): 0113 fatta
-  col passo 49 (2026-12-08); 0117 e 0118 coi prossimi. Tutto dietro
-  `LIVE_MAP_ON` spento.
+  col passo 49 (2026-12-08); 0117 fatta col passo 50 (2026-12-10 05:07
+  UTC, server a `b0ecb2c8`, tabelle del tifo vuote); 0118 col passo 51,
+  dopo la #2245. Tutto dietro `LIVE_MAP_ON` spento.
 - 2026-12-10: **parte D in due PR** (via del Coordinatore, fork 6).
   **D1 = PR #2257, bozza** (`feat/TASK-592-d1-live-map-client`): solo file
   nuovi in `apps/mobile/src/liveMap/` — `liveMapOn.ts` (`LIVE_MAP_ON =

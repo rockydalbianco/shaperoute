@@ -180,7 +180,7 @@ Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
    |---|---|
    | Long routes also use busy roads. Check the route before you set off. | I percorsi lunghi passano anche su strade trafficate. Guarda il percorso prima di partire. |
 
-   *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
+   **Risposta** («Sì, così», 2026-12-10): tutto come proposto.
 4. **Orienteering**: nome «Orienteering» in tutte le lingue, 🧭; 2–15 km
    sulla rete `hike`. Sulla mappa solo i controlli numerati, la linea
    nascosta: la forma «appare» quando li hai presi tutti; «Show the line»
@@ -209,8 +209,30 @@ Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
    parole né disegni: su un prato non ci stanno); solo nei parchi e prati
    pubblici; conta nel gioco come la corsa (è a piedi). Nessun avviso.
    **Risposta** («Sì, così», 2026-12-10): tutto come proposto.
-7. **I testi** in inglese, italiano, tedesco, francese e spagnolo: una
-   tabella per parte, approvata prima del codice di quella parte.
+7. **I testi** in inglese, italiano, tedesco, francese e spagnolo.
+   Proposta: adesso quelli già scelti (nomi, avviso del ghiaccio, avviso
+   del cicloturismo, «Show the line»); gli altri testi di ogni parte (per
+   esempio i controlli dell'orienteering) in una tabella approvata prima
+   del codice di quella parte. «… without a route» non cambia: e-bike e
+   cicloturismo usano «Ride without a route», orienteering e prato «Run
+   without a route», il ghiaccio «Skate without a route», che ci sono già.
+   Bozza (tu nelle lingue che lo usano, come il resto dell'app):
+
+   | Inglese | Italiano | Tedesco | Francese | Spagnolo |
+   |---|---|---|---|---|
+   | E-bike | E-bike | E-bike | E-bike | E-bike |
+   | Orienteering | Orienteering | Orienteering | Orienteering | Orienteering |
+   | Ice skating | Pattinaggio su ghiaccio | Eislaufen | Patinage sur glace | Patinaje sobre hielo |
+   | Grass run | Corsa sul prato | Lauf auf der Wiese | Course sur l'herbe | Carrera sobre césped |
+   | Bike touring | Cicloturismo | Radtour | Cyclotourisme | Cicloturismo |
+   | Show the line | Mostra la linea | Linie zeigen | Afficher la ligne | Mostrar la línea |
+   | Before you skate on natural ice | Prima di pattinare su ghiaccio naturale | Bevor du auf Natureis läufst | Avant de patiner sur glace naturelle | Antes de patinar sobre hielo natural |
+   | Go only where the ice is checked and skating is allowed. | Vai solo dove il ghiaccio è controllato e pattinare è permesso. | Geh nur dort aufs Eis, wo es geprüft und Eislaufen erlaubt ist. | Va seulement là où la glace est contrôlée et où patiner est autorisé. | Ve solo donde el hielo está controlado y se permite patinar. |
+   | MuW cannot know how thick the ice is. | MuW non può sapere quanto è spesso il ghiaccio. | MuW kann nicht wissen, wie dick das Eis ist. | MuW ne peut pas savoir quelle est l'épaisseur de la glace. | MuW no puede saber qué grosor tiene el hielo. |
+   | Never skate alone on a lake, and keep away from streams, outlets and reeds. | Mai da solo su un lago, e lontano da immissari, emissari e canneti. | Lauf nie allein auf einem See und halte Abstand zu Zu- und Abflüssen und Schilf. | Ne patine jamais seul sur un lac et reste loin des arrivées et sorties d'eau et des roseaux. | Nunca patines solo en un lago y mantente lejos de entradas y salidas de agua y de los juncos. |
+   | Long routes also use busy roads. Check the route before you set off. | I percorsi lunghi passano anche su strade trafficate. Guarda il percorso prima di partire. | Lange Strecken führen auch über stark befahrene Straßen. Sieh dir die Strecke vor dem Start an. | Les longs parcours empruntent aussi des routes fréquentées. Regarde le parcours avant de partir. | Las rutas largas también pasan por carreteras con tráfico. Mira la ruta antes de salir. |
+
+   *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
 
 ## File occupati da altri (da non toccare)
 

@@ -740,7 +740,9 @@ sull'acqua in TASK-533 G (ADR-0428, precisazione B).
   Scelta 2 dell'utente (2026-12-10, «Sì, così»): «E-bike» in tutte le
   lingue, ⚡, record suoi, fuori dal gioco delle forme, Strava
   `EBikeRide`, Salute come bici.
-- **Cicloturismo** (`bike_touring`): una rete nuova `touring` (strade e
+- **Cicloturismo** (`bike_touring`, scelta 3 dell'utente, 2026-12-10,
+  «Sì, così»: 🧳, record suoi, fuori dal gioco, l'avviso sulle strade
+  trafficate sotto ogni percorso): una rete nuova `touring` (strade e
   ciclabili, senza sentieri, marciapiedi, sterrati brutti né tratti a
   piedi), zone tagliate sul server dall'estratto OSM (`zone_extract.py`,
   ADR-0119), solo dal server; distanze 40–100 km, il tetto vero dal banco.

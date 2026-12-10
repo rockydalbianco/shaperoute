@@ -65,7 +65,9 @@ function workout(id: string, startMs: number): RouteWorkout {
   };
 }
 
-function reader(workouts: RouteWorkout[]): HealthRoutes & { workouts: jest.Mock } {
+function reader(
+  workouts: RouteWorkout[],
+): HealthRoutes & { workouts: jest.Mock; track: jest.Mock } {
   return {
     ask: jest.fn(async () => {}),
     workouts: jest.fn(async () => workouts),
@@ -96,7 +98,8 @@ async function show(
           ...nothing,
           signedIn: true,
           recordImported: () => true,
-          alreadyKept: async () => false,
+          owner: 7,
+          list: [],
           ...door,
         }}
       >
@@ -141,7 +144,8 @@ test("nothing is read while the Feed is not on the screen", async () => {
   expect(screen.queryByTestId("new-workouts-card")).toBeNull();
   await rerender(true);
   expect(await screen.findByTestId("new-workouts-card")).toBeTruthy();
-  expect(routes.workouts).toHaveBeenCalledWith(NOW);
+  // Only the workouts of the last days are asked for.
+  expect(routes.workouts).toHaveBeenCalledWith(NOW, NOW - 7 * 24 * HOUR);
 });
 
 test("nothing is asked: the card never opens Apple Health's sheet", async () => {
@@ -151,9 +155,50 @@ test("nothing is asked: the card never opens Apple Health's sheet", async () => 
   expect(routes.ask).not.toHaveBeenCalled();
 });
 
-test("a workout already in MuW is no card", async () => {
-  await show(reader([workout("coros", NOW - HOUR)]), { alreadyKept: async () => true });
-  await waitFor(() => expect(screen.queryByTestId("new-workouts-card")).toBeNull());
+test("a workout already in MuW, the same outing in «My activities», is no card", async () => {
+  const run = {
+    id: "muw-run",
+    started_at: new Date(NOW - HOUR + 60_000).toISOString(),
+    duration_s: 58 * 60,
+  } as ActivitiesDoor["list"][number];
+  const routes = reader([workout("coros", NOW - HOUR)]);
+  await show(routes, { list: [run] });
+  await waitFor(() => expect(routes.workouts).toHaveBeenCalled());
+  await act(async () => {});
+  expect(screen.queryByTestId("new-workouts-card")).toBeNull();
+  // Told by its time alone: the route is not even read.
+  expect(routes.track).not.toHaveBeenCalled();
+});
+
+test("nothing leaves the phone: no request to the API, no key in the logs", async () => {
+  // TASK-598 part F (the scan of 2026-12-10): the card used to ask
+  // GET /activities/{key} for each workout it read.
+  const fetchSpy = jest.spyOn(globalThis, "fetch");
+  const logs = (["log", "info", "warn", "error", "debug"] as const).map((level) =>
+    jest.spyOn(console, level).mockImplementation(() => {}),
+  );
+  const alreadyKept = jest.fn(async () => false);
+  try {
+    await show(reader([workout("a", NOW - HOUR), workout("b", NOW - 3 * HOUR)]), {
+      alreadyKept,
+    });
+    expect(await screen.findByTestId("new-workouts-card")).toBeTruthy();
+    await act(async () => {
+      for (const [, handler] of (AppState.addEventListener as jest.Mock).mock.calls) {
+        handler("active");
+      }
+    });
+    expect(fetchSpy.mock.calls.map(([url]) => String(url))).toEqual([]);
+    expect(alreadyKept).not.toHaveBeenCalled();
+    for (const log of logs) {
+      expect(log).not.toHaveBeenCalled();
+    }
+  } finally {
+    fetchSpy.mockRestore();
+    for (const log of logs) {
+      log.mockRestore();
+    }
+  }
 });
 
 test("«Not now» hides the card and keeps the newest start as its mark", async () => {

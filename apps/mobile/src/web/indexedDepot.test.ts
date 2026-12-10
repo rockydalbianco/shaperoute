@@ -18,14 +18,30 @@ type Handler = (() => void) | null;
  */
 function fakeIndexedDB() {
   const databases = new Map<string, Map<string, Map<unknown, unknown>>>();
-  const state = { failOpen: false, fullDisk: false, opens: 0 };
+  const state = { failOpen: false, fullDisk: false, bornClosed: false, opens: 0 };
+  /** Every connection opened, the latest last. */
+  const connections: {
+    closed: boolean;
+    onclose: Handler;
+    onversionchange: Handler;
+    close(): void;
+  }[] = [];
   const later = (run: () => void) => void Promise.resolve().then(run);
 
   function database(stores: Map<string, Map<unknown, unknown>>) {
-    return {
+    const connection = {
+      closed: state.bornClosed,
+      onclose: null as Handler,
+      onversionchange: null as Handler,
+      close() {
+        connection.closed = true;
+      },
       objectStoreNames: { contains: (name: string) => stores.has(name) },
       createObjectStore: (name: string) => void stores.set(name, new Map()),
       transaction(name: string, mode: string) {
+        if (connection.closed) {
+          throw new Error("InvalidStateError");
+        }
         const entries = stores.get(name);
         if (entries === undefined) {
           throw new Error("NotFoundError");
@@ -38,6 +54,7 @@ function fakeIndexedDB() {
           onabort: null as Handler,
           objectStore: () => ({
             getAllKeys: () => ({ result: sortedKeys() }),
+            get: (key: unknown) => ({ result: entries.get(key) }),
             getAll: () => ({ result: sortedKeys().map((key) => entries.get(key)) }),
             put: (value: unknown, key: unknown) =>
               // A browser keeps a copy of what it is given.
@@ -63,6 +80,8 @@ function fakeIndexedDB() {
         return transaction;
       },
     };
+    connections.push(connection);
+    return connection;
   }
 
   const factory = {
@@ -98,6 +117,19 @@ function fakeIndexedDB() {
   return {
     factory: factory as unknown as IDBFactory,
     state,
+    connections,
+    /** The browser closes the connection: the site's data was cleared. */
+    lose() {
+      const connection = connections[connections.length - 1];
+      if (connection !== undefined) {
+        connection.closed = true;
+        connection.onclose?.();
+      }
+    },
+    /** Another page opens a newer version, and asks this one to let go. */
+    askToLetGo() {
+      connections[connections.length - 1]?.onversionchange?.();
+    },
     /** The entries of the depot's store, as the browser holds them. */
     entries: (name: string = DEPOT_NAME) => databases.get(name)?.get(DEPOT_STORE),
   };
@@ -223,5 +255,99 @@ describe("with fileStore", () => {
     await visit.settled();
     expect(visit.files.text(NOTE)).toBe("for now");
     expect(visit.unsaved()).toEqual([NOTE]);
+  });
+});
+
+describe("a connection that does not last", () => {
+  it("is opened again after the browser closed it, and keeps on writing", async () => {
+    const browser = fakeIndexedDB();
+    const depot = indexedDepot(browser.factory);
+    await depot.put(NOTE, bytes("one"));
+    expect(browser.state.opens).toBe(1);
+
+    browser.lose();
+    await depot.put(NOTE, bytes("two"));
+    await depot.put(OTHER, bytes("three"));
+    expect(browser.state.opens).toBe(2);
+    expect(await depot.all()).toEqual([
+      [OTHER, bytes("three")],
+      [NOTE, bytes("two")],
+    ]);
+  });
+
+  it("is let go when another page opens a newer version, and opened again when needed", async () => {
+    const browser = fakeIndexedDB();
+    const depot = indexedDepot(browser.factory);
+    await depot.put(NOTE, bytes("one"));
+    const first = browser.connections[0];
+
+    browser.askToLetGo();
+    // Closed at once: the other page is not left waiting.
+    expect(first?.closed).toBe(true);
+    expect(browser.state.opens).toBe(1);
+
+    await expect(depot.get(NOTE)).resolves.toEqual(bytes("one"));
+    expect(browser.state.opens).toBe(2);
+  });
+
+  it("found gone without a word, opens a new one and tries the call once more", async () => {
+    const browser = fakeIndexedDB();
+    const depot = indexedDepot(browser.factory);
+    await depot.put(NOTE, bytes("one"));
+    // Closed, and no event told the page.
+    const first = browser.connections[0];
+    if (first !== undefined) {
+      first.closed = true;
+    }
+    await depot.put(NOTE, bytes("two"));
+    expect(browser.state.opens).toBe(2);
+    await expect(depot.get(NOTE)).resolves.toEqual(bytes("two"));
+  });
+
+  it("refuses, and does not try for ever, when the new one is gone too", async () => {
+    const browser = fakeIndexedDB();
+    const depot = indexedDepot(browser.factory);
+    await depot.put(NOTE, bytes("one"));
+    browser.state.bornClosed = true;
+    browser.connections.forEach((connection) => (connection.closed = true));
+    await expect(depot.put(NOTE, bytes("two"))).rejects.toThrow("InvalidStateError");
+    // Once more, not in a loop: the first connection, and one new.
+    expect(browser.state.opens).toBe(2);
+    // And the call after it opens again: a refusal does not last the visit.
+    browser.state.bornClosed = false;
+    await depot.put(NOTE, bytes("three"));
+    await expect(depot.get(NOTE)).resolves.toEqual(bytes("three"));
+  });
+
+  it("an older connection's end does not forget the newer one", async () => {
+    const browser = fakeIndexedDB();
+    const depot = indexedDepot(browser.factory);
+    await depot.put(NOTE, bytes("one"));
+    const old = browser.connections[0];
+    browser.lose();
+    await depot.put(NOTE, bytes("two"));
+    expect(browser.state.opens).toBe(2);
+    // The first connection speaks again, late.
+    old?.onclose?.();
+    old?.onversionchange?.();
+    await depot.put(NOTE, bytes("three"));
+    expect(browser.state.opens).toBe(2);
+  });
+});
+
+describe("one file at a time", () => {
+  it("gives a file's bytes, and null for one that is not kept", async () => {
+    const depot = indexedDepot(fakeIndexedDB().factory);
+    await depot.put(NOTE, bytes("one"));
+    await expect(depot.get(NOTE)).resolves.toEqual(bytes("one"));
+    await expect(depot.get(OTHER)).resolves.toBeNull();
+  });
+
+  it("gives the addresses kept, without the bytes", async () => {
+    const depot = indexedDepot(fakeIndexedDB().factory);
+    await depot.put(NOTE, bytes("one"));
+    await depot.put(OTHER, bytes("two"));
+    await depot.remove(NOTE);
+    await expect(depot.keys()).resolves.toEqual([OTHER]);
   });
 });

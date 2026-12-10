@@ -24,6 +24,7 @@ import { DAY_NOTES_FILE } from "../ski/dayNotesStore";
 import { SKI_DAY_FILE } from "../ski/skiDayStore";
 import { forgetDrawingsOf } from "../social/drawingOutbox";
 import { forgetAllPhotosOf } from "../social/drawingPhotos";
+import { FEELING_FILE } from "../readiness/feelingStore";
 import { forgetPhotoPostsOf } from "../social/photoPostOutbox";
 import { forgetVisibilityOf } from "../social/visibilityChoice";
 import { COPY_SUFFIX, keptList } from "../storage/keptList";
@@ -120,6 +121,8 @@ export function forgetPhoneDataOf(owner: number): void {
     // part B6b).
     INDOOR_MATCH_FILE,
     INDOOR_OUTBOX_FILE,
+    // This morning's «How do you feel?» (TASK-603 part B2).
+    FEELING_FILE,
   ]) {
     forgetOwnedFile(name, owner);
     forgetOwnedFile(`${name}${COPY_SUFFIX}`, owner);

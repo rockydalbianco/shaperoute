@@ -20,8 +20,10 @@ import { LIVE_MAP_TONES, type LiveMapColours, toneOf } from "./sportColour";
  * middle: the page draws that centre as it came and knows nothing finer.
  * A dot, a zone and a ring take the colour of the kind of sport
  * (`sportColour.ts`), never the yellow, which is the route's; who is
- * paused is fainter; one's own dot has the text's colour around it. A tap
- * on somebody tells who, a tap elsewhere tells that. The attribution of
+ * paused is fainter; one's own dot has the text's colour around it. The
+ * one chosen has a ring around it that widens and fades, again and again
+ * (the look the user chose on 2026-12-08); still, with «Reduce Motion». A
+ * tap on somebody tells who, a tap elsewhere tells that. The attribution of
  * OpenStreetMap is always visible, never folded.
  *
  * The phone calls `window.liveMap.*`; the page tells `ready`, `loaded`,
@@ -40,6 +42,12 @@ export const SELECTED_RADIUS = 12;
 /** The ring in the middle of a zone: it stays in sight when the map is far
  * and the zone a few pixels. */
 export const RING_RADIUS = 6;
+/** The ring around the one chosen: from the dot's edge out to here, in
+ * PULSE_MS, then back at once. */
+export const PULSE_RADIUS = 26;
+export const PULSE_MS = 1400;
+/** With «Reduce Motion» the ring stays here, and does not move. */
+export const PULSE_STILL_RADIUS = 18;
 export const ATTRIBUTION = "© OpenStreetMap contributors";
 
 /**
@@ -127,7 +135,10 @@ ${MAPLIBRE_SCRIPT_SLOT}
   var TONE = ${tone};
   var TAPPED = ["live-dot", "live-ring", "live-zone"];
   var FAINT = ["case", ["get", "paused"], 0.5, 1];
+  var NOBODY = ["==", ["get", "id"], ""];
+  var STILL = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var selected = null;
+  var pulsing = null;
 
   function post(message) {
     if (window.ReactNativeWebView) {
@@ -190,6 +201,21 @@ ${MAPLIBRE_SCRIPT_SLOT}
           "circle-stroke-color": TONE,
           "circle-stroke-width": 1.5,
           "circle-stroke-opacity": 0.7,
+        },
+      });
+      map.addLayer({
+        id: "live-pulse",
+        type: "circle",
+        source: "live",
+        filter: NOBODY,
+        paint: {
+          "circle-radius": STILL ? ${PULSE_STILL_RADIUS} : ${SELECTED_RADIUS},
+          "circle-opacity": 0,
+          "circle-stroke-color": TONE,
+          "circle-stroke-width": 2,
+          "circle-stroke-opacity": STILL ? 0.6 : 0.9,
+          "circle-radius-transition": { duration: 0 },
+          "circle-stroke-opacity-transition": { duration: 0 },
         },
       });
       map.addLayer({
@@ -257,6 +283,35 @@ ${MAPLIBRE_SCRIPT_SLOT}
     map.setFeatureState({ source: "live", id: id }, { selected: on });
   }
 
+  function ring(radius, opacity, ms) {
+    map.setPaintProperty("live-pulse", "circle-radius-transition", { duration: ms });
+    map.setPaintProperty("live-pulse", "circle-stroke-opacity-transition", { duration: ms });
+    map.setPaintProperty("live-pulse", "circle-radius", radius);
+    map.setPaintProperty("live-pulse", "circle-stroke-opacity", opacity);
+  }
+
+  /** One beat: back at the dot's edge at once, then out and gone. */
+  function beat() {
+    ring(${SELECTED_RADIUS}, 0.9, 0);
+    setTimeout(function () {
+      if (pulsing !== null) {
+        ring(${PULSE_RADIUS}, 0, ${PULSE_MS - 100});
+      }
+    }, 50);
+  }
+
+  function pulse(id) {
+    if (pulsing !== null) {
+      clearInterval(pulsing);
+      pulsing = null;
+    }
+    map.setFilter("live-pulse", id === null ? NOBODY : ["==", ["get", "id"], id]);
+    if (id !== null && !STILL) {
+      pulsing = setInterval(beat, ${PULSE_MS});
+      beat();
+    }
+  }
+
   function setDots(collection) {
     if (typeof map === "undefined" || !map.getSource("live")) {
       return;
@@ -278,6 +333,7 @@ ${MAPLIBRE_SCRIPT_SLOT}
     if (id !== null) {
       mark(id, true);
     }
+    pulse(id);
   }
 
   function center(lat, lon, zoom) {

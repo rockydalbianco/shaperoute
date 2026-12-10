@@ -4291,6 +4291,50 @@ cui tiene i numeri.
   live» (scelta 3); mai da sola. Mentre si registra, la propria scheda
   programmata nella fila ha «Start live». La push «… is live» toccata apre
   la schermata dal vivo, col nome di chi la fa letto dalla programmata.
+- **La mappa Live** (TASK-592 parte D, ADR-0456; scelte 1, 2, 4, 6, 7 e
+  14, testi e aspetto approvati l'8-12-2026). Tutto dietro `LIVE_MAP_ON`
+  (spento): da spento non c'è né la riga, né l'impostazione, né una
+  richiesta. Prima di «Plan a live», la riga «Map ›» in una card sua, col
+  quadratino azzurro e dentro un punto nel suo anello (per VoiceOver «Live
+  map»). Apre la mappa a tutto schermo sopra l'app (`liveMap/LiveMapScreen`):
+  chi è fuori adesso nel riquadro che la mappa mostra, chiesto quando la
+  mappa si ferma (non più di una volta ogni 2,5 s) e ogni 30 s; mai con
+  l'app dietro un'altra. Chi si segue è un punto pieno col nome sotto (da
+  vicino); gli altri una zona attorno al centro della cella che manda il
+  server, con un anello in mezzo: l'app non sa niente di più fine. Punto,
+  zona e anello hanno **un colore per tipo di sport** (`liveMap.*` in
+  `tokens.ts`: a piedi arancio, ruote verde, acqua azzurro, campo verde
+  acqua, neve blu ghiaccio, aria indaco, il resto viola; mai il giallo, che
+  è del percorso; il rosa resta al tifo); chi è in pausa è più tenue; il
+  proprio punto ha il bordo del colore del testo. In alto tre vetri:
+  «✕» (Close), la capsula «{count} live now» col puntino rosso («{count}+
+  live now» se il server ne ha di più; «Nobody is out right now» se non
+  c'è nessuno; «No connection. Try again when you are online.» senza
+  rete; niente prima della prima risposta) e il pulsante col segno della
+  mappa, che apre «Who can see me on the Live map» in un pannello in
+  basso. Un tocco su una persona apre la sua **card di vetro**: foto,
+  nome, lo sport col pallino del suo colore («· Paused» in pausa),
+  «Distance» e «Time» in due riquadri coi numeri grandi; chi si segue ha
+  «Watch live» (apre la schermata dal vivo sopra la mappa), «Message» e
+  «Profile»; gli altri «Approximate position» e «Profile» soltanto; la
+  propria card non ha pulsanti. Attorno alla persona scelta un anello del
+  suo colore si allarga e svanisce, di continuo (fermo con «Riduci
+  movimento»). «Profile» e «Message» chiudono prima la mappa. Un tocco
+  fuori chiude la card. La mappa parte dove il telefono era l'ultima
+  volta, se l'app può già leggerlo: non lo chiede mai, e al server va
+  solo il riquadro.
+  In «Settings», fra le preferenze, la riga «Live map» col valore scelto;
+  aperta mostra «Who can see me on the Live map» e le tre scelte con la
+  loro spiegazione: «Nobody» («You are not on the map.»), «Followers»
+  («Followers see where you are while you are active, on the map and in
+  their Feed.»), «Everyone» («Everyone else sees an approximate dot, never
+  your start or finish.»). «Everyone» chiede la prima volta «I am 18 or
+  older» (lo tiene l'API). Con «Followers» o «Everyone», alla fine del
+  conto alla rovescia di un'attività l'app apre da sola una live senza
+  link per chi segue e la mette sulla mappa; se la mappa non la prende, la
+  chiude subito. Una live già aperta (il volo con «Share live at start»)
+  va sulla mappa così com'è, col suo link, e non viene mai chiusa da qui
+  (scelta 14). Il tifo, la campanella e «Invite» arrivano con la parte E.
 - **La live diventa il post** (TASK-468 parte B2b2, scelta 5; testi
   approvati il 2026-11-12). Se la registrazione è partita da una live
   programmata («Start live»), alla fine il modulo di «Save» chiede una volta

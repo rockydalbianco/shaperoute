@@ -33,13 +33,16 @@ export type LiveMapState = {
   more: boolean;
   /** The last request went wrong: what is shown may be a little old. */
   stale: boolean;
+  /** The API has answered for this map, well or not: before that an empty
+   * map says nothing about who is out. */
+  answered: boolean;
 };
 
-const EMPTY: LiveMapState = { dots: [], more: false, stale: false };
+const EMPTY: LiveMapState = { dots: [], more: false, stale: false, answered: false };
 
 /** What came, and for which account's map: another one starts empty. */
-type Held = LiveMapState & { of: LiveMapApi | null };
-const NOTHING: Held = { ...EMPTY, of: null };
+type Held = Omit<LiveMapState, "answered"> & { of: LiveMapApi | null };
+const NOTHING: Held = { dots: [], more: false, stale: false, of: null };
 
 /** `api` the same object between renders (useMemo), null without an account
  * or with the map closed; `box` the same object until the map moves, null
@@ -102,7 +105,7 @@ export function useLiveMap(
       failed += 1;
       setHeld((before) =>
         failed >= FAILED_MOST || before.of !== api
-          ? { ...EMPTY, stale: true, of: api }
+          ? { dots: [], more: false, stale: true, of: api }
           : { ...before, stale: true },
       );
     };
@@ -153,6 +156,6 @@ export function useLiveMap(
       return EMPTY;
     }
     const { dots, more, stale } = held;
-    return { dots, more, stale };
+    return { dots, more, stale, answered: true };
   }, [api, held, on]);
 }

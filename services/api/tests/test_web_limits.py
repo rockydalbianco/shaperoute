@@ -13,6 +13,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 from route_engine.network import FileSource
 
@@ -550,7 +551,7 @@ def took(limits: WebLimits, path: str, client: str, status: int = 202) -> bool:
     """One POST of work as web_session.py passes it: let in, then answered."""
     if limits.refused("POST", path, client) is not None:
         return False
-    limits.answered("POST", path, status)
+    limits.answered("POST", path, status, limits.mark())
     return True
 
 
@@ -580,12 +581,17 @@ def test_what_a_client_is_refused_is_not_counted_against_the_webs_work() -> None
     assert not took(limits, "/route-jobs", "d")
 
 
-def test_work_the_api_refused_is_not_counted_against_the_webs() -> None:
+REFUSED_BY_THE_API = (422, 400, 401, 404, 409, 413, 429, 307, 308, 301)
+FAILED_IN_THE_DOING = (500, 502, 503, 504)
+
+
+def test_work_the_api_refused_is_given_back_to_the_web() -> None:
     # X1: three addresses sending bodies the API refuses must not stop
     # everybody else from drawing. Their own minute is spent all the same.
-    limits = WebLimits(Clock(), work=10, web_work=2)
+    # S1: a redirect (a path written with a final slash) is no work either.
+    limits = WebLimits(Clock(), work=12, web_work=2)
     for client in ("a", "b", "c"):
-        for status in (422, 400, 401, 404, 413, 429, 500, 503):
+        for status in REFUSED_BY_THE_API:
             assert took(limits, "/route-jobs", client, status)
         assert took(limits, "/route-jobs", client, 422)
         assert took(limits, "/route-jobs", client, 422)
@@ -595,17 +601,91 @@ def test_work_the_api_refused_is_not_counted_against_the_webs() -> None:
     assert not took(limits, "/route-jobs", "f")
 
 
-def test_only_work_is_counted_as_work() -> None:
+def test_work_that_failed_in_the_doing_stays_counted() -> None:
+    # S2: a 503 after looking for the map, a 500 of the engine: the work
+    # was done, or tried. With many addresses only the web's count holds.
+    for status in FAILED_IN_THE_DOING:
+        limits = WebLimits(Clock(), work=1, web_work=2)
+        assert took(limits, "/routes", "a", status)
+        assert took(limits, "/routes", "b", status)
+        assert not took(limits, "/routes", "c"), status
+
+
+def test_work_is_counted_while_it_runs_not_when_it_is_answered() -> None:
+    # S2, the burst: a hundred addresses asking at once, before the first
+    # of them is answered. Only the web's 30 are let in.
+    limits = WebLimits(Clock(), work=10, web_work=30)
+    let_in = [
+        limits.refused("POST", "/routes", f"10.0.{n}.1") is None for n in range(100)
+    ]
+    assert let_in.count(True) == 30
+    assert let_in[:30] == [True] * 30
+    # And a request that is never answered (the API fell over) stays so.
+    assert limits.refused("POST", "/route-jobs", "another") is not None
+
+
+def test_a_hit_is_given_back_only_to_the_minute_it_was_counted_in() -> None:
+    # A body sent slowly: counted in one minute, refused in the next. It
+    # frees nothing there, or bad bodies would buy room past the web's cap.
+    clock = Clock()
+    limits = WebLimits(clock, work=10, web_work=2)
+    assert limits.refused("POST", "/route-jobs", "slow") is None
+    counted = limits.mark()
+    clock.now += 61
+    assert took(limits, "/route-jobs", "a")
+    assert took(limits, "/route-jobs", "b")
+    limits.answered("POST", "/route-jobs", 422, counted)
+    assert not took(limits, "/route-jobs", "c")
+
+
+def test_nothing_is_given_back_twice_nor_below_nothing() -> None:
+    clock = Clock()
+    limits = WebLimits(clock, work=10, web_work=1)
+    # With nothing counted, an answer frees nothing.
+    limits.answered("POST", "/route-jobs", 422, limits.mark())
+    assert took(limits, "/route-jobs", "a")
+    assert not took(limits, "/route-jobs", "b")
+    # An answer without its mark (never counted here) frees nothing.
+    limits.answered("POST", "/route-jobs", 422)
+    assert not took(limits, "/route-jobs", "c")
+
+
+def test_only_work_is_counted_as_work_and_given_back_as_work() -> None:
     limits = WebLimits(Clock(), web_work=1)
-    limits.answered("GET", "/route-jobs/abc", 200)
-    limits.answered("GET", "/route-jobs", 200)
-    limits.answered("DELETE", "/route-jobs/abc", 204)
-    limits.answered("POST", "/session", 200)
-    limits.answered("GET", "/places", 200)
-    assert limits.refused("POST", "/route-jobs", "a") is None
-    # However the path was spelled.
-    limits.answered("POST", "/Route-Jobs/", 202)
-    assert limits.refused("POST", "/route-jobs", "a") is not None
+    # None of these is work: nothing is counted on the way in.
+    for method, path in (
+        ("GET", "/route-jobs/abc"),
+        ("GET", "/route-jobs"),
+        ("DELETE", "/route-jobs/abc"),
+        ("POST", "/session"),
+        ("GET", "/places"),
+    ):
+        assert limits.refused(method, path, "a") is None
+    # Work, however the path was spelled.
+    assert limits.refused("POST", "/Route-Jobs/", "a") is None
+    counted = limits.mark()
+    assert limits.refused("POST", "/route-jobs", "b") is not None
+    # And none of these answers gives it back.
+    for method, path in (
+        ("GET", "/route-jobs/abc"),
+        ("DELETE", "/route-jobs/abc"),
+        ("POST", "/session"),
+        ("POST", "/stroke-matches"),
+    ):
+        limits.answered(method, path, 404, counted)
+    assert limits.refused("POST", "/route-jobs", "b") is not None
+    limits.answered("POST", "/ROUTE-JOBS/", 307, counted)
+    assert limits.refused("POST", "/route-jobs", "b") is None
+
+
+def test_a_themed_route_stopped_by_the_day_of_searches_frees_its_place() -> None:
+    # It never reaches the API: the web's work is not spent by it.
+    limits = WebLimits(Clock(), web_work=1, searches_a_client_a_day=1)
+    assert limits.refused("GET", "/places", "a") is None
+    for _ in range(3):
+        off = limits.refused("POST", "/themed-route-jobs", "a")
+        assert off is not None and off.status_code == 503
+    assert took(limits, "/route-jobs", "b")
 
 
 def test_a_themed_route_stopped_by_the_webs_work_spends_no_search() -> None:
@@ -1146,7 +1226,7 @@ def stroke(limits: WebLimits, client: str, status: int = 200) -> bool:
     """One stroke as web_session.py passes it: let in, then answered."""
     if limits.refused("POST", "/stroke-matches", client) is not None:
         return False
-    limits.answered("POST", "/stroke-matches", status)
+    limits.answered("POST", "/stroke-matches", status, limits.mark())
     return True
 
 
@@ -1192,14 +1272,29 @@ def test_all_the_web_together_has_its_strokes_a_minute() -> None:
     assert stroke(limits, "d")
 
 
-def test_strokes_the_api_refused_are_not_counted_against_the_webs() -> None:
-    limits = WebLimits(Clock(), strokes=10, web_strokes=2)
+def test_strokes_the_api_refused_are_given_back_to_the_web() -> None:
+    limits = WebLimits(Clock(), strokes=12, web_strokes=2)
     for client in ("a", "b", "c"):
-        for status in (422, 400, 404, 429, 500, 503):
+        for status in REFUSED_BY_THE_API:
             assert stroke(limits, client, status)
     assert stroke(limits, "d")
     assert stroke(limits, "e")
     assert not stroke(limits, "f")
+
+
+def test_strokes_that_failed_or_are_still_drawn_stay_counted() -> None:
+    for status in FAILED_IN_THE_DOING:
+        limits = WebLimits(Clock(), strokes=1, web_strokes=2)
+        assert stroke(limits, "a", status)
+        assert stroke(limits, "b", status)
+        assert not stroke(limits, "c"), status
+    # The burst: before any stroke is answered, the web's 300 and no more.
+    limits = WebLimits(Clock())
+    let_in = [
+        limits.refused("POST", "/stroke-matches", f"10.{n // 250}.{n % 250}.1") is None
+        for n in range(400)
+    ]
+    assert let_in.count(True) == WEB_STROKES_PER_MINUTE
 
 
 def test_the_probe_of_the_strokes_is_a_request_as_any_other() -> None:
@@ -1209,7 +1304,7 @@ def test_the_probe_of_the_strokes_is_a_request_as_any_other() -> None:
     assert stroke(limits, "a")
     for _ in range(20):
         assert limits.refused("GET", "/stroke-matches", "a") is None
-        limits.answered("GET", "/stroke-matches", 204)
+        limits.answered("GET", "/stroke-matches", 204, limits.mark())
     assert stroke(limits, "a")
     assert not stroke(limits, "a")
 
@@ -1275,3 +1370,64 @@ def test_the_whole_api_answers_the_phones_the_way_back_and_the_strokes_as_before
     assert with_web.post("/way-back", headers=WEB).status_code == 404
     assert with_web.get("/stroke-matches", headers=WEB).status_code == 204
     assert with_web.post("/stroke-matches", headers=WEB).status_code == 422
+
+
+def test_a_redirect_is_given_back_through_the_api() -> None:
+    # S1: «POST /route-jobs/», with its final slash and no body, is a job
+    # for the counts (`plain`), and the router answers a redirect without
+    # reading anything. Ten of them must not use up the web's work.
+    client = api(WebLimits(Clock(), work=50, web_work=2, strokes=50, web_strokes=2))
+    for path in ("/route-jobs/", "/stroke-matches/"):
+        for _ in range(10):
+            sent = client.post(path, headers=WEB, follow_redirects=False)
+            assert sent.status_code == 307, path
+    assert client.post("/route-jobs", headers=WEB).status_code == 200
+    assert client.post("/route-jobs", headers=WEB).status_code == 200
+    assert client.post("/route-jobs", headers=WEB).status_code == 429
+    drawn = {"stroke": "drawn"}
+    assert client.post("/stroke-matches", json=drawn, headers=WEB).status_code == 200
+    assert client.post("/stroke-matches", json=drawn, headers=WEB).status_code == 200
+    assert client.post("/stroke-matches", json=drawn, headers=WEB).status_code == 429
+
+
+def test_work_the_api_failed_on_stays_counted_through_the_api() -> None:
+    limits = WebLimits(Clock(), work=50, web_work=2)
+    app = FastAPI()
+
+    @app.post("/routes")
+    def routes() -> JSONResponse:
+        return JSONResponse({"error": {"code": "map_data_unavailable"}}, 503)
+
+    protect(app, Access(key=KEY, posts_per_minute=0))
+    install_web_session(app, WebAccess(key=WEB_KEY), limits)
+    client = TestClient(app)
+    assert client.post("/routes", headers=WEB).status_code == 503
+    assert client.post("/routes", headers=WEB).status_code == 503
+    assert client.post("/routes", headers=WEB).status_code == 429
+    # A phone is asked none of this.
+    assert client.post("/routes", headers=PHONE).status_code == 503
+
+
+def test_a_budget_gives_back_one_hit_of_its_own_window() -> None:
+    clock = Clock()
+    budget = Budget(2, 60.0, clock)
+    assert budget.wait_s("a") == 0
+    assert budget.wait_s("a") == 0
+    assert budget.wait_s("a") > 0
+    budget.give_back("a", clock.now)
+    assert budget.wait_s("a") == 0
+    # Not another client's, not one that was never counted.
+    budget.give_back("b", clock.now)
+    assert budget.wait_s("a") > 0
+    # Not a hit counted before this window began.
+    clock.now += 60
+    assert budget.wait_s("a") == 0
+    assert budget.wait_s("a") == 0
+    budget.give_back("a", clock.now - 30)
+    assert budget.wait_s("a") > 0
+    # Never below nothing: three given back, two to count again.
+    for _ in range(3):
+        budget.give_back("a", clock.now)
+    assert budget.wait_s("a") == 0
+    assert budget.wait_s("a") == 0
+    assert budget.wait_s("a") > 0

@@ -13,9 +13,11 @@ limit on everything:
 - what costs without asking for an account has a smaller budget for each
   client: the searches that spend the place search's quota (SEARCHES), and
   the work the engine and the model do (WORK), which all the web's clients
-  together may ask WEB_WORK_PER_MINUTE times a minute: that one counts
-  only the requests the API took, not those it refused. The limit of
-  access.py on POSTs still applies on top;
+  together may ask WEB_WORK_PER_MINUTE times a minute. That one is counted
+  on the way in, so that it holds for what is running too, and given back
+  when the API refuses the request (a 4xx, a redirect): a body the API
+  does not take holds a place for the moment it takes to say so. The
+  limit of access.py on POSTs still applies on top;
 - a stroke drawn by hand is traced on the roads at every lift of the
   finger (STROKES): the engine too, but small and many, so it has budgets
   of its own, wider, and never spends the work's: a person drawing a word
@@ -268,6 +270,20 @@ class Budget:
             window[1] += 1
             return 0.0
 
+    def give_back(self, client: str, counted: float) -> None:
+        """Takes back one hit of `client` counted at `counted` (the clock's
+        time, just after it was counted). Only in the window it was counted
+        in: a hit of a window that ended frees nothing in the one after."""
+        with self._lock:
+            window = self._windows.get(client)
+            if (
+                window is not None
+                and window[0] <= counted
+                and window[0] + self._window_s > self._clock()
+                and window[1] > 0
+            ):
+                window[1] -= 1
+
     def _clear(self, now: float) -> None:
         self._calls = 0
         self._cleared_at = now
@@ -297,6 +313,7 @@ class WebLimits:
         def budget(limit: int, window_s: float = MINUTE_S) -> Budget:
             return Budget(limit, window_s, clock, max_clients)
 
+        self._clock = clock
         self.all = budget(requests)
         self.searches = budget(searches)
         self.work = budget(work)
@@ -334,40 +351,58 @@ class WebLimits:
             wait = mine.wait_s(who)
             if wait > 0:
                 return too_many(wait)
-        # All the web's work: asked here without counting, and before the
-        # day of the searches, so that a themed route stopped here has
-        # spent no search. It is counted by `answered`, once the API has
-        # taken the request: three addresses sending bodies the API
-        # refuses (422) must not stop everybody else from drawing.
-        if working and self.web_work.full(THE_WEB):
-            return too_many(self.web_work.left_s(THE_WEB))
-        # All the web's strokes, the same way, and apart from its work.
-        if stroking and self.web_strokes.full(THE_WEB):
-            return too_many(self.web_strokes.left_s(THE_WEB))
+        # All the web's work, and apart from it all the web's strokes:
+        # counted here, on the way in, so that the count holds for what is
+        # running and for what fails after the work. `answered` gives the
+        # hit back when the API refuses the request: three addresses
+        # sending bodies the API does not take (422) hold a place for a
+        # moment each, and do not stop everybody else from drawing. Before
+        # the day of the searches: a themed route stopped here has spent
+        # no search.
+        ours = self.web_work if working else self.web_strokes if stroking else None
+        if ours is not None:
+            wait = ours.wait_s(THE_WEB)
+            if wait > 0:
+                return too_many(wait)
         if (method, asked) in SPENDS_THE_SEARCH:
             off = refuse(503, "http_error", SEARCH_OFF[asked])
             # The web's day is asked first, without counting: once it is
             # over, an address never seen before gets its answer and no
             # line in the clients' table, which is kept a day.
-            if self.searches_a_day.full(THE_WEB):
-                return off
-            if self.client_searches_a_day.wait_s(who) > 0:
-                return off
-            if self.searches_a_day.wait_s(THE_WEB) > 0:
+            if (
+                self.searches_a_day.full(THE_WEB)
+                or self.client_searches_a_day.wait_s(who) > 0
+                or self.searches_a_day.wait_s(THE_WEB) > 0
+            ):
+                if ours is not None:
+                    # A themed route that never reaches the API: its place
+                    # among the web's work is free again.
+                    ours.give_back(THE_WEB, self.mark())
                 return off
         return None
 
-    def answered(self, method: str, path: str, status: int) -> None:
-        """What the API answered a request `refused` let in: work it took
-        (not an error) is counted against all the web's, and a stroke
-        against all the web's strokes."""
-        if status >= 400 or method != "POST":
+    def mark(self) -> float:
+        """Now, by the limits' clock: asked right after `refused` let a
+        request in, and handed to `answered` with what the API made of it."""
+        return self._clock()
+
+    def answered(
+        self, method: str, path: str, status: int, counted: float | None = None
+    ) -> None:
+        """What the API answered a request `refused` let in at `counted`
+        (`mark`). Work and strokes the API took (2xx) stay counted against
+        all the web's, and so does what failed in the doing (5xx, or no
+        answer at all); what the API refused (4xx) or sent elsewhere (3xx:
+        a path written with a final slash) is given back."""
+        if method != "POST" or counted is None:
+            return
+        if 200 <= status < 300 or status >= 500:
             return
         asked = plain(path)
         if asked in WORK:
-            self.web_work.wait_s(THE_WEB)
+            self.web_work.give_back(THE_WEB, counted)
         elif asked in STROKES:
-            self.web_strokes.wait_s(THE_WEB)
+            self.web_strokes.give_back(THE_WEB, counted)
 
     def preflight_refused(self, client: str) -> JSONResponse | None:
         wait = self.preflights.wait_s(client_key(client))

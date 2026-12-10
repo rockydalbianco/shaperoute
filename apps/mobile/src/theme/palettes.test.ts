@@ -111,6 +111,15 @@ test("with no choice the app is dark at its darkest (ADR-0046), warm (ADR-0293)"
       label: "#908980",
       labelHalo: "#100F0C",
     },
+    liveMap: {
+      foot: "#F5A066",
+      wheels: "#4FD08A",
+      water: "#4DD2FF",
+      field: "#3DD6C3",
+      snow: "#6CB4FF",
+      air: "#8F8CFF",
+      other: "#B892FF",
+    },
   });
   expect(statusBarStyle).toBe("light");
 });

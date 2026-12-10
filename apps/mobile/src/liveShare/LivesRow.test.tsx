@@ -11,6 +11,7 @@ import { StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { AccountState } from "../account/useAccount";
+import { MessagesContext, type MessagesDoor } from "../messages/messagesDoor";
 import { FollowsContext } from "../social/followsDoor";
 import { color, radius } from "../theme/tokens";
 import { distanceLabel } from "../units/format";
@@ -20,6 +21,29 @@ jest.mock("./LiveViewScreen", () => ({
   LiveViewScreen: ({ shareId, name }: { shareId: string; name: string }) => {
     const { Text } = jest.requireActual("react-native");
     return <Text>{`watching ${name} ${shareId}`}</Text>;
+  },
+}));
+
+jest.mock("../liveMap/LiveMapScreen", () => ({
+  LiveMapScreen: (props: {
+    apiUrl: string;
+    token: string;
+    onClose: () => void;
+    onProfile: (person: unknown) => void;
+    onMessage?: (person: unknown) => void;
+  }) => {
+    const { Text } = jest.requireActual("react-native");
+    const who = { public_id: "p", username: "ada", photo: null };
+    return (
+      <>
+        <Text>{`the map of ${props.apiUrl} ${props.token}`}</Text>
+        <Text onPress={props.onClose}>close the map</Text>
+        <Text onPress={() => props.onProfile(who)}>a profile</Text>
+        {props.onMessage !== undefined && (
+          <Text onPress={() => props.onMessage?.(who)}>a message</Text>
+        )}
+      </>
+    );
   },
 }));
 
@@ -40,17 +64,34 @@ function server(lives: LiveItem[]) {
   });
 }
 
-async function show(fetchFn: ReturnType<typeof server>): Promise<void> {
+async function show(
+  fetchFn: ReturnType<typeof server>,
+  liveMap?: boolean,
+  doors: { openProfile?: () => void; messages?: Partial<MessagesDoor> } = {},
+): Promise<void> {
+  const row = (
+    <LivesRow
+      fetchFn={fetchFn as unknown as typeof fetch}
+      apiKey={null}
+      liveMap={liveMap}
+    />
+  );
   await render(
     <SafeAreaProvider initialMetrics={initialMetrics}>
       <FollowsContext.Provider
         value={{
           apiUrl: API,
           account: { state: SIGNED_IN, sessionEnded: () => {} },
-          openProfile: () => {},
+          openProfile: doors.openProfile ?? (() => {}),
         }}
       >
-        <LivesRow fetchFn={fetchFn as unknown as typeof fetch} apiKey={null} />
+        {doors.messages === undefined ? (
+          row
+        ) : (
+          <MessagesContext.Provider value={doors.messages as MessagesDoor}>
+            {row}
+          </MessagesContext.Provider>
+        )}
       </FollowsContext.Provider>
     </SafeAreaProvider>,
   );
@@ -117,4 +158,61 @@ test("«Start live» on one's own planned live only while a recording goes on", 
   await show(server([mine]));
   expect(screen.queryByTestId(`lives-start-${mine.id}`)).toBeNull();
   expect(screen.queryByTestId(`lives-remind-${mine.id}`)).toBeNull();
+});
+
+test("no «Map» while the Live map is off (LIVE_MAP_ON)", async () => {
+  await show(server([going]));
+  expect(screen.queryByTestId("lives-map")).toBeNull();
+  await show(server([going]), false);
+  expect(screen.queryByTestId("lives-map")).toBeNull();
+});
+
+test("on, «Map» is the first row, with the map's square, and opens the Live map", async () => {
+  await show(server([going]), true);
+  const row = screen.getByTestId("lives-row");
+  expect(row.props.children[0]).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Live map" })).toBeOnTheScreen();
+  expect(screen.getByText("Map")).toBeOnTheScreen();
+  const card = StyleSheet.flatten(screen.getByTestId("lives-map-card").props.style);
+  expect(card.borderRadius).toBe(radius.group);
+  const square = screen.getByTestId("lives-map-square", {
+    includeHiddenElements: true,
+  });
+  expect(StyleSheet.flatten(square.props.style).backgroundColor).toBe(
+    color.liveMap.water,
+  );
+  expect(screen.queryByText(/^the map of/)).toBeNull();
+  await fireEvent.press(screen.getByTestId("lives-map"));
+  expect(
+    screen.getByText(`the map of ${API} ${(session as Session).token}`),
+  ).toBeOnTheScreen();
+  await fireEvent.press(screen.getByText("close the map"));
+  expect(screen.queryByText(/^the map of/)).toBeNull();
+});
+
+test("a profile or a conversation from the map closes the map first", async () => {
+  const openProfile = jest.fn();
+  const openConversation = jest.fn();
+  await show(server([]), true, {
+    openProfile,
+    messages: { unread: { unread: 0, requests: 0 } as never, openConversation },
+  });
+  await fireEvent.press(screen.getByTestId("lives-map"));
+  await fireEvent.press(screen.getByText("a profile"));
+  expect(openProfile).toHaveBeenCalledWith(
+    expect.objectContaining({ username: "ada" }),
+  );
+  expect(screen.queryByText(/^the map of/)).toBeNull();
+  await fireEvent.press(screen.getByTestId("lives-map"));
+  await fireEvent.press(screen.getByText("a message"));
+  expect(openConversation).toHaveBeenCalledWith(
+    expect.objectContaining({ username: "ada" }),
+  );
+  expect(screen.queryByText(/^the map of/)).toBeNull();
+});
+
+test("where there are no messages the map has no «Message»", async () => {
+  await show(server([]), true);
+  await fireEvent.press(screen.getByTestId("lives-map"));
+  expect(screen.queryByText("a message")).toBeNull();
 });

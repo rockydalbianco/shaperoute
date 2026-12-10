@@ -3,7 +3,7 @@
 **Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
 testi e paragrafo della privacy approvati dall'utente); parti A e B in
 main (#2211, #2228), parte C pronta (#2245); parte D in due PR: D1
-in main (#2257), poi D2
+in main (#2257), D2 pronta (#2264); poi E
 **Fase**: 5 · **Branch**: `docs/TASK-592-part-0` (parte 0, senza PR: entra
 col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 · numeri dal Coordinatore (fork 5, 2026-12-08)
 **Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
@@ -204,6 +204,7 @@ risposte del «2026-12-08» sono della sera del 2026-12-07 in UTC.
 | 2026-12-08 18:09:57 | i testi delle notifiche del tifo (en/it/de/fr/es): «Sì, approvo» |
 | 2026-12-10 04:43:20 | i testi della notifica «ha iniziato» (en/it/de/fr/es, riga di riserva, due punti nell'inglese): «Sì, approvo» |
 | 2026-12-10 05:23:19 | scelta 14, il volo con «Share live at start»: «Sì, anche sulla mappa» |
+| 2026-12-10 05:43:29 | i testi degli schermi in de/fr/es e il testo nuovo «{count}+ live now»: «Sì, approvo» |
 
 ## Proposta
 
@@ -402,6 +403,31 @@ tabella sopra); de/fr/es nella parte D:
 | Followers see where you are while you are active, on the map and in their Feed. | Chi ti segue vede dove sei mentre fai sport, sulla mappa e nel suo Feed. | sotto «Followers»: **cambia** la riga già approvata, aggiunge il Feed |
 | Approximate position | Posizione approssimata | scheda di uno sconosciuto |
 | {count} live now | {count} dal vivo ora | capsula in alto sulla mappa |
+
+**In tedesco, francese e spagnolo, e un testo nuovo — approvati
+dall'utente il 2026-12-10** («Sì, approvo», 05:43:29 UTC), mostrati con
+gli schermi della parte D2:
+
+| en | de | fr | es |
+|---|---|---|---|
+| Live map | Live-Karte | Carte en direct | Mapa en directo |
+| Who can see me on the Live map | Wer mich auf der Live-Karte sehen kann | Qui peut me voir sur la carte en direct | Quién puede verme en el mapa en directo |
+| Nobody | Niemand | Personne | Nadie |
+| Followers | Follower | Abonnés | Seguidores |
+| You are not on the map. | Du bist nicht auf der Karte. | Tu n'es pas sur la carte. | No estás en el mapa. |
+| Followers see where you are while you are active, on the map and in their Feed. | Deine Follower sehen, wo du bist, solange du aktiv bist: auf der Karte und in ihrem Feed. | Tes abonnés voient où tu es pendant ton activité, sur la carte et dans leur fil. | Tus seguidores ven dónde estás mientras haces deporte, en el mapa y en su feed. |
+| Everyone else sees an approximate dot, never your start or finish. | Alle anderen sehen einen ungefähren Punkt, nie deinen Start oder dein Ziel. | Les autres voient un point approximatif, jamais ton départ ni ton arrivée. | Los demás ven un punto aproximado, nunca tu salida ni tu llegada. |
+| I am 18 or older | Ich bin 18 oder älter | J'ai 18 ans ou plus | Tengo 18 años o más |
+| Nobody is out right now | Gerade ist niemand unterwegs | Personne n'est dehors en ce moment | Nadie está fuera ahora mismo |
+| Approximate position | Ungefähre Position | Position approximative | Posición aproximada |
+| {count} live now | {count} jetzt live | {count} en direct maintenant | {count} en directo ahora |
+| {count}+ live now (nuovo; it «{count}+ dal vivo ora») | {count}+ jetzt live | {count}+ en direct maintenant | {count}+ en directo ahora |
+
+«{count}+ live now» è la capsula quando il server ha più persone di
+quante ne manda. Senza rete la capsula riusa «No connection. Try again
+when you are online.», che l'app ha già. «Followers» della mappa ha una
+chiave sua (`Followers@@live map`): in italiano è «Chi mi segue», non
+«Follower».
 
 ### Cosa tocca di condiviso (dal Coordinatore, 2026-12-08)
 
@@ -653,20 +679,33 @@ vale per uno sport di cui il server non ha il nome.
   domanda sul volo è fatta: scelta 14, «Sì, anche sulla mappa» → in D2
   `useLiveMapAtStart` mette sulla mappa anche la live col link che il volo
   ha già aperto, senza fermarla se la mappa non la prende (è dell'utente).
-- **Da dove riparte**: **D2** (schermi e file condivisi): `LiveMapScreen`, `LiveMapCard`,
-  `LiveMapButton`, `settings/LiveMapSetting` con le prove, `LivesRow.tsx`,
-  `SettingsPage.tsx` (una riga, al posto che dice la coda delle voci delle
-  impostazioni), `App.tsx` (una riga per `useLiveMapAtStart`: dirlo al
-  Coordinatore quando si apre D2), `theme/tokens.ts` (solo ruoli nuovi in
-  coda) con la prova dei contrasti, i18n ×4, `docs/UI.md`; aspetto della
-  bozza 2, anello che pulsa sul punto scelto; de/fr/es e ogni testo nuovo
-  mostrati all'utente prima di «pronta»; prove anche degli
-  `__tests__/App*` che passano dal Feed e dalle impostazioni.
-  `liveShareApi.ts` / `liveSharer.ts` non si toccano senza scriverlo al
-  Coordinatore (597 C). Poi E (il tifo e la campanella nell'app), F
-  (Watch, al taglio nativo), G (pagine della privacy, etichette dello
-  store), e l'accensione di `LIVE_MAP_ON` = PR di una riga dopo G e i
-  passi sul server, col sì dell'utente.
+- 2026-12-10: **D2 = PR #2264** (`feat/TASK-592-d2-live-map-screens`),
+  pronta. Dentro: `LiveMapScreen` (la mappa sopra l'app, la capsula, il
+  pannello della scelta), `LiveMapCard`, `LiveMapButton`,
+  `settings/LiveMapSetting`, le due entrate (`LivesRow.tsx`,
+  `SettingsPage.tsx`), la riga di `useLiveMapAtStart()` in `MuW()` di
+  `App.tsx` (turno dato dal Coordinatore), i ruoli `liveMap.*` in coda a
+  `tokens.ts` con `liveMapContrast.test.ts`, i18n ×4, `docs/UI.md`. Tre
+  file di D1 ritoccati, detti al Coordinatore: `liveMapPage.ts` (l'anello
+  che pulsa attorno a chi è scelto, fermo con «Riduci movimento»),
+  `useLiveMap.ts` (`answered`: «Nobody is out right now» solo dopo una
+  risposta), `useLiveMapAtStart.ts` (scelta 14: una live già aperta va
+  sulla mappa così com'è; l'unica richiesta è `PUT …/map`, link e
+  pubblico del Feed non cambiano, e se la mappa rifiuta resta aperta).
+  Scelte tecniche: «Profile» e «Message» chiudono la mappa prima di
+  aprirsi (stanno sopra l'app, sotto il `Modal`); la mappa parte
+  dall'ultimo posto noto senza chiedere il permesso (`knownPoint`); la
+  scheda di chi non si segue non ha «Watch live» né «Message». Non
+  toccati `liveShareApi.ts`, `liveSharer.ts`, `liveShareStore.ts`.
+  Non provato su un telefono: tutto è spento, la prova vera è
+  all'accensione.
+- **Da dove riparte**: **E** (il tifo e la campanella nell'app; «Invite»;
+  togliere `live-cheer*` e `live-bell` da `NOT_READ_BY_THE_APP`): lista
+  dei file al Coordinatore prima del codice. Poi F (Watch, al taglio
+  nativo), G (pagine della privacy, etichette dello store). Prima
+  dell'accensione le condizioni S2, N1, N2, N4, N7 qui sopra; l'accensione
+  di `LIVE_MAP_ON` = PR di una riga dopo G e i passi sul server (0118 col
+  passo 51), col sì dell'utente al Coordinatore.
 
 ## Esito
 

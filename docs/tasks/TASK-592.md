@@ -807,7 +807,13 @@ vale per uno sport di cui il server non ha il nome.
     corretto a metà attività mostra per 5 minuti un posto di pochi secondi
     prima. Si chiude con un'ora di arrivo del server sui punti
     (`received_at` su `live_share_points`, una migrazione): PR a parte,
-    numero dal Coordinatore.
+    migrazione **0121** (data dal Coordinatore il 2026-12-10), lista a lui
+    prima.
+  Secondo giro del revisore su a520b02d: «non blocca» (B1 chiuso nelle
+  due query, N2 fissato); **#2272 armata** dal Coordinatore, entra al
+  verde della CI. Da fare alla prossima PR che tocca
+  `tests/test_live_map.py`: nella prova del silenzio guardare anche alle
+  07:20:00 esatte (oggi 07:19:30 e 07:20:30).
 - 2026-12-10: **G1 (b) = PR #2274**, «pronta 02feabc7» (app, da main
   dopo #2264; quattro file, la lista approvata): `liveMapApi.ts` lascia
   fuori il solo punto con uno sport sconosciuto (un punto sbagliato in

@@ -368,6 +368,19 @@ nessuno può accendere l'interruttore.
   draw a shape on the map.» · «by {username}» · «Run · 5.2 km» · «Report»
   · «Get MuW».
 
+**Parte C (#2240, in main b4493bc4).** Nell'app «Waiting to be checked for
+the gallery» sta dentro il foglio del «…» (non sotto il post), e c'è un
+testo nuovo per un post che non è nella galleria: «This post is not in the
+gallery.» (scelta dell'utente del 2026-12-09: un «…» solo sui propri post,
+solo con «Public gallery» accesa). Tutto resta nascosto con
+`GALLERY_ON = false` in `apps/mobile/src/api/gallery.ts` fino al passo E.
+Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due momenti:
+- **2026-12-09 18:24Z**, «Sì, vanno bene»: il §7 della privacy in
+  it/de/fr/es e «This post is not in the gallery.»;
+- **2026-12-10 04:43Z**, «Sì, vanno bene»: i testi dell'interfaccia sopra
+  in it/de/fr/es (lista in `out/TASK-596/testi-interfaccia-traduzioni.md`,
+  fuori da git), compresa la conferma «I'm 18 or older, turn on».
+
 ## Domande all'utente (prodotto)
 
 Una alla volta, con la proposta pronta (Coordinatore, 2026-12-08), in

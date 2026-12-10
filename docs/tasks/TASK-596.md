@@ -390,7 +390,7 @@ Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due moment
   `/gallery/` resta 404.
 - **`GALLERY_ON = true`** in main con #2260 (8d029b95). L'OTA 43 è ferma
   finché non sono sistemati i punti sotto.
-- **Scelta dell'utente, 2026-12-10 ~05:4xZ, «Sì, approvo»** (riferita
+- **Scelta dell'utente, 2026-12-10T05:43:19Z, «Sì, approvo»** (riferita
   dalla sessione «Controllo del codice nuovo», smistata dal Coordinatore):
   un disegno entra nella galleria **24 ore dopo l'attività**. Così chi
   guarda la galleria non sa quando qualcuno ha appena finito di correre.
@@ -412,6 +412,26 @@ Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due moment
   9. le pagine: etichette dei «Report» distinte, l'svg letto una volta, un
      link alla home;
   10. la build vecchia non resta su disco dopo un giro (una sola build).
+- **Parte F** (via del Coordinatore 2026-12-10, liste approvate):
+  - **F1** server = #2277 (punti 1–7, 9, 10; `SETTLED_SQL` con l'orologio
+    di chi chiede, stato `soon`, `--hide`, pagine prima delle email, 60 s
+    di email, `MAX_READ`, `flock`, `KEEP=1`, `Idempotency-Key`). Va al
+    revisore indipendente del Coordinatore, poi il **passo 52** (deploy di
+    F1 + `max-age=60` nel Caddyfile), col sì dell'utente.
+  - **F2** app = #2281 (punto 8: una lettura mancata non vale «spenta»,
+    si richiede dopo 60 s; stato `soon` in `shared-types`, il testo
+    «Shows in the gallery 24 hours after the activity.» con «Remove from
+    gallery», traduzioni it/de/fr/es). «Pronta» solo dopo il sì
+    dell'utente al testo.
+- **Galleria rispenta per l'OTA 43**: #2279 (Coordinatore, revert del
+  merge di #2260) rimette `GALLERY_ON = false`, perché l'OTA 43 porta la
+  correzione di privacy della 598 e non deve accendere la galleria prima
+  della regola delle 24 ore sul server. Le prove di F2 reggono da spento e
+  da acceso (passano `enabled` da sole).
+- **Riaccensione** (PR di questo task, dopo il passo 52): `GALLERY_ON =
+  true` in `apps/mobile/src/api/gallery.ts`, il suo pin in
+  `api/gallery.test.ts` e le due prove del Feed con `galleryAsked()` come
+  nella 30c3f9b6 (1 da dentro, 1 fra le schede, 0 da fuori); poi un OTA.
 
 ## Domande all'utente (prodotto)
 

@@ -656,6 +656,28 @@ Dalla rilettura di #2256, **da fare in A2b** quando si montano i moduli:
 - un browser senza `localStorage` non ha eventi: lì ogni pagina sa solo di
   sé (limite noto).
 
+Dalla scansione del codice del 10 dicembre 2026 (gruppo G5, smistata dal
+Coordinatore; ogni punto riletto sul codice di `main`), **prima di A2b o
+dell'accensione del web**:
+
+| # | Peso | Dove | Cosa | Quando |
+|---|---|---|---|---|
+| G5-1 | media | `web/fileStore.ts`, `memoryFiles.ts` | due schede caricano ognuna tutti i file all'apertura e scrivono la propria copia intera: vince l'ultima. Le code (`keptList`, `photoPostOutbox`) si perdono, o tornano dopo un «Delete account» fatto nell'altra scheda | fetta A2d, prima che A2b monti lo store |
+| G5-2 | media | `web/indexedDepot.ts` | niente `onclose`/`onversionchange`, e l'apertura riuscita resta in cache: una connessione persa non si riapre e ogni scrittura fallisce in silenzio; un aumento di `DEPOT_VERSION` lascia le schede nuove senza file | A2d |
+| G5-3 | media | `web/expoFiles.ts` | manca `UploadType`, e `upload`/`downloadFileAsync` rifiutano: li usano `api/messageMedia.ts`, `feed/PhotoViewer.tsx`, `api/dataCopy.ts` (il commento che li dice «solo mappe offline» è sbagliato). Quei percorsi oggi non passano da `fetch`, quindi non porterebbero il cookie | commento e `UploadType` in A2d; caricare e scaricare davvero nelle fette B/D |
+| G5-4 | media | `account/useAccount.ts` | «Sign out» mostra subito «uscito» e manda `DELETE /session` senza aspettare. Nel browser lo copre `owedSignOut` (ripete, e intanto niente parte col cookie); dire all'utente che l'uscita non è ancora arrivata è la riga del punto B5 | testo nuovo: domanda all'utente alla fetta B |
+| G5-5 | bassa | `account/messages.ts` | nel browser un `401 unauthorized` (chiave del web cambiata) dice «Update the app»: serve «ricarica la pagina», in en/it/de/fr/es | testo nuovo: domanda all'utente alla fetta B |
+| G5-6 | bassa | `web/fileStore.ts` | una scrittura risulta riuscita prima di essere in IndexedDB: chiudere la scheda può perdere le ultime; `keptList.save` nel browser torna sempre vero | A2d: le scritture partono subito, non in fila; il resto è limite noto |
+| G5-7 | bassa | `web_limits.py` | S2 è un elenco di esclusi: una rotta nuova è aperta alla chiave pubblica per impostazione. Proposta: una prova con l'elenco delle rotte raggiungibili **senza account** con la chiave del web | da disegnare col Coordinatore (non deve diventare un file che ogni task dell'API tocca) |
+| G5-8 | bassa | `web/indexedDepot.ts` | tutto lo store, foto in base64 comprese, è caricato in memoria senza tetto | da misurare nella fetta B, dove arrivano le foto |
+| G5-9 | bassa | `web/memoryFiles.ts` | gli indirizzi dei file non sono normalizzati (correttezza, non sicurezza) | A2d |
+| G5-10 | — | server | `FORWARDED_ALLOW_IPS "*"` in `deploy/compose.yaml` con la verifica di Caddy; HSTS, CSP, `frame-ancestors`, log di Caddy senza cookie | passi del Coordinatore (`DEPLOY.md`, «La chiave dell'app nel browser») |
+| G5-11 | prodotto | — | manca «Sign out everywhere»: una sessione del web dimenticata si chiude solo col reset della password, e il cambio email non chiude le altre sessioni. Il testo «questi dati restano in questo browser» va scritto e approvato prima dell'accensione («Testi nuovi») | domande all'utente, tenute dal Coordinatore |
+
+Prove che mancano, da scrivere con A2d: due schede su uno store; la
+connessione a IndexedDB chiusa dopo l'apertura; la chiusura della pagina
+con scritture in coda; l'import di `UploadType` dal sostituto.
+
 ## Fuori scope
 
 - Funzioni che l'app del telefono non ha: il computer mostra le stesse,

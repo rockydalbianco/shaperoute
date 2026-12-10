@@ -15,6 +15,7 @@ import { DataCopySetting } from "../settings/DataCopySetting";
 import { EmailSetting } from "../settings/EmailSetting";
 import { FeedbackSetting } from "../settings/FeedbackSetting";
 import { GallerySetting } from "../settings/GallerySetting";
+import { LiveMapSetting } from "../settings/LiveMapSetting";
 import { LanguageSetting } from "../settings/LanguageSetting";
 import { NotificationsSetting } from "../settings/NotificationsSetting";
 import { PhoneSetting } from "../settings/PhoneSetting";
@@ -185,6 +186,8 @@ export function SettingsPage({
             <PostLinksSetting account={account} />
             {/* «Public gallery», kept by the API, shown with GALLERY_ON (TASK-596). */}
             <GallerySetting account={account} />
+            {/* Who sees one on the Live map, kept by the API, shown with LIVE_MAP_ON (TASK-592). */}
+            <LiveMapSetting account={account} />
             {/* Whether others may share a photo with one's track, kept by the API (TASK-525). */}
             <TrackPhotosRow account={account} />
             {/* Whether a follow waits for a yes, kept by the API (TASK-459). */}

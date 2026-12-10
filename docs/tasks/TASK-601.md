@@ -1,7 +1,7 @@
 # TASK-601 — Percorsi più belli: marciapiedi, parchi, luce, strade tranquille
 
-**Stato**: In corso (parte 0 chiusa il 2026-12-10; prossima A0, col via del
-Coordinatore) · **ADR**: ADR-0467 (accettata) · **Fase**: 5 ·
+**Stato**: In corso (parte 0 chiusa il 2026-12-10; A0 nella PR #2262; D0:
+testi approvati, aspetta la conta sul server) · **ADR**: ADR-0467 (accettata) · **Fase**: 5 ·
 **Branch della parte 0**: `docs/TASK-601-part-0` (senza PR)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
 5» dell'utente ai suggerimenti dell'analisi di mercato; parte dopo 597,
@@ -313,6 +313,70 @@ Risposte:
    ridisegna i percorsi tenuti sul server: passo del server col sì
    dell'utente. Il testo dell'interruttore lo approva l'utente in B.
 
+## A0 — La linea di base W0 (2026-12-10)
+
+PR #2262 (`feat/TASK-601-a0-quality-bench`): `tests/measure_quality.py` e
+`tests/test_measure_quality.py`, file nuovi, il motore non cambia. Misura
+sul Mac col motore di `main` c5b26093, offline: 78 casi (81 meno la parola
+a 5 km, troppo corta), 0 saltati. Dati in `out/TASK-601/` della copia
+principale (`W0.jsonl`, `way_tags.json`, `W0.txt`). Tag trovati per 8523
+vie su 8821; la quota senza tag è 0 % in mediana (New York fino al 66 %:
+la sua risposta grezza in cache è parziale).
+
+| Gruppo | Casi | Somiglianza | Trafficate senza marciapiede | Senza auto o col marciapiede | `lit=yes` |
+|---|---:|---:|---:|---:|---:|
+| Trento (corsa) | 14 | 0,91 | 4 % | 66 % | 67 % |
+| Levico (corsa) | 14 | 0,81 | 21 % | 28 % | 21 % |
+| Caldonazzo (corsa) | 14 | 0,86 | 8 % | 38 % | 26 % |
+| Bici (Trento, Levico) | 12 | 0,87 | 19 % | 39 % | 23 % |
+| Città | 24 | 0,99 | 0 % | 90 % | 56 % |
+
+Su tutti i casi: somiglianza p5 0,71 · mediana 0,91; rapporto di distanza
+mediana 0,98; baffi mediana 7 %; tempo mediana 1,95 s, p95 5,4 s;
+trafficate senza marciapiede mediana 5,5 %, p95 31 %. «Buoni» per il
+motore (la sua prova, baffi compresi per alcune forme) 29; somiglianza
+≥ 0,90 e distanza entro il 10 %: 36.
+
+**Cosa dice**: il problema c'è dove MuW gioca in casa. A Levico un quinto
+della corsa (mediana) e in bici un quinto dell'uscita passano su strade
+trafficate senza marciapiede; nei casi peggiori (la stella da 15 km a
+Levico, a piedi e in bici; il cerchio da 15 km a Caldonazzo) più di un
+terzo. In città il problema quasi non esiste.
+
+## D0 — I testi approvati dall'utente (2026-12-10)
+
+**Paragrafo della privacy** («Sì, approvo»), in fondo a «Your runs and
+their GPS tracks», parola per parola:
+
+> Your saved runs and rides, private ones too, help MuW choose better
+> streets for everyone. Every night our server matches their tracks to the
+> streets they follow, leaving out the first and last 200 metres of each,
+> and counts how many different people went along each stretch of street.
+> It keeps only that number, never who it was, and a stretch counts only
+> when at least five different people went along it. These numbers only
+> help the routes MuW draws prefer the streets people choose: they are
+> never shown on a map or to other members. Turn off «Help improve routes»
+> in Settings and your activities stop counting from the next night;
+> deleting an activity or your account does the same.
+
+**Interruttore e base giuridica** («Sì, approvo»):
+
+- Impostazioni, acceso di default: **«Help improve routes»**, sotto
+  «Your saved activities count, without your name, in how many people use
+  each street.» In italiano: «Aiuta a migliorare i percorsi» / «Le tue
+  attività salvate contano, senza il tuo nome, nel numero di persone che
+  passano su ogni strada.»
+- «Why we may use your data», legittimo interesse: «the count of how many
+  different people went along each stretch of street, which keeps no names
+  and which you can refuse with «Help improve routes» in Settings».
+- Tedesco, francese e spagnolo: con il codice, da rileggere dall'utente.
+
+**La conta sul server**: `out/TASK-601/D0-count.sql`, una sola SELECT in
+una transazione di sola lettura, 6 numeri (persone con attività, celle di
+~55 m con almeno una e con almeno 5 persone, in tutto e in Trentino, il
+massimo di persone in una cella), mai tracce né id. La lancia il
+Coordinatore; niente codice di D prima dei numeri.
+
 ## Criteri di accettazione della parte 0
 
 - [x] Mappa dei pesi e dei tag di oggi, per sport.
@@ -321,10 +385,13 @@ Risposte:
 - [x] File del motore occupati.
 - [x] Bozza di ADR-0467 in `DECISIONS.md`.
 - [x] Risposte dell'utente alle domande 1–4 (2026-12-10).
-- [ ] Via del Coordinatore per la parte A0.
+- [x] Via del Coordinatore per la parte A0 (2026-12-10).
 
 ## Registro
 
+- **2026-12-10**: A0 nella PR #2262 (W0 misurata, 78 casi); D0: paragrafo della
+  privacy, interruttore e base giuridica approvati; conta sul server al
+  Coordinatore.
 - **2026-12-10**: risposte 1–4 dell'utente, parte 0 chiusa; parte D (corse di MuW) nel piano.
 - **2026-12-09**: parte 0 scritta sul branch `docs/TASK-601-part-0`
   (nessun codice). Conteggio dei tag su 6 zone dalla cache del Mac.

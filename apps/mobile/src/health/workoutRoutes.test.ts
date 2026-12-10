@@ -15,8 +15,12 @@ import {
 // «From Apple Health» (TASK-598 part A, ex TASK-312 D): the workouts of other
 // apps and their routes, read on the phone.
 
+const NOT_LOADED = () => {
+  throw new Error("the health library must not be loaded without its native code");
+};
+
 jest.mock("@kingstinct/react-native-healthkit", () => {
-  throw new Error("the health library must not be loaded while the switch is off");
+  throw new Error("the health library must not be loaded without its native code");
 });
 
 const START = new Date(Date.UTC(2026, 11, 6, 7, 0));
@@ -64,9 +68,91 @@ function kit(workouts: readonly KitRouteWorkout[]) {
   return module as typeof module & RouteKitModule;
 }
 
-test("the switch is off and the library is never loaded", () => {
-  expect(HEALTH_ROUTES_ON).toBe(false);
+test("the switch is on; without the library's native code (the tests, Expo Go) there is no reader, and the library is never loaded", () => {
+  expect(HEALTH_ROUTES_ON).toBe(true);
   expect(healthRoutes()).toBeNull();
+});
+
+// The loader, switched on, on the phones it meets (TASK-598 part A, the
+// switch-on): a fresh copy of the module each time, as its reader is kept
+// once made.
+
+type Phone = {
+  os: "ios" | "android";
+  /** Whether the build has the native code of Nitro modules. */
+  nitro: boolean;
+  /** What the library gives; none: it must not be loaded. */
+  library?: RouteKitModule;
+};
+
+function loaderOn(phone: Phone): {
+  healthRoutes: () => ReturnType<typeof healthRoutes>;
+  required: jest.Mock;
+} {
+  const required = jest.fn(() => phone.library ?? NOT_LOADED());
+  let fresh: typeof import("./workoutRoutes") | undefined;
+  jest.isolateModules(() => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const native = require("react-native") as typeof import("react-native");
+    (native.Platform as { OS: string }).OS = phone.os;
+    jest
+      .spyOn(native.TurboModuleRegistry, "get")
+      .mockImplementation((name: string) =>
+        name === "NitroModules" && phone.nitro ? ({} as never) : null,
+      );
+    jest.doMock("@kingstinct/react-native-healthkit", required);
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    fresh = require("./workoutRoutes") as typeof import("./workoutRoutes");
+    // The first call, which loads the library, inside the fresh modules:
+    // the reader is kept, and later calls give it back.
+    fresh.healthRoutes();
+  });
+  if (fresh === undefined) {
+    throw new Error("the module did not load");
+  }
+  return { healthRoutes: fresh.healthRoutes, required };
+}
+
+afterEach(() => {
+  jest.doMock("@kingstinct/react-native-healthkit", NOT_LOADED);
+});
+
+test("on Android (part D) there is no reader: no «From Apple Health», the library never loaded", () => {
+  const { healthRoutes: reader, required } = loaderOn({
+    os: "android",
+    nitro: true,
+    library: kit([]),
+  });
+  expect(reader()).toBeNull();
+  expect(required).not.toHaveBeenCalled();
+});
+
+test("on an iPhone without the library's native code there is no reader", () => {
+  const { healthRoutes: reader, required } = loaderOn({ os: "ios", nitro: false });
+  expect(reader()).toBeNull();
+  expect(required).not.toHaveBeenCalled();
+});
+
+test("where Apple Health is not there (an iPad) there is no reader", () => {
+  const library = kit([]);
+  library.isHealthDataAvailable.mockReturnValue(false);
+  const { healthRoutes: reader } = loaderOn({ os: "ios", nitro: true, library });
+  expect(reader()).toBeNull();
+  expect(library.isHealthDataAvailable).toHaveBeenCalled();
+});
+
+test("on an iPhone with Apple Health, a refused permission reads as no workouts", async () => {
+  // Apple Health never says it was refused: the workouts are just not there.
+  const library = kit([]);
+  library.requestAuthorization.mockResolvedValue(false);
+  const { healthRoutes: reader } = loaderOn({ os: "ios", nitro: true, library });
+  const routes = reader();
+  expect(routes).not.toBeNull();
+  await routes?.ask();
+  expect(library.requestAuthorization).toHaveBeenCalledTimes(1);
+  await expect(routes?.workouts(START.getTime())).resolves.toEqual([]);
+  // One reader for the whole app.
+  expect(reader()).toBe(routes);
 });
 
 test("it asks to read the workouts and their routes, and nothing else", async () => {

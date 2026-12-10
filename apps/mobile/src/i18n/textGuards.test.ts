@@ -188,6 +188,8 @@ const PLURAL_WITH_T = new Set([
   "{left} of {seats} seats left",
   // yoga/courseText.ts
   "{days} days",
+  // groupShapes/ (TASK-602 part B): a shape has 2 to 20 pieces, never 1.
+  "Time is up: {done} of {total} pieces drawn.",
 ]);
 
 test("a number before a plural noun goes through tPlural", () => {

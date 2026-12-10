@@ -5,4 +5,4 @@
  * it is turned on by a one-line change after that step, with the user's yes.
  * Off, the button under the heart is the one of before.
  */
-export const COURSE_FILE_ON = false;
+export const COURSE_FILE_ON = true;

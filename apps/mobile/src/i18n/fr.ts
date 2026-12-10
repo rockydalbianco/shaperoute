@@ -5246,6 +5246,13 @@ export const FR: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "La forme change le parcours, pas le plan : chaque course fait la distance du plan, à 10 % près. Si quelque chose te fait mal, arrête-toi et repose-toi. Ce plan ne remplace ni un médecin ni un coach.",
   // end of TASK-600 part B
+  // src/imports/NewWorkoutsCard.tsx (TASK-598 part B: «New from your watch»)
+  "New from your watch": "Du nouveau de ta montre",
+  "{count} workout with a route in Apple Health. Add it to MuW?":
+    "{count} entraînement avec un parcours dans Apple Santé. L'ajouter à MuW ?",
+  "{count} workouts with a route in Apple Health. Add them to MuW?":
+    "{count} entraînements avec un parcours dans Apple Santé. Les ajouter à MuW ?",
+  // end of TASK-598 part B
   // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
   "Draw: {shape} · {distance}": "Dessiner : {shape} · {distance}",
   "Draw the word {word} · {distance}": "Dessine le mot {word} · {distance}",
@@ -5277,4 +5284,20 @@ export const FR: Table = {
   "Preparing the file…": "Préparation du fichier…",
   "The file didn't come. Try again.": "Le fichier n'est pas arrivé. Réessaie.",
   // end of TASK-599 part A3
+  // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
+  "Group shape": "Forme de groupe",
+  "New group shape": "Nouvelle forme de groupe",
+  "Draw one big shape together: each member runs one piece.":
+    "Dessinez ensemble une grande forme : chacun court un morceau.",
+  "Use an activity I did": "Utiliser une activité déjà faite",
+  "This activity doesn't follow the piece enough: cover at least 80% of it.":
+    "Cette activité ne suit pas assez le morceau : parcours-en au moins 80 %.",
+  "Piece done!": "Morceau terminé !",
+  "Done together": "Réalisée ensemble",
+  "Time is up: {done} of {total} pieces drawn.":
+    "Temps écoulé : {done} morceaux sur {total} dessinés.",
+  "Cancel group shape": "Annuler la forme de groupe",
+  "The group has a shape going already: wait for it to end.":
+    "Le groupe a déjà une forme en cours : attends qu'elle se termine.",
+  // end of TASK-602 part B
 };

@@ -3,6 +3,7 @@ import {
   type ContestPushKind,
   type GroupPushKind,
   type GroupRunPushKind,
+  type GroupShapePushKind,
   type MessagePushKind,
   type Person,
   PLANNED_LIVE_PUSH_KIND,
@@ -42,6 +43,9 @@ export type TapTarget =
   | { kind: "group"; id: string }
   /** A message in a group's chat (TASK-495 part E): the chat. */
   | { kind: "group_chat"; id: string }
+  /** A group shape new, a piece drawn, the shape done, a day left
+   * (TASK-602 part C1): the shape `id` over the page of its group. */
+  | { kind: "group_shape"; id: string; group: string }
   /** An item of one's gear past its limit (TASK-486 part G): the item. */
   | { kind: "gear"; id: string }
   /** The list of a food photo is ready (TASK-489 part M): «Nutrition»,
@@ -93,6 +97,14 @@ const GROUP_KINDS: readonly GroupPushKind[] = [
   "group_invite",
 ];
 
+/** The kinds of a group shape's notifications (TASK-602). */
+const GROUP_SHAPE_KINDS: readonly GroupShapePushKind[] = [
+  "group_shape_new",
+  "group_shape_piece_done",
+  "group_shape_done",
+  "group_shape_ending",
+];
+
 /** The kinds of a monthly challenge's notifications (TASK-343). */
 const CONTEST_KINDS: readonly ContestPushKind[] = [
   "contest_open",
@@ -140,6 +152,18 @@ export function tapTarget(data: unknown): TapTarget | null {
   if (kind !== null && (GROUP_KINDS as readonly string[]).includes(kind)) {
     const group = field(data, "group_id");
     return group !== null && ID.test(group) ? { kind: "group", id: group } : null;
+  }
+  if (kind !== null && (GROUP_SHAPE_KINDS as readonly string[]).includes(kind)) {
+    // Without its group, nothing: the shape is shown over the group's page.
+    // A shape id that is not one: the group's page alone.
+    const group = field(data, "group_id");
+    const shape = field(data, "group_shape_id");
+    if (group === null || !ID.test(group)) {
+      return null;
+    }
+    return shape !== null && ID.test(shape)
+      ? { kind: "group_shape", id: shape, group }
+      : { kind: "group", id: group };
   }
   if (kind === "group_message") {
     const group = field(data, "group_id");

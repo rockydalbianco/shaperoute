@@ -27,10 +27,11 @@ type AppleLibrary = typeof import("@kingstinct/react-native-healthkit");
  */
 
 /** Whether the app may read workouts and their routes. Typed as a boolean,
- * not as the `false` it is, so that what it hides still compiles and is
- * tested. Off until the privacy line of «From Apple Health» is in the app
- * and on the site (TASK-598 part 0, §4). */
-export const HEALTH_ROUTES_ON: boolean = false;
+ * not as the `true` it is, so that turning it off again still compiles.
+ * On since the privacy line of «From Apple Health» is in the app and on the
+ * site (TASK-598 part 0, §4; #2238, the site copied on 2026-12-08), with
+ * the user's yes of 2026-12-10. */
+export const HEALTH_ROUTES_ON: boolean = true;
 
 export const ROUTE_TYPE = "HKWorkoutRouteTypeIdentifier";
 

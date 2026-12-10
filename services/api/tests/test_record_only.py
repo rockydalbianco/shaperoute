@@ -17,6 +17,7 @@ from typing import Any, get_args
 import pytest
 import route_engine
 from fastapi.testclient import TestClient
+from route_engine.activities import ENGINE_ONLY
 from route_engine.models import InvalidRequestError
 from route_engine.walking import API_ACTIVITIES
 from test_personal_bests import (
@@ -76,10 +77,14 @@ def test_the_engine_and_its_fingerprint_know_nothing_of_the_snow() -> None:
     # The engine's fingerprint (route_store.engine_fingerprint) is its files:
     # none names these activities, so a day on the snow leaves every route
     # kept as it is (ADR-0319).
+    # An activity the engine draws before the contract has it (ENGINE_ONLY,
+    # sailing since TASK-533 G1) is recorded only until the contract takes it.
+    drawn_first = {a.name for a in ENGINE_ONLY}
+    recorded = [a for a in RECORD_ACTIVITIES if a not in drawn_first]
     engine = Path(route_engine.__file__).parent
     for path in engine.rglob("*.py"):
         text = path.read_text(encoding="utf-8")
-        assert not any(f'"{a}"' in text for a in RECORD_ACTIVITIES), path.name
+        assert not any(f'"{a}"' in text for a in recorded), path.name
 
 
 def test_every_activity_of_a_run_has_its_sport_on_strava() -> None:

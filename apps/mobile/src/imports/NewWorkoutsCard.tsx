@@ -3,7 +3,14 @@ import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useActivitiesDoor } from "../activities/activitiesDoor";
-import { loadNotNow, newWorkouts, notNowMark, saveNotNow } from "../health/newWorkouts";
+import { loadOutbox } from "../activities/outbox";
+import {
+  keptHere,
+  loadNotNow,
+  newWorkouts,
+  notNowMark,
+  saveNotNow,
+} from "../health/newWorkouts";
 import {
   type HealthRoutes,
   healthRoutes,
@@ -47,11 +54,13 @@ export function useNewWorkouts(
   routes: HealthRoutes | null,
   now: () => number,
 ): Shown {
-  const { alreadyKept } = useActivitiesDoor();
+  // What the phone holds of the account: never the API (TASK-598 part F),
+  // so nothing of a workout leaves the phone until it is added.
+  const { list, owner } = useActivitiesDoor();
   // The latest, without looking again each time the list of runs moves.
-  const kept = useRef(alreadyKept);
+  const held = useRef({ list, owner });
   useEffect(() => {
-    kept.current = alreadyKept;
+    held.current = { list, owner };
   });
   const [shown, setShown] = useState<RouteWorkout[]>(NONE);
   const latest = useRef(0);
@@ -64,7 +73,10 @@ export function useNewWorkouts(
       routes,
       nowMs: now(),
       notNowMs: loadNotNow(),
-      alreadyKept: (id) => kept.current(id),
+      kept: keptHere(
+        held.current.list,
+        loadOutbox().filter((run) => run.owner === held.current.owner),
+      ),
     }).then((found) => {
       if (request === latest.current) {
         setShown(found);

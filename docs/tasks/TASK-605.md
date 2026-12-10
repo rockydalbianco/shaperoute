@@ -170,9 +170,17 @@ Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
    conta solo chi va a piedi, `game_rules.ON_FOOT`); a Strava come
    `EBikeRide`, in Salute come giro in bici.
    **Risposta** («Sì, così», 2026-12-10): tutto come proposto.
-3. **Cicloturismo**: nome «Bike touring» / «Cicloturismo», emoji 🧳 o 🚴;
-   40–100 km a passi di 10 (tetto vero dal banco); solo strade e ciclabili;
-   l'avviso sul traffico delle strade statali.
+3. **Cicloturismo**: «Bike touring» / «Cicloturismo» 🧳; 40–100 km a
+   passi di 10 (il tetto vero lo dice il banco, B0); solo strade e
+   ciclabili, niente sentieri né sterrati brutti; solo dal server (serve la
+   rete); record suoi come il gravel; fuori dal gioco come la bici. Sotto
+   ogni percorso un avviso (`caution`, come Hike):
+
+   | Inglese | Italiano |
+   |---|---|
+   | Long routes also use busy roads. Check the route before you set off. | I percorsi lunghi passano anche su strade trafficate. Guarda il percorso prima di partire. |
+
+   *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
 4. **Orienteering**: nome «Orienteering» in tutte le lingue, 🧭; 2–15 km
    sulla rete `hike`. Sulla mappa solo i controlli numerati, la linea
    nascosta: la forma «appare» quando li hai presi tutti; «Show the line»
@@ -200,7 +208,7 @@ Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
    sé accanto alla corsa; 0,3–2 km; solo le forme del catalogo (niente
    parole né disegni: su un prato non ci stanno); solo nei parchi e prati
    pubblici; conta nel gioco come la corsa (è a piedi). Nessun avviso.
-   *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
+   **Risposta** («Sì, così», 2026-12-10): tutto come proposto.
 7. **I testi** in inglese, italiano, tedesco, francese e spagnolo: una
    tabella per parte, approvata prima del codice di quella parte.
 

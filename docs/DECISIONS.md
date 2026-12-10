@@ -753,7 +753,9 @@ sull'acqua in TASK-533 G (ADR-0428, precisazione B).
 - **Pattinaggio su ghiaccio** (`ice_skating`, scelta 5 dell'utente,
   2026-12-10, «Sì, così»: ⛸️, avviso alla prima uscita): solo registrazione; nessuna
   forma sul ghiaccio naturale, perché nessuna mappa sa quanto è spesso.
-- **Corsa sul prato** (`grass_running`): forma libera su un'area, come le
+- **Corsa sul prato** (`grass_running`, scelta 6 dell'utente, 2026-12-10,
+  «Sì, così»: 🌿, 0,3–2 km, solo forme del catalogo, conta nel gioco come
+  la corsa): forma libera su un'area, come le
   ciaspole, con un modulo `grass.py` (parchi e prati pubblici, niente
   campi agricoli né privati); lo stesso modulo serve a TASK-552 parte I.
 - **Fuori**: la vela che disegna resta in TASK-533 G; regate con le boe e

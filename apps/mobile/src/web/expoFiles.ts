@@ -24,10 +24,21 @@ import {
  * One thing is easier than on the phone: a file can be created in a folder
  * nobody made, `intermediates` or not, since a folder here is only a name.
  *
- * Downloading to a file, uploading one, opening one to read it in pieces
- * and watching a folder are not here: they serve the maps kept on the phone
- * and the like, which the browser does not have (`hiddenOnWeb`).
+ * Opening a file to read it in pieces and watching a folder are not here:
+ * they serve the maps kept on the phone, which the browser does not have
+ * (`hiddenOnWeb`).
+ *
+ * Downloading to a file and uploading one are **not here yet**, and the
+ * browser does need them: a message's photo or video (`api/messageMedia`),
+ * a picture saved from the viewer (`feed/PhotoViewer`), the copy of one's
+ * data (`api/dataCopy`). Until the slices that bring those screens write
+ * them — over `fetch`, so that they go with the browser's session as every
+ * other request to the API does (`webFetch`) — they refuse, and say so.
+ * `UploadType` is here already, so that importing it breaks nothing.
  */
+
+/** How a file is uploaded, with the package's own numbers. */
+export const UploadType = { BINARY_CONTENT: 0, MULTIPART: 1 } as const;
 
 /** A place given as an address, or as something that has one. */
 export type Place = string | { uri: string };
@@ -86,6 +97,11 @@ function toBase64(bytes: Uint8Array): string {
 
 function notInBrowser(what: string): Error {
   return new Error(`${what} is not available in the browser`);
+}
+
+/** For what the browser will have, in the slice that needs it. */
+function notYet(what: string): Error {
+  return new Error(`${what} is not available in the browser yet`);
 }
 
 /** The three names, answering from `files`. */
@@ -159,7 +175,7 @@ export function expoFiles(files: MemoryFiles) {
     }
 
     static downloadFileAsync(): Promise<File> {
-      return Promise.reject(notInBrowser("Downloading to a file"));
+      return Promise.reject(notYet("Downloading to a file"));
     }
 
     get name(): string {
@@ -253,7 +269,7 @@ export function expoFiles(files: MemoryFiles) {
     }
 
     upload(): Promise<never> {
-      return Promise.reject(notInBrowser("Uploading a file"));
+      return Promise.reject(notYet("Uploading a file"));
     }
   }
 
@@ -272,5 +288,5 @@ export function expoFiles(files: MemoryFiles) {
     },
   };
 
-  return { File, Directory, Paths };
+  return { File, Directory, Paths, UploadType };
 }

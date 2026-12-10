@@ -767,6 +767,47 @@ vale per uno sport di cui il server non ha il nome.
     **Condizione di `LIVE_MAP_ON` finché non risponde.** In pausa (niente
     punti) il caso è già coperto dalla regola dell'orologio; resta chi è
     fermo con la registrazione che va.
+- 2026-12-10: **revisore indipendente su #2272** (rapporto in
+  `out/coordinatore/review-2245.md`, «PR #2272 … at 3117782c»): bloccava
+  su **B1** — una live che ammutolisce senza «finito» (batteria, niente
+  rete, app chiusa) mostrava agli sconosciuti i suoi ultimi 5 minuti e poi
+  la cella dell'arrivo. Corretto in **a520b02d** («#2272 pronta a520b02d»
+  al Coordinatore, secondo giro del revisore): lo sconosciuto non vede mai
+  più tardi di 5 minuti prima dell'ultima volta che il server ha sentito
+  il telefono. Aggiunta la prova del telefono che salta avanti (N2);
+  `API.md` non promette più che l'arrivo non si vede mai.
+  **Condizioni di `LIVE_MAP_ON` nate dalla revisione — scelte
+  dell'utente, una per volta (S3 per prima):**
+  - **S3 — chi segue al volo vede il punto esatto** (in main dalla parte
+    A). Uno sconosciuto vede la cella, tocca «Follow»; con «Approve
+    followers» spento (è il default) il follow vale subito e al giro dopo
+    ha il punto esatto, e dalla riga «Live» del Feed anche il percorso
+    (`GET /live-shares/{id}`, la live della mappa è per chi segue).
+    Proposta: posizione esatta e live solo a chi seguiva **prima**
+    dell'inizio dell'attività; chi comincia a seguire durante resta uno
+    sconosciuto fino alla prossima. Tocca `live_map.py` e chi apre la
+    live (`live_shares.py`/follows, 597): lista al Coordinatore prima del
+    codice. **Chiesta all'utente il 2026-12-10.**
+  - **S1 — l'arrivo per chi è lento o resta fermo.** I 5 minuti
+    nascondono l'arrivo solo a chi va veloce e chiude subito: a 5 km/h in
+    5 minuti si fanno 400 m, meno di una cella; e chi resta all'arrivo con
+    la registrazione accesa (non in pausa) dopo 5 minuti mostra quella
+    cella. Regola minima del revisore: per uno sconosciuto nessun punto
+    finché il posto mostrato è entro 500 m dall'ultimo posto (una riga in
+    `_dot`); prezzo: chi cammina, arrampica, nuota, fa yoga o palestra è
+    quasi sempre invisibile agli sconosciuti. Sostituisce la domanda
+    «fermo da 5 minuti» fatta prima (senza risposta). Da chiedere dopo S3.
+  - **S2 — distanza, tempo e stato sono di adesso** accanto a un posto di
+    5 minuti fa: chi guarda ogni 30 s ricava quanta strada c'è fra la
+    cella e la persona, e alla fine quanta fra l'ultima cella e l'arrivo.
+    Proposta: per gli sconosciuti distanza arrotondata al km, tempo a 5
+    minuti, stato sempre «live» (la scheda approvata resta); oppure
+    toglierli. Da chiedere dopo S1.
+  - **N1** (nota, non scelta): un orologio del telefono indietro e poi
+    corretto a metà attività mostra per 5 minuti un posto di pochi secondi
+    prima. Si chiude con un'ora di arrivo del server sui punti
+    (`received_at` su `live_share_points`, una migrazione): PR a parte,
+    numero dal Coordinatore.
 - 2026-12-10: **G1 (b) = PR #2274**, «pronta 02feabc7» (app, da main
   dopo #2264; quattro file, la lista approvata): `liveMapApi.ts` lascia
   fuori il solo punto con uno sport sconosciuto (un punto sbagliato in

@@ -42,8 +42,8 @@ SINCE_LIMITS = {
     "wheelchair": (1_000, 5_000),
 }
 # Drawn by the engine before the contract has it, by a line of ENGINE_ONLY:
-# none now.
-ENGINE_ONLY_LIMITS: dict[str, tuple[int, int]] = {}
+# sailing (TASK-533 G1, ADR-0448), 2-10 nautical miles.
+ENGINE_ONLY_LIMITS: dict[str, tuple[int, int]] = {"sailing": (3_704, 18_520)}
 SINCE_NETWORKS = {
     "hiking": "hike",
     "mountain_biking": "mtb",
@@ -63,10 +63,10 @@ def test_the_activities_are_those_of_before_in_their_order() -> None:
         *ENGINE_ONLY_LIMITS.items(),
     ]
     assert (models.MIN_DISTANCE_M, models.MAX_DISTANCE_M) == (1_000, 50_000)
-    assert models.WATER_ACTIVITIES == {"paddling", "swimming"}
+    assert models.WATER_ACTIVITIES == {"paddling", "swimming", "sailing"}
     assert models.DRAWN_ON_WATER == {"swimming"}
     assert models.SNOW_ACTIVITIES == {"snowshoeing"}
-    assert models.FREE_ACTIVITIES == {"paddling", "swimming", "snowshoeing"}
+    assert models.FREE_ACTIVITIES == {"paddling", "swimming", "sailing", "snowshoeing"}
 
 
 def test_the_networks_are_those_of_before() -> None:

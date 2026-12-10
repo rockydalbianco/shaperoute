@@ -1,0 +1,158 @@
+import { LIVE_MAP_VIEW_EVERY_S, type LiveMapDot } from "@shaperoute/shared-types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AppState } from "react-native";
+
+import { fetchLiveMap, type LiveMapApi, type LiveMapBox } from "./liveMapApi";
+import { LIVE_MAP_ON } from "./liveMapOn";
+
+/**
+ * Who is on the part of the Live map on screen (TASK-592 part D, ADR-0456):
+ * GET /live-map when the map shows a box, again when the box changes and
+ * every VIEW_EVERY_MS while the map is open and the app on screen, and when
+ * the app comes back to it (as the Feed's row of lives, TASK-499). A map
+ * that keeps moving asks at most once every MOVE_GAP_MS, with the last box
+ * it stopped on.
+ *
+ * What comes is held here while the map is open and nowhere else: nothing
+ * on the phone's disk, nothing in a log. With the Live map off
+ * (`LIVE_MAP_ON`) nothing is asked at all.
+ */
+
+/** As often as the API's contract says the map is read. */
+export const VIEW_EVERY_MS = LIVE_MAP_VIEW_EVERY_S * 1000;
+/** Between two requests of a map under a finger: with the round above, well
+ * under the 30 requests a minute the API allows. */
+export const MOVE_GAP_MS = 2500;
+/** After this many requests gone wrong in a row the dots are taken away:
+ * where somebody was a minute ago is not where they are. */
+export const FAILED_MOST = 2;
+
+export type LiveMapState = {
+  dots: LiveMapDot[];
+  /** More people in the box than one answer holds: zoom in. */
+  more: boolean;
+  /** The last request went wrong: what is shown may be a little old. */
+  stale: boolean;
+};
+
+const EMPTY: LiveMapState = { dots: [], more: false, stale: false };
+
+/** What came, and for which account's map: another one starts empty. */
+type Held = LiveMapState & { of: LiveMapApi | null };
+const NOTHING: Held = { ...EMPTY, of: null };
+
+/** `api` the same object between renders (useMemo), null without an account
+ * or with the map closed; `box` the same object until the map moves, null
+ * before it told one. */
+export function useLiveMap(
+  api: LiveMapApi | null,
+  box: LiveMapBox | null,
+  on: boolean = LIVE_MAP_ON,
+): LiveMapState {
+  const [held, setHeld] = useState<Held>(NOTHING);
+  const shown = useRef(box);
+  /** The box of the last request made. */
+  const asked = useRef<LiveMapBox | null>(null);
+  const ask = useRef<(() => void) | null>(null);
+
+  // First of the effects: the others read the box the map shows now.
+  useEffect(() => {
+    shown.current = box;
+  }, [box]);
+
+  useEffect(() => {
+    if (!on || api === null) {
+      return;
+    }
+    let open = true;
+    let onScreen = true;
+    /** A request went a moment ago: the next waits for the gap to end. */
+    let cooling: ReturnType<typeof setTimeout> | null = null;
+    let waiting = false;
+    let sent = 0;
+    let failed = 0;
+
+    const round = async () => {
+      const now = shown.current;
+      const request = now === null ? null : fetchLiveMap(api, now);
+      if (request === null) {
+        return;
+      }
+      asked.current = now;
+      cooling = setTimeout(() => {
+        cooling = null;
+        if (waiting) {
+          waiting = false;
+          next();
+        }
+      }, MOVE_GAP_MS);
+      sent += 1;
+      const mine = sent;
+      const answer = await request;
+      // A later request answers for the map as it is now.
+      if (!open || mine !== sent) {
+        return;
+      }
+      if (answer.kind === "ok") {
+        failed = 0;
+        const { dots, more } = answer.value;
+        setHeld({ dots, more, stale: false, of: api });
+        return;
+      }
+      failed += 1;
+      setHeld((before) =>
+        failed >= FAILED_MOST || before.of !== api
+          ? { ...EMPTY, stale: true, of: api }
+          : { ...before, stale: true },
+      );
+    };
+    const next = () => {
+      if (!onScreen) {
+        return;
+      }
+      if (cooling !== null) {
+        waiting = true;
+        return;
+      }
+      void round();
+    };
+
+    ask.current = next;
+    next();
+    const timer = setInterval(next, VIEW_EVERY_MS);
+    // Behind another app nobody sees the map: no request until it is back.
+    const subscription = AppState.addEventListener("change", (to) => {
+      const was = onScreen;
+      onScreen = to === "active";
+      if (onScreen && !was) {
+        next();
+      }
+    });
+    return () => {
+      open = false;
+      ask.current = null;
+      asked.current = null;
+      clearInterval(timer);
+      if (cooling !== null) {
+        clearTimeout(cooling);
+      }
+      subscription.remove();
+    };
+  }, [api, on]);
+
+  // The map stopped on another box.
+  useEffect(() => {
+    if (box !== asked.current) {
+      ask.current?.();
+    }
+  }, [box]);
+
+  // Off, closed, or another account's: nothing of what was held shows.
+  return useMemo(() => {
+    if (!on || api === null || held.of !== api) {
+      return EMPTY;
+    }
+    const { dots, more, stale } = held;
+    return { dots, more, stale };
+  }, [api, held, on]);
+}

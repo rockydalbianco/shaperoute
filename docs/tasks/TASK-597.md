@@ -618,6 +618,25 @@ dell'accensione, con la lista dei file al Coordinatore prima del codice.
 10. **Test mancanti**: account nascosto, proprietario con le push spente,
     live allungata dall'avviso, rientro alla fine della live.
 
+Dalla seconda lettura di #2265 (A2, `review-2231-fix.md`, «PR #2265 second
+read at 9e0398e6»), anche questi nella A3:
+
+11. **G1 — una casella, tanti indirizzi.** `anna+1@…`, `anna+2@…` e le
+    grafie Unicode sono stringhe diverse: lo stop e i tetti valgono sulla
+    stringa esatta, così chi è stato fermato può riscrivere con 5 stringhe
+    nuove al giorno. Rimedio: per i contatti di sicurezza solo indirizzi
+    ASCII semplici, e stop e tetti sull'indirizzo senza `+tag`.
+12. **G2 — punti vecchi tra due tentativi.** Un telefono che carica punti
+    vecchi tra due tentativi cambia `{last}`, e Resend risponde 409 alla
+    stessa chiave. Rimedio: il testo dell'avviso tenuto col controllo al
+    primo tentativo, oppure `invalid_idempotent_request` contato come preso.
+13. **G3 — «sta bene» in memoria.** Un riavvio entro due minuti lo perde.
+    Rimedio: `ok_mailed_at` e l'invio dal giro, come per l'avviso.
+14. **G4 — il token di stop.** Dopo la decodifica, richiedere che la
+    ricodifica dia lo stesso token (una sola grafia valida).
+15. **G6 — `ok` «non solleva mai»**, ma un invio a un pool già chiuso
+    solleva. Rimedio: prenderlo e scriverlo nel log.
+
 **Accensione di `SWITCHED_ON`**: dopo A1b e A3, dopo le risposte dell'utente
 alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
 Coordinatore.

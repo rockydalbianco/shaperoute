@@ -287,16 +287,20 @@ def test_a_stranger_sees_nothing_near_where_the_share_began(
     near = (HOME[0] + 0.0027, HOME[1])
     assert distance_m(HOME, near) < HIDDEN_START_M
     at(client, ada, share, wall, near)
-    # Six minutes on, a stranger would see that place: too near the start.
+    # Six minutes on, still there: a stranger would see that place, too
+    # near the start.
     wall.t += STRANGER_DELAY + 60 * SECOND
+    at(client, ada, share, wall, near)
     assert dots(client, eve) == []
     assert len(dots(client, bob)) == 1
     # Away, then back near the start: hidden again, as an arrival there.
     at(client, ada, share, wall, FAR)
     wall.t += STRANGER_DELAY + 60 * SECOND
+    at(client, ada, share, wall, FAR)
     assert len(dots(client, eve)) == 1
     at(client, ada, share, wall, near)
     wall.t += STRANGER_DELAY + 60 * SECOND
+    at(client, ada, share, wall, near)
     assert dots(client, eve) == []
 
 
@@ -317,13 +321,15 @@ def test_a_stranger_sees_the_place_of_five_minutes_ago(
     assert (near["lat"], near["lon"]) == FARTHER
     (slow,) = dots(client, eve)
     assert (slow["lat"], slow["lon"]) == cell_centre(*FAR)
-    # 07:11:59: five minutes and more after that point, not yet a whole
-    # minute past them.
+    # 07:11:59, the phone still sending: five minutes and more after that
+    # point, not yet a whole minute past them.
     wall.t = START + timedelta(minutes=11, seconds=59)
+    at(client, ada, share, wall, FARTHER)
     (still,) = dots(client, eve)
     assert (still["lat"], still["lon"]) == cell_centre(*FAR)
     # 07:12:00: the stranger's minute turns.
     wall.t = START + timedelta(minutes=12)
+    at(client, ada, share, wall, FARTHER)
     (later,) = dots(client, eve)
     assert (later["lat"], later["lon"]) == cell_centre(*FARTHER)
 
@@ -350,6 +356,7 @@ def test_in_its_first_five_minutes_a_stranger_sees_nothing(
     assert dots(client, eve) == []
     # 07:06:00: now it shows, where it was at 07:00:40.
     wall.t = START + timedelta(minutes=6)
+    at(client, ada, share, wall, FAR)
     assert len(dots(client, eve)) == 1
 
 
@@ -386,11 +393,79 @@ def test_a_phone_with_a_slow_clock_shows_no_sooner(
     wall.t = began + timedelta(minutes=6, seconds=10)
     at(client, ada, share, wall, FARTHER, behind=slow)
     wall.t = began + timedelta(minutes=11, seconds=59)
+    at(client, ada, share, wall, FARTHER, behind=slow)
     (still,) = dots(client, eve)
     assert (still["lat"], still["lon"]) == cell_centre(*FAR)
     wall.t = began + timedelta(minutes=12)
+    at(client, ada, share, wall, FARTHER, behind=slow)
     (later,) = dots(client, eve)
     assert (later["lat"], later["lon"]) == cell_centre(*FARTHER)
+
+
+def test_a_clock_that_jumps_ahead_lets_nothing_newer_through(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """The correction for the phone's clock only ever goes back: points
+    stamped ahead of the server must not bring the earlier ones forward."""
+    ahead = -timedelta(minutes=10)
+    ada, eve = signed_up(client), third(client)
+    share = out(client, wall, ada, "everyone")
+    # 07:06:05, the clock still right: at FARTHER, seconds ago.
+    at(client, ada, share, wall, FARTHER)
+    # 07:06:10: the phone's clock jumps ten minutes ahead.
+    wall.t = START + timedelta(minutes=6, seconds=10)
+    there: Point = (FARTHER[0] + 0.02, FARTHER[1])
+    at(client, ada, share, wall, there, behind=ahead)
+    (dot,) = dots(client, eve)
+    assert (dot["lat"], dot["lon"]) == cell_centre(*FAR)
+    # And a clock ahead shows later, never sooner: at 07:12 a stranger has
+    # the place of 07:06:05, not the one stamped 07:16:10.
+    wall.t = START + timedelta(minutes=12)
+    at(client, ada, share, wall, there, behind=ahead)
+    (later,) = dots(client, eve)
+    assert (later["lat"], later["lon"]) == cell_centre(*FARTHER)
+    wall.t = START + timedelta(minutes=16)
+    at(client, ada, share, wall, there, behind=ahead)
+    (still,) = dots(client, eve)
+    assert (still["lat"], still["lon"]) == cell_centre(*FARTHER)
+
+
+def test_a_share_gone_silent_never_plays_its_last_five_minutes(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """One way, from HOME to FARTHER in ten minutes, a point every 30 s;
+    at the door the phone goes silent with no «finished» (battery, no
+    signal, the app closed). A stranger never gets a place later than the
+    one of five minutes before the last point, until the share is stale."""
+    ada, bob, eve = signed_up(client), other(client), third(client)
+    follows(client, bob, ada)
+    assert chosen(client, ada, "everyone", adult=True).status_code == 200
+    share = made(client, ada)
+    assert put(client, ada, share).status_code == 204
+    steps = 20
+    track = [
+        (HOME[0] + (FARTHER[0] - HOME[0]) * step / steps, HOME[1])
+        for step in range(steps + 1)
+    ]
+    for step, here in enumerate(track):
+        wall.t = START + 30 * step * SECOND
+        at(client, ada, share, wall, here)
+    # 07:10:00 was the last word. Where it was at 07:05:00:
+    last_shown = cell_centre(*track[10])
+    assert last_shown != cell_centre(*track[-1])
+    for half_minutes in range(21, 40):
+        wall.t = START + 30 * half_minutes * SECOND
+        (dot,) = dots(client, eve)
+        assert (dot["lat"], dot["lon"]) == last_shown
+        (exact,) = dots(client, bob)
+        assert (exact["lat"], exact["lon"]) == track[-1]
+    # Ten minutes of silence: off the map, for everybody.
+    for half_minutes in (41, 42, 50):
+        wall.t = START + 30 * half_minutes * SECOND
+        assert dots(client, eve) == []
+        assert dots(client, bob) == []
 
 
 def test_points_that_waited_for_the_network_show_no_sooner(

@@ -14,15 +14,19 @@ GET /live-map?south=&west=&north=&east= is what a signed-in viewer sees in
 that box. The owner and its followers get the last point as the phone sent
 it. Anyone else, when the owner chose `everyone`, gets only the centre of a
 cell CELL_M wide, as it was STRANGER_DELAY before the start of the minute
-(the user's choice 15, 2026-12-10): the last minutes of an activity, and
-with them where it ends, are never shown to a stranger, and an activity
-shorter than that never shows at all. And nothing while that place is
-within HIDDEN_START_M of where the share began: the place a share starts
-from, and often ends at, is never shown. A point carries the time of the
-phone that took it; the delay is counted on the server's clock: by as much
-as the latest point was behind the server when its update came (a phone
-with a slow clock, points that waited for the network, a pause that sends
-no points), a stranger sees further back. The box of the map is matched
+(the user's choice 15, 2026-12-10), and never later than STRANGER_DELAY
+before the server last heard from the phone: the last minutes of an
+activity are never shown to a stranger, whether it ends with «finished» or
+the phone just goes silent, and an activity shorter than that never shows
+at all. (Where it ends still shows when the person moved less than a cell
+in those minutes, or stays there with the recording on: open, TASK-592.)
+And nothing while that place is within HIDDEN_START_M of where the share
+began: the place a share starts from, and often ends at, is never shown. A
+point carries the time of the phone that took it; the delay is counted on
+the server's clock: by as much as the latest point was behind the server
+when its update came (a phone with a slow clock, points that waited for
+the network, a pause that sends no points), a stranger sees further back.
+The box of the map is matched
 against the place each viewer gets, so moving the box tells a stranger
 nothing about where somebody is now. Never across a block or a hidden
 account. The exact position of a stranger never leaves the server, and
@@ -193,7 +197,9 @@ class Box:
 # the first. A point's `at` is the phone's: `last.at - s.updated_at` is how
 # far behind the server's clock the latest point was when its update came,
 # and `slow` goes back by as much. Never forward: a phone ahead of the
-# server only shows later.
+# server only shows later. And never later than %(delay)s before the
+# server last heard from the phone (`s.updated_at`): a share that goes
+# silent without ending stops there, it does not play its last minutes.
 _NEAR_SQL = f"(s.user_id = %(viewer)s OR {follows_sql('%(viewer)s', 's.user_id')})"
 _SEEN_SQL = (
     "SELECT s.id AS share_id, s.activity, s.paused, s.stats,"
@@ -214,7 +220,8 @@ _SEEN_SQL = (
     " WHERE share_id = s.id ORDER BY id LIMIT 1) first ON TRUE"
     " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
     " WHERE share_id = s.id"
-    " AND at <= %(slow)s + LEAST(last.at - s.updated_at, interval '0')"
+    " AND at <= LEAST(%(slow)s, s.updated_at - %(delay)s)"
+    " + LEAST(last.at - s.updated_at, interval '0')"
     " ORDER BY id DESC LIMIT 1) slow"
     " ON TRUE"
     " WHERE s.stopped_at IS NULL AND s.finished_at IS NULL"
@@ -293,6 +300,7 @@ def shown_share(conn: Any, viewer_id: int, owner_id: int, now: datetime) -> UUID
             "now": now,
             "fresh": now - STALE_AFTER,
             "slow": stranger_time(now),
+            "delay": STRANGER_DELAY,
         },
     ).fetchall()
     for row in rows:
@@ -386,6 +394,7 @@ class LiveMap:
                     "now": now,
                     "fresh": now - STALE_AFTER,
                     "slow": stranger_time(now),
+                    "delay": STRANGER_DELAY,
                     "south": box.south - BOX_MARGIN_DEG,
                     "north": box.north + BOX_MARGIN_DEG,
                     "west": box.west - BOX_MARGIN_DEG,

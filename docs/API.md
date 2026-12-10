@@ -4316,10 +4316,17 @@ vogliono l'account.
   `share_id`. **Gli altri**, solo se il proprietario ha scelto `everyone`,
   hanno il **centro di una cella di 500 m** (`exact: false`, `share_id:
   null`), com'era **5 minuti prima** dell'inizio del minuto (scelta 15
-  dell'utente, 2026-12-10; `STRANGER_DELAY`): gli ultimi 5 minuti di
-  un'attività, e con loro l'arrivo, non si mostrano mai, nemmeno dopo, e
-  un'attività più corta non compare affatto; quando la live finisce il
-  punto sparisce subito. E **niente** finché quel posto è a meno di 500 m
+  dell'utente, 2026-12-10; `STRANGER_DELAY`), e mai più tardi di 5 minuti
+  prima dell'ultima volta che il server ha sentito il telefono: gli ultimi
+  5 minuti di un'attività non si mostrano mai, nemmeno dopo, né quando
+  finisce con «finito» (il punto sparisce subito) né quando il telefono
+  ammutolisce (batteria, niente rete, app chiusa: il punto resta fermo a
+  5 minuti prima dell'ultimo punto finché la live scade, 10 minuti); e
+  un'attività più corta non compare affatto. **Non basta a nascondere
+  sempre l'arrivo**: chi in quei 5 minuti si è mosso meno di una cella
+  (sport lenti), o resta all'arrivo con la registrazione accesa, mostra
+  ancora quella cella — aperto, condizione di `LIVE_MAP_ON` (TASK-592,
+  S1). E **niente** finché quel posto è a meno di 500 m
   da dove la live è cominciata: il posto da cui si parte, e dove spesso si
   torna, non si mostra. I 5 minuti si contano sull'orologio del server: i
   punti hanno l'ora del telefono, e di quanto l'ultimo punto era indietro

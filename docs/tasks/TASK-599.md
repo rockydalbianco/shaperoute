@@ -232,3 +232,7 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
   `COURSE_FILE_ON` acceso, arriva agli utenti con l'OTA 42. Gruppo A
   chiuso; restano B (invio diretto dopo gli account di 598) e C (prove al
   polso, al taglio nativo).
+- 2026-12-10 — **OTA 42** pubblicata da fork 6 (05:40Z, da main 19f7443f;
+  gruppi iOS 9d9ca244-52a4-4ec4-bb3f-51ab2d7223cd, Android
+  f3ef1150-69ef-4266-85c4-ffcb83a5c20e): il ⌚︎ col file per Garmin, COROS e
+  Suunto è acceso sui telefoni. Resta da provare sul telefono dell'utente.

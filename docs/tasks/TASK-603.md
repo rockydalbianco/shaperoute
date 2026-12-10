@@ -110,6 +110,25 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
 - **Regole deterministiche sul telefono**, niente AI.
 - File di `src/gym` o del Coach: solo dopo averlo chiesto al Coordinatore.
 
+## Scelte dell'utente dopo la parte 0
+
+- **Colori** (2026-12-10, «più colori stile Apple e più premium», poi
+  «ottimo» sulle schermate): anello del punteggio verde «Allenati»,
+  arancio «Vai piano», viola «Riposo»; un colore per segnale (indaco
+  sonno, rosa cuore, azzurro carico, menta cibo, magenta sensazione). Gruppo
+  `readiness` in `tokens.ts`, nella PR B2 (#2253). Schermate:
+  `out/TASK-603/shots/b2-colours-*.png`.
+- **Frase della privacy** (2026-12-10, «Approvo»):
+  «"Pronto oggi?" legge sul tuo telefono i tuoi allenamenti, il tuo sonno,
+  quello che scrivi nel diario del cibo e come ti senti la mattina, per
+  darti un suggerimento ogni giorno. Tutto resta sul telefono: MuW non lo
+  manda al suo server.» In inglese per la pagina della privacy: «"Ready
+  today?" reads your workouts, your sleep, what you log in the food diary
+  and how you feel in the morning on your phone, to give you a suggestion
+  each day. It all stays on your phone: MuW does not send it to its
+  server.» Il file della privacy si tocca solo col turno del Coordinatore;
+  battito a riposo e HRV (parte D) allungheranno la frase, con un nuovo sì.
+
 ## Parti (proposta)
 
 - **A** — il numero: funzioni pure in file nuovi (`src/readiness/`), coi

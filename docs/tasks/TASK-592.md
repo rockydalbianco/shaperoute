@@ -2,8 +2,8 @@
 
 **Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
 testi e paragrafo della privacy approvati dall'utente); parti A e B in
-main (#2211, #2228), parte C pronta (#2245); parte D in due PR: D1 in
-bozza (#2257), poi D2
+main (#2211, #2228), parte C pronta (#2245); parte D in due PR: D1
+pronta (#2257), poi D2
 **Fase**: 5 · **Branch**: `docs/TASK-592-part-0` (parte 0, senza PR: entra
 col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 · numeri dal Coordinatore (fork 5, 2026-12-08)
 **Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
@@ -606,13 +606,48 @@ vale per uno sport di cui il server non ha il nome.
     fallite di fila i punti spariscono; niente su disco, niente nei log;
   - **la zona di chi non si segue** è disegnata fino all'angolo della
     cella di 500 m (raggio ≈ 354 m): così la persona è sempre dentro la
-    zona; il centro è quello mandato dal server, senza ritocchi;
+    zona; il centro è quello mandato dal server, senza ritocchi. Sta
+    dentro quello che l'utente ha approvato (privacy: «entro circa
+    500 m»). **Nessun numero sullo schermo**: il testo approvato è solo
+    «Approximate position»; se in D2 comparisse un numero in un testo, è
+    una domanda all'utente;
   - i colori: un colore per «tipo di sport» (le famiglie del menu degli
     sport, con l'aria a parte); la pagina li riceve da chi la disegna, i
     ruoli in `tokens.ts` arrivano con D2.
-  Prove in locale non lanciate (Mac sovraccarico): le fa la CI.
-- **Da dove riparte**: D1 «pronta» al Coordinatore quando la CI è verde.
-  Poi **D2** (schermi e file condivisi): `LiveMapScreen`, `LiveMapCard`,
+  Prove in locale non lanciate (Mac sovraccarico): fatte dalla CI, tutte
+  verdi su `e6fb1aa6`; «#2257 pronta» al Coordinatore il 2026-12-10.
+- 2026-12-10: **#2245 letta da un revisore indipendente** (rapporto del
+  Coordinatore, `out/coordinatore/review-2245.md`): «non blocca». Dentro
+  la PR, un commit di sole prove (`9c48a2b1`): l'account nascosto
+  (`users.hidden_at`) non fa suonare la campanella e per chi lo seguiva
+  `GET`/`PUT`/`DELETE` rispondono `404` (era l'unico caso coperto solo da
+  `apart_sql`, mai provato); una live finita nei primi minuti; una live
+  «everyone»; le push spente; la campanella «spenta» subito dopo la fine
+  del follow, prima del giro. 23 prove, verdi in locale col database.
+- **Condizioni per accendere `LIVE_MAP_ON`** (dal revisore, da fare prima
+  dell'accensione; nessuna blocca la #2245):
+  - **S2** — fino a 500 push per giro passano dall'unico thread delle push
+    di tutta l'API (messaggi, tifo e follow aspettano dietro): mandare a
+    Expo a lotti di 100, oppure un mittente proprio del giro, oppure un
+    `MAX_TOLD` più basso;
+  - **N1** — il lato server è **vivo appena è sul server** (il giro ogni
+    30 s, i tre endpoint raggiungibili con account e chiave anche senza
+    lo schermo nell'app): va scritto nella nota del passo sul server
+    della 0118;
+  - **N2** — correggere il commento di `live_bells.py` (righe 65-67):
+    `told_at` si spende prima della push, quindi «al più una volta» può
+    voler dire «mai» per 24 ore (riavvio, Expo che non risponde);
+  - **N4** — chi ha chiesto «Remind me» di una live programmata non
+    spende il giorno della campanella: lo stesso giorno può avere due «è
+    partito» della stessa persona. Per restare alla scelta 9 («al più una
+    al giorno») basta segnare `told_at` anche alle campanelle saltate per
+    il promemoria: una riga e una prova, da fare insieme a S2;
+  - **N7** — una riga di log quando un giro arriva a `MAX_TOLD`.
+- **Domanda di prodotto da fare all'utente in D2** (dal Coordinatore): chi
+  ha scelto di essere sulla mappa e vola con «Share live at start» acceso
+  ha già la sua live col link, e oggi non finisce sulla mappa da solo: se
+  lo si aspetta lì. Con una proposta, prima della «pronta» di D2.
+- **Da dove riparte**: **D2** (schermi e file condivisi): `LiveMapScreen`, `LiveMapCard`,
   `LiveMapButton`, `settings/LiveMapSetting` con le prove, `LivesRow.tsx`,
   `SettingsPage.tsx` (una riga, al posto che dice la coda delle voci delle
   impostazioni), `App.tsx` (una riga per `useLiveMapAtStart`: dirlo al

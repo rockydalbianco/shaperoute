@@ -4495,7 +4495,7 @@ vogliono l'account.
   quella (`planned_live_started`), non una seconda volta da qui.
 - **Solo notifica push**: `live_started` non entra nella campanella
   dell'app né nell'email del giorno, dove «è partito» si leggerebbe quando
-  non è più vero. Testo «{name} started {sport}», con lo sport come lo
+  non è più vero. Testo «{name} started: {sport}», con lo sport come lo
   chiama l'app nelle cinque lingue (`sport_words.py`, copiato dalle tabelle
   dell'app); per uno sport senza nome «{name} started an activity». I
   dati: `kind` e `share_id`. **Mai una posizione né un luogo.** L'app apre

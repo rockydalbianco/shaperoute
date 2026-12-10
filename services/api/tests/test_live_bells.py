@@ -164,13 +164,13 @@ def test_the_text_names_the_sport_as_the_app_does() -> None:
     run = PushEvent(
         "live_started", 1, 2, names=sport_words("running"), live_share_id=share
     )
-    assert text_of(run, "ada", "en") == "ada started Run"
+    assert text_of(run, "ada", "en") == "ada started: Run"
     assert text_of(run, "ada", "it") == "ada ha iniziato: Corsa"
     assert text_of(run, "ada", "de") == "ada ist gestartet: Lauf"
     assert text_of(run, "ada", "es") == "ada ha empezado: Carrera"
     assert text_of(run, "ada", "fr") == "ada a commencé : Course"
     # A language the texts do not have: English, the sport too.
-    assert text_of(run, "ada", "pt") == "ada started Run"
+    assert text_of(run, "ada", "pt") == "ada started: Run"
     # A sport without words: the plain line, never an empty name.
     plain = PushEvent(
         "live_started", 1, 2, names=sport_words("curling"), live_share_id=share

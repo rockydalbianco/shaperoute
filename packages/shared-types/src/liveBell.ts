@@ -15,7 +15,7 @@ export interface LiveBell {
   on: boolean;
 }
 
-/** What the notification «{name} started {sport}» carries: the share the
+/** What the notification «{name} started: {sport}» carries: the share the
  * app opens, as the live of somebody followed. Never a position or a
  * place. */
 export interface LiveStartedPushData {

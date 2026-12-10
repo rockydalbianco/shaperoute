@@ -887,10 +887,11 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     # The «started» bell (TASK-592 part C, ADR-0456; live_bells.py): {sport}
     # is the sport as the app names it (sport_words.py); without it, for a
-    # sport that has no words there, the plain line. English and Italian
-    # of the first approved by the user 2026-12-08.
+    # sport that has no words there, the plain line. Both approved by the
+    # user in the five languages 2026-12-10 (the colon in English too: the
+    # app's sports are nouns, «Run»).
     "live_started": {
-        "en": "{name} started {sport}",
+        "en": "{name} started: {sport}",
         "de": "{name} ist gestartet: {sport}",
         "it": "{name} ha iniziato: {sport}",
         "es": "{name} ha empezado: {sport}",

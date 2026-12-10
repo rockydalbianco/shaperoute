@@ -1,5 +1,5 @@
 """The sports as the app names them, in its five languages: for the texts
-the server writes itself (TASK-592 part C: «{name} started {sport}»).
+the server writes itself (TASK-592 part C: «{name} started: {sport}»).
 
 Copied from the app, where the user approved them: the English is the
 name of each sport's profile (apps/mobile/src/sports/*.ts, the list of

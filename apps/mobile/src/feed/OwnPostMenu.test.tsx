@@ -10,6 +10,7 @@ import {
   REMOVE_FROM_GALLERY,
   RETRY_AFTER_MS,
   SHOW_IN_GALLERY,
+  SOON_IN_GALLERY,
   WAITING_FOR_GALLERY,
 } from "./OwnPostMenu";
 
@@ -59,6 +60,7 @@ test("the approved words", () => {
     "Waiting to be checked for the gallery",
   ]);
   expect(NOT_IN_GALLERY).toBe("This post is not in the gallery.");
+  expect(SOON_IN_GALLERY).toBe("Shows in the gallery 24 hours after the activity.");
 });
 
 test("no «…» while the gallery is not online: nothing asked", async () => {
@@ -148,6 +150,36 @@ test("a post waiting to be looked at says so, and can still be taken out", async
   await fireEvent.press(await screen.findByTestId("own-post-menu"));
   expect(await screen.findByText(WAITING_FOR_GALLERY)).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: REMOVE_FROM_GALLERY })).toBeOnTheScreen();
+});
+
+test("a post let in shows 24 hours after its activity, and can be taken out before", async () => {
+  const fetchFn: jest.Mock = answers(
+    { status: 200, body: { gallery: true } },
+    { status: 200, body: { gallery: "soon" } },
+    { status: 200, body: { gallery: "out" } },
+  );
+  await show(fetchFn);
+  await fireEvent.press(await screen.findByTestId("own-post-menu"));
+  expect(await screen.findByText(SOON_IN_GALLERY)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: REMOVE_FROM_GALLERY }));
+  expect(
+    await screen.findByRole("button", { name: SHOW_IN_GALLERY }),
+  ).toBeOnTheScreen();
+  expect(fetchFn.mock.calls[2][1].body).toBe(JSON.stringify({ in_gallery: false }));
+});
+
+test("a state this app does not know is not shown as one, and nothing breaks", async () => {
+  const fetchFn: jest.Mock = answers(
+    { status: 200, body: { gallery: true } },
+    { status: 200, body: { gallery: "later_on" } },
+  );
+  await show(fetchFn);
+  await fireEvent.press(await screen.findByTestId("own-post-menu"));
+  await waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(2));
+  expect(screen.queryByRole("button", { name: SHOW_IN_GALLERY })).toBeNull();
+  expect(screen.queryByRole("button", { name: REMOVE_FROM_GALLERY })).toBeNull();
+  expect(screen.queryByText(SOON_IN_GALLERY)).toBeNull();
+  expect(screen.getByTestId("own-post-menu")).toBeOnTheScreen();
 });
 
 test.each([null, "kept_out"])(

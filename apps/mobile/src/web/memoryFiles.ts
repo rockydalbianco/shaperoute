@@ -9,8 +9,9 @@
  * `expo-file-system` will, in the part that compiles the app for the web.
  *
  * A file is its address and its bytes. A folder is there when it was made,
- * or when something lies inside it. Addresses are compared as written: the
- * app builds them from the same two roots every time.
+ * or when something lies inside it. An address is read in its plain form
+ * (`plainUri`): a doubled slash, a slash at the end of a file's or a «.»
+ * on the way names the same file.
  */
 
 /** Where the app's own files are, as `Paths.document` is on the phone. */
@@ -52,19 +53,50 @@ export type MemoryFiles = {
   list(folderUri: string): string[];
   /** Every file, with its bytes: what a store keeps. */
   entries(): [string, Uint8Array][];
+  /** Every file's address, without its bytes. */
+  addresses(): string[];
   /** Told of every file written or removed, in order. Returns the way to
    * stop being told. */
   onChange(listener: (change: FileChange) => void): () => void;
+  /**
+   * A change that was made elsewhere and is already kept (another page of
+   * the same browser wrote the store): memory takes it, and **nobody is
+   * told**, so that it is not written to the store a second time.
+   */
+  take(change: FileChange): void;
+  /** The same for everything at once: memory becomes `kept`, files and
+   * the folders made here too, and nobody is told. */
+  takeAll(kept: Iterable<[string, Uint8Array]>): void;
 };
+
+/**
+ * An address in its plain form: no doubled slash, no slash at the end, no
+ * «.», and «..» taken (never above the root). What comes before the path
+ * (`file:///`) is left as it is.
+ */
+export function plainUri(uri: string): string {
+  const scheme = /^[a-z][a-z0-9+.-]*:\/{0,3}/i.exec(uri)?.[0] ?? "";
+  const parts: string[] = [];
+  for (const part of uri.slice(scheme.length).split("/")) {
+    if (part === "..") {
+      parts.pop();
+    } else if (part !== "" && part !== ".") {
+      parts.push(part);
+    }
+  }
+  return scheme + parts.join("/");
+}
 
 /** A folder's address ends with a slash; a file's does not. */
 export function folderUri(uri: string): string {
-  return uri.endsWith("/") ? uri : `${uri}/`;
+  const plain = plainUri(uri);
+  // A bare scheme (`file:///`) already ends with its slashes.
+  return plain.endsWith("/") ? plain : `${plain}/`;
 }
 
 /** The address of `name` inside a folder. */
 export function inFolder(folder: string, name: string): string {
-  return `${folderUri(folder)}${name.replace(/^\/+/, "")}`;
+  return plainUri(`${folderUri(folder)}${name}`);
 }
 
 /** The last part of an address: a file's name, or a folder's. */
@@ -87,7 +119,7 @@ export function memoryFiles(kept: Iterable<[string, Uint8Array]> = []): MemoryFi
   const folders = new Set<string>([DOCUMENT_ROOT, CACHE_ROOT]);
   const listeners = new Set<(change: FileChange) => void>();
   for (const [uri, bytes] of kept) {
-    files.set(uri, bytes.slice());
+    files.set(plainUri(uri), bytes.slice());
   }
 
   function tell(uri: string, bytes: Uint8Array | null): void {
@@ -131,13 +163,16 @@ export function memoryFiles(kept: Iterable<[string, Uint8Array]> = []): MemoryFi
     return bytes;
   }
 
+  const at = plainUri;
+
   return {
-    exists: (uri) => files.has(uri) || isFolder(uri),
+    exists: (uri) => files.has(at(uri)) || isFolder(uri),
     isFolder,
-    text: (uri) => new TextDecoder().decode(read(uri)),
-    bytes: (uri) => read(uri).slice(),
-    size: (uri) => files.get(uri)?.byteLength ?? 0,
-    create(uri, options = {}) {
+    text: (uri) => new TextDecoder().decode(read(at(uri))),
+    bytes: (uri) => read(at(uri)).slice(),
+    size: (uri) => files.get(at(uri))?.byteLength ?? 0,
+    create(given, options = {}) {
+      const uri = at(given);
       if (files.has(uri) && options.overwrite !== true) {
         throw new Error(`File already exists: ${uri}`);
       }
@@ -145,7 +180,7 @@ export function memoryFiles(kept: Iterable<[string, Uint8Array]> = []): MemoryFi
     },
     write(uri, content) {
       put(
-        uri,
+        at(uri),
         typeof content === "string"
           ? new TextEncoder().encode(content)
           : content.slice(),
@@ -154,7 +189,8 @@ export function memoryFiles(kept: Iterable<[string, Uint8Array]> = []): MemoryFi
     makeFolder(uri) {
       folders.add(folderUri(uri));
     },
-    remove(uri) {
+    remove(given) {
+      const uri = at(given);
       if (files.delete(uri)) {
         tell(uri, null);
         return;
@@ -175,7 +211,9 @@ export function memoryFiles(kept: Iterable<[string, Uint8Array]> = []): MemoryFi
         }
       }
     },
-    move(from, to) {
+    move(givenFrom, givenTo) {
+      const from = at(givenFrom);
+      const to = at(givenTo);
       const bytes = read(from);
       if (from === to) {
         return;
@@ -185,7 +223,7 @@ export function memoryFiles(kept: Iterable<[string, Uint8Array]> = []): MemoryFi
       put(to, bytes);
     },
     copy(from, to) {
-      put(to, read(from).slice());
+      put(at(to), read(at(from)).slice());
     },
     list(folder) {
       const inside = folderUri(folder);
@@ -198,11 +236,28 @@ export function memoryFiles(kept: Iterable<[string, Uint8Array]> = []): MemoryFi
       return [...names].sort();
     },
     entries: () => [...files].map(([uri, bytes]) => [uri, bytes.slice()]),
+    addresses: () => [...files.keys()],
     onChange(listener) {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
       };
+    },
+    take({ uri, bytes }) {
+      if (bytes === null) {
+        files.delete(at(uri));
+      } else {
+        files.set(at(uri), bytes.slice());
+      }
+    },
+    takeAll(all) {
+      files.clear();
+      folders.clear();
+      folders.add(DOCUMENT_ROOT);
+      folders.add(CACHE_ROOT);
+      for (const [uri, bytes] of all) {
+        files.set(at(uri), bytes.slice());
+      }
     },
   };
 }

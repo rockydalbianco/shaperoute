@@ -5270,6 +5270,35 @@ export const ES: Table = {
   "Preparing the file…": "Preparando el archivo…",
   "The file didn't come. Try again.": "El archivo no ha llegado. Inténtalo de nuevo.",
   // end of TASK-599 part A3
+  // TASK-603 part B: «Ready today?» card and page (texts to approve with the screens)
+  "Ready to train": "Listo para entrenar",
+  "Go easy today": "Suave hoy",
+  "Rest day": "Día de descanso",
+  "Short night": "Noche corta",
+  "Little sleep this week": "Poco sueño esta semana",
+  "Much more training than usual": "Mucho más entrenamiento de lo habitual",
+  "Hard days in a row": "Días duros seguidos",
+  "You ate much less than you used": "Comiste mucho menos de lo que gastaste",
+  "Resting heart rate is up": "Pulso en reposo alto",
+  "Heart rate variability is down": "Variabilidad del pulso baja",
+  "You feel tired": "Te sientes cansado",
+  "MuW is still learning your week: easy sessions only.":
+    "MuW aún está conociendo tu semana: solo sesiones suaves.",
+  "Back after a break: start easy.": "Vuelves tras una pausa: empieza suave.",
+  "Lots of hard work this week: keep today easy.":
+    "Mucho trabajo duro esta semana: hoy suave.",
+  "Very tired": "Muy cansado",
+  Tired: "Cansado",
+  "So-so": "Regular",
+  Good: "Bien",
+  Great: "Genial",
+  "Nothing is holding you back.": "Nada te frena.",
+  "A suggestion from your data. Listen to your body.":
+    "Una sugerencia a partir de tus datos. Escucha a tu cuerpo.",
+  "How do you feel?": "¿Cómo te sientes?",
+  "Ready today?": "¿Listo hoy?",
+  "What counts today": "Lo que cuenta hoy",
+  // end of TASK-603 part B
   // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
   "Group shape": "Forma de grupo",
   "New group shape": "Nueva forma de grupo",
@@ -5286,4 +5315,23 @@ export const ES: Table = {
   "The group has a shape going already: wait for it to end.":
     "El grupo ya tiene una forma en marcha: espera a que termine.",
   // end of TASK-602 part B
+  // src/liveMap/ and src/settings/LiveMapSetting.tsx (TASK-592 part D: the
+  // Live map; texts approved by the user on 2026-12-08, «Testi» and «Testi
+  // degli schermi»; de, fr, es and «{count}+ live now» on 2026-12-10, «Sì,
+  // approvo»)
+  "Live map": "Mapa en directo",
+  "Who can see me on the Live map": "Quién puede verme en el mapa en directo",
+  Nobody: "Nadie",
+  "Followers@@live map": "Seguidores",
+  "You are not on the map.": "No estás en el mapa.",
+  "Followers see where you are while you are active, on the map and in their Feed.":
+    "Tus seguidores ven dónde estás mientras haces deporte, en el mapa y en su feed.",
+  "Everyone else sees an approximate dot, never your start or finish.":
+    "Los demás ven un punto aproximado, nunca tu salida ni tu llegada.",
+  "I am 18 or older": "Tengo 18 años o más",
+  "Nobody is out right now": "Nadie está fuera ahora mismo",
+  "Approximate position": "Posición aproximada",
+  "{count} live now": "{count} en directo ahora",
+  "{count}+ live now": "{count}+ en directo ahora",
+  // end of TASK-592 part D
 };

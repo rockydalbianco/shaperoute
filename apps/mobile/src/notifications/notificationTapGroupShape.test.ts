@@ -103,7 +103,9 @@ test("a shape id that is not one opens the group's page alone", () => {
     kind: "group",
     id: GROUP,
   });
-  expect(tapTarget({ kind: "group_shape_done", group_shape_id: 7, group_id: GROUP })).toEqual({
+  expect(
+    tapTarget({ kind: "group_shape_done", group_shape_id: 7, group_id: GROUP }),
+  ).toEqual({
     kind: "group",
     id: GROUP,
   });
@@ -113,7 +115,11 @@ test("without a good group, nothing at all", () => {
   // The API sends "" when the group is missing (push.py, _data).
   for (const group of ["", "not-an-id", null, 12]) {
     expect(
-      tapTarget({ kind: "group_shape_piece_done", group_shape_id: SHAPE, group_id: group }),
+      tapTarget({
+        kind: "group_shape_piece_done",
+        group_shape_id: SHAPE,
+        group_id: group,
+      }),
     ).toBeNull();
   }
   expect(tapTarget({ kind: "group_shape_ending", group_shape_id: SHAPE })).toBeNull();

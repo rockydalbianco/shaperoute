@@ -2,7 +2,8 @@
 
 **Stato**: In corso — parte 0 chiusa il 2026-12-08 (solo documenti: scelte,
 testi e paragrafo della privacy approvati dall'utente); parti A e B in
-main (#2211, #2228), parte C pronta (#2245); prossima la parte D
+main (#2211, #2228), parte C pronta (#2245); parte D in due PR: D1 in
+bozza (#2257), poi D2
 **Fase**: 5 · **Branch**: `docs/TASK-592-part-0` (parte 0, senza PR: entra
 col lotto di documenti del Coordinatore) · **ADR**: ADR-0456 · numeri dal Coordinatore (fork 5, 2026-12-08)
 **Estende**: TASK-424 (ADR-0352, «Share live activity») e TASK-468
@@ -583,12 +584,48 @@ vale per uno sport di cui il server non ha il nome.
 - **Passi sul server** (del Coordinatore, col sì dell'utente): 0113 fatta
   col passo 49 (2026-12-08); 0117 e 0118 coi prossimi. Tutto dietro
   `LIVE_MAP_ON` spento.
-- **Da dove riparte**: parte D (schermi della mappa nell'app, con
-  l'aspetto della bozza 2 e i testi degli schermi; de/fr/es mostrati
-  all'utente prima di «pronta»; escono le voci `live-map*`): lista dei
-  file al Coordinatore prima del codice. Poi E (il tifo e la campanella
-  nell'app), F (Watch, al taglio nativo), G (pagine della privacy,
-  etichette dello store, accensione col sì dell'utente).
+- 2026-12-10: **parte D in due PR** (via del Coordinatore, fork 6).
+  **D1 = PR #2257, bozza** (`feat/TASK-592-d1-live-map-client`): solo file
+  nuovi in `apps/mobile/src/liveMap/` — `liveMapOn.ts` (`LIVE_MAP_ON =
+  false`), `liveMapApi.ts`, `useLiveMap.ts`, `liveMapPage.ts`,
+  `sportColour.ts`, `useLiveMapAtStart.ts`, con le prove — più
+  `api/fixtureContract.test.ts` (escono `live-map` e `live-map-pref`).
+  Nessun file dell'app li importa, nessun testo. Scelte tecniche
+  dell'agente:
+  - da spento non si chiede nulla al server e niente parte da solo;
+  - **la partenza automatica**: a fine conto alla rovescia l'app legge la
+    scelta dal server (mai tenuta sul telefono); non letta, «Nobody» o
+    «Everyone» senza i 18 anni → non apre nulla; altrimenti apre una live
+    senza link per i follower e la mette sulla mappa; se la mappa non la
+    prende (rete dopo due tentativi, o il server dice no) **la live viene
+    fermata subito**; una live già accesa resta com'è (anche quella di
+    «Share live at start» di un volo, che così non va sulla mappa: da
+    rivedere in D2/E);
+  - il giro della mappa usa `LIVE_MAP_VIEW_EVERY_S` (30 s) del contratto;
+    una mappa che si muove chiede al più ogni 2,5 s; dopo due richieste
+    fallite di fila i punti spariscono; niente su disco, niente nei log;
+  - **la zona di chi non si segue** è disegnata fino all'angolo della
+    cella di 500 m (raggio ≈ 354 m): così la persona è sempre dentro la
+    zona; il centro è quello mandato dal server, senza ritocchi;
+  - i colori: un colore per «tipo di sport» (le famiglie del menu degli
+    sport, con l'aria a parte); la pagina li riceve da chi la disegna, i
+    ruoli in `tokens.ts` arrivano con D2.
+  Prove in locale non lanciate (Mac sovraccarico): le fa la CI.
+- **Da dove riparte**: D1 «pronta» al Coordinatore quando la CI è verde.
+  Poi **D2** (schermi e file condivisi): `LiveMapScreen`, `LiveMapCard`,
+  `LiveMapButton`, `settings/LiveMapSetting` con le prove, `LivesRow.tsx`,
+  `SettingsPage.tsx` (una riga, al posto che dice la coda delle voci delle
+  impostazioni), `App.tsx` (una riga per `useLiveMapAtStart`: dirlo al
+  Coordinatore quando si apre D2), `theme/tokens.ts` (solo ruoli nuovi in
+  coda) con la prova dei contrasti, i18n ×4, `docs/UI.md`; aspetto della
+  bozza 2, anello che pulsa sul punto scelto; de/fr/es e ogni testo nuovo
+  mostrati all'utente prima di «pronta»; prove anche degli
+  `__tests__/App*` che passano dal Feed e dalle impostazioni.
+  `liveShareApi.ts` / `liveSharer.ts` non si toccano senza scriverlo al
+  Coordinatore (597 C). Poi E (il tifo e la campanella nell'app), F
+  (Watch, al taglio nativo), G (pagine della privacy, etichette dello
+  store), e l'accensione di `LIVE_MAP_ON` = PR di una riga dopo G e i
+  passi sul server, col sì dell'utente.
 
 ## Esito
 

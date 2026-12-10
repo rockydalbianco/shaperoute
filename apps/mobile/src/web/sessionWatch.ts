@@ -51,20 +51,29 @@ export function whoIsKept(kept: string | null): number | null {
 }
 
 /**
- * True when what another page wrote means this page shows the wrong
- * person: the session kept is another's, is gone, or is new; a sign-out
- * began there; or everything kept was emptied. The same person's session
- * written again (a name changed, the session renewed) changes nothing.
+ * True when what another page wrote may mean this page shows the wrong
+ * person. **When in doubt, yes**: starting again costs a reload, keeping
+ * the session of before could show one person's page to another.
+ *
+ * - Everything kept was emptied, or the event does not read: yes.
+ * - The kept session changed: yes, unless before and after it is one and
+ *   the same person's (a name changed, the session renewed). A session
+ *   that does not read is nobody known: yes.
+ * - The mark of a sign-out owed appeared, or went: yes.
+ * - Any other key is not about who is signed in: no.
  */
-export function mustStartAgain({ key, oldValue, newValue }: StorageChange): boolean {
-  if (key === null) {
+export function mustStartAgain(change: StorageChange): boolean {
+  const { key, oldValue, newValue } = change;
+  const text = (value: unknown): boolean => value === null || typeof value === "string";
+  if (!text(key) || !text(oldValue) || !text(newValue) || key === null) {
     return true;
   }
   if (key === KEPT_PREFIX + SESSION_KEY) {
-    return whoIsKept(oldValue) !== whoIsKept(newValue);
+    const before = whoIsKept(oldValue);
+    return before === null || before !== whoIsKept(newValue);
   }
   if (key === OWED_KEY) {
-    return oldValue === null && newValue !== null;
+    return oldValue !== newValue;
   }
   return false;
 }
@@ -73,7 +82,9 @@ export function mustStartAgain({ key, oldValue, newValue }: StorageChange): bool
  * Starts the page again when another page changed who the browser holds.
  * `listen` is the browser's `storage` event (it returns what stops the
  * listening); `startAgain` reloads the page. Once: a page that is starting
- * again listens no more. Returns what stops it.
+ * again listens no more. An event that cannot even be looked at starts it
+ * again too. Returns what stops it. Nothing of a session is written
+ * anywhere from here: no log, no address.
  */
 export function watchSession({
   listen,
@@ -83,8 +94,18 @@ export function watchSession({
   startAgain(): void;
 }): () => void {
   let done = false;
-  const stop = listen((change) => {
-    if (!done && mustStartAgain(change)) {
+  let stop = (): void => {};
+  stop = listen((change) => {
+    if (done) {
+      return;
+    }
+    let again: boolean;
+    try {
+      again = mustStartAgain(change);
+    } catch {
+      again = true;
+    }
+    if (again) {
       done = true;
       stop();
       startAgain();

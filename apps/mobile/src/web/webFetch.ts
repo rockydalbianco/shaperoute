@@ -27,7 +27,7 @@
 
 import { isRecord } from "../api/guards";
 
-import { CITY_SEARCHES, cityFallback } from "./cityFallback";
+import { CITY_SEARCHES, cityFallback, photonQuestion } from "./cityFallback";
 import type { OwedSignOut } from "./owedSignOut";
 
 /**
@@ -174,6 +174,9 @@ export function webFetch({
   // CITY_OFF_PAUSE_MS: each letter typed would be one more request refused
   // (and counted), for an answer already known.
   let citiesOffUntil = 0;
+  // And when Photon did not answer either it is left alone as long: the
+  // searches then ask the API alone, one request each, as without Photon.
+  let photonSilentUntil = 0;
 
   /**
    * True when an answer to a sign-out took the cookie away with it. Any
@@ -265,9 +268,29 @@ export function webFetch({
     const citySearch =
       method === "GET" && (CITY_SEARCHES as readonly string[]).includes(path);
 
-    // True once Photon was asked for this search and did not answer: the
-    // API's own answer then stands, and Photon is not asked twice.
-    let photonSilent = false;
+    /** Photon's answer to this city search as the API's, or null: not
+     * asked while it is left alone, and never twice for one search. */
+    let photonAsked = false;
+    async function fromPhoton(): Promise<Response | null> {
+      if (
+        photonAsked ||
+        now() < photonSilentUntil ||
+        photonQuestion(path, search) === null
+      ) {
+        return null;
+      }
+      photonAsked = true;
+      const places = await cityFallback(path, search, fetchFn, init?.signal);
+      if (places !== null) {
+        return json(places);
+      }
+      // A search the person typed over was called off: Photon said nothing
+      // because nobody waited for it, not because it is silent.
+      if (init?.signal?.aborted !== true) {
+        photonSilentUntil = now() + CITY_OFF_PAUSE_MS;
+      }
+      return null;
+    }
 
     async function answer(sent: Promise<Response>): Promise<Response> {
       const response = await sent;
@@ -280,11 +303,7 @@ export function webFetch({
           return response;
         }
         citiesOffUntil = now() + CITY_OFF_PAUSE_MS;
-        if (photonSilent) {
-          return response;
-        }
-        const places = await cityFallback(path, search, fetchFn, init?.signal);
-        return places === null ? response : json(places);
+        return (await fromPhoton()) ?? response;
       }
       return response;
     }
@@ -309,13 +328,7 @@ export function webFetch({
 
     if (citySearch && now() < citiesOffUntil) {
       // Straight to Photon; the API only if Photon does not answer.
-      return cityFallback(path, search, fetchFn, init?.signal).then((places) => {
-        if (places !== null) {
-          return json(places);
-        }
-        photonSilent = true;
-        return askApi();
-      });
+      return fromPhoton().then((places) => places ?? askApi());
     }
     return askApi();
   }

@@ -59,15 +59,34 @@ describe("what another page wrote", () => {
     expect(mustStartAgain(wrote(KEPT_SESSION, session(7), session(7, "ada.l")))).toBe(
       false,
     );
-    expect(mustStartAgain(wrote(KEPT_SESSION, null, null))).toBe(false);
-    expect(mustStartAgain(wrote(KEPT_SESSION, "{", null))).toBe(false);
   });
 
-  it("starts it again when a sign-out began there", () => {
+  it("starts it again whenever who is kept is not known for sure", () => {
+    // A session that does not read is nobody known, before or after.
+    expect(mustStartAgain(wrote(KEPT_SESSION, "{", session(7)))).toBe(true);
+    expect(mustStartAgain(wrote(KEPT_SESSION, session(7), "{"))).toBe(true);
+    expect(mustStartAgain(wrote(KEPT_SESSION, "{", "{"))).toBe(true);
+    expect(mustStartAgain(wrote(KEPT_SESSION, "{", null))).toBe(true);
+    expect(mustStartAgain(wrote(KEPT_SESSION, null, null))).toBe(true);
+  });
+
+  it("starts it again when the mark of a sign-out owed appears, or goes", () => {
     expect(mustStartAgain(wrote(OWED_KEY, null, "1"))).toBe(true);
-    // Paid, or marked again: this page is already signed out.
-    expect(mustStartAgain(wrote(OWED_KEY, "1", null))).toBe(false);
+    // Taken away: paid by another page, or removed by hand. Either way
+    // this page reads again what the browser keeps.
+    expect(mustStartAgain(wrote(OWED_KEY, "1", null))).toBe(true);
+    expect(mustStartAgain(wrote(OWED_KEY, "1", "2"))).toBe(true);
     expect(mustStartAgain(wrote(OWED_KEY, "1", "1"))).toBe(false);
+  });
+
+  it("starts it again for an event that does not read", () => {
+    const odd = (change: object): StorageChange => change as StorageChange;
+    expect(mustStartAgain(odd({}))).toBe(true);
+    expect(mustStartAgain(odd({ key: 7, oldValue: null, newValue: null }))).toBe(true);
+    expect(mustStartAgain(odd({ key: "theme", oldValue: 1, newValue: "x" }))).toBe(
+      true,
+    );
+    expect(mustStartAgain(odd({ key: "theme", oldValue: "x" }))).toBe(true);
   });
 
   it("starts it again when everything kept was emptied", () => {
@@ -117,6 +136,17 @@ describe("watchSession", () => {
     expect(startAgain).toHaveBeenCalledTimes(1);
   });
 
+  it("starts the page again when the event cannot even be looked at", () => {
+    const { startAgain, tell } = page();
+    const throwing = {
+      get key(): string {
+        throw new Error("SecurityError");
+      },
+    } as StorageChange;
+    tell(throwing);
+    expect(startAgain).toHaveBeenCalledTimes(1);
+  });
+
   it("stops when told to", () => {
     const { startAgain, stop, tell, listening } = page();
     stop();
@@ -124,6 +154,11 @@ describe("watchSession", () => {
     tell(wrote(null, null, null));
     expect(startAgain).not.toHaveBeenCalled();
   });
+});
+
+it("writes nothing of a session anywhere: no log, no address", () => {
+  const source = readFileSync(join(__dirname, "sessionWatch.ts"), "utf8");
+  expect(source).not.toMatch(/console\.|location|history\.|fetch\(|setItem|document\./);
 });
 
 it("names the session's key as account/sessionStore.ts does", () => {

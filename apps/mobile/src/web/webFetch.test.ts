@@ -761,6 +761,72 @@ describe("a city search the API answers «off»", () => {
     ]);
   });
 
+  it("with Photon silent too, each search is one request, to the API: no storm", async () => {
+    let photonUp = false;
+    const { fetch, calls, pass } = web((url) => {
+      if (url.startsWith(API)) {
+        return OFF();
+      }
+      return photonUp ? Response.json({ features: [PARMA] }) : DOWN;
+    });
+    // The first one finds both off: the API, then Photon, once each.
+    const first = await fetch(`${API}/cities?q=P`, { headers: KEY });
+    expect(first.status).toBe(503);
+    expect(calls.map((call) => call.url.startsWith(API))).toEqual([true, false]);
+
+    // Every letter after it: the API alone, Photon left in peace.
+    for (const text of ["Pa", "Par", "Parm", "Parma"]) {
+      const response = await fetch(`${API}/cities?q=${text}`, { headers: KEY });
+      expect(response.status).toBe(503);
+    }
+    await fetch(`${API}/nearby-cities?lat=44.80&lon=10.33`, { headers: KEY });
+    expect(calls.slice(2).map((call) => call.url.startsWith(API))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+
+    // After the pause Photon is tried again, once, and answers.
+    photonUp = true;
+    pass(CITY_OFF_PAUSE_MS);
+    const later = await fetch(`${API}/cities?q=Parma`, { headers: KEY });
+    expect(later.status).toBe(200);
+    expect(calls.slice(7).map((call) => call.url.startsWith(API))).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it("a search typed over is not Photon being silent", async () => {
+    // Each letter calls off the search before it: Photon said nothing
+    // because nobody waited, and the next letter still asks it.
+    const typing = new AbortController();
+    const { fetch, calls } = web((url, init) => {
+      if (url.startsWith(API)) {
+        return OFF();
+      }
+      return init?.signal?.aborted ? DOWN : Response.json({ features: [PARMA] });
+    });
+    await fetch(`${API}/cities?q=P`, { headers: KEY });
+    typing.abort();
+    await fetch(`${API}/cities?q=Pa`, { headers: KEY, signal: typing.signal });
+    const next = await fetch(`${API}/cities?q=Par`, { headers: KEY });
+    expect(next.status).toBe(200);
+    expect(calls.at(-1)?.url).toBe(`${PHOTON_URL}?q=Par&limit=5&layer=city`);
+  });
+
+  it("asks Photon as always while it waits: no referrer, no cookie, the text cut", async () => {
+    const { fetch, calls } = searching();
+    await fetch(`${API}/cities?q=Par`, { headers: KEY });
+    await fetch(`${API}/cities?q=${"a".repeat(260)}`, { headers: KEY });
+    expect(calls.at(-1)).toEqual({
+      url: `${PHOTON_URL}?q=${"a".repeat(200)}&limit=5&layer=city`,
+      init: ASKING_PHOTON,
+    });
+  });
+
   it("the place search and the rest are never held back by it", async () => {
     const { fetch, calls } = searching();
     await fetch(`${API}/cities?q=Par`, { headers: KEY });

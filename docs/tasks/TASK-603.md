@@ -140,6 +140,38 @@ segnali che mancano (niente orologio, niente diario) non tolgono punti.
   Notifica sempre locale (`expo-notifications`, come `stretch/morning.ts`),
   mai push dal server.
 
+## Condizioni prima di READINESS_ON (scansione del 12-10, gruppo G4)
+
+Dalla scansione del codice nuovo (note: `scan-2026-12-10/lettura/598-603-copertura.md`),
+smistata dal Coordinatore; si chiudono prima di accendere, non nella #2253.
+
+1. **Corse dell'orologio MuW contate due volte** nel carico (ACWR, giorni
+   duri): l'orologio salva in Salute senza `HKSyncIdentifier`, e
+   `activitiesFromHealth` toglie solo per `syncId`. Correzione: un
+   allenamento di Salute che si sovrappone nel tempo a un'attività MuW
+   dell'account si toglie, con o senza `syncId`.
+2. **Allenamenti importati con «From Apple Health» (598) contati due volte**:
+   stessa correzione del punto 1 (l'attività salvata tiene gli orari
+   dell'allenamento di Salute).
+3. **Senza account e con `HEALTH_ENERGY_ON` spento** non arriva nessuna
+   attività: il punteggio resta «learning» per sempre. Condizione
+   d'accensione: `HEALTH_ENERGY_ON` acceso (build nativa di TASK-489),
+   oppure la scheda non compare finché non c'è nessuna fonte di attività.
+4. **`intensity.ts`: il tipo 45 è surf**, non uno sport calmo: esce dalla
+   tabella (diventa «other»).
+5. **`FEELING_FILE` non si cancellava con l'account**: chiuso dalla #2253
+   (riga in `account/phoneOwners.ts`, col suo test).
+6. **Solo la prima pagina delle attività MuW** può falsare l'ACWR: se le
+   attività caricate non coprono i 35 giorni, il carico non conta (o si
+   chiede la pagina che manca); da decidere nella parte di correzione.
+
+Test mancanti: un allenamento dell'orologio MuW (`syncId` nullo, sovrapposto
+a un'attività dell'account); casi NaN espliciti nel punteggio.
+
+Parte **B1b** (correzioni 1, 2, 4, 6 e i test), dopo che la #2253 è in
+main: `readinessData.ts` + test, `intensity.ts` + test, `useReadiness.ts`
++ test; la lista va al Coordinatore prima del codice.
+
 ## Parti (proposta)
 
 - **A** — il numero: funzioni pure in file nuovi (`src/readiness/`), coi

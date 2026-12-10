@@ -1688,8 +1688,8 @@ IPv6 conta per il suo `/64`.
 | ogni richiesta, GET compresi | 300 al minuto | — |
 | il preflight | 600 al minuto | — |
 | ricerche: `GET /places`, `/cities`, `/city-suggestions`, `/nearby-cities` | 40 al minuto | — |
-| lavori del motore e del modello: `POST /route-jobs`, `/image-route-jobs`, `/themed-route-jobs`, `/routes`, `/image-outlines`, `/image-outline-edits`, `/shape-readings`, `/route-directions` | 10 al minuto | 30 al minuto, contando solo quelli che l'API ha accettato |
-| tratti disegnati a mano: `POST /stroke-matches` (uno a ogni dito alzato) | 40 al minuto | 300 al minuto, contando solo quelli che l'API ha accettato |
+| lavori del motore e del modello: `POST /route-jobs`, `/image-route-jobs`, `/themed-route-jobs`, `/routes`, `/image-outlines`, `/image-outline-edits`, `/shape-readings`, `/route-directions` | 10 al minuto | 30 al minuto |
+| tratti disegnati a mano: `POST /stroke-matches` (uno a ogni dito alzato) | 40 al minuto | 300 al minuto |
 | ricerche del giorno (le quattro sopra, più `POST /themed-route-jobs`, che cerca i suoi posti) | 200 in 24 ore | 750 in 24 ore |
 
 - Oltre un limite al minuto: `429 too_many_requests` con `Retry-After`.
@@ -1700,6 +1700,15 @@ IPv6 conta per il suo `/64`.
   (ADR-0029); per le città lo fa l'app web (`cityFallback.ts`).
 - Il tetto dei lavori di tutto il web è chiesto prima di quello del giorno:
   un percorso a tema fermato lì non spende ricerche.
+- I due tetti «per tutto il web» (lavori e tratti) sono contati
+  all'ingresso, quindi valgono anche per quello che sta girando, e il
+  colpo viene **restituito** quando l'API rifiuta la richiesta (ogni
+  `4xx`) o la manda altrove (ogni `3xx`, per esempio un percorso scritto
+  con la barra finale). Restano contati i `2xx`, i `5xx` e una richiesta
+  che non riceve risposta. Un corpo che l'API non accetta tiene il posto
+  per il momento che serve a dirlo; uno mandato lentamente di proposito lo
+  tiene finché il server lo aspetta (limite noto: lo decide il tempo che
+  Caddy e uvicorn concedono a un corpo).
 - I tratti hanno tetti loro, più larghi, e non spendono quelli dei lavori
   (né il contrario): chi disegna una parola a mano manda dieci o quindici
   tratti, e non deve consumare i percorsi degli altri. La sonda

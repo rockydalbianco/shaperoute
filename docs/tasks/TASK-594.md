@@ -706,6 +706,12 @@ per tutto il web, e **non** quelli dei lavori: il disegno a mano manda un
 tratto a ogni dito alzato, e con i 10 e 30 al minuto dei lavori una sola
 persona avrebbe fermato i percorsi di tutti. Numeri di partenza, da
 rileggere sull'uso vero.
+Dalla rilettura di #2280 (S1, S2): i tetti di tutto il web, lavori e
+tratti, si contano all'ingresso e si restituiscono quando l'API rifiuta
+(`4xx`, `3xx`); `5xx` e richieste senza risposta restano contati. Limite
+noto: un corpo mandato lentamente di proposito tiene il posto finché il
+server lo aspetta — **passo del server** da valutare col Coordinatore: un
+tempo massimo di lettura del corpo in Caddy per `api.getmuw.app`.
 
 Per A2b: `openFileStore(depot, pages)` con un `BroadcastChannel`;
 `refresh()` su `pageshow` (persisted) e al ritorno visibile, accanto al

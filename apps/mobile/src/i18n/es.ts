@@ -5234,6 +5234,13 @@ export const ES: Table = {
   "The shape changes the route, not the plan: each run is the plan's distance, within 10%. If something hurts, stop and rest. This plan does not replace a doctor or a coach.":
     "La forma cambia el recorrido, no el plan: cada carrera tiene la distancia del plan, con un margen del 10 %. Si algo te duele, para y descansa. Este plan no sustituye a un médico ni a un entrenador.",
   // end of TASK-600 part B
+  // src/imports/NewWorkoutsCard.tsx (TASK-598 part B: «New from your watch»)
+  "New from your watch": "Novedades de tu reloj",
+  "{count} workout with a route in Apple Health. Add it to MuW?":
+    "{count} entrenamiento con ruta en Apple Salud. ¿Lo añades a MuW?",
+  "{count} workouts with a route in Apple Health. Add them to MuW?":
+    "{count} entrenamientos con ruta en Apple Salud. ¿Los añades a MuW?",
+  // end of TASK-598 part B
   // TASK-600 part C: a plan's run to «Draw» (texts approved by the user 2026-12-08)
   "Draw: {shape} · {distance}": "Dibujar: {shape} · {distance}",
   "Draw the word {word} · {distance}": "Dibuja la palabra {word} · {distance}",

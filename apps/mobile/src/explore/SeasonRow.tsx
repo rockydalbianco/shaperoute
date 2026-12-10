@@ -53,11 +53,10 @@ function useSeasonDay(today: Day | undefined): Day {
       return;
     }
     // The same day keeps its object: nothing shown changes.
-    const lookAgain = () =>
-      setClockDay((was) => {
-        const now = seasonToday();
-        return dayNumber(now) === dayNumber(was) ? was : now;
-      });
+    const lookAgain = () => {
+      const now = seasonToday();
+      setClockDay((was) => (dayNumber(now) === dayNumber(was) ? was : now));
+    };
     lookAgain();
     const now = new Date();
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);

@@ -709,7 +709,7 @@ lasciando le righe d'indice.
 - ADR-0461 — Le forme di stagione in «Explore» (TASK-595): un calendario nell'app, il giorno del telefono, una stagione alla volta, le forme già nel seme chieste con `shape` e una carta per disegnarla vicino; niente vincitori né premi; motore, API e catalogo non cambiano · 2026-12-08 · Proposta
 - ADR-0462 — La galleria pubblica di GPS art (TASK-596): `getmuw.app/gallery/`, pagine statiche per forma scritte ogni 5 minuti dal server fuori dalla cartella del sito; solo chi accende «Public gallery» dichiarando 18 anni, post «Everyone» a forma, vecchi e nuovi; la linea senza mappa né coordinate, 300 m tagliati agli estremi, senza titolo né paese; parole, foto e disegni a mano dopo un sì di chi gestisce MuW; indicizzata con `noarchive` · 2026-12-08 · Accettata
 - ADR-0463 — Il controllo di sicurezza per chi esce da solo (TASK-597): ora di rientro e 20 minuti da fermo controllati dal server ogni minuto, «Tutto ok?» e poi l'avviso a fino a 3 contatti (push e chat per chi è su MuW, email per gli altri, niente SMS), un token nuovo per i contatti, tabelle nuove, `SAFETY_CHECKIN_ON` spento · 2026-12-08 · Attiva
-- ADR-0467 — Percorsi più belli (TASK-601): un fattore di qualità per arco dai tag di OSM (strade trafficate senza marciapiede, vie pedonali, luce, poi parchi), stretto fra limiti perché la forma resti; spento di default finché le misure e l'utente non dicono altro; la popolarità dalle corse di MuW (persone diverse per tratto, almeno 5), col testo della privacy dell'utente prima del codice · 2026-12-09 · Proposta
+- ADR-0467 — Percorsi più belli (TASK-601): un fattore di qualità per arco dai tag di OSM (strade trafficate senza marciapiede, vie pedonali, luce, poi parchi), stretto fra limiti perché la forma resti; spento di default finché le misure e l'utente non dicono altro; la popolarità dalle corse di MuW (persone diverse per tratto, almeno 5), col testo della privacy dell'utente prima del codice · 2026-12-09 · Accettata
 - ADR-0469 — Il video delle partite (TASK-593): per tutti gli sport di squadra e di circolo (calcio, calcetto, pallavolo, basket, golf, tennis), solo le partite e non le attività singole; un pulsante «Watch live» col link a una diretta esterna (YouTube, Twitch, Facebook) e la push «in diretta» a chi segue la squadra; nessun video ospitato da MuW e nessuna promessa di video in app prima della società · 2026-12-08 · Attiva
 
 
@@ -13375,8 +13375,8 @@ confrontare prima e dopo la parte A.
 
 ## ADR-0467 — Percorsi più belli: la qualità della strada pesa, la forma resta prima
 
-**Data**: 2026-12-09 · **Stato**: Proposta (bozza della parte 0; le scelte
-di prodotto aspettano l'utente, le tecniche decise dall'agente su delega
+**Data**: 2026-12-09 · **Stato**: Accettata (le 4 scelte di prodotto
+dell'utente il 2026-12-10; le tecniche decise dall'agente su delega
 dell'utente) · **Task**: TASK-601
 
 **Contesto**: l'analisi di mercato del 2026-12-07 (§4b punto 9) indica la
@@ -13388,7 +13388,7 @@ arriva su nessuna rete, `sidewalk` solo sulla `wheel`, i parchi non sono
 scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
 4–14 % della lunghezza in Trentino (per lo più `no`), `lit` il 17–45 %.
 
-**Decisione (proposta)**:
+**Decisione**:
 
 1. Un **fattore di qualità per arco** `q(e)` in un modulo puro nuovo
    (`route_engine/quality.py`: tag in, numero fuori), calcolato una volta
@@ -13402,7 +13402,9 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
 3. **Spento di default** nella prima PR del motore (`RouteRequest.prefer`
    vuoto, `q = 1`): la prova «stesse rotte» (ADR-0320) vale e
    `SAME_ROUTES_AS` prende la riga, senza ridisegni. Accenderlo è un
-   cambio di comportamento: ridisegno sul server e sì dell'utente.
+   cambio di comportamento: ridisegno sul server e sì dell'utente. Scelta
+   dell'utente (2026-12-10): dopo la misura e la prova a occhio, acceso di
+   default per corsa e camminata, con l'interruttore «Prefer quiet streets».
 4. **I pesi si scelgono su misure**: un banco fisso di 81 casi (Trento,
    Levico, Caldonazzo, quattro città; corsa e bici), W0 di oggi contro
    tre candidati; passa solo un insieme che non fa diventare «non buono»
@@ -13418,7 +13420,8 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    dell'utente): persone diverse per tratto dalle tracce di `runs`, solo
    tratti con almeno 5 persone, senza i primi e gli ultimi 200 m, sul
    server solo il conteggio e mai chi; al motore arriva come dato (arco →
-   numero). Prima del codice il paragrafo della privacy approvato
+   numero). Contano tutte le corse salvate, con un interruttore per
+   togliersi acceso di default. Prima del codice il paragrafo della privacy approvato
    dall'utente e una conta in sola lettura di quanti tratti superano la
    soglia. Mai la Heatmap di terzi.
 

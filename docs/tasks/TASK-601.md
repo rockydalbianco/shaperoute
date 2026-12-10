@@ -1,7 +1,7 @@
 # TASK-601 — Percorsi più belli: marciapiedi, parchi, luce, strade tranquille
 
-**Stato**: In corso (parte 0: studio e piano di misura, nessun codice) ·
-**ADR**: ADR-0467 (bozza) · **Fase**: 5 ·
+**Stato**: In corso (parte 0 chiusa il 2026-12-10; prossima A0, col via del
+Coordinatore) · **ADR**: ADR-0467 (accettata) · **Fase**: 5 ·
 **Branch della parte 0**: `docs/TASK-601-part-0` (senza PR)
 **Numeri**: dal Coordinatore (fork 6) il 2026-12-08, dopo il «Sì, tutti e
 5» dell'utente ai suggerimenti dell'analisi di mercato; parte dopo 597,
@@ -307,7 +307,11 @@ Risposte:
    un interruttore in Impostazioni per togliersi, acceso di default; k ≥ 5
    persone, senza i primi e gli ultimi 200 m. Il paragrafo della privacy e
    il testo dell'interruttore li approva l'utente prima del codice (D0).
-4. _(da chiedere)_
+4. **2026-12-10, «Sì, così»**: dopo la misura dei pesi (A2) e la prova
+   dei percorsi a occhio, «Prefer quiet streets» è **acceso di default**
+   per corsa e camminata, con un interruttore per spegnerlo. Accenderlo
+   ridisegna i percorsi tenuti sul server: passo del server col sì
+   dell'utente. Il testo dell'interruttore lo approva l'utente in B.
 
 ## Criteri di accettazione della parte 0
 
@@ -316,11 +320,11 @@ Risposte:
 - [x] Piano di misura: banco, numeri di qualità, soglie della forma, tempo.
 - [x] File del motore occupati.
 - [x] Bozza di ADR-0467 in `DECISIONS.md`.
-- [ ] Risposte dell'utente alle domande 1–2 (poi 3).
+- [x] Risposte dell'utente alle domande 1–4 (2026-12-10).
 - [ ] Via del Coordinatore per la parte A0.
 
 ## Registro
 
-- **2026-12-10**: risposte 1, 2 e 3 dell'utente; parte D (corse di MuW) nel piano.
+- **2026-12-10**: risposte 1–4 dell'utente, parte 0 chiusa; parte D (corse di MuW) nel piano.
 - **2026-12-09**: parte 0 scritta sul branch `docs/TASK-601-part-0`
   (nessun codice). Conteggio dei tag su 6 zone dalla cache del Mac.

@@ -1,4 +1,4 @@
-import { browserKept, type Kept, keptSecrets } from "./keptSecrets";
+import { browserKept, type Kept, KEPT_PREFIX, keptSecrets } from "./keptSecrets";
 
 function memory(): Kept & { all: Map<string, string> } {
   const all = new Map<string, string>();
@@ -17,11 +17,25 @@ describe("keptSecrets", () => {
     expect(store.getItem("shaperoute.session")).toBeNull();
     await store.setItemAsync("shaperoute.session", '{"user":1}');
     expect(store.getItem("shaperoute.session")).toBe('{"user":1}');
-    expect([...kept.all.keys()]).toEqual(["shaperoute.session"]);
+    // Under the app's own prefix, beside whatever else the page keeps.
+    expect(KEPT_PREFIX).toBe("muw.kept.");
+    expect([...kept.all.keys()]).toEqual(["muw.kept.shaperoute.session"]);
     await store.deleteItemAsync("shaperoute.session");
     expect(store.getItem("shaperoute.session")).toBeNull();
     // Forgetting what is not there is no failure.
     await expect(store.deleteItemAsync("shaperoute.session")).resolves.toBeUndefined();
+  });
+
+  it("neither reads nor removes what the page keeps under the bare name", async () => {
+    const kept = memory();
+    kept.setItem("shaperoute.session", "somebody else's");
+    const store = keptSecrets(kept);
+    expect(store.getItem("shaperoute.session")).toBeNull();
+    await store.setItemAsync("shaperoute.session", "ours");
+    await store.deleteItemAsync("shaperoute.session");
+    expect([...kept.all.entries()]).toEqual([
+      ["shaperoute.session", "somebody else's"],
+    ]);
   });
 
   it("keeps each key apart", async () => {

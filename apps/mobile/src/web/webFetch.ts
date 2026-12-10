@@ -27,8 +27,15 @@
 
 import { isRecord } from "../api/guards";
 
-import { CITY_SEARCHES, cityFallback } from "./cityFallback";
+import { CITY_SEARCHES, cityFallback, photonQuestion } from "./cityFallback";
 import type { OwedSignOut } from "./owedSignOut";
+
+/**
+ * How long a city search the API answered «off» is asked to Photon without
+ * asking the API first: as `API_PAUSE_MS` of `places/placeFinder.ts` for
+ * the places (a test keeps the two equal).
+ */
+export const CITY_OFF_PAUSE_MS = 3 * 60_000;
 
 /**
  * What the app holds as its «token» in the browser. Not a secret and not a
@@ -152,13 +159,26 @@ export function webFetch({
   fetchFn,
   headers,
   signOut,
+  now = Date.now,
 }: {
   apiUrl: string | null;
   fetchFn: typeof fetch;
   headers: Record<string, string>;
   signOut: OwedSignOut;
+  /** The time in milliseconds; a test passes its own. */
+  now?: () => number;
 }): WebFetch {
   const base = (apiUrl ?? "").trim().replace(/\/+$/, "");
+
+  // After the API said a city search is off it is not asked again for
+  // CITY_OFF_PAUSE_MS: each letter typed would be one more request refused
+  // (and counted), for an answer already known.
+  let citiesOffUntil = 0;
+  // And when Photon did not answer either it is left alone as long: the
+  // searches then ask the API alone, one request each, as without Photon.
+  // For each of Photon's two doors apart, its search by text and its
+  // «around this point»: one that fails says nothing of the other.
+  const photonSilentUntil = { search: 0, reverse: 0 };
 
   /**
    * True when an answer to a sign-out took the cookie away with it. Any
@@ -247,37 +267,73 @@ export function webFetch({
       method === "POST" &&
       (path === "/session" || path === "/accounts" || path.startsWith("/session/"));
 
+    const citySearch =
+      method === "GET" && (CITY_SEARCHES as readonly string[]).includes(path);
+
+    /** Photon's answer to this city search as the API's, or null: not
+     * asked while it is left alone, and never twice for one search. */
+    let photonAsked = false;
+    const door = path === "/nearby-cities" ? "reverse" : "search";
+    async function fromPhoton(): Promise<Response | null> {
+      if (
+        photonAsked ||
+        now() < photonSilentUntil[door] ||
+        photonQuestion(path, search) === null
+      ) {
+        return null;
+      }
+      photonAsked = true;
+      const places = await cityFallback(path, search, fetchFn, init?.signal);
+      if (places !== null) {
+        return json(places);
+      }
+      // A search the person typed over was called off: Photon said nothing
+      // because nobody waited for it, not because it is silent.
+      if (init?.signal?.aborted !== true) {
+        photonSilentUntil[door] = now() + CITY_OFF_PAUSE_MS;
+      }
+      return null;
+    }
+
     async function answer(sent: Promise<Response>): Promise<Response> {
       const response = await sent;
       if (signingIn) {
         return response.ok ? withWebToken(response) : response;
       }
-      if (
-        method === "GET" &&
-        response.status === 503 &&
-        (CITY_SEARCHES as readonly string[]).includes(path)
-      ) {
-        const places = await cityFallback(path, search, fetchFn, init?.signal);
-        return places === null ? response : json(places);
+      if (citySearch) {
+        if (response.status !== 503) {
+          citiesOffUntil = 0;
+          return response;
+        }
+        citiesOffUntil = now() + CITY_OFF_PAUSE_MS;
+        return (await fromPhoton()) ?? response;
       }
       return response;
     }
 
-    if (!signOut.owed()) {
-      return answer(send("include"));
-    }
-    return settle().then((nothingOwed) => {
-      if (nothingOwed) {
+    function askApi(): Promise<Response> {
+      if (!signOut.owed()) {
         return answer(send("include"));
       }
-      if (signingIn) {
-        // Its answer would set a cookie the browser must take: it cannot
-        // leave without the cookie, nor with the one still to take away.
-        // As a network that fails: the app says the API was not reached.
-        throw new TypeError("The sign-out before this is still to be sent.");
-      }
-      return answer(send("omit"));
-    });
+      return settle().then((nothingOwed) => {
+        if (nothingOwed) {
+          return answer(send("include"));
+        }
+        if (signingIn) {
+          // Its answer would set a cookie the browser must take: it cannot
+          // leave without the cookie, nor with the one still to take away.
+          // As a network that fails: the app says the API was not reached.
+          throw new TypeError("The sign-out before this is still to be sent.");
+        }
+        return answer(send("omit"));
+      });
+    }
+
+    if (citySearch && now() < citiesOffUntil) {
+      // Straight to Photon; the API only if Photon does not answer.
+      return fromPhoton().then((places) => places ?? askApi());
+    }
+    return askApi();
   }
 
   function webFetchFn(input: Input, init?: Init): Promise<Response> {

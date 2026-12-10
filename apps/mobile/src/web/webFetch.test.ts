@@ -5,6 +5,7 @@ import { join, relative } from "path";
 
 import { authHeaders, isSession } from "../api/accounts";
 import { PHOTON_URL } from "../places/photon";
+import { API_PAUSE_MS } from "../places/placeFinder";
 
 import { ASKING_PHOTON } from "./cityFallback";
 import type { Kept } from "./keptSecrets";
@@ -15,7 +16,7 @@ import {
   RETRY_AFTER_MS,
   TRY_LIMIT_MS,
 } from "./owedSignOut";
-import { apiRequest, WEB_TOKEN, webFetch } from "./webFetch";
+import { apiRequest, CITY_OFF_PAUSE_MS, WEB_TOKEN, webFetch } from "./webFetch";
 
 const API = "https://api.example.test";
 const KEY = { "X-API-Key": "the-web-key" };
@@ -94,6 +95,7 @@ function web(
     fetchFn: played.fetchFn,
     headers: KEY,
     signOut,
+    now: time.now,
   });
   return { ...made, ...played, signOut, kept, pass: time.pass };
 }
@@ -675,12 +677,201 @@ describe("a city search the API answers «off»", () => {
       headers: KEY,
     });
     expect(near.status).toBe(200);
+    // The API said «off» once: the next search goes straight to Photon.
     expect(calls.map((call) => call.url)).toEqual([
       `${API}/city-suggestions?q=Par`,
       `${PHOTON_URL}?q=Par&limit=5`,
-      `${API}/nearby-cities?lat=44.80&lon=10.33`,
       "https://photon.komoot.io/reverse?lat=44.80&lon=10.33&radius=20&layer=city&limit=6",
     ]);
+  });
+
+  it("is not asked to the API again for CITY_OFF_PAUSE_MS: straight to Photon", async () => {
+    // B7: each letter typed would be one more request refused, and counted.
+    const { fetch, calls, pass } = searching();
+    await fetch(`${API}/cities?q=P`, { headers: KEY });
+    await fetch(`${API}/cities?q=Pa`, { headers: KEY });
+    const near = await fetch(`${API}/nearby-cities?lat=44.80&lon=10.33`, {
+      headers: KEY,
+    });
+    expect(near.status).toBe(200);
+    expect(calls.map((call) => call.url.startsWith(API))).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+
+    pass(CITY_OFF_PAUSE_MS - 1);
+    await fetch(`${API}/city-suggestions?q=Par`, { headers: KEY });
+    expect(calls).toHaveLength(5);
+    expect(calls.at(-1)?.url).toBe(`${PHOTON_URL}?q=Par&limit=5`);
+
+    // Then the API is asked once more, and says «off» again.
+    pass(1);
+    await fetch(`${API}/cities?q=Parm`, { headers: KEY });
+    expect(calls.slice(5).map((call) => call.url.startsWith(API))).toEqual([
+      true,
+      false,
+    ]);
+    await fetch(`${API}/cities?q=Parma`, { headers: KEY });
+    expect(calls).toHaveLength(8);
+    expect(calls.at(-1)?.url.startsWith(API)).toBe(false);
+  });
+
+  it("pauses as the place search does", () => {
+    expect(CITY_OFF_PAUSE_MS).toBe(API_PAUSE_MS);
+  });
+
+  it("goes back to the API as soon as it answers a search itself", async () => {
+    let off = true;
+    const { fetch, calls, pass } = web((url) => {
+      if (!url.startsWith(API)) {
+        return Response.json({ features: [PARMA] });
+      }
+      return off ? OFF() : Response.json({ places: [] });
+    });
+    await fetch(`${API}/cities?q=Par`, { headers: KEY });
+    off = false;
+    pass(CITY_OFF_PAUSE_MS);
+    await fetch(`${API}/cities?q=Par`, { headers: KEY });
+    await fetch(`${API}/cities?q=Par`, { headers: KEY });
+    expect(calls.map((call) => call.url.startsWith(API))).toEqual([
+      true,
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it("while it waits, asks the API after all if Photon does not answer, and Photon once", async () => {
+    let photonUp = true;
+    const { fetch, calls } = web((url) => {
+      if (url.startsWith(API)) {
+        return OFF();
+      }
+      return photonUp ? Response.json({ features: [PARMA] }) : DOWN;
+    });
+    await fetch(`${API}/cities?q=Par`, { headers: KEY });
+    photonUp = false;
+    const response = await fetch(`${API}/cities?q=Parm`, { headers: KEY });
+    expect(response.status).toBe(503);
+    expect(calls.slice(2).map((call) => call.url.startsWith(API))).toEqual([
+      false,
+      true,
+    ]);
+  });
+
+  it("with Photon silent too, each search is one request, to the API: no storm", async () => {
+    let photonUp = false;
+    const { fetch, calls, pass } = web((url) => {
+      if (url.startsWith(API)) {
+        return OFF();
+      }
+      return photonUp ? Response.json({ features: [PARMA] }) : DOWN;
+    });
+    // The first one finds both off: the API, then Photon, once each.
+    const first = await fetch(`${API}/cities?q=P`, { headers: KEY });
+    expect(first.status).toBe(503);
+    expect(calls.map((call) => call.url.startsWith(API))).toEqual([true, false]);
+
+    // Every letter after it: the API alone, Photon left in peace.
+    for (const text of ["Pa", "Par", "Parm", "Parma"]) {
+      const response = await fetch(`${API}/cities?q=${text}`, { headers: KEY });
+      expect(response.status).toBe(503);
+    }
+    await fetch(`${API}/city-suggestions?q=Parma`, { headers: KEY });
+    expect(calls.slice(2).map((call) => call.url.startsWith(API))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+
+    // After the pause Photon is tried again, once, and answers.
+    photonUp = true;
+    pass(CITY_OFF_PAUSE_MS);
+    const later = await fetch(`${API}/cities?q=Parma`, { headers: KEY });
+    expect(later.status).toBe(200);
+    expect(calls.slice(7).map((call) => call.url.startsWith(API))).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it("Photon silent around a point is still asked for a text, and the other way", async () => {
+    // C2: its «around this point» was never tried live. Should it refuse,
+    // opening «Explore» must not leave the typed searches without cities.
+    const refusingReverse = web((url) => {
+      if (url.startsWith(API)) {
+        return OFF();
+      }
+      return url.includes("/reverse")
+        ? new Response(null, { status: 400 })
+        : Response.json({ features: [PARMA] });
+    });
+    const near = `${API}/nearby-cities?lat=44.80&lon=10.33`;
+    expect((await refusingReverse.fetch(near, { headers: KEY })).status).toBe(503);
+    const typed = await refusingReverse.fetch(`${API}/cities?q=Par`, { headers: KEY });
+    expect(typed.status).toBe(200);
+    const suggested = await refusingReverse.fetch(`${API}/city-suggestions?q=Par`, {
+      headers: KEY,
+    });
+    expect(suggested.status).toBe(200);
+    // «Near me» itself leaves its own door alone: the API only.
+    const before = refusingReverse.calls.length;
+    await refusingReverse.fetch(near, { headers: KEY });
+    expect(refusingReverse.calls.slice(before).map((call) => call.url)).toEqual([near]);
+
+    const refusingSearch = web((url) => {
+      if (url.startsWith(API)) {
+        return OFF();
+      }
+      return url.includes("/reverse")
+        ? Response.json({ features: [PARMA] })
+        : new Response(null, { status: 400 });
+    });
+    const text = await refusingSearch.fetch(`${API}/cities?q=Par`, { headers: KEY });
+    expect(text.status).toBe(503);
+    expect((await refusingSearch.fetch(near, { headers: KEY })).status).toBe(200);
+  });
+
+  it("a search typed over is not Photon being silent", async () => {
+    // Each letter calls off the search before it: Photon said nothing
+    // because nobody waited, and the next letter still asks it.
+    const typing = new AbortController();
+    const { fetch, calls } = web((url, init) => {
+      if (url.startsWith(API)) {
+        return OFF();
+      }
+      return init?.signal?.aborted ? DOWN : Response.json({ features: [PARMA] });
+    });
+    await fetch(`${API}/cities?q=P`, { headers: KEY });
+    typing.abort();
+    await fetch(`${API}/cities?q=Pa`, { headers: KEY, signal: typing.signal });
+    const next = await fetch(`${API}/cities?q=Par`, { headers: KEY });
+    expect(next.status).toBe(200);
+    expect(calls.at(-1)?.url).toBe(`${PHOTON_URL}?q=Par&limit=5&layer=city`);
+  });
+
+  it("asks Photon as always while it waits: no referrer, no cookie, the text cut", async () => {
+    const { fetch, calls } = searching();
+    await fetch(`${API}/cities?q=Par`, { headers: KEY });
+    await fetch(`${API}/cities?q=${"a".repeat(260)}`, { headers: KEY });
+    expect(calls.at(-1)).toEqual({
+      url: `${PHOTON_URL}?q=${"a".repeat(200)}&limit=5&layer=city`,
+      init: ASKING_PHOTON,
+    });
+  });
+
+  it("the place search and the rest are never held back by it", async () => {
+    const { fetch, calls } = searching();
+    await fetch(`${API}/cities?q=Par`, { headers: KEY });
+    await fetch(`${API}/places?q=Par`, { headers: KEY });
+    await fetch(`${API}/feed`, { headers: KEY });
+    await fetch(`${API}/cities?q=Par`, { method: "POST", headers: KEY });
+    expect(calls.slice(2).every((call) => call.url.startsWith(API))).toBe(true);
+    expect(calls).toHaveLength(5);
   });
 
   it("keeps the API's own answer when Photon does not answer either", async () => {
@@ -735,7 +926,15 @@ describe("without an API to talk to", () => {
  */
 describe("on the phone", () => {
   const APP = join(__dirname, "..", "..");
-  const MODULES = ["webFetch", "owedSignOut", "cityFallback", "keptSecrets"];
+  const MODULES = [
+    "webFetch",
+    "owedSignOut",
+    "cityFallback",
+    "keptSecrets",
+    "sessionWatch",
+    "webResolver",
+  ];
+  const WRITTEN_IN_TYPESCRIPT = MODULES.filter((name) => name !== "webResolver");
 
   function sourceFiles(directory: string): string[] {
     return readdirSync(directory).flatMap((name) => {
@@ -761,7 +960,7 @@ describe("on the phone", () => {
   });
 
   it("and the browser's files load each other only, and what is pure of the app", () => {
-    const imports = MODULES.flatMap((name) =>
+    const imports = WRITTEN_IN_TYPESCRIPT.flatMap((name) =>
       [
         ...readFileSync(join(__dirname, `${name}.ts`), "utf8").matchAll(
           /from "([^"]+)"/g,

@@ -14,6 +14,13 @@
  * (A2b) puts it in the place of `expo-secure-store` in the browser only.
  */
 
+/**
+ * Before each of the app's keys in `localStorage`: the same store holds
+ * what other code of the page keeps (AsyncStorage in a browser is
+ * `localStorage` too), and a name of the app's own never meets theirs.
+ */
+export const KEPT_PREFIX = "muw.kept.";
+
 /** What of `localStorage` is used: a test passes its own. */
 export type Kept = {
   getItem(key: string): string | null;
@@ -43,16 +50,16 @@ export function keptSecrets(kept: Kept | null = browserKept()): {
 } {
   return {
     getItem(key) {
-      return kept === null ? null : kept.getItem(key);
+      return kept === null ? null : kept.getItem(KEPT_PREFIX + key);
     },
     async setItemAsync(key, value) {
       if (kept === null) {
         throw new Error("This browser keeps nothing for the page.");
       }
-      kept.setItem(key, value);
+      kept.setItem(KEPT_PREFIX + key, value);
     },
     async deleteItemAsync(key) {
-      kept?.removeItem(key);
+      kept?.removeItem(KEPT_PREFIX + key);
     },
   };
 }

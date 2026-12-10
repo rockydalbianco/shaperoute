@@ -161,7 +161,10 @@ jobs:
     needs: release-sha
     if: ${{ !cancelled() && needs.release-sha.result != 'failure' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # 35 e non 25 (TASK-606): il 2026-12-10 la parte 3 ha girato 23 minuti
+    # di test su un runner lento ed è stata tagliata al 97 %, senza un test
+    # fermo. Il rimedio vero è una quinta parte (TASK-606 B).
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:

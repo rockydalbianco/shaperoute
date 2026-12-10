@@ -236,3 +236,38 @@ Ogni parte parte col via del Coordinatore (fork 6), dopo le risposte §6.
   gruppi iOS 9d9ca244-52a4-4ec4-bb3f-51ab2d7223cd, Android
   f3ef1150-69ef-4266-85c4-ffcb83a5c20e): il ⌚︎ col file per Garmin, COROS e
   Suunto è acceso sui telefoni. Resta da provare sul telefono dell'utente.
+
+## Scansione del codice 2026-12-10 (gruppo G6)
+
+Dalla sessione «Controllo del codice nuovo (8–10 dicembre)», smistata da
+fork 6, approvata dall'utente il 12-10. Note complete:
+`out/scan-2026-12-10/lettura/599-600-602-forme.md` (worktree
+distracted-curie-55d5a0). [V] = verificato nel codice, [D] = da provare.
+
+1. **MEDIA [V], difetto dell'OTA 42.** `SendToWatchButton.tsx` (`pick`): se
+   `/route-directions` fallisce (riquadro oltre MAX_SIDE_M, mappa non sul
+   server, bici fuori dal grafo a piedi) nessun marchio riceve il file,
+   nemmeno «Other watch (GPX)» che le direzioni non le usa. Rimedio: file
+   senza direzioni (GPX uguale, FIT senza course point). **Per primo.**
+2. MEDIA [D]: `shareCourse.ts` cancella il file appena `shareAsync`
+   risolve; su Android Garmin Connect/COROS potrebbero leggerlo dopo. Da
+   provare su Android prima di Google Play (la cancellazione era una
+   condizione di fork 6).
+3. BASSA [V]: 500 invece di 422 con lon = 180.0 esatta (2^31 sfora
+   sint32), punti delle direzioni senza controllo di range, lunghezza
+   totale senza limite (UINT32).
+4. BASSA [V]: senza nome di strada il course point si chiama col nome
+   inglese della svolta («sharp-left», «u-turn»).
+5. BASSA [V]: il nome è tagliato a 15 byte dopo « 5 km»: un nome lungo
+   perde i km.
+6. BASSA [V]: `no_sharing` o un errore di `shareCourse` chiudono il foglio
+   senza messaggio; chiuso e riaperto mentre il file arriva, la risposta
+   vecchia chiude il foglio nuovo e condivide il primo formato.
+7. BASSA [D]: nessun tetto ai course point (fino a ~12 000); diversi
+   Garmin ne accettano pochi. Da provare con una forma lunga.
+8. BASSA [V]: il FIT è verificato solo col lettore dei test; manca un
+   decoder indipendente (servirebbe una dipendenza: si chiede prima).
+
+Piano proposto: **F1** app (punti 1 e 6), subito, OTA; **F2** motore +
+API (punti 3, 4, 5), PR del motore, `export_fit.py` resta in `NOT_ROUTES`;
+2, 7, 8 da provare o decidere.

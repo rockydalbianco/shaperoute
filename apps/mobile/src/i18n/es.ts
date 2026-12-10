@@ -5279,7 +5279,7 @@ export const ES: Table = {
     "MuW aún está conociendo tu semana: solo sesiones suaves.",
   "Back after a break: start easy.": "Vuelves tras una pausa: empieza suave.",
   "Lots of hard work this week: keep today easy.":
-    "Mucho trabajo duro esta semana: hoy, suave.",
+    "Mucho trabajo duro esta semana: hoy suave.",
   "Very tired": "Muy cansado",
   Tired: "Cansado",
   "So-so": "Regular",

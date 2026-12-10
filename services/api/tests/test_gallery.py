@@ -305,6 +305,8 @@ def test_an_activity_without_a_time_or_still_to_end_never_enters(
     ended(database, future, -timedelta(hours=1))
     assert shown(database) == []
     assert state(client, me, future) == "soon"
+    # Never «soon» for ever: one without a time is just not in the gallery.
+    assert state(client, me, no_time) is None
 
 
 def test_a_shape_kept_out_after_a_report_leaves_the_gallery(

@@ -10,7 +10,7 @@ every link does nothing."""
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -32,6 +32,7 @@ from shaperoute_api.gallery_review import (
     REVIEW_PATH,
     GalleryReviews,
     ReviewLinks,
+    expiry_of,
     install_gallery_review,
 )
 from shaperoute_api.report_email import Links
@@ -48,7 +49,12 @@ def links() -> ReviewLinks:
 
 def test_a_link_reads_back_as_it_was_made() -> None:
     made = links().new("show", uuid4(), NOW)
-    assert made.expires == NOW + timedelta(days=LINK_DAYS)
+    # Midnight UTC, LINK_DAYS + 1 days after the start of its day.
+    assert made.expires == datetime(2026, 10, 25, tzinfo=UTC)
+    assert made.expires - NOW >= timedelta(days=LINK_DAYS)
+    # The same for the whole day: an email sent again that day is the same.
+    assert expiry_of(NOW.replace(hour=23, minute=59, second=59)) == made.expires
+    assert expiry_of(NOW.replace(hour=0, minute=0)) == made.expires
     assert links().read(links().token(made)) == made
     assert links().url(made).startswith(f"{BASE}{REVIEW_PATH}?t=")
 
@@ -165,7 +171,7 @@ def test_wrong_expired_and_forgotten_links_all_get_the_same_page(
         conn.execute(
             "UPDATE drawings SET gallery_review = 'waiting' WHERE id = %s", (word,)
         )
-    wall.t += timedelta(days=LINK_DAYS, seconds=1)
+    wall.t = expiry_of(wall.t) + timedelta(seconds=1)
     answers += [client.get(show), client.post(show)]
     # Deleted.
     with database.connect() as conn:
@@ -186,11 +192,12 @@ def test_the_other_decision_expires_with_the_link_it_came_from(
 ) -> None:
     word = asked_word(client, database)
     show = url_of(reviews, "show", word)
-    # Used on its last day, the page after it still ends with it.
-    wall.t += timedelta(days=LINK_DAYS) - timedelta(minutes=1)
+    # Used on its last minute, the page after it still ends with it.
+    end = expiry_of(wall.t)
+    wall.t = end - timedelta(minutes=1)
     done = client.post(show)
     keep = f"{REVIEW_PATH}?t={token_of(done.text)}"
-    wall.t += timedelta(minutes=2)
+    wall.t = end + timedelta(minutes=1)
     assert client.post(keep).status_code == 404
     assert review_of(database, word) == "shown"
 
@@ -203,7 +210,7 @@ def test_an_expired_link_writes_nothing(
 ) -> None:
     word = asked_word(client, database)
     show = url_of(reviews, "show", word)
-    wall.t += timedelta(days=LINK_DAYS, seconds=1)
+    wall.t = expiry_of(wall.t) + timedelta(seconds=1)
     assert client.post(show).status_code == 404
     assert review_of(database, word) == "waiting"
 
@@ -255,3 +262,14 @@ def test_an_email_is_sent_once_a_day_whatever_the_rounds(
     assert reviews.ask(UUID(word))
     (call,) = resend.calls
     assert call.headers["Idempotency-Key"] == f"gallery-review:{word}:{wall.t.date()}"
+    # Sent again later that day (it went, but was not marked): the same key
+    # and the same bytes, so Resend gives its first answer, not a 409.
+    wall.t += timedelta(seconds=37)
+    assert reviews.ask(UUID(word))
+    again = resend.calls[1]
+    assert again.headers["Idempotency-Key"] == call.headers["Idempotency-Key"]
+    assert again.body == call.body
+    # Another day: another key.
+    wall.t += timedelta(days=1)
+    assert reviews.ask(UUID(word))
+    assert resend.calls[2].headers["Idempotency-Key"] != call.headers["Idempotency-Key"]

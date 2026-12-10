@@ -5840,9 +5840,12 @@ codice e le condizioni (`GALLERY_SQL`, `GALLERY_STATE_SQL`) in
   comprese (la M dell'ultimo punto della traccia), mai meno di
   `duration_s`. Un'attività senza tempo (`duration_s = 0`) o che finisce
   dopo l'ora di chi chiede non entra. L'ora è quella di chi chiede
-  (`%(now)s`: l'orologio dell'API, o della build).
+  (`%(now)s`: l'orologio dell'API, o della build). La traccia si apre solo
+  per i disegni lasciati entrare, e i secondi hanno un tetto di dieci anni
+  (`MAX_SECONDS`): una corsa assurda non fa fallire le letture.
 - **`gallery`**, la risposta dei due endpoint del disegno: `in`, `soon`
-  (lasciato entrare, ma non ancora 24 ore dopo l'attività), `out` (tolto
+  (lasciato entrare, ma non ancora 24 ore dopo l'attività; un'attività
+  senza tempo, che non entra mai, è `null`), `out` (tolto
   dal proprietario), `waiting` (da guardare), `kept_out` (guardato e
   lasciato fuori, anche una forma tolta dopo un «Report»: il proprietario
   non la rimette); `null` per un disegno che non è candidato (interruttore
@@ -5876,8 +5879,11 @@ e non scrive, non segna e non manda niente).
   `mailto:` con un riferimento (`ref_of`, 12 cifre esadecimali) che non
   riporta all'id; chi gestisce MuW lo ritrova con `gallery_build --find REF`
   e lo toglie per sempre con `gallery_build --hide REF` (scrive `kept_out`,
-  anche per una forma del catalogo; esce alla build dopo). Solo dal server:
-  nessuna strada HTTP. Le pagine: l'svg è `aria-hidden` (il testo sotto
+  anche per una forma del catalogo; esce alla build dopo). Tutti e due
+  cercano fra tutti i disegni e accettano solo 12 cifre esadecimali; mai
+  insieme. Solo dal server: nessuna strada HTTP. Un disegno cancellato con
+  la sua attività e salvato di nuovo è un disegno nuovo (`docs/DEPLOY.md`
+  F.16). Le pagine: l'svg è `aria-hidden` (il testo sotto
   dice la stessa cosa), ogni «Report» ha l'`aria-label` «Report the drawing
   by {username}», in alto il link «MuW» alla home.
 - **Pagine**: `gallery/index.html` (gli ultimi 60 e l'elenco delle
@@ -5891,7 +5897,9 @@ e non scrive, non segna e non manda niente).
   tiene **solo quella di `current`** (parte F): un disegno uscito o un
   account cancellato non resta in un'altra copia sul disco.
 - **Parole, foto e disegni a mano**: **dopo le pagine** (parte F: un
-  servizio email lento non tiene online un disegno tolto) la build segna
+  servizio email lento non tiene online un disegno tolto; sul server sono
+  due comandi, `--no-ask` e poi `--ask-only`, con la copia delle pagine in
+  mezzo) la build segna
   `waiting` quelli non ancora chiesti (al più 20 per giro, per al più
   `ASK_SECONDS` = 60 s; il resto al giro dopo) e manda **una**
   email a `SHAPEROUTE_REPORTS_TO`: la linea come la mostrerebbe la
@@ -5899,8 +5907,10 @@ e non scrive, non segna e non manda niente).
   link, «Show in the gallery» e «Keep it out». Il segno `waiting` si scrive
   **dopo** l'invio riuscito: un'email che non parte, o una build fermata a
   metà, e la build dopo richiede. Ogni email ha l'`Idempotency-Key`
-  `gallery-review:<id>:<giorno>`: due giri insieme, o un'email partita ma
-  non segnata, non la mandano due volte lo stesso giorno. Senza le quattro variabili delle
+  `gallery-review:<id>:<giorno UTC>` e, quel giorno, sempre gli stessi
+  byte (la scadenza dei link è la stessa per tutto il giorno): un'email
+  partita ma non segnata, mandata di nuovo, riceve da Resend la prima
+  risposta e si segna; non arriva due volte. Senza le quattro variabili delle
   segnalazioni non manda e non segna niente. Della parola l'email e le
   pagine mostrano solo lettere e cifre (`clean_word`, al più 40).
 - **Forma del catalogo** vuol dire un nome di `route_engine.shapes`
@@ -5917,7 +5927,8 @@ e non scrive, non segna e non manda niente).
 - Il link è firmato con `SHAPEROUTE_EMAIL_SECRET` sotto un **prefisso
   suo** (`gallery-review:`): non si legge mai come il link di una
   segnalazione, né il contrario. Dice una decisione, un disegno e la
-  scadenza, **7 giorni**.
+  scadenza: **la mezzanotte UTC 8 giorni dopo l'inizio del giorno
+  dell'email** (`expiry_of`), cioè almeno 7 giorni.
 - **GET non cambia niente** (un lettore di posta o un antivirus che apre il
   link non decide). **POST due volte scrive la stessa cosa**: non c'è un
   uso da spendere. **«Keep it out» vince sempre** (parte F): un link

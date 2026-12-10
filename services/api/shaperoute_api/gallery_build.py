@@ -1,14 +1,15 @@
 """Writes the public gallery of GPS art (TASK-596 part B, ADR-0462,
 docs/API.md, «Gallery»):
 
-    python -m shaperoute_api.gallery_build --out DIR [--dry-run]
-    python -m shaperoute_api.gallery_build --find REF
+    python -m shaperoute_api.gallery_build --out DIR [--no-ask] [--dry-run]
+    python -m shaperoute_api.gallery_build --ask-only
+    python -m shaperoute_api.gallery_build --find REF | --hide REF
 
 One read of the drawings the gallery shows (gallery.GALLERY_SQL), newest
 first; each made a card (gallery_page.card_of: the line cut, upright, with
 no coordinate). The pages go to DIR/build-<time>/gallery/…, and DIR/current
-is moved onto them with a rename, so nobody ever reads half a gallery; the
-two newest builds are kept. When the pages are byte for byte those of the
+is moved onto them with a rename, so nobody ever reads half a gallery; only
+the build of `current` is kept. When the pages are byte for byte those of the
 build before (DIR/fingerprint), nothing is written. Under
 gallery_page.MIN_DRAWINGS drawings the build is empty: no page at all.
 
@@ -16,11 +17,18 @@ After the pages, the words, photos and hand drawings not asked about yet
 are marked `waiting` and one email each asks whoever runs MuW
 (gallery_review.py), at most MAX_ASKED a round and for at most ASK_SECONDS:
 a slow email service never keeps a drawing taken out on the pages.
+deploy/gallery.sh runs the two apart (--no-ask, then --ask-only), copying
+the pages for the site in between: what readers get never waits for an
+email, nor for one that fails.
 
 --dry-run reads and counts, and writes, marks and sends nothing. --find
-names the drawing behind the reference of a «Report» email; --hide takes it
-out of the gallery for good (kept_out), shape of the catalogue or not, from
-the next build: only here, on the server, never through the API.
+names the drawing behind the reference of a «Report» email, among all the
+drawings; --hide takes it out of the gallery for good (kept_out), shape of
+the catalogue or not, from the next build: only here, on the server, never
+through the API. A drawing deleted with its activity and saved again is a
+new one: for whoever insists, hide the account.
+
+A SIGTERM (the `timeout` of gallery.sh) ends the program at once.
 
 The server runs it every 5 minutes from deploy/gallery.sh (a timer of
 docs/DEPLOY.md, part E, with the user's yes); until then only by hand.
@@ -35,6 +43,7 @@ import hashlib
 import os
 import re
 import shutil
+import signal
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -90,13 +99,15 @@ TO_ASK_SQL = (
     " ORDER BY d.published_at NULLS LAST, d.id LIMIT %(limit)s"
 )
 COUNT_SQL = f"SELECT count(*) AS n FROM {WITH_RUN_SQL} WHERE {GALLERY_SQL}"
-# The gallery's drawings, for the reference of a «Report».
-SHOWN_IDS_SQL = f"SELECT d.id FROM {WITH_RUN_SQL} WHERE {GALLERY_SQL}"
+# All the drawings, for the reference of a «Report»: one the owner took out
+# after it, or that left the gallery, is found too.
+ALL_IDS_SQL = "SELECT id FROM drawings"
+# What a reference is (gallery_page.ref_of): copied from an email, nothing else.
+REF = re.compile(r"[0-9a-f]{12}")
 # Taken out for good by whoever runs MuW: --hide.
 HIDE_SQL = "UPDATE drawings SET gallery_review = 'kept_out' WHERE id = %s"
-# Only the build `current` points at: a drawing that left the gallery, or an
-# account deleted, is in no other copy on the disk.
-KEPT_BUILDS = 1
+# Only the build `current` points at is kept (write): a drawing that left
+# the gallery, or an account deleted, is in no other copy on the disk.
 CURRENT = "current"
 # Only folders this program named are ever removed.
 BUILD_NAME = re.compile(r"build-\d{8}T\d{12}Z")
@@ -145,7 +156,8 @@ def write(out: Path, files: Mapping[str, str], now: datetime) -> bool:
     mark = fingerprint(files)
     kept = out / FINGERPRINT
     current = out / CURRENT
-    if current.is_symlink() and kept.is_file() and kept.read_text() == mark:
+    # A link left hanging (its build gone) is no build: write one again.
+    if current.exists() and kept.is_file() and kept.read_text() == mark:
         return False
     out.mkdir(parents=True, exist_ok=True)
     name = f"build-{now.strftime('%Y%m%dT%H%M%S%fZ')}"
@@ -164,9 +176,10 @@ def write(out: Path, files: Mapping[str, str], now: datetime) -> bool:
     link.symlink_to(name)
     os.replace(link, current)
     kept.write_text(mark)
-    builds = sorted(p for p in out.iterdir() if BUILD_NAME.fullmatch(p.name))
-    for old in builds[:-KEPT_BUILDS]:
-        shutil.rmtree(old)
+    # Every build but the one of `current`, whatever its name says of time.
+    for old in out.iterdir():
+        if BUILD_NAME.fullmatch(old.name) and old.name != name:
+            shutil.rmtree(old)
     return True
 
 
@@ -201,11 +214,13 @@ def build(
     *,
     reviews: GalleryReviews | None = None,
     dry_run: bool = False,
+    emails: bool = True,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     clock: Callable[[], float] = time.monotonic,
 ) -> Built:
-    """The pages first, then the emails: a drawing that left the gallery
-    leaves it whatever the emails do."""
+    """The pages first, then the emails (none with `emails` False, as
+    --no-ask): a drawing that left the gallery leaves it whatever the emails
+    do."""
     moment = now()
     with database.connect() as conn:
         drawings = conn.execute(COUNT_SQL, {"now": moment}).fetchone()
@@ -214,8 +229,10 @@ def build(
     written = False
     if not dry_run and out is not None:
         written = write(out, files, moment)
-    with database.connect() as conn:
-        asked = ask(conn, reviews, dry_run, clock)
+    asked: list[UUID] = []
+    if emails:
+        with database.connect() as conn:
+            asked = ask(conn, reviews, dry_run, clock)
     return Built(
         drawings=0 if drawings is None else drawings["n"],
         cards=len(found),
@@ -225,35 +242,51 @@ def build(
     )
 
 
-def find(
+def asked_round(
     database: Database,
-    ref: str,
-    now: Callable[[], datetime] = lambda: datetime.now(UTC),
-) -> UUID | None:
-    """The drawing behind a reference, among those the gallery shows."""
+    reviews: GalleryReviews | None,
+    clock: Callable[[], float] = time.monotonic,
+) -> int:
+    """Only the emails (--ask-only), after the pages are online."""
     with database.connect() as conn:
-        for row in conn.execute(SHOWN_IDS_SQL, {"now": now()}):
+        return len(ask(conn, reviews, False, clock))
+
+
+def find(database: Database, ref: str) -> UUID | None:
+    """The drawing behind a reference, among all the drawings."""
+    with database.connect() as conn:
+        for row in conn.execute(ALL_IDS_SQL):
             if ref_of(row["id"]) == ref:
                 return UUID(str(row["id"]))
     return None
 
 
-def hide(
-    database: Database,
-    ref: str,
-    now: Callable[[], datetime] = lambda: datetime.now(UTC),
-) -> UUID | None:
+def hide(database: Database, ref: str) -> UUID | None:
     """Takes the drawing behind a reference out of the gallery for good
     (kept_out), from the next build; its owner sees it «kept out». None when
-    the gallery shows no drawing with it."""
-    found = find(database, ref, now)
+    no drawing has it."""
+    found = find(database, ref)
     if found is not None:
         with database.connect() as conn:
             conn.execute(HIDE_SQL, (found,))
     return found
 
 
+def reference(text: str) -> str:
+    """A reference as gallery_page.ref_of makes it, and nothing else."""
+    if not REF.fullmatch(text):
+        raise argparse.ArgumentTypeError("a reference is 12 hex digits")
+    return text
+
+
+def stopped(signum: int, _frame: object) -> None:
+    """The process is PID 1 of its container, which gets no SIGTERM
+    otherwise: the `timeout` of gallery.sh would not stop a round."""
+    raise SystemExit(128 + signum)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    signal.signal(signal.SIGTERM, stopped)
     parser = argparse.ArgumentParser(
         prog="python -m shaperoute_api.gallery_build",
         description="Write the public gallery of GPS art.",
@@ -262,9 +295,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--dry-run", action="store_true", help="count; write, mark and send nothing"
     )
-    parser.add_argument("--find", metavar="REF", help="the drawing of a reference")
     parser.add_argument(
-        "--hide", metavar="REF", help="take the drawing of a reference out for good"
+        "--no-ask", action="store_true", help="the pages only, no email"
+    )
+    one = parser.add_mutually_exclusive_group()
+    one.add_argument("--ask-only", action="store_true", help="the emails only, no page")
+    one.add_argument(
+        "--find", metavar="REF", type=reference, help="the drawing of a reference"
+    )
+    one.add_argument(
+        "--hide",
+        metavar="REF",
+        type=reference,
+        help="take the drawing of a reference out for good",
     )
     args = parser.parse_args(argv)
     database = Database.from_env(os.environ)
@@ -273,20 +316,31 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     if args.find:
         found = find(database, args.find)
-        print(found if found is not None else "no drawing of the gallery has it")
+        print(found if found is not None else "no drawing has it")
         return 0 if found is not None else 1
     if args.hide:
         hidden = hide(database, args.hide)
         if hidden is None:
-            print("no drawing of the gallery has it")
+            print("no drawing has it")
             return 1
         print(f"{hidden} kept out of the gallery from its next build")
+        return 0
+    if args.ask_only:
+        setup = ReportSetup.from_env(os.environ)
+        reviews = None if setup is None else GalleryReviews(database, setup)
+        print(f"{asked_round(database, reviews)} to look at")
         return 0
     if args.out is None and not args.dry_run:
         parser.error("--out is needed, or --dry-run")
     setup = None if args.dry_run else ReportSetup.from_env(os.environ)
     reviews = None if setup is None else GalleryReviews(database, setup)
-    done = build(database, args.out, reviews=reviews, dry_run=args.dry_run)
+    done = build(
+        database,
+        args.out,
+        reviews=reviews,
+        dry_run=args.dry_run,
+        emails=not args.no_ask,
+    )
     verb = "written" if done.written else "not written (dry run or unchanged)"
     print(
         f"{done.drawings} drawings, {done.cards} cards, {done.files} files {verb};"

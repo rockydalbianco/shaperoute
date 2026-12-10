@@ -72,11 +72,15 @@ CATALOG_SQL = "r.shape IN (" + ", ".join(f"'{n}'" for n in SUPPORTED_SHAPES) + "
 # the run's last point), never less than the counted time; an activity
 # without a time, or one that ends after `%(now)s`, does not enter.
 # `%(now)s` is the caller's clock: every query with these takes it by name.
+# The seconds are capped (MAX_SECONDS, ten years): one absurd run never makes
+# every query fail with «interval out of range».
 SETTLE_HOURS = 24
+MAX_SECONDS = 315_360_000
+TIMED_SQL = "coalesce(r.duration_s > 0, false)"
 SETTLED_SQL = (
-    "coalesce(r.duration_s > 0 AND r.started_at + make_interval(secs =>"
-    " greatest(r.duration_s, coalesce(ST_M(ST_EndPoint(r.track)), 0)))"
-    f" <= %(now)s - interval '{SETTLE_HOURS} hours', false)"
+    f"coalesce({TIMED_SQL} AND r.started_at + make_interval(secs => least("
+    " greatest(r.duration_s, coalesce(ST_M(ST_EndPoint(r.track)), 0)),"
+    f" {MAX_SECONDS})) <= %(now)s - interval '{SETTLE_HOURS} hours', false)"
 )
 # Let in: a shape of the catalogue, unless the person who runs MuW took it
 # out after a «Report» (gallery_build --hide), or a word, a photo or a hand
@@ -89,19 +93,26 @@ LET_IN_SQL = (
 # What the gallery shows: a candidate its owner did not take out, let in,
 # and 24 hours after its activity. Asked again at every build, so a drawing
 # leaves at the next one.
+# The track is opened only for the drawings let in (the CASE is evaluated
+# in order), not for every run with a route; the plain conditions stay
+# outside it for the planner.
+LET_IN_NOW_SQL = f"{GALLERY_CANDIDATE_SQL} AND NOT d.gallery_out AND {LET_IN_SQL}"
 GALLERY_SQL = (
-    f"({GALLERY_CANDIDATE_SQL} AND NOT d.gallery_out"
-    f" AND {LET_IN_SQL} AND {SETTLED_SQL})"
+    f"({LET_IN_NOW_SQL}"
+    f" AND CASE WHEN {LET_IN_NOW_SQL} THEN {SETTLED_SQL} ELSE false END)"
 )
 # How a drawing stands, as its owner is told: in; soon, let in but not yet
 # 24 hours after its activity; out, taken out by the owner; waiting, to be
-# looked at; kept_out, looked at and left out; null (NULL), no candidate.
+# looked at; kept_out, looked at and left out; null (NULL), no candidate,
+# or let in but without a time (it never enters).
 GalleryState = Literal["in", "soon", "out", "waiting", "kept_out"]
 GALLERY_STATE_SQL = (
     f"CASE WHEN NOT {GALLERY_CANDIDATE_SQL} THEN NULL"
     " WHEN d.gallery_out THEN 'out'"
     " WHEN d.gallery_review = 'kept_out' THEN 'kept_out'"
-    f" WHEN {LET_IN_SQL} THEN CASE WHEN {SETTLED_SQL} THEN 'in' ELSE 'soon' END"
+    f" WHEN {LET_IN_SQL} THEN CASE WHEN {SETTLED_SQL} THEN 'in'"
+    # Without a time it never enters: not «soon» for ever.
+    f" WHEN {TIMED_SQL} THEN 'soon' END"
     " ELSE 'waiting' END"
 )
 

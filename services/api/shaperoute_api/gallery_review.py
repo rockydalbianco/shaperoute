@@ -10,9 +10,10 @@ out». Nothing else of the drawing or of its owner.
 A link is signed with SHAPEROUTE_EMAIL_SECRET under its own prefix
 («gallery-review:»), so it is never read as a report's link and a report's
 is never read as one of these. It says one decision, one drawing and when it
-expires (LINK_DAYS). Opening it (GET) only shows the line and a button: a
-mail reader or a scanner that opens links changes nothing. The button (POST)
-writes the decision; doing it twice writes the same, so there is nothing to
+expires (expiry_of: LINK_DAYS + 1 days after the start of its day).
+Opening it (GET) only shows the line and a button: a mail reader or a
+scanner that opens links changes nothing. The button (POST) writes the
+decision; doing it twice writes the same, so there is nothing to
 spend. «Keep it out» always wins: a «Show» link does nothing once the
 drawing is kept out (by its email's other link, or by gallery_build --hide
 after a «Report»), so an old email never lets a drawing back in. The page
@@ -68,6 +69,19 @@ MAX_TOKEN_LENGTH = 120
 PAGE_HEADERS = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
 
 Decision = Literal["show", "keep_out"]
+
+
+def expiry_of(now: datetime) -> datetime:
+    """When the links of an email made at `now` stop working: midnight UTC
+    LINK_DAYS + 1 days after that day's start, so at least LINK_DAYS days,
+    and the same for the whole day: an email sent again that day is the
+    same, byte for byte (its Idempotency-Key)."""
+    day = now.astimezone(UTC).date()
+    return datetime(day.year, day.month, day.day, tzinfo=UTC) + timedelta(
+        days=LINK_DAYS + 1
+    )
+
+
 DECISIONS: tuple[Decision, ...] = get_args(Decision)
 BUTTON: dict[Decision, str] = {"show": "Show in the gallery", "keep_out": "Keep it out"}
 DONE: dict[Decision, str] = {
@@ -126,8 +140,7 @@ class ReviewLinks:
         return hmac.new(self.secret, message, hashlib.sha256).hexdigest()[:TAG_HEX]
 
     def new(self, decision: Decision, target: UUID, now: datetime) -> ReviewLink:
-        expires = (now + timedelta(days=LINK_DAYS)).replace(microsecond=0)
-        return ReviewLink(decision, target, expires)
+        return ReviewLink(decision, target, expiry_of(now))
 
     def token(self, link: ReviewLink) -> str:
         payload = ".".join(
@@ -257,7 +270,10 @@ class GalleryReviews:
             email = email_of(
                 row, self.links.url(show), self.links.url(keep), show.expires
             )
-            # As send_email, with the key: whether Resend took it.
+            # As send_email, with the key: whether Resend took it. The same
+            # day sends the same bytes (expiry_of), so a second send of an
+            # email that went but was not marked gets Resend's first answer,
+            # not a 409.
             sent = (
                 self.setup.mailer.deliver(
                     Email(
@@ -265,7 +281,9 @@ class GalleryReviews:
                         email.subject,
                         email.text,
                         email.html,
-                        idempotency_key=f"gallery-review:{drawing_id}:{now.date()}",
+                        idempotency_key=(
+                            f"gallery-review:{drawing_id}:{now.astimezone(UTC).date()}"
+                        ),
                     )
                 )
                 is not None

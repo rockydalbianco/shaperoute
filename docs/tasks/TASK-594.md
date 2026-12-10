@@ -693,6 +693,16 @@ portare il numero dell'account. **Limiti noti, accettati:**
 - una scheda più vecchia della versione del database, dopo aver lasciato
   la connessione, riceve un rifiuto a ogni chiamata: va ricaricata.
 
+**G5-7 (PR #2275, 10 dicembre 2026, solo prove):** in
+`services/api/tests/test_web_limits.py` le rotte che rispondono **senza
+account** sono nominate una per una (62); una rotta nuova senza account fa
+fallire la prova finché qualcuno non decide se una pagina può chiamarla
+così; una con account passa da sola. Scrivendo l'elenco sono uscite due
+rotte che leggono le strade senza account e non hanno i tetti del web:
+`POST /stroke-matches` (candidata a `WORK`) e `POST /way-back` (candidata
+a `NOT_FOR_WEB`, è la guida in corsa): chiesto al Coordinatore, sarebbe
+una PR a parte su `web_limits.py`.
+
 Per A2b: `openFileStore(depot, pages)` con un `BroadcastChannel`;
 `refresh()` su `pageshow` (persisted) e al ritorno visibile, accanto al
 controllo di `sessionWatch`.

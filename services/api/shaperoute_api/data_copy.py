@@ -175,6 +175,10 @@ SKIPPED_TABLES: Mapping[str, str] = {
 SECRET_COLUMNS: Mapping[str, frozenset[str]] = {
     "users": frozenset({"password_hash"}),
     "live_shares": frozenset({"token_hash"}),
+    # A cheer (TASK-592): the live it went to, which the map never gives to
+    # who is not a follower, and when its owner was told, which would say
+    # whether the cheers were muted.
+    "live_cheers": frozenset({"share_id", "alerted_at"}),
     # The contacts' link of a safety check-in (TASK-597), as the share's.
     "safety_checkins": frozenset({"alert_token_hash"}),
     "strava_accounts": frozenset({"access_token", "refresh_token"}),

@@ -189,6 +189,38 @@ def test_the_gallery_consents_are_in_the_copy(
     assert drawing["gallery_review"] is None
 
 
+def test_a_cheer_in_the_copy_says_nothing_of_the_live_or_of_its_alert(
+    client: TestClient,
+    copies: DataCopies,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    """A cheer on the Live map (TASK-592): who sent it has whom, which and
+    when. Not the live's id, which the map never gave to a stranger, nor
+    when the owner was told, which would say whether the cheers were
+    muted."""
+    me, them = signed_up(client), other(client)
+    live = "0b6f6d0e-6c1b-4f0e-9a51-7f3f0c9f2a11"
+    with database.connect() as conn:
+        conn.execute(
+            "INSERT INTO live_cheers"
+            " (id, share_id, to_user_id, from_user_id, cheer, created_at, alerted_at)"
+            " SELECT gen_random_uuid(), %s, t.id, f.id, 'bravo', %s, %s"
+            " FROM users f, users t WHERE f.email = %s AND t.email = %s",
+            (live, wall.t, wall.t, OWNER_EMAIL, OTHER_EMAIL),
+        )
+    for who in (me, them):
+        assert client.post("/me/data-copy", headers=who).status_code == 202
+    made(copies)
+    for who in (me, them):
+        archive = zipped(client, who)
+        (cheer,) = table(archive, "live_cheers")
+        assert cheer["cheer"] == "bravo"
+        assert cheer["created_at"] is not None
+        assert "share_id" not in cheer and "alerted_at" not in cheer
+        assert live.encode() not in everything(archive)
+
+
 def test_one_copy_a_day(client: TestClient, wall: WallClock) -> None:  # noqa: F811
     me = signed_up(client)
     assert client.post("/me/data-copy", headers=me).status_code == 202

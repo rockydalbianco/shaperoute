@@ -13,11 +13,16 @@ points the share already has (live_shares.py), which go as they go today.
 GET /live-map?south=&west=&north=&east= is what a signed-in viewer sees in
 that box. The owner and its followers get the last point as the phone sent
 it. Anyone else, when the owner chose `everyone`, gets only the centre of a
-cell CELL_M wide, as it was at the start of the minute, and nothing while
-the owner is within HIDDEN_START_M of where the share began: the place a
-share starts from, and often ends at, is never shown. Never across a block
-or a hidden account. The exact position of a stranger never leaves the
-server, and the log never writes a position (ADR-0092).
+cell CELL_M wide, as it was STRANGER_DELAY before the start of the minute
+(the user's choice 15, 2026-12-10): the last minutes of an activity, and
+with them where it ends, are never shown to a stranger, and an activity
+shorter than that never shows at all. And nothing while that place is
+within HIDDEN_START_M of where the share began: the place a share starts
+from, and often ends at, is never shown. The box of the map is matched
+against the place each viewer gets, so moving the box tells a stranger
+nothing about where somebody is now. Never across a block or a hidden
+account. The exact position of a stranger never leaves the server, and
+the log never writes a position (ADR-0092).
 """
 
 from __future__ import annotations
@@ -57,6 +62,9 @@ from shaperoute_api.schemas import ErrorBody
 CELL_M = 500.0
 HIDDEN_START_M = 500.0
 STRANGER_EVERY = timedelta(minutes=1)
+# The user's choice 15 (2026-12-10): a stranger sees where somebody was
+# five minutes ago, so the end of an activity never shows.
+STRANGER_DELAY = timedelta(minutes=5)
 # A phone sends every 15 s while moving and every 60 s while paused: a share
 # silent for this long is a phone that went away, not somebody out.
 STALE_AFTER = timedelta(minutes=10)
@@ -177,12 +185,14 @@ class Box:
 # may see them: its own; or, not kept apart from the owner, a follower's
 # view when the owner chose the followers or everyone, a stranger's when it
 # chose everyone. `near` is who gets the point itself; `last` the latest
-# point, `slow` the latest at the start of the minute, `first` the first.
+# point, `slow` the latest one taken by %(slow)s (stranger_time), `first`
+# the first.
+_NEAR_SQL = f"(s.user_id = %(viewer)s OR {follows_sql('%(viewer)s', 's.user_id')})"
 _SEEN_SQL = (
     "SELECT s.id AS share_id, s.activity, s.paused, s.stats,"
     f" {person_columns(True)},"
     " s.user_id = %(viewer)s AS mine,"
-    f" (s.user_id = %(viewer)s OR {follows_sql('%(viewer)s', 's.user_id')}) AS near,"
+    f" {_NEAR_SQL} AS near,"
     f" {MAY_SEE_SQL} AS opens,"
     " last.lat AS lat, last.lon AS lon, slow.lat AS slow_lat, slow.lon AS slow_lon,"
     " first.lat AS first_lat, first.lon AS first_lon"
@@ -196,7 +206,7 @@ _SEEN_SQL = (
     " JOIN LATERAL (SELECT lat, lon FROM live_share_points"
     " WHERE share_id = s.id ORDER BY id LIMIT 1) first ON TRUE"
     " LEFT JOIN LATERAL (SELECT lat, lon FROM live_share_points"
-    " WHERE share_id = s.id AND at <= %(minute)s ORDER BY id DESC LIMIT 1) slow"
+    " WHERE share_id = s.id AND at <= %(slow)s ORDER BY id DESC LIMIT 1) slow"
     " ON TRUE"
     " WHERE s.stopped_at IS NULL AND s.finished_at IS NULL"
     " AND s.expires_at > %(now)s AND s.updated_at > %(fresh)s"
@@ -207,12 +217,18 @@ _SEEN_SQL = (
     + follows_sql("%(viewer)s", "s.user_id")
     + ")))"
 )
+# The place the viewer gets: the latest for who is near, the slow one for
+# anyone else. The box is matched against this one, never against a place
+# the viewer does not get: otherwise a stranger moving the box would learn
+# where somebody is now. No slow place yet, no row.
+_SHOWN_LAT = f"(CASE WHEN {_NEAR_SQL} THEN last.lat ELSE slow.lat END)"
+_SHOWN_LON = f"(CASE WHEN {_NEAR_SQL} THEN last.lon ELSE slow.lon END)"
 # Those in the box the map shows, whoever is nearest to the viewer first.
 DOTS_SQL = (
-    _SEEN_SQL + " AND last.lat BETWEEN %(south)s AND %(north)s"
+    _SEEN_SQL + f" AND {_SHOWN_LAT} BETWEEN %(south)s AND %(north)s"
     " AND (%(all_lon)s"
-    " OR (NOT %(across)s AND last.lon BETWEEN %(west)s AND %(east)s)"
-    " OR (%(across)s AND (last.lon >= %(west)s OR last.lon <= %(east)s)))"
+    f" OR (NOT %(across)s AND {_SHOWN_LON} BETWEEN %(west)s AND %(east)s)"
+    f" OR (%(across)s AND ({_SHOWN_LON} >= %(west)s OR {_SHOWN_LON} <= %(east)s)))"
     " ORDER BY near DESC, s.created_at DESC, s.id"
     " LIMIT %(limit)s"
 )
@@ -220,9 +236,16 @@ DOTS_SQL = (
 OWNER_SQL = _SEEN_SQL + " AND s.user_id = %(owner)s ORDER BY s.created_at DESC, s.id"
 
 
+def stranger_time(now: datetime) -> datetime:
+    """The latest moment a stranger sees anything of: STRANGER_DELAY
+    before the start of the minute. Between five and six minutes ago."""
+    return now.replace(second=0, microsecond=0) - STRANGER_DELAY
+
+
 def _dot(row: DictRow) -> LiveMapDotBody | None:
     """What the viewer gets of a share on the map; None for a stranger's
-    share that shows nothing yet, or is too near where it began."""
+    share that shows nothing yet (its first STRANGER_DELAY), or was too
+    near where it began."""
     stats: dict[str, Any] = row["stats"] or {}
     near: bool = row["near"]
     if near:
@@ -250,9 +273,9 @@ def _dot(row: DictRow) -> LiveMapDotBody | None:
 
 def shown_share(conn: Any, viewer_id: int, owner_id: int, now: datetime) -> UUID | None:
     """The share of `owner_id` that the viewer sees on the map now, by the
-    rules of GET /live-map; None when it sees none: a stranger, too, while
-    the share is too near where it began. For who acts on what the map
-    shows (live_cheers.py): one rule, read here."""
+    rules of GET /live-map; None when it sees none: a stranger, too, in the
+    share's first minutes and while it was too near where it began. For who
+    acts on what the map shows (live_cheers.py): one rule, read here."""
     rows = conn.execute(
         OWNER_SQL,
         {
@@ -260,7 +283,7 @@ def shown_share(conn: Any, viewer_id: int, owner_id: int, now: datetime) -> UUID
             "owner": owner_id,
             "now": now,
             "fresh": now - STALE_AFTER,
-            "minute": now.replace(second=0, microsecond=0),
+            "slow": stranger_time(now),
         },
     ).fetchall()
     for row in rows:
@@ -353,7 +376,7 @@ class LiveMap:
                     "viewer": viewer_id,
                     "now": now,
                     "fresh": now - STALE_AFTER,
-                    "minute": now.replace(second=0, microsecond=0),
+                    "slow": stranger_time(now),
                     "south": box.south - BOX_MARGIN_DEG,
                     "north": box.north + BOX_MARGIN_DEG,
                     "west": box.west - BOX_MARGIN_DEG,

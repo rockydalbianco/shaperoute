@@ -101,6 +101,7 @@ from shaperoute_api.route_archive import RouteArchive
 from shaperoute_api.route_processes import WORKERS, RouteProcesses
 from shaperoute_api.route_store import STORE_FOLDER, RouteStore
 from shaperoute_api.run_weather import install_run_weather
+from shaperoute_api.safety_email import SafetyEmails, install_safety_email
 from shaperoute_api.ski_day_notes import install_ski_day_notes
 from shaperoute_api.ski_days import install_ski_days
 from shaperoute_api.ski_names_api import install_ski_names
@@ -385,6 +386,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         else NoticeEmails(database, notice_round)
     )
     install_notice_email(app, notices)
+    # The emails of the safety check-in to contacts without MuW (TASK-597
+    # part A2): with what the away email needs, when the rounds name
+    # «safety»; the check-in's round sends them.
+    safety_round = only_named("safety", rounds, away_setup)
+    safety_emails = (
+        None
+        if database is None or safety_round is None
+        else SafetyEmails.from_away(database, safety_round)
+    )
+    install_safety_email(app, safety_emails)
     # Each new report emailed to whoever runs MuW, with a link that hides
     # (TASK-291): off without the database, Resend and the address.
     report_emails = (
@@ -488,6 +499,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         print(f"Email of the notices: every day at {at} UTC, to who has it on")
     elif database is not None and notice_setup is not None:
         print(off_line("notices", "Email of the notices"))
+    if safety_emails is not None:
+        print("Emails of the safety check-in: on")
+    elif database is not None and away_setup is not None:
+        print(off_line("safety", "Emails of the safety check-in"))
     if report_emails is None:
         print(f"Reports are not emailed ({REPORTS_TO} and the rest not set)")
     else:

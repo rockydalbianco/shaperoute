@@ -29,6 +29,7 @@ from shaperoute_api.push import Pusher
 from shaperoute_api.safety_checkins import (
     ALERT_LINK_LIFE,
     ANSWER_WITHIN,
+    MAX_ADDS_PER_HOUR,
     MAX_ALERT_TRIES,
     MAX_SAVED_CONTACTS,
     RESEND_AFTER,
@@ -333,6 +334,17 @@ def test_an_address_that_stopped_these_emails_is_refused(
     answer = added(app, ada, email=ANNA)
     assert answer.status_code == 422
     assert code(answer) == "invalid_request"
+
+
+def test_adding_contacts_is_limited_per_account(app: TestClient) -> None:
+    # The 422 of a stopped address says so: not tried address after address.
+    ada = person(app, "ada")
+    codes = [
+        added(app, ada, email=f"someone{n}@example.com").status_code
+        for n in range(MAX_ADDS_PER_HOUR + 1)
+    ]
+    assert codes[-1] == 429
+    assert 429 not in codes[:MAX_ADDS_PER_HOUR]
 
 
 def test_at_most_ten_contacts(app: TestClient) -> None:
@@ -1093,6 +1105,88 @@ def test_i_m_ok_between_two_contacts_stops_the_warning(
     assert share_row(database, live)["recipients"] == 0
 
 
+def test_i_m_ok_after_the_push_sends_no_letter(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # One contact in the app, one by address: «I'm OK» right after bob's
+    # push, before the letter (the re-read before the letter).
+    ada, _, live = out(app, wall)
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    real = pusher.deliver
+
+    def deliver(event: Any) -> bool:
+        left: bool = real(event)
+        if event.kind == "safety_alert":
+            answer = app.post(
+                f"/me/live-shares/{live}/checkin/ok", json={}, headers=ada
+            )
+            assert answer.status_code == 200, answer.text
+        return left
+
+    monkeypatch.setattr(pusher, "deliver", deliver)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert "alert" not in [letter.kind for letter in mailer.letters]
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == [
+        "safety_alert",
+        "safety_ok",
+    ]
+
+
+def test_a_share_ended_between_two_contacts_stops_the_warning(
+    app: TestClient,
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+    mailer: Mailer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ada, bob = person(app, "ada"), person(app, "bob")
+    cleo = person(app, "cleo")
+    for other in (bob, cleo):
+        follow(app, ada, other)
+        follow(app, other, ada)
+    phone(app, ada, "ada", "it")
+    phone(app, bob, "bob", "it")
+    phone(app, cleo, "cleo", "it")
+    contacts = [
+        added(app, ada, public_id=public_id(app, bob)).json()["id"],
+        added(app, ada, public_id=public_id(app, cleo)).json()["id"],
+        added(app, ada, email=ANNA).json()["id"],
+    ]
+    live = share(app, ada)
+    at(app, ada, live, wall, HOME)
+    assert armed(app, ada, live, contacts).status_code == 200
+    pusher = app.app.state.pusher  # type: ignore[attr-defined]
+    real = pusher.deliver
+
+    def deliver(event: Any) -> bool:
+        left: bool = real(event)
+        if event.kind == "safety_alert":
+            # The share stopped while Expo was slow for bob.
+            assert app.delete(f"/me/live-shares/{live}", headers=ada).status_code == 204
+        return left
+
+    monkeypatch.setattr(pusher, "deliver", deliver)
+    walking(app, ada, live, wall, BACK_BY)
+    turn(app, database, wall)
+    wall.t += ANSWER_WITHIN
+    turn(app, database, wall)
+    assert [m["data"]["kind"] for m in told(expo, "bob")] == ["safety_alert"]
+    assert told(expo, "cleo") == []
+    assert mailer.letters == []
+    # The next round closes it.
+    assert turn(app, database, wall) == 1
+    assert checkin(app, ada, live)["state"] == "ended"
+
+
 def token_hash_of(database: Database, live: str) -> bytes:  # noqa: F811
     with database.connect() as conn:
         row = conn.execute(
@@ -1164,6 +1258,7 @@ def test_a_warning_that_never_leaves_is_logged_at_the_last_try(
         errors = [r for r in caplog.records if r.levelname == "ERROR"]
         assert [r.getMessage() for r in errors] == [
             f"safety check-ins: a warning did not leave after {MAX_ALERT_TRIES} tries"
+            f" (share {live})"
         ]
         # No more tries.
         wall.t += RESEND_AFTER

@@ -4347,8 +4347,9 @@ minuti, avvisa i contatti. Il server c'è, **spento**
 giro, e la pagina dei contatti risponde come a un link ignoto. Si accende
 con il sì dell'utente, dopo le domande della parte C in `TASK-597.md` (il
 contatto accetta una volta?). L'app lo userà dietro l'interruttore
-`SAFETY_CHECKIN_ON`, spento anch'esso. Le email ai contatti senza l'app arrivano con la parte A2,
-anch'esse spente finché il server non le accende. Modulo
+`SAFETY_CHECKIN_ON`, spento anch'esso. Le email ai contatti senza l'app
+(parte A2, `safety_email.py`) sono spente finché `SHAPEROUTE_EMAIL_ROUNDS`
+non nomina `safety` (`DEPLOY.md`, «Email di ritorno», punto 6). Modulo
 `safety_checkins.py`, tipi in `safetyCheckin.ts`, esempi in
 `fixtures/safety-*.json`. Tutti gli endpoint vogliono l'account, tranne
 la pagina dei contatti.
@@ -4408,8 +4409,42 @@ la pagina dei contatti.
   perché (`username` di chi è uscito, `reason`, `back_by`, `still_since`,
   `alerted_at`, `ok_at`): mai un contatto, un indirizzo o una posizione
   in più; dopo «Sto bene» o a live finita, nessuna posizione. Stesse intestazioni di `GET /live` (solo `getmuw.app` la legge).
-- Il log non scrive posizioni né indirizzi. Test in
-  `test_safety_checkins.py`.
+- **Le email** (parte A2, `safety_email.py`), ai contatti scritti a
+  mano, nella lingua dell'app di chi è uscito:
+  - «… ti ha aggiunto come contatto di sicurezza»: una volta, quando
+    l'indirizzo è salvato; al più 5 al giorno per account
+    (`safety_notices`) e 2 al giorno per indirizzo, chiunque lo aggiunga
+    (in memoria: il link «non mandarmi più» della prima è il blocco che
+    resta). Parte in un thread suo: la richiesta non aspetta Resend.
+  - «Controlla come sta …» (il motivo, lo sport, il link all'ultima
+    posizione con la sua ora, «prova a chiamare»; il 112 in italiano) e
+    «… sta bene»: dal giro, nel suo thread, con 8 s di tempo per Resend,
+    indirizzo per indirizzo. Se Resend non ne prende una, il giro la
+    rimanda; la `Idempotency-Key` è la stessa per lo stesso avviso e lo
+    stesso indirizzo, così Resend non la manda due volte. Gli indirizzi
+    fermati si rileggono subito prima dell'invio.
+  - **Il link dei contatti** è un HMAC della live e dell'ora dell'avviso
+    con `SHAPEROUTE_EMAIL_SECRET` (scopo `safety-alert-link`): lo stesso a
+    ogni tentativo, e sul database resta solo il suo SHA-256.
+  - Un indirizzo che ha chiesto di non ricevere queste email non si può
+    aggiungere (`422`, scelta dell'utente del 2026-12-10: l'app lo dice
+    chiaro).
+- **`GET`/`POST /safety-email/stop?t=&l=`**, **senza chiave**
+  (`access.OPEN_PATHS`): il link «Non mandarmi più queste email». `t` è lo
+  SHA-256 dell'indirizzo e un HMAC con lo stesso segreto e un altro scopo
+  (`safety-email-stop`): un link d'avviso non vale mai qui, né il
+  contrario. La `GET` mostra la domanda e un pulsante e non cambia niente
+  (i filtri della posta aprono i link); la `POST` (il pulsante, o
+  l'«unsubscribe» dell'app di posta, RFC 8058) scrive l'hash in
+  `email_stops`. Stessa pagina per un indirizzo appena fermato, già
+  fermato o mai scritto; solo un token falso dà `404` («This link does not
+  work.»), controllato con `hmac.compare_digest`. La pagina non mostra
+  l'indirizzo, non carica niente da fuori, ha `Cache-Control: no-store`,
+  `Referrer-Policy: no-referrer` e `noindex`; al più 30 richieste al
+  minuto per indirizzo IP, oltre al limite delle `POST` di `access.py`.
+  `l` sceglie solo la lingua della pagina.
+- Il log non scrive posizioni, né indirizzi o loro hash. Test in
+  `test_safety_checkins.py` e `test_safety_email.py`.
 
 #### Il tifo dal vivo (TASK-592 parte B, ADR-0456)
 

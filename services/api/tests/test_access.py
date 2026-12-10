@@ -141,6 +141,23 @@ def test_the_page_of_a_safety_warning_needs_no_key_and_the_check_in_does() -> No
     assert client.get("/live/checkin/other").status_code == 401
 
 
+def test_the_stop_link_of_the_safety_emails_needs_no_key() -> None:
+    # Opened from a mail reader, by someone who may not have MuW: its signed
+    # token is its key (safety_email.py, TASK-597 part A2).
+    app = FastAPI()
+
+    @app.get("/safety-email/stop")
+    def page() -> dict[str, str]:
+        return {"page": "asked"}
+
+    protect(app, Access(key=KEY), clock=Clock())
+    client = TestClient(app)
+    assert client.get("/safety-email/stop", params={"t": "x"}).json() == {
+        "page": "asked"
+    }
+    assert client.get("/safety-email/stop/other").status_code == 401
+
+
 def test_the_gallery_review_link_needs_no_key_and_nothing_else_opens() -> None:
     # The link of the email is opened from a mail reader, with no key: its
     # signed token is its key (gallery_review.py, TASK-596). The key check

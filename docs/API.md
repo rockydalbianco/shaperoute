@@ -4381,10 +4381,15 @@ la pagina dei contatti.
   (`alert_mailed_at`); l'avviso intero alla fine (`alert_sent_at`). Un
   giro fermato a metà, o un pezzo non partito, si rimanda 2 minuti dopo
   con un token nuovo, solo per quello che manca, al più 10 volte
-  (`alert_tries`). Dopo la chat il check-in si rilegge con la live
-  bloccata: se nel frattempo è arrivato «Sto bene» o «Sono arrivato», la
-  live si toglie di nuovo a chi l'aveva avuta per l'avviso e non partono
-  né push né lettera. Prima dell'avviso la live si rilegge bloccata: a
+  (`alert_tries`; al decimo fallito, una riga d'errore nel log). Dopo la
+  chat, e di nuovo prima della push di ciascuno e prima della lettera, il
+  check-in si rilegge con la live bloccata: se nel frattempo è arrivato
+  «Sto bene» o «Sono arrivato», la live si toglie di nuovo a chi l'aveva
+  avuta per l'avviso e non parte più niente; a live finita non parte più
+  niente e il giro dopo chiude il link. Il token del link viaggia solo
+  nella lettera: finché la lettera non è partita ogni tentativo ne fa uno
+  nuovo (nessuno ha il vecchio), dopo resta lo stesso e il link della
+  lettera continua a valere. Prima dell'avviso la live si rilegge bloccata: a
   live finita nel frattempo, nessun avviso. Una live finita, fermata o
   scaduta chiude il controllo. Un controllo avvisato non si riarma mai
   sulla stessa live (`409`).

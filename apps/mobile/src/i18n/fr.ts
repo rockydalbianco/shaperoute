@@ -5306,4 +5306,20 @@ export const FR: Table = {
   "Ready today?": "Prêt aujourd'hui ?",
   "What counts today": "Ce qui compte aujourd'hui",
   // end of TASK-603 part B
+  // src/groupShapes/ (TASK-602 part B: the group shapes; texts approved by the user on 2026-12-08, «Sì, approvati»)
+  "Group shape": "Forme de groupe",
+  "New group shape": "Nouvelle forme de groupe",
+  "Draw one big shape together: each member runs one piece.":
+    "Dessinez ensemble une grande forme : chacun court un morceau.",
+  "Use an activity I did": "Utiliser une activité déjà faite",
+  "This activity doesn't follow the piece enough: cover at least 80% of it.":
+    "Cette activité ne suit pas assez le morceau : parcours-en au moins 80 %.",
+  "Piece done!": "Morceau terminé !",
+  "Done together": "Réalisée ensemble",
+  "Time is up: {done} of {total} pieces drawn.":
+    "Temps écoulé : {done} morceaux sur {total} dessinés.",
+  "Cancel group shape": "Annuler la forme de groupe",
+  "The group has a shape going already: wait for it to end.":
+    "Le groupe a déjà une forme en cours : attends qu'elle se termine.",
+  // end of TASK-602 part B
 };

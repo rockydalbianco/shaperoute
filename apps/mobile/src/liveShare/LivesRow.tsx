@@ -6,6 +6,10 @@ import { clockLabel } from "../feed/postSections";
 import { t } from "../i18n";
 import { appLanguage } from "../i18n/language";
 import type { Language } from "../i18n/languages";
+import { LiveMapButton } from "../liveMap/LiveMapButton";
+import { LIVE_MAP_ON } from "../liveMap/liveMapOn";
+import { LiveMapScreen } from "../liveMap/LiveMapScreen";
+import { useMessagesDoor } from "../messages/messagesDoor";
 import { activityName } from "../social/PublicParts";
 import { useFollowsDoor } from "../social/followsDoor";
 import {
@@ -66,18 +70,24 @@ export function liveLine(live: LiveItem, language: Language = appLanguage()): st
  * other: a row that scrolls sideways would fight the swipe between the
  * Feed's tabs. Above them «Plan a live» (part B2b1, the user's choice 9),
  * and «Start live» on one's own planned live while a recording goes on.
+ * First of all «Map», the way to the Live map (TASK-592 part D, the user's
+ * choice 2), only while the Live map is on in the app (LIVE_MAP_ON).
  * Nothing without an account.
  */
 export function LivesRow({
   active = true,
   fetchFn,
   apiKey,
+  liveMap = LIVE_MAP_ON,
 }: {
   active?: boolean;
   fetchFn?: typeof fetch;
   apiKey?: string | null;
+  /** LIVE_MAP_ON; the tests turn it on. */
+  liveMap?: boolean;
 }) {
-  const { apiUrl, account } = useFollowsDoor();
+  const { apiUrl, account, openProfile } = useFollowsDoor();
+  const messages = useMessagesDoor();
   const session = account.state.status === "signedIn" ? account.state.session : null;
   const token = session?.token ?? null;
   const me = session?.user.public_id ?? null;
@@ -91,6 +101,7 @@ export function LivesRow({
   const { lives, remind, refresh } = useLives(api);
   const [watching, setWatching] = useState<LiveItem | null>(null);
   const [planning, setPlanning] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   // «Start live» on one's own planned live only while a recording goes on
   // (TASK-468 part B2b1): its share sends that recording's points.
   const recording = useSyncExternalStore(
@@ -112,6 +123,7 @@ export function LivesRow({
   };
   return (
     <View style={styles.row} testID="lives-row">
+      {liveMap && <LiveMapButton onPress={() => setMapOpen(true)} />}
       {/* The user's choice 9: «Plan a live» in the Feed, above its lives;
           a row in a card of its own, as a group of «Settings», with the
           Feed's sand square (TASK-523 F2, the user's choice 20). */}
@@ -198,6 +210,30 @@ export function LivesRow({
           api={api}
           onClose={() => setPlanning(false)}
           onPlanned={refresh}
+        />
+      )}
+      {liveMap && mapOpen && (
+        <LiveMapScreen
+          apiUrl={apiUrl}
+          token={token}
+          account={account}
+          fetchFn={fetchFn}
+          apiKey={apiKey}
+          onClose={() => setMapOpen(false)}
+          // A profile and a conversation open over the app, under the map:
+          // the map closes first.
+          onProfile={(person) => {
+            setMapOpen(false);
+            openProfile(person);
+          }}
+          onMessage={
+            messages.unread === null
+              ? undefined
+              : (person) => {
+                  setMapOpen(false);
+                  messages.openConversation(person);
+                }
+          }
         />
       )}
       {watching !== null && watching.share_id !== null && (

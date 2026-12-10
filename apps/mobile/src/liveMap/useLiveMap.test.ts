@@ -79,7 +79,12 @@ test("with the Live map off nothing is asked, whatever the map does", async () =
   await goTo("active");
   expect(fetchFn).not.toHaveBeenCalled();
   expect(listeners).toHaveLength(0);
-  expect(map.result.current).toEqual({ dots: [], more: false, stale: false });
+  expect(map.result.current).toEqual({
+    dots: [],
+    more: false,
+    stale: false,
+    answered: false,
+  });
 });
 
 test("on, the map asks for its box when it shows and every VIEW_EVERY_MS", async () => {
@@ -107,9 +112,17 @@ test("before the map told a box nothing is asked; then at once", async () => {
   );
   await wait(VIEW_EVERY_MS * 2);
   expect(fetchFn).not.toHaveBeenCalled();
+  // Nobody shown, and nothing known yet about who is out.
+  expect(map.result.current).toEqual({
+    dots: [],
+    more: false,
+    stale: false,
+    answered: false,
+  });
   await map.rerender({ box: TRENTO });
   await wait(0);
   expect(fetchFn).toHaveBeenCalledTimes(1);
+  expect(map.result.current.answered).toBe(true);
 });
 
 test("a map that keeps moving asks once per gap, with the last box", async () => {
@@ -174,7 +187,12 @@ test("a closed map asks nothing, listens no more and holds nobody", async () => 
   expect(listeners).toHaveLength(1);
 
   await map.rerender({ open: false });
-  expect(map.result.current).toEqual({ dots: [], more: false, stale: false });
+  expect(map.result.current).toEqual({
+    dots: [],
+    more: false,
+    stale: false,
+    answered: false,
+  });
   expect(listeners).toHaveLength(0);
   await wait(VIEW_EVERY_MS * 2);
   expect(fetchFn).toHaveBeenCalledTimes(1);
@@ -199,7 +217,12 @@ test("a request gone wrong keeps the dots once, then takes them away", async () 
   for (let round = 1; round < FAILED_MOST; round += 1) {
     await wait(VIEW_EVERY_MS);
   }
-  expect(result.current).toEqual({ dots: [], more: false, stale: true });
+  expect(result.current).toEqual({
+    dots: [],
+    more: false,
+    stale: true,
+    answered: true,
+  });
 
   answer = OK;
   await wait(VIEW_EVERY_MS);

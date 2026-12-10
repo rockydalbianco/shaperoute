@@ -1,5 +1,7 @@
 import { File, Paths } from "expo-file-system";
 
+import type { RecordedRun } from "../activities/recordedRun";
+import type { Activity as SavedRun } from "../api/activities";
 import { importedTrack } from "../imports/importFile";
 import type { HealthRoutes, RouteWorkout } from "./workoutRoutes";
 
@@ -14,6 +16,12 @@ import type { HealthRoutes, RouteWorkout } from "./workoutRoutes";
  * native build). Nothing is asked: Apple Health's sheet opens only from
  * «From Apple Health» itself, so without the permission there are no
  * workouts, and no card.
+ *
+ * Nothing of them leaves the phone (TASK-598 part F, the scan of
+ * 2026-12-10): whether MuW has one is told by what the phone holds of the
+ * account, its runs as listed and those waiting to be sent, never by asking
+ * the API with its key. One that MuW has but the phone does not list is
+ * still caught at «Save», as every import is.
  */
 
 /** Where the «Not now» mark is kept, as the Feed's tab is. It stays on the
@@ -81,42 +89,100 @@ export function freshWorkouts(
   );
 }
 
+/** A stretch of time, in milliseconds. */
+export type Span = { startMs: number; endMs: number };
+
+/** What the phone knows MuW has, without asking the API: the keys of the
+ * account's runs, as listed and waiting, and when they were. */
+export type KeptHere = {
+  keys: ReadonlySet<string>;
+  spans: readonly Span[];
+};
+
+/** The runs of the account the phone holds: those of «My activities» as
+ * listed (`started_at` and the time moving) and those waiting to be sent
+ * (their first and last fix). */
+export function keptHere(
+  listed: readonly Pick<SavedRun, "id" | "started_at" | "duration_s">[],
+  waiting: readonly RecordedRun[],
+): KeptHere {
+  const keys = new Set<string>();
+  const spans: Span[] = [];
+  for (const run of listed) {
+    keys.add(run.id);
+    const startMs = Date.parse(run.started_at);
+    if (Number.isFinite(startMs)) {
+      spans.push({ startMs, endMs: startMs + run.duration_s * 1000 });
+    }
+  }
+  for (const run of waiting) {
+    keys.add(run.id);
+    const { track } = run.request;
+    const first = track[0];
+    const last = track[track.length - 1];
+    if (first !== undefined && last !== undefined) {
+      spans.push({ startMs: first.time_ms, endMs: last.time_ms });
+    }
+  }
+  return { keys, spans };
+}
+
+/**
+ * The same outing told twice: the two stretches share at least half of the
+ * shorter one. A run MuW recorded and the watch's workout of it start and
+ * end a little apart, and have different first points, so their keys
+ * differ (TASK-598 part F).
+ */
+export function sameOuting(a: Span, b: Span): boolean {
+  const shorter = Math.min(a.endMs - a.startMs, b.endMs - b.startMs);
+  if (!(shorter > 0)) {
+    return false;
+  }
+  const shared = Math.min(a.endMs, b.endMs) - Math.max(a.startMs, b.startMs);
+  return shared >= shorter / 2;
+}
+
 type Look = {
   routes: HealthRoutes;
   nowMs: number;
   notNowMs: number | null;
-  /** Whether the run of this key is already the account's
-   * (`useActivitiesDoor().alreadyKept`). */
-  alreadyKept: (id: string) => Promise<boolean>;
+  /** What the phone holds of the account (`keptHere`). */
+  kept: KeptHere;
 };
 
 /**
- * The fresh workouts that MuW does not have yet: each one's route is read
- * as «From Apple Health» reads it, and its key asked to the account. A
- * route MuW could not keep (too old, no times) is no proposal. At most
- * MOST_CHECKED are read; Apple Health that fails is no workout.
+ * The fresh workouts that MuW does not have yet. Apple Health is asked only
+ * for those after the mark; one whose time is that of a run MuW has is the
+ * same outing; the others have their route read once, as «From Apple
+ * Health» reads it, and its key looked for among the account's runs on the
+ * phone. A route MuW could not keep (too old, no times) is no proposal. At
+ * most MOST_CHECKED are read; Apple Health that fails is no workout.
  */
 export async function newWorkouts({
   routes,
   nowMs,
   notNowMs,
-  alreadyKept,
+  kept,
 }: Look): Promise<RouteWorkout[]> {
+  const after = notNowMs ?? nowMs - FIRST_LOOK_DAYS * DAY_MS;
   let listed: RouteWorkout[];
   try {
-    listed = await routes.workouts(nowMs);
+    listed = await routes.workouts(nowMs, after);
   } catch {
     return [];
   }
   const found: RouteWorkout[] = [];
   for (const workout of freshWorkouts(listed, notNowMs, nowMs).slice(0, MOST_CHECKED)) {
+    if (kept.spans.some((span) => sameOuting(span, workout))) {
+      continue;
+    }
     try {
       const track = await routes.track(workout.id);
       if (track === null) {
         continue;
       }
       const outcome = importedTrack(track);
-      if (outcome.kind === "ok" && !(await alreadyKept(outcome.imported.id))) {
+      if (outcome.kind === "ok" && !kept.keys.has(outcome.imported.id)) {
         found.push(workout);
       }
     } catch {

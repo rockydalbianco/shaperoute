@@ -258,6 +258,29 @@ export type Shade = {
     readonly air: string;
   };
   /**
+   * «Ready today?» (TASK-603 part B2, ADR-0470; the user's «più colori stile
+   * Apple e più premium», 2026-12-10): a green for «Train», an orange for
+   * «Go easy», a violet for «Rest», on the ring of the score and the card's
+   * veil; and one colour per signal on the page's rows: an indigo for sleep,
+   * a pink for the heart, a cyan for the load, a mint for food, a magenta
+   * for how one feels. Never the only sign: the word and each signal's name
+   * are written beside it. 3:1 at least on `background`, `surface`,
+   * `surfaceRaised`, `border` and on their own veils in every tone, the
+   * 4.5:1 of words in the dark tone (`readinessContrast.test.ts`); where
+   * they are written as words in the light tone, the text's colour stands
+   * in (`../readiness/readinessColours`). The yellow stays the route's.
+   */
+  readonly readiness: {
+    readonly train: string;
+    readonly easy: string;
+    readonly rest: string;
+    readonly sleep: string;
+    readonly heart: string;
+    readonly load: string;
+    readonly food: string;
+    readonly feeling: string;
+  };
+  /**
    * The weather's line signs (TASK-510 part C, the user's «Un colore per
    * tipo», 2026-12-01): an amber for the sun (not the route's yellow), a
    * light grey for the clouds and the moon, a light blue for rain and
@@ -294,6 +317,28 @@ export type Shade = {
     readonly roadMajor: string;
     readonly label: string;
     readonly labelHalo: string;
+  };
+  /**
+   * One colour per kind of sport on the Live map (TASK-592 part D, ADR-0456;
+   * the user's «Sì, questa», 2026-12-08): a dot, its zone and its sign in
+   * the card take the colour of what the person is doing. The kinds are
+   * those of `liveMap/sportColour.ts`. The same hues the app has already
+   * (`section.draw` on foot, `food` on wheels, `runDay` on the water,
+   * `sport.pool` on the field, `sport.snow`, `sport.air`, `carbs` for the
+   * rest), kept as tokens of their own so that each of those can change
+   * without moving the map. Never the only sign: the card names the
+   * sport. 3:1 at least on the map's background, `background`, `surface`
+   * and `surfaceRaised` in every tone (`liveMapContrast.test.ts`). The
+   * yellow stays the route's, the pink is kept for the cheers.
+   */
+  readonly liveMap: {
+    readonly foot: string;
+    readonly wheels: string;
+    readonly water: string;
+    readonly field: string;
+    readonly snow: string;
+    readonly air: string;
+    readonly other: string;
   };
 };
 
@@ -366,6 +411,16 @@ export const SHADES: Readonly<
       },
       hue: { red: "#FF6961", orange: "#FFA640", blue: "#5AA9FF" },
       sport: { snow: "#6CB4FF", pool: "#3DD6C3", air: "#8F8CFF" },
+      readiness: {
+        train: "#30D158",
+        easy: "#FF9F0A",
+        rest: "#BF8CFF",
+        sleep: "#8E9BFF",
+        heart: "#FF6B8B",
+        load: "#5AC8FA",
+        food: "#4FE0B6",
+        feeling: "#F07AE8",
+      },
       weather: {
         sun: "#FFB547",
         cloud: "#C9C4BB",
@@ -387,6 +442,15 @@ export const SHADES: Readonly<
         roadMajor: "#3F3B34",
         label: "#908980",
         labelHalo: "#100F0C",
+      },
+      liveMap: {
+        foot: "#F5A066",
+        wheels: "#4FD08A",
+        water: "#4DD2FF",
+        field: "#3DD6C3",
+        snow: "#6CB4FF",
+        air: "#8F8CFF",
+        other: "#B892FF",
       },
     },
     brightest: {
@@ -434,6 +498,16 @@ export const SHADES: Readonly<
       },
       hue: { red: "#FFA8A3", orange: "#FFC27A", blue: "#9CCBFF" },
       sport: { snow: "#91C7FF", pool: "#6EE0D2", air: "#BEBCFF" },
+      readiness: {
+        train: "#33DB6B",
+        easy: "#FFAE52",
+        rest: "#D9BDFA",
+        sleep: "#BBC4FB",
+        heart: "#FFB3C3",
+        load: "#34CEF4",
+        food: "#2FDAA7",
+        feeling: "#F4AFEE",
+      },
       weather: {
         sun: "#FFC266",
         cloud: "#DAD6CF",
@@ -455,6 +529,15 @@ export const SHADES: Readonly<
         roadMajor: "#625E56",
         label: "#BAB4AB",
         labelHalo: "#2B2925",
+      },
+      liveMap: {
+        foot: "#FFBC8F",
+        wheels: "#7BE3AA",
+        water: "#6EDBFF",
+        field: "#6EE0D2",
+        snow: "#91C7FF",
+        air: "#BEBCFF",
+        other: "#CDB2FF",
       },
     },
   },
@@ -504,6 +587,16 @@ export const SHADES: Readonly<
       },
       hue: { red: "#8E1A14", orange: "#7A3D00", blue: "#0A3F8A" },
       sport: { snow: "#114B8F", pool: "#00564E", air: "#454099" },
+      readiness: {
+        train: "#105B29",
+        easy: "#7A4100",
+        rest: "#6F12D9",
+        sleep: "#1230F3",
+        heart: "#A30023",
+        load: "#06566B",
+        food: "#0F5741",
+        feeling: "#931589",
+      },
       weather: {
         sun: "#7A4F00",
         cloud: "#4A4640",
@@ -525,6 +618,15 @@ export const SHADES: Readonly<
         roadMajor: "#A19E95",
         label: "#5A554E",
         labelHalo: "#DAD7CF",
+      },
+      liveMap: {
+        foot: "#7A3A08",
+        wheels: "#095428",
+        water: "#006E94",
+        field: "#00564E",
+        snow: "#114B8F",
+        air: "#454099",
+        other: "#4B2696",
       },
     },
     brightest: {
@@ -572,6 +674,16 @@ export const SHADES: Readonly<
       },
       hue: { red: "#D42A20", orange: "#B85400", blue: "#0062CC" },
       sport: { snow: "#1A70D6", pool: "#00877A", air: "#6A62EC" },
+      readiness: {
+        train: "#1E8038",
+        easy: "#C24E00",
+        rest: "#8944AB",
+        sleep: "#5856D6",
+        heart: "#D30F45",
+        load: "#0071A4",
+        food: "#0C817B",
+        feeling: "#B5179E",
+      },
       weather: {
         sun: "#9A5B00",
         cloud: "#5C564F",
@@ -593,6 +705,15 @@ export const SHADES: Readonly<
         roadMajor: "#BBB8AF",
         label: "#68625A",
         labelHalo: "#F5F4F0",
+      },
+      liveMap: {
+        foot: "#BA5B16",
+        wheels: "#0F6B35",
+        water: "#007BA3",
+        field: "#00877A",
+        snow: "#1A70D6",
+        air: "#6A62EC",
+        other: "#5A2FB0",
       },
     },
   },

@@ -245,12 +245,19 @@ SAME_ROUTES_AS: dict[str, str] = {
     "331db626ec74": "8a02091b6e7f",  # every route but a swim
     "ab68d39d4c04": "b32cc8810778",  # the swims
     "4ed13748de0d": "ddc63458bf6a",  # the app's paddling examples
+    # TASK-601 A1 (ADR-0467): a road quality factor that weighs the shape's
+    # corridor only when a plan is asked to prefer something (plan_route's
+    # `prefer`, empty by default: no factor at all); every route of the
+    # proof drawn the same.
+    "878b6fa65bf8": "331db626ec74",  # every route but a swim
+    "7698d3c2abe3": "ab68d39d4c04",  # the swims
+    "a2cf67bdcbaa": "4ed13748de0d",  # the app's paddling examples
     # TASK-533 G2a: the files that draw only under sail out of the other
     # routes' fingerprints (SAIL_ONLY), with no file of the engine changed;
     # every route of the proof drawn the same. The paddling examples never
     # read them and keep their fingerprint.
-    "cbaf19b6b481": "331db626ec74",  # every route but a swim
-    "109c030ac5c1": "ab68d39d4c04",  # the swims
+    "42901f1beed5": "878b6fa65bf8",  # every route but a swim
+    "03c9f8f8d507": "7698d3c2abe3",  # the swims
 }
 # The letters that say what they draw with the pen up (TASK-522, ADR-0418):
 # the A and the Q drew only their `out` before, the A without its apex. Those

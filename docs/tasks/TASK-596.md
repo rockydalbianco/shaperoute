@@ -423,6 +423,14 @@ Le traduzioni (gli inglesi approvati il 2026-12-08) sono approvate in due moment
     «Shows in the gallery 24 hours after the activity.» con «Remove from
     gallery», traduzioni it/de/fr/es). «Pronta» solo dopo il sì
     dell'utente al testo.
+- **Revisione indipendente di F1** (Coordinatore, rapporto
+  `out/coordinatore/review-2277.md`): due giri, «non blocca». Corretti
+  S2–S6, N5–N11, R1–R5, R7, R8. **R6, nota**: lo stesso giorno il corpo
+  dell'email può ancora cambiare (il proprietario cambia sport, un deploy
+  cambia testo o linea): un invio non segnato e poi ripetuto prende 409
+  fino a mezzanotte UTC e il disegno resta fuori quel giorno. Raro e dal
+  lato giusto; se servirà, trattare il 409 `invalid_idempotent_request`
+  come «già partita».
 - **Galleria rispenta per l'OTA 43**: #2279 (Coordinatore, revert del
   merge di #2260) rimette `GALLERY_ON = false`, perché l'OTA 43 porta la
   correzione di privacy della 598 e non deve accendere la galleria prima

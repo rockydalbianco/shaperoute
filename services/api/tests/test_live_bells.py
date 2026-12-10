@@ -358,6 +358,42 @@ def test_a_live_already_over_rings_no_bell(
     assert expo.sent == []
 
 
+def test_a_live_finished_in_its_first_minutes_rings_no_bell(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, _ = listening(client, expo)
+    share = made(client, ada)
+    at(client, ada, share, wall, HOME, state="finished")
+
+    assert bells(client).tell_due() == 0
+    assert expo.sent == []
+
+
+def test_a_live_for_everyone_rings_the_bell_of_who_follows(
+    client: TestClient,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, _ = listening(client, expo)
+    made(client, ada, audience_feed="everyone")
+
+    assert bells(client).tell_due() == 1
+    assert [message["to"] for message in expo.sent] == [BOB_PHONE]
+
+
+def test_with_push_turned_off_nothing_is_sent(
+    client: TestClient,  # noqa: F811
+    expo: FakeExpo,
+) -> None:
+    ada, bob = listening(client, expo)
+    push_on(client, bob, on=False)
+    made(client, ada)
+
+    bells(client).tell_due()
+    assert expo.sent == []
+
+
 def test_a_follow_taken_back_silences_the_bell_and_deletes_it(
     client: TestClient,  # noqa: F811
     database: Database,  # noqa: F811
@@ -367,6 +403,9 @@ def test_a_follow_taken_back_silences_the_bell_and_deletes_it(
     assert rows(database) == 1
     wanted = public_id(client, ada)
     assert client.delete(f"/users/{wanted}/follow", headers=bob).is_success
+    # Off at once for who asks, with its row still there.
+    assert is_on(client, bob, ada) is False
+    assert rows(database) == 1
 
     made(client, ada)
 
@@ -397,6 +436,32 @@ def test_never_across_a_block_either_way(
     assert bells(client).tell_due() == 0
     assert expo.sent == []
     assert rows(database) == 0
+
+
+@pytest.mark.parametrize("audience", ["followers", "everyone"])
+def test_a_hidden_account_rings_no_bell_and_has_none(
+    client: TestClient,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    database: Database,  # noqa: F811
+    expo: FakeExpo,
+    audience: str,
+) -> None:
+    ada, bob = listening(client, expo)
+    made(client, ada, audience_feed=audience)
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE users SET hidden_at = %s WHERE public_id = %s",
+            (wall.t, public_id(client, ada)),
+        )
+
+    # Bob's follow is still there: only «kept apart» stops this bell.
+    assert bells(client).tell_due() == 0
+    assert expo.sent == []
+    assert rows(database) == 1
+    # And for Bob there is no such person: no bell to read, turn on or off.
+    for call in (client.get, client.put, client.delete):
+        assert call(bell(client, bob, ada), headers=bob).status_code == 404
+    assert rows(database) == 1
 
 
 def test_two_processes_ring_one_bell_once(

@@ -8,12 +8,16 @@ from __future__ import annotations
 
 import io
 import json
+import logging
+import threading
+import time
 import zipfile
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from test_drawings import (
     OTHER_EMAIL,
@@ -29,6 +33,8 @@ from test_drawings import (
 )
 from test_push import put_token
 
+from shaperoute_api import __main__ as entry
+from shaperoute_api import data_copy
 from shaperoute_api.data_copy import (
     USER_COLUMNS,
     Archive,
@@ -38,7 +44,7 @@ from shaperoute_api.data_copy import (
     read_catalog,
     unclassified,
 )
-from shaperoute_api.db import Database
+from shaperoute_api.db import DATABASE_VARIABLE, Database
 from shaperoute_api.media_files import MediaFolder
 from shaperoute_api.message_media import MessageMedia, install_message_media
 
@@ -323,3 +329,114 @@ def test_photos_past_the_cap_are_left_out(tmp_path: Path) -> None:
         assert "photos/large.jpg" not in written.namelist()
         manifest = json.loads(written.read("manifest.json"))
     assert manifest["left_out"] == ["photos/large.jpg"]
+
+
+# --- The round and the app's life (TASK-606 part C) ---
+
+
+def not_quiet(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [
+        r.getMessage()
+        for r in caplog.records
+        if r.name == "shaperoute_api.data_copy" and r.levelno >= logging.WARNING
+    ]
+
+
+def test_the_round_lives_and_ends_with_the_app(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    copies: DataCopies,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    app = FastAPI()
+    install_data_copy(app, copies)
+    worker = DataCopyRound(copies)
+    worker.run_with(app)
+    with caplog.at_level(logging.DEBUG, logger="shaperoute_api.data_copy"):
+        # No thread before the app serves: an app built and never served
+        # (the start's own tests) leaves nothing behind.
+        assert worker._thread is None
+        with TestClient(app):
+            assert worker._thread is not None and worker._thread.is_alive()
+            thread = worker._thread
+        # Stopped before what the app opened is closed.
+        assert worker._thread is None
+        assert not thread.is_alive()
+    assert not_quiet(caplog) == []
+
+
+def test_after_the_stop_not_one_more_look(
+    database: Database,  # noqa: F811
+    copies: DataCopies,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(data_copy, "LOOK_EVERY_S", 0.02)
+    app = FastAPI()
+    install_data_copy(app, copies)
+    worker = DataCopyRound(copies)
+    looks: list[int] = []
+    real = worker.once
+
+    def once() -> bool:
+        looks.append(1)
+        return real()
+
+    monkeypatch.setattr(worker, "once", once)
+    worker.run_with(app)
+    with TestClient(app):
+        deadline = time.monotonic() + 10
+        while len(looks) < 3 and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert len(looks) >= 3
+    seen = len(looks)
+    time.sleep(0.2)
+    assert len(looks) == seen
+
+
+def test_a_start_without_serving_leaves_no_round(
+    database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    # The start's own tests fake uvicorn: no lifespan, so no thread.
+    monkeypatch.setattr(entry.uvicorn, "run", lambda app, host, port, **_: None)
+    monkeypatch.setenv(DATABASE_VARIABLE, database_url)
+    before = {t.ident for t in threading.enumerate() if t.name == "data-copies"}
+    entry.main(["--no-insights", "--media-dir", str(tmp_path)])
+    after = {t.ident for t in threading.enumerate() if t.name == "data-copies"}
+    assert after == before
+
+
+def test_any_other_failure_is_still_an_error(
+    copies: DataCopies,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    def broken() -> bool:
+        raise RuntimeError("a disk full")
+
+    monkeypatch.setattr(copies, "make_next", broken)
+    with caplog.at_level(logging.DEBUG, logger="shaperoute_api.data_copy"):
+        assert DataCopyRound(copies).once() is True
+    assert not_quiet(caplog) == ["data copies: the round failed"]
+
+
+def test_a_pool_closed_under_the_round_ends_it_quietly(
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # An app stopped without its lifespan: the pool closes, the round sees it.
+    pooled = Database(database.url).pooled(min_size=1, max_size=1)
+    closed = DataCopies(pooled, tmp_path, wall)
+    pooled.close()
+    worker = DataCopyRound(closed)
+    with caplog.at_level(logging.DEBUG, logger="shaperoute_api.data_copy"):
+        assert worker.once() is False
+        worker.start()
+        assert worker._thread is not None
+        worker._thread.join(timeout=10)
+        assert not worker._thread.is_alive()
+    assert not_quiet(caplog) == []
+    assert "the round ends" in caplog.text

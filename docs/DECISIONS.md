@@ -732,6 +732,9 @@ ciaspole come forma libera su un'area (ADR-0342), la vela disegnerà
 sull'acqua in TASK-533 G (ADR-0428, precisazione B).
 
 **Decisione** (proposta, da confermare con le scelte dell'utente):
+- **Quali e in che ordine** (scelta 1 dell'utente, 2026-12-10, «Sì,
+  quest'ordine»): e-bike, orienteering, ghiaccio, corsa sul prato,
+  cicloturismo.
 - **E-bike** (`e_biking`): disegnato come bici con `DRAWN_AS`
   (`walking.py`), 10–30 km; nessuna rete nuova, nessun percorso cambia.
 - **Cicloturismo** (`bike_touring`): una rete nuova `touring` (strade e

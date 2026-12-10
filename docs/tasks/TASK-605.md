@@ -161,10 +161,15 @@ Ognuna con la proposta pronta; le risposte si scrivono qui, con la data.
    orienteering, ghiaccio (solo registrazione), corsa sul prato; drone e
    regate fuori; la vela che disegna resta in TASK-533 G. Ordine: e-bike,
    poi orienteering, poi ghiaccio, poi prato, poi cicloturismo.
+   **Risposta** («Sì, quest'ordine», 2026-12-10): i cinque sport, nell'ordine
+   A e-bike, C orienteering, D ghiaccio, E prato, B cicloturismo; drone e
+   regate fuori; la vela che disegna in TASK-533 G.
+2. **E-bike**: nome «E-bike» in tutte e cinque le lingue, emoji ⚡ (🚴 è
+   della bici, 🚲 del gravel); 10–30 km come la bici; record suoi, separati
+   dalla bici; fuori dal gioco delle forme come bici e gravel (il gioco
+   conta solo chi va a piedi, `game_rules.ON_FOOT`); a Strava come
+   `EBikeRide`, in Salute come giro in bici.
    *Chiesta all'utente il 2026-12-10; risposta da scrivere qui.*
-2. **E-bike**: nome «E-bike» (it «E-bike»), emoji 🚲 come bici e gravel o
-   ⚡; 10–30 km come la bici; record suoi, separati dalla bici; nel gioco
-   delle forme come il gravel.
 3. **Cicloturismo**: nome «Bike touring» / «Cicloturismo», emoji 🧳 o 🚴;
    40–100 km a passi di 10 (tetto vero dal banco); solo strade e ciclabili;
    l'avviso sul traffico delle strade statali.

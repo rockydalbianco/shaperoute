@@ -555,7 +555,58 @@ di accendere `SWITCHED_ON`:
 - **D5**: «sta bene» una volta sola, senza ritento: nella domanda 3 qui
   sopra.
 
-**Accensione di `SWITCHED_ON`**: dopo A1b, dopo le risposte dell'utente
+### Parte A3 — condizioni della scansione del codice 2026-12-10 (gruppo G2)
+
+Dalla scansione del codice nuovo (8–10 dicembre, smistata dal Coordinatore;
+note intere in `out/scan-2026-12-10/lettura/597-592-live.md`). Non
+ripetono quelle di `review-2231-fix.md`. Una PR **A3** prima
+dell'accensione, con la lista dei file al Coordinatore prima del codice.
+
+1. **Media — falso allarme sicuro.** «Tutto ok?» parte con `notify`: se
+   chi è uscito ha le push spente o nessun telefono con le push, o Expo
+   fallisce, non arriva niente, ma lo stato passa ad `asking` e 5 minuti
+   dopo i contatti sono avvisati senza che nessuno l'abbia chiesto. Proposta:
+   «Tutto ok?» con `deliver` (esito); armare chiede le push accese e un
+   telefono registrato (`422` altrimenti); se la domanda non parte, si
+   riprova al giro dopo e si conta da quando è partita davvero. Legata
+   alla domanda 2 per l'utente (notifiche spente).
+2. **Bassa — fermo e sport di campo.** I 50 m di «fermo» fanno sembrare
+   immobili tennis, padel, basket, calcetto: «Tutto ok?» ogni 20 minuti.
+   L'elenco degli sport senza mappa è scritto a mano invece di venire da
+   `trackless` del registro degli sport. Proposta: il «fermo» solo per gli
+   sport di percorso (dal registro), per i campi solo l'ora di rientro.
+3. **Bassa — l'avviso allunga la live a tutti.** `expires_at` + 24 h vale
+   per chiunque veda la live (link pubblico, follower, mappa), non solo per
+   i contatti. Proposta: tenere la scadenza della live com'era e far valere
+   24 h solo il link dei contatti e la vista dei `recipient_added`.
+4. **Bassa — rientro a ridosso della fine.** Con l'ora di rientro a pochi
+   minuti dalla fine della live, il giro chiude il controllo senza
+   avvisare; se coincide con la fine, nessuno viene nemmeno chiesto.
+   Proposta: `back_by` al più la fine della live meno 10 minuti (`422`), e
+   la fine della live con un controllo armato e l'ora passata vale come
+   «in ritardo».
+5. **Bassa — senza mailer.** Senza la A2 accesa i contatti email sono
+   accettati e la lettera conta come mandata. Proposta: con le email spente
+   l'aggiunta di un indirizzo risponde `422` («non disponibile»), e l'app
+   lo mostra.
+6. **Bassa — «Sono arrivato» dopo un avviso** manda ai contatti «ha
+   risposto Sto bene». Proposta: un testo suo («… è arrivato alle …»),
+   nuovo, da far approvare all'utente con la parte C.
+7. **Bassa — copia dei dati.** `safety_checkin_contacts` ha solo la
+   colonna «other»: la copia di chi è uscito non porta gli indirizzi
+   scritti per ogni controllo. Proposta: la riga «own» per il proprietario
+   (dalla live), con `data_copy.py` a turno.
+8. **Bassa — due processi.** Il reinvio non controlla `updated_at`: con due
+   processi dell'API (sovrapposizione al deploy) l'avviso parte due volte.
+   Proposta: l'UPDATE che prende il tentativo vuole lo stesso `updated_at`
+   letto dal giro (presa del turno).
+9. **Bassa — «Non mandarmi più»** non toglie l'indirizzo dalle liste dei
+   contatti di chi l'ha salvato. Proposta: la `POST` toglie anche quelle
+   righe (per hash) e l'app mostra il contatto come non più disponibile.
+10. **Test mancanti**: account nascosto, proprietario con le push spente,
+    live allungata dall'avviso, rientro alla fine della live.
+
+**Accensione di `SWITCHED_ON`**: dopo A1b e A3, dopo le risposte dell'utente
 alle domande 1–3 qui sopra, e con un passo server col suo sì dato al
 Coordinatore.
 

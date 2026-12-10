@@ -13427,6 +13427,22 @@ scaricati. Nella cache del Mac, entro 2 km dal centro, `sidewalk` copre il
    persone e nessun tratto con 5: il codice di D è rinviato (scelta
    dell'utente, «Sì, rimandiamo»), la conta si rifà più avanti e i testi
    approvati non si pubblicano prima di D.
+8. **Come la preferenza arriva ai costi** (parte A1, 2026-12-10, deciso
+   dall'agente su delega dell'utente, con l'ok del Coordinatore ai due
+   file in più). `prefer` viaggia con la chiamata, non col grafo, che è
+   condiviso tra le richieste: una `ContextVar` in `quality.py`, impostata
+   da `preferring(...)` dentro `plan_route` e dentro `ShapeJob.plan/here`
+   (`nearby_starts.py`; il campo `ShapeJob.prefer` va ai processi figli
+   col job). Ogni thread e ogni processo ha il suo contesto, e il valore
+   torna quello di prima all'uscita, anche con un errore: una richiesta
+   non vede mai il `prefer` di un'altra. Il fattore pesa i costi del
+   corridoio della forma (`_corridor_costs`), tenuti per (grafo, prefer);
+   con `prefer` vuoto non si moltiplica nulla, gli stessi costi bit per
+   bit. I raccordi (`step_cost`: tra i pezzi, il ritorno, la partenza
+   vicina) restano a lunghezza. Un grafo senza il segno `quality_tags`
+   (fatto prima di A1) resta a lunghezza anche con `prefer`. Scartato: un
+   parametro esplicito da `plan_route` a ogni chiamante di
+   `snap_to_network` e `step_cost`, 5–6 file per lo stesso effetto.
 
 **Alternative scartate**: un motore di routing esterno coi suoi profili
 (GraphHopper, Valhalla): cambia tutto il motore e la prova stesse rotte non

@@ -1675,8 +1675,9 @@ risposte al web senza un loro `Cache-Control` sono `no-store`.
 
 **Cosa non risponde al web** (`404 http_error`): `/docs`, `/redoc`,
 `/openapi.json` e quello che fa solo un telefono — `/me/live-shares…`,
-`/me/push-token…`, `/people/from-contacts`, `/phone-zones/…` (una voce per
-ogni parte di `PHONE_ONLY` in `apps/mobile/src/web/hiddenOnWeb.ts`).
+`/way-back` (il ritorno al percorso mentre si corre), `/me/push-token…`,
+`/people/from-contacts`, `/phone-zones/…` (una voce per ogni parte di
+`PHONE_ONLY` in `apps/mobile/src/web/hiddenOnWeb.ts`).
 
 **I limiti del web** (in più del limite dei POST), contati in memoria e
 azzerati a ogni riavvio. Un client è l'indirizzo che arriva da Caddy; un
@@ -1688,6 +1689,7 @@ IPv6 conta per il suo `/64`.
 | il preflight | 600 al minuto | — |
 | ricerche: `GET /places`, `/cities`, `/city-suggestions`, `/nearby-cities` | 40 al minuto | — |
 | lavori del motore e del modello: `POST /route-jobs`, `/image-route-jobs`, `/themed-route-jobs`, `/routes`, `/image-outlines`, `/image-outline-edits`, `/shape-readings`, `/route-directions` | 10 al minuto | 30 al minuto, contando solo quelli che l'API ha accettato |
+| tratti disegnati a mano: `POST /stroke-matches` (uno a ogni dito alzato) | 40 al minuto | 300 al minuto, contando solo quelli che l'API ha accettato |
 | ricerche del giorno (le quattro sopra, più `POST /themed-route-jobs`, che cerca i suoi posti) | 200 in 24 ore | 750 in 24 ore |
 
 - Oltre un limite al minuto: `429 too_many_requests` con `Retry-After`.
@@ -1698,6 +1700,14 @@ IPv6 conta per il suo `/64`.
   (ADR-0029); per le città lo fa l'app web (`cityFallback.ts`).
 - Il tetto dei lavori di tutto il web è chiesto prima di quello del giorno:
   un percorso a tema fermato lì non spende ricerche.
+- I tratti hanno tetti loro, più larghi, e non spendono quelli dei lavori
+  (né il contrario): chi disegna una parola a mano manda dieci o quindici
+  tratti, e non deve consumare i percorsi degli altri. La sonda
+  `GET /stroke-matches` non è un tratto.
+- Le rotte che rispondono **senza account** sono nominate una per una in
+  `services/api/tests/test_web_limits.py` (`OPEN_WITHOUT_AN_ACCOUNT`): una
+  rotta nuova senza account fa fallire quella prova finché non si decide
+  se una pagina può chiamarla, e con quale limite.
 - Le tabelle non crescono oltre 20.000 client: un'ondata di indirizzi
   diversi le riempie e viene rifiutata, senza rallentare i telefoni.
 

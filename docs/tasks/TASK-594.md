@@ -698,10 +698,14 @@ portare il numero dell'account. **Limiti noti, accettati:**
 account** sono nominate una per una (62); una rotta nuova senza account fa
 fallire la prova finché qualcuno non decide se una pagina può chiamarla
 così; una con account passa da sola. Scrivendo l'elenco sono uscite due
-rotte che leggono le strade senza account e non hanno i tetti del web:
-`POST /stroke-matches` (candidata a `WORK`) e `POST /way-back` (candidata
-a `NOT_FOR_WEB`, è la guida in corsa): chiesto al Coordinatore, sarebbe
-una PR a parte su `web_limits.py`.
+rotte che leggono le strade senza account e non avevano i tetti del web.
+Deciso col Coordinatore il 10 dicembre, in una PR a parte su
+`web_limits.py`: `POST /way-back` (la guida in corsa) non risponde più al
+web; `POST /stroke-matches` ha tetti suoi, 40 al minuto per client e 300
+per tutto il web, e **non** quelli dei lavori: il disegno a mano manda un
+tratto a ogni dito alzato, e con i 10 e 30 al minuto dei lavori una sola
+persona avrebbe fermato i percorsi di tutti. Numeri di partenza, da
+rileggere sull'uso vero.
 
 Per A2b: `openFileStore(depot, pages)` con un `BroadcastChannel`;
 `refresh()` su `pageshow` (persisted) e al ritorno visibile, accanto al

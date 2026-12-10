@@ -13,10 +13,16 @@ is never read as one of these. It says one decision, one drawing and when it
 expires (LINK_DAYS). Opening it (GET) only shows the line and a button: a
 mail reader or a scanner that opens links changes nothing. The button (POST)
 writes the decision; doing it twice writes the same, so there is nothing to
-spend. The page after it has the other decision, to change one's mind. A
-token that is not one of ours, an expired one, and one of a drawing deleted
-or no longer asked about all get the same page, which says nothing of the
-drawing.
+spend. «Keep it out» always wins: a «Show» link does nothing once the
+drawing is kept out (by its email's other link, or by gallery_build --hide
+after a «Report»), so an old email never lets a drawing back in. The page
+after «Show» has «Keep it out», to change one's mind. A token that is not
+one of ours, an expired one, and one of a drawing deleted, no longer asked
+about or kept out all get the same page, which says nothing of the drawing.
+
+Each email goes with an Idempotency-Key of its drawing and day: two rounds
+at once, or a round after an email that went but was not marked, do not
+send it twice the same day.
 
 The setup is the reports' own (report_email.ReportSetup): off without its
 four variables, and then nothing is sent and every link does nothing.
@@ -51,7 +57,7 @@ from shaperoute_api.gallery_page import (
     clean_word,
 )
 from shaperoute_api.report_email import ReportSetup
-from shaperoute_api.send_email import send_email
+from shaperoute_api.resend_email import Email
 
 log = logging.getLogger(__name__)
 
@@ -63,8 +69,6 @@ PAGE_HEADERS = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
 
 Decision = Literal["show", "keep_out"]
 DECISIONS: tuple[Decision, ...] = get_args(Decision)
-# What each decision writes in drawings.gallery_review.
-REVIEW_OF: dict[Decision, str] = {"show": "shown", "keep_out": "kept_out"}
 BUTTON: dict[Decision, str] = {"show": "Show in the gallery", "keep_out": "Keep it out"}
 DONE: dict[Decision, str] = {
     "show": "It will be in the gallery from its next build, within 10 minutes.",
@@ -81,8 +85,19 @@ DRAWING_SQL = (
     " ST_AsGeoJSON(ST_Force2D(d.track), 15) AS track"
     f" FROM {WITH_RUN_SQL} WHERE d.id = %s"
 )
-# The drawing a link is about, only while it is asked about or decided.
-SHOWN_SQL = f"{DRAWING_SQL} AND d.gallery_review IS NOT NULL"
+# The drawing a link is about, only while it is asked about or decided;
+# «Show» never once it is kept out.
+SHOWN_SQL: dict[Decision, str] = {
+    "show": f"{DRAWING_SQL} AND d.gallery_review IN ('waiting', 'shown')",
+    "keep_out": f"{DRAWING_SQL} AND d.gallery_review IS NOT NULL",
+}
+# What each decision may change: «Show» only a drawing not kept out.
+DECIDE_SQL: dict[Decision, str] = {
+    "show": "UPDATE drawings SET gallery_review = 'shown'"
+    " WHERE id = %s AND gallery_review IN ('waiting', 'shown') RETURNING id",
+    "keep_out": "UPDATE drawings SET gallery_review = 'kept_out'"
+    " WHERE id = %s AND gallery_review IS NOT NULL RETURNING id",
+}
 # Marked `waiting` once its email went: a build that stops half way, or an
 # email that does not go, leaves it unmarked, and the next build asks again.
 MARK_SQL = (
@@ -225,8 +240,8 @@ class GalleryReviews:
     def links(self) -> ReviewLinks:
         return ReviewLinks(self.setup.links.secret, self.setup.links.base_url)
 
-    def shown(self, conn: Connection[DictRow], target: UUID) -> DictRow | None:
-        return conn.execute(SHOWN_SQL, (target,)).fetchone()
+    def shown(self, conn: Connection[DictRow], link: ReviewLink) -> DictRow | None:
+        return conn.execute(SHOWN_SQL[link.decision], (link.target,)).fetchone()
 
     def ask(self, drawing_id: UUID) -> bool:
         """The email about one drawing, then the drawing marked `waiting`;
@@ -242,8 +257,18 @@ class GalleryReviews:
             email = email_of(
                 row, self.links.url(show), self.links.url(keep), show.expires
             )
-            sent = send_email(
-                self.setup.mailer, self.setup.to, email.subject, email.text, email.html
+            # As send_email, with the key: whether Resend took it.
+            sent = (
+                self.setup.mailer.deliver(
+                    Email(
+                        self.setup.to,
+                        email.subject,
+                        email.text,
+                        email.html,
+                        idempotency_key=f"gallery-review:{drawing_id}:{now.date()}",
+                    )
+                )
+                is not None
             )
             if sent:
                 with self.database.connect() as conn:
@@ -254,14 +279,10 @@ class GalleryReviews:
             return False
 
     def decide(self, link: ReviewLink) -> bool:
-        """The decision written; False when the drawing is gone. Twice
-        writes the same."""
+        """The decision written; False when the drawing is gone, or kept
+        out for a «Show». Twice writes the same."""
         with self.database.connect() as conn:
-            row = conn.execute(
-                "UPDATE drawings SET gallery_review = %s"
-                " WHERE id = %s AND gallery_review IS NOT NULL RETURNING id",
-                (REVIEW_OF[link.decision], link.target),
-            ).fetchone()
+            row = conn.execute(DECIDE_SQL[link.decision], (link.target,)).fetchone()
         return row is not None
 
 
@@ -300,12 +321,11 @@ def ask_page(row: DictRow, link: ReviewLink, url: str) -> str:
     )
 
 
-def done_page(link: ReviewLink, other_url: str) -> str:
-    other: Decision = "keep_out" if link.decision == "show" else "show"
-    return _page(
-        "Done",
-        f"<p>{escape(DONE[link.decision])}</p>" + _button(other_url, BUTTON[other]),
-    )
+def done_page(link: ReviewLink, other_url: str | None) -> str:
+    """After «Show», «Keep it out» to change one's mind; after «Keep it
+    out», nothing: it stays out."""
+    again = "" if other_url is None else _button(other_url, BUTTON["keep_out"])
+    return _page("Done", f"<p>{escape(DONE[link.decision])}</p>" + again)
 
 
 Token = Annotated[str, Query(max_length=MAX_TOKEN_LENGTH)]
@@ -335,7 +355,7 @@ def gallery_review_routes() -> APIRouter:
             return _nothing()
         reviews, link = found
         with reviews.database.connect() as conn:
-            row = reviews.shown(conn, link.target)
+            row = reviews.shown(conn, link)
         if row is None:
             return _nothing()
         page = ask_page(row, link, reviews.links.url(link))
@@ -350,13 +370,13 @@ def gallery_review_routes() -> APIRouter:
         reviews, link = found
         if not reviews.decide(link):
             return _nothing()
-        # The other decision, until the same day: a link once had does not
-        # become one that works for ever.
-        other: Decision = "keep_out" if link.decision == "show" else "show"
-        again = ReviewLink(other, link.target, link.expires)
-        return HTMLResponse(
-            done_page(link, reviews.links.url(again)), 200, PAGE_HEADERS
-        )
+        # After «Show», «Keep it out» until the same day: a link once had
+        # does not become one that works for ever.
+        other_url = None
+        if link.decision == "show":
+            again = ReviewLink("keep_out", link.target, link.expires)
+            other_url = reviews.links.url(again)
+        return HTMLResponse(done_page(link, other_url), 200, PAGE_HEADERS)
 
     return router
 

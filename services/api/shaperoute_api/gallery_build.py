@@ -12,12 +12,15 @@ two newest builds are kept. When the pages are byte for byte those of the
 build before (DIR/fingerprint), nothing is written. Under
 gallery_page.MIN_DRAWINGS drawings the build is empty: no page at all.
 
-Before the pages, the words, photos and hand drawings not asked about yet
+After the pages, the words, photos and hand drawings not asked about yet
 are marked `waiting` and one email each asks whoever runs MuW
-(gallery_review.py), at most MAX_ASKED a round.
+(gallery_review.py), at most MAX_ASKED a round and for at most ASK_SECONDS:
+a slow email service never keeps a drawing taken out on the pages.
 
 --dry-run reads and counts, and writes, marks and sends nothing. --find
-names the drawing behind the reference of a «Report» email.
+names the drawing behind the reference of a «Report» email; --hide takes it
+out of the gallery for good (kept_out), shape of the catalogue or not, from
+the next build: only here, on the server, never through the API.
 
 The server runs it every 5 minutes from deploy/gallery.sh (a timer of
 docs/DEPLOY.md, part E, with the user's yes); until then only by hand.
@@ -33,6 +36,7 @@ import os
 import re
 import shutil
 import sys
+import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -46,10 +50,23 @@ from shaperoute_api.activities import turn_kept
 from shaperoute_api.db import Database
 from shaperoute_api.drawings import WITH_RUN_SQL, _line
 from shaperoute_api.gallery import CATALOG_SQL, GALLERY_CANDIDATE_SQL, GALLERY_SQL
-from shaperoute_api.gallery_page import Card, Drawing, card_of, pages, ref_of
+from shaperoute_api.gallery_page import (
+    MAX_PAGES,
+    PER_PAGE,
+    Card,
+    Drawing,
+    card_of,
+    pages,
+    ref_of,
+)
 from shaperoute_api.gallery_review import GalleryReviews
 from shaperoute_api.report_email import ReportSetup
 
+# The newest drawings read for a build: what the pages can show (a section
+# lists at most PER_PAGE * MAX_PAGES), and as many more for the sections of
+# the others. The rest stays unread, so a build takes as long with many
+# drawings as with these.
+MAX_READ = PER_PAGE * MAX_PAGES * 5
 # What a card is made of, and nothing else: no title, no place, no time.
 BUILD_SQL = (
     "SELECT d.id, u.username, r.shape, r.word, r.activity,"
@@ -57,7 +74,7 @@ BUILD_SQL = (
     " ST_AsGeoJSON(ST_Force2D(d.track), 15) AS track"
     f" FROM {WITH_RUN_SQL} JOIN users u ON u.id = d.user_id"
     f" WHERE {GALLERY_SQL}"
-    " ORDER BY d.published_at DESC NULLS LAST, d.id"
+    " ORDER BY d.published_at DESC NULLS LAST, d.id LIMIT %(limit)s"
 )
 # The words, photos and hand drawings no one asked about yet.
 TO_ASK_WHERE = (
@@ -65,12 +82,21 @@ TO_ASK_WHERE = (
     f" AND NOT coalesce({CATALOG_SQL}, false) AND {GALLERY_CANDIDATE_SQL}"
 )
 MAX_ASKED = 20
+# The emails of a round stop asking after this long; the next round asks
+# the rest. Well inside deploy/gallery.sh's limit, with the pages before.
+ASK_SECONDS = 60
 TO_ASK_SQL = (
     f"SELECT d.id FROM {WITH_RUN_SQL} WHERE {TO_ASK_WHERE}"
-    " ORDER BY d.published_at NULLS LAST, d.id LIMIT %s"
+    " ORDER BY d.published_at NULLS LAST, d.id LIMIT %(limit)s"
 )
 COUNT_SQL = f"SELECT count(*) AS n FROM {WITH_RUN_SQL} WHERE {GALLERY_SQL}"
-KEPT_BUILDS = 2
+# The gallery's drawings, for the reference of a «Report».
+SHOWN_IDS_SQL = f"SELECT d.id FROM {WITH_RUN_SQL} WHERE {GALLERY_SQL}"
+# Taken out for good by whoever runs MuW: --hide.
+HIDE_SQL = "UPDATE drawings SET gallery_review = 'kept_out' WHERE id = %s"
+# Only the build `current` points at: a drawing that left the gallery, or an
+# account deleted, is in no other copy on the disk.
+KEPT_BUILDS = 1
 CURRENT = "current"
 # Only folders this program named are ever removed.
 BUILD_NAME = re.compile(r"build-\d{8}T\d{12}Z")
@@ -86,9 +112,9 @@ class Built:
     asked: int
 
 
-def cards(conn: Connection[DictRow]) -> list[Card]:
+def cards(conn: Connection[DictRow], now: datetime) -> list[Card]:
     found = []
-    for row in conn.execute(BUILD_SQL):
+    for row in conn.execute(BUILD_SQL, {"now": now, "limit": MAX_READ}):
         card = card_of(
             Drawing(
                 drawing_id=row["id"],
@@ -145,17 +171,28 @@ def write(out: Path, files: Mapping[str, str], now: datetime) -> bool:
 
 
 def ask(
-    conn: Connection[DictRow], reviews: GalleryReviews | None, dry_run: bool
+    conn: Connection[DictRow],
+    reviews: GalleryReviews | None,
+    dry_run: bool,
+    clock: Callable[[], float] = time.monotonic,
 ) -> list[UUID]:
     """The drawings to ask about. Each is marked `waiting` only once its
-    email went (GalleryReviews.ask): one not sent, or a build that stops
-    half way, is asked again by the next build. A dry run, or no email
-    setup, sends and marks nothing. Returns the ids asked about (a dry run:
-    those it would ask about)."""
-    ids = [row["id"] for row in conn.execute(TO_ASK_SQL, (MAX_ASKED,))]
+    email went (GalleryReviews.ask): one not sent, one left when the round
+    ran out of time (ASK_SECONDS), or a build that stops half way, is asked
+    again by the next build. A dry run, or no email setup, sends and marks
+    nothing. Returns the ids asked about (a dry run: those it would ask
+    about)."""
+    ids = [row["id"] for row in conn.execute(TO_ASK_SQL, {"limit": MAX_ASKED})]
     if dry_run or reviews is None:
         return ids if dry_run else []
-    return [drawing_id for drawing_id in ids if reviews.ask(drawing_id)]
+    until = clock() + ASK_SECONDS
+    asked = []
+    for drawing_id in ids:
+        if clock() >= until:
+            break
+        if reviews.ask(drawing_id):
+            asked.append(drawing_id)
+    return asked
 
 
 def build(
@@ -165,15 +202,20 @@ def build(
     reviews: GalleryReviews | None = None,
     dry_run: bool = False,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    clock: Callable[[], float] = time.monotonic,
 ) -> Built:
+    """The pages first, then the emails: a drawing that left the gallery
+    leaves it whatever the emails do."""
+    moment = now()
     with database.connect() as conn:
-        asked = ask(conn, reviews, dry_run)
-        drawings = conn.execute(COUNT_SQL).fetchone()
-        found = cards(conn)
+        drawings = conn.execute(COUNT_SQL, {"now": moment}).fetchone()
+        found = cards(conn, moment)
     files = pages(found)
     written = False
     if not dry_run and out is not None:
-        written = write(out, files, now())
+        written = write(out, files, moment)
+    with database.connect() as conn:
+        asked = ask(conn, reviews, dry_run, clock)
     return Built(
         drawings=0 if drawings is None else drawings["n"],
         cards=len(found),
@@ -183,13 +225,32 @@ def build(
     )
 
 
-def find(database: Database, ref: str) -> UUID | None:
+def find(
+    database: Database,
+    ref: str,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> UUID | None:
     """The drawing behind a reference, among those the gallery shows."""
     with database.connect() as conn:
-        for row in conn.execute(f"SELECT d.id FROM {WITH_RUN_SQL} WHERE {GALLERY_SQL}"):
+        for row in conn.execute(SHOWN_IDS_SQL, {"now": now()}):
             if ref_of(row["id"]) == ref:
                 return UUID(str(row["id"]))
     return None
+
+
+def hide(
+    database: Database,
+    ref: str,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> UUID | None:
+    """Takes the drawing behind a reference out of the gallery for good
+    (kept_out), from the next build; its owner sees it «kept out». None when
+    the gallery shows no drawing with it."""
+    found = find(database, ref, now)
+    if found is not None:
+        with database.connect() as conn:
+            conn.execute(HIDE_SQL, (found,))
+    return found
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -202,6 +263,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--dry-run", action="store_true", help="count; write, mark and send nothing"
     )
     parser.add_argument("--find", metavar="REF", help="the drawing of a reference")
+    parser.add_argument(
+        "--hide", metavar="REF", help="take the drawing of a reference out for good"
+    )
     args = parser.parse_args(argv)
     database = Database.from_env(os.environ)
     if database is None:
@@ -211,6 +275,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         found = find(database, args.find)
         print(found if found is not None else "no drawing of the gallery has it")
         return 0 if found is not None else 1
+    if args.hide:
+        hidden = hide(database, args.hide)
+        if hidden is None:
+            print("no drawing of the gallery has it")
+            return 1
+        print(f"{hidden} kept out of the gallery from its next build")
+        return 0
     if args.out is None and not args.dry_run:
         parser.error("--out is needed, or --dry-run")
     setup = None if args.dry_run else ReportSetup.from_env(os.environ)

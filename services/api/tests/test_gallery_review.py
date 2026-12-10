@@ -217,3 +217,41 @@ def test_without_the_email_setup_every_link_does_nothing(
     assert client.get(f"{REVIEW_PATH}?t={token}").status_code == 404
     assert client.post(f"{REVIEW_PATH}?t={token}").status_code == 404
     assert review_of(database, word) == "waiting"
+
+
+def test_keep_it_out_always_wins_over_an_old_show_link(
+    client: TestClient, database: Database, reviews: GalleryReviews  # noqa: F811
+) -> None:
+    word = asked_word(client, database)
+    show = url_of(reviews, "show", word)
+    keep = url_of(reviews, "keep_out", word)
+    done = client.post(keep)
+    assert done.status_code == 200 and review_of(database, word) == "kept_out"
+    # Nothing on the page after it lets the drawing back.
+    assert "?t=" not in done.text and "<form" not in done.text
+    # Nor the email's other link, nor one opened before.
+    nothing = [client.get(show), client.post(show)]
+    for answer in nothing:
+        assert answer.status_code == 404 and NOTHING in answer.text
+    assert review_of(database, word) == "kept_out"
+    # Kept out by the builder's --hide: the same.
+    with database.connect() as conn:
+        conn.execute(
+            "UPDATE drawings SET gallery_review = 'kept_out' WHERE id = %s", (word,)
+        )
+    assert client.post(show).status_code == 404
+
+
+def test_an_email_is_sent_once_a_day_whatever_the_rounds(
+    client: TestClient,  # noqa: F811
+    database: Database,  # noqa: F811
+    wall: WallClock,  # noqa: F811
+) -> None:
+    me = signed_up(client)
+    turn(client, me, True)
+    word = posted(client, me, shape=None, word="HI")
+    resend = FakeResend()
+    reviews = GalleryReviews(database, setup_with(resend), now=wall)
+    assert reviews.ask(UUID(word))
+    (call,) = resend.calls
+    assert call.headers["Idempotency-Key"] == f"gallery-review:{word}:{wall.t.date()}"

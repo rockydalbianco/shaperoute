@@ -1754,7 +1754,7 @@ giro del timer.
    @gallery path /gallery /gallery/*
    handle @gallery {
    	root * /srv/getmuw-gallery/current
-   	header Cache-Control "public, max-age=300"
+   	header Cache-Control "public, max-age=60"
    	header X-Robots-Tag "noarchive"
    	file_server
    }
@@ -1786,11 +1786,32 @@ giro del timer.
 
    `systemctl daemon-reload`, poi `systemctl enable --now
    muw-gallery.timer`. Un giro dura al più 240 s (`timeout` dentro
-   `gallery.sh`).
+   `gallery.sh`), uno alla volta (`flock` su
+   `/run/lock/muw-gallery.lock`: un giro a mano mentre gira quello del
+   timer esce subito senza fare niente). Le pagine si scrivono prima delle
+   email di revisione, e le email di un giro si fermano dopo 60 s: caso
+   peggiore per un disegno tolto ≈ 5 min di timer + il giro + 1 min di
+   cache del browser (`max-age=60`, parte F), dentro i 10 minuti della
+   privacy. Sotto i 12 disegni il costruttore scrive comunque una build
+   vuota e `current`: `/gallery/` resta `404`. Si tiene solo la copia di
+   `current`, in `data/gallery` e in `/srv/getmuw-gallery`.
 5. **La prova, dal Mac**: `curl -sI https://getmuw.app/gallery/` (`200`
    con almeno 12 disegni, altrimenti `404`) e
    `curl -s https://getmuw.app/gallery/sitemap.xml`; la home mostra
    «Gallery».
+
+**Togliere una scheda dopo un «Report»** (parte F): con il riferimento
+dell'email, dentro il container dell'API,
+
+```bash
+cd /root/shaperoute/deploy
+docker compose run --rm --no-deps -T api python -m shaperoute_api.gallery_build --find REF
+docker compose run --rm --no-deps -T api python -m shaperoute_api.gallery_build --hide REF
+```
+
+`--hide` scrive `kept_out` (anche per una forma del catalogo): la scheda
+esce al giro dopo, e nessun link «Show» né l'interruttore del proprietario
+la rimettono. Solo dal server, nessuna strada HTTP.
 
 **Tornare indietro**: `systemctl disable --now muw-gallery.timer`, il
 Caddyfile di prima (`Caddyfile.before-task596`) e `systemctl reload

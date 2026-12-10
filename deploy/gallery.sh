@@ -14,20 +14,30 @@
 #    are those of before.
 # 2. When `current` moved, the build is copied to /srv/getmuw-gallery/<name>
 #    (Caddy cannot read /root) and /srv/getmuw-gallery/current is moved
-#    onto it with a rename: a reader never gets half a gallery. The two
-#    newest copies are kept.
+#    onto it with a rename: a reader never gets half a gallery. Only that
+#    copy is kept: a drawing that left the gallery, or a deleted account,
+#    stays in no other one on the disk.
+# One round at a time (flock): a round by hand while the timer's runs, or
+# the other way round, leaves at once without doing anything.
 set -euo pipefail
 
 REPO=${REPO:-/root/shaperoute}
 BUILDS="$REPO/data/gallery"
 SITE=${GALLERY_SITE:-/srv/getmuw-gallery}
-KEEP=2
+KEEP=1
+LOCK=${GALLERY_LOCK:-/run/lock/muw-gallery.lock}
 # A build that takes longer is stopped: the next timer tries again.
 LIMIT=240s
 # Only folders the builder named (gallery_build.BUILD_NAME).
 BUILD_NAME='^build-[0-9]{8}T[0-9]{12}Z$'
 
 cd "$REPO/deploy"
+
+exec 9>"$LOCK"
+if ! flock -n 9; then
+    echo "another round of the gallery is running" >&2
+    exit 0
+fi
 
 # Looking without writing: nothing made here, nothing in data/ or /srv.
 if [[ "${1:-}" == "--dry-run" ]]; then
@@ -55,7 +65,7 @@ chmod -R a+rX "$SITE/.$name"
 mv -T "$SITE/.$name" "$SITE/$name"
 ln -sfn "$name" "$SITE/.current"
 mv -T "$SITE/.current" "$SITE/current"
-# The two newest copies stay; nothing but the builder's names is removed.
+# The newest copy stays; nothing but the builder's names is removed.
 find "$SITE" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' \
     | grep -E "$BUILD_NAME" | sort | head -n -"$KEEP" \
     | while IFS= read -r old; do rm -rf "${SITE:?}/${old:?}"; done
